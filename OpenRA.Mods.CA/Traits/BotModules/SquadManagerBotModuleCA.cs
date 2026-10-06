@@ -3455,43 +3455,6 @@ namespace OpenRA.Mods.CA.Traits
 		internal bool DesireCanEngage(SquadCA squad, IEnumerable<Actor> enemies) =>
 			SquadDesireOrders.CanEngage(DesireRatioMilli(squad, enemies), RetreatRatioPct(enemies), EngageMarginPct(enemies));
 
-		internal CPos DesireHome => initialBaseCenter;
-		List<Actor> desireEnemies;
-		int desireEnemiesTick = -1;
-
-		internal List<Actor> DesireObservedEnemies()
-		{
-			if (desireEnemiesTick != World.WorldTick)
-			{
-				desireEnemiesTick = World.WorldTick;
-				// Visibility is unconditional here, even with the classic manager's fog switch off.
-				desireEnemies = World.Actors.Where(a => a.IsInWorld && !a.IsDead
-					&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))
-					.OrderBy(a => a.ActorID).ToList();
-				CanaryObservedAll(desireEnemies, "squad-desire-visible-targets");
-			}
-			return desireEnemies;
-		}
-
-		internal int DesireRatioMilli(SquadCA squad, IEnumerable<Actor> enemies)
-		{
-			var rules = World.Map.Rules;
-			IntegerCombatPredictor.Unit Profile(Actor actor)
-			{
-				var profile = IntegerCombatPredictor.Profile(rules, actor.Info);
-				return profile with { Hp = actor.TraitOrDefault<IHealth>()?.HP ?? profile.Hp };
-			}
-			var own = squad.Units.Where(u => !unitCannotBeOrdered(u.Actor))
-				.Select(u => (Profile(u.Actor), 1)).ToArray();
-			var foes = enemies.Where(a => a.CanBeViewedByPlayer(Player) && a.Info.HasTraitInfo<AttackBaseInfo>())
-				.Select(a => (Profile(a), 1)).ToArray();
-			CanaryObservedAll(enemies.Where(a => a.CanBeViewedByPlayer(Player)), "squad-desire-integer-ratio");
-			return IntegerCombatPredictor.RatioMilli(own, foes);
-		}
-
-		internal bool DesireCanEngage(SquadCA squad, IEnumerable<Actor> enemies) =>
-			SquadDesireOrders.CanEngage(DesireRatioMilli(squad, enemies), RetreatRatioPct, Info.EngageMarginPct);
-
 		// LEARN-P6 (SPEC §11): the scatter normaliser — a member this far from the squad centre
 		// counts as fully scattered (ScatterMilli = mean member distance vs this, clamped to 1000).
 		static readonly long ScatterReferenceLength = WDist.FromCells(16).Length;
