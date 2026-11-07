@@ -88,6 +88,8 @@ effect_classes:
   CB_frontier_observe: neutral         # P3a read-only stage-machine shadow; emits outpost_stage v2 rows on TELEMETRY-V2; moves no behaviour (same class as AI_radar_contacts / BK_squad_order_dedup)
   BR_learn_fight: restraint            # learned engage/retreat thresholds can hold attacks (LEARN-FIGHT; renamed from BV_ — the prefix already belongs to BV_m13_liveness)
   BX_context_providers: neutral        # P4 telemetry-only context vectors; anonymous rows on their own channel — same class as CB_frontier_observe / AI_radar_contacts
+  CD_stalemate_breaker: restraint     # BOTPASSIVE-FIX01: concentrated stalemate waves, but the rally wait, the attempt HOLDs and the personality dwell hold (M13: any hold part = restraint)
+  CE_botpassive_diagnostics: neutral  # BOTPASSIVE telemetry flag: botpassive-diagnostic/1 file per seat, never read by decisions (design _09 LE); arm both sides
 
 groups:
   BV_m13_liveness:
@@ -373,3 +375,11 @@ groups:
     UnitBuilderBotModuleCA:
       SwitchCondition: genericbot
       ObservedAirThreats: true
+  CD_stalemate_breaker:              # BOTPASSIVE-FIX01 (designs _06-_09): breaker trigger, home-scoped urgency (F3/F4), wave FSM. Off = no state, no save field, no RNG draw
+    SquadManagerBotModuleCA:
+      StalemateBreakerEnabled: true
+    MasterAiBotModule:
+      StalemateUrgencyEnabled: true
+  CE_botpassive_diagnostics:         # BOTPASSIVE telemetry flag only (design _09 LE): independent of CD_stalemate_breaker; orders/RNG/save bytes identical on and off
+    SquadManagerBotModuleCA:
+      StalemateDiagnosticsEnabled: true

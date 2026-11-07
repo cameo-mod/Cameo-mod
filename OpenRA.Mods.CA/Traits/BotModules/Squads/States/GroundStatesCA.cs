@@ -150,8 +150,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				else
 					owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackMoveStateCA(), false);
 			}
+
+			// BOTPASSIVE (switch ON only): the live breaker wave defers this predicted-loss disengagement (guard_bypass).
+			else if (owner.SquadManager.StalemateDefersRetreat(owner, "idle_engage"))
+				owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackMoveStateCA(), false);
 			else
+			{
+				owner.SquadManager.NoteRetreatStart(owner, "idle_engage");
 				Retreat(owner, flee: true, rearm: true, repair: true);
+			}
 		}
 
 		public void Deactivate(SquadCA owner) { }
@@ -1201,8 +1208,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					owner.Bot.QueueOrder(new Order("AttackMove", a.Actor, Target.FromActor(owner.TargetActor), false));
 			}
 
-			if (ShouldFlee(owner))
+			// BOTPASSIVE (switch ON only): the live breaker wave defers this predicted-loss disengagement (guard_bypass).
+			if (ShouldFlee(owner) && !owner.SquadManager.StalemateDefersRetreat(owner, "attack_should_flee"))
+			{
+				owner.SquadManager.NoteRetreatStart(owner, "attack_should_flee");
 				owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsFleeStateCA(), true);
+			}
 		}
 
 		// One member's micro order (the order half of SquadMicroEvalCA),

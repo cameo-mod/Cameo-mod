@@ -4842,6 +4842,7 @@ Player:
 		RequiresCondition: genericbot && personality-steamroller
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
+		StalemateSteamrollerProfile: true
 		UseProtectionRequests: true
 		UseDefendPreservation: false
 		UseDirectorPacing: false

@@ -73,6 +73,16 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("M13 bounded team-response and attack-liveness consumer. Default off; classic excluded by the increment applier.")]
 		public readonly bool AttackLivenessEnabled = false;
 
+		[Desc("Default-off BOTPASSIVE concentrated-wave behavior; classic must remain off.")]
+		public readonly bool StalemateBreakerEnabled = false;
+
+		[Desc("Static profile marker; only consulted while StalemateBreakerEnabled is true.")]
+		public readonly bool StalemateSteamrollerProfile = false;
+
+		[Desc("BOTPASSIVE telemetry flag (design _09 LE): one botpassive-diagnostic/1 file per seat. Independent of ",
+			"StalemateBreakerEnabled and never read by a decision, so orders, RNG draws and save bytes match on and off.")]
+		public readonly bool StalemateDiagnosticsEnabled = false;
+
 		[ActorReference]
 		[Desc("Units that form a guerrilla squad.")]
 		public readonly HashSet<string> GuerrillaTypes = new();
@@ -705,7 +715,7 @@ namespace OpenRA.Mods.CA.Traits
 		public override object Create(ActorInitializer init) { return new SquadManagerBotModuleCA(init.Self, this); }
 	}
 
-	public class SquadManagerBotModuleCA : ConditionalTrait<SquadManagerBotModuleCAInfo>, IBotEnabled, IBotTick, IBotRespondToAttack, IBotPositionsUpdated, IGameSaveTraitData, INotifyActorDisposing, IBotMissionAssignmentProvider
+	public partial class SquadManagerBotModuleCA : ConditionalTrait<SquadManagerBotModuleCAInfo>, IBotEnabled, IBotTick, IBotRespondToAttack, IBotPositionsUpdated, IGameSaveTraitData, INotifyActorDisposing, IBotMissionAssignmentProvider
 	{
 		const float SquadValueRampDurationTicks = 20f * 60f * 25f; // Assumes the default 25 ticks per second.
 
@@ -1613,6 +1623,9 @@ namespace OpenRA.Mods.CA.Traits
 			heldDefendMission = null;
 			defendMissionHeldSince = -1;
 			defendMissionExhaustedRegions.Clear();
+
+			// BOTPASSIVE: a live breaker wave outlives the manager; the next enabled manager re-forms its squad.
+			stalemateSquad = null;
 			foreach (var squad in Squads)
 				DismissSquad(squad);
 
@@ -1661,8 +1674,13 @@ namespace OpenRA.Mods.CA.Traits
 			if (securePushTarget != null && securePushTarget.WinState != WinState.Undefined)
 				CloseSecurePush(BotMissionAttemptState.Success, BotMissionReasons.Done);
 
+			// BOTPASSIVE (switch ON only; returns at once while off): the breaker wave is driven before role assignment.
+			StalemateTick(bot);
 			AssignRolesToIdleUnits(bot);
 			StageIdlePool(bot);
+
+			// BOTPASSIVE telemetry (telemetry flag only; observation only).
+			DiagnosticTick();
 		}
 
 		// DESIGN 19.12: the idle pool waits at the front. The provider says which group each unit joins and where that group stands;
@@ -2852,12 +2870,14 @@ namespace OpenRA.Mods.CA.Traits
 				OffensiveSquadsLaunched++;
 				if (Info.AttackLivenessEnabled)
 					ret.M13WaveId = M13StateOwner.m13State.AllocateWave();
+				DiagnosticNoteLaunch(ret);
 			}
 			return ret;
 		}
 
 		public void DismissSquad(SquadCA squad)
 		{
+			DiagnosticSquadEvent(squad, "disband");
 			var leases = BotUnitLeases.Of(Player);
 			if (leases != null)
 				foreach (var u in squad.Units)
@@ -2976,6 +2996,10 @@ namespace OpenRA.Mods.CA.Traits
 						// The Units pruning above can empty a squad after CleanSquads ran —
 						// a corpse must not burn an attention slot on a no-op Update.
 						if (!s.IsValid)
+							continue;
+
+						// BOTPASSIVE: the breaker squad is held back from the ordinary state machine during its rally.
+						if (StalemateSkipsUpdate(s))
 							continue;
 						if (actionBudget != null && !actionBudget.TryConsumeAttention(s))
 							continue;
@@ -3711,6 +3735,11 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var requiredValue = ApplyForceScale(desiredValue, forceScale);
+			if (Info.StalemateBreakerEnabled && Info.StalemateSteamrollerProfile)
+			{
+				requiredValue = StalemateBreakerPolicyCA.SteamrollerValueBar(true, requiredValue);
+				maxIdleUnits = StalemateBreakerPolicyCA.SteamrollerOverflow(true, maxIdleUnits);
+			}
 			var requiredSize = ApplyForceScale(desiredAttackForceSize, forceScale);
 			if (Info.AttackLivenessEnabled)
 				requiredSize = AttackForceEvalCA.RequiredSize(requiredSize, botLimits?.Info.TempoMinWaveUnits ?? 0);
@@ -4144,7 +4173,14 @@ namespace OpenRA.Mods.CA.Traits
 		List<MiniYamlNode> IGameSaveTraitData.IssueTraitData(Actor self)
 		{
 			if (IsTraitDisabled)
-				return null;
+			{
+				// BOTPASSIVE (switch ON only): the breaker state owner persists its seat state even while disabled.
+				if (!Info.StalemateBreakerEnabled)
+					return null;
+				var breakerOnly = new List<MiniYamlNode>();
+				StalemateSave(breakerOnly);
+				return breakerOnly.Count > 0 ? breakerOnly : null;
+			}
 
 			var data = new List<MiniYamlNode>()
 			{
@@ -4186,6 +4222,8 @@ namespace OpenRA.Mods.CA.Traits
 					data.Add(new MiniYamlNode("M13Player", "", M13PlayerSnapshotNodes()));
 			}
 
+			// BOTPASSIVE (switch ON only): adds no node while off.
+			StalemateSave(data);
 			return data;
 		}
 
@@ -4276,6 +4314,9 @@ namespace OpenRA.Mods.CA.Traits
 			var inPool = unitsHangingAroundTheBase.Select(u => u.Actor).ToHashSet();
 			foreach (var a in activeUnits.Where(a => !inSquads.Contains(a) && !inPool.Contains(a) && !unitCannotBeOrdered(a)))
 				unitsHangingAroundTheBase.Add(new UnitWposWrapper(a));
+
+			// BOTPASSIVE (switch ON only).
+			StalemateLoad(nodes);
 		}
 
 		List<MiniYamlNode> M13PlayerSnapshotNodes()
@@ -4523,6 +4564,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
+			DiagnosticComplete();
 			constructionYardBuildings.Dispose();
 		}
 	}
