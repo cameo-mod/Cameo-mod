@@ -316,6 +316,7 @@ namespace OpenRA.Mods.Common.Traits
 		IFransGeneralService generalService;
 		IFransCaptureTransportService transportService;
 		int scanTicks;
+		OpenRA.Mods.CA.Traits.AblationLatch ablateScanInterval; // RR_TICK_CENSUS_01 #11, hook rr_frans_scan_interval (DEV provider only; release = on)
 		int lastMaintenanceWorldTick = int.MinValue;
 
 		public FransCommandBidBotModule(Actor self, FransCommandBidBotModuleInfo info)
@@ -424,7 +425,7 @@ namespace OpenRA.Mods.Common.Traits
 			using var fransPerfScope = FransBotLog.Profile(world, player, "FransCommandBid.BotTick");
 			if (player.WinState != WinState.Undefined)
 				return;
-			if (--scanTicks > 0)
+			if ((scanTicks -= OpenRA.Mods.CA.Traits.RrTimerElapsed.Of(bot, ref ablateScanInterval, OpenRA.Mods.CA.Traits.AblationIds.RrFransScan)) > 0)
 				return;
 			scanTicks = Info.ScanInterval;
 			MaintainAuctions();
