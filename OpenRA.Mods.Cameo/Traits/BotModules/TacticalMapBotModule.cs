@@ -293,6 +293,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<CPos> bridgeWatchCells = [];
 		int lastBridgeSignature;
 		int recheckTick;
+		OpenRA.Mods.CA.Traits.AblationLatch ablateTopologyRecheck; // RR_TICK_CENSUS_01 hook rr_topology_recheck (DEV provider only; release = on)
 		int recomputeTick;
 
 		// --- ZG-b: per-bot, base-relative belief state (refreshed incrementally on the sim thread) ---
@@ -416,7 +417,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
-			if (--recheckTick > 0)
+			// RR_TICK_CENSUS_01 hit #17: TopologyRecheckInterval is in world ticks; subtract the ticks since the previous visit
+			// (BotVisitClock.Elapsed is 1 for an ungated bot: identical to the old decrement). Off = one per visit.
+			recheckTick -= ablateTopologyRecheck.Off(player, OpenRA.Mods.CA.Traits.AblationIds.RrTopologyRecheck) ? 1 : Math.Max(1, BotVisitClock.Of(bot).Elapsed);
+			if (recheckTick > 0)
 				return;
 
 			recheckTick = Math.Max(1, Info.TopologyRecheckInterval);
