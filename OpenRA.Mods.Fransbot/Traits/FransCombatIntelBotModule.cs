@@ -127,6 +127,7 @@ namespace OpenRA.Mods.Common.Traits
 		Actor[] resolvedOwnedActors = [];
 		int resolvedActorsWorldTick = -1;
 		int scanTicks;
+		OpenRA.Mods.CA.Traits.AblationLatch ablateScanInterval; // RR_TICK_CENSUS_01 #9, hook rr_frans_scan_interval (DEV provider only; release = on)
 		int nextForceSummaryTick;
 		int nextReconcileSummaryTick;
 		int pendingReconciledContacts;
@@ -254,7 +255,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (player.WinState != WinState.Undefined)
 				return;
 
-			if (--scanTicks > 0)
+			if ((scanTicks -= OpenRA.Mods.CA.Traits.RrTimerElapsed.Of(bot, ref ablateScanInterval, OpenRA.Mods.CA.Traits.AblationIds.RrFransScan)) > 0)
 				return;
 
 			scanTicks = Info.ScanInterval;
