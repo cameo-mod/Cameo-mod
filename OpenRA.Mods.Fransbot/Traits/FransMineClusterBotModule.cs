@@ -78,6 +78,7 @@ namespace OpenRA.Mods.Common.Traits
 		IFransCombatIntelService combatIntelService;
 		Actor[] lastVisibleMines = [];
 		int scanTicks;
+		OpenRA.Mods.CA.Traits.AblationLatch ablateScanInterval; // RR_TICK_CENSUS_01 #12, hook rr_frans_scan_interval (DEV provider only; release = on)
 
 		public FransMineClusterBotModule(Actor self, FransMineClusterBotModuleInfo info)
 			: base(info)
@@ -113,7 +114,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (player.WinState != WinState.Undefined)
 				return;
 
-			if (--scanTicks > 0)
+			if ((scanTicks -= OpenRA.Mods.CA.Traits.RrTimerElapsed.Of(bot, ref ablateScanInterval, OpenRA.Mods.CA.Traits.AblationIds.RrFransScan)) > 0)
 				return;
 
 			scanTicks = Info.ScanInterval;
