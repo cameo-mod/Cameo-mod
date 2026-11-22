@@ -82,6 +82,12 @@ namespace OpenRA.Mods.CA.Traits
 
 		WaterCheck waterState = WaterCheck.NotChecked;
 		readonly Dictionary<string, int> activeBuildingIntervals = new Dictionary<string, int>();
+		readonly IntervalGate buildingIntervalGate = new();
+		AblationLatch ablateBuildingInterval; // RR-DROP-FIX-01 hook rr_building_interval (DEV provider only; release = on)
+
+		// RR-DROP-FIX-01: building intervals are absolute due ticks (a gated bot ticks this once per visit, so a per-call
+		// countdown stretched every interval N-fold). Off = the old per-call countdown.
+		bool BuildingIntervalAbsolute => !ablateBuildingInterval.Off(player, AblationIds.RrBuildingInterval);
 
 		BotLimits botLimits;
 		int productionTypeLimit = 0;
@@ -696,11 +702,14 @@ namespace OpenRA.Mods.CA.Traits
 			if (ObserveQueueTransitions())
 				ProbeQueueTransitions();
 
-			foreach (KeyValuePair<string, int> i in activeBuildingIntervals.ToList())
+			if (!BuildingIntervalAbsolute)
 			{
-				activeBuildingIntervals[i.Key]--;
-				if (activeBuildingIntervals[i.Key] <= 0)
-					activeBuildingIntervals.Remove(i.Key);
+				foreach (KeyValuePair<string, int> i in activeBuildingIntervals.ToList())
+				{
+					activeBuildingIntervals[i.Key]--;
+					if (activeBuildingIntervals[i.Key] <= 0)
+						activeBuildingIntervals.Remove(i.Key);
+				}
 			}
 
 			// If we can't place any structures, give a nudge to BaseExpansionModules and hope it gets fixed.
@@ -2293,7 +2302,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Does this building have an interval which hasn't elapsed yet?
 				if (BaseBuilderQueueEvalCA.IntervalBlocks(
 						baseBuilder.Info.BuildingIntervals != null && baseBuilder.Info.BuildingIntervals.ContainsKey(name),
-						activeBuildingIntervals.ContainsKey(name)))
+						BuildingIntervalAbsolute ? buildingIntervalGate.Blocks(name, world.WorldTick) : activeBuildingIntervals.ContainsKey(name)))
 					continue;
 
 				// Can we build this structure?
@@ -3050,7 +3059,11 @@ namespace OpenRA.Mods.CA.Traits
 			if (baseBuilder.Info.BuildingIntervals == null || !baseBuilder.Info.BuildingIntervals.ContainsKey(name))
 				return;
 
-			activeBuildingIntervals[name] = KnobTicks(baseBuilder.Info.BuildingIntervals[name] * buildingIntervalModifier / 100, name);
+			var ticks = KnobTicks(baseBuilder.Info.BuildingIntervals[name] * buildingIntervalModifier / 100, name);
+			if (BuildingIntervalAbsolute)
+				buildingIntervalGate.Set(name, world.WorldTick, ticks);
+			else
+				activeBuildingIntervals[name] = ticks;
 		}
 	}
 }
