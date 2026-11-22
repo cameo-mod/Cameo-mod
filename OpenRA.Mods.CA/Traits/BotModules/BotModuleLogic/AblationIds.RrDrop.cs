@@ -1,0 +1,26 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+namespace OpenRA.Mods.CA.Traits
+{
+	// RR-DROP-FIX-01 rows (RR_DROP_FIX_01_DESIGN _01.._03). DEV ablation only; a release has no provider, so every row is ON.
+	public static partial class AblationIds
+	{
+		/// <summary>Fix A: unit intervals are absolute due ticks. Off = the old per-call countdown.</summary>
+		public const string RrUnitInterval = "rr_unit_interval";
+
+		/// <summary>Fix B'': a starved external request may join a busy queue at depth + 1. Off = empty queue only.</summary>
+		public const string RrRequestFirst = "rr_request_first";
+
+		/// <summary>Fix A for BaseBuilder BuildingIntervals (its own commit).</summary>
+		public const string RrBuildingInterval = "rr_building_interval";
+	}
+}

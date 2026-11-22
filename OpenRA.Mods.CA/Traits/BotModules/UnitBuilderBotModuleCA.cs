@@ -383,6 +383,8 @@ namespace OpenRA.Mods.CA.Traits
 		readonly BuildIntentOrderBindings intentBindings = new BuildIntentOrderBindings();
 		ActorIndex.OwnerAndNames unitsToBuild;
 		readonly Dictionary<string, int> activeUnitIntervals = new Dictionary<string, int>();
+		readonly IntervalGate unitIntervalGate = new();
+		AblationLatch ablateUnitInterval;
 
 		UnitCompositionsBotModule compositionsModule;
 		List<UnitComposition> possibleActiveCompositions;
@@ -447,6 +449,85 @@ namespace OpenRA.Mods.CA.Traits
 		// 0 until two passes were seen, which keeps the old "fill only an empty queue" rule on the first pass.
 		int lastPassTick = -1;
 		int visitGapTicks;
+		// RR-DROP-FIX-01 Fix A (rr_unit_interval): intervals are absolute due ticks; Off = the old per-call countdown.
+		bool UnitIntervalAbsolute => !ablateUnitInterval.Off(player, AblationIds.RrUnitInterval);
+#if CAMEO_DEV_LOGGING
+		// RR-DROP-FIX-01 step 0 (DEV only): which gate refused each starved external request. Telemetry only; no decision reads it.
+		string devLastGate = "other";
+		readonly Dictionary<BuildIntent, SortedDictionary<string, int>> devRrGates = new();
+
+		void DevNoteRrGate(BuildIntent intent)
+		{
+			if (!devRrGates.TryGetValue(intent, out var gates))
+				devRrGates[intent] = gates = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+			gates[devLastGate] = gates.GetValueOrDefault(devLastGate) + 1;
+		}
+
+		void DevLogRrDrop(BuildIntent intent)
+		{
+			devRrGates.TryGetValue(intent, out var gates);
+			var hist = gates == null ? "" : string.Join(",", gates.Select(g => g.Key + ":" + g.Value));
+			Log.Write("perf", $"RRDROP {player.PlayerName} {world.WorldTick} name={intent.Name} sweeps={intent.FailedSweeps} gates={{{hist}}} gap={visitGapTicks}");
+			devRrGates.Remove(intent);
+		}
+
+		string DevShouldBuildGate(string name)
+		{
+			if (cappedOut.Length > 0 && CappedOut(name))
+				return "should_build:cap";
+
+			if (Info.UnitDelays != null && Info.UnitDelays.ContainsKey(name) &&
+				Info.UnitDelays[name] * unitDelayModifier / 100 > world.WorldTick)
+				return "should_build:delay";
+
+			if (Info.UnitIntervals != null && Info.UnitIntervals.ContainsKey(name) &&
+				(UnitIntervalAbsolute ? unitIntervalGate.Blocks(name, world.WorldTick) : activeUnitIntervals.ContainsKey(name)))
+				return "should_build:interval";
+
+			if (Info.UnitLimits != null && Info.UnitLimits.ContainsKey(name) &&
+				world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name) >= Info.UnitLimits[name])
+				return "should_build:limit";
+
+			return "should_build:other";
+		}
+
+		string DevRefusalGate(BuildableInfo buildableInfo, ActorInfo actorInfo, string name, ProducerServiceBatch batch, ProductionQueue queue)
+		{
+			if (queue == null)
+			{
+				var capable = buildableInfo.Queue
+					.SelectMany(pq => AIUtils.FindQueues(player, pq))
+					.Where(q => q.BuildableItems().Any(b => b.Name == name))
+					.ToList();
+				if (capable.Count == 0)
+					return "no_capable_queue";
+
+				var free = capable.Where(q => (batch != null ? batch.SlotsFree(q, LiveFreeSlots(q)) : LiveFreeSlots(q)) > 0).ToList();
+				if (free.Count == 0)
+					return "no_free_slot";
+
+				if (batch != null && !free.Any(q => batch.Affords(q.GetProductionCost(actorInfo))))
+					return "cannot_afford";
+
+				return "reserve";
+			}
+
+			if (batch != null)
+			{
+				if (!LimitHeadroomAdmits(batch, name))
+					return "headroom";
+
+				if (!CapturerCapAdmitsWithPending(actorInfo, batch))
+					return "capturer";
+
+				return "aircraft";
+			}
+
+			return "other";
+		}
+#endif
+
 		bool DepthOn => FairService && visitGapTicks > 0 && !ablateQueueDepth.Off(player, AblationIds.QueueDepth);
 		bool DerivedWeightsOn => Info.UseDerivedUnitWeights && !ablateDerivedWeights.Off(player, AblationIds.DerivedWeights);
 
@@ -698,12 +779,17 @@ namespace OpenRA.Mods.CA.Traits
 			if (CounterWeight > 0)
 				counters.Observe(Info.AdaptiveObservationInterval, compositionProvider);
 
-			// Decrement any active unit intervals, removing any that reach zero
-			foreach (KeyValuePair<string, int> i in activeUnitIntervals.ToList())
+			// Decrement any active unit intervals, removing any that reach zero. RR-DROP-FIX-01 Fix A: the absolute-due form
+			// needs no countdown (a gated bot calls this once per visit, which stretched every interval N-fold); only the
+			// ablated row keeps the old per-call loop.
+			if (!UnitIntervalAbsolute)
 			{
-				activeUnitIntervals[i.Key]--;
-				if (activeUnitIntervals[i.Key] <= 0)
-					activeUnitIntervals.Remove(i.Key);
+				foreach (KeyValuePair<string, int> i in activeUnitIntervals.ToList())
+				{
+					activeUnitIntervals[i.Key]--;
+					if (activeUnitIntervals[i.Key] <= 0)
+						activeUnitIntervals.Remove(i.Key);
+				}
 			}
 
 			var baseBuilderPause = requestPause.FirstOrDefault(rp => ReferenceEquals(rp, baseBuilder));
@@ -754,7 +840,16 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var intent in buildIntents.WaitingSnapshot())
 					{
 						if (BuildUnit(bot, intent, batch))
+						{
+#if CAMEO_DEV_LOGGING
+							devRrGates.Remove(intent);
+#endif
 							continue;
+						}
+
+#if CAMEO_DEV_LOGGING
+						DevNoteRrGate(intent);
+#endif
 
 						// Review F2: a request that can never be served — provably invalid
 						// (unknown actor, no owned queue route, UnitLimits<=0) or refused on
@@ -764,9 +859,17 @@ namespace OpenRA.Mods.CA.Traits
 						// The capped drop emits "request_dropped" so a stuck request is
 						// visible in the skip telemetry, not silently removed.
 						if (PermanentlyInvalidBuildRequest(intent.Name))
+						{
+#if CAMEO_DEV_LOGGING
+							devRrGates.Remove(intent);
+#endif
 							buildIntents.Remove(intent);
+						}
 						else if (++intent.FailedSweeps >= RequestDropFailedSweeps)
 						{
+#if CAMEO_DEV_LOGGING
+							DevLogRrDrop(intent);
+#endif
 							foreach (var observer in UnitObservers)
 								observer.UnitProductionSkipped(player, world.WorldTick, intent.Name, "request_dropped");
 							buildIntents.Remove(intent);
@@ -1327,6 +1430,9 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (!ShouldBuild(name, true))
 				{
+#if CAMEO_DEV_LOGGING
+					devLastGate = DevShouldBuildGate(name);
+#endif
 					foreach (var observer in UnitObservers)
 						observer.UnitProductionSkipped(player, world.WorldTick, name, "should_build");
 					return false;
@@ -1394,6 +1500,10 @@ namespace OpenRA.Mods.CA.Traits
 					}
 					return true;
 				}
+
+#if CAMEO_DEV_LOGGING
+				devLastGate = DevRefusalGate(buildableInfo, actorInfo, name, batch, queue);
+#endif
 			}
 
 			foreach (var observer in UnitObservers)
@@ -1458,7 +1568,11 @@ namespace OpenRA.Mods.CA.Traits
 			if (Info.UnitIntervals == null || !Info.UnitIntervals.ContainsKey(name))
 				return;
 
-			activeUnitIntervals[name] = Info.UnitIntervals[name] * unitIntervalModifier / 100;
+			var ticks = Info.UnitIntervals[name] * unitIntervalModifier / 100;
+			if (UnitIntervalAbsolute)
+				unitIntervalGate.Set(name, world.WorldTick, ticks);
+			else
+				activeUnitIntervals[name] = ticks;
 		}
 
 		// TF-2: the reservation's per-tick upkeep — reconcile every producer's in-flight items so a
@@ -1548,7 +1662,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (Info.UnitIntervals != null &&
 				Info.UnitIntervals.ContainsKey(name) &&
-				activeUnitIntervals.ContainsKey(name))
+				(UnitIntervalAbsolute ? unitIntervalGate.Blocks(name, world.WorldTick) : activeUnitIntervals.ContainsKey(name)))
 				return false;
 
 			if (Info.UnitLimits != null &&
