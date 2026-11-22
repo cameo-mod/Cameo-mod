@@ -30,5 +30,8 @@ namespace OpenRA.Mods.CA
 			last = now;
 			return Math.Max(1, delta);
 		}
+
+		/// <summary>Forget the previous call (a module that was disabled and is enabled again must not count the disabled time).</summary>
+		public void Reset() => last = int.MinValue;
 	}
 }

@@ -984,6 +984,14 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<SquadCA, BotCooldown> fastSquadReactedUntil = new();
 		int protectionQuietSinceTick = -1;
 		int minAttackForceDelayTicks;
+
+		// RR_TICK_CENSUS_01 hit #5: the attack-force delay is in world ticks, but AssignRolesToIdleUnits runs once per visit, so a
+		// gated bot counted it down N times too slowly. It now subtracts the ticks since the previous call (1 at N = 1, so
+		// identical to the old per-call decrement). Off = one per call.
+		readonly CallClock assignRolesClock = new();
+		AblationLatch ablateAttackDelay; // hook rr_attack_delay (DEV provider only; release = on)
+		int assignRolesElapsed = 1;
+		int AttackDelayElapsed => ablateAttackDelay.Off(Player, AblationIds.RrAttackDelay) ? 1 : assignRolesElapsed;
 		BotMission heldDefendMission;
 		int defendMissionHeldSince = -1;
 		readonly HashSet<int> defendMissionExhaustedRegions = [];
@@ -1673,6 +1681,7 @@ namespace OpenRA.Mods.CA.Traits
 			protectionForceTicks = BotRng.For(Player, nameof(SquadManagerBotModuleCA)).Next(0, Info.ProtectInterval);
 			minAttackForceDelayTicks = BotRng.For(Player, nameof(SquadManagerBotModuleCA)).Next(0, Info.MinimumAttackForceDelay) +
 				RemainingInitialAttackDelay(initialAttackDelay, World.WorldTick);
+			assignRolesClock.Reset(); // a re-enabled manager must not count the time it was disabled (rr_attack_delay)
 
 			// Without this the desired force stays 0/0 and the very first
 			// `idleUnits >= desired` check passes unconditionally — an empty Rush
@@ -3075,6 +3084,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		void AssignRolesToIdleUnits(IBot bot)
 		{
+			assignRolesElapsed = assignRolesClock.Elapsed(World.WorldTick);
+
 			// Restored M13 membership must validate before any armed liveness use.
 			if (m13MembershipPending)
 			{
@@ -3165,7 +3176,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 			var urgentDispatched = Info.AttackLivenessEnabled && TryM13UrgentAttack(bot);
-			if (!urgentDispatched && --minAttackForceDelayTicks <= 0)
+			if (!urgentDispatched && (minAttackForceDelayTicks -= AttackDelayElapsed) <= 0)
 			{
 				// §12.14 PL-1 lead lean composed with the UT-1 TurtleRush axis scale —
 				// two independent multipliers on the same reset; each is neutral (x1.0)

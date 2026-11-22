@@ -124,5 +124,30 @@ namespace OpenRA.Mods.Cameo.Test
 					oldTicks = newTicks = delay;
 			}
 		}
+
+		[Test]
+		public void ResetForgetsThePreviousCallSoADisabledSpellIsNotCounted()
+		{
+			var clock = new CallClock();
+			clock.Elapsed(100);
+			clock.Reset();
+			Assert.That(clock.Elapsed(5000), Is.EqualTo(1));
+			Assert.That(clock.Elapsed(5008), Is.EqualTo(8));
+		}
+
+		[Test]
+		public void TheAttackForceDelaySubtractsTheElapsedTicksAndTheClockRunsFirstAndResetsOnEnable()
+		{
+			var text = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
+			Assert.That(text, Does.Contain("(minAttackForceDelayTicks -= AttackDelayElapsed) <= 0"));
+			Assert.That(text, Does.Contain("int AttackDelayElapsed => ablateAttackDelay.Off(Player, AblationIds.RrAttackDelay) ? 1 : assignRolesElapsed;"));
+			Assert.That(text, Does.Not.Contain("--minAttackForceDelayTicks"));
+			var method = text.IndexOf("void AssignRolesToIdleUnits(IBot bot)", StringComparison.Ordinal);
+			Assert.That(method, Is.GreaterThan(0));
+			Assert.That(text.Substring(method, 160).Replace("	", "").Replace("
+", " "), Does.Contain("{ assignRolesElapsed = assignRolesClock.Elapsed(World.WorldTick);"));
+			Assert.That(text, Does.Contain("assignRolesClock.Reset();"));
+			Assert.That(AblationIds.RrAttackDelay, Is.EqualTo("rr_attack_delay"));
+		}
 	}
 }

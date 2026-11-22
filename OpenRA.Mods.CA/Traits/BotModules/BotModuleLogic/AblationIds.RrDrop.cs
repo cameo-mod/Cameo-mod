@@ -28,5 +28,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Census hit #4: the new-base check (not enough water) counts elapsed world ticks. Off = one per call.</summary>
 		public const string RrBasesInterval = "rr_bases_interval";
+
+		/// <summary>Census hit #5: the initial attack-force delay counts elapsed world ticks. Off = one per call.</summary>
+		public const string RrAttackDelay = "rr_attack_delay";
 	}
 }
