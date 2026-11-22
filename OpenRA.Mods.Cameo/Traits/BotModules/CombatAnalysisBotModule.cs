@@ -119,6 +119,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly OpenRA.Player self;
 		readonly World world;
 		int decayTicks;
+		AblationLatch ablateDecayInterval; // RR_TICK_CENSUS_01 hook rr_decay_interval (DEV provider only; release = on)
 		int nextThreatRecordTick;
 		int nextCombatUnitThreatRecordTick;
 
@@ -446,7 +447,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			if (IsTraitDisabled)
 				return;
-			if (--decayTicks > 0)
+			// RR_TICK_CENSUS_01 hit #16: DecayInterval is in world ticks, so a gated bot (one visit per N ticks) subtracts the ticks
+			// since its previous visit (BotVisitClock.Elapsed, 1 for an ungated bot: identical to the old decrement).
+			decayTicks -= ablateDecayInterval.Off(bot.Player, AblationIds.RrDecayInterval) ? 1 : Math.Max(1, OpenRA.Mods.CA.BotVisitClock.Of(bot).Elapsed);
+			if (decayTicks > 0)
 				return;
 
 			decayTicks = Info.DecayInterval;
