@@ -22,5 +22,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Fix A for BaseBuilder BuildingIntervals (its own commit).</summary>
 		public const string RrBuildingInterval = "rr_building_interval";
+
+		/// <summary>Census hit #3: the saturation-latch recovery probe counts elapsed world ticks. Off = one per call.</summary>
+		public const string RrProbeInterval = "rr_probe_interval";
 	}
 }

@@ -552,9 +552,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// then re-arms to a full delay so each probe waits the same interval and a fresh
 		/// episode (reset at saturation) always gets its own window.
 		/// </summary>
-		public static bool LatchProbeDue(ref int failRetryTicks, int resumeDelay)
+		public static bool LatchProbeDue(ref int failRetryTicks, int resumeDelay, int elapsed = 1)
 		{
-			if (--failRetryTicks > 0)
+			// elapsed = world ticks since the previous call (RR_TICK_CENSUS_01 #3); 1 per call reproduces the old decrement.
+			failRetryTicks -= Math.Max(1, elapsed);
+			if (failRetryTicks > 0)
 				return false;
 
 			failRetryTicks = resumeDelay;

@@ -89,6 +89,13 @@ namespace OpenRA.Mods.CA.Traits
 		// countdown stretched every interval N-fold). Off = the old per-call countdown.
 		bool BuildingIntervalAbsolute => !ablateBuildingInterval.Off(player, AblationIds.RrBuildingInterval);
 
+		// RR_TICK_CENSUS_01 hit #3: the saturation-latch recovery probe subtracts the world ticks since the previous Tick call
+		// (1 at N = 1, so identical to the old per-call decrement). Off = one per call.
+		readonly CallClock tickClock = new();
+		AblationLatch ablateProbeInterval; // hook rr_probe_interval (DEV provider only; release = on)
+		int tickElapsed = 1;
+		int ProbeElapsed => ablateProbeInterval.Off(player, AblationIds.RrProbeInterval) ? 1 : tickElapsed;
+
 		BotLimits botLimits;
 		int productionTypeLimit = 0;
 		int buildingDelayModifier = 100;
@@ -696,6 +703,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		public void Tick(IBot bot)
 		{
+			tickElapsed = tickClock.Elapsed(world.WorldTick);
+
 			// REPLAY-HEALTH-LOGGER (F3): the probe reconciles queue state every tick so
 			// transition records carry exact observation ticks — it must run before the
 			// latch and queue-sweep cooldown early returns below. No observer = one lazy-resolve check.
@@ -784,7 +793,7 @@ namespace OpenRA.Mods.CA.Traits
 				// unconditionally at saturation, and rearmed the timer per episode.
 				else if (BaseBuilderQueueEvalCA.LatchRecoveryApplies(baseBuilder.BaseExpansionModules.Length,
 					baseCenterKeepsFailing != null, baseBuilder.RelocationHoldConyard != null)
-					&& BaseBuilderQueueEvalCA.LatchProbeDue(ref failRetryTicks, baseBuilder.Info.StructureProductionResumeDelay))
+					&& BaseBuilderQueueEvalCA.LatchProbeDue(ref failRetryTicks, baseBuilder.Info.StructureProductionResumeDelay, ProbeElapsed))
 				{
 					var currentBuildings = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player);
 					var baseProviders = world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player);
