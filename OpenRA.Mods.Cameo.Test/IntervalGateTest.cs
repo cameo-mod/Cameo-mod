@@ -167,21 +167,21 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void EveryRrDropLogLineAndHistogramIsInsideTheDevLoggingBlock()
 		{
-			var depth = 0;
+			var stack = new System.Collections.Generic.Stack<bool>();
 			var hits = 0;
 			foreach (var line in Source(Module).Split('\n'))
 			{
 				var t = line.Trim();
 				if (t.StartsWith("#if", StringComparison.Ordinal))
-					depth++;
+					stack.Push(t == "#if CAMEO_DEV_LOGGING");
 				else if (t.StartsWith("#endif", StringComparison.Ordinal))
-					depth--;
+					stack.Pop();
 
 				if (line.Contains("RRDROP") || line.Contains("devRrGates") || line.Contains("devLastGate")
-					|| line.Contains("DevNoteRrGate") || line.Contains("DevLogRrDrop"))
+					|| line.Contains("DevNoteRrGate") || line.Contains("DevLogRrDrop") || line.Contains("DevRefusalGate") || line.Contains("DevShouldBuildGate"))
 				{
 					hits++;
-					Assert.That(depth, Is.GreaterThan(0), "outside #if CAMEO_DEV_LOGGING: " + t);
+					Assert.That(stack.Contains(true), Is.True, "outside #if CAMEO_DEV_LOGGING: " + t);
 				}
 			}
 

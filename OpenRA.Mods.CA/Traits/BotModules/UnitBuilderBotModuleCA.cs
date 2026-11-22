@@ -489,6 +489,10 @@ namespace OpenRA.Mods.CA.Traits
 				world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name) >= Info.UnitLimits[name])
 				return "should_build:limit";
 
+			if (CapturerCapActive(CapturerLimitPct) && world.Map.Rules.Actors.TryGetValue(name, out var candidate) &&
+				candidate.HasTraitInfo<CapturesInfo>())
+				return "should_build:capturer";
+
 			return "should_build:other";
 		}
 
@@ -510,7 +514,10 @@ namespace OpenRA.Mods.CA.Traits
 				if (batch != null && !free.Any(q => batch.Affords(q.GetProductionCost(actorInfo))))
 					return "cannot_afford";
 
-				return "reserve";
+				if (batch != null && free.Any(q => batch.Affords(q.GetProductionCost(actorInfo)) && !ReserveAdmits(batch, q.GetProductionCost(actorInfo))))
+					return "reserve";
+
+				return "other";
 			}
 
 			if (batch != null)
@@ -521,7 +528,11 @@ namespace OpenRA.Mods.CA.Traits
 				if (!CapturerCapAdmitsWithPending(actorInfo, batch))
 					return "capturer";
 
-				return "aircraft";
+				if (!CanBuildMoreOfAircraft(actorInfo, UnitProducerServiceCA.PendingAircraftDelta(
+						actorInfo.HasTraitInfo<AircraftInfo>(), Info.AirToAirUnits.Contains(name), Info.MaintainAirSuperiority, batch)))
+					return "aircraft";
+
+				return "other";
 			}
 
 			return "other";
@@ -1417,6 +1428,9 @@ namespace OpenRA.Mods.CA.Traits
 		// headroom accounting join the category visits of the same decision pass.
 		bool BuildUnit(IBot bot, BuildIntent intent, ProducerServiceBatch batch = null)
 		{
+#if CAMEO_DEV_LOGGING
+			devLastGate = "other";
+#endif
 			var name = intent.Name;
 
 			// Actors[] throws KeyNotFoundException for names absent from the ruleset —
