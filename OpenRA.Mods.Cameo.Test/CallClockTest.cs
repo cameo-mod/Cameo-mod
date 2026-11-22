@@ -144,8 +144,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(text, Does.Not.Contain("--minAttackForceDelayTicks"));
 			var method = text.IndexOf("void AssignRolesToIdleUnits(IBot bot)", StringComparison.Ordinal);
 			Assert.That(method, Is.GreaterThan(0));
-			Assert.That(text.Substring(method, 160).Replace("	", "").Replace("
-", " "), Does.Contain("{ assignRolesElapsed = assignRolesClock.Elapsed(World.WorldTick);"));
+			Assert.That(text.Substring(method, 160).Replace("\t", "").Replace("\n", " "), Does.Contain("{ assignRolesElapsed = assignRolesClock.Elapsed(World.WorldTick);"));
 			Assert.That(text, Does.Contain("assignRolesClock.Reset();"));
 			Assert.That(AblationIds.RrAttackDelay, Is.EqualTo("rr_attack_delay"));
 		}
