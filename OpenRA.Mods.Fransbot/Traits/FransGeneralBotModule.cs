@@ -513,6 +513,7 @@ namespace OpenRA.Mods.Common.Traits
 		public const string SeaTransportBeachSecureTargetType = "transportbeach";
 		public const string TransportLossSecureTargetType = "lstloss";
 		int scanTicks;
+		OpenRA.Mods.CA.Traits.AblationLatch ablateScanInterval; // RR_TICK_CENSUS_01 #10, hook rr_frans_scan_interval (DEV provider only; release = on)
 		int nextStrategicAssessmentTick;
 		int lastPublishedWorldTick = -1;
 
@@ -636,7 +637,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (player.WinState != WinState.Undefined)
 				return;
 
-			if (--scanTicks > 0)
+			if ((scanTicks -= OpenRA.Mods.CA.Traits.RrTimerElapsed.Of(bot, ref ablateScanInterval, OpenRA.Mods.CA.Traits.AblationIds.RrFransScan)) > 0)
 				return;
 			scanTicks = Info.ScanInterval;
 			EnsureCurrentMissions();
