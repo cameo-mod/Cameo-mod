@@ -31,5 +31,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Census hit #5: the initial attack-force delay counts elapsed world ticks. Off = one per call.</summary>
 		public const string RrAttackDelay = "rr_attack_delay";
+
+		/// <summary>Census hit #6: the harvester respond-to-attack cooldown counts elapsed world ticks. Off = one per visit.</summary>
+		public const string RrRespondCooldown = "rr_respond_cooldown";
 	}
 }

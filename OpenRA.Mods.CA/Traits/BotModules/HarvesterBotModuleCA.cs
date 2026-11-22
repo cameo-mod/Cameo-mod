@@ -158,6 +158,10 @@ namespace OpenRA.Mods.CA.Traits
 		BotCooldown scanForEnoughHarvestersCooldown;
 		BotCooldown scanForIdleHarvestersCooldown;
 		int respondToAttackCooldown = 40; // prevent too many responses to the same wave of attacks
+
+		// RR_TICK_CENSUS_01 hit #6: the cooldown is in world ticks (40 and 30), so a gated bot (one visit per N ticks) subtracts the
+		// ticks since its previous visit, not 1 (BotVisitClock.Elapsed is 1 for an ungated bot: identical to the old decrement).
+		AblationLatch ablateRespondCooldown; // hook rr_respond_cooldown (DEV provider only; release = on)
 		bool firstTick = true;
 		bool limitsRechecked;
 
@@ -236,7 +240,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		void IBotTick.BotTick(IBot bot)
 		{
-			respondToAttackCooldown--;
+			respondToAttackCooldown -= ablateRespondCooldown.Off(player, AblationIds.RrRespondCooldown) ? 1 : Math.Max(1, BotVisitClock.Of(bot).Elapsed);
 			var tick = BotVisitClock.Of(bot).VisitTick;
 
 			// LC4: the BotLimits cached in TraitEnabled can predate the tier condition (BotLimitsResolver).
