@@ -33,6 +33,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(AblationIds.RrRespondCooldown, Is.EqualTo("rr_respond_cooldown"));
 		}
 
+		[Test]
+		public void TheNoResourcesCooldownStaysAScanCounter()
+		{
+			// Census #7 is NOT a tick countdown: HarvestIfAble pops a harvester once per idle-harvester scan, and that scan is
+			// already a BotCooldown in world ticks (ScanForIdleHarvestersInterval), so the 5 "scans" are 5 scan intervals at any N.
+			var text = Source(Harvester);
+			Assert.That(text, Does.Contain("h.NoResourcesCooldown--;"));
+			Assert.That(text, Does.Contain("HarvesterScanCooldown.Reload(ref scanForIdleHarvestersCooldown, tick, Info.ScanForIdleHarvestersInterval);"));
+		}
+
 		[TestCase(1, 40)]
 		[TestCase(1, 30)]
 		[TestCase(8, 30)]
