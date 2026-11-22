@@ -350,6 +350,7 @@ namespace OpenRA.Mods.Common.Traits
 		const int SharedAirRaidBidMaximumEntries = 512;
 		readonly HashSet<uint> missionOwnedLastScan = [];
 		int defaultAttackAnythingScanTicks;
+		OpenRA.Mods.CA.Traits.AblationLatch ablateScanInterval; // RR_TICK_CENSUS_01 #14, hook rr_frans_scan_interval (DEV provider only; release = on)
 
 		public FransCommanderCoreBotModule(Actor self, FransCommanderCoreBotModuleInfo info)
 			: base(info)
@@ -513,7 +514,8 @@ namespace OpenRA.Mods.Common.Traits
 
 		void IBotTick.BotTick(IBot bot)
 		{
-			if (player.WinState != WinState.Undefined || --defaultAttackAnythingScanTicks > 0)
+			if (player.WinState != WinState.Undefined
+				|| (defaultAttackAnythingScanTicks -= OpenRA.Mods.CA.Traits.RrTimerElapsed.Of(bot, ref ablateScanInterval, OpenRA.Mods.CA.Traits.AblationIds.RrFransScan)) > 0)
 				return;
 
 			// A CA squad manager owns stance doctrine on the Frankenstein stack:
