@@ -98,5 +98,31 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(body, Does.Contain("{ tickElapsed = tickClock.Elapsed(world.WorldTick);"), "the clock is read before any early return");
 			Assert.That(AblationIds.RrProbeInterval, Is.EqualTo("rr_probe_interval"));
 		}
+
+		[Test]
+		public void TheNewBaseCheckSubtractsTheElapsedTicksAndOnlyOneDecrementRemains()
+		{
+			var text = Source(Manager);
+			Assert.That(text, Does.Contain("(checkForBasesTicks -= BasesElapsed) <= 0"));
+			Assert.That(text, Does.Contain("int BasesElapsed => ablateBasesInterval.Off(player, AblationIds.RrBasesInterval) ? 1 : tickElapsed;"));
+			Assert.That(text, Does.Not.Contain("--checkForBasesTicks"), "no per-call decrement remains");
+			Assert.That(AblationIds.RrBasesInterval, Is.EqualTo("rr_bases_interval"));
+		}
+
+		[TestCase(1500)]
+		[TestCase(3)]
+		public void TheBasesCountdownAtElapsedOneMatchesTheOldPreDecrement(int delay)
+		{
+			var oldTicks = delay;
+			var newTicks = delay;
+			for (var call = 0; call < delay * 2 + 3; call++)
+			{
+				var oldDue = --oldTicks <= 0;
+				var newDue = (newTicks -= 1) <= 0;
+				Assert.That(newDue, Is.EqualTo(oldDue));
+				if (oldDue)
+					oldTicks = newTicks = delay;
+			}
+		}
 	}
 }

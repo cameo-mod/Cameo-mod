@@ -96,6 +96,10 @@ namespace OpenRA.Mods.CA.Traits
 		int tickElapsed = 1;
 		int ProbeElapsed => ablateProbeInterval.Off(player, AblationIds.RrProbeInterval) ? 1 : tickElapsed;
 
+		// RR_TICK_CENSUS_01 hit #4: the new-base (water) check countdown also subtracts the elapsed world ticks. Off = one per call.
+		AblationLatch ablateBasesInterval; // hook rr_bases_interval (DEV provider only; release = on)
+		int BasesElapsed => ablateBasesInterval.Off(player, AblationIds.RrBasesInterval) ? 1 : tickElapsed;
+
 		BotLimits botLimits;
 		int productionTypeLimit = 0;
 		int buildingDelayModifier = 100;
@@ -827,7 +831,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			if (waterState == WaterCheck.NotEnoughWater && --checkForBasesTicks <= 0)
+			if (waterState == WaterCheck.NotEnoughWater && (checkForBasesTicks -= BasesElapsed) <= 0)
 			{
 				var currentBases = world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player);
 

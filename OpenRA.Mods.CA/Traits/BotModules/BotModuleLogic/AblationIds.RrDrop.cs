@@ -25,5 +25,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Census hit #3: the saturation-latch recovery probe counts elapsed world ticks. Off = one per call.</summary>
 		public const string RrProbeInterval = "rr_probe_interval";
+
+		/// <summary>Census hit #4: the new-base check (not enough water) counts elapsed world ticks. Off = one per call.</summary>
+		public const string RrBasesInterval = "rr_bases_interval";
 	}
 }
