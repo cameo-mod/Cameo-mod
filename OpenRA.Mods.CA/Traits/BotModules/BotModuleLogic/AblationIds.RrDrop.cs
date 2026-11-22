@@ -34,5 +34,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Census hit #6: the harvester respond-to-attack cooldown counts elapsed world ticks. Off = one per visit.</summary>
 		public const string RrRespondCooldown = "rr_respond_cooldown";
+
+		/// <summary>Census hit #16: the combat-analysis weight decay counts elapsed world ticks. Off = one per visit.</summary>
+		public const string RrDecayInterval = "rr_decay_interval";
+
+		/// <summary>Census hits #8 to #14: the Fransbot scan timers count elapsed world ticks. Off = one per visit.</summary>
+		public const string RrFransScan = "rr_frans_scan_interval";
+
+		/// <summary>Census hit #17: the tactical-map bridge recheck counts elapsed world ticks. Off = one per visit.</summary>
+		public const string RrTopologyRecheck = "rr_topology_recheck";
 	}
 }
