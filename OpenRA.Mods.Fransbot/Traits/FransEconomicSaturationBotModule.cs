@@ -134,6 +134,7 @@ namespace OpenRA.Mods.Common.Traits
 		PlayerResources playerResources;
 		FransEconomicState state = FransEconomicState.Growing;
 		int scanTicks;
+		OpenRA.Mods.CA.Traits.AblationLatch ablateScanInterval; // RR_TICK_CENSUS_01 #13, hook rr_frans_scan_interval (DEV provider only; release = on)
 		int stateConditionToken = Actor.InvalidConditionToken;
 		int nextProbeLogTick;
 
@@ -180,7 +181,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (player.WinState != WinState.Undefined)
 				return;
 
-			if (--scanTicks > 0)
+			if ((scanTicks -= OpenRA.Mods.CA.Traits.RrTimerElapsed.Of(bot, ref ablateScanInterval, OpenRA.Mods.CA.Traits.AblationIds.RrFransScan)) > 0)
 				return;
 			scanTicks = Info.ScanInterval;
 			UpdateEconomicState();
