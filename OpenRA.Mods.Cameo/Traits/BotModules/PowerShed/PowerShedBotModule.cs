@@ -202,28 +202,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var changed = damaged || excess != lastExcess || candidates.Count != lastCandidateCount;
 			lastExcess = excess;
 			lastCandidateCount = candidates.Count;
+
+			var cash = resources != null ? resources.Cash : 0;
+			var toggles = new List<Actor>();
+
+			// The wake check runs every evaluation over the shed defences only (a small set), even when nothing else changed.
 			if (!changed)
+			{
+				WakeShedDefences(candidates, tick, toggles, ref excess, cash);
+				if (toggles.Count > 0)
+					bot.QueueOrder(new Order(Info.PowerDownOrder, null, false, groupedActors: toggles.ToArray()));
+
 				return;
+			}
 
 			Reconcile(candidates);
 			RebuildPrerequisites();
 
-			var toggles = new List<Actor>();
-			var cash = resources != null ? resources.Cash : 0;
-
-			// 1. Re-enable shed defences under threat (enemy inside range + margin, or recent damage), only when classes 1-5 can cover the deficit left.
-			for (var i = shed.Count - 1; i >= 0; i--)
-			{
-				var a = shed[i];
-				if (!IsDefence(a) || !CanToggle(a, tick))
-					continue;
-
-				if (!EnemyVisibleWithin(a, RangeOf(a) + WDist.FromCells(Info.DefenceRangeMarginCells)) && !RecentlyDamaged(a, tick))
-					continue;
-
-				if (ShouldRestoreDefence(excess, shedGain.GetValueOrDefault(a), CoverCapacity(candidates, cash)))
-					Restore(a, tick, toggles, ref excess, i);
-			}
+			// 1. Re-enable shed defences under threat, only when classes 1-5 can cover the deficit left.
+			WakeShedDefences(candidates, tick, toggles, ref excess, cash);
 
 			// 2. Surplus: re-enable in reverse shed order while the surplus covers the freed power.
 			for (var i = shed.Count - 1; i >= 0 && excess > 0 && toggles.Count < Info.MaxOrdersPerEvaluation; i--)
@@ -293,6 +290,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (toggles.Count > 0)
 				bot.QueueOrder(new Order(Info.PowerDownOrder, null, false, groupedActors: toggles.ToArray()));
+		}
+
+		// Wake check over the shed defences only: a VISIBLE enemy inside range + margin, or recent damage. Re-enable only when classes 1-5 can cover the deficit left.
+		void WakeShedDefences(List<Actor> candidates, int tick, List<Actor> toggles, ref int excess, int cash)
+		{
+			for (var i = shed.Count - 1; i >= 0; i--)
+			{
+				var a = shed[i];
+				if (!IsDefence(a) || !CanToggle(a, tick))
+					continue;
+
+				if (!EnemyVisibleWithin(a, RangeOf(a) + WDist.FromCells(Info.DefenceRangeMarginCells)) && !RecentlyDamaged(a, tick))
+					continue;
+
+				if (ShouldRestoreDefence(excess, shedGain.GetValueOrDefault(a), CoverCapacity(candidates, cash)))
+					Restore(a, tick, toggles, ref excess, i);
+			}
 		}
 
 		static bool KeepOneClass(ShedClass cls)
