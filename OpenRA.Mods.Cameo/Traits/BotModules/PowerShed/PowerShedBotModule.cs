@@ -172,9 +172,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Passive income earns nothing under a deficit: when the balance is still negative after classes 1-6, all passive income is shed as one block.
 		public static bool PassiveBlockRequired(int excessAfterClasses1To6) => excessAfterClasses1To6 < 0;
 
-		// Passive keep-one. poweredActiveHosts = the smallest count of powered hosts over the active queue types the actor hosts (the actor included), 0 when it hosts none.
-		// 1 means the actor is the last powered host of an active queue type: it is kept. Any other passive building may be shed.
-		public static bool PassiveMayShed(int poweredActiveHosts) => poweredActiveHosts == 0 || poweredActiveHosts > 1;
+		// Passive keep-one: poweredActiveHosts = the smallest count of powered hosts over the actor's active queue types (the actor included), 0 when it hosts none.
+		// 1 = the actor is the last powered host of an active queue type. In a keep-one class it is deferred to the final pass, after the tech classes.
+		public static bool KeepsLastActiveHost(ShedClass cls, int poweredActiveHosts) => KeepOneClass(cls) && poweredActiveHosts == 1;
 
 		// Prerequisite keep-one: how many of the powered providers of one prerequisite may be shed. While an active item needs the
 		// prerequisite, the last powered provider is kept (returns powered - 1, never below 0). Otherwise all of them may go.
@@ -241,6 +241,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// 3. Deficit: shed the minimum set, class by class.
 			if (excess < 0)
 			{
+				var deferred = new List<Actor>();
 				foreach (var cls in order)
 				{
 					// Stops at the balance or the order cap. A cap hit inside classes 1-6 also skips the passive block (it runs after classes 1-6 only).
@@ -253,8 +254,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						foreach (var a in candidates.Where(a => !shed.Contains(a) && CanToggle(a, tick) && Member(cls, a)))
 						{
 							var g = Gain(a);
-							if (g <= 0 || Protected(a) || !PassiveMayShed(PoweredActiveHosts(a, candidates)))
+							if (g <= 0 || Protected(a))
 								continue;
+
+							// Keep-one: the last powered host of an active queue type is deferred to the final pass (after the tech classes).
+							if (KeepsLastActiveHost(cls, PoweredActiveHosts(a, candidates)))
+							{
+								deferred.Add(a);
+								continue;
+							}
 
 							shed.Add(a);
 							shedGain[a] = g;
@@ -292,6 +300,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						excess += x.Gain;
 					}
 				}
+
+				// Final pass: deferred last powered hosts are shed last, and only while the deficit remains after the tech classes.
+				foreach (var a in deferred)
+				{
+					if (excess >= 0 || toggles.Count >= Info.MaxOrdersPerEvaluation)
+						break;
+
+					if (shed.Contains(a) || !CanToggle(a, tick))
+						continue;
+
+					var g = Gain(a);
+					if (g <= 0 || Protected(a))
+						continue;
+
+					shed.Add(a);
+					shedGain[a] = g;
+					ProviderShed(a);
+					lastToggleTick[a] = tick;
+					toggles.Add(a);
+					excess += g;
+				}
 			}
 
 			if (toggles.Count > 0)
@@ -317,9 +346,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
-		static bool KeepOneClass(ShedClass cls)
+		public static bool KeepOneClass(ShedClass cls)
 		{
-			return cls == ShedClass.TechIdle || cls == ShedClass.TechBusy || cls == ShedClass.ProductionBusyLowCash;
+			return cls == ShedClass.TechIdle || cls == ShedClass.TechBusy || cls == ShedClass.ProductionBusyLowCash || cls == ShedClass.PassiveIncome;
 		}
 
 		// Prerequisite providers stay protected in every class before the tech classes (ruling: protected until the tech classes).

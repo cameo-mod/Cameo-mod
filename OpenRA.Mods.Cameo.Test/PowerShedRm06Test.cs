@@ -129,12 +129,14 @@ namespace OpenRA.Mods.Cameo.Test
 		public void PassiveBlockKeepsTheLastPoweredActiveHost()
 		{
 			// Passive keep-one: 0 = the building hosts no active queue type, so it may be shed.
-			Assert.That(PowerShedBotModule.PassiveMayShed(0), Is.True, "no active queue type: passive building may be shed");
+			Assert.That(PowerShedBotModule.KeepsLastActiveHost(PowerShedBotModule.ShedClass.PassiveIncome, 0), Is.False, "no active queue type: not deferred");
+			Assert.That(PowerShedBotModule.KeepOneClass(PowerShedBotModule.ShedClass.PassiveIncome), Is.True, "the passive block uses keep-one");
+			Assert.That(PowerShedBotModule.KeepsLastActiveHost(PowerShedBotModule.ShedClass.ProductionIdle, 1), Is.False, "not a keep-one class");
 			// 1 = it is the last powered host of an active queue type: kept.
-			Assert.That(PowerShedBotModule.PassiveMayShed(1), Is.False, "the last powered host of an active queue type is kept");
+			Assert.That(PowerShedBotModule.KeepsLastActiveHost(PowerShedBotModule.ShedClass.PassiveIncome, 1), Is.True, "the last powered host of an active queue type is deferred");
 			// 2 or more = another powered host of that type remains: it may be shed.
-			Assert.That(PowerShedBotModule.PassiveMayShed(2), Is.True, "a second powered host may be shed");
-			Assert.That(PowerShedBotModule.PassiveMayShed(3), Is.True);
+			Assert.That(PowerShedBotModule.KeepsLastActiveHost(PowerShedBotModule.ShedClass.PassiveIncome, 2), Is.False, "a second powered host may be shed");
+			Assert.That(PowerShedBotModule.KeepsLastActiveHost(PowerShedBotModule.ShedClass.PassiveIncome, 3), Is.False);
 		}
 	}
 }
