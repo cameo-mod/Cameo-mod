@@ -124,5 +124,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(PowerShedBotModule.ProtectedUntilTech(PowerShedBotModule.ShedClass.TechIdle), Is.False);
 			Assert.That(PowerShedBotModule.ProtectedUntilTech(PowerShedBotModule.ShedClass.TechBusy), Is.False);
 		}
+
+		[Test]
+		public void PassiveBlockKeepsTheLastPoweredActiveHost()
+		{
+			// Passive keep-one: 0 = the building hosts no active queue type, so it may be shed.
+			Assert.That(PowerShedBotModule.PassiveMayShed(0), Is.True, "no active queue type: passive building may be shed");
+			// 1 = it is the last powered host of an active queue type: kept.
+			Assert.That(PowerShedBotModule.PassiveMayShed(1), Is.False, "the last powered host of an active queue type is kept");
+			// 2 or more = another powered host of that type remains: it may be shed.
+			Assert.That(PowerShedBotModule.PassiveMayShed(2), Is.True, "a second powered host may be shed");
+			Assert.That(PowerShedBotModule.PassiveMayShed(3), Is.True);
+		}
 	}
 }

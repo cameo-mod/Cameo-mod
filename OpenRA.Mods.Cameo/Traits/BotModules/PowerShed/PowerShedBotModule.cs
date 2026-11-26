@@ -172,6 +172,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Passive income earns nothing under a deficit: when the balance is still negative after classes 1-6, all passive income is shed as one block.
 		public static bool PassiveBlockRequired(int excessAfterClasses1To6) => excessAfterClasses1To6 < 0;
 
+		// Passive keep-one. poweredActiveHosts = the smallest count of powered hosts over the active queue types the actor hosts (the actor included), 0 when it hosts none.
+		// 1 means the actor is the last powered host of an active queue type: it is kept. Any other passive building may be shed.
+		public static bool PassiveMayShed(int poweredActiveHosts) => poweredActiveHosts == 0 || poweredActiveHosts > 1;
+
 		// Prerequisite keep-one: how many of the powered providers of one prerequisite may be shed. While an active item needs the
 		// prerequisite, the last powered provider is kept (returns powered - 1, never below 0). Otherwise all of them may go.
 		public static int ProvidersShedFromPool(int powered, bool neededByActiveItem) => neededByActiveItem ? Math.Max(0, powered - 1) : powered;
@@ -249,7 +253,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						foreach (var a in candidates.Where(a => !shed.Contains(a) && CanToggle(a, tick) && Member(cls, a)))
 						{
 							var g = Gain(a);
-							if (g <= 0 || Protected(a))
+							if (g <= 0 || Protected(a) || !PassiveMayShed(PoweredActiveHosts(a, candidates)))
 								continue;
 
 							shed.Add(a);
@@ -412,6 +416,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		static IEnumerable<string> ActiveQueueTypes(Actor a) =>
 			a.TraitsImplementing<ProductionQueue>().Where(q => q.CurrentItem() != null).Select(q => q.Info.Type ?? string.Empty).Distinct();
+
+		// Smallest count of powered hosts over the active queue types the actor hosts (0 when it hosts none). The actor itself is counted.
+		int PoweredActiveHosts(Actor a, List<Actor> candidates)
+		{
+			var types = ActiveQueueTypes(a).ToList();
+			if (types.Count == 0)
+				return 0;
+
+			return types.Min(t => candidates.Count(h => !shed.Contains(h) && ActiveQueueTypes(h).Contains(t)));
+		}
 
 		// Drops dead or gone actors from the shed set, so a wake never orders a dead defence.
 		void PruneDead()
