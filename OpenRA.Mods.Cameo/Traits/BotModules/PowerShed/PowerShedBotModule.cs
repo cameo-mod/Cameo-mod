@@ -176,8 +176,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// 1 = the actor is the last powered host of an active queue type. In a keep-one class it is deferred to the final pass, after the tech classes.
 		public static bool KeepsLastActiveHost(ShedClass cls, int poweredActiveHosts) => KeepOneClass(cls) && poweredActiveHosts == 1;
 
-		// One row of the pure shed selections. Passive: class PassiveIncome. Toggleable: CanToggle. Powered: not shed. Gain and Protected: read for passive rows only.
-		public readonly record struct ShedCandidate(bool Passive, bool Toggleable, bool Powered, int Gain, bool Protected, string[] ActiveQueueTypes);
+		// One row of the pure shed selections. Passive: class PassiveIncome. Toggleable: CanToggle. Powered: not shed. Gain: read for passive, toggleable rows.
+		// NeededProvided: the needed prerequisites the row provides (one entry per enabled ProvidesPrerequisite). ActiveQueueTypes: the active queue types it hosts.
+		public readonly record struct ShedCandidate(bool Passive, bool Toggleable, bool Powered, int Gain, string[] NeededProvided, string[] ActiveQueueTypes);
 
 		// Indices into the candidate rows. Excess is the balance after the selection.
 		public sealed record ShedSelection(IReadOnlyList<int> Shed, IReadOnlyList<int> Deferred, int Excess);
@@ -203,9 +204,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return smallest;
 		}
 
+		// Protection is lazy, as in the live path: a row is protected when a needed prerequisite it provides has at most one powered provider left.
+		// The counts are the live provider counts, decremented as rows are shed (SpendProviders), so the second of two providers is protected after the first goes.
+		static Dictionary<string, int> CopyProviders(IReadOnlyDictionary<string, int> counts) =>
+			counts == null ? new Dictionary<string, int>() : counts.ToDictionary(kv => kv.Key, kv => kv.Value);
+
+		static bool ProtectedNow(ShedCandidate c, Dictionary<string, int> providers) =>
+			c.NeededProvided.Any(p => ProvidersShedFromPool(providers.GetValueOrDefault(p), true) == 0);
+
+		static void SpendProviders(ShedCandidate c, Dictionary<string, int> providers)
+		{
+			foreach (var p in c.NeededProvided)
+				if (providers.ContainsKey(p))
+					providers[p]--;
+		}
+
 		// Passive block (class PassiveIncome, under a deficit after classes 1-6): shed every powered, toggleable passive row in list order, except the
 		// last powered host of an active queue type, which is deferred to the final pass. Cap exempt.
-		public static ShedSelection SelectPassiveBlock(IReadOnlyList<ShedCandidate> candidates, int excess)
+		public static ShedSelection SelectPassiveBlock(IReadOnlyList<ShedCandidate> candidates, int excess, IReadOnlyDictionary<string, int> providerCounts = null)
 		{
 			var shed = new List<int>();
 			var deferred = new List<int>();
@@ -213,10 +229,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return new ShedSelection(shed, deferred, excess);
 
 			var powered = candidates.Select(x => x.Powered).ToArray();
+			var providers = CopyProviders(providerCounts);
 			for (var i = 0; i < candidates.Count; i++)
 			{
 				var c = candidates[i];
-				if (!c.Passive || !c.Toggleable || !powered[i] || c.Gain <= 0 || c.Protected)
+				if (!c.Passive || !c.Toggleable || !powered[i] || c.Gain <= 0 || ProtectedNow(c, providers))
 					continue;
 
 				if (KeepsLastActiveHost(ShedClass.PassiveIncome, PoweredActiveHostCount(candidates, powered, i)))
@@ -226,6 +243,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				powered[i] = false;
+				SpendProviders(c, providers);
 				shed.Add(i);
 				excess += c.Gain;
 			}
@@ -234,19 +252,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// Final pass: the deferred rows are shed last, in order, only while the balance is still negative and the budget allows.
-		public static ShedSelection SelectDeferredShed(IReadOnlyList<ShedCandidate> candidates, IReadOnlyList<int> deferred, int excess, int budget)
+		public static ShedSelection SelectDeferredShed(IReadOnlyList<ShedCandidate> candidates, IReadOnlyList<int> deferred, int excess, int budget, IReadOnlyDictionary<string, int> providerCounts = null)
 		{
 			var shed = new List<int>();
+			var providers = CopyProviders(providerCounts);
 			foreach (var i in deferred)
 			{
 				if (excess >= 0 || shed.Count >= budget)
 					break;
 
 				var c = candidates[i];
-				if (!c.Powered || !c.Toggleable || c.Gain <= 0 || c.Protected)
+				if (!c.Powered || !c.Toggleable || c.Gain <= 0 || ProtectedNow(c, providers))
 					continue;
 
 				shed.Add(i);
+				SpendProviders(c, providers);
 				excess += c.Gain;
 			}
 
@@ -330,7 +350,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						// Passive income earns nothing under a deficit: shed every passive building as one block (cap exempt).
 						// Keep-one (SelectPassiveBlock): the last powered host of an active queue type is deferred to the final pass (after the tech classes).
 						var rows = DescribeCandidates(candidates, tick);
-						var selection = SelectPassiveBlock(rows, excess);
+						var selection = SelectPassiveBlock(rows, excess, poweredProviders);
 						foreach (var i in selection.Shed)
 							ShedActor(candidates[i], rows[i].Gain, tick, toggles);
 
@@ -369,7 +389,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (deferred.Count > 0)
 				{
 					var rows = DescribeCandidates(candidates, tick);
-					var finalPass = SelectDeferredShed(rows, deferred, excess, Info.MaxOrdersPerEvaluation - toggles.Count);
+					var finalPass = SelectDeferredShed(rows, deferred, excess, Info.MaxOrdersPerEvaluation - toggles.Count, poweredProviders);
 					foreach (var i in finalPass.Shed)
 						ShedActor(candidates[i], rows[i].Gain, tick, toggles);
 
@@ -500,7 +520,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		static IEnumerable<string> ActiveQueueTypes(Actor a) =>
 			a.TraitsImplementing<ProductionQueue>().Where(q => q.CurrentItem() != null).Select(q => q.Info.Type ?? string.Empty).Distinct();
 
-		// Candidate rows for the pure selections, in candidate-list order. Powered = not shed now. Gain and Protected are read only for passive, toggleable rows.
+		// Candidate rows for the pure selections, in candidate-list order. Powered = not shed now. Gain is read only for passive, toggleable rows.
 		ShedCandidate[] DescribeCandidates(List<Actor> candidates, int tick)
 		{
 			return candidates.Select(a =>
@@ -508,8 +528,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var passive = Member(ShedClass.PassiveIncome, a);
 				var toggleable = CanToggle(a, tick);
 				var read = passive && toggleable;
-				return new ShedCandidate(passive, toggleable, !shed.Contains(a), read ? Gain(a) : 0, read && Protected(a), ActiveQueueTypes(a).ToArray());
+				return new ShedCandidate(passive, toggleable, !shed.Contains(a), read ? Gain(a) : 0, NeededProvided(a), ActiveQueueTypes(a).ToArray());
 			}).ToArray();
+		}
+
+		// The needed prerequisites an actor provides: one entry per enabled ProvidesPrerequisite trait, the same count RebuildPrerequisites keeps.
+		string[] NeededProvided(Actor a)
+		{
+			return a.TraitsImplementing<ProvidesPrerequisite>()
+				.Where(p => !p.IsTraitDisabled && neededPrereqs.Contains(p.Info.Prerequisite))
+				.Select(p => p.Info.Prerequisite).ToArray();
 		}
 
 		void ShedActor(Actor a, int gain, int tick, List<Actor> toggles)

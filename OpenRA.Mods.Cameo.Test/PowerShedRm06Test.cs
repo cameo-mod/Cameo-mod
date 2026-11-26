@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
@@ -21,9 +22,11 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class PowerShedRm06Test
 	{
-		static PowerShedBotModule.ShedCandidate Bay(int gain, params string[] queues) => new(true, true, true, gain, false, queues);
+		static PowerShedBotModule.ShedCandidate Bay(int gain, params string[] queues) => new(true, true, true, gain, Array.Empty<string>(), queues);
 
-		static PowerShedBotModule.ShedCandidate Farm(int gain) => new(true, true, true, gain, false, Array.Empty<string>());
+		static PowerShedBotModule.ShedCandidate Provider(int gain, string prerequisite) => new(true, true, true, gain, new[] { prerequisite }, Array.Empty<string>());
+
+		static PowerShedBotModule.ShedCandidate Farm(int gain) => new(true, true, true, gain, Array.Empty<string>(), Array.Empty<string>());
 
 		static PowerShedBotModule.ShedCandidate Off(PowerShedBotModule.ShedCandidate c) => c with { Powered = false };
 
@@ -189,6 +192,18 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(PowerShedBotModule.SelectPassiveBlock(rows, 0).Deferred, Is.Empty, "no deficit: the passive block does not run");
 			Assert.That(PowerShedBotModule.SelectDeferredShed(rows, new[] { 0 }, 0, 10).Shed, Is.Empty, "balance 0: nothing to cover");
 			Assert.That(PowerShedBotModule.SelectDeferredShed(rows, new[] { 0 }, -20, 0).Shed, Is.Empty, "order budget exhausted");
+		}
+
+		[Test]
+		public void TwoIdleBaysThatShareANeededPrerequisiteShedOneAndKeepTheOther()
+		{
+			// Two idle providers of vehicleproduction, which an active item needs. The second is the last powered provider once the first is shed.
+			var rows = new[] { Provider(50, "vehicleproduction"), Provider(50, "vehicleproduction") };
+			var providers = new Dictionary<string, int> { ["vehicleproduction"] = 2 };
+			var block = PowerShedBotModule.SelectPassiveBlock(rows, -100, providers);
+			Assert.That(block.Shed, Is.EqualTo(new[] { 0 }), "the first bay goes; the second is protected after the first is shed");
+			Assert.That(block.Deferred, Is.Empty, "protection is not a keep-one deferral");
+			Assert.That(block.Excess, Is.EqualTo(-50));
 		}
 	}
 }
