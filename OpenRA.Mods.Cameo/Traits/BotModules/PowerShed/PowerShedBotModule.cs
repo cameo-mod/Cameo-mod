@@ -165,6 +165,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// excess = current power balance (negative = deficit); freed = power the defence drains; coverCapacity = what classes 1-5 can still shed.
 		public static bool ShouldRestoreDefence(int excess, int freed, int coverCapacity) => excess - freed + coverCapacity >= 0;
 
+		// Event cache trigger. A recompute also runs while anything is shed or the balance is negative: a shed blocked by hysteresis, the order cap or the cash gate must be retried without a new event.
+		public static bool NeedsRecompute(bool damaged, bool excessChanged, bool countChanged, int shedCount, int excess) =>
+			damaged || excessChanged || countChanged || shedCount > 0 || excess < 0;
+
 		// Passive income earns nothing under a deficit: when the balance is still negative after classes 1-6, all passive income is shed as one block.
 		public static bool PassiveBlockRequired(int excessAfterClasses1To6) => excessAfterClasses1To6 < 0;
 
@@ -199,7 +203,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var candidates = togglable.Actors.Where(IsValid).ToList();
 			var damaged = SampleDamage(candidates, tick);
 			var excess = playerPower.ExcessPower;
-			var changed = damaged || excess != lastExcess || candidates.Count != lastCandidateCount;
+			var changed = NeedsRecompute(damaged, excess != lastExcess, candidates.Count != lastCandidateCount, shed.Count, excess);
 			lastExcess = excess;
 			lastCandidateCount = candidates.Count;
 
@@ -235,7 +239,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				foreach (var cls in order)
 				{
-					if (excess >= 0)
+					// Stops at the balance or the order cap. A cap hit inside classes 1-6 also skips the passive block (it runs after classes 1-6 only).
+					if (excess >= 0 || toggles.Count >= Info.MaxOrdersPerEvaluation)
 						break;
 
 					if (cls == ShedClass.PassiveIncome && PassiveBlockRequired(excess))
@@ -258,9 +263,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						continue;
 					}
 
-					if (toggles.Count >= Info.MaxOrdersPerEvaluation)
-						break;
-
 					var batch = candidates
 						.Where(a => !shed.Contains(a) && CanToggle(a, tick) && Member(cls, a) && Eligible(cls, a, cash, tick))
 						.Select(a => (Actor: a, Gain: Gain(a)))
@@ -275,7 +277,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							break;
 
 						// The last powered provider of a prerequisite an active item needs is protected until the tech classes.
-						if (!KeepOneClass(cls) && Protected(x.Actor))
+						if (ProtectedUntilTech(cls) && Protected(x.Actor))
 							continue;
 
 						shed.Add(x.Actor);
@@ -295,10 +297,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Wake check over the shed defences only: a VISIBLE enemy inside range + margin, or recent damage. Re-enable only when classes 1-5 can cover the deficit left.
 		void WakeShedDefences(List<Actor> candidates, int tick, List<Actor> toggles, ref int excess, int cash)
 		{
+			PruneDead();
 			for (var i = shed.Count - 1; i >= 0; i--)
 			{
 				var a = shed[i];
-				if (!IsDefence(a) || !CanToggle(a, tick))
+				// A wake under threat bypasses the 75-tick hysteresis (restore only). Re-shedding still waits for it, so there is no fast cycle.
+				if (!IsDefence(a))
 					continue;
 
 				if (!EnemyVisibleWithin(a, RangeOf(a) + WDist.FromCells(Info.DefenceRangeMarginCells)) && !RecentlyDamaged(a, tick))
@@ -313,6 +317,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			return cls == ShedClass.TechIdle || cls == ShedClass.TechBusy || cls == ShedClass.ProductionBusyLowCash;
 		}
+
+		// Prerequisite providers stay protected in every class before the tech classes (ruling: protected until the tech classes).
+		public static bool ProtectedUntilTech(ShedClass cls) => cls != ShedClass.TechIdle && cls != ShedClass.TechBusy;
 
 		// Duplicate hosts go first (queue-type duplicates and prerequisite-provider duplicates). In the keep-one classes the last
 		// powered host of an active queue type, and the last provider of a needed prerequisite, go last.
@@ -405,6 +412,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		static IEnumerable<string> ActiveQueueTypes(Actor a) =>
 			a.TraitsImplementing<ProductionQueue>().Where(q => q.CurrentItem() != null).Select(q => q.Info.Type ?? string.Empty).Distinct();
+
+		// Drops dead or gone actors from the shed set, so a wake never orders a dead defence.
+		void PruneDead()
+		{
+			shed.RemoveAll(a => !IsValid(a));
+			foreach (var dead in shedGain.Keys.Where(a => !shed.Contains(a)).ToList())
+				shedGain.Remove(dead);
+		}
 
 		// Rebuild the shed set from state: a candidate with negative Gain() is powered down, so it is shed with gain -Gain().
 		// Nothing is persisted; this also adopts buildings left powered down by a save or load.

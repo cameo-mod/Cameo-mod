@@ -101,5 +101,28 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(PowerShedBotModule.ProvidersShedFromPool(2, neededByActiveItem: false), Is.EqualTo(2),
 				"no active item needs radar: both may be shed");
 		}
+
+		[Test]
+		public void EventCacheRecomputesWhileSomethingIsShedOrTheBalanceIsNegative()
+		{
+			// Nothing changed, nothing shed, balance 0: no recompute.
+			Assert.That(PowerShedBotModule.NeedsRecompute(false, false, false, 0, 0), Is.False);
+			// A shed blocked by hysteresis, the cap or the cash gate is retried without a new event.
+			Assert.That(PowerShedBotModule.NeedsRecompute(false, false, false, 1, 0), Is.True);
+			Assert.That(PowerShedBotModule.NeedsRecompute(false, false, false, 0, -40), Is.True, "deficit");
+			Assert.That(PowerShedBotModule.NeedsRecompute(true, false, false, 0, 0), Is.True, "damage");
+			Assert.That(PowerShedBotModule.NeedsRecompute(false, true, false, 0, 0), Is.True, "power change");
+			Assert.That(PowerShedBotModule.NeedsRecompute(false, false, true, 0, 0), Is.True, "building change");
+		}
+
+		[Test]
+		public void PrerequisiteProvidersAreProtectedUntilTheTechClasses()
+		{
+			// A sole barracks that queued infantry needs is not shed at class 4 (production_busy_lowcash).
+			Assert.That(PowerShedBotModule.ProtectedUntilTech(PowerShedBotModule.ShedClass.ProductionBusyLowCash), Is.True);
+			Assert.That(PowerShedBotModule.ProtectedUntilTech(PowerShedBotModule.ShedClass.PassiveIncome), Is.True);
+			Assert.That(PowerShedBotModule.ProtectedUntilTech(PowerShedBotModule.ShedClass.TechIdle), Is.False);
+			Assert.That(PowerShedBotModule.ProtectedUntilTech(PowerShedBotModule.ShedClass.TechBusy), Is.False);
+		}
 	}
 }
