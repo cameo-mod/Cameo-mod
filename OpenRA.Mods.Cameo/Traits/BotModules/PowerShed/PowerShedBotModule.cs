@@ -20,10 +20,13 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
-	// RM-06 PowerShed (Opus, user rule, 11-26). Row power_shed (AblationIds.PowerShed), code default off, @generic sets it on.
-	// Sheds the minimum set of toggleable buildings while the player's power is negative, class by class in ClassOrder
-	// (data in YAML), highest drain first inside a class. Restores in reverse as soon as there is surplus.
-	// Never sheds power plants (gain <= 0), yards, refineries or silos: those are not in any class list.
+	// RM-06 PowerShed (Opus, user rule). Row power_shed (AblationIds.PowerShed), code default off, @generic sets it on.
+	// While power is negative: sheds the minimum set of toggleable buildings class by class in ClassOrder (data in YAML).
+	// Inside a class: highest drain first. Tech and busy production: duplicate hosts first, and the last powered host of an
+	// active queue type goes last (keep-one). Restores in reverse as soon as there is surplus.
+	// Never sheds: power plants (gain <= 0), yards, refineries, silos (not in any class list), the 71 non-toggleable
+	// consumers and the 5 unclassified buildings (not in any class list). Nothing is persisted: the shed set is rebuilt
+	// from each building's powered-down state (Gain() sign) on every recompute.
 	[TraitLocation(SystemActors.Player)]
 	[Desc("RM-06 PowerShed: while power is negative, toggles off the minimum set of buildings in ClassOrder order, and re-enables in reverse as soon as there is surplus.",
 		"genericbot only. The engine PowerDownBotModule stays for classicbot.")]
@@ -32,13 +35,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Code default off. @generic sets it on. Off = no shedding (ablation row power_shed).")]
 		public readonly bool Enabled = false;
 
-		[Desc("Ticks between evaluations.")]
+		[Desc("Minimum ticks between two recomputes (event cache: a recompute also needs a power change, a building added or lost, or a defence damaged).")]
 		public readonly int Interval = 25;
 
 		[Desc("Minimum ticks between two toggles of the same building.")]
 		public readonly int ToggleHysteresisTicks = 75;
 
-		[Desc("Maximum toggle orders issued per evaluation.")]
+		[Desc("Maximum toggle orders issued per recompute.")]
 		public readonly int MaxOrdersPerEvaluation = 4;
 
 		[Desc("Class production_busy_lowcash only sheds while cash is below this.")]
@@ -60,9 +63,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"superweapon, defence_armed, passive_income, tech_idle, tech_busy. Unknown keys are ignored.")]
 		public readonly string[] ClassOrder = [];
 
-		[Desc("Passive income buildings (CashTrickler: derricks, purifiers, sifters and similar) (class passive_income). Shed late: an unpowered derrick pays nothing.")]
-		public readonly FrozenSet<string> PassiveTypes = [];
-
 		[Desc("Repair pads and service depots (class support_idle).")]
 		public readonly FrozenSet<string> SupportTypes = [];
 
@@ -78,6 +78,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Superweapon and support-power buildings (class superweapon).")]
 		public readonly FrozenSet<string> SuperweaponTypes = [];
 
+		[Desc("Passive income buildings with no production queue (class passive_income).")]
+		public readonly FrozenSet<string> PassiveTypes = [];
+
 		[Desc("Buildings with a research, upgrade or add-on queue (classes tech_idle and tech_busy).")]
 		public readonly FrozenSet<string> TechTypes = [];
 
@@ -89,7 +92,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 	public class PowerShedBotModule : ConditionalTrait<PowerShedBotModuleInfo>, IBotTick, INotifyActorDisposing
 	{
-		enum ShedClass { SupportIdle, DefenceIdle, ProductionIdle, ProductionBusyLowCash, Superweapon, DefenceArmed, PassiveIncome, TechIdle, TechBusy }
+		public enum ShedClass { SupportIdle, DefenceIdle, ProductionIdle, ProductionBusyLowCash, Superweapon, DefenceArmed, PassiveIncome, TechIdle, TechBusy }
+
+		// Classes 1-5: the only classes that may cover a deficit when a shed defence is re-enabled.
+		static readonly ShedClass[] CoverClasses =
+		[
+			ShedClass.SupportIdle, ShedClass.DefenceIdle, ShedClass.ProductionIdle, ShedClass.ProductionBusyLowCash, ShedClass.Superweapon,
+		];
 
 		readonly World world;
 		readonly OpenRA.Player player;
@@ -97,10 +106,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly ShedClass[] order;
 		AblationLatch ablation;
 
-		// Buildings this module has toggled off, in shed order (restore runs in reverse).
+		// Buildings this module has toggled off, in shed order (restore runs in reverse). Rebuilt from state, never persisted.
 		readonly List<Actor> shed = [];
 
-		// Power freed at shed time. Gain() flips sign once the building is shed (PowerMultiplier enabled), so restore must use this.
+		// Power freed at shed time. Gain() flips sign once the building is shed (PowerMultiplier enabled), so restore uses this.
 		readonly Dictionary<Actor, int> shedGain = [];
 		readonly Dictionary<Actor, int> lastToggleTick = [];
 		readonly Dictionary<Actor, int> lastHp = [];
@@ -109,6 +118,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		PowerManager playerPower;
 		PlayerResources resources;
 		int nextEvaluationTick;
+
+		// Event cache: a recompute happens only when the power balance, the candidate count or a defence HP changed.
+		int lastExcess;
+		int lastCandidateCount = -1;
+
+		// Prerequisite keep-one, rebuilt per recompute: prerequisites that queued items need, and powered providers per prerequisite.
+		readonly HashSet<string> neededPrereqs = [];
+		readonly Dictionary<string, int> poweredProviders = [];
 
 		public PowerShedBotModule(Actor self, PowerShedBotModuleInfo info)
 			: base(info)
@@ -124,7 +141,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			order = info.ClassOrder.Select(ParseClass).Where(c => c != null).Select(c => c.Value).ToArray();
 		}
 
-		static ShedClass? ParseClass(string key)
+		public static ShedClass? ParseClass(string key)
 		{
 			switch (key.Trim())
 			{
@@ -140,6 +157,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				default: return null;
 			}
 		}
+
+		// Busy production only sheds while cash is below the ceiling (class production_busy_lowcash).
+		public static bool CashGateOpen(int cash, int ceiling) => cash < ceiling;
+
+		// A shed defence may be re-enabled only when the deficit it leaves can be covered by shedding classes 1-5.
+		// excess = current power balance (negative = deficit); freed = power the defence drains; coverCapacity = what classes 1-5 can still shed.
+		public static bool ShouldRestoreDefence(int excess, int freed, int coverCapacity) => excess - freed + coverCapacity >= 0;
+
+		// Passive income earns nothing under a deficit: when the balance is still negative after classes 1-6, all passive income is shed as one block.
+		public static bool PassiveBlockRequired(int excessAfterClasses1To6) => excessAfterClasses1To6 < 0;
+
+		// Prerequisite keep-one: how many of the powered providers of one prerequisite may be shed. While an active item needs the
+		// prerequisite, the last powered provider is kept (returns powered - 1, never below 0). Otherwise all of them may go.
+		public static int ProvidersShedFromPool(int powered, bool neededByActiveItem) => neededByActiveItem ? Math.Max(0, powered - 1) : powered;
+
+		// Keep-one order: last powered host of an active queue type goes last; duplicate hosts go first; then highest gain.
+		public static IEnumerable<T> SortKeepOne<T>(IEnumerable<T> items, Func<T, bool> lastActiveHost, Func<T, bool> duplicateHost, Func<T, int> gain) =>
+			items.OrderBy(lastActiveHost).ThenByDescending(duplicateHost).ThenByDescending(gain);
 
 		protected override void Created(Actor self)
 		{
@@ -161,62 +196,94 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			nextEvaluationTick = tick + Math.Max(1, Info.Interval);
 
-			shed.RemoveAll(a => !IsValid(a));
-			foreach (var dead in shedGain.Keys.Where(a => !IsValid(a)).ToList())
-				shedGain.Remove(dead);
-
 			var candidates = togglable.Actors.Where(IsValid).ToList();
-			foreach (var a in candidates)
-				SampleDamage(a, tick);
+			var damaged = SampleDamage(candidates, tick);
+			var excess = playerPower.ExcessPower;
+			var changed = damaged || excess != lastExcess || candidates.Count != lastCandidateCount;
+			lastExcess = excess;
+			lastCandidateCount = candidates.Count;
+			if (!changed)
+				return;
+
+			Reconcile(candidates);
+			RebuildPrerequisites();
 
 			var toggles = new List<Actor>();
-			var excess = playerPower.ExcessPower;
 			var cash = resources != null ? resources.Cash : 0;
 
-			// 1. Immediate re-enable of shed defences: a visible enemy inside range + margin, or recent damage.
+			// 1. Re-enable shed defences under threat (enemy inside range + margin, or recent damage), only when classes 1-5 can cover the deficit left.
 			for (var i = shed.Count - 1; i >= 0; i--)
 			{
 				var a = shed[i];
 				if (!IsDefence(a) || !CanToggle(a, tick))
 					continue;
 
-				if (EnemyVisibleWithin(a, RangeOf(a) + WDist.FromCells(Info.DefenceRangeMarginCells)) || RecentlyDamaged(a, tick))
+				if (!EnemyVisibleWithin(a, RangeOf(a) + WDist.FromCells(Info.DefenceRangeMarginCells)) && !RecentlyDamaged(a, tick))
+					continue;
+
+				if (ShouldRestoreDefence(excess, shedGain.GetValueOrDefault(a), CoverCapacity(candidates, cash)))
 					Restore(a, tick, toggles, ref excess, i);
 			}
 
-			// 2. Surplus: re-enable in reverse shed order while the surplus covers the gain.
+			// 2. Surplus: re-enable in reverse shed order while the surplus covers the freed power.
 			for (var i = shed.Count - 1; i >= 0 && excess > 0 && toggles.Count < Info.MaxOrdersPerEvaluation; i--)
 			{
 				var a = shed[i];
-				if (!CanToggle(a, tick))
-					continue;
-
-				if (excess >= shedGain.GetValueOrDefault(a))
+				if (CanToggle(a, tick) && excess >= shedGain.GetValueOrDefault(a))
 					Restore(a, tick, toggles, ref excess, i);
 			}
 
-			// 3. Deficit: shed the minimum set, class by class, highest drain first inside a class.
+			// 3. Deficit: shed the minimum set, class by class.
 			if (excess < 0)
 			{
 				foreach (var cls in order)
 				{
-					if (excess >= 0 || toggles.Count >= Info.MaxOrdersPerEvaluation)
+					if (excess >= 0)
+						break;
+
+					if (cls == ShedClass.PassiveIncome && PassiveBlockRequired(excess))
+					{
+						// Passive income earns nothing under a deficit: shed every passive building as one block (cap exempt).
+						foreach (var a in candidates.Where(a => !shed.Contains(a) && CanToggle(a, tick) && Member(cls, a)))
+						{
+							var g = Gain(a);
+							if (g <= 0 || Protected(a))
+								continue;
+
+							shed.Add(a);
+							shedGain[a] = g;
+							ProviderShed(a);
+							lastToggleTick[a] = tick;
+							toggles.Add(a);
+							excess += g;
+						}
+
+						continue;
+					}
+
+					if (toggles.Count >= Info.MaxOrdersPerEvaluation)
 						break;
 
 					var batch = candidates
 						.Where(a => !shed.Contains(a) && CanToggle(a, tick) && Member(cls, a) && Eligible(cls, a, cash, tick))
 						.Select(a => (Actor: a, Gain: Gain(a)))
 						.Where(x => x.Gain > 0)
-						.OrderByDescending(x => x.Gain)
 						.ToList();
 
-					foreach (var x in batch)
+					var ordered = OrderBatch(cls, candidates, batch);
+
+					foreach (var x in ordered)
 					{
 						if (excess >= 0 || toggles.Count >= Info.MaxOrdersPerEvaluation)
 							break;
 
+						// The last powered provider of a prerequisite an active item needs is protected until the tech classes.
+						if (!KeepOneClass(cls) && Protected(x.Actor))
+							continue;
+
 						shed.Add(x.Actor);
 						shedGain[x.Actor] = x.Gain;
+						ProviderShed(x.Actor);
 						lastToggleTick[x.Actor] = tick;
 						toggles.Add(x.Actor);
 						excess += x.Gain;
@@ -228,11 +295,160 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				bot.QueueOrder(new Order(Info.PowerDownOrder, null, false, groupedActors: toggles.ToArray()));
 		}
 
+		static bool KeepOneClass(ShedClass cls)
+		{
+			return cls == ShedClass.TechIdle || cls == ShedClass.TechBusy || cls == ShedClass.ProductionBusyLowCash;
+		}
+
+		// Duplicate hosts go first (queue-type duplicates and prerequisite-provider duplicates). In the keep-one classes the last
+		// powered host of an active queue type, and the last provider of a needed prerequisite, go last.
+		List<(Actor Actor, int Gain)> OrderBatch(ShedClass cls, List<Actor> candidates, List<(Actor Actor, int Gain)> batch)
+		{
+			var keepOne = KeepOneClass(cls);
+			var hosts = new Dictionary<string, int>();
+			var active = new Dictionary<string, int>();
+			foreach (var h in candidates.Where(a => !shed.Contains(a) && Member(cls, a)))
+			{
+				foreach (var t in QueueTypes(h))
+					hosts[t] = hosts.GetValueOrDefault(t) + 1;
+
+				foreach (var t in ActiveQueueTypes(h))
+					active[t] = active.GetValueOrDefault(t) + 1;
+			}
+
+			return SortKeepOne(batch,
+				x => keepOne && (ActiveQueueTypes(x.Actor).Any(t => active.GetValueOrDefault(t) == 1) || Protected(x.Actor)),
+				x => QueueTypes(x.Actor).Any(t => hosts.GetValueOrDefault(t) > 1) || DuplicateProvider(x.Actor),
+				x => x.Gain).ToList();
+		}
+
+		// Prerequisites that queued items need (Buildable.Prerequisites of every item in every own production, research, upgrade or add-on queue),
+		// and the powered providers per prerequisite (own ProvidesPrerequisite traits on buildings that are not shed).
+		void RebuildPrerequisites()
+		{
+			neededPrereqs.Clear();
+			poweredProviders.Clear();
+
+			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
+			{
+				if (pair.Actor.Owner != player)
+					continue;
+
+				foreach (var item in pair.Trait.AllQueued())
+				{
+					if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info))
+						continue;
+
+					var buildable = info.TraitInfoOrDefault<BuildableInfo>();
+					if (buildable == null)
+						continue;
+
+					foreach (var p in buildable.Prerequisites)
+					{
+						if (!string.IsNullOrEmpty(p) && p[0] != '~' && p[0] != '!')
+							neededPrereqs.Add(p);
+					}
+				}
+			}
+
+			foreach (var pair in world.ActorsWithTrait<ProvidesPrerequisite>())
+			{
+				if (pair.Actor.Owner != player || pair.Trait.IsTraitDisabled || shed.Contains(pair.Actor))
+					continue;
+
+				var prereq = pair.Trait.Info.Prerequisite;
+				if (!string.IsNullOrEmpty(prereq))
+					poweredProviders[prereq] = poweredProviders.GetValueOrDefault(prereq) + 1;
+			}
+		}
+
+		// True when the actor is the last powered provider of a prerequisite an active item needs.
+		bool Protected(Actor a)
+		{
+			return a.TraitsImplementing<ProvidesPrerequisite>().Any(p => !p.IsTraitDisabled && neededPrereqs.Contains(p.Info.Prerequisite)
+				&& ProvidersShedFromPool(poweredProviders.GetValueOrDefault(p.Info.Prerequisite), true) == 0);
+		}
+
+		bool DuplicateProvider(Actor a)
+		{
+			return a.TraitsImplementing<ProvidesPrerequisite>().Any(p => !p.IsTraitDisabled && poweredProviders.GetValueOrDefault(p.Info.Prerequisite) > 1);
+		}
+
+		void ProviderShed(Actor a)
+		{
+			foreach (var p in a.TraitsImplementing<ProvidesPrerequisite>().Where(p => !p.IsTraitDisabled && poweredProviders.ContainsKey(p.Info.Prerequisite)))
+				poweredProviders[p.Info.Prerequisite]--;
+		}
+
+		void ProviderRestored(Actor a)
+		{
+			foreach (var p in a.TraitsImplementing<ProvidesPrerequisite>().Where(p => !p.IsTraitDisabled))
+				poweredProviders[p.Info.Prerequisite] = poweredProviders.GetValueOrDefault(p.Info.Prerequisite) + 1;
+		}
+
+		static IEnumerable<string> QueueTypes(Actor a) =>
+			a.TraitsImplementing<ProductionQueue>().Select(q => q.Info.Type ?? string.Empty).Distinct();
+
+		static IEnumerable<string> ActiveQueueTypes(Actor a) =>
+			a.TraitsImplementing<ProductionQueue>().Where(q => q.CurrentItem() != null).Select(q => q.Info.Type ?? string.Empty).Distinct();
+
+		// Rebuild the shed set from state: a candidate with negative Gain() is powered down, so it is shed with gain -Gain().
+		// Nothing is persisted; this also adopts buildings left powered down by a save or load.
+		void Reconcile(List<Actor> candidates)
+		{
+			shed.RemoveAll(a => !IsValid(a) || Gain(a) >= 0);
+			foreach (var dead in shedGain.Keys.Where(a => !shed.Contains(a)).ToList())
+				shedGain.Remove(dead);
+
+			foreach (var a in candidates)
+			{
+				if (shed.Contains(a) || !ClassOf(a))
+					continue;
+
+				var g = Gain(a);
+				if (g < 0)
+				{
+					shed.Add(a);
+					shedGain[a] = -g;
+				}
+			}
+		}
+
+		bool ClassOf(Actor a)
+		{
+			return Info.SupportTypes.Contains(a.Info.Name) || Info.DefenceTypes.Contains(a.Info.Name) || Info.UtilityTypes.Contains(a.Info.Name)
+				|| Info.ProductionTypes.Contains(a.Info.Name) || Info.SuperweaponTypes.Contains(a.Info.Name)
+				|| Info.PassiveTypes.Contains(a.Info.Name) || Info.TechTypes.Contains(a.Info.Name);
+		}
+
+		int CoverCapacity(List<Actor> candidates, int cash)
+		{
+			var total = 0;
+			foreach (var cls in CoverClasses)
+			{
+				if (!order.Contains(cls))
+					continue;
+
+				foreach (var a in candidates)
+				{
+					if (shed.Contains(a) || !Member(cls, a) || !Eligible(cls, a, cash, world.WorldTick))
+						continue;
+
+					var g = Gain(a);
+					if (g > 0)
+						total += g;
+				}
+			}
+
+			return total;
+		}
+
 		void Restore(Actor a, int tick, List<Actor> toggles, ref int excess, int index)
 		{
 			var freed = shedGain.GetValueOrDefault(a);
 			shed.RemoveAt(index);
 			shedGain.Remove(a);
+			ProviderRestored(a);
 			lastToggleTick[a] = tick;
 			toggles.Add(a);
 			excess -= freed;
@@ -248,8 +464,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return a != null && !a.IsDead && a.IsInWorld && a.Owner == player;
 		}
 
-		// Power a toggle-off frees. Positive = consumer; plants and anything with no consumption give 0 or less and are never shed.
-		// Same formula as the engine PowerDownBotModule.GetTogglePowerChanging.
+		// Power a toggle-off frees. Positive = consumer that is on; negative = consumer that is already powered down.
+		// Plants give 0 or less for a plant and are never shed (they are not in any class list either).
 		static int Gain(Actor a)
 		{
 			var power = a.TraitsImplementing<Power>().Where(t => !t.IsTraitDisabled).Sum(t => t.Info.Amount);
@@ -302,7 +518,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				case ShedClass.TechIdle:
 					return QueueIdle(a);
 				case ShedClass.ProductionBusyLowCash:
-					return !QueueIdle(a) && cash < Info.BusyProductionCashCeiling;
+					return !QueueIdle(a) && CashGateOpen(cash, Info.BusyProductionCashCeiling);
 				case ShedClass.Superweapon:
 				case ShedClass.PassiveIncome:
 					return true;
@@ -320,7 +536,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return a.TraitsImplementing<ProductionQueue>().All(q => q.CurrentItem() == null);
 		}
 
-		// A pad or depot is busy while an own damaged unit (not a building) is within reach.
+		// A pad or depot is busy while an own damaged non-building unit is within reach.
 		bool RepairBusy(Actor a)
 		{
 			var reach = WDist.FromCells(Info.RepairReachCells);
@@ -356,20 +572,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return new WDist(max);
 		}
 
-		// Samples HP; a drop since the last evaluation counts as damage at this tick (sampling granularity = Interval).
-		void SampleDamage(Actor a, int tick)
+		// Samples defence HP; a drop since the last sample is damage at this tick. Returns true if any defence was damaged.
+		bool SampleDamage(List<Actor> candidates, int tick)
 		{
-			if (!IsDefence(a))
-				return;
+			var any = false;
+			foreach (var a in candidates)
+			{
+				if (!IsDefence(a))
+					continue;
 
-			var h = a.TraitOrDefault<Health>();
-			if (h == null)
-				return;
+				var h = a.TraitOrDefault<Health>();
+				if (h == null)
+					continue;
 
-			if (lastHp.TryGetValue(a, out var prev) && h.HP < prev)
-				lastDamageTick[a] = tick;
+				if (lastHp.TryGetValue(a, out var prev) && h.HP < prev)
+				{
+					lastDamageTick[a] = tick;
+					any = true;
+				}
 
-			lastHp[a] = h.HP;
+				lastHp[a] = h.HP;
+			}
+
+			return any;
 		}
 
 		bool RecentlyDamaged(Actor a, int tick)

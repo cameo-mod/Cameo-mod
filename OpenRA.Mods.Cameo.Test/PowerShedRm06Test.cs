@@ -1,0 +1,105 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System.Linq;
+using NUnit.Framework;
+using OpenRA.Mods.Cameo.Traits.BotModules;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// RM-06 PowerShed: four pins on the pure decision helpers (class order, keep-one order, the busy-production cash gate,
+	// and the re-enable rule that stops the 75-tick cycle). Written with the code.
+	[TestFixture]
+	public class PowerShedRm06Test
+	{
+		static readonly string[] RulingOrderKeys =
+		{
+			"support_idle", "defence_idle", "production_idle", "production_busy_lowcash", "superweapon",
+			"defence_armed", "passive_income", "tech_idle", "tech_busy",
+		};
+
+		[Test]
+		public void ClassOrderIsTheRulingOrder()
+		{
+			var parsed = RulingOrderKeys.Select(k => PowerShedBotModule.ParseClass(k)).ToArray();
+			Assert.That(parsed.All(c => c.HasValue), Is.True, "every ruling key must parse");
+			Assert.That(parsed.Select(c => c.Value).ToArray(), Is.EqualTo(new[]
+			{
+				PowerShedBotModule.ShedClass.SupportIdle,
+				PowerShedBotModule.ShedClass.DefenceIdle,
+				PowerShedBotModule.ShedClass.ProductionIdle,
+				PowerShedBotModule.ShedClass.ProductionBusyLowCash,
+				PowerShedBotModule.ShedClass.Superweapon,
+				PowerShedBotModule.ShedClass.DefenceArmed,
+				PowerShedBotModule.ShedClass.PassiveIncome,
+				PowerShedBotModule.ShedClass.TechIdle,
+				PowerShedBotModule.ShedClass.TechBusy,
+			}));
+
+			Assert.That(PowerShedBotModule.ParseClass("unknown_key"), Is.Null, "unknown keys are ignored, not shed");
+		}
+
+		[Test]
+		public void KeepOneShedsDuplicatesFirstAndTheLastActiveHostLast()
+		{
+			// (name, last powered host of an active queue type, duplicate host of a queue type, gain)
+			var hosts = new[]
+			{
+				(Name: "sole_active", LastActive: true, Duplicate: false, Gain: 50),
+				(Name: "idle_dup", LastActive: false, Duplicate: true, Gain: 10),
+				(Name: "idle_single", LastActive: false, Duplicate: false, Gain: 80),
+			};
+
+			var ordered = PowerShedBotModule.SortKeepOne(hosts, h => h.LastActive, h => h.Duplicate, h => h.Gain)
+				.Select(h => h.Name).ToArray();
+
+			Assert.That(ordered, Is.EqualTo(new[] { "idle_dup", "idle_single", "sole_active" }),
+				"duplicates go first, then highest gain, and the last active host goes last");
+		}
+
+		[Test]
+		public void BusyProductionCashGateIsStrictlyBelowCeiling()
+		{
+			Assert.That(PowerShedBotModule.CashGateOpen(999, 1000), Is.True, "cash 999 < 1000: busy production may be shed");
+			Assert.That(PowerShedBotModule.CashGateOpen(1000, 1000), Is.False, "cash 1000 is not below 1000: keep busy production on");
+			Assert.That(PowerShedBotModule.CashGateOpen(1500, 1000), Is.False);
+		}
+
+		[Test]
+		public void DefenceReenableOnlyWhenClasses1To5CoverTheDeficit()
+		{
+			// Passive income: a balance still negative after classes 1-6 sheds ALL passive income as one block; a balance of 0 or more keeps it on.
+			Assert.That(PowerShedBotModule.PassiveBlockRequired(-40), Is.True, "deficit remains after classes 1-6: all passive income is shed");
+			Assert.That(PowerShedBotModule.PassiveBlockRequired(0), Is.False, "balance 0 or more: passive income stays on");
+			Assert.That(PowerShedBotModule.PassiveBlockRequired(25), Is.False);
+
+			// excess -300 (deficit), defence drains 100: after re-enable the deficit is 400.
+			Assert.That(PowerShedBotModule.ShouldRestoreDefence(excess: -300, freed: 100, coverCapacity: 150), Is.False,
+				"150 of cover cannot cover 400: the defence stays shed (no 75-tick cycle)");
+			Assert.That(PowerShedBotModule.ShouldRestoreDefence(excess: -300, freed: 100, coverCapacity: 400), Is.True,
+				"400 of cover covers the deficit left after re-enable");
+			Assert.That(PowerShedBotModule.ShouldRestoreDefence(excess: 150, freed: 100, coverCapacity: 0), Is.True,
+				"surplus 150 stays a surplus (50) after re-enable: no cover needed");
+		}
+
+		[Test]
+		public void TwoRadarsWithAnActiveUpgradeShedOneRadarAndKeepTheOther()
+		{
+			// Prerequisite keep-one: 2 powered radars, an active upgrade needs radar. One radar may be shed; the last one stays.
+			Assert.That(PowerShedBotModule.ProvidersShedFromPool(2, neededByActiveItem: true), Is.EqualTo(1),
+				"one of the two radars is shed");
+			Assert.That(PowerShedBotModule.ProvidersShedFromPool(1, neededByActiveItem: true), Is.EqualTo(0),
+				"the last powered radar is protected");
+			Assert.That(PowerShedBotModule.ProvidersShedFromPool(2, neededByActiveItem: false), Is.EqualTo(2),
+				"no active item needs radar: both may be shed");
+		}
+	}
+}
