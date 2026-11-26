@@ -4,7 +4,8 @@
 designer-expansion-refinery (user 11-22/11-24): after an MCV deploys a new yard, the refinery is the VERY NEXT building start, placed at THAT field. The smoke gate: at most ONE
 other building starts between the deploy and the refinery start, and the refinery stands at the new yard's field. This reads the existing rows of cameo-ai-players-*.jsonl:
 
-  conyard_deployed   the yard (cell "x,y"); the first one of a seat is its base, every later one an expansion
+  conyard_deployed   the yard (cell "x,y"); the first one of a seat is taken as its base (a seat that starts with a pre-placed yard and emits no row would lose its first expansion),
+                     every later one as an expansion (an MCV-REBUILD redeploy after a base loss is counted as one too)
   bb_pick            every admitted building start (stage S2ExpansionRefinery / S7RefineryPerField name a refinery start; the actor of those is a refinery type)
   bb_refinery_held   the gate label while the wanted refinery was held (adequate, unsafe_*, economy_*, ...)
   building_placed    the placed building (cell)
@@ -83,7 +84,8 @@ def trace(rows: list[dict], refinery_types: set[str] | None, max_dist: float, ma
         res = {"deploy_tick": dt, "deploy_cell": d.get("cell"), "queued_tick": None, "stage": None, "between": 0, "gates": [], "placed_tick": None,
                "placed_cell": None, "dist": None, "verdict": "FAIL", "reason": ""}
         picks = [r for r in window if r["kind"] == "bb_pick"]
-        q = next((p for p in picks if p.get("actor") in types), None)
+        # the expansion refinery = the first pick of a refinery TYPE made by a refinery STAGE (S2ExpansionRefinery / S7RefineryPerField), not any refinery-typed start
+        q = next((p for p in picks if p.get("stage") in REFINERY_STAGES and p.get("actor") in types), None)
         if q is None:
             res["reason"] = "no refinery start before the next deploy"
             res["gates"] = sorted({r.get("gate") for r in window if r["kind"] == "bb_refinery_held"})
@@ -163,6 +165,23 @@ def selftest() -> int:
     ]
     r = trace(late, {"proc"}, 20, 1)
     assert r[0]["verdict"] == "FAIL" and r[0]["between"] == 2 and "2 other buildings" in r[0]["reason"] and r[0]["stage"] == "S7RefineryPerField" and "12,12" in r[0]["placed_cell"], r
+
+    first = base + [
+        row("conyard_deployed", 1000, 2, cell="60,60"),
+        row("bb_pick", 1050, 3, actor="proc", stage="S10Fractions", candidate="proc", bank=900),
+        row("bb_pick", 1100, 4, actor="proc", stage="S2ExpansionRefinery", candidate="proc", bank=900),
+        row("building_placed", 1200, 5, actor="proc", cell="62,60"),
+    ]
+    r = trace(first, {"proc"}, 20, 1)
+    assert r[0]["queued_tick"] == 1100 and r[0]["stage"] == "S2ExpansionRefinery" and r[0]["verdict"] == "PASS", r
+
+    only_other = base + [
+        row("conyard_deployed", 1000, 2, cell="60,60"),
+        row("bb_pick", 1050, 3, actor="proc", stage="S10Fractions", candidate="proc", bank=900),
+        row("building_placed", 1200, 4, actor="proc", cell="12,12"),
+    ]
+    r = trace(only_other, {"proc"}, 20, 1)
+    assert r[0]["verdict"] == "FAIL" and r[0]["queued_tick"] is None, r
 
     none = base + [row("conyard_deployed", 1000, 2, cell="60,60"), row("bb_refinery_held", 1100, 3, gate="adequate")]
     r = trace(none, {"proc"}, 20, 1)
