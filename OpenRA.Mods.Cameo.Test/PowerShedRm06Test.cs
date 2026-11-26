@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System;
 using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
@@ -20,6 +21,12 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class PowerShedRm06Test
 	{
+		static PowerShedBotModule.ShedCandidate Bay(int gain, params string[] queues) => new(true, true, true, gain, false, queues);
+
+		static PowerShedBotModule.ShedCandidate Farm(int gain) => new(true, true, true, gain, false, Array.Empty<string>());
+
+		static PowerShedBotModule.ShedCandidate Off(PowerShedBotModule.ShedCandidate c) => c with { Powered = false };
+
 		static readonly string[] RulingOrderKeys =
 		{
 			"support_idle", "defence_idle", "production_idle", "production_busy_lowcash", "superweapon",
@@ -137,6 +144,51 @@ namespace OpenRA.Mods.Cameo.Test
 			// 2 or more = another powered host of that type remains: it may be shed.
 			Assert.That(PowerShedBotModule.KeepsLastActiveHost(PowerShedBotModule.ShedClass.PassiveIncome, 2), Is.False, "a second powered host may be shed");
 			Assert.That(PowerShedBotModule.KeepsLastActiveHost(PowerShedBotModule.ShedClass.PassiveIncome, 3), Is.False);
+		}
+
+		[Test]
+		public void OneBayWithAnActiveVehicleQueueStaysPoweredThroughClassSeven()
+		{
+			var rows = new[] { Bay(50, "Vehicle") };
+			var block = PowerShedBotModule.SelectPassiveBlock(rows, -100);
+			Assert.That(block.Shed, Is.Empty, "the last powered Vehicle host is not shed by the passive block");
+			Assert.That(block.Deferred, Is.EqualTo(new[] { 0 }));
+			Assert.That(block.Excess, Is.EqualTo(-100));
+		}
+
+		[Test]
+		public void TwoBaysOnOneActiveVehicleQueueShedOneAndKeepTheOther()
+		{
+			var rows = new[] { Bay(50, "Vehicle"), Bay(50, "Vehicle") };
+			var block = PowerShedBotModule.SelectPassiveBlock(rows, -100);
+			Assert.That(block.Shed, Is.EqualTo(new[] { 0 }), "the first bay goes: a second powered host remains");
+			Assert.That(block.Deferred, Is.EqualTo(new[] { 1 }), "the second bay is now the last host and is deferred");
+			Assert.That(block.Excess, Is.EqualTo(-50));
+		}
+
+		[Test]
+		public void ThePassiveBlockShedsTheRestAndTheDeferredBayGoesLastInTheFinalPass()
+		{
+			var rows = new[] { Bay(50, "Vehicle"), Bay(50, "Vehicle"), Farm(30) };
+			var block = PowerShedBotModule.SelectPassiveBlock(rows, -100);
+			Assert.That(block.Shed, Is.EqualTo(new[] { 0, 2 }), "the first bay and the passive farm are shed by the block");
+			Assert.That(block.Deferred, Is.EqualTo(new[] { 1 }));
+			Assert.That(block.Excess, Is.EqualTo(-20));
+
+			// After the tech classes: bay 0 and the farm are off. The deficit remains, so the deferred bay goes in the final pass.
+			var after = new[] { Off(rows[0]), rows[1], Off(rows[2]) };
+			var final = PowerShedBotModule.SelectDeferredShed(after, block.Deferred, block.Excess, 10);
+			Assert.That(final.Shed, Is.EqualTo(new[] { 1 }));
+			Assert.That(final.Excess, Is.EqualTo(30));
+		}
+
+		[Test]
+		public void TheFinalPassDoesNothingWithoutADeficitOrBudget()
+		{
+			var rows = new[] { Bay(50, "Vehicle") };
+			Assert.That(PowerShedBotModule.SelectPassiveBlock(rows, 0).Deferred, Is.Empty, "no deficit: the passive block does not run");
+			Assert.That(PowerShedBotModule.SelectDeferredShed(rows, new[] { 0 }, 0, 10).Shed, Is.Empty, "balance 0: nothing to cover");
+			Assert.That(PowerShedBotModule.SelectDeferredShed(rows, new[] { 0 }, -20, 0).Shed, Is.Empty, "order budget exhausted");
 		}
 	}
 }
