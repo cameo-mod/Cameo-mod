@@ -216,6 +216,28 @@ namespace OpenRA.Mods.CA.Traits
 			"of the whole pool; none passes = the queue's fill ends for this visit. Off = the roll over the whole pool, a refused pick re-rolled.")]
 		public readonly bool AffordablePool = false;
 
+		[Desc("UNIT-EFFECT-01 (row ub_unit_effect; needs UnitRoll): the roll fraction of a scored unit type x its learned centre x its in-match effectiveness factor (damage value of its own hits",
+			"per exposed own cost, decayed). Unscored types (no damaging own armament, a heal/repair armament, a cargo-fire carrier) keep their fraction. False = the yaml fraction, as before.")]
+		public readonly bool UnitEffectEnabled = false;
+
+		[Desc("UNIT-EFFECT-01: the evidence decay per 25 ticks, per mille (990 = half-life about 1724 ticks).")]
+		public readonly int UnitEffectDecayPermille = 990;
+
+		[Desc("UNIT-EFFECT-01: the gain g of the factor F = 1 + g x w x (z - 1), percent (200 = 2).")]
+		public readonly int UnitEffectGainPct = 200;
+
+		[Desc("UNIT-EFFECT-01: the pseudo-cost K of the confidence w = X / (X + K), credits of exposure.")]
+		public readonly int UnitEffectPseudoCost = 4000;
+
+		[Desc("UNIT-EFFECT-01: the lowest factor, percent.")]
+		public readonly int UnitEffectMinPct = 50;
+
+		[Desc("UNIT-EFFECT-01: the highest factor, percent.")]
+		public readonly int UnitEffectMaxPct = 200;
+
+		[Desc("UNIT-EFFECT-01: score heal/repair units that also carry a damaging weapon. False (default) = every type with a heal or repair armament is unscored.")]
+		public readonly bool UnitEffectScoreHealers = false;
+
 		[Desc("PERF-BOTTICK-01 FIX 4 (row cost_cache_visit): memoise ProductionQueue.GetProductionCost for one bot visit, per (queue actor, queue type, actor type). The same integer as the live call,",
 			"so no decision changes. Off = every call reads the cost live.")]
 		public readonly bool CostCacheVisit = false;
@@ -3029,6 +3051,9 @@ namespace OpenRA.Mods.CA.Traits
 			var biases = new int[pool.Count];
 			var counterPcts = new int[pool.Count];
 			var boosts = new double[pool.Count];
+
+			// UNIT-EFFECT-01 (row ub_unit_effect, default off): a scored type's fraction x its centre x its in-match factor; an unscored type's fraction stays exactly the yaml value.
+			var unitEffectOn = UnitEffectOn;
 			for (var i = 0; i < pool.Count; i++)
 			{
 				var name = pool[i].Name;
@@ -3052,6 +3077,9 @@ namespace OpenRA.Mods.CA.Traits
 					bias = UnitRoll.MulPct(bias, UnitRoll.Boost(Info.OpeningDefenseUnitTypes.Contains(name), strength[UnitRoll.Opening]));
 
 				fractions[i] = RollParameters.Fraction(name);
+				if (unitEffectOn)
+					fractions[i] = UnitEffectFraction(name, fractions[i]);
+
 				biases[i] = bias;
 				counterPcts[i] = scores == null ? 100 : UnitRoll.CounterPct(scores[i], best, strength[UnitRoll.Counter]);
 			}
