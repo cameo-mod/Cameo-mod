@@ -211,7 +211,6 @@ namespace OpenRA.Mods.Common.Traits
 		bool IsRaidEtaEligible(int estimatedEtaTicks);
 		int EstimateRaidContribution(FransCommanderKind commander, Actor attacker, Actor visibleTarget);
 		int GetRaidRequiredContribution(FransCommanderKind commander, int observedHp);
-		bool TryGetGroundDemandPoint(out CPos objective, out FransCommanderOrder order, out int startedWorldTick);
 		IReadOnlyList<Actor> GetSharedGroundCombatRoster();
 		bool TryGetSharedGroundCombatActor(uint actorId, out Actor actor);
 		bool TryGetSharedAirKnownAntiAirGeometryRoute(CPos startCell, CPos targetCell,
@@ -936,24 +935,6 @@ namespace OpenRA.Mods.Common.Traits
 
 			var total = unpooledDamage + bestDamageByPool.Values.Aggregate(0L, (sum, d) => sum + d);
 			return (int)Math.Clamp(total, 0L, int.MaxValue);
-		}
-
-
-		public bool TryGetGroundDemandPoint(out CPos objective, out FransCommanderOrder order, out int startedWorldTick)
-		{
-			// FRANS-PRUNE-01 (Opus ruling, option 1): answered by the live General, the path the disabled Ground Commander delegated to.
-			var general = player.PlayerActor.TraitsImplementing<IFransGeneralService>().FirstOrDefault();
-			if (general != null && general.TryGetCommanderForwardObjective(out objective))
-			{
-				order = FransCommanderOrder.Move;
-				startedWorldTick = world.WorldTick;
-				return true;
-			}
-
-			objective = default;
-			order = FransCommanderOrder.Move;
-			startedWorldTick = -1;
-			return false;
 		}
 	}
 }

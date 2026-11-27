@@ -464,24 +464,12 @@ def main():
     put("FransGeneralBotModule", "ProductionTargetTypes", is_producer)
     put("FransGeneralBotModule", "TechTargetTypes", is_tech)
 
-    # Ground commanders run as parallel bid capacities: each BidderKey owns one
-    # committed mission, so fransbot.yaml wires six named instances
-    # (@ground1..@ground6) mirroring upstream's @ground1-10 personalities file.
-    # Every instance needs the same list fields — emit them per instance name.
-    GROUND_COMMANDER_INSTANCES = [f"FransGroundCommanderBotModule@ground{i}"
-                                  for i in range(1, 7)]
-    for ground_module in GROUND_COMMANDER_INSTANCES:
-        put(ground_module, "StandbyTrafficStructureTypes",
-            is_refinery | is_producer)
-        put(ground_module, "ExcludedGroundTypes",
-            is_harvester | is_mcv | is_ground_transport)
-        put(ground_module, "RaidExcludedInfantryTypes", is_capture | is_engineer)
-        put(ground_module, "ReconEligibleGroundTypes", is_cheap_fast_ground)
-        put(ground_module, "RaidEligibleMobileTargetTypes", is_combat_ground)
-        put(ground_module, "RaidStaticDefenseBreakerTypes", is_artillery)
-        put(ground_module, "RaidStaticDefenseAlwaysAllowedTypes", set())
-        put(ground_module, "NavalTypes", is_naval)
-        put(ground_module, "AirTypes", is_air)
+    # FRANS-PRUNE-01 delta: the Ground Commander (@ground1..@ground6) is removed. Its only live-classification lists (the ground-combat
+    # classification the General now answers) are emitted on FransGeneralBotModule; the other per-instance Ground Commander fields
+    # have no module left to receive them.
+    put("FransGeneralBotModule", "ExcludedGroundTypes", is_harvester | is_mcv | is_ground_transport)
+    put("FransGeneralBotModule", "NavalTypes", is_naval)
+    put("FransGeneralBotModule", "AirTypes", is_air)
 
     put("FransGroundTransferBotModule", "LandingCraftTypes", is_landing_craft)
     put("FransGroundTransferBotModule", "SourceBaseAnchorTypes", is_conyard)

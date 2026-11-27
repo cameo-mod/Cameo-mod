@@ -86,23 +86,24 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheGroundListsStayOnTheLiveGeneralSection()
 		{
-			// The ground1 lists moved from the removed Ground Commander block onto the live General section (the header line is above them).
+			// The ground lists moved from the removed Ground Commander block onto the live General section. The generator emits fields sorted,
+			// so the check scans the whole General block (its 2-tab field lines) rather than pinning positions.
 			var yaml = RepoFile("mods/cameo/ai/fransbot_lists.yaml");
 			var lines = yaml.Split('\n');
 			var header = System.Array.FindIndex(lines, l => l == "\tFransGeneralBotModule:");
 			Assert.That(header, Is.GreaterThanOrEqualTo(0), "General section header present");
-			var section = lines[(header + 1)..(header + 4)];
-			Assert.That(section[0], Does.StartWith("\t\tAirTypes: ").And.Contain("ra2_allies_harrier"));
-			Assert.That(section[1], Does.StartWith("\t\tExcludedGroundTypes: ").And.Contain("td_gdi_tiberiumharvester"));
-			Assert.That(section[2], Does.StartWith("\t\tNavalTypes: ").And.Contain("ra1_allies_gunboat"));
+			var section = lines.Skip(header + 1).TakeWhile(l => l.StartsWith("\t\t", System.StringComparison.Ordinal)).ToList();
+			Assert.That(section.Any(l => l.StartsWith("\t\tAirTypes: ", System.StringComparison.Ordinal) && l.Contains("ra2_allies_harrier")), Is.True, "AirTypes on General");
+			Assert.That(section.Any(l => l.StartsWith("\t\tExcludedGroundTypes: ", System.StringComparison.Ordinal) && l.Contains("td_gdi_tiberiumharvester")), Is.True, "ExcludedGroundTypes on General");
+			Assert.That(section.Any(l => l.StartsWith("\t\tNavalTypes: ", System.StringComparison.Ordinal) && l.Contains("ra1_allies_gunboat")), Is.True, "NavalTypes on General");
 		}
 
 		[Test]
-		public void TheCommanderDemandPointAndContactCheckUseTheLiveGeneral()
+		public void TheCommanderCoreNoLongerDelegatesToAGroundCommander()
 		{
+			// FRANS-PRUNE-01 delta: TryGetGroundDemandPoint had no live reader (its only readers were the pruned dormant modules), so it is deleted.
 			var core = RepoFile(Frans + "FransCommanderCoreBotModule.cs");
-			Assert.That(core, Does.Contain("var general = player.PlayerActor.TraitsImplementing<IFransGeneralService>().FirstOrDefault();"));
-			Assert.That(core, Does.Contain("general.TryGetCommanderForwardObjective(out objective)"));
+			Assert.That(core, Does.Not.Contain("TryGetGroundDemandPoint"), "the dead demand-point surface is gone");
 			Assert.That(core, Does.Not.Contain("GroundServices"), "no provider lookup for the removed Ground Commander");
 
 			var general = RepoFile(Frans + "FransGeneralBotModule.cs");
