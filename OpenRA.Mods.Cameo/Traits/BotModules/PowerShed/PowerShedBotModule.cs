@@ -497,20 +497,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				&& ProvidersShedFromPool(poweredProviders.GetValueOrDefault(p.Info.Prerequisite), true) == 0);
 		}
 
+		// A ProvidesPrerequisite with no prerequisite name provides nothing the shed counts (the census skips it): every counter below
+		// uses the same test, so a null or empty name can never reach a Dictionary key (ArgumentNullException on the restore path).
+		static bool CountsAsProvider(ProvidesPrerequisite p) => !p.IsTraitDisabled && !string.IsNullOrEmpty(p.Info.Prerequisite);
+
 		bool DuplicateProvider(Actor a)
 		{
-			return a.TraitsImplementing<ProvidesPrerequisite>().Any(p => !p.IsTraitDisabled && poweredProviders.GetValueOrDefault(p.Info.Prerequisite) > 1);
+			return a.TraitsImplementing<ProvidesPrerequisite>().Any(p => CountsAsProvider(p) && poweredProviders.GetValueOrDefault(p.Info.Prerequisite) > 1);
 		}
 
 		void ProviderShed(Actor a)
 		{
-			foreach (var p in a.TraitsImplementing<ProvidesPrerequisite>().Where(p => !p.IsTraitDisabled && poweredProviders.ContainsKey(p.Info.Prerequisite)))
+			foreach (var p in a.TraitsImplementing<ProvidesPrerequisite>().Where(p => CountsAsProvider(p) && poweredProviders.ContainsKey(p.Info.Prerequisite)))
 				poweredProviders[p.Info.Prerequisite]--;
 		}
 
 		void ProviderRestored(Actor a)
 		{
-			foreach (var p in a.TraitsImplementing<ProvidesPrerequisite>().Where(p => !p.IsTraitDisabled))
+			foreach (var p in a.TraitsImplementing<ProvidesPrerequisite>().Where(CountsAsProvider))
 				poweredProviders[p.Info.Prerequisite] = poweredProviders.GetValueOrDefault(p.Info.Prerequisite) + 1;
 		}
 

@@ -205,5 +205,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(block.Deferred, Is.Empty, "protection is not a keep-one deferral");
 			Assert.That(block.Excess, Is.EqualTo(-50));
 		}
+
+		// RM-06 restore crash (exception-2026-11-27T100337Z, PowerShedBotModule.ProviderRestored): a ProvidesPrerequisite with no name
+		// reached poweredProviders[null] on the restore path (ArgumentNullException at tick 9549). The census skips such a trait, so every
+		// counter must skip it too. Source pin: the instance counters run on the live game, which the pure helpers cannot reach.
+		[Test]
+		public void AProvidesPrerequisiteWithNoNameNeverReachesACounterKey()
+		{
+			var source = System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "source", "mods", "Cameo", "Traits", "BotModules", "PowerShed", "PowerShedBotModule.cs")).Replace("\r\n", "\n");
+			Assert.That(source, Does.Contain("static bool CountsAsProvider(ProvidesPrerequisite p) => !p.IsTraitDisabled && !string.IsNullOrEmpty(p.Info.Prerequisite);"));
+			Assert.That(source, Does.Contain("foreach (var p in a.TraitsImplementing<ProvidesPrerequisite>().Where(CountsAsProvider))"), "ProviderRestored counts only named providers");
+			Assert.That(source, Does.Contain("foreach (var p in a.TraitsImplementing<ProvidesPrerequisite>().Where(p => CountsAsProvider(p) && poweredProviders.ContainsKey(p.Info.Prerequisite)))"), "ProviderShed counts only named providers");
+			Assert.That(source, Does.Contain("a.TraitsImplementing<ProvidesPrerequisite>().Any(p => CountsAsProvider(p) && poweredProviders.GetValueOrDefault(p.Info.Prerequisite) > 1)"), "DuplicateProvider counts only named providers");
+			Assert.That(source, Does.Not.Contain("Where(p => !p.IsTraitDisabled))"), "no unguarded provider loop remains");
+		}
 	}
 }
