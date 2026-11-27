@@ -56,6 +56,10 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs").Replace("\r\n", "\n");
 			Assert.That(new EngineerBotModuleInfo().DropTargetsFogSafe, Is.True);
+			// Own ablation row (Opus ruling): off = the old omniscient pool.
+			Assert.That(AblationIds.DropTargetsFogSafe, Is.EqualTo("drop_targets_fog_safe"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain("drop_targets_fog_safe"));
+			Assert.That(engineer, Does.Contain("ablateDropFog.Off(player, AblationIds.DropTargetsFogSafe)"));
 			Assert.That(engineer, Does.Contain("t.CanBeViewedByPlayer(player)"));
 			Assert.That(engineer, Does.Contain("player.FrozenActorLayer?.FromID(t.ActorID)"));
 			// Scheduler pool (Trigger A and B) and the choke point of every run (scheduler and the legacy TransportChance roll).

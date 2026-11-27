@@ -315,6 +315,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateFogEngCrate; // FOG-ENGCRATE-01 hook fog_engcrate (off = the omniscient scans)
 		AblationLatch ablateDemandCapturers; // ABLATE-01 hook pi_demand_capturers (DEV provider only; release = on)
 		AblationLatch ablateEngDrop; // ABLATE-01 hook ed_engdrop (DEV provider only; release = on): off = the legacy TransportChance roll
+		AblationLatch ablateDropFog; // ABLATE-01 hook drop_targets_fog_safe (ENGT-GRANT-01; DEV provider only; release = on): off = the old omniscient drop pool
 		AblationLatch ablateEngtTransport; // ABLATE-01 hook engt_transport (ENGT-GRANT-01; DEV provider only; release = on): off = no transport provider at all (today's master)
 		AblationLatch ablateRouteBudget; // ABLATE-01 hook er_route_budget (ENG-ROUTE-01; DEV provider only; release = on): off = the unbounded SafeRoute search
 
@@ -1391,7 +1392,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>ENGT-GRANT-01: a drop target must be observed - visible now, or remembered as a frozen actor. Never read from the omniscient world list alone.</summary>
 		bool DropTargetKnown(Actor t)
 		{
-			if (!Info.DropTargetsFogSafe || t.Owner == player || t.CanBeViewedByPlayer(player))
+			if (!Info.DropTargetsFogSafe || ablateDropFog.Off(player, AblationIds.DropTargetsFogSafe) || t.Owner == player || t.CanBeViewedByPlayer(player))
 				return true;
 
 			var frozen = player.FrozenActorLayer?.FromID(t.ActorID);

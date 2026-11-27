@@ -16,5 +16,8 @@ namespace OpenRA.Mods.CA.Traits
 	public static partial class AblationIds
 	{
 		public const string EngtTransport = "engt_transport";
+
+		// ENGT-GRANT-01 (Opus ruling 2026-11-27): the fog gate on drop targets. Off = the old omniscient drop pool (the 16 E_engt_transport A/B bots saw it before).
+		public const string DropTargetsFogSafe = "drop_targets_fog_safe";
 	}
 }
