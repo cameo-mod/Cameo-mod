@@ -99,6 +99,82 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void EveryLiveReaderKeyIsEmitted()
+		{
+			// FRANS-PRUNE-01 behaviour-neutral proof: every yaml-backed field a live Fransbot Info class declares (FrozenSet, FrozenDictionary or
+			// ImmutableArray) must be a key of its own module section in the generated file. FransActorClass is a runtime record, not a trait Info, so it is skipped.
+			var root = RepoRoot();
+			var emitted = ParseSections(File.ReadAllText(Path.Combine(root, "mods/cameo/ai/fransbot_lists.yaml")).Replace("\r\n", "\n"));
+			var infoClass = new System.Text.RegularExpressions.Regex(@"class (Frans\w+BotModule)Info\b");
+			var reader = new System.Text.RegularExpressions.Regex(@"public readonly (?:FrozenSet<[^=;]*>|FrozenDictionary<[^=;]*>|ImmutableArray<[^=;]*>) (\w+)\s*[=;]");
+			var checkedKeys = 0;
+
+			foreach (var file in Directory.GetFiles(Path.Combine(root, Frans), "*.cs"))
+			{
+				if (Path.GetFileName(file) == "FransActorClass.cs")
+					continue;
+
+				var text = File.ReadAllText(file);
+				var cls = infoClass.Match(text);
+				if (!cls.Success)
+					continue;
+
+				// The Info block runs from its class line to the next top-level class in the same file.
+				var end = text.IndexOf("\n\tpublic class ", cls.Index + 1, System.StringComparison.Ordinal);
+				var block = text.Substring(cls.Index, end < 0 ? text.Length - cls.Index : end - cls.Index);
+				var module = cls.Groups[1].Value;
+
+				foreach (System.Text.RegularExpressions.Match m in reader.Matches(block))
+				{
+					var key = m.Groups[1].Value;
+					checkedKeys++;
+					Assert.That(emitted.TryGetValue(module, out var keys) && keys.Contains(key), Is.True,
+						module + "." + key + " is read by a live reader and must be emitted in fransbot_lists.yaml");
+				}
+			}
+
+			Assert.That(checkedKeys, Is.GreaterThan(20), "the reader scan found the live Info fields (guards against a regex that matches nothing)");
+		}
+
+		static string RepoRoot()
+		{
+			var dir = new DirectoryInfo(System.AppContext.BaseDirectory);
+			while (dir != null && !File.Exists(Path.Combine(dir.FullName, "mod.config")))
+				dir = dir.Parent;
+
+			Assert.That(dir, Is.Not.Null, "repository root (mod.config) not found above " + System.AppContext.BaseDirectory);
+			return dir.FullName;
+		}
+
+		// Section name -> emitted keys. Child lines (three tabs, dictionary entries) are not keys and are skipped.
+		static System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>> ParseSections(string yaml)
+		{
+			var result = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>(System.StringComparer.Ordinal);
+			string section = null;
+			foreach (var line in yaml.Split('\n'))
+			{
+				if (line.StartsWith("\t\t\t", System.StringComparison.Ordinal))
+					continue;
+
+				if (line.StartsWith("\t\t", System.StringComparison.Ordinal) && section != null)
+				{
+					var colon = line.IndexOf(':');
+					if (colon > 2)
+						result[section].Add(line.Substring(2, colon - 2));
+				}
+				else if (line.StartsWith("\t", System.StringComparison.Ordinal) && line.EndsWith(":", System.StringComparison.Ordinal))
+				{
+					section = line.Trim().TrimEnd(':');
+					result[section] = new System.Collections.Generic.HashSet<string>(System.StringComparer.Ordinal);
+				}
+				else if (!line.StartsWith("\t", System.StringComparison.Ordinal))
+					section = null;
+			}
+
+			return result;
+		}
+
+		[Test]
 		public void TheCommanderCoreNoLongerDelegatesToAGroundCommander()
 		{
 			// FRANS-PRUNE-01 delta: TryGetGroundDemandPoint had no live reader (its only readers were the pruned dormant modules), so it is deleted.
