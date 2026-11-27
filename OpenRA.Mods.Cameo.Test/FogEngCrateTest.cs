@@ -161,6 +161,24 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void CandidateCaptureEligibilityComesFromTheFrozenRecordForAnUnseenTarget()
+		{
+			// Sol FIX: CaptureManager.CanTarget(CaptureManager) reads the live owner through target.self. An unseen target is judged by its frozen
+			// record (CanTarget(FrozenActor, forceCapture)), so a hidden ownership change cannot alter eligibility. Shape pin only: a behavioural
+			// hidden-ownership test needs a live world harness, which static review cannot run.
+			var engineer = RepoFile(EngineerPath);
+			Assert.That(engineer, Does.Contain("bool CanCapture(CaptureManager captor, Actor target, CaptureManager targetCapture)"));
+			Assert.That(engineer, Does.Contain("return frozen != null && (captor.CanTarget(frozen, false) || captor.CanTarget(frozen, true));"),
+				"an unseen target uses the frozen owner; no record fails closed");
+			Assert.That(engineer, Does.Contain("CanCapture(capturer.Trait, target, captureManager)"));
+			Assert.That(engineer, Does.Contain("CanCapture(tp.Trait, target, captureManager)"));
+			Assert.That(engineer, Does.Contain("CanCapture(c.TraitOrDefault<CaptureManager>(), t, t.TraitOrDefault<CaptureManager>())"));
+			Assert.That(engineer, Does.Not.Contain("capturer.Trait.CanTarget(captureManager)"), "no live CanTarget on a candidate");
+			Assert.That(engineer, Does.Not.Contain("tp.Trait.CanTarget(captureManager)"));
+			Assert.That(engineer, Does.Not.Contain("c.TraitOrDefault<CaptureManager>().CanTarget("));
+		}
+
+		[Test]
 		public void EngineerGatesEveryOmniscientScanBehindTheSwitch()
 		{
 			var engineer = RepoFile(EngineerPath);

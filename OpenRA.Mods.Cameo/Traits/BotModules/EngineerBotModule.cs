@@ -848,15 +848,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Scan admission (the old CaptureFilter gate) in one call: with the fog row on it is Read; with only the Check*ForVisibility flag a seen
 		// actor is also required. Cheap static pre-filters belong in the caller, before this call.
-		bool Judge(Actor a, out OpenRA.Player owner)
+		\1
+
+		// FOG-REMEMBER-01 (Sol FIX): capture eligibility of a candidate. CaptureManager.CanTarget(CaptureManager) reads the LIVE owner through the
+		// target, so an unseen (remembered) target is judged by its frozen record instead: CanTarget(FrozenActor, ...). Seen, or row off = the live check.
+		bool CanCapture(CaptureManager captor, Actor target, CaptureManager targetCapture)
 		{
-			if (!FogOn && Info.CheckCaptureTargetsForVisibility && !a.CanBeViewedByPlayer(player))
+			if (FogOn && !target.CanBeViewedByPlayer(player))
 			{
-				owner = null;
-				return false;
+				var frozen = player.FrozenActorLayer?.FromID(target.ActorID);
+				return frozen != null && (captor.CanTarget(frozen, false) || captor.CanTarget(frozen, true));
 			}
 
-			return Read(a, out owner);
+			return captor.CanTarget(targetCapture);
 		}
 
 		int GuardingEnemies(Actor capturer, Actor target) =>
@@ -1091,7 +1095,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var capturer = capturers[next];
 					var target = ordered[i];
 					var captureManager = target.TraitOrDefault<CaptureManager>();
-					if (captureManager != null && capturer.Trait.CanTarget(captureManager) && TryRoute(capturer.Actor, target, out var waypoints, out var fullRoute)
+					if (captureManager != null && CanCapture(capturer.Trait, target, captureManager) && TryRoute(capturer.Actor, target, out var waypoints, out var fullRoute)
 						&& Assign(bot, leases, capturer.Actor, EngineerJob.Capture, new Order("CaptureActor", capturer.Actor, Target.FromActor(target), true), target, waypoints, fullRoute))
 						next++;
 				}
@@ -1114,7 +1118,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Where(target =>
 				{
 					var captureManager = target.TraitOrDefault<CaptureManager>();
-					return captureManager != null && remaining.Any(tp => tp.Trait.CanTarget(captureManager));
+					return captureManager != null && remaining.Any(tp => CanCapture(tp.Trait, target, captureManager));
 				})
 				.OrderBy(ShardTier).ThenByDescending(target => target.GetSellValue())
 				.Take(maximumCaptureTargetOptions);
@@ -1257,7 +1261,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						&& !EscortEligible(t, judged) && !TargetFull(t) && !Dormant(t)
 					&& (capturableTypes.Count == 0 || capturableTypes.Contains(t.Info.Name.ToLowerInvariant()))
 					&& (claimsAhead == null || !claimsAhead.Contains(world.Map.CenterOfCell(t.Location)))
-					&& (capturers == null || capturers.Any(c => c.TraitOrDefault<CaptureManager>().CanTarget(t.TraitOrDefault<CaptureManager>()))))
+					&& (capturers == null || capturers.Any(c => CanCapture(c.TraitOrDefault<CaptureManager>(), t, t.TraitOrDefault<CaptureManager>()))))
 				.OrderBy(t => t.ActorID)
 				.ToList();
 		}
