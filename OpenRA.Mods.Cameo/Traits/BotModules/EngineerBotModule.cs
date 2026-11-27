@@ -236,6 +236,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"With the ed_engdrop ablation off (DEV only) the legacy TransportChance roll runs instead.")]
 		public readonly bool UseDropScheduler = false;
 
+		[Desc("ENGT-GRANT-01 fog gate: a transport run (scheduler or legacy roll) only targets a building the player can see now or",
+			"remembers (its frozen actor). The capture choice itself stays omniscient (DESIGN 19.5); the DROP never flies to a building",
+			"the bot has not observed. False = the old unrestricted pick (only for a test).")]
+		public readonly bool DropTargetsFogSafe = true;
+
 		[Desc("ENGDROP Trigger B: percent chance per due visit, easiest .. hardest tier (50 + 5 r, r = 0 noob .. 10 cameogod).")]
 		public readonly int DropChancePctEasy = 55;
 		public readonly int DropChancePctHard = 100;
@@ -310,6 +315,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateFogEngCrate; // FOG-ENGCRATE-01 hook fog_engcrate (off = the omniscient scans)
 		AblationLatch ablateDemandCapturers; // ABLATE-01 hook pi_demand_capturers (DEV provider only; release = on)
 		AblationLatch ablateEngDrop; // ABLATE-01 hook ed_engdrop (DEV provider only; release = on): off = the legacy TransportChance roll
+		AblationLatch ablateEngtTransport; // ABLATE-01 hook engt_transport (ENGT-GRANT-01; DEV provider only; release = on): off = no transport provider at all (today's master)
 		AblationLatch ablateRouteBudget; // ABLATE-01 hook er_route_budget (ENG-ROUTE-01; DEV provider only; release = on): off = the unbounded SafeRoute search
 
 		// ENG-ROUTE-01: the bounded safe-route search. routeCalls counts the searches started in world tick routeCallsTick.
@@ -1237,6 +1243,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return world.ActorsHavingTrait<CaptureManager>()
 				.Where(t => !t.IsDead && t.IsInWorld && t.Owner != null && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(t.Owner))
 					&& (!CaptureFilter || CaptureVisible(t))
+					&& DropTargetKnown(t)
 					&& !EscortEligible(t) && !TargetFull(t) && !Dormant(t)
 					&& (capturableTypes.Count == 0 || capturableTypes.Contains(t.Info.Name.ToLowerInvariant()))
 					&& (claimsAhead == null || !claimsAhead.Contains(world.Map.CenterOfCell(t.Location)))
@@ -1378,7 +1385,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>The enabled transport provider, resolved at use (never cached: LC4's bug class).</summary>
 		IBotCaptureTransportProvider TransportProvider() =>
-			player.PlayerActor.TraitsImplementing<IBotCaptureTransportProvider>().FirstOrDefault(p => p is not IDisabledTrait d || !d.IsTraitDisabled);
+			ablateEngtTransport.Off(player, AblationIds.EngtTransport) ? null
+				: player.PlayerActor.TraitsImplementing<IBotCaptureTransportProvider>().FirstOrDefault(p => p is not IDisabledTrait d || !d.IsTraitDisabled);
+
+		/// <summary>ENGT-GRANT-01: a drop target must be observed - visible now, or remembered as a frozen actor. Never read from the omniscient world list alone.</summary>
+		bool DropTargetKnown(Actor t)
+		{
+			if (!Info.DropTargetsFogSafe || t.Owner == player || t.CanBeViewedByPlayer(player))
+				return true;
+
+			var frozen = player.FrozenActorLayer?.FromID(t.ActorID);
+			return frozen != null && frozen.IsValid;
+		}
 
 		/// <summary>The visiting order of a run, free of world state so it can be tested: start at `start`, then always the
 		/// nearest unvisited stop (squared cell distance), at most `max` stops.</summary>
@@ -1403,8 +1421,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			IReadOnlyList<CPos> vettedRoute = null)
 		{
 			// The stops: the chosen building, then other stealth buildings that are free for an attempt.
+			// ENGT-GRANT-01: the one choke point of every run (scheduler A/B and the legacy roll): no stop the bot has not observed.
+			if (!DropTargetKnown(first))
+				return 0;
+
 			var stops = new List<Actor> { first };
-			stops.AddRange(pool.Where(t => t != first && !TargetFull(t) && !Dormant(t) && !EscortEligible(t)));
+			stops.AddRange(pool.Where(t => t != first && !TargetFull(t) && !Dormant(t) && !EscortEligible(t) && DropTargetKnown(t)));
 			var order = GreedyRoute(stops.Select(t => t.Location).ToList(), 0, Math.Min(Info.TransportRunMax, candidates.Count));
 
 			var passengers = new List<Actor>();

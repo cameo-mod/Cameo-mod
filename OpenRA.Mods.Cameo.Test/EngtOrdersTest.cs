@@ -64,10 +64,10 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheMasterGrantStaysInertAndTheStaleDirectSitesClaimIsGone()
+		public void TheStaleDirectSitesClaimIsGone()
 		{
+			// The grant itself is pinned in EngtGrantTest (ENGT-GRANT-01).
 			var ai = Source("packaging/ai.yaml");
-			Assert.That(ai, Does.Contain("\tGrantConditionOnBotOwner@engttransport:\n\t\tCondition: engt-transport\n\t\tBots: fransbot\n"), "no tier grant on master until Opus rules on it");
 			Assert.That(ai, Does.Not.Contain("touches actors DIRECTLY"));
 			Assert.That(ai, Does.Contain("ENGT-ORDERS"));
 		}
