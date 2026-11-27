@@ -846,7 +846,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return !a.IsDead && a.IsInWorld;
 		}
 
-		// Scan admission (the old CaptureFilter gate) in one call: with the fog row on it is Read; with only the Check*ForVisibility flag a seen
+		// Scan admission (the old capture-filter gate) in one call: with the fog row on it is Read; with only the Check*ForVisibility flag a seen
 		// actor is also required. Cheap static pre-filters belong in the caller, before this call.
 		bool Judge(Actor a, out OpenRA.Player owner)
 		{
