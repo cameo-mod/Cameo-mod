@@ -37,7 +37,8 @@ def test_the_last_row_of_each_seat_becomes_one_exposure_record_with_bounded_sign
     assert [r["seat"] for r in recs] == ["seat_0", "seat_1"]
     r = recs[0]
     assert (r["game_id"], r["seq"], r["personality"], r["own_faction"], r["main_target"]) == ("g1", 7, "tech", "allies", "soviet"), "only the last row of the seat counts"
-    assert r["enemies"] == [{"faction": "soviet", "style": None, "weight": 1}] * 2 + [{"faction": None, "style": None, "weight": 1}], "one entry per enemy PLAYER; Random = no faction"
+    assert r["enemies"] == [{"faction": "soviet", "weight": 1}] * 2 + [{"faction": None, "weight": 1}], "one entry per enemy PLAYER; Random = no faction"
+    assert r["main_target_style"] is None, "no observed-style classifier yet: S_obs takes no step"
     sig = {k["knob"]: k["signal"] for k in r["knobs"]}
     # the reference counts every type, below the floors included: sum D / sum X = 90000005 / 28001000; tank y = 8 / ref, rifle y = 1 / ref -> clipped 0.5
     ref = 90_000_005 / 28_001_000

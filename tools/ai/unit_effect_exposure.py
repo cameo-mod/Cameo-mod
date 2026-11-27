@@ -17,7 +17,8 @@ Signal per (seat, type) (LA02 P2 arming plan, Knob 2; deviation 3 ruled by Opus 
   signal = log2(y) in [-1, 1] (a type twice as effective as the seat's average steps up by the full bounded step, half as effective steps down by it);
   evidence only if TotalX >= K = 4000 credits AND TotalN >= 3 distinct exposures (Opus ruling: one expensive unit in one fight never steps its type);
   else signal null (the estimate is kept, never a zero step). A row without TotalN carries no evidence.
-main_target = the seat's main target in its last row (the decision's main target at the end of the match); style = null (no observed-style classifier yet).
+main_target = the seat's main target in its last row (the decision's main target at the end of the match); main_target_style = null (no observed-style
+classifier yet: S_obs takes no step and the decision value is the three-axis result, LA02 FIX 66B4FF2E record format).
 """
 import argparse
 import json
@@ -87,12 +88,12 @@ def records(lines, game_id, seq):
     out = []
     for seat in sorted(last):
         _tick, _seat, f = last[seat]
-        enemies = [{"faction": e or None, "style": None, "weight": 1} for e in f.get("enemies", "").split("|")] if f.get("enemies", "") != "" else []
+        enemies = [{"faction": e or None, "weight": 1} for e in f.get("enemies", "").split("|")] if f.get("enemies", "") != "" else []
         knobs = [{"knob": KNOB + t, "signal": s} for t, s in signals(totals_of(f.get("totals"))).items()]
         if not knobs:
             continue
         out.append({"game_id": game_id, "seq": seq, "seat": "seat_%d" % seat, "personality": f.get("personality") or "any", "own_faction": f.get("own") or None,
-                    "main_target": f.get("main") or None, "enemies": enemies, "knobs": knobs})
+                    "main_target": f.get("main") or None, "main_target_style": None, "enemies": enemies, "knobs": knobs})
     return out
 
 
