@@ -62,14 +62,14 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(BotIssuer.Current, Is.Null, "no scope outside a provider call");
 
-			using (BotIssuer.IssueAs("FransTransportCommanderBotModule@0"))
+			using (BotIssuer.IssueAs("TestScopeModule@0"))
 			{
-				Assert.That(BotIssuer.Current, Is.EqualTo("FransTransportCommanderBotModule@0"));
+				Assert.That(BotIssuer.Current, Is.EqualTo("TestScopeModule@0"));
 
 				using (BotIssuer.IssueAs("NestedProvider@0"))
 					Assert.That(BotIssuer.Current, Is.EqualTo("NestedProvider@0"), "an inner provider wins");
 
-				Assert.That(BotIssuer.Current, Is.EqualTo("FransTransportCommanderBotModule@0"), "dispose restores the outer scope");
+				Assert.That(BotIssuer.Current, Is.EqualTo("TestScopeModule@0"), "dispose restores the outer scope");
 			}
 
 			Assert.That(BotIssuer.Current, Is.Null);

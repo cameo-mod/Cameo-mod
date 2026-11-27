@@ -4492,7 +4492,7 @@ namespace OpenRA.Mods.CA.Traits
 					.ToList();
 
 				// CA-2 (§12.6): keep a reserve when the response would strip the idle pool —
-				// FransGroundDefendForcePreservationGuard's shape ported to the draft site.
+				// the Frans defend-draft guard's shape ported to the draft site.
 				// The donor's short-ETA emergency maps to an attacker already inside the
 				// base radius: near threats get the full pool.
 				var emergency = attacker == null ||

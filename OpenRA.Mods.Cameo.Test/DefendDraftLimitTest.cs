@@ -15,7 +15,7 @@ using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// CA-2 (AI_ARCHITECTURE.md 12.6): FransGroundDefendForcePreservationGuard's
+	// CA-2 (AI_ARCHITECTURE.md 12.6): the Frans defend-draft guard's
 	// shape ported to the protect/preposition draft — a defence response keeps a
 	// reserve instead of stripping the idle pool, unless the attacker is already
 	// inside the base (emergency) or the pool is too small to split.

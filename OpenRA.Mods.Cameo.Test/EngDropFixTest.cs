@@ -30,8 +30,6 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
-		static string Frans() => Source("mods/Fransbot/Traits/FransTransportCommanderBotModule.cs");
-
 		static string Engineer() => Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
 
 		static string Section(string text, string from, string to)
@@ -81,29 +79,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// ---- F2: the no-production rule travels with the mission and gates the production request itself ----
 
-		[Test]
-		public void ANoProductionRunNeverRequestsATransportFromAnyCaller()
-		{
-			var frans = Frans();
-			var request = Section(frans, "void RequestBestTransport(IBot bot, TransportMission mission, bool landPathAvailable)", "var unitBuilder");
-			Assert.That(request, Does.Contain("if (mission.NoProduction)"));
-			Assert.That(request.IndexOf("if (mission.NoProduction)", StringComparison.Ordinal), Is.LessThan(request.IndexOf("playerResources == null", StringComparison.Ordinal)));
-			Assert.That(frans, Does.Contain("NoProduction = !queueProduction,"));
-			Assert.That(frans, Does.Contain("public bool NoProduction;"));
-		}
-
 		// ---- N1: the vetted route is bound to the commit (passengers, craft, plan) ----
-
-		[Test]
-		public void TheCommitRefusesUnlessTheCraftPlansTheVettedJourney()
-		{
-			var core = Section(Frans(), "bool TryRequestCaptureRunCore(", "bool IFransCaptureTransportService.TryConsumeDelivered");
-			var bind = core.IndexOf("vettedRoute != null &&", StringComparison.Ordinal);
-			Assert.That(bind, Is.GreaterThan(0));
-			Assert.That(core, Does.Contain("FindStartableCraft(passengers, targets, constraints ?? DropConstraints.None, out var vetCraft, out var vetPlan)"));
-			Assert.That(core, Does.Contain("!vetJourney.SequenceEqual(vettedRoute)"));
-			Assert.That(bind, Is.LessThan(core.IndexOf("BotUnitLeases.Transfer(", StringComparison.Ordinal)), "refused before any lease or state is touched");
-		}
 
 		[Test]
 		public void TriggerACommitsOnlyTheVettedPassengerWithTheVettedRoute()
@@ -171,16 +147,5 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// ---- F3: pins on the provider-side members that have no headless fixture ----
 
-		[Test]
-		public void TheConstraintCheckRunsBeforeACraftIsReservedAndTheAbortIsGenerationBound()
-		{
-			var frans = Frans();
-			var assign = Section(frans, "bool ConstraintsAllow(TransportMission mission, Actor transport, TransportPlan plan)", "\n\t\t}");
-			Assert.That(assign, Does.Contain("mission.Constraints"));
-			Assert.That(frans, Does.Contain("static string RunIdentity(TransportMission mission) => mission.RunMissionId + \"#\" + mission.RunGeneration;"));
-			var abort = Section(frans, "bool AbortRun(", "\n\t\t}");
-			Assert.That(abort, Does.Contain("RunIdentity"), "a stale generation is refused");
-			Assert.That(abort, Does.Contain("AbortRequested"), "idempotent: one honoured request");
-		}
 	}
 }

@@ -539,7 +539,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var grants = ai.TraitInfos<GrantConditionOnBotOwnerInfo>().ToList();
 			var bots = grants.SelectMany(g => g.Bots).Distinct().OrderBy(b => b, StringComparer.Ordinal).ToList();
 			var emitters = ai.TraitInfos<ConditionalTraitInfo>()
-				.Where(t => t is McvManagerBotModuleInfo || t.GetType().Name == "FransBaseBuilderBotModuleInfo")
+				.Where(t => t is McvManagerBotModuleInfo)
 				.ToList();
 
 			foreach (var bot in bots)
