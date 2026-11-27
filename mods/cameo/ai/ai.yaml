@@ -905,6 +905,7 @@ Player:
 		RequiresCondition: genericbot || classicbot
 	PowerShedBotModule:
 		RequiresCondition: genericbot
+		Enabled: true
 		# RM-06 PowerShed (Opus 11-26). Code default Enabled = false. Enabled is not set here: the lists are derived from trait data
 		# and need review before the A/B. Ablation row power_shed (AblationIds.PowerShed). Passive income = no production queue.
 		# Radars sit in support_idle. Prerequisite keep-one is runtime (Buildable.Prerequisites of queued items), not a list.
