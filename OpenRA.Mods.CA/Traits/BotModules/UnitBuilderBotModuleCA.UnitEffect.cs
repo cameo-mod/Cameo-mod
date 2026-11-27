@@ -248,7 +248,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// DEV log (unit_roll.csv; compiled out of release). Every 1500 ticks per seat: "ub_unit_effect" = top 5 and bottom 5 types by F (type:F:z:w:X), and "ub_unit_effect_total" = the scope keys
-		// and the UNdecayed match totals per type (type:TotalD:TotalX, milli-credits), the input of tools/ai/fit_unit_effect_centres.py. Factions are the public (lobby-visible) ones, as BotFactionView.PublicName.
+		// and the UNdecayed match totals per type (type:TotalD:TotalX, milli-credits), the input of tools/ai/unit_effect_exposure.py (LEARN-ALL-02 knobs unit_effect.<type>). Factions are the public (lobby-visible) ones, as BotFactionView.PublicName.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void UnitEffectLog(long sumD, long sumX)
 		{

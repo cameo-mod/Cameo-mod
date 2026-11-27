@@ -11,7 +11,7 @@
 namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>UNIT-EFFECT-01: the learned between-match centre C_t of an own unit type (designer 4-value rule: (G x F_own x E_eff x S_obs)^(1/4)), in per-mille; 1000 = neutral or unknown.
-	/// Implemented on the player actor by a mod that owns the learned file (Cameo: BotUnitEffectCentres). No provider = every centre is 1000.</summary>
+	/// Implemented on the player actor by a mod that owns the learned values (Cameo: UnitEffectKnobCentre, the LEARN-ALL-02 knob unit_effect.&lt;type&gt;). No provider = every centre is 1000.</summary>
 	public interface IBotUnitEffectCentre
 	{
 		int CentrePermille(string personality, string unitType);

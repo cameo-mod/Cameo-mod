@@ -121,39 +121,5 @@ namespace OpenRA.Mods.CA.Traits
 
 			return (int)Math.Max(1, (long)fraction * Math.Max(0, permille) / 1000);
 		}
-
-		/// <summary>The geometric mean of positive per-mille values, rounded; an empty list = 1000.</summary>
-		public static int GeoMeanPermille(IReadOnlyList<int> values)
-		{
-			if (values == null || values.Count == 0)
-				return Neutral;
-
-			var sum = 0.0;
-			foreach (var v in values)
-				sum += Math.Log(Math.Max(1, v) / 1000.0);
-
-			return (int)Math.Round(1000.0 * Math.Exp(sum / values.Count));
-		}
-
-		/// <summary>Team enemy value (designer rule 11-14): the geometric mean of the aggregate over every enemy PLAYER's faction value and the current main target's faction value.
-		/// No main target = the aggregate. No enemy value at all = null (the matchup then starts from the global value).</summary>
-		public static int? EnemyEffPermille(IReadOnlyList<int> enemyPlayerValues, int? mainTarget)
-		{
-			if (enemyPlayerValues == null || enemyPlayerValues.Count == 0)
-				return mainTarget;
-
-			var all = GeoMeanPermille(enemyPlayerValues);
-			return mainTarget is int m ? GeoMeanPermille(new[] { all, m }) : all;
-		}
-
-		/// <summary>The learned centre C_t (designer 4-value rule 11-19): (G x F_own x E_eff x S_obs)^(1/4). A missing own or enemy value starts at the global value; a missing
-		/// observed-style value starts at the 3-value result (G x F_own x E_eff)^(1/3), so it changes nothing until learned.</summary>
-		public static int CentrePermille(int global, int? own, int? enemyEff, int? style)
-		{
-			var f = own ?? global;
-			var e = enemyEff ?? global;
-			var three = GeoMeanPermille(new[] { global, f, e });
-			return GeoMeanPermille(new[] { global, f, e, style ?? three });
-		}
 	}
 }

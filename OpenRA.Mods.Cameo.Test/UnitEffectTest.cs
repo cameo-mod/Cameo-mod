@@ -134,39 +134,55 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(UnitEffect.Scale(0, 2000), Is.Zero, "a type the yaml does not want stays out");
 		}
 
-		[Test]
-		public void TheCentreFollowsTheFourValueRule()
+		sealed class Knobs : IBotLearnedKnobs
 		{
-			Assert.That(UnitEffect.CentrePermille(1000, null, null, null), Is.EqualTo(1000));
-			Assert.That(UnitEffect.CentrePermille(1200, null, null, null), Is.EqualTo(1200), "new own/enemy values start at the global value");
+			readonly string knob;
+			readonly int? value;
 
-			var three = UnitEffect.GeoMeanPermille(new[] { 1200, 800, 1500 });
-			Assert.That(UnitEffect.CentrePermille(1200, 800, 1500, null), Is.EqualTo(UnitEffect.GeoMeanPermille(new[] { 1200, 800, 1500, three })),
-				"a new style value starts at the 3-value result");
-			Assert.That(Math.Abs(UnitEffect.CentrePermille(1200, 800, 1500, null) - three), Is.LessThanOrEqualTo(1), "... so it changes nothing until learned");
-			Assert.That(UnitEffect.CentrePermille(1000, 1000, 1000, 1600), Is.EqualTo(UnitEffect.GeoMeanPermille(new[] { 1000, 1000, 1000, 1600 })));
+			public Knobs(string knob, int? value)
+			{
+				this.knob = knob;
+				this.value = value;
+			}
 
-			// team games: geomean(the aggregate over every enemy player, the main target)
-			Assert.That(UnitEffect.EnemyEffPermille(new[] { 800, 800, 1250 }, null), Is.EqualTo(UnitEffect.GeoMeanPermille(new[] { 800, 800, 1250 })));
-			Assert.That(UnitEffect.EnemyEffPermille(new[] { 800, 1250 }, 1250), Is.EqualTo(UnitEffect.GeoMeanPermille(new[] { UnitEffect.GeoMeanPermille(new[] { 800, 1250 }), 1250 })));
-			Assert.That(UnitEffect.EnemyEffPermille(Array.Empty<int>(), null), Is.Null);
+			public string Asked { get; private set; }
+
+			public bool TryResolvePermille(string k, out int permille)
+			{
+				Asked = k;
+				permille = value ?? 1000;
+				return value != null && k == knob;
+			}
 		}
 
-		const string Centres = "UnitEffectCentres:\n\tTable@tech:\n\t\tGlobal:\n\t\t\ttank: 1200\n\t\tOwn@allies:\n\t\t\ttank: 1100\n\t\tEnemy@soviet:\n\t\t\ttank: 1400\n"
-			+ "\tTable@any:\n\t\tGlobal:\n\t\t\ttank: 900\n\t\t\tbig: 5000\n";
+		[Test]
+		public void TheCentreIsTheLearnAllKnobOfTheTypeClampedOnce()
+		{
+			Assert.That(UnitEffectKnobs.Knob("tank"), Is.EqualTo("unit_effect.tank"));
+			var k = new Knobs("unit_effect.tank", 1200);
+			Assert.That(UnitEffectKnobs.Centre(k, "tank"), Is.EqualTo(1200));
+			Assert.That(k.Asked, Is.EqualTo("unit_effect.tank"), "one knob per own unit type");
+			Assert.That(UnitEffectKnobs.Centre(k, "rifle"), Is.EqualTo(1000), "a knob the snapshot does not hold = the prior");
+			Assert.That(UnitEffectKnobs.Centre(null, "tank"), Is.EqualTo(1000), "no knob reader (LearnAll not on the player) = the prior");
+			Assert.That(UnitEffectKnobs.Centre(new Knobs("unit_effect.tank", 5000), "tank"), Is.EqualTo(2000), "clamped to 500..2000");
+			Assert.That(UnitEffectKnobs.Centre(new Knobs("unit_effect.tank", 60), "tank"), Is.EqualTo(500));
+		}
 
 		[Test]
-		public void TheLearnedFileParsesPerPersonalityWithMissingScopesAtTheGlobalValue()
+		public void TheKnobFollowsTheFourValueRuleAndTheLa02TeamRule()
 		{
-			var table = UnitEffectCentreTable.Parse(MiniYaml.FromString(Centres, "centres"));
-			Assert.That(table.TableCount, Is.EqualTo(2));
-			var enemyEff = UnitEffect.EnemyEffPermille(new[] { 1400, 1200 }, 1400);
-			Assert.That(table.Centre("tech", "allies", new[] { "soviet", "" }, "soviet", null, "tank"), Is.EqualTo(UnitEffect.CentrePermille(1200, 1100, enemyEff, null)),
-				"an unknown enemy faction reads the global value");
-			Assert.That(table.Centre("rusher", "allies", new[] { "soviet" }, null, null, "tank"), Is.EqualTo(900), "a personality with no table reads Table@any");
-			Assert.That(table.Centre("rusher", "allies", null, null, null, "big"), Is.EqualTo(2000), "values are clamped to 500..2000 on read");
-			Assert.That(table.Centre("tech", "allies", null, null, null, "unknown"), Is.EqualTo(1000));
-			Assert.That(UnitEffectCentreTable.Parse(MiniYaml.FromString("Other:\n", "x")).Centre("tech", "", null, null, null, "tank"), Is.EqualTo(1000), "no file content = neutral");
+			var table = LearnAllSnapshot.ParseText("BotLearnAll:
+	Version: 1
+	Knob@any__unit_effect.tank:
+		Global: 1200
+		Own@allies: 1100
+		Enemy@soviet: 1400
+");
+			Assert.That(LearnAllBotModule.TryResolve(table, "tech", "unit_effect.tank", "allies", new[] { "soviet", "nod" }, "soviet", out var v), Is.True);
+			var enemyEff = LearnAllMath.TeamEnemy(new[] { 1400, 1200 }, 1400);
+			Assert.That(v, Is.EqualTo(LearnAllMath.Resolve(1200, 1100, enemyEff, 0)),
+				"E_eff = geomean(all enemy players, main target); an unknown enemy faction reads G; S_obs unseen = the exact three-axis result");
+			Assert.That(LearnAllBotModule.TryResolve(table, "tech", "unit_effect.rifle", "allies", null, null, out _), Is.False, "an unlearned type keeps the prior");
 		}
 
 		[Test]
@@ -177,6 +193,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("public readonly bool UnitEffectEnabled = false;"));
 			Assert.That(u, Does.Contain("public readonly bool UnitEffectScoreHealers = false;"));
 			Assert.That(RepoFile("mods/cameo/ai/ai.yaml"), Does.Not.Contain("UnitEffectEnabled"), "not armed in any bot block");
+			Assert.That(RepoFile("mods/cameo/ai/ai.yaml"), Does.Contain("	UnitEffectKnobCentre:
+		RequiresCondition: genericbot && learn_all
+"), "the centre reads the LearnAll knobs, behind the learn_all switch");
 		}
 
 		[Test]
