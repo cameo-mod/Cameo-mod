@@ -2,7 +2,14 @@
 """UNIT-EFFECT-PORT: one DEV game's unit-effect evidence as LEARN-ALL-02 exposure records (knobs unit_effect.<type>), the input of tools/ai/fit_learn_all.py.
 
     python -I -B tools/ai/unit_effect_exposure.py --unit-roll <game>/Logs/unit_roll.csv --game-id G --seq N --out <game>/unit_effect_exposure.jsonl
-    python -I -B tools/ai/fit_learn_all.py --exposures <game>/unit_effect_exposure.jsonl
+    python -I -B tools/ai/unit_effect_exposure.py ... --merge <game>/learn_all_exposure.jsonl --out <game>/learn_all_exposure_merged.jsonl
+    python -I -B tools/ai/fit_learn_all.py --exposures <game>/learn_all_exposure_merged.jsonl
+
+ONE fit run per game: fit_learn_all.py closes a game after its first run, and a later run that adds a knob to a closed game is refused (exit 7). It also
+refuses a seat that appears twice in one run (exit 5), so two files of one game with the same seats cannot simply be passed together. When the game has
+another exposure file (wave_role.* and other knobs from the DEV exposure writer), --merge folds the unit_effect.* knobs into ITS per-seat records (one record
+per seat; a seat only this tool saw is appended) and the merged file is the one input of the one fit run. --merge refuses (exit 5) a different game_id or seq,
+a seat whose own_faction or personality differs (a table trained under one key and read under another), or a knob present in both.
 
 Replaces tools/ai/fit_unit_effect_centres.py (Opus R2): the centres are LearnAll knobs, stepped by the one LearnAll learner (one bounded log step per axis per
 game, all seats of the game combined, per own personality plus the global table; nothing ever resets). DEV only: the release never runs this.
@@ -10,7 +17,8 @@ game, all seats of the game combined, per own personality plus the global table;
 Input: the LAST `ub_unit_effect_total` row of every seat in unit_roll.csv (UnitBuilderBotModuleCA.UnitEffectLog, every 1500 ticks; the match totals are
 undecayed, milli-credits): `tick,seat,ub_unit_effect_total,,,own=<f>;personality=<p>;enemies=<f>|<f>...;main=<f>;totals=<type>:<TotalD>:<TotalX>:<TotalN>|...`
 (TotalN = exposures: one own instance in one 250-tick combat window).
-Factions are the public (lobby-visible) ones; "" (a Random pick) is no faction. One enemies entry per enemy PLAYER (the team aggregate counts per player).
+own and personality are the keys LearnAllBotModule reads (own resolved faction, IBotCurrentPersonality; "" personality = "any");
+enemy and main factions are the public (lobby-visible) ones; "" (a Random pick) is no faction. One enemies entry per enemy PLAYER (the team aggregate counts per player).
 
 Signal per (seat, type) (LA02 P2 arming plan, Knob 2; deviation 3 ruled by Opus 11-27: a flat K = 4000 credits):
   y = (TotalD / TotalX of the type) / (sum TotalD / sum TotalX over the seat's scored types), clipped to 0.5..2.0;
@@ -97,18 +105,50 @@ def records(lines, game_id, seq):
     return out
 
 
+def merge(base, ours):
+    """base records (the other writer) + our records -> one record per seat. Raises ValueError on a key mismatch or a duplicate knob."""
+    out = [dict(r, knobs=list(r.get("knobs", []))) for r in base]
+    by_seat = {r.get("seat"): r for r in out}
+    for r in ours:
+        b = by_seat.get(r["seat"])
+        if b is None:
+            out.append(r)
+            continue
+        for key in ("game_id", "seq", "own_faction", "personality"):
+            if b.get(key) != r.get(key):
+                raise ValueError("seat %s: %s %r (merge base) != %r (unit effect)" % (r["seat"], key, b.get(key), r.get(key)))
+        have = {k.get("knob") for k in b["knobs"]}
+        for k in r["knobs"]:
+            if k["knob"] in have:
+                raise ValueError("seat %s: knob %s is in both files" % (r["seat"], k["knob"]))
+            b["knobs"].append(k)
+    games = {(r.get("game_id"), r.get("seq")) for r in out}
+    if len(games) != 1:
+        raise ValueError("more than one (game_id, seq) after the merge: %s" % sorted(map(str, games)))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--unit-roll", required=True, help="the game's Logs/unit_roll.csv (DEV build)")
     ap.add_argument("--game-id", required=True)
     ap.add_argument("--seq", type=int, required=True, help="the game's order number (fit_learn_all.py refuses a seq not above the snapshot's LastSeq)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--merge", help="the game's other exposure JSONL (DEV exposure writer): fold the unit_effect knobs into its per-seat records")
     a = ap.parse_args(argv)
     if not GAME_ID.match(a.game_id) or a.seq < 0:
         print("refused: game id must be [A-Za-z0-9_.-]+ and seq >= 0", file=sys.stderr)
         return 5
     with open(a.unit_roll, encoding="utf-8", errors="replace") as h:
         recs = records(h, a.game_id, a.seq)
+    if a.merge:
+        with open(a.merge, encoding="utf-8") as h:
+            base = [json.loads(line) for line in h if line.strip()]
+        try:
+            recs = merge(base, recs)
+        except ValueError as e:
+            print("refused: --merge %s: %s" % (a.merge, e), file=sys.stderr)
+            return 5
     with open(a.out, "w", encoding="utf-8", newline="\n") as h:
         for r in recs:
             h.write(json.dumps(r, sort_keys=True) + "\n")

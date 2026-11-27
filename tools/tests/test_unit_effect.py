@@ -1,6 +1,7 @@
 """UNIT-EFFECT-01 + UNIT-EFFECT-PORT: the design simulator reproduces its pinned result; the game evidence becomes LEARN-ALL-02 exposure records (knobs
 unit_effect.<type>) that the one LearnAll learner steps incrementally (fit_unit_effect_centres.py is retired, Opus R2)."""
 import hashlib
+import json
 import math
 import pathlib
 import subprocess
@@ -75,3 +76,35 @@ def test_the_centres_stay_inside_the_store_clamp_over_many_games(tmp_path):
         la.apply_records(table, f"g{n}", recs)
     assert table.find("tech", "unit_effect.a").global_ <= la.STORE_MAX and table.find("tech", "unit_effect.b").global_ >= la.STORE_MIN
     assert table.find("tech", "unit_effect.a").global_ > 2000, "the store is wide; the centre clamp 500..2000 applies once, on read (UnitEffectKnobs.Centre)"
+
+
+def _wave(seat, personality="tech", own="soviet", seq=1, game="g1"):
+    return {"game_id": game, "seq": seq, "seat": seat, "personality": personality, "own_faction": own, "main_target": "allies", "main_target_style": None,
+            "enemies": [{"faction": "allies", "weight": 1}], "knobs": [{"knob": "wave_role.frontline", "signal": 0.5}]}
+
+
+def test_one_fit_run_per_game_takes_every_knob_of_the_game_through_merge(tmp_path):
+    roll = tmp_path / "unit_roll.csv"
+    roll.write_text(_row(2, "soviet", ["allies"], [("v2", 50_000_000, 5_000_000), ("e1", 5_000_000, 5_000_000)], main="allies") + "\n", encoding="utf-8")
+    base = tmp_path / "learn_all_exposure.jsonl"
+    base.write_text(json.dumps(_wave("seat_2")) + "\n", encoding="utf-8")
+    ours, merged, snap = tmp_path / "ue.jsonl", tmp_path / "merged.jsonl", tmp_path / "learn_all.yaml"
+    assert ue.main(["--unit-roll", str(roll), "--game-id", "g1", "--seq", "1", "--out", str(ours)]) == 0
+    assert la.main(["--exposures", str(base), str(ours), "--snapshot", str(snap)]) == 5, "the same seat in two files of one run is refused: hence --merge"
+    assert ue.main(["--unit-roll", str(roll), "--game-id", "g1", "--seq", "1", "--out", str(merged), "--merge", str(base)]) == 0
+    recs = [json.loads(x) for x in merged.read_text(encoding="utf-8").splitlines()]
+    assert len(recs) == 1 and [k["knob"] for k in recs[0]["knobs"]] == ["wave_role.frontline", "unit_effect.e1", "unit_effect.v2"]
+    assert la.main(["--exposures", str(merged), "--snapshot", str(snap)]) == 0
+    table = la.parse_text(snap.read_text(encoding="utf-8"))
+    assert table.find("tech", "wave_role.frontline") is not None and table.find("tech", "unit_effect.v2") is not None, "both knobs of the game in ONE fit run"
+    late = tmp_path / "late.jsonl"
+    late.write_text(json.dumps(dict(_wave("seat_2"), knobs=[{"knob": "wave_role.support", "signal": 0.5}])) + "\n", encoding="utf-8")
+    assert la.main(["--exposures", str(late), "--snapshot", str(snap)]) == 7, "a later run that adds a knob to a closed game is refused"
+
+
+def test_merge_refuses_a_key_mismatch(tmp_path):
+    roll = tmp_path / "unit_roll.csv"
+    roll.write_text(_row(2, "soviet", ["allies"], [("v2", 50_000_000, 5_000_000)]) + "\n", encoding="utf-8")
+    base = tmp_path / "base.jsonl"
+    base.write_text(json.dumps(_wave("seat_2", personality="rush")) + "\n", encoding="utf-8")
+    assert ue.main(["--unit-roll", str(roll), "--game-id", "g1", "--seq", "1", "--out", str(tmp_path / "m.jsonl"), "--merge", str(base)]) == 5,         "a seat trained under one personality key and read under another is refused"
