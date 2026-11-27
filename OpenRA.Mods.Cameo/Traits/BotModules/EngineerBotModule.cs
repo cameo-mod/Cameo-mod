@@ -848,7 +848,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Scan admission (the old CaptureFilter gate) in one call: with the fog row on it is Read; with only the Check*ForVisibility flag a seen
 		// actor is also required. Cheap static pre-filters belong in the caller, before this call.
-		\1
+		bool Judge(Actor a, out OpenRA.Player owner)
+		{
+			if (!FogOn && Info.CheckCaptureTargetsForVisibility && !a.CanBeViewedByPlayer(player))
+			{
+				owner = null;
+				return false;
+			}
+
+			return Read(a, out owner);
+		}
 
 		// FOG-REMEMBER-01 (Sol FIX): capture eligibility of a candidate. CaptureManager.CanTarget(CaptureManager) reads the LIVE owner through the
 		// target, so an unseen (remembered) target is judged by its frozen record instead: CanTarget(FrozenActor, ...). Seen, or row off = the live check.
