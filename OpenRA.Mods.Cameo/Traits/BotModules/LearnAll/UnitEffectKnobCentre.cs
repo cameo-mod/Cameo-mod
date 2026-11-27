@@ -68,6 +68,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled)
 				return UnitEffectKnobs.Prior;
 
+			// One knob provider exists (LearnAllBotModule); the first one is the reader.
 			knobs ??= player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().ToArray();
 			return UnitEffectKnobs.Centre(knobs.Length == 0 ? null : knobs[0], unitType);
 		}
