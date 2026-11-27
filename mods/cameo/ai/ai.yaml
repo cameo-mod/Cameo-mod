@@ -4805,8 +4805,6 @@ Player:
 		# launching wave up to the overcommit cap; the wave commits anyway, so steering
 		# changes where it lands, not whether it goes. Group BG.
 		UseRaidMissionSteering: false
-		RaidMissionSteerOvercommitPercent: 300
-		RaidMissionSteerMinValue: 0
 		AirDoctrineEnabled: true
 		EnsureArtillerySiege: true
 		EnsureAntiAirEscort: true
@@ -4981,8 +4979,6 @@ Player:
 		# launching wave up to the overcommit cap; the wave commits anyway, so steering
 		# changes where it lands, not whether it goes. Group BG.
 		UseRaidMissionSteering: false
-		RaidMissionSteerOvercommitPercent: 300
-		RaidMissionSteerMinValue: 0
 		AirDoctrineEnabled: true
 		EnsureArtillerySiege: true
 		EnsureAntiAirEscort: true
@@ -5153,8 +5149,6 @@ Player:
 		# launching wave up to the overcommit cap; the wave commits anyway, so steering
 		# changes where it lands, not whether it goes. Group BG.
 		UseRaidMissionSteering: false
-		RaidMissionSteerOvercommitPercent: 300
-		RaidMissionSteerMinValue: 0
 		AirDoctrineEnabled: true
 		EnsureArtillerySiege: true
 		EnsureAntiAirEscort: true
@@ -5327,8 +5321,6 @@ Player:
 		# launching wave up to the overcommit cap; the wave commits anyway, so steering
 		# changes where it lands, not whether it goes. Group BG.
 		UseRaidMissionSteering: false
-		RaidMissionSteerOvercommitPercent: 300
-		RaidMissionSteerMinValue: 0
 		AirDoctrineEnabled: true
 		EnsureArtillerySiege: true
 		EnsureAntiAirEscort: true
@@ -5501,8 +5493,6 @@ Player:
 		# launching wave up to the overcommit cap; the wave commits anyway, so steering
 		# changes where it lands, not whether it goes. Group BG.
 		UseRaidMissionSteering: false
-		RaidMissionSteerOvercommitPercent: 300
-		RaidMissionSteerMinValue: 0
 		AirDoctrineEnabled: true
 		EnsureArtillerySiege: true
 		EnsureAntiAirEscort: true
@@ -5672,8 +5662,6 @@ Player:
 		# launching wave up to the overcommit cap; the wave commits anyway, so steering
 		# changes where it lands, not whether it goes. Group BG.
 		UseRaidMissionSteering: false
-		RaidMissionSteerOvercommitPercent: 300
-		RaidMissionSteerMinValue: 0
 		AirDoctrineEnabled: true
 		EnsureArtillerySiege: true
 		EnsureAntiAirEscort: true
