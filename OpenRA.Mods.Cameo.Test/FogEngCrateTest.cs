@@ -161,6 +161,16 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheDefenceValueScanReadsEachDefenderThroughReadAfterTheStaticPreFilter()
+		{
+			// The escort defence value counts defenders near a target. Row off, Read is the live owner and dead flag (the old text); row on, an
+			// unseen defender counts only through its frozen record. The AttackBase pre-filter runs before the fog read.
+			var engineer = string.Join(" ", RepoFile(EngineerPath).Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+			Assert.That(engineer, Does.Contain(
+				".Where(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Read(u, out var judged) && player.RelationshipWith(judged) == PlayerRelationship.Enemy) .Sum(CostOf);"));
+		}
+
+		[Test]
 		public void CandidateCaptureEligibilityComesFromTheFrozenRecordForAnUnseenTarget()
 		{
 			// Sol FIX: CaptureManager.CanTarget(CaptureManager) reads the live owner through target.self. An unseen target is judged by its frozen

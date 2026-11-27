@@ -1807,10 +1807,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		static int CostOf(Actor a) => a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 
 		// DESIGN §19.5: the engineer owner is omniscient as a whole (maintainer 2026-09-30) — these scans see through fog.
+		// FOG-REMEMBER-01: the defenders are read through Read, like GuardingEnemies. Row off = the live owner and dead flag, exactly as before;
+		// row on = an unseen defender counts only through its frozen record.
 		int DefenceValue(Actor target) =>
 			world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
-				.Where(u => !u.IsDead && u.IsInWorld && player.RelationshipWith(u.Owner) == PlayerRelationship.Enemy
-					&& u.Info.HasTraitInfo<AttackBaseInfo>())
+				.Where(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Read(u, out var judged)
+					&& player.RelationshipWith(judged) == PlayerRelationship.Enemy)
 				.Sum(CostOf);
 
 		int OwnArmedValueNear(Actor target) =>
