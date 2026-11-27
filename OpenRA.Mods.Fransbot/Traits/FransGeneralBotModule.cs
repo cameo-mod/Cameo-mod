@@ -1668,7 +1668,9 @@ namespace OpenRA.Mods.Common.Traits
 			// During the deterministic opening the army stays home: publishing RAID missions
 			// sends the only defenders across the map while the build chain is at its most
 			// fragile. Local FIGHT authorization still runs, so the army defends reactively.
-			var raidsSuppressedByOpening = baseBuilderService != null && !baseBuilderService.OpeningComplete;
+			// FRANS-PRUNE-01: a missing BaseBuilder service (no live provider) counts as an unfinished opening, exactly as the
+			// disabled dormant BaseBuilder answered before the prune (OpeningComplete stayed false at Power1). Behaviour-neutral: no new raids.
+			var raidsSuppressedByOpening = baseBuilderService == null || !baseBuilderService.OpeningComplete;
 			while (!raidsSuppressedByOpening && activeRaidTargets.Count < Info.MaximumActiveRaidMissions)
 			{
 				var chosen = combatIntelService.VisibleEnemies

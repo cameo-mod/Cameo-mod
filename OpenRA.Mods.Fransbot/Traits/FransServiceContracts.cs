@@ -10,11 +10,8 @@
 #endregion
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
-using System.Linq;
 using OpenRA.Traits;
-using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace OpenRA.Mods.Common.Traits
 {
