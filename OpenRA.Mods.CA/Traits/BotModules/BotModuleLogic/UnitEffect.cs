@@ -41,11 +41,11 @@ namespace OpenRA.Mods.CA.Traits
 	}
 
 	/// <summary>UNIT-EFFECT-01 evidence of one own unit type in this match (design UNIT_EFFECT_01_DESIGN.md 4b66333a section 2 and 3). D = credited damage value, X = exposed own
-	/// cost, both in milli-credits and decayed lazily by q per 25 ticks in 16.16 fixed point; TotalD/TotalX are the undecayed sums of the match (DEV learning input only).</summary>
+	/// cost, both in milli-credits and decayed lazily by q per 25 ticks in 16.16 fixed point; TotalD/TotalX are the undecayed sums of the match and TotalN the number of exposures (one instance in one 250-tick window), the DEV learning input only.</summary>
 	public sealed class UnitEffectEvidence
 	{
 		public long D, X, TotalD, TotalX;
-		public int LastTick;
+		public int LastTick, TotalN;
 	}
 
 	/// <summary>UNIT-EFFECT-01 maths: pure functions, no world access.</summary>

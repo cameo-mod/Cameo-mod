@@ -213,6 +213,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(p, Does.Contain("void INotifyDamage.Damaged(Actor self, AttackInfo e)\n\t\t{\n\t\t\tif (!Info.UnitEffectEnabled ||"));
 			Assert.That(p, Does.Contain("if (fraction <= 0 || !UnitEffectScored(type))\n\t\t\t\treturn fraction;"), "an unscored type keeps its fraction byte for byte");
 			Assert.That(p, Does.Contain("m = Math.Max(UnitEffect.Neutral, m);"), "a type with no completed copy or no exposure is never lowered");
+			Assert.That(p, Does.Contain("e.TotalX += cost;
+			e.TotalN++;"), "every exposure (one instance, one window) counts once in N");
+			Assert.That(p, Does.Contain("{kv.Key}:{kv.Value.TotalD}:{kv.Value.TotalX}:{kv.Value.TotalN}"), "the DEV totals row carries N for the N >= 3 evidence floor");
 			Assert.That(p, Does.Not.Contain("SharedRandom").And.Not.Contain("LocalRandom").And.Not.Contain("RollDraw"), "no RNG call: the RNG stream of the roll is unchanged");
 		}
 	}
