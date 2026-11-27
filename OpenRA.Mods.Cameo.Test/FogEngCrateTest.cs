@@ -19,6 +19,8 @@ namespace OpenRA.Mods.Cameo.Test
 	/// <summary>
 	/// FOG-ENGCRATE-01 (Opus 11-27, decision D2): generic-bot capture, bridge-hut and crate targets are seen now or remembered, never omniscient.
 	/// FOG-REMEMBER-01: a remembered (not seen now) candidate is judged by its frozen owner and validity, never the live owner or IsDead; no record fails closed.
+	/// Perf shape (Leader FIX, Sonnet review of 018dcbb3): one judgment per actor (Read, or Judge for a scan), at most one CanBeViewedByPlayer call,
+	/// and the static pre-filters (trait, type name, AttackBase) run before it.
 	/// Pins: the pure rule (fail closed with no memory, equal answers for seen and remembered), the reserve clamp (prior 25 unchanged), the
 	/// switch and ablation wiring, the frozen-record reads, and that classic bots keep the omniscient CaptureManager path.
 	/// </summary>
@@ -94,37 +96,52 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void AliveAndOwnerOfReadTheSightingForARememberedActorAndTheLiveActorForASeenOne()
+		public void ReadAndJudgeTouchTheFogOncePerActor()
 		{
 			var engineer = RepoFile(EngineerPath);
-			Assert.That(engineer, Does.Contain("bool SeenNow(Actor a) => a.CanBeViewedByPlayer(player);"));
-			Assert.That(engineer, Does.Contain("bool Alive(Actor a) => (!FogOn || SeenNow(a)) ? !a.IsDead && a.IsInWorld : FogEngCrateGate.RememberedAlive(player, a);"),
-				"row off or seen now = the live read as before; only a remembered actor reads its frozen record");
-			Assert.That(engineer, Does.Contain("OpenRA.Player OwnerOf(Actor a) => FogOn && !SeenNow(a) ? FogEngCrateGate.RememberedOwner(player, a) : a.Owner;"));
+			Assert.That(engineer, Does.Contain("bool Read(Actor a, out OpenRA.Player owner)"),
+				"Read: alive and the owner the bot judges by, from one judgment");
+			Assert.That(engineer, Does.Contain("if (FogOn && !a.CanBeViewedByPlayer(player))"),
+				"Read asks the fog once, and only with the row on; row off = the live reads");
+			Assert.That(engineer, Does.Contain("owner = FogEngCrateGate.RememberedOwner(player, a);"));
+			Assert.That(engineer, Does.Contain("return FogEngCrateGate.RememberedAlive(player, a);"));
+			Assert.That(engineer, Does.Contain("bool Judge(Actor a, out OpenRA.Player owner)"),
+				"Judge: the scan admission (the old CaptureFilter gate) in the same single call");
+			Assert.That(engineer, Does.Contain("if (!FogOn && Info.CheckCaptureTargetsForVisibility && !a.CanBeViewedByPlayer(player))"));
+			Assert.That(engineer, Does.Contain("return Read(a, out owner);"));
 		}
 
 		[Test]
-		public void TheCandidateSitesUseAliveAndOwnerOf()
+		public void TheCandidateScansRunTheStaticPreFiltersBeforeTheFog()
 		{
 			var engineer = RepoFile(EngineerPath);
-			Assert.That(engineer, Does.Contain("Alive(u) && player.RelationshipWith(OwnerOf(u)) == PlayerRelationship.Enemy"), "guarding enemies");
-			Assert.That(engineer, Does.Contain("var targets = world.Actors.Where(a => Alive(a)"), "demand capturers");
-			Assert.That(engineer, Does.Contain("Alive(a) && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(OwnerOf(a)))"), "priority pass");
-			Assert.That(engineer, Does.Contain("var options = world.Actors.Where(a => Alive(a) && OwnerOf(a) == randPlayer);"), "random owner pool");
-			Assert.That(engineer, Does.Contain("Alive(t) && OwnerOf(t) != null && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(OwnerOf(t)))"), "capture candidates");
-			Assert.That(engineer, Does.Contain("if (Alive(u) && capturer.Owner.RelationshipWith(OwnerOf(u)) == PlayerRelationship.Enemy"), "danger field");
-			Assert.That(engineer, Does.Contain(".Where(u => Alive(u) && capturer.Owner.RelationshipWith(OwnerOf(u)) == PlayerRelationship.Enemy"), "path cost");
-			Assert.That(engineer, Does.Contain("if (target == null || !Alive(target) || job.Job != EngineerJob.Capture)"), "recheck");
-			Assert.That(engineer, Does.Contain("if (!Alive(job.Target) || OwnerOf(job.Target) == null"), "transport target gone");
-			Assert.That(engineer, Does.Contain("var targetGone = target == null || !Alive(target);"), "verdict target gone");
-			Assert.That(engineer, Does.Contain("CaptureVerdict(!targetGone && OwnerOf(target) == player"), "verdict owner");
-			Assert.That(engineer, Does.Contain("EscortEligible(player.RelationshipWith(OwnerOf(target)) == PlayerRelationship.Enemy"), "escort eligibility");
-			Assert.That(engineer, Does.Contain("if (!Alive(t) || OwnerOf(t) == player)"), "escort target gone");
-			Assert.That(engineer, Does.Contain("escort == null || !Alive(escort.Target)"), "protection request");
+			Assert.That(engineer, Does.Contain("u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)"), "guarding enemies: trait first");
+			Assert.That(engineer, Does.Contain("a.TraitOrDefault<CaptureManager>() != null"), "demand capturers: trait check");
+			Assert.That(engineer, Does.Contain("&& Judge(a, out var judged)"), "demand capturers: then the one judgment");
+			Assert.That(engineer, Does.Contain("priorityCapturableTypes.Contains(a.Info.Name.ToLowerInvariant()) && Judge(a, out var judged)"),
+				"priority pass: type name first");
+			Assert.That(engineer, Does.Contain("Judge(a, out var judged) && judged == randPlayer"), "options pool: owner from the judgment");
+			Assert.That(engineer, Does.Contain(".Where(t => Judge(t, out var judged)"), "drop targets: judgment first, escort after");
+			Assert.That(engineer, Does.Contain("&& !EscortEligible(t, judged)"), "drop targets: escort eligibility on the judged owner");
+			Assert.That(engineer, Does.Contain(".Where(u => Judge(u, out var judged) && capturer.Owner.RelationshipWith(judged)"), "safe path");
 		}
 
 		[Test]
-		public void TheCandidateSitesNoLongerReadTheLiveOwnerOrDeadFlag()
+		public void TheCandidateSitesUseReadForTheirOwnerAndState()
+		{
+			var engineer = RepoFile(EngineerPath);
+			Assert.That(engineer, Does.Contain("if (target == null || !Read(target, out _) || job.Job != EngineerJob.Capture)"), "recheck");
+			Assert.That(engineer, Does.Contain("if (!Read(job.Target, out var jobOwner) || jobOwner == null"), "transport target gone");
+			Assert.That(engineer, Does.Contain("bool EscortEligible(Actor target) => Read(target, out var owner) && EscortEligible(target, owner);"));
+			Assert.That(engineer, Does.Contain("bool EscortEligible(Actor target, OpenRA.Player owner) =>"));
+			Assert.That(engineer, Does.Contain("if (!Read(t, out var escortOwner) || escortOwner == player)"), "escort target gone");
+			Assert.That(engineer, Does.Contain("escort == null || !Read(escort.Target, out _)"), "protection request");
+			Assert.That(engineer, Does.Contain("var targetGone = target == null || !Read(target, out targetOwner);"), "verdict target gone");
+			Assert.That(engineer, Does.Contain("CaptureVerdict(!targetGone && targetOwner == player"), "verdict owner (frozen for an unseen target: accounting only)");
+		}
+
+		[Test]
+		public void TheCandidateSitesNoLongerReadTheLiveOwnerOrDeadFlagOrTheFogTwice()
 		{
 			var engineer = RepoFile(EngineerPath);
 			Assert.That(engineer, Does.Not.Contain("!u.IsDead && u.IsInWorld && player.RelationshipWith(u.Owner)"));
@@ -135,6 +152,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(engineer, Does.Not.Contain("!u.IsDead && capturer.Owner.RelationshipWith(u.Owner)"));
 			Assert.That(engineer, Does.Not.Contain("player.RelationshipWith(target.Owner)"));
 			Assert.That(engineer, Does.Not.Contain("escort.Target.IsDead"));
+			// The second, separate fog filter and the helpers that asked the fog a second and third time are gone.
+			Assert.That(engineer, Does.Not.Contain("CaptureVisible("));
+			Assert.That(engineer, Does.Not.Contain("CaptureFilter"));
+			Assert.That(engineer, Does.Not.Contain("SeenNow("));
+			Assert.That(engineer, Does.Not.Contain("OwnerOf("));
+			Assert.That(engineer, Does.Not.Contain("!Alive("));
 		}
 
 		[Test]
@@ -143,8 +166,6 @@ namespace OpenRA.Mods.Cameo.Test
 			var engineer = RepoFile(EngineerPath);
 			Assert.That(engineer, Does.Contain("public readonly bool FogEngCrate = false;"));
 			Assert.That(engineer, Does.Contain("bool FogOn => Info.FogEngCrate && !ablateFogEngCrate.Off(player, AblationIds.FogEngCrate);"));
-			Assert.That(engineer, Does.Contain("bool CaptureFilter => FogOn || Info.CheckCaptureTargetsForVisibility;"));
-			Assert.That(engineer, Does.Contain("bool CaptureVisible(Actor a) => FogOn ? FogEngCrateGate.Admits(player, a) : a.CanBeViewedByPlayer(player);"));
 			Assert.That(engineer, Does.Contain("if (FogOn || Info.CheckRepairTargetsForVisibility)"), "bridge huts follow the same switch");
 			// The old flag-only expressions are gone from every engineer scan site.
 			Assert.That(engineer, Does.Not.Contain("(!Info.CheckCaptureTargetsForVisibility || u.CanBeViewedByPlayer(player))"));
