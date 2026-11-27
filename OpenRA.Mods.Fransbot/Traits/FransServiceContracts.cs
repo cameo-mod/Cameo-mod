@@ -110,18 +110,6 @@ namespace OpenRA.Mods.Common.Traits
 		bool TryGetNavalProductionLocation(string actorType, out CPos location);
 	}
 
-	/// <summary>Read-only state exposed to production/base modules. It does not issue orders.</summary>
-	public interface IFransGroundCommanderService
-	{
-		bool TryGetGroundDemandPoint(out CPos objective, out FransCommanderOrder order, out int startedWorldTick);
-		IReadOnlyList<CPos> GetGroundRegroupPoints();
-		bool IsGroundCombatUnitOwned(Actor actor);
-		bool IsGroundCombatActorType(string actorType);
-		bool IsGroundVehicleCombatUnitOwned(Actor actor);
-		bool IsGroundCombatUnitMissionCommitted(Actor actor);
-		bool IntersectsGroundStagingReservation(CPos topLeft, int width, int height);
-	}
-
 	public interface IFransOreEconomyService
 	{
 		int VisibleMineCount { get; }

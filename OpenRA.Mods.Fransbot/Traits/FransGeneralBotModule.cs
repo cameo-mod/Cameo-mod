@@ -83,6 +83,7 @@ namespace OpenRA.Mods.Common.Traits
 		bool IsDefenseTarget(Actor target);
 		bool TrySelectAnchorPoint(FransCommanderKind commander, FransMissionType missionType, IReadOnlyCollection<uint> committedActorIds, Actor subject, CPos missionObjective, out CPos anchorPoint);
 		bool TryGetLatestGroundAnchor(out CPos anchorPoint);
+		bool TryGetCommanderForwardObjective(out CPos objective);
 		void CompleteReconMission(uint reconTargetActorId, string reason);
 		void ReportRaidRetreat(uint raidTargetActorId, string reason);
 		void ReportSecureRetreat(uint secureTargetActorId, string reason);
@@ -111,6 +112,18 @@ namespace OpenRA.Mods.Common.Traits
 	[Desc("Fransbot General. Strategic ATTACK is disabled. Publishes DEFEND/SECURE/RECON/RAID MISSIONS with raw SiteIntel for Ground/Air/Sea/SpecOps. General chooses strategic mission type/target and intel freshness, but does not perform Commander-specific capability, ETA, risk or force feasibility. General never issues unit orders itself.")]
 	public class FransGeneralBotModuleInfo : ConditionalTraitInfo
 	{
+		[ActorReference]
+		[Desc("Actor types the ground-combat classification never counts as ground combat (economy, transport and specialist types).")]
+		public readonly FrozenSet<string> ExcludedGroundTypes = FrozenSet<string>.Empty;
+
+		[ActorReference]
+		[Desc("Air actor types excluded from the ground-combat classification.")]
+		public readonly FrozenSet<string> AirTypes = FrozenSet<string>.Empty;
+
+		[ActorReference]
+		[Desc("Naval actor types excluded from the ground-combat classification.")]
+		public readonly FrozenSet<string> NavalTypes = FrozenSet<string>.Empty;
+
 		[Desc("World ticks between ordinary strategic mission-board rebuilds. Qualifying attack callbacks invalidate the board immediately.")]
 		public readonly int ScanInterval = 25;
 
@@ -480,7 +493,6 @@ namespace OpenRA.Mods.Common.Traits
 		IFransStrategicMapService strategicMapService;
 		IFransCommandBidService commandBidService;
 		IFransOreEconomyService oreEconomyService;
-		IFransGroundCommanderService groundCommanderService;
 		IFransExpansionStateService expansionStateService;
 		IFransBaseBuilderService baseBuilderService;
 		Shroud shroud;
@@ -541,7 +553,6 @@ namespace OpenRA.Mods.Common.Traits
 				?? throw new InvalidOperationException("FransGeneral requires FransStrategicMapBotModule for ANCHOR POINT selection.");
 			commandBidService = self.Owner.PlayerActor.TraitsImplementing<IFransCommandBidService>().FirstOrDefault();
 			oreEconomyService = self.Owner.PlayerActor.TraitsImplementing<IFransOreEconomyService>().FirstOrDefault();
-			groundCommanderService = self.Owner.PlayerActor.TraitsImplementing<IFransGroundCommanderService>().FirstOrDefault();
 			expansionStateService = self.Owner.PlayerActor.TraitsImplementing<IFransExpansionStateService>().FirstOrDefault();
 			baseBuilderService = self.Owner.PlayerActor.TraitsImplementing<IFransBaseBuilderService>().FirstOrDefault();
 			shroud = self.Trait<Shroud>();
@@ -1483,6 +1494,51 @@ namespace OpenRA.Mods.Common.Traits
 			return new FransSiteIntel(center, presorted && visiblePrimary == null ? actors.Values.ToArray() : actors.Values.OrderBy(a => a.ActorId).ToArray());
 		}
 
+		/// <summary>
+		/// FRANS-PRUNE-01 (Opus ruling, option 1): the ground-combat classification the disabled dormant Ground Commander gave before the prune
+		/// (eb0772f40 IsManagedGroundCombatActorType). Attack-capable, mobile, non-aircraft, and not in the air, naval or excluded lists.
+		/// </summary>
+		public bool IsGroundCombatActorType(string actorType)
+		{
+			if (string.IsNullOrEmpty(actorType) || !world.Map.Rules.Actors.TryGetValue(actorType, out var actorInfo))
+				return false;
+
+			return ClassifyManagedGround(actorInfo.HasTraitInfo<AttackBaseInfo>(), actorInfo.HasTraitInfo<MobileInfo>(), actorInfo.HasTraitInfo<AircraftInfo>(),
+				actorType, Info.ExcludedGroundTypes, Info.AirTypes, Info.NavalTypes);
+		}
+
+		public static bool ClassifyManagedGround(bool hasAttackBase, bool hasMobile, bool hasAircraft, string actorType,
+			IReadOnlySet<string> excludedGroundTypes, IReadOnlySet<string> airTypes, IReadOnlySet<string> navalTypes)
+		{
+			return !string.IsNullOrEmpty(actorType) && hasAttackBase && hasMobile && !hasAircraft
+				&& !excludedGroundTypes.Contains(actorType) && !airTypes.Contains(actorType) && !navalTypes.Contains(actorType);
+		}
+
+		/// <summary>
+		/// FRANS-PRUNE-01 (Opus ruling, option 1): the forward objective the disabled Ground Commander answered from (eb0772f40 TryGetForwardObjective):
+		/// the latest ground anchor, else the strategic front (always null once BaseBuilder is absent: its disabled instance never set it), else the
+		/// first strategic priority sector. The priority lookup runs only when there is no anchor, as before.
+		/// </summary>
+		public bool TryGetCommanderForwardObjective(out CPos objective)
+		{
+			CPos? anchor = TryGetLatestGroundAnchor(out var latestAnchor) ? latestAnchor : (CPos?)null;
+			CPos? priority = anchor.HasValue ? (CPos?)null : FirstStrategicPriorityTarget();
+			return ChooseForwardObjective(anchor, null, priority, out objective);
+		}
+
+		CPos? FirstStrategicPriorityTarget()
+		{
+			var priorities = strategicMapService?.GetStrategicPrioritySectors(1);
+			return priorities != null && priorities.Count > 0 ? priorities[0].Target : (CPos?)null;
+		}
+
+		public static bool ChooseForwardObjective(CPos? anchor, CPos? strategicFront, CPos? priority, out CPos objective)
+		{
+			var chosen = anchor ?? strategicFront ?? priority;
+			objective = chosen ?? default;
+			return chosen.HasValue;
+		}
+
 		public bool TryGetLatestGroundAnchor(out CPos anchorPoint)
 		{
 			RefreshGroundForwardAnchor();
@@ -1508,7 +1564,7 @@ namespace OpenRA.Mods.Common.Traits
 				// enemy building is a legitimate front objective; mobile contacts count only when the
 				// Ground Commander classifies their actor type as Ground combat. Air/Sea contacts never
 				// drag the Ground army onto an otherwise empty island.
-				if (contact.IsBuilding || (groundCommanderService != null && groundCommanderService.IsGroundCombatActorType(contact.ActorType)))
+				if (contact.IsBuilding || IsGroundCombatActorType(contact.ActorType))
 					return true;
 			}
 

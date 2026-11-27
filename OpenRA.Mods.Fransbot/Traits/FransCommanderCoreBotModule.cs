@@ -212,9 +212,6 @@ namespace OpenRA.Mods.Common.Traits
 		int EstimateRaidContribution(FransCommanderKind commander, Actor attacker, Actor visibleTarget);
 		int GetRaidRequiredContribution(FransCommanderKind commander, int observedHp);
 		bool TryGetGroundDemandPoint(out CPos objective, out FransCommanderOrder order, out int startedWorldTick);
-		IReadOnlyList<CPos> GetGroundRegroupPoints();
-		bool IsGroundCombatUnitOwned(Actor actor);
-		bool IsGroundVehicleCombatUnitOwned(Actor actor);
 		IReadOnlyList<Actor> GetSharedGroundCombatRoster();
 		bool TryGetSharedGroundCombatActor(uint actorId, out Actor actor);
 		bool TryGetSharedAirKnownAntiAirGeometryRoute(CPos startCell, CPos targetCell,
@@ -229,7 +226,6 @@ namespace OpenRA.Mods.Common.Traits
 			FransKnownAntiAirGeometryIdentity geometryIdentity, int riskRevision, int candidateSignature, out FransAirRaidBidTemplate template);
 		void StoreSharedAirRaidBidTemplate(uint targetActorId, CPos targetCell, int requiredContribution,
 			FransKnownAntiAirGeometryIdentity geometryIdentity, int riskRevision, int candidateSignature, FransAirRaidBidTemplate template);
-		bool IntersectsGroundStagingReservation(CPos topLeft, int width, int height);
 	}
 
 	[TraitLocation(SystemActors.Player)]
@@ -943,43 +939,21 @@ namespace OpenRA.Mods.Common.Traits
 		}
 
 
-		IFransGroundCommanderService[] GroundServices() => player.PlayerActor
-			.TraitsImplementing<IFransGroundCommanderService>().ToArray();
-
 		public bool TryGetGroundDemandPoint(out CPos objective, out FransCommanderOrder order, out int startedWorldTick)
 		{
-			var candidates = GroundServices()
-				.Select(s => s.TryGetGroundDemandPoint(out var p, out var o, out var t)
-					? (Valid: true, Point: p, Order: o, Started: t)
-					: (Valid: false, Point: default(CPos), Order: FransCommanderOrder.Move, Started: -1))
-				.Where(x => x.Valid)
-				.OrderByDescending(x => x.Order == FransCommanderOrder.Retreat)
-				.ThenByDescending(x => x.Order == FransCommanderOrder.Defend)
-				.ThenByDescending(x => x.Started)
-				.ToArray();
-			if (candidates.Length == 0)
+			// FRANS-PRUNE-01 (Opus ruling, option 1): answered by the live General, the path the disabled Ground Commander delegated to.
+			var general = player.PlayerActor.TraitsImplementing<IFransGeneralService>().FirstOrDefault();
+			if (general != null && general.TryGetCommanderForwardObjective(out objective))
 			{
-				objective = default;
 				order = FransCommanderOrder.Move;
-				startedWorldTick = -1;
-				return false;
+				startedWorldTick = world.WorldTick;
+				return true;
 			}
-			objective = candidates[0].Point;
-			order = candidates[0].Order;
-			startedWorldTick = candidates[0].Started;
-			return true;
+
+			objective = default;
+			order = FransCommanderOrder.Move;
+			startedWorldTick = -1;
+			return false;
 		}
-
-		public IReadOnlyList<CPos> GetGroundRegroupPoints() => GroundServices()
-			.SelectMany(s => s.GetGroundRegroupPoints() ?? Array.Empty<CPos>())
-			.Distinct().OrderBy(c => c.X).ThenBy(c => c.Y).ToArray();
-
-		public bool IsGroundCombatUnitOwned(Actor actor) => actor != null && GroundServices().Any(s => s.IsGroundCombatUnitOwned(actor));
-
-		public bool IsGroundVehicleCombatUnitOwned(Actor actor) =>
-			actor != null && GroundServices().Any(s => s.IsGroundVehicleCombatUnitOwned(actor));
-
-		public bool IntersectsGroundStagingReservation(CPos topLeft, int width, int height) =>
-			GroundServices().Any(s => s.IntersectsGroundStagingReservation(topLeft, width, height));
 	}
 }
