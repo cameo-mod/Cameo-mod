@@ -22,14 +22,15 @@ def test_the_simulator_is_the_pinned_script_and_reproduces_its_csv(tmp_path):
 
 
 def _row(seat, own, enemies, totals, personality="tech", main="", tick=3000):
-    t = "|".join(f"{n}:{d}:{x}" for n, d, x in totals)
+    # (type, D, X) gets N = 5 exposures; (type, D, X, N) sets N; N = None writes the pre-N three-field form
+    t = "|".join(":".join(str(v) for v in ((*e, 5) if len(e) == 3 else (e if e[3] is not None else e[:3]))) for e in totals)
     return f"{tick},{seat},ub_unit_effect_total,,,own={own};personality={personality};enemies={'|'.join(enemies)};main={main};totals={t}"
 
 
 def test_the_last_row_of_each_seat_becomes_one_exposure_record_with_bounded_signals():
     lines = [
         _row(0, "allies", ["soviet", "soviet", ""], [("tank", 20, 1), ("rifle", 1, 1)], tick=1500),
-        _row(0, "allies", ["soviet", "soviet", ""], [("tank", 80_000_000, 10_000_000), ("rifle", 10_000_000, 10_000_000), ("scout", 5, 1000)], main="soviet"),
+        _row(0, "allies", ["soviet", "soviet", ""], [("tank", 80_000_000, 10_000_000), ("rifle", 10_000_000, 10_000_000), ("scout", 5, 1000), ("lone", 0, 4_000_000, 2), ("old", 0, 4_000_000, None)], main="soviet"),
         _row(1, "soviet", ["allies"], [("v2", 1, 1)], personality=""),
     ]
     recs = ue.records(lines, "g1", 7)
@@ -38,11 +39,13 @@ def test_the_last_row_of_each_seat_becomes_one_exposure_record_with_bounded_sign
     assert (r["game_id"], r["seq"], r["personality"], r["own_faction"], r["main_target"]) == ("g1", 7, "tech", "allies", "soviet"), "only the last row of the seat counts"
     assert r["enemies"] == [{"faction": "soviet", "style": None, "weight": 1}] * 2 + [{"faction": None, "style": None, "weight": 1}], "one entry per enemy PLAYER; Random = no faction"
     sig = {k["knob"]: k["signal"] for k in r["knobs"]}
-    # the reference counts every type, the scout included: sum D / sum X = 90000005 / 20001000; tank y = 8 / ref (1.78), rifle y = 1 / ref (0.22) -> clipped 0.5
-    ref = 90_000_005 / 20_001_000
-    assert abs(sig["unit_effect.tank"] - math.log2(8 / ref)) < 1e-12
+    # the reference counts every type, below the floors included: sum D / sum X = 90000005 / 28001000; tank y = 8 / ref, rifle y = 1 / ref -> clipped 0.5
+    ref = 90_000_005 / 28_001_000
+    assert 8 / ref > 2 and sig["unit_effect.tank"] == 1.0, "y = 8 / ref (about 2.49) clipped to 2: the full bounded step (the unclipped path: the end-to-end test)"
     assert sig["unit_effect.rifle"] == -1.0
     assert sig["unit_effect.scout"] is None, "under K = 4000 credits of exposure: no evidence, never a zero step"
+    assert sig["unit_effect.lone"] is None, "K met but only 2 distinct exposures (N >= 3, Opus deviation 3 ruling)"
+    assert sig["unit_effect.old"] is None, "a row without TotalN carries no evidence"
     assert recs[1]["personality"] == "any" and recs[1]["knobs"] == [{"knob": "unit_effect.v2", "signal": None}]
 
 

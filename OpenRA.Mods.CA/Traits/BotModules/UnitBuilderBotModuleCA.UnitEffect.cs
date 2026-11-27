@@ -118,6 +118,7 @@ namespace OpenRA.Mods.CA.Traits
 			var e = UnitEffectOf(unit.Info.Name);
 			e.X += cost;
 			e.TotalX += cost;
+			e.TotalN++;
 
 			// own units that left without a damage event (sold, disposed, captured) would stay here: trim the stale windows when the record grows
 			if (unitEffectExposed.Count > 2048)
@@ -248,7 +249,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// DEV log (unit_roll.csv; compiled out of release). Every 1500 ticks per seat: "ub_unit_effect" = top 5 and bottom 5 types by F (type:F:z:w:X), and "ub_unit_effect_total" = the scope keys
-		// and the UNdecayed match totals per type (type:TotalD:TotalX, milli-credits), the input of tools/ai/unit_effect_exposure.py (LEARN-ALL-02 knobs unit_effect.<type>). Factions are the public (lobby-visible) ones, as BotFactionView.PublicName.
+		// and the UNdecayed match totals per type (type:TotalD:TotalX:TotalN, milli-credits and the exposure count), the input of tools/ai/unit_effect_exposure.py (LEARN-ALL-02 knobs unit_effect.<type>). Factions are the public (lobby-visible) ones, as BotFactionView.PublicName.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void UnitEffectLog(long sumD, long sumX)
 		{
@@ -275,7 +276,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var enemies = world.Players.Where(p => p != player && !p.NonCombatant && !p.Spectating && player.RelationshipWith(p) == PlayerRelationship.Enemy).Select(p => UnitEffectPublicFaction(p.DisplayFaction));
 			var main = player.PlayerActor.TraitsImplementing<IBotMainTargetProvider>().Select(p => p.MainTarget).FirstOrDefault(t => t != null);
-			var totals = string.Join("|", unitEffect.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => string.Create(inv, $"{kv.Key}:{kv.Value.TotalD}:{kv.Value.TotalX}")));
+			var totals = string.Join("|", unitEffect.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => string.Create(inv, $"{kv.Key}:{kv.Value.TotalD}:{kv.Value.TotalX}:{kv.Value.TotalN}")));
 			RollLog(string.Create(inv, $"{now},{seat},ub_unit_effect_total,,,own={UnitEffectPublicFaction(player.DisplayFaction)};personality={rollPersonality};enemies={string.Join("|", enemies)};main={(main == null ? "" : UnitEffectPublicFaction(main.DisplayFaction))};totals={totals}"));
 		}
 
