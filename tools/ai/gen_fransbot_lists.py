@@ -70,7 +70,9 @@ LIVE_FIELDS = {
 NAVAL_LOCOMOTORS = {"naval", "lcraft", "amphibius", "swimsuit"}
 LAND_LOCOMOTORS = {"foot", "tracked", "wheeled", "heavytracked", "heavywheeled",
                    "lighttracked", "chem", "subterranean"}
-ATTACK_TRAITS = {"AttackFrontal", "AttackTurreted", "AttackAircraft", "AttackOpenTopped",
+# AttackMultiTurreted subclasses AttackTurreted (engine/OpenRA.Mods.Common/Traits/Attack/AttackMultiTurreted.cs). Its absence dropped
+# the seven Armament+AttackMultiTurreted ground units (japan_oitank, zerg_lurker, ...) from every has_combat list (FRANS-LISTS-REFRESH).
+ATTACK_TRAITS = {"AttackFrontal", "AttackTurreted", "AttackMultiTurreted", "AttackAircraft", "AttackOpenTopped",
                  "AttackFollow", "AttackGarrisoned", "AttackFrontalCharged", "AttackCharges",
                  "AttackLeap", "AttackOmni", "AttackPopupTurreted", "AttackTesla",
                  "AttackTurretedCharged", "AttackWander", "AttackInfectCA", "AttackBomber",
