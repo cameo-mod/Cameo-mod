@@ -763,7 +763,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool Recheck(IBot bot, IBotUnitLeases leases, Actor a, Assignment job, int tick)
 		{
 			var target = job.Target;
-			if (target == null || target.IsDead || !target.IsInWorld || job.Job != EngineerJob.Capture)
+			if (target == null || !Alive(target) || job.Job != EngineerJob.Capture)
 				return false;
 
 			var remaining = RemainingExposure(job.Route, a.Location, target.Location, Info.ApproachCells, c => Danger(a, c));
@@ -835,9 +835,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool CaptureFilter => FogOn || Info.CheckCaptureTargetsForVisibility;
 		bool CaptureVisible(Actor a) => FogOn ? FogEngCrateGate.Admits(player, a) : a.CanBeViewedByPlayer(player);
 
+		// FOG-REMEMBER-01: an actor seen now is read live; an actor only remembered is judged by its frozen record (owner and validity), and no
+		// record fails closed. Row off (or no fog) = the live reads, as before.
+		bool SeenNow(Actor a) => a.CanBeViewedByPlayer(player);
+		bool Alive(Actor a) => (!FogOn || SeenNow(a)) ? !a.IsDead && a.IsInWorld : FogEngCrateGate.RememberedAlive(player, a);
+		OpenRA.Player OwnerOf(Actor a) => FogOn && !SeenNow(a) ? FogEngCrateGate.RememberedOwner(player, a) : a.Owner;
+
 		int GuardingEnemies(Actor capturer, Actor target) =>
 			world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
-				.Count(u => !u.IsDead && u.IsInWorld && player.RelationshipWith(u.Owner) == PlayerRelationship.Enemy
+				.Count(u => Alive(u) && player.RelationshipWith(OwnerOf(u)) == PlayerRelationship.Enemy
 					&& (!CaptureFilter || CaptureVisible(u))
 					&& u.Info.HasTraitInfo<AttackBaseInfo>() && capturer.IsTargetableBy(u));
 
@@ -875,8 +881,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (liveCapturers >= Math.Max(0, Info.MaximumDemandCapturers))
 				return;
 
-			var targets = world.Actors.Where(a => !a.IsDead && a.IsInWorld
-				&& Info.CapturableRelationships.HasRelationship(player.RelationshipWith(a.Owner))
+			var targets = world.Actors.Where(a => Alive(a)
+				&& Info.CapturableRelationships.HasRelationship(player.RelationshipWith(OwnerOf(a)))
 				&& a.TraitOrDefault<CaptureManager>() != null);
 			if (CaptureFilter)
 				targets = targets.Where(a => CaptureVisible(a));
@@ -1054,7 +1060,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (CaptureRules.UsesPriorityPass(BotRng.For(player, nameof(EngineerBotModule)).Next(100), Info.PriorityCaptureChance))
 			{
 				var priorityTargets = world.Actors.Where(a =>
-					!a.IsDead && a.IsInWorld && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(a.Owner))
+					Alive(a) && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(OwnerOf(a)))
 					&& priorityCapturableTypes.Contains(a.Info.Name.ToLowerInvariant()));
 
 				// DESIGN §19.5: the engineer owner's fog exception.
@@ -1089,7 +1095,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var randPlayer = randPlayers.Random(BotRng.For(player, nameof(EngineerBotModule)));
 			var remaining = capturers.Skip(next).ToList();
 
-			var options = world.Actors.Where(a => a.Owner == randPlayer && !a.IsDead && a.IsInWorld);
+			var options = world.Actors.Where(a => Alive(a) && OwnerOf(a) == randPlayer);
 			if (CaptureFilter)
 				options = options.Where(a => CaptureVisible(a));
 
@@ -1235,7 +1241,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				claimsAhead = TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
 
 			return world.ActorsHavingTrait<CaptureManager>()
-				.Where(t => !t.IsDead && t.IsInWorld && t.Owner != null && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(t.Owner))
+				.Where(t => Alive(t) && OwnerOf(t) != null && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(OwnerOf(t)))
 					&& (!CaptureFilter || CaptureVisible(t))
 					&& !EscortEligible(t) && !TargetFull(t) && !Dormant(t)
 					&& (capturableTypes.Count == 0 || capturableTypes.Contains(t.Info.Name.ToLowerInvariant()))
@@ -1355,8 +1361,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 
 				string reason = null;
-				if (job.Target.IsDead || !job.Target.IsInWorld || job.Target.Owner == null
-					|| !Info.CapturableRelationships.HasRelationship(player.RelationshipWith(job.Target.Owner)))
+				if (!Alive(job.Target) || OwnerOf(job.Target) == null
+					|| !Info.CapturableRelationships.HasRelationship(player.RelationshipWith(OwnerOf(job.Target))))
 					reason = "target_gone";
 				else if (DropArea(job.Target, job.RouteSamples ?? []).ThreatValue > 0)
 					reason = "evidence_contradicted";
@@ -1550,7 +1556,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var center = world.Map.CenterOfCell(loc);
 			var sum = 0L;
 			foreach (var u in world.FindActorsInCircle(center, Info.EnemyAvoidanceRadius))
-				if (!u.IsDead && capturer.Owner.RelationshipWith(u.Owner) == PlayerRelationship.Enemy
+				if (Alive(u) && capturer.Owner.RelationshipWith(OwnerOf(u)) == PlayerRelationship.Enemy
 					&& (!CaptureFilter || CaptureVisible(u))
 					&& u.Info.HasTraitInfo<AttackBaseInfo>() && capturer.IsTargetableBy(u))
 					sum += Math.Max(0, Info.EnemyAvoidanceRadius.Length - (center - u.CenterPosition).Length);
@@ -1684,7 +1690,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var path = mobile.PathFinder.FindPathToTargetCellByPredicate(
 				capturer, new[] { capturer.Location }, loc => true, BlockedByActor.Stationary,
 				loc => world.FindActorsInCircle(world.Map.CenterOfCell(loc), Info.EnemyAvoidanceRadius)
-					.Where(u => !u.IsDead && capturer.Owner.RelationshipWith(u.Owner) == PlayerRelationship.Enemy
+					.Where(u => Alive(u) && capturer.Owner.RelationshipWith(OwnerOf(u)) == PlayerRelationship.Enemy
 						&& (!CaptureFilter || CaptureVisible(u)) && capturer.IsTargetableBy(u))
 					.Sum(u => Math.Max(WDist.Zero.Length, Info.EnemyAvoidanceRadius.Length - (world.Map.CenterOfCell(loc) - u.CenterPosition).Length)));
 
@@ -1799,7 +1805,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool EscortEligible(bool enemyOwned, bool priorityType) => priorityType || !enemyOwned;
 
 		bool EscortEligible(Actor target) =>
-			EscortEligible(player.RelationshipWith(target.Owner) == PlayerRelationship.Enemy,
+			EscortEligible(player.RelationshipWith(OwnerOf(target)) == PlayerRelationship.Enemy,
 				priorityCapturableTypes.Contains(target.Info.Name.ToLowerInvariant()));
 
 		/// <summary>True when a defended tech target may not be attempted yet: escorts on, defenders present, and no
@@ -1858,7 +1864,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var t = escort.Target;
-			if (t.IsDead || !t.IsInWorld || t.Owner == player)
+			if (!Alive(t) || OwnerOf(t) == player)
 			{
 				BotMissionLog.Write(new BotMissionRecord
 				{
@@ -1889,7 +1895,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>The escort seam: one standing guard request at the escorted target while its mission lives.</summary>
 		IReadOnlyList<BotProtectionRequest> IBotProtectionRequestProvider.ProtectionRequests =>
-			escort == null || escort.Target.IsDead || !escort.Target.IsInWorld
+			escort == null || !Alive(escort.Target)
 				? []
 				: [new BotProtectionRequest(escort.Target.Location, EscortRequestValue(escort.DefenceValue, EscortRequestFloor()), world.WorldTick + Info.EscortRequestTicks, escort.Episode)];
 
@@ -1980,8 +1986,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				escort = null;
 
 			var target = job.Target;
-			var targetGone = target == null || target.IsDead || !target.IsInWorld;
-			var (state, reason) = CaptureVerdict(!targetGone && target.Owner == player, check == EngineerCheck.Stuck,
+			var targetGone = target == null || !Alive(target);
+			var (state, reason) = CaptureVerdict(!targetGone && OwnerOf(target) == player, check == EngineerCheck.Stuck,
 				engineer.IsDead, targetGone);
 
 							// A voluntary retreat (RouteRecheckTicks): released, outmatched; it does not feed the dormant shelf.

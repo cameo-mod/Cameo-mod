@@ -18,8 +18,9 @@ namespace OpenRA.Mods.Cameo.Test
 {
 	/// <summary>
 	/// FOG-ENGCRATE-01 (Opus 11-27, decision D2): generic-bot capture, bridge-hut and crate targets are seen now or remembered, never omniscient.
+	/// FOG-REMEMBER-01: a remembered (not seen now) candidate is judged by its frozen owner and validity, never the live owner or IsDead; no record fails closed.
 	/// Pins: the pure rule (fail closed with no memory, equal answers for seen and remembered), the reserve clamp (prior 25 unchanged), the
-	/// switch and ablation wiring, and that classic bots keep the omniscient CaptureManager path.
+	/// switch and ablation wiring, the frozen-record reads, and that classic bots keep the omniscient CaptureManager path.
 	/// </summary>
 	[TestFixture]
 	public sealed class FogEngCrateTest
@@ -80,6 +81,60 @@ namespace OpenRA.Mods.Cameo.Test
 			var gate = RepoFile(GatePath);
 			Assert.That(gate, Does.Contain("player.FrozenActorLayer != null && player.FrozenActorLayer.FromID(actor.ActorID) != null"),
 				"no frozen layer means no memory, so only the seen path admits");
+		}
+
+		[Test]
+		public void TheGateJudgesARememberedActorByItsFrozenRecordOnly()
+		{
+			var gate = RepoFile(GatePath);
+			Assert.That(gate, Does.Contain("player.FrozenActorLayer?.FromID(actor.ActorID)?.Owner"),
+				"the owner of a remembered actor is its last frozen sighting, not the live owner");
+			Assert.That(gate, Does.Contain("player.FrozenActorLayer?.FromID(actor.ActorID) is { IsValid: true }"),
+				"alive = a valid frozen record; no record = not alive (fail closed)");
+		}
+
+		[Test]
+		public void AliveAndOwnerOfReadTheSightingForARememberedActorAndTheLiveActorForASeenOne()
+		{
+			var engineer = RepoFile(EngineerPath);
+			Assert.That(engineer, Does.Contain("bool SeenNow(Actor a) => a.CanBeViewedByPlayer(player);"));
+			Assert.That(engineer, Does.Contain("bool Alive(Actor a) => (!FogOn || SeenNow(a)) ? !a.IsDead && a.IsInWorld : FogEngCrateGate.RememberedAlive(player, a);"),
+				"row off or seen now = the live read as before; only a remembered actor reads its frozen record");
+			Assert.That(engineer, Does.Contain("OpenRA.Player OwnerOf(Actor a) => FogOn && !SeenNow(a) ? FogEngCrateGate.RememberedOwner(player, a) : a.Owner;"));
+		}
+
+		[Test]
+		public void TheCandidateSitesUseAliveAndOwnerOf()
+		{
+			var engineer = RepoFile(EngineerPath);
+			Assert.That(engineer, Does.Contain("Alive(u) && player.RelationshipWith(OwnerOf(u)) == PlayerRelationship.Enemy"), "guarding enemies");
+			Assert.That(engineer, Does.Contain("var targets = world.Actors.Where(a => Alive(a)"), "demand capturers");
+			Assert.That(engineer, Does.Contain("Alive(a) && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(OwnerOf(a)))"), "priority pass");
+			Assert.That(engineer, Does.Contain("var options = world.Actors.Where(a => Alive(a) && OwnerOf(a) == randPlayer);"), "random owner pool");
+			Assert.That(engineer, Does.Contain("Alive(t) && OwnerOf(t) != null && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(OwnerOf(t)))"), "capture candidates");
+			Assert.That(engineer, Does.Contain("if (Alive(u) && capturer.Owner.RelationshipWith(OwnerOf(u)) == PlayerRelationship.Enemy"), "danger field");
+			Assert.That(engineer, Does.Contain(".Where(u => Alive(u) && capturer.Owner.RelationshipWith(OwnerOf(u)) == PlayerRelationship.Enemy"), "path cost");
+			Assert.That(engineer, Does.Contain("if (target == null || !Alive(target) || job.Job != EngineerJob.Capture)"), "recheck");
+			Assert.That(engineer, Does.Contain("if (!Alive(job.Target) || OwnerOf(job.Target) == null"), "transport target gone");
+			Assert.That(engineer, Does.Contain("var targetGone = target == null || !Alive(target);"), "verdict target gone");
+			Assert.That(engineer, Does.Contain("CaptureVerdict(!targetGone && OwnerOf(target) == player"), "verdict owner");
+			Assert.That(engineer, Does.Contain("EscortEligible(player.RelationshipWith(OwnerOf(target)) == PlayerRelationship.Enemy"), "escort eligibility");
+			Assert.That(engineer, Does.Contain("if (!Alive(t) || OwnerOf(t) == player)"), "escort target gone");
+			Assert.That(engineer, Does.Contain("escort == null || !Alive(escort.Target)"), "protection request");
+		}
+
+		[Test]
+		public void TheCandidateSitesNoLongerReadTheLiveOwnerOrDeadFlag()
+		{
+			var engineer = RepoFile(EngineerPath);
+			Assert.That(engineer, Does.Not.Contain("!u.IsDead && u.IsInWorld && player.RelationshipWith(u.Owner)"));
+			Assert.That(engineer, Does.Not.Contain("!a.IsDead && a.IsInWorld && Info.CapturableRelationships"));
+			Assert.That(engineer, Does.Not.Contain("a.Owner == randPlayer && !a.IsDead"));
+			Assert.That(engineer, Does.Not.Contain("!t.IsDead && t.IsInWorld && t.Owner != null"));
+			Assert.That(engineer, Does.Not.Contain("job.Target.Owner == null"));
+			Assert.That(engineer, Does.Not.Contain("!u.IsDead && capturer.Owner.RelationshipWith(u.Owner)"));
+			Assert.That(engineer, Does.Not.Contain("player.RelationshipWith(target.Owner)"));
+			Assert.That(engineer, Does.Not.Contain("escort.Target.IsDead"));
 		}
 
 		[Test]
