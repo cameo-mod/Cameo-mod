@@ -194,10 +194,13 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				latePushBarLogTick = now;
 				DiagnosticTeamEvent("lp_age_min", "tick=" + now + " base=" + bars.Units + "/" + bars.Value + " age=" + LatePush.AgePermille(now, Info.LatePushAgeTicks) + " k=" + k + " kcells=" + cells
-					+ " l=" + l + " m=" + mu + "/" + mv + " elig=" + eligible.Units + "/" + eligible.Value + " cap=" + cap + " bar=" + units + "/" + value);
+					+ " l=" + l + " m=" + mu + "/" + mv + " elig=" + eligible.Units + "/" + eligible.Value + " cap=" + cap + " bar=" + units + "/" + value
+					+ (TeamWaveTriggerOn ? " team_wave_floor=" + bars.Units + "/" + bars.Value : ""));
 			}
 
-			return (units, value);
+			// TEAM-WAVE-01 (row team_wave_trigger): the team's ready test keeps the WAVE-MIN floor; the age growth computed above does not ratchet it (the age factor belongs to the need of the picked target).
+			// The row above still shows the age-scaled figure, so the two can be compared in one game.
+			return TeamWaveCA.TriggerBars(TeamWaveTriggerOn, bars, (units, value));
 		}
 	}
 }
