@@ -257,6 +257,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"the walled zone, not sitting on its edge.")]
 		public readonly int DoorKillZoneRadius = 7;
 
+		[Desc("TACMAP-SPIKE-01 S1 switch (OFF in code, armed in the generic YAML): build the passability fill as a resumable cursor,",
+		"one fixed unit of cells per world tick, then the same synchronous topology build and one publish.",
+		"False = the synchronous build exactly as before.")]
+		public readonly bool SpreadBuild = false;
+
+		[Desc("TACMAP-SPIKE-01 S1: cells of passability fill per world tick while SpreadBuild is on (a fixed work unit, not a time budget).")]
+		public readonly int SpreadCellsPerTick = 4096;
+
 		public override object Create(ActorInitializer init) { return new TacticalMapBotModule(init.Self, this); }
 	}
 
@@ -338,6 +346,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Terrain passability cached once per rebuild (avoids repeated Locomotor.MovementCostForCell in scans/floods).
 		CellLayer<bool> passability;
+
+		// TACMAP-SPIKE-01 S1 (SpreadBuild): the fill in progress, one owner per world+locomotor, the per-tick bound and the prefilled flag.
+		static readonly ConditionalWeakTable<World, Dictionary<string, TacticalMapBotModule>> SpreadOwners = [];
+		TopologyPassabilityCursor spreadFill;
+		Dictionary<string, TacticalMapBotModule> spreadOwners;
+		int spreadTick = -1;
+		bool passabilityPrefilled;
+		OpenRA.Mods.CA.Traits.AblationLatch ablateSpreadBuild; // TACMAP-SPIKE-01 S1 ABLATE row tm_spread_build (absent = always on, as the other rows)
 
 		public TacticalMapBotModule(Actor self, TacticalMapBotModuleInfo info)
 			: base(info)
@@ -455,6 +471,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void Rebuild()
 		{
+			// TACMAP-SPIKE-01 S1: a spread build in progress continues here. It must not reach the per-bot cache reset below, which
+			// draws RNG every time it runs, and would clear the partial passability layer.
+			if (SpreadOn && spreadFill == null && SpreadHeldByOtherSeat())
+				return; // a waiting seat draws no RNG and clears nothing until the owner publishes
+			if (SpreadOn && spreadFill != null)
+			{
+				ContinueSpread();
+				return;
+			}
+
 			// TopologyReady is set only on success, at the end. It used to be set here, before the
 			// guards below — so a build that bailed out (no abstract graph yet, no locomotor) left the
 			// module permanently "ready" with zero chokepoints, and EnsureBuilt, which only rebuilds
@@ -488,7 +514,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
-			if (!BuildOwnTopologyWithTiming("initial"))
+			if (SpreadOn ? !AdvanceSpreadBuild() : !BuildOwnTopologyWithTiming("initial"))
 				return;
 
 			shared = Publish();
@@ -643,6 +669,79 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		}
 
+		bool SpreadOn => Info.SpreadBuild && !ablateSpreadBuild.Off(player, OpenRA.Mods.CA.Traits.AblationIds.TacticalMapSpreadBuild);
+
+		// True while another seat owns the spread build of this world+locomotor (a claim whose owner is disabled is not held).
+		bool SpreadHeldByOtherSeat()
+		{
+			if (locomotor == null)
+				return false;
+
+			var owners = SpreadOwners.GetValue(world, _ => []);
+			return owners.TryGetValue(locomotor.Info.Name, out var owner) && owner != this && !owner.IsTraitDisabled;
+		}
+
+		// TACMAP-SPIKE-01 S1: the passability fill as a resumable cursor. One unit of cells per world tick, whoever asks (BotTick,
+		// frame end or a query), and one seat per world+locomotor builds at a time. True once the snapshot is built.
+		bool AdvanceSpreadBuild()
+		{
+			if (spreadTick == world.WorldTick)
+				return false;
+
+			spreadTick = world.WorldTick;
+			var key = locomotor.Info.Name;
+			if (spreadFill == null)
+			{
+				spreadOwners = SpreadOwners.GetValue(world, _ => []);
+				if (spreadOwners.TryGetValue(key, out var owner) && owner != this && !owner.IsTraitDisabled)
+					return false; // another seat is building this key: adopt its snapshot once it is published
+
+				var (graph, domains) = pathFinder.GetOverlayDataForLocomotor(locomotor, BlockedByActor.None);
+				if (graph == null || domains == null || graph.Count == 0)
+					return false; // abstract graph not created yet: retryable, nothing claimed
+
+				spreadOwners[key] = this;
+				passability = new CellLayer<bool>(world.Map);
+				spreadFill = new TopologyPassabilityCursor(world.Map.AllCells.ToList(), c => locomotor.MovementCostForCell(c) != short.MaxValue);
+			}
+
+#if CAMEO_DEV_LOGGING
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+			var visited = spreadFill.Step(Info.SpreadCellsPerTick, (c, p) => passability[c] = p);
+#if CAMEO_DEV_LOGGING
+			CAAIUtils.BotDebug("[TACTICAL-MAP-SPREAD] player={0} locomotor={1} visited={2} of {3} cells, slice {4:0.000} ms",
+				player.ClientIndex, key, visited, spreadFill.Total, (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+#endif
+			if (!spreadFill.Done)
+				return false;
+
+			spreadFill = null;
+			spreadOwners.Remove(key);
+			passabilityPrefilled = true;
+			try
+			{
+				return BuildOwnTopologyWithTiming("initial");
+			}
+			finally
+			{
+				passabilityPrefilled = false;
+			}
+		}
+
+		// Continues a spread build from Rebuild and publishes exactly what the synchronous path publishes.
+		void ContinueSpread()
+		{
+			if (!AdvanceSpreadBuild())
+				return;
+
+			var key = locomotor.Info.Name;
+			shared = Publish();
+			Registries.GetValue(world, _ => [])[key] = shared;
+			sharedGeneration = shared.Generation;
+			TopologyReady = true;
+		}
+
 		// The heavy terrain scan (shared by all bots via Publish): fills passability, abstractDomains, nodeCells,
 		// chokepoints, bridgeWatchCells and lastBridgeSignature. Returns false if the locomotor has no abstract graph.
 		bool BuildOwnTopology()
@@ -659,9 +758,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			// Cache terrain passability once so the scans/floods below don't call Locomotor.MovementCostForCell repeatedly.
-			passability = new CellLayer<bool>(world.Map);
-			foreach (var c in world.Map.AllCells)
-				passability[c] = locomotor.MovementCostForCell(c) != short.MaxValue;
+			if (!passabilityPrefilled)
+			{
+				passability = new CellLayer<bool>(world.Map);
+				foreach (var c in world.Map.AllCells)
+					passability[c] = locomotor.MovementCostForCell(c) != short.MaxValue;
+			}
 
 			abstractDomains = domains;
 			nodeCells = graph.Keys.ToArray();

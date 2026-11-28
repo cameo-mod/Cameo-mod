@@ -4606,6 +4606,8 @@ Player:
 	TacticalMapBotModule:
 		RequiresCondition: genericbot
 		TopologyLocomotors: tracked
+		# TACMAP-SPIKE-01 S1: resumable passability fill (generic bots only; the code default is off, row tm_spread_build).
+		SpreadBuild: True
 	# AI_ARCHITECTURE §12.13: scores every free resource field (value x safety / time-until-it-pays) and keeps the
 	# best as the target field (EX-0). EX-1: BaseCrawl placements walk toward it (genericbot only; classic, which
 	# shares BaseBuilderBotModuleCA@generic, gets no provider and keeps today's placement).
