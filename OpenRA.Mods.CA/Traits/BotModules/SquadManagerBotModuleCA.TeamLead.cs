@@ -629,6 +629,9 @@ namespace OpenRA.Mods.CA.Traits
 			var home = AggTeamHomePos();
 			teamLeadAllInPicking = allIn != null && why == TeamLeadCA.PublishWhy.Ready;
 			var picked = TeamLeadPickTarget(home, now, out var target, out var targetId);
+			// TEAM-WAVE-01 (row team_wave_fallback): a ready attack publish whose every tier failed heads for the nearest likely-enemy map start instead of publishing nothing.
+			if (!picked && why == TeamLeadCA.PublishWhy.Ready && TeamWaveFallbackOn)
+				picked = TeamWaveFallbackTarget(now, out target, out targetId);
 			teamLeadAllInPicking = false;
 			StalemateScoutIdle(picked, now, allIn != null, blob.Units, blob.Value);
 			if (!picked)
