@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Traits.BotModules;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
@@ -472,6 +473,88 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(percents.Min(), Is.GreaterThan(0));
 			Assert.That(warmCall[warmCall.Length / 2], Is.LessThan(5.0), "the 5 ms spike gate for one call (median; the machine may be busy)");
 			Assert.That(coldCall[coldCall.Length / 2], Is.LessThan(5.0), "the 5 ms spike gate for one cold call (median)");
+
+			// Terra FIX 4: the gate is on the tail, not only the median. The maximum is printed above and not gated: one sample of a
+			// shared machine can be a pause that is not this code. The in-game proof is the DEV line for every call of 1 ms or more.
+			// The suite runs fixtures in parallel, so one batch can be slowed by its neighbours: the tail is taken as the best p99 of up to
+			// five batches. Code that is slow in itself is slow in every batch.
+			double BestP99(double first, int n, System.Func<double> run)
+			{
+				var best = first;
+				for (var batch = 0; batch < 4 && best >= 5.0; batch++)
+				{
+					var x = Sorted(n, run);
+					best = System.Math.Min(best, x[x.Length * 99 / 100]);
+				}
+
+				return best;
+			}
+
+			var warmP99 = BestP99(warmCall[warmCall.Length * 99 / 100], 300, () => Call(shared, PerCall));
+			var coldP99 = BestP99(coldCall[coldCall.Length * 99 / 100], 200, () => Call(new ArmyPairCache(Cap), PerCall));
+			TestContext.Out.WriteLine($"  gated tail: warm p99 {warmP99:0.000} ms, cold p99 {coldP99:0.000} ms");
+			Assert.That(warmP99, Is.LessThan(5.0), "the 5 ms spike gate for one call (p99)");
+			Assert.That(coldP99, Is.LessThan(5.0), "the 5 ms spike gate for one cold call (p99)");
+		}
+
+		// Terra FIX 2: a pool larger than the per-call bound, rolled once per refresh. Every candidate gets a gain and none is starved.
+		[Test]
+		public void SparseRollsOverALargePoolReachEveryCandidate()
+		{
+			const int Pool = 20, Budget = 6, MaxAge = 8;
+			var names = Enumerable.Range(0, Pool).Select(i => "unit" + i).ToArray();
+			var cache = new ArmyGainCache();
+			var runs = new int[Pool];
+			var lastRun = new int[Pool];
+			var known = 0;
+			for (var refresh = 1; refresh <= 40; refresh++)
+			{
+				cache.Advance(MaxAge);
+				var done = cache.Fill(Pool, i => names[i], Budget, i =>
+				{
+					runs[i]++;
+					Assert.That(refresh - lastRun[i], Is.LessThanOrEqualTo(4), "no candidate waits longer than a full round (20 / 6, rounded up)");
+					lastRun[i] = refresh;
+					return i;
+				});
+
+				Assert.That(done, Is.EqualTo(Budget));
+				known = names.Count(n => cache.TryGet(n, MaxAge, out _));
+				if (refresh >= 4)
+					Assert.That(known, Is.EqualTo(Pool), "ranked from the fourth roll on, and it stays ranked");
+			}
+
+			Assert.That(runs.Min(), Is.GreaterThanOrEqualTo(10), "every candidate is recomputed at least every fourth roll (ties go by pool order)");
+			Assert.That(cache.TryGet("unit7", MaxAge, out var gain) && gain == 7.0, Is.True);
+		}
+
+		[Test]
+		public void SeveralCallsInOneRefreshComputeEachGainOnce()
+		{
+			var names = Enumerable.Range(0, 10).Select(i => "unit" + i).ToArray();
+			var cache = new ArmyGainCache();
+			cache.Advance(8);
+			var runs = 0;
+			Assert.That(cache.Fill(10, i => names[i], 6, _ => runs++), Is.EqualTo(6));
+			Assert.That(names.Take(6).All(n => cache.TryGet(n, 8, out _)), Is.True, "pool order among equally old candidates");
+			Assert.That(cache.TryGet("unit6", 8, out _), Is.False);
+			Assert.That(cache.Fill(10, i => names[i], 6, _ => runs++), Is.EqualTo(4));
+			Assert.That(cache.Fill(10, i => names[i], 6, _ => runs++), Is.EqualTo(0), "nothing is computed twice in one refresh");
+			Assert.That(runs, Is.EqualTo(10));
+		}
+
+		[Test]
+		public void AGainOlderThanTheBoundIsUnknownAndDropped()
+		{
+			var cache = new ArmyGainCache();
+			cache.Advance(2);
+			cache.Fill(1, _ => "tank", 1, _ => 5.0);
+			cache.Advance(2);
+			cache.Advance(2);
+			Assert.That(cache.TryGet("tank", 2, out var gain) && gain == 5.0, Is.True, "two refreshes old is still a stand-in");
+			cache.Advance(2);
+			Assert.That(cache.TryGet("tank", 2, out _), Is.False);
+			Assert.That(cache.Count, Is.EqualTo(0));
 		}
 
 		[Test]

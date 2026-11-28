@@ -35,6 +35,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly OpenRA.Mods.Common.Traits.UpdatesPlayerStatistics inner;
 		readonly string type;
 		readonly int cost;
+		BotArsenalLedger.LiveToken live;
 
 		public UpdatesPlayerStatistics(UpdatesPlayerStatisticsInfo info, Actor self)
 		{
@@ -51,7 +52,11 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			((INotifyCreated)inner).Created(self);
 			if (info.RecordInArsenalLedger)
-				LedgerOf(self.Owner)?.RecordCreated(type);
+			{
+				var ledger = LedgerOf(self.Owner);
+				ledger?.RecordCreated(type);
+				live.Enter(ledger, type);
+			}
 		}
 
 		void INotifyKilled.Killed(Actor self, AttackInfo e)
@@ -59,6 +64,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			// The engine skips a player who already won or lost; so does the ledger.
 			var counts = info.RecordInArsenalLedger && self.Owner.WinState == WinState.Undefined;
 			((INotifyKilled)inner).Killed(self, e);
+
+			// The live count ends with the actor, whether or not the match totals below still count for this player.
+			live.Leave(LedgerOf(self.Owner), type);
 			if (!counts)
 				return;
 
@@ -67,9 +75,20 @@ namespace OpenRA.Mods.Cameo.Traits
 				LedgerOf(e.Attacker.Owner)?.RecordKill(e.Attacker.Info.Name, type, cost);
 		}
 
-		void INotifyOwnerChanged.OnOwnerChanged(Actor self, OpenRA.Player oldOwner, OpenRA.Player newOwner) =>
+		void INotifyOwnerChanged.OnOwnerChanged(Actor self, OpenRA.Player oldOwner, OpenRA.Player newOwner)
+		{
 			((INotifyOwnerChanged)inner).OnOwnerChanged(self, oldOwner, newOwner);
 
-		void INotifyActorDisposing.Disposing(Actor self) => ((INotifyActorDisposing)inner).Disposing(self);
+			// A captured or given actor leaves the old owner's live count and enters the new owner's. Created and Lost do not move.
+			live.Move(LedgerOf(oldOwner), LedgerOf(newOwner), type);
+		}
+
+		void INotifyActorDisposing.Disposing(Actor self)
+		{
+			((INotifyActorDisposing)inner).Disposing(self);
+
+			// Sold, transformed, entered a building, removed by a script: gone without a kill. After a kill this does nothing.
+			live.Leave(LedgerOf(self.Owner), type);
+		}
 	}
 }

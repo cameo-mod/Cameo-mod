@@ -46,6 +46,88 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(tank.KilledValueByVictim["apc"], Is.EqualTo(600));
 		}
 
+		// Terra FIX 1 (ARMY-BRAIN S1): the live count per owner, as the statistics shadow books it with one token per actor.
+		[Test]
+		public void TheLiveCountFollowsDeathWithoutCountingItTwice()
+		{
+			var ledger = new BotArsenalLedger();
+			var a = default(BotArsenalLedger.LiveToken);
+			var b = default(BotArsenalLedger.LiveToken);
+			a.Enter(ledger, "tank");
+			a.Enter(ledger, "tank");
+			b.Enter(ledger, "tank");
+			Assert.That(ledger.ByType["tank"].Alive, Is.EqualTo(2), "one actor enters once");
+
+			// Killed, then disposed: the second event does nothing.
+			a.Leave(ledger, "tank");
+			a.Leave(ledger, "tank");
+			Assert.That(ledger.ByType["tank"].Alive, Is.EqualTo(1));
+			Assert.That(ledger.ByType["tank"].Created, Is.EqualTo(0), "the match totals are booked apart");
+			Assert.That(ledger.ByType["tank"].Lost, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void ACapturedActorMovesToTheNewOwner()
+		{
+			var old = new BotArsenalLedger();
+			var taker = new BotArsenalLedger();
+			var token = default(BotArsenalLedger.LiveToken);
+			old.RecordCreated("tank");
+			token.Enter(old, "tank");
+			token.Move(old, taker, "tank");
+			Assert.That(old.ByType["tank"].Alive, Is.EqualTo(0));
+			Assert.That(taker.ByType["tank"].Alive, Is.EqualTo(1));
+			Assert.That(old.ByType["tank"].Created, Is.EqualTo(1), "creation stays with the builder");
+			Assert.That(taker.ByType["tank"].Created, Is.EqualTo(0));
+
+			// It dies under the new owner: only that owner's count falls, and a late disposal changes nothing.
+			token.Leave(taker, "tank");
+			token.Leave(taker, "tank");
+			token.Move(taker, old, "tank");
+			Assert.That(taker.ByType["tank"].Alive, Is.EqualTo(0));
+			Assert.That(old.ByType["tank"].Alive, Is.EqualTo(0), "a dead actor is not moved back in");
+		}
+
+		[Test]
+		public void DisposalWithoutAKillLeavesTheLiveCountAndNotTheLosses()
+		{
+			var ledger = new BotArsenalLedger();
+			var token = default(BotArsenalLedger.LiveToken);
+			ledger.RecordCreated("mcv");
+			token.Enter(ledger, "mcv");
+			token.Leave(ledger, "mcv");
+			Assert.That(ledger.ByType["mcv"].Alive, Is.EqualTo(0));
+			Assert.That(ledger.ByType["mcv"].Lost, Is.EqualTo(0));
+			Assert.That(ledger.ByType["mcv"].Created, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void APlayerWithoutALedgerIsNotBookedAndNeverGoesNegative()
+		{
+			var ledger = new BotArsenalLedger();
+			var token = default(BotArsenalLedger.LiveToken);
+			token.Enter(null, "tank");
+			token.Move(null, ledger, "tank");
+			Assert.That(ledger.ByType["tank"].Alive, Is.EqualTo(1));
+			token.Move(ledger, null, "tank");
+			token.Leave(null, "tank");
+			Assert.That(ledger.ByType["tank"].Alive, Is.EqualTo(0));
+
+			var stray = default(BotArsenalLedger.LiveToken);
+			stray.Leave(ledger, "tank");
+			Assert.That(ledger.ByType["tank"].Alive, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void TheShadowBooksEveryWayAnActorLeaves()
+		{
+			var path = System.IO.Path.Combine(System.AppContext.BaseDirectory, "source", "mods/Cameo/Traits/UpdatesPlayerStatistics.cs");
+			var shadow = System.IO.File.ReadAllText(path);
+			Assert.That(shadow, Does.Contain("live.Enter(ledger, type);"));
+			Assert.That(shadow, Does.Contain("live.Move(LedgerOf(oldOwner), LedgerOf(newOwner), type);"));
+			Assert.That(shadow.Split("live.Leave(LedgerOf(self.Owner), type);").Length - 1, Is.EqualTo(2), "the kill and the disposal");
+		}
+
 		[Test]
 		public void OrderedPutsTheBiggestKillerFirst()
 		{
