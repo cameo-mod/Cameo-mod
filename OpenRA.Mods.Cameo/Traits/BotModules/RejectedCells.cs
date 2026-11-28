@@ -31,7 +31,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			Prune(tick, maxTicks);
 			var key = (type, cell);
-			var strikes = rejected.TryGetValue(key, out var old) ? old.Strikes + 1 : 1;
+			// Strikes decay on reuse, whatever the size of the memory: a cell that stayed free for the cap after its time starts again.
+			var strikes = rejected.TryGetValue(key, out var old) && tick - old.Until <= Math.Max(1, maxTicks) ? old.Strikes + 1 : 1;
 			var duration = Duration(strikes, baseTicks, maxTicks);
 			rejected[key] = (tick + duration, strikes);
 			return duration;
@@ -58,7 +59,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return rejected.Count > 0 && rejected.TryGetValue((type, cell), out var entry) && tick < entry.Until;
 		}
 
-		// Strikes decay: an entry that has been free again for the cap is dropped, so an old failure does not lengthen a new one.
+		// Bounds the memory: entries that have been free again for the cap are dropped. The strike decay itself is in Reject.
 		void Prune(int tick, int maxTicks)
 		{
 			if (rejected.Count < 16)
