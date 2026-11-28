@@ -75,7 +75,11 @@ def dev_type_names(dev_dir: pathlib.Path) -> set[str]:
 
 
 def code_only(text: str) -> str:
-    """Strip string literals, then block and line comments (strings first, so '//' inside a string survives)."""
+    """Code with comments and string literals removed. Interpolated strings keep their {hole} expressions as code
+    (a forbidden member inside $"{seat.Dists}" is still a reference), then all other strings and comments go."""
+    def keep_holes(m: re.Match) -> str:
+        return " " + " ".join(re.findall(r"\{([^{}]*)\}", m.group(0))) + " "
+    text = re.sub(r'(?:\$@|@\$|\$)"(?:\\.|[^"\\\n])*"', keep_holes, text)
     text = re.sub(r'@?"(?:\\.|[^"\\\n])*"', '""', text)
     text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
     return re.sub(r"//[^\n]*", " ", text)
@@ -126,6 +130,16 @@ class TelemetryIsolationTests(unittest.TestCase):
         with_type = {"Y.cs": "class Y { SeatTelemetry s; int Z() { return s.Units; } }"}
         self.assertEqual(find_violations(no_type, fields, set()), [])
         self.assertIn(("Y.cs", ".Units"), find_violations(with_type, fields, set()))
+
+    def test_planted_interpolated_reference_is_caught(self):
+        fields = seat_fields(TELEMETRY_SRC.read_text(encoding="utf-8"))
+        interp = {"I.cs": 'class I { string S(SeatTelemetry seat) { return $"count {seat.Dists.Count}"; } }',
+                  "J.cs": 'class J { string S(SeatTelemetry seat) { return $@"{seat.PowerReady}"; } }',
+                  "K.cs": 'class K { string S(int n) { return $"plain {n} text"; } }'}
+        hits = find_violations(interp, fields, set())
+        self.assertIn(("I.cs", ".Dists"), hits)
+        self.assertIn(("J.cs", ".PowerReady"), hits)
+        self.assertNotIn("K.cs", [h[0] for h in hits])
 
     def test_planted_dev_reference_is_caught_but_a_comment_is_not(self):
         fields = seat_fields(TELEMETRY_SRC.read_text(encoding="utf-8"))
