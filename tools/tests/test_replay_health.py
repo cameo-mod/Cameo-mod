@@ -157,6 +157,21 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(result["status"], "OBSERVED_HEALTHY")
         self.assertNotIn("SPENDING_STALL_SUSPECTED", [f["code"] for f in result["findings"]])
 
+    def test_dev_ten_column_timeline_is_accepted_and_classic_nine_column_too(self):
+        # IDLE-TELEM-01: the DEV writer appends idle_queues_net; the classic 9-column form must keep working.
+        for fields, width in (
+            ("tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues", 9),
+            ("tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues,idle_queues_net", 10),
+        ):
+            final = terminal()
+            final["duration_ticks"] = 5000
+            final["stats"]["stats_timeline_fields"] = fields
+            final["stats"]["stats_timeline"] = [[t, 100000, t, 1000, 5000, 0, 0, 40000, 2] + [1] * (width - 9)
+                                                for t in (750, 1500, 2250)]
+            result = health.analyze([snapshot(t, 1, 1, bank=30000) for t in (3000, 3750, 4500)],
+                                    [placement(player="hard")], [final], "g", "hard")
+            self.assertNotEqual(result["status"], "BLOCK", fields)
+
     def test_ra_failure_blocks_in_live_prefix_without_final(self):
         result = health.analyze([snapshot(t) for t in (3000, 3750, 4500)], [placement()], [], "g", "hard", live=True)
         self.assertEqual(result["status"], "BLOCK")

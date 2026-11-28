@@ -388,6 +388,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		// IDLE-TELEM-01 (DEV only, Orchestrator ruling A): an idle queue counts here only when the spendable cash (the bank less every
 		// unpaid queued commitment, PROD-IDLE_PLAN_03 section 2.2) can afford the cheapest item the queue can build now. The cheapest
 		// item comes from the queue's current buildable list, so prerequisites are respected. idle_queues itself is unchanged.
+		// Affordability is strict: spendable cash must cover the full cheapest price (not just the first income, as pay-as-you-go
+		// would allow). Items with no ValuedInfo price are skipped, so an unpriced item never makes a queue count as idle.
 		static int IdleQueuesNet(World world, OpenRA.Player player, long bank)
 		{
 			var spendable = bank - SpendCommitmentsCA.UnpaidQueued(world, player);
@@ -397,12 +399,15 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (!q.Enabled || q.AllQueued().Any())
 					continue;
 
-				var buildable = q.BuildableItems().ToList();
-				if (buildable.Count == 0)
+				var prices = q.BuildableItems()
+					.Select(a => a.TraitInfoOrDefault<ValuedInfo>())
+					.Where(v => v != null)
+					.Select(v => v.Cost)
+					.ToList();
+				if (prices.Count == 0)
 					continue;
 
-				var cheapest = buildable.Min(a => a.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
-				if (spendable >= cheapest)
+				if (spendable >= prices.Min())
 					idle++;
 			}
 

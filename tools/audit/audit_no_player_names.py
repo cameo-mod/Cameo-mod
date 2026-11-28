@@ -140,7 +140,7 @@ def object_ok(value,path):
         elif key=='versus':
             if not isinstance(item,dict) or any(not isinstance(k,str) or len(k.split('|'))!=2 or any(t not in vocabulary()[2] for t in k.split('|')) or type(v) not in (int,float) or not math.isfinite(v) for k,v in item.items()): return False
         elif key=='stats_timeline':
-            if not isinstance(item,list) or any(not isinstance(row,list) or len(row)!=9 or any(type(n) is not int for n in row) for row in item): return False
+            if not isinstance(item,list) or any(not isinstance(row,list) or len(row) not in (9,10) or any(type(n) is not int for n in row) for row in item): return False
         elif key=='fields_in_reach_unserved_ids':
             if not isinstance(item,list) or any(type(n) is not int for n in item): return False
         elif not scalar_ok(key,item): return False
