@@ -1029,7 +1029,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// no-op it is today.
 			HashSet<WPos> claimsAhead = null;
 			if (Info.UseTeamCaptureClaims && !ablateTeamCaptureClaims.Off(player, AblationIds.TeamCaptureClaims))
-				claimsAhead =TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
+				claimsAhead = TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
 
 			bool ClaimedByOutrankingAlly(Actor target) =>
 				claimsAhead != null && claimsAhead.Contains(world.Map.CenterOfCell(target.Location));
@@ -1276,7 +1276,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			HashSet<WPos> claimsAhead = null;
 			if (Info.UseTeamCaptureClaims && !ablateTeamCaptureClaims.Off(player, AblationIds.TeamCaptureClaims))
-				claimsAhead =TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
+				claimsAhead = TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
 
 			return world.ActorsHavingTrait<CaptureManager>()
 				.Where(t => Judge(t, out var judged)
