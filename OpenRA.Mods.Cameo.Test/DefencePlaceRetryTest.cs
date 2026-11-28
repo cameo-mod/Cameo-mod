@@ -92,6 +92,31 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ASparseOldRejectionDoesNotLengthenANewOne()
+		{
+			// Terra FIX: one entry only (far below the size at which the memory is pruned). Rejected at 500, free again at 750.
+			var cells = new RejectedCells();
+			Assert.That(cells.Reject("tower", A, 500, Base, Max), Is.EqualTo(250));
+
+			// Quiet for more than the cap after its time: the strikes start again.
+			Assert.That(cells.Reject("tower", A, 10000, Base, Max), Is.EqualTo(250));
+			Assert.That(cells.RejectedCount, Is.EqualTo(1));
+
+			// The boundary: exactly the cap after its time still counts as a repeat, one tick later does not.
+			var atCap = new RejectedCells();
+			atCap.Reject("tower", A, 0, Base, Max);
+			Assert.That(atCap.Reject("tower", A, Base + Max, Base, Max), Is.EqualTo(500));
+			var pastCap = new RejectedCells();
+			pastCap.Reject("tower", A, 0, Base, Max);
+			Assert.That(pastCap.Reject("tower", A, Base + Max + 1, Base, Max), Is.EqualTo(250));
+
+			// A repeat while still skipped, or soon after, doubles as before.
+			var soon = new RejectedCells();
+			soon.Reject("tower", A, 0, Base, Max);
+			Assert.That(soon.Reject("tower", A, 100, Base, Max), Is.EqualTo(500));
+		}
+
+		[Test]
 		public void TheRowIdIsFixed()
 		{
 			Assert.That(AblationIds.DefPlaceRetry, Is.EqualTo("def_place_retry"));
