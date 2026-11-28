@@ -262,7 +262,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		"False = the synchronous build exactly as before.")]
 		public readonly bool SpreadBuild = false;
 
-		[Desc("TACMAP-SPIKE-01 S1: cells of passability fill per world tick while SpreadBuild is on (a fixed work unit, not a time budget).")]
+		[Desc("TACMAP-SPIKE-01 S1 engine/DEV knob, NOT learned (a perf work unit, not bot behaviour): cells of passability fill per world tick while SpreadBuild is on. Re-measure against the 5 ms budget in the first DEV game.")]
 		public readonly int SpreadCellsPerTick = 4096;
 
 		public override object Create(ActorInitializer init) { return new TacticalMapBotModule(init.Self, this); }
