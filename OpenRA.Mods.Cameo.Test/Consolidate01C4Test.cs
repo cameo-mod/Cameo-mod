@@ -229,7 +229,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(stages, Does.Contain("case BaseBuildStage.S2ExpansionRefinery: return PipelineExpansionStage(queue, buildable, power, law);"));
 			Assert.That(stages, Does.Contain("case BaseBuildStage.S6PassiveIncome: return PipelinePassiveIncomeStage(queue, buildable, power, law);"));
 			Assert.That(stages, Does.Contain("case BaseBuildStage.S7RefineryPerField: return PipelineRefineryStage(queue, buildable, power);"));
-			Assert.That(stages, Does.Contain("if (baseBuilder.YardWithoutRefinery())"), "S2 only for a yard with no refinery");
+			Assert.That(stages, Does.Contain("if (baseBuilder.YardWantsFirstRefinery())"), "S2 only for a yard that wants its refinery (REF-YARD-01)");
 			Assert.That(stages, Does.Contain("PlannerWantsCA.Order(law.WantedMcvPrerequisite, law.WantedFrontDefence, law.WantedLinkBuilding)"));
 			Assert.That(stages, Does.Contain("if (!PassiveIncomeOn)"));
 			Assert.That(stages, Does.Contain("PassiveIncomeCA.Order(tricklers)"));

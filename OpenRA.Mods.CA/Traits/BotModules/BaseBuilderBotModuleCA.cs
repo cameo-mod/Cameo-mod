@@ -1303,10 +1303,13 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		/// <summary>REF-FIELD-02: an own construction yard stands with no own refinery within RefineryYardRadiusCells (the expansion refinery is next).</summary>
-		public bool YardWithoutRefinery()
+		readonly List<RefineryFieldGateCA.YardState> yardStates = [];
+
+		// REF-FIELD-02 / REF-YARD-01: every live own construction yard with whether an own refinery stands within RefineryYardRadiusCells of it (reused list, no allocation per call).
+		List<RefineryFieldGateCA.YardState> YardStates()
 		{
 			var r2 = (long)Info.RefineryYardRadiusCells * Info.RefineryYardRadiusCells;
+			yardStates.Clear();
 			foreach (var yard in ConstructionYardBuildings.Actors)
 			{
 				if (yard.IsDead || !yard.IsInWorld)
@@ -1322,12 +1325,17 @@ namespace OpenRA.Mods.CA.Traits
 					}
 				}
 
-				if (!served)
-					return true;
+				yardStates.Add(new RefineryFieldGateCA.YardState(yard.ActorID, served));
 			}
 
-			return false;
+			return yardStates;
 		}
+
+		/// <summary>REF-YARD-01 (RCA-R03): an EXPANSION yard (not the first yard) stands with no own refinery within RefineryYardRadiusCells: its refinery is next and skips the economy gate. The main yard never counts here.</summary>
+		public bool ExpansionYardWithoutRefinery() => RefineryFieldGateCA.ExpansionYardUnserved(YardStates());
+
+		/// <summary>REF-YARD-01 (S2): a yard wants its refinery now: any unserved yard while no own refinery stands, afterwards only an expansion yard.</summary>
+		public bool YardWantsFirstRefinery() => RefineryFieldGateCA.YardWantsFirstRefinery(YardStates(), AIUtils.CountActorByCommonName(RefineryBuildings));
 
 		// E1 observational slice (lead-accepted, observational ONLY): the switch-gated commitment
 		// ledger. Never read by any admission decision — recording and verdict logging only.

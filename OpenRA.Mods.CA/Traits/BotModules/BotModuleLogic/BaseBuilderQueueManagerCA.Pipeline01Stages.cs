@@ -43,12 +43,13 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
-		// S2: a yard with no refinery gets its refinery first (designer: the expansion refinery is the very next item, exempt from the interval), through the
+		// S2: a yard with no refinery gets its refinery first (designer: the expansion refinery is the very next item, exempt from the interval; REF-YARD-01: the main yard only until
+		// its first refinery stands, after that the opening's war factory and S7 own its refineries), through the
 		// existing wanted-refinery helper (refinery law, safety over all claims, max, economy gate, bank-free). S2b: the planner's own wants after it
 		// (the due MCV's prerequisite, the crawl front defence, the crawl link; claims are taken at admission, A7). Types in flight are not asked again.
 		IEnumerable<string> PipelineExpansionStage(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, IBotExpansionTargetProvider law)
 		{
-			if (baseBuilder.YardWithoutRefinery())
+			if (baseBuilder.YardWantsFirstRefinery())
 			{
 				var refinery = ChooseWantedRefinery(queue, buildable, power);
 				if (refinery != null)

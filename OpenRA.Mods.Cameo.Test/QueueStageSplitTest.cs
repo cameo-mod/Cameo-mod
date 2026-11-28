@@ -141,7 +141,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// The ref1 -> war factory -> ref2 order and the interval stay inside the wanted-refinery helper the S2 branch calls.
 			var stages = Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01Stages.cs");
 			Assert.That(stages, Does.Contain("else if (ZoneDemandAtS2(law))\n\t\t\t{"));
-			Assert.That(stages, Does.Contain("if (baseBuilder.YardWithoutRefinery())"), "the expansion refinery first, unchanged");
+			Assert.That(stages, Does.Contain("if (baseBuilder.YardWantsFirstRefinery())"), "the expansion refinery first (REF-YARD-01: the main yard only until its first refinery stands)");
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.QueueSplit.cs"), Does.Contain("law != null && law.RefinerySpacingActive"));
 		}
 

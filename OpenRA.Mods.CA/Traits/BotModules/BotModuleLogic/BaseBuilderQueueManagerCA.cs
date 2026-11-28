@@ -2910,7 +2910,7 @@ namespace OpenRA.Mods.CA.Traits
 			var factoryOwnedOrQueued = baseBuilder.VehicleFactoryOwnedOrQueued();
 			var factoryWaitReleased = RefineryFieldGateCA.FactoryWaitReleased(b.VehiclesFactoryTypes.Any(NoSpaceBanned),
 				baseBuilder.RefineryGateFactoryPlacementFailed, now, baseBuilder.RefineryGateFirstStoodTick, b.RefineryFactoryWaitTicks);
-			var yardWithoutRefinery = count > 0 && baseBuilder.YardWithoutRefinery();
+			var yardWithoutRefinery = count > 0 && baseBuilder.ExpansionYardWithoutRefinery(); // REF-YARD-01: an expansion yard only, never the main yard
 			var verdict = RefineryFieldGateCA.Economy(true, count, yardWithoutRefinery, factoryBuildable, factoryOwnedOrQueued, factoryWaitReleased, now,
 				baseBuilder.RefineryGateLastRiseTick, baseBuilder.RefineryMinIntervalEffective, false, -1, b.RefineryEssentialYieldTicks);
 
