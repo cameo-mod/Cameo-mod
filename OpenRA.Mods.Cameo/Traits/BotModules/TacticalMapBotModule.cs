@@ -412,7 +412,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.RecomputeInterval > 0 && --recomputeTick <= 0)
 			{
 				recomputeTick = Info.RecomputeInterval;
-				RebuildSharedOnBridgeChange();
+				RebuildSharedOnBridgeChange("fallback-interval");
 				return;
 			}
 
@@ -423,7 +423,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// A bridge being destroyed/repaired flips the passability of its cells -> rebuild the shared topology once.
 			if (shared != null && CurrentBridgeSignature() != lastBridgeSignature)
-				RebuildSharedOnBridgeChange();
+				RebuildSharedOnBridgeChange("bridge-signature-change");
 		}
 
 		int CurrentBridgeSignature()
@@ -488,7 +488,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
-			if (!BuildOwnTopology())
+			if (!BuildOwnTopologyWithTiming("initial"))
 				return;
 
 			shared = Publish();
@@ -597,9 +597,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// Rebuild the shared topology after a bridge change and bump the generation so other bots re-adopt it.
-		void RebuildSharedOnBridgeChange()
+		void RebuildSharedOnBridgeChange(string reason)
 		{
-			if (shared == null || !BuildOwnTopology())
+			if (shared == null || !BuildOwnTopologyWithTiming(reason))
 				return;
 
 			shared.Passability = passability;
@@ -626,6 +626,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// This bot's own belief caches are stale on the new cut too (territory/doors/owners index
 			// the old region ids) - same drop-on-adopt as every other bot gets.
 			ResetPerBaseCaches();
+		}
+
+		bool BuildOwnTopologyWithTiming(string reason)
+		{
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			var built = BuildOwnTopology();
+			var elapsedMs = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0
+				/ System.Diagnostics.Stopwatch.Frequency;
+			CAAIUtils.BotDebug("[TACTICAL-MAP-REBUILD] player={0} locomotor={1} reason={2} built={3} duration={4:0.000} ms",
+				player.ClientIndex, locomotor?.Info.Name ?? "none", reason, built, elapsedMs);
+			return built;
 		}
 
 		// The heavy terrain scan (shared by all bots via Publish): fills passability, abstractDomains, nodeCells,
