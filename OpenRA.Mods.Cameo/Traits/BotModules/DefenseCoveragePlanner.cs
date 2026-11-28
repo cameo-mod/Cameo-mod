@@ -99,6 +99,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"(permille) to the divisor of that lane's weight when another ally picks a lane to help. 0 = no spread.")]
 		public readonly int LaneSpreadPermille = 500;
 
+		[Desc("DEF-LANES P3b switch (row def_lanes_gate). True = every gate of the base zone that an enemy can reach gets a floor of defence value",
+			"before lane extras and base coverage; the team shares the gates (one owner, pledges, helpers). Needs LaneDefences and the tactical map.")]
+		public readonly bool LaneGates = false;
+
+		[Desc("P3b prior (learnable def_gate.floor_value): the floor of a gate, per mille of the value of one basic defence.")]
+		public readonly int GateFloorPermille = 1000;
+
+		[Desc("P3b prior (learnable def_lanes.gate_reach): how far from a gate, in cells, a defence for it may stand.")]
+		public readonly int GateReachCells = 6;
+
+		[Desc("P3b prior (learnable def_lanes.unbuildable_ticks): how long a gate with no legal cell in reach is left alone.")]
+		public readonly int GateUnbuildableTicks = 1500;
+
+		[Desc("P3b prior (learnable def_lanes.pledge_ticks): how long a defence assigned to a gate counts as its cover before it stands.")]
+		public readonly int GatePledgeTicks = 750;
+
+		[Desc("P3b prior (learnable def_cover.min_count): the first defences of a game that always follow the coverage rule.")]
+		public readonly int GateCoverMinCount = 2;
+
+		[Desc("Perf bounds, not behaviour knobs: the lane work units of one world tick over all bots, the least one bot with work is offered,",
+			"the gates a sweep keeps for the placement, and the changes it notes before a new sweep is needed.")]
+		public readonly int LaneWorkUnitsPerTick = 2000;
+		public readonly int LaneMinUnitsPerSeat = 32;
+		public readonly int LaneSweepKeep = 4;
+		public readonly int LaneSweepChanges = 16;
+
 		public override object Create(ActorInitializer init) { return new DefenseCoveragePlanner(init.Self, this); }
 	}
 
@@ -125,19 +151,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			player = self.Owner;
 			world.ActorAdded += Added;
 			world.ActorRemoved += Removed;
+			gateSweep = new LaneSweep(info.LaneSweepKeep, info.LaneSweepChanges);
 		}
 
 		void Added(Actor a)
 		{
 			if (a.Owner == player && a.Info.HasTraitInfo<BuildingInfo>())
+			{
 				buildings.Add(a);
+				if (Info.LaneGates && GatesArmed)
+					GateDefenceAdded(a);
+			}
 		}
 
-		void Removed(Actor a) { buildings.Remove(a); }
+		void Removed(Actor a)
+		{
+			if (Info.LaneGates && buildings.Contains(a) && GatesArmed)
+				GateDefenceRemoved(a);
+
+			buildings.Remove(a);
+		}
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
 			LeaveLaneBoard();
+			LeaveGateBoard();
 			world.ActorAdded -= Added;
 			world.ActorRemoved -= Removed;
 		}
@@ -429,6 +467,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// DEF-LANES-01 (layer 2): while a lane of ours or of an ally holds weight, its share of the placements goes to the edge of that base
 			// on the heaviest lane (DefenseCoveragePlanner.Lanes.cs).
+			// DEF-LANES P3b: an open gate floor takes its turn before the bearing lanes and the coverage rule.
+			if (Info.LaneGates && roles.Any(r => r != BotUnitRole.AntiAir) && ChooseGateCell(defense, canPlace) is { } gateCell)
+				return gateCell;
+
 			var lane = PickLane(out var laneAlly, out var laneHot);
 			if (lane >= 0)
 			{
@@ -494,6 +536,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					skipAllyLane = false;
 				}
 			}
+
+			if (Info.LaneGates)
+				GateOtherPlaced();
 
 			if (lane >= 0)
 			{

@@ -28,6 +28,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// DEF-LANES-01 P2 row. Off = own lanes only (no ally budget share, no placement at an ally's base).
 		public const string DefLanesTeam = "def_lanes_team";
+
+		// DEF-LANES P3b row. Off = no gate floors (bearing lanes and coverage as before).
+		public const string DefLanesGate = "def_lanes_gate";
 	}
 
 	public static class DefenceLaneBudget

@@ -42,6 +42,25 @@ namespace OpenRA.Mods.Cameo.Test
 			return new LaneGraph(1, centres, list);
 		}
 
+		static string Source(string file) =>
+			System.IO.File.ReadAllText(System.IO.Path.Combine(System.AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		[Test]
+		public void OffMeansNoGateStateIsTouched()
+		{
+			var planner = Source("mods/Cameo/Traits/BotModules/DefenseCoveragePlanner.cs");
+			Assert.That(planner, Does.Contain("public readonly bool LaneGates = false;"));
+			Assert.That(planner, Does.Contain("if (Info.LaneGates && GatesArmed)\n\t\t\t\t\tGateDefenceAdded(a);"));
+			Assert.That(planner, Does.Contain("if (Info.LaneGates && buildings.Contains(a) && GatesArmed)\n\t\t\t\tGateDefenceRemoved(a);"));
+			Assert.That(planner, Does.Contain("if (Info.LaneGates && roles.Any(r => r != BotUnitRole.AntiAir) && ChooseGateCell(defense, canPlace) is { } gateCell)"));
+			Assert.That(planner, Does.Contain("if (Info.LaneGates)\n\t\t\t\tGateOtherPlaced();"));
+
+			var gates = Source("mods/Cameo/Traits/BotModules/DefenseCoveragePlanner.Gates.cs");
+			Assert.That(gates, Does.Contain("bool GatesArmed => Info.LaneGates && LanesArmed && !ablateGates.Off(player, AblationIds.DefLanesGate);"));
+			Assert.That(gates, Does.Contain("if (!Info.LaneGates || !GatesArmed)\n\t\t\t\treturn null;"));
+			Assert.That(OpenRA.Mods.CA.Traits.AblationIds.DefLanesGate, Is.EqualTo("def_lanes_gate"));
+		}
+
 		// ---- identity (note 05 B)
 
 		[Test]
