@@ -142,5 +142,40 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(engineer.Split("if (RememberOn && !").Length - 1, Is.EqualTo(2));
 			Assert.That(engineer, Does.Not.Contain("FogOn ? ObservedOrigin"), "the scans follow RememberOn, not FogOn");
 		}
+
+		[Test]
+		public void TheRouteAndGuardSitesScanObservedDataAndKeepTheirLiveTwins()
+		{
+			var raw = RepoFile(EngineerPath);
+			var engineer = string.Join(" ", raw.Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+
+			// Row off: the three old statements, verbatim, in their Live twins.
+			Assert.That(engineer, Does.Contain("int LiveGuardingEnemies(Actor capturer, Actor target) => world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius) "
+				+ ".Count(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged) && player.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u));"));
+			Assert.That(engineer, Does.Contain("foreach (var u in world.FindActorsInCircle(center, Info.EnemyAvoidanceRadius)) if (u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged) "
+				+ "&& capturer.Owner.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u)) sum += Math.Max(0, Info.EnemyAvoidanceRadius.Length - (center - u.CenterPosition).Length);"));
+			Assert.That(engineer, Does.Contain("int LiveSafePathCost(Actor capturer, CPos loc) => world.FindActorsInCircle(world.Map.CenterOfCell(loc), Info.EnemyAvoidanceRadius) "
+				+ ".Where(u => Judge(u, out var judged) && capturer.Owner.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u)) "
+				+ ".Sum(u => Math.Max(WDist.Zero.Length, Info.EnemyAvoidanceRadius.Length - (world.Map.CenterOfCell(loc) - u.CenterPosition).Length));"));
+
+			// Row on: the dispatch reads the row once per call site, the scan origin is a cell centre (Danger, SafePath) or the observed target origin (guards).
+			Assert.That(engineer, Does.Contain("return dangerCache[loc] = RememberOn ? ObservedRouteCost(capturer, center, true) : LiveDangerCost(capturer, center);"));
+			Assert.That(engineer, Does.Contain("loc => remembered ? ObservedRouteCost(capturer, world.Map.CenterOfCell(loc), false) : LiveSafePathCost(capturer, loc));"), "SafePath keeps its no-prefilter scan");
+			Assert.That(Member(raw, "bool TryGuardingEnemies(Actor capturer, Actor target, out int defenders)"), Does.Contain("if (d.Live == null || capturer.IsTargetableBy(d.Live))"),
+				"a remembered defender counts as able to target the capturer (conservative)");
+			Assert.That(Member(raw, "bool StealthTargetGuarded(Actor capturer, Actor target)"), Does.Contain("if (!TryGuardingEnemies(capturer, target, out var defenders))\n\t\t\t\treturn true;"),
+				"no evidence about a stealth target's surroundings: not attempted blind");
+			Assert.That(Member(raw, "int ObservedRouteCost(Actor capturer, WPos center, bool armedOnly)"), Does.Contain("(center - d.Position).Length"), "the cost uses the observed position");
+		}
+
+		[Test]
+		public void NoNewLiveScanCanAppearWithoutAReviewedTwin()
+		{
+			// Live scans: the five Live statements (LiveDefenceValue, OwnArmedValueNear's own-unit scan, LiveGuardingEnemies, LiveDangerCost, LiveSafePathCost) plus the one
+			// ObservedEnemies live pass. A sixth-plus-one scan would read the live world unfiltered.
+			var engineer = RepoFile(EngineerPath);
+			Assert.That(engineer.Split("FindActorsInCircle(").Length - 1, Is.EqualTo(6));
+			Assert.That(engineer, Does.Not.Contain("GuardingEnemies(capturer, target) >"));
+		}
 	}
 }

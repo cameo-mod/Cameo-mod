@@ -962,10 +962,45 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		int GuardingEnemies(Actor capturer, Actor target) =>
+		// FOG-REMEMBER-FIX-01: the stealth guard count from observed data. false = no usable evidence about the target's surroundings. A remembered defender is counted as able to
+		// target the capturer (more danger, never less; IsTargetableBy needs a live actor).
+		bool TryGuardingEnemies(Actor capturer, Actor target, out int defenders)
+		{
+			defenders = 0;
+			if (!RememberOn)
+			{
+				defenders = LiveGuardingEnemies(capturer, target);
+				return true;
+			}
+
+			var origin = ObservedOrigin(target);
+			if (origin == null)
+				return false;
+
+			foreach (var d in ObservedEnemies(origin.Value, true))
+				if (d.Live == null || capturer.IsTargetableBy(d.Live))
+					defenders++;
+
+			return true;
+		}
+
+		// The row-off statement, verbatim.
+		int LiveGuardingEnemies(Actor capturer, Actor target) =>
 			world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
 				.Count(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
 					&& player.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u));
+
+		// The route cost of one cell from the enemies observed around its centre (the cell centre is the scan origin, never a hidden position); a remembered defender is counted as able
+		// to target the capturer. armedOnly: Danger counts armed enemies only (the SafePath predicate never had that prefilter).
+		int ObservedRouteCost(Actor capturer, WPos center, bool armedOnly)
+		{
+			var sum = 0L;
+			foreach (var d in ObservedEnemies(center, armedOnly))
+				if (d.Live == null || capturer.IsTargetableBy(d.Live))
+					sum += Math.Max(0, Info.EnemyAvoidanceRadius.Length - (center - d.Position).Length);
+
+			return (int)Math.Min(sum, 1 << 20);
+		}
 
 		/// <summary>Orders the try-candidates by RankScore over the nearest CaptureTargetTries x 2 (the rest are dropped).</summary>
 		List<Actor> RankBySafety(Actor capturer, IEnumerable<Actor> candidates)
@@ -1590,7 +1625,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.StealthMaxDefenders < 0 || EscortEligible(target))
 				return false;
 
-			var defenders = GuardingEnemies(capturer, target);
+			if (!TryGuardingEnemies(capturer, target, out var defenders))
+				return true; // no usable evidence about the target's surroundings: a stealth target is not attempted blind
+
 			if (!StealthGuarded(defenders, Info.StealthMaxDefenders))
 				return false;
 
@@ -1667,7 +1704,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (dangerCache.TryGetValue(loc, out var d))
 				return d;
 
+			// FOG-REMEMBER-FIX-01: row fog_remember on = the enemies observed around the cell centre; off = the old live scan (LiveDangerCost).
 			var center = world.Map.CenterOfCell(loc);
+			return dangerCache[loc] = RememberOn ? ObservedRouteCost(capturer, center, true) : LiveDangerCost(capturer, center);
+		}
+
+		int LiveDangerCost(Actor capturer, WPos center)
+		{
 			var sum = 0L;
 			foreach (var u in world.FindActorsInCircle(center, Info.EnemyAvoidanceRadius))
 				if (u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
@@ -1675,7 +1718,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					sum += Math.Max(0, Info.EnemyAvoidanceRadius.Length - (center - u.CenterPosition).Length);
 
 			// Bounded so a long route through a crowded base cannot overflow the path cost.
-			return dangerCache[loc] = (int)Math.Min(sum, 1 << 20);
+			return (int)Math.Min(sum, 1 << 20);
 		}
 
 		/// <summary>The least-exposed path from the engineer to a cell next to the target, source first; null when none (or, with ENG-ROUTE-01 on, when the search was deferred or over budget: unsafe for this visit).</summary>
@@ -1800,14 +1843,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!mobile.PathFinder.PathExistsForLocomotor(locomotor, capturer.Location, target.Location))
 				return Target.Invalid;
 
+			var remembered = RememberOn; // FOG-REMEMBER-FIX-01: one read of the row for the whole search
 			var path = mobile.PathFinder.FindPathToTargetCellByPredicate(
 				capturer, new[] { capturer.Location }, loc => true, BlockedByActor.Stationary,
-				loc => world.FindActorsInCircle(world.Map.CenterOfCell(loc), Info.EnemyAvoidanceRadius)
-					.Where(u => Judge(u, out var judged) && capturer.Owner.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u))
-					.Sum(u => Math.Max(WDist.Zero.Length, Info.EnemyAvoidanceRadius.Length - (world.Map.CenterOfCell(loc) - u.CenterPosition).Length)));
+				loc => remembered ? ObservedRouteCost(capturer, world.Map.CenterOfCell(loc), false) : LiveSafePathCost(capturer, loc));
 
 			return path.Count == 0 ? Target.Invalid : Target.FromActor(target);
 		}
+
+		// FOG-REMEMBER-FIX-01: the row-off SafePath cost of one cell, verbatim (no armed prefilter).
+		int LiveSafePathCost(Actor capturer, CPos loc) =>
+			world.FindActorsInCircle(world.Map.CenterOfCell(loc), Info.EnemyAvoidanceRadius)
+				.Where(u => Judge(u, out var judged) && capturer.Owner.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u))
+				.Sum(u => Math.Max(WDist.Zero.Length, Info.EnemyAvoidanceRadius.Length - (world.Map.CenterOfCell(loc) - u.CenterPosition).Length));
 
 		void QueueRepairBridgeOrder(IBot bot)
 		{
