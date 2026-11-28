@@ -34,12 +34,20 @@ namespace OpenRA.Mods.Cameo.Traits
 			"False = the module starts no plugs (ablation row pq_addon_service).")]
 		public readonly bool AddonService = true;
 
+		[Desc("ZERG-SPAM-01: after a plug order is silently refused (no queue item appears), wait this many ticks before retrying.",
+			"Doubles with each consecutive refusal, up to RetryBackoffCapTicks.")]
+		public readonly int RetryBackoffTicks = 25;
+
+		[Desc("ZERG-SPAM-01: cap for the refusal retry backoff, in ticks.")]
+		public readonly int RetryBackoffCapTicks = 1500;
+
 		public override object Create(ActorInitializer init) { return new PlugSpawnerBotModuleCA(init.Self, this); }
 	}
 
 	public class PlugSpawnerBotModuleCA : ConditionalTrait<PlugSpawnerBotModuleCAInfo>, IBotTick, INotifyCreated
 	{
 		readonly World world;
+		readonly PlugOrderGate orderGate; // ZERG-SPAM-01: one outstanding order per plug, backoff after a silent refusal
 		TechTree techTree;
 		AblationLatch ablateAddonService; // UPGRADE-QUEUE-02 ABLATE hook (DEV-only provider; absent in release = always on)
 
@@ -52,6 +60,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			: base(info)
 		{
 			world = self.World;
+			orderGate = new PlugOrderGate(info.RetryBackoffTicks, info.RetryBackoffCapTicks);
 		}
 
 		protected override void Created(Actor self)
@@ -111,7 +120,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				// order before the first finishes is pure waste. Superweapon plugs are
 				// additionally admission-gated owner-wide by SuperweaponPlugLimit, so a
 				// rejected order here is correct behaviour, not an error.
-				if (ItemPending(queues, plugActor))
+				// ZERG-SPAM-01: the gate also covers a silently refused order (the engine drops StartProduction without
+				// queueing when the queue is not enabled), so a refused plug backs off instead of re-ordering every tick.
+				if (!orderGate.MayIssue(plugActor, world.WorldTick, ItemPending(queues, plugActor)))
 					continue;
 
 				owned ??= CollectOwnedActors(world.ActorsHavingTrait<Pluggable>(), player);
@@ -130,6 +141,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					continue;
 
 				bot.QueueOrder(Order.StartProduction(queue.Actor, plugActor, 1));
+				orderGate.Issued(plugActor, world.WorldTick);
 			}
 		}
 
