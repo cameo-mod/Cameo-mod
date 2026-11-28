@@ -314,6 +314,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateFogRemember; // FOG-REMEMBER-01 hook fog_remember (off = the FOG-ENGCRATE scans: live owner and dead flag, seen or remembered actors only)
 		AblationLatch ablateDemandCapturers; // ABLATE-01 hook pi_demand_capturers (DEV provider only; release = on)
 		AblationLatch ablateEngDrop; // ABLATE-01 hook ed_engdrop (DEV provider only; release = on): off = the legacy TransportChance roll
+		AblationLatch ablateTeamCaptureClaims; // TEAM-HIVEMIND-01 slice 5 hook bf_team_capture_claims (DEV provider only; release = on): off = no yielding to an ally's claim
+		AblationLatch ablateTeamCaptureShard; // TEAM-HIVEMIND-01 slice 5 hook bf_capture_shard (DEV provider only; release = on): off = no in-shard preference
 		AblationLatch ablateRouteBudget; // ABLATE-01 hook er_route_budget (ENG-ROUTE-01; DEV provider only; release = on): off = the unbounded SafeRoute search
 
 		// ENG-ROUTE-01: the bounded safe-route search. routeCalls counts the searches started in world tick routeCallsTick.
@@ -1026,8 +1028,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// blackboard — one read per evaluation. Flag off or 1v1 leaves null and every gate below is the
 			// no-op it is today.
 			HashSet<WPos> claimsAhead = null;
-			if (Info.UseTeamCaptureClaims)
-				claimsAhead = TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
+			if (Info.UseTeamCaptureClaims && !ablateTeamCaptureClaims.Off(player, AblationIds.TeamCaptureClaims))
+				claimsAhead =TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
 
 			bool ClaimedByOutrankingAlly(Actor target) =>
 				claimsAhead != null && claimsAhead.Contains(world.Map.CenterOfCell(target.Location));
@@ -1036,7 +1038,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// first, out-of-shard stays eligible after them. Size 1 makes every tier 0, the no-op.
 			var shardSize = 1;
 			var shardRank = 0;
-			if (Info.PreferShardCaptureTargets)
+			if (Info.PreferShardCaptureTargets && !ablateTeamCaptureShard.Off(player, AblationIds.TeamCaptureShard))
 				(shardRank, shardSize) = TeamBlackboard.ClaimRank(player);
 
 			int ShardTier(Actor target) =>
@@ -1273,8 +1275,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		List<Actor> DropTargets(List<Actor> capturers)
 		{
 			HashSet<WPos> claimsAhead = null;
-			if (Info.UseTeamCaptureClaims)
-				claimsAhead = TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
+			if (Info.UseTeamCaptureClaims && !ablateTeamCaptureClaims.Off(player, AblationIds.TeamCaptureClaims))
+				claimsAhead =TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
 
 			return world.ActorsHavingTrait<CaptureManager>()
 				.Where(t => Judge(t, out var judged)

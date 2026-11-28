@@ -112,6 +112,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly World world;
 		readonly OpenRA.Player player;
 
+		AblationLatch ablateTeamCaptureClaims; // TEAM-HIVEMIND-01 slice 5 hook bf_team_capture_claims (DEV provider only; release = on)
+		AblationLatch ablateTeamCaptureShard; // TEAM-HIVEMIND-01 slice 5 hook bf_capture_shard (DEV provider only; release = on)
+
 		// Building ActorID -> walkers en route. Released on arrival, death, or the building leaving neutral hands.
 		readonly Dictionary<uint, List<Actor>> claimWalkers = new();
 
@@ -203,14 +206,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// TC-2e (§12.17): the cells outranking allied bots already claim, off the team blackboard —
 			// one read per pass. Flag off or 1v1 leaves null and every gate below is the no-op it is today.
 			HashSet<WPos> claimsAhead = null;
-			if (Info.UseTeamCaptureClaims)
+			if (Info.UseTeamCaptureClaims && !ablateTeamCaptureClaims.Off(player, AblationIds.TeamCaptureClaims))
 				claimsAhead = TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
 
 			// BF-2 (§12.26): the deterministic shard tier — in-shard targets sort first,
 			// out-of-shard stays eligible after them. Size 1 makes every tier 0, the no-op.
 			var shardSize = 1;
 			var shardRank = 0;
-			if (Info.PreferShardCaptureTargets)
+			if (Info.PreferShardCaptureTargets && !ablateTeamCaptureShard.Off(player, AblationIds.TeamCaptureShard))
 				(shardRank, shardSize) = TeamBlackboard.ClaimRank(player);
 
 			int ShardTier(Actor garrison) =>
