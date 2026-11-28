@@ -6346,6 +6346,8 @@ Player:
 		# REF-FIELD-02 (row rf_economy_gate): ref1, the first vehicle factory, then ref2; 1500 ticks between refineries; from the third refinery a
 		# pending first copy goes first (at most 1500 ticks); a yard with no refinery skips the gate (expansion refinery). genericbot only.
 		RefineryEconomyGate: true
+		# REF-YARD-01 (row ref_yard_fix, RCA-R03): the yard bypass above belongs to an EXPANSION yard only; the main yard keeps just its very first refinery ahead of the opening (ref1, war factory, ref2). genericbot only.
+		RefYardMainOnly: true
 		# REF-INTERVAL-LADDER (row rf_interval_ladder, USER VALUE 2100 - 150 r, BS-03 step 4 port): the refinery interval follows the difficulty ladder (Noob 2250 .. God 750).
 		RefineryIntervalLadder: true
 		# PROD-BUSY cycle: above the same line, more production buildings cycled across the types (row pb_cycle_production); genericbot only.

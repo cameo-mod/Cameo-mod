@@ -17,7 +17,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// - the economy rung (row rf_economy_gate): ref1, then the first vehicle factory, then ref2; a minimum interval between refineries;
 	///   from the third refinery on, a pending first copy (tech chain, each building once) goes first, for at most the yield time. An EXPANSION yard with
 	///   no refinery of its own skips all three (the expansion refinery is the very next item after a new yard deploys, DESIGNER 11-22). REF-YARD-01
-	///   (RCA-R03): the first (main) yard never skips them once the player has a refinery; it only keeps the very first refinery ahead of the opening.
+	///   (RCA-R03, row ref_yard_fix on): the first (main) yard never skips them once the player has a refinery; it only keeps the very first refinery ahead of the opening.
 	/// A player with no refinery is never gated (no economy otherwise).
 	/// </summary>
 	public static class RefineryFieldGateCA
@@ -79,47 +79,57 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// REF-YARD-01 (RCA-R03): one own construction yard for the yard bypass. <paramref name="Id"/> is the actor id (the lowest id is the first yard, the main base; every
-		/// later yard is an expansion), <paramref name="Served"/> = an own refinery stands within the yard radius.
+		/// REF-YARD-01 (RCA-R03): one own construction yard for the yard bypass. <paramref name="Id"/> is the actor id, <paramref name="Served"/> = an own refinery stands
+		/// within the yard radius.
 		/// </summary>
 		public readonly record struct YardState(long Id, bool Served);
 
 		/// <summary>
-		/// REF-YARD-01: an expansion yard (not the first yard) has no own refinery within the yard radius. This is the only yard the economy rung's bypass honours: the main yard
-		/// whose first refineries landed on fields beyond the radius (the home field taken by allies, the zone cap, the claim order) would otherwise stay "without a refinery" for
-		/// good and skip ref1, war factory, ref2, the interval and the first-copy yield for every refinery after it (R3: 8 refineries before the war factory).
+		/// REF-YARD-01: the main yard's actor id. <paramref name="known"/> (negative = none yet) is the id remembered from an earlier call and always wins, so the main yard stays
+		/// the main yard after it is lost (a surviving expansion yard keeps its bypass); with none known the lowest id of the live yards is the first yard, the main base (-1 = no yard yet).
 		/// </summary>
-		public static bool ExpansionYardUnserved(System.Collections.Generic.IReadOnlyList<YardState> yards)
+		public static long MainYardId(System.Collections.Generic.IReadOnlyList<YardState> yards, long known)
 		{
-			if (yards.Count < 2)
-				return false;
+			if (known >= 0)
+				return known;
 
-			var first = long.MaxValue;
+			var first = -1L;
 			for (var i = 0; i < yards.Count; i++)
-				if (yards[i].Id < first)
+				if (first < 0 || yards[i].Id < first)
 					first = yards[i].Id;
 
-			for (var i = 0; i < yards.Count; i++)
-				if (yards[i].Id != first && !yards[i].Served)
-					return true;
-
-			return false;
+			return first;
 		}
 
-		/// <summary>
-		/// REF-YARD-01: pipeline stage S2 (above the opening) asks for a refinery while a yard has none: any unserved yard while no own refinery stands (the very first refinery goes
-		/// first, as before), and once one stands only an expansion yard. The main yard's later refineries come from the opening (ref1, war factory, ref2) and S7.
-		/// </summary>
-		public static bool YardWantsFirstRefinery(System.Collections.Generic.IReadOnlyList<YardState> yards, int standingRefineries)
+		/// <summary>The OLD rule (REF-FIELD-02, the row ref_yard_fix off): any live yard has no own refinery within the yard radius.</summary>
+		public static bool AnyYardUnserved(System.Collections.Generic.IReadOnlyList<YardState> yards)
 		{
-			if (standingRefineries > 0)
-				return ExpansionYardUnserved(yards);
-
 			for (var i = 0; i < yards.Count; i++)
 				if (!yards[i].Served)
 					return true;
 
 			return false;
 		}
+
+		/// <summary>
+		/// REF-YARD-01 (row ref_yard_fix on): an expansion yard (any yard but the main yard <paramref name="mainYardId"/>) has no own refinery within the yard radius. This is the only
+		/// yard the economy rung's bypass honours: a main yard whose first refineries landed on fields beyond the radius (the home field taken by allies, the zone cap, the claim order)
+		/// would otherwise stay "without a refinery" for good and skip ref1, war factory, ref2, the interval and the first-copy yield for every refinery after it (R3: 8 before the war factory).
+		/// </summary>
+		public static bool ExpansionYardUnserved(System.Collections.Generic.IReadOnlyList<YardState> yards, long mainYardId)
+		{
+			for (var i = 0; i < yards.Count; i++)
+				if (yards[i].Id != mainYardId && !yards[i].Served)
+					return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// REF-YARD-01 (row on): pipeline stage S2 (above the opening) asks for a refinery while a yard has none: any unserved yard while no own refinery stands (the very first refinery
+		/// goes first, as before), and once one stands only an expansion yard. The main yard's later refineries come from the opening (ref1, war factory, ref2) and S7.
+		/// </summary>
+		public static bool YardWantsFirstRefinery(System.Collections.Generic.IReadOnlyList<YardState> yards, long mainYardId, int standingRefineries) =>
+			standingRefineries > 0 ? ExpansionYardUnserved(yards, mainYardId) : AnyYardUnserved(yards);
 	}
 }

@@ -348,6 +348,11 @@ namespace OpenRA.Mods.CA.Traits
 			"hold is skipped for a turret at an outpost. Off = the old hold (the turret waits for the READY watchdog). Gated by SwitchCondition.")]
 		public readonly bool TurretNoHold = false;
 
+		[Desc("REF-YARD-01 (row ref_yard_fix, RCA-R03): the refinery economy rung's yard bypass and pipeline stage S2 honour only an EXPANSION yard (every yard but the first one seen), plus any yard while no own",
+			"refinery stands. A main yard whose refineries stand beyond RefineryYardRadiusCells no longer skips ref1, war factory, ref2, the interval and the first-copy yield. Off = the old rule for every yard",
+			"(a yard with no own refinery within the radius). Gated by SwitchCondition.")]
+		public readonly bool RefYardMainOnly = false;
+
 		[Desc("CONSOLIDATE-01 C9 (P7, X6): the unit-production pause for a missing refinery applies only until the first refinery has ever stood (the opening). After that a bot that loses",
 			"its refineries keeps building units, because that is exactly when it needs them. Gated by SwitchCondition; row ub_refinery_pause_opening.")]
 		public readonly bool RefineryPauseOpeningOnly = false;
@@ -1037,6 +1042,9 @@ namespace OpenRA.Mods.CA.Traits
 		public bool AntiRushBaseArmed => Info.AntiRushBase && switchesActive;
 		public bool TeamTurretSupportArmed => Info.TeamTurretSupport && switchesActive;
 		public bool TurretNoHoldArmed => Info.TurretNoHold && switchesActive;
+
+		AblationLatch ablateRefYardFix; // REF-YARD-01
+		public bool RefYardFixArmed => Info.RefYardMainOnly && switchesActive && !ablateRefYardFix.Off(player, AblationIds.RefYardFix);
 		public bool FloorEssentialsExemptArmed => Info.FloorEssentialsExempt && switchesActive;
 		public bool ReadyWatchdogArmed => Info.ReadyWatchdogAll && switchesActive;
 		AblationLatch ablateRecountInFlight; // CONSOLIDATE-01 c1
@@ -1304,6 +1312,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		readonly List<RefineryFieldGateCA.YardState> yardStates = [];
+		long mainYardId = -1; // REF-YARD-01: the first live yard ever seen, remembered so it stays the main yard after it is lost
 
 		// REF-FIELD-02 / REF-YARD-01: every live own construction yard with whether an own refinery stands within RefineryYardRadiusCells of it (reused list, no allocation per call).
 		List<RefineryFieldGateCA.YardState> YardStates()
@@ -1328,14 +1337,15 @@ namespace OpenRA.Mods.CA.Traits
 				yardStates.Add(new RefineryFieldGateCA.YardState(yard.ActorID, served));
 			}
 
+			mainYardId = RefineryFieldGateCA.MainYardId(yardStates, mainYardId);
 			return yardStates;
 		}
 
-		/// <summary>REF-YARD-01 (RCA-R03): an EXPANSION yard (not the first yard) stands with no own refinery within RefineryYardRadiusCells: its refinery is next and skips the economy gate. The main yard never counts here.</summary>
-		public bool ExpansionYardWithoutRefinery() => RefineryFieldGateCA.ExpansionYardUnserved(YardStates());
+		/// <summary>REF-FIELD-02 / REF-YARD-01 (the economy rung): a yard stands with no own refinery within RefineryYardRadiusCells and its refinery is next, skipping the gate. Row ref_yard_fix on = an EXPANSION yard only; off = any yard (the old rule).</summary>
+		public bool YardBypassesEconomyGate() => RefYardFixArmed ? RefineryFieldGateCA.ExpansionYardUnserved(YardStates(), mainYardId) : RefineryFieldGateCA.AnyYardUnserved(YardStates());
 
-		/// <summary>REF-YARD-01 (S2): a yard wants its refinery now: any unserved yard while no own refinery stands, afterwards only an expansion yard.</summary>
-		public bool YardWantsFirstRefinery() => RefineryFieldGateCA.YardWantsFirstRefinery(YardStates(), AIUtils.CountActorByCommonName(RefineryBuildings));
+		/// <summary>REF-FIELD-02 / REF-YARD-01 (S2): a yard wants its refinery now. Row on = any unserved yard while no own refinery stands, afterwards only an expansion yard; off = any unserved yard (the old rule).</summary>
+		public bool YardWantsFirstRefinery() => RefYardFixArmed ? RefineryFieldGateCA.YardWantsFirstRefinery(YardStates(), mainYardId, AIUtils.CountActorByCommonName(RefineryBuildings)) : RefineryFieldGateCA.AnyYardUnserved(YardStates());
 
 		// E1 observational slice (lead-accepted, observational ONLY): the switch-gated commitment
 		// ledger. Never read by any admission decision — recording and verdict logging only.

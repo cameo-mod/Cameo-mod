@@ -144,7 +144,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(gate, Is.GreaterThan(caps));
 			Assert.That(pick, Is.GreaterThan(gate));
 			Assert.That(s, Does.Contain("bool RefineryEconomyGateOn => baseBuilder.RefineryEconomyGateArmed && !ablateRefineryEconomyGate.Off(player, AblationIds.RefineryEconomyGate);"));
-			Assert.That(s, Does.Contain("var yardWithoutRefinery = count > 0 && baseBuilder.ExpansionYardWithoutRefinery();"), "REF-YARD-01: the bypass is for an expansion yard only");
+			Assert.That(s, Does.Contain("var yardWithoutRefinery = count > 0 && baseBuilder.YardBypassesEconomyGate();"), "REF-YARD-01: the bypass goes through the row ref_yard_fix predicate");
 		}
 
 		[Test]
