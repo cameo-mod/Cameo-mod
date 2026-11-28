@@ -171,7 +171,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheKnobFollowsTheFourValueRuleAndTheLa02TeamRule()
 		{
-			var table = LearnAllSnapshot.ParseText("BotLearnAll:
+			var table = LearnAllSnapshot.ParseText(@"BotLearnAll:
 	Version: 1
 	Knob@any__unit_effect.tank:
 		Global: 1200
@@ -193,9 +193,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("public readonly bool UnitEffectEnabled = false;"));
 			Assert.That(u, Does.Contain("public readonly bool UnitEffectScoreHealers = false;"));
 			Assert.That(RepoFile("mods/cameo/ai/ai.yaml"), Does.Not.Contain("UnitEffectEnabled"), "not armed in any bot block");
-			Assert.That(RepoFile("mods/cameo/ai/ai.yaml"), Does.Contain("	UnitEffectKnobCentre:
-		RequiresCondition: genericbot && learn_all
-"), "the centre reads the LearnAll knobs, behind the learn_all switch");
+			Assert.That(RepoFile("mods/cameo/ai/ai.yaml"), Does.Contain("\tUnitEffectKnobCentre:\n\t\tRequiresCondition: genericbot && learn_all\n"), "the centre reads the LearnAll knobs, behind the learn_all switch");
 		}
 
 		[Test]
@@ -213,8 +211,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(p, Does.Contain("void INotifyDamage.Damaged(Actor self, AttackInfo e)\n\t\t{\n\t\t\tif (!Info.UnitEffectEnabled ||"));
 			Assert.That(p, Does.Contain("if (fraction <= 0 || !UnitEffectScored(type))\n\t\t\t\treturn fraction;"), "an unscored type keeps its fraction byte for byte");
 			Assert.That(p, Does.Contain("m = Math.Max(UnitEffect.Neutral, m);"), "a type with no completed copy or no exposure is never lowered");
-			Assert.That(p, Does.Contain("e.TotalX += cost;
-			e.TotalN++;"), "every exposure (one instance, one window) counts once in N");
+			Assert.That(p, Does.Contain("e.TotalX += cost;\n\t\t\te.TotalN++;"), "every exposure (one instance, one window) counts once in N");
 			Assert.That(p, Does.Contain("{kv.Key}:{kv.Value.TotalD}:{kv.Value.TotalX}:{kv.Value.TotalN}"), "the DEV totals row carries N for the N >= 3 evidence floor");
 			Assert.That(p, Does.Contain("own={player.Faction?.InternalName ?? \"\"};personality={personality};"), "the DEV row keys own and personality as LearnAllBotModule reads them");
 			Assert.That(p, Does.Contain("TraitsImplementing<IBotCurrentPersonality>().FirstEnabledTraitOrDefault()?.CurrentPersonality"));
