@@ -27,6 +27,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		public sealed class Entry
 		{
 			public int Created;
+
+			// How many of this type the player owns right now. Created and Lost are match totals and do not give this: a captured,
+			// sold, transformed or otherwise disposed actor changes it without a creation or a kill.
+			public int Alive;
 			public int Lost;
 			public int LostValue;
 			public int KilledValue;
@@ -48,6 +52,51 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		public void RecordCreated(string type) => Of(type).Created++;
+
+		void Enter(string type) => Of(type).Alive++;
+
+		void Leave(string type)
+		{
+			var entry = Of(type);
+			if (entry.Alive > 0)
+				entry.Alive--;
+		}
+
+		/// <summary>
+		/// One actor's place in the live counts. It is counted in at most one ledger at a time and leaves exactly once, whatever order
+		/// the kill, the disposal and owner changes arrive in. A player without a ledger (null) is simply not booked.
+		/// </summary>
+		public struct LiveToken
+		{
+			bool counted;
+
+			public void Enter(BotArsenalLedger owner, string type)
+			{
+				if (counted)
+					return;
+
+				counted = true;
+				owner?.Enter(type);
+			}
+
+			public void Leave(BotArsenalLedger owner, string type)
+			{
+				if (!counted)
+					return;
+
+				counted = false;
+				owner?.Leave(type);
+			}
+
+			public void Move(BotArsenalLedger from, BotArsenalLedger to, string type)
+			{
+				if (!counted || ReferenceEquals(from, to))
+					return;
+
+				from?.Leave(type);
+				to?.Enter(type);
+			}
+		}
 
 		public void RecordLost(string type, int value)
 		{

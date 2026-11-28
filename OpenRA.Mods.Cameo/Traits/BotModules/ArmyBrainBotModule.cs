@@ -64,6 +64,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"gain of the interval before is used; a pool with a type that has no gain at all yet stays neutral (100) for that call.")]
 		public readonly int MaxNewGainsPerCall = 6;
 
+		[Desc("Perf bound, not a behaviour knob: a gain stays usable for this many rebuilds after its own. The computed gains go to the",
+			"candidates whose gain is oldest, so with one roll per rebuild a pool of up to MaxNewGainsPerCall x (this + 1) types stays ranked.")]
+		public readonly int MaxGainAgeRefreshes = 8;
+
 		[Desc("Priors (learnables army.slot.front_q / back_q / fast_q): the percentiles of HP per cost, range and speed over all unit types of the",
 			"ruleset that cut the formation slots. S1 only reports the slots (DEV).")]
 		public readonly int SlotFrontPercentile = 60;
@@ -87,8 +91,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Rebuilt every IntervalTicks: the enemy mix, the own army, the net result of that fight and the gain per candidate type.
 		readonly List<(BotUnitProfile Unit, double Count)> enemy = [];
 		readonly List<(BotUnitProfile Unit, double Count)> own = [];
-		readonly Dictionary<string, double> gainByType = new(StringComparer.Ordinal);
-		readonly Dictionary<string, double> lastGainByType = new(StringComparer.Ordinal);
+		readonly ArmyGainCache gainCache = new();
+		int newGains;
 		readonly List<double> gains = [];
 		ArmyPairCache pairs;
 		double baseNet;
@@ -108,13 +112,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			// DEV proof of the perf budget (no call of 5 ms or more): every call of 1 ms or more is logged with what it computed.
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
-			var cachedBefore = gainByType.Count;
 			var refreshedAt = builtTick;
 			Compute(pool, percents);
 			var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 			if (ms >= 1.0)
 				Log.Write("debug", $"AI {player.InternalName}: ARMY-BRAIN S1 call {ms:0.00} ms at tick {world.WorldTick}: pool {pool.Count}, " +
-					$"refresh {(refreshedAt != builtTick ? "yes" : "no")}, new gains {gainByType.Count - (refreshedAt != builtTick ? 0 : cachedBefore)}, " +
+					$"refresh {(refreshedAt != builtTick ? "yes" : "no")}, new gains {newGains}, " +
 					$"enemy types {enemy.Count}, own types {own.Count}");
 		}
 
@@ -130,24 +133,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
-			// At most MaxNewGainsPerCall model runs per call, so a refresh is spread over the next rolls instead of one burst.
+			// At most MaxNewGainsPerCall model runs per call, so a refresh is spread over the next rolls instead of one burst. The runs go to
+			// the candidates whose gain is oldest, so a pool larger than the bound is still covered when a queue rolls once per refresh.
+			newGains = gainCache.Fill(pool.Count, i => pool[i].Name, Math.Max(1, Info.MaxNewGainsPerCall),
+				i => ArmyFightModel.Gain(BotUnitProfiles.Get(world.Map.Rules, pool[i]), own, enemy, baseNet,
+					Info.StepCost, Info.StepMaxCount, Info.FreeFireCapTicks, pairs, Info.UnansweredTicks));
+
 			gains.Clear();
-			var budget = Math.Max(1, Info.MaxNewGainsPerCall);
 			var unknown = false;
+			var maxAge = Math.Max(1, Info.MaxGainAgeRefreshes);
 			foreach (var candidate in pool)
 			{
-				if (!gainByType.TryGetValue(candidate.Name, out var gain))
-				{
-					if (budget > 0)
-					{
-						budget--;
-						gain = ArmyFightModel.Gain(BotUnitProfiles.Get(world.Map.Rules, candidate), own, enemy, baseNet,
-							Info.StepCost, Info.StepMaxCount, Info.FreeFireCapTicks, pairs, Info.UnansweredTicks);
-						gainByType[candidate.Name] = gain;
-					}
-					else if (!lastGainByType.TryGetValue(candidate.Name, out gain))
-						unknown = true;
-				}
+				if (!gainCache.TryGet(candidate.Name, maxAge, out var gain))
+					unknown = true;
 
 				gains.Add(gain);
 			}
@@ -184,12 +182,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var rules = world.Map.Rules;
-			// Exactly the interval before: an older gain is never a stand-in (Sonnet note 1).
-			lastGainByType.Clear();
-			foreach (var (type, gain) in gainByType)
-				lastGainByType[type] = gain;
-
-			gainByType.Clear();
+			// The gains of earlier refreshes stay as stand-ins until they are recomputed, for at most MaxGainAgeRefreshes refreshes.
+			gainCache.Advance(Math.Max(1, Info.MaxGainAgeRefreshes));
 			enemy.Clear();
 			own.Clear();
 
@@ -204,11 +198,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (defence.Observed != null && defence.Value > 0)
 						AddTo(enemy, BotUnitProfiles.Get(rules, defence.Observed), defence.Value);
 
-			// The own army: armed mobile types still alive by the event-driven ledger (created - lost). No world scan.
+			// The own army: armed mobile types this player owns now, by the event-driven ledger (its live count follows creation, death,
+			// disposal without a kill and a change of owner). No world scan.
 			if (ledger != null)
 				foreach (var (type, entry) in ledger.ByType.OrderBy(kv => kv.Key, StringComparer.Ordinal))
 				{
-					var alive = entry.Created - entry.Lost;
+					var alive = entry.Alive;
 					if (alive <= 0 || !rules.Actors.TryGetValue(type, out var info))
 						continue;
 
