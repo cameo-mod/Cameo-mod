@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+		static string Source(string file) => SourcePins.Read(file);
 
 		static BotFightThresholds Rows(string body) => BotFightThresholds.Parse(MiniYaml.FromString("BotFightLearning:\n\tSchema: 1\n" + body, "fight"));
 

@@ -637,8 +637,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// ---- Decision-path invariance pins (observer-only change) -------------------------------------------
 
-		static string ManagerSource() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits",
-			"BotModules", "BotModuleLogic", "BaseBuilderQueueManagerCA.cs")).Replace("\r\n", "\n");
+		static string ManagerSource() => SourcePins.Read("mods", "CA", "Traits",
+			"BotModules", "BotModuleLogic", "BaseBuilderQueueManagerCA.cs").Replace("\r\n", "\n");
 
 		static int Count(string text, string token)
 		{
@@ -692,8 +692,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// F3 borrows observation state only. The module still creates one manager per listed category and
 			// ticks builders[currentBuilderIndex]; the per-slot constructor path stays one `new` per slot.
-			var module = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModules",
-				"BaseBuilderBotModuleCA.cs")).Replace("\r\n", "\n");
+			var module = SourcePins.Read("mods", "CA", "Traits", "BotModules",
+				"BaseBuilderBotModuleCA.cs").Replace("\r\n", "\n");
 			Assert.That(Count(module, "new BaseBuilderQueueManagerCA("), Is.EqualTo(1), "one creation site, in CreateManager");
 			Assert.That(Count(module, "builders[i++] = CreateManager("), Is.EqualTo(2), "one per BuildingQueues and one per DefenseQueues entry");
 			Assert.That(Count(module, "builders[currentBuilderIndex].Tick(bot);"), Is.EqualTo(1));

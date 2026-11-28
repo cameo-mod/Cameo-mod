@@ -23,7 +23,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const int Quiet = 750;
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		[Test]
 		public void ASafeYardGetsTheRefineryFirst()

@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Cameo.Test
 		const string BaseBuilder = "mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs";
 		const string Cache = "mods/CA/Traits/BotModules/BotModuleLogic/ProductionCostCache.cs";
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string ReleaseView(string source) => Regex.Replace(source, @"#if CAMEO_DEV_LOGGING\n.*?#endif\n", "", RegexOptions.Singleline);
 

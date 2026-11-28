@@ -58,7 +58,7 @@ namespace OpenRA.Mods.Cameo.Test
 				Directory.Delete(directory, true);
 		}
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+		static string Source(string file) => SourcePins.Read(file);
 
 		static string Module(string file) => Source("mods/CA/Traits/BotModules/" + file);
 

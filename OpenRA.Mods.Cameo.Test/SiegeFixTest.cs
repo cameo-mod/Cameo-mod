@@ -27,7 +27,7 @@ namespace OpenRA.Mods.Cameo.Test
 		const int Max = 3000;
 		const int Reengage = 40;
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string Module() => Source("mods/CA/Traits/BotModules/SiegeEvaluatorBotModule.cs");
 

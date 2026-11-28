@@ -36,7 +36,7 @@ namespace OpenRA.Mods.Cameo.Test
 		static TeamAttackIntent Intent(WPos rendezvous, int publish = 1000, int eta = 1200, long value = 5000, int rendezvousTick = 1100) =>
 			new(P(100), rendezvous, rendezvousTick, eta, publish, value, 7);
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+		static string Source(string file) => SourcePins.Read(file);
 
 		static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
 			"tools", "tests", "fixtures", name)).Replace("\r\n", "\n");

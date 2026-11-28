@@ -21,7 +21,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class EngRoute01Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string Engineer() => Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
 

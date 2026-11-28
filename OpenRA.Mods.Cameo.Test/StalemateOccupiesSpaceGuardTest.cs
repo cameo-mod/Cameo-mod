@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class StalemateOccupiesSpaceGuardTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+		static string Source(string file) => SourcePins.Read(file);
 
 		static string Section(string text, string from, string to)
 		{

@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class ProdBusy02Test
 	{
-		static string Unit() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs")).Replace("\r\n", "\n");
+		static string Unit() => SourcePins.Read("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs").Replace("\r\n", "\n");
 
 		[Test]
 		public void AServedThroughPauseTypeIsNeverHeldAndOtherTypesFollowTheVote()

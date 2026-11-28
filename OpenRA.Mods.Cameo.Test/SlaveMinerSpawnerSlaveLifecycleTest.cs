@@ -17,8 +17,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class SlaveMinerSpawnerSlaveLifecycleTest
 	{
-		static string SlaveSource => File.ReadAllText(Path.Combine(
-			AppContext.BaseDirectory, "source", "SlaveMinerSpawnerSlave.cs"));
+		static string SlaveSource => SourcePins.Read("SlaveMinerSpawnerSlave.cs");
 
 		static string MethodBody(string signature)
 		{
@@ -83,7 +82,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void StopOrderOnFreeWillMasterDoesNotStrandSlaves()
 		{
-			var source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "SlaveMinerSpawnerMaster.cs"));
+			var source = SourcePins.Read("SlaveMinerSpawnerMaster.cs");
 			var method = source.IndexOf("public void ResolveOrder(Actor self, Order order)", StringComparison.Ordinal);
 			Assert.That(method, Is.GreaterThanOrEqualTo(0));
 

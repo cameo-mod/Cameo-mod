@@ -26,7 +26,7 @@ namespace OpenRA.Mods.Cameo.Test
 		const long Cell = 1024;
 		const long Range = 6 * Cell;
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		// Whitespace-flattened text: the pins read statements, not the indentation.
 		static string Flat(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ");

@@ -19,7 +19,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static CPos C(int x, int y) => new(x, y);
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string Planner() => Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 

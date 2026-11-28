@@ -22,11 +22,10 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class MultiBuilderFix01Test
 	{
-		static string Root => Path.Combine(AppContext.BaseDirectory, "source");
 
 		static string[] MultiInstanceTypes()
 		{
-			var ai = File.ReadAllText(Path.Combine(Root, "packaging", "ai.yaml")).Replace("\r\n", "\n");
+			var ai = File.ReadAllText(SourcePins.Resolve("packaging", "ai.yaml")).Replace("\r\n", "\n");
 			return Regex.Matches(ai, @"^\t([A-Za-z]+)@[^:\n]*:", RegexOptions.Multiline)
 				.Select(m => m.Groups[1].Value)
 				.GroupBy(t => t)
@@ -48,7 +47,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var types = MultiInstanceTypes();
 			var lookup = new Regex(@"\b(Trait|TraitOrDefault|TraitInfo|TraitInfoOrDefault)<(?:[A-Za-z_][A-Za-z0-9_]*\.)*(" + string.Join("|", types) + @")(Info)?>\s*\(");
-			var hits = Directory.GetFiles(Path.Combine(Root, "mods"), "*.cs", SearchOption.AllDirectories)
+			var hits = SourcePins.Files("mods", "*.cs", true)
 				.SelectMany(f => File.ReadAllLines(f).Select((l, i) => (f, i, l)))
 				.Where(x => lookup.IsMatch(x.l))
 				.Select(x => $"{Path.GetFileName(x.f)}:{x.i + 1}: {x.l.Trim()}")
@@ -59,7 +58,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheMatchLogRecorderSubscribesToEveryUnitBuilder()
 		{
-			var src = File.ReadAllText(Path.Combine(Root, "mods", "Cameo", "Traits", "AiMatchLogRecorder.cs"));
+			var src = File.ReadAllText(SourcePins.Resolve("mods", "Cameo", "Traits", "AiMatchLogRecorder.cs"));
 			Assert.That(src, Does.Contain("foreach (var unitBuilder in self.TraitsImplementing<UnitBuilderBotModuleCA>())"));
 		}
 	}

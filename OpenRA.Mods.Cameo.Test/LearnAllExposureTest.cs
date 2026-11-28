@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class LearnAllExposureTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		// The same line is a fixture of tools/tests/test_learn_all_fitter.py (ExposureWriterFormat): the writer and the fitter agree on it byte for byte.
 		public const string GoldenLine = "{\"game_id\":\"g1\",\"seq\":1700000000,\"seat\":\"seat_2\",\"personality\":\"rush\",\"own_faction\":\"gdi\",\"main_target\":\"nod\",\"main_target_style\":\"boom\","

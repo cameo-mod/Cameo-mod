@@ -87,7 +87,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void NoContentPackArmsAPipelineSwitch()
 		{
-			var packs = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "source", "packs"), "ai.yaml", SearchOption.AllDirectories);
+			var packs = SourcePins.Files("packs", "ai.yaml", true);
 			Assert.That(packs, Is.Not.Empty);
 			foreach (var pack in packs)
 			{

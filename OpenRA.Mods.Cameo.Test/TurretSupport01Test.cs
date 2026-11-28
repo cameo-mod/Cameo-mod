@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Cameo.Test
 		const long Cell = 1024;
 		const long Range = 6 * Cell;
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		// Legal cells on one row, x in cells.
 		static List<(long X, long Y)> Row(params int[] xs) => xs.Select(x => (x * Cell, 0L)).ToList();

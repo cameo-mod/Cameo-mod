@@ -17,7 +17,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static McvThreatZone Z(int x, int y, int r, int expiry = -1) => new(C(x, y), r, expiry);
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string Planner() => Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 

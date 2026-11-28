@@ -27,7 +27,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const string Dir = "mods/CA/Traits/BotModules/BotModuleLogic/";
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		sealed class AllFeasible : IBaseBuildFeasibility
 		{
@@ -110,7 +110,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(AblationSpec.RegistryIds(), Does.Contain(AblationIds.BbS5CaptureReason));
 
-			var yaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging", "ai.yaml")).Replace("\r\n", "\n");
+			var yaml = SourcePins.Read("packaging", "ai.yaml").Replace("\r\n", "\n");
 			Assert.That(yaml, Does.Contain("\t\tBbS8RejectedFallthrough: true\n"));
 			Assert.That(yaml, Does.Contain("\t\tBbS5CaptureReason: true\n"));
 		}

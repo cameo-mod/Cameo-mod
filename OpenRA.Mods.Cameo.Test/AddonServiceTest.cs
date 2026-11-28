@@ -23,7 +23,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class AddonServiceTest
 	{
-		static string Ai() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging", "ai.yaml")).Replace("\r\n", "\n");
+		static string Ai() => SourcePins.Read("packaging", "ai.yaml").Replace("\r\n", "\n");
 
 		// The RequiresCondition line of the PlugSpawnerBotModuleCA block in ai.yaml.
 		static string PlugSpawnerGate()

@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class Consolidate01C2Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		const string QmFile = "mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs";
 		const string PipelineFile = "mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs";
@@ -339,7 +339,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(AblationSpec.RegistryIds(), Does.Contain("bb_pipeline_01"));
 
 			// C7 arms it in BaseBuilderBotModuleCA@generic only (Consolidate01C7Test); no content pack arms it.
-			var packs = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "source", "packs"), "ai.yaml", SearchOption.AllDirectories);
+			var packs = SourcePins.Files("packs", "ai.yaml", true);
 			Assert.That(packs, Is.Not.Empty);
 			foreach (var pack in packs)
 				Assert.That(File.ReadAllText(pack), Does.Not.Contain("BbPipeline01"), pack);

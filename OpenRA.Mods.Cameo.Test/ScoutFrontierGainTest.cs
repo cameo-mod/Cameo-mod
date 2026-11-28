@@ -253,7 +253,7 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		static string Source(string relative) =>
-			File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules", relative)).Replace("\r\n", "\n");
+			SourcePins.Read("mods/Cameo/Traits/BotModules", relative).Replace("\r\n", "\n");
 
 		[Test]
 		public void TheGainClassIsFogHonestAndDeterministic()

@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const string Dir = "mods/CA/Traits/BotModules/BotModuleLogic/";
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		[Test]
 		public void Ref2IsDueOnlyBelowTwoRefineriesWithABuildableUnmaxedRefineryAndAFieldWithRoom()

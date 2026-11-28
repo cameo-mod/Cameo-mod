@@ -20,7 +20,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class CnArm01Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static MiniYamlNode[] Player() => MiniYaml.FromString(Source("packaging/ai.yaml"), "ai").Single(n => n.Key == "Player").Value.Nodes.ToArray();
 

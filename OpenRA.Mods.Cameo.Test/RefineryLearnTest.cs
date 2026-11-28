@@ -113,7 +113,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(RefineryLearn.NearestZone(new CPos(15, 0), anchors), Is.EqualTo(0));
 		}
 
-		static string Source(string file) => System.IO.File.ReadAllText(System.IO.Path.Combine(System.AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		[Test]
 		public void TheLearnedCapReplacesTheStaticCapButKeepsTheEcoFloorAndTheRowIsOffAndAblatable()

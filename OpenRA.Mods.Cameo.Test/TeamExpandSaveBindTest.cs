@@ -20,7 +20,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class TeamExpandSaveBindTest
 	{
-		static string Source() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs")).Replace("\r\n", "\n");
+		static string Source() => SourcePins.Read("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs").Replace("\r\n", "\n");
 
 		static ExpansionPlannerBotModule.SavedExpansion Sample() => new(
 			2, 41,
@@ -129,7 +129,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheClaimIsCommittedOnlyAfterTheProductionRequestAndOnlyWhenItLanded()
 		{
-			var planner = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs")).Replace("\r\n", "\n");
+			var planner = SourcePins.Read("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs").Replace("\r\n", "\n");
 			var request = planner.IndexOf("unitBuilder.RequestUnitProduction(bot, mcvType);", StringComparison.Ordinal);
 			var commit = planner.IndexOf("CommitExpansionRequest(mcvType);", StringComparison.Ordinal);
 			Assert.That(request, Is.GreaterThan(0));

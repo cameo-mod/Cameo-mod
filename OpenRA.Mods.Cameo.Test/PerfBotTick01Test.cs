@@ -23,7 +23,7 @@ namespace OpenRA.Mods.Cameo.Test
 		const string Counter = "mods/CA/Traits/BotModules/BotModuleLogic/AdaptiveCounterProduction.cs";
 		const string Unit = "mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs";
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static int CountOf(string text, string needle)
 		{

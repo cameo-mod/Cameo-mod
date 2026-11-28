@@ -23,7 +23,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class Consolidate01C1Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		// The loop body of BaseBuilderBotModuleCA's recount, over the head items of each building queue (null = an idle queue).
 		static Dictionary<string, int> Recount(bool armed, int bank, int minCash, params string[] heads)

@@ -18,7 +18,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class PerfDecisionEquivalenceStructureTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+		static string Source(string file) => SourcePins.Read(file);
 
 		static string Section(string source, string start, string end)
 		{

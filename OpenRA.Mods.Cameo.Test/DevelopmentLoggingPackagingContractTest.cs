@@ -10,7 +10,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class DevelopmentLoggingPackagingContractTest
 	{
-		static string Source(string path) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", path));
+		static string Source(string path) => SourcePins.Read(path);
 
 		[Test]
 		public void ReleaseManifestDoesNotLoadDevelopmentAssemblyOrRules()

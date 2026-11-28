@@ -23,7 +23,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const string Dir = "mods/CA/Traits/BotModules/";
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static readonly int[] Banks = [-500, 0, 1, 299, 300, 1000, 2999, 3000, 3300, 20000];
 		static readonly int[] Costs = [0, 1, 300, 1000, 2500];
@@ -125,7 +125,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(AblationSpec.RegistryIds(), Does.Contain(AblationIds.ClOneReserve));
 			Assert.That(AblationIds.ClOneReserve, Is.EqualTo("cl_one_reserve"));
 
-			var yaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging", "ai.yaml")).Replace("\r\n", "\n");
+			var yaml = SourcePins.Read("packaging", "ai.yaml").Replace("\r\n", "\n");
 			Assert.That(System.Text.RegularExpressions.Regex.Matches(yaml, "\t\tCashOneReserve: true\n").Count, Is.EqualTo(1), "@generic only");
 		}
 

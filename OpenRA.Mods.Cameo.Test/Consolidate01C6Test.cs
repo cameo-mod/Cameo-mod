@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class Consolidate01C6Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		const string LogicDir = "mods/CA/Traits/BotModules/BotModuleLogic/";
 		const string CycleFile = LogicDir + "BaseBuilderQueueManagerCA.Pipeline01Cycle.cs";

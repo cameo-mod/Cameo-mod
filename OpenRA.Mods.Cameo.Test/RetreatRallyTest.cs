@@ -42,7 +42,7 @@ namespace OpenRA.Mods.Cameo.Test
 			bool breaker = false, bool self = false, bool other = false) =>
 			new(owner, id, ally, idle, request, need, value, strength, d, retreating, rallying, marked, cooling, black, breaker, self, other);
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string Manager() => Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.RetreatRally.cs");
 

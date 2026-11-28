@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class YardRamp01Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		// Illustrative fixture only: NOT an approved difficulty table (the design: values need designer/Opus approval).
 		static readonly string[] Table = { "0:easiest:1", "6000:easy:2", "12000:hard:3", "24000:brutal:4" };

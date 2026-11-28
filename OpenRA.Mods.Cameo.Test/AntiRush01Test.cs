@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class AntiRush01Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		[TestCase(-1, 2)]
 		[TestCase(500, 2)]

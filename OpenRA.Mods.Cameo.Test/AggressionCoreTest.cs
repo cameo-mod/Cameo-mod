@@ -31,7 +31,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class AggressionCoreTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+		static string Source(string file) => SourcePins.Read(file);
 
 		static string GroundStates() => Source("mods/CA/Traits/BotModules/Squads/States/GroundStatesCA.cs");
 

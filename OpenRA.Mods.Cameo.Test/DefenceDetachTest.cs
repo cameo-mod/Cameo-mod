@@ -14,7 +14,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		static DetachCandidate U(uint id, int value, long distSq, bool atHome = true) => new(id, value, distSq, atHome);
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string Wiring() => Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.AggTeam.cs");
 

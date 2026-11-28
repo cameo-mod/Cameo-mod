@@ -23,7 +23,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const string Dir = "mods/CA/Traits/BotModules/BotModuleLogic/";
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		[Test]
 		public void NeutralFactorsGiveThePriorExactly()
@@ -73,7 +73,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(AblationSpec.RegistryIds(), Does.Contain(AblationIds.EarlyDefLearn));
 
-			var yaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging", "ai.yaml")).Replace("\r\n", "\n");
+			var yaml = SourcePins.Read("packaging", "ai.yaml").Replace("\r\n", "\n");
 			Assert.That(yaml, Does.Contain("\t\tEarlyDefLearn: true\n\t\tEarlyDefCountMax: 4\n"));
 		}
 	}

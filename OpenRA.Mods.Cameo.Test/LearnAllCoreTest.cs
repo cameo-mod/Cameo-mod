@@ -371,12 +371,12 @@ namespace OpenRA.Mods.Cameo.Test
 			// The pure core has no world, file or clock access; the step / trainer / snapshot writer live only in OpenRA.Mods.Cameo.Dev (built with CameoDevLogging=true).
 			foreach (var file in new[] { "LearnAllMath.cs", "LearnAllSnapshot.cs", "LearnAllBotModule.cs" })
 			{
-				var code = System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/LearnAll", file)).Replace("\r\n", "\n");
+				var code = SourcePins.Read("mods/Cameo/Traits/BotModules/LearnAll", file).Replace("\r\n", "\n");
 				foreach (var banned in new[] { "LearnAllStep", "LearnAllTrainer", "ApplyGame", "Rate =", "MaxLogStep", "Math.Exp", "Write(", "Clear()", "DateTime", "Random" })
 					Assert.That(code, Does.Not.Contain(banned), file + " must not contain " + banned);
 			}
 
-			var math = System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/LearnAll/LearnAllMath.cs"));
+			var math = SourcePins.Read("mods/Cameo/Traits/BotModules/LearnAll/LearnAllMath.cs");
 			Assert.That(math, Does.Not.Contain("System.IO"));
 		}
 	}

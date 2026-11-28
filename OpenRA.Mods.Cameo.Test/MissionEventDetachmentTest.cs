@@ -17,7 +17,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void OracleSourceIsPinned()
 		{
-			var path = Path.Combine(AppContext.BaseDirectory, "source", "MissionBuildLineOracle.cs");
+			var path = SourcePins.Resolve("MissionBuildLineOracle.cs");
 			Assert.That(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),
 				Is.EqualTo("80CF4C3D585722FE7A0ADF0144DC9FE750C59E35D7BE2DF1D5122775C237C4CD"));
 		}
@@ -127,7 +127,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void ResidentWriteStepsPrecedeTheEnabledGuard()
 		{
-			var path = Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModules", "BotMissionLog.cs");
+			var path = SourcePins.Resolve("mods", "CA", "Traits", "BotModules", "BotMissionLog.cs");
 			var source = File.ReadAllText(path);
 			var start = source.IndexOf("public static void Write(BotMissionRecord record)", StringComparison.Ordinal);
 			Assert.That(start, Is.GreaterThanOrEqualTo(0));

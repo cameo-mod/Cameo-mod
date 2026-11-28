@@ -18,7 +18,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const string SourcePath = "mods/CA/Traits/BotModules/Squads/States/StateBaseCA.cs";
 
-		static string Source => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", SourcePath)).Replace("\r\n", "\n");
+		static string Source => SourcePins.Read(SourcePath).Replace("\r\n", "\n");
 
 		[Test]
 		public void CombatantFilterPreservesWorldCandidateOrderAndVisitsEachCandidateOnce()

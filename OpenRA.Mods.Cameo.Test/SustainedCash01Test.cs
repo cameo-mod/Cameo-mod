@@ -21,7 +21,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class SustainedCash01Test
 	{
-		static string Queue() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs")).Replace("\r\n", "\n");
+		static string Queue() => SourcePins.Read("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs").Replace("\r\n", "\n");
 
 		[Test]
 		public void TheTimerBecomesActiveAfterTheHoldOfAnUnbrokenRun()

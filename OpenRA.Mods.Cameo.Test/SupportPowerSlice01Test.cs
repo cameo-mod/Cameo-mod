@@ -25,9 +25,8 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class SupportPowerSlice01Test
 	{
-		static string SourceDir => Path.Combine(AppContext.BaseDirectory, "source");
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(SourceDir, file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		// The engine's loop (SupportPowerBotASModule.FindAttackLocationToSupportPower), written out as the reference.
 		static (bool Found, int Index, int Score) Engine(IReadOnlyList<int> scores, int minimum)

@@ -23,7 +23,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class FogMinelayerTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		// Whitespace runs collapse to one space so the pins do not depend on indentation or line breaks.
 		static string Module() => System.Text.RegularExpressions.Regex.Replace(Source("mods/Cameo/Traits/BotModules/ObservedMinelayerBotModule.cs"), @"\s+", " ");

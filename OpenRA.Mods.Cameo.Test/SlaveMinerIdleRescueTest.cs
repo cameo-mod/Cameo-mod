@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Cameo.Test
 			return SlaveIdleRescue.Decide(isIdle, isInWorld, isDead, sameOwner, isFreed, harvesterEnabled, isFull);
 		}
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+		static string Source(string file) => SourcePins.Read(file);
 
 		[Test]
 		public void IdleEmptySlaveGoesBackToHarvesting()

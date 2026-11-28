@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class EngtOrdersTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		// Code only: whole-line // comments and trailing // comments are dropped (the module explains itself in comments that name the banned calls).
 		static string Code(string text) => string.Join("\n", text.Split('\n').Select(line =>

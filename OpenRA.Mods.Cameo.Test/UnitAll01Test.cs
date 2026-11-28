@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class UnitAll01Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static readonly string[] Names = ["a_rifle", "b_rocket", "c_jeep", "d_tank", "e_mammoth", "f_duelist", "g_artillery", "h_orca"];
 		static readonly int[] Fractions = [40, 30, 20, 15, 1, 1, 5, 0];
@@ -180,9 +180,8 @@ namespace OpenRA.Mods.Cameo.Test
 					Assert.That(int.Parse(limit.Value.Value), Is.GreaterThanOrEqualTo(1), limit.Key);
 
 			// the content-pack fragments add rows to the same module: the merged table is what the roll reads
-			var packs = Path.Combine(AppContext.BaseDirectory, "source", "packs");
 			var checkedPacks = 0;
-			foreach (var file in Directory.GetFiles(packs, "ai.yaml", SearchOption.AllDirectories))
+			foreach (var file in SourcePins.Files("packs", "ai.yaml", true))
 			{
 				var rows = MiniYaml.FromString(File.ReadAllText(file), file).FirstOrDefault(n => n.Key == "Player")?.Value.Nodes
 					.FirstOrDefault(n => n.Key == "UnitBuilderBotModuleCA@generic")?.Value.Nodes

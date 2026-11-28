@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class SlaveMinerUnboundIdleTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+		static string Source(string file) => SourcePins.Read(file);
 
 		static string Section(string text, string from, string to)
 		{
@@ -184,8 +184,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(pair, Does.Contain("new MoveToDock("));
 			Assert.That(pair, Does.Contain("new FindAndDeliverResources(self)"));
 
-			var root = Path.Combine(AppContext.BaseDirectory, "source", "mods");
-			var files = Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories);
+			var files = SourcePins.Files("mods", "*.cs", true);
 			Assert.That(files, Is.Not.Empty, "mod sources must be copied next to the test DLL");
 
 			var sites = files

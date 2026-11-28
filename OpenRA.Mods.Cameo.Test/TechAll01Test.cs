@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class TechAll01Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static System.Collections.Immutable.ImmutableArray<MiniYamlNode> Player() => MiniYaml.FromString(Source("packaging/ai.yaml"), "ai").Single(n => n.Key == "Player").Value.Nodes;
 
@@ -82,9 +82,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void NoPackSetsAScalarOnASharedTrait()
 		{
 			// A pack may add dictionary rows (they union); a scalar or list line at trait-key level is last-writer-wins across packs.
-			var root = Path.Combine(AppContext.BaseDirectory, "source", "packs");
-			Assert.That(Directory.Exists(root), Is.True);
-			var files = Directory.GetFiles(root, "ai.yaml", SearchOption.AllDirectories);
+			var files = SourcePins.Files("packs", "ai.yaml", true);
 			Assert.That(files.Length, Is.GreaterThan(20));
 			var scalar = new Regex(@"^\t\t[A-Za-z][A-Za-z0-9_]*: *[^ #\r\n]", RegexOptions.Multiline);
 			foreach (var file in files)

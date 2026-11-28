@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const string Unit = "mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs";
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string RollBody(string u)
 		{

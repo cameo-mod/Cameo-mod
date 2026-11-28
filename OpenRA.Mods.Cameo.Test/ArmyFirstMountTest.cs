@@ -28,7 +28,7 @@ namespace OpenRA.Mods.Cameo.Test
 		static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
 			"tools", "tests", "fixtures", name)).Replace("\r\n", "\n");
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string WithoutDevRegions(string text) => Regex.Replace(text, @"#if CAMEO_DEV_LOGGING.*?#endif", string.Empty, RegexOptions.Singleline);
 

@@ -226,7 +226,7 @@ namespace OpenRA.Mods.Cameo.Test
 		// ---- source pins (R2/R3): the wiring cannot drift from the reviewed shape ----
 
 		static string Source(string file) =>
-			File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+			SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string Builder() => Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 

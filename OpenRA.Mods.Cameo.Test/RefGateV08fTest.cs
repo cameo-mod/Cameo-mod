@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class RefGateV08fTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		const string Planner = "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs";
 

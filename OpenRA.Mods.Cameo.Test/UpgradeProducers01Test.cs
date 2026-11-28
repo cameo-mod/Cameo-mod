@@ -21,7 +21,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class UpgradeProducers01Test
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		[TestCase("td_gdi_communicationscenter")]
 		[TestCase("td_gdi_advancedcommunicationscenter")]

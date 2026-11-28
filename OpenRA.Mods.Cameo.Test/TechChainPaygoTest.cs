@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const string PipelineFile = "mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs";
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static MiniYamlNode PlayerNode(string key) =>
 			MiniYaml.FromString(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", "mcv_deploy_ai.yaml")).Replace("\r\n", "\n"), "ai")
@@ -106,7 +106,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(AblationIds.BbTechChainPaygo, Is.EqualTo("bb_techchain_paygo"));
 			Assert.That(AblationSpec.RegistryIds(), Does.Contain(AblationIds.BbTechChainPaygo));
 
-			var packs = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "source", "packs"), "ai.yaml", SearchOption.AllDirectories);
+			var packs = SourcePins.Files("packs", "ai.yaml", true);
 			Assert.That(packs, Is.Not.Empty);
 			foreach (var pack in packs)
 				Assert.That(File.ReadAllText(pack), Does.Not.Contain("BbTechChainPaygo"), pack);

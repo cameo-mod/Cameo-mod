@@ -21,7 +21,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const string Dir = "mods/CA/Traits/BotModules/BotModuleLogic/";
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		// The formulas as they stood in BaseBuilderQueueManagerCA before P4 (QM.cs:926-933 and :1912-1917).
 		static int OldRequired(int min, int max, int increment, int threshold, int buildings, bool capOn, int cap, int milli)

@@ -18,7 +18,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class BaseBuilderRuleMetadataSnapshotTest
 	{
-		static string Source(string path) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", path)).Replace("\r\n", "\n");
+		static string Source(string path) => SourcePins.Read(path).Replace("\r\n", "\n");
 
 		[Test]
 		public void BothRuleMapsUseOneLazySnapshot()

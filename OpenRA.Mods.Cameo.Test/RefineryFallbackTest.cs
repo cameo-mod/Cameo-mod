@@ -326,7 +326,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ThePlannerAddsTheSweepBoundToEveryTerminalTierPoll()
 		{
 			// V08F item 9: the bound no longer waits for the REFSCAN deadline phase (terminalSweep).
-			var p = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"));
+			var p = SourcePins.Read("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			Assert.That(p, Does.Contain("var terminal = scan.Tier >= Info.RefineryFallbackTierMaxDist;\n\t\t\tif (terminal)\n\t\t\t\tbudget += FallbackSweepBound();"));
 			Assert.That(p, Does.Not.Contain("terminalSweep && scan.Tier"));
 		}
@@ -372,7 +372,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheRelaxedPickIsBoundedPerStep()
 		{
 			// The relaxed best is one slot updated per candidate: no loop over a relaxed list inside a charged step.
-			var scan = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/RefineryFallbackScan.cs"));
+			var scan = SourcePins.Read("mods/Cameo/Traits/BotModules/RefineryFallbackScan.cs");
 			Assert.That(scan, Does.Not.Contain("relaxedPicks"));
 			Assert.That(scan, Does.Contain("relaxedBest = (pick, pickRank);"));
 			Assert.That(scan, Does.Contain("if (relaxedBest is { } best && TerminalTier)"));

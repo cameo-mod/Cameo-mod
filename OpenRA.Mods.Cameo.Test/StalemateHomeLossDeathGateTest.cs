@@ -75,7 +75,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(state.StepHomeProductionLoss(75, Live((1, 10, 10, true)), Start, 750, true), Is.True, "home barracks");
 		}
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+		static string Source(string file) => SourcePins.Read(file);
 
 		[Test]
 		public void SwitchOnHomeSetIsBuildingOnlyAndTheCallPassesTheDeathDelta()

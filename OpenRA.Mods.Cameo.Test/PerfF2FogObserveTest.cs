@@ -28,7 +28,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class PerfF2FogObserveTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static MasterAiBotModuleInfo Info(bool cache = true)
 		{

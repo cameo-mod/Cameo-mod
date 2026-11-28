@@ -26,9 +26,8 @@ namespace OpenRA.Mods.Cameo.Test
 		const string Unit = Bots + "UnitBuilderBotModuleCA.cs";
 		const string Planner = "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs";
 
-		static string SourceDir => Path.Combine(AppContext.BaseDirectory, "source");
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(SourceDir, file)).Replace("\r\n", "\n");
+		static string Source(string file) => SourcePins.Read(file).Replace("\r\n", "\n");
 
 		static string ReleaseView(string source) => Regex.Replace(source, @"#if CAMEO_DEV_LOGGING\n.*?#endif\n", "", RegexOptions.Singleline);
 
@@ -44,7 +43,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void NoUnitBuilderPartialReadsTheCostLive()
 		{
-			var parts = Directory.GetFiles(Path.Combine(SourceDir, Bots), "UnitBuilderBotModuleCA*.cs");
+			var parts = SourcePins.Files(Bots, "UnitBuilderBotModuleCA*.cs", false);
 			Assert.That(parts.Length, Is.GreaterThan(3), "the partials are packaged");
 			Assert.That(parts.Select(Path.GetFileName), Does.Contain("UnitBuilderBotModuleCA.CoreFocus.cs"));
 			foreach (var p in parts)

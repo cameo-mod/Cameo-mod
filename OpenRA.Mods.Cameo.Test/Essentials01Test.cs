@@ -21,7 +21,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class Essentials01Test
 	{
-		static string Queue() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs")).Replace("\r\n", "\n");
+		static string Queue() => SourcePins.Read("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs").Replace("\r\n", "\n");
 
 		// bank 1000 under a line of 3500; flags: firstCopy, techChain, refinery, powerWhileShort, passiveIncome, plannerOrDemand
 		static bool Low(bool first = false, bool tech = false, bool refinery = false, bool power = false, bool passive = false, bool demand = false) =>
