@@ -65,6 +65,24 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ALimitReachedItemIsNotRechosenOnEachPassUntilItsCountFalls()
+		{
+			// "a" carries the higher weight, so the plain choice picks it; at its limit it must be skipped every pass.
+			var items = new List<UpgradeServiceCA.Candidate> { new("a", 0, 5), new("b", 0, 1) };
+			var excluded = new HashSet<string>();
+			var count = new Dictionary<string, int> { ["a"] = 1, ["b"] = 0 };
+			int Limit(string n) => n == "a" ? 1 : 0;
+			int Count(string n) => count[n];
+
+			Assert.That(UpgradeServiceCA.Choose(items, excluded, false), Is.EqualTo(0), "without the gate the limit-reached item wins");
+			for (var pass = 0; pass < 3; pass++)
+				Assert.That(UpgradeServiceCA.ChooseBelowLimit(items, excluded, false, Limit, Count), Is.EqualTo(1), "pass " + pass + ": the at-limit item is not chosen");
+
+			count["a"] = 0;
+			Assert.That(UpgradeServiceCA.ChooseBelowLimit(items, excluded, false, Limit, Count), Is.EqualTo(0), "re-offered once its count falls below the limit");
+		}
+
+		[Test]
 		public void TheLimitTestUsesTheSameBuildableInfoTheEngineResolvesOrdersWith()
 		{
 			var src = Unit();

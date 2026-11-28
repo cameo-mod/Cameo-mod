@@ -34,11 +34,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			"False = the module starts no plugs (ablation row pq_addon_service).")]
 		public readonly bool AddonService = true;
 
-		[Desc("ZERG-SPAM-01: after a plug order is silently refused (no queue item appears), wait this many ticks before retrying.",
+		[Desc("ZERG-SPAM-01 INTERIM DEV knob, NOT learned (follow-up ZERG-LEARN-01: learn it, prior 25, clamp [24, 1500], 4-value rule). After a plug order is silently refused (no queue item appears), wait this many ticks before retrying.",
 			"Doubles with each consecutive refusal, up to RetryBackoffCapTicks.")]
 		public readonly int RetryBackoffTicks = 25;
 
-		[Desc("ZERG-SPAM-01: cap for the refusal retry backoff, in ticks.")]
+		[Desc("ZERG-SPAM-01 INTERIM DEV knob, NOT learned (ZERG-LEARN-01): cap for the refusal retry backoff, in ticks.")]
 		public readonly int RetryBackoffCapTicks = 1500;
 
 		public override object Create(ActorInitializer init) { return new PlugSpawnerBotModuleCA(init.Self, this); }

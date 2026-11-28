@@ -51,6 +51,27 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>UQ-02 BuildLimit gap: an item whose BuildLimit is reached is refused silently by ProductionQueue.ResolveOrder, so it must not be offered.</summary>
 		public static bool AtBuildLimit(int buildLimit, int count) => buildLimit > 0 && count >= buildLimit;
 
+		/// <summary>
+		/// UQ-02: Choose over the items that are not at their BuildLimit. An at-limit item is dropped before the choice, so a
+		/// pass never picks it. Returns the index into <paramref name="items"/>, or -1. limitOf is the BuildLimit (0 = none), countOf the owned + queued + reserved count.
+		/// </summary>
+		public static int ChooseBelowLimit(IReadOnlyList<Candidate> items, ISet<string> excluded, bool paused, Func<string, int> limitOf, Func<string, int> countOf, int tieSeed = 0)
+		{
+			var kept = new List<Candidate>(items.Count);
+			var index = new List<int>(items.Count);
+			for (var i = 0; i < items.Count; i++)
+			{
+				if (AtBuildLimit(limitOf(items[i].Name), countOf(items[i].Name)))
+					continue;
+
+				kept.Add(items[i]);
+				index.Add(i);
+			}
+
+			var k = Choose(kept, excluded, paused, tieSeed);
+			return k < 0 ? -1 : index[k];
+		}
+
 		static bool Better(Candidate a, Candidate b, int tieSeed)
 		{
 			// oldest-available first, free or paid; free only breaks a tie in Since
