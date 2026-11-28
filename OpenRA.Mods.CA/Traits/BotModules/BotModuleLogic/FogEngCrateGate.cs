@@ -39,6 +39,9 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool RememberedAlive(OpenRA.Player player, Actor actor) =>
 			player.FrozenActorLayer?.FromID(actor.ActorID) is { IsValid: true };
 
+		/// <summary>FOG-REMEMBER-FIX-01: a frozen record counts as an observation only when valid, shown now (no footprint cell in view), not Hidden and not Shrouded.</summary>
+		public static bool RecordUsable(bool isValid, bool visible, bool hidden, bool shrouded) => isValid && visible && !hidden && !shrouded;
+
 		/// <summary>Seen now, or remembered in the frozen layer.</summary>
 		public static bool Admits(OpenRA.Player player, Actor actor) =>
 			Admits(actor.CanBeViewedByPlayer(player), Remembered(player, actor));

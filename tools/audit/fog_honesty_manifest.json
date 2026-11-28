@@ -45,7 +45,7 @@
   "OpenRA.Mods.Cameo/Traits/BotModules/CratePickupBotModule.cs": 8,
   "OpenRA.Mods.Cameo/Traits/BotModules/DeployBotModule.cs": 4,
   "OpenRA.Mods.Cameo/Traits/BotModules/EngagementLogBotModule.cs": 4,
-  "OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.cs": 17,
+  "OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.cs": 18,
   "OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvSafe.cs": 5,
   "OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.RefDemand.cs": 1,
   "OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.SlowCall.cs": 1,

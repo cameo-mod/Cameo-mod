@@ -886,6 +886,82 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return captor.CanTarget(targetCapture);
 		}
 
+		// FOG-REMEMBER-FIX-01: the capture planner's enemy scans read observed data only. FOG-REMEMBER-01 (Read, Judge) judges ONE actor it already holds; a scan also
+		// SELECTS actors, and the old selection read each live actor's position and Info before any fog test (an unseen defender crossing the radius changed the sum
+		// without a sighting; an unseen target's live position was the scan origin). With the row fog_remember on, an actor in view is read live and everything else
+		// only through its frozen record. Row off = the old statements, in the Live twins.
+		readonly struct ObservedActor
+		{
+			public readonly WPos Position;
+			public readonly ActorInfo Info;
+			public readonly Actor Live; // null = a remembered record
+
+			public ObservedActor(WPos position, ActorInfo info, Actor live)
+			{
+				Position = position;
+				Info = info;
+				Live = live;
+			}
+		}
+
+		readonly List<ObservedActor> observedScratch = [];
+
+		// A record is an observation only when valid, shown now (no footprint cell in view), and neither Hidden nor Shrouded. FrozenActorsInCircle checks none of the last two.
+		static bool RememberedUsable(FrozenActor fa) => FogEngCrateGate.RecordUsable(fa.IsValid, fa.Visible, fa.Hidden, fa.Shrouded);
+
+		// Where a scan around `target` is centred. The branch comes BEFORE any position read: an unseen target's live CenterPosition is never evaluated. null = no usable evidence.
+		WPos? ObservedOrigin(Actor target)
+		{
+			if (target.CanBeViewedByPlayer(player))
+				return target.CenterPosition;
+
+			var fa = player.FrozenActorLayer?.FromID(target.ActorID);
+			return fa != null && RememberedUsable(fa) ? fa.CenterPosition : null;
+		}
+
+		// A record whose real actor is alive and in view is counted by the live pass; the rest are remembered.
+		bool ViewedNow(FrozenActor fa) => fa.Actor is { } a && a.CanBeViewedByPlayer(player);
+
+		// Every ENEMY actor the bot has observed within the avoidance radius of origin: seen now (live reads sanctioned: the visibility test comes before the Info,
+		// owner and alive reads) plus the records of what is not in view. armedOnly mirrors the site's old prefilter. Consume the list before the next call (shared scratch).
+		List<ObservedActor> ObservedEnemies(WPos origin, bool armedOnly)
+		{
+			observedScratch.Clear();
+			foreach (var a in world.FindActorsInCircle(origin, Info.EnemyAvoidanceRadius))
+				if (a.CanBeViewedByPlayer(player) && (!armedOnly || a.Info.HasTraitInfo<AttackBaseInfo>())
+						&& !a.IsDead && a.IsInWorld && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy)
+					observedScratch.Add(new ObservedActor(a.CenterPosition, a.Info, a));
+
+			var frozen = player.FrozenActorLayer;
+			if (frozen != null)
+				foreach (var fa in frozen.FrozenActorsInCircle(world, origin, Info.EnemyAvoidanceRadius, true))
+					if (RememberedUsable(fa) && !ViewedNow(fa) && (!armedOnly || fa.Info.HasTraitInfo<AttackBaseInfo>())
+							&& player.RelationshipWith(fa.Owner) == PlayerRelationship.Enemy)
+						observedScratch.Add(new ObservedActor(fa.CenterPosition, fa.Info, null));
+
+			return observedScratch;
+		}
+
+		// false = no usable evidence about the target's surroundings. NOT a verified zero: the callers must not read it as "undefended".
+		bool TryDefenceValue(Actor target, out int value)
+		{
+			value = 0;
+			if (!RememberOn)
+			{
+				value = LiveDefenceValue(target);
+				return true;
+			}
+
+			var origin = ObservedOrigin(target);
+			if (origin == null)
+				return false;
+
+			foreach (var d in ObservedEnemies(origin.Value, true))
+				value += d.Live != null ? CostOf(d.Live) : CostOfInfo(d.Info);
+
+			return true;
+		}
+
 		int GuardingEnemies(Actor capturer, Actor target) =>
 			world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
 				.Count(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
@@ -1820,20 +1896,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		static int CostOf(Actor a) => a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 
+		// FOG-REMEMBER-FIX-01: the cost of a remembered record, from its static type data (a new name, so .Sum(CostOf) in the live twins stays unambiguous).
+		static int CostOfInfo(ActorInfo i) => i.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+
 		// DESIGN §19.5: the engineer owner is omniscient as a whole (maintainer 2026-09-30) — these scans see through fog.
 		// FOG-REMEMBER-01: the defenders are read through Read, like GuardingEnemies. Row off = the live owner and dead flag, exactly as before;
 		// row on = an unseen defender counts only through its frozen record.
-		int DefenceValue(Actor target) =>
+		// FOG-REMEMBER-FIX-01: the row-off statement, verbatim (fog_remember off, or fog_engcrate alone): the live scan with the owner read through Read.
+		int LiveDefenceValue(Actor target) =>
 			world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
 				.Where(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Read(u, out var judged)
 					&& player.RelationshipWith(judged) == PlayerRelationship.Enemy)
 				.Sum(CostOf);
 
-		int OwnArmedValueNear(Actor target) =>
-			world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
+		// Our own armed mobile value around the target. Row on: an unseen target is scanned around its recorded position, never its live one (the conditional is lazy);
+		// no usable evidence = 0 own value, which reads "not ready", the safe side.
+		int OwnArmedValueNear(Actor target)
+		{
+			WPos? origin = RememberOn ? ObservedOrigin(target) : target.CenterPosition;
+			if (origin == null)
+				return 0;
+
+			return world.FindActorsInCircle(origin.Value, Info.EnemyAvoidanceRadius)
 				.Where(u => !u.IsDead && u.IsInWorld && u.Owner == player && u.Info.HasTraitInfo<AttackBaseInfo>()
 					&& !u.Info.HasTraitInfo<BuildingInfo>())
 				.Sum(CostOf);
+		}
 
 		/// <summary>
 		/// Maintainer 2026-09-30: escorts are ONLY for tech buildings (neutral, or a PriorityCapturableActorTypes
@@ -1855,7 +1943,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.EscortDefendedCaptures || !EscortEligible(target))
 				return false;
 
-			var defence = DefenceValue(target);
+			if (!TryDefenceValue(target, out var defence))
+				return true; // no usable evidence about the target's surroundings: never send an unescorted engineer
+
 			if (defence <= 0)
 				return false;
 
@@ -1877,7 +1967,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!EscortEligible(t))
 					continue;
 
-				var defence = DefenceValue(t);
+				if (!TryDefenceValue(t, out var defence))
+					continue; // no usable evidence: no escort is opened on it
+
 				if (defence <= 0)
 					continue;
 
