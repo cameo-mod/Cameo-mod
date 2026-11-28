@@ -630,6 +630,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool BuildOwnTopologyWithTiming(string reason)
 		{
+#if CAMEO_DEV_LOGGING
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			var built = BuildOwnTopology();
 			var elapsedMs = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0
@@ -637,6 +638,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			CAAIUtils.BotDebug("[TACTICAL-MAP-REBUILD] player={0} locomotor={1} reason={2} built={3} duration={4:0.000} ms",
 				player.ClientIndex, locomotor?.Info.Name ?? "none", reason, built, elapsedMs);
 			return built;
+#else
+			return BuildOwnTopology();
+#endif
 		}
 
 		// The heavy terrain scan (shared by all bots via Publish): fills passability, abstractDomains, nodeCells,
