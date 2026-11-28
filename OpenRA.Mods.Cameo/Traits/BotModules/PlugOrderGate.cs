@@ -25,13 +25,15 @@ namespace OpenRA.Mods.Cameo.Traits
 	// Pure seam: no World, no Actor, so the state machine is unit-testable.
 	internal sealed class PlugOrderGate
 	{
-		// An order is applied during the next world tick; judge a silent refusal only after this many ticks.
-		internal const int SettleTicks = 2;
+		// The order can reach the queue late under load: BaseBuilderQueueEvalCA.MaxInFlightTicks = 24 is the
+		// repo's own in-flight window. A silent refusal is judged only after this many ticks.
+		internal const int SettleTicks = 24;
 
 		sealed class Slot
 		{
 			internal int IssuedTick = -1; // -1 = no order outstanding
 			internal bool Seen;           // the item was observed in a queue since the order was issued
+			internal bool Queued;         // an item is in a queue with no outstanding order (a late accept)
 			internal int Refusals;        // consecutive silent refusals
 			internal int NextTick;        // earliest tick for the next order
 		}
@@ -59,13 +61,26 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (slot.Seen && !pending)
 					Finish(slot, tick, refused: false); // accepted, then left the queue: done or evicted
 				else if (!slot.Seen && tick >= slot.IssuedTick + SettleTicks)
-					Finish(slot, tick, refused: true); // never reached a queue: silently refused
+					Finish(slot, tick, refused: true); // never reached a queue within the settle window: refused
 				else
 					return false; // outstanding
 			}
 
 			if (pending)
+			{
+				// An item in a queue with no outstanding order. If an earlier order was judged refused, this is a
+				// late accept: it was not a refusal, so the refusal count starts over.
+				slot.Queued = true;
+				slot.Refusals = 0;
 				return false;
+			}
+
+			if (slot.Queued)
+			{
+				// The late-accepted item has left the queue: done, so wait one base backoff.
+				slot.Queued = false;
+				slot.NextTick = tick + backoffTicks;
+			}
 
 			return tick >= slot.NextTick;
 		}

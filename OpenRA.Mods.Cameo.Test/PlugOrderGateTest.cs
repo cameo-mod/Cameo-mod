@@ -94,13 +94,34 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// Refused: the item never reaches a queue. Old behaviour re-ordered on every tick (60 in 60 ticks).
 			var result = Run(accept: false, ticks: 60);
-			Assert.That(result.Orders, Is.EqualTo(2), "orders at tick 0 and after the first backoff at tick 27");
+			Assert.That(result.Orders, Is.EqualTo(2), "orders at tick 0 and after the first backoff at tick 49");
+		}
+
+		[Test]
+		public void ALateAcceptResetsTheRefusalBackoff()
+		{
+			// Judged refused at tick 24 (no item yet), then the item appears at tick 30: a late accept, not a refusal.
+			var gate = new PlugOrderGate(Base, Cap);
+			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
+			gate.Issued(Lair, 0);
+			Assert.That(gate.MayIssue(Lair, 24, pending: false), Is.False, "refusal judged, backoff 25");
+			Assert.That(gate.MayIssue(Lair, 30, pending: true), Is.False, "late accept observed");
+			Assert.That(gate.MayIssue(Lair, 129, pending: true), Is.False, "still in the queue");
+			Assert.That(gate.MayIssue(Lair, 130, pending: false), Is.False, "left the queue: done, base backoff");
+			Assert.That(gate.MayIssue(Lair, 154, pending: false), Is.False);
+			Assert.That(gate.MayIssue(Lair, 155, pending: false), Is.True);
+
+			// The next refusal starts at the first backoff (25), not a doubled one: the late accept reset the count.
+			gate.Issued(Lair, 155);
+			Assert.That(gate.MayIssue(Lair, 179, pending: false), Is.False, "second refusal judged, backoff 25");
+			Assert.That(gate.MayIssue(Lair, 203, pending: false), Is.False);
+			Assert.That(gate.MayIssue(Lair, 204, pending: false), Is.True, "not 179 + 50");
 		}
 
 		[Test]
 		public void RefusalsBackOffExponentiallyAndStayBounded()
 		{
-			// Orders at 0, 27, 79, 181, 383, 785; the next would be at 1587, beyond the window.
+			// Orders at 0, 49, 123, 247, 471, 895; the next would be at 1719, beyond the window.
 			var result = Run(accept: false, ticks: 1000);
 			Assert.That(result.Orders, Is.EqualTo(6));
 		}
