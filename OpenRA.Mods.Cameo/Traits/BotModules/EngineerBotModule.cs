@@ -910,6 +910,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		static bool RememberedUsable(FrozenActor fa) => FogEngCrateGate.RecordUsable(fa.IsValid, fa.Visible, fa.Hidden, fa.Shrouded);
 
 		// Where a scan around `target` is centred. The branch comes BEFORE any position read: an unseen target's live CenterPosition is never evaluated. null = no usable evidence.
+		// A Hidden or Shrouded record is no evidence either: while the escort check is active (EscortDefendedCaptures on and the target EscortEligible) the target stays blocked (BlockedByEscort true, ConsiderEscort skips it) until it is seen again, never guessed at; with the check off or the target not eligible BlockedByEscort stays false, as before.
 		WPos? ObservedOrigin(Actor target)
 		{
 			if (target.CanBeViewedByPlayer(player))
