@@ -48,6 +48,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>PROD-BUSY-02: whether the unit-production pause votes hold the paid items of a served queue type (a type served through pause is never held).</summary>
 		public static bool HeldByPause(bool pauseVoteUp, bool servedThroughPause) => pauseVoteUp && !servedThroughPause;
 
+		/// <summary>UQ-02 BuildLimit gap: an item whose BuildLimit is reached is refused silently by ProductionQueue.ResolveOrder, so it must not be offered.</summary>
+		public static bool AtBuildLimit(int buildLimit, int count) => buildLimit > 0 && count >= buildLimit;
+
 		static bool Better(Candidate a, Candidate b, int tieSeed)
 		{
 			// oldest-available first, free or paid; free only breaks a tie in Since

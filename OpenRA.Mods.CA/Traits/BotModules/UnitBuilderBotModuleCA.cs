@@ -1704,6 +1704,26 @@ namespace OpenRA.Mods.CA.Traits
 			AIUtils.BotDebug("AI: {0} decided to build {1}: yard and MCV are gone (mcv_rebuild_first).", player, bestItem.Name);
 		}
 
+		// UQ-02 BuildLimit gap: BuildableItems does not check BuildLimit, and ResolveOrder refuses an at-limit start silently (no item queued),
+		// so the same item was offered and refused on every service pass. Same count as ProductionQueue.BuildLimitCount (owned + queued + reserved).
+		bool UpgradeAtBuildLimit(ProductionQueue queue, ActorInfo item)
+		{
+			var bi = BuildableInfo.GetTraitForQueue(item, queue.Info.Type);
+			return bi != null && UpgradeServiceCA.AtBuildLimit(bi.BuildLimit, BuildLimitCountFor(item));
+		}
+
+		int BuildLimitCountFor(ActorInfo item)
+		{
+			var owned = world.ActorsHavingTrait<Buildable>().Count(a => a.Info.Name == item.Name && a.Owner == player);
+			var queued = world.ActorsWithTrait<ProductionQueue>()
+				.Where(q => q.Actor.Owner == player)
+				.Sum(q => q.Trait.AllQueued().Count(i => i.Item == item.Name));
+			var reserved = world.ActorsWithTrait<IBuildLimitReservations>()
+				.Where(r => r.Actor.Owner == player)
+				.Sum(r => r.Trait.ReservedCount(item));
+			return owned + queued + reserved;
+		}
+
 		void ServeUpgradeQueues(IBot bot)
 		{
 			var inProduction = new HashSet<string>(StringComparer.Ordinal);
@@ -1750,6 +1770,10 @@ namespace OpenRA.Mods.CA.Traits
 						foreach (var item in queue.BuildableItems())
 						{
 							if (!ShouldBuild(item.Name, true, queue.Info.Type))
+								continue;
+
+							// UQ-02 BuildLimit gap: an at-limit item is never offered (see UpgradeAtBuildLimit).
+							if (UpgradeAtBuildLimit(queue, item))
 								continue;
 
 							// the once-done registry: first sight of the type stamps its available tick; a completed type (or a member of a completed exclusive set) is not started again
