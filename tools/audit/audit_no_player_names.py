@@ -113,7 +113,7 @@ def scalar_ok(key,value):
     if key in {'home','cell','anchor_cell','target_cell','unit_cell','centroid','army_centroid','crawl_target','mcv_site','target','staging_cell'}: return value=='' or (isinstance(value,str) and CELL.fullmatch(value) is not None)
     if key in {'actor','type'}: return isinstance(value,str) and (value in vocabulary()[0] or value in {'recon','raid','secure','defend','capture','attack','retreat','garrison_contest','unknown'})
     if key=='outcome': return value in {'won','lost','undecided'}
-    if key=='stats_timeline_fields': return value=='tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues'
+    if key=='stats_timeline_fields': return value in {'tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues','tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues,idle_queues_net'}
     if key=='fingerprint': return isinstance(value,str) and re.fullmatch(r'[A-Fa-f0-9]{8,64}',value) is not None
     if key in TYPES['booleans']: return type(value) is bool
     if key in TYPES['numbers'] or key in {'double_owner','two_squads','held_by_disabled','dead_held','orphan'} or key.startswith(('base_','now_','seen_','target_')):

@@ -223,7 +223,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		void IBotUnitProductionObserver.CashLedgerObserved(OpenRA.Player owner, int tick, long bank, long unpaidUnit, long unpaidBase, long unpaidUpgrade, int unitReserve,
-			int buildingReserveS8, long over, int refusedAfford, int refusedReserve, int refusedDepth, long unpaidCacheDiff)
+			int buildingReserveS8, long over, int refusedAfford, int refusedReserve, int refusedDepth, long unpaidCacheDiff, long reserveRefusedUnpaid, int reserveRefusedLine)
 		{
 			ObserverRow(owner, "cash_ledger", b =>
 			{
@@ -238,6 +238,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				AiMatchLogWriter.AppendNumber(b, "refused_reserve", refusedReserve);
 				AiMatchLogWriter.AppendNumber(b, "refused_depth", refusedDepth);
 				AiMatchLogWriter.AppendNumber(b, "unpaid_cache_diff", unpaidCacheDiff);
+					AiMatchLogWriter.AppendNumber(b, "reserve_refused_unpaid", reserveRefusedUnpaid);
+					AiMatchLogWriter.AppendNumber(b, "reserve_refused_line", reserveRefusedLine);
 			});
 		}
 

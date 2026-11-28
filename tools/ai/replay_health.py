@@ -386,15 +386,18 @@ def analyze(situations, placements, matches, game_uid, player, *, live=False,
                                                        "deaths_cost": stats["deaths_cost"]})
         timeline = stats.get("stats_timeline", [])
         fields = "tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues"
+        # IDLE-TELEM-01: the DEV writer appends idle_queues_net; classic logs keep the 9-column form.
+        dev_fields = fields + ",idle_queues_net"
         if not isinstance(timeline, list) or len(timeline) > MAX_ROWS:
             raise EvidenceError("stats timeline must be a bounded list")
         if timeline:
-            if stats.get("stats_timeline_fields") != fields or not isinstance(timeline, list):
+            if stats.get("stats_timeline_fields") not in (fields, dev_fields) or not isinstance(timeline, list):
                 raise EvidenceError("unsupported stats timeline fields")
+            columns = stats["stats_timeline_fields"].split(",")
             previous_tick = -1
             previous_spent = 0
             for point in timeline:
-                if not isinstance(point, list) or len(point) != 9:
+                if not isinstance(point, list) or len(point) != len(columns):
                     raise EvidenceError("invalid stats timeline point")
                 for value in point:
                     integer(value)
@@ -404,7 +407,7 @@ def analyze(situations, placements, matches, game_uid, player, *, live=False,
                     raise EvidenceError("cumulative spending decreased")
                 previous_tick = point[0]
                 previous_spent = point[2]
-            report["metrics"]["economy_combat_timeline"] = [dict(zip(fields.split(","), p)) for p in timeline]
+            report["metrics"]["economy_combat_timeline"] = [dict(zip(columns, p)) for p in timeline]
             # A diagnosis request, not proof of a bug. Spend includes more than
             # non-power production; idle_queues is not a cumulative duration.
             left, bank_minima = 0, deque()

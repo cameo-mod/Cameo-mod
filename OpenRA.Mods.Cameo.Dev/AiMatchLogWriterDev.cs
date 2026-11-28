@@ -16,6 +16,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using OpenRA.Graphics;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -221,7 +222,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				{
 					world.WorldTick, resources?.Earned ?? 0, resources?.Spent ?? 0, stats?.ArmyValue ?? 0,
 					stats?.AssetsValue ?? 0, stats?.KillsCost ?? 0, stats?.DeathsCost ?? 0,
-					(resources?.Cash ?? 0) + (resources?.Resources ?? 0), IdleQueues(player)
+					(resources?.Cash ?? 0) + (resources?.Resources ?? 0), IdleQueues(player),
+						IdleQueuesNet(world, player, (resources?.Cash ?? 0) + (resources?.Resources ?? 0))
 				});
 			}
 		}
@@ -368,7 +370,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			builder.Append(']');
 		}
 
-		internal const string StatsTimelineFields = "tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues";
+		internal const string StatsTimelineFields = "tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues,idle_queues_net";
 
 		// Discipline telemetry (AI_DEEP_RESEARCH.md §13 item 1): player-level production queues that could build
 		// something but have nothing queued. Humans leave factories idle; a strong bot should not. Building-level
@@ -379,6 +381,30 @@ namespace OpenRA.Mods.Cameo.Traits
 			foreach (var q in player.PlayerActor.TraitsImplementing<ProductionQueue>())
 				if (q.Enabled && !q.AllQueued().Any() && q.BuildableItems().Any())
 					idle++;
+
+			return idle;
+		}
+
+		// IDLE-TELEM-01 (DEV only, Orchestrator ruling A): an idle queue counts here only when the spendable cash (the bank less every
+		// unpaid queued commitment, PROD-IDLE_PLAN_03 section 2.2) can afford the cheapest item the queue can build now. The cheapest
+		// item comes from the queue's current buildable list, so prerequisites are respected. idle_queues itself is unchanged.
+		static int IdleQueuesNet(World world, OpenRA.Player player, long bank)
+		{
+			var spendable = bank - SpendCommitmentsCA.UnpaidQueued(world, player);
+			var idle = 0;
+			foreach (var q in player.PlayerActor.TraitsImplementing<ProductionQueue>())
+			{
+				if (!q.Enabled || q.AllQueued().Any())
+					continue;
+
+				var buildable = q.BuildableItems().ToList();
+				if (buildable.Count == 0)
+					continue;
+
+				var cheapest = buildable.Min(a => a.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
+				if (spendable >= cheapest)
+					idle++;
+			}
 
 			return idle;
 		}

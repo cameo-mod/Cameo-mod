@@ -28,6 +28,8 @@ namespace OpenRA.Mods.CA.Traits
 		int cashRefusedAfford;
 		int cashRefusedReserve;
 		int cashRefusedDepth;
+		long reserveRefusedUnpaid = -1;
+		int reserveRefusedLine = -1;
 #endif
 
 		// The reason of a unit cash refusal, in the order the gate tests them.
@@ -44,6 +46,20 @@ namespace OpenRA.Mods.CA.Traits
 				cashRefusedReserve++;
 			else if (depthTested && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidLatched, cost))
 				cashRefusedDepth++;
+#endif
+		}
+
+		// IDLE-TELEM-01 (DEV only): the unpaid queued commitment and the unit reserve line of the latest unit reserve refusal in the row window.
+		[Conditional("CAMEO_DEV_LOGGING")]
+		void ReserveRefusedNote(ProducerServiceBatch batch, int cost, int line)
+		{
+#if CAMEO_DEV_LOGGING
+			var unpaid = UnpaidQueuedCost();
+			if (!CashLedger.UnitReserveAdmits(batch.BankLeft, unpaid, cost, line))
+			{
+				reserveRefusedUnpaid = unpaid;
+				reserveRefusedLine = line;
+			}
 #endif
 		}
 
@@ -84,9 +100,11 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var o in observers)
 				o.CashLedgerObserved(player, now, bank, unpaidUnit, unpaidBase, unpaidUpgrade, unitLine, buildingLine, over,
-					cashRefusedAfford, cashRefusedReserve, cashRefusedDepth, cacheDiff);
+					cashRefusedAfford, cashRefusedReserve, cashRefusedDepth, cacheDiff, reserveRefusedUnpaid, reserveRefusedLine);
 
 			cashRefusedAfford = cashRefusedReserve = cashRefusedDepth = 0;
+			reserveRefusedUnpaid = -1;
+			reserveRefusedLine = -1;
 #endif
 		}
 	}

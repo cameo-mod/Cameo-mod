@@ -2385,6 +2385,7 @@ namespace OpenRA.Mods.CA.Traits
 			var line = botLimits != null
 				? CashLedger.UnitReserve(botLimits.Info.ProductionCashReserve, BotPersonalityLeads.Lean(leadProviders, "steamroller"), UnitReserveExclOn)
 				: -1;
+			ReserveRefusedNote(batch, cost, line);
 			return CashLedger.UnitReserveAdmits(batch.BankLeft, UnpaidQueuedCost(), cost, line);
 		}
 
