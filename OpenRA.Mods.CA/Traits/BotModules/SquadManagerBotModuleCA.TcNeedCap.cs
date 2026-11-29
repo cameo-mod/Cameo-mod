@@ -135,6 +135,30 @@ namespace OpenRA.Mods.CA.Traits
 			return Math.Max(0, allot - committed);
 		}
 
+		/// <summary>A formed quiet squad may join the order whole: not capped, or its value less its largest unit is still under the seat's room.</summary>
+		bool NeedCapSquadFits(SquadCA s, TeamLeadOrder order)
+		{
+			var room = NeedCapRoom(order);
+			if (room == long.MaxValue)
+				return true;
+
+			long value = 0, largest = 0;
+			foreach (var u in s.Units)
+			{
+				var unit = UnitValue(u.Actor);
+				value += unit;
+				largest = Math.Max(largest, unit);
+			}
+
+			return NeedCapFits(value, largest, room);
+		}
+
+		/// <summary>
+		/// The one-unit bound for a whole group: there is room, and without its largest unit the group is under it. Every group the pool join forms
+		/// (<see cref="NeedCapCut"/>) passes, so a squad formed for the order is never sent back.
+		/// </summary>
+		internal static bool NeedCapFits(long value, long largestUnit, long room) => room > 0 && value - largestUnit < room;
+
 		/// <summary>
 		/// Takes the pool units beyond <paramref name="room"/> out of the pool for one join (the first units stay until their value reaches the room, so the
 		/// seat is over by at most one unit). Null = nothing held. <see cref="NeedCapGiveBack"/> puts them back right after the join.

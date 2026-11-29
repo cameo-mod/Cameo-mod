@@ -96,6 +96,35 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(SquadManagerBotModuleCA.NeedCapCut(4, i => values[i], 1), Is.EqualTo(1));
 		}
 
+		// Terra FIX_STATIC on f347ff6f: a formed quiet squad must not join whole when it is far above the seat's room.
+		[Test]
+		public void AFormedSquadJoinsOnlyInsideTheOneUnitBound()
+		{
+			Assert.That(SquadManagerBotModuleCA.NeedCapFits(10000, 500, 1), Is.False, "room 1, squad 10000: back to the pool");
+			Assert.That(SquadManagerBotModuleCA.NeedCapFits(120, 40, 100), Is.True, "three units of 40 against room 100: over by one unit");
+			Assert.That(SquadManagerBotModuleCA.NeedCapFits(160, 40, 100), Is.False, "four units: one too many");
+			Assert.That(SquadManagerBotModuleCA.NeedCapFits(40, 40, 0), Is.False, "no room");
+			Assert.That(SquadManagerBotModuleCA.NeedCapFits(40, 40, 1), Is.True, "a single unit always fits while there is room");
+
+			// Every group the pool join forms passes the squad test, whatever the unit values: no squad is formed and sent back.
+			long[] values = [90, 10, 300, 40, 40, 700, 5];
+			foreach (var room in new long[] { 1, 50, 100, 399, 400, 401, 1185, 5000 })
+			{
+				var cut = SquadManagerBotModuleCA.NeedCapCut(values.Length, i => values[i], room);
+				long value = 0, largest = 0;
+				for (var i = 0; i < cut; i++)
+				{
+					value += values[i];
+					largest = Math.Max(largest, values[i]);
+				}
+
+				Assert.That(SquadManagerBotModuleCA.NeedCapFits(value, largest, room), Is.True, "room " + room);
+			}
+
+			var pipeline = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.Pipeline02.cs");
+			Assert.That(pipeline, Does.Contain("if (order != null && !NeedCapSquadFits(s, order))\n\t\t\t{\n\t\t\t\tDiagnosticSquadEvent(s, \"team_hold\", \"need_cap\");\n\t\t\t\tDismissSquad(s);\n\t\t\t\treturn true;"));
+		}
+
 		[Test]
 		public void AllottedValueIsCountedInUnitsByTheAverageOfEachPool()
 		{
