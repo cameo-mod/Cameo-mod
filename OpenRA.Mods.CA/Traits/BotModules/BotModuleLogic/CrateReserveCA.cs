@@ -61,7 +61,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var k = Math.Max(1, nearestPerUnit);
 			var pairs = new List<(long D, int U, int T)>();
-			var near = new List<(long D, int T)>(k + 1);
+			var near = new List<(long D, int T)>(Math.Min(k, targets.Count) + 1);
 			for (var u = 0; u < units.Count; u++)
 			{
 				near.Clear();
