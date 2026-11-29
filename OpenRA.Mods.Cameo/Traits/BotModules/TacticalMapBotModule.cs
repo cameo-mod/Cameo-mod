@@ -350,10 +350,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// TACMAP-SPIKE-01 S1 (SpreadBuild): the fill in progress, one owner per world+locomotor, the per-tick bound and the prefilled flag.
 		static readonly ConditionalWeakTable<World, Dictionary<string, TacticalMapBotModule>> SpreadOwners = [];
 		SpreadFillRun spreadFill;
-		// Luna FIX (a): the bridge cells of the last successful build. A spread fill guards its snapshot against changes to these; until a
-		// build has recorded them (the first build) the fill is not used and the build stays synchronous.
-		bool watchKnown;
-		CPos[] watchLastBuilt = [];
+		// The bridge watch of the current spread fill: taken when the fill starts (BridgeCandidateCells). A change restarts the fill.
+		// The recuts (bridge change, fallback) stay synchronous in S1; the S2 slice covers them.
+		CPos[] fillWatch = [];
 		Dictionary<string, TacticalMapBotModule> spreadOwners;
 		int spreadTick = -1;
 		bool passabilityPrefilled;
@@ -598,8 +597,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			chokepoints.AddRange(sh.Chokepoints);
 			bridgeWatchCells.Clear();
 			bridgeWatchCells.AddRange(sh.BridgeWatchCells);
-			watchLastBuilt = bridgeWatchCells.ToArray();
-			watchKnown = true;
 			regions.Clear();
 			regions.AddRange(sh.Regions);
 			regionGateCorridors.Clear();
@@ -697,9 +694,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			spreadTick = world.WorldTick;
-				if (spreadFill == null && !watchKnown)
-					return BuildOwnTopologyWithTiming("initial"); // first build: no watched bridge cells yet, so the synchronous path (as master)
-			var key = locomotor.Info.Name;
+							var key = locomotor.Info.Name;
 			if (spreadFill == null)
 			{
 				spreadOwners = SpreadOwners.GetValue(world, _ => []);
@@ -712,8 +707,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				spreadOwners[key] = this;
 				passability = new CellLayer<bool>(world.Map);
+				fillWatch = BridgeCandidateCells();
 				spreadFill = new SpreadFillRun(new TopologyPassabilityCursor(world.Map.AllCells.ToList(), c => locomotor.MovementCostForCell(c) != short.MaxValue),
-						() => FoldBridgeSignature(watchLastBuilt));
+						() => FoldBridgeSignature(fillWatch));
 			}
 
 #if CAMEO_DEV_LOGGING
@@ -854,8 +850,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// the way a bridge falling does. Cameo has no destroyable-cliff trait, so only bridge cells are
 			// watched — if one is ever added, extend the watch here rather than adding a second mechanism.
 			lastBridgeSignature = CurrentBridgeSignature();
-				watchLastBuilt = bridgeWatchCells.ToArray();
-				watchKnown = true;
 
 			BuildRegions(domainNodeCount);
 			return true;
@@ -1420,6 +1414,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Finds bridges directly (terrain type "Bridge", bridge actor footprints, and MapEditorData-tagged
 		// bridge actors) and yields one cell per bridge.
+		// TACMAP-SPIKE-01 S1 (Orchestrator ruling): the bridge cells a spread fill guards. Taken at the start of each fill, from the same
+		// two sources as ScanBridgeCenters (terrain type Bridge, Bridge actor footprints); a superset of the chokepoint bridges.
+		CPos[] BridgeCandidateCells()
+		{
+			var cells = new HashSet<CPos>();
+			foreach (var c in world.Map.AllCells)
+				if (world.Map.GetTerrainInfo(c).Type == "Bridge")
+					cells.Add(c);
+
+			foreach (var b in world.ActorsWithTrait<Bridge>())
+			{
+				var bi = b.Actor.Info.TraitInfoOrDefault<BuildingInfo>();
+				if (bi == null)
+					continue;
+
+				foreach (var cell in bi.Tiles(b.Actor.Location))
+					cells.Add(cell);
+			}
+
+			return cells.ToArray();
+		}
+
 		IEnumerable<CPos> ScanBridgeCenters()
 		{
 			var bridgeCells = new HashSet<CPos>();
