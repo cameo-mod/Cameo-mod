@@ -1496,7 +1496,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					while (walk.Step())
 						yield return null;
 
-					var (bottom, top) = RampEndpoints(Centroid(walk.Members));
+					var centroid = new CentroidAccumulator(walk.Members);
+					while (centroid.Step())
+						yield return null;
+
+					var (bottom, top) = RampEndpoints(centroid.Result);
 					if (bottom != null)
 						endpoints.Add(bottom.Value);
 					if (top != null)
@@ -1593,7 +1597,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					while (walk.Step())
 						yield return null;
 
-					centers.Add(Centroid(walk.Members));
+					var centroid = new CentroidAccumulator(walk.Members);
+					while (centroid.Step())
+						yield return null;
+
+					centers.Add(centroid.Result);
 				}
 
 				yield return null;
@@ -1636,6 +1644,70 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				return queue.Count > 0;
+			}
+		}
+
+		// TACMAP-SPIKE-01 S2 slice 2 (Luna FIX on 180706f04): Centroid as units, one member per step. Pass one sums the members; pass two
+		// finds the member nearest the mean. Same result as Centroid: the first member at the least squared distance from the mean.
+		internal sealed class CentroidAccumulator
+		{
+			readonly IReadOnlyList<CPos> cells;
+			long sx;
+			long sy;
+			int summed;
+			CPos centre;
+			CPos rep;
+			long best;
+			int checkedIndex;
+
+			public CentroidAccumulator(IReadOnlyList<CPos> cells)
+			{
+				this.cells = cells;
+				if (cells.Count == 0)
+					Done = true;
+			}
+
+			public bool Done { get; private set; }
+
+			public CPos Result => rep;
+
+			// One member per call. Returns false once the result is known.
+			public bool Step()
+			{
+				if (Done)
+					return false;
+
+				if (summed < cells.Count)
+				{
+					sx += cells[summed].X;
+					sy += cells[summed].Y;
+					summed++;
+					if (summed == cells.Count)
+					{
+						centre = new CPos((int)(sx / cells.Count), (int)(sy / cells.Count));
+						rep = cells[0];
+						best = (rep - centre).LengthSquared;
+						checkedIndex = 0;
+					}
+
+					return true;
+				}
+
+				var s = (cells[checkedIndex] - centre).LengthSquared;
+				if (s < best)
+				{
+					best = s;
+					rep = cells[checkedIndex];
+				}
+
+				checkedIndex++;
+				if (checkedIndex == cells.Count)
+				{
+					Done = true;
+					return false;
+				}
+
+				return true;
 			}
 		}
 

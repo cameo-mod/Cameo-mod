@@ -48,6 +48,32 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheCentroidIsOneMemberPerStepAndMatchesCentroid()
+		{
+			var cells = new HashSet<CPos>();
+			for (var x = 0; x < 9; x++)
+				for (var y = 0; y < 6; y++)
+					if ((x + 2 * y) % 5 != 4)
+						cells.Add(new CPos(x, y));
+
+			var start = new CPos(0, 0);
+			var members = TacticalMapBotModule.ConnectedComponent(start, cells, new HashSet<CPos> { start });
+
+			var accumulator = new TacticalMapBotModule.CentroidAccumulator(members);
+			var calls = 0;
+			bool more;
+			do
+			{
+				calls++;
+				more = accumulator.Step();
+			}
+			while (more);
+
+			Assert.That(accumulator.Result, Is.EqualTo(TacticalMapBotModule.Centroid(members)), "same centroid as the synchronous pass");
+			Assert.That(calls, Is.EqualTo(2 * members.Count), "one member per step in the sum pass and one in the nearest pass");
+		}
+
+		[Test]
 		public void ASingleCellClusterIsOneStep()
 		{
 			var start = new CPos(3, 3);
