@@ -3693,11 +3693,6 @@ namespace OpenRA.Mods.CA.Traits
 				// crawl_advance_search (CR-013): the forward test runs HERE, inside the candidate search, on the footprint of the variant resolved above (actorInfo / bi), and the search walks
 				// past a legal cell that does not advance. The same four admission tests as the plain loop below, counted per cause for the DEV line.
 				advanceStats.Variant = actorVariant;
-				if (!actorInfo.HasTraitInfo<GivesBuildableAreaInfo>())
-				{
-					advanceStats.Cause = "no_buildable_area";
-					return (null, center, 0);
-				}
 
 				// "ok || Missed(ref counter)": the test's own answer, and a refusal is counted.
 				static bool Missed(ref int counter)
@@ -3707,21 +3702,50 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				var origin = new CPos(0, 0);
-				var reachSq = bi.Tiles(origin).Max(t => (t - origin).LengthSquared);
-				var reach = BaseBuilderQueueEvalCA.FootprintReach(bi.Tiles(origin), origin);
 				var sorted = center != target || anchorOrder;
+				var frontierSq = BaseBuilderQueueEvalCA.FrontierDistanceSq(advanceFrontier, target);
 
 				// The stream is resolved per generation: the key covers the inputs, a hit reuses the cached ordered, partitioned list and resumes at the cursor, a miss rebuilds it and starts at 0.
 				// Only the provider tiles that can matter (within the annulus' outer radius plus the adjacency reach of the centre) are looked at: they are the key's provider part (it may only grow within a
 				// generation: an ally placing a building must not keep resetting the search) and the near-base set. The near-base cells are the PREFERRED run, not a filter: every other cell follows them in the same
 				// order, so exhaustion means both runs were walked. The allied tiles only count with allybuild on, which this keeps whatever the crawl_ally_anchor row says.
-				var requiresArea = distanceToBaseIsImportant ? actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>() : null;
-				var providers = requiresArea != null
-					? BaseBuilderQueueEvalCA.ProvidersInRange(OwnBuildableAreaTiles(true), center, maxRange + requiresArea.Adjacent + reach)
-					: new List<CPos>();
-				var frontierSq = BaseBuilderQueueEvalCA.FrontierDistanceSq(advanceFrontier, target);
-				var searchKey = BaseBuilderQueueEvalCA.SearchKey(actorVariant, bi.Tiles(origin), providers, frontierSq, target, center, minRange, maxRange,
-					(distanceToBaseIsImportant ? 1 : 0) | (sorted ? 2 : 0) | (sortMax ? 4 : 0));
+				(BaseBuilderQueueEvalCA.CrawlSearchKey Key, int ReachSq, int Reach, RequiresBuildableAreaInfo Area, List<CPos> Providers) SearchInputs()
+				{
+					var reachSq = bi.Tiles(origin).Max(t => (t - origin).LengthSquared);
+					var reach = BaseBuilderQueueEvalCA.FootprintReach(bi.Tiles(origin), origin);
+					var area = distanceToBaseIsImportant ? actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>() : null;
+					var providers = area != null
+						? BaseBuilderQueueEvalCA.ProvidersInRange(OwnBuildableAreaTiles(true), center, maxRange + area.Adjacent + reach)
+						: new List<CPos>();
+					var key = BaseBuilderQueueEvalCA.SearchKey(actorVariant, bi.Tiles(origin), providers, frontierSq, target, center, minRange, maxRange,
+						(distanceToBaseIsImportant ? 1 : 0) | (sorted ? 2 : 0) | (sortMax ? 4 : 0));
+					return (key, reachSq, reach, area, providers);
+				}
+
+				var inputs = SearchInputs();
+
+				// A live generation PINS its placement variant: the variant is drawn above on every call (the RNG stream is unchanged) but a different draw would change the key and restart the scan at the
+				// first candidates for ever. While the generation lives (same item, same inputs but the variant) its variant replaces the draw; only a new generation takes the fresh draw.
+				if (buildingVariantInfo?.Actors != null && crawlStream.TryPinVariant(actorType, inputs.Key, out var pinnedVariant) && pinnedVariant != actorVariant)
+				{
+					actorVariant = pinnedVariant;
+					actorInfo = actorVariant == 0 ? world.Map.Rules.Actors[actorType] : world.Map.Rules.Actors[buildingVariantInfo.Actors[actorVariant - 1]];
+					bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
+					advanceStats.Variant = actorVariant;
+					inputs = SearchInputs();
+				}
+
+				if (!actorInfo.HasTraitInfo<GivesBuildableAreaInfo>())
+				{
+					advanceStats.Cause = "no_buildable_area";
+					return (null, center, 0);
+				}
+
+				var reachSq = inputs.ReachSq;
+				var reach = inputs.Reach;
+				var requiresArea = inputs.Area;
+				var providers = inputs.Providers;
+				var searchKey = inputs.Key;
 #if CAMEO_DEV_LOGGING
 				var orderingStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif

@@ -299,39 +299,43 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// crawl_advance_search: the generation key. <see cref="Fixed"/> = what the ordered stream and the cells' legality-for-this-building depend on that the search itself does not re-check and that has no
-		/// "only grew" reading: the resolved variant and its sorted footprint, the aim, the search centre, the radii, the flags (bit 0: the base distance matters, bit 1: ordered by distance, bit 2: farthest first) and
-		/// the frontier distance to the aim (the only way the search reads the frontier tiles). <see cref="Providers"/> = the provider tiles in range (<see cref="ProvidersInRange"/>), sorted. Both are compared in full
-		/// (no hash).
+		/// crawl_advance_search: the generation key, three parts compared in full (no hash). <see cref="Fixed"/> = what the ordered stream and the cells' legality depend on that the search itself does not
+		/// re-check and that has no "only grew" reading: the aim, the search centre, the radii, the flags (bit 0: the base distance matters, bit 1: ordered by distance, bit 2: farthest first) and the frontier
+		/// distance to the aim (the only way the search reads the frontier tiles). <see cref="VariantPart"/> = the resolved placement variant and its sorted footprint (<see cref="Variant"/> is the first number):
+		/// a generation PINS it, see <see cref="CrawlStreamCache.TryPinVariant"/>. <see cref="Providers"/> = the provider tiles in range (<see cref="ProvidersInRange"/>), sorted.
 		/// </summary>
 		public sealed class CrawlSearchKey
 		{
 			public readonly int[] Fixed;
+			public readonly int[] VariantPart;
 			public readonly CPos[] Providers;
 
-			public CrawlSearchKey(int[] fixedPart, CPos[] providers)
+			public CrawlSearchKey(int[] fixedPart, int[] variantPart, CPos[] providers)
 			{
 				Fixed = fixedPart;
+				VariantPart = variantPart;
 				Providers = providers;
 			}
+
+			public int Variant => VariantPart[0];
 		}
 
 		public static CrawlSearchKey SearchKey(int variant, IEnumerable<CPos> footprintAtOrigin, IEnumerable<CPos> providersInRange, int frontierSq,
 			CPos aim, CPos anchor, int minRange, int maxRange, int flags)
 		{
-			var key = new List<int> { variant, minRange, maxRange, flags, aim.X, aim.Y, anchor.X, anchor.Y, frontierSq };
+			var key = new[] { minRange, maxRange, flags, aim.X, aim.Y, anchor.X, anchor.Y, frontierSq };
 			var footprint = footprintAtOrigin.ToList();
 			footprint.Sort(CompareTiles);
-			key.Add(footprint.Count);
+			var variantPart = new List<int> { variant, footprint.Count };
 			foreach (var t in footprint)
 			{
-				key.Add(t.X);
-				key.Add(t.Y);
+				variantPart.Add(t.X);
+				variantPart.Add(t.Y);
 			}
 
 			var providers = providersInRange.ToList();
 			providers.Sort(CompareTiles);
-			return new CrawlSearchKey(key.ToArray(), providers.ToArray());
+			return new CrawlSearchKey(key, variantPart.ToArray(), providers.ToArray());
 		}
 
 		/// <summary>
@@ -372,7 +376,7 @@ namespace OpenRA.Mods.CA.Traits
 			/// <summary>The stream for this search and where it starts: true = the cached generation (resume at the stored cursor), false = rebuilt by <paramref name="build"/> (start at 0).</summary>
 			public bool Resolve(string forItem, CrawlSearchKey forKey, Func<(IReadOnlyList<CPos> Cells, int Partition)> build, out IReadOnlyList<CPos> streamCells, out int streamPartition, out int startIndex)
 			{
-				if (cells != null && item == forItem && key.Fixed.SequenceEqual(forKey.Fixed) && OnlyGrew(key.Providers, forKey.Providers))
+				if (cells != null && item == forItem && key.Fixed.SequenceEqual(forKey.Fixed) && key.VariantPart.SequenceEqual(forKey.VariantPart) && OnlyGrew(key.Providers, forKey.Providers))
 				{
 					key = forKey; // the latest provider set: a later removal is measured against it
 					streamCells = cells;
@@ -399,6 +403,21 @@ namespace OpenRA.Mods.CA.Traits
 				streamPartition = partition;
 				startIndex = 0;
 				return false;
+			}
+
+			/// <summary>
+			/// A generation PINS its placement variant. The caller draws a variant every visit (a random one when the building has variants and no facings; the draw is kept so the RNG stream is unchanged), and a
+			/// different draw would change the key and restart the scan at the first candidates for ever. When this search is the live generation of the same item in everything but the variant, this returns true
+			/// and <paramref name="variant"/> = the generation's variant: the caller uses it and ignores its draw. Only a new generation (nothing live, or another input changed) takes the fresh draw.
+			/// </summary>
+			public bool TryPinVariant(string forItem, CrawlSearchKey forKey, out int variant)
+			{
+				variant = forKey.Variant;
+				if (cells == null || item != forItem || !key.Fixed.SequenceEqual(forKey.Fixed) || !OnlyGrew(key.Providers, forKey.Providers))
+					return false;
+
+				variant = key.Variant;
+				return true;
 			}
 
 			/// <summary>True when every tile of <paramref name="before"/> is still in <paramref name="now"/> (both sorted, no duplicates): unchanged, or only added to.</summary>
