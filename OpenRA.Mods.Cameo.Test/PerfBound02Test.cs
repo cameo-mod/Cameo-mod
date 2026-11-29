@@ -26,9 +26,10 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
-		// The live owner/name census: the pattern the limit gate used before CR-021. Detects it in any text.
-		static bool LiveCountScanPresent(string text) =>
-			Regex.IsMatch(text, @"world\.Actors\.Count\(a => !a\.IsDead && a\.Owner == player && a\.Info\.Name == name\)");
+		// The live owner/name count the unit-limit gate used before CR-021: a world scan compared with the limit. Narrow on purpose: the
+		// census fallback that OwnedCount keeps outside a visit is a bare scan with no comparison, and it must not match.
+		static bool LiveLimitGateScanPresent(string text) =>
+			Regex.IsMatch(text, @"world\.Actors\.Count\(a => !a\.IsDead && a\.Owner == player && a\.Info\.Name == name\)\s*>=\s*Info\.UnitLimits");
 
 		// Reference: the original exact greedy (every unit x target pair each round). CR-002 must match it for every K.
 		static List<(int Unit, int Target)> ExactGreedy(IReadOnlyList<(int X, int Y)> units, IReadOnlyList<(int X, int Y)> targets)
@@ -325,23 +326,26 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheLimitGateReadsTheVisitCensusAndHasNoLiveCountScan()
+		public void TheUnitLimitGateReadsTheVisitCensusAndHasNoLiveCountScan()
 		{
 			var c = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
 			Assert.That(c, Does.Contain("OwnedCount(name) >= Info.UnitLimits[name]"));
-			Assert.That(LiveCountScanPresent(c), Is.False, "no live world.Actors.Count by owner and Info.Name left in the unit builder");
+			Assert.That(LiveLimitGateScanPresent(c), Is.False, "the unit-limit gate has no live world.Actors.Count compared with the limit");
 			Assert.That(c, Does.Contain("headroom = limit - OwnedCount(name);"), "the batch headroom uses the same census");
+			// The intended census fallback outside a visit is still a bare scan: the narrowed pin must leave it alone.
+			Assert.That(c, Does.Contain("return world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name);"));
 		}
 
 		[Test]
-		public void TheLiveCountPinIsProvenToFailWhenTheLiveScanReturns()
+		public void TheLiveLimitGatePinIsProvenToFailWhenTheLiveScanReturns()
 		{
-			// Mutation proof: put the live scan back into the real file's text. The same check must then report it, so the pin above fails.
+			// Mutation proof: the real text passes the pin (unmutated = false); put the live gate back and the same check must report it (mutated = true).
 			var c = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
-			var mutated = c.Replace("OwnedCount(name) >= Info.UnitLimits[name]",
-				"world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name) >= Info.UnitLimits[name]");
-			Assert.That(mutated, Is.Not.EqualTo(c), "the mutation applied");
-			Assert.That(LiveCountScanPresent(mutated), Is.True, "the pin catches the live scan");
+			var mutated = c.Replace("if (Info.UnitLimits != null &&\n\t\t\t\tInfo.UnitLimits.ContainsKey(name) &&\n\t\t\t\tOwnedCount(name) >= Info.UnitLimits[name])",
+				"if (Info.UnitLimits != null &&\n\t\t\t\tInfo.UnitLimits.ContainsKey(name) &&\n\t\t\t\tworld.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name) >= Info.UnitLimits[name])");
+			Assert.That(mutated, Is.Not.EqualTo(c), "the mutation applied to the real gate text");
+			Assert.That(LiveLimitGateScanPresent(c), Is.False, "unmutated: the pin passes on the intended code");
+			Assert.That(LiveLimitGateScanPresent(mutated), Is.True, "mutated: the pin catches the live gate");
 		}
 
 		[Test]
@@ -351,6 +355,30 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(c, Does.Contain("public readonly int PathQueriesPerVisit = 0;"), "CR-007: the budget row is off by default");
 			Assert.That(c, Does.Contain("PassengerPathScan.Candidates("));
 			Assert.That(c, Does.Contain("readonly Dictionary<Actor, PassengerResume<Actor>> passengerResumes"), "the resume point is per transport");
+		}
+
+		// The trait's location and description belong to LoadCargoBotModuleASInfo, directly above its class.
+		static readonly System.Text.RegularExpressions.Regex InfoAttributesPattern = new Regex(
+			@"\[TraitLocation\(SystemActors\.Player\)\]\s*\n\s*\[Desc\(""Lease-aware port of AS LoadCargoBotModule[^\n]*\n\s*""while holding a Mission lease[^\n]*\)\]\s*\n\s*public class LoadCargoBotModuleASInfo : ConditionalTraitInfo",
+			RegexOptions.None);
+
+		[Test]
+		public void TheTraitLocationAndDescAreOnTheInfoClass()
+		{
+			var c = Source("mods/Cameo/Traits/BotModules/LoadCargoBotModuleAS.cs");
+			Assert.That(InfoAttributesPattern.IsMatch(c), Is.True, "TraitLocation and Desc sit directly above LoadCargoBotModuleASInfo");
+		}
+
+		[Test]
+		public void TheAttributePinIsProvenToFailWhenTheAttributesMoveOntoTheHelper()
+		{
+			// Mutation proof: move the attributes onto PassengerResume (the bug this pin guards). The pin must then report them missing from Info.
+			var c = Source("mods/Cameo/Traits/BotModules/LoadCargoBotModuleAS.cs");
+			var attrs = "\t[TraitLocation(SystemActors.Player)]\n\t[Desc(\"Lease-aware port of AS LoadCargoBotModule for genericbot: loads own infantry into allied transports\",\n\t\t\"while holding a Mission lease on every walking passenger so squads cannot re-draft it mid-run.\")]\n";
+			var moved = c.Replace(attrs, "").Replace("\tinternal sealed class PassengerResume<TKey>", attrs + "\tinternal sealed class PassengerResume<TKey>");
+			Assert.That(moved, Is.Not.EqualTo(c), "the mutation applied");
+			Assert.That(InfoAttributesPattern.IsMatch(c), Is.True, "unmutated: the attributes are on Info");
+			Assert.That(InfoAttributesPattern.IsMatch(moved), Is.False, "mutated: the pin catches the attributes moved off Info");
 		}
 	}
 }

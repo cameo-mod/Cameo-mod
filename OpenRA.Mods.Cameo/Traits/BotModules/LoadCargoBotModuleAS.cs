@@ -26,15 +26,6 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
-	// AR-9 port of the engine's AS LoadCargoBotModule (engine/, OpenRA.Mods.AS — cannot be shadowed: AS precedes
-	// Cameo in mod.yaml's Assemblies). The genericbot copy adds the §19.6 lease contract the engine one lacks:
-	// its "All" load requirement skips even the busy check, so on the unported module a squad's infantry could be
-	// ordered into an allied transport mid-mission. Here every walking passenger holds a BotLeasePurpose.Mission
-	// lease (claimed at pick, heartbeated each scan, released on arrival/stuck/loss), and the passenger filter
-	// skips units another module already owns. classic keeps the engine copy (ai.yaml gates).
-	[TraitLocation(SystemActors.Player)]
-	[Desc("Lease-aware port of AS LoadCargoBotModule for genericbot: loads own infantry into allied transports",
-		"while holding a Mission lease on every walking passenger so squads cannot re-draft it mid-run.")]
 	// CR-007: one transport's resume point. Has is false until a visit stops early; At is the first passenger that visit did not check.
 	internal sealed class PassengerResume<TKey>
 	{
@@ -92,6 +83,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
+	// AR-9 port of the engine's AS LoadCargoBotModule (engine/, OpenRA.Mods.AS — cannot be shadowed: AS precedes
+	// Cameo in mod.yaml's Assemblies). The genericbot copy adds the §19.6 lease contract the engine one lacks:
+	// its "All" load requirement skips even the busy check, so on the unported module a squad's infantry could be
+	// ordered into an allied transport mid-mission. Here every walking passenger holds a BotLeasePurpose.Mission
+	// lease (claimed at pick, heartbeated each scan, released on arrival/stuck/loss), and the passenger filter
+	// skips units another module already owns. classic keeps the engine copy (ai.yaml gates).
+	[TraitLocation(SystemActors.Player)]
+	[Desc("Lease-aware port of AS LoadCargoBotModule for genericbot: loads own infantry into allied transports",
+		"while holding a Mission lease on every walking passenger so squads cannot re-draft it mid-run.")]
 	public class LoadCargoBotModuleASInfo : ConditionalTraitInfo
 	{
 		// GC-1 roster fallback (same convention as EngineerBotModule → CaptureManagerBotModuleCA):
