@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.AS.Traits;
 using OpenRA.Mods.CA;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Effects;
 using BotSlotPhases = OpenRA.Mods.CA.Traits.BotSlotPhases;
 using OpenRA.Mods.Common.Traits;
@@ -46,6 +47,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"disc (a dot blinking out and back in keeps its drift; a long-gone one re-enters fresh).")]
 		public readonly int TrackGraceTicks = 250;
 
+		[Desc("ARCH-018 fog-safe admission (row radar_fog_safe, armed for generic only in ai.yaml): an actor the",
+			"player cannot see now is admitted from its frozen record alone (valid, not hidden; snapshot cell,",
+			"owner and class). The live actor and HasRenderables are never read there. Off = the pre-ARCH-018 predicate.")]
+		public readonly bool FogSafeAdmission = false;
+
 		public override object Create(ActorInitializer init) { return new RadarContactsBotModule(init.Self, this); }
 	}
 
@@ -67,6 +73,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		IReadOnlyList<BotRadarContact> published = Array.Empty<BotRadarContact>();
 		int nextRefreshTick;
 		bool phaseSeeded;
+		AblationLatch ablateFogSafe; // ARCH-018 row radar_fog_safe
+
+		// Fog-safe admission on: the row is armed in the yaml and not ablated for this owner.
+		bool FogSafeOn => Info.FogSafeAdmission && !ablateFogSafe.Off(player, AblationIds.RadarFogSafe);
 
 		public RadarContactsSnapshot Snapshot { get; private set; }
 
@@ -165,9 +175,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							continue;
 
 						providerCount++;
+						var fogSafe = FogSafeOn;
 						foreach (var a in cp.ActorsInRange)
-							if (a.IsInWorld && !a.IsDead && seen.Add(a.ActorID))
+							if (fogSafe ? seen.Add(a.ActorID) : (a.IsInWorld && !a.IsDead && seen.Add(a.ActorID)))
 								AddContact(a, tick);
+
+						// ARCH-018: a remembered actor that the provider no longer lists (it died or left the world while
+						// fogged) is still admitted from its frozen record, as the human's portrait keeps showing it.
+						if (fogSafe && player.FrozenActorLayer != null)
+							foreach (var fa in player.FrozenActorLayer.FrozenActorsInCircle(world, cp.Self.CenterPosition, cp.ProximityRange))
+								if (seen.Add(fa.ID))
+									AddRemembered(fa, tick);
 					}
 				}
 			}
@@ -189,6 +207,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void AddContact(Actor a, int tick)
 		{
+			// ARCH-018: an actor the player cannot see now is never read live. Only its frozen record may decide.
+			if (FogSafeOn && !a.CanBeViewedByPlayer(player))
+			{
+				AddRemembered(player.FrozenActorLayer?.FromID(a.ActorID), tick);
+				return;
+			}
+
+			// A visible actor is read live, which is legal. The fog-safe candidate loop skips the IsInWorld and
+			// IsDead filter, so it is applied here.
+			if (FogSafeOn && (!a.IsInWorld || a.IsDead))
+				return;
+
 			var dot = a.TraitOrDefault<CameoRangedGpsDot>();
 			if (dot == null)
 				return;
@@ -198,10 +228,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// The renderer's own conjunction, branch-for-branch — one predicate on
 			// purpose so the contacts can never drift from what the human sees.
+			// FrozenActorLayer draws a portrait only for fogged records, so a visible actor has none: fog-safe
+			// passes no portrait term for it, and HasRenderables is not read on that path.
 			var visible = CameoRangedGpsDotEffect.ShouldRenderDot(
 				traitDisabled: dot.IsTraitDisabled,
 				anyWatcherGranted: true,
-				frozenPortraitVisible: frozen != null && frozen.HasRenderables,
+				frozenPortraitVisible: !FogSafeOn && frozen != null && frozen.HasRenderables,
 				actorLooksAllied: a.EffectiveOwner != null && a.EffectiveOwner.Owner != null
 					&& player.IsAlliedWith(a.EffectiveOwner.Owner),
 				visibilityModifierDenies: a.TraitsImplementing<IVisibilityModifier>().Any(m => !m.IsVisible(a, player)),
@@ -212,9 +244,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!visible)
 				return;
 
-			var cell = a.Location;
-			if (!tracks.TryGetValue(a.ActorID, out var track))
-				tracks[a.ActorID] = track = new Track { Cell = cell, Tick = tick };
+			Emit(a.ActorID, a.Location, dot.Info.Sequence, effectiveOwner, tick);
+		}
+
+		// Shared drift and contact bookkeeping for the live and the remembered path. The track is keyed by ActorID,
+		// which never leaves this type.
+		void Emit(uint id, CPos cell, string sequence, OpenRA.Player owner, int tick)
+		{
+			if (!tracks.TryGetValue(id, out var track))
+				tracks[id] = track = new Track { Cell = cell, Tick = tick };
 			else
 				UpdateTrack(track, cell, tick);
 
@@ -224,9 +262,41 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Tick = tick,
 				VXPerKilotick = track.VXPerKilotick,
 				VYPerKilotick = track.VYPerKilotick,
-				Class = dot.Info.Sequence,
-				Owner = effectiveOwner
+				Class = sequence,
+				Owner = owner
 			});
+		}
+
+		// ARCH-018 fog-safe: an actor the player cannot see now is admitted from its frozen record alone. The snapshot
+		// cell, owner and type are the only facts read. The live actor, its modifiers and its portrait state are not.
+		// The record holds the same last-seen knowledge the human's portrait shows, so the contact is not a live blip.
+		void AddRemembered(FrozenActor fa, int tick)
+		{
+			var dotInfo = fa?.Info.TraitInfoOrDefault<CameoRangedGpsDotInfo>();
+			var admitted = RememberedContactAdmitted(
+				hasRecord: fa != null,
+				recordValid: fa != null && fa.IsValid,
+				recordHidden: fa != null && fa.Hidden,
+				hasDotInfo: dotInfo != null,
+				looksAllied: fa != null && fa.Owner != null && player.IsAlliedWith(fa.Owner),
+				shroudBlocks: dotInfo != null && !dotInfo.VisibleInShroud && !player.Shroud.IsExplored(fa.CenterPosition));
+			if (!admitted)
+				return;
+
+			Emit(fa.ID, world.Map.CellContaining(fa.CenterPosition), dotInfo.Sequence, fa.Owner, tick);
+		}
+
+		// Pure, for tests. Each branch is ShouldRenderDot's own conjunction, except three terms the bot cannot read
+		// without the live actor: the portrait term is false (the remembered record is the portrait-equivalent, so it
+		// is not a second contact), the dot's disabled state is false, and provider reach is true (the provider that
+		// enumerates the record is in range by construction).
+		internal static bool RememberedContactAdmitted(bool hasRecord, bool recordValid, bool recordHidden,
+			bool hasDotInfo, bool looksAllied, bool shroudBlocks)
+		{
+			return hasRecord && recordValid && hasDotInfo && CameoRangedGpsDotEffect.ShouldRenderDot(
+				traitDisabled: false, anyWatcherGranted: true, frozenPortraitVisible: false,
+				actorLooksAllied: looksAllied, visibilityModifierDenies: recordHidden,
+				shroudBlocks: shroudBlocks, providerInRange: true, alreadyVisible: false);
 		}
 	}
 }
