@@ -1069,7 +1069,7 @@ namespace OpenRA.Mods.CA.Traits
 				return live;
 
 			var layer = player.FrozenActorLayer;
-			var remembered = layer == null ? 0 : layer.FrozenActorsInCircle(world, at, radius).Count(fa => fa.IsValid && BaseBuilderQueueEvalCA.FogSafeSighting(fa.Owner.RelationshipWith(player) == PlayerRelationship.Enemy, false, true));
+			var remembered = layer == null ? 0 : layer.FrozenActorsInCircle(world, at, radius).Count(fa => BaseBuilderQueueEvalCA.FogRememberedUsable(fa.IsValid, fa.Hidden) && BaseBuilderQueueEvalCA.FogSafeSighting(fa.Owner.RelationshipWith(player) == PlayerRelationship.Enemy, false, true));
 			return live + remembered;
 		}
 		public bool FloorEssentialsExemptArmed => Info.FloorEssentialsExempt && switchesActive;
@@ -2096,7 +2096,7 @@ namespace OpenRA.Mods.CA.Traits
 			var layer = producer.Owner.FrozenActorLayer;
 			if (layer != null)
 				foreach (var fa in layer.FrozenActorsInRegion(producer.World.Map.AllCells))
-					if (fa.IsValid && BaseBuilderQueueEvalCA.FogSafeSighting(producer.Owner.RelationshipWith(fa.Owner) == PlayerRelationship.Enemy, false, true))
+					if (BaseBuilderQueueEvalCA.FogRememberedUsable(fa.IsValid, fa.Hidden) && BaseBuilderQueueEvalCA.FogSafeSighting(producer.Owner.RelationshipWith(fa.Owner) == PlayerRelationship.Enemy, false, true))
 						foreach (var info in fa.Info.TraitInfos<ProductionInfo>())
 							produces.UnionWith(info.Produces);
 

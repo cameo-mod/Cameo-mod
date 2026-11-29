@@ -28,6 +28,17 @@ namespace OpenRA.Mods.Cameo.Test
 		static readonly WPos Origin = new WPos(0, 0, 0);
 
 		[Test]
+		public void AModifierHiddenSnapshotNeverCountsOrProduces()
+		{
+			// A structure hidden by a visibility modifier, never observed: its footprint fogs later, so the record reads remembered (Visible) but Hidden.
+			// The consumers pass FogRememberedUsable(valid, hidden) as the remembered flag; a hidden record must reach the seam as false.
+			Assert.That(BaseBuilderQueueEvalCA.FogRememberedUsable(true, true), Is.False, "a hidden record is not usable");
+			Assert.That(BaseBuilderQueueEvalCA.FogSafeSighting(true, false, BaseBuilderQueueEvalCA.FogRememberedUsable(true, true)), Is.False, "a hidden, never-observed snapshot never counts or produces");
+			Assert.That(BaseBuilderQueueEvalCA.FogRememberedUsable(false, false), Is.False, "an invalid record is not usable");
+			Assert.That(BaseBuilderQueueEvalCA.FogSafeSighting(true, false, BaseBuilderQueueEvalCA.FogRememberedUsable(true, false)), Is.True, "an unhidden remembered enemy still counts");
+		}
+
+		[Test]
 		public void OnlyAnEnemyThatIsSeenOrRememberedPasses()
 		{
 			Assert.That(BaseBuilderQueueEvalCA.FogSafeSighting(true, true, false), Is.True, "visible enemy");
@@ -88,6 +99,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var qm = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			Assert.That(qm, Does.Contain("var targetCell = EnemyAimCell(defenseCenter, baseCenter);"));
 			Assert.That(qm, Does.Contain("BaseBuilderQueueEvalCA.FogSafeEnemyAimCell(FogSightings(), world.Map.CenterOfCell(origin))"));
+				Assert.That(qm, Does.Contain("BaseBuilderQueueEvalCA.FogRememberedUsable(fa.IsValid, fa.Hidden) && fa.Info.HasTraitInfo<BuildingInfo>()"));
 			Assert.That(qm, Does.Contain("bool FogSafeEnemyAimOn => baseBuilder.FogSafeEnemyAimArmed && !ablateFogSafeEnemyAim.Off(player, AblationIds.FogSafeEnemyAim);"));
 		}
 
@@ -104,7 +116,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var bb = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
 			Assert.That(bb, Does.Contain("var suitable = -EnemyCountNear(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius)) - refs;"));
-			Assert.That(bb, Does.Contain("layer.FrozenActorsInCircle(world, at, radius).Count(fa => fa.IsValid && BaseBuilderQueueEvalCA.FogSafeSighting(fa.Owner.RelationshipWith(player) == PlayerRelationship.Enemy, false, true))"));
+			Assert.That(bb, Does.Contain("layer.FrozenActorsInCircle(world, at, radius).Count(fa => BaseBuilderQueueEvalCA.FogRememberedUsable(fa.IsValid, fa.Hidden) && BaseBuilderQueueEvalCA.FogSafeSighting(fa.Owner.RelationshipWith(player) == PlayerRelationship.Enemy, false, true))"));
 			Assert.That(bb, Does.Contain("a.CanBeViewedByPlayer(player), false));"));
 		}
 
@@ -122,6 +134,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(bb, Does.Contain("produces.UnionWith(FogRememberedEnemyProduces(producer));"));
 			Assert.That(bb, Does.Contain("x.Actor.CanBeViewedByPlayer(producer.Owner), false))"));
 			Assert.That(bb, Does.Contain("foreach (var info in fa.Info.TraitInfos<ProductionInfo>())"));
+				Assert.That(bb, Does.Contain("BaseBuilderQueueEvalCA.FogRememberedUsable(fa.IsValid, fa.Hidden) && BaseBuilderQueueEvalCA.FogSafeSighting(producer.Owner"));
 		}
 
 		[Test]

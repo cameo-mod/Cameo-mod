@@ -924,6 +924,10 @@ namespace OpenRA.Mods.CA.Traits
 		// Unseen live actors never pass; allied and own sightings never pass.
 		public static bool FogSafeSighting(bool enemy, bool visibleNow, bool remembered) => enemy && (visibleNow || remembered);
 
+		// FOG-LEAK-01 (Sol FAIL on 7fa489ff): a remembered frozen record counts only when valid and not Hidden. FrozenActorLayer's onlyVisible filter does not drop a record hidden
+		// by a visibility modifier, and a footprint refresh can make a never-observed one look remembered. Every remembered consumer reads this one helper.
+		public static bool FogRememberedUsable(bool valid, bool hidden) => valid && !hidden;
+
 		// FOG-LEAK-01: the aim cell of the nearest sighting that passes FogSafeSighting. Ties go to the lower Y, then the lower X. Null when none passes.
 		public static CPos? FogSafeEnemyAimCell(IEnumerable<(WPos Pos, CPos Cell, bool Enemy, bool Visible, bool Remembered)> sightings, WPos from)
 		{

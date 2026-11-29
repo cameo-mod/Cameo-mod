@@ -194,7 +194,7 @@ namespace OpenRA.Mods.CA.Traits
 				yield break;
 
 			foreach (var fa in layer.FrozenActorsInRegion(world.Map.AllCells))
-				if (fa.IsValid && fa.Info.HasTraitInfo<BuildingInfo>())
+				if (BaseBuilderQueueEvalCA.FogRememberedUsable(fa.IsValid, fa.Hidden) && fa.Info.HasTraitInfo<BuildingInfo>())
 					yield return (fa.CenterPosition, world.Map.CellContaining(fa.CenterPosition), player.RelationshipWith(fa.Owner) == PlayerRelationship.Enemy, false, true);
 		}
 
