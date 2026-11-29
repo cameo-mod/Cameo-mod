@@ -691,15 +691,16 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var order = TeamLeadOpenOrder();
 
-			// TEAM-CLUSTER-01 (row tc_need_cap): the seat sends only its allotted part; what it already holds in the order counts. long.MaxValue with the row off or no cap.
-			var needCapRoom = NeedCapRoom(order);
-			if (needCapRoom == 0)
+			// TEAM-CLUSTER-01 (row tc_need_cap): the seat sends only its allotted part, and units while the order is under the unit bar; what it already holds
+			// in the order counts. Not capped (false) with the row off or no allotment.
+			var needCapped = NeedCapRoom(order, out var needCapValue, out var needCapUnits);
+			if (needCapped && needCapValue <= 0 && needCapUnits <= 0)
 				return;
 
 			// CONSOLIDATE-02 Q4 (Opus D3): after the push a persistent order takes reinforcements only as a WAVE-MIN group (never a unit that walks to the target alone).
 			if (order is { Persistent: true, Pushed: true })
 			{
-				var reinforceHeld = NeedCapHoldBack(needCapRoom);
+				var reinforceHeld = NeedCapHoldBack(needCapped, needCapValue, needCapUnits);
 				ArmyReinforce(bot, order, now);
 				NeedCapGiveBack(reinforceHeld);
 				return;
@@ -731,7 +732,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (order.AllIn && order.Pushed && !TeamLeadAllInRejoinGroup())
 				return;
 
-			var needCapHeld = NeedCapHoldBack(needCapRoom);
+			var needCapHeld = NeedCapHoldBack(needCapped, needCapValue, needCapUnits);
 			var before = unitsHangingAroundTheBase.Count;
 			CreateAttackForce(bot);
 			if (order.AllIn && unitsHangingAroundTheBase.Count < before)

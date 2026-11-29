@@ -80,5 +80,40 @@ namespace OpenRA.Mods.CA.Traits
 
 			return allot;
 		}
+
+		/// <summary>
+		/// The unit bar next to the value cap: when the seats with an allotment hold fewer units between them than <paramref name="barUnits"/>, the next
+		/// nearest seats with units are opened too (an allotment of 1: they may send units until the order reaches the unit bar), until the opened seats
+		/// hold the bar. <paramref name="units"/> = the published unit count of each member's pool. Same order as <see cref="Allot"/>.
+		/// </summary>
+		public static void OpenForUnits(IReadOnlyList<(string Key, long Pool, int TravelTicks)> members, IReadOnlyList<int> units, long[] allot, int barUnits)
+		{
+			var order = new int[members.Count];
+			for (var i = 0; i < order.Length; i++)
+				order[i] = i;
+
+			Array.Sort(order, (a, b) =>
+			{
+				var byTravel = members[a].TravelTicks.CompareTo(members[b].TravelTicks);
+				return byTravel != 0 ? byTravel : string.CompareOrdinal(members[a].Key, members[b].Key);
+			});
+
+			long held = 0;
+			foreach (var i in order)
+				if (allot[i] > 0)
+					held += Math.Max(0, units[i]);
+
+			foreach (var i in order)
+			{
+				if (held >= barUnits)
+					break;
+
+				if (allot[i] > 0 || units[i] <= 0 || members[i].Pool <= 0)
+					continue;
+
+				allot[i] = 1;
+				held += units[i];
+			}
+		}
 	}
 }

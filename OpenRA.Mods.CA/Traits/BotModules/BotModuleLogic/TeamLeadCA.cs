@@ -657,8 +657,12 @@ namespace OpenRA.Mods.CA.Traits
 		// ---- TEAM-CLUSTER-01 tc_need_cap: the value each seat may commit to this order, set once by the leader at the issue. Null = not capped.
 		Dictionary<string, long> allotments;
 
-		public void SetAllotments(IReadOnlyList<string> keys, long[] allot)
+		/// <summary>The unit bar the capped order must still reach (0 without allotments).</summary>
+		public int AllotBarUnits { get; private set; }
+
+		public void SetAllotments(IReadOnlyList<string> keys, long[] allot, int barUnits = 0)
 		{
+			AllotBarUnits = Math.Max(0, barUnits);
 			allotments = new Dictionary<string, long>(StringComparer.Ordinal);
 			for (var i = 0; i < keys.Count; i++)
 				allotments[keys[i]] = allot[i];

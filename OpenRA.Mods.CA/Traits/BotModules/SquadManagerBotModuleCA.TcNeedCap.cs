@@ -16,11 +16,13 @@ using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
-	// TEAM-CLUSTER-01 early slice tc_need_cap (pending/TEAM_CLUSTER_DESIGN_01.md section 6, note 03 B2 and B6; Orchestrator rulings 2026-11-28).
+	// TEAM-CLUSTER-01 early slice tc_need_cap (pending/TEAM_CLUSTER_DESIGN_01.md section 6, note 03 B2 and B6; Orchestrator rulings 2026-11-28 and 2026-11-29).
 	// USER report (Hexodus): ten bots sent their whole free armies into one order. With the row on, an order that is too small to split into prongs commits
 	// max(need, wave bar) x margin; the nearest seats fill it and the others keep their armies at home. A pincer order, an all-in and a rally are not capped.
+	// The wave must still pass BOTH bars: a seat with an allotment keeps sending while its committed value is under its allotment OR the order holds fewer
+	// units than the unit bar. Both are counted on the actual units, never on averages.
 	// The need is what the bot remembers of the enemy's defences around the target (fog memory only). The enemy army near the target is not known by position
-	// today and is not counted (stated limit). The row is off in code and classic: with it off no line below changes the order stream.
+	// today and is not counted (stated limit, follow-up TC-NEED-02). The row is off in code and classic: with it off no line below changes the order stream.
 	public partial class SquadManagerBotModuleCA
 	{
 		AblationLatch ablateTcNeedCap;
@@ -51,7 +53,7 @@ namespace OpenRA.Mods.CA.Traits
 			return need;
 		}
 
-		// Leader only, once per attack order. No allotment is written when nothing can be capped or the capped wave would miss the unit bar: the order then takes whole pools, as before.
+		// Leader only, once per attack order. No allotment is written when nothing can be capped: the order then takes whole pools, as before.
 		void NeedCapAllot(TeamLeadTeam team, TeamLeadOrder order, WPos target, int barUnits, long barValue, int now)
 		{
 			if (!TcNeedCapOn || order.HasProngs)
@@ -71,104 +73,101 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var keys = new string[pools.Count];
+			var units = new int[pools.Count];
 			var members = new (string Key, long Pool, int TravelTicks)[pools.Count];
 			for (var i = 0; i < pools.Count; i++)
 			{
 				keys[i] = pools[i].Key;
+				units[i] = pools[i].Units;
 				members[i] = (pools[i].Key, pools[i].Value, (pools[i].Home - target).Length / 1024);
 			}
 
-			// The value cap must not push the wave under the unit bar: raise it once by the missing share; still short = not capped.
-			long[] allot = null;
-			var units = 0L;
-			for (var pass = 0; pass < 2; pass++)
-			{
-				allot = WaveNeedCap.Allot(members, cap);
-				units = NeedCapUnits(pools, allot);
-				if (units >= barUnits)
-					break;
-
-				if (pass == 1 || units <= 0)
-					return;
-
-				cap = (cap * barUnits + units - 1) / units + 1;
-			}
-
-			order.SetAllotments(keys, allot);
+			// The value allotment, then the next-nearest seats are opened until the opened seats hold the unit bar between them (published unit counts).
+			var allot = WaveNeedCap.Allot(members, cap);
+			WaveNeedCap.OpenForUnits(members, units, allot, barUnits);
+			order.SetAllotments(keys, allot, barUnits);
 			long pooled = 0, sent = 0;
+			var open = 0;
 			for (var i = 0; i < allot.Length; i++)
 			{
 				pooled += Math.Max(0, pools[i].Value);
 				sent += allot[i];
+				if (allot[i] > 0)
+					open++;
 			}
 
 			DiagnosticTeamEvent("team_need_cap", "seq=" + order.Seq + " need=" + need + " bar=" + barUnits + "/" + barValue + " margin=" + margin + " cap=" + cap
-				+ " pools=" + pooled + " sent=" + sent + " units=" + units + " seats=" + allot.Length);
+				+ " pools=" + pooled + " allotted=" + sent + " open=" + open + " seats=" + allot.Length);
 		}
 
-		/// <summary>The units a value allotment stands for, by the average unit value of each seat's pool (rounded down).</summary>
-		internal static long NeedCapUnits(List<(string Key, int Units, long Value, WPos Home)> pools, long[] allot)
+		/// <summary>
+		/// What this seat may still send to the order (false = not capped). The value room is its allotment less what its own squads of the order hold now;
+		/// the unit room is what the order still misses of the unit bar. A seat without an allotment has neither.
+		/// </summary>
+		bool NeedCapRoom(TeamLeadOrder order, out long valueRoom, out int unitRoom)
 		{
-			long units = 0;
-			for (var i = 0; i < allot.Length; i++)
-				if (pools[i].Value > 0)
-					units += allot[i] * pools[i].Units / pools[i].Value;
-
-			return units;
-		}
-
-		/// <summary>The value this seat may still send to the order: its allotment less what its own squads of the order hold now. long.MaxValue = not capped.</summary>
-		long NeedCapRoom(TeamLeadOrder order)
-		{
+			valueRoom = 0;
+			unitRoom = 0;
 			if (order == null || teamLeadKey == null || !TcNeedCapOn)
-				return long.MaxValue;
+				return false;
 
 			var allot = order.AllotOf(teamLeadKey);
 			if (allot < 0)
-				return long.MaxValue;
+				return false;
 
-			long committed = 0;
+			long ownValue = 0;
+			var ownUnits = 0;
 			foreach (var s in Squads)
 				if (s.IsValid && (s.TeamPushSeq == order.Seq || (s.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA g && ReferenceEquals(g.Order, order))))
-					committed += SquadValueOf(s);
+				{
+					ownValue += SquadValueOf(s);
+					ownUnits += s.Units.Count;
+				}
 
-			return Math.Max(0, allot - committed);
+			NeedCapOpen(allot, ownValue, order.AllotBarUnits, order.CommittedTotals().Units, ownUnits, out valueRoom, out unitRoom);
+			return true;
 		}
 
-		/// <summary>A formed quiet squad may join the order whole: not capped, or its value less its largest unit is still under the seat's room.</summary>
-		bool NeedCapSquadFits(SquadCA s, TeamLeadOrder order)
+		/// <summary>
+		/// Both limits of a seat (Orchestrator ruling 2026-11-29): room stays open while its committed value is under its allotment OR the order holds fewer
+		/// units than the unit bar. The order's units are its squads' reports, never less than the seat's own. No allotment: no room at all.
+		/// </summary>
+		internal static void NeedCapOpen(long allot, long ownValue, int barUnits, int orderUnits, int ownUnits, out long valueRoom, out int unitRoom)
 		{
-			var room = NeedCapRoom(order);
-			if (room == long.MaxValue)
-				return true;
+			valueRoom = 0;
+			unitRoom = 0;
+			if (allot <= 0)
+				return;
 
-			long value = 0, largest = 0;
-			foreach (var u in s.Units)
+			valueRoom = Math.Max(0, allot - ownValue);
+			unitRoom = Math.Max(0, barUnits - Math.Max(orderUnits, ownUnits));
+		}
+
+		/// <summary>How many of the first units go: units are taken in order while their value is under <paramref name="valueRoom"/> OR their count is under <paramref name="unitRoom"/>.</summary>
+		internal static int NeedCapCut(int count, Func<int, long> valueOf, long valueRoom, int unitRoom)
+		{
+			long kept = 0;
+			for (var i = 0; i < count; i++)
 			{
-				var unit = UnitValue(u.Actor);
-				value += unit;
-				largest = Math.Max(largest, unit);
+				if (kept >= valueRoom && i >= unitRoom)
+					return i;
+
+				kept += valueOf(i);
 			}
 
-			return NeedCapFits(value, largest, room);
+			return count;
 		}
 
 		/// <summary>
-		/// The one-unit bound for a whole group: there is room, and without its largest unit the group is under it. Every group the pool join forms
-		/// (<see cref="NeedCapCut"/>) passes, so a squad formed for the order is never sent back.
+		/// Takes the pool units beyond the room out of the pool for one join (the seat is over the value by at most one unit). Null = nothing held.
+		/// <see cref="NeedCapGiveBack"/> puts them back right after the join.
 		/// </summary>
-		internal static bool NeedCapFits(long value, long largestUnit, long room) => room > 0 && value - largestUnit < room;
-
-		/// <summary>
-		/// Takes the pool units beyond <paramref name="room"/> out of the pool for one join (the first units stay until their value reaches the room, so the
-		/// seat is over by at most one unit). Null = nothing held. <see cref="NeedCapGiveBack"/> puts them back right after the join.
-		/// </summary>
-		List<UnitWposWrapper> NeedCapHoldBack(long room)
+		List<UnitWposWrapper> NeedCapHoldBack(bool capped, long valueRoom, int unitRoom)
 		{
-			if (room == long.MaxValue)
+			if (!capped)
 				return null;
 
-			var cut = NeedCapCut(unitsHangingAroundTheBase.Count, i => UnitValue(unitsHangingAroundTheBase[i].Actor), room);
+			var cut = NeedCapCut(unitsHangingAroundTheBase.Count, i => UnitValue(unitsHangingAroundTheBase[i].Actor), valueRoom, unitRoom);
 			if (cut >= unitsHangingAroundTheBase.Count)
 				return null;
 
@@ -183,19 +182,54 @@ namespace OpenRA.Mods.CA.Traits
 				unitsHangingAroundTheBase.AddRange(held);
 		}
 
-		/// <summary>How many of the first units go: units are taken in pool order until their value reaches <paramref name="room"/>.</summary>
-		internal static int NeedCapCut(int count, Func<int, long> valueOf, long room)
+		/// <summary>
+		/// A formed quiet squad before it joins the order (Orchestrator ruling 2026-11-29: never admitted whole). Its members nearest to the target stay until
+		/// the room is used (the same bound as the pool join); the rest goes back to the pool. False = no room at all: the caller sends the whole squad home.
+		/// </summary>
+		bool NeedCapTrim(SquadCA s, TeamLeadOrder order)
 		{
-			long kept = 0;
-			for (var i = 0; i < count; i++)
-			{
-				if (kept >= room)
-					return i;
+			if (!NeedCapRoom(order, out var valueRoom, out var unitRoom))
+				return true;
 
-				kept += valueOf(i);
+			if (valueRoom <= 0 && unitRoom <= 0)
+				return false;
+
+			var target = order.Target;
+			var byDistance = new int[s.Units.Count];
+			var distance = new long[s.Units.Count];
+			for (var i = 0; i < byDistance.Length; i++)
+			{
+				byDistance[i] = i;
+				var a = s.Units[i].Actor;
+				distance[i] = a == null || a.IsDead || !a.IsInWorld ? long.MaxValue : (a.CenterPosition - target).HorizontalLengthSquared;
 			}
 
-			return count;
+			Array.Sort(byDistance, (x, y) =>
+			{
+				var d = distance[x].CompareTo(distance[y]);
+				return d != 0 ? d : x.CompareTo(y);
+			});
+
+			var cut = NeedCapCut(byDistance.Length, i => UnitValue(s.Units[byDistance[i]].Actor), valueRoom, unitRoom);
+			if (cut >= byDistance.Length)
+				return true;
+
+			var back = new List<UnitWposWrapper>(byDistance.Length - cut);
+			for (var i = cut; i < byDistance.Length; i++)
+				back.Add(s.Units[byDistance[i]]);
+
+			var leases = BotUnitLeases.Of(Player);
+			foreach (var u in back)
+			{
+				s.Units.Remove(u);
+				if (leases != null && u.Actor != null && claimedBySquads.Remove(u.Actor))
+					leases.Release(u.Actor, LeaseOwner);
+			}
+
+			unitsHangingAroundTheBase.AddRange(back);
+			LedgerToPool(nameof(NeedCapTrim), "need_cap_split", back);
+			DiagnosticSquadEvent(s, "team_split", "need_cap kept=" + cut + " back=" + back.Count);
+			return true;
 		}
 	}
 }
