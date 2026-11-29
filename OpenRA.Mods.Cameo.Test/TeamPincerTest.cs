@@ -134,6 +134,24 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(goes, Is.EqualTo(new[] { true, true, true }));
 		}
 
+		// Sol FIX on ca14bd4f: every prong at its staged share is not a go by itself; the bars are checked on the live values, before and at the deadline.
+		[Test]
+		public void EveryProngStagedButTheBarsFailIsNoGo()
+		{
+			// Each prong holds 80% of its award: 3200 + 3200 + 1600 = 8000 raw, but only 12 units against a unit bar of 15.
+			var staged = Reports(3120, (3200, 5), (3200, 5), (1600, 2));
+			var call = TeamPincer.Decide(3125, 1625, 1500, staged, Awarded, Near, 800, 3, 7, 75, Bars, out var goes);
+			Assert.That(call, Is.EqualTo(TeamPincer.GoCall.Withdraw), "at the deadline");
+			Assert.That(goes, Is.EqualTo(new[] { false, false, false }));
+
+			var early = Reports(1690, (3200, 5), (3200, 5), (1600, 2));
+			Assert.That(TeamPincer.Decide(1700, 1625, 1500, early, Awarded, Near, 800, 3, 7, 75, Bars, out _), Is.EqualTo(TeamPincer.GoCall.Wait), "before it: wait");
+
+			// The same shares with the need not met in effective value (far prongs): no go either.
+			var far = Reports(3120, (3300, 8), (4000, 10), (1600, 4));
+			Assert.That(TeamPincer.Decide(3125, 1625, 1500, far, Awarded, [600, 600, 600], 800, 3, 7, 75, Bars, out _), Is.EqualTo(TeamPincer.GoCall.Withdraw));
+		}
+
 		[Test]
 		public void BeforeTheTimeoutAMissingProngIsWaitedFor()
 		{
@@ -223,6 +241,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(TeamPincerAir.DirectDepart(980, 1040), Is.EqualTo(1040), "Sol: contact during the return leg waits for home");
 			Assert.That(TeamPincerAir.ContactCounts(3, 6, 3, 7), Is.False, "case 14");
 			Assert.That(TeamPincerAir.ContactCounts(3, 7, 3, 7), Is.True);
+
+			// The deadline is predicted contact + timeout = 1750: contact at it counts, after it does not, none (-1) never.
+			Assert.That(TeamPincerAir.ContactOnTime(1750, 1750), Is.True);
+			Assert.That(TeamPincerAir.ContactOnTime(1751, 1750), Is.False);
+			Assert.That(TeamPincerAir.ContactOnTime(-1, 1750), Is.False);
 		}
 
 		static TeamPincerAir.Facts Facts(int now, bool live = true, bool contact = false, bool timedOut = false, bool departDue = false, bool hasHold = true,
@@ -241,16 +264,34 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Holding, Facts(1050)), Is.EqualTo((TeamPincerAir.AirPhase.Holding, TeamPincerAir.AirAction.None)));
 			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Holding, Facts(1100, contact: true)), Is.EqualTo((TeamPincerAir.AirPhase.Strike, TeamPincerAir.AirAction.StrikeFromHold)));
 
-			// Case 6: contact on the way: no stop at the hold point.
-			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.ToHold, Facts(850, contact: true)), Is.EqualTo((TeamPincerAir.AirPhase.Strike, TeamPincerAir.AirAction.StrikeFromHold)));
+			// Case 6: contact on the way: the group is authorized but still flies through the hold point; the strike leg starts there, without a stop.
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.ToHold, Facts(850, contact: true)), Is.EqualTo((TeamPincerAir.AirPhase.Transit, TeamPincerAir.AirAction.FlyThroughHold)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Transit, Facts(880, contact: true)), Is.EqualTo((TeamPincerAir.AirPhase.Transit, TeamPincerAir.AirAction.None)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Transit, Facts(900, contact: true, atHold: true)), Is.EqualTo((TeamPincerAir.AirPhase.Strike, TeamPincerAir.AirAction.StrikeFromHold)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.ToHold, Facts(900, contact: true, atHold: true)), Is.EqualTo((TeamPincerAir.AirPhase.Strike, TeamPincerAir.AirAction.StrikeFromHold)));
 
-			// Case 7: no contact by the timeout: return.
-			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Holding, Facts(1750, timedOut: true)), Is.EqualTo((TeamPincerAir.AirPhase.Return, TeamPincerAir.AirAction.GoHome)));
+			// The hold point falls under new anti-air during the transit: re-pick and fly through the new one, else home (the stay-home rule, contact kept).
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Transit, Facts(880, contact: true, holdValid: false, repick: true)), Is.EqualTo((TeamPincerAir.AirPhase.Transit, TeamPincerAir.AirAction.Repick)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Transit, Facts(880, contact: true, holdValid: false)), Is.EqualTo((TeamPincerAir.AirPhase.Return, TeamPincerAir.AirAction.GoHome)));
+
+			// Case 7: no contact by the timeout: return, and the group is ended for this order.
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Holding, Facts(1750, timedOut: true)), Is.EqualTo((TeamPincerAir.AirPhase.ReturnEnded, TeamPincerAir.AirAction.GoHome)));
+
+			// Sol FIX: the timeout is final. A report that arrives after it (the wiring passes on-time contact only; even if one slipped through) launches nothing.
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.ReturnEnded, Facts(1760, contact: true)), Is.EqualTo((TeamPincerAir.AirPhase.ReturnEnded, TeamPincerAir.AirAction.None)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.ReturnEnded, Facts(1900, contact: true, atHome: true)), Is.EqualTo((TeamPincerAir.AirPhase.Ended, TeamPincerAir.AirAction.None)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Ended, Facts(1901, contact: true, hasHold: false)), Is.EqualTo((TeamPincerAir.AirPhase.Ended, TeamPincerAir.AirAction.None)));
+
+			// A holding group whose contact came on time strikes even when the step runs at the deadline; a late one (not on time) returns.
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Holding, Facts(1750, contact: true, timedOut: true)), Is.EqualTo((TeamPincerAir.AirPhase.Strike, TeamPincerAir.AirAction.StrikeFromHold)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Holding, Facts(1760, contact: TeamPincerAir.ContactOnTime(1755, 1750), timedOut: true)),
+				Is.EqualTo((TeamPincerAir.AirPhase.ReturnEnded, TeamPincerAir.AirAction.GoHome)));
 
 			// Cases 8, 9 and 13: no hold point (or a must-land type): at home until contact, then straight to the target; never without contact.
 			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Home, Facts(900, departDue: true, hasHold: false)), Is.EqualTo((TeamPincerAir.AirPhase.Home, TeamPincerAir.AirAction.None)));
 			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Home, Facts(980, contact: true, hasHold: false)), Is.EqualTo((TeamPincerAir.AirPhase.Strike, TeamPincerAir.AirAction.StrikeDirect)));
-			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Home, Facts(1750, timedOut: true, departDue: true, hasHold: false)), Is.EqualTo((TeamPincerAir.AirPhase.Home, TeamPincerAir.AirAction.None)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Home, Facts(1750, timedOut: true, departDue: true, hasHold: false)), Is.EqualTo((TeamPincerAir.AirPhase.Ended, TeamPincerAir.AirAction.None)),
+				"case 9: never departs; a stay-home group does not launch on a first contact after its timeout");
 
 			// Cases 10 and 11: the hold point falls under new anti-air: re-pick inside the leash, else home and the stay-home rule.
 			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Holding, Facts(800, holdValid: false, repick: true)), Is.EqualTo((TeamPincerAir.AirPhase.ToHold, TeamPincerAir.AirAction.Repick)));
@@ -263,8 +304,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Home, Facts(1041, live: false, contact: true, hasHold: false)), Is.EqualTo((TeamPincerAir.AirPhase.Home, TeamPincerAir.AirAction.None)));
 
 			// The order is withdrawn: everything in the air goes home.
-			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Strike, Facts(1200, live: false)), Is.EqualTo((TeamPincerAir.AirPhase.Return, TeamPincerAir.AirAction.GoHome)));
-			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Holding, Facts(1000, live: false)), Is.EqualTo((TeamPincerAir.AirPhase.Return, TeamPincerAir.AirAction.GoHome)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Strike, Facts(1200, live: false)), Is.EqualTo((TeamPincerAir.AirPhase.ReturnEnded, TeamPincerAir.AirAction.GoHome)));
+			Assert.That(TeamPincerAir.AirSupportStep(TeamPincerAir.AirPhase.Holding, Facts(1000, live: false)), Is.EqualTo((TeamPincerAir.AirPhase.ReturnEnded, TeamPincerAir.AirAction.GoHome)));
 		}
 
 		[Test]

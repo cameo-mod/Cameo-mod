@@ -296,9 +296,10 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// Note 03 D5, the shared go. Every prong at <paramref name="stagedSharePermille"/> of its awarded value: go. Before the timeout: wait.
-		/// At the timeout the fresh reports are summed and the bars checked again: they hold = go with the staged prongs (<paramref name="goes"/>),
-		/// a missing prong is released; they do not = withdraw. A stale report or one of another generation counts as nothing.
+		/// Note 03 D5, the shared go. No go is ever given without the three bars holding on the LIVE staged values. Before the timeout: go when every
+		/// prong is at <paramref name="stagedSharePermille"/> of its awarded value and the bars hold, else wait. At or after the timeout: the staged
+		/// prongs go if the bars hold on them (<paramref name="goes"/>; a missing prong is released), else withdraw - also when every prong is
+		/// staged. A stale report or one of another generation counts as nothing.
 		/// </summary>
 		public static GoCall Decide(int now, int stageTick, int timeoutTicks, IReadOnlyList<StagedReport> reports, IReadOnlyList<long> awarded,
 			IReadOnlyList<int> etaFactorPermille, int stagedSharePermille, int leaderGen, int orderGen, int maxAge, in Bars bars, out bool[] goes)
@@ -320,16 +321,17 @@ namespace OpenRA.Mods.CA.Traits
 				all &= goes[p];
 			}
 
-			if (all && n > 0)
-				return GoCall.Go;
-
+			var holds = HoldsBars(value, units, etaFactorPermille, goes, bars);
 			if (now < (long)stageTick + timeoutTicks)
 			{
+				if (all && n > 0 && holds)
+					return GoCall.Go;
+
 				Array.Clear(goes, 0, n);
 				return GoCall.Wait;
 			}
 
-			if (HoldsBars(value, units, etaFactorPermille, goes, bars))
+			if (holds)
 				return GoCall.Go;
 
 			Array.Clear(goes, 0, n);
@@ -395,9 +397,33 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool ContactCounts(int reportLeaderGen, int reportOrderGen, int leaderGen, int orderGen) =>
 			reportLeaderGen == leaderGen && reportOrderGen == orderGen;
 
-		public enum AirPhase { Home, ToHold, Holding, Strike, Return }
+		/// <summary>
+		/// Note 05 B3 and B5: contact authorizes a strike only when it was observed at or before the deadline (predicted contact + the learned
+		/// timeout). A later one is no contact for this order.
+		/// </summary>
+		public static bool ContactOnTime(int contactTick, int deadlineTick) => contactTick >= 0 && contactTick <= deadlineTick;
 
-		public enum AirAction { None, Depart, Hold, Repick, StrikeFromHold, StrikeDirect, GoHome }
+		public enum AirPhase
+		{
+			Home,
+			ToHold,
+			Holding,
+
+			/// <summary>Authorized on the way to the hold point: the group flies on through it and strikes from there without stopping (note 05 B4).</summary>
+			Transit,
+			Strike,
+
+			/// <summary>Going home after a failed re-pick: the order is still on, the stay-home rule applies once home.</summary>
+			Return,
+
+			/// <summary>Going home for good: the timeout passed without contact, or the order is gone.</summary>
+			ReturnEnded,
+
+			/// <summary>Done for this order: no departure and no strike any more, whatever is reported later.</summary>
+			Ended,
+		}
+
+		public enum AirAction { None, Depart, Hold, Repick, FlyThroughHold, StrikeFromHold, StrikeDirect, GoHome }
 
 		public readonly struct Facts
 		{
@@ -406,7 +432,7 @@ namespace OpenRA.Mods.CA.Traits
 			/// <summary>The order is still open with the generations the aircraft were given.</summary>
 			public readonly bool OrderLive;
 
-			/// <summary>Ground contact was observed (a counted report), at any earlier tick.</summary>
+			/// <summary>Ground contact was observed ON TIME: a counted report whose observed tick is at or before the deadline (<see cref="ContactOnTime"/>).</summary>
 			public readonly bool Contact;
 
 			/// <summary>now is at or past predicted contact + the learned contact timeout.</summary>
@@ -443,8 +469,9 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// One step of an air group (note 05 B and C). A group that returned after a failed re-pick is given <c>HasHold</c> false by the wiring
-		/// from then on: the stay-home rule. Contact seen during the return leg does nothing until the group is home.
+		/// One step of an air group (note 05 B and C). The timeout is final: a group that timed out without on-time contact is ended for this
+		/// order and no later report launches it. A group that returned after a failed re-pick is given <c>HasHold</c> false by the wiring from then
+		/// on (the stay-home rule); contact seen on time during that return leg takes effect only once the group is home.
 		/// </summary>
 		public static (AirPhase Next, AirAction Do) AirSupportStep(AirPhase phase, in Facts f)
 		{
@@ -457,7 +484,10 @@ namespace OpenRA.Mods.CA.Traits
 					if (f.Contact)
 						return (AirPhase.Strike, AirAction.StrikeDirect);
 
-					if (f.TimedOut || !f.HasHold || !f.HoldValid || !f.DepartDue)
+					if (f.TimedOut)
+						return (AirPhase.Ended, AirAction.None);
+
+					if (!f.HasHold || !f.HoldValid || !f.DepartDue)
 						return (AirPhase.Home, AirAction.None);
 
 					return (AirPhase.ToHold, AirAction.Depart);
@@ -465,13 +495,21 @@ namespace OpenRA.Mods.CA.Traits
 				case AirPhase.ToHold:
 				case AirPhase.Holding:
 					if (!f.OrderLive)
-						return (AirPhase.Return, AirAction.GoHome);
+						return (AirPhase.ReturnEnded, AirAction.GoHome);
 
 					if (f.Contact)
-						return (AirPhase.Strike, AirAction.StrikeFromHold);
+					{
+						if (phase == AirPhase.Holding || f.AtHold)
+							return (AirPhase.Strike, AirAction.StrikeFromHold);
+
+						if (!f.HoldValid)
+							return f.RepickFound ? (AirPhase.Transit, AirAction.Repick) : (AirPhase.Return, AirAction.GoHome);
+
+						return (AirPhase.Transit, AirAction.FlyThroughHold);
+					}
 
 					if (f.TimedOut)
-						return (AirPhase.Return, AirAction.GoHome);
+						return (AirPhase.ReturnEnded, AirAction.GoHome);
 
 					if (!f.HoldValid)
 						return f.RepickFound ? (AirPhase.ToHold, AirAction.Repick) : (AirPhase.Return, AirAction.GoHome);
@@ -481,11 +519,29 @@ namespace OpenRA.Mods.CA.Traits
 
 					return (phase, AirAction.None);
 
+				case AirPhase.Transit:
+					if (!f.OrderLive)
+						return (AirPhase.ReturnEnded, AirAction.GoHome);
+
+					if (f.AtHold)
+						return (AirPhase.Strike, AirAction.StrikeFromHold);
+
+					if (!f.HoldValid)
+						return f.RepickFound ? (AirPhase.Transit, AirAction.Repick) : (AirPhase.Return, AirAction.GoHome);
+
+					return (AirPhase.Transit, AirAction.None);
+
 				case AirPhase.Strike:
-					return f.OrderLive ? (AirPhase.Strike, AirAction.None) : (AirPhase.Return, AirAction.GoHome);
+					return f.OrderLive ? (AirPhase.Strike, AirAction.None) : (AirPhase.ReturnEnded, AirAction.GoHome);
+
+				case AirPhase.Return:
+					return f.AtHome ? (AirPhase.Home, AirAction.None) : (AirPhase.Return, AirAction.None);
+
+				case AirPhase.ReturnEnded:
+					return f.AtHome ? (AirPhase.Ended, AirAction.None) : (AirPhase.ReturnEnded, AirAction.None);
 
 				default:
-					return f.AtHome ? (AirPhase.Home, AirAction.None) : (AirPhase.Return, AirAction.None);
+					return (AirPhase.Ended, AirAction.None);
 			}
 		}
 	}
