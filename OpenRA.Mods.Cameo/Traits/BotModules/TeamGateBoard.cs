@@ -87,6 +87,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			MembersVersion++;
 		}
 
+		public bool IsMember(string key) => members.ContainsKey(key);
+
 		public bool IsGone(string key) => !members.TryGetValue(key, out var member) || (member.Gone != null && member.Gone());
 
 		/// <summary>A newer topology generation replaces the graph; an older or equal one is ignored. True = replaced.</summary>

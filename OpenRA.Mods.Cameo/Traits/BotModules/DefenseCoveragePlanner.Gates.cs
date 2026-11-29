@@ -212,11 +212,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (gateBoard.QueuedGeneration == store.Generation)
 				return;
 
-			// The first member to read a new layout queues EVERY standing ground defence of the team (own and allied: an ally's buildings are visible), so the
+			// The first member to read a new layout queues every standing ground defence of the board's MEMBERS (an ally's buildings are visible), so the
 			// cover does not wait for each member's own next placement. Until the jobs are applied the store reports CoverLagging and no gate is chosen.
+			// Members only: each member's planner adds and removes its own defences afterwards. An ally without a planner (a human) is not counted,
+			// because nothing would take its defence out again when it dies.
 			gateBoard.QueuedGeneration = store.Generation;
 			foreach (var a in world.Actors)
-				if (!a.IsDead && a.IsInWorld && a.Owner != null && (a.Owner == player || a.Owner.IsAlliedWith(player))
+				if (!a.IsDead && a.IsInWorld && a.Owner != null && (a.Owner == player || gateBoard.IsMember(a.Owner.InternalName))
 					&& a.Info.HasTraitInfo<BuildingInfo>() && GroundDefence(a.Info))
 					store.QueueCover(a.Location, MaxRangeCells(a.Info), ValueOf(a.Info));
 		}

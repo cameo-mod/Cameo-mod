@@ -459,7 +459,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(lagging, Is.GreaterThan(0));
 			Assert.That(lagging, Is.LessThan(choose));
 			Assert.That(gates, Does.Contain("gateBoard.QueuedGeneration = store.Generation;\n\t\t\tforeach (var a in world.Actors)"));
-			Assert.That(gates, Does.Contain("(a.Owner == player || a.Owner.IsAlliedWith(player))"));
+			Assert.That(gates, Does.Contain("(a.Owner == player || gateBoard.IsMember(a.Owner.InternalName))"), "members only: a human ally's defences are never taken out again");
+			Assert.That(gates, Does.Not.Contain("a.Owner.IsAlliedWith(player)"));
 		}
 
 		[Test]
