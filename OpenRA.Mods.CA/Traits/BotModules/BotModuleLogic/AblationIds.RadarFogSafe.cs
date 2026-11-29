@@ -14,9 +14,9 @@ namespace OpenRA.Mods.CA.Traits
 	// ARCH-018 row (radar_fog_safe). Reviewers: Fable (fog honesty), Sol (determinism).
 	public static partial class AblationIds
 	{
-		// The radar contacts module admits an actor the player cannot see now only from its frozen record
-		// (valid, not hidden; snapshot cell, owner and class). It never reads the live actor or HasRenderables there.
-		// Off = the pre-ARCH-018 live predicate.
+		// The radar dot admission keeps the renderer's own predicate. Under the row only its portrait term changes: the
+		// sim-side form (frozen record valid, fogged, not shrouded) replaces the render-tick FrozenActor.HasRenderables.
+		// Off = the classic HasRenderables term.
 		public const string RadarFogSafe = "radar_fog_safe";
 	}
 }

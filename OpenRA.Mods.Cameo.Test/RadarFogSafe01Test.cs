@@ -10,16 +10,18 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using OpenRA.Mods.Cameo.Effects;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// ARCH-018 (row radar_fog_safe): the radar bot path admits an actor the player cannot see now only from its frozen
-	// record. It never reads the live actor, its modifiers, or HasRenderables there. Seam tests on the pure admission,
-	// plus source pins for the live-read order, the headless/rendered equivalence, and the two UI-only uses.
+	// ARCH-018 (row radar_fog_safe), Orchestrator ruling: a drawn radar dot is an allowed observation, so the bot's
+	// contact set is the renderer's dot set. Under the row only the portrait term changes (sim-side form instead of
+	// the render-tick HasRenderables). Seam tests on the renderer predicate, the sim-side term, a parity table, and pins.
 	[TestFixture]
 	public class RadarFogSafe01Test
 	{
@@ -27,95 +29,130 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
 
-		static bool Admit(bool hasRecord = true, bool valid = true, bool hidden = false,
-			bool dotInfo = true, bool allied = false, bool shroud = false)
-			=> RadarContactsBotModule.RememberedContactAdmitted(hasRecord, valid, hidden, dotInfo, allied, shroud);
+		// A dot the renderer draws: enabled, watcher granted, no portrait, not allied-looking, no modifier, not shrouded,
+		// provider in range, not already visible. Each test flips exactly one term.
+		static bool Dot(bool traitDisabled = false, bool watcher = true, bool portrait = false, bool allied = false,
+			bool modifier = false, bool shroud = false, bool provider = true, bool visible = false)
+			=> CameoRangedGpsDotEffect.ShouldRenderDot(traitDisabled, watcher, portrait, allied, modifier, shroud, provider, visible);
 
 		[Test]
-		public void NeverObservedActorIsNotAdmitted()
+		public void UnseenActorInProviderRangeGetsADot()
 		{
-			Assert.That(Admit(hasRecord: false, valid: false), Is.False);
+			// Never observed, no record: the human sees a live dot there, so the bot admits it too.
+			Assert.That(Dot(), Is.True);
 		}
 
 		[Test]
-		public void HiddenRecordIsNotAdmitted()
+		public void PortraitShownSuppressesTheDot()
 		{
-			Assert.That(Admit(hidden: true), Is.False);
+			Assert.That(Dot(portrait: true), Is.False);
 		}
 
 		[Test]
-		public void InvalidatedRecordIsNotAdmitted()
+		public void VisibleActorGetsNoDot()
 		{
-			Assert.That(Admit(valid: false), Is.False);
+			Assert.That(Dot(visible: true), Is.False);
 		}
 
 		[Test]
-		public void FoggedRecordOfAnActorThatDiedStaysAdmittedAtItsLastSeenCell()
+		public void HiddenActorGetsNoDot()
 		{
-			// Death while fogged is not read: the valid, not-hidden snapshot stays until the record is invalidated.
-			Assert.That(Admit(), Is.True);
+			Assert.That(Dot(modifier: true), Is.False);
 		}
 
 		[Test]
-		public void RecordWithoutDotInfoIsNotAdmitted()
+		public void ShroudedActorGetsNoDot()
 		{
-			Assert.That(Admit(dotInfo: false), Is.False);
+			Assert.That(Dot(shroud: true), Is.False);
 		}
 
 		[Test]
-		public void AlliedLookingRecordIsNotAdmitted()
+		public void AlliedLookingActorGetsNoDot()
 		{
-			Assert.That(Admit(allied: true), Is.False);
+			Assert.That(Dot(allied: true), Is.False);
 		}
 
 		[Test]
-		public void ShroudedRecordIsNotAdmitted()
+		public void ActorOutOfProviderRangeGetsNoDot()
 		{
-			Assert.That(Admit(shroud: true), Is.False);
+			Assert.That(Dot(provider: false), Is.False);
 		}
 
 		[Test]
-		public void AdmissionSeamTakesNoRenderableInput()
+		public void DisabledDotOrNoWatcherGetsNoDot()
 		{
-			// Headless and rendered runs must agree, so the admission cannot depend on a renderable.
+			Assert.That(Dot(traitDisabled: true), Is.False);
+			Assert.That(Dot(watcher: false), Is.False);
+		}
+
+		[Test]
+		public void SimSidePortraitIsAValidFoggedNotShroudedRecord()
+		{
+			Assert.That(RadarContactsBotModule.PortraitVisibleSimSide(true, true, true, false), Is.True);
+			Assert.That(RadarContactsBotModule.PortraitVisibleSimSide(false, false, false, false), Is.False); // no record
+			Assert.That(RadarContactsBotModule.PortraitVisibleSimSide(true, false, true, false), Is.False); // invalidated
+			Assert.That(RadarContactsBotModule.PortraitVisibleSimSide(true, true, false, false), Is.False); // not fogged
+			Assert.That(RadarContactsBotModule.PortraitVisibleSimSide(true, true, true, true), Is.False); // shrouded
+		}
+
+		[Test]
+		public void PortraitTermMatchesTheRendererExceptWhereNoRenderablesWereDrawn()
+		{
+			// Parity table over the FrozenActor state a fogged, valid record can be in. The renderer's term is
+			// HasRenderables = !Shrouded && renderables present (FrozenActor.cs). The sim-side term is valid && fogged
+			// && !shrouded. Visible (not fogged) rows are masked by alreadyVisible, so they are not compared here.
+			// The only disagreement must be a record that is not shrouded but never had renderables drawn.
+			var mismatches = new List<string>();
+			foreach (var shrouded in new[] { false, true })
+				foreach (var renderables in new[] { false, true })
+				{
+					var renderer = !shrouded && renderables;
+					var sim = RadarContactsBotModule.PortraitVisibleSimSide(true, true, true, shrouded);
+					if (renderer != sim)
+						mismatches.Add($"shrouded={shrouded} renderables={renderables}");
+				}
+
+			Assert.That(mismatches, Is.EqualTo(new[] { "shrouded=False renderables=False" }));
+		}
+
+		[Test]
+		public void BotAdmitsWithTheRenderersOwnPredicate()
+		{
+			Assert.That(Source(RadarPath), Does.Contain("CameoRangedGpsDotEffect.ShouldRenderDot("));
+		}
+
+		[Test]
+		public void CandidateLoopIsTheClassicFilter()
+		{
+			Assert.That(Source(RadarPath), Does.Contain("if (a.IsInWorld && !a.IsDead && seen.Add(a.ActorID))"));
+		}
+
+		[Test]
+		public void NoContactIsEmittedFromAFrozenRecord()
+		{
 			var text = Source(RadarPath);
-			var start = text.IndexOf("RememberedContactAdmitted(bool", StringComparison.Ordinal);
-			Assert.That(start, Is.GreaterThan(0));
-			var header = text.Substring(start, text.IndexOf(')', start) - start);
-			Assert.That(header, Does.Not.Contain("enderable"));
+			Assert.That(text, Does.Not.Contain("FrozenActorsInCircle"));
+			Assert.That(text, Does.Not.Contain("AddRemembered"));
 		}
 
 		[Test]
-		public void RememberedPathNeverReadsTheLiveActor()
-		{
-			var text = Source(RadarPath);
-			var tail = text.Substring(text.IndexOf("void AddRemembered(", StringComparison.Ordinal));
-			Assert.That(tail, Does.Not.Contain("HasRenderables"));
-			Assert.That(tail, Does.Not.Contain("Renderables"));
-			Assert.That(tail, Does.Not.Contain("IsInWorld"));
-			Assert.That(tail, Does.Not.Contain("IsDead"));
-			Assert.That(tail, Does.Not.Contain(".Location"));
-			Assert.That(tail, Does.Not.Contain("TraitsImplementing"));
-		}
-
-		[Test]
-		public void LiveActorIsReadOnlyAfterTheFogGate()
-		{
-			var text = Source(RadarPath);
-			var add = text.Substring(text.IndexOf("void AddContact(", StringComparison.Ordinal));
-			var gate = add.IndexOf("CanBeViewedByPlayer(player)", StringComparison.Ordinal);
-			Assert.That(gate, Is.GreaterThan(0));
-			Assert.That(gate, Is.LessThan(add.IndexOf("IsInWorld", StringComparison.Ordinal)));
-			Assert.That(gate, Is.LessThan(add.IndexOf("a.Location", StringComparison.Ordinal)));
-		}
-
-		[Test]
-		public void HasRenderablesIsReadOnlyOnTheClassicBranch()
+		public void HasRenderablesIsReadOnlyOnTheClassicTerm()
 		{
 			var text = Source(RadarPath);
 			var reads = text.Split('\n').Where(l => l.Contains("frozen.HasRenderables")).ToArray();
 			Assert.That(reads, Has.Length.EqualTo(1));
-			Assert.That(reads[0], Does.Contain("!FogSafeOn &&"));
+			Assert.That(reads[0], Does.Contain("frozen != null && frozen.HasRenderables"));
+			Assert.That(text, Does.Contain("? PortraitVisibleSimSide("));
+		}
+
+		[Test]
+		public void PortraitSeamTakesNoRenderableInput()
+		{
+			var text = Source(RadarPath);
+			var start = text.IndexOf("PortraitVisibleSimSide(bool", StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThan(0));
+			var header = text.Substring(start, text.IndexOf(')', start) - start);
+			Assert.That(header, Does.Not.Contain("enderable"));
 		}
 
 		[Test]
@@ -136,14 +173,6 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(
 				Source("mods/CA/Traits/BotModules/BotModuleLogic/AblationIds.RadarFogSafe.cs"),
 				Does.Contain("RadarFogSafe = \"radar_fog_safe\""));
-		}
-
-		[Test]
-		public void RememberedEnumerationUsesTheProviderRadius()
-		{
-			Assert.That(
-				Source("mods/Cameo/Traits/CameoRangedGpsProvider.cs"),
-				Does.Contain("internal WDist ProximityRange => Info.Range;"));
 		}
 
 		[Test]

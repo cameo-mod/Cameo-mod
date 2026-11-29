@@ -4148,7 +4148,7 @@ Player:
 		RequiresCondition: genericbot && radar_contacts
 		ContactsIntervalTicks: 25
 		TrackGraceTicks: 250
-		# ARCH-018 (row radar_fog_safe): remembered contacts come from the frozen record only; off in code, armed for generic here.
+		# ARCH-018 (row radar_fog_safe): the dot's portrait term is the sim-side form (no render-tick HasRenderables); off in code, armed for generic here.
 		FogSafeAdmission: true
 	# CONTEXT-PROVIDERS (task 01a11190): anonymous map/opponent feature vectors — telemetry only,
 	# own JSONL channel, writer-election append. The opponent half reads the fog-honest seen

@@ -47,9 +47,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"disc (a dot blinking out and back in keeps its drift; a long-gone one re-enters fresh).")]
 		public readonly int TrackGraceTicks = 250;
 
-		[Desc("ARCH-018 fog-safe admission (row radar_fog_safe, armed for generic only in ai.yaml): an actor the",
-			"player cannot see now is admitted from its frozen record alone (valid, not hidden; snapshot cell,",
-			"owner and class). The live actor and HasRenderables are never read there. Off = the pre-ARCH-018 predicate.")]
+		[Desc("ARCH-018 row radar_fog_safe (armed for generic only in ai.yaml): the dot's portrait term is the sim-side",
+			"form (frozen record valid, fogged, not shrouded) in place of the render-tick FrozenActor.HasRenderables.",
+			"Everything else is the renderer's own predicate, so the contact set equals the drawn dot set. Off = classic.")]
 		public readonly bool FogSafeAdmission = false;
 
 		public override object Create(ActorInitializer init) { return new RadarContactsBotModule(init.Self, this); }
@@ -75,7 +75,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool phaseSeeded;
 		AblationLatch ablateFogSafe; // ARCH-018 row radar_fog_safe
 
-		// Fog-safe admission on: the row is armed in the yaml and not ablated for this owner.
+		// Fog-safe portrait term on: the row is armed in the yaml and not ablated for this owner.
 		bool FogSafeOn => Info.FogSafeAdmission && !ablateFogSafe.Off(player, AblationIds.RadarFogSafe);
 
 		public RadarContactsSnapshot Snapshot { get; private set; }
@@ -111,6 +111,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			track.VYPerKilotick = VelocityPerKilotick(cell.Y - track.Cell.Y, tick - track.Tick);
 			track.Cell = cell;
 			track.Tick = tick;
+		}
+
+		// Pure, for tests. The sim-side portrait term (ARCH-018 row): a frozen record that is valid, fogged and not
+		// shrouded. The renderer's term is FrozenActor.HasRenderables (not shrouded and renderables present), which
+		// reads render-tick state the simulation must not depend on.
+		internal static bool PortraitVisibleSimSide(bool hasRecord, bool valid, bool fogged, bool shrouded)
+		{
+			return hasRecord && valid && fogged && !shrouded;
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -175,17 +183,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							continue;
 
 						providerCount++;
-						var fogSafe = FogSafeOn;
 						foreach (var a in cp.ActorsInRange)
-							if (fogSafe ? seen.Add(a.ActorID) : (a.IsInWorld && !a.IsDead && seen.Add(a.ActorID)))
+							if (a.IsInWorld && !a.IsDead && seen.Add(a.ActorID))
 								AddContact(a, tick);
-
-						// ARCH-018: a remembered actor that the provider no longer lists (it died or left the world while
-						// fogged) is still admitted from its frozen record, as the human's portrait keeps showing it.
-						if (fogSafe && player.FrozenActorLayer != null)
-							foreach (var fa in player.FrozenActorLayer.FrozenActorsInCircle(world, cp.Self.CenterPosition, cp.ProximityRange))
-								if (seen.Add(fa.ID))
-									AddRemembered(fa, tick);
 					}
 				}
 			}
@@ -207,18 +207,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void AddContact(Actor a, int tick)
 		{
-			// ARCH-018: an actor the player cannot see now is never read live. Only its frozen record may decide.
-			if (FogSafeOn && !a.CanBeViewedByPlayer(player))
-			{
-				AddRemembered(player.FrozenActorLayer?.FromID(a.ActorID), tick);
-				return;
-			}
-
-			// A visible actor is read live, which is legal. The fog-safe candidate loop skips the IsInWorld and
-			// IsDead filter, so it is applied here.
-			if (FogSafeOn && (!a.IsInWorld || a.IsDead))
-				return;
-
 			var dot = a.TraitOrDefault<CameoRangedGpsDot>();
 			if (dot == null)
 				return;
@@ -226,14 +214,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var frozen = player.FrozenActorLayer?.FromID(a.ActorID);
 			var effectiveOwner = a.EffectiveOwner != null && a.EffectiveOwner.Owner != null ? a.EffectiveOwner.Owner : a.Owner;
 
-			// The renderer's own conjunction, branch-for-branch — one predicate on
-			// purpose so the contacts can never drift from what the human sees.
-			// FrozenActorLayer draws a portrait only for fogged records, so a visible actor has none: fog-safe
-			// passes no portrait term for it, and HasRenderables is not read on that path.
+			// The renderer's own conjunction, branch-for-branch — one predicate on purpose, so the contacts can never
+			// drift from the dots a human sees. A contact exists exactly where the renderer draws a dot (ARCH-018 ruling:
+			// a drawn dot is an allowed observation). The only term the bot computes differently is the portrait: under
+			// the row it is the sim-side form of the same fact, not the render-tick HasRenderables.
+			var portrait = FogSafeOn
+				? PortraitVisibleSimSide(frozen != null, frozen != null && frozen.IsValid,
+					frozen != null && frozen.Visible, frozen != null && frozen.Shrouded)
+				: frozen != null && frozen.HasRenderables;
+
 			var visible = CameoRangedGpsDotEffect.ShouldRenderDot(
 				traitDisabled: dot.IsTraitDisabled,
 				anyWatcherGranted: true,
-				frozenPortraitVisible: !FogSafeOn && frozen != null && frozen.HasRenderables,
+				frozenPortraitVisible: portrait,
 				actorLooksAllied: a.EffectiveOwner != null && a.EffectiveOwner.Owner != null
 					&& player.IsAlliedWith(a.EffectiveOwner.Owner),
 				visibilityModifierDenies: a.TraitsImplementing<IVisibilityModifier>().Any(m => !m.IsVisible(a, player)),
@@ -247,8 +240,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Emit(a.ActorID, a.Location, dot.Info.Sequence, effectiveOwner, tick);
 		}
 
-		// Shared drift and contact bookkeeping for the live and the remembered path. The track is keyed by ActorID,
-		// which never leaves this type.
+		// Shared drift and contact bookkeeping. The track is keyed by ActorID, which never leaves this type.
 		void Emit(uint id, CPos cell, string sequence, OpenRA.Player owner, int tick)
 		{
 			if (!tracks.TryGetValue(id, out var track))
@@ -265,38 +257,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Class = sequence,
 				Owner = owner
 			});
-		}
-
-		// ARCH-018 fog-safe: an actor the player cannot see now is admitted from its frozen record alone. The snapshot
-		// cell, owner and type are the only facts read. The live actor, its modifiers and its portrait state are not.
-		// The record holds the same last-seen knowledge the human's portrait shows, so the contact is not a live blip.
-		void AddRemembered(FrozenActor fa, int tick)
-		{
-			var dotInfo = fa?.Info.TraitInfoOrDefault<CameoRangedGpsDotInfo>();
-			var admitted = RememberedContactAdmitted(
-				hasRecord: fa != null,
-				recordValid: fa != null && fa.IsValid,
-				recordHidden: fa != null && fa.Hidden,
-				hasDotInfo: dotInfo != null,
-				looksAllied: fa != null && fa.Owner != null && player.IsAlliedWith(fa.Owner),
-				shroudBlocks: dotInfo != null && !dotInfo.VisibleInShroud && !player.Shroud.IsExplored(fa.CenterPosition));
-			if (!admitted)
-				return;
-
-			Emit(fa.ID, world.Map.CellContaining(fa.CenterPosition), dotInfo.Sequence, fa.Owner, tick);
-		}
-
-		// Pure, for tests. Each branch is ShouldRenderDot's own conjunction, except three terms the bot cannot read
-		// without the live actor: the portrait term is false (the remembered record is the portrait-equivalent, so it
-		// is not a second contact), the dot's disabled state is false, and provider reach is true (the provider that
-		// enumerates the record is in range by construction).
-		internal static bool RememberedContactAdmitted(bool hasRecord, bool recordValid, bool recordHidden,
-			bool hasDotInfo, bool looksAllied, bool shroudBlocks)
-		{
-			return hasRecord && recordValid && hasDotInfo && CameoRangedGpsDotEffect.ShouldRenderDot(
-				traitDisabled: false, anyWatcherGranted: true, frozenPortraitVisible: false,
-				actorLooksAllied: looksAllied, visibilityModifierDenies: recordHidden,
-				shroudBlocks: shroudBlocks, providerInRange: true, alreadyVisible: false);
 		}
 	}
 }

@@ -49,7 +49,6 @@ namespace OpenRA.Mods.Cameo.Traits
 		// per-actor Providers read — same data, other direction.
 		internal Actor Self => self;
 		internal IReadOnlyList<Actor> ActorsInRange => actorsInRange;
-		internal WDist ProximityRange => Info.Range; // ARCH-018: the radius the remembered-contact enumeration uses
 
 		void ActorEntered(Actor other)
 		{
