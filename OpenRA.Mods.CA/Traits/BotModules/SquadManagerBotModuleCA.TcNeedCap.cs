@@ -159,8 +159,10 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// Takes the pool units beyond the room out of the pool for one join (the seat is over the value by at most one unit). Null = nothing held.
-		/// <see cref="NeedCapGiveBack"/> puts them back right after the join.
+		/// Takes the pool units beyond the room out of the pool for one join. Null = nothing held. <see cref="NeedCapGiveBack"/> puts them back right after.
+		/// Bounds, stated: with the unit room at 0 the seat is over its value allotment by at most one unit. While the unit room is open the value can go
+		/// further over (several costly units may be needed for the unit bar), and several open seats can each send up to the unit bar before the squads
+		/// report (at most open seats x unit bar units). The cap limits the blob; it is not an exact quota.
 		/// </summary>
 		List<UnitWposWrapper> NeedCapHoldBack(bool capped, long valueRoom, int unitRoom)
 		{
