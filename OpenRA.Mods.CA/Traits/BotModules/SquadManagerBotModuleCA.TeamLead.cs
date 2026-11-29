@@ -451,6 +451,7 @@ namespace OpenRA.Mods.CA.Traits
 			// TEAM-LEAD-02: the blob is every idle army unit of the member - the pool plus its formed quiet squads, not the pool alone.
 			var (poolUnits, poolValue) = TeamLeadCadenceActive ? TeamLeadBlob() : (unitsHangingAroundTheBase.Count, TeamLeadPoolValue());
 			team.Publish(teamLeadKey, poolUnits, poolValue, now, TeamLeadCadenceActive && TeamLeadIdleAtLimit());
+			NeedCapPublishHome(team);
 			if (now >= team.NextEvalTick)
 			{
 				team.NextEvalTick = now + Info.TeamLeadCheckTicks;
@@ -629,6 +630,9 @@ namespace OpenRA.Mods.CA.Traits
 			var home = AggTeamHomePos();
 			teamLeadAllInPicking = allIn != null && why == TeamLeadCA.PublishWhy.Ready;
 			var picked = TeamLeadPickTarget(home, now, out var target, out var targetId);
+			// TEAM-WAVE-01 (row team_wave_fallback): a ready attack publish whose every tier failed heads for the nearest likely-enemy map start instead of publishing nothing.
+			if (!picked && why == TeamLeadCA.PublishWhy.Ready && TeamWaveFallbackOn)
+				picked = TeamWaveFallbackTarget(now, out target, out targetId);
 			teamLeadAllInPicking = false;
 			StalemateScoutIdle(picked, now, allIn != null, blob.Units, blob.Value);
 			if (!picked)
@@ -643,6 +647,8 @@ namespace OpenRA.Mods.CA.Traits
 				order.MakeGatherOnly();
 			else if (allIn != null)
 				order.MarkAllIn(allIn);
+			else
+				NeedCapAllot(team, order, target, barUnits, barValue, now);
 			// Q1 fix-up (NIT 4): a gather-only order is a rally, not a launch; only attack orders are team launches.
 			if (why != TeamLeadCA.PublishWhy.Gather)
 				LaunchSourceRecord(null, "L20", "Team", blob.Units);
@@ -685,10 +691,18 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var order = TeamLeadOpenOrder();
 
+			// TEAM-CLUSTER-01 (row tc_need_cap): the seat sends only its allotted part, and units while the order is under the unit bar; what it already holds
+			// in the order counts. Not capped (false) with the row off or no allotment.
+			var needCapped = NeedCapRoom(order, out var needCapValue, out var needCapUnits);
+			if (needCapped && needCapValue <= 0 && needCapUnits <= 0)
+				return;
+
 			// CONSOLIDATE-02 Q4 (Opus D3): after the push a persistent order takes reinforcements only as a WAVE-MIN group (never a unit that walks to the target alone).
 			if (order is { Persistent: true, Pushed: true })
 			{
+				var reinforceHeld = NeedCapHoldBack(needCapped, needCapValue, needCapUnits);
 				ArmyReinforce(bot, order, now);
+				NeedCapGiveBack(reinforceHeld);
 				return;
 			}
 
@@ -718,12 +732,14 @@ namespace OpenRA.Mods.CA.Traits
 			if (order.AllIn && order.Pushed && !TeamLeadAllInRejoinGroup())
 				return;
 
+			var needCapHeld = NeedCapHoldBack(needCapped, needCapValue, needCapUnits);
 			var before = unitsHangingAroundTheBase.Count;
 			CreateAttackForce(bot);
 			if (order.AllIn && unitsHangingAroundTheBase.Count < before)
 				TeamLeadAllInRecord("all_in_join", order, "sent=" + (before - unitsHangingAroundTheBase.Count) + " left=" + unitsHangingAroundTheBase.Count);
 			if (unitsHangingAroundTheBase.Count < before && (!TeamLeadJoinMergeOn || Squads.Any(q => q.IsValid && q.Type == SquadCAType.Rush && q.FormedTick == now)))
 				teamLeadJoinedSeq = order.Seq;
+			NeedCapGiveBack(needCapHeld);
 		}
 
 		// Where the order goes, from the leader's own view: the weakest seat after the late start, else the nearest known enemy (the main target's

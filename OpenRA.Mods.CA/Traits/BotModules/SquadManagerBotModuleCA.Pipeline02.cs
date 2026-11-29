@@ -517,6 +517,15 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var order = TeamLeadOpenOrder();
+			// TEAM-CLUSTER-01 (row tc_need_cap): a formed squad is never admitted whole. Its members nearest to the target stay inside the seat's room (the bound
+			// of the pool join) and the rest goes back to the pool; with no room the whole squad goes home.
+			if (order != null && !NeedCapTrim(s, order))
+			{
+				DiagnosticSquadEvent(s, "team_hold", "need_cap");
+				DismissSquad(s);
+				return true;
+			}
+
 			if (order != null && (!order.Pushed || ArmyWaveMinGroup(s.Units.Count, SquadValueOf(s))))
 			{
 				DiagnosticSquadEvent(s, "team_join", reason: (teamLeadIsLeader ? "leader" : "follower") + " phase=" + order.Phase);
