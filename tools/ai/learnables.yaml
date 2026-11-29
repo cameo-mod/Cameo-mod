@@ -790,7 +790,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: planned
     def_gate.floor_value:
         rank: 55
         name: Defence value floor of a reachable gate, per mille of one basic defence (DEF-LANES P3b, ablation row def_lanes_gate)
@@ -805,7 +805,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: planned
     def_lanes.gate_reach:
         rank: 56
         name: Cells from a gate within which a defence for it may stand (DEF-LANES P3b, ablation row def_lanes_gate)
@@ -820,7 +820,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: planned
     def_lanes.unbuildable_ticks:
         rank: 57
         name: Ticks a gate with no legal cell is left alone (DEF-LANES P3b, ablation row def_lanes_gate)
@@ -835,7 +835,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: planned
     def_lanes.pledge_ticks:
         rank: 58
         name: Ticks a defence assigned to a gate counts as its cover before it stands (DEF-LANES P3b, ablation row def_lanes_gate)
@@ -850,7 +850,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: planned
     def_cover.min_count:
         rank: 59
         name: First defences of a game that always follow the coverage rule (DEF-LANES P3b, ablation row def_lanes_gate)
@@ -865,7 +865,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: planned
     team_cluster.need_margin:
         rank: 60
         name: Margin on the need of a team wave too small to split (TEAM-CLUSTER-01, ablation row tc_need_cap)
@@ -880,7 +880,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: planned
     team_cluster.gate_eta_slack:
         rank: 61
         name: Extra travel a pincer arm may take to open a second entrance gate (TEAM-CLUSTER-01, ablation row team_pincer)
@@ -895,7 +895,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: planned
     team_cluster.stage_hops:
         rank: 62
         name: Zones before the entrance gate at which a pincer arm stages (TEAM-CLUSTER-01, ablation row team_pincer)
@@ -910,7 +910,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: planned
     team_cluster.min_prong_value:
         rank: 63
         name: Least value of one prong, per mille of the wave bar (TEAM-CLUSTER-01, ablation row team_pincer)
