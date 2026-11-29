@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
@@ -95,7 +96,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	public class GateEntrancesBotModule : ConditionalTrait<GateEntrancesBotModuleInfo>, IBotTick, IBotGateEntrances
 	{
 		readonly World world;
-		readonly Player player;
+		readonly OpenRA.Player player;
 
 		// The defence planner asks the same budget under the player's name and clears that name when it has no work: this module asks under its own.
 		readonly string seat;

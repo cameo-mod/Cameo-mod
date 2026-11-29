@@ -119,6 +119,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			// A staging point outside the scan radius: a gathering squad fights what it sees there and leaves the order.
 			var standOff = System.Math.Max(Info.TeamLeadPincerStandOffCells, Info.AttackScanRadius + 4);
+
+			// TEAM-CLUSTER-01 (row team_pincer): two entrance gates of the target first; anything missing there = the fan below, as before.
+			bool Reachable(CPos c) => pathFinder.PathExistsForLocomotor(mobile.Locomotor, home, c);
+			if (TeamPincerGateStaging(home, order.Target, Legal, Reachable, standOff, out rally0, out rally1, out var gateDetail))
+			{
+				TeamLeadPincerRecord("pincer_gates", order, gateDetail);
+				return true;
+			}
+
 			var listA = PincerWideCA.Candidates(order.Rally, order.Target, -1, standOff, Info.TeamLeadPincerSpreadDegrees);
 			var listB = PincerWideCA.Candidates(order.Rally, order.Target, 1, standOff, Info.TeamLeadPincerSpreadDegrees);
 			WPos? Resolve(List<WPos> list, int i)

@@ -4116,6 +4116,9 @@ Player:
 	# `genericbot && inmatchadapt`: off on master until the increment A/B arms it (switch group AQ_inmatch_adapt).
 	InMatchAdaptBotModule:
 		RequiresCondition: genericbot && inmatchadapt
+	# TEAM-CLUSTER-01 team_pincer: the entrance gates of an attack target for the squad manager. Idle until asked (row team_pincer).
+	GateEntrancesBotModule:
+		RequiresCondition: genericbot
 	# `genericbot && armystaging`: off on master until the increment A/B arms it (switch group AM_army_staging).
 	ArmyStagingBotModule:
 		RequiresCondition: genericbot && armystaging
@@ -4975,6 +4978,7 @@ Player:
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
 		TcNeedCapEnabled: true
+		TeamPincerGateEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -5193,6 +5197,7 @@ Player:
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
 		TcNeedCapEnabled: true
+		TeamPincerGateEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -5407,6 +5412,7 @@ Player:
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
 		TcNeedCapEnabled: true
+		TeamPincerGateEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -5623,6 +5629,7 @@ Player:
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
 		TcNeedCapEnabled: true
+		TeamPincerGateEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -5839,6 +5846,7 @@ Player:
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
 		TcNeedCapEnabled: true
+		TeamPincerGateEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -6053,6 +6061,7 @@ Player:
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
 		TcNeedCapEnabled: true
+		TeamPincerGateEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true

@@ -805,6 +805,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (ArmyOrderEngagedOn)
 				order.MakePersistent();
 			TeamLeadPincerPlan(order, from, target, now);
+			TeamPincerGatePrefetch(rally, target);
 			return order;
 		}
 
@@ -842,6 +843,16 @@ namespace OpenRA.Mods.CA.Traits
 
 			// A staging point outside the scan radius: a gathering squad fights what it sees there and leaves the order.
 			var standOff = System.Math.Max(Info.TeamLeadPincerStandOffCells, Info.AttackScanRadius + 4);
+
+			// TEAM-CLUSTER-01 (row team_pincer): two entrance gates of the target first; anything missing there = the fan below, as before.
+			bool Reachable(CPos c) => pathFinder.PathExistsForLocomotor(mobile.Locomotor, home, c);
+			if (TeamPincerGateStaging(home, target, Legal, Reachable, standOff, out var gate0, out var gate1, out var gateDetail))
+			{
+				order.SetProngs(gate0, gate1);
+				TeamLeadPincerRecord("pincer_planned", order, "blob=" + blob.Units + "/" + blob.Value + " " + gateDetail);
+				return;
+			}
+
 			CPos? Stage(int side)
 			{
 				foreach (var candidate in TeamLeadCA.PincerStaging(from, target, side, standOff, Info.TeamLeadPincerSpreadDegrees))
