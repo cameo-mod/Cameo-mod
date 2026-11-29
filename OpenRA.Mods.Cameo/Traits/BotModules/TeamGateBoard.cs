@@ -52,6 +52,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public int LaidOutMembers = -1;
 		public int LaidOutGeneration = int.MinValue;
 
+		/// <summary>The store generation whose standing defences (of every member and ally) were queued as cover jobs, by the first member that read it.</summary>
+		public int QueuedGeneration = -1;
+
 		/// <summary>The enemy source zones the reach passes were started with, as text (ascending ids), null = none seen yet.</summary>
 		public string SourcesKey { get; private set; }
 
@@ -107,6 +110,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			SourcesKey = key;
 			sources = sourceZones == null ? [] : [.. sourceZones];
 			reachByZone.Clear();
+
+			// Until the new passes are done every gate counts as applicable again (the safe side): a stale "not applicable" must not outlive its sources.
+			// No source seen yet also means applicable (intended: the map's spawn points are not available here, so nothing is ruled out before a sighting).
+			for (var i = 0; i < Store.Count; i++)
+				Store.SetApplicable(i, true);
 		}
 
 		/// <summary>The applicability pass of one defended base zone, created on first use. Null while no source was seen (= applicable).</summary>

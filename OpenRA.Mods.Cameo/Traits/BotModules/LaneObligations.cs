@@ -27,14 +27,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly SortedSet<string> pending = new(StringComparer.Ordinal);
 		readonly Dictionary<string, int> allotted = new(StringComparer.Ordinal);
 		readonly List<string> order = [];
+		readonly Dictionary<string, int> lastAsked = new(StringComparer.Ordinal);
+		readonly int idleTicks;
 		int tick = int.MinValue;
 		int remaining;
 		int carry;
 
-		public LaneWorkBudget(int perTick, int minPerSeat)
+		/// <param name="idleTicks">A seat that has not asked for this long no longer counts for the shares (a defeated or idle seat would dilute them).</param>
+		public LaneWorkBudget(int perTick, int minPerSeat, int idleTicks = 1500)
 		{
 			this.perTick = Math.Max(1, perTick);
 			this.minPerSeat = Math.Max(1, minPerSeat);
+			this.idleTicks = Math.Max(1, idleTicks);
 		}
 
 		public int SpentThisTick => perTick - remaining;
@@ -55,6 +59,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			carry = 0;
 			allotted.Clear();
 			order.Clear();
+			pending.RemoveWhere(seat => lastAsked.TryGetValue(seat, out var asked) && now - asked > idleTicks);
 			order.AddRange(pending);
 			if (order.Count == 0)
 			{
@@ -78,6 +83,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Up to <paramref name="want"/> units for this seat in this tick. Never more than is left of the tick's budget.</summary>
 		public int Take(int now, string seat, int want)
 		{
+			lastAsked[seat] = now;
 			if (now != tick)
 				Open(now);
 
@@ -253,6 +259,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Bumped by <see cref="Rebuild"/>: indices and running sweeps of an older value are void.</summary>
 		public int Generation { get; private set; }
 
+		// The earliest end of an unbuildable time (int.MaxValue = none, int.MinValue = not known: look at all).
+		int nextUnbuildable = int.MaxValue;
+
 		public int Count => list.Count;
 		public LaneObligation this[int index] => list[index];
 		public bool CoverLagging => jobs.Count > 0;
@@ -309,6 +318,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			jobs.Clear();
 			jobCursor = 0;
+			nextUnbuildable = int.MinValue;
 			Generation++;
 		}
 
@@ -410,6 +420,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Drops pledges whose time ran out. An owner's pledge that ran out unfulfilled lets a helper act.</summary>
 		public void Expire(int tick)
 		{
+			// The end of an unbuildable time is an event too: the gate is noted as changed, so a sweep result that ranked it out looks at it again.
+			if (tick >= nextUnbuildable)
+			{
+				nextUnbuildable = int.MaxValue;
+				for (var i = 0; i < list.Count; i++)
+				{
+					var until = list[i].UnbuildableUntil;
+					if (until == int.MinValue)
+						continue;
+
+					if (tick >= until)
+					{
+						list[i].UnbuildableUntil = int.MinValue;
+						Touch(i);
+					}
+					else
+						nextUnbuildable = Math.Min(nextUnbuildable, until);
+				}
+			}
+
 			for (var p = pledges.Count - 1; p >= 0; p--)
 			{
 				if (tick < pledges[p].Expiry)
@@ -428,6 +458,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var o = list[index];
 			o.UnbuildableUntil = Math.Max(o.UnbuildableUntil, untilTick);
+			nextUnbuildable = Math.Min(nextUnbuildable, o.UnbuildableUntil);
 			if (string.Equals(o.Owner, member, StringComparison.Ordinal))
 				o.OwnerFailed = true;
 

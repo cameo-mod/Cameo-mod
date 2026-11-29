@@ -374,6 +374,111 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(store.Rank(1, 400, Floor, true).Qualifies, Is.True);
 		}
 
+		// ---- Sonnet review of a0905634 + 7b1e8b6a (FIX 1-3, two minors)
+
+		[Test]
+		public void TheEndOfAnUnbuildableTimeIsAnEventForTheSweep()
+		{
+			var store = Store(3);
+			Cover(store, 0, 100);
+			Cover(store, 2, 100);
+			store.MarkUnbuildable(1, "b", 400);
+			var sweep = new LaneSweep(4, 16);
+			store.Attach(sweep);
+			sweep.Step(store, int.MaxValue, i => store.Rank(i, 0, Floor, true));
+			Assert.That(sweep.Choose(store, i => store.Rank(i, 399, Floor, true), out _), Is.EqualTo(-1), "skipped while unbuildable");
+
+			store.Expire(399);
+			Assert.That(store[1].UnbuildableUntil, Is.EqualTo(400), "not yet");
+			store.Expire(400);
+			Assert.That(store[1].UnbuildableUntil, Is.EqualTo(int.MinValue));
+			Assert.That(sweep.Choose(store, i => store.Rank(i, 400, Floor, true), out var floorOpen), Is.EqualTo(1), "the gate is looked at again without a new sweep");
+			Assert.That(floorOpen, Is.True);
+		}
+
+		[Test]
+		public void TheUnbuildableTimeSurvivesANewLayoutAndStillEnds()
+		{
+			var store = Store(2);
+			store.MarkUnbuildable(1, "b", 400);
+			store.Rebuild(new[] { store[0], store[1] }.Select(o => new LaneObligation(o.Gate, o.Side) { Owner = "a" }));
+			Assert.That(store[1].UnbuildableUntil, Is.EqualTo(400));
+			store.Expire(500);
+			Assert.That(store[1].UnbuildableUntil, Is.EqualTo(int.MinValue));
+		}
+
+		[Test]
+		public void ASeatThatStoppedAskingNoLongerDilutesTheShares()
+		{
+			var budget = new LaneWorkBudget(100, 10, 50);
+			budget.SetPending("a", true);
+			budget.SetPending("b", true);
+			Assert.That(budget.Take(0, "a", 10), Is.EqualTo(10));
+			Assert.That(budget.Take(0, "b", 10), Is.EqualTo(10));
+
+			// Inside the idle time the silent seat still holds its share.
+			Assert.That(budget.Take(40, "b", 1000), Is.EqualTo(50));
+
+			// After it, the seat that asks gets the whole tick.
+			Assert.That(budget.Take(100, "b", 1000), Is.EqualTo(100));
+
+			// The seat comes back: it is counted again from the next tick it is pending in.
+			budget.SetPending("a", true);
+			Assert.That(budget.Take(101, "a", 1000), Is.EqualTo(50));
+		}
+
+		[Test]
+		public void NewSourcesMakeEveryGateApplicableUntilTheNewPassIsDone()
+		{
+			var board = new TeamGateBoard();
+			board.Store.Rebuild(Enumerable.Range(0, 2).Select(i => new LaneObligation(Cell(i * 5, 0), Cell(i * 5, 1)) { Owner = "a" }));
+			board.Store.SetApplicable(0, false);
+			board.SetSources([3]);
+			Assert.That(board.Store[0].Applicable, Is.True);
+
+			board.Store.SetApplicable(1, false);
+			board.SetSources([3]);
+			Assert.That(board.Store[1].Applicable, Is.False, "the same sources: nothing restarts");
+		}
+
+		[Test]
+		public void TheFloorIsKnownBeforeTheSweepAndLaggingCoverPlacesNothing()
+		{
+			var gates = Source("mods/Cameo/Traits/BotModules/DefenseCoveragePlanner.Gates.cs");
+
+			// FIX 1: the basic value is set before the gate work, and a changed floor asks for a new sweep.
+			var basic = gates.IndexOf("gateBasicValue = Math.Max(1, ValueOf(defense));", System.StringComparison.Ordinal);
+			var refresh = gates.IndexOf("if (!RefreshGates() || gateLayoutSeen != gateBoard.Store.Generation)", System.StringComparison.Ordinal);
+			Assert.That(basic, Is.GreaterThan(0));
+			Assert.That(basic, Is.LessThan(refresh));
+			Assert.That(gates, Does.Contain("if (GateFloor != gateFloorSwept)\n\t\t\t{\n\t\t\t\tgateFloorSwept = GateFloor;\n\t\t\t\tgateSweep.Request();\n\t\t\t}\n\n\t\t\tgateBoard.Store.Expire(tick);\n\t\t\tGateWork(tick);"));
+
+			// FIX 3: no gate placement while cover jobs wait; a new layout queues the whole team's defences once.
+			var lagging = gates.IndexOf("if (store.CoverLagging)\n\t\t\t\treturn null;", System.StringComparison.Ordinal);
+			var choose = gates.IndexOf("gateSweep.Choose(store", System.StringComparison.Ordinal);
+			Assert.That(lagging, Is.GreaterThan(0));
+			Assert.That(lagging, Is.LessThan(choose));
+			Assert.That(gates, Does.Contain("gateBoard.QueuedGeneration = store.Generation;\n\t\t\tforeach (var a in world.Actors)"));
+			Assert.That(gates, Does.Contain("(a.Owner == player || a.Owner.IsAlliedWith(player))"));
+		}
+
+		[Test]
+		public void APlacedDefenceLeavesNoDipBetweenItsPledgeAndItsCover()
+		{
+			var store = Store(1);
+			store.AddPledge(0, "a", 100, 900);
+			Assert.That(store.Cover(0, 0), Is.EqualTo(100));
+
+			// The planner ends the pledge and queues the cover in one call: the store is lagging for as long as the cover reads low.
+			store.EndPledge(0, "a", false);
+			store.QueueCover(new CPos(0, 0), 0, 100);
+			Assert.That(store.Cover(0, 0), Is.EqualTo(0));
+			Assert.That(store.CoverLagging, Is.True, "ChooseGateCell places nothing now");
+			store.StepCover(int.MaxValue);
+			Assert.That(store.CoverLagging, Is.False);
+			Assert.That(store.Cover(0, 0), Is.EqualTo(100));
+		}
+
 		[Test]
 		public void TheOwnerPlacesUntilItFailsThenTheNextMemberHelps()
 		{

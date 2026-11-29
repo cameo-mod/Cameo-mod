@@ -37,7 +37,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int[] gateOf = [];
 		int[] gateZoneOf = [];
 		int gateLayoutSeen = -1;
-		int gateQueuedFor = -1;
+		long gateFloorSwept = -1;
 		int gateStateTick = int.MinValue;
 		int gateConfirmed;
 		long gateBasicValue;
@@ -105,6 +105,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (gateLayoutSeen != gateBoard.Store.Generation)
 				ReadGateLayout();
+
+			// The sweep ranks with the floor: a floor it has not seen yet (the first basic value, a learned change) asks for a new sweep.
+			if (GateFloor != gateFloorSwept)
+			{
+				gateFloorSwept = GateFloor;
+				gateSweep.Request();
+			}
 
 			gateBoard.Store.Expire(tick);
 			GateWork(tick);
@@ -202,13 +209,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			gatePending.Clear();
-			if (gateQueuedFor == store.Generation)
+			if (gateBoard.QueuedGeneration == store.Generation)
 				return;
 
-			gateQueuedFor = store.Generation;
-			foreach (var b in buildings)
-				if (!b.IsDead && b.IsInWorld && b.Owner == player && GroundDefence(b.Info))
-					store.QueueCover(b.Location, MaxRangeCells(b.Info), ValueOf(b.Info));
+			// The first member to read a new layout queues EVERY standing ground defence of the team (own and allied: an ally's buildings are visible), so the
+			// cover does not wait for each member's own next placement. Until the jobs are applied the store reports CoverLagging and no gate is chosen.
+			gateBoard.QueuedGeneration = store.Generation;
+			foreach (var a in world.Actors)
+				if (!a.IsDead && a.IsInWorld && a.Owner != null && (a.Owner == player || a.Owner.IsAlliedWith(player))
+					&& a.Info.HasTraitInfo<BuildingInfo>() && GroundDefence(a.Info))
+					store.QueueCover(a.Location, MaxRangeCells(a.Info), ValueOf(a.Info));
 		}
 
 		// Observed only: the zones of the enemy defences this bot remembers. None yet = every gate counts as applicable.
@@ -296,16 +306,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.LaneGates || !GatesArmed)
 				return null;
 
+			// The value of one basic defence: the first ground defence this bot is asked to place in the game. Known before the gate work runs, so the
+			// first sweep already ranks with a real floor.
+			if (gateBasicValue <= 0)
+				gateBasicValue = Math.Max(1, ValueOf(defense));
+
 			RefreshLaneKnobs();
 			if (!RefreshGates() || gateLayoutSeen != gateBoard.Store.Generation)
 				return null;
 
-			// The value of one basic defence: the first ground defence this bot is asked to place in the game.
-			if (gateBasicValue <= 0)
-				gateBasicValue = Math.Max(1, ValueOf(defense));
-
 			var tick = world.WorldTick;
 			var store = gateBoard.Store;
+
+			// Cover that is still being applied (a new layout, a defence just placed or lost) reads too low: no gate placement on it.
+			if (store.CoverLagging)
+				return null;
+
 			var index = gateSweep.Choose(store, i => RankGate(i, tick), out var floorOpen);
 			gateFloorWasOpen = index >= 0 && floorOpen;
 			if (index < 0 || !gateTurns.GateTurn(gateConfirmed, gateMinCount, floorOpen, laneSplit.LaneTurn(Math.Clamp(laneShare, 10, 80))))
@@ -368,26 +384,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			gateConfirmed++;
-			if (gateBoard == null || gateLayoutSeen != gateBoard.Store.Generation)
+			if (gateBoard == null)
 				return;
 
 			var store = gateBoard.Store;
-			for (var p = 0; p < gatePending.Count; p++)
-				if (gatePending[p].Cell == a.Location && string.Equals(gatePending[p].Type, a.Info.Name, StringComparison.Ordinal))
-				{
-					if (gatePending[p].StoreGeneration == store.Generation)
-						store.EndPledge(gatePending[p].Index, player.InternalName, false);
+			if (gateLayoutSeen == store.Generation)
+				for (var p = 0; p < gatePending.Count; p++)
+					if (gatePending[p].Cell == a.Location && string.Equals(gatePending[p].Type, a.Info.Name, StringComparison.Ordinal))
+					{
+						if (gatePending[p].StoreGeneration == store.Generation)
+							store.EndPledge(gatePending[p].Index, player.InternalName, false);
 
-					gatePending.RemoveAt(p);
-					break;
-				}
+						gatePending.RemoveAt(p);
+						break;
+					}
 
-			store.QueueCover(a.Location, MaxRangeCells(a.Info), ValueOf(a.Info));
+			// The pledge ended and its cover job is queued in the same call: the store is CoverLagging until the job is applied, so the dip is never
+			// placed on. A layout whose defences are not queued yet picks this building up in its queue pass.
+			if (gateBoard.QueuedGeneration == store.Generation)
+				store.QueueCover(a.Location, MaxRangeCells(a.Info), ValueOf(a.Info));
 		}
 
 		void GateDefenceRemoved(Actor a)
 		{
-			if (gateBoard == null || gateLayoutSeen != gateBoard.Store.Generation || !GroundDefence(a.Info))
+			if (gateBoard == null || gateBoard.QueuedGeneration != gateBoard.Store.Generation || !GroundDefence(a.Info))
 				return;
 
 			gateBoard.Store.QueueCover(a.Location, MaxRangeCells(a.Info), -ValueOf(a.Info));
@@ -404,7 +424,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			gateBoard = null;
 			gateMember = null;
 			gateLayoutSeen = -1;
-			gateQueuedFor = -1;
+			gateFloorSwept = -1;
 			gatePending.Clear();
 		}
 	}
