@@ -1550,10 +1550,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				yield return null;
 			}
 
-			var bridgeActors = world.ActorsWithTrait<Bridge>().ToList();
-			// One O(actors) reference copy, in its own unit, and no per-actor work until the loop below. Kept, not dropped (Orchestrator
+			// Each O(actors) snapshot is its own unit, and no per-actor work runs until the loop below. Kept, not dropped (Orchestrator
 			// ruling 3): the engine's ts bridges (BRIDGE1, BRIDGE2, RAILBRDG1, RAILBRDG2) carry MapEditorData Categories Bridge with no
 			// Bridge trait, so the category pass is the only place they are seen. To be measured in the DEV perf game.
+			var bridgeActors = world.ActorsWithTrait<Bridge>().ToList();
+			yield return null;
+
 			var allActors = world.Actors.ToList();
 			yield return null;
 
