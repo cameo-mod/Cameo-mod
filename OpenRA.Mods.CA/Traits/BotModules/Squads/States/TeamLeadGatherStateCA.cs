@@ -23,6 +23,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	{
 		readonly TeamLeadOrder order;
 
+		/// <summary>The order this squad gathers for (tc_need_cap counts the seat's own committed value by it).</summary>
+		internal TeamLeadOrder Order => order;
+
 		// TEAM-GATHER-01 (tl_gather_hold): a fight before the push is on (the squad stopped to fight what stands inside its fight range), since when, and the
 		// tick until which contacts are ignored after a stand-off that was given up.
 		bool fighting;

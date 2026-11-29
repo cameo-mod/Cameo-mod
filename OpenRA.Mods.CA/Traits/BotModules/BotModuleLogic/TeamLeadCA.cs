@@ -654,6 +654,19 @@ namespace OpenRA.Mods.CA.Traits
 			return (units, value);
 		}
 
+		// ---- TEAM-CLUSTER-01 tc_need_cap: the value each seat may commit to this order, set once by the leader at the issue. Null = not capped.
+		Dictionary<string, long> allotments;
+
+		public void SetAllotments(IReadOnlyList<string> keys, long[] allot)
+		{
+			allotments = new Dictionary<string, long>(StringComparer.Ordinal);
+			for (var i = 0; i < keys.Count; i++)
+				allotments[keys[i]] = allot[i];
+		}
+
+		/// <summary>The value a seat may hold in this order; -1 = not capped (no allotment, an all-in order, a rally order). A seat the leader did not count gets 0.</summary>
+		public long AllotOf(string key) => allotments == null || AllIn || GatherOnly ? -1 : allotments.TryGetValue(key, out var a) ? a : 0;
+
 		// ---- LATEPUSH-01 P2 (design 01 D4b and D5): kept on the order, which outlives a personality switch of a seat's module ----
 
 		/// <summary>Row lp_reinforce: the one reinforcement of a seat for this order. Committed = the peak of the units its pushed squads held before the send; Sent = spent (never rearmed); HoldUntil = no check before this tick.</summary>
@@ -1034,6 +1047,23 @@ namespace OpenRA.Mods.CA.Traits
 			pools.TryGetValue(key, out var p) && now - p.Tick <= maxAgeTicks ? p.Units : 0;
 
 		public (int Units, long Value) Pool(int now, int maxAgeTicks) => TeamLeadCA.TeamPool(pools.Values, now, maxAgeTicks);
+
+		// TEAM-CLUSTER-01 tc_need_cap: where each seat's army starts from (its own published home), for the nearest-first allotment.
+		readonly Dictionary<string, WPos> homes = new(StringComparer.Ordinal);
+
+		public void PublishHome(string key, WPos home) => homes[key] = home;
+
+		/// <summary>The seats with a pool not older than <paramref name="maxAgeTicks"/> (the staleness rule of <see cref="Pool"/>) and a published home, in key order.</summary>
+		public List<(string Key, int Units, long Value, WPos Home)> FreshPools(int now, int maxAgeTicks)
+		{
+			var fresh = new List<(string Key, int Units, long Value, WPos Home)>();
+			foreach (var kv in pools)
+				if (now - kv.Value.Tick <= maxAgeTicks && homes.TryGetValue(kv.Key, out var home))
+					fresh.Add((kv.Key, kv.Value.Units, kv.Value.Value, home));
+
+			fresh.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+			return fresh;
+		}
 
 		public TeamLeadOrder Issue(string leaderKey, WPos rally, WPos target, uint targetActorId, int now)
 		{

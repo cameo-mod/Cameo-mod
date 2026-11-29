@@ -4961,6 +4961,7 @@ Player:
 		# TEAM-WAVE-01 slice 1 (Orchestrator ruling 2026-11-28, pending/TEAM_WAVE_01.md): rows team_wave_trigger (the team ready test keeps the WAVE-MIN floor, no age ratchet above it) and team_wave_fallback (a ready team push with no pickable target heads for the nearest likely-enemy map start instead of idling). Off in code and classic.
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
+		TcNeedCapEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -5178,6 +5179,7 @@ Player:
 		# TEAM-WAVE-01 slice 1 (Orchestrator ruling 2026-11-28, pending/TEAM_WAVE_01.md): rows team_wave_trigger (the team ready test keeps the WAVE-MIN floor, no age ratchet above it) and team_wave_fallback (a ready team push with no pickable target heads for the nearest likely-enemy map start instead of idling). Off in code and classic.
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
+		TcNeedCapEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -5391,6 +5393,7 @@ Player:
 		# TEAM-WAVE-01 slice 1 (Orchestrator ruling 2026-11-28, pending/TEAM_WAVE_01.md): rows team_wave_trigger (the team ready test keeps the WAVE-MIN floor, no age ratchet above it) and team_wave_fallback (a ready team push with no pickable target heads for the nearest likely-enemy map start instead of idling). Off in code and classic.
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
+		TcNeedCapEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -5606,6 +5609,7 @@ Player:
 		# TEAM-WAVE-01 slice 1 (Orchestrator ruling 2026-11-28, pending/TEAM_WAVE_01.md): rows team_wave_trigger (the team ready test keeps the WAVE-MIN floor, no age ratchet above it) and team_wave_fallback (a ready team push with no pickable target heads for the nearest likely-enemy map start instead of idling). Off in code and classic.
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
+		TcNeedCapEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -5821,6 +5825,7 @@ Player:
 		# TEAM-WAVE-01 slice 1 (Orchestrator ruling 2026-11-28, pending/TEAM_WAVE_01.md): rows team_wave_trigger (the team ready test keeps the WAVE-MIN floor, no age ratchet above it) and team_wave_fallback (a ready team push with no pickable target heads for the nearest likely-enemy map start instead of idling). Off in code and classic.
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
+		TcNeedCapEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
@@ -6034,6 +6039,7 @@ Player:
 		# TEAM-WAVE-01 slice 1 (Orchestrator ruling 2026-11-28, pending/TEAM_WAVE_01.md): rows team_wave_trigger (the team ready test keeps the WAVE-MIN floor, no age ratchet above it) and team_wave_fallback (a ready team push with no pickable target heads for the nearest likely-enemy map start instead of idling). Off in code and classic.
 		TeamWaveTriggerEnabled: true
 		TeamWaveFallbackEnabled: true
+		TcNeedCapEnabled: true
 		StalemateScoutStartTick: 0
 		# BLOB-LAUNCH-01 (USER 11-24): the team leader attacks only through a team order (row bl_leader_order_only).
 		BlobLeaderOrderOnly: true
