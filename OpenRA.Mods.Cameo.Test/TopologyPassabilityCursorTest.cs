@@ -71,7 +71,7 @@ namespace OpenRA.Mods.Cameo.Test
 				steps.Add(cursor.Step(13, (c, _) => order.Add(c)));
 
 			Assert.That(steps.All(s => s <= 13), Is.True, "no step exceeds the unit");
-			Assert.That(steps.Take(steps.Count - 1).All(s => s == 13), Is.True, "every step but the last is full");
+			Assert.That(steps.Take(steps.Count - 2).All(s => s == 13), Is.True, "every step before the partial one is full; the last step reads nothing and closes the fill");
 			Assert.That(order, Is.EqualTo(cells), "visited in the caller's order, exactly once");
 			Assert.That(cursor.Step(13, (_, __) => { }), Is.Zero, "a finished cursor does nothing");
 		}
@@ -79,7 +79,9 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AnEmptyListIsDoneAtOnce()
 		{
-			Assert.That(new TopologyPassabilityCursor(new List<CPos>(), Passable).Done, Is.True);
+			var empty = new TopologyPassabilityCursor(new List<CPos>(), Passable);
+				Assert.That(empty.Step(4, (_, __) => { }), Is.Zero);
+				Assert.That(empty.Done, Is.True);
 		}
 
 		[Test]

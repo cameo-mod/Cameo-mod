@@ -350,9 +350,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// TACMAP-SPIKE-01 S1 (SpreadBuild): the fill in progress, one owner per world+locomotor, the per-tick bound and the prefilled flag.
 		static readonly ConditionalWeakTable<World, Dictionary<string, TacticalMapBotModule>> SpreadOwners = [];
 		SpreadFillRun spreadFill;
-		// The bridge watch of the current spread fill: taken when the fill starts (BridgeCandidateCells). A change restarts the fill.
+		// The bridge actor footprint of the current spread fill, taken when the fill starts (BridgeFootprintCells).
 		// The recuts (bridge change, fallback) stay synchronous in S1; the S2 slice covers them.
-		CPos[] fillWatch = [];
+		HashSet<CPos> spreadFootprint = [];
 		Dictionary<string, TacticalMapBotModule> spreadOwners;
 		int spreadTick = -1;
 		bool passabilityPrefilled;
@@ -707,9 +707,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				spreadOwners[key] = this;
 				passability = new CellLayer<bool>(world.Map);
-				fillWatch = BridgeCandidateCells();
-				spreadFill = new SpreadFillRun(new TopologyPassabilityCursor(world.Map.AllCells.ToList(), c => locomotor.MovementCostForCell(c) != short.MaxValue),
-						() => FoldBridgeSignature(fillWatch));
+				spreadFootprint = BridgeFootprintCells();
+				spreadFill = new SpreadFillRun(world.Map.AllCells, c => locomotor.MovementCostForCell(c) != short.MaxValue,
+						IsSpreadWatchedCell);
 			}
 
 #if CAMEO_DEV_LOGGING
@@ -725,8 +725,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 			}
 #if CAMEO_DEV_LOGGING
-			CAAIUtils.BotDebug("[TACTICAL-MAP-SPREAD] player={0} locomotor={1} visited={2} of {3} cells, slice {4:0.000} ms",
-				player.ClientIndex, key, visited, spreadFill.Total, (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+			CAAIUtils.BotDebug("[TACTICAL-MAP-SPREAD] player={0} locomotor={1} visited={2} cells (cumulative {3}), slice {4:0.000} ms",
+				player.ClientIndex, key, visited, spreadFill.Visited, (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
 #endif
 			if (!spreadFill.Done)
 				return false;
@@ -1412,17 +1412,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return endpoints;
 		}
 
-		// Finds bridges directly (terrain type "Bridge", bridge actor footprints, and MapEditorData-tagged
-		// bridge actors) and yields one cell per bridge.
-		// TACMAP-SPIKE-01 S1 (Orchestrator ruling): the bridge cells a spread fill guards. Taken at the start of each fill, from the same
-		// two sources as ScanBridgeCenters (terrain type Bridge, Bridge actor footprints); a superset of the chokepoint bridges.
-		CPos[] BridgeCandidateCells()
+		// TACMAP-SPIKE-01 S1: the bridge footprint snapshot a spread fill takes at its start.
+		// An actor query: bounded by the actor count, not by the map size.
+		// Terrain bridge cells are recorded inside the cursor pass (IsSpreadWatchedCell), not here.
+		// This snapshot holds only the actor footprints.
+		HashSet<CPos> BridgeFootprintCells()
 		{
 			var cells = new HashSet<CPos>();
-			foreach (var c in world.Map.AllCells)
-				if (world.Map.GetTerrainInfo(c).Type == "Bridge")
-					cells.Add(c);
-
 			foreach (var b in world.ActorsWithTrait<Bridge>())
 			{
 				var bi = b.Actor.Info.TraitInfoOrDefault<BuildingInfo>();
@@ -1433,9 +1429,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					cells.Add(cell);
 			}
 
-			return cells.ToArray();
+			return cells;
 		}
 
+		// TACMAP-SPIKE-01 S1 (Orchestrator ruling): a cell the spread fill records as it is visited and re-checks on every later step.
+		// Bridge terrain is found inside the cursor pass itself (no separate map scan); bridge actor footprints come from the snapshot.
+		bool IsSpreadWatchedCell(CPos cell) => world.Map.GetTerrainInfo(cell).Type == "Bridge" || spreadFootprint.Contains(cell);
+
+		// Finds bridges directly (terrain type "Bridge", bridge actor footprints, and MapEditorData-tagged
+		// bridge actors) and yields one cell per bridge.
 		IEnumerable<CPos> ScanBridgeCenters()
 		{
 			var bridgeCells = new HashSet<CPos>();
