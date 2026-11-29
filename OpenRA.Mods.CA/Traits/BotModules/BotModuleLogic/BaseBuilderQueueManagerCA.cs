@@ -1335,6 +1335,7 @@ namespace OpenRA.Mods.CA.Traits
 				refineryHoldReason = BotQueueTransitionReason.NoRefinerySite;
 				lastFrontBackPick = null;
 				frontBackHold = false;
+				crawlSearchYield = false;
 				demandAdvisedDefense = false;
 				uint plugHostId = 0;
 				var plugAcceptedAtOrder = false;
@@ -1480,6 +1481,22 @@ namespace OpenRA.Mods.CA.Traits
 							EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
 								BotQueueTransitionKind.Held, BotQueueTransitionReason.FrontBackHold);
 							return false;
+						}
+
+						// crawl_advance_search (CR-013): a spent search budget is a yield. The READY building stays queued and spends no failure budget; the next visit resumes the scan. The READY watchdog still
+						// ends the wait: the building then goes to a base cell, and the target is NOT parked (nothing proved that no cell advances; the cursor keeps the progress for the next link).
+						if (crawlSearchYield)
+						{
+							if (!(ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks)))
+							{
+								EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
+									BotQueueTransitionKind.Held, BotQueueTransitionReason.CrawlHold);
+								return false;
+							}
+
+							AIUtils.BotDebug($"{player} places {currentBuilding.Item} at a base cell: crawl search yield watchdog at tick {world.WorldTick}");
+							type = BuildingType.Building;
+							(location, baseCenterKeepsFailing, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
 						}
 					}
 				}
@@ -1775,6 +1792,27 @@ namespace OpenRA.Mods.CA.Traits
 		FrontBackPick? lastFrontBackPick;
 		bool frontBackHold;
 		int radarPowerMargin;
+
+		// crawl_advance_search (CR-013): crawlSearchYield = the crawl search spent its per-visit budget without a verdict: the building stays queued (no failure budget, no park) and the next visit resumes
+		// from the cursor. The cursor key is what the ordered candidate stream depends on (the building, the search centre, the aim, the frontier size); another key starts over. The placement variant is
+		// left out on purpose: a random variant per visit must not reset the scan to the same first candidates forever.
+		bool crawlSearchYield;
+		(string Item, CPos Anchor, CPos Aim, int Tiles)? crawlCursorKey;
+		int crawlCursorIndex;
+
+		int CrawlCursorStart(string item, CPos anchor, CPos aim, int tiles) =>
+			crawlCursorKey is { } key && key == (item, anchor, aim, tiles) ? crawlCursorIndex : 0;
+
+		void CrawlCursorStore(BaseBuilderQueueEvalCA.CrawlSearchStats stats, string item, CPos anchor, CPos aim, int tiles)
+		{
+			if (stats.Yielded)
+			{
+				crawlCursorKey = (item, anchor, aim, tiles);
+				crawlCursorIndex = stats.NextIndex;
+			}
+			else
+				crawlCursorKey = null;
+		}
 
 		IBotFrontBackAdvisor FrontBackAdvisor()
 		{
@@ -3581,6 +3619,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			var cells = world.Map.FindTilesInAnnulus(center, minRange, maxRange);
 
+			// crawl_advance_search (CR-013): only a cell within reach of a buildable-area building can pass the engine's adjacency test (IsCloseEnoughToBase), so the candidate stream keeps just those:
+			// the filter sits BEFORE the sort and is assigned once the variant is resolved below (it is read when the stream is first enumerated). Row off = no filter, no change.
+			HashSet<CPos> advanceNear = null;
+			if (advanceFrontier != null && advanceStats != null && distanceToBaseIsImportant)
+				cells = cells.Where(nc => advanceNear == null || advanceNear.Contains(nc));
+
 			// Sort by distance to target if we have one
 			if (center != target || anchorOrder)
 			{
@@ -3685,6 +3729,22 @@ namespace OpenRA.Mods.CA.Traits
 
 				var origin = new CPos(0, 0);
 				var reachSq = bi.Tiles(origin).Max(t => (t - origin).LengthSquared);
+				if (distanceToBaseIsImportant && actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>() is { } buildableArea)
+				{
+					// own and allied buildable-area tiles: a superset of what the engine counts as the base (the allied ones only count with allybuild on, which this keeps whatever the crawl_ally_anchor row says)
+					advanceNear = BaseBuilderQueueEvalCA.NearBaseCells(OwnBuildableAreaTiles(true), buildableArea.Adjacent + BaseBuilderQueueEvalCA.FootprintReach(bi.Tiles(origin), origin));
+					advanceStats.NearCells = advanceNear.Count;
+				}
+
+#if CAMEO_DEV_LOGGING
+				// DEV: the cost of the stream (cells produced, ordering time) that the search then walks lazily
+				var sortStart = System.Diagnostics.Stopwatch.GetTimestamp();
+				var streamed = cells.ToList();
+				advanceStats.SortUs = (System.Diagnostics.Stopwatch.GetTimestamp() - sortStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+				advanceStats.StreamCells = streamed.Count;
+				cells = streamed;
+#endif
+
 				var found = BaseBuilderQueueEvalCA.AdvanceSearch(cells, target, BaseBuilderQueueEvalCA.FrontierDistanceSq(advanceFrontier, target),
 					center != target || anchorOrder, reachSq,
 					cell => BaseBuilderQueueEvalCA.PlacementCellAdmitted(
@@ -4226,12 +4286,35 @@ namespace OpenRA.Mods.CA.Traits
 						// crawl_advance_search (CR-013): the forward test runs inside the candidate search on the resolved variant's footprint and the search walks past a non-advancing legal cell;
 						// the field is parked only when no legal cell advances. Row off = the single-candidate search below, byte for byte.
 						var advanceSearch = advanceOnly && frontierTiles.Count > 0 && crawlLaw.CrawlAdvanceSearch;
-						var searchStats = advanceSearch ? new BaseBuilderQueueEvalCA.CrawlSearchStats() : null;
+						var searchStats = advanceSearch
+							? new BaseBuilderQueueEvalCA.CrawlSearchStats { StartIndex = CrawlCursorStart(actorType, anchor, crawlAim.Value, frontierTiles.Count) }
+							: null;
+#if CAMEO_DEV_LOGGING
+						var searchStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 						var toward = advanceSearch
 							? findPos(actorType, distanceToBaseIsImportant, producer, anchor, crawlAim.Value, 0, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: true,
 								advanceFrontier: frontierTiles, advanceStats: searchStats)
 							: findPos(actorType, distanceToBaseIsImportant, producer, anchor, crawlAim.Value,
 							advanceOnly && frontierTiles.Count > 0 ? 0 : baseBuilder.Info.MinBaseRadius, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: crawlLaw != null);
+						if (searchStats != null)
+						{
+#if CAMEO_DEV_LOGGING
+							searchStats.ElapsedUs = (System.Diagnostics.Stopwatch.GetTimestamp() - searchStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+#endif
+							CrawlCursorStore(searchStats, actorType, anchor, crawlAim.Value, frontierTiles.Count);
+
+							// A spent budget is a yield, not a verdict: no park, no base-cell fallback; the building stays queued and the next visit resumes from the cursor.
+							if (searchStats.Yielded)
+							{
+								crawlSearchYield = true;
+#if CAMEO_DEV_LOGGING
+								Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-SEARCH yield {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: budget spent, resumes at candidate {searchStats.NextIndex}, no park{CrawlSearchLine(searchStats)}");
+#endif
+								return (null, null, 0);
+							}
+						}
+
 						if (advanceOnly && !(advanceSearch ? toward.Location != null : toward.Location != null && actorInfo.HasTraitInfo<GivesBuildableAreaInfo>()
 							&& BaseBuilderQueueEvalCA.AdvancesFrontier(actorInfo.TraitInfo<BuildingInfo>().Tiles(toward.Location.Value), frontierTiles, crawlAim.Value)))
 						{
@@ -4292,9 +4375,11 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 		// crawl_advance_search (CR-013): why the search ended, for the DEV rejection line: advance | no_legal_cell (no legal cell at all) | legal_no_advance (legal cells, none strictly forward)
-		// | legal_no_advance_budget | no_buildable_area (the resolved variant gives no buildable area) | at_aim. Empty when the row is off (the single-candidate search cannot tell).
+		// | exhausted_after_resume | legal_no_advance_budget_yield / no_legal_cell_budget_yield (the budget ran out: a yield, no park) | no_buildable_area (the resolved variant gives no buildable
+		// area) | at_aim. Empty when the row is off (the single-candidate search cannot tell). The cost: candidates examined of the budget, the stream (annulus or near-base cells) and its ordering time, the total time.
 		static string CrawlSearchLine(BaseBuilderQueueEvalCA.CrawlSearchStats s) => s == null ? "" :
-			$"; search cause {s.Cause}, variant {s.Variant}, scanned {s.Scanned}, legal {s.Legal} ({s.NonAdvancing} not forward), refused: place {s.RejectedPlace} far {s.RejectedFar} gap {s.RejectedGap}, first legal {(s.FirstLegal.HasValue ? s.FirstLegal.Value.ToString() : "none")}";
+			$"; search cause {s.Cause}, variant {s.Variant}, examined {s.Scanned}/{BaseBuilderQueueEvalCA.CrawlSearchBudget} from {s.StartIndex} (legal {s.Legal}, {s.NonAdvancing} not forward, {s.SkippedNonForward} skipped untested), refused: place {s.RejectedPlace} far {s.RejectedFar} gap {s.RejectedGap}, first legal {(s.FirstLegal.HasValue ? s.FirstLegal.Value.ToString() : "none")}, "
+			+ $"stream {s.StreamCells} cells (near-base {(s.NearCells < 0 ? "off" : s.NearCells.ToString())}), walked {s.Enumerated}, ordering {s.SortUs} us, search {s.ElapsedUs} us";
 
 		// EX-1 only proves a candidate was picked: the crawl placements are tracked until the engine shows a building on the ordered cell.
 		const int CrawlAcceptTimeoutTicks = 150;

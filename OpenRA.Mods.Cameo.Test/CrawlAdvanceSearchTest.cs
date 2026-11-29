@@ -95,7 +95,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var legalOnly = new BaseBuilderQueueEvalCA.CrawlSearchStats();
 			Assert.That(Search(cells, Aim, Frontier, _ => true, c => Footprint(c, (0, 0)), legalOnly), Is.Null);
 			Assert.That(legalOnly.Cause, Is.EqualTo("legal_no_advance"), "legal cells exist, none strictly forward");
-			Assert.That(legalOnly.NonAdvancing, Is.EqualTo(2));
+			Assert.That(legalOnly.NonAdvancing, Is.EqualTo(1), "the first legal cell settles the cause");
+			Assert.That(legalOnly.SkippedNonForward, Is.EqualTo(1), "a cell that cannot advance is not tested for legality once the cause is known: it cannot win");
 
 			var atAim = new BaseBuilderQueueEvalCA.CrawlSearchStats();
 			Assert.That(Search(cells, Aim, new[] { Aim }, _ => true, c => Footprint(c, (0, 0)), atAim), Is.Null);
@@ -137,32 +138,82 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheSearchPastTheFirstLegalCellIsBounded()
+		public void ASpentBudgetYieldsAndTheNextVisitResumesWhereItStopped()
 		{
-			// a long run of legal, non-advancing cells right after the first legal one: the walk ends at the budget, not at the end of the annulus
-			var cells = new List<CPos>();
-			for (var i = 0; i < 4000; i++)
-				cells.Add(new CPos(15 + (i % 50), -(i / 50)));
+			// candidate 0 is legal and not forward; the next budget + 44 candidates cannot advance; the advancing legal cell is the one after them, 45 candidates past the budget. Order is given (not sorted).
+			var budget = BaseBuilderQueueEvalCA.CrawlSearchBudget;
+			var legalNonForward = new CPos(15, 0);
+			var winner = new CPos(12, 9);
+			var cells = new List<CPos> { legalNonForward };
+			for (var i = 0; i < budget + 44; i++)
+				cells.Add(new CPos(11, -i));
 
-			cells = SortedByAim(cells, Aim);
-			var stats = new BaseBuilderQueueEvalCA.CrawlSearchStats();
-			var found = Search(cells, Aim, Frontier, _ => true, c => Footprint(c, (0, 0)), stats, sorted: false);
-			Assert.That(found, Is.Null);
-			Assert.That(stats.Cause, Is.EqualTo("legal_no_advance_budget"));
-			Assert.That(stats.Scanned, Is.EqualTo(1 + BaseBuilderQueueEvalCA.CrawlSearchExtraCells));
+			cells.Add(winner);
+			Assert.That(cells, Has.Count.EqualTo(budget + 46));
+			Func<CPos, bool> legal = c => c == legalNonForward || c == winner;
+			Func<CPos, IEnumerable<CPos>> tiles = c => Footprint(c, (0, 0));
+
+			var visit1 = new BaseBuilderQueueEvalCA.CrawlSearchStats();
+			Assert.That(Search(cells, Aim, Frontier, legal, tiles, visit1, sorted: false), Is.Null, "no verdict this visit");
+			Assert.That(visit1.Yielded, Is.True, "a spent budget is a yield, not exhaustion");
+			Assert.That(visit1.Cause, Is.EqualTo("legal_no_advance_budget_yield"));
+			Assert.That(visit1.Scanned, Is.EqualTo(BaseBuilderQueueEvalCA.CrawlSearchBudget), "every candidate spends the budget, the skipped untested ones too");
+			Assert.That(visit1.NextIndex, Is.EqualTo(BaseBuilderQueueEvalCA.CrawlSearchBudget), "the cursor is the first candidate not yet examined");
+
+			var visit2 = new BaseBuilderQueueEvalCA.CrawlSearchStats { StartIndex = visit1.NextIndex };
+			Assert.That(Search(cells, Aim, Frontier, legal, tiles, visit2, sorted: false), Is.EqualTo(winner), "the advancing candidate just past the budget is found on the resume");
+			Assert.That(visit2.Yielded, Is.False);
+			Assert.That(visit2.Cause, Is.EqualTo("advance"));
+			Assert.That(visit2.Scanned, Is.EqualTo(budget + 46 - visit1.NextIndex), "the 46 candidates from the cursor to the winner");
 		}
 
 		[Test]
-		public void TheSearchEqualsABruteForceFirstAdvancingLegalCellAndIsDeterministic()
+		public void TheBudgetCountsEveryCandidateFromTheFirstOneAndATrueExhaustionEndsTheResumes()
 		{
-			// property: over random frontiers, aims, footprints and legal sets the pruned, sorted search returns exactly the first legal advancing cell of the full sorted list
+			// 1000 candidates that could advance but are all illegal: no legal cell is ever found, the pre-first-legal work is bounded too
+			var cells = Enumerable.Range(0, 1000).Select(i => new CPos(i, 3)).ToList();
+			var legalCalls = 0;
+			Func<CPos, bool> legal = _ =>
+			{
+				legalCalls++;
+				return false;
+			};
+
+			var start = 0;
+			var visits = 0;
+			BaseBuilderQueueEvalCA.CrawlSearchStats stats;
+			do
+			{
+				stats = new BaseBuilderQueueEvalCA.CrawlSearchStats { StartIndex = start };
+				var before = legalCalls;
+				Assert.That(Search(cells, Aim, Frontier, legal, _ => new[] { new CPos(19, 10) }, stats, sorted: false), Is.Null);
+				Assert.That(legalCalls - before, Is.LessThanOrEqualTo(BaseBuilderQueueEvalCA.CrawlSearchBudget), "one visit never tests more than the budget");
+				start = stats.NextIndex;
+				visits++;
+			}
+			while (stats.Yielded && visits < 100);
+
+			Assert.That(visits, Is.EqualTo((1000 + BaseBuilderQueueEvalCA.CrawlSearchBudget - 1) / BaseBuilderQueueEvalCA.CrawlSearchBudget), "1000 candidates over the budget, rounded up");
+			Assert.That(legalCalls, Is.EqualTo(1000), "every candidate examined exactly once across the visits");
+			Assert.That(stats.Yielded, Is.False);
+			Assert.That(stats.Cause, Is.EqualTo("exhausted_after_resume"), "true exhaustion: the caller parks only now");
+		}
+
+		[Test]
+		public void ResumedVisitsEqualOneUnboundedSearchWhateverTheBudget()
+		{
+			// property: over random frontiers, aims, footprints and legal sets the visits (random budget, resumed from the cursor) end on exactly the first legal advancing cell of the full sorted list
 			var rng = new Random(13013);
 			for (var round = 0; round < 400; round++)
 			{
 				var aim = new CPos(rng.Next(5, 35), rng.Next(5, 35));
 				var frontier = Enumerable.Range(0, rng.Next(1, 5)).Select(_ => new CPos(rng.Next(0, 40), rng.Next(0, 40))).ToArray();
-				var offsets = Enumerable.Range(0, rng.Next(1, 5)).Select(_ => (X: rng.Next(-4, 5), Y: rng.Next(-4, 5))).Prepend((0, 0)).ToArray();
-				var reachSq = offsets.Max(o => o.X * o.X + o.Y * o.Y);
+				var offsets = new List<(int X, int Y)> { (0, 0) };
+				for (var k = rng.Next(0, 4); k > 0; k--)
+					offsets.Add((rng.Next(-4, 5), rng.Next(-4, 5)));
+
+				var offsetArray = offsets.ToArray();
+				var reachSq = offsetArray.Max(o => o.X * o.X + o.Y * o.Y);
 				var legalSet = new HashSet<CPos>();
 				var all = new List<CPos>();
 				for (var x = 0; x < 20; x++)
@@ -179,20 +230,74 @@ namespace OpenRA.Mods.Cameo.Test
 				CPos? expected = null;
 				foreach (var c in sorted)
 				{
-					if (legalSet.Contains(c) && BaseBuilderQueueEvalCA.AdvancesFrontier(Footprint(c, offsets), frontier, aim))
+					if (legalSet.Contains(c) && BaseBuilderQueueEvalCA.AdvancesFrontier(Footprint(c, offsetArray), frontier, aim))
 					{
 						expected = c;
 						break;
 					}
 				}
 
-				var first = BaseBuilderQueueEvalCA.AdvanceSearch(sorted, aim, frontierSq, true, reachSq, legalSet.Contains, c => Footprint(c, offsets), new BaseBuilderQueueEvalCA.CrawlSearchStats());
-				var again = BaseBuilderQueueEvalCA.AdvanceSearch(sorted, aim, frontierSq, true, reachSq, legalSet.Contains, c => Footprint(c, offsets), new BaseBuilderQueueEvalCA.CrawlSearchStats());
-				Assert.That(first, Is.EqualTo(expected), "round " + round);
-				Assert.That(again, Is.EqualTo(first), "deterministic, round " + round);
+				var budget = rng.Next(1, 40);
+				var start = 0;
+				var visits = 0;
+				CPos? result;
+				bool yielded;
+				do
+				{
+					var stats = new BaseBuilderQueueEvalCA.CrawlSearchStats { StartIndex = start };
+					result = BaseBuilderQueueEvalCA.AdvanceSearch(sorted, aim, frontierSq, true, reachSq, legalSet.Contains, c => Footprint(c, offsetArray), stats, budget);
+					yielded = stats.Yielded;
+					if (yielded)
+					{
+						Assert.That(stats.NextIndex, Is.GreaterThan(start), "every yield makes progress, round " + round);
+						Assert.That(result, Is.Null, "a yield carries no cell");
+						start = stats.NextIndex;
+					}
+
+					visits++;
+				}
+				while (yielded && visits < 2000);
+
+				Assert.That(result, Is.EqualTo(expected), "round " + round + ", budget " + budget);
+
+				// the unbounded single visit agrees, and repeats
+				var once = BaseBuilderQueueEvalCA.AdvanceSearch(sorted, aim, frontierSq, true, reachSq, legalSet.Contains, c => Footprint(c, offsetArray), new BaseBuilderQueueEvalCA.CrawlSearchStats(), int.MaxValue);
+				Assert.That(once, Is.EqualTo(expected), "round " + round);
 			}
 		}
 
+		[Test]
+		public void TheNearBaseStreamKeepsEveryCellTheEngineAdjacencyRuleCanAccept()
+		{
+			// the engine (BuildingInfo.IsCloseEnoughToBase): some footprint tile within `adjacent` (Chebyshev, or circular) of a tile of a buildable-area building. The stream may drop only cells that rule rejects.
+			var rng = new Random(4242);
+			for (var round = 0; round < 300; round++)
+			{
+				var adjacent = rng.Next(1, 6);
+				var circular = rng.Next(0, 2) == 0;
+				var offsets = new List<(int X, int Y)> { (0, 0) };
+				for (var k = rng.Next(0, 5); k > 0; k--)
+					offsets.Add((rng.Next(-2, 4), rng.Next(-2, 4)));
+
+				var offsetArray = offsets.ToArray();
+				var baseTiles = Enumerable.Range(0, rng.Next(1, 7)).Select(_ => new CPos(rng.Next(0, 30), rng.Next(0, 30))).ToArray();
+				var origin = new CPos(0, 0);
+				var reach = BaseBuilderQueueEvalCA.FootprintReach(Footprint(origin, offsetArray), origin);
+				var near = BaseBuilderQueueEvalCA.NearBaseCells(baseTiles, adjacent + reach);
+				for (var x = -8; x < 40; x++)
+					for (var y = -8; y < 40; y++)
+					{
+						var cell = new CPos(x, y);
+						var accepted = Footprint(cell, offsetArray).Any(b => baseTiles.Any(a => circular
+							? (a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) <= adjacent * adjacent
+							: Math.Abs(a.X - b.X) <= adjacent && Math.Abs(a.Y - b.Y) <= adjacent));
+						if (accepted)
+							Assert.That(near.Contains(cell), Is.True, $"round {round}: {cell} passes the engine rule but is not in the near-base stream");
+					}
+			}
+
+			Assert.That(BaseBuilderQueueEvalCA.FootprintReach(new[] { new CPos(3, 1), new CPos(0, 0), new CPos(-2, 4) }, new CPos(0, 0)), Is.EqualTo(4), "per-axis reach");
+		}
 		[Test]
 		public void ThePrecomputedAdvanceTestIsTheOriginalOne()
 		{
@@ -231,10 +336,29 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// the park fires only when the search found nothing: the same no-advance branch, which the search now reaches only when no legal cell advances
 			var crawlCase = manager.IndexOf("case BuildingType.BaseCrawl:", StringComparison.Ordinal);
-			Assert.That(manager.IndexOf("if (advanceOnly && !(advanceSearch ? toward.Location != null :", crawlCase, StringComparison.Ordinal), Is.GreaterThan(crawlCase));
+			var parkBranch = manager.IndexOf("if (advanceOnly && !(advanceSearch ? toward.Location != null :", crawlCase, StringComparison.Ordinal);
+			Assert.That(parkBranch, Is.GreaterThan(crawlCase));
+
+			// a yield returns BEFORE the park branch (and its base-cell fallback): no CrawlLinkNoAdvance on a spent budget; the sweep holds the building
+			var yieldBranch = manager.IndexOf("if (searchStats.Yielded)", crawlCase, StringComparison.Ordinal);
+			Assert.That(yieldBranch, Is.GreaterThan(crawlCase));
+			Assert.That(yieldBranch, Is.LessThan(parkBranch), "the yield returns before the park");
+			Assert.That(manager.Substring(yieldBranch, parkBranch - yieldBranch), Does.Contain("crawlSearchYield = true;").And.Contain("return (null, null, 0);").And.Not.Contain("CrawlLinkNoAdvance"));
+			Assert.That(manager, Does.Contain("if (crawlSearchYield)\n\t\t\t\t\t\t{"), "the sweep holds a yielded building");
+			Assert.That(manager, Does.Contain("BotQueueTransitionKind.Held, BotQueueTransitionReason.CrawlHold);\n\t\t\t\t\t\t\t\treturn false;"), "no failure budget is spent on a yield");
+			Assert.That(manager, Does.Contain("crawlSearchYield = false;"), "reset per placement attempt");
+			Assert.That(manager, Does.Contain("StartIndex = CrawlCursorStart(actorType, anchor, crawlAim.Value, frontierTiles.Count)"), "the search resumes from the stored cursor");
+			Assert.That(manager, Does.Contain("CrawlCursorStore(searchStats, actorType, anchor, crawlAim.Value, frontierTiles.Count);"));
+
+			// the stream keeps only cells the engine adjacency rule can accept, filtered BEFORE the sort and only under the row, only when the base distance matters
+			Assert.That(manager, Does.Contain("if (advanceFrontier != null && advanceStats != null && distanceToBaseIsImportant)\n\t\t\t\tcells = cells.Where(nc => advanceNear == null || advanceNear.Contains(nc));"));
+			Assert.That(manager, Does.Contain("NearBaseCells(OwnBuildableAreaTiles(true), buildableArea.Adjacent + BaseBuilderQueueEvalCA.FootprintReach(bi.Tiles(origin), origin))"));
+			Assert.That(manager.IndexOf("cells = cells.Where(nc =>", StringComparison.Ordinal), Is.LessThan(manager.IndexOf("cells = sortMax ? cells.OrderByDescending", StringComparison.Ordinal)), "filter before the sort");
 
 			// DEV-only lines: the rejection cause and the engine acceptance
 			AssertInDevBlock(manager, "CrawlSearchLine(searchStats)");
+			AssertInDevBlock(manager, "CRAWL-SEARCH yield");
+			AssertInDevBlock(manager, "Stopwatch.GetTimestamp()");
 			AssertInDevBlock(manager, "CRAWL-ACCEPT");
 			AssertInDevBlock(manager, "CRAWL-REFUSED");
 			AssertInDevBlock(manager, "CrawlPlacementCheck();");

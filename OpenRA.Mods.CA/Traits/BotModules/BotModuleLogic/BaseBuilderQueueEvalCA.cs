@@ -176,34 +176,84 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		/// <summary>crawl_advance_search: how many cells the search may examine AFTER the first legal one (a perf bound, not a behaviour threshold; the scan up to that first legal cell is unchanged).</summary>
-		public const int CrawlSearchExtraCells = 1024;
+		/// <summary>
+		/// crawl_advance_search: the HARD per-visit budget. Every candidate the search examines (legal or not, counted from the first one it looks at) spends one. A search that runs out of it YIELDS, which is
+		/// no verdict: the caller keeps the building queued and resumes from <see cref="CrawlSearchStats.NextIndex"/> on the next visit; the target is parked only on true exhaustion. A perf bound, not a behaviour threshold.
+		/// Sized for the 5 ms spike limit: a candidate costs at most one placement test (CanPlaceBuilding over the footprint plus the engine adjacency scan of about (2 * adjacent + size)^2 cells, estimated
+		/// 10-30 us, to be confirmed by the DEV "search N us" line), so 128 of them stay under 4 ms; a cell that cannot advance costs well under 1 us once the cause is known.
+		/// </summary>
+		public const int CrawlSearchBudget = 128;
 
-		/// <summary>crawl_advance_search: what one candidate search saw, for the DEV rejection line and the tests.</summary>
+		/// <summary>crawl_advance_search: what one candidate search saw (and where a yielded one resumes), for the DEV rejection line, the resume cursor and the tests.</summary>
 		public sealed class CrawlSearchStats
 		{
+			/// <summary>In: how many candidates to skip, the resume cursor of an earlier yield (0 = a fresh search).</summary>
+			public int StartIndex;
+
+			/// <summary>Out: after a yield, the index of the first candidate not yet examined.</summary>
+			public int NextIndex;
+
+			/// <summary>Out: the budget ran out before a verdict.</summary>
+			public bool Yielded;
+
 			public int Variant;
 			public int Scanned;
 			public int Legal;
 			public int NonAdvancing;
+			public int SkippedNonForward;
 			public int RejectedPlace;
 			public int RejectedFar;
 			public int RejectedGap;
+
+			/// <summary>Size of the near-base candidate stream; -1 = the annulus was not filtered.</summary>
+			public int NearCells = -1;
+
+			/// <summary>DEV: how far the search walked the stream, how many candidates the stream produced (annulus cells, or the near-base ones) and what the ordering cost.</summary>
+			public int Enumerated;
+			public int StreamCells;
+			public long SortUs;
+			public long ElapsedUs;
 			public CPos? FirstLegal;
 			public string Cause = "none";
+		}
 
-			public int Illegal => Scanned - Legal;
+		/// <summary>
+		/// crawl_advance_search: the cells that can pass the engine's adjacency test (BuildingInfo.IsCloseEnoughToBase: a footprint tile within <c>adjacent</c> cells, Chebyshev or circular, of a tile of an own or
+		/// allied buildable-area building). A footprint tile lies at most <paramref name="reach"/> (per-axis) from its origin cell, so every origin within <c>adjacent + reach</c> (Chebyshev) of a base tile is kept: a
+		/// superset of the legal cells, so dropping the rest changes no result and only spares the placement test.
+		/// </summary>
+		public static HashSet<CPos> NearBaseCells(IEnumerable<CPos> baseTiles, int radius)
+		{
+			var near = new HashSet<CPos>();
+			foreach (var t in baseTiles)
+				for (var dx = -radius; dx <= radius; dx++)
+					for (var dy = -radius; dy <= radius; dy++)
+						near.Add(new CPos(t.X + dx, t.Y + dy));
+
+			return near;
+		}
+
+		/// <summary>The per-axis (Chebyshev) reach of a footprint from its origin cell; <paramref name="tilesAtOrigin"/> is the footprint placed at <paramref name="origin"/>.</summary>
+		public static int FootprintReach(IEnumerable<CPos> tilesAtOrigin, CPos origin)
+		{
+			var reach = 0;
+			foreach (var t in tilesAtOrigin)
+				reach = Math.Max(reach, Math.Max(Math.Abs(t.X - origin.X), Math.Abs(t.Y - origin.Y)));
+
+			return reach;
 		}
 
 		/// <summary>
 		/// crawl_advance_search (CR-013): the first legal cell, in the order given, whose footprint advances the frontier. The caller passes the cells sorted ascending by squared distance to the
 		/// aim (<paramref name="sorted"/>) and the footprint of the RESOLVED placement variant, so the legality, the footprint and the forward test describe the same building. A sorted walk stops
 		/// once no later cell can advance: a footprint tile lies at most <paramref name="reachSq"/> (squared) from its origin cell, so an origin farther than frontier + reach from the aim cannot
-		/// bring a tile strictly inside the frontier distance. After the first legal cell at most <see cref="CrawlSearchExtraCells"/> further cells are examined. Deterministic: no draw, input order.
-		/// Cause: advance | no_legal_cell | legal_no_advance | legal_no_advance_budget | at_aim.
+		/// bring a tile strictly inside the frontier distance. A cell that cannot advance is tested for legality only until the first legal cell (the DEV cause), never after: it cannot win.
+		/// Every candidate examined spends <paramref name="budget"/>; running out YIELDS (<see cref="CrawlSearchStats.Yielded"/>, resume at <see cref="CrawlSearchStats.NextIndex"/> by setting
+		/// <see cref="CrawlSearchStats.StartIndex"/> next time, over the same ordered input). Deterministic: no draw, input order.
+		/// Cause: advance | no_legal_cell | legal_no_advance | exhausted_after_resume | at_aim | legal_no_advance_budget_yield | no_legal_cell_budget_yield.
 		/// </summary>
 		public static CPos? AdvanceSearch(IEnumerable<CPos> cells, CPos aim, int frontierSq, bool sorted, int reachSq,
-			Func<CPos, bool> legal, Func<CPos, IEnumerable<CPos>> footprint, CrawlSearchStats stats)
+			Func<CPos, bool> legal, Func<CPos, IEnumerable<CPos>> footprint, CrawlSearchStats stats, int budget = CrawlSearchBudget)
 		{
 			stats.Cause = "no_legal_cell";
 			if (frontierSq == 0)
@@ -216,25 +266,39 @@ namespace OpenRA.Mods.CA.Traits
 			var cutoffSq = sorted && frontierSq != int.MaxValue
 				? Math.Pow(Math.Sqrt(frontierSq) + Math.Sqrt(reachSq), 2) + 1
 				: double.MaxValue;
-			var extra = 0;
+			var index = -1;
 			foreach (var cell in cells)
 			{
+				index++;
+				stats.Enumerated = index + 1;
+				if (index < stats.StartIndex)
+					continue;
+
 				if ((cell - aim).LengthSquared > cutoffSq)
 					break;
 
-				if (stats.FirstLegal.HasValue && ++extra > CrawlSearchExtraCells)
+				if (stats.Scanned >= budget)
 				{
-					stats.Cause = "legal_no_advance_budget";
+					stats.Yielded = true;
+					stats.NextIndex = index;
+					stats.Cause = stats.Legal > 0 ? "legal_no_advance_budget_yield" : "no_legal_cell_budget_yield";
 					return null;
 				}
 
 				stats.Scanned++;
+				var advances = AdvancesFrontierSq(footprint(cell), frontierSq, aim);
+				if (!advances && (stats.FirstLegal.HasValue || stats.StartIndex > 0))
+				{
+					stats.SkippedNonForward++;
+					continue;
+				}
+
 				if (!legal(cell))
 					continue;
 
 				stats.Legal++;
 				stats.FirstLegal ??= cell;
-				if (AdvancesFrontierSq(footprint(cell), frontierSq, aim))
+				if (advances)
 				{
 					stats.Cause = "advance";
 					return cell;
@@ -243,7 +307,7 @@ namespace OpenRA.Mods.CA.Traits
 				stats.NonAdvancing++;
 			}
 
-			stats.Cause = stats.Legal > 0 ? "legal_no_advance" : "no_legal_cell";
+			stats.Cause = stats.Legal > 0 ? "legal_no_advance" : stats.StartIndex > 0 ? "exhausted_after_resume" : "no_legal_cell";
 			return null;
 		}
 
