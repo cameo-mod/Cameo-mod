@@ -1,0 +1,258 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.CA.Traits
+{
+	// NW-REGRESS-01 fix 1 (USER 11-28; rows unit_afford_weight, harv_paygo, mcv_paygo; each off in code, armed in the generic yaml block, own ablation row, classic byte-identical).
+	// Cause (NW r_04: 12 Hard seats asked for an expansion MCV 13-33 times, one was ever queued): every unit order passed afford + reserve at the FULL price, so a 4650-4920 MCV never
+	// met a bank of 0-1200 and expensive units never met a poor bank either; the bots built only the cheap ones.
+	//   unit_afford_weight: no unit is excluded for its price. The afford, reserve and depth gates read cost 0 (the flat reserve line and the unpaid-queue overhang stay: they are not a price test);
+	//     instead a candidate whose price is at most the bank left this pass gets its roll weight times the affordable multiplier, as the LAST step on the weights.
+	//   harv_paygo: a harvester is always built (no bank minimum on the HARV-01 target path; a waiting harvester request starts before the pause votes, with no price, reserve or share test).
+	//     HarvesterOverCap stays (the Orchestrator's ruling).
+	//   mcv_paygo: a construction-MCV request starts before the pause votes: a REBUILD (no yard) always, an EXPANSION only with the expansion cash (counted as 1000 credits) in hand at that moment;
+	//     afterwards it builds pay-as-you-go. At most one MCV in production per bot. A harvester takes a shared free slot before the MCV.
+	// The two numbers are PRIORS of learned values (4-value rule; knobs ub.afford_mult and ub.mcv_expand_cash); until the learnables registry and the IBotLearnedKnobs seam land (the LA02
+	// integration commit) they are the yaml priors, clamped.
+	public partial class UnitBuilderBotModuleCA
+	{
+		AblationLatch ablateUnitAfford, ablateHarvPaygo, ablateMcvPaygo;
+		bool UnitAffordOn => switchesActive && Info.UnitAffordWeight && !ablateUnitAfford.Off(player, AblationIds.UnitAffordWeight);
+		bool HarvPaygoOn => switchesActive && Info.HarvPaygo && !ablateHarvPaygo.Off(player, AblationIds.HarvPaygo);
+		bool McvPaygoOn => switchesActive && Info.McvPaygo && !ablateMcvPaygo.Off(player, AblationIds.McvPaygo);
+
+		// TODO(LA02, knobs ub.afford_mult / ub.mcv_expand_cash): read through IBotLearnedKnobs with the yaml prior as the fallback once the seam lands.
+		int AffordPercentNow() => McvPaygoCA.ClampAffordPercent(Info.UnitAffordWeightPercent);
+		int McvExpansionCashNow() => Math.Max(0, Info.McvExpansionCash);
+
+		/// <summary>The cost the unit afford, reserve and depth gates read: 0 under unit_afford_weight (the price is a weight, not a gate), otherwise the cost the caller computed.</summary>
+		int UnitGateCost(int admittedCost) => UnitAffordOn ? 0 : admittedCost;
+
+		/// <summary>The same for a whole admission (its gate cost reads 0 under unit_afford_weight; the paygo and lean flags stay for the trace).</summary>
+		UnitPickArbiter.Admission UnitAdmission(UnitPickArbiter.Admission admission) => UnitAffordOn ? admission with { GateCost = 0 } : admission;
+
+		// ---- unit_afford_weight: the weight (the last step on the roll weights) ----
+
+		Func<double[], double[]> affordLiftCached;
+		Func<double[], double[]> affordLiftCore;
+		double[] affordLiftBuffer;
+#if CAMEO_DEV_LOGGING
+		int nextAffordLogTick;
+#endif
+
+		/// <summary>The lift the arbiter applies to the weights: the core lift (may be null) and then the affordable multiplier. Row off = the core lift itself (same delegate, same draw).</summary>
+		Func<double[], double[]> ComposeAffordLift(Func<double[], double[]> core)
+		{
+			if (!UnitAffordOn)
+				return core;
+
+			affordLiftCore = core;
+			return affordLiftCached ??= RollAffordLift;
+		}
+
+		double[] RollAffordLift(double[] weights)
+		{
+			var lifted = affordLiftCore != null ? affordLiftCore(weights) : weights;
+			var pool = rollLiftPool;
+			var queue = rollLiftQueue;
+			var batch = rollCash.Batch;
+			if (pool == null || queue == null || batch == null || lifted.Length != pool.Count)
+				return lifted;
+
+			var percent = AffordPercentNow();
+			if (affordLiftBuffer == null || affordLiftBuffer.Length != lifted.Length)
+				affordLiftBuffer = new double[lifted.Length];
+
+			var bank = batch.BankLeft;
+#if CAMEO_DEV_LOGGING
+			var affordable = 0;
+#endif
+			for (var i = 0; i < lifted.Length; i++)
+			{
+				var yes = McvPaygoCA.Affordable(Cost(queue, pool[i]), bank);
+#if CAMEO_DEV_LOGGING
+				affordable += yes ? 1 : 0;
+#endif
+				affordLiftBuffer[i] = McvPaygoCA.AffordWeight(lifted[i], yes, percent);
+			}
+
+#if CAMEO_DEV_LOGGING
+			if (world.WorldTick >= nextAffordLogTick)
+			{
+				nextAffordLogTick = world.WorldTick + 1500;
+				Log.Write("debug", $"AI ({player.ClientIndex}): UNIT-AFFORD-WEIGHT queue {queue.Info.Type} x{percent}% on {affordable}/{lifted.Length} candidates, bank {bank}, tick {world.WorldTick}");
+			}
+#endif
+
+			return affordLiftBuffer;
+		}
+
+		/// <summary>The gate cost of an external unit request (BuildUnit): the full price, or 0 under unit_afford_weight.</summary>
+		int RequestGateCost(ProductionQueue queue, ActorInfo info) => UnitGateCost(Cost(queue, info));
+
+		// ---- harv_paygo / mcv_paygo: the paygo request step ----
+
+		// Orders this visit has started, per queue (the batch does not exist before the pause votes): a harvester started by the target step or the request step takes its slot, so the MCV takes another.
+		int paygoPendingTick = -1;
+		readonly Dictionary<ProductionQueue, int> paygoPending = [];
+		int mcvStartTick = int.MinValue / 2;
+
+		// The ticks a started MCV may stay out of the queue scan before another start is allowed (the same latency the harvester counts use).
+		const int McvOrderLatencyTicks = 30;
+
+		int PaygoPendingOf(ProductionQueue queue) =>
+			paygoPendingTick == world.WorldTick && paygoPending.TryGetValue(queue, out var n) ? n : 0;
+
+		void PaygoNoteStart(ProductionQueue queue)
+		{
+			if (paygoPendingTick != world.WorldTick)
+			{
+				paygoPendingTick = world.WorldTick;
+				paygoPending.Clear();
+			}
+
+			paygoPending[queue] = paygoPending.GetValueOrDefault(queue) + 1;
+		}
+
+		/// <summary>Free slots of a queue after what this visit's paygo steps already started in it (the live slots alone with both rows off).</summary>
+		int PaygoFreeSlots(ProductionQueue queue) => LiveFreeSlots(queue) - PaygoPendingOf(queue);
+
+		bool IsPaygoHarvesterRequest(string name) =>
+			HarvPaygoOn && RefreshHarvesterCounts() && harvesterModule.Info.HarvesterTypes.Contains(name);
+
+		// The construction-MCV types (as TryRebuildMcv reads them); null when the engine's MCV module is absent or lists none.
+		ISet<string> PaygoMcvTypes()
+		{
+			mcvManager ??= player.PlayerActor.TraitsImplementing<McvExpansionManagerBotModule>().FirstEnabledTraitOrDefault();
+			if (mcvManager == null)
+				return null;
+
+			var info = mcvManager.Info;
+			var set = info.ConstructionMcvTypes.Count > 0 ? info.ConstructionMcvTypes : info.McvTypes;
+			return set.Count == 0 ? null : set;
+		}
+
+		/// <summary>mcv_paygo: this construction-MCV request may start now (see McvPaygoCA.McvAdmits). False for any other name or with the row off; the yard and queue scans run only for an MCV name.</summary>
+		bool McvPaygoAdmitsNow(string name)
+		{
+			if (!McvPaygoOn)
+				return false;
+
+			var types = PaygoMcvTypes();
+			if (types == null || !types.Contains(name))
+				return false;
+
+			var info = mcvManager.Info;
+			var hasYard = info.ConstructionYardTypes.Count == 0
+				|| world.ActorsHavingTrait<Building>().Any(a => a.Owner == player && !a.IsDead && info.ConstructionYardTypes.Contains(a.Info.Name));
+			var inQueues = 0;
+			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
+				if (pair.Actor.Owner == player)
+					foreach (var item in pair.Trait.AllQueued())
+						if (types.Contains(item.Item))
+							inQueues++;
+
+			if (world.WorldTick - mcvStartTick < McvOrderLatencyTicks)
+				inQueues++; // an MCV order of the last ticks has not reached the queue scan yet
+
+			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow());
+		}
+
+		/// <summary>BuildUnit second line: a harvester under harv_paygo, an admitted MCV under mcv_paygo skip the afford and reserve tests (pay-as-you-go).</summary>
+		bool PaygoRequestExempt(string name) => IsPaygoHarvesterRequest(name) || McvPaygoAdmitsNow(name);
+
+		// Before the pause votes, the cash floor and the shares: the waiting harvester requests first (economy first), then the waiting construction-MCV request. Every start counts as emitted
+		// (EmitIntentProduction) so the requester does not ask again, and takes its slot for the other.
+		void TryServePaygoRequests(IBot bot)
+		{
+			if (!(HarvPaygoOn || McvPaygoOn) || !FairService || !buildIntents.HasWaiting)
+				return;
+
+			var waiting = buildIntents.WaitingSnapshot();
+			if (HarvPaygoOn && RefreshHarvesterCounts())
+			{
+				var harvesterTypes = harvesterModule.Info.HarvesterTypes;
+				foreach (var intent in waiting)
+				{
+					if (!harvesterTypes.Contains(intent.Name))
+						continue;
+
+					// the over-cap guard stays: at or above target + slack no harvester starts on any path
+					if (HarvesterTargetOn && HarvesterOverCap(intent.Name))
+						continue;
+
+					if (TryStartPaygoRequest(bot, intent))
+						AIUtils.BotDebug("AI: {0} decided to build {1}: harvester request, pay-as-you-go (harv_paygo).", player, intent.Name);
+				}
+			}
+
+			if (McvPaygoOn)
+			{
+				foreach (var intent in waiting)
+				{
+					if (!McvPaygoAdmitsNow(intent.Name))
+						continue;
+
+					if (TryStartPaygoRequest(bot, intent))
+					{
+						mcvStartTick = world.WorldTick;
+						AIUtils.BotDebug("AI: {0} decided to build {1}: construction MCV request, pay-as-you-go (mcv_paygo).", player, intent.Name);
+						break; // at most one MCV in production
+					}
+				}
+			}
+		}
+
+		// The first enabled queue that can build the requested actor and still has a free slot this visit (cheapest first, then queue order); false when none.
+		bool TryStartPaygoRequest(IBot bot, BuildIntent intent)
+		{
+			if (!world.Map.Rules.Actors.TryGetValue(intent.Name, out var info))
+				return false;
+
+			var queues = new List<ProductionQueue>();
+			var free = new List<int>();
+			var costs = new List<int>();
+			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
+			{
+				var queue = pair.Trait;
+				if (pair.Actor.Owner != player || !queue.Enabled || !queue.BuildableItems().Any(b => b.Name == intent.Name))
+					continue;
+
+				queues.Add(queue);
+				free.Add(PaygoFreeSlots(queue));
+				costs.Add(Cost(queue, info));
+			}
+
+			var index = McvPaygoCA.CheapestFree(free, costs);
+			if (index < 0)
+				return false;
+
+			var best = queues[index];
+#if CAMEO_DEV_LOGGING
+			var cash = playerResources.GetCashAndResources();
+			if (cash < costs[index])
+				Log.Write("debug", $"AI ({player.ClientIndex}): PAYGO admitted {intent.Name} in {best.Info.Type} at cash {cash} < price {costs[index]}, tick {world.WorldTick}");
+#endif
+
+			SetUnitInterval(intent.Name);
+			EmitIntentProduction(bot, best.Actor, intent);
+			NotifyStarted(intent.Name, best.Info.Type);
+			PaygoNoteStart(best);
+			return true;
+		}
+	}
+}

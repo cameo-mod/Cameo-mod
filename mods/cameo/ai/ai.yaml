@@ -6768,6 +6768,15 @@ Player:
 		# MCV-REBUILD-01: no yard + no MCV starts an MCV at once, past every unit gate (row mcv_rebuild_first); a failed external request frees its slot after 25 sweeps (row pb_request_slot). genericbot only.
 		McvRebuildFirst: true
 		RequestSlotFastDrop: true
+		# NW-REGRESS-01 fix 1 (USER 11-28; Nuclear Winter: 12 Hard seats asked for an expansion MCV 13-33 times each, one was ever queued; the full-price admission starved it and the expensive units).
+		# unit_afford_weight: no unit is excluded for its price (afford/reserve/depth read cost 0); a candidate whose price is at most the bank left gets its roll weight x UnitAffordWeightPercent (prior of the learned multiplier).
+		# harv_paygo: harvesters always built (no bank minimum, waiting requests start before the pause votes); HarvesterOverCap stays.
+		# mcv_paygo: a rebuild (no yard) always, an expansion MCV only with McvExpansionCash (prior of the learned value, counted as 1000) in hand, at most one MCV in production, then pay-as-you-go. genericbot only.
+		UnitAffordWeight: true
+		UnitAffordWeightPercent: 200
+		HarvPaygo: true
+		McvPaygo: true
+		McvExpansionCash: 1000
 		# PROD-BUSY-01 (USER P0: every queue busy while cash > reserve): every factory of every category served on every pass.
 		# Rows pb_all_factories / pb_all_categories; genericbot only (SwitchCondition above).
 		ServeAllFactories: true

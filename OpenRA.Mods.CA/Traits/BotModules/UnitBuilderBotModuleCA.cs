@@ -379,6 +379,24 @@ namespace OpenRA.Mods.CA.Traits
 			"UnitIntervals and UnitDelays. Gated by SwitchCondition; row mcv_rebuild_first.")]
 		public readonly bool McvRebuildFirst = false;
 
+		[Desc("NW-REGRESS-01 fix 1 (USER 11-28): no unit is excluded for its price. The afford, reserve and depth gates read cost 0 (the flat reserve line and the unpaid-queue overhang stay), and a roll candidate whose price",
+			"is at most the bank left gets its weight times UnitAffordWeightPercent as the last step on the weights. Gated by SwitchCondition; row unit_afford_weight.")]
+		public readonly bool UnitAffordWeight = false;
+
+		[Desc("NW-REGRESS-01 fix 1: the PRIOR of the learned affordable multiplier (knob ub.afford_mult), percent, clamped 100 - 500. 200 = x2 (USER 11-28).")]
+		public readonly int UnitAffordWeightPercent = 200;
+
+		[Desc("NW-REGRESS-01 fix 1 (USER 11-28): harvesters are always built. No bank minimum on the HARV-01 target path, and a waiting harvester request starts before the pause votes with no price, reserve or share test.",
+			"HarvesterOverCap stays. Needs HvHarvesterTarget for the counts and the cap. Gated by SwitchCondition; row harv_paygo.")]
+		public readonly bool HarvPaygo = false;
+
+		[Desc("NW-REGRESS-01 fix 1 (USER 11-28): a construction-MCV request starts before the pause votes. A rebuild (no construction yard) always; an expansion MCV only with McvExpansionCash in hand at that moment; then it builds",
+			"pay-as-you-go. At most one MCV in production. Gated by SwitchCondition; row mcv_paygo.")]
+		public readonly bool McvPaygo = false;
+
+		[Desc("NW-REGRESS-01 fix 1: the PRIOR of the learned cash an expansion MCV counts as and needs to start (knob ub.mcv_expand_cash). 1000 (USER 11-28).")]
+		public readonly int McvExpansionCash = 1000;
+
 		[Desc("HARV-01: harvesters per refinery in both directions (HarvesterTarget). Below the target (HarvesterTargetPerRefinery, 2 by the binding rule,",
 			"per refinery) with the bank at HarvesterTargetMinCash, a harvester starts first, before the pause votes, cash floor and army mix. At the cap (target +",
 			"HarvesterCapSlackPerRefinery per refinery) no harvester type is built on any path. Gated by SwitchCondition; row hv_harvester_target.")]
@@ -1416,13 +1434,22 @@ namespace OpenRA.Mods.CA.Traits
 					activeUnitIntervals.Remove(i.Key);
 			}
 
+			// NW-REGRESS-01 fix 1 (row harv_paygo): economy first, a harvester takes a shared free slot before the MCV; with the row off the order is the original one.
+			var harvesterFirst = HarvPaygoOn;
+			if (harvesterFirst && HarvesterTargetOn)
+				TryServeHarvesterTarget(bot);
+
 			// MCV-REBUILD-01: runs first, before the pause votes, the cash floor, the shares and the unit intervals and delays.
 			if (McvRebuildOn)
 				TryRebuildMcv(bot);
 
 			// HARV-01: a harvester below the target starts before the pause votes and the army mix (UnitBuilderBotModuleCA.HarvesterTarget.cs).
+			// Under harv_paygo the call above already ran this visit and this one meets the 25-tick throttle at once.
 			if (HarvesterTargetOn)
 				TryServeHarvesterTarget(bot);
+
+			// NW-REGRESS-01 fix 1 (rows harv_paygo, mcv_paygo): the waiting harvester requests, then the waiting construction-MCV request, before the pause votes (UnitBuilderBotModuleCA.NwPaygo.cs).
+			TryServePaygoRequests(bot);
 
 			// UPGRADE-QUEUE-01: runs before the pause votes and the cash floor (see ServeUpgradeQueues for what it keeps).
 			// No period and no re-check delay (user rule: no delay): every bot visit looks at every served queue.
@@ -1669,7 +1696,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (item == null)
 					continue;
 
-				if (LiveFreeSlots(queue) <= 0)
+				// harv_paygo: the slot a harvester took this visit is not free for the MCV (PaygoFreeSlots = the live slots with the row off)
+				if (PaygoFreeSlots(queue) <= 0)
 				{
 #if CAMEO_DEV_LOGGING
 					capableButBusy = true;
@@ -1701,6 +1729,9 @@ namespace OpenRA.Mods.CA.Traits
 			mcvNeedCheckTick = now;
 			bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));
 			NotifyStarted(bestItem.Name, best.Info.Type);
+			mcvStartTick = now; // mcv_paygo: the order is not in the queue scan yet, so the request step does not start a second MCV
+			if (HarvPaygoOn || McvPaygoOn)
+				PaygoNoteStart(best);
 			AIUtils.BotDebug("AI: {0} decided to build {1}: yard and MCV are gone (mcv_rebuild_first).", player, bestItem.Name);
 		}
 
@@ -2246,6 +2277,8 @@ namespace OpenRA.Mods.CA.Traits
 					var paygo = admission.Paygo;
 					var leaned = admission.Leaned;
 					var cost = admission.GateCost;
+					// NW-REGRESS-01 fix 1 (row unit_afford_weight): the price leaves the gates (cost 0); it is a roll weight now (ChooseRollUnit). The order still reserves the full price below.
+					cost = UnitGateCost(cost);
 
 					if (!batch.Affords(cost) || !ReserveAdmits(batch, cost)
 						|| depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
@@ -2487,13 +2520,17 @@ namespace OpenRA.Mods.CA.Traits
 					// shared batch's reservations together — the legacy first-empty queue
 					// can be an incapable producer, and a slot or the bank this batch
 					// already spent must not be spent twice.
+					// NW-REGRESS-01 fix 1: a harvester under harv_paygo and an MCV that mcv_paygo admits (rebuild always, expansion with the cash in hand, at most one) are pay-as-you-go: no afford, no reserve.
+					// Under unit_afford_weight every other request reads cost 0 as well (RequestGateCost). All three are the original full-price test with their rows off.
+					var paygo = PaygoRequestExempt(name);
 					queue = buildableInfo.Queue
 						.SelectMany(pq => AIUtils.FindQueues(player, pq))
 						.Where(q => q.BuildableItems().Any(b => b.Name == name))
 						.FirstOrDefault(q =>
 							batch.SlotsFree(q, LiveFreeSlots(q)) > 0 &&
-							batch.Affords(Cost(q, actorInfo)) &&
-							ReserveAdmits(batch, Cost(q, actorInfo)));
+							(paygo ||
+								batch.Affords(RequestGateCost(q, actorInfo)) &&
+								ReserveAdmits(batch, RequestGateCost(q, actorInfo))));
 				}
 				else
 				{
@@ -3247,7 +3284,7 @@ namespace OpenRA.Mods.CA.Traits
 				var fullCost = Math.Max(0, Cost(queue, a));
 				var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,
 					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);
-				var cost = admission.GateCost;
+				var cost = UnitGateCost(admission.GateCost);
 				return batch.Affords(cost) && ReserveAdmits(batch, cost)
 					&& !(rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
 			}
@@ -3255,6 +3292,8 @@ namespace OpenRA.Mods.CA.Traits
 			// HANS-PROFILE-01 (ub_core_focus): the dearest affordable types built once get a weight multiplier (a bias; every other weight stays as the roll made it); the arbiter applies it as the last step on the weights.
 			// The lift reads the queue and the (kept) pool from rollLiftQueue/rollLiftPool, set just before the draw, through one cached delegate: no closure per roll.
 			var coreLift = CoreFocusOn ? coreLiftCached ??= RollCoreLift : null;
+			// NW-REGRESS-01 fix 1 (row unit_afford_weight): the affordable multiplier is the LAST step on the weights, after the army-brain, counter and core terms (ComposeAffordLift returns the core lift itself while the row is off).
+			coreLift = ComposeAffordLift(coreLift);
 
 			// PERF-BOTTICK-01 (row ub_affordable_pool, default off) as a keep mask on the arbiter's inputs (V08H join with CONSOLIDATE-03 P5): only the members that pass the fill's
 			// cash/afford check (RollCashAdmits) enter R2/R3. None passes = this queue's fill ends for the visit. With the row off nothing here runs and the draw is P5's exactly.

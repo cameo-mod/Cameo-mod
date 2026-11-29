@@ -39,6 +39,7 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 
 			var admission = UnitPickArbiter.Admit(true, false, s.Batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, s.Held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);
+			admission = UnitAdmission(admission); // unit_afford_weight: the price is no gate (the gate cost reads 0)
 			return s.Batch.Affords(admission.GateCost) && ReserveAdmits(s.Batch, admission.GateCost)
 				&& !(s.DepthQueue && s.Held > 0 && !QueueDepthCA.CashAdmits(s.Batch.BankLeft, s.Unpaid, admission.GateCost));
 		}

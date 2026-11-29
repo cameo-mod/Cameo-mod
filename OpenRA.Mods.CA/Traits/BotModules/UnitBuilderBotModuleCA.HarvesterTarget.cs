@@ -148,7 +148,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (!RefreshHarvesterCounts())
 				return;
 
-			var due = HarvesterPlan.TargetDue(harvestersLive, harvestersQueued, harvesterTarget, playerResources.GetCashAndResources(), Info.HarvesterTargetMinCash);
+			// NW-REGRESS-01 fix 1 (row harv_paygo): a harvester below the target is always due, whatever the bank (the engine pays progressively); HarvesterTargetMinCash is the row-off bar.
+			var due = HarvesterPlan.TargetDue(harvestersLive, harvestersQueued, harvesterTarget, playerResources.GetCashAndResources(), HarvPaygoOn ? 0 : Info.HarvesterTargetMinCash);
 			HarvesterObserved(HarvesterPlan.SiteTarget, harvesterTarget, HarvesterPlan.TargetVerdict(due));
 			if (!due)
 				return;
@@ -178,6 +179,8 @@ namespace OpenRA.Mods.CA.Traits
 				harvestersLive, harvestersQueued, harvesterTarget);
 			bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));
 			NotifyStarted(bestItem.Name, best.Info.Type); // counts it in harvestersQueued (HarvesterStarted)
+			if (HarvPaygoOn)
+				PaygoNoteStart(best); // the MCV of this visit takes another slot
 		}
 	}
 }
