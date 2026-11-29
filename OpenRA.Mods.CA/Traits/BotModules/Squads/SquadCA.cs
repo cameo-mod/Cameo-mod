@@ -18,7 +18,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
-	public enum SquadCAType { Guerrilla, Air, Rush, Protection, Naval, Artillery, Support, Harass, FireSupport, Fighter, Gunship, Bomber, Stealth }
+	public enum SquadCAType { Guerrilla, Air, Rush, Protection, Naval, Artillery, Support, Harass, FireSupport, Fighter, Gunship, Bomber, Stealth, RaidRoute }
 
 	public class SquadCA
 	{
@@ -143,6 +143,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					break;
 				case SquadCAType.Stealth:
 					FuzzyStateMachine.ChangeState(this, new StealthUnitsIdleStateCA(), true);
+					break;
+				case SquadCAType.RaidRoute:
+					FuzzyStateMachine.ChangeState(this, new RaidRouteIdleStateCA(), true);
 					break;
 			}
 		}

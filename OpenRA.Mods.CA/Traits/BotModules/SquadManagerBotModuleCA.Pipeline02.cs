@@ -45,6 +45,8 @@ namespace OpenRA.Mods.CA.Traits
 			SquadCAType.Guerrilla or SquadCAType.Harass => ArmySquadKind.Raid,
 			SquadCAType.Protection => ArmySquadKind.Protection,
 			SquadCAType.Artillery or SquadCAType.FireSupport or SquadCAType.Support => ArmySquadKind.Attached,
+			// RAID-ROUTE-01: the small raid squads are neither main, harass nor attached; Domain keeps them out of the HarassCap base (design note 2.2).
+			SquadCAType.RaidRoute => ArmySquadKind.Domain,
 			_ => ArmySquadKind.Domain
 		};
 

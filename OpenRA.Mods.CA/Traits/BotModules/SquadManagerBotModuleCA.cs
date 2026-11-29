@@ -1888,6 +1888,8 @@ namespace OpenRA.Mods.CA.Traits
 			// BOTPASSIVE (switch ON only; returns at once while off): the breaker wave is driven before role assignment.
 			StalemateTick(bot);
 			AssignRolesToIdleUnits(bot);
+			// RAID-ROUTE-01 (switch ON only; returns at once while off): peel the small raid squad from the idle pool.
+			RaidRouteFormTick(bot);
 			// TEAM-LEAD-01 (switch ON only): election, order upkeep and the own pool, once per TeamLeadCheckTicks.
 			if (Info.TeamLeadEnabled)
 				TeamLeadTick(bot);

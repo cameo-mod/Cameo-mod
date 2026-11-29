@@ -54,7 +54,8 @@ namespace OpenRA.Mods.CA.Traits
 			var raiders = 0;
 			foreach (var q in Squads)
 			{
-				if (q.Type == SquadCAType.Support)
+				// RAID-ROUTE-01: the small raid squads are outside the cap base (design note 2.2).
+				if (q.Type is SquadCAType.Support or SquadCAType.RaidRoute)
 					continue;
 
 				var n = q.Units.Count;
