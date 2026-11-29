@@ -59,6 +59,23 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AStartOfAFormerAllyBecomesEligibleWhenTheRelationshipTurnsHostile()
+		{
+			// Terra FIX_STATIC 642f8cad: the module caches only the raw map starts and filters against the CURRENT friendly homes at every use.
+			var allStarts = new[] { (10, 10), (50, 10), (90, 10) };   // cached once, before the Backstab switch
+			var homesBefore = new[] { (10, 10), (50, 10) };            // own home and an ally
+			Assert.That(TeamWaveCA.EnemyStarts(allStarts, homesBefore), Is.EqualTo(new[] { (90, 10) }));
+
+			// Backstab: the ally at (50,10) is an enemy now, so it is no longer a friendly home; the same cached list yields its start.
+			var homesAfter = new[] { (10, 10) };
+			Assert.That(TeamWaveCA.EnemyStarts(allStarts, homesAfter), Is.EqualTo(new[] { (50, 10), (90, 10) }), "the former ally's start is eligible again");
+
+			// Only the enemy side left: a fallback that used to idle (no unvisited start) now has a target.
+			Assert.That(TeamWaveCA.EnemyStarts(new[] { (50, 10) }, homesBefore), Is.Empty);
+			Assert.That(TeamWaveCA.EnemyStarts(new[] { (50, 10) }, homesAfter), Has.Count.EqualTo(1));
+		}
+
+		[Test]
 		public void AStartTenCellsFromAHomeIsFriendlyAndElevenIsNot()
 		{
 			Assert.That(TeamWaveCA.EnemyStarts(new[] { (10, 0) }, new[] { (0, 0) }), Is.Empty, "exactly 10 cells: the same match as the retreat rally");

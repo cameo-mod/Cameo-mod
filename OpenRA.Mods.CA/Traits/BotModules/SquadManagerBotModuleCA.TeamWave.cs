@@ -26,7 +26,7 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		AblationLatch ablateTeamWaveTrigger;
 		AblationLatch ablateTeamWaveFallback;
-		List<CPos> teamWaveStarts;
+		List<(int X, int Y)> teamWaveAllStarts;
 		int teamWaveLogTick = -1000;
 
 		/// <summary>team_wave_trigger: the team ready test bars are the WAVE-MIN floor only.</summary>
@@ -35,10 +35,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>team_wave_fallback: a ready team push with no pickable target heads for the nearest likely-enemy map start.</summary>
 		internal bool TeamWaveFallbackOn => ArmyLaunchArbiterOn && Info.TeamWaveFallbackEnabled && !ablateTeamWaveFallback.Off(Player, AblationIds.TeamWaveFallback);
 
-		// The map starts of the other players' side, once: start positions are public map data (the lobby shows them), so this reads no enemy state.
-		List<CPos> TeamWaveEnemyStarts()
+		// Every map start, once: start positions are public map data (the lobby shows them), so this reads no enemy state. Only this raw list is cached.
+		List<(int X, int Y)> TeamWaveAllStarts()
 		{
-			var homes = World.Players.Where(p => p == Player || Player.IsAlliedWith(p)).Select(p => (p.HomeLocation.X, p.HomeLocation.Y)).ToList();
 			var starts = new List<(int X, int Y)>();
 			foreach (var d in World.Map.ActorDefinitions)
 			{
@@ -49,14 +48,23 @@ namespace OpenRA.Mods.CA.Traits
 				starts.Add((start.X, start.Y));
 			}
 
-			return TeamWaveCA.EnemyStarts(starts, homes).Select(s => new CPos(s.X, s.Y)).ToList();
+			return starts;
+		}
+
+		// The starts of the other players' side NOW: filtered at every use against the CURRENT own and allied homes, never cached. Backstab (BackstabGameMode) turns
+		// surviving allies into enemies mid-game; a filtered set cached before that would keep their starts excluded for good (Terra FIX_STATIC 642f8cad).
+		List<CPos> TeamWaveEnemyStarts()
+		{
+			teamWaveAllStarts ??= TeamWaveAllStarts();
+			var homes = World.Players.Where(p => p == Player || Player.IsAlliedWith(p)).Select(p => (p.HomeLocation.X, p.HomeLocation.Y)).ToList();
+			return TeamWaveCA.EnemyStarts(teamWaveAllStarts, homes).Select(s => new CPos(s.X, s.Y)).ToList();
 		}
 
 		bool TeamWaveFallbackTarget(int now, out WPos target, out uint actorId)
 		{
 			target = default;
 			actorId = 0;
-			teamWaveStarts ??= TeamWaveEnemyStarts();
+			var teamWaveStarts = TeamWaveEnemyStarts();
 			var sample = TeamLeadHuntSample();
 			var mobile = sample?.TraitOrDefault<Mobile>();
 			if (mobile == null || teamWaveStarts.Count == 0)
