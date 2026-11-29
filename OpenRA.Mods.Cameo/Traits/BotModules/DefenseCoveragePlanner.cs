@@ -125,6 +125,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly int LaneSweepKeep = 4;
 		public readonly int LaneSweepChanges = 16;
 
+		[Desc("DEF-PLACE-RETRY-01 (row def_place_retry): only choose among cells that also pass the base builder's reservation mask, and skip",
+			"a cell for a while after that mask refused it at the emission point. False = no mask filter, no memory.")]
+		public readonly bool PlaceRetryMemory = false;
+
+		[Desc("DEF-PLACE-RETRY-01 prior (learnable def_place.reject_base): ticks a cell is skipped after its first rejection; the time doubles",
+			"with every further rejection of the same cell.")]
+		public readonly int PlaceRejectBaseTicks = 250;
+
+		[Desc("DEF-PLACE-RETRY-01: cap of the skip time, and how long a cell must stay quiet before its rejections are forgotten.")]
+		public readonly int PlaceRejectMaxTicks = 6000;
+
 		public override object Create(ActorInitializer init) { return new DefenseCoveragePlanner(init.Self, this); }
 	}
 
@@ -161,6 +172,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				buildings.Add(a);
 				if (Info.LaneGates && GatesArmed)
 					GateDefenceAdded(a);
+				ConfirmPlaced(a); // DEF-PLACE-RETRY-01: a confirmed placement (no-op while the switch is off)
 			}
 		}
 
@@ -368,6 +380,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		CPos? IBotDefensePlacementAdvisor.ChooseDefenseCell(ActorInfo defense, bool antiAir, CPos baseCenter, Func<CPos, bool> canPlace)
 		{
+			canPlace = WithoutRejected(defense, canPlace); // DEF-PLACE-RETRY-01: the same delegate while the switch is off or nothing is rejected
 			var range = MaxRangeCells(defense);
 			if (range <= 0)
 				return null;

@@ -1486,6 +1486,12 @@ namespace OpenRA.Mods.CA.Traits
 				if (location != null && baseBuilder.PlacementMasked(currentBuilding.Item, location.Value))
 				{
 					AIUtils.BotDebug($"{player} {currentBuilding.Item} at {location.Value}: reserved by a refinery search at tick {world.WorldTick}");
+
+					// DEF-PLACE-RETRY-01: the authoritative refusal of the advised cell (only an advised defence reaches the call, and the
+					// advisor is looked up only here, on the rare refusal).
+					if (advisedDefense != null || demandAdvisedDefense)
+						DefencePlacementFeedback()?.AttemptMasked(queue.Actor.ActorID, currentBuilding.Item, location.Value);
+
 					location = null;
 				}
 
@@ -3697,6 +3703,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			var baseCenter = baseCenterOverride ?? baseBuilder.GetBaseCenterForActor(actorInfo);
 
+			// DEF-PLACE-RETRY-01 (row def_place_retry): the candidate cells of a tracking advisor also pass the reservation mask the emission
+			// point applies (REFSCAN F2), so it cannot choose a cell that is refused there. Not tracking = the mask is not asked.
+			var tracks = advisor is IBotDefensePlacementFeedback feedback && feedback.TracksAttempts;
+
 			// The advisor's candidate cells get the same spacing rule as findPos defenses.
 			var gap = BuildingGapRule.Resolve(player.PlayerActor.TraitsImplementing<IBotPlacementAdvisor>().FirstOrDefault(a => a.IsActive), true);
 			var ownBuildingBuffer = gap > 0 ? OwnBuildingBufferCells(gap) : null;
@@ -3704,7 +3714,15 @@ namespace OpenRA.Mods.CA.Traits
 			return advisor.ChooseDefenseCell(actorInfo, baseBuilder.Info.AntiAirTypes.Contains(actorInfo.Name), baseCenter,
 				cell => world.CanPlaceBuilding(cell, actorInfo, bi, null)
 					&& (!distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell))
-					&& (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)));
+					&& (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains))
+					&& (!tracks || !baseBuilder.PlacementMasked(actorInfo.Name, cell)));
+		}
+
+		// DEF-PLACE-RETRY-01: the active defence advisor as a feedback sink, or null when it does not track attempts (then nothing is called).
+		IBotDefensePlacementFeedback DefencePlacementFeedback()
+		{
+			var advisor = player.PlayerActor.TraitsImplementing<IBotDefensePlacementAdvisor>().FirstOrDefault(a => a.IsActive);
+			return advisor is IBotDefensePlacementFeedback feedback && feedback.TracksAttempts ? feedback : null;
 		}
 
 		// BP-2 (§19.15): every cell in the base annulus that already passes the checks findPos applies —
