@@ -2007,6 +2007,7 @@ namespace OpenRA.Mods.CA.Traits
 					void Reject()
 					{
 						skip.Add(name);
+						RollDropPick(queue.Info.Type, name);
 						if (fromFloor != null)
 							foreach (var observer in UnitObservers)
 								observer.UnitProductionSkipped(player, world.WorldTick, name, "combat_floor");
@@ -3112,9 +3113,9 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollPickLog(string queueType, List<ActorInfo> pool, double[] weights, int pick, bool first, int[] fractions, int[] biases, int[] counterPcts, double[] boosts)
 		{
-			// pick_id: every pick gets one (logged or not); the start row of the same type quotes it, so a pick with no start row is a dropped pick
+			// pick_id: every pick gets one (logged or not); the start row of the same type in the same queue quotes it. A refused pick is removed again (RollDropPick), so a pick with no start row is a refused pick.
 			var pickId = ++rollPickSeq;
-			rollPickIds[pool[pick].Name] = pickId;
+			rollPickIds[(queueType, pool[pick].Name)] = pickId;
 
 			if (!first && rollPickLogTick.TryGetValue(queueType, out var last) && world.WorldTick - last < 250)
 				return;
@@ -3164,14 +3165,23 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		int rollPickSeq;
-		readonly Dictionary<string, int> rollPickIds = new(StringComparer.Ordinal);
+		// P11 a3: keyed by queue type and unit name (a struct key, no allocation per pick). A pick leaves this map when it starts (RollStartLog) or is refused (RollDropPick, called from Reject).
+		readonly Dictionary<(string Queue, string Name), int> rollPickIds = new();
 
 		// ub_unit_start: the production order for a type was emitted (every start path ends in NotifyStarted); pick_id is the roll pick it came from (0 = not a roll pick).
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollStartLog(string name, string queueType)
 		{
-			rollPickIds.Remove(name, out var pickId);
+			rollPickIds.Remove((queueType, name), out var pickId);
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_unit_start,{name},{queueType},{pickId}");
+		}
+
+		// P11 a3: a roll pick that the batch refuses never starts, so its id leaves the map here (Reject, same fill iteration). Without this a later start of the same type in the same queue
+		// would quote the refused pick's id.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void RollDropPick(string queueType, string name)
+		{
+			rollPickIds.Remove((queueType, name));
 		}
 
 		Dictionary<string, int> GetUnitsToBuildForCategory(string queueCategory)
