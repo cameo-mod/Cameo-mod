@@ -17,6 +17,11 @@ namespace OpenRA.Mods.Cameo.Traits
 	// (one cell visit, one candidate, one flood step) and returns. Step(cap) runs at most cap units per world tick, so no tick
 	// exceeds the cap. The result is double-buffered: finish() builds the new topology only when every unit has run, and nothing
 	// is published before Done, so the caller keeps the live topology until the new one is complete.
+	// FINISH CONTRACT (Luna FIX on 038e4d74, Orchestrator ruling): every piece of work (each cell visit, scan candidate, flood step)
+	// is yielded by the units, one bounded MoveNext at a time. finish is only the publish: it hands over a draft the units already
+	// built, in O(1) (a field read or a reference swap). It must not iterate cells, scan, flood, or do work proportional to the map.
+	// Work that is still needed at the end is yielded as units instead. SlicedBuildTest pins that finish runs once, after the last
+	// unit, and that no unit runs after it.
 	internal sealed class SlicedBuild<T>
 	{
 		readonly IEnumerator work;

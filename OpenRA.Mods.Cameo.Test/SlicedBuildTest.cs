@@ -72,6 +72,31 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void FinishRunsOnceAfterTheLastUnitAndNoUnitRunsAfterIt()
+		{
+			// Finish contract pin (Luna FIX): finish is the O(1) publish, called once, after every unit has run.
+			var ran = new List<int>();
+			var finishes = 0;
+			var ranAtFinish = -1;
+			var build = new SlicedBuild<int>(Units(7, ran), () =>
+			{
+				finishes++;
+				ranAtFinish = ran.Count;
+				return 1;
+			});
+
+			while (!build.Done)
+				build.Step(3);
+
+			Assert.That(finishes, Is.EqualTo(1), "finish runs exactly once");
+			Assert.That(ranAtFinish, Is.EqualTo(7), "every unit has run before finish");
+
+			build.Step(3);
+			Assert.That(finishes, Is.EqualTo(1), "a step after Done does not call finish again");
+			Assert.That(ran.Count, Is.EqualTo(7), "and runs no unit");
+		}
+
+		[Test]
 		public void TheRowIsItsOwnAblationRow()
 		{
 			Assert.That(AblationIds.TacticalMapSpreadRecut, Is.EqualTo("tm_spread_recut"));
