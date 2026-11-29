@@ -1,4 +1,7 @@
 {
+  "OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.Aggression.cs": {
+    "aggression-ratio": 1
+  },
   "OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs": {
     "combat-veto-engage": 1,
     "combat-veto-flee": 1,
