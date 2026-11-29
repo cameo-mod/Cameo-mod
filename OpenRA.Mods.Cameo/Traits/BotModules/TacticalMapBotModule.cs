@@ -1291,8 +1291,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var up = widthH.GetValueOrDefault(c + new CVec(0, 1), int.MaxValue);
 				var dn = widthH.GetValueOrDefault(c + new CVec(0, -1), int.MaxValue);
-				if (w <= up && w <= dn && IsRealSeparator(c, new CVec(1, 0)))
-					centers.Add(c);
+				if (w <= up && w <= dn)
+				{
+					var verdict = new SeparatorVerdict();
+					foreach (var unit in SeparatorUnits(c, new CVec(1, 0), verdict))
+						yield return null;
+
+					if (verdict.Real)
+						centers.Add(c);
+				}
 
 				yield return null;
 			}
@@ -1302,8 +1309,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var l = widthV.GetValueOrDefault(c + new CVec(-1, 0), int.MaxValue);
 				var r = widthV.GetValueOrDefault(c + new CVec(1, 0), int.MaxValue);
-				if (w <= l && w <= r && IsRealSeparator(c, new CVec(0, 1)))
-					centers.Add(c);
+				if (w <= l && w <= r)
+				{
+					var verdict = new SeparatorVerdict();
+					foreach (var unit in SeparatorUnits(c, new CVec(0, 1), verdict))
+						yield return null;
+
+					if (verdict.Real)
+						centers.Add(c);
+				}
 
 				yield return null;
 			}
@@ -1354,7 +1368,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// True if blocking the narrow corridor through c (along step) separates two substantial regions — both
 		// perpendicular sides flood to at least MinPassageSideCells. Drops dead ends and non-separating gaps.
-		bool IsRealSeparator(CPos c, CVec step)
+		// TACMAP-SPIKE-01 S2 slice 2 (Luna FIX, Orchestrator ruling): the separator test as units. One unit builds the barrier, then each
+		// flood step visits one cell. Same verdict and the same short-circuit order as the synchronous test (side A, then side B).
+		IEnumerable SeparatorUnits(CPos c, CVec step, SeparatorVerdict verdict)
 		{
 			var perp = new CVec(step.Y, step.X);
 			var barrier = new HashSet<CPos> { c };
@@ -1374,36 +1390,88 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				barrier.Add(nn);
 			}
 
+			yield return null;
+
 			var min = Math.Max(1, Info.MinPassageSideCells);
-			return FloodAtLeast(c + perp, barrier, min) && FloodAtLeast(c - perp, barrier, min);
-		}
+			var sideA = new FloodProbe(c + perp, barrier, min, IsPassable, world.Map);
+			while (sideA.Step())
+				yield return null;
 
-		bool FloodAtLeast(CPos seed, HashSet<CPos> barrier, int min)
-		{
-			if (!world.Map.Contains(seed) || !IsPassable(seed) || barrier.Contains(seed))
-				return false;
-
-			var visited = new HashSet<CPos>(barrier) { seed };
-			var queue = new Queue<CPos>();
-			queue.Enqueue(seed);
-			var count = 0;
-			while (queue.Count > 0)
+			if (!sideA.Reached)
 			{
+				verdict.Real = false;
+				yield break;
+			}
+
+			var sideB = new FloodProbe(c - perp, barrier, min, IsPassable, world.Map);
+			while (sideB.Step())
+				yield return null;
+
+			verdict.Real = sideB.Reached;		}
+
+		// One side of the separator test, carried across units: Step visits at most one cell and reports whether the side reached min
+		// cells. The verdict is the synchronous flood's: a seed off the map, impassable or on the barrier never reaches.
+		sealed class FloodProbe
+		{
+			readonly Func<CPos, bool> passable;
+			readonly Map map;
+			readonly int min;
+			readonly HashSet<CPos> visited;
+			readonly Queue<CPos> queue = new();
+			int count;
+
+			public FloodProbe(CPos seed, HashSet<CPos> barrier, int min, Func<CPos, bool> passable, Map map)
+			{
+				this.min = min;
+				this.passable = passable;
+				this.map = map;
+				visited = new HashSet<CPos>(barrier) { seed };
+				if (!map.Contains(seed) || !passable(seed) || barrier.Contains(seed))
+					Done = true;
+				else
+					queue.Enqueue(seed);
+			}
+
+			public bool Done { get; private set; }
+
+			public bool Reached { get; private set; }
+
+			// Returns false once the verdict is known.
+			public bool Step()
+			{
+				if (Done)
+					return false;
+
+				if (queue.Count == 0)
+				{
+					Done = true;
+					return false;
+				}
+
 				var cell = queue.Dequeue();
 				if (++count >= min)
-					return true;
+				{
+					Reached = true;
+					Done = true;
+					return false;
+				}
 
 				foreach (var d in CVec.Directions)
 				{
 					var nx = cell + d;
-					if (!world.Map.Contains(nx) || !IsPassable(nx) || !visited.Add(nx))
+					if (!map.Contains(nx) || !passable(nx) || !visited.Add(nx))
 						continue;
 
 					queue.Enqueue(nx);
 				}
-			}
 
-			return false;
+				return true;
+			}
+		}
+
+		sealed class SeparatorVerdict
+		{
+			public bool Real;
 		}
 
 		// Finds cliff ramps directly and yields a point below and above each (clustered: one ramp = two points).
@@ -1424,7 +1492,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				if (visited.Add(start))
 				{
-					var (bottom, top) = RampEndpoints(Centroid(ConnectedComponent(start, rampCells, visited)));
+					var walk = new ComponentWalk(start, rampCells, visited);
+					while (walk.Step())
+						yield return null;
+
+					var (bottom, top) = RampEndpoints(Centroid(walk.Members));
 					if (bottom != null)
 						endpoints.Add(bottom.Value);
 					if (top != null)
@@ -1475,6 +1547,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var bridgeActors = world.ActorsWithTrait<Bridge>().ToList();
+			// One O(actors) reference copy, in its own unit, and no per-actor work until the loop below. Kept, not dropped (Orchestrator
+			// ruling 3): the engine's ts bridges (BRIDGE1, BRIDGE2, RAILBRDG1, RAILBRDG2) carry MapEditorData Categories Bridge with no
+			// Bridge trait, so the category pass is the only place they are seen. To be measured in the DEV perf game.
 			var allActors = world.Actors.ToList();
 			yield return null;
 
@@ -1513,9 +1588,54 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var start in bridgeCells)
 			{
 				if (visited.Add(start))
-					centers.Add(Centroid(ConnectedComponent(start, bridgeCells, visited)));
+				{
+					var walk = new ComponentWalk(start, bridgeCells, visited);
+					while (walk.Step())
+						yield return null;
+
+					centers.Add(Centroid(walk.Members));
+				}
 
 				yield return null;
+			}
+		}
+
+		// TACMAP-SPIKE-01 S2 slice 2 (Luna FIX): one 8-connected component, one member visited per Step. Same members, in the same order,
+		// as ConnectedComponent below, which stays for its existing callers.
+		internal sealed class ComponentWalk
+		{
+			readonly HashSet<CPos> cells;
+			readonly HashSet<CPos> visited;
+			readonly Queue<CPos> queue = new();
+
+			public ComponentWalk(CPos start, HashSet<CPos> cells, HashSet<CPos> visited)
+			{
+				this.cells = cells;
+				this.visited = visited;
+				Members.Add(start);
+				queue.Enqueue(start);
+			}
+
+			public List<CPos> Members { get; } = [];
+
+			// Visits one queued cell; returns false once the walk has no cells left to visit.
+			public bool Step()
+			{
+				if (queue.Count == 0)
+					return false;
+
+				var c = queue.Dequeue();
+				foreach (var d in CVec.Directions)
+				{
+					var n = c + d;
+					if (cells.Contains(n) && visited.Add(n))
+					{
+						Members.Add(n);
+						queue.Enqueue(n);
+					}
+				}
+
+				return queue.Count > 0;
 			}
 		}
 
