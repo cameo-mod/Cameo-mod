@@ -146,10 +146,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void IBotTick.BotTick(IBot bot)
 		{
 			// Nothing was ever asked (row team_pincer off, classic): no graph is built and no budget is touched.
-			if (tables == null || !Refresh())
+			if (tables == null)
 				return;
 
+			// The topology is gone (a new generation is being built): the seat must not keep a share of the budget it cannot use.
+			if (!Refresh())
+			{
+				Budget().SetPending(seat, false);
+				return;
+			}
+
 			Work();
+		}
+
+		protected override void TraitDisabled(Actor self)
+		{
+			if (tables == null)
+				return;
+
+			Budget().SetPending(seat, false);
+			tables = null;
 		}
 
 		void Work()
@@ -198,7 +214,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return cells;
 		}
 
-		CPos? IBotGateEntrances.StagingCell(CPos from, CPos entrance, int hops)
+		CPos? IBotGateEntrances.StagingCell(CPos from, CPos entrance, int hops, Func<CPos, bool> accept)
 		{
 			if (!Refresh())
 				return null;
@@ -209,7 +225,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (d.Enemy != null && !player.IsAlliedWith(d.Enemy))
 						remembered.Add(d);
 
-			return tables.StagingCell(topology.NearestRegionId(from), from, entrance, Math.Max(1, hops), Info.StagingSearchCells, topology.RegionIdAt, Hidden);
+			return tables.StagingCell(topology.NearestRegionId(from), from, entrance, Math.Max(1, hops), Info.StagingSearchCells, topology.RegionIdAt,
+				accept == null ? Hidden : c => Hidden(c) && accept(c));
 		}
 
 		// Passable for the topology's locomotor and beyond the range (plus the margin) of every enemy defence this bot remembers.

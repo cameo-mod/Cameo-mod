@@ -8,6 +8,7 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 
 namespace OpenRA.Mods.CA.Traits
@@ -30,8 +31,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// A staging cell for the entrance: <paramref name="hops"/> zones before it on the route from <paramref name="from"/>, outside the reach and
-		/// sight of every remembered enemy defence. Null = no legal hidden cell (note 03 D3 decides what the prong does then).
+		/// sight of every remembered enemy defence. <paramref name="accept"/> (may be null) is the caller's own test of a cell and runs INSIDE the
+		/// bounded search: a hidden cell the caller cannot use does not end it. Null = no cell passes (note 03 D3 decides what the prong does then).
 		/// </summary>
-		CPos? StagingCell(CPos from, CPos entrance, int hops);
+		CPos? StagingCell(CPos from, CPos entrance, int hops, Func<CPos, bool> accept);
 	}
 }

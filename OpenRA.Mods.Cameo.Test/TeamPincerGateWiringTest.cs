@@ -108,6 +108,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// West, one hop: the start zone, on the line from the entrance back to the caller's cell.
 			Assert.That(t.StagingCell(0, Home, West, 1, 64, c => c.Y < 20 ? 0 : 1, c => c.Y <= 15), Is.EqualTo(new CPos(10, 15)));
+			Assert.That(t.StagingCell(0, Home, West, 1, 64, c => c.Y < 20 ? 0 : 1, c => c != new CPos(10, 19)), Is.EqualTo(new CPos(10, 18)),
+				"the first cell is refused, the next one on the same line is taken (Sol FIX on cde68476)");
 			Assert.That(t.StagingCell(0, Home, West, 1, 64, c => c.Y < 20 ? 0 : 1, _ => false), Is.Null, "no hidden cell");
 			Assert.That(t.StagingCell(0, Home, West, 1, 3, c => c.Y < 20 ? 0 : 1, c => c.Y <= 15), Is.Null, "the search is bounded");
 			Assert.That(t.StagingCell(0, Home, West, 1, 64, _ => 3, _ => true), Is.Null, "a cell of another zone is not taken");
@@ -145,6 +147,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(wiring, Does.Contain(
 				"internal bool TeamPincerGateOn => TeamLeadPincerOn && Info.TeamPincerGateEnabled && !ablateTeamPincer.Off(Player, AblationIds.TeamPincer);"));
 			Assert.That(wiring.Split("if (!TeamPincerGateOn)\n\t\t\t\treturn").Length - 1, Is.EqualTo(2), "both entry points leave first when the row is off");
+			Assert.That(wiring, Does.Contain("if (gates.StagingCell(home, entrance, h, Usable) is { } cell)"), "the caller's tests run inside the bounded search");
+			Assert.That(wiring, Does.Contain("bool Usable(CPos c) => legal(c) && (c - targetCell).LengthSquared >= standOff * standOff && reachable(c)\n"
+				+ "\t\t\t\t&& (!found || TeamLeadCA.PincerSeparated(firstRally, map.CenterOfCell(c), Info.TeamLeadPincerMinSeparationCells));"));
+			Assert.That(wiring, Does.Contain("if (found && candidate.Travel > (long)first.Travel * (1000 + slack) / 1000)\n\t\t\t\t\tbreak;"),
+				"the slack starts at the first USABLE entrance");
 			Assert.That(wiring, Does.Contain("\"team_cluster.gate_eta_slack\""));
 			Assert.That(wiring, Does.Contain("\"team_cluster.stage_hops\""));
 			Assert.That(wiring, Does.Not.Contain("World.Actors"), "terrain and the provider only");
@@ -157,7 +164,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(lead, Does.Contain("TeamLeadPincerPlan(order, from, target, now);\n\t\t\tTeamPincerGatePrefetch(rally, target);"));
 
 			var module = Source("mods/Cameo/Traits/BotModules/GateEntrancesBotModule.cs");
-			Assert.That(module, Does.Contain("if (tables == null || !Refresh())\n\t\t\t\treturn;"), "no graph and no budget until the squad manager asks");
+			Assert.That(module, Does.Contain("if (tables == null)\n\t\t\t\treturn;\n\n\t\t\t// The topology is gone"), "no graph and no budget until the squad manager asks");
+			Assert.That(module, Does.Contain("if (!Refresh())\n\t\t\t{\n\t\t\t\tBudget().SetPending(seat, false);\n\t\t\t\treturn;\n\t\t\t}"), "no share without a topology");
+			Assert.That(module, Does.Contain("protected override void TraitDisabled(Actor self)\n\t\t{\n\t\t\tif (tables == null)\n\t\t\t\treturn;\n\n"
+				+ "\t\t\tBudget().SetPending(seat, false);\n\t\t\ttables = null;"), "a disabled module gives its share back at once");
+			Assert.That(module, Does.Contain("accept == null ? Hidden : c => Hidden(c) && accept(c)"));
 			Assert.That(module, Does.Contain("seat = player.InternalName + \"#entrances\";"), "its own seat at the lane budget");
 
 			var yaml = RepoFile("mods/cameo/ai/ai.yaml");

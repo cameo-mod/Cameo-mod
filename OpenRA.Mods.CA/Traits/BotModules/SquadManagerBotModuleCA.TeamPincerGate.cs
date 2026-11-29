@@ -65,9 +65,10 @@ namespace OpenRA.Mods.CA.Traits
 				gates.TravelCells(start, entrance);
 		}
 
-		// Two staging cells before two entrances of the target: the nearest reachable entrance by gate travel, and one more whose travel is within the
-		// learned slack of it. Each cell must be legal and reachable for the sample's locomotor (the callers' own checks), at least the stand-off from the
-		// target, and the two must be apart. Order of trial: travel, then cell (X, Y): a total order. False = the caller plans the old fan.
+		// Two staging cells before two entrances of the target: the nearest entrance by gate travel that HAS a usable staging cell, and one more whose
+		// travel is within the learned slack of that one. A cell is usable when it is legal and reachable for the sample's locomotor (the callers' own
+		// checks), at least the stand-off from the target and, for the second arm, apart from the first: all of it is tested inside the provider's
+		// bounded search, so one refused cell does not lose the zone. Order of trial: travel, then cell (X, Y): a total order. False = the old fan.
 		bool TeamPincerGateStaging(CPos home, WPos target, Func<CPos, bool> legal, Func<CPos, bool> reachable, int standOff, out WPos rally0, out WPos rally1,
 			out string detail)
 		{
@@ -110,26 +111,26 @@ namespace OpenRA.Mods.CA.Traits
 
 			var slack = RefineryLearn.Resolve(pincerGateKnobs, "team_cluster.gate_eta_slack", Info.TeamPincerGateSlackPermille, 10, 1000);
 			var hops = RefineryLearn.Resolve(pincerGateKnobs, "team_cluster.stage_hops", Info.TeamPincerStageHops, 1, 3);
-			var limit = (long)pincerGateOrder[0].Travel * (1000 + slack) / 1000;
+			var found = false;
+			var firstRally = default(WPos);
+			bool Usable(CPos c) => legal(c) && (c - targetCell).LengthSquared >= standOff * standOff && reachable(c)
+				&& (!found || TeamLeadCA.PincerSeparated(firstRally, map.CenterOfCell(c), Info.TeamLeadPincerMinSeparationCells));
 
 			CPos? Stage(CPos entrance)
 			{
-				// The learned distance first; one zone farther back when no hidden cell is found there.
+				// The learned distance first; one zone farther back when no usable cell is found there.
 				for (var h = hops; h <= Math.Min(hops + 1, 3); h++)
-				{
-					var cell = gates.StagingCell(home, entrance, h);
-					if (cell.HasValue && legal(cell.Value) && (cell.Value - targetCell).LengthSquared >= standOff * standOff && reachable(cell.Value))
+					if (gates.StagingCell(home, entrance, h, Usable) is { } cell)
 						return cell;
-				}
 
 				return null;
 			}
 
-			var found = 0;
 			var first = default((int Travel, CPos Entrance));
 			foreach (var candidate in pincerGateOrder)
 			{
-				if (candidate.Travel > limit)
+				// The slack is measured from the first entrance that can be USED: a nearer one without a staging cell does not narrow the choice.
+				if (found && candidate.Travel > (long)first.Travel * (1000 + slack) / 1000)
 					break;
 
 				var cell = Stage(candidate.Entrance);
@@ -137,16 +138,13 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var at = map.CenterOfCell(cell.Value);
-				if (found == 0)
+				if (!found)
 				{
-					rally0 = at;
+					rally0 = firstRally = at;
 					first = candidate;
-					found = 1;
+					found = true;
 					continue;
 				}
-
-				if (!TeamLeadCA.PincerSeparated(rally0, at, Info.TeamLeadPincerMinSeparationCells))
-					continue;
 
 				rally1 = at;
 				detail = "gates=" + first.Entrance + "/" + candidate.Entrance + " travel=" + first.Travel + "/" + candidate.Travel + " of=" + pincerGateOrder.Count;
