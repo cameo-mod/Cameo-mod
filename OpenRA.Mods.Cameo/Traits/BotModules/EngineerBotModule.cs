@@ -772,16 +772,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (target == null || !Read(target, out _) || job.Job != EngineerJob.Capture)
 				return false;
 
-			var remaining = RemainingExposure(job.Route, a.Location, target.Location, Info.ApproachCells, c => Danger(a, c));
+			var cell = ObservedCellOf(target); // FOG-REMEMBER-FIX-02: no usable record = keep the route; the next interval re-checks (no live read)
+			if (cell == null)
+				return false;
+
+			var remaining = RemainingExposure(job.Route, a.Location, cell.Value, Info.ApproachCells, c => Danger(a, c));
 			if (remaining <= Info.MaxExposedRouteCells)
 				return false;
 
 			var fresh = SafeRoute(a, target, "recheck");
 			if (fresh == null && RouteRefused)
 				return false; // a budget refusal is not "exposed": keep the route and re-check at the next interval
-			if (fresh != null && ExposedCells(fresh.Select(c => (c, Danger(a, c))), target.Location, Info.ApproachCells) <= Info.MaxExposedRouteCells)
+			if (fresh != null && ExposedCells(fresh.Select(c => (c, Danger(a, c))), cell.Value, Info.ApproachCells) <= Info.MaxExposedRouteCells)
 			{
-				var waypoints = Waypoints(fresh, Info.RouteWaypointSpacing, Info.ApproachCells, target.Location);
+				var waypoints = Waypoints(fresh, Info.RouteWaypointSpacing, Info.ApproachCells, cell.Value);
 				for (var i = 0; i < waypoints.Count; i++)
 					bot.QueueOrder(new Order("Move", a, Target.FromCell(world, waypoints[i]), i > 0));
 
@@ -920,6 +924,33 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return fa != null && RememberedUsable(fa) ? fa.CenterPosition : null;
 		}
 
+		// FOG-REMEMBER-FIX-02: what the route, exposure and rank reads may use of a capture target. Seen (or row off): the live actor, as before. Unseen with the row on:
+		// its frozen record only. No usable record = null: the caller fails closed and never reads the unseen actor live.
+		(WPos Origin, CPos Cell, int Sell)? ObservedTargetOf(Actor target)
+		{
+			if (!RememberOn || target.CanBeViewedByPlayer(player))
+				return (target.CenterPosition, target.Location, target.GetSellValue());
+
+			var fa = player.FrozenActorLayer?.FromID(target.ActorID);
+			if (fa == null || !RememberedUsable(fa))
+				return null;
+
+			return (fa.CenterPosition, world.Map.CellContaining(fa.CenterPosition), SellValueOf(fa.Info));
+		}
+
+		// The cell a route, exposure or path reads for the target. Row off = the live cell, verbatim. Null = no usable record (fail closed).
+		CPos? ObservedCellOf(Actor target) => !RememberOn ? target.Location : ObservedTargetOf(target)?.Cell;
+
+		// GetSellValue's rule, read from a record's Info (the value depends only on Info).
+		static int SellValueOf(ActorInfo i)
+		{
+			var csv = i.TraitInfoOrDefault<CustomSellValueInfo>();
+			if (csv != null)
+				return csv.Value;
+
+			return i.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+		}
+
 		// A record whose real actor is alive and in view is counted by the live pass; the rest are remembered.
 		bool ViewedNow(FrozenActor fa) => fa.Actor is { } a && a.CanBeViewedByPlayer(player);
 
@@ -1003,10 +1034,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return (int)Math.Min(sum, 1 << 20);
 		}
 
+		// FOG-REMEMBER-FIX-02: the rank reads only observed data (order, distance and value from ObservedTargetOf). A candidate with no usable record is dropped: fail closed.
+		List<Actor> RankObserved(Actor capturer, IEnumerable<Actor> candidates, int tries)
+		{
+			return candidates
+				.Select(t => (Target: t, Seen: ObservedTargetOf(t)))
+				.Where(x => x.Seen != null)
+				.OrderBy(x => (x.Seen.Value.Origin - capturer.CenterPosition).LengthSquared)
+				.Take(tries * 2)
+				.Select(x =>
+				{
+					var cell = x.Seen.Value.Cell;
+					var route = SafeRoute(capturer, x.Target, "rank");
+					var exposed = route == null ? int.MaxValue / 2 : ExposedCells(route.Select(c => (c, Danger(capturer, c))), cell, Info.ApproachCells);
+					return (Target: x.Target, Score: RankScore(x.Seen.Value.Sell, (cell - capturer.Location).Length, exposed, Info.ExposureWeight));
+				})
+				.OrderByDescending(x => x.Score)
+				.Take(tries)
+				.Select(x => x.Target)
+				.ToList();
+		}
+
 		/// <summary>Orders the try-candidates by RankScore over the nearest CaptureTargetTries x 2 (the rest are dropped).</summary>
 		List<Actor> RankBySafety(Actor capturer, IEnumerable<Actor> candidates)
 		{
 			var tries = Math.Max(1, Info.CaptureTargetTries);
+			if (RememberOn)
+				return RankObserved(capturer, candidates, tries);
+
 			return candidates.OrderBy(t => (t.CenterPosition - capturer.CenterPosition).LengthSquared)
 				.Take(tries * 2)
 				.Select(t =>
@@ -1646,11 +1701,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.MaxExposedRouteCells < 0)
 				return SafePath(capturer, target).Type != TargetType.Invalid;
 
+			var cell = ObservedCellOf(target); // FOG-REMEMBER-FIX-02: no usable record = no route (fail closed)
+			if (cell == null)
+				return false;
+
 			var route = SafeRoute(capturer, target, "gate");
 			if (route == null)
 				return false;
 
-			var exposed = ExposedCells(route.Select(c => (c, Danger(capturer, c))), target.Location, Info.ApproachCells);
+			var exposed = ExposedCells(route.Select(c => (c, Danger(capturer, c))), cell.Value, Info.ApproachCells);
 			if (exposed > Info.MaxExposedRouteCells)
 			{
 				UnsafeRoutes++;
@@ -1660,7 +1719,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 			}
 
-			waypoints = Waypoints(route, Info.RouteWaypointSpacing, Info.ApproachCells, target.Location);
+			waypoints = Waypoints(route, Info.RouteWaypointSpacing, Info.ApproachCells, cell.Value);
 			fullRoute = route;
 			return true;
 		}
@@ -1727,7 +1786,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			RouteRefused = false;
 			var mobile = capturer.TraitOrDefault<Mobile>();
-			if (mobile == null || !mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, capturer.Location, target.Location))
+			var targetCell = ObservedCellOf(target); // FOG-REMEMBER-FIX-02: an unseen target is read through its record only
+			if (mobile == null || targetCell == null || !mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, capturer.Location, targetCell.Value))
 				return null;
 
 			// ENG-ROUTE-01: at most SafeRouteCallsPerTick searches per world tick across the ranking, the recheck and the route gate; a deferred one is unsafe for this visit.
@@ -1766,7 +1826,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				routeOverrunUntil.Remove(pair);
 			}
 
-			var footprint = target.OccupiesSpace?.OccupiedCells().Select(c => c.Cell).ToHashSet() ?? [target.Location];
+			// FOG-REMEMBER-FIX-02: an unseen target's footprint is its observed cell (a record's Footprint is in projected units, not cells).
+			var footprint = RememberOn && !target.CanBeViewedByPlayer(player)
+				? new HashSet<CPos> { targetCell.Value }
+				: (target.OccupiesSpace?.OccupiedCells().Select(c => c.Cell).ToHashSet() ?? [target.Location]);
 			var ring = new HashSet<CPos>();
 			foreach (var c in footprint)
 				for (var dx = -1; dx <= 1; dx++)
@@ -1841,7 +1904,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return Target.Invalid;
 
 			var locomotor = mobile.Locomotor;
-			if (!mobile.PathFinder.PathExistsForLocomotor(locomotor, capturer.Location, target.Location))
+			var targetCell = ObservedCellOf(target); // FOG-REMEMBER-FIX-02: the default route reads an unseen target through its record only
+			if (targetCell == null || !mobile.PathFinder.PathExistsForLocomotor(locomotor, capturer.Location, targetCell.Value))
 				return Target.Invalid;
 
 			var remembered = RememberOn; // FOG-REMEMBER-FIX-01: one read of the row for the whole search
