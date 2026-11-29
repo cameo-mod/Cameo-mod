@@ -34,12 +34,15 @@ namespace OpenRA.Mods.Cameo.Traits
 			"False = the module starts no plugs (ablation row pq_addon_service).")]
 		public readonly bool AddonService = true;
 
-		[Desc("ZERG-SPAM-01 INTERIM DEV knob, NOT learned (follow-up ZERG-LEARN-01: learn it, prior 25, clamp [24, 1500], 4-value rule). After a plug order is silently refused (no queue item appears), wait this many ticks before retrying.",
+		[Desc("ZERG-LEARN-01: the prior of the learned retry backoff (knob zerg.plug_backoff.ticks, clamp [24, 1500]; ablation zerg_plug_backoff_learn off = this prior). After a plug order is silently refused (no queue item appears), wait this many ticks before retrying.",
 			"Doubles with each consecutive refusal, up to RetryBackoffCapTicks.")]
 		public readonly int RetryBackoffTicks = 25;
 
-		[Desc("ZERG-SPAM-01 INTERIM DEV knob, NOT learned (ZERG-LEARN-01): cap for the refusal retry backoff, in ticks.")]
+		[Desc("ZERG-LEARN-01: the prior of the learned cap for the refusal retry backoff, in ticks (knob zerg.plug_backoff.cap, clamp [24, 1500]).")]
 		public readonly int RetryBackoffCapTicks = 1500;
+
+		[Desc("ZERG-LEARN-01: the prior of the learned settle window (knob zerg.plug_backoff.settle, clamp [24, 1500]): ticks after an order before a silent refusal is judged.")]
+		public readonly int SettleTicks = 24;
 
 		public override object Create(ActorInitializer init) { return new PlugSpawnerBotModuleCA(init.Self, this); }
 	}
@@ -47,9 +50,10 @@ namespace OpenRA.Mods.Cameo.Traits
 	public class PlugSpawnerBotModuleCA : ConditionalTrait<PlugSpawnerBotModuleCAInfo>, IBotTick, INotifyCreated
 	{
 		readonly World world;
-		readonly PlugOrderGate orderGate; // ZERG-SPAM-01: one outstanding order per plug, backoff after a silent refusal
+		PlugOrderGate orderGate; // ZERG-SPAM-01: one outstanding order per plug, backoff after a silent refusal
 		TechTree techTree;
-		AblationLatch ablateAddonService; // UPGRADE-QUEUE-02 ABLATE hook (DEV-only provider; absent in release = always on)
+		AblationLatch ablateAddonService;
+		AblationLatch ablateZergLearn; // ZERG-LEARN-01 row: off = the Info priors, no learned read // UPGRADE-QUEUE-02 ABLATE hook (DEV-only provider; absent in release = always on)
 
 		// plugActor -> (plug type, host name set, prerequisites, actor info)
 		readonly Dictionary<string, (string Type, HashSet<string> Hosts, string[] Prerequisites, ActorInfo Info)> plugs = new();
@@ -60,12 +64,19 @@ namespace OpenRA.Mods.Cameo.Traits
 			: base(info)
 		{
 			world = self.World;
-			orderGate = new PlugOrderGate(info.RetryBackoffTicks, info.RetryBackoffCapTicks);
+			orderGate = new PlugOrderGate(info.RetryBackoffTicks, info.RetryBackoffCapTicks, info.SettleTicks);
 		}
 
 		protected override void Created(Actor self)
 		{
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
+
+			// ZERG-LEARN-01: the retry backoff, cap and settle window come from the learned knobs; the Info values are the priors.
+			var learned = ablateZergLearn.Off(self.Owner, AblationIds.ZergPlugBackoffLearn)
+				? null
+				: self.Owner.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			var (backoff, cap, settle) = ResolveLearnedTicks(learned, Info);
+			orderGate = new PlugOrderGate(backoff, cap, settle);
 
 			foreach (var kv in Info.Plugs)
 			{
@@ -143,6 +154,25 @@ namespace OpenRA.Mods.Cameo.Traits
 				bot.QueueOrder(Order.StartProduction(queue.Actor, plugActor, 1));
 				orderGate.Issued(plugActor, world.WorldTick);
 			}
+		}
+
+		// ZERG-LEARN-01: the learned retry backoff, cap and settle window (ticks). Each is the prior when there is no learned value
+		// (or the ablation row is off), clamped to [LearnMin, LearnMax]. The gate keeps the cap at or above the backoff.
+		internal const int LearnMin = 24;
+		internal const int LearnMax = 1500;
+
+		internal static class ZergLearnKnobs
+		{
+			internal const string Backoff = "zerg.plug_backoff.ticks";
+			internal const string Cap = "zerg.plug_backoff.cap";
+			internal const string Settle = "zerg.plug_backoff.settle";
+		}
+
+		internal static (int Backoff, int Cap, int Settle) ResolveLearnedTicks(IBotLearnedKnobs knobs, PlugSpawnerBotModuleCAInfo info)
+		{
+			return (RefineryLearn.Resolve(knobs, ZergLearnKnobs.Backoff, info.RetryBackoffTicks, LearnMin, LearnMax),
+				RefineryLearn.Resolve(knobs, ZergLearnKnobs.Cap, info.RetryBackoffCapTicks, LearnMin, LearnMax),
+				RefineryLearn.Resolve(knobs, ZergLearnKnobs.Settle, info.SettleTicks, LearnMin, LearnMax));
 		}
 
 		// The first owner queue that can currently produce the plug, else null. Pure seam

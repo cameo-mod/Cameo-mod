@@ -40,12 +40,15 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		readonly int backoffTicks;
 		readonly int backoffCapTicks;
+		readonly int settleTicks;
 		readonly Dictionary<string, Slot> slots = new();
 
-		public PlugOrderGate(int backoffTicks, int backoffCapTicks)
+		public PlugOrderGate(int backoffTicks, int backoffCapTicks, int settleTicks = SettleTicks)
 		{
 			this.backoffTicks = Math.Max(1, backoffTicks);
 			this.backoffCapTicks = Math.Max(this.backoffTicks, backoffCapTicks);
+			// ZERG-LEARN-01: the settle window is learned too (prior SettleTicks); at least one tick.
+			this.settleTicks = Math.Max(1, settleTicks);
 		}
 
 		// Call once per bot tick per plug with the live pending flag. True = the caller may issue an order now.
@@ -60,7 +63,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				if (slot.Seen && !pending)
 					Finish(slot, tick, refused: false); // accepted, then left the queue: done or evicted
-				else if (!slot.Seen && tick >= slot.IssuedTick + SettleTicks)
+				else if (!slot.Seen && tick >= slot.IssuedTick + settleTicks)
 					Finish(slot, tick, refused: true); // never reached a queue within the settle window: refused
 				else
 					return false; // outstanding
