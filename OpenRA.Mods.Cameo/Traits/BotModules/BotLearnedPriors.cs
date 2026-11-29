@@ -123,7 +123,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var priorsPath = LearnedYaml.ExistingPath(fs, Info.PriorsFile);
 			if (priorsPath == null)
 			{
+#if CAMEO_DEV_LOGGING
 				Log.Write("debug", $"AI {player.InternalName}: LEARNED priors: no priors ({Info.PriorsFile} missing), everything neutral");
+#endif
 				return;
 			}
 
