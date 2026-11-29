@@ -89,7 +89,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var outcome = Run(live, footprint, new[] { 2 }, _ => { });
 
 			Assert.That(outcome.Ready, Is.True, "TopologyReady after the fill completes");
-			Assert.That(outcome.Ticks, Is.EqualTo(Count / Unit + 1), "one tick of setup, then the slices: 12 cells in slices of 3 = 4 ticks, plus the first tick's setup");
+			// Tick 1 = setup (footprint snapshot) + the first slice of 3 cells. Ticks 2-4 = the remaining slices of 3 (cells 3..11).
+			// Tick 5 = the cursor's closing MoveNext (returns false, visits nothing); Done is set only there, so completion costs one extra tick.
+			Assert.That(outcome.Ticks, Is.EqualTo(Count / Unit + 1), "12 cells in slices of 3 = 4 visiting ticks (setup shares tick 1), plus 1 closing tick where the cursor reports Done");
 			Assert.That(outcome.MaxVisitsInATick, Is.LessThanOrEqualTo(Unit + footprint.Length), "every visit in a tick is counted, setup included");
 			Assert.That(outcome.Restarts, Is.Zero);
 			Assert.That(outcome.Published, Is.EqualTo(live));
