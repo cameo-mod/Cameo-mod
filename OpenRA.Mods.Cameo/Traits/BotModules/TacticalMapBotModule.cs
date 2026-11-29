@@ -349,7 +349,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// TACMAP-SPIKE-01 S1 (SpreadBuild): the fill in progress, one owner per world+locomotor, the per-tick bound and the prefilled flag.
 		static readonly ConditionalWeakTable<World, Dictionary<string, TacticalMapBotModule>> SpreadOwners = [];
-		TopologyPassabilityCursor spreadFill;
+		SpreadFillRun spreadFill;
+		// Luna FIX (a): the bridge cells of the last successful build. A spread fill guards its snapshot against changes to these; until a
+		// build has recorded them (the first build) the fill is not used and the build stays synchronous.
+		bool watchKnown;
+		CPos[] watchLastBuilt = [];
 		Dictionary<string, TacticalMapBotModule> spreadOwners;
 		int spreadTick = -1;
 		bool passabilityPrefilled;
@@ -442,7 +446,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				RebuildSharedOnBridgeChange("bridge-signature-change");
 		}
 
-		int CurrentBridgeSignature()
+		int CurrentBridgeSignature() => FoldBridgeSignature(bridgeWatchCells);
+
+		int FoldBridgeSignature(IReadOnlyList<CPos> cells)
 		{
 			// A fold over each watched cell, not "are they all passable". As a boolean this could only ever
 			// report the FIRST change: once one bridge was down it read false and stayed false, so a second
@@ -452,7 +458,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// destroyed or repaired is seen. Only a handful of cells, and bridgeWatchCells is filled in
 			// scan order, so the same map state always folds to the same number everywhere.
 			var signature = 17;
-			foreach (var cell in bridgeWatchCells)
+			foreach (var cell in cells)
 			{
 				var passable = locomotor != null && world.Map.Contains(cell)
 					&& locomotor.MovementCostForCell(cell) != short.MaxValue;
@@ -592,6 +598,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			chokepoints.AddRange(sh.Chokepoints);
 			bridgeWatchCells.Clear();
 			bridgeWatchCells.AddRange(sh.BridgeWatchCells);
+			watchLastBuilt = bridgeWatchCells.ToArray();
+			watchKnown = true;
 			regions.Clear();
 			regions.AddRange(sh.Regions);
 			regionGateCorridors.Clear();
@@ -689,6 +697,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			spreadTick = world.WorldTick;
+				if (spreadFill == null && !watchKnown)
+					return BuildOwnTopologyWithTiming("initial"); // first build: no watched bridge cells yet, so the synchronous path (as master)
 			var key = locomotor.Info.Name;
 			if (spreadFill == null)
 			{
@@ -702,13 +712,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				spreadOwners[key] = this;
 				passability = new CellLayer<bool>(world.Map);
-				spreadFill = new TopologyPassabilityCursor(world.Map.AllCells.ToList(), c => locomotor.MovementCostForCell(c) != short.MaxValue);
+				spreadFill = new SpreadFillRun(new TopologyPassabilityCursor(world.Map.AllCells.ToList(), c => locomotor.MovementCostForCell(c) != short.MaxValue),
+						() => FoldBridgeSignature(watchLastBuilt));
 			}
 
 #if CAMEO_DEV_LOGGING
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
-			var visited = spreadFill.Step(Info.SpreadCellsPerTick, (c, p) => passability[c] = p);
+			var result = spreadFill.Advance(Info.SpreadCellsPerTick, (c, p) => passability[c] = p);
+			var visited = spreadFill.Visited;
+			if (result == SpreadFillRun.StepResult.Restart)
+			{
+				// Luna FIX (a): a bridge changed mid-fill, so the partial snapshot is not valid. Drop it; the next call starts a fresh fill.
+				spreadFill = null;
+				spreadOwners.Remove(key);
+				return false;
+			}
 #if CAMEO_DEV_LOGGING
 			CAAIUtils.BotDebug("[TACTICAL-MAP-SPREAD] player={0} locomotor={1} visited={2} of {3} cells, slice {4:0.000} ms",
 				player.ClientIndex, key, visited, spreadFill.Total, (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
@@ -835,6 +854,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// the way a bridge falling does. Cameo has no destroyable-cliff trait, so only bridge cells are
 			// watched — if one is ever added, extend the watch here rather than adding a second mechanism.
 			lastBridgeSignature = CurrentBridgeSignature();
+				watchLastBuilt = bridgeWatchCells.ToArray();
+				watchKnown = true;
 
 			BuildRegions(domainNodeCount);
 			return true;

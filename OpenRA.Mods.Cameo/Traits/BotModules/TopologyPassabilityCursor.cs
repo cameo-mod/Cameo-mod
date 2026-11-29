@@ -48,4 +48,38 @@ namespace OpenRA.Mods.Cameo.Traits
 			return cursor - start;
 		}
 	}
+
+	// TACMAP-SPIKE-01 S1, Luna FIX (a) / Orchestrator ruling (a): a fill is valid only while the bridge signature it started with still
+	// holds. Every step re-reads the signature BEFORE it visits cells; a change means the partial snapshot mixes states, so the run is
+	// discarded (Restart) and the caller starts a fresh fill. Watched cells are the ones the last successful build recorded.
+	internal sealed class SpreadFillRun
+	{
+		public enum StepResult { Advanced, Done, Restart }
+
+		readonly TopologyPassabilityCursor cursor;
+		readonly Func<int> signature;
+		readonly int startSignature;
+
+		public SpreadFillRun(TopologyPassabilityCursor cursor, Func<int> signature)
+		{
+			this.cursor = cursor ?? throw new ArgumentNullException(nameof(cursor));
+			this.signature = signature ?? throw new ArgumentNullException(nameof(signature));
+			startSignature = this.signature();
+		}
+
+		public bool Done => cursor.Done;
+
+		public int Visited => cursor.Visited;
+
+		public int Total => cursor.Total;
+
+		public StepResult Advance(int unitCells, Action<CPos, bool> sink)
+		{
+			if (signature() != startSignature)
+				return StepResult.Restart;
+
+			cursor.Step(unitCells, sink);
+			return cursor.Done ? StepResult.Done : StepResult.Advanced;
+		}
+	}
 }
