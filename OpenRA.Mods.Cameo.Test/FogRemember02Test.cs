@@ -21,7 +21,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
-		static string Engineer() => Source("OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.cs");
+		static string Engineer() => Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
 
 		static string Between(string text, string from, string to)
 		{
