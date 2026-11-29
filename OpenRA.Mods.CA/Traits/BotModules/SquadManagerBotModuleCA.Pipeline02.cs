@@ -517,6 +517,14 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var order = TeamLeadOpenOrder();
+			// TEAM-CLUSTER-01 (row tc_need_cap): the seat already holds its allotted part in the order; this squad goes back to the pool and stays home.
+			if (order != null && NeedCapRoom(order) == 0)
+			{
+				DiagnosticSquadEvent(s, "team_hold", "need_cap");
+				DismissSquad(s);
+				return true;
+			}
+
 			if (order != null && (!order.Pushed || ArmyWaveMinGroup(s.Units.Count, SquadValueOf(s))))
 			{
 				DiagnosticSquadEvent(s, "team_join", reason: (teamLeadIsLeader ? "leader" : "follower") + " phase=" + order.Phase);
