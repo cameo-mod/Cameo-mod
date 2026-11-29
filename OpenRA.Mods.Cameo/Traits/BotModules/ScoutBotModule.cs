@@ -78,6 +78,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"original pick, bit-identical.")]
 		public readonly bool ScoutFrontierEnabled = false;
 
+		[Desc("CR-019 (ablation row scout_request_enabled_builder): a scout request takes an enabled production module only.",
+			"Off = the first builder with no outstanding request, even one whose trait is disabled (the original pick).")]
+		public readonly bool RequestEnabledBuilder = false;
+
 		[Desc("RM-01: permille of the reach gain added to a region's base value.")]
 		public readonly int FrontierWeightPermille = 500;
 
@@ -350,6 +354,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return cooldown.Ready(tick);
 		}
 
+		// CR-019: an enabled producer when the row is on; off = the original first builder with no outstanding request.
+		public static bool RequestBuilderEligible(bool enabledOnly, bool enabled, int requestedCount) => (!enabledOnly || enabled) && requestedCount == 0;
+
 		bool RequestScout(IBot bot)
 		{
 			if (unitBuilders == null || unitBuilders.Length == 0)
@@ -357,7 +364,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			foreach (var name in Info.ScoutUnitTypes.OrderBy(n => n, StringComparer.Ordinal))
 			{
-				var builder = unitBuilders.FirstOrDefault(b => b.RequestedProductionCount(bot, name) == 0);
+				var builder = unitBuilders.FirstOrDefault(b => RequestBuilderEligible(RequestEnabledBuilderOn, b.IsTraitEnabled(), b.RequestedProductionCount(bot, name)));
 				if (builder == null)
 					continue;
 
@@ -415,6 +422,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// headings and RevealsShroud range). No enemy actor, player trait, WinState or order stream is read here.
 		AblationLatch ablateScoutFrontier;
 		bool ScoutFrontierOn => Info.ScoutFrontierEnabled && !ablateScoutFrontier.Off(player, AblationIds.ScoutFrontier);
+
+		AblationLatch ablateRequestEnabledBuilder;
+		bool RequestEnabledBuilderOn => Info.RequestEnabledBuilder && !ablateRequestEnabledBuilder.Off(player, AblationIds.ScoutRequestEnabledBuilder);
 
 		readonly ScoutFrontierGain frontier = new();
 		readonly ScoutFrontierMemory frontierMemory = new();
