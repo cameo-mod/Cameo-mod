@@ -40,6 +40,7 @@
 #endregion
 
 using System;
+using System.Collections;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
@@ -835,13 +836,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// themselves. A single bridge therefore produced three markers (B in the middle, P at each
 			// approach), which then crowded out other approaches in the donor's top-N hotspot query.
 			// Discrete features first, passages last, so ChokepointMergeRadius actually does its job.
-			foreach (var center in ScanBridgeCenters())
+			var bridgeCenters = new List<CPos>();
+				Drain(ScanBridgeCentersUnits(bridgeCenters));
+				foreach (var center in bridgeCenters)
 				Add(center, ZoneChokepointType.Bridge);
 
-			foreach (var endpoint in ScanRampEndpoints())
+			var rampEndpoints = new List<CPos>();
+				Drain(ScanRampEndpointsUnits(rampEndpoints));
+				foreach (var endpoint in rampEndpoints)
 				Add(endpoint, ZoneChokepointType.Ramp);
 
-			foreach (var center in ScanPassageCenters())
+			var passageCenters = new List<CPos>();
+				Drain(ScanPassageCentersUnits(passageCenters));
+				foreach (var center in passageCenters)
 				Add(center, ZoneChokepointType.Passage);
 
 			chokepoints.AddRange(byCell.Values);
@@ -1255,7 +1262,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Directly scans the terrain for narrow separating passages: the narrowest cell of each bounded, thick-
 		// shouldered through-corridor whose two sides are both substantial (not a dead end). One cell per local
 		// minimum; near-duplicates are merged by the caller.
-		IEnumerable<CPos> ScanPassageCenters()
+		// TACMAP-SPIKE-01 S2 slice 2: the scan as resumable units. Each yield ends one bounded unit (one cell's width probe, or one
+		// candidate's separator test). Results go to the caller's list in the same order as the synchronous scan.
+		IEnumerable ScanPassageCentersUnits(List<CPos> centers)
 		{
 			var maxWidth = Math.Max(1, Info.MaxPassageWidth);
 			var widthH = new Dictionary<CPos, int>();
@@ -1263,19 +1272,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			foreach (var c in world.Map.AllCells)
 			{
-				if (!IsPassable(c))
-					continue;
+				if (IsPassable(c))
+				{
+					var wh = CorridorWidth(c, new CVec(1, 0), maxWidth);
+					if (wh <= maxWidth)
+						widthH[c] = wh;
 
-				var wh = CorridorWidth(c, new CVec(1, 0), maxWidth);
-				if (wh <= maxWidth)
-					widthH[c] = wh;
+					var wv = CorridorWidth(c, new CVec(0, 1), maxWidth);
+					if (wv <= maxWidth)
+						widthV[c] = wv;
+				}
 
-				var wv = CorridorWidth(c, new CVec(0, 1), maxWidth);
-				if (wv <= maxWidth)
-					widthV[c] = wv;
+				yield return null;
 			}
-
-			var centers = new List<CPos>();
 
 			// Horizontal corridors (narrow in X): keep the narrowest along the corridor length (Y).
 			foreach (var (c, w) in widthH)
@@ -1284,6 +1293,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var dn = widthH.GetValueOrDefault(c + new CVec(0, -1), int.MaxValue);
 				if (w <= up && w <= dn && IsRealSeparator(c, new CVec(1, 0)))
 					centers.Add(c);
+
+				yield return null;
 			}
 
 			// Vertical corridors (narrow in Y): keep the narrowest along the corridor length (X).
@@ -1293,9 +1304,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var r = widthV.GetValueOrDefault(c + new CVec(1, 0), int.MaxValue);
 				if (w <= l && w <= r && IsRealSeparator(c, new CVec(0, 1)))
 					centers.Add(c);
-			}
 
-			return centers;
+				yield return null;
+			}
+		}
+
+		// Runs a resumable scan to completion in one call: the synchronous path. SlicedBuild drives the same units a slice at a time.
+		static void Drain(IEnumerable units)
+		{
+			foreach (var unit in units)
+			{
+			}
 		}
 
 		// Width of the passable run through c along step, if it is a through-corridor (open along the perpendicular
@@ -1388,28 +1407,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// Finds cliff ramps directly and yields a point below and above each (clustered: one ramp = two points).
-		IEnumerable<CPos> ScanRampEndpoints()
+		// TACMAP-SPIKE-01 S2 slice 2: the ramp scan as resumable units (one per map cell, then one per ramp cluster).
+		IEnumerable ScanRampEndpointsUnits(List<CPos> endpoints)
 		{
 			var rampCells = new HashSet<CPos>();
 			foreach (var c in world.Map.AllCells)
+			{
 				if (IsPassable(c) && IsCliffRamp(c))
 					rampCells.Add(c);
 
-			var endpoints = new List<CPos>();
+				yield return null;
+			}
+
 			var visited = new HashSet<CPos>();
 			foreach (var start in rampCells)
 			{
-				if (!visited.Add(start))
-					continue;
+				if (visited.Add(start))
+				{
+					var (bottom, top) = RampEndpoints(Centroid(ConnectedComponent(start, rampCells, visited)));
+					if (bottom != null)
+						endpoints.Add(bottom.Value);
+					if (top != null)
+						endpoints.Add(top.Value);
+				}
 
-				var (bottom, top) = RampEndpoints(Centroid(ConnectedComponent(start, rampCells, visited)));
-				if (bottom != null)
-					endpoints.Add(bottom.Value);
-				if (top != null)
-					endpoints.Add(top.Value);
+				yield return null;
 			}
-
-			return endpoints;
 		}
 
 		// TACMAP-SPIKE-01 S1: the bridge footprint snapshot a spread fill takes at its start.
@@ -1438,21 +1461,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Finds bridges directly (terrain type "Bridge", bridge actor footprints, and MapEditorData-tagged
 		// bridge actors) and yields one cell per bridge.
-		IEnumerable<CPos> ScanBridgeCenters()
+		// TACMAP-SPIKE-01 S2 slice 2: the bridge scan as resumable units. The actor queries are snapshotted once, so the units walk
+		// fixed lists even if actors come or go between ticks.
+		IEnumerable ScanBridgeCentersUnits(List<CPos> centers)
 		{
 			var bridgeCells = new HashSet<CPos>();
 			foreach (var c in world.Map.AllCells)
+			{
 				if (world.Map.GetTerrainInfo(c).Type == "Bridge")
 					bridgeCells.Add(c);
 
-			foreach (var b in world.ActorsWithTrait<Bridge>())
+				yield return null;
+			}
+
+			var bridgeActors = world.ActorsWithTrait<Bridge>().ToList();
+			var allActors = world.Actors.ToList();
+			yield return null;
+
+			foreach (var b in bridgeActors)
 			{
 				var bi = b.Actor.Info.TraitInfoOrDefault<BuildingInfo>();
-				if (bi == null)
-					continue;
+				if (bi != null)
+					foreach (var cell in bi.Tiles(b.Actor.Location))
+						bridgeCells.Add(cell);
 
-				foreach (var cell in bi.Tiles(b.Actor.Location))
-					bridgeCells.Add(cell);
+				yield return null;
 			}
 
 			// High/elevated bridges (the donor's BRIDGE1/BRIDGE2/RAILBRDG1/RAILBRDG2) are pure decoration there -
@@ -1462,34 +1495,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// donor's rules, low or high, was tagged MapEditorData Categories: Bridge, which is the one
 			// thing both families shared. Kept in the port: harmless when nothing is tagged, and it covers
 			// the same decoration-only case if a Cameo content pack ever ships it.
-			foreach (var a in world.Actors)
+			foreach (var a in allActors)
 			{
-				if (a.IsDead || !a.IsInWorld)
-					continue;
+				if (!a.IsDead && a.IsInWorld)
+				{
+					var med = a.Info.TraitInfoOrDefault<MapEditorDataInfo>();
+					var bi = med != null && med.Categories.Contains("Bridge") ? a.Info.TraitInfoOrDefault<BuildingInfo>() : null;
+					if (bi != null)
+						foreach (var cell in bi.Tiles(a.Location))
+							bridgeCells.Add(cell);
+				}
 
-				var med = a.Info.TraitInfoOrDefault<MapEditorDataInfo>();
-				if (med == null || !med.Categories.Contains("Bridge"))
-					continue;
-
-				var bi = a.Info.TraitInfoOrDefault<BuildingInfo>();
-				if (bi == null)
-					continue;
-
-				foreach (var cell in bi.Tiles(a.Location))
-					bridgeCells.Add(cell);
+				yield return null;
 			}
 
-			var centers = new List<CPos>();
 			var visited = new HashSet<CPos>();
 			foreach (var start in bridgeCells)
 			{
-				if (!visited.Add(start))
-					continue;
+				if (visited.Add(start))
+					centers.Add(Centroid(ConnectedComponent(start, bridgeCells, visited)));
 
-				centers.Add(Centroid(ConnectedComponent(start, bridgeCells, visited)));
+				yield return null;
 			}
-
-			return centers;
 		}
 
 		// One 8-connected component of `cells`, grown from `start`. The caller must already have
