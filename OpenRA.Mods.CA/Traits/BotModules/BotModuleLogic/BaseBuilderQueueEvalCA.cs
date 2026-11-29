@@ -212,6 +212,7 @@ namespace OpenRA.Mods.CA.Traits
 			public int Enumerated;
 			public int StreamCells;
 			public int Generation;
+			public int Visits;
 			public bool CacheHit;
 			public long OrderingUs;
 			public long ElapsedUs;
@@ -313,6 +314,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			public int Generation { get; private set; }
 
+			/// <summary>Visits the current generation has had (1 = the visit that built the stream): at a verdict this is the visits-to-exhaustion for the DEV line.</summary>
+			public int Visits { get; private set; }
+
 			public bool Has => cells != null;
 
 			/// <summary>The stream for this search and where it starts: true = the cached generation (resume at the stored cursor), false = rebuilt by <paramref name="build"/> (start at 0).</summary>
@@ -323,6 +327,7 @@ namespace OpenRA.Mods.CA.Traits
 					streamCells = cells;
 					streamPartition = partition;
 					startIndex = cursor;
+					Visits++;
 					return true;
 				}
 
@@ -333,6 +338,7 @@ namespace OpenRA.Mods.CA.Traits
 				partition = built.Partition;
 				cursor = 0;
 				Generation++;
+				Visits = 1;
 				streamCells = cells;
 				streamPartition = partition;
 				startIndex = 0;

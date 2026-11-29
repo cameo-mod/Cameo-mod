@@ -3740,6 +3740,7 @@ namespace OpenRA.Mods.CA.Traits
 				advanceStats.StreamCells = stream.Count;
 				advanceStats.Partition = streamPartition;
 				advanceStats.Generation = crawlStream.Generation;
+				advanceStats.Visits = crawlStream.Visits;
 
 				var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, target, BaseBuilderQueueEvalCA.FrontierDistanceSq(advanceFrontier, target),
 					sorted, reachSq,
@@ -4376,7 +4377,7 @@ namespace OpenRA.Mods.CA.Traits
 		// area) | at_aim. Empty when the row is off (the single-candidate search cannot tell). The cost: candidates examined of the budget, the stream (annulus or near-base cells) and its ordering time, the total time.
 		static string CrawlSearchLine(BaseBuilderQueueEvalCA.CrawlSearchStats s) => s == null ? "" :
 			$"; search cause {s.Cause}, variant {s.Variant}, examined {s.Scanned}/{BaseBuilderQueueEvalCA.CrawlSearchBudget} from {s.StartIndex} (legal {s.Legal}, {s.NonAdvancing} not forward, {s.SkippedNonForward} skipped untested), refused: place {s.RejectedPlace} far {s.RejectedFar} gap {s.RejectedGap}, first legal {(s.FirstLegal.HasValue ? s.FirstLegal.Value.ToString() : "none")}, "
-			+ $"stream {s.StreamCells} cells (near-base run {(s.Partition < 0 ? "off" : s.Partition.ToString())}, generation {s.Generation}, {(s.CacheHit ? "cache hit" : "rebuilt")}), walked {s.Enumerated}, ordering {s.OrderingUs} us, search {s.ElapsedUs} us";
+			+ $"stream {s.StreamCells} cells (near-base run {(s.Partition < 0 ? "off" : s.Partition.ToString())}, generation {s.Generation} visit {s.Visits} of about {(s.StreamCells + BaseBuilderQueueEvalCA.CrawlSearchBudget - 1) / BaseBuilderQueueEvalCA.CrawlSearchBudget} to exhaust, {(s.CacheHit ? "cache hit" : "rebuilt")}), walked {s.Enumerated}, ordering {s.OrderingUs} us, search {s.ElapsedUs} us";
 
 		// EX-1 only proves a candidate was picked: the crawl placements are tracked until the engine shows a building on the ordered cell.
 		const int CrawlAcceptTimeoutTicks = 150;
