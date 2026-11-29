@@ -224,11 +224,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// crawl_advance_search: the cells near a base tile, the PREFERRED run of the candidate stream (BuildingInfo.IsCloseEnoughToBase accepts a footprint tile within <c>adjacent</c> cells, Chebyshev or circular, of a
 		/// tile of an own or allied buildable-area actor). A footprint tile lies at most <paramref name="radius"/> minus adjacent (per-axis) from its origin cell, so the origins within <c>adjacent + reach</c> (Chebyshev) of the
 		/// base tiles we know are where the engine usually accepts. It is NOT a completeness claim: a non-Building provider, an unseen allied one or BuildAnywhere can make a cell elsewhere legal, which is why the stream walks the
-		/// rest of the cells after this set instead of dropping them (<see cref="PartitionNearFirst"/>).
+		/// rest of the cells after this set instead of dropping them (<see cref="PartitionNearFirst"/>). <paramref name="into"/> = a buffer to clear and refill instead of a new set.
 		/// </summary>
-		public static HashSet<CPos> NearBaseCells(IEnumerable<CPos> baseTiles, int radius)
+		public static HashSet<CPos> NearBaseCells(IEnumerable<CPos> baseTiles, int radius, HashSet<CPos> into = null)
 		{
-			var near = new HashSet<CPos>();
+			var near = into ?? new HashSet<CPos>();
+			near.Clear();
 			foreach (var t in baseTiles)
 				for (var dx = -radius; dx <= radius; dx++)
 					for (var dy = -radius; dy <= radius; dy++)
@@ -248,18 +249,43 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
+		/// crawl_advance_search: the provider tiles that can matter to one search: within <paramref name="radius"/> (the annulus' outer radius plus the adjacency reach, Chebyshev) of the search centre. A candidate origin
+		/// lies within the outer radius of the centre and the engine only counts a provider tile within the adjacency reach of its footprint, so a tile farther out cannot change any candidate's legality; the key, the near-base
+		/// expansion and the cursor look at these only (an ally building across the map must not reset a search). Sorted by (X, Y), no duplicates.
+		/// </summary>
+		public static List<CPos> ProvidersInRange(IEnumerable<CPos> providerTiles, CPos centre, int radius)
+		{
+			var inRange = new List<CPos>();
+			foreach (var t in providerTiles)
+				if (Math.Abs(t.X - centre.X) <= radius && Math.Abs(t.Y - centre.Y) <= radius)
+					inRange.Add(t);
+
+			inRange.Sort(CompareTiles);
+			for (var i = inRange.Count - 1; i > 0; i--)
+				if (inRange[i] == inRange[i - 1])
+					inRange.RemoveAt(i);
+
+			return inRange;
+		}
+
+		static int CompareTiles(CPos a, CPos b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y);
+
+		/// <summary>
 		/// crawl_advance_search: the stream as a PRIORITY PARTITION, not an exclusion. The cells in <paramref name="near"/> come first, then every other cell, each run in the order given (a stable partition of an
 		/// already sorted list), so the search keeps its fast path and stays complete: exhaustion means both runs were walked. <paramref name="partition"/> is the size of the first run; a null set = one run (0).
+		/// <paramref name="into"/> = a buffer (not <paramref name="sortedCells"/>) to clear and refill instead of a new list.
 		/// </summary>
-		public static List<CPos> PartitionNearFirst(IReadOnlyList<CPos> sortedCells, HashSet<CPos> near, out int partition)
+		public static List<CPos> PartitionNearFirst(IReadOnlyList<CPos> sortedCells, HashSet<CPos> near, out int partition, List<CPos> into = null)
 		{
+			var result = into ?? new List<CPos>(sortedCells.Count);
+			result.Clear();
 			if (near == null)
 			{
 				partition = 0;
-				return sortedCells.ToList();
+				result.AddRange(sortedCells);
+				return result;
 			}
 
-			var result = new List<CPos>(sortedCells.Count);
 			foreach (var c in sortedCells)
 				if (near.Contains(c))
 					result.Add(c);
@@ -273,61 +299,88 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// crawl_advance_search: the generation key: EVERYTHING the ordered, partitioned stream and the cells' legality-for-this-building depend on that the search itself does not re-check: the resolved
-		/// variant and its footprint, the sorted provider tiles, the sorted frontier tiles, the aim, the search centre, the radii and the flags (bit 0: the base distance matters, bit 1: ordered by distance,
-		/// bit 2: farthest first). Counts prefix each list. Compared in full
-		/// (no hash): a mismatch anywhere starts a new generation, the cursor never carries over.
+		/// crawl_advance_search: the generation key. <see cref="Fixed"/> = what the ordered stream and the cells' legality-for-this-building depend on that the search itself does not re-check and that has no
+		/// "only grew" reading: the resolved variant and its sorted footprint, the aim, the search centre, the radii, the flags (bit 0: the base distance matters, bit 1: ordered by distance, bit 2: farthest first) and
+		/// the frontier distance to the aim (the only way the search reads the frontier tiles). <see cref="Providers"/> = the provider tiles in range (<see cref="ProvidersInRange"/>), sorted. Both are compared in full
+		/// (no hash).
 		/// </summary>
-		public static int[] SearchKey(int variant, IEnumerable<CPos> footprintAtOrigin, IEnumerable<CPos> providerTiles, IEnumerable<CPos> frontierTiles,
-			CPos aim, CPos anchor, int minRange, int maxRange, int flags)
+		public sealed class CrawlSearchKey
 		{
-			var key = new List<int> { variant, minRange, maxRange, flags, aim.X, aim.Y, anchor.X, anchor.Y };
-			AppendSorted(key, footprintAtOrigin);
-			AppendSorted(key, providerTiles);
-			AppendSorted(key, frontierTiles);
-			return key.ToArray();
+			public readonly int[] Fixed;
+			public readonly CPos[] Providers;
+
+			public CrawlSearchKey(int[] fixedPart, CPos[] providers)
+			{
+				Fixed = fixedPart;
+				Providers = providers;
+			}
 		}
 
-		static void AppendSorted(List<int> key, IEnumerable<CPos> tiles)
+		public static CrawlSearchKey SearchKey(int variant, IEnumerable<CPos> footprintAtOrigin, IEnumerable<CPos> providersInRange, int frontierSq,
+			CPos aim, CPos anchor, int minRange, int maxRange, int flags)
 		{
-			var sorted = tiles.OrderBy(t => t.X).ThenBy(t => t.Y).ToList();
-			key.Add(sorted.Count);
-			foreach (var t in sorted)
+			var key = new List<int> { variant, minRange, maxRange, flags, aim.X, aim.Y, anchor.X, anchor.Y, frontierSq };
+			var footprint = footprintAtOrigin.ToList();
+			footprint.Sort(CompareTiles);
+			key.Add(footprint.Count);
+			foreach (var t in footprint)
 			{
 				key.Add(t.X);
 				key.Add(t.Y);
 			}
+
+			var providers = providersInRange.ToList();
+			providers.Sort(CompareTiles);
+			return new CrawlSearchKey(key.ToArray(), providers.ToArray());
 		}
 
 		/// <summary>
 		/// crawl_advance_search: the sorted, partitioned stream cached per generation, and the resume cursor of a yielded search. Ordering is paid once per generation; a visit of the same generation reuses the
-		/// list and resumes at the cursor, so its work is bounded by the budget. Any other generation (the item, or any input of <see cref="SearchKey"/>) rebuilds the stream and starts at 0: the cursor is never
-		/// carried across a mismatch and never skips. A verdict (cell found, or exhaustion) drops the stream.
+		/// list and resumes at the cursor, so its work is bounded by the budget. A change of the item or of <see cref="CrawlSearchKey.Fixed"/> starts a new generation at 0: the cursor is never carried across it and
+		/// never skips. The provider tiles in range may only GROW within a generation (an added provider can only make more cells legal; a moved or removed one starts a new generation): the stream and the cursor
+		/// are kept, so an ally placing buildings cannot keep resetting a search. A verdict (a cell, or the confirmed exhaustion) drops the stream.
+		/// The cells behind the cursor were examined visits ago and the key does not see units, harvesters or another queue's buildings that blocked them: an exhaustion from a RESUMED cursor is therefore not
+		/// believed; <see cref="Finish"/> turns it into ONE confirming pass from 0 over the same stream (budgeted, yielding like any search, never parking), and only that pass coming up empty is the verdict.
+		/// Also owns the buffers a rebuild reuses.
 		/// </summary>
 		public sealed class CrawlStreamCache
 		{
 			string item;
-			int[] key;
+			CrawlSearchKey key;
 			IReadOnlyList<CPos> cells;
 			int partition;
 			int cursor;
+			bool confirming;
 
+			/// <summary>Buffers a rebuild refills instead of allocating (the ordered annulus, the partitioned stream, the near-base set).</summary>
+			public readonly List<CPos> OrderedBuffer = new();
+			public readonly List<CPos> StreamBuffer = new();
+			public readonly HashSet<CPos> NearBuffer = new();
+
+			public bool Has => cells != null;
+
+			/// <summary>The current pass is the confirming one (an exhaustion from a resumed cursor is being re-checked from 0).</summary>
+			public bool Confirming => confirming;
+
+#if CAMEO_DEV_LOGGING
 			public int Generation { get; private set; }
 
 			/// <summary>Visits the current generation has had (1 = the visit that built the stream): at a verdict this is the visits-to-exhaustion for the DEV line.</summary>
 			public int Visits { get; private set; }
-
-			public bool Has => cells != null;
+#endif
 
 			/// <summary>The stream for this search and where it starts: true = the cached generation (resume at the stored cursor), false = rebuilt by <paramref name="build"/> (start at 0).</summary>
-			public bool Resolve(string forItem, int[] forKey, Func<(IReadOnlyList<CPos> Cells, int Partition)> build, out IReadOnlyList<CPos> streamCells, out int streamPartition, out int startIndex)
+			public bool Resolve(string forItem, CrawlSearchKey forKey, Func<(IReadOnlyList<CPos> Cells, int Partition)> build, out IReadOnlyList<CPos> streamCells, out int streamPartition, out int startIndex)
 			{
-				if (cells != null && item == forItem && key.SequenceEqual(forKey))
+				if (cells != null && item == forItem && key.Fixed.SequenceEqual(forKey.Fixed) && OnlyGrew(key.Providers, forKey.Providers))
 				{
+					key = forKey; // the latest provider set: a later removal is measured against it
 					streamCells = cells;
 					streamPartition = partition;
 					startIndex = cursor;
+#if CAMEO_DEV_LOGGING
 					Visits++;
+#endif
 					return true;
 				}
 
@@ -337,21 +390,59 @@ namespace OpenRA.Mods.CA.Traits
 				cells = built.Cells;
 				partition = built.Partition;
 				cursor = 0;
+				confirming = false;
+#if CAMEO_DEV_LOGGING
 				Generation++;
 				Visits = 1;
+#endif
 				streamCells = cells;
 				streamPartition = partition;
 				startIndex = 0;
 				return false;
 			}
 
-			/// <summary>After the search: a yield keeps the stream and stores where to resume; any verdict drops it.</summary>
-			public void Finish(CrawlSearchStats stats)
+			/// <summary>True when every tile of <paramref name="before"/> is still in <paramref name="now"/> (both sorted, no duplicates): unchanged, or only added to.</summary>
+			public static bool OnlyGrew(CPos[] before, CPos[] now)
+			{
+				var j = 0;
+				foreach (var tile in before)
+				{
+					while (j < now.Length && CompareTiles(now[j], tile) < 0)
+						j++;
+
+					if (j >= now.Length || now[j] != tile)
+						return false;
+
+					j++;
+				}
+
+				return true;
+			}
+
+			/// <summary>
+			/// After the search: a yield keeps the stream and stores where to resume. A verdict drops the stream, except an exhaustion from a resumed cursor (not yet confirmed): that becomes a yield with the cursor
+			/// at 0 (cause confirm_pass), so the caller holds instead of parking and the next visits re-walk the whole stream; the confirming pass's own exhaustion is the verdict.
+			/// </summary>
+			public void Finish(CrawlSearchStats stats, bool found)
 			{
 				if (stats.Yielded)
+				{
 					cursor = stats.NextIndex;
-				else
-					cells = null;
+					return;
+				}
+
+				if (!found && stats.StartIndex > 0 && !confirming && stats.Cause != "at_aim")
+				{
+					confirming = true;
+					cursor = 0;
+					stats.Yielded = true;
+					stats.NextIndex = 0;
+					stats.Cause = "confirm_pass";
+					return;
+				}
+
+				cells = null;
+				confirming = false;
 			}
 		}
 
@@ -375,9 +466,9 @@ namespace OpenRA.Mods.CA.Traits
 				return null;
 			}
 
-			var cutoffSq = sorted && frontierSq != int.MaxValue
-				? Math.Pow(Math.Sqrt(frontierSq) + Math.Sqrt(reachSq), 2) + 1
-				: double.MaxValue;
+			// integer maths (a sim decision): floor roots plus 2 over-include the exact bound, which only costs a few candidates
+			var cutoffRoot = sorted && frontierSq != int.MaxValue ? Exts.ISqrt(frontierSq) + Exts.ISqrt(reachSq) + 2 : -1;
+			var cutoffSq = cutoffRoot >= 0 ? (long)cutoffRoot * cutoffRoot : long.MaxValue;
 			for (var index = stats.StartIndex; index < cells.Count; index++)
 			{
 				var cell = cells[index];

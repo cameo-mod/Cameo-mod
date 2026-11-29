@@ -1794,7 +1794,7 @@ namespace OpenRA.Mods.CA.Traits
 		int radarPowerMargin;
 
 		// crawl_advance_search (CR-013): crawlSearchYield = the crawl search spent its per-visit budget without a verdict: the building stays queued (no failure budget, no park) and the next visit resumes
-		// from the cursor. crawlStream holds the sorted, partitioned candidate stream and the cursor per generation (the full search inputs are the key; any mismatch starts at 0, never skips). The READY
+		// from the cursor. crawlStream holds the sorted, partitioned candidate stream and the cursor per generation (the key covers the inputs; a change starts at 0, never skips; an exhaustion from a resumed cursor is confirmed by one pass from 0 before any park). The READY
 		// watchdog's base-cell fallback goes through BuildingType.Building and touches neither the park nor this cache.
 		bool crawlSearchYield;
 		readonly BaseBuilderQueueEvalCA.CrawlStreamCache crawlStream = new();
@@ -3708,13 +3708,19 @@ namespace OpenRA.Mods.CA.Traits
 
 				var origin = new CPos(0, 0);
 				var reachSq = bi.Tiles(origin).Max(t => (t - origin).LengthSquared);
+				var reach = BaseBuilderQueueEvalCA.FootprintReach(bi.Tiles(origin), origin);
 				var sorted = center != target || anchorOrder;
 
-				// The stream is resolved per generation: the full inputs are the key, a hit reuses the cached ordered, partitioned list and resumes at the cursor, a miss rebuilds it and starts at 0.
-				// The near-base cells (own and allied buildable-area tiles, the allied ones only count with allybuild on, which this keeps whatever the crawl_ally_anchor row says) are the PREFERRED run,
-				// not a filter: every other cell follows them in the same order, so exhaustion means both runs were walked.
-				var providerTiles = OwnBuildableAreaTiles(true);
-				var searchKey = BaseBuilderQueueEvalCA.SearchKey(actorVariant, bi.Tiles(origin), providerTiles, advanceFrontier, target, center, minRange, maxRange,
+				// The stream is resolved per generation: the key covers the inputs, a hit reuses the cached ordered, partitioned list and resumes at the cursor, a miss rebuilds it and starts at 0.
+				// Only the provider tiles that can matter (within the annulus' outer radius plus the adjacency reach of the centre) are looked at: they are the key's provider part (it may only grow within a
+				// generation: an ally placing a building must not keep resetting the search) and the near-base set. The near-base cells are the PREFERRED run, not a filter: every other cell follows them in the same
+				// order, so exhaustion means both runs were walked. The allied tiles only count with allybuild on, which this keeps whatever the crawl_ally_anchor row says.
+				var requiresArea = distanceToBaseIsImportant ? actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>() : null;
+				var providers = requiresArea != null
+					? BaseBuilderQueueEvalCA.ProvidersInRange(OwnBuildableAreaTiles(true), center, maxRange + requiresArea.Adjacent + reach)
+					: new List<CPos>();
+				var frontierSq = BaseBuilderQueueEvalCA.FrontierDistanceSq(advanceFrontier, target);
+				var searchKey = BaseBuilderQueueEvalCA.SearchKey(actorVariant, bi.Tiles(origin), providers, frontierSq, target, center, minRange, maxRange,
 					(distanceToBaseIsImportant ? 1 : 0) | (sorted ? 2 : 0) | (sortMax ? 4 : 0));
 #if CAMEO_DEV_LOGGING
 				var orderingStart = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -3722,11 +3728,13 @@ namespace OpenRA.Mods.CA.Traits
 				advanceStats.CacheHit = crawlStream.Resolve(actorType, searchKey,
 					() =>
 					{
-						var ordered = cells.ToList();
-						if (distanceToBaseIsImportant && actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>() is { } buildableArea)
+						var ordered = crawlStream.OrderedBuffer;
+						ordered.Clear();
+						ordered.AddRange(cells);
+						if (requiresArea != null)
 						{
-							var near = BaseBuilderQueueEvalCA.NearBaseCells(providerTiles, buildableArea.Adjacent + BaseBuilderQueueEvalCA.FootprintReach(bi.Tiles(origin), origin));
-							var partitioned = BaseBuilderQueueEvalCA.PartitionNearFirst(ordered, near, out var firstRun);
+							var near = BaseBuilderQueueEvalCA.NearBaseCells(providers, requiresArea.Adjacent + reach, crawlStream.NearBuffer);
+							var partitioned = BaseBuilderQueueEvalCA.PartitionNearFirst(ordered, near, out var firstRun, crawlStream.StreamBuffer);
 							return (partitioned, firstRun);
 						}
 
@@ -3735,14 +3743,14 @@ namespace OpenRA.Mods.CA.Traits
 					out var stream, out var streamPartition, out var streamStart);
 #if CAMEO_DEV_LOGGING
 				advanceStats.OrderingUs = advanceStats.CacheHit ? 0 : (System.Diagnostics.Stopwatch.GetTimestamp() - orderingStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+				advanceStats.Generation = crawlStream.Generation;
+				advanceStats.Visits = crawlStream.Visits;
 #endif
 				advanceStats.StartIndex = streamStart;
 				advanceStats.StreamCells = stream.Count;
 				advanceStats.Partition = streamPartition;
-				advanceStats.Generation = crawlStream.Generation;
-				advanceStats.Visits = crawlStream.Visits;
 
-				var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, target, BaseBuilderQueueEvalCA.FrontierDistanceSq(advanceFrontier, target),
+				var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, target, frontierSq,
 					sorted, reachSq,
 					cell => BaseBuilderQueueEvalCA.PlacementCellAdmitted(
 						() => world.CanPlaceBuilding(cell, actorInfo, bi, null) || Missed(ref advanceStats.RejectedPlace),
@@ -3751,8 +3759,9 @@ namespace OpenRA.Mods.CA.Traits
 						() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains) || Missed(ref advanceStats.RejectedGap)),
 					cell => bi.Tiles(cell), advanceStats);
 
-				// a yield keeps the stream and stores the cursor; any verdict (a cell, or both runs walked) drops it
-				crawlStream.Finish(advanceStats);
+				// a yield keeps the stream and stores the cursor; a cell, or the exhaustion of a pass that began at 0, drops it; an exhaustion from a resumed cursor becomes a confirming pass from 0
+				// (a yield: no park), because the cells behind the cursor were examined visits ago and units, harvesters or other queues' buildings may have blocked them then
+				crawlStream.Finish(advanceStats, found.HasValue);
 				if (found.HasValue)
 					return (found.Value, center, actorVariant);
 

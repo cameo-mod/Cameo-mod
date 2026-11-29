@@ -304,11 +304,15 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static HashSet<CPos> NearTen() => BaseBuilderQueueEvalCA.NearBaseCells(new[] { new CPos(10, 10) }, 3);
 
-		static int[] Key(int variant = 0, int footprintX = 0, CPos? provider = null, CPos? frontier = null, CPos? aim = null, CPos? anchor = null, int min = 0, int max = 50, int flags = 3) =>
-			BaseBuilderQueueEvalCA.SearchKey(variant, new[] { new CPos(footprintX, 0), new CPos(1, 1) }, new[] { provider ?? new CPos(10, 10), new CPos(11, 10) }, new[] { frontier ?? new CPos(10, 10) },
-				aim ?? Aim, anchor ?? new CPos(10, 10), min, max, flags);
+		static readonly CPos[] Providers10 = { new(10, 10), new(11, 10) };
 
-		static CPos? CachedVisit(BaseBuilderQueueEvalCA.CrawlStreamCache cache, string item, int[] key, IReadOnlyList<CPos> ordered, int partition, Func<CPos, bool> legal,
+		static BaseBuilderQueueEvalCA.CrawlSearchKey Key(int variant = 0, int footprintX = 0, CPos[] providers = null, int frontierSq = 100, CPos? aim = null, CPos? anchor = null, int min = 0, int max = 50, int flags = 3) =>
+			BaseBuilderQueueEvalCA.SearchKey(variant, new[] { new CPos(footprintX, 0), new CPos(1, 1) }, providers ?? Providers10, frontierSq, aim ?? Aim, anchor ?? new CPos(10, 10), min, max, flags);
+
+		static bool SameKey(BaseBuilderQueueEvalCA.CrawlSearchKey a, BaseBuilderQueueEvalCA.CrawlSearchKey b) =>
+			a.Fixed.SequenceEqual(b.Fixed) && a.Providers.SequenceEqual(b.Providers);
+
+		static CPos? CachedVisit(BaseBuilderQueueEvalCA.CrawlStreamCache cache, string item, BaseBuilderQueueEvalCA.CrawlSearchKey key, IReadOnlyList<CPos> ordered, int partition, Func<CPos, bool> legal,
 			Func<CPos, IEnumerable<CPos>> footprint, int budget, int[] builds, out BaseBuilderQueueEvalCA.CrawlSearchStats stats)
 		{
 			stats = new BaseBuilderQueueEvalCA.CrawlSearchStats();
@@ -319,7 +323,7 @@ namespace OpenRA.Mods.Cameo.Test
 			}, out var stream, out var streamPartition, out var start);
 			stats.StartIndex = start;
 			var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, Aim, BaseBuilderQueueEvalCA.FrontierDistanceSq(Frontier, Aim), true, 16, legal, footprint, stats, budget);
-			cache.Finish(stats);
+			cache.Finish(stats, found.HasValue);
 			return found;
 		}
 
@@ -337,12 +341,24 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(partition, Is.EqualTo(near.Count));
 				Assert.That(result.Take(partition), Is.EqualTo(cells.Where(near.Contains)), "the preferred run, in the given order");
 				Assert.That(result.Skip(partition), Is.EqualTo(cells.Where(c => !near.Contains(c))), "the rest run, in the given order");
+
+				// the reused buffer gives the same stream, whatever it held before
+				var buffer = new List<CPos> { new(999, 999) };
+				var again = BaseBuilderQueueEvalCA.PartitionNearFirst(cells, near, out var againPartition, buffer);
+				Assert.That(again, Is.SameAs(buffer));
+				Assert.That(again, Is.EqualTo(result));
+				Assert.That(againPartition, Is.EqualTo(partition));
 			}
 
 			var list = Grid();
 			var one = BaseBuilderQueueEvalCA.PartitionNearFirst(list, null, out var none);
 			Assert.That(none, Is.EqualTo(0), "no near set = one run");
 			Assert.That(one, Is.EqualTo(list));
+
+			var nearBuffer = new HashSet<CPos> { new(999, 999) };
+			var refilled = BaseBuilderQueueEvalCA.NearBaseCells(new[] { new CPos(10, 10) }, 3, nearBuffer);
+			Assert.That(refilled, Is.SameAs(nearBuffer));
+			Assert.That(refilled.SetEquals(NearTen()), Is.True, "the buffer is cleared before it is refilled");
 		}
 
 		[Test]
@@ -373,16 +389,35 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void ExhaustionMeansBothRunsWereWalkedAndTheVisitsAreCounted()
+		public void TheCutoffIsIntegerMathThatNeverExcludesACellThatCanAdvance()
+		{
+			// frontier 10 from the aim, footprint reach 4: an origin 13 away with a tile 4 closer advances (tile at 9 < 10); the floor roots + 2 give a cutoff of 16 (256) that holds it
+			var origin = new CPos(Aim.X - 13, Aim.Y);
+			var stats = new BaseBuilderQueueEvalCA.CrawlSearchStats();
+			var found = BaseBuilderQueueEvalCA.AdvanceSearch(new[] { origin }, 0, Aim, 100, true, 16, _ => true, c => Footprint(c, (0, 0), (4, 0)), stats);
+			Assert.That(found, Is.EqualTo(origin));
+
+			var eval = Source(Dir + "BaseBuilderQueueEvalCA.cs");
+			var start = eval.IndexOf("public static CPos? AdvanceSearch(", StringComparison.Ordinal);
+			var body = eval.Substring(start, eval.IndexOf("CB1: the opening's barracks-first policy window", start, StringComparison.Ordinal) - start);
+			Assert.That(body, Does.Not.Contain("Math.Pow").And.Not.Contain("Math.Sqrt").And.Not.Contain("double"), "a sim decision: no floating point");
+			Assert.That(body, Does.Contain("Exts.ISqrt(frontierSq) + Exts.ISqrt(reachSq) + 2"));
+			Assert.That(body, Does.Contain("(long)cutoffRoot * cutoffRoot"));
+		}
+
+		[Test]
+		public void ExhaustionMeansBothRunsWereWalkedTwiceOnceTheCursorWasResumed()
 		{
 			var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
-			var cutoffSq = Math.Pow(Math.Sqrt(100) + Math.Sqrt(16), 2) + 1;
+			var root = Exts.ISqrt(100) + Exts.ISqrt(16) + 2;
+			var cutoffSq = (long)root * root;
 			var expected = stream.Count(c => (c - Aim).LengthSquared <= cutoffSq);
 			var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
 			var builds = new[] { 0 };
 			var key = Key();
 			var scanned = 0;
 			var visits = 0;
+			var sawConfirm = false;
 			CPos? found;
 			BaseBuilderQueueEvalCA.CrawlSearchStats stats;
 			do
@@ -390,38 +425,113 @@ namespace OpenRA.Mods.Cameo.Test
 				found = CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 10, builds, out stats);
 				scanned += stats.Scanned;
 				visits++;
+				sawConfirm |= stats.Cause == "confirm_pass";
 			}
 			while (stats.Yielded);
 
 			Assert.That(found, Is.Null);
-			Assert.That(scanned, Is.EqualTo(expected), "every cell that can advance was examined, near run and rest run");
-			Assert.That(visits, Is.EqualTo((expected + 9) / 10), "latency = candidates / budget");
-			Assert.That(cache.Visits, Is.EqualTo(visits), "the DEV visits-to-exhaustion");
-			Assert.That(builds[0], Is.EqualTo(1), "the stream was ordered once for the whole generation");
-			Assert.That(cache.Has, Is.False, "a verdict drops the stream");
+			Assert.That(sawConfirm, Is.True, "the exhaustion of a resumed pass was not believed");
+			Assert.That(scanned, Is.EqualTo(2 * expected), "every cell that can advance was examined, near run and rest run, in the pass and again in the confirming pass");
+			Assert.That(visits, Is.EqualTo(2 * ((expected + 9) / 10)), "latency = 2 x candidates / budget");
+			Assert.That(builds[0], Is.EqualTo(1), "the stream was ordered once for the whole generation, confirming pass included");
+			Assert.That(cache.Has, Is.False, "the confirmed verdict drops the stream");
+			Assert.That(cache.Confirming, Is.False);
 			Assert.That(stats.Cause, Is.AnyOf("no_legal_cell", "exhausted_after_resume"));
+#if CAMEO_DEV_LOGGING
+			Assert.That(cache.Visits, Is.EqualTo(visits), "the DEV visits-to-exhaustion");
+#endif
+		}
+
+		[Test]
+		public void ACellBehindTheCursorThatBecomesLegalBetweenVisitsIsFoundAndNothingParks()
+		{
+			// units, harvesters or another queue's buildings are not in the key: a cell the cursor passed while it was blocked may be free visits later
+			var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+			var behind = stream[2];
+			var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+			var builds = new[] { 0 };
+			var key = Key();
+
+			// visit 1: everything blocked, the budget runs out after 5 candidates
+			Assert.That(CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v1), Is.Null);
+			Assert.That(v1.Yielded, Is.True);
+
+			// the blocker on `behind` leaves. Visit 2 resumes at the cursor and walks the rest of the stream: nothing (the cell is behind it). Not believed: a yield, no park, the cursor back at 0
+			Assert.That(CachedVisit(cache, "powr", key, stream, partition, c => c == behind, c => Footprint(c, (0, 0)), 1000, builds, out var v2), Is.Null);
+			Assert.That(v2.StartIndex, Is.EqualTo(v1.NextIndex));
+			Assert.That(v2.Yielded, Is.True, "an exhaustion from a resumed cursor is a yield, never the verdict that parks the target");
+			Assert.That(v2.Cause, Is.EqualTo("confirm_pass"));
+			Assert.That(cache.Has, Is.True);
+			Assert.That(cache.Confirming, Is.True);
+
+			// visit 3: the confirming pass from 0 finds it
+			var foundBehind = CachedVisit(cache, "powr", key, stream, partition, c => c == behind, c => Footprint(c, (0, 0)), 1000, builds, out var v3);
+			Assert.That(v3.StartIndex, Is.EqualTo(0));
+			Assert.That(foundBehind, Is.EqualTo(behind), "found: no park");
+			Assert.That(v3.Yielded, Is.False);
+			Assert.That(cache.Has, Is.False);
+			Assert.That(builds[0], Is.EqualTo(1), "the stream was not rebuilt");
+		}
+
+		[Test]
+		public void OnlyAConfirmingPassThatAlsoComesUpEmptyIsTheVerdictThatParks()
+		{
+			var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+			var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+			var builds = new[] { 0 };
+			var key = Key();
+			CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out _);
+			CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var resumed);
+			Assert.That(resumed.Cause, Is.EqualTo("confirm_pass"));
+			Assert.That(CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var confirm), Is.Null);
+			Assert.That(confirm.StartIndex, Is.EqualTo(0));
+			Assert.That(confirm.Yielded, Is.False, "the verdict: the caller parks");
+			Assert.That(cache.Has, Is.False);
+			Assert.That(cache.Confirming, Is.False);
+
+			// a pass that began at 0 and exhausted inside one visit needs no confirmation: nothing was resumed
+			var fresh = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+			Assert.That(CachedVisit(fresh, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var whole), Is.Null);
+			Assert.That(whole.StartIndex, Is.EqualTo(0));
+			Assert.That(whole.Yielded, Is.False);
 		}
 
 		[Test]
 		public void TheSearchKeyChangesWithEveryInputAndIgnoresTheOrderOfTheTileLists()
 		{
 			var baseKey = Key();
-			Assert.That(Key(), Is.EqualTo(baseKey));
-			Assert.That(Key(variant: 1), Is.Not.EqualTo(baseKey), "variant");
-			Assert.That(Key(footprintX: 1), Is.Not.EqualTo(baseKey), "footprint");
-			Assert.That(Key(provider: new CPos(12, 10)), Is.Not.EqualTo(baseKey), "a moved provider with an equal count");
-			Assert.That(Key(frontier: new CPos(9, 10)), Is.Not.EqualTo(baseKey), "a moved frontier with an equal count");
-			Assert.That(Key(aim: new CPos(21, 10)), Is.Not.EqualTo(baseKey), "aim");
-			Assert.That(Key(anchor: new CPos(9, 10)), Is.Not.EqualTo(baseKey), "centre");
-			Assert.That(Key(min: 1), Is.Not.EqualTo(baseKey), "min radius");
-			Assert.That(Key(max: 51), Is.Not.EqualTo(baseKey), "max radius");
-			Assert.That(Key(flags: 1), Is.Not.EqualTo(baseKey), "flags");
+			Assert.That(SameKey(Key(), baseKey), Is.True);
+			Assert.That(SameKey(Key(variant: 1), baseKey), Is.False, "variant");
+			Assert.That(SameKey(Key(footprintX: 1), baseKey), Is.False, "footprint");
+			Assert.That(SameKey(Key(providers: new[] { new CPos(12, 10), new CPos(11, 10) }), baseKey), Is.False, "a moved provider with an equal count");
+			Assert.That(SameKey(Key(frontierSq: 81), baseKey), Is.False, "the frontier distance");
+			Assert.That(SameKey(Key(aim: new CPos(21, 10)), baseKey), Is.False, "aim");
+			Assert.That(SameKey(Key(anchor: new CPos(9, 10)), baseKey), Is.False, "centre");
+			Assert.That(SameKey(Key(min: 1), baseKey), Is.False, "min radius");
+			Assert.That(SameKey(Key(max: 51), baseKey), Is.False, "max radius");
+			Assert.That(SameKey(Key(flags: 1), baseKey), Is.False, "flags");
 
-			var a = BaseBuilderQueueEvalCA.SearchKey(0, new[] { new CPos(0, 0) }, new[] { new CPos(1, 2), new CPos(3, 4) }, new[] { new CPos(5, 6) }, Aim, Aim, 0, 5, 3);
-			var b = BaseBuilderQueueEvalCA.SearchKey(0, new[] { new CPos(0, 0) }, new[] { new CPos(3, 4), new CPos(1, 2) }, new[] { new CPos(5, 6) }, Aim, Aim, 0, 5, 3);
-			Assert.That(b, Is.EqualTo(a), "the same set in another order is the same generation");
-			var shifted = BaseBuilderQueueEvalCA.SearchKey(0, new[] { new CPos(0, 0) }, new[] { new CPos(1, 2) }, new[] { new CPos(3, 4), new CPos(5, 6) }, Aim, Aim, 0, 5, 3);
-			Assert.That(shifted, Is.Not.EqualTo(a), "a tile moving between the lists is a different key");
+			var a = BaseBuilderQueueEvalCA.SearchKey(0, new[] { new CPos(0, 0) }, new[] { new CPos(1, 2), new CPos(3, 4) }, 100, Aim, Aim, 0, 5, 3);
+			var b = BaseBuilderQueueEvalCA.SearchKey(0, new[] { new CPos(0, 0) }, new[] { new CPos(3, 4), new CPos(1, 2) }, 100, Aim, Aim, 0, 5, 3);
+			Assert.That(SameKey(b, a), Is.True, "the same set in another order is the same generation");
+
+			// the search reads the frontier only through its distance to the aim: another tile set with the same distance is the same key
+			Assert.That(BaseBuilderQueueEvalCA.FrontierDistanceSq(new[] { new CPos(10, 10), new CPos(0, 0) }, Aim), Is.EqualTo(BaseBuilderQueueEvalCA.FrontierDistanceSq(Frontier, Aim)));
+		}
+
+		[Test]
+		public void OnlyTheProviderTilesInRangeCountAndAFarAllyChangesNothing()
+		{
+			var centre = new CPos(10, 10);
+			var radius = 20;
+			var tiles = new[] { new CPos(30, 10), new CPos(31, 10), new CPos(10, 30), new CPos(-10, -10), new CPos(-11, 10), new CPos(10, -10), new CPos(10, 10), new CPos(10, 10) };
+			var inRange = BaseBuilderQueueEvalCA.ProvidersInRange(tiles, centre, radius);
+			Assert.That(inRange, Is.EqualTo(new[] { new CPos(-10, -10), new CPos(10, -10), new CPos(10, 10), new CPos(10, 30), new CPos(30, 10) }), "Chebyshev radius 20, sorted by X then Y, no duplicates");
+
+			var near = BaseBuilderQueueEvalCA.ProvidersInRange(Providers10, centre, 60);
+			var withFarAlly = BaseBuilderQueueEvalCA.ProvidersInRange(Providers10.Append(new CPos(500, 500)), centre, 60);
+			Assert.That(SameKey(BaseBuilderQueueEvalCA.SearchKey(0, new[] { new CPos(0, 0) }, near, 100, Aim, centre, 0, 50, 3),
+				BaseBuilderQueueEvalCA.SearchKey(0, new[] { new CPos(0, 0) }, withFarAlly, 100, Aim, centre, 0, 50, 3)), Is.True, "an ally far across the map is not in the key");
 		}
 
 		[Test]
@@ -438,14 +548,15 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(v1.StartIndex, Is.EqualTo(0));
 			Assert.That(v1.CacheHit, Is.False);
 			Assert.That(cache.Has, Is.True);
+#if CAMEO_DEV_LOGGING
 			Assert.That(cache.Generation, Is.EqualTo(1));
+#endif
 
 			// visit 2, same inputs: the cached stream, resumed at the cursor, no re-ordering
 			CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v2);
 			Assert.That(v2.CacheHit, Is.True);
 			Assert.That(v2.StartIndex, Is.EqualTo(v1.NextIndex));
 			Assert.That(builds[0], Is.EqualTo(1));
-			Assert.That(cache.Visits, Is.EqualTo(2));
 
 			// a cell AHEAD of the cursor that becomes legal between visits is found on the resume
 			var ahead = stream[v2.NextIndex + 3];
@@ -462,8 +573,15 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(v4.StartIndex, Is.EqualTo(0), "never skips across a changed key");
 			Assert.That(foundAgain, Is.EqualTo(first));
 
-			// the same holds for a moved provider with an equal count, a moved frontier and another item
-			foreach (var changed in new[] { (Key(provider: new CPos(12, 10)), "powr"), (Key(frontier: new CPos(9, 10)), "powr"), (Key(), "barr") })
+			// the same holds for a moved provider (equal count), another frontier distance, a removed provider and another item
+			var changes = new[]
+			{
+				(Key(providers: new[] { new CPos(12, 10), new CPos(11, 10) }), "powr"),
+				(Key(frontierSq: 81), "powr"),
+				(Key(providers: new[] { new CPos(10, 10) }), "powr"),
+				(Key(), "barr"),
+			};
+			foreach (var changed in changes)
 			{
 				CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var seed);
 				Assert.That(seed.Yielded, Is.True);
@@ -471,6 +589,41 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(after.CacheHit, Is.False);
 				Assert.That(after.StartIndex, Is.EqualTo(0), "a changed input resets the cursor");
 			}
+		}
+
+		[Test]
+		public void AnAddedProviderTileKeepsTheCursorSoAnAllyBuildingCannotKeepResettingTheSearch()
+		{
+			var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+			var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+			var builds = new[] { 0 };
+			CachedVisit(cache, "powr", Key(), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v1);
+			Assert.That(v1.Yielded, Is.True);
+
+			// an ally places a building every visit: the provider set only grows, the stream and the cursor are kept and the search keeps advancing
+			var grown = new List<CPos>(Providers10);
+			var start = v1.NextIndex;
+			for (var visit = 0; visit < 4; visit++)
+			{
+				grown.Add(new CPos(12 + visit, 10));
+				CachedVisit(cache, "powr", Key(providers: grown.ToArray()), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var vn);
+				Assert.That(vn.CacheHit, Is.True, "visit " + visit);
+				Assert.That(vn.StartIndex, Is.EqualTo(start), "the cursor is kept over an added provider tile");
+				start = vn.NextIndex;
+			}
+
+			Assert.That(builds[0], Is.EqualTo(1), "never rebuilt");
+			Assert.That(start, Is.GreaterThan(v1.NextIndex + 15), "progress: the search was not reset to the same first candidates");
+
+			// a provider tile that is gone (destroyed), or moved, is not an addition: a new generation
+			CachedVisit(cache, "powr", Key(providers: grown.Skip(1).ToArray()), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var removed);
+			Assert.That(removed.CacheHit, Is.False);
+			Assert.That(removed.StartIndex, Is.EqualTo(0));
+
+			Assert.That(BaseBuilderQueueEvalCA.CrawlStreamCache.OnlyGrew(new[] { new CPos(1, 1) }, new[] { new CPos(1, 1), new CPos(2, 2) }), Is.True);
+			Assert.That(BaseBuilderQueueEvalCA.CrawlStreamCache.OnlyGrew(new[] { new CPos(1, 1), new CPos(3, 3) }, new[] { new CPos(1, 1), new CPos(2, 2) }), Is.False);
+			Assert.That(BaseBuilderQueueEvalCA.CrawlStreamCache.OnlyGrew(Array.Empty<CPos>(), new[] { new CPos(2, 2) }), Is.True, "from nothing to something is a growth");
+			Assert.That(BaseBuilderQueueEvalCA.CrawlStreamCache.OnlyGrew(new[] { new CPos(1, 1) }, Array.Empty<CPos>()), Is.False);
 		}
 
 		[Test]
@@ -524,10 +677,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(manager, Does.Contain("crawlSearchYield = false;"), "reset per placement attempt");
 			// successor 2 (Terra FIX on 480ea102): the cursor and the sorted, partitioned stream live in one per-generation cache keyed by the FULL search inputs; the near-base cells are a priority run, never a filter
 			Assert.That(manager, Does.Contain("readonly BaseBuilderQueueEvalCA.CrawlStreamCache crawlStream = new();"));
-			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.SearchKey(actorVariant, bi.Tiles(origin), providerTiles, advanceFrontier, target, center, minRange, maxRange,"));
+			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.SearchKey(actorVariant, bi.Tiles(origin), providers, frontierSq, target, center, minRange, maxRange,"));
+			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.ProvidersInRange(OwnBuildableAreaTiles(true), center, maxRange + requiresArea.Adjacent + reach)"), "only the providers that can matter");
+			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.NearBaseCells(providers, requiresArea.Adjacent + reach, crawlStream.NearBuffer)"), "the near-base expansion over those only, into a reused buffer");
 			Assert.That(manager, Does.Contain("crawlStream.Resolve(actorType, searchKey,"));
-			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.PartitionNearFirst(ordered, near, out var firstRun)"));
-			Assert.That(manager, Does.Contain("crawlStream.Finish(advanceStats);"));
+			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.PartitionNearFirst(ordered, near, out var firstRun, crawlStream.StreamBuffer)"));
+			Assert.That(manager, Does.Contain("crawlStream.Finish(advanceStats, found.HasValue);"), "an exhaustion from a resumed cursor becomes a confirming pass, not a park");
+			AssertInDevBlock(manager, "advanceStats.Generation = crawlStream.Generation;");
+			AssertInDevBlock(manager, "advanceStats.Visits = crawlStream.Visits;");
+			var evalSource = Source(Dir + "BaseBuilderQueueEvalCA.cs");
+			AssertInDevBlock(evalSource, "public int Generation { get; private set; }");
+			AssertInDevBlock(evalSource, "public int Visits { get; private set; }");
 			Assert.That(manager, Does.Not.Contain("cells.Where(nc =>"), "no exclusion prefilter");
 			Assert.That(manager, Does.Not.Contain("CrawlCursorStart").And.Not.Contain("CrawlCursorStore"), "no count-keyed cursor");
 
