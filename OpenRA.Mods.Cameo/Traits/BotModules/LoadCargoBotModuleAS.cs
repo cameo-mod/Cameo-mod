@@ -63,6 +63,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Don't load passengers that are further than this distance to this actor.")]
 		public readonly WDist MaxDistance = WDist.FromCells(20);
 
+		[Desc("CR-007: path-existence checks per visit. A visit checks at most this many passengers (nearest first); the scan resumes where the last visit stopped.")]
+		public readonly int PathQueriesPerVisit = 8;
+
 		public override object Create(ActorInitializer init) { return new LoadCargoBotModuleAS(init.Self, this); }
 	}
 
@@ -71,6 +74,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const string LeaseOwner = nameof(LoadCargoBotModuleAS);
 
 		readonly World world;
+
+		// CR-007: where the last visit's passenger path checks stopped (an index into the nearest-first list). Reset when the whole list fits the budget.
+		int passengerCursor;
 		readonly OpenRA.Player player;
 		readonly Predicate<Actor> unitCannotBeOrdered;
 		readonly Predicate<Actor> unitCannotBeOrderedOrIsBusy;
@@ -205,12 +211,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				&& !BotUnitLeases.IsClaimedByOther(leases, at.Actor, LeaseOwner)
 				&& cargo.HasSpace(at.Trait.Info.Weight)
 				&& (at.Actor.CenterPosition - transport.CenterPosition).HorizontalLengthSquared <= Info.MaxDistance.LengthSquared)
-					.OrderBy(at => (at.Actor.CenterPosition - transport.CenterPosition).HorizontalLengthSquared);
+					.OrderBy(at => (at.Actor.CenterPosition - transport.CenterPosition).HorizontalLengthSquared)
+				.ToList();
 
 			var orderedActors = new List<Actor>();
 
-			foreach (var p in passengers)
+			// CR-007: at most PathQueriesPerVisit path checks per visit, nearest first. A visit that stops early records where it stopped and the
+			// next visit resumes there, so a far passenger is reached later instead of never, behind nearer ones whose path fails. A list that
+			// fits the budget starts at the nearest, exactly as before.
+			var budget = Math.Max(1, Info.PathQueriesPerVisit);
+			var pathQueries = 0;
+			if (passengers.Count <= budget)
+				passengerCursor = 0;
+
+			var start = passengers.Count <= budget ? 0 : passengerCursor % passengers.Count;
+			for (var i = 0; i < passengers.Count; i++)
 			{
+				var index = (start + i) % passengers.Count;
+				var p = passengers[index];
+				if (pathQueries >= budget)
+				{
+					passengerCursor = index;
+					break;
+				}
+
+				pathQueries++;
 				if (!AIUtils.PathExist(p.Actor, transport.Location, transport))
 					continue;
 
