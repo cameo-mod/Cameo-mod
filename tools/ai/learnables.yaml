@@ -776,3 +776,288 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    def_place.reject_base:
+        rank: 54
+        name: Ticks a defence cell is skipped after the base builder refused it (DEF-PLACE-RETRY-01, ablation row def_place_retry)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.cs:DefenseCoveragePlanner; RejectedCells.cs:RejectedCells
+        knob: PlaceRejectBaseTicks
+        bounds: min=25,max=3000,safety_floor=25,unit=ticks
+        prior: 250
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: building_losses_per_defence_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    def_gate.floor_value:
+        rank: 55
+        name: Defence value floor of a reachable gate, per mille of one basic defence (DEF-LANES P3b, ablation row def_lanes_gate)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.cs:DefenseCoveragePlanner; LaneObligations.cs:LaneRank
+        knob: GateFloorPermille
+        bounds: min=100,max=3000,safety_floor=100,unit=permille
+        prior: 1000
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: building_losses_per_defence_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    def_lanes.gate_reach:
+        rank: 56
+        name: Cells from a gate within which a defence for it may stand (DEF-LANES P3b, ablation row def_lanes_gate)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.cs:DefenseCoveragePlanner; LaneApproach.cs:LaneApproach
+        knob: GateReachCells
+        bounds: min=2,max=12,safety_floor=2,unit=cells
+        prior: 6
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: building_losses_per_defence_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    def_lanes.unbuildable_ticks:
+        rank: 57
+        name: Ticks a gate with no legal cell is left alone (DEF-LANES P3b, ablation row def_lanes_gate)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.cs:DefenseCoveragePlanner; LaneObligations.cs:LaneObligations
+        knob: GateUnbuildableTicks
+        bounds: min=250,max=6000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: building_losses_per_defence_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    def_lanes.pledge_ticks:
+        rank: 58
+        name: Ticks a defence assigned to a gate counts as its cover before it stands (DEF-LANES P3b, ablation row def_lanes_gate)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.cs:DefenseCoveragePlanner; LaneObligations.cs:LaneObligations
+        knob: GatePledgeTicks
+        bounds: min=250,max=3000,safety_floor=250,unit=ticks
+        prior: 750
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: building_losses_per_defence_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    def_cover.min_count:
+        rank: 59
+        name: First defences of a game that always follow the coverage rule (DEF-LANES P3b, ablation row def_lanes_gate)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.cs:DefenseCoveragePlanner; LaneObligations.cs:LaneGateTurns
+        knob: GateCoverMinCount
+        bounds: min=1,max=4,safety_floor=1,unit=count
+        prior: 2
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: building_losses_per_defence_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    team_cluster.need_margin:
+        rank: 60
+        name: Margin on the need of a team wave too small to split (TEAM-CLUSTER-01, ablation row tc_need_cap)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; WaveNeedCap.cs:WaveNeedCap
+        knob: TcNeedMarginPermille
+        bounds: min=800,max=3000,safety_floor=800,unit=permille
+        prior: 1250
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    team_cluster.gate_eta_slack:
+        rank: 61
+        name: Extra travel a pincer arm may take to open a second entrance gate (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerGateSlackPermille
+        bounds: min=10,max=1000,safety_floor=10,unit=permille
+        prior: 250
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    team_cluster.stage_hops:
+        rank: 62
+        name: Zones before the entrance gate at which a pincer arm stages (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerStageHops
+        bounds: min=1,max=3,safety_floor=1,unit=zones
+        prior: 1
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    team_cluster.min_prong_value:
+        rank: 63
+        name: Least value of one prong, per mille of the wave bar (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerMinProngPermille
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
+    team_cluster.prong_bias:
+        rank: 64
+        name: Shift of the prong count (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerProngBiasPermille
+        bounds: min=500,max=2000,safety_floor=500,unit=permille
+        prior: 1000
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
+    team_cluster.raider_share:
+        rank: 65
+        name: Share of the committed value that raids the rear (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerRaiderSharePermille
+        bounds: min=10,max=500,safety_floor=10,unit=permille
+        prior: 150
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
+    team_cluster.staged_share:
+        rank: 66
+        name: Part of its awarded value a prong must report staged (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerStagedSharePermille
+        bounds: min=500,max=1000,safety_floor=500,unit=permille
+        prior: 800
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
+    team_cluster.stage_timeout:
+        rank: 67
+        name: Ticks after the staging time at which the go is decided on what is staged (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerStageTimeoutTicks
+        bounds: min=250,max=6000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
+    team_cluster.stage_slack:
+        rank: 68
+        name: Margin on the longest travel to staging (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerStageSlackPermille
+        bounds: min=10,max=1000,safety_floor=10,unit=permille
+        prior: 250
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
+    team_cluster.stage_backoff:
+        rank: 69
+        name: Ticks before a target is staged against again, doubled per failure (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerStageBackoffTicks
+        bounds: min=250,max=12000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
+    team_cluster.air_hold_distance:
+        rank: 70
+        name: Cells from the target at which aircraft hold (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerAirHoldCells
+        bounds: min=8,max=60,safety_floor=8,unit=cells
+        prior: 20
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
+    team_cluster.air_lead_ratio:
+        rank: 71
+        name: Air lead as a ratio of the flight time (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerAirLeadPermille
+        bounds: min=500,max=2000,safety_floor=500,unit=permille
+        prior: 1000
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
+    team_cluster.air_contact_timeout:
+        rank: 72
+        name: Ticks after the predicted contact at which waiting aircraft return (TEAM-CLUSTER-01, ablation row team_pincer)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA; TeamPincer.cs:TeamPincer
+        knob: TeamPincerAirContactTimeoutTicks
+        bounds: min=100,max=3000,safety_floor=100,unit=ticks
+        prior: 750
+        feature_schema: S.army_value,S.unit_losses,E.seen_defence_value,E.kills,team_size,personality
+        credit_metric: team_attack_trade_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: planned
