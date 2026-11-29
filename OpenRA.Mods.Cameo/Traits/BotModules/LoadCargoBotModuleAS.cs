@@ -35,6 +35,63 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	[TraitLocation(SystemActors.Player)]
 	[Desc("Lease-aware port of AS LoadCargoBotModule for genericbot: loads own infantry into allied transports",
 		"while holding a Mission lease on every walking passenger so squads cannot re-draft it mid-run.")]
+	// CR-007: one transport's resume point. Has is false until a visit stops early; At is the first passenger that visit did not check.
+	internal sealed class PassengerResume<TKey>
+	{
+		public bool Has;
+		public TKey At;
+	}
+
+	// CR-007: the bounded path-existence scan over a passenger list, nearest first. Pure: no world, no orders, so tests can drive it.
+	internal static class PassengerPathScan
+	{
+		// Yields the items whose path exists, in list order. budget <= 0, or a list that fits the budget, checks everything (the old scan) and
+		// clears the resume point. Otherwise at most budget path checks run; the first unchecked item becomes the resume point, and a later
+		// call starts there when that item is still in the list (wrapping to the start), else at the nearest. Resume state is per caller:
+		// one PassengerResume per transport, so alternating transports do not move each other's place.
+		public static IEnumerable<T> Candidates<T, TKey>(IReadOnlyList<T> items, Func<T, TKey> keyOf, Func<T, bool> pathExists,
+			int budget, PassengerResume<TKey> resume)
+		{
+			var n = items.Count;
+			if (budget <= 0 || n <= budget)
+			{
+				resume.Has = false;
+				for (var i = 0; i < n; i++)
+					if (pathExists(items[i]))
+						yield return items[i];
+
+				yield break;
+			}
+
+			var start = 0;
+			if (resume.Has)
+				for (var i = 0; i < n; i++)
+					if (EqualityComparer<TKey>.Default.Equals(keyOf(items[i]), resume.At))
+					{
+						start = i;
+						break;
+					}
+
+			var checks = 0;
+			for (var step = 0; step < n; step++)
+			{
+				var index = (start + step) % n;
+				if (checks == budget)
+				{
+					resume.Has = true;
+					resume.At = keyOf(items[index]);
+					yield break;
+				}
+
+				checks++;
+				if (pathExists(items[index]))
+					yield return items[index];
+			}
+
+			resume.Has = false;
+		}
+	}
+
 	public class LoadCargoBotModuleASInfo : ConditionalTraitInfo
 	{
 		// GC-1 roster fallback (same convention as EngineerBotModule → CaptureManagerBotModuleCA):
@@ -63,8 +120,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Don't load passengers that are further than this distance to this actor.")]
 		public readonly WDist MaxDistance = WDist.FromCells(20);
 
-		[Desc("CR-007: path-existence checks per visit. A visit checks at most this many passengers (nearest first); the scan resumes where the last visit stopped.")]
-		public readonly int PathQueriesPerVisit = 8;
+		[Desc("CR-007: path-existence checks per visit. 0 = off: every passenger in range is checked, nearest first (the old scan). Above 0 a visit checks at most this many, and the next visit to the same transport resumes at the passenger where this one stopped. Once a transport has more candidates than this, the order of loading changes.")]
+		public readonly int PathQueriesPerVisit = 0;
 
 		public override object Create(ActorInitializer init) { return new LoadCargoBotModuleAS(init.Self, this); }
 	}
@@ -75,8 +132,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly World world;
 
-		// CR-007: where the last visit's passenger path checks stopped (an index into the nearest-first list). Reset when the whole list fits the budget.
-		int passengerCursor;
+		// CR-007: each transport's resume point (its first unchecked passenger), so visits to other transports do not move it. Pruned when the transport dies or leaves.
+		readonly Dictionary<Actor, PassengerResume<Actor>> passengerResumes = new();
 		readonly OpenRA.Player player;
 		readonly Predicate<Actor> unitCannotBeOrdered;
 		readonly Predicate<Actor> unitCannotBeOrderedOrIsBusy;
@@ -216,29 +273,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var orderedActors = new List<Actor>();
 
-			// CR-007: at most PathQueriesPerVisit path checks per visit, nearest first. A visit that stops early records where it stopped and the
-			// next visit resumes there, so a far passenger is reached later instead of never, behind nearer ones whose path fails. A list that
-			// fits the budget starts at the nearest, exactly as before.
-			var budget = Math.Max(1, Info.PathQueriesPerVisit);
-			var pathQueries = 0;
-			if (passengers.Count <= budget)
-				passengerCursor = 0;
+			// CR-007: the path checks run in distance order through PassengerPathScan, which stops at PathQueriesPerVisit checks (0 = no bound) and
+			// keeps this transport's resume point. Only passengers whose path exists are yielded, so the space rule below is the one it always was.
+			if (passengerResumes.Count > 0)
+				foreach (var gone in passengerResumes.Keys.Where(t => t.IsDead || !t.IsInWorld).ToList())
+					passengerResumes.Remove(gone);
 
-			var start = passengers.Count <= budget ? 0 : passengerCursor % passengers.Count;
-			for (var i = 0; i < passengers.Count; i++)
+			if (!passengerResumes.TryGetValue(transport, out var resume))
 			{
-				var index = (start + i) % passengers.Count;
-				var p = passengers[index];
-				if (pathQueries >= budget)
-				{
-					passengerCursor = index;
-					break;
-				}
+				resume = new PassengerResume<Actor>();
+				passengerResumes[transport] = resume;
+			}
 
-				pathQueries++;
-				if (!AIUtils.PathExist(p.Actor, transport.Location, transport))
-					continue;
-
+			var pathOk = PassengerPathScan.Candidates(passengers, x => x.Actor,
+				x => AIUtils.PathExist(x.Actor, transport.Location, transport), Info.PathQueriesPerVisit, resume);
+			foreach (var p in pathOk)
+			{
 				if (cargo.HasSpace(spaceTaken + p.Trait.Info.Weight))
 				{
 					// LC1: claim before ordering — a passenger another module just took stays theirs.

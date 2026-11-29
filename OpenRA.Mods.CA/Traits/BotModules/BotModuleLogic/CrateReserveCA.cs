@@ -45,96 +45,101 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>An escorting unit is re-ordered only when it has fallen farther than the radius behind the MCV.</summary>
 		public static bool NeedsEscortOrder(int cellsFromMcv, int radiusCells) => cellsFromMcv > radiusCells;
 
-		/// <summary>CR-002: the candidate targets kept per unit. With at least as many as there are targets the result is the exact greedy below.</summary>
+		/// <summary>CR-002: the candidate targets each unit keeps in its pool. A pool that runs out is refilled, so this bounds the work per refill, not the result.</summary>
 		public const int NearestTargetsPerUnit = 8;
 
 		/// <summary>
 		/// Greedy distinct assignment: the globally closest unassigned (unit, target) pair first, so every target gets at most one unit and every
 		/// unit at most one target. Ties go to the lower unit index (the caller orders units cheapest first) then the lower target index.
-		/// Returns (unit index, target index) pairs.
-		/// CR-002 (bounded): each unit contributes only its nearestPerUnit nearest targets (ties to the lower target index), so the pair list is
-		/// at most units x nearestPerUnit. A unit whose candidates were all taken takes its nearest free target in a final pass, in unit order.
-		/// With nearestPerUnit >= targets.Count the candidates are every pair and the result is the exact greedy.
+		/// Returns (unit index, target index) pairs in the order they are picked.
+		/// CR-002: this is the exact greedy for every nearestPerUnit. Each unit keeps a pool of its nearest free targets, in (distance, target)
+		/// order, and offers its first free pool entry to one ordered set keyed by (distance, unit, target). The smallest offer is taken if its
+		/// target is still free; otherwise that unit's pool is advanced (or refilled with its next nearest free targets) and offered again.
+		/// Every target a unit could still pick is either in its pool or farther than the pool, so the offer is never above the unit's true best.
 		/// </summary>
 		public static List<(int Unit, int Target)> AssignDistinct(IReadOnlyList<(int X, int Y)> units, IReadOnlyList<(int X, int Y)> targets,
 			int nearestPerUnit = NearestTargetsPerUnit)
 		{
-			var k = Math.Max(1, nearestPerUnit);
-			var pairs = new List<(long D, int U, int T)>();
-			var near = new List<(long D, int T)>(Math.Min(k, targets.Count) + 1);
-			for (var u = 0; u < units.Count; u++)
-			{
-				near.Clear();
-				for (var t = 0; t < targets.Count; t++)
-				{
-					long dx = units[u].X - targets[t].X;
-					long dy = units[u].Y - targets[t].Y;
-					var d = dx * dx + dy * dy;
-
-					// Insert in (distance, target index) order; t ascends, so an equal distance never displaces an earlier target.
-					if (near.Count == k && d >= near[k - 1].D)
-						continue;
-
-					var at = near.Count;
-					while (at > 0 && near[at - 1].D > d)
-						at--;
-
-					near.Insert(at, (d, t));
-					if (near.Count > k)
-						near.RemoveAt(near.Count - 1);
-				}
-
-				foreach (var (d, t) in near)
-					pairs.Add((d, u, t));
-			}
-
-			pairs.Sort((a, b) => a.D != b.D ? a.D.CompareTo(b.D) : a.U != b.U ? a.U.CompareTo(b.U) : a.T.CompareTo(b.T));
-
-			var result = new List<(int, int)>();
-			var unitTaken = new bool[units.Count];
+			var k = Math.Max(1, Math.Min(nearestPerUnit, targets.Count));
 			var targetTaken = new bool[targets.Count];
-			foreach (var p in pairs)
-			{
-				if (unitTaken[p.U] || targetTaken[p.T])
-					continue;
+			var pools = new List<(long D, int T)>[units.Count];
+			var pos = new int[units.Count];
+			var offers = new SortedSet<(long D, int U, int T)>();
+			var result = new List<(int Unit, int Target)>();
 
-				unitTaken[p.U] = true;
-				targetTaken[p.T] = true;
-				result.Add((p.U, p.T));
+			void Offer(int u)
+			{
+				while (true)
+				{
+					var pool = pools[u];
+					while (pos[u] < pool.Count && targetTaken[pool[pos[u]].T])
+						pos[u]++;
+
+					if (pos[u] < pool.Count)
+					{
+						offers.Add((pool[pos[u]].D, u, pool[pos[u]].T));
+						return;
+					}
+
+					// Every pooled target is taken: the next k nearest free targets become the pool.
+					pool = NearestFree(units[u], targets, targetTaken, k);
+					pools[u] = pool;
+					pos[u] = 0;
+					if (pool.Count == 0)
+						return;
+				}
 			}
 
-			// Final pass: a unit whose candidates were all taken takes its nearest free target (ties to the lower index), in unit order.
 			for (var u = 0; u < units.Count; u++)
 			{
-				if (unitTaken[u])
-					continue;
+				pools[u] = NearestFree(units[u], targets, targetTaken, k);
+				Offer(u);
+			}
 
-				long best = long.MaxValue;
-				var bt = -1;
-				for (var t = 0; t < targets.Count; t++)
+			while (offers.Count > 0)
+			{
+				var min = offers.Min;
+				offers.Remove(min);
+				if (targetTaken[min.T])
 				{
-					if (targetTaken[t])
-						continue;
-
-					long dx = units[u].X - targets[t].X;
-					long dy = units[u].Y - targets[t].Y;
-					var d = dx * dx + dy * dy;
-					if (d < best)
-					{
-						best = d;
-						bt = t;
-					}
+					Offer(min.U);
+					continue;
 				}
 
-				if (bt < 0)
-					continue;
-
-				unitTaken[u] = true;
-				targetTaken[bt] = true;
-				result.Add((u, bt));
+				targetTaken[min.T] = true;
+				result.Add((min.U, min.T));
 			}
 
 			return result;
+		}
+
+		// The k nearest free targets of one unit, in (squared distance, target index) order. Targets are scanned in index order and an equal
+		// distance never displaces an earlier entry, so ties keep the lower target index.
+		static List<(long D, int T)> NearestFree(
+			(int X, int Y) unit, IReadOnlyList<(int X, int Y)> targets, bool[] targetTaken, int k)
+		{
+			var near = new List<(long D, int T)>(Math.Min(k, targets.Count) + 1);
+			for (var t = 0; t < targets.Count; t++)
+			{
+				if (targetTaken[t])
+					continue;
+
+				long dx = unit.X - targets[t].X;
+				long dy = unit.Y - targets[t].Y;
+				var d = dx * dx + dy * dy;
+				if (near.Count == k && d >= near[k - 1].D)
+					continue;
+
+				var at = near.Count;
+				while (at > 0 && near[at - 1].D > d)
+					at--;
+
+				near.Insert(at, (d, t));
+				if (near.Count > k)
+					near.RemoveAt(near.Count - 1);
+			}
+
+			return near;
 		}
 	}
 }
