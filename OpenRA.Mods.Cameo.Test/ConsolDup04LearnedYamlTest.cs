@@ -103,9 +103,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheArsenalLoaderKeepsItsPolicyMissingIsNeutralAndErrorsPropagate()
 		{
 			var arsenal = Source("OpenRA.Mods.Cameo/Traits/BotModules/BotLearnedPriors.cs");
-			var load = Between(arsenal, "void IBotTick.BotTick(IBot bot)", "#if CAMEO_DEV_LOGGING");
+			var load = Between(arsenal, "void IBotTick.BotTick(IBot bot)", "// The public enemy faction");
 			Assert.That(load, Does.Contain("var priorsPath = LearnedYaml.ExistingPath(fs, Info.PriorsFile);\n\t\t\tif (priorsPath == null)"));
-			Assert.That(load, Does.Contain("LEARNED priors: no priors ({Info.PriorsFile} missing), everything neutral"));
+			Assert.That(load, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\tLog.Write(\"debug\", $\"AI {player.InternalName}: LEARNED priors: no priors ({Info.PriorsFile} missing), everything neutral\");\n#endif\n\t\t\t\treturn;"), "CR-008: the missing-priors log is dev-only; the return stays unguarded");
 			Assert.That(load, Does.Contain("priors = ArsenalPriors.Parse(LearnedYaml.Parse(fs, priorsPath, Info.PriorsFile));"));
 			Assert.That(load, Does.Not.Contain("try"));
 			Assert.That(load, Does.Not.Contain("catch"));
