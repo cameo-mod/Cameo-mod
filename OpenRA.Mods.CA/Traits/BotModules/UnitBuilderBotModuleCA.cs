@@ -267,8 +267,8 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly string[] UpgradeServiceQueues = { "Promotions", "Upgrades", "Research", "Addons" };
 
 		[Desc("PROD-BUSY-02 (USER P0: all queues stay busy): the served queue types whose PAID items are NOT held by a unit-production pause vote.",
-			"OpenRA pays progressively, so such an item advances with income next to whatever the vote protects. Promotions are free and never held, so",
-			"they are not listed. Each type has its own ablation row (pb_research_through_pause, pb_upgrade_through_pause, pb_addon_through_pause).",
+			"OpenRA pays progressively, so such an item advances with income next to whatever the vote protects. Free Promotions are never held, so",
+			"the defaults do not list them (ai.yaml lists Promotions on genericbot, CR-011). Each type has its own ablation row (pb_research_through_pause, pb_upgrade_through_pause, pb_addon_through_pause, pb_promotion_through_pause).",
 			"Empty = every pause vote holds paid upgrade-service items (the UPGRADE-QUEUE-01 rule).")]
 		public readonly string[] UpgradeServiceThroughPause = { "Upgrades", "Research", "Addons" };
 
@@ -819,7 +819,7 @@ namespace OpenRA.Mods.CA.Traits
 #else
 		bool InfantryRejectLogOn => false;
 #endif
-		AblationLatch ablateAllFactories, ablateAllCategories, ablateThroughPauseResearch, ablateThroughPauseUpgrade, ablateThroughPauseAddon;
+		AblationLatch ablateAllFactories, ablateAllCategories, ablateThroughPauseResearch, ablateThroughPauseUpgrade, ablateThroughPauseAddon, ablateThroughPausePromotion;
 		bool AllFactoriesOn => switchesActive && Info.ServeAllFactories && !ablateAllFactories.Off(player, AblationIds.ProdBusyAllFactories);
 		bool AllCategoriesOn => switchesActive && Info.ServeAllCategories && !ablateAllCategories.Off(player, AblationIds.ProdBusyAllCategories);
 
@@ -834,6 +834,7 @@ namespace OpenRA.Mods.CA.Traits
 				"Research" => !ablateThroughPauseResearch.Off(player, AblationIds.ProdBusyResearchThroughPause),
 				"Upgrades" => !ablateThroughPauseUpgrade.Off(player, AblationIds.ProdBusyUpgradeThroughPause),
 				"Addons" => !ablateThroughPauseAddon.Off(player, AblationIds.ProdBusyAddonThroughPause),
+				"Promotions" => !ablateThroughPausePromotion.Off(player, AblationIds.ProdBusyPromotionThroughPause),
 				_ => false,
 			};
 		}

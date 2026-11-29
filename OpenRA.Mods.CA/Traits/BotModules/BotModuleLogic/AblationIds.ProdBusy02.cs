@@ -13,11 +13,12 @@ namespace OpenRA.Mods.CA.Traits
 {
 	// PROD-BUSY-02 rows (USER P0: every queue busy). Owner: Sonnet.
 	// Off = a unit-production pause vote holds the paid items of that served queue type again (UPGRADE-QUEUE-01 rule).
-	// Promotions are free and never held by a vote, so they have no row.
+	// CR-011: a served Promotions queue starts its paid items during a pause vote (free items always did); the row below turns that on.
 	public static partial class AblationIds
 	{
 		public const string ProdBusyResearchThroughPause = "pb_research_through_pause";
 		public const string ProdBusyUpgradeThroughPause = "pb_upgrade_through_pause";
 		public const string ProdBusyAddonThroughPause = "pb_addon_through_pause";
+		public const string ProdBusyPromotionThroughPause = "pb_promotion_through_pause";
 	}
 }
