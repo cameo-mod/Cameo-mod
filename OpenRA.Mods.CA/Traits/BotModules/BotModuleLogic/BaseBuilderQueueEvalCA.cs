@@ -148,6 +148,105 @@ namespace OpenRA.Mods.CA.Traits
 			return placed < frontier;
 		}
 
+		/// <summary>
+		/// crawl_advance_search (CR-013): the smallest squared distance from any frontier tile to the aim (<see cref="int.MaxValue"/> = no frontier evidence).
+		/// </summary>
+		public static int FrontierDistanceSq(IReadOnlyList<CPos> frontierTiles, CPos aim)
+		{
+			var frontier = int.MaxValue;
+			if (frontierTiles == null)
+				return frontier;
+
+			foreach (var t in frontierTiles)
+				frontier = Math.Min(frontier, (t - aim).LengthSquared);
+
+			return frontier;
+		}
+
+		/// <summary><see cref="AdvancesFrontier"/> against a precomputed <see cref="FrontierDistanceSq"/>: a footprint tile strictly closer to the aim than the frontier. No frontier = no veto.</summary>
+		public static bool AdvancesFrontierSq(IEnumerable<CPos> placedTiles, int frontierSq, CPos aim)
+		{
+			if (frontierSq == int.MaxValue)
+				return true;
+
+			foreach (var t in placedTiles)
+				if ((t - aim).LengthSquared < frontierSq)
+					return true;
+
+			return false;
+		}
+
+		/// <summary>crawl_advance_search: how many cells the search may examine AFTER the first legal one (a perf bound, not a behaviour threshold; the scan up to that first legal cell is unchanged).</summary>
+		public const int CrawlSearchExtraCells = 1024;
+
+		/// <summary>crawl_advance_search: what one candidate search saw, for the DEV rejection line and the tests.</summary>
+		public sealed class CrawlSearchStats
+		{
+			public int Variant;
+			public int Scanned;
+			public int Legal;
+			public int NonAdvancing;
+			public int RejectedPlace;
+			public int RejectedFar;
+			public int RejectedGap;
+			public CPos? FirstLegal;
+			public string Cause = "none";
+
+			public int Illegal => Scanned - Legal;
+		}
+
+		/// <summary>
+		/// crawl_advance_search (CR-013): the first legal cell, in the order given, whose footprint advances the frontier. The caller passes the cells sorted ascending by squared distance to the
+		/// aim (<paramref name="sorted"/>) and the footprint of the RESOLVED placement variant, so the legality, the footprint and the forward test describe the same building. A sorted walk stops
+		/// once no later cell can advance: a footprint tile lies at most <paramref name="reachSq"/> (squared) from its origin cell, so an origin farther than frontier + reach from the aim cannot
+		/// bring a tile strictly inside the frontier distance. After the first legal cell at most <see cref="CrawlSearchExtraCells"/> further cells are examined. Deterministic: no draw, input order.
+		/// Cause: advance | no_legal_cell | legal_no_advance | legal_no_advance_budget | at_aim.
+		/// </summary>
+		public static CPos? AdvanceSearch(IEnumerable<CPos> cells, CPos aim, int frontierSq, bool sorted, int reachSq,
+			Func<CPos, bool> legal, Func<CPos, IEnumerable<CPos>> footprint, CrawlSearchStats stats)
+		{
+			stats.Cause = "no_legal_cell";
+			if (frontierSq == 0)
+			{
+				// the frontier already stands on the aim: no footprint tile can be strictly closer
+				stats.Cause = "at_aim";
+				return null;
+			}
+
+			var cutoffSq = sorted && frontierSq != int.MaxValue
+				? Math.Pow(Math.Sqrt(frontierSq) + Math.Sqrt(reachSq), 2) + 1
+				: double.MaxValue;
+			var extra = 0;
+			foreach (var cell in cells)
+			{
+				if ((cell - aim).LengthSquared > cutoffSq)
+					break;
+
+				if (stats.FirstLegal.HasValue && ++extra > CrawlSearchExtraCells)
+				{
+					stats.Cause = "legal_no_advance_budget";
+					return null;
+				}
+
+				stats.Scanned++;
+				if (!legal(cell))
+					continue;
+
+				stats.Legal++;
+				stats.FirstLegal ??= cell;
+				if (AdvancesFrontierSq(footprint(cell), frontierSq, aim))
+				{
+					stats.Cause = "advance";
+					return cell;
+				}
+
+				stats.NonAdvancing++;
+			}
+
+			stats.Cause = stats.Legal > 0 ? "legal_no_advance" : "no_legal_cell";
+			return null;
+		}
+
 		/// <summary>CB1: the opening's barracks-first policy window for this faction.</summary>
 		public static bool OpeningBarracksPolicy(bool limitsPresent, bool prioritize, bool factionListed, bool completed) =>
 			limitsPresent && prioritize && factionListed && !completed;

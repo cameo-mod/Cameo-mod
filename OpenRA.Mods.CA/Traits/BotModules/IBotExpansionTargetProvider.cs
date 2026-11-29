@@ -357,6 +357,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool CrawlAdvanceOnly => false;
 
+		/// <summary>
+		/// crawl_advance_search (CR-013): the forward test runs inside the candidate search, on the resolved placement variant's footprint, and the search continues past a legal cell that does not
+		/// advance (bounded). Needs <see cref="CrawlAdvanceOnly"/>. False = the first legal cell is the only candidate.
+		/// </summary>
+		bool CrawlAdvanceSearch => false;
+
 		/// <summary>crawl_ally_anchor (light team crawl): the visible allied buildable-area buildings are part of the crawl frontier (allybuild is on). False = own frontier only.</summary>
 		bool CrawlAllyAnchor => false;
 

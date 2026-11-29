@@ -925,6 +925,10 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
+#if CAMEO_DEV_LOGGING
+			CrawlPlacementCheck();
+#endif
+
 			// CONSOLIDATE-03 P4: the required margin comes from PowerArbiter (growth by building group, BASE-13 cap, then the build-order power_margin knob, 12.25; no provider = unchanged).
 			minimumExcessPower = PowerArbiter.Required(baseBuilder.Info.MinimumExcessPower, baseBuilder.Info.MaximumExcessPower, baseBuilder.Info.ExcessPowerIncrement,
 				baseBuilder.Info.ExcessPowerIncreaseThreshold, playerBuildings.Count(), PowerCapOn, baseBuilder.Info.PowerMarginCap, BuildOrderPowerMilli());
@@ -1605,6 +1609,10 @@ namespace OpenRA.Mods.CA.Traits
 					failCount = 0;
 					readyHoldSince.Remove(queue.Actor.ActorID);
 					NotifyPlacement(currentBuilding.Item, location.Value, queue.Actor.ActorID, orderString, type, advisedDefense != null || demandAdvisedDefense, lastFrontBackPick);
+#if CAMEO_DEV_LOGGING
+					if (type == BuildingType.BaseCrawl)
+						CrawlPlacementNote(currentBuilding.Item, location.Value);
+#endif
 
 					// REPLAY-HEALTH-LOGGER (F2): the place order is in flight — the intent
 					// emits as PlacementOrdered now; Placed resolves only on actor-lifecycle
@@ -3561,7 +3569,8 @@ namespace OpenRA.Mods.CA.Traits
 		// Find the buildable cell that is closest to pos and centered around center.
 		// The building gap belongs to the placement advisor (BuildingGapRule.Resolve; no advisor = no gap);
 		// defense-style callers pass defenseGap so walls/turrets can still form tighter lines.
-		(CPos? Location, CPos Center, int Variant) findPos(string actorType, bool distanceToBaseIsImportant, Actor producer, CPos center, CPos target, int minRange, int maxRange, int distanceRequirement = 0, bool sortMax = false, bool defenseGap = false, CPos? anchorTieBreak = null, bool anchorOrder = false, bool bypassAdvisor = false)
+		(CPos? Location, CPos Center, int Variant) findPos(string actorType, bool distanceToBaseIsImportant, Actor producer, CPos center, CPos target, int minRange, int maxRange, int distanceRequirement = 0, bool sortMax = false, bool defenseGap = false, CPos? anchorTieBreak = null, bool anchorOrder = false, bool bypassAdvisor = false,
+			IReadOnlyList<CPos> advanceFrontier = null, BaseBuilderQueueEvalCA.CrawlSearchStats advanceStats = null)
 		{
 			var actorInfo = world.Map.Rules.Actors[actorType];
 			var actorVariant = 0;
@@ -3655,6 +3664,39 @@ namespace OpenRA.Mods.CA.Traits
 						c => world.CanPlaceBuilding(c, actorInfo, bi, null));
 					return (BaseBuilderQueueEvalCA.AdvisorPick(chosen, candidates), center, actorVariant);
 				}
+			}
+			else if (advanceFrontier != null && advanceStats != null)
+			{
+				// crawl_advance_search (CR-013): the forward test runs HERE, inside the candidate search, on the footprint of the variant resolved above (actorInfo / bi), and the search walks
+				// past a legal cell that does not advance. The same four admission tests as the plain loop below, counted per cause for the DEV line.
+				advanceStats.Variant = actorVariant;
+				if (!actorInfo.HasTraitInfo<GivesBuildableAreaInfo>())
+				{
+					advanceStats.Cause = "no_buildable_area";
+					return (null, center, 0);
+				}
+
+				// "ok || Missed(ref counter)": the test's own answer, and a refusal is counted.
+				static bool Missed(ref int counter)
+				{
+					counter++;
+					return false;
+				}
+
+				var origin = new CPos(0, 0);
+				var reachSq = bi.Tiles(origin).Max(t => (t - origin).LengthSquared);
+				var found = BaseBuilderQueueEvalCA.AdvanceSearch(cells, target, BaseBuilderQueueEvalCA.FrontierDistanceSq(advanceFrontier, target),
+					center != target || anchorOrder, reachSq,
+					cell => BaseBuilderQueueEvalCA.PlacementCellAdmitted(
+						() => world.CanPlaceBuilding(cell, actorInfo, bi, null) || Missed(ref advanceStats.RejectedPlace),
+						() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell) || Missed(ref advanceStats.RejectedFar),
+						() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
+						() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains) || Missed(ref advanceStats.RejectedGap)),
+					cell => bi.Tiles(cell), advanceStats);
+				if (found.HasValue)
+					return (found.Value, center, actorVariant);
+
+				return (null, center, 0);
 			}
 			else
 			{
@@ -4181,15 +4223,22 @@ namespace OpenRA.Mods.CA.Traits
 						var anchor = advanceOnly && BaseBuilderQueueEvalCA.NearestTile(frontierTiles, crawlAim.Value) is { } frontierTile
 							? frontierTile
 							: crawlLaw?.CrawlFrontierAnchor ?? baseCenter;
-						var toward = findPos(actorType, distanceToBaseIsImportant, producer, anchor, crawlAim.Value,
+						// crawl_advance_search (CR-013): the forward test runs inside the candidate search on the resolved variant's footprint and the search walks past a non-advancing legal cell;
+						// the field is parked only when no legal cell advances. Row off = the single-candidate search below, byte for byte.
+						var advanceSearch = advanceOnly && frontierTiles.Count > 0 && crawlLaw.CrawlAdvanceSearch;
+						var searchStats = advanceSearch ? new BaseBuilderQueueEvalCA.CrawlSearchStats() : null;
+						var toward = advanceSearch
+							? findPos(actorType, distanceToBaseIsImportant, producer, anchor, crawlAim.Value, 0, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: true,
+								advanceFrontier: frontierTiles, advanceStats: searchStats)
+							: findPos(actorType, distanceToBaseIsImportant, producer, anchor, crawlAim.Value,
 							advanceOnly && frontierTiles.Count > 0 ? 0 : baseBuilder.Info.MinBaseRadius, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: crawlLaw != null);
-						if (advanceOnly && !(toward.Location != null && actorInfo.HasTraitInfo<GivesBuildableAreaInfo>()
+						if (advanceOnly && !(advanceSearch ? toward.Location != null : toward.Location != null && actorInfo.HasTraitInfo<GivesBuildableAreaInfo>()
 							&& BaseBuilderQueueEvalCA.AdvancesFrontier(actorInfo.TraitInfo<BuildingInfo>().Tiles(toward.Location.Value), frontierTiles, crawlAim.Value)))
 						{
 							if (crawlLaw.WantedLinkBuilding == actorType)
 								crawlLaw.CrawlLinkNoAdvance();
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell");
+							Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
 #endif
 							return findPos(actorType, distanceToBaseIsImportant, producer, baseCenter, baseCenter, baseBuilder.Info.MinBaseRadius,
 								distanceToBaseIsImportant ? baseBuilder.Info.MaxBaseRadius : world.Map.Grid.MaximumTileSearchRange);
@@ -4198,7 +4247,7 @@ namespace OpenRA.Mods.CA.Traits
 						if (toward.Location != null)
 						{
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): EX-1 BaseCrawl {actorType} at {toward.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}");
+							Log.Write("debug", $"AI ({player.ClientIndex}): EX-1 BaseCrawl {actorType} at {toward.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}{CrawlSearchLine(searchStats)}");
 #endif
 							return toward;
 						}
@@ -4240,6 +4289,37 @@ namespace OpenRA.Mods.CA.Traits
 			// Can't find a build location
 			return (null, null, 0);
 		}
+
+#if CAMEO_DEV_LOGGING
+		// crawl_advance_search (CR-013): why the search ended, for the DEV rejection line: advance | no_legal_cell (no legal cell at all) | legal_no_advance (legal cells, none strictly forward)
+		// | legal_no_advance_budget | no_buildable_area (the resolved variant gives no buildable area) | at_aim. Empty when the row is off (the single-candidate search cannot tell).
+		static string CrawlSearchLine(BaseBuilderQueueEvalCA.CrawlSearchStats s) => s == null ? "" :
+			$"; search cause {s.Cause}, variant {s.Variant}, scanned {s.Scanned}, legal {s.Legal} ({s.NonAdvancing} not forward), refused: place {s.RejectedPlace} far {s.RejectedFar} gap {s.RejectedGap}, first legal {(s.FirstLegal.HasValue ? s.FirstLegal.Value.ToString() : "none")}";
+
+		// EX-1 only proves a candidate was picked: the crawl placements are tracked until the engine shows a building on the ordered cell.
+		const int CrawlAcceptTimeoutTicks = 150;
+		readonly List<(string Item, CPos Cell, int Tick)> crawlPlacedPending = new();
+
+		void CrawlPlacementNote(string item, CPos cell) => crawlPlacedPending.Add((item, cell, world.WorldTick));
+
+		void CrawlPlacementCheck()
+		{
+			for (var i = crawlPlacedPending.Count - 1; i >= 0; i--)
+			{
+				var (item, cell, tick) = crawlPlacedPending[i];
+				if (playerBuildings.Any(b => !b.IsDead && b.Location == cell))
+				{
+					Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-ACCEPT {item} stands at {cell}, {world.WorldTick - tick} ticks after the order (engine accepted) at tick {world.WorldTick}");
+					crawlPlacedPending.RemoveAt(i);
+				}
+				else if (world.WorldTick - tick > CrawlAcceptTimeoutTicks)
+				{
+					Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-REFUSED {item} at {cell}: no building after {world.WorldTick - tick} ticks (engine refused, or the cell was lost) at tick {world.WorldTick}");
+					crawlPlacedPending.RemoveAt(i);
+				}
+			}
+		}
+#endif
 
 		// crawl_advance_only: the footprint tiles of our buildable-area buildings, the frontier the crawl closes on the aim from (the planner measures the same set).
 		// crawl_ally_anchor (light team crawl): with the row on the visible allied buildable-area buildings join the frontier (the engine lets us build next to them with allybuild on).
