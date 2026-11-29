@@ -353,6 +353,11 @@ namespace OpenRA.Mods.CA.Traits
 			"(a yard with no own refinery within the radius). Gated by SwitchCondition.")]
 		public readonly bool RefYardMainOnly = false;
 
+		[Desc("PLACE-ORDER-DEDUP-01 (row place_order_dedup): an item whose PlaceBuilding order is still pending is not ordered again, by the queue sweep or by the refinery episode path.",
+			"The pending request clears when the engine places the item or removes it from the queue. Only the stale timeout (BotQueuePendingTerminal.MaxInFlightTicks) re-issues.",
+			"Off = the old sweep, which re-orders while an earlier order is still in flight. Gated by SwitchCondition.")]
+		public readonly bool PlaceOrderDedup = false;
+
 		[Desc("CONSOLIDATE-01 C9 (P7, X6): the unit-production pause for a missing refinery applies only until the first refinery has ever stood (the opening). After that a bot that loses",
 			"its refineries keeps building units, because that is exactly when it needs them. Gated by SwitchCondition; row ub_refinery_pause_opening.")]
 		public readonly bool RefineryPauseOpeningOnly = false;
@@ -1045,6 +1050,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		AblationLatch ablateRefYardFix; // REF-YARD-01
 		public bool RefYardFixArmed => Info.RefYardMainOnly && switchesActive && !ablateRefYardFix.Off(player, AblationIds.RefYardFix);
+
+		AblationLatch ablatePlaceOrderDedup; // PLACE-ORDER-DEDUP-01
+		public bool PlaceOrderDedupArmed => Info.PlaceOrderDedup && switchesActive && !ablatePlaceOrderDedup.Off(player, AblationIds.PlaceOrderDedup);
 		public bool FloorEssentialsExemptArmed => Info.FloorEssentialsExempt && switchesActive;
 		public bool ReadyWatchdogArmed => Info.ReadyWatchdogAll && switchesActive;
 		AblationLatch ablateRecountInFlight; // CONSOLIDATE-01 c1

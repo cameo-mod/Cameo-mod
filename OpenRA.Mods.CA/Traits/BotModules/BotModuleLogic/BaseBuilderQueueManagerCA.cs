@@ -1602,6 +1602,10 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else
 				{
+					// PLACE-ORDER-DEDUP-01: an item whose PlaceBuilding is still pending is not ordered again (no failure budget spent).
+					if (PlaceOrderInFlight(queue, currentBuilding))
+						return true;
+
 					failCount = 0;
 					readyHoldSince.Remove(queue.Actor.ActorID);
 					NotifyPlacement(currentBuilding.Item, location.Value, queue.Actor.ActorID, orderString, type, advisedDefense != null || demandAdvisedDefense, lastFrontBackPick);
@@ -1679,6 +1683,10 @@ namespace OpenRA.Mods.CA.Traits
 		internal void EmitEpisodePlacement(IBot bot, ProductionQueue queue, ProductionItem item, CPos cell,
 			RefineryAnchorClaim? claim, ExpansionDemand demand)
 		{
+			// PLACE-ORDER-DEDUP-01: the same item is not ordered again while its earlier order is pending (sweep or episode).
+			if (PlaceOrderInFlight(queue, item))
+				return;
+
 			var requestRef = demand?.Mcv ?? BaseBuilderQueueEvalCA.FirstRequestedRefinery(baseBuilder.RequestedRefineries);
 			if (requestRef != null && !baseBuilder.RequestedRefineries.ContainsKey(requestRef))
 				requestRef = null;
@@ -1772,6 +1780,19 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			frontBackAdvisors ??= player.PlayerActor.TraitsImplementing<IBotFrontBackAdvisor>().ToArray();
 			return frontBackAdvisors.FirstOrDefault(a => a.IsActive);
+		}
+
+		// PLACE-ORDER-DEDUP-01 (switch PlaceOrderDedup, row place_order_dedup): true while this item's PlaceBuilding is pending and not stale.
+		// The pending request clears when the engine places the item or removes it from the queue; only the stale timeout re-issues.
+		bool PlaceOrderInFlight(ProductionQueue queue, object item)
+		{
+			if (!baseBuilder.PlaceOrderDedupArmed || queueWatches == null || !queueWatches.TryGetValue(queue, out var watch))
+				return false;
+
+			var pending = FindPending(watch, item);
+			return BaseBuilderQueueEvalCA.PlaceOrderBlocked(true,
+				pending != null && pending.Kind == BotQueueTransitionKind.Placed,
+				pending != null && pending.Stale(world.WorldTick));
 		}
 
 		void NotifyPlacement(string item, CPos cell, uint producerId, string orderString, BuildingType type, bool advisedDefence, FrontBackPick? frontBackPick)

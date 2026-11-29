@@ -920,6 +920,12 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool LocationSiteProven(bool live, bool own, bool nameMatches, bool locationEqualsSite)
 			=> live && own && nameMatches && locationEqualsSite;
 
+		/// <summary>PLACE-ORDER-DEDUP-01 (row place_order_dedup): the queue sweep and the refinery episode path do not
+		/// order an item again while its earlier PlaceBuilding is still pending. Armed, a pending placement blocks a new
+		/// order until it is stale (BotQueuePendingTerminal.MaxInFlightTicks); a cancel never blocks; switched off never blocks.</summary>
+		public static bool PlaceOrderBlocked(bool armed, bool pendingPlacement, bool stale)
+			=> armed && pendingPlacement && !stale;
+
 		/// <summary>QUEUE-REMOVAL-DISCRIMINATOR (01a13686): the removal-cause ladder for an
 		/// item that left its queue — every rung is event-local state resolved at the emit
 		/// tick, never intent or correlation. Elimination trumps all (the seat ended); a

@@ -6361,6 +6361,8 @@ Player:
 		RefineryEconomyGate: true
 		# REF-YARD-01 (row ref_yard_fix, RCA-R03): the yard bypass above belongs to an EXPANSION yard only; the main yard keeps just its very first refinery ahead of the opening (ref1, war factory, ref2). genericbot only.
 		RefYardMainOnly: true
+		# PLACE-ORDER-DEDUP-01 (row place_order_dedup): no second PlaceBuilding for an item whose order is still pending, by the queue sweep or the refinery episode. genericbot only.
+		PlaceOrderDedup: true
 		# REF-INTERVAL-LADDER (row rf_interval_ladder, USER VALUE 2100 - 150 r, BS-03 step 4 port): the refinery interval follows the difficulty ladder (Noob 2250 .. God 750).
 		RefineryIntervalLadder: true
 		# PROD-BUSY cycle: above the same line, more production buildings cycled across the types (row pb_cycle_production); genericbot only.
