@@ -61,7 +61,9 @@ namespace OpenRA.Mods.CA.Traits
 			var index = new List<int>(items.Count);
 			for (var i = 0; i < items.Count; i++)
 			{
-				if (AtBuildLimit(limitOf(items[i].Name), countOf(items[i].Name)))
+				// limitOf first: an unlimited item (0) never reads countOf, so no world scan for it.
+				var limit = limitOf(items[i].Name);
+				if (limit > 0 && AtBuildLimit(limit, countOf(items[i].Name)))
 					continue;
 
 				kept.Add(items[i]);

@@ -41,16 +41,16 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheCandidateLoopSkipsAtLimitItemsBeforeTheChoiceSoTheyAreNotRechosenEachPass()
+		public void TheLiveCandidateLoopChoosesWithTheLimitAwareHelperOnly()
 		{
 			var src = Unit();
 			var from = src.IndexOf("void ServeUpgradeQueues(IBot bot)", StringComparison.Ordinal);
 			var to = src.IndexOf("void TryBuildOpeningDefense(IBot bot)", from, StringComparison.Ordinal);
 			var service = src.Substring(from, to - from);
-			var limit = service.IndexOf("if (UpgradeAtBuildLimit(queue, item))", StringComparison.Ordinal);
-			var choose = service.IndexOf("UpgradeServiceCA.Choose(candidates", StringComparison.Ordinal);
-			Assert.That(limit, Is.GreaterThanOrEqualTo(0), "the at-limit check is in the candidate loop");
-			Assert.That(limit, Is.LessThan(choose), "the check runs before the choice, so an at-limit item is never picked");
+			// the live choice drops at-limit items; no plain choice over the candidates can pick one
+			Assert.That(service, Does.Contain("UpgradeServiceCA.ChooseBelowLimit(candidates, inProduction, heldByPause"), "the live choice is the limit-aware one");
+			Assert.That(service, Does.Not.Contain("UpgradeServiceCA.Choose(candidates"), "no plain choice over the candidates");
+			Assert.That(service, Does.Contain("BuildLimitFor(queue, byName[name])"), "the limit is the engine's BuildLimit for this queue");
 		}
 
 		[Test]
@@ -84,10 +84,21 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AnUnlimitedItemNeverReadsItsCount()
+		{
+			var items = new List<UpgradeServiceCA.Candidate> { new("a", 0, 5), new("b", 0, 1) };
+			var read = new List<string>();
+			int Count(string n) { read.Add(n); return 99; }
+
+			Assert.That(UpgradeServiceCA.ChooseBelowLimit(items, new HashSet<string>(), false, _ => 0, Count), Is.EqualTo(0));
+			Assert.That(read, Is.Empty, "BuildLimit 0 skips the world scan entirely");
+		}
+
+		[Test]
 		public void TheLimitTestUsesTheSameBuildableInfoTheEngineResolvesOrdersWith()
 		{
 			var src = Unit();
-			var from = src.IndexOf("bool UpgradeAtBuildLimit(ProductionQueue queue, ActorInfo item)", StringComparison.Ordinal);
+			var from = src.IndexOf("int BuildLimitFor(ProductionQueue queue, ActorInfo item)", StringComparison.Ordinal);
 			var to = src.IndexOf("int BuildLimitCountFor(ActorInfo item)", from, StringComparison.Ordinal);
 			Assert.That(src.Substring(from, to - from), Does.Contain("BuildableInfo.GetTraitForQueue(item, queue.Info.Type)"));
 		}

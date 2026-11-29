@@ -1706,10 +1706,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		// UQ-02 BuildLimit gap: BuildableItems does not check BuildLimit, and ResolveOrder refuses an at-limit start silently (no item queued),
 		// so the same item was offered and refused on every service pass. Same count as ProductionQueue.BuildLimitCount (owned + queued + reserved).
-		bool UpgradeAtBuildLimit(ProductionQueue queue, ActorInfo item)
+		// The BuildLimit the engine enforces for this item in this queue (0 = none).
+		static int BuildLimitFor(ProductionQueue queue, ActorInfo item)
 		{
-			var bi = BuildableInfo.GetTraitForQueue(item, queue.Info.Type);
-			return bi != null && UpgradeServiceCA.AtBuildLimit(bi.BuildLimit, BuildLimitCountFor(item));
+			return BuildableInfo.GetTraitForQueue(item, queue.Info.Type)?.BuildLimit ?? 0;
 		}
 
 		int BuildLimitCountFor(ActorInfo item)
@@ -1767,13 +1767,10 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						var candidates = new List<UpgradeServiceCA.Candidate>();
 						var infos = new List<ActorInfo>();
+						var byName = new Dictionary<string, ActorInfo>(StringComparer.Ordinal);
 						foreach (var item in queue.BuildableItems())
 						{
 							if (!ShouldBuild(item.Name, true, queue.Info.Type))
-								continue;
-
-							// UQ-02 BuildLimit gap: an at-limit item is never offered (see UpgradeAtBuildLimit).
-							if (UpgradeAtBuildLimit(queue, item))
 								continue;
 
 							// the once-done registry: first sight of the type stamps its available tick; a completed type (or a member of a completed exclusive set) is not started again
@@ -1784,9 +1781,12 @@ namespace OpenRA.Mods.CA.Traits
 							candidates.Add(new UpgradeServiceCA.Candidate(item.Name, Cost(queue, item),
 								shares != null && shares.TryGetValue(item.Name, out var w) ? Math.Max(w, 0) : -1, onceOn ? upgradeDone.Since(item.Name) : 0));
 							infos.Add(item);
+							byName[item.Name] = item;
 						}
 
-						var index = UpgradeServiceCA.Choose(candidates, inProduction, heldByPause, (int)player.PlayerActor.ActorID);
+						// UQ-02 BuildLimit gap: ChooseBelowLimit drops an at-limit item before the choice (ResolveOrder refuses it silently); the count is read only for limited items.
+						var index = UpgradeServiceCA.ChooseBelowLimit(candidates, inProduction, heldByPause,
+							name => BuildLimitFor(queue, byName[name]), name => BuildLimitCountFor(byName[name]), (int)player.PlayerActor.ActorID);
 						if (index < 0)
 							break; // nothing startable now (all researched, next tier locked, unaffordable); looked at again on the next visit
 
