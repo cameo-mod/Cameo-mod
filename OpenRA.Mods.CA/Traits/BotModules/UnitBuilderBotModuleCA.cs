@@ -1373,11 +1373,49 @@ namespace OpenRA.Mods.CA.Traits
 
 		int Cost(ProductionQueue queue, ActorInfo unit) => costCache.Get(queue, unit);
 
+		// CR-021: one owner/name census per visit. No order executes inside a visit and no actor is created or removed by it, so the census built
+		// on first use is the same one each per-candidate world scan would return. It exists only inside a visit; outside one, callers scan live.
+		bool inVisit;
+		Dictionary<string, int> visitOwnedByName;
+
+		Dictionary<string, int> VisitOwnedByName()
+		{
+			if (visitOwnedByName != null)
+				return visitOwnedByName;
+
+			var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (var a in world.Actors)
+				if (!a.IsDead && a.Owner == player)
+					counts[a.Info.Name] = counts.TryGetValue(a.Info.Name, out var n) ? n + 1 : 1;
+
+			return visitOwnedByName = counts;
+		}
+
+		// The live count of player's alive actors named name: the visit census inside a visit, else the direct world scan (unchanged predicate).
+		int OwnedCount(string name)
+		{
+			if (inVisit)
+				return VisitOwnedByName().TryGetValue(name, out var n) ? n : 0;
+
+			return world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name);
+		}
+
 		void IBotTick.BotTick(IBot bot)
 		{
 			UbVisitBegin();
 			costCache.BeginVisit(CostCacheOn);
-			BotTickVisit(bot);
+			inVisit = true;
+			visitOwnedByName = null;
+			try
+			{
+				BotTickVisit(bot);
+			}
+			finally
+			{
+				inVisit = false;
+				visitOwnedByName = null;
+			}
+
 			costCache.EndVisit();
 			UbVisitEnd();
 		}
@@ -1643,6 +1681,12 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var now = world.WorldTick;
+
+			// CR-020: a healthy base leaves before the producer list is built. The need is cached for 25 ticks; while it is clear and not due,
+			// the visit returns exactly where the code below would (no side effect is skipped: the list is only read, and the need is not recomputed).
+			if (mcvNeedCheckTick >= 0 && now - mcvNeedCheckTick < 25 && !mcvNeeded)
+				return;
+
 			var queues = world.ActorsWithTrait<ProductionQueue>().Where(a => a.Actor.Owner == player && a.Trait.Enabled).Select(a => a.Trait).ToArray();
 
 			// The need is recomputed every 25 ticks; while it holds, every visit looks for a free slot so the MCV wins it before the ordinary fill.
@@ -2402,7 +2446,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (!batch.LimitHeadroom.TryGetValue(name, out var headroom))
 			{
-				headroom = limit - world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name);
+				headroom = limit - OwnedCount(name);
 				batch.LimitHeadroom[name] = headroom;
 			}
 
@@ -2705,12 +2749,18 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				// A free slot: the queue absorbs money unless the unit caps leave it nothing to build.
+				// CR-021: inside a visit the census is shared; UnitLimitReached reads only names that have a limit, so the wider map answers the same.
 				if (Info.UnitLimits != null && ownedByName == null)
 				{
-					ownedByName = new Dictionary<string, int>(StringComparer.Ordinal);
-					foreach (var a in world.Actors)
-						if (!a.IsDead && a.Owner == player && Info.UnitLimits.ContainsKey(a.Info.Name))
-							ownedByName[a.Info.Name] = ownedByName.TryGetValue(a.Info.Name, out var n) ? n + 1 : 1;
+					if (inVisit)
+						ownedByName = VisitOwnedByName();
+					else
+					{
+						ownedByName = new Dictionary<string, int>(StringComparer.Ordinal);
+						foreach (var a in world.Actors)
+							if (!a.IsDead && a.Owner == player && Info.UnitLimits.ContainsKey(a.Info.Name))
+								ownedByName[a.Info.Name] = ownedByName.TryGetValue(a.Info.Name, out var n) ? n + 1 : 1;
+					}
 				}
 
 				if (queue.BuildableItems().Any(b => !CappedOut(b) && !UnitLimitReached(b.Name, ownedByName)))
@@ -2779,7 +2829,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (Info.UnitLimits != null &&
 				Info.UnitLimits.ContainsKey(name) &&
-				world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name) >= Info.UnitLimits[name])
+				OwnedCount(name) >= Info.UnitLimits[name])
 				return "limit";
 
 			// S1/F1: the capturer ratio — counts only while the cap is on AND the candidate
