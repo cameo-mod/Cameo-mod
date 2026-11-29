@@ -60,7 +60,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheCacheLivesForOneVisitAndEveryUnitBuilderCostReadUsesIt()
 		{
 			var u = Source(Unit);
-			Assert.That(u, Does.Contain("UbVisitBegin();\n\t\t\tcostCache.BeginVisit(CostCacheOn);\n\t\t\tBotTickVisit(bot);\n\t\t\tcostCache.EndVisit();\n\t\t\tUbVisitEnd();"));
+			Assert.That(u, Does.Contain("UbVisitBegin();\n\t\t\tcostCache.BeginVisit(CostCacheOn);\n\t\t\tinVisit = true;\n\t\t\tvisitOwnedByName = null;\n\t\t\ttry\n\t\t\t{\n\t\t\t\tBotTickVisit(bot);\n\t\t\t}\n\t\t\tfinally\n\t\t\t{\n\t\t\t\tinVisit = false;\n\t\t\t\tvisitOwnedByName = null;\n\t\t\t}\n\n\t\t\tcostCache.EndVisit();\n\t\t\tUbVisitEnd();"));
 			Assert.That(u, Does.Contain("int Cost(ProductionQueue queue, ActorInfo unit) => costCache.Get(queue, unit);"));
 			Assert.That(u, Does.Not.Contain("GetProductionCost("), "the unit builder has no live cost read left");
 			Assert.That(Source(Harvest), Does.Not.Contain("GetProductionCost("));
