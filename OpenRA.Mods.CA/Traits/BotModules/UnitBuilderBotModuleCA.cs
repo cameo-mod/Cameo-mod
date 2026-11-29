@@ -1501,6 +1501,7 @@ namespace OpenRA.Mods.CA.Traits
 				// oversubscribe a slot, cash or headroom another site already claimed.
 				// Discarded when the pass ends; nothing durable. Flag off never allocates.
 				var batch = FairService ? new ProducerServiceBatch(playerResources.GetCashAndResources()) : null;
+				SeedBatchWithPaygoStarts(batch); // CR-009: the recovery / paygo starts of this visit already hold their slots
 				CashLedgerRow(); // CONSOLIDATE-03 P2 (b), DEV only
 
 				if (FairService && buildIntents.HasWaiting)

@@ -131,6 +131,21 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Free slots of a queue after what this visit's paygo steps already started in it (the live slots alone with both rows off).</summary>
 		int PaygoFreeSlots(ProductionQueue queue) => LiveFreeSlots(queue) - PaygoPendingOf(queue);
 
+		/// <summary>
+		/// CR-009 / batch-seed FIX: the orders the recovery and paygo steps started this visit (MCV rebuild, HARV-01 target, the paygo request step) ran BEFORE the pass's reservation batch existed, and the live queue does
+		/// not show an order that is still in the outgoing list. Without this the external-request scan (batch.SlotsFree) and the unit roll (SlotAvailable / held = queued + PendingOf) hand the same slot out again.
+		/// Each start takes its slot in the batch; the cash is left alone (a paygo start is paid progressively by the engine, not reserved from the bank). Empty with both rows off: nothing is ever noted then.
+		/// </summary>
+		void SeedBatchWithPaygoStarts(ProducerServiceBatch batch)
+		{
+			if (batch == null || paygoPendingTick != world.WorldTick)
+				return;
+
+			foreach (var pair in paygoPending)
+				for (var i = 0; i < pair.Value; i++)
+					batch.Reserve(pair.Key, 0);
+		}
+
 		bool IsPaygoHarvesterRequest(string name) =>
 			HarvPaygoOn && RefreshHarvesterCounts() && harvesterModule.Info.HarvesterTypes.Contains(name);
 

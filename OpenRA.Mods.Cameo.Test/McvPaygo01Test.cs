@@ -169,6 +169,57 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheBatchIsSeededWithTheSlotsTheRecoveryStartsAlreadyTookInTheSameVisit()
+		{
+			// one factory, one free slot: the MCV rebuild (or a harvester) started earlier in this visit took it before the pass's batch existed
+			var queue = new object();
+			var batch = new ProducerServiceBatch(500);
+			Assert.That(batch.SlotsFree(queue, 1), Is.EqualTo(1), "unseeded, the slot still looks free to the request scan and to the roll (the regression)");
+			Assert.That(UnitProducerServiceCA.SlotAvailable(1, batch.PendingOf(queue)), Is.True);
+
+			batch.Reserve(queue, 0); // SeedBatchWithPaygoStarts
+			Assert.That(batch.SlotsFree(queue, 1), Is.EqualTo(0), "the request scan (batch.SlotsFree) sees the slot taken");
+			Assert.That(UnitProducerServiceCA.SlotAvailable(1, batch.PendingOf(queue)), Is.False, "the unit roll's slot loop sees it taken");
+			Assert.That(batch.PendingOf(queue), Is.EqualTo(1), "the roll's held count (queued + pending) includes it");
+			Assert.That(batch.BankLeft, Is.EqualTo(500), "a paygo start reserves no cash from the bank");
+			Assert.That(batch.Affords(500), Is.True);
+			Assert.That(batch.SlotsFree(new object(), 1), Is.EqualTo(1), "a sibling queue is untouched");
+
+			// two starts in one queue (a two-slot factory) take two slots
+			var twin = new object();
+			var second = new ProducerServiceBatch(0);
+			second.Reserve(twin, 0);
+			second.Reserve(twin, 0);
+			Assert.That(second.SlotsFree(twin, 2), Is.EqualTo(0));
+		}
+
+		[Test]
+		public void TheSeedRunsAfterEveryRecoveryStartAndBeforeTheFirstBatchConsumer()
+		{
+			var u = Source(UnitBuilder);
+			var rebuild = u.IndexOf("if (McvRebuildOn)\n\t\t\t\tTryRebuildMcv(bot);", StringComparison.Ordinal);
+			var requests = u.IndexOf("TryServePaygoRequests(bot);", StringComparison.Ordinal);
+			var create = u.IndexOf("var batch = FairService ? new ProducerServiceBatch(playerResources.GetCashAndResources()) : null;\n\t\t\t\tSeedBatchWithPaygoStarts(batch);", StringComparison.Ordinal);
+			var firstConsumer = u.IndexOf("if (BuildUnit(bot, intent, batch))", StringComparison.Ordinal);
+			Assert.That(rebuild, Is.GreaterThan(0));
+			Assert.That(create, Is.GreaterThan(requests), "seeded after the rebuild, the target and the paygo request steps");
+			Assert.That(requests, Is.GreaterThan(rebuild));
+			Assert.That(firstConsumer, Is.GreaterThan(create), "and before the external request scan and every category visit");
+
+			var p = Source(Paygo);
+			var start = p.IndexOf("void SeedBatchWithPaygoStarts(ProducerServiceBatch batch)", StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThan(0));
+			var body = p.Substring(start, 420);
+			Assert.That(body, Does.Contain("if (batch == null || paygoPendingTick != world.WorldTick)"), "this visit's notes only, and no batch with fair service off");
+			Assert.That(body, Does.Contain("batch.Reserve(pair.Key, 0);"), "a slot, no cash");
+
+			// the HARV-01 step takes the same ledger into account and notes its start under either row
+			var h = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.HarvesterTarget.cs");
+			Assert.That(h, Does.Contain("!queue.Enabled || PaygoFreeSlots(queue) <= 0)"));
+			Assert.That(h, Does.Contain("if (HarvPaygoOn || McvPaygoOn)\n\t\t\t\tPaygoNoteStart(best);"));
+		}
+
+		[Test]
 		public void TheExternalRequestPathSkipsTheFullPriceForAPaygoName()
 		{
 			var u = Source(UnitBuilder);

@@ -160,7 +160,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
 			{
 				var queue = pair.Trait;
-				if (pair.Actor.Owner != player || !queue.Enabled || LiveFreeSlots(queue) <= 0)
+				if (pair.Actor.Owner != player || !queue.Enabled || PaygoFreeSlots(queue) <= 0) // CR-009: a slot an earlier start of this visit took is not free (= the live slots with both rows off)
 					continue;
 
 				var item = queue.BuildableItems().Where(b => types.Contains(b.Name))
@@ -179,8 +179,8 @@ namespace OpenRA.Mods.CA.Traits
 				harvestersLive, harvestersQueued, harvesterTarget);
 			bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));
 			NotifyStarted(bestItem.Name, best.Info.Type); // counts it in harvestersQueued (HarvesterStarted)
-			if (HarvPaygoOn)
-				PaygoNoteStart(best); // the MCV of this visit takes another slot
+			if (HarvPaygoOn || McvPaygoOn)
+				PaygoNoteStart(best); // the MCV of this visit takes another slot, and so does the pass's batch (SeedBatchWithPaygoStarts)
 		}
 	}
 }
