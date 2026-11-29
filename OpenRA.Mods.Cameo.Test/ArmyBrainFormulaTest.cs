@@ -528,6 +528,47 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(cache.TryGet("unit7", MaxAge, out var gain) && gain == 7.0, Is.True);
 		}
 
+		// Terra note on ffbba961 (Orchestrator ruling 2026-11-29): the budget scales with the pool, so one roll per refresh keeps every type ranked.
+		[TestCase(54, 6)]
+		[TestCase(55, 7)]
+		[TestCase(120, 14)]
+		public void ALargePoolRollingOncePerRefreshKeepsEveryTypeRanked(int pool, int expectedBudget)
+		{
+			const int Default = 6, MaxAge = 8;
+			var budget = ArmyGainCache.Budget(Default, pool, MaxAge);
+			Assert.That(budget, Is.EqualTo(expectedBudget));
+
+			var names = Enumerable.Range(0, pool).Select(i => "unit" + i).ToArray();
+			var cache = new ArmyGainCache();
+			for (var refresh = 1; refresh <= 60; refresh++)
+			{
+				cache.Advance(MaxAge);
+				cache.Fill(pool, i => names[i], budget, i => i);
+				if (refresh >= MaxAge + 1)
+					Assert.That(names.Count(n => cache.TryGet(n, MaxAge, out _)), Is.EqualTo(pool), "every type has a gain from the ninth roll on, refresh " + refresh);
+			}
+		}
+
+		[Test]
+		public void TheDefaultBudgetLeavesAPoolOf55Unranked()
+		{
+			// The case the scaling closes: 6 gains per refresh over 55 types, each gain living 9 refreshes.
+			var names = Enumerable.Range(0, 55).Select(i => "unit" + i).ToArray();
+			var cache = new ArmyGainCache();
+			var worst = 55;
+			for (var refresh = 1; refresh <= 60; refresh++)
+			{
+				cache.Advance(8);
+				cache.Fill(55, i => names[i], 6, i => i);
+				if (refresh >= 10)
+					worst = System.Math.Min(worst, names.Count(n => cache.TryGet(n, 8, out _)));
+			}
+
+			Assert.That(worst, Is.LessThan(55));
+			Assert.That(ArmyGainCache.Budget(6, 20, 8), Is.EqualTo(6), "a small pool keeps the default");
+			Assert.That(ArmyGainCache.Budget(0, 0, 0), Is.EqualTo(1));
+		}
+
 		[Test]
 		public void SeveralCallsInOneRefreshComputeEachGainOnce()
 		{
