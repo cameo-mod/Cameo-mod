@@ -20,8 +20,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// defence value before the lane extras and the base coverage take over; placements alternate floor / coverage while a floor is open.
 	// The team shares one board (TeamGateBoard): one owner per gate, pledges while an order is in flight, helpers when the owner fails.
 	// Off (LaneGates false, the lanes off, or the row def_lanes_gate) = every entry point returns before it touches any state.
-	// Not in this step: the extra phase (attack weight per gate), the approach walk for a gate with no legal cell in reach (such a gate is
-	// marked unbuildable for a time and the placement follows the lanes or the coverage rule), and saving the alternation.
+	// Step 3: the extra phase (a seen ground attacker's hit goes to the gate its zone route enters the base zone by; the lane budget is split
+	// over the gates by that weight), the approach walk for a gate with no legal cell in reach, the save of the alternation, and the end of a
+	// pledge when the base builder's mask refuses its cell (DEF-PLACE-RETRY-01).
+	// Stated limits: the gate weights are not saved (the bearing lanes are; the gate weights fill again from the next attacks); only the owner
+	// of a gate sets its extra; the approach walk is a straight line toward the base inside the base zone and is not charged to the lane budget
+	// (its own bounds: 16 hops, 64 cells).
 	public partial class DefenseCoveragePlanner
 	{
 		AblationLatch ablateGates;
@@ -43,6 +47,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		long gateBasicValue;
 		bool gateFloorWasOpen;
 		int gateFloorPermille, gateReach, gateUnbuildable, gatePledge, gateMinCount;
+
+		// Step 3: the travel table from the base zone (which gate an attack came through), the weight per obligation, this bot's standing
+		// ground defence value, and when the extras were last set.
+		LaneRoutes gateRoutes;
+		int gateRoutesZone = -1;
+		DefenseLanes gateLanes;
+		long gateOwnValue;
+		int gateExtraTick = int.MinValue;
 
 		bool GatesArmed => Info.LaneGates && LanesArmed && !ablateGates.Off(player, AblationIds.DefLanesGate);
 
@@ -105,6 +117,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (gateLayoutSeen != gateBoard.Store.Generation)
 				ReadGateLayout();
+
+			if (gateMember.BaseZone >= 0 && (gateRoutes == null || gateRoutes.Generation != gateBoard.Graph.Generation || gateRoutesZone != gateMember.BaseZone))
+			{
+				gateRoutesZone = gateMember.BaseZone;
+				gateRoutes = new LaneRoutes(gateBoard.Graph, [gateRoutesZone]);
+			}
 
 			// The sweep ranks with the floor: a floor it has not seen yet (the first basic value, a learned change) asks for a new sweep.
 			if (GateFloor != gateFloorSwept)
@@ -208,6 +226,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				gateZoneOf[i] = gateTopology.RegionIdAt(store[i].Side.Anchor);
 			}
 
+			// The weights belong to the obligations of one layout: a new layout starts them again (the bearing lanes keep their memory).
+			gateLanes = store.Count > 0 ? new DefenseLanes(store.Count) : null;
+			gateExtraTick = int.MinValue;
 			gatePending.Clear();
 			if (gateBoard.QueuedGeneration == store.Generation)
 				return;
@@ -250,7 +271,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var store = gateBoard.Store;
 			var budget = TeamGateBoard.BudgetOf(world, Info.LaneWorkUnitsPerTick, Info.LaneMinUnitsPerSeat);
-			var tablesWork = gateBoard.PendingReach() != null;
+			var tablesWork = gateBoard.PendingReach() != null || gateRoutes is { Done: false };
 			var coverWork = store.CoverLagging;
 			var sweepWork = gateSweep.HasWork && store.Count > 0;
 			var any = tablesWork || coverWork || sweepWork;
@@ -291,7 +312,105 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						store.SetApplicable(i, reach.Applicable(gateOf[i]));
 			}
 
+			if (used < budget && gateRoutes is { Done: false })
+				used += Math.Max(1, gateRoutes.Step(budget - used));
+
 			return used;
+		}
+
+		// Observed only: a ground attacker this bot sees. Its zone gives the gate its shortest zone route enters our base zone by; that
+		// obligation takes the hit with the same gains as a bearing lane. An attacker inside the base zone, in no zone, or beyond the walk
+		// bound: nothing here (the bearing lane has the hit already).
+		void GateHit(Actor attacker, int tick, int damage)
+		{
+			if (!Info.LaneGates || !GatesArmed)
+				return;
+
+			if (gateBoard == null || gateMember == null || gateLanes == null || gateLayoutSeen != gateBoard.Store.Generation
+				|| gateRoutes == null || gateRoutes.Generation != gateTopology.Generation || attacker.Info.HasTraitInfo<AircraftInfo>())
+				return;
+
+			var zone = gateTopology.RegionIdAt(world.Map.CellContaining(attacker.CenterPosition));
+			if (zone >= gateBoard.Graph.ZoneCount)
+				return;
+
+			var gate = LaneApproach.EntryGate(gateRoutes, zone, gateMember.BaseZone);
+			if (gate < 0)
+				return;
+
+			for (var i = 0; i < gateOf.Length && i < gateLanes.Buckets; i++)
+				if (gateOf[i] == gate && gateZoneOf[i] == gateMember.BaseZone)
+				{
+					gateLanes.Decay(tick, laneDecay, Info.LaneDecayIntervalTicks);
+					gateLanes.Hit(i, tick, damage, laneGainAttack, laneGainStrength, Info.LaneAttackWindowTicks, Info.LaneMaxExtraPermille);
+					gateExtraTick = int.MinValue;
+					break;
+				}
+		}
+
+		// The extra of every gate this bot owns: the lane budget (the extra share of its standing ground defence value) split by gate weight.
+		// Once per decay interval, and at the next decision after a hit.
+		void RefreshGateExtras(int tick)
+		{
+			if (gateLanes == null || (gateExtraTick != int.MinValue && tick - gateExtraTick < Info.LaneDecayIntervalTicks))
+				return;
+
+			gateExtraTick = tick;
+			var store = gateBoard.Store;
+			gateLanes.Decay(tick, laneDecay, Info.LaneDecayIntervalTicks);
+			var total = gateLanes.Total();
+			var laneTotal = 0;
+			if (lanes != null)
+			{
+				lanes.Decay(tick, laneDecay, Info.LaneDecayIntervalTicks);
+				laneTotal = lanes.Total();
+			}
+
+			var budget = LaneApproach.Budget(gateOwnValue, gateBasicValue, DefenseLanes.ExtraPermille(laneTotal, laneBaseBump, Info.LaneMaxExtraPermille));
+			for (var i = 0; i < store.Count && i < gateLanes.Buckets; i++)
+				if (string.Equals(store[i].Owner, player.InternalName, StringComparison.Ordinal))
+					store.SetExtra(i, LaneApproach.Split(budget, gateLanes.Weight(i), total));
+		}
+
+		// DEF-PLACE-RETRY-01 told us the base builder's mask refused the cell of a placement that was pledged to a gate: the pledge ends at once
+		// (note 03 section 3.4) and the gate keeps its turn. Not a failure of the owner: the cell is skipped, the next try takes another one.
+		void GateAttemptMasked(string type, CPos cell)
+		{
+			if (!Info.LaneGates || !GatesArmed || gateBoard == null)
+				return;
+
+			var store = gateBoard.Store;
+			for (var p = 0; p < gatePending.Count; p++)
+				if (gatePending[p].Cell == cell && string.Equals(gatePending[p].Type, type, StringComparison.Ordinal))
+				{
+					if (gatePending[p].StoreGeneration == store.Generation)
+						store.EndPledge(gatePending[p].Index, player.InternalName, false);
+
+					gatePending.RemoveAt(p);
+					gateTurns.Restore(false);
+					break;
+				}
+		}
+
+		// Save: whose turn is next and the basic value. Nothing while no ground defence was ever asked for.
+		void GateSave(ref List<MiniYamlNode> nodes)
+		{
+			if (!Info.LaneGates || !GatesArmed || gateBasicValue <= 0)
+				return;
+
+			(nodes ??= []).Add(new MiniYamlNode(LaneGateSave.Key, LaneGateSave.Encode(gateTurns.CoverageIsNext, gateBasicValue)));
+		}
+
+		void GateRestore(MiniYaml data)
+		{
+			if (!Info.LaneGates || world.IsReplay || !GatesArmed || data.NodeWithKeyOrDefault(LaneGateSave.Key) is not MiniYamlNode node)
+				return;
+
+			if (!LaneGateSave.Decode(node.Value.Value, out var coverageIsNext, out var basicValue))
+				return;
+
+			gateTurns.Restore(coverageIsNext);
+			gateBasicValue = basicValue;
 		}
 
 		LaneRank RankGate(int index, int tick)
@@ -324,6 +443,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (store.CoverLagging)
 				return null;
 
+			RefreshGateExtras(tick);
 			var index = gateSweep.Choose(store, i => RankGate(i, tick), out var floorOpen);
 			gateFloorWasOpen = index >= 0 && floorOpen;
 			if (index < 0 || !gateTurns.GateTurn(gateConfirmed, gateMinCount, floorOpen, laneSplit.LaneTurn(Math.Clamp(laneShare, 10, 80))))
@@ -350,11 +470,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
+			// No legal cell in reach: the nearest buildable point on the approach, toward the base, that still covers the gate.
+			var viaApproach = false;
+			if (best == null)
+			{
+				best = LaneApproach.Walk(middle, player.HomeLocation, gateReach, MaxRangeCells(defense), c => gateTopology.RegionIdAt(c) == zone, canPlace, out _);
+				viaApproach = best != null;
+			}
+
 			if (best == null)
 			{
 				store.MarkUnbuildable(index, player.InternalName, tick + gateUnbuildable);
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI {player.InternalName}: DEF-LANES gate {store[index].Gate} has no legal cell within {gateReach}: " +
+				Log.Write("debug", $"AI {player.InternalName}: DEF-LANES gate {store[index].Gate} has no legal cell within {gateReach} or on the approach: " +
 					$"skipped for {gateUnbuildable} ticks at tick {tick}");
 #endif
 				return null;
@@ -363,9 +491,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			store.AddPledge(index, player.InternalName, ValueOf(defense), tick + gatePledge);
 			gatePending.Add((defense.Name, best.Value, index, store.Generation));
 			gateTurns.Committed(floorOpen, true);
+
+			// An extra-phase placement is a lane placement of the learned split.
+			if (!floorOpen)
+				laneSplit.NotePlacement(true);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI {player.InternalName}: DEF-LANES gate floor: {defense.Name} at {best.Value} for gate {store[index].Gate} " +
-				$"(owner {store[index].Owner}, cover {store.Cover(index, tick)} of floor {GateFloor}) at tick {tick}");
+			Log.Write("debug", $"AI {player.InternalName}: DEF-LANES gate {(floorOpen ? "floor" : "extra")}: {defense.Name} at {best.Value} for gate {store[index].Gate} " +
+				$"(owner {store[index].Owner}, cover {store.Cover(index, tick)} of floor {GateFloor} + extra {store[index].Extra}, approach {(viaApproach ? 1 : 0)}) at tick {tick}");
+#else
+			_ = viaApproach;
 #endif
 			return best;
 		}
@@ -386,6 +520,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			gateConfirmed++;
+			gateOwnValue += ValueOf(a.Info);
 			if (gateBoard == null)
 				return;
 
@@ -409,7 +544,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void GateDefenceRemoved(Actor a)
 		{
-			if (gateBoard == null || gateBoard.QueuedGeneration != gateBoard.Store.Generation || !GroundDefence(a.Info))
+			if (!GroundDefence(a.Info))
+				return;
+
+			gateOwnValue = Math.Max(0, gateOwnValue - ValueOf(a.Info));
+			if (gateBoard == null || gateBoard.QueuedGeneration != gateBoard.Store.Generation)
 				return;
 
 			gateBoard.Store.QueueCover(a.Location, MaxRangeCells(a.Info), -ValueOf(a.Info));
@@ -428,6 +567,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			gateLayoutSeen = -1;
 			gateFloorSwept = -1;
 			gatePending.Clear();
+			gateRoutes = null;
+			gateLanes = null;
 		}
 	}
 }

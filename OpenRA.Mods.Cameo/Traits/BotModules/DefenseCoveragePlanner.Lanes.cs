@@ -120,6 +120,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var tick = world.WorldTick;
 			lanes.Decay(tick, laneDecay, Info.LaneDecayIntervalTicks);
 			lanes.Hit(bucket, tick, e.Damage.Value, laneGainAttack, laneGainStrength, Info.LaneAttackWindowTicks, Info.LaneMaxExtraPermille);
+
+			// DEF-LANES P3b step 3: the same hit, for the gate the attacker came through.
+			if (seen && Info.LaneGates)
+				GateHit(attacker, tick, e.Damage.Value);
 		}
 
 		int IBotDefenceLaneBudget.ExtraDefencePermille
@@ -216,6 +220,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Save/load (the TEAM-EXPAND pattern): each bot saves its own memory; the team board is rebuilt as the members restore.
 		List<MiniYamlNode> IGameSaveTraitData.IssueTraitData(Actor self)
 		{
+			var nodes = LaneSaveNodes();
+			if (Info.LaneGates)
+				GateSave(ref nodes);
+
+			return nodes;
+		}
+
+		List<MiniYamlNode> LaneSaveNodes()
+		{
 			if (lanes == null || !LanesArmed)
 				return null;
 
@@ -224,6 +237,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void IGameSaveTraitData.ResolveTraitData(Actor self, MiniYaml data)
 		{
+			if (Info.LaneGates)
+				GateRestore(data);
+
 			if (world.IsReplay || !LanesArmed || data.NodeWithKeyOrDefault(SavedLanes.SaveKey) is not MiniYamlNode node)
 				return;
 

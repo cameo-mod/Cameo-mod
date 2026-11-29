@@ -49,6 +49,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var ticks = rejectedCells.Reject(type, cell, world.WorldTick, RejectBaseTicks(), Info.PlaceRejectMaxTicks);
+
+			// DEF-LANES P3b step 3: a placement pledged to a gate was refused: its pledge ends now.
+			if (Info.LaneGates)
+				GateAttemptMasked(type, cell);
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI {player.InternalName}: DEF-PLACE-RETRY reject {type} at {cell} (reservation mask) for {ticks} ticks " +
 				$"producer {producer} at tick {world.WorldTick}");
