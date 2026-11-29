@@ -1794,25 +1794,10 @@ namespace OpenRA.Mods.CA.Traits
 		int radarPowerMargin;
 
 		// crawl_advance_search (CR-013): crawlSearchYield = the crawl search spent its per-visit budget without a verdict: the building stays queued (no failure budget, no park) and the next visit resumes
-		// from the cursor. The cursor key is what the ordered candidate stream depends on (the building, the search centre, the aim, the frontier size); another key starts over. The placement variant is
-		// left out on purpose: a random variant per visit must not reset the scan to the same first candidates forever.
+		// from the cursor. crawlStream holds the sorted, partitioned candidate stream and the cursor per generation (the full search inputs are the key; any mismatch starts at 0, never skips). The READY
+		// watchdog's base-cell fallback goes through BuildingType.Building and touches neither the park nor this cache.
 		bool crawlSearchYield;
-		(string Item, CPos Anchor, CPos Aim, int Tiles)? crawlCursorKey;
-		int crawlCursorIndex;
-
-		int CrawlCursorStart(string item, CPos anchor, CPos aim, int tiles) =>
-			crawlCursorKey is { } key && key == (item, anchor, aim, tiles) ? crawlCursorIndex : 0;
-
-		void CrawlCursorStore(BaseBuilderQueueEvalCA.CrawlSearchStats stats, string item, CPos anchor, CPos aim, int tiles)
-		{
-			if (stats.Yielded)
-			{
-				crawlCursorKey = (item, anchor, aim, tiles);
-				crawlCursorIndex = stats.NextIndex;
-			}
-			else
-				crawlCursorKey = null;
-		}
+		readonly BaseBuilderQueueEvalCA.CrawlStreamCache crawlStream = new();
 
 		IBotFrontBackAdvisor FrontBackAdvisor()
 		{
@@ -3619,12 +3604,6 @@ namespace OpenRA.Mods.CA.Traits
 
 			var cells = world.Map.FindTilesInAnnulus(center, minRange, maxRange);
 
-			// crawl_advance_search (CR-013): only a cell within reach of a buildable-area building can pass the engine's adjacency test (IsCloseEnoughToBase), so the candidate stream keeps just those:
-			// the filter sits BEFORE the sort and is assigned once the variant is resolved below (it is read when the stream is first enumerated). Row off = no filter, no change.
-			HashSet<CPos> advanceNear = null;
-			if (advanceFrontier != null && advanceStats != null && distanceToBaseIsImportant)
-				cells = cells.Where(nc => advanceNear == null || advanceNear.Contains(nc));
-
 			// Sort by distance to target if we have one
 			if (center != target || anchorOrder)
 			{
@@ -3729,30 +3708,50 @@ namespace OpenRA.Mods.CA.Traits
 
 				var origin = new CPos(0, 0);
 				var reachSq = bi.Tiles(origin).Max(t => (t - origin).LengthSquared);
-				if (distanceToBaseIsImportant && actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>() is { } buildableArea)
-				{
-					// own and allied buildable-area tiles: a superset of what the engine counts as the base (the allied ones only count with allybuild on, which this keeps whatever the crawl_ally_anchor row says)
-					advanceNear = BaseBuilderQueueEvalCA.NearBaseCells(OwnBuildableAreaTiles(true), buildableArea.Adjacent + BaseBuilderQueueEvalCA.FootprintReach(bi.Tiles(origin), origin));
-					advanceStats.NearCells = advanceNear.Count;
-				}
+				var sorted = center != target || anchorOrder;
 
+				// The stream is resolved per generation: the full inputs are the key, a hit reuses the cached ordered, partitioned list and resumes at the cursor, a miss rebuilds it and starts at 0.
+				// The near-base cells (own and allied buildable-area tiles, the allied ones only count with allybuild on, which this keeps whatever the crawl_ally_anchor row says) are the PREFERRED run,
+				// not a filter: every other cell follows them in the same order, so exhaustion means both runs were walked.
+				var providerTiles = OwnBuildableAreaTiles(true);
+				var searchKey = BaseBuilderQueueEvalCA.SearchKey(actorVariant, bi.Tiles(origin), providerTiles, advanceFrontier, target, center, minRange, maxRange,
+					(distanceToBaseIsImportant ? 1 : 0) | (sorted ? 2 : 0) | (sortMax ? 4 : 0));
 #if CAMEO_DEV_LOGGING
-				// DEV: the cost of the stream (cells produced, ordering time) that the search then walks lazily
-				var sortStart = System.Diagnostics.Stopwatch.GetTimestamp();
-				var streamed = cells.ToList();
-				advanceStats.SortUs = (System.Diagnostics.Stopwatch.GetTimestamp() - sortStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
-				advanceStats.StreamCells = streamed.Count;
-				cells = streamed;
+				var orderingStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
+				advanceStats.CacheHit = crawlStream.Resolve(actorType, searchKey,
+					() =>
+					{
+						var ordered = cells.ToList();
+						if (distanceToBaseIsImportant && actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>() is { } buildableArea)
+						{
+							var near = BaseBuilderQueueEvalCA.NearBaseCells(providerTiles, buildableArea.Adjacent + BaseBuilderQueueEvalCA.FootprintReach(bi.Tiles(origin), origin));
+							var partitioned = BaseBuilderQueueEvalCA.PartitionNearFirst(ordered, near, out var firstRun);
+							return (partitioned, firstRun);
+						}
 
-				var found = BaseBuilderQueueEvalCA.AdvanceSearch(cells, target, BaseBuilderQueueEvalCA.FrontierDistanceSq(advanceFrontier, target),
-					center != target || anchorOrder, reachSq,
+						return (ordered, 0);
+					},
+					out var stream, out var streamPartition, out var streamStart);
+#if CAMEO_DEV_LOGGING
+				advanceStats.OrderingUs = advanceStats.CacheHit ? 0 : (System.Diagnostics.Stopwatch.GetTimestamp() - orderingStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+#endif
+				advanceStats.StartIndex = streamStart;
+				advanceStats.StreamCells = stream.Count;
+				advanceStats.Partition = streamPartition;
+				advanceStats.Generation = crawlStream.Generation;
+
+				var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, target, BaseBuilderQueueEvalCA.FrontierDistanceSq(advanceFrontier, target),
+					sorted, reachSq,
 					cell => BaseBuilderQueueEvalCA.PlacementCellAdmitted(
 						() => world.CanPlaceBuilding(cell, actorInfo, bi, null) || Missed(ref advanceStats.RejectedPlace),
 						() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell) || Missed(ref advanceStats.RejectedFar),
 						() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
 						() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains) || Missed(ref advanceStats.RejectedGap)),
 					cell => bi.Tiles(cell), advanceStats);
+
+				// a yield keeps the stream and stores the cursor; any verdict (a cell, or both runs walked) drops it
+				crawlStream.Finish(advanceStats);
 				if (found.HasValue)
 					return (found.Value, center, actorVariant);
 
@@ -4287,7 +4286,7 @@ namespace OpenRA.Mods.CA.Traits
 						// the field is parked only when no legal cell advances. Row off = the single-candidate search below, byte for byte.
 						var advanceSearch = advanceOnly && frontierTiles.Count > 0 && crawlLaw.CrawlAdvanceSearch;
 						var searchStats = advanceSearch
-							? new BaseBuilderQueueEvalCA.CrawlSearchStats { StartIndex = CrawlCursorStart(actorType, anchor, crawlAim.Value, frontierTiles.Count) }
+							? new BaseBuilderQueueEvalCA.CrawlSearchStats()
 							: null;
 #if CAMEO_DEV_LOGGING
 						var searchStart = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -4302,8 +4301,6 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 							searchStats.ElapsedUs = (System.Diagnostics.Stopwatch.GetTimestamp() - searchStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 #endif
-							CrawlCursorStore(searchStats, actorType, anchor, crawlAim.Value, frontierTiles.Count);
-
 							// A spent budget is a yield, not a verdict: no park, no base-cell fallback; the building stays queued and the next visit resumes from the cursor.
 							if (searchStats.Yielded)
 							{
@@ -4379,7 +4376,7 @@ namespace OpenRA.Mods.CA.Traits
 		// area) | at_aim. Empty when the row is off (the single-candidate search cannot tell). The cost: candidates examined of the budget, the stream (annulus or near-base cells) and its ordering time, the total time.
 		static string CrawlSearchLine(BaseBuilderQueueEvalCA.CrawlSearchStats s) => s == null ? "" :
 			$"; search cause {s.Cause}, variant {s.Variant}, examined {s.Scanned}/{BaseBuilderQueueEvalCA.CrawlSearchBudget} from {s.StartIndex} (legal {s.Legal}, {s.NonAdvancing} not forward, {s.SkippedNonForward} skipped untested), refused: place {s.RejectedPlace} far {s.RejectedFar} gap {s.RejectedGap}, first legal {(s.FirstLegal.HasValue ? s.FirstLegal.Value.ToString() : "none")}, "
-			+ $"stream {s.StreamCells} cells (near-base {(s.NearCells < 0 ? "off" : s.NearCells.ToString())}), walked {s.Enumerated}, ordering {s.SortUs} us, search {s.ElapsedUs} us";
+			+ $"stream {s.StreamCells} cells (near-base run {(s.Partition < 0 ? "off" : s.Partition.ToString())}, generation {s.Generation}, {(s.CacheHit ? "cache hit" : "rebuilt")}), walked {s.Enumerated}, ordering {s.OrderingUs} us, search {s.ElapsedUs} us";
 
 		// EX-1 only proves a candidate was picked: the crawl placements are tracked until the engine shows a building on the ordered cell.
 		const int CrawlAcceptTimeoutTicks = 150;

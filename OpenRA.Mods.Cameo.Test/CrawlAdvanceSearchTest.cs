@@ -38,7 +38,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static CPos? Search(IEnumerable<CPos> cells, CPos aim, IReadOnlyList<CPos> frontier, Func<CPos, bool> legal, Func<CPos, IEnumerable<CPos>> footprint,
 			BaseBuilderQueueEvalCA.CrawlSearchStats stats, bool sorted = true, int reachSq = 16) =>
-			BaseBuilderQueueEvalCA.AdvanceSearch(cells, aim, BaseBuilderQueueEvalCA.FrontierDistanceSq(frontier, aim), sorted, reachSq, legal, footprint, stats);
+			BaseBuilderQueueEvalCA.AdvanceSearch(cells.ToList(), 0, aim, BaseBuilderQueueEvalCA.FrontierDistanceSq(frontier, aim), sorted, reachSq, legal, footprint, stats);
 
 		[Test]
 		public void ASearchWalksPastALegalNearestCellThatDoesNotAdvance()
@@ -245,7 +245,7 @@ namespace OpenRA.Mods.Cameo.Test
 				do
 				{
 					var stats = new BaseBuilderQueueEvalCA.CrawlSearchStats { StartIndex = start };
-					result = BaseBuilderQueueEvalCA.AdvanceSearch(sorted, aim, frontierSq, true, reachSq, legalSet.Contains, c => Footprint(c, offsetArray), stats, budget);
+					result = BaseBuilderQueueEvalCA.AdvanceSearch(sorted, 0, aim, frontierSq, true, reachSq, legalSet.Contains, c => Footprint(c, offsetArray), stats, budget);
 					yielded = stats.Yielded;
 					if (yielded)
 					{
@@ -261,7 +261,7 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(result, Is.EqualTo(expected), "round " + round + ", budget " + budget);
 
 				// the unbounded single visit agrees, and repeats
-				var once = BaseBuilderQueueEvalCA.AdvanceSearch(sorted, aim, frontierSq, true, reachSq, legalSet.Contains, c => Footprint(c, offsetArray), new BaseBuilderQueueEvalCA.CrawlSearchStats(), int.MaxValue);
+				var once = BaseBuilderQueueEvalCA.AdvanceSearch(sorted, 0, aim, frontierSq, true, reachSq, legalSet.Contains, c => Footprint(c, offsetArray), new BaseBuilderQueueEvalCA.CrawlSearchStats(), int.MaxValue);
 				Assert.That(once, Is.EqualTo(expected), "round " + round);
 			}
 		}
@@ -347,18 +347,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(manager, Does.Contain("if (crawlSearchYield)\n\t\t\t\t\t\t{"), "the sweep holds a yielded building");
 			Assert.That(manager, Does.Contain("BotQueueTransitionKind.Held, BotQueueTransitionReason.CrawlHold);\n\t\t\t\t\t\t\t\treturn false;"), "no failure budget is spent on a yield");
 			Assert.That(manager, Does.Contain("crawlSearchYield = false;"), "reset per placement attempt");
-			Assert.That(manager, Does.Contain("StartIndex = CrawlCursorStart(actorType, anchor, crawlAim.Value, frontierTiles.Count)"), "the search resumes from the stored cursor");
-			Assert.That(manager, Does.Contain("CrawlCursorStore(searchStats, actorType, anchor, crawlAim.Value, frontierTiles.Count);"));
-
-			// the stream keeps only cells the engine adjacency rule can accept, filtered BEFORE the sort and only under the row, only when the base distance matters
-			Assert.That(manager, Does.Contain("if (advanceFrontier != null && advanceStats != null && distanceToBaseIsImportant)\n\t\t\t\tcells = cells.Where(nc => advanceNear == null || advanceNear.Contains(nc));"));
-			Assert.That(manager, Does.Contain("NearBaseCells(OwnBuildableAreaTiles(true), buildableArea.Adjacent + BaseBuilderQueueEvalCA.FootprintReach(bi.Tiles(origin), origin))"));
-			Assert.That(manager.IndexOf("cells = cells.Where(nc =>", StringComparison.Ordinal), Is.LessThan(manager.IndexOf("cells = sortMax ? cells.OrderByDescending", StringComparison.Ordinal)), "filter before the sort");
+			// successor 2 (Terra FIX on 480ea102): the cursor and the sorted, partitioned stream live in one per-generation cache keyed by the FULL search inputs; the near-base cells are a priority run, never a filter
+			Assert.That(manager, Does.Contain("readonly BaseBuilderQueueEvalCA.CrawlStreamCache crawlStream = new();"));
+			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.SearchKey(actorVariant, bi.Tiles(origin), providerTiles, advanceFrontier, target, center, minRange, maxRange,"));
+			Assert.That(manager, Does.Contain("crawlStream.Resolve(actorType, searchKey,"));
+			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.PartitionNearFirst(ordered, near, out var firstRun)"));
+			Assert.That(manager, Does.Contain("crawlStream.Finish(advanceStats);"));
+			Assert.That(manager, Does.Not.Contain("cells.Where(nc =>"), "no exclusion prefilter");
+			Assert.That(manager, Does.Not.Contain("CrawlCursorStart").And.Not.Contain("CrawlCursorStore"), "no count-keyed cursor");
 
 			// DEV-only lines: the rejection cause and the engine acceptance
 			AssertInDevBlock(manager, "CrawlSearchLine(searchStats)");
 			AssertInDevBlock(manager, "CRAWL-SEARCH yield");
-			AssertInDevBlock(manager, "Stopwatch.GetTimestamp()");
+			AssertInDevBlock(manager, "var orderingStart = System.Diagnostics.Stopwatch.GetTimestamp();");
 			AssertInDevBlock(manager, "CRAWL-ACCEPT");
 			AssertInDevBlock(manager, "CRAWL-REFUSED");
 			AssertInDevBlock(manager, "CrawlPlacementCheck();");

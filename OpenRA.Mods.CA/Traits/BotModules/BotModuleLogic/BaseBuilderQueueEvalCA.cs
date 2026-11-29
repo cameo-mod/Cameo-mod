@@ -187,7 +187,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>crawl_advance_search: what one candidate search saw (and where a yielded one resumes), for the DEV rejection line, the resume cursor and the tests.</summary>
 		public sealed class CrawlSearchStats
 		{
-			/// <summary>In: how many candidates to skip, the resume cursor of an earlier yield (0 = a fresh search).</summary>
+			/// <summary>In: the index of the first candidate to examine, the resume cursor of an earlier yield over the same stream generation (0 = a fresh search).</summary>
 			public int StartIndex;
 
 			/// <summary>Out: after a yield, the index of the first candidate not yet examined.</summary>
@@ -205,22 +205,25 @@ namespace OpenRA.Mods.CA.Traits
 			public int RejectedFar;
 			public int RejectedGap;
 
-			/// <summary>Size of the near-base candidate stream; -1 = the annulus was not filtered.</summary>
-			public int NearCells = -1;
+			/// <summary>Size of the preferred (near-base) run of the stream; -1 = the stream is one run.</summary>
+			public int Partition = -1;
 
-			/// <summary>DEV: how far the search walked the stream, how many candidates the stream produced (annulus cells, or the near-base ones) and what the ordering cost.</summary>
+			/// <summary>DEV: how far the search walked the stream, the stream's size, its generation, whether this visit reused the cached stream and what ordering it cost (paid once per generation).</summary>
 			public int Enumerated;
 			public int StreamCells;
-			public long SortUs;
+			public int Generation;
+			public bool CacheHit;
+			public long OrderingUs;
 			public long ElapsedUs;
 			public CPos? FirstLegal;
 			public string Cause = "none";
 		}
 
 		/// <summary>
-		/// crawl_advance_search: the cells that can pass the engine's adjacency test (BuildingInfo.IsCloseEnoughToBase: a footprint tile within <c>adjacent</c> cells, Chebyshev or circular, of a tile of an own or
-		/// allied buildable-area building). A footprint tile lies at most <paramref name="reach"/> (per-axis) from its origin cell, so every origin within <c>adjacent + reach</c> (Chebyshev) of a base tile is kept: a
-		/// superset of the legal cells, so dropping the rest changes no result and only spares the placement test.
+		/// crawl_advance_search: the cells near a base tile, the PREFERRED run of the candidate stream (BuildingInfo.IsCloseEnoughToBase accepts a footprint tile within <c>adjacent</c> cells, Chebyshev or circular, of a
+		/// tile of an own or allied buildable-area actor). A footprint tile lies at most <paramref name="radius"/> minus adjacent (per-axis) from its origin cell, so the origins within <c>adjacent + reach</c> (Chebyshev) of the
+		/// base tiles we know are where the engine usually accepts. It is NOT a completeness claim: a non-Building provider, an unseen allied one or BuildAnywhere can make a cell elsewhere legal, which is why the stream walks the
+		/// rest of the cells after this set instead of dropping them (<see cref="PartitionNearFirst"/>).
 		/// </summary>
 		public static HashSet<CPos> NearBaseCells(IEnumerable<CPos> baseTiles, int radius)
 		{
@@ -244,15 +247,118 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// crawl_advance_search (CR-013): the first legal cell, in the order given, whose footprint advances the frontier. The caller passes the cells sorted ascending by squared distance to the
-		/// aim (<paramref name="sorted"/>) and the footprint of the RESOLVED placement variant, so the legality, the footprint and the forward test describe the same building. A sorted walk stops
-		/// once no later cell can advance: a footprint tile lies at most <paramref name="reachSq"/> (squared) from its origin cell, so an origin farther than frontier + reach from the aim cannot
-		/// bring a tile strictly inside the frontier distance. A cell that cannot advance is tested for legality only until the first legal cell (the DEV cause), never after: it cannot win.
-		/// Every candidate examined spends <paramref name="budget"/>; running out YIELDS (<see cref="CrawlSearchStats.Yielded"/>, resume at <see cref="CrawlSearchStats.NextIndex"/> by setting
-		/// <see cref="CrawlSearchStats.StartIndex"/> next time, over the same ordered input). Deterministic: no draw, input order.
+		/// crawl_advance_search: the stream as a PRIORITY PARTITION, not an exclusion. The cells in <paramref name="near"/> come first, then every other cell, each run in the order given (a stable partition of an
+		/// already sorted list), so the search keeps its fast path and stays complete: exhaustion means both runs were walked. <paramref name="partition"/> is the size of the first run; a null set = one run (0).
+		/// </summary>
+		public static List<CPos> PartitionNearFirst(IReadOnlyList<CPos> sortedCells, HashSet<CPos> near, out int partition)
+		{
+			if (near == null)
+			{
+				partition = 0;
+				return sortedCells.ToList();
+			}
+
+			var result = new List<CPos>(sortedCells.Count);
+			foreach (var c in sortedCells)
+				if (near.Contains(c))
+					result.Add(c);
+
+			partition = result.Count;
+			foreach (var c in sortedCells)
+				if (!near.Contains(c))
+					result.Add(c);
+
+			return result;
+		}
+
+		/// <summary>
+		/// crawl_advance_search: the generation key: EVERYTHING the ordered, partitioned stream and the cells' legality-for-this-building depend on that the search itself does not re-check: the resolved
+		/// variant and its footprint, the sorted provider tiles, the sorted frontier tiles, the aim, the search centre, the radii and the flags (bit 0: the base distance matters, bit 1: ordered by distance,
+		/// bit 2: farthest first). Counts prefix each list. Compared in full
+		/// (no hash): a mismatch anywhere starts a new generation, the cursor never carries over.
+		/// </summary>
+		public static int[] SearchKey(int variant, IEnumerable<CPos> footprintAtOrigin, IEnumerable<CPos> providerTiles, IEnumerable<CPos> frontierTiles,
+			CPos aim, CPos anchor, int minRange, int maxRange, int flags)
+		{
+			var key = new List<int> { variant, minRange, maxRange, flags, aim.X, aim.Y, anchor.X, anchor.Y };
+			AppendSorted(key, footprintAtOrigin);
+			AppendSorted(key, providerTiles);
+			AppendSorted(key, frontierTiles);
+			return key.ToArray();
+		}
+
+		static void AppendSorted(List<int> key, IEnumerable<CPos> tiles)
+		{
+			var sorted = tiles.OrderBy(t => t.X).ThenBy(t => t.Y).ToList();
+			key.Add(sorted.Count);
+			foreach (var t in sorted)
+			{
+				key.Add(t.X);
+				key.Add(t.Y);
+			}
+		}
+
+		/// <summary>
+		/// crawl_advance_search: the sorted, partitioned stream cached per generation, and the resume cursor of a yielded search. Ordering is paid once per generation; a visit of the same generation reuses the
+		/// list and resumes at the cursor, so its work is bounded by the budget. Any other generation (the item, or any input of <see cref="SearchKey"/>) rebuilds the stream and starts at 0: the cursor is never
+		/// carried across a mismatch and never skips. A verdict (cell found, or exhaustion) drops the stream.
+		/// </summary>
+		public sealed class CrawlStreamCache
+		{
+			string item;
+			int[] key;
+			IReadOnlyList<CPos> cells;
+			int partition;
+			int cursor;
+
+			public int Generation { get; private set; }
+
+			public bool Has => cells != null;
+
+			/// <summary>The stream for this search and where it starts: true = the cached generation (resume at the stored cursor), false = rebuilt by <paramref name="build"/> (start at 0).</summary>
+			public bool Resolve(string forItem, int[] forKey, Func<(IReadOnlyList<CPos> Cells, int Partition)> build, out IReadOnlyList<CPos> streamCells, out int streamPartition, out int startIndex)
+			{
+				if (cells != null && item == forItem && key.SequenceEqual(forKey))
+				{
+					streamCells = cells;
+					streamPartition = partition;
+					startIndex = cursor;
+					return true;
+				}
+
+				var built = build();
+				item = forItem;
+				key = forKey;
+				cells = built.Cells;
+				partition = built.Partition;
+				cursor = 0;
+				Generation++;
+				streamCells = cells;
+				streamPartition = partition;
+				startIndex = 0;
+				return false;
+			}
+
+			/// <summary>After the search: a yield keeps the stream and stores where to resume; any verdict drops it.</summary>
+			public void Finish(CrawlSearchStats stats)
+			{
+				if (stats.Yielded)
+					cursor = stats.NextIndex;
+				else
+					cells = null;
+			}
+		}
+
+		/// <summary>
+		/// crawl_advance_search (CR-013): the first legal cell, in the order given, whose footprint advances the frontier. The stream is up to two runs, each sorted ascending by squared distance to the aim
+		/// (<paramref name="sorted"/>; <paramref name="partition"/> = the size of the first, preferred run, 0 = one run) and the footprint is that of the RESOLVED placement variant, so the legality, the footprint and
+		/// the forward test describe the same building. A sorted run stops once no later cell of it can advance: a footprint tile lies at most <paramref name="reachSq"/> (squared) from its origin cell, so an origin
+		/// farther than frontier + reach from the aim cannot bring a tile strictly inside the frontier distance; the preferred run then hands over to the rest run. A cell that cannot advance is tested for legality only
+		/// until the first legal cell (the DEV cause), never after: it cannot win. Every candidate examined spends <paramref name="budget"/>; running out YIELDS (<see cref="CrawlSearchStats.Yielded"/>, resume at
+		/// <see cref="CrawlSearchStats.NextIndex"/> by setting <see cref="CrawlSearchStats.StartIndex"/> next time, over the same stream). Deterministic: no draw, stream order.
 		/// Cause: advance | no_legal_cell | legal_no_advance | exhausted_after_resume | at_aim | legal_no_advance_budget_yield | no_legal_cell_budget_yield.
 		/// </summary>
-		public static CPos? AdvanceSearch(IEnumerable<CPos> cells, CPos aim, int frontierSq, bool sorted, int reachSq,
+		public static CPos? AdvanceSearch(IReadOnlyList<CPos> cells, int partition, CPos aim, int frontierSq, bool sorted, int reachSq,
 			Func<CPos, bool> legal, Func<CPos, IEnumerable<CPos>> footprint, CrawlSearchStats stats, int budget = CrawlSearchBudget)
 		{
 			stats.Cause = "no_legal_cell";
@@ -266,16 +372,21 @@ namespace OpenRA.Mods.CA.Traits
 			var cutoffSq = sorted && frontierSq != int.MaxValue
 				? Math.Pow(Math.Sqrt(frontierSq) + Math.Sqrt(reachSq), 2) + 1
 				: double.MaxValue;
-			var index = -1;
-			foreach (var cell in cells)
+			for (var index = stats.StartIndex; index < cells.Count; index++)
 			{
-				index++;
+				var cell = cells[index];
 				stats.Enumerated = index + 1;
-				if (index < stats.StartIndex)
-					continue;
-
 				if ((cell - aim).LengthSquared > cutoffSq)
+				{
+					// past the cutoff nothing later in THIS run can advance; the preferred run hands over to the rest run
+					if (index < partition)
+					{
+						index = partition - 1;
+						continue;
+					}
+
 					break;
+				}
 
 				if (stats.Scanned >= budget)
 				{
