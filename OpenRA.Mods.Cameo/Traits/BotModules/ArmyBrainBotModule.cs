@@ -135,7 +135,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// At most MaxNewGainsPerCall model runs per call, so a refresh is spread over the next rolls instead of one burst. The runs go to
 			// the candidates whose gain is oldest, so a pool larger than the bound is still covered when a queue rolls once per refresh.
-			newGains = gainCache.Fill(pool.Count, i => pool[i].Name, Math.Max(1, Info.MaxNewGainsPerCall),
+			// A pool too large for that (above MaxNewGainsPerCall x (MaxGainAgeRefreshes + 1) types) raises the bound: see ArmyGainCache.Budget.
+			newGains = gainCache.Fill(pool.Count, i => pool[i].Name, ArmyGainCache.Budget(Info.MaxNewGainsPerCall, pool.Count, Info.MaxGainAgeRefreshes),
 				i => ArmyFightModel.Gain(BotUnitProfiles.Get(world.Map.Rules, pool[i]), own, enemy, baseNet,
 					Info.StepCost, Info.StepMaxCount, Info.FreeFireCapTicks, pairs, Info.UnansweredTicks));
 

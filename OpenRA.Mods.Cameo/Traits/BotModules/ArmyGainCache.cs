@@ -27,6 +27,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public int Count => byType.Count;
 
+		/// <summary>
+		/// The gains of one call: the default, raised for a large pool so that one call per refresh still reaches every candidate before its gain is
+		/// dropped (a gain lives `maxAge` + 1 refreshes). Without this a pool above default x (maxAge + 1) types kept some candidates neutral for good.
+		/// </summary>
+		public static int Budget(int defaultBudget, int pool, int maxAge)
+		{
+			var cycles = Math.Max(1, maxAge) + 1;
+			return Math.Max(Math.Max(1, defaultBudget), (pool + cycles - 1) / cycles);
+		}
+
 		/// <summary>A new refresh: the mixes changed. Nothing is cleared; gains older than `maxAge` refreshes are dropped.</summary>
 		public void Advance(int maxAge)
 		{
