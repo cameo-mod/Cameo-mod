@@ -172,12 +172,58 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheExternalRequestPathSkipsTheFullPriceForAPaygoName()
 		{
 			var u = Source(UnitBuilder);
-			Assert.That(u, Does.Contain("var paygo = PaygoRequestExempt(name);"));
+			Assert.That(u, Does.Contain("var paygoHarvester = IsPaygoHarvesterRequest(name);"));
+			Assert.That(u, Does.Contain("var paygoMcv = !paygoHarvester && McvPaygoAdmitsNow(name);"));
+			Assert.That(u, Does.Contain("if (!RequestShouldBuild(name, paygoHarvester, paygoMcv))"), "BuildUnit's veto: a paygo name skips every delay, interval, limit, share and cap test");
+			Assert.That(u, Does.Contain("var paygo = paygoHarvester || paygoMcv;"));
 			Assert.That(u, Does.Contain("(paygo ||"), "BuildUnit's queue pick: a paygo name skips the afford and reserve tests");
 			Assert.That(u, Does.Contain("batch.Affords(RequestGateCost(q, actorInfo))"));
 			Assert.That(u, Does.Contain("ReserveAdmits(batch, RequestGateCost(q, actorInfo))"));
 			Assert.That(u, Does.Not.Contain("batch.Affords(Cost(q, actorInfo))"), "the request path no longer reads the full price directly");
-			Assert.That(Source(Paygo), Does.Contain("bool PaygoRequestExempt(string name) => IsPaygoHarvesterRequest(name) || McvPaygoAdmitsNow(name);"));
+			var p = Source(Paygo);
+			var start = p.IndexOf("bool RequestShouldBuild(", StringComparison.Ordinal);
+			var body = p.Substring(start, p.IndexOf("// Before the pause votes", start, StringComparison.Ordinal) - start);
+			Assert.That(body, Does.Contain("if (paygoMcv)\n\t\t\t\treturn true;"), "an admitted MCV skips every test");
+			Assert.That(body, Does.Contain("return !(HarvesterTargetOn && HarvesterOverCap(name));"), "a paygo harvester keeps only the over-cap guard");
+			Assert.That(body, Does.Contain("return ShouldBuild(name, true);"), "every other name, and every name with the rows off, takes the original test");
+		}
+
+		// ---- ruling: harvesters and MCVs are always buildable, bank below the reserve or not ----
+
+		[Test]
+		public void ABankBelowTheReserveStillLetsAHarvesterAndARebuildMcvThroughButNotARegularUnit()
+		{
+			const int bank = 100, reserveLine = 600;
+
+			// a regular unit (even at the zero gate cost of unit_afford_weight) is held by the flat reserve line and by the unpaid-queue overhang
+			Assert.That(CashLedger.UnitReserveAdmits(bank, 0, 0, reserveLine), Is.False, "bank 100 < reserve 600: a regular unit waits");
+			Assert.That(CashLedger.UnitReserveAdmits(5000, 0, 0, reserveLine), Is.True);
+			Assert.That(CashLedger.UnitReserveAdmits(5000, 4900, 0, reserveLine), Is.False, "the unpaid-queue overhang holds a regular unit");
+			Assert.That(CashLedger.UnitDepthAdmits(bank, 5000, 0), Is.False);
+
+			// a harvester (no minimum) and a rebuild MCV (no yard) pass at the same bank and under the same overhang
+			Assert.That(HarvesterTarget.Due(0, 0, 3, bank, 0), Is.True, "a harvester below the target is due at bank 100");
+			Assert.That(McvPaygoCA.McvAdmits(true, false, 0, bank, 1000), Is.True, "a rebuild MCV passes at bank 100");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, bank, 1000), Is.False, "the expansion MCV is the one exception: it needs 1000");
+		}
+
+		[Test]
+		public void NoPaygoStepReadsTheReserveTheOverhangOrAShareGate()
+		{
+			var ub = Source(UnitBuilder);
+			string Body(string text, string from, string to)
+			{
+				var s = text.IndexOf(from, StringComparison.Ordinal);
+				Assert.That(s, Is.GreaterThan(0), from);
+				return text.Substring(s, text.IndexOf(to, s, StringComparison.Ordinal) - s);
+			}
+
+			var rebuild = Body(ub, "void TryRebuildMcv(IBot bot)", "void ServeUpgradeQueues(IBot bot)");
+			var harvester = Body(Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.HarvesterTarget.cs"), "void TryServeHarvesterTarget(IBot bot)", "AIUtils.BotDebug");
+			var requests = Body(Source(Paygo), "void TryServePaygoRequests(IBot bot)", "bool TryStartPaygoRequest(");
+			foreach (var (name, body) in new[] { ("TryRebuildMcv", rebuild), ("TryServeHarvesterTarget", harvester), ("TryServePaygoRequests", requests) })
+				foreach (var gate in new[] { "ReserveAdmits", "UnpaidQueuedCost", "UnitDepthAdmits", "Affords", "GetUnitsToBuildForCategory", "PauseUnitProduction", "ProductionMinCashRequirement" })
+					Assert.That(body, Does.Not.Contain(gate), $"{name} never reads {gate}");
 		}
 
 		// ---- the rows: off in code, armed only in the generic block, registered ----

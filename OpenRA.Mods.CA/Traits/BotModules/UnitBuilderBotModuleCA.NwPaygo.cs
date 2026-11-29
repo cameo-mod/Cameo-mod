@@ -172,8 +172,20 @@ namespace OpenRA.Mods.CA.Traits
 			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow());
 		}
 
-		/// <summary>BuildUnit second line: a harvester under harv_paygo, an admitted MCV under mcv_paygo skip the afford and reserve tests (pay-as-you-go).</summary>
-		bool PaygoRequestExempt(string name) => IsPaygoHarvesterRequest(name) || McvPaygoAdmitsNow(name);
+		/// <summary>
+		/// BuildUnit's veto of one external request. A paygo harvester (harv_paygo) skips every delay, interval, limit, share and cap test and keeps only the over-cap guard; a paygo MCV (mcv_paygo admitted it) skips them all;
+		/// any other name, and every name with the rows off, takes the original ShouldBuild test.
+		/// </summary>
+		bool RequestShouldBuild(string name, bool paygoHarvester, bool paygoMcv)
+		{
+			if (paygoMcv)
+				return true;
+
+			if (paygoHarvester)
+				return !(HarvesterTargetOn && HarvesterOverCap(name));
+
+			return ShouldBuild(name, true);
+		}
 
 		// Before the pause votes, the cash floor and the shares: the waiting harvester requests first (economy first), then the waiting construction-MCV request. Every start counts as emitted
 		// (EmitIntentProduction) so the requester does not ask again, and takes its slot for the other.

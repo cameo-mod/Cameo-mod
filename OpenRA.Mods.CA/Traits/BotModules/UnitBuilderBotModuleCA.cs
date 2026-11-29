@@ -2502,11 +2502,16 @@ namespace OpenRA.Mods.CA.Traits
 			if (!world.Map.Rules.Actors.TryGetValue(name, out var actorInfo))
 				return false;
 
+			// NW-REGRESS-01 fix 1 (USER 11-28, "always buildable"): a harvester under harv_paygo and an MCV that mcv_paygo admits (rebuild always, expansion with the cash in hand, at most one) skip the
+			// delay, interval, limit, share, cap, afford and reserve tests; only the harvester over-cap guard stays. Both are false with the rows off: the original ShouldBuild test, unchanged.
+			var paygoHarvester = IsPaygoHarvesterRequest(name);
+			var paygoMcv = !paygoHarvester && McvPaygoAdmitsNow(name);
+
 			// Upstream iterates every Buildable trait — an actor with several (alternate
 			// queue sets) would otherwise have requests routed only through the first.
 			foreach (var buildableInfo in actorInfo.TraitInfos<BuildableInfo>())
 			{
-				if (!ShouldBuild(name, true))
+				if (!RequestShouldBuild(name, paygoHarvester, paygoMcv))
 				{
 					foreach (var observer in UnitObservers)
 						observer.UnitProductionSkipped(player, world.WorldTick, name, "should_build");
@@ -2520,9 +2525,9 @@ namespace OpenRA.Mods.CA.Traits
 					// shared batch's reservations together — the legacy first-empty queue
 					// can be an incapable producer, and a slot or the bank this batch
 					// already spent must not be spent twice.
-					// NW-REGRESS-01 fix 1: a harvester under harv_paygo and an MCV that mcv_paygo admits (rebuild always, expansion with the cash in hand, at most one) are pay-as-you-go: no afford, no reserve.
-					// Under unit_afford_weight every other request reads cost 0 as well (RequestGateCost). All three are the original full-price test with their rows off.
-					var paygo = PaygoRequestExempt(name);
+					// NW-REGRESS-01 fix 1: the paygo names are pay-as-you-go: no afford, no reserve, no unpaid-queue overhang. Under unit_afford_weight every other request reads cost 0 as well (RequestGateCost).
+					// All three are the original full-price test with their rows off.
+					var paygo = paygoHarvester || paygoMcv;
 					queue = buildableInfo.Queue
 						.SelectMany(pq => AIUtils.FindQueues(player, pq))
 						.Where(q => q.BuildableItems().Any(b => b.Name == name))
