@@ -162,7 +162,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(r.Units, Is.LessThanOrEqualTo(PerTick), "the budget is one pool for the whole table, not per seat");
 		}
 
+		// Wall-clock gates do not belong in the normal suite (a busy host fails them without a defect): run by name before arming or a change
+		// of the lane work, --filter "FullyQualifiedName~At36ZonesAllSeats|FullyQualifiedName~NoSingleSeatCall" (a filter on the class alone skips them).
 		[Test]
+		[Explicit("wall-clock gate: run by name on a quiet host")]
 		[NonParallelizable]
 		public void At36ZonesAllSeatsInOneTickStayUnderOneMillisecond()
 		{
@@ -173,6 +176,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 		[TestCase(200)]
 		[TestCase(1000)]
+		[Explicit("wall-clock gate: run by name on a quiet host")]
 		[NonParallelizable]
 		public void NoSingleSeatCallReachesFiveMilliseconds(int zones)
 		{

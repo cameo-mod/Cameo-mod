@@ -265,6 +265,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			else
 				CoveragePlaced++;
 		}
+
+		/// <summary>A placement that was noted and then never ordered (the cell was refused): it does not count. Never below zero.</summary>
+		public void UndoPlacement(bool onLane)
+		{
+			if (onLane)
+				LanePlaced = Math.Max(0, LanePlaced - 1);
+			else
+				CoveragePlaced = Math.Max(0, CoveragePlaced - 1);
+		}
 	}
 
 	/// <summary>One bot's lane memory in a save game. Plain ints so the record round-trips through JSON.</summary>

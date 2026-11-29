@@ -23,6 +23,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Safety bounds of one walk (note 03 section 3.5), not behaviour knobs.</summary>
 		public const int MaxHops = 16, MaxCells = 64;
 
+		/// <summary>Cells between two points of the walk: the surroundings of two points (three cells wide) then touch without a gap worth a
+		/// defence, and the first point lies INSIDE the reach the first search already covered, so the walk continues it toward the base.</summary>
+		public const int StepCells = 2;
+
 		// The point itself, then its eight neighbours: a fixed order, so the first legal cell does not depend on anything but the map.
 		static readonly CVec[] Around =
 		[

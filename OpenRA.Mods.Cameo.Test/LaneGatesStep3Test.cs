@@ -187,12 +187,28 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The extras are set before the choice; the approach walk runs only when the reach found nothing; an extra placement counts in the split.
 			var extras = gates.IndexOf("RefreshGateExtras(tick);\n\t\t\tvar index = gateSweep.Choose(store", StringComparison.Ordinal);
-			var walk = gates.IndexOf("best = LaneApproach.Walk(middle, player.HomeLocation, gateReach, MaxRangeCells(defense)", StringComparison.Ordinal);
+			var walk = gates.IndexOf("best = LaneApproach.Walk(middle, player.HomeLocation, LaneApproach.StepCells, MaxRangeCells(defense)", StringComparison.Ordinal);
 			var unbuildable = gates.IndexOf("store.MarkUnbuildable(index, player.InternalName, tick + gateUnbuildable);", StringComparison.Ordinal);
 			Assert.That(extras, Is.GreaterThan(0));
 			Assert.That(walk, Is.GreaterThan(extras));
 			Assert.That(unbuildable, Is.GreaterThan(walk), "unbuildable only after the walk found nothing either");
 			Assert.That(gates, Does.Contain("if (!floorOpen)\n\t\t\t\tlaneSplit.NotePlacement(true);"));
+
+			// Follow-up (Sonnet nits 1 and 2): the walk steps in small steps from inside the reach, and a refused extra placement leaves the split.
+			Assert.That(LaneApproach.StepCells, Is.EqualTo(2));
+			Assert.That(gates, Does.Contain("gatePending.Add((defense.Name, best.Value, index, store.Generation, !floorOpen));"));
+			Assert.That(gates, Does.Contain("if (gatePending[p].Extra)\n\t\t\t\t\t\tlaneSplit.UndoPlacement(true);"));
+			var split = new LaneSplit();
+			split.NotePlacement(true);
+			split.NotePlacement(false);
+			split.UndoPlacement(true);
+			Assert.That((split.LanePlaced, split.CoveragePlaced), Is.EqualTo((0, 1)));
+			split.UndoPlacement(true);
+			Assert.That(split.LanePlaced, Is.EqualTo(0), "never below zero");
+
+			// A defence of range 4 at a gate whose reach found nothing: with the old step (= the reach, 6) the first point was already out of range.
+			Assert.That(LaneApproach.Walk(new CPos(10, 20), new CPos(10, 0), LaneApproach.StepCells, 4, _ => true, c => c.Y <= 17, out _), Is.EqualTo(new CPos(10, 17)));
+			Assert.That(LaneApproach.Walk(new CPos(10, 20), new CPos(10, 0), 6, 4, _ => true, c => c.Y <= 17, out _), Is.Null);
 
 			// The route table is lane work under the one budget.
 			Assert.That(gates, Does.Contain("var tablesWork = gateBoard.PendingReach() != null || gateRoutes is { Done: false };"));

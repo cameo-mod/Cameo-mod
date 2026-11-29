@@ -37,7 +37,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		TeamGateBoard.Member gateMember;
 		readonly LaneSweep gateSweep;
 		readonly LaneGateTurns gateTurns = new();
-		readonly List<(string Type, CPos Cell, int Index, int StoreGeneration)> gatePending = [];
+		readonly List<(string Type, CPos Cell, int Index, int StoreGeneration, bool Extra)> gatePending = [];
 		int[] gateOf = [];
 		int[] gateZoneOf = [];
 		int gateLayoutSeen = -1;
@@ -383,6 +383,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			for (var p = 0; p < gatePending.Count; p++)
 				if (gatePending[p].Cell == cell && string.Equals(gatePending[p].Type, type, StringComparison.Ordinal))
 				{
+					// The split counted this extra-phase placement when it was chosen; it was never ordered.
+					if (gatePending[p].Extra)
+						laneSplit.UndoPlacement(true);
+
 					if (gatePending[p].StoreGeneration == store.Generation)
 						store.EndPledge(gatePending[p].Index, player.InternalName, false);
 
@@ -474,7 +478,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var viaApproach = false;
 			if (best == null)
 			{
-				best = LaneApproach.Walk(middle, player.HomeLocation, gateReach, MaxRangeCells(defense), c => gateTopology.RegionIdAt(c) == zone, canPlace, out _);
+				best = LaneApproach.Walk(middle, player.HomeLocation, LaneApproach.StepCells, MaxRangeCells(defense), c => gateTopology.RegionIdAt(c) == zone, canPlace, out _);
 				viaApproach = best != null;
 			}
 
@@ -489,7 +493,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			store.AddPledge(index, player.InternalName, ValueOf(defense), tick + gatePledge);
-			gatePending.Add((defense.Name, best.Value, index, store.Generation));
+			gatePending.Add((defense.Name, best.Value, index, store.Generation, !floorOpen));
 			gateTurns.Committed(floorOpen, true);
 
 			// An extra-phase placement is a lane placement of the learned split.
