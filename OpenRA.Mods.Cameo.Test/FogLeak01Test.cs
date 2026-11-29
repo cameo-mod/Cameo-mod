@@ -119,7 +119,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void SiteC3_LocomotorReadsOnlySeenOrRememberedEnemyProduction()
 		{
 			var bb = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
-			Assert.That(bb, Does.Contain("? FogSeenEnemyProduces(producer)"));
+			Assert.That(bb, Does.Contain("produces.UnionWith(FogRememberedEnemyProduces(producer));"));
 			Assert.That(bb, Does.Contain("x.Actor.CanBeViewedByPlayer(producer.Owner), false))"));
 			Assert.That(bb, Does.Contain("foreach (var info in fa.Info.TraitInfos<ProductionInfo>())"));
 		}

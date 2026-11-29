@@ -1061,10 +1061,13 @@ namespace OpenRA.Mods.CA.Traits
 		// FOG-LEAK-01 yard scoring: enemy actors near a point. Off = every live enemy in the circle (verbatim). On = visible enemies plus remembered (fogged) enemy records.
 		int EnemyCountNear(WPos at, WDist radius)
 		{
-			if (!FogSafeBaseBuilderOn)
-				return world.FindActorsInCircle(at, radius).Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy);
+			var fogSafe = FogSafeBaseBuilderOn;
+			var live = world.FindActorsInCircle(at, radius).Count(a => !fogSafe
+				? a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy
+				: BaseBuilderQueueEvalCA.FogSafeSighting(a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy, a.CanBeViewedByPlayer(player), false));
+			if (!fogSafe)
+				return live;
 
-			var live = world.FindActorsInCircle(at, radius).Count(a => BaseBuilderQueueEvalCA.FogSafeSighting(a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy, a.CanBeViewedByPlayer(player), false));
 			var layer = player.FrozenActorLayer;
 			var remembered = layer == null ? 0 : layer.FrozenActorsInCircle(world, at, radius).Count(fa => fa.IsValid && BaseBuilderQueueEvalCA.FogSafeSighting(fa.Owner.RelationshipWith(player) == PlayerRelationship.Enemy, false, true));
 			return live + remembered;
@@ -2086,14 +2089,10 @@ namespace OpenRA.Mods.CA.Traits
 			return possibleRallyPoints.Random(BotRng.For(player, nameof(BaseBuilderBotModuleCA)));
 		}
 
-		// FOG-LEAK-01: production types of enemy production this player sees now or remembers (FrozenActorLayer). Allied production never counts on this path.
-		HashSet<string> FogSeenEnemyProduces(Actor producer)
+		// FOG-LEAK-01: remembered (fogged) enemy production types, from the frozen records. The visible set is read in the player-wide branch of LocomotorsForProducibles.
+		HashSet<string> FogRememberedEnemyProduces(Actor producer)
 		{
 			var produces = new HashSet<string>();
-			foreach (var x in producer.World.ActorsWithTrait<Production>())
-				if (x.Actor.Owner != producer.Owner && BaseBuilderQueueEvalCA.FogSafeSighting(producer.Owner.RelationshipWith(x.Actor.Owner) == PlayerRelationship.Enemy, x.Actor.CanBeViewedByPlayer(producer.Owner), false))
-					produces.UnionWith(x.Trait.Info.Produces);
-
 			var layer = producer.Owner.FrozenActorLayer;
 			if (layer != null)
 				foreach (var fa in layer.FrozenActorsInRegion(producer.World.Map.AllCells))
@@ -2104,19 +2103,24 @@ namespace OpenRA.Mods.CA.Traits
 			return produces;
 		}
 
-Locomotor[] LocomotorsForProducibles(Actor producer)
+		Locomotor[] LocomotorsForProducibles(Actor producer)
 		{
 			// Per-actor production
 			var productions = producer.TraitsImplementing<Production>();
 
 			// Player-wide production
-			if (!productions.Any() && !FogSafeBaseBuilderOn)
-				productions = producer.World.ActorsWithTrait<Production>().Where(x => x.Actor.Owner != producer.Owner).Select(x => x.Trait);
+			var fogSafe = FogSafeBaseBuilderOn;
+			if (!productions.Any())
+				productions = producer.World.ActorsWithTrait<Production>()
+					.Where(x => x.Actor.Owner != producer.Owner && (!fogSafe || BaseBuilderQueueEvalCA.FogSafeSighting(producer.Owner.RelationshipWith(x.Actor.Owner) == PlayerRelationship.Enemy, x.Actor.CanBeViewedByPlayer(producer.Owner), false)))
+					.Select(x => x.Trait);
 
-			// FOG-LEAK-01: with no per-actor production, the on path reads only the enemy production this player sees or remembers.
-			var produces = !productions.Any() && FogSafeBaseBuilderOn
-				? FogSeenEnemyProduces(producer)
-				: productions.SelectMany(p => p.Info.Produces).ToHashSet();
+			var produces = productions.SelectMany(p => p.Info.Produces).ToHashSet();
+
+			// FOG-LEAK-01: on the player-wide path the remembered (fogged) enemy production joins the visible set above.
+			if (fogSafe && !producer.TraitsImplementing<Production>().Any())
+				produces.UnionWith(FogRememberedEnemyProduces(producer));
+
 			var locomotors = Array.Empty<Locomotor>();
 			if (produces.Count > 0)
 			{
