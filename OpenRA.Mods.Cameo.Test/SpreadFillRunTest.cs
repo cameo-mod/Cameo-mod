@@ -58,7 +58,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var run = Run(live);
 			var visits = 0;
 
-			Assert.That(run.Advance(3, (c, p) => visits++), Is.EqualTo(SpreadFillRun.StepResult.Advanced));
+			Assert.That(run.Advance(4, (c, p) => visits++), Is.EqualTo(SpreadFillRun.StepResult.Advanced));
 			live[Watched] = false; // the recorded bridge cell goes down after its visit
 			var before = visits;
 			Assert.That(run.Advance(3, (c, p) => visits++), Is.EqualTo(SpreadFillRun.StepResult.Restart),
@@ -108,7 +108,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var live = Enumerable.Repeat(true, Count).ToArray();
 			var first = Run(live);
-			first.Advance(3, (c, p) => { });
+			first.Advance(4, (c, p) => { });
 			live[Watched] = false;
 			Assert.That(first.Advance(3, (c, p) => { }), Is.EqualTo(SpreadFillRun.StepResult.Restart));
 
