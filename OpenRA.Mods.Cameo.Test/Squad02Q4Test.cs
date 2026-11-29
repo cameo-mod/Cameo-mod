@@ -166,7 +166,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(tl, Does.Contain("if (ArmyLaunchArbiterOn)\n\t\t\t\treturn ArmyPrepare(s);"));
 			Assert.That(tl, Does.Contain("if (teamLeadIsLeader && !ArmyLaunchArbiterOn)"), "the leader's abandoned squad is not set Idle");
-			Assert.That(tl, Does.Contain("if (order is { Persistent: true, Pushed: true })\n\t\t\t{\n\t\t\t\tArmyReinforce(bot, order, now);\n\t\t\t\treturn;\n\t\t\t}"));
+			Assert.That(tl, Does.Contain("if (order is { Persistent: true, Pushed: true })\n\t\t\t{\n\t\t\t\tvar reinforceHeld = NeedCapHoldBack(needCapped, needCapValue, needCapUnits);\n\t\t\t\tArmyReinforce(bot, order, now);\n\t\t\t\tNeedCapGiveBack(reinforceHeld);\n\t\t\t\treturn;\n\t\t\t}"),
+				"tc_need_cap holds back and gives back around the same single call");
 
 			var reinforce = Between(pipe, "void ArmyReinforce(", "void ArmyMaintainEngaged(");
 			Assert.That(reinforce, Does.Contain("if (!TeamLeadAllInRejoinGroup())\n\t\t\t\treturn;"));
