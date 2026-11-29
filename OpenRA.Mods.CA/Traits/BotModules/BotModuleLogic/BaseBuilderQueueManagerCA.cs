@@ -163,6 +163,41 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablateRefineryEconomyGate;
 		bool RefineryEconomyGateOn => baseBuilder.RefineryEconomyGateArmed && !ablateRefineryEconomyGate.Off(player, AblationIds.RefineryEconomyGate);
 
+		// FOG-LEAK-01 (ablation row fog_safe_enemy_aim): the enemy aim names only an enemy structure this player sees now or remembers.
+		AblationLatch ablateFogSafeEnemyAim;
+		bool FogSafeEnemyAimOn => baseBuilder.FogSafeEnemyAimArmed && !ablateFogSafeEnemyAim.Off(player, AblationIds.FogSafeEnemyAim);
+
+		// Off = the original live query, verbatim. On = the nearest enemy structure that passes FogSafeSighting (visible now or remembered).
+		CPos EnemyAimCell(CPos origin, CPos fallback)
+		{
+			if (!FogSafeEnemyAimOn)
+			{
+				var closestEnemy = world.ActorsHavingTrait<Building>()
+					.Where(a => !a.Disposed && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy)
+					.ClosestToIgnoringPath(world.Map.CenterOfCell(origin));
+
+				return closestEnemy != null ? closestEnemy.Location : fallback;
+			}
+
+			return BaseBuilderQueueEvalCA.FogSafeEnemyAimCell(FogSightings(), world.Map.CenterOfCell(origin)) ?? fallback;
+		}
+
+		// FOG-LEAK-01: every structure record this player can use: live buildings (visibility flagged) and remembered (fogged) frozen records. The seam drops what is neither seen nor remembered.
+		IEnumerable<(WPos Pos, CPos Cell, bool Enemy, bool Visible, bool Remembered)> FogSightings()
+		{
+			foreach (var a in world.ActorsHavingTrait<Building>())
+				if (!a.Disposed)
+					yield return (a.CenterPosition, a.Location, player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy, a.CanBeViewedByPlayer(player), false);
+
+			var layer = player.FrozenActorLayer;
+			if (layer == null)
+				yield break;
+
+			foreach (var fa in layer.FrozenActorsInRegion(world.Map.AllCells))
+				if (fa.IsValid && fa.Info.HasTraitInfo<BuildingInfo>())
+					yield return (fa.CenterPosition, world.Map.CellContaining(fa.CenterPosition), player.RelationshipWith(fa.Owner) == PlayerRelationship.Enemy, false, true);
+		}
+
 		// NO-CANCEL-01 (row bb_no_cancel, designs _17/_17B): the row and its ablation latch live on the base builder (one latch for the demand unwind and
 		// these sites). Every removal site below keeps its existing condition and adds NoCancelGatesCA.MayCancel with &&, so the row can only withhold a
 		// removal; row off = today byte for byte.
@@ -3944,11 +3979,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					// Build near the closest enemy structure
 					var defenseCenter = baseBuilder.DefenseCenter ?? baseCenter;
-					var closestEnemy = world.ActorsHavingTrait<Building>()
-						.Where(a => !a.Disposed && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy)
-						.ClosestToIgnoringPath(world.Map.CenterOfCell(defenseCenter));
-
-					var targetCell = closestEnemy != null ? closestEnemy.Location : baseCenter;
+					var targetCell = EnemyAimCell(defenseCenter, baseCenter);
 					return findPos(actorType, distanceToBaseIsImportant, producer, defenseCenter, targetCell, baseBuilder.Info.MinimumDefenseRadius, baseBuilder.Info.MaximumDefenseRadius,
 						defenseGap: true);
 
@@ -4221,11 +4252,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					// Try and find a free spot somewhere else in the base
 					var crawlDefenseCenter = baseBuilder.DefenseCenter ?? baseCenter;
-					closestEnemy = world.ActorsHavingTrait<Building>()
-						.Where(a => !a.Disposed && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy)
-						.ClosestToIgnoringPath(world.Map.CenterOfCell(crawlDefenseCenter));
-
-					targetCell = closestEnemy != null ? closestEnemy.Location : baseCenter;
+					targetCell = EnemyAimCell(crawlDefenseCenter, baseCenter);
 
 					// Defense-style placement (defense center, defense radii, toward the enemy):
 					// gets the tighter defense gap like BuildingType.Defense.

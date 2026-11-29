@@ -920,6 +920,33 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool LocationSiteProven(bool live, bool own, bool nameMatches, bool locationEqualsSite)
 			=> live && own && nameMatches && locationEqualsSite;
 
+		// FOG-LEAK-01 (ablation rows fog_safe_enemy_aim, fog_safe_basebuilder): a sighting counts only when it is an enemy's and this player sees it now or remembers it.
+		// Unseen live actors never pass; allied and own sightings never pass.
+		public static bool FogSafeSighting(bool enemy, bool visibleNow, bool remembered) => enemy && (visibleNow || remembered);
+
+		// FOG-LEAK-01: the aim cell of the nearest sighting that passes FogSafeSighting. Ties go to the lower Y, then the lower X. Null when none passes.
+		public static CPos? FogSafeEnemyAimCell(IEnumerable<(WPos Pos, CPos Cell, bool Enemy, bool Visible, bool Remembered)> sightings, WPos from)
+		{
+			CPos? best = null;
+			var bestDist = long.MaxValue;
+			foreach (var s in sightings)
+			{
+				if (!FogSafeSighting(s.Enemy, s.Visible, s.Remembered))
+					continue;
+
+				var dist = (s.Pos - from).LengthSquared;
+				var better = best == null || dist < bestDist
+					|| (dist == bestDist && (s.Cell.Y < best.Value.Y || (s.Cell.Y == best.Value.Y && s.Cell.X < best.Value.X)));
+				if (better)
+				{
+					best = s.Cell;
+					bestDist = dist;
+				}
+			}
+
+			return best;
+		}
+
 		/// <summary>QUEUE-REMOVAL-DISCRIMINATOR (01a13686): the removal-cause ladder for an
 		/// item that left its queue — every rung is event-local state resolved at the emit
 		/// tick, never intent or correlation. Elimination trumps all (the seat ended); a

@@ -353,6 +353,12 @@ namespace OpenRA.Mods.CA.Traits
 			"(a yard with no own refinery within the radius). Gated by SwitchCondition.")]
 		public readonly bool RefYardMainOnly = false;
 
+		[Desc("FOG-LEAK-01 (ablation row fog_safe_enemy_aim): the defence and refinery-fallback aim names only an enemy structure this player sees or remembers, never an unseen live actor. Off = the live query.")]
+		public readonly bool FogSafeEnemyAim = false;
+
+		[Desc("FOG-LEAK-01 (ablation row fog_safe_basebuilder): yard scoring, the sell scan and the other-owner locomotor read use visible or remembered enemies only. Off = the live reads.")]
+		public readonly bool FogSafeBaseBuilder = false;
+
 		[Desc("CONSOLIDATE-01 C9 (P7, X6): the unit-production pause for a missing refinery applies only until the first refinery has ever stood (the opening). After that a bot that loses",
 			"its refineries keeps building units, because that is exactly when it needs them. Gated by SwitchCondition; row ub_refinery_pause_opening.")]
 		public readonly bool RefineryPauseOpeningOnly = false;
@@ -1045,6 +1051,24 @@ namespace OpenRA.Mods.CA.Traits
 
 		AblationLatch ablateRefYardFix; // REF-YARD-01
 		public bool RefYardFixArmed => Info.RefYardMainOnly && switchesActive && !ablateRefYardFix.Off(player, AblationIds.RefYardFix);
+
+		// FOG-LEAK-01: the enemy-aim row, read by the queue manager (SwitchCondition gate, like the other genericbot rows).
+		public bool FogSafeEnemyAimArmed => Info.FogSafeEnemyAim && switchesActive;
+
+		AblationLatch ablateFogSafeBaseBuilder;
+		bool FogSafeBaseBuilderOn => Info.FogSafeBaseBuilder && switchesActive && !ablateFogSafeBaseBuilder.Off(player, AblationIds.FogSafeBaseBuilder);
+
+		// FOG-LEAK-01 yard scoring: enemy actors near a point. Off = every live enemy in the circle (verbatim). On = visible enemies plus remembered (fogged) enemy records.
+		int EnemyCountNear(WPos at, WDist radius)
+		{
+			if (!FogSafeBaseBuilderOn)
+				return world.FindActorsInCircle(at, radius).Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy);
+
+			var live = world.FindActorsInCircle(at, radius).Count(a => BaseBuilderQueueEvalCA.FogSafeSighting(a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy, a.CanBeViewedByPlayer(player), false));
+			var layer = player.FrozenActorLayer;
+			var remembered = layer == null ? 0 : layer.FrozenActorsInCircle(world, at, radius).Count(fa => fa.IsValid && BaseBuilderQueueEvalCA.FogSafeSighting(fa.Owner.RelationshipWith(player) == PlayerRelationship.Enemy, false, true));
+			return live + remembered;
+		}
 		public bool FloorEssentialsExemptArmed => Info.FloorEssentialsExempt && switchesActive;
 		public bool ReadyWatchdogArmed => Info.ReadyWatchdogAll && switchesActive;
 		AblationLatch ablateRecountInFlight; // CONSOLIDATE-01 c1
@@ -1785,8 +1809,7 @@ namespace OpenRA.Mods.CA.Traits
 					var refs = world.FindActorsInCircle(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius))
 							.Count(a => a.Owner == player && Info.RefineryTypes.Contains(a.Info.Name));
 
-					var suitable = -world.FindActorsInCircle(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius))
-							.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy) - refs;
+					var suitable = -EnemyCountNear(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius)) - refs;
 
 					if (suitable > best)
 					{
@@ -2005,7 +2028,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (Info.VehiclesFactoryTypes.Contains(self.Info.Name) && AIUtils.CountActorByCommonName(factoryBuildings) <= 1)
 				return false;
 
-			var enemyUnits = self.World.FindActorsInCircle(self.CenterPosition, WDist.FromCells(Info.SellScanRadius)).Where(IsEnemyGroundUnit).ToList();
+			var enemyUnits = self.World.FindActorsInCircle(self.CenterPosition, WDist.FromCells(Info.SellScanRadius)).Where(u => FogSafeBaseBuilderOn ? IsEnemyGroundUnit(u) && u.CanBeViewedByPlayer(player) : IsEnemyGroundUnit(u)).ToList();
 
 			if (enemyUnits.Count > 5)
 			{
@@ -2063,16 +2086,37 @@ namespace OpenRA.Mods.CA.Traits
 			return possibleRallyPoints.Random(BotRng.For(player, nameof(BaseBuilderBotModuleCA)));
 		}
 
-		Locomotor[] LocomotorsForProducibles(Actor producer)
+		// FOG-LEAK-01: production types of enemy production this player sees now or remembers (FrozenActorLayer). Allied production never counts on this path.
+		HashSet<string> FogSeenEnemyProduces(Actor producer)
+		{
+			var produces = new HashSet<string>();
+			foreach (var x in producer.World.ActorsWithTrait<Production>())
+				if (x.Actor.Owner != producer.Owner && BaseBuilderQueueEvalCA.FogSafeSighting(producer.Owner.RelationshipWith(x.Actor.Owner) == PlayerRelationship.Enemy, x.Actor.CanBeViewedByPlayer(producer.Owner), false))
+					produces.UnionWith(x.Trait.Info.Produces);
+
+			var layer = producer.Owner.FrozenActorLayer;
+			if (layer != null)
+				foreach (var fa in layer.FrozenActorsInRegion(producer.World.Map.AllCells))
+					if (fa.IsValid && BaseBuilderQueueEvalCA.FogSafeSighting(producer.Owner.RelationshipWith(fa.Owner) == PlayerRelationship.Enemy, false, true))
+						foreach (var info in fa.Info.TraitInfos<ProductionInfo>())
+							produces.UnionWith(info.Produces);
+
+			return produces;
+		}
+
+Locomotor[] LocomotorsForProducibles(Actor producer)
 		{
 			// Per-actor production
 			var productions = producer.TraitsImplementing<Production>();
 
 			// Player-wide production
-			if (!productions.Any())
+			if (!productions.Any() && !FogSafeBaseBuilderOn)
 				productions = producer.World.ActorsWithTrait<Production>().Where(x => x.Actor.Owner != producer.Owner).Select(x => x.Trait);
 
-			var produces = productions.SelectMany(p => p.Info.Produces).ToHashSet();
+			// FOG-LEAK-01: with no per-actor production, the on path reads only the enemy production this player sees or remembers.
+			var produces = !productions.Any() && FogSafeBaseBuilderOn
+				? FogSeenEnemyProduces(producer)
+				: productions.SelectMany(p => p.Info.Produces).ToHashSet();
 			var locomotors = Array.Empty<Locomotor>();
 			if (produces.Count > 0)
 			{
