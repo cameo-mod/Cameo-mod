@@ -3543,6 +3543,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
+			CrawlSwitchStateLog(); // DEV only: the effective crawl switch states (the call vanishes from a release build)
+
 			// MCV-SAFE-01 (CG only): en-route guard and loss memory for the expansion MCVs.
 			McvSafeTick(bot);
 			SlowCallMark(SlowMarkMcvSafe);
@@ -4314,6 +4316,39 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			lastLinkWantOffReason = reason;
 			nextLinkWantOffLogTick = now + 1500;
 			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-WANT off, reason {reason}, hops {(targetHops.HasValue ? targetHops.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "none")}, claimable anchors in reach {claimable}, link building {linkName ?? "none"}, tick {now}");
+#endif
+		}
+
+		// DEV only (NW-REGRESS-01, Orchestrator order for the leave-one-out): the EFFECTIVE crawl switch states of this bot, so a duel log shows which rows were live. The rows are coupled
+		// (crawl_advance_only gates crawl_ally_anchor, crawl_target_sticky gates crawl_sticky_expiry, every one needs the field-coverage law), so the yaml alone does not tell. Polled every 25 ticks,
+		// logged on the first poll and whenever a state changes (the law turns on once the anchors exist). Reads only; no release build contains any of it.
+#if CAMEO_DEV_LOGGING
+		string lastCrawlSwitchState;
+		int nextCrawlSwitchPollTick;
+#endif
+
+		/// <summary>The text of the CRAWL-SWITCHES DEV line. Pure, for the tests.</summary>
+		public static string CrawlSwitchStateText(bool lawActive, bool advanceOnly, bool allyAnchor, bool targetSticky, bool stickyExpiry, bool pauseBound, int capCells)
+		{
+			static string S(bool on) => on ? "on" : "off";
+			return $"law {S(lawActive)}, crawl_advance_only {S(advanceOnly)}, crawl_ally_anchor {S(allyAnchor)}, crawl_target_sticky {S(targetSticky)}, crawl_sticky_expiry {S(stickyExpiry)}, crawl_pause_bound {S(pauseBound)}, cap {capCells.ToString(System.Globalization.CultureInfo.InvariantCulture)} cells";
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void CrawlSwitchStateLog()
+		{
+#if CAMEO_DEV_LOGGING
+			var now = world.WorldTick;
+			if (now < nextCrawlSwitchPollTick)
+				return;
+
+			nextCrawlSwitchPollTick = now + 25;
+			var state = CrawlSwitchStateText(LawActive, CrawlAdvanceOnlyOn, CrawlAllyAnchorOn, CrawlTargetStickyOn, CrawlStickyExpiryOn, CrawlPauseBoundOn, CrawlMaxDistanceCells());
+			if (state == lastCrawlSwitchState)
+				return;
+
+			lastCrawlSwitchState = state;
+			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-SWITCHES {state}, tick {now}");
 #endif
 		}
 
