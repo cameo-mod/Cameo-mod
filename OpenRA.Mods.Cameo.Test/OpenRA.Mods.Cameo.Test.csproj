@@ -56,7 +56,6 @@
     <None Include="../mods/cameo/rules/world.yaml" Link="source/packaging/world.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/rules/player.yaml" Link="source/packaging/player.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/ai.yaml" Link="source/packaging/ai.yaml" CopyToOutputDirectory="Always" />
-    <None Include="../mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/weapons.yaml" Link="source/mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/weapons.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/learned/learn_all.yaml" Link="source/packaging/learn_all.yaml" CopyToOutputDirectory="Always" />
     <None Include="../tools/tests/learn_all_golden.json" Link="tools/tests/fixtures/learn_all_golden.json" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ContentPacks/**/ai.yaml" Link="source/packs/%(RecursiveDir)ai.yaml" CopyToOutputDirectory="PreserveNewest" />

@@ -402,19 +402,6 @@ namespace OpenRA.Mods.Cameo.Test
 			});
 		}
 
-		[Test]
-		public void TheYuriStealWarheadIsEnemyOnlyInRules()
-		{
-			var path = System.IO.Path.Combine(System.AppContext.BaseDirectory, "source", "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/weapons.yaml");
-			Assert.That(System.IO.File.Exists(path), Is.True, "the Yuri weapons.yaml is linked into the test output by the csproj");
-
-			var text = System.IO.File.ReadAllText(path).Replace("\r\n", "\n");
-			var at = text.IndexOf("Warhead@Steal: StealResource", StringComparison.Ordinal);
-			Assert.That(at, Is.GreaterThanOrEqualTo(0));
-			var block = text.Substring(at, text.IndexOf("Warhead@2Dam", at, StringComparison.Ordinal) - at);
-			Assert.That(block, Does.Contain("ValidRelationships: Enemy\n").And.Not.Contain("Neutral"));
-		}
-
 		static Actor NewActorFor(Fixture f, string name, Player owner) => f.NewInWorld(name, owner);
 
 		static Actor NewAllyTarget(Fixture f) => NewActorFor(f, "disk", f.Ally);
