@@ -394,11 +394,15 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(self.run_fit(self.exposure("g1", 7, name="again")), 5)
         self.assertEqual(self.read(), before)
 
-    def test_no_evidence_keeps_the_snapshot(self):
+    def test_no_evidence_keeps_every_estimate_and_closes_the_game(self):
+        # User ruling 2026-11-29 (no-signal games): the game is closed (Games, LastSeq), nothing learned moves. This test still said "snapshot unchanged".
         self.run_fit(self.exposure("g1", 1))
-        before = self.read()
+        before = f.parse_text_strict(self.read())
         self.assertEqual(self.run_fit(self.exposure("g2", 2, signal=None)), 0)
-        self.assertEqual(self.read(), before)
+        after = f.parse_text_strict(self.read())
+        self.assertEqual(f.stored_values(after), f.stored_values(before))
+        self.assertEqual(after.applied, before.applied)
+        self.assertEqual((after.games, after.last_seq), ({"g1": 1, "g2": 2}, 2))
 
     def test_dry_run_writes_nothing(self):
         before = self.read()
