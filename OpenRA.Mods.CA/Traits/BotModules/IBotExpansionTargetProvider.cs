@@ -363,6 +363,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool CrawlAdvanceSearch => false;
 
+		/// <summary>
+		/// crawl_advance_search liveness bound (CR-013 successor 4, Opus F1(b)): the ticks without a found cell after which a search that only keeps blocked or re-queued cells ends in the proven verdict and the
+		/// target parks. The park knob's own length, not a new constant. 0 = no bound (outside the law, classic).
+		/// </summary>
+		int CrawlSearchBoundTicks => 0;
+
 		/// <summary>crawl_ally_anchor (light team crawl): the visible allied buildable-area buildings are part of the crawl frontier (allybuild is on). False = own frontier only.</summary>
 		bool CrawlAllyAnchor => false;
 

@@ -387,7 +387,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// re-check and that has no "only grew" reading: the aim, the search centre, the radii, the flags (bit 0: the base distance matters, bit 1: ordered by distance, bit 2: farthest first) and the frontier
 		/// distance to the aim (the only way the search reads the frontier tiles). <see cref="VariantPart"/> = the resolved placement variant and its sorted footprint (<see cref="Variant"/> is the first number):
 		/// a generation PINS it, see <see cref="CrawlStreamCache.TryPinVariant"/>. <see cref="Providers"/> = the provider tiles in range (<see cref="ProvidersInRange"/>), sorted: NOT part of the generation identity,
-		/// they are events (<see cref="CrawlStreamCache.Resolve"/>): an added tile re-queues the cells it may have legalised, a removed one drops the cells nothing serves any more.
+		/// they are events (<see cref="CrawlStreamCache.Resolve"/>): an added tile re-queues the cells it may have legalised; a removed one changes nothing (it can only make a cell less legal, and a retained cell is
+		/// re-tested by the engine's own test, which leaves the list on its own). The flags also carry BuildAnywhere (bit 3): it bypasses the adjacency rule, so a toggle starts a new generation.
 		/// </summary>
 		public sealed class CrawlSearchKey
 		{
@@ -404,6 +405,22 @@ namespace OpenRA.Mods.CA.Traits
 
 			public int Variant => VariantPart[0];
 		}
+
+		/// <summary>
+		/// crawl_advance_search (Opus F1, Terra FIX_STATIC): can the refusal of a cell that can advance lift with NO change of the generation key? <paramref name="refusedBy"/> = which admission test said no
+		/// (1 = the engine placement test, 2 = adjacency, 3 = the own-building gap buffer, 0 = anything else). The gap buffer lifts when an own building goes. A placement refusal lifts only when the occupant can
+		/// leave: the terrain accepts the footprint, no BUILDING stands on it (a tree, rock, civilian, tech, allied or enemy building does not leave in the time the search watches; an own building is the exception, the
+		/// bot sells or loses it) and the cell would otherwise be legal, the adjacency rule and the distance requirement pass (evaluated by the engine's own test, so an untracked provider or BuildAnywhere count).
+		/// A cell that fails any of them is static for this search. The tests are lazy and in that cost order.
+		/// </summary>
+		public static bool RefusalCanLift(int refusedBy, Func<bool> terrainAccepts, Func<bool> buildingStands, Func<bool> otherTestsPass) =>
+			refusedBy == 3 || (refusedBy == 1 && terrainAccepts() && !buildingStands() && otherTestsPass());
+
+		/// <summary>
+		/// crawl_advance_search (Terra FIX_STATIC, Opus F5): whether an actor's buildable-area grant is a tracked provider of the search, mirroring BuildingInfo.AnyGivesBuildableArea: an own actor of any kind, an allied
+		/// one only with allybuild on AND in view (the fog rule: an unseen ally building is never read here; the engine legality test the search runs on every candidate still sees it), never an enemy or neutral one.
+		/// </summary>
+		public static bool CountsAsProvider(bool own, bool ally, bool allyBuild, bool allyInView) => own || (ally && allyBuild && allyInView);
 
 		public static CrawlSearchKey SearchKey(int variant, IEnumerable<CPos> footprintAtOrigin, IEnumerable<CPos> providersInRange, int frontierSq,
 			CPos aim, CPos anchor, int minRange, int maxRange, int flags)
@@ -428,21 +445,30 @@ namespace OpenRA.Mods.CA.Traits
 		/// same generation reuses the list and resumes at the cursor, so its work is bounded by the budget. A generation lives while the item, <see cref="CrawlSearchKey.Fixed"/> and
 		/// <see cref="CrawlSearchKey.VariantPart"/> are unchanged; a change starts a new generation at 0 (the cursor is never carried across it and never skips).
 		/// The provider tiles in range never end a generation, they are EVENTS: an added tile re-queues the cells behind the cursor within <c>adjacent + footprint reach</c> of it (it may have made them legal), a removed
-		/// tile drops the pending and blocked cells no provider tile reaches any more (they cannot be legal), a tile out of range changes nothing. An ally building every few ticks therefore neither resets nor starves the search.
+		/// tile changes nothing (CR-013 successor 4: the tracked tiles are only what the bot may read, the engine's adjacency rule can also be served by a provider that list omits, or bypassed by BuildAnywhere, so a
+		/// cell is never dropped for "no tracked provider serves it": it is retained and re-tested by the engine's own test, which is provider-complete and lets the cell leave the list when it still fails), a tile out of
+		/// range changes nothing. An ally building every few ticks therefore neither resets nor starves the search.
 		/// The cells behind the cursor were examined visits ago and units, harvesters or another queue's buildings are not in the key: a refusal that can lift (see the caller's classification) is kept in
-		/// <see cref="CrawlSearchState.Blocked"/> and re-tested on later visits instead of being believed. A verdict (a cell, or <see cref="CrawlOutcome.ProvenExhausted"/>) drops the stream. Also owns the buffers a rebuild reuses.
+		/// <see cref="CrawlSearchState.Blocked"/> and re-tested on later visits instead of being believed. A verdict (a cell, or <see cref="CrawlOutcome.ProvenExhausted"/>) drops the stream.
+		/// LIVENESS (Opus F1): nothing a no-verdict outcome keeps may hold for ever. <see cref="Finish"/> stamps the tick the first full walk ended (or the first overflow) and, once no cell was found for the
+		/// bound the caller passes (the existing CrawlNoAdvanceParkTicks knob), turns the no-verdict outcome into <see cref="CrawlOutcome.ProvenExhausted"/> (cause <c>*_timeout</c>): the target parks and recovers after the park.
+		/// Also owns the buffers a rebuild reuses.
 		/// </summary>
 		public sealed class CrawlStreamCache
 		{
+			const long Unset = long.MinValue;
+
 			readonly CrawlSearchState state = new();
 			readonly List<CPos> added = new();
-			readonly List<CPos> removed = new();
-			readonly List<int> drop = new();
 			string item;
 			CrawlSearchKey key;
 			IReadOnlyList<CPos> cells;
 			int partition;
 			int cursor;
+
+			// the liveness clock of the live generation: when its first full walk ended (or its first overflow), and the last visit (an idle gap longer than the bound restarts the clock: the time the search was not running does not count)
+			long blockedSince = Unset;
+			long lastVisit = Unset;
 
 			/// <summary>Buffers a rebuild refills instead of allocating (the ordered annulus, the partitioned stream, the near-base set).</summary>
 			public readonly List<CPos> OrderedBuffer = new();
@@ -501,6 +527,8 @@ namespace OpenRA.Mods.CA.Traits
 				partition = built.Partition;
 				cursor = 0;
 				state.Clear();
+				blockedSince = Unset;
+				lastVisit = Unset;
 	#if CAMEO_DEV_LOGGING
 				Generation++;
 				Visits = 1;
@@ -527,7 +555,7 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 			}
 
-			/// <summary>The provider tiles that appeared or went away since the last visit of this generation (both sorted, no duplicates), applied to the state.</summary>
+			/// <summary>The provider tiles that appeared since the last visit of this generation (both lists sorted, no duplicates), applied to the state. A tile that went away is no event, see the class summary.</summary>
 			void ApplyProviderEvents(CPos[] now, int reach)
 			{
 				if (reach < 0 || ReferenceEquals(key.Providers, now))
@@ -535,14 +563,13 @@ namespace OpenRA.Mods.CA.Traits
 
 				var before = key.Providers;
 				added.Clear();
-				removed.Clear();
 				int i = 0, j = 0;
-				while (i < before.Length || j < now.Length)
+				while (j < now.Length)
 				{
-					if (j >= now.Length || (i < before.Length && CompareTiles(before[i], now[j]) < 0))
-						removed.Add(before[i++]);
-					else if (i >= before.Length || CompareTiles(now[j], before[i]) < 0)
+					if (i >= before.Length || CompareTiles(now[j], before[i]) < 0)
 						added.Add(now[j++]);
+					else if (CompareTiles(before[i], now[j]) < 0)
+						i++;
 					else
 					{
 						i++;
@@ -552,12 +579,6 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (added.Count > 0)
 					Requeue(reach);
-
-				if (removed.Count > 0)
-				{
-					DropUnserved(state.Pending, now, reach);
-					DropUnserved(state.Blocked, now, reach);
-				}
 			}
 
 			/// <summary>An added provider tile may have legalised a cell the walk already passed: every cell of the examined prefix (all of the stream once walked) within <paramref name="reach"/> (Chebyshev) of it is tested again.</summary>
@@ -593,45 +614,46 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			/// <summary>A removed provider tile: a cell no remaining provider tile reaches cannot pass the adjacency rule, it leaves the list.</summary>
-			void DropUnserved(SortedSet<int> set, CPos[] providers, int reach)
-			{
-				if (set.Count == 0)
-					return;
-
-				drop.Clear();
-				foreach (var index in set)
-				{
-					var c = cells[index];
-					var served = false;
-					foreach (var t in providers)
-					{
-						if (Math.Abs(c.X - t.X) <= reach && Math.Abs(c.Y - t.Y) <= reach)
-						{
-							served = true;
-							break;
-						}
-					}
-
-					if (!served)
-						drop.Add(index);
-				}
-
-				foreach (var index in drop)
-					set.Remove(index);
-			}
-
 			/// <summary>
 			/// After the search: a cell or the proven exhaustion drops the stream and the state. Every other outcome keeps them and stores where to resume (a yield: the first candidate not examined; a finished walk
 			/// that must come back: the stream's size, so the next visit goes straight to the blocked and re-queued cells; an overflow reset: 0).
+			/// <paramref name="now"/> and <paramref name="boundTicks"/> = the liveness bound (Opus F1(b)): once the first full walk (or the first overflow) of this generation is <paramref name="boundTicks"/> old and
+			/// no cell was found, a no-verdict outcome becomes <see cref="CrawlOutcome.ProvenExhausted"/> with a <c>*_timeout</c> cause and the generation is dropped. The first pass itself is never cut (a slow walk is not a
+			/// stall: it ends in a finite number of visits); a bound of 0 = none (the earlier behaviour).
 			/// </summary>
-			public void Finish(CrawlSearchStats stats)
+			public void Finish(CrawlSearchStats stats, long now = 0, long boundTicks = 0)
 			{
 				if (stats.Outcome is CrawlOutcome.Found or CrawlOutcome.ProvenExhausted)
 				{
 					cells = null;
 					state.Clear();
 					return;
+				}
+
+				if (boundTicks > 0)
+				{
+					// an idle gap longer than the bound (the crawl was not asked for) restarts the clock
+					if (blockedSince != Unset && lastVisit != Unset && now - lastVisit > boundTicks)
+						blockedSince = Unset;
+
+					lastVisit = now;
+					if (blockedSince == Unset && (state.Walked || stats.Cause == "blocked_overflow"))
+						blockedSince = now;
+
+					if (blockedSince != Unset && now - blockedSince >= boundTicks)
+					{
+						stats.Cause = stats.Cause switch
+						{
+							"blocked_overflow" => "overflow_timeout",
+							"blocked_temporarily" => "blocked_timeout",
+							"revalidation_pending" => "revalidation_timeout",
+							_ => "pass_timeout",
+						};
+						stats.Outcome = CrawlOutcome.ProvenExhausted;
+						cells = null;
+						state.Clear();
+						return;
+					}
 				}
 
 				cursor = stats.NextIndex;

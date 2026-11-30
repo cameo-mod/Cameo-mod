@@ -2212,6 +2212,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool IBotExpansionTargetProvider.CrawlAllyAnchor => CrawlAllyAnchorOn;
 
+		// the liveness bound of the candidate search is the park knob itself: a search that only keeps blocked cells for this long ends in the park it would give a proven exhaustion (at least 1 tick: 0 would read "no bound")
+		int IBotExpansionTargetProvider.CrawlSearchBoundTicks => CrawlAdvanceSearchOn ? Math.Max(1, Info.CrawlNoAdvanceParkTicks) : 0;
+
 		void IBotExpansionTargetProvider.CrawlLinkNoAdvance()
 		{
 			if (!CrawlAdvanceOnlyOn || Target == null)
