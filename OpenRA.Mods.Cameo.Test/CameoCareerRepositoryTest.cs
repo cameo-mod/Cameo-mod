@@ -128,6 +128,205 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void CorruptPrimaryWithAFailedSaveRetriesFromTheBackupWithTheSameCareerId()
+		{
+			var seed = new CameoCareerRepository(directory);
+			Assert.That(seed.Append("first", Match("atreides", "Won", 1)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(seed.Append("second", Match("ordos", "Lost", 2)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			var careerId = seed.Load().Profile.CareerId;
+
+			var path = Path.Combine(directory, CameoCareerRepository.CareerFileName);
+			var backupPath = path + ".bak";
+			File.WriteAllText(path, "not: [valid career yaml");
+			var corrupt = File.ReadAllBytes(path);
+			var backupBefore = File.ReadAllBytes(backupPath);
+
+			var failNextSave = true;
+			var repository = new CameoCareerRepository(directory, TimeSpan.FromMilliseconds(100), () =>
+			{
+				if (failNextSave)
+				{
+					failNextSave = false;
+					throw new IOException("Injected save failure after recovery.");
+				}
+			});
+
+			Assert.That(repository.Append("third", Match("harkonnen", "Won", 3)),
+				Is.EqualTo(CameoCareerAppendResult.RetryableFailure));
+			Assert.That(File.Exists(path), Is.False, "the failed save leaves the primary moved aside");
+			Assert.That(File.ReadAllBytes(backupPath), Is.EqualTo(backupBefore), "the backup is untouched by the failed save");
+			var invalid = Directory.GetFiles(directory, "cameo-career.yaml.invalid-*");
+			Assert.That(invalid, Has.Length.EqualTo(1));
+			Assert.That(File.ReadAllBytes(invalid[0]), Is.EqualTo(corrupt));
+
+			// The in-process retry must come from the backup, not from a fresh career.
+			var retry = repository.Load();
+			Assert.That(retry.Status, Is.EqualTo(CameoCareerLoadStatus.RecoveredFromBackup));
+			Assert.That(retry.Profile.CareerId, Is.EqualTo(careerId));
+			Assert.That(repository.Append("third", Match("harkonnen", "Won", 3)),
+				Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(repository.Append("third", Match("harkonnen", "Won", 3)),
+				Is.EqualTo(CameoCareerAppendResult.AlreadyPresent));
+
+			var loaded = new CameoCareerRepository(directory).Load();
+			Assert.That(loaded.Status, Is.EqualTo(CameoCareerLoadStatus.Loaded));
+			Assert.That(loaded.Profile.CareerId, Is.EqualTo(careerId));
+			Assert.That(loaded.Profile.Matches.ContainsKey("first"), Is.True);
+			Assert.That(loaded.Profile.Matches.ContainsKey("third"), Is.True);
+			Assert.That(Directory.GetFiles(directory, "cameo-career.yaml.invalid-*"), Has.Length.EqualTo(1));
+		}
+
+		[Test]
+		public void MissingPrimaryRecoversFromTheBackupWithTheSameCareerId()
+		{
+			var repository = new CameoCareerRepository(directory);
+			Assert.That(repository.Append("first", Match("atreides", "Won", 1)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(repository.Append("second", Match("ordos", "Lost", 2)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			var careerId = repository.Load().Profile.CareerId;
+
+			var path = Path.Combine(directory, CameoCareerRepository.CareerFileName);
+			File.Delete(path);
+
+			var recovered = repository.Load();
+			Assert.That(recovered.Status, Is.EqualTo(CameoCareerLoadStatus.RecoveredFromBackup));
+			Assert.That(recovered.CanWrite, Is.True);
+			Assert.That(recovered.Profile.CareerId, Is.EqualTo(careerId));
+			Assert.That(recovered.Profile.Matches.ContainsKey("first"), Is.True);
+			Assert.That(File.Exists(path), Is.False, "Load never writes");
+
+			Assert.That(repository.Append("third", Match("harkonnen", "Won", 3)),
+				Is.EqualTo(CameoCareerAppendResult.Appended));
+
+			var loaded = new CameoCareerRepository(directory).Load();
+			Assert.That(loaded.Status, Is.EqualTo(CameoCareerLoadStatus.Loaded));
+			Assert.That(loaded.Profile.CareerId, Is.EqualTo(careerId));
+			Assert.That(loaded.Profile.Matches.ContainsKey("first"), Is.True);
+			Assert.That(loaded.Profile.Matches.ContainsKey("third"), Is.True);
+			Assert.That(File.ReadAllText(path + ".bak"), Does.Not.Contain("third"), "the recovery save leaves the backup as the previous generation");
+			Assert.That(Directory.GetFiles(directory, "cameo-career.yaml.invalid-*"), Is.Empty, "there was no primary to set aside");
+
+			Assert.That(repository.Append("fourth", Match("ordos", "Lost", 4)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(File.ReadAllText(path + ".bak"), Does.Contain("third"), "the next save rotates the backup to the previous primary");
+		}
+
+		[Test]
+		public void TrueFirstLaunchWithNoFilesCreatesANewProfile()
+		{
+			var repository = new CameoCareerRepository(directory);
+
+			var first = repository.Load();
+			Assert.That(first.Status, Is.EqualTo(CameoCareerLoadStatus.Missing));
+			Assert.That(first.CanWrite, Is.True);
+			Assert.That(first.Profile.CareerId, Is.Not.Empty);
+			Assert.That(Directory.GetFiles(directory), Is.Empty, "Load never writes");
+
+			Assert.That(repository.Append("opening", Match("atreides", "Won", 1)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			var loaded = repository.Load();
+			Assert.That(loaded.Status, Is.EqualTo(CameoCareerLoadStatus.Loaded));
+			Assert.That(loaded.Profile.CareerId, Is.Not.Empty);
+			Assert.That(loaded.Profile.Matches.ContainsKey("opening"), Is.True);
+			Assert.That(new CameoCareerRepository(directory).Load().Profile.CareerId, Is.EqualTo(loaded.Profile.CareerId));
+		}
+
+		[Test]
+		public void MissingPrimaryWithAnUnreadableBackupIsReadOnlyAndTheBackupIsUntouched()
+		{
+			var backupPath = Path.Combine(directory, CameoCareerRepository.CareerFileName + ".bak");
+			const string unreadable = "not: [valid career yaml";
+			File.WriteAllText(backupPath, unreadable);
+			var repository = new CameoCareerRepository(directory);
+
+			var loaded = repository.Load();
+			Assert.That(loaded.Status, Is.EqualTo(CameoCareerLoadStatus.Invalid));
+			Assert.That(loaded.CanWrite, Is.False);
+			Assert.That(repository.Append("blocked", Match("ordos", "Lost", 0)), Is.EqualTo(CameoCareerAppendResult.ReadOnly));
+			Assert.That(File.ReadAllText(backupPath), Is.EqualTo(unreadable));
+			Assert.That(File.Exists(Path.Combine(directory, CameoCareerRepository.CareerFileName)), Is.False);
+		}
+
+		[Test]
+		public void MissingPrimaryWithAFutureSchemaBackupIsReadOnlyAndTheBackupIsUntouched()
+		{
+			var backupPath = Path.Combine(directory, CameoCareerRepository.CareerFileName + ".bak");
+			const string future = "SchemaVersion: 999\nCareerId: future-career\nFutureData: keep-me\n";
+			File.WriteAllText(backupPath, future);
+			var repository = new CameoCareerRepository(directory);
+
+			var loaded = repository.Load();
+			Assert.That(loaded.Status, Is.EqualTo(CameoCareerLoadStatus.UnsupportedFutureVersion));
+			Assert.That(loaded.CanWrite, Is.False);
+			Assert.That(repository.Append("blocked", Match("ordos", "Lost", 0)), Is.EqualTo(CameoCareerAppendResult.ReadOnly));
+			Assert.That(File.ReadAllText(backupPath), Is.EqualTo(future));
+		}
+
+		[Test]
+		public void MissingPrimaryWithALegacyFileRecoversTheBackupWithoutImportingTheLegacyTotals()
+		{
+			var seed = new CameoCareerRepository(directory);
+			Assert.That(seed.Append("first", Match("atreides", "Won", 1)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(seed.Append("second", Match("ordos", "Lost", 2)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			var careerId = seed.Load().Profile.CareerId;
+
+			var path = Path.Combine(directory, CameoCareerRepository.CareerFileName);
+			File.Delete(path);
+			var legacyPath = Path.Combine(directory, CameoCareerRepository.LegacyFileName);
+			const string legacy = "atreides:\n\tGamesPlayed: 3\n\tGamesWon: 2\n\tGamesLost: 1\n\tUnitsKilled: 14\n";
+			File.WriteAllText(legacyPath, legacy);
+
+			var loaded = new CameoCareerRepository(directory).LoadOrImportLegacy();
+			Assert.That(loaded.Status, Is.EqualTo(CameoCareerLoadStatus.RecoveredFromBackup));
+			Assert.That(loaded.Profile.CareerId, Is.EqualTo(careerId));
+			Assert.That(loaded.Profile.Matches.ContainsKey("first"), Is.True);
+			Assert.That(loaded.Profile.LegacyTotals, Is.Empty, "legacy totals are never imported over a recovered career");
+			Assert.That(File.ReadAllText(legacyPath), Is.EqualTo(legacy));
+			Assert.That(File.Exists(path), Is.False, "the import path writes nothing over a recovered career");
+		}
+
+		[Test]
+		public void PrimaryLockedExclusivelyIsNotMissingAndAppendFailsRetryablyWithoutTouchingIt()
+		{
+			var seed = new CameoCareerRepository(directory);
+			Assert.That(seed.Append("first", Match("atreides", "Won", 1)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(seed.Append("second", Match("ordos", "Lost", 2)), Is.EqualTo(CameoCareerAppendResult.Appended));
+
+			var path = Path.Combine(directory, CameoCareerRepository.CareerFileName);
+			var before = File.ReadAllBytes(path);
+			var repository = new CameoCareerRepository(directory);
+
+			using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+			{
+				Assert.That(repository.Load().Status, Is.Not.EqualTo(CameoCareerLoadStatus.Missing));
+				Assert.That(repository.Append("locked", Match("harkonnen", "Won", 3)),
+					Is.EqualTo(CameoCareerAppendResult.RetryableFailure));
+			}
+
+			Assert.That(File.ReadAllBytes(path), Is.EqualTo(before), "a locked primary is never moved aside or overwritten");
+			Assert.That(Directory.GetFiles(directory, "cameo-career.yaml.invalid-*"), Is.Empty);
+		}
+
+		[Test]
+		public void APlainSaveOverACorruptPrimaryNeverReplacesTheValidBackup()
+		{
+			var seed = new CameoCareerRepository(directory);
+			Assert.That(seed.Append("first", Match("atreides", "Won", 1)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(seed.Append("second", Match("ordos", "Lost", 2)), Is.EqualTo(CameoCareerAppendResult.Appended));
+
+			var path = Path.Combine(directory, CameoCareerRepository.CareerFileName);
+			var backupPath = path + ".bak";
+			var backupBefore = File.ReadAllBytes(backupPath);
+			File.WriteAllText(path, "not: [valid career yaml");
+
+			var repository = new CameoCareerRepository(directory);
+			var loaded = repository.Load();
+			Assert.That(loaded.Status, Is.EqualTo(CameoCareerLoadStatus.RecoveredFromBackup));
+			repository.Save(loaded.Profile);
+
+			Assert.That(File.ReadAllBytes(backupPath), Is.EqualTo(backupBefore));
+			Assert.That(Directory.GetFiles(directory, "cameo-career.yaml.invalid-*"), Has.Length.EqualTo(1));
+			Assert.That(new CameoCareerRepository(directory).Load().Status, Is.EqualTo(CameoCareerLoadStatus.Loaded));
+		}
+
+		[Test]
 		public void AggregateCombinesLegacyTotalsAndRecordedMatches()
 		{
 			var profile = new CameoCareerProfile();
