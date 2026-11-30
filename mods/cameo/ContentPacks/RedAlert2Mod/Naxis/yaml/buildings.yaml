@@ -622,6 +622,9 @@ naxis_naxibunker:
 		RequiresCondition: !build-incomplete && aa
 		Sequence: turret-aa
 	ProvidesPrerequisite@buildingname:
+	ProvidesPrerequisite@naxibunkeraddonavailable:
+		Prerequisite: naxibunkeraddonavailable
+		RequiresCondition: !build-incomplete && !mg && !aa && !mortar
 	Pluggable:
 		Conditions:
 			naxis_machinegunbunkeraddon: mg
@@ -647,7 +650,7 @@ naxis_machinegunbunkeraddon:
 		BuildPaletteOrder: 100
 		BuildDuration: 500
 		BuildDurationModifier: 100
-		Prerequisites: ~naxis_constructionyard, naxis_naxibunker, naxis_barracks
+		Prerequisites: ~naxis_constructionyard, naxis_naxibunker, naxis_barracks, naxibunkeraddonavailable
 		Description: Defensive bunker addon.
 	Plug:
 		Type: naxis_machinegunbunkeraddon
@@ -665,7 +668,7 @@ naxis_mortarbunkeraddon:
 		BuildPaletteOrder: 100
 		BuildDuration: 500
 		BuildDurationModifier: 100
-		Prerequisites: ~naxis_constructionyard, naxis_naxibunker, naxis_radar
+		Prerequisites: ~naxis_constructionyard, naxis_naxibunker, naxis_radar, naxibunkeraddonavailable
 		Description: Defensive bunker addon.
 	Plug:
 		Type: naxis_mortarbunkeraddon
@@ -683,7 +686,7 @@ naxis_miniflakbunkeraddon:
 		BuildPaletteOrder: 100
 		BuildDuration: 500
 		BuildDurationModifier: 100
-		Prerequisites: ~naxis_constructionyard, naxis_naxibunker, naxis_radar
+		Prerequisites: ~naxis_constructionyard, naxis_naxibunker, naxis_radar, naxibunkeraddonavailable
 		Description: Defensive bunker addon.
 	Plug:
 		Type: naxis_miniflakbunkeraddon

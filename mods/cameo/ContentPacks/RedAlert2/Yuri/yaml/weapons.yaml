@@ -1419,14 +1419,15 @@ RA2DiskSteal:
 	Range: 125
 	TargetActorCenter: true
 	ValidTargets: DiskSteal
+	ValidRelationships: Enemy
 	Projectile: InstantHit
 	Warhead@Steal: StealResource
 		Cash: 200
 		ValidTargets: DiskSteal
-		ValidRelationships: Neutral, Enemy
+		ValidRelationships: Enemy
 	Warhead@2Dam: TargetDamage
 		ValidTargets: DiskSteal
-		ValidRelationships: Neutral, Enemy
+		ValidRelationships: Enemy
 
 RA2Magnet:
 	Inherits@xRA2Magnet0: ^Warhead_Laser_Heavy
