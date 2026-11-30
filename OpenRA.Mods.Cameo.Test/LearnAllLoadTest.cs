@@ -10,8 +10,10 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
+using OpenRA.Mods.Cameo.Traits;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
@@ -59,24 +61,200 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var load = module.Substring(module.IndexOf(LoadStart, StringComparison.Ordinal));
 			Assert.That(load.Split(".Open(").Length - 1, Is.EqualTo(1), "one open of the snapshot file");
-			Assert.That(load.Split("DefaultFileSystem").Length - 1, Is.EqualTo(1));
+			Assert.That(load.Split(".Exists(").Length - 1, Is.EqualTo(1), "one existence check");
+			Assert.That(load.Split("DefaultFileSystem").Length - 1, Is.EqualTo(2), "only the two injected lambdas reach the filesystem");
 		}
 
 		[Test]
-		public void AMissingOrBrokenSnapshotLoadsTheEmptyTableAndNeverAbortsTheWorldLoad()
+		public void TheModuleLoadsOnlyThroughTheGuardedLoaderSoNothingRunsOutsideTheTry()
 		{
 			var module = Source(ModulePath);
 			var load = module.Substring(module.IndexOf(LoadStart, StringComparison.Ordinal));
 			load = load.Substring(0, load.IndexOf(LoadEnd, StringComparison.Ordinal));
 
-			Assert.That(load, Does.Contain("if (!fs.Exists(path))\n\t\t\t{\n\t\t\t\tLoadStatus = \"missing\";\n\t\t\t\treturn new LearnTable();\n\t\t\t}"), "missing file = empty table");
-			Assert.That(load, Does.Contain("catch (Exception)\n\t\t\t{\n\t\t\t\tLoadStatus = \"error\";\n\t\t\t\treturn new LearnTable();\n\t\t\t}"), "open or parse failure = empty table (fail closed), no throw out of Created");
-			Assert.That(load, Does.Contain("LearnAllSnapshot.Parse(MiniYaml.FromStream(stream, Info.LearnedFile))"), "the parse is still LearnAllSnapshot.Parse (unknown version = empty table)");
+			Assert.That(load, Does.Contain("LearnAllLoader.Load(\n\t\t\t\t() => LearnedFilePath.Resolve(Info.LearnedFile),\n\t\t\t\tpath => Game.ModData.DefaultFileSystem.Exists(path),\n\t\t\t\tpath => Game.ModData.DefaultFileSystem.Open(path),\n\t\t\t\tInfo.LearnedFile);"),
+				"path resolution, the existence check and the open are all delegates evaluated inside the loader's guard");
 
-			// the parse policy itself, on text (no file): unknown version and empty input give the empty table
-			Assert.That(LearnAllSnapshot.ParseText("").Find("any", "k"), Is.Null);
-			Assert.That(LearnAllSnapshot.ParseText("BotLearnAll:\n\tVersion: 999\n\tKnob@any__k:\n\t\tGlobal: 1200\n").Find("any", "k"), Is.Null, "another version = empty table");
-			Assert.That(LearnAllSnapshot.ParseText("BotLearnAll:\n\tVersion: 1\n\tKnob@any__k:\n\t\tGlobal: 1200\n").Find("any", "k"), Is.Not.Null, "control: the current version is read");
+			// the lines outside the delegates touch no filesystem and no path
+			var outside = load.Replace("() => LearnedFilePath.Resolve(Info.LearnedFile)", "").Replace("Game.ModData.DefaultFileSystem.Exists(path)", "").Replace("Game.ModData.DefaultFileSystem.Open(path)", "");
+			foreach (var banned in new[] { "DefaultFileSystem", "LearnedFilePath", ".Exists(", ".Open(" })
+				Assert.That(outside, Does.Not.Contain(banned), "nothing outside the delegates: " + banned);
+
+			Assert.That(module.Split("PolicyHash").Length - 1, Is.EqualTo(3), "declared once and assigned once from the loader result (two names on that line)");
+		}
+
+		// ---- the guarded loader, with injected filesystem failures ----
+
+		const string GoodYaml = "BotLearnAll:\n\tVersion: 1\n\tKnob@any__k:\n\t\tGlobal: 1200\n";
+
+		sealed class TrackedStream : MemoryStream
+		{
+			public bool Disposed;
+			public bool FailRead;
+
+			public TrackedStream(byte[] bytes)
+				: base(bytes) { }
+
+			public override int Read(byte[] buffer, int offset, int count)
+			{
+				if (FailRead)
+					throw new IOException("injected read failure");
+
+				return base.Read(buffer, offset, count);
+			}
+
+			protected override void Dispose(bool disposing)
+			{
+				Disposed = true;
+				base.Dispose(disposing);
+			}
+		}
+
+		static LearnLoadResult Run(Func<string> resolve, Func<string, bool> exists, Func<string, Stream> open) => LearnAllLoader.Load(resolve, exists, open, "learn_all.yaml");
+
+		static void AssertNeutral(LearnLoadResult result, string status)
+		{
+			Assert.That(result.Status, Is.EqualTo(status));
+			Assert.That(result.PolicyHash, Is.EqualTo(""), "no identity for a table that was not loaded");
+			Assert.That(result.Table, Is.Not.Null);
+			Assert.That(result.Table.Find("any", "k"), Is.Null, "the empty neutral table");
+		}
+
+		[Test]
+		public void AMissingFileIsMissingNotAnErrorAndIsNeverOpened()
+		{
+			var opened = false;
+			var result = Run(() => "ai/learned/learn_all.yaml", _ => false, _ => { opened = true; return new MemoryStream(); });
+
+			AssertNeutral(result, "missing");
+			Assert.That(opened, Is.False);
+		}
+
+		[Test]
+		public void APathResolutionFailureYieldsTheNeutralTableAndDoesNotThrow()
+		{
+			var existsCalled = false;
+			var result = default(LearnLoadResult);
+			Assert.DoesNotThrow(() => result = Run(() => throw new ArgumentException("injected bad path"), _ => { existsCalled = true; return true; }, _ => new MemoryStream()));
+
+			AssertNeutral(result, "error");
+			Assert.That(existsCalled, Is.False, "nothing is touched after a failed resolution");
+
+			Assert.DoesNotThrow(() => result = Run(() => null, _ => throw new ArgumentNullException("path"), _ => new MemoryStream()), "a null path reaching the filesystem fails inside the guard");
+			AssertNeutral(result, "error");
+		}
+
+		[Test]
+		public void AnExistenceCheckFailureYieldsTheNeutralTableAndDoesNotThrow()
+		{
+			var result = default(LearnLoadResult);
+			Assert.DoesNotThrow(() => result = Run(() => "p", _ => throw new IOException("injected package failure"), _ => new MemoryStream()));
+			AssertNeutral(result, "error");
+		}
+
+		[Test]
+		public void AMissingModDataFilesystemYieldsTheNeutralTable()
+		{
+			// the module's delegates dereference Game.ModData; with no mod loaded that is a NullReferenceException, which the guard must absorb
+			object modData = null;
+			var result = default(LearnLoadResult);
+			Assert.DoesNotThrow(() => result = Run(() => "p", _ => modData.ToString().Length > 0, _ => new MemoryStream()));
+			AssertNeutral(result, "error");
+		}
+
+		[Test]
+		public void AnOpenOrReadFailureYieldsTheNeutralTableAndStillDisposesTheStream()
+		{
+			var result = default(LearnLoadResult);
+			Assert.DoesNotThrow(() => result = Run(() => "p", _ => true, _ => throw new IOException("injected open failure")));
+			AssertNeutral(result, "error");
+
+			var stream = new TrackedStream(Bytes(GoodYaml)) { FailRead = true };
+			Assert.DoesNotThrow(() => result = Run(() => "p", _ => true, _ => stream));
+			AssertNeutral(result, "error");
+			Assert.That(stream.Disposed, Is.True, "the stream is released on failure");
+		}
+
+		[Test]
+		public void AGoodFileLoadsTheTableWithTheHashOfTheBytesItParsed()
+		{
+			var stream = new TrackedStream(Bytes(GoodYaml));
+			var opened = new List<string>();
+			var result = Run(() => "ai/learned/learn_all.yaml", _ => true, p => { opened.Add(p); return stream; });
+
+			Assert.That(result.Status, Is.EqualTo("loaded"));
+			Assert.That(result.Table.Find("any", "k"), Is.Not.Null);
+			Assert.That(result.PolicyHash, Is.EqualTo(LearnAllPolicy.Hash(Bytes(GoodYaml))));
+			Assert.That(opened, Is.EqualTo(new[] { "ai/learned/learn_all.yaml" }), "opened once, at the resolved path");
+			Assert.That(stream.Disposed, Is.True);
+
+			// an unknown schema version still loads (the bytes are real, so they have an identity) but gives the empty table
+			var other = "BotLearnAll:\n\tVersion: 999\n\tKnob@any__k:\n\t\tGlobal: 1200\n";
+			var unknown = Run(() => "p", _ => true, _ => new MemoryStream(Bytes(other)));
+			Assert.That(unknown.Status, Is.EqualTo("loaded"));
+			Assert.That(unknown.Table.Find("any", "k"), Is.Null, "another version = empty table");
+			Assert.That(unknown.PolicyHash, Is.EqualTo(LearnAllPolicy.Hash(Bytes(other))));
+			Assert.That(LearnAllSnapshot.ParseText("").Find("any", "k"), Is.Null, "empty input = empty table");
+		}
+
+		// ---- CP113: the policy identity ----
+
+		static byte[] Bytes(string text) => System.Text.Encoding.UTF8.GetBytes(text);
+
+		[Test]
+		public void TheHashIsPlainSha256WithLineEndingsFoldedAndNothingElse()
+		{
+			Assert.That(LearnAllPolicy.Hash(Bytes("")), Is.EqualTo("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"));
+			Assert.That(LearnAllPolicy.Hash(Bytes("abc")), Is.EqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+			Assert.That(LearnAllPolicy.Hash(null), Is.EqualTo(LearnAllPolicy.Hash(Bytes(""))), "null is the empty sequence");
+
+			Assert.That(LearnAllPolicy.Hash(Bytes("a\r\nb\r\n")), Is.EqualTo(LearnAllPolicy.Hash(Bytes("a\nb\n"))), "a Windows checkout hashes like a Linux one");
+			Assert.That(LearnAllPolicy.Hash(Bytes("a\rb")), Is.Not.EqualTo(LearnAllPolicy.Hash(Bytes("a\nb"))), "a lone CR is content, not a line ending");
+			Assert.That(LearnAllPolicy.Hash(Bytes("a\r")), Is.Not.EqualTo(LearnAllPolicy.Hash(Bytes("a"))), "a trailing CR without LF is content");
+			Assert.That(LearnAllPolicy.Hash(Bytes("a\nb")), Is.Not.EqualTo(LearnAllPolicy.Hash(Bytes("a\nc"))), "a changed byte changes the identity (same file name, new policy)");
+			Assert.That(LearnAllPolicy.Hash(Bytes("x")), Does.Match("^[0-9a-f]{64}$"), "lower-case hex, 64 characters");
+		}
+
+		[Test]
+		public void ComparePolicyNeverSubstitutesAMissingPolicySilently()
+		{
+			var a = LearnAllPolicy.Hash(Bytes("one"));
+			var b = LearnAllPolicy.Hash(Bytes("two"));
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(LearnAllPolicy.ComparePolicy(a, a), Is.EqualTo(PolicyResume.Exact));
+				Assert.That(LearnAllPolicy.ComparePolicy(a, b), Is.EqualTo(PolicyResume.Mismatch));
+				Assert.That(LearnAllPolicy.ComparePolicy("", a), Is.EqualTo(PolicyResume.LegacyUnknown));
+				Assert.That(LearnAllPolicy.ComparePolicy(null, a), Is.EqualTo(PolicyResume.LegacyUnknown));
+				Assert.That(LearnAllPolicy.ComparePolicy(null, ""), Is.EqualTo(PolicyResume.LegacyUnknown), "no saved identity: no claim, whatever loaded");
+				Assert.That(LearnAllPolicy.ComparePolicy(a, ""), Is.EqualTo(PolicyResume.Missing));
+				Assert.That(LearnAllPolicy.ComparePolicy(a, null), Is.EqualTo(PolicyResume.Missing));
+				Assert.That(LearnAllPolicy.ComparePolicy(a, a.ToUpperInvariant()), Is.EqualTo(PolicyResume.Mismatch), "ordinal: the hash is lower-case hex");
+			});
+		}
+
+		// ---- CP115 (engine-free part): the required-complete record gate ----
+
+		[Test]
+		public void TheRecordGateAcceptsExactlyTheExpectedSetOnce()
+		{
+			var expected = new HashSet<int> { 1, 2, 3 };
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { 3, 1, 2 }, expected), Is.True, "any order");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { 1, 2 }, expected), Is.False, "missing");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { 1, 2, 3, 4 }, expected), Is.False, "extra");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { 1, 2, 2, 3 }, expected), Is.False, "duplicate");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { 1, 2, 2 }, expected), Is.False, "duplicate and missing");
+				Assert.That(SaveRecordGate.UniqueAndComplete(System.Array.Empty<int>(), expected), Is.False, "no records for a required set");
+				Assert.That(SaveRecordGate.UniqueAndComplete(System.Array.Empty<int>(), new HashSet<int>()), Is.True, "nothing required, nothing present");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { 1 }, new HashSet<int>()), Is.False, "a record nobody expects");
+				Assert.That(SaveRecordGate.UniqueAndComplete<int>(null, expected), Is.False);
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { 1, 2, 3 }, null), Is.False);
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "b", "a" }, new HashSet<string> { "a", "b" }), Is.True, "any key type");
+			});
 		}
 	}
 }

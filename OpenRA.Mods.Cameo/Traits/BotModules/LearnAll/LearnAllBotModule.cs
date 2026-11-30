@@ -175,34 +175,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		LearnTable Load()
 		{
-			var fs = Game.ModData.DefaultFileSystem;
-			var path = LearnedFilePath.Resolve(Info.LearnedFile);
-			if (!fs.Exists(path))
-			{
-				LoadStatus = "missing";
-				return new LearnTable();
-			}
-
-			// Fail closed: Created runs for every player actor whether or not the module is on, so an unreadable or malformed snapshot must not abort the world load.
-			// It yields the empty (neutral) table, exactly as a missing file or an unknown schema version does (LearnAllSnapshot.Parse).
-			try
-			{
-				using (var stream = fs.Open(path))
-				{
-					var loaded = LearnAllSnapshot.Parse(MiniYaml.FromStream(stream, Info.LearnedFile));
-					LoadStatus = "loaded";
-					return loaded;
-				}
-			}
-			catch (Exception)
-			{
-				LoadStatus = "error";
-				return new LearnTable();
-			}
+			// Fail closed (LearnAllLoader): path resolution, the existence check, the open and the parse all run inside the loader's guard, because Created runs for every player actor whether or not
+			// the module is on, so no failure here may abort the world load. A missing file = empty table, status "missing"; any failure = empty table, status "error".
+			var result = LearnAllLoader.Load(
+				() => LearnedFilePath.Resolve(Info.LearnedFile),
+				path => Game.ModData.DefaultFileSystem.Exists(path),
+				path => Game.ModData.DefaultFileSystem.Open(path),
+				Info.LearnedFile);
+			PolicyHash = result.PolicyHash;
+			LoadStatus = result.Status;
+			return result.Table;
 		}
 
 		/// <summary>How the snapshot load at Created ended: "loaded", "missing" (no file, empty table) or "error" (open or parse failed, empty table); "" before Created.</summary>
 		public string LoadStatus { get; private set; } = "";
+
+		/// <summary>CP113: SHA-256 (lower-case hex, line endings normalised) of the snapshot bytes this module loaded; "" when the file is missing, damaged or not yet loaded.
+		/// Compare a saved value with <see cref="LearnAllPolicy.ComparePolicy"/> when a game is resumed. Read-only; it never changes a decision.</summary>
+		public string PolicyHash { get; private set; } = "";
 
 		// Player-level information only: the lobby (public) factions of the enemy players and of the main target, never actors.
 		void Refresh()
