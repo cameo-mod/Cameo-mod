@@ -33,7 +33,16 @@ but the records would apply a (personality, knob) it never applied (chronologica
 NO-SIGNAL GAMES (user ruling 2026-11-29): a valid game whose records carry no finite signal at all is still CLOSED: its id and seq are recorded (Games, LastSeq),
 no estimate changes and no Applied key is added. So the count of valid games (the Games entries) advances, the count of observations (the Applied keys) does not,
 and a replay of the game is recognised (idempotent per game id; a later run that brings a signal for it is refused, exit 7). An invocation with NO records
-has no game id and closes nothing: without a receipt from the post-game step a game without exposure lines cannot be told from a crashed one.
+and no receipt has no game id and closes nothing: a game without exposure lines cannot be told from a crashed one.
+GAME RECEIPT (Orchestrator ruling 2026-11-30; fleet pending/LEARN_ALL_GAME_RECEIPT_SCHEMA_01.md + _02.md): the post-game step writes one receipt per VALID game,
+`<attempt>/Logs/learn_all_receipt.json` = {"receipt": "learn_all_game", "version": 1, "game_id": "<game_uid>", "seq": <int >= 0>} and nothing else, and passes it
+with --receipt. An invalid, void or crashed game gets no receipt. Receipt + no records: the game is CLOSED as zero-signal (Games, LastSeq; no estimate, no Applied
+key; log CLOSED_NO_RECORDS). Receipt + records: game_id and seq must equal the records', else exit 5; then as without a receipt. A malformed receipt (unreadable,
+not one JSON object, a missing, extra or wrong field) is exit 5. Every other guard applies to a receipt-only game unchanged (4, 5, 6, 7, 8; a replay is idempotent).
+With a receipt, --exposures may be left out or name files that do not exist or are empty; the fit log and the `before` copy then go next to the receipt.
+SEQ CLOCKS: a game with records has seq = unix seconds at world load (the DEV writer); a receipt-only game has no start time on record, so the post-game step
+uses unix seconds of the game END (`recorded_utc`). The two mix safely and ONLY because games on one host never overlap: a game ends after its own start and
+before the next game's start, so seq still rises strictly in game order. Two hosts feeding one snapshot would break this rule.
 ONE WRITER: the read of the snapshot, the step and the replace run under an exclusive OS lock on `<snapshot>.lock` (released by the OS when the process ends,
 so a crashed fitter leaves no stale lock; the file itself stays). A second fitter waits up to LOCK_WAIT_SECONDS, then exits 8 and changes nothing.
 The new snapshot is written to a temp file with a unique name and moved into place.
@@ -550,6 +559,40 @@ def check_records(records):
     return game, next(iter(seqs)), None
 
 
+RECEIPT_KIND = "learn_all_game"
+RECEIPT_VERSION = 1
+RECEIPT_FIELDS = {"receipt", "version", "game_id", "seq"}
+
+
+def load_receipt(path):
+    """Strict read of ONE game receipt. Returns (game_id, seq, error); error is None or (5, message). Nothing is normalised or guessed."""
+    def bad(why):
+        return None, None, (5, "refused: the receipt %s is not valid (%s)" % (path, why))
+
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            text = handle.read()
+    except (OSError, UnicodeDecodeError) as exc:
+        return bad("it could not be read: %s" % exc)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        return bad("not one JSON value: %s" % exc)
+    if not isinstance(data, dict):
+        return bad("not a JSON object (one receipt, one game)")
+    if set(data) != RECEIPT_FIELDS:
+        return bad("its fields must be exactly %s, found %s" % (", ".join(sorted(RECEIPT_FIELDS)), ", ".join(sorted(map(str, data))) or "none"))
+    if data["receipt"] != RECEIPT_KIND:
+        return bad("receipt is %r, not %r" % (data["receipt"], RECEIPT_KIND))
+    if not _is_int(data["version"]) or data["version"] != RECEIPT_VERSION:
+        return bad("version is %r, not %d" % (data["version"], RECEIPT_VERSION))
+    if not isinstance(data["game_id"], str) or not GAME_ID.match(data["game_id"]):
+        return bad("game_id %r is not [A-Za-z0-9_.-]+" % (data["game_id"],))
+    if not _is_int(data["seq"]) or data["seq"] < 0:
+        return bad("seq %r is not an integer >= 0" % (data["seq"],))
+    return data["game_id"], data["seq"], None
+
+
 def seats_by_knob(records):
     """Groups the records of one game by knob into Seat lists (every seat of the game, in one step)."""
     result = {}
@@ -646,23 +689,41 @@ def release_lock(handle):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--exposures", nargs="+", required=True, help="exposure JSONL of ONE game (the post-game step passes that game's file)")
+    ap.add_argument("--exposures", nargs="*", default=[], help="exposure JSONL of ONE game (the post-game step passes that game's files); required unless --receipt is given")
+    ap.add_argument("--receipt", help="the game receipt of ONE valid game (learn_all_receipt.json); with it a game without any exposure record is closed as zero-signal")
     ap.add_argument("--snapshot", default=DEFAULT_SNAPSHOT)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
-    records = load_records(args.exposures)
-    if not records:
+    if not args.exposures and not args.receipt:
+        ap.error("--exposures is required unless --receipt is given")
+
+    # With a receipt an exposure file may be absent (a game in which no bot wrote a line has no file at all). Without one a missing file is an error, as before.
+    exposures = [p for p in args.exposures if os.path.exists(p)] if args.receipt else args.exposures
+    records = load_records(exposures)
+    receipt_game = receipt_seq = None
+    if args.receipt:
+        receipt_game, receipt_seq, error = load_receipt(args.receipt)
+        if error is not None:
+            print(error[1], file=sys.stderr)
+            return error[0]
+    elif not records:
         print("no exposure records: nothing to apply", file=sys.stderr)
         return 0
 
-    game, seq, error = check_records(records)
-    if error is not None:
-        print(error[1], file=sys.stderr)
-        return error[0]
+    if records:
+        game, seq, error = check_records(records)
+        if error is not None:
+            print(error[1], file=sys.stderr)
+            return error[0]
+        if args.receipt and (game, seq) != (receipt_game, receipt_seq):
+            print("refused: the receipt is for game %s seq %d, the records are of game %s seq %d; nothing was read or written" % (receipt_game, receipt_seq, game, seq), file=sys.stderr)
+            return 5
+    else:
+        game, seq = receipt_game, receipt_seq
 
     path = os.path.normpath(args.snapshot)
-    folder = os.path.dirname(os.path.abspath(args.exposures[0]))
+    folder = os.path.dirname(os.path.abspath(exposures[0] if exposures else args.receipt))
     log_path = os.path.join(folder, "learn_all_fit.log")
 
     def log(line):
@@ -738,6 +799,11 @@ def main(argv=None):
                 os.remove(tmp)
             return refuse(6, "refused: the snapshot could not be written (%s); the accepted snapshot was left untouched" % exc)
         # Diagnostic counts only (never read back): observations = (personality, knob) steps, moved = stored values that changed, missing = entries without a finite signal.
+        if not records:
+            # A valid game (it has a receipt) in which no bot wrote an exposure line: closed, counted, nothing else.
+            log("CLOSED_NO_RECORDS seq=%d games=%d snapshot=%s" % (seq, len(table.games), path))
+            print("game %s: no exposure records; closed by its receipt without a step -> %s" % (game, path))
+            return 0
         log("%s seq=%d steps=%d moved=%d missing=%d games=%d snapshot=%s" % ("APPLIED" if steps else "CLOSED_NO_SIGNAL", seq, steps, moved, missing, len(table.games), path))
         if steps:
             print("game %s: %d steps applied -> %s" % (game, steps, path))
