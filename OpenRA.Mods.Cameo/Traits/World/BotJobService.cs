@@ -425,6 +425,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		public static string CheckFloors(IEnumerable<BotJobSpec> specs, int visitCap)
 		{
 			// Admission rejects bad configuration here, at rules load. Zero backoff and zero restarts are legal; negatives are not.
+			// N1: StarveBackoff 0 is for tests only; the first production consumer must use StarveBackoff >= 1.
 			if (visitCap <= 0)
 				return $"VisitCap {visitCap} must be positive";
 
