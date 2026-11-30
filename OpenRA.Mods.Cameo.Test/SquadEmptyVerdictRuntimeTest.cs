@@ -88,7 +88,8 @@ namespace OpenRA.Mods.Cameo.Test
 			});
 		}
 
-		sealed class SpatialIndex : DispatchProxy
+		// Not sealed and not private: DispatchProxy.Create subclasses it at runtime (ConcaveDeadMemberRuntimeTest does the same).
+		public class SpatialIndex : DispatchProxy
 		{
 			protected override object Invoke(MethodInfo method, object[] args) => method.Name == "ActorsInBox"
 				? new List<Actor>() : throw new NotSupportedException(method.Name);
