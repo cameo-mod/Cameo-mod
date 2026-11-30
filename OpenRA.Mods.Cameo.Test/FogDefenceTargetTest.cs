@@ -164,7 +164,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var player = MiniYaml.FromString(Source("packaging/ai.yaml"), "ai").Single(n => n.Key == "Player").Value.Nodes;
 			var generic = player.Single(n => n.Key == "BaseBuilderBotModuleCA@generic").Value.Nodes;
-			Assert.That(generic.Single(n => n.Key == "FogObservedDefenceTarget").Value.Value, Is.EqualTo("true"));
+			Assert.That(generic.Single(n => n.Key == "FogObservedDefenceTarget").Value.Value, Is.EqualTo("false"));
 			foreach (var o in player.Where(n => n.Key.StartsWith("BaseBuilderBotModuleCA", StringComparison.Ordinal) && n.Key != "BaseBuilderBotModuleCA@generic"))
 				Assert.That(o.Value.Nodes.Any(n => n.Key == "FogObservedDefenceTarget"), Is.False, o.Key + ": classic keeps the world scan");
 
