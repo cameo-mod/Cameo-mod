@@ -718,7 +718,7 @@ ra2_allies_seal:
 	Inherits@RA2AlliedVanguardTraining: ^RA2AlliedVanguardTraining
 	Inherits@RA2AlliedEliteInfiltratorsTraining: ^RA2AlliedEliteInfiltratorsTraining
 	Valued:
-		Cost: 1162
+		Cost: 900
 	Health:
 		HP: 31000
 	ChangesHealth@SelfHealing:
