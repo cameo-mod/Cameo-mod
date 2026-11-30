@@ -4618,7 +4618,7 @@ Player:
 		DriveBaseCrawl: true
 		# crawl_advance_only (CRAWL-LONG-01, Opus 11-25): every crawl step must strictly reduce the frontier-to-aim distance, else the link goes to a base cell and the target is parked.
 		CrawlAdvanceOnly: true
-		# crawl_advance_search (CR-013, Orchestrator 11-29): the forward test runs inside the candidate search on the resolved variant's footprint; the field is parked only when no legal cell advances.
+		# crawl_advance_search (CR-013, Orchestrator 11-29): the forward test runs inside the candidate search on the resolved variant's footprint; the field is parked when the search proves that no legal cell advances, or when the bounded liveness timeout fires (CrawlNoAdvanceParkTicks, code default 3000 ticks, not set in ai.yaml; BaseBuilderQueueEvalCA Finish): after that bound, while blocked, pending or overflow work is still unresolved, the field is parked with a *_timeout cause. The timeout bounds the wait; it does not prove absence.
 		CrawlAdvanceSearch: true
 		# crawl_target_sticky (CRAWL-LONG-01, Opus 11-25): a started crawl keeps its target until reached, invalid or parked (no flip on a re-pick).
 		CrawlTargetSticky: true
