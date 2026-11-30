@@ -34,29 +34,18 @@ namespace OpenRA.Mods.Cameo.Traits
 			internal int NextTick;        // earliest tick for the next order
 		}
 
-		int backoffTicks;
-		int backoffCapTicks;
-		int settleTicks;
+		// Fixed guard, not learned: the window before a silent refusal is judged. The order can reach the queue late
+		// under load (BaseBuilderQueueEvalCA.MaxInFlightTicks = 24 is the repo's in-flight window).
+		internal const int SettleTicks = 24;
+
+		readonly int backoffTicks;
+		readonly int backoffCapTicks;
 		readonly Dictionary<string, Slot> slots = new();
 
-		// settleTicks is the window before a silent refusal is judged. The order can reach the queue late under load
-		// (BaseBuilderQueueEvalCA.MaxInFlightTicks = 24 is the repo's in-flight window), so the caller supplies it:
-		// the learned value on the bot path, the Info prior otherwise. Required, no default (PLUG-LEARN-01 design 03 section 4).
-		public PlugOrderGate(int backoffTicks, int backoffCapTicks, int settleTicks)
+		public PlugOrderGate(int backoffTicks, int backoffCapTicks)
 		{
 			this.backoffTicks = Math.Max(1, backoffTicks);
 			this.backoffCapTicks = Math.Max(this.backoffTicks, backoffCapTicks);
-			// Safety guard: at least one tick.
-			this.settleTicks = Math.Max(1, settleTicks);
-		}
-
-		// PLUG-LEARN-01 (design 03 section 3): re-resolved timings. Slots, outstanding orders and refusal counts are kept;
-		// the new values apply to the next judgement and to the next backoff. Same safety guards as the constructor.
-		internal void SetTimings(int backoff, int backoffCap, int settle)
-		{
-			backoffTicks = Math.Max(1, backoff);
-			backoffCapTicks = Math.Max(backoffTicks, backoffCap);
-			settleTicks = Math.Max(1, settle);
 		}
 
 		// Call once per bot tick per plug with the live pending flag. True = the caller may issue an order now.
@@ -71,7 +60,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				if (slot.Seen && !pending)
 					Finish(slot, tick, refused: false); // accepted, then left the queue: done or evicted
-				else if (!slot.Seen && tick >= slot.IssuedTick + settleTicks)
+				else if (!slot.Seen && tick >= slot.IssuedTick + SettleTicks)
 					Finish(slot, tick, refused: true); // never reached a queue within the settle window: refused
 				else
 					return false; // outstanding
