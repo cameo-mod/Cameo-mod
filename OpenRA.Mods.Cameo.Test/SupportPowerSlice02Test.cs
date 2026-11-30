@@ -207,7 +207,7 @@ namespace OpenRA.Mods.Cameo.Test
 		static void Has(string source, string code, string why = null) => Assert.That(Flat(source), Does.Contain(Flat(code)), why);
 
 		[Test]
-		public void TheSwitchIsOffByDefaultHasItsOwnRowAndIsArmedNowhere()
+		public void TheSwitchIsOffByDefaultHasItsOwnRowAndIsArmedOnceForTheGenericBot()
 		{
 			Assert.That(AblationIds.SupportPowerSliceMemo, Is.EqualTo("sp_slice_memo"));
 			var info = Activator.CreateInstance(typeof(SupportPowerSliceBotModuleInfo));
@@ -217,7 +217,12 @@ namespace OpenRA.Mods.Cameo.Test
 			var m = Source("mods/Cameo/Traits/BotModules/SupportPowerSliceBotModule.cs");
 			Has(m, "bool MemoOn => Info.ScoreMemo && !ablateMemo.Off(player, AblationIds.SupportPowerSliceMemo);");
 			Has(m, "if (!memoOn) return decision.GetAttractiveness(pos, player);", "switch or row off = the engine's function, as in slice 01");
-			Assert.That(Source("packaging/ai.yaml"), Does.Not.Contain("ScoreMemo"), "this commit arms nothing");
+			var y = Source("packaging/ai.yaml");
+			Assert.That(y.Split("ScoreMemo: true").Length - 1, Is.EqualTo(1), "armed once");
+			Assert.That(y, Does.Contain("\tSupportPowerSliceBotModule:\n\t\tRequiresCondition: genericbot\n\t\tSliceEnabled: true\n"), "in the genericbot-only block: the classic bot has no slice module");
+			Assert.That(y.IndexOf("ScoreMemo: true", StringComparison.Ordinal), Is.GreaterThan(y.IndexOf("\tSupportPowerSliceBotModule:\n", StringComparison.Ordinal)));
+			Assert.That(y.IndexOf("ScoreMemo: true", StringComparison.Ordinal), Is.LessThan(y.IndexOf("\tSupportPowerBotASModule:\n", StringComparison.Ordinal)));
+			Assert.That(y, Does.Not.Contain("ScoreMemoOracle"), "the oracle doubles the cost: it is set in a parity game's tree only, never in the shipped yaml");
 		}
 
 		[Test]

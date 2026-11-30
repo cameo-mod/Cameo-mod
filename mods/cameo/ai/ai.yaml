@@ -917,6 +917,8 @@ Player:
 	SupportPowerSliceBotModule:
 		RequiresCondition: genericbot
 		SliceEnabled: true
+		# SUPPORTPOWER-SLICE-02 ARM (row sp_slice_memo): a place is scored with each actor weighed once per bot tick; the scores are the engine's. Genericbot only.
+		ScoreMemo: true
 	SupportPowerBotASModule:
 		RequiresCondition: (genericbot || classicbot) && !sp-slice
 		Decisions:
