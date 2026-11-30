@@ -148,6 +148,693 @@ namespace OpenRA.Mods.CA.Traits
 			return placed < frontier;
 		}
 
+		/// <summary>
+		/// crawl_advance_search (CR-013): the smallest squared distance from any frontier tile to the aim (<see cref="int.MaxValue"/> = no frontier evidence).
+		/// </summary>
+		public static int FrontierDistanceSq(IReadOnlyList<CPos> frontierTiles, CPos aim)
+		{
+			var frontier = int.MaxValue;
+			if (frontierTiles == null)
+				return frontier;
+
+			foreach (var t in frontierTiles)
+				frontier = Math.Min(frontier, (t - aim).LengthSquared);
+
+			return frontier;
+		}
+
+		/// <summary><see cref="AdvancesFrontier"/> against a precomputed <see cref="FrontierDistanceSq"/>: a footprint tile strictly closer to the aim than the frontier. No frontier = no veto.</summary>
+		public static bool AdvancesFrontierSq(IEnumerable<CPos> placedTiles, int frontierSq, CPos aim)
+		{
+			if (frontierSq == int.MaxValue)
+				return true;
+
+			foreach (var t in placedTiles)
+				if ((t - aim).LengthSquared < frontierSq)
+					return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// crawl_advance_search: the HARD per-visit budget. Every candidate the search examines (legal or not, counted from the first one it looks at) spends one. A search that runs out of it YIELDS, which is
+		/// no verdict: the caller keeps the building queued and resumes from <see cref="CrawlSearchStats.NextIndex"/> on the next visit; the target is parked only on true exhaustion. A perf bound, not a behaviour threshold.
+		/// Sized for the 5 ms spike limit: a candidate costs at most one placement test (CanPlaceBuilding over the footprint plus the engine adjacency scan of about (2 * adjacent + size)^2 cells, estimated
+		/// 10-30 us, to be confirmed by the DEV "search N us" line), so 128 of them stay under 4 ms; a cell that cannot advance costs well under 1 us once the cause is known.
+		/// </summary>
+		public const int CrawlSearchBudget = 128;
+
+		/// <summary>
+		/// crawl_advance_search: how one visit of the candidate search ended. ONLY <see cref="ProvenExhausted"/> lets the caller park the target (CrawlLinkNoAdvance, 3000 ticks); every other outcome but a found
+		/// cell keeps the building queued and the crawl state (stream, cursor, blocked list) alive for the next visit.
+		/// </summary>
+		public enum CrawlOutcome
+		{
+			/// <summary>A legal cell whose footprint advances the frontier.</summary>
+			Found,
+
+			/// <summary>The per-visit budget ran out before the walk finished: the next visit resumes at the cursor.</summary>
+			YieldBudget,
+
+			/// <summary>The walk finished, but cells that can advance were refused for a reason that can lift with no change of the key (a unit on the cell, another queue's building, the gap buffer): not a verdict, they are re-tested on a later visit.</summary>
+			TemporarilyBlocked,
+
+			/// <summary>Cells behind the cursor were re-queued (an allied provider tile appeared within reach of them) and the visit's allowance did not cover them all: continue next visit.</summary>
+			RevalidationRequired,
+
+			/// <summary>Every cell that can advance was examined and every refusal is static (terrain, ramp, no provider in reach): the only verdict that parks.</summary>
+			ProvenExhausted,
+		}
+
+		/// <summary>crawl_advance_search: what one candidate search saw (and where a yielded one resumes), for the DEV rejection line, the resume cursor and the tests.</summary>
+		public sealed class CrawlSearchStats
+		{
+			/// <summary>In: the index of the first candidate to examine, the resume cursor of an earlier yield over the same stream generation (0 = a fresh search).</summary>
+			public int StartIndex;
+
+			/// <summary>Out: after a yield, the index of the first candidate not yet examined (the stream's size once the walk is over; 0 after a reset pass).</summary>
+			public int NextIndex;
+
+			/// <summary>Out: how the visit ended. Only <see cref="CrawlOutcome.ProvenExhausted"/> parks.</summary>
+			public CrawlOutcome Outcome = CrawlOutcome.ProvenExhausted;
+
+			/// <summary>Out: no verdict this visit (the budget ran out, or cells are temporarily blocked or await revalidation): the caller keeps the building queued and does NOT park.</summary>
+			public bool Yielded => Outcome is CrawlOutcome.YieldBudget or CrawlOutcome.TemporarilyBlocked or CrawlOutcome.RevalidationRequired;
+
+			public int Variant;
+			public int Scanned;
+
+			/// <summary>Of <see cref="Scanned"/>, the cells re-tested from the revalidation list (blocked or re-queued ones).</summary>
+			public int Revalidated;
+			public int Legal;
+			public int NonAdvancing;
+			public int SkippedNonForward;
+			public int RejectedPlace;
+			public int RejectedFar;
+			public int RejectedGap;
+
+			/// <summary>Size of the preferred (near-base) run of the stream; -1 = the stream is one run.</summary>
+			public int Partition = -1;
+
+			/// <summary>How far the search walked the stream, the stream's size and whether this visit reused the cached stream.</summary>
+			public int Enumerated;
+			public int StreamCells;
+			public bool CacheHit;
+			public CPos? FirstLegal;
+			public string Cause = "none";
+
+	#if CAMEO_DEV_LOGGING
+			/// <summary>DEV only (an official release has no search counters): the stream's generation and the visits it has had, the whole search's cost, and its cost split by part.</summary>
+			public int Generation;
+			public int Visits;
+			public long OrderingUs;
+			public long ElapsedUs;
+			public long SortUs;
+			public long PartitionUs;
+			public long GenerationUs;
+			public long KeyCompareUs;
+			public long LegalityUs;
+			public long RevalidationUs;
+	#endif
+		}
+
+		/// <summary>
+		/// crawl_advance_search: what a generation remembers beyond the cursor, owned by <see cref="CrawlStreamCache"/> (cleared with every new generation). Cells are STREAM INDICES (the stream is fixed for a generation).
+		/// <see cref="Blocked"/> = cells that can advance and were refused for a reason that can lift with no key change (bounded at <see cref="BlockedCap"/>: more than that cannot be proven, see <see cref="Overflow"/>).
+		/// <see cref="Pending"/> = cells to re-test first on the next visit (blocked ones handed over after the walk, and cells behind the cursor an added allied provider tile may have legalised). <see cref="Walked"/>
+		/// = the stream's end was reached once.
+		/// </summary>
+		public sealed class CrawlSearchState
+		{
+			public const int BlockedCap = 64;
+
+			public readonly SortedSet<int> Blocked = new();
+			public readonly SortedSet<int> Pending = new();
+			public bool Walked;
+
+			/// <summary>More cells were blocked than <see cref="BlockedCap"/> holds: exhaustion cannot be proven, the pass is reset instead.</summary>
+			public bool Overflow;
+
+			public void AddBlocked(int index)
+			{
+				if (Blocked.Count >= BlockedCap && !Blocked.Contains(index))
+				{
+					Overflow = true;
+					return;
+				}
+
+				Blocked.Add(index);
+			}
+
+			/// <summary>The revalidation of the blocked cells is a LATER visit than the one that recorded them.</summary>
+			public void MoveBlockedToPending()
+			{
+				foreach (var index in Blocked)
+					Pending.Add(index);
+
+				Blocked.Clear();
+			}
+
+			public void Clear()
+			{
+				Blocked.Clear();
+				Pending.Clear();
+				Walked = false;
+				Overflow = false;
+			}
+		}
+
+		/// <summary>
+		/// crawl_advance_search: the cells near a base tile, the PREFERRED run of the candidate stream (BuildingInfo.IsCloseEnoughToBase accepts a footprint tile within <c>adjacent</c> cells, Chebyshev or circular, of a
+		/// tile of an own or allied buildable-area actor). A footprint tile lies at most <paramref name="radius"/> minus adjacent (per-axis) from its origin cell, so the origins within <c>adjacent + reach</c> (Chebyshev) of the
+		/// base tiles we know are where the engine usually accepts. It is NOT a completeness claim: a non-Building provider, an unseen allied one or BuildAnywhere can make a cell elsewhere legal, which is why the stream walks the
+		/// rest of the cells after this set instead of dropping them (<see cref="PartitionNearFirst"/>). <paramref name="into"/> = a buffer to clear and refill instead of a new set.
+		/// </summary>
+		public static HashSet<CPos> NearBaseCells(IEnumerable<CPos> baseTiles, int radius, HashSet<CPos> into = null)
+		{
+			var near = into ?? new HashSet<CPos>();
+			near.Clear();
+			foreach (var t in baseTiles)
+				for (var dx = -radius; dx <= radius; dx++)
+					for (var dy = -radius; dy <= radius; dy++)
+						near.Add(new CPos(t.X + dx, t.Y + dy));
+
+			return near;
+		}
+
+		/// <summary>The per-axis (Chebyshev) reach of a footprint from its origin cell; <paramref name="tilesAtOrigin"/> is the footprint placed at <paramref name="origin"/>.</summary>
+		public static int FootprintReach(IEnumerable<CPos> tilesAtOrigin, CPos origin)
+		{
+			var reach = 0;
+			foreach (var t in tilesAtOrigin)
+				reach = Math.Max(reach, Math.Max(Math.Abs(t.X - origin.X), Math.Abs(t.Y - origin.Y)));
+
+			return reach;
+		}
+
+		/// <summary>
+		/// crawl_advance_search: the provider tiles that can matter to one search: within <paramref name="radius"/> (the annulus' outer radius plus the adjacency reach, Chebyshev) of the search centre. A candidate origin
+		/// lies within the outer radius of the centre and the engine only counts a provider tile within the adjacency reach of its footprint, so a tile farther out cannot change any candidate's legality; the key, the near-base
+		/// expansion and the cursor look at these only (an ally building across the map must not reset a search). Sorted by (X, Y), no duplicates.
+		/// </summary>
+		public static List<CPos> ProvidersInRange(IEnumerable<CPos> providerTiles, CPos centre, int radius)
+		{
+			var inRange = new List<CPos>();
+			foreach (var t in providerTiles)
+				if (Math.Abs(t.X - centre.X) <= radius && Math.Abs(t.Y - centre.Y) <= radius)
+					inRange.Add(t);
+
+			inRange.Sort(CompareTiles);
+			for (var i = inRange.Count - 1; i > 0; i--)
+				if (inRange[i] == inRange[i - 1])
+					inRange.RemoveAt(i);
+
+			return inRange;
+		}
+
+		static int CompareTiles(CPos a, CPos b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y);
+
+		/// <summary>
+		/// crawl_advance_search: the stream as a PRIORITY PARTITION, not an exclusion. The cells in <paramref name="near"/> come first, then every other cell, each run in the order given (a stable partition of an
+		/// already sorted list), so the search keeps its fast path and stays complete: exhaustion means both runs were walked. <paramref name="partition"/> is the size of the first run; a null set = one run (0).
+		/// <paramref name="into"/> = a buffer (not <paramref name="sortedCells"/>) to clear and refill instead of a new list.
+		/// </summary>
+		public static List<CPos> PartitionNearFirst(IReadOnlyList<CPos> sortedCells, HashSet<CPos> near, out int partition, List<CPos> into = null)
+		{
+			var result = into ?? new List<CPos>(sortedCells.Count);
+			result.Clear();
+			if (near == null)
+			{
+				partition = 0;
+				result.AddRange(sortedCells);
+				return result;
+			}
+
+			foreach (var c in sortedCells)
+				if (near.Contains(c))
+					result.Add(c);
+
+			partition = result.Count;
+			foreach (var c in sortedCells)
+				if (!near.Contains(c))
+					result.Add(c);
+
+			return result;
+		}
+
+		/// <summary>
+		/// crawl_advance_search: the generation key, three parts compared in full (no hash). <see cref="Fixed"/> = what the ordered stream and the cells' legality depend on that the search itself does not
+		/// re-check and that has no "only grew" reading: the aim, the search centre, the radii, the flags (bit 0: the base distance matters, bit 1: ordered by distance, bit 2: farthest first) and the frontier
+		/// distance to the aim (the only way the search reads the frontier tiles). <see cref="VariantPart"/> = the resolved placement variant and its sorted footprint (<see cref="Variant"/> is the first number):
+		/// a generation PINS it, see <see cref="CrawlStreamCache.TryPinVariant"/>. <see cref="Providers"/> = the provider tiles in range (<see cref="ProvidersInRange"/>), sorted: NOT part of the generation identity,
+		/// they are events (<see cref="CrawlStreamCache.Resolve"/>): an added tile re-queues the cells it may have legalised; a removed one changes nothing (it can only make a cell less legal, and a retained cell is
+		/// re-tested by the engine's own test, which leaves the list on its own). The flags also carry BuildAnywhere (bit 3): it bypasses the adjacency rule, so a toggle starts a new generation.
+		/// </summary>
+		public sealed class CrawlSearchKey
+		{
+			public readonly int[] Fixed;
+			public readonly int[] VariantPart;
+			public readonly CPos[] Providers;
+
+			public CrawlSearchKey(int[] fixedPart, int[] variantPart, CPos[] providers)
+			{
+				Fixed = fixedPart;
+				VariantPart = variantPart;
+				Providers = providers;
+			}
+
+			public int Variant => VariantPart[0];
+		}
+
+		/// <summary>
+		/// crawl_advance_search (Opus F1, Terra FIX_STATIC): can the refusal of a cell that can advance lift with NO change of the generation key? <paramref name="refusedBy"/> = which admission test said no
+		/// (1 = the engine placement test, 2 = adjacency, 3 = the own-building gap buffer, 0 = anything else). The gap buffer lifts when an own building goes. A placement refusal lifts only when the occupant can
+		/// leave: the terrain accepts the footprint, no BUILDING stands on it (a tree, rock, civilian, tech, allied or enemy building does not leave in the time the search watches; an own building is the exception, the
+		/// bot sells or loses it) and the cell would otherwise be legal, the adjacency rule and the distance requirement pass (evaluated by the engine's own test, so an untracked provider or BuildAnywhere count).
+		/// A cell that fails any of them is static for this search. The tests are lazy and in that cost order.
+		/// </summary>
+		public static bool RefusalCanLift(int refusedBy, Func<bool> terrainAccepts, Func<bool> buildingStands, Func<bool> otherTestsPass) =>
+			refusedBy == 3 || (refusedBy == 1 && terrainAccepts() && !buildingStands() && otherTestsPass());
+
+		/// <summary>
+		/// crawl_advance_search (Terra FIX_STATIC, Opus F5): whether an actor's buildable-area grant is a tracked provider of the search, mirroring BuildingInfo.AnyGivesBuildableArea: an own actor of any kind, an allied
+		/// one only with allybuild on AND in view (the fog rule: an unseen ally building is never read here; the engine legality test the search runs on every candidate still sees it), never an enemy or neutral one.
+		/// </summary>
+		public static bool CountsAsProvider(bool own, bool ally, bool allyBuild, bool allyInView) => own || (ally && allyBuild && allyInView);
+
+		public static CrawlSearchKey SearchKey(int variant, IEnumerable<CPos> footprintAtOrigin, IEnumerable<CPos> providersInRange, int frontierSq,
+			CPos aim, CPos anchor, int minRange, int maxRange, int flags)
+		{
+			var key = new[] { minRange, maxRange, flags, aim.X, aim.Y, anchor.X, anchor.Y, frontierSq };
+			var footprint = footprintAtOrigin.ToList();
+			footprint.Sort(CompareTiles);
+			var variantPart = new List<int> { variant, footprint.Count };
+			foreach (var t in footprint)
+			{
+				variantPart.Add(t.X);
+				variantPart.Add(t.Y);
+			}
+
+			var providers = providersInRange.ToList();
+			providers.Sort(CompareTiles);
+			return new CrawlSearchKey(key, variantPart.ToArray(), providers.ToArray());
+		}
+
+		/// <summary>
+		/// crawl_advance_search: the sorted, partitioned stream cached per generation, the resume cursor and the <see cref="CrawlSearchState"/> of a yielded search. Ordering is paid once per generation; a visit of the
+		/// same generation reuses the list and resumes at the cursor, so its work is bounded by the budget. A generation lives while the item, <see cref="CrawlSearchKey.Fixed"/> and
+		/// <see cref="CrawlSearchKey.VariantPart"/> are unchanged; a change starts a new generation at 0 (the cursor is never carried across it and never skips).
+		/// The provider tiles in range never end a generation, they are EVENTS: an added tile re-queues the cells behind the cursor within <c>adjacent + footprint reach</c> of it (it may have made them legal), a removed
+		/// tile changes nothing (CR-013 successor 4: the tracked tiles are only what the bot may read, the engine's adjacency rule can also be served by a provider that list omits, or bypassed by BuildAnywhere, so a
+		/// cell is never dropped for "no tracked provider serves it": it is retained and re-tested by the engine's own test, which is provider-complete and lets the cell leave the list when it still fails), a tile out of
+		/// range changes nothing. An ally building every few ticks therefore neither resets nor starves the search.
+		/// The cells behind the cursor were examined visits ago and units, harvesters or another queue's buildings are not in the key: a refusal that can lift (see the caller's classification) is kept in
+		/// <see cref="CrawlSearchState.Blocked"/> and re-tested on later visits instead of being believed. A verdict (a cell, or <see cref="CrawlOutcome.ProvenExhausted"/>) drops the stream.
+		/// LIVENESS (Opus F1): nothing a no-verdict outcome keeps may hold for ever. <see cref="Finish"/> stamps the tick the first full walk ended (or the first overflow) and, once no cell was found for the
+		/// bound the caller passes (the existing CrawlNoAdvanceParkTicks knob), turns the no-verdict outcome into <see cref="CrawlOutcome.ProvenExhausted"/> (cause <c>*_timeout</c>): the target parks and recovers after the park.
+		/// Also owns the buffers a rebuild reuses.
+		/// </summary>
+		public sealed class CrawlStreamCache
+		{
+			const long Unset = long.MinValue;
+
+			readonly CrawlSearchState state = new();
+			readonly List<CPos> added = new();
+			string item;
+			CrawlSearchKey key;
+			IReadOnlyList<CPos> cells;
+			int partition;
+			int cursor;
+
+			// the liveness clock of the live generation: when its first full walk ended (or its first overflow), and the last visit (an idle gap longer than the bound restarts the clock: the time the search was not running does not count)
+			long blockedSince = Unset;
+			long lastVisit = Unset;
+
+			/// <summary>Buffers a rebuild refills instead of allocating (the ordered annulus, the partitioned stream, the near-base set).</summary>
+			public readonly List<CPos> OrderedBuffer = new();
+			public readonly List<CPos> StreamBuffer = new();
+			public readonly HashSet<CPos> NearBuffer = new();
+
+			public bool Has => cells != null;
+
+			/// <summary>The state of the live generation (empty when there is none): hand it to <see cref="AdvanceSearch"/>.</summary>
+			public CrawlSearchState State => state;
+
+	#if CAMEO_DEV_LOGGING
+			public int Generation { get; private set; }
+
+			/// <summary>Visits the current generation has had (1 = the visit that built the stream): at a verdict this is the visits-to-exhaustion for the DEV line.</summary>
+			public int Visits { get; private set; }
+
+			/// <summary>DEV: what the key comparison and the provider events cost on the last call, and what building a new stream cost.</summary>
+			public long KeyCompareUs { get; private set; }
+			public long GenerationUs { get; private set; }
+	#endif
+
+			/// <summary>
+			/// The stream for this search and where it starts: true = the cached generation (resume at the stored cursor, provider events applied), false = rebuilt by <paramref name="build"/> (start at 0, state cleared).
+			/// <paramref name="providerReach"/> = <c>adjacent + footprint reach</c> of the resolved variant, or a negative number when the provider tiles are irrelevant (no adjacency requirement).
+			/// </summary>
+			public bool Resolve(string forItem, CrawlSearchKey forKey, int providerReach, Func<(IReadOnlyList<CPos> Cells, int Partition)> build,
+				out IReadOnlyList<CPos> streamCells, out int streamPartition, out int startIndex)
+			{
+	#if CAMEO_DEV_LOGGING
+				var compareStart = System.Diagnostics.Stopwatch.GetTimestamp();
+	#endif
+				if (cells != null && item == forItem && key.Fixed.SequenceEqual(forKey.Fixed) && key.VariantPart.SequenceEqual(forKey.VariantPart))
+				{
+					ApplyProviderEvents(forKey.Providers, providerReach);
+					key = forKey; // the latest provider set: a later change is measured against it
+					streamCells = cells;
+					streamPartition = partition;
+					startIndex = cursor;
+	#if CAMEO_DEV_LOGGING
+					Visits++;
+					KeyCompareUs = (System.Diagnostics.Stopwatch.GetTimestamp() - compareStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+					GenerationUs = 0;
+	#endif
+					return true;
+				}
+
+	#if CAMEO_DEV_LOGGING
+				KeyCompareUs = (System.Diagnostics.Stopwatch.GetTimestamp() - compareStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+				var buildStart = System.Diagnostics.Stopwatch.GetTimestamp();
+	#endif
+				var built = build();
+				item = forItem;
+				key = forKey;
+				cells = built.Cells;
+				partition = built.Partition;
+				cursor = 0;
+				state.Clear();
+				blockedSince = Unset;
+				lastVisit = Unset;
+	#if CAMEO_DEV_LOGGING
+				Generation++;
+				Visits = 1;
+				GenerationUs = (System.Diagnostics.Stopwatch.GetTimestamp() - buildStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+	#endif
+				streamCells = cells;
+				streamPartition = partition;
+				startIndex = 0;
+				return false;
+			}
+
+			/// <summary>
+			/// A generation PINS its placement variant. The caller draws a variant every visit (a random one when the building has variants and no facings; the draw is kept so the RNG stream is unchanged), and a
+			/// different draw would change the key and restart the scan at the first candidates for ever. When this search is the live generation of the same item in everything but the variant (and the provider
+			/// tiles, which never end a generation), this returns true and <paramref name="variant"/> = the generation's variant: the caller uses it and ignores its draw. Only a new generation takes the fresh draw.
+			/// </summary>
+			public bool TryPinVariant(string forItem, CrawlSearchKey forKey, out int variant)
+			{
+				variant = forKey.Variant;
+				if (cells == null || item != forItem || !key.Fixed.SequenceEqual(forKey.Fixed))
+					return false;
+
+				variant = key.Variant;
+				return true;
+			}
+
+			/// <summary>The provider tiles that appeared since the last visit of this generation (both lists sorted, no duplicates), applied to the state. A tile that went away is no event, see the class summary.</summary>
+			void ApplyProviderEvents(CPos[] now, int reach)
+			{
+				if (reach < 0 || ReferenceEquals(key.Providers, now))
+					return;
+
+				var before = key.Providers;
+				added.Clear();
+				int i = 0, j = 0;
+				while (j < now.Length)
+				{
+					if (i >= before.Length || CompareTiles(now[j], before[i]) < 0)
+						added.Add(now[j++]);
+					else if (CompareTiles(before[i], now[j]) < 0)
+						i++;
+					else
+					{
+						i++;
+						j++;
+					}
+				}
+
+				if (added.Count > 0)
+					Requeue(reach);
+			}
+
+			/// <summary>An added provider tile may have legalised a cell the walk already passed: every cell of the examined prefix (all of the stream once walked) within <paramref name="reach"/> (Chebyshev) of it is tested again.</summary>
+			void Requeue(int reach)
+			{
+				var limit = state.Walked ? cells.Count : Math.Min(cursor, cells.Count);
+				if (limit == 0)
+					return;
+
+				int minX = int.MaxValue, maxX = int.MinValue, minY = int.MaxValue, maxY = int.MinValue;
+				foreach (var t in added)
+				{
+					minX = Math.Min(minX, t.X - reach);
+					maxX = Math.Max(maxX, t.X + reach);
+					minY = Math.Min(minY, t.Y - reach);
+					maxY = Math.Max(maxY, t.Y + reach);
+				}
+
+				for (var index = 0; index < limit; index++)
+				{
+					var c = cells[index];
+					if (c.X < minX || c.X > maxX || c.Y < minY || c.Y > maxY)
+						continue;
+
+					foreach (var t in added)
+					{
+						if (Math.Abs(c.X - t.X) <= reach && Math.Abs(c.Y - t.Y) <= reach)
+						{
+							state.Pending.Add(index);
+							break;
+						}
+					}
+				}
+			}
+
+			/// <summary>
+			/// After the search: a cell or the proven exhaustion drops the stream and the state. Every other outcome keeps them and stores where to resume (a yield: the first candidate not examined; a finished walk
+			/// that must come back: the stream's size, so the next visit goes straight to the blocked and re-queued cells; an overflow reset: 0).
+			/// <paramref name="now"/> and <paramref name="boundTicks"/> = the liveness bound (Opus F1(b)): once the first full walk (or the first overflow) of this generation is <paramref name="boundTicks"/> old and
+			/// no cell was found, a no-verdict outcome becomes <see cref="CrawlOutcome.ProvenExhausted"/> with a <c>*_timeout</c> cause and the generation is dropped. The first pass itself is never cut (a slow walk is not a
+			/// stall: it ends in a finite number of visits); a bound of 0 = none (the earlier behaviour).
+			/// </summary>
+			public void Finish(CrawlSearchStats stats, long now = 0, long boundTicks = 0)
+			{
+				if (stats.Outcome is CrawlOutcome.Found or CrawlOutcome.ProvenExhausted)
+				{
+					cells = null;
+					state.Clear();
+					return;
+				}
+
+				if (boundTicks > 0)
+				{
+					// an idle gap longer than the bound (the crawl was not asked for) restarts the clock
+					if (blockedSince != Unset && lastVisit != Unset && now - lastVisit > boundTicks)
+						blockedSince = Unset;
+
+					lastVisit = now;
+					if (blockedSince == Unset && (state.Walked || stats.Cause == "blocked_overflow"))
+						blockedSince = now;
+
+					if (blockedSince != Unset && now - blockedSince >= boundTicks)
+					{
+						stats.Cause = stats.Cause switch
+						{
+							"blocked_overflow" => "overflow_timeout",
+							"blocked_temporarily" => "blocked_timeout",
+							"revalidation_pending" => "revalidation_timeout",
+							_ => "pass_timeout",
+						};
+						stats.Outcome = CrawlOutcome.ProvenExhausted;
+						cells = null;
+						state.Clear();
+						return;
+					}
+				}
+
+				cursor = stats.NextIndex;
+			}
+		}
+
+		/// <summary>
+		/// crawl_advance_search (CR-013): the first legal cell, in the order given, whose footprint advances the frontier. The stream is up to two runs, each sorted ascending by squared distance to the aim
+		/// (<paramref name="sorted"/>; <paramref name="partition"/> = the size of the first, preferred run, 0 = one run) and the footprint is that of the RESOLVED placement variant, so the legality, the footprint and
+		/// the forward test describe the same building. A sorted run stops once no later cell of it can advance: a footprint tile lies at most <paramref name="reachSq"/> (squared) from its origin cell, so an origin
+		/// farther than frontier + reach from the aim cannot bring a tile strictly inside the frontier distance; the preferred run then hands over to the rest run. A cell that cannot advance is tested for legality only
+		/// until the first legal cell (the DEV cause), never after: it cannot win. Every candidate tested spends <paramref name="budget"/> (a cell that cannot advance and is not tested spends it too in the walk, never in the
+		/// revalidation); running out is a <see cref="CrawlOutcome.YieldBudget"/>, resumed at <see cref="CrawlSearchStats.NextIndex"/> (set <see cref="CrawlSearchStats.StartIndex"/> next time, over the same stream).
+		/// <paramref name="dynamicRefusal"/> (asked only after <paramref name="legal"/> said no, for a cell that can advance): the refusal can lift with no change of the key, so the cell is recorded in
+		/// <paramref name="state"/> instead of being believed. Order of a visit: (1) once the stream was walked, the blocked cells become pending (a LATER visit than the one that recorded them); (2) the pending cells first,
+		/// those that cannot advance leave free, at most half the budget while the stream is not walked; (3) the walk from the cursor; (4) at the end of the walk the outcome is ProvenExhausted only with nothing blocked,
+		/// pending or overflowed (more blocked cells than the state holds cannot be proven: the pass restarts). Deterministic: no draw, stream order.
+		/// Cause: advance | no_legal_cell | legal_no_advance | exhausted_after_resume | at_aim | blocked_temporarily | blocked_overflow | revalidation_pending | legal_no_advance_budget_yield | no_legal_cell_budget_yield.
+		/// </summary>
+		public static CPos? AdvanceSearch(IReadOnlyList<CPos> cells, int partition, CPos aim, int frontierSq, bool sorted, int reachSq,
+			Func<CPos, bool> legal, Func<CPos, IEnumerable<CPos>> footprint, CrawlSearchStats stats, int budget = CrawlSearchBudget,
+			Func<CPos, bool> dynamicRefusal = null, CrawlSearchState state = null)
+		{
+			state ??= new CrawlSearchState();
+			stats.Cause = "no_legal_cell";
+			stats.Outcome = CrawlOutcome.ProvenExhausted;
+			if (frontierSq == 0)
+			{
+				// the frontier already stands on the aim: no footprint tile can be strictly closer, for good
+				stats.Cause = "at_aim";
+				return null;
+			}
+
+			// integer maths (a sim decision): floor roots plus 2 over-include the exact bound, which only costs a few candidates. ISqrt of an int is at most 46340, so the root is at most 92682 and its
+			// square (about 8.6e9) needs a long: checked() turns any future change that breaks that bound into an exception instead of a wrapped cutoff.
+			var cutoffRoot = sorted && frontierSq != int.MaxValue ? Exts.ISqrt(frontierSq) + Exts.ISqrt(reachSq) + 2 : -1;
+			var cutoffSq = cutoffRoot >= 0 ? checked((long)cutoffRoot * cutoffRoot) : long.MaxValue;
+
+			// the legality test and its DEV cost
+			bool Test(CPos cell)
+			{
+	#if CAMEO_DEV_LOGGING
+				var start = System.Diagnostics.Stopwatch.GetTimestamp();
+				var ok = legal(cell);
+				stats.LegalityUs += (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+				return ok;
+	#else
+				return legal(cell);
+	#endif
+			}
+
+			if (state.Walked && state.Pending.Count == 0 && state.Blocked.Count > 0)
+				state.MoveBlockedToPending();
+
+			if (state.Pending.Count > 0)
+			{
+	#if CAMEO_DEV_LOGGING
+				var revalidationStart = System.Diagnostics.Stopwatch.GetTimestamp();
+	#endif
+				var allowance = state.Walked ? budget : Math.Max(1, budget / 2);
+				while (state.Pending.Count > 0)
+				{
+					var index = state.Pending.Min;
+					var cell = cells[index];
+					if (!AdvancesFrontierSq(footprint(cell), frontierSq, aim))
+					{
+						// it cannot win: leaves for free
+						state.Pending.Remove(index);
+						continue;
+					}
+
+					if (stats.Revalidated >= allowance)
+						break;
+
+					state.Pending.Remove(index);
+					stats.Revalidated++;
+					stats.Scanned++;
+					if (Test(cell))
+					{
+						stats.Legal++;
+						stats.FirstLegal ??= cell;
+						stats.Cause = "advance";
+						stats.Outcome = CrawlOutcome.Found;
+						return cell;
+					}
+
+					if (dynamicRefusal != null && dynamicRefusal(cell))
+						state.AddBlocked(index);
+				}
+	#if CAMEO_DEV_LOGGING
+				stats.RevalidationUs += (System.Diagnostics.Stopwatch.GetTimestamp() - revalidationStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+	#endif
+			}
+
+			if (!state.Walked)
+			{
+				for (var index = stats.StartIndex; index < cells.Count; index++)
+				{
+					var cell = cells[index];
+					stats.Enumerated = index + 1;
+					if ((cell - aim).LengthSquared > cutoffSq)
+					{
+						// past the cutoff nothing later in THIS run can advance; the preferred run hands over to the rest run
+						if (index < partition)
+						{
+							index = partition - 1;
+							continue;
+						}
+
+						break;
+					}
+
+					if (stats.Scanned >= budget)
+					{
+						stats.Outcome = CrawlOutcome.YieldBudget;
+						stats.NextIndex = index;
+						stats.Cause = stats.Legal > 0 ? "legal_no_advance_budget_yield" : "no_legal_cell_budget_yield";
+						return null;
+					}
+
+					stats.Scanned++;
+					var advances = AdvancesFrontierSq(footprint(cell), frontierSq, aim);
+					if (!advances && (stats.FirstLegal.HasValue || stats.StartIndex > 0))
+					{
+						stats.SkippedNonForward++;
+						continue;
+					}
+
+					if (!Test(cell))
+					{
+						if (advances && dynamicRefusal != null && dynamicRefusal(cell))
+							state.AddBlocked(index);
+
+						continue;
+					}
+
+					stats.Legal++;
+					stats.FirstLegal ??= cell;
+					if (advances)
+					{
+						stats.Cause = "advance";
+						stats.Outcome = CrawlOutcome.Found;
+						return cell;
+					}
+
+					stats.NonAdvancing++;
+				}
+
+				state.Walked = true;
+			}
+
+			// the walk is over (this visit or an earlier one): a verdict only with nothing left that could still turn legal
+			stats.NextIndex = cells.Count;
+			if (state.Overflow)
+			{
+				// more blocked cells than the state holds: exhaustion cannot be proven, the pass starts again
+				state.Clear();
+				stats.NextIndex = 0;
+				stats.Outcome = CrawlOutcome.TemporarilyBlocked;
+				stats.Cause = "blocked_overflow";
+				return null;
+			}
+
+			if (state.Pending.Count > 0)
+			{
+				stats.Outcome = CrawlOutcome.RevalidationRequired;
+				stats.Cause = "revalidation_pending";
+				return null;
+			}
+
+			if (state.Blocked.Count > 0)
+			{
+				stats.Outcome = CrawlOutcome.TemporarilyBlocked;
+				stats.Cause = "blocked_temporarily";
+				return null;
+			}
+
+			stats.Cause = stats.Legal > 0 ? "legal_no_advance" : stats.StartIndex > 0 ? "exhausted_after_resume" : "no_legal_cell";
+			return null;
+		}
+
 		/// <summary>CB1: the opening's barracks-first policy window for this faction.</summary>
 		public static bool OpeningBarracksPolicy(bool limitsPresent, bool prioritize, bool factionListed, bool completed) =>
 			limitsPresent && prioritize && factionListed && !completed;

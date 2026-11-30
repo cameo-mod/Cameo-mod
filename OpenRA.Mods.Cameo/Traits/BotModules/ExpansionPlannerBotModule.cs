@@ -123,6 +123,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("crawl_advance_only: the cap for an owner that is not on the difficulty ladder (hard's value).")]
 		public readonly int CrawlMaxDistanceUnranked = 50;
 
+		[Desc("crawl_advance_search (CR-013, row of the same name): the forward test of crawl_advance_only runs inside the candidate search on the footprint of the resolved placement variant, and the search",
+			"walks the legal cells in distance-to-aim order until one advances (bounded), so one non-advancing nearest cell no longer parks the field; it is parked only when no legal cell advances.",
+			"Needs CrawlAdvanceOnly. False = only the first legal cell is tested, on the nominal footprint.")]
+		public readonly bool CrawlAdvanceSearch = false;
+
 		[Desc("crawl_target_sticky (CRAWL-LONG-01, row of the same name): once a crawl has started (a link was wanted toward a field) the field stays the target until it is reached, becomes invalid",
 			"(taken, claimed, yielded to an ally, out of the field list) or the crawl_advance_only park fires; a better score elsewhere does not flip it. Needs DriveBaseCrawl. False = the target is re-picked every plan.")]
 		public readonly bool CrawlTargetSticky = false;
@@ -1058,6 +1063,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// crawl_advance_only: the placement asks (CrawlAdvanceOnly), the planner parks the target on a link that found no forward cell.
 		AblationLatch ablateCrawlAdvance;
 		bool CrawlAdvanceOnlyOn => Info.CrawlAdvanceOnly && Info.DriveBaseCrawl && LawActive && !ablateCrawlAdvance.Off(player, AblationIds.CrawlAdvanceOnly);
+
+		// crawl_advance_search (CR-013): the placement searches past a non-advancing legal cell; needs crawl_advance_only.
+		AblationLatch ablateCrawlSearch;
+		bool CrawlAdvanceSearchOn => Info.CrawlAdvanceSearch && CrawlAdvanceOnlyOn && !ablateCrawlSearch.Off(player, AblationIds.CrawlAdvanceSearch);
 
 		// crawl_target_sticky: the field index of the crawl in progress (-1 = none); set when a link is wanted toward it, cleared by ChooseTarget.
 		AblationLatch ablateCrawlSticky;
@@ -2199,7 +2208,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool IBotExpansionTargetProvider.CrawlAdvanceOnly => CrawlAdvanceOnlyOn;
 
+		bool IBotExpansionTargetProvider.CrawlAdvanceSearch => CrawlAdvanceSearchOn;
+
 		bool IBotExpansionTargetProvider.CrawlAllyAnchor => CrawlAllyAnchorOn;
+
+		// the liveness bound of the candidate search is the park knob itself: a search that only keeps blocked cells for this long ends in the park it would give a proven exhaustion (at least 1 tick: 0 would read "no bound")
+		int IBotExpansionTargetProvider.CrawlSearchBoundTicks => CrawlAdvanceSearchOn ? Math.Max(1, Info.CrawlNoAdvanceParkTicks) : 0;
 
 		void IBotExpansionTargetProvider.CrawlLinkNoAdvance()
 		{
