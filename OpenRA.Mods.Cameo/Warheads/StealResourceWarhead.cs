@@ -45,7 +45,8 @@ namespace OpenRA.Mods.Cameo.Warheads
 			var targetResources = victim.Owner.PlayerActor.Trait<PlayerResources>();
 			var selfResources = firedBy.Owner.PlayerActor.Trait<PlayerResources>();
 
-			// The available sum is widened: Cash + Resources can exceed Int32 near the cap.
+			// The sum is taken in long so this line cannot wrap. Near Int32.MaxValue the debit below is still refused:
+			// PlayerResources.TakeCash compares against the int GetCashAndResources(), which wraps, so the thief gets nothing.
 			var available = Math.Max(0L, (long)targetResources.Cash + targetResources.Resources);
 			var stolen = (int)Math.Min(Math.Max(0, Cash), available);
 
