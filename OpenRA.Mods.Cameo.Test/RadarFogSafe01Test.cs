@@ -156,14 +156,14 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void FogSafeAdmissionIsOffInCodeAndArmedForGenericInYaml()
+		public void FogSafeAdmissionIsOffInCodeAndNotArmedInYaml()
 		{
 			Assert.That(new RadarContactsBotModuleInfo().FogSafeAdmission, Is.False);
 
 			var yaml = Source("packaging/ai.yaml");
 			var block = yaml.Substring(yaml.IndexOf("RadarContactsBotModule:", StringComparison.Ordinal));
 			block = block.Substring(0, block.IndexOf("CONTEXT-PROVIDERS", StringComparison.Ordinal));
-			Assert.That(block, Does.Contain("FogSafeAdmission: true"));
+			Assert.That(block, Does.Not.Contain("FogSafeAdmission: true"), "switch OFF (r_05 ruling): the shipped YAML does not arm it");
 			Assert.That(block, Does.Contain("RequiresCondition: genericbot && radar_contacts"));
 		}
 
