@@ -3543,6 +3543,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
+			CrawlSwitchStateLog(); // DEV only: the effective crawl switch states (the call vanishes from a release build)
+
 			// MCV-SAFE-01 (CG only): en-route guard and loss memory for the expansion MCVs.
 			McvSafeTick(bot);
 			SlowCallMark(SlowMarkMcvSafe);
@@ -4273,6 +4275,84 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			driveBaseCrawl && linkAvailable && targetHops > 0 && claimableAnchorsInReach == 0;
 
 		/// <summary>
+		/// NW-REGRESS-01 (DEV crawl-want line): why <see cref="LinkBuildingWanted"/> is false, the first failing term in this order, or "wanted" when it is true. Pure, pinned against LinkBuildingWanted
+		/// over the whole input grid by the tests (LinkBuildingWanted == (LinkWantOffReason == "wanted")).
+		/// </summary>
+		public static string LinkWantOffReason(bool driveBaseCrawl, int? targetHops, int claimableAnchorsInReach, bool linkAvailable)
+		{
+			if (!driveBaseCrawl)
+				return "drive_crawl_off";
+
+			if (!linkAvailable)
+				return "no_link_building";
+
+			if (targetHops == null)
+				return "no_target_field";
+
+			if (targetHops <= 0)
+				return "target_in_reach";
+
+			if (claimableAnchorsInReach != 0)
+				return "claimable_anchors_in_reach";
+
+			return "wanted";
+		}
+
+		// DEV only: the reason the crawl want is off, logged when it changes and at most once per 1500 ticks otherwise (the NW run showed 0 own buildings within 30 cells of the centre: this names the gate).
+#if CAMEO_DEV_LOGGING
+		string lastLinkWantOffReason;
+		int nextLinkWantOffLogTick;
+#endif
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void LinkWantOffLog(int? targetHops, int claimable, string linkName)
+		{
+#if CAMEO_DEV_LOGGING
+			var reason = LinkWantOffReason(Info.DriveBaseCrawl, targetHops, claimable, linkName != null);
+			var now = world.WorldTick;
+			if (reason == lastLinkWantOffReason && now < nextLinkWantOffLogTick)
+				return;
+
+			lastLinkWantOffReason = reason;
+			nextLinkWantOffLogTick = now + 1500;
+			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-WANT off, reason {reason}, hops {(targetHops.HasValue ? targetHops.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "none")}, claimable anchors in reach {claimable}, link building {linkName ?? "none"}, tick {now}");
+#endif
+		}
+
+		// DEV only (NW-REGRESS-01, Orchestrator order for the leave-one-out): the EFFECTIVE crawl switch states of this bot, so a duel log shows which rows were live. The rows are coupled
+		// (crawl_advance_only gates crawl_ally_anchor, crawl_target_sticky gates crawl_sticky_expiry, every one needs the field-coverage law), so the yaml alone does not tell. Polled every 25 ticks,
+		// logged on the first poll and whenever a state changes (the law turns on once the anchors exist). Reads only; no release build contains any of it.
+#if CAMEO_DEV_LOGGING
+		string lastCrawlSwitchState;
+		int nextCrawlSwitchPollTick;
+#endif
+
+		/// <summary>The text of the CRAWL-SWITCHES DEV line. Pure, for the tests.</summary>
+		public static string CrawlSwitchStateText(bool lawActive, bool advanceOnly, bool allyAnchor, bool targetSticky, bool stickyExpiry, bool pauseBound, int capCells)
+		{
+			static string S(bool on) => on ? "on" : "off";
+			return $"law {S(lawActive)}, crawl_advance_only {S(advanceOnly)}, crawl_ally_anchor {S(allyAnchor)}, crawl_target_sticky {S(targetSticky)}, crawl_sticky_expiry {S(stickyExpiry)}, crawl_pause_bound {S(pauseBound)}, cap {capCells.ToString(System.Globalization.CultureInfo.InvariantCulture)} cells";
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void CrawlSwitchStateLog()
+		{
+#if CAMEO_DEV_LOGGING
+			var now = world.WorldTick;
+			if (now < nextCrawlSwitchPollTick)
+				return;
+
+			nextCrawlSwitchPollTick = now + 25;
+			var state = CrawlSwitchStateText(LawActive, CrawlAdvanceOnlyOn, CrawlAllyAnchorOn, CrawlTargetStickyOn, CrawlStickyExpiryOn, CrawlPauseBoundOn, CrawlMaxDistanceCells());
+			if (state == lastCrawlSwitchState)
+				return;
+
+			lastCrawlSwitchState = state;
+			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-SWITCHES {state}, tick {now}");
+#endif
+		}
+
+		/// <summary>
 		/// REF-1: a pending anchor commit clears on expiry or the moment its refinery landed (the anchor is
 		/// served). Pure, for the tests.
 		/// </summary>
@@ -4355,6 +4435,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, claimableAnchorsInReach, link.Info != null))
 			{
+				LinkWantOffLog(Target?.Hops, claimableAnchorsInReach, link.Info?.Name);
+
 				// TF-1: the ledger survives a want that blinks off — only a different target field
 				// opens a fresh episode, so an off/on flap can never re-open the allowance.
 				frontSafety.ResetCorridor();
