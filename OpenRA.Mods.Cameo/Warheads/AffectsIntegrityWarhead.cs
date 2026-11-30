@@ -75,7 +75,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 
 			victim.TraitsImplementing<Integrity>()
 				.FirstOrDefault(t => !t.IsTraitPaused && !t.IsTraitDisabled)
-                   ?.Regenerate(victim, -Damage);
+				?.Regenerate(victim, -damage);
 		}
 	}
 }
