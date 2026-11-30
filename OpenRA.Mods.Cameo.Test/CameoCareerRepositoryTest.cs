@@ -202,8 +202,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(loaded.Profile.CareerId, Is.EqualTo(careerId));
 			Assert.That(loaded.Profile.Matches.ContainsKey("first"), Is.True);
 			Assert.That(loaded.Profile.Matches.ContainsKey("third"), Is.True);
-			Assert.That(File.ReadAllText(path + ".bak"), Does.Contain("third"), "the backup follows the first save after recovery");
+			Assert.That(File.ReadAllText(path + ".bak"), Does.Not.Contain("third"), "the recovery save leaves the backup as the previous generation");
 			Assert.That(Directory.GetFiles(directory, "cameo-career.yaml.invalid-*"), Is.Empty, "there was no primary to set aside");
+
+			Assert.That(repository.Append("fourth", Match("ordos", "Lost", 4)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(File.ReadAllText(path + ".bak"), Does.Contain("third"), "the next save rotates the backup to the previous primary");
 		}
 
 		[Test]
@@ -254,6 +257,51 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(loaded.CanWrite, Is.False);
 			Assert.That(repository.Append("blocked", Match("ordos", "Lost", 0)), Is.EqualTo(CameoCareerAppendResult.ReadOnly));
 			Assert.That(File.ReadAllText(backupPath), Is.EqualTo(future));
+		}
+
+		[Test]
+		public void MissingPrimaryWithALegacyFileRecoversTheBackupWithoutImportingTheLegacyTotals()
+		{
+			var seed = new CameoCareerRepository(directory);
+			Assert.That(seed.Append("first", Match("atreides", "Won", 1)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(seed.Append("second", Match("ordos", "Lost", 2)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			var careerId = seed.Load().Profile.CareerId;
+
+			var path = Path.Combine(directory, CameoCareerRepository.CareerFileName);
+			File.Delete(path);
+			var legacyPath = Path.Combine(directory, CameoCareerRepository.LegacyFileName);
+			const string legacy = "atreides:\n\tGamesPlayed: 3\n\tGamesWon: 2\n\tGamesLost: 1\n\tUnitsKilled: 14\n";
+			File.WriteAllText(legacyPath, legacy);
+
+			var loaded = new CameoCareerRepository(directory).LoadOrImportLegacy();
+			Assert.That(loaded.Status, Is.EqualTo(CameoCareerLoadStatus.RecoveredFromBackup));
+			Assert.That(loaded.Profile.CareerId, Is.EqualTo(careerId));
+			Assert.That(loaded.Profile.Matches.ContainsKey("first"), Is.True);
+			Assert.That(loaded.Profile.LegacyTotals, Is.Empty, "legacy totals are never imported over a recovered career");
+			Assert.That(File.ReadAllText(legacyPath), Is.EqualTo(legacy));
+			Assert.That(File.Exists(path), Is.False, "the import path writes nothing over a recovered career");
+		}
+
+		[Test]
+		public void PrimaryLockedExclusivelyIsNotMissingAndAppendFailsRetryablyWithoutTouchingIt()
+		{
+			var seed = new CameoCareerRepository(directory);
+			Assert.That(seed.Append("first", Match("atreides", "Won", 1)), Is.EqualTo(CameoCareerAppendResult.Appended));
+			Assert.That(seed.Append("second", Match("ordos", "Lost", 2)), Is.EqualTo(CameoCareerAppendResult.Appended));
+
+			var path = Path.Combine(directory, CameoCareerRepository.CareerFileName);
+			var before = File.ReadAllBytes(path);
+			var repository = new CameoCareerRepository(directory);
+
+			using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+			{
+				Assert.That(repository.Load().Status, Is.Not.EqualTo(CameoCareerLoadStatus.Missing));
+				Assert.That(repository.Append("locked", Match("harkonnen", "Won", 3)),
+					Is.EqualTo(CameoCareerAppendResult.RetryableFailure));
+			}
+
+			Assert.That(File.ReadAllBytes(path), Is.EqualTo(before), "a locked primary is never moved aside or overwritten");
+			Assert.That(Directory.GetFiles(directory, "cameo-career.yaml.invalid-*"), Is.Empty);
 		}
 
 		[Test]

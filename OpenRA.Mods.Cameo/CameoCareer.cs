@@ -322,10 +322,9 @@ namespace OpenRA.Mods.Cameo
 				Serialize(profile).WriteToFile(temporaryPath);
 				if (IsConfirmedAbsent(filePath))
 				{
-					// Recovery save: the backup is the only valid copy until the new primary is in place, so the primary
-					// is installed by one atomic rename and only then is the backup swapped for the same content.
+					// Recovery save: the backup is the only valid copy, so the new primary is installed by one atomic rename.
+					// The backup stays the previous generation and is rotated by the next save's atomic replace.
 					File.Move(temporaryPath, filePath);
-					ReplaceBackupWithPrimary();
 				}
 				else if (PrimaryIsLoadable())
 					File.Replace(temporaryPath, filePath, backupPath, true);
@@ -507,26 +506,6 @@ namespace OpenRA.Mods.Cameo
 			catch (Exception)
 			{
 				return false;
-			}
-		}
-
-		// Brings the backup up to the freshly installed primary with an atomic replace, so the backup is never half-written.
-		// Called only after the primary was installed, so the backup is never replaced while it is the only valid copy.
-		void ReplaceBackupWithPrimary()
-		{
-			if (!File.Exists(backupPath))
-				return;
-
-			var backupTemporary = backupPath + ".tmp-" + Guid.NewGuid().ToString("N");
-			try
-			{
-				File.Copy(filePath, backupTemporary);
-				File.Replace(backupTemporary, backupPath, null);
-			}
-			finally
-			{
-				if (File.Exists(backupTemporary))
-					File.Delete(backupTemporary);
 			}
 		}
 
