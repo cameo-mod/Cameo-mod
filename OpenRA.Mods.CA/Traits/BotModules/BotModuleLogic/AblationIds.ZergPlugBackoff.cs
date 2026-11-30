@@ -11,7 +11,7 @@
 
 namespace OpenRA.Mods.CA.Traits
 {
-	// ZERG-LEARN-01 row. Owner: Code Monkey.
+	// PLUG-LEARN-01 row. Owner: Code Monkey.
 	// Off = the plug retry backoff, the cap and the settle window are the priors (no learned read); on = read through IBotLearnedKnobs.
 	public static partial class AblationIds
 	{

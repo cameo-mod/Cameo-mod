@@ -79,15 +79,14 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void AnAcceptedItemThatLeavesTheQueueIsDoneAndWaitsOneBackoff()
+		public void AnAcceptedItemThatLeavesTheQueueIsDoneAndIsOrderedAgainAtOnce()
 		{
+			// Success carries no backoff: done at tick 50, the plug is ordered again at tick 50.
 			var gate = new PlugOrderGate(Base, Cap, Settle);
 			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
 			gate.Issued(Lair, 0);
 			Assert.That(gate.MayIssue(Lair, 1, pending: true), Is.False);
-			Assert.That(gate.MayIssue(Lair, 50, pending: false), Is.False, "done at tick 50, backoff holds");
-			Assert.That(gate.MayIssue(Lair, 50 + Base - 1, pending: false), Is.False);
-			Assert.That(gate.MayIssue(Lair, 50 + Base, pending: false), Is.True, "allowed after the done backoff");
+			Assert.That(gate.MayIssue(Lair, 50, pending: false), Is.True, "done at tick 50, ordered again at once");
 		}
 
 		[Test]
@@ -108,15 +107,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(gate.MayIssue(Lair, 24, pending: false), Is.False, "refusal judged, backoff 25");
 			Assert.That(gate.MayIssue(Lair, 30, pending: true), Is.False, "late accept observed");
 			Assert.That(gate.MayIssue(Lair, 129, pending: true), Is.False, "still in the queue");
-			Assert.That(gate.MayIssue(Lair, 130, pending: false), Is.False, "left the queue: done, base backoff");
-			Assert.That(gate.MayIssue(Lair, 154, pending: false), Is.False);
-			Assert.That(gate.MayIssue(Lair, 155, pending: false), Is.True);
+			Assert.That(gate.MayIssue(Lair, 130, pending: false), Is.True, "left the queue: done, ordered again at once");
 
 			// The next refusal starts at the first backoff (25), not a doubled one: the late accept reset the count.
-			gate.Issued(Lair, 155);
-			Assert.That(gate.MayIssue(Lair, 179, pending: false), Is.False, "second refusal judged, backoff 25");
-			Assert.That(gate.MayIssue(Lair, 203, pending: false), Is.False);
-			Assert.That(gate.MayIssue(Lair, 204, pending: false), Is.True, "not 179 + 50");
+			gate.Issued(Lair, 130);
+			Assert.That(gate.MayIssue(Lair, 153, pending: false), Is.False, "not judged inside the settle window");
+			Assert.That(gate.MayIssue(Lair, 154, pending: false), Is.False, "second refusal judged at 154, backoff 25");
+			Assert.That(gate.MayIssue(Lair, 178, pending: false), Is.False);
+			Assert.That(gate.MayIssue(Lair, 179, pending: false), Is.True, "not 154 + 50");
 		}
 
 		[Test]
@@ -146,5 +144,35 @@ namespace OpenRA.Mods.Cameo.Test
 			gate.Issued(Lair, 0);
 			Assert.That(gate.MayIssue("zerg_hive", 1, pending: false), Is.True, "another plug is not blocked by lair's order");
 		}
+
+		[Test]
+		public void ASuccessfulOrderIsNotDuplicatedWhileTheNextOneIsOutstanding()
+		{
+			// Done at tick 11 and ordered again at once; the new order is outstanding (not yet seen), so no second one.
+			var gate = new PlugOrderGate(Base, Cap, Settle);
+			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
+			gate.Issued(Lair, 0);
+			Assert.That(gate.MayIssue(Lair, 1, pending: true), Is.False);
+			Assert.That(gate.MayIssue(Lair, 11, pending: false), Is.True, "done at 11, ordered again at once");
+			gate.Issued(Lair, 11);
+			Assert.That(gate.MayIssue(Lair, 12, pending: false), Is.False, "outstanding, not yet seen in a queue");
+			Assert.That(gate.MayIssue(Lair, 13, pending: true), Is.False, "seen and still pending: no second order");
+		}
+
+		[Test]
+		public void ALateAcceptThatLeavesTheQueueIsNotDuplicatedWhileTheNextIsOutstanding()
+		{
+			// Judged refused at 24, late accept at 30, left the queue at 130: ordered again at once, once only.
+			var gate = new PlugOrderGate(Base, Cap, Settle);
+			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
+			gate.Issued(Lair, 0);
+			Assert.That(gate.MayIssue(Lair, 24, pending: false), Is.False);
+			Assert.That(gate.MayIssue(Lair, 30, pending: true), Is.False);
+			Assert.That(gate.MayIssue(Lair, 130, pending: false), Is.True, "left the queue: ordered again at once");
+			gate.Issued(Lair, 130);
+			Assert.That(gate.MayIssue(Lair, 131, pending: false), Is.False, "outstanding, no duplicate");
+			Assert.That(gate.MayIssue(Lair, 132, pending: true), Is.False, "seen and pending: no duplicate");
+		}
+
 	}
 }

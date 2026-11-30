@@ -15,12 +15,12 @@ using OpenRA.Mods.Cameo.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// ZERG-LEARN-01 (design 03): the plug retry backoff, cap and settle window are read from the learned knobs with the Info values
+	// PLUG-LEARN-01 (design 03): the plug retry backoff, cap and settle window are read from the learned knobs with the Info values
 	// as priors, clamped to the safety bounds [24, 1500]. The learned read happens only when the Info switch is on and the row is
 	// not ablated; otherwise, or without a learned value for a knob, the prior is used. The switch and ablation gating live in the
 	// module's Created (short-circuit) and are covered by the static review, not by these pure seams.
 	[TestFixture]
-	public sealed class ZergLearnBackoffTest
+	public sealed class PlugLearnBackoffTest
 	{
 		const string Lair = "zerg_lair";
 
@@ -63,9 +63,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var info = new PlugSpawnerBotModuleCAInfo();
 			var knobs = new FakeKnobs(new Dictionary<string, int>
 			{
-				[PlugSpawnerBotModuleCA.ZergLearnKnobs.Backoff] = 2000, // 25 x 2 = 50
-				[PlugSpawnerBotModuleCA.ZergLearnKnobs.Cap] = 5000, // 1500 x 5 = 7500, clamped to the safety maximum
-				[PlugSpawnerBotModuleCA.ZergLearnKnobs.Settle] = 0, // 24 x 0 = 0, clamped to the safety minimum
+				[PlugSpawnerBotModuleCA.PlugLearnKnobs.Backoff] = 2000, // 25 x 2 = 50
+				[PlugSpawnerBotModuleCA.PlugLearnKnobs.Cap] = 5000, // 1500 x 5 = 7500, clamped to the safety maximum
+				[PlugSpawnerBotModuleCA.PlugLearnKnobs.Settle] = 0, // 24 x 0 = 0, clamped to the safety minimum
 			});
 
 			var (backoff, cap, settle) = PlugSpawnerBotModuleCA.ResolveLearnedTicks(knobs, info);
@@ -78,7 +78,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void AKnobNotInTheSnapshotKeepsItsPrior()
 		{
 			var info = new PlugSpawnerBotModuleCAInfo();
-			var knobs = new FakeKnobs(new Dictionary<string, int> { [PlugSpawnerBotModuleCA.ZergLearnKnobs.Backoff] = 1000 });
+			var knobs = new FakeKnobs(new Dictionary<string, int> { [PlugSpawnerBotModuleCA.PlugLearnKnobs.Backoff] = 1000 });
 
 			var (backoff, cap, settle) = PlugSpawnerBotModuleCA.ResolveLearnedTicks(knobs, info);
 			Assert.That(backoff, Is.EqualTo(25));

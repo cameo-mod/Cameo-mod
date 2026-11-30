@@ -20,7 +20,7 @@ namespace OpenRA.Mods.Cameo.Traits
 	// CanBuild still reports the plug as buildable. A pending-only check then sees an empty queue on the next tick
 	// and orders again, so one refused plug produced one order per bot tick. This gate remembers the last order per
 	// plug type: it issues again only after the order is observed as refused (never queued) with an exponential
-	// backoff, or after an accepted item has left the queue (done or evicted), again after a backoff.
+	// backoff, or after an accepted item has left the queue (done or evicted), again at once (success carries no backoff).
 	//
 	// Pure seam: no World, no Actor, so the state machine is unit-testable.
 	internal sealed class PlugOrderGate
@@ -41,7 +41,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// settleTicks is the window before a silent refusal is judged. The order can reach the queue late under load
 		// (BaseBuilderQueueEvalCA.MaxInFlightTicks = 24 is the repo's in-flight window), so the caller supplies it:
-		// the learned value on the bot path, the Info prior otherwise. Required, no default (ZERG-LEARN-01 design 03 section 4).
+		// the learned value on the bot path, the Info prior otherwise. Required, no default (PLUG-LEARN-01 design 03 section 4).
 		public PlugOrderGate(int backoffTicks, int backoffCapTicks, int settleTicks)
 		{
 			this.backoffTicks = Math.Max(1, backoffTicks);
@@ -50,7 +50,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			this.settleTicks = Math.Max(1, settleTicks);
 		}
 
-		// ZERG-LEARN-01 (design 03 section 3): re-resolved timings. Slots, outstanding orders and refusal counts are kept;
+		// PLUG-LEARN-01 (design 03 section 3): re-resolved timings. Slots, outstanding orders and refusal counts are kept;
 		// the new values apply to the next judgement and to the next backoff. Same safety guards as the constructor.
 		internal void SetTimings(int backoff, int backoffCap, int settle)
 		{
@@ -88,9 +88,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			if (slot.Queued)
 			{
-				// The late-accepted item has left the queue: done, so wait one base backoff.
+				// The late-accepted item has left the queue: done (a success), so it is ordered again at once.
 				slot.Queued = false;
-				slot.NextTick = tick + backoffTicks;
+				slot.NextTick = tick;
 			}
 
 			return tick >= slot.NextTick;
@@ -131,7 +131,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			else
 			{
 				slot.Refusals = 0;
-				slot.NextTick = tick + backoffTicks;
+				// Done (accepted, then left the queue): ordered again at once. No backoff on success.
+				slot.NextTick = tick;
 			}
 		}
 	}
