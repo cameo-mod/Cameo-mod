@@ -17,6 +17,7 @@ using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Dev;
 using OpenRA.Mods.Cameo.Traits.BotModules;
+using Outcome = OpenRA.Mods.CA.Traits.BaseBuilderQueueEvalCA.CrawlOutcome;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -310,20 +311,21 @@ namespace OpenRA.Mods.Cameo.Test
 			BaseBuilderQueueEvalCA.SearchKey(variant, new[] { new CPos(footprintX, 0), new CPos(1, 1) }, providers ?? Providers10, frontierSq, aim ?? Aim, anchor ?? new CPos(10, 10), min, max, flags);
 
 		static bool SameKey(BaseBuilderQueueEvalCA.CrawlSearchKey a, BaseBuilderQueueEvalCA.CrawlSearchKey b) =>
-			a.Fixed.SequenceEqual(b.Fixed) && a.Providers.SequenceEqual(b.Providers);
+			a.Fixed.SequenceEqual(b.Fixed) && a.VariantPart.SequenceEqual(b.VariantPart) && a.Providers.SequenceEqual(b.Providers);
 
+		// One visit as the manager runs it: resolve (provider reach = adjacent 3 + footprint reach 1), search with the cache's state, finish.
 		static CPos? CachedVisit(BaseBuilderQueueEvalCA.CrawlStreamCache cache, string item, BaseBuilderQueueEvalCA.CrawlSearchKey key, IReadOnlyList<CPos> ordered, int partition, Func<CPos, bool> legal,
-			Func<CPos, IEnumerable<CPos>> footprint, int budget, int[] builds, out BaseBuilderQueueEvalCA.CrawlSearchStats stats)
+			Func<CPos, IEnumerable<CPos>> footprint, int budget, int[] builds, out BaseBuilderQueueEvalCA.CrawlSearchStats stats, Func<CPos, bool> dynamicRefusal = null, int providerReach = 4)
 		{
 			stats = new BaseBuilderQueueEvalCA.CrawlSearchStats();
-			stats.CacheHit = cache.Resolve(item, key, () =>
+			stats.CacheHit = cache.Resolve(item, key, providerReach, () =>
 			{
 				builds[0]++;
 				return (ordered, partition);
 			}, out var stream, out var streamPartition, out var start);
 			stats.StartIndex = start;
-			var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, Aim, BaseBuilderQueueEvalCA.FrontierDistanceSq(Frontier, Aim), true, 16, legal, footprint, stats, budget);
-			cache.Finish(stats, found.HasValue);
+			var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, Aim, BaseBuilderQueueEvalCA.FrontierDistanceSq(Frontier, Aim), true, 16, legal, footprint, stats, budget, dynamicRefusal, cache.State);
+			cache.Finish(stats);
 			return found;
 		}
 
@@ -405,96 +407,195 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(body, Does.Contain("(long)cutoffRoot * cutoffRoot"));
 		}
 
-		[Test]
-		public void ExhaustionMeansBothRunsWereWalkedTwiceOnceTheCursorWasResumed()
-		{
-			var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
-			var root = Exts.ISqrt(100) + Exts.ISqrt(16) + 2;
-			var cutoffSq = (long)root * root;
-			var expected = stream.Count(c => (c - Aim).LengthSquared <= cutoffSq);
-			var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
-			var builds = new[] { 0 };
-			var key = Key();
-			var scanned = 0;
-			var visits = 0;
-			var sawConfirm = false;
-			CPos? found;
-			BaseBuilderQueueEvalCA.CrawlSearchStats stats;
-			do
+			static bool AdvancesAtAim(CPos cell) => BaseBuilderQueueEvalCA.AdvancesFrontierSq(Footprint(cell, (0, 0)), 100, Aim);
+
+			// the verdict the caller parks on: the whole stream was walked and every refusal is static
+			[Test]
+			public void ExhaustionIsOneFullWalkOfBothRunsAndIsProvenWhenEveryRefusalIsStatic()
 			{
-				found = CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 10, builds, out stats);
-				scanned += stats.Scanned;
-				visits++;
-				sawConfirm |= stats.Cause == "confirm_pass";
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var root = Exts.ISqrt(100) + Exts.ISqrt(16) + 2;
+				var cutoffSq = (long)root * root;
+				var expected = stream.Count(c => (c - Aim).LengthSquared <= cutoffSq);
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				var key = Key();
+				var scanned = 0;
+				var visits = 0;
+				CPos? found;
+				BaseBuilderQueueEvalCA.CrawlSearchStats stats;
+				do
+				{
+					found = CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 10, builds, out stats);
+					scanned += stats.Scanned;
+					visits++;
+					if (stats.Yielded)
+						Assert.That(stats.Outcome, Is.EqualTo(Outcome.YieldBudget), "nothing was refused dynamically: the only reason to come back is the budget");
+				}
+				while (stats.Yielded);
+
+				Assert.That(found, Is.Null);
+				Assert.That(stats.Outcome, Is.EqualTo(Outcome.ProvenExhausted));
+				Assert.That(scanned, Is.EqualTo(expected), "every cell that can advance was examined once, near run and rest run: no confirming second pass");
+				Assert.That(visits, Is.EqualTo((expected + 9) / 10), "latency = candidates / budget");
+				Assert.That(builds[0], Is.EqualTo(1), "the stream was ordered once for the whole generation");
+				Assert.That(cache.Has, Is.False, "the verdict drops the stream");
+				Assert.That(cache.State.Blocked, Is.Empty);
+				Assert.That(cache.State.Pending, Is.Empty);
+		#if CAMEO_DEV_LOGGING
+				Assert.That(cache.Visits, Is.EqualTo(visits), "the DEV visits-to-exhaustion");
+		#endif
 			}
-			while (stats.Yielded);
 
-			Assert.That(found, Is.Null);
-			Assert.That(sawConfirm, Is.True, "the exhaustion of a resumed pass was not believed");
-			Assert.That(scanned, Is.EqualTo(2 * expected), "every cell that can advance was examined, near run and rest run, in the pass and again in the confirming pass");
-			Assert.That(visits, Is.EqualTo(2 * ((expected + 9) / 10)), "latency = 2 x candidates / budget");
-			Assert.That(builds[0], Is.EqualTo(1), "the stream was ordered once for the whole generation, confirming pass included");
-			Assert.That(cache.Has, Is.False, "the confirmed verdict drops the stream");
-			Assert.That(cache.Confirming, Is.False);
-			Assert.That(stats.Cause, Is.AnyOf("no_legal_cell", "exhausted_after_resume"));
-#if CAMEO_DEV_LOGGING
-			Assert.That(cache.Visits, Is.EqualTo(visits), "the DEV visits-to-exhaustion");
-#endif
-		}
+			[Test]
+			public void AHarvesterThatVacatesARejectedCellLetsALaterVisitFindItAndNothingParksMeanwhile()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var blocked = stream[2];
+				Assert.That(AdvancesAtAim(blocked), Is.True, "a cell that can advance");
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				var key = Key();
+				Func<CPos, bool> dynamicRefusal = c => c == blocked;
 
-		[Test]
-		public void ACellBehindTheCursorThatBecomesLegalBetweenVisitsIsFoundAndNothingParks()
-		{
-			// units, harvesters or another queue's buildings are not in the key: a cell the cursor passed while it was blocked may be free visits later
-			var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
-			var behind = stream[2];
-			var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
-			var builds = new[] { 0 };
-			var key = Key();
+				// visit 1 walks the whole stream: a harvester stands on `blocked` (a refusal that can lift), every other refusal is static (terrain)
+				Assert.That(CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var v1, dynamicRefusal), Is.Null);
+				Assert.That(v1.Outcome, Is.EqualTo(Outcome.TemporarilyBlocked), "no verdict: the target is not parked");
+				Assert.That(v1.Yielded, Is.True);
+				Assert.That(cache.Has, Is.True);
+				Assert.That(cache.State.Blocked, Is.EqualTo(new[] { 2 }));
 
-			// visit 1: everything blocked, the budget runs out after 5 candidates
-			Assert.That(CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v1), Is.Null);
-			Assert.That(v1.Yielded, Is.True);
+				// visit 2: it is still there; only that cell is tested again, not the stream
+				var calls = 0;
+				Assert.That(CachedVisit(cache, "powr", key, stream, partition, c =>
+				{
+					calls++;
+					return false;
+				}, c => Footprint(c, (0, 0)), 1000, builds, out var v2, dynamicRefusal), Is.Null);
+				Assert.That(v2.Outcome, Is.EqualTo(Outcome.TemporarilyBlocked));
+				Assert.That(calls, Is.EqualTo(1));
+				Assert.That(v2.Revalidated, Is.EqualTo(1));
 
-			// the blocker on `behind` leaves. Visit 2 resumes at the cursor and walks the rest of the stream: nothing (the cell is behind it). Not believed: a yield, no park, the cursor back at 0
-			Assert.That(CachedVisit(cache, "powr", key, stream, partition, c => c == behind, c => Footprint(c, (0, 0)), 1000, builds, out var v2), Is.Null);
-			Assert.That(v2.StartIndex, Is.EqualTo(v1.NextIndex));
-			Assert.That(v2.Yielded, Is.True, "an exhaustion from a resumed cursor is a yield, never the verdict that parks the target");
-			Assert.That(v2.Cause, Is.EqualTo("confirm_pass"));
-			Assert.That(cache.Has, Is.True);
-			Assert.That(cache.Confirming, Is.True);
+				// visit 3: the harvester left
+				var found = CachedVisit(cache, "powr", key, stream, partition, c => c == blocked, c => Footprint(c, (0, 0)), 1000, builds, out var v3, dynamicRefusal);
+				Assert.That(found, Is.EqualTo(blocked));
+				Assert.That(v3.Outcome, Is.EqualTo(Outcome.Found));
+				Assert.That(v3.Scanned, Is.EqualTo(1));
+				Assert.That(cache.Has, Is.False);
+				Assert.That(builds[0], Is.EqualTo(1), "the stream was never rebuilt");
+			}
 
-			// visit 3: the confirming pass from 0 finds it
-			var foundBehind = CachedVisit(cache, "powr", key, stream, partition, c => c == behind, c => Footprint(c, (0, 0)), 1000, builds, out var v3);
-			Assert.That(v3.StartIndex, Is.EqualTo(0));
-			Assert.That(foundBehind, Is.EqualTo(behind), "found: no park");
-			Assert.That(v3.Yielded, Is.False);
-			Assert.That(cache.Has, Is.False);
-			Assert.That(builds[0], Is.EqualTo(1), "the stream was not rebuilt");
-		}
+			[Test]
+			public void ARefusalThatStopsBeingDynamicEndsInTheVerdictOnlyThen()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var blocked = stream[2];
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				var key = Key();
+				CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var v1, c => c == blocked);
+				Assert.That(v1.Outcome, Is.EqualTo(Outcome.TemporarilyBlocked));
 
-		[Test]
-		public void OnlyAConfirmingPassThatAlsoComesUpEmptyIsTheVerdictThatParks()
-		{
-			var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
-			var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
-			var builds = new[] { 0 };
-			var key = Key();
-			CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out _);
-			CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var resumed);
-			Assert.That(resumed.Cause, Is.EqualTo("confirm_pass"));
-			Assert.That(CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var confirm), Is.Null);
-			Assert.That(confirm.StartIndex, Is.EqualTo(0));
-			Assert.That(confirm.Yielded, Is.False, "the verdict: the caller parks");
-			Assert.That(cache.Has, Is.False);
-			Assert.That(cache.Confirming, Is.False);
+				// the cell is now refused for a static reason (an own building's footprint changed the terrain test): nothing is left that could still turn legal
+				Assert.That(CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var v2, _ => false), Is.Null);
+				Assert.That(v2.Outcome, Is.EqualTo(Outcome.ProvenExhausted));
+				Assert.That(v2.Yielded, Is.False, "the verdict: the caller may park");
+				Assert.That(cache.Has, Is.False);
+			}
 
-			// a pass that began at 0 and exhausted inside one visit needs no confirmation: nothing was resumed
-			var fresh = new BaseBuilderQueueEvalCA.CrawlStreamCache();
-			Assert.That(CachedVisit(fresh, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var whole), Is.Null);
-			Assert.That(whole.StartIndex, Is.EqualTo(0));
-			Assert.That(whole.Yielded, Is.False);
-		}
+			[Test]
+			public void OnlyCellsThatCanAdvanceAreEverBlockedAndAnObstructionNeverParksTheTarget()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				var key = Key();
+
+				// a parked army on ten cells that can advance; a unit also stands on a cell that cannot (never recorded: it cannot win anyway)
+				var obstructed = stream.Where(AdvancesAtAim).Take(10).ToHashSet();
+				var nonAdvancing = stream.First(c => !AdvancesAtAim(c));
+				obstructed.Add(nonAdvancing);
+				for (var visit = 0; visit < 300; visit++)
+				{
+					var found = CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 128, builds, out var stats, obstructed.Contains);
+					Assert.That(found, Is.Null);
+					Assert.That(stats.Outcome, Is.Not.EqualTo(Outcome.ProvenExhausted), "visit " + visit + ": a temporary obstruction is never a verdict, so nothing is parked for 3000 ticks");
+					Assert.That(stats.Yielded, Is.True);
+				}
+
+				Assert.That(cache.Has, Is.True);
+				Assert.That(builds[0], Is.EqualTo(1));
+				Assert.That(cache.State.Blocked.Count, Is.EqualTo(10), "ten cells blocked, the non-advancing one never");
+				Assert.That(cache.State.Blocked.All(i => AdvancesAtAim(stream[i])), Is.True);
+
+				// one cell frees up
+				var free = stream[cache.State.Blocked.First()];
+				Assert.That(CachedVisit(cache, "powr", key, stream, partition, c => c == free, c => Footprint(c, (0, 0)), 128, builds, out var last, obstructed.Contains), Is.EqualTo(free));
+				Assert.That(last.Outcome, Is.EqualTo(Outcome.Found));
+			}
+
+			[Test]
+			public void MoreBlockedCellsThanTheStateHoldsCannotBeProvenSoThePassRestartsAndNeverParks()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				Assert.That(stream.Count(AdvancesAtAim), Is.GreaterThan(BaseBuilderQueueEvalCA.CrawlSearchState.BlockedCap), "the fixture overflows the cap");
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				var key = Key();
+				var sawOverflow = false;
+				for (var visit = 0; visit < 200; visit++)
+				{
+					Assert.That(CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 128, builds, out var stats, _ => true), Is.Null);
+					Assert.That(stats.Outcome, Is.Not.EqualTo(Outcome.ProvenExhausted), "visit " + visit);
+					Assert.That(cache.State.Blocked.Count, Is.LessThanOrEqualTo(BaseBuilderQueueEvalCA.CrawlSearchState.BlockedCap));
+					sawOverflow |= stats.Cause == "blocked_overflow";
+				}
+
+				Assert.That(sawOverflow, Is.True, "an overflowed pass is reset, not believed");
+				Assert.That(cache.Has, Is.True);
+			}
+
+			[Test]
+			public void AStaticRefusalBehindTheCursorIsNeverRetriedSoTheResumedExhaustionIsProvenAndParks()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				var key = Key();
+				CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v1);
+				Assert.That(v1.Outcome, Is.EqualTo(Outcome.YieldBudget));
+
+				Assert.That(CachedVisit(cache, "powr", key, stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var v2), Is.Null);
+				Assert.That(v2.StartIndex, Is.EqualTo(v1.NextIndex));
+				Assert.That(v2.Outcome, Is.EqualTo(Outcome.ProvenExhausted), "the resumed walk found only static refusals: proven, no second pass");
+				Assert.That(v2.Cause, Is.EqualTo("exhausted_after_resume"));
+				Assert.That(v2.Yielded, Is.False);
+				Assert.That(cache.Has, Is.False);
+
+				// the frontier already stands on the aim: for good
+				var atAim = new BaseBuilderQueueEvalCA.CrawlSearchStats();
+				Assert.That(BaseBuilderQueueEvalCA.AdvanceSearch(stream, partition, Aim, 0, true, 16, _ => true, c => Footprint(c, (0, 0)), atAim), Is.Null);
+				Assert.That(atAim.Outcome, Is.EqualTo(Outcome.ProvenExhausted));
+			}
+
+			[Test]
+			public void ASpentBudgetIsAYieldAndNeverTheVerdictThatParks()
+			{
+				var cells = Enumerable.Range(0, 300).Select(i => new CPos(i, 3)).ToList();
+				var start = 0;
+				var outcomes = new List<Outcome>();
+				BaseBuilderQueueEvalCA.CrawlSearchStats stats;
+				do
+				{
+					stats = new BaseBuilderQueueEvalCA.CrawlSearchStats { StartIndex = start };
+					Assert.That(BaseBuilderQueueEvalCA.AdvanceSearch(cells, 0, Aim, 100, false, 16, _ => false, _ => new[] { new CPos(19, 10) }, stats), Is.Null);
+					outcomes.Add(stats.Outcome);
+					start = stats.NextIndex;
+				}
+				while (stats.Yielded);
+
+				Assert.That(outcomes, Is.EqualTo(new[] { Outcome.YieldBudget, Outcome.YieldBudget, Outcome.ProvenExhausted }), "128 + 128 + the rest: only the last visit may park");
+			}
 
 		[Test]
 		public void TheSearchKeyChangesWithEveryInputAndIgnoresTheOrderOfTheTileLists()
@@ -573,12 +674,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(v4.StartIndex, Is.EqualTo(0), "never skips across a changed key");
 			Assert.That(foundAgain, Is.EqualTo(first));
 
-			// the same holds for a moved provider (equal count), another frontier distance, a removed provider and another item
+			// the same holds for another frontier distance, another footprint, another aim and another item (provider tiles are events, see the provider tests)
 			var changes = new[]
 			{
-				(Key(providers: new[] { new CPos(12, 10), new CPos(11, 10) }), "powr"),
 				(Key(frontierSq: 81), "powr"),
-				(Key(providers: new[] { new CPos(10, 10) }), "powr"),
+				(Key(footprintX: 2), "powr"),
+				(Key(aim: new CPos(21, 10)), "powr"),
 				(Key(), "barr"),
 			};
 			foreach (var changed in changes)
@@ -591,40 +692,309 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 		}
 
-		[Test]
-		public void AnAddedProviderTileKeepsTheCursorSoAnAllyBuildingCannotKeepResettingTheSearch()
-		{
-			var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
-			var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
-			var builds = new[] { 0 };
-			CachedVisit(cache, "powr", Key(), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v1);
-			Assert.That(v1.Yielded, Is.True);
-
-			// an ally places a building every visit: the provider set only grows, the stream and the cursor are kept and the search keeps advancing
-			var grown = new List<CPos>(Providers10);
-			var start = v1.NextIndex;
-			for (var visit = 0; visit < 4; visit++)
+			[Test]
+			public void AnAlliedBuildingThatCannotReachAnyExaminedCellRestartsNothing()
 			{
-				grown.Add(new CPos(12 + visit, 10));
-				CachedVisit(cache, "powr", Key(providers: grown.ToArray()), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var vn);
-				Assert.That(vn.CacheHit, Is.True, "visit " + visit);
-				Assert.That(vn.StartIndex, Is.EqualTo(start), "the cursor is kept over an added provider tile");
-				start = vn.NextIndex;
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				CachedVisit(cache, "powr", Key(), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v1);
+				Assert.That(v1.Outcome, Is.EqualTo(Outcome.YieldBudget));
+
+				// an ally's tile far from every candidate: an event, nothing within reach of an examined cell, the generation and the cursor stay
+				var far = new CPos(60, 60);
+				CachedVisit(cache, "powr", Key(providers: Providers10.Append(far).ToArray()), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v2);
+				Assert.That(v2.CacheHit, Is.True);
+				Assert.That(v2.StartIndex, Is.EqualTo(v1.NextIndex));
+				Assert.That(v2.Revalidated, Is.EqualTo(0));
+				Assert.That(builds[0], Is.EqualTo(1));
+
+				// and it is gone again: still the same generation
+				CachedVisit(cache, "powr", Key(), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v3);
+				Assert.That(v3.CacheHit, Is.True);
+				Assert.That(v3.StartIndex, Is.EqualTo(v2.NextIndex));
+				Assert.That(builds[0], Is.EqualTo(1));
 			}
 
-			Assert.That(builds[0], Is.EqualTo(1), "never rebuilt");
-			Assert.That(start, Is.GreaterThan(v1.NextIndex + 15), "progress: the search was not reset to the same first candidates");
+			[Test]
+			public void AnAlliedProviderTileThatLegalisesAnEarlierCellIsFoundWithoutRestartingTheSearch()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				CachedVisit(cache, "powr", Key(), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var v1);
+				Assert.That(v1.NextIndex, Is.EqualTo(5));
 
-			// a provider tile that is gone (destroyed), or moved, is not an addition: a new generation
-			CachedVisit(cache, "powr", Key(providers: grown.Skip(1).ToArray()), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out var removed);
-			Assert.That(removed.CacheHit, Is.False);
-			Assert.That(removed.StartIndex, Is.EqualTo(0));
+				// the ally's new building leaves a provider tile on a cell the cursor already passed; the engine now accepts that cell (adjacency was the refusal, which is static: only the event can lift it)
+				var early = stream[1];
+				Assert.That(AdvancesAtAim(early), Is.True);
+				var found = CachedVisit(cache, "powr", Key(providers: Providers10.Append(early).ToArray()), stream, partition, c => c == early, c => Footprint(c, (0, 0)), 5, builds, out var v2);
+				Assert.That(found, Is.EqualTo(early));
+				Assert.That(v2.StartIndex, Is.EqualTo(v1.NextIndex), "the cursor was kept");
+				Assert.That(v2.Revalidated, Is.GreaterThan(0));
+				Assert.That(builds[0], Is.EqualTo(1));
+				Assert.That(cache.Has, Is.False);
+			}
 
-			Assert.That(BaseBuilderQueueEvalCA.CrawlStreamCache.OnlyGrew(new[] { new CPos(1, 1) }, new[] { new CPos(1, 1), new CPos(2, 2) }), Is.True);
-			Assert.That(BaseBuilderQueueEvalCA.CrawlStreamCache.OnlyGrew(new[] { new CPos(1, 1), new CPos(3, 3) }, new[] { new CPos(1, 1), new CPos(2, 2) }), Is.False);
-			Assert.That(BaseBuilderQueueEvalCA.CrawlStreamCache.OnlyGrew(Array.Empty<CPos>(), new[] { new CPos(2, 2) }), Is.True, "from nothing to something is a growth");
-			Assert.That(BaseBuilderQueueEvalCA.CrawlStreamCache.OnlyGrew(new[] { new CPos(1, 1) }, Array.Empty<CPos>()), Is.False);
-		}
+			[Test]
+			public void AnAllyThatKeepsBuildingNeitherRestartsNorStarvesTheSearch()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				var providers = new List<CPos>(Providers10);
+				var starts = new List<int>();
+				var visits = 0;
+				CPos? found;
+				BaseBuilderQueueEvalCA.CrawlSearchStats stats;
+				do
+				{
+					// a new allied tile every visit for 40 visits, each inside the already examined near run
+					if (visits < 40)
+					{
+						var tile = new CPos(7 + visits % 7, 7 + visits / 7 % 7);
+						if (!providers.Contains(tile))
+							providers.Add(tile);
+					}
+
+					found = CachedVisit(cache, "powr", Key(providers: providers.ToArray()), stream, partition, _ => false, c => Footprint(c, (0, 0)), 10, builds, out stats);
+					starts.Add(stats.StartIndex);
+					visits++;
+				}
+				while (stats.Yielded && visits < 600);
+
+				Assert.That(found, Is.Null);
+				Assert.That(stats.Outcome, Is.EqualTo(Outcome.ProvenExhausted), "the search finishes: revalidation spends at most half the budget while the walk is unfinished");
+				Assert.That(visits, Is.LessThan(400));
+				Assert.That(builds[0], Is.EqualTo(1), "one generation for the whole time");
+				Assert.That(starts, Is.Ordered, "the cursor only moves forward");
+			}
+
+			[Test]
+			public void ARemovedProviderTileDropsTheBlockedCellsNothingServesAnyMore()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var blocked = stream[0];
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				CachedVisit(cache, "powr", Key(), stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var v1, c => c == blocked);
+				Assert.That(v1.Outcome, Is.EqualTo(Outcome.TemporarilyBlocked));
+
+				// the base next to it is destroyed: the only provider tile left is far from the cell, which can no longer pass the adjacency rule
+				Assert.That(CachedVisit(cache, "powr", Key(providers: new[] { new CPos(0, 0) }), stream, partition, _ => false, c => Footprint(c, (0, 0)), 1000, builds, out var v2, c => c == blocked), Is.Null);
+				Assert.That(v2.CacheHit, Is.True, "a removed tile is an event, not a new generation");
+				Assert.That(v2.Revalidated, Is.EqualTo(0), "the cell was dropped, not tested");
+				Assert.That(v2.Outcome, Is.EqualTo(Outcome.ProvenExhausted));
+			}
+
+			// One visit as the manager runs it: the variant is DRAWN every visit, a live generation pins its own (TryPinVariant), only a new generation takes the draw.
+			static CPos? PinnedVisit(BaseBuilderQueueEvalCA.CrawlStreamCache cache, IReadOnlyList<CPos> stream, int partition, int draw, Func<CPos, bool> legal, int budget, int[] builds, bool pin,
+				out BaseBuilderQueueEvalCA.CrawlSearchStats stats, out int usedVariant)
+			{
+				var key = Key(variant: draw, footprintX: draw);
+				usedVariant = draw;
+				if (pin && cache.TryPinVariant("powr", key, out var pinned) && pinned != draw)
+				{
+					usedVariant = pinned;
+					key = Key(variant: pinned, footprintX: pinned);
+				}
+
+				return CachedVisit(cache, "powr", key, stream, partition, legal, c => Footprint(c, (0, 0)), budget, builds, out stats);
+			}
+
+			[Test]
+			public void AlternatingVariantDrawsStillReachALateSiteBecauseTheGenerationPinsItsVariant()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var late = stream[partition + 20]; // a legal, advancing cell in the rest run, several 5-candidate visits in
+				Assert.That(AdvancesAtAim(late), Is.True);
+				var draws = new[] { 0, 1, 0, 1, 1, 0, 1, 0, 0, 1 };
+
+				// without the pin every visit whose draw differs from the last restarts at the first candidates: the starvation Terra named
+				var unpinnedCache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var unpinnedBuilds = new[] { 0 };
+				CPos? unpinnedFound = null;
+				for (var visit = 0; visit < 30; visit++)
+				{
+					unpinnedFound = PinnedVisit(unpinnedCache, stream, partition, visit % 2, c => c == late, 5, unpinnedBuilds, false, out var u, out _) ?? unpinnedFound;
+					Assert.That(u.StartIndex, Is.EqualTo(0), "alternating draws restart the scan at the first candidates (visit " + visit + ")");
+				}
+
+				Assert.That(unpinnedFound, Is.Null, "never reaches the late site");
+
+				// with the pin the generation keeps its variant, the cursor only moves forward and the late site is reached
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				var starts = new List<int>();
+				var used = new List<int>();
+				CPos? found = null;
+				for (var visit = 0; visit < 30 && found == null; visit++)
+				{
+					found = PinnedVisit(cache, stream, partition, draws[visit % draws.Length], c => c == late, 5, builds, true, out var stats, out var variant);
+					starts.Add(stats.StartIndex);
+					used.Add(variant);
+				}
+
+				Assert.That(found, Is.EqualTo(late));
+				Assert.That(builds[0], Is.EqualTo(1), "one generation, the stream ordered once");
+				Assert.That(starts, Is.Ordered, "the cursor only moves forward");
+				Assert.That(starts.Last(), Is.GreaterThan(partition), "it walked into the rest run");
+				Assert.That(used.Distinct().Count(), Is.EqualTo(1), "the whole generation used ONE variant, whatever was drawn");
+				Assert.That(used[0], Is.EqualTo(draws[0]), "the first draw started the generation");
+				Assert.That(cache.Has, Is.False, "found: the generation ends");
+
+				// the next generation takes a fresh draw again
+				PinnedVisit(cache, stream, partition, 1, _ => false, 5, builds, true, out _, out var next);
+				Assert.That(next, Is.EqualTo(1), "nothing live: the draw is taken");
+			}
+
+			[Test]
+			public void AlternatingVariantDrawsStillReachTheProvenVerdict()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				var visits = 0;
+				CPos? found;
+				BaseBuilderQueueEvalCA.CrawlSearchStats stats;
+				do
+				{
+					found = PinnedVisit(cache, stream, partition, visits % 2, _ => false, 5, builds, true, out stats, out _);
+					visits++;
+				}
+				while (stats.Yielded && visits < 400);
+
+				Assert.That(found, Is.Null);
+				Assert.That(stats.Outcome, Is.EqualTo(Outcome.ProvenExhausted), "the verdict is reached: the target may park");
+				Assert.That(visits, Is.LessThan(400));
+				Assert.That(builds[0], Is.EqualTo(1));
+			}
+
+			[Test]
+			public void AnotherChangedInputEndsThePinSoTheNewGenerationTakesTheFreshDraw()
+			{
+				var stream = BaseBuilderQueueEvalCA.PartitionNearFirst(Grid(), NearTen(), out var partition);
+				var cache = new BaseBuilderQueueEvalCA.CrawlStreamCache();
+				var builds = new[] { 0 };
+				CachedVisit(cache, "powr", Key(variant: 0, footprintX: 0), stream, partition, _ => false, c => Footprint(c, (0, 0)), 5, builds, out _);
+
+				Assert.That(cache.TryPinVariant("powr", Key(variant: 1, footprintX: 1), out var pinned), Is.True);
+				Assert.That(pinned, Is.EqualTo(0));
+				Assert.That(cache.TryPinVariant("powr", Key(variant: 1, footprintX: 1, aim: new CPos(21, 10)), out var other), Is.False, "another aim: not this generation");
+				Assert.That(other, Is.EqualTo(1), "the fresh draw");
+				Assert.That(cache.TryPinVariant("powr", Key(variant: 1, footprintX: 1, frontierSq: 81), out _), Is.False, "another frontier distance");
+				Assert.That(cache.TryPinVariant("barr", Key(variant: 1, footprintX: 1), out _), Is.False, "another item");
+				Assert.That(cache.TryPinVariant("powr", Key(variant: 1, footprintX: 1, providers: new[] { new CPos(10, 10), new CPos(11, 10), new CPos(12, 10) }), out var grown), Is.True, "an added provider tile keeps the generation");
+				Assert.That(grown, Is.EqualTo(0));
+				Assert.That(cache.TryPinVariant("powr", Key(variant: 1, footprintX: 1, providers: new[] { new CPos(10, 10) }), out var shrunk), Is.True, "so does a removed one: provider tiles are events, not identity");
+				Assert.That(shrunk, Is.EqualTo(0));
+
+				// the manager keeps drawing every visit (the RNG stream is unchanged) and pins only after the draw
+				var manager = Source(Dir + "BaseBuilderQueueManagerCA.cs");
+				var draw = manager.IndexOf("actorVariant = BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(buildingVariantInfo.Actors.Length + 1);", StringComparison.Ordinal);
+				var pin = manager.IndexOf("crawlStream.TryPinVariant(actorType, inputs.Key, out var pinnedVariant) && pinnedVariant != actorVariant", StringComparison.Ordinal);
+				Assert.That(draw, Is.GreaterThan(0));
+				Assert.That(pin, Is.GreaterThan(draw), "the draw happens first and its result is replaced by the pin");
+				Assert.That(manager, Does.Contain("buildingVariantInfo?.Actors != null && crawlStream.TryPinVariant("), "only a building with variants is re-resolved");
+			}
+
+			[Test]
+			public void TheCutoffNeverExcludesACellThatCanAdvanceAndSurvivesTheLargestInts()
+			{
+				// boundary inclusion: over random frontiers, aims and footprints every cell that can advance lies inside the integer cutoff (the exact bound is F + R, the floor roots plus 2 over-include it)
+				var rng = new Random(2013);
+				for (var round = 0; round < 300; round++)
+				{
+					var aim = new CPos(rng.Next(5, 35), rng.Next(5, 35));
+					var frontier = new[] { new CPos(rng.Next(0, 40), rng.Next(0, 40)) };
+					var offsets = new List<(int X, int Y)> { (0, 0) };
+					for (var k = rng.Next(0, 4); k > 0; k--)
+						offsets.Add((rng.Next(-4, 5), rng.Next(-4, 5)));
+
+					var offsetArray = offsets.ToArray();
+					var frontierSq = BaseBuilderQueueEvalCA.FrontierDistanceSq(frontier, aim);
+					var reachSq = offsetArray.Max(o => o.X * o.X + o.Y * o.Y);
+					var root = Exts.ISqrt(frontierSq) + Exts.ISqrt(reachSq) + 2;
+					var cutoffSq = (long)root * root;
+					for (var x = -5; x < 46; x++)
+						for (var y = -5; y < 46; y++)
+						{
+							var cell = new CPos(x, y);
+							if (BaseBuilderQueueEvalCA.AdvancesFrontierSq(Footprint(cell, offsetArray), frontierSq, aim))
+								Assert.That((cell - aim).LengthSquared, Is.LessThanOrEqualTo(cutoffSq), $"round {round}: {cell} can advance but lies outside the cutoff");
+						}
+				}
+
+				// no overflow: a frontier of 2e9 and a reach of 2e9 (the roots add up to 89444, whose square needs a long); the far cell is still found, nothing throws
+				var far = new CPos(40000, 0);
+				var stats = new BaseBuilderQueueEvalCA.CrawlSearchStats();
+				Assert.That(BaseBuilderQueueEvalCA.AdvanceSearch(new[] { far }, 0, new CPos(0, 0), 2_000_000_000, true, 2_000_000_000, _ => true, c => Footprint(c, (0, 0)), stats), Is.EqualTo(far));
+				Assert.That(stats.Outcome, Is.EqualTo(Outcome.Found));
+
+				// no frontier evidence: no cutoff at all
+				Assert.That(BaseBuilderQueueEvalCA.AdvanceSearch(new[] { far }, 0, new CPos(0, 0), int.MaxValue, true, int.MaxValue, _ => true, c => Footprint(c, (0, 0)), new BaseBuilderQueueEvalCA.CrawlSearchStats()), Is.EqualTo(far));
+			}
+
+			[Test]
+			public void TheWatchdogAndTheBaseCellFallbackNeverTouchTheCrawlState()
+			{
+				// the READY watchdog places the building at a base cell: that is NOT crawl progress. It neither drops the stream, nor resets the cursor, nor parks the target.
+				var manager = Source(Dir + "BaseBuilderQueueManagerCA.cs");
+				var hold = manager.IndexOf("// BASE-06: after the watchdog ticks the READY building is placed at a base cell", StringComparison.Ordinal);
+				Assert.That(hold, Is.GreaterThan(0));
+				var holdEnd = manager.IndexOf("type = BuildingType.Building;", hold, StringComparison.Ordinal);
+				Assert.That(holdEnd, Is.GreaterThan(hold));
+				Assert.That(manager.Substring(hold, holdEnd - hold), Does.Not.Contain("crawlStream").And.Not.Contain("CrawlLinkNoAdvance").And.Not.Contain("crawlSearchYield"));
+
+				var yieldHold = manager.IndexOf("if (crawlSearchYield)\n", StringComparison.Ordinal);
+				var yieldEnd = manager.IndexOf("// REFSCAN F2 (sec 3.4)", yieldHold, StringComparison.Ordinal);
+				Assert.That(yieldHold, Is.GreaterThan(0));
+				Assert.That(yieldEnd, Is.GreaterThan(yieldHold));
+				var watchdogBlock = manager.Substring(yieldHold, yieldEnd - yieldHold);
+				Assert.That(watchdogBlock, Does.Contain("type = BuildingType.Building;"));
+				Assert.That(watchdogBlock, Does.Not.Contain("crawlStream").And.Not.Contain("CrawlLinkNoAdvance"), "the watchdog placement leaves the cached stream, the cursor and the park state alone");
+
+				// the plain Building placement the watchdog re-chooses with never reads the crawl search
+				var building = manager.IndexOf("case BuildingType.Building:", manager.IndexOf("case BuildingType.BaseCrawl:", StringComparison.Ordinal), StringComparison.Ordinal);
+				var buildingEnd = manager.IndexOf("// Can't find a build location", building, StringComparison.Ordinal);
+				Assert.That(manager.Substring(building, buildingEnd - building), Does.Not.Contain("crawlStream").And.Not.Contain("CrawlLinkNoAdvance"));
+			}
+
+			[Test]
+			public void SwitchOffIsTheMasterPathAndAReleaseBuildCarriesNoDevCounters()
+			{
+				var manager = Source(Dir + "BaseBuilderQueueManagerCA.cs");
+
+				// row off: no stats object, so findPos takes the plain loop that never touches the stream cache, the refusal classification or the counters
+				Assert.That(manager, Does.Contain("else if (advanceFrontier != null && advanceStats != null)"));
+				var elseIf = manager.IndexOf("else if (advanceFrontier != null && advanceStats != null)", StringComparison.Ordinal);
+				var plain = manager.IndexOf("foreach (var cell in cells)\n\t\t\t\t{\n\t\t\t\t\tif (!BaseBuilderQueueEvalCA.PlacementCellAdmitted(", elseIf, StringComparison.Ordinal);
+				var plainEnd = manager.IndexOf("return (cell, center, actorVariant);", plain, StringComparison.Ordinal);
+				Assert.That(plain, Is.GreaterThan(elseIf));
+				Assert.That(plainEnd, Is.GreaterThan(plain));
+				Assert.That(manager.Substring(plain, plainEnd - plain), Does.Not.Contain("crawlStream").And.Not.Contain("refusedBy").And.Not.Contain("Missed(").And.Not.Contain("advanceStats"));
+				Assert.That(manager, Does.Contain("var searchStats = advanceSearch\n"));
+				Assert.That(manager, Does.Contain("? new BaseBuilderQueueEvalCA.CrawlSearchStats()\n"));
+
+				// every counter lives in a DEV-logging block: an official release has none of them
+				var eval = Source(Dir + "BaseBuilderQueueEvalCA.cs");
+				foreach (var field in new[] { "public int Generation;", "public int Visits;", "public long OrderingUs;", "public long ElapsedUs;", "public long SortUs;", "public long PartitionUs;",
+					"public long GenerationUs;", "public long KeyCompareUs;", "public long LegalityUs;", "public long RevalidationUs;", "public int Generation { get; private set; }", "public int Visits { get; private set; }",
+					"public long KeyCompareUs { get; private set; }", "public long GenerationUs { get; private set; }" })
+					AssertInDevBlock(eval, field);
+
+				foreach (var use in new[] { "advanceStats.SortUs = ", "advanceStats.PartitionUs = ", "advanceStats.KeyCompareUs = ", "advanceStats.GenerationUs = ", "advanceStats.Generation = ", "advanceStats.Visits = ", "advanceStats.OrderingUs = ",
+					"static string CrawlSearchLine(" })
+					AssertInDevBlock(manager, use);
+
+		#if !CAMEO_DEV_LOGGING
+				foreach (var name in new[] { "Generation", "Visits", "OrderingUs", "ElapsedUs", "SortUs", "PartitionUs", "GenerationUs", "KeyCompareUs", "LegalityUs", "RevalidationUs" })
+					Assert.That(typeof(BaseBuilderQueueEvalCA.CrawlSearchStats).GetField(name), Is.Null, "stats." + name + " exists only in a DEV build");
+
+				foreach (var name in new[] { "Generation", "Visits", "KeyCompareUs", "GenerationUs" })
+					Assert.That(typeof(BaseBuilderQueueEvalCA.CrawlStreamCache).GetProperty(name), Is.Null, "cache." + name + " exists only in a DEV build");
+		#endif
+			}
 
 		[Test]
 		public void ThePrecomputedAdvanceTestIsTheOriginalOne()
@@ -659,7 +1029,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(manager, Does.Contain("var advanceSearch = advanceOnly && frontierTiles.Count > 0 && crawlLaw.CrawlAdvanceSearch;"));
 			Assert.That(manager, Does.Contain("advanceFrontier: frontierTiles, advanceStats: searchStats)"), "the predicate goes INTO the candidate search");
 			Assert.That(manager, Does.Contain("if (!actorInfo.HasTraitInfo<GivesBuildableAreaInfo>())"), "evaluated on the resolved variant (actorInfo is reassigned for a variant above)");
-			Assert.That(manager, Does.Contain("bi.Tiles(cell), advanceStats);"), "the footprint of the resolved variant");
+			Assert.That(manager, Does.Contain("cell => bi.Tiles(cell), advanceStats, BaseBuilderQueueEvalCA.CrawlSearchBudget,"), "the footprint of the resolved variant");
 			Assert.That(manager, Does.Contain("advanceOnly && frontierTiles.Count > 0 ? 0 : baseBuilder.Info.MinBaseRadius, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: crawlLaw != null);"), "row off = the old call, unchanged");
 
 			// the park fires only when the search found nothing: the same no-advance branch, which the search now reaches only when no legal cell advances
@@ -678,11 +1048,14 @@ namespace OpenRA.Mods.Cameo.Test
 			// successor 2 (Terra FIX on 480ea102): the cursor and the sorted, partitioned stream live in one per-generation cache keyed by the FULL search inputs; the near-base cells are a priority run, never a filter
 			Assert.That(manager, Does.Contain("readonly BaseBuilderQueueEvalCA.CrawlStreamCache crawlStream = new();"));
 			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.SearchKey(actorVariant, bi.Tiles(origin), providers, frontierSq, target, center, minRange, maxRange,"));
-			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.ProvidersInRange(OwnBuildableAreaTiles(true), center, maxRange + requiresArea.Adjacent + reach)"), "only the providers that can matter");
+			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.ProvidersInRange(OwnBuildableAreaTiles(true), center, maxRange + area.Adjacent + reach)"), "only the providers that can matter");
 			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.NearBaseCells(providers, requiresArea.Adjacent + reach, crawlStream.NearBuffer)"), "the near-base expansion over those only, into a reused buffer");
 			Assert.That(manager, Does.Contain("crawlStream.Resolve(actorType, searchKey,"));
 			Assert.That(manager, Does.Contain("BaseBuilderQueueEvalCA.PartitionNearFirst(ordered, near, out var firstRun, crawlStream.StreamBuffer)"));
-			Assert.That(manager, Does.Contain("crawlStream.Finish(advanceStats, found.HasValue);"), "an exhaustion from a resumed cursor becomes a confirming pass, not a park");
+			Assert.That(manager, Does.Contain("crawlStream.Finish(advanceStats);"), "only a cell or the proven exhaustion drops the stream; every other outcome keeps it");
+			Assert.That(manager, Does.Contain("crawlStream.State);"), "the cache owns the blocked and pending lists");
+			Assert.That(manager, Does.Contain("cell => refusedBy == 3 || (refusedBy == 1 && StaticallyPlaceable(cell, bi)),"), "only a refusal that can lift with no change of the key is dynamic");
+			Assert.That(manager, Does.Contain("requiresArea != null ? requiresArea.Adjacent + reach : -1,"), "the provider reach of the resolved variant");
 			AssertInDevBlock(manager, "advanceStats.Generation = crawlStream.Generation;");
 			AssertInDevBlock(manager, "advanceStats.Visits = crawlStream.Visits;");
 			var evalSource = Source(Dir + "BaseBuilderQueueEvalCA.cs");
@@ -693,7 +1066,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// DEV-only lines: the rejection cause and the engine acceptance
 			AssertInDevBlock(manager, "CrawlSearchLine(searchStats)");
-			AssertInDevBlock(manager, "CRAWL-SEARCH yield");
+			AssertInDevBlock(manager, "CRAWL-SEARCH {searchStats.Outcome}");
 			AssertInDevBlock(manager, "var orderingStart = System.Diagnostics.Stopwatch.GetTimestamp();");
 			AssertInDevBlock(manager, "CRAWL-ACCEPT");
 			AssertInDevBlock(manager, "CRAWL-REFUSED");

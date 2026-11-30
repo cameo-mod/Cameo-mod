@@ -3694,10 +3694,13 @@ namespace OpenRA.Mods.CA.Traits
 				// past a legal cell that does not advance. The same four admission tests as the plain loop below, counted per cause for the DEV line.
 				advanceStats.Variant = actorVariant;
 
-				// "ok || Missed(ref counter)": the test's own answer, and a refusal is counted.
-				static bool Missed(ref int counter)
+				// "ok || Missed(ref counter, by)": the test's own answer, and a refusal is counted and remembered (1 = the engine placement test, 2 = adjacency, 3 = the gap buffer).
+				var refusedBy = 0;
+
+				bool Missed(ref int counter, int by)
 				{
 					counter++;
+					refusedBy = by;
 					return false;
 				}
 
@@ -3738,6 +3741,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (!actorInfo.HasTraitInfo<GivesBuildableAreaInfo>())
 				{
 					advanceStats.Cause = "no_buildable_area";
+					advanceStats.Outcome = BaseBuilderQueueEvalCA.CrawlOutcome.ProvenExhausted;
 					return (null, center, 0);
 				}
 
@@ -3749,16 +3753,27 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 				var orderingStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
-				advanceStats.CacheHit = crawlStream.Resolve(actorType, searchKey,
+				advanceStats.CacheHit = crawlStream.Resolve(actorType, searchKey, requiresArea != null ? requiresArea.Adjacent + reach : -1,
 					() =>
 					{
+						// AddRange pays the annulus' lazy sort (DEV: split from the partition)
+						#if CAMEO_DEV_LOGGING
+						var sortStart = System.Diagnostics.Stopwatch.GetTimestamp();
+						#endif
 						var ordered = crawlStream.OrderedBuffer;
 						ordered.Clear();
 						ordered.AddRange(cells);
+						#if CAMEO_DEV_LOGGING
+						advanceStats.SortUs = (System.Diagnostics.Stopwatch.GetTimestamp() - sortStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+						var partitionStart = System.Diagnostics.Stopwatch.GetTimestamp();
+						#endif
 						if (requiresArea != null)
 						{
 							var near = BaseBuilderQueueEvalCA.NearBaseCells(providers, requiresArea.Adjacent + reach, crawlStream.NearBuffer);
 							var partitioned = BaseBuilderQueueEvalCA.PartitionNearFirst(ordered, near, out var firstRun, crawlStream.StreamBuffer);
+						#if CAMEO_DEV_LOGGING
+							advanceStats.PartitionUs = (System.Diagnostics.Stopwatch.GetTimestamp() - partitionStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+						#endif
 							return (partitioned, firstRun);
 						}
 
@@ -3769,6 +3784,8 @@ namespace OpenRA.Mods.CA.Traits
 				advanceStats.OrderingUs = advanceStats.CacheHit ? 0 : (System.Diagnostics.Stopwatch.GetTimestamp() - orderingStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 				advanceStats.Generation = crawlStream.Generation;
 				advanceStats.Visits = crawlStream.Visits;
+				advanceStats.KeyCompareUs = crawlStream.KeyCompareUs;
+				advanceStats.GenerationUs = crawlStream.GenerationUs;
 #endif
 				advanceStats.StartIndex = streamStart;
 				advanceStats.StreamCells = stream.Count;
@@ -3776,16 +3793,23 @@ namespace OpenRA.Mods.CA.Traits
 
 				var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, target, frontierSq,
 					sorted, reachSq,
-					cell => BaseBuilderQueueEvalCA.PlacementCellAdmitted(
-						() => world.CanPlaceBuilding(cell, actorInfo, bi, null) || Missed(ref advanceStats.RejectedPlace),
-						() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell) || Missed(ref advanceStats.RejectedFar),
-						() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
-						() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains) || Missed(ref advanceStats.RejectedGap)),
-					cell => bi.Tiles(cell), advanceStats);
+					cell =>
+					{
+						refusedBy = 0;
+						return BaseBuilderQueueEvalCA.PlacementCellAdmitted(
+							() => world.CanPlaceBuilding(cell, actorInfo, bi, null) || Missed(ref advanceStats.RejectedPlace, 1),
+							() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell) || Missed(ref advanceStats.RejectedFar, 2),
+							() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
+							() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains) || Missed(ref advanceStats.RejectedGap, 3));
+					},
+					cell => bi.Tiles(cell), advanceStats, BaseBuilderQueueEvalCA.CrawlSearchBudget,
+					// a refusal that can lift with NO change of the key: the gap buffer (an own building may go), or the engine test on a cell whose terrain is fine (a unit, a harvester, an actor or a bib stands there).
+					// Adjacency refusals are not: they lift only with a provider tile, which is an event of the stream cache, and a terrain refusal never lifts.
+					cell => refusedBy == 3 || (refusedBy == 1 && StaticallyPlaceable(cell, bi)),
+					crawlStream.State);
 
-				// a yield keeps the stream and stores the cursor; a cell, or the exhaustion of a pass that began at 0, drops it; an exhaustion from a resumed cursor becomes a confirming pass from 0
-				// (a yield: no park), because the cells behind the cursor were examined visits ago and units, harvesters or other queues' buildings may have blocked them then
-				crawlStream.Finish(advanceStats, found.HasValue);
+				// a cell, or the proven exhaustion, drops the stream and its state; every other outcome keeps them and stores the cursor: nothing was proven, the caller does not park
+				crawlStream.Finish(advanceStats);
 				if (found.HasValue)
 					return (found.Value, center, actorVariant);
 
@@ -3807,6 +3831,27 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			return (null, center, 0);
+		}
+
+		// crawl_advance_search: true when the TERRAIN alone lets the engine place this footprint at the cell, the static half of BuildingUtils.IsCellBuildable (every tile inside the map, not on a ramp, a terrain type
+		// the building accepts, with the secondary-type exclusion read at the top-left cell as the engine does). A placement refusal for a cell that passes this is caused by something that can leave (an actor on a tile,
+		// a building or its bib), so the cell is worth testing again; one that fails it never changes.
+		bool StaticallyPlaceable(CPos cell, BuildingInfo bi)
+		{
+			foreach (var t in bi.Tiles(cell))
+			{
+				if (!world.Map.Contains(t) || world.Map.Ramp[t] != 0)
+					return false;
+
+				var accepted = bi.TerrainTypes.Contains(world.Map.GetTerrainInfo(t).Type);
+				if (bi.SecondaryTerrainTypes.Count != 0)
+					accepted ^= bi.SecondaryTerrainTypes.Contains(world.Map.GetTerrainInfo(cell).Type);
+
+				if (!accepted)
+					return false;
+			}
+
+			return true;
 		}
 
 		// Cameo (building spacing): every cell within `gap` cells of an own building's footprint —
@@ -4340,7 +4385,7 @@ namespace OpenRA.Mods.CA.Traits
 							{
 								crawlSearchYield = true;
 #if CAMEO_DEV_LOGGING
-								Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-SEARCH yield {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: budget spent, resumes at candidate {searchStats.NextIndex}, no park{CrawlSearchLine(searchStats)}");
+								Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-SEARCH {searchStats.Outcome} {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: no verdict, resumes at candidate {searchStats.NextIndex} (blocked {crawlStream.State.Blocked.Count}, pending {crawlStream.State.Pending.Count}), no park{CrawlSearchLine(searchStats)}");
 #endif
 								return (null, null, 0);
 							}
@@ -4406,11 +4451,13 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 		// crawl_advance_search (CR-013): why the search ended, for the DEV rejection line: advance | no_legal_cell (no legal cell at all) | legal_no_advance (legal cells, none strictly forward)
-		// | exhausted_after_resume | legal_no_advance_budget_yield / no_legal_cell_budget_yield (the budget ran out: a yield, no park) | no_buildable_area (the resolved variant gives no buildable
-		// area) | at_aim. Empty when the row is off (the single-candidate search cannot tell). The cost: candidates examined of the budget, the stream (annulus or near-base cells) and its ordering time, the total time.
+		// | exhausted_after_resume | legal_no_advance_budget_yield / no_legal_cell_budget_yield (the budget ran out: a yield, no park) | blocked_temporarily / revalidation_pending / blocked_overflow (no verdict: no park)
+		// | no_buildable_area (the resolved variant gives no buildable area) | at_aim. Empty when the row is off (the single-candidate search cannot tell). The cost: candidates examined of the budget, the stream
+		// (annulus or near-base cells) and its ordering time, the total time and its split (sort, partition, key compare + provider events, legality, revalidation, generation = a rebuilt stream).
 		static string CrawlSearchLine(BaseBuilderQueueEvalCA.CrawlSearchStats s) => s == null ? "" :
-			$"; search cause {s.Cause}, variant {s.Variant}, examined {s.Scanned}/{BaseBuilderQueueEvalCA.CrawlSearchBudget} from {s.StartIndex} (legal {s.Legal}, {s.NonAdvancing} not forward, {s.SkippedNonForward} skipped untested), refused: place {s.RejectedPlace} far {s.RejectedFar} gap {s.RejectedGap}, first legal {(s.FirstLegal.HasValue ? s.FirstLegal.Value.ToString() : "none")}, "
-			+ $"stream {s.StreamCells} cells (near-base run {(s.Partition < 0 ? "off" : s.Partition.ToString())}, generation {s.Generation} visit {s.Visits} of about {(s.StreamCells + BaseBuilderQueueEvalCA.CrawlSearchBudget - 1) / BaseBuilderQueueEvalCA.CrawlSearchBudget} to exhaust, {(s.CacheHit ? "cache hit" : "rebuilt")}), walked {s.Enumerated}, ordering {s.OrderingUs} us, search {s.ElapsedUs} us";
+			$"; search outcome {s.Outcome} cause {s.Cause}, variant {s.Variant}, examined {s.Scanned}/{BaseBuilderQueueEvalCA.CrawlSearchBudget} ({s.Revalidated} revalidated) from {s.StartIndex} (legal {s.Legal}, {s.NonAdvancing} not forward, {s.SkippedNonForward} skipped untested), refused: place {s.RejectedPlace} far {s.RejectedFar} gap {s.RejectedGap}, first legal {(s.FirstLegal.HasValue ? s.FirstLegal.Value.ToString() : "none")}, "
+			+ $"stream {s.StreamCells} cells (near-base run {(s.Partition < 0 ? "off" : s.Partition.ToString())}, generation {s.Generation} visit {s.Visits} of about {(s.StreamCells + BaseBuilderQueueEvalCA.CrawlSearchBudget - 1) / BaseBuilderQueueEvalCA.CrawlSearchBudget} to exhaust, {(s.CacheHit ? "cache hit" : "rebuilt")}), walked {s.Enumerated}, ordering {s.OrderingUs} us, search {s.ElapsedUs} us "
+			+ $"(sort {s.SortUs}, partition {s.PartitionUs}, generation {s.GenerationUs}, key compare {s.KeyCompareUs}, legality {s.LegalityUs}, revalidation {s.RevalidationUs} us)";
 
 		// EX-1 only proves a candidate was picked: the crawl placements are tracked until the engine shows a building on the ordered cell.
 		const int CrawlAcceptTimeoutTicks = 150;
