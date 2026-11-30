@@ -256,5 +256,29 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "b", "a" }, new HashSet<string> { "a", "b" }), Is.True, "any key type");
 			});
 		}
+
+		[Test]
+		public void TheRecordGateUsesOneExplicitComparerEverywhere()
+		{
+			var ignoreCase = StringComparer.OrdinalIgnoreCase;
+
+			Assert.Multiple(() =>
+			{
+				// the expected set's own comparer is irrelevant: only the argument decides
+				var caseInsensitiveSet = new HashSet<string>(ignoreCase) { "A" };
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a" }, caseInsensitiveSet), Is.False, "default (ordinal) comparer: a is not A, whatever the set was built with");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a" }, caseInsensitiveSet, ignoreCase), Is.True, "explicit comparer: a is A");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a" }, new[] { "A" }, ignoreCase), Is.True, "any expected collection");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a" }, new HashSet<string> { "A" }), Is.False);
+
+				// equivalent keys are the same key
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a", "A" }, new[] { "A" }, ignoreCase), Is.False, "duplicate-equivalent actual keys");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a" }, new[] { "A", "a" }, ignoreCase), Is.True, "duplicate-equivalent expected keys are one required key");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a", "B" }, new[] { "A", "b" }, ignoreCase), Is.True);
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a" }, new[] { "A", "b" }, ignoreCase), Is.False, "missing under the comparer");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a", "c" }, new[] { "A" }, ignoreCase), Is.False, "extra under the comparer");
+				Assert.That(SaveRecordGate.UniqueAndComplete(new[] { "a", "a" }, new[] { "a" }), Is.False, "plain duplicate, default comparer");
+			});
+		}
 	}
 }

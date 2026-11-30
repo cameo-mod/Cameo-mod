@@ -21,18 +21,24 @@ namespace OpenRA.Mods.Cameo.Traits
 	/// </summary>
 	public static class SaveRecordGate
 	{
-		/// <summary>True when every record is expected, none repeats and every expected key is present (the actual set equals the expected set exactly). Null on either side is false.</summary>
-		public static bool UniqueAndComplete<T>(IEnumerable<T> actual, ISet<T> expected)
+		/// <summary>
+		/// True when every record is expected, none repeats and every expected key is present (the actual keys equal the expected keys exactly, once each). Null on either side is false.
+		/// One comparer decides equality everywhere (the expected keys, the membership test and the duplicate test): <paramref name="comparer"/>, or the default comparer when null. The
+		/// expected collection's own comparer, if it is a set, is NOT used, so the result never depends on how the caller built it. Keys that the comparer treats as equal count as one key:
+		/// two such actual records are a duplicate, and two such expected keys are one required key.
+		/// </summary>
+		public static bool UniqueAndComplete<T>(IEnumerable<T> actual, IEnumerable<T> expected, IEqualityComparer<T> comparer = null)
 		{
 			if (actual == null || expected == null)
 				return false;
 
-			var seen = new HashSet<T>();
+			var required = new HashSet<T>(expected, comparer);
+			var seen = new HashSet<T>(comparer);
 			foreach (var id in actual)
-				if (!expected.Contains(id) || !seen.Add(id))
+				if (!required.Contains(id) || !seen.Add(id))
 					return false;
 
-			return seen.SetEquals(expected);
+			return seen.Count == required.Count;
 		}
 	}
 }
