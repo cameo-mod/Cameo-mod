@@ -28,7 +28,8 @@ visibility check off (`Check…Visibility: false`, `UseFoggedObservation: false`
 own fog switches carry the frozen-memory contract: the generic `EngineerBotModule` needs `FogEngCrate` AND
 `FogRemember` true, the generic `CratePickupBotModule` needs `FogEngCrate` true and a `SwitchCondition` that holds
 for every reachable condition assignment. No module is exempt by name. Condition scopes are evaluated per bot with
-unknown names tried both ways (complex scopes fail closed). `classic` is the omniscient A/B reference and is not checked.
+unknown names tried both ways over a PRESENCE-ONLY grammar (names, true/false, && || ! ( )); numeric, comparison,
+malformed and too-complex scopes fail closed. `classic` is the omniscient A/B reference and is not checked.
 
 A count-only ratchet cannot tell "enumerating my own units" (honest — own
 actors are always visible) from "enumerating enemy targets" (a cheat). It does
@@ -147,33 +148,113 @@ def canary_sites(path: pathlib.Path) -> dict[str, int]:
 # generic bot it would fail. `classic` (the omniscient A/B reference) is not checked.
 VISIBILITY_SWITCH = re.compile(r"^(Check\w*Visibility|UseFoggedObservation|RespectShroud)$")
 FOG_CONTRACT_MODULES = ("EngineerBotModule", "CratePickupBotModule")
-IDENT = re.compile(r"[A-Za-z_][\w\-.]*")
+# Engine identifier shape (OpenRA VariableExpression): starts with a letter or `_`, continues with letters, digits,
+# `_` and the "mixed" characters . $ - @, and may not END with a mixed character.
+IDENT = re.compile(r"[A-Za-z_](?:[A-Za-z0-9_.$@\-]*[A-Za-z0-9_])?")
 MAX_UNKNOWN = 12   # audit resource guard (2^12 assignments), not a gameplay threshold: more unknown names fail closed
+
+
+def _tokens(expr: str) -> list[str]:
+    """PRESENCE-ONLY grammar: names, true/false, `&&`, `||`, `!`, `(`, `)`. Anything else — a number, `==`, `!=`,
+    `<`, `>`, `<=`, `>=`, `+`, `-`, `*`, `/`, `%`, `~` or any other character — raises ValueError. In the engine a
+    condition is an integer COUNT (VariableExpression), so `stacked > 1` is NOT the presence of `stacked`; this audit
+    does not model counts and fails closed instead of guessing (Sol FIX on c30fc6b8)."""
+    out, i = [], 0
+    while i < len(expr):
+        c = expr[i]
+        if c.isspace():
+            i += 1
+        elif expr.startswith(("&&", "||"), i):
+            out.append(expr[i:i + 2])
+            i += 2
+        elif c == "!" and not expr.startswith("!=", i):
+            out.append("!")
+            i += 1
+        elif c in "()":
+            out.append(c)
+            i += 1
+        else:
+            m = IDENT.match(expr, i)
+            end = m.end() if m else i
+            if not m or (end < len(expr) and (expr[end].isalnum() or expr[end] in "_.$@-")):
+                raise ValueError(f"unsupported condition grammar at {i} in {expr!r} (presence-only: names, true/false, && || ! ( ))")
+            out.append(m.group(0))
+            i = end
+    return out
+
+
+def _parse(toks: list[str]):
+    """Recursive descent with the engine precedence ! > && > ||. Returns a function env(name)->bool -> bool."""
+    pos = 0
+
+    def peek():
+        return toks[pos] if pos < len(toks) else None
+
+    def take(t=None):
+        nonlocal pos
+        cur = peek()
+        if cur is None or (t is not None and cur != t):
+            raise ValueError(f"malformed condition: expected {t or 'an operand'} at token {pos}")
+        pos += 1
+        return cur
+
+    def unary():
+        t = peek()
+        if t == "!":
+            take()
+            inner = unary()
+            return lambda env: not inner(env)
+        if t == "(":
+            take()
+            inner = disj()
+            take(")")
+            return inner
+        if t is None or t in ("&&", "||", ")"):
+            raise ValueError(f"malformed condition: expected an operand at token {pos}")
+        take()
+        if t in ("true", "false"):
+            return lambda env, b=(t == "true"): b
+        return lambda env, n=t: env(n)
+
+    def conj():
+        left = unary()
+        while peek() == "&&":
+            take()
+            right, prev = unary(), left
+            left = lambda env, a=prev, b=right: a(env) and b(env)
+        return left
+
+    def disj():
+        left = conj()
+        while peek() == "||":
+            take()
+            right, prev = conj(), left
+            left = lambda env, a=prev, b=right: a(env) or b(env)
+        return left
+
+    f = disj()
+    if pos != len(toks):
+        raise ValueError(f"malformed condition: trailing token {toks[pos]!r}")
+    return f
 
 
 def may_be_active(expr: str, granted: set[str], known: set[str]) -> bool:
     """Can `expr` hold for a bot granted `granted`? Names in `known` are decided by `granted`; every other name
     (prerequisites, personalities, conditions granted without a bot list) is tried as BOTH true and false, so a
     negation cannot hide a reachable scope (the old `unknown = true` rule was wrong under `!`). The literals
-    true/false are constants, not names. Raises ValueError on more than MAX_UNKNOWN unknown names and SyntaxError on
-    grammar this evaluator does not model; callers fail closed."""
+    true/false are constants, not names. The grammar is PRESENCE-ONLY (see _tokens): a numeric or comparison
+    scope raises ValueError, as do more than MAX_UNKNOWN unknown names and malformed input; callers fail closed."""
     if not expr.strip():
         return True
-    names = set(IDENT.findall(expr)) - {"true", "false"}
+    toks = _tokens(expr)
+    f = _parse(toks)
+    names = {t for t in toks if t not in ("&&", "||", "!", "(", ")", "true", "false")}
     unknown = sorted(names - known)
     if len(unknown) > MAX_UNKNOWN:
         raise ValueError(f"{len(unknown)} unresolved names in condition scope")
     for bits in product((False, True), repeat=len(unknown)):
         env = dict(zip(unknown, bits))
-
-        def val(m: re.Match) -> str:
-            n = m.group(0)
-            if n in ("true", "false"):
-                return str(n == "true")
-            return str(n in granted if n in known else env[n])
-        py = IDENT.sub(val, expr)   # names first, THEN the operators (so `and`/`or`/`not` are never taken for names)
-        py = re.sub(r"!(?!=)", " not ", py.replace("&&", " and ").replace("||", " or "))
-        if bool(eval(py.strip(), {"__builtins__": {}}, {})):
+        if f(lambda n: n in granted if n in known else env[n]):
             return True
     return False
 

@@ -47,8 +47,24 @@ class MayBeActive(unittest.TestCase):
         self.assertFalse(may_be_active("false", GENERIC, KNOWN))
         self.assertTrue(may_be_active("true && genericbot", GENERIC, KNOWN))
 
-    def test_inequality_is_not_a_negation(self):
-        self.assertTrue(may_be_active("genericbot != 0", GENERIC, KNOWN))
+    def test_numeric_and_comparison_scopes_fail_closed(self):
+        # Sol FIX on c30fc6b8: condition counts are integers; a presence-only evaluator must not guess them
+        for expr in ("genericbot && stacked > 1", "genericbot != 0", "genericbot == 1", "stacked >= 2", "stacked < 3",
+                     "stacked <= 3", "stacked + 1", "-stacked", "1", "genericbot && 2", "a1b && 3c"):
+            with self.assertRaises(ValueError, msg=expr):
+                may_be_active(expr, GENERIC, KNOWN)
+
+    def test_malformed_scopes_fail_closed(self):
+        for expr in ("genericbot &&", "|| genericbot", "(genericbot", "genericbot)", "genericbot genericbot", "!",
+                     "()", "genericbot & classicbot", "genericbot | classicbot", "bad-", "x#y"):
+            with self.assertRaises(ValueError, msg=expr):
+                may_be_active(expr, GENERIC, KNOWN)
+
+    def test_presence_grammar_and_precedence(self):
+        self.assertTrue(may_be_active("genericbot || classicbot && false", GENERIC, KNOWN))   # && binds tighter than ||
+        self.assertFalse(may_be_active("(classicbot || genericbot) && classicbot", GENERIC, KNOWN))
+        self.assertFalse(may_be_active("!!classicbot", GENERIC, KNOWN))
+        self.assertTrue(may_be_active("ai-personality.rush@x && genericbot", GENERIC, KNOWN))   # engine mixed chars
 
     def test_too_many_unknowns_fail_closed(self):
         expr = " || ".join(f"u{i}" for i in range(13))
@@ -101,6 +117,18 @@ class FogContract(unittest.TestCase):
         self.assertEqual(fog_contract_failures(plain, "hard", GENERIC, KNOWN), [])
         bearing = module("HarvesterBotModuleCA", RequiresCondition=expr, CheckTargetsForVisibility=False)
         self.assertTrue(fog_contract_failures(bearing, "hard", GENERIC, KNOWN)[0].startswith("unresolved visibility scope"))
+
+    def test_numeric_scope_on_a_switch_bearing_node_cannot_silently_pass(self):
+        # the Sol regression: `genericbot && stacked > 1` used to be skipped as unreachable
+        n = module("SquadManagerBotModuleCA", RequiresCondition="genericbot && stacked > 1", CheckTargetsForVisibility=False)
+        f = fog_contract_failures(n, "hard", GENERIC, KNOWN)
+        self.assertEqual(len(f), 1)
+        self.assertTrue(f[0].startswith("unresolved visibility scope"), f)
+        crate = module("CratePickupBotModule", RequiresCondition="genericbot", SwitchCondition="genericbot && stacked > 1",
+                       FogEngCrate=True, CheckTargetsForVisibility=False)
+        f = fog_contract_failures(crate, "hard", GENERIC, KNOWN)
+        self.assertEqual(len(f), 1)
+        self.assertTrue(f[0].startswith("unresolved crate SwitchCondition scope"), f)
 
     def test_removal_node_is_ignored(self):
         n = module("-SquadManagerBotModuleCA", CheckTargetsForVisibility=False)
