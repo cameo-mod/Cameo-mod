@@ -307,16 +307,19 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void OnlyTheGenericBlockArmsTheRowsAndClassicHasNone()
+		public void TheRowsShipOffInTheGenericBlockWithTheirValueFieldsAndClassicHasNone()
 		{
+			// RC1 (Leader ruling 12-01, R05 rule 3): no row is armed without a passing game. The generic block lists each row as false (a one-line flip arms it after a duel PASS in session 2).
 			var player = MiniYaml.FromString(Source("packaging/ai.yaml"), "ai").Single(n => n.Key == "Player").Value.Nodes;
 			var blocks = player.Where(n => n.Key.StartsWith("UnitBuilderBotModuleCA@", StringComparison.Ordinal)).ToArray();
 			foreach (var key in new[] { "UnitAffordWeight", "HarvPaygo", "McvPaygo" })
 			{
-				var armed = blocks.Where(b => b.Value.Nodes.Any(x => x.Key == key && x.Value.Value == "true")).ToArray();
-				Assert.That(armed.Length, Is.EqualTo(1), $"{key} is armed in exactly one block");
-				Assert.That(armed[0].Key, Is.EqualTo("UnitBuilderBotModuleCA@generic"));
-				Assert.That(armed[0].Value.Nodes.Single(x => x.Key == "SwitchCondition").Value.Value, Is.EqualTo("genericbot"));
+				var listed = blocks.Where(b => b.Value.Nodes.Any(x => x.Key == key)).ToArray();
+				Assert.That(listed.Length, Is.EqualTo(1), $"{key} is listed in exactly one block");
+				Assert.That(listed[0].Key, Is.EqualTo("UnitBuilderBotModuleCA@generic"));
+				Assert.That(listed[0].Value.Nodes.Single(x => x.Key == key).Value.Value, Is.EqualTo("false"), $"{key} ships OFF");
+				Assert.That(blocks.Any(b => b.Value.Nodes.Any(x => x.Key == key && x.Value.Value == "true")), Is.False, $"{key} is armed nowhere");
+				Assert.That(listed[0].Value.Nodes.Single(x => x.Key == "SwitchCondition").Value.Value, Is.EqualTo("genericbot"));
 			}
 
 			var generic = blocks.Single(b => b.Key == "UnitBuilderBotModuleCA@generic").Value.Nodes;
