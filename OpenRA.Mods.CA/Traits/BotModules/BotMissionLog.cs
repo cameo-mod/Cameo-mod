@@ -134,7 +134,9 @@ namespace OpenRA.Mods.CA.Traits
 			// LC8: keep the player's open-attempt ledger in step so match-end teardown can
 			// release whatever never reached a terminal state. Note() is a no-op when the
 			// trait is absent (classic without the tracker, humans) — callers change nothing.
-			record.Player.PlayerActor?.TraitOrDefault<BotMissionAttemptTracker>()?.Note(record);
+			// MISSION-LIFECYCLE-01: Note() refuses a reopen of a closed attempt and a second terminal; such a record is dropped.
+			if (record.Player.PlayerActor?.TraitOrDefault<BotMissionAttemptTracker>()?.Note(record) == false)
+				return;
 
 			// A reason outside the shared set is a contract bug in the emitter: write it, but mark it so the story tool
 			// and tests catch it instead of the archive silently growing a dialect.
@@ -164,6 +166,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// (missionId, attempt) -> executor name, for every attempt whose last record was non-terminal.
 		readonly Dictionary<(string, int), string> openAttempts = new();
+
+		// (missionId, attempt) of every attempt that reached a terminal state (MISSION-LIFECYCLE-01: no reopen, no second terminal).
+		readonly HashSet<(string, int)> closedAttempts = new();
 
 		// Answer ids released by a pivot, keyed per-player so the cooldown survives the
 		// personality-conditioned SquadManagerBotModuleCA instance rotating out — a fresh
@@ -200,17 +205,34 @@ namespace OpenRA.Mods.CA.Traits
 			return answerCooldowns.TryGetValue(missionId, out var cooldown) && !cooldown.Ready(tick);
 		}
 
-		public void Note(BotMissionRecord record)
+		/// <summary>True once the attempt has a terminal record: any later record for it is a reopen or a second terminal.</summary>
+		public bool IsClosed(string missionId, int attempt) => attempt > 0 && closedAttempts.Contains((missionId, attempt));
+
+		/// <summary>
+		/// Books a record into the ledger. Returns false for a record that must not be written: a reopen of a closed
+		/// attempt, or a second terminal for it. Attempt 0 means no attempt was ever committed (a denial or a drop before
+		/// commit), so it has no identity to close and is never refused.
+		/// </summary>
+		public bool Note(BotMissionRecord record)
 		{
 			if (record.Event != null)
-				return;
+				return true;
+
+			if (IsClosed(record.MissionId, record.Attempt))
+				return false;
 
 			var key = (record.MissionId, record.Attempt);
 			lastAttempt[record.MissionId] = System.Math.Max(lastAttempt.GetValueOrDefault(record.MissionId), record.Attempt);
 			if (BotMissionLog.IsTerminal(record.State))
+			{
 				openAttempts.Remove(key);
+				if (record.Attempt > 0)
+					closedAttempts.Add(key);
+			}
 			else
 				openAttempts[key] = record.Executor;
+
+			return true;
 		}
 
 		void INotifyActorDisposing.Disposing(Actor self)

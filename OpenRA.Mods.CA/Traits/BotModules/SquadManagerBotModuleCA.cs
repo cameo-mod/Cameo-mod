@@ -3098,8 +3098,13 @@ namespace OpenRA.Mods.CA.Traits
 				}
 		}
 
-		void ReportMissionAttempt(BotMission mission, int attempt, BotMissionAttemptState state, string reason)
+		void ReportMissionAttempt(BotMission mission, int attempt, BotMissionAttemptState state, string reason, int? lostUnits = null)
 		{
+			// MISSION-LIFECYCLE-01: one terminal per attempt for the sinks. The ledger is per player, so this holds across every
+			// squad manager instance the player has had; a closed attempt (a second terminal, or a reopen) is not reported again.
+			if (Player.PlayerActor?.TraitOrDefault<BotMissionAttemptTracker>()?.IsClosed(mission.EffectiveMissionId, attempt) == true)
+				return;
+
 			BotMissionLog.Write(new BotMissionRecord
 			{
 				Player = Player,
@@ -3110,35 +3115,39 @@ namespace OpenRA.Mods.CA.Traits
 				Executor = "Squads",
 				MissionType = mission.Type.ToString().ToLowerInvariant(),
 				RegionIndex = mission.RegionIndex,
+				Units = lostUnits,
 				Tick = World.WorldTick
 			});
 			foreach (var sink in missionOutcomeSinks ?? Array.Empty<IBotMissionOutcomeSink>())
 				sink.Report(mission.EffectiveMissionId, attempt, state, reason, World.WorldTick);
 		}
 
-		void ResolveMissionAttempt(SquadCA squad, BotMissionAttemptState state, string reason)
+		void ResolveMissionAttempt(SquadCA squad, BotMissionAttemptState state, string reason, int? lostUnits = null)
 		{
 			if (squadMissions.TryGetValue(squad, out var attempt) && squadMissions.Remove(squad))
-				ReportMissionAttempt(attempt.Mission, attempt.Number, state, reason);
+				ReportMissionAttempt(attempt.Mission, attempt.Number, state, reason, lostUnits);
 		}
 
 		void CleanSquads()
 		{
 			foreach (var s in Squads.Where(s => !s.IsValid))
 			{
-				ResolveMissionAttempt(s, BotMissionAttemptState.Failed, BotMissionReasons.LostUnits);
+				// MISSION-LIFECYCLE-01: an emptied squad is a loss only if its members died; a squad emptied by a transfer,
+				// a loan, a mind-control or a kick is released with no verdict (see EmptiedSquadVerdict).
+				var (state, reason) = EmptiedSquadVerdict(s.MembersLost);
+				ResolveMissionAttempt(s, state, reason, s.MembersLost > 0 ? (int?)s.MembersLost : null);
 				if (s.Type == SquadCAType.Protection)
 				{
-					CloseAllyDefend(BotMissionAttemptState.Failed, BotMissionReasons.LostUnits);
-					CloseAllyAssist(BotMissionAttemptState.Failed, BotMissionReasons.LostUnits);
+					CloseAllyDefend(state, reason);
+					CloseAllyAssist(state, reason);
 				}
 				else if (s.Type == SquadCAType.Rush)
-					CloseSecurePush(BotMissionAttemptState.Failed, BotMissionReasons.LostUnits);
+					CloseSecurePush(state, reason);
 			}
 			Squads.RemoveAll(s => !s.IsValid);
 			foreach (var s in Squads)
 			{
-				s.Units.RemoveAll(u => unitCannotBeOrdered(u.Actor));
+				PruneSquadMembers(s);
 
 				if (IsAirFamily(s.Type))
 				{
@@ -3148,6 +3157,32 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 		}
+
+		// MISSION-LIFECYCLE-01: a real loss is a member of this bot that died, or left the world, without being loaded into a
+		// transport. A member that changed owner (mind-control, capture) or was only sent elsewhere is not a loss; neither is a
+		// member still entering a building. A dead actor's traits are gone, so it is a loss without asking its Passenger.
+		bool IsRealLoss(Actor a)
+		{
+			if (a == null || a.Owner != Player || !(a.IsDead || !a.IsInWorld))
+				return false;
+
+			return a.IsDead || a.TraitOrDefault<Passenger>()?.Transport == null;
+		}
+
+		// Drops the members that cannot be ordered, and counts the real losses among them first. Every prune of a squad's
+		// members goes through here, so no death leaves a squad uncounted.
+		void PruneSquadMembers(SquadCA s)
+		{
+			s.MembersLost += s.Units.Count(u => IsRealLoss(u.Actor));
+			s.Units.RemoveAll(u => unitCannotBeOrdered(u.Actor));
+		}
+
+		// The verdict on a squad that has no members left. A death makes it a loss. An emptied squad with no death was handed
+		// on (transferred, lent, mind-controlled, kicked): it is released with no learning verdict, as "dissolved" is named in
+		// MISSION-LIFECYCLE-01. The closed state and reason sets have no dissolved entry, so it books the pair AttemptVerdict
+		// already books for the same case (released, reserved).
+		public static (BotMissionAttemptState State, string Reason) EmptiedSquadVerdict(int membersLost) =>
+			AttemptVerdict(false, false, false, true, membersLost > 0).Value;
 
 		// HACK: Use of this function requires that there is one squad of this type.
 		SquadCA GetSquadOfType(SquadCAType type)
@@ -3289,7 +3324,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (attackForceTicks.TryFire(BotVisitClock.Of(bot)))
 			{
 				foreach (var s in Squads)
-					s.Units.RemoveAll(u => unitCannotBeOrdered(u.Actor));
+					PruneSquadMembers(s);
 
 				if (Info.AttackLivenessEnabled)
 					ObserveOffensiveWaveActivity();

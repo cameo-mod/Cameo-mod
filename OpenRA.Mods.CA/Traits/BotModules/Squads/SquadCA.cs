@@ -45,6 +45,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// Default-off observation bookkeeping; registration/intent is not progress.
 		internal bool M13ObservedProgress;
 
+		// MISSION-LIFECYCLE-01: real members this squad has lost (died, or left the world while still ours), counted at each prune.
+		// An emptied squad is booked Failed only when this is above zero. Runtime-only, not saved.
+		internal int MembersLost;
+
 		// M13 save/restore: the wave identity allocated at RegisterNewSquad (0 = none),
 		// the dispatch-intent bookkeeping (tick + wave snapshot, -1 tick = no intent),
 		// the protection-squad membership flag, and a deserialization-corrupt marker.
