@@ -76,7 +76,6 @@
 
 ^BaseBuildingZerg:
 	Inherits: ^BaseBuilding
-	#Inherits@zergai: ^ZergAIProductionBoost
 	RequiresBuildableArea:
 		AreaTypes: creep
 		Adjacent: 4
