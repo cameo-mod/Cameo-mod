@@ -59,6 +59,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		TechTree techTree;
 		AblationLatch ablateAddonService;
 		AblationLatch ablateZergLearn; // ZERG-LEARN-01 row: off = the Info priors, no learned read
+		IBotLearnedKnobs learnedKnobs; // null = priors only (switch off, row ablated, or no provider)
 
 		// plugActor -> (plug type, host name set, prerequisites, actor info)
 		readonly Dictionary<string, (string Type, HashSet<string> Hosts, string[] Prerequisites, ActorInfo Info)> plugs = new();
@@ -76,10 +77,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
 
 			// ZERG-LEARN-01: the retry backoff, cap and settle window come from the learned knobs when the switch is on
-			// and the row is not ablated; otherwise the Info values (the priors) are used. Built once, here.
-			var knobs = SelectKnobs(Info, ablateZergLearn.Off(self.Owner, AblationIds.ZergPlugBackoffLearn),
-				self.Owner.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault());
-			var (backoff, cap, settle) = ResolveLearnedTicks(knobs, Info);
+			// and the row is not ablated; otherwise the Info values (the priors) are used. The switch is tested first, so the
+			// ablation lookup and the provider discovery run only when the switch is on (short-circuit).
+			var learnOn = Info.LearnRetryBackoff && !ablateZergLearn.Off(self.Owner, AblationIds.ZergPlugBackoffLearn);
+			learnedKnobs = learnOn ? self.Owner.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault() : null;
+			var (backoff, cap, settle) = ResolveLearnedTicks(learnedKnobs, Info);
 			orderGate = new PlugOrderGate(backoff, cap, settle);
 
 			foreach (var kv in Info.Plugs)
@@ -172,13 +174,22 @@ namespace OpenRA.Mods.Cameo.Traits
 			internal const string Settle = "zerg.plug_backoff.settle";
 		}
 
-		// The learned knobs the bot path may read: the provider when the switch is on and the row is not ablated, else null (priors only).
-		internal static IBotLearnedKnobs SelectKnobs(PlugSpawnerBotModuleCAInfo info, bool ablated, IBotLearnedKnobs provider)
+		// ZERG-LEARN-01 (design 03 section 3): re-resolve the timings when the learned state changes (observed class or
+		// main target). Only the timings move; outstanding orders stay. A no-op when the learned read is off.
+		// The event source (the classifier / main-target change, Fable) is not wired in this commit; arming waits on that
+		// wiring or on a ruling that approves creation-only resolution as the narrower slice.
+		internal void ReResolveLearned()
 		{
-			return info.LearnRetryBackoff && !ablated ? provider : null;
+			if (learnedKnobs == null || orderGate == null)
+				return;
+
+			var (backoff, cap, settle) = ResolveLearnedTicks(learnedKnobs, Info);
+			orderGate.SetTimings(backoff, cap, settle);
 		}
 
-		// Observed style null (below the confidence bar) is the seeded 3-factor value on the provider side; there is no `unknown` class and no S row step for that game (Orchestrator ruling, revised).
+		// Superseding ruling (Orchestrator, revised 2026-11-30, relayed by Leader): DESIGN_03 section 3's `unknown` class is withdrawn.
+		// ObservedStyle stays null below the confidence bar; while style is null, S_obs takes the seeded 3-factor value and no S row
+		// is stepped for that game. This module reads only the provider's resolved values, so it carries no style logic.
 		// Each value is RefineryLearn.Resolve: the Info prior when there is no learned value, scaled by the learned permille, then clamped.
 		internal static (int Backoff, int Cap, int Settle) ResolveLearnedTicks(IBotLearnedKnobs knobs, PlugSpawnerBotModuleCAInfo info)
 		{

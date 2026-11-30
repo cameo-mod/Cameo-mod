@@ -34,9 +34,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			internal int NextTick;        // earliest tick for the next order
 		}
 
-		readonly int backoffTicks;
-		readonly int backoffCapTicks;
-		readonly int settleTicks;
+		int backoffTicks;
+		int backoffCapTicks;
+		int settleTicks;
 		readonly Dictionary<string, Slot> slots = new();
 
 		// settleTicks is the window before a silent refusal is judged. The order can reach the queue late under load
@@ -48,6 +48,15 @@ namespace OpenRA.Mods.Cameo.Traits
 			this.backoffCapTicks = Math.Max(this.backoffTicks, backoffCapTicks);
 			// Safety guard: at least one tick.
 			this.settleTicks = Math.Max(1, settleTicks);
+		}
+
+		// ZERG-LEARN-01 (design 03 section 3): re-resolved timings. Slots, outstanding orders and refusal counts are kept;
+		// the new values apply to the next judgement and to the next backoff. Same safety guards as the constructor.
+		internal void SetTimings(int backoff, int backoffCap, int settle)
+		{
+			backoffTicks = Math.Max(1, backoff);
+			backoffCapTicks = Math.Max(backoffTicks, backoffCap);
+			settleTicks = Math.Max(1, settle);
 		}
 
 		// Call once per bot tick per plug with the live pending flag. True = the caller may issue an order now.

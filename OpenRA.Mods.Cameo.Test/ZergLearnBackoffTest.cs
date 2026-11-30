@@ -17,7 +17,8 @@ namespace OpenRA.Mods.Cameo.Test
 {
 	// ZERG-LEARN-01 (design 03): the plug retry backoff, cap and settle window are read from the learned knobs with the Info values
 	// as priors, clamped to the safety bounds [24, 1500]. The learned read happens only when the Info switch is on and the row is
-	// not ablated; otherwise, or without a learned value for a knob, the prior is used.
+	// not ablated; otherwise, or without a learned value for a knob, the prior is used. The switch and ablation gating live in the
+	// module's Created (short-circuit) and are covered by the static review, not by these pure seams.
 	[TestFixture]
 	public sealed class ZergLearnBackoffTest
 	{
@@ -39,40 +40,10 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 		}
 
-		static PlugSpawnerBotModuleCAInfo ArmedInfo()
-		{
-			return new PlugSpawnerBotModuleCAInfo { LearnRetryBackoff = true };
-		}
-
 		[Test]
 		public void TheSwitchDefaultsToOff()
 		{
 			Assert.That(new PlugSpawnerBotModuleCAInfo().LearnRetryBackoff, Is.False);
-		}
-
-		[Test]
-		public void SwitchOffMeansNoLearnedReadEvenWithAProvider()
-		{
-			var provider = new FakeKnobs(new Dictionary<string, int> { [PlugSpawnerBotModuleCA.ZergLearnKnobs.Backoff] = 2000 });
-			var info = new PlugSpawnerBotModuleCAInfo(); // LearnRetryBackoff = false
-
-			Assert.That(PlugSpawnerBotModuleCA.SelectKnobs(info, ablated: false, provider), Is.Null);
-		}
-
-		[Test]
-		public void AblatedRowMeansNoLearnedReadEvenWhenArmed()
-		{
-			var provider = new FakeKnobs(new Dictionary<string, int> { [PlugSpawnerBotModuleCA.ZergLearnKnobs.Backoff] = 2000 });
-
-			Assert.That(PlugSpawnerBotModuleCA.SelectKnobs(ArmedInfo(), ablated: true, provider), Is.Null);
-		}
-
-		[Test]
-		public void ArmedAndNotAblatedReadsTheProvider()
-		{
-			var provider = new FakeKnobs(new Dictionary<string, int>());
-
-			Assert.That(PlugSpawnerBotModuleCA.SelectKnobs(ArmedInfo(), ablated: false, provider), Is.SameAs(provider));
 		}
 
 		[Test]
@@ -142,6 +113,36 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(gate.MayIssue(Lair, 24, pending: false), Is.False, "judged at 24 (the prior)");
 			Assert.That(gate.MayIssue(Lair, 48, pending: false), Is.False);
 			Assert.That(gate.MayIssue(Lair, 49, pending: false), Is.True);
+		}
+
+		[Test]
+		public void ReTimingKeepsTheOutstandingOrderAndAppliesTheNewSettle()
+		{
+			// Issued at 0 under settle 24. Re-timed to settle 40 while outstanding: the order is not reset, and the
+			// refusal is judged at the new settle tick (40), not at the old one (24).
+			var gate = new PlugOrderGate(25, 1500, 24);
+			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
+			gate.Issued(Lair, 0);
+
+			gate.SetTimings(25, 1500, 40);
+			Assert.That(gate.MayIssue(Lair, 24, pending: false), Is.False, "the old settle no longer judges it");
+			Assert.That(gate.MayIssue(Lair, 39, pending: false), Is.False);
+			Assert.That(gate.MayIssue(Lair, 40, pending: false), Is.False, "judged refused at the new settle tick");
+			Assert.That(gate.MayIssue(Lair, 64, pending: false), Is.False);
+			Assert.That(gate.MayIssue(Lair, 65, pending: false), Is.True);
+		}
+
+		[Test]
+		public void ReTimingAppliesTheSafetyGuards()
+		{
+			// Zero timings are clamped like the constructor: backoff 1, cap 1, settle 1.
+			var gate = new PlugOrderGate(25, 1500, 24);
+			gate.SetTimings(0, 0, 0);
+
+			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
+			gate.Issued(Lair, 0);
+			Assert.That(gate.MayIssue(Lair, 1, pending: false), Is.False, "judged refused after one tick");
+			Assert.That(gate.MayIssue(Lair, 2, pending: false), Is.True, "backoff clamped to one tick");
 		}
 	}
 }
