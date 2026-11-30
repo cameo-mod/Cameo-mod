@@ -92,16 +92,16 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			// AR-4 (fleet orders 2026-10-04b): the owned-host scan is lazy and reads only Pluggable actors, and runs
-			// only for a real candidate (not pending, prerequisites met, queue present), so an idle check stays cheap.
+			// only for a plug kind that is not pending, so an idle check stays cheap.
 			List<Actor> owned = null;
 			var queues = player.PlayerActor.TraitsImplementing<ProductionQueue>(); // UPGRADE-QUEUE-02 (Sonnet LOW): lazy, no per-visit array
 
 			foreach (var (plugActor, plug) in plugs)
 			{
-				// Never queue a plug the tech tree still gates off — plugs that bypass
-				// Buildable prerequisites would skip the faction's tech path entirely.
-				if (!PrerequisitesMet(plug.Prerequisites))
-					continue;
+				// PERF CP23 (Orchestrator 11-30): the four tests below are pure reads and an order needs all four, so their order
+				// changes no order. The tech tree test costs two walks over every actor with a prerequisite trait per plug kind;
+				// it used to run first, for every plug kind on every visit. It now runs last, only for a plug that is not pending,
+				// has a host and has a queue. Order of tests: pending -> host -> queue -> prerequisites.
 
 				// Bots buy plugs like players: ordinary StartProduction into a real queue,
 				// paid over the plug's build duration, then completed-item PlacePlug via
@@ -127,6 +127,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				// migrating this module must not silently activate them.
 				var queue = QueueForPlug(queues, plug.Info);
 				if (queue == null)
+					continue;
+
+				// Never queue a plug the tech tree still gates off — plugs that bypass
+				// Buildable prerequisites would skip the faction's tech path entirely.
+				if (!PrerequisitesMet(plug.Prerequisites))
 					continue;
 
 				bot.QueueOrder(Order.StartProduction(queue.Actor, plugActor, 1));
