@@ -33,6 +33,67 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool McvAdmits(bool mcvType, bool hasYard, int mcvInQueues, int cash, int expansionCash) =>
 			mcvType && mcvInQueues <= 0 && (!hasYard || cash >= Math.Max(0, expansionCash));
 
+		/// <summary>
+		/// MCVs in production as the admission counts them: the ones in a queue plus one for an MCV order of the last <paramref name="latencyTicks"/> ticks that has not reached the queue scan yet.
+		/// Every path that starts an MCV stamps the same tick (rebuild step, paygo request step, BuildUnit), so all of them read this one count.
+		/// </summary>
+		public static int McvInProduction(int inQueues, int ticksSinceLastStart, int latencyTicks) =>
+			Math.Max(0, inQueues) + (ticksSinceLastStart < latencyTicks ? 1 : 0);
+
+		/// <summary>How an external unit request is routed (Sol FIX_STATIC 2c0cd0b4: identity and admission are two questions).</summary>
+		public enum RequestRoute
+		{
+			/// <summary>Any other name, and every name with the rows off: the original ShouldBuild test and the full gate cost.</summary>
+			Ordinary,
+
+			/// <summary>A harvester under harv_paygo.</summary>
+			PaygoHarvester,
+
+			/// <summary>A construction MCV that mcv_paygo admits: pay-as-you-go.</summary>
+			PaygoMcv,
+
+			/// <summary>A construction MCV that mcv_paygo recognises but does NOT admit now (expansion below the cash, or one is already in production): it waits, it never takes the ordinary path.</summary>
+			DeferMcv,
+		}
+
+		/// <summary>
+		/// The route of one external request. <paramref name="mcvIdentity"/> = the name is a construction MCV and mcv_paygo is on; <paramref name="mcvAdmitted"/> = McvAdmits said yes now.
+		/// A recognised MCV is never Ordinary: with unit_afford_weight the ordinary gate cost is 0, so the ordinary path would start it below the expansion cash or beside another MCV.
+		/// </summary>
+		public static RequestRoute Route(bool paygoHarvester, bool mcvIdentity, bool mcvAdmitted)
+		{
+			if (paygoHarvester)
+				return RequestRoute.PaygoHarvester;
+
+			if (mcvIdentity)
+				return mcvAdmitted ? RequestRoute.PaygoMcv : RequestRoute.DeferMcv;
+
+			return RequestRoute.Ordinary;
+		}
+
+		/// <summary>
+		/// The fair-service queue pick of BuildUnit: the first candidate with a free slot after the batch's reservations and, unless the request is pay-as-you-go, whose gate cost the bank and the reserve admit.
+		/// BuildUnit calls this exact function (and nothing else picks the queue of an external request), so the tests drive the real pick with a real batch.
+		/// </summary>
+		public static T PickRequestQueue<T>(IEnumerable<T> candidates, Func<T, int> liveFreeSlots, Func<T, int> gateCost, bool paygo, ProducerServiceBatch batch, Func<ProducerServiceBatch, int, bool> reserveAdmits)
+			where T : class
+		{
+			foreach (var queue in candidates)
+			{
+				if (batch.SlotsFree(queue, liveFreeSlots(queue)) <= 0)
+					continue;
+
+				if (paygo)
+					return queue;
+
+				var cost = gateCost(queue);
+				if (batch.Affords(cost) && reserveAdmits(batch, cost))
+					return queue;
+			}
+
+			return null;
+		}
+
 		/// <summary>The learned multiplier clamped to its range (a seed outside it is pulled in).</summary>
 		public static int ClampAffordPercent(int percent) => Math.Min(AffordPercentMax, Math.Max(AffordPercentMin, percent));
 

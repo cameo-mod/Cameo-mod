@@ -2505,8 +2505,19 @@ namespace OpenRA.Mods.CA.Traits
 
 			// NW-REGRESS-01 fix 1 (USER 11-28, "always buildable"): a harvester under harv_paygo and an MCV that mcv_paygo admits (rebuild always, expansion with the cash in hand, at most one) skip the
 			// delay, interval, limit, share, cap, afford and reserve tests; only the harvester over-cap guard stays. Both are false with the rows off: the original ShouldBuild test, unchanged.
+			// Sol FIX_STATIC 2c0cd0b4: identity and admission are separate. A recognised construction MCV that mcv_paygo does not admit now (expansion below the cash, or one already in production or started this visit)
+			// WAITS here, before any ordinary routing: with unit_afford_weight the ordinary gate cost is 0 and the ordinary path would start it. Every row off = identity false = the original route.
 			var paygoHarvester = IsPaygoHarvesterRequest(name);
-			var paygoMcv = !paygoHarvester && McvPaygoAdmitsNow(name);
+			var mcvIdentity = !paygoHarvester && IsPaygoMcvRequest(name);
+			var route = McvPaygoCA.Route(paygoHarvester, mcvIdentity, mcvIdentity && McvPaygoAdmitsNow(name));
+			if (route == McvPaygoCA.RequestRoute.DeferMcv)
+			{
+				foreach (var observer in UnitObservers)
+					observer.UnitProductionSkipped(player, world.WorldTick, name, "mcv_deferred");
+				return false;
+			}
+
+			var paygoMcv = route == McvPaygoCA.RequestRoute.PaygoMcv;
 
 			// Upstream iterates every Buildable trait — an actor with several (alternate
 			// queue sets) would otherwise have requests routed only through the first.
@@ -2529,14 +2540,11 @@ namespace OpenRA.Mods.CA.Traits
 					// NW-REGRESS-01 fix 1: the paygo names are pay-as-you-go: no afford, no reserve, no unpaid-queue overhang. Under unit_afford_weight every other request reads cost 0 as well (RequestGateCost).
 					// All three are the original full-price test with their rows off.
 					var paygo = paygoHarvester || paygoMcv;
-					queue = buildableInfo.Queue
-						.SelectMany(pq => AIUtils.FindQueues(player, pq))
-						.Where(q => q.BuildableItems().Any(b => b.Name == name))
-						.FirstOrDefault(q =>
-							batch.SlotsFree(q, LiveFreeSlots(q)) > 0 &&
-							(paygo ||
-								batch.Affords(RequestGateCost(q, actorInfo)) &&
-								ReserveAdmits(batch, RequestGateCost(q, actorInfo))));
+					queue = McvPaygoCA.PickRequestQueue(
+						buildableInfo.Queue
+							.SelectMany(pq => AIUtils.FindQueues(player, pq))
+							.Where(q => q.BuildableItems().Any(b => b.Name == name)),
+						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo, batch, ReserveAdmits);
 				}
 				else
 				{
@@ -2567,6 +2575,8 @@ namespace OpenRA.Mods.CA.Traits
 					SetUnitInterval(name);
 					EmitIntentProduction(bot, queue.Actor, intent);
 					NotifyStarted(name, queue.Info.Type);
+					if (paygoMcv)
+						mcvStartTick = world.WorldTick; // the same start stamp as the rebuild step and the paygo request step: a second MCV request this visit or the next 30 ticks sees this one as in production
 					AIUtils.BotDebug("AI: {0} decided to build {1} (external request)", queue.Actor.Owner, name);
 					if (FairService)
 					{

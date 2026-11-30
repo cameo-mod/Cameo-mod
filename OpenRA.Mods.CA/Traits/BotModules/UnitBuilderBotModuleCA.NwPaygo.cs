@@ -161,16 +161,23 @@ namespace OpenRA.Mods.CA.Traits
 			return set.Count == 0 ? null : set;
 		}
 
-		/// <summary>mcv_paygo: this construction-MCV request may start now (see McvPaygoCA.McvAdmits). False for any other name or with the row off; the yard and queue scans run only for an MCV name.</summary>
-		bool McvPaygoAdmitsNow(string name)
+		/// <summary>mcv_paygo IDENTITY (Sol FIX_STATIC 2c0cd0b4): the row is on and the name is a construction MCV. Says nothing about whether it may start now; BuildUnit defers a recognised MCV that is not admitted.</summary>
+		bool IsPaygoMcvRequest(string name)
 		{
 			if (!McvPaygoOn)
 				return false;
 
 			var types = PaygoMcvTypes();
-			if (types == null || !types.Contains(name))
+			return types != null && types.Contains(name);
+		}
+
+		/// <summary>mcv_paygo ADMISSION: this construction-MCV request may start now (see McvPaygoCA.McvAdmits). False for any other name or with the row off; the yard and queue scans run only for an MCV name.</summary>
+		bool McvPaygoAdmitsNow(string name)
+		{
+			if (!IsPaygoMcvRequest(name))
 				return false;
 
+			var types = PaygoMcvTypes();
 			var info = mcvManager.Info;
 			var hasYard = info.ConstructionYardTypes.Count == 0
 				|| world.ActorsHavingTrait<Building>().Any(a => a.Owner == player && !a.IsDead && info.ConstructionYardTypes.Contains(a.Info.Name));
@@ -181,8 +188,8 @@ namespace OpenRA.Mods.CA.Traits
 						if (types.Contains(item.Item))
 							inQueues++;
 
-			if (world.WorldTick - mcvStartTick < McvOrderLatencyTicks)
-				inQueues++; // an MCV order of the last ticks has not reached the queue scan yet
+			// an MCV order of the last ticks has not reached the queue scan yet: it counts as in production (every MCV start path stamps mcvStartTick)
+			inQueues = McvPaygoCA.McvInProduction(inQueues, world.WorldTick - mcvStartTick, McvOrderLatencyTicks);
 
 			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow());
 		}

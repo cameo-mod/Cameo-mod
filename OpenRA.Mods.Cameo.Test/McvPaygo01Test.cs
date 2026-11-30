@@ -56,7 +56,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var p = Source(Paygo);
 			Assert.That(p, Does.Contain("McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow())"));
-			Assert.That(p, Does.Contain("inQueues++; // an MCV order of the last ticks has not reached the queue scan yet"), "an order of the last ticks counts as in production");
+			Assert.That(p, Does.Contain("inQueues = McvPaygoCA.McvInProduction(inQueues, world.WorldTick - mcvStartTick, McvOrderLatencyTicks);"), "an order of the last ticks counts as in production");
 			Assert.That(p, Does.Contain("break; // at most one MCV in production"));
 			Assert.That(Source(UnitBuilder), Does.Contain("mcvStartTick = now;"), "the rebuild start counts too");
 		}
@@ -224,13 +224,17 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var u = Source(UnitBuilder);
 			Assert.That(u, Does.Contain("var paygoHarvester = IsPaygoHarvesterRequest(name);"));
-			Assert.That(u, Does.Contain("var paygoMcv = !paygoHarvester && McvPaygoAdmitsNow(name);"));
+			Assert.That(u, Does.Contain("var mcvIdentity = !paygoHarvester && IsPaygoMcvRequest(name);"));
+			Assert.That(u, Does.Contain("var route = McvPaygoCA.Route(paygoHarvester, mcvIdentity, mcvIdentity && McvPaygoAdmitsNow(name));"));
+			Assert.That(u, Does.Contain("var paygoMcv = route == McvPaygoCA.RequestRoute.PaygoMcv;"));
 			Assert.That(u, Does.Contain("if (!RequestShouldBuild(name, paygoHarvester, paygoMcv))"), "BuildUnit's veto: a paygo name skips every delay, interval, limit, share and cap test");
 			Assert.That(u, Does.Contain("var paygo = paygoHarvester || paygoMcv;"));
-			Assert.That(u, Does.Contain("(paygo ||"), "BuildUnit's queue pick: a paygo name skips the afford and reserve tests");
-			Assert.That(u, Does.Contain("batch.Affords(RequestGateCost(q, actorInfo))"));
-			Assert.That(u, Does.Contain("ReserveAdmits(batch, RequestGateCost(q, actorInfo))"));
+			Assert.That(u, Does.Contain("LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo, batch, ReserveAdmits);"), "BuildUnit's queue pick is the shared McvPaygoCA.PickRequestQueue: a paygo name skips the afford and reserve tests");
 			Assert.That(u, Does.Not.Contain("batch.Affords(Cost(q, actorInfo))"), "the request path no longer reads the full price directly");
+			Assert.That(u, Does.Not.Contain("batch.SlotsFree(q, LiveFreeSlots(q)) > 0"), "no second, inline queue pick beside the shared one");
+			var pick = Source("mods/CA/Traits/BotModules/BotModuleLogic/McvPaygoCA.cs");
+			Assert.That(pick, Does.Contain("if (batch.SlotsFree(queue, liveFreeSlots(queue)) <= 0)"));
+			Assert.That(pick, Does.Contain("if (batch.Affords(cost) && reserveAdmits(batch, cost))"));
 			var p = Source(Paygo);
 			var start = p.IndexOf("bool RequestShouldBuild(", StringComparison.Ordinal);
 			var body = p.Substring(start, p.IndexOf("// Before the pause votes", start, StringComparison.Ordinal) - start);
@@ -322,6 +326,241 @@ namespace OpenRA.Mods.Cameo.Test
 			var classic = blocks.Single(b => b.Key == "UnitBuilderBotModuleCA@classic").Value.Nodes;
 			foreach (var key in new[] { "UnitAffordWeight", "UnitAffordWeightPercent", "HarvPaygo", "McvPaygo", "McvExpansionCash" })
 				Assert.That(classic.Any(x => x.Key == key), Is.False, $"classic carries no {key}");
+		}
+
+		// ---- Sol FIX_STATIC 2c0cd0b4: a recognised MCV that is not admitted WAITS, it never takes the ordinary zero-gate-cost path ----
+
+		sealed class FakeQueue
+		{
+			public int LiveFree = 1;
+		}
+
+		/// <summary>
+		/// One external construction-MCV request through BuildUnit's fair-service decision, wired from the SAME production helpers BuildUnit calls and in the same order: identity, admission (McvAdmits over
+		/// McvInProduction), Route, the deferral, the shared PickRequestQueue on a real ProducerServiceBatch, then the emit bookkeeping (batch slot, the shared MCV start stamp). unit_afford_weight armed = the
+		/// ordinary gate cost is 0. Two queues that can build the MCV (a free sibling slot). BuildUnit's call order is pinned against the source below.
+		/// </summary>
+		sealed class FairRequestModel
+		{
+			public bool McvRowOn = true, UnitAffordArmed = true, HasYard = true;
+			public int Cash, McvInQueues, Now = 5000, McvStartTick = int.MinValue / 2, ExpansionCash = 1000;
+			public const int FullPrice = 4650;
+			public readonly FakeQueue Main = new(), Sibling = new();
+			public ProducerServiceBatch Batch;
+			public int McvOrders;
+
+			public void NewVisit() => Batch = new ProducerServiceBatch(Cash);
+
+			// the reserve line of the ordinary gate, met: this is the ordinary path with every other test passing, as in Sol's counterexample
+			public static bool ReserveMet(ProducerServiceBatch batch, int cost) => CashLedger.UnitReserveAdmits(batch.BankLeft, 0, cost, 0);
+
+			public bool RequestMcv()
+			{
+				var identity = McvRowOn;
+				var inProduction = McvPaygoCA.McvInProduction(McvInQueues, Now - McvStartTick, 30);
+				var admitted = identity && McvPaygoCA.McvAdmits(true, HasYard, inProduction, Cash, ExpansionCash);
+				var route = McvPaygoCA.Route(false, identity, admitted);
+				if (route == McvPaygoCA.RequestRoute.DeferMcv)
+					return false; // BuildUnit returns false before any ordinary routing: the request stays queued
+
+				var paygo = route == McvPaygoCA.RequestRoute.PaygoMcv;
+				var queue = McvPaygoCA.PickRequestQueue(new[] { Main, Sibling }, q => q.LiveFree, q => UnitAffordArmed ? 0 : FullPrice, paygo, Batch, ReserveMet);
+				if (queue == null)
+					return false;
+
+				McvOrders++;
+				Batch.Reserve(queue, FullPrice);
+				if (paygo)
+					McvStartTick = Now; // the stamp every MCV start path sets
+				return true;
+			}
+		}
+
+		[TestCase(0)]
+		[TestCase(1)]
+		[TestCase(999)]
+		public void AnExpansionMcvBelowTheCashEmitsNothingEvenWithAFreeSiblingSlotAndTheZeroGateCost(int cash)
+		{
+			var m = new FairRequestModel { Cash = cash };
+			m.NewVisit();
+			Assert.That(m.RequestMcv(), Is.False, "expansion below 1000: the request waits");
+			Assert.That(m.McvOrders, Is.EqualTo(0));
+			Assert.That(m.Main.LiveFree + m.Sibling.LiveFree, Is.EqualTo(2), "no slot was taken");
+
+			// the regression witness: the routing before the fix (a denied MCV = identity false) is the Ordinary route, and the ordinary pick at the zero gate cost DOES return a queue
+			Assert.That(McvPaygoCA.Route(false, false, false), Is.EqualTo(McvPaygoCA.RequestRoute.Ordinary));
+			Assert.That(McvPaygoCA.PickRequestQueue(new[] { m.Main, m.Sibling }, q => q.LiveFree, q => 0, false, m.Batch, FairRequestModel.ReserveMet), Is.Not.Null,
+				"the fall-through the review found: an ordinary pick starts it");
+		}
+
+		[Test]
+		public void ALegalExpansionRequestAtTheCashEmitsExactlyOnceAndASecondOneThisVisitEmitsNothing()
+		{
+			var m = new FairRequestModel { Cash = 1000 };
+			m.NewVisit();
+			Assert.That(m.RequestMcv(), Is.True, "at 1000: ordered");
+			Assert.That(m.McvOrders, Is.EqualTo(1));
+			Assert.That(m.RequestMcv(), Is.False, "a second MCV request in the same visit: the first is in production");
+			Assert.That(m.McvOrders, Is.EqualTo(1));
+
+			m.Now += 29;
+			Assert.That(m.RequestMcv(), Is.False, "still inside the latency window");
+			m.Now += 5;
+			m.McvInQueues = 1; // by now the order is in the queue scan
+			Assert.That(m.RequestMcv(), Is.False, "one is in a queue");
+			Assert.That(m.McvOrders, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void AnotherMcvQueuedOrStartedThisVisitEmitsNothingWhateverTheCash()
+		{
+			var queued = new FairRequestModel { Cash = 9999, McvInQueues = 1 };
+			queued.NewVisit();
+			Assert.That(queued.RequestMcv(), Is.False, "expansion, one queued");
+			Assert.That(queued.McvOrders, Is.EqualTo(0));
+
+			var queuedRebuild = new FairRequestModel { Cash = 0, HasYard = false, McvInQueues = 1 };
+			queuedRebuild.NewVisit();
+			Assert.That(queuedRebuild.RequestMcv(), Is.False, "rebuild, one queued");
+			Assert.That(queuedRebuild.McvOrders, Is.EqualTo(0));
+
+			// started this visit by ANOTHER path (the rebuild step or the paygo request step stamp the same tick)
+			var stamped = new FairRequestModel { Cash = 9999 };
+			stamped.McvStartTick = stamped.Now;
+			stamped.NewVisit();
+			Assert.That(stamped.RequestMcv(), Is.False, "started this visit");
+			stamped.McvStartTick = stamped.Now - 29;
+			Assert.That(stamped.RequestMcv(), Is.False, "started 29 ticks ago");
+			Assert.That(stamped.McvOrders, Is.EqualTo(0));
+			stamped.McvStartTick = stamped.Now - 30;
+			Assert.That(stamped.RequestMcv(), Is.True, "the stamp expired and nothing is in a queue: the order never landed, so a new one is legal");
+		}
+
+		[Test]
+		public void ARebuildMcvEmitsOnceAtZeroCashAndADeferredExpansionStartsWhenTheCashArrives()
+		{
+			var rebuild = new FairRequestModel { Cash = 0, HasYard = false };
+			rebuild.NewVisit();
+			Assert.That(rebuild.RequestMcv(), Is.True, "no yard: a rebuild at 0 cash");
+			Assert.That(rebuild.RequestMcv(), Is.False);
+			Assert.That(rebuild.McvOrders, Is.EqualTo(1));
+
+			var expansion = new FairRequestModel { Cash = 999 };
+			expansion.NewVisit();
+			Assert.That(expansion.RequestMcv(), Is.False, "waits at 999");
+			expansion.Cash = 1000;
+			expansion.NewVisit();
+			Assert.That(expansion.RequestMcv(), Is.True, "the same request starts when the cash reaches 1000");
+			Assert.That(expansion.McvOrders, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void WithTheRowOffAnMcvTakesTheOrdinaryRouteAndTheOriginalFullPriceTest()
+		{
+			var poor = new FairRequestModel { McvRowOn = false, UnitAffordArmed = false, Cash = 999 };
+			poor.NewVisit();
+			Assert.That(poor.RequestMcv(), Is.False, "original: the full price 4650 never meets a bank of 999");
+			var rich = new FairRequestModel { McvRowOn = false, UnitAffordArmed = false, Cash = 5000 };
+			rich.NewVisit();
+			Assert.That(rich.RequestMcv(), Is.True, "original: an affordable MCV starts through the ordinary pick");
+			Assert.That(McvPaygoCA.Route(false, false, false), Is.EqualTo(McvPaygoCA.RequestRoute.Ordinary));
+			Assert.That(McvPaygoCA.Route(false, false, true), Is.EqualTo(McvPaygoCA.RequestRoute.Ordinary), "identity false (row off) never routes to paygo");
+		}
+
+		[Test]
+		public void TheRouteTableSeparatesIdentityFromAdmission()
+		{
+			Assert.That(McvPaygoCA.Route(true, false, false), Is.EqualTo(McvPaygoCA.RequestRoute.PaygoHarvester));
+			Assert.That(McvPaygoCA.Route(true, true, true), Is.EqualTo(McvPaygoCA.RequestRoute.PaygoHarvester), "a harvester is never an MCV route");
+			Assert.That(McvPaygoCA.Route(false, true, true), Is.EqualTo(McvPaygoCA.RequestRoute.PaygoMcv));
+			Assert.That(McvPaygoCA.Route(false, true, false), Is.EqualTo(McvPaygoCA.RequestRoute.DeferMcv), "recognised and not admitted: it waits");
+			Assert.That(McvPaygoCA.Route(false, false, false), Is.EqualTo(McvPaygoCA.RequestRoute.Ordinary));
+			Assert.That(McvPaygoCA.Route(false, false, true), Is.EqualTo(McvPaygoCA.RequestRoute.Ordinary));
+		}
+
+		[Test]
+		public void TheMcvInProductionCountAddsOneInsideTheLatencyWindow()
+		{
+			Assert.That(McvPaygoCA.McvInProduction(0, 0, 30), Is.EqualTo(1), "started this tick");
+			Assert.That(McvPaygoCA.McvInProduction(0, 29, 30), Is.EqualTo(1));
+			Assert.That(McvPaygoCA.McvInProduction(0, 30, 30), Is.EqualTo(0));
+			Assert.That(McvPaygoCA.McvInProduction(1, 5, 30), Is.EqualTo(2));
+			Assert.That(McvPaygoCA.McvInProduction(2, int.MaxValue, 30), Is.EqualTo(2), "a stamp that never happened adds nothing");
+			Assert.That(McvPaygoCA.McvInProduction(-3, 100, 30), Is.EqualTo(0), "a negative count clamps");
+		}
+
+		[Test]
+		public void TheSharedQueuePickEqualsTheOriginalInlinePredicateOverTheWholeGrid()
+		{
+			var checkedCases = 0;
+			foreach (var bank in new[] { 0, 100, 5000 })
+				foreach (var cost in new[] { 0, 100, 4650 })
+					foreach (var paygo in new[] { false, true })
+						foreach (var reserve in new[] { false, true })
+							foreach (var taken in new[] { 0, 1, 2 })
+							{
+								var queues = new[] { new FakeQueue { LiveFree = 0 }, new FakeQueue { LiveFree = 1 }, new FakeQueue { LiveFree = 2 } };
+								var batch = new ProducerServiceBatch(bank);
+								for (var i = 0; i < taken; i++)
+									batch.Reserve(queues[1 + (i % 2)], 0);
+
+								bool Reserve(ProducerServiceBatch b, int c) => reserve;
+
+								// the inline predicate BuildUnit carried before this commit
+								var original = queues.FirstOrDefault(q => batch.SlotsFree(q, q.LiveFree) > 0 && (paygo || batch.Affords(cost) && Reserve(batch, cost)));
+								var shared = McvPaygoCA.PickRequestQueue(queues, q => q.LiveFree, q => cost, paygo, batch, Reserve);
+								Assert.That(ReferenceEquals(shared, original), Is.True, $"bank={bank} cost={cost} paygo={paygo} reserve={reserve} taken={taken}");
+								checkedCases++;
+							}
+
+			Assert.That(checkedCases, Is.EqualTo(3 * 3 * 2 * 2 * 3));
+		}
+
+		[Test]
+		public void BuildUnitDefersADeniedMcvBeforeAnyOrdinaryRoutingAndEveryMcvStartStampsTheSameTick()
+		{
+			var u = Source(UnitBuilder);
+			var start = u.IndexOf("bool BuildUnit(IBot bot, BuildIntent intent, ProducerServiceBatch batch = null)", StringComparison.Ordinal);
+			var body = u.Substring(start, u.IndexOf("// U1: a request that can never be served", start, StringComparison.Ordinal) - start);
+			var route = body.IndexOf("var route = McvPaygoCA.Route(", StringComparison.Ordinal);
+			var defer = body.IndexOf("if (route == McvPaygoCA.RequestRoute.DeferMcv)", StringComparison.Ordinal);
+			var loop = body.IndexOf("foreach (var buildableInfo in actorInfo.TraitInfos<BuildableInfo>())", StringComparison.Ordinal);
+			var veto = body.IndexOf("RequestShouldBuild(", StringComparison.Ordinal);
+			var pick = body.IndexOf("McvPaygoCA.PickRequestQueue(", StringComparison.Ordinal);
+			var emit = body.IndexOf("EmitIntentProduction(bot, queue.Actor, intent);", StringComparison.Ordinal);
+			Assert.That(route, Is.GreaterThan(0));
+			Assert.That(defer, Is.GreaterThan(route));
+			Assert.That(loop, Is.GreaterThan(defer), "the deferral is before the queue loop, in fair and legacy mode alike");
+			Assert.That(veto, Is.GreaterThan(loop));
+			Assert.That(pick, Is.GreaterThan(veto));
+			Assert.That(emit, Is.GreaterThan(pick));
+
+			var block = body.Substring(defer, loop - defer);
+			Assert.That(block, Does.Contain("\"mcv_deferred\""));
+			Assert.That(block, Does.Contain("return false;"));
+			Assert.That(block, Does.Not.Contain("EmitIntentProduction"), "a deferred MCV emits nothing");
+			Assert.That(block, Does.Not.Contain("batch."), "and reserves nothing");
+
+			// the emit of an admitted MCV stamps the same tick as the other two MCV start paths; no other write of the stamp exists
+			Assert.That(body, Does.Contain("if (paygoMcv)\n\t\t\t\t\t\tmcvStartTick = world.WorldTick;"));
+			Assert.That(u, Does.Contain("mcvStartTick = now; // mcv_paygo"), "the rebuild step stamps it");
+			Assert.That(Source(Paygo), Does.Contain("mcvStartTick = world.WorldTick;\n\t\t\t\t\t\tAIUtils.BotDebug(\"AI: {0} decided to build {1}: construction MCV request, pay-as-you-go (mcv_paygo).\""), "the paygo request step stamps it");
+			var writes = System.Text.RegularExpressions.Regex.Matches(u + Source(Paygo) + Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.HarvesterTarget.cs"), @"\bmcvStartTick = (now|world\.WorldTick);").Count;
+			Assert.That(writes, Is.EqualTo(3), "rebuild step, paygo request step, BuildUnit: one stamp, three writers");
+		}
+
+		[Test]
+		public void TheMcvIdentityReadsOnlyTheRowAndTheTypesNeverTheCashOrTheQueues()
+		{
+			var p = Source(Paygo);
+			var start = p.IndexOf("bool IsPaygoMcvRequest(string name)", StringComparison.Ordinal);
+			var body = p.Substring(start, p.IndexOf("/// <summary>mcv_paygo ADMISSION", start, StringComparison.Ordinal) - start);
+			Assert.That(body, Does.Contain("if (!McvPaygoOn)\n\t\t\t\treturn false;"), "row off: no identity, so every name keeps the original route");
+			Assert.That(body, Does.Contain("return types != null && types.Contains(name);"));
+			foreach (var read in new[] { "GetCashAndResources", "AllQueued", "ActorsWithTrait", "ActorsHavingTrait", "mcvStartTick" })
+				Assert.That(body, Does.Not.Contain(read), $"identity is not admission: it never reads {read}");
+
+			Assert.That(p, Does.Contain("if (!IsPaygoMcvRequest(name))\n\t\t\t\treturn false;"), "admission starts from the identity");
 		}
 
 		// ---- the DEV crawl-want line ----
