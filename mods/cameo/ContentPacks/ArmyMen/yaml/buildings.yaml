@@ -71,7 +71,7 @@ army_hq_upgrade_lvl2:
 	Buildable:
 		BuildPaletteOrder: 80
 		Queue: BuildingAddons
-		Prerequisites: ~army_hq, army_barracks, army_garage
+		Prerequisites: ~army_hq, army_barracks, army_garage, army_hq_upgrade_lvl2_available
 		Description: Unlocks Tier 2 Buildings
 	Plug:
 		Type: army_hq_upgrade_lvl2
