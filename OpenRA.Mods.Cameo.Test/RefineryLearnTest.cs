@@ -129,7 +129,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(rd, Does.Contain("bool RefLearnArmed => Info.RefLearn && RefDemandArmed && !ablateRefLearn.Off(player, AblationIds.RefLearn);"));
 			Assert.That(rd, Does.Contain("ZoneCapAt(z) + EcoFloorLift()"), "the ECO-TIMING-FLOOR lift stays on top of the learned cap");
 			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"), Does.Contain("ZoneCapAt(field) + EcoFloorLift()"));
-			Assert.That(Source("packaging/ai.yaml"), Does.Contain("RefLearn: true"), "armed by the playtest B2 ARM (generic only)");
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("RefLearn: false").And.Not.Contain("RefLearn: true"), "OFF again (Orchestrator ruling R-A 11-30); re-arm only after ECON-REF-02 lands and the REF-LEARN S1-S3 slices pass the ref_learn row");
 		}
 
 		[Test]

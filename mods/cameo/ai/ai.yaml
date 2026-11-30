@@ -4683,8 +4683,9 @@ Player:
 		EcoTimingFloor: true
 		RefineryZoneRadius: 10
 		RefineryPerZoneCap: 2
-		# REF-LEARN-01 stays off until its ablation and integration gates pass; off preserves the previous decisions.
-		RefLearn: true
+		# REF-LEARN-01 is OFF (Orchestrator ruling R-A, 2026-11-30): armed, it counts allied refineries per zone (ZoneStandingCount) instead of CountWithin, which is not bit-identical to off and starves 6v6 teams (ECON-REF-02 RCA). Off preserves the previous decisions.
+		# Re-arm only after ECON-REF-02 (team refinery board) has landed AND the REF-LEARN S1-S3 slices pass the ref_learn ablation row.
+		RefLearn: false
 		RefinerySecondPerZoneMinCells: 40
 		RefinerySpacingCells: 10
 		RefinerySpacingFallbackCells: 5
