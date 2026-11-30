@@ -34,18 +34,23 @@ NO-SIGNAL GAMES (user ruling 2026-11-29): a valid game whose records carry no fi
 no estimate changes and no Applied key is added. So the count of valid games (the Games entries) advances, the count of observations (the Applied keys) does not,
 and a replay of the game is recognised (idempotent per game id; a later run that brings a signal for it is refused, exit 7). An invocation with NO records
 has no game id and closes nothing: without a receipt from the post-game step a game without exposure lines cannot be told from a crashed one.
+ONE WRITER: the read of the snapshot, the step and the replace run under an exclusive OS lock on `<snapshot>.lock` (released by the OS when the process ends,
+so a crashed fitter leaves no stale lock; the file itself stays). A second fitter waits up to LOCK_WAIT_SECONDS, then exits 8 and changes nothing.
+The new snapshot is written to a temp file with a unique name and moved into place.
 A (game, personality, knob) that was already applied is skipped (idempotent). A MISSING snapshot file is the one first-use case (empty table).
 The write is atomic (temp file + fsync + replace) after the new text re-parses to the same table; the prior snapshot is kept as learn_all.before.<game>.yaml and every
 refusal / write is appended to learn_all_fit.log, both next to the exposure file (the DEV game folder). Enemy `weight` = number of enemy players that entry stands for
 (per-player counting, 1..64): the E_eff seed expands it, exactly as the runtime reader sees one entry per player. No main target (null, empty or a Random pick) = the all-enemy aggregate alone (never a pull toward global; no enemies either = global), as the runtime.
 """
 import argparse
+import contextlib
 import datetime
 import json
 import math
 import os
 import re
 import sys
+import time
 
 ONE = 1000
 STORE_MIN = 50
@@ -595,6 +600,50 @@ def apply_records(table, game, records):
     return steps
 
 
+LOCK_WAIT_SECONDS = 60.0
+LOCK_POLL_SECONDS = 0.1
+
+
+class LockBusy(Exception):
+    pass
+
+
+def acquire_lock(lock_path, wait_seconds):
+    """Exclusive, non-inherited OS lock on one byte of the lock file. Returns the open handle; raises LockBusy after wait_seconds, OSError when the file cannot be opened."""
+    handle = open(lock_path, "a+b")
+    deadline = time.monotonic() + max(0.0, wait_seconds)
+    while True:
+        try:
+            handle.seek(0)
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return handle
+        except OSError:
+            if time.monotonic() >= deadline:
+                handle.close()
+                raise LockBusy(lock_path)
+            time.sleep(LOCK_POLL_SECONDS)
+
+
+def release_lock(handle):
+    try:
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    except OSError:
+        pass
+    finally:
+        handle.close()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--exposures", nargs="+", required=True, help="exposure JSONL of ONE game (the post-game step passes that game's file)")
@@ -625,66 +674,78 @@ def main(argv=None):
         log("REFUSED exit=%d %s" % (code, message))
         return code
 
-    # A missing snapshot is the one first-use case. An EXISTING one must be a fully valid snapshot: never reset, never silently repaired.
-    if os.path.exists(path):
-        old_text = open(path, "r", encoding="utf-8").read()
-        try:
-            table = parse_text_strict(old_text)
-        except SnapshotError as exc:
-            return refuse(6, "refused: the existing snapshot %s is not valid (%s); it was left untouched, no step was applied" % (path, exc))
-    else:
-        old_text, table = None, Table()
-
-    known = table.games.get(game)
-    already = known is not None or any(k.startswith(game + "|") for k in table.applied)
-    if known is not None and known != seq:
-        return refuse(5, "refused: game %s was applied with seq %d, now seq %d" % (game, known, seq))
-    if not already and table.last_seq is not None and seq <= table.last_seq:
-        return refuse(4, "refused: game seq %d is not above the snapshot's LastSeq %d (games are applied in order)" % (seq, table.last_seq))
-    if already:
-        extra = sorted(actionable_keys(game, records) - table.applied)
-        if extra:
-            return refuse(7, "refused: game %s is already closed; it would newly apply %s (a closed game can only be replayed exactly, never extended)" % (game, ", ".join(extra)))
-
-    before = stored_values(table)
-    steps = apply_records(table, game, records)
-    missing = missing_signals(records)
-    if steps == 0 and already:
-        print("game %s: already closed; snapshot unchanged" % game)
-        return 0
-    # steps == 0 here = a valid game without any finite signal: it is closed (game count +1) with every estimate and the observation keys untouched.
-    after = stored_values(table)
-    moved = sum(1 for key, value in after.items() if before.get(key) != value)
-    table.games[game] = seq
-    table.last_seq = seq if table.last_seq is None else max(table.last_seq, seq)
-    new_text = write_text(table)
-    if args.dry_run:
-        sys.stdout.write(new_text)
-        return 0
+    # One writer at a time: everything from the read of the snapshot to its replacement is under the lock.
     try:
-        if write_text(parse_text_strict(new_text)) != new_text:
-            raise SnapshotError("the new snapshot does not re-parse to the same table")
-    except SnapshotError as exc:
-        return refuse(6, "refused: the new snapshot failed its own validation (%s); the accepted snapshot was left untouched" % exc)
-    if old_text is not None:
-        with open(os.path.join(folder, "learn_all.before.%s.yaml" % game), "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(old_text)
-    tmp = path + ".tmp"
-    try:
-        with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(new_text)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(tmp, path)
+        lock = acquire_lock(path + ".lock", LOCK_WAIT_SECONDS)
+    except LockBusy:
+        return refuse(8, "refused: another fitter holds %s.lock (waited %.1f s); nothing was read or written, run this game again" % (path, LOCK_WAIT_SECONDS))
     except OSError as exc:
-        return refuse(6, "refused: the snapshot could not be written (%s); the accepted snapshot was left untouched" % exc)
-    # Diagnostic counts only (never read back): observations = (personality, knob) steps, moved = stored values that changed, missing = entries without a finite signal.
-    log("%s seq=%d steps=%d moved=%d missing=%d games=%d snapshot=%s" % ("APPLIED" if steps else "CLOSED_NO_SIGNAL", seq, steps, moved, missing, len(table.games), path))
-    if steps:
-        print("game %s: %d steps applied -> %s" % (game, steps, path))
-    else:
-        print("game %s: no signal; closed without a step (%d entries without evidence) -> %s" % (game, missing, path))
-    return 0
+        return refuse(6, "refused: the lock file of %s could not be opened (%s); the accepted snapshot was left untouched" % (path, exc))
+    try:
+        # A missing snapshot is the one first-use case. An EXISTING one must be a fully valid snapshot: never reset, never silently repaired.
+        if os.path.exists(path):
+            old_text = open(path, "r", encoding="utf-8").read()
+            try:
+                table = parse_text_strict(old_text)
+            except SnapshotError as exc:
+                return refuse(6, "refused: the existing snapshot %s is not valid (%s); it was left untouched, no step was applied" % (path, exc))
+        else:
+            old_text, table = None, Table()
+
+        known = table.games.get(game)
+        already = known is not None or any(k.startswith(game + "|") for k in table.applied)
+        if known is not None and known != seq:
+            return refuse(5, "refused: game %s was applied with seq %d, now seq %d" % (game, known, seq))
+        if not already and table.last_seq is not None and seq <= table.last_seq:
+            return refuse(4, "refused: game seq %d is not above the snapshot's LastSeq %d (games are applied in order)" % (seq, table.last_seq))
+        if already:
+            extra = sorted(actionable_keys(game, records) - table.applied)
+            if extra:
+                return refuse(7, "refused: game %s is already closed; it would newly apply %s (a closed game can only be replayed exactly, never extended)" % (game, ", ".join(extra)))
+
+        before = stored_values(table)
+        steps = apply_records(table, game, records)
+        missing = missing_signals(records)
+        if steps == 0 and already:
+            print("game %s: already closed; snapshot unchanged" % game)
+            return 0
+        # steps == 0 here = a valid game without any finite signal: it is closed (game count +1) with every estimate and the observation keys untouched.
+        after = stored_values(table)
+        moved = sum(1 for key, value in after.items() if before.get(key) != value)
+        table.games[game] = seq
+        table.last_seq = seq if table.last_seq is None else max(table.last_seq, seq)
+        new_text = write_text(table)
+        if args.dry_run:
+            sys.stdout.write(new_text)
+            return 0
+        try:
+            if write_text(parse_text_strict(new_text)) != new_text:
+                raise SnapshotError("the new snapshot does not re-parse to the same table")
+        except SnapshotError as exc:
+            return refuse(6, "refused: the new snapshot failed its own validation (%s); the accepted snapshot was left untouched" % exc)
+        if old_text is not None:
+            with open(os.path.join(folder, "learn_all.before.%s.yaml" % game), "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(old_text)
+        tmp = "%s.%d.tmp" % (path, os.getpid())
+        try:
+            with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(new_text)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp, path)
+        except OSError as exc:
+            with contextlib.suppress(OSError):
+                os.remove(tmp)
+            return refuse(6, "refused: the snapshot could not be written (%s); the accepted snapshot was left untouched" % exc)
+        # Diagnostic counts only (never read back): observations = (personality, knob) steps, moved = stored values that changed, missing = entries without a finite signal.
+        log("%s seq=%d steps=%d moved=%d missing=%d games=%d snapshot=%s" % ("APPLIED" if steps else "CLOSED_NO_SIGNAL", seq, steps, moved, missing, len(table.games), path))
+        if steps:
+            print("game %s: %d steps applied -> %s" % (game, steps, path))
+        else:
+            print("game %s: no signal; closed without a step (%d entries without evidence) -> %s" % (game, missing, path))
+        return 0
+    finally:
+        release_lock(lock)
 
 
 if __name__ == "__main__":
