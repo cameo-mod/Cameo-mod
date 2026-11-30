@@ -30,6 +30,10 @@ game_id, a duplicate or missing `seat`, a game already applied under another seq
 snapshot's LastSeq (game order; LastSeq never decreases); 6 = the EXISTING snapshot is not a valid snapshot (bad root/version/entry, empty or truncated file):
 the fitter NEVER replaces it with a fresh table (never reset), it refuses the step, leaves the bytes untouched and logs the refusal; 7 = the game is already closed
 but the records would apply a (personality, knob) it never applied (chronological order: a closed game can only be replayed exactly, never extended).
+NO-SIGNAL GAMES (user ruling 2026-11-29): a valid game whose records carry no finite signal at all is still CLOSED: its id and seq are recorded (Games, LastSeq),
+no estimate changes and no Applied key is added. So the count of valid games (the Games entries) advances, the count of observations (the Applied keys) does not,
+and a replay of the game is recognised (idempotent per game id; a later run that brings a signal for it is refused, exit 7). An invocation with NO records
+has no game id and closes nothing: without a receipt from the post-game step a game without exposure lines cannot be told from a crashed one.
 A (game, personality, knob) that was already applied is skipped (idempotent). A MISSING snapshot file is the one first-use case (empty table).
 The write is atomic (temp file + fsync + replace) after the new text re-parses to the same table; the prior snapshot is kept as learn_all.before.<game>.yaml and every
 refusal / write is appended to learn_all_fit.log, both next to the exposure file (the DEV game folder). Enemy `weight` = number of enemy players that entry stands for
@@ -563,6 +567,23 @@ def actionable_keys(game, records):
     return keys
 
 
+def missing_signals(records):
+    """The (seat, knob) entries of one game that carry no finite signal: missing or insufficient evidence, never a step."""
+    return sum(1 for seats in seats_by_knob(records).values() for seat in seats if not _finite(seat.signal))
+
+
+def stored_values(table):
+    """Every stored estimate by (personality, knob, field), for the diagnostic count of values a game actually moved."""
+    values = {}
+    for personality, knobs in table.personalities.items():
+        for knob, axes in knobs.items():
+            values[(personality, knob, "Global")] = axes.global_
+            for prefix, mapping in (("Own@", axes.own), ("Enemy@", axes.enemy), ("Style@", axes.style)):
+                for k, v in mapping.items():
+                    values[(personality, knob, prefix + k)] = v
+    return values
+
+
 def apply_records(table, game, records):
     """Applies every knob of ONE (validated) game. Returns the number of (personality, knob) steps taken."""
     steps = 0
@@ -625,10 +646,15 @@ def main(argv=None):
         if extra:
             return refuse(7, "refused: game %s is already closed; it would newly apply %s (a closed game can only be replayed exactly, never extended)" % (game, ", ".join(extra)))
 
+    before = stored_values(table)
     steps = apply_records(table, game, records)
-    if steps == 0:
-        print("game %s: nothing to apply (already applied or no evidence); snapshot unchanged" % game)
+    missing = missing_signals(records)
+    if steps == 0 and already:
+        print("game %s: already closed; snapshot unchanged" % game)
         return 0
+    # steps == 0 here = a valid game without any finite signal: it is closed (game count +1) with every estimate and the observation keys untouched.
+    after = stored_values(table)
+    moved = sum(1 for key, value in after.items() if before.get(key) != value)
     table.games[game] = seq
     table.last_seq = seq if table.last_seq is None else max(table.last_seq, seq)
     new_text = write_text(table)
@@ -652,8 +678,12 @@ def main(argv=None):
         os.replace(tmp, path)
     except OSError as exc:
         return refuse(6, "refused: the snapshot could not be written (%s); the accepted snapshot was left untouched" % exc)
-    log("APPLIED seq=%d steps=%d snapshot=%s" % (seq, steps, path))
-    print("game %s: %d steps applied -> %s" % (game, steps, path))
+    # Diagnostic counts only (never read back): observations = (personality, knob) steps, moved = stored values that changed, missing = entries without a finite signal.
+    log("%s seq=%d steps=%d moved=%d missing=%d games=%d snapshot=%s" % ("APPLIED" if steps else "CLOSED_NO_SIGNAL", seq, steps, moved, missing, len(table.games), path))
+    if steps:
+        print("game %s: %d steps applied -> %s" % (game, steps, path))
+    else:
+        print("game %s: no signal; closed without a step (%d entries without evidence) -> %s" % (game, missing, path))
     return 0
 
 
