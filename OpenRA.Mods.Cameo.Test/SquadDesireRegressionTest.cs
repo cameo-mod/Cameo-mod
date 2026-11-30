@@ -275,7 +275,7 @@ namespace OpenRA.Mods.Cameo.Test
 					(SquadDesireStance.Regroup, "Move", new CPos(8, 8)),
 					(SquadDesireStance.Harass, "AttackMove", new CPos(20, 20)),
 					(SquadDesireStance.Reinforce, "Move", new CPos(12, 12)) };
-				foreach (var type in AllSquadTypes)
+				foreach (var type in DesireSquadTypes)
 					foreach (var (stance, order, cell) in routes)
 						yield return new TestCaseData(type, stance, order, cell);
 			}
