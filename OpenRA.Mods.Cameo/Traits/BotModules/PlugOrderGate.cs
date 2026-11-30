@@ -25,10 +25,6 @@ namespace OpenRA.Mods.Cameo.Traits
 	// Pure seam: no World, no Actor, so the state machine is unit-testable.
 	internal sealed class PlugOrderGate
 	{
-		// The order can reach the queue late under load: BaseBuilderQueueEvalCA.MaxInFlightTicks = 24 is the
-		// repo's own in-flight window. A silent refusal is judged only after this many ticks.
-		internal const int SettleTicks = 24;
-
 		sealed class Slot
 		{
 			internal int IssuedTick = -1; // -1 = no order outstanding
@@ -43,11 +39,14 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly int settleTicks;
 		readonly Dictionary<string, Slot> slots = new();
 
-		public PlugOrderGate(int backoffTicks, int backoffCapTicks, int settleTicks = SettleTicks)
+		// settleTicks is the window before a silent refusal is judged. The order can reach the queue late under load
+		// (BaseBuilderQueueEvalCA.MaxInFlightTicks = 24 is the repo's in-flight window), so the caller supplies it:
+		// the learned value on the bot path, the Info prior otherwise. Required, no default (ZERG-LEARN-01 design 03 section 4).
+		public PlugOrderGate(int backoffTicks, int backoffCapTicks, int settleTicks)
 		{
 			this.backoffTicks = Math.Max(1, backoffTicks);
 			this.backoffCapTicks = Math.Max(this.backoffTicks, backoffCapTicks);
-			// ZERG-LEARN-01: the settle window is learned too (prior SettleTicks); at least one tick.
+			// Safety guard: at least one tick.
 			this.settleTicks = Math.Max(1, settleTicks);
 		}
 

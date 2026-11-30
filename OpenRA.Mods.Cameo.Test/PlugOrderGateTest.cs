@@ -21,13 +21,14 @@ namespace OpenRA.Mods.Cameo.Test
 		const string Lair = "zerg_lair";
 		const int Base = 25;
 		const int Cap = 1500;
+		const int Settle = 24;
 
 		// Runs the gate the way BotTick does: one check per tick, one order when allowed.
 		// accept = the engine queues the item and keeps it pending for acceptedTicks, then it leaves (done).
 		// Returns the orders issued and how many were issued while the item was still pending (must stay 0).
 		static (int Orders, int OrdersWhilePending) Run(bool accept, int ticks)
 		{
-			var gate = new PlugOrderGate(Base, Cap);
+			var gate = new PlugOrderGate(Base, Cap, Settle);
 			var orders = 0;
 			var ordersWhilePending = 0;
 			var pendingUntil = -1;
@@ -54,14 +55,14 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheFirstOrderIsAllowedWhenNothingIsPending()
 		{
-			var gate = new PlugOrderGate(Base, Cap);
+			var gate = new PlugOrderGate(Base, Cap, Settle);
 			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
 		}
 
 		[Test]
 		public void NothingIsOrderedWhileTheItemIsPending()
 		{
-			var gate = new PlugOrderGate(Base, Cap);
+			var gate = new PlugOrderGate(Base, Cap, Settle);
 			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
 			gate.Issued(Lair, 0);
 
@@ -80,7 +81,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AnAcceptedItemThatLeavesTheQueueIsDoneAndWaitsOneBackoff()
 		{
-			var gate = new PlugOrderGate(Base, Cap);
+			var gate = new PlugOrderGate(Base, Cap, Settle);
 			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
 			gate.Issued(Lair, 0);
 			Assert.That(gate.MayIssue(Lair, 1, pending: true), Is.False);
@@ -101,7 +102,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ALateAcceptResetsTheRefusalBackoff()
 		{
 			// Judged refused at tick 24 (no item yet), then the item appears at tick 30: a late accept, not a refusal.
-			var gate = new PlugOrderGate(Base, Cap);
+			var gate = new PlugOrderGate(Base, Cap, Settle);
 			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
 			gate.Issued(Lair, 0);
 			Assert.That(gate.MayIssue(Lair, 24, pending: false), Is.False, "refusal judged, backoff 25");
@@ -129,7 +130,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheBackoffDoublesPerRefusalAndIsCapped()
 		{
-			var gate = new PlugOrderGate(Base, Cap);
+			var gate = new PlugOrderGate(Base, Cap, Settle);
 			Assert.That(gate.BackoffFor(1), Is.EqualTo(25));
 			Assert.That(gate.BackoffFor(2), Is.EqualTo(50));
 			Assert.That(gate.BackoffFor(3), Is.EqualTo(100));
@@ -140,7 +141,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void PlugTypesAreGatedIndependently()
 		{
-			var gate = new PlugOrderGate(Base, Cap);
+			var gate = new PlugOrderGate(Base, Cap, Settle);
 			Assert.That(gate.MayIssue(Lair, 0, pending: false), Is.True);
 			gate.Issued(Lair, 0);
 			Assert.That(gate.MayIssue("zerg_hive", 1, pending: false), Is.True, "another plug is not blocked by lair's order");

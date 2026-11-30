@@ -41,8 +41,13 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("ZERG-LEARN-01: the prior of the learned cap for the refusal retry backoff, in ticks (knob zerg.plug_backoff.cap, clamp [24, 1500]).")]
 		public readonly int RetryBackoffCapTicks = 1500;
 
-		[Desc("ZERG-LEARN-01: the prior of the learned settle window (knob zerg.plug_backoff.settle, clamp [24, 1500]): ticks after an order before a silent refusal is judged.")]
+		[Desc("ZERG-LEARN-01: the prior of the learned settle window (knob zerg.plug_backoff.settle): ticks after an order before a silent refusal is judged.")]
 		public readonly int SettleTicks = 24;
+
+		[Desc("ZERG-LEARN-01 switch: read the retry backoff, cap and settle window from the learned knobs.",
+			"Code default False (no learned read). Armed True in the generic ai.yaml block only (ruling; Classic has no genericbot).",
+			"False = the Info priors, whatever the snapshot holds.")]
+		public readonly bool LearnRetryBackoff = false;
 
 		public override object Create(ActorInitializer init) { return new PlugSpawnerBotModuleCA(init.Self, this); }
 	}
@@ -50,10 +55,10 @@ namespace OpenRA.Mods.Cameo.Traits
 	public class PlugSpawnerBotModuleCA : ConditionalTrait<PlugSpawnerBotModuleCAInfo>, IBotTick, INotifyCreated
 	{
 		readonly World world;
-		PlugOrderGate orderGate; // ZERG-SPAM-01: one outstanding order per plug, backoff after a silent refusal
+		PlugOrderGate orderGate; // ZERG-SPAM-01: one outstanding order per plug, backoff after a silent refusal; built once in Created
 		TechTree techTree;
 		AblationLatch ablateAddonService;
-		AblationLatch ablateZergLearn; // ZERG-LEARN-01 row: off = the Info priors, no learned read // UPGRADE-QUEUE-02 ABLATE hook (DEV-only provider; absent in release = always on)
+		AblationLatch ablateZergLearn; // ZERG-LEARN-01 row: off = the Info priors, no learned read
 
 		// plugActor -> (plug type, host name set, prerequisites, actor info)
 		readonly Dictionary<string, (string Type, HashSet<string> Hosts, string[] Prerequisites, ActorInfo Info)> plugs = new();
@@ -64,18 +69,17 @@ namespace OpenRA.Mods.Cameo.Traits
 			: base(info)
 		{
 			world = self.World;
-			orderGate = new PlugOrderGate(info.RetryBackoffTicks, info.RetryBackoffCapTicks, info.SettleTicks);
 		}
 
 		protected override void Created(Actor self)
 		{
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
 
-			// ZERG-LEARN-01: the retry backoff, cap and settle window come from the learned knobs; the Info values are the priors.
-			var learned = ablateZergLearn.Off(self.Owner, AblationIds.ZergPlugBackoffLearn)
-				? null
-				: self.Owner.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
-			var (backoff, cap, settle) = ResolveLearnedTicks(learned, Info);
+			// ZERG-LEARN-01: the retry backoff, cap and settle window come from the learned knobs when the switch is on
+			// and the row is not ablated; otherwise the Info values (the priors) are used. Built once, here.
+			var knobs = SelectKnobs(Info, ablateZergLearn.Off(self.Owner, AblationIds.ZergPlugBackoffLearn),
+				self.Owner.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault());
+			var (backoff, cap, settle) = ResolveLearnedTicks(knobs, Info);
 			orderGate = new PlugOrderGate(backoff, cap, settle);
 
 			foreach (var kv in Info.Plugs)
@@ -108,7 +112,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		void IBotTick.BotTick(IBot bot)
 		{
 			var player = bot.Player;
-			if (!Info.AddonService || ablateAddonService.Off(player, AblationIds.AddonService))
+			if (orderGate == null || !Info.AddonService || ablateAddonService.Off(player, AblationIds.AddonService))
 				return;
 
 			// AR-4 (fleet orders 2026-10-04b): the owned-host scan is lazy and reads only Pluggable actors, and runs
@@ -156,10 +160,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 		}
 
-		// ZERG-LEARN-01: the learned retry backoff, cap and settle window (ticks). Each is the prior when there is no learned value
-		// (or the ablation row is off), clamped to [LearnMin, LearnMax]. The gate keeps the cap at or above the backoff.
-		internal const int LearnMin = 24;
-		internal const int LearnMax = 1500;
+		// ZERG-LEARN-01 safety bounds (hard guards, not learned, not yaml): every resolved tick value is clamped to
+		// [SafetyMinTicks, SafetyMaxTicks]. The gate keeps the cap at or above the backoff and the settle window at one tick or more.
+		internal const int SafetyMinTicks = 24;
+		internal const int SafetyMaxTicks = 1500;
 
 		internal static class ZergLearnKnobs
 		{
@@ -168,11 +172,19 @@ namespace OpenRA.Mods.Cameo.Traits
 			internal const string Settle = "zerg.plug_backoff.settle";
 		}
 
+		// The learned knobs the bot path may read: the provider when the switch is on and the row is not ablated, else null (priors only).
+		internal static IBotLearnedKnobs SelectKnobs(PlugSpawnerBotModuleCAInfo info, bool ablated, IBotLearnedKnobs provider)
+		{
+			return info.LearnRetryBackoff && !ablated ? provider : null;
+		}
+
+		// Observed style null (below the confidence bar) is the seeded 3-factor value on the provider side; there is no `unknown` class and no S row step for that game (Orchestrator ruling, revised).
+		// Each value is RefineryLearn.Resolve: the Info prior when there is no learned value, scaled by the learned permille, then clamped.
 		internal static (int Backoff, int Cap, int Settle) ResolveLearnedTicks(IBotLearnedKnobs knobs, PlugSpawnerBotModuleCAInfo info)
 		{
-			return (RefineryLearn.Resolve(knobs, ZergLearnKnobs.Backoff, info.RetryBackoffTicks, LearnMin, LearnMax),
-				RefineryLearn.Resolve(knobs, ZergLearnKnobs.Cap, info.RetryBackoffCapTicks, LearnMin, LearnMax),
-				RefineryLearn.Resolve(knobs, ZergLearnKnobs.Settle, info.SettleTicks, LearnMin, LearnMax));
+			return (RefineryLearn.Resolve(knobs, ZergLearnKnobs.Backoff, info.RetryBackoffTicks, SafetyMinTicks, SafetyMaxTicks),
+				RefineryLearn.Resolve(knobs, ZergLearnKnobs.Cap, info.RetryBackoffCapTicks, SafetyMinTicks, SafetyMaxTicks),
+				RefineryLearn.Resolve(knobs, ZergLearnKnobs.Settle, info.SettleTicks, SafetyMinTicks, SafetyMaxTicks));
 		}
 
 		// The first owner queue that can currently produce the plug, else null. Pure seam
