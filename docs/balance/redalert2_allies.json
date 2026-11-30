@@ -3131,7 +3131,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/infantry.yaml#Valued.Cost",
-     "v": "1162"
+     "v": "900"
     },
     "design": {
      "category": "Infantry",
