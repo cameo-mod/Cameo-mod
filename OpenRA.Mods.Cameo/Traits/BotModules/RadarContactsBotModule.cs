@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.AS.Traits;
 using OpenRA.Mods.CA;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Effects;
 using BotSlotPhases = OpenRA.Mods.CA.Traits.BotSlotPhases;
 using OpenRA.Mods.Common.Traits;
@@ -46,6 +47,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"disc (a dot blinking out and back in keeps its drift; a long-gone one re-enters fresh).")]
 		public readonly int TrackGraceTicks = 250;
 
+		[Desc("ARCH-018 row radar_fog_safe (armed for generic only in ai.yaml): the dot's portrait term is the sim-side",
+			"form (frozen record valid, fogged, not shrouded) in place of the render-tick FrozenActor.HasRenderables.",
+			"Everything else is the renderer's own predicate, so the contact set equals the drawn dot set. Off = classic.")]
+		public readonly bool FogSafeAdmission = false;
+
 		public override object Create(ActorInitializer init) { return new RadarContactsBotModule(init.Self, this); }
 	}
 
@@ -67,6 +73,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		IReadOnlyList<BotRadarContact> published = Array.Empty<BotRadarContact>();
 		int nextRefreshTick;
 		bool phaseSeeded;
+		AblationLatch ablateFogSafe; // ARCH-018 row radar_fog_safe
+
+		// Fog-safe portrait term on: the row is armed in the yaml and not ablated for this owner.
+		bool FogSafeOn => Info.FogSafeAdmission && !ablateFogSafe.Off(player, AblationIds.RadarFogSafe);
 
 		public RadarContactsSnapshot Snapshot { get; private set; }
 
@@ -101,6 +111,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			track.VYPerKilotick = VelocityPerKilotick(cell.Y - track.Cell.Y, tick - track.Tick);
 			track.Cell = cell;
 			track.Tick = tick;
+		}
+
+		// Pure, for tests. The sim-side portrait term (ARCH-018 row): a frozen record that is valid, fogged and not
+		// shrouded. The renderer's term is FrozenActor.HasRenderables (not shrouded and renderables present), which
+		// reads render-tick state the simulation must not depend on.
+		internal static bool PortraitVisibleSimSide(bool hasRecord, bool valid, bool fogged, bool shrouded)
+		{
+			return hasRecord && valid && fogged && !shrouded;
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -196,12 +214,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var frozen = player.FrozenActorLayer?.FromID(a.ActorID);
 			var effectiveOwner = a.EffectiveOwner != null && a.EffectiveOwner.Owner != null ? a.EffectiveOwner.Owner : a.Owner;
 
-			// The renderer's own conjunction, branch-for-branch — one predicate on
-			// purpose so the contacts can never drift from what the human sees.
+			// The renderer's own conjunction, branch-for-branch — one predicate on purpose, so the contacts can never
+			// drift from the dots a human sees. A contact exists exactly where the renderer draws a dot (ARCH-018 ruling:
+			// a drawn dot is an allowed observation). The only term the bot computes differently is the portrait: under
+			// the row it is the sim-side form of the same fact, not the render-tick HasRenderables.
+			var portrait = FogSafeOn
+				? PortraitVisibleSimSide(frozen != null, frozen != null && frozen.IsValid,
+					frozen != null && frozen.Visible, frozen != null && frozen.Shrouded)
+				: frozen != null && frozen.HasRenderables;
+
 			var visible = CameoRangedGpsDotEffect.ShouldRenderDot(
 				traitDisabled: dot.IsTraitDisabled,
 				anyWatcherGranted: true,
-				frozenPortraitVisible: frozen != null && frozen.HasRenderables,
+				frozenPortraitVisible: portrait,
 				actorLooksAllied: a.EffectiveOwner != null && a.EffectiveOwner.Owner != null
 					&& player.IsAlliedWith(a.EffectiveOwner.Owner),
 				visibilityModifierDenies: a.TraitsImplementing<IVisibilityModifier>().Any(m => !m.IsVisible(a, player)),
@@ -212,9 +237,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!visible)
 				return;
 
-			var cell = a.Location;
-			if (!tracks.TryGetValue(a.ActorID, out var track))
-				tracks[a.ActorID] = track = new Track { Cell = cell, Tick = tick };
+			Emit(a.ActorID, a.Location, dot.Info.Sequence, effectiveOwner, tick);
+		}
+
+		// Shared drift and contact bookkeeping. The track is keyed by ActorID, which never leaves this type.
+		void Emit(uint id, CPos cell, string sequence, OpenRA.Player owner, int tick)
+		{
+			if (!tracks.TryGetValue(id, out var track))
+				tracks[id] = track = new Track { Cell = cell, Tick = tick };
 			else
 				UpdateTrack(track, cell, tick);
 
@@ -224,8 +254,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Tick = tick,
 				VXPerKilotick = track.VXPerKilotick,
 				VYPerKilotick = track.VYPerKilotick,
-				Class = dot.Info.Sequence,
-				Owner = effectiveOwner
+				Class = sequence,
+				Owner = owner
 			});
 		}
 	}
