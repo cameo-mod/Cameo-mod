@@ -786,8 +786,8 @@ Player:
 	# squads, counter-demand, action budgets) and none of the Fransbot stack —
 	# plus a RevealsMap on its PlayerActor for the mandated omniscience
 	# handicap. `classicbot` enables the old modules; the shared `hardbot`
-	# condition gives it BotLimits@hard + hard-tier build prereqs (and keeps
-	# it out of brutalorhuman), so classic == "old hard bot with full vision".
+	# condition gives it BotLimits@hard + hard-tier build prereqs, so
+	# classic == "old hard bot with full vision".
 	# Harness target: tools/ai/run_ai_match_batch.py --bot-b classic.
 	ModularBot@ClassicAI:
 		Name: bot_ai.classic
@@ -909,9 +909,6 @@ Player:
 	ProvidesPrerequisite@demandartillery:
 		Prerequisite: demand.artillery
 		RequiresCondition: demand-artillery
-	ProvidesPrerequisite@brutalorhuman:
-		Prerequisite: brutalaiorhuman
-		RequiresCondition: !noobbot && !easiestbot && !veryeasybot && !easybot && !mediumbot && !hardbot
 	PowerDownBotModule:
 		RequiresCondition: genericbot || classicbot
 	SupportPowerSliceBotModule:
