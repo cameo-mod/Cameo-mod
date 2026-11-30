@@ -137,7 +137,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var m = Source("mods/Cameo/Traits/BotModules/SupportPowerSliceBotModule.cs");
 			Assert.That(m, Does.Contain("public readonly bool SliceEnabled = false;"));
 			Assert.That(m, Does.Contain("bool Active => Info.SliceEnabled && !ablate.Off(player, AblationIds.SupportPowerSlice);"));
-			Assert.That(m, Does.Contain("\t\t\tif (!Active)\n\t\t\t\treturn;\n\n\t\t\tif (activeToken == Actor.InvalidConditionToken)\n\t\t\t\tactiveToken = self.GrantCondition(Info.ActiveCondition);"),
+			Assert.That(m, Does.Contain("\t\t\tif (!Active)\n\t\t\t{\n\t\t\t\tForgetMemo();\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tif (activeToken == Actor.InvalidConditionToken)\n\t\t\t\tactiveToken = self.GrantCondition(Info.ActiveCondition);"),
 				"nothing runs and no condition is granted while the switch or the row is off");
 		}
 

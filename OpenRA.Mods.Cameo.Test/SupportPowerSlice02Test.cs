@@ -241,10 +241,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Has(m, "frozenWeight = (c, f) => c.GetAttractiveness(f, player.RelationshipWith(f.Owner), player);");
 
 			// forgotten at the start of every bot tick, before the first score
-			Has(m, "memoOn = MemoOn; if (memoOn) memo.NewTick(); var unlimited");
+			Has(m, "var wasOn = memoOn; memoOn = MemoOn; if (memoOn || wasOn) memo.NewTick(); var unlimited", "also on the tick the memo goes from on to off (Sonnet delta N3)");
+			Has(m, "if (!Active) { ForgetMemo(); return; }");
+			Has(m, "void ForgetMemo() { if (!memoOn) return; memo.NewTick(); memoOn = false; }");
 
 			// and nothing is kept once the module is no longer active (Sonnet N3)
-			Has(m, "running.Clear(); // Sonnet N3: nothing is remembered past the module's active time (the weights hold actor references). memo.NewTick(); memoOn = false;");
+			Has(m, "running.Clear(); // Sonnet N3: nothing is remembered past the module's active time (the weights hold actor references). ForgetMemo();");
 
 			// both score sites go through the one function
 			Assert.That(m.Split("decision.GetAttractiveness(").Length - 1, Is.EqualTo(2), "the engine's function is called in Score (memo off) and in the DEV oracle, nowhere else");

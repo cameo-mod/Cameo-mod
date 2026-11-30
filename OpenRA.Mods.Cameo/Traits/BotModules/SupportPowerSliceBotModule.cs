@@ -151,6 +151,14 @@ namespace OpenRA.Mods.Cameo.Traits
 			running.Clear();
 
 			// Sonnet N3: nothing is remembered past the module's active time (the weights hold actor references).
+			ForgetMemo();
+		}
+
+		void ForgetMemo()
+		{
+			if (!memoOn)
+				return;
+
 			memo.NewTick();
 			memoOn = false;
 		}
@@ -158,14 +166,19 @@ namespace OpenRA.Mods.Cameo.Traits
 		void IBotTick.BotTick(IBot bot)
 		{
 			if (!Active)
+			{
+				ForgetMemo();
 				return;
+			}
 
 			if (activeToken == Actor.InvalidConditionToken)
 				activeToken = self.GrantCondition(Info.ActiveCondition);
 
 			// Nothing in the world changes inside one bot tick, so a weight is good until the next one. A new bot tick forgets them all.
+			// The tick the memo goes from on to off forgets them too (Sonnet delta N3), so no actor reference stays behind.
+			var wasOn = memoOn;
 			memoOn = MemoOn;
-			if (memoOn)
+			if (memoOn || wasOn)
 				memo.NewTick();
 
 			var unlimited = Info.CandidatesPerTick <= 0;
