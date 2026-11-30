@@ -343,6 +343,27 @@ namespace OpenRA.Mods.Cameo.Test
 				Is.EqualTo((BotMissionAttemptState.Failed, BotMissionReasons.LostUnits)));
 		}
 
+		[Test]
+		public void AMixedDeathAndTransferEmptiesAsALossWithTheDeathCount()
+		{
+			// One member dies and another is transferred out in the same pass: the death makes the emptied squad a loss,
+			// and the count is the deaths only, so the transferred member is not counted.
+			var f = new Fixture();
+			var squad = f.NewSquad();
+			f.OpenAttempt(squad);
+			f.AddDead(squad);
+			f.AddAlive(squad);
+			squad.Units.RemoveAll(u => u.Actor != null && !u.Actor.IsDead);
+
+			f.CleanSquads();
+			f.CleanSquads();
+
+			Assert.That(Get(squad, "MembersLost"), Is.EqualTo(1));
+			Assert.That(f.Sink.Reports.Count, Is.EqualTo(1));
+			Assert.That(f.Sink.Reports[0].State, Is.EqualTo(BotMissionAttemptState.Failed));
+			Assert.That(f.Sink.Reports[0].Reason, Is.EqualTo(BotMissionReasons.LostUnits));
+		}
+
 		// The per-site tests. Each mirrors the removal its site makes on a squad's member list and then runs the real
 		// CleanSquads, so the site's consequence is checked at the one place a squad is booked.
 
