@@ -117,6 +117,28 @@ class InsuranceSummaryTest(unittest.TestCase):
         self.assertIn("20 insurance credits / 100 income (20.00%)", out.getvalue())
         self.assertEqual(before, self.path.read_bytes())
 
+    def test_earned_minus_insurance_is_reported_and_labelled_not_natural_income(self):
+        # CP14: the engine Earned ledger counts production refunds, so income is not natural income; the reader says so
+        # and reports the residual per bot without touching the stream or the schema-1 basis string.
+        self.write(fixture())
+        result = subject.read(self.path)[0]
+        self.assertEqual(result["earned_minus_insurance"], 80)
+        self.assertEqual(result["income"] - result["total"], result["earned_minus_insurance"])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(ab_summary.main([self.tmp.name]), 0)
+        text = out.getvalue()
+        self.assertIn("earned minus insurance 80 (not natural income: refunds and other grants included)", text)
+        self.assertIn("production refunds and other grants ARE counted in Earned", text)
+        self.assertNotIn("starting cash/refunds excluded", text)
+        self.assertEqual(subject.BASIS, "engine_earned_delta_excludes_starting_cash_and_refunds", "the pinned producer label is unchanged")
+
+    def test_zero_income_has_a_zero_residual(self):
+        rows = [fixture()[0], fixture()[2]]
+        rows[1].update(seq=1, cumulative=0, income=0, income_share=None)
+        self.write(rows)
+        self.assertEqual(subject.read(self.path)[0]["earned_minus_insurance"], 0)
+
     def test_actual_csharp_generated_schema_file(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         pointer = root / "engine/bin/insurance-fixture-path.txt"

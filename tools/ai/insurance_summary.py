@@ -7,6 +7,12 @@ MAX_BYTES = 128 * 1024 * 1024
 MAX_LINE = 65536
 MAX_ROWS = 200000
 REASONS = {"dynamic_rescue", "dynamic_purifier_bonus", "legacy_secondaryinsurance"}
+# The producer's pinned label (InsuranceTelemetry.cs). It is wrong for production refunds: the engine credits queue
+# cancel/refund payouts to Earned (ProductionQueue.cs GiveResources/GiveCash without isRefund), so "income" below is the
+# engine Earned total (refunds and other grants included), NOT natural income, and income_share = insurance / Earned is a
+# LOWER BOUND on the natural-income share (CP14, CHATGPT_03_VERIFY_01 section 5). The string stays as written: renaming it
+# would break the strict schema-1 check and the byte-identical release stream. The reader reports the honest quantity instead
+# (earned_minus_insurance, labelled below). Do not feed the share to learning until refunds are separated.
 BASIS = "engine_earned_delta_excludes_starting_cash_and_refunds"
 
 
@@ -91,7 +97,8 @@ def read(path):
                         raise ValueError("zero denominator")
                 elif type(share) not in (int, float) or not math.isfinite(share) or abs(share - s["total"] / income) > 1e-12:
                     raise ValueError("share")
-                s.update(end=True, income=income, share=share)
+                # income is the engine Earned total (refunds and other grants included), so this is not natural income either.
+                s.update(end=True, income=income, share=share, earned_minus_insurance=income - s["total"])
             elif r.get("income") is not None or r.get("income_share") is not None:
                 raise ValueError("premature summary")
         if not states or any(not s["end"] for s in states.values()):
@@ -143,11 +150,13 @@ def summaries(paths, timestep=None):
 
 
 def print_summary(paths, timestep=None):
-    print("insurance credits (engine Earned income ledger; starting cash/refunds excluded):")
+    print("insurance credits (engine Earned ledger; starting cash excluded, but production refunds and other grants ARE counted in Earned,"
+          " so 'income' is not natural income and the share is a lower bound; do not use it for learning):")
     for r in summaries(paths, timestep):
         if r["status"] == "UNKNOWN":
             print(f"  UNKNOWN: {r['path']}")
         else:
             share = "UNKNOWN (zero income)" if r["share"] is None else f"{100 * r['share']:.2f}%"
             print(f"  match {r['game_uid']} slot {r['slot']} {r['difficulty']}/{r['faction']}: "
-                  f"{r['total']} insurance credits / {r['income']} income ({share}); {r['reasons']}")
+                  f"{r['total']} insurance credits / {r['income']} income ({share}); {r['reasons']}; "
+                  f"earned minus insurance {r['earned_minus_insurance']} (not natural income: refunds and other grants included)")
