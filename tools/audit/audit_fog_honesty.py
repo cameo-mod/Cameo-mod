@@ -23,12 +23,12 @@ actor regardless of shroud. Honest mechanisms (`Shroud.IsVisible`,
 match these patterns and are not counted. Sites inside `//` comments are
 stripped before counting.
 
-Second check (DESIGN §19.5, maintainer 2026-09-30): no module that can run for `genericbot` may switch a
-visibility check off (`Check…Visibility: false`, `UseFoggedObservation: false`, `RespectShroud: false`) —
-the allowed omniscient modules are `CaptureManagerBotModuleCA` (engineers route around the army to the
-construction yard / tech centres) and `CratePickupBotModule` (a bot that lost its MCV finds a crate anywhere). `classic` is the omniscient A/B reference and is not checked.
-`EngineerBotModule` (the ENG merge of the capture manager with the AS engineer module) is omniscient as a whole:
-the maintainer ruled on 2026-09-30 that the engineer owner may see through fog for capture AND repair.
+Second check (DESIGN §19.5; CP11 ratchet 2026-11-30): no module that can run for a `genericbot` bot may switch a
+visibility check off (`Check…Visibility: false`, `UseFoggedObservation: false`, `RespectShroud: false`) unless its
+own fog switches carry the frozen-memory contract: the generic `EngineerBotModule` needs `FogEngCrate` AND
+`FogRemember` true, the generic `CratePickupBotModule` needs `FogEngCrate` true and a `SwitchCondition` that holds
+for every reachable condition assignment. No module is exempt by name. Condition scopes are evaluated per bot with
+unknown names tried both ways (complex scopes fail closed). `classic` is the omniscient A/B reference and is not checked.
 
 A count-only ratchet cannot tell "enumerating my own units" (honest — own
 actors are always visible) from "enumerating enemy targets" (a cheat). It does
@@ -55,6 +55,7 @@ import json
 import pathlib
 import re
 import sys
+from itertools import product
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 MANIFEST = REPO / "tools" / "audit" / "fog_honesty_manifest.json"
@@ -136,17 +137,82 @@ def canary_sites(path: pathlib.Path) -> dict[str, int]:
     return sites
 
 
-# DESIGN §19.5 (maintainer 2026-09-30): the only modules of the Frankenstein bot allowed to see through fog —
-# engineers routing around the army to capture, and crate pickup for a bot that lost its MCV.
-# module -> the visibility switches it may turn off (None = any). DESIGN §19.5; the engineer owner is omniscient
-# as a whole (maintainer 2026-09-30), so the ENG merge inherits the capture manager's exception whole.
-ALLOWED_OMNISCIENT: dict[str, set[str] | None] = {
-    "CaptureManagerBotModuleCA": None,
-    "EngineerBotModule": None,
-    "CratePickupBotModule": None,
-}
+# DESIGN §19.5 fog contract (CP11, CHATGPT_BOT_CODE_PROPOSALS_03 + CHATGPT_03_VERIFY_01): no NAME-based unlimited
+# exemption any more. A visibility switch may be off for a generic (Frankenstein) bot only where the module's own fog
+# switches enforce the frozen-memory behaviour instead:
+#   * EngineerBotModule (generic): FogEngCrate AND FogRemember true; then CheckCapture/CheckRepairTargetsForVisibility may be false;
+#   * CratePickupBotModule (generic): FogEngCrate true and a SwitchCondition that holds for EVERY reachable assignment;
+#     then CheckTargetsForVisibility may be false.
+# CaptureManagerBotModuleCA has no exemption: it is classic-only by RequiresCondition, and if that scope ever reached a
+# generic bot it would fail. `classic` (the omniscient A/B reference) is not checked.
 VISIBILITY_SWITCH = re.compile(r"^(Check\w*Visibility|UseFoggedObservation|RespectShroud)$")
+FOG_CONTRACT_MODULES = ("EngineerBotModule", "CratePickupBotModule")
 IDENT = re.compile(r"[A-Za-z_][\w\-.]*")
+MAX_UNKNOWN = 12   # audit resource guard (2^12 assignments), not a gameplay threshold: more unknown names fail closed
+
+
+def may_be_active(expr: str, granted: set[str], known: set[str]) -> bool:
+    """Can `expr` hold for a bot granted `granted`? Names in `known` are decided by `granted`; every other name
+    (prerequisites, personalities, conditions granted without a bot list) is tried as BOTH true and false, so a
+    negation cannot hide a reachable scope (the old `unknown = true` rule was wrong under `!`). The literals
+    true/false are constants, not names. Raises ValueError on more than MAX_UNKNOWN unknown names and SyntaxError on
+    grammar this evaluator does not model; callers fail closed."""
+    if not expr.strip():
+        return True
+    names = set(IDENT.findall(expr)) - {"true", "false"}
+    unknown = sorted(names - known)
+    if len(unknown) > MAX_UNKNOWN:
+        raise ValueError(f"{len(unknown)} unresolved names in condition scope")
+    for bits in product((False, True), repeat=len(unknown)):
+        env = dict(zip(unknown, bits))
+
+        def val(m: re.Match) -> str:
+            n = m.group(0)
+            if n in ("true", "false"):
+                return str(n == "true")
+            return str(n in granted if n in known else env[n])
+        py = IDENT.sub(val, expr)   # names first, THEN the operators (so `and`/`or`/`not` are never taken for names)
+        py = re.sub(r"!(?!=)", " not ", py.replace("&&", " and ").replace("||", " or "))
+        if bool(eval(py.strip(), {"__builtins__": {}}, {})):
+            return True
+    return False
+
+
+def fog_contract_failures(node, bot: str, granted: set[str], known: set[str]) -> list[str]:
+    """§19.5 failures of one resolved Player child for one bot (empty = honest or out of scope)."""
+    if node.key.startswith("-"):
+        return []
+    base = node.key.split("@", 1)[0]
+    off = {k.key for k in node.children if VISIBILITY_SWITCH.fullmatch(k.key) and k.value.strip().lower() == "false"}
+    if not off and base not in FOG_CONTRACT_MODULES:
+        return []   # only visibility-switch-bearing nodes and the two contract modules are evaluated
+    expr = node.get("RequiresCondition") or ""
+    try:
+        if not may_be_active(expr, granted, known):
+            return []
+    except (ValueError, SyntaxError, NameError, TypeError) as ex:
+        return [f"unresolved visibility scope ({expr!r}: {ex})"]
+    if bot == "classic" and "genericbot" not in granted:
+        return []   # the isolated omniscient reference, not a mixed generic instance
+
+    def on(key: str) -> bool:
+        return (node.get(key) or "").strip().lower() == "true"
+    if "genericbot" in granted and base == "EngineerBotModule":
+        if not on("FogEngCrate") or not on("FogRemember"):
+            return ["generic engineer requires FogEngCrate: true and FogRemember: true"]
+        off -= {"CheckCaptureTargetsForVisibility", "CheckRepairTargetsForVisibility"}
+    elif "genericbot" in granted and base == "CratePickupBotModule":
+        sw = node.get("SwitchCondition")
+        if not on("FogEngCrate") or not sw:
+            return ["generic crate pickup requires FogEngCrate: true and a SwitchCondition"]
+        try:   # the switch must hold for ALL reachable assignments, not merely one
+            if may_be_active("!(" + sw + ")", granted, known):
+                return [f"generic crate pickup SwitchCondition {sw!r} can be inactive"]
+        except (ValueError, SyntaxError, NameError, TypeError) as ex:
+            return [f"unresolved crate SwitchCondition scope ({sw!r}: {ex})"]
+        off -= {"CheckTargetsForVisibility"}
+    return [f"{k}: false reaches this bot" for k in sorted(off)]
+
 
 # A support-power decision carrying IgnoreVisibility: true strikes enemies the
 # bot has never seen (engine-side SupportPowerBotASModule does
@@ -161,18 +227,8 @@ IDENT = re.compile(r"[A-Za-z_][\w\-.]*")
 IGNORE_VISIBILITY_ENEMY_BASELINE = 28
 
 
-def condition_active(expr: str, granted: set[str], known: set[str]) -> bool:
-    """Can `expr` hold for a bot granted `granted`? Conditions no bot grants (prerequisites, personalities)
-    count as possibly true, so the check errs toward flagging."""
-    if not expr.strip():
-        return True
-    py = IDENT.sub(lambda m: "True" if m.group(0) in granted or m.group(0) not in known else "False", expr)
-    py = py.replace("&&", " and ").replace("||", " or ").replace("!", " not ")
-    return bool(eval(py, {"__builtins__": {}}))
-
-
 def visibility_switch_failures() -> list[str]:
-    """A genericbot module that turns a visibility check off (DESIGN §19.5) — only the capture manager may."""
+    """§19.5 over the resolved Player: every generic (Frankenstein) bot and `classic`, per module (CP11)."""
     sys.path.insert(0, str(REPO / "tools" / "audit"))
     import miniyaml  # noqa: E402
 
@@ -183,25 +239,18 @@ def visibility_switch_failures() -> list[str]:
     for c in player.children:
         if c.key.split("@", 1)[0] == "GrantConditionOnBotOwner":
             for b in (c.get("Bots") or "").split(","):
-                bots.setdefault(b.strip(), set()).add(c.get("Condition") or "")
-    known = set().union(*bots.values()) if bots else set()
-    frankenstein = [conds for conds in bots.values() if "genericbot" in conds]
-
+                cond = (c.get("Condition") or "").strip()
+                if cond:
+                    bots.setdefault(b.strip(), set()).add(cond)
+    # Conditions granted without a Bots list are not tied to one bot type: they stay UNKNOWN (tried both ways).
+    unbound = bots.pop("", set())
+    known = (set().union(*bots.values()) - unbound) if bots else set()
+    scope = sorted(b for b, conds in bots.items() if "genericbot" in conds or b == "classic")
     failures = []
     for c in player.children:
-        base = c.key.split("@", 1)[0]
-        allowed = ALLOWED_OMNISCIENT.get(base, set())
-        if c.key.startswith("-") or allowed is None:
-            continue
-        switches = [k for k in c.children if VISIBILITY_SWITCH.match(k.key)
-                    and k.value.strip().lower() == "false" and k.key not in allowed]
-        if not switches:
-            continue
-        expr = c.get("RequiresCondition") or ""
-        if any(condition_active(expr, conds, known) for conds in frankenstein):
-            for k in switches:
-                failures.append(f"Player.{c.key}: {k.key}: false reaches genericbot ({expr or 'no condition'}) — "
-                                f"only {', '.join(sorted(ALLOWED_OMNISCIENT))} may see through fog (DESIGN §19.5)")
+        for bot in scope:
+            for why in fog_contract_failures(c, bot, bots[bot], known):
+                failures.append(f"Player.{c.key} [{bot}]: {why} (DESIGN §19.5)")
     return failures
 
 
