@@ -1423,7 +1423,7 @@ RA2DiskSteal:
 	Warhead@Steal: StealResource
 		Cash: 200
 		ValidTargets: DiskSteal
-		ValidRelationships: Neutral, Enemy
+		ValidRelationships: Enemy
 	Warhead@2Dam: TargetDamage
 		ValidTargets: DiskSteal
 		ValidRelationships: Neutral, Enemy

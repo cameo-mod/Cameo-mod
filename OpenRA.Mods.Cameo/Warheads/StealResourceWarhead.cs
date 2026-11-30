@@ -29,23 +29,37 @@ namespace OpenRA.Mods.Cameo.Warheads
 
 		public override void DoImpact(in Target target, WarheadArgs args)
 		{
-			if (target.Actor == null)
+			// CP95-R1: WeaponInfo.Impact dispatches DoImpact without the Warhead validity checks, so the
+			// relationship and target-type rules are enforced here. Enemy only: never from an ally, a
+			// neutral or the thief's own account.
+			var firedBy = args.SourceActor;
+			var victim = target.Actor;
+			if (firedBy == null || victim == null || victim.IsDead || !victim.IsInWorld)
 				return;
 
-			var firedBy = args.SourceActor;
-			var targetResources = target.Actor.Owner.PlayerActor.Trait<PlayerResources>();
+			if (firedBy.Owner == victim.Owner ||
+				firedBy.Owner.RelationshipWith(victim.Owner) != PlayerRelationship.Enemy ||
+				!IsValidAgainst(victim, firedBy))
+				return;
+
+			var targetResources = victim.Owner.PlayerActor.Trait<PlayerResources>();
 			var selfResources = firedBy.Owner.PlayerActor.Trait<PlayerResources>();
 
-			var stolen = Math.Min(Cash, targetResources.Cash + targetResources.Resources);
+			// The available sum is widened: Cash + Resources can exceed Int32 near the cap.
+			var available = Math.Max(0L, (long)targetResources.Cash + targetResources.Resources);
+			var stolen = (int)Math.Min(Math.Max(0, Cash), available);
 
-			targetResources.TakeCash(stolen);
+			// Credit the thief only for an actual debit (TakeCash refuses when the funds fall short).
+			if (stolen == 0 || !targetResources.TakeCash(stolen))
+				return;
+
 			selfResources.GiveCash(stolen);
 
 			if (ShowTicks)
 			{
-				// Lambdas can't use 'in' variables, so capture a copy for later
-				var delayedTarget = target;
-				firedBy.World.AddFrameEndTask(w => w.Add(new FloatingText(delayedTarget.Actor.CenterPosition, firedBy.Owner.Color, FloatingText.FormatCashTick(stolen), 30)));
+				var position = victim.CenterPosition;
+				var color = firedBy.Owner.Color;
+				firedBy.World.AddFrameEndTask(w => w.Add(new FloatingText(position, color, FloatingText.FormatCashTick(stolen), 30)));
 			}
 		}
 	}
