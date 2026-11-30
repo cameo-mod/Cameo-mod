@@ -98,6 +98,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Locomotor name(s) used to analyse ground access. The first one present is used.",
 			"Should be the bot's main ground combat locomotor (e.g. tracked). Empty = first available ground locomotor.")]
 		public readonly FrozenSet<string> TopologyLocomotors = FrozenSet<string>.Empty;
+		[Desc("TACMAP-ATTR-01 (DEV only): time each topology and territory step per call and log it as [TACMAP-ATTR].",
+			"Reads the clock only (no sim state, no RNG). Off in code; armed in the generic yaml. Ablation row tacmap_attr_01.")]
+		public readonly bool AttrTiming = false;
 
 		[Desc("Maximum number of chokepoints returned per defensive placement query.")]
 		public readonly int MaxTopologyHotspots = 6;
@@ -659,6 +662,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			ResetPerBaseCaches();
 		}
 
+#if CAMEO_DEV_LOGGING
+		// TACMAP-ATTR-01 (DEV only): clock reads only; no sim state and no RNG are touched.
+		OpenRA.Mods.CA.Traits.AblationLatch ablateAttrTiming;
+		bool AttrOn => Info.AttrTiming && !ablateAttrTiming.Off(player, OpenRA.Mods.CA.Traits.AblationIds.TacmapAttr01);
+		static long AttrNow() => System.Diagnostics.Stopwatch.GetTimestamp();
+		void AttrLog(string step, long started)
+		{
+			if (!AttrOn)
+				return;
+
+			var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+			Log.Write("debug", $"AI ({player.ClientIndex}): [TACMAP-ATTR] step={step} tick={world.WorldTick} ms={ms:0.000}");
+		}
+#endif
+
 		bool BuildOwnTopologyWithTiming(string reason)
 		{
 #if CAMEO_DEV_LOGGING
@@ -666,8 +684,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var built = BuildOwnTopology();
 			var elapsedMs = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0
 				/ System.Diagnostics.Stopwatch.Frequency;
-			CAAIUtils.BotDebug("[TACTICAL-MAP-REBUILD] player={0} locomotor={1} reason={2} built={3} duration={4:0.000} ms",
-				player.ClientIndex, locomotor?.Info.Name ?? "none", reason, built, elapsedMs);
+			Log.Write("debug", $"AI ({player.ClientIndex}): [TACTICAL-MAP-REBUILD] locomotor={locomotor?.Info.Name ?? "none"} reason={reason} built={built} duration={elapsedMs:0.000} ms");
 			return built;
 #else
 			return BuildOwnTopology();
@@ -707,7 +724,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				spreadOwners[key] = this;
 				passability = new CellLayer<bool>(world.Map);
+#if CAMEO_DEV_LOGGING
+				var attrFp = AttrNow();
+#endif
 				spreadFootprint = BridgeFootprintCells();
+#if CAMEO_DEV_LOGGING
+				AttrLog("BridgeFootprint.ActorsWithTrait", attrFp);
+#endif
 				spreadFill = new SpreadFillRun(world.Map.AllCells, c => locomotor.MovementCostForCell(c) != short.MaxValue,
 						IsSpreadWatchedCell);
 			}
@@ -725,8 +748,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 			}
 #if CAMEO_DEV_LOGGING
-			CAAIUtils.BotDebug("[TACTICAL-MAP-SPREAD] player={0} locomotor={1} visited={2} cells (cumulative {3}), slice {4:0.000} ms",
-				player.ClientIndex, key, visited, spreadFill.Visited, (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+			Log.Write("debug", $"AI ({player.ClientIndex}): [TACTICAL-MAP-SPREAD] locomotor={key} visited={visited} cells (cumulative {spreadFill.Visited}), slice {(System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:0.000} ms");
 #endif
 			if (!spreadFill.Done)
 				return false;
@@ -773,12 +795,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			// Cache terrain passability once so the scans/floods below don't call Locomotor.MovementCostForCell repeatedly.
+#if CAMEO_DEV_LOGGING
+			var attrFill = AttrNow();
+#endif
 			if (!passabilityPrefilled)
 			{
 				passability = new CellLayer<bool>(world.Map);
 				foreach (var c in world.Map.AllCells)
 					passability[c] = locomotor.MovementCostForCell(c) != short.MaxValue;
 			}
+#if CAMEO_DEV_LOGGING
+			AttrLog("PassabilityFill", attrFill);
+#endif
 
 			abstractDomains = domains;
 			nodeCells = graph.Keys.ToArray();
@@ -835,14 +863,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// themselves. A single bridge therefore produced three markers (B in the middle, P at each
 			// approach), which then crowded out other approaches in the donor's top-N hotspot query.
 			// Discrete features first, passages last, so ChokepointMergeRadius actually does its job.
+#if CAMEO_DEV_LOGGING
+			var attrBridge = AttrNow();
+#endif
 			foreach (var center in ScanBridgeCenters())
 				Add(center, ZoneChokepointType.Bridge);
-
+#if CAMEO_DEV_LOGGING
+			AttrLog("BridgeScan", attrBridge);
+			var attrRamp = AttrNow();
+#endif
 			foreach (var endpoint in ScanRampEndpoints())
 				Add(endpoint, ZoneChokepointType.Ramp);
-
+#if CAMEO_DEV_LOGGING
+			AttrLog("RampScan", attrRamp);
+			var attrPassage = AttrNow();
+#endif
 			foreach (var center in ScanPassageCenters())
 				Add(center, ZoneChokepointType.Passage);
+#if CAMEO_DEV_LOGGING
+			AttrLog("PassageScan", attrPassage);
+#endif
 
 			chokepoints.AddRange(byCell.Values);
 
@@ -851,7 +891,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// watched — if one is ever added, extend the watch here rather than adding a second mechanism.
 			lastBridgeSignature = CurrentBridgeSignature();
 
+#if CAMEO_DEV_LOGGING
+			var attrRegions = AttrNow();
+#endif
 			BuildRegions(domainNodeCount);
+#if CAMEO_DEV_LOGGING
+			AttrLog("BuildRegions", attrRegions);
+#endif
 			return true;
 		}
 
@@ -875,7 +921,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void BuildRegions(Dictionary<uint, int> domainNodeCount)
 		{
 			var gate = new HashSet<CPos>();
+#if CAMEO_DEV_LOGGING
+			var attrCorrR = AttrNow();
+#endif
 			var corridors = ResolveChokepointCorridors(gate);
+#if CAMEO_DEV_LOGGING
+			AttrLog("ResolveCorridors.BuildRegions", attrCorrR);
+#endif
 
 			// Kept for the whole run, not just for cellToCorridorIndex below: GateCorridorIndices on every
 			// finished region points in here, and the merge only ever drops barrier pieces - it never
@@ -1037,7 +1089,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (active[i])
 						barrier.UnionWith(pieces[i].Cells);
 
+#if CAMEO_DEV_LOGGING
+				var attrFlood = AttrNow();
+#endif
 				FloodRegions(barrier, cellToCorridorIndex, domainNodeCount);
+#if CAMEO_DEV_LOGGING
+				AttrLog("FloodRegions", attrFlood);
+#endif
 				regionBarrier = barrier;
 
 				if (!RegionMergeEval.MergeContinues(minRegionSize, round, pieces.Count))
@@ -1462,6 +1520,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// donor's rules, low or high, was tagged MapEditorData Categories: Bridge, which is the one
 			// thing both families shared. Kept in the port: harmless when nothing is tagged, and it covers
 			// the same decoration-only case if a Cameo content pack ever ships it.
+#if CAMEO_DEV_LOGGING
+			var attrBridgeActors = AttrNow();
+#endif
 			foreach (var a in world.Actors)
 			{
 				if (a.IsDead || !a.IsInWorld)
@@ -1479,6 +1540,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					bridgeCells.Add(cell);
 			}
 
+#if CAMEO_DEV_LOGGING
+			AttrLog("BridgeScan.world.Actors", attrBridgeActors);
+#endif
 			var centers = new List<CPos>();
 			var visited = new HashSet<CPos>();
 			foreach (var start in bridgeCells)
@@ -2006,6 +2070,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		CPos? GetOwnBaseReference()
 		{
+#if CAMEO_DEV_LOGGING
+			var attrRef0 = AttrNow();
+#endif
 			// Own buildings only: the bot always knows its own (fog hides the enemy, not us), so this
 			// enumeration stays live and is identical to the donor's.
 			var sumX = 0L;
@@ -2021,7 +2088,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				n++;
 			}
 
+#if CAMEO_DEV_LOGGING
+			var attrRef = n == 0 ? (CPos?)null : new CPos((int)(sumX / n), (int)(sumY / n));
+			AttrLog("GetOwnBaseReference.world.Actors", attrRef0);
+			return attrRef;
+#else
 			return n == 0 ? null : new CPos((int)(sumX / n), (int)(sumY / n));
+#endif
 		}
 
 		// True if the base centroid has drifted far enough from the last completed scan to be a genuine
@@ -2482,7 +2555,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			territoryLastBaseRef = reference.Value;
 			territoryLastEnemyCount = enemyCells.Count;
 
+#if CAMEO_DEV_LOGGING
+			var attrRebuildT = AttrNow();
+#endif
 			RebuildTerritory(enemyCells);
+#if CAMEO_DEV_LOGGING
+			AttrLog("RebuildTerritory", attrRebuildT);
+#endif
 		}
 
 		/// <summary>
@@ -2517,6 +2596,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				byPlayer[owner] = byPlayer.GetValueOrDefault(owner) + 1;
 			}
 
+#if CAMEO_DEV_LOGGING
+			var attrRegOwn = AttrNow();
+#endif
 			// Own buildings: the bot always knows its own (fog hides the enemy, not us).
 			foreach (var a in world.Actors)
 			{
@@ -2525,6 +2607,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				Count(a.Location, player);
 			}
+#if CAMEO_DEV_LOGGING
+			AttrLog("RegionOwnership.world.Actors", attrRegOwn);
+#endif
 
 			// Enemy buildings: BELIEF - what this bot has seen and still remembers, not what stands there.
 			var situation = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation;
@@ -2593,7 +2678,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			territoryWall.Clear();
 			territoryFront.Clear();
 
+#if CAMEO_DEV_LOGGING
+			var attrOwn = AttrNow();
+#endif
 			var ownCells = OwnBuildingCells();
+#if CAMEO_DEV_LOGGING
+			AttrLog("OwnBuildingCells", attrOwn);
+#endif
 			if (ownCells.Count == 0)
 				return;
 
@@ -2610,11 +2701,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// is exactly what ZoneGateCorridor already resolves, so it is looked up once here and reused
 			// for both the gate and, in BuildDoors, the door itself.
 			var gate = new HashSet<CPos>();
+#if CAMEO_DEV_LOGGING
+			var attrChokeT = AttrNow();
+#endif
 			var chokepointCorridors = ResolveChokepointCorridors(gate);
+#if CAMEO_DEV_LOGGING
+			AttrLog("ResolveCorridors.Territory", attrChokeT);
+#endif
 
 			var mine = new HashSet<CPos>();
 			var theirs = new HashSet<CPos>();
 			var claimed = new HashSet<CPos>();
+#if CAMEO_DEV_LOGGING
+			var attrBfs = AttrNow();
+#endif
 			var queue = new Queue<(CPos Cell, bool Mine, int Dist)>();
 
 			foreach (var cell in ownCells)
@@ -2667,8 +2767,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
+#if CAMEO_DEV_LOGGING
+			AttrLog("TerritoryBFS(seed+flood)", attrBfs);
+#endif
 			territory.UnionWith(mine);
+#if CAMEO_DEV_LOGGING
+			var attrDoors = AttrNow();
+#endif
 			BuildDoors(theirs, chokepointCorridors);
+#if CAMEO_DEV_LOGGING
+			AttrLog("BuildDoors", attrDoors);
+#endif
 		}
 
 		/// <summary>
