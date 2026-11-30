@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Traits;
@@ -200,6 +201,11 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
+		// Sonnet N2: a source pin is about the code, not its layout. Both sides are compared with every run of whitespace as one space.
+		static string Flat(string text) => Regex.Replace(text, @"\s+", " ").Trim();
+
+		static void Has(string source, string code, string why = null) => Assert.That(Flat(source), Does.Contain(Flat(code)), why);
+
 		[Test]
 		public void TheSwitchIsOffByDefaultHasItsOwnRowAndIsArmedNowhere()
 		{
@@ -209,8 +215,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(typeof(SupportPowerSliceBotModuleInfo).GetField("ScoreMemoOracle").GetValue(info), Is.EqualTo(false));
 
 			var m = Source("mods/Cameo/Traits/BotModules/SupportPowerSliceBotModule.cs");
-			Assert.That(m, Does.Contain("bool MemoOn => Info.ScoreMemo && !ablateMemo.Off(player, AblationIds.SupportPowerSliceMemo);"));
-			Assert.That(m, Does.Contain("\t\t\tif (!memoOn)\n\t\t\t\treturn decision.GetAttractiveness(pos, player);"), "switch or row off = the engine's function, as in slice 01");
+			Has(m, "bool MemoOn => Info.ScoreMemo && !ablateMemo.Off(player, AblationIds.SupportPowerSliceMemo);");
+			Has(m, "if (!memoOn) return decision.GetAttractiveness(pos, player);", "switch or row off = the engine's function, as in slice 01");
 			Assert.That(Source("packaging/ai.yaml"), Does.Not.Contain("ScoreMemo"), "this commit arms nothing");
 		}
 
@@ -220,17 +226,20 @@ namespace OpenRA.Mods.Cameo.Test
 			var m = Source("mods/Cameo/Traits/BotModules/SupportPowerSliceBotModule.cs");
 
 			// the engine's map test comes first, as in the engine
-			Assert.That(m, Does.Contain("\t\t\tif (!world.Map.Contains(world.Map.CellContaining(pos)))\n\t\t\t\treturn 0;"));
+			Has(m, "if (!world.Map.Contains(world.Map.CellContaining(pos))) return 0;");
 
 			// the engine's two queries and two weight calls
-			Assert.That(m, Does.Contain("actorsIn = r => world.FindActorsInCircle(scorePos, new WDist(r));"));
-			Assert.That(m, Does.Contain("var delta = new WVec(radiusToUse, radiusToUse, WDist.Zero);\n\t\t\t\tvar tl = world.Map.CellContaining(scorePos - delta);\n\t\t\t\tvar br = world.Map.CellContaining(scorePos + delta);\n" +
-				"\t\t\t\treturn player.FrozenActorLayer.FrozenActorsInRegion(new CellRegion(world.Map.Grid.Type, tl, br));"));
-			Assert.That(m, Does.Contain("actorWeight = (c, a) => c.GetAttractiveness(a, player.RelationshipWith(a.Owner), player, scoreDecision.IgnoreVisibility);"));
-			Assert.That(m, Does.Contain("frozenWeight = (c, f) => c.GetAttractiveness(f, player.RelationshipWith(f.Owner), player);"));
+			Has(m, "actorsIn = r => world.FindActorsInCircle(scorePos, new WDist(r));");
+			Has(m, "var delta = new WVec(radiusToUse, radiusToUse, WDist.Zero); var tl = world.Map.CellContaining(scorePos - delta); var br = world.Map.CellContaining(scorePos + delta); " +
+				"return player.FrozenActorLayer.FrozenActorsInRegion(new CellRegion(world.Map.Grid.Type, tl, br));");
+			Has(m, "actorWeight = (c, a) => c.GetAttractiveness(a, player.RelationshipWith(a.Owner), player, scoreDecision.IgnoreVisibility);");
+			Has(m, "frozenWeight = (c, f) => c.GetAttractiveness(f, player.RelationshipWith(f.Owner), player);");
 
 			// forgotten at the start of every bot tick, before the first score
-			Assert.That(m, Does.Contain("\t\t\tmemoOn = MemoOn;\n\t\t\tif (memoOn)\n\t\t\t\tmemo.NewTick();\n\n\t\t\tvar unlimited"));
+			Has(m, "memoOn = MemoOn; if (memoOn) memo.NewTick(); var unlimited");
+
+			// and nothing is kept once the module is no longer active (Sonnet N3)
+			Has(m, "running.Clear(); // Sonnet N3: nothing is remembered past the module's active time (the weights hold actor references). memo.NewTick(); memoOn = false;");
 
 			// both score sites go through the one function
 			Assert.That(m.Split("decision.GetAttractiveness(").Length - 1, Is.EqualTo(2), "the engine's function is called in Score (memo off) and in the DEV oracle, nowhere else");

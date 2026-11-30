@@ -149,6 +149,10 @@ namespace OpenRA.Mods.Cameo.Traits
 				activeToken = self.RevokeCondition(activeToken);
 
 			running.Clear();
+
+			// Sonnet N3: nothing is remembered past the module's active time (the weights hold actor references).
+			memo.NewTick();
+			memoOn = false;
 		}
 
 		void IBotTick.BotTick(IBot bot)
