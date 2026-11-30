@@ -348,6 +348,12 @@ namespace OpenRA.Mods.CA.Traits
 			"hold is skipped for a turret at an outpost. Off = the old hold (the turret waits for the READY watchdog). Gated by SwitchCondition.")]
 		public readonly bool TurretNoHold = false;
 
+		[Desc("FOG-DEFENCE-TARGET-01 (row fog_defence_target, Leader order, R03-10 side): the defence placement's \"closest enemy structure\" anchor (the BuildingType.Defense fallback and the",
+			"crawl base-cell fallback) is read from what the bot OBSERVED: enemy buildings in sight now, plus remembered ones (a frozen ghost: valid, not hidden, not wholly in shroud).",
+			"A building that was never seen, or that no longer exists but was last seen standing, is judged only by what was seen. With none known the base centre is the anchor.",
+			"Off = the old scan over every enemy building in the world (classic keeps it). Gated by SwitchCondition.")]
+		public readonly bool FogObservedDefenceTarget = false;
+
 		[Desc("REF-YARD-01 (row ref_yard_fix, RCA-R03): the refinery economy rung's yard bypass and pipeline stage S2 honour only an EXPANSION yard (every yard but the first one seen), plus any yard while no own",
 			"refinery stands. A main yard whose refineries stand beyond RefineryYardRadiusCells no longer skips ref1, war factory, ref2, the interval and the first-copy yield. Off = the old rule for every yard",
 			"(a yard with no own refinery within the radius). Gated by SwitchCondition.")]
@@ -1042,6 +1048,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool AntiRushBaseArmed => Info.AntiRushBase && switchesActive;
 		public bool TeamTurretSupportArmed => Info.TeamTurretSupport && switchesActive;
 		public bool TurretNoHoldArmed => Info.TurretNoHold && switchesActive;
+		public bool FogObservedDefenceTargetArmed => Info.FogObservedDefenceTarget && switchesActive;
 
 		AblationLatch ablateRefYardFix; // REF-YARD-01
 		public bool RefYardFixArmed => Info.RefYardMainOnly && switchesActive && !ablateRefYardFix.Off(player, AblationIds.RefYardFix);

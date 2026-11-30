@@ -154,6 +154,8 @@ namespace OpenRA.Mods.CA.Traits
 		bool DefenceNeedOn => baseBuilder.DefenceNeedArmed && !ablateDefenceNeed.Off(player, AblationIds.Af2DefenceNeedGate);
 		AblationLatch ablateTurretSupport; // TEAM-DEFEND-02
 		bool TurretSupportOn => baseBuilder.TeamTurretSupportArmed && !ablateTurretSupport.Off(player, AblationIds.TeamTurretSupport);
+		AblationLatch ablateFogDefenceTarget; // FOG-DEFENCE-TARGET-01 (row fog_defence_target): off = the legacy scan over every enemy building in the world
+		bool FogDefenceTargetOn => baseBuilder.FogObservedDefenceTargetArmed && !ablateFogDefenceTarget.Off(player, AblationIds.FogDefenceTarget);
 		AblationLatch ablateTurretNoHold; // TURRET-NOHOLD-01
 		bool TurretNoHoldOn => baseBuilder.TurretNoHoldArmed && !ablateTurretNoHold.Off(player, AblationIds.TurretNoHold);
 		AblationLatch ablateAntiRush; // EARLY-DEF-01
@@ -3856,6 +3858,58 @@ namespace OpenRA.Mods.CA.Traits
 					? BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(variants.Actors.Length + 1) : 0;
 		}
 
+		// FOG-DEFENCE-TARGET-01 (row fog_defence_target): what the bot has seen of enemy buildings, built once per world tick (the
+		// frozen layer holds every remembered actor of every kind, so the walk is not repeated per placement attempt).
+		readonly List<ObservedDefenceTarget.Sighting> defenceSightings = [];
+		long defenceSightingsTick = long.MinValue;
+
+		/// <summary>
+		/// The cell of the enemy building nearest <paramref name="from"/> that anchors the defence placement (null = none known; the caller falls back to the base centre).
+		/// Row off: every enemy building in the world, as it always was (classic keeps this). Row on: only enemy buildings in sight now plus remembered ones (a frozen ghost:
+		/// valid, not hidden, not wholly in shroud, the FOG-FROZEN-01 rule). A hidden building, and the fact that a remembered one is gone, never reach the choice. Both
+		/// sources answer with the building's centre cell, so the anchor does not jump when a building drops out of sight.
+		/// </summary>
+		CPos? ClosestEnemyBuildingCell(CPos from)
+		{
+			var fromPos = world.Map.CenterOfCell(from);
+			if (!FogDefenceTargetOn)
+			{
+				var closestEnemy = world.ActorsHavingTrait<Building>()
+					.Where(a => !a.Disposed && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy)
+					.ClosestToIgnoringPath(fromPos);
+
+				return closestEnemy?.Location;
+			}
+
+			if (defenceSightingsTick != world.WorldTick)
+			{
+				defenceSightingsTick = world.WorldTick;
+				defenceSightings.Clear();
+				foreach (var a in world.ActorsHavingTrait<Building>())
+				{
+					if (!a.IsInWorld || a.IsDead || player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.CanBeViewedByPlayer(player))
+						continue;
+
+					defenceSightings.Add(new ObservedDefenceTarget.Sighting(a.ActorID, a.CenterPosition));
+				}
+
+				var layer = player.PlayerActor.TraitOrDefault<FrozenActorLayer>();
+				if (layer != null)
+				{
+					// FrozenActorsInRegion keeps only records whose ghost is shown (fogged now), so nothing seen live above is counted twice.
+					foreach (var fa in layer.FrozenActorsInRegion(world.Map.AllCells))
+					{
+						var enemyOwner = fa.Owner != null && player.RelationshipWith(fa.Owner) == PlayerRelationship.Enemy;
+						if (ObservedMine.RememberedCandidate(fa.IsValid, fa.Visible, fa.Hidden, enemyOwner, fa.Info.HasTraitInfo<BuildingInfo>(), fa.Info.HasTraitInfo<HuskInfo>(), fa.Shrouded))
+							defenceSightings.Add(new ObservedDefenceTarget.Sighting(fa.ID, fa.CenterPosition));
+					}
+				}
+			}
+
+			var closest = ObservedDefenceTarget.Closest(defenceSightings, fromPos);
+			return closest == null ? null : world.Map.CellContaining(closest.Value.Center);
+		}
+
 		(CPos? Location, CPos? BaseCenter, int Variant) ChooseBuildLocation(string actorType, bool distanceToBaseIsImportant, Actor producer, BuildingType type, ExpansionDemand demand = null)
 		{
 			var actorInfo = world.Map.Rules.Actors[actorType];
@@ -3944,11 +3998,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					// Build near the closest enemy structure
 					var defenseCenter = baseBuilder.DefenseCenter ?? baseCenter;
-					var closestEnemy = world.ActorsHavingTrait<Building>()
-						.Where(a => !a.Disposed && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy)
-						.ClosestToIgnoringPath(world.Map.CenterOfCell(defenseCenter));
-
-					var targetCell = closestEnemy != null ? closestEnemy.Location : baseCenter;
+					var targetCell = ClosestEnemyBuildingCell(defenseCenter) ?? baseCenter;
 					return findPos(actorType, distanceToBaseIsImportant, producer, defenseCenter, targetCell, baseBuilder.Info.MinimumDefenseRadius, baseBuilder.Info.MaximumDefenseRadius,
 						defenseGap: true);
 
@@ -4221,11 +4271,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					// Try and find a free spot somewhere else in the base
 					var crawlDefenseCenter = baseBuilder.DefenseCenter ?? baseCenter;
-					closestEnemy = world.ActorsHavingTrait<Building>()
-						.Where(a => !a.Disposed && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy)
-						.ClosestToIgnoringPath(world.Map.CenterOfCell(crawlDefenseCenter));
-
-					targetCell = closestEnemy != null ? closestEnemy.Location : baseCenter;
+					targetCell = ClosestEnemyBuildingCell(crawlDefenseCenter) ?? baseCenter;
 
 					// Defense-style placement (defense center, defense radii, toward the enemy):
 					// gets the tighter defense gap like BuildingType.Defense.
