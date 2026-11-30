@@ -49,7 +49,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		IBotMainTargetProvider[] mainTargetProviders;
 		string lastMainTarget = "";
 		string lastMainStyle;
-		LearnTable table;
+		// The accepted snapshot, read once in Created (world load, before the game shows as ready) and held in memory: no decision, refresh or seat read opens a file during play.
+		// An empty table (the initial value) is the neutral answer, so a module that never ran Created also decides nothing.
+		LearnTable table = new();
 		string[] enemies = Array.Empty<string>();
 		string ownFaction = "";
 		int refreshedAt = int.MinValue;
@@ -62,13 +64,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			player = self.Owner;
 		}
 
+		// The one place the snapshot file is opened (user rule: one-time work at load, no I/O after tick 10). The trait is created with the player actor, before any condition
+		// is granted, so the table is loaded whether or not the module is enabled later; a disabled module simply never reads it.
+		protected override void Created(Actor self)
+		{
+			base.Created(self);
+			table = Load();
+		}
+
 		bool IBotMixLearning.TryRoleValues(string role, out MixRoleValues values)
 		{
 			values = default;
 			if (IsTraitDisabled || role == null || ablateLearnAll.Off(player, AblationIds.LearnAll))
 				return false;
 
-			table ??= Load();
 			Refresh();
 			var personality = Personality();
 			var axes = table.Find(personality, LearnAllKnobs.WaveRole(role));
@@ -95,7 +104,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled || string.IsNullOrEmpty(knob) || ablateLearnAll.Off(player, AblationIds.LearnAll))
 				return false;
 
-			table ??= Load();
 			Refresh();
 			var personality = Personality();
 			var (mainTarget, mainStyle) = ReadMainTarget();
@@ -170,11 +178,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var fs = Game.ModData.DefaultFileSystem;
 			var path = LearnedFilePath.Resolve(Info.LearnedFile);
 			if (!fs.Exists(path))
+			{
+				LoadStatus = "missing";
 				return new LearnTable();
+			}
 
-			using (var stream = fs.Open(path))
-				return LearnAllSnapshot.Parse(MiniYaml.FromStream(stream, Info.LearnedFile));
+			// Fail closed: Created runs for every player actor whether or not the module is on, so an unreadable or malformed snapshot must not abort the world load.
+			// It yields the empty (neutral) table, exactly as a missing file or an unknown schema version does (LearnAllSnapshot.Parse).
+			try
+			{
+				using (var stream = fs.Open(path))
+				{
+					var loaded = LearnAllSnapshot.Parse(MiniYaml.FromStream(stream, Info.LearnedFile));
+					LoadStatus = "loaded";
+					return loaded;
+				}
+			}
+			catch (Exception)
+			{
+				LoadStatus = "error";
+				return new LearnTable();
+			}
 		}
+
+		/// <summary>How the snapshot load at Created ended: "loaded", "missing" (no file, empty table) or "error" (open or parse failed, empty table); "" before Created.</summary>
+		public string LoadStatus { get; private set; } = "";
 
 		// Player-level information only: the lobby (public) factions of the enemy players and of the main target, never actors.
 		void Refresh()
