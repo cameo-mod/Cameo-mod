@@ -166,8 +166,9 @@ namespace OpenRA.Mods.Cameo
 
 		public CameoCareerLoadResult Load()
 		{
-			if (!File.Exists(filePath))
-				return new CameoCareerLoadResult(NewProfile(), CameoCareerLoadStatus.Missing);
+			// A missing primary is not, by itself, a first launch: the backup may hold the only copy of the career.
+			if (IsConfirmedAbsent(filePath))
+				return LoadBackupWithoutPrimary();
 
 			try
 			{
@@ -319,10 +320,21 @@ namespace OpenRA.Mods.Cameo
 			{
 				beforeSave?.Invoke();
 				Serialize(profile).WriteToFile(temporaryPath);
-				if (File.Exists(filePath))
+				if (IsConfirmedAbsent(filePath))
+				{
+					// Recovery save: the backup is the only valid copy until the new primary is in place, so the primary
+					// is installed by one atomic rename and only then is the backup swapped for the same content.
+					File.Move(temporaryPath, filePath);
+					ReplaceBackupWithPrimary();
+				}
+				else if (PrimaryIsLoadable())
 					File.Replace(temporaryPath, filePath, backupPath, true);
 				else
+				{
+					// An unreadable or unsupported primary is set aside first; it never replaces the backup.
+					PreserveInvalidPrimary();
 					File.Move(temporaryPath, filePath);
+				}
 			}
 			finally
 			{
@@ -440,6 +452,82 @@ namespace OpenRA.Mods.Cameo
 				CreatedUtc = now,
 				LastUpdatedUtc = now
 			};
+		}
+
+		// The primary is confirmed absent. The backup is then recovered exactly as a corrupt primary is (same CareerId and
+		// history, same read-only states). Only a backup that is confirmed absent too is a true first launch.
+		CameoCareerLoadResult LoadBackupWithoutPrimary()
+		{
+			if (IsConfirmedAbsent(backupPath))
+				return new CameoCareerLoadResult(NewProfile(), CameoCareerLoadStatus.Missing);
+
+			LogOnce("R24", $"Cameo career '{filePath}' is missing; loading its backup '{backupPath}'.");
+			try
+			{
+				return Parse(backupPath, CameoCareerLoadStatus.RecoveredFromBackup);
+			}
+			catch (Exception backupError)
+			{
+				LogOnce("R15", $"Unable to load Cameo career backup '{backupPath}': {backupError}");
+				return new CameoCareerLoadResult(NewProfile(), CameoCareerLoadStatus.Invalid,
+					$"Primary: missing; Backup: {backupError.Message}");
+			}
+		}
+
+		// True only when the OS confirms the file does not exist. File.Exists also returns false on access and sharing
+		// failures, and those must never be read as absence: that would start a fresh career over an existing one.
+		static bool IsConfirmedAbsent(string path)
+		{
+			try
+			{
+				using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+				return false;
+			}
+			catch (FileNotFoundException)
+			{
+				return true;
+			}
+			catch (DirectoryNotFoundException)
+			{
+				return true;
+			}
+			catch (Exception)
+			{
+				return false;
+			}
+		}
+
+		// Only a primary that parses as the current schema is a valid copy that may be replaced in place.
+		bool PrimaryIsLoadable()
+		{
+			try
+			{
+				return Parse(filePath, CameoCareerLoadStatus.Loaded).Status == CameoCareerLoadStatus.Loaded;
+			}
+			catch (Exception)
+			{
+				return false;
+			}
+		}
+
+		// Brings the backup up to the freshly installed primary with an atomic replace, so the backup is never half-written.
+		// Called only after the primary was installed, so the backup is never replaced while it is the only valid copy.
+		void ReplaceBackupWithPrimary()
+		{
+			if (!File.Exists(backupPath))
+				return;
+
+			var backupTemporary = backupPath + ".tmp-" + Guid.NewGuid().ToString("N");
+			try
+			{
+				File.Copy(filePath, backupTemporary);
+				File.Replace(backupTemporary, backupPath, null);
+			}
+			finally
+			{
+				if (File.Exists(backupTemporary))
+					File.Delete(backupTemporary);
+			}
 		}
 
 		void PreserveInvalidPrimary()
