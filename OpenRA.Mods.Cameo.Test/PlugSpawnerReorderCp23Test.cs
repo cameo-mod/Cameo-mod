@@ -60,7 +60,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var m = Module;
 			var loop = m.IndexOf("foreach (var (plugActor, plug) in plugs)", StringComparison.Ordinal);
-			var pending = m.IndexOf("if (ItemPending(queues, plugActor))", loop, StringComparison.Ordinal);
+			// RC1 overlap (CP23 x plug step 1): step 1 wraps the pending read in the order gate
+			// (`if (!orderGate.MayIssue(plugActor, world.WorldTick, ItemPending(queues, plugActor)))`). The pin matches the pending read in both forms.
+			var pending = m.IndexOf("ItemPending(queues, plugActor))", loop, StringComparison.Ordinal);
 			var host = m.IndexOf("if (!hasEligibleHost)", loop, StringComparison.Ordinal);
 			var queue = m.IndexOf("if (queue == null)", loop, StringComparison.Ordinal);
 			var tech = m.IndexOf("if (!PrerequisitesMet(plug.Prerequisites))", loop, StringComparison.Ordinal);
@@ -69,6 +71,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(loop, Is.GreaterThan(0));
 			Assert.That(new[] { pending, host, queue, tech, order }, Is.Ordered.Ascending, "pending -> host -> queue -> prerequisites -> the order");
 			Assert.That(pending, Is.GreaterThan(loop));
+
+			// The pending test is the first test of the loop: nothing skips a plug kind before it. With plug step 1 it carries the order
+			// gate, which keeps state and must see every plug kind on every visit (PlugOrderGate.MayIssue: "call once per bot tick per plug").
+			Assert.That(m.Substring(loop, pending - loop), Does.Not.Contain("continue;"), "no skip before the pending test");
+			Assert.That(m.Split("ItemPending(queues, plugActor)").Length - 1, Is.EqualTo(1), "the pending test is asked in one place");
 			Assert.That(m.Split("PrerequisitesMet(plug.Prerequisites)").Length - 1, Is.EqualTo(1), "the tech tree is asked in one place");
 			Assert.That(m.Split("bot.QueueOrder(").Length - 1, Is.EqualTo(1), "one order site, after all four tests");
 		}

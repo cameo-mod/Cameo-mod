@@ -102,6 +102,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				// changes no order. The tech tree test costs two walks over every actor with a prerequisite trait per plug kind;
 				// it used to run first, for every plug kind on every visit. It now runs last, only for a plug that is not pending,
 				// has a host and has a queue. Order of tests: pending -> host -> queue -> prerequisites.
+				// RC1 overlap note (CP23 x plug step 1): the pending test must stay FIRST with no skip before it. With the plug order
+				// gate it is the one test that keeps state, and the gate has to see every plug kind on every visit. Host, queue and
+				// prerequisites stay pure reads.
 
 				// Bots buy plugs like players: ordinary StartProduction into a real queue,
 				// paid over the plug's build duration, then completed-item PlacePlug via
