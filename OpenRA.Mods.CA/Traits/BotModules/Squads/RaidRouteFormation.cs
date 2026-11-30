@@ -49,10 +49,21 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// </summary>
 		public static bool Better(RaidPoolUnit a, RaidPoolUnit b, int expMilli)
 		{
+			Powers(expMilli, out var speedPower, out var costPower);
+			return Better(a, b, speedPower, costPower);
+		}
+
+		// The integer powers of the exact comparison, once per call of Pick instead of once per comparison (Fable review 3891d101, nit 10).
+		static void Powers(int expMilli, out int speedPower, out int costPower)
+		{
 			var e = Math.Clamp(expMilli, 0, 1000);
 			var g = e == 0 ? 1000 : (int)BigInteger.GreatestCommonDivisor(1000, e);
-			var speedPower = 1000 / g;
-			var costPower = e / g;
+			speedPower = 1000 / g;
+			costPower = e / g;
+		}
+
+		static bool Better(RaidPoolUnit a, RaidPoolUnit b, int speedPower, int costPower)
+		{
 			var sa = Math.Max(1, a.Speed);
 			var sb = Math.Max(1, b.Speed);
 			var ca = Math.Max(1, a.Value);
@@ -93,8 +104,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var inFirst = targetIsFirst ? (refill ? s.RefillSquadCount : 0) : exemptUnits;
 			var exemptValue = RaidRouteCap.ExemptValue(s.FirstSquadValues, exemptUnits);
 
+			// `p` is an `in` parameter and cannot be captured by the lambda below (CS1628): the powers are plain locals (Fable review 3891d101, blocking 1).
+			Powers(p.SpeedCostExpMilli, out var speedPower, out var costPower);
 			var ranked = new List<RaidPoolUnit>(pool);
-			ranked.Sort((a, b) => a.Id == b.Id ? 0 : Better(a, b, p.SpeedCostExpMilli) ? -1 : 1);
+			ranked.Sort((a, b) => a.Id == b.Id ? 0 : Better(a, b, speedPower, costPower) ? -1 : 1);
 
 			var picked = new List<uint>();
 			var pooled = s.PoolValue;

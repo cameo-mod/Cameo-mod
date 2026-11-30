@@ -152,6 +152,16 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static IEnumerable<SquadCAType> AllSquadTypes => Enum.GetValues<SquadCAType>();
 
+		// Every type the desire controller drives: all of them except RaidRoute, which keeps its own states (RAID-ROUTE-01).
+		static IEnumerable<SquadCAType> DesireSquadTypes => Enum.GetValues<SquadCAType>().Where(t => t != SquadCAType.RaidRoute);
+
+		[Test]
+		public void RaidRouteIsNotDrivenByTheDesireController()
+		{
+			Assert.That(SquadDesireOrders.Supports(SquadCAType.RaidRoute), Is.False);
+			Assert.That(Enum.GetValues<SquadCAType>().Where(SquadDesireOrders.Supports).Count(), Is.EqualTo(Enum.GetValues<SquadCAType>().Length - 1));
+		}
+
 		static SquadManagerBotModuleCA Manager(bool armed, IBotSquadDesire provider = null)
 		{
 			var info = new SquadManagerBotModuleCAInfo();
@@ -226,7 +236,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(squad.FuzzyStateMachine.CurrentState, Is.SameAs(legacy));
 		}
 
-		[TestCaseSource(nameof(AllSquadTypes))]
+		[TestCaseSource(nameof(DesireSquadTypes))]
 		public void EveryTypeUsesActualManagerProviderAndControllerWithImmediateSafety(SquadCAType type)
 		{
 			Assert.That(SquadDesireOrders.Supports(type), Is.True);

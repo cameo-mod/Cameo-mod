@@ -24,7 +24,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	{
 		// Maintainer override: every declared squad chassis uses the same learned controller.
 		// Invalid/unrecognized enum values are not silently treated as supported roles.
-		public static bool Supports(SquadCAType type) => Enum.IsDefined(type);
+		// RaidRoute is the one exception: its squads run their own states (route, retreat), and the desire controller would drive them by attack-move instead (RAID-ROUTE-01, Fable review 3891d101, finding 5).
+		public static bool Supports(SquadCAType type) => type != SquadCAType.RaidRoute && Enum.IsDefined(type);
 
 		public static bool CanEngage(int ratioMilli, int retreatRatioPct, int engageMarginPct) =>
 			ratioMilli >= 1000 && (long)ratioMilli * 10 >= (long)Math.Max(0, retreatRatioPct) * Math.Max(0, engageMarginPct);

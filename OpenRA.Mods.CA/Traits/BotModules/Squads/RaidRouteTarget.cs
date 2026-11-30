@@ -29,8 +29,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public const int DefenceEpsilon = 100;
 
 		/// <summary>
-		/// The score, milli: <c>value x weight / (defence + epsilon)</c>, divided by <c>(1 + distance / scaleCells)</c> so that a far candidate ranks below a near one of the same ratio. Higher is better.
-		/// <paramref name="scaleCells"/> is the distance at which the score halves (the caller passes a map-size scale; &lt;= 0 counts as 1).
+		/// The distance at which the score halves, derived from the PUBLIC map size only (half the longer side, at least 1): a derived scale, not a behaviour threshold, so it has no key. The caller (S3) passes this value
+		/// as <c>scaleCells</c>.
+		/// </summary>
+		public static int ScaleFromMap(int mapWidthCells, int mapHeightCells) => Math.Max(1, Math.Max(mapWidthCells, mapHeightCells) / 2);
+
+		/// <summary>
+		/// The score, milli: <c>value x weight / (defence + epsilon)</c>, discounted by <c>1 / (1 + distance / scaleCells)</c> so that a far candidate ranks below a near one of the same ratio. Higher is better.
+		/// This is the DIVISION form and AMENDS design note section 2.4 ("minus a straight-line distance term"): a subtracted term would need a second unit-bearing weight against the value ratio, while the discount
+		/// has only the map-derived scale (<see cref="ScaleFromMap"/>) and stays non-negative (Fable review 3891d101, finding 4; the note is amended in its next revision).
+		/// <paramref name="scaleCells"/> is the distance at which the score halves (&lt;= 0 counts as 1).
 		/// </summary>
 		public static long ScoreMilli(RaidRouteCandidate c, int weightMilli, int scaleCells)
 		{

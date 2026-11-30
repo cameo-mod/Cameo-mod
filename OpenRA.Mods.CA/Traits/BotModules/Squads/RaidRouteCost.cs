@@ -61,18 +61,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// </summary>
 		public static int Penalty(RaidCellClass cls, int threatRatioMilli, int stepCost, int pOpenMilli, int pUnknownMilli, int pThreatMilli)
 		{
-			var b = (long)Math.Max(0, stepCost);
+			// The inputs are clamped to a generous bound so the product below cannot overflow a long whatever a key holds (Fable review 3891d101, nit 11): 1e6 x (1e5 x 1000 + 1e5 x 4000) = 5e14.
+			var b = (long)Math.Clamp(stepCost, 0, 1_000_000);
 			var classMilli = cls switch
 			{
 				RaidCellClass.Edge => 0L,
-				RaidCellClass.Unknown => Math.Max(0, pUnknownMilli),
-				_ => Math.Max(0, pOpenMilli),
+				RaidCellClass.Unknown => Math.Clamp(pUnknownMilli, 0, 100_000),
+				_ => Math.Clamp(pOpenMilli, 0, 100_000),
 			};
 
 			var ratio = Math.Clamp(threatRatioMilli, 0, ThreatRatioCapMilli);
 
 			// B x (classMilli/1000 + pThreatMilli/1000 x ratio/1000), as one integer division with half-up rounding.
-			var numerator = b * ((classMilli * 1000) + ((long)Math.Max(0, pThreatMilli) * ratio));
+			var numerator = b * ((classMilli * 1000) + ((long)Math.Clamp(pThreatMilli, 0, 100_000) * ratio));
 			var cost = (numerator + 500_000) / 1_000_000;
 			return (int)Math.Min(cost, int.MaxValue);
 		}

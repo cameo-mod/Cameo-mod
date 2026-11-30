@@ -163,11 +163,15 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void ThePenaltyIsAFunctionOfItsNumbersOnly()
 		{
-			for (var i = 0; i < 3; i++)
-				Assert.That(RaidRouteCost.Penalty(RaidCellClass.Unknown, 1234, 100, 300, 200, 3000), Is.EqualTo(RaidRouteCost.Penalty(RaidCellClass.Unknown, 1234, 100, 300, 200, 3000)));
+			// Hand-computed values (B = 100, p_open 0.3, p_unknown 0.2, p_threat 3.0): B x (class + p_threat x ratio), half up. The earlier version compared a call with itself and could not fail (Fable review 3891d101, nit 7).
+			Assert.That(RaidRouteCost.Penalty(RaidCellClass.Unknown, 0, 100, 300, 200, 3000), Is.EqualTo(20), "a fogged cell costs the flat constant: 100 x 0.2");
+			Assert.That(RaidRouteCost.Penalty(RaidCellClass.Open, 1000, 100, 300, 200, 3000), Is.EqualTo(330), "100 x (0.3 + 3.0 x 1.0)");
+			Assert.That(RaidRouteCost.Penalty(RaidCellClass.Edge, 0, 100, 300, 200, 3000), Is.EqualTo(0), "the edge class adds 0");
+			Assert.That(RaidRouteCost.Penalty(RaidCellClass.Edge, 1000, 100, 300, 200, 3000), Is.EqualTo(300), "only the threat term remains on an edge cell");
+			Assert.That(RaidRouteCost.Penalty(RaidCellClass.Open, -5, -100, -1, -1, -1), Is.EqualTo(0), "negative inputs count as 0, never a negative penalty");
 
-			// A fogged cell costs the same flat constant whatever lies in it: the class carries no occupancy.
-			Assert.That(RaidRouteCost.Penalty(RaidCellClass.Unknown, 0, 100, 300, 200, 3000), Is.EqualTo(RaidRouteCost.Penalty(RaidCellClass.Unknown, 0, 100, 300, 200, 3000)));
+			// The same call twice gives the same number (no hidden state).
+			Assert.That(RaidRouteCost.Penalty(RaidCellClass.Open, 1234, 100, 300, 200, 3000), Is.EqualTo(RaidRouteCost.Penalty(RaidCellClass.Open, 1234, 100, 300, 200, 3000)));
 		}
 
 		[Test]
@@ -303,6 +307,18 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ranked[0].Id, Is.EqualTo(1));
 			Assert.That(RaidRouteTarget.PreRank(null, 1000, 700, 40), Is.Empty);
 			Assert.That(RaidRouteTarget.MaxSearchesPerPlan, Is.EqualTo(2));
+		}
+
+		[Test]
+		public void TheDistanceScaleIsDerivedFromTheMapSizeAndAFarCandidateScoresLower()
+		{
+			Assert.That(RaidRouteTarget.ScaleFromMap(128, 96), Is.EqualTo(64));
+			Assert.That(RaidRouteTarget.ScaleFromMap(0, 0), Is.EqualTo(1), "never below 1");
+			var near = new RaidRouteCandidate(1, 1000, 0, 10, false);
+			var far = new RaidRouteCandidate(2, 1000, 0, 60, false);
+			var scale = RaidRouteTarget.ScaleFromMap(128, 96);
+			Assert.That(RaidRouteTarget.ScoreMilli(near, 1000, scale), Is.GreaterThan(RaidRouteTarget.ScoreMilli(far, 1000, scale)));
+			Assert.That(RaidRouteTarget.ScoreMilli(new RaidRouteCandidate(3, 1000, 0, scale, false), 1000, scale), Is.EqualTo(RaidRouteTarget.ScoreMilli(new RaidRouteCandidate(4, 1000, 0, 0, false), 1000, scale) / 2), "the score halves at the scale distance");
 		}
 
 		// ---- retreat (design note 2.5) --------------------------------------------------------------------------------------------
@@ -450,6 +466,21 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(limited, Is.EqualTo(3000 + 500), "0.9 units limited to 0.5");
 			var min = RaidRouteLearn.Step(RaidRouteKey.SquadSize, 2000, 2000, -1000, -1, true);
 			Assert.That(min, Is.EqualTo(2000), "clamped at the minimum of 2");
+		}
+
+		[Test]
+		public void ASmallStoredValueStillStepsOnSmallEvidenceAndANegativeOneDoesNotThrow()
+		{
+			// value_share is stored at 150 milli: a truncated step was 0 unless |f - b| >= 223 milli (Fable review 3891d101, finding 2).
+			var up = RaidRouteLearn.Step(RaidRouteKey.ValueShare, 150, 100, 0, +1, true);
+			Assert.That(up, Is.EqualTo(151), "0.45 of a milli-unit rounds to 0, evidence moves it by one");
+			var down = RaidRouteLearn.Step(RaidRouteKey.ValueShare, 150, -100, 0, +1, true);
+			Assert.That(down, Is.EqualTo(149));
+			Assert.That(RaidRouteLearn.Step(RaidRouteKey.ValueShare, 150, 0, 0, +1, true), Is.EqualTo(150), "no evidence (f == b) is a zero step");
+			Assert.That(RaidRouteLearn.Step(RaidRouteKey.ValueShare, 150, 100, 0, 0, true), Is.EqualTo(150), "a zero perturbation is no evidence about the key");
+			Assert.That(RaidRouteLearn.Step(RaidRouteKey.ValueShare, 150, 2000, -1000, +1, true), Is.EqualTo(150 + 14), "0.03 x 3 x 150 = 13.5 rounds half away from zero to 14, inside the +-15 limit");
+			Assert.DoesNotThrow(() => RaidRouteLearn.Step(RaidRouteKey.ValueShare, -5, 1000, 0, +1, true));
+			Assert.That(RaidRouteLearn.Step(RaidRouteKey.ValueShare, -5, 1000, 0, +1, true), Is.GreaterThanOrEqualTo(RaidRouteKeys.LearnedMinMilli(RaidRouteKey.ValueShare)));
 		}
 
 		[Test]

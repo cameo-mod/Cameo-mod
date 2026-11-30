@@ -158,8 +158,18 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				delta = Math.Clamp(EtaIntMilli * diff * sign / 1000, -IntStepLimitMilli, IntStepLimitMilli);
 			else
 			{
+				// A negative stored value is not a legal state; it is treated as 0 so Math.Clamp never sees an inverted range (Fable review 3891d101, nit 11).
+				storedMilli = Math.Max(0, storedMilli);
 				var limit = storedMilli * StepLimitPermille / 1000;
-				delta = Math.Clamp(storedMilli * EtaPermille * diff * sign / 1_000_000, -limit, limit);
+				var numerator = storedMilli * EtaPermille * diff * sign;
+
+				// Rounded half away from zero, not truncated: a truncated step is 0 for a small stored value (150 milli needed |f - b| >= 223), a dead zone where evidence made no step. A game that carries evidence
+				// (a non-zero f - b with a non-zero perturbation) always moves a stored value that has room by at least one milli-unit (Fable review 3891d101, finding 2).
+				delta = (numerator + (numerator >= 0 ? 500_000 : -500_000)) / 1_000_000;
+				if (delta == 0 && numerator != 0)
+					delta = numerator > 0 ? 1 : -1;
+
+				delta = Math.Clamp(delta, -Math.Max(1, limit), Math.Max(1, limit));
 			}
 
 			return Math.Clamp(storedMilli + delta, RaidRouteKeys.LearnedMinMilli(key), spec.MaxMilli);
