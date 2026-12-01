@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using OpenRA.Graphics;
+using OpenRA.Mods.CA;
 using OpenRA.Mods.Common.Lint;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Common.Widgets;
@@ -341,7 +342,7 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 
 			incomeGraph.GetSeries = () =>
 				players.Select(p => new ScrollableLineGraphSeries(
-					p.PlayerName,
+					BotDisplayName.For(p),
 					p.Color,
 					(p.PlayerActor.TraitOrDefault<PlayerStatistics>() ?? new PlayerStatistics(p.PlayerActor)).IncomeSamples.Select(s => (float)s)));
 		}
@@ -406,7 +407,7 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 
 			armyValueGraph.GetSeries = () =>
 				players.Select(p => new ScrollableLineGraphSeries(
-					p.PlayerName,
+					BotDisplayName.For(p),
 					p.Color,
 					(p.PlayerActor.TraitOrDefault<PlayerStatistics>() ?? new PlayerStatistics(p.PlayerActor)).ArmySamples.Select(s => (float)s)));
 		}
@@ -418,7 +419,7 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 
 			combatEffectivenessGraph.GetSeries = () =>
 				players.Select(p => new ScrollableLineGraphSeries(
-					p.PlayerName,
+					BotDisplayName.For(p),
 					p.Color,
 					p.PlayerActor.TraitOrDefault<CombatEffectivenessStatistics>()?.Samples.Select(s => (float)s)
 						?? Enumerable.Empty<float>()));
@@ -892,7 +893,20 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 			flag.GetImageName = () => player.Faction.InternalName;
 
 			var playerName = template.Get<LabelWithTooltipWidget>("PLAYER");
-			WidgetUtils.BindPlayerNameAndStatus(playerName, player);
+			if (!player.IsBot)
+				WidgetUtils.BindPlayerNameAndStatus(playerName, player);
+			else
+			{
+				var name = BotDisplayName.For(player);
+				var label = new CachedTransform<WinState, string>(state =>
+				{
+					var full = WidgetUtils.WithSuffix(name, state, Session.ClientState.Ready);
+					var text = WidgetUtils.TruncateText(full, playerName.Bounds.Width, Game.Renderer.Fonts[playerName.Font]);
+					playerName.GetTooltipText = full == text ? null : () => full;
+					return text;
+				});
+				playerName.GetText = () => label.Update(player.WinState);
+			}
 
 			playerName.GetColor = () => player.Color;
 		}

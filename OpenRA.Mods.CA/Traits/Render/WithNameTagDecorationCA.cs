@@ -93,8 +93,8 @@ namespace OpenRA.Mods.CA.Traits.Render
 			contrastColorLight = Info.ContrastColorLight ?? ChromeMetrics.Get<Color>("TextContrastColorLight");
 			Update(self);
 
-			name = self.Owner.PlayerName;
-			if (name.Length > info.MaxLength)
+			name = BotDisplayName.For(self.Owner);
+			if (!self.Owner.IsBot && name.Length > info.MaxLength)
 				name = name.Substring(0, info.MaxLength);
 		}
 
@@ -102,6 +102,9 @@ namespace OpenRA.Mods.CA.Traits.Render
 		{
 			if (IsTraitDisabled || self.IsDead || !self.IsInWorld || !ShouldRender(self))
 				return Enumerable.Empty<IRenderable>();
+
+			if (self.Owner.IsBot)
+				name = BotDisplayName.For(self.Owner);
 
 			var size = font.Measure(name);
 			return new IRenderable[]
@@ -114,8 +117,8 @@ namespace OpenRA.Mods.CA.Traits.Render
 		{
 			Update(self);
 
-			name = self.Owner.PlayerName;
-			if (name.Length > Info.MaxLength)
+			name = BotDisplayName.For(self.Owner);
+			if (!self.Owner.IsBot && name.Length > Info.MaxLength)
 				name = name.Substring(0, Info.MaxLength);
 		}
 

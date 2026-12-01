@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using OpenRA.Graphics;
+using OpenRA.Mods.CA;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Common.Widgets;
 using OpenRA.Primitives;
@@ -88,7 +89,7 @@ namespace OpenRA.Mods.Cameo.Widgets
 
 				var value = new ArmyValue
 				{
-					PlayerName = p.ResolvedPlayerName,
+					PlayerName = BotDisplayName.For(p),
 					Color = p.Color,
 					Value = totalValue
 				};

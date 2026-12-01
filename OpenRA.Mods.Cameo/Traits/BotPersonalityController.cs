@@ -183,22 +183,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		static void WritePersonality(World world, Player player, string personality, string reason, int tick)
 		{
-			var index = Array.IndexOf(world.Players, player);
-			if (index < 0 || string.IsNullOrEmpty(player.BotType))
-				return;
-
-			var number = 1;
-			for (var i = 0; i < index; i++)
-				if (world.Players[i].BotType == player.BotType)
-					number++;
-
-			var info = world.Map.Rules.Actors[SystemActors.Player].TraitInfos<IBotInfo>().FirstOrDefault(b => b.Type == player.BotType);
-			var type = info == null ? "" : FluentProvider.GetMessage(info.Name);
-			if (string.IsNullOrEmpty(type) || type == info?.Name || type == player.PlayerName && type.Contains('.'))
-				type = $"{char.ToUpperInvariant(player.BotType[0])}{player.BotType[1..]} AI";
-
 			var displayPersonality = char.ToUpperInvariant(personality[0]) + personality[1..];
-			Log.Write("debug", $"{type} {number} (seat={player.InternalName}) is now playing as {displayPersonality} [personality={personality} reason={reason} tick={tick}]");
+			Log.Write("debug", $"{OpenRA.Mods.CA.BotDisplayName.For(player)} (seat={player.InternalName}) is now playing as {displayPersonality} [personality={personality} reason={reason} tick={tick}]");
 		}
 #endif
 

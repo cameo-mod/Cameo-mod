@@ -9,6 +9,7 @@
  */
 #endregion
 
+using OpenRA.Mods.CA;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -80,7 +81,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		void Announce(Actor self)
 		{
 			announced = true;
-			TextNotificationsManager.AddSystemLine(Info.Notification, "bot", self.Owner.PlayerName);
+			TextNotificationsManager.AddSystemLine(Info.Notification, "bot", BotDisplayName.For(self.Owner));
 		}
 	}
 }

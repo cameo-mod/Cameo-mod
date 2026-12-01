@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Graphics;
+using OpenRA.Mods.CA;
 using OpenRA.Mods.Common.Orders;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Orders;
@@ -69,8 +70,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			allyResources.GiveCash(transferInfo.Amount);
 
 			// Notify all allies
-			var senderName = self.Owner.PlayerName;
-			var receiverName = targetOwner.PlayerName;
+			var senderName = BotDisplayName.For(self.Owner);
+			var receiverName = BotDisplayName.For(targetOwner);
 			var msg = $"{senderName} transferred ${transferInfo.Amount} to {receiverName}.";
 			foreach (var p in self.Owner.World.Players)
 			{
