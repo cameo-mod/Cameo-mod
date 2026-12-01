@@ -4510,7 +4510,7 @@ namespace OpenRA.Mods.CA.Traits
 							{
 								crawlSearchYield = true;
 #if CAMEO_DEV_LOGGING
-								Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-SEARCH {searchStats.Outcome} {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: no verdict, resumes at candidate {searchStats.NextIndex} (blocked {crawlStream.State.Blocked.Count}, pending {crawlStream.State.Pending.Count}), no park{CrawlSearchLine(searchStats)}");
+								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SEARCH {searchStats.Outcome} {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: no verdict, resumes at candidate {searchStats.NextIndex} (blocked {crawlStream.State.Blocked.Count}, pending {crawlStream.State.Pending.Count}), no park{CrawlSearchLine(searchStats)}");
 #endif
 								return (null, null, 0);
 							}
@@ -4522,7 +4522,7 @@ namespace OpenRA.Mods.CA.Traits
 							if (crawlLaw.WantedLinkBuilding == actorType)
 								crawlLaw.CrawlLinkNoAdvance();
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
+							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
 #endif
 							return findPos(actorType, distanceToBaseIsImportant, producer, baseCenter, baseCenter, baseBuilder.Info.MinBaseRadius,
 								distanceToBaseIsImportant ? baseBuilder.Info.MaxBaseRadius : world.Map.Grid.MaximumTileSearchRange);
@@ -4531,7 +4531,7 @@ namespace OpenRA.Mods.CA.Traits
 						if (toward.Location != null)
 						{
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): EX-1 BaseCrawl {actorType} at {toward.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}{CrawlSearchLine(searchStats)}");
+							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {toward.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}{CrawlSearchLine(searchStats)}");
 #endif
 							return toward;
 						}
@@ -4594,7 +4594,7 @@ namespace OpenRA.Mods.CA.Traits
 				var (item, cell, tick) = crawlPlacedPending[i];
 				if (playerBuildings.Any(b => !b.IsDead && b.Location == cell))
 				{
-					Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-ACCEPT {item} stands at {cell}, {world.WorldTick - tick} ticks after the order (engine accepted) at tick {world.WorldTick}");
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ACCEPT {item} stands at {cell}, {world.WorldTick - tick} ticks after the order (engine accepted) at tick {world.WorldTick}");
 					crawlPlacedPending.RemoveAt(i);
 				}
 				else if (world.WorldTick - tick > CrawlAcceptTimeoutTicks)

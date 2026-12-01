@@ -61,7 +61,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(body, Does.Contain("if (now < nextCrawlSwitchPollTick)\n\t\t\t\treturn;"));
 			Assert.That(body, Does.Contain("nextCrawlSwitchPollTick = now + 25;"), "polled every 25 ticks");
 			Assert.That(body, Does.Contain("if (state == lastCrawlSwitchState)\n\t\t\t\treturn;"), "logged on the first poll and whenever a state changes");
-			Assert.That(body, Does.Contain("Log.Write(\"debug\", $\"AI ({player.ClientIndex}): CRAWL-SWITCHES {state}, tick {now}\");"));
+			Assert.That(body, Does.Contain("Log.Write(\"debug\", $\"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SWITCHES {state}, tick {now}\");"));
 
 			// a release view: the DEV regions removed leave an empty method, no field, no log line
 			var release = Regex.Replace(body, "#if CAMEO_DEV_LOGGING.*?#endif", string.Empty, RegexOptions.Singleline);

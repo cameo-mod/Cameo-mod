@@ -2226,7 +2226,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlParkedUntil[Target.Value.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
 			wantedLinkBuilding = null;
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-ADVANCE parked target field {Target.Value.Index} at {Target.Value.Center} for {Info.CrawlNoAdvanceParkTicks} ticks: the link found no forward cell, at tick {world.WorldTick}");
+			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE parked target field {Target.Value.Index} at {Target.Value.Center} for {Info.CrawlNoAdvanceParkTicks} ticks: the link found no forward cell, at tick {world.WorldTick}");
 #endif
 		}
 
@@ -4332,7 +4332,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			lastLinkWantOffReason = reason;
 			nextLinkWantOffLogTick = now + 1500;
-			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-WANT off, reason {reason}, hops {(targetHops.HasValue ? targetHops.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "none")}, claimable anchors in reach {claimable}, link building {linkName ?? "none"}, tick {now}");
+			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-WANT off, reason {reason}, hops {(targetHops.HasValue ? targetHops.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "none")}, claimable anchors in reach {claimable}, link building {linkName ?? "none"}, tick {now}");
 #endif
 		}
 
@@ -4365,7 +4365,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			lastCrawlSwitchState = state;
-			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-SWITCHES {state}, tick {now}");
+			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SWITCHES {state}, tick {now}");
 #endif
 		}
 
@@ -4469,7 +4469,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					lastCrawlRefusal = "beyond crawl cap";
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-ADVANCE not started toward field {Target.Value.Index} at {Target.Value.Center}: beyond the crawl cap {CrawlMaxDistanceCells()} of every own yard, at tick {world.WorldTick}");
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE not started toward field {Target.Value.Index} at {Target.Value.Center}: beyond the crawl cap {CrawlMaxDistanceCells()} of every own yard, at tick {world.WorldTick}");
 #endif
 				}
 
