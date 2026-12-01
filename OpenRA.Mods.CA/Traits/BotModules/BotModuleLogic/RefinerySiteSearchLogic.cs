@@ -91,7 +91,7 @@ namespace OpenRA.Mods.CA.Traits
 	}
 
 	/// <summary>How an episode ended (sec 2.1). <see cref="Open"/> = not ended.</summary>
-	public enum RefineryEpisodeEnd { Open, Placed, Cancelled, CancelledNoSite, ProducerLost, LawOff, GameEnd }
+	public enum RefineryEpisodeEnd { Open, Placed, Cancelled, CancelledNoSite, ProducerLost, LawOff, Handoff, GameEnd }
 
 	/// <summary>Which member the placing order used (sec 4.2 / 4.3), for the class.</summary>
 	public enum RefineryPlacedVia { None, ReservedHit, NextBest, DeadlinePhase }
@@ -153,6 +153,11 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (f.End == RefineryEpisodeEnd.Open)
 				return "open";
+
+			// The producer-specific MCV handoff takes ownership of this queue item; this is not a
+			// site-search success or failure and must not enter the search quality gate.
+			if (f.End == RefineryEpisodeEnd.Handoff)
+				return "handoff";
 
 			if (f.ReadyTick == null || f.EndTick < f.ReadyTick.Value)
 				return f.End == RefineryEpisodeEnd.CancelledNoSite ? "SITELESS" : "PRE_READY_END";

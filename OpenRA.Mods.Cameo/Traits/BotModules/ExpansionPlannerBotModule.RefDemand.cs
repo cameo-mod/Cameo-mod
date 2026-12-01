@@ -372,6 +372,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return false;
 		}
 
+		bool ResourceFieldPending(int resourceFieldId)
+		{
+			for (var i = 0; i < anchors.Count && i < anchorFieldIds.Length; i++)
+				if (ResourceFieldIdForAnchor(i) == resourceFieldId
+					&& anchorPendingUntil.TryGetValue(anchors[i], out var until) && world.WorldTick < until)
+					return true;
+
+			return false;
+		}
+
 		/// <summary>Own and allied refinery cells, rebuilt at most once per tick in actor order (fog: allies share their vision).</summary>
 		List<CPos> FriendlyRefineryCells()
 		{

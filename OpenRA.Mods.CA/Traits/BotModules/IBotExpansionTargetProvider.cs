@@ -218,6 +218,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Whether a pre-reserved claim belongs to this producer's specific expansion-yard handoff.</summary>
 		bool RefineryClaimMatchesHandoff(uint producerId, RefineryAnchorClaim claim) => true;
 
+		/// <summary>Records a producer-bound site failure so a persistently unserviceable handoff can retire after its park window.</summary>
+		void RefineryHandoffPlacementFailed(uint producerId) { }
+
+		/// <summary>Clears failed-attempt state after a producer-bound refinery placement is committed.</summary>
+		void RefineryHandoffPlacementCommitted(uint producerId) { }
+
 		/// <summary>
 		/// FE-1 (§12.24, DESIGN §19.1b): the provider enforces one refinery per anchor (resource spreader or spreaderless
 		/// field centre). While true the base builder replaces its yard-based refinery cap, OptimalRefineryCount and the

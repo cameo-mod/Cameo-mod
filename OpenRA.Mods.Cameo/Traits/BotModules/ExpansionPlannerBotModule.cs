@@ -1430,14 +1430,60 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var fieldId = yardRefineryHandoff.FieldFor(producerId);
 			var claimFieldId = ResourceFieldIdForClaim(claim);
-			return (!fieldId.HasValue || claimFieldId == fieldId.Value)
+			var matches = (!fieldId.HasValue || claimFieldId == fieldId.Value)
 				&& !yardRefineryHandoff.ReservedForOtherYard(claimFieldId, producerId);
+			if (matches && fieldId.HasValue)
+				yardRefineryHandoff.ClaimAvailable(producerId);
+
+			return matches;
 		}
+
+		void IBotExpansionTargetProvider.RefineryHandoffPlacementFailed(uint producerId) =>
+			yardRefineryHandoff.PlacementFailed(producerId, world.WorldTick);
+
+		void IBotExpansionTargetProvider.RefineryHandoffPlacementCommitted(uint producerId) =>
+			yardRefineryHandoff.PlacementCommitted(producerId);
 
 		RefineryAnchorClaim? IBotExpansionTargetProvider.NextRefineryClaim(uint producerId, CPos? near)
 		{
 			var fieldId = yardRefineryHandoff.FieldFor(producerId);
-			return LawActive ? ComputeClaim(near, fieldId ?? -1, producerId) : null;
+			if (!LawActive)
+				return null;
+
+			if (!fieldId.HasValue)
+				return ComputeClaim(near, -1, producerId);
+
+			if (ResourceFieldServed(fieldId.Value))
+			{
+				yardRefineryHandoff.Retire(producerId);
+				return ComputeClaim(near, -1, producerId);
+			}
+
+			if (ResourceFieldPending(fieldId.Value))
+			{
+				yardRefineryHandoff.PlacementCommitted(producerId);
+				yardRefineryHandoff.ClaimAvailable(producerId);
+				return null;
+			}
+
+			if (yardRefineryHandoff.PlacementRetriesExhausted(producerId, world.WorldTick,
+				Math.Max(2, Info.RefineryClaimFailAttempts + 2), Info.RefineryClaimFailParkTicks))
+			{
+				yardRefineryHandoff.Retire(producerId);
+				return ComputeClaim(near, -1, producerId);
+			}
+
+			var claim = ComputeClaim(near, fieldId.Value, producerId);
+			if (claim.HasValue)
+				yardRefineryHandoff.ClaimAvailable(producerId);
+			else if (yardRefineryHandoff.UnserviceableFor(producerId, world.WorldTick,
+				Math.Max(Info.ParkTicks, Info.RefineryClaimFailParkTicks)))
+			{
+				yardRefineryHandoff.Retire(producerId);
+				return ComputeClaim(near, -1, producerId);
+			}
+
+			return claim;
 		}
 
 		void IBotExpansionTargetProvider.RefineryClaimCommitted(CPos anchor) => CommitRefineryClaim(anchor, anchor);
@@ -3741,6 +3787,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					EnsureFieldModel();
 				var newYards = yardRefineryHandoff.ObserveYards(yardObservations);
 				var liveYardIds = yardObservations.Select(y => y.ActorId).ToHashSet();
+				yardRefineryHandoff.NoteNewYards(newYards, world.WorldTick);
 				yardRefineryHandoff.RemoveMissingYards(liveYardIds);
 
 				// An MCV that is gone (deployed into a yard, or dead) no longer holds its site.
@@ -3776,7 +3823,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					var deployAnnulus = DeployAnnulusRadii();
 					var handoffLifetime = Math.Max(1, Info.ReplanTicks) * 2;
-					foreach (var match in yardRefineryHandoff.MatchPending(newYards, world.WorldTick,
+					foreach (var match in yardRefineryHandoff.MatchPending(world.WorldTick,
 						deployAnnulus.Min, deployAnnulus.Max, handoffLifetime))
 					{
 						// The MCV lease stores the planner's field centre. Resolve an exact centre first,

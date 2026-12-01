@@ -4326,6 +4326,7 @@ namespace OpenRA.Mods.CA.Traits
 							// for that owner instead of holding the set hostage until UntilTick.
 							if (BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, placed.Location, demand))
 							{
+								law.RefineryHandoffPlacementCommitted(producer.ActorID);
 #if CAMEO_DEV_LOGGING
 								Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} at tick {world.WorldTick}");
 #endif
@@ -4334,6 +4335,8 @@ namespace OpenRA.Mods.CA.Traits
 									baseBuilder.RequestedRefineries.Remove(requestRef);
 								return (placed.Location, c.Anchor, placed.Variant);
 							}
+
+							law.RefineryHandoffPlacementFailed(producer.ActorID);
 
 							claim = null;
 						}

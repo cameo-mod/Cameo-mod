@@ -245,6 +245,7 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var item in queue.AllQueued())
 					{
 						if (!baseBuilder.Info.RefineryTypes.Contains(item.Item) || byItem.ContainsKey(item)
+							|| law.RefineryHandoffField(queue.Actor.ActorID).HasValue
 							|| item.Item == link || item.Item == front)
 							continue;
 
@@ -291,6 +292,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (e.SelfCancelled)
 				return;
+
+			// Once an observed MCV-to-yard binding exists, the normal queue path owns the first
+			// refinery so it can enforce the exact leased field and its bounded retry policy.
+			// A still-in-flight site-search order is allowed to resolve before yielding ownership.
+			if (law.RefineryHandoffField(e.Producer.ActorID).HasValue && e.Outstanding == null)
+			{
+				End(e, RefineryEpisodeEnd.Handoff);
+				return;
+			}
 
 			// Sec 4.1 / D-1 (a): t_R is the Done flip; a demand-bound item's clock runs from max(t_R, deploy).
 			if (e.Item.Done && e.ReadyTick == null)
@@ -342,6 +352,12 @@ namespace OpenRA.Mods.CA.Traits
 				Dev(e, now, "reject", $"cell={e.Outstanding.Cell}");
 				e.Outstanding = null;
 				watchStale = true;
+			}
+
+			if (e.Outstanding == null && law.RefineryHandoffField(e.Producer.ActorID).HasValue)
+			{
+				End(e, RefineryEpisodeEnd.Handoff);
+				return;
 			}
 
 			// Sec 4.2 step 4: the duplicate guard — no re-issue before t_order + L_o*.

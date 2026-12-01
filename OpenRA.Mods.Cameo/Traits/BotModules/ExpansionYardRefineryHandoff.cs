@@ -27,6 +27,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly HashSet<uint> observedYards = new();
 		readonly Dictionary<uint, int> fieldByYard = new();
 		readonly Dictionary<uint, Lease> pendingLeases = new();
+		readonly Dictionary<uint, (Yard Yard, int ObservedTick)> pendingYards = new();
+		readonly Dictionary<uint, (int Count, int LastTick)> placementFailures = new();
+		readonly Dictionary<uint, int> unserviceableSince = new();
 		bool censusStarted;
 
 		/// <summary>The first census seeds starting yards; only later actor ids are returned as new yards.</summary>
@@ -102,22 +105,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Retains an ended lease briefly so a yard registered on a later planner visit can still be paired.</summary>
 		public void NoteEndedLease(Lease lease) => pendingLeases[lease.ActorId] = lease;
 
-		/// <summary>Match new yard ids against recent ended leases; ambiguity remains unbound.</summary>
-		public List<Match> MatchPending(IReadOnlyList<Yard> newYards, int tick, int minDeployRadius, int maxDeployRadius, int lifetimeTicks)
+		/// <summary>Retain newly registered yards briefly so an MCV lease ending on a later visit can still match.</summary>
+		public void NoteNewYards(IReadOnlyList<Yard> newYards, int tick)
+		{
+			foreach (var yard in newYards ?? Array.Empty<Yard>())
+				pendingYards[yard.ActorId] = (yard, tick);
+		}
+
+		/// <summary>Match recent yards and ended leases in either observation order; ambiguity remains unbound.</summary>
+		public List<Match> MatchPending(int tick, int minDeployRadius, int maxDeployRadius, int lifetimeTicks)
 		{
 			foreach (var id in pendingLeases.Where(kv => tick - kv.Value.EndedTick > Math.Max(0, lifetimeTicks)).Select(kv => kv.Key).ToArray())
 				pendingLeases.Remove(id);
+			foreach (var id in pendingYards.Where(kv => tick - kv.Value.ObservedTick > Math.Max(0, lifetimeTicks)).Select(kv => kv.Key).ToArray())
+				pendingYards.Remove(id);
 
-			var matches = MatchDeployments(newYards, pendingLeases.Values.OrderBy(l => l.ActorId).ToArray(), minDeployRadius, maxDeployRadius);
+			var yards = pendingYards.Values.Select(v => v.Yard).OrderBy(y => y.ActorId).ToArray();
+			var matches = MatchDeployments(yards, pendingLeases.Values.OrderBy(l => l.ActorId).ToArray(), minDeployRadius, maxDeployRadius);
 			foreach (var match in matches)
+			{
 				pendingLeases.Remove(match.McvId);
+				pendingYards.Remove(match.YardId);
+			}
 
 			return matches;
 		}
 
 		public void Bind(uint yardId, int resourceFieldId)
 		{
-			if (resourceFieldId >= 0)
+			if (resourceFieldId >= 0 && !ReservedForOtherYard(resourceFieldId, yardId))
 				fieldByYard[yardId] = resourceFieldId;
 		}
 
@@ -127,12 +143,56 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool ReservedForOtherYard(int resourceFieldId, uint producerId) =>
 			fieldByYard.Any(kv => kv.Key != producerId && kv.Value == resourceFieldId);
 
+		public void PlacementFailed(uint yardId, int tick)
+		{
+			if (!fieldByYard.ContainsKey(yardId))
+				return;
+
+			var count = placementFailures.TryGetValue(yardId, out var previous) ? previous.Count + 1 : 1;
+			placementFailures[yardId] = (count, tick);
+			unserviceableSince.Remove(yardId);
+		}
+
+		public void PlacementCommitted(uint yardId)
+		{
+			placementFailures.Remove(yardId);
+			unserviceableSince.Remove(yardId);
+		}
+
+		public bool PlacementRetriesExhausted(uint yardId, int tick, int maxFailures, int parkTicks) =>
+			placementFailures.TryGetValue(yardId, out var failure)
+			&& failure.Count >= Math.Max(1, maxFailures)
+			&& tick - failure.LastTick >= Math.Max(0, parkTicks);
+
+		/// <summary>Retires a field after it has stayed unclaimable for a full park window without a pending placement.</summary>
+		public bool UnserviceableFor(uint yardId, int tick, int parkTicks)
+		{
+			if (!fieldByYard.ContainsKey(yardId))
+				return false;
+
+			if (!unserviceableSince.TryGetValue(yardId, out var since))
+				unserviceableSince[yardId] = since = tick;
+
+			return tick - since >= Math.Max(1, parkTicks);
+		}
+
+		public void ClaimAvailable(uint yardId) => unserviceableSince.Remove(yardId);
+
+		public bool Retire(uint yardId)
+		{
+			unserviceableSince.Remove(yardId);
+			placementFailures.Remove(yardId);
+			return fieldByYard.Remove(yardId);
+		}
+
 		public void RemoveMissingYards(IReadOnlyCollection<uint> liveYardIds)
 		{
 			var live = liveYardIds == null ? new HashSet<uint>() : new HashSet<uint>(liveYardIds);
 			observedYards.RemoveWhere(id => !live.Contains(id));
+			foreach (var id in pendingYards.Keys.Where(id => !live.Contains(id)).ToArray())
+				pendingYards.Remove(id);
 			foreach (var id in fieldByYard.Keys.Where(id => !live.Contains(id)).ToArray())
-				fieldByYard.Remove(id);
+				Retire(id);
 		}
 
 		/// <summary>
@@ -145,7 +205,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			foreach (var id in fieldByYard.Where(kv => isServed(kv.Value)).Select(kv => kv.Key).ToArray())
-				fieldByYard.Remove(id);
+				Retire(id);
 		}
 	}
 }
