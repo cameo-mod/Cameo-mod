@@ -447,6 +447,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("REF-DEMAND-01: a zone adds demand only while one of its points lies within this many cells of an own construction yard.")]
 		public readonly int YardRadiusCells = 15;
 
+		[Desc("A resource zone beside our buildable frontier can request a refinery beyond the yard radius, provided a harvester can reach it from an own yard.")]
+		public readonly bool RefDemandCrawlReach = false;
+
 		[Desc("REF-DEMAND-01: ticks between two refreshes of the cached yard-to-zone harvester connectivity; a changed yard set refreshes at once.")]
 		public readonly int ReachRefreshTicks = 750;
 

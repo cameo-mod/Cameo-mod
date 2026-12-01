@@ -32,6 +32,18 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static CPos C(int x, int y) => new(x, y);
 
+		[Test]
+		public void ANewCrawlLinkBringsTheResourceEdgeIntoRefineryDemandReach()
+		{
+			var zone = new[] { C(22, 10), C(23, 10) };
+			var home = new[] { C(2, 10), C(15, 10) };
+			var advanced = home.Append(C(16, 10)).ToArray();
+
+			Assert.That(ExpansionPlannerBotModule.FrontierTouchesRefineryZone(home, zone, 6), Is.False);
+			Assert.That(ExpansionPlannerBotModule.FrontierTouchesRefineryZone(advanced, zone, 6), Is.True);
+			Assert.That(ExpansionPlannerBotModule.FrontierTouchesRefineryZone(advanced, new[] { C(22, 11) }, 6), Is.False);
+		}
+
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		static List<MiniYamlNode> PlayerNodes() =>

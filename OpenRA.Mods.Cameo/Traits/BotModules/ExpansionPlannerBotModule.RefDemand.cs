@@ -38,6 +38,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// The yard cache: per (zone, yard) harvester connectivity; per zone the in-radius flag, the reachable flag and the squared yard distance.
 		readonly Dictionary<(int Zone, CPos Yard), bool> zoneReach = new();
 		List<CPos> zoneReachYards = new();
+		List<CPos> zoneReachFrontier = new();
 		int zoneReachTick = -1;
 		bool[] zoneInRadius = Array.Empty<bool>();
 		bool[] zoneReachable = Array.Empty<bool>();
@@ -420,7 +421,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void RefreshZoneReach(int tick)
 		{
 			var yards = ownYardCells;
-			var changed = !yards.SequenceEqual(zoneReachYards) || zoneInRadius.Length != zoneCellsById.Count;
+			var frontier = Info.RefDemandCrawlReach ? lastBuildingTiles : null;
+			var changed = (frontier != null && !frontier.SequenceEqual(zoneReachFrontier))
+				|| !yards.SequenceEqual(zoneReachYards) || zoneInRadius.Length != zoneCellsById.Count;
 			if (!RefineryDemand.ReachRefreshDue(tick, zoneReachTick, Info.ReachRefreshTicks, changed))
 				return;
 
@@ -438,6 +441,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			zoneReachYards = new List<CPos>(yards);
+			zoneReachFrontier.Clear();
+			if (frontier != null)
+				zoneReachFrontier.AddRange(frontier);
 			var n = zoneCellsById.Count;
 			zoneInRadius = new bool[n];
 			zoneReachable = new bool[n];
@@ -466,8 +472,37 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					zoneReachable[z] = reach;
 				}
 
+				// A crawl grows build reach without moving the yard. Keep the existing yard-to-zone
+				// harvester route requirement, and let the normal refinery claim and placement gates decide legality.
+				if (!zoneReachable[z] && yards.Count > 0 && frontier != null
+					&& FrontierTouchesRefineryZone(frontier, cells, Info.ReachCells))
+				{
+					zoneInRadius[z] = true;
+					foreach (var yard in yards)
+					{
+						if (!zoneReach.TryGetValue((z, yard), out var reach))
+							zoneReach[(z, yard)] = reach = YardReachesZone(yard, cells);
+
+						if (!reach)
+							continue;
+
+						zoneReachable[z] = true;
+						break;
+					}
+				}
+
 				zoneYardDistSq[z] = best;
 			}
+		}
+
+		internal static bool FrontierTouchesRefineryZone(IReadOnlyList<CPos> frontier, IReadOnlyCollection<CPos> zone, int reach)
+		{
+			foreach (var cell in zone)
+				foreach (var tile in frontier)
+					if (RefineryDemand.Within(RefineryDemand.DistanceSq(cell, tile), reach))
+						return true;
+
+			return false;
 		}
 
 		/// <summary>
