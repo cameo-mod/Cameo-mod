@@ -110,6 +110,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				PinnedPersonality(self), self.World.SharedRandom);
 			personalityToken = self.GrantCondition(condition);
 			CurrentPersonality = PersonalityName(condition, Info.PersonalityPrefix);
+#if CAMEO_DEV_LOGGING
+			LogPersonality(self, "initial");
+#endif
 		}
 
 		// AR-2 (fleet orders 2026-10-04b): the draw is unconditional — every client consumes exactly
@@ -156,8 +159,24 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				personalityToken = self.GrantCondition(condition);
 				CurrentPersonality = PersonalityName(condition, Info.PersonalityPrefix);
+#if CAMEO_DEV_LOGGING
+				LogPersonality(self, "changed");
+#endif
 			});
 		}
+
+#if CAMEO_DEV_LOGGING
+		void LogPersonality(Actor self, string reason)
+		{
+			var player = self.Owner;
+			if (!player.IsBot || string.IsNullOrEmpty(CurrentPersonality))
+				return;
+
+			var displayName = self.World.Players.Contains(player) ? player.ResolvedPlayerName : player.PlayerName;
+			var displayPersonality = char.ToUpperInvariant(CurrentPersonality[0]) + CurrentPersonality[1..];
+			Log.Write("debug", $"{displayName} (seat={player.InternalName}) is now playing as {displayPersonality} [personality={CurrentPersonality} reason={reason} tick={self.World.WorldTick}]");
+		}
+#endif
 
 		internal static string PersonalityName(string condition, string prefix)
 		{
