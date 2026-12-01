@@ -1011,6 +1011,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		List<RefineryField> fields;
 		int[] anchorFieldIds = Array.Empty<int>();
 		List<IReadOnlyCollection<CPos>> fieldCellsById = new();
+		readonly ExpansionYardRefineryHandoff yardRefineryHandoff = new();
 		int spreaderAnchorCount;
 		readonly Dictionary<CPos, int> anchorPendingUntil = new();
 		List<CPos> lastRefineryCells = new();
@@ -1423,6 +1424,72 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		RefineryAnchorClaim? IBotExpansionTargetProvider.NextRefineryClaim(CPos? near)
 		{
 			return LawActive ? ComputeClaim(near) : null;
+		}
+
+		CPos? IBotExpansionTargetProvider.RefineryHandoffField(uint producerId)
+		{
+			var fieldId = yardRefineryHandoff.FieldFor(producerId);
+			return LawActive && fieldId is int f && f >= 0 && f < fields.Count ? fields[f].Center : null;
+		}
+
+		bool IBotExpansionTargetProvider.RefineryClaimMatchesHandoff(uint producerId, RefineryAnchorClaim claim)
+		{
+			var fieldId = yardRefineryHandoff.FieldFor(producerId);
+			var claimFieldId = ResourceFieldIdForClaim(claim);
+			var matches = (!fieldId.HasValue || claimFieldId == fieldId.Value)
+				&& !yardRefineryHandoff.ReservedForOtherYard(claimFieldId, producerId);
+			if (matches && fieldId.HasValue)
+				yardRefineryHandoff.ClaimAvailable(producerId);
+
+			return matches;
+		}
+
+		void IBotExpansionTargetProvider.RefineryHandoffPlacementFailed(uint producerId) =>
+			yardRefineryHandoff.PlacementFailed(producerId, world.WorldTick);
+
+		void IBotExpansionTargetProvider.RefineryHandoffPlacementCommitted(uint producerId) =>
+			yardRefineryHandoff.PlacementCommitted(producerId);
+
+		RefineryAnchorClaim? IBotExpansionTargetProvider.NextRefineryClaim(uint producerId, CPos? near)
+		{
+			var fieldId = yardRefineryHandoff.FieldFor(producerId);
+			if (!LawActive)
+				return null;
+
+			if (!fieldId.HasValue)
+				return ComputeClaim(near, -1, producerId);
+
+			if (ResourceFieldServed(fieldId.Value))
+			{
+				yardRefineryHandoff.Retire(producerId);
+				return ComputeClaim(near, -1, producerId);
+			}
+
+			if (ResourceFieldPending(fieldId.Value))
+			{
+				yardRefineryHandoff.PlacementCommitted(producerId);
+				yardRefineryHandoff.ClaimAvailable(producerId);
+				return null;
+			}
+
+			if (yardRefineryHandoff.PlacementRetriesExhausted(producerId, world.WorldTick,
+				Math.Max(2, Info.RefineryClaimFailAttempts + 2), Info.RefineryClaimFailParkTicks))
+			{
+				yardRefineryHandoff.Retire(producerId);
+				return ComputeClaim(near, -1, producerId);
+			}
+
+			var claim = ComputeClaim(near, fieldId.Value, producerId);
+			if (claim.HasValue)
+				yardRefineryHandoff.ClaimAvailable(producerId);
+			else if (yardRefineryHandoff.UnserviceableFor(producerId, world.WorldTick,
+				Math.Max(Info.ParkTicks, Info.RefineryClaimFailParkTicks)))
+			{
+				yardRefineryHandoff.Retire(producerId);
+				return ComputeClaim(near, -1, producerId);
+			}
+
+			return claim;
 		}
 
 		void IBotExpansionTargetProvider.RefineryClaimCommitted(CPos anchor) => CommitRefineryClaim(anchor, anchor);
@@ -2308,6 +2375,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool Claimed(CPos center, IEnumerable<CPos> refineries, int claimRadiusCells)
 		{
 			return refineries.Any(r => (r - center).LengthSquared <= claimRadiusCells * claimRadiusCells);
+		}
+
+		bool ResourceFieldServed(int resourceFieldId)
+		{
+			for (var i = 0; i < anchors.Count && i < anchorFieldIds.Length; i++)
+				if (ResourceFieldIdForAnchor(i) == resourceFieldId
+					&& (RefLearnArmed ? RefineryDemand.Covers(DemandVerdict(i)) : i < lastAssigned.Length && lastAssigned[i] >= 0))
+					return true;
+
+			return false;
 		}
 
 		/// <summary>
@@ -3645,6 +3722,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var forwardAssets = Info.UseFrontierObservation ? new List<(uint Id, CPos Cell, int Value)>() : null;
 			var allBuildingCells = new List<CPos>();
 			var yardCells = new List<CPos>();
+			var yardObservations = new List<ExpansionYardRefineryHandoff.Yard>();
 			foreach (var a in world.Actors)
 			{
 				if (a.Owner != player || a.IsDead || !a.IsInWorld)
@@ -3677,7 +3755,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						allBuildingCells.Add(a.Location);
 
 					if (constructionYardTypes.Contains(a.Info.Name))
+					{
 						yardCells.Add(a.Location);
+						yardObservations.Add(new ExpansionYardRefineryHandoff.Yard(a.ActorID, a.Location));
+					}
 				}
 
 				// CRAWL-SAFETY: armed own buildings count as front cover — collected for both GBA
@@ -3708,13 +3789,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				ownBuildingCells = allBuildingCells;
 				ownYardCells = yardCells;
+				if (Info.DriveRefineries)
+					EnsureFieldModel();
+				var newYards = yardRefineryHandoff.ObserveYards(yardObservations);
+				var liveYardIds = yardObservations.Select(y => y.ActorId).ToHashSet();
+				yardRefineryHandoff.NoteNewYards(newYards, world.WorldTick);
+				yardRefineryHandoff.RemoveMissingYards(liveYardIds);
 
 				// An MCV that is gone (deployed into a yard, or dead) no longer holds its site.
 				foreach (var id in mcvLeases.Ids())
 				{
 					var heading = world.GetActorById(id);
-					if (SiteHolderGone(heading != null, heading?.IsDead ?? false, heading?.IsInWorld ?? false, heading?.Owner == player))
+					var transformedIntoYard = heading != null && constructionYardTypes.Contains(heading.Info.Name);
+					if (transformedIntoYard || SiteHolderGone(heading != null, heading?.IsDead ?? false, heading?.IsInWorld ?? false, heading?.Owner == player))
 					{
+						if ((heading == null || heading.Owner == player) && mcvLeases.TryGet(id, out var endedLease))
+							yardRefineryHandoff.NoteEndedLease(new ExpansionYardRefineryHandoff.Lease(id, endedLease.Center, world.WorldTick));
+
 						LeaseObserved((int)McvLeaseEnd.HolderGone, id, mcvLeases.FieldOf(id), default);
 						mcvLeases.Release(id);
 					}
@@ -3731,6 +3822,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							if (stalledField >= 0)
 								parkedUntil[stalledField] = leaseNow + Info.ParkTicks;
 						}
+					}
+				}
+
+				if (Info.DriveRefineries && fields != null)
+				{
+					var deployAnnulus = DeployAnnulusRadii();
+					var handoffLifetime = Math.Max(1, Info.ReplanTicks) * 2;
+					foreach (var match in yardRefineryHandoff.MatchPending(world.WorldTick,
+						deployAnnulus.Min, deployAnnulus.Max, handoffLifetime))
+					{
+						// The MCV lease stores the planner's field centre. Resolve an exact centre first,
+						// then a unique containing component; ambiguous or unknown centres stay unbound.
+						var fieldId = fields.FindIndex(f => f.Center == match.FieldCenter);
+						if (fieldId < 0)
+						{
+							var containing = fields.Select((f, i) => (f, i)).Where(x => x.f.CellSet.Contains(match.FieldCenter)).Select(x => x.i).ToArray();
+							if (containing.Length == 1)
+								fieldId = containing[0];
+						}
+
+						yardRefineryHandoff.Bind(match.YardId, fieldId);
 					}
 				}
 			}
@@ -4810,13 +4922,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// REF-1: the claim a produced refinery must serve, ranked live (pending commits are honoured at once).
 		/// <paramref name="near"/> is the MCV-requested refinery's yard: within each tier the anchor nearest it wins.
 		/// </summary>
-		RefineryAnchorClaim? ComputeClaim(CPos? near)
+		RefineryAnchorClaim? ComputeClaim(CPos? near, int handoffFieldId = -1, uint producerId = uint.MaxValue)
 		{
+			if (handoffFieldId >= 0 && ResourceFieldServedOrPending(handoffFieldId))
+				return null;
+
 			var tick = world.WorldTick;
 			var serve = Info.AnchorServeRadiusCells > 0 ? Info.AnchorServeRadiusCells : Info.ClaimRadiusCells;
 			var order = ClaimOrder(anchors, anchorFieldIds, fieldCellsById, lastRefineryCells, lastBuildingTiles,
 				serve, Info.ReachCells,
-				i => AnchorBlockedForClaims(i, tick),
+				i => AnchorBlockedForClaims(i, tick)
+					|| handoffFieldId >= 0 && ResourceFieldIdForAnchor(i) != handoffFieldId
+					|| yardRefineryHandoff.ReservedForOtherYard(ResourceFieldIdForAnchor(i), producerId),
 				i => AnchorCommittedForClaims(i, tick),
 				near, out _, out _, out var tiers, out _, out _,
 				RouteRank, CoverageUnknown, DemandOverride);
@@ -5427,6 +5544,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			List<(CPos[] Cells, BitSet<DockType>[] Types, bool[] Enabled)> refineryDocks = null)
 		{
 			EnsureAnchorModel(refineryCells, refineryTiles, buildingTiles, refineryDocks);
+			yardRefineryHandoff.RemoveServedFields(ResourceFieldServed);
 			FieldGateTrackLosses(refineryCells, world.WorldTick);
 
 			anchorClaim = null;

@@ -4284,15 +4284,26 @@ namespace OpenRA.Mods.CA.Traits
 					if (law != null)
 					{
 						var near = requestRef != null ? baseBuilder.RequestedRefineries[requestRef].ConyardLoc : (CPos?)null;
+						var handoffField = law.RefineryHandoffField(producer.ActorID);
+						var handoffBound = handoffField.HasValue;
+						if (handoffBound)
+							near ??= producer.Location;
 
 						// ECON-A-FIX (R6): a bound demand's refinery re-adopts the anchor it reserved at
 						// queue admission — held out of every other claim in between. A lost or stale
 						// hold takes whatever the law offers now; the law's claim order stands either way.
 						RefineryAnchorClaim? claim = null;
 						var claimsOffered = false;
-						if (demand?.ReservedClaim is { } reserved
-							&& law.RefineryAnchorReserved(reserved.Anchor, demand))
-							claim = reserved;
+						if (demand?.ReservedClaim is { } reserved)
+						{
+							if (!law.RefineryClaimMatchesHandoff(producer.ActorID, reserved))
+							{
+								law.ReleaseRefineryAnchors(demand);
+								demand.ReservedClaim = null;
+							}
+							else if (law.RefineryAnchorReserved(reserved.Anchor, demand))
+								claim = reserved;
+						}
 
 						// REF-2 P1a: the preferred stage is a bounded offer ladder per sweep — each
 						// failed offer commits-or-parks (the park is the only retry bound) and the
@@ -4300,7 +4311,7 @@ namespace OpenRA.Mods.CA.Traits
 						// order until their cooldown ends.
 						for (var attempt = 0; attempt < baseBuilder.Info.RefineryClaimAttemptsPerSweep; attempt++)
 						{
-							claim ??= law.NextRefineryClaim(near);
+							claim ??= law.NextRefineryClaim(producer.ActorID, near);
 							if (claim is not { } c)
 								break;
 
@@ -4315,6 +4326,7 @@ namespace OpenRA.Mods.CA.Traits
 							// for that owner instead of holding the set hostage until UntilTick.
 							if (BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, placed.Location, demand))
 							{
+								law.RefineryHandoffPlacementCommitted(producer.ActorID);
 #if CAMEO_DEV_LOGGING
 								Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} at tick {world.WorldTick}");
 #endif
@@ -4324,7 +4336,19 @@ namespace OpenRA.Mods.CA.Traits
 								return (placed.Location, c.Anchor, placed.Variant);
 							}
 
+							law.RefineryHandoffPlacementFailed(producer.ActorID);
+
 							claim = null;
+						}
+
+						// A deployed-yard handoff is exact-field only. If its claim is pending, parked or
+						// temporarily unavailable, keep the producer bound instead of falling through to a
+						// different field or the general refinery fallback.
+						if (handoffBound)
+						{
+							refineryHoldReason = BaseBuilderQueueEvalCA.RefineryFallbackHoldReason(
+								claimsOffered ? RefineryFallbackOutcome.NoSite : RefineryFallbackOutcome.NoUniverse, claimsOffered);
+							return (null, null, 0);
 						}
 
 						// REF-2 P1a: preferred offers exhausted — the widened Stage-2 scans the engine's

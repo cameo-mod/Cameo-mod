@@ -212,6 +212,18 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		CPos? RefineryClaimTarget { get; }
 
+		/// <summary>MCV-to-yard handoff: the resource field reserved for this specific expansion-yard producer, if any.</summary>
+		CPos? RefineryHandoffField(uint producerId) => null;
+
+		/// <summary>Whether a pre-reserved claim belongs to this producer's specific expansion-yard handoff.</summary>
+		bool RefineryClaimMatchesHandoff(uint producerId, RefineryAnchorClaim claim) => true;
+
+		/// <summary>Records a producer-bound site failure so a persistently unserviceable handoff can retire after its park window.</summary>
+		void RefineryHandoffPlacementFailed(uint producerId) { }
+
+		/// <summary>Clears failed-attempt state after a producer-bound refinery placement is committed.</summary>
+		void RefineryHandoffPlacementCommitted(uint producerId) { }
+
 		/// <summary>
 		/// FE-1 (§12.24, DESIGN §19.1b): the provider enforces one refinery per anchor (resource spreader or spreaderless
 		/// field centre). While true the base builder replaces its yard-based refinery cap, OptimalRefineryCount and the
@@ -236,6 +248,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// back to the old base placement — a refinery that serves no anchor is exactly what the law forbids.
 		/// </summary>
 		RefineryAnchorClaim? NextRefineryClaim(CPos? near) => null;
+
+		/// <summary>REF-1: producer-aware claim request. Providers without yard handoffs keep the existing near-only behavior.</summary>
+		RefineryAnchorClaim? NextRefineryClaim(uint producerId, CPos? near) => NextRefineryClaim(near);
 
 		/// <summary>
 		/// REF-1: a produced refinery was just committed to <paramref name="anchor"/> — it is pending-served until the
