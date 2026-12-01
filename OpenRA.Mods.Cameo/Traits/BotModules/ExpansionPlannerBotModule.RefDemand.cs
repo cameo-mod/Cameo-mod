@@ -224,7 +224,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (friendlyRefineryOwn[r])
 					own++;
 
-			var target = EcoFloorRules.RefineryTarget(tick, EcoTick(Info.EcoFloorRefinery2Tick), EcoTick(Info.EcoFloorRefinery3Tick), Info.EcoFloorLeadTicks);
+			var target = EcoFloorRules.RefineryTarget(tick, EcoTick(Info.EcoFloorRefinery2Tick), EcoTick(Info.EcoFloorRefinery3Tick), Info.EcoFloorLeadTicks, Math.Max(3, Info.EcoFloorLateRefineryTarget));
 			ecoLift = EcoFloorRules.Lifts(true, own, target) ? 1 : 0;
 			return ecoLift;
 		}

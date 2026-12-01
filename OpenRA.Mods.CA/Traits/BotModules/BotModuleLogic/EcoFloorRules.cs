@@ -22,11 +22,11 @@ namespace OpenRA.Mods.CA.Traits
 		public const int HardRank = 4;
 
 		/// <summary>
-		/// The refineries wanted at <paramref name="tick"/>: 3 from T3 - lead, 2 from T2 - lead, else 0 (no floor yet). The lead is the time a refinery needs to be built and placed, so the
+		/// The refineries wanted at <paramref name="tick"/>: the late target from T3 - lead, 2 from T2 - lead, else 0 (no floor yet). The lead is the time a refinery needs to be built and placed, so the
 		/// floor starts the want early enough for the count to stand by T2 / T3.
 		/// </summary>
-		public static int RefineryTarget(int tick, int tick2, int tick3, int leadTicks) =>
-			tick >= tick3 - leadTicks ? 3 : tick >= tick2 - leadTicks ? 2 : 0;
+		public static int RefineryTarget(int tick, int tick2, int tick3, int leadTicks, int lateTarget = 3) =>
+			tick >= tick3 - leadTicks ? lateTarget : tick >= tick2 - leadTicks ? 2 : 0;
 
 		/// <summary>The floor lifts the per-zone cap by one while fewer own refineries stand than the floor target.</summary>
 		public static bool Lifts(bool rowOn, int ownRefineries, int target) => rowOn && target > 0 && ownRefineries < target;

@@ -33,6 +33,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(EcoFloorRules.RefineryTarget(4499, 3700, 5000, 500), Is.EqualTo(2));
 			Assert.That(EcoFloorRules.RefineryTarget(4500, 3700, 5000, 500), Is.EqualTo(3), "T3 - lead");
 			Assert.That(EcoFloorRules.RefineryTarget(99999, 3700, 5000, 500), Is.EqualTo(3), "never more than 3 (the zone demand and the caps decide beyond it)");
+			Assert.That(EcoFloorRules.RefineryTarget(4499, 3700, 5000, 500, 6), Is.EqualTo(2));
+			Assert.That(EcoFloorRules.RefineryTarget(4500, 3700, 5000, 500, 6), Is.EqualTo(6));
 		}
 
 		[Test]

@@ -4678,8 +4678,9 @@ Player:
 		# REF-FIELD-02 cap per zone); no new refinery within 10 cells of a friendly (own or allied) one, 5 when a zone has no other site; an allied
 		# refinery serving a zone takes it off the demand. Target on Imminent Destruction: 5 +/- 1 refineries per bot (REF_ZONES_IMMINENT e6220637).
 		RefDemand: true
-		# ECO-TIMING-FLOOR (row eco_timing_floor, HANS_PROFILE_DESIGN_01 row 1, Opus V08G): >= 2 own refineries by tick 3700 and >= 3 by 5000 at Hard (150 ticks per rank, 500-tick lead) when zones are in reach.
+		# ECO-TIMING-FLOOR (row eco_timing_floor, HANS_PROFILE_DESIGN_01 row 1, Opus V08G): >= 2 own refineries by tick 3700 and aim for 6 by 5000 at Hard (150 ticks per rank, 500-tick lead) when zones are in reach.
 		EcoTimingFloor: true
+		EcoFloorLateRefineryTarget: 6
 		RefineryZoneRadius: 10
 		RefineryPerZoneCap: 2
 		# REF-LEARN-01 is OFF (Orchestrator ruling R-A, 2026-11-30): armed, it counts allied refineries per zone (ZoneStandingCount) instead of CountWithin, which is not bit-identical to off and starves 6v6 teams (ECON-REF-02 RCA). Off preserves the previous decisions.
@@ -6740,8 +6741,8 @@ Player:
 		HvHarvesterTarget: true
 		# CONSOLIDATE-03 P9 (b) (row hv_module_counts_queued): the harvester module counts a harvester already in the factory as present (no repeat request behind it).
 		HvModuleCountsQueued: true
-		# HARV-01 (Opus 11-25): target 3 / cap 4 per refinery on generic (the user found too few harvesters); the code default stays 2.
-		HarvesterTargetPerRefinery: 3
+		# Generic playtest: target 4 / cap 5 harvesters per refinery; the code default stays 2.
+		HarvesterTargetPerRefinery: 4
 		# S1 (FINDINGS_2026-10-12 §3): the switch gate also arms the capturer ratio — classic
 		# (the A/B control) never sees genericbot, so its engineer spam is untouched there.
 		# S1b (ENGINEER-CAP-10PCT, maintainer 2026-10-12): the line is flat 10 on every tier —

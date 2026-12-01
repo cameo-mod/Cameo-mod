@@ -425,6 +425,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("eco_timing_floor: the tick (at Hard) by which three own refineries should stand.")]
 		public readonly int EcoFloorRefinery3Tick = 5000;
 
+		[Desc("Own refinery target at the later economy timing floor. Still subject to reachable zones and placement gates.")]
+		public readonly int EcoFloorLateRefineryTarget = 3;
+
 		[Desc("eco_timing_floor: ticks before the floor tick at which the want starts (a refinery needs time to build and place).")]
 		public readonly int EcoFloorLeadTicks = 500;
 
