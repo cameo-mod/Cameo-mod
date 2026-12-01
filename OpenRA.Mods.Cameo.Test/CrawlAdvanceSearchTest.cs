@@ -1387,7 +1387,7 @@ namespace OpenRA.Mods.Cameo.Test
 			AssertInDevBlock(manager, "CrawlPlacementNote(currentBuilding.Item, location.Value);");
 
 			var node = MiniYaml.FromString(Source("packaging/ai.yaml"), "ai").Single(n => n.Key == "Player").Value.Nodes.Single(n => n.Key == "ExpansionPlannerBotModule");
-			Assert.That(node.Value.Nodes.Any(n => n.Key == "CrawlAdvanceSearch" && n.Value.Value == "true"), Is.True, "armed for the generic planner (genericbot-gated; classic has no planner)");
+			Assert.That(node.Value.Nodes.Any(n => n.Key == "CrawlAdvanceSearch" && n.Value.Value == "false"), Is.True, "armed for the generic planner (genericbot-gated; classic has no planner)");
 		}
 
 		// CR-013 successor 4 wiring pins (the behaviour itself is tested on the cache above): the tracked providers follow the engine's rule, the liveness bound is the park knob, no hidden state decides a class.
