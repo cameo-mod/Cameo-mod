@@ -58,7 +58,8 @@ namespace OpenRA.Mods.CA.Traits
 		public static int ModuleNeed(int refineries, int perRefinery, int additional) => refineries * perRefinery + additional;
 
 		/// <summary>The unit builder's replacement is due: live + queued below the target and the bank at the minimum (HarvesterTarget.Due).</summary>
-		public static bool TargetDue(int live, int queued, int target, int bank, int minBank) => HarvesterTarget.Due(live, queued, target, bank, minBank);
+		public static bool TargetDue(int live, int queued, int target, int bank, int minBank, bool recoverLastHarvester = false)
+			=> HarvesterTarget.Due(live, queued, target, bank, recoverLastHarvester && live == 0 && queued == 0 ? 0 : minBank);
 
 		/// <summary>One more harvester would pass the cap (HarvesterTarget.OverCap).</summary>
 		public static bool OverCap(int live, int queued, int cap) => HarvesterTarget.OverCap(live, queued, cap);

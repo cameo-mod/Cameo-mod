@@ -25,6 +25,15 @@ namespace OpenRA.Mods.Cameo.Test
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		[Test]
+		public void LastHarvesterRecoveryBypassesTheBankFloorOnlyOnce()
+		{
+			Assert.That(HarvesterPlan.TargetDue(0, 0, 4, 0, 300, recoverLastHarvester: true), Is.True);
+			Assert.That(HarvesterPlan.TargetDue(0, 1, 4, 0, 300, recoverLastHarvester: true), Is.False);
+			Assert.That(HarvesterPlan.TargetDue(1, 0, 4, 0, 300, recoverLastHarvester: true), Is.False);
+			Assert.That(HarvesterPlan.TargetDue(0, 0, 0, 0, 300, recoverLastHarvester: true), Is.False);
+		}
+
+		[Test]
 		public void TheModuleNeedIsTheOldFormulaWhenQueuedIsNotCounted()
 		{
 			for (var refineries = 0; refineries <= 6; refineries++)
