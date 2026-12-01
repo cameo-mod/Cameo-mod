@@ -47,6 +47,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public bool Holds(uint id) => leases.ContainsKey(id);
 
+		/// <summary>Reads the current lease, including its target centre, before a deployed MCV lease is released.</summary>
+		public bool TryGet(uint id, out Lease lease) => leases.TryGetValue(id, out lease);
+
 		/// <summary>The leased field index of <paramref name="id"/>, -1 = none.</summary>
 		public int FieldOf(uint id) => leases.TryGetValue(id, out var l) ? l.Field : -1;
 

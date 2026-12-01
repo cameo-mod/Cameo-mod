@@ -32,6 +32,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// The zone model (built once per field model): the anchor cell, field id (= zone index) and cell set of every zone.
 		List<CPos> zoneAnchors;
 		int[] zoneFieldIds = Array.Empty<int>();
+		int[] zoneResourceFieldIds = Array.Empty<int>();
 		List<IReadOnlyCollection<CPos>> zoneCellsById = new();
 		bool zonesActive;
 
@@ -295,6 +296,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var fieldCells = fields.Select(f => (IReadOnlyCollection<CPos>)f.Cells).ToList();
 			var spreaderFields = AssignAnchorFields(distinct, distinct.Count, fieldCells, fields.Select(f => f.Center).ToList(), Info.SpreaderFieldRadiusCells);
 			var zones = new List<List<CPos>>();
+			var resourceFieldIdsForZones = new List<int>();
 			var points = 0;
 			for (var f = 0; f < fields.Count; f++)
 			{
@@ -304,7 +306,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						set.Add(distinct[s]);
 
 				points += set.Count;
-				zones.AddRange(RefineryDemand.Zones(set, Info.RefineryZoneRadius));
+				var fieldZones = RefineryDemand.Zones(set, Info.RefineryZoneRadius);
+				zones.AddRange(fieldZones);
+				resourceFieldIdsForZones.AddRange(Enumerable.Repeat(f, fieldZones.Count));
 			}
 
 			var orphans = new List<CPos>();
@@ -313,10 +317,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					orphans.Add(distinct[s]);
 
 			points += orphans.Count;
-			zones.AddRange(RefineryDemand.Zones(orphans, Info.RefineryZoneRadius));
+			var orphanZones = RefineryDemand.Zones(orphans, Info.RefineryZoneRadius);
+			zones.AddRange(orphanZones);
+			resourceFieldIdsForZones.AddRange(Enumerable.Repeat(-1, orphanZones.Count));
 
 			zoneAnchors = new List<CPos>(zones.Count);
 			zoneFieldIds = new int[zones.Count];
+			zoneResourceFieldIds = resourceFieldIdsForZones.ToArray();
 			zoneCellsById = new List<IReadOnlyCollection<CPos>>(zones.Count);
 			for (var z = 0; z < zones.Count; z++)
 			{
@@ -327,6 +334,42 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			ZonesBuiltObserved(zones.Count, fields.Count, points);
 			return zoneAnchors.Count > 0;
+		}
+
+		int ResourceFieldIdForAnchor(int anchorIndex)
+		{
+			if (anchorIndex < 0 || anchorIndex >= anchorFieldIds.Length)
+				return -1;
+
+			var fieldId = anchorFieldIds[anchorIndex];
+			return RefDemandZones
+				? fieldId >= 0 && fieldId < zoneResourceFieldIds.Length ? zoneResourceFieldIds[fieldId] : -1
+				: fieldId;
+		}
+
+		int ResourceFieldIdForClaim(RefineryAnchorClaim claim)
+		{
+			if (!RefDemandZones)
+				return claim.FieldId;
+
+			return claim.FieldId >= 0 && claim.FieldId < zoneResourceFieldIds.Length
+				? zoneResourceFieldIds[claim.FieldId] : -1;
+		}
+
+		bool ResourceFieldServedOrPending(int resourceFieldId)
+		{
+			for (var i = 0; i < anchors.Count && i < anchorFieldIds.Length; i++)
+			{
+				if (ResourceFieldIdForAnchor(i) != resourceFieldId)
+					continue;
+
+				var pending = anchorPendingUntil.TryGetValue(anchors[i], out var until) && world.WorldTick < until;
+				var served = RefLearnArmed ? RefineryDemand.Covers(DemandVerdict(i)) : i < lastAssigned.Length && lastAssigned[i] >= 0;
+				if (pending || served)
+					return true;
+			}
+
+			return false;
 		}
 
 		/// <summary>Own and allied refinery cells, rebuilt at most once per tick in actor order (fog: allies share their vision).</summary>
