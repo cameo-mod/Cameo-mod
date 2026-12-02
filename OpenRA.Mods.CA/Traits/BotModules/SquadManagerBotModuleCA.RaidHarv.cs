@@ -32,15 +32,8 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 	}
 
-	/// <summary>The target a raid pick resolved to: an observed economy actor this bot sees NOW (id, cell, value).</summary>
+	/// <summary>The target a raid pick resolved to: a harvester this bot sees NOW (id, cell, value).</summary>
 	internal readonly record struct RaidCandidate(uint TargetId, CPos Cell, int Value);
-
-	/// <summary>Matches a live actor's economy kind to the kind recorded by the observation provider.</summary>
-	internal static class RaidHarvObservation
-	{
-		internal static bool Matches(bool observedHarvester, bool observedRefinery, bool actualHarvester, bool actualRefinery) =>
-			(observedHarvester && actualHarvester) || (observedRefinery && actualRefinery);
-	}
 
 	// RAID-HARV-01 P2a (row raid_harv; design 01, design 02, deltas 01 and 02): the squad manager's side of the native harvester raid, WITHOUT call sites (P2b hooks the pick and the orders). Fog honesty is structural here:
 	//  - every actor id the raid dereferences goes through RaidTargetResolve (alive, in the world, an enemy, CanBeViewedByPlayer) and that is the ONLY GetActorById of the raid files;
@@ -108,7 +101,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// The raid's target: the nearest observed enemy harvester or refinery this bot sees NOW (resolved through R2; a stale sighting is not a target, it is a recon aim). Ties by actor id. Null = none in view.
+		/// The raid's target: the nearest enemy harvester this bot sees NOW (resolved through R2; a stale sighting is not a target, it is a recon aim). Ties by actor id. Null = none in view.
 		/// </summary>
 		internal RaidCandidate? RaidPickCandidate(WPos from)
 		{
@@ -116,13 +109,11 @@ namespace OpenRA.Mods.CA.Traits
 			long bestD = long.MaxValue;
 			foreach (var seen in RaidObservedEconomy())
 			{
-				if (!seen.Harvester && !seen.Refinery)
+				if (!seen.Harvester)
 					continue;
 
 				var actor = RaidTargetResolve(seen.ActorId);
-				if (actor == null || seen.Owner == null || actor.Owner != seen.Owner
-					|| !RaidHarvObservation.Matches(seen.Harvester, seen.Refinery,
-						actor.Info.HasTraitInfo<HarvesterInfo>(), actor.Info.HasTraitInfo<RefineryInfo>()))
+				if (actor == null)
 					continue;
 
 				var d = (actor.CenterPosition - from).HorizontalLengthSquared;

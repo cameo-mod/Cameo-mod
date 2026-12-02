@@ -94,9 +94,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>True when the squad has just been put on a raid (the idle state stops its own tick there).</summary>
 		internal bool RaidHarvLaunched(SquadCA squad) => squad.FuzzyStateMachine?.CurrentState is RaidHarvState;
 
-		/// <summary>A shared observed enemy harvester or refinery: the raid's to launch, never a direct old order.</summary>
-		internal bool RaidIsEconomyTarget(Actor actor) => actor != null
-			&& (actor.Info.HasTraitInfo<HarvesterInfo>() || actor.Info.HasTraitInfo<RefineryInfo>());
+		/// <summary>A shared harass target that is an enemy harvester: the raid's to launch, never a direct old order.</summary>
+		internal bool RaidIsHarvester(Actor actor) => actor != null && actor.Info.HasTraitInfo<HarvesterInfo>();
 
 		/// <summary>A DEV row of the raid (DEV build only; the release build compiles it to nothing).</summary>
 		void RaidRow(SquadCA squad, string evt, string reason)
@@ -106,15 +105,15 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
-		/// <summary>The enemy economy actor of the team's live joint assignment, if this bot sees it now (through the R2 resolver).</summary>
-		RaidCandidate? RaidSharedEconomyTarget()
+		/// <summary>The enemy harvester of the team's live joint assignment, if this bot sees it now (through the R2 resolver).</summary>
+		RaidCandidate? RaidSharedHarvester()
 		{
 			var team = teamLeadTeam;
 			if (team == null || !TeamLeadJointHarassOn || team.HarassTargetId == 0 || !TeamLeadCA.HarassLive(World.WorldTick, team.HarassTick, Info.TeamLeadHarassTicks))
 				return null;
 
 			var actor = RaidTargetResolve(team.HarassTargetId);
-			if (!RaidIsEconomyTarget(actor))
+			if (!RaidIsHarvester(actor))
 				return null;
 
 			return new RaidCandidate(actor.ActorID, actor.Location, actor.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
@@ -141,7 +140,7 @@ namespace OpenRA.Mods.CA.Traits
 					RaidRow(squad, "raid_harv_inert", "no observed-enemy provider");
 			}
 
-			var cand = sharedTier ? RaidSharedEconomyTarget() : RaidPickCandidate(squad.Units[0].Actor.CenterPosition);
+			var cand = sharedTier ? RaidSharedHarvester() : RaidPickCandidate(squad.Units[0].Actor.CenterPosition);
 			if (cand == null)
 				return false;
 
@@ -152,7 +151,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool RaidEvaluate(SquadCA picker, RaidCandidate cand, int now)
 		{
 			var actor = RaidTargetResolve(cand.TargetId);
-			if (!RaidIsEconomyTarget(actor))
+			if (actor == null)
 				return false;
 
 			var team = teamLeadTeam;
