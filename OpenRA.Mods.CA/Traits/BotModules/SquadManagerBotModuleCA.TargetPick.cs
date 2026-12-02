@@ -115,13 +115,43 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool TargetSharedHarassFor(SquadCA squad)
 		{
+			if (RaidHarvOn)
+			{
+				var team = teamLeadTeam;
+				if (team == null || !TeamLeadJointHarassOn || team.HarassTargetId == 0
+					|| !TeamLeadCA.HarassLive(World.WorldTick, team.HarassTick, Info.TeamLeadHarassTicks))
+					return false;
+
+				// Resolve the shared id before HarassSharedTarget / any live actor predicate. An unseen assignment is left intact;
+				// a missing or visibly invalid one expires so the lower tiers can select and publish a replacement.
+				var status = RaidSharedTargetResolve(team.HarassTargetId, out var visibleShared);
+				if (status == RaidSharedTargetStatus.Unseen)
+					return false;
+
+				if (status is RaidSharedTargetStatus.Missing or RaidSharedTargetStatus.Gone)
+				{
+					team.HarassTargetId = 0;
+					team.HarassTick = World.WorldTick;
+					return false;
+				}
+
+				if (!IsPreferredObservedEnemyUnit(visibleShared))
+				{
+					team.HarassTargetId = 0;
+					team.HarassTick = World.WorldTick;
+					return false;
+				}
+
+				if (RaidIsEconomyTarget(visibleShared))
+					return TryRaidHarvPick(squad, true);
+
+				squad.TargetActor = visibleShared;
+				return true;
+			}
+
 			var shared = HarassSharedTarget();
 			if (shared == null)
 				return false;
-
-			// RAID-HARV-01: a shared harvester is the raid's to launch (package, explored route, risk gate); it never gets the old direct order. Row off: the line below this one is the old path.
-			if (RaidHarvOn && RaidIsHarvester(shared))
-				return TryRaidHarvPick(squad, true);
 
 			squad.TargetActor = shared;
 			return true;
@@ -134,6 +164,14 @@ namespace OpenRA.Mods.CA.Traits
 			if (team == null || !TeamLeadJointHarassOn || team.HarassTargetId == 0 || !TeamLeadCA.HarassLive(World.WorldTick, team.HarassTick, Info.TeamLeadHarassTicks))
 				return null;
 
+			if (RaidHarvOn)
+			{
+				if (RaidSharedTargetResolve(team.HarassTargetId, out var visible) != RaidSharedTargetStatus.Visible)
+					return null;
+
+				return IsPreferredObservedEnemyUnit(visible) ? visible : null;
+			}
+
 			var shared = World.GetActorById(team.HarassTargetId);
 			return shared != null && !shared.IsDead && shared.IsInWorld && IsPreferredObservedEnemyUnit(shared) ? shared : null;
 		}
@@ -142,7 +180,21 @@ namespace OpenRA.Mods.CA.Traits
 		void HarassPublish(Actor pick)
 		{
 			var team = teamLeadTeam;
-			if (team == null || !TeamLeadJointHarassOn || HarassSharedTarget() != null)
+			if (team == null || !TeamLeadJointHarassOn)
+				return;
+
+			if (RaidHarvOn && team.HarassTargetId != 0 && TeamLeadCA.HarassLive(World.WorldTick, team.HarassTick, Info.TeamLeadHarassTicks))
+			{
+				var status = RaidSharedTargetResolve(team.HarassTargetId, out var visible);
+				if (status == RaidSharedTargetStatus.Unseen)
+					return;
+
+				if (status == RaidSharedTargetStatus.Visible && IsPreferredObservedEnemyUnit(visible))
+					return;
+
+				team.HarassTargetId = 0;
+			}
+			else if (HarassSharedTarget() != null)
 				return;
 
 			team.HarassTargetId = pick.ActorID;

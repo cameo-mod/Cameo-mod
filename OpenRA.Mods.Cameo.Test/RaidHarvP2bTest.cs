@@ -85,9 +85,13 @@ namespace OpenRA.Mods.Cameo.Test
 			var highValue = Between(pick, "bool TargetHighValueFor(SquadCA squad, WPos from, int risk)", "bool TargetVisibleFor(");
 			Assert.That(Flat(highValue), Does.Contain("{ // RAID-HARV-01: the harvester raid first (row raid_harv); false = the old high-value path below, unchanged (row off: never entered). if (RaidHarvOn && TryRaidHarvPick(squad, false)) return true; var target = risk >= 0 ? FindHighValueTarget(from, risk) : FindHighValueTarget(from); if (target == null) return false; squad.TargetActor = target; return true; }"));
 
-			// The shared tier: a shared harvester goes to the raid; every other shared target keeps the old two lines.
+			// The shared tier: row-on shared ids are resolved through the visibility gate before any live type read; row-off keeps the old direct assignment.
 			var shared = Between(pick, "bool TargetSharedHarassFor(SquadCA squad)", "/// <summary>The team's live joint harass target");
-			Assert.That(Flat(shared), Does.Contain("if (RaidHarvOn && RaidIsHarvester(shared)) return TryRaidHarvPick(squad, true); squad.TargetActor = shared; return true; }"));
+			var flatShared = Flat(shared);
+			Assert.That(flatShared, Does.Contain("var status = RaidSharedTargetResolve(team.HarassTargetId, out var visibleShared);"));
+			Assert.That(flatShared, Does.Contain("if (status == RaidSharedTargetStatus.Unseen) return false;"));
+			Assert.That(flatShared.IndexOf("RaidSharedTargetResolve", StringComparison.Ordinal), Is.LessThan(flatShared.IndexOf("IsPreferredObservedEnemyUnit(visibleShared)", StringComparison.Ordinal)));
+			Assert.That(flatShared.IndexOf("RaidSharedTargetResolve", StringComparison.Ordinal), Is.LessThan(flatShared.IndexOf("HarassSharedTarget()", StringComparison.Ordinal)));
 
 			// The two idle states stop their own launch once the pick has put the squad on a raid, directly after the pick.
 			var states = RepoFile(Bots + "Squads/States/GroundStatesCA.cs");
@@ -99,8 +103,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var team = RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
 			Assert.That(Count(team, "RaidLeaderPass(team, now);"), Is.EqualTo(1));
 			Assert.That(Flat(team), Does.Contain("if (teamLeadIsLeader) { // RAID-HARV-01: the leader approves a seat's proposed harvester raid once the routed values reach its requirement (row off: returns at once). RaidLeaderPass(team, now); if (TeamLeadFinishWeakestOn)"));
-			Assert.That(Flat(team), Does.Contain("if (IsPreferredObservedEnemyUnit(shared) && !(RaidHarvOn && RaidIsHarvester(shared))) s.TargetActor = shared;"));
-			Assert.That(Count(team, "RaidHarv"), Is.EqualTo(Count(team, "RaidHarvOn")), "no other raid-module name in the team-lead file than the row switch");
+			var flatTeam = Flat(team);
+			Assert.That(flatTeam, Does.Contain("var status = RaidSharedTargetResolve(team.HarassTargetId, out var visibleShared); if (status == RaidSharedTargetStatus.Unseen) return;"), "unseen shared ids wait for deterministic expiry");
+			Assert.That(flatTeam, Does.Contain("status is RaidSharedTargetStatus.Missing or RaidSharedTargetStatus.Gone"), "missing or visibly invalid targets fall through to replacement selection");
+			Assert.That(flatTeam.IndexOf("RaidSharedTargetResolve(team.HarassTargetId)", StringComparison.Ordinal), Is.LessThan(flatTeam.IndexOf("IsPreferredObservedEnemyUnit(visibleShared)", StringComparison.Ordinal)), "resolve visibility before reading actor kind");
 		}
 
 		// Opus ruling 1 (P2b): both pick sites go through the SAME gate function, row off returns the old path at both sites, and exactly these two sites exist, no third.
@@ -121,7 +127,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var pick = Flat(RepoFile(Bots + "SquadManagerBotModuleCA.TargetPick.cs"));
 			Assert.That(Count(pick, "if (RaidHarvOn && TryRaidHarvPick(squad, false)) return true;"), Is.EqualTo(1), "site 1 (the top of the high-value tier): the row switch is the first operand");
-			Assert.That(Count(pick, "if (RaidHarvOn && RaidIsHarvester(shared)) return TryRaidHarvPick(squad, true);"), Is.EqualTo(1), "site 2 (the shared tier): the row switch is the first operand");
+			Assert.That(Count(pick, "if (RaidHarvOn) { var team = teamLeadTeam; if (team == null || !TeamLeadJointHarassOn || team.HarassTargetId == 0"), Is.EqualTo(1), "site 2 (the shared tier) is row guarded before shared resolution");
 
 			// Row off: the gate function is never entered, so both sites fall through to their old lines (pinned in TheFourCallSitesAreGuardedAndLeaveTheOldLinesAsTheyWere).
 			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarv.cs"), Does.Contain("internal bool RaidHarvOn => Info.RaidHarvEnabled && !ablateRaidHarv.Off(Player, AblationIds.RaidHarv);"));
@@ -313,11 +319,11 @@ namespace OpenRA.Mods.Cameo.Test
 			// Solo takes the smallest ETA-ordered prefix (no half raid); no launch during the recall or an all-in order; every pick resolves its candidate through R2 first.
 			Assert.That(run, Does.Contain("RaidHarvPackage.TrySelect(offers, req, Info.HarassMinUnits, out var package)"));
 			Assert.That(Flat(run), Does.Contain("if (!RaidHarvOn || now < raidNextEvalTick || !RaidSquadQuiet(squad) || TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen) return false;"));
-			Assert.That(Flat(run), Does.Contain("var actor = RaidTargetResolve(cand.TargetId); if (actor == null) return false;"));
+			Assert.That(Flat(run), Does.Contain("var actor = RaidTargetResolve(cand.TargetId); if (!RaidIsEconomyTarget(actor)) return false;"));
 			Assert.That(Flat(run), Does.Contain("if (members.Any(m => m.Plan.Waypoints.Any(wp => !PassesRiskGate(wp, packageValue))))"), "every waypoint of every member passes the gate with the PACKAGE value");
 
 			// The shared target comes from the resolver, never from a direct id read.
-			Assert.That(Flat(run), Does.Contain("var actor = RaidTargetResolve(team.HarassTargetId); if (!RaidIsHarvester(actor)) return null;"));
+			Assert.That(Flat(run), Does.Contain("var actor = RaidTargetResolve(team.HarassTargetId); if (!RaidIsEconomyTarget(actor)) return null;"));
 		}
 
 		[Test]

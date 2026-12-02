@@ -1348,11 +1348,38 @@ namespace OpenRA.Mods.CA.Traits
 			var now = World.WorldTick;
 			if (TeamLeadCA.HarassLive(now, team.HarassTick, Info.TeamLeadHarassTicks) && team.HarassTargetId != 0)
 			{
+				if (RaidHarvOn)
+				{
+					var status = RaidSharedTargetResolve(team.HarassTargetId, out var visibleShared);
+					if (status == RaidSharedTargetStatus.Unseen)
+						return; // Preserve a hidden assignment until its deterministic HarassLive expiry.
+
+					if (status is RaidSharedTargetStatus.Missing or RaidSharedTargetStatus.Gone)
+					{
+						team.HarassTargetId = 0;
+						team.HarassTick = now;
+					}
+					else if (IsPreferredObservedEnemyUnit(visibleShared) && RaidIsEconomyTarget(visibleShared))
+						return; // The bounded shared raid path owns this economy target.
+					else if (IsPreferredObservedEnemyUnit(visibleShared))
+					{
+						s.TargetActor = visibleShared;
+						return;
+					}
+					else
+					{
+						team.HarassTargetId = 0;
+						team.HarassTick = now;
+					}
+
+					if (team.HarassTargetId != 0)
+						return;
+				}
+
 				var shared = World.GetActorById(team.HarassTargetId);
 				if (shared != null && !shared.IsDead && shared.IsInWorld)
 				{
-					// RAID-HARV-01: a shared harvester is not handed out as a direct target; the raid's pick launches it (row off: the first condition is false and this is the old line).
-					if (IsPreferredObservedEnemyUnit(shared) && !(RaidHarvOn && RaidIsHarvester(shared)))
+					if (IsPreferredObservedEnemyUnit(shared))
 						s.TargetActor = shared;
 					return;
 				}

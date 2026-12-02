@@ -32,8 +32,17 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 	}
 
-	/// <summary>The target a raid pick resolved to: a harvester this bot sees NOW (id, cell, value).</summary>
+	/// <summary>The target a raid pick resolved to: an observed economy actor this bot sees NOW (id, cell, value).</summary>
 	internal readonly record struct RaidCandidate(uint TargetId, CPos Cell, int Value);
+
+	internal enum RaidSharedTargetStatus { Missing, Unseen, Gone, Visible }
+
+	/// <summary>Matches a live actor's economy kind to the kind recorded by the observation provider.</summary>
+	internal static class RaidHarvObservation
+	{
+		internal static bool Matches(bool observedHarvester, bool observedRefinery, bool actualHarvester, bool actualRefinery) =>
+			(observedHarvester && actualHarvester) || (observedRefinery && actualRefinery);
+	}
 
 	// RAID-HARV-01 P2a (row raid_harv; design 01, design 02, deltas 01 and 02): the squad manager's side of the native harvester raid, WITHOUT call sites (P2b hooks the pick and the orders). Fog honesty is structural here:
 	//  - every actor id the raid dereferences goes through RaidTargetResolve (alive, in the world, an enemy, CanBeViewedByPlayer) and that is the ONLY GetActorById of the raid files;
@@ -70,23 +79,33 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// The R2 resolver: the actor behind an id ONLY while it is alive, in the world, an enemy and visible to this player now; otherwise null and the caller falls back to the sighting record or releases. The visibility test runs first, so nothing
-		/// of an unseen actor (cell, info, owner) is read. The only GetActorById of the raid files.
+		/// Resolves a shared target without using absence from the live actor map as proof that an unseen target is gone. Missing means no shared id;
+		/// an absent live actor and a non-visible actor are both Unseen until the existing shared-target expiry. Only visible invalid targets are Gone.
+		/// Visibility precedes all live-state, owner and trait reads. This is the only GetActorById in the raid files.
 		/// </summary>
-		internal Actor RaidTargetResolve(uint id)
+		internal RaidSharedTargetStatus RaidSharedTargetResolve(uint id, out Actor visible)
 		{
+			visible = null;
 			if (id == 0)
-				return null;
+				return RaidSharedTargetStatus.Missing;
 
 			var actor = World.GetActorById(id);
-			if (actor == null || !actor.CanBeViewedByPlayer(Player) || !actor.IsInWorld)
-				return null;
+			if (actor == null)
+				return RaidSharedTargetStatus.Unseen;
 
-			if (actor.IsDead || actor.Owner == null || Player.RelationshipWith(actor.Owner) != PlayerRelationship.Enemy)
-				return null;
+			// Do not inspect live state, owner or traits until visibility is established.
+			if (!actor.CanBeViewedByPlayer(Player))
+				return RaidSharedTargetStatus.Unseen;
 
-			return actor;
+			if (!actor.IsInWorld || actor.IsDead || actor.Owner == null || Player.RelationshipWith(actor.Owner) != PlayerRelationship.Enemy)
+				return RaidSharedTargetStatus.Gone;
+
+			visible = actor;
+			return RaidSharedTargetStatus.Visible;
 		}
+
+		internal Actor RaidTargetResolve(uint id) =>
+			RaidSharedTargetResolve(id, out var actor) == RaidSharedTargetStatus.Visible ? actor : null;
 
 		/// <summary>The enemy economy this bot has observed (harvester sightings, valid refinery snapshots) from every enabled provider; empty without a provider.</summary>
 		List<BotObservedEnemy> RaidObservedEconomy()
@@ -101,7 +120,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// The raid's target: the nearest enemy harvester this bot sees NOW (resolved through R2; a stale sighting is not a target, it is a recon aim). Ties by actor id. Null = none in view.
+		/// The raid's target: the nearest observed enemy harvester or refinery this bot sees NOW (resolved through R2; a stale sighting is not a target, it is a recon aim). Ties by actor id. Null = none in view.
 		/// </summary>
 		internal RaidCandidate? RaidPickCandidate(WPos from)
 		{
@@ -109,11 +128,13 @@ namespace OpenRA.Mods.CA.Traits
 			long bestD = long.MaxValue;
 			foreach (var seen in RaidObservedEconomy())
 			{
-				if (!seen.Harvester)
+				if (!seen.Harvester && !seen.Refinery)
 					continue;
 
 				var actor = RaidTargetResolve(seen.ActorId);
-				if (actor == null)
+				if (actor == null || seen.Owner == null || actor.Owner != seen.Owner
+					|| !RaidHarvObservation.Matches(seen.Harvester, seen.Refinery,
+						actor.Info.HasTraitInfo<HarvesterInfo>(), actor.Info.HasTraitInfo<RefineryInfo>()))
 					continue;
 
 				var d = (actor.CenterPosition - from).HorizontalLengthSquared;
