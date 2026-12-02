@@ -82,6 +82,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly bool UseCrawlSafety = false;
 
 		[Desc("Request bounded front defence for a newly operational remote refinery when observed enemy threat reaches it or its dock.",
+			"A stalled disabled queue can admit one recovery; if it re-enables, one temporary overlap is possible.",
 			"Uses the existing crawl safety defence claim and placement. False = no follow-through.")]
 		public readonly bool ExpansionRefineryDefence = false;
 
@@ -1275,6 +1276,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		(object Owner, string Item)? frontDefenceClaim;
 		readonly ExpansionRefineryDefence expansionRefineryDefence = new();
 		readonly ExpansionDefenceClaim expansionDefenceClaim = new();
+		readonly ExpansionDefenceRecovery expansionDefenceRecovery = new();
 		AblationLatch ablateExpansionRefineryDefence;
 		uint? expansionDefenceSelected;
 		bool ExpansionRefineryDefenceOn => Info.ExpansionRefineryDefence && Info.UseCrawlSafety
@@ -2339,15 +2341,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (expansionDefenceSelected is uint refineryId && frontDefenceCell is CPos cell)
 			{
-				if (!expansionDefenceClaim.Begin(refineryId, cell, item, AnyMatchingDefenceQueued(item)))
+				var queue = ExpansionDefenceQueueVerdict(item);
+				if (!queue.MayStart || !expansionDefenceClaim.Begin(refineryId, cell, item, false))
 					return false;
+				if (queue.Recovery)
+					expansionDefenceRecovery.StartedRecovery(item);
 			}
 			frontDefenceClaim = (owner, item);
 			return true;
 		}
 
-		bool AnyMatchingDefenceQueued(string item) => CAAIUtils.FindAllQueuesIncludingDisabled(player)
-			.Any(queue => queue.AllQueued().Any(i => i.Item == item));
+		ExpansionDefenceRecovery.Verdict ExpansionDefenceQueueVerdict(string item)
+		{
+			var work = CAAIUtils.FindAllQueuesIncludingDisabled(player)
+				.SelectMany(queue => queue.AllQueued().Where(i => i.Item == item)
+					.Select(i => new ExpansionDefenceRecovery.Work(i, queue.Enabled, i.Done, i.RemainingTime,
+						i.RemainingCost, i.ResourcesPaid, i.Paused))).ToArray();
+			var grace = (int)Math.Min(int.MaxValue, Math.Max(1L, (long)Info.ReplanTicks * 2));
+			return expansionDefenceRecovery.Observe(item, work, world.WorldTick, grace,
+				identity => identity is ProductionItem prior && !prior.Queue.Actor.IsDead && !prior.Queue.Actor.Disposed
+					&& prior.Queue.AllQueued().Any(i => ReferenceEquals(i, prior)));
+		}
 
 		// CRAWL-SAFETY (S3): the escort request for the squad manager and the scout-interest cell for
 		// the scout module — re-published each re-plan while the front needs them, masked off-law like
@@ -4740,7 +4754,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var covered = operational && defences != null && ExpansionRefineryDefence.Covered(site,
 					Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences);
 				var wait = (int)Math.Min(int.MaxValue, Math.Max(1L, (long)Info.ReplanTicks * 2));
-				var result = expansionDefenceClaim.Reconcile(world.WorldTick, wait, operational, covered, AnyMatchingDefenceQueued(item));
+				var result = expansionDefenceClaim.Reconcile(world.WorldTick, wait, operational, covered, ExpansionDefenceQueueVerdict(item).SuppressCurrent);
 				if (result == ExpansionDefenceClaim.Result.Hold)
 				{
 					wantedFrontDefence = item;

@@ -153,6 +153,57 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void SustainedDisabledNonReadyWorkAllowsOnlyOneRecovery()
+		{
+			var state = new ExpansionDefenceRecovery();
+			var old = new object();
+			var queued = new HashSet<object> { old };
+			var work = new[] { new ExpansionDefenceRecovery.Work(old, false, false, 40, 50, 0, true) };
+			Assert.That(state.Observe("def", work, 100, 10, queued.Contains).MayStart, Is.False);
+			Assert.That(state.Observe("def", work, 109, 10, queued.Contains).MayStart, Is.False);
+			var afterGrace = state.Observe("def", work, 110, 10, queued.Contains);
+			Assert.That(afterGrace.MayStart && afterGrace.Recovery, Is.True);
+			state.StartedRecovery("def");
+			Assert.That(state.Observe("def", work, 120, 10, queued.Contains).MayStart, Is.False);
+			Assert.That(state.Observe("def", Array.Empty<ExpansionDefenceRecovery.Work>(), 121, 10, queued.Contains).MayStart,
+				Is.False, "out-of-world is not proof the old item left its queue");
+			queued.Clear();
+			Assert.That(state.Observe("def", Array.Empty<ExpansionDefenceRecovery.Work>(), 122, 10, queued.Contains).MayStart, Is.True);
+		}
+
+		[Test]
+		public void ReenableOrProgressDuringGraceResetsTheStallWindow()
+		{
+			var state = new ExpansionDefenceRecovery();
+			var id = new object();
+			var queued = new HashSet<object> { id };
+			var stopped = new ExpansionDefenceRecovery.Work(id, false, false, 40, 50, 0, true);
+			state.Observe("def", new[] { stopped }, 100, 10, queued.Contains);
+			Assert.That(state.Observe("def", new[] { stopped with { Enabled = true } }, 109, 10, queued.Contains).SuppressCurrent, Is.True);
+			Assert.That(state.Observe("def", new[] { stopped }, 110, 10, queued.Contains).MayStart, Is.False);
+			var progressed = stopped with { RemainingTime = 39 };
+			Assert.That(state.Observe("def", new[] { progressed }, 119, 10, queued.Contains).MayStart, Is.False);
+			Assert.That(state.Observe("def", new[] { progressed }, 128, 10, queued.Contains).MayStart, Is.False);
+			Assert.That(state.Observe("def", new[] { progressed }, 129, 10, queued.Contains).Recovery, Is.True);
+		}
+
+		[Test]
+		public void EnabledOrReadyWorkSuppressesAndLateReenableCannotCreateAnotherRecovery()
+		{
+			var state = new ExpansionDefenceRecovery();
+			var id = new object();
+			var queued = new HashSet<object> { id };
+			var stopped = new ExpansionDefenceRecovery.Work(id, false, false, 10, 0, 0, true);
+			state.Observe("def", new[] { stopped }, 0, 10, queued.Contains);
+			Assert.That(state.Observe("def", new[] { stopped }, 10, 10, queued.Contains).Recovery, Is.True);
+			state.StartedRecovery("def");
+			Assert.That(state.Observe("def", new[] { stopped with { Enabled = true } }, 11, 10, queued.Contains).SuppressCurrent, Is.True);
+			Assert.That(state.Observe("def", new[] { stopped with { Ready = true } }, 12, 10, queued.Contains).MayStart, Is.False);
+			state.Observe("def", new[] { stopped }, 13, 10, queued.Contains);
+			Assert.That(state.Observe("def", new[] { stopped }, 23, 10, queued.Contains).MayStart, Is.False);
+		}
+
+		[Test]
 		public void CandidateScanIsBoundedAndRotatesDeterministically()
 		{
 			var state = new ExpansionRefineryDefence();

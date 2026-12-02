@@ -130,4 +130,56 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return Result.Failed;
 		}
 	}
+
+	// An inactive, non-ready queue may recover later. Allow at most one extra
+	// admission while any item from the stalled cohort remains in any queue.
+	internal sealed class ExpansionDefenceRecovery
+	{
+		internal readonly record struct Work(object Identity, bool Enabled, bool Ready, int RemainingTime, int RemainingCost, int ResourcesPaid, bool Paused);
+		internal readonly record struct Verdict(bool SuppressCurrent, bool MayStart, bool Recovery);
+		sealed class Episode
+		{
+			public Dictionary<object, Work> Previous = new(ReferenceEqualityComparer.Instance);
+			public HashSet<object> RecoveryCohort;
+			public int StableSince = -1;
+		}
+		readonly Dictionary<string, Episode> episodes = new(StringComparer.Ordinal);
+
+		internal Verdict Observe(string item, IReadOnlyList<Work> work, int now, int grace, Func<object, bool> stillQueued)
+		{
+			if (!episodes.TryGetValue(item, out var episode))
+				episodes.Add(item, episode = new Episode());
+			var current = new Dictionary<object, Work>(ReferenceEqualityComparer.Instance);
+			foreach (var entry in work)
+				current[entry.Identity] = entry;
+
+			// Check the original queue, not just the world's current actor enumeration:
+			// an out-of-world producer can return with the same queued item.
+			if (episode.RecoveryCohort != null && !episode.RecoveryCohort.Any(stillQueued))
+				episode.RecoveryCohort = null;
+			if (current.Count == 0)
+			{
+				episode.Previous = current;
+				episode.StableSince = -1;
+				return new Verdict(false, episode.RecoveryCohort == null, false);
+			}
+
+			var changed = current.Count != episode.Previous.Count || current.Any(kv =>
+				!episode.Previous.TryGetValue(kv.Key, out var old) || old != kv.Value);
+			var serviceable = current.Values.Any(w => w.Enabled || w.Ready);
+			if (changed || serviceable || episode.StableSince < 0 || now < episode.StableSince)
+				episode.StableSince = now;
+			episode.Previous = current;
+			if (serviceable || (long)now - episode.StableSince < Math.Max(1, grace))
+				return new Verdict(true, false, false);
+
+			return new Verdict(false, episode.RecoveryCohort == null, episode.RecoveryCohort == null);
+		}
+
+		internal void StartedRecovery(string item)
+		{
+			if (episodes.TryGetValue(item, out var episode) && episode.RecoveryCohort == null)
+				episode.RecoveryCohort = new HashSet<object>(episode.Previous.Keys, ReferenceEqualityComparer.Instance);
+		}
+	}
 }
