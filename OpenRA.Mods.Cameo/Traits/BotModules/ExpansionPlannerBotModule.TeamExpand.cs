@@ -299,6 +299,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!HasLiveConstructionYard())
 				return false;
 
+			RevalidatePendingExpansionSites(registry);
+
 			// The map floor consumes site availability; it does not lift legality or create a second MCV order owner.
 			var seats = Math.Max(1, world.Players.Count(p => p.WinState == WinState.Undefined && p.Playable));
 			var capacityTarget = 1 + Math.Min(Info.TeamExpandMaxExtraYards, atlas.Length / seats);
@@ -353,7 +355,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var mapScale = Math.Max(1, MapDiagonalCells());
 			var rankedAnchors = anchors.OrderBy(c => c.X).ThenBy(c => c.Y).ToArray();
-			return PublicExpansionAtlas().Where(s => !Claimed(s.Center, anchors, Info.ClaimRadiusCells) && !registry.ClaimedByAlly(player, s.Center))
+			return PublicExpansionAtlas().Where(s => LongMcvCenterEligible(s.Center)
+					&& !Claimed(s.Center, anchors, Info.ClaimRadiusCells) && !registry.ClaimedByAlly(player, s.Center))
 				.Select(s => (Site: s, Score: s.Cells.Sum(c => (long)authoredValues.GetValueOrDefault(world.Map.Resources[c].Type)) * Info.TeamExpandStockWeight
 					+ (long)s.Spreaders * Info.TeamExpandRegrowthWeight
 					- (long)NearestOwnBuildingDistance(s.Center) * Info.TeamExpandDistanceWeight * 100 / mapScale
@@ -473,6 +476,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return site;
 			}
 
+			// The yard set can change while an MCV is travelling. Drop a now-short lease before ranking a
+			// replacement, so a stale expansion reservation cannot keep a crawl destination blocked.
+			expansionMcvSites.Remove(mcv.ActorID);
+			registry.Claims.Remove((player, site));
+
 			// Prefer another active claim in this epoch before falling back near an allied base.
 			foreach (var alternate in registry.Claims.Keys.Where(k => k.Owner == player && k.Site != site && !expansionMcvSites.ContainsValue(k.Site))
 				.OrderBy(k => (k.Site - mcv.Location).LengthSquared).ThenBy(k => k.Site.X).ThenBy(k => k.Site.Y))
@@ -510,6 +518,37 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return null;
 		}
 
+		void RevalidatePendingExpansionSites(ExpansionRegistry registry)
+		{
+			var anchors = TeamExpansionAnchors();
+			for (var i = 0; i < expansionPending.Count; i++)
+			{
+				var pending = expansionPending[i];
+				var oldSite = pending.Cell();
+				if (LongMcvCenterEligible(oldSite))
+					continue;
+
+				registry.Claims.Remove((player, oldSite));
+				var replacements = RankExpansionSites(registry, anchors);
+				if (replacements.Length == 0)
+					continue;
+				var replacement = replacements[0];
+
+				registry.Claims[(player, replacement)] = new ExpansionClaim(player, world.WorldTick + 8 * TeamExpandEpochTicks);
+				expansionPending[i] = pending with { X = replacement.X, Y = replacement.Y };
+			}
+		}
+
+		void RevalidatePendingExpansionSites()
+		{
+			if (!HasLiveConstructionYard())
+				return;
+
+			var registry = ExpansionClaims;
+			registry.Advance(world, world.WorldTick);
+			RevalidatePendingExpansionSites(registry);
+		}
+
 		static int NearestExpansionAnchorDistance(CPos site, IReadOnlyList<CPos> anchors)
 		{
 			var distance = int.MaxValue;
@@ -537,6 +576,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool TeamExpandSiteLegal(Actor mcv, CPos site)
 		{
+			if (!LongMcvCenterEligible(site))
+				return false;
+
 			var locomotor = mcv.TraitOrDefault<Mobile>()?.Locomotor;
 			return locomotor != null && pathFinder != null
 				&& pathFinder.PathMightExistForLocomotorBlockedByImmovable(locomotor, mcv.Location, site)

@@ -24,11 +24,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>Row mcv_lease_stall_release: the MCV has not changed cell for McvLeaseStallTicks.</summary>
 		Stall = 3,
+
+		/// <summary>The saved site became short-range, active-crawl, parked or otherwise ineligible.</summary>
+		SiteInvalidated = 4,
 	}
 
 	/// <summary>
 	/// CONSOLIDATE-03 P8 (a) (CONSOLIDATE_03_P8_DESIGN_01.md): the ONE record of "this MCV is heading for this field". It replaces the planner's bare inflightMcvSites map; every grant,
-	/// release and read goes through it, so the lifecycle (granted, moving, released by holder gone / abort / stall) is in one place. The book orders nothing: the engine's
+	/// release and read goes through it, so the lifecycle (granted, moving, released by holder gone / abort / stall / invalidated site) is in one place. The book orders nothing: the engine's
 	/// McvExpansionManager stays the only owner of MCV move and deploy orders. Pure, no world.
 	/// </summary>
 	public sealed class McvLeaseBook

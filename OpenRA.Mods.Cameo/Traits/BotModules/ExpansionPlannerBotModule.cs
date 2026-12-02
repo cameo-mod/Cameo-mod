@@ -663,7 +663,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	}
 
 	public partial class ExpansionPlannerBotModule : ConditionalTrait<ExpansionPlannerBotModuleInfo>, IBotTick, IBotExpansionTargetProvider,
-		IBotMcvExpansionSiteProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
+		IBotMcvExpansionSiteProvider, IBotMcvExpansionOpportunityProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
 		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction
 	{
 		public readonly struct FieldScore
@@ -2521,6 +2521,64 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return best;
 		}
 
+		/// <summary>Pure long-MCV gate shared by site demand and destination selection.</summary>
+		public static bool McvLongSiteEligible(FieldScore field, int minHops, bool shortCrawl, bool activeCrawlTarget, bool parked, bool reserved) =>
+			field.Hops >= minHops && !shortCrawl && !activeCrawlTarget && !parked && !reserved;
+
+		bool ActiveCrawlDestination(CPos center) => Info.DriveBaseCrawl && Target is FieldScore crawl
+			&& (crawl.Center == center || (crawl.Center - center).LengthSquared <= (long)Info.ClaimRadiusCells * Info.ClaimRadiusCells);
+
+		bool LongMcvCenterEligible(CPos center)
+		{
+			if (ownYardCells.Count == 0 || IsShortCrawlField(center, ownYardCells) || ActiveCrawlDestination(center))
+				return false;
+
+			var distance = ownYardCells.Min(y => (y - center).Length);
+			return Hops(distance, Info.ReachCells, Info.LinkStepCells) >= Info.McvMinHops;
+		}
+
+		CPos[] McvReservationCenters(uint? exceptMcvId = null)
+		{
+			var centers = new List<CPos>();
+			foreach (var id in mcvLeases.Ids())
+				if (id != exceptMcvId && mcvLeases.TryGet(id, out var lease))
+					centers.Add(lease.Center);
+
+			foreach (var (id, center) in expansionMcvSites)
+				if (id != exceptMcvId)
+					centers.Add(center);
+
+			if (ExpansionClaimOn)
+			{
+				var ownTeamSite = exceptMcvId.HasValue && expansionMcvSites.TryGetValue(exceptMcvId.Value, out var ownSite)
+					? ownSite : (CPos?)null;
+				centers.AddRange(ExpansionClaims.Claims.Keys
+					.Where(k => (k.Owner == player || k.Owner.IsAlliedWith(player)) && (!ownTeamSite.HasValue || k.Site != ownTeamSite.Value))
+					.Select(k => k.Site));
+			}
+
+			return centers.ToArray();
+		}
+
+		bool LongMcvFieldEligible(FieldScore field, uint? exceptMcvId = null)
+		{
+			var parked = parkedUntil.TryGetValue(field.Index, out var until) && world.WorldTick < until;
+			var reserved = TakenByMcvSite(field.Center, McvReservationCenters(exceptMcvId), Info.ClaimRadiusCells);
+			return McvLongSiteEligible(field, Info.McvMinHops, IsShortCrawlField(field.Center, ownYardCells),
+				ActiveCrawlDestination(field.Center), parked, reserved);
+		}
+
+		IEnumerable<FieldScore> FreeLongMcvFields() => LastScores.Where(f => LongMcvFieldEligible(f));
+
+		bool IBotMcvExpansionOpportunityProvider.HasLongMcvOpportunity()
+		{
+			if (IsTraitDisabled || !Info.DriveMcvSite)
+				return false;
+
+			return ExpansionClaimOn && expansionPending.Any(p => LongMcvCenterEligible(p.Cell()))
+				|| FreeLongMcvFields().Any();
+		}
+
 		// ---- FE-1 (§12.24): pure helpers, free of world state so they can be tested ----
 
 		/// <summary>
@@ -3242,9 +3300,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (unitBuilders == null || resources == null)
 				return;
 
-			// A construction MCV pays only if the building line cannot reach a free field soon.
-			var farFieldFree = LastScores.Any(f => f.Hops >= Info.McvMinHops
-				&& !(parkedUntil.TryGetValue(f.Index, out var until) && world.WorldTick < until));
+			// A construction MCV is requested only for a currently free long field: sites the crawl can
+			// already reach, the active crawl destination, stale/parked fields and existing MCV claims do not count.
+			var freeLongFields = FreeLongMcvFields().ToArray();
+			var farFieldFree = freeLongFields.Length > 0;
 
 			// Yards + construction MCVs in the field + MCVs already in a queue (factory-level and player-level).
 			var active = world.Actors.Count(a => a.Owner == player && !a.IsDead
@@ -3290,9 +3349,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// replacement allowance so a lost yard can be refounded.
 			if (Info.CoverAllFields)
 			{
-				var tick = world.WorldTick;
-				var freeFarFields = LastScores.Count(f => f.Hops >= Info.McvMinHops
-					&& !(parkedUntil.TryGetValue(f.Index, out var until) && tick < until));
+				var freeFarFields = freeLongFields.Length;
 				var inflightCap = Math.Min(Math.Max(freeFarFields, 1), Math.Max(1, Info.CoverAllFieldsMaxInflight));
 				coverFloor = active + inflightCap;
 				targetCount = Math.Max(targetCount, coverFloor);
@@ -3315,8 +3372,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// REF-1 B2: the request rides under the cash reserve — queueing the MCV costs nothing until
 			// production starts, so the standing want must not wait for a re-plan that happens to see cash.
-			if (ExpansionClaimOn && (queued > 0 || !TryReserveExpansionRequest(bot, active, ref targetCount)))
-				return;
+			if (ExpansionClaimOn)
+			{
+				if (queued > 0)
+					RevalidatePendingExpansionSites();
+				else if (!TryReserveExpansionRequest(bot, active, ref targetCount))
+					return;
+			}
 
 			if (!McvDue(ExpansionClaimOn || farFieldFree, active + queued, targetCount))
 				return;
@@ -3384,6 +3446,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.DriveMcvSite)
 				return null;
 
+			if (mcvLeases.TryGet(mcv.ActorID, out var savedLease)
+				&& !LastScores.Any(f => f.Center == savedLease.Center && LongMcvFieldEligible(f, mcv.ActorID)))
+			{
+				mcvLeases.Release(mcv.ActorID);
+				LeaseObserved((int)McvLeaseEnd.SiteInvalidated, mcv.ActorID, savedLease.Field, savedLease.Center);
+			}
+
 			if (ExpansionClaimOn && RoleOf(mcv.Info) == McvRole.Expansion)
 			{
 				var site = TeamClaimedMcvSite(mcv, out var tracked);
@@ -3397,6 +3466,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var rejected = new HashSet<int>();
 			bool Eligible(FieldScore f)
 			{
+				if (!LongMcvFieldEligible(f, mcv.ActorID))
+					return false;
+
 				// MCV-SAFE-01 (CG only): never a field inside a remembered enemy defence/production/artillery zone, nor one already refused for this MCV.
 				if (safe != null && (rejected.Contains(f.Index) || !McvSafeSiteAllowed(safe, f)))
 					return false;
@@ -3812,17 +3884,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 				}
 
-				if (Info.FieldCoverage)
+				if (constructionYardTypes.Contains(a.Info.Name))
 				{
-					if (a.Info.HasTraitInfo<BuildingInfo>())
-						allBuildingCells.Add(a.Location);
-
-					if (constructionYardTypes.Contains(a.Info.Name))
-					{
-						yardCells.Add(a.Location);
+					yardCells.Add(a.Location);
+					if (Info.FieldCoverage)
 						yardObservations.Add(new ExpansionYardRefineryHandoff.Yard(a.ActorID, a.Location));
-					}
 				}
+
+				if (Info.FieldCoverage && a.Info.HasTraitInfo<BuildingInfo>())
+					allBuildingCells.Add(a.Location);
 
 				// CRAWL-SAFETY: armed own buildings count as front cover — collected for both GBA
 				// branches, so a defence tower keeps scoring even without buildable area.
@@ -3856,7 +3926,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.FieldCoverage)
 			{
 				ownBuildingCells = allBuildingCells;
-				ownYardCells = yardCells;
 				if (Info.DriveRefineries)
 					EnsureFieldModel();
 				var newYards = yardRefineryHandoff.ObserveYards(yardObservations);
@@ -3914,6 +3983,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 				}
 			}
+
+			// The MCV/crawl range gate needs construction-yard anchors even when FieldCoverage is off.
+			ownYardCells = yardCells;
 
 			var diagonalCells = Info.FieldCoverage ? MapDiagonalCells() : 1;
 			var incomePerTick = CurrentIncomePerTick();

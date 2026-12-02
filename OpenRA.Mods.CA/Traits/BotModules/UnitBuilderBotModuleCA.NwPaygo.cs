@@ -191,7 +191,9 @@ namespace OpenRA.Mods.CA.Traits
 			// an MCV order of the last ticks has not reached the queue scan yet: it counts as in production (every MCV start path stamps mcvStartTick)
 			inQueues = McvPaygoCA.McvInProduction(inQueues, world.WorldTick - mcvStartTick, McvOrderLatencyTicks);
 
-			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow());
+			var hasLongMcvOpportunity = !hasYard
+				|| player.PlayerActor.TraitsImplementing<IBotMcvExpansionOpportunityProvider>().Any(p => p.HasLongMcvOpportunity());
+			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow(), hasLongMcvOpportunity);
 		}
 
 		/// <summary>

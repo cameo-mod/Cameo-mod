@@ -147,6 +147,18 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void LongMcvSitesMustBeFarUnparkedUnreservedAndOutsideTheCrawlPlan()
+		{
+			var field = Field(7, 40, 10, 90, 3);
+			Assert.That(ExpansionPlannerBotModule.McvLongSiteEligible(field, 3, false, false, false, false), Is.True);
+			Assert.That(ExpansionPlannerBotModule.McvLongSiteEligible(Field(8, 40, 10, 90, 2), 3, false, false, false, false), Is.False, "the building line still reaches it too soon");
+			Assert.That(ExpansionPlannerBotModule.McvLongSiteEligible(field, 3, true, false, false, false), Is.False, "short crawl range wins over a hop count alone");
+			Assert.That(ExpansionPlannerBotModule.McvLongSiteEligible(field, 3, false, true, false, false), Is.False, "never take the active crawl destination");
+			Assert.That(ExpansionPlannerBotModule.McvLongSiteEligible(field, 3, false, false, true, false), Is.False, "a parked field is not an opportunity");
+			Assert.That(ExpansionPlannerBotModule.McvLongSiteEligible(field, 3, false, false, false, true), Is.False, "an active lease or team claim is not free");
+		}
+
+		[Test]
 		public void AFieldHandedOutTooOftenInARowIsParked()
 		{
 			// LC3: the MCV module only asks again for an idle MCV, so a repeat means the last attempt failed.
