@@ -1252,6 +1252,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		}
 
+		bool IsShortCrawlField(CPos center, IReadOnlyList<CPos> yards) =>
+			!CrawlBeyondCap(center, yards, CrawlFieldLookahead.ShortRange(
+				CrawlMaxDistanceCells(), Info.ReachCells, Info.LinkStepCells, Info.McvMinHops));
+
 		FieldScore? ChooseTarget(List<FieldScore> scores)
 		{
 			var sticky = CrawlTargetStickyOn;
@@ -1265,7 +1269,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (sticky && CrawlStickyExpiryOn && crawlCommitIndex >= 0)
 				ExpireStalledCrawl(scores);
 
-			var at = ChooseCrawlTarget(scores, sticky ? crawlCommitIndex : -1, capped ? CrawlMaxDistanceCells() : -1, CrawlAnchorCells(), out var keep);
+			var yards = CrawlAnchorCells();
+			if (Info.DriveBaseCrawl && capped)
+			{
+				var reserved = mcvLeases.Centers().Concat(expansionMcvSites.Values).ToArray();
+				var crawlCandidates = scores.Where(f => IsShortCrawlField(f.Center, yards)
+					&& !TakenByMcvSite(f.Center, reserved, Info.ClaimRadiusCells)).ToArray();
+				if (sticky && crawlCommitIndex >= 0)
+					foreach (var candidate in crawlCandidates)
+						if (candidate.Index == crawlCommitIndex && candidate.Hops > 0)
+							return candidate;
+
+				crawlCommitIndex = -1;
+				return CrawlFieldLookahead.First(crawlCandidates, Info.ReachCells, Info.LinkStepCells);
+			}
+
+			var at = ChooseCrawlTarget(scores, sticky ? crawlCommitIndex : -1, capped ? CrawlMaxDistanceCells() : -1, yards, out var keep);
 			if (!keep)
 				crawlCommitIndex = -1;
 
