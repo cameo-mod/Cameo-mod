@@ -136,12 +136,16 @@ namespace OpenRA.Mods.Cameo.Test
 			var atSite = new[] { (site, 600) };
 			var covered = ExpansionRefineryDefence.Covered(site, 10, 600, atSite);
 			Assert.That(covered, Is.True);
-			Assert.That(claim.Reconcile(105, 10, true, covered, true), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
-			Assert.That(claim.Reconcile(106, 10, true, covered, false), Is.EqualTo(ExpansionDefenceClaim.Result.Covered));
+			Assert.That(claim.Reconcile(105, 10, true, covered, true), Is.EqualTo(ExpansionDefenceClaim.Result.Covered));
 			Assert.That(claim.Active, Is.False);
+			Assert.That(claim.Begin(2, R(2).Approach, "def", true), Is.False);
 			Assert.That(claim.Begin(1, site, "def", false), Is.True);
 			Assert.That(claim.Reconcile(200, 10, true, false, false), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
 			Assert.That(claim.Reconcile(209, 10, true, covered, false), Is.EqualTo(ExpansionDefenceClaim.Result.Covered));
+			Assert.That(claim.Begin(1, site, "def", false), Is.True);
+			Assert.That(claim.Reconcile(210, 10, false, false, true), Is.EqualTo(ExpansionDefenceClaim.Result.Gone));
+			Assert.That(claim.Active, Is.False);
+			Assert.That(claim.Begin(2, R(2).Approach, "other_def", false), Is.True);
 		}
 
 		[Test]

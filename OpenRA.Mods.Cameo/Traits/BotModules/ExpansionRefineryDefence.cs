@@ -107,15 +107,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		internal Result Reconcile(int now, int grace, bool operational, bool covered, bool matchingQueued)
 		{
-			if (!Active || matchingQueued)
-			{
-				emptySince = -1;
+			if (!Active)
 				return Result.Hold;
-			}
 			if (!operational || covered)
 			{
 				Item = null;
 				return operational ? Result.Covered : Result.Gone;
+			}
+			if (matchingQueued)
+			{
+				emptySince = -1;
+				return Result.Hold;
 			}
 			if (emptySince < 0 || now < emptySince)
 				emptySince = now;
