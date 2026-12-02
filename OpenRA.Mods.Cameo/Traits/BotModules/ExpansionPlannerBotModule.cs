@@ -81,6 +81,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"rides bare (default off).")]
 		public readonly bool UseCrawlSafety = false;
 
+		[Desc("Request bounded front defence for a newly operational remote refinery when observed enemy threat reaches it or its dock.",
+			"Uses the existing crawl safety defence claim and placement. False = no follow-through.")]
+		public readonly bool ExpansionRefineryDefence = false;
+
 		[Desc("CS: remembered own-vs-enemy army ratio below which no optional link is wanted, on the",
 			"BotSituation.CombatRatioPct scale (100 = even, larger = we win) — the EASY end of the",
 			"difficulty line, interpolated to the HARD end by bot rank. 0 disables the gate.")]
@@ -1269,6 +1273,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		string wantedFrontDefence;
 		CPos? frontDefenceCell;
 		(object Owner, string Item)? frontDefenceClaim;
+		readonly ExpansionRefineryDefence expansionRefineryDefence = new();
+		AblationLatch ablateExpansionRefineryDefence;
+		uint? expansionDefenceSelected;
+		(uint Id, CPos Cell, string Item)? expansionDefenceInFlight;
+		bool ExpansionRefineryDefenceOn => Info.ExpansionRefineryDefence && Info.UseCrawlSafety
+			&& Info.DriveBaseCrawl && LawActive && !ablateExpansionRefineryDefence.Off(player, AblationIds.ExpansionRefineryDefence);
 		string safetyRefusal;
 
 		// REF-1 B2: the cheapest buildable provider of a due MCV's missing prerequisite (td_gdi: the repair
@@ -2328,6 +2338,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return ReferenceEquals(claim.Owner, owner);
 
 			frontDefenceClaim = (owner, item);
+			if (expansionDefenceSelected is uint refineryId && frontDefenceCell is CPos cell)
+			{
+				expansionRefineryDefence.Claimed(refineryId);
+				expansionDefenceInFlight = (refineryId, cell, item);
+			}
 			return true;
 		}
 
@@ -3706,6 +3721,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// base (GivesBuildableArea; a captured derrick or a garrisoned house does not), and guard units.
 			var buildingCells = new List<CPos>();
 			var refineryCells = new List<CPos>();
+			var expansionRefineries = ExpansionRefineryDefenceOn ? new List<ExpansionRefineryDefence.Refinery>() : null;
 
 			// REF-1: the frontier/tiles the law actually measures — a refinery's footprint binds its anchor and a
 			// building's tiles are the cells IsCloseEnoughToBase tests for adjacency; top-lefts would read too tight.
@@ -3742,6 +3758,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (a.Info.HasTraitInfo<RefineryInfo>())
 				{
 					refineryCells.Add(a.Location);
+					if (expansionRefineries != null && baseBuilders.Any(b => b.IsTraitEnabled() && b.IsRemoteExpansionCell(a.Location)))
+					{
+						var docks = a.TraitsImplementing<DockHost>().Where(d => d.IsEnabledAndInWorld)
+							.Select(d => world.Map.CellContaining(d.DockPosition)).OrderBy(c => c.X).ThenBy(c => c.Y).ToArray();
+						if (docks.Length == 0)
+							expansionRefineries.Add(new ExpansionRefineryDefence.Refinery(a.ActorID, a.Location, a.Location, false));
+						else
+							foreach (var dock in docks)
+								expansionRefineries.Add(new ExpansionRefineryDefence.Refinery(a.ActorID, a.Location, dock, true));
+					}
 					if (Info.FieldCoverage)
 					{
 						refineryTiles.Add(a.Info.TraitInfos<BuildingInfo>().FirstOrDefault()?.Tiles(a.Location).ToList());
@@ -3982,6 +4008,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				UpdateAnchorClaim(refineryCells, refineryTiles, buildingTiles, refineryDocks);
 				UpdateCrawlWant(crawlLink, defence, buildingTiles, buildingCells, guards, defences);
+				UpdateExpansionRefineryDefence(expansionRefineries, defence, defences);
 				if (CrawlTargetStickyOn && wantedLinkBuilding != null && Target != null)
 					CommitCrawl(Target.Value);
 			}
@@ -4544,6 +4571,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlFrontierAnchor = null;
 			wantedFrontDefence = null;
 			frontDefenceCell = null;
+			expansionDefenceSelected = null;
 			protectionRequests.Clear();
 			scoutInterestCells.Clear();
 
@@ -4563,7 +4591,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// queue — it landed (cover decides next plan) or was cancelled (the want re-admits).
 			if (frontDefenceClaim is { } claimedDefence
 				&& !(inflightByOwner.TryGetValue(claimedDefence.Owner, out var claimedItems) && claimedItems.Contains(claimedDefence.Item)))
+			{
 				frontDefenceClaim = null;
+				expansionDefenceInFlight = null;
+			}
 
 			if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, claimableAnchorsInReach, link.Info != null))
 			{
@@ -4687,6 +4718,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Log.Write("debug", admitted);
 			OpenRA.Mods.CA.AIUtils.BotDebug(admitted);
 #endif
+		}
+
+		void UpdateExpansionRefineryDefence(List<ExpansionRefineryDefence.Refinery> refineries,
+			(ActorInfo Info, int Cost, int BuildTicks) defence, List<(CPos Cell, int Value)> defences)
+		{
+			if (!ExpansionRefineryDefenceOn || refineries == null || defences == null)
+				return;
+
+			// Preserve the placement target while its existing atomic claim is in flight.
+			if (frontDefenceClaim != null && expansionDefenceInFlight is { } inFlight
+				&& refineries.Any(r => r.Id == inFlight.Id))
+			{
+				wantedFrontDefence = inFlight.Item;
+				frontDefenceCell = inFlight.Cell;
+				return;
+			}
+
+			var pick = expansionRefineryDefence.Select(refineries, world.WorldTick, Info.CrawlNoAdvanceParkTicks,
+				Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences, c => threatProviders.MergedThreatAt(c));
+			if (wantedFrontDefence != null || frontDefenceClaim != null || defence.Info == null || pick == null)
+				return;
+
+			expansionDefenceSelected = pick.Value.Id;
+			wantedFrontDefence = defence.Info.Name;
+			frontDefenceCell = pick.Value.Cell;
 		}
 
 		/// <summary>

@@ -981,6 +981,10 @@ namespace OpenRA.Mods.CA.Traits
 		public bool AllBuildingProducersArmed => Info.ServeAllBuildingProducers && switchesActive;
 		public bool BuildingIdleSweepArmed => Info.BuildingIdleSweepActive && switchesActive;
 		public bool ExpansionSafetyArmed => Info.ExpansionRefinerySafety && switchesActive;
+
+		// Reuse the same home/remote boundary as expansion-refinery safety.
+		public bool IsRemoteExpansionCell(CPos cell) => initialBaseCenter != default
+			&& ExpansionSafetyCA.IsExpansionYard((cell - initialBaseCenter).LengthSquared, 28);
 		readonly Dictionary<uint, int> yardThreatTick = new();
 		int nextYardScanTick;
 

@@ -4630,6 +4630,8 @@ Player:
 		CrawlPauseBound: true
 		# Enabled for the maintainer's 2026-10-15 combined playtest (BY).
 		UseCrawlSafety: true
+		# A newly operational, threatened remote refinery may request bounded defence at its dock.
+		ExpansionRefineryDefence: true
 		# EX-2: every field in reach gets a refinery, beyond the base builder's fixed optimum.
 		DriveRefineries: true
 		# EX-3: an MCV founds its base at the best far field (value x safety / distance); the MCV module decides when.
