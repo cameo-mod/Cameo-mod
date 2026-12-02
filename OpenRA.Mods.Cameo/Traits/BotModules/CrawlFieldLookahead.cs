@@ -18,6 +18,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const int CandidateLimit = 8;
 		const int Horizon = 3;
 
+		internal static bool Eligible(int hops, bool inShortRange, bool reservedByMcv) =>
+			!reservedByMcv && (hops <= 0 || inShortRange);
+
 		internal static int ShortRange(int cap, int reach, int step, int mcvMinHops) =>
 			(int)Math.Min(Math.Max(0, cap), Math.Max(0, reach) + (long)Math.Max(0, step) * Math.Max(0, (long)mcvMinHops - 1));
 

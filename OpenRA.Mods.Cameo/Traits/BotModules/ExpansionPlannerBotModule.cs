@@ -34,6 +34,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("How far (cells) one new building extends the base: the step of the building line toward a field.")]
 		public readonly int LinkStepCells = 4;
 
+		[Desc("Compare up to three short-range field destinations before choosing the next crawl target.")]
+		public readonly bool CrawlFieldLookaheadEnabled = false;
+
 		[Desc("How far (cells) a field's resource edge may be from the tiles of a building that gives buildable area for",
 			"its anchor to be claimable — the law's refinery sits flush to the field, so the field edge, not the spreader,",
 			"is what must be in reach. A field farther than this needs link buildings (the base crawl) first.")]
@@ -1252,6 +1255,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		}
 
+		AblationLatch ablateCrawlFieldLookahead;
+		bool CrawlFieldLookaheadOn => Info.CrawlFieldLookaheadEnabled && Info.DriveBaseCrawl && CrawlAdvanceOnlyOn
+			&& !ablateCrawlFieldLookahead.Off(player, AblationIds.CrawlFieldLookahead);
+
+		bool CrawlDestinationReserved(CPos center) =>
+			TakenByMcvSite(center, mcvLeases.Centers(), Info.ClaimRadiusCells)
+			|| TakenByMcvSite(center, expansionMcvSites.Values, Info.ClaimRadiusCells);
+
 		bool IsShortCrawlField(CPos center, IReadOnlyList<CPos> yards) =>
 			!CrawlBeyondCap(center, yards, CrawlFieldLookahead.ShortRange(
 				CrawlMaxDistanceCells(), Info.ReachCells, Info.LinkStepCells, Info.McvMinHops));
@@ -1270,18 +1281,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				ExpireStalledCrawl(scores);
 
 			var yards = CrawlAnchorCells();
-			if (Info.DriveBaseCrawl && capped)
+			if (CrawlFieldLookaheadOn)
 			{
-				var reserved = mcvLeases.Centers().Concat(expansionMcvSites.Values).ToArray();
-				var crawlCandidates = scores.Where(f => IsShortCrawlField(f.Center, yards)
-					&& !TakenByMcvSite(f.Center, reserved, Info.ClaimRadiusCells)).ToArray();
+				var crawlCandidates = scores.Where(f => CrawlFieldLookahead.Eligible(
+					f.Hops, IsShortCrawlField(f.Center, yards), CrawlDestinationReserved(f.Center))).ToArray();
 				if (sticky && crawlCommitIndex >= 0)
 					foreach (var candidate in crawlCandidates)
 						if (candidate.Index == crawlCommitIndex && candidate.Hops > 0)
 							return candidate;
 
 				crawlCommitIndex = -1;
-				return CrawlFieldLookahead.First(crawlCandidates, Info.ReachCells, Info.LinkStepCells);
+				if (CrawlFieldLookahead.First(crawlCandidates, Info.ReachCells, Info.LinkStepCells) is FieldScore first)
+					return first;
 			}
 
 			var at = ChooseCrawlTarget(scores, sticky ? crawlCommitIndex : -1, capped ? CrawlMaxDistanceCells() : -1, yards, out var keep);
@@ -4708,6 +4719,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				frontDefenceClaim = null;
 			}
+
+			// A general opportunity may still be useful to MCV and assist consumers.
+			// It is not permission to spend on crawl links outside our crawl domain.
+			if (CrawlFieldLookaheadOn && Target is FieldScore proposed
+				&& !CrawlFieldLookahead.Eligible(proposed.Hops, IsShortCrawlField(proposed.Center, CrawlAnchorCells()),
+					CrawlDestinationReserved(proposed.Center)))
+				return;
 
 			if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, claimableAnchorsInReach, link.Info != null))
 			{

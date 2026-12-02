@@ -27,6 +27,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CrawlFieldLookahead.First([isolated, neighbor], 4, 3)?.Index, Is.EqualTo(0));
 		}
 
+		[TestCase(0, false, false, true)]
+		[TestCase(2, false, false, false)]
+		[TestCase(2, true, true, false)]
+		[TestCase(2, true, false, true)]
+		public void OnlyLocalOrAlreadyReachableUnreservedFieldsEnterThePlan(
+			int hops, bool inShortRange, bool reserved, bool expected)
+		{
+			Assert.That(CrawlFieldLookahead.Eligible(hops, inShortRange, reserved), Is.EqualTo(expected));
+		}
+
 		[TestCase(75, 12, 4, 3, 20)]
 		[TestCase(16, 12, 4, 3, 16)]
 		public void CrawlRangeStopsBeforeMcvRange(int cap, int reach, int step, int minHops, int expected)
