@@ -28,6 +28,10 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void ConstructionConditionDefersTheOperationalWindow()
 		{
+			Assert.That(ExpansionRefineryDefence.Operational(true, null), Is.False, "missing observer is not completed construction");
+			Assert.That(ExpansionRefineryDefence.Operational(false, false), Is.False, "completed but no serviceable dock");
+			Assert.That(ExpansionRefineryDefence.Operational(true, true), Is.False, "construction is incomplete");
+			Assert.That(ExpansionRefineryDefence.Operational(true, false), Is.True, "observer confirms completion and dock is enabled");
 			var state = new RefineryConstructionState(new RefineryConstructionStateInfo());
 			var observer = ((IObservesVariables)state).GetVariableObservers().Single();
 			observer.Notifier(null, new Dictionary<string, int> { ["build-incomplete"] = 1 });

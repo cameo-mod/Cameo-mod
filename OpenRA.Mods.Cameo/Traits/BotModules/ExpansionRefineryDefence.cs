@@ -25,6 +25,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const int MaxChecksPerPlan = 8;
 		const int MaxFailuresPerRefinery = 3;
 
+		// A missing observer is not evidence that construction has completed.
+		internal static bool Operational(bool hasEnabledDock, bool? incomplete) => hasEnabledDock && incomplete == false;
+
 		internal static bool Covered(CPos cell, int coverRadius, int minCover, IReadOnlyList<(CPos Cell, int Value)> defences)
 		{
 			var radiusSq = (long)coverRadius * coverRadius;

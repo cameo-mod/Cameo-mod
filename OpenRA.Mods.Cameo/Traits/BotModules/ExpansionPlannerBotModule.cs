@@ -3766,7 +3766,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					{
 						var docks = a.TraitsImplementing<DockHost>().Where(d => d.IsEnabledAndInWorld)
 							.Select(d => world.Map.CellContaining(d.DockPosition)).OrderBy(c => c.X).ThenBy(c => c.Y).ToArray();
-						if (docks.Length == 0 || a.TraitOrDefault<RefineryConstructionState>()?.IsIncomplete == true)
+						if (!ExpansionRefineryDefence.Operational(docks.Length > 0, a.TraitOrDefault<RefineryConstructionState>()?.IsIncomplete))
 							expansionRefineries.Add(new ExpansionRefineryDefence.Refinery(a.ActorID, a.Location, a.Location, false));
 						else
 							foreach (var dock in docks)
