@@ -119,9 +119,19 @@ namespace OpenRA.Mods.CA.Traits
 			if (shared == null)
 				return false;
 
-			// RAID-HARV-01: a shared harvester is the raid's to launch (package, explored route, risk gate); it never gets the old direct order. Row off: the line below this one is the old path.
-			if (RaidHarvOn && RaidIsHarvester(shared))
-				return TryRaidHarvPick(squad, true);
+			// RAID-HARV-01: with the row on, resolve a shared id before reading its target kind. Economy targets go through the bounded raid; other shared targets keep their direct order. Row off stays the old path.
+			if (RaidHarvOn)
+			{
+				var visibleShared = RaidTargetResolve(shared.ActorID);
+				if (visibleShared == null)
+					return false;
+
+				if (RaidIsEconomyTarget(visibleShared))
+					return TryRaidHarvPick(squad, true);
+
+				squad.TargetActor = visibleShared;
+				return true;
+			}
 
 			squad.TargetActor = shared;
 			return true;
