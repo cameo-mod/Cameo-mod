@@ -663,7 +663,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 	public partial class ExpansionPlannerBotModule : ConditionalTrait<ExpansionPlannerBotModuleInfo>, IBotTick, IBotExpansionTargetProvider,
 		IBotMcvExpansionSiteProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
-		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction, IBotBuildQueueObserver
+		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction
 	{
 		public readonly struct FieldScore
 		{
@@ -1277,7 +1277,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly ExpansionDefenceClaim expansionDefenceClaim = new();
 		AblationLatch ablateExpansionRefineryDefence;
 		uint? expansionDefenceSelected;
-		(uint Id, CPos Cell, string Item)? expansionDefenceInFlight;
 		bool ExpansionRefineryDefenceOn => Info.ExpansionRefineryDefence && Info.UseCrawlSafety
 			&& Info.DriveBaseCrawl && LawActive && !ablateExpansionRefineryDefence.Off(player, AblationIds.ExpansionRefineryDefence);
 		string safetyRefusal;
@@ -2340,45 +2339,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (expansionDefenceSelected is uint refineryId && frontDefenceCell is CPos cell)
 			{
-				if (owner is not Actor actor || !expansionDefenceClaim.Begin(refineryId, actor.ActorID, item,
-					world.WorldTick, MatchingQueueItems(actor, item).Count))
+				if (!expansionDefenceClaim.Begin(refineryId, cell, item, AnyMatchingDefenceQueued(item)))
 					return false;
-				expansionDefenceInFlight = (refineryId, cell, item);
 			}
 			frontDefenceClaim = (owner, item);
 			return true;
 		}
 
-		static List<object> MatchingQueueItems(Actor producer, string item) => producer == null
-			? new List<object>()
-			: producer.TraitsImplementing<ProductionQueue>().SelectMany(q => q.AllQueued())
-				.Where(i => i.Item == item).Cast<object>().ToList();
-
-		bool IBotBuildQueueObserver.ObserveQueue => expansionDefenceClaim.Active;
-		void IBotBuildQueueObserver.OnQueueTransition(in BotQueueTransition transition)
-		{
-			if (!expansionDefenceClaim.Active || transition.ProducerActorId != expansionDefenceClaim.ProducerId
-				|| transition.ItemId != expansionDefenceClaim.Item)
-				return;
-			var producer = world.GetActorById(transition.ProducerActorId);
-			var matches = MatchingQueueItems(producer, transition.ItemId);
-			if (transition.Kind == BotQueueTransitionKind.Queued)
-				expansionDefenceClaim.Queued(transition.ProducerActorId, transition.ItemId, transition.ItemReference, matches);
-			else if (transition.Kind == BotQueueTransitionKind.Placed || transition.Kind == BotQueueTransitionKind.Removed)
-			{
-				var id = expansionDefenceClaim.RefineryId;
-				var instance = transition.ItemReference;
-				var competing = matches.Any(i => !ReferenceEquals(i, instance));
-				var outcome = expansionDefenceClaim.Terminal(transition.ProducerActorId, transition.ItemId,
-					transition.ItemReference, transition.Kind == BotQueueTransitionKind.Placed, competing);
-				if (outcome is bool placed)
-				{
-					expansionRefineryDefence.Resolved(id, placed);
-					frontDefenceClaim = null;
-					expansionDefenceInFlight = null;
-				}
-			}
-		}
+		bool AnyMatchingDefenceQueued(string item) => CAAIUtils.FindAllQueuesIncludingDisabled(player)
+			.Any(queue => queue.AllQueued().Any(i => i.Item == item));
 
 		// CRAWL-SAFETY (S3): the escort request for the squad manager and the scout-interest cell for
 		// the scout module — re-published each re-plan while the front needs them, masked off-law like
@@ -3768,6 +3737,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// measures the same sum. Both are record/list fills only — the consumers stay gated on their
 			// own flags, so widening the collection is behaviour-identical for each flag alone.
 			var defences = Info.UseCrawlSafety || Info.UseFrontierObservation ? new List<(CPos Cell, int Value)>() : null;
+			var objectiveDefences = expansionRefineries != null || expansionDefenceClaim.Active ? new List<(CPos Cell, int Value)>() : null;
 			var producers = Info.UseFrontierObservation ? new List<CPos>() : null;
 			var forwardAssets = Info.UseFrontierObservation ? new List<(uint Id, CPos Cell, int Value)>() : null;
 			var allBuildingCells = new List<CPos>();
@@ -3824,7 +3794,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// CRAWL-SAFETY: armed own buildings count as front cover — collected for both GBA
 				// branches, so a defence tower keeps scoring even without buildable area.
 				if (defences != null && a.Info.HasTraitInfo<AttackBaseInfo>() && a.Info.HasTraitInfo<BuildingInfo>())
-					defences.Add((a.Location, a.Info.TraitInfos<ValuedInfo>().FirstOrDefault()?.Cost ?? 0));
+				{
+					var value = a.Info.TraitInfos<ValuedInfo>().FirstOrDefault()?.Cost ?? 0;
+					defences.Add((a.Location, value));
+					if (objectiveDefences != null && a.TraitsImplementing<AttackBase>().Any(t => !t.IsTraitDisabled && !t.IsTraitPaused))
+						objectiveDefences.Add((a.Location, value));
+				}
 
 				if (a.Info.HasTraitInfo<GivesBuildableAreaInfo>())
 				{
@@ -4042,7 +4017,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				UpdateAnchorClaim(refineryCells, refineryTiles, buildingTiles, refineryDocks);
 				UpdateCrawlWant(crawlLink, defence, buildingTiles, buildingCells, guards, defences);
-				UpdateExpansionRefineryDefence(expansionRefineries, defence, defences);
+				UpdateExpansionRefineryDefence(expansionRefineries, defence, objectiveDefences);
 				if (CrawlTargetStickyOn && wantedLinkBuilding != null && Target != null)
 					CommitCrawl(Target.Value);
 			}
@@ -4623,18 +4598,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// CRAWL-SAFETY: the front-defence claim frees the moment its item leaves the claimant's
 			// queue — it landed (cover decides next plan) or was cancelled (the want re-admits).
-			if (expansionDefenceClaim.Active && expansionDefenceClaim.Expire(world.WorldTick, Math.Max(1, Info.CrawlNoAdvanceParkTicks),
-				MatchingQueueItems(world.GetActorById(expansionDefenceClaim.ProducerId), expansionDefenceClaim.Item).Count != 0))
-			{
-				expansionRefineryDefence.Resolved(expansionDefenceClaim.RefineryId, false);
-				frontDefenceClaim = null;
-				expansionDefenceInFlight = null;
-			}
 			if (!expansionDefenceClaim.Active && frontDefenceClaim is { } claimedDefence
 				&& !(inflightByOwner.TryGetValue(claimedDefence.Owner, out var claimedItems) && claimedItems.Contains(claimedDefence.Item)))
 			{
 				frontDefenceClaim = null;
-				expansionDefenceInFlight = null;
 			}
 
 			if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, claimableAnchorsInReach, link.Info != null))
@@ -4764,18 +4731,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void UpdateExpansionRefineryDefence(List<ExpansionRefineryDefence.Refinery> refineries,
 			(ActorInfo Info, int Cost, int BuildTicks) defence, List<(CPos Cell, int Value)> defences)
 		{
-			if (!ExpansionRefineryDefenceOn || refineries == null || defences == null)
-				return;
-
-			// Preserve the placement target while its existing atomic claim is in flight.
-			if (frontDefenceClaim != null && expansionDefenceInFlight is { } inFlight
-				&& refineries.Any(r => r.Id == inFlight.Id))
+			if (expansionDefenceClaim.Active)
 			{
-				wantedFrontDefence = inFlight.Item;
-				frontDefenceCell = inFlight.Cell;
-				return;
+				var id = expansionDefenceClaim.RefineryId;
+				var site = expansionDefenceClaim.Cell;
+				var item = expansionDefenceClaim.Item;
+				var operational = refineries != null && refineries.Any(r => r.Id == id && r.Approach == site && r.Operational);
+				var covered = operational && defences != null && ExpansionRefineryDefence.Covered(site,
+					Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences);
+				var wait = (int)Math.Min(int.MaxValue, Math.Max(1L, (long)Info.ReplanTicks * 2));
+				var result = expansionDefenceClaim.Reconcile(world.WorldTick, wait, operational, covered, AnyMatchingDefenceQueued(item));
+				if (result == ExpansionDefenceClaim.Result.Hold)
+				{
+					wantedFrontDefence = item;
+					frontDefenceCell = site;
+					return;
+				}
+				if (result == ExpansionDefenceClaim.Result.Failed)
+					expansionRefineryDefence.Failed(id, world.WorldTick, wait);
+				frontDefenceClaim = null;
 			}
 
+			if (!ExpansionRefineryDefenceOn || refineries == null || defences == null)
+				return;
 			var pick = expansionRefineryDefence.Select(refineries, world.WorldTick, Info.CrawlNoAdvanceParkTicks,
 				Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences, c => threatProviders.MergedThreatAt(c));
 			if (wantedFrontDefence != null || frontDefenceClaim != null || defence.Info == null || pick == null)

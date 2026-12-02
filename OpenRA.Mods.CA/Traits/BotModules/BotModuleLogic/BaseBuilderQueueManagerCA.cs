@@ -257,7 +257,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			queueObservers ??= player.PlayerActor.TraitsImplementing<IBotBuildQueueObserver>().ToArray();
-			if (!queueObservers.Any(o => o.ObserveQueue))
+			if (queueObservers.Length == 0)
 				return false;
 
 			queueEpisodes ??= new BotQueueEpisodeTracker();
@@ -705,10 +705,9 @@ namespace OpenRA.Mods.CA.Traits
 				kind, reason,
 				player.WinState == WinState.Undefined,
 				producer == null ? (bool?)null : !producer.IsDead && !producer.Disposed,
-				cancellationClass, itemRef);
+				cancellationClass);
 			foreach (var observer in queueObservers)
-				if (observer.ObserveQueue)
-					observer.OnQueueTransition(in transition);
+				observer.OnQueueTransition(in transition);
 		}
 
 		BuildingType QueueCategoryOf(string item)

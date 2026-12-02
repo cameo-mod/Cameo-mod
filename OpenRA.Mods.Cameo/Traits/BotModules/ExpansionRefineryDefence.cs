@@ -19,12 +19,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	internal sealed class ExpansionRefineryDefence
 	{
 		internal readonly record struct Refinery(uint Id, CPos Cell, CPos Approach, bool Operational);
-		sealed class Episode { public int Started = -1; public int Placements; public int Failures; }
+		sealed class Episode { public int Started = -1; public int Failures; public int RetryAt; }
 		readonly Dictionary<uint, Episode> episodes = new();
 		int cursor;
 		const int MaxChecksPerPlan = 8;
-		const int MaxPlacementsPerRefinery = 2;
 		const int MaxFailuresPerRefinery = 3;
+
+		internal static bool Covered(CPos cell, int coverRadius, int minCover, IReadOnlyList<(CPos Cell, int Value)> defences)
+		{
+			var radiusSq = (long)coverRadius * coverRadius;
+			return minCover > 0 && defences.Where(d => (d.Cell - cell).LengthSquared <= radiusSq)
+				.Sum(d => (long)d.Value) >= minCover;
+		}
 
 		internal (uint Id, CPos Cell)? Select(IReadOnlyList<Refinery> refineries, int now, int lifetime,
 			int coverRadius, int minCover, IReadOnlyList<(CPos Cell, int Value)> defences, Func<CPos, int> observedThreat)
@@ -52,15 +58,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var r = ordered[index];
 				var e = episodes[r.Id];
 				if (!r.Operational || e.Started < 0 || now < e.Started || now - e.Started >= lifetime
-					|| e.Placements >= MaxPlacementsPerRefinery || e.Failures >= MaxFailuresPerRefinery)
+					|| e.Failures >= MaxFailuresPerRefinery || now < e.RetryAt)
 					continue;
 
 				if (Math.Max(observedThreat(r.Cell), observedThreat(r.Approach)) <= 0)
 					continue;
 
-				var radiusSq = (long)coverRadius * coverRadius;
-				var cover = defences.Where(d => (d.Cell - r.Approach).LengthSquared <= radiusSq).Sum(d => (long)d.Value);
-				if (cover >= minCover)
+				if (Covered(r.Approach, coverRadius, minCover, defences))
 					continue;
 
 				cursor = (index + 1) % ordered.Length;
@@ -71,71 +75,54 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return null;
 		}
 
-		internal void Resolved(uint id, bool placed)
+		internal void Failed(uint id, int now, int backoff)
 		{
 			if (!episodes.TryGetValue(id, out var e))
 				return;
-			if (placed)
-				e.Placements = Math.Min(MaxPlacementsPerRefinery, e.Placements + 1);
-			else
-				e.Failures = Math.Min(MaxFailuresPerRefinery, e.Failures + 1);
+			e.Failures = Math.Min(MaxFailuresPerRefinery, e.Failures + 1);
+			e.RetryAt = (int)Math.Min(int.MaxValue, (long)now + Math.Max(1, backoff));
 		}
 	}
 
-	// Binds only a uniquely new queue instance; ambiguity is never credited as placement.
+	// An objective, not an item receipt: only actual coverage at the requested site satisfies it.
 	internal sealed class ExpansionDefenceClaim
 	{
+		internal enum Result { Hold, Covered, Failed, Gone }
 		internal uint RefineryId { get; private set; }
-		internal uint ProducerId { get; private set; }
+		internal CPos Cell { get; private set; }
 		internal string Item { get; private set; }
-		internal int Started { get; private set; }
 		internal bool Active => Item != null;
-		object bound;
-		bool ambiguous;
+		int emptySince = -1;
 
-		internal bool Begin(uint refinery, uint producer, string item, int tick, int sameNameBefore)
+		internal bool Begin(uint refinery, CPos cell, string item, bool matchingQueued)
 		{
-			if (Active || sameNameBefore != 0)
+			if (Active || matchingQueued)
 				return false;
 			RefineryId = refinery;
-			ProducerId = producer;
+			Cell = cell;
 			Item = item;
-			Started = tick;
-			bound = null;
-			ambiguous = false;
+			emptySince = -1;
 			return true;
 		}
 
-		internal void Queued(uint producer, string item, object instance, IReadOnlyList<object> matches)
+		internal Result Reconcile(int now, int grace, bool operational, bool covered, bool matchingQueued)
 		{
-			if (!Active || producer != ProducerId || item != Item || instance == null)
-				return;
-			if (bound != null && !ReferenceEquals(bound, instance))
-				ambiguous = true;
-			else if (matches.Count == 1 && ReferenceEquals(matches[0], instance))
-				bound = instance;
-			else
-				ambiguous = true;
-		}
-
-		internal bool? Terminal(uint producer, string item, object instance, bool placed, bool competing)
-		{
-			if (!Active || producer != ProducerId || item != Item || bound == null || !ReferenceEquals(bound, instance))
-				return null;
-			var success = placed && !ambiguous && !competing;
+			if (!Active || matchingQueued)
+			{
+				emptySince = -1;
+				return Result.Hold;
+			}
+			if (!operational || covered)
+			{
+				Item = null;
+				return operational ? Result.Covered : Result.Gone;
+			}
+			if (emptySince < 0 || now < emptySince)
+				emptySince = now;
+			if ((long)now - emptySince < Math.Max(1, grace))
+				return Result.Hold;
 			Item = null;
-			bound = null;
-			return success;
-		}
-
-		internal bool Expire(int now, int limit, bool sameNameStillQueued)
-		{
-			// An unknown or bound item may still be ours; never admit a second while it is queued.
-			if (!Active || sameNameStillQueued || limit <= 0 || now < Started || now - Started < limit)
-				return false;
-			Item = null;
-			bound = null;
-			return true;
+			return Result.Failed;
 		}
 	}
 }

@@ -53,18 +53,20 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void PerRefineryClaimsAndOperationalWindowAreBounded()
+		public void RepeatedFailuresAndOperationalWindowAreBounded()
 		{
 			var state = new ExpansionRefineryDefence();
 			var r = R(1);
 			Assert.That(state.Select(new[] { r }, 100, 3000, 10, 600, Empty, _ => 1)?.Id, Is.EqualTo(1));
-			state.Resolved(1, true);
-			Assert.That(state.Select(new[] { r }, 101, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
-			state.Resolved(1, true);
-			Assert.That(state.Select(new[] { r }, 102, 3000, 10, 600, Empty, _ => 1), Is.Null);
+			state.Failed(1, 100, 10);
+			Assert.That(state.Select(new[] { r }, 109, 3000, 10, 600, Empty, _ => 1), Is.Null);
+			Assert.That(state.Select(new[] { r }, 110, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
+			state.Failed(1, 110, 10);
+			state.Failed(1, 120, 10);
+			Assert.That(state.Select(new[] { r }, 130, 3000, 10, 600, Empty, _ => 1), Is.Null);
 			var next = R(2);
-			Assert.That(state.Select(new[] { r, next }, 103, 3000, 10, 600, Empty, _ => 1)?.Id, Is.EqualTo(2));
-			Assert.That(state.Select(new[] { r, next }, 3103, 3000, 10, 600, Empty, _ => 1), Is.Null);
+			Assert.That(state.Select(new[] { r, next }, 131, 3000, 10, 600, Empty, _ => 1)?.Id, Is.EqualTo(2));
+			Assert.That(state.Select(new[] { r, next }, 3131, 3000, 10, 600, Empty, _ => 1), Is.Null);
 		}
 
 		[Test]
@@ -77,7 +79,7 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void MultipleDocksShareTheRefineryClaimBudget()
+		public void MultipleDocksShareTheRefineryFailureBudget()
 		{
 			var state = new ExpansionRefineryDefence();
 			var first = R(1);
@@ -85,61 +87,61 @@ namespace OpenRA.Mods.Cameo.Test
 			var docks = new[] { second, first };
 			Assert.That(state.Select(docks, 100, 3000, 10, 600, Empty, c => c == second.Approach ? 1 : 0)?.Cell,
 				Is.EqualTo(second.Approach));
-			state.Resolved(1, true);
-			state.Resolved(1, true);
+			state.Failed(1, 100, 1);
+			state.Failed(1, 100, 1);
+			state.Failed(1, 100, 1);
 			Assert.That(state.Select(docks, 101, 3000, 10, 600, Empty, _ => 1), Is.Null);
 		}
 
 		[Test]
-		public void CanceledThenPlacedAndRepeatedFailuresHaveSeparateBudgets()
+		public void CancellationWaitsThenBacksOffAndCanRetry()
 		{
 			var state = new ExpansionRefineryDefence();
+			var claim = new ExpansionDefenceClaim();
 			var r = R(1);
 			Assert.That(state.Select(new[] { r }, 100, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
-			state.Resolved(1, false);
-			Assert.That(state.Select(new[] { r }, 101, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
-			state.Resolved(1, true);
-			Assert.That(state.Select(new[] { r }, 102, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
-			state.Resolved(1, false);
-			state.Resolved(1, false);
-			Assert.That(state.Select(new[] { r }, 103, 3000, 10, 600, Empty, _ => 1), Is.Null);
+			Assert.That(claim.Begin(1, r.Approach, "def", false), Is.True);
+			Assert.That(claim.Reconcile(100, 10, true, false, true), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
+			Assert.That(claim.Reconcile(101, 10, true, false, false), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
+			Assert.That(claim.Reconcile(111, 10, true, false, false), Is.EqualTo(ExpansionDefenceClaim.Result.Failed));
+			state.Failed(1, 111, 10);
+			Assert.That(state.Select(new[] { r }, 120, 3000, 10, 600, Empty, _ => 1), Is.Null);
+			Assert.That(state.Select(new[] { r }, 121, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
 		}
 
 		[Test]
-		public void ClaimBindsUniqueInstanceAndKeepsOneInFlightUntilTerminal()
+		public void SiblingElsewhereNeverSatisfiesTheSiteAndQueuedWorkSuppressesDuplicates()
 		{
 			var claim = new ExpansionDefenceClaim();
-			var instance = new object();
-			Assert.That(claim.Begin(1, 2, "def", 100, 1), Is.False);
-			Assert.That(claim.Begin(1, 2, "def", 100, 0), Is.True);
-			Assert.That(claim.Begin(1, 2, "def", 100, 0), Is.False);
-			claim.Queued(2, "def", instance, new[] { instance });
-			Assert.That(claim.Terminal(2, "def", new object(), true, false), Is.Null);
+			var site = R(1).Approach;
+			var elsewhere = new[] { (new CPos(100, 100), 600) };
+			Assert.That(ExpansionRefineryDefence.Covered(site, 10, 600, elsewhere), Is.False);
+			Assert.That(claim.Begin(1, site, "def", true), Is.False);
+			Assert.That(claim.Begin(1, site, "def", false), Is.True);
+			Assert.That(claim.Begin(1, site, "def", false), Is.False);
+			Assert.That(claim.Reconcile(100, 10, true, false, true), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
+			Assert.That(claim.Reconcile(1000, 10, true, false, true), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
 			Assert.That(claim.Active, Is.True);
-			Assert.That(claim.Terminal(2, "def", instance, false, false), Is.False);
-			Assert.That(claim.Begin(1, 2, "def", 101, 0), Is.True);
-			var replacement = new object();
-			claim.Queued(2, "def", replacement, new[] { replacement });
-			Assert.That(claim.Terminal(2, "def", replacement, true, false), Is.True);
+			Assert.That(claim.Reconcile(1001, 10, true, false, false), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
+			Assert.That(claim.Reconcile(1011, 10, true, false, false), Is.EqualTo(ExpansionDefenceClaim.Result.Failed));
 		}
 
 		[Test]
-		public void AmbiguousOrLostQueueInstanceNeverCreditsPlacement()
+		public void LateLandingOrSiblingAtTheSiteSatisfiesTheObjective()
 		{
 			var claim = new ExpansionDefenceClaim();
-			var first = new object();
-			var second = new object();
-			Assert.That(claim.Begin(1, 2, "def", 100, 0), Is.True);
-			claim.Queued(2, "def", first, new[] { first, second });
-			Assert.That(claim.Terminal(2, "def", first, true, false), Is.Null);
-			Assert.That(claim.Expire(109, 10, false), Is.False);
-			Assert.That(claim.Expire(110, 10, true), Is.False);
-			Assert.That(claim.Begin(1, 2, "def", 110, 0), Is.False);
-			Assert.That(claim.Expire(110, 10, false), Is.True);
-			Assert.That(claim.Begin(1, 2, "def", 111, 0), Is.True);
-			claim.Queued(2, "def", first, new[] { first });
-			claim.Queued(2, "def", second, new[] { first, second });
-			Assert.That(claim.Terminal(2, "def", first, true, true), Is.False);
+			var site = R(1).Approach;
+			Assert.That(claim.Begin(1, site, "def", false), Is.True);
+			Assert.That(claim.Reconcile(100, 10, true, false, false), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
+			var atSite = new[] { (site, 600) };
+			var covered = ExpansionRefineryDefence.Covered(site, 10, 600, atSite);
+			Assert.That(covered, Is.True);
+			Assert.That(claim.Reconcile(105, 10, true, covered, true), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
+			Assert.That(claim.Reconcile(106, 10, true, covered, false), Is.EqualTo(ExpansionDefenceClaim.Result.Covered));
+			Assert.That(claim.Active, Is.False);
+			Assert.That(claim.Begin(1, site, "def", false), Is.True);
+			Assert.That(claim.Reconcile(200, 10, true, false, false), Is.EqualTo(ExpansionDefenceClaim.Result.Hold));
+			Assert.That(claim.Reconcile(209, 10, true, covered, false), Is.EqualTo(ExpansionDefenceClaim.Result.Covered));
 		}
 
 		[Test]
