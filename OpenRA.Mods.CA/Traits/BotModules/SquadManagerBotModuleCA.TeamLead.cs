@@ -1348,11 +1348,23 @@ namespace OpenRA.Mods.CA.Traits
 			var now = World.WorldTick;
 			if (TeamLeadCA.HarassLive(now, team.HarassTick, Info.TeamLeadHarassTicks) && team.HarassTargetId != 0)
 			{
+				if (RaidHarvOn)
+				{
+					var visibleShared = RaidTargetResolve(team.HarassTargetId);
+					if (visibleShared == null)
+						return;
+
+					// A visible shared economy target is handled by TargetPick's bounded raid path, never a direct target order.
+					if (IsPreferredObservedEnemyUnit(visibleShared) && !RaidIsEconomyTarget(visibleShared))
+						s.TargetActor = visibleShared;
+
+					return;
+				}
+
 				var shared = World.GetActorById(team.HarassTargetId);
 				if (shared != null && !shared.IsDead && shared.IsInWorld)
 				{
-					// RAID-HARV-01: a shared harvester is not handed out as a direct target; the raid's pick launches it (row off: the first condition is false and this is the old line).
-					if (IsPreferredObservedEnemyUnit(shared) && !(RaidHarvOn && RaidIsHarvester(shared)))
+					if (IsPreferredObservedEnemyUnit(shared))
 						s.TargetActor = shared;
 					return;
 				}
