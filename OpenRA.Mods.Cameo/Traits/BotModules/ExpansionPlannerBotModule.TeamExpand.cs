@@ -143,6 +143,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			public static bool SavedMcvsMatchActorClaims(IReadOnlyList<SavedMcv> mcvs, IReadOnlyList<SavedClaim> claims) =>
 				mcvs.Count == claims.Count(c => c.ActorId.HasValue) && mcvs.All(m => HasExactActorClaim(m, claims));
+
+			public static void RestoreMcvSiteMappings(SavedExpansion state, IDictionary<uint, CPos> activeSites, IDictionary<uint, CPos> recoveryHints)
+			{
+				activeSites.Clear();
+				recoveryHints.Clear();
+				foreach (var mcv in state.Mcvs)
+				{
+					if (HasExactActorClaim(mcv, state.Claims))
+						activeSites[mcv.ActorId] = mcv.Site.ToCell();
+					else
+						// V2/V3 could persist a planner hint without a live actor claim. Migrate it as non-reserving retry state.
+						recoveryHints[mcv.ActorId] = mcv.Site.ToCell();
+				}
+
+				foreach (var hint in state.RecoveryHints ?? [])
+					recoveryHints[hint.ActorId] = hint.Site.ToCell();
+			}
 		}
 
 		/// <summary>
@@ -187,7 +204,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public static bool KeepHint(bool liveOwnedExpansionMcv, bool acquiredSite, bool explicitRelease) =>
 				liveOwnedExpansionMcv && !acquiredSite && !explicitRelease;
 
-			public static bool MayAcquireSite(bool siteLegal, bool claimAvailable) => siteLegal && claimAvailable;
+			public static bool MayAcquireSite(bool siteLegal, bool claimAvailable, bool noConflictingAllyClaim) =>
+				siteLegal && claimAvailable && noConflictingAllyClaim;
 		}
 
 		bool ExpansionRequestLive(IBot bot, string type) =>
@@ -623,18 +641,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var claim in state.Claims)
 				registry.Claims[(player, new CPos(claim.X, claim.Y))] = new ExpansionClaim(player, claim.Expires, claim.ActorId, claim.RequestId);
 
-			expansionMcvSites.Clear();
-			foreach (var mcv in state.Mcvs)
-			{
-				if (ExpansionSave.HasExactActorClaim(mcv, state.Claims))
-					expansionMcvSites[mcv.ActorId] = mcv.Site.ToCell();
-				else
-					// V2/V3 could persist a planner hint without a live actor claim. Migrate it as non-reserving retry state.
-					expansionMcvRecoveryHints[mcv.ActorId] = mcv.Site.ToCell();
-			}
-			expansionMcvRecoveryHints.Clear();
-			foreach (var hint in state.RecoveryHints)
-				expansionMcvRecoveryHints[hint.ActorId] = hint.Site.ToCell();
+			ExpansionSave.RestoreMcvSiteMappings(state, expansionMcvSites, expansionMcvRecoveryHints);
 
 			expansionPending.Clear();
 			nextExpansionRequestId = state.Version == 2 ? 1 : state.NextRequestId;
@@ -700,9 +707,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var candidateClaim = default(ExpansionClaim);
 				var ownClaim = registry.Claims.TryGetValue((player, candidate), out candidateClaim)
 					&& AvailableUnboundClaim(candidateClaim);
+				var noConflictingAlly = !ConflictingAllyClaim(registry, candidate);
 				var noConflictingClaim = ownClaim || !registry.ClaimedByAlly(player, candidate)
 					&& !registry.Claims.ContainsKey((player, candidate));
-				if (!ExpansionMcvRecoveryPolicy.MayAcquireSite(TeamExpandSiteLegal(mcv, candidate), noConflictingClaim))
+				if (!ExpansionMcvRecoveryPolicy.MayAcquireSite(TeamExpandSiteLegal(mcv, candidate), noConflictingClaim, noConflictingAlly))
 					return false;
 
 				if (ownClaim)

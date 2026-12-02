@@ -9,6 +9,8 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
@@ -141,6 +143,44 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ExpansionPlannerBotModule.ExpansionSave.HasExactActorClaim(v3.Mcvs[0], v3.Claims), Is.True);
 		}
 
+		[TestCase(2)]
+		[TestCase(3)]
+		public void LegacyUnclaimedMcvMappingsSurviveRestoreV4SaveRestoreAndNoSiteRetries(int version)
+		{
+			var legacy = new ExpansionPlannerBotModule.SavedExpansion(
+				version, 1, [new(4, 5, 500, 77u)], [new(77u, new(4, 5)), new(88u, new(8, 9))],
+				[], int.MaxValue, 0, [], 0, int.MaxValue, 0, [], 1, []);
+			var decodedLegacy = ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(legacy));
+			Assert.That(decodedLegacy, Is.Not.Null);
+
+			var active = new Dictionary<uint, OpenRA.CPos>();
+			var hints = new Dictionary<uint, OpenRA.CPos>();
+			ExpansionPlannerBotModule.ExpansionSave.RestoreMcvSiteMappings(decodedLegacy, active, hints);
+			Assert.That(active, Is.EquivalentTo(new[] { new KeyValuePair<uint, OpenRA.CPos>(77, new(4, 5)) }));
+			Assert.That(hints, Is.EquivalentTo(new[] { new KeyValuePair<uint, OpenRA.CPos>(88, new(8, 9)) }));
+
+			for (var retry = 0; retry < 3; retry++)
+				if (!ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.KeepHint(true, acquiredSite: false, explicitRelease: false))
+					hints.Remove(88);
+			Assert.That(hints.ContainsKey(88), Is.True, "no-site retries preserve the migrated actor hint");
+
+			var v4 = new ExpansionPlannerBotModule.SavedExpansion(
+				4, decodedLegacy.Epoch, decodedLegacy.Claims,
+				active.Select(kv => new ExpansionPlannerBotModule.SavedMcv(kv.Key,
+					new ExpansionPlannerBotModule.SavedCell(kv.Value.X, kv.Value.Y))).ToArray(),
+				decodedLegacy.BidSites, decodedLegacy.BidDeadline, decodedLegacy.BidLimit, decodedLegacy.Pending,
+				decodedLegacy.ForecastTick, decodedLegacy.Deadline, decodedLegacy.Stock, decodedLegacy.Observed, 1,
+				hints.Select(kv => new ExpansionPlannerBotModule.SavedMcv(kv.Key,
+					new ExpansionPlannerBotModule.SavedCell(kv.Value.X, kv.Value.Y))).ToArray());
+			var decodedV4 = ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(v4));
+			Assert.That(decodedV4, Is.Not.Null);
+			var restoredActive = new Dictionary<uint, OpenRA.CPos>();
+			var restoredHints = new Dictionary<uint, OpenRA.CPos>();
+			ExpansionPlannerBotModule.ExpansionSave.RestoreMcvSiteMappings(decodedV4, restoredActive, restoredHints);
+			Assert.That(restoredActive, Is.EquivalentTo(active));
+			Assert.That(restoredHints, Is.EquivalentTo(hints));
+		}
+
 		[Test]
 	public void V3RejectsActorClaimsWithoutAnExactReverseMcvMapping()
 	{
@@ -235,7 +275,10 @@ namespace OpenRA.Mods.Cameo.Test
 	[Test]
 	public void ConcurrentClaimBlocksRetryWithoutMakingItsHintAReservation()
 	{
-		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.MayAcquireSite(siteLegal: true, claimAvailable: false), Is.False);
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.MayAcquireSite(siteLegal: true, claimAvailable: false, noConflictingAllyClaim: true), Is.False);
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.MayAcquireSite(siteLegal: true, claimAvailable: true, noConflictingAllyClaim: false), Is.False,
+			"an own unbound claim does not override an allied claim restored at the same site");
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.MayAcquireSite(siteLegal: true, claimAvailable: true, noConflictingAllyClaim: true), Is.True);
 		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.KeepHint(true, acquiredSite: false, explicitRelease: false), Is.True);
 
 		var source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs")).Replace("\r\n", "\n");
@@ -250,9 +293,11 @@ namespace OpenRA.Mods.Cameo.Test
 		Assert.That(active, Does.Contain("foreach (var (id, center) in expansionMcvSites)"));
 
 		var lifecycle = Source();
+		Assert.That(lifecycle, Does.Contain("ExpansionSave.RestoreMcvSiteMappings(state, expansionMcvSites, expansionMcvRecoveryHints);"));
+		Assert.That(lifecycle, Does.Contain("var noConflictingAlly = !ConflictingAllyClaim(registry, candidate);"));
 		Assert.That(lifecycle, Does.Contain("expansionMcvRecoveryHints[produced.ActorID] = site;"));
-		Assert.That(lifecycle, Does.Contain("if (ExpansionSave.HasExactActorClaim(mcv, state.Claims))"));
-		Assert.That(lifecycle, Does.Contain("expansionMcvRecoveryHints[mcv.ActorId] = mcv.Site.ToCell();"));
+		Assert.That(lifecycle, Does.Contain("if (HasExactActorClaim(mcv, state.Claims))"));
+		Assert.That(lifecycle, Does.Contain("recoveryHints[hint.ActorId] = hint.Site.ToCell();"));
 	}
 
 		[Test]
