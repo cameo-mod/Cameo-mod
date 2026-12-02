@@ -1350,15 +1350,30 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (RaidHarvOn)
 				{
-					var visibleShared = RaidTargetResolve(team.HarassTargetId);
-					if (visibleShared == null)
-						return;
+					var status = RaidSharedTargetResolve(team.HarassTargetId, out var visibleShared);
+					if (status == RaidSharedTargetStatus.Unseen)
+						return; // Preserve a hidden assignment until its deterministic HarassLive expiry.
 
-					// A visible shared economy target is handled by TargetPick's bounded raid path, never a direct target order.
-					if (IsPreferredObservedEnemyUnit(visibleShared) && !RaidIsEconomyTarget(visibleShared))
+					if (status is RaidSharedTargetStatus.Missing or RaidSharedTargetStatus.Gone)
+					{
+						team.HarassTargetId = 0;
+						team.HarassTick = now;
+					}
+					else if (IsPreferredObservedEnemyUnit(visibleShared) && RaidIsEconomyTarget(visibleShared))
+						return; // The bounded shared raid path owns this economy target.
+					else if (IsPreferredObservedEnemyUnit(visibleShared))
+					{
 						s.TargetActor = visibleShared;
+						return;
+					}
+					else
+					{
+						team.HarassTargetId = 0;
+						team.HarassTick = now;
+					}
 
-					return;
+					if (team.HarassTargetId != 0)
+						return;
 				}
 
 				var shared = World.GetActorById(team.HarassTargetId);

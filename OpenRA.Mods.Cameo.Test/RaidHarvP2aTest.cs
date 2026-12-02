@@ -131,11 +131,13 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// R2: one GetActorById, inside the resolver, and the visibility test runs before anything of the actor is read.
 			Assert.That(Count(text, "GetActorById("), Is.EqualTo(1));
-			var resolver = Between(text, "internal Actor RaidTargetResolve(uint id)", "List<BotObservedEnemy> RaidObservedEconomy()");
+			var resolver = Flat(Between(text, "internal RaidSharedTargetStatus RaidSharedTargetResolve(uint id, out Actor visible)", "/// <summary>The enemy economy this bot has observed"));
 			Assert.That(resolver, Does.Contain("World.GetActorById(id)"));
-			Assert.That(resolver, Does.Contain("if (actor == null || !actor.CanBeViewedByPlayer(Player) || !actor.IsInWorld)"));
+			Assert.That(resolver, Does.Contain("if (!actor.CanBeViewedByPlayer(Player)) return RaidSharedTargetStatus.Unseen;"));
+			Assert.That(resolver, Does.Contain("if (!actor.IsInWorld || actor.IsDead || actor.Owner == null"));
 			Assert.That(resolver.IndexOf("CanBeViewedByPlayer", StringComparison.Ordinal), Is.LessThan(resolver.IndexOf("actor.Owner", StringComparison.Ordinal)), "visibility first");
 			Assert.That(resolver.IndexOf("CanBeViewedByPlayer", StringComparison.Ordinal), Is.LessThan(resolver.IndexOf("actor.IsDead", StringComparison.Ordinal)));
+			Assert.That(resolver.IndexOf("CanBeViewedByPlayer", StringComparison.Ordinal), Is.LessThan(resolver.IndexOf("actor.IsInWorld", StringComparison.Ordinal)));
 
 			// No world enumeration without a visibility test in front of the read.
 			Assert.That(text, Does.Not.Contain("World.Actors"));

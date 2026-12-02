@@ -35,6 +35,8 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>The target a raid pick resolved to: an observed economy actor this bot sees NOW (id, cell, value).</summary>
 	internal readonly record struct RaidCandidate(uint TargetId, CPos Cell, int Value);
 
+	internal enum RaidSharedTargetStatus { Missing, Unseen, Gone, Visible }
+
 	/// <summary>Matches a live actor's economy kind to the kind recorded by the observation provider.</summary>
 	internal static class RaidHarvObservation
 	{
@@ -80,20 +82,29 @@ namespace OpenRA.Mods.CA.Traits
 		/// The R2 resolver: the actor behind an id ONLY while it is alive, in the world, an enemy and visible to this player now; otherwise null and the caller falls back to the sighting record or releases. The visibility test runs first, so nothing
 		/// of an unseen actor (cell, info, owner) is read. The only GetActorById of the raid files.
 		/// </summary>
-		internal Actor RaidTargetResolve(uint id)
+		internal RaidSharedTargetStatus RaidSharedTargetResolve(uint id, out Actor visible)
 		{
+			visible = null;
 			if (id == 0)
-				return null;
+				return RaidSharedTargetStatus.Missing;
 
 			var actor = World.GetActorById(id);
-			if (actor == null || !actor.CanBeViewedByPlayer(Player) || !actor.IsInWorld)
-				return null;
+			if (actor == null)
+				return RaidSharedTargetStatus.Missing;
 
-			if (actor.IsDead || actor.Owner == null || Player.RelationshipWith(actor.Owner) != PlayerRelationship.Enemy)
-				return null;
+			// Do not inspect live state, owner or traits until visibility is established.
+			if (!actor.CanBeViewedByPlayer(Player))
+				return RaidSharedTargetStatus.Unseen;
 
-			return actor;
+			if (!actor.IsInWorld || actor.IsDead || actor.Owner == null || Player.RelationshipWith(actor.Owner) != PlayerRelationship.Enemy)
+				return RaidSharedTargetStatus.Gone;
+
+			visible = actor;
+			return RaidSharedTargetStatus.Visible;
 		}
+
+		internal Actor RaidTargetResolve(uint id) =>
+			RaidSharedTargetResolve(id, out var actor) == RaidSharedTargetStatus.Visible ? actor : null;
 
 		/// <summary>The enemy economy this bot has observed (harvester sightings, valid refinery snapshots) from every enabled provider; empty without a provider.</summary>
 		List<BotObservedEnemy> RaidObservedEconomy()
