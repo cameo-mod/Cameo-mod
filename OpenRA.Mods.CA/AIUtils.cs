@@ -59,6 +59,21 @@ namespace OpenRA.Mods.CA
 					yield return a.Trait;
 		}
 
+		// Includes disabled queues because they can still contain previously queued work.
+		public static IEnumerable<ProductionQueue> FindAllQueuesIncludingDisabled(Player player)
+		{
+			var world = player.World;
+			if (findQueuesCacheTick != world.WorldTick || findQueuesCache == null)
+			{
+				findQueuesCache = world.ActorsWithTrait<ProductionQueue>().ToArray();
+				findQueuesCacheTick = world.WorldTick;
+			}
+
+			foreach (var a in findQueuesCache)
+				if (a.Actor.Owner == player)
+					yield return a.Trait;
+		}
+
 		public static IEnumerable<Actor> GetActorsWithTrait<T>(World world)
 		{
 			return world.ActorsHavingTrait<T>();

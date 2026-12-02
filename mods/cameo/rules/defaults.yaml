@@ -8030,6 +8030,7 @@ CPQDEBUGDUMMY:
 		Prerequisite: conyard
 
 ^Refinery:
+	RefineryConstructionState:
 	# Observer Economy Damage tab (ported from Combined Arms). Feeds the named counters on the
 	# player's CountManager: the KILLER's RefineryKilled and the victim's RefineryLost.
 	UpdatesCount@EconomyDamage:
