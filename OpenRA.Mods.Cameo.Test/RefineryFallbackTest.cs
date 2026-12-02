@@ -1186,31 +1186,38 @@ namespace OpenRA.Mods.Cameo.Test
 		public void CancelOrderTargetsOnlyTheIntendedInstance()
 		{
 			// A966ED70 (E3): the manager arms intend currentBuilding, not the engine's last —
-			// the gate is CancelOrderTargetsIntended(sameNameOnEnabled, engineResolvesToIntended).
+			// the gate is CancelOrderTargetsIntended(sameNameOnEnabled, engineResolvesToIntended, intendedQueueEnabled).
 			Assert.That(
-				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(1, true),
+				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(1, true, true),
 				Is.True, "unique enabled entry resolving to the intended instance settles");
+			Assert.That(
+				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(1, true, false),
+				Is.False, "disabled intended queue with sole enabled sibling must hold");
 
 			// Head-A/tail-B tautology regression: the live last resolves to B while the
 			// caller intends A — the order must NOT settle B.
 			Assert.That(
-				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(2, false),
+				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(2, false, true),
 				Is.False, "head-A/tail-B twin: engine resolves B, intent was A — hold");
 
 			// Enabled sibling-queue sibling: the order dispatches to all enabled queues,
 			// so a second same-name anywhere enabled makes the target ambiguous.
 			Assert.That(
-				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(2, true),
+				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(2, true, true),
 				Is.False, "sibling on another enabled queue: one order would eat both");
 
 			// Single enabled entry that is not the intended instance — wrong-object hold.
 			Assert.That(
-				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(1, false),
+				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(1, false, true),
 				Is.False, "a foreign sole entry never stands in for the intended instance");
 
 			Assert.That(
-				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(0, false),
+				BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(0, false, true),
 				Is.False, "nothing to resolve — the order would no-op");
+
+			var manager = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModules", "BotModuleLogic", "BaseBuilderQueueManagerCA.cs"));
+			Assert.That(manager, Does.Contain("CancelOrderTargetsIntended(enabledSameName, ReferenceEquals(resolved, intended), queue.Enabled)"),
+				"the live issuing queue's Enabled state must reach the fail-closed admission gate");
 		}
 	}
 }
