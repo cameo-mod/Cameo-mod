@@ -79,8 +79,9 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// The R2 resolver: the actor behind an id ONLY while it is alive, in the world, an enemy and visible to this player now; otherwise null and the caller falls back to the sighting record or releases. The visibility test runs first, so nothing
-		/// of an unseen actor (cell, info, owner) is read. The only GetActorById of the raid files.
+		/// Resolves a shared target without using absence from the live actor map as proof that an unseen target is gone. Missing means no shared id;
+		/// an absent live actor and a non-visible actor are both Unseen until the existing shared-target expiry. Only visible invalid targets are Gone.
+		/// Visibility precedes all live-state, owner and trait reads. This is the only GetActorById in the raid files.
 		/// </summary>
 		internal RaidSharedTargetStatus RaidSharedTargetResolve(uint id, out Actor visible)
 		{
@@ -90,7 +91,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var actor = World.GetActorById(id);
 			if (actor == null)
-				return RaidSharedTargetStatus.Missing;
+				return RaidSharedTargetStatus.Unseen;
 
 			// Do not inspect live state, owner or traits until visibility is established.
 			if (!actor.CanBeViewedByPlayer(Player))

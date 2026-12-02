@@ -59,6 +59,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var source = RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarv.cs");
 			var resolver = Between(source, "internal RaidSharedTargetStatus RaidSharedTargetResolve(uint id, out Actor visible)", "internal Actor RaidTargetResolve(uint id)");
 			Assert.That(resolver, Does.Contain("!actor.CanBeViewedByPlayer(Player)"));
+			Assert.That(resolver, Does.Contain("if (actor == null)\n\t\t\t\treturn RaidSharedTargetStatus.Unseen;"), "an absent actor for a nonzero shared id is unresolved, not proof of hidden death");
+			Assert.That(resolver, Does.Contain("if (!actor.CanBeViewedByPlayer(Player))\n\t\t\t\treturn RaidSharedTargetStatus.Unseen;"), "hidden live and absent actor ids share the unresolved status");
 			Assert.That(resolver.IndexOf("CanBeViewedByPlayer", StringComparison.Ordinal), Is.LessThan(resolver.IndexOf("actor.IsDead", StringComparison.Ordinal)));
 			Assert.That(resolver.IndexOf("CanBeViewedByPlayer", StringComparison.Ordinal), Is.LessThan(resolver.IndexOf("actor.Owner", StringComparison.Ordinal)));
 
@@ -86,6 +88,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var flatSharedTier = Flat(sharedTier);
 			Assert.That(flatSharedTier, Does.Contain("var status = RaidSharedTargetResolve(team.HarassTargetId, out var visibleShared);"));
 			Assert.That(flatSharedTier, Does.Contain("if (status == RaidSharedTargetStatus.Unseen) return false;"));
+			Assert.That(flatSharedTier, Does.Contain("status is RaidSharedTargetStatus.Missing or RaidSharedTargetStatus.Gone"), "only no-id or visible invalidity clears immediately");
 			Assert.That(flatSharedTier.IndexOf("RaidSharedTargetResolve", StringComparison.Ordinal), Is.LessThan(flatSharedTier.IndexOf("IsPreferredObservedEnemyUnit(visibleShared)", StringComparison.Ordinal)));
 			Assert.That(flatSharedTier.IndexOf("RaidSharedTargetResolve", StringComparison.Ordinal), Is.LessThan(flatSharedTier.IndexOf("HarassSharedTarget()", StringComparison.Ordinal)), "row-on route resolves before legacy helper use");
 			Assert.That(flatSharedTier, Does.Contain("if (RaidIsEconomyTarget(visibleShared)) return TryRaidHarvPick(squad, true);"));
@@ -98,6 +101,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var flatTeam = Flat(team);
 			Assert.That(flatTeam, Does.Contain("var status = RaidSharedTargetResolve(team.HarassTargetId, out var visibleShared); if (status == RaidSharedTargetStatus.Unseen) return;"));
 			Assert.That(flatTeam, Does.Contain("status is RaidSharedTargetStatus.Missing or RaidSharedTargetStatus.Gone"));
+			Assert.That(flatTeam, Does.Contain("if (status == RaidSharedTargetStatus.Unseen) return;"), "hidden and absent nonzero ids remain until HarassLive expires");
 			Assert.That(flatTeam.IndexOf("RaidSharedTargetResolve(team.HarassTargetId)", StringComparison.Ordinal), Is.LessThan(flatTeam.IndexOf("IsPreferredObservedEnemyUnit(visibleShared)", StringComparison.Ordinal)));
 			Assert.That(flatTeam, Does.Contain("TeamLeadCA.HarassLive(now, team.HarassTick, Info.TeamLeadHarassTicks)"), "unseen assignments have a deterministic TTL expiry");
 
