@@ -745,7 +745,7 @@ namespace OpenRA.Mods.CA.Traits
 				.Where(q => q.Enabled)
 				.Sum(q => q.AllQueued().Count(i => i.Item == itemName));
 			var resolved = queue.AllQueued().LastOrDefault(i => i.Item == itemName);
-			if (!BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(enabledSameName, ReferenceEquals(resolved, intended)))
+			if (!BaseBuilderQueueEvalCA.CancelOrderTargetsIntended(enabledSameName, ReferenceEquals(resolved, intended), queue.Enabled))
 				return false;
 
 			var law = baseBuilder.RefineryLawProvider();
