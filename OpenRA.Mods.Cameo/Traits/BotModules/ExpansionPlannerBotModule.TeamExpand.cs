@@ -355,7 +355,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var mapScale = Math.Max(1, MapDiagonalCells());
 			var rankedAnchors = anchors.OrderBy(c => c.X).ThenBy(c => c.Y).ToArray();
-			return PublicExpansionAtlas().Where(s => LongMcvCenterEligible(s.Center)
+			return PublicExpansionAtlas().Where(s => LongMcvSiteAvailable(s.Center)
 					&& !Claimed(s.Center, anchors, Info.ClaimRadiusCells) && !registry.ClaimedByAlly(player, s.Center))
 				.Select(s => (Site: s, Score: s.Cells.Sum(c => (long)authoredValues.GetValueOrDefault(world.Map.Resources[c].Type)) * Info.TeamExpandStockWeight
 					+ (long)s.Spreaders * Info.TeamExpandRegrowthWeight
@@ -525,7 +525,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var pending = expansionPending[i];
 				var oldSite = pending.Cell();
-				if (LongMcvCenterEligible(oldSite))
+				if (LongMcvSiteAvailable(oldSite))
 					continue;
 
 				registry.Claims.Remove((player, oldSite));
@@ -576,7 +576,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool TeamExpandSiteLegal(Actor mcv, CPos site)
 		{
-			if (!LongMcvCenterEligible(site))
+			if (!LongMcvCenterEligible(site) || ActiveMcvSiteReserved(site, mcv.ActorID))
 				return false;
 
 			var locomotor = mcv.TraitOrDefault<Mobile>()?.Locomotor;

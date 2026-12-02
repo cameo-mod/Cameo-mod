@@ -32,18 +32,18 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void ARebuildMcvStartsWithNoCashAtAll()
 		{
-			Assert.That(McvPaygoCA.McvAdmits(true, false, 0, 0, 1000), Is.True, "no yard: a rebuild is always allowed, 0 cash");
-			Assert.That(McvPaygoCA.McvAdmits(true, false, 0, 120, 1000), Is.True);
+			Assert.That(McvPaygoCA.McvAdmits(true, false, 0, 0, 1000, false), Is.True, "no yard: a rebuild is always allowed, 0 cash");
+			Assert.That(McvPaygoCA.McvAdmits(true, false, 0, 120, 1000, false), Is.True);
 		}
 
 		[Test]
 		public void AnExpansionMcvStartsOnlyWithTheCashInHand()
 		{
-			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 999, 1000), Is.False, "below 1000: refused");
-			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 1000, 1000), Is.True, "at 1000: ordered");
-			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 4650, 1000), Is.True, "a bank far below the 4650 price is no longer the test");
-			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 0, 1000), Is.False);
-			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 1, -50), Is.True, "a negative learned value clamps to 0");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 999, 1000, true), Is.False, "below 1000: refused");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 1000, 1000, true), Is.True, "at 1000: ordered with a long site");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 4650, 1000, true), Is.True, "a bank far below the 4650 price is no longer the test");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 0, 1000, true), Is.False);
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 1, -50, true), Is.True, "a negative learned value clamps to 0");
 			Assert.That(McvPaygoCA.ExpansionCashPrior, Is.EqualTo(1000));
 		}
 
@@ -63,9 +63,9 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AtMostOneMcvIsInProductionAndOnlyMcvTypesQualify()
 		{
-			Assert.That(McvPaygoCA.McvAdmits(true, false, 1, 9999, 1000), Is.False, "one is already in a queue (rebuild)");
-			Assert.That(McvPaygoCA.McvAdmits(true, true, 1, 9999, 1000), Is.False, "one is already in a queue (expansion)");
-			Assert.That(McvPaygoCA.McvAdmits(false, false, 0, 9999, 1000), Is.False, "not an MCV type");
+			Assert.That(McvPaygoCA.McvAdmits(true, false, 1, 9999, 1000, false), Is.False, "one is already in a queue (rebuild)");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 1, 9999, 1000, true), Is.False, "one is already in a queue (expansion)");
+			Assert.That(McvPaygoCA.McvAdmits(false, false, 0, 9999, 1000, false), Is.False, "not an MCV type");
 
 			var p = Source(Paygo);
 			Assert.That(p, Does.Contain("McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow(), hasLongMcvOpportunity)"));
@@ -271,8 +271,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// a harvester (no minimum) and a rebuild MCV (no yard) pass at the same bank and under the same overhang
 			Assert.That(HarvesterTarget.Due(0, 0, 3, bank, 0), Is.True, "a harvester below the target is due at bank 100");
-			Assert.That(McvPaygoCA.McvAdmits(true, false, 0, bank, 1000), Is.True, "a rebuild MCV passes at bank 100");
-			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, bank, 1000), Is.False, "the expansion MCV is the one exception: it needs 1000");
+			Assert.That(McvPaygoCA.McvAdmits(true, false, 0, bank, 1000, false), Is.True, "a rebuild MCV passes at bank 100");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, bank, 1000, true), Is.False, "the expansion MCV is the one exception: it needs 1000");
 		}
 
 		[Test]
@@ -474,10 +474,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(planner, Does.Contain("McvLongSiteEligible(field, Info.McvMinHops, IsShortCrawlField(field.Center, ownYardCells)"));
 			Assert.That(planner, Does.Contain("bool IBotMcvExpansionOpportunityProvider.HasLongMcvOpportunity()"));
 			Assert.That(planner, Does.Contain("ownYardCells = yardCells;"), "range anchors are refreshed even when FieldCoverage is off");
-			Assert.That(teamExpand, Does.Contain("PublicExpansionAtlas().Where(s => LongMcvCenterEligible(s.Center)"), "atlas reservations use the same short-range boundary");
-			Assert.That(teamExpand, Does.Contain("if (!LongMcvCenterEligible(site))"), "saved team targets are revalidated before assignment");
+			Assert.That(planner, Does.Contain("bool LongMcvSiteAvailable(CPos center) => LongMcvCenterEligible(center) && !ActiveMcvSiteReserved(center);"), "team opportunities also exclude already leased MCV destinations");
+			Assert.That(teamExpand, Does.Contain("PublicExpansionAtlas().Where(s => LongMcvSiteAvailable(s.Center)"), "atlas reservations use the same range and active-lease boundary");
+			Assert.That(teamExpand, Does.Contain("if (!LongMcvCenterEligible(site) || ActiveMcvSiteReserved(site, mcv.ActorID))"), "saved team targets are revalidated against other MCV reservations before assignment");
 			Assert.That(teamExpand, Does.Contain("RevalidatePendingExpansionSites(registry);"));
+			Assert.That(teamExpand, Does.Contain("if (LongMcvSiteAvailable(oldSite))"), "pending claims that overlap an active MCV reservation are revalidated");
 			Assert.That(teamExpand, Does.Contain("registry.Claims.Remove((player, oldSite));"), "stale intents release their old site claim before rebind");
+			Assert.That(teamExpand, Does.Contain("if (replacements.Length == 0)\n\t\t\t\t\tcontinue;"), "when no long replacement exists, the intent waits without retaining the stale reservation");
+			Assert.That(teamExpand, Does.Contain("expansionPending[i] = pending with { X = replacement.X, Y = replacement.Y };"), "the pending request is rebound only after a replacement is found");
 		}
 
 		[Test]

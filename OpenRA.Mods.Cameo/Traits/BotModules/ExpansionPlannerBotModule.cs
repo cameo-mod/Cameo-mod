@@ -2548,7 +2548,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return Hops(distance, Info.ReachCells, Info.LinkStepCells) >= Info.McvMinHops;
 		}
 
-		CPos[] McvReservationCenters(uint? exceptMcvId = null)
+		CPos[] ActiveMcvReservationCenters(uint? exceptMcvId = null)
 		{
 			var centers = new List<CPos>();
 			foreach (var id in mcvLeases.Ids())
@@ -2558,6 +2558,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var (id, center) in expansionMcvSites)
 				if (id != exceptMcvId)
 					centers.Add(center);
+
+			return centers.ToArray();
+		}
+
+		bool ActiveMcvSiteReserved(CPos center, uint? exceptMcvId = null) =>
+			TakenByMcvSite(center, ActiveMcvReservationCenters(exceptMcvId), Info.ClaimRadiusCells);
+
+		bool LongMcvSiteAvailable(CPos center) => LongMcvCenterEligible(center) && !ActiveMcvSiteReserved(center);
+
+		CPos[] McvReservationCenters(uint? exceptMcvId = null)
+		{
+			var centers = new List<CPos>(ActiveMcvReservationCenters(exceptMcvId));
 
 			if (ExpansionClaimOn)
 			{
@@ -2586,7 +2598,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled || !Info.DriveMcvSite)
 				return false;
 
-			return ExpansionClaimOn && expansionPending.Any(p => LongMcvCenterEligible(p.Cell()))
+			return ExpansionClaimOn && expansionPending.Any(p => LongMcvSiteAvailable(p.Cell()))
 				|| FreeLongMcvFields().Any();
 		}
 
