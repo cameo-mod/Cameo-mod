@@ -2536,8 +2536,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool McvLongSiteEligible(FieldScore field, int minHops, bool shortCrawl, bool activeCrawlTarget, bool parked, bool reserved) =>
 			field.Hops >= minHops && !shortCrawl && !activeCrawlTarget && !parked && !reserved;
 
-		bool ActiveCrawlDestination(CPos center) => Info.DriveBaseCrawl && Target is FieldScore crawl
-			&& (crawl.Center == center || (crawl.Center - center).LengthSquared <= (long)Info.ClaimRadiusCells * Info.ClaimRadiusCells);
+		bool ActiveCrawlDestination(CPos center)
+		{
+			if (!Info.DriveBaseCrawl || Target is not FieldScore crawl)
+				return false;
+
+			if (CrawlFieldLookaheadOn && !CrawlFieldLookahead.Eligible(crawl.Hops,
+				IsShortCrawlField(crawl.Center, CrawlAnchorCells()), CrawlDestinationReserved(crawl.Center)))
+				return false;
+
+			if (CrawlAdvanceOnlyOn && !(CrawlTargetStickyOn && crawlCommitIndex == crawl.Index)
+				&& CrawlBeyondCap(crawl.Center, CrawlAnchorCells(), CrawlMaxDistanceCells()))
+				return false;
+
+			return crawl.Center == center || (crawl.Center - center).LengthSquared <= (long)Info.ClaimRadiusCells * Info.ClaimRadiusCells;
+		}
 
 		bool LongMcvCenterEligible(CPos center)
 		{
@@ -2598,8 +2611,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled || !Info.DriveMcvSite)
 				return false;
 
-			return ExpansionClaimOn && expansionPending.Any(p => LongMcvSiteAvailable(p.Cell()))
-				|| FreeLongMcvFields().Any();
+			if (ExpansionClaimOn && expansionPending.Count > 0)
+				return expansionPending.Any(p => PendingReservationUsable(ExpansionClaims, p));
+
+			return FreeLongMcvFields().Any();
 		}
 
 		// ---- FE-1 (§12.24): pure helpers, free of world state so they can be tested ----
@@ -3397,8 +3412,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// production starts, so the standing want must not wait for a re-plan that happens to see cash.
 			if (ExpansionClaimOn)
 			{
+				// Cleanup must run while an MCV is already queued too; otherwise orphan actor claims and
+				// expired request intents can survive indefinitely behind the admission early return.
+				ReconcileExpansionOwnership(bot);
 				if (queued > 0)
+				{
 					RevalidatePendingExpansionSites();
+					return;
+				}
 				else if (!TryReserveExpansionRequest(bot, active, ref targetCount))
 					return;
 			}
@@ -3435,11 +3456,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (unitBuilder.RequestedProductionCount(bot, mcvType) > 0)
 				return;
 
-			unitBuilder.RequestUnitProduction(bot, mcvType);
+			CPos selectedSite = default;
+			ExpansionClaim selectedClaim = default;
+			long requestId = 0;
+			if (ExpansionClaimOn && (!TrySelectExpansionRequest(out selectedSite, out selectedClaim)
+				|| !TryAllocateExpansionRequestId(out requestId)))
+				return;
 
-			// The claim is committed only when the request is on the builder's books; a request that did not land books nothing.
-			if (ExpansionClaimOn && ExpansionRequestPolicy.ShouldCommit(unitBuilder.RequestedProductionCount(bot, mcvType)))
-				CommitExpansionRequest(mcvType);
+			unitBuilder.RequestUnitProduction(bot, mcvType);
+			// The exact selected claim is committed only when the request lands; no second search after observer callbacks.
+			if (requestId != 0 && ExpansionRequestPolicy.ShouldCommit(unitBuilder.RequestedProductionCount(bot, mcvType)))
+				CommitExpansionRequest(mcvType, selectedSite, selectedClaim, requestId);
 #if CAMEO_DEV_LOGGING
 			if (YardRampOn)
 				Log.Write("debug", $"AI ({player.ClientIndex}): RM-03 ramp floor {rampFloor} vs target {preRampTarget} / cover {coverFloor}: "

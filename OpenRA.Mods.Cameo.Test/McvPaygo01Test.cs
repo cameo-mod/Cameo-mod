@@ -478,9 +478,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(teamExpand, Does.Contain("PublicExpansionAtlas().Where(s => LongMcvSiteAvailable(s.Center)"), "atlas reservations use the same range and active-lease boundary");
 			Assert.That(teamExpand, Does.Contain("if (!LongMcvCenterEligible(site) || ActiveMcvSiteReserved(site, mcv.ActorID))"), "saved team targets are revalidated against other MCV reservations before assignment");
 			Assert.That(teamExpand, Does.Contain("RevalidatePendingExpansionSites(registry);"));
-			Assert.That(teamExpand, Does.Contain("if (LongMcvSiteAvailable(oldSite))"), "pending claims that overlap an active MCV reservation are revalidated");
-			Assert.That(teamExpand, Does.Contain("registry.Claims.Remove((player, oldSite));"), "stale intents release their old site claim before rebind");
-			Assert.That(teamExpand, Does.Contain("if (replacements.Length == 0)\n\t\t\t\t\tcontinue;"), "when no long replacement exists, the intent waits without retaining the stale reservation");
+			Assert.That(teamExpand, Does.Contain("if (PendingReservationUsable(registry, pending))"), "pending claims require an exact live ownership witness");
+			Assert.That(teamExpand, Does.Contain("ReleasePendingClaim(registry, pending);"), "release only the request's own claim");
+			Assert.That(teamExpand, Does.Contain("registry.Claims.TryAdd((player, replacement)"), "never overwrite another claim when acquiring a replacement");
 			Assert.That(teamExpand, Does.Contain("expansionPending[i] = pending with { X = replacement.X, Y = replacement.Y };"), "the pending request is rebound only after a replacement is found");
 		}
 
