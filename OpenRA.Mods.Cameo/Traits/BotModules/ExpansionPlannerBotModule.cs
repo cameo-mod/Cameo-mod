@@ -663,7 +663,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 	public partial class ExpansionPlannerBotModule : ConditionalTrait<ExpansionPlannerBotModuleInfo>, IBotTick, IBotExpansionTargetProvider,
 		IBotMcvExpansionSiteProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
-		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction
+		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction, IBotBuildQueueObserver
 	{
 		public readonly struct FieldScore
 		{
@@ -1274,6 +1274,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		CPos? frontDefenceCell;
 		(object Owner, string Item)? frontDefenceClaim;
 		readonly ExpansionRefineryDefence expansionRefineryDefence = new();
+		readonly ExpansionDefenceClaim expansionDefenceClaim = new();
 		AblationLatch ablateExpansionRefineryDefence;
 		uint? expansionDefenceSelected;
 		(uint Id, CPos Cell, string Item)? expansionDefenceInFlight;
@@ -2335,15 +2336,48 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return true;
 
 			if (frontDefenceClaim is { } claim)
-				return ReferenceEquals(claim.Owner, owner);
+				return !expansionDefenceClaim.Active && ReferenceEquals(claim.Owner, owner);
 
-			frontDefenceClaim = (owner, item);
 			if (expansionDefenceSelected is uint refineryId && frontDefenceCell is CPos cell)
 			{
-				expansionRefineryDefence.Claimed(refineryId);
+				if (owner is not Actor actor || !expansionDefenceClaim.Begin(refineryId, actor.ActorID, item,
+					world.WorldTick, MatchingQueueItems(actor, item).Count))
+					return false;
 				expansionDefenceInFlight = (refineryId, cell, item);
 			}
+			frontDefenceClaim = (owner, item);
 			return true;
+		}
+
+		static List<object> MatchingQueueItems(Actor producer, string item) => producer == null
+			? new List<object>()
+			: producer.TraitsImplementing<ProductionQueue>().SelectMany(q => q.AllQueued())
+				.Where(i => i.Item == item).Cast<object>().ToList();
+
+		bool IBotBuildQueueObserver.ObserveQueue => expansionDefenceClaim.Active;
+		void IBotBuildQueueObserver.OnQueueTransition(in BotQueueTransition transition)
+		{
+			if (!expansionDefenceClaim.Active || transition.ProducerActorId != expansionDefenceClaim.ProducerId
+				|| transition.ItemId != expansionDefenceClaim.Item)
+				return;
+			var producer = world.GetActorById(transition.ProducerActorId);
+			var matches = MatchingQueueItems(producer, transition.ItemId);
+			if (transition.Kind == BotQueueTransitionKind.Queued)
+				expansionDefenceClaim.Queued(transition.ProducerActorId, transition.ItemId, transition.ItemReference, matches);
+			else if (transition.Kind == BotQueueTransitionKind.Placed || transition.Kind == BotQueueTransitionKind.Removed)
+			{
+				var id = expansionDefenceClaim.RefineryId;
+				var instance = transition.ItemReference;
+				var competing = matches.Any(i => !ReferenceEquals(i, instance));
+				var outcome = expansionDefenceClaim.Terminal(transition.ProducerActorId, transition.ItemId,
+					transition.ItemReference, transition.Kind == BotQueueTransitionKind.Placed, competing);
+				if (outcome is bool placed)
+				{
+					expansionRefineryDefence.Resolved(id, placed);
+					frontDefenceClaim = null;
+					expansionDefenceInFlight = null;
+				}
+			}
 		}
 
 		// CRAWL-SAFETY (S3): the escort request for the squad manager and the scout-interest cell for
@@ -3762,7 +3796,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					{
 						var docks = a.TraitsImplementing<DockHost>().Where(d => d.IsEnabledAndInWorld)
 							.Select(d => world.Map.CellContaining(d.DockPosition)).OrderBy(c => c.X).ThenBy(c => c.Y).ToArray();
-						if (docks.Length == 0)
+						if (docks.Length == 0 || a.TraitOrDefault<RefineryConstructionState>()?.IsIncomplete == true)
 							expansionRefineries.Add(new ExpansionRefineryDefence.Refinery(a.ActorID, a.Location, a.Location, false));
 						else
 							foreach (var dock in docks)
@@ -4589,7 +4623,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// CRAWL-SAFETY: the front-defence claim frees the moment its item leaves the claimant's
 			// queue — it landed (cover decides next plan) or was cancelled (the want re-admits).
-			if (frontDefenceClaim is { } claimedDefence
+			if (expansionDefenceClaim.Active && expansionDefenceClaim.Expire(world.WorldTick, Math.Max(1, Info.CrawlNoAdvanceParkTicks),
+				MatchingQueueItems(world.GetActorById(expansionDefenceClaim.ProducerId), expansionDefenceClaim.Item).Count != 0))
+			{
+				expansionRefineryDefence.Resolved(expansionDefenceClaim.RefineryId, false);
+				frontDefenceClaim = null;
+				expansionDefenceInFlight = null;
+			}
+			if (!expansionDefenceClaim.Active && frontDefenceClaim is { } claimedDefence
 				&& !(inflightByOwner.TryGetValue(claimedDefence.Owner, out var claimedItems) && claimedItems.Contains(claimedDefence.Item)))
 			{
 				frontDefenceClaim = null;

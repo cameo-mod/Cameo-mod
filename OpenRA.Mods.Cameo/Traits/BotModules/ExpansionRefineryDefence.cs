@@ -19,11 +19,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	internal sealed class ExpansionRefineryDefence
 	{
 		internal readonly record struct Refinery(uint Id, CPos Cell, CPos Approach, bool Operational);
-		sealed class Episode { public int Started = -1; public int Claims; }
+		sealed class Episode { public int Started = -1; public int Placements; public int Failures; }
 		readonly Dictionary<uint, Episode> episodes = new();
 		int cursor;
 		const int MaxChecksPerPlan = 8;
-		const int MaxClaimsPerRefinery = 2;
+		const int MaxPlacementsPerRefinery = 2;
+		const int MaxFailuresPerRefinery = 3;
 
 		internal (uint Id, CPos Cell)? Select(IReadOnlyList<Refinery> refineries, int now, int lifetime,
 			int coverRadius, int minCover, IReadOnlyList<(CPos Cell, int Value)> defences, Func<CPos, int> observedThreat)
@@ -50,7 +51,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var index = (start + i) % ordered.Length;
 				var r = ordered[index];
 				var e = episodes[r.Id];
-				if (!r.Operational || e.Started < 0 || now < e.Started || now - e.Started >= lifetime || e.Claims >= MaxClaimsPerRefinery)
+				if (!r.Operational || e.Started < 0 || now < e.Started || now - e.Started >= lifetime
+					|| e.Placements >= MaxPlacementsPerRefinery || e.Failures >= MaxFailuresPerRefinery)
 					continue;
 
 				if (Math.Max(observedThreat(r.Cell), observedThreat(r.Approach)) <= 0)
@@ -69,10 +71,71 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return null;
 		}
 
-		internal void Claimed(uint id)
+		internal void Resolved(uint id, bool placed)
 		{
-			if (episodes.TryGetValue(id, out var e) && e.Claims < MaxClaimsPerRefinery)
-				e.Claims++;
+			if (!episodes.TryGetValue(id, out var e))
+				return;
+			if (placed)
+				e.Placements = Math.Min(MaxPlacementsPerRefinery, e.Placements + 1);
+			else
+				e.Failures = Math.Min(MaxFailuresPerRefinery, e.Failures + 1);
+		}
+	}
+
+	// Binds only a uniquely new queue instance; ambiguity is never credited as placement.
+	internal sealed class ExpansionDefenceClaim
+	{
+		internal uint RefineryId { get; private set; }
+		internal uint ProducerId { get; private set; }
+		internal string Item { get; private set; }
+		internal int Started { get; private set; }
+		internal bool Active => Item != null;
+		object bound;
+		bool ambiguous;
+
+		internal bool Begin(uint refinery, uint producer, string item, int tick, int sameNameBefore)
+		{
+			if (Active || sameNameBefore != 0)
+				return false;
+			RefineryId = refinery;
+			ProducerId = producer;
+			Item = item;
+			Started = tick;
+			bound = null;
+			ambiguous = false;
+			return true;
+		}
+
+		internal void Queued(uint producer, string item, object instance, IReadOnlyList<object> matches)
+		{
+			if (!Active || producer != ProducerId || item != Item || instance == null)
+				return;
+			if (bound != null && !ReferenceEquals(bound, instance))
+				ambiguous = true;
+			else if (matches.Count == 1 && ReferenceEquals(matches[0], instance))
+				bound = instance;
+			else
+				ambiguous = true;
+		}
+
+		internal bool? Terminal(uint producer, string item, object instance, bool placed, bool competing)
+		{
+			if (!Active || producer != ProducerId || item != Item || bound == null || !ReferenceEquals(bound, instance))
+				return null;
+			var success = placed && !ambiguous && !competing;
+			Item = null;
+			bound = null;
+			return success;
+		}
+
+		internal bool Expire(int now, int limit, bool sameNameStillQueued)
+		{
+			// An unknown or bound item may still be ours; never admit a second while it is queued.
+			if (!Active || sameNameStillQueued || limit <= 0 || now < Started || now - Started < limit)
+				return false;
+			Item = null;
+			bound = null;
+			return true;
 		}
 	}
 }

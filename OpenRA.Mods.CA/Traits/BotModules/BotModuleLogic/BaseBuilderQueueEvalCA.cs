@@ -1922,10 +1922,12 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly bool PlayerActive;
 		public readonly bool? ProducerLive;
 		public readonly BotQueueCancellationClass CancellationClass;
+		// Local identity for an observer that must bind an admission to the same queue item.
+		public readonly object ItemReference;
 
 		public BotQueueTransition(int tick, string itemId, string queue, BuildingType category, uint producerActorId,
 			uint episodeId, BotQueueTransitionKind kind, BotQueueTransitionReason reason, bool playerActive, bool? producerLive,
-			BotQueueCancellationClass cancellationClass)
+			BotQueueCancellationClass cancellationClass, object itemReference = null)
 		{
 			Tick = tick;
 			ItemId = itemId;
@@ -1938,11 +1940,13 @@ namespace OpenRA.Mods.CA.Traits
 			PlayerActive = playerActive;
 			ProducerLive = producerLive;
 			CancellationClass = cancellationClass;
+			ItemReference = itemReference;
 		}
 	}
 
 	public interface IBotBuildQueueObserver
 	{
+		bool ObserveQueue => true;
 		void OnQueueTransition(in BotQueueTransition transition);
 	}
 

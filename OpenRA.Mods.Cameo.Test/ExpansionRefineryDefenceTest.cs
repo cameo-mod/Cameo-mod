@@ -9,9 +9,12 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using OpenRA.Mods.Cameo.Traits;
 using OpenRA.Mods.Cameo.Traits.BotModules;
+using OpenRA.Traits;
 using Refinery = OpenRA.Mods.Cameo.Traits.BotModules.ExpansionRefineryDefence.Refinery;
 
 namespace OpenRA.Mods.Cameo.Test
@@ -21,6 +24,20 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		static readonly (CPos Cell, int Value)[] Empty = Array.Empty<(CPos, int)>();
 		static Refinery R(uint id, bool operational = true) => new(id, new CPos((int)id * 20, 10), new CPos((int)id * 20 + 1, 10), operational);
+
+		[Test]
+		public void ConstructionConditionDefersTheOperationalWindow()
+		{
+			var state = new RefineryConstructionState(new RefineryConstructionStateInfo());
+			var observer = ((IObservesVariables)state).GetVariableObservers().Single();
+			observer.Notifier(null, new Dictionary<string, int> { ["build-incomplete"] = 1 });
+			Assert.That(state.IsIncomplete, Is.True);
+			var planner = new ExpansionRefineryDefence();
+			Assert.That(planner.Select(new[] { R(1, !state.IsIncomplete) }, 100, 3000, 10, 600, Empty, _ => 1), Is.Null);
+			observer.Notifier(null, new Dictionary<string, int> { ["build-incomplete"] = 0 });
+			Assert.That(state.IsIncomplete, Is.False);
+			Assert.That(planner.Select(new[] { R(1, !state.IsIncomplete) }, 101, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
+		}
 
 		[Test]
 		public void OnlyOperationalUncoveredObservedThreatRequestsTheDock()
@@ -41,9 +58,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var state = new ExpansionRefineryDefence();
 			var r = R(1);
 			Assert.That(state.Select(new[] { r }, 100, 3000, 10, 600, Empty, _ => 1)?.Id, Is.EqualTo(1));
-			state.Claimed(1);
+			state.Resolved(1, true);
 			Assert.That(state.Select(new[] { r }, 101, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
-			state.Claimed(1);
+			state.Resolved(1, true);
 			Assert.That(state.Select(new[] { r }, 102, 3000, 10, 600, Empty, _ => 1), Is.Null);
 			var next = R(2);
 			Assert.That(state.Select(new[] { r, next }, 103, 3000, 10, 600, Empty, _ => 1)?.Id, Is.EqualTo(2));
@@ -68,9 +85,61 @@ namespace OpenRA.Mods.Cameo.Test
 			var docks = new[] { second, first };
 			Assert.That(state.Select(docks, 100, 3000, 10, 600, Empty, c => c == second.Approach ? 1 : 0)?.Cell,
 				Is.EqualTo(second.Approach));
-			state.Claimed(1);
-			state.Claimed(1);
+			state.Resolved(1, true);
+			state.Resolved(1, true);
 			Assert.That(state.Select(docks, 101, 3000, 10, 600, Empty, _ => 1), Is.Null);
+		}
+
+		[Test]
+		public void CanceledThenPlacedAndRepeatedFailuresHaveSeparateBudgets()
+		{
+			var state = new ExpansionRefineryDefence();
+			var r = R(1);
+			Assert.That(state.Select(new[] { r }, 100, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
+			state.Resolved(1, false);
+			Assert.That(state.Select(new[] { r }, 101, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
+			state.Resolved(1, true);
+			Assert.That(state.Select(new[] { r }, 102, 3000, 10, 600, Empty, _ => 1), Is.Not.Null);
+			state.Resolved(1, false);
+			state.Resolved(1, false);
+			Assert.That(state.Select(new[] { r }, 103, 3000, 10, 600, Empty, _ => 1), Is.Null);
+		}
+
+		[Test]
+		public void ClaimBindsUniqueInstanceAndKeepsOneInFlightUntilTerminal()
+		{
+			var claim = new ExpansionDefenceClaim();
+			var instance = new object();
+			Assert.That(claim.Begin(1, 2, "def", 100, 1), Is.False);
+			Assert.That(claim.Begin(1, 2, "def", 100, 0), Is.True);
+			Assert.That(claim.Begin(1, 2, "def", 100, 0), Is.False);
+			claim.Queued(2, "def", instance, new[] { instance });
+			Assert.That(claim.Terminal(2, "def", new object(), true, false), Is.Null);
+			Assert.That(claim.Active, Is.True);
+			Assert.That(claim.Terminal(2, "def", instance, false, false), Is.False);
+			Assert.That(claim.Begin(1, 2, "def", 101, 0), Is.True);
+			var replacement = new object();
+			claim.Queued(2, "def", replacement, new[] { replacement });
+			Assert.That(claim.Terminal(2, "def", replacement, true, false), Is.True);
+		}
+
+		[Test]
+		public void AmbiguousOrLostQueueInstanceNeverCreditsPlacement()
+		{
+			var claim = new ExpansionDefenceClaim();
+			var first = new object();
+			var second = new object();
+			Assert.That(claim.Begin(1, 2, "def", 100, 0), Is.True);
+			claim.Queued(2, "def", first, new[] { first, second });
+			Assert.That(claim.Terminal(2, "def", first, true, false), Is.Null);
+			Assert.That(claim.Expire(109, 10, false), Is.False);
+			Assert.That(claim.Expire(110, 10, true), Is.False);
+			Assert.That(claim.Begin(1, 2, "def", 110, 0), Is.False);
+			Assert.That(claim.Expire(110, 10, false), Is.True);
+			Assert.That(claim.Begin(1, 2, "def", 111, 0), Is.True);
+			claim.Queued(2, "def", first, new[] { first });
+			claim.Queued(2, "def", second, new[] { first, second });
+			Assert.That(claim.Terminal(2, "def", first, true, true), Is.False);
 		}
 
 		[Test]
