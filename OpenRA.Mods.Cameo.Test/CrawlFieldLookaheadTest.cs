@@ -102,15 +102,15 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var publishedIntent = true;
 			var hasTarget = true;
-			var targetEligible = CrawlFieldLookahead.Eligible(hops: 2, inShortRange: false, reservedByMcv: false);
+			var targetEligible = CrawlFieldLookahead.Eligible(hops: 2, inShortRange: true, reservedByMcv: false);
 			Assert.That(ExpansionPlannerBotModule.CrawlClaimAdmissionPolicy.Allows(publishedIntent, true, hasTarget, targetEligible), Is.True);
 
 			// A teammate's live request claim arrives after UpdateCrawlWant published the intent but before queue admission.
-			targetEligible = CrawlFieldLookahead.Eligible(hops: 2, inShortRange: false, reservedByMcv: true);
+			targetEligible = CrawlFieldLookahead.Eligible(hops: 2, inShortRange: true, reservedByMcv: true);
 			Assert.That(ExpansionPlannerBotModule.CrawlClaimAdmissionPolicy.Allows(publishedIntent, true, hasTarget, targetEligible), Is.False);
 
 			// Expiry/release removes the reservation and permits the same still-current intent to proceed.
-			targetEligible = CrawlFieldLookahead.Eligible(hops: 2, inShortRange: false, reservedByMcv: false);
+			targetEligible = CrawlFieldLookahead.Eligible(hops: 2, inShortRange: true, reservedByMcv: false);
 			Assert.That(ExpansionPlannerBotModule.CrawlClaimAdmissionPolicy.Allows(publishedIntent, true, hasTarget, targetEligible), Is.True);
 			Assert.That(ExpansionPlannerBotModule.CrawlClaimAdmissionPolicy.Allows(publishedIntent, false, hasTarget, false), Is.True,
 				"lookahead switch-off preserves legacy admission behavior");
