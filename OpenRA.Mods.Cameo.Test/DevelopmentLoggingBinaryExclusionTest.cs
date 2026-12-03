@@ -10,9 +10,25 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class DevelopmentLoggingBinaryExclusionTest
 	{
+		static readonly string[] FlightRecorderTypes =
+		{
+			"OpenRA.Mods.Cameo.Traits.FlightRecorderCore",
+			"OpenRA.Mods.Cameo.Traits.FlightRecorderPilot",
+			"OpenRA.Mods.Cameo.Traits.FlightIncidents",
+			"OpenRA.Mods.Cameo.Traits.FlightRecord",
+			"OpenRA.Mods.Cameo.Traits.FlightProducerReceipt",
+			"OpenRA.Mods.Cameo.Traits.FlightKind",
+			"OpenRA.Mods.Cameo.Traits.FlightResult",
+			"OpenRA.Mods.Cameo.Traits.AiLogStreamReceipt",
+			"OpenRA.Mods.Cameo.Traits.AiLogStreamSnapshot",
+			"OpenRA.Mods.CA.Traits.IFlightRecorderSink",
+			"OpenRA.Mods.CA.Traits.FlightExpansionObservation",
+		};
+
 		static bool ExcludesDev(string[] assemblyReferences, string[] typeNames) =>
 			!assemblyReferences.Any(n => n == "OpenRA.Mods.Cameo.Dev") &&
 			!typeNames.Any(n => n.StartsWith("OpenRA.Mods.Cameo.Dev.", StringComparison.Ordinal) ||
+				FlightRecorderTypes.Any(t => n == t || n.StartsWith(t + "+", StringComparison.Ordinal)) ||
 				n == "OpenRA.Mods.Cameo.Traits.AiLogFileAppender" ||
 				n == "OpenRA.Mods.Cameo.Traits.AiLogWriteQueue" ||
 				n == "OpenRA.Mods.Cameo.Traits.AiLogWriteRequest" ||
@@ -32,6 +48,17 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(ExcludesDev(references, types), Is.True, assembly.FullName);
 				Assert.That(ExcludesDev(references.Append("OpenRA.Mods.Cameo.Dev").ToArray(), types), Is.False,
 					"a DEV-reference mutant must be rejected");
+			}
+		}
+
+		[Test]
+		public void RecorderTypeMutantsAreRejected()
+		{
+			foreach (var name in FlightRecorderTypes)
+			{
+				Assert.That(ExcludesDev(Array.Empty<string>(), new[] { name }), Is.False, name);
+				Assert.That(ExcludesDev(Array.Empty<string>(), new[] { name + "+Nested" }), Is.False, name);
+				Assert.That(ExcludesDev(Array.Empty<string>(), new[] { name + "Unrelated" }), Is.True, name);
 			}
 		}
 

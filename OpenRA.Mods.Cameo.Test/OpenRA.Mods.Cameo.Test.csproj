@@ -18,6 +18,7 @@
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiJsonlRowRules.cs" Link="Dev/AiJsonlRowRules.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiLogFileAppender.cs" Link="Dev/AiLogFileAppender.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs" Link="Dev/AiLogWriteQueue.cs" />
+    <Compile Include="../OpenRA.Mods.Cameo.Dev/AiLogStreamReceipt.cs" Link="Dev/AiLogStreamReceipt.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/InsuranceRowBudget.cs" Link="Dev/InsuranceRowBudget.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/DevCashBonus.cs" Link="Dev/DevCashBonus.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/LearnAllTrainer.cs" Link="Dev/LearnAllTrainer.cs" />

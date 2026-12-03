@@ -32,8 +32,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// FinalRecord: the writer's GameOver/Disposing (or end-of-game) record. It is exempt from the text budget.
 		public readonly bool FinalRecord;
+		public readonly AiLogStreamReceipt Receipt;
 
-		public AiLogWriteRequest(string filePath, string mutexName, string text, int tick, string writer = "unknown", bool finalRecord = false)
+		public AiLogWriteRequest(string filePath, string mutexName, string text, int tick, string writer = "unknown", bool finalRecord = false, AiLogStreamReceipt receipt = null)
 		{
 			FilePath = filePath;
 			MutexName = mutexName;
@@ -41,6 +42,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			Tick = tick;
 			Writer = writer;
 			FinalRecord = finalRecord;
+			Receipt = receipt;
 		}
 	}
 
@@ -125,18 +127,27 @@ namespace OpenRA.Mods.Cameo.Traits
 		public bool TryEnqueue(AiLogWriteRequest request)
 		{
 			var chars = request.Text.Length;
+			// A tracker is single-producer, and may be sealed only after the
+			// last submission returns. Reserve before publication to the worker.
+			if (request.Receipt != null && !request.Receipt.TryBegin(chars))
+				return Refuse(request, "receipt-sealed");
 			if (Interlocked.Add(ref pendingChars, chars) > maxPendingChars && !request.FinalRecord)
 			{
 				Interlocked.Add(ref pendingChars, -chars);
+				request.Receipt?.Refused(chars);
 				return Refuse(request, "budget");
 			}
 
 			Interlocked.Increment(ref pending);
 			if (queue.TryAdd(request))
+			{
+				request.Receipt?.Accepted(chars);
 				return true;
+			}
 
 			Interlocked.Decrement(ref pending);
 			Interlocked.Add(ref pendingChars, -chars);
+			request.Receipt?.Refused(chars);
 			return Refuse(request, queue.IsAddingCompleted ? "closed" : "full");
 		}
 
@@ -203,9 +214,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			foreach (var request in queue.GetConsumingEnumerable())
 			{
+				var written = false;
 				try
 				{
-					Write(request);
+					written = Write(request);
 				}
 				catch (Exception e)
 				{
@@ -215,13 +227,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				}
 				finally
 				{
+					request.Receipt?.Finished(request.Text.Length, written);
 					Interlocked.Add(ref pendingChars, -request.Text.Length);
 					Interlocked.Decrement(ref pending);
 				}
 			}
 		}
 
-		void Write(AiLogWriteRequest request)
+		bool Write(AiLogWriteRequest request)
 		{
 			var result = AiLogAppendResult.Failed;
 			for (var attempt = 1; attempt <= MaxAttempts; attempt++)
@@ -243,6 +256,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				log?.Invoke("[LOG-IO-FAIL] file=" + Path.GetFileName(request.FilePath) + " tick=" + request.Tick
 					+ " result=" + result);
 			}
+
+			return result == AiLogAppendResult.Appended;
 		}
 
 		static string StallLine(AiLogWriteRequest r, AiLogWriteTiming t)

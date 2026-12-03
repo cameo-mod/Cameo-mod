@@ -25,15 +25,17 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly string filePath;
 		readonly string mutexName;
 		readonly string writer;
+		readonly AiLogStreamReceipt receipt;
 
 		public bool IsTerminal { get; private set; }
 
 		// PERF-SPK-01: the path this appender writes, so the writer can assert it matches the file it created exclusively.
 		internal string FilePath => filePath;
 
-		public AiLogFileAppender(string fileName, string writer)
+		public AiLogFileAppender(string fileName, string writer, AiLogStreamReceipt receipt = null)
 		{
 			this.writer = writer;
+			this.receipt = receipt;
 			filePath = Path.Combine(Platform.SupportDir, "Logs", fileName);
 			var canonicalPath = Path.GetFullPath(filePath);
 			if (OperatingSystem.IsWindows())
@@ -49,7 +51,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			// No tick-based retry any more: the worker owns retry and backoff.
 			nextAttemptTick = worldTick;
 			IsTerminal = true;
-			var request = new AiLogWriteRequest(filePath, mutexName, text, worldTick, writer, finalRecord);
+			var request = new AiLogWriteRequest(filePath, mutexName, text, worldTick, writer, finalRecord, receipt);
 			return AiLogWriteQueue.Shared.TryEnqueue(request) ? AiLogAppendResult.Appended : AiLogAppendResult.Failed;
 		}
 	}

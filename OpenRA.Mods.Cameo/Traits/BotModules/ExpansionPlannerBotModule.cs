@@ -1394,6 +1394,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					itinerary = CrawlFieldLookahead.Replan(crawlCandidates.Where(f => f.Index != reached).ToArray(),
 						crawlItinerary, Info.ReachCells, Info.LinkStepCells);
 #if CAMEO_DEV_LOGGING
+					var flight = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight;
+					if (flight?.FlightEnabled == true)
+						flight.FlightRefineryWaitPark(Array.IndexOf(world.Players, player), tick, reached);
 					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-REFINERY-WAIT parked field {reached} at tick {tick}");
 #endif
 				}
@@ -4309,6 +4312,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var previous = Target?.Index;
 			crawlOwnCells = buildingCells;
 			Target = ChooseTarget(scores);
+#if CAMEO_DEV_LOGGING
+			var flight = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight;
+			if (flight?.FlightEnabled == true)
+				flight.FlightExpansion(Array.IndexOf(world.Players, player), world.WorldTick,
+					new FlightExpansionObservation(Target?.Index ?? -1, scores.Count, Target?.Hops ?? -1,
+						crawlItinerary.Length > 0 ? crawlItinerary[0] : -1,
+						crawlItinerary.Length > 1 ? crawlItinerary[1] : -1,
+						crawlItinerary.Length > 2 ? crawlItinerary[2] : -1, crawlCommitIndex, previous ?? -1));
+#endif
 			if (Target == null)
 				Idle($"no free field ({fieldIndexCount} map indices, {initialCells.Count} with resources, {owned} already ours)");
 			else

@@ -11,6 +11,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
+using OpenRA.Graphics;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.CA.Traits.BotModules;
 using OpenRA.Mods.Cameo.Traits;
@@ -19,13 +21,114 @@ using OpenRA.Traits;
 namespace OpenRA.Mods.Cameo.Dev
 {
 	/// <summary>The development-only endpoint installed behind the resident hub.</summary>
-	public sealed class CameoDevLogSink : ICameoLogSink
+	public sealed class CameoDevLogSink : ICameoLogSink, IFlightRecorderSink
 	{
 		readonly Actor worldActor;
 		readonly Dictionary<int, BotPassiveDiagnosticWriter> passive = new();
 		readonly ContextLogWriter context = new();
 		public CameoDevLogSink(Actor worldActor) { this.worldActor = worldActor; }
 		public bool Enabled => true;
+		FlightRecorderPilot flight;
+		AiLogStreamReceipt flightReceipt, incidentReceipt;
+		AiLogFileAppender terminalAppender;
+		string flightGameUid, flightRunId, flightSessionId;
+		bool flightEnded;
+
+		// Exclusive reservation at world load only. Never truncate existing evidence.
+		static AiLogFileAppender OpenFlightFile(string name, string writer, AiLogStreamReceipt receipt = null)
+		{
+			var appender = new AiLogFileAppender(name, writer, receipt);
+			Directory.CreateDirectory(Path.GetDirectoryName(appender.FilePath));
+			using (new FileStream(appender.FilePath, FileMode.CreateNew, FileAccess.Write, FileShare.Read)) { }
+			return appender;
+		}
+		public bool FlightEnabled => flight?.Enabled == true;
+		public void FlightExpansion(int playerIndex, int tick, FlightExpansionObservation observation) =>
+			flight?.Expansion(playerIndex, tick, observation);
+		public void FlightExpansionService(int playerIndex, int tick) => flight?.Service(playerIndex, tick);
+		public void FlightRefineryWaitPark(int playerIndex, int tick, int field) => flight?.Park(playerIndex, tick, field);
+
+		internal void StartFlight(World world)
+		{
+			var profile = CameoDevArgs.Value("Cameo.FlightRecorder");
+			if (flight != null || (profile != "Pilot" && profile != "PilotIncidents")
+				|| world.Type != WorldType.Regular || world.IsReplay || world.IsLoadingGameSave || !Game.IsHost)
+				return;
+
+			var requested = CameoDevArgs.Value("Cameo.FlightRunId");
+			var uid = world.LobbyInfo?.GlobalSettings.GameUid;
+			if (!Guid.TryParseExact(requested, "N", out var run) || run == Guid.Empty || string.IsNullOrEmpty(uid) || uid.Length > 128)
+				return;
+
+			try
+			{
+				var session = Guid.NewGuid().ToString("N");
+				flightGameUid = uid;
+				flightRunId = run.ToString("N");
+				flightSessionId = session;
+				var suffix = flightRunId + "-" + session + ".jsonl";
+				flightReceipt = new AiLogStreamReceipt();
+				var appender = OpenFlightFile("cameo-flight-" + suffix, "flight-pilot", flightReceipt);
+				terminalAppender = OpenFlightFile("cameo-flight-writer-" + suffix, "flight-writer");
+				Func<string, int, bool> incidentAppend = null;
+				if (profile == "PilotIncidents")
+				{
+					incidentReceipt = new AiLogStreamReceipt();
+					var incidentAppender = OpenFlightFile("cameo-flight-incidents-" + suffix, "flight-incidents", incidentReceipt);
+					incidentAppend = (text, tick) => incidentAppender.TryAppend(text, tick, out _) == AiLogAppendResult.Appended;
+				}
+
+				flight = new FlightRecorderPilot(uid, run.ToString("N"), session,
+					(text, tick) => appender.TryAppend(text, tick, out _) == AiLogAppendResult.Appended, world.WorldTick, incidentAppend);
+				if (!flight.Enabled)
+					Log.Write("debug", "Flight recorder requested but header admission failed.");
+			}
+			catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+			{
+				Log.Write("debug", "Flight recorder unavailable: " + e.GetType().Name);
+			}
+		}
+
+		internal void DrainFlight(int tick)
+		{
+			if (FlightEnabled)
+				flight.Drain(tick);
+		}
+
+		internal void EndFlight(int tick, string end)
+		{
+			if (flight == null || flightEnded)
+				return;
+
+			flightEnded = true;
+			flight.Complete(tick, end);
+			flightReceipt.Seal();
+			incidentReceipt?.Seal();
+
+			// Existing bounded game-over drain, once. Never wait on disposal.
+			// A later writer may still fail; only these stream snapshots count.
+			if (end == "game_over")
+				AiLogWriteQueue.Shared.FlushForGameEnd(AiLogWriteQueue.GameEndFlushTimeout, out _);
+
+			var baselineSettled = flightReceipt.TryGetSettled(out var baseline);
+			AiLogStreamSnapshot incident = default;
+			var incidentSettled = incidentReceipt == null || incidentReceipt.TryGetSettled(out incident);
+			var complete = end == "game_over" && baselineSettled && baseline.Clean &&
+				incidentSettled && (incidentReceipt == null || incident.Clean);
+			var line = JsonSerializer.Serialize(new
+			{
+				schema = "cameo-flight-writer-v1", game_uid = flightGameUid,
+				run_id = flightRunId, session_id = flightSessionId, terminal_tick = tick, end,
+				status = complete ? "sink_complete" : "incomplete",
+				baseline = baselineSettled ? (AiLogStreamSnapshot?)baseline : null,
+				incidents = incidentReceipt != null && incidentSettled ? (AiLogStreamSnapshot?)incident : null,
+				incidents_requested = incidentReceipt != null, durable = false,
+				diagnostic_only = true, learning_eligible = false
+			}) + "\n";
+			// This receipt itself is only enqueued: external readback is mandatory.
+			if (terminalAppender.TryAppend(line, tick, out _, finalRecord: true) != AiLogAppendResult.Appended)
+				Log.Write("debug", "Flight writer terminal receipt refused.");
+		}
 		public void InsurancePayout(int playerIndex, int tick, string reason, int requested, long before, long after) =>
 			worldActor.TraitOrDefault<InsuranceTelemetryDev>()?.Record(playerIndex, tick, reason, requested, before, after);
 		public void EngagementLine(string line) => worldActor.TraitOrDefault<AiEngagementLogWriterDev>()?.Append(line);
@@ -104,11 +207,19 @@ namespace OpenRA.Mods.Cameo.Dev
 		public override object Create(ActorInitializer init) => new CameoDevLogSinkInstaller();
 	}
 
-	public sealed class CameoDevLogSinkInstaller : INotifyCreated
+	public sealed class CameoDevLogSinkInstaller : INotifyCreated, IWorldLoaded, ITick, IGameOver, INotifyActorDisposing
 	{
+		CameoDevLogSink sink;
+
 		void INotifyCreated.Created(Actor self)
 		{
-			self.Trait<CameoLogHub>().Install(new CameoDevLogSink(self));
+			sink = new CameoDevLogSink(self);
+			self.Trait<CameoLogHub>().Install(sink);
 		}
+
+		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer) => sink.StartFlight(world);
+		void ITick.Tick(Actor self) => sink.DrainFlight(self.World.WorldTick);
+		void IGameOver.GameOver(World world) => sink.EndFlight(world.WorldTick, "game_over");
+		void INotifyActorDisposing.Disposing(Actor self) => sink.EndFlight(self.World.WorldTick, "disposed");
 	}
 }

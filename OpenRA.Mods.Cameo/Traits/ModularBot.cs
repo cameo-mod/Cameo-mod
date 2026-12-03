@@ -594,6 +594,9 @@ namespace OpenRA.Mods.Cameo.Traits
 						var started = Stopwatch.GetTimestamp();
 						t.BotTick(this);
 						RecordModuleCall(t, Stopwatch.GetTimestamp() - started, gcStart);
+						if (t is BotModules.ExpansionPlannerBotModule &&
+							world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight is { FlightEnabled: true } flight)
+							flight.FlightExpansionService(Array.IndexOf(world.Players, player), world.WorldTick);
 					}
 #else
 					for (var i = 0; i < calls; i++)
