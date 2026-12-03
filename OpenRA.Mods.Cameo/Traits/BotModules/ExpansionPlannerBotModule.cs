@@ -1312,7 +1312,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool CrawlDestinationReserved(CPos center) =>
 			TakenByMcvSite(center, mcvLeases.Centers(), Info.ClaimRadiusCells)
-			|| TakenByMcvSite(center, expansionMcvSites.Values, Info.ClaimRadiusCells);
+			|| TakenByMcvSite(center, expansionMcvSites.Values, Info.ClaimRadiusCells)
+			|| (CrawlFieldLookaheadOn && TakenByMcvSite(center, LiveExpansionClaimCenters(), Info.ClaimRadiusCells));
+
+		// This read is deliberately independent of McvReservationCenters/ActiveMcvReservationCenters and crawl target selection.
+		// It catches saved own/allied claims before an MCV actor or lease exists, without treating recovery hints as reservations.
+		CPos[] LiveExpansionClaimCenters()
+		{
+			if (!ExpansionClaimOn)
+				return Array.Empty<CPos>();
+
+			var now = world.WorldTick;
+			var centers = new List<CPos>();
+			foreach (var (key, claim) in ExpansionClaims.Claims)
+			{
+				var ownerIsSelfOrAlly = key.Owner == player || key.Owner.IsAlliedWith(player);
+				var actorLive = false;
+				if (claim.ActorId is uint actorId)
+				{
+					var actor = world.GetActorById(actorId);
+					actorLive = actor != null && !actor.IsDead && actor.IsInWorld && actor.Owner == key.Owner;
+				}
+
+				if (ExpansionClaimReservationPolicy.ShouldReserve(ownerIsSelfOrAlly, claim.Player == key.Owner,
+						claim.ActorId.HasValue, actorLive, claim.Expires, now))
+					centers.Add(key.Site);
+			}
+
+			return centers.Distinct().ToArray();
+		}
 
 		bool IsShortCrawlField(CPos center, IReadOnlyList<CPos> yards) =>
 			!CrawlBeyondCap(center, yards, CrawlFieldLookahead.ShortRange(

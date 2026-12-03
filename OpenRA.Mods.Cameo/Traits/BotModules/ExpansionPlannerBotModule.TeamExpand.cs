@@ -208,6 +208,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				siteLegal && claimAvailable && noConflictingAllyClaim;
 		}
 
+		internal static class ExpansionClaimReservationPolicy
+		{
+			// Actor-bound claims are live while their holder remains; request/unbound claims reserve only until expiry.
+			public static bool ShouldReserve(bool ownerIsSelfOrAlly, bool claimantMatchesOwner, bool actorBound,
+				bool actorLive, int expires, int now) =>
+				ownerIsSelfOrAlly && claimantMatchesOwner && (actorBound ? actorLive : expires > now);
+		}
+
 		bool ExpansionRequestLive(IBot bot, string type) =>
 			unitBuilders.Any(b => b.RequestedProductionCount(bot, type) > 0);
 
