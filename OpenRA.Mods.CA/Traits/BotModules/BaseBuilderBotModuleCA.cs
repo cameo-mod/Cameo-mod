@@ -1483,12 +1483,15 @@ namespace OpenRA.Mods.CA.Traits
 				if (transform == null || !world.Map.Rules.Actors.TryGetValue(transform.Info.IntoActor, out var yard))
 					return new[] { loc };
 
-				info = yard;
-				loc += transform.Info.Offset;
+				return ProjectedYardTiles(yard.TraitInfoOrDefault<BuildingInfo>(), loc, transform.Info.Offset);
 			}
 
-			var bi = info?.TraitInfoOrDefault<BuildingInfo>();
-			return bi != null ? bi.Tiles(loc).ToList() : (IReadOnlyCollection<CPos>)new[] { loc };
+			return ProjectedYardTiles(info.TraitInfoOrDefault<BuildingInfo>(), loc);
+		}
+
+		internal static IReadOnlyCollection<CPos> ProjectedYardTiles(BuildingInfo building, CPos moveCell, CVec offset = default)
+		{
+			return building != null ? building.Tiles(moveCell + offset).ToList() : (IReadOnlyCollection<CPos>)new[] { moveCell };
 		}
 
 		// ECON-A: projected income — the sliding window over Earned (deliveries only; integers).

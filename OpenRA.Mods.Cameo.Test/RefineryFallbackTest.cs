@@ -17,6 +17,7 @@ using NUnit.Framework;
 using OpenRA.Mods.CA;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Traits.BotModules;
+using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -1180,6 +1181,23 @@ namespace OpenRA.Mods.Cameo.Test
 				BaseBuilderQueueEvalCA.DemandCancelVerdict(1, 0, PlacementCancelVerdict.RequireCertificate, true),
 				Is.EqualTo(DemandCancelDisposition.AmbiguousHold),
 				"the only entry on a disabled queue is unreachable by the order");
+		}
+
+		[Test]
+		public void ProspectiveYardTilesUseTheMobileTransformOffsetAndPreserveRelocation()
+		{
+			var yard = FieldLoader.Load<BuildingInfo>(new MiniYaml("", [
+				new MiniYamlNode("Dimensions", "2,2"),
+				new MiniYamlNode("Footprint", "xx x_")
+			]));
+			var moveCell = new CPos(12, 8);
+			var unshifted = new[] { new CPos(12, 8), new CPos(13, 8), new CPos(12, 9) };
+
+			Assert.That(BaseBuilderBotModuleCA.ProjectedYardTiles(yard, moveCell, new CVec(-1, -1)),
+				Is.EquivalentTo(new[] { new CPos(11, 7), new CPos(12, 7), new CPos(11, 8) }));
+			Assert.That(BaseBuilderBotModuleCA.ProjectedYardTiles(yard, moveCell, CVec.Zero), Is.EquivalentTo(unshifted));
+			Assert.That(BaseBuilderBotModuleCA.ProjectedYardTiles(yard, moveCell), Is.EquivalentTo(unshifted));
+			Assert.That(BaseBuilderBotModuleCA.ProjectedYardTiles(null, moveCell, new CVec(-1, -1)), Is.EqualTo(new[] { moveCell }));
 		}
 
 		[Test]
