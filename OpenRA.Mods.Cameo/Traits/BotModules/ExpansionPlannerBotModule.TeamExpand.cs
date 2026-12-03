@@ -600,8 +600,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		List<MiniYamlNode> IGameSaveTraitData.IssueTraitData(Actor self)
 		{
 			// Any of the three switches keeps estimator state, so any of them saves it (the forecast window must not be lost when claims are off).
+			var crawlSave = SaveCrawlLookahead();
+			var nodes = new List<MiniYamlNode>();
+			if (crawlSave != null)
+				nodes.Add(new MiniYamlNode(CrawlLookaheadSaveKey, crawlSave));
+
 			if (!ExpansionAtlasOn)
-				return null;
+				return nodes.Count == 0 ? null : nodes;
 
 			var registry = ExpansionClaims;
 			var claims = registry.Claims.Where(kv => kv.Key.Owner == player)
@@ -615,14 +620,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var state = new SavedExpansion(ExpansionSaveVersion, registry.Epoch, claims, mcvs, SaveCells(expansionBidSites),
 				bid.Deadline, bid.Limit, expansionPending.ToArray(), expansionForecastTick, expansionDeadline, expansionPreviousStock,
 				SaveCells(expansionObservedCells.OrderBy(c => c.X).ThenBy(c => c.Y)), nextExpansionRequestId, recoveryHints);
-			return [new MiniYamlNode(ExpansionSaveKey, ExpansionSave.Encode(state))];
+			nodes.Add(new MiniYamlNode(ExpansionSaveKey, ExpansionSave.Encode(state)));
+			return nodes;
 		}
 
 		static SavedCell[] SaveCells(IEnumerable<CPos> cells) => cells.Select(c => new SavedCell(c.X, c.Y)).ToArray();
 
 		void IGameSaveTraitData.ResolveTraitData(Actor self, MiniYaml data)
 		{
-			if (world.IsReplay || !ExpansionAtlasOn || data.NodeWithKeyOrDefault(ExpansionSaveKey) is not MiniYamlNode node)
+			if (world.IsReplay)
+				return;
+
+			if (CrawlFieldLookaheadOn && data.NodeWithKeyOrDefault(CrawlLookaheadSaveKey) is MiniYamlNode crawlNode)
+				pendingCrawlLookaheadSave = CrawlLookaheadSave.Decode(crawlNode.Value.Value);
+
+			if (!ExpansionAtlasOn || data.NodeWithKeyOrDefault(ExpansionSaveKey) is not MiniYamlNode node)
 				return;
 
 			// A damaged or other-version text restores nothing: the planner starts clean and re-claims.

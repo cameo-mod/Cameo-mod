@@ -469,7 +469,10 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			var teamExpand = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs");
-			Assert.That(planner, Does.Contain("LastScores.Where(f => LongMcvFieldEligible(f))"), "free MCV demand excludes short crawl fields, active crawl targets, parks and reservations");
+			Assert.That(planner, Does.Contain("LongMcvFieldEligible(field, reservationCenters, activeCrawl)"), "one reservation snapshot per synchronous field scan");
+			Assert.That(planner, Does.Contain("activeCrawl = ActiveCrawlField();"), "the active crawl gate is evaluated once per synchronous scan");
+			Assert.That(planner, Does.Contain("var freeLongFieldCount = FreeLongMcvFields().Count();"), "demand needs the count, not a result array");
+			Assert.That(planner, Does.Contain("LongMcvFieldEligible(field, McvReservationCenters(exceptMcvId), ActiveCrawlField());"), "final handoff still reads current reservations");
 			Assert.That(planner, Does.Contain("if (!LongMcvFieldEligible(f, mcv.ActorID))"), "the final legacy destination revalidates short/parked/reserved fields");
 			Assert.That(planner, Does.Contain("McvLongSiteEligible(field, Info.McvMinHops, IsShortCrawlField(field.Center, ownYardCells)"));
 			Assert.That(planner, Does.Contain("bool IBotMcvExpansionOpportunityProvider.HasLongMcvOpportunity()"));

@@ -33,6 +33,36 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void SavedRefineryWaitKeepsItsDeadlineAndExpiredParksAreNotReopened()
+		{
+			CPos? Grid(int i) => new CPos(i * 12, 6);
+			var wait = new CrawlRefineryWait();
+			Assert.That(wait.Observe(1, 100, 10), Is.False);
+			var state = CrawlLookaheadSave.Capture(105, 4, 1, 12, 10, [1, 2],
+				new System.Collections.Generic.Dictionary<int, int> { [3] = 108 }, wait.Snapshot, Grid);
+			var restored = CrawlLookaheadSave.Decode(CrawlLookaheadSave.Encode(state));
+			Assert.That(CrawlLookaheadSave.TryRestore(restored, 108, 4, 1, 12, 10, Grid, out var itinerary, out var parks), Is.True);
+			Assert.That(itinerary, Is.EqualTo(new[] { 1, 2 }));
+			Assert.That(parks, Is.Empty);
+			var loaded = new CrawlRefineryWait();
+			loaded.Restore(restored.WaitField, restored.WaitSince);
+			Assert.That(loaded.Observe(1, 109, 10), Is.False);
+			Assert.That(loaded.Observe(1, 110, 10), Is.True);
+		}
+
+		[Test]
+		public void ForeignGridOrDuplicateWaypointsCannotRestoreCrawlState()
+		{
+			CPos? Grid(int i) => new CPos(i * 12, 6);
+			var state = CrawlLookaheadSave.Capture(105, 4, 1, 12, 10, [1, 2],
+				new System.Collections.Generic.Dictionary<int, int>(), (1, 100), Grid);
+			Assert.That(CrawlLookaheadSave.TryRestore(state, 105, 4, 1, 12, 10, i => new CPos(i * 12, 7), out _, out _), Is.False);
+			Assert.That(CrawlLookaheadSave.TryRestore(state with { Itinerary = [state.Itinerary[0], state.Itinerary[0]] },
+				105, 4, 1, 12, 10, Grid, out _, out _), Is.False);
+			Assert.That(CrawlLookaheadSave.Decode("invalid base64"), Is.Null);
+		}
+
+		[Test]
 		public void NearbyFieldsCanShareTheFirstExpansion()
 		{
 			var isolated = new ExpansionPlannerBotModule.FieldScore(0, new CPos(100, 100), 0, 3, 0, 0, 100);
@@ -52,6 +82,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(start, Is.GreaterThanOrEqualTo(0));
 			var end = source.IndexOf('}', start);
 			Assert.That(source[start..end], Does.Match(@"frontSafety\.ResetCorridor\(\);\s*return;"));
+		}
+
+		[Test]
+		public void CrawlSelectionSpendingAndMcvExclusionShareTheParkAwareEligibility()
+		{
+			var path = Path.Combine(AppContext.BaseDirectory, "source", "mods", "Cameo", "Traits", "BotModules", "ExpansionPlannerBotModule.cs");
+			var source = File.ReadAllText(path);
+			Assert.That(source, Does.Contain("scores.Where(f => CrawlLookaheadEligible(f, yards))"));
+			Assert.That(source, Does.Contain("if (CrawlFieldLookaheadOn && !CrawlLookaheadEligible(crawl))"));
+			Assert.That(source, Does.Contain("if (CrawlFieldLookaheadOn && Target is FieldScore proposed && !CrawlLookaheadEligible(proposed))"));
+			Assert.That(source, Does.Contain("!CrawlRefineryWaitParked(field.Index)"));
+			Assert.That(source, Does.Contain("crawlParkedUntil.TryGetValue(field.Index, out var crawlUntil)"));
+			Assert.That(source, Does.Contain("parkedUntil.TryGetValue(field.Index, out var fieldUntil)"));
 		}
 
 		[Test]

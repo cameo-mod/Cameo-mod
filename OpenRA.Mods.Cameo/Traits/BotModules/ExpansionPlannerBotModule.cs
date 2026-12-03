@@ -1258,6 +1258,51 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly CrawlRefineryWait crawlRefineryWait = new();
 		readonly Dictionary<int, int> crawlRefineryParkedUntil = new();
 
+		const string CrawlLookaheadSaveKey = "CrawlLookaheadV1";
+		CrawlLookaheadSave.State pendingCrawlLookaheadSave;
+
+		CPos? CrawlGridCenter(int index) => index >= 0 && index < resourceMap.GetIndicesLength()
+			? resourceMap.GetIndice(index)?.IndiceCenter : null;
+
+		string SaveCrawlLookahead()
+		{
+			if (!CrawlFieldLookaheadOn)
+				return null;
+
+			// A save immediately after loading, before the resource map has ticked, must not lose the deferred state.
+			if (pendingCrawlLookaheadSave != null)
+				return CrawlLookaheadSave.Encode(pendingCrawlLookaheadSave);
+
+			if (resourceMap == null || !resourceMap.IsTraitEnabled() || resourceMap.GetIndicesLength() == 0)
+				return null;
+
+			return CrawlLookaheadSave.Encode(CrawlLookaheadSave.Capture(world.WorldTick, resourceMap.GetIndiceColumnCount(),
+				resourceMap.GetIndiceRowCount(), resourceMap.GetIndiceSideLength(), Info.CrawlNoAdvanceParkTicks,
+				crawlItinerary, crawlRefineryParkedUntil, crawlRefineryWait.Snapshot, CrawlGridCenter));
+		}
+
+		void RestoreCrawlLookaheadWhenReady()
+		{
+			if (!CrawlFieldLookaheadOn || pendingCrawlLookaheadSave == null || resourceMap == null
+				|| !resourceMap.IsTraitEnabled() || resourceMap.GetIndicesLength() == 0)
+				return;
+
+			var state = pendingCrawlLookaheadSave;
+			pendingCrawlLookaheadSave = null;
+			if (!CrawlLookaheadSave.TryRestore(state, world.WorldTick, resourceMap.GetIndiceColumnCount(),
+				resourceMap.GetIndiceRowCount(), resourceMap.GetIndiceSideLength(), Info.CrawlNoAdvanceParkTicks,
+				CrawlGridCenter, out var itinerary, out var parks))
+				return;
+
+			crawlItinerary = itinerary;
+			crawlRefineryParkedUntil.Clear();
+			foreach (var p in parks)
+				crawlRefineryParkedUntil.Add(p.Key, p.Value);
+
+			crawlRefineryWait.Restore(state.WaitField, state.WaitSince);
+			// The following normal replan must still revalidate all fields and observed reach.
+		}
+
 		bool CrawlRefineryWaitParked(int field) =>
 			crawlRefineryParkedUntil.TryGetValue(field, out var until) && world.WorldTick < until;
 		int[] crawlItinerary = Array.Empty<int>();
@@ -1273,8 +1318,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			!CrawlBeyondCap(center, yards, CrawlFieldLookahead.ShortRange(
 				CrawlMaxDistanceCells(), Info.ReachCells, Info.LinkStepCells, Info.McvMinHops));
 
+		// Target can be a general opportunity when the itinerary is empty. Such a fallback must
+		// not reserve a parked crawl destination against the long-MCV planner.
+		bool CrawlLookaheadEligible(FieldScore field, IReadOnlyList<CPos> yards = null) =>
+			!CrawlRefineryWaitParked(field.Index)
+			&& !(crawlParkedUntil.TryGetValue(field.Index, out var crawlUntil) && world.WorldTick < crawlUntil)
+			&& !(parkedUntil.TryGetValue(field.Index, out var fieldUntil) && world.WorldTick < fieldUntil)
+			&& CrawlFieldLookahead.Eligible(field.Hops, IsShortCrawlField(field.Center, yards ?? CrawlAnchorCells()),
+				CrawlDestinationReserved(field.Center));
+
 		FieldScore? ChooseTarget(List<FieldScore> scores)
 		{
+			RestoreCrawlLookaheadWhenReady();
 			var sticky = CrawlTargetStickyOn;
 			var capped = CrawlAdvanceOnlyOn;
 			if (!sticky && !capped)
@@ -1290,8 +1345,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var yards = CrawlAnchorCells();
 			if (CrawlFieldLookaheadOn)
 			{
-				var crawlCandidates = scores.Where(f => !CrawlRefineryWaitParked(f.Index) && CrawlFieldLookahead.Eligible(
-					f.Hops, IsShortCrawlField(f.Center, yards), CrawlDestinationReserved(f.Center))).ToArray();
+				var crawlCandidates = scores.Where(f => CrawlLookaheadEligible(f, yards)).ToArray();
 				var itinerary = CrawlFieldLookahead.Replan(crawlCandidates, crawlItinerary, Info.ReachCells, Info.LinkStepCells);
 				var reached = itinerary.Length > 0 && itinerary[0].Hops <= 0 ? itinerary[0].Index : -1;
 				var tick = world.WorldTick;
@@ -2565,21 +2619,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool McvLongSiteEligible(FieldScore field, int minHops, bool shortCrawl, bool activeCrawlTarget, bool parked, bool reserved) =>
 			field.Hops >= minHops && !shortCrawl && !activeCrawlTarget && !parked && !reserved;
 
-		bool ActiveCrawlDestination(CPos center)
+		FieldScore? ActiveCrawlField()
 		{
 			if (!Info.DriveBaseCrawl || Target is not FieldScore crawl)
-				return false;
+				return null;
 
-			if (CrawlFieldLookaheadOn && !CrawlFieldLookahead.Eligible(crawl.Hops,
-				IsShortCrawlField(crawl.Center, CrawlAnchorCells()), CrawlDestinationReserved(crawl.Center)))
-				return false;
+			if (CrawlFieldLookaheadOn && !CrawlLookaheadEligible(crawl))
+				return null;
 
 			if (CrawlAdvanceOnlyOn && !(CrawlTargetStickyOn && crawlCommitIndex == crawl.Index)
 				&& CrawlBeyondCap(crawl.Center, CrawlAnchorCells(), CrawlMaxDistanceCells()))
-				return false;
+				return null;
 
-			return crawl.Center == center || (crawl.Center - center).LengthSquared <= (long)Info.ClaimRadiusCells * Info.ClaimRadiusCells;
+			return crawl;
 		}
+
+		bool ActiveCrawlDestination(CPos center) => ActiveCrawlDestination(center, ActiveCrawlField());
+
+		bool ActiveCrawlDestination(CPos center, FieldScore? activeCrawl) =>
+			activeCrawl is FieldScore crawl && (crawl.Center == center
+				|| (crawl.Center - center).LengthSquared <= (long)Info.ClaimRadiusCells * Info.ClaimRadiusCells);
 
 		bool LongMcvCenterEligible(CPos center)
 		{
@@ -2625,15 +2684,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return centers.ToArray();
 		}
 
-		bool LongMcvFieldEligible(FieldScore field, uint? exceptMcvId = null)
+		bool LongMcvFieldEligible(FieldScore field, uint? exceptMcvId = null) =>
+			LongMcvFieldEligible(field, McvReservationCenters(exceptMcvId), ActiveCrawlField());
+
+		bool LongMcvFieldEligible(FieldScore field, CPos[] reservationCenters, FieldScore? activeCrawl)
 		{
 			var parked = parkedUntil.TryGetValue(field.Index, out var until) && world.WorldTick < until;
-			var reserved = TakenByMcvSite(field.Center, McvReservationCenters(exceptMcvId), Info.ClaimRadiusCells);
+			var reserved = TakenByMcvSite(field.Center, reservationCenters, Info.ClaimRadiusCells);
 			return McvLongSiteEligible(field, Info.McvMinHops, IsShortCrawlField(field.Center, ownYardCells),
-				ActiveCrawlDestination(field.Center), parked, reserved);
+				ActiveCrawlDestination(field.Center, activeCrawl), parked, reserved);
 		}
 
-		IEnumerable<FieldScore> FreeLongMcvFields() => LastScores.Where(f => LongMcvFieldEligible(f));
+		// Both callers consume this sequence synchronously (Any or Count). Capture once
+		// per enumeration, never across ticks, requests or final MCV handoffs.
+		IEnumerable<FieldScore> FreeLongMcvFields()
+		{
+			CPos[] reservationCenters = null;
+			FieldScore? activeCrawl = null;
+			foreach (var field in LastScores)
+			{
+				if (reservationCenters == null)
+				{
+					reservationCenters = McvReservationCenters();
+					activeCrawl = ActiveCrawlField();
+				}
+
+				if (LongMcvFieldEligible(field, reservationCenters, activeCrawl))
+					yield return field;
+			}
+		}
 
 		bool IBotMcvExpansionOpportunityProvider.HasLongMcvOpportunity()
 		{
@@ -3369,8 +3448,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// A construction MCV is requested only for a currently free long field: sites the crawl can
 			// already reach, the active crawl destination, stale/parked fields and existing MCV claims do not count.
-			var freeLongFields = FreeLongMcvFields().ToArray();
-			var farFieldFree = freeLongFields.Length > 0;
+			var freeLongFieldCount = FreeLongMcvFields().Count();
+			var farFieldFree = freeLongFieldCount > 0;
 
 			// Yards + construction MCVs in the field + MCVs already in a queue (factory-level and player-level).
 			var active = world.Actors.Count(a => a.Owner == player && !a.IsDead
@@ -3416,7 +3495,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// replacement allowance so a lost yard can be refounded.
 			if (Info.CoverAllFields)
 			{
-				var freeFarFields = freeLongFields.Length;
+				var freeFarFields = freeLongFieldCount;
 				var inflightCap = Math.Min(Math.Max(freeFarFields, 1), Math.Max(1, Info.CoverAllFieldsMaxInflight));
 				coverFloor = active + inflightCap;
 				targetCount = Math.Max(targetCount, coverFloor);
@@ -4790,10 +4869,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// A general opportunity may still be useful to MCV and assist consumers.
 			// It is not permission to spend on crawl links outside our crawl domain.
-			if (CrawlFieldLookaheadOn && Target is FieldScore proposed
-				&& (CrawlRefineryWaitParked(proposed.Index)
-					|| !CrawlFieldLookahead.Eligible(proposed.Hops, IsShortCrawlField(proposed.Center, CrawlAnchorCells()),
-						CrawlDestinationReserved(proposed.Center))))
+			if (CrawlFieldLookaheadOn && Target is FieldScore proposed && !CrawlLookaheadEligible(proposed))
 			{
 				frontSafety.ResetCorridor();
 				return;
