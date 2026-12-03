@@ -125,7 +125,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(claim, Does.Not.Contain("CrawlFieldLookaheadOn, hasCurrentTarget, false"));
 
 			var legacy = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModules", "BotModuleLogic", "BaseBuilderQueueManagerCA.cs"));
-			var pipeline = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModuleLogic", "BaseBuilderQueueManagerCA.Pipeline01.cs"));
+			var pipeline = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModules", "BotModuleLogic", "BaseBuilderQueueManagerCA.Pipeline01.cs"));
 			Assert.That(legacy, Does.Contain("lawWants.TryClaimCrawlLink(queue.Actor, item.Name"));
 			Assert.That(pipeline, Does.Contain("law.TryClaimCrawlLink(queue.Actor, admitted"));
 		}
