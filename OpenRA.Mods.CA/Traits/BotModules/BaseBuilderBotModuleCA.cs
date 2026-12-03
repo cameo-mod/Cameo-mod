@@ -1478,9 +1478,13 @@ namespace OpenRA.Mods.CA.Traits
 			var info = expandActor.Info;
 			if (info.TraitInfoOrDefault<BuildingInfo>() == null)
 			{
-				var into = expandActor.TraitsImplementing<Transforms>()
-					.FirstOrDefault(t => !t.IsTraitDisabled && !t.IsTraitPaused)?.Info.IntoActor;
-				info = into != null && world.Map.Rules.Actors.TryGetValue(into, out var yard) ? yard : null;
+				var transform = expandActor.TraitsImplementing<Transforms>()
+					.FirstOrDefault(t => !t.IsTraitDisabled && !t.IsTraitPaused);
+				if (transform == null || !world.Map.Rules.Actors.TryGetValue(transform.Info.IntoActor, out var yard))
+					return new[] { loc };
+
+				info = yard;
+				loc += transform.Info.Offset;
 			}
 
 			var bi = info?.TraitInfoOrDefault<BuildingInfo>();
