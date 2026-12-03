@@ -32,6 +32,36 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
+		/// Desired field workers over one fixed, public planning horizon. Stock, expected
+		/// replenishment and per-worker throughput must use the same resource units.
+		/// Unknown/stale inputs do not authorize a reassignment. ServiceLimit is the
+		/// confirmed compatible dock/route capacity (zero means no service).
+		/// </summary>
+		public static bool TryFieldCapacity(bool stockKnown, int stockUnits, bool growthKnown, int growthUnits,
+			bool renewable, int unitsPerWorker, int serviceLimit, int cap, out int desired)
+		{
+			desired = 0;
+			if (!stockKnown || !growthKnown || stockUnits < 0 || growthUnits < 0 ||
+				unitsPerWorker <= 0 || serviceLimit < 0 || (!renewable && growthUnits != 0))
+				return false;
+
+			// A depleted but renewable field gets one caretaker, not a bulk assignment.
+			// A nonrenewable exhausted field has no work.
+			var supply = (long)stockUnits + growthUnits;
+			var demand = stockUnits == 0 ? (renewable ? 1L : 0L)
+				: (supply + unitsPerWorker - 1) / unitsPerWorker;
+			desired = (int)Math.Min(demand, serviceLimit);
+			if (cap > 0)
+				desired = Math.Min(desired, cap);
+
+			return true;
+		}
+
+		/// <summary>Assigned and incoming are disjoint, current exact assignment counts.</summary>
+		public static int UnfilledCapacity(int desired, int assigned, int incoming) =>
+			(int)Math.Max(0L, (long)Math.Max(0, desired) - Math.Max(0, assigned) - Math.Max(0, incoming));
+
+		/// <summary>
 		/// Re-route only when the target field beats the current field's yield by at least marginPercent
 		/// (integer; 25 = +25%). An empty current field accepts any field with cells.
 		/// </summary>
