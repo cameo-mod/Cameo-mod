@@ -2463,7 +2463,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool IBotExpansionTargetProvider.TryClaimCrawlLink(object owner, string item, int cost)
 		{
-			if (!LawActive || !Info.DriveBaseCrawl || !Info.BoundCrawlLinkSupply || item != wantedLinkBuilding)
+			var currentCrawlIntent = LawActive && Info.DriveBaseCrawl && item == wantedLinkBuilding;
+			var targetEligible = currentCrawlIntent && CrawlFieldLookaheadOn
+				&& Target is FieldScore current && CrawlLookaheadEligible(current);
+			if (!CrawlClaimAdmissionPolicy.Allows(currentCrawlIntent, CrawlFieldLookaheadOn,
+					Target is FieldScore, targetEligible))
+				return false;
+
+			if (!currentCrawlIntent || !Info.BoundCrawlLinkSupply)
 				return true;
 
 			return crawlAllowance.TryClaim(owner, item, cost, wantWasMandatory,

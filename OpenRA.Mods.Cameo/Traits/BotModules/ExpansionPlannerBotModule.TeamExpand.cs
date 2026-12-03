@@ -208,6 +208,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				siteLegal && claimAvailable && noConflictingAllyClaim;
 		}
 
+		internal static class CrawlClaimAdmissionPolicy
+		{
+			public static bool Allows(bool currentCrawlIntent, bool lookaheadOn, bool hasCurrentTarget, bool targetEligible) =>
+				!currentCrawlIntent || !lookaheadOn || hasCurrentTarget && targetEligible;
+		}
+
 		internal static class ExpansionClaimReservationPolicy
 		{
 			// Actor-bound claims are live while their holder remains; request/unbound claims reserve only until expiry.

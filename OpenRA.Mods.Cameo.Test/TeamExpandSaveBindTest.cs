@@ -357,9 +357,9 @@ namespace OpenRA.Mods.Cameo.Test
 		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.KeepHint(true, acquiredSite: false, explicitRelease: false), Is.True);
 
 		var source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs")).Replace("\r\n", "\n");
-		var reservations = source.Substring(source.IndexOf("bool CrawlDestinationReserved(CPos center)", StringComparison.Ordinal),
-			source.IndexOf("bool IsShortCrawlField", source.IndexOf("bool CrawlDestinationReserved(CPos center)", StringComparison.Ordinal), StringComparison.Ordinal)
-			- source.IndexOf("bool CrawlDestinationReserved(CPos center)", StringComparison.Ordinal));
+		var reservations = source.Substring(source.IndexOf("bool CrawlDestinationReserved(CPos center", StringComparison.Ordinal),
+			source.IndexOf("bool IsShortCrawlField", source.IndexOf("bool CrawlDestinationReserved(CPos center", StringComparison.Ordinal), StringComparison.Ordinal)
+			- source.IndexOf("bool CrawlDestinationReserved(CPos center", StringComparison.Ordinal));
 		var active = source.Substring(source.IndexOf("CPos[] ActiveMcvReservationCenters", StringComparison.Ordinal),
 			source.IndexOf("bool ActiveMcvSiteReserved", source.IndexOf("CPos[] ActiveMcvReservationCenters", StringComparison.Ordinal), StringComparison.Ordinal)
 			- source.IndexOf("CPos[] ActiveMcvReservationCenters", StringComparison.Ordinal));

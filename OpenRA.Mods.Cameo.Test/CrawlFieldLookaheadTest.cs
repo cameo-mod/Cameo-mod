@@ -89,12 +89,45 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var path = Path.Combine(AppContext.BaseDirectory, "source", "mods", "Cameo", "Traits", "BotModules", "ExpansionPlannerBotModule.cs");
 			var source = File.ReadAllText(path);
-			Assert.That(source, Does.Contain("scores.Where(f => CrawlLookaheadEligible(f, yards))"));
+			Assert.That(source, Does.Contain("scores.Where(f => CrawlLookaheadEligible(f, yards, teamClaimCenters))"));
 			Assert.That(source, Does.Contain("if (CrawlFieldLookaheadOn && !CrawlLookaheadEligible(crawl))"));
 			Assert.That(source, Does.Contain("if (CrawlFieldLookaheadOn && Target is FieldScore proposed && !CrawlLookaheadEligible(proposed))"));
 			Assert.That(source, Does.Contain("!CrawlRefineryWaitParked(field.Index)"));
 			Assert.That(source, Does.Contain("crawlParkedUntil.TryGetValue(field.Index, out var crawlUntil)"));
 			Assert.That(source, Does.Contain("parkedUntil.TryGetValue(field.Index, out var fieldUntil)"));
+		}
+
+		[Test]
+		public void CrawlAdmissionRevalidatesAfterAClaimArrivesAndAllowsAfterExpiryOrSwitchOff()
+		{
+			var publishedIntent = true;
+			var hasTarget = true;
+			var targetEligible = CrawlFieldLookahead.Eligible(hops: 2, inShortRange: false, reservedByMcv: false);
+			Assert.That(ExpansionPlannerBotModule.CrawlClaimAdmissionPolicy.Allows(publishedIntent, true, hasTarget, targetEligible), Is.True);
+
+			// A teammate's live request claim arrives after UpdateCrawlWant published the intent but before queue admission.
+			targetEligible = CrawlFieldLookahead.Eligible(hops: 2, inShortRange: false, reservedByMcv: true);
+			Assert.That(ExpansionPlannerBotModule.CrawlClaimAdmissionPolicy.Allows(publishedIntent, true, hasTarget, targetEligible), Is.False);
+
+			// Expiry/release removes the reservation and permits the same still-current intent to proceed.
+			targetEligible = CrawlFieldLookahead.Eligible(hops: 2, inShortRange: false, reservedByMcv: false);
+			Assert.That(ExpansionPlannerBotModule.CrawlClaimAdmissionPolicy.Allows(publishedIntent, true, hasTarget, targetEligible), Is.True);
+			Assert.That(ExpansionPlannerBotModule.CrawlClaimAdmissionPolicy.Allows(publishedIntent, false, hasTarget, false), Is.True,
+				"lookahead switch-off preserves legacy admission behavior");
+
+			var source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "Cameo", "Traits", "BotModules", "ExpansionPlannerBotModule.cs"));
+			var claimStart = source.IndexOf("bool IBotExpansionTargetProvider.TryClaimCrawlLink", StringComparison.Ordinal);
+			var claimEnd = source.IndexOf("// CRAWL-SAFETY (S3)", claimStart, StringComparison.Ordinal);
+			var claim = source.Substring(claimStart, claimEnd - claimStart);
+			Assert.That(claim.IndexOf("CrawlClaimAdmissionPolicy.Allows", StringComparison.Ordinal), Is.LessThan(claim.IndexOf("!Info.BoundCrawlLinkSupply", StringComparison.Ordinal)),
+				"fresh target validation precedes the bound-supply fast path");
+			Assert.That(claim, Does.Contain("CrawlLookaheadEligible(current)"), "admission reads current claims afresh");
+			Assert.That(claim, Does.Not.Contain("CrawlFieldLookaheadOn, hasCurrentTarget, false"));
+
+			var legacy = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModules", "BotModuleLogic", "BaseBuilderQueueManagerCA.cs"));
+			var pipeline = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModuleLogic", "BaseBuilderQueueManagerCA.Pipeline01.cs"));
+			Assert.That(legacy, Does.Contain("lawWants.TryClaimCrawlLink(queue.Actor, item.Name"));
+			Assert.That(pipeline, Does.Contain("law.TryClaimCrawlLink(queue.Actor, admitted"));
 		}
 
 		[Test]
