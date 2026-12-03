@@ -78,6 +78,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		// Board membership can lag alliance changes; authorize every read against current relations.
+		bool LaneMemberAdmitted(string key) => world.Players.Any(p =>
+			string.Equals(p.InternalName, key, StringComparison.Ordinal)
+			&& (p == player || (!p.NonCombatant && player.IsAlliedWith(p))));
+
 		// Call RefreshLaneKnobs first. The only place a lane memory is created.
 		void EnsureLanes()
 		{
@@ -141,8 +146,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var allyTotal = 0;
 				if (LaneTeamArmed)
 				{
-					laneBoard.Decay(tick);
-					allyTotal = laneBoard.MaxAllyTotal(player.InternalName);
+					laneBoard.Decay(tick, LaneMemberAdmitted);
+					allyTotal = laneBoard.MaxAllyTotal(player.InternalName, LaneMemberAdmitted);
 				}
 
 				laneSplit.Observe(ownTotal > 0 || allyTotal > 0);
@@ -182,8 +187,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var allyHot = false;
 			if (LaneTeamArmed)
 			{
-				laneBoard.Decay(tick);
-				if (laneBoard.HeaviestAlly(player.InternalName, laneSpread, out var member, out var allyLane, out var allyWeight))
+				laneBoard.Decay(tick, LaneMemberAdmitted);
+				if (laneBoard.HeaviestAlly(player.InternalName, laneSpread, out var member, out var allyLane, out var allyWeight, LaneMemberAdmitted))
 				{
 					allyHot = true;
 					if (!skipAllyLane && DefenseLanes.AllyLaneWins(ownWeight, allyWeight, laneAllyShare))

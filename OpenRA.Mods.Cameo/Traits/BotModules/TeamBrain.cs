@@ -129,11 +129,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>Drops the members that are out of the game, then applies each remaining member's own decay up to <paramref name="tick"/>.</summary>
-		public void Decay(int tick)
+		public void Decay(int tick, Func<string, bool> admitted = null)
 		{
-			members.RemoveAll(m => m.Gone != null && m.Gone());
+			members.RemoveAll(m => (admitted == null || admitted(m.Key)) && m.Gone != null && m.Gone());
 			foreach (var m in members)
-				m.Lanes.Decay(tick, m.DecayPermille, m.DecayIntervalTicks);
+				if (admitted == null || admitted(m.Key))
+					m.Lanes.Decay(tick, m.DecayPermille, m.DecayIntervalTicks);
 		}
 
 		/// <summary>
@@ -141,14 +142,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// the defences the team already placed on a lane lower it (<see cref="DefenseLanes.EffectiveWeight"/>), so allies spread over the team's
 		/// lanes instead of piling onto one. False when no ally lane holds weight.
 		/// </summary>
-		public bool HeaviestAlly(string selfKey, int spreadPermille, out Member member, out int lane, out int weight)
+		public bool HeaviestAlly(string selfKey, int spreadPermille, out Member member, out int lane, out int weight, Func<string, bool> admitted = null)
 		{
 			member = null;
 			lane = -1;
 			weight = 0;
 			foreach (var m in members)
 			{
-				if (string.Equals(m.Key, selfKey, StringComparison.Ordinal))
+				if (string.Equals(m.Key, selfKey, StringComparison.Ordinal) || (admitted != null && !admitted(m.Key)))
 					continue;
 
 				for (var b = 0; b < m.Lanes.Buckets; b++)
@@ -167,11 +168,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>The largest summed lane weight of any member but <paramref name="selfKey"/>: the hardest-hit ally.</summary>
-		public int MaxAllyTotal(string selfKey)
+		public int MaxAllyTotal(string selfKey, Func<string, bool> admitted = null)
 		{
 			var max = 0;
 			foreach (var m in members)
-				if (!string.Equals(m.Key, selfKey, StringComparison.Ordinal))
+				if (!string.Equals(m.Key, selfKey, StringComparison.Ordinal) && (admitted == null || admitted(m.Key)))
 					max = Math.Max(max, m.Lanes.Total());
 
 			return max;
