@@ -9,6 +9,8 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
@@ -29,7 +31,7 @@ namespace OpenRA.Mods.Cameo.Test
 			[new(1, 2), new(5, 6)], 1200, 2,
 			[new(3, 4, 800, "mcv", null), new(7, 7, 850, "mcv", 12u)],
 			750, 4000, 123456789012L,
-			[new(10, 10), new(10, 11)]);
+			[new(10, 10), new(10, 11)], 1, []);
 
 		[Test]
 		public void TheSaveTextRoundTripsEveryField()
@@ -61,7 +63,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode("not base64 !!"), Is.Null);
 			Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(Convert.ToBase64String(new byte[] { 1, 2, 3 })), Is.Null);
 			Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("{\"Version\":1}"))), Is.Null);
-			var wrong = ExpansionPlannerBotModule.ExpansionSave.Encode(Sample() with { Version = 3 });
+			var wrong = ExpansionPlannerBotModule.ExpansionSave.Encode(Sample() with { Version = 4 });
 			Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(wrong), Is.Null);
 		}
 
@@ -95,6 +97,208 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(ExpansionPlannerBotModule.ExpansionRequestBinder.Match(Queue(), "mcv", 12u, true), Is.EqualTo(1));
 		}
+
+		[Test]
+		public void KnownOtherFactoryDoesNotMatchTheFifoFallback()
+		{
+			ExpansionPlannerBotModule.PendingExpansion[] pending = [new(1, 1, 100, "mcv", 12u)];
+			Assert.That(ExpansionPlannerBotModule.ExpansionRequestBinder.Match(pending, "mcv", 99u, true), Is.EqualTo(-1));
+		}
+
+		[Test]
+		public void V4RoundTripsOwnedPendingClaimsAndSeparateRecoveryHints()
+		{
+			var state = Sample() with
+			{
+				Version = 4, NextRequestId = 3,
+				Claims = [new(3, 4, 900, null, 1), new(9, 9, 0, 77u)],
+				Pending = [new(3, 4, 800, "mcv", null, 1), new(7, 7, 850, "mcv", null, 2)],
+				RecoveryHints = [new(88u, new(15, 16))],
+			};
+			var text = ExpansionPlannerBotModule.ExpansionSave.Encode(state);
+			var decoded = ExpansionPlannerBotModule.ExpansionSave.Decode(text);
+			Assert.That(ExpansionPlannerBotModule.ExpansionSave.Encode(decoded), Is.EqualTo(text));
+			Assert.That(decoded.RecoveryHints, Is.EqualTo(state.RecoveryHints));
+			var orphan = state with { Claims = [new(3, 4, 900, null, 2)] };
+			Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(orphan)), Is.Null);
+		}
+
+		[Test]
+		public void V3MigratesWithNoRecoveryHintsAndV2ActorMappingStillLoads()
+		{
+			var v3 = new ExpansionPlannerBotModule.SavedExpansion(
+				3, 1, [new(4, 5, 500, 77u)], [new(77u, new(4, 5))], [], int.MaxValue, 0,
+				[], 0, int.MaxValue, 0, [], 2);
+			var migrated = ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(v3));
+			Assert.That(migrated, Is.Not.Null);
+			Assert.That(migrated.RecoveryHints, Is.Empty);
+
+			var v2 = v3 with { Version = 2, NextRequestId = 1 };
+			Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(v2)), Is.Not.Null);
+
+			var legacyOrphan = v3 with { Mcvs = [new(77u, new(4, 5)), new(88u, new(8, 9))] };
+			var legacyDecoded = ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(legacyOrphan));
+			Assert.That(legacyDecoded, Is.Not.Null, "legacy unclaimed mappings remain migratable");
+			Assert.That(ExpansionPlannerBotModule.ExpansionSave.HasExactActorClaim(legacyDecoded.Mcvs[1], legacyDecoded.Claims), Is.False);
+			Assert.That(ExpansionPlannerBotModule.ExpansionSave.HasExactActorClaim(v3.Mcvs[0], v3.Claims), Is.True);
+		}
+
+		[TestCase(2)]
+		[TestCase(3)]
+		public void LegacyUnclaimedMcvMappingsSurviveRestoreV4SaveRestoreAndNoSiteRetries(int version)
+		{
+			var legacy = new ExpansionPlannerBotModule.SavedExpansion(
+				version, 1, [new(4, 5, 500, 77u)], [new(77u, new(4, 5)), new(88u, new(8, 9))],
+				[], int.MaxValue, 0, [], 0, int.MaxValue, 0, [], 1, []);
+			var decodedLegacy = ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(legacy));
+			Assert.That(decodedLegacy, Is.Not.Null);
+
+			var active = new Dictionary<uint, OpenRA.CPos>();
+			var hints = new Dictionary<uint, OpenRA.CPos>();
+			ExpansionPlannerBotModule.ExpansionSave.RestoreMcvSiteMappings(decodedLegacy, active, hints);
+			Assert.That(active, Is.EquivalentTo(new[] { new KeyValuePair<uint, OpenRA.CPos>(77, new(4, 5)) }));
+			Assert.That(hints, Is.EquivalentTo(new[] { new KeyValuePair<uint, OpenRA.CPos>(88, new(8, 9)) }));
+
+			for (var retry = 0; retry < 3; retry++)
+				if (!ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.KeepHint(true, acquiredSite: false, explicitRelease: false))
+					hints.Remove(88);
+			Assert.That(hints.ContainsKey(88), Is.True, "no-site retries preserve the migrated actor hint");
+
+			var v4 = new ExpansionPlannerBotModule.SavedExpansion(
+				4, decodedLegacy.Epoch, decodedLegacy.Claims,
+				active.Select(kv => new ExpansionPlannerBotModule.SavedMcv(kv.Key,
+					new ExpansionPlannerBotModule.SavedCell(kv.Value.X, kv.Value.Y))).ToArray(),
+				decodedLegacy.BidSites, decodedLegacy.BidDeadline, decodedLegacy.BidLimit, decodedLegacy.Pending,
+				decodedLegacy.ForecastTick, decodedLegacy.Deadline, decodedLegacy.Stock, decodedLegacy.Observed, 1,
+				hints.Select(kv => new ExpansionPlannerBotModule.SavedMcv(kv.Key,
+					new ExpansionPlannerBotModule.SavedCell(kv.Value.X, kv.Value.Y))).ToArray());
+			var decodedV4 = ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(v4));
+			Assert.That(decodedV4, Is.Not.Null);
+			var restoredActive = new Dictionary<uint, OpenRA.CPos>();
+			var restoredHints = new Dictionary<uint, OpenRA.CPos>();
+			ExpansionPlannerBotModule.ExpansionSave.RestoreMcvSiteMappings(decodedV4, restoredActive, restoredHints);
+			Assert.That(restoredActive, Is.EquivalentTo(active));
+			Assert.That(restoredHints, Is.EquivalentTo(hints));
+		}
+
+		[Test]
+	public void V3RejectsActorClaimsWithoutAnExactReverseMcvMapping()
+	{
+		var valid = new ExpansionPlannerBotModule.SavedExpansion(
+			3, 1, [new(4, 5, 500, 77u)], [new(77u, new(4, 5))], [], int.MaxValue, 0,
+			[], 0, int.MaxValue, 0, [], 1);
+		Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(valid)), Is.Not.Null);
+
+		var missingReverse = valid with { Mcvs = [] };
+		Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(missingReverse)), Is.Null);
+
+		var wrongSite = valid with { Mcvs = [new(77u, new(5, 5))] };
+		Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(wrongSite)), Is.Null);
+
+		var duplicateActorClaims = valid with { Claims = [new(4, 5, 500, 77u), new(6, 7, 500, 77u)] };
+		Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(duplicateActorClaims)), Is.Null);
+	}
+
+	[Test]
+	public void V3AllowsAnUnclaimedActorSpecificRecoveryHint()
+	{
+		var state = new ExpansionPlannerBotModule.SavedExpansion(
+			3, 1, [], [new(77u, new(4, 5))], [], int.MaxValue, 0,
+			[], 0, int.MaxValue, 0, [], 1);
+		Assert.That(ExpansionPlannerBotModule.ExpansionSave.Decode(ExpansionPlannerBotModule.ExpansionSave.Encode(state)), Is.Not.Null);
+	}
+
+	[Test]
+	public void AProducedActorKeepsItsMatchedRecoveryHintWhenTheLeaseIsInvalid()
+	{
+		var source = Source();
+		var callback = source.IndexOf("void INotifyOtherProduction.UnitProducedByOther", StringComparison.Ordinal);
+		var remove = source.IndexOf("expansionPending.RemoveAt(index);", callback, StringComparison.Ordinal);
+		var reservationCheck = source.IndexOf("if (PendingReservationUsable(registry, pending))", remove, StringComparison.Ordinal);
+		var bindClaim = source.IndexOf("registry.Claims[(player, site)] = claim with { ActorId = produced.ActorID, RequestId = 0 };", reservationCheck, StringComparison.Ordinal);
+		var recoveryHint = source.IndexOf("expansionMcvSites[produced.ActorID] = site;", bindClaim, StringComparison.Ordinal);
+		Assert.That(remove, Is.GreaterThan(callback));
+		Assert.That(reservationCheck, Is.GreaterThan(remove));
+		Assert.That(bindClaim, Is.GreaterThan(reservationCheck));
+		Assert.That(recoveryHint, Is.GreaterThan(bindClaim), "actor-specific recovery is retained after either valid-claim transfer or invalid-claim release");
+	}
+
+	[Test]
+	public void QueuedMcvPathRunsOwnershipAndOrphanCleanupBeforeItsEarlyReturn()
+	{
+		var planner = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs")).Replace("\r\n", "\n");
+		var reconcile = planner.IndexOf("ReconcileExpansionOwnership(bot);", StringComparison.Ordinal);
+		var queuedReturn = planner.IndexOf("if (queued > 0)", reconcile, StringComparison.Ordinal);
+		Assert.That(reconcile, Is.GreaterThan(0));
+		Assert.That(queuedReturn, Is.GreaterThan(reconcile));
+
+		var lifecycle = Source();
+		var reconcileMethod = lifecycle.IndexOf("void ReconcileExpansionOwnership(IBot bot)", StringComparison.Ordinal);
+		var actorCleanup = lifecycle.IndexOf("expansionMcvSites.Remove(actorId);", reconcileMethod, StringComparison.Ordinal);
+		var orphanCleanup = lifecycle.IndexOf("ExpansionRequestPolicy.Orphaned(age,", reconcileMethod, StringComparison.Ordinal);
+		Assert.That(actorCleanup, Is.GreaterThan(reconcileMethod));
+		Assert.That(orphanCleanup, Is.GreaterThan(actorCleanup));
+	}
+
+	[Test]
+	public void ActorClaimReconciliationRequiresReverseMappingAndLiveOwnedExpansionMcv()
+	{
+		var source = Source();
+		Assert.That(source, Does.Contain("claim.Player == player && expansionMcvSites.TryGetValue(actorId, out var mappedSite)"));
+		Assert.That(source, Does.Contain("mappedSite == key.Site && IsLiveOwnedExpansionMcv(actor)"));
+		Assert.That(source, Does.Contain("actor.Owner == player && constructionMcvTypes.Contains(actor.Info.Name) && RoleOf(actor.Info) == McvRole.Expansion"));
+		Assert.That(source, Does.Contain("if (!IsLiveOwnedExpansionMcv(mcv))"));
+	}
+
+	[Test]
+	public void RecoveryHintSurvivesNoSiteRetriesButNotAcquisitionOrExplicitRelease()
+	{
+		var keep = true;
+		for (var retry = 0; retry < 4; retry++)
+			keep = ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.KeepHint(keep, acquiredSite: false, explicitRelease: false);
+		Assert.That(keep, Is.True);
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.KeepHint(true, acquiredSite: true, explicitRelease: false), Is.False);
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.KeepHint(false, acquiredSite: false, explicitRelease: false), Is.False);
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.KeepHint(true, acquiredSite: false, explicitRelease: true), Is.False);
+
+		var source = Source();
+		var retryMethod = source.IndexOf("CPos? TeamClaimedMcvSite(Actor mcv, out bool tracked)", StringComparison.Ordinal);
+		var acquire = source.IndexOf("bool TryAcquire(CPos candidate)", retryMethod, StringComparison.Ordinal);
+		var finalReturn = source.IndexOf("return null;", source.IndexOf("TeamExpandFallback(mcv);", acquire, StringComparison.Ordinal), StringComparison.Ordinal);
+		Assert.That(retryMethod, Is.GreaterThan(0));
+		Assert.That(acquire, Is.GreaterThan(retryMethod));
+		Assert.That(finalReturn, Is.GreaterThan(acquire));
+		Assert.That(source.Substring(retryMethod, finalReturn - retryMethod), Does.Contain("expansionMcvRecoveryHints.Remove(mcv.ActorID);").And.Contain("return null;"),
+			"the hint is cleared only in explicit invalid-actor cleanup or after acquisition; no-site return leaves it intact");
+	}
+
+	[Test]
+	public void ConcurrentClaimBlocksRetryWithoutMakingItsHintAReservation()
+	{
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.MayAcquireSite(siteLegal: true, claimAvailable: false, noConflictingAllyClaim: true), Is.False);
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.MayAcquireSite(siteLegal: true, claimAvailable: true, noConflictingAllyClaim: false), Is.False,
+			"an own unbound claim does not override an allied claim restored at the same site");
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.MayAcquireSite(siteLegal: true, claimAvailable: true, noConflictingAllyClaim: true), Is.True);
+		Assert.That(ExpansionPlannerBotModule.ExpansionMcvRecoveryPolicy.KeepHint(true, acquiredSite: false, explicitRelease: false), Is.True);
+
+		var source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs")).Replace("\r\n", "\n");
+		var reservations = source.Substring(source.IndexOf("bool CrawlDestinationReserved(CPos center)", StringComparison.Ordinal),
+			source.IndexOf("bool IsShortCrawlField", source.IndexOf("bool CrawlDestinationReserved(CPos center)", StringComparison.Ordinal), StringComparison.Ordinal)
+			- source.IndexOf("bool CrawlDestinationReserved(CPos center)", StringComparison.Ordinal));
+		var active = source.Substring(source.IndexOf("CPos[] ActiveMcvReservationCenters", StringComparison.Ordinal),
+			source.IndexOf("bool ActiveMcvSiteReserved", source.IndexOf("CPos[] ActiveMcvReservationCenters", StringComparison.Ordinal), StringComparison.Ordinal)
+			- source.IndexOf("CPos[] ActiveMcvReservationCenters", StringComparison.Ordinal));
+		Assert.That(reservations, Does.Not.Contain("expansionMcvRecoveryHints"));
+		Assert.That(active, Does.Not.Contain("expansionMcvRecoveryHints"));
+		Assert.That(active, Does.Contain("foreach (var (id, center) in expansionMcvSites)"));
+
+		var lifecycle = Source();
+		Assert.That(lifecycle, Does.Contain("ExpansionSave.RestoreMcvSiteMappings(state, expansionMcvSites, expansionMcvRecoveryHints);"));
+		Assert.That(lifecycle, Does.Contain("var noConflictingAlly = !ConflictingAllyClaim(registry, candidate);"));
+		Assert.That(lifecycle, Does.Contain("expansionMcvRecoveryHints[produced.ActorID] = site;"));
+		Assert.That(lifecycle, Does.Contain("if (HasExactActorClaim(mcv, state.Claims))"));
+		Assert.That(lifecycle, Does.Contain("recoveryHints[hint.ActorId] = hint.Site.ToCell();"));
+	}
 
 		[Test]
 		public void ARecoveryOrBootstrapMcvWithNoLiveYardNeverBinds()
@@ -131,10 +335,10 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var planner = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs")).Replace("\r\n", "\n");
 			var request = planner.IndexOf("unitBuilder.RequestUnitProduction(bot, mcvType);", StringComparison.Ordinal);
-			var commit = planner.IndexOf("CommitExpansionRequest(mcvType);", StringComparison.Ordinal);
+			var commit = planner.IndexOf("CommitExpansionRequest(mcvType, selectedSite, selectedClaim, requestId);", StringComparison.Ordinal);
 			Assert.That(request, Is.GreaterThan(0));
 			Assert.That(commit, Is.GreaterThan(request), "request first, commit after");
-			Assert.That(planner, Does.Contain("ExpansionClaimOn && ExpansionRequestPolicy.ShouldCommit(unitBuilder.RequestedProductionCount(bot, mcvType))"));
+			Assert.That(planner, Does.Contain("requestId != 0 && ExpansionRequestPolicy.ShouldCommit(unitBuilder.RequestedProductionCount(bot, mcvType))"));
 			Assert.That(Source(), Does.Contain("ExpansionRequestPolicy.Orphaned(age,"));
 		}
 

@@ -19,6 +19,7 @@ namespace OpenRA.Mods.CA.Traits
 		public const string CrawlAdvanceOnly = "crawl_advance_only";
 
 		// Once a crawl has started its target stays until it is reached, becomes invalid (taken, dead, out of the field list) or the no-advance park fires; no flip on a re-pick.
+		public const string CrawlFieldLookahead = "crawl_field_lookahead";
 		public const string CrawlTargetSticky = "crawl_target_sticky";
 
 		// BS-03 c9 port (light team crawl, Opus V08G): with the lobby option allybuild on, the visible allied construction yards are crawl anchors next to our own (the cap and the target choice)

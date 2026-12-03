@@ -34,6 +34,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("How far (cells) one new building extends the base: the step of the building line toward a field.")]
 		public readonly int LinkStepCells = 4;
 
+		[Desc("Compare up to three short-range field destinations before choosing the next crawl target.")]
+		public readonly bool CrawlFieldLookaheadEnabled = false;
+
 		[Desc("How far (cells) a field's resource edge may be from the tiles of a building that gives buildable area for",
 			"its anchor to be claimable — the law's refinery sits flush to the field, so the field edge, not the spreader,",
 			"is what must be in reach. A field farther than this needs link buildings (the base crawl) first.")]
@@ -663,7 +666,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	}
 
 	public partial class ExpansionPlannerBotModule : ConditionalTrait<ExpansionPlannerBotModuleInfo>, IBotTick, IBotExpansionTargetProvider,
-		IBotMcvExpansionSiteProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
+		IBotMcvExpansionSiteProvider, IBotMcvExpansionOpportunityProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
 		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction
 	{
 		public readonly struct FieldScore
@@ -1229,7 +1232,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var idx = crawlCommitIndex;
 			var at = scores.FindIndex(s => s.Index == idx);
-			if (at < 0)
+			if (at < 0 || (CrawlFieldLookaheadOn && scores[at].Hops <= 0))
 				return;
 
 			var tick = world.WorldTick;
@@ -1252,12 +1255,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		}
 
+		readonly CrawlRefineryWait crawlRefineryWait = new();
+		readonly Dictionary<int, int> crawlRefineryParkedUntil = new();
+
+		bool CrawlRefineryWaitParked(int field) =>
+			crawlRefineryParkedUntil.TryGetValue(field, out var until) && world.WorldTick < until;
+		int[] crawlItinerary = Array.Empty<int>();
+		AblationLatch ablateCrawlFieldLookahead;
+		bool CrawlFieldLookaheadOn => Info.CrawlFieldLookaheadEnabled && Info.DriveBaseCrawl && CrawlAdvanceOnlyOn
+			&& !ablateCrawlFieldLookahead.Off(player, AblationIds.CrawlFieldLookahead);
+
+		bool CrawlDestinationReserved(CPos center) =>
+			TakenByMcvSite(center, mcvLeases.Centers(), Info.ClaimRadiusCells)
+			|| TakenByMcvSite(center, expansionMcvSites.Values, Info.ClaimRadiusCells);
+
+		bool IsShortCrawlField(CPos center, IReadOnlyList<CPos> yards) =>
+			!CrawlBeyondCap(center, yards, CrawlFieldLookahead.ShortRange(
+				CrawlMaxDistanceCells(), Info.ReachCells, Info.LinkStepCells, Info.McvMinHops));
+
 		FieldScore? ChooseTarget(List<FieldScore> scores)
 		{
 			var sticky = CrawlTargetStickyOn;
 			var capped = CrawlAdvanceOnlyOn;
 			if (!sticky && !capped)
 			{
+				crawlRefineryWait.Observe(-1, world.WorldTick, 0);
 				crawlCommitIndex = -1;
 				return scores.Count > 0 ? scores[0] : null;
 			}
@@ -1265,7 +1287,44 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (sticky && CrawlStickyExpiryOn && crawlCommitIndex >= 0)
 				ExpireStalledCrawl(scores);
 
-			var at = ChooseCrawlTarget(scores, sticky ? crawlCommitIndex : -1, capped ? CrawlMaxDistanceCells() : -1, CrawlAnchorCells(), out var keep);
+			var yards = CrawlAnchorCells();
+			if (CrawlFieldLookaheadOn)
+			{
+				var crawlCandidates = scores.Where(f => !CrawlRefineryWaitParked(f.Index) && CrawlFieldLookahead.Eligible(
+					f.Hops, IsShortCrawlField(f.Center, yards), CrawlDestinationReserved(f.Center))).ToArray();
+				var itinerary = CrawlFieldLookahead.Replan(crawlCandidates, crawlItinerary, Info.ReachCells, Info.LinkStepCells);
+				var reached = itinerary.Length > 0 && itinerary[0].Hops <= 0 ? itinerary[0].Index : -1;
+				var tick = world.WorldTick;
+				if (crawlRefineryWait.Observe(reached, tick, Info.CrawlNoAdvanceParkTicks))
+				{
+					// Timeout is neither service nor a placement failure. Leave queued work alone.
+					crawlRefineryParkedUntil[reached] = tick + Math.Max(1, Info.CrawlNoAdvanceParkTicks);
+					crawlCommitIndex = -1;
+					crawlRefineryWait.Observe(-1, tick, 0);
+					itinerary = CrawlFieldLookahead.Replan(crawlCandidates.Where(f => f.Index != reached).ToArray(),
+						crawlItinerary, Info.ReachCells, Info.LinkStepCells);
+#if CAMEO_DEV_LOGGING
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-REFINERY-WAIT parked field {reached} at tick {tick}");
+#endif
+				}
+
+				crawlItinerary = itinerary.Select(f => f.Index).ToArray();
+				if (itinerary.Length > 0)
+				{
+					if (crawlCommitIndex != itinerary[0].Index)
+						crawlCommitIndex = -1;
+					return itinerary[0];
+				}
+
+				crawlCommitIndex = -1;
+			}
+			else
+			{
+				crawlItinerary = Array.Empty<int>();
+				crawlRefineryWait.Observe(-1, world.WorldTick, 0);
+			}
+
+			var at = ChooseCrawlTarget(scores, sticky ? crawlCommitIndex : -1, capped ? CrawlMaxDistanceCells() : -1, yards, out var keep);
 			if (!keep)
 				crawlCommitIndex = -1;
 
@@ -2502,6 +2561,91 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return best;
 		}
 
+		/// <summary>Pure long-MCV gate shared by site demand and destination selection.</summary>
+		public static bool McvLongSiteEligible(FieldScore field, int minHops, bool shortCrawl, bool activeCrawlTarget, bool parked, bool reserved) =>
+			field.Hops >= minHops && !shortCrawl && !activeCrawlTarget && !parked && !reserved;
+
+		bool ActiveCrawlDestination(CPos center)
+		{
+			if (!Info.DriveBaseCrawl || Target is not FieldScore crawl)
+				return false;
+
+			if (CrawlFieldLookaheadOn && !CrawlFieldLookahead.Eligible(crawl.Hops,
+				IsShortCrawlField(crawl.Center, CrawlAnchorCells()), CrawlDestinationReserved(crawl.Center)))
+				return false;
+
+			if (CrawlAdvanceOnlyOn && !(CrawlTargetStickyOn && crawlCommitIndex == crawl.Index)
+				&& CrawlBeyondCap(crawl.Center, CrawlAnchorCells(), CrawlMaxDistanceCells()))
+				return false;
+
+			return crawl.Center == center || (crawl.Center - center).LengthSquared <= (long)Info.ClaimRadiusCells * Info.ClaimRadiusCells;
+		}
+
+		bool LongMcvCenterEligible(CPos center)
+		{
+			if (ownYardCells.Count == 0 || IsShortCrawlField(center, ownYardCells) || ActiveCrawlDestination(center))
+				return false;
+
+			var distance = ownYardCells.Min(y => (y - center).Length);
+			return Hops(distance, Info.ReachCells, Info.LinkStepCells) >= Info.McvMinHops;
+		}
+
+		CPos[] ActiveMcvReservationCenters(uint? exceptMcvId = null)
+		{
+			var centers = new List<CPos>();
+			foreach (var id in mcvLeases.Ids())
+				if (id != exceptMcvId && mcvLeases.TryGet(id, out var lease))
+					centers.Add(lease.Center);
+
+			foreach (var (id, center) in expansionMcvSites)
+				if (id != exceptMcvId)
+					centers.Add(center);
+
+			return centers.ToArray();
+		}
+
+		bool ActiveMcvSiteReserved(CPos center, uint? exceptMcvId = null) =>
+			TakenByMcvSite(center, ActiveMcvReservationCenters(exceptMcvId), Info.ClaimRadiusCells);
+
+		bool LongMcvSiteAvailable(CPos center) => LongMcvCenterEligible(center) && !ActiveMcvSiteReserved(center);
+
+		CPos[] McvReservationCenters(uint? exceptMcvId = null)
+		{
+			var centers = new List<CPos>(ActiveMcvReservationCenters(exceptMcvId));
+
+			if (ExpansionClaimOn)
+			{
+				var ownTeamSite = exceptMcvId.HasValue && expansionMcvSites.TryGetValue(exceptMcvId.Value, out var ownSite)
+					? ownSite : (CPos?)null;
+				centers.AddRange(ExpansionClaims.Claims.Keys
+					.Where(k => (k.Owner == player || k.Owner.IsAlliedWith(player)) && (!ownTeamSite.HasValue || k.Site != ownTeamSite.Value))
+					.Select(k => k.Site));
+			}
+
+			return centers.ToArray();
+		}
+
+		bool LongMcvFieldEligible(FieldScore field, uint? exceptMcvId = null)
+		{
+			var parked = parkedUntil.TryGetValue(field.Index, out var until) && world.WorldTick < until;
+			var reserved = TakenByMcvSite(field.Center, McvReservationCenters(exceptMcvId), Info.ClaimRadiusCells);
+			return McvLongSiteEligible(field, Info.McvMinHops, IsShortCrawlField(field.Center, ownYardCells),
+				ActiveCrawlDestination(field.Center), parked, reserved);
+		}
+
+		IEnumerable<FieldScore> FreeLongMcvFields() => LastScores.Where(f => LongMcvFieldEligible(f));
+
+		bool IBotMcvExpansionOpportunityProvider.HasLongMcvOpportunity()
+		{
+			if (IsTraitDisabled || !Info.DriveMcvSite)
+				return false;
+
+			if (ExpansionClaimOn && expansionPending.Count > 0)
+				return expansionPending.Any(p => PendingReservationUsable(ExpansionClaims, p));
+
+			return FreeLongMcvFields().Any();
+		}
+
 		// ---- FE-1 (§12.24): pure helpers, free of world state so they can be tested ----
 
 		/// <summary>
@@ -3223,9 +3367,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (unitBuilders == null || resources == null)
 				return;
 
-			// A construction MCV pays only if the building line cannot reach a free field soon.
-			var farFieldFree = LastScores.Any(f => f.Hops >= Info.McvMinHops
-				&& !(parkedUntil.TryGetValue(f.Index, out var until) && world.WorldTick < until));
+			// A construction MCV is requested only for a currently free long field: sites the crawl can
+			// already reach, the active crawl destination, stale/parked fields and existing MCV claims do not count.
+			var freeLongFields = FreeLongMcvFields().ToArray();
+			var farFieldFree = freeLongFields.Length > 0;
 
 			// Yards + construction MCVs in the field + MCVs already in a queue (factory-level and player-level).
 			var active = world.Actors.Count(a => a.Owner == player && !a.IsDead
@@ -3271,9 +3416,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// replacement allowance so a lost yard can be refounded.
 			if (Info.CoverAllFields)
 			{
-				var tick = world.WorldTick;
-				var freeFarFields = LastScores.Count(f => f.Hops >= Info.McvMinHops
-					&& !(parkedUntil.TryGetValue(f.Index, out var until) && tick < until));
+				var freeFarFields = freeLongFields.Length;
 				var inflightCap = Math.Min(Math.Max(freeFarFields, 1), Math.Max(1, Info.CoverAllFieldsMaxInflight));
 				coverFloor = active + inflightCap;
 				targetCount = Math.Max(targetCount, coverFloor);
@@ -3296,8 +3439,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// REF-1 B2: the request rides under the cash reserve — queueing the MCV costs nothing until
 			// production starts, so the standing want must not wait for a re-plan that happens to see cash.
-			if (ExpansionClaimOn && (queued > 0 || !TryReserveExpansionRequest(bot, active, ref targetCount)))
-				return;
+			if (ExpansionClaimOn)
+			{
+				// Cleanup must run while an MCV is already queued too; otherwise orphan actor claims and
+				// expired request intents can survive indefinitely behind the admission early return.
+				ReconcileExpansionOwnership(bot);
+				if (queued > 0)
+				{
+					RevalidatePendingExpansionSites();
+					return;
+				}
+				else if (!TryReserveExpansionRequest(bot, active, ref targetCount))
+					return;
+			}
 
 			if (!McvDue(ExpansionClaimOn || farFieldFree, active + queued, targetCount))
 				return;
@@ -3331,11 +3485,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (unitBuilder.RequestedProductionCount(bot, mcvType) > 0)
 				return;
 
-			unitBuilder.RequestUnitProduction(bot, mcvType);
+			CPos selectedSite = default;
+			ExpansionClaim selectedClaim = default;
+			long requestId = 0;
+			if (ExpansionClaimOn && (!TrySelectExpansionRequest(out selectedSite, out selectedClaim)
+				|| !TryAllocateExpansionRequestId(out requestId)))
+				return;
 
-			// The claim is committed only when the request is on the builder's books; a request that did not land books nothing.
-			if (ExpansionClaimOn && ExpansionRequestPolicy.ShouldCommit(unitBuilder.RequestedProductionCount(bot, mcvType)))
-				CommitExpansionRequest(mcvType);
+			unitBuilder.RequestUnitProduction(bot, mcvType);
+			// The exact selected claim is committed only when the request lands; no second search after observer callbacks.
+			if (requestId != 0 && ExpansionRequestPolicy.ShouldCommit(unitBuilder.RequestedProductionCount(bot, mcvType)))
+				CommitExpansionRequest(mcvType, selectedSite, selectedClaim, requestId);
 #if CAMEO_DEV_LOGGING
 			if (YardRampOn)
 				Log.Write("debug", $"AI ({player.ClientIndex}): RM-03 ramp floor {rampFloor} vs target {preRampTarget} / cover {coverFloor}: "
@@ -3365,6 +3525,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.DriveMcvSite)
 				return null;
 
+			if (mcvLeases.TryGet(mcv.ActorID, out var savedLease)
+				&& !LastScores.Any(f => f.Center == savedLease.Center && LongMcvFieldEligible(f, mcv.ActorID)))
+			{
+				mcvLeases.Release(mcv.ActorID);
+				LeaseObserved((int)McvLeaseEnd.SiteInvalidated, mcv.ActorID, savedLease.Field, savedLease.Center);
+			}
+
 			if (ExpansionClaimOn && RoleOf(mcv.Info) == McvRole.Expansion)
 			{
 				var site = TeamClaimedMcvSite(mcv, out var tracked);
@@ -3378,6 +3545,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var rejected = new HashSet<int>();
 			bool Eligible(FieldScore f)
 			{
+				if (!LongMcvFieldEligible(f, mcv.ActorID))
+					return false;
+
 				// MCV-SAFE-01 (CG only): never a field inside a remembered enemy defence/production/artillery zone, nor one already refused for this MCV.
 				if (safe != null && (rejected.Contains(f.Index) || !McvSafeSiteAllowed(safe, f)))
 					return false;
@@ -3793,17 +3963,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 				}
 
-				if (Info.FieldCoverage)
+				if (constructionYardTypes.Contains(a.Info.Name))
 				{
-					if (a.Info.HasTraitInfo<BuildingInfo>())
-						allBuildingCells.Add(a.Location);
-
-					if (constructionYardTypes.Contains(a.Info.Name))
-					{
-						yardCells.Add(a.Location);
+					yardCells.Add(a.Location);
+					if (Info.FieldCoverage)
 						yardObservations.Add(new ExpansionYardRefineryHandoff.Yard(a.ActorID, a.Location));
-					}
 				}
+
+				if (Info.FieldCoverage && a.Info.HasTraitInfo<BuildingInfo>())
+					allBuildingCells.Add(a.Location);
 
 				// CRAWL-SAFETY: armed own buildings count as front cover — collected for both GBA
 				// branches, so a defence tower keeps scoring even without buildable area.
@@ -3837,7 +4005,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.FieldCoverage)
 			{
 				ownBuildingCells = allBuildingCells;
-				ownYardCells = yardCells;
 				if (Info.DriveRefineries)
 					EnsureFieldModel();
 				var newYards = yardRefineryHandoff.ObserveYards(yardObservations);
@@ -3895,6 +4062,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 				}
 			}
+
+			// The MCV/crawl range gate needs construction-yard anchors even when FieldCoverage is off.
+			ownYardCells = yardCells;
 
 			var diagonalCells = Info.FieldCoverage ? MapDiagonalCells() : 1;
 			var incomePerTick = CurrentIncomePerTick();
@@ -4616,6 +4786,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				&& !(inflightByOwner.TryGetValue(claimedDefence.Owner, out var claimedItems) && claimedItems.Contains(claimedDefence.Item)))
 			{
 				frontDefenceClaim = null;
+			}
+
+			// A general opportunity may still be useful to MCV and assist consumers.
+			// It is not permission to spend on crawl links outside our crawl domain.
+			if (CrawlFieldLookaheadOn && Target is FieldScore proposed
+				&& (CrawlRefineryWaitParked(proposed.Index)
+					|| !CrawlFieldLookahead.Eligible(proposed.Hops, IsShortCrawlField(proposed.Center, CrawlAnchorCells()),
+						CrawlDestinationReserved(proposed.Center))))
+			{
+				frontSafety.ResetCorridor();
+				return;
 			}
 
 			if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, claimableAnchorsInReach, link.Info != null))

@@ -29,10 +29,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly record struct ExpansionSite(CPos Center, CPos[] Cells, int Spreaders);
 		readonly record struct ExpansionBid(OpenRA.Player Player, int Deadline, int Limit, CPos[] Sites);
-		readonly record struct ExpansionClaim(OpenRA.Player Player, int Expires, uint? ActorId = null);
+		readonly record struct ExpansionClaim(OpenRA.Player Player, int Expires, uint? ActorId = null, long RequestId = 0);
 		const string ExpansionSaveKey = "TeamExpansionV2";
-		const int ExpansionSaveVersion = 2;
-		internal sealed record SavedClaim(int X, int Y, int Expires, uint? ActorId);
+		const int ExpansionSaveVersion = 4;
+		internal sealed record SavedClaim(int X, int Y, int Expires, uint? ActorId, long RequestId = 0);
 		internal sealed record SavedMcv(uint ActorId, SavedCell Site);
 		internal sealed record SavedCell(int X, int Y)
 		{
@@ -45,14 +45,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// RESERVED: ProducerId is never filled today. IBotRequestUnitProduction carries no producer/lane info, so every request binds by
 		/// the FIFO fallback (oldest of the same type). It stays reserved until ENG-MCV-DEFER-01 (deferred engine MCV work) gives lane info.
 		/// </summary>
-		internal sealed record PendingExpansion(int X, int Y, int Since, string Type, uint? ProducerId = null)
+		internal sealed record PendingExpansion(int X, int Y, int Since, string Type, uint? ProducerId = null, long RequestId = 0)
 		{
 			public CPos Cell() => new(X, Y);
 		}
 
-		// Version 2: the pending request is a FIFO list. Key and version changed with it; the V1 shape never left a draft (every switch default off).
+		// V3 adds planner-local request ownership; V4 separates non-reserving recovery hints. Keep the V2 key so older saves can be read.
 		internal sealed record SavedExpansion(int Version, int Epoch, SavedClaim[] Claims, SavedMcv[] Mcvs, SavedCell[] BidSites, int BidDeadline,
-			int BidLimit, PendingExpansion[] Pending, int ForecastTick, int Deadline, long Stock, SavedCell[] Observed);
+			int BidLimit, PendingExpansion[] Pending, int ForecastTick, int Deadline, long Stock, SavedCell[] Observed,
+			long NextRequestId = 1, SavedMcv[] RecoveryHints = null);
 
 		/// <summary>The save text: base64 of the JSON of one planner's state. A damaged or foreign text decodes to null, never throws.</summary>
 		internal static class ExpansionSave
@@ -67,22 +68,97 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				try
 				{
 					var state = JsonSerializer.Deserialize<SavedExpansion>(Convert.FromBase64String(text));
-					if (state == null || state.Version != ExpansionSaveVersion)
+					if (state == null || (state.Version != 2 && state.Version != 3 && state.Version != ExpansionSaveVersion))
 						return null;
 
-					return state with
+					// Missing arrays remain backward compatible, but null elements cannot be restored.
+					if (state.Claims?.Any(c => c == null) == true ||
+						state.Mcvs?.Any(m => m == null || m.Site == null) == true ||
+						state.BidSites?.Any(c => c == null) == true ||
+						state.Pending?.Any(p => p == null) == true ||
+						state.Observed?.Any(c => c == null) == true ||
+						state.RecoveryHints?.Any(m => m == null || m.Site == null) == true)
+						return null;
+
+					state = state with
 					{
 						Claims = state.Claims ?? [],
 						Mcvs = state.Mcvs ?? [],
 						BidSites = state.BidSites ?? [],
 						Pending = state.Pending ?? [],
 						Observed = state.Observed ?? [],
+						RecoveryHints = state.RecoveryHints ?? [],
 					};
+
+					if (state.Pending.Any(p => string.IsNullOrEmpty(p.Type)) ||
+						state.Claims.Select(c => (c.X, c.Y)).Distinct().Count() != state.Claims.Length ||
+						state.Mcvs.Select(m => m.ActorId).Distinct().Count() != state.Mcvs.Length ||
+						state.Mcvs.Select(m => (m.Site.X, m.Site.Y)).Distinct().Count() != state.Mcvs.Length ||
+						state.RecoveryHints.Select(m => m.ActorId).Distinct().Count() != state.RecoveryHints.Length ||
+						state.RecoveryHints.Any(h => state.Mcvs.Any(m => m.ActorId == h.ActorId)) ||
+						state.Pending.Select(p => (p.X, p.Y)).Distinct().Count() != state.Pending.Length ||
+						!ActorClaimsMatchSavedMcvs(state.Claims, state.Mcvs))
+						return null;
+
+					if (state.Version < 4 && state.RecoveryHints.Length != 0)
+						return null;
+
+					if (state.Version == ExpansionSaveVersion && !SavedMcvsMatchActorClaims(state.Mcvs, state.Claims))
+						return null;
+
+					if (state.Version == 2)
+						return state.Claims.Any(c => c.RequestId != 0) || state.Pending.Any(p => p.RequestId != 0) ? null : state;
+
+					if (state.NextRequestId <= 0 ||
+						state.Pending.Any(p => p.RequestId <= 0 || p.RequestId >= state.NextRequestId) ||
+						state.Pending.Select(p => p.RequestId).Distinct().Count() != state.Pending.Length ||
+						state.Claims.Any(c => c.RequestId < 0 || (c.RequestId != 0 &&
+							(c.ActorId.HasValue || !state.Pending.Any(p => p.RequestId == c.RequestId && p.X == c.X && p.Y == c.Y)))))
+						return null;
+
+					return state;
 				}
 				catch (Exception e) when (e is FormatException or JsonException or NotSupportedException or ArgumentException)
 				{
 					return null;
 				}
+			}
+
+			/// <summary>Actor-bound claims must have exactly one reverse actor/site mapping; unclaimed recovery hints are allowed.</summary>
+			public static bool ActorClaimsMatchSavedMcvs(IReadOnlyList<SavedClaim> claims, IReadOnlyList<SavedMcv> mcvs)
+			{
+				var actorClaims = claims.Where(c => c.ActorId.HasValue).ToArray();
+				if (actorClaims.Select(c => c.ActorId).Distinct().Count() != actorClaims.Length)
+					return false;
+
+				foreach (var claim in actorClaims)
+					if (mcvs.Count(m => m.ActorId == claim.ActorId && m.Site.X == claim.X && m.Site.Y == claim.Y) != 1)
+						return false;
+
+				return true;
+			}
+
+			public static bool HasExactActorClaim(SavedMcv mcv, IReadOnlyList<SavedClaim> claims) =>
+				claims.Count(c => c.ActorId == mcv.ActorId && c.X == mcv.Site.X && c.Y == mcv.Site.Y) == 1;
+
+			public static bool SavedMcvsMatchActorClaims(IReadOnlyList<SavedMcv> mcvs, IReadOnlyList<SavedClaim> claims) =>
+				mcvs.Count == claims.Count(c => c.ActorId.HasValue) && mcvs.All(m => HasExactActorClaim(m, claims));
+
+			public static void RestoreMcvSiteMappings(SavedExpansion state, IDictionary<uint, CPos> activeSites, IDictionary<uint, CPos> recoveryHints)
+			{
+				activeSites.Clear();
+				recoveryHints.Clear();
+				foreach (var mcv in state.Mcvs)
+				{
+					if (HasExactActorClaim(mcv, state.Claims))
+						activeSites[mcv.ActorId] = mcv.Site.ToCell();
+					else
+						// V2/V3 could persist a planner hint without a live actor claim. Migrate it as non-reserving retry state.
+						recoveryHints[mcv.ActorId] = mcv.Site.ToCell();
+				}
+
+				foreach (var hint in state.RecoveryHints ?? [])
+					recoveryHints[hint.ActorId] = hint.Site.ToCell();
 			}
 		}
 
@@ -103,7 +179,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						return i;
 
 				for (var i = 0; i < pending.Count; i++)
-					if (pending[i].Type == producedType)
+					if (pending[i].Type == producedType && !pending[i].ProducerId.HasValue)
 						return i;
 
 				return -1;
@@ -121,6 +197,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			public static bool Orphaned(int ageTicks, bool intentLive, bool inProduction) =>
 				ageTicks >= TeamExpandEpochTicks && !intentLive && !inProduction;
+		}
+
+		internal static class ExpansionMcvRecoveryPolicy
+		{
+			public static bool KeepHint(bool liveOwnedExpansionMcv, bool acquiredSite, bool explicitRelease) =>
+				liveOwnedExpansionMcv && !acquiredSite && !explicitRelease;
+
+			public static bool MayAcquireSite(bool siteLegal, bool claimAvailable, bool noConflictingAllyClaim) =>
+				siteLegal && claimAvailable && noConflictingAllyClaim;
 		}
 
 		bool ExpansionRequestLive(IBot bot, string type) =>
@@ -190,7 +275,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		long expansionPreviousStock;
 		readonly HashSet<CPos> expansionObservedCells = new();
 		readonly List<PendingExpansion> expansionPending = new();
+		long nextExpansionRequestId = 1;
 		readonly Dictionary<uint, CPos> expansionMcvSites = new();
+		readonly Dictionary<uint, CPos> expansionMcvRecoveryHints = new();
 		CPos[] expansionBidSites = [];
 
 		bool ExpansionAtlasOn => Info.TeamExpandAtlas && !ablateExpansionAtlas.Off(player, AblationIds.TeamExpandAtlas);
@@ -264,6 +351,58 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			expansionObservedCells.UnionWith(observations);
 		}
 
+		void ReconcileExpansionOwnership(IBot bot)
+		{
+			var now = world.WorldTick;
+			var registry = ExpansionClaims;
+			registry.Advance(world, now);
+
+			foreach (var (actorId, site) in expansionMcvSites.ToArray())
+			{
+				var actor = world.GetActorById(actorId);
+				if (IsLiveOwnedExpansionMcv(actor))
+					continue;
+
+				expansionMcvSites.Remove(actorId);
+				expansionMcvRecoveryHints.Remove(actorId);
+				ReleaseActorClaim(registry, site, actorId);
+			}
+
+			foreach (var actorId in expansionMcvRecoveryHints.Keys.ToArray())
+			{
+				var actor = world.GetActorById(actorId);
+				if (ExpansionMcvRecoveryPolicy.KeepHint(IsOwnedExpansionMcv(actor), acquiredSite: false, explicitRelease: false))
+					continue;
+
+				expansionMcvRecoveryHints.Remove(actorId);
+			}
+
+			for (var i = expansionPending.Count - 1; i >= 0; i--)
+			{
+				var pending = expansionPending[i];
+				var age = now - pending.Since;
+				// A live request or production item can outlast the site lease. Keep its identity.
+				if (!ExpansionRequestPolicy.Orphaned(age, ExpansionRequestLive(bot, pending.Type), ExpansionRequestInProduction(pending.Type)))
+					continue;
+
+				ReleasePendingClaim(registry, pending);
+				expansionPending.RemoveAt(i);
+			}
+
+			// Actor-bound claims are valid only when their reverse mapping still names the same live owned MCV.
+			// Mappings without claims are retained as actor-specific recovery hints and revalidated before use.
+			foreach (var (key, claim) in registry.Claims.Where(kv => kv.Key.Owner == player && kv.Value.ActorId.HasValue).ToArray())
+			{
+				var actorId = claim.ActorId.Value;
+				var actor = world.GetActorById(actorId);
+				if (claim.Player == player && expansionMcvSites.TryGetValue(actorId, out var mappedSite)
+					&& mappedSite == key.Site && IsLiveOwnedExpansionMcv(actor))
+					continue;
+
+				registry.Claims.Remove(key);
+			}
+		}
+
 		bool TryReserveExpansionRequest(IBot bot, int active, ref int targetCount)
 		{
 			var now = world.WorldTick;
@@ -274,30 +413,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var limit = MapDiagonalCells() >= Info.TeamExpandLargeMapDiagonal ? Info.TeamExpandLargeClaims : Info.TeamExpandSmallClaims;
 			limit = Math.Clamp(limit, 1, 2);
 
-			foreach (var (actorId, site) in expansionMcvSites.ToArray())
-			{
-				var actor = world.GetActorById(actorId);
-				if (actor != null && !actor.IsDead && actor.IsInWorld && actor.Owner == player)
-					continue;
-
-				expansionMcvSites.Remove(actorId);
-				registry.Claims.Remove((player, site));
-			}
-
-			for (var i = expansionPending.Count - 1; i >= 0; i--)
-			{
-				var age = now - expansionPending[i].Since;
-				var timedOut = age >= 8 * TeamExpandEpochTicks;
-				if (!timedOut && !ExpansionRequestPolicy.Orphaned(age, ExpansionRequestLive(bot, expansionPending[i].Type), ExpansionRequestInProduction(expansionPending[i].Type)))
-					continue;
-
-				registry.Claims.Remove((player, expansionPending[i].Cell()));
-				expansionPending.RemoveAt(i);
-			}
-
 			// Recovery keeps priority: with no live construction yard the MCV module's own recovery owns the next MCV, and no expansion request is raised.
 			if (!HasLiveConstructionYard())
 				return false;
+
+			RevalidatePendingExpansionSites(registry);
 
 			// The map floor consumes site availability; it does not lift legality or create a second MCV order owner.
 			var seats = Math.Max(1, world.Players.Count(p => p.WinState == WinState.Undefined && p.Playable));
@@ -323,10 +443,67 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return UnboundClaimSites(registry).Any();
 		}
 
+		bool AvailableUnboundClaim(ExpansionClaim claim) =>
+			claim.Player == player && !claim.ActorId.HasValue && claim.RequestId == 0 && claim.Expires > world.WorldTick;
+
+		bool IsOwnedExpansionMcv(Actor actor) => actor != null && !actor.IsDead
+			&& actor.Owner == player && constructionMcvTypes.Contains(actor.Info.Name) && RoleOf(actor.Info) == McvRole.Expansion;
+
+		bool IsLiveOwnedExpansionMcv(Actor actor) => IsOwnedExpansionMcv(actor) && actor.IsInWorld;
+
+		bool ConflictingAllyClaim(ExpansionRegistry registry, CPos site) =>
+			registry.Claims.Keys.Any(k => k.Site == site && k.Owner != player && k.Owner.IsAlliedWith(player));
+
+		bool OwnPendingClaim(ExpansionClaim claim, PendingExpansion pending) =>
+			pending.RequestId > 0 && claim.Player == player && !claim.ActorId.HasValue && claim.RequestId == pending.RequestId;
+
+		bool PendingReservationUsable(ExpansionRegistry registry, PendingExpansion pending) =>
+			registry.Claims.TryGetValue((player, pending.Cell()), out var claim) && OwnPendingClaim(claim, pending)
+			&& claim.Expires > world.WorldTick && !ConflictingAllyClaim(registry, pending.Cell())
+			&& LongMcvSiteAvailable(pending.Cell());
+
+		void ReleasePendingClaim(ExpansionRegistry registry, PendingExpansion pending)
+		{
+			if (registry.Claims.TryGetValue((player, pending.Cell()), out var claim) && OwnPendingClaim(claim, pending))
+				registry.Claims.Remove((player, pending.Cell()));
+		}
+
+		void ReleaseActorClaim(ExpansionRegistry registry, CPos site, uint actorId)
+		{
+			if (registry.Claims.TryGetValue((player, site), out var claim) && claim.Player == player && claim.ActorId == actorId)
+				registry.Claims.Remove((player, site));
+		}
+
+		bool TryAllocateExpansionRequestId(out long id)
+		{
+			id = 0;
+			if (nextExpansionRequestId <= 0 || nextExpansionRequestId == long.MaxValue)
+				return false;
+
+			id = nextExpansionRequestId++;
+			return true;
+		}
+
 		IEnumerable<CPos> UnboundClaimSites(ExpansionRegistry registry) =>
-			registry.Claims.Where(kv => kv.Value.Player == player && !expansionMcvSites.ContainsValue(kv.Key.Site)
-					&& !expansionPending.Exists(p => p.Cell() == kv.Key.Site))
+			registry.Claims.Where(kv => kv.Key.Owner == player && AvailableUnboundClaim(kv.Value)
+					&& !expansionMcvSites.ContainsValue(kv.Key.Site) && !ConflictingAllyClaim(registry, kv.Key.Site)
+					&& LongMcvSiteAvailable(kv.Key.Site))
 				.Select(kv => kv.Key.Site).OrderBy(c => c.X).ThenBy(c => c.Y);
+
+		bool TrySelectExpansionRequest(out CPos site, out ExpansionClaim selected)
+		{
+			var registry = ExpansionClaims;
+			foreach (var candidate in UnboundClaimSites(registry))
+			{
+				site = candidate;
+				selected = registry.Claims[(player, site)];
+				return true;
+			}
+
+			site = default;
+			selected = default;
+			return false;
+		}
 
 		bool HasLiveConstructionYard()
 		{
@@ -353,7 +530,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var mapScale = Math.Max(1, MapDiagonalCells());
 			var rankedAnchors = anchors.OrderBy(c => c.X).ThenBy(c => c.Y).ToArray();
-			return PublicExpansionAtlas().Where(s => !Claimed(s.Center, anchors, Info.ClaimRadiusCells) && !registry.ClaimedByAlly(player, s.Center))
+			return PublicExpansionAtlas().Where(s => LongMcvSiteAvailable(s.Center)
+					&& !Claimed(s.Center, anchors, Info.ClaimRadiusCells) && !registry.ClaimedByAlly(player, s.Center))
 				.Select(s => (Site: s, Score: s.Cells.Sum(c => (long)authoredValues.GetValueOrDefault(world.Map.Resources[c].Type)) * Info.TeamExpandStockWeight
 					+ (long)s.Spreaders * Info.TeamExpandRegrowthWeight
 					- (long)NearestOwnBuildingDistance(s.Center) * Info.TeamExpandDistanceWeight * 100 / mapScale
@@ -378,28 +556,44 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return Math.Max(threatProviders.MergedThreatAt(early), threatProviders.MergedThreatAt(late));
 		}
 
-		void CommitExpansionRequest(string mcvType)
+		void CommitExpansionRequest(string mcvType, CPos site, ExpansionClaim selected, long requestId)
 		{
-			var site = UnboundClaimSites(ExpansionClaims).First();
-			expansionPending.Add(new PendingExpansion(site.X, site.Y, world.WorldTick, mcvType));
+			var registry = ExpansionClaims;
+			var pending = new PendingExpansion(site.X, site.Y, world.WorldTick, mcvType, RequestId: requestId);
+			// A request observer may have invalidated the selected claim. Keep the intent, but do not steal a replacement.
+			if (registry.Claims.TryGetValue((player, site), out var claim) && claim == selected
+				&& AvailableUnboundClaim(claim) && !ConflictingAllyClaim(registry, site) && LongMcvSiteAvailable(site))
+				registry.Claims[(player, site)] = claim with { RequestId = requestId };
+
+			expansionPending.Add(pending);
 		}
 
 		void INotifyOtherProduction.UnitProducedByOther(Actor self, Actor producer, Actor produced, string productionType, TypeDictionary init)
 		{
-			if (world.IsLoadingGameSave || expansionPending.Count == 0 || produced.Owner != player || producer.Owner != player)
+			if (world.IsLoadingGameSave || expansionPending.Count == 0 || produced.Owner != player || producer.Owner != player
+				|| expansionMcvSites.ContainsKey(produced.ActorID))
 				return;
 
 			var index = ExpansionRequestBinder.Match(expansionPending, produced.Info.Name, producer.ActorID, HasLiveConstructionYard());
 			if (index < 0)
 				return;
 
-			var site = expansionPending[index].Cell();
+			var pending = expansionPending[index];
+			var site = pending.Cell();
 			expansionPending.RemoveAt(index);
 			var registry = ExpansionClaims;
-			if (registry.Claims.TryGetValue((player, site), out var claim) && !claim.ActorId.HasValue)
+			if (PendingReservationUsable(registry, pending))
 			{
-				registry.Claims[(player, site)] = claim with { ActorId = produced.ActorID };
+				var claim = registry.Claims[(player, site)];
+				registry.Claims[(player, site)] = claim with { ActorId = produced.ActorID, RequestId = 0 };
 				expansionMcvSites[produced.ActorID] = site;
+				expansionMcvRecoveryHints.Remove(produced.ActorID);
+			}
+			else
+			{
+				ReleasePendingClaim(registry, pending);
+				// The site is only a retry hint: it must not reserve a crawl or another MCV destination.
+				expansionMcvRecoveryHints[produced.ActorID] = site;
 			}
 		}
 
@@ -412,13 +606,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var registry = ExpansionClaims;
 			var claims = registry.Claims.Where(kv => kv.Key.Owner == player)
 				.OrderBy(kv => kv.Key.Site.X).ThenBy(kv => kv.Key.Site.Y)
-				.Select(kv => new SavedClaim(kv.Key.Site.X, kv.Key.Site.Y, kv.Value.Expires, kv.Value.ActorId)).ToArray();
+				.Select(kv => new SavedClaim(kv.Key.Site.X, kv.Key.Site.Y, kv.Value.Expires, kv.Value.ActorId, kv.Value.RequestId)).ToArray();
 			var mcvs = expansionMcvSites.OrderBy(kv => kv.Key)
+				.Select(kv => new SavedMcv(kv.Key, new SavedCell(kv.Value.X, kv.Value.Y))).ToArray();
+			var recoveryHints = expansionMcvRecoveryHints.OrderBy(kv => kv.Key)
 				.Select(kv => new SavedMcv(kv.Key, new SavedCell(kv.Value.X, kv.Value.Y))).ToArray();
 			registry.Bids.TryGetValue(player, out var bid);
 			var state = new SavedExpansion(ExpansionSaveVersion, registry.Epoch, claims, mcvs, SaveCells(expansionBidSites),
 				bid.Deadline, bid.Limit, expansionPending.ToArray(), expansionForecastTick, expansionDeadline, expansionPreviousStock,
-				SaveCells(expansionObservedCells.OrderBy(c => c.X).ThenBy(c => c.Y)));
+				SaveCells(expansionObservedCells.OrderBy(c => c.X).ThenBy(c => c.Y)), nextExpansionRequestId, recoveryHints);
 			return [new MiniYamlNode(ExpansionSaveKey, ExpansionSave.Encode(state))];
 		}
 
@@ -443,14 +639,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				registry.Bids[player] = new ExpansionBid(player, state.BidDeadline, state.BidLimit, expansionBidSites);
 
 			foreach (var claim in state.Claims)
-				registry.Claims[(player, new CPos(claim.X, claim.Y))] = new ExpansionClaim(player, claim.Expires, claim.ActorId);
+				registry.Claims[(player, new CPos(claim.X, claim.Y))] = new ExpansionClaim(player, claim.Expires, claim.ActorId, claim.RequestId);
 
-			expansionMcvSites.Clear();
-			foreach (var mcv in state.Mcvs)
-				expansionMcvSites[mcv.ActorId] = mcv.Site.ToCell();
+			ExpansionSave.RestoreMcvSiteMappings(state, expansionMcvSites, expansionMcvRecoveryHints);
 
 			expansionPending.Clear();
-			expansionPending.AddRange(state.Pending);
+			nextExpansionRequestId = state.Version == 2 ? 1 : state.NextRequestId;
+			foreach (var pending in state.Pending)
+			{
+				if (state.Version == 2 && TryAllocateExpansionRequestId(out var id))
+					expansionPending.Add(pending with { RequestId = id });
+				else
+					expansionPending.Add(pending);
+			}
 			expansionForecastTick = state.ForecastTick;
 			expansionDeadline = state.Deadline;
 			expansionPreviousStock = state.Stock;
@@ -460,54 +661,141 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		CPos? TeamClaimedMcvSite(Actor mcv, out bool tracked)
 		{
-			tracked = expansionMcvSites.TryGetValue(mcv.ActorID, out var site);
-			if (!tracked)
+			tracked = false;
+			if (mcv == null)
 				return null;
+
+			var hasActiveSite = expansionMcvSites.TryGetValue(mcv.ActorID, out var site);
+			var hasRecoveryHint = expansionMcvRecoveryHints.TryGetValue(mcv.ActorID, out var hint);
+			if (!hasActiveSite && !hasRecoveryHint)
+				return null;
+
+			tracked = true;
+			if (!IsLiveOwnedExpansionMcv(mcv))
+			{
+				expansionMcvSites.Remove(mcv.ActorID);
+				expansionMcvRecoveryHints.Remove(mcv.ActorID);
+				if (hasActiveSite)
+					ReleaseActorClaim(ExpansionClaims, site, mcv.ActorID);
+				tracked = false;
+				return null;
+			}
 
 			var registry = ExpansionClaims;
 			var now = world.WorldTick;
 			registry.Advance(world, now);
-			if (registry.Claims.TryGetValue((player, site), out var claim) && TeamExpandSiteLegal(mcv, site))
-			{
-				registry.Claims[(player, site)] = claim with { ActorId = mcv.ActorID };
+			if (hasActiveSite && registry.Claims.TryGetValue((player, site), out var claim) && claim.Player == player
+				&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site))
 				return site;
+
+			// If an active site became invalid, demote it to a non-reserving retry hint before searching.
+			// A failed search keeps the hint so later replans can retry without vetoing other destinations.
+			if (hasActiveSite)
+			{
+				expansionMcvSites.Remove(mcv.ActorID);
+				ReleaseActorClaim(registry, site, mcv.ActorID);
+				if (!hasRecoveryHint)
+				{
+					hint = site;
+					expansionMcvRecoveryHints[mcv.ActorID] = hint;
+					hasRecoveryHint = true;
+				}
 			}
 
-			// Prefer another active claim in this epoch before falling back near an allied base.
-			foreach (var alternate in registry.Claims.Keys.Where(k => k.Owner == player && k.Site != site && !expansionMcvSites.ContainsValue(k.Site))
-				.OrderBy(k => (k.Site - mcv.Location).LengthSquared).ThenBy(k => k.Site.X).ThenBy(k => k.Site.Y))
+			bool TryAcquire(CPos candidate)
 			{
-				if (expansionPending.Exists(p => p.Cell() == alternate.Site) || !TeamExpandSiteLegal(mcv, alternate.Site))
-					continue;
+				var candidateClaim = default(ExpansionClaim);
+				var ownClaim = registry.Claims.TryGetValue((player, candidate), out candidateClaim)
+					&& AvailableUnboundClaim(candidateClaim);
+				var noConflictingAlly = !ConflictingAllyClaim(registry, candidate);
+				var noConflictingClaim = ownClaim || !registry.ClaimedByAlly(player, candidate)
+					&& !registry.Claims.ContainsKey((player, candidate));
+				if (!ExpansionMcvRecoveryPolicy.MayAcquireSite(TeamExpandSiteLegal(mcv, candidate), noConflictingClaim, noConflictingAlly))
+					return false;
 
-				expansionMcvSites[mcv.ActorID] = alternate.Site;
-				var alternateClaim = registry.Claims[alternate];
-				registry.Claims[alternate] = alternateClaim with { ActorId = mcv.ActorID };
-				registry.Claims.Remove((player, site));
-				return alternate.Site;
+				if (ownClaim)
+					registry.Claims[(player, candidate)] = candidateClaim with { ActorId = mcv.ActorID, RequestId = 0 };
+				else if (!registry.Claims.TryAdd((player, candidate), new ExpansionClaim(player, now, mcv.ActorID)))
+					return false;
+
+				expansionMcvSites[mcv.ActorID] = candidate;
+				expansionMcvRecoveryHints.Remove(mcv.ActorID);
+				return true;
+			}
+
+			if (hasRecoveryHint && TryAcquire(hint))
+				return hint;
+
+			// Prefer another active claim in this epoch before falling back near an allied base.
+			foreach (var alternate in UnboundClaimSites(registry).Where(c => !hasRecoveryHint || c != hint)
+				.OrderBy(c => (c - mcv.Location).LengthSquared).ThenBy(c => c.X).ThenBy(c => c.Y))
+			{
+				if (TryAcquire(alternate))
+					return alternate;
 			}
 
 			// Re-rank with current anchors and observations before giving up the team lease.
 			var anchors = TeamExpansionAnchors();
 			foreach (var candidate in RankExpansionSites(registry, anchors))
 			{
-				if (registry.ClaimedByAlly(player, candidate) || Claimed(candidate, anchors, Info.ClaimRadiusCells)
-					|| !TeamExpandSiteLegal(mcv, candidate))
+				if ((hasRecoveryHint && candidate == hint) || Claimed(candidate, anchors, Info.ClaimRadiusCells))
 					continue;
 
-				registry.Claims.Remove((player, site));
-				registry.Claims.Add((player, candidate), new ExpansionClaim(player, now, mcv.ActorID));
-				expansionMcvSites[mcv.ActorID] = candidate;
-				return candidate;
+				if (TryAcquire(candidate))
+					return candidate;
 			}
 
 			// Never return another player's claimed site. Prefer an accessible anchor on lease loss.
 			foreach (var anchor in anchors.OrderBy(c => (c - mcv.Location).LengthSquared).ThenBy(c => c.X).ThenBy(c => c.Y))
-				if (TeamExpandSiteLegal(mcv, anchor))
+				if (!registry.ClaimedByAlly(player, anchor) && TeamExpandSiteLegal(mcv, anchor))
 					return anchor;
 
 			TeamExpandFallback(mcv);
 			return null;
+		}
+
+		void RevalidatePendingExpansionSites(ExpansionRegistry registry)
+		{
+			var anchors = TeamExpansionAnchors();
+			for (var i = 0; i < expansionPending.Count; i++)
+			{
+				var pending = expansionPending[i];
+				if (PendingReservationUsable(registry, pending))
+					continue;
+
+				ReleasePendingClaim(registry, pending);
+				if (pending.RequestId <= 0)
+					continue;
+
+				// Reuse a genuinely available own claim first, then acquire a freshly ranked free site.
+				if (TrySelectExpansionRequest(out var site, out var selected))
+				{
+					registry.Claims[(player, site)] = selected with { RequestId = pending.RequestId };
+					expansionPending[i] = pending with { X = site.X, Y = site.Y };
+					continue;
+				}
+
+				foreach (var replacement in RankExpansionSites(registry, anchors))
+				{
+					var expires = (int)Math.Min(int.MaxValue, (long)world.WorldTick + 8 * TeamExpandEpochTicks);
+					if (expires <= world.WorldTick || !LongMcvSiteAvailable(replacement) || registry.ClaimedByAlly(player, replacement)
+						|| !registry.Claims.TryAdd((player, replacement), new ExpansionClaim(player, expires, RequestId: pending.RequestId)))
+						continue;
+
+					expansionPending[i] = pending with { X = replacement.X, Y = replacement.Y };
+					break;
+				}
+			}
+		}
+
+		void RevalidatePendingExpansionSites()
+		{
+			if (!HasLiveConstructionYard())
+				return;
+
+			var registry = ExpansionClaims;
+			registry.Advance(world, world.WorldTick);
+			RevalidatePendingExpansionSites(registry);
 		}
 
 		static int NearestExpansionAnchorDistance(CPos site, IReadOnlyList<CPos> anchors)
@@ -537,6 +825,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool TeamExpandSiteLegal(Actor mcv, CPos site)
 		{
+			if (!LongMcvCenterEligible(site) || ActiveMcvSiteReserved(site, mcv.ActorID))
+				return false;
+
 			var locomotor = mcv.TraitOrDefault<Mobile>()?.Locomotor;
 			return locomotor != null && pathFinder != null
 				&& pathFinder.PathMightExistForLocomotorBlockedByImmovable(locomotor, mcv.Location, site)

@@ -11,9 +11,17 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
+	/// <summary>Reports whether a construction MCV has a current, observed long-range expansion opportunity.</summary>
+	[RequireExplicitImplementation]
+	public interface IBotMcvExpansionOpportunityProvider
+	{
+		bool HasLongMcvOpportunity();
+	}
+
 	// NW-REGRESS-01 fix 1 (rows unit_afford_weight, harv_paygo, mcv_paygo). Pure decisions, no state, nothing read from the game.
 	public static class McvPaygoCA
 	{
@@ -26,12 +34,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The clamp of the learned affordable multiplier in percent: never below neutral, never above x5.</summary>
 		public const int AffordPercentMin = 100, AffordPercentMax = 500;
 
-		/// <summary>
-		/// A construction-MCV request may start now. Only when this bot has no MCV in any of its queues (at most one in production), and either it has no construction yard (a REBUILD: always, any cash,
-		/// as MCV-REBUILD-01) or the cash covers the expansion MCV's counted price (an EXPANSION: ordered only at that moment's cash; afterwards it builds pay-as-you-go).
-		/// </summary>
-		public static bool McvAdmits(bool mcvType, bool hasYard, int mcvInQueues, int cash, int expansionCash) =>
-			mcvType && mcvInQueues <= 0 && (!hasYard || cash >= Math.Max(0, expansionCash));
+		/// <summary>Expansion starts require a live long-range opportunity and sufficient cash; rebuilds remain unconditional.</summary>
+		public static bool McvAdmits(bool mcvType, bool hasYard, int mcvInQueues, int cash, int expansionCash, bool hasLongMcvOpportunity) =>
+			mcvType && mcvInQueues <= 0 && (!hasYard || hasLongMcvOpportunity && cash >= Math.Max(0, expansionCash));
 
 		/// <summary>
 		/// MCVs in production as the admission counts them: the ones in a queue plus one for an MCV order of the last <paramref name="latencyTicks"/> ticks that has not reached the queue scan yet.
