@@ -346,7 +346,12 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheWiringSavesOnAnySwitchBindsOnlyThroughTheBinderAndRaisesNoRequestWithoutAYard()
 		{
 			var code = Source();
-			Assert.That(code, Does.Contain("if (!ExpansionAtlasOn)\n\t\t\t\treturn null;"));
+			Assert.That(code, Does.Contain("if (crawlSave != null)\n\t\t\t\tnodes.Add(new MiniYamlNode(CrawlLookaheadSaveKey, crawlSave));"));
+			Assert.That(code, Does.Contain("if (!ExpansionAtlasOn)\n\t\t\t\treturn nodes.Count == 0 ? null : nodes;"));
+			var atlasGate = code.IndexOf("if (!ExpansionAtlasOn)\n\t\t\t\treturn nodes.Count == 0 ? null : nodes;", StringComparison.Ordinal);
+			var expansionSave = code.IndexOf("nodes.Add(new MiniYamlNode(ExpansionSaveKey, ExpansionSave.Encode(state)));", StringComparison.Ordinal);
+			Assert.That(atlasGate, Is.GreaterThan(0));
+			Assert.That(expansionSave, Is.GreaterThan(atlasGate), "expansion save remains behind the atlas gate");
 			Assert.That(code, Does.Contain("ExpansionRequestBinder.Match(expansionPending, produced.Info.Name, producer.ActorID, HasLiveConstructionYard())"));
 			Assert.That(code, Does.Contain("if (!HasLiveConstructionYard())\n\t\t\t\treturn false;"));
 			Assert.That(code, Does.Contain("registry.Epoch = Math.Max(registry.Epoch, state.Epoch);"));
