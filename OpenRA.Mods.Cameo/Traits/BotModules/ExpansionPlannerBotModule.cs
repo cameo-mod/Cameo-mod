@@ -1310,16 +1310,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool CrawlFieldLookaheadOn => Info.CrawlFieldLookaheadEnabled && Info.DriveBaseCrawl && CrawlAdvanceOnlyOn
 			&& !ablateCrawlFieldLookahead.Off(player, AblationIds.CrawlFieldLookahead);
 
-		bool CrawlDestinationReserved(CPos center) =>
+		bool CrawlDestinationReserved(CPos center, IReadOnlyList<CPos> teamClaimCenters = null) =>
 			TakenByMcvSite(center, mcvLeases.Centers(), Info.ClaimRadiusCells)
 			|| TakenByMcvSite(center, expansionMcvSites.Values, Info.ClaimRadiusCells)
-			|| (CrawlFieldLookaheadOn && TakenByMcvSite(center, LiveExpansionClaimCenters(), Info.ClaimRadiusCells));
+			|| (CrawlFieldLookaheadOn && TakenByMcvSite(center,
+				teamClaimCenters ?? LiveExpansionClaimCenters(), Info.ClaimRadiusCells));
 
-		// This read is deliberately independent of McvReservationCenters/ActiveMcvReservationCenters and crawl target selection.
-		// It catches saved own/allied claims before an MCV actor or lease exists, without treating recovery hints as reservations.
+		// This read is independent of McvReservationCenters/ActiveMcvReservationCenters and crawl target selection.
+		// It includes saved own/allied claims before an MCV actor or lease exists, but never recovery hints.
 		CPos[] LiveExpansionClaimCenters()
 		{
-			if (!ExpansionClaimOn)
+			if (!CrawlFieldLookaheadOn)
 				return Array.Empty<CPos>();
 
 			var now = world.WorldTick;
@@ -1327,15 +1328,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var (key, claim) in ExpansionClaims.Claims)
 			{
 				var ownerIsSelfOrAlly = key.Owner == player || key.Owner.IsAlliedWith(player);
-				var actorLive = false;
-				if (claim.ActorId is uint actorId)
-				{
-					var actor = world.GetActorById(actorId);
-					actorLive = actor != null && !actor.IsDead && actor.IsInWorld && actor.Owner == key.Owner;
-				}
+				// Filter ownership before actor lookup: enemy claim IDs must never be resolved through live actor state.
+				if (!ownerIsSelfOrAlly || claim.Player != key.Owner)
+					continue;
 
-				if (ExpansionClaimReservationPolicy.ShouldReserve(ownerIsSelfOrAlly, claim.Player == key.Owner,
-						claim.ActorId.HasValue, actorLive, claim.Expires, now))
+				Func<bool> actorIsLive = null;
+				if (claim.ActorId is uint actorId)
+					actorIsLive = () =>
+					{
+						var actor = world.GetActorById(actorId);
+						return actor != null && !actor.IsDead && actor.IsInWorld && actor.Owner == key.Owner;
+					};
+
+				if (ExpansionClaimReservationPolicy.ShouldReserve(ownerIsSelfOrAlly, claimantMatchesOwner: true,
+						claim.ActorId.HasValue, claim.Expires, now, actorIsLive))
 					centers.Add(key.Site);
 			}
 
@@ -1348,12 +1354,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Target can be a general opportunity when the itinerary is empty. Such a fallback must
 		// not reserve a parked crawl destination against the long-MCV planner.
-		bool CrawlLookaheadEligible(FieldScore field, IReadOnlyList<CPos> yards = null) =>
+		bool CrawlLookaheadEligible(FieldScore field, IReadOnlyList<CPos> yards = null, IReadOnlyList<CPos> teamClaimCenters = null) =>
 			!CrawlRefineryWaitParked(field.Index)
 			&& !(crawlParkedUntil.TryGetValue(field.Index, out var crawlUntil) && world.WorldTick < crawlUntil)
 			&& !(parkedUntil.TryGetValue(field.Index, out var fieldUntil) && world.WorldTick < fieldUntil)
 			&& CrawlFieldLookahead.Eligible(field.Hops, IsShortCrawlField(field.Center, yards ?? CrawlAnchorCells()),
-				CrawlDestinationReserved(field.Center));
+				CrawlDestinationReserved(field.Center, teamClaimCenters));
 
 		FieldScore? ChooseTarget(List<FieldScore> scores)
 		{
@@ -1373,7 +1379,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var yards = CrawlAnchorCells();
 			if (CrawlFieldLookaheadOn)
 			{
-				var crawlCandidates = scores.Where(f => CrawlLookaheadEligible(f, yards)).ToArray();
+				// Use one current claim snapshot for this candidate-ranking pass; later spend checks take a fresh snapshot.
+				var teamClaimCenters = LiveExpansionClaimCenters();
+				var crawlCandidates = scores.Where(f => CrawlLookaheadEligible(f, yards, teamClaimCenters)).ToArray();
 				var itinerary = CrawlFieldLookahead.Replan(crawlCandidates, crawlItinerary, Info.ReachCells, Info.LinkStepCells);
 				var reached = itinerary.Length > 0 && itinerary[0].Hops <= 0 ? itinerary[0].Index : -1;
 				var tick = world.WorldTick;

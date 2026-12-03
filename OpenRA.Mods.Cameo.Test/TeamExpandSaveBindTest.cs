@@ -278,47 +278,58 @@ namespace OpenRA.Mods.Cameo.Test
 		const int now = 100;
 		var head = new OpenRA.CPos(20, 30);
 		Assert.That(ExpansionPlannerBotModule.ExpansionClaimReservationPolicy.ShouldReserve(
-			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: false, actorLive: false, expires: 101, now), Is.True,
+			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: false, expires: 101, now, actorIsLive: null), Is.True,
 			"a saved own unbound head remains reserved while its claim is live");
 		Assert.That(ExpansionPlannerBotModule.ExpansionClaimReservationPolicy.ShouldReserve(
-			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: false, actorLive: false, expires: 101, now), Is.True,
-			"an allied queued/request-bound claim has the same expiry-based reservation semantics");
+			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: false, expires: 101, now, actorIsLive: null), Is.True,
+			"an allied queued/request-bound claim remains reserved even when this planner's own expansion claim switch is off");
 		Assert.That(ExpansionPlannerBotModule.TakenByMcvSite(head, new[] { head }, 0), Is.True);
 		Assert.That(CrawlFieldLookahead.Eligible(hops: 2, inShortRange: false, reservedByMcv: true), Is.False,
 			"restored itinerary head is revalidated against live MCV claim sites");
 		Assert.That(ExpansionPlannerBotModule.ExpansionClaimReservationPolicy.ShouldReserve(
-			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: false, actorLive: false, expires: now, now), Is.False,
+			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: false, expires: now, now, actorIsLive: null), Is.False,
 			"request and unbound claims stop reserving at expiry even before registry pruning");
 		Assert.That(ExpansionPlannerBotModule.ExpansionClaimReservationPolicy.ShouldReserve(
-			ownerIsSelfOrAlly: false, claimantMatchesOwner: true, actorBound: false, actorLive: false, expires: now + 1, now), Is.False,
-			"unrelated players do not reserve this team's crawl fields");
+			ownerIsSelfOrAlly: false, claimantMatchesOwner: true, actorBound: true, expires: now + 1, now, actorIsLive: () => throw new AssertionException("enemy actor lookup")), Is.False,
+			"enemy claims are rejected before invoking actor lookup");
 		Assert.That(ExpansionPlannerBotModule.ExpansionClaimReservationPolicy.ShouldReserve(
-			ownerIsSelfOrAlly: true, claimantMatchesOwner: false, actorBound: false, actorLive: false, expires: now + 1, now), Is.False,
-			"a stale or mismatched claimant is not authoritative");
+			ownerIsSelfOrAlly: true, claimantMatchesOwner: false, actorBound: true, expires: now + 1, now, actorIsLive: () => throw new AssertionException("mismatched claimant actor lookup")), Is.False,
+			"mismatched claimants are rejected before invoking actor lookup");
+		var actorLookups = 0;
 		Assert.That(ExpansionPlannerBotModule.ExpansionClaimReservationPolicy.ShouldReserve(
-			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: true, actorLive: true, expires: now, now), Is.True,
-			"a live actor-bound claim is independent of request expiry");
+			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: true, expires: now, now,
+			actorIsLive: () => { actorLookups++; return true; }), Is.True);
+		Assert.That(actorLookups, Is.EqualTo(1), "a relevant actor-bound claim resolves its holder exactly once");
 		Assert.That(ExpansionPlannerBotModule.ExpansionClaimReservationPolicy.ShouldReserve(
-			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: true, actorLive: false, expires: now + 1, now), Is.False,
+			ownerIsSelfOrAlly: true, claimantMatchesOwner: true, actorBound: true, expires: now + 1, now, actorIsLive: null), Is.False,
 			"a released/dead actor claim no longer reserves");
 		Assert.That(ExpansionPlannerBotModule.TakenByMcvSite(head, Array.Empty<OpenRA.CPos>(), 0), Is.False,
 			"removing the claim releases the site");
 
 		var planner = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs")).Replace("\r\n", "\n");
-		var reservation = planner.Substring(planner.IndexOf("bool CrawlDestinationReserved(CPos center)", StringComparison.Ordinal),
-			planner.IndexOf("bool IsShortCrawlField", planner.IndexOf("bool CrawlDestinationReserved(CPos center)", StringComparison.Ordinal), StringComparison.Ordinal)
-			- planner.IndexOf("bool CrawlDestinationReserved(CPos center)", StringComparison.Ordinal));
-		Assert.That(reservation, Does.Contain("CrawlFieldLookaheadOn && TakenByMcvSite(center, LiveExpansionClaimCenters(), Info.ClaimRadiusCells)"),
-			"claim reservations are gated by the lookahead switch for off-parity");
+		var reservation = planner.Substring(planner.IndexOf("bool CrawlDestinationReserved(CPos center", StringComparison.Ordinal),
+			planner.IndexOf("bool IsShortCrawlField", planner.IndexOf("bool CrawlDestinationReserved(CPos center", StringComparison.Ordinal), StringComparison.Ordinal)
+			- planner.IndexOf("bool CrawlDestinationReserved(CPos center", StringComparison.Ordinal));
+		Assert.That(reservation, Does.Contain("CrawlFieldLookaheadOn && TakenByMcvSite(center"), "claim consideration follows the local crawl feature gate");
 		Assert.That(reservation, Does.Not.Contain("RecoveryHints"));
 		var revalidate = planner.Substring(planner.IndexOf("bool CrawlLookaheadEligible", StringComparison.Ordinal),
 			planner.IndexOf("FieldScore? ChooseTarget", StringComparison.Ordinal)
 			- planner.IndexOf("bool CrawlLookaheadEligible", StringComparison.Ordinal));
-		Assert.That(revalidate, Does.Contain("CrawlDestinationReserved(field.Center)"),
-			"the normal post-restore replan rechecks the itinerary head against current claims");
+		Assert.That(revalidate, Does.Contain("CrawlDestinationReserved(field.Center, teamClaimCenters)"),
+			"normal post-restore replan rechecks the itinerary head against current claims");
 		var restoreStart = planner.IndexOf("void RestoreCrawlLookaheadWhenReady()", StringComparison.Ordinal);
 		var restoreEnd = planner.IndexOf("bool CrawlRefineryWaitParked", restoreStart, StringComparison.Ordinal);
 		Assert.That(planner.Substring(restoreStart, restoreEnd - restoreStart), Does.Contain("crawlItinerary = itinerary"));
+
+		var chooseStart = planner.IndexOf("FieldScore? ChooseTarget(List<FieldScore> scores)", StringComparison.Ordinal);
+		var chooseEnd = planner.IndexOf("FieldScore? ActiveCrawlField()", chooseStart, StringComparison.Ordinal);
+		var choose = planner.Substring(chooseStart, chooseEnd - chooseStart);
+		Assert.That(choose.Split("LiveExpansionClaimCenters()", StringSplitOptions.None).Length - 1, Is.EqualTo(1),
+			"candidate filtering takes exactly one claim snapshot");
+		Assert.That(choose, Does.Contain("CrawlLookaheadEligible(f, yards, teamClaimCenters)"));
+		var updateStart = planner.IndexOf("void UpdateCrawlWant(", StringComparison.Ordinal);
+		var freshRevalidation = planner.IndexOf("CrawlLookaheadEligible(proposed)", updateStart, StringComparison.Ordinal);
+		Assert.That(freshRevalidation, Is.GreaterThan(updateStart), "spending revalidation does not reuse a stale ranking snapshot");
 
 		var liveClaimsStart = planner.IndexOf("CPos[] LiveExpansionClaimCenters()", StringComparison.Ordinal);
 		var liveClaimsEnd = planner.IndexOf("bool IsShortCrawlField", liveClaimsStart, StringComparison.Ordinal);
@@ -326,10 +337,14 @@ namespace OpenRA.Mods.Cameo.Test
 		Assert.That(liveClaims, Does.Contain("ExpansionClaims.Claims"));
 		Assert.That(liveClaims, Does.Contain("claim.Expires, now"));
 		Assert.That(liveClaims, Does.Contain("key.Owner.IsAlliedWith(player)"));
+		Assert.That(liveClaims, Does.Not.Contain("ExpansionClaimOn"), "allied claims are observed regardless of this planner's claim feature setting");
+		Assert.That(liveClaims, Does.Not.Contain("RequestId"), "both unbound and request-bound claims are considered");
 		Assert.That(liveClaims, Does.Not.Contain("McvReservationCenters"));
 		Assert.That(liveClaims, Does.Not.Contain("ActiveMcvReservationCenters"));
 		Assert.That(liveClaims, Does.Not.Contain("ActiveCrawlField"));
 		Assert.That(liveClaims, Does.Not.Contain("RecoveryHints"));
+		Assert.That(liveClaims.IndexOf("if (!ownerIsSelfOrAlly || claim.Player != key.Owner)", StringComparison.Ordinal), Is.LessThan(liveClaims.IndexOf("world.GetActorById", StringComparison.Ordinal)),
+			"owner/claimant filtering precedes live actor lookup");
 	}
 
 	[Test]

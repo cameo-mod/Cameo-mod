@@ -211,9 +211,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal static class ExpansionClaimReservationPolicy
 		{
 			// Actor-bound claims are live while their holder remains; request/unbound claims reserve only until expiry.
+			// Resolve actor state lazily so irrelevant owners and expired unbound claims never trigger actor lookup.
 			public static bool ShouldReserve(bool ownerIsSelfOrAlly, bool claimantMatchesOwner, bool actorBound,
-				bool actorLive, int expires, int now) =>
-				ownerIsSelfOrAlly && claimantMatchesOwner && (actorBound ? actorLive : expires > now);
+				int expires, int now, Func<bool> actorIsLive) =>
+				ownerIsSelfOrAlly && claimantMatchesOwner && (actorBound ? actorIsLive?.Invoke() == true : expires > now);
 		}
 
 		bool ExpansionRequestLive(IBot bot, string type) =>
