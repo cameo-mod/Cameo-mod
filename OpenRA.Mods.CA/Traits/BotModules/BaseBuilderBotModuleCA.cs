@@ -1459,9 +1459,20 @@ namespace OpenRA.Mods.CA.Traits
 			if (!producerOrdersInFlight.TryGetValue(producer.ActorID, out var log))
 				return false;
 
-			foreach (var e in log)
-				if (!takeWork() || ((long)now - e.Tick <= OrderGraceTicks && matches(e.Item)))
+			// Orders are appended in world-tick order. Once the newest remaining
+			// record is expired, older records cannot protect an obligation.
+			for (var i = log.Count - 1; i >= 0; i--)
+			{
+				if (!takeWork())
 					return true;
+
+				var entry = log[i];
+				if ((long)now - entry.Tick > OrderGraceTicks)
+					break;
+
+				if (matches(entry.Item))
+					return true;
+			}
 
 			return false;
 		}
