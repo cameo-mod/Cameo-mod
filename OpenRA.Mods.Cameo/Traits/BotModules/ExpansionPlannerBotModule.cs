@@ -4818,11 +4818,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// queues can still own paid/ready items. Inspect only our own queue state.
 			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
 			{
-				if (!TakeCensusWork())
-					return true;
-
 				if (pair.Actor.Owner != player)
 					continue;
+
+				// Foreign queue counts must not affect the crawl verdict.
+				if (!TakeCensusWork())
+					return true;
 
 				var queue = pair.Trait;
 				if (queue.GetType() != typeof(ProductionQueue) && queue.GetType() != typeof(ClassicProductionQueue))
