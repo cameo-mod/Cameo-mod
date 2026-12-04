@@ -4799,8 +4799,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 
 				var queue = pair.Trait;
+				// Upfront queues hide unaffordable items from BuildableItems. A cash dip
+				// must not permit spending that could delay a refinery.
 				if (queue.AllQueued().Any(i => IsRefinery(i.ActorInfo))
-					|| (queue.Enabled && queue.BuildableItems().Any(IsRefinery)))
+					|| (queue.Enabled && (queue.Info.PayUpFront ? queue.AllItems() : queue.BuildableItems()).Any(IsRefinery)))
 					return true;
 			}
 
