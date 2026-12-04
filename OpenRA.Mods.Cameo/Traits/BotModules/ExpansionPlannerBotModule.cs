@@ -671,7 +671,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 	public partial class ExpansionPlannerBotModule : ConditionalTrait<ExpansionPlannerBotModuleInfo>, IBotTick, IBotExpansionTargetProvider,
 		IBotMcvExpansionSiteProvider, IBotMcvExpansionOpportunityProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
-		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction
+		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction,
+		OpenRA.Mods.CA.Traits.IBotDecisionSource
 	{
 		public readonly struct FieldScore
 		{
@@ -1541,6 +1542,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+
+			// BOT-DECISION-LOG-01 WP3: queued until the host installs the decision sink (a no-op in release).
+			decisionHub = world.WorldActor.TraitOrDefault<OpenRA.Mods.CA.Traits.CameoLogHub>();
+			decisionHub?.RegisterDecisionSource(this);
 			constructionMcvTypes = self.Info.TraitInfos<McvExpansionManagerBotModuleInfo>()
 				.SelectMany(i => i.ConstructionMcvTypes).ToHashSet();
 			constructionYardTypes = self.Info.TraitInfos<McvExpansionManagerBotModuleInfo>()
@@ -3820,6 +3825,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 				}
 
+				RecordMcvSiteCandidate(mcv, s, tick);
 				(mcvHandout, var park) = TrackMcvHandout(mcvHandout, s.Index, Info.McvMaxSiteHandouts);
 				if (park)
 				{

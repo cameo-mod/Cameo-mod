@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
@@ -53,6 +54,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>BOT-DECISION-LOG-01: the decision sink, separate from the mission/engagement sink. Null in release.</summary>
 		public IBotDecisionSink Decisions { get; private set; } = NullBotDecisionSink.Instance;
 
+		readonly List<IBotDecisionSource> pendingDecisionSources = new();
+
 		public void InstallDecisions(IBotDecisionSink sink)
 		{
 			ArgumentNullException.ThrowIfNull(sink);
@@ -60,6 +63,22 @@ namespace OpenRA.Mods.CA.Traits
 				throw new InvalidOperationException("A bot decision log sink is already installed.");
 
 			Decisions = sink;
+			foreach (var source in pendingDecisionSources)
+				sink.Register(source);
+			pendingDecisionSources.Clear();
+		}
+
+		/// <summary>
+		/// Registers a module with the decision sink. Modules are created before the sink is installed (at WorldLoaded),
+		/// so sources registered earlier are queued and replayed by <see cref="InstallDecisions"/>. Null sink: a no-op.
+		/// </summary>
+		public void RegisterDecisionSource(IBotDecisionSource source)
+		{
+			ArgumentNullException.ThrowIfNull(source);
+			if (Decisions == NullBotDecisionSink.Instance)
+				pendingDecisionSources.Add(source);
+			else
+				Decisions.Register(source);
 		}
 	}
 }
