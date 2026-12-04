@@ -224,6 +224,26 @@ namespace OpenRA.Mods.Cameo.Test
 	}
 
 	[Test]
+	public void McvDemandCountsRegisteredSharedQueueItemsExactlyOnce()
+	{
+		var planner = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs")).Replace("\r\n", "\n");
+		var request = planner.IndexOf("void RequestMcv(IBot bot)", StringComparison.Ordinal);
+		Assert.That(request, Is.GreaterThanOrEqualTo(0));
+		var start = planner.IndexOf("var queued = world.ActorsWithTrait<ProductionQueue>()", request, StringComparison.Ordinal);
+		Assert.That(start, Is.GreaterThan(request));
+		var end = planner.IndexOf(';', start);
+		Assert.That(end, Is.GreaterThan(start));
+		var count = planner.Substring(start, end - start);
+		Assert.That(count, Does.Contain("tp.Actor.Owner == player && tp.Trait.Enabled"));
+		Assert.That(count, Does.Contain(".SelectMany(tp => tp.Trait.AllQueued())"));
+		Assert.That(count, Does.Contain(".Count(q => constructionMcvTypes.Contains(q.Item))"));
+		Assert.That(count, Does.Not.Contain(".Concat("));
+		Assert.That(count, Does.Not.Contain(".Distinct("), "distinct same-name items must still count separately");
+		Assert.That(ExpansionPlannerBotModule.McvDue(true, 1 + 1, 3), Is.True);
+		Assert.That(ExpansionPlannerBotModule.McvDue(true, 1 + 2, 3), Is.False);
+	}
+
+	[Test]
 	public void QueuedMcvPathRunsOwnershipAndOrphanCleanupBeforeItsEarlyReturn()
 	{
 		var planner = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs")).Replace("\r\n", "\n");

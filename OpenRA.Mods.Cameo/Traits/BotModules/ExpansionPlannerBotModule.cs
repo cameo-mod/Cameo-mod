@@ -3549,12 +3549,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Yards + construction MCVs in the field + MCVs already in a queue (factory-level and player-level).
 			var active = world.Actors.Count(a => a.Owner == player && !a.IsDead
 				&& (constructionMcvTypes.Contains(a.Info.Name) || constructionYardTypes.Contains(a.Info.Name)));
+			// The trait registry already includes PlayerActor's shared queues.
+			// Enumerate each registered queue once, retaining every queued item.
 			var queued = world.ActorsWithTrait<ProductionQueue>()
 				.Where(tp => tp.Actor.Owner == player && tp.Trait.Enabled)
 				.SelectMany(tp => tp.Trait.AllQueued())
-				.Concat(player.PlayerActor.TraitsImplementing<ProductionQueue>()
-					.Where(t => t.Enabled)
-					.SelectMany(t => t.AllQueued()))
 				.Count(q => constructionMcvTypes.Contains(q.Item));
 
 			// UT-4: the TechRush<->Expansion axis scales the appetite — Expansion personalities keep more
@@ -4978,6 +4977,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!queue.Enabled)
 					continue;
 
+				var candidates = queue.Info.Type != null && crawlCensusRefineriesByQueueType != null
+					&& crawlCensusRefineriesByQueueType.TryGetValue(queue.Info.Type, out var categoryCandidates)
+					? categoryCandidates : crawlCensusRefineryCandidates;
+				// With an empty complete catalogue the option helper would return
+				// false regardless of current production-trait state. Pending orders
+				// and every actual queued item have already been checked above.
+				if (candidates != null && candidates.Length == 0)
+					continue;
+
 				// Match the pinned base AllItems/BuildableItems production-trait guard.
 				// Charge the raw entries instead of the lazily filtered option yields.
 				var hasMatchingProduction = false;
@@ -4997,9 +5005,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (hasMatchingProduction && !hasEnabledProduction)
 					continue;
 
-				var candidates = queue.Info.Type != null && crawlCensusRefineriesByQueueType != null
-					&& crawlCensusRefineriesByQueueType.TryGetValue(queue.Info.Type, out var categoryCandidates)
-					? categoryCandidates : crawlCensusRefineryCandidates;
 				if (CrawlCensusHasRefineryOption(queue.Producible.Keys,
 					candidates, IsRefinery, queue.CanBuild, takeWork))
 					return true;
