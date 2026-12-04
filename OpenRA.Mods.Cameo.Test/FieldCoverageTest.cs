@@ -478,6 +478,79 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void CrawlRefineryCensusSkipsOnlyEmptyDisabledStarport()
+		{
+			foreach (var enabled in new[] { false, true })
+				foreach (var queued in new[] { false, true })
+					foreach (var collecting in new[] { 0, 1 })
+						foreach (var pending in new[] { 0, 1 })
+							foreach (var active in new[] { 0, 1 })
+								Assert.That(ExpansionPlannerBotModule.CrawlCensusCanSkipDisabledStarport(enabled, queued, collecting, pending, active),
+									Is.EqualTo(!enabled && !queued && collecting == 0 && pending == 0 && active == 0));
+		}
+
+		[Test]
+		public void CrawlRefineryCensusReadScopeIncludesStockParallelQueuesOnly()
+		{
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(ProductionQueue)), Is.True);
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(ClassicProductionQueue)), Is.True);
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(ParallelProductionQueue)), Is.True);
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(ClassicParallelProductionQueue)), Is.True);
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(BulkProductionQueue)), Is.False);
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(LarvaProductionQueue)), Is.False);
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(StarportBatchProductionQueue)), Is.False);
+		}
+
+		[Test]
+		public void CompactCrawlCensusChecksCurrentMembershipAndTechWithinBudget()
+		{
+			var producible = Enumerable.Range(0, 1000).ToArray();
+			var refineries = new[] { 1, 2000 };
+			var tech = new HashSet<int>();
+			var checks = 0;
+			bool CanBuild(int item) => producible.Contains(item) && tech.Contains(item);
+			bool Take() { checks++; return true; }
+
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusHasRefineryOption(producible,
+				refineries, refineries.Contains, CanBuild, Take), Is.False);
+			Assert.That(checks, Is.EqualTo(2), "do not enumerate the 1000 raw keys");
+			tech.Add(2000); // tech flag alone does not establish queue membership
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusHasRefineryOption(producible,
+				refineries, refineries.Contains, CanBuild, Take), Is.False);
+			tech.Add(1); // new actual option between planning and admission
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusHasRefineryOption(producible,
+				refineries, refineries.Contains, CanBuild, Take), Is.True);
+			tech.Clear();
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusHasRefineryOption(producible,
+				refineries, refineries.Contains, CanBuild, () => false), Is.True, "defer on exhaustion");
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusHasRefineryOption(new[] { 1 },
+				refineries, refineries.Contains, CanBuild, Take), Is.False, "smaller raw set");
+		}
+
+		[Test]
+		public void CrawlRefineryCensusBudgetDoesNotRefillBetweenPlanningAndAdmission()
+		{
+			var budget = new ExpansionPlannerBotModule.CrawlRefineryCensusBudget();
+			Assert.That(budget.Open(10), Is.True);
+			for (var i = 0; i < 300; i++)
+				Assert.That(budget.Take(), Is.True);
+
+			Assert.That(budget.Open(10), Is.True);
+			for (var i = 0; i < 212; i++)
+				Assert.That(budget.Take(), Is.True);
+
+			Assert.That(budget.Take(), Is.False);
+			Assert.That(budget.Open(10), Is.False);
+			Assert.That(budget.Open(9), Is.False);
+			Assert.That(budget.Take(), Is.False);
+			Assert.That(budget.Open(11), Is.True);
+			for (var i = 0; i < 512; i++)
+				Assert.That(budget.Take(), Is.True);
+
+			Assert.That(budget.Take(), Is.False);
+		}
+
+		[Test]
 		public void ClaimOrderCountsClaimableInReachAndUnservedBeyond()
 		{
 			// B1's gate metric and B4's nudge metric: field A in reach and unserved is claimable; field B's

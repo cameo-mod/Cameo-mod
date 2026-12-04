@@ -1452,6 +1452,20 @@ namespace OpenRA.Mods.CA.Traits
 				&& log.Any(e => now - e.Tick <= OrderGraceTicks && matches(e.Item));
 		}
 
+		// A negative result is only valid after inspecting the whole existing log.
+		// Exhaustion is conservative for optional spending; never an admission receipt.
+		public bool HasPendingProducerOrderOrCensusDeferred(Actor producer, int now, Func<string, bool> matches, Func<bool> takeWork)
+		{
+			if (!producerOrdersInFlight.TryGetValue(producer.ActorID, out var log))
+				return false;
+
+			foreach (var e in log)
+				if (!takeWork() || ((long)now - e.Tick <= OrderGraceTicks && matches(e.Item)))
+					return true;
+
+			return false;
+		}
+
 		/// <summary>
 		/// ECON-A-FIX (R6): the anchor this demand's refinery would claim — evaluated as if the committed
 		/// yard's footprint already stood, so an outpost beyond today's frontier can still reserve (the

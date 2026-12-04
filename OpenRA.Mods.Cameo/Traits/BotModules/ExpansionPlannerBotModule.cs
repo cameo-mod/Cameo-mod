@@ -1059,8 +1059,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int claimableAnchorsInReach;
 		bool crawlWantBypassedRefineryGate;
 		const int CrawlRefineryCensusWorkLimit = 512;
-		int crawlRefineryCensusTick = -1;
-		int crawlRefineryCensusRemaining;
+		readonly CrawlRefineryCensusBudget crawlRefineryCensusBudget = new();
+		// Prepared once from the authored world rules. Never a cached tech or queue verdict.
+		readonly ActorInfo[] crawlCensusRefineryCandidates;
 		int unservedBeyondReach;
 
 		// REF-1 B1 (§12.24 v2): the planner's own crawl supply — the cheapest crawl-eligible building it wants
@@ -1542,6 +1543,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.SelectMany(i => i.ConstructionMcvTypes).ToHashSet();
 			constructionYardTypes = self.Info.TraitInfos<McvExpansionManagerBotModuleInfo>()
 				.SelectMany(i => i.ConstructionYardTypes).ToHashSet();
+
+			if (info.CrawlUnbuildableRefineryDoesNotBlock)
+			{
+				var configured = self.Info.TraitInfos<BaseBuilderBotModuleCAInfo>()
+					.SelectMany(i => i.RefineryTypes).ToHashSet(StringComparer.Ordinal);
+				crawlCensusRefineryCandidates = world.Map.Rules.Actors.Values
+					.Where(a => a.HasTraitInfo<RefineryInfo>() || configured.Contains(a.Name))
+					.OrderBy(a => a.Name, StringComparer.Ordinal).ToArray();
+			}
 		}
 
 		void IBotPositionsUpdated.UpdatedBaseCenter(CPos newLocation) { baseCenter = newLocation; }
@@ -4780,70 +4790,170 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static int CrawlRefineryBlockCount(int globalCount, bool enabled, Func<bool> hasRefineryWorkOrOption) =>
 			enabled && globalCount > 0 && !hasRefineryWorkOrOption() ? 0 : globalCount;
 
-		bool HasRefineryWorkOrOption()
+		// Shared work accounting for the planner and optional A7 revalidation.
+		// The budget counts inspected own records, not global enumeration or elapsed time.
+		internal sealed class CrawlRefineryCensusBudget
 		{
-			if (crawlRefineryCensusTick != world.WorldTick)
-			{
-				crawlRefineryCensusTick = world.WorldTick;
-				crawlRefineryCensusRemaining = CrawlRefineryCensusWorkLimit;
-			}
+			int tick = -1;
+			int remaining;
 
-			bool TakeCensusWork()
+			public bool Open(int now)
 			{
-				if (crawlRefineryCensusRemaining == 0)
+				if (now < 0 || now < tick)
 					return false;
 
-				crawlRefineryCensusRemaining--;
-				return true;
+				if (now != tick)
+				{
+					tick = now;
+					remaining = CrawlRefineryCensusWorkLimit;
+				}
+
+				return remaining > 0;
 			}
 
-			if (crawlRefineryCensusRemaining == 0)
-				return true;
+			public bool Take()
+			{
+				if (remaining <= 0)
+					return false;
 
-			// An unavailable builder census is not evidence that production is impossible.
-			if (baseBuilders == null || !baseBuilders.Any(b => b.IsTraitEnabled()))
+				remaining--;
 				return true;
+			}
+		}
 
-			foreach (var builder in baseBuilders)
-				if (builder.BuildingsBeingProduced == null || builder.Info.RefineryTypes.Any(name =>
-					builder.BuildingsBeingProduced.TryGetValue(name, out var count) && count > 0))
+		// Read-only census scope is deliberately broader than exact production
+		// admission. The two stock parallel queues retain the base queue list and
+		// tech set; ClassicParallel only wraps the option getters with Enabled.
+		// Bulk, Starport, Larva and arbitrary subclasses still require a separate
+		// observation contract; never infer absence from an unsupported queue.
+		internal static bool CrawlCensusSupportsQueueType(Type type) =>
+			type == typeof(ProductionQueue) || type == typeof(ClassicProductionQueue)
+			|| type == typeof(ParallelProductionQueue) || type == typeof(ClassicParallelProductionQueue);
+
+		// This is an absence check for one known disabled shared queue, not a
+		// general Starport admission/delivery adapter. Pending orders are checked
+		// separately before using it. Any staged/queued work remains Unknown.
+		internal static bool CrawlCensusCanSkipDisabledStarport(bool enabled, bool hasQueuedItem,
+			int collecting, int pending, int active) =>
+			!enabled && !hasQueuedItem && collecting == 0 && pending == 0 && active == 0;
+
+		// A complete authored candidate set allows bounded direct membership checks.
+		// Every check uses current CanBuild; no negative tech/queue result is cached.
+		// On exhaustion preserve the veto. Null uses the original raw-key walk.
+		internal static bool CrawlCensusHasRefineryOption<T>(IReadOnlyCollection<T> producible,
+			IReadOnlyCollection<T> refineryCandidates, Func<T, bool> isRefinery,
+			Func<T, bool> canBuild, Func<bool> takeWork)
+		{
+			if (refineryCandidates != null && refineryCandidates.Count < producible.Count)
+			{
+				foreach (var candidate in refineryCandidates)
+					if (!takeWork() || canBuild(candidate))
+						return true;
+
+				return false;
+			}
+
+			foreach (var candidate in producible)
+				if (!takeWork() || (isRefinery(candidate) && canBuild(candidate)))
 					return true;
 
-			bool IsRefinery(ActorInfo info) => info == null || info.HasTraitInfo<RefineryInfo>()
-				|| baseBuilders.Any(b => b.Info.RefineryTypes.Contains(info.Name));
+			return false;
+		}
 
+		bool HasRefineryWorkOrOption()
+		{
+			if (!crawlRefineryCensusBudget.Open(world.WorldTick))
+				return true;
+
+			Func<bool> takeWork = crawlRefineryCensusBudget.Take;
+			if (baseBuilders == null)
+				return true;
+
+			var hasEnabledBuilder = false;
+			var refineryNames = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var builder in baseBuilders)
+			{
+				if (!takeWork())
+					return true;
+
+				var builderEnabled = builder.IsTraitEnabled();
+				if (builderEnabled && builder.BuildingsBeingProduced == null)
+					return true;
+
+				hasEnabledBuilder |= builderEnabled;
+				foreach (var name in builder.Info.RefineryTypes)
+				{
+					// A disabled builder no longer refreshes its aggregate recount. Keep
+					// its authored names and pending log, but not its stale count.
+					// Actual owned queue items (including disabled queues) are checked below.
+					if (!takeWork() || (builderEnabled && builder.BuildingsBeingProduced.TryGetValue(name, out var count) && count > 0))
+						return true;
+
+					refineryNames.Add(name);
+				}
+			}
+
+			if (!hasEnabledBuilder)
+				return true;
+
+			bool IsRefinery(ActorInfo info) => info == null || info.HasTraitInfo<RefineryInfo>() || refineryNames.Contains(info.Name);
 			bool IsRefineryOrder(string name) => !world.Map.Rules.Actors.TryGetValue(name, out var info) || IsRefinery(info);
 
-			// Direct current-world census, not the cached category query: disabled
-			// queues can still own paid/ready items. Inspect only our own queue state.
 			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
 			{
 				if (pair.Actor.Owner != player)
 					continue;
 
-				// Foreign queue counts must not affect the crawl verdict.
-				if (!TakeCensusWork())
+				if (!takeWork())
 					return true;
 
 				var queue = pair.Trait;
-				if (queue.GetType() != typeof(ProductionQueue) && queue.GetType() != typeof(ClassicProductionQueue))
-					return true;
+				foreach (var builder in baseBuilders)
+					if (!takeWork() || builder.HasPendingProducerOrderOrCensusDeferred(pair.Actor, world.WorldTick, IsRefineryOrder, takeWork))
+						return true;
 
-				if (baseBuilders.Any(b => b.HasPendingProducerOrder(pair.Actor, world.WorldTick, IsRefineryOrder)))
+				if (!CrawlCensusSupportsQueueType(queue.GetType()))
+				{
+					// D2k declares the Starport queue on Player, including players
+					// without a Starport producer. It cannot be an unconditional veto.
+					if (queue.GetType() == typeof(StarportBatchProductionQueue)
+						&& queue is StarportBatchProductionQueue starport
+						&& CrawlCensusCanSkipDisabledStarport(starport.Enabled, starport.CurrentItem() != null,
+							starport.CollectingCount, starport.PendingBatchCount, starport.ActiveBatchCount))
+						continue;
+
 					return true;
+				}
 
 				foreach (var item in queue.AllQueued())
-					if (!TakeCensusWork() || IsRefinery(item.ActorInfo))
+					if (!takeWork() || IsRefinery(item.ActorInfo))
 						return true;
 
 				if (!queue.Enabled)
 					continue;
 
-				// AllItems keeps unaffordable options visible for prepaid queues.
-				var options = queue.Info.PayUpFront ? queue.AllItems() : queue.BuildableItems();
-				foreach (var option in options)
-					if (!TakeCensusWork() || (IsRefinery(option) && (!queue.Info.PayUpFront || queue.CanBuild(option))))
+				// Match the pinned base AllItems/BuildableItems production-trait guard.
+				// Charge the raw entries instead of the lazily filtered option yields.
+				var hasMatchingProduction = false;
+				var hasEnabledProduction = false;
+				foreach (var production in pair.Actor.TraitsImplementing<Production>())
+				{
+					if (!takeWork())
 						return true;
+
+					if (!production.Info.Produces.Contains(queue.Info.Type))
+						continue;
+
+					hasMatchingProduction = true;
+					hasEnabledProduction |= !production.IsTraitDisabled;
+				}
+
+				if (hasMatchingProduction && !hasEnabledProduction)
+					continue;
+
+				if (CrawlCensusHasRefineryOption(queue.Producible.Keys,
+					crawlCensusRefineryCandidates, IsRefinery, queue.CanBuild, takeWork))
+					return true;
 			}
 
 			return false;
