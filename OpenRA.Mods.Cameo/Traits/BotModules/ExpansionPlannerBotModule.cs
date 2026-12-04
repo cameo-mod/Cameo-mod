@@ -1058,6 +1058,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int unservedFieldsInReach;
 		int claimableAnchorsInReach;
 		bool crawlWantBypassedRefineryGate;
+		const int CrawlRefineryCensusWorkLimit = 512;
+		int crawlRefineryCensusTick = -1;
+		int crawlRefineryCensusRemaining;
 		int unservedBeyondReach;
 
 		// REF-1 B1 (§12.24 v2): the planner's own crawl supply — the cheapest crawl-eligible building it wants
@@ -4779,6 +4782,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool HasRefineryWorkOrOption()
 		{
+			if (crawlRefineryCensusTick != world.WorldTick)
+			{
+				crawlRefineryCensusTick = world.WorldTick;
+				crawlRefineryCensusRemaining = CrawlRefineryCensusWorkLimit;
+			}
+
+			bool TakeCensusWork()
+			{
+				if (crawlRefineryCensusRemaining == 0)
+					return false;
+
+				crawlRefineryCensusRemaining--;
+				return true;
+			}
+
+			if (crawlRefineryCensusRemaining == 0)
+				return true;
+
 			// An unavailable builder census is not evidence that production is impossible.
 			if (baseBuilders == null || !baseBuilders.Any(b => b.IsTraitEnabled()))
 				return true;
@@ -4797,16 +4818,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// queues can still own paid/ready items. Inspect only our own queue state.
 			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
 			{
+				if (!TakeCensusWork())
+					return true;
+
 				if (pair.Actor.Owner != player)
 					continue;
 
 				var queue = pair.Trait;
-				// Upfront queues hide unaffordable items from BuildableItems. A cash dip
-				// must not permit spending that could delay a refinery.
-				if (baseBuilders.Any(b => b.HasPendingProducerOrder(pair.Actor, world.WorldTick, IsRefineryOrder))
-					|| queue.AllQueued().Any(i => IsRefinery(i.ActorInfo))
-					|| (queue.Enabled && (queue.Info.PayUpFront ? queue.AllItems().Where(queue.CanBuild) : queue.BuildableItems()).Any(IsRefinery)))
+				if (queue.GetType() != typeof(ProductionQueue) && queue.GetType() != typeof(ClassicProductionQueue))
 					return true;
+
+				if (baseBuilders.Any(b => b.HasPendingProducerOrder(pair.Actor, world.WorldTick, IsRefineryOrder)))
+					return true;
+
+				foreach (var item in queue.AllQueued())
+					if (!TakeCensusWork() || IsRefinery(item.ActorInfo))
+						return true;
+
+				if (!queue.Enabled)
+					continue;
+
+				// AllItems keeps unaffordable options visible for prepaid queues.
+				var options = queue.Info.PayUpFront ? queue.AllItems() : queue.BuildableItems();
+				foreach (var option in options)
+					if (!TakeCensusWork() || (IsRefinery(option) && (!queue.Info.PayUpFront || queue.CanBuild(option))))
+						return true;
 			}
 
 			return false;
