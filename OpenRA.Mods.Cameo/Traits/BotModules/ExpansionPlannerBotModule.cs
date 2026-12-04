@@ -1063,6 +1063,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Prepared once from the authored world rules. Never a cached tech or queue verdict.
 		readonly ActorInfo[] crawlCensusRefineryCandidates;
 		readonly HashSet<string> crawlCensusRefineryNames;
+		readonly Dictionary<string, ActorInfo[]> crawlCensusRefineriesByQueueType;
 		int unservedBeyondReach;
 
 		// REF-1 B1 (§12.24 v2): the planner's own crawl supply — the cheapest crawl-eligible building it wants
@@ -1553,6 +1554,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					.Where(a => a.HasTraitInfo<RefineryInfo>() || configured.Contains(a.Name))
 					.OrderBy(a => a.Name, StringComparer.Ordinal).ToArray();
 				crawlCensusRefineryNames = crawlCensusRefineryCandidates.Select(a => a.Name).ToHashSet(StringComparer.Ordinal);
+				// Exact stock CacheProducibles seeds keys by BuildableInfo's selector
+				// and may retain ConditionPrerequisite entries. Include the union
+				// from every authored producer; do not cache tech eligibility.
+				var authored = world.Map.Rules.Actors.Values;
+				var retained = authored.SelectMany(a => a.TraitInfos<ConditionPrerequisiteInfo>())
+					.Where(p => p.Actor != null && crawlCensusRefineryNames.Contains(p.Actor)).ToArray();
+				crawlCensusRefineriesByQueueType = authored.SelectMany(a => a.TraitInfos<ProductionQueueInfo>())
+					.Select(q => q.Type).Where(type => type != null).Distinct(StringComparer.Ordinal)
+					.ToDictionary(type => type, type => CrawlCensusCandidatesForCategory(crawlCensusRefineryCandidates,
+						type, retained.Where(p => p.Queue.Contains(type)).Select(p => p.Actor).ToHashSet(StringComparer.Ordinal)),
+						StringComparer.Ordinal);
 			}
 		}
 
@@ -4873,6 +4885,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return false;
 		}
 
+		// Pending producer logs are keyed by actor, not queue. Only remember a
+		// completed negative probe within this one synchronous census invocation.
+		// A positive or deferred result is never cached as absence.
+		internal static bool CrawlCensusPendingBlocks(HashSet<uint> confirmedNoPending, uint producer, Func<bool> probe)
+		{
+			if (confirmedNoPending.Contains(producer))
+				return false;
+
+			if (probe())
+				return true;
+
+			confirmedNoPending.Add(producer);
+			return false;
+		}
+
+		internal static ActorInfo[] CrawlCensusCandidatesForCategory(IEnumerable<ActorInfo> candidates, string queueType,
+			ISet<string> retainedNames) => candidates.Where(a => BuildableInfo.GetTraitForQueue(a, queueType) != null
+				|| retainedNames.Contains(a.Name)).ToArray();
+
 		bool HasRefineryWorkOrOption()
 		{
 			if (!crawlRefineryCensusBudget.Open(world.WorldTick))
@@ -4901,6 +4932,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			bool IsRefineryOrder(string name) => !world.Map.Rules.Actors.TryGetValue(name, out var info) || IsRefinery(info);
 
+			// Several Classic queues share the player actor. Scan its same
+			// pending logs only once; never share this set with a later admission.
+			var confirmedNoPending = new HashSet<uint>();
 			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
 			{
 				if (pair.Actor.Owner != player)
@@ -4910,9 +4944,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return true;
 
 				var queue = pair.Trait;
-				foreach (var builder in baseBuilders)
-					if (!takeWork() || builder.HasPendingProducerOrderOrCensusDeferred(pair.Actor, world.WorldTick, IsRefineryOrder, takeWork))
-						return true;
+				bool PendingOrDeferred()
+				{
+					foreach (var builder in baseBuilders)
+						if (!takeWork() || builder.HasPendingProducerOrderOrCensusDeferred(pair.Actor, world.WorldTick, IsRefineryOrder, takeWork))
+							return true;
+
+					return false;
+				}
+
+				if (CrawlCensusPendingBlocks(confirmedNoPending, pair.Actor.ActorID, PendingOrDeferred))
+					return true;
 
 				if (!CrawlCensusSupportsQueueType(queue.GetType()))
 				{
@@ -4953,8 +4995,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (hasMatchingProduction && !hasEnabledProduction)
 					continue;
 
+				var candidates = queue.Info.Type != null && crawlCensusRefineriesByQueueType != null
+					&& crawlCensusRefineriesByQueueType.TryGetValue(queue.Info.Type, out var categoryCandidates)
+					? categoryCandidates : crawlCensusRefineryCandidates;
 				if (CrawlCensusHasRefineryOption(queue.Producible.Keys,
-					crawlCensusRefineryCandidates, IsRefinery, queue.CanBuild, takeWork))
+					candidates, IsRefinery, queue.CanBuild, takeWork))
 					return true;
 			}
 

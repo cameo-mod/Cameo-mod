@@ -502,6 +502,30 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void CrawlCensusCategoryCandidatesIncludeMultiQueueAndRetainedEntries()
+		{
+			var building = new BuildableInfo();
+			FieldLoader.LoadFieldOrProperty(building, "Queue", "Building");
+			var multi = new BuildableInfo();
+			FieldLoader.LoadFieldOrProperty(multi, "Queue", "Building, RABuilding");
+			var a = new ActorInfo("ref.a", building);
+			var b = new ActorInfo("ref.b", multi);
+			var retained = new ActorInfo("ref.retained");
+			var other = new ActorInfo("ref.other");
+			var candidates = new[] { a, b, retained, other };
+			var retain = new HashSet<string> { retained.Name };
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusCandidatesForCategory(candidates, "Building", retain),
+				Is.EqualTo(new[] { a, b, retained }));
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusCandidatesForCategory(candidates, "RABuilding", retain),
+				Is.EqualTo(new[] { b, retained }));
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusCandidatesForCategory(candidates, "Vehicle", retain),
+				Is.EqualTo(new[] { retained }));
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusCandidatesForCategory(candidates, "Vehicle", new HashSet<string>()), Is.Empty);
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusCandidatesForCategory(candidates, "", retain),
+				Is.EqualTo(new[] { a, b, retained }));
+		}
+
+		[Test]
 		public void CompactCrawlCensusChecksCurrentMembershipAndTechWithinBudget()
 		{
 			var producible = Enumerable.Range(0, 1000).ToArray();
@@ -525,6 +549,29 @@ namespace OpenRA.Mods.Cameo.Test
 				refineries, refineries.Contains, CanBuild, () => false), Is.True, "defer on exhaustion");
 			Assert.That(ExpansionPlannerBotModule.CrawlCensusHasRefineryOption(new[] { 1 },
 				refineries, refineries.Contains, CanBuild, Take), Is.False, "smaller raw set");
+		}
+
+		[Test]
+		public void CrawlCensusPendingLogsAreCheckedOncePerActorButNeverAcrossInvocations()
+		{
+			var checkedActors = new HashSet<uint>();
+			var probes = 0;
+			bool NoPending() { probes++; return false; }
+			bool PendingOrDeferred() { probes++; return true; }
+
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusPendingBlocks(checkedActors, 1, NoPending), Is.False);
+			for (var i = 0; i < 10; i++)
+				Assert.That(ExpansionPlannerBotModule.CrawlCensusPendingBlocks(checkedActors, 1, NoPending), Is.False);
+			Assert.That(probes, Is.EqualTo(1));
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusPendingBlocks(checkedActors, 2, PendingOrDeferred), Is.True);
+			Assert.That(checkedActors.Contains(2), Is.False, "unknown or present must never become absence");
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusPendingBlocks(checkedActors, 2, PendingOrDeferred), Is.True);
+			Assert.That(probes, Is.EqualTo(3));
+
+			var admissionActors = new HashSet<uint>();
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusPendingBlocks(admissionActors, 1, PendingOrDeferred), Is.True,
+				"newly pending work at admission must be inspected even after a negative planning census");
+			Assert.That(probes, Is.EqualTo(4));
 		}
 
 		[Test]
