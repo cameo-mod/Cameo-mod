@@ -1443,8 +1443,13 @@ namespace OpenRA.Mods.CA.Traits
 			if (producer.TraitsImplementing<ProductionQueue>().Any(q => q.AllQueued().Any(i => i.Item == item)))
 				return true;
 
+			return HasPendingProducerOrder(producer, now, name => name == item);
+		}
+
+		public bool HasPendingProducerOrder(Actor producer, int now, Func<string, bool> matches)
+		{
 			return producerOrdersInFlight.TryGetValue(producer.ActorID, out var log)
-				&& log.Any(e => e.Item == item && now - e.Tick <= OrderGraceTicks);
+				&& log.Any(e => now - e.Tick <= OrderGraceTicks && matches(e.Item));
 		}
 
 		/// <summary>

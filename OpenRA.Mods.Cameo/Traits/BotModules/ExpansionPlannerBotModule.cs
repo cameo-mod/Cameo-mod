@@ -4791,6 +4791,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			bool IsRefinery(ActorInfo info) => info == null || info.HasTraitInfo<RefineryInfo>()
 				|| baseBuilders.Any(b => b.Info.RefineryTypes.Contains(info.Name));
 
+			bool IsRefineryOrder(string name) => !world.Map.Rules.Actors.TryGetValue(name, out var info) || IsRefinery(info);
+
 			// Direct current-world census, not the cached category query: disabled
 			// queues can still own paid/ready items. Inspect only our own queue state.
 			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
@@ -4801,7 +4803,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var queue = pair.Trait;
 				// Upfront queues hide unaffordable items from BuildableItems. A cash dip
 				// must not permit spending that could delay a refinery.
-				if (queue.AllQueued().Any(i => IsRefinery(i.ActorInfo))
+				if (baseBuilders.Any(b => b.HasPendingProducerOrder(pair.Actor, world.WorldTick, IsRefineryOrder))
+					|| queue.AllQueued().Any(i => IsRefinery(i.ActorInfo))
 					|| (queue.Enabled && (queue.Info.PayUpFront ? queue.AllItems().Where(queue.CanBuild) : queue.BuildableItems()).Any(IsRefinery)))
 					return true;
 			}
