@@ -635,6 +635,55 @@ namespace OpenRA.Mods.Cameo.Test
 			return info;
 		}
 
+		// Exercise actual PowerInfo default state, including conditional power
+		// that is not enabled at spawn. The engine initializes EnabledByDefault
+		// at ruleset load, not when the trait info is constructed.
+		static ActorInfo LoadedPowerActor(string name, params PowerInfo[] power)
+		{
+			var actor = new ActorInfo(name, power);
+			foreach (var p in power)
+				p.RulesetLoaded(null, actor);
+			return actor;
+		}
+
+		[Test]
+		public void CrawlBypassPowerRoleUsesDefaultEnabledNetActorPower()
+		{
+			var upgradeOnly = Power(300);
+			FieldLoader.LoadFieldOrProperty(upgradeOnly, "RequiresCondition", "upgrade");
+			Assert.That(ExpansionPlannerBotModule.HasPositiveDefaultPower(LoadedPowerActor("none")), Is.False);
+			Assert.That(ExpansionPlannerBotModule.HasPositiveDefaultPower(LoadedPowerActor("sink", Power(-50))), Is.False);
+			Assert.That(ExpansionPlannerBotModule.HasPositiveDefaultPower(LoadedPowerActor("zero", Power(100), Power(-100))), Is.False);
+			Assert.That(ExpansionPlannerBotModule.HasPositiveDefaultPower(LoadedPowerActor("net-negative", Power(100), Power(-150))), Is.False);
+			Assert.That(ExpansionPlannerBotModule.HasPositiveDefaultPower(LoadedPowerActor("conditional", Power(-50), upgradeOnly)), Is.False);
+			Assert.That(ExpansionPlannerBotModule.HasPositiveDefaultPower(LoadedPowerActor("net-positive", Power(100), Power(-40))), Is.True);
+			Assert.That(ExpansionPlannerBotModule.HasPositiveDefaultPower(LoadedPowerActor("large", Power(int.MaxValue), Power(int.MaxValue))), Is.True);
+		}
+
+		[Test]
+		public void CrawlBypassNewDeficitUsesMandatoryAllowanceWithoutNegativeCensusCache()
+		{
+			var ep = new ExpansionPlannerBotModule.CrawlLinkAllowance();
+			var first = new object();
+			var second = new object();
+			Assert.That(ep.TryClaim(first, "ordinary", 100, false, 500, 1), Is.True);
+			var probes = 0;
+			bool WorkOrDeferred() { probes++; return true; }
+			var positive = LoadedPowerActor("power", Power(100));
+			var nonpower = LoadedPowerActor("other", Power(-20));
+			var nowMandatory = ExpansionPlannerBotModule.CrawlBypassMandatoryPower(true,
+				ExpansionPlannerBotModule.HasPositiveDefaultPower(positive));
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassAdmissionAllowed(false, nowMandatory, WorkOrDeferred), Is.True);
+			Assert.That(ep.TryClaim(second, positive.Name, 100, nowMandatory, 500, 1), Is.True);
+			Assert.That(probes, Is.Zero);
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassAdmissionAllowed(true, false, WorkOrDeferred), Is.False);
+			Assert.That(probes, Is.Zero);
+			var otherMandatory = ExpansionPlannerBotModule.CrawlBypassMandatoryPower(true,
+				ExpansionPlannerBotModule.HasPositiveDefaultPower(nonpower));
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassAdmissionAllowed(false, otherMandatory, WorkOrDeferred), Is.False);
+			Assert.That(probes, Is.EqualTo(1));
+		}
+
 		[Test]
 		public void CrawlLinkRequiresBuildableAreaAndPrefersPowerPlants()
 		{

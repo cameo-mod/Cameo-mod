@@ -399,6 +399,31 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void CrawlBypassPowerRequiresDeficitAndPositiveNetRole()
+		{
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassMandatoryPower(true, false), Is.False);
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassMandatoryPower(false, true), Is.False);
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassMandatoryPower(true, true), Is.True);
+			Assert.That(ExpansionPlannerBotModule.OptionalLinkAdmitted(
+				ExpansionPlannerBotModule.CrawlBypassMandatoryPower(true, false), false), Is.False);
+		}
+
+		[Test]
+		public void CrawlBypassAdmissionReclassifiesNewDeficitButNeverDowngradesStaleMandatoryWant()
+		{
+			var probes = 0;
+			bool WorkOrDeferred() { probes++; return true; }
+			bool NoWork() { probes++; return false; }
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassAdmissionAllowed(false, true, WorkOrDeferred), Is.True);
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassAdmissionAllowed(true, true, WorkOrDeferred), Is.True);
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassAdmissionAllowed(true, false, NoWork), Is.False);
+			Assert.That(probes, Is.Zero);
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassAdmissionAllowed(false, false, WorkOrDeferred), Is.False);
+			Assert.That(ExpansionPlannerBotModule.CrawlBypassAdmissionAllowed(false, false, NoWork), Is.True);
+			Assert.That(probes, Is.EqualTo(2));
+		}
+
+		[Test]
 		public void ATruePowerDeficitAdmitsALinkTheAllowanceWouldRefuse()
 		{
 			// Case 1: the episode's cost headroom is spent, but mandatory power skips the allowance.

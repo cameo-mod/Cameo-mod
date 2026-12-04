@@ -2491,26 +2491,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					Target is FieldScore, targetEligible))
 				return false;
 
+			var mandatoryAdmission = wantWasMandatory;
 			// A bypassed want is valid only while its admission basis still holds.
 			if (currentCrawlIntent && crawlWantBypassedRefineryGate)
 			{
 				if (!CrawlAdvanceOnlyOn || !Info.CrawlUnbuildableRefineryDoesNotBlock)
 					return false;
 
-				if (wantWasMandatory)
-				{
-					// A mandatory want may already have skipped optional safety checks.
-					if (!(player.PlayerActor.TraitOrDefault<PowerManager>()?.ExcessPower < 0))
-						return false;
-				}
-				else if (HasRefineryWorkOrOption())
+				if (!world.Map.Rules.Actors.TryGetValue(item, out var admittedInfo))
+					return false;
+
+				mandatoryAdmission = CrawlBypassMandatoryPower(
+					player.PlayerActor.TraitOrDefault<PowerManager>()?.ExcessPower < 0,
+					HasPositiveDefaultPower(admittedInfo));
+				if (!CrawlBypassAdmissionAllowed(wantWasMandatory, mandatoryAdmission, HasRefineryWorkOrOption))
 					return false;
 			}
 
 			if (!currentCrawlIntent || !Info.BoundCrawlLinkSupply)
 				return true;
 
-			return crawlAllowance.TryClaim(owner, item, cost, wantWasMandatory,
+			return crawlAllowance.TryClaim(owner, item, cost, mandatoryAdmission,
 				Info.OptionalLinkCostAllowance, Info.OptionalLinkCountAllowance);
 		}
 
@@ -5176,6 +5177,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Mandatory power never consults a gate: a real deficit admits the (power-first) link
 			// outright; under TF-1 its paid admission still charges the episode.
 			var mandatoryPower = player.PlayerActor.TraitOrDefault<PowerManager>()?.ExcessPower < 0;
+			// Only the new bypass path changes role classification. The ordinary
+			// power/crawl policy and OFF path retain their existing semantics.
+			if (crawlWantBypassedRefineryGate)
+				mandatoryPower = CrawlBypassMandatoryPower(mandatoryPower, HasPositiveDefaultPower(link.Info));
 
 			// CRAWL-SAFETY (S3): the front ledger evaluates the corridor — a farmed route parks the
 			// target, the parity/scout/cover/escort gates may refuse the optional want; the published
@@ -5439,6 +5444,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// admits it — the only two reasons an optional link may be supplied. Pure, for the tests.
 		/// </summary>
 		public static bool OptionalLinkAdmitted(bool mandatoryPower, bool admissible) => mandatoryPower || admissible;
+
+		// Match the queue manager's default-enabled net power test, not the
+		// broader IsPowerPlant selection heuristic. This is a rule-level estimate.
+		internal static bool HasPositiveDefaultPower(ActorInfo info) =>
+			info.TraitInfos<PowerInfo>().Where(p => p.EnabledByDefault).Sum(p => (long)p.Amount) > 0;
+
+		public static bool CrawlBypassMandatoryPower(bool deficit, bool positiveDefaultPower) => deficit && positiveDefaultPower;
+
+		public static bool CrawlBypassAdmissionAllowed(bool publishedMandatory, bool currentlyMandatory, Func<bool> hasRefineryWorkOrOption)
+		{
+			// A formerly mandatory publication may have skipped safety/allowance.
+			// Do not downgrade it to optional without a new plan.
+			if (publishedMandatory && !currentlyMandatory)
+				return false;
+
+			// A genuinely essential power candidate does not need a second census.
+			return currentlyMandatory || !hasRefineryWorkOrOption();
+		}
 
 		/// <summary>
 		/// TF-1: what each building-queue producer actually has in production right now — the
