@@ -2491,11 +2491,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					Target is FieldScore, targetEligible))
 				return false;
 
-			// A want published while refinery production was unavailable is not a
-			// permanent permit to spend. Recheck before optional crawl admission.
-			if (currentCrawlIntent && crawlWantBypassedRefineryGate && !wantWasMandatory
-				&& (!CrawlAdvanceOnlyOn || !Info.CrawlUnbuildableRefineryDoesNotBlock || HasRefineryWorkOrOption()))
-				return false;
+			// A bypassed want is valid only while its admission basis still holds.
+			if (currentCrawlIntent && crawlWantBypassedRefineryGate)
+			{
+				if (!CrawlAdvanceOnlyOn || !Info.CrawlUnbuildableRefineryDoesNotBlock)
+					return false;
+
+				if (wantWasMandatory)
+				{
+					// A mandatory want may already have skipped optional safety checks.
+					if (!(player.PlayerActor.TraitOrDefault<PowerManager>()?.ExcessPower < 0))
+						return false;
+				}
+				else if (HasRefineryWorkOrOption())
+					return false;
+			}
 
 			if (!currentCrawlIntent || !Info.BoundCrawlLinkSupply)
 				return true;
@@ -5205,7 +5215,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// REF-1 B1 legacy path: the want rides unbounded (switch-off keeps the traced behaviour);
 				// CRAWL-SAFETY still gates it when armed, mandatory power aside.
 				if (OptionalLinkAdmitted(mandatoryPower, safetyAdmits))
+				{
 					wantedLinkBuilding = link.Info.Name;
+					wantWasMandatory = crawlWantBypassedRefineryGate && mandatoryPower;
+				}
 				return;
 			}
 
