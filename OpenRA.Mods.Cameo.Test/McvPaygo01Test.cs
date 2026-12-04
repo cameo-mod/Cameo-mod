@@ -649,9 +649,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheCrawlWantOffLineIsDevOnlyThrottledAndInsideTheOffBranch()
 		{
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
-			var branch = planner.IndexOf("if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, claimableAnchorsInReach, link.Info != null))", StringComparison.Ordinal);
+			var branch = planner.IndexOf("if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, crawlRefineryBlocks, link.Info != null))", StringComparison.Ordinal);
 			Assert.That(branch, Is.GreaterThan(0));
-			var call = planner.IndexOf("LinkWantOffLog(Target?.Hops, claimableAnchorsInReach, link.Info?.Name);", branch, StringComparison.Ordinal);
+			var call = planner.IndexOf("LinkWantOffLog(Target?.Hops, crawlRefineryBlocks, link.Info?.Name);", branch, StringComparison.Ordinal);
 			Assert.That(call, Is.GreaterThan(branch));
 			Assert.That(call, Is.LessThan(planner.IndexOf("frontSafety.ResetCorridor();", branch, StringComparison.Ordinal)), "logged before the early return");
 

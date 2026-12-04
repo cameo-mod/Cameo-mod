@@ -459,6 +459,25 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void CrawlRefineryBlockExceptionRequiresNoCurrentRefineryWorkOrOption()
+		{
+			var probes = 0;
+			bool NoWork() { probes++; return false; }
+			bool HasWork() { probes++; return true; }
+
+			Assert.That(ExpansionPlannerBotModule.CrawlRefineryBlockCount(3, false, NoWork), Is.EqualTo(3));
+			Assert.That(ExpansionPlannerBotModule.CrawlRefineryBlockCount(0, true, NoWork), Is.Zero);
+			Assert.That(probes, Is.Zero, "no census when off or no anchor blocks");
+			Assert.That(ExpansionPlannerBotModule.CrawlRefineryBlockCount(3, true, HasWork), Is.EqualTo(3));
+			var effective = ExpansionPlannerBotModule.CrawlRefineryBlockCount(3, true, NoWork);
+			Assert.That(effective, Is.Zero);
+			Assert.That(probes, Is.EqualTo(2));
+			Assert.That(ExpansionPlannerBotModule.LinkBuildingWanted(true, 4, effective, true), Is.True);
+			Assert.That(ExpansionPlannerBotModule.LinkBuildingWanted(true, 0, effective, true), Is.False);
+			Assert.That(ExpansionPlannerBotModule.LinkBuildingWanted(true, 4, effective, false), Is.False);
+		}
+
+		[Test]
 		public void ClaimOrderCountsClaimableInReachAndUnservedBeyond()
 		{
 			// B1's gate metric and B4's nudge metric: field A in reach and unserved is claimable; field B's

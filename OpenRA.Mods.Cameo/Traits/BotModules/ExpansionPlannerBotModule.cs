@@ -117,6 +117,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"a wanted link with no forward cell is placed at a base cell and the crawl target is parked for CrawlNoAdvanceParkTicks, so the want ends instead of firing a power plant every re-plan. Needs DriveBaseCrawl. False = as before.")]
 		public readonly bool CrawlAdvanceOnly = false;
 
+		[Desc("With CrawlAdvanceOnly, reachable refinery anchors do not suppress a forward link when no owned queue has a refinery option or outstanding refinery work.",
+			"Does not prove field identity or authorize a refinery. False preserves the existing global gate.")]
+		public readonly bool CrawlUnbuildableRefineryDoesNotBlock = false;
+
 		[Desc("crawl_advance_only: how long the crawl target stays out of the field choice after a wanted link found no forward cell.")]
 		public readonly int CrawlNoAdvanceParkTicks = 3000;
 
@@ -1053,6 +1057,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int unclaimedAnchorsInReach;
 		int unservedFieldsInReach;
 		int claimableAnchorsInReach;
+		bool crawlWantBypassedRefineryGate;
 		int unservedBeyondReach;
 
 		// REF-1 B1 (§12.24 v2): the planner's own crawl supply — the cheapest crawl-eligible building it wants
@@ -2471,6 +2476,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				&& Target is FieldScore current && CrawlLookaheadEligible(current);
 			if (!CrawlClaimAdmissionPolicy.Allows(currentCrawlIntent, CrawlFieldLookaheadOn,
 					Target is FieldScore, targetEligible))
+				return false;
+
+			// A want published while refinery production was unavailable is not a
+			// permanent permit to spend. Recheck before optional crawl admission.
+			if (currentCrawlIntent && crawlWantBypassedRefineryGate && !wantWasMandatory
+				&& (!CrawlAdvanceOnlyOn || !Info.CrawlUnbuildableRefineryDoesNotBlock || HasRefineryWorkOrOption()))
 				return false;
 
 			if (!currentCrawlIntent || !Info.BoundCrawlLinkSupply)
@@ -4760,6 +4771,42 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool LinkBuildingWanted(bool driveBaseCrawl, int? targetHops, int claimableAnchorsInReach, bool linkAvailable) =>
 			driveBaseCrawl && linkAvailable && targetHops > 0 && claimableAnchorsInReach == 0;
 
+		// This deliberately does not map a ResourceIndice to a resource component.
+		// The only exception is the proven absence of a current production option
+		// or queued refinery work in the player's own production queues.
+		public static int CrawlRefineryBlockCount(int globalCount, bool enabled, Func<bool> hasRefineryWorkOrOption) =>
+			enabled && globalCount > 0 && !hasRefineryWorkOrOption() ? 0 : globalCount;
+
+		bool HasRefineryWorkOrOption()
+		{
+			// An unavailable builder census is not evidence that production is impossible.
+			if (baseBuilders == null || !baseBuilders.Any(b => b.IsTraitEnabled()))
+				return true;
+
+			foreach (var builder in baseBuilders)
+				if (builder.BuildingsBeingProduced == null || builder.Info.RefineryTypes.Any(name =>
+					builder.BuildingsBeingProduced.TryGetValue(name, out var count) && count > 0))
+					return true;
+
+			bool IsRefinery(ActorInfo info) => info == null || info.HasTraitInfo<RefineryInfo>()
+				|| baseBuilders.Any(b => b.Info.RefineryTypes.Contains(info.Name));
+
+			// Direct current-world census, not the cached category query: disabled
+			// queues can still own paid/ready items. Inspect only our own queue state.
+			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
+			{
+				if (pair.Actor.Owner != player)
+					continue;
+
+				var queue = pair.Trait;
+				if (queue.AllQueued().Any(i => IsRefinery(i.ActorInfo))
+					|| (queue.Enabled && queue.BuildableItems().Any(IsRefinery)))
+					return true;
+			}
+
+			return false;
+		}
+
 		/// <summary>
 		/// NW-REGRESS-01 (DEV crawl-want line): why <see cref="LinkBuildingWanted"/> is false, the first failing term in this order, or "wanted" when it is true. Pure, pinned against LinkBuildingWanted
 		/// over the whole input grid by the tests (LinkBuildingWanted == (LinkWantOffReason == "wanted")).
@@ -4892,6 +4939,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// (no link wanted, beyond the crawl cap, ...) leaves it reset, so a pause is always one unbroken run of threat refusals.
 			var pauseCarry = crawlPauseSince;
 			crawlPauseSince = -1;
+			crawlWantBypassedRefineryGate = false;
 			wantedLinkBuilding = null;
 			wantWasMandatory = false;
 			crawlTargetEdge = null;
@@ -4930,15 +4978,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
-			if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, claimableAnchorsInReach, link.Info != null))
+			var crawlRefineryBlocks = CrawlRefineryBlockCount(claimableAnchorsInReach,
+				CrawlAdvanceOnlyOn && Info.CrawlUnbuildableRefineryDoesNotBlock && Target?.Hops > 0 && link.Info != null,
+				HasRefineryWorkOrOption);
+			if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, crawlRefineryBlocks, link.Info != null))
 			{
-				LinkWantOffLog(Target?.Hops, claimableAnchorsInReach, link.Info?.Name);
+				LinkWantOffLog(Target?.Hops, crawlRefineryBlocks, link.Info?.Name);
 
 				// TF-1: the ledger survives a want that blinks off — only a different target field
 				// opens a fresh episode, so an off/on flap can never re-open the allowance.
 				frontSafety.ResetCorridor();
 				return;
 			}
+
+			crawlWantBypassedRefineryGate = claimableAnchorsInReach > 0 && crawlRefineryBlocks == 0;
 
 			// crawl_advance_only: a crawl whose target lies beyond the crawl cap of every own yard is not started (a committed crawl was admitted when it began).
 			if (CrawlAdvanceOnlyOn && !(CrawlTargetStickyOn && crawlCommitIndex == Target.Value.Index)
