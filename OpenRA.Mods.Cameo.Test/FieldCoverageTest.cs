@@ -490,14 +490,14 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void CrawlRefineryCensusReadScopeIncludesStockParallelQueuesOnly()
+		public void CrawlRefineryCensusReadScopeIncludesStockAndExactLarvaQueues()
 		{
 			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(ProductionQueue)), Is.True);
 			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(ClassicProductionQueue)), Is.True);
 			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(ParallelProductionQueue)), Is.True);
 			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(ClassicParallelProductionQueue)), Is.True);
 			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(BulkProductionQueue)), Is.False);
-			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(LarvaProductionQueue)), Is.False);
+			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(LarvaProductionQueue)), Is.True);
 			Assert.That(ExpansionPlannerBotModule.CrawlCensusSupportsQueueType(typeof(StarportBatchProductionQueue)), Is.False);
 		}
 

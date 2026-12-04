@@ -4847,13 +4847,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// Read-only census scope is deliberately broader than exact production
-		// admission. The two stock parallel queues retain the base queue list and
-		// tech set; ClassicParallel only wraps the option getters with Enabled.
-		// Bulk, Starport, Larva and arbitrary subclasses still require a separate
+		// admission. Stock parallel and exact Larva queues retain the base list
+		// and tech set; Larva's egg slots track queued work, not a delivery list.
+		// Bulk, active Starport and arbitrary subclasses still need a separate
 		// observation contract; never infer absence from an unsupported queue.
 		internal static bool CrawlCensusSupportsQueueType(Type type) =>
 			type == typeof(ProductionQueue) || type == typeof(ClassicProductionQueue)
-			|| type == typeof(ParallelProductionQueue) || type == typeof(ClassicParallelProductionQueue);
+			|| type == typeof(ParallelProductionQueue) || type == typeof(ClassicParallelProductionQueue)
+			|| type == typeof(LarvaProductionQueue);
 
 		// This is an absence check for one known disabled shared queue, not a
 		// general Starport admission/delivery adapter. Pending orders are checked
@@ -4930,7 +4931,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			bool IsRefinery(ActorInfo info) => info == null || crawlCensusRefineryNames.Contains(info.Name)
 				|| !world.Map.Rules.Actors.ContainsKey(info.Name);
 
-			bool IsRefineryOrder(string name) => !world.Map.Rules.Actors.TryGetValue(name, out var info) || IsRefinery(info);
+			bool IsRefineryOrder(string name) => string.IsNullOrEmpty(name)
+				|| !world.Map.Rules.Actors.TryGetValue(name, out var info) || IsRefinery(info);
 
 			// Several Classic queues share the player actor. Scan its same
 			// pending logs only once; never share this set with a later admission.
