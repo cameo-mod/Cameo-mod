@@ -1062,6 +1062,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly CrawlRefineryCensusBudget crawlRefineryCensusBudget = new();
 		// Prepared once from the authored world rules. Never a cached tech or queue verdict.
 		readonly ActorInfo[] crawlCensusRefineryCandidates;
+		readonly HashSet<string> crawlCensusRefineryNames;
 		int unservedBeyondReach;
 
 		// REF-1 B1 (§12.24 v2): the planner's own crawl supply — the cheapest crawl-eligible building it wants
@@ -1551,6 +1552,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				crawlCensusRefineryCandidates = world.Map.Rules.Actors.Values
 					.Where(a => a.HasTraitInfo<RefineryInfo>() || configured.Contains(a.Name))
 					.OrderBy(a => a.Name, StringComparer.Ordinal).ToArray();
+				crawlCensusRefineryNames = crawlCensusRefineryCandidates.Select(a => a.Name).ToHashSet(StringComparer.Ordinal);
 			}
 		}
 
@@ -4881,33 +4883,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return true;
 
 			var hasEnabledBuilder = false;
-			var refineryNames = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var builder in baseBuilders)
 			{
 				if (!takeWork())
 					return true;
 
-				var builderEnabled = builder.IsTraitEnabled();
-				if (builderEnabled && builder.BuildingsBeingProduced == null)
-					return true;
-
-				hasEnabledBuilder |= builderEnabled;
-				foreach (var name in builder.Info.RefineryTypes)
-				{
-					// A disabled builder no longer refreshes its aggregate recount. Keep
-					// its authored names and pending log, but not its stale count.
-					// Actual owned queue items (including disabled queues) are checked below.
-					if (!takeWork() || (builderEnabled && builder.BuildingsBeingProduced.TryGetValue(name, out var count) && count > 0))
-						return true;
-
-					refineryNames.Add(name);
-				}
+				hasEnabledBuilder |= builder.IsTraitEnabled();
 			}
 
-			if (!hasEnabledBuilder)
+			if (!hasEnabledBuilder || crawlCensusRefineryNames == null)
 				return true;
 
-			bool IsRefinery(ActorInfo info) => info == null || info.HasTraitInfo<RefineryInfo>() || refineryNames.Contains(info.Name);
+			// The builder's aggregate can lag cancellation or transfer. Classify
+			// actual queue contents and pending orders against the rules catalogue.
+			bool IsRefinery(ActorInfo info) => info == null || crawlCensusRefineryNames.Contains(info.Name)
+				|| !world.Map.Rules.Actors.ContainsKey(info.Name);
+
 			bool IsRefineryOrder(string name) => !world.Map.Rules.Actors.TryGetValue(name, out var info) || IsRefinery(info);
 
 			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
