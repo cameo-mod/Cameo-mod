@@ -49,5 +49,17 @@ namespace OpenRA.Mods.CA.Traits
 
 			Sink = sink;
 		}
+
+		/// <summary>BOT-DECISION-LOG-01: the decision sink, separate from the mission/engagement sink. Null in release.</summary>
+		public IBotDecisionSink Decisions { get; private set; } = NullBotDecisionSink.Instance;
+
+		public void InstallDecisions(IBotDecisionSink sink)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			if (Decisions != NullBotDecisionSink.Instance)
+				throw new InvalidOperationException("A bot decision log sink is already installed.");
+
+			Decisions = sink;
+		}
 	}
 }
