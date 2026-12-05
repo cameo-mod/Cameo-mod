@@ -120,6 +120,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		readonly ModularBotInfo info;
 		readonly World world;
+		readonly CameoLogHub decisionHub; // BOT-DECISION-LOG-01: observation only; null sink in release.
 
 		// AR-8: a queued order carries the context it was emitted under — the instanced issuer
 		// (`Type@ordinal`, or a provider's ambient IssueAs name) and the attack-response flag.
@@ -218,6 +219,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			this.info = info;
 			world = init.World;
+			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
 		}
 
 		/// <summary>This bot type counts toward the round-robin family (and so toward N_fam in the QW-B phase rule).</summary>
@@ -417,6 +419,25 @@ namespace OpenRA.Mods.Cameo.Traits
 			return members.Length == 0 ? null : BotModules.BotOrderGroup.RebuildWithMembers(order, members);
 		}
 
+		// BOT-DECISION-LOG-01: anomaly lease_conflict, one record per Conflict, Refuse or Preempt verdict at the order gate.
+		// Observation only; no-op when the sink is off.
+		void RecordLeaseConflict(BotModules.BotOrderVerdict verdict, string issuer, string holder, Actor unit, Order order, bool first)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("anomaly", world.WorldTick, "unit_lease")
+				.Str("anomaly", "lease_conflict")
+				.Str("verdict", verdict.ToString())
+				.Int("seat", Array.IndexOf(world.Players, player))
+				.Str("issuer", issuer)
+				.Str("holder", holder)
+				.Long("actor_id", unit.ActorID)
+				.Str("actor", unit.Info.Name)
+				.Str("order", order.OrderString)
+				.Bool("first_of_pair", first));
+		}
+
 		// Actor-authored combat unloading is a local transport ability, not a squad hand-off.
 		// Only the existing external trigger manager may use this exception; movement and
 		// other modules' orders still require the normal lease verdict.
@@ -436,6 +457,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			var holder = leases.LeaseOf(unit)?.Owner;
 			var ri = registry.Info;
 			var (verdict, first) = gate.Judge(issuer, holder, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
+			if (verdict != BotModules.BotOrderVerdict.Allow)
+				RecordLeaseConflict(verdict, issuer, holder, unit, order, first);
 			if (first)
 			{
 #if CAMEO_DEV_LOGGING
