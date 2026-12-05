@@ -125,6 +125,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public string ModuleId => "base_repair";
 
+		// Every record carries the seat: the player's index in world.Players, the index the header seat record writes.
+		int Seat => System.Array.IndexOf(world.Players, player);
+
 		public void DescribeSwitches(IBotDecisionSink sink, int tick)
 		{
 			if (!sink.Enabled)
@@ -142,6 +145,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("seat", Seat)
 				.Int("pending_orders", pendingSince.Count)
 				.Int("repair_orders", RepairOrders)
 				.Int("sweep_orders", SweepOrders)
@@ -278,6 +282,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
 				.Str("decision", decision)
 				.Str("reason", reason)
 				.Str("source", source)
@@ -286,9 +291,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Str("damage_state", state?.ToString()));
 		}
 
-		static void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
+		void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
 		{
 			sink.Commit(BotDecisionLine.Begin("switch", tick, "base_repair")
+				.Int("seat", Seat)
 				.Str("name", name)
 				.Str("value", value));
 		}
