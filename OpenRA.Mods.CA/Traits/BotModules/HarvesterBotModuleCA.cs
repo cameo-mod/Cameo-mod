@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Mods.CA;
@@ -119,7 +120,7 @@ namespace OpenRA.Mods.CA.Traits
 		public override object Create(ActorInitializer init) { return new HarvesterBotModuleCA(init.Self, this); }
 	}
 
-	public class HarvesterBotModuleCA : ConditionalTrait<HarvesterBotModuleCAInfo>, IBotTick, INotifyActorDisposing, IWorldLoaded, IBotRespondToAttack, IBotUnitLeaseLost
+	public class HarvesterBotModuleCA : ConditionalTrait<HarvesterBotModuleCAInfo>, IBotTick, INotifyActorDisposing, IWorldLoaded, IBotRespondToAttack, IBotUnitLeaseLost, IBotDecisionSource
 	{
 		class HarvesterTraitWrapper
 		{
@@ -148,6 +149,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly ActorIndex.OwnerAndNamesAndTrait<BuildingInfo> refineries;
 		readonly ActorIndex.OwnerAndNamesAndTrait<HarvesterInfo> harvestersIndex;
 		readonly Dictionary<CPos, string> resourceTypesByCell = [];
+		readonly CameoLogHub decisionHub; // BOT-DECISION-LOG-01: observation only; null sink in release.
 
 		IResourceLayer resourceLayer;
 		ResourceClaimLayer claimLayer;
@@ -182,6 +184,8 @@ namespace OpenRA.Mods.CA.Traits
 			unitCannotBeOrdered = a => a.Owner != self.Owner || a.IsDead || !a.IsInWorld || a.Info.HasTraitInfo<BaseSpawnerSlaveInfo>();
 			refineries = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(world, info.RefineryTypes, player);
 			harvestersIndex = new ActorIndex.OwnerAndNamesAndTrait<HarvesterInfo>(world, info.HarvesterTypes, player);
+			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
+			decisionHub?.RegisterDecisionSource(this);
 		}
 
 		protected override void Created(Actor self)
@@ -326,6 +330,75 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
+		public string ModuleId => "harvester";
+
+		public void DescribeSwitches(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			WriteSwitch(sink, tick, "UseHarvesterLogistics", Info.UseHarvesterLogistics ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvestersPerRefinery", Info.HarvestersPerRefinery.ToString(CultureInfo.InvariantCulture));
+			WriteSwitch(sink, tick, "MaxHarvesters", Info.MaxHarvesters.ToString(CultureInfo.InvariantCulture));
+			WriteSwitch(sink, tick, "AdditionalHarvesters", Info.AdditionalHarvesters.ToString(CultureInfo.InvariantCulture));
+		}
+
+		public void DescribeState(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("tracked_harvesters", harvesters.Count)
+				.Int("harvester_limit", harvesterLimit)
+				.Int("value_limit", harvesterValueLimit)
+				.Int("logistics_shortfall", logisticsShortfall)
+				.Bool("logistics_scanned", logisticsScanned));
+		}
+
+		// BOT-DECISION-LOG-01: the value-cap verdict of ProduceHarvesters, with the same answer as HarvesterValueCap.MayProduce.
+		bool MayProduceRecorded(int numHarvesters, int limit, int maxHarvesters, int valueLimit, int valueNow, int nextCost)
+		{
+			if (HarvesterValueCap.MayProduce(numHarvesters, limit, maxHarvesters, valueLimit, valueNow, nextCost))
+				return true;
+
+			RecordHarvesterDecision("harvester_cap_hold", "limit_or_value_cap", numHarvesters, limit);
+			return false;
+		}
+
+		// BOT-DECISION-LOG-01: whether the harvester request goes out now (the old unit-builder check), recorded either way.
+		bool RequestNeeded(IBotRequestUnitProduction unitBuilder, IBot bot, string item, int numHarvesters, int limit)
+		{
+			if (unitBuilder.RequestedProductionCount(bot, item) == 0)
+			{
+				RecordHarvesterDecision("harvester_request", "count_below_need", numHarvesters, limit);
+				return true;
+			}
+
+			RecordHarvesterDecision("harvester_request_skipped", "already_requested", numHarvesters, limit);
+			return false;
+		}
+
+		void RecordHarvesterDecision(string decision, string reason, int live, int limit)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Str("decision", decision)
+				.Str("reason", reason)
+				.Int("live", live)
+				.Int("limit", limit)
+				.Int("value_limit", harvesterValueLimit));
+		}
+
+		static void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
+		{
+			sink.Commit(BotDecisionLine.Begin("switch", tick, "harvester")
+				.Str("name", name)
+				.Str("value", value));
+		}
+
 		protected void ProduceHarvesters(IBot bot)
 		{
 			// Less harvesters than refineries - build a new harvester
@@ -357,7 +430,7 @@ namespace OpenRA.Mods.CA.Traits
 					nextCost = nextInfo?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 				}
 
-				if (!HarvesterValueCap.MayProduce(numHarvesters, limit, maxHarvesters, harvesterValueLimit, valueNow, nextCost))
+				if (!MayProduceRecorded(numHarvesters, limit, maxHarvesters, harvesterValueLimit, valueNow, nextCost))
 					return;
 
 				bool harvCountTooLow;
@@ -391,7 +464,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (harvCountTooLow)
 				{
 					var harvInfo = AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player);
-					if (harvInfo != null && unitBuilder.RequestedProductionCount(bot, harvInfo.Name) == 0)
+					if (harvInfo != null && RequestNeeded(unitBuilder, bot, harvInfo.Name, numHarvesters, limit))
 						unitBuilder.RequestUnitProduction(bot, harvInfo.Name);
 				}
 			}
