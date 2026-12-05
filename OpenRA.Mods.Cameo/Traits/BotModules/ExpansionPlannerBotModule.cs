@@ -238,12 +238,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"nor within that range of a visible allied yard, nor within ClaimRadiusCells of a visible allied refinery. Off = ClaimRadiusCells around own and claimed sites only.")]
 		public readonly bool McvAllyExclusion = false;
 
-		[Desc("EXPAND-FIX-01 F3 (ablation row mcv_lease_publish): every own MCV lease (any MCV sent to a field, engine-built and starting MCVs included) is published to the team, so allied planners reserve its site.",
-			"Read-only reservation board, separate from the expansion claim registry (no save-state change). Needs McvAllyExclusion on the reading side. Off = leases stay private.")]
+		[Desc("EXPAND-FIX-01 F3 (ablation row mcv_lease_publish): every MCV hand-out to a field is published at grant time as an actor-bound claim in the team expansion registry, after it is revalidated against the allied claims and MCVs standing near the site,",
+			"so allied planners reserve its site at once. The claim is derived state (never saved, not counted against a bid limit) and is released when the MCV dies, deploys or gives its lease up. Needs McvAllyExclusion on the reading side. Off = hand-outs stay private.")]
 		public readonly bool McvLeasePublish = false;
-
-		[Desc("EXPAND-FIX-01 F3: a published lease older than this many replans (ReplanTicks) is ignored by allies, so a stopped planner cannot reserve a site for ever.")]
-		public readonly int McvLeasePublishTtlReplans = 4;
 
 		[Desc("EXPAND-FIX-01 F4 (ablation row mcv_fallback_guard): the safe-path fallback never sends an MCV to the main base when it already holds a lease, when an own construction yard stands within McvFallbackBaseRadiusCells of the base,",
 			"or when another own MCV is within that radius of the base; it then hands the MCV back to the MCV module's own choice. Off = the pre-fix fallback.")]
@@ -2787,6 +2784,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (id != exceptMcvId)
 					centers.Add(center);
 
+			// EXPAND-FIX-01 F2/F3: what the allies hold (their registry claims) and the MCVs standing around, read by every site check that uses this list: the field gate, the team-expansion proposal and the replacement.
+			if (McvAllyExclusionOn)
+			{
+				centers.AddRange(AlliedReservationCenters());
+				AddPhysicalMcvCenters(centers, exceptMcvId);
+			}
+
 			return centers.ToArray();
 		}
 
@@ -2807,10 +2811,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					.Where(k => (k.Owner == player || k.Owner.IsAlliedWith(player)) && (!ownTeamSite.HasValue || k.Site != ownTeamSite.Value))
 					.Select(k => k.Site));
 			}
-
-			// EXPAND-FIX-01 F3: the lease sites the allied planners published (their engine-built, starting and handed-out MCVs), read by a planner with F2 on.
-			if (McvAllyExclusionOn)
-				centers.AddRange(AlliedPublishedLeaseCenters());
 
 			return centers.ToArray();
 		}
@@ -3767,6 +3767,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (ExpansionClaimOn && RoleOf(mcv.Info) == McvRole.Expansion)
 			{
+				// EXPAND-FIX-01 F3: this early return is already published. TeamClaimedMcvSite returns a site only with an actor-bound claim of this MCV in the team registry (it re-checks the claim before it returns),
+				// so the allies see it exactly as they see a hand-out below; a tracked MCV that acquires no site returns null (no hand-out, nothing to publish). An untracked MCV falls through to the field hand-out, which publishes its own claim.
 				var site = TeamClaimedMcvSite(mcv, out var tracked);
 				if (tracked)
 					return site;
@@ -3887,6 +3889,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 					Log.Write("debug", $"AI ({player.ClientIndex}): LC3 parked field {s.Index} at {s.Center} for {Info.ParkTicks} ticks: handed to an idle MCV more than {Info.McvMaxSiteHandouts} times in a row, no yard founded, at tick {tick}");
 #endif
+					continue;
+				}
+
+				// EXPAND-FIX-01 F3: published and revalidated in the same step as the grant; an ally that holds or stands near the site refuses this hand-out and the next field is tried.
+				if (!TryPublishLeaseClaim(mcv, s.Center))
+				{
+					rejected.Add(s.Index);
 					continue;
 				}
 
@@ -4300,7 +4309,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			ownYardCells = yardCells;
 
 			// EXPAND-FIX-01 F3: the own MCV lease sites go to the team board every replan (after the sweep above released the ended ones).
-			PublishMcvLeases();
+			SweepLeaseClaims();
 
 			var diagonalCells = Info.FieldCoverage ? MapDiagonalCells() : 1;
 			var incomePerTick = CurrentIncomePerTick();

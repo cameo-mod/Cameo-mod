@@ -111,14 +111,96 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Policy.AllyExcluded(new CPos(1, 1), Array.Empty<CPos>(), Array.Empty<CPos>(), 14, 8), Is.False);
 		}
 
-		// ---- F3: published leases ----
+		// ---- revalidation of allied assets (Terra 1, fog / destruction / capture / alliance) ----
 
 		[Test]
-		public void APublishedLeaseIsReadWhileFreshAndIgnoredAfterTheTtl()
+		public void AnAlliedAssetCountsOnlyWhileAliveInTheWorldAlliedAndVisible()
 		{
-			Assert.That(Policy.LeaseFresh(1000, 1000, 200), Is.True);
-			Assert.That(Policy.LeaseFresh(1200, 1000, 200), Is.True);
-			Assert.That(Policy.LeaseFresh(1201, 1000, 200), Is.False);
+			Assert.That(Policy.AlliedAssetCounts(false, true, false, true, true), Is.True);
+			Assert.That(Policy.AlliedAssetCounts(true, true, false, true, true), Is.False, "destroyed");
+			Assert.That(Policy.AlliedAssetCounts(false, false, false, true, true), Is.False, "left the world");
+			Assert.That(Policy.AlliedAssetCounts(false, true, true, true, true), Is.False, "ours is not an allied asset (captured by us)");
+			Assert.That(Policy.AlliedAssetCounts(false, true, false, false, true), Is.False, "captured by an enemy, or the alliance ended");
+			Assert.That(Policy.AlliedAssetCounts(false, true, false, true, false), Is.False, "no longer visible");
+		}
+
+		[Test]
+		public void EveryCachedAlliedActorIsRevalidatedEachTickBeforeItGovernsASite()
+		{
+			var fix = Fix();
+			Assert.That(fix, Does.Contain("bool IsVisibleAlly(Actor a) => ExpandFixPolicy.AlliedAssetCounts("));
+			Assert.That(fix, Does.Contain("foreach (var a in alliedYardActors)\n\t\t\t\tif (IsVisibleAlly(a))\n\t\t\t\t\tyards.Add(a.Location);"));
+			Assert.That(fix, Does.Contain("foreach (var a in alliedRefineryActors)\n\t\t\t\tif (IsVisibleAlly(a))\n\t\t\t\t\trefineries.Add(a.Location);"));
+			Assert.That(fix, Does.Contain("own ? a.IsDead || !a.IsInWorld || mcvLeases.Holds(a.ActorID) || expansionMcvSites.ContainsKey(a.ActorID) : !IsVisibleAlly(a)"));
+			Assert.That(fix, Does.Not.Contain("CPos[] alliedYardCells"), "no cached cell list outlives the actor check");
+		}
+
+		// ---- F3: grant-time actor-bound claims in the team registry ----
+
+		[Test]
+		public void ALeaseClaimLivesWhileItsMcvIsLiveAndHoldsItsLease()
+		{
+			Assert.That(Policy.LeaseClaimLives(true, true, true), Is.True);
+			Assert.That(Policy.LeaseClaimLives(false, true, true), Is.False, "the MCV died, deployed or changed owner");
+			Assert.That(Policy.LeaseClaimLives(true, true, false), Is.False, "the lease was released or stalled");
+			Assert.That(Policy.LeaseClaimLives(true, false, false), Is.True, "no lease book (FieldCoverage off): the live MCV is the whole lifecycle");
+		}
+
+		[Test]
+		public void AMcvStandingNearASiteTakesItWithinTheReservationRadiusOnly()
+		{
+			var site = new CPos(50, 50);
+			Assert.That(ExpansionPlannerBotModule.TakenByMcvSite(site, new[] { new CPos(50, 60) }, 10), Is.True);
+			Assert.That(ExpansionPlannerBotModule.TakenByMcvSite(site, new[] { new CPos(50, 61) }, 10), Is.False);
+			Assert.That(ExpansionPlannerBotModule.TakenByMcvSite(site, new CPos[0], 10), Is.False);
+		}
+
+		[Test]
+		public void F3PublishesAtTheGrantAfterRevalidatingAndSweepsEveryReplan()
+		{
+			var planner = Planner();
+			var publish = planner.IndexOf("if (!TryPublishLeaseClaim(mcv, s.Center))", StringComparison.Ordinal);
+			var grant = planner.IndexOf("mcvLeases.Grant(mcv.ActorID, s.Index, s.Center, mcv.Location, tick);", StringComparison.Ordinal);
+			Assert.That(publish, Is.GreaterThan(0));
+			Assert.That(publish, Is.LessThan(grant), "the claim is published in the same step as, and before, the grant");
+			Assert.That(planner, Does.Contain("rejected.Add(s.Index);\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\n\t\t\t\tif (Info.FieldCoverage)"), "a refused hand-out takes the next field");
+			Assert.That(planner, Does.Contain("ownYardCells = yardCells;\n\n\t\t\t// EXPAND-FIX-01 F3"));
+			Assert.That(planner, Does.Contain("SweepLeaseClaims();"));
+			var fix = Fix();
+			Assert.That(fix, Does.Contain("if (TakenByMcvSite(site, taken, McvReservationRadius()))"), "revalidated against the allied claims and the MCVs standing near");
+			Assert.That(fix, Does.Contain("registry.Claims[(player, site)] = new ExpansionClaim(player, world.WorldTick, mcv.ActorID, 0, Lease: true);"));
+			Assert.That(fix, Does.Contain("claim.Player != key.Owner"), "ownership is filtered before any actor lookup");
+			Assert.That(fix, Does.Not.Contain("ConditionalWeakTable"), "no private board: the claims are the registry's");
+		}
+
+		[Test]
+		public void ALeaseClaimIsDerivedStateNeverSavedNorCountedNorReconciledAway()
+		{
+			var team = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs");
+			Assert.That(team, Does.Contain("bool Lease = false);"));
+			Assert.That(team, Does.Contain("var claims = registry.Claims.Where(kv => kv.Key.Owner == player && !kv.Value.Lease)"), "not saved");
+			Assert.That(team, Does.Contain("Claims.Values.Count(c => c.Player == bid.Player && !c.Lease)"), "not counted against a bid limit");
+			Assert.That(team, Does.Contain("kv.Value.ActorId.HasValue && !kv.Value.Lease).ToArray())"), "not removed by the team reconcile (the sweep owns it)");
+		}
+
+		[Test]
+		public void TheTeamClaimEarlyReturnIsAlreadyPublishedByItsOwnBoundClaim()
+		{
+			var planner = Planner();
+			Assert.That(planner, Does.Contain("EXPAND-FIX-01 F3: this early return is already published."));
+			var team = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs");
+			Assert.That(team, Does.Contain("&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site))\n\t\t\t\treturn site;"),
+				"a tracked site is returned only with the MCV's own bound claim in the registry");
+		}
+
+		[Test]
+		public void EverySiteCheckSharesTheAlliedClaimsAndThePhysicalMcvs()
+		{
+			var planner = Planner();
+			Assert.That(planner, Does.Contain("centers.AddRange(AlliedReservationCenters());\n\t\t\t\tAddPhysicalMcvCenters(centers, exceptMcvId);"));
+			Assert.That(planner, Does.Contain("bool LongMcvSiteAvailable(CPos center) => LongMcvCenterEligible(center) && !ActiveMcvSiteReserved(center);"),
+				"the team-expansion proposal and replacement ask the same reservation list");
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs"), Does.Contain("ActiveMcvSiteReserved(site, mcv.ActorID)"));
 		}
 
 		// ---- F4: the base fallback ----
@@ -144,7 +226,7 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\t" + name + ": true"), name + " is armed in the generic yaml");
 			}
 
-			Assert.That(planner, Does.Contain("public readonly int McvLeasePublishTtlReplans = 4;"));
+			Assert.That(planner, Does.Not.Contain("McvLeasePublishTtlReplans"), "no periodic snapshot, so no TTL");
 			Assert.That(planner, Does.Contain("public readonly int McvFallbackBaseRadiusCells = 20;"));
 		}
 
@@ -188,27 +270,6 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void F3PublishesEveryReplanAndF2ReadsTheBoard()
-		{
-			var planner = Planner();
-			Assert.That(planner, Does.Contain("ownYardCells = yardCells;\n\n\t\t\t// EXPAND-FIX-01 F3"));
-			Assert.That(planner, Does.Contain("PublishMcvLeases();"));
-			Assert.That(planner, Does.Contain("if (McvAllyExclusionOn)\n\t\t\t\tcenters.AddRange(AlliedPublishedLeaseCenters());"));
-			var fix = Fix();
-			Assert.That(fix, Does.Contain("board.Sites.Remove(player);"), "the row off removes the own entry");
-			Assert.That(fix, Does.Contain("owner == player || !owner.IsAlliedWith(player) || owner.WinState != WinState.Undefined"), "only living allies are read");
-		}
-
-		[Test]
-		public void F3LeavesTheExpansionClaimRegistryAndItsSaveAlone()
-		{
-			// The claim registry carries save invariants (actor claims need a saved MCV) and the request/bind machine; a published lease is a separate read-only board.
-			var fix = Fix();
-			Assert.That(fix, Does.Not.Contain("ExpansionClaims"));
-			Assert.That(fix, Does.Not.Contain("ExpansionSave"));
-		}
-
-		[Test]
 		public void F4GuardsTheSafePathBaseFallbackBeforeItRoutesTheMcv()
 		{
 			var safe = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvSafe.cs");
@@ -222,8 +283,39 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheVisibleAlliedAssetsAreReadOnlyThroughTheVisibilityCheck()
 		{
 			var fix = Fix();
-			Assert.That(fix, Does.Contain("a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && a.CanBeViewedByPlayer(player)"));
+			Assert.That(fix, Does.Contain("a.Owner != player && a.Owner.RelationshipWith(player) == PlayerRelationship.Ally, !a.IsDead && a.IsInWorld && a.CanBeViewedByPlayer(player)"));
 			Assert.That(fix, Does.Contain("const int AlliedAssetsRefreshTicks = 25;"), "the scan stays off the hot path");
+		}
+
+		// ---- F4: the downstream of a refused base fallback (Terra 4) ----
+
+		[Test]
+		public void ARefusedBaseFallbackReturnsNullAndTheCallersTakeThatAsNoPlannerOrder()
+		{
+			var planner = Planner();
+
+			// McvSite: no field and no fallback = null; the engine's MCV manager stays the only owner of the MCV, the planner issues no order and keeps no lease.
+			Assert.That(planner, Does.Contain("return safe != null ? McvSafeFallback(safe, mcv) : null;"));
+
+			// The deploy-failure breaker's Base phase: a null fallback falls through to the field loop (the breaker never starves an MCV).
+			Assert.That(planner, Does.Contain("McvSafeFallback(safe, mcv) is CPos baseCell)"));
+			var breaker = planner.IndexOf("McvSafeFallback(safe, mcv) is CPos baseCell)", StringComparison.Ordinal);
+			var loop = planner.IndexOf("for (var attempt = 0; attempt < (safe != null ? 3 : 2); attempt++)", StringComparison.Ordinal);
+			Assert.That(breaker, Is.GreaterThan(0));
+			Assert.That(loop, Is.GreaterThan(breaker), "the field loop runs after the base try");
+
+			// The fallback itself returns null before any route, order, lease or handout record.
+			var safe = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvSafe.cs");
+			var guard = safe.IndexOf("if (McvFallbackGuardOn && !McvFallbackAllowed(mcv))", StringComparison.Ordinal);
+			Assert.That(safe.Substring(guard, 90), Does.Contain("return null;"));
+		}
+
+		[Test]
+		public void TheBaseGuardCountsALeaseClaimAsALeaseAndReadsNoOwnYardFarFromTheBase()
+		{
+			var fix = Fix();
+			Assert.That(fix, Does.Contain("var holdsLease = mcvLeases.Holds(mcv.ActorID) || leaseClaimSites.ContainsKey(mcv.ActorID);"));
+			Assert.That(fix, Does.Contain("if ((y - origin).Length <= radius)"), "a yard far from the base does not make the base redundant: the MCV may rebuild the base there");
 		}
 	}
 }
