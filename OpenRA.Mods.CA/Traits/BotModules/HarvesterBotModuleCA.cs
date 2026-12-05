@@ -332,6 +332,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		public string ModuleId => "harvester";
 
+		// Every record carries the seat: the player's index in world.Players, the index the header seat record writes.
+		int Seat => Array.IndexOf(world.Players, player);
+
 		public void DescribeSwitches(IBotDecisionSink sink, int tick)
 		{
 			if (!sink.Enabled)
@@ -349,6 +352,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("seat", Seat)
 				.Int("tracked_harvesters", harvesters.Count)
 				.Int("harvester_limit", harvesterLimit)
 				.Int("value_limit", harvesterValueLimit)
@@ -385,6 +389,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat)
 				.Str("decision", decision)
 				.Str("reason", reason)
 				.Int("live", live)
@@ -392,9 +397,10 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("value_limit", harvesterValueLimit));
 		}
 
-		static void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
+		void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
 		{
 			sink.Commit(BotDecisionLine.Begin("switch", tick, "harvester")
+				.Int("seat", Seat)
 				.Str("name", name)
 				.Str("value", value));
 		}
