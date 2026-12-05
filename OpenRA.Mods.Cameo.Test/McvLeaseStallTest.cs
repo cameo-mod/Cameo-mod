@@ -46,7 +46,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var sweep = planner.Substring(planner.IndexOf("foreach (var id in mcvLeases.Ids())", StringComparison.Ordinal));
 			sweep = sweep.Substring(0, sweep.IndexOf("var diagonalCells = ", StringComparison.Ordinal));
 
-			var gone = sweep.IndexOf("if (SiteHolderGone(", StringComparison.Ordinal);
+			var gone = sweep.IndexOf("SiteHolderGone(", StringComparison.Ordinal); // the planner now tests `transformedIntoYard || SiteHolderGone(`; the holder-gone check must still come first
 			var stall = sweep.IndexOf("else if (McvLeaseStallOn)", StringComparison.Ordinal);
 			Assert.That(gone, Is.GreaterThanOrEqualTo(0));
 			Assert.That(stall, Is.GreaterThan(gone), "a gone holder is released first; the stall test only runs for a live MCV");
