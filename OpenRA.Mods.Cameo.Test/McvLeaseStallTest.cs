@@ -61,6 +61,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(sweep, Does.Contain("mcvLeases.Note(id, heading.Location, leaseNow);"));
 			Assert.That(sweep, Does.Contain("mcvLeases.Stalled(id, leaseNow, Info.McvLeaseStallTicks)"));
 			Assert.That(sweep, Does.Contain("parkedUntil[stalledField] = leaseNow + Info.ParkTicks;"));
+
+			// The holder-gone branch has its own Release, so the stall branch must be checked on its own: removing the Release from the
+			// stall block (the lease would then never end and the field stay claimed) must fail this test.
+			var goneBlock = sweep.Substring(gone, stall - gone);
+			var stallBlock = sweep.Substring(stall);
+			Assert.That(goneBlock, Does.Contain("mcvLeases.Release(id);"), "the holder-gone branch releases");
+			var stallRelease = stallBlock.IndexOf("mcvLeases.Release(id);", StringComparison.Ordinal);
+			Assert.That(stallRelease, Is.GreaterThanOrEqualTo(0), "the stall branch releases the lease itself");
+			Assert.That(stallBlock.IndexOf("parkedUntil[stalledField] = leaseNow + Info.ParkTicks;", StringComparison.Ordinal), Is.GreaterThan(stallRelease),
+				"release first, then park the field");
 			Assert.That(sweep, Does.Not.Contain("QueueOrder"), "no order: the engine MCV manager stays the only owner");
 			Assert.That(sweep, Does.Not.Contain("new Order("));
 		}
