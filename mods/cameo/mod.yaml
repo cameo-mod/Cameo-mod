@@ -482,7 +482,7 @@ ChromeLayout:
 	common|chrome/playerprofile.yaml
 	common|chrome/replaybrowser.yaml
 	common|chrome/settings.yaml
-	common|chrome/settings-advanced.yaml
+	cameo|chrome/settings-advanced.yaml
 	common|chrome/settings-audio.yaml
 	cameo|chrome/settings_display.yaml
 	common|chrome/settings-hotkeys.yaml
