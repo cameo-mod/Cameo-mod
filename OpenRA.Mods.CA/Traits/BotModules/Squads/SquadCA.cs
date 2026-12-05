@@ -20,9 +20,17 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
 	public enum SquadCAType { Guerrilla, Air, Rush, Protection, Naval, Artillery, Support, Harass, FireSupport, Fighter, Gunship, Bomber, Stealth }
 
+	/// <summary>UBA-SQUAD-01 S2: the member list of a squad, keyed by actor for the manager's membership book.</summary>
+	public sealed class SquadUnits : SquadMemberList<UnitWposWrapper, Actor>
+	{
+		public SquadUnits()
+			: base(u => u?.Actor) { }
+	}
+
 	public class SquadCA
 	{
-		public List<UnitWposWrapper> Units = new();
+		// UBA-SQUAD-01 S2: every write to the member list is also recorded in the manager's membership book (a shadow: nothing reads it for a decision).
+		public SquadUnits Units = new();
 
 		// lists used for air squads to determine what members should be doing
 		public HashSet<Actor> NewUnits = new HashSet<Actor>();
@@ -97,6 +105,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			Bot = bot;
 			SquadManager = squadManager;
+			Units.Bind(squadManager?.Members);
 			World = bot.Player.PlayerActor.World;
 			Random = BotRng.For(bot, nameof(SquadCA));
 			Type = type;

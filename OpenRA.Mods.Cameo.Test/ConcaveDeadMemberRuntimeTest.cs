@@ -210,7 +210,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 				Bot = new FakeBot(Player);
 				Squad = (SquadCA)RuntimeHelpers.GetUninitializedObject(typeof(SquadCA));
-				Set(Squad, "Units", new List<UnitWposWrapper>());
+				Set(Squad, "Units", new SquadUnits());
 				Set(Squad, "NewUnits", new HashSet<Actor>());
 				Set(Squad, "Type", SquadCAType.Rush);
 				Set(Squad, "Bot", Bot);
@@ -241,7 +241,7 @@ namespace OpenRA.Mods.Cameo.Test
 				var a = NewActor(World, "member", Player);
 				SetProp(a, "IsInWorld", true);
 				SetProp(a.Trait<Mobile>(), "CenterPosition", pos);
-				((List<UnitWposWrapper>)Get(Squad, "Units")).Add(new UnitWposWrapper(a));
+				((SquadUnits)Get(Squad, "Units")).Add(new UnitWposWrapper(a));
 				return a;
 			}
 

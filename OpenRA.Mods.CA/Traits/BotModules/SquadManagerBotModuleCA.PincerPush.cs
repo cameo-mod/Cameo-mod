@@ -88,7 +88,7 @@ namespace OpenRA.Mods.CA.Traits
 				// The squad the plan divides holds only a PROVISIONAL arm here: the units that really change arm are logged by TeamLeadSplitOff (event split, final). Every other squad's arm is final.
 				order.AssignProng(byKey[place.Key].Squad, place.Arm, byKey[place.Key].Value);
 				LedgerClaim(ArmyDuty.PincerArm, nameof(TeamLeadPincerAtPush), "arm" + place.Arm + (plan.Split is { } pending && pending.Key == place.Key ? "_provisional_split_pending" : "_final") + "_seq" + order.Seq,
-					(byKey[place.Key].Squad as SquadCA)?.Units ?? new List<UnitWposWrapper>());
+					(IEnumerable<UnitWposWrapper>)(byKey[place.Key].Squad as SquadCA)?.Units ?? new List<UnitWposWrapper>());
 			}
 
 			if (plan.Split is { } split)
