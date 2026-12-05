@@ -54,7 +54,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>BOT-DECISION-LOG-01: the decision sink, separate from the mission/engagement sink. Null in release.</summary>
 		public IBotDecisionSink Decisions { get; private set; } = NullBotDecisionSink.Instance;
 
-		readonly List<IBotDecisionSource> pendingDecisionSources = new();
+		// Every module that registers is kept for the life of the world, so a sink installed later still receives it.
+		readonly List<IBotDecisionSource> decisionSources = new();
 
 		public void InstallDecisions(IBotDecisionSink sink)
 		{
@@ -63,21 +64,20 @@ namespace OpenRA.Mods.CA.Traits
 				throw new InvalidOperationException("A bot decision log sink is already installed.");
 
 			Decisions = sink;
-			foreach (var source in pendingDecisionSources)
+			foreach (var source in decisionSources)
 				sink.Register(source);
-			pendingDecisionSources.Clear();
 		}
 
 		/// <summary>
-		/// Registers a module with the decision sink. Modules are created before the sink is installed (at WorldLoaded),
-		/// so sources registered earlier are queued and replayed by <see cref="InstallDecisions"/>. Null sink: a no-op.
+		/// Registers a module with the decision sink. Modules are created before the sink is installed (at WorldLoaded), so
+		/// the hub keeps every source and <see cref="InstallDecisions"/> replays them all. A source registered after the
+		/// install goes straight to the sink, which writes its switches at once. With the null sink it is only kept.
 		/// </summary>
 		public void RegisterDecisionSource(IBotDecisionSource source)
 		{
 			ArgumentNullException.ThrowIfNull(source);
-			if (Decisions == NullBotDecisionSink.Instance)
-				pendingDecisionSources.Add(source);
-			else
+			decisionSources.Add(source);
+			if (Decisions != NullBotDecisionSink.Instance)
 				Decisions.Register(source);
 		}
 	}

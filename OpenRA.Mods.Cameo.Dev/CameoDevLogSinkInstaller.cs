@@ -235,7 +235,12 @@ namespace OpenRA.Mods.Cameo.Dev
 			sink.DrainFlight(self.World.WorldTick);
 			decisions?.Tick(self.World);
 		}
-		void IGameOver.GameOver(World world) => sink.EndFlight(world.WorldTick, "game_over");
+		void IGameOver.GameOver(World world)
+		{
+			// BOT-DECISION-LOG-01 WP1: the decision end record must be enqueued before the shared game-end flush.
+			decisions?.Finish(world.WorldTick);
+			sink.EndFlight(world.WorldTick, "game_over");
+		}
 		void INotifyActorDisposing.Disposing(Actor self) => sink.EndFlight(self.World.WorldTick, "disposed");
 	}
 }

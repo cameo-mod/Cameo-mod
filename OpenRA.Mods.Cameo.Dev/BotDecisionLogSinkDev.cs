@@ -11,6 +11,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Traits;
 using OpenRA.Traits;
@@ -21,7 +22,9 @@ namespace OpenRA.Mods.Cameo.Dev
 	/// BOT-DECISION-LOG-01 WP1 development sink. One JSONL file per game under the Logs folder, created
 	/// exclusively (never truncated), written through the existing async AiLogFileAppender queue.
 	/// Starts only on the host, in a live regular game, when the DEV host switch Cameo.BotDecisionLog=True is passed.
-	/// Records: header (once), seat (per player), switch (per configuration switch), state (every 300 ticks).
+	/// Records: header (once), seat (per player), switch (per configuration switch), state (every 300 ticks),
+	/// decision, error (a source that threw; it is skipped from then on), gap (batches refused by the shared queue), end.
+	/// Lines are gathered per world tick and written as one batch. A source exception never reaches the simulation.
 	/// </summary>
 	public sealed class BotDecisionLogSinkDev : IBotDecisionSink
 	{
@@ -32,7 +35,14 @@ namespace OpenRA.Mods.Cameo.Dev
 
 		readonly AiLogFileAppender appender;
 		readonly List<IBotDecisionSource> sources = new();
+		readonly HashSet<IBotDecisionSource> faulted = new();
+		readonly StringBuilder pending = new();
+		int pendingLines;
+		int refusedBatches;
+		int refusedLines;
 		bool headerWritten;
+		bool finished;
+		int lastTick;
 
 		BotDecisionLogSinkDev(AiLogFileAppender appender)
 		{
@@ -56,30 +66,66 @@ namespace OpenRA.Mods.Cameo.Dev
 			return new BotDecisionLogSinkDev(appender);
 		}
 
+		/// <summary>
+		/// Keeps the source. After the header has been written, a late source gets its switches at once, so no module is
+		/// lost to registration order.
+		/// </summary>
 		public void Register(IBotDecisionSource source)
 		{
 			ArgumentNullException.ThrowIfNull(source);
 			sources.Add(source);
+			if (headerWritten && !finished)
+				CallSource(source, lastTick, s => s.DescribeSwitches(this, lastTick));
 		}
 
 		public void Commit(BotDecisionLine line)
 		{
-			appender.TryAppend(line.Build() + "\n", line.Tick, out _);
+			if (finished)
+				return;
+
+			pending.Append(line.Build()).Append('\n');
+			pendingLines++;
 		}
 
 		/// <summary>Called once per world tick by the installer. Writes the header on the first tick, then state every 300 ticks.</summary>
 		public void Tick(World world)
 		{
+			if (finished)
+				return;
+
 			var tick = world.WorldTick;
+			lastTick = tick;
 			if (!headerWritten)
 			{
 				headerWritten = true;
-				WriteHeader(world, tick);
+				try
+				{
+					WriteHeader(world, tick);
+				}
+				catch (Exception e)
+				{
+					RecordError("decision_log", tick, e);
+				}
 			}
 
 			if (tick > 0 && tick % BotDecisionLogSchema.StatePeriodTicks == 0)
-				foreach (var source in sources)
-					source.DescribeState(this, tick);
+				foreach (var source in sources.ToArray())
+					CallSource(source, tick, s => s.DescribeState(this, tick));
+
+			Flush(tick, finalRecord: false);
+		}
+
+		/// <summary>Called at game over, before the shared queue is flushed: writes the end record and the last batch.</summary>
+		public void Finish(int tick)
+		{
+			if (finished)
+				return;
+
+			Commit(BotDecisionLine.Begin("end", tick, "decision_log")
+				.Int("refused_batches", refusedBatches)
+				.Int("refused_lines", refusedLines));
+			finished = true;
+			Flush(tick, finalRecord: true);
 		}
 
 		void WriteHeader(World world, int tick)
@@ -114,8 +160,80 @@ namespace OpenRA.Mods.Cameo.Dev
 				.Str("name", AblationIds.BotDecisionLog)
 				.Str("value", "on"));
 
-			foreach (var source in sources)
-				source.DescribeSwitches(this, tick);
+			foreach (var source in sources.ToArray())
+				CallSource(source, tick, s => s.DescribeSwitches(this, tick));
+		}
+
+		/// <summary>
+		/// Calls one module's record method. A throw is logged once as an error record and the module is skipped from then on,
+		/// so a provider bug cannot reach the simulation thread.
+		/// </summary>
+		void CallSource(IBotDecisionSource source, int tick, Action<IBotDecisionSource> call)
+		{
+			if (faulted.Contains(source))
+				return;
+
+			try
+			{
+				call(source);
+			}
+			catch (Exception e)
+			{
+				faulted.Add(source);
+				RecordError(ModuleIdOf(source), tick, e);
+			}
+		}
+
+		void RecordError(string module, int tick, Exception e)
+		{
+			Log.Write("debug", $"BOT-DECISION-LOG: {module} failed at tick {tick}: {e.GetType().Name}");
+			Commit(BotDecisionLine.Begin("error", tick, module)
+				.Str("error", e.GetType().Name + ": " + e.Message));
+		}
+
+		static string ModuleIdOf(IBotDecisionSource source)
+		{
+			try
+			{
+				return source.ModuleId ?? "unknown";
+			}
+			catch (Exception)
+			{
+				return "unknown";
+			}
+		}
+
+		/// <summary>
+		/// One batch per call. A batch the shared queue refuses is counted; the next accepted batch starts with a gap record
+		/// that reports the refused batches and lines, so the file never has a silent hole.
+		/// </summary>
+		void Flush(int tick, bool finalRecord)
+		{
+			if (pendingLines == 0 && refusedBatches == 0)
+				return;
+
+			var text = new StringBuilder();
+			if (refusedBatches > 0)
+				text.Append(BotDecisionLine.Begin("gap", tick, "decision_log")
+					.Int("refused_batches", refusedBatches)
+					.Int("refused_lines", refusedLines)
+					.Build()).Append('\n');
+			text.Append(pending);
+
+			var result = appender.TryAppend(text.ToString(), tick, out _, finalRecord);
+			if (result == AiLogAppendResult.Appended)
+			{
+				refusedBatches = 0;
+				refusedLines = 0;
+			}
+			else
+			{
+				refusedBatches++;
+				refusedLines += pendingLines;
+			}
+
+			pending.Clear();
+			pendingLines = 0;
 		}
 	}
 }

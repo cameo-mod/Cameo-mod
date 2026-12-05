@@ -8,12 +8,14 @@
  */
 #endregion
 
+using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// BOT-DECISION-LOG-01 WP1: schema v1 line builder and the release null sink.
+	// BOT-DECISION-LOG-01 WP1: schema v1 line builder, the release null sink, and the hub's source registration.
 	[TestFixture]
 	public sealed class BotDecisionLineTest
 	{
@@ -56,6 +58,89 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(sink.Enabled, Is.False);
 			Assert.DoesNotThrow(() => sink.Commit(BotDecisionLine.Begin("state", 300)));
 			Assert.DoesNotThrow(() => sink.Register(null));
+		}
+
+		[Test]
+		public void HubDefaultsToTheNullSink()
+		{
+			var hub = new CameoLogHub();
+
+			Assert.That(hub.Decisions, Is.SameAs(NullBotDecisionSink.Instance));
+			Assert.That(hub.Decisions.Enabled, Is.False);
+		}
+
+		[Test]
+		public void HubReplaysSourcesRegisteredBeforeTheSinkIsInstalled()
+		{
+			var hub = new CameoLogHub();
+			var first = new FakeSource("mcv_expansion");
+			var second = new FakeSource("refinery");
+			hub.RegisterDecisionSource(first);
+			hub.RegisterDecisionSource(second);
+
+			var sink = new RecordingBotDecisionSink();
+			hub.InstallDecisions(sink);
+
+			Assert.That(sink.Registered, Is.EqualTo(new[] { first, second }));
+		}
+
+		[Test]
+		public void HubForwardsSourcesRegisteredAfterTheSinkIsInstalled()
+		{
+			var hub = new CameoLogHub();
+			var early = new FakeSource("early");
+			hub.RegisterDecisionSource(early);
+
+			var sink = new RecordingBotDecisionSink();
+			hub.InstallDecisions(sink);
+
+			var late = new FakeSource("late");
+			hub.RegisterDecisionSource(late);
+
+			Assert.That(sink.Registered, Is.EqualTo(new[] { early, late }));
+		}
+
+		[Test]
+		public void HubRegistersEachSourceOnceWhenInstalledAfterRegistration()
+		{
+			var hub = new CameoLogHub();
+			var only = new FakeSource("only");
+			hub.RegisterDecisionSource(only);
+
+			var sink = new RecordingBotDecisionSink();
+			hub.InstallDecisions(sink);
+
+			Assert.That(sink.Registered, Has.Count.EqualTo(1));
+		}
+
+		[Test]
+		public void HubRejectsASecondSink()
+		{
+			var hub = new CameoLogHub();
+			hub.InstallDecisions(new RecordingBotDecisionSink());
+
+			Assert.Throws<InvalidOperationException>(() => hub.InstallDecisions(new RecordingBotDecisionSink()));
+		}
+
+		// Test double: a source that only has a module id. The line methods are never called here.
+		sealed class FakeSource : IBotDecisionSource
+		{
+			public FakeSource(string moduleId) { ModuleId = moduleId; }
+
+			public string ModuleId { get; }
+			public void DescribeSwitches(IBotDecisionSink sink, int tick) { }
+			public void DescribeState(IBotDecisionSink sink, int tick) { }
+		}
+
+		// Test double: an enabled sink that records registrations and counts commits.
+		sealed class RecordingBotDecisionSink : IBotDecisionSink
+		{
+			public readonly List<IBotDecisionSource> Registered = new();
+			public int Committed { get; private set; }
+
+			public bool Enabled => true;
+			public void Register(IBotDecisionSource source) => Registered.Add(source);
+			public void Commit(BotDecisionLine line) => Committed++;
 		}
 	}
 }
