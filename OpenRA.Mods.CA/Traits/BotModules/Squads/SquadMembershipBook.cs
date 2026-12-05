@@ -8,6 +8,7 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 
 namespace OpenRA.Mods.CA.Traits.BotModules.Squads
@@ -38,6 +39,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>Units held by more than one container right now.</summary>
 		public int DoubledNow => extra.Count;
 
+		/// <summary>
+		/// UBA-SQUAD-01 S3: told after a unit entered its first container (it was in none) and after it left its last one.
+		/// A move between two containers that is written add-then-remove tells neither. Null (the default) = no call, the
+		/// S1/S2 shadow. The book is consistent when they run; a handler must not write this book.
+		/// </summary>
+		public Action<TKey> Entered, Left;
+
 		public int Adds { get; private set; }
 		public int Removes { get; private set; }
 
@@ -65,6 +73,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!first.TryGetValue(key, out var held))
 			{
 				first[key] = container;
+				Entered?.Invoke(key);
 				return SquadMemberAddKind.New;
 			}
 
@@ -90,7 +99,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			extra.TryGetValue(key, out var more);
 			if (ReferenceEquals(held, container))
 			{
-				if (more == null)
+				var last = more == null;
+				if (last)
 					first.Remove(key);
 				else
 				{
@@ -102,6 +112,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				}
 
 				Removes++;
+				if (last)
+					Left?.Invoke(key);
+
 				return true;
 			}
 
@@ -140,6 +153,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			first.Remove(key);
 			extra.Remove(key);
 			Removes += n;
+			if (n > 0)
+				Left?.Invoke(key);
+
 			return n;
 		}
 
