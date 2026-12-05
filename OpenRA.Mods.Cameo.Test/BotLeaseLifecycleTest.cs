@@ -186,8 +186,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void UA17_ALoadedRegistryNeverReissuesASavedToken()
 		{
 			var (a, _, _) = Make();
-			a.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out var t1);
-			a.TryClaim(2, Squad, BotLeasePurpose.Squad, 10, 0, out var t2);
+			a.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 5000, out var t1);
+			a.TryClaim(2, Squad, BotLeasePurpose.Squad, 10, 5000, out var t2);
 			a.Release(2, Squad, t2, 11);
 			var last = a.LastToken;
 			var snapshot = a.Snapshot(12);
@@ -209,11 +209,11 @@ namespace OpenRA.Mods.Cameo.Test
 			gone.Add(2);
 			var saved = new List<(int, BotLease)>
 			{
-				(1, new BotLease(Squad, BotLeasePurpose.Squad, 5, int.MaxValue, 7)),   // good
-				(2, new BotLease(Squad, BotLeasePurpose.Squad, 5, int.MaxValue, 8)),   // the actor is gone (captured / dead)
+				(1, new BotLease(Squad, BotLeasePurpose.Squad, 5, 9000, 7)),            // good
+				(2, new BotLease(Squad, BotLeasePurpose.Squad, 5, 9000, 8)),            // the actor is gone (captured / dead)
 				(3, new BotLease(Squad, BotLeasePurpose.Squad, 5, 20, 9)),             // expired
-				(4, new BotLease(Squad, BotLeasePurpose.Squad, 5, int.MaxValue, 0)),   // no token
-				(5, new BotLease(Squad, BotLeasePurpose.Squad, 5, int.MaxValue, 500)), // token above the saved counter: corrupt
+				(4, new BotLease(Squad, BotLeasePurpose.Squad, 5, 9000, 0)),            // no token
+				(5, new BotLease(Squad, BotLeasePurpose.Squad, 5, 9000, 500)),          // token above the saved counter: corrupt
 			};
 
 			Assert.That(t.Restore(10, saved, 30), Is.EqualTo(1));
@@ -230,7 +230,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var (t, _, _) = Make();
 			t.TryClaim(1, Protection, BotLeasePurpose.Mission, 5, 0, out var live);
 
-			Assert.That(t.Restore(10, [(1, new BotLease(Squad, BotLeasePurpose.Squad, 1, int.MaxValue, 3))], 6), Is.EqualTo(0));
+			Assert.That(t.Restore(10, [(1, new BotLease(Squad, BotLeasePurpose.Squad, 1, 9000, 3))], 6), Is.EqualTo(0));
 			Assert.That(t.LeaseOf(1, 7)?.Token, Is.EqualTo(live));
 			Assert.That(t.Restore(0, null, 6), Is.EqualTo(0));
 			Assert.That(t.Restore(-5, [], 6), Is.EqualTo(0));
@@ -253,11 +253,12 @@ namespace OpenRA.Mods.Cameo.Test
 			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
 			Assert.That(registry, Does.Contain("IBotTick, IGameSaveTraitData"));
 			var save = registry[registry.IndexOf("IssueTraitData(Actor self)", StringComparison.Ordinal)..];
-			Assert.That(save, Does.Contain("table.LastToken"));
+			Assert.That(save, Does.Contain("BotLeaseSave.Encode(table.LastToken"));
 			Assert.That(save, Does.Contain("table.Snapshot("));
-			Assert.That(save, Does.Contain("if (self.World.IsReplay)"));
-			Assert.That(save, Does.Contain("table.Restore(lastToken, saved,"));
-			Assert.That(save, Does.Contain("world.GetActorById(id) is Actor actor"));
+			Assert.That(save, Does.Contain("if (self.World.IsReplay || !LifecycleOn)"));
+			Assert.That(save, Does.Contain("table.Restore(decoded.LastToken, saved,"));
+			Assert.That(save, Does.Contain("decoded.Trusted"));
+			Assert.That(save, Does.Contain("BotLeaseSave.Restorable(Info.RestoredPurposes, lease) && world.GetActorById(id) is Actor actor"));
 		}
 
 		// ---- UA-18: an alliance change moves no lease
@@ -279,7 +280,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ends, Is.Empty);
 
 			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
-			var gone = registry[registry.IndexOf("bool IsGone(Actor a)", StringComparison.Ordinal)..];
+			var gone = registry[registry.IndexOf("bool LifecycleGone(Actor a)", StringComparison.Ordinal)..];
 			gone = gone[..gone.IndexOf('\n', StringComparison.Ordinal)];
 			Assert.That(gone, Does.Not.Contain("Stance").And.Not.Contain("IsAlliedWith").And.Not.Contain("Team"), "liveness depends on the owner player only, never on a stance");
 		}
@@ -399,14 +400,22 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void Handler_TheRegistryPublishesAndTellsEveryHolderEvenIfPublishingThrows()
+		public void Handler_AnnounceRunsEveryStepEvenIfPublishingOrATellThrows()
 		{
+			var ran = new List<string>();
+			var thrown = Assert.Throws<AggregateException>(() => BotLeaseAnnounce.Run(
+				() => { ran.Add("publish"); throw new InvalidOperationException("publish"); },
+				3,
+				i => { ran.Add("tell" + i); if (i == 1) throw new InvalidOperationException("tell1"); }));
+
+			Assert.That(ran, Is.EqualTo(new[] { "publish", "tell0", "tell1", "tell2" }));
+			Assert.That(thrown.InnerExceptions.Select(e => e.Message), Is.EqualTo(new[] { "publish", "tell1" }));
+			ran.Clear();
+			Assert.DoesNotThrow(() => BotLeaseAnnounce.Run(() => ran.Add("publish"), 2, i => ran.Add("tell" + i)));
+			Assert.That(ran, Is.EqualTo(new[] { "publish", "tell0", "tell1" }));
+
 			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
-			var after = registry[registry.IndexOf("afterDispatch = () =>\n", StringComparison.Ordinal)..];
-			after = after[..after.IndexOf("return true;", StringComparison.Ordinal)];
-			Assert.That(after, Does.Contain("try { table.Publish(ends); }"));
-			Assert.That(after, Does.Contain("try { TellPreempted(live[i], previous[i], owner, purpose); }"));
-			Assert.That(after.IndexOf("table.Publish", StringComparison.Ordinal), Is.LessThan(after.IndexOf("throw new AggregateException", StringComparison.Ordinal)));
+			Assert.That(registry, Does.Contain("afterDispatch = () => BotLeaseAnnounce.Run(() => table.Publish(ends), live.Count,"), "the registry hands its announce step to the tested helper");
 		}
 
 		// ---- the migrated lane at the order gate
@@ -441,7 +450,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
 			Assert.That(registry, Does.Contain("public readonly HashSet<string> MigratedModules = [];"));
-			Assert.That(registry, Does.Contain("Info.MigratedModules.Count > 0"), "an empty set is a cheap no");
+			Assert.That(registry, Does.Contain("migrated.Count > 0"), "an empty set is a cheap no");
 
 			var yaml = Source("packaging/ai.yaml");
 			Assert.That(yaml, Does.Not.Contain("MigratedModules"), "no module is migrated yet (UBA-LEASE-MIGRATE has no owner)");
@@ -468,7 +477,208 @@ namespace OpenRA.Mods.Cameo.Test
 			var tick = registry[registry.IndexOf("void IBotTick.BotTick(IBot bot)", StringComparison.Ordinal)..];
 			Assert.That(tick.IndexOf("table.SweepGone(", StringComparison.Ordinal), Is.GreaterThan(0));
 			Assert.That(tick.IndexOf("table.SweepGone(", StringComparison.Ordinal), Is.LessThan(tick.IndexOf("prune.TryFire(", StringComparison.Ordinal)), "the sweep runs on every visit, before the prune period gate");
-			Assert.That(registry, Does.Contain("table = new BotLeaseTable<Actor> { IsGone = IsGone };"));
+			Assert.That(registry, Does.Contain("table.IsGone = LifecycleGone;"));
+		}
+
+		// ---- fix round 1 (Fable HOLD 4223c643): B2 owner-change stamp, F2 restorable purposes, F3 untrusted counter, F4 save codec, row OFF arm
+
+		static (BotLeaseTable<int> Table, Dictionary<int, long> Generation, List<BotLeaseEnd<int>> Ends) MakeStamped()
+		{
+			// Stands in for Actor.Generation: the engine bumps it on every owner change (ChangeOwnerSync), so capture and return = +2.
+			var generation = new Dictionary<int, long> { [1] = 0, [2] = 0, [3] = 0, [4] = 0 };
+			var ends = new List<BotLeaseEnd<int>>();
+			var t = new BotLeaseTable<int>(true, 0) { Stamp = k => generation[k] };
+			t.OnEnded += ends.Add;
+			return (t, generation, ends);
+		}
+
+		[Test]
+		public void B2_ACaptureAndReturnBetweenTwoVisitsKillsTheOldLeaseAndToken()
+		{
+			var (t, generation, ends) = MakeStamped();
+			t.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out var oldToken);
+			generation[1] += 2; // captured and freed again: the unit looks live and ours, only the generation differs
+
+			Assert.That(t.LeaseOf(1, 11), Is.Null, "the old lease is hidden even though the unit is ours again");
+			Assert.That(t.IsClaimedByOther(1, Protection, 11), Is.False);
+			Assert.That(t.SweepGone(12), Is.EqualTo(1));
+			Assert.That(ends.Single().Reason, Is.EqualTo(BotLeaseEndReason.Gone));
+			Assert.That(ends.Single().Generation, Is.EqualTo(oldToken));
+
+			t.TryClaim(1, Protection, BotLeasePurpose.Mission, 13, 0, out var fresh);
+			Assert.That(fresh, Is.GreaterThan(oldToken));
+			Assert.That(t.Release(1, Squad, oldToken, 14), Is.False, "the old token is dead");
+		}
+
+		[Test]
+		public void B2_EveryMutatingEntryJudgesTheOldLeaseGoneBeforeRestamping()
+		{
+			var (t, generation, ends) = MakeStamped();
+			foreach (var k in new[] { 1, 2, 3, 4 })
+				t.TryClaim(k, Squad, BotLeasePurpose.Squad, 10, 0, out _);
+
+			foreach (var k in new[] { 1, 2, 3, 4 })
+				generation[k] += 2;
+
+			Assert.That(t.TryPreempt(1, Protection, BotLeasePurpose.Emergency, 20, 0, out var previous), Is.True);
+			Assert.That(previous, Is.Null, "a captured unit had no live holder to tell");
+			t.Transfer(2, Protection, BotLeasePurpose.Mission, 20, 0);
+			Assert.That(t.TryClaim(3, Protection, BotLeasePurpose.Mission, 20, 0, out _), Is.True, "not refused by the dead lease of another module");
+			t.Prune(21, _ => false);
+
+			Assert.That(ends, Has.Count.EqualTo(4));
+			Assert.That(ends.Select(e => e.Reason), Is.All.EqualTo(BotLeaseEndReason.Gone), "judged against the OLD stamp, not as Preempted / Transferred / Released");
+		}
+
+		[Test]
+		public void B2_AFreshClaimIsStampedAgainAndStaysLiveUntilTheNextOwnerChange()
+		{
+			var (t, generation, _) = MakeStamped();
+			t.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out _);
+			generation[1] += 2;
+			t.TryClaim(1, Protection, BotLeasePurpose.Mission, 20, 0, out var fresh);
+
+			Assert.That(t.LeaseOf(1, 21)?.Token, Is.EqualTo(fresh), "the new lease carries the new generation");
+			Assert.That(t.SweepGone(22), Is.EqualTo(0));
+			generation[1]++;
+			Assert.That(t.LeaseOf(1, 23), Is.Null, "the next owner change kills it too");
+		}
+
+		[Test]
+		public void B2_ATableWithNoHookAndNoStampNeverSweepsAndNeverHidesALease()
+		{
+			var t = new BotLeaseTable<int>(true, 0);
+			t.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out var token);
+
+			Assert.That(t.SweepGone(20), Is.EqualTo(0));
+			Assert.That(t.LeaseOf(1, 21)?.Token, Is.EqualTo(token), "the row-off table behaves as before");
+		}
+
+		[Test]
+		public void F2_ALeaseWithNoExpiryIsNeverBroughtBackByALoad()
+		{
+			var (t, _, _) = Make();
+			var saved = new List<(int, BotLease)>
+			{
+				(1, new BotLease(Squad, BotLeasePurpose.Squad, 5, int.MaxValue, 7)), // a claim with no heartbeat failsafe
+				(2, new BotLease(Squad, BotLeasePurpose.Squad, 5, 9000, 8)),
+			};
+
+			Assert.That(t.Restore(10, saved, 30), Is.EqualTo(1));
+			Assert.That(t.LeaseOf(1, 31), Is.Null);
+			Assert.That(t.LeaseOf(2, 31)?.Token, Is.EqualTo(8));
+			Assert.That(t.LastToken, Is.EqualTo(10), "the dropped token is still below the counter, so it is never issued again");
+		}
+
+		[Test]
+		public void F2_OnlyAPurposeWhoseModuleSavesItsOwnStateIsRestorable()
+		{
+			string[] mcv = ["McvExpansion"];
+			Assert.That(BotLeaseSave.Restorable(mcv, new BotLease(Squad, BotLeasePurpose.McvExpansion, 1, 2, 3)), Is.True);
+			Assert.That(BotLeaseSave.Restorable(mcv, new BotLease(Squad, BotLeasePurpose.Squad, 1, 2, 3)), Is.False);
+			Assert.That(BotLeaseSave.Restorable([], new BotLease(Squad, BotLeasePurpose.McvExpansion, 1, 2, 3)), Is.False, "an empty set restores nothing");
+			Assert.That(BotLeaseSave.Restorable(null, new BotLease(Squad, BotLeasePurpose.McvExpansion, 1, 2, 3)), Is.False);
+
+			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
+			Assert.That(registry, Does.Contain("public readonly HashSet<string> RestoredPurposes = [\"McvExpansion\"];"));
+		}
+
+		[Test]
+		public void F3_AnUnreadableCounterRestoresNothingAndJumpsTheCounterFarAboveEverythingSeen()
+		{
+			var (t, _, _) = Make();
+			var saved = new List<(int, BotLease)> { (1, new BotLease(Squad, BotLeasePurpose.Squad, 5, 9000, 7)) };
+
+			Assert.That(t.Restore(0, saved, 30, counterTrusted: false), Is.EqualTo(0));
+			Assert.That(t.LeaseOf(1, 31), Is.Null);
+			Assert.That(t.LastToken, Is.EqualTo(7 + BotLeaseTable<int>.RestoreUntrustedGap));
+			t.TryClaim(2, Squad, BotLeasePurpose.Squad, 31, 0, out var next);
+			Assert.That(next, Is.GreaterThan(7 + BotLeaseTable<int>.RestoreUntrustedGap), "a token of a lease that ended before the save can never be reissued");
+		}
+
+		[Test]
+		public void F4_TheSaveFormRoundTripsInActorOrderAndIsTrusted()
+		{
+			var a = new BotLease(Squad, BotLeasePurpose.McvExpansion, 10, 900, 41);
+			var b = new BotLease(Protection, BotLeasePurpose.Squad, 11, 950, 42);
+			var nodes = BotLeaseSave.Encode(42, [(5u, a), (2u, b)]);
+
+			Assert.That(nodes.Select(n => n.Key), Is.EqualTo(new[] { "LastToken", "Lease@2", "Lease@5" }));
+			var decoded = BotLeaseSave.Decode(nodes);
+			Assert.That(decoded.Trusted, Is.True);
+			Assert.That(decoded.LastToken, Is.EqualTo(42));
+			Assert.That(decoded.Leases, Is.EqualTo(new[] { (2u, b), (5u, a) }));
+		}
+
+		[Test]
+		public void F4_ACounterThatIsMissingUnreadableNegativeOrBelowALeaseIsUntrusted()
+		{
+			var lease = BotLeaseCodec.Encode(new BotLease(Squad, BotLeasePurpose.Squad, 1, 900, 50));
+
+			Assert.That(BotLeaseSave.Decode([("Lease@1", lease)]).Trusted, Is.False, "no counter node");
+			Assert.That(BotLeaseSave.Decode([("LastToken", "x"), ("Lease@1", lease)]).Trusted, Is.False, "unreadable");
+			Assert.That(BotLeaseSave.Decode([("LastToken", "-3"), ("Lease@1", lease)]).Trusted, Is.False, "negative");
+			Assert.That(BotLeaseSave.Decode([("LastToken", "49"), ("Lease@1", lease)]).Trusted, Is.False, "a lease token above the counter");
+			Assert.That(BotLeaseSave.Decode([("LastToken", "50"), ("Lease@1", lease)]).Trusted, Is.True);
+			Assert.That(BotLeaseSave.Decode(null).Trusted, Is.False);
+			Assert.That(BotLeaseSave.Decode(null).Leases, Is.Empty);
+		}
+
+		[Test]
+		public void F4_UnreadableLeaseNodesAreSkippedAndTheFirstOfADuplicateActorWins()
+		{
+			var first = BotLeaseCodec.Encode(new BotLease(Squad, BotLeasePurpose.Squad, 1, 900, 5));
+			var second = BotLeaseCodec.Encode(new BotLease(Protection, BotLeasePurpose.Squad, 1, 900, 6));
+			var decoded = BotLeaseSave.Decode([("LastToken", "9"), ("Lease@7", first), ("Lease@7", second), ("Lease@8", "garbage"), ("Lease@x", first), ("Other", first)]);
+
+			Assert.That(decoded.Leases, Has.Count.EqualTo(1));
+			Assert.That(decoded.Leases[0].Lease.Owner, Is.EqualTo(Squad));
+			Assert.That(decoded.Trusted, Is.True, "skipped nodes do not make the counter untrusted");
+		}
+
+		[Test]
+		public void IsMigrated_NamesAnInstanceOrAModuleTypeAndAnEmptySetIsACheapNo()
+		{
+			Assert.That(BotUnitLeaseRegistry.IsMigrated(new HashSet<string>(), Squad), Is.False);
+			Assert.That(BotUnitLeaseRegistry.IsMigrated(null, Squad), Is.False);
+			Assert.That(BotUnitLeaseRegistry.IsMigrated(new HashSet<string> { Squad }, null), Is.False);
+			Assert.That(BotUnitLeaseRegistry.IsMigrated(new HashSet<string> { Squad }, Squad), Is.True);
+			Assert.That(BotUnitLeaseRegistry.IsMigrated(new HashSet<string> { Squad }, Squad + "@2"), Is.True, "another instance of the module type");
+			Assert.That(BotUnitLeaseRegistry.IsMigrated(new HashSet<string> { Squad + "@2" }, Squad + "@2"), Is.True);
+			Assert.That(BotUnitLeaseRegistry.IsMigrated(new HashSet<string> { Squad }, Protection), Is.False);
+		}
+
+		[Test]
+		public void B1_TheLifecycleRowIsOffInCodeUnarmedInYamlAndTheOffArmIsTheOldBehaviour()
+		{
+			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
+			Assert.That(registry, Does.Contain("public readonly bool LeaseLifecycle = false;"));
+
+			// the id exists as a public const of the partial AblationIds, which is how the DEV ablation registry finds it
+			var field = typeof(AblationIds).GetField("LeaseLifecycle");
+			Assert.That(field, Is.Not.Null);
+			Assert.That(field.IsLiteral && field.IsPublic, Is.True);
+			Assert.That(field.GetRawConstantValue(), Is.EqualTo("lease_lifecycle"));
+
+			// the liveness hook and the stamp are installed in exactly one place, inside the row check; the constructor installs none
+			Assert.That(registry.Split("table.IsGone =").Length - 1, Is.EqualTo(1));
+			Assert.That(registry.Split("table.Stamp =").Length - 1, Is.EqualTo(1));
+			var on = registry[registry.IndexOf("if (lifecycleOn)", StringComparison.Ordinal)..];
+			Assert.That(on.IndexOf("table.IsGone = LifecycleGone;", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(on.IndexOf("return lifecycleOn;", StringComparison.Ordinal)));
+			var ctor = registry[registry.IndexOf("public BotUnitLeaseRegistry(Actor self", StringComparison.Ordinal)..];
+			ctor = ctor[..ctor.IndexOf("/// <summary>The legacy meaning", StringComparison.Ordinal)];
+			Assert.That(ctor, Does.Not.Contain("IsGone").And.Not.Contain("Stamp"));
+
+			// off: no save data, no restore, no per-visit sweep; the prune keeps the legacy meaning (dead, out of world, not ours)
+			Assert.That(registry, Does.Contain("if (IsTraitDisabled || !LifecycleOn)\n\t\t\t\treturn null;"));
+			Assert.That(registry, Does.Contain("if (self.World.IsReplay || !LifecycleOn)\n\t\t\t\treturn;"));
+			Assert.That(registry, Does.Contain("if (LifecycleOn)\n\t\t\t\tGone += table.SweepGone(world.WorldTick);"));
+			Assert.That(registry, Does.Contain("table.Prune(world.WorldTick, LifecycleOn ? LifecycleGone : IsGone)"));
+			Assert.That(registry, Does.Contain("return a.IsDead || !a.IsInWorld || a.Owner != player;"));
+			Assert.That(registry, Does.Contain("bool LifecycleGone(Actor a) => a.IsDead || a.Owner != player;"), "UA-11: a unit in a transport or garrison is not gone");
+
+			var yaml = Source("packaging/ai.yaml");
+			Assert.That(yaml, Does.Not.Contain("LeaseLifecycle"), "the row is not armed in the generic yaml (the Leader decides)");
 		}
 	}
 }
