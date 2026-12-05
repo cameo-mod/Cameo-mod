@@ -178,13 +178,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// The same wave as its parent for the liveness accounting (M13), not a new launch: no launch count, no new wave id.
 			half.M13WaveId = squad.M13WaveId;
-			foreach (var u in leaving)
-			{
-				squad.Units.Remove(u);
-				half.Units.Add(u);
-			}
 
-			Squads.Add(half);
+			// S3: one membership move, so the lease of a unit that changes squad is kept, not released and claimed again.
+			SquadMoves.SplitOff(squadLeaseDoor, Squads, squad.Units, half, half.Units, leaving);
 			order.AssignProng(half, toProng, SquadValueOf(half));
 			LedgerSplit(nameof(TeamLeadSplitOff), order.Seq, toProng, half.Units, squad.Units);
 			DiagnosticSquadEvent(half, "formed", "pincer_split seq=" + order.Seq + " units=" + count + " prong=" + toProng);

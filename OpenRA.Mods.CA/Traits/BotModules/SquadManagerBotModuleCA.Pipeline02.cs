@@ -366,8 +366,14 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var i in squadPick)
 					{
 						var (squad, unit) = candidates[i];
-						squad.Units.Remove(unit);
-						protectSq.Units.Add(unit);
+
+						// S3: remove-then-add between two squads is one membership move (the lease is kept).
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							squad.Units.Remove(unit);
+							protectSq.Units.Add(unit);
+						}
+
 						LedgerClaim(ArmyDuty.OwnBaseDefend, nameof(ArbiterProtectOwn), "own_squad_pick", new[] { unit });
 						got += UnitValue(unit.Actor);
 						fromSquads++;

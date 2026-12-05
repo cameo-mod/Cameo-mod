@@ -646,6 +646,9 @@ namespace OpenRA.Mods.CA.Traits
 			stalemateReportedDead.Clear();
 
 			var memberIds = members.Select(m => m.ActorId).ToHashSet();
+
+			// S3: the members leave their squads here and enter the breaker squad in StalemateCreateSquad: one membership move.
+			using var waveMove = SquadLeaseDoor<Actor>.Move(squadLeaseDoor);
 			foreach (var p in pool)
 			{
 				if (!memberIds.Contains(p.Actor.ActorID))
@@ -674,6 +677,9 @@ namespace OpenRA.Mods.CA.Traits
 			var squad = new SquadCA(bot, this, SquadCAType.Rush, null);
 			squad.PriorityTags = PriorityTagsFor(SquadCAType.Rush);
 			StalemateSetSquadTarget(squad, seat);
+
+			// S3: out of every squad, then into this one, which enters the roster at the end: one membership move.
+			using var createMove = SquadLeaseDoor<Actor>.Move(squadLeaseDoor);
 			foreach (var id in memberIds.OrderBy(i => i))
 			{
 				var a = World.GetActorById(id);

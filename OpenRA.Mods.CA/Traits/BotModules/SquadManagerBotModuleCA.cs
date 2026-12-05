@@ -800,6 +800,12 @@ namespace OpenRA.Mods.CA.Traits
 			"stance choice (§19.3). Off, or no enabled provider, keeps the unchanged binary call.")]
 		public readonly bool UseSquadDesire = false;
 
+		[Desc("UBA-SQUAD-01 S3 (design 9a8956e1): squad membership drives the unit lease. A unit is claimed the moment it " +
+			"enters a squad and released the moment it leaves its last one; the heartbeat only renews, hands off a unit " +
+			"another module holds, and counts what the door missed (door_bypass). Off, or no lease registry, keeps the " +
+			"heartbeat-only claim and release unchanged.")]
+		public readonly bool SquadLeaseMembership = false;
+
 		/// <summary>A9: the aggression threshold named by its yaml key (the keys of AggressionPolicyCA.Ranges).</summary>
 		internal int AggressionValue(string key) => key switch
 		{
@@ -1163,6 +1169,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			unitCannotBeOrdered = a => a == null || a.Owner != Player || a.IsDead || !a.IsInWorld || a.CurrentActivity is Enter;
 			constructionYardBuildings = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(World, info.ConstructionYardTypes, Player);
+
+			// UBA-SQUAD-01 S3: off = the book has no listener, so not one call is added to a list write.
+			if (info.SquadLeaseMembership)
+			{
+				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease);
+				squadLeaseDoor = squadLeaseAdapter.Door;
+				Members.Entered = squadLeaseAdapter.Entered;
+				Members.Left = squadLeaseAdapter.Left;
+			}
 		}
 
 		IReadOnlyDictionary<string, HashSet<string>> targetTagMap;
@@ -2987,6 +3002,26 @@ namespace OpenRA.Mods.CA.Traits
 
 		int LeaseHeartbeatTicks() => Math.Max(200, Info.AttackForceInterval * 4);
 
+		// UBA-SQUAD-01 S3 (switch SquadLeaseMembership, ablation row squad_lease_membership). Both null when the switch is off.
+		// The membership book calls the adapter from every squad list write; it does no list write and no squad logic, one
+		// registry call each. A refused unit stays in its list and the heartbeat below hands it off as before.
+		// The adapter resolves the registry itself whenever it needs it (also for a release made when a move ends), never from a field of this class.
+		readonly SquadLeaseAdapter<Actor, IBotUnitLeases> squadLeaseAdapter;
+		internal readonly SquadLeaseDoor<Actor> squadLeaseDoor;
+		AblationLatch ablateSquadLeaseDoor;
+
+		// The registry, or null when the door is closed: switch off, row ablated, or no registry (classic). Resolved per call, never cached (LC4).
+		IBotUnitLeases SquadDoorRegistry()
+		{
+			if (squadLeaseDoor == null || ablateSquadLeaseDoor.Off(Player, AblationIds.SquadLeaseMembership))
+				return null;
+
+			return BotUnitLeases.Of(Player);
+		}
+
+		bool SquadDoorClaim(IBotUnitLeases leases, Actor actor) => leases.TryClaim(actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
+		static void SquadDoorRelease(IBotUnitLeases leases, Actor actor) => leases.Release(actor, LeaseOwner);
+
 		void ReconcileSquadLeases()
 		{
 			// Lease callbacks may re-enter reconciliation. Preserve the old nested-call
@@ -3021,6 +3056,9 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 			}
 
+			// S3: with the door on, the claims and releases below are the safety net and each one the door missed is counted.
+			var door = SquadDoorRegistry() != null ? squadLeaseDoor : null;
+
 			// The pool is unowned: drop entries another module claimed since they
 			// entered, before any draft site can pull them this pass. They leave
 			// activeUnits too, so FindNewUnits re-adopts them once released.
@@ -3049,9 +3087,14 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 					if (BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks()))
+					{
+						door?.HeartbeatClaimed(a);
 						held.Add(a);
+					}
 					else
 					{
+						door?.HeartbeatHandedOff(a);
+
 						// Another owner holds it — hand the unit off cleanly: out of the
 						// squad and out of activeUnits, so FindNewUnits re-adopts it once
 						// the other module releases.
@@ -3077,6 +3120,7 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 
 				leases.Release(a, LeaseOwner);
+				door?.HeartbeatReleased();
 				return true;
 			});
 			claimedBySquads.UnionWith(held);
@@ -4349,8 +4393,12 @@ namespace OpenRA.Mods.CA.Traits
 							.Take(escortsNeeded)
 							.ToList())
 						{
-							attackForce.Units.Remove(escort);
-							fsSquad.Units.Add(escort);
+							// S3: remove-then-add between two squads is one membership move (the lease is kept).
+							using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+							{
+								attackForce.Units.Remove(escort);
+								fsSquad.Units.Add(escort);
+							}
 						}
 					}
 					else if (fsSquad.Parent == null || !fsSquad.Parent.IsValid)

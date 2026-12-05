@@ -214,6 +214,8 @@ namespace OpenRA.Mods.CA.Traits
 			dutyCountersNext = World.WorldTick + 5000;
 			dutyLedger.Prune(id => World.GetActorById(id) is not { IsInWorld: true, IsDead: false });
 			DutyWrite("counters", "-", "-", dutyLedger.CountersDetail());
+			if (squadLeaseDoor != null)
+				DutyWrite("door_counters", "-", "-", squadLeaseDoor.CountersDetail());
 		}
 
 		string DutyPoolHash() => ArmyDutyLedger.PoolHash(unitsHangingAroundTheBase.Where(u => u.Actor != null).Select(u => u.Actor.ActorID));
