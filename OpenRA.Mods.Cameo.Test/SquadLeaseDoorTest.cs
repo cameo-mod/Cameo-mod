@@ -10,7 +10,9 @@
 
 using System.Collections.Generic;
 using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.CA.Traits.BotModules.Squads;
+using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -254,7 +256,7 @@ namespace OpenRA.Mods.Cameo.Test
 			s.Units.Add(new Unit("gone"));
 			rig.Door.HeartbeatHandedOff("gone");
 			Assert.That(rig.Door.RefusedNow, Is.EqualTo(0));
-			Assert.That(rig.Door.CountersDetail(), Is.EqualTo("door_claims=1;door_refused=2;door_releases=0;door_late=1;door_bypass=2;door_refused_now=0"));
+			Assert.That(rig.Door.CountersDetail(), Is.EqualTo("door_claims=1;door_refused=2;door_releases=0;door_late=1;door_bypass=2;door_moves=0;door_refused_now=0"));
 		}
 
 		[Test]
@@ -271,6 +273,160 @@ namespace OpenRA.Mods.Cameo.Test
 			s.Units.Remove(u);
 			Assert.That(rig.Calls, Is.EqualTo(new[] { "claim a" }));
 			Assert.That(rig.Door.Releases, Is.EqualTo(0));
+		}
+
+		// The real lease table (tokens = generations), so a replaced token or an ended lease cannot hide.
+		sealed class TokenRig
+		{
+			public readonly SquadMembershipBook<string, object> Book = new();
+			public readonly BotLeaseTable<string> Table = new(enforceGenerations: true);
+			public readonly HashSet<string> Claimed = new();
+			public readonly SquadRoster<Squad> Roster = new(s => s.Units.Record(), s => s.Units.Forget());
+			public readonly SquadLeaseDoor<string> Door;
+			public readonly List<string> Ended = new();
+			public int Now = 100;
+
+			public TokenRig()
+			{
+				Door = new SquadLeaseDoor<string>(Claimed,
+					k => Table.TryClaim(k, Me, BotLeasePurpose.Squad, Now, 200),
+					k => Table.Release(k, Me));
+				Book.Entered = Door.Entered;
+				Book.Left = Door.Left;
+				Table.OnEnded += e => Ended.Add(e.Key + ":" + e.Reason + ":" + e.Generation);
+			}
+
+			public int Token(string key) => Table.LeaseOf(key, Now)?.Generation ?? 0;
+			public string Owner(string key) => Table.LeaseOf(key, Now)?.Owner;
+
+			public Squad NewSquad(params Unit[] units)
+			{
+				var s = new Squad(Book);
+				foreach (var u in units)
+					s.Units.Add(u);
+
+				Roster.Add(s);
+				return s;
+			}
+		}
+
+		[Test]
+		public void TheSplitOffMoveKeepsTheLeaseTokenAndNeverLeavesTheUnitUnowned()
+		{
+			// SquadMoves.SplitOff is the code TeamLeadSplitOff runs: out of the source, into the new squad, then the squad into the roster.
+			var rig = new TokenRig();
+			Unit a = new("a"), b = new("b"), c = new("c");
+			var source = rig.NewSquad(a, b, c);
+			var before = new[] { rig.Token("a"), rig.Token("b"), rig.Token("c") };
+			Assert.That(before, Is.All.GreaterThan(0));
+
+			// Every exit and entry of the move is checked while it happens: the unit is ours, under the same token.
+			var seen = 0;
+			rig.Book.Entered += k => { seen++; Assert.That((rig.Owner(k), rig.Token(k)), Is.EqualTo((Me, before[k[0] - 'a'])), "entered " + k); };
+			rig.Book.Left += k => { seen++; Assert.That((rig.Owner(k), rig.Token(k)), Is.EqualTo((Me, before[k[0] - 'a'])), "left " + k); };
+
+			rig.Now = 130;
+			var half = new Squad(rig.Book);
+			SquadMoves.SplitOff(rig.Door, rig.Roster, source.Units, half, half.Units, new[] { c, b });
+
+			Assert.That(seen, Is.EqualTo(4), "two units left their last squad and entered one again");
+			Assert.That(rig.Ended, Is.Empty, "no lease ended: never released, so never unowned");
+			Assert.That(new[] { rig.Token("a"), rig.Token("b"), rig.Token("c") }, Is.EqualTo(before), "no token was replaced");
+			Assert.That(rig.Table.Admits("b", Me, before[1], rig.Now), "an order carrying the old token is still admitted");
+			Assert.That(rig.Claimed, Is.EquivalentTo(new[] { "a", "b", "c" }));
+			Assert.That((rig.Door.Moves, rig.Door.Claims, rig.Door.Releases), Is.EqualTo((2, 3, 0)));
+			Assert.That(half.Units.ConvertAll(u => u.Key), Is.EqualTo(new[] { "c", "b" }), "the list writes are the old ones");
+			Assert.That(source.Units.ConvertAll(u => u.Key), Is.EqualTo(new[] { "a" }));
+			Assert.That(rig.Roster.Count, Is.EqualTo(2));
+		}
+
+		[Test]
+		public void TheSameWritesWithoutTheMoveReplaceTheToken()
+		{
+			// The control for the test above: the S3 fault Sol found (8ad31d48). It proves that test can fail.
+			var rig = new TokenRig();
+			Unit a = new("a"), b = new("b");
+			var source = rig.NewSquad(a, b);
+			var before = rig.Token("b");
+
+			var half = new Squad(rig.Book);
+			source.Units.Remove(b);
+			Assert.That(rig.Owner("b"), Is.Null, "unowned between the two writes");
+			half.Units.Add(b);
+			rig.Roster.Add(half);
+
+			Assert.That(rig.Token("b"), Is.Not.EqualTo(before));
+			Assert.That(rig.Ended, Is.EqualTo(new[] { "b:Released:" + before }));
+		}
+
+		[Test]
+		public void WithTheDoorOffTheSplitOffMakesTheSameListWritesAndNoLeaseCall()
+		{
+			var rig = new Rig(on: false);
+			Unit a = new("a"), b = new("b");
+			var source = rig.NewSquad();
+			source.Units.Add(a);
+			source.Units.Add(b);
+			var half = new Squad(rig.Book);
+			SquadMoves.SplitOff<Squad, Unit, string>(null, rig.Roster, source.Units, half, half.Units, new[] { b });
+
+			Assert.That(rig.Calls, Is.Empty);
+			Assert.That(half.Units.ConvertAll(u => u.Key), Is.EqualTo(new[] { "b" }));
+			Assert.That(rig.Book.Contains("b", half.Units));
+		}
+
+		[Test]
+		public void AUnitStillOutWhenTheMoveEndsIsReleasedThenAndNestedMovesEndOnce()
+		{
+			var rig = new TokenRig();
+			Unit a = new("a"), b = new("b");
+			var from = rig.NewSquad(a, b);
+			var to = rig.NewSquad();
+			int ta = rig.Token("a"), tb = rig.Token("b");
+
+			using (SquadLeaseDoor<string>.Move(rig.Door))
+			{
+				using (SquadLeaseDoor<string>.Move(rig.Door))
+				{
+					from.Units.Remove(a);
+					from.Units.Remove(b);
+				}
+
+				Assert.That(rig.Ended, Is.Empty, "the inner end releases nothing");
+				to.Units.Add(a);
+			}
+
+			Assert.That(rig.Token("a"), Is.EqualTo(ta));
+			Assert.That(rig.Ended, Is.EqualTo(new[] { "b:Released:" + tb }), "b went to no squad: released at the end of the move");
+			Assert.That(rig.Claimed, Is.EquivalentTo(new[] { "a" }));
+
+			// After the move the door is back to immediate releases.
+			to.Units.Remove(a);
+			Assert.That(rig.Owner("a"), Is.Null);
+			Assert.That((rig.Door.Moves, rig.Door.Releases), Is.EqualTo((1, 2)));
+		}
+
+		[Test]
+		public void AReleaseMadeElsewhereInsideAMoveIsFollowedByANewClaim()
+		{
+			var rig = new TokenRig();
+			var a = new Unit("a");
+			var from = rig.NewSquad(a);
+			var to = rig.NewSquad();
+			var before = rig.Token("a");
+			using (SquadLeaseDoor<string>.Move(rig.Door))
+			{
+				from.Units.Remove(a);
+
+				// An older release site (dismiss, detach) let the unit go itself.
+				rig.Claimed.Remove("a");
+				rig.Table.Release("a", Me);
+				to.Units.Add(a);
+			}
+
+			Assert.That(rig.Owner("a"), Is.EqualTo(Me), "the door does not trust a lease it no longer holds");
+			Assert.That(rig.Token("a"), Is.Not.EqualTo(before));
+			Assert.That(rig.Claimed, Does.Contain("a"));
 		}
 	}
 }

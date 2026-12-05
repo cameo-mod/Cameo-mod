@@ -20,6 +20,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	/// A refused claim does not keep the unit out of the squad list (a list write cannot fail): the unit is noted and the
 	/// manager's heartbeat hands it off, exactly as before S3. The heartbeat stays the safety net and reports here what
 	/// it still had to do, so a write that went round the door is counted (<see cref="Bypass"/>).
+	/// A move between squads that the squad code writes remove-then-add (a split, a pick for another squad) runs inside
+	/// <see cref="Move"/>: the exit is held until the move ends and an entry in between cancels it, so the lease is
+	/// neither released nor claimed again and its token stays the same.
 	/// </summary>
 	public sealed class SquadLeaseDoor<TKey>
 	{
@@ -27,6 +30,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		readonly HashSet<TKey> refused = new();
 		readonly Func<TKey, bool> claim;
 		readonly Action<TKey> release;
+
+		// Exits held by an open move, in the order they happened (a release order that follows the writes, not a hash order).
+		readonly List<TKey> moveExits = new();
+		readonly HashSet<TKey> moveHeld = new();
+		int moveDepth;
 
 		/// <param name="claimed">The manager's set of units it holds a squad lease on. Shared: the heartbeat and the older release sites write it too.</param>
 		/// <param name="claim">Claims or renews the squad lease. False = another owner holds the unit, or it is gone.</param>
@@ -53,11 +61,58 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>Heartbeat claims and releases the door should have made and did not: a membership write that went round it. 0 = the door saw everything.</summary>
 		public int Bypass { get; private set; }
 
+		/// <summary>Units that left a squad and entered one again inside one move: the lease and its token were kept.</summary>
+		public int Moves { get; private set; }
+
 		public int RefusedNow => refused.Count;
+
+		/// <summary>
+		/// One membership move: until the returned scope is disposed, a unit that leaves its last squad keeps its lease, and
+		/// if it enters a squad again before the end nothing reaches the registry. What is still out at the end is
+		/// released then. Scopes nest; only the outermost end releases. A null door (switch off) gives a scope that does nothing.
+		/// </summary>
+		public static MoveScope Move(SquadLeaseDoor<TKey> door)
+		{
+			if (door != null)
+				door.moveDepth++;
+
+			return new MoveScope(door);
+		}
+
+		public readonly struct MoveScope : IDisposable
+		{
+			readonly SquadLeaseDoor<TKey> door;
+			internal MoveScope(SquadLeaseDoor<TKey> door) { this.door = door; }
+			public void Dispose() => door?.EndMove();
+		}
+
+		void EndMove()
+		{
+			if (--moveDepth > 0)
+				return;
+
+			moveDepth = 0;
+			foreach (var key in moveExits)
+				if (moveHeld.Remove(key) && claimed.Remove(key))
+				{
+					release(key);
+					Releases++;
+				}
+
+			moveExits.Clear();
+			moveHeld.Clear();
+		}
 
 		/// <summary>The unit entered its first squad.</summary>
 		public void Entered(TKey key)
 		{
+			// Back in a squad within the same move: the lease it holds stands, untouched.
+			if (moveHeld.Remove(key) && claimed.Contains(key))
+			{
+				Moves++;
+				return;
+			}
+
 			if (claim(key))
 			{
 				refused.Remove(key);
@@ -75,6 +130,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public void Left(TKey key)
 		{
 			refused.Remove(key);
+			if (moveDepth > 0)
+			{
+				if (claimed.Contains(key) && moveHeld.Add(key))
+					moveExits.Add(key);
+
+				return;
+			}
+
 			if (!claimed.Remove(key))
 				return;
 
@@ -101,6 +164,6 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public void HeartbeatReleased() => Bypass++;
 
 		public string CountersDetail() =>
-			$"door_claims={Claims};door_refused={Refused};door_releases={Releases};door_late={LateClaims};door_bypass={Bypass};door_refused_now={RefusedNow}";
+			$"door_claims={Claims};door_refused={Refused};door_releases={Releases};door_late={LateClaims};door_bypass={Bypass};door_moves={Moves};door_refused_now={RefusedNow}";
 	}
 }

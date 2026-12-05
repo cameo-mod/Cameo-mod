@@ -4427,8 +4427,12 @@ namespace OpenRA.Mods.CA.Traits
 							.Take(escortsNeeded)
 							.ToList())
 						{
-							attackForce.Units.Remove(escort);
-							fsSquad.Units.Add(escort);
+							// S3: remove-then-add between two squads is one membership move (the lease is kept).
+							using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+							{
+								attackForce.Units.Remove(escort);
+								fsSquad.Units.Add(escort);
+							}
 						}
 					}
 					else if (fsSquad.Parent == null || !fsSquad.Parent.IsValid)
