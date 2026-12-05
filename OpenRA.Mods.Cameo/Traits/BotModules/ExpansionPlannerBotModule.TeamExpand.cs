@@ -511,6 +511,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var registry = ExpansionClaims;
 			foreach (var candidate in UnboundClaimSites(registry))
 			{
+				// EXPAND-FIX-01 (Sol HOLD on be98ad48): UnboundClaimSites ranks on the snapshot; the site is admitted (an MCV ordered for it) or re-bound (a pending request moved onto it) only on the fresh local check,
+				// run here, directly before the caller's TryAllocateExpansionRequestId / RequestUnitProduction or claim write. A refused site is skipped: its claim is left exactly as it was, and with no site left the
+				// caller orders nothing.
+				if (!TeamSiteFresh(candidate))
+					continue;
+
 				site = candidate;
 				selected = registry.Claims[(player, site)];
 				return true;
@@ -755,6 +761,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!ExpansionMcvRecoveryPolicy.MayAcquireSite(TeamExpandSiteLegal(mcv, candidate), noConflictingClaim, noConflictingAlly))
 					return false;
 
+				// The same fresh local check before this claim write (the site was judged on the snapshot above); the asking MCV is not a competitor of itself. A refusal writes nothing and the next candidate is tried.
+				if (McvAllyExclusionOn && !SiteFreshlyClear(candidate, mcv.ActorID, McvReservationRadius()))
+					return false;
+
 				if (ownClaim)
 					registry.Claims[(player, candidate)] = candidateClaim with { ActorId = mcv.ActorID, RequestId = 0 };
 				else if (!registry.Claims.TryAdd((player, candidate), new ExpansionClaim(player, now, mcv.ActorID)))
@@ -820,7 +830,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				foreach (var replacement in RankExpansionSites(registry, anchors))
 				{
 					var expires = (int)Math.Min(int.MaxValue, (long)world.WorldTick + 8 * TeamExpandEpochTicks);
+					// The replacement was ranked on the snapshot: the fresh local check runs immediately before the claim write, and a refused site is skipped with nothing written.
 					if (expires <= world.WorldTick || !LongMcvSiteAvailable(replacement) || registry.ClaimedByAlly(player, replacement)
+						|| !TeamSiteFresh(replacement)
 						|| !registry.Claims.TryAdd((player, replacement), new ExpansionClaim(player, expires, RequestId: pending.RequestId)))
 						continue;
 

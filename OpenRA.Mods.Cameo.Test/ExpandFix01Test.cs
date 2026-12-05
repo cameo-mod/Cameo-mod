@@ -320,7 +320,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// R_EXPAND_FIX_04 finding 2 (the standing fog rule): an allied actor we cannot see is never classified. NB: the type is read AFTER visibility, not before it.
 			var fix = Fix();
-			var classify = fix.Substring(fix.IndexOf("void Classify(Actor a, AccessSnapshot into, bool ownOnly = false)", StringComparison.Ordinal));
+			var classify = fix.Substring(fix.IndexOf("void Classify(Actor a, AccessSnapshot into)", StringComparison.Ordinal));
 			classify = classify.Substring(0, classify.IndexOf("// Called every bot tick: one page of the cursor pass.", StringComparison.Ordinal));
 			var owner = classify.IndexOf("var own = a.Owner == player;", StringComparison.Ordinal);
 			var life = classify.IndexOf("if (a.IsDead || !a.IsInWorld)", StringComparison.Ordinal);
@@ -377,13 +377,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(fix, Does.Contain("ReadAlliedAssets(snapshot, out var yards, out var refineries);"), "the per-tick context is built from the snapshot");
 			var publish = fix.Substring(fix.IndexOf("bool TryPublishLeaseClaim(", StringComparison.Ordinal));
 			publish = publish.Substring(0, publish.IndexOf("void ReleaseLeaseClaim(", StringComparison.Ordinal));
-			Assert.That(publish, Does.Contain("var local = LocalEvidence(site, radius);"), "a grant reads local evidence (Sol HOLD on a2ac688e), not the pass snapshot");
-			Assert.That(publish, Does.Contain("ReadPhysicalMcvs(local)"));
-			Assert.That(publish, Does.Contain("ReadAlliedAssets(local, out var allyYards, out var allyRefineries);"));
-			Assert.That(publish, Does.Not.Contain("ReadPhysicalMcvs(snapshot"), "the hand-out never reads the cursor-pass snapshot");
-			Assert.That(publish, Does.Not.Contain("ReadAlliedAssets(snapshot"), "the hand-out never reads the cursor-pass snapshot");
-			Assert.That(publish, Does.Not.Contain("ExpandContext()"), "not the per-tick context built earlier in the tick");
-			Assert.That(publish, Does.Not.Contain("assetIndex"), "the hand-out never touches the index");
+			Assert.That(publish, Does.Contain("if (!SiteFreshlyClear(site, mcv.ActorID, radius))"), "a grant decides on the fresh local check (Sol HOLD on a2ac688e), not the pass snapshot");
+			var fresh = fix.Substring(fix.IndexOf("bool SiteFreshlyClear(", StringComparison.Ordinal));
+			fresh = fresh.Substring(0, fresh.IndexOf("const int TeamSiteRetryTicks", StringComparison.Ordinal));
+			Assert.That(fresh, Does.Contain("var local = LocalEvidence(site, radius);"));
+			Assert.That(fresh, Does.Contain("ReadPhysicalMcvs(local)"));
+			Assert.That(fresh, Does.Contain("ReadAlliedAssets(local, out var allyYards, out var allyRefineries);"));
+			foreach (var body in new[] { publish, fresh })
+			{
+				Assert.That(body, Does.Not.Contain("ReadPhysicalMcvs(snapshot"), "neither the hand-out nor the fresh check reads the cursor-pass snapshot");
+				Assert.That(body, Does.Not.Contain("ReadAlliedAssets(snapshot"), "neither the hand-out nor the fresh check reads the cursor-pass snapshot");
+				Assert.That(body, Does.Not.Contain("ExpandContext()"), "not the per-tick context built earlier in the tick");
+				Assert.That(body, Does.Not.Contain("assetIndex"), "neither touches the index");
+			}
 			var guard = fix.Substring(fix.IndexOf("bool McvFallbackAllowed(Actor mcv)", StringComparison.Ordinal));
 			guard = guard.Substring(0, guard.IndexOf("#if CAMEO_DEV_LOGGING\n\t\treadonly HashSet<(int Field, string Reason)>", StringComparison.Ordinal));
 			Assert.That(guard, Does.Not.Contain("assetIndex."), "nor does the F4 fallback");
@@ -517,6 +523,140 @@ namespace OpenRA.Mods.Cameo.Test
 			var release = publish.IndexOf("ReleaseLeaseClaim(mcv.ActorID);", StringComparison.Ordinal);
 			Assert.That(refuse, Is.GreaterThan(0));
 			Assert.That(refuse, Is.LessThan(release), "the refusal precedes every release");
+		}
+
+		// Sol HOLD on be98ad48: the team-expansion path ranks and selects on the cursor-pass snapshot, then orders an MCV (RequestUnitProduction) or writes a claim (replacement, recovery acquire). This stands in for those three
+		// decisions over the real site test (TakenByMcvSite): the candidate list is what the snapshot ranks, `freshAlliedMcvs` is what the player sees around the sites right now. What is NOT proven here: a run of the real planner
+		// in a loaded game (no World exists in this test project; the order of the calls is pinned by source below) and a native run.
+		sealed class TeamRun
+		{
+			public int Requests;
+			public readonly System.Collections.Generic.Dictionary<CPos, string> Claims = new();
+			public int ClaimWrites;
+		}
+
+		static CPos? AdmitOnFreshEvidence(TeamRun run, System.Collections.Generic.IEnumerable<CPos> rankedOnSnapshot, System.Collections.Generic.IReadOnlyList<CPos> freshAlliedMcvs, int radius)
+		{
+			// TrySelectExpansionRequest: the snapshot ranks, the fresh check admits; then TryAllocateExpansionRequestId, RequestUnitProduction, CommitExpansionRequest.
+			foreach (var site in rankedOnSnapshot)
+			{
+				if (ExpansionPlannerBotModule.TakenByMcvSite(site, freshAlliedMcvs, radius))
+					continue;
+
+				run.Requests++;
+				run.Claims[site] = "request";
+				run.ClaimWrites++;
+				return site;
+			}
+
+			return null;
+		}
+
+		static void ReplaceOnFreshEvidence(TeamRun run, System.Collections.Generic.IEnumerable<CPos> rankedOnSnapshot, System.Collections.Generic.IReadOnlyList<CPos> freshAlliedMcvs, int radius)
+		{
+			// RevalidatePendingExpansionSites, the replacement loop: the fresh check sits directly before the claim write; a refused site is skipped.
+			foreach (var site in rankedOnSnapshot)
+			{
+				if (ExpansionPlannerBotModule.TakenByMcvSite(site, freshAlliedMcvs, radius))
+					continue;
+
+				run.Claims[site] = "replacement";
+				run.ClaimWrites++;
+				return;
+			}
+		}
+
+		[Test]
+		public void AnAlliedMcvVisibleAfterThePassSkippedItAdmitsNoTeamExpansionRequestAndWritesNoClaim()
+		{
+			var radius = 20;
+			var site = new CPos(60, 40);
+			var other = new CPos(120, 90);
+			var staleSnapshotAlliedMcvs = new CPos[0];
+			var freshAlliedMcvs = new[] { new CPos(63, 42) };
+
+			// Control: with the stale snapshot as the evidence, the admission goes through next to the allied MCV (the defect).
+			var stale = new TeamRun();
+			Assert.That(AdmitOnFreshEvidence(stale, new[] { site }, staleSnapshotAlliedMcvs, radius), Is.EqualTo(site));
+			Assert.That(stale.Requests, Is.EqualTo(1), "the defect: an MCV is ordered for a site beside an allied MCV the pass has not seen");
+
+			// The one site is refused on fresh evidence: no production request, no claim written, the existing valid claim of ours is left as it was.
+			var run = new TeamRun();
+			run.Claims[site] = "ours, valid";
+			Assert.That(AdmitOnFreshEvidence(run, new[] { site }, freshAlliedMcvs, radius), Is.Null);
+			Assert.That(run.Requests, Is.EqualTo(0), "no production request");
+			Assert.That(run.ClaimWrites, Is.EqualTo(0), "no claim write");
+			Assert.That(run.Claims[site], Is.EqualTo("ours, valid"), "the existing valid claim is kept");
+
+			// A refused site does not stop the next one: only a site that passes is requested, and exactly one request and one write result.
+			var next = new TeamRun();
+			Assert.That(AdmitOnFreshEvidence(next, new[] { site, other }, freshAlliedMcvs, radius), Is.EqualTo(other));
+			Assert.That(next.Requests, Is.EqualTo(1));
+			Assert.That(next.ClaimWrites, Is.EqualTo(1));
+			Assert.That(next.Claims.ContainsKey(site), Is.False, "nothing was written for the refused site");
+
+			// The replacement path (a pending request whose claim went invalid): the refused replacement is skipped and writes nothing; with none left the pending request keeps its place and no claim appears.
+			var replace = new TeamRun();
+			ReplaceOnFreshEvidence(replace, new[] { site }, freshAlliedMcvs, radius);
+			Assert.That(replace.ClaimWrites, Is.EqualTo(0), "no replacement claim next to the allied MCV");
+			Assert.That(replace.Claims, Is.Empty);
+			ReplaceOnFreshEvidence(replace, new[] { site, other }, freshAlliedMcvs, radius);
+			Assert.That(replace.Claims.Keys, Is.EquivalentTo(new[] { other }), "the first site that passes is written");
+		}
+
+		[Test]
+		public void TheTeamExpansionAdmissionAndEveryClaimWriteRunTheFreshLocalCheckBeforeActing()
+		{
+			var team = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs");
+			var planner = Planner();
+			var fix = Fix();
+
+			// (1) the admission: TrySelectExpansionRequest asks TeamSiteFresh for each ranked candidate before it returns one, and the caller returns without a request when none is left.
+			var select = team.Substring(team.IndexOf("bool TrySelectExpansionRequest(", StringComparison.Ordinal));
+			select = select.Substring(0, select.IndexOf("bool HasLiveConstructionYard()", StringComparison.Ordinal));
+			var freshAt = select.IndexOf("if (!TeamSiteFresh(candidate))\n\t\t\t\t\tcontinue;", StringComparison.Ordinal);
+			Assert.That(freshAt, Is.GreaterThan(0), "a refused candidate is skipped");
+			Assert.That(select.IndexOf("site = candidate;", StringComparison.Ordinal), Is.GreaterThan(freshAt), "the site is only taken after the fresh check");
+			Assert.That(select.IndexOf("return true;", StringComparison.Ordinal), Is.GreaterThan(freshAt));
+			Assert.That(select, Does.Not.Contain("Claims[(player, site)] ="), "selecting writes no claim (the read of the selected claim is not a write)");
+			Assert.That(select, Does.Not.Contain("TryAdd("), "selecting adds no claim");
+			var request = planner.Substring(planner.IndexOf("if (ExpansionClaimOn && (!TrySelectExpansionRequest(out selectedSite, out selectedClaim)", StringComparison.Ordinal));
+			request = request.Substring(0, request.IndexOf("CommitExpansionRequest(mcvType, selectedSite, selectedClaim, requestId);", StringComparison.Ordinal));
+			var selectCall = request.IndexOf("TrySelectExpansionRequest(", StringComparison.Ordinal);
+			var allocate = request.IndexOf("TryAllocateExpansionRequestId(", StringComparison.Ordinal);
+			var refuse = request.IndexOf("return;", StringComparison.Ordinal);
+			var produce = request.IndexOf("unitBuilder.RequestUnitProduction(bot, mcvType);", StringComparison.Ordinal);
+			Assert.That(selectCall, Is.GreaterThan(0), "the request path asks TrySelectExpansionRequest for the admitted site");
+			Assert.That(allocate, Is.GreaterThan(selectCall));
+			Assert.That(refuse, Is.GreaterThan(allocate), "no site left: return before anything is ordered");
+			Assert.That(produce, Is.GreaterThan(refuse), "the production request comes after the refusal exit");
+
+			// (2) the replacement claim write of RevalidatePendingExpansionSites, and the re-binding of a pending request through TrySelectExpansionRequest (1).
+			var replace = team.Substring(team.IndexOf("foreach (var replacement in RankExpansionSites(registry, anchors))", StringComparison.Ordinal));
+			replace = replace.Substring(0, replace.IndexOf("expansionPending[i] = pending with { X = replacement.X, Y = replacement.Y };", StringComparison.Ordinal));
+			Assert.That(replace.IndexOf("!TeamSiteFresh(replacement)", StringComparison.Ordinal), Is.GreaterThan(replace.IndexOf("!LongMcvSiteAvailable(replacement)", StringComparison.Ordinal)));
+			Assert.That(replace.IndexOf("!registry.Claims.TryAdd(", StringComparison.Ordinal), Is.GreaterThan(replace.IndexOf("!TeamSiteFresh(replacement)", StringComparison.Ordinal)), "the fresh check precedes the claim write");
+
+			// (3) the recovery acquire (the same gap, same fix): the fresh check precedes both claim writes and a refusal returns false.
+			var acquire = team.Substring(team.IndexOf("bool TryAcquire(CPos candidate)", StringComparison.Ordinal));
+			acquire = acquire.Substring(0, acquire.IndexOf("expansionMcvSites[mcv.ActorID] = candidate;", StringComparison.Ordinal));
+			var acquireFresh = acquire.IndexOf("if (McvAllyExclusionOn && !SiteFreshlyClear(candidate, mcv.ActorID, McvReservationRadius()))\n\t\t\t\t\treturn false;", StringComparison.Ordinal);
+			Assert.That(acquireFresh, Is.GreaterThan(0));
+			Assert.That(acquire.IndexOf("registry.Claims[(player, candidate)] =", StringComparison.Ordinal), Is.GreaterThan(acquireFresh));
+			Assert.That(acquire.IndexOf("registry.Claims.TryAdd(", StringComparison.Ordinal), Is.GreaterThan(acquireFresh));
+
+			// The check itself: rule off = the old behaviour; a refusal is remembered for the retry window (no query per bot tick), writes no claim, and is dropped with the snapshot when the alliances change.
+			var gate = fix.Substring(fix.IndexOf("bool TeamSiteFresh(CPos site)", StringComparison.Ordinal));
+			gate = gate.Substring(0, gate.IndexOf("// F3, at the hand-out:", StringComparison.Ordinal));
+			Assert.That(gate, Does.Contain("if (!McvAllyExclusionOn)\n\t\t\t\treturn true;"));
+			Assert.That(gate, Does.Contain("if (SiteFreshlyClear(site, null, McvReservationRadius()))\n\t\t\t\treturn true;"));
+			Assert.That(gate, Does.Contain("teamSiteRefusedUntil[site] = now + TeamSiteRetryTicks;"));
+			Assert.That(gate, Does.Contain("if (now < until)\n\t\t\t\t\treturn false;"));
+			Assert.That(gate, Does.Not.Contain("Claims"), "the check writes no claim");
+			Assert.That(fix, Does.Contain("const int TeamSiteRetryTicks = SnapshotRefreshTicks;"));
+			var changed = fix.Substring(fix.IndexOf("void INotifyAlliancesChanged.AlliancesChanged()", StringComparison.Ordinal));
+			changed = changed.Substring(0, changed.IndexOf("bool IsVisibleAlly(Actor a)", StringComparison.Ordinal));
+			Assert.That(changed, Does.Contain("teamSiteRefusedUntil.Clear();"));
 		}
 
 		[Test]
@@ -709,7 +849,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(planner, Does.Contain("// EXPAND-FIX-01 F3: the own MCV lease sites go to the team board every replan"));
 			Assert.That(planner, Does.Contain("SweepLeaseClaims();"));
 			var fix = Fix();
-			Assert.That(fix, Does.Contain("if (coveredByAlly || TakenByMcvSite(site, taken, radius))"), "revalidated against the allied claims, the allied yards and refineries and the MCVs standing near");
+			Assert.That(fix, Does.Contain("return !coveredByAlly && !TakenByMcvSite(site, taken, radius);"), "revalidated against the allied claims, the allied yards and refineries and the MCVs standing near");
 			Assert.That(fix, Does.Contain("registry.Claims[(player, site)] = new ExpansionClaim(player, world.WorldTick, mcv.ActorID, 0, Lease: true);"));
 			Assert.That(fix, Does.Contain("claim.Player != key.Owner"), "ownership is filtered before any actor lookup");
 			Assert.That(fix, Does.Not.Contain("ConditionalWeakTable"), "no private board: the claims are the registry's");

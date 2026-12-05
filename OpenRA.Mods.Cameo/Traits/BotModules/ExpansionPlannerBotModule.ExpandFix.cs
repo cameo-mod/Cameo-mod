@@ -361,6 +361,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			expandContext = null;
 			expandContextTick = int.MinValue;
 			expandContextSerial = -1;
+			teamSiteRefusedUntil.Clear();
 		}
 
 		// An allied actor counts only while it is alive, in the world, owned by an ally (not by us) and visible to us right now.
@@ -603,22 +604,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// F3: own lease claims, by MCV (the registry keeps the claim; this map says which claims this planner published).
 		readonly Dictionary<uint, CPos> leaseClaimSites = new();
 
-		// F3, at the hand-out: the site is published as an actor-bound claim in the team registry in the same step that grants it, after being revalidated against what the allies hold right now
-		// (their claims and the MCVs standing near the site). The first hand-out of a tick wins, in the sim's fixed bot order; the other bot is refused and takes its next field. False = refused.
-		bool TryPublishLeaseClaim(Actor mcv, CPos site)
+		// FRESH SITE CHECK, the one test every GRANT and every team-expansion ADMISSION / CLAIM WRITE runs just before it acts (Sol HOLDs on a2ac688e and be98ad48). Ranking and selection read the cursor-pass snapshot; an allied MCV, yard
+		// or refinery that was not visible when its entry was classified, and became visible since, has no event of its own and is missing from that snapshot until the next pass. So the decision to act is taken on LOCAL EVIDENCE (the
+		// own and allied actors within the reservation radius of the site, as the player sees them right now: ownership, life, visibility, then type) plus the allies' registry claims (read from the registry, never from the snapshot).
+		// It walks nothing but the actors of one circle, never the index. True = the site is clear for the asking MCV (exceptMcvId: our own MCV that asks is not a competitor of itself; null for an MCV not yet built).
+		bool SiteFreshlyClear(CPos site, uint? exceptMcvId, int radius)
 		{
-			if (!McvLeasePublishOn)
-				return true;
-
-			// A GRANT is decided on local, visibility-complete evidence, never on the cursor-pass snapshot (Sol HOLD on a2ac688e): an allied MCV or yard that was not visible when its entry was classified, and became visible since,
-			// has no event of its own and would be missing from the snapshot until the next pass. The evidence is the own and allied actors that stand within the reservation radius of the site right now (LocalEvidence: a spatial
-			// query bounded by the local actor count, ownership then life then visibility then type), so what we can see around the site refuses the hand-out whatever the pass has reached. Nothing here walks the index, and a refusal
-			// changes nothing: no claim, lease or order is released (the caller takes the next field).
-			var radius = McvReservationRadius();
 			var local = LocalEvidence(site, radius);
 			var taken = new List<CPos>(AlliedReservationCenters());
 			foreach (var (id, cell) in ReadPhysicalMcvs(local))
-				if (id != mcv.ActorID)
+				if (id != exceptMcvId)
 					taken.Add(cell);
 
 			var coveredByAlly = false;
@@ -628,7 +623,50 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				coveredByAlly = ExpandFixPolicy.AllyExcluded(site, allyYards, allyRefineries, radius, Info.ClaimRadiusCells);
 			}
 
-			if (coveredByAlly || TakenByMcvSite(site, taken, radius))
+			return !coveredByAlly && !TakenByMcvSite(site, taken, radius);
+		}
+
+		// TEAM EXPANSION: a site that was ranked or selected on the snapshot must pass the fresh check before the planner orders an MCV for it or writes a claim for it (TrySelectExpansionRequest, so the admission and the pending
+		// request's re-selection; the replacement claim of RevalidatePendingExpansionSites). Rule off (F2) = the old behaviour, no extra read. A refused site is skipped for TeamSiteRetryTicks without a new query, so a refused site
+		// costs one circle query per retry window, not one per bot tick; by then the snapshot pass has caught up. The memo is not saved (a load simply asks again) and is cleared with the snapshot when the alliances change.
+		const int TeamSiteRetryTicks = SnapshotRefreshTicks;
+		readonly Dictionary<CPos, int> teamSiteRefusedUntil = new();
+
+		bool TeamSiteFresh(CPos site)
+		{
+			if (!McvAllyExclusionOn)
+				return true;
+
+			var now = world.WorldTick;
+			if (teamSiteRefusedUntil.TryGetValue(site, out var until))
+			{
+				if (now < until)
+					return false;
+
+				teamSiteRefusedUntil.Remove(site);
+			}
+
+			if (SiteFreshlyClear(site, null, McvReservationRadius()))
+				return true;
+
+			teamSiteRefusedUntil[site] = now + TeamSiteRetryTicks;
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX team-expansion site {site} refused on fresh local evidence at tick {now}");
+#endif
+			return false;
+		}
+
+		// F3, at the hand-out: the site is published as an actor-bound claim in the team registry in the same step that grants it, after being revalidated against what the allies hold right now
+		// (their claims and the MCVs standing near the site). The first hand-out of a tick wins, in the sim's fixed bot order; the other bot is refused and takes its next field. False = refused.
+		bool TryPublishLeaseClaim(Actor mcv, CPos site)
+		{
+			if (!McvLeasePublishOn)
+				return true;
+
+			// A GRANT is decided on the fresh local check (SiteFreshlyClear: local, visibility-complete evidence, never the cursor-pass snapshot; Sol HOLD on a2ac688e). Nothing here walks the index, and a refusal
+			// changes nothing: no claim, lease or order is released (the caller takes the next field).
+			var radius = McvReservationRadius();
+			if (!SiteFreshlyClear(site, mcv.ActorID, radius))
 			{
 #if CAMEO_DEV_LOGGING
 				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F3 hand-out of MCV {mcv.ActorID} to {site} refused: an ally holds, covers or stands within {radius} cells at tick {world.WorldTick}");

@@ -3729,6 +3729,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			CPos selectedSite = default;
 			ExpansionClaim selectedClaim = default;
 			long requestId = 0;
+			// EXPAND-FIX-01: TrySelectExpansionRequest ranks on the snapshot and admits only a site that passes the fresh local check (TeamSiteFresh); with none left nothing is requested and no claim is written, directly before RequestUnitProduction below.
 			if (ExpansionClaimOn && (!TrySelectExpansionRequest(out selectedSite, out selectedClaim)
 				|| !TryAllocateExpansionRequestId(out requestId)))
 				return;
