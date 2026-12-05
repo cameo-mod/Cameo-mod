@@ -27,40 +27,116 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		readonly Dictionary<TKey, BotLease> leases = new();
 		long serial; // the last claim serial handed out (BotLease.Serial): one per new claim, kept through a same-owner renewal
+		int lastGeneration;
+
+		/// <summary>UBA-CORE-01 switch (LeaseGenerationTokens): false = generations are still issued and reported, but no release or admission is ever refused for a stale one.</summary>
+		public bool EnforceGenerations { get; set; }
+
+		/// <summary>Raised once per lease that ends (observation only: a handler must not touch the table). An event, so several subscribers (decision log, squad book) never replace one another.</summary>
+		public event Action<BotLeaseEnd<TKey>> OnEnded;
+
+		public BotLeaseTable(bool enforceGenerations = false)
+		{
+			EnforceGenerations = enforceGenerations;
+		}
 
 		public int Count => leases.Count;
 
 		static bool Active(BotLease l, int now) => now < l.ExpiresTick;
 
-		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks)
-		{
-			var held = leases.TryGetValue(key, out var l) && Active(l, now);
-			if (held && l.Owner != owner)
-				return false;
+		int NextGeneration() => ++lastGeneration;
 
+		void Notify(TKey key, BotLease l, BotLeaseEndReason reason, int now) =>
+			OnEnded?.Invoke(new BotLeaseEnd<TKey>(key, l.Owner, l.Generation, reason, now));
+
+		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks) =>
+			TryClaim(key, owner, purpose, now, durationTicks, out _);
+
+		/// <summary>
+		/// A new lease gets a fresh generation. The same owner re-claiming a held lease renews it (same generation, the
+		/// expiry moves) unless the purpose changes: a new mission is a new generation and the old token goes stale.
+		/// </summary>
+		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out int generation)
+		{
+			var known = leases.TryGetValue(key, out var l);
+			var held = known && Active(l, now);
+			if (held && l.Owner != owner)
+			{
+				generation = 0;
+				return false;
+			}
+
+			var renewal = held && l.Purpose == purpose;
+			if (known && !held)
+				Notify(key, l, BotLeaseEndReason.Expired, now);
+			else if (held && !renewal)
+				Notify(key, l, BotLeaseEndReason.Released, now);
+
+			generation = renewal ? l.Generation : NextGeneration();
 			var expires = durationTicks > 0 ? now + durationTicks : int.MaxValue;
-			leases[key] = new BotLease(owner, purpose, held ? l.AcquiredTick : now, expires, held ? l.Serial : ++serial);
+			leases[key] = new BotLease(owner, purpose, held ? l.AcquiredTick : now, expires, held ? l.Serial : ++serial, generation);
 			return true;
 		}
 
-		public void Release(TKey key, string owner)
+		/// <summary>Legacy release: whatever the generation, and without a known tick (-1 in the end event). There is deliberately NO three-argument overload, so a generation can never bind to a tick by accident.</summary>
+		public void Release(TKey key, string owner) => Release(key, owner, 0, -1);
+
+		/// <summary>
+		/// Ends the owner's lease. With generations enforced and a non-zero `generation`, a lease of a different generation
+		/// (the key was handed on, or the owner started a new mission) stays: a late release of an old lease cannot drop a newer
+		/// one. Returns true only when a lease was removed, so a duplicate release is a visible no-op and ends nothing twice.
+		/// </summary>
+		public bool Release(TKey key, string owner, int generation, int now)
 		{
-			if (leases.TryGetValue(key, out var l) && l.Owner == owner)
-				leases.Remove(key);
+			if (!leases.TryGetValue(key, out var l) || l.Owner != owner)
+				return false;
+
+			if (EnforceGenerations && generation != 0 && l.Generation != generation)
+				return false;
+
+			leases.Remove(key);
+			Notify(key, l, BotLeaseEndReason.Released, now);
+			return true;
 		}
 
 		/// <summary>Take the key over whoever holds it; returns the previous active owner (null if none).</summary>
 		public string Preempt(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks)
 		{
-			var previous = leases.TryGetValue(key, out var l) && Active(l, now) ? l.Owner : null;
-			leases[key] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, ++serial);
+			var known = leases.TryGetValue(key, out var l);
+			var previous = known && Active(l, now) ? l.Owner : null;
+			if (known)
+				Notify(key, l, Active(l, now) ? BotLeaseEndReason.Preempted : BotLeaseEndReason.Expired, now);
+
+			leases[key] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, ++serial, NextGeneration());
 			return previous;
 		}
 
-		/// <summary>The negotiated handoff: re-key the lease to a new owner whoever held it (or was free).</summary>
-		public void Transfer(TKey key, string newOwner, BotLeasePurpose purpose, int now, int durationTicks)
+		/// <summary>The negotiated handoff: re-key the lease to a new owner whoever held it (or was free). Returns the NEW generation.</summary>
+		public int Transfer(TKey key, string newOwner, BotLeasePurpose purpose, int now, int durationTicks)
 		{
-			leases[key] = new BotLease(newOwner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, ++serial);
+			if (leases.TryGetValue(key, out var l))
+				Notify(key, l, Active(l, now) ? BotLeaseEndReason.Transferred : BotLeaseEndReason.Expired, now);
+
+			var generation = NextGeneration();
+			leases[key] = new BotLease(newOwner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, ++serial, generation);
+			return generation;
+		}
+
+		/// <summary>
+		/// Order admission (UBA-CORE-01, UA-02/05/06): may `owner` send an order for this key under `generation`? Pure read.
+		/// True when generations are not enforced, the key is free or its lease expired, or the caller carries no token (0, the
+		/// type-scoped gate still decides). Otherwise the lease owner must be the same module type and the generation must
+		/// be the lease's: a delayed order of the old owner after a handoff is refused before it is sent.
+		/// </summary>
+		public bool Admits(TKey key, string owner, int generation, int now)
+		{
+			if (!EnforceGenerations || generation == 0)
+				return true;
+
+			if (!leases.TryGetValue(key, out var l) || !Active(l, now))
+				return true;
+
+			return BotIssuer.TypeOf(l.Owner) == BotIssuer.TypeOf(owner) && l.Generation == generation;
 		}
 
 		public bool IsClaimedByOther(TKey key, string owner, int now) =>
@@ -79,11 +155,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (gone(key))
 				{
 					leases.Remove(key);
+					Notify(key, l, BotLeaseEndReason.Gone, now);
 					dead++;
 				}
 				else if (!Active(l, now))
 				{
 					leases.Remove(key);
+					Notify(key, l, BotLeaseEndReason.Expired, now);
 					expired++;
 				}
 			}
@@ -108,6 +186,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"unit's lease. False = it only counts the conflicts (the default until its A/B).")]
 		public readonly bool EnforceAtOrderGate = false;
 
+		[Desc("UBA-CORE-01 (row lease_generation_tokens): with this on, a release or an order carrying a generation that is no longer the",
+			"unit's lease generation (it was handed on or re-claimed) is refused, so a late release of an old owner cannot drop the new",
+			"lease. Off = generations are still counted but nothing is refused: identical to before.")]
+		public readonly bool LeaseGenerationTokens = false;
+
 		[Desc("Modules whose orders from an attack response (an emergency) take a claimed unit over instead of being",
 			"refused; the old holder is told (IBotUnitLeaseLost).")]
 		public readonly HashSet<string> EmergencyModules = ["SquadManagerBotModuleCA"];
@@ -125,9 +208,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		readonly World world;
 		readonly OpenRA.Player player;
-		readonly BotLeaseTable<Actor> table = new();
+		readonly BotLeaseTable<Actor> table;
 		BotPeriod prune; // STAGGER-06 D006: call-counted F1 K=PruneIntervalTicks (frozen across a disabled gap)
 		bool pruneSeeded;
+		AblationLatch ablateTokens;
 		(int, int, int, int, int) lastSummary;
 
 		// Telemetry: Denied counts the claims the contract refused because another module held the unit — each one
@@ -142,17 +226,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+			table = new BotLeaseTable<Actor>();
 			prune = BotPeriod.F1(world.WorldTick, 0, Info.PruneIntervalTicks);
 		}
 
 		bool IsGone(Actor a) => a.IsDead || !a.IsInWorld || a.Owner != player;
 
-		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks)
+		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks) =>
+			((IBotUnitLeases)this).TryClaim(actor, owner, purpose, durationTicks, out _);
+
+		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out int generation)
 		{
+			generation = 0;
 			if (actor == null || IsGone(actor))
 				return false;
 
-			if (table.TryClaim(actor, owner, purpose, world.WorldTick, durationTicks))
+			if (table.TryClaim(actor, owner, purpose, world.WorldTick, durationTicks, out generation))
 			{
 				Claims++;
 				return true;
@@ -169,7 +258,45 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void IBotUnitLeases.Release(Actor actor, string owner)
 		{
 			if (actor != null)
-				table.Release(actor, owner);
+				table.Release(actor, owner, 0, world.WorldTick);
+		}
+
+		bool IBotUnitLeases.Release(Actor actor, string owner, int generation)
+		{
+			if (actor == null)
+				return false;
+
+			if (table.Release(actor, owner, generation, world.WorldTick))
+				return true;
+
+			// A refused release for a stale token is counted; a plain "nothing to release" is not.
+			if (table.EnforceGenerations && generation != 0 && table.LeaseOf(actor, world.WorldTick) is BotLease held &&
+				held.Owner == owner && held.Generation != generation)
+				StaleRefused++;
+
+			return false;
+		}
+
+		bool IBotUnitLeases.Admits(Actor actor, string owner, int generation)
+		{
+			if (actor == null || table.Admits(actor, owner, generation, world.WorldTick))
+				return true;
+
+			StaleRefused++;
+			return false;
+		}
+
+		int IBotUnitLeases.TransferLease(Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks) =>
+			actor == null || IsGone(actor) ? 0 : table.Transfer(actor, newOwner, purpose, world.WorldTick, durationTicks);
+
+		/// <summary>UBA-CORE-01: releases and orders refused for a stale generation (always 0 while LeaseGenerationTokens is off).</summary>
+		public int StaleRefused { get; private set; }
+
+		/// <summary>UBA-CORE-01 / UA-26: one record per lease that ends, for the decision log and the squad book. Observation only; subscribe with +=.</summary>
+		public event Action<BotLeaseEnd<Actor>> LeaseEnded
+		{
+			add => table.OnEnded += value;
+			remove => table.OnEnded -= value;
 		}
 
 		bool IBotUnitLeases.IsClaimedByOther(Actor actor, string owner) =>
@@ -229,6 +356,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var pruneClock = BotVisitClock.Of(bot);
 			if (!pruneSeeded)
 			{
+				// UBA-CORE-01: the switch and its DEV ablation row are read once, at the first tick (the lobby option cannot change in a game).
+				table.EnforceGenerations = Info.LeaseGenerationTokens && !ablateTokens.Off(player, AblationIds.LeaseGenerationTokens);
 				pruneSeeded = true;
 				prune = BotPeriod.F1(pruneClock.VisitTick - 1, BotSlotPhases.Resolve(bot, Info.PruneIntervalTicks, 0) + 1, Info.PruneIntervalTicks);
 			}
