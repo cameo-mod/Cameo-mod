@@ -30,6 +30,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			ForeignHolds,
 		}
 
+		public enum LeaseSiteStep
+		{
+			/// <summary>No field has been scored yet (a lease restored by a load): the saved site is held and returned, the lease and its claim stay.</summary>
+			HoldSavedSite,
+
+			/// <summary>The saved site is still an eligible field: the lease stands and the hand-out goes on as before.</summary>
+			Continue,
+
+			/// <summary>Scores exist and the saved site is no longer eligible: the lease and its claim are released.</summary>
+			Release,
+		}
+
 		/// <summary>Pure rules of EXPAND-FIX-01, free of world state so the tests can drive them.</summary>
 		public static class ExpandFixPolicy
 		{
@@ -92,6 +104,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return anyClaimOnSite && !ownLeaseClaimOnSite ? LeaseClaimStep.ForeignHolds : LeaseClaimStep.Publish;
 			}
 
+			/// <summary>
+			/// R_EXPAND_FIX_05 finding 2: what a leased MCV's site check does. Before the first replan has scored the fields (<paramref name="scoresBuilt"/> false: only a lease restored by a load can exist then) the saved site is held;
+			/// once scores exist the lease stands while its site is still an eligible field and is released when it is not.
+			/// </summary>
+			public static LeaseSiteStep LeaseSiteStepFor(bool scoresBuilt, bool siteStillEligible) =>
+				!scoresBuilt ? LeaseSiteStep.HoldSavedSite : siteStillEligible ? LeaseSiteStep.Continue : LeaseSiteStep.Release;
+
+			/// <summary>
+			/// A registry claim reserves its site against the MCV that asks, unless the claim is bound to that very MCV (its own lease or team-expansion claim is not a competitor of it).
+			/// An unbound claim, or one bound to another MCV, still reserves.
+			/// </summary>
+			public static bool ClaimReservesAgainst(uint? claimActorId, uint? askingMcvId) =>
+				!(askingMcvId.HasValue && claimActorId == askingMcvId);
+
 			/// <summary>F3: an own lease claim lives while its MCV is alive and owned by us and, when leases are tracked at all, the MCV still holds its lease.</summary>
 			public static bool LeaseClaimLives(bool actorLiveAndOwned, bool leasesTracked, bool holdsLease) =>
 				actorLiveAndOwned && (!leasesTracked || holdsLease);
@@ -126,15 +152,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int expandContextSerial = -1;
 
 		// ALLIED ASSET INDEX + SNAPSHOT (USER ruling 12-05: alliances never change except once, in backstab mode, when the last team wins and disbands into a free-for-all; so no per-tick ally re-check and no per-tick world walk).
-		// - INDEX: our own actors and the actors of our allies, kept from the world's add/remove events, with NO type read at all (an event tests only the owner). The ally-player set is built once, at world load (IWorldLoaded, the loading
-		//   screen is outside the spike gates), and rebuilt only when BackstabGameMode raises INotifyAlliancesChanged. The seed at load walks the world once, owner test first.
-		// - SNAPSHOT: what the rules read (visible allied yards/refineries, MCVs, our yards). It is built from the index by a CURSOR PASS: SnapshotPageEntries index entries per bot tick, then a rest of SnapshotRefreshTicks; the finished pass
-		//   replaces the snapshot as one piece. For each entry the order is ownership, life, VISIBILITY, and only then the type (an allied actor we cannot see is never classified). Per-tick cost is therefore at most SnapshotPageEntries classifications,
-		//   whatever the population. A reader re-checks life, ownership and visibility on every snapshot entry it uses, so a destroyed, captured, hidden or de-allied actor stops counting at once; an actor that appeared since the pass waits for the next one
-		//   (at most SnapshotRefreshTicks + the pass). A DECISION that must see the present (the MCV hand-out, the F4 fallback) takes a fresh snapshot of the whole index instead (BuildSnapshotNow): O(own + allied actors), once per hand-out, never per tick.
+		// - INDEX: our own actors and the actors of our allies, kept from the world's add/remove events, with NO type read by the index itself. The ally-player set is built once, at world load (IWorldLoaded, the loading screen is outside
+		//   the spike gates), and rebuilt only when BackstabGameMode raises INotifyAlliancesChanged. The seed at load walks the world once, owner test first. Cost of the index: ids are handed out in increasing order, so an add appends
+		//   (binary search + insert at the end); a remove shifts only the entries after it, at most own+allied actors (about 10^3 four-byte ids, a memmove of a few KB); the prune runs once per game, at the alliance change.
+		// - SNAPSHOT: what the rules read (visible allied yards/refineries, MCVs, our yards). It is kept current two ways, both bounded: (a) the ADD EVENT classifies the one new actor (O(1): a deploy or a production shows at once, no wait for
+		//   a pass) and the REMOVE EVENT forgets it (the snapshot lists hold only yards, refineries and MCVs); (b) a CURSOR PASS re-reads the index SnapshotPageEntries entries per bot tick (then a rest of SnapshotRefreshTicks) and swaps in the
+		//   finished pass as one piece, which picks up what was not visible at its add event. For every classification the order is ownership, life, VISIBILITY, and only then the type (an allied actor we cannot see is never classified).
+		//   Every decision, the per-tick context, the MCV hand-out and the F4 fallback alike, reads the snapshot lists, never the index: there is NO whole-index traversal after the seed, and a reader re-checks life, ownership and visibility on every
+		//   entry it uses, so a destroyed, captured, hidden or de-allied actor stops counting at once. The remaining staleness is an allied actor that was not visible when it was added, until the next pass reaches it (at most about
+		//   SnapshotRefreshTicks + the pass).
 		// - CAPTURE / ANY OWNER CHANGE: Actor.Owner has an internal setter (engine/OpenRA.Game/Actor.cs), written only at construction and in Actor.ChangeOwnerSync, which removes an in-world actor from the world, sets the owner and adds it back
-		//   (the standard capture, CaptureActor, goes through it). So every ownership change of an in-world actor fires ActorRemoved and then ActorAdded, and the index re-indexes it under its new owner; an actor changed while it is not in the world is
-		//   not in the index and is tested on its add. No other writer of Actor.Owner exists in the engine or the mods (checked 12-05); a future ownership path that bypasses ChangeOwnerSync would not be re-indexed.
+		//   (the standard capture, CaptureActor, goes through it). So every ownership change of an in-world actor fires ActorRemoved and then ActorAdded: the index and the snapshot forget it and classify it again under its new owner. An actor
+		//   changed while it is not in the world is not in the index and is tested on its add. No other writer of Actor.Owner exists in the engine or the mods (checked 12-05); a future ownership path that bypasses ChangeOwnerSync would not be re-indexed.
 		// - UNSUPPORTED: a player who becomes an ally after the game started (no shipped mode does that): their buildings are not added to the index.
 		sealed class AccessSnapshot
 		{
@@ -144,6 +173,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// <summary>Own and allied MCVs (the construction MCV types).</summary>
 			public readonly List<Actor> Mcvs = new();
 			public readonly List<Actor> OwnYards = new();
+
+			/// <summary>Drops one actor from every list (it left the world, or changed owner and will be classified again).</summary>
+			public void Forget(Actor a)
+			{
+				AllyYards.Remove(a);
+				AllyRefineries.Remove(a);
+				Mcvs.Remove(a);
+				OwnYards.Remove(a);
+			}
 		}
 
 		const int SnapshotPageEntries = 32;
@@ -205,33 +243,48 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			assetIndex.Clear();
 			allyPlayers = ComputeAllyPlayers();
+			snapshot = new AccessSnapshot();
 			foreach (var a in world.Actors)
-				if (a.Owner == player || allyPlayers.Contains(a.Owner))
-					assetIndex.Add(a.ActorID, a.Owner, a);
+			{
+				var own = a.Owner == player;
+				if (!own && !allyPlayers.Contains(a.Owner))
+					continue;
+
+				assetIndex.Add(a.ActorID, a.Owner, a);
+
+				// Our own actors are classified here (they need no visibility check, and the F4 yard count must be right from the first tick); the allies' are left to the first cursor pass, when their visibility is known.
+				if (own)
+					Classify(a, snapshot);
+			}
 
 			assetIndexSeeded = true;
 			snapshotStale = true;
 		}
 
+		// The index takes the actor on an ownership test alone (no type read); the one classification that follows is O(1) and keeps the snapshot the decisions read current (see the header comment).
 		void AssetAdded(Actor a)
 		{
-			if (assetIndexSeeded && (a.Owner == player || allyPlayers.Contains(a.Owner)))
-				assetIndex.Add(a.ActorID, a.Owner, a);
+			if (!assetIndexSeeded || !(a.Owner == player || allyPlayers.Contains(a.Owner)))
+				return;
+
+			assetIndex.Add(a.ActorID, a.Owner, a);
+			Classify(a, snapshot);
 		}
 
 		void AssetRemoved(Actor a)
 		{
-			if (assetIndexSeeded)
-				assetIndex.Remove(a.ActorID);
+			// Only an actor the index held can be in a snapshot list: an enemy or neutral actor leaving the world costs one dictionary miss.
+			if (!assetIndexSeeded || !assetIndex.Remove(a.ActorID))
+				return;
+
+			snapshot.Forget(a);
+			building?.Forget(a);
 		}
 
 		// Ownership, life, visibility, and only then the type: an allied actor we cannot see is never classified. Own actors are always visible to us.
-		void Classify(Actor a, AccessSnapshot into, bool ownOnly = false)
+		void Classify(Actor a, AccessSnapshot into)
 		{
 			var own = a.Owner == player;
-			if (ownOnly && !own)
-				return;
-
 			if (a.IsDead || !a.IsInWorld)
 				return;
 
@@ -281,31 +334,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				building = null;
 				snapshotBuiltTick = now;
 				snapshotSerial++;
-			}
-		}
-
-		// The present, for a decision that must not read a pass that is a few ticks old (the MCV hand-out, the F4 fallback): the whole index at once, O(own + allied actors), once per decision, never per tick.
-		// Empty while the index is not seeded (no row armed, or before the world is loaded): callers that need an answer then fall back to what the replan holds.
-		AccessSnapshot BuildSnapshotNow(bool ownOnly = false)
-		{
-			var fresh = new AccessSnapshot();
-			if (!assetIndexSeeded)
-				return fresh;
-
-			var page = new List<(uint Id, Actor Item)>();
-			uint cursor = 0;
-			while (true)
-			{
-				page.Clear();
-				var n = assetIndex.Page(cursor, 256, page);
-				foreach (var (id, a) in page)
-				{
-					Classify(a, fresh, ownOnly);
-					cursor = id + 1;
-				}
-
-				if (n < 256)
-					return fresh;
 			}
 		}
 
@@ -566,10 +594,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!McvLeasePublishOn)
 				return true;
 
-			// Revalidated against the present, not the per-tick context or the last cursor pass: a fresh snapshot of the whole index (once per hand-out), so an MCV, a yard or a refinery that appeared since still refuses it.
-			var fresh = BuildSnapshotNow();
+			// Revalidated against the snapshot lists as they are now, not against the per-tick context built earlier in the tick: the add event keeps them current (an MCV, a yard or a refinery that appeared since refuses the hand-out),
+			// every entry is re-checked on the read, and nothing here walks the index (R_EXPAND_FIX_05 finding 1).
 			var taken = new List<CPos>(AlliedReservationCenters());
-			foreach (var (id, cell) in ReadPhysicalMcvs(fresh))
+			foreach (var (id, cell) in ReadPhysicalMcvs(snapshot))
 				if (id != mcv.ActorID)
 					taken.Add(cell);
 
@@ -577,7 +605,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var coveredByAlly = false;
 			if (McvAllyExclusionOn)
 			{
-				ReadAlliedAssets(fresh, out var allyYards, out var allyRefineries);
+				ReadAlliedAssets(snapshot, out var allyYards, out var allyRefineries);
 				coveredByAlly = ExpandFixPolicy.AllyExcluded(site, allyYards, allyRefineries, radius, Info.ClaimRadiusCells);
 			}
 
@@ -637,11 +665,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// F4 (USER ruling 12-05): the safe-path fallback deploys an MCV at the main base ONLY when the player has no construction yard at all. A remote yard counts: the MCV then waits or takes the next field, strategic targets
-		// included (a null answer here is "no base deploy"; what the MCV does instead is the single-owner MCV lane work that follows this package). The yard count is the present one (a fresh own-only pass over the index),
-		// never the replan's cache, which Replan leaves stale on the tick it loses its last building; with the index unseeded (no armed row) the replan's list stands in.
+		// included (a null answer here is "no base deploy"; what the MCV does instead is the single-owner MCV lane work that follows this package). The yard count is read from the own-yard list of the snapshot, which the seed, the
+		// add event and the remove event keep current for our own actors (no index traversal, no replan cache: Replan leaves its cache stale on the tick it loses its last building); each entry is re-checked for life and owner.
+		// With the index unseeded (no armed row) the replan's list stands in.
 		bool McvFallbackAllowed(Actor mcv)
 		{
-			var ownYards = assetIndexSeeded ? BuildSnapshotNow(true).OwnYards.Count : ownYardCells.Count;
+			var ownYards = 0;
+			if (assetIndexSeeded)
+			{
+				foreach (var y in snapshot.OwnYards)
+					if (y.Owner == player && !y.IsDead && y.IsInWorld)
+						ownYards++;
+			}
+			else
+				ownYards = ownYardCells.Count;
+
 			var allowed = ExpandFixPolicy.FallbackAllowed(ownYards > 0);
 #if CAMEO_DEV_LOGGING
 			if (allowed)

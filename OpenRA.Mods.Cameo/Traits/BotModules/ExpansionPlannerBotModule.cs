@@ -1608,6 +1608,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public IReadOnlyList<FieldScore> LastScores { get; private set; } = Array.Empty<FieldScore>();
 
+		// False until the first replan of this planner instance has scored the fields (after a load the lease book is back before that: see LeaseSiteStepFor).
+		bool scoresBuilt;
+
 		/// <summary>Telemetry only (12.24 FE-0): the last field handed to an MCV as its site. Never read by a decision.</summary>
 		public CPos? LastMcvSite { get; private set; }
 
@@ -2803,9 +2806,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var ownTeamSite = exceptMcvId.HasValue && expansionMcvSites.TryGetValue(exceptMcvId.Value, out var ownSite)
 					? ownSite : (CPos?)null;
-				centers.AddRange(ExpansionClaims.Claims.Keys
-					.Where(k => (k.Owner == player || k.Owner.IsAlliedWith(player)) && (!ownTeamSite.HasValue || k.Site != ownTeamSite.Value))
-					.Select(k => k.Site));
+				foreach (var (key, claim) in ExpansionClaims.Claims)
+				{
+					if (!(key.Owner == player || key.Owner.IsAlliedWith(player)) || (ownTeamSite.HasValue && key.Site == ownTeamSite.Value))
+						continue;
+
+					// EXPAND-FIX-01 F3 (found closing R_EXPAND_FIX_05 finding 2): the claim published for THIS MCV's own lease is not a competitor of this MCV; without this line the lease-validity check above would release every
+					// lease whose claim sits on its own site the next time the MCV is asked for a site (a restored lease at its first scored call, a live one at every later call).
+					if (!ExpandFixPolicy.ClaimReservesAgainst(claim.ActorId, exceptMcvId))
+						continue;
+
+					centers.Add(key.Site);
+				}
 			}
 
 			return centers.ToArray();
@@ -3754,11 +3766,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.DriveMcvSite)
 				return null;
 
-			if (mcvLeases.TryGet(mcv.ActorID, out var savedLease)
-				&& !LastScores.Any(f => f.Center == savedLease.Center && LongMcvFieldEligible(f, mcv.ActorID)))
+			if (mcvLeases.TryGet(mcv.ActorID, out var savedLease))
 			{
-				ReleaseMcvLease(mcv.ActorID);
-				LeaseObserved((int)McvLeaseEnd.SiteInvalidated, mcv.ActorID, savedLease.Field, savedLease.Center);
+				// R_EXPAND_FIX_05 finding 2: a lease restored by a load exists before the first replan has scored any field, so there is nothing to judge its site against yet. Until the scores exist the saved site is held
+				// (the MCV keeps its destination, the claim stays published) and the check below runs on the first scored call.
+				var siteStep = ExpandFixPolicy.LeaseSiteStepFor(scoresBuilt, scoresBuilt && LastScores.Any(f => f.Center == savedLease.Center && LongMcvFieldEligible(f, mcv.ActorID)));
+				if (siteStep == LeaseSiteStep.HoldSavedSite)
+					return savedLease.Center;
+
+				if (siteStep == LeaseSiteStep.Release)
+				{
+					ReleaseMcvLease(mcv.ActorID);
+					LeaseObserved((int)McvLeaseEnd.SiteInvalidated, mcv.ActorID, savedLease.Field, savedLease.Center);
+				}
 			}
 
 			if (ExpansionClaimOn && RoleOf(mcv.Info) == McvRole.Expansion)
@@ -4431,6 +4451,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			SlowCallMark(SlowMarkFields);
 			scores.Sort(CompareFieldScore);
 			LastScores = scores;
+			scoresBuilt = true;
 			ObserveExpansionDepletion(refineryCells);
 			var previous = Target?.Index;
 			crawlOwnCells = buildingCells;
