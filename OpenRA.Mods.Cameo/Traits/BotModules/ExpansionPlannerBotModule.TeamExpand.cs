@@ -29,7 +29,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly record struct ExpansionSite(CPos Center, CPos[] Cells, int Spreaders);
 		readonly record struct ExpansionBid(OpenRA.Player Player, int Deadline, int Limit, CPos[] Sites);
-		readonly record struct ExpansionClaim(OpenRA.Player Player, int Expires, uint? ActorId = null, long RequestId = 0);
+		// Lease = an actor-bound claim a planner published at an MCV hand-out (EXPAND-FIX-01 F3). It is derived state: never saved, not counted against a bid limit, and kept alive by SweepLeaseClaims, not by the team-expansion reconcile.
+		readonly record struct ExpansionClaim(OpenRA.Player Player, int Expires, uint? ActorId = null, long RequestId = 0, bool Lease = false);
 		const string ExpansionSaveKey = "TeamExpansionV2";
 		const int ExpansionSaveVersion = 4;
 		internal sealed record SavedClaim(int X, int Y, int Expires, uint? ActorId, long RequestId = 0);
@@ -263,7 +264,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						if (bid.Player.WinState != WinState.Undefined)
 							continue;
 
-						var held = Claims.Values.Count(c => c.Player == bid.Player);
+						var held = Claims.Values.Count(c => c.Player == bid.Player && !c.Lease);
 						foreach (var site in bid.Sites)
 						{
 							if (held >= bid.Limit)
@@ -406,7 +407,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// Actor-bound claims are valid only when their reverse mapping still names the same live owned MCV.
 			// Mappings without claims are retained as actor-specific recovery hints and revalidated before use.
-			foreach (var (key, claim) in registry.Claims.Where(kv => kv.Key.Owner == player && kv.Value.ActorId.HasValue).ToArray())
+			foreach (var (key, claim) in registry.Claims.Where(kv => kv.Key.Owner == player && kv.Value.ActorId.HasValue && !kv.Value.Lease).ToArray())
 			{
 				var actorId = claim.ActorId.Value;
 				var actor = world.GetActorById(actorId);
@@ -624,7 +625,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return nodes.Count == 0 ? null : nodes;
 
 			var registry = ExpansionClaims;
-			var claims = registry.Claims.Where(kv => kv.Key.Owner == player)
+			var claims = registry.Claims.Where(kv => kv.Key.Owner == player && !kv.Value.Lease)
 				.OrderBy(kv => kv.Key.Site.X).ThenBy(kv => kv.Key.Site.Y)
 				.Select(kv => new SavedClaim(kv.Key.Site.X, kv.Key.Site.Y, kv.Value.Expires, kv.Value.ActorId, kv.Value.RequestId)).ToArray();
 			var mcvs = expansionMcvSites.OrderBy(kv => kv.Key)

@@ -336,6 +336,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvFallbackToBase)) == 0 || !baseCenter.HasValue || RoleOf(mcv.Info) != McvRole.Expansion)
 				return null;
 
+			// EXPAND-FIX-01 F4: no base deploy for an MCV that holds a lease, or while an own yard or another own MCV already stands at the base; the MCV module's own choice follows.
+			if (McvFallbackGuardOn && !McvFallbackAllowed(mcv))
+				return null;
+
 			McvSafeRoute(ctx, mcv, baseCenter.Value, false, out var route);
 			McvSafeIssue(mcv, -1, route);
 #if CAMEO_DEV_LOGGING
@@ -418,7 +422,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					parkedUntil[track.Field] = now + Info.ParkTicks;
 
 				LeaseObserved((int)McvLeaseEnd.Abort, mcv.ActorID, track.Field, default);
-				mcvLeases.Release(mcv.ActorID);
+				ReleaseMcvLease(mcv.ActorID);
 #if CAMEO_DEV_LOGGING
 				Log.Write("debug", $"AI ({player.ClientIndex}): MS-3 MCV {mcv.ActorID} at {mcv.Location} aborted its trip (zone/threat {threat}), field {track.Field} parked, at tick {now}");
 #endif

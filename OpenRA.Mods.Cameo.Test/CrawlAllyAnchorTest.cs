@@ -93,7 +93,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			Assert.That(planner, Does.Contain("bool CrawlAllyAnchorOn => Info.CrawlAllyAnchor && CrawlAdvanceOnlyOn && !ablateCrawlAllyAnchor.Off(player, AblationIds.CrawlAllyAnchor)"));
 			Assert.That(planner, Does.Contain("&& (allyBuildEnabled ??= world.WorldActor.TraitOrDefault<MapBuildRadius>()?.AllyBuildRadiusEnabled ?? false);"), "allybuild lobby option");
-			Assert.That(planner.Split("CrawlAnchorCells()").Length - 1, Is.EqualTo(3), "the definition, the target choice and the start gate");
+			Assert.That(planner.Split("CrawlAnchorCells()").Length - 1, Is.EqualTo(5), "the definition and its four readers: the lookahead gate, the target choice, the MCV long-range check and the start gate");
 			Assert.That(planner, Does.Not.Contain("CrawlBeyondCap(Target.Value.Center, ownYardCells"), "the start gate no longer reads own yards directly");
 			Assert.That(planner, Does.Contain("bool IBotExpansionTargetProvider.CrawlAllyAnchor => CrawlAllyAnchorOn;"));
 
