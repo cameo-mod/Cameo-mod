@@ -422,10 +422,10 @@ namespace OpenRA.Mods.Cameo.Traits
 	public static class BotJobLint
 	{
 		// Returns null when the rules pass, otherwise the reason the rules set is refused.
-		public static string CheckFloors(IEnumerable<BotJobSpec> specs, int visitCap)
+		public static string CheckFloors(IEnumerable<BotJobSpec> specs, int visitCap, bool production = false)
 		{
 			// Admission rejects bad configuration here, at rules load. Zero backoff and zero restarts are legal; negatives are not.
-			// N1: StarveBackoff 0 is for tests only; the first production consumer must use StarveBackoff >= 1.
+			// N1: production: true (the production consumer's admission path) refuses StarveBackoff 0; tests may pass it.
 			if (visitCap <= 0)
 				return $"VisitCap {visitCap} must be positive";
 
@@ -434,6 +434,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				if (s.Quota < 0 || s.DebtCap < 0 || s.RMax < 0 || s.StarveBackoff < 0)
 					return $"job '{s.Kind}' has a negative quota, debt cap, restart or backoff setting";
+
+					if (production && s.StarveBackoff < 1)
+						return $"job '{s.Kind}' has StarveBackoff {s.StarveBackoff}; production admission needs StarveBackoff >= 1 (N1)";
 
 				if (s.WorkBound <= 0)
 					return $"job '{s.Kind}' has a work bound of {s.WorkBound}; a pass needs a positive bound";

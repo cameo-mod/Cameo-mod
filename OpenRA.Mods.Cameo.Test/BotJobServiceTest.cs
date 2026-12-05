@@ -529,6 +529,14 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void J8c_ProductionAdmissionRefusesZeroBackoffButTestAdmissionAcceptsIt()
+		{
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, backoff: 0) }, 8, production: true), Does.Contain("StarveBackoff"));
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, backoff: 1) }, 8, production: true), Is.Null);
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, backoff: 0) }, 8), Is.Null);
+		}
+
+		[Test]
 		public void J10_AMisreportingStepIsClampedAndNeverThrows()
 		{
 			var over = new MisreportJob(Spec("over", 0, 1, 4), budget => budget + 5);
