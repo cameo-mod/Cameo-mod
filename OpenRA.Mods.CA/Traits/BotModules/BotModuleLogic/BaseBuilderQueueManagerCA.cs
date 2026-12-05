@@ -927,6 +927,11 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
+
+			// BOT-DECISION-LOG-01 WP2: the engine's answer to the crawl orders of the decision log (off unless the host armed the sink).
+			if (baseBuilder.CrawlLog.Active)
+				baseBuilder.CrawlLog.PollOutcomes(world.WorldTick, (cell, item, variants) =>
+					playerBuildings.Any(b => !b.IsDead && b.Location == cell && CrawlDecisionLog.IsOrderedBuilding(b.Info.Name, item, variants)));
 #if CAMEO_DEV_LOGGING
 			CrawlPlacementCheck();
 #endif
@@ -1167,6 +1172,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (lawWants != null && item.Name == lawWants.WantedLinkBuilding
 					&& !lawWants.TryClaimCrawlLink(queue.Actor, item.Name, baseBuilder.ProductionCost(queue, item)))
 				{
+					baseBuilder.CrawlLog.ClaimRefused(item.Name, world.WorldTick);
 					pendingDemandPick = default;
 					return false;
 				}
@@ -1448,10 +1454,12 @@ namespace OpenRA.Mods.CA.Traits
 						if (ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks))
 						{
 							AIUtils.BotDebug($"{player} places {currentBuilding.Item} at a base cell: crawl hold watchdog at tick {world.WorldTick}");
+							baseBuilder.CrawlLog.HoldReleased(queue.Actor.ActorID, currentBuilding.Item, world.WorldTick);
 							type = BuildingType.Building;
 						}
 						else
 						{
+							baseBuilder.CrawlLog.Hold(queue.Actor.ActorID, currentBuilding.Item, world.WorldTick);
 							EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
 								BotQueueTransitionKind.Held, BotQueueTransitionReason.CrawlHold);
 							return false;
@@ -1632,6 +1640,9 @@ namespace OpenRA.Mods.CA.Traits
 					if (type == BuildingType.BaseCrawl)
 						CrawlPlacementNote(currentBuilding.Item, location.Value);
 #endif
+					if (type == BuildingType.BaseCrawl && baseBuilder.CrawlLog.Active)
+						baseBuilder.CrawlLog.Placed(queue.Actor.ActorID, currentBuilding.Item, actorInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? [],
+							location.Value, world.WorldTick);
 
 					// REPLAY-HEALTH-LOGGER (F2): the place order is in flight — the intent
 					// emits as PlacementOrdered now; Placed resolves only on actor-lifecycle
@@ -4533,6 +4544,7 @@ namespace OpenRA.Mods.CA.Traits
 							if (searchStats.Yielded)
 							{
 								crawlSearchYield = true;
+								baseBuilder.CrawlLog.SearchYield(actorType, crawlAim.Value, searchStats, crawlStream.State.Blocked.Count, crawlStream.State.Pending.Count, world.WorldTick);
 #if CAMEO_DEV_LOGGING
 								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SEARCH {searchStats.Outcome} {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: no verdict, resumes at candidate {searchStats.NextIndex} (blocked {crawlStream.State.Blocked.Count}, pending {crawlStream.State.Pending.Count}), no park{CrawlSearchLine(searchStats)}");
 #endif
@@ -4545,6 +4557,7 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							if (crawlLaw.WantedLinkBuilding == actorType)
 								crawlLaw.CrawlLinkNoAdvance();
+							baseBuilder.CrawlLog.NoForwardCell(actorType, crawlAim.Value, anchor, toward.Location, searchStats, world.WorldTick);
 #if CAMEO_DEV_LOGGING
 							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
 #endif
@@ -4554,6 +4567,7 @@ namespace OpenRA.Mods.CA.Traits
 
 						if (toward.Location != null)
 						{
+							baseBuilder.CrawlLog.Picked(actorType, toward.Location.Value, crawlAim.Value, searchStats, world.WorldTick);
 #if CAMEO_DEV_LOGGING
 							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {toward.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}{CrawlSearchLine(searchStats)}");
 #endif
