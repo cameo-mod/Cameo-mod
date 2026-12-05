@@ -17,7 +17,18 @@ namespace OpenRA.Mods.CA.Traits
 	public enum BotLeasePurpose { Squad, Scout, Beacon, Capture, Engineer, Crate, McvExpansion, Mission, Emergency, Repair, Garrison, Harvest }
 
 	/// <summary>One module's claim on one unit. `ExpiresTick` is the failsafe: a holder that stops renewing loses it.</summary>
-	public readonly record struct BotLease(string Owner, BotLeasePurpose Purpose, int AcquiredTick, int ExpiresTick);
+	/// <summary>
+	/// UBA-CORE-01: `Generation` is the lease's token (0 = unversioned, never issued). A new lease, a preempt, a transfer and a
+	/// change of purpose each get a fresh generation from a per-registry counter that never repeats; a renewal by the same
+	/// owner for the same purpose keeps it. A holder that keeps the token can later prove which lease it means.
+	/// </summary>
+	public readonly record struct BotLease(string Owner, BotLeasePurpose Purpose, int AcquiredTick, int ExpiresTick, int Generation = 0);
+
+	/// <summary>How a lease ended (one outcome per lease generation).</summary>
+	public enum BotLeaseEndReason { Released, Expired, Gone, Preempted, Transferred }
+
+	/// <summary>UBA-CORE-01: the one terminal record of a lease, attributed to its owner and generation. Observation only.</summary>
+	public readonly record struct BotLeaseEnd<TKey>(TKey Key, string Owner, int Generation, BotLeaseEndReason Reason, int Tick);
 
 	/// <summary>
 	/// LC1: the common unit-claim contract (docs/design/AI_REVIEW_FRANSOTTO_2026-09-30.md, review P0 — "Actor.IsIdle is
@@ -52,6 +63,40 @@ namespace OpenRA.Mods.CA.Traits
 		/// False when the unit is gone.
 		/// </summary>
 		bool Transfer(Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks);
+
+		// UBA-CORE-01 (switch LeaseGenerationTokens). The members below have default bodies, so an implementer without
+		// tokens (a test double, classic) is unchanged: it reports generation 0/1, admits every order and releases as before.
+
+		/// <summary>Like <see cref="TryClaim(Actor,string,BotLeasePurpose,int)"/>, and reports the lease's generation (0 when refused or unversioned).</summary>
+		bool TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out int generation)
+		{
+			generation = 0;
+			return TryClaim(actor, owner, purpose, durationTicks);
+		}
+
+		/// <summary>
+		/// End this owner's lease only if it is still the lease the caller means: with tokens on, a stale generation (the unit
+		/// was handed on or re-claimed since) leaves the current lease in place and returns false. Generation 0 = legacy release.
+		/// </summary>
+		bool Release(Actor actor, string owner, int generation)
+		{
+			Release(actor, owner);
+			return true;
+		}
+
+		/// <summary>
+		/// <see cref="Transfer(Actor,string,BotLeasePurpose,int)"/> that returns the NEW generation (> 0), or 0 when the unit is gone.
+		/// An implementer without tokens reports 1 on success.
+		/// </summary>
+		int TransferLease(Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks) =>
+			Transfer(actor, newOwner, purpose, durationTicks) ? 1 : 0;
+
+		/// <summary>
+		/// Order admission, asked BEFORE an order is queued: false when with tokens on `owner` no longer holds the unit
+		/// under `generation` (a delayed order of the old owner after a handoff). Generation 0 = the caller carries no token
+		/// (admitted, the type-scoped order gate still applies); no lease on the unit = admitted. Never mutates anything.
+		/// </summary>
+		bool Admits(Actor actor, string owner, int generation) => true;
 	}
 
 	/// <summary>
@@ -77,6 +122,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Claim through a possibly-absent service: without one, every claim succeeds (the old behaviour).</summary>
 		public static bool TryClaim(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose, int durationTicks) =>
 			leases == null || leases.TryClaim(actor, owner, purpose, durationTicks);
+
+		/// <summary>Order admission through a possibly-absent service: without one every order is admitted (the old behaviour).</summary>
+		public static bool Admits(IBotUnitLeases leases, Actor actor, string owner, int generation) =>
+			leases == null || leases.Admits(actor, owner, generation);
 
 		public static bool IsClaimedByOther(IBotUnitLeases leases, Actor actor, string owner) =>
 			leases != null && leases.IsClaimedByOther(actor, owner);

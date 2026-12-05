@@ -36,17 +36,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// </summary>
 	public sealed class McvLeaseBook
 	{
-		public readonly record struct Lease(int Field, CPos Center, int GrantTick, CPos LastCell, int LastMoveTick);
+		/// <summary>`Generation` (UBA-CORE-01) is the BotUnitLeaseRegistry token of the MCV's unit lease at grant time, 0 = none stamped. It lets a late release name the grant it means.</summary>
+			public readonly record struct Lease(int Field, CPos Center, int GrantTick, CPos LastCell, int LastMoveTick, int Generation = 0);
 
 		readonly Dictionary<uint, Lease> leases = new();
 
 		public int Count => leases.Count;
 
 		/// <summary>Grants (or re-grants: a later hand-out replaces the lease and restarts its movement clock) the lease of <paramref name="id"/> on a field.</summary>
-		public void Grant(uint id, int field, CPos center, CPos mcvCell, int tick) => leases[id] = new Lease(field, center, tick, mcvCell, tick);
+		public void Grant(uint id, int field, CPos center, CPos mcvCell, int tick, int generation = 0) => leases[id] = new Lease(field, center, tick, mcvCell, tick, generation);
 
 		/// <summary>Ends the lease of <paramref name="id"/>. False = it held none.</summary>
 		public bool Release(uint id) => leases.Remove(id);
+
+		/// <summary>
+		/// UBA-CORE-01: ends the lease only when it is still the grant the caller means. A stored or passed generation of 0 means
+		/// "unversioned" and releases as before; otherwise a different generation (the MCV was re-granted since) leaves the lease.
+		/// </summary>
+		public bool Release(uint id, int generation) =>
+			leases.TryGetValue(id, out var l) && (generation == 0 || l.Generation == 0 || l.Generation == generation) && leases.Remove(id);
+
+		/// <summary>The registry generation stamped on <paramref name="id"/>'s grant, 0 = none or unstamped.</summary>
+		public int GenerationOf(uint id) => leases.TryGetValue(id, out var l) ? l.Generation : 0;
 
 		public bool Holds(uint id) => leases.ContainsKey(id);
 
