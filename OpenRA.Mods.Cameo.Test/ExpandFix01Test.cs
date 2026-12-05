@@ -388,7 +388,7 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(body, Does.Not.Contain("ReadPhysicalMcvs(snapshot"), "neither the hand-out nor the fresh check reads the cursor-pass snapshot");
 				Assert.That(body, Does.Not.Contain("ReadAlliedAssets(snapshot"), "neither the hand-out nor the fresh check reads the cursor-pass snapshot");
 				Assert.That(body, Does.Not.Contain("ExpandContext()"), "not the per-tick context built earlier in the tick");
-				Assert.That(body, Does.Not.Contain("assetIndex"), "neither touches the index");
+				Assert.That(body, Does.Not.Contain("assetIndex."), "neither walks the index (the seeded flag is a read, not a walk)");
 			}
 			var guard = fix.Substring(fix.IndexOf("bool McvFallbackAllowed(Actor mcv)", StringComparison.Ordinal));
 			guard = guard.Substring(0, guard.IndexOf("#if CAMEO_DEV_LOGGING\n\t\treadonly HashSet<(int Field, string Reason)>", StringComparison.Ordinal));
@@ -640,14 +640,14 @@ namespace OpenRA.Mods.Cameo.Test
 			// (3) the recovery acquire (the same gap, same fix): the fresh check precedes both claim writes and a refusal returns false.
 			var acquire = team.Substring(team.IndexOf("bool TryAcquire(CPos candidate)", StringComparison.Ordinal));
 			acquire = acquire.Substring(0, acquire.IndexOf("expansionMcvSites[mcv.ActorID] = candidate;", StringComparison.Ordinal));
-			var acquireFresh = acquire.IndexOf("if (McvAllyExclusionOn && !SiteFreshlyClear(candidate, mcv.ActorID, McvReservationRadius()))\n\t\t\t\t\treturn false;", StringComparison.Ordinal);
+			var acquireFresh = acquire.IndexOf("if (McvAllyExclusionOn && !AcquireSiteClear(candidate, mcv.ActorID))\n\t\t\t\t\treturn false;", StringComparison.Ordinal);
 			Assert.That(acquireFresh, Is.GreaterThan(0));
 			Assert.That(acquire.IndexOf("registry.Claims[(player, candidate)] =", StringComparison.Ordinal), Is.GreaterThan(acquireFresh));
 			Assert.That(acquire.IndexOf("registry.Claims.TryAdd(", StringComparison.Ordinal), Is.GreaterThan(acquireFresh));
 
 			// The check itself: rule off = the old behaviour; a refusal is remembered for the retry window (no query per bot tick), writes no claim, and is dropped with the snapshot when the alliances change.
-			var gate = fix.Substring(fix.IndexOf("bool TeamSiteFresh(CPos site)", StringComparison.Ordinal));
-			gate = gate.Substring(0, gate.IndexOf("// F3, at the hand-out:", StringComparison.Ordinal));
+			var gate = fix.Substring(fix.IndexOf("bool TeamSiteAdmissible(CPos site)", StringComparison.Ordinal));
+			gate = gate.Substring(0, gate.IndexOf("// The fresh gate for a team-expansion site:", StringComparison.Ordinal));
 			Assert.That(gate, Does.Contain("if (!McvAllyExclusionOn)\n\t\t\t\treturn true;"));
 			Assert.That(gate, Does.Contain("if (SiteFreshlyClear(site, null, McvReservationRadius()))\n\t\t\t\treturn true;"));
 			Assert.That(gate, Does.Contain("teamSiteRefusedUntil[site] = now + TeamSiteRetryTicks;"));
@@ -871,7 +871,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var planner = Planner();
 			Assert.That(planner, Does.Contain("EXPAND-FIX-01 F3: this early return is already published."));
 			var team = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs");
-			Assert.That(team, Does.Contain("&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site))\n\t\t\t\treturn site;"),
+			Assert.That(team, Does.Contain("&& (!McvAllyExclusionOn || SiteFreshlyClear(site, mcv.ActorID, McvReservationRadius())))"), "a tracked site is returned only while the fresh check clears it (Sonnet HOLD point 1)");
+			Assert.That(team, Does.Contain("&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site)"),
 				"a tracked site is returned only with the MCV's own bound claim in the registry");
 		}
 
@@ -936,6 +937,22 @@ namespace OpenRA.Mods.Cameo.Test
 			var log = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.DecisionLog.cs");
 			Assert.That(log, Does.Contain("\"crawl_stop\""));
 			Assert.That(log, Does.Contain("\"refinery_reachable\""));
+		}
+
+		[Test]
+		public void SonnetHoldFixesAreWired()
+		{
+			// Sonnet HOLD on ab2bc460: (1) the bind and the retention fresh-check; (2) the registry Advance takes the fresh gate and a refused bid site takes no slot; (3) an unseeded index is not clear;
+			// (4) the recovery acquire is cached per tick and capped; a proven refusal releases the own unbound claim.
+			var team = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs");
+			var fix = Fix();
+			Assert.That(team, Does.Contain("if (PendingReservationUsable(registry, pending) && TeamSiteAdmissible(site))"), "the bind is fresh-checked");
+			Assert.That(team, Does.Contain("public void Advance(World world, int now, Func<CPos, bool> admit)"));
+			Assert.That(team, Does.Contain("if (ClaimedByAlly(bid.Player, site) || !admit(site))"), "a refused bid site takes no slot");
+			Assert.That(team, Does.Not.Contain("registry.Advance(world, now);"), "every Advance passes the gate");
+			Assert.That(fix, Does.Contain("if (!assetIndexSeeded)\n\t\t\t\t\treturn false;"), "an unseeded index is not clear");
+			Assert.That(fix, Does.Contain("const int AcquireQueryCapPerTick = 8;"));
+			Assert.That(fix, Does.Contain("if (assetIndexSeeded)\n\t\t\t\tReleaseOwnUnboundClaim(site);"), "a proven refusal releases the own unbound claim");
 		}
 
 		[Test]

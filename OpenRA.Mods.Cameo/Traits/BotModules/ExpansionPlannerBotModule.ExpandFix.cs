@@ -614,7 +614,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// It walks nothing but the actors of one circle, never the index. True = the site is clear for the asking MCV (exceptMcvId: our own MCV that asks is not a competitor of itself; null for an MCV not yet built).
 		bool SiteFreshlyClear(CPos site, uint? exceptMcvId, int radius)
 		{
-			var local = LocalEvidence(site, radius);
+			// Unseeded index: no physical evidence exists yet (after a load, before the seed pass), so the site is NOT clear (fail closed; Sonnet HOLD on ab2bc460, point 3).
+				if (!assetIndexSeeded)
+					return false;
+
+				var local = LocalEvidence(site, radius);
 			var taken = new List<CPos>(AlliedReservationCenters());
 			foreach (var (id, cell) in ReadPhysicalMcvs(local))
 				if (id != exceptMcvId)
@@ -636,7 +640,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const int TeamSiteRetryTicks = SnapshotRefreshTicks;
 		readonly Dictionary<CPos, int> teamSiteRefusedUntil = new();
 
-		bool TeamSiteFresh(CPos site)
+		bool TeamSiteAdmissible(CPos site)
 		{
 			if (!McvAllyExclusionOn)
 				return true;
@@ -653,11 +657,67 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (SiteFreshlyClear(site, null, McvReservationRadius()))
 				return true;
 
+			// Unseeded = deferred, not proven: no memo for it, so the next tick asks again (Sonnet HOLD point 3).
+			if (!assetIndexSeeded)
+				return false;
+
 			teamSiteRefusedUntil[site] = now + TeamSiteRetryTicks;
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX team-expansion site {site} refused on fresh local evidence at tick {now}");
 #endif
 			return false;
+		}
+
+		// The fresh gate for a team-expansion site: admissible (memo + local evidence), or refused. A refusal on PROVEN evidence (index seeded) releases the own unbound claim on that
+		// site, so a claim proven blocked stops holding one of the claim slots (Sonnet HOLD point 2). Unseeded = deferred: the claim stays, nothing is memoized.
+		bool TeamSiteFresh(CPos site)
+		{
+			if (TeamSiteAdmissible(site))
+				return true;
+
+			if (assetIndexSeeded)
+				ReleaseOwnUnboundClaim(site);
+
+			return false;
+		}
+
+		void ReleaseOwnUnboundClaim(CPos site)
+		{
+			var registry = ExpansionClaims;
+			if (registry.Claims.TryGetValue((player, site), out var claim) && AvailableUnboundClaim(claim))
+				registry.Claims.Remove((player, site));
+		}
+
+		// The recovery acquire (TryAcquire) asks the fresh question for each ranked candidate. The answer is cached per tick and asker, and at most AcquireQueryCapPerTick circle queries run per tick: past
+		// the cap a candidate is refused (not cached), so one displaced MCV cannot pay one query per atlas site in one tick (Sonnet HOLD point 4). Measured native cost: not measured (no game run in this round).
+		const int AcquireQueryCapPerTick = 8;
+		int acquireCheckTick = int.MinValue;
+		int acquireQueries;
+		readonly Dictionary<(CPos Site, uint Asker), bool> acquireClear = new();
+
+		bool AcquireSiteClear(CPos site, uint asker)
+		{
+			var now = world.WorldTick;
+			if (now != acquireCheckTick)
+			{
+				acquireCheckTick = now;
+				acquireQueries = 0;
+				acquireClear.Clear();
+			}
+
+			if (acquireClear.TryGetValue((site, asker), out var cached))
+				return cached;
+
+			if (acquireQueries >= AcquireQueryCapPerTick)
+				return false;
+
+			acquireQueries++;
+			var clear = SiteFreshlyClear(site, asker, McvReservationRadius());
+			acquireClear[(site, asker)] = clear;
+			if (!clear && assetIndexSeeded)
+				ReleaseOwnUnboundClaim(site);
+
+			return clear;
 		}
 
 		// F3, at the hand-out: the site is published as an actor-bound claim in the team registry in the same step that grants it, after being revalidated against what the allies hold right now

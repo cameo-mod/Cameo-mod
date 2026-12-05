@@ -240,7 +240,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public bool ClaimedByAlly(OpenRA.Player player, CPos site) =>
 				Claims.Keys.Any(k => k.Site == site && (k.Owner == player || k.Owner.IsAlliedWith(player)));
 
-			public void Advance(World world, int now)
+			public void Advance(World world, int now, Func<CPos, bool> admit)
 			{
 				var epoch = now / TeamExpandEpochTicks;
 				if (epoch == Epoch)
@@ -270,7 +270,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							if (held >= bid.Limit)
 								break;
 
-							if (ClaimedByAlly(bid.Player, site))
+							// EXPAND-FIX-01 (Sonnet HOLD point 2): a bid site is claimed only when the fresh gate admits it; a refused site takes no slot.
+							if (ClaimedByAlly(bid.Player, site) || !admit(site))
 								continue;
 
 							Claims.Add((bid.Player, site), new ExpansionClaim(bid.Player, now + 8 * TeamExpandEpochTicks));
@@ -371,7 +372,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var now = world.WorldTick;
 			var registry = ExpansionClaims;
-			registry.Advance(world, now);
+			registry.Advance(world, now, TeamSiteAdmissible);
 
 			foreach (var (actorId, site) in expansionMcvSites.ToArray())
 			{
@@ -423,7 +424,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var now = world.WorldTick;
 			var registry = ExpansionClaims;
-			registry.Advance(world, now);
+			registry.Advance(world, now, TeamSiteAdmissible);
 			var atlas = PublicExpansionAtlas();
 			var anchors = TeamExpansionAnchors();
 			var limit = MapDiagonalCells() >= Info.TeamExpandLargeMapDiagonal ? Info.TeamExpandLargeClaims : Info.TeamExpandSmallClaims;
@@ -604,7 +605,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var site = pending.Cell();
 			expansionPending.RemoveAt(index);
 			var registry = ExpansionClaims;
-			if (PendingReservationUsable(registry, pending))
+			// EXPAND-FIX-01 (Sonnet HOLD point 1): the bind also needs the fresh local check; a refused bind takes the demote path (retry hint, no claim).
+			if (PendingReservationUsable(registry, pending) && TeamSiteAdmissible(site))
 			{
 				var claim = registry.Claims[(player, site)];
 				registry.Claims[(player, site)] = claim with { ActorId = produced.ActorID, RequestId = 0 };
@@ -731,9 +733,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var registry = ExpansionClaims;
 			var now = world.WorldTick;
-			registry.Advance(world, now);
+			registry.Advance(world, now, TeamSiteAdmissible);
 			if (hasActiveSite && registry.Claims.TryGetValue((player, site), out var claim) && claim.Player == player
-				&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site))
+				&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site)
+					// EXPAND-FIX-01 (Sonnet HOLD point 1): an MCV keeps its team site only while the fresh local check still clears it (the asking MCV is not its own competitor).
+					&& (!McvAllyExclusionOn || SiteFreshlyClear(site, mcv.ActorID, McvReservationRadius())))
 				return site;
 
 			// If an active site became invalid, demote it to a non-reserving retry hint before searching.
@@ -762,7 +766,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return false;
 
 				// The same fresh local check before this claim write (the site was judged on the snapshot above); the asking MCV is not a competitor of itself. A refusal writes nothing and the next candidate is tried.
-				if (McvAllyExclusionOn && !SiteFreshlyClear(candidate, mcv.ActorID, McvReservationRadius()))
+				if (McvAllyExclusionOn && !AcquireSiteClear(candidate, mcv.ActorID))
 					return false;
 
 				if (ownClaim)
@@ -848,7 +852,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var registry = ExpansionClaims;
-			registry.Advance(world, world.WorldTick);
+			registry.Advance(world, world.WorldTick, TeamSiteAdmissible);
 			RevalidatePendingExpansionSites(registry);
 		}
 
