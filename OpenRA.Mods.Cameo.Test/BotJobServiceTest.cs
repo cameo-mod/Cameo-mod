@@ -34,6 +34,10 @@ namespace OpenRA.Mods.Cameo.Test
 			public long PublishedVersion = -1;
 			public int Index;
 
+			// One-shot hook run inside the final StepUnits call, before PassComplete: the way to change an input between
+			// the last unit and the generation re-read in Serve.
+			public Action AfterFinalUnit;
+
 			int[] snap;
 			long sum;
 			long versionAtStart;
@@ -69,6 +73,13 @@ namespace OpenRA.Mods.Cameo.Test
 				var n = Math.Min(budget, data.Length - Index);
 				for (var i = 0; i < n; i++)
 					sum += data[Index++];
+
+				if (Index >= data.Length && AfterFinalUnit != null)
+				{
+					var hook = AfterFinalUnit;
+					AfterFinalUnit = null;
+					hook();
+				}
 
 				return n;
 			}
@@ -126,6 +137,24 @@ namespace OpenRA.Mods.Cameo.Test
 			protected override void BeginPass() { }
 			protected override int StepUnits(int budget) => budget;
 			protected override bool PassComplete => true;
+			protected override void Publish() { }
+		}
+
+		// A test job whose StepUnits report is fixed by the test: used to check the clamp in Serve.
+		sealed class MisreportJob : BotSlicedJob
+		{
+			readonly Func<int, int> report;
+
+			public MisreportJob(BotJobSpec spec, Func<int, int> report)
+				: base(spec)
+			{
+				this.report = report;
+			}
+
+			protected override bool HasWork => true;
+			protected override void BeginPass() { }
+			protected override int StepUnits(int budget) => report(budget);
+			protected override bool PassComplete => false;
 			protected override void Publish() { }
 		}
 
@@ -326,10 +355,212 @@ namespace OpenRA.Mods.Cameo.Test
 				set.RunVisit(1);
 
 			Assert.That(job.UnitsServed, Is.EqualTo(before), "three backoff visits serve nothing");
+			// No resubmission: the consumed request was kept, so the job runs again by itself after the backoff.
+			set.RunVisit(1);
+			Assert.That(job.UnitsServed, Is.GreaterThan(before), "re-queued by itself after the backoff");
+			for (var i = 0; i < 40 && job.Publishes == 0; i++)
+				set.RunVisit(1);
+
+			Assert.That(job.Publishes, Is.EqualTo(1));
+			Assert.That(job.PublishedSum, Is.EqualTo(Sum(source)), "publishes the generation it restarted on");
+		}
+
+		[Test]
+		public void J4b_AStarveFromServeKeepsTheRequestAndRerunsAfterTheBackoff()
+		{
+			var source = Range(9);
+			var job = new SumJob(Spec("flood", 0, 3, 3, rMax: 0, backoff: 2), source);
+			var set = new BotJobSet(10, new BotJobSeq());
+			set.Add(job);
+
+			set.RunVisit(1);
+			set.RunVisit(1);
+			job.AfterFinalUnit = () => job.Mutate(0, 99);
+			set.RunVisit(1);
+			Assert.That(job.StarvedCount, Is.EqualTo(1), "a change between the last unit and the re-read starves the pass");
+			Assert.That(job.Publishes, Is.Zero);
+			Assert.That(job.BackoffVisits, Is.EqualTo(2));
+
+			var before = job.UnitsServed;
+			set.RunVisit(1);
+			set.RunVisit(1);
+			Assert.That(job.UnitsServed, Is.EqualTo(before), "two backoff visits serve nothing");
+
+			for (var i = 0; i < 20 && job.Publishes == 0; i++)
+				set.RunVisit(1);
+
+			Assert.That(job.Publishes, Is.EqualTo(1));
+			Assert.That(job.PublishedSum, Is.EqualTo(Sum(source)), "the rerun publishes the new generation");
+			Assert.That(job.PublishedVersion, Is.EqualTo(job.SourceVersion));
+		}
+
+		[Test]
+		public void J4b_ZeroBackoffRerunsOnTheNextVisitAndStarvesOnlyOnceInTheVisit()
+		{
+			var source = Range(9);
+			var job = new SumJob(Spec("flood", 0, 3, 3, rMax: 0, backoff: 0), source);
+			var set = new BotJobSet(10, new BotJobSeq());
+			set.Add(job);
+
+			set.RunVisit(1);
+			set.RunVisit(1);
+			job.AfterFinalUnit = () => job.Mutate(0, 99);
+			var starvedBefore = job.StarvedCount;
+			set.RunVisit(1);
+			Assert.That(job.StarvedCount - starvedBefore, Is.EqualTo(1), "one starvation, and no second attempt in the same visit");
+			Assert.That(job.BackoffVisits, Is.Zero);
+
+			var servedBefore = job.UnitsServed;
+			set.RunVisit(1);
+			Assert.That(job.UnitsServed, Is.GreaterThan(servedBefore), "the next visit reruns the pass");
+			Assert.That(job.StarvedCount - starvedBefore, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void J4b_GenerationChurnThatStopsStillPublishesWithinABoundedNumberOfVisits()
+		{
+			var source = Range(30);
+			var job = new SumJob(Spec("scan", 0, 3, 3, rMax: 2, backoff: 1), source);
+			var set = new BotJobSet(10, new BotJobSeq());
+			set.Add(job);
+
+			for (var i = 0; i < 12; i++)
+			{
+				job.Mutate(i % source.Length, 1000 + i);
+				set.RunVisit(1);
+			}
+
+			Assert.That(job.Publishes, Is.Zero, "the inputs change on every visit, so nothing is published");
+
+			var visits = 0;
+			while (job.Publishes == 0 && visits < 100)
+			{
+				set.RunVisit(1);
+				visits++;
+			}
+
+			Assert.That(job.Publishes, Is.EqualTo(1), "once the churn stops the job publishes");
+			Assert.That(visits, Is.LessThan(100), "within a bounded number of visits");
+			Assert.That(job.PublishedSum, Is.EqualTo(Sum(source)));
+			Assert.That(job.PublishedVersion, Is.EqualTo(job.SourceVersion));
+		}
+
+		[Test]
+		public void J4d_TheLastCompletePublicationStaysServedThroughStarvationUntilTheRetryCompletes()
+		{
+			var source = Range(12);
+			var job = new SumJob(Spec("scan", 0, 3, 3, rMax: 0, backoff: 2), source);
+			var set = new BotJobSet(10, new BotJobSeq());
+			set.Add(job);
+
+			for (var i = 0; i < 20 && job.Publishes == 0; i++)
+				set.RunVisit(1);
+
+			var previousSum = Sum(source);
+			var previousVersion = job.PublishedVersion;
+			Assert.That(job.Publishes, Is.EqualTo(1));
+
 			job.Requested = true;
 			set.RunVisit(1);
-			Assert.That(job.UnitsServed, Is.GreaterThan(before), "queued again after the backoff");
+			job.Mutate(0, 500);
+			for (var i = 0; i < 30 && job.Publishes == 1; i++)
+			{
+				set.RunVisit(1);
+				if (job.Publishes == 1)
+				{
+					Assert.That(job.PublishedSum, Is.EqualTo(previousSum), "the last complete value stays readable");
+					Assert.That(job.PublishedVersion, Is.EqualTo(previousVersion));
+				}
+			}
+
+			Assert.That(job.Publishes, Is.EqualTo(2));
+			Assert.That(job.PublishedSum, Is.EqualTo(Sum(source)));
+			Assert.That(job.PublishedVersion, Is.EqualTo(job.SourceVersion));
+			Assert.That(job.StarvedCount, Is.GreaterThanOrEqualTo(1));
 		}
+
+		[Test]
+		public void J4e_AStarvedSharedJobKeepsItsRequestThroughAnOwnerTransfer()
+		{
+			var seq = new BotJobSeq();
+			var registry = new BotSharedJobRegistry(seq);
+			var source = Range(12);
+			var job = (SumJob)registry.Subscribe("topology", gated: true, "A", () => new SumJob(Spec("topology", 0, 2, 2, rMax: 0, backoff: 1), source));
+			registry.Subscribe("topology", true, "B", () => null);
+			var setA = new BotJobSet(10, seq, () => registry.OwnedBy("A"));
+			var setB = new BotJobSet(10, seq, () => registry.OwnedBy("B"));
+			registry.TransferOwners(new[] { "A", "B" });
+
+			setA.RunVisit(4);
+			job.Mutate(0, 500);
+			registry.TransferOwners(new[] { "B" });
+			Assert.That(registry.OwnerOf("topology", true), Is.EqualTo("B"));
+
+			for (var i = 0; i < 60 && job.Publishes == 0; i++)
+				setB.RunVisit(4);
+
+			Assert.That(job.StarvedCount, Is.GreaterThanOrEqualTo(1));
+			Assert.That(job.Publishes, Is.EqualTo(1), "the retry continues under the new owner without a resubmission");
+			Assert.That(job.PublishedSum, Is.EqualTo(Sum(source)));
+		}
+
+		[Test]
+		public void J5d_AHugeQuotaIsComputedInLongAndStillCappedAtSlotCap()
+		{
+			var set = new BotJobSet(10, new BotJobSeq());
+			var job = new EndlessJob(Spec("huge", int.MaxValue, 1, 4, 0));
+			set.Add(job);
+
+			set.RunVisit(2);
+			Assert.That(job.UnitsServed, Is.EqualTo(4), "int arithmetic would wrap the budget to 1");
+			Assert.That(job.Dropped, Is.GreaterThan(0), "the unpaid shortfall is counted in long");
+		}
+
+		[Test]
+		public void J8_AdmissionRefusesNegativeAndZeroIllegalConfigButAcceptsZeroBackoffAndZeroRestarts()
+		{
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", -1, 1, 2) }, 8), Does.Contain("negative"));
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, debtCap: -1) }, 8), Does.Contain("negative"));
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, rMax: -1) }, 8), Does.Contain("negative"));
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, backoff: -1) }, 8), Does.Contain("negative"));
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, work: 0) }, 8), Does.Contain("work bound"));
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2) }, 0), Does.Contain("VisitCap"));
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, rMax: 0, backoff: 0) }, 8), Is.Null);
+		}
+
+		[Test]
+		public void J8c_ProductionAdmissionRefusesZeroBackoffButTestAdmissionAcceptsIt()
+		{
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, backoff: 0) }, 8, production: true), Does.Contain("StarveBackoff"));
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, backoff: 1) }, 8, production: true), Is.Null);
+			Assert.That(BotJobLint.CheckFloors(new[] { Spec("a", 0, 1, 2, backoff: 0) }, 8), Is.Null);
+		}
+
+		[Test]
+		public void J10_AMisreportingStepIsClampedAndNeverThrows()
+		{
+			var over = new MisreportJob(Spec("over", 0, 1, 4), budget => budget + 5);
+			Assert.That(over.Serve(3), Is.EqualTo(3), "an over-report is clamped to the grant");
+			Assert.That(over.UnitsServed, Is.EqualTo(3));
+
+			var negative = new MisreportJob(Spec("negative", 0, 1, 4), _ => -4);
+			Assert.That(negative.Serve(3), Is.Zero, "a negative report counts as no progress");
+			Assert.That(negative.UnitsServed, Is.Zero);
+		}
+
+#if CAMEO_DEV_LOGGING
+		[Test]
+		public void J10_TheDevCounterCountsEachMisreport()
+		{
+			var over = new MisreportJob(Spec("over", 0, 1, 4), budget => budget + 5);
+			over.Serve(3);
+			var negative = new MisreportJob(Spec("negative", 0, 1, 4), _ => -4);
+			negative.Serve(3);
+
+			Assert.That(over.MisreportedUnits, Is.EqualTo(1));
+			Assert.That(negative.MisreportedUnits, Is.EqualTo(1));
+		}
+#endif
 
 		[Test]
 		public void J4c_AnSInputChangeMidJobPublishesTheStartSnapshotThenRerunsWithTheNewOne()

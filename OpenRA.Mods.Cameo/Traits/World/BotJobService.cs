@@ -85,8 +85,18 @@ namespace OpenRA.Mods.Cameo.Traits
 		public long UnitsServed { get; private set; }
 
 		long startGeneration;
+
+		// The consumed request of a starved pass. It belongs to the job, not to the seat that ran it, so it survives an
+		// owner transfer, and the next start of a pass clears it. A starved job is queued again after StarveBackoff visits
+		// (zero: on the next visit, never a second time in the same visit).
 		bool rerunPending;
 		bool backedOffThisVisit;
+		bool starvedThisVisit;
+
+#if CAMEO_DEV_LOGGING
+		// DEV only: how often StepUnits reported more units than the budget or a negative count. The clamp in Serve is the contract.
+		public long MisreportedUnits { get; private set; }
+#endif
 
 		protected BotSlicedJob(BotJobSpec spec)
 		{
@@ -113,12 +123,13 @@ namespace OpenRA.Mods.Cameo.Traits
 		// True when an S input changed since BeginPass: the published result is stale and a re-run is queued.
 		protected virtual bool SnapshotChanged => false;
 
-		public bool Pending => !backedOffThisVisit && BackoffVisits == 0 && (Running || rerunPending || HasWork);
+		public bool Pending => !backedOffThisVisit && !starvedThisVisit && BackoffVisits == 0 && (Running || rerunPending || HasWork);
 
 		// Once per visit, before any service: advance the starvation backoff and restart a pass whose L input moved.
 		internal void VisitStart()
 		{
 			backedOffThisVisit = false;
+			starvedThisVisit = false;
 			if (BackoffVisits > 0)
 			{
 				BackoffVisits--;
@@ -133,7 +144,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		// Serve up to `units` units; returns the units used.
 		internal int Serve(int units)
 		{
-			if (units <= 0 || backedOffThisVisit || BackoffVisits > 0)
+			if (units <= 0 || backedOffThisVisit || starvedThisVisit || BackoffVisits > 0)
 				return 0;
 
 			if (!Running)
@@ -147,7 +158,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				Running = true;
 			}
 
-			var used = Math.Min(units, Math.Max(0, StepUnits(units)));
+			var reported = StepUnits(units);
+#if CAMEO_DEV_LOGGING
+			if (reported > units || reported < 0)
+				MisreportedUnits++;
+#endif
+
+			// The clamp is the contract: a misreporting step is clamped, never thrown on the simulation path.
+			var used = Math.Min(units, Math.Max(0, reported));
 			UnitsServed += used;
 			if (PassComplete)
 			{
@@ -173,11 +191,14 @@ namespace OpenRA.Mods.Cameo.Traits
 			TotalRestarts++;
 			if (++Restarts > Spec.RMax)
 			{
-				// Starved: nothing is published, the previous generation stays readable, the job waits StarveBackoff visits.
+				// Starved: nothing is published and the previous generation stays readable. The consumed request is kept, so the
+				// job is queued again after StarveBackoff visits without any resubmission. It does not restart in this visit.
 				Running = false;
 				Restarts = 0;
 				StarvedCount++;
 				BackoffVisits = Spec.StarveBackoff;
+				rerunPending = true;
+				starvedThisVisit = true;
 				return;
 			}
 
@@ -224,7 +245,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				j.VisitStart();
 
 			var count = jobs.Count;
-			var want = new int[count];
+			// Quota arithmetic is long: quota x elapsed plus debt may exceed int; the grant below is clamped back to SlotCap (int).
+			var want = new long[count];
 			var budget = new int[count];
 			var spent = new int[count];
 			var pendingAtStart = new bool[count];
@@ -235,11 +257,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				var j = jobs[i];
 				pendingAtStart[i] = j.Pending;
-				want[i] = j.Spec.Quota > 0 ? j.Spec.Quota * Math.Max(0, elapsed) + j.Debt : 0;
+				want[i] = j.Spec.Quota > 0 ? (long)j.Spec.Quota * Math.Max(0, elapsed) + j.Debt : 0;
 				if (!pendingAtStart[i])
 					continue;
 
-				budget[i] = Math.Min(Math.Max(want[i], j.Spec.Floor), j.Spec.SlotCap);
+				budget[i] = (int)Math.Min(Math.Max(want[i], j.Spec.Floor), j.Spec.SlotCap);
 				var grant = Math.Min(Math.Min(j.Spec.Floor, budget[i]), remaining);
 				var used = j.Serve(grant);
 				spent[i] += used;
@@ -305,9 +327,9 @@ namespace OpenRA.Mods.Cameo.Traits
 					continue;
 				}
 
-				var shortfall = Math.Max(0, want[i] - spent[i]);
-				j.Debt = Math.Min(shortfall, j.Spec.DebtCap);
-				j.Dropped += Math.Max(0, shortfall - j.Spec.DebtCap);
+				var shortfall = Math.Max(0L, want[i] - spent[i]);
+				j.Debt = (int)Math.Min(shortfall, j.Spec.DebtCap);
+				j.Dropped += Math.Max(0L, shortfall - j.Spec.DebtCap);
 			}
 
 			UnitsSpent += total;
@@ -400,11 +422,25 @@ namespace OpenRA.Mods.Cameo.Traits
 	public static class BotJobLint
 	{
 		// Returns null when the rules pass, otherwise the reason the rules set is refused.
-		public static string CheckFloors(IEnumerable<BotJobSpec> specs, int visitCap)
+		public static string CheckFloors(IEnumerable<BotJobSpec> specs, int visitCap, bool production = false)
 		{
+			// Admission rejects bad configuration here, at rules load. Zero backoff and zero restarts are legal; negatives are not.
+			// N1: production: true (the production consumer's admission path) refuses StarveBackoff 0; tests may pass it.
+			if (visitCap <= 0)
+				return $"VisitCap {visitCap} must be positive";
+
 			var list = specs.ToList();
 			foreach (var s in list)
 			{
+				if (s.Quota < 0 || s.DebtCap < 0 || s.RMax < 0 || s.StarveBackoff < 0)
+					return $"job '{s.Kind}' has a negative quota, debt cap, restart or backoff setting";
+
+					if (production && s.StarveBackoff < 1)
+						return $"job '{s.Kind}' has StarveBackoff {s.StarveBackoff}; production admission needs StarveBackoff >= 1 (N1)";
+
+				if (s.WorkBound <= 0)
+					return $"job '{s.Kind}' has a work bound of {s.WorkBound}; a pass needs a positive bound";
+
 				if (s.Floor < 1)
 					return $"job '{s.Kind}' has a floor of {s.Floor}; every op needs m_k >= 1";
 
@@ -415,7 +451,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					return $"job '{s.Kind}' has SlotCap {s.SlotCap} above VisitCap {visitCap}";
 			}
 
-			var sum = list.Sum(s => s.Floor);
+			var sum = list.Sum(s => (long)s.Floor);
 			return sum > visitCap ? $"the floors sum to {sum}, above VisitCap {visitCap}" : null;
 		}
 
