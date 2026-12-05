@@ -380,12 +380,16 @@ namespace OpenRA.Mods.Cameo.Traits
 		sealed record GateMember(Actor Unit, Order Order, string Holder, long HolderToken, BotModules.BotOrderVerdict Verdict);
 
 		/// <summary>The result of evaluating an order against the leases, with NOTHING changed yet: the order to issue (null = it dies at the gate) and every judged member.</summary>
-		sealed record GatePlan(string Issuer, bool Emergency, Order Gated, List<GateMember> Members);
+		sealed record GatePlan(string Issuer, bool Emergency, Order Gated, List<GateMember> Members)
+		{
+			/// <summary>Set by the commit: lease-ended events and LeaseLost callbacks, run after the order is dispatched.</summary>
+			public Action AfterDispatch;
+		}
 
 		/// <summary>
 		/// UBA-CORE-01b (USER handoff section 8): the order gate runs in this order, and a deferred order changes NOTHING.
 		/// evaluate without mutating, check the action budget, revalidate the exact holder and token, commit the lease change,
-		/// dispatch, record (counters, decision-log lease_conflict, crossed-order note). Judges every unit order at ISSUE time (AR-8).
+		/// dispatch, notify (lease-ended events and LeaseLost callbacks, only after the order is out), record (counters, decision-log lease_conflict, crossed-order note). Judges every unit order at ISSUE time (AR-8).
 		/// </summary>
 		BotModules.BotDispatchResult GateAndDispatch((Order Order, string Issuer, bool Emergency) item) => BotModules.BotOrderDispatch.Run(
 			() => GateEvaluate(item.Issuer, item.Emergency, item.Order),
@@ -394,6 +398,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			() => actionBudget == null || actionBudget.TryConsumeActions(),
 			GateCommitLeases,
 			plan => world.IssueOrder(plan.Gated),
+			plan => plan.AfterDispatch?.Invoke(),
 			GateRecord);
 
 		/// <summary>
@@ -470,7 +475,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		/// <summary>
 		/// COMMIT: the only lease change of the gate: an emergency order takes the units over, the whole group at once or not at all.
-		/// Runs after the budget said yes and the holders were revalidated, and the old holders are told only after every lease is stored.
+		/// Runs after the budget said yes and the holders were revalidated. NOTHING is announced here: the old holders hear about it after dispatch (plan.AfterDispatch).
 		/// False = the takeover could not be made (token counter exhausted): the order is NOT dispatched.
 		/// </summary>
 		bool GateCommitLeases(GatePlan plan)
@@ -484,7 +489,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				return true;
 
 			var registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
-			return registry != null && registry.CommitPreemptions(preempts, BotIssuer.TypeOf(plan.Issuer), BotLeasePurpose.Emergency, registry.Info.EmergencyLeaseTicks);
+			if (registry == null || !registry.CommitPreemptions(preempts, BotIssuer.TypeOf(plan.Issuer), BotLeasePurpose.Emergency, registry.Info.EmergencyLeaseTicks, out var afterDispatch))
+				return false;
+
+			plan.AfterDispatch = afterDispatch;
+			return true;
 		}
 
 		/// <summary>RECORD: counters, the decision-log anomaly and the crossed-order note, once, for an order that was issued or died at the gate (never for a deferred one).</summary>

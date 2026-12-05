@@ -159,7 +159,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// <summary>
 	/// UBA-CORE-01b (USER handoff section 8): the one order of operations for a queued order, world-free so a test can watch
 	/// every step. evaluate WITHOUT mutating, check the action budget, revalidate the exact holder and token, commit the lease
-	/// change, dispatch, record. Ownership therefore never changes for an order that is only deferred, and no counter moves twice
+	/// change, dispatch, notify, record. Ownership therefore never changes for an order that is only deferred, and no counter moves twice
 	/// when the order is evaluated again on the next tick.
 	/// </summary>
 	public static class BotOrderDispatch
@@ -171,6 +171,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			System.Func<bool> tryBudget,
 			System.Func<TPlan, bool> commitLeases,
 			System.Action<TPlan> dispatch,
+			System.Action<TPlan> afterDispatch,
 			System.Action<TPlan> record)
 		{
 			var plan = evaluate();
@@ -199,6 +200,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return BotDispatchResult.CommitFailed;
 
 			dispatch(plan);
+
+			// Notifications (lease-ended events, LeaseLost callbacks) run only now: a handler can no longer change a lease the order relies on.
+			afterDispatch(plan);
 			record(plan);
 			return BotDispatchResult.Issued;
 		}

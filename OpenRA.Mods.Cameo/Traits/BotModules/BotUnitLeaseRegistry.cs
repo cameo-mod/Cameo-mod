@@ -148,30 +148,47 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>
 		/// All-or-nothing preemption of a group (R_LEASE_MERGE_02 #2/#3): either every key is taken over, or (not enough tokens left) NONE is
-		/// and false is returned. The previous owners come back in key order so the caller can tell them AFTER the whole group is committed.
-		/// No notification handler of an earlier member can therefore change a later member between the caller's revalidation and the commit.
+		/// and false is returned. The previous owners come back in key order. The ended events are published at once, after the whole group is
+		/// stored; use the overload with `ends` to publish them later (the order gate publishes after dispatch).
 		/// </summary>
 		public bool TryPreemptAll(IReadOnlyList<TKey> keys, string owner, BotLeasePurpose purpose, int now, int durationTicks, out string[] previous)
 		{
+			if (!TryPreemptAll(keys, owner, purpose, now, durationTicks, out previous, out var ends))
+				return false;
+
+			Publish(ends);
+			return true;
+		}
+
+		/// <summary>
+		/// Same takeover, but the ended events are NOT raised: they come back in `ends` and the caller calls <see cref="Publish"/> when no
+		/// handler may still change what it just committed (Sol, fix round 4: after the order is dispatched).
+		/// </summary>
+		public bool TryPreemptAll(IReadOnlyList<TKey> keys, string owner, BotLeasePurpose purpose, int now, int durationTicks, out string[] previous, out IReadOnlyList<BotLeaseEnd<TKey>> ends)
+		{
 			previous = new string[keys.Count];
+			var list = new List<BotLeaseEnd<TKey>>();
+			ends = list;
 			if (TokensRemaining < keys.Count)
 				return false;
 
-			// Take everything first, notify afterwards: a handler runs only once the whole group is in place.
-			var ended = new List<(TKey Key, BotLease Lease, BotLeaseEndReason Reason)>();
 			for (var i = 0; i < keys.Count; i++)
 			{
 				var known = leases.TryGetValue(keys[i], out var l);
 				previous[i] = known && Active(l, now) ? l.Owner : null;
 				leases[keys[i]] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken());
 				if (known)
-					ended.Add((keys[i], l, Active(l, now) ? BotLeaseEndReason.Preempted : BotLeaseEndReason.Expired));
+					list.Add(new BotLeaseEnd<TKey>(keys[i], l.Owner, l.Generation, Active(l, now) ? BotLeaseEndReason.Preempted : BotLeaseEndReason.Expired, now));
 			}
 
-			foreach (var (key, lease, reason) in ended)
-				Notify(key, lease, reason, now);
-
 			return true;
+		}
+
+		/// <summary>Raises the ended events collected by <see cref="TryPreemptAll(IReadOnlyList{TKey},string,BotLeasePurpose,int,int,out string[],out IReadOnlyList{BotLeaseEnd{TKey}})"/>.</summary>
+		public void Publish(IReadOnlyList<BotLeaseEnd<TKey>> ends)
+		{
+			foreach (var end in ends)
+				OnEnded?.Invoke(end);
 		}
 
 		/// <summary>LEGACY handoff: re-key the lease to a new owner whoever held it (or was free). Returns the NEW token (0 = exhausted, nothing changed).</summary>
@@ -425,11 +442,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>
 		/// Commits the emergency takeover of a whole group of units, ALL OR NOTHING (R_LEASE_MERGE_02): false (nothing changed) when the token
-		/// counter cannot cover the group. Every lease is stored first; the old holders are told only afterwards, so a LeaseLost callback of one
-		/// member can never change another member between the caller's revalidation and this commit. Dead or foreign units are skipped.
+		/// counter cannot cover the group. Every lease is stored and NOTHING is announced here: the lease-ended events and the LeaseLost
+		/// callbacks of the old holders come back as `afterDispatch`, which the caller runs only once the order is dispatched (Sol, fix round 4),
+		/// so no handler can replace or release a freshly committed lease before the order that relies on it goes out.
+		/// Dead or foreign units are skipped.
 		/// </summary>
-		public bool CommitPreemptions(IReadOnlyList<Actor> units, string owner, BotLeasePurpose purpose, int durationTicks)
+		public bool CommitPreemptions(IReadOnlyList<Actor> units, string owner, BotLeasePurpose purpose, int durationTicks, out Action afterDispatch)
 		{
+			afterDispatch = () => { };
 			var live = new List<Actor>(units.Count);
 			foreach (var u in units)
 				if (u != null && !IsGone(u))
@@ -438,12 +458,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (live.Count == 0)
 				return true;
 
-			if (!table.TryPreemptAll(live, owner, purpose, world.WorldTick, durationTicks, out var previous))
+			if (!table.TryPreemptAll(live, owner, purpose, world.WorldTick, durationTicks, out var previous, out var ends))
 				return false;
 
 			Preempts += live.Count;
-			for (var i = 0; i < live.Count; i++)
-				TellPreempted(live[i], previous[i], owner, purpose);
+			afterDispatch = () =>
+			{
+				table.Publish(ends);
+				for (var i = 0; i < live.Count; i++)
+					TellPreempted(live[i], previous[i], owner, purpose);
+			};
 
 			return true;
 		}

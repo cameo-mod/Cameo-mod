@@ -224,6 +224,7 @@ namespace OpenRA.Mods.Cameo.Test
 				() => { trace.Steps.Add("budget"); return budget; },
 				plan => { trace.Steps.Add("commit"); return commits; },
 				plan => trace.Steps.Add("dispatch"),
+				plan => trace.Steps.Add("notify"),
 				plan => trace.Steps.Add("record"));
 		}
 
@@ -232,7 +233,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var trace = new Trace();
 			Assert.That(Run(trace, false, true, true), Is.EqualTo(BotDispatchResult.Issued));
-			Assert.That(trace.Steps, Is.EqualTo(new[] { "evaluate", "budget", "revalidate", "commit", "dispatch", "record" }));
+			Assert.That(trace.Steps, Is.EqualTo(new[] { "evaluate", "budget", "revalidate", "commit", "dispatch", "notify", "record" }));
 		}
 
 		[Test]
@@ -256,7 +257,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var trace = new Trace();
 			Assert.That(Run(trace, false, true, false), Is.EqualTo(BotDispatchResult.Issued));
-			Assert.That(trace.Steps, Is.EqualTo(new[] { "evaluate", "budget", "revalidate", "evaluate", "commit", "dispatch", "record" }));
+			Assert.That(trace.Steps, Is.EqualTo(new[] { "evaluate", "budget", "revalidate", "evaluate", "commit", "dispatch", "notify", "record" }));
 
 			trace = new Trace();
 			Assert.That(Run(trace, false, true, false, diesAfterReeval: true), Is.EqualTo(BotDispatchResult.Refused));
@@ -282,6 +283,7 @@ namespace OpenRA.Mods.Cameo.Test
 				plan => table.LeaseOf(1, 20) is BotLease l && l.Owner == plan.Holder && l.Token == plan.Token,
 				() => budgetAvailable,
 				plan => { if (plan.Verdict == BotOrderVerdict.Preempt) table.Preempt(1, Squad, BotLeasePurpose.Emergency, 20, 500); return true; },
+				plan => { },
 				plan => { },
 				plan => gate.Judge(Squad, plan.Holder, true, true, emergency));
 
@@ -313,14 +315,17 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var commit = Section(bot, "bool GateCommitLeases(", "void GateRecord(");
 			Assert.That(commit, Does.Contain("CommitPreemptions("));
-			Assert.That(commit, Does.Contain("return registry != null && registry.CommitPreemptions("), "the commit reports success or failure");
+			Assert.That(commit, Does.Contain("registry.CommitPreemptions("));
+			Assert.That(commit, Does.Contain("plan.AfterDispatch = afterDispatch;"), "announcements are kept for after the dispatch");
+			Assert.That(commit, Does.Not.Contain("TellPreempted").And.Not.Contain("Publish("), "nothing is announced during the commit");
 			Assert.That(commit, Does.Not.Contain("gate.Judge("), "counters belong to the record step");
 
 			var flow = Section(bot, "GateAndDispatch((Order Order", "GatePlan GateEvaluate(");
 			Assert.That(flow.IndexOf("GateEvaluate(", StringComparison.Ordinal), Is.LessThan(flow.IndexOf("TryConsumeActions()", StringComparison.Ordinal)));
 			Assert.That(flow.IndexOf("TryConsumeActions()", StringComparison.Ordinal), Is.LessThan(flow.IndexOf("GateCommitLeases", StringComparison.Ordinal)));
 			Assert.That(flow.IndexOf("GateCommitLeases", StringComparison.Ordinal), Is.LessThan(flow.IndexOf("world.IssueOrder", StringComparison.Ordinal)));
-			Assert.That(flow.IndexOf("world.IssueOrder", StringComparison.Ordinal), Is.LessThan(flow.IndexOf("GateRecord", StringComparison.Ordinal)));
+			Assert.That(flow.IndexOf("world.IssueOrder", StringComparison.Ordinal), Is.LessThan(flow.IndexOf("plan.AfterDispatch?.Invoke()", StringComparison.Ordinal)), "announcements only after the dispatch");
+			Assert.That(flow.IndexOf("plan.AfterDispatch?.Invoke()", StringComparison.Ordinal), Is.LessThan(flow.IndexOf("GateRecord", StringComparison.Ordinal)));
 		}
 
 		// ---- Sol #3 / Terra #3: a failed commit (token exhaustion) must not dispatch
@@ -425,6 +430,70 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(seenOwner, Is.Not.Null, "the handler already sees the new lease");
 			Assert.That(t.LeaseOf(1, 21), Is.Null, "the handler's release stands: it was not overwritten by a late store");
+		}
+
+		// ---- Sol, fix round 4: a callback must not change a committed lease before the order is dispatched
+
+		[Test]
+		public void R4_ACallbackThatReleasesTheCommittedLeaseRunsOnlyAfterTheDispatch()
+		{
+			var t = new BotLeaseTable<int>(true);
+			t.TryClaim(1, Harvester, BotLeasePurpose.Harvest, 10, 0, out _);
+			IReadOnlyList<BotLeaseEnd<int>> ends = null;
+			long committed = 0;
+			long seenAtDispatch = -1;
+			var dispatched = false;
+			var handlerRan = false;
+
+			// The reentrant handler of the old lease's end tries to release the lease the emergency just committed.
+			t.OnEnded += e =>
+			{
+				handlerRan = true;
+				if (t.LeaseOf(1, 20) is BotLease l)
+					t.Release(1, l.Owner, l.Token, 20);
+			};
+
+			var result = BotOrderDispatch.Run(
+				() => 0,
+				plan => false,
+				plan => true,
+				() => true,
+				plan =>
+				{
+					if (!t.TryPreemptAll(new[] { 1 }, Squad, BotLeasePurpose.Emergency, 20, 500, out _, out ends))
+						return false;
+					committed = t.LeaseOf(1, 20).Value.Token;
+					return true;
+				},
+				plan =>
+				{
+					seenAtDispatch = t.LeaseOf(1, 20)?.Token ?? 0;
+					dispatched = true;
+				},
+				plan => t.Publish(ends),
+				plan => { });
+
+			Assert.That(result, Is.EqualTo(BotDispatchResult.Issued));
+			Assert.That(dispatched, Is.True);
+			Assert.That(seenAtDispatch, Is.EqualTo(committed), "at dispatch the order still relies on exactly the lease that was committed");
+			Assert.That(handlerRan, Is.True, "the handler did run, but only after the dispatch");
+			Assert.That(t.LeaseOf(1, 21), Is.Null, "and it could change the lease then: that is the point of deferring it");
+		}
+
+		[Test]
+		public void R4_TheImmediateNotificationOfTheOldPathWouldHaveChangedTheLeaseBeforeTheDispatch()
+		{
+			// The contrast that makes the test above meaningful: the overload that publishes at once lets the handler win the race.
+			var t = new BotLeaseTable<int>(true);
+			t.TryClaim(1, Harvester, BotLeasePurpose.Harvest, 10, 0, out _);
+			t.OnEnded += e =>
+			{
+				if (t.LeaseOf(1, 20) is BotLease l)
+					t.Release(1, l.Owner, l.Token, 20);
+			};
+
+			Assert.That(t.TryPreemptAll(new[] { 1 }, Squad, BotLeasePurpose.Emergency, 20, 500, out _), Is.True);
+			Assert.That(t.LeaseOf(1, 20), Is.Null, "published at once, the handler already released the committed lease");
 		}
 
 		sealed class RecordingLeases : IBotUnitLeases
