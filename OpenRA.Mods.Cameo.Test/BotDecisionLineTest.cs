@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -131,6 +132,21 @@ namespace OpenRA.Mods.Cameo.Test
 			hub.RegisterDecisionSource(new FakeSource("after"));
 
 			var sink = new RecordingBotDecisionSink();
+			hub.InstallDecisions(sink);
+
+			Assert.That(sink.Registered, Is.Empty);
+		}
+
+		[Test]
+		public void HubFirstTickReleasesQueuedSourcesWhenNoSinkIsInstalled()
+		{
+			// Release path: no installer runs, so the hub's own first tick drops the queue.
+			var hub = new CameoLogHub();
+			hub.RegisterDecisionSource(new FakeSource("queued"));
+			((ITick)hub).Tick(null);
+
+			var sink = new RecordingBotDecisionSink();
+			hub.RegisterDecisionSource(new FakeSource("late"));
 			hub.InstallDecisions(sink);
 
 			Assert.That(sink.Registered, Is.Empty);

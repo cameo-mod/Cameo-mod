@@ -34,7 +34,7 @@ namespace OpenRA.Mods.CA.Traits
 		public override object Create(ActorInitializer init) => new CameoLogHub();
 	}
 
-	public sealed class CameoLogHub
+	public sealed class CameoLogHub : ITick
 	{
 		public ICameoLogSink Sink { get; private set; } = NullCameoLogSink.Instance;
 #if CAMEO_DEV_LOGGING
@@ -80,6 +80,16 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			decisionSinkResolved = true;
 			decisionSources.Clear();
+		}
+
+		/// <summary>
+		/// The release path has no installer, so nothing else calls <see cref="ReleaseDecisionSources"/>. The first tick runs after
+		/// every WorldLoaded handler, so by then a DEV install has happened or not: release the queue if it has not.
+		/// </summary>
+		void ITick.Tick(Actor self)
+		{
+			if (!decisionSinkResolved)
+				ReleaseDecisionSources();
 		}
 
 		/// <summary>

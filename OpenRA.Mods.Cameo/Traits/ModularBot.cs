@@ -122,6 +122,13 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly World world;
 		readonly CameoLogHub decisionHub; // BOT-DECISION-LOG-01: observation only; null sink in release.
 
+		// BOT-DECISION-LOG-01 review fix: lease_conflict is rate-limited per unit lease. One record at the first conflict of each
+		// (unit, issuer, holder, verdict), then every LeaseConflictEvery-th repeat with the running count, so a re-issue storm
+		// cannot fill the shared sink queue and drop other modules' records.
+		const int LeaseConflictEvery = 50;
+		readonly Dictionary<(long ActorId, string Issuer, string Holder, BotModules.BotOrderVerdict Verdict), int> leaseConflictCounts = new();
+		int? leaseConflictSeat;
+
 		// AR-8: a queued order carries the context it was emitted under — the instanced issuer
 		// (`Type@ordinal`, or a provider's ambient IssueAs name) and the attack-response flag.
 		// The gate judges at ISSUE time, so the context travels with the order.
@@ -421,21 +428,28 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// BOT-DECISION-LOG-01: anomaly lease_conflict, one record per Conflict, Refuse or Preempt verdict at the order gate.
 		// Observation only; no-op when the sink is off.
-		void RecordLeaseConflict(BotModules.BotOrderVerdict verdict, string issuer, string holder, Actor unit, Order order, bool first)
+		void RecordLeaseConflict(BotModules.BotOrderVerdict verdict, string issuer, string holder, Actor unit, Order order)
 		{
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
 
+			var key = ((long)unit.ActorID, issuer, holder, verdict);
+			var count = leaseConflictCounts.GetValueOrDefault(key) + 1;
+			leaseConflictCounts[key] = count;
+			if (count != 1 && count % LeaseConflictEvery != 0)
+				return;
+
+			leaseConflictSeat ??= Array.IndexOf(world.Players, player);
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("anomaly", world.WorldTick, "unit_lease")
 				.Str("anomaly", "lease_conflict")
 				.Str("verdict", verdict.ToString())
-				.Int("seat", Array.IndexOf(world.Players, player))
+				.Int("seat", leaseConflictSeat.Value)
 				.Str("issuer", issuer)
 				.Str("holder", holder)
 				.Long("actor_id", unit.ActorID)
 				.Str("actor", unit.Info.Name)
 				.Str("order", order.OrderString)
-				.Bool("first_of_pair", first));
+				.Int("count", count));
 		}
 
 		// Actor-authored combat unloading is a local transport ability, not a squad hand-off.
@@ -458,7 +472,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			var ri = registry.Info;
 			var (verdict, first) = gate.Judge(issuer, holder, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
 			if (verdict != BotModules.BotOrderVerdict.Allow)
-				RecordLeaseConflict(verdict, issuer, holder, unit, order, first);
+				RecordLeaseConflict(verdict, issuer, holder, unit, order);
 			if (first)
 			{
 #if CAMEO_DEV_LOGGING
