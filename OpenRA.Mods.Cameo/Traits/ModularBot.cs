@@ -438,7 +438,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				var lease = ((IBotUnitLeases)registry).LeaseOf(unit);
 				var ri = registry.Info;
-				var verdict = BotModules.BotOrderGate<Actor>.Decide(issuer, lease?.Owner, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
+				var verdict = BotModules.BotOrderGate<Actor>.Decide(issuer, lease?.Owner, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules, registry.IsMigratedLane(issuer));
 				members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, verdict));
 				return verdict != BotModules.BotOrderVerdict.Refuse;
 			}
@@ -509,7 +509,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			var ri = registry.Info;
 			foreach (var m in plan.Members)
 			{
-				var (verdict, first) = gate.Judge(plan.Issuer, m.Holder, ri.EnforceAtOrderGate, plan.Emergency, ri.EmergencyModules);
+				var (verdict, first) = gate.Judge(plan.Issuer, m.Holder, ri.EnforceAtOrderGate, plan.Emergency, ri.EmergencyModules, registry.IsMigratedLane(plan.Issuer));
 				if (m.Holder == null && leaseConflicts.Tracked > 0)
 					leaseConflicts.Forget((long)m.Unit.ActorID); // the lease ended: its conflict tally ends with it
 				if (verdict != BotModules.BotOrderVerdict.Allow)
@@ -556,7 +556,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Str("verdict", verdict.ToString())
 				.Int("seat", leaseConflictSeat.Value)
 				.Str("issuer", issuer)
-				.Str("holder", holder)
+				.Str("holder", holder ?? "none")
 				.Long("actor_id", unit.ActorID)
 				.Str("actor", unit.Info.Name)
 				.Str("order", order.OrderString)

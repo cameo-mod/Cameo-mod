@@ -19,6 +19,12 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
+	/// <summary>UBA-CORE-02 (UA-14): what is known about a lease key. Unknown = the actor is gone: never to be read as released or done.</summary>
+	public enum BotLeaseState { Free, Expired, Active, Unknown }
+
+	/// <summary>Result of a strict (migrated lane) lease operation. Unknown is a third answer, not a form of Done.</summary>
+	public enum BotLeaseOutcome { Done, Refused, Unknown }
+
 	/// <summary>
 	/// The lease table itself, free of world state so tests can drive it with plain keys. One unexpired lease per key;
 	/// the same owner may re-claim (and change purpose), a different owner is refused until release or expiry.
@@ -37,6 +43,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Raised once per lease that ends (observation only: a handler must not touch the table). An event, so several subscribers (decision log, squad book) never replace one another.</summary>
 		public event Action<BotLeaseEnd<TKey>> OnEnded;
 
+		/// <summary>
+		/// UBA-CORE-02 (UA-12/UA-14): is this key gone (the actor died, left the world, or changed owner: captured, mind controlled)? null = nothing is ever gone
+		/// (the old behaviour). A gone key reads as NO lease everywhere, WITHOUT mutating (the order gate evaluates purely), and every mutating
+		/// entry drops its lease first with a Gone end event, so a unit that is captured and freed again never gets its old lease or token back.
+		/// </summary>
+		public Func<TKey, bool> IsGone { get; set; }
+
+		bool GoneKey(TKey key) => IsGone != null && IsGone(key);
+
+		bool Live(TKey key, BotLease l, int now) => Active(l, now) && !GoneKey(key);
+
+		BotLeaseEndReason EndReason(TKey key, BotLease l, int now, BotLeaseEndReason whileLive) =>
+			GoneKey(key) ? BotLeaseEndReason.Gone : Active(l, now) ? whileLive : BotLeaseEndReason.Expired;
+
 		/// <param name="startToken">The last token already used; only a test passes it (to reach exhaustion).</param>
 		public BotLeaseTable(bool enforceGenerations = false, long startToken = 0)
 		{
@@ -52,7 +72,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		long NextToken() => lastToken == long.MaxValue ? 0 : ++lastToken;
 
 		void Notify(TKey key, BotLease l, BotLeaseEndReason reason, int now) =>
-			OnEnded?.Invoke(new BotLeaseEnd<TKey>(key, l.Owner, l.Generation, reason, now));
+			Deliver(new BotLeaseEnd<TKey>(key, l.Owner, l.Generation, reason, now));
+
+		/// <summary>
+		/// UBA-CORE-02 (throwing handler): every subscriber is served even when one throws; the first failure is raised as one exception after
+		/// the delivery, so a faulty observer can neither hide an end from the others nor leave a half-announced group. State is stored before this runs.
+		/// </summary>
+		void Deliver(BotLeaseEnd<TKey> end, List<Exception> failures = null)
+		{
+			var handlers = OnEnded;
+			if (handlers == null)
+				return;
+
+			var own = failures == null;
+			failures ??= [];
+			foreach (var h in handlers.GetInvocationList())
+			{
+				try { ((Action<BotLeaseEnd<TKey>>)h)(end); }
+				catch (Exception e) { failures.Add(e); }
+			}
+
+			if (own && failures.Count > 0)
+				throw failures.Count == 1 ? new AggregateException(failures[0]) : new AggregateException(failures);
+		}
 
 		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks) =>
 			TryClaim(key, owner, purpose, now, durationTicks, out _);
@@ -65,7 +107,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out long token)
 		{
 			var known = leases.TryGetValue(key, out var l);
-			var held = known && Active(l, now);
+			var held = known && Live(key, l, now);
 			if (held && l.Owner != owner)
 			{
 				token = 0;
@@ -85,7 +127,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// STORE FIRST, then notify (Sol #2): a handler that reenters the table sees the successor and its changes are not overwritten.
 			if (known && !held)
-				Notify(key, l, BotLeaseEndReason.Expired, now);
+				Notify(key, l, GoneKey(key) ? BotLeaseEndReason.Gone : BotLeaseEndReason.Expired, now);
 			else if (held && !renewal)
 				Notify(key, l, BotLeaseEndReason.Released, now);
 
@@ -98,7 +140,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (leases.TryGetValue(key, out var l) && l.Owner == owner)
 			{
 				leases.Remove(key);
-				Notify(key, l, BotLeaseEndReason.Released, -1);
+				Notify(key, l, GoneKey(key) ? BotLeaseEndReason.Gone : BotLeaseEndReason.Released, -1);
 			}
 		}
 
@@ -116,7 +158,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			leases.Remove(key);
-			Notify(key, l, BotLeaseEndReason.Released, now);
+			Notify(key, l, GoneKey(key) ? BotLeaseEndReason.Gone : BotLeaseEndReason.Released, now);
 			return true;
 		}
 
@@ -138,10 +180,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			var known = leases.TryGetValue(key, out var l);
-			previous = known && Active(l, now) ? l.Owner : null;
+			previous = known && Live(key, l, now) ? l.Owner : null;
 			leases[key] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken());
 			if (known)
-				Notify(key, l, Active(l, now) ? BotLeaseEndReason.Preempted : BotLeaseEndReason.Expired, now);
+				Notify(key, l, EndReason(key, l, now, BotLeaseEndReason.Preempted), now);
 
 			return true;
 		}
@@ -175,10 +217,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			for (var i = 0; i < keys.Count; i++)
 			{
 				var known = leases.TryGetValue(keys[i], out var l);
-				previous[i] = known && Active(l, now) ? l.Owner : null;
+				previous[i] = known && Live(keys[i], l, now) ? l.Owner : null;
 				leases[keys[i]] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken());
 				if (known)
-					list.Add(new BotLeaseEnd<TKey>(keys[i], l.Owner, l.Generation, Active(l, now) ? BotLeaseEndReason.Preempted : BotLeaseEndReason.Expired, now));
+					list.Add(new BotLeaseEnd<TKey>(keys[i], l.Owner, l.Generation, EndReason(keys[i], l, now, BotLeaseEndReason.Preempted), now));
 			}
 
 			return true;
@@ -187,8 +229,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Raises the ended events collected by <see cref="TryPreemptAll(IReadOnlyList{TKey},string,BotLeasePurpose,int,int,out string[],out IReadOnlyList{BotLeaseEnd{TKey}})"/>.</summary>
 		public void Publish(IReadOnlyList<BotLeaseEnd<TKey>> ends)
 		{
+			var failures = new List<Exception>();
 			foreach (var end in ends)
-				OnEnded?.Invoke(end);
+				Deliver(end, failures);
+
+			if (failures.Count > 0)
+				throw new AggregateException(failures);
 		}
 
 		/// <summary>LEGACY handoff: re-key the lease to a new owner whoever held it (or was free). Returns the NEW token (0 = exhausted, nothing changed).</summary>
@@ -203,7 +249,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// STORE FIRST, then notify (Sol #2): the ended event of the old lease can reenter the table without being overwritten.
 			if (known)
-				Notify(key, l, Active(l, now) ? BotLeaseEndReason.Transferred : BotLeaseEndReason.Expired, now);
+				Notify(key, l, EndReason(key, l, now, BotLeaseEndReason.Transferred), now);
 
 			return token;
 		}
@@ -215,7 +261,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public long Transfer(TKey key, string expectedOwner, long expectedToken, string newOwner, BotLeasePurpose purpose, int now, int durationTicks)
 		{
-			if (!leases.TryGetValue(key, out var l) || !Active(l, now) || l.Owner != expectedOwner)
+			if (!leases.TryGetValue(key, out var l) || !Live(key, l, now) || l.Owner != expectedOwner)
 				return 0;
 
 			if (EnforceGenerations && l.Token != expectedToken)
@@ -235,44 +281,195 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!EnforceGenerations || token == 0)
 				return true;
 
-			if (!leases.TryGetValue(key, out var l) || !Active(l, now))
+			if (!leases.TryGetValue(key, out var l) || !Live(key, l, now))
 				return true;
 
 			return BotIssuer.TypeOf(l.Owner) == BotIssuer.TypeOf(owner) && l.Token == token;
 		}
 
 		public bool IsClaimedByOther(TKey key, string owner, int now) =>
-			leases.TryGetValue(key, out var l) && Active(l, now) && l.Owner != owner;
+			leases.TryGetValue(key, out var l) && Live(key, l, now) && l.Owner != owner;
 
 		public BotLease? LeaseOf(TKey key, int now) =>
-			leases.TryGetValue(key, out var l) && Active(l, now) ? l : null;
+			leases.TryGetValue(key, out var l) && Live(key, l, now) ? l : null;
 
 		/// <summary>Drops expired leases and those whose key is gone; returns (expired, gone).</summary>
 		public (int Expired, int Gone) Prune(int now, Func<TKey, bool> gone)
 		{
 			var expired = 0;
 			var dead = 0;
+			var failures = new List<Exception>();
 			foreach (var (key, l) in leases.ToList())
 			{
-				if (gone(key))
+				if (gone(key) || GoneKey(key))
 				{
 					leases.Remove(key);
-					Notify(key, l, BotLeaseEndReason.Gone, now);
+					Deliver(new BotLeaseEnd<TKey>(key, l.Owner, l.Generation, BotLeaseEndReason.Gone, now), failures);
 					dead++;
 				}
 				else if (!Active(l, now))
 				{
 					leases.Remove(key);
-					Notify(key, l, BotLeaseEndReason.Expired, now);
+					Deliver(new BotLeaseEnd<TKey>(key, l.Owner, l.Generation, BotLeaseEndReason.Expired, now), failures);
 					expired++;
 				}
 			}
 
+			// UBA-CORE-02: the sweep always completes; a faulty observer is reported once, after every lease was handled.
+			if (failures.Count > 0)
+				throw new AggregateException(failures);
+
 			return (expired, dead);
 		}
 
+		/// <summary>UBA-CORE-02 (UA-14): what is known about a key. Unknown (the actor is gone) is never reported as released, expired or done.</summary>
+		public BotLeaseState Inspect(TKey key, int now, out BotLease lease)
+		{
+			lease = default;
+			if (GoneKey(key))
+				return BotLeaseState.Unknown;
+
+			if (!leases.TryGetValue(key, out var l))
+				return BotLeaseState.Free;
+
+			if (!Active(l, now))
+				return BotLeaseState.Expired;
+
+			lease = l;
+			return BotLeaseState.Active;
+		}
+
+		/// <summary>
+		/// STRICT admission for a migrated lane, independent of the LeaseGenerationTokens switch: Done only for a live lease held by the same module
+		/// type under exactly this token. A missing, expired or unknown (gone) lease, token 0, another module or a stale token is Refused
+		/// (Unknown for a gone key). Pure read.
+		/// </summary>
+		public BotLeaseOutcome AdmitsExact(TKey key, string owner, long token, int now)
+		{
+			switch (Inspect(key, now, out var l))
+			{
+				case BotLeaseState.Unknown: return BotLeaseOutcome.Unknown;
+				case BotLeaseState.Active when token != 0 && l.Token == token && BotIssuer.TypeOf(l.Owner) == BotIssuer.TypeOf(owner): return BotLeaseOutcome.Done;
+				default: return BotLeaseOutcome.Refused;
+			}
+		}
+
+		/// <summary>
+		/// STRICT release for a migrated lane: removes the lease only when it is live, `owner`'s and its current token is `token` (0 never matches),
+		/// whatever the switch says. Unknown for a gone key (its lease is dropped with a Gone event, the release itself is not claimed as done).
+		/// </summary>
+		public BotLeaseOutcome ReleaseExact(TKey key, string owner, long token, int now)
+		{
+			if (GoneKey(key))
+			{
+				if (leases.TryGetValue(key, out var dead))
+				{
+					leases.Remove(key);
+					Notify(key, dead, BotLeaseEndReason.Gone, now);
+				}
+
+				return BotLeaseOutcome.Unknown;
+			}
+
+			if (token == 0 || !leases.TryGetValue(key, out var l) || !Active(l, now) || l.Owner != owner || l.Token != token)
+				return BotLeaseOutcome.Refused;
+
+			leases.Remove(key);
+			Notify(key, l, BotLeaseEndReason.Released, now);
+			return BotLeaseOutcome.Done;
+		}
+
+		/// <summary>
+		/// STRICT compare-and-transfer for a migrated lane: moves the lease only while the live lease is `expectedOwner`'s under exactly
+		/// `expectedToken` (0 never matches), whatever the switch says. Free, expired or unknown keys are refused; nothing changes on a refusal
+		/// or when the counter is exhausted. `newToken` is the new lease's token on Done, else 0.
+		/// </summary>
+		public BotLeaseOutcome TransferExact(TKey key, string expectedOwner, long expectedToken, string newOwner, BotLeasePurpose purpose, int now, int durationTicks, out long newToken)
+		{
+			newToken = 0;
+			switch (Inspect(key, now, out var l))
+			{
+				case BotLeaseState.Unknown: return BotLeaseOutcome.Unknown;
+				case BotLeaseState.Active when expectedToken != 0 && l.Token == expectedToken && l.Owner == expectedOwner:
+					newToken = Transfer(key, newOwner, purpose, now, durationTicks);
+					return newToken == 0 ? BotLeaseOutcome.Refused : BotLeaseOutcome.Done;
+				default: return BotLeaseOutcome.Refused;
+			}
+		}
+
+		/// <summary>The last token handed out; saved so a load can never hand an old token out again (UA-17).</summary>
+		public long LastToken => lastToken;
+
+		/// <summary>The live leases, for the save (UA-17).</summary>
+		public List<(TKey Key, BotLease Lease)> Snapshot(int now)
+		{
+			var list = new List<(TKey, BotLease)>();
+			foreach (var kv in leases)
+				if (Live(kv.Key, kv.Value, now))
+					list.Add((kv.Key, kv.Value));
+
+			return list;
+		}
+
+		/// <summary>
+		/// UA-17 load: the counter never drops below the saved value (nor below any restored token), so a token is never issued twice. A lease is restored
+		/// only if its key is live, it has not expired, its token is a real one (&gt; 0) not above the saved counter, and the key holds none yet; anything else is
+		/// dropped (fails closed: the module re-claims). Returns how many leases were restored. No ended event: nothing ended, nothing was announced before.
+		/// </summary>
+		public int Restore(long savedLastToken, IEnumerable<(TKey Key, BotLease Lease)> saved, int now)
+		{
+			var highest = savedLastToken < 0 ? 0 : savedLastToken;
+			var list = saved?.ToList() ?? [];
+			foreach (var (_, lease) in list)
+				if (lease.Token > highest)
+					highest = lease.Token;
+
+			if (highest > lastToken)
+				lastToken = highest;
+
+			var restored = 0;
+			foreach (var (key, lease) in list)
+			{
+				if (lease.Token <= 0 || lease.Token > savedLastToken || !Active(lease, now) || GoneKey(key) || leases.ContainsKey(key))
+					continue;
+
+				leases[key] = lease;
+				restored++;
+			}
+
+			return restored;
+		}
+
+		/// <summary>UA-12: drops the leases of keys that are gone right now (captured, dead, out of world) with a Gone event each, store first. Cheap: no allocation when nothing is gone.</summary>
+		public int SweepGone(int now)
+		{
+			if (IsGone == null || leases.Count == 0)
+				return 0;
+
+			sweepScratch.Clear();
+			foreach (var kv in leases)
+				if (IsGone(kv.Key))
+					sweepScratch.Add((kv.Key, kv.Value));
+
+			var dead = sweepScratch.ToArray();
+			sweepScratch.Clear();
+			foreach (var (key, _) in dead)
+				leases.Remove(key);
+
+			var failures = new List<Exception>();
+			foreach (var (key, l) in dead)
+				Deliver(new BotLeaseEnd<TKey>(key, l.Owner, l.Generation, BotLeaseEndReason.Gone, now), failures);
+
+			if (failures.Count > 0)
+				throw new AggregateException(failures);
+
+			return dead.Length;
+		}
+
+		readonly List<(TKey Key, BotLease Lease)> sweepScratch = [];
+
 		public IEnumerable<(TKey Key, BotLease Lease)> ActiveLeases(int now) =>
-			leases.Where(kv => Active(kv.Value, now)).Select(kv => (kv.Key, kv.Value));
+			leases.Where(kv => Live(kv.Key, kv.Value, now)).Select(kv => (kv.Key, kv.Value));
 	}
 
 	[TraitLocation(SystemActors.Player)]
@@ -293,6 +490,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"lease. Off = generations are still counted but nothing is refused: identical to before.")]
 		public readonly bool LeaseGenerationTokens = false;
 
+		[Desc("UBA-CORE-02: modules whose lane is migrated to exact leases. The order gate REFUSES their unit orders when the unit holds no live lease (missing, expired or gone), instead of letting",
+			"them through as an unleased unit. Empty = no module is migrated: identical to before (UBA-LEASE-MIGRATE moves modules in).")]
+		public readonly HashSet<string> MigratedModules = [];
+
 		[Desc("Modules whose orders from an attack response (an emergency) take a claimed unit over instead of being",
 			"refused; the old holder is told (IBotUnitLeaseLost).")]
 		public readonly HashSet<string> EmergencyModules = ["SquadManagerBotModuleCA"];
@@ -306,7 +507,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new BotUnitLeaseRegistry(init.Self, this); }
 	}
 
-	public class BotUnitLeaseRegistry : ConditionalTrait<BotUnitLeaseRegistryInfo>, IBotUnitLeases, IBotTick
+	public class BotUnitLeaseRegistry : ConditionalTrait<BotUnitLeaseRegistryInfo>, IBotUnitLeases, IBotTick, IGameSaveTraitData
 	{
 		readonly World world;
 		readonly OpenRA.Player player;
@@ -328,7 +529,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
-			table = new BotLeaseTable<Actor>();
+			table = new BotLeaseTable<Actor> { IsGone = IsGone };
 			prune = BotPeriod.F1(world.WorldTick, 0, Info.PruneIntervalTicks);
 		}
 
@@ -464,9 +665,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Preempts += live.Count;
 			afterDispatch = () =>
 			{
-				table.Publish(ends);
+				// UBA-CORE-02: a throwing end handler must not leave the old holders un-told after the order is out; every step runs, the first failure is raised last.
+				var failures = new List<Exception>();
+				try { table.Publish(ends); }
+				catch (Exception e) { failures.Add(e); }
+
 				for (var i = 0; i < live.Count; i++)
-					TellPreempted(live[i], previous[i], owner, purpose);
+				{
+					try { TellPreempted(live[i], previous[i], owner, purpose); }
+					catch (Exception e) { failures.Add(e); }
+				}
+
+				if (failures.Count > 0)
+					throw new AggregateException(failures);
 			};
 
 			return true;
@@ -477,6 +688,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (previous == null || previous == owner)
 				return;
 
+			// UA-14: a holder no module answers to never heard of the loss. That is Unknown, counted, not silently "done".
+			if (!HolderListens(previous))
+				LeaseLostUnheard++;
+
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease preempted: {owner} took {actor.Info.Name} {actor.ActorID} from {previous} for {purpose} (tick {world.WorldTick})");
 #endif
@@ -485,6 +700,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var bot = ModularBot.ActiveOf(player);
 			if (bot == null || !bot.TryDefer(() => LeaseLostEvent.From(actor, previous, owner, (int)purpose)))
 				NotifyLeaseLost(player, actor, previous, owner, purpose);
+		}
+
+		/// <summary>UBA-CORE-02 (UA-14): lease-lost notices whose holder type has no listening module (the loss is Unknown to it).</summary>
+		public int LeaseLostUnheard { get; private set; }
+
+		bool HolderListens(string previous)
+		{
+			foreach (var lost in player.PlayerActor.TraitsImplementing<IBotUnitLeaseLost>())
+				if (lost.GetType().Name == previous)
+					return true;
+
+			return false;
 		}
 
 		/// <summary>Tells the holder named <paramref name="previous"/> (matched by trait type name) that an emergency took its unit.</summary>
@@ -504,6 +731,87 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
+		/// <summary>UBA-CORE-02: is this issuer's module type a migrated lane (strict leases)? Empty set = none.</summary>
+		public bool IsMigratedLane(string issuer) =>
+			issuer != null && Info.MigratedModules.Count > 0 && (Info.MigratedModules.Contains(issuer) || Info.MigratedModules.Contains(BotIssuer.TypeOf(issuer)));
+
+		/// <summary>UBA-CORE-02: STRICT admission for a migrated lane (see <see cref="BotLeaseTable{TKey}.AdmitsExact"/>). Counted when refused.</summary>
+		public BotLeaseOutcome AdmitsExact(Actor actor, string owner, long token)
+		{
+			if (actor == null)
+				return BotLeaseOutcome.Unknown;
+
+			var outcome = table.AdmitsExact(actor, owner, token, world.WorldTick);
+			if (outcome != BotLeaseOutcome.Done)
+				StaleRefused++;
+
+			return outcome;
+		}
+
+		/// <summary>UBA-CORE-02: STRICT release by exact token (0 fails). Unknown for a gone actor.</summary>
+		public BotLeaseOutcome ReleaseExact(Actor actor, string owner, long token)
+		{
+			if (actor == null)
+				return BotLeaseOutcome.Unknown;
+
+			var outcome = table.ReleaseExact(actor, owner, token, world.WorldTick);
+			if (outcome == BotLeaseOutcome.Refused)
+				StaleRefused++;
+
+			return outcome;
+		}
+
+		/// <summary>UBA-CORE-02: STRICT compare-and-transfer with the expected old owner and token.</summary>
+		public BotLeaseOutcome TransferExact(Actor actor, string expectedOwner, long expectedToken, string newOwner, BotLeasePurpose purpose, int durationTicks, out long newToken)
+		{
+			newToken = 0;
+			if (actor == null)
+				return BotLeaseOutcome.Unknown;
+
+			var outcome = table.TransferExact(actor, expectedOwner, expectedToken, newOwner, purpose, world.WorldTick, durationTicks, out newToken);
+			if (outcome == BotLeaseOutcome.Refused)
+				StaleRefused++;
+
+			return outcome;
+		}
+
+		/// <summary>UA-17: the token counter and the live leases are saved so a load neither reissues an old token nor loses a lease the saved modules still believe they hold.</summary>
+		List<MiniYamlNode> IGameSaveTraitData.IssueTraitData(Actor self)
+		{
+			if (IsTraitDisabled)
+				return null;
+
+			var nodes = new List<MiniYamlNode> { new("LastToken", table.LastToken.ToString(System.Globalization.CultureInfo.InvariantCulture)) };
+			foreach (var (actor, lease) in table.Snapshot(world.WorldTick))
+				nodes.Add(new MiniYamlNode("Lease@" + actor.ActorID.ToString(System.Globalization.CultureInfo.InvariantCulture), BotLeaseCodec.Encode(lease)));
+
+			return nodes;
+		}
+
+		void IGameSaveTraitData.ResolveTraitData(Actor self, MiniYaml data)
+		{
+			if (self.World.IsReplay)
+				return;
+
+			var lastToken = 0L;
+			var saved = new List<(Actor, BotLease)>();
+			foreach (var node in data.Nodes)
+			{
+				if (node.Key == "LastToken")
+					long.TryParse(node.Value.Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out lastToken);
+				else if (node.Key.StartsWith("Lease@", StringComparison.Ordinal)
+					&& uint.TryParse(node.Key.AsSpan(6), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id)
+					&& world.GetActorById(id) is Actor actor && BotLeaseCodec.TryDecode(node.Value.Value, out var lease))
+					saved.Add((actor, lease));
+			}
+
+			// Fails closed: whatever cannot be read or whose actor is gone is dropped (the module re-claims); the counter only goes up.
+			RestoredLeases = table.Restore(lastToken, saved, world.WorldTick);
+		}
+
+		/// <summary>UBA-CORE-02 (UA-17): leases restored by the last load (DEV and tests).</summary>
+		public int RestoredLeases { get; private set; }
+
 		/// <summary>Every unexpired lease, for the ownership watchdog (LC5) and tests.</summary>
 		public IEnumerable<(Actor Actor, BotLease Lease)> ActiveLeases => table.ActiveLeases(world.WorldTick);
 
@@ -521,6 +829,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				prune = BotPeriod.F1(pruneClock.VisitTick - 1, BotSlotPhases.Resolve(bot, Info.PruneIntervalTicks, 0) + 1, Info.PruneIntervalTicks);
 			}
 
+			// UA-12: a captured or dead unit loses its lease on the next visit, not only at the prune.
+			Gone += table.SweepGone(world.WorldTick);
+
 			if (!prune.TryFire(pruneClock))
 				return;
 
@@ -536,6 +847,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			lastSummary = summary;
+		}
+	}
+
+	/// <summary>UA-17: the text form of a saved lease, world-free so tests can exercise it. owner|purpose|acquired|expires|token.</summary>
+	public static class BotLeaseCodec
+	{
+		public static string Encode(BotLease l) =>
+			string.Join("|", l.Owner, ((int)l.Purpose).ToString(System.Globalization.CultureInfo.InvariantCulture), l.AcquiredTick.ToString(System.Globalization.CultureInfo.InvariantCulture),
+				l.ExpiresTick.ToString(System.Globalization.CultureInfo.InvariantCulture), l.Token.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+		public static bool TryDecode(string text, out BotLease lease)
+		{
+			lease = default;
+			var parts = text?.Split('|');
+			if (parts == null || parts.Length != 5 || parts[0].Length == 0)
+				return false;
+
+			var ic = System.Globalization.CultureInfo.InvariantCulture;
+			if (!int.TryParse(parts[1], System.Globalization.NumberStyles.None, ic, out var purpose) || !Enum.IsDefined(typeof(BotLeasePurpose), purpose)
+				|| !int.TryParse(parts[2], System.Globalization.NumberStyles.AllowLeadingSign, ic, out var acquired)
+				|| !int.TryParse(parts[3], System.Globalization.NumberStyles.AllowLeadingSign, ic, out var expires)
+				|| !long.TryParse(parts[4], System.Globalization.NumberStyles.None, ic, out var token) || token <= 0)
+				return false;
+
+			lease = new BotLease(parts[0], (BotLeasePurpose)purpose, acquired, expires, token);
+			return true;
 		}
 	}
 }
