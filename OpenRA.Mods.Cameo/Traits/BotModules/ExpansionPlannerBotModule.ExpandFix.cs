@@ -127,6 +127,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// there is no base deploy: the MCV waits or takes the next field, strategic targets included.
 			/// </summary>
 			public static bool FallbackAllowed(bool ownsAnyConstructionYard) => !ownsAnyConstructionYard;
+
+			/// <summary>EXPAND-FIX-01 (Workhorse HOLD B1): a bid site is admitted only by its bidder's own fresh gate; a bidder with no registered gate is refused (fail closed).</summary>
+			public static bool AdmitFor<TKey>(IReadOnlyDictionary<TKey, Func<CPos, bool>> admitters, TKey bidder, CPos site) =>
+				admitters.TryGetValue(bidder, out var admit) && admit(site);
+
+			/// <summary>EXPAND-FIX-01 (Workhorse HOLD B2): an active team site is kept when its fresh check cannot be read (index unseeded = deferred); only a proven refusal demotes it.</summary>
+			public static bool RetainOnFreshCheck(bool indexSeeded, bool siteClear) => !indexSeeded || siteClear;
 		}
 
 		/// <summary>
@@ -697,6 +704,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int acquireCheckTick = int.MinValue;
 		int acquireQueries;
 		readonly Dictionary<(CPos Site, uint Asker), bool> acquireClear = new();
+
+		bool RetentionSiteClear(CPos site, uint asker)
+		{
+			var now = world.WorldTick;
+			if (now != acquireCheckTick)
+			{
+				acquireCheckTick = now;
+				acquireQueries = 0;
+				acquireClear.Clear();
+			}
+
+			// Retention is never capped: a refused cap would demote a site we hold. One query per (site, asker) per tick.
+			if (acquireClear.TryGetValue((site, asker), out var cached))
+				return cached;
+
+			var clear = SiteFreshlyClear(site, asker, McvReservationRadius());
+			acquireClear[(site, asker)] = clear;
+			return clear;
+		}
 
 		bool AcquireSiteClear(CPos site, uint asker)
 		{

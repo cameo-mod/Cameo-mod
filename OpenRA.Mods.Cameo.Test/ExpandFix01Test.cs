@@ -871,7 +871,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var planner = Planner();
 			Assert.That(planner, Does.Contain("EXPAND-FIX-01 F3: this early return is already published."));
 			var team = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs");
-			Assert.That(team, Does.Contain("&& (!McvAllyExclusionOn || SiteFreshlyClear(site, mcv.ActorID, McvReservationRadius())))"), "a tracked site is returned only while the fresh check clears it (Sonnet HOLD point 1)");
+			Assert.That(team, Does.Contain("&& (!McvAllyExclusionOn || ExpandFixPolicy.RetainOnFreshCheck(assetIndexSeeded, RetentionSiteClear(site, mcv.ActorID))))"), "a tracked site is returned only while the fresh check clears it (Sonnet HOLD point 1)");
 			Assert.That(team, Does.Contain("&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site)"),
 				"a tracked site is returned only with the MCV's own bound claim in the registry");
 		}
@@ -955,6 +955,26 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AdmitForUsesOnlyTheBiddersOwnGate()
+		{
+			// Workhorse HOLD B1 (behaviour): a bid is admitted by its bidder's own gate; another seat's refusal does not depend on the caller; an unregistered bidder is refused.
+			var admitters = new System.Collections.Generic.Dictionary<string, Func<CPos, bool>> { ["own"] = s => true, ["other"] = s => false };
+			var site = new CPos(60, 40);
+			Assert.That(Policy.AdmitFor(admitters, "own", site), Is.True);
+			Assert.That(Policy.AdmitFor(admitters, "other", site), Is.False);
+			Assert.That(Policy.AdmitFor(admitters, "unknown", site), Is.False, "fail closed for an unregistered bidder");
+		}
+
+		[Test]
+		public void AnUnseededIndexKeepsADeferredSiteAndOnlyAProvenRefusalDemotes()
+		{
+			// Workhorse HOLD B2 (behaviour): after a load the index is unseeded, so the active site is kept; with the index seeded, a site the check refuses is demoted.
+			Assert.That(Policy.RetainOnFreshCheck(false, false), Is.True, "unseeded = deferred: keep");
+			Assert.That(Policy.RetainOnFreshCheck(true, false), Is.False, "seeded and blocked: demote");
+			Assert.That(Policy.RetainOnFreshCheck(true, true), Is.True, "seeded and clear: keep");
+		}
+
+		[Test]
 		public void SonnetHoldFixesAreWired()
 		{
 			// Sonnet HOLD on ab2bc460: (1) the bind and the retention fresh-check; (2) the registry Advance takes the fresh gate and a refused bid site takes no slot; (3) an unseeded index is not clear;
@@ -962,9 +982,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var team = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs");
 			var fix = Fix();
 			Assert.That(team, Does.Contain("if (PendingReservationUsable(registry, pending) && TeamSiteAdmissible(site))"), "the bind is fresh-checked");
-			Assert.That(team, Does.Contain("public void Advance(World world, int now, Func<CPos, bool> admit)"));
-			Assert.That(team, Does.Contain("if (ClaimedByAlly(bid.Player, site) || !admit(site))"), "a refused bid site takes no slot");
-			Assert.That(team, Does.Not.Contain("registry.Advance(world, now);"), "every Advance passes the gate");
+			Assert.That(team, Does.Contain("public void Advance(World world, int now)"));
+			Assert.That(team, Does.Contain("if (ClaimedByAlly(bid.Player, site) || !ExpandFixPolicy.AdmitFor(Admitters, bid.Player, site))"), "a refused bid site takes no slot");
+			Assert.That(team, Does.Not.Contain("registry.Advance(world, now, TeamSiteAdmissible)"), "the caller never judges another bidder bids");
 			Assert.That(fix, Does.Contain("if (!assetIndexSeeded)\n\t\t\t\t\treturn false;"), "an unseeded index is not clear");
 			Assert.That(fix, Does.Contain("const int AcquireQueryCapPerTick = 8;"));
 			Assert.That(fix, Does.Contain("if (assetIndexSeeded)\n\t\t\t\tReleaseOwnUnboundClaim(site);"), "a proven refusal releases the own unbound claim");

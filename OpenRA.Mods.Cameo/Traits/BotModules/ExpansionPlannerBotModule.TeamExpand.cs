@@ -235,12 +235,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public ExpansionSite[] Atlas;
 			public readonly Dictionary<(OpenRA.Player Owner, CPos Site), ExpansionClaim> Claims = new();
 			public readonly Dictionary<OpenRA.Player, ExpansionBid> Bids = new();
+			// EXPAND-FIX-01 (Workhorse HOLD B1): each bidder is judged by its OWN planner fresh gate, registered by that planner on its first read of the shared registry.
+			public readonly Dictionary<OpenRA.Player, Func<CPos, bool>> Admitters = new();
 			public int Epoch = -1;
 
 			public bool ClaimedByAlly(OpenRA.Player player, CPos site) =>
 				Claims.Keys.Any(k => k.Site == site && (k.Owner == player || k.Owner.IsAlliedWith(player)));
 
-			public void Advance(World world, int now, Func<CPos, bool> admit)
+			public void Advance(World world, int now)
 			{
 				var epoch = now / TeamExpandEpochTicks;
 				if (epoch == Epoch)
@@ -271,7 +273,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 								break;
 
 							// EXPAND-FIX-01 (Sonnet HOLD point 2): a bid site is claimed only when the fresh gate admits it; a refused site takes no slot.
-							if (ClaimedByAlly(bid.Player, site) || !admit(site))
+							if (ClaimedByAlly(bid.Player, site) || !ExpandFixPolicy.AdmitFor(Admitters, bid.Player, site))
 								continue;
 
 							Claims.Add((bid.Player, site), new ExpansionClaim(bid.Player, now + 8 * TeamExpandEpochTicks));
@@ -300,7 +302,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool ExpansionAtlasOn => Info.TeamExpandAtlas && !ablateExpansionAtlas.Off(player, AblationIds.TeamExpandAtlas);
 		bool ExpansionForecastOn => ExpansionAtlasOn && Info.TeamExpandForecast && !ablateExpansionForecast.Off(player, AblationIds.TeamExpandForecast);
 		bool ExpansionClaimOn => ExpansionAtlasOn && Info.DriveMcvSite && Info.TeamExpandClaim && !ablateExpansionClaim.Off(player, AblationIds.TeamExpandClaim);
-		ExpansionRegistry ExpansionClaims => ExpansionRegistries.GetValue(world, _ => new ExpansionRegistry());
+		ExpansionRegistry ExpansionClaims
+		{
+			get
+			{
+				var registry = ExpansionRegistries.GetValue(world, _ => new ExpansionRegistry());
+				// Workhorse HOLD B1: this planner judges its own bids (registered once, on the first read of the shared registry).
+				if (!registry.Admitters.ContainsKey(player))
+					registry.Admitters[player] = TeamSiteAdmissible;
+
+				return registry;
+			}
+		}
 
 		ExpansionSite[] PublicExpansionAtlas()
 		{
@@ -372,7 +385,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var now = world.WorldTick;
 			var registry = ExpansionClaims;
-			registry.Advance(world, now, TeamSiteAdmissible);
+			registry.Advance(world, now);
 
 			foreach (var (actorId, site) in expansionMcvSites.ToArray())
 			{
@@ -424,7 +437,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var now = world.WorldTick;
 			var registry = ExpansionClaims;
-			registry.Advance(world, now, TeamSiteAdmissible);
+			registry.Advance(world, now);
 			var atlas = PublicExpansionAtlas();
 			var anchors = TeamExpansionAnchors();
 			var limit = MapDiagonalCells() >= Info.TeamExpandLargeMapDiagonal ? Info.TeamExpandLargeClaims : Info.TeamExpandSmallClaims;
@@ -733,11 +746,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var registry = ExpansionClaims;
 			var now = world.WorldTick;
-			registry.Advance(world, now, TeamSiteAdmissible);
+			registry.Advance(world, now);
 			if (hasActiveSite && registry.Claims.TryGetValue((player, site), out var claim) && claim.Player == player
 				&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site)
 					// EXPAND-FIX-01 (Sonnet HOLD point 1): an MCV keeps its team site only while the fresh local check still clears it (the asking MCV is not its own competitor).
-					&& (!McvAllyExclusionOn || SiteFreshlyClear(site, mcv.ActorID, McvReservationRadius())))
+					&& (!McvAllyExclusionOn || ExpandFixPolicy.RetainOnFreshCheck(assetIndexSeeded, RetentionSiteClear(site, mcv.ActorID))))
 				return site;
 
 			// If an active site became invalid, demote it to a non-reserving retry hint before searching.
@@ -852,7 +865,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var registry = ExpansionClaims;
-			registry.Advance(world, world.WorldTick, TeamSiteAdmissible);
+			registry.Advance(world, world.WorldTick);
 			RevalidatePendingExpansionSites(registry);
 		}
 

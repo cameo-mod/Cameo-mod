@@ -166,6 +166,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// F1: the crawl anchors include the visible allied yards. Written once per snapshot, not per tick.
 		void RecordAllyAnchorsOnce(int yards)
 		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
 			if (loggedAllyAnchorSerial == snapshotSerial)
 				return;
 
@@ -183,6 +186,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// F2: a field is refused because a visible allied yard or refinery covers it. Written once per field and snapshot. Returns true, so it can sit in the refusal condition.
 		bool RecordFieldAllyExcluded(CPos center)
 		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return true;
+
 			if (!loggedAllyExcludedSerial.TryGetValue(center, out var serial) || serial != snapshotSerial)
 			{
 				loggedAllyExcludedSerial[center] = snapshotSerial;
