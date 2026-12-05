@@ -230,6 +230,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"failed is parked for DeployFailParkTicks, and the per-MCV failed-handout breaker runs. Needs MCV-SAFE armed (the handouts are recorded by its guard pass); without it nothing is recorded and nothing changes. Off = the pre-fix handout rules.")]
 		public readonly bool McvDeployFailPark = false;
 
+		[Desc("EXPAND-FIX-01 F1 (ablation row mcv_ally_access): the long-MCV gate (short-crawl test, hops) measures from the own AND the visible allied construction yards, the same anchors the crawl uses.",
+			"Needs crawl_ally_anchor (the lobby must allow building next to allied buildings); without it nothing changes. Off = the gate measures from the own yards only.")]
+		public readonly bool McvAllyAccess = false;
+
+		[Desc("EXPAND-FIX-01 F2 (ablation row mcv_ally_exclusion): a field is not an MCV target while an MCV site (own lease, own or allied claim, published allied lease) lies within max(ClaimRadiusCells, the short crawl range),",
+			"nor within that range of a visible allied yard, nor within ClaimRadiusCells of a visible allied refinery. Off = ClaimRadiusCells around own and claimed sites only.")]
+		public readonly bool McvAllyExclusion = false;
+
+		[Desc("EXPAND-FIX-01 F3 (ablation row mcv_lease_publish): every own MCV lease (any MCV sent to a field, engine-built and starting MCVs included) is published to the team, so allied planners reserve its site.",
+			"Read-only reservation board, separate from the expansion claim registry (no save-state change). Needs McvAllyExclusion on the reading side. Off = leases stay private.")]
+		public readonly bool McvLeasePublish = false;
+
+		[Desc("EXPAND-FIX-01 F3: a published lease older than this many replans (ReplanTicks) is ignored by allies, so a stopped planner cannot reserve a site for ever.")]
+		public readonly int McvLeasePublishTtlReplans = 4;
+
+		[Desc("EXPAND-FIX-01 F4 (ablation row mcv_fallback_guard): the safe-path fallback never sends an MCV to the main base when it already holds a lease, when an own construction yard stands within McvFallbackBaseRadiusCells of the base,",
+			"or when another own MCV is within that radius of the base; it then hands the MCV back to the MCV module's own choice. Off = the pre-fix fallback.")]
+		public readonly bool McvFallbackGuard = false;
+
+		[Desc("EXPAND-FIX-01 F4: the radius around the base centre inside which an own yard or MCV makes the base fallback redundant (the deploy annulus reaches 20 cells).")]
+		public readonly int McvFallbackBaseRadiusCells = 20;
+
 		[Desc("MCV-DEPLOY-FAIL-01: ticks a field whose handed-out deploy failed is left out of the candidates.")]
 		public readonly int DeployFailParkTicks = 600;
 
@@ -2712,7 +2734,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>Pure long-MCV gate shared by site demand and destination selection.</summary>
 		public static bool McvLongSiteEligible(FieldScore field, int minHops, bool shortCrawl, bool activeCrawlTarget, bool parked, bool reserved) =>
-			field.Hops >= minHops && !shortCrawl && !activeCrawlTarget && !parked && !reserved;
+			McvLongSiteEligible(field.Hops, minHops, shortCrawl, activeCrawlTarget, parked, reserved);
+
+		/// <summary>The same gate on a given hops value (EXPAND-FIX-01 F1 feeds the hops measured from the own and the allied yards).</summary>
+		public static bool McvLongSiteEligible(int hops, int minHops, bool shortCrawl, bool activeCrawlTarget, bool parked, bool reserved) =>
+			hops >= minHops && !shortCrawl && !activeCrawlTarget && !parked && !reserved;
 
 		FieldScore? ActiveCrawlField()
 		{
@@ -2737,10 +2763,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool LongMcvCenterEligible(CPos center)
 		{
-			if (ownYardCells.Count == 0 || IsShortCrawlField(center, ownYardCells) || ActiveCrawlDestination(center))
+			// EXPAND-FIX-01: the anchors are the own yards plus the visible allied ones with F1 on; the allied yards and refineries exclude with F2 on. Both rows off = the own yards, as before.
+			var x = ExpandContext();
+			IReadOnlyList<CPos> anchors = x?.Anchors ?? ownYardCells;
+			if (ownYardCells.Count == 0 || IsShortCrawlField(center, anchors) || ActiveCrawlDestination(center))
 				return false;
 
-			var distance = ownYardCells.Min(y => (y - center).Length);
+			if (x is { AllyExclusion: true } && ExpandFixPolicy.AllyExcluded(center, x.AllyYards, x.AllyRefineries, x.ReservationRadius, Info.ClaimRadiusCells))
+				return false;
+
+			var distance = anchors.Min(y => (y - center).Length);
 			return Hops(distance, Info.ReachCells, Info.LinkStepCells) >= Info.McvMinHops;
 		}
 
@@ -2759,7 +2791,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		bool ActiveMcvSiteReserved(CPos center, uint? exceptMcvId = null) =>
-			TakenByMcvSite(center, ActiveMcvReservationCenters(exceptMcvId), Info.ClaimRadiusCells);
+			TakenByMcvSite(center, ActiveMcvReservationCenters(exceptMcvId), McvReservationRadius());
 
 		bool LongMcvSiteAvailable(CPos center) => LongMcvCenterEligible(center) && !ActiveMcvSiteReserved(center);
 
@@ -2776,18 +2808,46 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					.Select(k => k.Site));
 			}
 
+			// EXPAND-FIX-01 F3: the lease sites the allied planners published (their engine-built, starting and handed-out MCVs), read by a planner with F2 on.
+			if (McvAllyExclusionOn)
+				centers.AddRange(AlliedPublishedLeaseCenters());
+
 			return centers.ToArray();
 		}
 
 		bool LongMcvFieldEligible(FieldScore field, uint? exceptMcvId = null) =>
 			LongMcvFieldEligible(field, McvReservationCenters(exceptMcvId), ActiveCrawlField());
 
-		bool LongMcvFieldEligible(FieldScore field, CPos[] reservationCenters, FieldScore? activeCrawl)
+		bool LongMcvFieldEligible(FieldScore field, CPos[] reservationCenters, FieldScore? activeCrawl) =>
+			LongMcvFieldEligible(field, reservationCenters, activeCrawl, ExpandContext());
+
+		bool LongMcvFieldEligible(FieldScore field, CPos[] reservationCenters, FieldScore? activeCrawl, McvExpandContext x)
 		{
 			var parked = parkedUntil.TryGetValue(field.Index, out var until) && world.WorldTick < until;
-			var reserved = TakenByMcvSite(field.Center, reservationCenters, Info.ClaimRadiusCells);
-			return McvLongSiteEligible(field, Info.McvMinHops, IsShortCrawlField(field.Center, ownYardCells),
-				ActiveCrawlDestination(field.Center, activeCrawl), parked, reserved);
+
+			// EXPAND-FIX-01: a null context (both rows off) reads exactly what the gate always read: ClaimRadiusCells around the reserved sites, the own yards, the field's own hops.
+			var reserved = TakenByMcvSite(field.Center, reservationCenters, x?.ReservationRadius ?? Info.ClaimRadiusCells);
+			var allyExcluded = x is { AllyExclusion: true } && !reserved
+				&& ExpandFixPolicy.AllyExcluded(field.Center, x.AllyYards, x.AllyRefineries, x.ReservationRadius, Info.ClaimRadiusCells);
+			var hops = x is { AllyAccess: true }
+				? ExpandFixPolicy.AccessHops(field.Hops, ExpandFixPolicy.NearestDistance(field.Center, x.AllyYards), Info.ReachCells, Info.LinkStepCells)
+				: field.Hops;
+			var result = McvLongSiteEligible(hops, Info.McvMinHops, IsShortCrawlField(field.Center, x?.Anchors ?? ownYardCells),
+				ActiveCrawlDestination(field.Center, activeCrawl), parked, reserved || allyExcluded);
+#if CAMEO_DEV_LOGGING
+			if (x != null)
+			{
+				// The gate's verdict with both rows off, for the log: only a change made by EXPAND-FIX is written.
+				var legacy = McvLongSiteEligible(field, Info.McvMinHops, IsShortCrawlField(field.Center, ownYardCells),
+					ActiveCrawlDestination(field.Center, activeCrawl), parked, TakenByMcvSite(field.Center, reservationCenters, Info.ClaimRadiusCells));
+				if (legacy && !result)
+					ExpandFixFieldLog(field, allyExcluded ? "F2 ally_exclusion" : reserved ? "F2 reservation_radius" : "F1 ally_access",
+						$"no longer an MCV target (hops {field.Hops} -> {hops}, radius {x.ReservationRadius}, allied yards {x.AllyYards.Count}, allied refineries {x.AllyRefineries.Count})");
+				else if (!legacy && result)
+					ExpandFixFieldLog(field, "F1 ally_access_opens", $"now an MCV target (hops {field.Hops} -> {hops})");
+			}
+#endif
+			return result;
 		}
 
 		// Both callers consume this sequence synchronously (Any or Count). Capture once
@@ -4238,6 +4298,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// The MCV/crawl range gate needs construction-yard anchors even when FieldCoverage is off.
 			ownYardCells = yardCells;
+
+			// EXPAND-FIX-01 F3: the own MCV lease sites go to the team board every replan (after the sweep above released the ended ones).
+			PublishMcvLeases();
 
 			var diagonalCells = Info.FieldCoverage ? MapDiagonalCells() : 1;
 			var incomePerTick = CurrentIncomePerTick();

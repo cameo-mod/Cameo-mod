@@ -4639,6 +4639,14 @@ Player:
 		# MCV-DEPLOY-FAIL-01 (ablation row mcv_deploy_fail_park): park the field of a silently failed MCV deploy and run the per-MCV breaker.
 		# This block is genericbot-gated, so it reaches every non-classic bot (the six personalities and the tier bots); classic has no planner.
 		McvDeployFailPark: true
+		# EXPAND-FIX-01 (playtest 2026-12-04: MCVs next to own/ally MCVs, into ground a crawl already covers). F1 McvAllyAccess (ablation row mcv_ally_access): the MCV gate measures from the own and the visible allied yards (with crawl_ally_anchor).
+		McvAllyAccess: true
+		# F2 McvAllyExclusion (ablation row mcv_ally_exclusion): no MCV field within max(ClaimRadiusCells, the short crawl range) of an MCV site, within that range of an allied yard, or within ClaimRadiusCells of an allied refinery.
+		McvAllyExclusion: true
+		# F3 McvLeasePublish (ablation row mcv_lease_publish): every own MCV lease is published to the team board that F2 reads. Needs DriveMcvSite.
+		McvLeasePublish: true
+		# F4 McvFallbackGuard (ablation row mcv_fallback_guard): the safe-path base fallback never fires for an MCV with a lease or while an own yard or other own MCV stands at the base.
+		McvFallbackGuard: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves
 		# (engine module alone waits for its 4000-cash trigger first — too late to be a menace).
 		DriveMcvRequests: true

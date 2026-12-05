@@ -43,10 +43,11 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheStallReleasesTheLeaseParksTheFieldAndIssuesNoOrder()
 		{
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
-			var sweep = planner.Substring(planner.IndexOf("foreach (var id in mcvLeases.Ids())", StringComparison.Ordinal));
+			// The sweep starts at its own comment: an earlier loop over mcvLeases.Ids() (the reservation centres) is not the sweep.
+			var sweep = planner.Substring(planner.IndexOf("// An MCV that is gone (deployed into a yard, or dead) no longer holds its site.", StringComparison.Ordinal));
 			sweep = sweep.Substring(0, sweep.IndexOf("var diagonalCells = ", StringComparison.Ordinal));
 
-			var gone = sweep.IndexOf("if (SiteHolderGone(", StringComparison.Ordinal);
+			var gone = sweep.IndexOf("SiteHolderGone(", StringComparison.Ordinal);
 			var stall = sweep.IndexOf("else if (McvLeaseStallOn)", StringComparison.Ordinal);
 			Assert.That(gone, Is.GreaterThanOrEqualTo(0));
 			Assert.That(stall, Is.GreaterThan(gone), "a gone holder is released first; the stall test only runs for a live MCV");
