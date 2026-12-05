@@ -66,11 +66,16 @@ namespace OpenRA.Mods.Cameo.Test
 			// stall block (the lease would then never end and the field stay claimed) must fail this test.
 			var goneBlock = sweep.Substring(gone, stall - gone);
 			var stallBlock = sweep.Substring(stall);
-			Assert.That(goneBlock, Does.Contain("mcvLeases.Release(id);"), "the holder-gone branch releases");
-			var stallRelease = stallBlock.IndexOf("mcvLeases.Release(id);", StringComparison.Ordinal);
+			Assert.That(goneBlock, Does.Contain("ReleaseMcvLease(id);"), "the holder-gone branch releases");
+			var stallRelease = stallBlock.IndexOf("ReleaseMcvLease(id);", StringComparison.Ordinal);
 			Assert.That(stallRelease, Is.GreaterThanOrEqualTo(0), "the stall branch releases the lease itself");
 			Assert.That(stallBlock.IndexOf("parkedUntil[stalledField] = leaseNow + Info.ParkTicks;", StringComparison.Ordinal), Is.GreaterThan(stallRelease),
 				"release first, then park the field");
+			// ReleaseMcvLease (ExpandFix) is the one release helper the sweep uses; it must still end the book's lease.
+			var expandFix = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpandFix.cs");
+			var helperAt = expandFix.IndexOf("void ReleaseMcvLease(uint actorId)", StringComparison.Ordinal);
+			Assert.That(helperAt, Is.GreaterThanOrEqualTo(0));
+			Assert.That(expandFix.Substring(helperAt, 600), Does.Contain("mcvLeases.Release(actorId);"), "the helper ends the lease in the book");
 			Assert.That(sweep, Does.Not.Contain("QueueOrder"), "no order: the engine MCV manager stays the only owner");
 			Assert.That(sweep, Does.Not.Contain("new Order("));
 		}

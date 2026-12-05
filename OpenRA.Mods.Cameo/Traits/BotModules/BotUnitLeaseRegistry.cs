@@ -26,25 +26,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	public sealed class BotLeaseTable<TKey>
 	{
 		readonly Dictionary<TKey, BotLease> leases = new();
-		long serial; // the last claim serial handed out (BotLease.Serial): one per new claim, kept through a same-owner renewal
-		int lastGeneration;
+		long lastToken; // the last token handed out (BotLease.Token = Serial = Generation): one per new lease, kept through a same-owner same-purpose renewal
 
-		/// <summary>UBA-CORE-01 switch (LeaseGenerationTokens): false = generations are still issued and reported, but no release or admission is ever refused for a stale one.</summary>
+		/// <summary>UBA-CORE-01 switch (LeaseGenerationTokens): false = tokens are still issued and reported, but no token-required release, transfer or admission is ever refused for a stale one.</summary>
 		public bool EnforceGenerations { get; set; }
+
+		/// <summary>UBA-CORE-01b: true once the 64-bit counter is used up (unreachable in play). Fail closed: no new lease, preempt or transfer is made, and nothing ever repeats or reuses 0.</summary>
+		public bool TokensExhausted => lastToken == long.MaxValue;
 
 		/// <summary>Raised once per lease that ends (observation only: a handler must not touch the table). An event, so several subscribers (decision log, squad book) never replace one another.</summary>
 		public event Action<BotLeaseEnd<TKey>> OnEnded;
 
-		public BotLeaseTable(bool enforceGenerations = false)
+		/// <param name="startToken">The last token already used; only a test passes it (to reach exhaustion).</param>
+		public BotLeaseTable(bool enforceGenerations = false, long startToken = 0)
 		{
 			EnforceGenerations = enforceGenerations;
+			lastToken = startToken < 0 ? 0 : startToken;
 		}
 
 		public int Count => leases.Count;
 
 		static bool Active(BotLease l, int now) => now < l.ExpiresTick;
 
-		int NextGeneration() => ++lastGeneration;
+		/// <summary>The next token, never 0 and never repeated; 0 once the counter is exhausted (callers then change nothing).</summary>
+		long NextToken() => lastToken == long.MaxValue ? 0 : ++lastToken;
 
 		void Notify(TKey key, BotLease l, BotLeaseEndReason reason, int now) =>
 			OnEnded?.Invoke(new BotLeaseEnd<TKey>(key, l.Owner, l.Generation, reason, now));
@@ -53,45 +58,59 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			TryClaim(key, owner, purpose, now, durationTicks, out _);
 
 		/// <summary>
-		/// A new lease gets a fresh generation. The same owner re-claiming a held lease renews it (same generation, the
-		/// expiry moves) unless the purpose changes: a new mission is a new generation and the old token goes stale.
+		/// A new lease gets a fresh token. The same owner re-claiming a held lease renews it (same token, the expiry moves)
+		/// unless the purpose changes: a new mission is a new lease with a new token (Serial included: one identity), and the
+		/// old token goes stale. With the counter exhausted a NEW lease is refused (token 0); a renewal still works.
 		/// </summary>
-		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out int generation)
+		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out long token)
 		{
 			var known = leases.TryGetValue(key, out var l);
 			var held = known && Active(l, now);
 			if (held && l.Owner != owner)
 			{
-				generation = 0;
+				token = 0;
 				return false;
 			}
 
 			var renewal = held && l.Purpose == purpose;
+			if (!renewal && TokensExhausted)
+			{
+				token = 0;
+				return false;
+			}
+
 			if (known && !held)
 				Notify(key, l, BotLeaseEndReason.Expired, now);
 			else if (held && !renewal)
 				Notify(key, l, BotLeaseEndReason.Released, now);
 
-			generation = renewal ? l.Generation : NextGeneration();
+			token = renewal ? l.Token : NextToken();
 			var expires = durationTicks > 0 ? now + durationTicks : int.MaxValue;
-			leases[key] = new BotLease(owner, purpose, held ? l.AcquiredTick : now, expires, held ? l.Serial : ++serial, generation);
+			leases[key] = new BotLease(owner, purpose, renewal ? l.AcquiredTick : now, expires, token);
 			return true;
 		}
 
-		/// <summary>Legacy release: whatever the generation, and without a known tick (-1 in the end event). There is deliberately NO three-argument overload, so a generation can never bind to a tick by accident.</summary>
-		public void Release(TKey key, string owner) => Release(key, owner, 0, -1);
+		/// <summary>LEGACY release: the owner's current lease, whatever its token, and without a known tick (-1 in the end event). It ignores tokens in every mode (R_LEASE_MERGE_01 #2): only the token-required overload below is guarded. There is deliberately NO three-argument overload, so a token can never bind to a tick by accident.</summary>
+		public void Release(TKey key, string owner)
+		{
+			if (leases.TryGetValue(key, out var l) && l.Owner == owner)
+			{
+				leases.Remove(key);
+				Notify(key, l, BotLeaseEndReason.Released, -1);
+			}
+		}
 
 		/// <summary>
-		/// Ends the owner's lease. With generations enforced and a non-zero `generation`, a lease of a different generation
-		/// (the key was handed on, or the owner started a new mission) stays: a late release of an old lease cannot drop a newer
-		/// one. Returns true only when a lease was removed, so a duplicate release is a visible no-op and ends nothing twice.
+		/// TOKEN-REQUIRED release. With tokens enforced the owner's lease is removed only when `token` is its current token, so a late
+		/// release of an old lease cannot drop a newer one, and token 0 (no token) removes nothing. With tokens off the token is
+		/// ignored (legacy behaviour). Returns true only when a lease was removed, so a duplicate release is a visible no-op.
 		/// </summary>
-		public bool Release(TKey key, string owner, int generation, int now)
+		public bool Release(TKey key, string owner, long token, int now)
 		{
 			if (!leases.TryGetValue(key, out var l) || l.Owner != owner)
 				return false;
 
-			if (EnforceGenerations && generation != 0 && l.Generation != generation)
+			if (EnforceGenerations && l.Token != token)
 				return false;
 
 			leases.Remove(key);
@@ -99,44 +118,66 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		/// <summary>Take the key over whoever holds it; returns the previous active owner (null if none).</summary>
+		/// <summary>Take the key over whoever holds it; returns the previous active owner (null if none). With the counter exhausted nothing changes.</summary>
 		public string Preempt(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks)
 		{
+			if (TokensExhausted)
+				return null;
+
 			var known = leases.TryGetValue(key, out var l);
 			var previous = known && Active(l, now) ? l.Owner : null;
 			if (known)
 				Notify(key, l, Active(l, now) ? BotLeaseEndReason.Preempted : BotLeaseEndReason.Expired, now);
 
-			leases[key] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, ++serial, NextGeneration());
+			leases[key] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken());
 			return previous;
 		}
 
-		/// <summary>The negotiated handoff: re-key the lease to a new owner whoever held it (or was free). Returns the NEW generation.</summary>
-		public int Transfer(TKey key, string newOwner, BotLeasePurpose purpose, int now, int durationTicks)
+		/// <summary>LEGACY handoff: re-key the lease to a new owner whoever held it (or was free). Returns the NEW token (0 = exhausted, nothing changed).</summary>
+		public long Transfer(TKey key, string newOwner, BotLeasePurpose purpose, int now, int durationTicks)
 		{
+			if (TokensExhausted)
+				return 0;
+
 			if (leases.TryGetValue(key, out var l))
 				Notify(key, l, Active(l, now) ? BotLeaseEndReason.Transferred : BotLeaseEndReason.Expired, now);
 
-			var generation = NextGeneration();
-			leases[key] = new BotLease(newOwner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, ++serial, generation);
-			return generation;
+			var token = NextToken();
+			leases[key] = new BotLease(newOwner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, token);
+			return token;
 		}
 
 		/// <summary>
-		/// Order admission (UBA-CORE-01, UA-02/05/06): may `owner` send an order for this key under `generation`? Pure read.
-		/// True when generations are not enforced, the key is free or its lease expired, or the caller carries no token (0, the
-		/// type-scoped gate still decides). Otherwise the lease owner must be the same module type and the generation must
+		/// TOKEN-REQUIRED handoff (R_LEASE_MERGE_01 #1), atomic: the lease moves to `newOwner` only while the CURRENT active lease is
+		/// `expectedOwner`'s and, with tokens enforced, `expectedToken` is its current token (0 never matches). A free or expired
+		/// key is refused: a transfer hands a lease over, it does not create one. Returns the NEW token, or 0 when refused.
+		/// </summary>
+		public long Transfer(TKey key, string expectedOwner, long expectedToken, string newOwner, BotLeasePurpose purpose, int now, int durationTicks)
+		{
+			if (!leases.TryGetValue(key, out var l) || !Active(l, now) || l.Owner != expectedOwner)
+				return 0;
+
+			if (EnforceGenerations && l.Token != expectedToken)
+				return 0;
+
+			return Transfer(key, newOwner, purpose, now, durationTicks);
+		}
+
+		/// <summary>
+		/// Order admission (UBA-CORE-01, UA-02/05/06): may `owner` send an order for this key under `token`? Pure read.
+		/// True when tokens are not enforced, the key is free or its lease expired, or the caller carries no token (0, the
+		/// type-scoped gate still decides). Otherwise the lease owner must be the same module type and the token must
 		/// be the lease's: a delayed order of the old owner after a handoff is refused before it is sent.
 		/// </summary>
-		public bool Admits(TKey key, string owner, int generation, int now)
+		public bool Admits(TKey key, string owner, long token, int now)
 		{
-			if (!EnforceGenerations || generation == 0)
+			if (!EnforceGenerations || token == 0)
 				return true;
 
 			if (!leases.TryGetValue(key, out var l) || !Active(l, now))
 				return true;
 
-			return BotIssuer.TypeOf(l.Owner) == BotIssuer.TypeOf(owner) && l.Generation == generation;
+			return BotIssuer.TypeOf(l.Owner) == BotIssuer.TypeOf(owner) && l.Token == token;
 		}
 
 		public bool IsClaimedByOther(TKey key, string owner, int now) =>
@@ -235,13 +276,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks) =>
 			((IBotUnitLeases)this).TryClaim(actor, owner, purpose, durationTicks, out _);
 
-		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out int generation)
+		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out long token)
 		{
-			generation = 0;
+			token = 0;
 			if (actor == null || IsGone(actor))
 				return false;
 
-			if (table.TryClaim(actor, owner, purpose, world.WorldTick, durationTicks, out generation))
+			if (table.TryClaim(actor, owner, purpose, world.WorldTick, durationTicks, out token))
 			{
 				Claims++;
 				return true;
@@ -257,40 +298,58 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void IBotUnitLeases.Release(Actor actor, string owner)
 		{
-			if (actor != null)
-				table.Release(actor, owner, 0, world.WorldTick);
+			if (actor == null)
+				return;
+
+			// LEGACY, tokenless: counted so the migration (UBA-LEASE-MIGRATE) can see how many releases still carry no token.
+			LegacyReleases++;
+			table.Release(actor, owner);
 		}
 
-		bool IBotUnitLeases.Release(Actor actor, string owner, int generation)
+		bool IBotUnitLeases.Release(Actor actor, string owner, long token)
 		{
 			if (actor == null)
 				return false;
 
-			if (table.Release(actor, owner, generation, world.WorldTick))
+			if (table.Release(actor, owner, token, world.WorldTick))
 				return true;
 
-			// A refused release for a stale token is counted; a plain "nothing to release" is not.
-			if (table.EnforceGenerations && generation != 0 && table.LeaseOf(actor, world.WorldTick) is BotLease held &&
-				held.Owner == owner && held.Generation != generation)
+			// A refused release for a stale or missing token is counted; a plain "nothing to release" is not.
+			if (table.EnforceGenerations && table.LeaseOf(actor, world.WorldTick) is BotLease held && held.Owner == owner && held.Token != token)
 				StaleRefused++;
 
 			return false;
 		}
 
-		bool IBotUnitLeases.Admits(Actor actor, string owner, int generation)
+		bool IBotUnitLeases.Admits(Actor actor, string owner, long token)
 		{
-			if (actor == null || table.Admits(actor, owner, generation, world.WorldTick))
+			if (actor == null || table.Admits(actor, owner, token, world.WorldTick))
 				return true;
 
 			StaleRefused++;
 			return false;
 		}
 
-		int IBotUnitLeases.TransferLease(Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks) =>
+		long IBotUnitLeases.TransferLease(Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks) =>
 			actor == null || IsGone(actor) ? 0 : table.Transfer(actor, newOwner, purpose, world.WorldTick, durationTicks);
 
-		/// <summary>UBA-CORE-01: releases and orders refused for a stale generation (always 0 while LeaseGenerationTokens is off).</summary>
+		long IBotUnitLeases.TransferLease(Actor actor, string expectedOwner, long expectedToken, string newOwner, BotLeasePurpose purpose, int durationTicks)
+		{
+			if (actor == null || IsGone(actor))
+				return 0;
+
+			var token = table.Transfer(actor, expectedOwner, expectedToken, newOwner, purpose, world.WorldTick, durationTicks);
+			if (token == 0)
+				StaleRefused++;
+
+			return token;
+		}
+
+		/// <summary>UBA-CORE-01: token-required releases, transfers and orders refused for a stale or missing token (always 0 while LeaseGenerationTokens is off, except a transfer whose expected owner no longer holds the lease).</summary>
 		public int StaleRefused { get; private set; }
+
+		/// <summary>UBA-CORE-01b: releases that still carry no token (the legacy path; about 35 call sites until UBA-LEASE-MIGRATE).</summary>
+		public int LegacyReleases { get; private set; }
 
 		/// <summary>UBA-CORE-01 / UA-26: one record per lease that ends, for the decision log and the squad book. Observation only; subscribe with +=.</summary>
 		public event Action<BotLeaseEnd<Actor>> LeaseEnded

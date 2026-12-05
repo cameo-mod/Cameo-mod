@@ -139,4 +139,62 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				lastIssuer.Remove(k);
 		}
 	}
+
+	/// <summary>How one queued order left the gate (UBA-CORE-01b).</summary>
+	public enum BotDispatchResult
+	{
+		/// <summary>The order died at the gate (every judged member refused). Final; counted and logged, no lease changed.</summary>
+		Refused,
+
+		/// <summary>The action budget stopped it. It goes back to the queue and NOTHING was changed: no lease, no counter, no log.</summary>
+		Deferred,
+
+		/// <summary>It was dispatched to the world.</summary>
+		Issued,
+	}
+
+	/// <summary>
+	/// UBA-CORE-01b (USER handoff section 8): the one order of operations for a queued order, world-free so a test can watch
+	/// every step. evaluate WITHOUT mutating, check the action budget, revalidate the exact holder and token, commit the lease
+	/// change, dispatch, record. Ownership therefore never changes for an order that is only deferred, and no counter moves twice
+	/// when the order is evaluated again on the next tick.
+	/// </summary>
+	public static class BotOrderDispatch
+	{
+		public static BotDispatchResult Run<TPlan>(
+			System.Func<TPlan> evaluate,
+			System.Func<TPlan, bool> dies,
+			System.Func<TPlan, bool> holdersUnchanged,
+			System.Func<bool> tryBudget,
+			System.Action<TPlan> commitLeases,
+			System.Action<TPlan> dispatch,
+			System.Action<TPlan> record)
+		{
+			var plan = evaluate();
+			if (dies(plan))
+			{
+				record(plan); // a refusal is final: it is counted, it changed no lease
+				return BotDispatchResult.Refused;
+			}
+
+			if (!tryBudget())
+				return BotDispatchResult.Deferred;
+
+			if (!holdersUnchanged(plan))
+			{
+				// A holder or token moved between the judgement and now: judge again against the leases as they are.
+				plan = evaluate();
+				if (dies(plan))
+				{
+					record(plan);
+					return BotDispatchResult.Refused;
+				}
+			}
+
+			commitLeases(plan);
+			dispatch(plan);
+			record(plan);
+			return BotDispatchResult.Issued;
+		}
+	}
 }

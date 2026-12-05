@@ -107,7 +107,7 @@ namespace OpenRA.Mods.Cameo.Test
 			t.TryClaim(4, Squad, BotLeasePurpose.Squad, 10, 0, out var a4);
 			t.Transfer(4, Protection, BotLeasePurpose.Mission, 15, 0); // the squad's token for 4 is stale now
 
-			var group = new Dictionary<int, int> { [1] = a1, [2] = a1, [3] = 0, [4] = a4 };
+			var group = new Dictionary<int, long> { [1] = a1, [2] = a1, [3] = 0, [4] = a4 };
 			var sent = group.Where(m => t.Admits(m.Key, Squad, m.Value, 20)).Select(m => m.Key).OrderBy(k => k).ToArray();
 
 			Assert.That(sent, Is.EqualTo(new[] { 1, 3 }), "1 is ours and current, 3 is free; 2 is another module's, 4's token is stale");

@@ -376,29 +376,44 @@ namespace OpenRA.Mods.Cameo.Traits
 #endif
 		}
 
+		/// <summary>One judged member of an order: its holder and token as read when the order was evaluated (UBA-CORE-01b).</summary>
+		sealed record GateMember(Actor Unit, Order Order, string Holder, long HolderToken, BotModules.BotOrderVerdict Verdict);
+
+		/// <summary>The result of evaluating an order against the leases, with NOTHING changed yet: the order to issue (null = it dies at the gate) and every judged member.</summary>
+		sealed record GatePlan(string Issuer, bool Emergency, Order Gated, List<GateMember> Members);
+
+		/// <summary>
+		/// UBA-CORE-01b (USER handoff section 8): the order gate runs in this order, and a deferred order changes NOTHING.
+		/// evaluate without mutating, check the action budget, revalidate the exact holder and token, commit the lease change,
+		/// dispatch, record (counters, decision-log lease_conflict, crossed-order note). Judges every unit order at ISSUE time (AR-8).
+		/// </summary>
+		BotModules.BotDispatchResult GateAndDispatch((Order Order, string Issuer, bool Emergency) item) => BotModules.BotOrderDispatch.Run(
+			() => GateEvaluate(item.Issuer, item.Emergency, item.Order),
+			plan => plan.Gated == null,
+			GateHoldersUnchanged,
+			() => actionBudget == null || actionBudget.TryConsumeActions(),
+			GateCommitLeases,
+			plan => world.IssueOrder(plan.Gated),
+			GateRecord);
+
 		/// <summary>
 		/// DESIGN §19.6: a unit order from a module that does not hold the unit's lease is refused when the registry
 		/// enforces, counted when it only watches; an emergency (an attack response from a listed module) takes the unit
 		/// over. Units without a lease, orders on buildings and bots without a registry (`classic`) pass untouched.
 		/// A grouped order (a null Subject with a GroupedActors array) resolves per member, so every member is judged
-		/// on its own lease — refused members are stripped and the order is rebuilt over the survivors (AR-1, see
-		/// <see cref="BotModules.BotOrderGroup"/>). Returns the order to enqueue, or null when it dies at the gate.
-		///
-		/// Runs at ISSUE time (AR-8): a deferred order is judged against the leases that hold when it would act,
-		/// not the ones that held when it was queued — a claim released in between no longer kills it, and one
-		/// taken in between no longer slips it through. `issuer`/`emergency` are the emission context captured
-		/// at queue time; they say who emitted the order, which world state cannot tell.
+		/// on its own lease: refused members are stripped and the order is rebuilt over the survivors (AR-1). PURE: it reads
+		/// leases and writes nothing, so an order the budget defers can be evaluated again next tick without a trace.
 		/// </summary>
-		Order GateOrder(string issuer, bool emergency, Order order)
+		GatePlan GateEvaluate(string issuer, bool emergency, Order order)
 		{
 			BotModules.BotUnitLeaseRegistry registry = null;
 			var registryResolved = false;
+			var members = new List<GateMember>();
 
-			// Judges one member on its own lease. The registry lookup runs once per order and only when a
-			// judgeable member exists — dead, foreign-owned and non-moving members pass through unjudged
-			// (BotOrderGroup.UnitInScope), exactly as single orders always have. Resolved at use time, never
-			// cached across calls: the registry is conditional (AR-6 lesson).
-			bool Passes(Actor unit, Order order)
+			// Judges one member on its own lease. The registry lookup runs once per order and only when a judgeable member
+			// exists (dead, foreign-owned and non-moving members pass through unjudged, BotOrderGroup.UnitInScope). Resolved at
+			// use time, never cached across calls: the registry is conditional (AR-6 lesson).
+			bool Passes(Actor unit, Order o)
 			{
 				if (!BotModules.BotOrderGroup.UnitInScope(unit, player))
 					return true;
@@ -409,18 +424,108 @@ namespace OpenRA.Mods.Cameo.Traits
 					registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
 				}
 
-				return PassesMember(unit, order, issuer, emergency, registry);
+				if (registry == null)
+					return true;
+
+				if (o.Subject == unit && o.GroupedActors == null
+					&& IsTransportSelfUnload(issuer, o.OrderString, unit.Info.HasTraitInfo<CargoInfo>()))
+					return true;
+
+				var lease = ((IBotUnitLeases)registry).LeaseOf(unit);
+				var ri = registry.Info;
+				var verdict = BotModules.BotOrderGate<Actor>.Decide(issuer, lease?.Owner, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
+				members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, verdict));
+				return verdict != BotModules.BotOrderVerdict.Refuse;
 			}
 
+			Order gated;
 			var group = order.GroupedActors;
 			if (group == null)
-				return Passes(order.Subject, order) ? order : null;
+				gated = Passes(order.Subject, order) ? order : null;
+			else
+			{
+				var (survivors, filtered) = BotModules.BotOrderGroup.Filter(group, unit => Passes(unit, order));
+				gated = !filtered ? order : survivors.Length == 0 ? null : BotModules.BotOrderGroup.RebuildWithMembers(order, survivors);
+			}
 
-			var (members, filtered) = BotModules.BotOrderGroup.Filter(group, unit => Passes(unit, order));
-			if (!filtered)
-				return order;
+			return new GatePlan(issuer, emergency, gated, members);
+		}
 
-			return members.Length == 0 ? null : BotModules.BotOrderGroup.RebuildWithMembers(order, members);
+		/// <summary>Revalidation after the budget check: every judged unit is still held by the exact holder and token it was judged against.</summary>
+		bool GateHoldersUnchanged(GatePlan plan)
+		{
+			if (plan.Members.Count == 0)
+				return true;
+
+			var leases = BotUnitLeases.Of(player);
+			foreach (var m in plan.Members)
+			{
+				var lease = leases?.LeaseOf(m.Unit);
+				if (lease?.Owner != m.Holder || (lease?.Token ?? 0) != m.HolderToken)
+					return false;
+			}
+
+			return true;
+		}
+
+		/// <summary>COMMIT: the only lease change of the gate: an emergency order takes the unit over. Runs after the budget said yes and the holders were revalidated.</summary>
+		void GateCommitLeases(GatePlan plan)
+		{
+			if (plan.Members.Count == 0)
+				return;
+
+			var registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
+			if (registry == null)
+				return;
+
+			var leases = (IBotUnitLeases)registry;
+			foreach (var m in plan.Members)
+				if (m.Verdict == BotModules.BotOrderVerdict.Preempt)
+					leases.Preempt(m.Unit, BotIssuer.TypeOf(plan.Issuer), BotLeasePurpose.Emergency, registry.Info.EmergencyLeaseTicks);
+		}
+
+		/// <summary>RECORD: counters, the decision-log anomaly and the crossed-order note, once, for an order that was issued or died at the gate (never for a deferred one).</summary>
+		void GateRecord(GatePlan plan)
+		{
+			if (plan.Members.Count == 0)
+				return;
+
+			var registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
+			if (registry == null)
+				return;
+
+			var ri = registry.Info;
+			foreach (var m in plan.Members)
+			{
+				var (verdict, first) = gate.Judge(plan.Issuer, m.Holder, ri.EnforceAtOrderGate, plan.Emergency, ri.EmergencyModules);
+				if (m.Holder == null && leaseConflicts.Tracked > 0)
+					leaseConflicts.Forget((long)m.Unit.ActorID); // the lease ended: its conflict tally ends with it
+				if (verdict != BotModules.BotOrderVerdict.Allow)
+					RecordLeaseConflict(verdict, plan.Issuer, m.Holder, m.HolderToken, m.Unit, m.Order);
+				if (first)
+				{
+#if CAMEO_DEV_LOGGING
+					Log.Write("debug", $"AI {player.InternalName}: ORDERGATE {verdict.ToString().ToUpperInvariant()} {plan.Issuer ?? "?"} ordered {m.Unit.Info.Name} {m.Unit.ActorID} ({m.Order.OrderString}) held by {m.Holder} (tick {world.WorldTick}; first of this pair)");
+#endif
+				}
+
+				if (verdict == BotModules.BotOrderVerdict.Refuse)
+					continue;
+
+				var earlier = gate.NoteIssued(m.Unit, plan.Issuer, world.WorldTick, ri.CrossedOrderWindowTicks, m.Holder);
+				if (earlier != null && gate.CrossedPairs[(earlier, plan.Issuer)] == 1)
+				{
+#if CAMEO_DEV_LOGGING
+					Log.Write("debug", $"AI {player.InternalName}: ORDERGATE CROSSED {earlier} then {plan.Issuer} ordered {m.Unit.Info.Name} {m.Unit.ActorID} within {ri.CrossedOrderWindowTicks} ticks (tick {world.WorldTick}; first of this pair)");
+#endif
+				}
+			}
+
+			if (world.WorldTick - gatePruneTick > 500)
+			{
+				gatePruneTick = world.WorldTick;
+				gate.Prune(a => a.IsDead || !a.IsInWorld);
+			}
 		}
 
 		// BOT-DECISION-LOG-01: anomaly lease_conflict, one record per Conflict, Refuse or Preempt verdict at the order gate.
@@ -462,54 +567,6 @@ namespace OpenRA.Mods.Cameo.Traits
 		// other modules' orders still require the normal lease verdict.
 		internal static bool IsTransportSelfUnload(string issuer, string order, bool hasCargo) =>
 			hasCargo && order == "Unload" && BotIssuer.TypeOf(issuer) == "ExternalBotOrdersManager";
-
-		bool PassesMember(Actor unit, Order order, string issuer, bool emergency, BotModules.BotUnitLeaseRegistry registry)
-		{
-			if (registry == null)
-				return true;
-
-			if (order.Subject == unit && order.GroupedActors == null
-				&& IsTransportSelfUnload(issuer, order.OrderString, unit.Info.HasTraitInfo<CargoInfo>()))
-				return true;
-
-			var leases = (IBotUnitLeases)registry;
-			var lease = leases.LeaseOf(unit);
-			var holder = lease?.Owner;
-			if (holder == null && leaseConflicts.Tracked > 0)
-				leaseConflicts.Forget((long)unit.ActorID); // the lease ended: its conflict tally ends with it
-			var ri = registry.Info;
-			var (verdict, first) = gate.Judge(issuer, holder, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
-			if (verdict != BotModules.BotOrderVerdict.Allow)
-				RecordLeaseConflict(verdict, issuer, holder, lease?.Serial ?? 0, unit, order);
-			if (first)
-			{
-#if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI {player.InternalName}: ORDERGATE {verdict.ToString().ToUpperInvariant()} {issuer ?? "?"} ordered {unit.Info.Name} {unit.ActorID} ({order.OrderString}) held by {holder} (tick {world.WorldTick}; first of this pair)");
-#endif
-			}
-
-			if (verdict == BotModules.BotOrderVerdict.Refuse)
-				return false;
-
-			if (verdict == BotModules.BotOrderVerdict.Preempt)
-				leases.Preempt(unit, BotIssuer.TypeOf(issuer), BotLeasePurpose.Emergency, ri.EmergencyLeaseTicks);
-
-			var earlier = gate.NoteIssued(unit, issuer, world.WorldTick, ri.CrossedOrderWindowTicks, holder);
-			if (earlier != null && gate.CrossedPairs[(earlier, issuer)] == 1)
-			{
-#if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI {player.InternalName}: ORDERGATE CROSSED {earlier} then {issuer} ordered {unit.Info.Name} {unit.ActorID} within {ri.CrossedOrderWindowTicks} ticks (tick {world.WorldTick}; first of this pair)");
-#endif
-			}
-
-			if (world.WorldTick - gatePruneTick > 500)
-			{
-				gatePruneTick = world.WorldTick;
-				gate.Prune(a => a.IsDead || !a.IsInWorld);
-			}
-
-			return true;
-		}
 
 		void ITick.Tick(Actor self)
 		{
@@ -580,25 +637,23 @@ namespace OpenRA.Mods.Cameo.Traits
 				orders.RemoveFirst();
 
 				// AR-8: the gate runs here, when the order would act — a refused order costs no action.
-				var gated = GateOrder(item.Issuer, item.Emergency, item.Order);
-				if (gated == null)
+				// UBA-CORE-01b: evaluate (pure) -> budget -> revalidate -> commit lease change -> dispatch -> record.
+				switch (GateAndDispatch(item))
 				{
-					// Tracked orders are never grouped, so a null gate result means the
-					// exact registered instance died here — terminal RefusedLocally.
-					NotifyDisposition(true, item.Order, BotOrderOutcome.RefusedLocally);
-					continue;
-				}
+					case BotModules.BotDispatchResult.Refused:
+						// Tracked orders are never grouped, so a null gate result means the
+						// exact registered instance died here — terminal RefusedLocally.
+						NotifyDisposition(true, item.Order, BotOrderOutcome.RefusedLocally);
+						continue;
 
-				if (actionBudget != null && !actionBudget.TryConsumeActions())
-				{
-					// The budget, not the gate, stopped it: it goes back to the front for next tick
-					// instead of vanishing the way a dequeued-then-abandoned order used to.
-					orders.AddFirst(item);
-					NotifyDisposition(false, item.Order, BotOrderOutcome.Deferred);
-					break;
+					case BotModules.BotDispatchResult.Deferred:
+						// The budget, not the gate, stopped it: it goes back to the front for next tick
+						// instead of vanishing the way a dequeued-then-abandoned order used to. Nothing was
+						// changed: no lease, no counter, no log line (a deferred order leaves no trace).
+						orders.AddFirst(item);
+						NotifyDisposition(false, item.Order, BotOrderOutcome.Deferred);
+						return;
 				}
-
-				world.IssueOrder(gated);
 
 				// Routing released it — terminal for tracking. NOT engine acceptance,
 				// queue insertion or production completion (Sol 0CB8EF18 §1).
