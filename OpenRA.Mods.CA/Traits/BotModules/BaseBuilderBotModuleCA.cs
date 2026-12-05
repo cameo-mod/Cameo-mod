@@ -1581,12 +1581,16 @@ namespace OpenRA.Mods.CA.Traits
 		// CONSOLIDATE-03 P4: the power of the plants in production (the part of ExcessPower added by the queue loop), read by PowerArbiter.Effective when the rows are armed.
 		public int InFlightPower { get; private set; }
 
+		// BOT-DECISION-LOG-01 WP2: the crawl as a decision-log source. Observation only; every hook returns at once while the sink is off.
+		public CrawlDecisionLog CrawlLog { get; }
+
 		public BaseBuilderBotModuleCA(Actor self, BaseBuilderBotModuleCAInfo info)
 			: base(info)
 		{
 			world = self.World;
 			player = self.Owner;
-			builders = new BaseBuilderQueueManagerCA[info.BuildingQueues.Count + info.DefenseQueues.Count];
+			CrawlLog = new CrawlDecisionLog(this, world, player, world.WorldActor.TraitOrDefault<CameoLogHub>());
+			builders =new BaseBuilderQueueManagerCA[info.BuildingQueues.Count + info.DefenseQueues.Count];
 			RefineryBuildings = new ActorIndex.OwnerAndNamesAndTrait<RefineryInfo>(world, info.RefineryTypes, player);
 			powerBuildings = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(world, info.PowerTypes, player);
 			ConstructionYardBuildings = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(world, info.ConstructionYardTypes, player);
