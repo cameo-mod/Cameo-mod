@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
@@ -34,6 +35,9 @@ namespace OpenRA.Mods.CA.Traits
 	}
 
 	public sealed class CameoLogHub
+#if CAMEO_DEV_LOGGING
+		: ITick
+#endif
 	{
 		public ICameoLogSink Sink { get; private set; } = NullCameoLogSink.Instance;
 #if CAMEO_DEV_LOGGING
@@ -48,6 +52,73 @@ namespace OpenRA.Mods.CA.Traits
 				throw new InvalidOperationException("A development log sink is already installed.");
 
 			Sink = sink;
+		}
+
+		/// <summary>BOT-DECISION-LOG-01: the decision sink, separate from the mission/engagement sink. Null in release.</summary>
+		public IBotDecisionSink Decisions { get; private set; } = NullBotDecisionSink.Instance;
+
+#if CAMEO_DEV_LOGGING
+		// DEV only. Sources registered before the sink is resolved (at WorldLoaded) are held until then: the install replays them and
+		// clears the list, and the first tick drops them when no install came. Release builds compile this out and retain nothing.
+		readonly List<IBotDecisionSource> decisionSources = new();
+		bool decisionSinkResolved;
+#endif
+
+		public void InstallDecisions(IBotDecisionSink sink)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			if (Decisions != NullBotDecisionSink.Instance)
+				throw new InvalidOperationException("A bot decision log sink is already installed.");
+
+			Decisions = sink;
+#if CAMEO_DEV_LOGGING
+			decisionSinkResolved = true;
+			foreach (var source in decisionSources)
+				sink.Register(source);
+			decisionSources.Clear();
+#endif
+		}
+
+		/// <summary>
+		/// Called when no decision sink is installed (the DEV switch is off). Drops the queued sources so the hub holds no module
+		/// references; later registrations are then no-ops. Empty in release, where nothing is queued.
+		/// </summary>
+		public void ReleaseDecisionSources()
+		{
+#if CAMEO_DEV_LOGGING
+			decisionSinkResolved = true;
+			decisionSources.Clear();
+#endif
+		}
+
+#if CAMEO_DEV_LOGGING
+		/// <summary>
+		/// The first tick runs after every WorldLoaded handler. If no install came by then, release the queue (the release path has no installer).
+		/// </summary>
+		void ITick.Tick(Actor self)
+		{
+			if (!decisionSinkResolved)
+				ReleaseDecisionSources();
+		}
+#endif
+
+		/// <summary>
+		/// Registers a module with the decision sink. Modules are created before the sink is resolved (at WorldLoaded), so in DEV an
+		/// unresolved registration is queued for <see cref="InstallDecisions"/>. After an install it goes straight to the sink, which
+		/// writes its switches at once. With the null sink (every release build) it is a no-op and nothing is retained.
+		/// </summary>
+		public void RegisterDecisionSource(IBotDecisionSource source)
+		{
+			ArgumentNullException.ThrowIfNull(source);
+			if (Decisions != NullBotDecisionSink.Instance)
+			{
+				Decisions.Register(source);
+				return;
+			}
+#if CAMEO_DEV_LOGGING
+			if (!decisionSinkResolved)
+				decisionSources.Add(source);
+#endif
 		}
 	}
 }

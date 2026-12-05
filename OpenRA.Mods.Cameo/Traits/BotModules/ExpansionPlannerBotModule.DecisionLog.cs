@@ -1,0 +1,156 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License,
+ * either version 3 of the License, or (at your option) any later version.
+ * For more information, see COPYING.
+ */
+#endregion
+
+using System;
+using OpenRA.Mods.CA.Traits;
+
+namespace OpenRA.Mods.Cameo.Traits.BotModules
+{
+	// BOT-DECISION-LOG-01 WP3: MCV expansion and refinery decision log. Observation only: every method here reads state
+	// and writes a line through the sink, and only when the sink is enabled. Nothing here affects orders or sync.
+	public partial class ExpansionPlannerBotModule
+	{
+		CameoLogHub decisionHub;
+		bool? decisionLoggedRefineryWant;
+		int decisionSeat = -2; // resolved on first use: the player's index in world.Players, the index the header seat record writes
+
+		public string ModuleId => "mcv_expansion";
+
+		// Every record carries the seat, so a multi-bot game can be split per bot.
+		int Seat
+		{
+			get
+			{
+				if (decisionSeat == -2)
+					decisionSeat = Array.IndexOf(world.Players, player);
+
+				return decisionSeat;
+			}
+		}
+
+		public void DescribeSwitches(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			WriteSwitch(sink, tick, "DriveMcvSite", Info.DriveMcvSite);
+			WriteSwitch(sink, tick, "DriveMcvRequests", Info.DriveMcvRequests);
+			WriteSwitch(sink, tick, "McvDeployFailPark", Info.McvDeployFailPark);
+			WriteSwitch(sink, tick, "McvLeaseStallRelease", Info.McvLeaseStallRelease);
+		}
+
+		public void DescribeState(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("seat", Seat)
+				.Int("active_mcv_reservations", ActiveMcvReservationCenters().Length)
+				.Str("wanted_prerequisite", wantedMcvPrerequisite)
+				.Bool("deploy_fail_park_on", McvDeployFailParkOn)
+				.Bool("lease_stall_on", McvLeaseStallOn)
+				.Int("anchors", anchors.Count)
+				.Bool("refinery_wanted", wantsRefinery));
+		}
+
+		// Called on every MCV site candidate that passes the safe-route check, before its handout is tracked.
+		void RecordMcvSiteCandidate(Actor mcv, FieldScore s, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "site_candidate_route_ok")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("field", s.Index)
+				.Int("value", s.Value)
+				.Int("cx", s.Center.X)
+				.Int("cy", s.Center.Y));
+		}
+
+		// Called when the MCV safety guard aborts a trip (MS-3), before the abort cooldown starts.
+		void RecordMcvSafetyAbort(Actor mcv, int field, int threat, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "safety_abort")
+				.Str("reason", "zone_or_threat")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("field", field)
+				.Int("threat", threat)
+				.Int("cx", mcv.Location.X)
+				.Int("cy", mcv.Location.Y));
+		}
+
+		// Called when a field is rejected for having no deployable cell for the MCV (BZ annulus check), once per field.
+		void RecordFieldRejected(Actor mcv, FieldScore f, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "field_rejected")
+				.Str("reason", "no_deployable_cell")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("field", f.Index)
+				.Int("cx", f.Center.X)
+				.Int("cy", f.Center.Y));
+		}
+
+		// Called when a refinery claim is parked because refineries were built without claiming the field (EX-2).
+		void RecordClaimParked(FieldScore want, int attempts, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "claim_parked")
+				.Str("reason", "refinery_built_without_claim")
+				.Int("field", want.Index)
+				.Int("attempts", attempts)
+				.Int("cx", want.Center.X)
+				.Int("cy", want.Center.Y));
+		}
+
+		// Called from the anchor law sweep; records only the changes of the refinery want, not every sweep.
+		void RecordRefineryWant(int claimable, int queued, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			if (decisionLoggedRefineryWant == wantsRefinery)
+				return;
+
+			decisionLoggedRefineryWant = wantsRefinery;
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "refinery_want")
+				.Str("reason", wantsRefinery ? "claimable_above_queued" : "no_claimable_above_queued")
+				.Bool("wanted", wantsRefinery)
+				.Int("claimable", claimable)
+				.Int("queued", queued));
+		}
+
+		void WriteSwitch(IBotDecisionSink sink, int tick, string name, bool value)
+		{
+			sink.Commit(BotDecisionLine.Begin("switch", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("name", name)
+				.Str("value", value ? "on" : "off"));
+		}
+	}
+}

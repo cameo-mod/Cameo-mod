@@ -17,7 +17,11 @@ namespace OpenRA.Mods.CA.Traits
 	public enum BotLeasePurpose { Squad, Scout, Beacon, Capture, Engineer, Crate, McvExpansion, Mission, Emergency, Repair, Garrison, Harvest }
 
 	/// <summary>One module's claim on one unit. `ExpiresTick` is the failsafe: a holder that stops renewing loses it.</summary>
-	public readonly record struct BotLease(string Owner, BotLeasePurpose Purpose, int AcquiredTick, int ExpiresTick);
+	/// <summary>
+	/// `Serial` is the lease's identity: the table hands out a new one for every new claim (a reclaim in the same tick included) and keeps
+	/// it through a same-owner renewal. Consumers that must tell two leases apart compare serials, never the tick.
+	/// </summary>
+	public readonly record struct BotLease(string Owner, BotLeasePurpose Purpose, int AcquiredTick, int ExpiresTick, long Serial = 0);
 
 	/// <summary>
 	/// LC1: the common unit-claim contract (docs/design/AI_REVIEW_FRANSOTTO_2026-09-30.md, review P0 — "Actor.IsIdle is

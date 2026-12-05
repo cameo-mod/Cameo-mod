@@ -409,6 +409,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!McvSafePolicyCA.ShouldAbort(mcv.Location, tripZones, now, abortMargin, threat, threatCells))
 					continue;
 
+				RecordMcvSafetyAbort(mcv, track.Field, threat, now);
 				track.AbortCooldown.Start(now, policy.McvSafeParam(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvAbortCooldownTicks)));
 				if (!McvSafeAbortHome(bot, policy, zones, now, mcv))
 					bot.QueueOrder(new Order("Stop", mcv, false));

@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Mods.CA;
@@ -116,10 +117,17 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Maximum candidate destinations probed (pathfind + threat check) per re-routed harvester per scan.")]
 		public readonly int LogisticsRouteProbeMax = 4;
 
+		[Desc("UBA-HARV-01 (switch HarvesterSingleOwner): every harvester order (Harvest, ForceDock, retreat) claims the unit's",
+			"Harvest lease first and is skipped when another module holds it. Off = the orders are issued as before.")]
+		public readonly bool HarvesterSingleOwner = false;
+
+		[Desc("UBA-HARV-01: ticks a Harvest lease lasts without renewal; a harvester is re-claimed on each order.")]
+		public readonly int HarvestLeaseTicks = 750;
+
 		public override object Create(ActorInitializer init) { return new HarvesterBotModuleCA(init.Self, this); }
 	}
 
-	public class HarvesterBotModuleCA : ConditionalTrait<HarvesterBotModuleCAInfo>, IBotTick, INotifyActorDisposing, IWorldLoaded, IBotRespondToAttack, IBotUnitLeaseLost
+	public class HarvesterBotModuleCA : ConditionalTrait<HarvesterBotModuleCAInfo>, IBotTick, INotifyActorDisposing, IWorldLoaded, IBotRespondToAttack, IBotUnitLeaseLost, IBotDecisionSource
 	{
 		class HarvesterTraitWrapper
 		{
@@ -148,6 +156,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly ActorIndex.OwnerAndNamesAndTrait<BuildingInfo> refineries;
 		readonly ActorIndex.OwnerAndNamesAndTrait<HarvesterInfo> harvestersIndex;
 		readonly Dictionary<CPos, string> resourceTypesByCell = [];
+		readonly CameoLogHub decisionHub; // BOT-DECISION-LOG-01: observation only; null sink in release.
 
 		IResourceLayer resourceLayer;
 		ResourceClaimLayer claimLayer;
@@ -182,6 +191,8 @@ namespace OpenRA.Mods.CA.Traits
 			unitCannotBeOrdered = a => a.Owner != self.Owner || a.IsDead || !a.IsInWorld || a.Info.HasTraitInfo<BaseSpawnerSlaveInfo>();
 			refineries = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(world, info.RefineryTypes, player);
 			harvestersIndex = new ActorIndex.OwnerAndNamesAndTrait<HarvesterInfo>(world, info.HarvesterTypes, player);
+			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
+			decisionHub?.RegisterDecisionSource(this);
 		}
 
 		protected override void Created(Actor self)
@@ -326,6 +337,96 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
+		public string ModuleId => "harvester";
+
+		// Every record carries the seat: the player's index in world.Players, the index the header seat record writes.
+		int Seat => Array.IndexOf(world.Players, player);
+
+		public void DescribeSwitches(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			WriteSwitch(sink, tick, "UseHarvesterLogistics", Info.UseHarvesterLogistics ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvestersPerRefinery", Info.HarvestersPerRefinery.ToString(CultureInfo.InvariantCulture));
+			WriteSwitch(sink, tick, "MaxHarvesters", Info.MaxHarvesters.ToString(CultureInfo.InvariantCulture));
+			WriteSwitch(sink, tick, "AdditionalHarvesters", Info.AdditionalHarvesters.ToString(CultureInfo.InvariantCulture));
+		}
+
+		public void DescribeState(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("seat", Seat)
+				.Int("tracked_harvesters", harvesters.Count)
+				.Int("harvester_limit", harvesterLimit)
+				.Int("value_limit", harvesterValueLimit)
+				.Int("logistics_shortfall", logisticsShortfall)
+				.Bool("logistics_scanned", logisticsScanned));
+		}
+
+		// BOT-DECISION-LOG-01: the last state verdict logged (cap hold or skipped request). A repeat of it is not logged again;
+		// a harvester request resets it, so the next hold is logged as a change.
+		string lastHarvesterVerdict;
+		AblationLatch ablateHarvesterSingleOwner; // UBA-HARV-01 row harvester_single_owner (no provider = switch active)
+
+		void RecordHarvesterChange(string decision, string reason, int live, int limit)
+		{
+			if (lastHarvesterVerdict == decision)
+				return;
+
+			lastHarvesterVerdict = decision;
+			RecordHarvesterDecision(decision, reason, live, limit);
+		}
+
+		// BOT-DECISION-LOG-01: the value-cap verdict of ProduceHarvesters, with the same answer as HarvesterValueCap.MayProduce.
+		bool MayProduceRecorded(int numHarvesters, int limit, int maxHarvesters, int valueLimit, int valueNow, int nextCost)
+		{
+			if (HarvesterValueCap.MayProduce(numHarvesters, limit, maxHarvesters, valueLimit, valueNow, nextCost))
+				return true;
+
+			RecordHarvesterChange("harvester_cap_hold", "limit_or_value_cap", numHarvesters, limit);
+			return false;
+		}
+
+		// BOT-DECISION-LOG-01: whether the harvester request goes out now (the old unit-builder check), recorded either way.
+		bool RequestNeeded(IBotRequestUnitProduction unitBuilder, IBot bot, string item, int numHarvesters, int limit)
+		{
+			if (unitBuilder.RequestedProductionCount(bot, item) == 0)
+			{
+				lastHarvesterVerdict = null;
+				RecordHarvesterDecision("harvester_request", "count_below_need", numHarvesters, limit);
+				return true;
+			}
+
+			RecordHarvesterChange("harvester_request_skipped", "already_requested", numHarvesters, limit);
+			return false;
+		}
+
+		void RecordHarvesterDecision(string decision, string reason, int live, int limit)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", decision)
+				.Str("reason", reason)
+				.Int("live", live)
+				.Int("limit", limit)
+				.Int("value_limit", harvesterValueLimit));
+		}
+
+		void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
+		{
+			sink.Commit(BotDecisionLine.Begin("switch", tick, "harvester")
+				.Int("seat", Seat)
+				.Str("name", name)
+				.Str("value", value));
+		}
+
 		protected void ProduceHarvesters(IBot bot)
 		{
 			// Less harvesters than refineries - build a new harvester
@@ -357,7 +458,7 @@ namespace OpenRA.Mods.CA.Traits
 					nextCost = nextInfo?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 				}
 
-				if (!HarvesterValueCap.MayProduce(numHarvesters, limit, maxHarvesters, harvesterValueLimit, valueNow, nextCost))
+				if (!MayProduceRecorded(numHarvesters, limit, maxHarvesters, harvesterValueLimit, valueNow, nextCost))
 					return;
 
 				bool harvCountTooLow;
@@ -391,7 +492,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (harvCountTooLow)
 				{
 					var harvInfo = AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player);
-					if (harvInfo != null && unitBuilder.RequestedProductionCount(bot, harvInfo.Name) == 0)
+					if (harvInfo != null && RequestNeeded(unitBuilder, bot, harvInfo.Name, numHarvesters, limit))
 						unitBuilder.RequestUnitProduction(bot, harvInfo.Name);
 				}
 			}
@@ -515,6 +616,7 @@ namespace OpenRA.Mods.CA.Traits
 							var tcell = nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)));
 							if (mobile.PathFinder.PathMightExistForLocomotorBlockedByImmovable(mobile.Locomotor, harv.Location, tcell))
 							{
+								if (HarvestOrderMayIssue(harv))
 								bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, tcell), false));
 								needHarvs--;
 								harvestersCanAssign--;
@@ -530,7 +632,8 @@ namespace OpenRA.Mods.CA.Traits
 						}
 						else
 						{
-							bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)))), false));
+							if (HarvestOrderMayIssue(harv))
+						bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)))), false));
 							needHarvs--;
 							harvestersCanAssign--;
 							usedHarvs.Add(harv);
@@ -775,7 +878,8 @@ namespace OpenRA.Mods.CA.Traits
 			var newSafeResourcePatch = FindNextResource(h.Actor, h);
 			AIUtils.BotDebug($"AI: Harvester {h.Actor} is idle. Ordering to {newSafeResourcePatch} in search for new resources.");
 			if (newSafeResourcePatch.Type != TargetType.Invalid)
-				bot.QueueOrder(new Order("Harvest", h.Actor, newSafeResourcePatch, false));
+				if (HarvestOrderMayIssue(h.Actor))
+					bot.QueueOrder(new Order("Harvest", h.Actor, newSafeResourcePatch, false));
 			else
 				h.NoResourcesCooldown = Info.ScanIntervalMultiplerWhenNoResources;
 
@@ -866,6 +970,26 @@ namespace OpenRA.Mods.CA.Traits
 				resourceLayer.CellChanged -= ResourceCellChanged;
 		}
 
+		// UBA-HARV-01 (switch HarvesterSingleOwner): every harvester order claims the unit's Harvest lease first and is skipped
+		// when another module holds it. Off (the default) it always passes, so the orders are issued as before.
+		bool HarvestOrderMayIssue(Actor actor)
+		{
+			if (!Info.HarvesterSingleOwner || ablateHarvesterSingleOwner.Off(player, AblationIds.HarvesterSingleOwner))
+				return true;
+
+			if (BotUnitLeases.TryClaim(BotUnitLeases.Of(player), actor, nameof(HarvesterBotModuleCA), BotLeasePurpose.Harvest, Info.HarvestLeaseTicks))
+				return true;
+
+			if (decisionHub?.Decisions.Enabled == true)
+				decisionHub.Decisions.Commit(BotDecisionLine.Begin("anomaly", world.WorldTick, ModuleId)
+					.Int("seat", Seat)
+					.Str("anomaly", "harvest_lease_refused")
+					.Long("actor_id", actor.ActorID)
+					.Str("actor", actor.Info.Name));
+
+			return false;
+		}
+
 		void IBotUnitLeaseLost.LeaseLost(Actor actor, string newOwner, BotLeasePurpose purpose)
 		{
 			// §B4: an emergency pre-empted a unit we re-routed — no re-order this cycle; it re-enters the
@@ -902,7 +1026,8 @@ namespace OpenRA.Mods.CA.Traits
 			var harvester = self.Trait<Harvester>();
 			if (!harvester.IsEmpty)
 			{
-				bot.QueueOrder(new Order("ForceDock", self, Target.FromActor(dock.Value.Actor), false));
+				if (HarvestOrderMayIssue(self))
+					bot.QueueOrder(new Order("ForceDock", self, Target.FromActor(dock.Value.Actor), false));
 				return;
 			}
 
@@ -923,14 +1048,16 @@ namespace OpenRA.Mods.CA.Traits
 			var retreatLoc = mobile.NearestCell(preferredRetreatLoc, IsValidRetreatLoc, 1, 5);
 			var hasRetreat = IsValidRetreatLoc(retreatLoc);
 			if (hasRetreat)
-				bot.QueueOrder(new Order("Move", self, Target.FromCell(world, retreatLoc), false));
+				if (HarvestOrderMayIssue(self))
+					bot.QueueOrder(new Order("Move", self, Target.FromCell(world, retreatLoc), false));
 
 			var wrapper = harvesters.TryGetValue(self, out var existingWrapper)
 				? existingWrapper
 				: new HarvesterTraitWrapper(self);
 			var resourceTarget = FindNextResource(self, wrapper);
 			if (resourceTarget.Type != TargetType.Invalid)
-				bot.QueueOrder(new Order("Harvest", self, resourceTarget, hasRetreat));
+				if (HarvestOrderMayIssue(self))
+					bot.QueueOrder(new Order("Harvest", self, resourceTarget, hasRetreat));
 		}
 	}
 }

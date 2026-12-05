@@ -10,6 +10,7 @@
 #endregion
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using OpenRA.Mods.CA;
 using OpenRA.Mods.CA.Traits;
@@ -56,11 +57,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 	public enum BaseRepairDecision { Ignore, Order, AlreadyRepairing, OrderInFlight, RepairerLimit }
 
-	public class BaseRepairBotModule : ConditionalTrait<BaseRepairBotModuleInfo>, IBotTick, IBotRespondToAttack
+	public class BaseRepairBotModule : ConditionalTrait<BaseRepairBotModuleInfo>, IBotTick, IBotRespondToAttack, IBotDecisionSource
 	{
 		readonly World world;
 		readonly OpenRA.Player player;
 		readonly Dictionary<Actor, int> pendingSince = [];
+		readonly CameoLogHub decisionHub; // BOT-DECISION-LOG-01: observation only; null sink in release.
 		PlayerResources resources;
 		AblationLatch ablateRepairCash; // ARMY-FIRST-02 row af2_repair_cash (DEV provider only; release = on)
 		BotPeriod sweep; // STAGGER-06 TIMER A: E019 F1 K=RepairAllInterval x0=K
@@ -74,12 +76,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// ARMY-FIRST-02: repairs switched off below the cash floor, and new repairs not started because of it.
 		public int CashSuspends { get; private set; }
 		public int CashHolds { get; private set; }
+		bool cashHoldLogged; // BOT-DECISION-LOG-01: the cash hold is logged once per episode, not on every hit.
 
 		public BaseRepairBotModule(Actor self, BaseRepairBotModuleInfo info)
 			: base(info)
 		{
 			world = self.World;
 			player = self.Owner;
+			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
+			decisionHub?.RegisterDecisionSource(this);
 		}
 
 		protected override void TraitEnabled(Actor self)
@@ -119,6 +124,37 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return BaseRepairDecision.Order;
 		}
 
+		public string ModuleId => "base_repair";
+
+		// Every record carries the seat: the player's index in world.Players, the index the header seat record writes.
+		int Seat => System.Array.IndexOf(world.Players, player);
+
+		public void DescribeSwitches(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			WriteSwitch(sink, tick, "MinimumDamageState", Info.MinimumDamageState.ToString());
+			WriteSwitch(sink, tick, "RepairAllInterval", Info.RepairAllInterval.ToString(CultureInfo.InvariantCulture));
+			WriteSwitch(sink, tick, "PendingOrderTicks", Info.PendingOrderTicks.ToString(CultureInfo.InvariantCulture));
+			WriteSwitch(sink, tick, "RepairMinCash", Info.RepairMinCash.ToString(CultureInfo.InvariantCulture));
+		}
+
+		public void DescribeState(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("seat", Seat)
+				.Int("pending_orders", pendingSince.Count)
+				.Int("repair_orders", RepairOrders)
+				.Int("sweep_orders", SweepOrders)
+				.Int("toggles_avoided", TogglesAvoided)
+				.Int("cash_suspends", CashSuspends)
+				.Int("cash_holds", CashHolds));
+		}
+
 		void IBotTick.BotTick(IBot bot)
 		{
 			if (Info.RepairAllInterval < 0 || !sweep.TryFire(BotVisitClock.Of(bot)))
@@ -126,6 +162,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var tick = world.WorldTick;
 			var belowFloor = BelowFloor();
+			if (!belowFloor)
+				cashHoldLogged = false;
 
 			// Own buildings only: the bot's knowledge of its own base, no fog involved.
 			foreach (var tp in world.ActorsWithTrait<RepairableBuilding>())
@@ -167,10 +205,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (BelowFloor())
 			{
 				if (!rb.Repairers.Contains(player) && e.Damage.Value > 0)
+				{
 					CashHolds++;
+					RecordCashHold(self, e.DamageState, world.WorldTick);
+				}
+
 				return;
 			}
 
+			cashHoldLogged = false;
 			var decision = Consider(bot, self, rb, e.DamageState, e.Damage.Value <= 0, world.WorldTick, "hit");
 			if (decision == BaseRepairDecision.Order)
 			{
@@ -193,6 +236,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				PruneExpired(tick);
 				pendingSince[building] = tick;
 				bot.QueueOrder(new Order("RepairBuilding", player.PlayerActor, Target.FromActor(building), false));
+				RecordDecision("repair_order", "policy_order", building, state, tick, source);
 
 				// Plan step 4 telemetry: a batch shows every repair decision (BotDebug alone only reaches chat).
 #if CAMEO_DEV_LOGGING
@@ -219,6 +263,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			pendingSince[building] = tick;
 			bot.QueueOrder(new Order("RepairBuilding", player.PlayerActor, Target.FromActor(building), false));
 			CashSuspends++;
+			RecordDecision("repair_suspend", "below_cash_floor", building, null, tick, "sweep");
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI ({player.ClientIndex}): AF2 repair_off {building.Info.Name} {building.ActorID} cash={resources.GetCashAndResources()} floor={Info.RepairMinCash} tick {tick}");
 #endif
@@ -232,6 +277,40 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var a in pendingSince.Where(kv => kv.Key.IsDead || tick - kv.Value >= Info.PendingOrderTicks)
 				.Select(kv => kv.Key).ToList())
 				pendingSince.Remove(a);
+		}
+
+		// BOT-DECISION-LOG-01: the cash hold is logged once when it starts, not on every hit that meets it.
+		void RecordCashHold(Actor self, DamageState state, int tick)
+		{
+			if (cashHoldLogged)
+				return;
+
+			cashHoldLogged = true;
+			RecordDecision("repair_hold", "below_cash_floor", self, state, tick, "hit");
+		}
+
+		// BOT-DECISION-LOG-01: one decision record per repair order, suspend or hold. Observation only; no-op when the sink is off.
+		void RecordDecision(string decision, string reason, Actor building, DamageState? state, int tick, string source)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", decision)
+				.Str("reason", reason)
+				.Str("source", source)
+				.Long("building_id", building.ActorID)
+				.Str("building", building.Info.Name)
+				.Str("damage_state", state?.ToString()));
+		}
+
+		void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
+		{
+			sink.Commit(BotDecisionLine.Begin("switch", tick, "base_repair")
+				.Int("seat", Seat)
+				.Str("name", name)
+				.Str("value", value));
 		}
 	}
 }

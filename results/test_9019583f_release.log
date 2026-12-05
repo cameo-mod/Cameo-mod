@@ -1,0 +1,16 @@
+﻿Test run for C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.Test.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  Failed TheStallReleasesTheLeaseParksTheFieldAndIssuesNoOrder [22 ms]
+  Error Message:
+     Assert.That(gone, Is.GreaterThanOrEqualTo(0))
+  Expected: greater than or equal to 0
+  But was:  -1
+
+  Stack Trace:
+     at OpenRA.Mods.Cameo.Test.McvLeaseStallTest.TheStallReleasesTheLeaseParksTheFieldAndIssuesNoOrder() in C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Test\McvLeaseStallTest.cs:line 51
+
+1)    at OpenRA.Mods.Cameo.Test.McvLeaseStallTest.TheStallReleasesTheLeaseParksTheFieldAndIssuesNoOrder() in C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Test\McvLeaseStallTest.cs:line 51
+
+
+
+Failed!  - Failed:     1, Passed:    72, Skipped:     0, Total:    73, Duration: 259 ms - OpenRA.Mods.Cameo.Test.dll (net10.0)

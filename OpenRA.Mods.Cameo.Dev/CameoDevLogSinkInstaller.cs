@@ -210,16 +210,39 @@ namespace OpenRA.Mods.Cameo.Dev
 	public sealed class CameoDevLogSinkInstaller : INotifyCreated, IWorldLoaded, ITick, IGameOver, INotifyActorDisposing
 	{
 		CameoDevLogSink sink;
+		CameoLogHub hub;
+		BotDecisionLogSinkDev decisions;
 
 		void INotifyCreated.Created(Actor self)
 		{
 			sink = new CameoDevLogSink(self);
-			self.Trait<CameoLogHub>().Install(sink);
+			hub = self.Trait<CameoLogHub>();
+			hub.Install(sink);
 		}
 
-		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer) => sink.StartFlight(world);
-		void ITick.Tick(Actor self) => sink.DrainFlight(self.World.WorldTick);
-		void IGameOver.GameOver(World world) => sink.EndFlight(world.WorldTick, "game_over");
+		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
+		{
+			sink.StartFlight(world);
+
+			// BOT-DECISION-LOG-01 WP1: optional, host-only, OFF unless Cameo.BotDecisionLog=True is passed.
+			decisions = BotDecisionLogSinkDev.TryStart(world);
+			if (decisions != null)
+				hub.InstallDecisions(decisions);
+			else
+				hub.ReleaseDecisionSources();
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			sink.DrainFlight(self.World.WorldTick);
+			decisions?.Tick(self.World);
+		}
+		void IGameOver.GameOver(World world)
+		{
+			// BOT-DECISION-LOG-01 WP1: the decision end record must be enqueued before the shared game-end flush.
+			decisions?.Finish(world.WorldTick);
+			sink.EndFlight(world.WorldTick, "game_over");
+		}
 		void INotifyActorDisposing.Disposing(Actor self) => sink.EndFlight(self.World.WorldTick, "disposed");
 	}
 }

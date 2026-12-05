@@ -120,6 +120,11 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		readonly ModularBotInfo info;
 		readonly World world;
+		readonly CameoLogHub decisionHub; // BOT-DECISION-LOG-01: observation only; null sink in release.
+
+		// BOT-DECISION-LOG-01: lease_conflict records are counted per lease and rate-limited by LeaseConflictLimiter (review fix round 2).
+		readonly BotModules.LeaseConflictLimiter<Actor> leaseConflicts = new();
+		int? leaseConflictSeat;
 
 		// AR-8: a queued order carries the context it was emitted under — the instanced issuer
 		// (`Type@ordinal`, or a provider's ambient IssueAs name) and the attack-response flag.
@@ -218,6 +223,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			this.info = info;
 			world = init.World;
+			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
 		}
 
 		/// <summary>This bot type counts toward the round-robin family (and so toward N_fam in the QW-B phase rule).</summary>
@@ -417,6 +423,40 @@ namespace OpenRA.Mods.Cameo.Traits
 			return members.Length == 0 ? null : BotModules.BotOrderGroup.RebuildWithMembers(order, members);
 		}
 
+		// BOT-DECISION-LOG-01: anomaly lease_conflict, one record per Conflict, Refuse or Preempt verdict at the order gate.
+		// Observation only; no-op when the sink is off.
+		void RecordLeaseConflict(BotModules.BotOrderVerdict verdict, string issuer, string holder, long leaseSerial, Actor unit, Order order)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			// Per tick budget, cadence and the dead-unit sweep live in LeaseConflictLimiter (review fix round 2).
+			if (!leaseConflicts.TryRecord(world.WorldTick, (long)unit.ActorID, unit, leaseSerial, issuer, verdict, out var count))
+				return;
+			leaseConflictSeat ??= Array.IndexOf(world.Players, player);
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("anomaly", world.WorldTick, "unit_lease")
+				.Str("anomaly", "lease_conflict")
+				.Str("verdict", verdict.ToString())
+				.Int("seat", leaseConflictSeat.Value)
+				.Str("issuer", issuer)
+				.Str("holder", holder)
+				.Long("actor_id", unit.ActorID)
+				.Str("actor", unit.Info.Name)
+				.Str("order", order.OrderString)
+				.Int("count", count));
+		}
+
+		// BOT-DECISION-LOG-01 (round 3): lease_conflict tallies are reconciled against the live leases on the bot's own clock, so an
+		// ended lease is dropped within one SweepTicks period whether or not another conflict arrives. Runs from DrainOrders each tick.
+		void ReconcileLeaseConflicts()
+		{
+			if (leaseConflicts.Tracked == 0 || decisionHub?.Decisions.Enabled != true)
+				return;
+
+			var leases = BotUnitLeases.Of(player);
+			leaseConflicts.Reconcile(world.WorldTick, u => u.IsDead || !u.IsInWorld || leases == null ? null : leases.LeaseOf(u)?.Serial);
+		}
+
 		// Actor-authored combat unloading is a local transport ability, not a squad hand-off.
 		// Only the existing external trigger manager may use this exception; movement and
 		// other modules' orders still require the normal lease verdict.
@@ -433,9 +473,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				return true;
 
 			var leases = (IBotUnitLeases)registry;
-			var holder = leases.LeaseOf(unit)?.Owner;
+			var lease = leases.LeaseOf(unit);
+			var holder = lease?.Owner;
+			if (holder == null && leaseConflicts.Tracked > 0)
+				leaseConflicts.Forget((long)unit.ActorID); // the lease ended: its conflict tally ends with it
 			var ri = registry.Info;
 			var (verdict, first) = gate.Judge(issuer, holder, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
+			if (verdict != BotModules.BotOrderVerdict.Allow)
+				RecordLeaseConflict(verdict, issuer, holder, lease?.Serial ?? 0, unit, order);
 			if (first)
 			{
 #if CAMEO_DEV_LOGGING
@@ -527,6 +572,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		// Output metering: every tick, gated or not (D-1).
 		void DrainOrders()
 		{
+			ReconcileLeaseConflicts();
 			var ordersToIssueThisTick = Math.Min((orders.Count + info.MinOrderQuotientPerTick - 1) / info.MinOrderQuotientPerTick, orders.Count);
 			for (var i = 0; i < ordersToIssueThisTick && orders.Count > 0; i++)
 			{

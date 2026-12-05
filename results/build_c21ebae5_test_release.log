@@ -1,0 +1,34 @@
+﻿  Determining projects to restore...
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\engine\OpenRA.Mods.AS\OpenRA.Mods.AS.csproj (in 349 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\engine\OpenRA.Mods.Cnc\OpenRA.Mods.Cnc.csproj (in 349 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\engine\OpenRA.Mods.Common\OpenRA.Mods.Common.csproj (in 349 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.CA\OpenRA.Mods.CA.csproj (in 444 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Fransbot\OpenRA.Mods.Fransbot.csproj (in 444 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Contracts\OpenRA.Mods.Cameo.Contracts.csproj (in 441 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Unified\OpenRA.Mods.Cameo.Unified.csproj (in 445 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo\OpenRA.Mods.Cameo.csproj (in 445 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Test\OpenRA.Mods.Cameo.Test.csproj (in 449 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\engine\OpenRA.Mods.D2k\OpenRA.Mods.D2k.csproj (in 349 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\engine\OpenRA.Game\OpenRA.Game.csproj (in 349 ms).
+  Restored C:\cameo-wt\codemonkey\bot-decision-log-01\engine\OpenRA.Test\OpenRA.Test.csproj (in 349 ms).
+  OpenRA.Game -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Game.dll
+  OpenRA.Mods.Common -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Common.dll
+  OpenRA.Mods.Cameo.Contracts -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.Contracts.dll
+  OpenRA.Mods.D2k -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.D2k.dll
+  OpenRA.Mods.Cnc -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cnc.dll
+  OpenRA.Mods.AS -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.AS.dll
+  OpenRA.Test -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Test.dll
+  OpenRA.Mods.CA -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.CA.dll
+  OpenRA.Mods.Cameo.Unified -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.Unified.dll
+  OpenRA.Mods.Fransbot -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Fransbot.dll
+  OpenRA.Mods.Cameo -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.dll
+C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Dev\DevCashBonus.cs(38,7): warning CS0169: The field 'DevCashBonus.percent' is never used [C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Test\OpenRA.Mods.Cameo.Test.csproj]
+  OpenRA.Mods.Cameo.Test -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.Test.dll
+
+Build succeeded.
+
+C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Dev\DevCashBonus.cs(38,7): warning CS0169: The field 'DevCashBonus.percent' is never used [C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Test\OpenRA.Mods.Cameo.Test.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:38.85

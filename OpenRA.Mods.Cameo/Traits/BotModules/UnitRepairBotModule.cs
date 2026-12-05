@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using OpenRA.Mods.CA;
 using OpenRA.Mods.CA.Traits;
@@ -56,7 +57,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new UnitRepairBotModule(init.Self, this); }
 	}
 
-	public class UnitRepairBotModule : ConditionalTrait<UnitRepairBotModuleInfo>, IBotTick, IBotNotifyIdleBaseUnits
+	public class UnitRepairBotModule : ConditionalTrait<UnitRepairBotModuleInfo>, IBotTick, IBotNotifyIdleBaseUnits, IBotDecisionSource
 	{
 		const string LeaseOwner = nameof(UnitRepairBotModule);
 
@@ -64,12 +65,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly HashSet<Actor> heldUnits = [];
 		BotPeriod repairScanTicks; // STAGGER-06 F1
 		readonly World world;
+		readonly OpenRA.Player player;
+		readonly CameoLogHub decisionHub; // BOT-DECISION-LOG-01: observation only; null sink in release.
 
 		public UnitRepairBotModule(Actor self, UnitRepairBotModuleInfo info)
 			: base(info)
 		{
 			world = self.World;
+			player = self.Owner;
 			repairScanTicks = BotPeriod.F1(world.WorldTick, BotRng.For(self.Owner, nameof(UnitRepairBotModule)).Next(RepairScanInterval), RepairScanInterval);
+			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
+			decisionHub?.RegisterDecisionSource(this);
 		}
 
 		void IBotNotifyIdleBaseUnits.UpdatedIdleBaseUnits(List<UnitWposWrapper> idleUnits)
@@ -86,6 +92,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			heldUnits.Clear();
 			idleBaseUnits.Clear();
+		}
+
+		public string ModuleId => "unit_repair";
+
+		// Every record carries the seat: the player's index in world.Players, the index the header seat record writes.
+		int Seat => Array.IndexOf(world.Players, player);
+
+		public void DescribeSwitches(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			WriteSwitch(sink, tick, "RepairScanInterval", Info.RepairScanInterval.ToString(CultureInfo.InvariantCulture));
+			WriteSwitch(sink, tick, "MinimumDamageState", Info.MinimumDamageState.ToString());
+			WriteSwitch(sink, tick, "MaxAssignmentsPerScan", Info.MaxAssignmentsPerScan.ToString(CultureInfo.InvariantCulture));
+			WriteSwitch(sink, tick, "MobileRepairSearchRadius", Info.MobileRepairSearchRadius.ToString(CultureInfo.InvariantCulture));
+			WriteSwitch(sink, tick, "MobileRepairActorTypes", Info.MobileRepairActorTypes.Count.ToString(CultureInfo.InvariantCulture));
+		}
+
+		public void DescribeState(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("seat", Seat)
+				.Int("held_units", heldUnits.Count)
+				.Int("idle_base_units", idleBaseUnits.Count));
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -162,6 +196,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (repairBuilding != null)
 					{
 						bot.QueueOrder(new Order("RepairNear", actor, Target.FromActor(repairBuilding), false));
+						RecordRepairOrder("repair_order", "repair_near", actor, repairBuilding);
 						assignments++;
 						Claim(bot, leases, actor);
 						continue;
@@ -175,6 +210,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (repairBuilding != null)
 					{
 						bot.QueueOrder(new Order("Repair", actor, Target.FromActor(repairBuilding), false));
+						RecordRepairOrder("repair_order", "depot", actor, repairBuilding);
 						assignments++;
 						Claim(bot, leases, actor);
 					}
@@ -240,7 +276,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return MobileRepairResult.AlreadyServiced;
 
 			bot.QueueOrder(new Order("Move", actor, Target.FromCell(actor.World, bestRepairer.Location), false));
+			RecordRepairOrder("repair_order", "mobile_repairer_move", actor, bestRepairer);
 			return MobileRepairResult.Ordered;
+		}
+
+		// BOT-DECISION-LOG-01: one record per repair order sent (repair near, depot, or a move to a mobile repairer).
+		// Observation only; no-op when the sink is off. The already-serviced no-op is not recorded: it repeats every scan.
+		void RecordRepairOrder(string decision, string reason, Actor unit, Actor target)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", decision)
+				.Str("reason", reason)
+				.Long("unit_id", unit.ActorID)
+				.Str("unit", unit.Info.Name)
+				.Long("target_id", target == null ? 0L : (long)target.ActorID));
+		}
+
+		void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
+		{
+			sink.Commit(BotDecisionLine.Begin("switch", tick, "unit_repair")
+				.Int("seat", Seat)
+				.Str("name", name)
+				.Str("value", value));
 		}
 
 		int RepairScanInterval => Info.RepairScanInterval > 0 ? Info.RepairScanInterval : 1;

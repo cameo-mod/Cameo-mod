@@ -71,6 +71,11 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("RM-04: an ordered minelayer whose cell has not changed for this many ticks is stopped and its site parked.")]
 		public readonly int StallTicks = 750;
 
+		// UBA-SPEC-01 (switch MinelayerSingleOwner): a minelayer this module orders claims the Mission lease first and renews it
+		// at each stall check, so no other module drafts it mid-minefield. Off in code; armed for genericbot in yaml.
+		public readonly bool MinelayerSingleOwner = false;
+		public readonly int MinelayerLeaseTicks = 1500;
+
 		[Desc("RM-04: how often the ordered minelayers are checked for a stall.")]
 		public readonly int StallCheckTicks = 50;
 
@@ -114,6 +119,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly List<ParkedSite> parked = [];
 
 		AblationLatch ablateFogMinelayer;
+		AblationLatch ablateMinelayerSingleOwner;
 		FrozenActorLayer frozenLayer;
 		PathFinder pathFinder;
 
@@ -125,6 +131,17 @@ namespace OpenRA.Mods.Cameo.Traits
 		int alertedUntilTick;
 
 		bool FogMinelayerOn => Info.FogMinelayer && !ablateFogMinelayer.Off(player, AblationIds.FogMinelayer);
+
+		bool MinelayerSingleOwnerOn => Info.MinelayerSingleOwner && !ablateMinelayerSingleOwner.Off(player, AblationIds.MinelayerSingleOwner);
+
+		// UBA-SPEC-01: claim (or re-claim) the minelayer on the Mission lease. True when the switch is off or no lease service exists.
+		bool MinelayerMayOrder(Actor actor)
+		{
+			if (!MinelayerSingleOwnerOn)
+				return true;
+
+			return BotUnitLeases.TryClaim(BotUnitLeases.Of(player), actor, nameof(ObservedMinelayerBotModule), BotLeasePurpose.Mission, Info.MinelayerLeaseTicks);
+		}
 
 		public ObservedMinelayerBotModule(Actor self, ObservedMinelayerBotModuleInfo info)
 			: base(info)
@@ -251,6 +268,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				var cells = pathFinder.FindPathToTargetCell(minelayer, [minelayer.Location], minelayingPosition, BlockedByActor.None, laneBias: false);
 				if (cells != null && cells.Count != 0)
 				{
+					if (!MinelayerMayOrder(minelayer))
+						continue;
+
 					orderedActors.Add(minelayer);
 
 					// If an observed enemy actor is nearby, lay the mines on 3/4 of the way to the desired position (the path cell is reversed)
@@ -457,6 +477,8 @@ namespace OpenRA.Mods.Cameo.Traits
 					ordered.RemoveAt(i);
 					continue;
 				}
+
+				MinelayerMayOrder(actor); // renew the Mission claim while the job runs (no-op when the switch is off)
 
 				if (actor.Location != miner.LastCell)
 				{
