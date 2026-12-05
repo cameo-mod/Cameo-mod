@@ -126,8 +126,27 @@ namespace OpenRA.Mods.Cameo.Traits
 		// (unit, issuer, holder, verdict), then every LeaseConflictEvery-th repeat with the running count, so a re-issue storm
 		// cannot fill the shared sink queue and drop other modules' records.
 		const int LeaseConflictEvery = 50;
-		readonly Dictionary<(long ActorId, string Issuer, string Holder, BotModules.BotOrderVerdict Verdict), int> leaseConflictCounts = new();
+		const int LeaseConflictPerTick = 4;
+		readonly Dictionary<long, LeaseConflictTally> leaseConflictTallies = new();
 		int? leaseConflictSeat;
+		int leaseConflictTick = -1;
+		int leaseConflictThisTick;
+
+		// One unit's conflicts under one lease (its holder and claim tick): a per-(issuer, verdict) running count.
+		sealed class LeaseConflictTally
+		{
+			public readonly Actor Unit;
+			public readonly int AcquiredTick;
+			public readonly string Holder;
+			public readonly Dictionary<(string Issuer, BotModules.BotOrderVerdict Verdict), int> Counts = new();
+
+			public LeaseConflictTally(Actor unit, int acquiredTick, string holder)
+			{
+				Unit = unit;
+				AcquiredTick = acquiredTick;
+				Holder = holder;
+			}
+		}
 
 		// AR-8: a queued order carries the context it was emitted under — the instanced issuer
 		// (`Type@ordinal`, or a provider's ambient IssueAs name) and the attack-response flag.
@@ -428,17 +447,38 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// BOT-DECISION-LOG-01: anomaly lease_conflict, one record per Conflict, Refuse or Preempt verdict at the order gate.
 		// Observation only; no-op when the sink is off.
-		void RecordLeaseConflict(BotModules.BotOrderVerdict verdict, string issuer, string holder, Actor unit, Order order)
+		void RecordLeaseConflict(BotModules.BotOrderVerdict verdict, string issuer, string holder, int acquiredTick, Actor unit, Order order)
 		{
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
 
-			var key = ((long)unit.ActorID, issuer, holder, verdict);
-			var count = leaseConflictCounts.GetValueOrDefault(key) + 1;
-			leaseConflictCounts[key] = count;
+			// Per tick: at most LeaseConflictPerTick records; every 600 ticks the tallies of dead units are dropped.
+			var now = world.WorldTick;
+			if (now != leaseConflictTick)
+			{
+				leaseConflictTick = now;
+				leaseConflictThisTick = 0;
+				if (now % 600 == 0)
+					foreach (var id in leaseConflictTallies.Where(kv => kv.Value.Unit.IsDead || !kv.Value.Unit.IsInWorld).Select(kv => kv.Key).ToList())
+						leaseConflictTallies.Remove(id);
+			}
+
+			// The count belongs to one lease: a new holder or a new claim (acquiredTick) starts it again.
+			var unitId = (long)unit.ActorID;
+			if (!leaseConflictTallies.TryGetValue(unitId, out var tally) || tally.AcquiredTick != acquiredTick || tally.Holder != holder)
+				leaseConflictTallies[unitId] = tally = new LeaseConflictTally(unit, acquiredTick, holder);
+
+			var key = (issuer, verdict);
+			var count = tally.Counts.GetValueOrDefault(key) + 1;
+			tally.Counts[key] = count;
 			if (count != 1 && count % LeaseConflictEvery != 0)
 				return;
 
+			// Burst bound: a re-issue storm over many units shares this tick's budget; the rest are counted and reported on their next repeat.
+			if (leaseConflictThisTick >= LeaseConflictPerTick)
+				return;
+
+			leaseConflictThisTick++;
 			leaseConflictSeat ??= Array.IndexOf(world.Players, player);
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("anomaly", world.WorldTick, "unit_lease")
 				.Str("anomaly", "lease_conflict")
@@ -468,11 +508,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				return true;
 
 			var leases = (IBotUnitLeases)registry;
-			var holder = leases.LeaseOf(unit)?.Owner;
+			var lease = leases.LeaseOf(unit);
+			var holder = lease?.Owner;
+			if (holder == null && leaseConflictTallies.Count > 0)
+				leaseConflictTallies.Remove((long)unit.ActorID); // the lease ended: its conflict tally ends with it
 			var ri = registry.Info;
 			var (verdict, first) = gate.Judge(issuer, holder, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
 			if (verdict != BotModules.BotOrderVerdict.Allow)
-				RecordLeaseConflict(verdict, issuer, holder, unit, order);
+				RecordLeaseConflict(verdict, issuer, holder, lease?.AcquiredTick ?? 0, unit, order);
 			if (first)
 			{
 #if CAMEO_DEV_LOGGING

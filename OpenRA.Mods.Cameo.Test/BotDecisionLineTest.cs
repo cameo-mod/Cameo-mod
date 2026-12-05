@@ -70,6 +70,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(hub.Decisions.Enabled, Is.False);
 		}
 
+#if CAMEO_DEV_LOGGING // the replay queue exists only in DEV builds (release retains nothing)
 		[Test]
 		public void HubReplaysSourcesRegisteredBeforeTheSinkIsInstalled()
 		{
@@ -84,6 +85,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(sink.Registered, Is.EqualTo(new[] { first, second }));
 		}
+
+#endif
 
 		[Test]
 		public void HubForwardsSourcesRegisteredAfterTheSinkIsInstalled()
@@ -101,6 +104,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(sink.Registered, Is.EqualTo(new[] { early, late }));
 		}
 
+#if CAMEO_DEV_LOGGING // queued registration: DEV only
 		[Test]
 		public void HubRegistersEachSourceOnceWhenInstalledAfterRegistration()
 		{
@@ -113,6 +117,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(sink.Registered, Has.Count.EqualTo(1));
 		}
+
+#endif
 
 		[Test]
 		public void HubRejectsASecondSink()
@@ -137,6 +143,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(sink.Registered, Is.Empty);
 		}
 
+#if CAMEO_DEV_LOGGING // the first-tick release exists only in DEV builds (ITick is compiled out of release)
 		[Test]
 		public void HubFirstTickReleasesQueuedSourcesWhenNoSinkIsInstalled()
 		{
@@ -151,6 +158,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(sink.Registered, Is.Empty);
 		}
+
+#endif
 
 		// Test double: a source that only has a module id. The line methods are never called here.
 		sealed class FakeSource : IBotDecisionSource
