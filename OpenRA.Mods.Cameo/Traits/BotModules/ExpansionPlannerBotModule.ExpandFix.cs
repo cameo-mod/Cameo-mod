@@ -158,9 +158,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// - SNAPSHOT: what the rules read (visible allied yards/refineries, MCVs, our yards). It is kept current two ways, both bounded: (a) the ADD EVENT classifies the one new actor (O(1): a deploy or a production shows at once, no wait for
 		//   a pass) and the REMOVE EVENT forgets it (the snapshot lists hold only yards, refineries and MCVs); (b) a CURSOR PASS re-reads the index SnapshotPageEntries entries per bot tick (then a rest of SnapshotRefreshTicks) and swaps in the
 		//   finished pass as one piece, which picks up what was not visible at its add event. For every classification the order is ownership, life, VISIBILITY, and only then the type (an allied actor we cannot see is never classified).
-		//   Every decision, the per-tick context, the MCV hand-out and the F4 fallback alike, reads the snapshot lists, never the index: there is NO whole-index traversal after the seed, and a reader re-checks life, ownership and visibility on every
-		//   entry it uses, so a destroyed, captured, hidden or de-allied actor stops counting at once. The remaining staleness is an allied actor that was not visible when it was added, until the next pass reaches it (at most about
-		//   SnapshotRefreshTicks + the pass).
+		//   The snapshot feeds RANKING and the per-tick gate (the per-tick context) and the F4 yard count (our own actors are always visible, so that list is complete): a reader re-checks life, ownership and visibility on every entry it uses, so a
+		//   destroyed, captured, hidden or de-allied actor stops counting at once. Its one gap is an allied actor that was not visible when it was classified and became visible since (no event marks that): it is missing until the next pass
+		//   reaches it (at most about SnapshotRefreshTicks + the pass). That gap is harmless for ranking and fatal for a grant, so every GRANT (the MCV hand-out, TryPublishLeaseClaim) reads LOCAL EVIDENCE instead: the own and allied
+		//   actors within the reservation radius of the site as the player sees them at that moment (LocalEvidence, a spatial query bounded by the local actor count, never the index). A refused hand-out releases nothing.
 		// - CAPTURE / ANY OWNER CHANGE: Actor.Owner has an internal setter (engine/OpenRA.Game/Actor.cs), written only at construction and in Actor.ChangeOwnerSync, which removes an in-world actor from the world, sets the owner and adds it back
 		//   (the standard capture, CaptureActor, goes through it). So every ownership change of an in-world actor fires ActorRemoved and then ActorAdded: the index and the snapshot forget it and classify it again under its new owner. An actor
 		//   changed while it is not in the world is not in the index and is tested on its add. No other writer of Actor.Owner exists in the engine or the mods (checked 12-05); a future ownership path that bypasses ChangeOwnerSync would not be re-indexed.
@@ -584,6 +585,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					centers.Add(cell);
 		}
 
+		// The own and allied yards, refineries and MCVs within <paramref name="radiusCells"/> (plus one cell of rounding) of a site, as the player can see them now. Ownership first (an enemy actor's type is never read), then
+		// Classify: life, visibility, and only then the type. Cost: the actors in the circle (a spatial query like McvNearestVisibleThreatCells), once per hand-out, independent of the total population.
+		AccessSnapshot LocalEvidence(CPos site, int radiusCells)
+		{
+			var local = new AccessSnapshot();
+			if (!assetIndexSeeded)
+				return local;
+
+			foreach (var a in world.FindActorsInCircle(world.Map.CenterOfCell(site), WDist.FromCells(radiusCells + 1)))
+				if (a.Owner == player || allyPlayers.Contains(a.Owner))
+					Classify(a, local);
+
+			return local;
+		}
+
 		// F3: own lease claims, by MCV (the registry keeps the claim; this map says which claims this planner published).
 		readonly Dictionary<uint, CPos> leaseClaimSites = new();
 
@@ -594,18 +610,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!McvLeasePublishOn)
 				return true;
 
-			// Revalidated against the snapshot lists as they are now, not against the per-tick context built earlier in the tick: the add event keeps them current (an MCV, a yard or a refinery that appeared since refuses the hand-out),
-			// every entry is re-checked on the read, and nothing here walks the index (R_EXPAND_FIX_05 finding 1).
+			// A GRANT is decided on local, visibility-complete evidence, never on the cursor-pass snapshot (Sol HOLD on a2ac688e): an allied MCV or yard that was not visible when its entry was classified, and became visible since,
+			// has no event of its own and would be missing from the snapshot until the next pass. The evidence is the own and allied actors that stand within the reservation radius of the site right now (LocalEvidence: a spatial
+			// query bounded by the local actor count, ownership then life then visibility then type), so what we can see around the site refuses the hand-out whatever the pass has reached. Nothing here walks the index, and a refusal
+			// changes nothing: no claim, lease or order is released (the caller takes the next field).
+			var radius = McvReservationRadius();
+			var local = LocalEvidence(site, radius);
 			var taken = new List<CPos>(AlliedReservationCenters());
-			foreach (var (id, cell) in ReadPhysicalMcvs(snapshot))
+			foreach (var (id, cell) in ReadPhysicalMcvs(local))
 				if (id != mcv.ActorID)
 					taken.Add(cell);
 
-			var radius = McvReservationRadius();
 			var coveredByAlly = false;
 			if (McvAllyExclusionOn)
 			{
-				ReadAlliedAssets(snapshot, out var allyYards, out var allyRefineries);
+				ReadAlliedAssets(local, out var allyYards, out var allyRefineries);
 				coveredByAlly = ExpandFixPolicy.AllyExcluded(site, allyYards, allyRefineries, radius, Info.ClaimRadiusCells);
 			}
 

@@ -377,8 +377,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(fix, Does.Contain("ReadAlliedAssets(snapshot, out var yards, out var refineries);"), "the per-tick context is built from the snapshot");
 			var publish = fix.Substring(fix.IndexOf("bool TryPublishLeaseClaim(", StringComparison.Ordinal));
 			publish = publish.Substring(0, publish.IndexOf("void ReleaseLeaseClaim(", StringComparison.Ordinal));
-			Assert.That(publish, Does.Contain("ReadPhysicalMcvs(snapshot)"));
-			Assert.That(publish, Does.Contain("ReadAlliedAssets(snapshot, out var allyYards, out var allyRefineries);"));
+			Assert.That(publish, Does.Contain("var local = LocalEvidence(site, radius);"), "a grant reads local evidence (Sol HOLD on a2ac688e), not the pass snapshot");
+			Assert.That(publish, Does.Contain("ReadPhysicalMcvs(local)"));
+			Assert.That(publish, Does.Contain("ReadAlliedAssets(local, out var allyYards, out var allyRefineries);"));
+			Assert.That(publish, Does.Not.Contain("ReadPhysicalMcvs(snapshot"), "the hand-out never reads the cursor-pass snapshot");
+			Assert.That(publish, Does.Not.Contain("ReadAlliedAssets(snapshot"), "the hand-out never reads the cursor-pass snapshot");
 			Assert.That(publish, Does.Not.Contain("ExpandContext()"), "not the per-tick context built earlier in the tick");
 			Assert.That(publish, Does.Not.Contain("assetIndex"), "the hand-out never touches the index");
 			var guard = fix.Substring(fix.IndexOf("bool McvFallbackAllowed(Actor mcv)", StringComparison.Ordinal));
@@ -478,6 +481,42 @@ namespace OpenRA.Mods.Cameo.Test
 			// Once the first replan has scored the fields the lease is judged as it always was: it stands while its site is eligible, and goes when it is not.
 			Assert.That(Policy.LeaseSiteStepFor(true, true), Is.EqualTo(ExpansionPlannerBotModule.LeaseSiteStep.Continue));
 			Assert.That(Policy.LeaseSiteStepFor(true, false), Is.EqualTo(ExpansionPlannerBotModule.LeaseSiteStep.Release));
+		}
+
+		[Test]
+		public void AnAlliedMcvThatBecameVisibleAfterThePassSkippedItStillRefusesTheHandOut()
+		{
+			// Sol HOLD on a2ac688e: an allied MCV that was not visible when the cursor pass reached its entry has no event when it becomes visible; the pass snapshot lacks it until the next pass.
+			// The grant must not depend on the pass: it decides on the local evidence read at that moment, whatever the snapshot holds.
+			var site = new CPos(60, 40);
+			var radius = 20;
+			var passSnapshotAlliedMcvs = new System.Collections.Generic.List<CPos>();
+			var localEvidenceAlliedMcvs = new System.Collections.Generic.List<CPos> { new CPos(63, 42) };
+			Assert.That(ExpansionPlannerBotModule.TakenByMcvSite(site, passSnapshotAlliedMcvs, radius), Is.False, "the stale snapshot would grant");
+			Assert.That(ExpansionPlannerBotModule.TakenByMcvSite(site, localEvidenceAlliedMcvs, radius), Is.True, "the local evidence refuses");
+
+			// Same for an allied yard or refinery that became visible since.
+			Assert.That(Policy.AllyExcluded(site, new[] { new CPos(70, 40) }, new CPos[0], radius, 6), Is.True, "a visible allied yard within the radius excludes the site");
+
+			var fix = Fix();
+			var local = fix.Substring(fix.IndexOf("AccessSnapshot LocalEvidence(CPos site, int radiusCells)", StringComparison.Ordinal));
+			local = local.Substring(0, local.IndexOf("// F3: own lease claims, by MCV", StringComparison.Ordinal));
+			var circle = local.IndexOf("world.FindActorsInCircle(world.Map.CenterOfCell(site), WDist.FromCells(radiusCells + 1))", StringComparison.Ordinal);
+			var owner = local.IndexOf("if (a.Owner == player || allyPlayers.Contains(a.Owner))", StringComparison.Ordinal);
+			var classify = local.IndexOf("Classify(a, local);", StringComparison.Ordinal);
+			Assert.That(circle, Is.GreaterThan(0), "a spatial query around the site, not the index");
+			Assert.That(owner, Is.GreaterThan(circle), "ownership first: an enemy actor's type is never read");
+			Assert.That(classify, Is.GreaterThan(owner), "life, visibility, then type happen inside Classify");
+			Assert.That(local, Does.Not.Contain(".Info"));
+			Assert.That(local, Does.Not.Contain("assetIndex."), "never a traversal of the index");
+
+			// A refusal returns before any claim, lease or order is touched (nothing is released).
+			var publish = fix.Substring(fix.IndexOf("bool TryPublishLeaseClaim(", StringComparison.Ordinal));
+			publish = publish.Substring(0, publish.IndexOf("void ReleaseLeaseClaim(", StringComparison.Ordinal));
+			var refuse = publish.IndexOf("return false;", StringComparison.Ordinal);
+			var release = publish.IndexOf("ReleaseLeaseClaim(mcv.ActorID);", StringComparison.Ordinal);
+			Assert.That(refuse, Is.GreaterThan(0));
+			Assert.That(refuse, Is.LessThan(release), "the refusal precedes every release");
 		}
 
 		[Test]
