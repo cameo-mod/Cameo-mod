@@ -304,6 +304,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(sink.Lines[1], Does.Contain("\"refusals\":11"));
 		}
 
+#if CAMEO_DEV_LOGGING // the hub queues pre-install registrations in DEV builds only (release retains nothing)
 		[Test]
 		public void SourceRegistersWithTheHubAndReportsItsModuleId()
 		{
@@ -315,6 +316,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(log.ModuleId, Is.EqualTo("crawl"));
 			Assert.That(sink.Registered, Does.Contain(log));
 		}
+
+#endif
 
 		// Test double: an enabled sink that keeps every committed line as text.
 		sealed class RecordingSink : IBotDecisionSink

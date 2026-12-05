@@ -224,7 +224,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var yaml = Source("packaging/ai.yaml");
 			Assert.That(yaml, Does.Contain("\tMinelayerBotModule:\n\t\tRequiresCondition: classicbot\n"));
 			Assert.That(yaml, Does.Not.Contain("\tMinelayerBotModule:\n\t\tRequiresCondition: genericbot || classicbot"));
-			Assert.That(yaml, Does.Contain("\tObservedMinelayerBotModule:\n\t\tRequiresCondition: genericbot\n\t\tFogMinelayer: true\n"));
+			var observedBlock = yaml[yaml.IndexOf("\tObservedMinelayerBotModule:\n", StringComparison.Ordinal)..];
+			observedBlock = observedBlock[..Math.Min(observedBlock.Length, 900)];
+			Assert.That(observedBlock, Does.Contain("\t\tRequiresCondition: genericbot\n"));
+			Assert.That(observedBlock, Does.Contain("\t\tFogMinelayer: true\n")); // UBA-SPEC-01 puts MinelayerSingleOwner above these, so the lines are no longer adjacent
 			Assert.That(Count(yaml, "\tObservedMinelayerBotModule:"), Is.EqualTo(1));
 
 			// the same config keys as the engine block, so classic and generic place the same fields when they place them
