@@ -916,12 +916,15 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly Player Player;
 
 		public readonly Predicate<Actor> unitCannotBeOrdered;
+		// UBA-SQUAD-01 S2: the membership book of this manager, a shadow of the squad member lists (design 9a8956e1). Nothing reads it for a decision.
+		// The idle pool below is not in it: other modules write that list through the engine's IBotNotifyIdleBaseUnits (a plain List).
+		internal readonly SquadMembershipBook<Actor, object> Members = new();
 		readonly List<UnitWposWrapper> unitsHangingAroundTheBase = new();
 
 		// Units that the bot already knows about. Any unit not on this list needs to be given a role.
 		readonly List<Actor> activeUnits = new();
 
-		public List<SquadCA> Squads = new();
+		public SquadRoster<SquadCA> Squads = new(s => s.Units.Record(), s => s.Units.Forget());
 
 		// §12.14 PL: attacks-launched telemetry (record-only).
 		public int OffensiveSquadsLaunched;
@@ -3427,7 +3430,7 @@ namespace OpenRA.Mods.CA.Traits
 			// A soft role diversion or a registration with no observed progress cannot
 			// end an interval. Genuine casualties/orderability/foreign leases still can.
 			return managers.SelectMany(m => m.unitsHangingAroundTheBase
-				.Concat(m.m13ResponseSquad?.Units ?? [])
+				.Concat((IEnumerable<UnitWposWrapper>)m.m13ResponseSquad?.Units ?? [])
 				.Concat(m.Squads.Where(s => s.M13WaveId > 0 && !s.M13ObservedProgress).SelectMany(s => s.Units)))
 				.Concat(World.ActorsHavingTrait<IPositionable>().Where(a => a.Owner == Player && !managed.Contains(a))
 					.Select(a => new UnitWposWrapper(a)))
