@@ -425,13 +425,13 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// BOT-DECISION-LOG-01: anomaly lease_conflict, one record per Conflict, Refuse or Preempt verdict at the order gate.
 		// Observation only; no-op when the sink is off.
-		void RecordLeaseConflict(BotModules.BotOrderVerdict verdict, string issuer, string holder, int acquiredTick, Actor unit, Order order)
+		void RecordLeaseConflict(BotModules.BotOrderVerdict verdict, string issuer, string holder, long leaseSerial, Actor unit, Order order)
 		{
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
 
 			// Per tick budget, cadence and the dead-unit sweep live in LeaseConflictLimiter (review fix round 2).
-			if (!leaseConflicts.TryRecord(world.WorldTick, (long)unit.ActorID, unit, acquiredTick, holder, issuer, verdict, a => !a.IsDead && a.IsInWorld, out var count))
+			if (!leaseConflicts.TryRecord(world.WorldTick, (long)unit.ActorID, unit, leaseSerial, issuer, verdict, out var count))
 				return;
 			leaseConflictSeat ??= Array.IndexOf(world.Players, player);
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("anomaly", world.WorldTick, "unit_lease")
@@ -444,6 +444,17 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Str("actor", unit.Info.Name)
 				.Str("order", order.OrderString)
 				.Int("count", count));
+		}
+
+		// BOT-DECISION-LOG-01 (round 3): lease_conflict tallies are reconciled against the live leases on the bot's own clock, so an
+		// ended lease is dropped within one SweepTicks period whether or not another conflict arrives. Runs from DrainOrders each tick.
+		void ReconcileLeaseConflicts()
+		{
+			if (leaseConflicts.Tracked == 0 || decisionHub?.Decisions.Enabled != true)
+				return;
+
+			var leases = BotUnitLeases.Of(player);
+			leaseConflicts.Reconcile(world.WorldTick, u => u.IsDead || !u.IsInWorld || leases == null ? null : leases.LeaseOf(u)?.Serial);
 		}
 
 		// Actor-authored combat unloading is a local transport ability, not a squad hand-off.
@@ -469,7 +480,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			var ri = registry.Info;
 			var (verdict, first) = gate.Judge(issuer, holder, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
 			if (verdict != BotModules.BotOrderVerdict.Allow)
-				RecordLeaseConflict(verdict, issuer, holder, lease?.AcquiredTick ?? 0, unit, order);
+				RecordLeaseConflict(verdict, issuer, holder, lease?.Serial ?? 0, unit, order);
 			if (first)
 			{
 #if CAMEO_DEV_LOGGING
@@ -561,6 +572,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		// Output metering: every tick, gated or not (D-1).
 		void DrainOrders()
 		{
+			ReconcileLeaseConflicts();
 			var ordersToIssueThisTick = Math.Min((orders.Count + info.MinOrderQuotientPerTick - 1) / info.MinOrderQuotientPerTick, orders.Count);
 			for (var i = 0; i < ordersToIssueThisTick && orders.Count > 0; i++)
 			{

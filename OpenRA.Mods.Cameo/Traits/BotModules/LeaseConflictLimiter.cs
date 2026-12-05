@@ -15,11 +15,13 @@ using System.Linq;
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	/// <summary>
-	/// BOT-DECISION-LOG-01 (review fix round 2): decides which lease_conflict anomaly records reach the shared sink. A conflict is
-	/// counted per unit under one lease identity (its holder and claim tick) and per (issuer, verdict). The count is emitted at the
-	/// first conflict, then at every <see cref="Every"/>-th repeat, and at most <see cref="PerTick"/> records leave in one world tick.
-	/// A new holder or claim starts the count again; <see cref="Forget"/> ends it when the lease ends; a sweep every
-	/// <see cref="SweepTicks"/> ticks drops the tallies of units that are no longer live. Pure bookkeeping: no game objects are read here.
+	/// BOT-DECISION-LOG-01 lease_conflict limiter (review fix round 3). A conflict is counted per unit under one lease identity
+	/// (<c>BotLease.Serial</c>, one per claim) and per (issuer, verdict). The count is emitted at the first conflict, then at every
+	/// <see cref="Every"/>-th repeat, and at most <see cref="PerTick"/> records leave in one world tick.
+	/// A new claim has a new serial, so a same-tick release and reclaim starts the count again. <see cref="Forget"/> ends a tally the
+	/// moment an order finds its unit unclaimed. <see cref="Reconcile"/> runs on the bot's own clock every <see cref="SweepTicks"/>
+	/// ticks, whether or not a conflict arrived, and drops every tally whose unit no longer holds that serial (ended, reclaimed, dead).
+	/// Pure bookkeeping: the game objects are only passed through, never read here.
 	/// </summary>
 	internal sealed class LeaseConflictLimiter<TUnit> where TUnit : class
 	{
@@ -30,40 +32,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		sealed class Tally
 		{
 			public readonly TUnit Unit;
-			public readonly int AcquiredTick;
-			public readonly string Holder;
+			public readonly long Serial;
 			public readonly Dictionary<(string Issuer, BotOrderVerdict Verdict), int> Counts = new();
 
-			public Tally(TUnit unit, int acquiredTick, string holder)
+			public Tally(TUnit unit, long serial)
 			{
 				Unit = unit;
-				AcquiredTick = acquiredTick;
-				Holder = holder;
+				Serial = serial;
 			}
 		}
 
 		readonly Dictionary<long, Tally> tallies = new();
 		int tick = -1;
 		int recordedThisTick;
+		int lastReconcile = -1;
 
 		/// <summary>The number of units with a live tally (for tests and the cheap empty check at the call site).</summary>
 		public int Tracked => tallies.Count;
 
-		/// <summary>Counts one conflict. Returns true when the record should be written, with the running count for it.</summary>
-		public bool TryRecord(int now, long unitId, TUnit unit, int acquiredTick, string holder, string issuer, BotOrderVerdict verdict,
-			Func<TUnit, bool> isLive, out int count)
+		/// <summary>Counts one conflict under lease <paramref name="leaseSerial"/>. Returns true when the record should be written, with the running count.</summary>
+		public bool TryRecord(int now, long unitId, TUnit unit, long leaseSerial, string issuer, BotOrderVerdict verdict, out int count)
 		{
 			if (now != tick)
 			{
 				tick = now;
 				recordedThisTick = 0;
-				if (now % SweepTicks == 0)
-					foreach (var id in tallies.Where(kv => !isLive(kv.Value.Unit)).Select(kv => kv.Key).ToList())
-						tallies.Remove(id);
 			}
 
-			if (!tallies.TryGetValue(unitId, out var tally) || tally.AcquiredTick != acquiredTick || tally.Holder != holder)
-				tallies[unitId] = tally = new Tally(unit, acquiredTick, holder);
+			if (!tallies.TryGetValue(unitId, out var tally) || tally.Serial != leaseSerial)
+				tallies[unitId] = tally = new Tally(unit, leaseSerial);
 
 			var key = (issuer, verdict);
 			count = tally.Counts.GetValueOrDefault(key) + 1;
@@ -78,7 +75,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		/// <summary>The unit's lease ended (an order found it unclaimed): its tally ends with it.</summary>
+		/// <summary>
+		/// The bot's own clock, independent of conflict arrival: once every <see cref="SweepTicks"/> ticks, drop each tally whose unit
+		/// no longer holds the same lease serial. <paramref name="currentSerial"/> returns the unit's live serial, or null when it has
+		/// no live lease or is dead. Bounded: one pass over the tallies, which exist only for units that have conflicted.
+		/// </summary>
+		public void Reconcile(int now, Func<TUnit, long?> currentSerial)
+		{
+			if (lastReconcile >= 0 && now - lastReconcile < SweepTicks)
+				return;
+
+			lastReconcile = now;
+			foreach (var id in tallies.Where(kv => currentSerial(kv.Value.Unit) != kv.Value.Serial).Select(kv => kv.Key).ToList())
+				tallies.Remove(id);
+		}
+
+		/// <summary>The unit's lease ended and an order found it unclaimed: its tally ends at once.</summary>
 		public void Forget(long unitId) => tallies.Remove(unitId);
 	}
 }

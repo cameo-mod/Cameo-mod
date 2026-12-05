@@ -26,6 +26,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	public sealed class BotLeaseTable<TKey>
 	{
 		readonly Dictionary<TKey, BotLease> leases = new();
+		long serial; // the last claim serial handed out (BotLease.Serial): one per new claim, kept through a same-owner renewal
 
 		public int Count => leases.Count;
 
@@ -38,7 +39,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			var expires = durationTicks > 0 ? now + durationTicks : int.MaxValue;
-			leases[key] = new BotLease(owner, purpose, held ? l.AcquiredTick : now, expires);
+			leases[key] = new BotLease(owner, purpose, held ? l.AcquiredTick : now, expires, held ? l.Serial : ++serial);
 			return true;
 		}
 
@@ -52,14 +53,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public string Preempt(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks)
 		{
 			var previous = leases.TryGetValue(key, out var l) && Active(l, now) ? l.Owner : null;
-			leases[key] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue);
+			leases[key] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, ++serial);
 			return previous;
 		}
 
 		/// <summary>The negotiated handoff: re-key the lease to a new owner whoever held it (or was free).</summary>
 		public void Transfer(TKey key, string newOwner, BotLeasePurpose purpose, int now, int durationTicks)
 		{
-			leases[key] = new BotLease(newOwner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue);
+			leases[key] = new BotLease(newOwner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, ++serial);
 		}
 
 		public bool IsClaimedByOther(TKey key, string owner, int now) =>
