@@ -239,15 +239,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly bool McvAllyExclusion = false;
 
 		[Desc("EXPAND-FIX-01 F3 (ablation row mcv_lease_publish): every MCV hand-out to a field is published at grant time as an actor-bound claim in the team expansion registry, after it is revalidated against the allied claims and MCVs standing near the site,",
-			"so allied planners reserve its site at once. The claim is derived state (never saved, not counted against a bid limit) and is released when the MCV dies, deploys or gives its lease up. Needs McvAllyExclusion on the reading side. Off = hand-outs stay private.")]
+			"so allied planners reserve its site at once. The claim is derived state (not counted against a bid limit) and is released when the MCV dies, deploys or gives its lease up. A save keeps the lease (MCV and site, key McvLeasesV1) and a load publishes its claim again",
+			"before the first bot tick, so no ally can take the site in between. Needs McvAllyExclusion on the reading side. Off = hand-outs stay private.")]
 		public readonly bool McvLeasePublish = false;
 
-		[Desc("EXPAND-FIX-01 F4 (ablation row mcv_fallback_guard): the safe-path fallback never sends an MCV to the main base when it already holds a lease, when an own construction yard stands within McvFallbackBaseRadiusCells of the base,",
-			"or when another own MCV is within that radius of the base; it then hands the MCV back to the MCV module's own choice. Off = the pre-fix fallback.")]
+		[Desc("EXPAND-FIX-01 F4 (USER ruling 12-05, ablation row mcv_fallback_guard): the safe-path fallback sends an expansion MCV to the main base ONLY when the player has no construction yard at all (the last-yard recovery).",
+			"With any yard, remote or not, the MCV is not sent to the base: it waits or takes the next field. Off = the pre-fix fallback.")]
 		public readonly bool McvFallbackGuard = false;
-
-		[Desc("EXPAND-FIX-01 F4: the radius around the base centre inside which an own yard or MCV makes the base fallback redundant (the deploy annulus reaches 20 cells).")]
-		public readonly int McvFallbackBaseRadiusCells = 20;
 
 		[Desc("MCV-DEPLOY-FAIL-01: ticks a field whose handed-out deploy failed is left out of the candidates.")]
 		public readonly int DeployFailParkTicks = 600;
@@ -691,7 +689,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	public partial class ExpansionPlannerBotModule : ConditionalTrait<ExpansionPlannerBotModuleInfo>, IBotTick, IBotExpansionTargetProvider,
 		IBotMcvExpansionSiteProvider, IBotMcvExpansionOpportunityProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
 		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction,
-		OpenRA.Mods.CA.Traits.IBotDecisionSource, INotifyActorDisposing, INotifyAlliancesChanged
+		OpenRA.Mods.CA.Traits.IBotDecisionSource, INotifyActorDisposing, INotifyAlliancesChanged, IWorldLoaded
 	{
 		public readonly struct FieldScore
 		{
@@ -1148,8 +1146,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!CrawlAllyAnchorOn)
 				return ownYardCells;
 
-			// The visible allied yards come from the asset index (EXPAND-FIX-01), not from a walk of the world's buildable-area actors.
-			ReadAlliedAssets(out var allied, out _);
+			// The visible allied yards come from the asset snapshot (EXPAND-FIX-01), not from a walk of the world's buildable-area actors; every entry is re-checked on the read.
+			ReadAlliedAssets(snapshot, out var allied, out _);
 			return CrawlAnchors(ownYardCells, allied);
 		}
 
@@ -4072,8 +4070,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// PERF-UB-PICK-01 item 4: the BotTick body, unchanged, one call deeper (the DEV slow-call guard of ExpansionPlannerBotModule.SlowCall.cs wraps the call).
 		void BotTickVisit(IBot bot)
 		{
-			// EXPAND-FIX-01: the one seeding walk of the allied asset index, at the game's first bot tick (ticks 0-10 are outside the spike gates).
-			EnsureAssetIndex();
+			// EXPAND-FIX-01: one bounded page of the snapshot pass over the asset index (at most SnapshotPageEntries entries a tick; the index itself was seeded at world load).
+			StepSnapshot();
 
 			// LC4 (AI_REVIEW_FRANSOTTO P1c): TraitEnabled may run before the resource map's own condition is granted in
 			// the same batch, so a null / disabled cache is re-resolved here instead of idling for the whole match.
@@ -4241,6 +4239,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			SlowCallMark(SlowMarkActors);
+
+			// The yards of this very walk, kept before the early return below: a replan that finds no building must not leave the previous replan's yards in the cache (EXPAND-FIX-01 F4 / R_EXPAND_FIX_04 finding 4).
+			ownYardCells = yardCells;
 			if (buildingCells.Count == 0)
 			{
 				Idle("no own building gives buildable area");
@@ -4308,8 +4309,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			// The MCV/crawl range gate needs construction-yard anchors even when FieldCoverage is off.
-			ownYardCells = yardCells;
+			// The MCV/crawl range gate needs construction-yard anchors even when FieldCoverage is off (ownYardCells is set right after the actor walk above).
 
 			// EXPAND-FIX-01 F3: the own MCV lease sites go to the team board every replan (after the sweep above released the ended ones).
 			SweepLeaseClaims();

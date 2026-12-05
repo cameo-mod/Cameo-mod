@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly record struct ExpansionSite(CPos Center, CPos[] Cells, int Spreaders);
 		readonly record struct ExpansionBid(OpenRA.Player Player, int Deadline, int Limit, CPos[] Sites);
-		// Lease = an actor-bound claim a planner published at an MCV hand-out (EXPAND-FIX-01 F3). It is derived state: never saved, not counted against a bid limit, and kept alive by SweepLeaseClaims, not by the team-expansion reconcile.
+		// Lease = an actor-bound claim a planner published at an MCV hand-out (EXPAND-FIX-01 F3). It is derived state: the claim itself is never saved (the lease it follows is, McvLeasePublish: McvLeaseSave, and a load publishes the claim again), not counted against a bid limit, and kept alive by SweepLeaseClaims, not by the team-expansion reconcile.
 		readonly record struct ExpansionClaim(OpenRA.Player Player, int Expires, uint? ActorId = null, long RequestId = 0, bool Lease = false);
 		const string ExpansionSaveKey = "TeamExpansionV2";
 		const int ExpansionSaveVersion = 4;
@@ -621,6 +621,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (crawlSave != null)
 				nodes.Add(new MiniYamlNode(CrawlLookaheadSaveKey, crawlSave));
 
+			// EXPAND-FIX-01 F3: the MCV leases (actor and site) travel with the save even when the team expansion is off; the claim they publish is derived and rebuilt at the load (RestoreMcvLeases).
+			var leaseSave = SavedLeases();
+			if (leaseSave.Count > 0)
+				nodes.Add(new MiniYamlNode(McvLeaseSave.Key, McvLeaseSave.Encode(leaseSave)));
+
 			if (!ExpansionAtlasOn)
 				return nodes.Count == 0 ? null : nodes;
 
@@ -650,6 +655,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (CrawlFieldLookaheadOn && data.NodeWithKeyOrDefault(CrawlLookaheadSaveKey) is MiniYamlNode crawlNode)
 				pendingCrawlLookaheadSave = CrawlLookaheadSave.Decode(crawlNode.Value.Value);
 
+			ResolveExpansionState(data);
+
+			// EXPAND-FIX-01 F3: after the team-expansion claims above, so a restored lease never replaces a claim restored there; the lease claims are published before the first bot tick of the loaded game.
+			if (data.NodeWithKeyOrDefault(McvLeaseSave.Key) is MiniYamlNode leaseNode)
+				RestoreMcvLeases(McvLeaseSave.Decode(leaseNode.Value.Value));
+		}
+
+		void ResolveExpansionState(MiniYaml data)
+		{
 			if (!ExpansionAtlasOn || data.NodeWithKeyOrDefault(ExpansionSaveKey) is not MiniYamlNode node)
 				return;
 

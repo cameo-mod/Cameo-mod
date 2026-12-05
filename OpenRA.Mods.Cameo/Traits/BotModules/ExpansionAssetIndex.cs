@@ -13,26 +13,11 @@ using System.Collections.Generic;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
-	/// <summary>What an indexed actor is, as far as the expansion planner's access and exclusion rules care.</summary>
-	[Flags]
-	public enum IndexedAssetKind
-	{
-		None = 0,
-
-		/// <summary>Gives a buildable area (a yard, or any building that gives build access).</summary>
-		Provider = 1,
-
-		/// <summary>A refinery.</summary>
-		Refinery = 2,
-
-		/// <summary>A mobile actor that can transform (an MCV candidate).</summary>
-		Transformer = 4,
-	}
-
 	/// <summary>
-	/// EXPAND-FIX-01: the own and allied actors the expansion rules read, kept from the world's add and remove events instead of being found by walking the world each time.
-	/// World-free so the tests can drive it. Entries come out in actor-id order, so every client iterates them the same way. The index stores no verdict: the caller re-checks life, ownership
-	/// and visibility each time it reads an entry, so a hidden, dead, captured or de-allied actor never governs anything.
+	/// EXPAND-FIX-01: the own and allied actors the expansion rules read, kept from the world's add and remove events instead of being found by walking the world each time. World-free so the tests can drive it.
+	/// It keeps no verdict and reads no actor type: the planner classifies an entry (ownership, life, visibility, then type) when a cursor pass reaches it, and re-checks it every time it reads it.
+	/// Entries are kept in actor-id order, so every client pages through them the same way. A page is bounded by its caller (<see cref="Page"/>): nothing here walks the whole index except Prune and Clear,
+	/// which run once at the seed and once when the alliances change.
 	/// </summary>
 	public sealed class AssetIndex<TOwner, TItem>
 	{
@@ -40,57 +25,97 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			public readonly TOwner Owner;
 			public readonly TItem Item;
-			public readonly IndexedAssetKind Kinds;
 
-			public Entry(TOwner owner, TItem item, IndexedAssetKind kinds)
+			public Entry(TOwner owner, TItem item)
 			{
 				Owner = owner;
 				Item = item;
-				Kinds = kinds;
 			}
 		}
 
-		readonly SortedDictionary<uint, Entry> entries = new();
+		readonly Dictionary<uint, Entry> entries = new();
 
-		public int Count => entries.Count;
+		// Ascending actor ids: the page cursor is a binary search, so removing an entry while a pass is in progress never moves the cursor.
+		readonly List<uint> order = new();
 
-		/// <summary>Adds (or replaces) an entry. An actor of no indexed kind is not stored.</summary>
-		public bool Add(uint id, TOwner owner, TItem item, IndexedAssetKind kinds)
+		public int Count => order.Count;
+
+		/// <summary>Adds (or replaces) an entry.</summary>
+		public void Add(uint id, TOwner owner, TItem item)
 		{
-			if (kinds == IndexedAssetKind.None)
+			var replace = entries.ContainsKey(id);
+			entries[id] = new Entry(owner, item);
+			if (replace)
+				return;
+
+			var at = order.BinarySearch(id);
+			order.Insert(~at, id);
+		}
+
+		public bool Remove(uint id)
+		{
+			if (!entries.Remove(id))
 				return false;
 
-			entries[id] = new Entry(owner, item, kinds);
+			var at = order.BinarySearch(id);
+			if (at >= 0)
+				order.RemoveAt(at);
+
 			return true;
 		}
 
-		public bool Remove(uint id) => entries.Remove(id);
-
-		public void Clear() => entries.Clear();
-
-		/// <summary>Drops every entry whose owner the predicate no longer keeps (an alliance ended). Returns how many were dropped.</summary>
-		public int Prune(Func<TOwner, bool> keepOwner)
+		public void Clear()
 		{
-			List<uint> drop = null;
-			foreach (var (id, e) in entries)
-				if (!keepOwner(e.Owner))
-					(drop ??= new List<uint>()).Add(id);
-
-			if (drop == null)
-				return 0;
-
-			foreach (var id in drop)
-				entries.Remove(id);
-
-			return drop.Count;
+			entries.Clear();
+			order.Clear();
 		}
 
-		/// <summary>The entries of a kind, in actor-id order.</summary>
-		public IEnumerable<(uint Id, TItem Item)> Of(IndexedAssetKind kind)
+		/// <summary>Drops every entry whose owner the predicate no longer keeps (an alliance ended). Returns how many were dropped. Runs once per alliance change.</summary>
+		public int Prune(Func<TOwner, bool> keepOwner)
 		{
-			foreach (var (id, e) in entries)
-				if ((e.Kinds & kind) != 0)
-					yield return (id, e.Item);
+			var dropped = 0;
+			var kept = new List<uint>(order.Count);
+			foreach (var id in order)
+			{
+				if (keepOwner(entries[id].Owner))
+					kept.Add(id);
+				else
+				{
+					entries.Remove(id);
+					dropped++;
+				}
+			}
+
+			if (dropped > 0)
+			{
+				order.Clear();
+				order.AddRange(kept);
+			}
+
+			return dropped;
+		}
+
+		/// <summary>
+		/// Appends up to <paramref name="max"/> entries with an id of at least <paramref name="cursor"/>, in id order, and returns how many it appended: fewer than <paramref name="max"/> = the end of the index.
+		/// The caller continues at the last id it got plus one. A bounded step: O(log n + max).
+		/// </summary>
+		public int Page(uint cursor, int max, List<(uint Id, TItem Item)> into)
+		{
+			if (max <= 0)
+				return 0;
+
+			var at = order.BinarySearch(cursor);
+			if (at < 0)
+				at = ~at;
+
+			var n = 0;
+			for (; at < order.Count && n < max; at++, n++)
+			{
+				var id = order[at];
+				into.Add((id, entries[id].Item));
+			}
+
+			return n;
 		}
 	}
 }

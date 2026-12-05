@@ -14,8 +14,8 @@ namespace OpenRA.Mods.CA.Traits
 	// EXPAND-FIX-01 rows (RCA EXPAND_RCA_CODE_01, playtest 2026-12-04). Owner: Frontrunner.
 	// McvAllyAccess off = the long-MCV gate measures from the own yards only (no allied yard as access).
 	// McvAllyExclusion off = a field is excluded only within ClaimRadiusCells of own and claimed MCV sites (no allied yard/refinery/lease exclusion, no wider radius).
-	// McvLeasePublish off = own MCV leases are not published to the team.
-	// McvFallbackGuard off = the safe-path base fallback runs as before (also with a lease or an own yard/MCV near the base).
+	// McvLeasePublish off = own MCV leases are not published to the team (nor republished at a load).
+	// McvFallbackGuard off = the safe-path base fallback runs as before (USER ruling 12-05 on: the base deploy only for a player with no construction yard at all).
 	public static partial class AblationIds
 	{
 		public const string McvAllyAccess = "mcv_ally_access";
