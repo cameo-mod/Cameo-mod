@@ -122,31 +122,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly World world;
 		readonly CameoLogHub decisionHub; // BOT-DECISION-LOG-01: observation only; null sink in release.
 
-		// BOT-DECISION-LOG-01 review fix: lease_conflict is rate-limited per unit lease. One record at the first conflict of each
-		// (unit, issuer, holder, verdict), then every LeaseConflictEvery-th repeat with the running count, so a re-issue storm
-		// cannot fill the shared sink queue and drop other modules' records.
-		const int LeaseConflictEvery = 50;
-		const int LeaseConflictPerTick = 4;
-		readonly Dictionary<long, LeaseConflictTally> leaseConflictTallies = new();
+		// BOT-DECISION-LOG-01: lease_conflict records are counted per lease and rate-limited by LeaseConflictLimiter (review fix round 2).
+		readonly BotModules.LeaseConflictLimiter<Actor> leaseConflicts = new();
 		int? leaseConflictSeat;
-		int leaseConflictTick = -1;
-		int leaseConflictThisTick;
-
-		// One unit's conflicts under one lease (its holder and claim tick): a per-(issuer, verdict) running count.
-		sealed class LeaseConflictTally
-		{
-			public readonly Actor Unit;
-			public readonly int AcquiredTick;
-			public readonly string Holder;
-			public readonly Dictionary<(string Issuer, BotModules.BotOrderVerdict Verdict), int> Counts = new();
-
-			public LeaseConflictTally(Actor unit, int acquiredTick, string holder)
-			{
-				Unit = unit;
-				AcquiredTick = acquiredTick;
-				Holder = holder;
-			}
-		}
 
 		// AR-8: a queued order carries the context it was emitted under — the instanced issuer
 		// (`Type@ordinal`, or a provider's ambient IssueAs name) and the attack-response flag.
@@ -452,33 +430,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
 
-			// Per tick: at most LeaseConflictPerTick records; every 600 ticks the tallies of dead units are dropped.
-			var now = world.WorldTick;
-			if (now != leaseConflictTick)
-			{
-				leaseConflictTick = now;
-				leaseConflictThisTick = 0;
-				if (now % 600 == 0)
-					foreach (var id in leaseConflictTallies.Where(kv => kv.Value.Unit.IsDead || !kv.Value.Unit.IsInWorld).Select(kv => kv.Key).ToList())
-						leaseConflictTallies.Remove(id);
-			}
-
-			// The count belongs to one lease: a new holder or a new claim (acquiredTick) starts it again.
-			var unitId = (long)unit.ActorID;
-			if (!leaseConflictTallies.TryGetValue(unitId, out var tally) || tally.AcquiredTick != acquiredTick || tally.Holder != holder)
-				leaseConflictTallies[unitId] = tally = new LeaseConflictTally(unit, acquiredTick, holder);
-
-			var key = (issuer, verdict);
-			var count = tally.Counts.GetValueOrDefault(key) + 1;
-			tally.Counts[key] = count;
-			if (count != 1 && count % LeaseConflictEvery != 0)
+			// Per tick budget, cadence and the dead-unit sweep live in LeaseConflictLimiter (review fix round 2).
+			if (!leaseConflicts.TryRecord(world.WorldTick, (long)unit.ActorID, unit, acquiredTick, holder, issuer, verdict, a => !a.IsDead && a.IsInWorld, out var count))
 				return;
-
-			// Burst bound: a re-issue storm over many units shares this tick's budget; the rest are counted and reported on their next repeat.
-			if (leaseConflictThisTick >= LeaseConflictPerTick)
-				return;
-
-			leaseConflictThisTick++;
 			leaseConflictSeat ??= Array.IndexOf(world.Players, player);
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("anomaly", world.WorldTick, "unit_lease")
 				.Str("anomaly", "lease_conflict")
@@ -510,8 +464,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			var leases = (IBotUnitLeases)registry;
 			var lease = leases.LeaseOf(unit);
 			var holder = lease?.Owner;
-			if (holder == null && leaseConflictTallies.Count > 0)
-				leaseConflictTallies.Remove((long)unit.ActorID); // the lease ended: its conflict tally ends with it
+			if (holder == null && leaseConflicts.Tracked > 0)
+				leaseConflicts.Forget((long)unit.ActorID); // the lease ended: its conflict tally ends with it
 			var ri = registry.Info;
 			var (verdict, first) = gate.Judge(issuer, holder, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
 			if (verdict != BotModules.BotOrderVerdict.Allow)
