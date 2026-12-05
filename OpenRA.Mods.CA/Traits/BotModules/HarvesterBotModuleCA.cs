@@ -117,6 +117,13 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Maximum candidate destinations probed (pathfind + threat check) per re-routed harvester per scan.")]
 		public readonly int LogisticsRouteProbeMax = 4;
 
+		[Desc("UBA-HARV-01 (switch HarvesterSingleOwner): every harvester order (Harvest, ForceDock, retreat) claims the unit's",
+			"Harvest lease first and is skipped when another module holds it. Off = the orders are issued as before.")]
+		public readonly bool HarvesterSingleOwner = false;
+
+		[Desc("UBA-HARV-01: ticks a Harvest lease lasts without renewal; a harvester is re-claimed on each order.")]
+		public readonly int HarvestLeaseTicks = 750;
+
 		public override object Create(ActorInitializer init) { return new HarvesterBotModuleCA(init.Self, this); }
 	}
 
@@ -608,6 +615,7 @@ namespace OpenRA.Mods.CA.Traits
 							var tcell = nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)));
 							if (mobile.PathFinder.PathMightExistForLocomotorBlockedByImmovable(mobile.Locomotor, harv.Location, tcell))
 							{
+								if (HarvestOrderMayIssue(harv))
 								bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, tcell), false));
 								needHarvs--;
 								harvestersCanAssign--;
@@ -623,7 +631,8 @@ namespace OpenRA.Mods.CA.Traits
 						}
 						else
 						{
-							bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)))), false));
+							if (HarvestOrderMayIssue(harv))
+						bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)))), false));
 							needHarvs--;
 							harvestersCanAssign--;
 							usedHarvs.Add(harv);
@@ -868,7 +877,8 @@ namespace OpenRA.Mods.CA.Traits
 			var newSafeResourcePatch = FindNextResource(h.Actor, h);
 			AIUtils.BotDebug($"AI: Harvester {h.Actor} is idle. Ordering to {newSafeResourcePatch} in search for new resources.");
 			if (newSafeResourcePatch.Type != TargetType.Invalid)
-				bot.QueueOrder(new Order("Harvest", h.Actor, newSafeResourcePatch, false));
+				if (HarvestOrderMayIssue(h.Actor))
+					bot.QueueOrder(new Order("Harvest", h.Actor, newSafeResourcePatch, false));
 			else
 				h.NoResourcesCooldown = Info.ScanIntervalMultiplerWhenNoResources;
 
@@ -959,6 +969,26 @@ namespace OpenRA.Mods.CA.Traits
 				resourceLayer.CellChanged -= ResourceCellChanged;
 		}
 
+		// UBA-HARV-01 (switch HarvesterSingleOwner): every harvester order claims the unit's Harvest lease first and is skipped
+		// when another module holds it. Off (the default) it always passes, so the orders are issued as before.
+		bool HarvestOrderMayIssue(Actor actor)
+		{
+			if (!Info.HarvesterSingleOwner)
+				return true;
+
+			if (BotUnitLeases.TryClaim(BotUnitLeases.Of(player), actor, nameof(HarvesterBotModuleCA), BotLeasePurpose.Harvest, Info.HarvestLeaseTicks))
+				return true;
+
+			if (decisionHub?.Decisions.Enabled == true)
+				decisionHub.Decisions.Commit(BotDecisionLine.Begin("anomaly", world.WorldTick, ModuleId)
+					.Int("seat", Seat)
+					.Str("anomaly", "harvest_lease_refused")
+					.Long("actor_id", actor.ActorID)
+					.Str("actor", actor.Info.Name));
+
+			return false;
+		}
+
 		void IBotUnitLeaseLost.LeaseLost(Actor actor, string newOwner, BotLeasePurpose purpose)
 		{
 			// §B4: an emergency pre-empted a unit we re-routed — no re-order this cycle; it re-enters the
@@ -995,7 +1025,8 @@ namespace OpenRA.Mods.CA.Traits
 			var harvester = self.Trait<Harvester>();
 			if (!harvester.IsEmpty)
 			{
-				bot.QueueOrder(new Order("ForceDock", self, Target.FromActor(dock.Value.Actor), false));
+				if (HarvestOrderMayIssue(self))
+					bot.QueueOrder(new Order("ForceDock", self, Target.FromActor(dock.Value.Actor), false));
 				return;
 			}
 
@@ -1016,14 +1047,16 @@ namespace OpenRA.Mods.CA.Traits
 			var retreatLoc = mobile.NearestCell(preferredRetreatLoc, IsValidRetreatLoc, 1, 5);
 			var hasRetreat = IsValidRetreatLoc(retreatLoc);
 			if (hasRetreat)
-				bot.QueueOrder(new Order("Move", self, Target.FromCell(world, retreatLoc), false));
+				if (HarvestOrderMayIssue(self))
+					bot.QueueOrder(new Order("Move", self, Target.FromCell(world, retreatLoc), false));
 
 			var wrapper = harvesters.TryGetValue(self, out var existingWrapper)
 				? existingWrapper
 				: new HarvesterTraitWrapper(self);
 			var resourceTarget = FindNextResource(self, wrapper);
 			if (resourceTarget.Type != TargetType.Invalid)
-				bot.QueueOrder(new Order("Harvest", self, resourceTarget, hasRetreat));
+				if (HarvestOrderMayIssue(self))
+					bot.QueueOrder(new Order("Harvest", self, resourceTarget, hasRetreat));
 		}
 	}
 }
