@@ -3760,6 +3760,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					parkedUntil[f.Index] = tick + Info.ParkTicks;
 					if (deployRejectedLogged.Add(f.Index))
 					{
+						RecordFieldRejected(mcv, f, tick);
 #if CAMEO_DEV_LOGGING
 						Log.Write("debug", $"AI ({player.ClientIndex}): BZ field {f.Index} at {f.Center} parked {Info.ParkTicks} ticks — no deployable cell in the annulus for {mcv.Info.Name} at tick {tick}");
 #endif
@@ -4415,7 +4416,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				claimAttempts[want.Index] = now;
 				if (park)
 				{
-					parkedUntil[want.Index] = world.WorldTick + Info.ParkTicks;
+					RecordClaimParked(want, now, world.WorldTick);
+						parkedUntil[want.Index] = world.WorldTick + Info.ParkTicks;
 					claimAttempts.Remove(want.Index);
 					claimField = null;
 					wantsRefinery = false;
@@ -6286,6 +6288,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// A refinery is wanted only while more anchors are claimable than refineries already in flight — never by
 			// comparing totals (a duplicate stacked at home must not spend a forward anchor's quota).
 			wantsRefinery = AnchorRefineryWanted(order.Count, queued);
+			RecordRefineryWant(order.Count, queued, tick);
 			if (order.Count == 0)
 			{
 				anchorStuck = (null, 0, refineryCells.Count);
