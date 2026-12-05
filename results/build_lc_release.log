@@ -1,0 +1,23 @@
+﻿  Determining projects to restore...
+  All projects are up-to-date for restore.
+  OpenRA.Game -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Game.dll
+  OpenRA.Mods.Common -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Common.dll
+  OpenRA.Mods.Cameo.Contracts -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.Contracts.dll
+  OpenRA.Mods.D2k -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.D2k.dll
+  OpenRA.Mods.Cnc -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cnc.dll
+  OpenRA.Mods.AS -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.AS.dll
+  OpenRA.Test -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Test.dll
+  OpenRA.Mods.CA -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.CA.dll
+  OpenRA.Mods.Cameo.Unified -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.Unified.dll
+  OpenRA.Mods.Fransbot -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Fransbot.dll
+  OpenRA.Mods.Cameo -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.dll
+C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Dev\DevCashBonus.cs(38,7): warning CS0169: The field 'DevCashBonus.percent' is never used [C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Test\OpenRA.Mods.Cameo.Test.csproj]
+  OpenRA.Mods.Cameo.Test -> C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.Test.dll
+
+Build succeeded.
+
+C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Dev\DevCashBonus.cs(38,7): warning CS0169: The field 'DevCashBonus.percent' is never used [C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Test\OpenRA.Mods.Cameo.Test.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:46.35

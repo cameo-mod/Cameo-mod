@@ -1,0 +1,18 @@
+﻿Test run for C:\cameo-wt\codemonkey\bot-decision-log-01\engine\bin\OpenRA.Mods.Cameo.Test.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  Failed HubForwardsSourcesRegisteredAfterTheSinkIsInstalled [33 ms]
+  Error Message:
+     Assert.That(sink.Registered, Is.EqualTo(new[] { early, late }))
+  Expected is <OpenRA.Mods.Cameo.Test.BotDecisionLineTest+FakeSource[2]>, actual is <System.Collections.Generic.List`1[OpenRA.Mods.CA.Traits.IBotDecisionSource]> with 1 elements
+  Values differ at index [0]
+  Expected: <OpenRA.Mods.Cameo.Test.BotDecisionLineTest+FakeSource>
+  But was:  <OpenRA.Mods.Cameo.Test.BotDecisionLineTest+FakeSource>
+
+  Stack Trace:
+     at OpenRA.Mods.Cameo.Test.BotDecisionLineTest.HubForwardsSourcesRegisteredAfterTheSinkIsInstalled() in C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Test\BotDecisionLineTest.cs:line 104
+
+1)    at OpenRA.Mods.Cameo.Test.BotDecisionLineTest.HubForwardsSourcesRegisteredAfterTheSinkIsInstalled() in C:\cameo-wt\codemonkey\bot-decision-log-01\OpenRA.Mods.Cameo.Test\BotDecisionLineTest.cs:line 104
+
+
+
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 50 ms - OpenRA.Mods.Cameo.Test.dll (net10.0)
