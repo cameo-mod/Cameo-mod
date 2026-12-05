@@ -6237,6 +6237,8 @@ Player:
 		AwayFromAlliedTargetTypes: Structure, Defense
 		AwayFromEnemyTargetTypes: Structure, Defense
 	ObservedMinelayerBotModule:
+		# UBA-SPEC-01: each minelayer this module orders holds the Mission lease. Ablation row minelayer_single_owner.
+		MinelayerSingleOwner: true
 		RequiresCondition: genericbot
 		FogMinelayer: true
 		MinelayingActorTypes: ra1_allies_minelayer
