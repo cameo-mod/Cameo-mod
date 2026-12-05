@@ -21,6 +21,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// Every rule here reads own actors, allied actors the player can see right now, and values the planner already holds; it never reads an ally's orders or hidden state.
 	public partial class ExpansionPlannerBotModule
 	{
+		public enum LeaseClaimStep
+		{
+			Keep,
+			Publish,
+			ForeignHolds,
+		}
 
 		/// <summary>Pure rules of EXPAND-FIX-01, free of world state so the tests can drive them.</summary>
 		public static class ExpandFixPolicy
@@ -72,13 +78,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public static bool AlliedClaimCounts(bool bound, bool holderLiveAndOwned, int expires, int now) =>
 				bound ? holderLiveAndOwned : expires > now;
 
+			/// <summary>
+			/// F3, at a hand-out: Keep = the claim is in the registry and bound to this MCV (nothing to do). ForeignHolds = another claim of ours already sits on the site (not ours to replace).
+			/// Publish = anything else, including a record that says "published" while the registry has lost the claim (a load, a cleanup): it is rebuilt now, before another planner can decide on the site.
+			/// </summary>
+			public static LeaseClaimStep NextLeaseClaimStep(bool recordMatchesSite, bool ownLeaseClaimOnSite, bool anyClaimOnSite)
+			{
+				if (recordMatchesSite && ownLeaseClaimOnSite)
+					return LeaseClaimStep.Keep;
+
+				return anyClaimOnSite && !ownLeaseClaimOnSite ? LeaseClaimStep.ForeignHolds : LeaseClaimStep.Publish;
+			}
+
 			/// <summary>F3: an own lease claim lives while its MCV is alive and owned by us and, when leases are tracked at all, the MCV still holds its lease.</summary>
 			public static bool LeaseClaimLives(bool actorLiveAndOwned, bool leasesTracked, bool holdsLease) =>
 				actorLiveAndOwned && (!leasesTracked || holdsLease);
 
-			/// <summary>F4: the base fallback is only for an MCV with no lease and no own yard or other own MCV already at the base.</summary>
-			public static bool FallbackAllowed(bool holdsLease, bool ownYardNearBase, bool otherOwnMcvNearBase) =>
-				!holdsLease && !ownYardNearBase && !otherOwnMcvNearBase;
+			/// <summary>
+			/// F4: the base fallback is only for an MCV with no lease and no own yard or other own MCV already at the base. A player with no own yard anywhere is the exception (Orchestrator ruling 12-05):
+			/// its MCV is the last-yard recovery and is never refused, whatever it holds.
+			/// </summary>
+			public static bool FallbackAllowed(bool holdsLease, bool ownYardNearBase, bool otherOwnMcvNearBase, bool noYardAnywhere) =>
+				noYardAnywhere || (!holdsLease && !ownYardNearBase && !otherOwnMcvNearBase);
 		}
 
 		/// <summary>
@@ -102,97 +123,175 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		McvExpandContext expandContext;
 		int expandContextTick = int.MinValue;
 
-		// Allied assets are scanned live, never cached across ticks: an asset that appeared (a yard, a refinery, an MCV that became visible or was just built) is counted the tick it exists, and one that is lost stops counting at once.
-		// The scan reads only what the player can see (an allied actor in view) and the own MCVs.
+		// ALLIED ASSET INDEX (USER ruling 12-05: alliances never change except once, in backstab mode, when the last team wins and disbands into a free-for-all; so there is no per-tick ally re-check and no per-tick world walk).
+		// The ally-player set is built once at game start and rebuilt only when the world says the alliances changed (INotifyAlliancesChanged, raised by BackstabGameMode). Our own and the allies' providers (any building that gives build access),
+		// refineries and MCV candidates are kept from the world's actor add/remove events (as DefenseCoveragePlanner keeps its building set): one seeding walk at the game's first bot tick (ticks 0-10 are outside the spike gates), none afterwards.
+		// An add event costs an ownership test and, for an own or allied actor only, a type test. A read re-checks life, ownership and visibility on every entry, so a hidden, destroyed, captured or de-allied actor never governs a decision.
+		// Cost and bound: a read visits our own and the allies' actors with these traits (no world walk, no budget, never a partial answer).
+		// KNOWN LIMIT: an actor that changes owner without leaving the world (a capture) is not re-indexed. A capture away from an ally or from us drops it at the next read (the owner test); a building an ally captures joins the index when it is next added.
+		readonly AssetIndex<OpenRA.Player, Actor> assetIndex = new();
+		HashSet<OpenRA.Player> allyPlayers;
+		bool assetIndexHooked;
+		bool assetIndexSeeded;
+
+		// Hooked only when a row that reads the index is armed in the yaml, so every other bot (and every other game mode) pays nothing.
+		void HookAssetIndex(ExpansionPlannerBotModuleInfo info)
+		{
+			if (!(info.McvAllyAccess || info.McvAllyExclusion || info.McvLeasePublish || info.McvFallbackGuard || info.CrawlAllyAnchor))
+				return;
+
+			assetIndexHooked = true;
+			world.ActorAdded += AssetAdded;
+			world.ActorRemoved += AssetRemoved;
+		}
+
+		void INotifyActorDisposing.Disposing(Actor self)
+		{
+			if (!assetIndexHooked)
+				return;
+
+			world.ActorAdded -= AssetAdded;
+			world.ActorRemoved -= AssetRemoved;
+		}
+
+		// Before the seeding walk has run, the walk itself will see the actor.
+		void AssetAdded(Actor a)
+		{
+			if (assetIndexSeeded)
+				IndexAsset(a);
+		}
+
+		void AssetRemoved(Actor a)
+		{
+			if (assetIndexSeeded)
+				assetIndex.Remove(a.ActorID);
+		}
+
+		// Ownership first: the type of an actor that is neither ours nor an ally's is never read.
+		void IndexAsset(Actor a)
+		{
+			if (a.Owner != player && !allyPlayers.Contains(a.Owner))
+				return;
+
+			var info = a.Info;
+			var kinds = IndexedAssetKind.None;
+			if (info.HasTraitInfo<GivesBuildableAreaInfo>())
+				kinds |= IndexedAssetKind.Provider;
+
+			if (info.HasTraitInfo<RefineryInfo>())
+				kinds |= IndexedAssetKind.Refinery;
+
+			if (info.HasTraitInfo<TransformsInfo>() && info.HasTraitInfo<MobileInfo>())
+				kinds |= IndexedAssetKind.Transformer;
+
+			assetIndex.Add(a.ActorID, a.Owner, a, kinds);
+		}
+
+		HashSet<OpenRA.Player> ComputeAllyPlayers()
+		{
+			var set = new HashSet<OpenRA.Player>();
+			foreach (var p in world.Players)
+				if (p != player && p.RelationshipWith(player) == PlayerRelationship.Ally)
+					set.Add(p);
+
+			return set;
+		}
+
+		// The one walk: the ally set, then every actor that has one of the three traits, filtered by owner before anything else is read.
+		void SeedAssetIndex()
+		{
+			assetIndex.Clear();
+			allyPlayers = ComputeAllyPlayers();
+			assetIndexSeeded = true;
+			foreach (var a in world.ActorsHavingTrait<GivesBuildableArea>())
+				IndexAsset(a);
+
+			foreach (var a in world.ActorsHavingTrait<Refinery>())
+				IndexAsset(a);
+
+			foreach (var a in world.ActorsHavingTrait<Transforms>())
+				IndexAsset(a);
+		}
+
+		// False = this planner has no armed row that reads the index (nothing was hooked), so there is nothing to read.
+		bool EnsureAssetIndex()
+		{
+			if (!assetIndexHooked)
+				return false;
+
+			if (!assetIndexSeeded)
+				SeedAssetIndex();
+
+			return true;
+		}
+
+		// Raised once by BackstabGameMode when the last team disbands: the ally set is rebuilt and the entries of players who are no longer allies are dropped. Alliances only end there, so nothing is re-walked;
+		// a player who became an ally (no shipped mode does this) would make the next read reseed once.
+		void INotifyAlliancesChanged.AlliancesChanged()
+		{
+			if (!assetIndexSeeded)
+				return;
+
+			var now = ComputeAllyPlayers();
+			var gained = false;
+			foreach (var p in now)
+				if (!allyPlayers.Contains(p))
+				{
+					gained = true;
+					break;
+				}
+
+			allyPlayers = now;
+			assetIndex.Prune(owner => owner == player || now.Contains(owner));
+			if (gained)
+				assetIndexSeeded = false;
+		}
+
+		// An allied actor counts only while it is alive, in the world, owned by an ally (not by us) and visible to us right now.
 		bool IsVisibleAlly(Actor a)
 		{
 			if (a.IsDead || !a.IsInWorld || a.Owner == player)
 				return false;
 
-			var ally = a.Owner.RelationshipWith(player) == PlayerRelationship.Ally;
+			var ally = allyPlayers != null && allyPlayers.Contains(a.Owner);
 			return ExpandFixPolicy.AlliedAssetCounts(false, true, false, ally, ally && a.CanBeViewedByPlayer(player));
 		}
 
-		// STATIC BOUND (by design): every scan visits at most the budget below per trait population per call, so one call costs O(budget) whatever the map or the population. A population past its budget is cut short
-		// (fail-open: fewer allied assets seen = the legacy behaviour for the unseen ones) and, in a DEV build, logged once, so the pilot's decision log shows whether any real game ever reaches it.
-		// Budgets: 2048 buildable-area actors (every building of every player), 256 refineries, 256 transformable actors (MCVs).
-		const int ScanBuildingBudget = 2048;
-		const int ScanRefineryBudget = 256;
-		const int ScanMcvBudget = 256;
-
-#if CAMEO_DEV_LOGGING
-		bool scanBudgetLogged;
-
-		void ScanBudgetHit(string population)
-		{
-			if (scanBudgetLogged)
-				return;
-
-			scanBudgetLogged = true;
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX scan budget reached on {population} at tick {world.WorldTick}: the rest is not seen (legacy behaviour for it)");
-		}
-#endif
-
 		// The cells of the visible allied construction yards and refineries. Visibility and ownership are checked before any read of the actor's type.
-		void ScanAlliedAssets(out List<CPos> yards, out List<CPos> refineries)
+		void ReadAlliedAssets(out List<CPos> yards, out List<CPos> refineries)
 		{
 			yards = new List<CPos>();
-			var visited = 0;
-			foreach (var a in world.ActorsHavingTrait<GivesBuildableArea>())
-			{
-				if (++visited > ScanBuildingBudget)
-				{
-#if CAMEO_DEV_LOGGING
-					ScanBudgetHit("buildings");
-#endif
-					break;
-				}
+			refineries = new List<CPos>();
+			if (!EnsureAssetIndex())
+				return;
 
+			foreach (var (_, a) in assetIndex.Of(IndexedAssetKind.Provider))
 				if (IsVisibleAlly(a) && constructionYardTypes.Contains(a.Info.Name))
 					yards.Add(a.Location);
-			}
 
-			refineries = new List<CPos>();
-			visited = 0;
-			foreach (var a in world.ActorsHavingTrait<Refinery>())
-			{
-				if (++visited > ScanRefineryBudget)
-				{
-#if CAMEO_DEV_LOGGING
-					ScanBudgetHit("refineries");
-#endif
-					break;
-				}
-
+			foreach (var (_, a) in assetIndex.Of(IndexedAssetKind.Refinery))
 				if (IsVisibleAlly(a))
 					refineries.Add(a.Location);
-			}
 		}
 
 		// The position of every MCV that reserves the ground it stands on, whatever its orders: a visible allied MCV, or one of ours that holds no lease and no team-expansion site.
-		// Ownership and visibility come first (an enemy or hidden actor's type and traits are never read); only then the MCV type test.
-		List<(uint Id, CPos Cell)> ScanPhysicalMcvs()
+		// Ownership and visibility come first (a hidden actor's type is never read); only then the MCV type test.
+		List<(uint Id, CPos Cell)> ReadPhysicalMcvs()
 		{
 			var mcvs = new List<(uint Id, CPos Cell)>();
-			var visited = 0;
-			foreach (var a in world.ActorsHavingTrait<Transforms>())
+			if (!EnsureAssetIndex())
+				return mcvs;
+
+			foreach (var (id, a) in assetIndex.Of(IndexedAssetKind.Transformer))
 			{
-				if (++visited > ScanMcvBudget)
-				{
-#if CAMEO_DEV_LOGGING
-					ScanBudgetHit("transformable actors");
-#endif
-					break;
-				}
-
 				var own = a.Owner == player;
-				if (own ? a.IsDead || !a.IsInWorld || mcvLeases.Holds(a.ActorID) || expansionMcvSites.ContainsKey(a.ActorID) : !IsVisibleAlly(a))
+				if (own ? a.IsDead || !a.IsInWorld || mcvLeases.Holds(id) || expansionMcvSites.ContainsKey(id) : !IsVisibleAlly(a))
 					continue;
 
-				if (!constructionMcvTypes.Contains(a.Info.Name) || !a.Info.HasTraitInfo<MobileInfo>())
+				if (!constructionMcvTypes.Contains(a.Info.Name))
 					continue;
 
-				mcvs.Add((a.ActorID, a.Location));
+				mcvs.Add((id, a.Location));
 			}
 
 			return mcvs;
@@ -210,7 +309,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>F2: the radius around an MCV site inside which a field is not an MCV target.</summary>
 		int McvReservationRadius() => ExpandFixPolicy.ReservationRadius(McvAllyExclusionOn, Info.ClaimRadiusCells, McvAllyExclusionOn ? McvShortCrawlRange() : 0);
 
-		// One context per tick: the gate runs per field and per MCV. It is rebuilt from a live scan each tick (see ScanAlliedAssets), so additions and losses both show at once; the hand-out itself re-scans (TryPublishLeaseClaim).
+		// One context per tick: the gate runs per field and per MCV. It is built on demand from the asset index (see ReadAlliedAssets), so an addition or a loss shows at once; the hand-out reads the index again (TryPublishLeaseClaim).
 		McvExpandContext ExpandContext()
 		{
 			var now = world.WorldTick;
@@ -223,8 +322,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!access && !exclusion)
 				return expandContext = null;
 
-			ScanAlliedAssets(out var yards, out var refineries);
-			var physical = exclusion ? ScanPhysicalMcvs() : new List<(uint Id, CPos Cell)>();
+			ReadAlliedAssets(out var yards, out var refineries);
+			var physical = exclusion ? ReadPhysicalMcvs() : new List<(uint Id, CPos Cell)>();
 			IReadOnlyList<CPos> anchors = ownYardCells;
 			if (access && yards.Count > 0)
 				anchors = CrawlAnchors(ownYardCells, yards);
@@ -281,9 +380,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!McvLeasePublishOn)
 				return true;
 
-			// Revalidated from live scans taken now, not from the per-tick context or any cache: an MCV or an allied yard or refinery that appeared since the tick's context was built still refuses the hand-out.
+			// Revalidated from the index read now, not from the per-tick context: an MCV or an allied yard or refinery that appeared since the tick's context was built still refuses the hand-out.
 			var taken = new List<CPos>(AlliedReservationCenters());
-			foreach (var (id, cell) in ScanPhysicalMcvs())
+			foreach (var (id, cell) in ReadPhysicalMcvs())
 				if (id != mcv.ActorID)
 					taken.Add(cell);
 
@@ -291,7 +390,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var coveredByAlly = false;
 			if (McvAllyExclusionOn)
 			{
-				ScanAlliedAssets(out var allyYards, out var allyRefineries);
+				ReadAlliedAssets(out var allyYards, out var allyRefineries);
 				coveredByAlly = ExpandFixPolicy.AllyExcluded(site, allyYards, allyRefineries, radius, Info.ClaimRadiusCells);
 			}
 
@@ -303,14 +402,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 			}
 
+			// The record of what this planner published is not proof that the claim is still in the registry (a load drops it, the registry's own cleanup can too): the registry is read each time, so a lost claim is published again here.
 			var registry = ExpansionClaims;
-			if (leaseClaimSites.TryGetValue(mcv.ActorID, out var held) && held == site)
+			var recordMatches = leaseClaimSites.TryGetValue(mcv.ActorID, out var held) && held == site;
+			var present = registry.Claims.TryGetValue((player, site), out var existing);
+			var step = ExpandFixPolicy.NextLeaseClaimStep(recordMatches, present && existing.Lease && existing.ActorId == mcv.ActorID, present);
+			if (step == LeaseClaimStep.Keep)
 				return true;
 
 			ReleaseLeaseClaim(mcv.ActorID);
 
 			// An own team-expansion claim already sits on this exact site: it reserves it, and it is not ours to replace.
-			if (registry.Claims.ContainsKey((player, site)))
+			if (step == LeaseClaimStep.ForeignHolds)
 				return true;
 
 			registry.Claims[(player, site)] = new ExpansionClaim(player, world.WorldTick, mcv.ActorID, 0, Lease: true);
@@ -360,18 +463,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					break;
 				}
 
+			// Own transformers come from the asset index (no world walk); with the index unhooked there are none to see.
 			var mcvNear = false;
-			foreach (var a in world.ActorsHavingTrait<Transforms>())
-				if (a != mcv && a.Owner == player && a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<MobileInfo>()
-					&& RoleOf(a.Info) != McvRole.BaseBuilding && (a.Location - origin).Length <= radius)
-				{
-					mcvNear = true;
-					break;
-				}
+			if (EnsureAssetIndex())
+				foreach (var (_, a) in assetIndex.Of(IndexedAssetKind.Transformer))
+					if (a != mcv && a.Owner == player && a.IsInWorld && !a.IsDead
+						&& RoleOf(a.Info) != McvRole.BaseBuilding && (a.Location - origin).Length <= radius)
+					{
+						mcvNear = true;
+						break;
+					}
 
-			var allowed = ExpandFixPolicy.FallbackAllowed(holdsLease, yardNear, mcvNear);
+			// Orchestrator ruling 12-05 (F4 "no yard"): a player with no own yard anywhere has this MCV as its last-yard recovery, so the guard never refuses it (the existing emergency policy places it).
+			var noYardAnywhere = ownYardCells.Count == 0;
+			var allowed = ExpandFixPolicy.FallbackAllowed(holdsLease, yardNear, mcvNear, noYardAnywhere);
 #if CAMEO_DEV_LOGGING
-			if (!allowed)
+			if (noYardAnywhere)
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F4 MCV {mcv.ActorID} is the last-yard recovery (no own yard): the base fallback stays allowed at tick {world.WorldTick}");
+			else if (!allowed)
 				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F4 MCV {mcv.ActorID} not sent to the base {origin}: lease {holdsLease}, own yard near {yardNear}, other own MCV near {mcvNear}, at tick {world.WorldTick}");
 #endif
 			return allowed;

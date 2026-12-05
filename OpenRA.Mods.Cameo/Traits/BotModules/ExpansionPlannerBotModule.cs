@@ -691,7 +691,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	public partial class ExpansionPlannerBotModule : ConditionalTrait<ExpansionPlannerBotModuleInfo>, IBotTick, IBotExpansionTargetProvider,
 		IBotMcvExpansionSiteProvider, IBotMcvExpansionOpportunityProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
 		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction,
-		OpenRA.Mods.CA.Traits.IBotDecisionSource
+		OpenRA.Mods.CA.Traits.IBotDecisionSource, INotifyActorDisposing, INotifyAlliancesChanged
 	{
 		public readonly struct FieldScore
 		{
@@ -1148,16 +1148,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!CrawlAllyAnchorOn)
 				return ownYardCells;
 
-			List<CPos> allied = null;
-			foreach (var a in world.ActorsHavingTrait<GivesBuildableArea>())
-			{
-				if (a.IsDead || !a.IsInWorld || a.Owner == player || a.Owner.RelationshipWith(player) != PlayerRelationship.Ally
-					|| !a.CanBeViewedByPlayer(player) || !constructionYardTypes.Contains(a.Info.Name))
-					continue;
-
-				(allied ??= new List<CPos>()).Add(a.Location);
-			}
-
+			// The visible allied yards come from the asset index (EXPAND-FIX-01), not from a walk of the world's buildable-area actors.
+			ReadAlliedAssets(out var allied, out _);
 			return CrawlAnchors(ownYardCells, allied);
 		}
 
@@ -1561,6 +1553,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+			HookAssetIndex(info);
 
 			// BOT-DECISION-LOG-01 WP3: queued until the host installs the decision sink (a no-op in release).
 			decisionHub = world.WorldActor.TraitOrDefault<OpenRA.Mods.CA.Traits.CameoLogHub>();
@@ -4079,6 +4072,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// PERF-UB-PICK-01 item 4: the BotTick body, unchanged, one call deeper (the DEV slow-call guard of ExpansionPlannerBotModule.SlowCall.cs wraps the call).
 		void BotTickVisit(IBot bot)
 		{
+			// EXPAND-FIX-01: the one seeding walk of the allied asset index, at the game's first bot tick (ticks 0-10 are outside the spike gates).
+			EnsureAssetIndex();
+
 			// LC4 (AI_REVIEW_FRANSOTTO P1c): TraitEnabled may run before the resource map's own condition is granted in
 			// the same batch, so a null / disabled cache is re-resolved here instead of idling for the whole match.
 			if (resourceMap == null || !resourceMap.IsTraitEnabled())

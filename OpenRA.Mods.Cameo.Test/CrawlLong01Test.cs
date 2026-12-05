@@ -185,7 +185,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var node = MiniYaml.FromString(Source("packaging/ai.yaml"), "ai").Single(n => n.Key == "Player").Value.Nodes.Single(n => n.Key == "ExpansionPlannerBotModule");
 			Assert.That(node.Value.Nodes.Any(n => n.Key == "CrawlTargetSticky" && n.Value.Value == "true"), Is.True);
-			Assert.That(node.Value.Nodes.Any(n => n.Key == "BoundCrawlLinkSupply"), Is.False, "the bounded supply stays off (never exercised in V08D; see CRAWL_LONG_01)");
+			Assert.That(node.Value.Nodes.Any(n => n.Key == "BoundCrawlLinkSupply" && n.Value.Value == "true"), Is.True, "the bounded supply is armed in the generic block since the maintainer's 12-04 playtest baseline (master 9bde7e494)");
 		}
 	}
 }
