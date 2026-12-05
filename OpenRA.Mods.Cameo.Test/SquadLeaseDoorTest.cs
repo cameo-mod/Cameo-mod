@@ -428,5 +428,118 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(rig.Token("a"), Is.Not.EqualTo(before));
 			Assert.That(rig.Claimed, Does.Contain("a"));
 		}
+
+		// The adapter the squad manager uses, bound to the real lease table. Resolves counts the registry lookups.
+		sealed class AdapterRig
+		{
+			public readonly SquadMembershipBook<string, object> Book = new();
+			public readonly BotLeaseTable<string> Table = new(enforceGenerations: true);
+			public readonly HashSet<string> Claimed = new();
+			public readonly SquadRoster<Squad> Roster = new(s => s.Units.Record(), s => s.Units.Forget());
+			public readonly SquadLeaseAdapter<string, BotLeaseTable<string>> Adapter;
+			public readonly List<string> Ended = new();
+			public bool Open = true;
+			public int Resolves;
+
+			public AdapterRig()
+			{
+				Adapter = new SquadLeaseAdapter<string, BotLeaseTable<string>>(Claimed,
+					() => { Resolves++; return Open ? Table : null; },
+					(t, k) => t.TryClaim(k, Me, BotLeasePurpose.Squad, 100, 200),
+					(t, k) => t.Release(k, Me));
+				Book.Entered = Adapter.Entered;
+				Book.Left = Adapter.Left;
+				Table.OnEnded += e => Ended.Add(e.Key + ":" + e.Reason);
+			}
+
+			public string Owner(string key) => Table.LeaseOf(key, 100)?.Owner;
+
+			public Squad NewSquad(params Unit[] units)
+			{
+				var s = new Squad(Book);
+				foreach (var u in units)
+					s.Units.Add(u);
+
+				Roster.Add(s);
+				return s;
+			}
+		}
+
+		[Test]
+		public void AnUnmatchedExitInAMoveIsReleasedThroughTheAdapterWhenTheMoveEnds()
+		{
+			// Sol HOLD on 39a2374c: the release at the end of a move ran after the Left call had put its registry away
+			// (a stalemate participant that left its squad and failed the new squad's live/ownership checks).
+			var rig = new AdapterRig();
+			Unit a = new("a"), b = new("b");
+			var from = rig.NewSquad(a, b);
+			var to = rig.NewSquad();
+			var before = rig.Resolves;
+
+			Assert.DoesNotThrow(() =>
+			{
+				using (SquadLeaseDoor<string>.Move(rig.Adapter.Door))
+				{
+					from.Units.Remove(a);
+					from.Units.Remove(b);
+					to.Units.Add(a);
+					Assert.That(rig.Owner("b"), Is.EqualTo(Me), "held until the move ends");
+				}
+			});
+
+			Assert.That(rig.Owner("b"), Is.Null, "b entered no squad: its lease is really released at the end of the move");
+			Assert.That(rig.Ended, Is.EqualTo(new[] { "b:Released" }));
+			Assert.That(rig.Owner("a"), Is.EqualTo(Me));
+			Assert.That(rig.Claimed, Is.EquivalentTo(new[] { "a" }));
+			Assert.That(rig.Resolves - before, Is.EqualTo(4), "one lookup per list write that reaches the book, one for the release at the end");
+		}
+
+		[Test]
+		public void AMoveThatEndsAfterTheRegistryWentAwayReleasesNothingAndDoesNotThrow()
+		{
+			var rig = new AdapterRig();
+			var a = new Unit("a");
+			var from = rig.NewSquad(a);
+			Assert.DoesNotThrow(() =>
+			{
+				using (SquadLeaseDoor<string>.Move(rig.Adapter.Door))
+				{
+					from.Units.Remove(a);
+					rig.Open = false;
+				}
+			});
+
+			Assert.That(rig.Ended, Is.Empty);
+			Assert.That(rig.Claimed, Is.Empty, "the manager no longer counts it as held");
+		}
+
+		[Test]
+		public void WhileTheDoorIsClosedTheAdapterMakesNoRegistryCall()
+		{
+			var rig = new AdapterRig { Open = false };
+			var a = new Unit("a");
+			var s = rig.NewSquad(a);
+			s.Units.Remove(a);
+			Assert.That(rig.Table.Count, Is.EqualTo(0));
+			Assert.That((rig.Adapter.Door.Claims, rig.Adapter.Door.Refused, rig.Adapter.Door.Releases), Is.EqualTo((0, 0, 0)));
+
+			// Opened later (the registry's condition landed): the next write claims.
+			rig.Open = true;
+			s.Units.Add(a);
+			Assert.That(rig.Owner("a"), Is.EqualTo(Me));
+		}
+
+		[Test]
+		public void OneListWriteResolvesTheRegistryOnce()
+		{
+			var rig = new AdapterRig();
+			var a = new Unit("a");
+			var s = rig.NewSquad();
+			s.Units.Add(a);
+			Assert.That(rig.Resolves, Is.EqualTo(1));
+			s.Units.Remove(a);
+			Assert.That(rig.Resolves, Is.EqualTo(2));
+			Assert.That(rig.Owner("a"), Is.Null);
+		}
 	}
 }

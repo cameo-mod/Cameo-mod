@@ -1173,9 +1173,10 @@ namespace OpenRA.Mods.CA.Traits
 			// UBA-SQUAD-01 S3: off = the book has no listener, so not one call is added to a list write.
 			if (info.SquadLeaseMembership)
 			{
-				squadLeaseDoor = new SquadLeaseDoor<Actor>(claimedBySquads, SquadDoorClaim, SquadDoorRelease);
-				Members.Entered = SquadDoorEntered;
-				Members.Left = SquadDoorLeft;
+				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease);
+				squadLeaseDoor = squadLeaseAdapter.Door;
+				Members.Entered = squadLeaseAdapter.Entered;
+				Members.Left = squadLeaseAdapter.Left;
 			}
 		}
 
@@ -3001,60 +3002,25 @@ namespace OpenRA.Mods.CA.Traits
 
 		int LeaseHeartbeatTicks() => Math.Max(200, Info.AttackForceInterval * 4);
 
-		// UBA-SQUAD-01 S3 (switch SquadLeaseMembership, ablation row squad_lease_membership). Null when the switch is off.
-		// The membership book calls in from every squad list write, so these four do no list write and no squad logic:
-		// one registry call each. A refused unit stays in its list and the heartbeat below hands it off as before.
+		// UBA-SQUAD-01 S3 (switch SquadLeaseMembership, ablation row squad_lease_membership). Both null when the switch is off.
+		// The membership book calls the adapter from every squad list write; it does no list write and no squad logic, one
+		// registry call each. A refused unit stays in its list and the heartbeat below hands it off as before.
+		// The adapter resolves the registry itself whenever it needs it (also for a release made when a move ends), never from a field of this class.
+		readonly SquadLeaseAdapter<Actor, IBotUnitLeases> squadLeaseAdapter;
 		internal readonly SquadLeaseDoor<Actor> squadLeaseDoor;
 		AblationLatch ablateSquadLeaseDoor;
-		IBotUnitLeases squadDoorLeases;
 
-		// The registry is resolved per call (never cached, LC4) and only for the length of that call.
-		bool SquadDoorOpen(out IBotUnitLeases leases)
+		// The registry, or null when the door is closed: switch off, row ablated, or no registry (classic). Resolved per call, never cached (LC4).
+		IBotUnitLeases SquadDoorRegistry()
 		{
-			leases = null;
 			if (squadLeaseDoor == null || ablateSquadLeaseDoor.Off(Player, AblationIds.SquadLeaseMembership))
-				return false;
+				return null;
 
-			leases = BotUnitLeases.Of(Player);
-			return leases != null;
+			return BotUnitLeases.Of(Player);
 		}
 
-		void SquadDoorEntered(Actor actor)
-		{
-			if (!SquadDoorOpen(out var leases))
-				return;
-
-			var outer = squadDoorLeases;
-			squadDoorLeases = leases;
-			try
-			{
-				squadLeaseDoor.Entered(actor);
-			}
-			finally
-			{
-				squadDoorLeases = outer;
-			}
-		}
-
-		void SquadDoorLeft(Actor actor)
-		{
-			if (!SquadDoorOpen(out var leases))
-				return;
-
-			var outer = squadDoorLeases;
-			squadDoorLeases = leases;
-			try
-			{
-				squadLeaseDoor.Left(actor);
-			}
-			finally
-			{
-				squadDoorLeases = outer;
-			}
-		}
-
-		bool SquadDoorClaim(Actor actor) => squadDoorLeases.TryClaim(actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
-		void SquadDoorRelease(Actor actor) => squadDoorLeases.Release(actor, LeaseOwner);
+		bool SquadDoorClaim(IBotUnitLeases leases, Actor actor) => leases.TryClaim(actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
+		static void SquadDoorRelease(IBotUnitLeases leases, Actor actor) => leases.Release(actor, LeaseOwner);
 
 		void ReconcileSquadLeases()
 		{
@@ -3091,7 +3057,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// S3: with the door on, the claims and releases below are the safety net and each one the door missed is counted.
-			var door = SquadDoorOpen(out _) ? squadLeaseDoor : null;
+			var door = SquadDoorRegistry() != null ? squadLeaseDoor : null;
 
 			// The pool is unowned: drop entries another module claimed since they
 			// entered, before any draft site can pull them this pass. They leave

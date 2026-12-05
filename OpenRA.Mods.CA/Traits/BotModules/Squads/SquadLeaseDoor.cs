@@ -166,4 +166,84 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public string CountersDetail() =>
 			$"door_claims={Claims};door_refused={Refused};door_releases={Releases};door_late={LateClaims};door_bypass={Bypass};door_moves={Moves};door_refused_now={RefusedNow}";
 	}
+
+	/// <summary>
+	/// UBA-SQUAD-01 S3: the door of one squad manager bound to its lease registry. The registry is not kept: it is resolved
+	/// for each call (<paramref name="resolve"/> answers null while the door is closed: switch ablated, no registry), and a
+	/// claim or release the door makes on its own, outside an Entered/Left call (the releases at the end of a
+	/// <see cref="SquadLeaseDoor{TKey}.Move"/>), resolves it again at that moment. Engine-free, so a test drives the
+	/// same class the manager uses.
+	/// </summary>
+	public sealed class SquadLeaseAdapter<TKey, TRegistry>
+		where TRegistry : class
+	{
+		public readonly SquadLeaseDoor<TKey> Door;
+		readonly Func<TRegistry> resolve;
+		readonly Func<TRegistry, TKey, bool> claim;
+		readonly Action<TRegistry, TKey> release;
+
+		// The registry of the Entered/Left call that is running, so one list write resolves it once. Null between calls.
+		TRegistry current;
+
+		public SquadLeaseAdapter(HashSet<TKey> claimed, Func<TRegistry> resolve, Func<TRegistry, TKey, bool> claim, Action<TRegistry, TKey> release)
+		{
+			this.resolve = resolve;
+			this.claim = claim;
+			this.release = release;
+			Door = new SquadLeaseDoor<TKey>(claimed, Claim, Release);
+		}
+
+		/// <summary>For the membership book: the unit entered its first squad. No effect while the door is closed.</summary>
+		public void Entered(TKey key)
+		{
+			var registry = resolve();
+			if (registry == null)
+				return;
+
+			var outer = current;
+			current = registry;
+			try
+			{
+				Door.Entered(key);
+			}
+			finally
+			{
+				current = outer;
+			}
+		}
+
+		/// <summary>For the membership book: the unit left its last squad. No effect while the door is closed.</summary>
+		public void Left(TKey key)
+		{
+			var registry = resolve();
+			if (registry == null)
+				return;
+
+			var outer = current;
+			current = registry;
+			try
+			{
+				Door.Left(key);
+			}
+			finally
+			{
+				current = outer;
+			}
+		}
+
+		bool Claim(TKey key)
+		{
+			var registry = current ?? resolve();
+			return registry != null && claim(registry, key);
+		}
+
+		// Also reached with no call running (a move ended with a unit still out): the registry is resolved here, then.
+		// No registry any more = nothing is held there, so there is nothing to release.
+		void Release(TKey key)
+		{
+			var registry = current ?? resolve();
+			if (registry != null)
+				release(registry, key);
+		}
+	}
 }
