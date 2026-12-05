@@ -296,7 +296,7 @@ namespace OpenRA.Mods.Cameo.Test
 				Table.OnEnded += e => Ended.Add(e.Key + ":" + e.Reason + ":" + e.Generation);
 			}
 
-			public int Token(string key) => Table.LeaseOf(key, Now)?.Generation ?? 0;
+			public long Token(string key) => Table.LeaseOf(key, Now)?.Generation ?? 0L;
 			public string Owner(string key) => Table.LeaseOf(key, Now)?.Owner;
 
 			public Squad NewSquad(params Unit[] units)
@@ -382,7 +382,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Unit a = new("a"), b = new("b");
 			var from = rig.NewSquad(a, b);
 			var to = rig.NewSquad();
-			int ta = rig.Token("a"), tb = rig.Token("b");
+			long ta = rig.Token("a"), tb = rig.Token("b");
 
 			using (SquadLeaseDoor<string>.Move(rig.Door))
 			{
