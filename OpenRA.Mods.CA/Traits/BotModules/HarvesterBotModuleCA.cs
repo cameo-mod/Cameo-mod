@@ -370,6 +370,7 @@ namespace OpenRA.Mods.CA.Traits
 		// BOT-DECISION-LOG-01: the last state verdict logged (cap hold or skipped request). A repeat of it is not logged again;
 		// a harvester request resets it, so the next hold is logged as a change.
 		string lastHarvesterVerdict;
+		AblationLatch ablateHarvesterSingleOwner; // UBA-HARV-01 row harvester_single_owner (no provider = switch active)
 
 		void RecordHarvesterChange(string decision, string reason, int live, int limit)
 		{
@@ -973,7 +974,7 @@ namespace OpenRA.Mods.CA.Traits
 		// when another module holds it. Off (the default) it always passes, so the orders are issued as before.
 		bool HarvestOrderMayIssue(Actor actor)
 		{
-			if (!Info.HarvesterSingleOwner)
+			if (!Info.HarvesterSingleOwner || ablateHarvesterSingleOwner.Off(player, AblationIds.HarvesterSingleOwner))
 				return true;
 
 			if (BotUnitLeases.TryClaim(BotUnitLeases.Of(player), actor, nameof(HarvesterBotModuleCA), BotLeasePurpose.Harvest, Info.HarvestLeaseTicks))

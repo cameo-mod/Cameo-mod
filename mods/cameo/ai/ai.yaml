@@ -3891,6 +3891,8 @@ Player:
 	# upstream A/B reference. The per-field cap (MaxHarvestersPerResourceIndice, default 4: saturated fields get no new
 	# harvesters, surplus is pushed to lacking fields) is LIVE for genericbot; classic opts out (maintainer 2026-10-02).
 	HarvesterBotModuleCA@generic:
+		# UBA-HARV-01: every harvester order claims the Harvest lease first. Ablation row harvester_single_owner.
+		HarvesterSingleOwner: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24
