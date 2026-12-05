@@ -8,6 +8,7 @@
  */
 #endregion
 
+using System;
 using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
@@ -18,8 +19,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		CameoLogHub decisionHub;
 		bool? decisionLoggedRefineryWant;
+		int decisionSeat = -2; // resolved on first use: the player's index in world.Players, the index the header seat record writes
 
 		public string ModuleId => "mcv_expansion";
+
+		// Every record carries the seat, so a multi-bot game can be split per bot.
+		int Seat
+		{
+			get
+			{
+				if (decisionSeat == -2)
+					decisionSeat = Array.IndexOf(world.Players, player);
+
+				return decisionSeat;
+			}
+		}
 
 		public void DescribeSwitches(IBotDecisionSink sink, int tick)
 		{
@@ -38,6 +52,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("seat", Seat)
 				.Int("active_mcv_reservations", ActiveMcvReservationCenters().Length)
 				.Str("wanted_prerequisite", wantedMcvPrerequisite)
 				.Bool("deploy_fail_park_on", McvDeployFailParkOn)
@@ -53,6 +68,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
 				.Str("decision", "site_candidate_route_ok")
 				.Long("mcv_id", mcv.ActorID)
 				.Int("field", s.Index)
@@ -68,6 +84,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
 				.Str("decision", "safety_abort")
 				.Str("reason", "zone_or_threat")
 				.Long("mcv_id", mcv.ActorID)
@@ -84,6 +101,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
 				.Str("decision", "field_rejected")
 				.Str("reason", "no_deployable_cell")
 				.Long("mcv_id", mcv.ActorID)
@@ -99,6 +117,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
 				.Str("decision", "claim_parked")
 				.Str("reason", "refinery_built_without_claim")
 				.Int("field", want.Index)
@@ -118,6 +137,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			decisionLoggedRefineryWant = wantsRefinery;
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
 				.Str("decision", "refinery_want")
 				.Str("reason", wantsRefinery ? "claimable_above_queued" : "no_claimable_above_queued")
 				.Bool("wanted", wantsRefinery)
@@ -125,9 +145,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("queued", queued));
 		}
 
-		static void WriteSwitch(IBotDecisionSink sink, int tick, string name, bool value)
+		void WriteSwitch(IBotDecisionSink sink, int tick, string name, bool value)
 		{
-			sink.Commit(BotDecisionLine.Begin("switch", tick, "mcv_expansion")
+			sink.Commit(BotDecisionLine.Begin("switch", tick, ModuleId)
+				.Int("seat", Seat)
 				.Str("name", name)
 				.Str("value", value ? "on" : "off"));
 		}

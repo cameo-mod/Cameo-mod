@@ -4417,7 +4417,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (park)
 				{
 					RecordClaimParked(want, now, world.WorldTick);
-						parkedUntil[want.Index] = world.WorldTick + Info.ParkTicks;
+					parkedUntil[want.Index] = world.WorldTick + Info.ParkTicks;
 					claimAttempts.Remove(want.Index);
 					claimField = null;
 					wantsRefinery = false;
