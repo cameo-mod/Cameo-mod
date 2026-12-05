@@ -54,8 +54,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>BOT-DECISION-LOG-01: the decision sink, separate from the mission/engagement sink. Null in release.</summary>
 		public IBotDecisionSink Decisions { get; private set; } = NullBotDecisionSink.Instance;
 
-		// Every module that registers is kept for the life of the world, so a sink installed later still receives it.
+		// Sources registered before the sink is resolved (at WorldLoaded). Held only until then: the install replays them
+		// and clears the list, and the release path drops them. Nothing is retained for the rest of the world's life.
 		readonly List<IBotDecisionSource> decisionSources = new();
+		bool decisionSinkResolved;
 
 		public void InstallDecisions(IBotDecisionSink sink)
 		{
@@ -64,21 +66,38 @@ namespace OpenRA.Mods.CA.Traits
 				throw new InvalidOperationException("A bot decision log sink is already installed.");
 
 			Decisions = sink;
+			decisionSinkResolved = true;
 			foreach (var source in decisionSources)
 				sink.Register(source);
+			decisionSources.Clear();
 		}
 
 		/// <summary>
-		/// Registers a module with the decision sink. Modules are created before the sink is installed (at WorldLoaded), so
-		/// the hub keeps every source and <see cref="InstallDecisions"/> replays them all. A source registered after the
-		/// install goes straight to the sink, which writes its switches at once. With the null sink it is only kept.
+		/// Called when no decision sink is installed (the release path, or the DEV switch is off). Drops the queued sources
+		/// so the hub holds no module references; later registrations are then no-ops.
+		/// </summary>
+		public void ReleaseDecisionSources()
+		{
+			decisionSinkResolved = true;
+			decisionSources.Clear();
+		}
+
+		/// <summary>
+		/// Registers a module with the decision sink. Modules are created before the sink is resolved (at WorldLoaded), so an
+		/// unresolved registration is queued for <see cref="InstallDecisions"/>. After an install it goes straight to the sink,
+		/// which writes its switches at once. With the null sink after release it is a no-op.
 		/// </summary>
 		public void RegisterDecisionSource(IBotDecisionSource source)
 		{
 			ArgumentNullException.ThrowIfNull(source);
-			decisionSources.Add(source);
 			if (Decisions != NullBotDecisionSink.Instance)
+			{
 				Decisions.Register(source);
+				return;
+			}
+
+			if (!decisionSinkResolved)
+				decisionSources.Add(source);
 		}
 	}
 }

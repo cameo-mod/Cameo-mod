@@ -122,6 +122,20 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.Throws<InvalidOperationException>(() => hub.InstallDecisions(new RecordingBotDecisionSink()));
 		}
 
+		[Test]
+		public void HubReleaseDropsQueuedSourcesAndKeepsNoneAfterward()
+		{
+			var hub = new CameoLogHub();
+			hub.RegisterDecisionSource(new FakeSource("before"));
+			hub.ReleaseDecisionSources();
+			hub.RegisterDecisionSource(new FakeSource("after"));
+
+			var sink = new RecordingBotDecisionSink();
+			hub.InstallDecisions(sink);
+
+			Assert.That(sink.Registered, Is.Empty);
+		}
+
 		// Test double: a source that only has a module id. The line methods are never called here.
 		sealed class FakeSource : IBotDecisionSource
 		{

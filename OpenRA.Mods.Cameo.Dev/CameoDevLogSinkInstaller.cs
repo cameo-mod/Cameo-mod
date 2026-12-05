@@ -228,6 +228,8 @@ namespace OpenRA.Mods.Cameo.Dev
 			decisions = BotDecisionLogSinkDev.TryStart(world);
 			if (decisions != null)
 				hub.InstallDecisions(decisions);
+			else
+				hub.ReleaseDecisionSources();
 		}
 
 		void ITick.Tick(Actor self)
