@@ -88,6 +88,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 #endif
 
+#if CAMEO_DEV_LOGGING // a source registered before install is replayed: DEV only
 		[Test]
 		public void HubForwardsSourcesRegisteredAfterTheSinkIsInstalled()
 		{
@@ -103,6 +104,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(sink.Registered, Is.EqualTo(new[] { early, late }));
 		}
+
+#endif
 
 #if CAMEO_DEV_LOGGING // queued registration: DEV only
 		[Test]
