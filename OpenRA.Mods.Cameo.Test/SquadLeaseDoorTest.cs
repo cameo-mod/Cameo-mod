@@ -541,5 +541,78 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(rig.Resolves, Is.EqualTo(2));
 			Assert.That(rig.Owner("a"), Is.Null);
 		}
+
+		// Save and load. A load is what IGameSaveTraitData.ResolveTraitData does: the roster is cleared, each saved squad
+		// gets its units while it is not yet in the roster, then it is added. No lease or token is read from the save.
+		[Test]
+		public void ALoadIntoALiveRosterReleasesTheOldMembersAndClaimsTheRestoredOnes()
+		{
+			var rig = new AdapterRig();
+			rig.NewSquad(new Unit("a"), new Unit("b"));
+			rig.NewSquad(new Unit("c"));
+			var before = rig.Table.LeaseOf("a", 100)?.Generation ?? 0;
+			Assert.That(before, Is.Not.EqualTo(0));
+
+			rig.Roster.Clear();
+			Assert.That(rig.Claimed, Is.Empty, "clearing the roster leaves no squad lease behind");
+			Assert.That((rig.Owner("a"), rig.Owner("b"), rig.Owner("c")), Is.EqualTo(((string)null, (string)null, (string)null)));
+
+			// The save holds a and b in one squad; c is not in it (gone between save and load).
+			rig.NewSquad(new Unit("a"), new Unit("b"));
+
+			Assert.That(rig.Claimed, Is.EquivalentTo(new[] { "a", "b" }));
+			Assert.That((rig.Owner("a"), rig.Owner("b"), rig.Owner("c")), Is.EqualTo((Me, Me, (string)null)));
+			Assert.That(rig.Table.LeaseOf("a", 100)?.Generation ?? 0, Is.Not.EqualTo(before), "a lease is rebuilt on load, its old token is never reused");
+			Assert.That((rig.Adapter.Door.Bypass, rig.Adapter.Door.RefusedNow), Is.EqualTo((0, 0)));
+		}
+
+		[Test]
+		public void ALoadIntoAFreshWorldClaimsEachRestoredMemberOnceAndLeavesAForeignUnitAlone()
+		{
+			// A loaded game starts with an empty registry and an empty claimed set; another module restored first and holds x.
+			var rig = new AdapterRig();
+			rig.Table.TryClaim("x", "engineers", BotLeasePurpose.Squad, 100, 200);
+			var shared = new Unit("b");
+
+			var s1 = rig.NewSquad(new Unit("a"), shared, new Unit("x"));
+			rig.NewSquad(shared);
+
+			Assert.That(rig.Claimed, Is.EquivalentTo(new[] { "a", "b" }));
+			Assert.That(rig.Adapter.Door.Claims, Is.EqualTo(2), "a unit saved in two squads is claimed once");
+			Assert.That(rig.Owner("x"), Is.EqualTo("engineers"));
+			Assert.That(s1.Units.Count, Is.EqualTo(3), "the refused unit stays in the restored list for the heartbeat to hand off");
+			Assert.That(rig.Adapter.Door.RefusedNow, Is.EqualTo(1));
+			Assert.That(rig.Ended, Is.Empty, "a load ends no lease in a fresh world");
+		}
+
+		[Test]
+		public void ALoadBeforeTheRegistryIsThereTouchesNothingAndTheHeartbeatClaimsTheMembers()
+		{
+			var rig = new AdapterRig { Open = false };
+			var s = rig.NewSquad(new Unit("a"), new Unit("b"));
+
+			Assert.That(rig.Claimed, Is.Empty);
+			Assert.That((rig.Owner("a"), rig.Owner("b")), Is.EqualTo(((string)null, (string)null)));
+			Assert.That(s.Units.Count, Is.EqualTo(2), "the restored squad is complete without a registry");
+
+			// The registry is there from the first bot tick on: the heartbeat claims every member, as it did before S3.
+			rig.Open = true;
+			foreach (var key in s.Units.Keys())
+			{
+				Assert.That(rig.Table.TryClaim(key, Me, BotLeasePurpose.Squad, 100, 200));
+				rig.Adapter.Door.HeartbeatClaimed(key);
+				rig.Claimed.Add(key);
+			}
+
+			Assert.That((rig.Owner("a"), rig.Owner("b")), Is.EqualTo((Me, Me)));
+
+			// These two count as writes the door did not see (DEV counter only): the door was closed when they were restored.
+			Assert.That(rig.Adapter.Door.Bypass, Is.EqualTo(2));
+
+			// From here the door works as usual.
+			s.Units.RemoveAt(0);
+			Assert.That(rig.Owner("a"), Is.Null);
+			Assert.That(rig.Claimed, Is.EquivalentTo(new[] { "b" }));
+		}
 	}
 }
