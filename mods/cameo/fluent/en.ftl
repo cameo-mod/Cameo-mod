@@ -689,3 +689,4 @@ notification-bot-personality-guerrilla = { $bot } is playing Guerrilla: many sma
 checkbox-remaster-art-container =
     .label = C&C Remastered HD Art (requires restart)
     .tooltip = Render Tiberian Dawn terrain with C&C Remastered Collection HD artwork. Requires the Collection installed via Steam. Toggle this, then restart the game for it to take effect.
+checkbox-bot-decision-log-container = Log bot decisions (host, takes effect next game)
