@@ -76,6 +76,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// ARMY-FIRST-02: repairs switched off below the cash floor, and new repairs not started because of it.
 		public int CashSuspends { get; private set; }
 		public int CashHolds { get; private set; }
+		bool cashHoldLogged; // BOT-DECISION-LOG-01: the cash hold is logged once per episode, not on every hit.
 
 		public BaseRepairBotModule(Actor self, BaseRepairBotModuleInfo info)
 			: base(info)
@@ -161,6 +162,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var tick = world.WorldTick;
 			var belowFloor = BelowFloor();
+			if (!belowFloor)
+				cashHoldLogged = false;
 
 			// Own buildings only: the bot's knowledge of its own base, no fog involved.
 			foreach (var tp in world.ActorsWithTrait<RepairableBuilding>())
@@ -204,12 +207,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!rb.Repairers.Contains(player) && e.Damage.Value > 0)
 				{
 					CashHolds++;
-					RecordDecision("repair_hold", "below_cash_floor", self, e.DamageState, world.WorldTick, "hit");
+					RecordCashHold(self, e.DamageState, world.WorldTick);
 				}
 
 				return;
 			}
 
+			cashHoldLogged = false;
 			var decision = Consider(bot, self, rb, e.DamageState, e.Damage.Value <= 0, world.WorldTick, "hit");
 			if (decision == BaseRepairDecision.Order)
 			{
@@ -273,6 +277,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var a in pendingSince.Where(kv => kv.Key.IsDead || tick - kv.Value >= Info.PendingOrderTicks)
 				.Select(kv => kv.Key).ToList())
 				pendingSince.Remove(a);
+		}
+
+		// BOT-DECISION-LOG-01: the cash hold is logged once when it starts, not on every hit that meets it.
+		void RecordCashHold(Actor self, DamageState state, int tick)
+		{
+			if (cashHoldLogged)
+				return;
+
+			cashHoldLogged = true;
+			RecordDecision("repair_hold", "below_cash_floor", self, state, tick, "hit");
 		}
 
 		// BOT-DECISION-LOG-01: one decision record per repair order, suspend or hold. Observation only; no-op when the sink is off.
