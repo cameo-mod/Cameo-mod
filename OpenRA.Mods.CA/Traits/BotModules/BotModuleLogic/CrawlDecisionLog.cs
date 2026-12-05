@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -46,19 +47,28 @@ namespace OpenRA.Mods.CA.Traits
 		int lastPickLink = -1;
 		CPos lastPickCell;
 		int lastClaimLogTick = -BotDecisionLogSchema.StatePeriodTicks;
-		uint holdQueueId;
-		string holdItem;
+
+		// The item each queue is currently held on (queue actor id -> item): a hold is written once per queue and item, so two queues
+		// that both hold a link do not write on every sweep. Cleared when the queue's hold is released by the watchdog or the link is placed.
+		readonly Dictionary<uint, string> heldItems = new();
+
+		// The law switch rows are written once the planner's providers are resolved (they are found on the module's first tick, after the sink replays
+		// the sources at WorldLoaded), or as "no_law" at the first state after the grace period when no law ever appears.
+		bool lawRowsWritten;
+		bool noLawRowsWritten;
 
 		readonly struct PendingOrder
 		{
 			public readonly string Item;
+			public readonly ImmutableArray<string> Variants;
 			public readonly CPos Cell;
 			public readonly int Tick;
 			public readonly int Link;
 
-			public PendingOrder(string item, CPos cell, int tick, int link)
+			public PendingOrder(string item, ImmutableArray<string> variants, CPos cell, int tick, int link)
 			{
 				Item = item;
+				Variants = variants;
 				Cell = cell;
 				Tick = tick;
 				Link = link;
@@ -83,7 +93,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		public string ModuleId => Module;
 
-		/// <summary>True only while the decision sink is installed and enabled; call sites test it before building any argument.</summary>
+		/// <summary>True only while the decision sink is installed and enabled. Every hook tests it first; the poll's call site also tests it so the delegate is not built while off.</summary>
 		public bool Active => hub?.Decisions.Enabled == true;
 
 		// The player's index in world.Players, the index the header seat record writes; resolved on first use (players exist by then).
@@ -255,17 +265,16 @@ namespace OpenRA.Mods.CA.Traits
 			hub.Decisions.Commit(NoForwardLine(Seat, tick, item, aim, frontier, best, stats));
 		}
 
-		/// <summary>A READY crawl link is held for lack of an aim. Written once per held item and queue, not on every sweep.</summary>
+		/// <summary>A READY crawl link is held for lack of an aim. Written once per held item and queue (any number of queues), not on every sweep.</summary>
 		public void Hold(uint queueId, string item, int tick)
 		{
 			if (!Active)
 				return;
 
-			if (holdQueueId == queueId && holdItem == item)
+			if (heldItems.TryGetValue(queueId, out var held) && held == item)
 				return;
 
-			holdQueueId = queueId;
-			holdItem = item;
+			heldItems[queueId] = item;
 			holds++;
 			hub.Decisions.Commit(HoldLine(Seat, tick, item, "held"));
 		}
@@ -276,8 +285,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!Active)
 				return;
 
-			holdQueueId = 0;
-			holdItem = null;
+			heldItems.Remove(queueId);
 			hub.Decisions.Commit(HoldLine(Seat, tick, item, "released_by_watchdog"));
 		}
 
@@ -295,19 +303,30 @@ namespace OpenRA.Mods.CA.Traits
 			hub.Decisions.Commit(ClaimRefusedLine(Seat, tick, item, claimRefusals));
 		}
 
-		/// <summary>The crawl placement order was issued: the order record, and the engine's answer is polled by <see cref="PollOutcomes"/>.</summary>
-		public void Placed(string item, CPos cell, int tick)
+		/// <summary>
+		/// The crawl placement order was issued: the order record (the queue's hold, if any, ended), and the engine's answer is polled by
+		/// <see cref="PollOutcomes"/>. <paramref name="variants"/> are the placement variants of the item (the engine may stand a variant actor).
+		/// </summary>
+		public void Placed(uint queueId, string item, ImmutableArray<string> variants, CPos cell, int tick)
 		{
 			if (!Active)
 				return;
 
+			heldItems.Remove(queueId);
 			var link = lastPickLink >= 0 && lastPickCell == cell ? lastPickLink : -1;
-			pending.Add(new PendingOrder(item, cell, tick, link));
+			pending.Add(new PendingOrder(item, variants, cell, tick, link));
 			hub.Decisions.Commit(OrderLine(Seat, tick, item, cell, link));
 		}
 
-		/// <summary>Resolve the pending orders: accepted once a building stands on the cell, refused after the timeout.</summary>
-		public void PollOutcomes(int tick, Func<CPos, bool> standsAt)
+		/// <summary>True when an actor of this name is the ordered building: the item itself or one of its placement variants.</summary>
+		public static bool IsOrderedBuilding(string actorName, string item, ImmutableArray<string> variants) =>
+			actorName == item || (!variants.IsDefaultOrEmpty && variants.Contains(actorName));
+
+		/// <summary>
+		/// Resolve the pending orders: accepted once the ordered building (name or variant) stands on the cell, refused after the timeout.
+		/// <paramref name="standsAt"/> takes the cell, the ordered item and its variants.
+		/// </summary>
+		public void PollOutcomes(int tick, Func<CPos, string, ImmutableArray<string>, bool> standsAt)
 		{
 			if (!Active || pending.Count == 0)
 				return;
@@ -315,7 +334,7 @@ namespace OpenRA.Mods.CA.Traits
 			for (var i = pending.Count - 1; i >= 0; i--)
 			{
 				var p = pending[i];
-				if (standsAt(p.Cell))
+				if (standsAt(p.Cell, p.Item, p.Variants))
 				{
 					accepted++;
 					hub.Decisions.Commit(OutcomeLine(Seat, tick, p.Item, p.Cell, p.Link, true, tick - p.Tick));
@@ -342,18 +361,44 @@ namespace OpenRA.Mods.CA.Traits
 			WriteSwitch(sink, tick, "BaseCrawlRadius", info.BaseCrawlRadius.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "BaseCrawlCostThreshold", info.BaseCrawlCostThreshold.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
+			WriteLawSwitches(sink, tick);
+		}
+
+		// The law rows read the planner's providers, which the module resolves on its first tick, after the sink replays the sources at WorldLoaded.
+		// They are written as soon as a law provider is there (this call, or the next state), and as "no_law" only when none appeared by the first state
+		// after the grace period; a law that appears later writes its real rows after that.
+		void WriteLawSwitches(IBotDecisionSink sink, int tick)
+		{
+			if (lawRowsWritten)
+				return;
+
 			var law = baseBuilder.RefineryLawProvider();
-			WriteSwitch(sink, tick, "CrawlAdvanceOnly", law == null ? "no_law" : law.CrawlAdvanceOnly ? "on" : "off");
-			WriteSwitch(sink, tick, "CrawlAdvanceSearch", law == null ? "no_law" : law.CrawlAdvanceSearch ? "on" : "off");
-			WriteSwitch(sink, tick, "CrawlAllyAnchor", law == null ? "no_law" : law.CrawlAllyAnchor ? "on" : "off");
-			WriteSwitch(sink, tick, "CrawlSearchBoundTicks",
-				law == null ? "no_law" : law.CrawlSearchBoundTicks.ToString(System.Globalization.CultureInfo.InvariantCulture));
+			if (law == null)
+			{
+				if (noLawRowsWritten || tick < BotDecisionLogSchema.StatePeriodTicks)
+					return;
+
+				noLawRowsWritten = true;
+				WriteSwitch(sink, tick, "CrawlAdvanceOnly", "no_law");
+				WriteSwitch(sink, tick, "CrawlAdvanceSearch", "no_law");
+				WriteSwitch(sink, tick, "CrawlAllyAnchor", "no_law");
+				WriteSwitch(sink, tick, "CrawlSearchBoundTicks", "no_law");
+				return;
+			}
+
+			lawRowsWritten = true;
+			WriteSwitch(sink, tick, "CrawlAdvanceOnly", law.CrawlAdvanceOnly ? "on" : "off");
+			WriteSwitch(sink, tick, "CrawlAdvanceSearch", law.CrawlAdvanceSearch ? "on" : "off");
+			WriteSwitch(sink, tick, "CrawlAllyAnchor", law.CrawlAllyAnchor ? "on" : "off");
+			WriteSwitch(sink, tick, "CrawlSearchBoundTicks", law.CrawlSearchBoundTicks.ToString(System.Globalization.CultureInfo.InvariantCulture));
 		}
 
 		public void DescribeState(IBotDecisionSink sink, int tick)
 		{
 			if (!sink.Enabled)
 				return;
+
+			WriteLawSwitches(sink, tick);
 
 			var law = baseBuilder.RefineryLawProvider();
 			var target = baseBuilder.ExpansionTarget();

@@ -9,6 +9,7 @@
 #endregion
 
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 
@@ -139,8 +140,8 @@ namespace OpenRA.Mods.Cameo.Test
 				log.Hold(1, "proc", 103);
 				log.HoldReleased(1, "proc", 104);
 				log.ClaimRefused("proc", 105);
-				log.Placed("proc", new CPos(1, 1), 106);
-				log.PollOutcomes(400, _ => false);
+				log.Placed(1, "proc", default, new CPos(1, 1), 106);
+				log.PollOutcomes(400, (_, _, _) => false);
 			});
 		}
 
@@ -153,8 +154,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var log = new CrawlDecisionLog(null, hub, () => 2);
 
 			log.Picked("proc", new CPos(10, 10), new CPos(20, 20), null, 100);
-			log.Placed("proc", new CPos(10, 10), 101);
-			log.Placed("proc", new CPos(99, 99), 102);
+			log.Placed(1, "proc", default, new CPos(10, 10), 101);
+			log.Placed(1, "proc", default, new CPos(99, 99), 102);
 
 			Assert.That(sink.Lines.Count, Is.EqualTo(3));
 			Assert.That(sink.Lines[0], Does.Contain("\"decision\":\"crawl_pick\"").And.Contain("\"link\":1"));
@@ -172,24 +173,60 @@ namespace OpenRA.Mods.Cameo.Test
 			hub.InstallDecisions(sink);
 			var log = new CrawlDecisionLog(null, hub, () => 0);
 
-			log.Placed("proc", new CPos(1, 1), 100);
-			log.Placed("fact", new CPos(2, 2), 100);
+			log.Placed(1, "proc", default, new CPos(1, 1), 100);
+			log.Placed(2, "fact", default, new CPos(2, 2), 100);
 			sink.Lines.Clear();
 
 			// Tick 150: the proc stands, the fact does not and is still inside the window.
-			log.PollOutcomes(150, c => c == new CPos(1, 1));
+			log.PollOutcomes(150, (c, item, _) => c == new CPos(1, 1) && item == "proc");
 			Assert.That(sink.Lines.Count, Is.EqualTo(1));
 			Assert.That(sink.Lines[0], Does.Contain("\"result\":\"accepted\"").And.Contain("\"item\":\"proc\"").And.Contain("\"ticks_after_order\":50"));
 
 			// Past the timeout the fact is refused, once.
 			sink.Lines.Clear();
-			log.PollOutcomes(100 + CrawlDecisionLog.OutcomeTimeoutTicks + 1, _ => false);
+			log.PollOutcomes(100 + CrawlDecisionLog.OutcomeTimeoutTicks + 1, (_, _, _) => false);
 			Assert.That(sink.Lines.Count, Is.EqualTo(1));
 			Assert.That(sink.Lines[0], Does.Contain("\"result\":\"refused\"").And.Contain("\"item\":\"fact\""));
 
 			sink.Lines.Clear();
-			log.PollOutcomes(1000, _ => false);
+			log.PollOutcomes(1000, (_, _, _) => false);
 			Assert.That(sink.Lines, Is.Empty);
+		}
+
+		[Test]
+		public void OutcomeHandsTheOrderedItemAndVariantsToTheStandsPredicate()
+		{
+			var sink = new RecordingSink();
+			var hub = new CameoLogHub();
+			hub.InstallDecisions(sink);
+			var log = new CrawlDecisionLog(null, hub, () => 0);
+			var variants = ImmutableArray.Create("proc.b", "proc.c");
+
+			log.Placed(1, "proc", variants, new CPos(5, 5), 100);
+
+			string seenItem = null;
+			ImmutableArray<string> seenVariants = default;
+			log.PollOutcomes(110, (_, item, v) =>
+			{
+				seenItem = item;
+				seenVariants = v;
+				return false;
+			});
+
+			Assert.That(seenItem, Is.EqualTo("proc"));
+			Assert.That(seenVariants, Is.EqualTo(variants));
+		}
+
+		[Test]
+		public void OrderedBuildingMatchesTheItemOrOneOfItsVariantsOnly()
+		{
+			var variants = ImmutableArray.Create("proc.b");
+
+			Assert.That(CrawlDecisionLog.IsOrderedBuilding("proc", "proc", default), Is.True);
+			Assert.That(CrawlDecisionLog.IsOrderedBuilding("proc.b", "proc", variants), Is.True);
+			Assert.That(CrawlDecisionLog.IsOrderedBuilding("silo", "proc", variants), Is.False, "another own building on the cell is not the ordered one");
+			Assert.That(CrawlDecisionLog.IsOrderedBuilding("silo", "proc", default), Is.False);
+			Assert.That(CrawlDecisionLog.IsOrderedBuilding("proc.b", "proc", ImmutableArray<string>.Empty), Is.False);
 		}
 
 		[Test]
@@ -209,6 +246,43 @@ namespace OpenRA.Mods.Cameo.Test
 			log.Hold(7, "proc", 200);
 			Assert.That(sink.Lines.Count, Is.EqualTo(3));
 			Assert.That(sink.Lines[1], Does.Contain("\"state\":\"released_by_watchdog\""));
+			Assert.That(sink.Lines[2], Does.Contain("\"state\":\"held\""));
+		}
+
+		[Test]
+		public void TwoQueuesHoldingDoNotDropEachOthersDeduplication()
+		{
+			var sink = new RecordingSink();
+			var hub = new CameoLogHub();
+			hub.InstallDecisions(sink);
+			var log = new CrawlDecisionLog(null, hub, () => 0);
+
+			// Queues 7 and 9 alternate every sweep: one line each, then silence.
+			for (var tick = 100; tick < 400; tick += 25)
+			{
+				log.Hold(7, "proc", tick);
+				log.Hold(9, "proc", tick);
+			}
+
+			Assert.That(sink.Lines.Count, Is.EqualTo(2));
+		}
+
+		[Test]
+		public void PlacementEndsTheQueuesHoldSoALaterHoldOfTheSameItemIsWritten()
+		{
+			var sink = new RecordingSink();
+			var hub = new CameoLogHub();
+			hub.InstallDecisions(sink);
+			var log = new CrawlDecisionLog(null, hub, () => 0);
+
+			log.Hold(7, "proc", 100);
+			log.Placed(7, "proc", default, new CPos(3, 3), 150);
+			log.Hold(7, "proc", 400);
+
+			// held, order, held
+			Assert.That(sink.Lines.Count, Is.EqualTo(3));
+			Assert.That(sink.Lines[0], Does.Contain("\"state\":\"held\""));
+			Assert.That(sink.Lines[1], Does.Contain("\"kind\":\"order\""));
 			Assert.That(sink.Lines[2], Does.Contain("\"state\":\"held\""));
 		}
 

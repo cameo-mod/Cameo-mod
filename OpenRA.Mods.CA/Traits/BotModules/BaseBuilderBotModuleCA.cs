@@ -1590,7 +1590,7 @@ namespace OpenRA.Mods.CA.Traits
 			world = self.World;
 			player = self.Owner;
 			CrawlLog = new CrawlDecisionLog(this, world, player, world.WorldActor.TraitOrDefault<CameoLogHub>());
-			builders =new BaseBuilderQueueManagerCA[info.BuildingQueues.Count + info.DefenseQueues.Count];
+			builders = new BaseBuilderQueueManagerCA[info.BuildingQueues.Count + info.DefenseQueues.Count];
 			RefineryBuildings = new ActorIndex.OwnerAndNamesAndTrait<RefineryInfo>(world, info.RefineryTypes, player);
 			powerBuildings = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(world, info.PowerTypes, player);
 			ConstructionYardBuildings = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(world, info.ConstructionYardTypes, player);

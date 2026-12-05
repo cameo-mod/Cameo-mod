@@ -930,7 +930,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			// BOT-DECISION-LOG-01 WP2: the engine's answer to the crawl orders of the decision log (off unless the host armed the sink).
 			if (baseBuilder.CrawlLog.Active)
-				baseBuilder.CrawlLog.PollOutcomes(world.WorldTick, cell => playerBuildings.Any(b => !b.IsDead && b.Location == cell));
+				baseBuilder.CrawlLog.PollOutcomes(world.WorldTick, (cell, item, variants) =>
+					playerBuildings.Any(b => !b.IsDead && b.Location == cell && CrawlDecisionLog.IsOrderedBuilding(b.Info.Name, item, variants)));
 #if CAMEO_DEV_LOGGING
 			CrawlPlacementCheck();
 #endif
@@ -1639,8 +1640,9 @@ namespace OpenRA.Mods.CA.Traits
 					if (type == BuildingType.BaseCrawl)
 						CrawlPlacementNote(currentBuilding.Item, location.Value);
 #endif
-					if (type == BuildingType.BaseCrawl)
-						baseBuilder.CrawlLog.Placed(currentBuilding.Item, location.Value, world.WorldTick);
+					if (type == BuildingType.BaseCrawl && baseBuilder.CrawlLog.Active)
+						baseBuilder.CrawlLog.Placed(queue.Actor.ActorID, currentBuilding.Item, actorInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? [],
+							location.Value, world.WorldTick);
 
 					// REPLAY-HEALTH-LOGGER (F2): the place order is in flight — the intent
 					// emits as PlacementOrdered now; Placed resolves only on actor-lifecycle
