@@ -191,7 +191,7 @@ namespace OpenRA.Mods.Cameo.Traits
 	/// releases entirely while the bot owns no unit-producing structure, so early-tech sequencing and rebuilding a wiped
 	/// production chain can never be starved out by its own guard. Counts own units only (fog honest).
 	/// </summary>
-	public class ArmyFirstBotModule : ConditionalTrait<ArmyFirstBotModuleInfo>, IBotTick, IBotRequestPauseBuildingProduction
+	public class ArmyFirstBotModule : ConditionalTrait<ArmyFirstBotModuleInfo>, IBotTick, IBotRequestPauseBuildingProduction, IBotDecisionSource
 	{
 		readonly ArmyFirstBotModuleInfo info;
 		readonly ArmyShareCA share = new();
@@ -211,6 +211,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		int disabledFromTick = -1;
 		int lastBotTick;
 		bool scanStarted;
+		readonly World decisionWorld;
+		readonly CameoLogHub decisionHub; // BOT-DECISION-LOG-01: observation only; null sink in release.
+		readonly Dictionary<string, bool> lastHoldByItem = new();
 
 		// ARMY-FIRST-02 state, refreshed with the share scan (owned + queued per type, defences) plus admissions since.
 		AblationLatch ablateInstance; // the instance row (Info.AblationRow)
@@ -229,6 +232,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			: base(info)
 		{
 			this.info = info;
+			decisionWorld = init.World;
+			decisionHub = decisionWorld.WorldActor.TraitOrDefault<CameoLogHub>();
+			decisionHub?.RegisterDecisionSource(this);
 		}
 
 		// T(r) in permille from the tier line (500 + 25 r); -1 = unset, which holds K6 closed.
@@ -260,7 +266,7 @@ namespace OpenRA.Mods.Cameo.Traits
 #if CAMEO_DEV_LOGGING
 					CountAf2(building, isFirstCopy && firstCopyOn ? "first_copy" : af2Holds ? "cap_hold" : "cap_admit", tick);
 #endif
-					return af2Holds;
+					return RecordHold(building.Name, af2Holds, essential, tick, "af2");
 				}
 			}
 
@@ -276,7 +282,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (holds)
 				CountShareHold(building, essential, admission, cost);
 #endif
-			return holds;
+			return RecordHold(building.Name, holds, essential, player.World.WorldTick, "army_first");
 		}
 
 #if CAMEO_DEV_LOGGING
@@ -477,6 +483,62 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			ArmyFirstEval.ResumeScan(ref scanCooldown, self.World.WorldTick, disabledFromTick);
 			disabledFromTick = -1;
+		}
+
+		public string ModuleId => "army_first";
+
+		// Every record carries the seat: the player's index in world.Players, the index the header seat record writes.
+		int Seat => System.Array.IndexOf(decisionWorld.Players, player);
+
+		public void DescribeSwitches(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			WriteSwitch(sink, tick, "FirstCopyPasses", info.FirstCopyPasses ? "on" : "off");
+			WriteSwitch(sink, tick, "DefenceFirstCopyCounts", info.DefenceFirstCopyCounts ? "on" : "off");
+			WriteSwitch(sink, tick, "DefenceCapBase", info.DefenceCapBase.ToString());
+			WriteSwitch(sink, tick, "ArmyFirstMinCash", info.ArmyFirstMinCash.ToString());
+		}
+
+		public void DescribeState(IBotDecisionSink sink, int tick)
+		{
+			if (!sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("seat", Seat)
+				.Bool("paused", paused)
+				.Bool("has_unit_producer", hasUnitProducer)
+				.Int("army_units", armyUnits)
+				.Int("defence_cap", defenceCap)
+				.Int("scanned_defences", scannedDefences));
+		}
+
+		// BOT-DECISION-LOG-01: one record per change of an item's hold verdict, not one per production pick. Observation only.
+		bool RecordHold(string item, bool holds, bool essential, int tick, string rule)
+		{
+			if (decisionHub?.Decisions.Enabled == true && (!lastHoldByItem.TryGetValue(item, out var last) || last != holds))
+			{
+				lastHoldByItem[item] = holds;
+				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+					.Int("seat", Seat)
+					.Str("decision", holds ? "building_hold" : "building_admit")
+					.Str("reason", rule)
+					.Str("item", item)
+					.Bool("essential", essential)
+					.Bool("paused", paused));
+			}
+
+			return holds;
+		}
+
+		void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
+		{
+			sink.Commit(BotDecisionLine.Begin("switch", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("name", name)
+				.Str("value", value));
 		}
 
 		void IBotTick.BotTick(IBot bot)
