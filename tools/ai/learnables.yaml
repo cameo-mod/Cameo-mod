@@ -136,10 +136,14 @@ learnables:
         name: Harvesters per refinery / field geometry
         owner: HarvesterBotModuleCA.cs:HarvesterBotModuleCA; BotLimits.cs:BotLimits
         bounds: min=1,max=16,safety_floor=1,unit=harvesters_per_field
-        feature_schema: S.own.harvesters,M.earned,M.spent,field_distance,field_richness,seen_danger,map_features,distance_band,phase
-        credit_metric: marginal_income_less_harvester_loss_and_idle_time
+        # Fit optional investment urgency from qualified DEV outcomes.
+        # Productive capacity, caps and emergency recovery stay deterministic.
+        # Demand uses committed harvester value; count-based bounds above are the legacy parameter.
+        # Effective queue price is separate from fleet value and actual credited throughput.
+        feature_schema: S.own.harvesters,live_harvester_value,pending_harvester_value,M.cash,M.earned,M.spent,M.queue_state,effective_harvester_cost,qualified_spare_capacity,dock_delay,field_distance,field_richness,seen_danger,map_features,distance_band,phase
+        credit_metric: marginal_credited_field_income_less_investment_loss_and_idle_time
         method: smooth_bayesian_threshold
-        scope_keys: faction,map_feature_vector,distance_band,phase
+        scope_keys: faction,matchup,temperament,map_feature_vector,distance_band,phase
         fitter: tools/ai/tune_harvester_allocation.py (planned)
         sample_floor: 120 effective windows per model
         switch: unscheduled
