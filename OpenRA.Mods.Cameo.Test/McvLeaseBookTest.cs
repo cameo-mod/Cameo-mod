@@ -88,11 +88,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(planner, Does.Contain("mcvLeases.Grant(mcv.ActorID, s.Index, s.Center, mcv.Location, tick);"));
 			Assert.That(planner, Does.Contain("mcvLeases.AddCentersExcept(mcv.ActorID, avoid);"));
 			Assert.That(planner, Does.Contain("Info.FieldCoverage && mcvLeases.Count > 0 && TakenByMcvSite(center, mcvLeases.Centers(), Info.ClaimRadiusCells)"));
-			Assert.That(planner, Does.Contain("LeaseObserved((int)McvLeaseEnd.HolderGone, id, mcvLeases.FieldOf(id), default);\n\t\t\t\t\t\tmcvLeases.Release(id);"));
+			Assert.That(planner, Does.Contain("LeaseObserved((int)McvLeaseEnd.HolderGone, id, mcvLeases.FieldOf(id), default);\n\t\t\t\t\t\tReleaseMcvLease(id);"));
 
 			var safe = Source(Dir + "ExpansionPlannerBotModule.McvSafe.cs");
 			Assert.That(safe, Does.Not.Contain("inflightMcvSites"));
-			Assert.That(safe, Does.Contain("LeaseObserved((int)McvLeaseEnd.Abort, mcv.ActorID, track.Field, default);\n\t\t\t\tmcvLeases.Release(mcv.ActorID);"));
+			Assert.That(safe, Does.Contain("LeaseObserved((int)McvLeaseEnd.Abort, mcv.ActorID, track.Field, default);\n\t\t\t\tReleaseMcvLease(mcv.ActorID);"));
 		}
 
 		[Test]

@@ -3761,7 +3761,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (mcvLeases.TryGet(mcv.ActorID, out var savedLease)
 				&& !LastScores.Any(f => f.Center == savedLease.Center && LongMcvFieldEligible(f, mcv.ActorID)))
 			{
-				mcvLeases.Release(mcv.ActorID);
+				ReleaseMcvLease(mcv.ActorID);
 				LeaseObserved((int)McvLeaseEnd.SiteInvalidated, mcv.ActorID, savedLease.Field, savedLease.Center);
 			}
 
@@ -4265,7 +4265,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							yardRefineryHandoff.NoteEndedLease(new ExpansionYardRefineryHandoff.Lease(id, endedLease.Center, world.WorldTick));
 
 						LeaseObserved((int)McvLeaseEnd.HolderGone, id, mcvLeases.FieldOf(id), default);
-						mcvLeases.Release(id);
+						ReleaseMcvLease(id);
 					}
 					else if (McvLeaseStallOn)
 					{
@@ -4276,7 +4276,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						{
 							var stalledField = mcvLeases.FieldOf(id);
 							LeaseObserved((int)McvLeaseEnd.Stall, id, stalledField, heading.Location);
-							mcvLeases.Release(id);
+							ReleaseMcvLease(id);
 							if (stalledField >= 0)
 								parkedUntil[stalledField] = leaseNow + Info.ParkTicks;
 						}

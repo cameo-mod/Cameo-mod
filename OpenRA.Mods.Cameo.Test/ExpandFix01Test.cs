@@ -125,14 +125,80 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void EveryCachedAlliedActorIsRevalidatedEachTickBeforeItGovernsASite()
+		public void AlliedAssetsAreScannedLiveNeverCachedAcrossTicksAndTheHandOutRescans()
 		{
 			var fix = Fix();
-			Assert.That(fix, Does.Contain("bool IsVisibleAlly(Actor a) => ExpandFixPolicy.AlliedAssetCounts("));
-			Assert.That(fix, Does.Contain("foreach (var a in alliedYardActors)\n\t\t\t\tif (IsVisibleAlly(a))\n\t\t\t\t\tyards.Add(a.Location);"));
-			Assert.That(fix, Does.Contain("foreach (var a in alliedRefineryActors)\n\t\t\t\tif (IsVisibleAlly(a))\n\t\t\t\t\trefineries.Add(a.Location);"));
-			Assert.That(fix, Does.Contain("own ? a.IsDead || !a.IsInWorld || mcvLeases.Holds(a.ActorID) || expansionMcvSites.ContainsKey(a.ActorID) : !IsVisibleAlly(a)"));
-			Assert.That(fix, Does.Not.Contain("CPos[] alliedYardCells"), "no cached cell list outlives the actor check");
+			Assert.That(fix, Does.Contain("bool IsVisibleAlly(Actor a)"));
+			Assert.That(fix, Does.Not.Contain("alliedYardActors"), "no candidate list outlives a tick");
+			Assert.That(fix, Does.Not.Contain("AlliedAssetsRefreshTicks"), "no 25-tick cadence that could miss an addition");
+			Assert.That(fix, Does.Contain("ScanAlliedAssets(out var yards, out var refineries);"), "the per-tick context is a live scan");
+
+			// The decision itself (the hand-out) revalidates from fresh scans, not from the per-tick context.
+			var publish = fix.Substring(fix.IndexOf("bool TryPublishLeaseClaim(", StringComparison.Ordinal));
+			publish = publish.Substring(0, publish.IndexOf("void ReleaseLeaseClaim(", StringComparison.Ordinal));
+			Assert.That(publish, Does.Contain("ScanPhysicalMcvs()"));
+			Assert.That(publish, Does.Contain("ScanAlliedAssets(out var allyYards, out var allyRefineries);"));
+			Assert.That(publish, Does.Not.Contain("ExpandContext()"));
+		}
+
+		[Test]
+		public void VisibilityAndOwnershipAreCheckedBeforeAnyReadOfAnActorsType()
+		{
+			var fix = Fix();
+			var yards = fix.Substring(fix.IndexOf("void ScanAlliedAssets(", StringComparison.Ordinal));
+			Assert.That(yards.IndexOf("IsVisibleAlly(a) && constructionYardTypes.Contains(a.Info.Name)", StringComparison.Ordinal), Is.GreaterThan(0), "visibility first, then the type");
+			var mcvs = fix.Substring(fix.IndexOf("List<(uint Id, CPos Cell)> ScanPhysicalMcvs()", StringComparison.Ordinal));
+			mcvs = mcvs.Substring(0, mcvs.IndexOf("void ReleaseMcvLease(", StringComparison.Ordinal));
+			var visibility = mcvs.IndexOf("expansionMcvSites.ContainsKey(a.ActorID) : !IsVisibleAlly(a))", StringComparison.Ordinal);
+			var type = mcvs.IndexOf("constructionMcvTypes.Contains(a.Info.Name)", StringComparison.Ordinal);
+			Assert.That(visibility, Is.GreaterThan(0));
+			Assert.That(type, Is.GreaterThan(visibility), "an enemy or hidden actor's type is never read");
+		}
+
+		[Test]
+		public void EveryScanHasAStaticBound()
+		{
+			var fix = Fix();
+			Assert.That(fix, Does.Contain("const int ScanBuildingBudget = 2048;"));
+			Assert.That(fix, Does.Contain("const int ScanRefineryBudget = 256;"));
+			Assert.That(fix, Does.Contain("const int ScanMcvBudget = 256;"));
+			Assert.That(fix, Does.Contain("if (++visited > ScanBuildingBudget)"));
+			Assert.That(fix, Does.Contain("if (++visited > ScanRefineryBudget)"));
+			Assert.That(fix, Does.Contain("if (++visited > ScanMcvBudget)"));
+		}
+
+		[Test]
+		public void EveryLeaseReleaseAlsoReleasesTheTeamClaim()
+		{
+			// One release path: the lease and its published claim go together (invalidation, abort, stall, holder gone).
+			var all = Planner() + Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvSafe.cs");
+			Assert.That(all.Split("mcvLeases.Release(").Length - 1, Is.EqualTo(0), "no direct release outside the helper");
+			Assert.That(all.Split("ReleaseMcvLease(").Length - 1, Is.EqualTo(4), "invalidation, abort, holder gone, stall");
+			var fix = Fix();
+			Assert.That(fix, Does.Contain("void ReleaseMcvLease(uint actorId)\n\t\t{\n\t\t\tmcvLeases.Release(actorId);\n\t\t\tReleaseLeaseClaim(actorId);\n\t\t}"));
+		}
+
+		[Test]
+		public void ALeaseClaimLostInASaveIsRebuiltByTheNextHandOut()
+		{
+			// The claim is derived state: it is neither saved nor restored (the lease book is not either), and a hand-out with no record of its own publishes the claim again.
+			var team = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.TeamExpand.cs");
+			Assert.That(team, Does.Contain("var claims = registry.Claims.Where(kv => kv.Key.Owner == player && !kv.Value.Lease)"));
+			var fix = Fix();
+			var publish = fix.Substring(fix.IndexOf("bool TryPublishLeaseClaim(", StringComparison.Ordinal));
+			Assert.That(publish, Does.Contain("if (leaseClaimSites.TryGetValue(mcv.ActorID, out var held) && held == site)\n\t\t\t\treturn true;"));
+			Assert.That(publish, Does.Contain("registry.Claims[(player, site)] = new ExpansionClaim(player, world.WorldTick, mcv.ActorID, 0, Lease: true);"),
+				"with no record (a fresh planner after a load) the hand-out publishes");
+			Assert.That(Planner(), Does.Contain("return safe != null ? McvSafeFallback(safe, mcv) : null;"));
+		}
+
+		[Test]
+		public void AnUnboundAlliedClaimReservesItsSiteOnlyUntilItExpires()
+		{
+			Assert.That(Policy.AlliedClaimCounts(false, false, 1000, 999), Is.True, "unbound and live");
+			Assert.That(Policy.AlliedClaimCounts(false, false, 1000, 1000), Is.False, "unbound and expired");
+			Assert.That(Policy.AlliedClaimCounts(true, true, 0, 99999), Is.True, "bound to a live MCV of its owner: its expiry tick is not read");
+			Assert.That(Policy.AlliedClaimCounts(true, false, 99999, 0), Is.False, "bound to a dead or foreign MCV");
 		}
 
 		// ---- F3: grant-time actor-bound claims in the team registry ----
@@ -167,7 +233,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(planner, Does.Contain("ownYardCells = yardCells;\n\n\t\t\t// EXPAND-FIX-01 F3"));
 			Assert.That(planner, Does.Contain("SweepLeaseClaims();"));
 			var fix = Fix();
-			Assert.That(fix, Does.Contain("if (TakenByMcvSite(site, taken, McvReservationRadius()))"), "revalidated against the allied claims and the MCVs standing near");
+			Assert.That(fix, Does.Contain("if (coveredByAlly || TakenByMcvSite(site, taken, radius))"), "revalidated against the allied claims, the allied yards and refineries and the MCVs standing near");
 			Assert.That(fix, Does.Contain("registry.Claims[(player, site)] = new ExpansionClaim(player, world.WorldTick, mcv.ActorID, 0, Lease: true);"));
 			Assert.That(fix, Does.Contain("claim.Player != key.Owner"), "ownership is filtered before any actor lookup");
 			Assert.That(fix, Does.Not.Contain("ConditionalWeakTable"), "no private board: the claims are the registry's");
@@ -283,8 +349,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheVisibleAlliedAssetsAreReadOnlyThroughTheVisibilityCheck()
 		{
 			var fix = Fix();
-			Assert.That(fix, Does.Contain("a.Owner != player && a.Owner.RelationshipWith(player) == PlayerRelationship.Ally, !a.IsDead && a.IsInWorld && a.CanBeViewedByPlayer(player)"));
-			Assert.That(fix, Does.Contain("const int AlliedAssetsRefreshTicks = 25;"), "the scan stays off the hot path");
+			Assert.That(fix, Does.Contain("var ally = a.Owner.RelationshipWith(player) == PlayerRelationship.Ally;\n\t\t\treturn ExpandFixPolicy.AlliedAssetCounts(false, true, false, ally, ally && a.CanBeViewedByPlayer(player));"),
+				"visibility is only asked of an ally's actor");
 		}
 
 		// ---- F4: the downstream of a refused base fallback (Terra 4) ----
