@@ -37,7 +37,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	public sealed class McvLeaseBook
 	{
 		/// <summary>`Generation` (UBA-CORE-01) is the BotUnitLeaseRegistry token of the MCV's unit lease at grant time, 0 = none stamped. It lets a late release name the grant it means.</summary>
-			public readonly record struct Lease(int Field, CPos Center, int GrantTick, CPos LastCell, int LastMoveTick, int Generation = 0);
+		public readonly record struct Lease(int Field, CPos Center, int GrantTick, CPos LastCell, int LastMoveTick, int Generation = 0);
 
 		readonly Dictionary<uint, Lease> leases = new();
 

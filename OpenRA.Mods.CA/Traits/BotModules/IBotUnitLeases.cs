@@ -64,7 +64,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool Transfer(Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks);
 
-		// UBA-CORE-01 (switch LeaseGenerationTokens). The members below have default bodies, so an implementer without
+		// UBA-CORE-01 (switch LeaseGenerationTokens). FOUNDATION ONLY: no live caller passes a generation yet (UBA-MCV-01 and
+		// UBA-SQUAD-01 S3 are the first), so with the switch ON a game behaves exactly as with it OFF until they do.
+		// The members below have default bodies, so an implementer without
 		// tokens (a test double, classic) is unchanged: it reports generation 0/1, admits every order and releases as before.
 
 		/// <summary>Like <see cref="TryClaim(Actor,string,BotLeasePurpose,int)"/>, and reports the lease's generation (0 when refused or unversioned).</summary>
@@ -122,6 +124,21 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Claim through a possibly-absent service: without one, every claim succeeds (the old behaviour).</summary>
 		public static bool TryClaim(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose, int durationTicks) =>
 			leases == null || leases.TryClaim(actor, owner, purpose, durationTicks);
+
+		/// <summary>Claim that also reports the generation. Without a service every claim succeeds and the generation is 0 (unversioned).</summary>
+		public static bool TryClaim(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out int generation)
+		{
+			generation = 0;
+			return leases == null || leases.TryClaim(actor, owner, purpose, durationTicks, out generation);
+		}
+
+		/// <summary>Release by generation through a possibly-absent service: without one it "succeeds" (nothing is held).</summary>
+		public static bool Release(IBotUnitLeases leases, Actor actor, string owner, int generation) =>
+			leases == null || leases.Release(actor, owner, generation);
+
+		/// <summary>Transfer that returns the new generation. Without a service the transfer "succeeds" and reports 1, the same value an implementer without tokens reports; 0 = the unit is gone.</summary>
+		public static int TransferLease(IBotUnitLeases leases, Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks) =>
+			leases == null ? 1 : leases.TransferLease(actor, newOwner, purpose, durationTicks);
 
 		/// <summary>Order admission through a possibly-absent service: without one every order is admitted (the old behaviour).</summary>
 		public static bool Admits(IBotUnitLeases leases, Actor actor, string owner, int generation) =>

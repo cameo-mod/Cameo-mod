@@ -137,7 +137,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var ended = new List<BotLeaseEnd<int>>();
 			var t = Table();
-			t.OnEnded = ended.Add;
+			t.OnEnded += ended.Add;
 			t.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out var old);
 			t.Transfer(1, Protection, BotLeasePurpose.Mission, 20, 0);
 			var before = ended.Count;
@@ -155,7 +155,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var ended = new List<BotLeaseEnd<int>>();
 			var t = Table();
-			t.OnEnded = ended.Add;
+			t.OnEnded += ended.Add;
 			t.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out var g);
 
 			Assert.That(t.Release(1, Squad, g, 30), Is.True);
@@ -178,7 +178,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var ended = new List<BotLeaseEnd<int>>();
 			var t = Table();
-			t.OnEnded = ended.Add;
+			t.OnEnded += ended.Add;
 			t.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out var a);
 			t.TryClaim(2, Squad, BotLeasePurpose.Squad, 10, 0, out var b);
 			t.TryClaim(3, Squad, BotLeasePurpose.Squad, 10, 0, out var c);
@@ -228,6 +228,56 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(plain.Admits(null, Squad, 5), Is.True);
 			Assert.That(plain.Release(null, Squad, 5), Is.True);
 			Assert.That(BotUnitLeases.Admits(null, null, Squad, 5), Is.True, "no service at all: everything admitted");
+		}
+
+		[Test]
+		public void SeveralSubscribersAllHearEveryEnd()
+		{
+			var first = new List<BotLeaseEnd<int>>();
+			var second = new List<BotLeaseEnd<int>>();
+			var t = Table();
+			t.OnEnded += first.Add;
+			t.OnEnded += second.Add; // a second subscriber must not replace the first
+			t.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out var g);
+			t.Release(1, Squad, g, 20);
+
+			Assert.That(first, Has.Count.EqualTo(1));
+			Assert.That(second, Is.EqualTo(first));
+			t.OnEnded -= second.Add;
+			t.TryClaim(2, Squad, BotLeasePurpose.Squad, 30, 0, out var g2);
+			t.Release(2, Squad, g2, 40);
+			Assert.That(first, Has.Count.EqualTo(2));
+			Assert.That(second, Has.Count.EqualTo(1));
+		}
+
+		[Test]
+		public void ReleaseWithoutAGenerationNeverTakesATickForOne()
+		{
+			var t = Table();
+			t.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out var old);
+			t.Transfer(1, Squad, BotLeasePurpose.Squad, 20, 0);
+
+			// The two-argument form is the legacy release (any generation). The generation form needs its tick explicitly,
+			// so Release(key, owner, generation) cannot compile and cannot be mistaken for a release at tick `generation`.
+			Assert.That(t.Release(1, Squad, old, 30), Is.False, "a stale generation fails closed");
+			Assert.That(t.LeaseOf(1, 30), Is.Not.Null);
+			t.Release(1, Squad);
+			Assert.That(t.LeaseOf(1, 30), Is.Null);
+		}
+
+		[Test]
+		public void TheNullSafeWrappersPassThroughAndDefaultWithoutAService()
+		{
+			Assert.That(BotUnitLeases.TryClaim(null, null, Squad, BotLeasePurpose.Squad, 0, out var none), Is.True);
+			Assert.That(none, Is.EqualTo(0));
+			Assert.That(BotUnitLeases.Release(null, null, Squad, 4), Is.True);
+			Assert.That(BotUnitLeases.TransferLease(null, null, Protection, BotLeasePurpose.Mission, 0), Is.EqualTo(1));
+
+			IBotUnitLeases plain = new PlainLeases();
+			Assert.That(BotUnitLeases.TryClaim(plain, null, Squad, BotLeasePurpose.Squad, 0, out var g), Is.True);
+			Assert.That(g, Is.EqualTo(0));
+			Assert.That(BotUnitLeases.Release(plain, null, Squad, 4), Is.True);
+			Assert.That(BotUnitLeases.TransferLease(plain, null, Protection, BotLeasePurpose.Mission, 0), Is.EqualTo(1));
 		}
 
 		[Test]
