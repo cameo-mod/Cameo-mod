@@ -18,6 +18,12 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits
 {
+	// Implemented by player traits that keep state derived from who is allied with whom. Raised once when the alliances change (backstab: the last team disbands), after the alliance masks have changed.
+	public interface INotifyAlliancesChanged
+	{
+		void AlliancesChanged();
+	}
+
 	[TraitLocation(SystemActors.World)]
 	[Desc("When only one team remains, its members turn on each other as FFA.")]
 	public class BackstabGameModeInfo : TraitInfo, ILobbyOptions
@@ -128,6 +134,11 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				p1.PlayerActor.TraitOrDefault<ConquestVictoryConditions>()?.ResetOtherPlayersCache();
 			}
+
+			// Alliances change here and nowhere else: planners that keep allied state rebuild it now, not by re-checking every tick.
+			foreach (var p in world.Players)
+				foreach (var notify in p.PlayerActor.TraitsImplementing<INotifyAlliancesChanged>())
+					notify.AlliancesChanged();
 
 			TextNotificationsManager.AddTransientLine("Backstab! Every player for themselves!");
 		}

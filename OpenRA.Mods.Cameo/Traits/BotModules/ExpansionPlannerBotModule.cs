@@ -239,15 +239,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly bool McvAllyExclusion = false;
 
 		[Desc("EXPAND-FIX-01 F3 (ablation row mcv_lease_publish): every MCV hand-out to a field is published at grant time as an actor-bound claim in the team expansion registry, after it is revalidated against the allied claims and MCVs standing near the site,",
-			"so allied planners reserve its site at once. The claim is derived state (never saved, not counted against a bid limit) and is released when the MCV dies, deploys or gives its lease up. Needs McvAllyExclusion on the reading side. Off = hand-outs stay private.")]
+			"so allied planners reserve its site at once. The claim is derived state (not counted against a bid limit) and is released when the MCV dies, deploys or gives its lease up. A save keeps the lease (MCV and site, key McvLeasesV1) and a load publishes its claim again",
+			"before the first bot tick, so no ally can take the site in between. Needs McvAllyExclusion on the reading side. Off = hand-outs stay private.")]
 		public readonly bool McvLeasePublish = false;
 
-		[Desc("EXPAND-FIX-01 F4 (ablation row mcv_fallback_guard): the safe-path fallback never sends an MCV to the main base when it already holds a lease, when an own construction yard stands within McvFallbackBaseRadiusCells of the base,",
-			"or when another own MCV is within that radius of the base; it then hands the MCV back to the MCV module's own choice. Off = the pre-fix fallback.")]
+		[Desc("EXPAND-FIX-01 F4 (USER ruling 12-05, ablation row mcv_fallback_guard): the safe-path fallback sends an expansion MCV to the main base ONLY when the player has no construction yard at all (the last-yard recovery).",
+			"With any yard, remote or not, the MCV is not sent to the base: it waits or takes the next field. Off = the pre-fix fallback.")]
 		public readonly bool McvFallbackGuard = false;
 
-		[Desc("EXPAND-FIX-01 F4: the radius around the base centre inside which an own yard or MCV makes the base fallback redundant (the deploy annulus reaches 20 cells).")]
-		public readonly int McvFallbackBaseRadiusCells = 20;
+		[Desc("EXPAND-FIX-01 F7 TEXP-STOP-01 (ablation row crawl_link_stop): a crawl link toward a field already in reach of a refinery spot stops at once, and the crawl redirects to the next field.",
+			"Off = the crawl waits on the reached field for its refinery until the wait times out (the pre-fix behaviour).")]
+		public readonly bool CrawlLinkStop = false;
 
 		[Desc("MCV-DEPLOY-FAIL-01: ticks a field whose handed-out deploy failed is left out of the candidates.")]
 		public readonly int DeployFailParkTicks = 600;
@@ -691,7 +693,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	public partial class ExpansionPlannerBotModule : ConditionalTrait<ExpansionPlannerBotModuleInfo>, IBotTick, IBotExpansionTargetProvider,
 		IBotMcvExpansionSiteProvider, IBotMcvExpansionOpportunityProvider, IBotPositionsUpdated, IBotExpansionAssistProvider,
 		IBotProtectionRequestProvider, IBotScoutInterestProvider, IGameSaveTraitData, INotifyOtherProduction,
-		OpenRA.Mods.CA.Traits.IBotDecisionSource
+		OpenRA.Mods.CA.Traits.IBotDecisionSource, INotifyActorDisposing, INotifyAlliancesChanged, IWorldLoaded
 	{
 		public readonly struct FieldScore
 		{
@@ -1148,16 +1150,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!CrawlAllyAnchorOn)
 				return ownYardCells;
 
-			List<CPos> allied = null;
-			foreach (var a in world.ActorsHavingTrait<GivesBuildableArea>())
-			{
-				if (a.IsDead || !a.IsInWorld || a.Owner == player || a.Owner.RelationshipWith(player) != PlayerRelationship.Ally
-					|| !a.CanBeViewedByPlayer(player) || !constructionYardTypes.Contains(a.Info.Name))
-					continue;
-
-				(allied ??= new List<CPos>()).Add(a.Location);
-			}
-
+			// The visible allied yards come from the asset snapshot (EXPAND-FIX-01), not from a walk of the world's buildable-area actors; every entry is re-checked on the read.
+			ReadAlliedAssets(snapshot, out var allied, out _);
 			return CrawlAnchors(ownYardCells, allied);
 		}
 
@@ -1416,9 +1410,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var itinerary = CrawlFieldLookahead.Replan(crawlCandidates, crawlItinerary, Info.ReachCells, Info.LinkStepCells);
 				var reached = itinerary.Length > 0 && itinerary[0].Hops <= 0 ? itinerary[0].Index : -1;
 				var tick = world.WorldTick;
-				if (crawlRefineryWait.Observe(reached, tick, Info.CrawlNoAdvanceParkTicks))
+				// EXPAND-FIX-01 F7 (TEXP-STOP-01): a field already in reach ends the link toward it at once, without waiting for its refinery; the park below then redirects the crawl.
+				var stopLink = CrawlLinkStopOn && reached >= 0;
+				if (stopLink || crawlRefineryWait.Observe(reached, tick, Info.CrawlNoAdvanceParkTicks))
 				{
-					// Timeout is neither service nor a placement failure. Leave queued work alone.
+					if (stopLink)
+							RecordCrawlLinkStop(reached, tick);
+
+						// Timeout is neither service nor a placement failure. Leave queued work alone.
 					crawlRefineryParkedUntil[reached] = tick + Math.Max(1, Info.CrawlNoAdvanceParkTicks);
 					crawlCommitIndex = -1;
 					crawlRefineryWait.Observe(-1, tick, 0);
@@ -1561,6 +1560,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+			HookAssetIndex(info);
 
 			// BOT-DECISION-LOG-01 WP3: queued until the host installs the decision sink (a no-op in release).
 			decisionHub = world.WorldActor.TraitOrDefault<OpenRA.Mods.CA.Traits.CameoLogHub>();
@@ -1616,6 +1616,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public FieldScore? Target { get; private set; }
 
 		public IReadOnlyList<FieldScore> LastScores { get; private set; } = Array.Empty<FieldScore>();
+
+		// False until the first replan of this planner instance has scored the fields (after a load the lease book is back before that: see LeaseSiteStepFor).
+		bool scoresBuilt;
 
 		/// <summary>Telemetry only (12.24 FE-0): the last field handed to an MCV as its site. Never read by a decision.</summary>
 		public CPos? LastMcvSite { get; private set; }
@@ -2771,7 +2774,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (ownYardCells.Count == 0 || IsShortCrawlField(center, anchors) || ActiveCrawlDestination(center))
 				return false;
 
-			if (x is { AllyExclusion: true } && ExpandFixPolicy.AllyExcluded(center, x.AllyYards, x.AllyRefineries, x.ReservationRadius, Info.ClaimRadiusCells))
+			if (x is { AllyExclusion: true } && ExpandFixPolicy.AllyExcluded(center, x.AllyYards, x.AllyRefineries, x.ReservationRadius, Info.ClaimRadiusCells) && RecordFieldAllyExcluded(center))
 				return false;
 
 			var distance = anchors.Min(y => (y - center).Length);
@@ -2812,9 +2815,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var ownTeamSite = exceptMcvId.HasValue && expansionMcvSites.TryGetValue(exceptMcvId.Value, out var ownSite)
 					? ownSite : (CPos?)null;
-				centers.AddRange(ExpansionClaims.Claims.Keys
-					.Where(k => (k.Owner == player || k.Owner.IsAlliedWith(player)) && (!ownTeamSite.HasValue || k.Site != ownTeamSite.Value))
-					.Select(k => k.Site));
+				foreach (var (key, claim) in ExpansionClaims.Claims)
+				{
+					if (!(key.Owner == player || key.Owner.IsAlliedWith(player)) || (ownTeamSite.HasValue && key.Site == ownTeamSite.Value))
+						continue;
+
+					// EXPAND-FIX-01 F3 (found closing R_EXPAND_FIX_05 finding 2): the claim published for THIS MCV's own lease is not a competitor of this MCV; without this line the lease-validity check above would release every
+					// lease whose claim sits on its own site the next time the MCV is asked for a site (a restored lease at its first scored call, a live one at every later call).
+					if (!ExpandFixPolicy.ClaimReservesAgainst(claim.ActorId, exceptMcvId))
+						continue;
+
+					centers.Add(key.Site);
+				}
 			}
 
 			return centers.ToArray();
@@ -3726,6 +3738,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			CPos selectedSite = default;
 			ExpansionClaim selectedClaim = default;
 			long requestId = 0;
+			// EXPAND-FIX-01: TrySelectExpansionRequest ranks on the snapshot and admits only a site that passes the fresh local check (TeamSiteFresh); with none left nothing is requested and no claim is written, directly before RequestUnitProduction below.
 			if (ExpansionClaimOn && (!TrySelectExpansionRequest(out selectedSite, out selectedClaim)
 				|| !TryAllocateExpansionRequestId(out requestId)))
 				return;
@@ -3763,11 +3776,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.DriveMcvSite)
 				return null;
 
-			if (mcvLeases.TryGet(mcv.ActorID, out var savedLease)
-				&& !LastScores.Any(f => f.Center == savedLease.Center && LongMcvFieldEligible(f, mcv.ActorID)))
+			if (mcvLeases.TryGet(mcv.ActorID, out var savedLease))
 			{
-				ReleaseMcvLease(mcv.ActorID);
-				LeaseObserved((int)McvLeaseEnd.SiteInvalidated, mcv.ActorID, savedLease.Field, savedLease.Center);
+				// R_EXPAND_FIX_05 finding 2: a lease restored by a load exists before the first replan has scored any field, so there is nothing to judge its site against yet. Until the scores exist the saved site is held
+				// (the MCV keeps its destination, the claim stays published) and the check below runs on the first scored call.
+				var siteStep = ExpandFixPolicy.LeaseSiteStepFor(scoresBuilt, scoresBuilt && LastScores.Any(f => f.Center == savedLease.Center && LongMcvFieldEligible(f, mcv.ActorID)));
+				if (siteStep == LeaseSiteStep.HoldSavedSite)
+					return savedLease.Center;
+
+				if (siteStep == LeaseSiteStep.Release)
+				{
+					ReleaseMcvLease(mcv.ActorID);
+					LeaseObserved((int)McvLeaseEnd.SiteInvalidated, mcv.ActorID, savedLease.Field, savedLease.Center);
+				}
 			}
 
 			if (ExpansionClaimOn && RoleOf(mcv.Info) == McvRole.Expansion)
@@ -4079,6 +4100,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// PERF-UB-PICK-01 item 4: the BotTick body, unchanged, one call deeper (the DEV slow-call guard of ExpansionPlannerBotModule.SlowCall.cs wraps the call).
 		void BotTickVisit(IBot bot)
 		{
+			// EXPAND-FIX-01: one bounded page of the snapshot pass over the asset index (at most SnapshotPageEntries entries a tick; the index itself was seeded at world load).
+			StepSnapshot();
+
 			// LC4 (AI_REVIEW_FRANSOTTO P1c): TraitEnabled may run before the resource map's own condition is granted in
 			// the same batch, so a null / disabled cache is re-resolved here instead of idling for the whole match.
 			if (resourceMap == null || !resourceMap.IsTraitEnabled())
@@ -4245,6 +4269,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			SlowCallMark(SlowMarkActors);
+
+			// The yards of this very walk, kept before the early return below: a replan that finds no building must not leave the previous replan's yards in the cache (EXPAND-FIX-01 F4 / R_EXPAND_FIX_04 finding 4).
+			ownYardCells = yardCells;
 			if (buildingCells.Count == 0)
 			{
 				Idle("no own building gives buildable area");
@@ -4312,8 +4339,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			// The MCV/crawl range gate needs construction-yard anchors even when FieldCoverage is off.
-			ownYardCells = yardCells;
+			// The MCV/crawl range gate needs construction-yard anchors even when FieldCoverage is off (ownYardCells is set right after the actor walk above).
 
 			// EXPAND-FIX-01 F3: the own MCV lease sites go to the team board every replan (after the sweep above released the ended ones).
 			SweepLeaseClaims();
@@ -4435,6 +4461,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			SlowCallMark(SlowMarkFields);
 			scores.Sort(CompareFieldScore);
 			LastScores = scores;
+			scoresBuilt = true;
 			ObserveExpansionDepletion(refineryCells);
 			var previous = Target?.Index;
 			crawlOwnCells = buildingCells;

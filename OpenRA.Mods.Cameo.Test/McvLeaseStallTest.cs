@@ -66,6 +66,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// stall block (the lease would then never end and the field stay claimed) must fail this test.
 			var goneBlock = sweep.Substring(gone, stall - gone);
 			var stallBlock = sweep.Substring(stall);
+			// Every release goes through ReleaseMcvLease (EXPAND-FIX-01 F3): the lease and the team claim published with it end in the same step.
 			Assert.That(goneBlock, Does.Contain("ReleaseMcvLease(id);"), "the holder-gone branch releases");
 			var stallRelease = stallBlock.IndexOf("ReleaseMcvLease(id);", StringComparison.Ordinal);
 			Assert.That(stallRelease, Is.GreaterThanOrEqualTo(0), "the stall branch releases the lease itself");

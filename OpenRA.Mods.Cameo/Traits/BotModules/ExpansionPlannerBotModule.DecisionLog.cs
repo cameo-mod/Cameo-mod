@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
@@ -143,6 +144,93 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Bool("wanted", wantsRefinery)
 				.Int("claimable", claimable)
 				.Int("queued", queued));
+		}
+
+		// EXPAND-FIX-01 F7 (TEXP-STOP-01): the crawl ended its link toward a field already in reach, so it redirects to the next field.
+		void RecordCrawlLinkStop(int field, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "crawl_stop")
+				.Str("reason", "refinery_reachable")
+				.Int("field", field));
+		}
+
+		// EXPAND-FIX-01 F1-F4 (observation only): each record is written on its decision path, and only when the decision log is enabled.
+		int loggedAllyAnchorSerial = -1;
+		readonly Dictionary<CPos, int> loggedAllyExcludedSerial = new();
+
+		// F1: the crawl anchors include the visible allied yards. Written once per snapshot, not per tick.
+		void RecordAllyAnchorsOnce(int yards)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			if (loggedAllyAnchorSerial == snapshotSerial)
+				return;
+
+			loggedAllyAnchorSerial = snapshotSerial;
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "anchor_ally_yard")
+				.Str("reason", "crawl_anchor_includes_ally_yard")
+				.Int("yards", yards));
+		}
+
+		// F2: a field is refused because a visible allied yard or refinery covers it. Written once per field and snapshot. Returns true, so it can sit in the refusal condition.
+		bool RecordFieldAllyExcluded(CPos center)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return true;
+
+			if (!loggedAllyExcludedSerial.TryGetValue(center, out var serial) || serial != snapshotSerial)
+			{
+				loggedAllyExcludedSerial[center] = snapshotSerial;
+				if (decisionHub?.Decisions.Enabled == true)
+					decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+						.Int("seat", Seat)
+						.Str("decision", "field_rejected")
+						.Str("reason", "allied_yard_or_refinery")
+						.Int("cx", center.X)
+						.Int("cy", center.Y));
+			}
+
+			return true;
+		}
+
+		// F3: an own MCV's lease is published to the team board (the claim the allies read).
+		void RecordLeasePublished(Actor mcv, CPos site, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "lease_published")
+				.Str("reason", "own_mcv_lease")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("cx", site.X)
+				.Int("cy", site.Y));
+		}
+
+		// F4: the safe-path base fallback is allowed (no construction yard) or refused (an own yard stands).
+		void RecordFallbackGuard(Actor mcv, bool allowed, int ownYards, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", allowed ? "fallback_allowed" : "fallback_refused")
+				.Str("reason", allowed ? "no_construction_yard" : "own_construction_yard_present")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("own_yards", ownYards));
 		}
 
 		void WriteSwitch(IBotDecisionSink sink, int tick, string name, bool value)

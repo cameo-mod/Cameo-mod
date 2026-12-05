@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly record struct ExpansionSite(CPos Center, CPos[] Cells, int Spreaders);
 		readonly record struct ExpansionBid(OpenRA.Player Player, int Deadline, int Limit, CPos[] Sites);
-		// Lease = an actor-bound claim a planner published at an MCV hand-out (EXPAND-FIX-01 F3). It is derived state: never saved, not counted against a bid limit, and kept alive by SweepLeaseClaims, not by the team-expansion reconcile.
+		// Lease = an actor-bound claim a planner published at an MCV hand-out (EXPAND-FIX-01 F3). It is derived state: the claim itself is never saved (the lease it follows is, McvLeasePublish: McvLeaseSave, and a load publishes the claim again), not counted against a bid limit, and kept alive by SweepLeaseClaims, not by the team-expansion reconcile.
 		readonly record struct ExpansionClaim(OpenRA.Player Player, int Expires, uint? ActorId = null, long RequestId = 0, bool Lease = false);
 		const string ExpansionSaveKey = "TeamExpansionV2";
 		const int ExpansionSaveVersion = 4;
@@ -235,6 +235,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public ExpansionSite[] Atlas;
 			public readonly Dictionary<(OpenRA.Player Owner, CPos Site), ExpansionClaim> Claims = new();
 			public readonly Dictionary<OpenRA.Player, ExpansionBid> Bids = new();
+			// EXPAND-FIX-01 (Workhorse HOLD B1): each bidder is judged by its OWN planner fresh gate, registered by that planner on its first read of the shared registry.
+			public readonly Dictionary<OpenRA.Player, Func<CPos, bool>> Admitters = new();
 			public int Epoch = -1;
 
 			public bool ClaimedByAlly(OpenRA.Player player, CPos site) =>
@@ -270,7 +272,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							if (held >= bid.Limit)
 								break;
 
-							if (ClaimedByAlly(bid.Player, site))
+							// EXPAND-FIX-01 (Sonnet HOLD point 2): a bid site is claimed only when the fresh gate admits it; a refused site takes no slot.
+							if (ClaimedByAlly(bid.Player, site) || !ExpandFixPolicy.AdmitFor(Admitters, bid.Player, site))
 								continue;
 
 							Claims.Add((bid.Player, site), new ExpansionClaim(bid.Player, now + 8 * TeamExpandEpochTicks));
@@ -299,7 +302,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool ExpansionAtlasOn => Info.TeamExpandAtlas && !ablateExpansionAtlas.Off(player, AblationIds.TeamExpandAtlas);
 		bool ExpansionForecastOn => ExpansionAtlasOn && Info.TeamExpandForecast && !ablateExpansionForecast.Off(player, AblationIds.TeamExpandForecast);
 		bool ExpansionClaimOn => ExpansionAtlasOn && Info.DriveMcvSite && Info.TeamExpandClaim && !ablateExpansionClaim.Off(player, AblationIds.TeamExpandClaim);
-		ExpansionRegistry ExpansionClaims => ExpansionRegistries.GetValue(world, _ => new ExpansionRegistry());
+		ExpansionRegistry ExpansionClaims
+		{
+			get
+			{
+				var registry = ExpansionRegistries.GetValue(world, _ => new ExpansionRegistry());
+				// Workhorse HOLD B1: this planner judges its own bids (registered once, on the first read of the shared registry).
+				if (!registry.Admitters.ContainsKey(player))
+					registry.Admitters[player] = TeamSiteAdmissible;
+
+				return registry;
+			}
+		}
 
 		ExpansionSite[] PublicExpansionAtlas()
 		{
@@ -511,6 +525,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var registry = ExpansionClaims;
 			foreach (var candidate in UnboundClaimSites(registry))
 			{
+				// EXPAND-FIX-01 (Sol HOLD on be98ad48): UnboundClaimSites ranks on the snapshot; the site is admitted (an MCV ordered for it) or re-bound (a pending request moved onto it) only on the fresh local check,
+				// run here, directly before the caller's TryAllocateExpansionRequestId / RequestUnitProduction or claim write. A refused site is skipped: its claim is left exactly as it was, and with no site left the
+				// caller orders nothing.
+				if (!TeamSiteFresh(candidate))
+					continue;
+
 				site = candidate;
 				selected = registry.Claims[(player, site)];
 				return true;
@@ -598,7 +618,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var site = pending.Cell();
 			expansionPending.RemoveAt(index);
 			var registry = ExpansionClaims;
-			if (PendingReservationUsable(registry, pending))
+			// EXPAND-FIX-01 (Sonnet HOLD point 1): the bind also needs the fresh local check; a refused bind takes the demote path (retry hint, no claim).
+			if (PendingReservationUsable(registry, pending) && TeamSiteAdmissible(site))
 			{
 				var claim = registry.Claims[(player, site)];
 				registry.Claims[(player, site)] = claim with { ActorId = produced.ActorID, RequestId = 0 };
@@ -620,6 +641,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var nodes = new List<MiniYamlNode>();
 			if (crawlSave != null)
 				nodes.Add(new MiniYamlNode(CrawlLookaheadSaveKey, crawlSave));
+
+			// EXPAND-FIX-01 F3: the MCV leases (actor and site) travel with the save even when the team expansion is off; the claim they publish is derived and rebuilt at the load (RestoreMcvLeases).
+			var leaseSave = SavedLeases();
+			if (leaseSave.Count > 0)
+				nodes.Add(new MiniYamlNode(McvLeaseSave.Key, McvLeaseSave.Encode(leaseSave)));
 
 			if (!ExpansionAtlasOn)
 				return nodes.Count == 0 ? null : nodes;
@@ -650,6 +676,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (CrawlFieldLookaheadOn && data.NodeWithKeyOrDefault(CrawlLookaheadSaveKey) is MiniYamlNode crawlNode)
 				pendingCrawlLookaheadSave = CrawlLookaheadSave.Decode(crawlNode.Value.Value);
 
+			ResolveExpansionState(data);
+
+			// EXPAND-FIX-01 F3: after the team-expansion claims above, so a restored lease never replaces a claim restored there; the lease claims are published before the first bot tick of the loaded game.
+			if (data.NodeWithKeyOrDefault(McvLeaseSave.Key) is MiniYamlNode leaseNode)
+				RestoreMcvLeases(McvLeaseSave.Decode(leaseNode.Value.Value));
+		}
+
+		void ResolveExpansionState(MiniYaml data)
+		{
 			if (!ExpansionAtlasOn || data.NodeWithKeyOrDefault(ExpansionSaveKey) is not MiniYamlNode node)
 				return;
 
@@ -713,7 +748,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var now = world.WorldTick;
 			registry.Advance(world, now);
 			if (hasActiveSite && registry.Claims.TryGetValue((player, site), out var claim) && claim.Player == player
-				&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site))
+				&& claim.ActorId == mcv.ActorID && !ConflictingAllyClaim(registry, site) && TeamExpandSiteLegal(mcv, site)
+					// EXPAND-FIX-01 (Sonnet HOLD point 1): an MCV keeps its team site only while the fresh local check still clears it (the asking MCV is not its own competitor).
+					&& (!McvAllyExclusionOn || ExpandFixPolicy.RetainOnFreshCheck(assetIndexSeeded, RetentionSiteClear(site, mcv.ActorID))))
 				return site;
 
 			// If an active site became invalid, demote it to a non-reserving retry hint before searching.
@@ -739,6 +776,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var noConflictingClaim = ownClaim || !registry.ClaimedByAlly(player, candidate)
 					&& !registry.Claims.ContainsKey((player, candidate));
 				if (!ExpansionMcvRecoveryPolicy.MayAcquireSite(TeamExpandSiteLegal(mcv, candidate), noConflictingClaim, noConflictingAlly))
+					return false;
+
+				// The same fresh local check before this claim write (the site was judged on the snapshot above); the asking MCV is not a competitor of itself. A refusal writes nothing and the next candidate is tried.
+				if (McvAllyExclusionOn && !AcquireSiteClear(candidate, mcv.ActorID))
 					return false;
 
 				if (ownClaim)
@@ -806,7 +847,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				foreach (var replacement in RankExpansionSites(registry, anchors))
 				{
 					var expires = (int)Math.Min(int.MaxValue, (long)world.WorldTick + 8 * TeamExpandEpochTicks);
+					// The replacement was ranked on the snapshot: the fresh local check runs immediately before the claim write, and a refused site is skipped with nothing written.
 					if (expires <= world.WorldTick || !LongMcvSiteAvailable(replacement) || registry.ClaimedByAlly(player, replacement)
+						|| !TeamSiteFresh(replacement)
 						|| !registry.Claims.TryAdd((player, replacement), new ExpansionClaim(player, expires, RequestId: pending.RequestId)))
 						continue;
 
