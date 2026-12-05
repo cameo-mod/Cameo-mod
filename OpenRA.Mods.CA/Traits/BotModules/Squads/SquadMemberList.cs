@@ -29,6 +29,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		readonly Predicate<T> removeAllThunk;
 		SquadMembershipBook<TKey, object> book;
 		Predicate<T> removeAllMatch;
+		List<TKey> removeAllKeys;
+		List<TKey> removedKeysScratch;
 
 		// True while the list is outside the manager's squad list (a new squad not entered yet, a dissolved one): nothing is recorded then.
 		bool forgotten = true;
@@ -170,35 +172,50 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			Unnote(old);
 		}
 
-		/// <summary>List&lt;T&gt;.RemoveAll with the same single predicate call per item, in order. No allocation: the thunk is cached.</summary>
+		/// <summary>
+		/// List&lt;T&gt;.RemoveAll with the same single predicate call per item, in order. The book is told after the list is
+		/// compact again, and only for a key with no entry left: a unit held twice of which one entry survives stays recorded.
+		/// No allocation in the usual case: the thunk and the key buffer are cached.
+		/// </summary>
 		public int RemoveAll(Predicate<T> match)
 		{
 			if (Live == null)
 				return items.RemoveAll(match);
 
-			// A predicate may run another RemoveAll on this list: keep the outer one.
-			var outer = removeAllMatch;
+			// A predicate may run another RemoveAll on this list: keep the outer call's state (a nested call gets its own buffer).
+			var outerMatch = removeAllMatch;
+			var outerKeys = removeAllKeys;
+			var keys = outerMatch == null ? removedKeysScratch ??= new List<TKey>() : new List<TKey>();
+			keys.Clear();
 			removeAllMatch = match;
+			removeAllKeys = keys;
 			try
 			{
 				return items.RemoveAll(removeAllThunk);
 			}
 			finally
 			{
-				removeAllMatch = outer;
+				removeAllMatch = outerMatch;
+				removeAllKeys = outerKeys;
+
+				// Also after a throwing predicate: each noted key is checked against what the list holds then.
+				foreach (var key in keys)
+					if (!ContainsKey(key))
+						book?.Remove(key, this);
+
+				keys.Clear();
 			}
 		}
 
+		// Runs while the inner list is half compacted, so it only notes the key; the book is told in RemoveAll.
 		bool RemoveAllStep(T item)
 		{
 			if (!removeAllMatch(item))
 				return false;
 
-			// The inner list is half compacted here, so the "held twice" scan of Unnote cannot run: a unit held twice in
-			// one list and removed once by a RemoveAll is dropped from the book early. Mismatches() reports that case.
 			var key = keyOf(item);
 			if (key != null)
-				book.Remove(key, this);
+				removeAllKeys.Add(key);
 
 			return true;
 		}

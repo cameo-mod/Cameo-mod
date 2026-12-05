@@ -26,6 +26,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		readonly Action<TSquad> left;
 		readonly Predicate<TSquad> removeAllThunk;
 		Predicate<TSquad> removeAllMatch;
+		List<TSquad> removeAllGone;
+		List<TSquad> goneScratch;
 
 		public SquadRoster(Action<TSquad> entered, Action<TSquad> left)
 		{
@@ -82,18 +84,31 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				left(old);
 		}
 
-		/// <summary>List&lt;T&gt;.RemoveAll with the same single predicate call per squad, in order.</summary>
+		/// <summary>
+		/// List&lt;T&gt;.RemoveAll with the same single predicate call per squad, in order. A squad is reported as left after
+		/// the list is compact again, once, and only when no entry of it is left (a squad listed twice of which one survives stays).
+		/// </summary>
 		public int RemoveAll(Predicate<TSquad> match)
 		{
-			var outer = removeAllMatch;
+			var outerMatch = removeAllMatch;
+			var outerGone = removeAllGone;
+			var gone = outerMatch == null ? goneScratch ??= new List<TSquad>() : new List<TSquad>();
+			gone.Clear();
 			removeAllMatch = match;
+			removeAllGone = gone;
 			try
 			{
 				return items.RemoveAll(removeAllThunk);
 			}
 			finally
 			{
-				removeAllMatch = outer;
+				removeAllMatch = outerMatch;
+				removeAllGone = outerGone;
+				for (var i = 0; i < gone.Count; i++)
+					if (!items.Contains(gone[i]) && gone.IndexOf(gone[i]) == i)
+						left(gone[i]);
+
+				gone.Clear();
 			}
 		}
 
@@ -102,14 +117,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!removeAllMatch(squad))
 				return false;
 
-			left(squad);
+			removeAllGone.Add(squad);
 			return true;
 		}
 
 		public void Clear()
 		{
-			foreach (var squad in items)
-				left(squad);
+			// Each squad once, also when it is listed twice.
+			for (var i = 0; i < items.Count; i++)
+				if (items.IndexOf(items[i]) == i)
+					left(items[i]);
 
 			items.Clear();
 		}

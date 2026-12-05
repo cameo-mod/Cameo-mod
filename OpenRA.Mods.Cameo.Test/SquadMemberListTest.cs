@@ -190,6 +190,82 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void RemoveAllThatLeavesOneOfTwoEntriesKeepsTheUnitRecorded()
+		{
+			// Sol HOLD on fcd4cc25, blocker 1: a predicate that removes only one of two entries of the same unit.
+			var book = new SquadMembershipBook<string, object>();
+			var roster = Roster();
+			var squad = new Squad(book);
+			roster.Add(squad);
+			var a = new Unit("a");
+			var b = new Unit("b");
+			squad.Units.AddRange(new[] { a, b, a });
+
+			var first = true;
+			Assert.That(squad.Units.RemoveAll(u =>
+			{
+				if (u.Key != "a" || !first)
+					return false;
+
+				first = false;
+				return true;
+			}), Is.EqualTo(1));
+			Assert.That(squad.Units.Select(u => u.Key), Is.EqualTo(new[] { "b", "a" }));
+			Assert.That(book.Contains("a", squad.Units), "one entry of a survives, so it is still a member");
+			Assert.That(book.Mismatches(squad.Units, squad.Units.Keys()), Is.EqualTo(0));
+
+			// Both entries of one unit in one call, and a second unit: all leave the book.
+			squad.Units.Add(a);
+			Assert.That(squad.Units.RemoveAll(u => true), Is.EqualTo(3));
+			Assert.That(book.Count, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void RosterRemoveAllThatLeavesOneOfTwoEntriesKeepsTheSquad()
+		{
+			var book = new SquadMembershipBook<string, object>();
+			var left = new List<Squad>();
+			var roster = new SquadRoster<Squad>(s => s.Units.Record(), s =>
+			{
+				left.Add(s);
+				s.Units.Forget();
+			});
+			var squad = new Squad(book);
+			var other = new Squad(book);
+			roster.Add(squad);
+			roster.Add(other);
+			roster.Add(squad);
+			squad.Units.Add(new Unit("a"));
+			other.Units.Add(new Unit("o"));
+
+			var first = true;
+			Assert.That(roster.RemoveAll(s =>
+			{
+				if (!ReferenceEquals(s, squad) || !first)
+					return false;
+
+				first = false;
+				return true;
+			}), Is.EqualTo(1));
+			Assert.That(left, Is.Empty, "the squad is still listed once");
+			Assert.That(book.Contains("a", squad.Units));
+
+			// Listed twice and both removed in one call: reported once.
+			roster.Add(squad);
+			Assert.That(roster.RemoveAll(s => ReferenceEquals(s, squad)), Is.EqualTo(2));
+			Assert.That(left, Is.EqualTo(new[] { squad }));
+			Assert.That(book.Contains("a", squad.Units), Is.False);
+			Assert.That(book.Contains("o", other.Units));
+
+			// Clear with a squad listed twice: also once.
+			left.Clear();
+			roster.Add(other);
+			roster.Clear();
+			Assert.That(left, Is.EqualTo(new[] { other }));
+			Assert.That(book.Count, Is.EqualTo(0));
+		}
+
+		[Test]
 		public void ARandomSequenceBehavesAsAPlainListAndTheBookFollows()
 		{
 			// The tracked list against List<T> itself, operation by operation. Fixed seed.
@@ -212,6 +288,14 @@ namespace OpenRA.Mods.Cameo.Test
 					case 1:
 						var cut = rng.Next(3);
 						Assert.That(squad.Units.RemoveAll(x => x.Key.Length % 3 == cut), Is.EqualTo(model.RemoveAll(x => x.Key.Length % 3 == cut)));
+						break;
+					case 7:
+						// Removes every second matching entry only, so a unit held twice can keep one entry (partial duplicate removal).
+						var pick = pool[rng.Next(pool.Length)];
+						var flipA = false;
+						var flipB = false;
+						Assert.That(squad.Units.RemoveAll(x => ReferenceEquals(x, pick) && (flipA = !flipA)),
+							Is.EqualTo(model.RemoveAll(x => ReferenceEquals(x, pick) && (flipB = !flipB))));
 						break;
 					case 2:
 					case 3:
@@ -249,8 +333,7 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(squad.Units.SequenceEqual(model), "same items in the same order");
 				Assert.That(squad.Units.IndexOf(u), Is.EqualTo(model.IndexOf(u)));
 
-				// A unit held twice and removed once by a RemoveAll is the one documented early drop; this sequence removes
-				// every entry of a key in one RemoveAll (the predicate reads the key only), so the book stays exact.
+				// Exact also after a RemoveAll that removed only some entries of a unit held more than once (case 7).
 				Assert.That(book.Mismatches(squad.Units, squad.Units.Keys()), Is.EqualTo(0));
 			}
 		}
