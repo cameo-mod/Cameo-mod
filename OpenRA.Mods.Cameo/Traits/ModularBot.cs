@@ -468,20 +468,23 @@ namespace OpenRA.Mods.Cameo.Traits
 			return true;
 		}
 
-		/// <summary>COMMIT: the only lease change of the gate: an emergency order takes the unit over. Runs after the budget said yes and the holders were revalidated.</summary>
-		void GateCommitLeases(GatePlan plan)
+		/// <summary>
+		/// COMMIT: the only lease change of the gate: an emergency order takes the units over, the whole group at once or not at all.
+		/// Runs after the budget said yes and the holders were revalidated, and the old holders are told only after every lease is stored.
+		/// False = the takeover could not be made (token counter exhausted): the order is NOT dispatched.
+		/// </summary>
+		bool GateCommitLeases(GatePlan plan)
 		{
-			if (plan.Members.Count == 0)
-				return;
-
-			var registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
-			if (registry == null)
-				return;
-
-			var leases = (IBotUnitLeases)registry;
+			var preempts = new List<Actor>();
 			foreach (var m in plan.Members)
 				if (m.Verdict == BotModules.BotOrderVerdict.Preempt)
-					leases.Preempt(m.Unit, BotIssuer.TypeOf(plan.Issuer), BotLeasePurpose.Emergency, registry.Info.EmergencyLeaseTicks);
+					preempts.Add(m.Unit);
+
+			if (preempts.Count == 0)
+				return true;
+
+			var registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
+			return registry != null && registry.CommitPreemptions(preempts, BotIssuer.TypeOf(plan.Issuer), BotLeasePurpose.Emergency, registry.Info.EmergencyLeaseTicks);
 		}
 
 		/// <summary>RECORD: counters, the decision-log anomaly and the crossed-order note, once, for an order that was issued or died at the gate (never for a deferred one).</summary>
@@ -640,6 +643,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				// UBA-CORE-01b: evaluate (pure) -> budget -> revalidate -> commit lease change -> dispatch -> record.
 				switch (GateAndDispatch(item))
 				{
+					case BotModules.BotDispatchResult.CommitFailed:
 					case BotModules.BotDispatchResult.Refused:
 						// Tracked orders are never grouped, so a null gate result means the
 						// exact registered instance died here — terminal RefusedLocally.

@@ -2417,7 +2417,8 @@ namespace OpenRA.Mods.CA.Traits
 						demand.DeployedYard = next;
 						demand.DeployedYardLoc = next.Location;
 						demand.ExpiresTick = now + Info.ExpansionDemandIdleTicks;
-						ExpansionMcvLease.Release(leases, mcv);
+						ExpansionMcvLease.Release(leases, mcv, demand.LeaseToken);
+						demand.LeaseToken = 0;
 						foreach (var builder in builders)
 							BaseBuilderQueueEvalCA.MakeQueueSweepDue(ref builder.WaitCooldown, now);
 					}
@@ -2429,10 +2430,12 @@ namespace OpenRA.Mods.CA.Traits
 						RequestedRefineries.Remove(mcv);
 						RequestedRefineries[next] = (demand.ConyardLoc, demand.ResourceLoc);
 						ExpansionDemands.Remove(mcv);
-						ExpansionMcvLease.Release(leases, mcv);
+						ExpansionMcvLease.Release(leases, mcv, demand.LeaseToken);
 						demand.Mcv = next;
 						ExpansionDemands[next] = demand;
-						if (!ExpansionMcvLease.Acquire(leases, next, Info.ExpansionDemandIdleTicks))
+						var relocated = ExpansionMcvLease.Acquire(leases, next, Info.ExpansionDemandIdleTicks, out var relocatedToken);
+						demand.LeaseToken = relocatedToken;
+						if (!relocated)
 						{
 							ExpireExpansionDemand(bot, demand);
 							continue;
@@ -2461,7 +2464,9 @@ namespace OpenRA.Mods.CA.Traits
 					// ours — the spec's "active while the MCV holds the expansion lease" contract, claimed
 					// at posting and re-claimed every sweep as the heartbeat. A foreign owner's lease
 					// (takeover, emergency preempt) makes the claim fail; so does losing the unit.
-					if (!ExpansionMcvLease.Acquire(leases, mcv, Info.ExpansionDemandIdleTicks))
+					var heartbeat = ExpansionMcvLease.Acquire(leases, mcv, Info.ExpansionDemandIdleTicks, out var heartbeatToken);
+					demand.LeaseToken = heartbeatToken;
+					if (!heartbeat)
 					{
 						ExpireExpansionDemand(bot, demand);
 						continue;
@@ -2583,7 +2588,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// ECON-A-FIX (R4): the traveller's expansion-issuer lease is released on every
 			// lapse path (the registry prunes a dead unit's lease on its own cadence regardless).
-			ExpansionMcvLease.Release(BotUnitLeases.Of(player), demand.Mcv);
+			ExpansionMcvLease.Release(BotUnitLeases.Of(player), demand.Mcv, demand.LeaseToken);
 
 			if (demand.RefineryItem != null)
 			{
@@ -3243,7 +3248,9 @@ namespace OpenRA.Mods.CA.Traits
 			// traveller — a first claim refused by a foreign owner's lease means this journey is not ours
 			// to schedule, so the demand never posts (the plain request record still stands). On an
 			// existing demand a failed re-claim is left to the sweep, which expires it the same tick.
-			if (!ExpansionMcvLease.Acquire(BotUnitLeases.Of(player), expandActor, Info.ExpansionDemandIdleTicks) && isNew)
+			var posted = ExpansionMcvLease.Acquire(BotUnitLeases.Of(player), expandActor, Info.ExpansionDemandIdleTicks, out var postedToken);
+			demand.LeaseToken = postedToken;
+			if (!posted && isNew)
 				ExpansionDemands.Remove(expandActor);
 		}
 	}

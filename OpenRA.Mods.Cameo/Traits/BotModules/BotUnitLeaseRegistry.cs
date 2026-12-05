@@ -79,14 +79,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 			}
 
+			token = renewal ? l.Token : NextToken();
+			var expires = durationTicks > 0 ? now + durationTicks : int.MaxValue;
+			leases[key] = new BotLease(owner, purpose, renewal ? l.AcquiredTick : now, expires, token);
+
+			// STORE FIRST, then notify (Sol #2): a handler that reenters the table sees the successor and its changes are not overwritten.
 			if (known && !held)
 				Notify(key, l, BotLeaseEndReason.Expired, now);
 			else if (held && !renewal)
 				Notify(key, l, BotLeaseEndReason.Released, now);
 
-			token = renewal ? l.Token : NextToken();
-			var expires = durationTicks > 0 ? now + durationTicks : int.MaxValue;
-			leases[key] = new BotLease(owner, purpose, renewal ? l.AcquiredTick : now, expires, token);
 			return true;
 		}
 
@@ -118,19 +120,58 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		/// <summary>Take the key over whoever holds it; returns the previous active owner (null if none). With the counter exhausted nothing changes.</summary>
+		/// <summary>Tokens still available (0 once exhausted).</summary>
+		public long TokensRemaining => long.MaxValue - lastToken;
+
+		/// <summary>Take the key over whoever holds it; returns the previous active owner (null if none). With the counter exhausted nothing changes (see <see cref="TryPreempt"/> for a success flag).</summary>
 		public string Preempt(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks)
 		{
+			TryPreempt(key, owner, purpose, now, durationTicks, out var previous);
+			return previous;
+		}
+
+		/// <summary>Preempt with an explicit result: false (and nothing changed) when the token counter is exhausted.</summary>
+		public bool TryPreempt(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out string previous)
+		{
+			previous = null;
 			if (TokensExhausted)
-				return null;
+				return false;
 
 			var known = leases.TryGetValue(key, out var l);
-			var previous = known && Active(l, now) ? l.Owner : null;
+			previous = known && Active(l, now) ? l.Owner : null;
+			leases[key] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken());
 			if (known)
 				Notify(key, l, Active(l, now) ? BotLeaseEndReason.Preempted : BotLeaseEndReason.Expired, now);
 
-			leases[key] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken());
-			return previous;
+			return true;
+		}
+
+		/// <summary>
+		/// All-or-nothing preemption of a group (R_LEASE_MERGE_02 #2/#3): either every key is taken over, or (not enough tokens left) NONE is
+		/// and false is returned. The previous owners come back in key order so the caller can tell them AFTER the whole group is committed.
+		/// No notification handler of an earlier member can therefore change a later member between the caller's revalidation and the commit.
+		/// </summary>
+		public bool TryPreemptAll(IReadOnlyList<TKey> keys, string owner, BotLeasePurpose purpose, int now, int durationTicks, out string[] previous)
+		{
+			previous = new string[keys.Count];
+			if (TokensRemaining < keys.Count)
+				return false;
+
+			// Take everything first, notify afterwards: a handler runs only once the whole group is in place.
+			var ended = new List<(TKey Key, BotLease Lease, BotLeaseEndReason Reason)>();
+			for (var i = 0; i < keys.Count; i++)
+			{
+				var known = leases.TryGetValue(keys[i], out var l);
+				previous[i] = known && Active(l, now) ? l.Owner : null;
+				leases[keys[i]] = new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken());
+				if (known)
+					ended.Add((keys[i], l, Active(l, now) ? BotLeaseEndReason.Preempted : BotLeaseEndReason.Expired));
+			}
+
+			foreach (var (key, lease, reason) in ended)
+				Notify(key, lease, reason, now);
+
+			return true;
 		}
 
 		/// <summary>LEGACY handoff: re-key the lease to a new owner whoever held it (or was free). Returns the NEW token (0 = exhausted, nothing changed).</summary>
@@ -139,11 +180,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (TokensExhausted)
 				return 0;
 
-			if (leases.TryGetValue(key, out var l))
-				Notify(key, l, Active(l, now) ? BotLeaseEndReason.Transferred : BotLeaseEndReason.Expired, now);
-
+			var known = leases.TryGetValue(key, out var l);
 			var token = NextToken();
 			leases[key] = new BotLease(newOwner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, token);
+
+			// STORE FIRST, then notify (Sol #2): the ended event of the old lease can reenter the table without being overwritten.
+			if (known)
+				Notify(key, l, Active(l, now) ? BotLeaseEndReason.Transferred : BotLeaseEndReason.Expired, now);
+
 			return token;
 		}
 
@@ -370,21 +414,53 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (actor == null || IsGone(actor))
 				return false;
 
-			var previous = table.Preempt(actor, owner, purpose, world.WorldTick, durationTicks);
+			// False when the token counter is exhausted (nothing changed): the caller must not act as if it held the unit.
+			if (!table.TryPreempt(actor, owner, purpose, world.WorldTick, durationTicks, out var previous))
+				return false;
+
 			Preempts++;
-			if (previous != null && previous != owner)
-			{
-#if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease preempted: {owner} took {actor.Info.Name} {actor.ActorID} from {previous} for {purpose} (tick {world.WorldTick})");
-#endif
-				// STAGGER_DESIGN_06 7.1: a gated bot's lease-lost notice is queued to its slot; every other bot, and a
-				// gated bot in its own Running phase, is notified now, exactly as before.
-				var bot = ModularBot.ActiveOf(player);
-				if (bot == null || !bot.TryDefer(() => LeaseLostEvent.From(actor, previous, owner, (int)purpose)))
-					NotifyLeaseLost(player, actor, previous, owner, purpose);
-			}
+			TellPreempted(actor, previous, owner, purpose);
+			return true;
+		}
+
+		/// <summary>
+		/// Commits the emergency takeover of a whole group of units, ALL OR NOTHING (R_LEASE_MERGE_02): false (nothing changed) when the token
+		/// counter cannot cover the group. Every lease is stored first; the old holders are told only afterwards, so a LeaseLost callback of one
+		/// member can never change another member between the caller's revalidation and this commit. Dead or foreign units are skipped.
+		/// </summary>
+		public bool CommitPreemptions(IReadOnlyList<Actor> units, string owner, BotLeasePurpose purpose, int durationTicks)
+		{
+			var live = new List<Actor>(units.Count);
+			foreach (var u in units)
+				if (u != null && !IsGone(u))
+					live.Add(u);
+
+			if (live.Count == 0)
+				return true;
+
+			if (!table.TryPreemptAll(live, owner, purpose, world.WorldTick, durationTicks, out var previous))
+				return false;
+
+			Preempts += live.Count;
+			for (var i = 0; i < live.Count; i++)
+				TellPreempted(live[i], previous[i], owner, purpose);
 
 			return true;
+		}
+
+		void TellPreempted(Actor actor, string previous, string owner, BotLeasePurpose purpose)
+		{
+			if (previous == null || previous == owner)
+				return;
+
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease preempted: {owner} took {actor.Info.Name} {actor.ActorID} from {previous} for {purpose} (tick {world.WorldTick})");
+#endif
+			// STAGGER_DESIGN_06 7.1: a gated bot's lease-lost notice is queued to its slot; every other bot, and a
+			// gated bot in its own Running phase, is notified now, exactly as before.
+			var bot = ModularBot.ActiveOf(player);
+			if (bot == null || !bot.TryDefer(() => LeaseLostEvent.From(actor, previous, owner, (int)purpose)))
+				NotifyLeaseLost(player, actor, previous, owner, purpose);
 		}
 
 		/// <summary>Tells the holder named <paramref name="previous"/> (matched by trait type name) that an emergency took its unit.</summary>

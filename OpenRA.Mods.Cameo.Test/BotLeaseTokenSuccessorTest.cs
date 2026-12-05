@@ -110,16 +110,55 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void F2_TheExpansionMcvLeaseCarriesTheTokenItJustReadOnBothPaths()
+		public void F2_TheExpansionMcvLeaseHandsOverByTheOwnerAndTokenItJustRead()
 		{
 			var fake = new RecordingLeases { Held = new BotLease("BaseBuilderBotModuleCA", BotLeasePurpose.McvExpansion, 1, 100, 7) };
-			Assert.That(ExpansionMcvLease.Acquire(fake, null, 50), Is.True);
+			Assert.That(ExpansionMcvLease.Acquire(fake, null, 50, out var token), Is.True);
 			Assert.That(fake.Calls, Is.EqualTo(new[] { "TransferLease(BaseBuilderBotModuleCA,7->" + ExpansionMcvLease.IssuerOwner + ")" }));
+			Assert.That(token, Is.EqualTo(11), "the new token comes back to the caller to keep");
+		}
+
+		// ---- Sol #1 / Terra #1: cleanup releases by the token captured at acquisition, never the current one
+
+		[Test]
+		public void S1_CleanupByTheCapturedTokenNeverReleasesASuccessorLease()
+		{
+			var fake = new RecordingLeases { Held = new BotLease(ExpansionMcvLease.IssuerOwner, BotLeasePurpose.McvExpansion, 1, 100, 7) };
+			ExpansionMcvLease.Release(fake, null, 7);
+			Assert.That(fake.Calls, Is.EqualTo(new[] { "Release(" + ExpansionMcvLease.IssuerOwner + ",7)" }), "the lease the demand acquired is released");
 
 			fake.Calls.Clear();
-			fake.Held = new BotLease(ExpansionMcvLease.IssuerOwner, BotLeasePurpose.McvExpansion, 1, 100, 9);
-			ExpansionMcvLease.Release(fake, null);
-			Assert.That(fake.Calls, Is.EqualTo(new[] { "Release(" + ExpansionMcvLease.IssuerOwner + ",9)" }));
+			fake.Held = new BotLease(ExpansionMcvLease.IssuerOwner, BotLeasePurpose.McvExpansion, 60, 200, 12); // a newer eligible lease of the same owner
+			ExpansionMcvLease.Release(fake, null, 7);
+			Assert.That(fake.Calls, Is.Empty, "the old demand's cleanup cannot drop the successor");
+
+			ExpansionMcvLease.Release(fake, null, 0);
+			Assert.That(fake.Calls, Is.Empty, "a demand that never acquired (token 0) releases nothing");
+		}
+
+		[Test]
+		public void S1_TheRealTableSeesTheSameThroughTheExpansionAdapter()
+		{
+			var table = new BotLeaseTable<int>(true);
+			table.TryClaim(1, ExpansionMcvLease.IssuerOwner, BotLeasePurpose.McvExpansion, 10, 100, out var captured);
+			table.Release(1, ExpansionMcvLease.IssuerOwner, captured, 20); // the first demand ended
+			table.TryClaim(1, ExpansionMcvLease.IssuerOwner, BotLeasePurpose.McvExpansion, 30, 100, out var successor);
+			Assert.That(successor, Is.GreaterThan(captured));
+			Assert.That(table.Release(1, ExpansionMcvLease.IssuerOwner, captured, 40), Is.False, "a late cleanup with the captured token cannot drop it");
+			Assert.That(table.LeaseOf(1, 41)?.Token, Is.EqualTo(successor));
+		}
+
+		[Test]
+		public void S1_TheBaseBuilderKeepsTheTokenOnEveryAcquirePathAndReleasesByIt()
+		{
+			var src = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
+			Assert.That(src, Does.Not.Contain("ExpansionMcvLease.Release(leases, mcv);"));
+			Assert.That(src, Does.Not.Contain("demand.Mcv);\n\n\t\t\tif (demand.RefineryItem"), "no tokenless release in the expiry path");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(src, @"ExpansionMcvLease\.Release\([^;]*LeaseToken\);").Count, Is.EqualTo(3));
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(src, @"ExpansionMcvLease\.Acquire\([^;]*out var \w+\);").Count, Is.EqualTo(3));
+			Assert.That(src, Does.Contain("demand.LeaseToken = heartbeatToken;"));
+			Assert.That(src, Does.Contain("demand.LeaseToken = postedToken;"));
+			Assert.That(src, Does.Contain("demand.LeaseToken = relocatedToken;"));
 		}
 
 		// ---- finding 3: one identity, Serial and Generation can no longer diverge
@@ -175,7 +214,7 @@ namespace OpenRA.Mods.Cameo.Test
 			public readonly List<string> Steps = new();
 		}
 
-		static BotDispatchResult Run(Trace trace, bool dies, bool budget, bool unchanged, bool diesAfterReeval = false)
+		static BotDispatchResult Run(Trace trace, bool dies, bool budget, bool unchanged, bool diesAfterReeval = false, bool commits = true)
 		{
 			var evaluations = 0;
 			return BotOrderDispatch.Run(
@@ -183,7 +222,7 @@ namespace OpenRA.Mods.Cameo.Test
 				plan => dies && plan == 1 || diesAfterReeval && plan == 2,
 				plan => { trace.Steps.Add("revalidate"); return unchanged; },
 				() => { trace.Steps.Add("budget"); return budget; },
-				plan => trace.Steps.Add("commit"),
+				plan => { trace.Steps.Add("commit"); return commits; },
 				plan => trace.Steps.Add("dispatch"),
 				plan => trace.Steps.Add("record"));
 		}
@@ -242,7 +281,7 @@ namespace OpenRA.Mods.Cameo.Test
 				plan => plan.Verdict == BotOrderVerdict.Refuse,
 				plan => table.LeaseOf(1, 20) is BotLease l && l.Owner == plan.Holder && l.Token == plan.Token,
 				() => budgetAvailable,
-				plan => { if (plan.Verdict == BotOrderVerdict.Preempt) table.Preempt(1, Squad, BotLeasePurpose.Emergency, 20, 500); },
+				plan => { if (plan.Verdict == BotOrderVerdict.Preempt) table.Preempt(1, Squad, BotLeasePurpose.Emergency, 20, 500); return true; },
 				plan => { },
 				plan => gate.Judge(Squad, plan.Holder, true, true, emergency));
 
@@ -272,8 +311,9 @@ namespace OpenRA.Mods.Cameo.Test
 			foreach (var mutation in new[] { "Preempt(", "gate.Judge(", "NoteIssued(", "RecordLeaseConflict(", "Forget(", "IssueOrder(", "TryConsumeActions" })
 				Assert.That(evaluate, Does.Not.Contain(mutation), "evaluation is pure: " + mutation);
 
-			var commit = Section(bot, "void GateCommitLeases(", "void GateRecord(");
-			Assert.That(commit, Does.Contain("leases.Preempt("));
+			var commit = Section(bot, "bool GateCommitLeases(", "void GateRecord(");
+			Assert.That(commit, Does.Contain("CommitPreemptions("));
+			Assert.That(commit, Does.Contain("return registry != null && registry.CommitPreemptions("), "the commit reports success or failure");
 			Assert.That(commit, Does.Not.Contain("gate.Judge("), "counters belong to the record step");
 
 			var flow = Section(bot, "GateAndDispatch((Order Order", "GatePlan GateEvaluate(");
@@ -283,12 +323,122 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(flow.IndexOf("world.IssueOrder", StringComparison.Ordinal), Is.LessThan(flow.IndexOf("GateRecord", StringComparison.Ordinal)));
 		}
 
+		// ---- Sol #3 / Terra #3: a failed commit (token exhaustion) must not dispatch
+
+		[Test]
+		public void S3_AFailedCommitDoesNotDispatchOrRecordTheOrderAsIssued()
+		{
+			var trace = new Trace();
+			Assert.That(Run(trace, false, true, true, commits: false), Is.EqualTo(BotDispatchResult.CommitFailed));
+			Assert.That(trace.Steps, Is.EqualTo(new[] { "evaluate", "budget", "revalidate", "commit" }), "no dispatch, no record");
+		}
+
+		[Test]
+		public void S3_PreemptReportsFailureWhenTheCounterIsExhaustedAndChangesNothing()
+		{
+			var t = new BotLeaseTable<int>(true, long.MaxValue - 1);
+			t.TryClaim(1, Harvester, BotLeasePurpose.Harvest, 10, 0, out var held); // takes the last token
+			Assert.That(t.TokensExhausted, Is.True);
+
+			Assert.That(t.TryPreempt(1, Squad, BotLeasePurpose.Emergency, 20, 0, out var previous), Is.False);
+			Assert.That(previous, Is.Null);
+			Assert.That(t.LeaseOf(1, 21)?.Owner, Is.EqualTo(Harvester));
+			Assert.That(t.LeaseOf(1, 21)?.Token, Is.EqualTo(held));
+		}
+
+		[Test]
+		public void S3_TheRegistryReportsAFailedPreemptAndTheBotChecksTheCommit()
+		{
+			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
+			var preempt = Section(registry, "bool IBotUnitLeases.Preempt(Actor actor", "public bool CommitPreemptions(");
+			Assert.That(preempt, Does.Contain("if (!table.TryPreempt("));
+			Assert.That(preempt.IndexOf("return false;", preempt.IndexOf("TryPreempt(", StringComparison.Ordinal), StringComparison.Ordinal), Is.GreaterThan(0), "a failed preempt returns false");
+		}
+
+		// ---- Terra #2: a group is committed all at once, callbacks only afterwards
+
+		[Test]
+		public void T2_AGroupPreemptionIsAllOrNothingWhenTheCounterCannotCoverIt()
+		{
+			var t = new BotLeaseTable<int>(true, long.MaxValue - 3); // 3 tokens left
+			t.TryClaim(1, Harvester, BotLeasePurpose.Harvest, 10, 0, out _);
+			t.TryClaim(2, Harvester, BotLeasePurpose.Harvest, 10, 0, out _); // 1 left
+			Assert.That(t.TryPreemptAll(new[] { 1, 2 }, Squad, BotLeasePurpose.Emergency, 20, 0, out _), Is.False, "two takeovers need two tokens");
+			Assert.That(t.LeaseOf(1, 21)?.Owner, Is.EqualTo(Harvester), "the first member was not taken either");
+			Assert.That(t.LeaseOf(2, 21)?.Owner, Is.EqualTo(Harvester));
+
+			Assert.That(t.TryPreemptAll(new[] { 1 }, Squad, BotLeasePurpose.Emergency, 22, 0, out var previous), Is.True);
+			Assert.That(previous, Is.EqualTo(new[] { Harvester }));
+		}
+
+		[Test]
+		public void T2_EveryMemberOfAGroupIsStoredBeforeAnyEndedHandlerRuns()
+		{
+			var t = new BotLeaseTable<int>(true);
+			t.TryClaim(1, Harvester, BotLeasePurpose.Harvest, 10, 0, out _);
+			t.TryClaim(2, Harvester, BotLeasePurpose.Harvest, 10, 0, out _);
+			var seen = new List<string>();
+			t.OnEnded += e => seen.Add(e.Key + ":" + t.LeaseOf(1, 20)?.Owner + "/" + t.LeaseOf(2, 20)?.Owner);
+
+			Assert.That(t.TryPreemptAll(new[] { 1, 2 }, Squad, BotLeasePurpose.Emergency, 20, 0, out var previous), Is.True);
+			Assert.That(previous, Is.EqualTo(new[] { Harvester, Harvester }));
+			Assert.That(seen, Is.EqualTo(new[] { "1:" + Squad + "/" + Squad, "2:" + Squad + "/" + Squad }), "when a handler runs, the whole group is already the emergency's");
+		}
+
+		[Test]
+		public void T2_TheRegistryCommitsTheGroupBeforeTellingAnyHolder()
+		{
+			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
+			var commit = Section(registry, "public bool CommitPreemptions(", "void TellPreempted(");
+			Assert.That(commit.IndexOf("table.TryPreemptAll(", StringComparison.Ordinal), Is.GreaterThanOrEqualTo(0));
+			Assert.That(commit.IndexOf("table.TryPreemptAll(", StringComparison.Ordinal), Is.LessThan(commit.IndexOf("TellPreempted(", StringComparison.Ordinal)));
+
+			var bot = Source("mods/Cameo/Traits/ModularBot.cs");
+			var gateCommit = Section(bot, "bool GateCommitLeases(", "void GateRecord(");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(gateCommit, @"CommitPreemptions\(").Count, Is.EqualTo(1), "one commit for the whole group, not one per member");
+		}
+
+		// ---- Sol #2: store the successor first, then notify
+
+		[TestCase("transfer")]
+		[TestCase("preempt")]
+		[TestCase("purposeChange")]
+		public void S2_AReentrantEndedHandlerSeesTheSuccessorAndIsNotOverwritten(string how)
+		{
+			var t = new BotLeaseTable<int>(true);
+			t.TryClaim(1, Squad, BotLeasePurpose.Squad, 10, 0, out _);
+			string seenOwner = null;
+			t.OnEnded += e =>
+			{
+				var successor = t.LeaseOf(1, 20);
+				seenOwner ??= successor?.Owner; // the handler's own release raises the event again (nothing left to see then)
+				if (successor is BotLease s)
+					t.Release(1, s.Owner, s.Token, 20); // the handler mutates the key
+			};
+
+			switch (how)
+			{
+				case "transfer": t.Transfer(1, Protection, BotLeasePurpose.Mission, 20, 0); break;
+				case "preempt": t.Preempt(1, Protection, BotLeasePurpose.Emergency, 20, 0); break;
+				default: t.TryClaim(1, Squad, BotLeasePurpose.Mission, 20, 0, out _); break;
+			}
+
+			Assert.That(seenOwner, Is.Not.Null, "the handler already sees the new lease");
+			Assert.That(t.LeaseOf(1, 21), Is.Null, "the handler's release stands: it was not overwritten by a late store");
+		}
+
 		sealed class RecordingLeases : IBotUnitLeases
 		{
 			public BotLease? Held;
 			public readonly List<string> Calls = new();
 
 			public bool TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks) => true;
+			public bool TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out long token)
+			{
+				token = 5;
+				return true;
+			}
+
 			public void Release(Actor actor, string owner) => Calls.Add("legacyRelease(" + owner + ")");
 			public bool IsClaimedByOther(Actor actor, string owner) => false;
 			public BotLease? LeaseOf(Actor actor) => Held;

@@ -149,6 +149,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The action budget stopped it. It goes back to the queue and NOTHING was changed: no lease, no counter, no log.</summary>
 		Deferred,
 
+		/// <summary>The lease change could not be committed (token counter exhausted). Nothing was dispatched and nothing recorded as issued.</summary>
+		CommitFailed,
+
 		/// <summary>It was dispatched to the world.</summary>
 		Issued,
 	}
@@ -166,7 +169,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			System.Func<TPlan, bool> dies,
 			System.Func<TPlan, bool> holdersUnchanged,
 			System.Func<bool> tryBudget,
-			System.Action<TPlan> commitLeases,
+			System.Func<TPlan, bool> commitLeases,
 			System.Action<TPlan> dispatch,
 			System.Action<TPlan> record)
 		{
@@ -191,7 +194,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			commitLeases(plan);
+			// The commit must SUCCEED before the order goes out: a failed takeover leaves the unit with its holder, so the order must not act.
+			if (!commitLeases(plan))
+				return BotDispatchResult.CommitFailed;
+
 			dispatch(plan);
 			record(plan);
 			return BotDispatchResult.Issued;

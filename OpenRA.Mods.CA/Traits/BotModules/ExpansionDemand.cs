@@ -28,6 +28,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// conyard continues its journey as an MCV) until the replacement is a construction yard.</summary>
 		public Actor Mcv;
 
+		/// <summary>UBA-CORE-01b: the token of the expansion lease this demand acquired (0 = none). Cleanup releases by it, never by the lease's current token.</summary>
+		public long LeaseToken;
+
 		/// <summary>The committed deploy target — RequestLocation's conyardLocation, refreshed on re-post.</summary>
 		public CPos ConyardLoc;
 
