@@ -2774,7 +2774,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (ownYardCells.Count == 0 || IsShortCrawlField(center, anchors) || ActiveCrawlDestination(center))
 				return false;
 
-			if (x is { AllyExclusion: true } && ExpandFixPolicy.AllyExcluded(center, x.AllyYards, x.AllyRefineries, x.ReservationRadius, Info.ClaimRadiusCells))
+			if (x is { AllyExclusion: true } && ExpandFixPolicy.AllyExcluded(center, x.AllyYards, x.AllyRefineries, x.ReservationRadius, Info.ClaimRadiusCells) && RecordFieldAllyExcluded(center))
 				return false;
 
 			var distance = anchors.Min(y => (y - center).Length);

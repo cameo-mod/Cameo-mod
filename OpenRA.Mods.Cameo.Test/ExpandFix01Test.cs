@@ -940,6 +940,21 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void DecisionLogRecordsTheF1ToF4Decisions()
+		{
+			// F1 anchor (once per snapshot), F2 field refusal (once per field and snapshot), F3 lease publish, F4 fallback guard: each on its decision path, observation only.
+			var fix = Fix();
+			var planner = Planner();
+			Assert.That(fix, Does.Contain("RecordAllyAnchorsOnce(yards.Count);"), "F1 anchor record");
+			Assert.That(planner, Does.Contain("&& RecordFieldAllyExcluded(center))"), "F2 field refusal record");
+			Assert.That(fix, Does.Contain("RecordLeasePublished(mcv, site, world.WorldTick);"), "F3 publish record");
+			Assert.That(fix, Does.Contain("RecordFallbackGuard(mcv, allowed, ownYards, world.WorldTick);"), "F4 fallback record");
+			var log = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.DecisionLog.cs");
+			foreach (var kind in new[] { "\"anchor_ally_yard\"", "\"field_rejected\"", "\"lease_published\"", "\"fallback_refused\"" })
+				Assert.That(log, Does.Contain(kind), kind + " is a decision record");
+		}
+
+		[Test]
 		public void SonnetHoldFixesAreWired()
 		{
 			// Sonnet HOLD on ab2bc460: (1) the bind and the retention fresh-check; (2) the registry Advance takes the fresh gate and a refused bid site takes no slot; (3) an unseeded index is not clear;

@@ -546,7 +546,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var physical = exclusion ? ReadPhysicalMcvs(snapshot) : new List<(uint Id, CPos Cell)>();
 			IReadOnlyList<CPos> anchors = ownYardCells;
 			if (access && yards.Count > 0)
-				anchors = CrawlAnchors(ownYardCells, yards);
+				{
+						anchors = CrawlAnchors(ownYardCells, yards);
+						RecordAllyAnchorsOnce(yards.Count);
+					}
 
 			return expandContext = new McvExpandContext(anchors, yards, refineries, physical,
 				ExpandFixPolicy.ReservationRadius(exclusion, Info.ClaimRadiusCells, exclusion ? McvShortCrawlRange() : 0), access, exclusion);
@@ -754,6 +757,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			registry.Claims[(player, site)] = new ExpansionClaim(player, world.WorldTick, mcv.ActorID, 0, Lease: true);
 			leaseClaimSites[mcv.ActorID] = site;
+			RecordLeasePublished(mcv, site, world.WorldTick);
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F3 MCV {mcv.ActorID} claimed {site} in the team registry at tick {world.WorldTick}");
 #endif
@@ -808,6 +812,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			else
 				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F4 MCV {mcv.ActorID} not sent to the base: {ownYards} own construction yard(s) stand, the MCV waits or takes the next field at tick {world.WorldTick}");
 #endif
+			RecordFallbackGuard(mcv, allowed, ownYards, world.WorldTick);
 			return allowed;
 		}
 
