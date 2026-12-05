@@ -360,13 +360,26 @@ namespace OpenRA.Mods.CA.Traits
 				.Bool("logistics_scanned", logisticsScanned));
 		}
 
+		// BOT-DECISION-LOG-01: the last state verdict logged (cap hold or skipped request). A repeat of it is not logged again;
+		// a harvester request resets it, so the next hold is logged as a change.
+		string lastHarvesterVerdict;
+
+		void RecordHarvesterChange(string decision, string reason, int live, int limit)
+		{
+			if (lastHarvesterVerdict == decision)
+				return;
+
+			lastHarvesterVerdict = decision;
+			RecordHarvesterDecision(decision, reason, live, limit);
+		}
+
 		// BOT-DECISION-LOG-01: the value-cap verdict of ProduceHarvesters, with the same answer as HarvesterValueCap.MayProduce.
 		bool MayProduceRecorded(int numHarvesters, int limit, int maxHarvesters, int valueLimit, int valueNow, int nextCost)
 		{
 			if (HarvesterValueCap.MayProduce(numHarvesters, limit, maxHarvesters, valueLimit, valueNow, nextCost))
 				return true;
 
-			RecordHarvesterDecision("harvester_cap_hold", "limit_or_value_cap", numHarvesters, limit);
+			RecordHarvesterChange("harvester_cap_hold", "limit_or_value_cap", numHarvesters, limit);
 			return false;
 		}
 
@@ -375,11 +388,12 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (unitBuilder.RequestedProductionCount(bot, item) == 0)
 			{
+				lastHarvesterVerdict = null;
 				RecordHarvesterDecision("harvester_request", "count_below_need", numHarvesters, limit);
 				return true;
 			}
 
-			RecordHarvesterDecision("harvester_request_skipped", "already_requested", numHarvesters, limit);
+			RecordHarvesterChange("harvester_request_skipped", "already_requested", numHarvesters, limit);
 			return false;
 		}
 
