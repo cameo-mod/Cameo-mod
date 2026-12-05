@@ -43,10 +43,18 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheStallReleasesTheLeaseParksTheFieldAndIssuesNoOrder()
 		{
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
-			var sweep = planner.Substring(planner.IndexOf("foreach (var id in mcvLeases.Ids())", StringComparison.Ordinal));
+			// The holder-gone sweep is the foreach that contains the `transformedIntoYard || SiteHolderGone(` check, not the first foreach over
+			// mcvLeases.Ids() in the file (SiteHolderGone is also declared further up, so the call text is the anchor).
+			var goneCheck = "transformedIntoYard || SiteHolderGone(";
+			var goneAt = planner.IndexOf(goneCheck, StringComparison.Ordinal);
+			Assert.That(goneAt, Is.GreaterThanOrEqualTo(0), "the sweep's holder-gone check exists");
+			var sweepStart = planner.LastIndexOf("foreach (var id in mcvLeases.Ids())", goneAt, StringComparison.Ordinal);
+			Assert.That(sweepStart, Is.GreaterThanOrEqualTo(0));
+			var sweep = planner.Substring(sweepStart);
 			sweep = sweep.Substring(0, sweep.IndexOf("var diagonalCells = ", StringComparison.Ordinal));
+			Assert.That(sweep.Length, Is.LessThan(5000), "a tight slice around the one sweep loop");
 
-			var gone = sweep.IndexOf("SiteHolderGone(", StringComparison.Ordinal); // the planner now tests `transformedIntoYard || SiteHolderGone(`; the holder-gone check must still come first
+			var gone = sweep.IndexOf(goneCheck, StringComparison.Ordinal);
 			var stall = sweep.IndexOf("else if (McvLeaseStallOn)", StringComparison.Ordinal);
 			Assert.That(gone, Is.GreaterThanOrEqualTo(0));
 			Assert.That(stall, Is.GreaterThan(gone), "a gone holder is released first; the stall test only runs for a live MCV");
