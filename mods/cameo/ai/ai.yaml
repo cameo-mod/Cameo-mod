@@ -4653,6 +4653,8 @@ Player:
 		McvLeasePublish: true
 		# F4 McvFallbackGuard (ablation row mcv_fallback_guard; USER ruling 12-05): the safe-path base fallback deploys an MCV at the base ONLY when the bot has no construction yard at all; with any yard (remote too) the MCV waits or takes the next field.
 		McvFallbackGuard: true
+		# F7 CrawlLinkStop (ablation row crawl_link_stop; TEXP-STOP-01): a crawl link toward a field already in reach ends at once; the crawl redirects to the next field instead of waiting for the refinery there.
+		CrawlLinkStop: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves
 		# (engine module alone waits for its 4000-cash trigger first — too late to be a menace).
 		DriveMcvRequests: true

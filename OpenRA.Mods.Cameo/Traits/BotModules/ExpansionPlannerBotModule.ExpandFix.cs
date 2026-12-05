@@ -147,6 +147,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool McvLeasePublishOn => Info.McvLeasePublish && Info.DriveMcvSite && !ablateMcvLeasePublish.Off(player, AblationIds.McvLeasePublish);
 		bool McvFallbackGuardOn => Info.McvFallbackGuard && !ablateMcvFallbackGuard.Off(player, AblationIds.McvFallbackGuard);
 
+		// EXPAND-FIX-01 F7 (TEXP-STOP-01, row crawl_link_stop): a field in reach ends its crawl link at once.
+		AblationLatch ablateCrawlLinkStop;
+		bool CrawlLinkStopOn => Info.CrawlLinkStop && !ablateCrawlLinkStop.Off(player, AblationIds.CrawlLinkStop);
+
 		McvExpandContext expandContext;
 		int expandContextTick = int.MinValue;
 		int expandContextSerial = -1;

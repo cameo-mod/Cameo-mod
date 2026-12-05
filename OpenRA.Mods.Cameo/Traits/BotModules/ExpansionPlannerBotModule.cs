@@ -247,6 +247,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"With any yard, remote or not, the MCV is not sent to the base: it waits or takes the next field. Off = the pre-fix fallback.")]
 		public readonly bool McvFallbackGuard = false;
 
+		[Desc("EXPAND-FIX-01 F7 TEXP-STOP-01 (ablation row crawl_link_stop): a crawl link toward a field already in reach of a refinery spot stops at once, and the crawl redirects to the next field.",
+			"Off = the crawl waits on the reached field for its refinery until the wait times out (the pre-fix behaviour).")]
+		public readonly bool CrawlLinkStop = false;
+
 		[Desc("MCV-DEPLOY-FAIL-01: ticks a field whose handed-out deploy failed is left out of the candidates.")]
 		public readonly int DeployFailParkTicks = 600;
 
@@ -1406,9 +1410,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var itinerary = CrawlFieldLookahead.Replan(crawlCandidates, crawlItinerary, Info.ReachCells, Info.LinkStepCells);
 				var reached = itinerary.Length > 0 && itinerary[0].Hops <= 0 ? itinerary[0].Index : -1;
 				var tick = world.WorldTick;
-				if (crawlRefineryWait.Observe(reached, tick, Info.CrawlNoAdvanceParkTicks))
+				// EXPAND-FIX-01 F7 (TEXP-STOP-01): a field already in reach ends the link toward it at once, without waiting for its refinery; the park below then redirects the crawl.
+				var stopLink = CrawlLinkStopOn && reached >= 0;
+				if (stopLink || crawlRefineryWait.Observe(reached, tick, Info.CrawlNoAdvanceParkTicks))
 				{
-					// Timeout is neither service nor a placement failure. Leave queued work alone.
+					if (stopLink)
+							RecordCrawlLinkStop(reached, tick);
+
+						// Timeout is neither service nor a placement failure. Leave queued work alone.
 					crawlRefineryParkedUntil[reached] = tick + Math.Max(1, Info.CrawlNoAdvanceParkTicks);
 					crawlCommitIndex = -1;
 					crawlRefineryWait.Observe(-1, tick, 0);

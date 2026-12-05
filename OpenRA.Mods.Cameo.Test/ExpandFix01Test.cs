@@ -924,10 +924,25 @@ namespace OpenRA.Mods.Cameo.Test
 		// ---- wiring, defaults, arming ----
 
 		[Test]
+		public void CrawlLinkStopEndsTheLinkAtOnceAndRecordsIt()
+		{
+			// EXPAND-FIX-01 F7 (TEXP-STOP-01): a field already in reach ends its link without the refinery wait; the stop is logged (crawl_stop), behind its own switch and ablation row.
+			var planner = Planner();
+			Assert.That(planner, Does.Contain("public readonly bool CrawlLinkStop = false;"), "off in code");
+			Assert.That(planner, Does.Contain("var stopLink = CrawlLinkStopOn && reached >= 0;"));
+			Assert.That(planner, Does.Contain("if (stopLink || crawlRefineryWait.Observe(reached, tick, Info.CrawlNoAdvanceParkTicks))"), "the wait is skipped only when the stop fires");
+			Assert.That(planner, Does.Contain("RecordCrawlLinkStop(reached, tick);"));
+			Assert.That(Fix(), Does.Contain("bool CrawlLinkStopOn => Info.CrawlLinkStop && !ablateCrawlLinkStop.Off(player, AblationIds.CrawlLinkStop);"));
+			var log = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.DecisionLog.cs");
+			Assert.That(log, Does.Contain("\"crawl_stop\""));
+			Assert.That(log, Does.Contain("\"refinery_reachable\""));
+		}
+
+		[Test]
 		public void EverySwitchIsOffInCodeAndArmedInTheGenericYaml()
 		{
 			var planner = Planner();
-			foreach (var name in new[] { "McvAllyAccess", "McvAllyExclusion", "McvLeasePublish", "McvFallbackGuard" })
+			foreach (var name in new[] { "McvAllyAccess", "McvAllyExclusion", "McvLeasePublish", "McvFallbackGuard", "CrawlLinkStop" })
 			{
 				Assert.That(planner, Does.Contain("public readonly bool " + name + " = false;"), name + " is off in code");
 				Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\t" + name + ": true"), name + " is armed in the generic yaml");

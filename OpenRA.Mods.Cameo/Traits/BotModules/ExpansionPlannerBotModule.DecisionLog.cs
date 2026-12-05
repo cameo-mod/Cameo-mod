@@ -145,6 +145,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("queued", queued));
 		}
 
+		// EXPAND-FIX-01 F7 (TEXP-STOP-01): the crawl ended its link toward a field already in reach, so it redirects to the next field.
+		void RecordCrawlLinkStop(int field, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "crawl_stop")
+				.Str("reason", "refinery_reachable")
+				.Int("field", field));
+		}
+
 		void WriteSwitch(IBotDecisionSink sink, int tick, string name, bool value)
 		{
 			sink.Commit(BotDecisionLine.Begin("switch", tick, ModuleId)
