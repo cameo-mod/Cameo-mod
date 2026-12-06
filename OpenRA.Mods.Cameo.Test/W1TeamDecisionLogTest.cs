@@ -57,6 +57,24 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheTeamLeadHoldRowSaysWhichBranchHeldTheWaveAndStaysReadOnly()
+		{
+			var log = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.DecisionLog.cs");
+			var note = log.Substring(log.IndexOf("void NoteAttack(", StringComparison.Ordinal), 900);
+			Assert.That(note, Does.Contain("if (reason == \"team_lead_hold\")"));
+			Assert.That(note, Does.Contain("line.Str(\"why\", TeamHoldWhy());"));
+
+			var src = Rows();
+			var why = src.Substring(src.IndexOf("string TeamHoldWhy()", StringComparison.Ordinal), 1000);
+			foreach (var branch in new[] { "arbiter_no_team_lead", "arbiter_no_open_order", "arbiter_initial_delay", "arbiter_pushed_below_wave_min", "arbiter_below_join_floor",
+				"leader_below_min_units", "follower_no_order", "follower_below_join_min" })
+				Assert.That(why, Does.Contain("\"" + branch + "\""), branch);
+
+			Assert.That(why, Does.Not.Contain("ArmyMayJoin("), "it mirrors the branches instead of calling the method");
+			Assert.That(why, Does.Not.Contain("TeamLeadHoldsLaunch("));
+		}
+
+		[Test]
 		public void TheStateRowOnlyReadsAndNeverCallsAMutatingHelper()
 		{
 			var src = Rows();

@@ -53,6 +53,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (line == null)
 				return;
 
+			if (reason == "team_lead_hold")
+				line.Str("why", TeamHoldWhy()); // W1-LOG-01: which branch of the hold
+
 			decisionHub.Decisions.Commit(line
 				.Int("pool", bdlPool)
 				.Int("pool_value", bdlPoolValue)

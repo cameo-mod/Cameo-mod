@@ -39,6 +39,33 @@ namespace OpenRA.Mods.CA.Traits
 				.Str("detail", detail ?? ""));
 		}
 
+		/// <summary>
+		/// W1-LOG-01: which branch of TeamLeadHoldsLaunch holds the wave, for the team_lead_hold row. Read-only mirror of that method's branches (it does not call it or
+		/// ArmyMayJoin, so nothing is pruned or cached); asked only when the decision log is on.
+		/// </summary>
+		string TeamHoldWhy()
+		{
+			var order = TeamLeadOpenOrder();
+			if (ArmyLaunchArbiterOn)
+			{
+				if (!TeamLeadOn)
+					return "arbiter_no_team_lead";
+
+				if (order == null)
+					return "arbiter_no_open_order";
+
+				if (World.WorldTick < initialAttackDelay)
+					return "arbiter_initial_delay";
+
+				return order.Pushed ? "arbiter_pushed_below_wave_min" : "arbiter_below_join_floor";
+			}
+
+			if (teamLeadIsLeader)
+				return "leader_below_min_units";
+
+			return order == null ? "follower_no_order" : "follower_below_join_min";
+		}
+
 		/// <summary>The WAVE-MIN state row: what the launch gate sees right now. Read-only (no prune, no cache write).</summary>
 		void DescribeWaveMinState(IBotDecisionSink sink, int tick)
 		{
