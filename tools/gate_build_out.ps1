@@ -24,9 +24,19 @@ $ErrorActionPreference = 'Stop'
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $worktreeName = Split-Path -Leaf $repo
-# Per-worktree root, next to the worktree and outside its tracked tree (no .gitignore change needed).
-$outRoot = Join-Path (Split-Path -Parent $repo) ("_gate_out\" + $worktreeName)
+# Per-worktree root INSIDE the worktree, so the tests that walk up from AppContext.BaseDirectory
+# to find mod.config (64 test files) still reach the repo root. Untracked; ignored via the
+# repository's info/exclude (see below). An output root outside the repo broke those walk-ups.
+$outRoot = Join-Path $repo '_gate_out'
 $outRoot = $outRoot -replace '\\', '/'
+$excludeFile = (git -C $repo rev-parse --git-path info/exclude).Trim()
+if (-not (Test-Path -LiteralPath $excludeFile)) { New-Item -ItemType File -Force -Path $excludeFile | Out-Null }
+if (-not (Select-String -LiteralPath $excludeFile -Pattern '^/?_gate_out/?$' -Quiet)) { Add-Content -LiteralPath $excludeFile -Value '/_gate_out/' }
+
+# One gate build at a time: a named mutex, not waited on. This covers gate-script runs only; it does
+# not stop builds started by other seats. Fail fast if another gate run holds it.
+$gateMutex = New-Object System.Threading.Mutex($false, 'Global\CameoGateBuildOut01')
+if (-not $gateMutex.WaitOne(0)) { throw 'another gate build/test (BUILD-OUT-01 mutex) is running; wait and retry' }
 $project = Join-Path $repo 'OpenRA.Mods.Cameo.Test\OpenRA.Mods.Cameo.Test.csproj'
 
 $sha = (git -C $repo rev-parse --short=8 HEAD).Trim()
@@ -50,4 +60,6 @@ try {
 	}
 } finally {
 	Pop-Location
+	$gateMutex.ReleaseMutex()
+	$gateMutex.Dispose()
 }
