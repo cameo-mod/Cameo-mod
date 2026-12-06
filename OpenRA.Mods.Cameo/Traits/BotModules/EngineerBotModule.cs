@@ -97,6 +97,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("ENG-ROUTE-01: ticks a cell's danger value is reused (1 = recomputed every tick).")]
 		public readonly int DangerCacheTicks = 8;
 
+		[Desc("ENGINEER-CAPTURE-01 F-1 (ENGINEER_CAPTURE_RCA_01 R1): a safe route found while ranking the capture targets is kept for the rest of the world tick and the route gate of the same visit",
+			"reuses it instead of searching again. Without it the ranking spends the whole SafeRouteCallsPerTick cap, every gate is deferred and the generic capture pass never assigns.",
+			"Gated by ablation row er_route_reuse. false = the gate searches again.")]
+		public readonly bool RouteReuse = false;
+
+		[Desc("ENGINEER-CAPTURE-01 F-2 (ENGINEER_CAPTURE_RCA_01 R2): within ApproachCells of the target the safe-route search charges no danger, the rule the exposure gate already applies",
+			"(ExposedCells excludes the final approach). Without it a defended target spends the whole SafeRouteExpansionBudget on cells the gate then forgives and is refused for a while.",
+			"Gated by ablation row er_route_approach_free. false = the search charges the approach.")]
+		public readonly bool RouteApproachFree = false;
+
 		[Desc("Stealth means unguarded (v2): a target that is not escort-eligible (an enemy-base building) is skipped when",
 			"more than this many armed enemy actors stand within EnemyAvoidanceRadius of it. -1 = off, the default.")]
 		public readonly int StealthMaxDefenders = -1;
@@ -317,10 +327,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateTeamCaptureClaims; // TEAM-HIVEMIND-01 slice 5 hook bf_team_capture_claims (DEV provider only; release = on): off = no yielding to an ally's claim
 		AblationLatch ablateTeamCaptureShard; // TEAM-HIVEMIND-01 slice 5 hook bf_capture_shard (DEV provider only; release = on): off = no in-shard preference
 		AblationLatch ablateRouteBudget; // ABLATE-01 hook er_route_budget (ENG-ROUTE-01; DEV provider only; release = on): off = the unbounded SafeRoute search
+		AblationLatch ablateRouteReuse; // ABLATE-01 hook er_route_reuse (ENGINEER-CAPTURE-01 F-1; DEV provider only; release = on): off = the route gate searches again
+		AblationLatch ablateRouteApproachFree; // ABLATE-01 hook er_route_approach_free (ENGINEER-CAPTURE-01 F-2; DEV provider only; release = on): off = the search charges the approach ring
 
 		// ENG-ROUTE-01: the bounded safe-route search. routeCalls counts the searches started in world tick routeCallsTick.
 		bool RouteBudgetOn => Info.SafeRouteBudget && Info.MaxExposedRouteCells >= 0 && !ablateRouteBudget.Off(player, AblationIds.EngRouteBudget);
 		int routeCallsTick = -1;
+
+		// ENGINEER-CAPTURE-01 F-1: the routes found in this world tick, so the gate of a visit reuses the route its ranking searched (one search per pair and tick).
+		bool RouteReuseOn => Info.RouteReuse && !ablateRouteReuse.Off(player, AblationIds.EngRouteReuse);
+		readonly EngineerRouteMemo routeMemo = new();
+
+		// ENGINEER-CAPTURE-01 F-2: the final approach carries no danger cost in the search, as in ExposedCells.
+		bool RouteApproachFreeOn => Info.RouteApproachFree && !ablateRouteApproachFree.Off(player, AblationIds.EngRouteApproachFree);
 
 		/// <summary>ENG-ROUTE-01: the last SafeRoute call returned null because of the budget (call cap, overrun memory or overrun), not because the route is unsafe or missing; callers that would punish a null must not.</summary>
 		bool RouteRefused;
@@ -1556,6 +1575,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static int ExposedCells(IEnumerable<(CPos Cell, int Danger)> route, CPos target, int approachCells) =>
 			route.Count(c => c.Danger > 0 && (c.Cell - target).LengthSquared > approachCells * approachCells);
 
+		/// <summary>ENGINEER-CAPTURE-01 F-2: a cell of the final approach (within `approachCells` of the target), exactly the cells ExposedCells leaves out and Waypoints stops at.
+		/// Free of world state so it can be tested.</summary>
+		public static bool InApproach(CPos cell, CPos target, int approachCells) =>
+			(cell - target).LengthSquared <= approachCells * approachCells;
+
 		/// <summary>Every `spacing`-th cell of a source-first route, stopping before the final approach (the capture
 		/// order walks that part). Free of world state so it can be tested.</summary>
 		public static List<CPos> Waypoints(IReadOnlyList<CPos> route, int spacing, int approachCells, CPos target)
@@ -1606,6 +1630,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		List<CPos> SafeRoute(Actor capturer, Actor target, string caller = "")
 		{
 			RouteRefused = false;
+
+			// ENGINEER-CAPTURE-01 F-1: a route found earlier in this world tick for the same pair is reused, so the ranking and the route gate of one visit share one search and the gate is not deferred at the call cap.
+			var reuse = RouteReuseOn;
+			if (reuse && routeMemo.TryGet(world.WorldTick, capturer.ActorID, target.ActorID, out var memo))
+				return memo;
+
 			var mobile = capturer.TraitOrDefault<Mobile>();
 			if (mobile == null || !mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, capturer.Location, target.Location))
 				return null;
@@ -1662,6 +1692,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var seen = budget ? new HashSet<CPos>() : null;
 			var evaluations = 0;
 			var limit = budget ? Info.SafeRouteExpansionBudget : 0;
+
+			// ENGINEER-CAPTURE-01 F-2: the final approach (within ApproachCells of the target) charges no danger, the rule ExposedCells applies; a defended target no longer burns the expansion budget inside its own ring.
+			var approachFree = RouteApproachFreeOn;
+			var approachTarget = target.Location;
+			var approachCells = Info.ApproachCells;
 #if CAMEO_DEV_LOGGING
 			var watch = System.Diagnostics.Stopwatch.StartNew();
 #endif
@@ -1682,6 +1717,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 						if (limit > 0 && evaluations > limit)
 							throw new RouteBudgetExceeded();
+
+						if (approachFree && InApproach(loc, approachTarget, approachCells))
+							return 0;
 
 						return Danger(capturer, loc);
 					});
@@ -1707,6 +1745,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// The engine returns paths goal-first.
 			if ((path[0] - capturer.Location).LengthSquared > (path[^1] - capturer.Location).LengthSquared)
 				path.Reverse();
+
+			if (reuse)
+				routeMemo.Store(world.WorldTick, capturer.ActorID, target.ActorID, path);
 
 			return path;
 		}
