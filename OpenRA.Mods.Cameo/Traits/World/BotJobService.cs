@@ -435,8 +435,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (s.Quota < 0 || s.DebtCap < 0 || s.RMax < 0 || s.StarveBackoff < 0)
 					return $"job '{s.Kind}' has a negative quota, debt cap, restart or backoff setting";
 
-					if (production && s.StarveBackoff < 1)
-						return $"job '{s.Kind}' has StarveBackoff {s.StarveBackoff}; production admission needs StarveBackoff >= 1 (N1)";
+				if (production && s.StarveBackoff < 1)
+					return $"job '{s.Kind}' has StarveBackoff {s.StarveBackoff}; production admission needs StarveBackoff >= 1 (N1)";
 
 				if (s.WorkBound <= 0)
 					return $"job '{s.Kind}' has a work bound of {s.WorkBound}; a pass needs a positive bound";
@@ -457,7 +457,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// L-H, a warning (not a refusal): true when the quota throughput of 10.2 cannot be met at this N.
 		public static bool QuotaThroughputWarning(IEnumerable<BotJobSpec> specs, int visitCap, int n) =>
-			specs.Sum(s => Math.Max(s.Floor, Math.Min(s.Quota * n, s.SlotCap))) > visitCap;
+			specs.Sum(s => Math.Max(s.Floor, Math.Min((long)s.Quota * n, s.SlotCap))) > visitCap;
 	}
 
 	// 10.1: admission test A-5, as the rejecting function the J6 test exercises. The profile fields come from the
