@@ -129,6 +129,10 @@ namespace OpenRA.Mods.CA.Traits
 		internal bool TryRaidHarvPick(SquadCA squad, bool sharedTier)
 		{
 			var now = World.WorldTick;
+			// RAID-LOG-01: an all-in order or a recall is why the raid does not start (logging only; the gate below is unchanged).
+			if (RaidHarvOn && (TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen))
+				NoteRaidRefusal(TeamLeadRaiderRecallOn ? "raider_recall" : "all_in", -1, -1, -1);
+
 			if (!RaidHarvOn || now < raidNextEvalTick || !RaidSquadQuiet(squad) || TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen)
 				return false;
 
@@ -212,6 +216,24 @@ namespace OpenRA.Mods.CA.Traits
 				var ready = RaidHarvPackage.TrySelect(offers, req, Info.HarassMinUnits, out var package);
 				if (ready)
 					members = package.Select(o => plans[o.SquadId]).ToList();
+				else if (DecisionLogOn)
+				{
+					// RAID-LOG-01: the refusal is named from the totals of the offers, with the same filter TrySelect applies (logging only).
+					long offerValue = 0;
+					long offerUnits = 0;
+					foreach (var offer in offers)
+					{
+						if (offer.Value > 0 && offer.Units > 0 && offer.EtaTicks > 0 && offer.EtaTicks != int.MaxValue)
+						{
+							offerValue += offer.Value;
+							offerUnits += offer.Units;
+						}
+					}
+
+					var packageRefusal = RaidPackageReason.Of(offerValue, req, offerUnits, Info.HarassMinUnits);
+					if (packageRefusal != null)
+						NoteRaidRefusal(packageRefusal, -1, -1, -1);
+				}
 
 				var routed = members.Sum(m => (long)m.Value);
 				decision = RaidHarvGroup.Decide(false, jointOn, approved, routed, (int)Math.Min(req, int.MaxValue), ready);
@@ -223,6 +245,8 @@ namespace OpenRA.Mods.CA.Traits
 				var ownValue = members.Sum(m => m.Value);
 				var ownUnits = members.Sum(m => RaidMovers(m.Squad).Count);
 				var ownReady = ownUnits >= Info.HarassMinUnits;
+				if (!ownReady && DecisionLogOn)
+					NoteRaidRefusal("own_units_below_min", ownUnits, -1, -1);
 				switch (RaidHarvGroup.PickSideSlot(team != null && jointOn, RaidSeatHasRunningJointRaid(), ownReady))
 				{
 					case RaidSlotAction.Publish:
@@ -236,6 +260,10 @@ namespace OpenRA.Mods.CA.Traits
 
 				var routed = team != null ? RaidHarvGroup.RoutedValue(team.RaidRoutes(), cand.TargetId, now, Info.TeamLeadHarassTicks, Info.HarassMinUnits) : 0;
 				decision = RaidHarvGroup.Decide(true, jointOn, approved, routed, (int)Math.Min(req, int.MaxValue), ownReady);
+				// RAID-LOG-01: the seat waits for the team leader's approval (logging only; the Propose line below is unchanged).
+				if (decision == RaidLaunch.Propose)
+					NoteRaidRefusal("approval_wait", -1, -1, -1);
+
 				if (decision == RaidLaunch.Propose)
 					RaidProposeTarget(team, cand.TargetId, (int)Math.Min(req, int.MaxValue), cand.Cell, now, now);
 			}

@@ -3993,6 +3993,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var a in newUnits)
 			{
+				// RAID-LOG-01: a guerrilla-type unit that did not win the JoinGuerrilla roll (logging only; the roll is unchanged).
+				if (DecisionLogOn && !guerrillaRoll && joinGuerrilla > 0 && Info.GuerrillaTypes.Contains(a.Info.Name))
+					NoteRaidRefusal("guerrilla_roll_miss", -1, -1, -1);
+
 				// 12.4a naval guard FIRST: an armed `naval` locomotor ships off to a Naval
 				// squad before any other branch - a ship missing from NavalUnitsTypes
 				// can never land in a guerrilla/ground squad or the idle pool. Unarmed

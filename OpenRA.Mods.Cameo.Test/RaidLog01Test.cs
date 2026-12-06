@@ -48,5 +48,25 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(HarassCapCA.Refusal(40, 40, 100, 6), Is.Null);
 		}
+
+		[Test]
+		public void ThePackageReasonNamesTheShortfall()
+		{
+			Assert.That(RaidPackageReason.Of(100, 200, 5, 3), Is.EqualTo(RaidPackageReason.ValueBelowReq), "value short of the requirement");
+			Assert.That(RaidPackageReason.Of(300, 200, 2, 3), Is.EqualTo(RaidPackageReason.UnitsBelowMin), "value reached in too few units");
+			Assert.That(RaidPackageReason.Of(300, 200, 3, 3), Is.Null, "value and units both reached: no refusal");
+		}
+
+		[Test]
+		public void AlternatingReasonsDoNotFloodTheLog()
+		{
+			// A shared tracker wrote a row on every alternation; per-reason dedupe writes each reason once per 300 ticks.
+			var log = new RaidReasonLog();
+			Assert.That(log.Note(0, "m", 1, "cap_full"), Is.Not.Null, "first cap_full row");
+			Assert.That(log.Note(1, "m", 1, "small_hold"), Is.Not.Null, "first small_hold row");
+			Assert.That(log.Note(2, "m", 1, "cap_full"), Is.Null, "cap_full again before 300 ticks: no row");
+			Assert.That(log.Note(3, "m", 1, "small_hold"), Is.Null, "small_hold again before 300 ticks: no row");
+			Assert.That(log.Note(300, "m", 1, "cap_full"), Is.Not.Null, "cap_full 300 ticks after its last row");
+		}
 	}
 }

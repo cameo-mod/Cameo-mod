@@ -9,26 +9,59 @@
  */
 #endregion
 
+using System.Collections.Generic;
 using OpenRA.Mods.CA.Traits.BotModules.Squads;
 
 namespace OpenRA.Mods.CA.Traits
 {
+	/// <summary>
+	/// RAID-LOG-01 dedupe: one BotDecisionReasonTracker per reason, so a reason writes its first row and then at most one row per 300 ticks,
+	/// whatever other reasons wrote in between (a shared tracker would write a row on every alternation).
+	/// </summary>
+	public sealed class RaidReasonLog
+	{
+		readonly Dictionary<string, BotDecisionReasonTracker> trackers = new();
+
+		public BotDecisionLine Note(int tick, string module, int seat, string reason)
+		{
+			if (!trackers.TryGetValue(reason, out var tracker))
+				trackers.Add(reason, tracker = new BotDecisionReasonTracker("raid_harass"));
+
+			return tracker.Note(tick, module, seat, reason);
+		}
+	}
+
+	/// <summary>The RAID-HARV package refusal, named from the totals of the offers. Null = the package is ready (value and units both reached).</summary>
+	public static class RaidPackageReason
+	{
+		public const string ValueBelowReq = "package_value_below_req";
+		public const string UnitsBelowMin = "package_units_below_min";
+
+		public static string Of(long value, long required, long units, long minUnits)
+		{
+			if (value < required)
+				return ValueBelowReq;
+
+			return units < minUnits ? UnitsBelowMin : null;
+		}
+	}
+
 	// RAID-LOG-01: BDL decision rows for the guerrilla/harass raiders and the RAID-HARV launches. Logging only: no behaviour change,
 	// no new world scans. The rows use the decision sink (CameoLogHub.Decisions, off by default), not the DEV raid sink.
 	public partial class SquadManagerBotModuleCA
 	{
-		readonly BotDecisionReasonTracker raidDecision = new("raid_harass");
+		readonly RaidReasonLog raidReasons = new();
 
 		/// <summary>
-		/// A refusal or hold: counted, and written when its reason changes or every 300 ticks (BotDecisionReasonTracker). A value of -1 = not measured.
+		/// A refusal or hold: counted, and written when its reason is first seen or every 300 ticks (RaidReasonLog). A value of -1 = not measured.
 		/// Callers test <see cref="DecisionLogOn"/> first.
 		/// </summary>
-		void NoteRaidRefusal(string reason, int units, int raiders, int total)
+		internal void NoteRaidRefusal(string reason, int units, int raiders, int total)
 		{
 			if (!DecisionLogOn)
 				return;
 
-			var line = raidDecision.Note(World.WorldTick, ModuleId, DecisionSeat, reason);
+			var line = raidReasons.Note(World.WorldTick, ModuleId, DecisionSeat, reason);
 			if (line == null)
 				return;
 
