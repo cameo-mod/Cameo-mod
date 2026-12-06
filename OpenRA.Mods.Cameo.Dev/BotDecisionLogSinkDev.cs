@@ -37,6 +37,7 @@ namespace OpenRA.Mods.Cameo.Dev
 		readonly List<IBotDecisionSource> sources = new();
 		readonly HashSet<IBotDecisionSource> faulted = new();
 		readonly StringBuilder pending = new();
+		long lineSeq; // BDL-ALL-02: "seq" of every written line
 		int pendingLines;
 		int refusedBatches;
 		int refusedLines;
@@ -83,7 +84,7 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (finished)
 				return;
 
-			pending.Append(line.Build()).Append('\n');
+			pending.Append(line.Build(++lineSeq)).Append('\n');
 			pendingLines++;
 		}
 
@@ -217,7 +218,7 @@ namespace OpenRA.Mods.Cameo.Dev
 				text.Append(BotDecisionLine.Begin("gap", tick, "decision_log")
 					.Int("refused_batches", refusedBatches)
 					.Int("refused_lines", refusedLines)
-					.Build()).Append('\n');
+					.Build(++lineSeq)).Append('\n');
 			text.Append(pending);
 
 			var result = appender.TryAppend(text.ToString(), tick, out _, finalRecord);

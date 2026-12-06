@@ -27,8 +27,14 @@ namespace OpenRA.Mods.Cameo.Traits
 	{
 		public const string LogSource = "setting";
 
-		/// <summary>Fable C3: the 300-tick state dumps of the sources are spread over this many consecutive ticks (source i dumps at tick % 300 == i % 30).</summary>
-		public const int StateSpreadTicks = 30;
+		/// <summary>
+		/// The 300-tick state dumps of the sources are spread over this many consecutive ticks (source i dumps at tick % 300 == i % 300).
+		/// BDL-ALL-02: the whole period (was 30, Fable C3), so at most one source dumps per tick until there are more than 300 sources.
+		/// </summary>
+		public const int StateSpreadTicks = BotDecisionLogSchema.StatePeriodTicks;
+
+		// BDL-ALL-02: the running number of every line this sink writes ("seq", last field), gap records included.
+		long lineSeq;
 
 		readonly Func<string, bool> write;
 		readonly Action complete;
@@ -70,7 +76,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (finished || line == null)
 				return;
 
-			pending.Append(line.Build()).Append('\n');
+			pending.Append(line.Build(++lineSeq)).Append('\n');
 			pendingLines++;
 		}
 
@@ -241,7 +247,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				text.Append(BotDecisionLine.Begin("gap", tick, "decision_log")
 					.Int("refused_batches", refusedBatches)
 					.Int("refused_lines", refusedLines)
-					.Build()).Append('\n');
+					.Build(++lineSeq)).Append('\n');
 			text.Append(pending);
 
 			if (write(text.ToString()))

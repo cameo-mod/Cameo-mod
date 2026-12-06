@@ -107,6 +107,18 @@ namespace OpenRA.Mods.CA.Traits
 		/// unresolved registration is queued for <see cref="InstallDecisions"/>. After an install it goes straight to the sink, which
 		/// writes its switches at once. With the null sink (log off, the default) it is a no-op and nothing is retained.
 		/// </summary>
+		/// <summary>
+		/// BDL-ALL-02: a per-player module registers with its owner. A seat that is not a bot (a human, the neutral and creep players) is
+		/// not registered at all, so it writes no switch and no state rows (they were 72% of the rows of the 12-06 1v1 log).
+		/// </summary>
+		public void RegisterDecisionSource(IBotDecisionSource source, Player owner)
+		{
+			if (owner != null && !owner.IsBot)
+				return;
+
+			RegisterDecisionSource(source);
+		}
+
 		public void RegisterDecisionSource(IBotDecisionSource source)
 		{
 			ArgumentNullException.ThrowIfNull(source);

@@ -143,6 +143,14 @@ namespace OpenRA.Mods.CA.Traits
 			return builder.ToString() + "}";
 		}
 
+		/// <summary>BDL-ALL-02: the line as the sink writes it, with the sink's running line number last ("seq"), so a reader sees gaps and order.</summary>
+		public string Build(long seq)
+		{
+			Key("seq");
+			builder.Append(seq.ToString(CultureInfo.InvariantCulture));
+			return builder.ToString() + "}";
+		}
+
 		void Key(string key)
 		{
 			ArgumentException.ThrowIfNullOrEmpty(key);

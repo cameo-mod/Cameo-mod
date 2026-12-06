@@ -76,19 +76,19 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		public CrawlDecisionLog(BaseBuilderBotModuleCA baseBuilder, World world, Player player, CameoLogHub hub)
-			: this(baseBuilder, hub, () => Array.IndexOf(world.Players, player))
+			: this(baseBuilder, hub, () => Array.IndexOf(world.Players, player), player)
 		{
 		}
 
 		// Test seam: the seat resolver replaces the world lookup, and the live hooks never touch baseBuilder (only DescribeSwitches / DescribeState do).
-		public CrawlDecisionLog(BaseBuilderBotModuleCA baseBuilder, CameoLogHub hub, Func<int> seatOf)
+		public CrawlDecisionLog(BaseBuilderBotModuleCA baseBuilder, CameoLogHub hub, Func<int> seatOf, Player owner = null)
 		{
 			this.baseBuilder = baseBuilder;
 			this.hub = hub;
 			this.seatOf = seatOf;
 
 			// The hub keeps every source and replays it when the host installs the sink (a no-op source list in release).
-			hub?.RegisterDecisionSource(this);
+			hub?.RegisterDecisionSource(this, owner);
 		}
 
 		public string ModuleId => Module;

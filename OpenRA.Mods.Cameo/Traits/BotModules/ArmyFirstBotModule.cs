@@ -234,7 +234,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			this.info = info;
 			decisionWorld = init.World;
 			decisionHub = decisionWorld.WorldActor.TraitOrDefault<CameoLogHub>();
-			decisionHub?.RegisterDecisionSource(this);
+			decisionHub?.RegisterDecisionSource(this, init.Self.Owner);
 		}
 
 		// T(r) in permille from the tier line (500 + 25 r); -1 = unset, which holds K6 closed.

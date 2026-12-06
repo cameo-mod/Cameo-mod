@@ -54,7 +54,10 @@ namespace OpenRA.Mods.CA.Traits
 				.Str("reason", reason);
 		}
 
-		/// <summary>Adds "&lt;topic&gt;_last" and "&lt;topic&gt;_counts" ("reason=n;...", sorted) to a state line and resets the counts.</summary>
+		/// <summary>
+		/// Adds "&lt;topic&gt;_last", "&lt;topic&gt;_last_tick" (BDL-ALL-02: when that reason was last written, -1 = never; the row's "t" is the
+		/// dump tick, not the sample tick) and "&lt;topic&gt;_counts" ("reason=n;...", sorted) to a state line and resets the counts.
+		/// </summary>
 		public BotDecisionLine Describe(BotDecisionLine line)
 		{
 			var keys = new List<string>(counts.Keys);
@@ -68,7 +71,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			counts.Clear();
-			return line.Str(topic + "_last", lastReason).Str(topic + "_counts", text.ToString());
+			return line.Str(topic + "_last", lastReason).Int(topic + "_last_tick", lastReason == null ? -1 : lastTick).Str(topic + "_counts", text.ToString());
 		}
 	}
 }

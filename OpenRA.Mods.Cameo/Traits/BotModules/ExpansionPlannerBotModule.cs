@@ -1566,7 +1566,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// BOT-DECISION-LOG-01 WP3: queued until the host installs the decision sink (a no-op in release).
 			decisionHub = world.WorldActor.TraitOrDefault<OpenRA.Mods.CA.Traits.CameoLogHub>();
-			decisionHub?.RegisterDecisionSource(this);
+			decisionHub?.RegisterDecisionSource(this, self.Owner);
 			constructionMcvTypes = self.Info.TraitInfos<McvExpansionManagerBotModuleInfo>()
 				.SelectMany(i => i.ConstructionMcvTypes).ToHashSet();
 			constructionYardTypes = self.Info.TraitInfos<McvExpansionManagerBotModuleInfo>()

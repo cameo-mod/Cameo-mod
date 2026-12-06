@@ -34,7 +34,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		void RegisterDecisionLog()
 		{
 			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
-			decisionHub?.RegisterDecisionSource(this);
+			decisionHub?.RegisterDecisionSource(this, player);
 		}
 
 		void NoteSupportPower(SupportPowerInstance sp, string reason, Running run, SupportPowerDecisionAS decision)

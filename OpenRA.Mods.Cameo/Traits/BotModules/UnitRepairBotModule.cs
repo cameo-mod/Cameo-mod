@@ -75,7 +75,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			player = self.Owner;
 			repairScanTicks = BotPeriod.F1(world.WorldTick, BotRng.For(self.Owner, nameof(UnitRepairBotModule)).Next(RepairScanInterval), RepairScanInterval);
 			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
-			decisionHub?.RegisterDecisionSource(this);
+			decisionHub?.RegisterDecisionSource(this, player);
 		}
 
 		void IBotNotifyIdleBaseUnits.UpdatedIdleBaseUnits(List<UnitWposWrapper> idleUnits)

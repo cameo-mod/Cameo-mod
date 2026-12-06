@@ -45,7 +45,7 @@ namespace OpenRA.Mods.CA.Traits
 		void RegisterDecisionLog()
 		{
 			decisionHub = World.WorldActor.TraitOrDefault<CameoLogHub>();
-			decisionHub?.RegisterDecisionSource(this);
+			decisionHub?.RegisterDecisionSource(this, Player);
 		}
 
 		/// <summary>Records the outcome of one attack-force evaluation: "launch" or the hold reason, with the launch inputs when this evaluation measured them.</summary>

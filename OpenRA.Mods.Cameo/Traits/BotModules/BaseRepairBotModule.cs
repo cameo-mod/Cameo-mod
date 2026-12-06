@@ -84,7 +84,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			world = self.World;
 			player = self.Owner;
 			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
-			decisionHub?.RegisterDecisionSource(this);
+			decisionHub?.RegisterDecisionSource(this, player);
 		}
 
 		protected override void TraitEnabled(Actor self)

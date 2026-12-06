@@ -56,18 +56,18 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void StateDumpsAreSpreadOverThirtyTicks()
+		public void StateDumpsAreSpreadOverTheWholePeriod()
 		{
 			var sink = new BotDecisionLogSink(_ => true, () => { });
 			var sources = Enumerable.Range(0, 70).Select(_ => new CountingSource()).ToArray();
 			foreach (var s in sources)
 				sink.Register(s);
 
-			for (var tick = 1; tick <= 2 * BotDecisionLogSchema.StatePeriodTicks + 40; tick++)
+			for (var tick = 1; tick <= 2 * BotDecisionLogSchema.StatePeriodTicks + sources.Length; tick++)
 				sink.Tick(tick, _ => { });
 
 			for (var i = 0; i < sources.Length; i++)
-				Assert.That(sources[i].StateTicks, Is.EqualTo(new[] { 300 + (i % 30), 600 + (i % 30) }), "source " + i);
+				Assert.That(sources[i].StateTicks, Is.EqualTo(new[] { 300 + i, 600 + i }), "source " + i + " (BDL-ALL-02: spread over the whole 300-tick period)");
 		}
 
 		[Test]

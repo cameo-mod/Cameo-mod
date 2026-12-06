@@ -38,6 +38,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		PlayerStatistics moduleLogStats;
 		readonly Dictionary<string, int> seriesByType = new();
 
+		// BDL-ALL-02: the window each module line covers starts here (the previous dump, or the activation), and the series deltas
+		// are measured from the previous series line.
+		int moduleWindowFrom;
+		int lastEarned;
+		int lastDeathsCost;
+
 		string IBotDecisionSource.ModuleId => "modular_bot";
 
 		/// <summary>Called at the end of Activate: arms the per-module counters only when the log runs for this game.</summary>
@@ -53,6 +59,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			moduleLogCalls = new int[tickModules.Length];
 			moduleLogResources = p.PlayerActor.TraitOrDefault<PlayerResources>();
 			moduleLogStats = p.PlayerActor.TraitOrDefault<PlayerStatistics>();
+			moduleWindowFrom = world.WorldTick;
 			decisionHub.RegisterDecisionSource(this);
 		}
 
@@ -111,6 +118,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					.Int("seat", moduleLogSeat)
 					.Str("bot_module", label)
 					.Str("module_state", moduleLogCalls[i] > 0 ? "running" : "paused")
+					.Int("window_from_tick", moduleWindowFrom)
 					.Int("calls", moduleLogCalls[i])
 					.Long("us_total", Micros(moduleLogTicks[i]))
 					.Long("us_max", Micros(moduleLogMax[i]))
@@ -157,6 +165,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Int("orders_dropped_total", DroppedOrders)
 				.Bool("gated", IsGated));
 			ordersQueuedTotal = 0;
+			moduleWindowFrom = tick;
 
 			sink.Commit(SeriesLine(tick));
 		}
@@ -169,8 +178,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		BotDecisionLine SeriesLine(int tick)
 		{
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
-			int ownUnits = 0, ownBuildings = 0, seenUnits = 0, seenBuildings = 0;
-			long ownUnitValue = 0, ownBuildingValue = 0, seenUnitValue = 0, seenBuildingValue = 0;
+			int ownUnits = 0, ownBuildings = 0, seenUnits = 0, seenBuildings = 0, harvesters = 0;
+			long ownUnitValue = 0, ownBuildingValue = 0, seenUnitValue = 0, seenBuildingValue = 0, harvesterValue = 0;
 			seriesByType.Clear();
 			var scanned = 0;
 			foreach (var a in world.ActorsHavingTrait<Valued>())
@@ -192,6 +201,12 @@ namespace OpenRA.Mods.Cameo.Traits
 					{
 						ownUnits++;
 						ownUnitValue += cost;
+						if (a.Info.HasTraitInfo<HarvesterInfo>())
+						{
+							harvesters++;
+							harvesterValue += cost;
+						}
+
 						seriesByType.TryGetValue(a.Info.Name, out var n);
 						seriesByType[a.Info.Name] = n + 1;
 					}
@@ -221,8 +236,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				byType.Append(k).Append('=').Append(seriesByType[k]);
 			}
 
+			// Income and spending since the previous series line, from the player's own running totals.
+			var earned = moduleLogResources?.Earned ?? 0;
 			var line = BotDecisionLine.Begin("series", tick, "modular_bot")
 				.Int("seat", moduleLogSeat)
+				.Int("income_since_last", earned - lastEarned)
 				.Int("cash", moduleLogResources?.Cash ?? 0)
 				.Int("resources", moduleLogResources?.Resources ?? 0)
 				.Int("resource_capacity", moduleLogResources?.ResourceCapacity ?? 0)
@@ -231,10 +249,19 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Int("own_buildings", ownBuildings)
 				.Long("own_building_value", ownBuildingValue)
 				.Str("own_units_by_type", byType.ToString())
+				.Int("harvesters", harvesters)
+				.Long("harvester_value", harvesterValue)
 				.Int("enemy_seen_units", seenUnits)
 				.Long("enemy_seen_unit_value", seenUnitValue)
 				.Int("enemy_seen_buildings", seenBuildings)
 				.Long("enemy_seen_building_value", seenBuildingValue);
+
+			lastEarned = earned;
+			if (moduleLogStats != null)
+			{
+				line.Int("value_lost_since_last", moduleLogStats.DeathsCost - lastDeathsCost);
+				lastDeathsCost = moduleLogStats.DeathsCost;
+			}
 
 			if (moduleLogStats != null)
 				line.Int("army_value", moduleLogStats.ArmyValue)

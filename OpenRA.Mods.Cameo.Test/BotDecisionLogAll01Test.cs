@@ -100,6 +100,41 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void EveryWrittenLineEndsWithItsRunningNumber()
+		{
+			var lines = new System.Collections.Generic.List<string>();
+			var sink = new OpenRA.Mods.Cameo.Traits.BotDecisionLogSink(text => { lines.AddRange(text.Split('\n', StringSplitOptions.RemoveEmptyEntries)); return true; }, () => { });
+			sink.Tick(1, t => sink.Commit(BotDecisionLine.Begin("header", t)));
+			sink.Commit(BotDecisionLine.Begin("decision", 2, "m").Int("seat", 1));
+			sink.Tick(2, _ => { });
+			Assert.That(lines, Has.Count.EqualTo(2));
+			Assert.That(lines[0], Does.EndWith(",\"seq\":1}"));
+			Assert.That(lines[1], Does.StartWith("{\"v\":1,\"kind\":\"decision\"").And.EndWith(",\"seq\":2}"));
+		}
+
+		[Test]
+		public void OnlyBotSeatsRegisterAndCachedValuesCarryTheirSampleTick()
+		{
+			var hub = Source("mods/CA/Traits/BotModules/CameoLogHub.cs");
+			Assert.That(hub, Does.Contain("if (owner != null && !owner.IsBot)\n\t\t\t\treturn;"));
+			foreach (var file in new[] { "mods/CA/Traits/BotModules/HarvesterBotModuleCA.cs", "mods/CA/Traits/BotModules/SquadManagerBotModuleCA.DecisionLog.cs",
+				"mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.DecisionLog.cs", "mods/CA/Traits/BotModules/BotModuleLogic/CrawlDecisionLog.cs",
+				"mods/Cameo/Traits/BotModules/ArmyFirstBotModule.cs", "mods/Cameo/Traits/BotModules/BaseRepairBotModule.cs",
+				"mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs", "mods/Cameo/Traits/BotModules/SupportPowerSliceBotModule.DecisionLog.cs",
+				"mods/Cameo/Traits/BotModules/UnitRepairBotModule.cs" })
+				Assert.That(System.Text.RegularExpressions.Regex.IsMatch(Source(file), @"RegisterDecisionSource\(this, [^)]+\)"), file);
+
+			var t = new BotDecisionReasonTracker("attack");
+			Assert.That(t.Describe(BotDecisionLine.Begin("state", 300, "m")).Build(), Does.Contain("\"attack_last_tick\":-1"));
+			t.Note(120, "m", 1, "launch");
+			Assert.That(t.Describe(BotDecisionLine.Begin("state", 300, "m")).Build(), Does.Contain("\"attack_last_tick\":120"));
+
+			var log = Source("mods/Cameo/Traits/ModularBot.DecisionLog.cs");
+			foreach (var field in new[] { "\"window_from_tick\"", "\"income_since_last\"", "\"harvesters\"", "\"harvester_value\"", "\"value_lost_since_last\"" })
+				Assert.That(log, Does.Contain(field), field);
+		}
+
+		[Test]
 		public void TheProductionGateLogNamesTheVoterTheGateFoundAndAsksNoVoterAgain()
 		{
 			var log = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.DecisionLog.cs");
