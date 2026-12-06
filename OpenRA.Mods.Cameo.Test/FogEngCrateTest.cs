@@ -81,8 +81,11 @@ namespace OpenRA.Mods.Cameo.Test
 		public void MissingFrozenLayerFailsClosedInTheSource()
 		{
 			var gate = RepoFile(GatePath);
-			Assert.That(gate, Does.Contain("player.FrozenActorLayer != null && player.FrozenActorLayer.FromID(actor.ActorID) != null"),
-				"no frozen layer means no memory, so only the seen path admits");
+			// ENGINEER-CAPTURE-01 F-8: the record must be valid (filled by a sighting), not merely present; the old pin text was `!= null` on the record.
+			Assert.That(gate, Does.Contain("public static bool Remembered(OpenRA.Player player, Actor actor) =>\n\t\t\tplayer.FrozenActorLayer?.FromID(actor.ActorID) is { IsValid: true };"),
+				"no frozen layer, or a record never filled by a sighting, means no memory, so only the seen path admits");
+			Assert.That(gate, Does.Not.Contain("player.FrozenActorLayer != null && player.FrozenActorLayer.FromID(actor.ActorID) != null"),
+				"the old presence-only test admitted every enemy building from the moment it was created");
 		}
 
 		[Test]

@@ -4798,6 +4798,10 @@ Player:
 		SafeRouteExpansionBudget: 2000
 		SafeRouteCallsPerTick: 3
 		DangerCacheTicks: 8
+		# ENGINEER-CAPTURE-01 (ENGINEER_CAPTURE_RCA_01 7fb50f5a; rows er_route_reuse, er_route_approach_free): the ranking's safe route is kept for the rest of the world tick and the route gate of the same visit
+		# reuses it (the ranking used to spend the 3-search cap, so the gate was always deferred and no engineer was assigned); the final approach (ApproachCells of the target) charges no danger in the search.
+		RouteReuse: true
+		RouteApproachFree: true
 		TransportChance: 25
 		# ENGDROP (ENGDROP_DESIGN_01, spec 02): drops come from the two-trigger scheduler. Trigger B on the equal-step ladder:
 		# chance 50 + 5 r %, every 525 - 30 r ticks, first due 675 - 60 r ticks after match start (r = 0 noob .. 10 cameogod;
