@@ -6327,6 +6327,9 @@ Player:
 		ReadyWatchdogAll: true
 		NoSpaceBan: true
 		RefinerySafetyAllClaims: true
+		# DEFENCE-READY-01 slice 1 (USER D1, DEFENCE_READY_DESIGN_03 d264ff48; row def_ready): a READY defence may wait for a forecast arrival, only on the READY watchdog's
+		# 75-tick clock and never with the watchdog off. Inert until the forecast provider (DR-1) exists; genericbot only.
+		DefenceReadyHold: true
 		# CONSOLIDATE-01 c1 (B07/X11): bb_recount_in_flight - in-flight buildings recounted every tick whatever the bank; genericbot only.
 		RecountInFlightAlways: true
 		# CONSOLIDATE-01 c7 (yaml arm, V08): the base-build pipeline replaces the old pick ladder for the tier bots (rows bb_pipeline_01,
