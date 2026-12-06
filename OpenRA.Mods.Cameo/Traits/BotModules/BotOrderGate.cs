@@ -66,11 +66,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// ownership compares normalize through <see cref="BotIssuer.TypeOf"/>: six SquadManager instances are ONE
 		/// subsystem that may pass units between its squads. An emergency is an order a listed module queued from an
 		/// attack response: it preempts instead of being refused (maintainer 2026-09-30). `EmergencyModules` may name
-		/// a type (`SquadManagerBotModuleCA`) or one instance (`SquadManagerBotModuleCA@2`).
+		/// a type (`SquadManagerBotModuleCA`) or one instance (`SquadManagerBotModuleCA@2`). `strict` (UBA-CORE-02, a migrated
+		/// lane) turns "no lease" into Conflict (watching) or Refuse (enforcing); an emergency from a listed module may still take the unit.
 		/// </summary>
-		public static BotOrderVerdict Decide(string issuer, string holder, bool enforce, bool emergency, ICollection<string> emergencyModules)
+		public static BotOrderVerdict Decide(string issuer, string holder, bool enforce, bool emergency, ICollection<string> emergencyModules, bool strict = false)
 		{
-			if (holder == null || issuer == null || BotIssuer.TypeOf(issuer) == BotIssuer.TypeOf(holder))
+			// UBA-CORE-02: a MIGRATED lane (`strict`) must hold a live lease: no lease (missing, expired or gone) is no longer a free pass.
+			var unleased = strict && holder == null && issuer != null;
+			if (!unleased && (holder == null || issuer == null || BotIssuer.TypeOf(issuer) == BotIssuer.TypeOf(holder)))
 				return BotOrderVerdict.Allow;
 
 			if (!enforce)
@@ -83,12 +86,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>Decide, count, and return the verdict plus whether this (issuer, holder, verdict) pair is new (log it once).</summary>
 		public (BotOrderVerdict Verdict, bool FirstOfPair) Judge(string issuer, string holder, bool enforce, bool emergency,
-			ICollection<string> emergencyModules)
+			ICollection<string> emergencyModules, bool strict = false)
 		{
 			if (issuer == null)
 				Unattributed++;
 
-			var verdict = Decide(issuer, holder, enforce, emergency, emergencyModules);
+			var verdict = Decide(issuer, holder, enforce, emergency, emergencyModules, strict);
 			switch (verdict)
 			{
 				case BotOrderVerdict.Allow: return (verdict, false);

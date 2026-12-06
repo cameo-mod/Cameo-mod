@@ -121,6 +121,25 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void WithTheLifecycleOnAGoneOrCapturedUnitIsNeitherRenewedNorGivenANewMission()
+		{
+			// CORE-02 hooks: a liveness test and the owner-change stamp (Actor.Generation in the registry). The two new verbs must honour them like every other entry.
+			var gone = new HashSet<int>();
+			var generation = new Dictionary<int, long> { [1] = 5, [2] = 5 };
+			var t = new BotLeaseTable<int>(true) { IsGone = gone.Contains, Stamp = k => generation[k] };
+			t.TryClaim(1, Mcv, BotLeasePurpose.McvExpansion, 10, 100, out var tok1);
+			t.TryClaim(2, Mcv, BotLeasePurpose.McvExpansion, 10, 100, out var tok2);
+
+			gone.Add(1); // dead
+			generation[2] += 2; // captured and returned: the engine bumps Generation on every owner change
+
+			Assert.That(t.TryRenewExpected(1, Mcv, tok1, BotLeasePurpose.McvExpansion, 20, 100), Is.False);
+			Assert.That(t.BeginMission(1, Mcv, tok1, 20, 100, out _), Is.False);
+			Assert.That(t.TryRenewExpected(2, Mcv, tok2, BotLeasePurpose.McvExpansion, 20, 100), Is.False, "a unit that changed owner never gets its old lease back");
+			Assert.That(t.BeginMission(2, Mcv, tok2, 20, 100, out _), Is.False);
+		}
+
+		[Test]
 		public void TryRenewExpectedDoesNotAskWhetherTheUnitIsInTheWorld()
 		{
 			// Cargo in a transport is out of the world and alive: its lease is renewed. The registry uses RenewGone (dead or foreign), not the legacy IsGone.
