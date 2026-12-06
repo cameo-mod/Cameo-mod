@@ -335,6 +335,45 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(calls, Is.EqualTo(new[] { "u" }));
 		}
 
+		// ---- slice 2: ending a lease ---------------------------------------------------------------------------------------------------------------
+
+		[Test]
+		public void EndReleasesOnlyTheLeaseTheOwnerHoldsForThatPurposeWithTheRowOn()
+		{
+			var l = new Leases { On = true };
+			l.TryClaim(null, Squad, BotLeasePurpose.Squad, 100);
+			BotMissionLease.End(l, null, Squad, BotLeasePurpose.Squad);
+			Assert.That(l.LeaseOf(null), Is.Null, "the squad lease is ended");
+
+			l.TryClaim(null, Squad, BotLeasePurpose.Scout, 100, out var scoutToken);
+			BotMissionLease.End(l, null, Squad, BotLeasePurpose.Squad);
+			Assert.That(l.LeaseOf(null).Value.Token, Is.EqualTo(scoutToken), "a lease held for another purpose is not ours to end here");
+
+			l.Table.Preempt(1, "Emergency", BotLeasePurpose.Mission, 0, 100);
+			BotMissionLease.End(l, null, Squad, BotLeasePurpose.Squad);
+			Assert.That(l.LeaseOf(null).Value.Owner, Is.EqualTo("Emergency"), "a lease another owner holds is never dropped");
+		}
+
+		[Test]
+		public void EndWithTheRowOffIsTheLegacyOwnerOnlyRelease()
+		{
+			var l = new Leases { On = false };
+			l.TryClaim(null, Squad, BotLeasePurpose.Scout, 100);
+			BotMissionLease.End(l, null, Squad, BotLeasePurpose.Squad);
+			Assert.That(l.LeaseOf(null), Is.Null, "as before: whatever the owner held is released");
+			Assert.DoesNotThrow(() => BotMissionLease.End(null, null, Squad, BotLeasePurpose.Squad));
+		}
+
+		[Test]
+		public void ARolledBackStalemateClaimNeverDropsAnotherPurposeOfTheOwner()
+		{
+			var l = new Leases { On = true };
+			l.TryClaim(null, Squad, BotLeasePurpose.Scout, 100, out var scoutToken);
+			var acquired = new List<Actor> { null };
+			Assert.That(StalemateLeasePlanCA.Rollback(l, Squad, acquired), Is.False, "the Scout lease is not this plan's claim: it stays and the plan reports it unresolved");
+			Assert.That(l.LeaseOf(null).Value.Token, Is.EqualTo(scoutToken));
+		}
+
 		// ---- wiring ------------------------------------------------------------------------------------------------------------------------------------
 
 		[Test]
@@ -357,6 +396,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(squad, Does.Contain("BotMissionLease.Renew(leases, a, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks())"));
 			Assert.That(squad, Does.Contain("SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin"));
 			Assert.That(squad, Does.Contain("bool SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad"));
+
+			Assert.That(squad, Does.Not.Contain("leases.Release(a, LeaseOwner)").And.Not.Contain("leases.Release(u.Actor, LeaseOwner)").And.Not.Contain("leases?.Release(u.Actor, LeaseOwner)"));
+			Assert.That(squad.Split("BotMissionLease.End(leases, ").Length - 1, Is.EqualTo(3), "reconcile, dismiss and the M13 response release");
+			Assert.That(Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.AggTeam.cs"), Does.Contain("BotMissionLease.End(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad)"));
+			Assert.That(Source("mods/CA/Traits/BotModules/Squads/StalemateLeasePlanCA.cs"), Does.Contain("BotMissionLease.End(leases, acquired[i], owner, BotLeasePurpose.Squad)"));
 
 			var baseBuilder = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
 			Assert.That(baseBuilder, Does.Contain("ExpansionMcvLease.Retarget(BotUnitLeases.Of(player), expandActor, ref demand.LeaseToken, Info.ExpansionDemandIdleTicks)"));

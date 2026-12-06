@@ -3122,7 +3122,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (held.Contains(a))
 					return false;
 
-				leases.Release(a, LeaseOwner);
+				BotMissionLease.End(leases, a, LeaseOwner, BotLeasePurpose.Squad);
 				door?.HeartbeatReleased();
 				return true;
 			});
@@ -3236,7 +3236,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (leases != null)
 				foreach (var u in squad.Units)
 					if (u.Actor != null && claimedBySquads.Remove(u.Actor))
-						leases.Release(u.Actor, LeaseOwner);
+						BotMissionLease.End(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
 
 			ResolveMissionAttempt(squad, BotMissionAttemptState.Released, BotMissionReasons.Superseded);
 
@@ -3562,7 +3562,7 @@ namespace OpenRA.Mods.CA.Traits
 						LedgerToPool(nameof(ReleaseM13Response), "m13_response_released", new[] { u });
 					}
 				}
-				leases?.Release(u.Actor, LeaseOwner);
+				BotMissionLease.End(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
 				claimedBySquads.Remove(u.Actor);
 			}
 			m13ResponseSquad.Units.Clear();
