@@ -1693,7 +1693,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var evaluations = 0;
 			var limit = budget ? Info.SafeRouteExpansionBudget : 0;
 
-			// ENGINEER-CAPTURE-01 F-2: the final approach (within ApproachCells of the target) charges no danger, the rule ExposedCells applies; a defended target no longer burns the expansion budget inside its own ring.
+			// ENGINEER-CAPTURE-01 F-2: approach cells (within ApproachCells of the target) charge no danger, the rule ExposedCells applies, and still count toward SafeRouteExpansionBudget.
 			var approachFree = RouteApproachFreeOn;
 			var approachTarget = target.Location;
 			var approachCells = Info.ApproachCells;
