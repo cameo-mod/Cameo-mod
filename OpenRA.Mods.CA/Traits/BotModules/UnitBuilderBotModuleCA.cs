@@ -2181,7 +2181,7 @@ namespace OpenRA.Mods.CA.Traits
 					// UNIT-ALL-01: no candidate left for the roll ends this queue's fill; the composition fallback and the two floor picks below belong to the layers the roll replaces.
 					if (roll && unit == null)
 					{
-						PickTraceNone(queue, skip.Count, held, batch);
+						PickNone(queue, skip.Count, held, batch);
 						// the composition (now only a bias profile) ends with the fill, as it did when the old pick came up empty
 						// ub_affordable_pool: nothing affordable is not an empty composition (refusing every member one by one, as the row-off path does, leaves skip non-empty too)
 						if (skip.Count == 0 && !rollNoneAffordable && activeComposition != null && CompositionAppliesToCategory(activeComposition, queue.Info.Type))
@@ -2254,7 +2254,7 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						if (logThis)
 							rejectLog.Reject(queue.Info.Type, refusedBy);
-						PickTraceRefuse(queue, skip.Count, refusedBy, name, held, -1, -1, batch);
+						PickRefuse(queue, skip.Count, refusedBy, name, held, -1, -1, batch);
 						Reject();
 						continue;
 					}
@@ -2266,7 +2266,7 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						if (logThis)
 							rejectLog.Reject(queue.Info.Type, "headroom");
-						PickTraceRefuse(queue, skip.Count, "headroom", name, held, -1, -1, batch);
+						PickRefuse(queue, skip.Count, "headroom", name, held, -1, -1, batch);
 						Reject();
 						continue;
 					}
@@ -2275,7 +2275,7 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						if (logThis)
 							rejectLog.Reject(queue.Info.Type, "capturer");
-						PickTraceRefuse(queue, skip.Count, "capturer", name, held, -1, -1, batch);
+						PickRefuse(queue, skip.Count, "capturer", name, held, -1, -1, batch);
 						PendingStreamNote("refuse_capturer", unit.Name, world.WorldTick, 0); // CONSOLIDATE-03 P6 DEV hash
 						Reject();
 						continue;
@@ -2293,7 +2293,7 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						if (logThis)
 							rejectLog.Reject(queue.Info.Type, "aircraft");
-						PickTraceRefuse(queue, skip.Count, "aircraft", name, held, -1, -1, batch);
+						PickRefuse(queue, skip.Count, "aircraft", name, held, -1, -1, batch);
 						PendingStreamNote("refuse_aircraft", unit.Name, world.WorldTick, 0); // CONSOLIDATE-03 P6 DEV hash
 						Reject();
 						continue;
@@ -2327,13 +2327,13 @@ namespace OpenRA.Mods.CA.Traits
 							Log.Write("debug", $"AI ({player.ClientIndex}): PERF-BOTTICK-01 AFFORD-POOL-DIVERGE {name} queue {queue.Info.Type} bank {batch.BankLeft} cost {cost} tick {world.WorldTick}");
 #endif
 						CashRefused(batch, cost, depthQueue && held > 0, unpaidQueued); // CONSOLIDATE-03 P2 (b), DEV only
-						PickTraceRefuse(queue, skip.Count, "afford_cash", name, held, cost, fullCost, batch);
+						PickRefuse(queue, skip.Count, "afford_cash", name, held, cost, fullCost, batch);
 						Reject();
 						continue;
 					}
 
 					ObserveUnitCashAdmission(unit, cost, true, false);
-					PickTraceAccept(queue, skip.Count, name, held, cost, fullCost, paygo, leaned, batch);
+					PickAccept(queue, skip.Count, name, held, cost, fullCost, paygo, leaned, batch);
 					SetUnitInterval(name);
 					bot.QueueOrder(Order.StartProduction(queue.Actor, name, 1));
 					NotifyStarted(name, queue.Info.Type);
@@ -3234,7 +3234,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (items.Count == 0)
 			{
-				PickTraceEmpty(queue, skip.Count, queueRoles);
+				PickEmpty(queue, skip.Count, queueRoles);
 				RollEmptyLog(queue.Info.Type, rollExcluded.Count > 0 ? "all_excluded" : "none_listed_buildable");
 				GatesUpMarkRefused(skip);
 				return null;

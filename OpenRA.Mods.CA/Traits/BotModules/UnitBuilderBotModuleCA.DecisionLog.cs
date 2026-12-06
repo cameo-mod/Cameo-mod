@@ -71,6 +71,33 @@ namespace OpenRA.Mods.CA.Traits
 			decisionHub.Decisions.Commit(line);
 		}
 
+		// Fable F1 (R_BDL_SINK_02): the PickTrace* methods are [Conditional("CAMEO_DEV_LOGGING")], so a call to them (and anything inside them) is
+		// compiled out of a normal build. The pick sites call these plain wrappers instead: the decision record is written in every build,
+		// the DEV CSV trace only where it is compiled in.
+		void PickNone(ProductionQueue queue, int refused, int held, ProducerServiceBatch batch)
+		{
+			NotePick(queue, "no_candidate", null, 0);
+			PickTraceNone(queue, refused, held, batch);
+		}
+
+		void PickRefuse(ProductionQueue queue, int refused, string why, string name, int held, int gateCost, int fullCost, ProducerServiceBatch batch)
+		{
+			NotePick(queue, "refused_" + why, name, fullCost);
+			PickTraceRefuse(queue, refused, why, name, held, gateCost, fullCost, batch);
+		}
+
+		void PickAccept(ProductionQueue queue, int refused, string name, int held, int gateCost, int fullCost, bool paygo, bool leaned, ProducerServiceBatch batch)
+		{
+			NotePick(queue, "queued", name, fullCost);
+			PickTraceAccept(queue, refused, name, held, gateCost, fullCost, paygo, leaned, batch);
+		}
+
+		void PickEmpty(ProductionQueue queue, int refused, HashSet<string> queueRoles)
+		{
+			NotePick(queue, "empty", null, 0);
+			PickTraceEmpty(queue, refused, queueRoles);
+		}
+
 		/// <summary>One pick outcome for a queue: "queued", "refused_&lt;why&gt;", "no_candidate" or "empty".</summary>
 		void NotePick(ProductionQueue queue, string reason, string unit, int cost)
 		{
