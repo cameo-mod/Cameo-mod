@@ -503,7 +503,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		public void DescribeState(IBotDecisionSink sink, int tick)
 		{
-			if (!sink.Enabled)
+			// W3 (fb47b0da): a disabled instance is never ticked, so its fields stay at their defaults (has_unit_producer=false,
+			// army_units=0). Its state line read as a live module, so it is skipped. ModuleId is shared by every army_first instance.
+			if (!sink.Enabled || IsTraitDisabled)
 				return;
 
 			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
@@ -580,9 +582,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			hasUnitProducer = world.ActorsHavingTrait<Building>()
 				.Any(a => a.Owner == bot.Player && a.TraitsImplementing<Production>().Any());
 
-			if (info.MinArmyUnitsBeforeBuildings > 0)
-				armyUnits = world.ActorsHavingTrait<AttackBase>()
-					.Count(a => a.Owner == bot.Player && !a.IsDead && !a.Info.HasTraitInfo<BuildingInfo>());
+			// W3 (fb47b0da): counted on every scan, not only when MinArmyUnitsBeforeBuildings > 0. With the gate off the count stayed
+			// 0 all game, so the state line read army_units=0 beside a live army. The gate still decides through
+			// ArmyFirstEval.ArmyCountHolds, which needs minArmy > 0, so no hold changes.
+			armyUnits = world.ActorsHavingTrait<AttackBase>()
+				.Count(a => a.Owner == bot.Player && !a.IsDead && !a.Info.HasTraitInfo<BuildingInfo>());
 
 			paused = ArmyFirstEval.NextPaused(paused, hasUnitProducer, playerResources.GetCashAndResources(), info.ArmyReserveLowCash, info.ArmyReserveHighCash);
 		}
