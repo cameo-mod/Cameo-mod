@@ -141,7 +141,6 @@ wc2_orcs_greathall:
 		IntoActor: wc2_orcs_mobileconstructionvehicleorc
 
 wc2_orcs_stronghold:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Stronghold
@@ -156,7 +155,6 @@ wc2_orcs_stronghold:
 		Type: wc2_orcs_greathall
 
 wc2_orcs_fortress:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Fortress
@@ -524,7 +522,6 @@ wc2_orcs_dragonroost:
 		VoiceSet: wc2orcdragonroost
 
 wc2_orcs_guardtower_plug:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Upgraded Guard Tower
@@ -540,7 +537,6 @@ wc2_orcs_guardtower_plug:
 		Image: wc2_orcs_guardtower
 
 wc2_orcs_cannontower_plug:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Upgraded Cannon Tower

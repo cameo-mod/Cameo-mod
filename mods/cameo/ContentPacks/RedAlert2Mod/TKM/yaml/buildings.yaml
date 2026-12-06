@@ -120,7 +120,6 @@ tkm_orerefinery:
 		DeathSequencePalette: player_rgba
 		DeathPaletteIsPlayerPalette: true
 tkm_supportlabor:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: TKM Support Labor

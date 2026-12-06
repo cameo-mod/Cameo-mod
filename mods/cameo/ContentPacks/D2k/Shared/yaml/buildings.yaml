@@ -244,7 +244,6 @@ d2k_spicesifter:
 	-WithDeathAnimation:
 
 wall:
-	Inherits@LockOn: ^LockOn
 	Inherits@spriteactor: ^SpriteActor
 	Inherits@D2KSprite: ^D2KPaletteRender
 	-WithDeathAnimation:

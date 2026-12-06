@@ -63,7 +63,6 @@ army_hq:
 	Voiced:
 		VoiceSet: Armymen_HQ
 army_hq_upgrade_lvl2:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: HQ Lvl2
@@ -80,7 +79,6 @@ army_hq_upgrade_lvl2:
 		Image: army_hq_lvl2
 
 army_hq_upgrade_lvl3:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: HQ Lvl3
@@ -190,7 +188,6 @@ army_barracks:
 
 
 army_barracks_upgrade_lvl2:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Barracks Lvl2
@@ -268,7 +265,6 @@ army_garage:
 		VoiceSet: Armymen_Garage
 
 army_garage_upgrade_lvl2:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Garage Lvl2

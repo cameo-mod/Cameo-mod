@@ -193,7 +193,6 @@ protoss_assimilator:
 		Upgrades: protoss_vespenegascollector
 
 protoss_vespenegascollector:
-	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Vespene Gas Collector
