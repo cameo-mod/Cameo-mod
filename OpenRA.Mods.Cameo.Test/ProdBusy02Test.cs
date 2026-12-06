@@ -68,7 +68,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("\"Upgrades\" => !ablateThroughPauseUpgrade.Off(player, AblationIds.ProdBusyUpgradeThroughPause)"));
 			Assert.That(src, Does.Contain("\"Addons\" => !ablateThroughPauseAddon.Off(player, AblationIds.ProdBusyAddonThroughPause)"));
 			Assert.That(src, Does.Contain("var heldByPause = UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));"));
-			Assert.That(src, Does.Contain("UpgradeServiceCA.Choose(candidates, inProduction, heldByPause,"));
+			Assert.That(src, Does.Contain("UpgradeServiceCA.ChooseBelowLimit(candidates, inProduction, heldByPause,"));
 			Assert.That(src, Does.Contain("if (UpgradeServiceOn)\n\t\t\t\tServeUpgradeQueues(bot);"), "the service stays behind the genericbot switch, so Classic never runs it");
 		}
 	}

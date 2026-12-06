@@ -214,7 +214,7 @@ namespace OpenRA.Mods.Cameo.Test
 		var source = Source();
 		var callback = source.IndexOf("void INotifyOtherProduction.UnitProducedByOther", StringComparison.Ordinal);
 		var remove = source.IndexOf("expansionPending.RemoveAt(index);", callback, StringComparison.Ordinal);
-		var reservationCheck = source.IndexOf("if (PendingReservationUsable(registry, pending))", remove, StringComparison.Ordinal);
+		var reservationCheck = source.IndexOf("if (PendingReservationUsable(registry, pending) && TeamSiteAdmissible(site))", remove, StringComparison.Ordinal);
 		var bindClaim = source.IndexOf("registry.Claims[(player, site)] = claim with { ActorId = produced.ActorID, RequestId = 0 };", reservationCheck, StringComparison.Ordinal);
 		var recoveryHint = source.IndexOf("expansionMcvSites[produced.ActorID] = site;", bindClaim, StringComparison.Ordinal);
 		Assert.That(remove, Is.GreaterThan(callback));
