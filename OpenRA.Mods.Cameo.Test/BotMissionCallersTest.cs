@@ -34,6 +34,7 @@ namespace OpenRA.Mods.Cameo.Test
 			public int Tick;
 			public bool On;
 			public int Begins;
+			public bool RefuseBegin;
 			public int Renews;
 			public int Claims;
 
@@ -56,6 +57,12 @@ namespace OpenRA.Mods.Cameo.Test
 			public bool BeginMission(Actor actor, string owner, long expectedToken, int ticks, out int revision)
 			{
 				Begins++;
+				if (RefuseBegin)
+				{
+					revision = 0;
+					return false;
+				}
+
 				return Table.BeginMission(1, owner, expectedToken, Tick, ticks, out revision);
 			}
 
@@ -89,6 +96,22 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That((l.Begins, l.Claims), Is.EqualTo(on ? (1, 1) : (0, 2)));
 				Assert.That(second.ExpiresTick, Is.EqualTo(110), "the expiry moves in both modes");
 			}
+		}
+
+		[Test]
+		public void ARefusedBeginOnAHeldLeaseNeverFallsBackToRenewingTheOldMission()
+		{
+			var l = new Leases { On = true };
+			Assert.That(l.TryClaim(null, Harvest, BotLeasePurpose.Harvest, 100), Is.True);
+			var original = l.LeaseOf(null).Value;
+			var stamp = BotOrderStale.Stamp(original);
+			l.Tick = 10;
+			l.RefuseBegin = true;
+
+			Assert.That(BotMissionLease.Begin(l, null, Harvest, BotLeasePurpose.Harvest, 100), Is.False, "the caller must not act as if the mission changed");
+			Assert.That((l.Begins, l.Claims), Is.EqualTo((1, 1)), "no TryClaim after the refusal");
+			Assert.That(l.LeaseOf(null).Value, Is.EqualTo(original), "not renewed, not re-revisioned");
+			Assert.That(BotOrderStale.IsStale(Harvest, l.LeaseOf(null), stamp), Is.False, "nothing moved, so nothing is claimed to have moved");
 		}
 
 		[Test]
@@ -170,15 +193,21 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ExpansionMcvLease.Acquire(l, null, 100, out var token), Is.True);
 			Assert.That(token, Is.Not.Zero);
 
-			Assert.That(ExpansionMcvLease.Retarget(l, null, token + 1, 100), Is.False, "not the lease the caller holds");
-			Assert.That(ExpansionMcvLease.Retarget(l, null, 0, 100), Is.False, "token 0 never matches");
-			Assert.That(ExpansionMcvLease.Retarget(l, null, token, 100), Is.True);
+			var wrong = token + 1;
+			Assert.That(ExpansionMcvLease.Retarget(l, null, ref wrong, 100), Is.False, "not the lease the caller holds");
+			Assert.That(wrong, Is.EqualTo(token + 1), "an unrelated token is left alone");
+			var zero = 0L;
+			Assert.That(ExpansionMcvLease.Retarget(l, null, ref zero, 100), Is.False, "token 0 never matches");
+			var held = token;
+			Assert.That(ExpansionMcvLease.Retarget(l, null, ref held, 100), Is.True);
+			Assert.That(held, Is.EqualTo(token));
 			var now = l.LeaseOf(null).Value;
 			Assert.That((now.Owner, now.Token, now.Revision), Is.EqualTo((issuer, token, 1)));
 
 			var off = new Leases { On = false };
 			ExpansionMcvLease.Acquire(off, null, 100, out var offToken);
-			Assert.That(ExpansionMcvLease.Retarget(off, null, offToken, 100), Is.False, "row off: nothing changes");
+			Assert.That(ExpansionMcvLease.Retarget(off, null, ref offToken, 100), Is.False, "row off: nothing changes");
+			Assert.That(offToken, Is.Not.Zero, "and the token is kept");
 			Assert.That(off.LeaseOf(null).Value.Revision, Is.Zero);
 		}
 
@@ -187,7 +216,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var l = new Leases { On = true };
 			Assert.That(l.TryClaim(null, nameof(BaseBuilderBotModuleCA), BotLeasePurpose.McvExpansion, 100, out var token), Is.True);
-			Assert.That(ExpansionMcvLease.Retarget(l, null, token, 100), Is.False, "the handoff to the issuer is Acquire's job (a new token)");
+			var held = token;
+			Assert.That(ExpansionMcvLease.Retarget(l, null, ref held, 100), Is.False, "the handoff to the issuer is Acquire's job (a new token)");
+			Assert.That(held, Is.EqualTo(token));
 			Assert.That(l.LeaseOf(null).Value.Revision, Is.Zero);
 		}
 
@@ -196,7 +227,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var l = new Leases { On = true };
 			ExpansionMcvLease.Acquire(l, null, 100, out var token);
-			ExpansionMcvLease.Retarget(l, null, token, 100);
+			var held = token;
+			ExpansionMcvLease.Retarget(l, null, ref held, 100);
 			l.Tick = 30;
 			Assert.That(ExpansionMcvLease.Acquire(l, null, 100, token, out var again), Is.True);
 			var now = l.LeaseOf(null).Value;
@@ -213,6 +245,24 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(off.Renews, Is.Zero, "row off: TryClaim only");
 		}
 
+		[Test]
+		public void ARefusedRetargetReleasesTheOldLeaseSoTheNextAcquireIsAFreshOneAndTheOldOrdersAreStale()
+		{
+			var l = new Leases { On = true };
+			Assert.That(ExpansionMcvLease.Acquire(l, null, 100, out var token), Is.True);
+			var stamp = BotOrderStale.Stamp(l.LeaseOf(null).Value);
+			l.RefuseBegin = true;
+			var held = token;
+
+			Assert.That(ExpansionMcvLease.Retarget(l, null, ref held, 100), Is.False);
+			Assert.That(held, Is.Zero, "the caller no longer holds that token");
+			Assert.That(l.LeaseOf(null), Is.Null, "the old lease is gone, not renewed");
+
+			Assert.That(ExpansionMcvLease.Acquire(l, null, 100, held, out var fresh), Is.True);
+			Assert.That(fresh, Is.Not.EqualTo(token), "a new lease, a new token");
+			Assert.That(BotOrderStale.IsStale(ExpansionMcvLease.IssuerOwner, l.LeaseOf(null), stamp), Is.True, "the order queued for the old site is refused");
+		}
+
 		// ---- squad move --------------------------------------------------------------------------------------------------------------------------------
 
 		[Test]
@@ -220,7 +270,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var claimed = new HashSet<string>();
 			var begun = new List<string>();
-			var door = new SquadLeaseDoor<string>(claimed, _ => true, _ => { }, begun.Add);
+			var door = new SquadLeaseDoor<string>(claimed, _ => true, _ => { }, k => { begun.Add(k); return true; });
 
 			door.Entered("a");
 			Assert.That(begun, Is.Empty, "a first entry is an acquire, not a mission change");
@@ -249,11 +299,32 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ARefusedNewMissionEndsTheOldLeaseAndClaimsAgainInsteadOfKeepingIt()
+		{
+			var claimed = new HashSet<string>();
+			var calls = new List<string>();
+			var door = new SquadLeaseDoor<string>(claimed, k => { calls.Add("claim " + k); return true; }, k => calls.Add("release " + k), k => { calls.Add("begin " + k); return false; });
+
+			door.Entered("a");
+			calls.Clear();
+			using (SquadLeaseDoor<string>.Move(door))
+			{
+				door.Left("a");
+				door.Entered("a");
+			}
+
+			Assert.That(calls, Is.EqualTo(new[] { "begin a", "release a", "claim a" }), "refused: old lease ended, a fresh one claimed (new token)");
+			Assert.That(claimed, Is.EquivalentTo(new[] { "a" }));
+			Assert.That(door.Moves, Is.Zero, "not counted as a kept-lease move");
+			Assert.That(door.Releases, Is.EqualTo(1));
+		}
+
+		[Test]
 		public void TheAdapterResolvesTheRegistryForTheBeginCallback()
 		{
 			var claimed = new HashSet<string>();
 			var calls = new List<string>();
-			var adapter = new SquadLeaseAdapter<string, object>(claimed, () => "reg", (_, _) => true, (_, _) => { }, (r, k) => calls.Add(k));
+			var adapter = new SquadLeaseAdapter<string, object>(claimed, () => "reg", (_, _) => true, (_, _) => { }, (r, k) => { calls.Add(k); return true; });
 			adapter.Entered("u");
 			using (SquadLeaseDoor<string>.Move(adapter.Door))
 			{
@@ -280,15 +351,15 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheMigratedSitesCallTheHelpersAndNothingElseChangedItsClaim()
 		{
 			var harvester = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.cs");
-			Assert.That(harvester, Does.Contain("BotMissionLease.Begin(leases, actor, owner, BotLeasePurpose.Harvest, Info.LogisticsReassignCooldownTicks)"));
+			Assert.That(harvester, Does.Contain("if (!BotMissionLease.Begin(leases, actor, owner, BotLeasePurpose.Harvest, Info.LogisticsReassignCooldownTicks))"), "a refused new mission skips the re-route");
 
 			var squad = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
 			Assert.That(squad, Does.Contain("BotMissionLease.Renew(leases, a, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks())"));
 			Assert.That(squad, Does.Contain("SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin"));
-			Assert.That(squad, Does.Contain("void SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad"));
+			Assert.That(squad, Does.Contain("bool SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad"));
 
 			var baseBuilder = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
-			Assert.That(baseBuilder, Does.Contain("ExpansionMcvLease.Retarget(BotUnitLeases.Of(player), expandActor, demand.LeaseToken, Info.ExpansionDemandIdleTicks)"));
+			Assert.That(baseBuilder, Does.Contain("ExpansionMcvLease.Retarget(BotUnitLeases.Of(player), expandActor, ref demand.LeaseToken, Info.ExpansionDemandIdleTicks)"));
 			Assert.That(baseBuilder, Does.Contain("Info.ExpansionDemandIdleTicks, demand.LeaseToken, out var heartbeatToken)"));
 			Assert.That(baseBuilder, Does.Contain("Info.ExpansionDemandIdleTicks, demand.LeaseToken, out var postedToken)"));
 		}

@@ -21,15 +21,18 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// A NEW MISSION for a unit the owner already holds for this purpose (an MCV sent to another site, a harvester sent to another field, a unit that
 		/// moved to another squad): the token stays, the revision goes up, so an order queued for the old mission is refused at the gate. A unit the owner does not
-		/// hold yet is claimed as before (a fresh lease starts at revision 0, and nothing was stamped for it). A refused claim is false, as TryClaim.
+		/// hold yet is claimed as before (a fresh lease starts at revision 0, and nothing was stamped for it). A refused claim is false, as TryClaim; so is a refused
+		/// BeginMission on a held lease (the caller must not act as if the mission changed).
 		/// </summary>
 		public static bool Begin(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose, int durationTicks)
 		{
 			if (leases == null)
 				return true;
 
-			if (leases.MissionCallers && Held(leases, actor, owner, purpose) is BotLease held && leases.BeginMission(actor, owner, held.Token, durationTicks, out _))
-				return true;
+			// STRICT: a held lease with the row on has exactly one answer, the one BeginMission gives. A refused begin must NOT fall back to TryClaim: that
+			// would renew the old mission without a new revision, report success, and leave the old mission's queued orders valid.
+			if (leases.MissionCallers && Held(leases, actor, owner, purpose) is BotLease held)
+				return leases.BeginMission(actor, owner, held.Token, durationTicks, out _);
 
 			return leases.TryClaim(actor, owner, purpose, durationTicks);
 		}

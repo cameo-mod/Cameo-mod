@@ -3023,7 +3023,7 @@ namespace OpenRA.Mods.CA.Traits
 		static void SquadDoorRelease(IBotUnitLeases leases, Actor actor) => leases.Release(actor, LeaseOwner);
 
 		// UBA-LEASE-MIGRATE (row lease_mission_callers): a unit that moved to another squad inside one move keeps its lease and token; it is a new mission, so the revision goes up.
-		void SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
+		bool SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
 
 		void ReconcileSquadLeases()
 		{

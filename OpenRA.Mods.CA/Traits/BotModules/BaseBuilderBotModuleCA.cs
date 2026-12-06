@@ -3240,8 +3240,9 @@ namespace OpenRA.Mods.CA.Traits
 			var request = RequestedRefineries[expandActor];
 
 			// UBA-LEASE-MIGRATE (row lease_mission_callers): a re-post that moves the target is a NEW mission under the same expansion lease.
+			// A refused new mission releases the old lease and clears the token, so the Acquire below is a fresh lease (new token) and the old site's orders are stale.
 			if (!isNew && demand.ConyardLoc != request.ConyardLoc)
-				ExpansionMcvLease.Retarget(BotUnitLeases.Of(player), expandActor, demand.LeaseToken, Info.ExpansionDemandIdleTicks);
+				ExpansionMcvLease.Retarget(BotUnitLeases.Of(player), expandActor, ref demand.LeaseToken, Info.ExpansionDemandIdleTicks);
 
 			demand.ConyardLoc = request.ConyardLoc;
 			demand.ResourceLoc = request.ResourceLoc;
