@@ -596,8 +596,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly int RefinerySearchEpisodeBindGraceTicks = 75;
 
 		[Desc("REFSCAN sec 4.1 (F5): L_o*, the order latency bound in ticks (PlaceBuilding issue to resolve), max",
-			"observed + one net frame. Placeholder 9 until V-1 measures it. Lint L-R: 2 * (V + L_o*) <= 75 for every N.")]
-		public readonly int RefineryOrderLatencyTicks = 9;
+			"observed. REF-LATENCY-01: 14, measured in the 1v1 playtest of 2026-12-06 (12 to 14 ticks); the placeholder 9 was below it, so every",
+			"finished refinery was ordered a second time at another cell. Lint L-R: 2 * (V + L_o*) <= 75 for every N, so 14 is also the largest value.")]
+		public readonly int RefineryOrderLatencyTicks = 14;
 
 		public override void RulesetLoaded(Ruleset rules, ActorInfo ai)
 		{

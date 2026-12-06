@@ -1926,9 +1926,15 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly bool? ProducerLive;
 		public readonly BotQueueCancellationClass CancellationClass;
 
+		/// <summary>REF-LATENCY-01: the cell a placement order named (PlacementOrdered, and the Placed or Removed that resolves it); null = none.</summary>
+		public readonly CPos? Site;
+
+		/// <summary>REF-LATENCY-01: the actor that proved a Placed (the placement receipt); 0 = none (a plug, or not a proven placement).</summary>
+		public readonly uint PlacedActorId;
+
 		public BotQueueTransition(int tick, string itemId, string queue, BuildingType category, uint producerActorId,
 			uint episodeId, BotQueueTransitionKind kind, BotQueueTransitionReason reason, bool playerActive, bool? producerLive,
-			BotQueueCancellationClass cancellationClass)
+			BotQueueCancellationClass cancellationClass, CPos? site = null, uint placedActorId = 0)
 		{
 			Tick = tick;
 			ItemId = itemId;
@@ -1941,6 +1947,8 @@ namespace OpenRA.Mods.CA.Traits
 			PlayerActive = playerActive;
 			ProducerLive = producerLive;
 			CancellationClass = cancellationClass;
+			Site = site;
+			PlacedActorId = placedActorId;
 		}
 	}
 
@@ -2065,6 +2073,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The cell the placement order targeted — Placed proof is an actor of the
 		/// ordered type occupying it (a builder unit's BuildOnSite lands there late or never).</summary>
 		public CPos? Site;
+
+		/// <summary>REF-LATENCY-01: the actor the last successful placement proof found at <see cref="Site"/> (0 = none yet, or a plug).</summary>
+		public uint ProvenActorId;
 
 		/// <summary>Non-null for PlacePlug requests: the plug type whose host slot flipping to
 		/// occupied (AcceptsPlug false) is the proof — plugs create no actor.</summary>

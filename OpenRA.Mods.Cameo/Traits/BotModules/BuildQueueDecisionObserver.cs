@@ -70,6 +70,13 @@ namespace OpenRA.Mods.Cameo.Traits
 					.Str("reason", transition.Kind.ToString());
 				if (transition.Reason != BotQueueTransitionReason.None)
 					line.Str("why", transition.Reason.ToString());
+
+				// REF-LATENCY-01: the placement receipt. The ordered cell on PlacementOrdered, Placed and Removed; the building that proved a Placed.
+				if (transition.Site is { } site)
+					line.Int("cx", site.X).Int("cy", site.Y);
+
+				if (transition.PlacedActorId != 0)
+					line.Long("actor", transition.PlacedActorId);
 			}
 
 			hub.Decisions.Commit(line

@@ -548,7 +548,8 @@ namespace OpenRA.Mods.CA.Traits
 			var cls = proven ? BotQueueCancellationClass.None
 				: ResolveRemovalCause(queue, itemName, pending.UnbuildableEvicted, live, queueSeen, pending.ProducerDisabled);
 			EmitQueueTransition(queue, queue.Actor, itemRef, itemName, QueueCategoryOf(itemName),
-				proven ? pending.Kind : BotQueueTransitionKind.Removed, pending.Reason, cls, episode);
+				proven ? pending.Kind : BotQueueTransitionKind.Removed, pending.Reason, cls, episode,
+				pending.Kind == BotQueueTransitionKind.Placed ? pending.Site : null, proven ? pending.ProvenActorId : 0);
 		}
 
 		// QUEUE-REMOVAL-DISCRIMINATOR (01a13686): event-local removal cause — resolved only
@@ -619,13 +620,17 @@ namespace OpenRA.Mods.CA.Traits
 			// skips '_' — so the site scan can never see them. Their Location still IS
 			// the ordered site; a live own name-matching actor at that Location proves
 			// the placement without weakening the cell-occupancy evidence.
-			if (world.ActorMap.GetActorsAt(site).Any(a => BaseBuilderQueueEvalCA.OccupiedSiteProven(
-				!a.IsDead, a.Owner == player, PlacedNameMatches(p.ItemName, a))))
-				return true;
+			// REF-LATENCY-01: the proving actor is kept as the placement receipt (same two tests, same order).
+			var proof = world.ActorMap.GetActorsAt(site).FirstOrDefault(a => BaseBuilderQueueEvalCA.OccupiedSiteProven(
+				!a.IsDead, a.Owner == player, PlacedNameMatches(p.ItemName, a)))
+				?? world.ActorsHavingTrait<Building>().FirstOrDefault(a => BaseBuilderQueueEvalCA.LocationSiteProven(
+					!a.IsDead, a.Owner == player, PlacedNameMatches(p.ItemName, a),
+					a.Location == site));
+			if (proof == null)
+				return false;
 
-			return world.ActorsHavingTrait<Building>().Any(a => BaseBuilderQueueEvalCA.LocationSiteProven(
-				!a.IsDead, a.Owner == player, PlacedNameMatches(p.ItemName, a),
-				a.Location == site));
+			p.ProvenActorId = proof.ActorID;
+			return true;
 		}
 
 		bool PlacedNameMatches(string itemName, Actor placed)
@@ -671,7 +676,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			EmitQueueTransition(queue, queue.Actor, itemRef, itemName, QueueCategoryOf(itemName),
 				kind == BotQueueTransitionKind.Placed ? BotQueueTransitionKind.PlacementOrdered : BotQueueTransitionKind.CancelOrdered,
-				reason, cls, queueEpisodes.EpisodeOf(itemRef));
+				reason, cls, queueEpisodes.EpisodeOf(itemRef), kind == BotQueueTransitionKind.Placed ? site : null);
 		}
 
 		/// <summary>REPLAY-HEALTH-LOGGER (F4): a demand-path cancel issued outside the manager
@@ -716,7 +721,7 @@ namespace OpenRA.Mods.CA.Traits
 		void EmitQueueTransition(ProductionQueue queue, Actor producer, object itemRef, string item, BuildingType category,
 			BotQueueTransitionKind kind, BotQueueTransitionReason reason,
 			BotQueueCancellationClass cancellationClass = BotQueueCancellationClass.None,
-			uint episodeOverride = 0)
+			uint episodeOverride = 0, CPos? site = null, uint placedActorId = 0)
 		{
 			if (!ObserveQueueTransitions())
 				return;
@@ -731,7 +736,7 @@ namespace OpenRA.Mods.CA.Traits
 				kind, reason,
 				player.WinState == WinState.Undefined,
 				producer == null ? (bool?)null : !producer.IsDead && !producer.Disposed,
-				cancellationClass);
+				cancellationClass, site, placedActorId);
 			foreach (var observer in queueObservers)
 				observer.OnQueueTransition(in transition);
 		}
