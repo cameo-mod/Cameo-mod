@@ -1463,6 +1463,8 @@ yrspyp:
 		FacingTolerance: 32
 	Armament:
 		Weapon: RA2SpyCamera
+	Armament@lockon:
+		Weapon: SpyPlaneTargeting
 	SelectionDecorations:
 	Contrail@1:
 		Offset: -725,683,0
