@@ -29,7 +29,7 @@ $worktreeName = Split-Path -Leaf $repo
 # repository's info/exclude (see below). An output root outside the repo broke those walk-ups.
 $outRoot = Join-Path $repo '_gate_out'
 $outRoot = $outRoot -replace '\\', '/'
-$excludeFile = (git -C $repo rev-parse --git-path info/exclude).Trim()
+$excludeFile = (git -C $repo rev-parse --path-format=absolute --git-path info/exclude).Trim()
 if (-not (Test-Path -LiteralPath $excludeFile)) { New-Item -ItemType File -Force -Path $excludeFile | Out-Null }
 if (-not (Select-String -LiteralPath $excludeFile -Pattern '^/?_gate_out/?$' -Quiet)) { Add-Content -LiteralPath $excludeFile -Value '/_gate_out/' }
 
