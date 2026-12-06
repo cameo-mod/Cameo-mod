@@ -304,7 +304,7 @@ namespace OpenRA.Mods.Cameo.Test
 			foreach (var guard in new[]
 			{
 				"if (!plan.IsActive)", "ReferenceEquals(s, stalemateSquad)", "AggTeamIsQuietState(", "if (plan.ContainsAll(ids))", "DismissSquad(s);",
-				"else if (plan.ContainsAny(ids))", "leases.Release(u.Actor, LeaseOwner)", "unitsHangingAroundTheBase.Add(u);",
+				"else if (plan.ContainsAny(ids))", "BotMissionLease.End(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad)", "unitsHangingAroundTheBase.Add(u);",
 			})
 				Assert.That(apply, Does.Contain(guard), guard);
 			Assert.That(Section(Wiring(), "List<UnitWposWrapper> AggTeamTakeReserve()", "List<UnitWposWrapper> AggTeamTakeReserveOnly()"),
