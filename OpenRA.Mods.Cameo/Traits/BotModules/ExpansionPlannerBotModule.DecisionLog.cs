@@ -54,7 +54,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId)
 				.Int("seat", Seat)
-				.Int("active_mcv_reservations", ActiveMcvReservationCenters().Length)
 				.Str("wanted_prerequisite", wantedMcvPrerequisite)
 				.Bool("deploy_fail_park_on", McvDeployFailParkOn)
 				.Bool("lease_stall_on", McvLeaseStallOn)

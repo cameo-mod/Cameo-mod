@@ -1560,6 +1560,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+			ResolveLoadTimeAblations();
 			HookAssetIndex(info);
 
 			// BOT-DECISION-LOG-01 WP3: queued until the host installs the decision sink (a no-op in release).
