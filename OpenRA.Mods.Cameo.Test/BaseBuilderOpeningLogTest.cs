@@ -15,9 +15,10 @@ using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// W2 (Leader GO, log-only): the opening barracks policy names its branch and its power, cash and buildable flags in the
-	// decision log. These tests pin the reason mapping and prove the policy's decision code is unchanged: the power-sufficiency
-	// check (which records to the power observers) is still called exactly once, and every log call is armed by OpeningLogOn.
+	// W2 (Leader GO, log-only): the opening barracks policy names its branch, its power, cash and buildable flags, and the later
+	// chooser that returned the pick, in one row per opening visit. These tests pin the reason mapping and prove the policy's
+	// decision code is unchanged: the power-sufficiency check (which records to the power observers) is still called exactly once,
+	// and every log call is armed by OpeningLogOn.
 	[TestFixture]
 	public class BaseBuilderOpeningLogTest
 	{
@@ -50,6 +51,18 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ChooserNamesTheLaterChooserOrThePolicy()
+		{
+			// A named later chooser wins; the policy's own picks end in "pick"; any other later pick is "other"; no pick is "none".
+			Assert.That(BaseBuilderOpeningLogCA.ChooserName("anti_rush", "", true), Is.EqualTo("anti_rush"));
+			Assert.That(BaseBuilderOpeningLogCA.ChooserName("opening_standard", "power_cash", true), Is.EqualTo("opening_standard"));
+			Assert.That(BaseBuilderOpeningLogCA.ChooserName("wanted_refinery", "", true), Is.EqualTo("wanted_refinery"));
+			Assert.That(BaseBuilderOpeningLogCA.ChooserName("", "barracks_pick", true), Is.EqualTo("policy"));
+			Assert.That(BaseBuilderOpeningLogCA.ChooserName("", "barracks_cash", true), Is.EqualTo("other"));
+			Assert.That(BaseBuilderOpeningLogCA.ChooserName("", "barracks_cash", false), Is.EqualTo("none"));
+		}
+
+		[Test]
 		public void PowerCheckFlagReportsWhetherTheCheckRan()
 		{
 			Assert.That(BaseBuilderOpeningLogCA.PowerCheckFlag(false, false), Is.EqualTo("not_checked"));
@@ -58,18 +71,36 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void PowerCheckIsStillCalledOnceAndEveryLogCallIsArmed()
+		public void EveryVisitRowCarriesThePolicyInputsAndTheChooser()
+		{
+			// W2 F1 (Sonnet): one row per armed opening visit, including policy-inactive ones, with the four policy inputs,
+			// built_or_queued_barracks and the chooser. Pin the field names so a later edit cannot drop them.
+			var row = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderOpeningLogCA.cs");
+			foreach (var field in new[] { "policy_active", "limits_present", "prioritize", "faction_listed", "completed",
+				"built_or_queued_barracks", "chooser", "pick", "cash", "barracks_power" })
+				Assert.That(row, Does.Contain("\"" + field + "\""), "row field missing: " + field);
+
+			// The three named later choosers each name themselves before they return the pick.
+			var queue = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			Assert.That(queue, Does.Contain("visitChooser = \"anti_rush\""));
+			Assert.That(queue, Does.Contain("visitChooser = \"opening_standard\""));
+			Assert.That(queue, Does.Contain("visitChooser = \"wanted_refinery\""));
+			Assert.That(queue, Does.Contain("ActorInfo ChooseBuildingToBuildCore(ProductionQueue queue)"));
+		}
+
+		[Test]
+		public void PowerCheckIsStillCalledOnceAndEveryStepIsArmed()
 		{
 			var text = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 
 			// The one call to the power-sufficiency check is kept as it was (it records to the power observers).
 			Assert.That(Regex.Matches(text, @"HasSufficientPowerForActor\(barracks\)").Count, Is.EqualTo(1));
 
-			// Every NoteOpening call sits behind OpeningLogOn: the release build does no extra work.
-			foreach (Match m in Regex.Matches(text, @"NoteOpening\("))
+			// Every SetOpeningStep call sits behind OpeningLogOn: the release build does no extra work.
+			foreach (Match m in Regex.Matches(text, @"SetOpeningStep\("))
 			{
 				var window = text.Substring(System.Math.Max(0, m.Index - 400), System.Math.Min(400, m.Index));
-				Assert.That(window, Does.Contain("OpeningLogOn"), "NoteOpening call not guarded at offset " + m.Index);
+				Assert.That(window, Does.Contain("OpeningLogOn"), "SetOpeningStep call not guarded at offset " + m.Index);
 			}
 		}
 	}

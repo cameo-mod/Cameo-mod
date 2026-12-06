@@ -3065,7 +3065,7 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		ActorInfo ChooseBuildingToBuild(ProductionQueue queue)
+		ActorInfo ChooseBuildingToBuildCore(ProductionQueue queue)
 		{
 			sustainedPickName = null;
 			openingPickName = null;
@@ -3093,8 +3093,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (openingBarracksPolicyActive && (baseBuilder.HasQueuedPowerPlant() || baseBuilder.HasQueuedBarracks()))
 			{
 				if (OpeningLogOn)
-					NoteOpening(queue, "wait", baseBuilder.HasQueuedPowerPlant() ? "power_queued" : "barracks_queued", "", availableCash, power, null,
-						"not_checked", baseBuilder.HasCompletedPowerPlant());
+					SetOpeningStep("wait", baseBuilder.HasQueuedPowerPlant() ? "power_queued" : "barracks_queued", "", power, null, "not_checked");
 				return null;
 			}
 
@@ -3143,13 +3142,13 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						AIUtils.BotDebug("{0} decided to build {1}: Priority override (opening power)", queue.Actor.Owner, power.Name);
 						if (OpeningLogOn)
-							NoteOpening(queue, "power", "power_pick", power.Name, availableCash, power, null, "not_checked", false);
+							SetOpeningStep("power", "power_pick", power.Name, power, null, "not_checked");
 						return power;
 					}
 
 					if (OpeningLogOn)
-						NoteOpening(queue, "power", BaseBuilderOpeningLogCA.PowerStepReason(baseBuilder.HasQueuedPowerPlant(), power != null,
-							power != null && baseBuilder.ProductionCost(queue, power) <= availableCash), "", availableCash, power, null, "not_checked", false);
+						SetOpeningStep("power", BaseBuilderOpeningLogCA.PowerStepReason(baseBuilder.HasQueuedPowerPlant(), power != null,
+							power != null && baseBuilder.ProductionCost(queue, power) <= availableCash), "", power, null, "not_checked");
 				}
 				else
 				{
@@ -3165,7 +3164,7 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							AIUtils.BotDebug("{0} decided to build {1}: Priority override (opening barracks)", queue.Actor.Owner, barracks.Name);
 							if (OpeningLogOn)
-								NoteOpening(queue, "barracks", "barracks_pick", barracks.Name, availableCash, power, barracks, "ok", true);
+								SetOpeningStep("barracks", "barracks_pick", barracks.Name, power, barracks, "ok");
 							return barracks;
 						}
 
@@ -3173,7 +3172,7 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							AIUtils.BotDebug("{0} decided to build {1}: Priority override (opening barracks would cause low power)", queue.Actor.Owner, power.Name);
 							if (OpeningLogOn)
-								NoteOpening(queue, "barracks", "low_power_pick", power.Name, availableCash, power, barracks, "low", true);
+								SetOpeningStep("barracks", "low_power_pick", power.Name, power, barracks, "low");
 							return power;
 						}
 					}
@@ -3182,8 +3181,8 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						var barracksAffordable = barracks != null && baseBuilder.ProductionCost(queue, barracks) <= availableCash;
 						var powerAffordable = power != null && baseBuilder.ProductionCost(queue, power) <= availableCash;
-						NoteOpening(queue, "barracks", BaseBuilderOpeningLogCA.BarracksStepReason(barracks != null, barracksAffordable, powerChecked,
-							powerOk, power != null, powerAffordable), "", availableCash, power, barracks, BaseBuilderOpeningLogCA.PowerCheckFlag(powerChecked, powerOk), true);
+						SetOpeningStep("barracks", BaseBuilderOpeningLogCA.BarracksStepReason(barracks != null, barracksAffordable, powerChecked,
+							powerOk, power != null, powerAffordable), "", power, barracks, BaseBuilderOpeningLogCA.PowerCheckFlag(powerChecked, powerOk));
 					}
 				}
 			}
@@ -3191,17 +3190,26 @@ namespace OpenRA.Mods.CA.Traits
 			// EARLY-DEF-01 (USER 11-24): the anti-rush base set comes right after the first production building, above the rest of the opening order.
 			var antiRush = ChooseAntiRushBase(queue, buildableThings, power, availableCash);
 			if (antiRush != null)
+			{
+				visitChooser = "anti_rush"; // W2 log only: names the later chooser that returned the pick
 				return antiRush;
+			}
 
 			// BASE-02 (AUDIT_BASE_01): power, barracks, refinery, war factory: the next missing opening step outranks the refinery pick for every faction.
 			var openingStep = ChooseOpeningStandard(queue, buildableThings, power);
 			if (openingStep != null)
+			{
+				visitChooser = "opening_standard"; // W2 log only
 				return openingStep;
+			}
 
 			// Next is to build up a strong economy
 			var wantedRefinery = ChooseWantedRefinery(queue, buildableThings, power);
 			if (wantedRefinery != null)
+			{
+				visitChooser = "wanted_refinery"; // W2 log only
 				return wantedRefinery;
+			}
 
 			// REF-1 B1/B2 (§12.24 v2): the planner's own wants, after refineries but before the fraction roll —
 			// the due MCV's missing prerequisite, then the cheapest crawl-eligible link building while the crawl
