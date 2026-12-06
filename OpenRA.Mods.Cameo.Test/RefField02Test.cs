@@ -124,12 +124,12 @@ namespace OpenRA.Mods.Cameo.Test
 			var s = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			Assert.That(s, Does.Contain("				|| anchorReservations.LiveAt(anchor, tick)\n				|| FieldGateBlocks(i, tick);"));
 			Assert.That(s, Does.Contain("bool RefineryFieldGateOn => Info.RefineryFieldGate && LawActive && !ablateRefineryFieldGate.Off(player, AblationIds.RefineryFieldGate);"));
-			Assert.That(s, Does.Contain("			EnsureAnchorModel(refineryCells, refineryTiles, buildingTiles, refineryDocks);\n			FieldGateTrackLosses(refineryCells, world.WorldTick);"));
+			Assert.That(s, Does.Contain("			EnsureAnchorModel(refineryCells, refineryTiles, buildingTiles, refineryDocks);\n			yardRefineryHandoff.RemoveServedFields(ResourceFieldServed);\n			FieldGateTrackLosses(refineryCells, world.WorldTick);"));
 			Assert.That(s, Does.Contain("a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy && a.Info.HasTraitInfo<AttackBaseInfo>() && a.CanBeViewedByPlayer(player)"),
 				"the threat test is fog-honest");
 
 			// Every claim path filters through AnchorBlockedForClaims, so the claimable count and the placement claim agree.
-			var paths = s.Split("i => AnchorBlockedForClaims(i, tick),").Length - 1;
+			var paths = s.Split("i => AnchorBlockedForClaims(i, tick)").Length - 1; // the handoff commit 64d341a4c dropped the trailing comma of one path (it now ORs an extra clause); the path is still filtered
 			Assert.That(paths, Is.EqualTo(3));
 		}
 
