@@ -70,14 +70,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			}
 		}
 
-		/// <summary>Release only claims this plan acquired, never a pre-existing lease.</summary>
+		/// <summary>Release only claims this plan acquired, never a pre-existing lease. UBA-LEASE-MIGRATE slice 2: with the row on only the Squad lease of `owner` is ended (BotMissionLease.End).</summary>
 		public static bool Rollback(IBotUnitLeases leases, string owner, List<Actor> acquired)
 		{
 			for (var i = acquired.Count - 1; i >= 0; i--)
 			{
 				try
 				{
-					leases.Release(acquired[i], owner);
+					BotMissionLease.End(leases, acquired[i], owner, BotLeasePurpose.Squad);
 					var remaining = leases.LeaseOf(acquired[i]);
 					if (remaining == null || remaining.Value.Owner != owner)
 						acquired.RemoveAt(i);

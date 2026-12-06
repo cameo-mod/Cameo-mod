@@ -52,6 +52,26 @@ namespace OpenRA.Mods.CA.Traits
 			return leases.TryClaim(actor, owner, purpose, durationTicks);
 		}
 
+		/// <summary>
+		/// ENDS the lease a module holds for ONE purpose (a squad dismissed, a unit returned to the pool, a plan rolled back). With the row on only the lease the owner holds for
+		/// `purpose` is released, by its current token (the exact release); a lease the owner holds for another purpose, or that someone else holds, is left alone, which the legacy
+		/// owner-only Release did not guarantee. A unit that holds no live lease needs nothing (the prune drops an expired entry). Off = the legacy Release exactly as before.
+		/// </summary>
+		public static void End(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose)
+		{
+			if (leases == null)
+				return;
+
+			if (!leases.MissionCallers)
+			{
+				leases.Release(actor, owner);
+				return;
+			}
+
+			if (Held(leases, actor, owner, purpose) is BotLease held)
+				leases.Release(actor, owner, held.Token);
+		}
+
 		static BotLease? Held(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose) =>
 			leases.LeaseOf(actor) is BotLease l && l.Owner == owner && l.Purpose == purpose && l.Token != 0 ? l : null;
 	}

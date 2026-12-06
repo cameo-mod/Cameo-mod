@@ -299,7 +299,7 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						s.Units.Remove(u);
 						if (leases != null && u.Actor != null && claimedBySquads.Remove(u.Actor))
-							leases.Release(u.Actor, LeaseOwner);
+							BotMissionLease.End(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
 						unitsHangingAroundTheBase.Add(u);
 					}
 
