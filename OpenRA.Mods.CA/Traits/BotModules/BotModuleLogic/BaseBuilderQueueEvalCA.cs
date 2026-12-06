@@ -1946,6 +1946,9 @@ namespace OpenRA.Mods.CA.Traits
 
 	public interface IBotBuildQueueObserver
 	{
+		/// <summary>BDL-COMPLETE-01: false = this observer does not turn the transition seam on. Read once, when the observers resolve.</summary>
+		bool ObservesQueueTransitions => true;
+
 		void OnQueueTransition(in BotQueueTransition transition);
 	}
 

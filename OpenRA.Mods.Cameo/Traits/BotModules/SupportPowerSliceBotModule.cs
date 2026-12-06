@@ -40,7 +40,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		public override object Create(ActorInitializer init) { return new SupportPowerSliceBotModule(init.Self, this); }
 	}
 
-	public class SupportPowerSliceBotModule : ConditionalTrait<SupportPowerSliceBotModuleInfo>, IBotTick
+	public partial class SupportPowerSliceBotModule : ConditionalTrait<SupportPowerSliceBotModuleInfo>, IBotTick
 	{
 		// One power's scan in progress: the candidates as they were when the scan began, and the position the best one had when it was scored.
 		sealed class Running
@@ -73,6 +73,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			// The engine module's stream (same salt): it is switched off while this module is active, and this module draws nothing while it is not.
 			random = BotRandom.Create(world, player, 0x17);
+			RegisterDecisionLog();
 		}
 
 		bool Active => Info.SliceEnabled && !ablate.Off(player, AblationIds.SupportPowerSlice);
@@ -128,6 +129,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					if (sp.Info.Cost != 0 && playerResource.Cash + playerResource.Resources < sp.Info.Cost)
 					{
 						nextScanTick[sp] = now + decision.GetNextScanTime(random);
+						NoteSupportPower(sp, "no_cash", null, decision);
 						continue;
 					}
 
@@ -156,6 +158,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (!found)
 				{
 					nextScanTick[sp] = now + decision.GetNextScanTime(random);
+					NoteSupportPower(sp, "no_target", run, decision);
 					continue;
 				}
 
@@ -164,6 +167,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				bot.QueueOrder(
 					new Order(sp.Key, supportPowerManager.Self, Target.FromCell(world, world.Map.CellContaining(run.BestPos)), false)
 					{ SuppressVisualFeedback = true, ExtraData = uint.MaxValue });
+				NoteSupportPower(sp, "fired", run, decision);
 			}
 
 			// Powers that no longer exist

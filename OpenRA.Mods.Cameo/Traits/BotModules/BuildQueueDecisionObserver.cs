@@ -1,0 +1,82 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License,
+ * either version 3 of the License, or (at your option) any later version.
+ * For more information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.Cameo.Traits
+{
+	[TraitLocation(SystemActors.Player)]
+	[Desc("BDL-COMPLETE-01: writes the base builder's queue transitions (queued, ready, held with the reason, placed, cancelled) to the bot decision log.",
+		"Turns the transition seam on only when the decision log is running, for bot players.")]
+	public sealed class BuildQueueDecisionObserverInfo : TraitInfo
+	{
+		public override object Create(ActorInitializer init) => new BuildQueueDecisionObserver(init.Self);
+	}
+
+	public sealed class BuildQueueDecisionObserver : IBotBuildQueueObserver
+	{
+		const string ModuleId = "base_builder";
+
+		readonly Actor self;
+		readonly CameoLogHub hub;
+		readonly Dictionary<string, BotDecisionReasonTracker> heldByItem = new();
+
+		public BuildQueueDecisionObserver(Actor self)
+		{
+			this.self = self;
+			hub = self.World.WorldActor.TraitOrDefault<CameoLogHub>();
+		}
+
+		// The log sink is installed when the world actor is created, before any queue resolves its observers, so this is final when it is read.
+		public bool ObservesQueueTransitions => self.Owner.IsBot && hub?.Decisions.Enabled == true;
+
+		public void OnQueueTransition(in BotQueueTransition transition)
+		{
+			if (hub?.Decisions.Enabled != true)
+				return;
+
+			var seat = Array.IndexOf(self.World.Players, self.Owner);
+			BotDecisionLine line;
+			if (transition.Kind == BotQueueTransitionKind.Held)
+			{
+				// A hold is re-checked every visit: change-only, plus once per 300 ticks while it lasts.
+				var key = transition.Queue + "/" + transition.ItemId;
+				if (!heldByItem.TryGetValue(key, out var tracker))
+					heldByItem[key] = tracker = new BotDecisionReasonTracker("held");
+
+				line = tracker.Note(transition.Tick, ModuleId, seat, transition.Reason.ToString());
+				if (line == null)
+					return;
+			}
+			else
+			{
+				if (transition.Kind == BotQueueTransitionKind.Placed || transition.Kind == BotQueueTransitionKind.Removed
+					|| transition.Kind == BotQueueTransitionKind.Cancelled)
+					heldByItem.Remove(transition.Queue + "/" + transition.ItemId);
+
+				line = BotDecisionLine.Begin("decision", transition.Tick, ModuleId)
+					.Int("seat", seat)
+					.Str("topic", "queue")
+					.Str("reason", transition.Kind.ToString());
+				if (transition.Reason != BotQueueTransitionReason.None)
+					line.Str("why", transition.Reason.ToString());
+			}
+
+			hub.Decisions.Commit(line
+				.Str("item", transition.ItemId)
+				.Str("queue", transition.Queue)
+				.Str("category", transition.Category.ToString())
+				.Long("episode", transition.EpisodeId));
+		}
+	}
+}

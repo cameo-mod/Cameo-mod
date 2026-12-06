@@ -80,6 +80,7 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceEmpty(ProductionQueue queue, int refused, HashSet<string> queueRoles)
 		{
+			NotePick(queue, "empty", null, 0);
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -105,6 +106,7 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceNone(ProductionQueue queue, int refused, int held, ProducerServiceBatch batch)
 		{
+			NotePick(queue, "no_candidate", null, 0);
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -115,6 +117,7 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceRefuse(ProductionQueue queue, int refused, string why, string name, int held, int gateCost, int fullCost, ProducerServiceBatch batch)
 		{
+			NotePick(queue, "refused_" + why, name, fullCost);
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -124,6 +127,7 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceAccept(ProductionQueue queue, int refused, string name, int held, int gateCost, int fullCost, bool paygo, bool leaned, ProducerServiceBatch batch)
 		{
+			NotePick(queue, "queued", name, fullCost);
 			if (!Info.UnitPickTrace)
 				return;
 

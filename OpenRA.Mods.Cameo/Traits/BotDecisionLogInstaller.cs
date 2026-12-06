@@ -67,8 +67,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void ITick.Tick(Actor self) => sink?.Tick(self.World);
 
-		void IGameOver.GameOver(World world) => sink?.Finish(world.WorldTick, "game_over");
+		void IGameOver.GameOver(World world) => sink?.Finish(world.WorldTick, "game_over", t => sink.WriteSeats(world, t, "seat_final"));
 
-		void INotifyActorDisposing.Disposing(Actor self) => sink?.Finish(self.World.WorldTick, "disposed");
+		void INotifyActorDisposing.Disposing(Actor self) => sink?.Finish(self.World.WorldTick, "disposed", t => sink.WriteSeats(self.World, t, "seat_final"));
 	}
 }
