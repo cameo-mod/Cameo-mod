@@ -129,8 +129,25 @@ namespace OpenRA.Mods.Cameo.Test
 				"the threat test is fog-honest");
 
 			// Every claim path filters through AnchorBlockedForClaims, so the claimable count and the placement claim agree.
-			var paths = s.Split("i => AnchorBlockedForClaims(i, tick)").Length - 1; // the handoff commit 64d341a4c dropped the trailing comma of one path (it now ORs an extra clause); the path is still filtered
-			Assert.That(paths, Is.EqualTo(3));
+			// MASTER-RED-02 (Fable review b88ceff4, N1 and N2): the count alone would also accept a narrowed lambda, so every path is pinned by its exact text.
+			// Plain path: the block filter, directly followed by the committed filter (nothing can be added to the lambda without breaking this text).
+			const string PlainPath = "\t\t\t\ti => AnchorBlockedForClaims(i, tick),\n\t\t\t\ti => AnchorCommittedForClaims(i, tick),\n";
+
+			// The handoff path (64d341a4c) may only ADD blocks: the two extra clauses are ORed, then the committed filter follows.
+			const string HandoffPath = "\t\t\t\ti => AnchorBlockedForClaims(i, tick)\n"
+				+ "\t\t\t\t\t|| handoffFieldId >= 0 && ResourceFieldIdForAnchor(i) != handoffFieldId\n"
+				+ "\t\t\t\t\t|| yardRefineryHandoff.ReservedForOtherYard(ResourceFieldIdForAnchor(i), producerId),\n"
+				+ "\t\t\t\ti => AnchorCommittedForClaims(i, tick),\n";
+			const string AnyPath = "i => AnchorBlockedForClaims(i, tick)";
+
+			Assert.That(s.Split(AnyPath).Length - 1, Is.EqualTo(3), "three claim paths in the main planner file");
+			Assert.That(s.Split(PlainPath).Length - 1, Is.EqualTo(2), "two of them are the plain filter, unextended");
+			Assert.That(s.Split(HandoffPath).Length - 1, Is.EqualTo(1), "the third is the handoff path: the block filter ORed with the two handoff clauses, never narrowed");
+
+			// The fourth claim path lives in the RefinerySearch partial (8cf0c2213); it is the plain filter too.
+			var search = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.RefinerySearch.cs");
+			Assert.That(search.Split(AnyPath).Length - 1, Is.EqualTo(1), "one claim path in the RefinerySearch partial");
+			Assert.That(search.Split(PlainPath).Length - 1, Is.EqualTo(1), "and it is the plain filter, unextended");
 		}
 
 		[Test]
