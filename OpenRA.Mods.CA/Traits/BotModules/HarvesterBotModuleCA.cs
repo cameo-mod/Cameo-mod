@@ -404,6 +404,8 @@ namespace OpenRA.Mods.CA.Traits
 			var cap = HarvesterRefineryCap.Cap(perRefinery, standing);
 
 			// Every own actor with the Harvester trait counts, whatever its name, at its build cost.
+			// ActorsHavingTrait walks the Harvester trait list only (all players), not the world, and this runs once per ProduceHarvesters interval; no own-and-trait
+			// index exists (ActorIndex is name-keyed), so the read stays as it is (Haiku nit on 6ede287e, noted).
 			var live = 0;
 			var liveValue = 0;
 			foreach (var a in world.ActorsHavingTrait<Harvester>())
@@ -536,7 +538,9 @@ namespace OpenRA.Mods.CA.Traits
 					nextCost = nextInfo?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 				}
 
-				// HARV-CAP-01: with the row on, the cap by standing refineries is the one production gate (a value cap replaces the count limit, USER ruling 2026-11-08).
+				// HARV-CAP-01: with the row on, the cap by standing refineries is the one production gate. USER rule (2026-11-08, confirmed 2026-12-06): harvesters are
+				// limited by VALUE, never by count. So `limit` (BotLimits.HarvesterLimit, or the ScaleTargets "harvester" target when a provider answers) and MaxHarvesters
+				// do NOT gate here, exactly as under HarvesterValueLimit (HarvesterValueCap.MayProduce). They are still passed on for the decision log.
 				if (HarvRefineryCapOn)
 				{
 					if (!RefineryValueCapAdmits(numHarvesters, limit))
