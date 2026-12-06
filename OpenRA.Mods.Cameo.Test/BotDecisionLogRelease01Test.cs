@@ -1,0 +1,176 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License,
+ * either version 3 of the License, or (at your option) any later version.
+ * For more information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Traits;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// BDL-COMPLETE-01 commit 1: the Settings > Advanced checkbox starts a release-safe decision log (USER 12-04: in master and playtest
+	// builds, OFF by default, host-local opt-in). Source pins read the copies under source/.
+	[TestFixture]
+	public sealed class BotDecisionLogRelease01Test
+	{
+		sealed class FakeSource : IBotDecisionSource
+		{
+			public int States;
+			public int Switches;
+			public bool Throw;
+
+			public string ModuleId => "fake";
+
+			public void DescribeSwitches(IBotDecisionSink sink, int tick)
+			{
+				Switches++;
+				sink.Commit(BotDecisionLine.Begin("switch", tick, ModuleId).Str("name", "fake_row").Str("value", "on"));
+			}
+
+			public void DescribeState(IBotDecisionSink sink, int tick)
+			{
+				if (Throw)
+					throw new InvalidOperationException("boom");
+
+				States++;
+				sink.Commit(BotDecisionLine.Begin("state", tick, ModuleId).Int("n", States));
+			}
+		}
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		// The game registers the debug channel at start; the test host does not (the error record also writes a debug line).
+		[OneTimeSetUp]
+		public void DebugChannel() => Log.AddChannel("debug", null);
+
+		[Test]
+		public void OnlyTheHostOfALiveRegularGameWithTheBoxTickedLogs()
+		{
+			Assert.That(BotDecisionLogInstaller.ShouldStart(true, false, WorldType.Regular, false, false, true), Is.True);
+			Assert.That(BotDecisionLogInstaller.ShouldStart(false, false, WorldType.Regular, false, false, true), Is.False, "box not ticked (the default)");
+			Assert.That(BotDecisionLogInstaller.ShouldStart(true, true, WorldType.Regular, false, false, true), Is.False, "the DEV sink owns the log");
+			Assert.That(BotDecisionLogInstaller.ShouldStart(true, false, WorldType.Shellmap, false, false, true), Is.False, "shellmap");
+			Assert.That(BotDecisionLogInstaller.ShouldStart(true, false, WorldType.Regular, true, false, true), Is.False, "replay");
+			Assert.That(BotDecisionLogInstaller.ShouldStart(true, false, WorldType.Regular, false, true, true), Is.False, "loading a save");
+			Assert.That(BotDecisionLogInstaller.ShouldStart(true, false, WorldType.Regular, false, false, false), Is.False, "not the host");
+		}
+
+		[Test]
+		public void TheSettingIsOffByDefaultAndTheInstallerIsOnTheWorldActor()
+		{
+			Assert.That(new CameoDebugSettings().BotDecisionLog, Is.False);
+			Assert.That(Source("packaging/world.yaml"), Does.Contain("\tCameoLogHub:\n\t# BDL-COMPLETE-01: the bot decision log, started only by the host's Settings > Advanced checkbox (off by default).\n\tBotDecisionLogInstaller:\n"));
+		}
+
+		[Test]
+		public void TheInstallerNeedsNoLaunchArgument()
+		{
+			var installer = Source("mods/Cameo/Traits/BotDecisionLogInstaller.cs");
+			Assert.That(installer, Does.Contain("Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog ?? false"));
+			Assert.That(installer, Does.Contain("void INotifyCreated.Created(Actor self)"), "installed before any player actor exists, so no registration is lost");
+			Assert.That(installer, Does.Not.Contain("#if CAMEO_DEV_LOGGING"));
+		}
+
+		[Test]
+		public void HeaderSwitchesStatesAndEndReachTheWriterInOrder()
+		{
+			var batches = new List<string>();
+			var completed = 0;
+			var sink = new BotDecisionLogSink(b => { batches.Add(b); return true; }, () => completed++);
+			var source = new FakeSource();
+			sink.Register(source);
+
+			sink.Tick(1, t => sink.Commit(BotDecisionLine.Begin("header", t).Str("map_title", "m")));
+			sink.Tick(2, _ => Assert.Fail("header twice"));
+			sink.Tick(BotDecisionLogSchema.StatePeriodTicks, _ => { });
+			sink.Finish(400, "game_over");
+			sink.Finish(401, "disposed");
+
+			var text = string.Concat(batches);
+			var kinds = text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split("\"kind\":\"")[1].Split('"')[0]).ToArray();
+			Assert.That(kinds, Is.EqualTo(new[] { "header", "switch", "state", "state", "end" }));
+			Assert.That(source.Switches, Is.EqualTo(1));
+			Assert.That(completed, Is.EqualTo(1), "Finish is idempotent and closes the file once");
+			Assert.That(sink.Enabled, Is.False);
+			Assert.That(text, Does.Contain("\"reason\":\"game_over\""));
+		}
+
+		[Test]
+		public void ARefusedBatchLeavesAGapRecordAndAThrowingSourceAnErrorRecord()
+		{
+			var batches = new List<string>();
+			var accept = false;
+			var sink = new BotDecisionLogSink(b => { if (accept) batches.Add(b); return accept; }, () => { });
+			var source = new FakeSource();
+			sink.Register(source);
+			sink.Tick(1, _ => { });
+			accept = true;
+			source.Throw = true;
+			sink.Tick(BotDecisionLogSchema.StatePeriodTicks, _ => { });
+			sink.Tick(BotDecisionLogSchema.StatePeriodTicks * 2, _ => { });
+
+			var text = string.Concat(batches);
+			Assert.That(text, Does.Contain("\"kind\":\"gap\""));
+			Assert.That(text, Does.Contain("\"refused_batches\":1"));
+			Assert.That(text.Split("\"kind\":\"error\"").Length - 1, Is.EqualTo(1), "a throwing source is reported once and skipped");
+		}
+
+		[Test]
+		public void TheWriterAppendsOnItsOwnThreadAndNeverOverwrites()
+		{
+			var dir = Path.Combine(Path.GetTempPath(), "bdl-release-01-" + Guid.NewGuid().ToString("N"));
+			try
+			{
+				var writer = BotDecisionLogFileWriter.Create(dir, "a.jsonl");
+				Assert.That(writer.TryWrite("{\"kind\":\"header\"}\n"), Is.True);
+				Assert.That(writer.TryWrite("{\"kind\":\"end\"}\n"), Is.True);
+				writer.Complete();
+				Assert.That(writer.TryWrite("late\n"), Is.False);
+
+				var deadline = DateTime.UtcNow.AddSeconds(5);
+				string text = null;
+				while (DateTime.UtcNow < deadline)
+				{
+					try
+					{
+						using (var s = new FileStream(writer.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+						using (var r = new StreamReader(s))
+							text = r.ReadToEnd();
+						if (text.Contains("end"))
+							break;
+					}
+					catch (IOException)
+					{
+					}
+
+					Thread.Sleep(20);
+				}
+
+				Assert.That(text, Is.EqualTo("{\"kind\":\"header\"}\n{\"kind\":\"end\"}\n"));
+				Assert.Throws<IOException>(() => BotDecisionLogFileWriter.Create(dir, "a.jsonl"));
+			}
+			finally
+			{
+				Thread.Sleep(50);
+				try
+				{
+					Directory.Delete(dir, true);
+				}
+				catch (IOException)
+				{
+				}
+			}
+		}
+	}
+}

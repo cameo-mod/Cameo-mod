@@ -908,6 +908,8 @@ World:
 	Inherits: ^BaseWorld
 	Inherits@MapGenerators: ^MapGenerators
 	CameoLogHub:
+	# BDL-COMPLETE-01: the bot decision log, started only by the host's Settings > Advanced checkbox (off by default).
+	BotDecisionLogInstaller:
 	CryoFogLimiter:
 		Max: 24
 	CameoCareerFinalizer:
