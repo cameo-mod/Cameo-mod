@@ -114,7 +114,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 	}
 
-	public sealed class ModularBot : ITick, IBot, INotifyDamage, IBotOrderTracking, IBotSlotPhase, OpenRA.Mods.CA.IBotVisitClock
+	public sealed partial class ModularBot : ITick, IBot, INotifyDamage, IBotOrderTracking, IBotSlotPhase, OpenRA.Mods.CA.IBotVisitClock
 	{
 		public bool IsEnabled;
 
@@ -333,6 +333,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				scheduler = p.World.WorldActor.TraitOrDefault<BotRoundRobinScheduler>();
 				seat = scheduler?.Register(p, this, info.RoundRobin);
 			}
+
+			RegisterModuleLog(p);
 		}
 
 		void IBot.QueueOrder(Order order)
@@ -372,6 +374,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 
 			orders.AddLast(item);
+			if (moduleLogOn)
+				CountQueuedOrder(item.Issuer);
 			NotifyDisposition(false, item.Order, BotOrderOutcome.LocallyQueued);
 #if CAMEO_DEV_LOGGING
 			defendReactions?.Reaction(world.WorldTick, BotIssuer.TypeOf(item.Issuer));
@@ -744,8 +748,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			// modules here. Attention gating needs a clock/decision split first.
 			Sync.RunUnsynced(Game.Settings.Debug.SyncCheckBotModuleCode, world, () =>
 			{
-				foreach (var t in tickModules)
+				for (var m = 0; m < tickModules.Length; m++)
 				{
+					var t = tickModules[m];
 					if (!t.IsTraitEnabled())
 						continue;
 
@@ -762,13 +767,25 @@ namespace OpenRA.Mods.Cameo.Traits
 						var started = Stopwatch.GetTimestamp();
 						t.BotTick(this);
 						RecordModuleCall(t, Stopwatch.GetTimestamp() - started, gcStart);
+						if (moduleLogOn)
+							RecordModuleLog(m, Stopwatch.GetTimestamp() - started);
 						if (t is BotModules.ExpansionPlannerBotModule &&
 							world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight is { FlightEnabled: true } flight)
 							flight.FlightExpansionService(Array.IndexOf(world.Players, player), world.WorldTick);
 					}
 #else
 					for (var i = 0; i < calls; i++)
-						t.BotTick(this);
+					{
+						// BDL-ALL-01: the module's time is measured only while the decision log runs.
+						if (moduleLogOn)
+						{
+							var started = System.Diagnostics.Stopwatch.GetTimestamp();
+							t.BotTick(this);
+							RecordModuleLog(m, System.Diagnostics.Stopwatch.GetTimestamp() - started);
+						}
+						else
+							t.BotTick(this);
+					}
 #endif
 
 					issuer = null;

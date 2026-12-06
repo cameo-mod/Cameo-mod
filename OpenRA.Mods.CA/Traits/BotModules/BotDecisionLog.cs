@@ -42,6 +42,15 @@ namespace OpenRA.Mods.CA.Traits
 		void DescribeState(IBotDecisionSink sink, int tick);
 	}
 
+	/// <summary>
+	/// BDL-ALL-01: optional per-module state hook. A bot module (IBotTick) that implements it adds its own fields to the line the bot writes
+	/// for it every 300 ticks while the decision log runs. Observation only: read fields, never resolve a latch or change state.
+	/// </summary>
+	public interface IBotModuleStateLog
+	{
+		void DescribeModuleState(BotDecisionLine line);
+	}
+
 	/// <summary>The sink the simulation talks to. Callers check <see cref="Enabled"/> before building any line.</summary>
 	public interface IBotDecisionSink
 	{

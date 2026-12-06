@@ -76,39 +76,46 @@ namespace OpenRA.Mods.CA.Traits
 		// the DEV CSV trace only where it is compiled in.
 		void PickNone(ProductionQueue queue, int refused, int held, ProducerServiceBatch batch)
 		{
-			NotePick(queue, "no_candidate", null, 0);
+			NotePick(queue, "no_candidate", null, 0, refused, false);
 			PickTraceNone(queue, refused, held, batch);
 		}
 
 		void PickRefuse(ProductionQueue queue, int refused, string why, string name, int held, int gateCost, int fullCost, ProducerServiceBatch batch)
 		{
-			NotePick(queue, "refused_" + why, name, fullCost);
+			NotePick(queue, "refused_", name, fullCost, refused, true, why);
 			PickTraceRefuse(queue, refused, why, name, held, gateCost, fullCost, batch);
 		}
 
 		void PickAccept(ProductionQueue queue, int refused, string name, int held, int gateCost, int fullCost, bool paygo, bool leaned, ProducerServiceBatch batch)
 		{
-			NotePick(queue, "queued", name, fullCost);
+			NotePick(queue, "queued", name, fullCost, refused, true);
 			PickTraceAccept(queue, refused, name, held, gateCost, fullCost, paygo, leaned, batch);
 		}
 
 		void PickEmpty(ProductionQueue queue, int refused, HashSet<string> queueRoles)
 		{
-			NotePick(queue, "empty", null, 0);
+			NotePick(queue, "empty", null, 0, refused, false);
 			PickTraceEmpty(queue, refused, queueRoles);
 		}
 
-		/// <summary>One pick outcome for a queue: "queued", "refused_&lt;why&gt;", "no_candidate" or "empty".</summary>
-		void NotePick(ProductionQueue queue, string reason, string unit, int cost)
+		/// <summary>
+		/// One pick outcome for a queue: "queued", "refused_&lt;why&gt;", "no_candidate" or "empty". BDL-ALL-01: a pick of a unit (queued or
+		/// refused) is written every time; "no_candidate" and "empty" (no unit was picked) stay change-only. The refusal reason is joined
+		/// here, after the log check, so a normal game with the log off builds no string (Fable R_BDL_SINK_02 note).
+		/// </summary>
+		void NotePick(ProductionQueue queue, string reason, string unit, int cost, int refused, bool everyPick, string why = null)
 		{
 			if (!DecisionLogOn || queue == null)
 				return;
+
+			if (why != null)
+				reason += why;
 
 			var type = queue.Info.Type;
 			if (!pickByQueue.TryGetValue(type, out var tracker))
 				pickByQueue[type] = tracker = new BotDecisionReasonTracker("pick");
 
-			var line = tracker.Note(world.WorldTick, ModuleId, DecisionSeat, reason);
+			var line = tracker.Note(world.WorldTick, ModuleId, DecisionSeat, reason, everyPick);
 			if (line == null)
 				return;
 
@@ -116,6 +123,7 @@ namespace OpenRA.Mods.CA.Traits
 				.Str("queue", type)
 				.Str("unit", unit)
 				.Int("cost", cost)
+				.Int("refused_before", refused)
 				.Int("bank", DecisionBank));
 		}
 

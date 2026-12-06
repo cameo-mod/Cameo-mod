@@ -107,9 +107,12 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// Every timer sits inside the DEV block: the release loop is the plain call.
 			var dev = bot.IndexOf("#if CAMEO_DEV_LOGGING\n\t\t\t\t\tfor (var i = 0; i < calls; i++)", StringComparison.Ordinal);
-			var plain = bot.IndexOf("#else\n\t\t\t\t\tfor (var i = 0; i < calls; i++)\n\t\t\t\t\t\tt.BotTick(this);\n#endif", StringComparison.Ordinal);
+			// BDL-ALL-02: a release build times a module only while the opt-in decision log runs; with the log off it is the plain call.
+			var plain = bot.IndexOf("#else\n\t\t\t\t\tfor (var i = 0; i < calls; i++)\n\t\t\t\t\t{\n\t\t\t\t\t\t// BDL-ALL-01: the module's time is measured only while the decision log runs.\n"
+				+ "\t\t\t\t\t\tif (moduleLogOn)\n", StringComparison.Ordinal);
 			Assert.That(dev, Is.GreaterThan(0));
-			Assert.That(plain, Is.GreaterThan(dev), "release = t.BotTick(this) only");
+			Assert.That(plain, Is.GreaterThan(dev), "release = timed only with the decision log on");
+			Assert.That(bot[plain..], Does.Contain("\t\t\t\t\t\telse\n\t\t\t\t\t\t\tt.BotTick(this);\n\t\t\t\t\t}\n#endif"), "log off = t.BotTick(this) only");
 		}
 	}
 }
