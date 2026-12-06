@@ -148,6 +148,12 @@ namespace OpenRA.Mods.CA.Traits
 			revision = 0;
 			return LeaseOf(actor) is BotLease held && held.Owner == owner;
 		}
+
+		/// <summary>
+		/// UBA-LEASE-MIGRATE (row lease_mission_callers): true when the migrated callers should use the exact verbs (<see cref="BotMissionLease"/>): BeginMission on a mission replacement, TryRenewExpected on a plain renewal.
+		/// False (the default, and every implementer without the row) = the callers use TryClaim exactly as before.
+		/// </summary>
+		bool MissionCallers => false;
 	}
 
 	/// <summary>

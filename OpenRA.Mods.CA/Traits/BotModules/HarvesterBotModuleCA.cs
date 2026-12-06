@@ -793,7 +793,8 @@ namespace OpenRA.Mods.CA.Traits
 					if (!RouteIsSafe(actor, mobile, cells[0], indiceLookup))
 						continue;
 
-					if (!BotUnitLeases.TryClaim(leases, actor, owner, BotLeasePurpose.Harvest, Info.LogisticsReassignCooldownTicks))
+					// UBA-LEASE-MIGRATE (row lease_mission_callers): a re-route to another field is a new mission under the Harvest lease the unit may already hold.
+					if (!BotMissionLease.Begin(leases, actor, owner, BotLeasePurpose.Harvest, Info.LogisticsReassignCooldownTicks))
 						continue;
 
 					bot.QueueOrder(new Order("Harvest", actor, Target.FromCell(world, cells[0]), false));

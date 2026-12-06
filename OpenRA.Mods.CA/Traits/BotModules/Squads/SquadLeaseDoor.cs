@@ -30,6 +30,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		readonly HashSet<TKey> refused = new();
 		readonly Func<TKey, bool> claim;
 		readonly Action<TKey> release;
+		readonly Action<TKey> began;
 
 		// Exits held by an open move, in the order they happened (a release order that follows the writes, not a hash order).
 		readonly List<TKey> moveExits = new();
@@ -39,11 +40,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <param name="claimed">The manager's set of units it holds a squad lease on. Shared: the heartbeat and the older release sites write it too.</param>
 		/// <param name="claim">Claims or renews the squad lease. False = another owner holds the unit, or it is gone.</param>
 		/// <param name="release">Ends the squad lease.</param>
-		public SquadLeaseDoor(HashSet<TKey> claimed, Func<TKey, bool> claim, Action<TKey> release)
+		/// <param name="began">UBA-LEASE-MIGRATE: a unit moved to another squad inside one move and kept its lease; this is a new mission under it (null = nothing is called, as before).</param>
+		public SquadLeaseDoor(HashSet<TKey> claimed, Func<TKey, bool> claim, Action<TKey> release, Action<TKey> began = null)
 		{
 			this.claimed = claimed;
 			this.claim = claim;
 			this.release = release;
+			this.began = began;
 		}
 
 		/// <summary>Units claimed when they entered a squad.</summary>
@@ -110,6 +113,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (moveHeld.Remove(key) && claimed.Contains(key))
 			{
 				Moves++;
+				began?.Invoke(key);
 				return;
 			}
 
@@ -181,16 +185,18 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		readonly Func<TRegistry> resolve;
 		readonly Func<TRegistry, TKey, bool> claim;
 		readonly Action<TRegistry, TKey> release;
+		readonly Action<TRegistry, TKey> begin;
 
 		// The registry of the Entered/Left call that is running, so one list write resolves it once. Null between calls.
 		TRegistry current;
 
-		public SquadLeaseAdapter(HashSet<TKey> claimed, Func<TRegistry> resolve, Func<TRegistry, TKey, bool> claim, Action<TRegistry, TKey> release)
+		public SquadLeaseAdapter(HashSet<TKey> claimed, Func<TRegistry> resolve, Func<TRegistry, TKey, bool> claim, Action<TRegistry, TKey> release, Action<TRegistry, TKey> begin = null)
 		{
 			this.resolve = resolve;
 			this.claim = claim;
 			this.release = release;
-			Door = new SquadLeaseDoor<TKey>(claimed, Claim, Release);
+			this.begin = begin;
+			Door = new SquadLeaseDoor<TKey>(claimed, Claim, Release, begin == null ? null : Begin);
 		}
 
 		/// <summary>For the membership book: the unit entered its first squad. No effect while the door is closed.</summary>
@@ -235,6 +241,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			var registry = current ?? resolve();
 			return registry != null && claim(registry, key);
+		}
+
+		// A unit that moved between squads inside one move (UBA-LEASE-MIGRATE): runs inside Entered, so the registry of that call is used.
+		void Begin(TKey key)
+		{
+			var registry = current ?? resolve();
+			if (registry != null)
+				begin(registry, key);
 		}
 
 		// Also reached with no call running (a move ended with a unit still out): the registry is resolved here, then.

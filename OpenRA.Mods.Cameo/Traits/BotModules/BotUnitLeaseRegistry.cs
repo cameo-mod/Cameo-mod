@@ -573,6 +573,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Off = nothing is captured or refused: identical to before.")]
 		public readonly bool StaleOrderGuard = false;
 
+		[Desc("UBA-LEASE-MIGRATE slice 1 (row lease_mission_callers): the migrated callers (MCV retarget, harvester reassign, squad move between squads) call BeginMission on a mission replacement and",
+			"TryRenewExpected on a plain renewal. Off = they call TryClaim exactly as before. Meant to run with StaleOrderGuard: without it the revision is bumped but nothing reads it.")]
+		public readonly bool MissionCallers = false;
+
 		[Desc("UBA-CORE-02 (row lease_lifecycle): the lease lifecycle. On: a dead or captured unit's lease is hidden at once and dropped on the next visit, a unit that changed owner (even if it came back) never",
 			"gets its old lease or token back (Actor.Generation stamp), a unit inside a transport or garrison keeps its lease, and the registry saves its token counter and leases (restored: RestoredPurposes only).",
 			"Off = identical to before: no liveness hook, no per-visit sweep, no save data.")]
@@ -608,6 +612,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool pruneSeeded;
 		AblationLatch ablateTokens;
 		AblationLatch ablateStale;
+		AblationLatch ablateMissionCallers;
+		bool missionReady;
+		bool missionOn;
 		bool staleReady;
 		bool staleOn;
 		AblationLatch ablateLifecycle;
@@ -683,6 +690,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				return staleOn;
+			}
+		}
+
+		/// <summary>
+		/// UBA-LEASE-MIGRATE slice 1 (row lease_mission_callers, switch `MissionCallers`): the migrated callers use the exact verbs. Read once, at first use. Off = TryClaim as before.
+		/// </summary>
+		bool IBotUnitLeases.MissionCallers
+		{
+			get
+			{
+				if (!missionReady)
+				{
+					missionOn = Info.MissionCallers && !ablateMissionCallers.Off(player, AblationIds.LeaseMissionCallers);
+					missionReady = true;
+				}
+
+				return missionOn;
 			}
 		}
 

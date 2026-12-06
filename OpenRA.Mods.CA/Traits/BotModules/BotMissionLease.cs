@@ -1,0 +1,55 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License,
+ * either version 3 of the License, or (at your option) any later version.
+ * For more information, see COPYING.
+ */
+#endregion
+
+namespace OpenRA.Mods.CA.Traits
+{
+	/// <summary>
+	/// UBA-LEASE-MIGRATE slice 1 (row lease_mission_callers): the two callers of the exact lease verbs, so a migrated module says what it means.
+	/// Retain (no registry call) and acquire/transfer (a fresh token) are not here: a module that only keeps its lease running calls nothing, and a unit
+	/// that is free or held for another purpose is claimed with TryClaim as before.
+	/// With the row off (<see cref="IBotUnitLeases.MissionCallers"/> false) both calls ARE the old TryClaim, so nothing changes.
+	/// </summary>
+	public static class BotMissionLease
+	{
+		/// <summary>
+		/// A NEW MISSION for a unit the owner already holds for this purpose (an MCV sent to another site, a harvester sent to another field, a unit that
+		/// moved to another squad): the token stays, the revision goes up, so an order queued for the old mission is refused at the gate. A unit the owner does not
+		/// hold yet is claimed as before (a fresh lease starts at revision 0, and nothing was stamped for it). A refused claim is false, as TryClaim.
+		/// </summary>
+		public static bool Begin(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose, int durationTicks)
+		{
+			if (leases == null)
+				return true;
+
+			if (leases.MissionCallers && Held(leases, actor, owner, purpose) is BotLease held && leases.BeginMission(actor, owner, held.Token, durationTicks, out _))
+				return true;
+
+			return leases.TryClaim(actor, owner, purpose, durationTicks);
+		}
+
+		/// <summary>
+		/// A PLAIN RENEWAL (heartbeat) of the lease the owner holds: the token and the revision stay, queued orders stay valid, and a unit that is out of the world
+		/// (cargo) keeps its lease. When the exact renewal is refused, or the unit is not held yet, it falls back to TryClaim, so the result is never worse than before.
+		/// </summary>
+		public static bool Renew(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose, int durationTicks)
+		{
+			if (leases == null)
+				return true;
+
+			if (leases.MissionCallers && Held(leases, actor, owner, purpose) is BotLease held && leases.TryRenewExpected(actor, owner, held.Token, purpose, durationTicks))
+				return true;
+
+			return leases.TryClaim(actor, owner, purpose, durationTicks);
+		}
+
+		static BotLease? Held(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose) =>
+			leases.LeaseOf(actor) is BotLease l && l.Owner == owner && l.Purpose == purpose && l.Token != 0 ? l : null;
+	}
+}

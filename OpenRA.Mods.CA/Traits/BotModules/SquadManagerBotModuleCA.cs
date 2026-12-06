@@ -1173,7 +1173,7 @@ namespace OpenRA.Mods.CA.Traits
 			// UBA-SQUAD-01 S3: off = the book has no listener, so not one call is added to a list write.
 			if (info.SquadLeaseMembership)
 			{
-				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease);
+				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin);
 				squadLeaseDoor = squadLeaseAdapter.Door;
 				Members.Entered = squadLeaseAdapter.Entered;
 				Members.Left = squadLeaseAdapter.Left;
@@ -3022,6 +3022,9 @@ namespace OpenRA.Mods.CA.Traits
 		bool SquadDoorClaim(IBotUnitLeases leases, Actor actor) => leases.TryClaim(actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
 		static void SquadDoorRelease(IBotUnitLeases leases, Actor actor) => leases.Release(actor, LeaseOwner);
 
+		// UBA-LEASE-MIGRATE (row lease_mission_callers): a unit that moved to another squad inside one move keeps its lease and token; it is a new mission, so the revision goes up.
+		void SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
+
 		void ReconcileSquadLeases()
 		{
 			// Lease callbacks may re-enter reconciliation. Preserve the old nested-call
@@ -3086,7 +3089,7 @@ namespace OpenRA.Mods.CA.Traits
 					if (a == null)
 						continue;
 
-					if (BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks()))
+					if (BotMissionLease.Renew(leases, a, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks()))
 					{
 						door?.HeartbeatClaimed(a);
 						held.Add(a);
