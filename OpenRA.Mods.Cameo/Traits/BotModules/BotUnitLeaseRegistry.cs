@@ -81,7 +81,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			token = renewal ? l.Token : NextToken();
 			var expires = durationTicks > 0 ? now + durationTicks : int.MaxValue;
-			leases[key] = new BotLease(owner, purpose, renewal ? l.AcquiredTick : now, expires, token);
+			leases[key] = new BotLease(owner, purpose, renewal ? l.AcquiredTick : now, expires, token, renewal ? l.Revision : 0);
 
 			// STORE FIRST, then notify (Sol #2): a handler that reenters the table sees the successor and its changes are not overwritten.
 			if (known && !held)
@@ -241,6 +241,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return BotIssuer.TypeOf(l.Owner) == BotIssuer.TypeOf(owner) && l.Token == token;
 		}
 
+		/// <summary>
+		/// UBA-CORE-02-STALE RENEW-EXACT: the expiry of the lease `owner` holds for `purpose` under `expectedToken` moves; token, revision and acquired
+		/// tick stay. Refused (nothing changes) when the key is free or expired, held by another owner or for another purpose, or the token is not the
+		/// current one (0 never matches). Unlike <see cref="TryClaim(TKey,string,BotLeasePurpose,int,int,out long)"/> it never creates a lease.
+		/// </summary>
+		public bool TryRenewExpected(TKey key, string owner, long expectedToken, BotLeasePurpose purpose, int now, int durationTicks)
+		{
+			if (expectedToken == 0 || !leases.TryGetValue(key, out var l) || !Active(l, now) || l.Owner != owner || l.Purpose != purpose || l.Token != expectedToken)
+				return false;
+
+			leases[key] = l with { ExpiresTick = durationTicks > 0 ? now + durationTicks : int.MaxValue };
+			return true;
+		}
+
+		/// <summary>
+		/// UBA-CORE-02-STALE NEW MISSION: the same lease (same token, same purpose, same acquired tick) gets revision + 1 and a new expiry, so orders queued
+		/// under the old revision can be told apart from the new mission. Refused when the key is free or expired, held by another owner, or the token is
+		/// not the current one (0 never matches). The revision cannot overflow in play; at int.MaxValue it is refused rather than wrapped.
+		/// </summary>
+		public bool BeginMission(TKey key, string owner, long expectedToken, int now, int durationTicks, out int revision)
+		{
+			revision = 0;
+			if (expectedToken == 0 || !leases.TryGetValue(key, out var l) || !Active(l, now) || l.Owner != owner || l.Token != expectedToken || l.Revision == int.MaxValue)
+				return false;
+
+			revision = l.Revision + 1;
+			leases[key] = l with { Revision = revision, ExpiresTick = durationTicks > 0 ? now + durationTicks : int.MaxValue };
+			return true;
+		}
+
 		public bool IsClaimedByOther(TKey key, string owner, int now) =>
 			leases.TryGetValue(key, out var l) && Active(l, now) && l.Owner != owner;
 
@@ -293,6 +323,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"lease. Off = generations are still counted but nothing is refused: identical to before.")]
 		public readonly bool LeaseGenerationTokens = false;
 
+		[Desc("UBA-CORE-02-STALE (row stale_order_guard): a queued order carries the token and revision of the issuer's own lease on each unit and the order gate",
+			"refuses it when that lease was replaced (a new lease, a transfer, or BeginMission) between queueing and dispatch. A plain renewal keeps it valid.",
+			"Off = nothing is captured or refused: identical to before.")]
+		public readonly bool StaleOrderGuard = false;
+
 		[Desc("Modules whose orders from an attack response (an emergency) take a claimed unit over instead of being",
 			"refused; the old holder is told (IBotUnitLeaseLost).")]
 		public readonly HashSet<string> EmergencyModules = ["SquadManagerBotModuleCA"];
@@ -314,6 +349,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		BotPeriod prune; // STAGGER-06 D006: call-counted F1 K=PruneIntervalTicks (frozen across a disabled gap)
 		bool pruneSeeded;
 		AblationLatch ablateTokens;
+		AblationLatch ablateStale;
+		bool staleReady;
+		bool staleOn;
 		(int, int, int, int, int) lastSummary;
 
 		// Telemetry: Denied counts the claims the contract refused because another module held the unit — each one
@@ -333,6 +371,64 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		bool IsGone(Actor a) => a.IsDead || !a.IsInWorld || a.Owner != player;
+
+		/// <summary>
+		/// UBA-CORE-02-STALE (row stale_order_guard, switch `StaleOrderGuard`): queued orders carry the (token, revision) of the issuer's own lease and the order
+		/// gate refuses one whose lease moved on. Read once, at first use (the lobby option cannot change in a game). Off = no stamp is captured, nothing is refused.
+		/// </summary>
+		public bool StaleOrderGuardOn
+		{
+			get
+			{
+				if (!staleReady)
+				{
+					staleOn = Info.StaleOrderGuard && !ablateStale.Off(player, AblationIds.StaleOrderGuard);
+					staleReady = true;
+				}
+
+				return staleOn;
+			}
+		}
+
+		/// <summary>Cargo, garrisons and other out-of-world units keep their lease: only a dead unit or one that changed owner ends it (UA-11).</summary>
+		bool RenewGone(Actor a) => a.IsDead || a.Owner != player;
+
+		/// <summary>UBA-CORE-02-STALE: renewals that were refused because the lease was not the one the caller meant (counted so the migration can see them).</summary>
+		public int RenewRefused { get; private set; }
+
+		/// <summary>UBA-CORE-02-STALE: new missions begun under an existing lease.</summary>
+		public int Missions { get; private set; }
+
+		bool IBotUnitLeases.TryRenewExpected(Actor actor, string owner, long expectedToken, BotLeasePurpose purpose, int durationTicks)
+		{
+			if (actor == null || RenewGone(actor))
+				return false;
+
+			if (table.TryRenewExpected(actor, owner, expectedToken, purpose, world.WorldTick, durationTicks))
+			{
+				Claims++;
+				return true;
+			}
+
+			RenewRefused++;
+			return false;
+		}
+
+		bool IBotUnitLeases.BeginMission(Actor actor, string owner, long expectedToken, int durationTicks, out int revision)
+		{
+			revision = 0;
+			if (actor == null || RenewGone(actor))
+				return false;
+
+			if (!table.BeginMission(actor, owner, expectedToken, world.WorldTick, durationTicks, out revision))
+			{
+				RenewRefused++;
+				return false;
+			}
+
+			Missions++;
+			return true;
+		}
 
 		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks) =>
 			((IBotUnitLeases)this).TryClaim(actor, owner, purpose, durationTicks, out _);

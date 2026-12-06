@@ -29,6 +29,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>An emergency order from a listed module: it takes the claim over and the old holder is told.</summary>
 		Preempt,
+
+		/// <summary>
+		/// UBA-CORE-02-STALE: the issuer still holds the unit, but under another lease (token) or mission (revision) than when the order was queued. The order is dropped.
+		/// Never returned by <see cref="BotOrderGate{TKey}.Decide"/>: it comes from <see cref="BotOrderStale"/>.
+		/// </summary>
+		Stale,
 	}
 
 	/// <summary>
@@ -140,6 +146,45 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
+	/// <summary>The lease an order was queued under: its token and mission revision (UBA-CORE-02-STALE).</summary>
+	public readonly record struct BotLeaseStamp(long Token, int Revision);
+
+	/// <summary>
+	/// UBA-CORE-02-STALE: the stamps a queued order carries, one per unit whose lease the ISSUER held when the order was queued. World-free. Built only when the
+	/// stale-order row is on, and only for units the issuer holds, so the common order allocates nothing.
+	/// </summary>
+	public sealed class BotOrderStamps<TKey>
+	{
+		readonly Dictionary<TKey, BotLeaseStamp> stamps = new();
+
+		public int Count => stamps.Count;
+
+		public void Add(TKey unit, BotLeaseStamp stamp) => stamps[unit] = stamp;
+
+		public bool TryGet(TKey unit, out BotLeaseStamp stamp) => stamps.TryGetValue(unit, out stamp);
+	}
+
+	/// <summary>
+	/// UBA-CORE-02-STALE: the pure rules. An order is stamped only with a lease the issuer's module TYPE holds (instances of one module are one
+	/// subsystem, as in the gate). It is stale at dispatch only when the unit's lease is again held by that module type but is another lease (token) or
+	/// another mission (revision). A free unit (released, expired) and a unit held by a different module are NOT judged here: the first keeps passing
+	/// (a module may release right after queueing its last order), the second is the ordinary gate's verdict. A plain renewal moves neither number.
+	/// </summary>
+	public static class BotOrderStale
+	{
+		/// <summary>True when the issuer holds this lease and the order should carry its stamp.</summary>
+		public static bool Captures(string issuer, BotLease? lease) =>
+			issuer != null && lease is BotLease l && l.Token != 0 && BotIssuer.TypeOf(l.Owner) == BotIssuer.TypeOf(issuer);
+
+		public static BotLeaseStamp Stamp(BotLease lease) => new(lease.Token, lease.Revision);
+
+		/// <summary>True when the order queued under `captured` must be refused now that the unit's lease is `now`.</summary>
+		public static bool IsStale(string issuer, BotLease? now, BotLeaseStamp captured) =>
+			captured.Token != 0 && issuer != null && now is BotLease l &&
+			BotIssuer.TypeOf(l.Owner) == BotIssuer.TypeOf(issuer) &&
+			(l.Token != captured.Token || l.Revision != captured.Revision);
+	}
+
 	/// <summary>How one queued order left the gate (UBA-CORE-01b).</summary>
 	public enum BotDispatchResult
 	{
@@ -202,8 +247,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			dispatch(plan);
 
 			// Notifications (lease-ended events, LeaseLost callbacks) run only now: a handler can no longer change a lease the order relies on.
-			afterDispatch(plan);
-			record(plan);
+			// UBA-CORE-02-STALE (P1): the order is already out, so its receipt is recorded exactly once even when a notification throws. The exception still
+			// reaches the caller (nothing is swallowed), but the order is never dispatched again and never recorded twice.
+			try
+			{
+				afterDispatch(plan);
+			}
+			finally
+			{
+				record(plan);
+			}
+
 			return BotDispatchResult.Issued;
 		}
 	}
