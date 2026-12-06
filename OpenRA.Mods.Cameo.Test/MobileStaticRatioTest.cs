@@ -233,7 +233,7 @@ namespace OpenRA.Mods.Cameo.Test
 		static string RatioRegion(string builder)
 		{
 			var a = builder.IndexOf("// RATIO-2X-01 (ARMY_FIRST_02_DESIGN_04/05) ---", StringComparison.Ordinal);
-			var b = builder.IndexOf("ActorInfo ChooseBuildingToBuild(ProductionQueue queue)", StringComparison.Ordinal);
+			var b = builder.IndexOf("ActorInfo ChooseBuildingToBuildCore(ProductionQueue queue)", StringComparison.Ordinal);
 			Assert.That(a, Is.GreaterThanOrEqualTo(0), "the ratio helper region exists");
 			Assert.That(b, Is.GreaterThan(a));
 			return builder.Substring(a, b - a);

@@ -83,7 +83,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheRungSitsAfterTheLowPowerRungAboveTheOpeningUsesThePowerResolvedCandidatesAndSkipsTheDefenceQueue()
 		{
 			var src = Queue();
-			var from = src.IndexOf("ActorInfo ChooseBuildingToBuild(ProductionQueue queue)", StringComparison.Ordinal);
+			var from = src.IndexOf("ActorInfo ChooseBuildingToBuildCore(ProductionQueue queue)", StringComparison.Ordinal);
 			var lowPower = src.IndexOf("Priority override (low power)", from, StringComparison.Ordinal);
 			var rung = src.IndexOf("if (SustainedActive)", from, StringComparison.Ordinal);
 			var opening = src.IndexOf("if (openingBarracksPolicyActive && !baseBuilder.HasBuiltOrQueuedBarracks())", from, StringComparison.Ordinal);
