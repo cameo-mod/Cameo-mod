@@ -27,9 +27,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The pure rule, free of world state so it can be tested: seen now, or remembered.</summary>
 		public static bool Admits(bool seenNow, bool remembered) => seenNow || remembered;
 
-		/// <summary>The player's frozen memory of the actor (last sighting). Null layer = no fog provider = no memory.</summary>
+		/// <summary>The player's frozen memory of the actor (last sighting). Null layer = no fog provider = no memory.
+		/// ENGINEER-CAPTURE-01 F-8: FrozenUnderFog creates a frozen record for every viewer when the actor is created, filled (Owner set) only when the viewer sees it
+		/// (FrozenActor.RefreshState) and emptied again when the actor is disposed (Invalidate), so only a valid record is a memory; a record that exists but was never
+		/// filled is not (it admitted every enemy building on the map). Same test as RememberedAlive.</summary>
 		public static bool Remembered(OpenRA.Player player, Actor actor) =>
-			player.FrozenActorLayer != null && player.FrozenActorLayer.FromID(actor.ActorID) != null;
+			player.FrozenActorLayer?.FromID(actor.ActorID) is { IsValid: true };
 
 		/// <summary>FOG-REMEMBER-01: the owner a remembered actor is judged by, its last sighting in the frozen layer. Null = no record (fail closed).</summary>
 		public static OpenRA.Player RememberedOwner(OpenRA.Player player, Actor actor) =>
