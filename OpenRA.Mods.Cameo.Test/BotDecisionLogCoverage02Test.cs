@@ -91,10 +91,9 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(u, Does.Contain("NoteProductionGate(\"" + reason + "\""), reason);
 			Assert.That(u, Does.Contain("NoteProductionGate(\"cash_floor\", BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean));"));
 
-			var p = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.PickTrace.cs");
-			foreach (var call in new[] { "NotePick(queue, \"empty\", null, 0);", "NotePick(queue, \"no_candidate\", null, 0);",
-				"NotePick(queue, \"refused_\" + why, name, fullCost);", "NotePick(queue, \"queued\", name, fullCost);" })
-				Assert.That(p, Does.Contain(call + "\n\t\t\tif (!Info.UnitPickTrace)"), call + " runs whatever the CSV trace flag");
+			// Fable F1: the pick records live in plain wrappers (PickNone/PickRefuse/PickAccept/PickEmpty), never in the DEV-only PickTrace* methods.
+			Assert.That(Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.PickTrace.cs"), Does.Not.Contain("NotePick("));
+			Assert.That(u, Does.Not.Contain("\tPickTraceNone(").And.Not.Contain("\tPickTraceRefuse(").And.Not.Contain("\tPickTraceAccept(").And.Not.Contain("\tPickTraceEmpty("));
 		}
 
 		[Test]
