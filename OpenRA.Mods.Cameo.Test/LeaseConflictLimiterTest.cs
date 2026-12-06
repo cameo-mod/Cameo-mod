@@ -96,7 +96,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ReconcileDropsTalliesWhoseLeaseSerialIsGoneOrChangedOnlyOnItsPeriod()
 		{
 			var limiter = new LeaseConflictLimiter<FakeUnit>();
-			var dead = new FakeUnit();
+			var dead = new FakeUnit { Dead = true };
 			var live = new FakeUnit();
 			limiter.TryRecord(1, 1, dead, 5, "Engineer", BotOrderVerdict.Refuse, out _);
 			limiter.TryRecord(2, 2, live, 9, "Engineer", BotOrderVerdict.Refuse, out _);

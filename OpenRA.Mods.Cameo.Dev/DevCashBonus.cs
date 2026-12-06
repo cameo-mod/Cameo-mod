@@ -35,7 +35,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		public const int MaxPercent = 100;
 
 		readonly Actor self;
+#if CAMEO_DEV_LOGGING
 		int percent;
+#endif
 
 		public DevCashBonus(Actor self)
 		{
