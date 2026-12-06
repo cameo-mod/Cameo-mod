@@ -640,6 +640,7 @@ naxis_naxibunker:
 			naxis_mortarbunkeraddon: Mortar Turret
 
 naxis_machinegunbunkeraddon:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Valued:
 		Cost: 300
@@ -658,6 +659,7 @@ naxis_machinegunbunkeraddon:
 		Image: naxis_naxibunker
 
 naxis_mortarbunkeraddon:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Valued:
 		Cost: 500
@@ -676,6 +678,7 @@ naxis_mortarbunkeraddon:
 		Image: naxis_naxibunker
 
 naxis_miniflakbunkeraddon:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Valued:
 		Cost: 500

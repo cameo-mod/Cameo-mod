@@ -139,6 +139,7 @@ wc2_humans_townhall:
 		IntoActor: wc2_humans_mobileconstructionvehiclehuman
 
 wc2_humans_keep:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Keep
@@ -153,6 +154,7 @@ wc2_humans_keep:
 		Type: wc2_humans_townhall
 
 wc2_humans_castle:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Castle
@@ -590,6 +592,7 @@ wc2_humans_gryphonaviary:
 		VoiceSet: wc2gryphonaviaryvoice
 
 wc2_humans_guardtower_plug:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Upgraded Cannon Tower
@@ -605,6 +608,7 @@ wc2_humans_guardtower_plug:
 		Image: wc2_humans_cannontower
 
 wc2_humans_cannontower_plug:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Upgraded Guard Tower

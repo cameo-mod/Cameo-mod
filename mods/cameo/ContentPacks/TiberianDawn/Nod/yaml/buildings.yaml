@@ -326,6 +326,7 @@ td_nod_templeofnod:
 			td_nod_templeofnod: !build-incomplete && !nuke
 
 td_nod_nuclearmissilesilo:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Nuclear Missile Silo

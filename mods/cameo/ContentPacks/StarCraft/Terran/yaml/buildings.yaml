@@ -154,6 +154,7 @@ terran_supplydepot:
 		Upgrades: terran_upgrade_upgradesupplydepotlevel1, terran_upgrade_upgradesupplydepotlevel2
 
 terran_expandedstorage:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Expanded Storage
@@ -231,6 +232,7 @@ terran_refinery:
 		Upgrades: terran_vespenegascollector
 
 terran_vespenegascollector:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Vespene Gas Collector

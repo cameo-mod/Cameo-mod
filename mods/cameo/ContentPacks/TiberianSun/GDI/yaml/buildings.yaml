@@ -181,6 +181,7 @@ ts_gdi_powerplant:
 		PlayerPalette: playerra2
 
 ts_gdi_powerturbine:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Power Turbine
@@ -583,6 +584,7 @@ ts_gdi_silo:
 		Image: gdi_tsgtsilo
 
 ts_gdi_ioncannonuplink:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Valued:
 		Cost: 1500
@@ -604,6 +606,7 @@ ts_gdi_ioncannonuplink:
 		PlayerPalette: playerra2
 
 ts_gdi_droppoduplink:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Valued:
 		Cost: 1000

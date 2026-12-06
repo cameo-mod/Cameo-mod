@@ -45,6 +45,7 @@ cabal_silo:
 		Image: cabal_tsgtsilo
 
 cabal_missilesilo:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: CABAL Missile Silo

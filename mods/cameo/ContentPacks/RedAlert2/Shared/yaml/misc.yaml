@@ -61,6 +61,7 @@ Player:
 RA2Flameguy:
 	Inherits@1: ^ExistsInWorld
 	Inherits@2: ^SpriteActor
+	Inherits@LockOn: ^LockOn
 	Mobile:
 		Speed: 71
 		Locomotor: foot
@@ -4483,6 +4484,7 @@ yrspyp.husk:
 RA2TXGASG:
 	Inherits@1: ^ExistsInWorld
 	Inherits@2: ^SpriteActor
+	Inherits@LockOn: ^LockOn
 	-UpdatesPlayerStatistics:
 	RenderSprites:
 		Palette: ra2effect

@@ -297,6 +297,7 @@ td_gdi_advancedcommunicationscenter:
 			td_gdi_advancedcommunicationscenter: !build-incomplete && !ionc
 
 td_gdi_ioncannonuplink:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Ion Cannon Uplink

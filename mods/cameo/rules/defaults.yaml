@@ -3960,6 +3960,8 @@
 	UpdatesUnitsProduced:
 	Inherits@1: ^ExistsInWorld
 	Inherits@2: ^SpriteActor
+	# SPY-LOCKON-02: every building is lockable (spy-plane lock-on debuff). ^LockOn is the same template ^BasicDefense and ^GarrisonableBuilding already take.
+	Inherits@LockOn: ^LockOn
 	Inherits@bounty: ^GlobalBounty
 	Inherits@shape: ^1x1Shape
 	Inherits@selection: ^SelectableBuilding

@@ -160,6 +160,7 @@ zerg_hatchery:
 		PlayerPalette: player_rgba
 
 zerg_lair:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Lair
@@ -176,6 +177,7 @@ zerg_lair:
 		Image: zerg_lair
 
 zerg_hive:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Hive
@@ -192,6 +194,7 @@ zerg_hive:
 		Image: zerg_hive
 
 zerg_sunkencolony:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Sunken Colony
@@ -207,6 +210,7 @@ zerg_sunkencolony:
 		Image: zerg_sunkencolony_defense
 
 zerg_sporecolony_defense:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Spore Colony
@@ -295,6 +299,7 @@ zerg_extractor:
 		Upgrades: zerg_vespenegascollector
 
 zerg_vespenegascollector:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Vespene Gas Collector
@@ -585,6 +590,7 @@ zerg_spire:
 		PlayerPalette: player_rgba
 
 zerg_greaterspire:
+	Inherits@LockOn: ^LockOn
 	Inherits: ^BuildingPlug
 	Tooltip:
 		Name: Greater Spire
