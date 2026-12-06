@@ -143,6 +143,12 @@ namespace OpenRA.Mods.CA.Traits
 			visit + latency <= readyTick + DeadlineTicks;
 
 		/// <summary>
+		/// REF-LATENCY-01 (Leader ruling 2026-12-06): an order still unresolved is overdue, and so read as rejected, only when MORE than
+		/// <paramref name="latency"/> ticks have passed since it was issued. An order applied at exactly the bound is on time.
+		/// </summary>
+		public static bool OrderOverdue(int now, int orderTick, int latency) => now - orderTick > latency;
+
+		/// <summary>
 		/// Sec 4.4 precedence, first match wins: censored, SITELESS, UNPLACED, late-first, late-site,
 		/// mcv-overlap, rejected-retry, deadline-phase, next-best, reserved-hit. Ruling C3 / D1
 		/// (3cd19a63): an episode that ends before t_R' is PRE_READY_END (reported, not gated) and is

@@ -38,6 +38,23 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AnOrderIsOverdueOnlyAfterTheBound()
+		{
+			Assert.That(RefinerySiteSearchLogic.OrderOverdue(1069 + 9, 1069, 14), Is.False, "the tick the old bound re-ordered at");
+			Assert.That(RefinerySiteSearchLogic.OrderOverdue(1069 + 13, 1069, 14), Is.False);
+			Assert.That(RefinerySiteSearchLogic.OrderOverdue(1069 + 14, 1069, 14), Is.False, "exactly 14 ticks is on time");
+			Assert.That(RefinerySiteSearchLogic.OrderOverdue(1069 + 15, 1069, 14), Is.True, "15 ticks is a rejection");
+		}
+
+		[Test]
+		public void TheEpisodeUsesTheInclusiveBound()
+		{
+			var src = Source("mods/CA/Traits/BotModules/BotModuleLogic/RefinerySiteSearch.cs");
+			Assert.That(src, Does.Contain("if (e.Outstanding != null && RefinerySiteSearchLogic.OrderOverdue(now, e.OrderTick, latency))"));
+			Assert.That(src, Does.Not.Contain("now >= e.OrderTick + latency"));
+		}
+
+		[Test]
 		public void ATransitionCarriesThePlacementReceipt()
 		{
 			var placed = new BotQueueTransition(8121, "td_gdi_tiberiumrefinery", "Building", BuildingType.Refinery, 4, 15,

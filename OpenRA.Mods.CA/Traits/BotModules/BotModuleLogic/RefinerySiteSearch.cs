@@ -344,7 +344,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var latency = settings.OrderLatencyTicks;
-			if (e.Outstanding != null && now >= e.OrderTick + latency)
+			if (e.Outstanding != null && RefinerySiteSearchLogic.OrderOverdue(now, e.OrderTick, latency))
 			{
 				// Sec 4.2 step 3: still queued (Done) after t_order + L_o*, so the order was rejected at application.
 				e.Rejections++;
