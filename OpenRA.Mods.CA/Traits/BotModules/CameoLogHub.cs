@@ -54,12 +54,12 @@ namespace OpenRA.Mods.CA.Traits
 			Sink = sink;
 		}
 
-		/// <summary>BOT-DECISION-LOG-01: the decision sink, separate from the mission/engagement sink. Null in release.</summary>
+		/// <summary>BOT-DECISION-LOG-01: the decision sink, separate from the mission/engagement sink. The null sink unless the log runs: the host's Settings checkbox (BotDecisionLogInstaller, every build, installed when the world actor is created) or the DEV arg.</summary>
 		public IBotDecisionSink Decisions { get; private set; } = NullBotDecisionSink.Instance;
 
 #if CAMEO_DEV_LOGGING
 		// DEV only. Sources registered before the sink is resolved (at WorldLoaded) are held until then: the install replays them and
-		// clears the list, and the first tick drops them when no install came. Release builds compile this out and retain nothing.
+		// clears the list, and the first tick drops them when no install came. Builds without DEV logging compile this queue out: there the settings sink is installed before any module registers, so nothing needs queueing.
 		readonly List<IBotDecisionSource> decisionSources = new();
 		bool decisionSinkResolved;
 #endif
@@ -105,7 +105,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// Registers a module with the decision sink. Modules are created before the sink is resolved (at WorldLoaded), so in DEV an
 		/// unresolved registration is queued for <see cref="InstallDecisions"/>. After an install it goes straight to the sink, which
-		/// writes its switches at once. With the null sink (every release build) it is a no-op and nothing is retained.
+		/// writes its switches at once. With the null sink (log off, the default) it is a no-op and nothing is retained.
 		/// </summary>
 		public void RegisterDecisionSource(IBotDecisionSource source)
 		{

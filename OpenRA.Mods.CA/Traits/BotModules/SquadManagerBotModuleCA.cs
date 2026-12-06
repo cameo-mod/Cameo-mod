@@ -1776,6 +1776,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		protected override void Created(Actor self)
 		{
+			RegisterDecisionLog();
 			notifyPositionsUpdated = self.Owner.PlayerActor.TraitsImplementing<IBotPositionsUpdated>().ToArray();
 			notifyIdleBaseUnits = self.Owner.PlayerActor.TraitsImplementing<IBotNotifyIdleBaseUnits>().ToArray();
 			aircraftBuilders = self.Owner.PlayerActor.TraitsImplementing<IBotAircraftBuilder>().ToArray();
@@ -4118,12 +4119,18 @@ namespace OpenRA.Mods.CA.Traits
 			// contribution of its own. Both then measure the launch bars on the combined team pool and skip the per-bot mix/staging holds.
 			var teamLaunch = false;
 			if (TeamLeadHoldsLaunch(out teamLaunch))
+			{
+				NoteAttack("team_lead_hold");
 				return;
+			}
 
 			// BLOB-LAUNCH-01 (USER 11-24, switch ON only): the team leader never forms a wave of its own outside an open team order; it attacks
 			// by publishing the order and joining it, so the whole team moves as one blob (V02: the leader sent its own 1-6 units on the team bar).
 			if (BlobLeaderHolds(teamLaunch))
+			{
+				NoteAttack("blob_leader_hold");
 				return;
+			}
 
 			// Create an attack force when we have enough units around our base.
 			// (don't bother leaving any behind for defense)
@@ -4194,6 +4201,11 @@ namespace OpenRA.Mods.CA.Traits
 			if (ArmyLaunchArbiterOn && teamLaunch)
 				teamFollowerLaunch = true;
 			var (launchUnits, launchValue) = TeamLeadLaunchPool(unitsHangingAroundTheBase.Count, idleUnitsValue);
+			bdlPool = launchUnits;
+			bdlPoolValue = (int)System.Math.Min(int.MaxValue, launchValue);
+			bdlRequiredValue = requiredValue;
+			bdlRequiredSize = requiredSize;
+			bdlMaxIdle = maxIdleUnits;
 			if (aggForce || teamFollowerLaunch || AttackForceEvalCA.ShouldLaunch(launchUnits, maxIdleUnits,
 					(int)System.Math.Min(int.MaxValue, launchValue), requiredValue, requiredSize, Info.ValueOnlyAttackLaunch, Info.SquadValue))
 			{
@@ -4201,12 +4213,18 @@ namespace OpenRA.Mods.CA.Traits
 				// home and the pool keeps growing. Defence, DEFEND-ALLY, retaliation, scouts and drops never come through here.
 				// TEAM-LEAD-01: the leader's tier gate measures the combined team blob; a follower's wave is part of the leader's order.
 				if (!teamFollowerLaunch && WaveBelowMinimum())
+				{
+					NoteAttack("wave_below_minimum");
 					return;
+				}
 
 				// ARMY-MIX-01 (switch ON only): a ready wave waits, bounded by WaveMixWaitTicks, until the pool holds min(3, available) roles;
 				// the unit builder picks the missing role meanwhile. Same exemptions as WAVE-MIN-01 (only moving out to attack comes here).
 				if (!teamLaunch && WaveMixHolds())
+				{
+					NoteAttack("wave_mix_hold");
 					return;
+				}
 
 				// 12.5: squads form to the same mix production builds - an assault
 				// missing a required role stages until the pool covers it, bounded
@@ -4216,7 +4234,10 @@ namespace OpenRA.Mods.CA.Traits
 					if (stageSinceTick < 0)
 						stageSinceTick = World.WorldTick;
 					else if (World.WorldTick - stageSinceTick < Info.StageCompositionTicks)
+					{
+						NoteAttack("stage_composition_hold");
 						return;
+					}
 				}
 
 				stageSinceTick = -1;
@@ -4252,6 +4273,7 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							AIUtils.BotDebug("AI ({0}): holding {1} idle units for Defend mission in region {2} ({3}/{4} ticks)",
 								Player.ClientIndex, unitsHangingAroundTheBase.Count, mission.RegionIndex, heldTicks, Info.MissionDefendHoldTicks);
+							NoteAttack("defend_mission_hold");
 							return;
 						}
 
@@ -4321,6 +4343,7 @@ namespace OpenRA.Mods.CA.Traits
 					if (VetoLaunch(draft, cell, out _))
 					{
 						AIUtils.BotDebug("AI ({0}): combat veto held the attack wave (predicted loss at {1})", Player.ClientIndex, cell);
+						NoteAttack("combat_veto");
 						return;
 					}
 				}
@@ -4330,6 +4353,7 @@ namespace OpenRA.Mods.CA.Traits
 				var attackForce = RegisterNewSquad(bot, SquadCAType.Rush);
 				WaveMixLaunched();
 				LaunchSourceRecord(attackForce, aggForce ? "L06" : teamFollowerLaunch ? "L07" : "L01", "Rush", unitsHangingAroundTheBase.Count);
+				NoteAttack(aggForce ? "launch_agg_team" : teamFollowerLaunch ? "launch_team_order" : "launch");
 
 				// 6f: long-range units peel off into an artillery squad that trails
 				// the assault and bombards its target, instead of charging with it.
@@ -4468,6 +4492,8 @@ namespace OpenRA.Mods.CA.Traits
 				heldDefendMission = null;
 				defendMissionHeldSince = -1;
 			}
+			else
+				NoteAttack("below_launch_bar");
 		}
 
 		// 12.5: the staged assault must cover every StageRequiredRoles entry with

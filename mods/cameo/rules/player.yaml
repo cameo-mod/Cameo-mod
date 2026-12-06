@@ -16,6 +16,8 @@ EditorPlayer:
 Player:
 	Inherits: ^BasePlayer
 	CameoCareerRecorder:
+	# BDL-COMPLETE-01: base-builder queue transitions to the bot decision log; inert unless the log runs.
+	BuildQueueDecisionObserver:
 	QuotaProductionManager:
 	NewConstructionOptionsNotification:
 		Notification: NewOptions

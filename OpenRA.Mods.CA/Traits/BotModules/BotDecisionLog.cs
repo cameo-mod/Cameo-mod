@@ -16,7 +16,7 @@ namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>
 	/// BOT-DECISION-LOG-01 schema v1. Observation only: no order, sync, random draw or bot decision
-	/// may depend on anything in this file. Release and master keep the null sink, so nothing is built or written.
+	/// may depend on anything in this file. With the log off (the default in every build) the null sink is kept, so nothing is built or written; the host's Settings checkbox turns it on (BDL-COMPLETE-01).
 	/// </summary>
 	public static class BotDecisionLogSchema
 	{
@@ -54,7 +54,7 @@ namespace OpenRA.Mods.CA.Traits
 		void Commit(BotDecisionLine line);
 	}
 
-	/// <summary>The release default: nothing is registered, nothing is written.</summary>
+	/// <summary>The default (log off): nothing is registered, nothing is written.</summary>
 	public sealed class NullBotDecisionSink : IBotDecisionSink
 	{
 		public static readonly NullBotDecisionSink Instance = new();

@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Traits
 {
@@ -25,6 +26,9 @@ namespace OpenRA.Mods.Cameo.Traits
 	public sealed class BotDecisionLogSink : IBotDecisionSink
 	{
 		public const string LogSource = "setting";
+
+		/// <summary>Fable C3: the 300-tick state dumps of the sources are spread over this many consecutive ticks (source i dumps at tick % 300 == i % 30).</summary>
+		public const int StateSpreadTicks = 30;
 
 		readonly Func<string, bool> write;
 		readonly Action complete;
@@ -96,22 +100,40 @@ namespace OpenRA.Mods.Cameo.Traits
 					CallSource(source, tick, s => s.DescribeSwitches(this, tick));
 			}
 
-			if (tick > 0 && tick % BotDecisionLogSchema.StatePeriodTicks == 0)
-				foreach (var source in sources.ToArray())
-					CallSource(source, tick, s => s.DescribeState(this, tick));
+			if (tick >= BotDecisionLogSchema.StatePeriodTicks)
+			{
+				var phase = tick % BotDecisionLogSchema.StatePeriodTicks;
+				if (phase < StateSpreadTicks)
+					for (var i = phase; i < sources.Count; i += StateSpreadTicks)
+					{
+						var source = sources[i];
+						CallSource(source, tick, s => s.DescribeState(this, tick));
+					}
+			}
 
 			Flush(tick);
 		}
 
 		/// <summary>Game over or world disposed: the module states, the end record and the last batch, then the file is closed. Idempotent.</summary>
-		public void Finish(int tick, string reason)
+		public void Finish(int tick, string reason, Action<int> finalRecords = null)
 		{
 			if (finished)
 				return;
 
 			if (headerWritten)
+			{
 				foreach (var source in sources.ToArray())
 					CallSource(source, tick, s => s.DescribeState(this, tick));
+
+				try
+				{
+					finalRecords?.Invoke(tick);
+				}
+				catch (Exception e)
+				{
+					RecordError("decision_log", tick, e);
+				}
+			}
 
 			Commit(BotDecisionLine.Begin("end", tick, "decision_log")
 				.Str("reason", reason)
@@ -136,25 +158,37 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Str("started_utc", DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"))
 				.Int("seat_count", world.Players.Length));
 
+			WriteSeats(world, tick, "seat");
+
+			Commit(BotDecisionLine.Begin("switch", tick, "decision_log")
+				.Str("name", AblationIds.BotDecisionLog)
+				.Str("value", "on"));
+		}
+
+		/// <summary>One record per player: faction, bot type and difficulty rank, personality, team, spawn and the learned snapshot it plays with.
+		/// Written in the header ("seat") and again at the end ("seat_final"), since the personality can change during the game.</summary>
+		public void WriteSeats(World world, int tick, string kind)
+		{
 			for (var i = 0; i < world.Players.Length; i++)
 			{
 				var p = world.Players[i];
 				var client = p.Playable ? world.LobbyInfo?.ClientWithIndex(p.ClientIndex) : null;
-				Commit(BotDecisionLine.Begin("seat", tick)
+				var learned = p.IsBot ? p.PlayerActor?.TraitOrDefault<LearnAllBotModule>() : null;
+				var hash = learned?.PolicyHash ?? string.Empty;
+				Commit(BotDecisionLine.Begin(kind, tick)
 					.Int("index", i)
 					.Str("name", p.PlayerName)
 					.Str("faction", p.Faction?.InternalName)
 					.Bool("is_bot", p.IsBot)
 					.Str("bot_type", p.BotType)
+					.Int("difficulty_rank", BotDifficultyLadder.RankOf(p))
 					.Str("personality", p.PlayerActor?.TraitOrDefault<IBotCurrentPersonality>()?.CurrentPersonality)
 					.Int("team", client?.Team ?? 0)
 					.Int("spawn", p.SpawnPoint)
-					.Bool("non_combatant", p.NonCombatant));
+					.Bool("non_combatant", p.NonCombatant)
+					.Str("learned_status", learned?.LoadStatus)
+					.Str("learned_hash", hash.Length > 16 ? hash[..16] : hash));
 			}
-
-			Commit(BotDecisionLine.Begin("switch", tick, "decision_log")
-				.Str("name", AblationIds.BotDecisionLog)
-				.Str("value", "on"));
 		}
 
 		/// <summary>Calls one module's record method. A throw is logged once as an error record and the module is skipped from then on.</summary>

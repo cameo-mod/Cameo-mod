@@ -282,7 +282,7 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 			}
 
-			queueObservers ??= player.PlayerActor.TraitsImplementing<IBotBuildQueueObserver>().ToArray();
+			queueObservers ??= player.PlayerActor.TraitsImplementing<IBotBuildQueueObserver>().Where(o => o.ObservesQueueTransitions).ToArray();
 			if (queueObservers.Length == 0)
 				return false;
 

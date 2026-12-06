@@ -1124,6 +1124,7 @@ namespace OpenRA.Mods.CA.Traits
 			// Created is called before Player.PlayerActor is assigned,
 			// so we must query player traits from self, which refers
 			// for bot modules always to the Player actor.
+			RegisterDecisionLog();
 			requestPause = self.TraitsImplementing<IBotRequestPauseUnitProduction>().ToArray();
 			itemAwareCaps = self.TraitsImplementing<IBotItemAwareUnitCap>().ToArray();
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();
@@ -1470,7 +1471,10 @@ namespace OpenRA.Mods.CA.Traits
 				held = false;
 
 			if (held)
+			{
+				NoteProductionGate("held");
 				return;
+			}
 
 			var clock = BotVisitClock.Of(bot);
 			var refineryHeld = baseBuilderPause != null && baseBuilderPause.PauseUnitProduction;
@@ -1479,6 +1483,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (refineryHeld)
 			{
+				NoteProductionGate("held_by_base_builder");
 				if (openingDefenseCalls.Call(clock.VisitTick, clock.Elapsed, FeedbackTime + Info.UnitBuilderInterval))
 					TryBuildOpeningDefense(bot);
 
@@ -1560,7 +1565,12 @@ namespace OpenRA.Mods.CA.Traits
 				// PROD-FIX-01 F-F: pb_no_unit_floor lets an affordable unit through whatever the bank (the batch still gates the spend).
 				var noUnitFloor = NoUnitFloorOn;
 				if (!noUnitFloor && playerResources.Cash + playerResources.Resources < BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean))
+				{
+					NoteProductionGate("cash_floor", BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean));
 					return;
+				}
+
+				NoteProductionGate("open");
 
 				// PROD-FIX-01 F-B: pb_rotate_start moves the sweep start on every pass.
 				if (RotateStartOn)
