@@ -2772,13 +2772,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// EXPAND-FIX-01: the anchors are the own yards plus the visible allied ones with F1 on; the allied yards and refineries exclude with F2 on. Both rows off = the own yards, as before.
 			var x = ExpandContext();
 			IReadOnlyList<CPos> anchors = x?.Anchors ?? ownYardCells;
-			if (ownYardCells.Count == 0 || IsShortCrawlField(center, anchors) || ActiveCrawlDestination(center))
+			// P0 (anchors.Min on an empty list): a context cached before ownYardCells was replaced can still hold the old, empty list. No anchor = no site that counts as far from one.
+			if (ownYardCells.Count == 0 || anchors.Count == 0 || IsShortCrawlField(center, anchors) || ActiveCrawlDestination(center))
 				return false;
 
 			if (x is { AllyExclusion: true } && ExpandFixPolicy.AllyExcluded(center, x.AllyYards, x.AllyRefineries, x.ReservationRadius, Info.ClaimRadiusCells) && RecordFieldAllyExcluded(center))
 				return false;
 
-			var distance = anchors.Min(y => (y - center).Length);
+			var distance = ExpandFixPolicy.NearestDistance(center, anchors);
+			if (distance < 0)
+				return false;
+
 			return Hops(distance, Info.ReachCells, Info.LinkStepCells) >= Info.McvMinHops;
 		}
 
@@ -4273,6 +4277,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// The yards of this very walk, kept before the early return below: a replan that finds no building must not leave the previous replan's yards in the cache (EXPAND-FIX-01 F4 / R_EXPAND_FIX_04 finding 4).
 			ownYardCells = yardCells;
+			expandContextTick = int.MinValue; // the cached ExpandContext may hold the previous yards list as its anchors
 			if (buildingCells.Count == 0)
 			{
 				Idle("no own building gives buildable area");

@@ -161,6 +161,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		McvExpandContext expandContext;
 		int expandContextTick = int.MinValue;
 		int expandContextSerial = -1;
+		List<CPos> expandContextYards; // the own-yards list the cached context was built from (P0: anchors are that very list)
 
 		// ALLIED ASSET INDEX + SNAPSHOT (USER ruling 12-05: alliances never change except once, in backstab mode, when the last team wins and disbands into a free-for-all; so no per-tick ally re-check and no per-tick world walk).
 		// - INDEX: our own actors and the actors of our allies, kept from the world's add/remove events, with NO type read by the index itself. The ally-player set is built once, at world load (IWorldLoaded, the loading screen is outside
@@ -539,10 +540,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		McvExpandContext ExpandContext()
 		{
 			var now = world.WorldTick;
+			// P0: also keyed on the own-yards list object. The replan replaces ownYardCells with a new list; a context built earlier in that tick from the old list (empty before the first yard is seen) would hand out empty anchors next to a non-empty ownYardCells.
+			if (!ReferenceEquals(expandContextYards, ownYardCells))
+				expandContextTick = int.MinValue;
+
 			if (expandContextTick == now && expandContextSerial == snapshotSerial)
 				return expandContext;
 
 			expandContextTick = now;
+			expandContextYards = ownYardCells;
 			expandContextSerial = snapshotSerial;
 			var access = McvAllyAccessOn;
 			var exclusion = McvAllyExclusionOn;
