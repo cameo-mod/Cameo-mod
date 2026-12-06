@@ -1872,6 +1872,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <see cref="PlacementCancelVerdict"/> — the item is protected or unclassifiable
 		/// and no live exhaustion certificate authorized the settle. Held, not removed.</summary>
 		ProtectionHold,
+
+		/// <summary>DEFENCE-READY-01 slice 1: a READY defence waits for a forecast arrival, on the READY watchdog's clock.</summary>
+		DefenceReadyHold,
 	}
 
 	public enum BotQueueCancellationClass

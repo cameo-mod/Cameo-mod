@@ -119,6 +119,32 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablateOpeningStep, ablateSustainedKeeps, ablatePrefilter, ablateDefenceNeed, ablatePowerCap, ablateDefenceFirstCopy, ablateFloorExempt;
 		AblationLatch ablateReadyWatchdog, ablateNoSpaceBan, ablateSafetyAll; // BASE-FIX-02
 		bool ReadyWatchdogOn => baseBuilder.ReadyWatchdogArmed && !ablateReadyWatchdog.Off(player, AblationIds.ReadyWatchdogAll);
+
+		// DEFENCE-READY-01 slice 1 (USER D1): the forecast provider (none until DR-1 = the hold is inert) and the row latch.
+		AblationLatch ablateDefenceReady;
+		IBotDefenceReadiness defenceReadiness;
+		bool defenceReadinessResolved;
+		bool DefenceReadyHoldOn => baseBuilder.DefenceReadyHoldArmed && !ablateDefenceReady.Off(player, AblationIds.DefenceReady);
+
+		// The cheap half of the hold: row on, a ground or anti-air defence, and the provider wants a hold whose forecast arrival lies inside
+		// min(DefenceReadyHoldWindowTicks, ReadyWatchdogTicks). The watchdog half (on, not expired) is read by the caller on the shared clock.
+		bool DefenceReadyHoldWanted(ActorInfo actorInfo, string item)
+		{
+			if (!DefenceReadyHoldOn || !actorInfo.HasTraitInfo<AttackBaseInfo>() || !(IsGroundDefence(actorInfo) || baseBuilder.Info.AntiAirTypes.Contains(actorInfo.Name)))
+				return false;
+
+			if (!defenceReadinessResolved)
+			{
+				defenceReadiness = player.PlayerActor.TraitsImplementing<IBotDefenceReadiness>().FirstOrDefault();
+				defenceReadinessResolved = true;
+			}
+
+			if (defenceReadiness == null)
+				return false;
+
+			var wants = defenceReadiness.WantsHold(item, out var eta);
+			return DefenceReadyHold.Wanted(true, wants, eta, baseBuilder.Info.DefenceReadyHoldWindowTicks, baseBuilder.Info.ReadyWatchdogTicks);
+		}
 		bool NoSpaceBanOn => baseBuilder.NoSpaceBanArmed && !ablateNoSpaceBan.Off(player, AblationIds.NoSpaceBan);
 		bool SafetyAllOn => baseBuilder.RefinerySafetyAllClaimsArmed && !ablateSafetyAll.Off(player, AblationIds.RefinerySafetyAllClaims);
 
@@ -1472,6 +1498,17 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
 							BotQueueTransitionKind.Held, BotQueueTransitionReason.FrontBackHold);
+						return false;
+					}
+
+					// DEFENCE-READY-01 slice 1 (USER D1, DEFENCE_READY_DESIGN_03 5b): a READY defence may wait for a forecast arrival, only on the READY
+					// watchdog's own clock and never while the watchdog is off (fail open: the support-turret pattern above, not the unbounded crawl one).
+					// A seen attack (supportCell) wins. ReadyHeldTicks is read only when a hold is wanted.
+					if (supportCell == null && DefenceReadyHoldWanted(actorInfo, currentBuilding.Item)
+						&& ReadyWatchdogOn && !BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks))
+					{
+						EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
+							BotQueueTransitionKind.Held, BotQueueTransitionReason.DefenceReadyHold);
 						return false;
 					}
 

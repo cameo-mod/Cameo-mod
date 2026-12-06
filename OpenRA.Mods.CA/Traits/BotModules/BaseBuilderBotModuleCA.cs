@@ -576,6 +576,13 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("BASE-06: ticks a READY building may be held before it is placed at a base cell.")]
 		public readonly int ReadyWatchdogTicks = 75;
 
+		[Desc("DEFENCE-READY-01 slice 1 (USER D1, DEFENCE_READY_DESIGN_03 5b; row def_ready): a READY defence may wait for a forecast arrival on its lane, only on the",
+			"READY watchdog's clock (never longer than ReadyWatchdogTicks) and never while the watchdog is off. Inert without an IBotDefenceReadiness provider. Gated by SwitchCondition.")]
+		public readonly bool DefenceReadyHold = false;
+
+		[Desc("DEFENCE-READY-01: the forecast arrival must lie within this many ticks for a hold; the effective window is min(this, ReadyWatchdogTicks). Prior of the learned def_ready.hold_window_ticks.")]
+		public readonly int DefenceReadyHoldWindowTicks = 75;
+
 		[Desc("BASE-07: a type that failed its placement budget is banned from the overflow, cycled, each-once, tech-chain, opening and fraction picks for NoSpaceBanTicks, or until a new base provider appears.",
 			"Gated by SwitchCondition; row pb_nospace_ban.")]
 		public readonly bool NoSpaceBan = false;
@@ -1058,6 +1065,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool RefYardFixArmed => Info.RefYardMainOnly && switchesActive && !ablateRefYardFix.Off(player, AblationIds.RefYardFix);
 		public bool FloorEssentialsExemptArmed => Info.FloorEssentialsExempt && switchesActive;
 		public bool ReadyWatchdogArmed => Info.ReadyWatchdogAll && switchesActive;
+		public bool DefenceReadyHoldArmed => Info.DefenceReadyHold && switchesActive;
 		AblationLatch ablateRecountInFlight; // CONSOLIDATE-01 c1
 		public bool RecountInFlightArmed => Info.RecountInFlightAlways && switchesActive && !ablateRecountInFlight.Off(player, AblationIds.RecountInFlight);
 		AblationLatch ablateCostCacheVisit;
