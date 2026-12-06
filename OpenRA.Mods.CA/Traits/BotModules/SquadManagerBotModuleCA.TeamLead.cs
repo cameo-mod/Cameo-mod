@@ -1199,6 +1199,8 @@ namespace OpenRA.Mods.CA.Traits
 		// squadId: a squad-level fact joins that squad's rows (DiagnosticSquadId); null keeps the team row.
 		void DiagnosticTeamEvent(string evt, string reason, string squadId = null)
 		{
+			TeamDecisionNote(evt, reason); // W1-LOG-01: the same event as a decision-log row (off unless the decision log is on)
+
 			var w = DiagnosticWriter;
 			if (w == null)
 				return;

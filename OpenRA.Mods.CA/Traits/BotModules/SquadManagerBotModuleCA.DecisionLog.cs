@@ -118,6 +118,8 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("required_value", bdlRequiredValue)
 				.Int("required_size", bdlRequiredSize)
 				.Int("max_idle", bdlMaxIdle)));
+
+			DescribeWaveMinState(sink, tick); // W1-LOG-01
 		}
 	}
 }
