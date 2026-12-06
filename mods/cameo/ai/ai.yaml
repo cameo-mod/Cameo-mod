@@ -4473,6 +4473,10 @@ Player:
 	BotUnitLeaseRegistry:
 		EnforceAtOrderGate: true
 		LeaseGenerationTokens: true
+		# UBA-CORE-02-STALE: a queued order is dropped at the gate when its issuer's own lease on the unit was replaced after queueing (ablation row stale_order_guard).
+		StaleOrderGuard: true
+		# UBA-LEASE-MIGRATE slice 1: the MCV retarget, the harvester reassign and a squad move begin a new mission (BeginMission); a plain renewal uses TryRenewExpected (ablation row lease_mission_callers).
+		MissionCallers: true
 		RequiresCondition: genericbot
 	# Reads committed offline priors as a bounded unit-builder weight; default-off, enabled only by BP_effective_unit_value.
 	# Genericbot only — classic, which shares the unit builder, has no provider.

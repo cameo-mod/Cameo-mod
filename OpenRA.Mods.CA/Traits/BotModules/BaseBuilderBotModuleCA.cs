@@ -2472,7 +2472,7 @@ namespace OpenRA.Mods.CA.Traits
 					// ours — the spec's "active while the MCV holds the expansion lease" contract, claimed
 					// at posting and re-claimed every sweep as the heartbeat. A foreign owner's lease
 					// (takeover, emergency preempt) makes the claim fail; so does losing the unit.
-					var heartbeat = ExpansionMcvLease.Acquire(leases, mcv, Info.ExpansionDemandIdleTicks, out var heartbeatToken);
+					var heartbeat = ExpansionMcvLease.Acquire(leases, mcv, Info.ExpansionDemandIdleTicks, demand.LeaseToken, out var heartbeatToken);
 					demand.LeaseToken = heartbeatToken;
 					if (!heartbeat)
 					{
@@ -3246,6 +3246,12 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var request = RequestedRefineries[expandActor];
+
+			// UBA-LEASE-MIGRATE (row lease_mission_callers): a re-post that moves the target is a NEW mission under the same expansion lease.
+			// A refused new mission releases the old lease and clears the token, so the Acquire below is a fresh lease (new token) and the old site's orders are stale.
+			if (!isNew && demand.ConyardLoc != request.ConyardLoc)
+				ExpansionMcvLease.Retarget(BotUnitLeases.Of(player), expandActor, ref demand.LeaseToken, Info.ExpansionDemandIdleTicks);
+
 			demand.ConyardLoc = request.ConyardLoc;
 			demand.ResourceLoc = request.ResourceLoc;
 			demand.YardFootprint = DeployFootprint(expandActor, request.ConyardLoc);
@@ -3256,7 +3262,7 @@ namespace OpenRA.Mods.CA.Traits
 			// traveller — a first claim refused by a foreign owner's lease means this journey is not ours
 			// to schedule, so the demand never posts (the plain request record still stands). On an
 			// existing demand a failed re-claim is left to the sweep, which expires it the same tick.
-			var posted = ExpansionMcvLease.Acquire(BotUnitLeases.Of(player), expandActor, Info.ExpansionDemandIdleTicks, out var postedToken);
+			var posted = ExpansionMcvLease.Acquire(BotUnitLeases.Of(player), expandActor, Info.ExpansionDemandIdleTicks, demand.LeaseToken, out var postedToken);
 			demand.LeaseToken = postedToken;
 			if (!posted && isNew)
 				ExpansionDemands.Remove(expandActor);

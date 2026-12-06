@@ -129,7 +129,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		// AR-8: a queued order carries the context it was emitted under — the instanced issuer
 		// (`Type@ordinal`, or a provider's ambient IssueAs name) and the attack-response flag.
 		// The gate judges at ISSUE time, so the context travels with the order.
-		readonly LinkedList<(Order Order, string Issuer, bool Emergency)> orders = [];
+		readonly LinkedList<(Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps)> orders = [];
 
 		OpenRA.Player player;
 		IBotActionBudget actionBudget;
@@ -340,7 +340,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			// The ambient scope wins: a provider emitting inside another module's call charges itself
 			// (BotIssuer.IssueAs), otherwise the module ticking now is the issuer. `emergency` rides along —
 			// it describes the emission context, not the world state at issue.
-			Enqueue((Order: order, Issuer: BotIssuer.Current ?? issuer, Emergency: emergency));
+			var by = BotIssuer.Current ?? issuer;
+			Enqueue((Order: order, Issuer: by, Emergency: emergency, Stamps: CaptureStamps(by, order)));
 		}
 
 		// U2: identical routing to QueueOrder plus a disposition registration bound to the
@@ -352,11 +353,12 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!trackedOrders.Register(order, observer))
 				return false;
 
-			Enqueue((Order: order, Issuer: BotIssuer.Current ?? issuer, Emergency: emergency));
+			var by = BotIssuer.Current ?? issuer;
+			Enqueue((Order: order, Issuer: by, Emergency: emergency, Stamps: CaptureStamps(by, order)));
 			return true;
 		}
 
-		void Enqueue((Order Order, string Issuer, bool Emergency) item)
+		void Enqueue((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps) item)
 		{
 			while (orders.Count >= info.MaxQueuedOrders)
 			{
@@ -376,8 +378,40 @@ namespace OpenRA.Mods.Cameo.Traits
 #endif
 		}
 
-		/// <summary>One judged member of an order: its holder and token as read when the order was evaluated (UBA-CORE-01b).</summary>
-		sealed record GateMember(Actor Unit, Order Order, string Holder, long HolderToken, BotModules.BotOrderVerdict Verdict);
+		/// <summary>
+		/// UBA-CORE-02-STALE: at QUEUE time, the (token, revision) of every lease the issuer's own module type holds on the order's units. Null when the row
+		/// (stale_order_guard) is off, there is no registry (classic), the order has no issuer, or the issuer holds none of the units: the common order allocates nothing.
+		/// </summary>
+		BotModules.BotOrderStamps<Actor> CaptureStamps(string by, Order order)
+		{
+			if (by == null || BotUnitLeases.Of(player) is not BotModules.BotUnitLeaseRegistry registry || !registry.StaleOrderGuardOn)
+				return null;
+
+			BotModules.BotOrderStamps<Actor> stamps = null;
+			void Take(Actor unit)
+			{
+				if (unit == null || !BotModules.BotOrderGroup.UnitInScope(unit, player))
+					return;
+
+				var lease = ((IBotUnitLeases)registry).LeaseOf(unit);
+				if (BotModules.BotOrderStale.Captures(by, lease))
+					(stamps ??= new BotModules.BotOrderStamps<Actor>()).Add(unit, BotModules.BotOrderStale.Stamp(lease.Value));
+			}
+
+			if (order.GroupedActors == null)
+				Take(order.Subject);
+			else
+				foreach (var unit in order.GroupedActors)
+					Take(unit);
+
+			return stamps;
+		}
+
+		/// <summary>UBA-CORE-02-STALE: orders (members) dropped at the gate because the issuer's lease on the unit was replaced after the order was queued.</summary>
+		public int StaleOrders { get; private set; }
+
+		/// <summary>One judged member of an order: its holder, token and mission revision as read when the order was evaluated (UBA-CORE-01b, UBA-CORE-02-STALE).</summary>
+		sealed record GateMember(Actor Unit, Order Order, string Holder, long HolderToken, BotModules.BotOrderVerdict Verdict, int HolderRevision = 0);
 
 		/// <summary>The result of evaluating an order against the leases, with NOTHING changed yet: the order to issue (null = it dies at the gate) and every judged member.</summary>
 		sealed record GatePlan(string Issuer, bool Emergency, Order Gated, List<GateMember> Members)
@@ -391,8 +425,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// evaluate without mutating, check the action budget, revalidate the exact holder and token, commit the lease change,
 		/// dispatch, notify (lease-ended events and LeaseLost callbacks, only after the order is out), record (counters, decision-log lease_conflict, crossed-order note). Judges every unit order at ISSUE time (AR-8).
 		/// </summary>
-		BotModules.BotDispatchResult GateAndDispatch((Order Order, string Issuer, bool Emergency) item) => BotModules.BotOrderDispatch.Run(
-			() => GateEvaluate(item.Issuer, item.Emergency, item.Order),
+		BotModules.BotDispatchResult GateAndDispatch((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps) item) => BotModules.BotOrderDispatch.Run(
+			() => GateEvaluate(item.Issuer, item.Emergency, item.Order, item.Stamps),
 			plan => plan.Gated == null,
 			GateHoldersUnchanged,
 			() => actionBudget == null || actionBudget.TryConsumeActions(),
@@ -409,7 +443,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// on its own lease: refused members are stripped and the order is rebuilt over the survivors (AR-1). PURE: it reads
 		/// leases and writes nothing, so an order the budget defers can be evaluated again next tick without a trace.
 		/// </summary>
-		GatePlan GateEvaluate(string issuer, bool emergency, Order order)
+		GatePlan GateEvaluate(string issuer, bool emergency, Order order, BotModules.BotOrderStamps<Actor> stamps)
 		{
 			BotModules.BotUnitLeaseRegistry registry = null;
 			var registryResolved = false;
@@ -438,8 +472,17 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				var lease = ((IBotUnitLeases)registry).LeaseOf(unit);
 				var ri = registry.Info;
-				var verdict = BotModules.BotOrderGate<Actor>.Decide(issuer, lease?.Owner, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules);
-				members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, verdict));
+
+				// UBA-CORE-02-STALE: the issuer still holds the unit, but under another lease or mission than when this order was queued: drop it.
+				// Only a stamp captured at queue time is judged, so the row being off (no stamps) leaves the gate exactly as it was.
+				if (stamps != null && stamps.TryGet(unit, out var stamp) && BotModules.BotOrderStale.IsStale(issuer, lease, stamp))
+				{
+					members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, BotModules.BotOrderVerdict.Stale, lease?.Revision ?? 0));
+					return false;
+				}
+
+				var verdict = BotModules.BotOrderGate<Actor>.Decide(issuer, lease?.Owner, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules, registry.IsMigratedLane(issuer));
+				members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, verdict, lease?.Revision ?? 0));
 				return verdict != BotModules.BotOrderVerdict.Refuse;
 			}
 
@@ -466,7 +509,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			foreach (var m in plan.Members)
 			{
 				var lease = leases?.LeaseOf(m.Unit);
-				if (lease?.Owner != m.Holder || (lease?.Token ?? 0) != m.HolderToken)
+				if (lease?.Owner != m.Holder || (lease?.Token ?? 0) != m.HolderToken || (lease?.Revision ?? 0) != m.HolderRevision)
 					return false;
 			}
 
@@ -509,7 +552,18 @@ namespace OpenRA.Mods.Cameo.Traits
 			var ri = registry.Info;
 			foreach (var m in plan.Members)
 			{
-				var (verdict, first) = gate.Judge(plan.Issuer, m.Holder, ri.EnforceAtOrderGate, plan.Emergency, ri.EmergencyModules);
+				if (m.Verdict == BotModules.BotOrderVerdict.Stale)
+				{
+					// Counted and logged once per dropped member; it is not a lease conflict (the issuer is the holder), so the gate's pair counters stay untouched.
+					StaleOrders++;
+					RecordLeaseConflict(BotModules.BotOrderVerdict.Stale, plan.Issuer, m.Holder, m.HolderToken, m.Unit, m.Order);
+#if CAMEO_DEV_LOGGING
+					Log.Write("debug", $"AI {player.InternalName}: ORDERGATE STALE {plan.Issuer ?? "?"} queued {m.Order.OrderString} for {m.Unit.Info.Name} {m.Unit.ActorID} under an older lease; now token {m.HolderToken} rev {m.HolderRevision} (tick {world.WorldTick})");
+#endif
+					continue;
+				}
+
+				var (verdict, first) = gate.Judge(plan.Issuer, m.Holder, ri.EnforceAtOrderGate, plan.Emergency, ri.EmergencyModules, registry.IsMigratedLane(plan.Issuer));
 				if (m.Holder == null && leaseConflicts.Tracked > 0)
 					leaseConflicts.Forget((long)m.Unit.ActorID); // the lease ended: its conflict tally ends with it
 				if (verdict != BotModules.BotOrderVerdict.Allow)
@@ -556,7 +610,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Str("verdict", verdict.ToString())
 				.Int("seat", leaseConflictSeat.Value)
 				.Str("issuer", issuer)
-				.Str("holder", holder)
+				.Str("holder", holder ?? "none")
 				.Long("actor_id", unit.ActorID)
 				.Str("actor", unit.Info.Name)
 				.Str("order", order.OrderString)

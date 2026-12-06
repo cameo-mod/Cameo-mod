@@ -23,8 +23,11 @@ namespace OpenRA.Mods.CA.Traits
 	/// fresh token; a renewal by the same owner for the same purpose keeps it. Telemetry tallies (`Serial`) and release/admission
 	/// guards (`Generation`) are the same number, so they can never disagree about whether two leases are the same lease.
 	/// A holder that keeps the token can later prove which lease it means.
+	/// UBA-CORE-02-STALE: `Revision` counts the missions an owner began under ONE lease. A same-owner, same-purpose TryClaim is a renewal (token and
+	/// revision kept), so the token alone cannot tell "the same mission, renewed" from "a new mission for the same purpose"; <see cref="IBotUnitLeases.BeginMission"/>
+	/// bumps the revision and keeps the token. A new lease starts at revision 0. A queued order that carries (token, revision) is stale when either moved.
 	/// </summary>
-	public readonly record struct BotLease(string Owner, BotLeasePurpose Purpose, int AcquiredTick, int ExpiresTick, long Token = 0)
+	public readonly record struct BotLease(string Owner, BotLeasePurpose Purpose, int AcquiredTick, int ExpiresTick, long Token = 0, int Revision = 0)
 	{
 		/// <summary>The lease identity telemetry compares (same value as <see cref="Token"/>).</summary>
 		public long Serial => Token;
@@ -120,6 +123,37 @@ namespace OpenRA.Mods.CA.Traits
 		/// (admitted, the type-scoped order gate still applies); no lease on the unit = admitted. Never mutates anything.
 		/// </summary>
 		bool Admits(Actor actor, string owner, long token) => true;
+
+		// UBA-CORE-02-STALE. Four distinct verbs, never mixed (design: retain / renew / transfer / acquire):
+		//   RETAIN   = no registry call; the lease is left to run and may expire (module logic only).
+		//   RENEW    = TryClaim (same owner, same purpose: token and revision kept, expiry moves) or TryRenewExpected (the same, and only for the lease the caller means).
+		//   NEW MISSION under the same lease = BeginMission (token kept, revision + 1, expiry moves): queued orders of the old mission become stale.
+		//   TRANSFER / ACQUIRE = TransferLease, TryClaim of a free unit, a changed purpose, a preempt: a fresh token.
+
+		/// <summary>
+		/// RENEW only the lease the caller means: succeeds when `owner` still holds the unit for `purpose` under `expectedToken` (token 0 never matches),
+		/// and keeps token, revision and acquired tick while the expiry moves. A free, expired, foreign, re-purposed or re-leased unit is refused and nothing changes.
+		/// Works for a unit that is out of the world (cargo in a transport keeps its lease). An implementer without tokens renews like TryClaim.
+		/// </summary>
+		bool TryRenewExpected(Actor actor, string owner, long expectedToken, BotLeasePurpose purpose, int durationTicks) =>
+			TryClaim(actor, owner, purpose, durationTicks);
+
+		/// <summary>
+		/// BEGIN A NEW MISSION under the lease `owner` holds with `expectedToken`: the token is kept (releases and transfers by that token still work),
+		/// the revision goes up by one and is reported, the expiry moves. Orders that were queued under the old revision are refused when they reach the
+		/// order gate. False (nothing changed) for a free, expired, foreign or re-leased unit, or token 0. An implementer without tokens reports revision 0.
+		/// </summary>
+		bool BeginMission(Actor actor, string owner, long expectedToken, int durationTicks, out int revision)
+		{
+			revision = 0;
+			return LeaseOf(actor) is BotLease held && held.Owner == owner;
+		}
+
+		/// <summary>
+		/// UBA-LEASE-MIGRATE (row lease_mission_callers): true when the migrated callers should use the exact verbs (<see cref="BotMissionLease"/>): BeginMission on a mission replacement, TryRenewExpected on a plain renewal.
+		/// False (the default, and every implementer without the row) = the callers use TryClaim exactly as before.
+		/// </summary>
+		bool MissionCallers => false;
 	}
 
 	/// <summary>
@@ -168,6 +202,17 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Order admission through a possibly-absent service: without one every order is admitted (the old behaviour).</summary>
 		public static bool Admits(IBotUnitLeases leases, Actor actor, string owner, long token) =>
 			leases == null || leases.Admits(actor, owner, token);
+
+		/// <summary>Renew the exact lease through a possibly-absent service: without one it "succeeds" (nothing is held, nothing can be stale).</summary>
+		public static bool TryRenewExpected(IBotUnitLeases leases, Actor actor, string owner, long expectedToken, BotLeasePurpose purpose, int durationTicks) =>
+			leases == null || leases.TryRenewExpected(actor, owner, expectedToken, purpose, durationTicks);
+
+		/// <summary>Begin a new mission through a possibly-absent service: without one it "succeeds" with revision 0.</summary>
+		public static bool BeginMission(IBotUnitLeases leases, Actor actor, string owner, long expectedToken, int durationTicks, out int revision)
+		{
+			revision = 0;
+			return leases == null || leases.BeginMission(actor, owner, expectedToken, durationTicks, out revision);
+		}
 
 		public static bool IsClaimedByOther(IBotUnitLeases leases, Actor actor, string owner) =>
 			leases != null && leases.IsClaimedByOther(actor, owner);

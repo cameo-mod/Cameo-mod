@@ -11,6 +11,41 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool Acquire(IBotUnitLeases leases, Actor mcv, int durationTicks) => Acquire(leases, mcv, durationTicks, out _);
 
 		/// <summary>
+		/// UBA-LEASE-MIGRATE (row lease_mission_callers): the MCV goes to a NEW site while the expansion lease the caller holds (`heldToken`) stays. The token is kept and the
+		/// revision goes up, so a move order queued for the old site is refused at the gate. True = the new mission began. False = nothing was begun: the row is off, or that
+		/// exact lease is not the issuer's any more (the caller continues with <see cref="Acquire(IBotUnitLeases, Actor, int, long, out long)"/>), or the registry REFUSED the new
+		/// mission of the lease the issuer holds. In that last case the old lease is released by its token and `heldToken` is set to 0, so the next Acquire is a fresh lease with a
+		/// NEW token and the old site's queued orders are stale all the same; the retarget never goes on under a lease that still carries the old mission.
+		/// </summary>
+		public static bool Retarget(IBotUnitLeases leases, Actor mcv, ref long heldToken, int durationTicks)
+		{
+			if (leases == null || !leases.MissionCallers || heldToken == 0
+				|| !(leases.LeaseOf(mcv) is BotLease lease) || lease.Owner != IssuerOwner || lease.Purpose != BotLeasePurpose.McvExpansion || lease.Token != heldToken)
+				return false;
+
+			if (leases.BeginMission(mcv, IssuerOwner, heldToken, durationTicks, out _))
+				return true;
+
+			leases.Release(mcv, IssuerOwner, heldToken);
+			heldToken = 0;
+			return false;
+		}
+
+		/// <summary>The heartbeat of the lease the caller holds (`heldToken`, 0 = none yet): the exact renewal when the row is on, else <see cref="Acquire(IBotUnitLeases, Actor, int, out long)"/> as before.</summary>
+		public static bool Acquire(IBotUnitLeases leases, Actor mcv, int durationTicks, long heldToken, out long token)
+		{
+			if (leases != null && leases.MissionCallers && heldToken != 0
+				&& leases.LeaseOf(mcv) is BotLease lease && lease.Owner == IssuerOwner && lease.Purpose == BotLeasePurpose.McvExpansion && lease.Token == heldToken
+				&& leases.TryRenewExpected(mcv, IssuerOwner, heldToken, BotLeasePurpose.McvExpansion, durationTicks))
+			{
+				token = heldToken;
+				return true;
+			}
+
+			return Acquire(leases, mcv, durationTicks, out token);
+		}
+
+		/// <summary>
 		/// Claims or heartbeats the traveller's expansion lease and reports the token of the lease it now holds (UBA-CORE-01b). The caller
 		/// keeps that token (ExpansionDemand.LeaseToken) and releases by it: a renewal keeps the token, a handoff from the demand owner
 		/// returns the new one, a refused claim reports 0.
