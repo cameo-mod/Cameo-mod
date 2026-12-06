@@ -3091,7 +3091,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Wait for the queued opening structure to be placed before allowing another construction queue to proceed.
 			if (openingBarracksPolicyActive && (baseBuilder.HasQueuedPowerPlant() || baseBuilder.HasQueuedBarracks()))
+			{
+				if (OpeningLogOn)
+					NoteOpening(queue, "wait", baseBuilder.HasQueuedPowerPlant() ? "power_queued" : "barracks_queued", "", availableCash, power, null,
+						"not_checked", baseBuilder.HasCompletedPowerPlant());
 				return null;
+			}
 
 			// First priority is to get out of a low power situation
 			if (PowerShortEmergency(PowerArbiter.SiteOverride) && power != null && power.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount) > 0)
@@ -3137,26 +3142,48 @@ namespace OpenRA.Mods.CA.Traits
 					if (!baseBuilder.HasQueuedPowerPlant() && power != null && baseBuilder.ProductionCost(queue, power) <= availableCash)
 					{
 						AIUtils.BotDebug("{0} decided to build {1}: Priority override (opening power)", queue.Actor.Owner, power.Name);
+						if (OpeningLogOn)
+							NoteOpening(queue, "power", "power_pick", power.Name, availableCash, power, null, "not_checked", false);
 						return power;
 					}
+
+					if (OpeningLogOn)
+						NoteOpening(queue, "power", BaseBuilderOpeningLogCA.PowerStepReason(baseBuilder.HasQueuedPowerPlant(), power != null,
+							power != null && baseBuilder.ProductionCost(queue, power) <= availableCash), "", availableCash, power, null, "not_checked", false);
 				}
 				else
 				{
 					var barracks = GetProducibleBuilding(baseBuilder.Info.BarracksTypes, buildableThings);
+					var powerChecked = false;
+					var powerOk = false;
 
 					if (barracks != null && baseBuilder.ProductionCost(queue, barracks) <= availableCash)
 					{
-						if (HasSufficientPowerForActor(barracks))
+						powerChecked = true;
+						powerOk = HasSufficientPowerForActor(barracks);
+						if (powerOk)
 						{
 							AIUtils.BotDebug("{0} decided to build {1}: Priority override (opening barracks)", queue.Actor.Owner, barracks.Name);
+							if (OpeningLogOn)
+								NoteOpening(queue, "barracks", "barracks_pick", barracks.Name, availableCash, power, barracks, "ok", true);
 							return barracks;
 						}
 
 						if (power != null && baseBuilder.ProductionCost(queue, power) <= availableCash)
 						{
 							AIUtils.BotDebug("{0} decided to build {1}: Priority override (opening barracks would cause low power)", queue.Actor.Owner, power.Name);
+							if (OpeningLogOn)
+								NoteOpening(queue, "barracks", "low_power_pick", power.Name, availableCash, power, barracks, "low", true);
 							return power;
 						}
+					}
+
+					if (OpeningLogOn)
+					{
+						var barracksAffordable = barracks != null && baseBuilder.ProductionCost(queue, barracks) <= availableCash;
+						var powerAffordable = power != null && baseBuilder.ProductionCost(queue, power) <= availableCash;
+						NoteOpening(queue, "barracks", BaseBuilderOpeningLogCA.BarracksStepReason(barracks != null, barracksAffordable, powerChecked,
+							powerOk, power != null, powerAffordable), "", availableCash, power, barracks, BaseBuilderOpeningLogCA.PowerCheckFlag(powerChecked, powerOk), true);
 					}
 				}
 			}
