@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(source, Does.Not.Contain("active_mcv_reservations"), "the state record has no MCV reservation field");
 			Assert.That(source, Does.Not.Contain("ActiveMcvReservationCenters"));
 			Assert.That(source, Does.Not.Contain("AddPhysicalMcvCenters"));
-			Assert.That(source, Does.Not.Contain("ExpandContext"));
+			Assert.That(source, Does.Not.Contain("ExpandContext").And.Not.Contain("ReadAlliedAssets").And.Not.Contain("ReadPhysicalMcvs"));
 		}
 	}
 }
