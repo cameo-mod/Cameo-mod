@@ -37,13 +37,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// Counts the reason and returns a started decision line when one is due (the caller adds its inputs and commits it); else null.
-		/// <paramref name="every"/> = a line for every call (BDL-ALL-01: each unit pick is its own event, not a held state).
+		/// <paramref name="forceEmit"/> = a line for every call (BDL-ALL-01: each unit pick is its own event, not a held state).
 		/// </summary>
-		public BotDecisionLine Note(int tick, string module, int seat, string reason, bool every = false)
+		public BotDecisionLine Note(int tick, string module, int seat, string reason, bool forceEmit = false)
 		{
 			counts.TryGetValue(reason, out var n);
 			counts[reason] = n + 1;
-			if (!every && reason == lastReason && tick - lastTick < BotDecisionLogSchema.StatePeriodTicks)
+			if (!forceEmit && reason == lastReason && tick - lastTick < BotDecisionLogSchema.StatePeriodTicks)
 				return null;
 
 			lastReason = reason;

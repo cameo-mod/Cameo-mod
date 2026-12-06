@@ -31,6 +31,11 @@ namespace OpenRA.Mods.CA.Traits
 		int bdlRequiredSize;
 		int bdlMaxIdle;
 
+		// ChatGPT RECOVERY_04 (launch inputs): true once this CreateAttackForce call has measured the inputs above. A hold decided before
+		// that (team_lead_hold, blob_leader_hold) leaves them out of its row instead of showing the previous evaluation's numbers.
+		bool bdlLaunchInputsCurrent;
+		int bdlLaunchInputsTick = -1;
+
 		public string ModuleId => "squad_manager";
 
 		bool DecisionLogOn => decisionHub?.Decisions.Enabled == true && !IsTraitDisabled;
@@ -43,7 +48,7 @@ namespace OpenRA.Mods.CA.Traits
 			decisionHub?.RegisterDecisionSource(this);
 		}
 
-		/// <summary>Records the outcome of one attack-force evaluation: "launch" or the hold reason, with the launch inputs.</summary>
+		/// <summary>Records the outcome of one attack-force evaluation: "launch" or the hold reason, with the launch inputs when this evaluation measured them.</summary>
 		void NoteAttack(string reason)
 		{
 			if (!DecisionLogOn)
@@ -56,13 +61,15 @@ namespace OpenRA.Mods.CA.Traits
 			if (reason == "team_lead_hold")
 				line.Str("why", TeamHoldWhy()); // W1-LOG-01: which branch of the hold
 
-			decisionHub.Decisions.Commit(line
-				.Int("pool", bdlPool)
-				.Int("pool_value", bdlPoolValue)
-				.Int("required_value", bdlRequiredValue)
-				.Int("required_size", bdlRequiredSize)
-				.Int("max_idle", bdlMaxIdle)
-				.Int("squads", Squads.Count));
+			line.Bool("launch_inputs_current_evaluation", bdlLaunchInputsCurrent);
+			if (bdlLaunchInputsCurrent)
+				line.Int("pool", bdlPool)
+					.Int("pool_value", bdlPoolValue)
+					.Int("required_value", bdlRequiredValue)
+					.Int("required_size", bdlRequiredSize)
+					.Int("max_idle", bdlMaxIdle);
+
+			decisionHub.Decisions.Commit(line.Int("squads", Squads.Count));
 		}
 
 		public void DescribeSwitches(IBotDecisionSink sink, int tick)
@@ -116,6 +123,7 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("attack_delay_left", minAttackForceDelayTicks)
 				.Int("desired_size", desiredAttackForceSize)
 				.Int("desired_value", desiredAttackForceValue)
+				.Int("launch_inputs_sample_tick", bdlLaunchInputsTick)
 				.Int("pool", bdlPool)
 				.Int("pool_value", bdlPoolValue)
 				.Int("required_value", bdlRequiredValue)

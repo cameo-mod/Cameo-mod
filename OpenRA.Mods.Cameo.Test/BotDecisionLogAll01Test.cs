@@ -26,8 +26,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void AnEveryCallNoteWritesEachTimeAndStillCounts()
 		{
 			var t = new BotDecisionReasonTracker("pick");
-			Assert.That(t.Note(10, "m", 1, "queued", every: true), Is.Not.Null);
-			Assert.That(t.Note(11, "m", 1, "queued", every: true), Is.Not.Null);
+			Assert.That(t.Note(10, "m", 1, "queued", forceEmit: true), Is.Not.Null);
+			Assert.That(t.Note(11, "m", 1, "queued", forceEmit: true), Is.Not.Null);
 			Assert.That(t.Note(12, "m", 1, "queued"), Is.Null, "the change-only form is unchanged");
 			Assert.That(t.Describe(BotDecisionLine.Begin("state", 300, "m")).Build(), Does.Contain("\"pick_counts\":\"queued=3\""));
 		}
@@ -75,6 +75,38 @@ namespace OpenRA.Mods.Cameo.Test
 			var log = Source("mods/Cameo/Traits/ModularBot.DecisionLog.cs");
 			Assert.That(log, Does.Contain("if (t is IBotModuleStateLog hook)"));
 			Assert.That(log, Does.Contain("line.Str(\"hook_error\", e.GetType().Name);"));
+		}
+
+		[Test]
+		public void EverySeriesLineCarriesItsOwnCostAsItsLastField()
+		{
+			// The series scan is the one unbounded walk: its row records what it cost, so the first log-on game can be gated on us < 5000.
+			var log = Source("mods/Cameo/Traits/ModularBot.DecisionLog.cs");
+			var series = log[log.IndexOf("BotDecisionLine SeriesLine(int tick)", StringComparison.Ordinal)..];
+			Assert.That(series.IndexOf("var started = System.Diagnostics.Stopwatch.GetTimestamp();", StringComparison.Ordinal),
+				Is.LessThan(series.IndexOf("foreach (var a in world.ActorsHavingTrait<Valued>())", StringComparison.Ordinal)), "the clock starts before the scan");
+			Assert.That(log, Does.Contain("return line.Int(\"scanned_actors\", scanned).Long(\"us\", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - started));"));
+		}
+
+		[Test]
+		public void AHoldDecidedBeforeTheLaunchInputsAreMeasuredDoesNotShowThePreviousOnes()
+		{
+			var squad = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
+			Assert.That(squad, Does.Contain("void CreateAttackForce(IBot bot, bool aggForce = false)\n\t\t{\n\t\t\tbdlLaunchInputsCurrent = false;"));
+			Assert.That(squad, Does.Contain("\t\t\tbdlMaxIdle = maxIdleUnits;\n\t\t\tbdlLaunchInputsCurrent = true;\n\t\t\tbdlLaunchInputsTick = World.WorldTick;\n"));
+			var log = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.DecisionLog.cs");
+			Assert.That(log, Does.Contain("line.Bool(\"launch_inputs_current_evaluation\", bdlLaunchInputsCurrent);\n\t\t\tif (bdlLaunchInputsCurrent)\n\t\t\t\tline.Int(\"pool\", bdlPool)"));
+			Assert.That(log, Does.Contain(".Int(\"launch_inputs_sample_tick\", bdlLaunchInputsTick)"));
+		}
+
+		[Test]
+		public void TheProductionGateLogNamesTheVoterTheGateFoundAndAsksNoVoterAgain()
+		{
+			var log = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.DecisionLog.cs");
+			Assert.That(log, Does.Contain("line.Str(\"first_pause_voter\", firstVoter?.GetType().Name);"));
+			Assert.That(log, Does.Not.Contain("PauseUnitProduction").And.Not.Contain("paused_by"));
+			var ub = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
+			Assert.That(ub, Does.Contain("NoteProductionGate(\"held\", firstVoter: firstPauseVoter);"));
 		}
 	}
 }

@@ -110,6 +110,7 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(text, Does.Not.Contain("QueueOrder"));
 			}
 
+			Assert.That(unitLog, Does.Not.Contain(".PauseUnitProduction"), "the logger must not repeat a gameplay vote (ChatGPT RECOVERY_04)");
 			Assert.That(unitLog, Does.Not.Contain("FairService)").And.Not.Contain("NoUnitFloorOn)").And.Not.Contain("UnitMixOn)"));
 			Assert.That(spLog, Does.Not.Contain("Active)").And.Not.Contain("Active ?"));
 		}

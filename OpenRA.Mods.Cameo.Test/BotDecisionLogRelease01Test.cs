@@ -126,6 +126,57 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(text.Split("\"kind\":\"error\"").Length - 1, Is.EqualTo(1), "a throwing source is reported once and skipped");
 		}
 
+		sealed class FaultingStream : MemoryStream
+		{
+			readonly bool failWrite;
+
+			public FaultingStream(bool failWrite) => this.failWrite = failWrite;
+
+			public override void Write(byte[] buffer, int offset, int count)
+			{
+				if (failWrite)
+					throw new IOException("injected write failure");
+
+				base.Write(buffer, offset, count);
+			}
+
+			protected override void Dispose(bool disposing)
+			{
+				base.Dispose(disposing);
+				if (disposing && !failWrite)
+					throw new IOException("injected close failure");
+			}
+		}
+
+		static BotDecisionLogFileWriter WriterWithStream(Stream stream)
+		{
+			var ctor = typeof(BotDecisionLogFileWriter).GetConstructor(
+				System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+				null, new[] { typeof(string), typeof(Stream) }, null);
+			Assert.That(ctor, Is.Not.Null);
+			return (BotDecisionLogFileWriter)ctor.Invoke(new object[] { "injected", stream });
+		}
+
+		[TestCase(true)]
+		[TestCase(false)]
+		public void WriterRejectsBatchesAfterAsynchronousFailure(bool failWrite)
+		{
+			var writer = WriterWithStream(new FaultingStream(failWrite));
+			try
+			{
+				Assert.That(writer.TryWrite("first\n"), Is.True);
+				if (!failWrite)
+					writer.Complete();
+
+				Assert.That(SpinWait.SpinUntil(() => writer.IsFaulted, TimeSpan.FromSeconds(5)), Is.True);
+				Assert.That(writer.TryWrite("after-failure\n"), Is.False);
+			}
+			finally
+			{
+				writer.Complete();
+			}
+		}
+
 		[Test]
 		public void TheWriterAppendsOnItsOwnThreadAndNeverOverwrites()
 		{

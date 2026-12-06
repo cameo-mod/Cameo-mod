@@ -29,11 +29,15 @@ namespace OpenRA.Mods.Cameo.Traits
 		static readonly UTF8Encoding Utf8NoBom = new(false);
 
 		readonly BlockingCollection<string> queue = new(new ConcurrentQueue<string>(), Capacity);
-		readonly FileStream stream;
+		readonly Stream stream;
+		int faulted;
+
+		/// <summary>True after an asynchronous write, flush, or close failure. Admission is not a durability receipt.</summary>
+		public bool IsFaulted => Volatile.Read(ref faulted) != 0;
 
 		public string FilePath { get; }
 
-		BotDecisionLogFileWriter(string path, FileStream stream)
+		BotDecisionLogFileWriter(string path, Stream stream)
 		{
 			FilePath = path;
 			this.stream = stream;
@@ -55,7 +59,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			try
 			{
-				return !queue.IsAddingCompleted && queue.TryAdd(batch);
+				return !IsFaulted && !queue.IsAddingCompleted && queue.TryAdd(batch);
 			}
 			catch (InvalidOperationException)
 			{
@@ -89,11 +93,20 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 			catch (Exception e)
 			{
+				Volatile.Write(ref faulted, 1);
 				Log.Write("debug", $"BOT-DECISION-LOG: writer stopped: {e.GetType().Name}: {e.Message}");
 			}
 			finally
 			{
-				stream.Dispose();
+				try
+				{
+					stream.Dispose();
+				}
+				catch (Exception e)
+				{
+					Volatile.Write(ref faulted, 1);
+					Log.Write("debug", $"BOT-DECISION-LOG: writer close failed: {e.GetType().Name}: {e.Message}");
+				}
 			}
 		}
 	}

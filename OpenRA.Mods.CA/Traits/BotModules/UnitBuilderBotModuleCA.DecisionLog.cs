@@ -41,8 +41,11 @@ namespace OpenRA.Mods.CA.Traits
 			decisionHub?.RegisterDecisionSource(this);
 		}
 
-		/// <summary>The visit-level gate. "held" names the modules whose pause vote stopped production.</summary>
-		void NoteProductionGate(string reason, int floor = 0)
+		/// <summary>
+		/// The visit-level gate. "held" names the first module whose pause vote stopped production, as the gate itself found it: the log
+		/// never asks a voter again (ChatGPT RECOVERY_04 purity). The name is resolved here, after the log check.
+		/// </summary>
+		void NoteProductionGate(string reason, int floor = 0, object firstVoter = null)
 		{
 			if (!DecisionLogOn)
 				return;
@@ -52,21 +55,8 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			line.Int("bank", DecisionBank).Int("cash_floor", floor);
-			if (reason == "held" && requestPause != null)
-			{
-				var voters = new StringBuilder();
-				foreach (var rp in requestPause)
-				{
-					if (!rp.PauseUnitProduction)
-						continue;
-
-					if (voters.Length > 0)
-						voters.Append('|');
-					voters.Append(rp.GetType().Name);
-				}
-
-				line.Str("paused_by", voters.ToString());
-			}
+			if (reason == "held")
+				line.Str("first_pause_voter", firstVoter?.GetType().Name);
 
 			decisionHub.Decisions.Commit(line);
 		}
@@ -115,7 +105,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!pickByQueue.TryGetValue(type, out var tracker))
 				pickByQueue[type] = tracker = new BotDecisionReasonTracker("pick");
 
-			var line = tracker.Note(world.WorldTick, ModuleId, DecisionSeat, reason, everyPick);
+			var line = tracker.Note(world.WorldTick, ModuleId, DecisionSeat, reason, forceEmit: everyPick);
 			if (line == null)
 				return;
 

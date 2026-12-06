@@ -171,8 +171,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(part, "if (!StaleReleaseOn)\n\t\t\t\treturn false;"), Is.EqualTo(2), "row off: no clock and no work (Opus 11-27)");
 
 			var ub = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
-			var gate = Between(ub, "var held = requestPause.Any(", "var clock = BotVisitClock.Of(bot);");
-			Assert.That(gate, Does.Contain("if (StaleVoteReleased(held, baseBuilderPause))\n\t\t\t\theld = false;\n\n\t\t\tif (held)\n\t\t\t\treturn;"));
+			var gate = Between(ub, "var firstPauseVoter = requestPause.FirstOrDefault(", "var clock = BotVisitClock.Of(bot);");
+			Assert.That(gate, Does.Contain("var held = firstPauseVoter != null;").And.Contain("if (StaleVoteReleased(held, baseBuilderPause))\n\t\t\t\theld = false;\n\n\t\t\tif (held)\n\t\t\t{\n\t\t\t\tNoteProductionGate(\"held\", firstVoter: firstPauseVoter);\n\t\t\t\treturn;"));
 			Assert.That(gate, Does.Contain("&& !(FairService && rp is IBotItemAwareUnitCap));"), "the fair-service cap exclusion is unchanged");
 			Assert.That(ub, Does.Contain("var refineryHeld = baseBuilderPause != null && baseBuilderPause.PauseUnitProduction;\n\t\t\tif (StaleRefineryReleased(refineryHeld))\n\t\t\t\trefineryHeld = false;\n\n\t\t\tif (refineryHeld)\n"));
 			Assert.That(ub, Does.Contain("var paused = requestPause.Any(rp => rp.IsTraitEnabled() && rp.PauseUnitProduction && rp is not IBotItemAwareUnitCap);"),

@@ -1463,8 +1463,11 @@ namespace OpenRA.Mods.CA.Traits
 			// (ShouldBuild below), so an army parked at its cap can still rebuild a harvester or MCV. Every other vote,
 			// and every vote under the legacy service, still stops all unit production here.
 			cappedOut = FairService ? ItemAwareCapsReached() : [];
-			var held = requestPause.Any(rp => !ReferenceEquals(rp, baseBuilderPause) && rp.IsTraitEnabled() && rp.PauseUnitProduction
+			// ChatGPT RECOVERY_04 (purity): the first voter is captured in the one gate expression (same calls, same short-circuit as Any),
+			// so the decision log never re-reads a PauseUnitProduction getter (the base builder's mutates bot state).
+			var firstPauseVoter = requestPause.FirstOrDefault(rp => !ReferenceEquals(rp, baseBuilderPause) && rp.IsTraitEnabled() && rp.PauseUnitProduction
 				&& !(FairService && rp is IBotItemAwareUnitCap));
+			var held = firstPauseVoter != null;
 
 			// CASH-LIVENESS-01 (cl_stale_release): a stale vote is released (UnitBuilderBotModuleCA.CashLiveness.cs); the clocks run on every visit.
 			if (StaleVoteReleased(held, baseBuilderPause))
@@ -1472,7 +1475,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (held)
 			{
-				NoteProductionGate("held");
+				NoteProductionGate("held", firstVoter: firstPauseVoter);
 				return;
 			}
 

@@ -4119,6 +4119,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		void CreateAttackForce(IBot bot, bool aggForce = false)
 		{
+			bdlLaunchInputsCurrent = false;
 			// TEAM-LEAD-01 (switch ON, team engaged): a follower forms a wave only for the leader's open order, the leader needs a real
 			// contribution of its own. Both then measure the launch bars on the combined team pool and skip the per-bot mix/staging holds.
 			var teamLaunch = false;
@@ -4210,6 +4211,8 @@ namespace OpenRA.Mods.CA.Traits
 			bdlRequiredValue = requiredValue;
 			bdlRequiredSize = requiredSize;
 			bdlMaxIdle = maxIdleUnits;
+			bdlLaunchInputsCurrent = true;
+			bdlLaunchInputsTick = World.WorldTick;
 			if (aggForce || teamFollowerLaunch || AttackForceEvalCA.ShouldLaunch(launchUnits, maxIdleUnits,
 					(int)System.Math.Min(int.MaxValue, launchValue), requiredValue, requiredSize, Info.ValueOnlyAttackLaunch, Info.SquadValue))
 			{

@@ -172,8 +172,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			int ownUnits = 0, ownBuildings = 0, seenUnits = 0, seenBuildings = 0;
 			long ownUnitValue = 0, ownBuildingValue = 0, seenUnitValue = 0, seenBuildingValue = 0;
 			seriesByType.Clear();
+			var scanned = 0;
 			foreach (var a in world.ActorsHavingTrait<Valued>())
 			{
+				scanned++;
 				if (a.IsDead || a.Owner == null)
 					continue;
 
@@ -245,7 +247,8 @@ namespace OpenRA.Mods.Cameo.Traits
 					.Int("buildings_killed", moduleLogStats.BuildingsKilled)
 					.Int("buildings_lost", moduleLogStats.BuildingsDead);
 
-			return line.Long("us", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - started));
+			// The cost of this line (the scan, the type list and the fields): a game verdict fails any series row with us >= 5000 after tick 10.
+			return line.Int("scanned_actors", scanned).Long("us", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - started));
 		}
 	}
 }
