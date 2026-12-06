@@ -3960,6 +3960,7 @@
 	UpdatesUnitsProduced:
 	Inherits@1: ^ExistsInWorld
 	Inherits@2: ^SpriteActor
+	Inherits@LockOn: ^LockOn
 	Inherits@bounty: ^GlobalBounty
 	Inherits@shape: ^1x1Shape
 	Inherits@selection: ^SelectableBuilding
