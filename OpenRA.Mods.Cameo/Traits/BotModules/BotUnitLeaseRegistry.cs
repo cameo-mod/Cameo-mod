@@ -1026,7 +1026,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	/// <summary>UA-17 (Fable F4): the save format of the registry, world-free so tests run it. Nodes: "LastToken" and one "Lease@actorId" per live lease.</summary>
+	/// <summary>UA-17 (Fable F4): the save format of the registry, world-free so tests run it. Nodes: "LastToken" and one "Lease@actorId" per live lease. UBA-CORE-02-STALE: `Revision` is NOT saved; a restored lease restarts at revision 0, which is harmless because the order queue is empty after a load (R_UBA_CORE_02_STALE_01 N2).</summary>
 	public static class BotLeaseSave
 	{
 		public const string CounterKey = "LastToken";
