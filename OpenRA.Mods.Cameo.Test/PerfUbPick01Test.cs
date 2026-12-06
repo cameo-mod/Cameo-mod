@@ -78,7 +78,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var p = Source(Planner);
 			Assert.That(p, Does.Contain("void IBotTick.BotTick(IBot bot)\n\t\t{\n\t\t\tSlowCallBegin();\n\t\t\tBotTickVisit(bot);\n\t\t\tSlowCallEnd();\n\t\t}"), "one guard per BotTick call");
-			Assert.That(p, Does.Contain("void BotTickVisit(IBot bot)\n\t\t{\n\t\t\t// LC4 (AI_REVIEW_FRANSOTTO P1c)"), "the body starts as before");
+			Assert.That(p, Does.Contain("void BotTickVisit(IBot bot)\n\t\t{\n\t\t\t// EXPAND-FIX-01: one bounded page"), "the body starts as before");
 
 			foreach (var mark in new[] { "McvSafe", "Coverage", "Buildables", "Actors", "Fields", "Target", "Claims", "Mcv" })
 				Assert.That(CountOf(p, "SlowCallMark(SlowMark" + mark + ");"), Is.EqualTo(1), mark + " is marked once");

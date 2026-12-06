@@ -77,7 +77,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheCallSitsAfterTheResourceMapResolutionBeforeAnyPlannerWorkAndOutsideEveryCondition()
 		{
 			var p = Source(Planner);
-			var visit = p.IndexOf("void BotTickVisit(IBot bot)\n\t\t{\n\t\t\t// LC4 (AI_REVIEW_FRANSOTTO P1c)", StringComparison.Ordinal);
+			var visit = p.IndexOf("void BotTickVisit(IBot bot)\n\t\t{\n\t\t\t// EXPAND-FIX-01: one bounded page", StringComparison.Ordinal);
 			Assert.That(visit, Is.GreaterThan(0), "the body still starts as the slow-call guard test pins it");
 			var call = p.IndexOf("\t\t\tCrawlSwitchStateLog(); // DEV only: the effective crawl switch states", visit, StringComparison.Ordinal);
 			var idle = p.IndexOf("Idle(resourceMap == null ?", visit, StringComparison.Ordinal);
