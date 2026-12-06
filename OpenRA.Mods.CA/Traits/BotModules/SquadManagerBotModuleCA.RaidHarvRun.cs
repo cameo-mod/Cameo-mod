@@ -130,7 +130,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var now = World.WorldTick;
 			// RAID-LOG-01: an all-in order or a recall is why the raid does not start (logging only; the gate below is unchanged).
-			if (RaidHarvOn && (TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen))
+			if (DecisionLogOn && RaidHarvOn && (TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen))
 				NoteRaidRefusal(TeamLeadRaiderRecallOn ? "raider_recall" : "all_in", -1, -1, -1);
 
 			if (!RaidHarvOn || now < raidNextEvalTick || !RaidSquadQuiet(squad) || TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen)

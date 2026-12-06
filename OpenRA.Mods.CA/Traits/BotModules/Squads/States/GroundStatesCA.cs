@@ -75,12 +75,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (owner.SquadManager.ArmyTargetPickOn)
 			{
 				var harassHighValue = highValueCheck && SquadManagerBotModuleCA.TargetPurposeOf(owner.Type) == TargetPurpose.Harass;
-					var tryHighValue = harassHighValue
+				var tryHighValue = harassHighValue
 					&& owner.SquadManager.Info.HighValueTargetPriority > BotRng.For(owner.Bot, nameof(GroundStateBaseCA)).Next(0, 100);
 				if (harassHighValue && !tryHighValue)
-						owner.SquadManager.NoteRaidRefusal("high_value_roll_miss", -1, -1, -1);
+					owner.SquadManager.NoteRaidRefusal("high_value_roll_miss", -1, -1, -1);
 
-					return owner.SquadManager.PickSquadTarget(owner, tryHighValue, riskCheck);
+				return owner.SquadManager.PickSquadTarget(owner, tryHighValue, riskCheck);
 			}
 
 			if (highValueCheck)
