@@ -3893,6 +3893,8 @@ Player:
 	HarvesterBotModuleCA@generic:
 		# UBA-HARV-01: every harvester order claims the Harvest lease first. Ablation row harvester_single_owner.
 		HarvesterSingleOwner: true
+		# HARV-CAP-01: harvester cap = 4000 credits of harvester value per STANDING refinery (learned knob harv.value_per_refinery). Ablation row harv_refinery_value_cap.
+		HarvesterRefineryValueCap: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24

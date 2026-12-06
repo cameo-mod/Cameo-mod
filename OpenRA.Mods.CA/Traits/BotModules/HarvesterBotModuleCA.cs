@@ -121,6 +121,14 @@ namespace OpenRA.Mods.CA.Traits
 			"Harvest lease first and is skipped when another module holds it. Off = the orders are issued as before.")]
 		public readonly bool HarvesterSingleOwner = false;
 
+		[Desc("HARV-CAP-01 (switch HarvesterRefineryValueCap, row harv_refinery_value_cap): the harvester cap is a credit value,",
+			"HarvesterValuePerRefinery x the refineries that stand. Every own Harvester-trait actor and every queued harvester counts at its build cost.",
+			"On, it replaces the count limit and the fixed value limit. Off = as before.")]
+		public readonly bool HarvesterRefineryValueCap = false;
+
+		[Desc("HARV-CAP-01: the prior of the learned knob harv.value_per_refinery, in credits of harvester value per standing refinery.")]
+		public readonly int HarvesterValuePerRefinery = 4000;
+
 		[Desc("UBA-HARV-01: ticks a Harvest lease lasts without renewal; a harvester is re-claimed on each order.")]
 		public readonly int HarvestLeaseTicks = 750;
 
@@ -348,6 +356,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			WriteSwitch(sink, tick, "UseHarvesterLogistics", Info.UseHarvesterLogistics ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvesterRefineryValueCap", HarvRefineryCapOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvestersPerRefinery", Info.HarvestersPerRefinery.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "MaxHarvesters", Info.MaxHarvesters.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "AdditionalHarvesters", Info.AdditionalHarvesters.ToString(CultureInfo.InvariantCulture));
@@ -371,6 +380,66 @@ namespace OpenRA.Mods.CA.Traits
 		// a harvester request resets it, so the next hold is logged as a change.
 		string lastHarvesterVerdict;
 		AblationLatch ablateHarvesterSingleOwner; // UBA-HARV-01 row harvester_single_owner (no provider = switch active)
+
+		// HARV-CAP-01: the cap by standing refineries. The four values of the last evaluation go on every harvester decision line while the row is on.
+		AblationLatch ablateHarvRefineryCap;
+		IBotLearnedKnobs harvCapKnobs;
+		bool harvCapKnobsResolved;
+		bool harvCapEvaluated;
+		int harvCapLast, harvCapValueLast, harvCapStandingLast, harvCapPerRefineryLast;
+		bool HarvRefineryCapOn => Info.HarvesterRefineryValueCap && !ablateHarvRefineryCap.Off(player, AblationIds.HarvRefineryCap);
+
+		// True = one more harvester may be requested. The hold is recorded here (change only, like the other holds); a request is recorded by RequestNeeded.
+		bool RefineryValueCapAdmits(int numHarvesters, int limit)
+		{
+			if (!harvCapKnobsResolved)
+			{
+				harvCapKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				harvCapKnobsResolved = true;
+			}
+
+			var perRefinery = RefineryLearn.Resolve(harvCapKnobs, HarvesterRefineryCap.Knob, Info.HarvesterValuePerRefinery,
+				HarvesterRefineryCap.MinPerRefinery, HarvesterRefineryCap.MaxPerRefinery);
+			var standing = refineries.Actors.Count(a => !a.IsDead && a.IsInWorld);
+			var cap = HarvesterRefineryCap.Cap(perRefinery, standing);
+
+			// Every own actor with the Harvester trait counts, whatever its name, at its build cost.
+			var live = 0;
+			var liveValue = 0;
+			foreach (var a in world.ActorsHavingTrait<Harvester>())
+			{
+				if (a.Owner != player || a.IsDead)
+					continue;
+
+				live++;
+				liveValue += a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+			}
+
+			var nextCost = AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player)?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+			// Queued harvesters count when the unit builder reports them (row hv_module_counts_queued); no answer = 0.
+			var queued = 0;
+			foreach (var counts in harvesterCounts)
+			{
+				if (counts.TryGetQueued(out var q))
+				{
+					queued = Math.Max(0, q);
+					break;
+				}
+			}
+
+			harvCapEvaluated = true;
+			harvCapLast = cap;
+			harvCapValueLast = liveValue + queued * nextCost;
+			harvCapStandingLast = standing;
+			harvCapPerRefineryLast = perRefinery;
+
+			var verdict = HarvesterRefineryCap.Verdict(live, queued, cap, liveValue, queued * nextCost, nextCost);
+			if (HarvesterRefineryCap.Admits(verdict))
+				return true;
+
+			RecordHarvesterChange("harvester_cap_hold", verdict, numHarvesters, limit);
+			return false;
+		}
 
 		void RecordHarvesterChange(string decision, string reason, int live, int limit)
 		{
@@ -410,13 +479,22 @@ namespace OpenRA.Mods.CA.Traits
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
 
-			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+			var line = BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
 				.Int("seat", Seat)
 				.Str("decision", decision)
 				.Str("reason", reason)
 				.Int("live", live)
 				.Int("limit", limit)
-				.Int("value_limit", harvesterValueLimit));
+				.Int("value_limit", harvesterValueLimit);
+
+			// HARV-CAP-01: what the cap by standing refineries saw at its last evaluation.
+			if (harvCapEvaluated && HarvRefineryCapOn)
+				line.Int("refinery_cap", harvCapLast)
+					.Int("harvester_value", harvCapValueLast)
+					.Int("standing_refineries", harvCapStandingLast)
+					.Int("value_per_refinery", harvCapPerRefineryLast);
+
+			decisionHub.Decisions.Commit(line);
 		}
 
 		void WriteSwitch(IBotDecisionSink sink, int tick, string name, string value)
@@ -450,7 +528,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Off (0) computes nothing extra. On: refuse when live harvester cost + the next harvester's cost exceeds the cap.
 				var valueNow = 0;
 				var nextCost = 0;
-				if (HarvesterValueCap.Active(harvesterValueLimit))
+				if (!HarvRefineryCapOn && HarvesterValueCap.Active(harvesterValueLimit))
 				{
 					valueNow = HarvesterValueCap.Sum(harvestersIndex.Actors.Where(a => !a.IsDead)
 						.Select(a => a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0));
@@ -458,7 +536,13 @@ namespace OpenRA.Mods.CA.Traits
 					nextCost = nextInfo?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 				}
 
-				if (!MayProduceRecorded(numHarvesters, limit, maxHarvesters, harvesterValueLimit, valueNow, nextCost))
+				// HARV-CAP-01: with the row on, the cap by standing refineries is the one production gate (a value cap replaces the count limit, USER ruling 2026-11-08).
+				if (HarvRefineryCapOn)
+				{
+					if (!RefineryValueCapAdmits(numHarvesters, limit))
+						return;
+				}
+				else if (!MayProduceRecorded(numHarvesters, limit, maxHarvesters, harvesterValueLimit, valueNow, nextCost))
 					return;
 
 				bool harvCountTooLow;
