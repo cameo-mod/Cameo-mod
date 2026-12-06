@@ -593,13 +593,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			prune = BotPeriod.F1(world.WorldTick, 0, Info.PruneIntervalTicks);
 		}
 
-		/// <summary>The legacy meaning (claims, prune): dead, out of the world, or not ours.</summary>
-		bool IsGone(Actor a)
-		{
-			// Every mutating entry asks this first, so the lifecycle row is resolved (and its hook installed) before the first lease is stored.
-			_ = LifecycleOn;
-			return a.IsDead || !a.IsInWorld || a.Owner != player;
-		}
+		/// <summary>
+		/// The guard every mutating entry asks first (claim, preempt, transfer, group commit). Asking resolves the lifecycle row, so its hook is installed before the first lease is stored.
+		/// Lifecycle off: the legacy meaning (dead, out of the world, or not ours). Lifecycle on: <see cref="LifecycleGone"/>, so a unit inside a transport or garrison can still be
+		/// claimed, preempted and transferred, consistent with the sweep and the prune (Fable F1, UA-11).
+		/// </summary>
+		bool IsGone(Actor a) => IsGoneFor(LifecycleOn, a.IsDead, a.IsInWorld, a.Owner != player);
+
+		/// <summary>The guard rule, world-free so a test can pin it: lifecycle on ignores "out of the world".</summary>
+		public static bool IsGoneFor(bool lifecycleOn, bool dead, bool inWorld, bool foreign) =>
+			dead || foreign || (!lifecycleOn && !inWorld);
 
 		/// <summary>
 		/// UBA-CORE-02 lifecycle meaning: dead, or owned by someone else (captured, mind controlled). Out of the world is NOT gone: a unit inside a transport or a garrison keeps its identity

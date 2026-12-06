@@ -649,6 +649,28 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void F1_TheGuardPointsUseTheLifecycleMeaningWhenTheRowIsOnAndTheLegacyOneWhenOff()
+		{
+			// off: dead, foreign and out-of-world all refuse (the old behaviour, unchanged)
+			Assert.That(BotUnitLeaseRegistry.IsGoneFor(false, true, true, false), Is.True);
+			Assert.That(BotUnitLeaseRegistry.IsGoneFor(false, false, true, true), Is.True);
+			Assert.That(BotUnitLeaseRegistry.IsGoneFor(false, false, false, false), Is.True);
+			Assert.That(BotUnitLeaseRegistry.IsGoneFor(false, false, true, false), Is.False);
+
+			// on: a unit in a transport or garrison (not in the world) is still claimable, preemptable and transferable (UA-11); dead and foreign still refuse
+			Assert.That(BotUnitLeaseRegistry.IsGoneFor(true, false, false, false), Is.False);
+			Assert.That(BotUnitLeaseRegistry.IsGoneFor(true, true, false, false), Is.True);
+			Assert.That(BotUnitLeaseRegistry.IsGoneFor(true, false, true, true), Is.True);
+			Assert.That(BotUnitLeaseRegistry.IsGoneFor(true, false, true, false), Is.False);
+
+			// every mutating entry asks the one guard, so none of them keeps a private legacy test (the five points of Fable F1)
+			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
+			Assert.That(registry.Split("!a.IsInWorld").Length - 1, Is.Zero, "no hand-written out-of-world test outside IsGoneFor");
+			Assert.That(registry.Split("IsGone(actor)").Length - 1, Is.EqualTo(5), "claim, transfer x2 (plain + exact), preempt, legacy transfer");
+			Assert.That(registry, Does.Contain("!IsGone(u)"), "the group commit");
+		}
+
+		[Test]
 		public void B1_TheLifecycleRowIsOffInCodeUnarmedInYamlAndTheOffArmIsTheOldBehaviour()
 		{
 			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
@@ -666,7 +688,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var on = registry[registry.IndexOf("if (lifecycleOn)", StringComparison.Ordinal)..];
 			Assert.That(on.IndexOf("table.IsGone = LifecycleGone;", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(on.IndexOf("return lifecycleOn;", StringComparison.Ordinal)));
 			var ctor = registry[registry.IndexOf("public BotUnitLeaseRegistry(Actor self", StringComparison.Ordinal)..];
-			ctor = ctor[..ctor.IndexOf("/// <summary>The legacy meaning", StringComparison.Ordinal)];
+			ctor = ctor[..ctor.IndexOf("/// The guard every mutating entry", StringComparison.Ordinal)];
 			Assert.That(ctor, Does.Not.Contain("IsGone").And.Not.Contain("Stamp"));
 
 			// off: no save data, no restore, no per-visit sweep; the prune keeps the legacy meaning (dead, out of world, not ours)
@@ -674,7 +696,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(registry, Does.Contain("if (self.World.IsReplay || !LifecycleOn)\n\t\t\t\treturn;"));
 			Assert.That(registry, Does.Contain("if (LifecycleOn)\n\t\t\t\tGone += table.SweepGone(world.WorldTick);"));
 			Assert.That(registry, Does.Contain("table.Prune(world.WorldTick, LifecycleOn ? LifecycleGone : IsGone)"));
-			Assert.That(registry, Does.Contain("return a.IsDead || !a.IsInWorld || a.Owner != player;"));
+			Assert.That(registry, Does.Contain("bool IsGone(Actor a) => IsGoneFor(LifecycleOn, a.IsDead, a.IsInWorld, a.Owner != player);"));
 			Assert.That(registry, Does.Contain("bool LifecycleGone(Actor a) => a.IsDead || a.Owner != player;"), "UA-11: a unit in a transport or garrison is not gone");
 
 			var yaml = Source("packaging/ai.yaml");
