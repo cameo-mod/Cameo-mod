@@ -289,6 +289,8 @@ namespace OpenRA.Mods.CA.Traits
 			squad.TargetActor = target;
 			RaidIssueMoves(squad, plan.Waypoints, false);
 			squad.FuzzyStateMachine.ChangeState(squad, new RaidHarvState(run), false);
+			if (DecisionLogOn)
+				NoteRaidEvent("raid_launch", squad, "target=" + target.Info.Name + " package=" + packageValue + " eta=" + plan.EtaTicks);
 			RaidRow(squad, "raid_harv_route", "go: waypoints=" + plan.Waypoints.Count + " eta=" + plan.EtaTicks + " package=" + packageValue + " joint=" + joint);
 		}
 
@@ -678,6 +680,8 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			RaidLogRelease(run, lost, now);
 #endif
+			if (DecisionLogOn)
+				NoteRaidEvent("raid_release", squad, reason + " lost=" + lost + " kill=" + run.KillObserved);
 			RaidRow(squad, "raid_harv_result", reason + " kill=" + run.KillObserved + " lost=" + lost + " incidents=" + run.Incidents + " reacquired=" + run.Reacquired + " ticks=" + (now - run.StartTick));
 
 			run.Intent.Release(

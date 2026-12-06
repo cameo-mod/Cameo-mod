@@ -56,6 +56,23 @@ namespace OpenRA.Mods.CA.Traits
 			return raiders >= minRaid || minRaid * 100L <= all * pct;
 		}
 
+		/// <summary>Why the cap refuses one more raider: <see cref="RefuseCapFull"/>, <see cref="RefuseCapMustFitMin"/>, or null when it admits. Same rule as <see cref="Allows"/> (RAID-LOG-01 names the reason for the decision log).</summary>
+		public static string Refusal(int raiders, int total, int capPercent, int minRaid = 0)
+		{
+			if (capPercent >= 100)
+				return null;
+
+			var pct = Math.Max(0, capPercent);
+			var all = Math.Max(1, (long)total);
+			if ((raiders + 1L) * 100 > all * pct)
+				return RefuseCapFull;
+
+			return raiders >= minRaid || minRaid * 100L <= all * pct ? null : RefuseCapMustFitMin;
+		}
+
+		public const string RefuseCapFull = "cap_full";
+		public const string RefuseCapMustFitMin = "cap_must_fit_min";
+
 		/// <summary>The most raiders a seat with <paramref name="total"/> combat units may have at <paramref name="capPercent"/> (rounded down).</summary>
 		public static int MaxRaiders(int total, int capPercent) => capPercent >= 100 ? Math.Max(0, total) : (int)(Math.Max(0, total) * (long)Math.Max(0, capPercent) / 100);
 

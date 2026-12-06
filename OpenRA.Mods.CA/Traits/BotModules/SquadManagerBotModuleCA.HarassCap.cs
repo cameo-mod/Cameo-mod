@@ -48,7 +48,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			// CONSOLIDATE-02 Q2 (sq_roles, Opus D5): under the squad pipeline the cap is measured by army VALUE, not by unit count.
 			if (ArmyRolesOn)
-				return HarassCapAllowsByValue(candidate);
+			{
+				var byValue = HarassCapAllowsByValue(candidate);
+				if (!byValue && DecisionLogOn)
+					NoteRaidRefusal("cap_value", -1, -1, -1);
+				return byValue;
+			}
 
 			var total = unitsHangingAroundTheBase.Count + 1;
 			var raiders = 0;
@@ -63,7 +68,11 @@ namespace OpenRA.Mods.CA.Traits
 					raiders += n;
 			}
 
-			return HarassCapCA.Allows(raiders, total, Info.HarassCapPercent, HarassMinOn ? Info.HarassMinUnits : 0);
+			var minRaid = HarassMinOn ? Info.HarassMinUnits : 0;
+			var refusal = HarassCapCA.Refusal(raiders, total, Info.HarassCapPercent, minRaid);
+			if (refusal != null && DecisionLogOn)
+				NoteRaidRefusal(refusal, -1, raiders, total);
+			return refusal == null;
 		}
 
 		/// <summary>
@@ -102,6 +111,8 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				case HarassCapCA.RaidAction.Merge:
 					DiagnosticSquadEvent(s, "raid_merge", "units=" + units + " into=" + target.Units.Count);
+					if (DecisionLogOn)
+						NoteRaidEvent("raid_merge", s, "into_units=" + target.Units.Count);
 					RetreatRallyDetach(s);
 					ResolveMissionAttempt(s, BotMissionAttemptState.Released, BotMissionReasons.Superseded);
 					target.Units.AddRange(s.Units);
@@ -111,11 +122,15 @@ namespace OpenRA.Mods.CA.Traits
 
 				case HarassCapCA.RaidAction.ToPool:
 					DiagnosticSquadEvent(s, "raid_pool", "units=" + units + " held=" + (now - since));
+					if (DecisionLogOn)
+						NoteRaidEvent("raid_pool", s, "held=" + (now - since));
 					DismissSquad(s);
 					raidSmallSince.Remove(s);
 					return true;
 
 				case HarassCapCA.RaidAction.Hold:
+					if (DecisionLogOn)
+						NoteRaidRefusal("small_hold", units, -1, -1);
 					return true;
 
 				default:
