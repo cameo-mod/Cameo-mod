@@ -132,9 +132,31 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(snapshot, Does.Contain("\"skipped\":0"));
 			Assert.That(snapshot, Does.Contain("\"skipped_modules\":\"\""));
 			Assert.That(snapshot, Does.Contain("\"final_dump_us\":"));
+			var markers = lines.Where(l => l.Contains("\"kind\":\"final_state\"")).ToList();
+			Assert.That(markers, Has.Count.EqualTo(6), "each copied snapshot is marked as a copy");
+			Assert.That(markers.All(l => l.Contains("\"state_tick\":") && l.Contains("\"dump_id\":")), Is.True);
 			var end = lines.Single(l => l.Contains("\"kind\":\"end\""));
 			Assert.That(end, Does.Contain("\"finish_states_cached\":6"));
 			Assert.That(end, Does.Contain("\"finish_states_skipped\":0"));
+		}
+
+		[Test]
+		public void SerializationTimeCountsOnlyTheLinesSincePreviousTickRecord()
+		{
+			var batches = new List<string>();
+			var sink = NewSink(batches);
+			sink.Tick(1, t => sink.Commit(BotDecisionLine.Begin("header", t)));
+			sink.Tick(2, _ => { });
+			for (var i = 0; i < 20000; i++)
+				sink.Commit(BotDecisionLine.Begin("decision", 3, "m").Int("i", i));
+			sink.Tick(3, _ => { });
+			sink.Tick(4, _ => { });
+			var tick = Lines(batches).Where(l => l.Contains("\"kind\":\"tick\"")).ToList();
+			Assert.That(tick, Has.Count.EqualTo(4));
+			Assert.That(tick[1], Does.Contain("\"serialization_us\":0"), "nothing committed between tick 1 and tick 2");
+			var busy = System.Text.RegularExpressions.Regex.Match(tick[2], "\"serialization_us\":(\\d+)").Groups[1].Value;
+			Assert.That(long.Parse(busy), Is.GreaterThan(0), "the 20000 lines committed between tick 2 and tick 3 are timed");
+			Assert.That(tick[3], Does.Contain("\"serialization_us\":0"), "the count restarts after each tick record");
 		}
 
 		[Test]

@@ -105,7 +105,6 @@ namespace OpenRA.Mods.Cameo.Dev
 
 			var tick = world.WorldTick;
 			var tickStart = System.Diagnostics.Stopwatch.GetTimestamp();
-			serializeTicks = 0;
 			lastTick = tick;
 			if (!headerWritten)
 			{
@@ -130,6 +129,7 @@ namespace OpenRA.Mods.Cameo.Dev
 				.Long("sink_tick_us", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - tickStart))
 				.Long("serialization_us", Micros(serializeTicks))
 				.Long("flush_us", Micros(lastFlushTicks)));
+			serializeTicks = 0; // the next tick's serialization_us counts only what is committed after this record
 			Flush(tick, finalRecord: false);
 		}
 

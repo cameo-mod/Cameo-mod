@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Traits
 	/// writer refused), final_snapshot (game over: the cached state of every module, plus the skipped list) and end.
 	/// Lines are gathered per world tick and handed to the writer thread as one batch.
 	/// Observation only: it reads module state and never changes it; a source exception never reaches the simulation.
-	/// Wall-clock fields (dump_us, sink_tick_us, serialization_us, flush_us, final_dump_us) differ between runs. Log comparers must ignore them.
+	/// Wall-clock fields (dump_us, sink_tick_us, serialization_us, flush_us, final_dump_us) differ between runs. Log comparers must ignore them. Tick cost = sink_tick_us + the next tick's flush_us + serialization_us.
 	/// </summary>
 	public sealed class BotDecisionLogSink : IBotDecisionSink
 	{
@@ -43,7 +43,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		// cached snapshot that game over writes, so it does no new dumps); wall-clock ticks for the tick record.
 		long dumpSeq;
 		readonly DumpBuffer dumpBuffer = new();
-		readonly Dictionary<IBotDecisionSource, List<BotDecisionLine>> stateCache = new();
+		sealed record StateSnapshot(int Tick, long DumpId, List<BotDecisionLine> Rows);
+		readonly Dictionary<IBotDecisionSource, StateSnapshot> stateCache = new();
 		long serializeTicks;
 		long lastFlushTicks;
 
@@ -105,7 +106,6 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			var tickStart = System.Diagnostics.Stopwatch.GetTimestamp();
-			serializeTicks = 0;
 			lastTick = tick;
 			if (!headerWritten)
 			{
@@ -140,6 +140,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Long("sink_tick_us", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - tickStart))
 				.Long("serialization_us", Micros(serializeTicks))
 				.Long("flush_us", Micros(lastFlushTicks)));
+			serializeTicks = 0; // the next tick's serialization_us counts only what is committed after this record
 			Flush(tick);
 		}
 
@@ -164,7 +165,12 @@ namespace OpenRA.Mods.Cameo.Traits
 					if (stateCache.TryGetValue(source, out var snapshot))
 					{
 						cached++;
-						foreach (var row in snapshot)
+						// BDL-HARDEN-02: the marker says these rows are a copy of an earlier dump, not a new one.
+						Commit(BotDecisionLine.Begin("final_state", tick, ModuleIdOf(source))
+							.Int("state_tick", snapshot.Tick)
+							.Long("dump_id", snapshot.DumpId)
+							.Int("rows", snapshot.Rows.Count));
+						foreach (var row in snapshot.Rows)
 							Commit(row);
 					}
 					else
@@ -289,7 +295,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				RecordError(ModuleIdOf(source), tick, failure);
 			}
 			else if (snapshot)
-				stateCache[source] = new List<BotDecisionLine>(rows.Lines);
+				stateCache[source] = new StateSnapshot(tick, id, new List<BotDecisionLine>(rows.Lines));
 		}
 
 		static long Micros(long ticks) => ticks * 1_000_000 / System.Diagnostics.Stopwatch.Frequency;

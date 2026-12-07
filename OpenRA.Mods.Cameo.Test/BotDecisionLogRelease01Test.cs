@@ -100,7 +100,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var text = string.Concat(batches);
 			// dump, tick and final_snapshot are the BDL-HARDEN-02 observability rows; the writer order of the rest is checked here.
 			var kinds = text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split("\"kind\":\"")[1].Split('"')[0])
-				.Where(k => k is not ("dump" or "tick" or "final_snapshot")).ToArray();
+				.Where(k => k is not ("dump" or "tick" or "final_snapshot" or "final_state")).ToArray();
 			Assert.That(kinds, Is.EqualTo(new[] { "header", "switch", "state", "state", "end" }));
 			Assert.That(text, Does.Contain("\"kind\":\"final_snapshot\""));
 			Assert.That(source.Switches, Is.EqualTo(1));
