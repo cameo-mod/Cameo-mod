@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using OpenRA.Graphics;
 using OpenRA.Mods.CA.Traits;
@@ -184,6 +185,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool YardRefreshOn => Info.YardRefresh && !ablateYardRefresh.Off(player, AblationIds.YardRefresh);
 		readonly YardView yardView = new();
 		int yardRefreshes;
+		bool yardViewSynced;
 
 		/// <summary>How many own-yard events refreshed the list (for the tests and the decision log).</summary>
 		public int YardRefreshes => yardRefreshes;
@@ -317,8 +319,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			assetIndex.Add(a.ActorID, a.Owner, a);
 			Classify(a, snapshot);
 
+			// YARD-REFRESH-01 (Y1): a captured actor keeps its id. A cursor pass already past that id never reaches it, so the pass in progress takes it now (the new snapshot would lack it until the next full pass).
+			if (building != null && a.ActorID < buildFrom)
+				Classify(a, building);
+
 			// YARD-REFRESH-01: Classify listed it among the own yards (the type is read there, after the ownership and life tests, not here).
-			if (YardRefreshOn && a.Owner == player && snapshot.OwnYards.Contains(a))
+			if (a.Owner == player && YardRefreshOn && snapshot.OwnYards.Contains(a))
 				RefreshOwnYards();
 		}
 
@@ -344,7 +350,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var live = new List<(uint Id, CPos Cell)>(snapshot.OwnYards.Count);
 			foreach (var y in snapshot.OwnYards)
-				if (!y.IsDead && y.IsInWorld)
+				if (!y.IsDead && y.IsInWorld && y.Owner == player)
 					live.Add((y.ActorID, y.Location));
 
 			yardView.Refresh(live);
@@ -354,6 +360,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			snapshotSerial++;
 			expandContextTick = int.MinValue;
 			yardRefreshes++;
+			yardViewSynced = true;
+		}
+
+		// YARD-REFRESH-01 (Y2b): DEV only. The replan walk rebuilds the yard list from the world; once the events have run, the event-kept list must be the same set. A difference is an anomaly for the post-game analysis.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void CheckYardRefresh(List<CPos> walk)
+		{
+			if (!YardRefreshOn || !yardViewSynced)
+				return;
+
+			var a = walk.OrderBy(c => c.X).ThenBy(c => c.Y).ToList();
+			var b = yardView.Cells.OrderBy(c => c.X).ThenBy(c => c.Y).ToList();
+			if (!a.SequenceEqual(b))
+				Log.Write("debug", $"AI ({player.ClientIndex}): yard_refresh_mismatch tick {world.WorldTick} walk [{string.Join(";", a)}] events [{string.Join(";", b)}]");
 		}
 
 		// Ownership, life, visibility, and only then the type: an allied actor we cannot see is never classified. Own actors are always visible to us.

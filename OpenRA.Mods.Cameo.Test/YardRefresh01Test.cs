@@ -138,7 +138,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var add = fix.Substring(fix.IndexOf("void AssetAdded(Actor a)", StringComparison.Ordinal));
 			add = add.Substring(0, add.IndexOf("void AssetRemoved(Actor a)", StringComparison.Ordinal));
-			Assert.That(add, Does.Contain("if (YardRefreshOn && a.Owner == player && snapshot.OwnYards.Contains(a))\n\t\t\t\tRefreshOwnYards();"));
+			Assert.That(add, Does.Contain("if (a.Owner == player && YardRefreshOn && snapshot.OwnYards.Contains(a))\n\t\t\t\tRefreshOwnYards();"));
 			Assert.That(add.IndexOf("Classify(a, snapshot);", StringComparison.Ordinal), Is.LessThan(add.IndexOf("RefreshOwnYards();", StringComparison.Ordinal)), "the new yard is classified before the list is rebuilt");
 
 			var remove = fix.Substring(fix.IndexOf("void AssetRemoved(Actor a)", StringComparison.Ordinal));
@@ -159,11 +159,116 @@ namespace OpenRA.Mods.Cameo.Test
 			var start = fix.IndexOf("void RefreshOwnYards()", StringComparison.Ordinal);
 			Assert.That(start, Is.GreaterThan(0));
 			var body = fix.Substring(start, 900);
-			Assert.That(body, Does.Contain("if (!y.IsDead && y.IsInWorld)"));
+			Assert.That(body, Does.Contain("if (!y.IsDead && y.IsInWorld && y.Owner == player)"));
 			Assert.That(body, Does.Contain("yardView.Refresh(live);"));
 			Assert.That(body, Does.Contain("ownYardCells = yardView.Cells;"));
 			Assert.That(body, Does.Contain("snapshotSerial++;"));
 			Assert.That(body, Does.Contain("expandContextTick = int.MinValue;"));
+		}
+
+		// Y2a: a minimal model of the snapshot pass (AccessSnapshot + StepSnapshot paging + the add and remove handlers), driven by ids. The source pins below tie it to the code.
+		sealed class PassModel
+		{
+			public const int Page = 2;
+			public sealed record A(uint Id, int Owner, bool Yard);
+			readonly SortedDictionary<uint, A> index = new();
+			public HashSet<uint> Snapshot = new();
+			HashSet<uint> building;
+			uint from;
+			public bool PassFix = true;
+			public readonly Planner.YardView View = new();
+			const int Me = 1;
+
+			void Classify(A a, HashSet<uint> into) { if (a.Owner == Me && a.Yard) into.Add(a.Id); }
+
+			public void Seed(params A[] all) { foreach (var a in all) { index[a.Id] = a; Classify(a, Snapshot); } Refresh(); }
+
+			public void Add(A a)
+			{
+				index[a.Id] = a;
+				Classify(a, Snapshot);
+				if (PassFix && building != null && a.Id < from)
+					Classify(a, building);
+				if (a.Owner == Me && Snapshot.Contains(a.Id))
+					Refresh();
+			}
+
+			public void Remove(uint id)
+			{
+				if (!index.Remove(id))
+					return;
+				var was = Snapshot.Contains(id);
+				Snapshot.Remove(id);
+				building?.Remove(id);
+				if (was)
+					Refresh();
+			}
+
+			public void Step()
+			{
+				if (building == null) { building = new HashSet<uint>(); from = 0; }
+				var page = index.Where(kv => kv.Key >= from).Take(Page).ToList();
+				foreach (var kv in page) { Classify(kv.Value, building); from = kv.Key + 1; }
+				if (page.Count < Page) { Snapshot = building; building = null; }
+			}
+
+			void Refresh() => View.Refresh(Snapshot.Select(i => (i, new CPos((int)i, 0))));
+			public List<uint> Yards => View.Cells.Select(c => (uint)c.X).ToList();
+		}
+
+		[Test]
+		public void CaptureInAfterTheCursorSurvivesTheSwapAndALaterYardEvent()
+		{
+			foreach (var fix in new[] { true, false })
+			{
+				var m = new PassModel { PassFix = fix };
+				m.Seed(new PassModel.A(1, 1, true), new PassModel.A(2, 2, false), new PassModel.A(3, 1, false), new PassModel.A(4, 1, false), new PassModel.A(5, 1, false));
+				m.Step();
+				m.Step();
+				// The cursor is past id 2 (it paged ids 1-4). Actor 2 is captured: removed from its owner, added to ours with the same id.
+				m.Remove(2);
+				m.Add(new PassModel.A(2, 1, true));
+				m.Step();
+				Assert.That(m.Yards, Is.EquivalentTo(new uint[] { 1, 2 }));
+				// The pass swapped in; a later own yard event rebuilds the list from the new snapshot.
+				m.Add(new PassModel.A(9, 1, true));
+				if (fix)
+					Assert.That(m.Yards, Is.EquivalentTo(new uint[] { 1, 2, 9 }), "the captured yard is still listed after the swap");
+				else
+					Assert.That(m.Yards, Is.Not.EquivalentTo(new uint[] { 1, 2, 9 }), "without the fix the captured yard is dropped at the swap (the Y1 shape)");
+			}
+		}
+
+		[Test]
+		public void LossRedeployCaptureOutAndTransformFollowTheEvents()
+		{
+			var m = new PassModel();
+			m.Seed(new PassModel.A(1, 1, true), new PassModel.A(2, 1, true));
+			m.Remove(1);
+			Assert.That(m.Yards, Is.EquivalentTo(new uint[] { 2 }));
+			m.Remove(2);
+			Assert.That(m.Yards, Is.Empty, "last yard lost");
+			m.Add(new PassModel.A(7, 1, true));
+			Assert.That(m.Yards, Is.EquivalentTo(new uint[] { 7 }), "redeploy");
+			m.Remove(7);
+			m.Add(new PassModel.A(7, 3, true));
+			Assert.That(m.Yards, Is.Empty, "captured out");
+			m.Remove(8);
+			m.Add(new PassModel.A(8, 1, true));
+			Assert.That(m.Yards, Is.EquivalentTo(new uint[] { 8 }), "undeploy to MCV then deploy: remove then add");
+		}
+
+		[Test]
+		public void ThePassIsTiedToTheSourceByPins()
+		{
+			var fix = Fix();
+			Assert.That(fix, Does.Contain("if (building != null && a.ActorID < buildFrom)\n\t\t\t\tClassify(a, building);"));
+			Assert.That(fix, Does.Contain("var n = assetIndex.Page(buildFrom, SnapshotPageEntries, snapshotPage);"));
+			Assert.That(fix, Does.Contain("buildFrom = id + 1;"));
+			Assert.That(fix, Does.Contain("building?.Forget(a);"));
+			Assert.That(fix, Does.Contain("void CheckYardRefresh(List<CPos> walk)"));
+			Assert.That(fix, Does.Contain("yard_refresh_mismatch"));
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"), Does.Contain("CheckYardRefresh(yardCells);\n\t\t\townYardCells = yardCells;"));
 		}
 
 		[Test]

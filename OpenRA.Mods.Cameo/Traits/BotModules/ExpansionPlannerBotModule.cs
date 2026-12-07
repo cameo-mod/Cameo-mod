@@ -4281,6 +4281,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			SlowCallMark(SlowMarkActors);
 
 			// The yards of this very walk, kept before the early return below: a replan that finds no building must not leave the previous replan's yards in the cache (EXPAND-FIX-01 F4 / R_EXPAND_FIX_04 finding 4).
+			CheckYardRefresh(yardCells);
 			ownYardCells = yardCells;
 			expandContextTick = int.MinValue; // the cached ExpandContext may hold the previous yards list as its anchors
 			if (buildingCells.Count == 0)
