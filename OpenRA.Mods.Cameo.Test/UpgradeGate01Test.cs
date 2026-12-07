@@ -138,9 +138,12 @@ namespace OpenRA.Mods.Cameo.Test
 			var ai = Ai();
 			var generic = ai.IndexOf("UnitBuilderBotModuleCA@generic:", StringComparison.Ordinal);
 			var classic = ai.IndexOf("UnitBuilderBotModuleCA@classic:", StringComparison.Ordinal);
-			var arm = ai.IndexOf("\t\tUpgradeGate: true\n", StringComparison.Ordinal);
+			const string ArmLine = "\t\tUpgradeGate: true\n";
+			var arm = ai.IndexOf(ArmLine, StringComparison.Ordinal);
 			Assert.That(arm, Is.GreaterThan(generic).And.LessThan(classic), "armed in the @generic block only");
-			Assert.That(ai.IndexOf("UpgradeGate: true", arm + 1, StringComparison.Ordinal), Is.EqualTo(-1), "armed once");
+
+			// Search past the whole matched line: arm + 1 would still find this line's own "UpgradeGate: true" two characters on.
+			Assert.That(ai.IndexOf("UpgradeGate: true", arm + ArmLine.Length, StringComparison.Ordinal), Is.EqualTo(-1), "armed once");
 		}
 
 		[Test]
