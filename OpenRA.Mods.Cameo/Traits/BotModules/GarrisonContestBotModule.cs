@@ -194,8 +194,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// The contested-buildings frontier anchor: centroid of our own buildings; null until the yard deploys.
 		CPos? FrontierAnchor()
 		{
-			var buildings = world.Actors
-				.Where(a => a.Owner == player && a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<BuildingInfo>())
+			// Trait-indexed (CM FIX R_CIVIL_GARRISON_01_F1FA7D80_01): walks the Building trait list, not every actor of the world.
+			var buildings = world.ActorsHavingTrait<Building>()
+				.Where(a => a.Owner == player && a.IsInWorld && !a.IsDead)
 				.ToArray();
 			if (buildings.Length == 0)
 				return null;
@@ -328,7 +329,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// The spare-infantry buffer: only what exceeds the floor may walk, and only walkers that can
 			// actually fight from a garrison - a rifleman that cannot shoot through a port is wasted weight.
-			var pool = world.Actors
+			// Trait-indexed: only actors that carry the Garrisoner trait (CanFightFromGarrison needs GarrisonerInfo), not every actor of the world.
+			var pool = world.ActorsHavingTrait<Garrisoner>()
 				.Where(a => a.Owner == player
 					&& GarrisonContestRules.IsContestWalker(a.IsInWorld && !a.IsDead, a.IsIdle,
 						CanFightFromGarrison(a), BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)))
