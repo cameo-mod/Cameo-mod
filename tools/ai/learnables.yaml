@@ -826,3 +826,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    engineer.route_calls:
+        rank: 54
+        name: Engineer safe-route searches per world tick (ENGINEER-CAPTURE-02, ablation row er_route_learned_cap; the hard perf cap SafeRouteCallsHardCap bounds it)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.cs:EngineerBotModule; EngineerRouteCap.cs:EngineerRouteCap
+        knob: SafeRouteCallsPerTick
+        bounds: min=1,max=4,safety_floor=1,unit=calls_per_tick
+        prior: 3
+        feature_schema: S.engineer_capture_assignments,S.route_searches_run,S.route_calls_deferred,E.seen_defence,personality
+        credit_metric: engineer_assignments_per_route_search_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

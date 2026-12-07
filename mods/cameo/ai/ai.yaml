@@ -4808,6 +4808,10 @@ Player:
 		# reuses it (the ranking used to spend the 3-search cap, so the gate was always deferred and no engineer was assigned); the final approach (ApproachCells of the target) charges no danger in the search.
 		RouteReuse: true
 		RouteApproachFree: true
+		# ENGINEER-CAPTURE-02 (USER ruling 12-06; row er_route_learned_cap): the searches per tick are the learned knob engineer.route_calls (prior 3) inside 1..SafeRouteCallsHardCap. The hard cap is the perf guard:
+		# a tick costs at most 4 x SafeRouteExpansionBudget (2000) cell evaluations. No accepted snapshot / no provider = the fixed 3, exactly as before.
+		LearnedRouteCalls: true
+		SafeRouteCallsHardCap: 4
 		TransportChance: 25
 		# ENGDROP (ENGDROP_DESIGN_01, spec 02): drops come from the two-trigger scheduler. Trigger B on the equal-step ladder:
 		# chance 50 + 5 r %, every 525 - 30 r ticks, first due 675 - 60 r ticks after match start (r = 0 noob .. 10 cameogod;

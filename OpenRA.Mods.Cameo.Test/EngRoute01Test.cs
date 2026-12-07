@@ -81,7 +81,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var body = SafeRouteBody(Engineer());
 			Assert.That(body, Does.Contain("if (budget && Info.SafeRouteCallsPerTick > 0)"));
 			Assert.That(body, Does.Contain("if (routeCallsTick != world.WorldTick)"));
-			Assert.That(body, Does.Contain("if (routeCalls >= Info.SafeRouteCallsPerTick)"));
+			// ENGINEER-CAPTURE-02: the cap is the per-tick resolved routeCallCap (= SafeRouteCallsPerTick unless the learned cap is on); the pin moved with it.
+			Assert.That(body, Does.Contain("if (routeCalls >= routeCallCap)"));
 			Assert.That(body, Does.Contain("RouteCallsDeferred++;"));
 			Assert.That(body.IndexOf("routeCalls++;", StringComparison.Ordinal), Is.GreaterThan(body.IndexOf("RouteCallsDeferred++;", StringComparison.Ordinal)));
 

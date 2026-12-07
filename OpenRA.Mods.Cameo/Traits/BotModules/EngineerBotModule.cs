@@ -94,6 +94,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("ENG-ROUTE-01: SafeRoute searches per world tick (0 = unlimited).")]
 		public readonly int SafeRouteCallsPerTick = 3;
 
+		[Desc("ENGINEER-CAPTURE-02 (USER ruling 12-06): the searches per world tick become a LEARNED count (knob engineer.route_calls, prior SafeRouteCallsPerTick) that can only choose from 1 up to SafeRouteCallsHardCap.",
+			"Needs SafeRouteBudget and SafeRouteCallsPerTick > 0. Gated by ablation row er_route_learned_cap. false = the fixed SafeRouteCallsPerTick.")]
+		public readonly bool LearnedRouteCalls = false;
+
+		[Desc("ENGINEER-CAPTURE-02: the HARD perf cap on SafeRoute searches per world tick. A learned count never passes it and it does not change SafeRouteExpansionBudget, so a tick costs at most",
+			"SafeRouteCallsHardCap x SafeRouteExpansionBudget cell evaluations. Below 1 = the learned count is bounded by SafeRouteCallsPerTick only.")]
+		public readonly int SafeRouteCallsHardCap = 3;
+
 		[Desc("ENG-ROUTE-01: ticks a cell's danger value is reused (1 = recomputed every tick).")]
 		public readonly int DangerCacheTicks = 8;
 
@@ -329,6 +337,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateRouteBudget; // ABLATE-01 hook er_route_budget (ENG-ROUTE-01; DEV provider only; release = on): off = the unbounded SafeRoute search
 		AblationLatch ablateRouteReuse; // ABLATE-01 hook er_route_reuse (ENGINEER-CAPTURE-01 F-1; DEV provider only; release = on): off = the route gate searches again
 		AblationLatch ablateRouteApproachFree; // ABLATE-01 hook er_route_approach_free (ENGINEER-CAPTURE-01 F-2; DEV provider only; release = on): off = the search charges the approach ring
+		AblationLatch ablateRouteLearnedCap; // ABLATE-01 hook er_route_learned_cap (ENGINEER-CAPTURE-02; DEV provider only; release = on): off = the fixed SafeRouteCallsPerTick
 
 		// ENG-ROUTE-01: the bounded safe-route search. routeCalls counts the searches started in world tick routeCallsTick.
 		bool RouteBudgetOn => Info.SafeRouteBudget && Info.MaxExposedRouteCells >= 0 && !ablateRouteBudget.Off(player, AblationIds.EngRouteBudget);
@@ -340,6 +349,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// ENGINEER-CAPTURE-01 F-2: the final approach carries no danger cost in the search, as in ExposedCells.
 		bool RouteApproachFreeOn => Info.RouteApproachFree && !ablateRouteApproachFree.Off(player, AblationIds.EngRouteApproachFree);
+
+		// ENGINEER-CAPTURE-02: the per-tick search count is the learned knob engineer.route_calls inside 1..SafeRouteCallsHardCap. The knob is resolved once per RouteCapRefreshTicks (the match-up changes
+		// slowly and the table is frozen in play), never per call: no read of the table on the search path after the first resolve, and routeCallCap is only rolled when the world tick changes.
+		const int RouteCapRefreshTicks = 250;
+		bool RouteLearnedCapOn => Info.LearnedRouteCalls && !ablateRouteLearnedCap.Off(player, AblationIds.EngRouteLearnedCap);
+		IBotLearnedKnobs routeKnobs;
+		bool routeKnobsResolved;
+		int routeCapResolvedAt = int.MinValue;
+		int routeCapResolved;
+		int routeCallCap;
+
+		int RouteCallCap()
+		{
+			if (!RouteLearnedCapOn)
+				return Info.SafeRouteCallsPerTick;
+
+			var tick = world.WorldTick;
+			if (routeCapResolvedAt != int.MinValue && tick - routeCapResolvedAt < RouteCapRefreshTicks)
+				return routeCapResolved;
+
+			if (!routeKnobsResolved)
+			{
+				routeKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				routeKnobsResolved = true;
+			}
+
+			routeCapResolvedAt = tick;
+			return routeCapResolved = EngineerRouteCap.Effective(routeKnobs, Info.SafeRouteCallsPerTick, Info.SafeRouteCallsHardCap);
+		}
 
 		/// <summary>ENG-ROUTE-01: the last SafeRoute call returned null because of the budget (call cap, overrun memory or overrun), not because the route is unsafe or missing; callers that would punish a null must not.</summary>
 		bool RouteRefused;
@@ -1648,14 +1686,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					routeCallsTick = world.WorldTick;
 					routeCalls = 0;
+					routeCallCap = RouteCallCap();
 				}
 
-				if (routeCalls >= Info.SafeRouteCallsPerTick)
+				if (routeCalls >= routeCallCap)
 				{
 					RouteCallsDeferred++;
 					RouteRefused = true;
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} deferred (call cap {Info.SafeRouteCallsPerTick}) tick {world.WorldTick}");
+					Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} deferred (call cap {routeCallCap}) tick {world.WorldTick}");
 #endif
 					return null;
 				}
