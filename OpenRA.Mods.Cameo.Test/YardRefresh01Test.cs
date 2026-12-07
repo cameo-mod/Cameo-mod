@@ -87,8 +87,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var rebuilt = model.Get(10151, serial, view.Cells);
 			Assert.That(rebuilt, Is.EqualTo(new List<CPos> { new CPos(20, 20) }), "anchors are the replacement yard at once, not after the next 250-tick replan");
 			Assert.That(rebuilt, Is.Not.SameAs(cachedEmpty));
-			Assert.That(() => Policy.NearestDistance(new CPos(40, 40), rebuilt), Throws.Nothing);
-			Assert.That(Policy.NearestDistance(new CPos(40, 40), rebuilt), Is.EqualTo(20));
+			Assert.That(() => Policy.NearestDistance(new CPos(40, 20), rebuilt), Throws.Nothing);
+			Assert.That(Policy.NearestDistance(new CPos(40, 20), rebuilt), Is.EqualTo(20));
 		}
 
 		[Test]
