@@ -1784,8 +1784,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var inProduction = new HashSet<string>(StringComparer.Ordinal);
 			var queuedIn = new Dictionary<string, string>(StringComparer.Ordinal); // item name -> key of the exact queue instance holding it
-			var paidQueued = 0; // UPGRADE-GATE-01: queued upgrade-like items that still draw cash
 			UbSubStart(3);
+			var paidQueued = 0; // UPGRADE-GATE-01: queued upgrade-like items that still draw cash
 			foreach (var category in Info.UpgradeServiceQueues)
 				foreach (var queue in AIUtils.FindQueues(player, category))
 					foreach (var queued in queue.AllQueued())
@@ -1797,15 +1797,16 @@ namespace OpenRA.Mods.CA.Traits
 					}
 			UbSubStop(3);
 
-			// UPGRADE-GATE-01 (row upg_gate): the facts of this visit, read once (UnitBuilderBotModuleCA.UpgradeGate.cs).
-			var gateOn = UpgradeGateOn;
-			if (gateOn)
-				UpgradeGateBegin(queuedIn, paidQueued);
-
 			UbSubStart(2);
 			UpgradeScanOnce();
 			UpgradeSettle(queuedIn);
 			UbSubStop(2);
+
+			// UPGRADE-GATE-01 (row upg_gate): the facts of this visit, read once (UnitBuilderBotModuleCA.UpgradeGate.cs). It reads only
+			// queuedIn, paidQueued, its own outstanding list and cash, none of which the scan or the settle above changes.
+			var gateOn = UpgradeGateOn;
+			if (gateOn)
+				UpgradeGateBegin(queuedIn, paidQueued);
 
 			// an ordered item the queue has not shown yet stays reserved: it is not offered again while its order is outstanding (upg_once_registry)
 			var onceOn = UpgradeOnceOn;
