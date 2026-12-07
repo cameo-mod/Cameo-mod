@@ -112,6 +112,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly World world;
 		readonly OpenRA.Player player;
 
+		AblationLatch ablateGarrisonContest; // CIVIL-GARRISON-01 row gc_garrison_contest (DEV provider only; release = on)
 		AblationLatch ablateTeamCaptureClaims; // TEAM-HIVEMIND-01 slice 5 hook bf_team_capture_claims (DEV provider only; release = on)
 		AblationLatch ablateTeamCaptureShard; // TEAM-HIVEMIND-01 slice 5 hook bf_capture_shard (DEV provider only; release = on)
 
@@ -162,6 +163,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void IBotTick.BotTick(IBot bot)
 		{
 			if (!scanTicks.TryFire(BotVisitClock.Of(bot)))
+				return;
+
+			if (ablateGarrisonContest.Off(player, AblationIds.GarrisonContest))
 				return;
 
 			if (!providersSearched)

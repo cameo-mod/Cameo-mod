@@ -91,9 +91,11 @@
 		Bots: fransbot
 	# GC-1 (AI_ARCHITECTURE §12.19): garrison contest + enemy-garrison clear raids for genericbot.
 	# The arm flips these to the genericbot tier list in the increment A/B; default fransbot-only - inert on master.
+	# CIVIL-GARRISON-01 (USER playtest 12-07, Orchestrator dispatch): ARMED for every genericbot tier + personality bot (the AB_garrison_contest list). With only cn2_garrison_defense armed
+	# the CA loader was off and nobody manned the neutral civilian garrisons (BDL: GarrisonContestBotModule off, GarrisonDefenseBotModule zero orders). Row gc_garrison_contest.
 	GrantConditionOnBotOwner@garrisoncontest:
 		Condition: garrison_contest
-		Bots: fransbot
+		Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# CN3 stealth squads (crystallized-nexus port): arms StealthDoctrineBotModule, the
 	# detector-memory provider the stealth drafting + states read. Same convention as the
 	# CN2/CN3 granters: fransbot by default (inert on master), the increment A/B flips it
