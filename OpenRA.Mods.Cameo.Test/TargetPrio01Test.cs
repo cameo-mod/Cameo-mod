@@ -231,11 +231,45 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var buildings = new HashSet<string> { "fact", "powr", "gun", "dome" };
 			List<string> listedWithoutTag = [], taggedNotListed = [], taggedNotBuilding = [];
-			TargetPrioClass.Report(["fact", "dome"], tagMap, buildings.Contains, TargetPrioClass.HighValueTags, listedWithoutTag, taggedNotListed, taggedNotBuilding);
+			var tech = new HashSet<string> { "tech" };
+			TargetPrioClass.Report(["fact", "dome", "tech"], tagMap, buildings.Contains, TargetPrioClass.HighValueTags, tech, listedWithoutTag, taggedNotListed, taggedNotBuilding);
 
 			Assert.That(listedWithoutTag, Is.EqualTo(new[] { "dome" }));
 			Assert.That(taggedNotListed, Is.EqualTo(new[] { "powr" }));
+
+			listedWithoutTag.Clear();
+			taggedNotListed.Clear();
+			taggedNotBuilding.Clear();
+			TargetPrioClass.Report(["fact"], tagMap, buildings.Contains, TargetPrioClass.HighValueTags, tech, listedWithoutTag, taggedNotListed, taggedNotBuilding);
+			Assert.That(taggedNotListed, Is.EqualTo(new[] { "powr", "tech" }));
 			Assert.That(taggedNotBuilding, Is.EqualTo(new[] { "mobilefactory" }));
+		}
+
+		// USER 2026-12-07: radar, communications and tech buildings are high-value, found by role.
+		[Test]
+		public void ATechBuildingGrantsAPrerequisiteSomethingAsksFor()
+		{
+			var required = new HashSet<string> { "radar", "techcenter" };
+			Assert.That(TargetPrioRules.IsTechBuilding(true, false, ["dome", "radar"], required), Is.True);
+			Assert.That(TargetPrioRules.IsTechBuilding(true, false, ["silo"], required), Is.False, "nothing asks for a silo");
+			Assert.That(TargetPrioRules.IsTechBuilding(true, true, ["radar"], required), Is.False, "a factory or power plant keeps its own tag");
+			Assert.That(TargetPrioRules.IsTechBuilding(false, false, ["radar"], required), Is.False, "buildings only");
+			Assert.That(TargetPrioRules.IsTechBuilding(true, false, null, required), Is.False);
+			Assert.That(TargetPrioRules.IsTechBuilding(true, false, [], required), Is.False);
+
+			Assert.That(TargetPrioRules.RequiredName("radar"), Is.EqualTo("radar"));
+			Assert.That(TargetPrioRules.RequiredName("~radar"), Is.EqualTo("radar"));
+			Assert.That(TargetPrioRules.RequiredName("!radar"), Is.Null);
+			Assert.That(TargetPrioRules.RequiredName(""), Is.Null);
+		}
+
+		// USER 2026-12-07: gunships target like ground units. Only artillery and bombers have their own order.
+		[Test]
+		public void EveryRoleButArtilleryAndBomberUsesTheLineOrder()
+		{
+			Assert.That(TargetPrioClass.OwnRole(new HashSet<string> { "gunship" }), Is.EqualTo(TargetOwnRole.Line));
+			Assert.That(TargetPrioFilter.OrderFor(TargetPrioClass.OwnRole(new HashSet<string> { "gunship" })), Is.SameAs(TargetPrioFilter.LineOrder));
+			Assert.That(Kept(TargetOwnRole.Line, C(Plant, TargetClass.HighValue), C(Tank, TargetClass.Combat), C(Turret, TargetClass.Defence)), Is.EqualTo(new[] { Tank, Turret }));
 		}
 
 		[Test]

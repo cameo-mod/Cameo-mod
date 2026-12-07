@@ -39,8 +39,8 @@ namespace OpenRA.Mods.CA.Traits
 	public static class TargetPrioClass
 	{
 		/// <summary>
-		/// The tags that make a BUILDING high-value (04 E2). A tech tag is not decided (USER); it is added by passing a
-		/// wider set to <see cref="HasAnyTag"/>, not by editing this class.
+		/// The tags that make a BUILDING high-value (04 E2). Tech buildings (USER 2026-12-07) have no tag in the shared tag
+		/// map; they come from <see cref="TargetPrioRules.TechBuildings"/> and the caller ORs them in.
 		/// </summary>
 		public static readonly IReadOnlySet<string> HighValueTags = new HashSet<string>(StringComparer.Ordinal)
 		{
@@ -102,14 +102,19 @@ namespace OpenRA.Mods.CA.Traits
 			IReadOnlyDictionary<string, HashSet<string>> tagMap,
 			Func<string, bool> isBuilding,
 			IReadOnlySet<string> highValueTags,
+			IReadOnlySet<string> techBuildings,
 			List<string> listedWithoutTag,
 			List<string> taggedBuildingNotListed,
 			List<string> taggedNotBuilding)
 		{
 			var listed = new HashSet<string>(highValueNames, StringComparer.Ordinal);
 			foreach (var name in listed)
-				if (!tagMap.TryGetValue(name, out var tags) || !HasAnyTag(tags, highValueTags) || !isBuilding(name))
+				if (!techBuildings.Contains(name) && (!tagMap.TryGetValue(name, out var tags) || !HasAnyTag(tags, highValueTags) || !isBuilding(name)))
 					listedWithoutTag.Add(name);
+
+			foreach (var name in techBuildings)
+				if (!listed.Contains(name))
+					taggedBuildingNotListed.Add(name);
 
 			foreach (var kv in tagMap)
 			{

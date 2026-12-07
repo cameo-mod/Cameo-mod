@@ -55,7 +55,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>
 	/// TARGET-PRIO TP-1: pure filter (01 section 3.2, 05 E1). It returns the candidates of the first non-empty group of
 	/// the role's order. It only drops candidates, never adds one, so it is fog-honest for any fog-honest input. An order
-	/// is data: a new order (a gunship order, not decided) is a new array, not a change to <see cref="Keep"/>.
+	/// is data. Gunships use the Line order (USER 2026-12-07: gunships target like ground units).
 	/// </summary>
 	public static class TargetPrioFilter
 	{
