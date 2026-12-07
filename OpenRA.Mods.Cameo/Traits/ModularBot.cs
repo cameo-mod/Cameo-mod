@@ -221,6 +221,12 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (info.RoundRobin && !info.RoundRobinFamily)
 				throw new YamlException($"Bot type '{info.Type}' sets RoundRobin without RoundRobinFamily.");
 
+			// A queue that holds nothing cannot drop or hold an order, and a quotient of 0 divides by zero: both fail at creation.
+			if (info.MaxQueuedOrders <= 0)
+				throw new YamlException($"Bot type '{info.Type}' sets MaxQueuedOrders {info.MaxQueuedOrders}; it must be above 0.");
+			if (info.MinOrderQuotientPerTick <= 0)
+				throw new YamlException($"Bot type '{info.Type}' sets MinOrderQuotientPerTick {info.MinOrderQuotientPerTick}; it must be above 0.");
+
 			this.info = info;
 			world = init.World;
 			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
@@ -700,7 +706,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		void DrainOrders()
 		{
 			ReconcileLeaseConflicts();
-			var ordersToIssueThisTick = Math.Min((orders.Count + info.MinOrderQuotientPerTick - 1) / info.MinOrderQuotientPerTick, orders.Count);
+			// Ceiling of count / quotient without the (count + quotient - 1) sum, which can overflow.
+			var quotient = info.MinOrderQuotientPerTick;
+			var ordersToIssueThisTick = Math.Min(orders.Count / quotient + (orders.Count % quotient == 0 ? 0 : 1), orders.Count);
 			for (var i = 0; i < ordersToIssueThisTick && orders.Count > 0; i++)
 			{
 				var item = orders.First.Value;
