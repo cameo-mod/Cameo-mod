@@ -107,9 +107,11 @@ namespace OpenRA.Mods.Cameo.Test
 			sink.Tick(1, t => sink.Commit(BotDecisionLine.Begin("header", t)));
 			sink.Commit(BotDecisionLine.Begin("decision", 2, "m").Int("seat", 1));
 			sink.Tick(2, _ => { });
-			Assert.That(lines, Has.Count.EqualTo(2));
-			Assert.That(lines[0], Does.EndWith(",\"seq\":1}"));
-			Assert.That(lines[1], Does.StartWith("{\"v\":1,\"kind\":\"decision\"").And.EndWith(",\"seq\":2}"));
+			// header, tick 1, decision, tick 2 (BDL-HARDEN-02: every tick writes its tick record)
+			Assert.That(lines, Has.Count.EqualTo(4));
+			for (var i = 0; i < lines.Count; i++)
+				Assert.That(lines[i], Does.EndWith($",\"seq\":{i + 1}}}"));
+			Assert.That(lines[2], Does.StartWith("{\"v\":1,\"kind\":\"decision\"").And.EndWith(",\"seq\":3}"));
 		}
 
 		[Test]

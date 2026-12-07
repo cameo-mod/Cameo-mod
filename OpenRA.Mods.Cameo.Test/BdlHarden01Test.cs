@@ -19,21 +19,43 @@ using OpenRA.Mods.Cameo.Traits;
 namespace OpenRA.Mods.Cameo.Test
 {
 	/// <summary>
-	/// BDL-HARDEN-01: the decision log stays pure and bounded. A missing resource provider writes no resource fields (absent, not 0),
-	/// a disabled module clears its window counters, every dump row carries its own time ("dump_us"), and the game-over dump touches
-	/// at most FinishStateSourceCap sources.
+	/// BDL-HARDEN-01/02: the decision log stays pure and bounded. A missing resource provider writes no resource fields (absent, not 0),
+	/// a disabled module clears its window counters, a dump's time is recorded once (a "dump" row, not every row), every tick has its
+	/// tick record, and game over writes the cached snapshot of every module (no new dumps) plus the list of modules without one.
 	/// </summary>
 	[TestFixture]
 	public sealed class BdlHarden01Test
 	{
 		static string LogSource() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/ModularBot.DecisionLog.cs")).Replace("\r\n", "\n");
 
-		sealed class OneRowSource : IBotDecisionSource
+		sealed class RowSource : IBotDecisionSource
 		{
-			public string ModuleId => "fake";
+			readonly string id;
+			readonly int rows;
+
+			public RowSource(string id, int rows = 1)
+			{
+				this.id = id;
+				this.rows = rows;
+			}
+
+			public int StateCalls { get; private set; }
+			public string ModuleId => id;
 			public void DescribeSwitches(IBotDecisionSink sink, int tick) { }
-			public void DescribeState(IBotDecisionSink sink, int tick) => sink.Commit(BotDecisionLine.Begin("state", tick, "fake").Int("x", 1));
+
+			public void DescribeState(IBotDecisionSink sink, int tick)
+			{
+				StateCalls++;
+				for (var i = 0; i < rows; i++)
+					sink.Commit(BotDecisionLine.Begin("state", tick, id).Int("x", i));
+			}
 		}
+
+		static BotDecisionLogSink NewSink(List<string> batches) =>
+			new BotDecisionLogSink(b => { batches.Add(b); return true; }, () => { });
+
+		static string[] Lines(List<string> batches) =>
+			string.Concat(batches).Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
 		[Test]
 		public void AMissingResourceProviderWritesNoResourceFields()
@@ -53,32 +75,88 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void EveryDumpRowCarriesItsOwnTime()
+		public void TheDumpTimeIsRecordedOnceNotPerRow()
 		{
 			var batches = new List<string>();
-			var sink = new BotDecisionLogSink(b => { batches.Add(b); return true; }, () => { });
+			var sink = NewSink(batches);
 			sink.Tick(1, t => sink.Commit(BotDecisionLine.Begin("header", t)));
-			sink.Register(new OneRowSource());
+			sink.Register(new RowSource("fake", rows: 3));
 			sink.Tick(300, _ => { });
-			var lines = string.Concat(batches).Split('\n', StringSplitOptions.RemoveEmptyEntries);
-			var state = lines.Single(l => l.Contains("\"kind\":\"state\""));
-			Assert.That(state, Does.Contain("\"dump_us\":"));
+			var lines = Lines(batches);
+			var state = lines.Where(l => l.Contains("\"kind\":\"state\"")).ToList();
+			Assert.That(state, Has.Count.EqualTo(3));
+			Assert.That(state.All(l => l.Contains("\"dump_id\":")), Is.True);
+			Assert.That(state.Any(l => l.Contains("\"dump_us\":")), Is.False);
+			var dump = lines.Single(l => l.Contains("\"kind\":\"dump\"") && l.Contains("\"module\":\"fake\"") && l.Contains("\"t\":300,"));
+			Assert.That(dump, Does.Contain("\"dump_us\":"));
+			Assert.That(dump, Does.Contain("\"rows\":3"));
 		}
 
 		[Test]
-		public void TheGameOverDumpIsBounded()
+		public void EveryTickWritesItsTickRecord()
 		{
 			var batches = new List<string>();
-			var sink = new BotDecisionLogSink(b => { batches.Add(b); return true; }, () => { });
+			var sink = NewSink(batches);
 			sink.Tick(1, t => sink.Commit(BotDecisionLine.Begin("header", t)));
-			for (var i = 0; i < 6; i++)
-				sink.Register(new OneRowSource());
-			sink.Finish(5, "game_over");
-			var lines = string.Concat(batches).Split('\n', StringSplitOptions.RemoveEmptyEntries);
-			Assert.That(lines.Count(l => l.Contains("\"kind\":\"state\"")), Is.EqualTo(BotDecisionLogSink.FinishStateSourceCap));
+			sink.Tick(2, _ => { });
+			sink.Tick(3, _ => { });
+			var tick = Lines(batches).Where(l => l.Contains("\"kind\":\"tick\"")).ToList();
+			Assert.That(tick, Has.Count.EqualTo(3));
+			Assert.That(tick.All(l => l.Contains("\"sink_tick_us\":")), Is.True);
+			Assert.That(tick.All(l => l.Contains("\"serialization_us\":")), Is.True);
+			Assert.That(tick.All(l => l.Contains("\"flush_us\":")), Is.True);
+		}
+
+		[Test]
+		public void TheFinalSnapshotCoversEveryCachedModuleWithoutNewDumps()
+		{
+			var batches = new List<string>();
+			var sink = NewSink(batches);
+			sink.Tick(1, t => sink.Commit(BotDecisionLine.Begin("header", t)));
+			var sources = new[] { "a", "b", "c", "d", "e", "f" }.Select(id => new RowSource(id)).ToArray();
+			foreach (var source in sources)
+				sink.Register(source);
+
+			// Module i dumps at tick 300 + i (the spread), so all six have a cached snapshot.
+			for (var i = 0; i < sources.Length; i++)
+				sink.Tick(300 + i, _ => { });
+			var callsBefore = sources.Sum(s => s.StateCalls);
+
+			sink.Finish(310, "game_over");
+
+			Assert.That(sources.Sum(s => s.StateCalls), Is.EqualTo(callsBefore), "game over makes no new dumps");
+			var lines = Lines(batches);
+			Assert.That(lines.Count(l => l.Contains("\"kind\":\"state\"")), Is.EqualTo(sources.Length * 2), "one periodic and one cached row per module");
+			var snapshot = lines.Single(l => l.Contains("\"kind\":\"final_snapshot\""));
+			Assert.That(snapshot, Does.Contain("\"cached\":6"));
+			Assert.That(snapshot, Does.Contain("\"skipped\":0"));
+			Assert.That(snapshot, Does.Contain("\"skipped_modules\":\"\""));
+			Assert.That(snapshot, Does.Contain("\"final_dump_us\":"));
 			var end = lines.Single(l => l.Contains("\"kind\":\"end\""));
-			Assert.That(end, Does.Contain($"\"finish_states_dumped\":{BotDecisionLogSink.FinishStateSourceCap}"));
-			Assert.That(end, Does.Contain($"\"finish_states_skipped\":{6 - BotDecisionLogSink.FinishStateSourceCap}"));
+			Assert.That(end, Does.Contain("\"finish_states_cached\":6"));
+			Assert.That(end, Does.Contain("\"finish_states_skipped\":0"));
+		}
+
+		[Test]
+		public void AModuleWithoutACachedSnapshotIsListedAsSkipped()
+		{
+			var batches = new List<string>();
+			var sink = NewSink(batches);
+			sink.Tick(1, t => sink.Commit(BotDecisionLine.Begin("header", t)));
+			sink.Register(new RowSource("m0"));
+			sink.Register(new RowSource("m1"));
+			sink.Register(new RowSource("m2"));
+
+			sink.Tick(300, _ => { }); // only m0 (phase 0) has dumped
+			sink.Finish(301, "game_over");
+
+			var lines = Lines(batches);
+			var snapshot = lines.Single(l => l.Contains("\"kind\":\"final_snapshot\""));
+			Assert.That(snapshot, Does.Contain("\"cached\":1"));
+			Assert.That(snapshot, Does.Contain("\"skipped\":2"));
+			Assert.That(snapshot, Does.Contain("\"skipped_modules\":\"m1,m2\""));
+			var end = lines.Single(l => l.Contains("\"kind\":\"end\""));
+			Assert.That(end, Does.Contain("\"finish_states_skipped\":2"));
 		}
 	}
 }

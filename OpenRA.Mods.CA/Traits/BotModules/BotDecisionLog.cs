@@ -146,9 +146,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>BDL-ALL-02: the line as the sink writes it, with the sink's running line number last ("seq"), so a reader sees gaps and order.</summary>
 		public string Build(long seq)
 		{
-			Key("seq");
-			builder.Append(seq.ToString(CultureInfo.InvariantCulture));
-			return builder.ToString() + "}";
+			// BDL-HARDEN-02: non-mutating, so a line can be built again (the final snapshot re-commits cached rows). Same text as before.
+			return builder.ToString() + ",\"seq\":" + seq.ToString(CultureInfo.InvariantCulture) + "}";
 		}
 
 		void Key(string key)

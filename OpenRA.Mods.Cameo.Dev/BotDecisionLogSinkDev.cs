@@ -38,6 +38,11 @@ namespace OpenRA.Mods.Cameo.Dev
 		readonly HashSet<IBotDecisionSource> faulted = new();
 		readonly StringBuilder pending = new();
 		long lineSeq; // BDL-ALL-02: "seq" of every written line
+		// BDL-HARDEN-02: dump_id counter, one reusable dump buffer (dumps never nest), wall-clock ticks for the tick record.
+		long dumpSeq;
+		readonly DumpBuffer dumpBuffer = new();
+		long serializeTicks;
+		long lastFlushTicks;
 		int pendingLines;
 		int refusedBatches;
 		int refusedLines;
@@ -86,7 +91,9 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (finished)
 				return;
 
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			pending.Append(line.Build(++lineSeq)).Append('\n');
+			serializeTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
 			pendingLines++;
 		}
 
@@ -97,6 +104,8 @@ namespace OpenRA.Mods.Cameo.Dev
 				return;
 
 			var tick = world.WorldTick;
+			var tickStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			serializeTicks = 0;
 			lastTick = tick;
 			if (!headerWritten)
 			{
@@ -115,6 +124,12 @@ namespace OpenRA.Mods.Cameo.Dev
 				foreach (var source in sources.ToArray())
 					CallSource(source, tick, (s, k) => s.DescribeState(k, tick));
 
+			// BDL-HARDEN-02: sink_tick_us = this tick's header and dumps; serialization_us = building this tick's lines so far;
+			// flush_us = the write of the previous batch (this batch is written after this record).
+			Commit(BotDecisionLine.Begin("tick", tick, "decision_log")
+				.Long("sink_tick_us", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - tickStart))
+				.Long("serialization_us", Micros(serializeTicks))
+				.Long("flush_us", Micros(lastFlushTicks)));
 			Flush(tick, finalRecord: false);
 		}
 
@@ -176,8 +191,10 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (faulted.Contains(source))
 				return;
 
-			// The dump writes into a buffer, so every row of this dump can carry the time the dump took ("dump_us").
-			var rows = new DumpBuffer();
+			// The dump writes into a buffer: every row carries its dump_id, and one "dump" row carries the dump's time (dump_us).
+			var id = ++dumpSeq;
+			var rows = dumpBuffer;
+			rows.Lines.Clear();
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			Exception failure = null;
 			try
@@ -192,9 +209,14 @@ namespace OpenRA.Mods.Cameo.Dev
 			var us = Micros(System.Diagnostics.Stopwatch.GetTimestamp() - started);
 			foreach (var row in rows.Lines)
 			{
-				row.Long("dump_us", us);
+				row.Long("dump_id", id);
 				Commit(row);
 			}
+
+			Commit(BotDecisionLine.Begin("dump", tick, ModuleIdOf(source))
+				.Long("dump_id", id)
+				.Int("rows", rows.Lines.Count)
+				.Long("dump_us", us));
 
 			if (failure != null)
 			{
@@ -258,7 +280,9 @@ namespace OpenRA.Mods.Cameo.Dev
 					.Build(nextGapSeq)).Append('\n');
 			text.Append(pending);
 
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			var result = appender.TryAppend(text.ToString(), tick, out _, finalRecord);
+			lastFlushTicks = System.Diagnostics.Stopwatch.GetTimestamp() - started;
 			if (result == AiLogAppendResult.Appended)
 			{
 				refusedBatches = 0;

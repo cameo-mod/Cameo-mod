@@ -98,8 +98,11 @@ namespace OpenRA.Mods.Cameo.Test
 			sink.Finish(401, "disposed");
 
 			var text = string.Concat(batches);
-			var kinds = text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split("\"kind\":\"")[1].Split('"')[0]).ToArray();
+			// dump, tick and final_snapshot are the BDL-HARDEN-02 observability rows; the writer order of the rest is checked here.
+			var kinds = text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split("\"kind\":\"")[1].Split('"')[0])
+				.Where(k => k is not ("dump" or "tick" or "final_snapshot")).ToArray();
 			Assert.That(kinds, Is.EqualTo(new[] { "header", "switch", "state", "state", "end" }));
+			Assert.That(text, Does.Contain("\"kind\":\"final_snapshot\""));
 			Assert.That(source.Switches, Is.EqualTo(1));
 			Assert.That(completed, Is.EqualTo(1), "Finish is idempotent and closes the file once");
 			Assert.That(sink.Enabled, Is.False);
@@ -132,12 +135,15 @@ namespace OpenRA.Mods.Cameo.Test
 				sequences.Add(json.RootElement.GetProperty("seq").GetInt64());
 			}
 
-			Assert.That(sequences, Is.EqualTo(new long[] { 1, 5, 6, 7 }));
-			Assert.That(lines[1], Does.Contain("\"kind\":\"gap\""));
-			Assert.That(lines[1], Does.Contain("\"refused_batches\":2"));
-			Assert.That(lines[1], Does.Contain("\"refused_lines\":2"));
-			Assert.That(lines[1], Does.Contain("\"refused_gap_records\":1"));
-			Assert.That(lines[3], Does.Contain("\"kind\":\"end\""));
+			// BDL-HARDEN-02: each tick also writes a tick record, so a refused tick drops two lines (its decision and its tick record).
+			// Batch 1 (header, tick 1) = 1, 2. Refused: tick 2 and tick 3 (4 lines; gap prefix reserved 5, then 8). Batch 4 = gap 8,
+			// decision 9, tick 10. Finish = final_snapshot 11, end 12.
+			Assert.That(sequences, Is.EqualTo(new long[] { 1, 2, 8, 9, 10, 11, 12 }));
+			Assert.That(lines[2], Does.Contain("\"kind\":\"gap\""));
+			Assert.That(lines[2], Does.Contain("\"refused_batches\":2"));
+			Assert.That(lines[2], Does.Contain("\"refused_lines\":4"));
+			Assert.That(lines[2], Does.Contain("\"refused_gap_records\":1"));
+			Assert.That(lines[6], Does.Contain("\"kind\":\"end\""));
 		}
 
 		[Test]
