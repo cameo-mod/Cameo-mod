@@ -107,6 +107,40 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ConsecutiveRefusalsPreserveSequenceOrderAndAccountForDroppedGapPrefixes()
+		{
+			var batches = new List<string>();
+			var accept = true;
+			var sink = new BotDecisionLogSink(b => { if (accept) batches.Add(b); return accept; }, () => { });
+			sink.Tick(1, t => sink.Commit(BotDecisionLine.Begin("header", t)));
+			accept = false;
+			for (var tick = 2; tick <= 3; tick++)
+			{
+				sink.Commit(BotDecisionLine.Begin("decision", tick));
+				sink.Tick(tick, _ => { });
+			}
+
+			accept = true;
+			sink.Commit(BotDecisionLine.Begin("decision", 4));
+			sink.Tick(4, _ => { });
+			sink.Finish(5, "game_over");
+			var lines = string.Concat(batches).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+			var sequences = new List<long>();
+			foreach (var line in lines)
+			{
+				using var json = System.Text.Json.JsonDocument.Parse(line);
+				sequences.Add(json.RootElement.GetProperty("seq").GetInt64());
+			}
+
+			Assert.That(sequences, Is.EqualTo(new long[] { 1, 5, 6, 7 }));
+			Assert.That(lines[1], Does.Contain("\"kind\":\"gap\""));
+			Assert.That(lines[1], Does.Contain("\"refused_batches\":2"));
+			Assert.That(lines[1], Does.Contain("\"refused_lines\":2"));
+			Assert.That(lines[1], Does.Contain("\"refused_gap_records\":1"));
+			Assert.That(lines[3], Does.Contain("\"kind\":\"end\""));
+		}
+
+		[Test]
 		public void ARefusedBatchLeavesAGapRecordAndAThrowingSourceAnErrorRecord()
 		{
 			var batches = new List<string>();

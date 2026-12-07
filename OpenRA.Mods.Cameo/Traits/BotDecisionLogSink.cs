@@ -33,6 +33,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// </summary>
 		public const int StateSpreadTicks = BotDecisionLogSchema.StatePeriodTicks;
 
+		/// <summary>The most sources that dump their state at game over (Finish). Bounded so one tick never pays for every module.</summary>
+		public const int FinishStateSourceCap = 4;
+
 		// BDL-ALL-02: the running number of every line this sink writes ("seq", last field), gap records included.
 		long lineSeq;
 
@@ -44,6 +47,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		int pendingLines;
 		int refusedBatches;
 		int refusedLines;
+		int refusedGapRecords;
+		long nextGapSeq;
 		bool headerWritten;
 		bool finished;
 		int lastTick;
@@ -68,7 +73,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			sources.Add(source);
 			if (headerWritten)
-				CallSource(source, lastTick, s => s.DescribeSwitches(this, lastTick));
+				CallSource(source, lastTick, (s, k) => s.DescribeSwitches(k, lastTick));
 		}
 
 		public void Commit(BotDecisionLine line)
@@ -103,7 +108,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				}
 
 				foreach (var source in sources.ToArray())
-					CallSource(source, tick, s => s.DescribeSwitches(this, tick));
+					CallSource(source, tick, (s, k) => s.DescribeSwitches(k, tick));
 			}
 
 			if (tick >= BotDecisionLogSchema.StatePeriodTicks)
@@ -113,7 +118,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					for (var i = phase; i < sources.Count; i += StateSpreadTicks)
 					{
 						var source = sources[i];
-						CallSource(source, tick, s => s.DescribeState(this, tick));
+						CallSource(source, tick, (s, k) => s.DescribeState(k, tick));
 					}
 			}
 
@@ -126,10 +131,23 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (finished)
 				return;
 
+			var dumped = 0;
+			var skipped = 0;
 			if (headerWritten)
 			{
+				// Bounded: at most FinishStateSourceCap sources dump here. The rest are counted in the end record (finish_states_skipped);
+				// the last periodic state dump still holds their state.
 				foreach (var source in sources.ToArray())
-					CallSource(source, tick, s => s.DescribeState(this, tick));
+				{
+					if (dumped >= FinishStateSourceCap)
+					{
+						skipped++;
+						continue;
+					}
+
+					dumped++;
+					CallSource(source, tick, (s, k) => s.DescribeState(k, tick));
+				}
 
 				try
 				{
@@ -144,7 +162,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			Commit(BotDecisionLine.Begin("end", tick, "decision_log")
 				.Str("reason", reason)
 				.Int("refused_batches", refusedBatches)
-				.Int("refused_lines", refusedLines));
+				.Int("refused_lines", refusedLines)
+				.Int("finish_states_dumped", dumped)
+				.Int("finish_states_skipped", skipped));
 			Flush(tick);
 			finished = true;
 			sources.Clear();
@@ -198,19 +218,54 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		/// <summary>Calls one module's record method. A throw is logged once as an error record and the module is skipped from then on.</summary>
-		void CallSource(IBotDecisionSource source, int tick, Action<IBotDecisionSource> call)
+		void CallSource(IBotDecisionSource source, int tick, Action<IBotDecisionSource, IBotDecisionSink> call)
 		{
 			if (faulted.Contains(source))
 				return;
 
+			// The dump writes into a buffer, so every row of this dump can carry the time the dump took ("dump_us").
+			// The rows are committed after the timer stops, in the same order they were written.
+			var rows = new DumpBuffer();
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			Exception failure = null;
 			try
 			{
-				call(source);
+				call(source, rows);
 			}
 			catch (Exception e)
 			{
+				failure = e;
+			}
+
+			var us = Micros(System.Diagnostics.Stopwatch.GetTimestamp() - started);
+			foreach (var row in rows.Lines)
+			{
+				row.Long("dump_us", us);
+				Commit(row);
+			}
+
+			if (failure != null)
+			{
 				faulted.Add(source);
-				RecordError(ModuleIdOf(source), tick, e);
+				RecordError(ModuleIdOf(source), tick, failure);
+			}
+		}
+
+		static long Micros(long ticks) => ticks * 1_000_000 / System.Diagnostics.Stopwatch.Frequency;
+
+		/// <summary>Holds one dump's rows until the dump has been timed. A source sees this as its sink during its own dump.</summary>
+		sealed class DumpBuffer : IBotDecisionSink
+		{
+			readonly List<BotDecisionLine> lines = new();
+
+			public List<BotDecisionLine> Lines => lines;
+			public bool Enabled => true;
+			public void Register(IBotDecisionSource source) { }
+
+			public void Commit(BotDecisionLine line)
+			{
+				if (line != null)
+					lines.Add(line);
 			}
 		}
 
@@ -247,18 +302,26 @@ namespace OpenRA.Mods.Cameo.Traits
 				text.Append(BotDecisionLine.Begin("gap", tick, "decision_log")
 					.Int("refused_batches", refusedBatches)
 					.Int("refused_lines", refusedLines)
-					.Build(++lineSeq)).Append('\n');
+					.Int("refused_gap_records", refusedGapRecords)
+					.Build(nextGapSeq)).Append('\n');
 			text.Append(pending);
 
 			if (write(text.ToString()))
 			{
 				refusedBatches = 0;
 				refusedLines = 0;
+				refusedGapRecords = 0;
+				nextGapSeq = 0;
 			}
 			else
 			{
+				if (refusedBatches > 0)
+					refusedGapRecords++;
+
 				refusedBatches++;
 				refusedLines += pendingLines;
+				// Reserve the prefix number before the next batch can commit any lines.
+				nextGapSeq = ++lineSeq;
 			}
 
 			pending.Clear();

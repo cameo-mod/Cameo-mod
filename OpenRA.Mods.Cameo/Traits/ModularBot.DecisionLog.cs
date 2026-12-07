@@ -110,6 +110,12 @@ namespace OpenRA.Mods.Cameo.Traits
 					if (disabled.Length > 0)
 						disabled.Append('|');
 					disabled.Append(label);
+
+					// The window ends here too: a disabled module's counters are cleared, so a re-enabled module starts the next window at zero.
+					ordersByIssuer.Remove(label, out _);
+					moduleLogTicks[i] = 0;
+					moduleLogMax[i] = 0;
+					moduleLogCalls[i] = 0;
 					continue;
 				}
 
@@ -237,14 +243,21 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 
 			// Income and spending since the previous series line, from the player's own running totals.
-			var earned = moduleLogResources?.Earned ?? 0;
 			var line = BotDecisionLine.Begin("series", tick, "modular_bot")
-				.Int("seat", moduleLogSeat)
-				.Int("income_since_last", earned - lastEarned)
-				.Int("cash", moduleLogResources?.Cash ?? 0)
-				.Int("resources", moduleLogResources?.Resources ?? 0)
-				.Int("resource_capacity", moduleLogResources?.ResourceCapacity ?? 0)
-				.Int("own_units", ownUnits)
+				.Int("seat", moduleLogSeat);
+
+			// A missing provider writes no resource fields (absent, not 0), and the income baseline stays where it was.
+			if (moduleLogResources != null)
+			{
+				var earned = moduleLogResources.Earned;
+				line.Int("income_since_last", earned - lastEarned)
+					.Int("cash", moduleLogResources.Cash)
+					.Int("resources", moduleLogResources.Resources)
+					.Int("resource_capacity", moduleLogResources.ResourceCapacity);
+				lastEarned = earned;
+			}
+
+			line.Int("own_units", ownUnits)
 				.Long("own_unit_value", ownUnitValue)
 				.Int("own_buildings", ownBuildings)
 				.Long("own_building_value", ownBuildingValue)
@@ -256,7 +269,6 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Int("enemy_seen_buildings", seenBuildings)
 				.Long("enemy_seen_building_value", seenBuildingValue);
 
-			lastEarned = earned;
 			if (moduleLogStats != null)
 			{
 				line.Int("value_lost_since_last", moduleLogStats.DeathsCost - lastDeathsCost);
