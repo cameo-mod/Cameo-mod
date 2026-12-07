@@ -78,9 +78,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"original pick, bit-identical.")]
 		public readonly bool ScoutFrontierEnabled = false;
 
-			[Desc("SCOUT-FOG-FIX-01 (ablation row scout_fog_guard): a scout-loss mark names the attacker's region and value only while the",
-				"attacker is visible to the bot. In fog it marks only the scout's own location and loss. Off = the original mark, bit-identical.")]
-			public readonly bool ScoutFogGuardEnabled = false;
+		[Desc("SCOUT-FOG-FIX-01 (ablation row scout_fog_guard): a scout-loss mark names the attacker's region and value only while the",
+			"attacker is visible to the bot. In fog it marks only the scout's own location and loss. Off = the original mark, bit-identical.")]
+		public readonly bool ScoutFogGuardEnabled = false;
 
 		[Desc("RM-01: permille of the reach gain added to a region's base value.")]
 		public readonly int FrontierWeightPermille = 500;
