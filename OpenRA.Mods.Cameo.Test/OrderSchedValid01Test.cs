@@ -8,6 +8,7 @@
  */
 #endregion
 
+using System;
 using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits;
