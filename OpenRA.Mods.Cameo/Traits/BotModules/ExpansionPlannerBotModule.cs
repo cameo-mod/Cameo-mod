@@ -251,6 +251,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Off = the crawl waits on the reached field for its refinery until the wait times out (the pre-fix behaviour).")]
 		public readonly bool CrawlLinkStop = false;
 
+		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
+			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
+		public readonly bool YardRefresh = false;
+
 		[Desc("MCV-DEPLOY-FAIL-01: ticks a field whose handed-out deploy failed is left out of the candidates.")]
 		public readonly int DeployFailParkTicks = 600;
 

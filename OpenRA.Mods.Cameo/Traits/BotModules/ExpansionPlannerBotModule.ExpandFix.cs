@@ -42,6 +42,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Release,
 		}
 
+		/// <summary>
+		/// YARD-REFRESH-01: the own construction yards as the add and remove events report them, in actor-id order (the order of the replan walk). Every change builds a NEW list
+		/// object and bumps <see cref="Generation"/>, so a cache keyed on either one drops what it built from the old list. Pure: no world state, driven by the tests.
+		/// </summary>
+		public sealed class YardView
+		{
+			public int Generation { get; private set; }
+
+			/// <summary>Never null; replaced (not mutated) on every change.</summary>
+			public List<CPos> Cells { get; private set; } = [];
+
+			/// <summary>Replaces the yards with <paramref name="yards"/> (live ones only; the caller filters). Always bumps the generation.</summary>
+			public void Refresh(IEnumerable<(uint Id, CPos Cell)> yards)
+			{
+				var sorted = new List<(uint Id, CPos Cell)>(yards);
+				sorted.Sort((a, b) => a.Id.CompareTo(b.Id));
+				var cells = new List<CPos>(sorted.Count);
+				foreach (var y in sorted)
+					cells.Add(y.Cell);
+
+				Cells = cells;
+				Generation++;
+			}
+		}
+
 		/// <summary>Pure rules of EXPAND-FIX-01, free of world state so the tests can drive them.</summary>
 		public static class ExpandFixPolicy
 		{
@@ -154,6 +179,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool McvLeasePublishOn => Info.McvLeasePublish && Info.DriveMcvSite && !ablateMcvLeasePublish.Off(player, AblationIds.McvLeasePublish);
 		bool McvFallbackGuardOn => Info.McvFallbackGuard && !ablateMcvFallbackGuard.Off(player, AblationIds.McvFallbackGuard);
 
+		// YARD-REFRESH-01 (row yard_refresh): an own yard that appears, is lost, is captured or transforms refreshes ownYardCells and the ExpandContext generation (snapshotSerial) at once.
+		AblationLatch ablateYardRefresh;
+		bool YardRefreshOn => Info.YardRefresh && !ablateYardRefresh.Off(player, AblationIds.YardRefresh);
+		readonly YardView yardView = new();
+		int yardRefreshes;
+
+		/// <summary>How many own-yard events refreshed the list (for the tests and the decision log).</summary>
+		public int YardRefreshes => yardRefreshes;
+
 		// EXPAND-FIX-01 F7 (TEXP-STOP-01, row crawl_link_stop): a field in reach ends its crawl link at once.
 		AblationLatch ablateCrawlLinkStop;
 		bool CrawlLinkStopOn => Info.CrawlLinkStop && !ablateCrawlLinkStop.Off(player, AblationIds.CrawlLinkStop);
@@ -217,7 +251,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Hooked only when a row that reads the index is armed in the yaml, so every other bot (and every other game mode) pays nothing.
 		void HookAssetIndex(ExpansionPlannerBotModuleInfo info)
 		{
-			if (!(info.McvAllyAccess || info.McvAllyExclusion || info.McvLeasePublish || info.McvFallbackGuard || info.CrawlAllyAnchor))
+			if (!(info.McvAllyAccess || info.McvAllyExclusion || info.McvLeasePublish || info.McvFallbackGuard || info.CrawlAllyAnchor || info.YardRefresh))
 				return;
 
 			assetIndexHooked = true;
@@ -282,6 +316,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			assetIndex.Add(a.ActorID, a.Owner, a);
 			Classify(a, snapshot);
+
+			// YARD-REFRESH-01: Classify listed it among the own yards (the type is read there, after the ownership and life tests, not here).
+			if (YardRefreshOn && a.Owner == player && snapshot.OwnYards.Contains(a))
+				RefreshOwnYards();
 		}
 
 		void AssetRemoved(Actor a)
@@ -290,8 +328,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!assetIndexSeeded || !assetIndex.Remove(a.ActorID))
 				return;
 
+			// YARD-REFRESH-01: read before the Forget. A lost, captured or transformed own yard is a removal (a capture removes the actor, sets the owner, then adds it again).
+			var wasOwnYard = YardRefreshOn && snapshot.OwnYards.Contains(a);
+
 			snapshot.Forget(a);
 			building?.Forget(a);
+
+			if (wasOwnYard)
+				RefreshOwnYards();
+		}
+
+		// YARD-REFRESH-01: rebuilds the planner's own-yard list from the snapshot's own yards (kept by the same events; own actors are always classified) and bumps the generation the ExpandContext cache is keyed on.
+		// Runs only on an own yard event (a few per game), never per tick. The next replan walk writes the same set again.
+		void RefreshOwnYards()
+		{
+			var live = new List<(uint Id, CPos Cell)>(snapshot.OwnYards.Count);
+			foreach (var y in snapshot.OwnYards)
+				if (!y.IsDead && y.IsInWorld)
+					live.Add((y.ActorID, y.Location));
+
+			yardView.Refresh(live);
+			ownYardCells = yardView.Cells;
+
+			// The snapshot serial is the generation the ExpandContext cache is keyed on with the tick: bumping it drops a context built from the old list at once, in this tick and later.
+			snapshotSerial++;
+			expandContextTick = int.MinValue;
+			yardRefreshes++;
 		}
 
 		// Ownership, life, visibility, and only then the type: an allied actor we cannot see is never classified. Own actors are always visible to us.

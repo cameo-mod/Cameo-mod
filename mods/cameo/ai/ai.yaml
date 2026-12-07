@@ -4659,6 +4659,8 @@ Player:
 		McvFallbackGuard: true
 		# F7 CrawlLinkStop (ablation row crawl_link_stop; TEXP-STOP-01): a crawl link toward a field already in reach ends at once; the crawl redirects to the next field instead of waiting for the refinery there.
 		CrawlLinkStop: true
+		# YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): an own yard that appears, is lost, is captured or transforms refreshes the planner's yard list and the ExpandContext generation at once, not at the next 250-tick replan.
+		YardRefresh: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves
 		# (engine module alone waits for its 4000-cash trigger first — too late to be a menace).
 		DriveMcvRequests: true
