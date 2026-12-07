@@ -98,7 +98,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (tick < 0 || value < 0)
 				return;
 
-			ref var w = ref Slot(tick / windowTicks);
+			var index = tick / windowTicks;
+			// A late receipt outside the retained horizon must not evict a newer slot.
+			if (index <= newest - MaxWindows)
+				return;
+
+			ref var w = ref Slot(index);
 			w.Delivered += value;
 			w.WeightedMilli += WeightMilli(count, capacity);
 		}
@@ -109,7 +114,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public void Sample(long tick, int liveHarvesters, int queuedAtDocks)
 		{
-			if (tick < 0)
+			if (tick < 0 || tick < lastSampleTick)
 				return;
 
 			if (lastSampleTick >= 0 && tick > lastSampleTick && tick - lastSampleTick <= 4L * windowTicks)
@@ -120,10 +125,14 @@ namespace OpenRA.Mods.CA.Traits
 					var index = from / windowTicks;
 					var end = Math.Min(tick, (index + 1) * windowTicks);
 					var span = end - from;
-					ref var w = ref Slot(index);
-					w.MeasuredTicks += span;
-					w.HarvesterTicks += span * Math.Max(0, lastLive);
-					w.QueueTicks += span * Math.Max(0, lastQueued);
+					// A delayed sample cannot overwrite a newer ring generation.
+					if (index > newest - MaxWindows)
+					{
+						ref var w = ref Slot(index);
+						w.MeasuredTicks += span;
+						w.HarvesterTicks += span * Math.Max(0, lastLive);
+						w.QueueTicks += span * Math.Max(0, lastQueued);
+					}
 					from = end;
 				}
 			}

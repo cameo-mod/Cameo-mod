@@ -336,5 +336,36 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(HarvesterDemand.ZoneCapLift(RefineryReason.Pressure), Is.EqualTo(0));
 			Assert.That(HarvesterDemand.ZoneCapLift(RefineryReason.ShortenTrip), Is.EqualTo(1));
 		}
+		[Test]
+		public void LateExpiredDeliveryCannotEvictCurrentRingSlot()
+		{
+			var ledger = new HarvestIncomeLedger(10);
+			ledger.AddDelivery(120, 100, 10, 10);
+			ledger.AddDelivery(0, 999, 10, 10);
+			Assert.That(ledger.Horizon(120).Delivered, Is.EqualTo(100));
+		}
+
+		[Test]
+		public void OutOfOrderSampleDoesNotReplaceCurrentCensus()
+		{
+			var ledger = new HarvestIncomeLedger(10);
+			ledger.Sample(100, 2, 1);
+			ledger.Sample(90, 99, 99);
+			ledger.Sample(110, 2, 1);
+			var h = ledger.Horizon(110);
+			Assert.That(h.HarvesterTicks, Is.EqualTo(20));
+			Assert.That(h.QueueTicks, Is.EqualTo(10));
+		}
+
+		[Test]
+		public void DelayedSampleCannotEvictCurrentRingSlot()
+		{
+			var ledger = new HarvestIncomeLedger(10);
+			ledger.Sample(0, 1, 0);
+			ledger.AddDelivery(120, 100, 10, 10);
+			ledger.Sample(10, 1, 0);
+			Assert.That(ledger.Horizon(120).Delivered, Is.EqualTo(100));
+		}
+
 	}
 }
