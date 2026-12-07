@@ -78,6 +78,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"original pick, bit-identical.")]
 		public readonly bool ScoutFrontierEnabled = false;
 
+			[Desc("SCOUT-FOG-FIX-01 (ablation row scout_fog_guard): a scout-loss mark names the attacker's region and value only while the",
+				"attacker is visible to the bot. In fog it marks only the scout's own location and loss. Off = the original mark, bit-identical.")]
+			public readonly bool ScoutFogGuardEnabled = false;
+
 		[Desc("RM-01: permille of the reach gain added to a region's base value.")]
 		public readonly int FrontierWeightPermille = 500;
 
@@ -415,6 +419,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// headings and RevealsShroud range). No enemy actor, player trait, WinState or order stream is read here.
 		AblationLatch ablateScoutFrontier;
 		bool ScoutFrontierOn => Info.ScoutFrontierEnabled && !ablateScoutFrontier.Off(player, AblationIds.ScoutFrontier);
+		AblationLatch ablateScoutFogGuard;
+		bool ScoutFogGuardOn => Info.ScoutFogGuardEnabled && !ablateScoutFogGuard.Off(player, AblationIds.ScoutFogGuard);
 
 		readonly ScoutFrontierGain frontier = new();
 		readonly ScoutFrontierMemory frontierMemory = new();
@@ -800,6 +806,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// not sit beside stale ones keyed under the old.
 			if (RegionSpaceChanged(regions))
 				DropRegionCaches();
+
+			// SCOUT-FOG-FIX-01: an attacker in fog leaks nothing into the marks. Only the scout's own location and loss are marked.
+			if (ScoutFogGuardOn && !e.Attacker.CanBeViewedByPlayer(player))
+			{
+				if (self.OccupiesSpace == null)
+					return;
+
+				var ownValue = self.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+				var ownIndex = regions.IndexOf(self.Location);
+				dangerByRegion.TryGetValue(ownIndex, out var ownExisting);
+				dangerByRegion[ownIndex] = (ownExisting.Value + Math.Max(1, ownValue), world.WorldTick);
+				return;
+			}
 
 			// ENGLOG-NRE-FIX: Location dereferences OccupiesSpace, null for an actor without IOccupySpace (no region to mark).
 			if (e.Attacker.OccupiesSpace == null)
