@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Traits
 	/// writer refused), final_snapshot (game over: the cached state of every module, plus the skipped list) and end.
 	/// Lines are gathered per world tick and handed to the writer thread as one batch.
 	/// Observation only: it reads module state and never changes it; a source exception never reaches the simulation.
-	/// Wall-clock fields (dump_us, sink_tick_us, serialization_us, flush_us, final_dump_us) differ between runs. Log comparers must ignore them. Tick cost = sink_tick_us + the next tick's flush_us + serialization_us.
+	/// Wall-clock fields (dump_us, sink_tick_us, serialization_us, flush_us, final_dump_us) differ between runs. Log comparers must ignore them. serialization_us counts only the lines committed between tick records (the dump lines are already inside sink_tick_us), so the tick cost = sink_tick_us + the next tick's flush_us + serialization_us has no overlap.
 	/// </summary>
 	public sealed class BotDecisionLogSink : IBotDecisionSink
 	{
@@ -47,6 +47,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly Dictionary<IBotDecisionSource, StateSnapshot> stateCache = new();
 		long serializeTicks;
 		long lastFlushTicks;
+		bool inTick; // true from the start of Tick to the tick record: commits there are inside sink_tick_us
 
 		readonly Func<string, bool> write;
 		readonly Action complete;
@@ -92,7 +93,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			pending.Append(line.Build(++lineSeq)).Append('\n');
-			serializeTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
+			if (!inTick)
+				serializeTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
 			pendingLines++;
 		}
 
@@ -106,6 +108,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			var tickStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			inTick = true;
 			lastTick = tick;
 			if (!headerWritten)
 			{
@@ -140,7 +143,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Long("sink_tick_us", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - tickStart))
 				.Long("serialization_us", Micros(serializeTicks))
 				.Long("flush_us", Micros(lastFlushTicks)));
-			serializeTicks = 0; // the next tick's serialization_us counts only what is committed after this record
+			serializeTicks = 0; // the next tick's serialization_us counts only what is committed between tick records (outside Tick)
+			inTick = false;
 			Flush(tick);
 		}
 

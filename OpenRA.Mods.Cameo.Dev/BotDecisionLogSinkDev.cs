@@ -43,6 +43,7 @@ namespace OpenRA.Mods.Cameo.Dev
 		readonly DumpBuffer dumpBuffer = new();
 		long serializeTicks;
 		long lastFlushTicks;
+		bool inTick; // true from the start of Tick to the tick record: commits there are inside sink_tick_us
 		int pendingLines;
 		int refusedBatches;
 		int refusedLines;
@@ -93,7 +94,8 @@ namespace OpenRA.Mods.Cameo.Dev
 
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			pending.Append(line.Build(++lineSeq)).Append('\n');
-			serializeTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
+			if (!inTick)
+				serializeTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
 			pendingLines++;
 		}
 
@@ -105,6 +107,7 @@ namespace OpenRA.Mods.Cameo.Dev
 
 			var tick = world.WorldTick;
 			var tickStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			inTick = true;
 			lastTick = tick;
 			if (!headerWritten)
 			{
@@ -129,7 +132,8 @@ namespace OpenRA.Mods.Cameo.Dev
 				.Long("sink_tick_us", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - tickStart))
 				.Long("serialization_us", Micros(serializeTicks))
 				.Long("flush_us", Micros(lastFlushTicks)));
-			serializeTicks = 0; // the next tick's serialization_us counts only what is committed after this record
+			serializeTicks = 0; // the next tick's serialization_us counts only what is committed between tick records (outside Tick)
+			inTick = false;
 			Flush(tick, finalRecord: false);
 		}
 
