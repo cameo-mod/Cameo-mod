@@ -204,7 +204,34 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(txn.Records.Select(r => r.YardId), Is.EqualTo(new[] { 1u, 2u }), "a lost yard drops its record");
 
 			txn.Prune(new HashSet<uint> { 1, 2 }, 1101, 1000);
-			Assert.That(txn.Records.Select(r => r.YardId), Is.EqualTo(new[] { 1u }), "a placed record is dropped after the window; an open one is kept until it is reported");
+			Assert.That(txn.Records.Select(r => r.YardId), Is.EqualTo(new[] { 1u }), "a placed record is dropped after the window; an open one is kept");
+		}
+
+		[Test]
+		public void AnUnplacedRecordOfALiveYardIsNeverDroppedSoTheFartherSearchStaysAlive()
+		{
+			// R_EXP_REF_TXN_01 delta F2: a reported miss is not an end. The yard still has no refinery.
+			var txn = new ExpansionRefineryTxn();
+			txn.Open(1, 10, new CPos(5, 5), new CPos(9, 9), false, 1000);
+			txn.ResolveField(1, 0);
+			Assert.That(txn.TakeMisses(1751, 750).Select(m => m.YardId), Is.EqualTo(new[] { 1u }));
+			txn.Prune(new HashSet<uint> { 1 }, 4001, 3000);
+			Assert.That(txn.Get(1), Is.Not.Null, "the yard lives and has no refinery: the record stays");
+			Assert.That(txn.FartherScanDue(1, 4001, 5), Is.True, "and the farther search still runs");
+
+			// A lost farther order after the miss was reported: still kept.
+			txn.NoteFartherOrdered(1, new CPos(8, 8), 4100, 6100);
+			Assert.That(txn.SettleFarther(1, 6100, false), Is.EqualTo(ExpansionRefineryTxn.FartherOutcome.Lost));
+			txn.Prune(new HashSet<uint> { 1 }, 6100, 3000);
+			Assert.That(txn.Get(1), Is.Not.Null);
+			Assert.That(txn.FartherScanDue(1, 6100, 5), Is.True);
+
+			txn.Prune(new HashSet<uint>(), 6200, 3000);
+			Assert.That(txn.Get(1), Is.Null, "a yard that is gone drops its record");
+
+			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
+			Assert.That(planner, Does.Contain("if (r.YardCell == default || (long)now - r.DeployTick > RefineryTxnKeepTicks)"),
+				"a record that lives as long as its yard is a defence objective only inside the window");
 		}
 
 		[Test]

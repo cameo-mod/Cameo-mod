@@ -241,14 +241,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		/// <summary>A record lives while its yard does, and for <paramref name="keepTicks"/> after its deploy (the defence objective window); then it is dropped.</summary>
+		/// <summary>
+		/// A record is dropped when its yard is gone, or when its refinery is placed (no farther order pending) and <paramref name="keepTicks"/> have passed since the
+		/// deploy. An UNPLACED record of a live yard is never dropped (R_EXP_REF_TXN_01 delta F2): it is what keeps the farther search and the want alive.
+		/// </summary>
 		internal void Prune(IReadOnlyCollection<uint> liveYardIds, int now, int keepTicks)
 		{
 			foreach (var id in byYard.Keys.ToArray())
 			{
 				var r = byYard[id];
 				var gone = liveYardIds != null && !liveYardIds.Contains(id);
-				var done = (r.PlacedTick >= 0 || r.MissReported) && !r.FartherSite.HasValue;
+				var done = r.PlacedTick >= 0 && !r.FartherSite.HasValue;
 				if (gone || (done && (long)now - r.DeployTick > Math.Max(0, keepTicks)))
 					byYard.Remove(id);
 			}

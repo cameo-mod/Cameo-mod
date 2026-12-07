@@ -159,8 +159,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var miss in refineryTxn.TakeMisses(now, Info.ExpRefTxnDeadlineTicks))
 				RecordTxn("exp_ref_deadline_miss", miss, now);
 
-			refineryTxn.Prune(liveYardIds, now, Math.Max(Info.ExpRefTxnDeadlineTicks, Info.CrawlNoAdvanceParkTicks));
+			refineryTxn.Prune(liveYardIds, now, RefineryTxnKeepTicks);
 		}
+
+		// The window a placed record is kept for, and the window a new yard stays a defence objective.
+		int RefineryTxnKeepTicks => Math.Max(Info.ExpRefTxnDeadlineTicks, Info.CrawlNoAdvanceParkTicks);
 
 		// A yard the distance matcher paired gets the same record (its deploy tick is the tick it was first seen, at most one replan late).
 		void RefineryTxnAdoptMatch(ExpansionYardRefineryHandoff.Match match, IReadOnlyList<ExpansionYardRefineryHandoff.Yard> yards, int field)
@@ -186,9 +189,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return null;
 
 			HashSet<CPos> cells = null;
+			var now = world.WorldTick;
 			foreach (var r in refineryTxn.Records)
 			{
-				if (r.YardCell == default)
+				// Only inside the window: an unplaced record now lives as long as its yard, and an old yard is not a new outpost.
+				if (r.YardCell == default || (long)now - r.DeployTick > RefineryTxnKeepTicks)
 					continue;
 
 				objectives.Add(new ExpansionRefineryDefence.Refinery(r.YardId, r.YardCell, r.YardCell, true));
