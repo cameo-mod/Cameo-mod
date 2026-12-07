@@ -33,6 +33,15 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("Candidates scored per bot tick, shared by all powers that are scanning. 0 or less = no limit (the whole scan in one tick, as the engine module does).")]
 		public readonly int CandidatesPerTick = 32;
 
+		[Desc("PERF-PLAYTEST-01 (row sp_quota, default off): meter the scan in work units instead of candidates (SupportPowerSliceBotModule.Quota.cs).",
+			"The legality filter runs inside the slice, and every actor or frozen actor a score looks at costs a unit, so a dense late game cannot make one tick expensive.",
+			"Off = the candidate-count scan above, unchanged.")]
+		public readonly bool WorkQuota = false;
+
+		[Desc("Work units per bot tick while WorkQuota is on, shared by all powers: one per legality check, one per area query and one per actor or frozen actor it returns.",
+			"A tick always does at least one unit of work, so a scan always ends.")]
+		public readonly int WorkPerTick = 2000;
+
 		[GrantedConditionReference]
 		[Desc("Granted on the player actor while the module is active.")]
 		public readonly string ActiveCondition = "sp-slice";
@@ -94,6 +103,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				activeToken = self.RevokeCondition(activeToken);
 
 			running.Clear();
+			quotaRuns.Clear();
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -103,6 +113,14 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			if (activeToken == Actor.InvalidConditionToken)
 				activeToken = self.GrantCondition(Info.ActiveCondition);
+
+			// PERF-PLAYTEST-01: the metered scan (row sp_quota). It keeps its own runs; the candidate-count scan below is untouched.
+			if (QuotaOn)
+			{
+				QuotaTick(bot, world.WorldTick);
+				DropStale();
+				return;
+			}
 
 			var unlimited = Info.CandidatesPerTick <= 0;
 			var budget = Info.CandidatesPerTick;
@@ -170,7 +188,12 @@ namespace OpenRA.Mods.Cameo.Traits
 				NoteSupportPower(sp, "fired", run, decision);
 			}
 
-			// Powers that no longer exist
+			DropStale();
+		}
+
+		// Powers that no longer exist
+		void DropStale()
+		{
 			foreach (var sp in nextScanTick.Keys)
 				if (!supportPowerManager.Powers.ContainsKey(sp.Key))
 					stale.Add(sp);
@@ -179,10 +202,15 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (!supportPowerManager.Powers.ContainsKey(sp.Key))
 					stale.Add(sp);
 
+			foreach (var sp in quotaRuns.Keys)
+				if (!supportPowerManager.Powers.ContainsKey(sp.Key))
+					stale.Add(sp);
+
 			foreach (var sp in stale)
 			{
 				nextScanTick.Remove(sp);
 				running.Remove(sp);
+				quotaRuns.Remove(sp);
 			}
 
 			stale.Clear();

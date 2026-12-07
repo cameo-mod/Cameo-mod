@@ -37,7 +37,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			decisionHub?.RegisterDecisionSource(this, player);
 		}
 
-		void NoteSupportPower(SupportPowerInstance sp, string reason, Running run, SupportPowerDecisionAS decision)
+		void NoteSupportPower(SupportPowerInstance sp, string reason, Running run, SupportPowerDecisionAS decision) =>
+			NoteSupportPower(sp, reason, run?.Scan, run == null ? WPos.Zero : run.BestPos, decision);
+
+		// PERF-PLAYTEST-01: the scan and the best position as plain values, so the metered scan (Quota.cs) writes the same line.
+		void NoteSupportPower(SupportPowerInstance sp, string reason, SupportPowerSliceScan<Actor> scan, WPos bestPos, SupportPowerDecisionAS decision)
 		{
 			if (decisionHub?.Decisions.Enabled != true || IsTraitDisabled)
 				return;
@@ -60,13 +64,13 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Int("cost", sp.Info.Cost)
 				.Int("bank", playerResource == null ? 0 : playerResource.Cash + playerResource.Resources)
 				.Int("minimum", decision.MinimumAttractiveness);
-			if (run != null)
+			if (scan != null)
 			{
-				line.Int("candidates", run.Scan.Count).Int("best_score", run.Scan.HasBest ? run.Scan.BestScore : 0)
-					.Int("scan_ticks", world.WorldTick - run.Scan.StartTick);
+				line.Int("candidates", scan.Count).Int("best_score", scan.HasBest ? scan.BestScore : 0)
+					.Int("scan_ticks", world.WorldTick - scan.StartTick);
 				if (reason == "fired")
 				{
-					var cell = world.Map.CellContaining(run.BestPos);
+					var cell = world.Map.CellContaining(bestPos);
 					line.Int("x", cell.X).Int("y", cell.Y);
 				}
 			}
@@ -78,6 +82,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			sink.Commit(BotDecisionLine.Begin("switch", tick, ModuleId)
 				.Int("seat", DecisionSeat).Str("name", AblationIds.SupportPowerSlice).Str("value", !IsTraitDisabled && Info.SliceEnabled ? "on" : "off"));
+			sink.Commit(BotDecisionLine.Begin("switch", tick, ModuleId)
+				.Int("seat", DecisionSeat).Str("name", AblationIds.SupportPowerQuota).Str("value", !IsTraitDisabled && Info.SliceEnabled && Info.WorkQuota ? "on" : "off"));
 		}
 
 		public void DescribeState(IBotDecisionSink sink, int tick)

@@ -914,6 +914,7 @@ Player:
 	SupportPowerSliceBotModule:
 		RequiresCondition: genericbot
 		SliceEnabled: true
+		WorkQuota: true
 	SupportPowerBotASModule:
 		RequiresCondition: (genericbot || classicbot) && !sp-slice
 		Decisions:
