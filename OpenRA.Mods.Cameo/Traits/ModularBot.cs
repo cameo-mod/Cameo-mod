@@ -649,6 +649,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!IsEnabled || self.World.IsLoadingGameSave)
 				return;
 
+			// BDL-HARDEN-03: the series scan advances one bounded slice per game tick, so the state dump never scans the whole world.
+			if (moduleLogOn)
+				StepSeriesScan();
+
 #if CAMEO_DEV_LOGGING
 			var tickGcStart = GcStamp.Now();
 			var tickStart = Stopwatch.GetTimestamp();

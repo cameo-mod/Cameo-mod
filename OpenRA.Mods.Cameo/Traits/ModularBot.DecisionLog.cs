@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Traits;
@@ -36,7 +37,6 @@ namespace OpenRA.Mods.Cameo.Traits
 		int ordersQueuedTotal;
 		PlayerResources moduleLogResources;
 		PlayerStatistics moduleLogStats;
-		readonly Dictionary<string, int> seriesByType = new();
 
 		// BDL-ALL-02: the window each module line covers starts here (the previous dump, or the activation), and the series deltas
 		// are measured from the previous series line.
@@ -186,69 +186,121 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		/// <summary>
-		/// The economy and army series for this seat. One pass over the valued actors: own units (by type) and buildings with their value,
-		/// and the enemy units and buildings this player can see now (what the bot could know, never hidden state). The pass's own time goes
-		/// into the line ("us"), so the cost is in the log.
+		/// BDL-HARDEN-03: the series scan. A snapshot of the valued actors is taken when a scan starts, and each game tick scans at most
+		/// <see cref="SeriesScanActorsPerTick"/> of them, so no tick scans the whole world. A completed scan waits for the next state dump.
+		/// </summary>
+		sealed class SeriesScan
+		{
+			public Actor[] Actors;
+			public int Pos;
+			public int StartTick;
+			public long Ticks;
+			public int Scanned;
+			public int OwnUnits, OwnBuildings, SeenUnits, SeenBuildings, Harvesters;
+			public long OwnUnitValue, OwnBuildingValue, SeenUnitValue, SeenBuildingValue, HarvesterValue;
+			public readonly Dictionary<string, int> ByType = new();
+		}
+
+		const int SeriesScanActorsPerTick = 200;
+		SeriesScan activeSeriesScan;
+		SeriesScan completedSeriesScan;
+
+		/// <summary>Called every game tick while the log runs: one bounded slice of the series scan.</summary>
+		void StepSeriesScan()
+		{
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			activeSeriesScan ??= new SeriesScan { Actors = world.ActorsHavingTrait<Valued>().ToArray(), StartTick = world.WorldTick };
+			var scan = activeSeriesScan;
+			var end = Math.Min(scan.Actors.Length, scan.Pos + SeriesScanActorsPerTick);
+			for (; scan.Pos < end; scan.Pos++)
+				ScanSeriesActor(scan, scan.Actors[scan.Pos]);
+
+			scan.Ticks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
+			if (scan.Pos >= scan.Actors.Length)
+			{
+				completedSeriesScan = scan;
+				activeSeriesScan = null;
+			}
+		}
+
+		/// <summary>The last completed scan. The first dump of a game finishes one synchronously when none has completed yet.</summary>
+		SeriesScan CompletedSeriesScan()
+		{
+			while (completedSeriesScan == null)
+				StepSeriesScan();
+
+			return completedSeriesScan;
+		}
+
+		void ScanSeriesActor(SeriesScan scan, Actor a)
+		{
+			scan.Scanned++;
+			if (a.IsDead || a.Owner == null)
+				return;
+
+			var cost = a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+			var building = a.Info.HasTraitInfo<BuildingInfo>();
+			if (a.Owner == player)
+			{
+				if (building)
+				{
+					scan.OwnBuildings++;
+					scan.OwnBuildingValue += cost;
+				}
+				else
+				{
+					scan.OwnUnits++;
+					scan.OwnUnitValue += cost;
+					if (a.Info.HasTraitInfo<HarvesterInfo>())
+					{
+						scan.Harvesters++;
+						scan.HarvesterValue += cost;
+					}
+
+					scan.ByType.TryGetValue(a.Info.Name, out var n);
+					scan.ByType[a.Info.Name] = n + 1;
+				}
+			}
+			else if (a.IsInWorld && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && a.CanBeViewedByPlayer(player))
+			{
+				if (building)
+				{
+					scan.SeenBuildings++;
+					scan.SeenBuildingValue += cost;
+				}
+				else
+				{
+					scan.SeenUnits++;
+					scan.SeenUnitValue += cost;
+				}
+			}
+		}
+
+		/// <summary>
+		/// The economy and army series for this seat, from the last completed scan (see <see cref="StepSeriesScan"/>). The cash and income
+		/// fields are read now. "us" is the time the scan spent, summed over its slices; "series_scan_from_tick" is the tick the scan started.
 		/// </summary>
 		BotDecisionLine SeriesLine(int tick)
 		{
-			var started = System.Diagnostics.Stopwatch.GetTimestamp();
-			int ownUnits = 0, ownBuildings = 0, seenUnits = 0, seenBuildings = 0, harvesters = 0;
-			long ownUnitValue = 0, ownBuildingValue = 0, seenUnitValue = 0, seenBuildingValue = 0, harvesterValue = 0;
-			seriesByType.Clear();
-			var scanned = 0;
-			foreach (var a in world.ActorsHavingTrait<Valued>())
-			{
-				scanned++;
-				if (a.IsDead || a.Owner == null)
-					continue;
-
-				var cost = a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
-				var building = a.Info.HasTraitInfo<BuildingInfo>();
-				if (a.Owner == player)
-				{
-					if (building)
-					{
-						ownBuildings++;
-						ownBuildingValue += cost;
-					}
-					else
-					{
-						ownUnits++;
-						ownUnitValue += cost;
-						if (a.Info.HasTraitInfo<HarvesterInfo>())
-						{
-							harvesters++;
-							harvesterValue += cost;
-						}
-
-						seriesByType.TryGetValue(a.Info.Name, out var n);
-						seriesByType[a.Info.Name] = n + 1;
-					}
-				}
-				else if (a.IsInWorld && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && a.CanBeViewedByPlayer(player))
-				{
-					if (building)
-					{
-						seenBuildings++;
-						seenBuildingValue += cost;
-					}
-					else
-					{
-						seenUnits++;
-						seenUnitValue += cost;
-					}
-				}
-			}
-
-			var types = new List<string>(seriesByType.Keys);
+			var scan = CompletedSeriesScan();
+			var ownUnits = scan.OwnUnits;
+			var ownBuildings = scan.OwnBuildings;
+			var ownUnitValue = scan.OwnUnitValue;
+			var ownBuildingValue = scan.OwnBuildingValue;
+			var harvesters = scan.Harvesters;
+			var harvesterValue = scan.HarvesterValue;
+			var seenUnits = scan.SeenUnits;
+			var seenUnitValue = scan.SeenUnitValue;
+			var seenBuildings = scan.SeenBuildings;
+			var seenBuildingValue = scan.SeenBuildingValue;
+			var types = new List<string>(scan.ByType.Keys);
 			types.Sort(StringComparer.Ordinal);
 			var byType = new StringBuilder();
 			foreach (var k in types)
 			{
 				if (byType.Length > 0)
 					byType.Append(';');
-				byType.Append(k).Append('=').Append(seriesByType[k]);
+				byType.Append(k).Append('=').Append(scan.ByType[k]);
 			}
 
 			// Income and spending since the previous series line, from the player's own running totals.
@@ -296,7 +348,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					.Int("buildings_lost", moduleLogStats.BuildingsDead);
 
 			// The cost of this line (the scan, the type list and the fields): a game verdict fails any series row with us >= 5000 after tick 10.
-			return line.Int("scanned_actors", scanned).Long("us", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - started));
+			return line.Int("scanned_actors", scan.Scanned).Int("series_scan_from_tick", scan.StartTick).Long("us", Micros(scan.Ticks));
 		}
 	}
 }

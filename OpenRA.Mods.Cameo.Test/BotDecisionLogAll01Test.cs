@@ -81,6 +81,19 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheSeriesScanRunsInBoundedSlicesEachTickAndTheDumpOnlyReadsIt()
+		{
+			var log = Source("mods/Cameo/Traits/ModularBot.DecisionLog.cs");
+			var tick = Source("mods/Cameo/Traits/ModularBot.cs");
+			Assert.That(tick, Does.Contain("if (moduleLogOn)\n\t\t\t\tStepSeriesScan();"));
+			Assert.That(log, Does.Contain("const int SeriesScanActorsPerTick = 200;"));
+			var series = log.IndexOf("BotDecisionLine SeriesLine(int tick)", StringComparison.Ordinal);
+			Assert.That(series, Is.GreaterThan(0));
+			Assert.That(log[series..], Does.Not.Contain("ActorsHavingTrait<Valued>"));
+			Assert.That(log[series..], Does.Contain("series_scan_from_tick"));
+		}
+
+		[Test]
 		public void TheModuleHookIsOptionalAndAFailingHookDoesNotStopTheRest()
 		{
 			var log = Source("mods/Cameo/Traits/ModularBot.DecisionLog.cs");
