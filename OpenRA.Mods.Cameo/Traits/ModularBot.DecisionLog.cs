@@ -81,6 +81,13 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		static long Micros(long ticks) => ticks * 1_000_000 / System.Diagnostics.Stopwatch.Frequency;
 
+		// Activate can precede publication of world.Players. Retry on observation, not on every BotTick.
+		void ResolveModuleLogSeat()
+		{
+			if (moduleLogSeat < 0)
+				moduleLogSeat = Array.IndexOf(world.Players, player);
+		}
+
 		string ModuleLogLabel(object module) => issuerOf.TryGetValue(module, out var n) ? n : module.GetType().Name;
 
 		void IBotDecisionSource.DescribeSwitches(IBotDecisionSink sink, int tick)
@@ -88,6 +95,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!IsEnabled || tickModules == null)
 				return;
 
+			ResolveModuleLogSeat();
 			sink.Commit(BotDecisionLine.Begin("switch", tick, "modular_bot")
 				.Int("seat", moduleLogSeat).Str("name", "bot_type").Str("value", info.Type));
 			foreach (var t in tickModules)
@@ -100,6 +108,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!IsEnabled || !moduleLogOn)
 				return;
 
+			ResolveModuleLogSeat();
 			var disabled = new StringBuilder();
 			for (var i = 0; i < tickModules.Length; i++)
 			{

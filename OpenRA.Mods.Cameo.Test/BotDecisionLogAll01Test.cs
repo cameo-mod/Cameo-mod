@@ -70,6 +70,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ModuleSeatIsResolvedAgainAtObservationAfterActivation()
+		{
+			var log = Source("mods/Cameo/Traits/ModularBot.DecisionLog.cs");
+			Assert.That(log, Does.Contain("if (moduleLogSeat < 0)\n\t\t\t\tmoduleLogSeat = Array.IndexOf(world.Players, player);"));
+			var switches = log.IndexOf("void IBotDecisionSource.DescribeSwitches", StringComparison.Ordinal);
+			var state = log.IndexOf("void IBotDecisionSource.DescribeState", StringComparison.Ordinal);
+			Assert.That(log[switches..state], Does.Contain("ResolveModuleLogSeat();"));
+			Assert.That(log[state..], Does.Contain("ResolveModuleLogSeat();"));
+		}
+
+		[Test]
 		public void TheModuleHookIsOptionalAndAFailingHookDoesNotStopTheRest()
 		{
 			var log = Source("mods/Cameo/Traits/ModularBot.DecisionLog.cs");
