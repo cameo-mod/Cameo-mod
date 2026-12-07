@@ -118,6 +118,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(row, Does.Contain("bounds: min=1,max=4,safety_floor=1,unit=calls_per_tick"), "min = the floor, max = the yaml hard cap");
 			Assert.That(row, Does.Contain("prior: 3\n"));
 			Assert.That(row, Does.Contain("state: wired_inert_without_provider\n"));
+			Assert.That(row, Does.Contain("rank: 57\n"), "rank 57 is reserved for this row (Orchestrator ruling 12-07: master tops at 53, HARV-CAP 54, UPGRADE-GATE 55/56)");
 		}
 
 		[Test]

@@ -827,7 +827,7 @@ learnables:
         switch: unscheduled
         state: wired_inert_without_provider
     engineer.route_calls:
-        rank: 54
+        rank: 57
         name: Engineer safe-route searches per world tick (ENGINEER-CAPTURE-02, ablation row er_route_learned_cap; the hard perf cap SafeRouteCallsHardCap bounds it)
         owner: OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.cs:EngineerBotModule; EngineerRouteCap.cs:EngineerRouteCap
         knob: SafeRouteCallsPerTick
