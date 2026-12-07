@@ -44,7 +44,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void AnAttackerInFogLeavesNoAttackerRegionOrValueInTheMarks()
 		{
 			var scout = Source("ScoutBotModule.cs");
-			var fogBranch = Between(scout, "if (ScoutFogGuardOn && !e.Attacker.CanBeViewedByPlayer(player))", "// ENGLOG-NRE-FIX");
+			Assert.That(scout, Does.Contain("if (ScoutFogGuardOn && !e.Attacker.CanBeViewedByPlayer(player))"), "the fog branch is gated on the attacker being out of view");
+			var fogBranch = Between(scout, "if (self.OccupiesSpace == null)", "// ENGLOG-NRE-FIX");
 			Assert.That(fogBranch, Does.Not.Contain("e.Attacker"), "the fog branch must not read the attacker's location or cost");
 			Assert.That(fogBranch, Does.Contain("regions.IndexOf(self.Location)"), "the fog branch marks the scout's own location");
 			Assert.That(fogBranch, Does.Contain("self.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost"), "the fog branch marks the scout's own loss");
