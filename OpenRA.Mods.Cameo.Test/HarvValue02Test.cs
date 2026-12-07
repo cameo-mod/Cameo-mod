@@ -336,6 +336,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(HarvesterDemand.ZoneCapLift(RefineryReason.Pressure), Is.EqualTo(0));
 			Assert.That(HarvesterDemand.ZoneCapLift(RefineryReason.ShortenTrip), Is.EqualTo(1));
 		}
+
 		[Test]
 		public void LateExpiredDeliveryCannotEvictCurrentRingSlot()
 		{
