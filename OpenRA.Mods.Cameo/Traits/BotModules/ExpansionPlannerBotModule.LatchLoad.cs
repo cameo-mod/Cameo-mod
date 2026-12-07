@@ -30,6 +30,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			_ = ablateMcvDeployFail.Off(player, AblationIds.McvDeployFailPark);
 			_ = ablateCrawlAllyAnchor.Off(player, AblationIds.CrawlAllyAnchor);
 			_ = ablateMcvLeaseStall.Off(player, AblationIds.McvLeaseStallRelease);
+			_ = ablateExpRefTxn.Off(player, AblationIds.ExpRefTxn);
+			_ = ablateExpYardDefence.Off(player, AblationIds.ExpYardDefence);
 			allyBuildEnabled ??= world.WorldActor.TraitOrDefault<MapBuildRadius>()?.AllyBuildRadiusEnabled ?? false;
 		}
 	}

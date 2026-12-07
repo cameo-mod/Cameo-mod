@@ -16,8 +16,14 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		RefineryGate lastRefineryGate;
 
+		// EXP-REF-TXN-01: the expansion yard whose field-matched want the chain is judging now (null = the global want); its holding gate goes to the planner's deadline row.
+		uint? refineryHeldYard;
+
 		ActorInfo RefineryHeld(RefineryGate gate)
 		{
+			if (refineryHeldYard is uint heldYard)
+				baseBuilder.RefineryLawProvider()?.RefineryHandoffBlocked(heldYard, "gate_" + gate);
+
 			lastRefineryGate = gate;
 			RefineryWantObserved(gate, false);
 			return null;

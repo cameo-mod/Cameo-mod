@@ -224,6 +224,21 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Clears failed-attempt state after a producer-bound refinery placement is committed.</summary>
 		void RefineryHandoffPlacementCommitted(uint producerId) { }
 
+		/// <summary>EXP-REF-TXN-01 (row exp_ref_txn): this producer is an expansion yard whose own field has no refinery standing, ordered or committed. Its queue's refinery pick is then field-matched: it does not wait for the planner's global want, and a refinery queued elsewhere does not satisfy it.</summary>
+		bool RefineryHandoffWanted(uint producerId) => false;
+
+		/// <summary>EXP-REF-TXN-01: the gate that held this expansion yard's refinery (for the deadline row). Observation only.</summary>
+		void RefineryHandoffBlocked(uint producerId, string blocker) { }
+
+		/// <summary>EXP-REF-TXN-01: the cells of this yard's field when a farther same-field site may be searched now (the flush sites failed); null = not now.</summary>
+		IReadOnlyCollection<CPos> RefineryHandoffFartherCells(uint producerId, bool nearTried) => null;
+
+		/// <summary>EXP-REF-TXN-01: the radius around the yard the farther search scans.</summary>
+		int RefineryHandoffFartherRadius => 0;
+
+		/// <summary>EXP-REF-TXN-01: a farther same-field site was ordered for this yard; the handoff ends.</summary>
+		void RefineryHandoffFartherCommitted(uint producerId, CPos site) { }
+
 		/// <summary>
 		/// FE-1 (§12.24, DESIGN §19.1b): the provider enforces one refinery per anchor (resource spreader or spreaderless
 		/// field centre). While true the base builder replaces its yard-based refinery cap, OptimalRefineryCount and the

@@ -137,6 +137,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				fieldByYard[yardId] = resourceFieldId;
 		}
 
+		/// <summary>EXP-REF-TXN-01: an exact transform pairing takes its yard and MCV out of the distance matcher's lists.</summary>
+		public void Consume(uint yardId, uint mcvId)
+		{
+			pendingYards.Remove(yardId);
+			pendingLeases.Remove(mcvId);
+		}
+
+		/// <summary>EXP-REF-TXN-01: failed producer-bound placement offers since the last commit.</summary>
+		public int FailureCount(uint yardId) => placementFailures.TryGetValue(yardId, out var failure) ? failure.Count : 0;
+
 		public int? FieldFor(uint yardId) => fieldByYard.TryGetValue(yardId, out var field) ? field : null;
 
 		/// <summary>A field handoff is reserved from every producer except the yard that owns it.</summary>

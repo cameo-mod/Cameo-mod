@@ -2930,13 +2930,28 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			// CONSOLIDATE-03 P3: the chain below is the one refinery-want verdict (RefineryWant / RefineryGate); every exit records the gate that held through RefineryHeld.
 			var adequacy = baseBuilder.AdequateReason();
-			if (adequacy != RefineryAdequacy.Inadequate)
+
+			// EXP-REF-TXN-01 (row exp_ref_txn): this queue's producer is an expansion yard whose own field has no refinery standing, ordered or committed. Its want is
+			// field-matched: the "met" verdict of the global want (which counts refineries queued anywhere) does not hold it, and the interval gate below does not apply.
+			// Every other gate stands, and the gate that holds is reported to the planner for the deadline row.
+			var txnLaw = baseBuilder.RefineryLawProvider();
+			var txnYard = queue?.Actor;
+			var handoffWanted = txnLaw != null && txnYard != null && txnLaw.RefineryHandoffWanted(txnYard.ActorID)
+				&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)); // one refinery per yard: none while its own is in production or waiting to be placed
+			refineryHeldYard = handoffWanted ? txnYard.ActorID : null; // RefineryHeld reports the gate to the planner for this yard
+			if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))
 				return RefineryHeld(RefineryWant.ToGate(adequacy));
 
 			// pb_expansion_refinery_safety: a refinery wanted for an expansion yard under threat is dropped from this slot (not held).
 			if (SafetyOn)
 			{
-				if (SafetyAllOn)
+				if (handoffWanted)
+				{
+					// EXP-REF-TXN-01: the yard's own field is the one judged (not the head claim of the global order).
+					if (txnLaw.RefineryHandoffField(txnYard.ActorID) is CPos ownField && !baseBuilder.ExpansionRefinerySafe(ownField))
+						return RefineryHeld(RefineryGate.UnsafeField);
+				}
+				else if (SafetyAllOn)
 				{
 					// BASE-12: only when every wanting claim is unsafe is the slot dropped; a safe claim behind an unsafe head claim still goes.
 					if (baseBuilder.ExpansionRefineryBlockedByAllUnsafe())
@@ -2963,9 +2978,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			// REF-FIELD-02 (row rf_economy_gate): ref1, the first vehicle factory, then ref2; the interval; the bounded first-copy yield.
 			if (RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings))
-				return RefineryHeld(RefineryGate.Economy);
+			{
+				// EXP-REF-TXN-01: the interval gate does not hold an expansion yard's own first refinery (its clocks still run as before).
+				if (!handoffWanted)
+					return RefineryHeld(RefineryGate.Economy);
+			}
 
 			var pick = BaseBuilderQueueEvalCA.PickOrPower(refinery, power, HasSufficientPowerForActor);
+			if (handoffWanted)
+				txnLaw.RefineryHandoffBlocked(txnYard.ActorID, pick == refinery ? "picked_in_queue" : pick != null ? "power_first" : "no_pick");
 			lastRefineryGate = RefineryGate.None;
 			RefineryWantObserved(RefineryGate.None, pick != null);
 			if (pick != null)
@@ -3677,6 +3698,78 @@ namespace OpenRA.Mods.CA.Traits
 
 			AIUtils.BotDebug($"{player} law refinery {actorType}: no site at anchor {anchor} — {scanned} scanned, {rejectedBuild} unbuildable, {rejectedFar} too-far, {rejectedDockResource} dock-on-resource, {rejectedDockExit} dock-no-exit, {rejectedGap} gap-illegal{(spacing ? ", " + rejectedSpacing + " spacing" : "")} at tick {world.WorldTick}");
 			return (null, -1, 0);
+		}
+
+		// EXP-REF-TXN-01: the legal refinery cell around the yard that is nearest the yard's field (then nearest the yard, then X, Y). The same legality as the
+		// flush scan above (placeable, inside the build area, friendly spacing not refused, one dock reachable); only the gap rule is dropped. With no field cell
+		// near the yard the order is nearest the yard. The candidates are ordered first and tested in order, so the scan stops at the first legal cell.
+		CPos? HandoffFartherPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer, IReadOnlyCollection<CPos> fieldCells, int radius)
+		{
+			if (radius <= 0 || !world.Map.Rules.Actors.TryGetValue(actorType, out var actorInfo))
+				return null;
+
+			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
+			if (bi == null)
+				return null;
+
+			var yard = producer.Location;
+			var reach = (long)(radius + 12) * (radius + 12);
+			var near = new List<CPos>();
+			if (fieldCells != null)
+				foreach (var c in fieldCells)
+					if ((c - yard).LengthSquared <= reach)
+						near.Add(c);
+
+			var candidates = new List<(long Field, int Yard, CPos Cell)>();
+			foreach (var cell in world.Map.FindTilesInAnnulus(yard, 0, radius))
+			{
+				var field = 0L;
+				if (near.Count > 0)
+				{
+					field = long.MaxValue;
+					foreach (var c in near)
+						field = Math.Min(field, (c - cell).LengthSquared);
+				}
+
+				candidates.Add((field, (cell - yard).LengthSquared, cell));
+			}
+
+			candidates.Sort((a, b) =>
+			{
+				var byField = a.Field.CompareTo(b.Field);
+				if (byField != 0)
+					return byField;
+
+				var byYard = a.Yard.CompareTo(b.Yard);
+				if (byYard != 0)
+					return byYard;
+
+				var byX = a.Cell.X.CompareTo(b.Cell.X);
+				return byX != 0 ? byX : a.Cell.Y.CompareTo(b.Cell.Y);
+			});
+
+			var spacingLaw = baseBuilder.RefineryLawProvider();
+			var spacing = spacingLaw != null && spacingLaw.RefinerySpacingActive;
+			var dockOffsets = actorInfo.TraitInfos<DockHostInfo>().Select(d => d.DockOffset).DefaultIfEmpty(WVec.Zero).ToList();
+			var valuable = baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes;
+			foreach (var candidate in candidates)
+			{
+				var cell = candidate.Cell;
+				if (!world.CanPlaceBuilding(cell, actorInfo, bi, null))
+					continue;
+
+				if (distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell))
+					continue;
+
+				if (spacing && spacingLaw.RefinerySiteSpacingTier(cell) == RefineryDemand.SpacingRefused)
+					continue;
+
+				foreach (var off in dockOffsets)
+					if (BaseBuilderQueueEvalCA.CheckDockAccess(world, resourceLayer, actorInfo, bi, cell, off, valuable) == BaseBuilderQueueEvalCA.DockAccess.Clear)
+						return cell;
+			}
+
+			return null;
 		}
 
 		// Find the buildable cell that is closest to pos and centered around center.
@@ -4434,6 +4527,32 @@ namespace OpenRA.Mods.CA.Traits
 						// different field or the general refinery fallback.
 						if (handoffBound)
 						{
+							// EXP-REF-TXN-01 (row exp_ref_txn): the flush sites (gap 0, then gap 1) gave nothing. The next tier is a legal site farther from the SAME field,
+							// nearest the field first, then nearest the yard (USER 12-07: a refinery a few cells off beats no refinery). No site there either = an explicit,
+							// reported failure; the item stays held and the tiers are retried.
+							var fartherCells = law.RefineryHandoffFartherCells(producer.ActorID, claimsOffered);
+							if (fartherCells != null)
+							{
+								var farther = HandoffFartherPlacement(actorType, distanceToBaseIsImportant, producer, fartherCells, law.RefineryHandoffFartherRadius);
+								if (farther.HasValue)
+								{
+									law.RefineryHandoffFartherCommitted(producer.ActorID, farther.Value);
+#if CAMEO_DEV_LOGGING
+									Log.Write("debug", $"AI ({player.ClientIndex}): EXP-REF-TXN refinery {actorType} at farther same-field site {farther.Value} for yard {producer.ActorID} at tick {world.WorldTick}");
+#endif
+									refineryClaimed = true;
+									if (requestRef != null)
+										baseBuilder.RequestedRefineries.Remove(requestRef);
+									return (farther, farther, 0);
+								}
+
+								law.RefineryHandoffBlocked(producer.ActorID, "no_site_in_yard_build_area");
+							}
+							else if (!claimsOffered)
+								law.RefineryHandoffBlocked(producer.ActorID, "no_claim_on_field");
+							else
+								law.RefineryHandoffBlocked(producer.ActorID, "no_flush_site");
+
 							refineryHoldReason = BaseBuilderQueueEvalCA.RefineryFallbackHoldReason(
 								claimsOffered ? RefineryFallbackOutcome.NoSite : RefineryFallbackOutcome.NoUniverse, claimsOffered);
 							return (null, null, 0);
