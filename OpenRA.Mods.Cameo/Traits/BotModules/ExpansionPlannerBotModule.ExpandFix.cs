@@ -320,7 +320,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Classify(a, snapshot);
 
 			// YARD-REFRESH-01 (Y1): a captured actor keeps its id. A cursor pass already past that id never reaches it, so the pass in progress takes it now (the new snapshot would lack it until the next full pass).
-			if (building != null && a.ActorID < buildFrom)
+			if (building != null && a.ActorID < buildFrom && YardRefreshOn)
 				Classify(a, building);
 
 			// YARD-REFRESH-01: Classify listed it among the own yards (the type is read there, after the ownership and life tests, not here).

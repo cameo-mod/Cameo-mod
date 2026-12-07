@@ -262,7 +262,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ThePassIsTiedToTheSourceByPins()
 		{
 			var fix = Fix();
-			Assert.That(fix, Does.Contain("if (building != null && a.ActorID < buildFrom)\n\t\t\t\tClassify(a, building);"));
+			Assert.That(fix, Does.Contain("if (building != null && a.ActorID < buildFrom && YardRefreshOn)\n\t\t\t\tClassify(a, building);"));
 			Assert.That(fix, Does.Contain("var n = assetIndex.Page(buildFrom, SnapshotPageEntries, snapshotPage);"));
 			Assert.That(fix, Does.Contain("buildFrom = id + 1;"));
 			Assert.That(fix, Does.Contain("building?.Forget(a);"));
