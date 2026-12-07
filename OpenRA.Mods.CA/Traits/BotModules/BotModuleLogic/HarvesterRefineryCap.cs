@@ -22,9 +22,12 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		public const string Knob = "harv.value_per_refinery";
 
-		/// <summary>Safety clamp of the learned value per refinery. Neither bound is learned.</summary>
-		public const int MinPerRefinery = 1000;
-		public const int MaxPerRefinery = 40000;
+		/// <summary>
+		/// Safety bounds only (USER 12-07: 4000 is the learned norm, there is no hard limit). The floor of 1 keeps the value positive for the
+		/// geometric mean; <see cref="Cap"/> and <see cref="Verdict"/> compute in long, so the ceiling is the int range. Neither bound is learned.
+		/// </summary>
+		public const int MinPerRefinery = 1;
+		public const int MaxPerRefinery = int.MaxValue;
 
 		public const string ReasonFirst = "first_harvester";
 		public const string ReasonUnder = "under_refinery_value_cap";

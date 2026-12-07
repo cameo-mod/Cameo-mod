@@ -816,7 +816,7 @@ learnables:
         name: Harvester value per standing refinery (HARV-CAP-01, ablation row harv_refinery_value_cap)
         owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.cs:HarvesterBotModuleCA; BotModuleLogic/HarvesterRefineryCap.cs:HarvesterRefineryCap
         knob: HarvesterValuePerRefinery
-        bounds: min=1000,max=40000,safety_floor=1000,unit=credits_per_refinery
+        bounds: min=1,max=2147483647,safety_floor=1,unit=credits_per_refinery
         prior: 4000
         feature_schema: S.own.harvesters,live_harvester_value,pending_harvester_value,standing_refineries,M.earned,M.spent,S.army_value,personality
         credit_metric: net_income_per_harvester_value_residual
