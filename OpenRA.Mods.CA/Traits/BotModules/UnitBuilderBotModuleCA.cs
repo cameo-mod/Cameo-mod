@@ -86,6 +86,17 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("UPGRADE-COVERAGE: ticks an ordered upgrade item may stay unseen in its queue before the order is released (not done) and the item may be offered again.")]
 		public readonly int UpgradePendingTimeout = 300;
 
+		[Desc("UPGRADE-GATE-01 (row upg_gate; ARMY_SIZE_RCA_01 cause 2): the upgrade service starts a PAID upgrade-like item only one at a time, only while the own army value is at",
+			"least UpgradeGateArmyFloor, and only when spendable - commitments - UpgradeGateCashReserve covers its full cost (expected income never counts). Free items are never held.",
+			"False = paid items start as before.")]
+		public readonly bool UpgradeGate = false;
+
+		[Desc("UPGRADE-GATE-01: the protected cash reserve (credits) an upgrade start must leave. Prior of the learned knob ub.upg_cash_reserve.")]
+		public readonly int UpgradeGateCashReserve = 1500;
+
+		[Desc("UPGRADE-GATE-01: the own mobile army value (credits) below which no paid upgrade starts. Prior of the learned knob ub.upg_army_floor.")]
+		public readonly int UpgradeGateArmyFloor = 3000;
+
 		[Desc("CONSOLIDATE-03 P6 (b), row pst_settle_authoritative: the upgrade settle reads the owned prerequisites from the player's own TechTree (the engine's owner-only check). False = the bot's own scan (today's behaviour). @generic false.")]
 		public readonly bool PstSettleAuthoritative = false;
 
@@ -1773,6 +1784,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var inProduction = new HashSet<string>(StringComparer.Ordinal);
 			var queuedIn = new Dictionary<string, string>(StringComparer.Ordinal); // item name -> key of the exact queue instance holding it
+			var paidQueued = 0; // UPGRADE-GATE-01: queued upgrade-like items that still draw cash
 			UbSubStart(3);
 			foreach (var category in Info.UpgradeServiceQueues)
 				foreach (var queue in AIUtils.FindQueues(player, category))
@@ -1780,8 +1792,15 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						inProduction.Add(queued.Item);
 						queuedIn[queued.Item] = UpgradeQueueKey(queue);
+						if (queued.RemainingCost > 0)
+							paidQueued++;
 					}
 			UbSubStop(3);
+
+			// UPGRADE-GATE-01 (row upg_gate): the facts of this visit, read once (UnitBuilderBotModuleCA.UpgradeGate.cs).
+			var gateOn = UpgradeGateOn;
+			if (gateOn)
+				UpgradeGateBegin(queuedIn, paidQueued);
 
 			UbSubStart(2);
 			UpgradeScanOnce();
@@ -1823,7 +1842,13 @@ namespace OpenRA.Mods.CA.Traits
 							if (onceOn && upgradeDone.IsDone(item.Name))
 								continue;
 
-							candidates.Add(new UpgradeServiceCA.Candidate(item.Name, Cost(queue, item),
+							var itemCost = Cost(queue, item);
+
+							// UPGRADE-GATE-01: a paid item the gate holds is not offered (one at a time, army floor, affordability); free items always pass.
+							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost))
+								continue;
+
+							candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost,
 								shares != null && shares.TryGetValue(item.Name, out var w) ? Math.Max(w, 0) : -1, onceOn ? upgradeDone.Since(item.Name) : 0));
 							infos.Add(item);
 							byName[item.Name] = item;
@@ -1844,9 +1869,14 @@ namespace OpenRA.Mods.CA.Traits
 						PendingStreamNote("upg_start", item2.Name, world.WorldTick, 0); // CONSOLIDATE-03 P6 DEV hash
 						UpgradeStartLog(item2.Name, queue.Info.Type, Cost(queue, item2));
 						AIUtils.BotDebug("AI: {0} upgrade service starts {1} in {2}.", player, item2.Name, queue.Info.Type);
+						if (gateOn)
+							UpgradeGateStarted(item2.Name, candidates[index].Cost);
 					}
 				}
 			}
+
+			if (gateOn)
+				UpgradeGateEnd();
 		}
 
 		void TryBuildOpeningDefense(IBot bot)

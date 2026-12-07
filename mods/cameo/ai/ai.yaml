@@ -6920,6 +6920,12 @@ Player:
 		# upg_once_registry (Opus 11-25, V08F: ARM): Sol traced the playtest's repeated upgrade starts (x12-16) to the missing pending
 		# reservation with the registry OFF. @generic only; the code default stays false (classic and every other bot unchanged).
 		UpgradeOnceRegistry: true
+		# UPGRADE-GATE-01 (row upg_gate; ARMY_SIZE_RCA_01 cause 2): a PAID upgrade-like item starts one at a time, only with the own army value at least UpgradeGateArmyFloor,
+		# and only when bank - unpaid queued cost - UpgradeGateCashReserve covers its full cost (no expected income). Free items are never held. The two numbers are
+		# the priors of the learned knobs ub.upg_cash_reserve / ub.upg_army_floor. @generic only; the code default stays false (classic and every other bot unchanged).
+		UpgradeGate: true
+		UpgradeGateCashReserve: 1500
+		UpgradeGateArmyFloor: 3000
 		# ub_capturer_strict (Opus 11-25, V08E): only a unit that can capture a building class counts as a capturer for the cap; garrison and driver-kill captures never do. @generic only.
 		CapturerStrict: true
 		# ub_capturer_workers (Opus 11-25, MILITIA-CAP-01): the Harvester-trait peasant and militia carry a building Captures trait and no longer count under the capturer cap or in its armed-infantry denominator. @generic only.

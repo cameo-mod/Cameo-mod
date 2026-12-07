@@ -780,3 +780,33 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ub.upg_cash_reserve:
+        rank: 55
+        name: Protected cash reserve an upgrade start must leave (UPGRADE-GATE-01, ablation row upg_gate)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeGate.cs:UnitBuilderBotModuleCA; BotModuleLogic/UpgradeGateCA.cs:UpgradeGateCA
+        knob: UpgradeGateCashReserve
+        bounds: min=0,max=20000,safety_floor=0,unit=credits
+        prior: 1500
+        feature_schema: S.bank,S.unpaid_queued,S.army_value,S.upgrade_ordered_total,personality
+        credit_metric: army_value_during_cash_drought_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ub.upg_army_floor:
+        rank: 56
+        name: Own mobile army value below which no paid upgrade starts (UPGRADE-GATE-01, ablation row upg_gate)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeGate.cs:UnitBuilderBotModuleCA; BotModuleLogic/UpgradeGateCA.cs:UpgradeGateCA
+        knob: UpgradeGateArmyFloor
+        bounds: min=0,max=50000,safety_floor=0,unit=credits
+        prior: 3000
+        feature_schema: S.army_value,S.bank,S.upgrade_ordered_total,E.seen_threat,personality
+        credit_metric: army_value_during_cash_drought_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

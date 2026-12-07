@@ -26,6 +26,7 @@ namespace OpenRA.Mods.CA.Traits
 		CameoLogHub decisionHub;
 		readonly BotDecisionReasonTracker productionGate = new("production_gate");
 		readonly Dictionary<string, BotDecisionReasonTracker> pickByQueue = new();
+		readonly BotDecisionReasonTracker upgradeGateLog = new("upgrade_gate");
 
 		public string ModuleId => "unit_builder";
 
@@ -117,6 +118,37 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("bank", DecisionBank));
 		}
 
+		/// <summary>
+		/// UPGRADE-GATE-01: one upgrade-gate decision. "buy" (a paid upgrade-like item started) is written every time; "hold_&lt;rule&gt;" (a paid item
+		/// held: one_at_a_time, army_unmeasured, army_floor, cash_floor) is change-only. The facts are the ones the gate decided on in this visit (read
+		/// once by UpgradeGateBegin, never again here). Cash and the cumulative upgrade spend are separate fields (ChatGPT S2 section 7).
+		/// </summary>
+		void NoteUpgradeGate(string reason, string item, int cost, string rule = null)
+		{
+			if (!DecisionLogOn)
+				return;
+
+			if (rule != null)
+				reason += rule;
+
+			var line = upgradeGateLog.Note(world.WorldTick, ModuleId, DecisionSeat, reason, forceEmit: rule == null);
+			if (line == null)
+				return;
+
+			decisionHub.Decisions.Commit(line
+				.Str("item", item)
+				.Int("cost", cost)
+				.Int("paid_in_flight", upgradeGatePaidInFlight)
+				.Long("cash", upgradeGateSpendable)
+				.Long("commitments", upgradeGateCommitments)
+				.Int("reserve", upgradeGateReserve)
+				.Long("affordable", upgradeGateAffordable)
+				.Str("army_rule", upgradeGateArmyApplies ? (upgradeGateArmyMeasured ? "measured" : "stale") : "no_provider")
+				.Long("army_value", upgradeGateArmyValue)
+				.Int("army_floor", upgradeGateArmyFloor)
+				.Long("upgrade_ordered_total", upgradeGateOrderedTotal));
+		}
+
 		public void DescribeSwitches(IBotDecisionSink sink, int tick)
 		{
 			if (IsTraitDisabled)
@@ -132,6 +164,7 @@ namespace OpenRA.Mods.CA.Traits
 			Switch("no_unit_floor", Info.NoUnitFloor);
 			Switch("unit_first_item_round", Info.UnitFirstItemRound);
 			Switch("unit_mix_category_floor", Info.UnitMixCategoryFloor);
+			Switch("upgrade_gate", Info.UpgradeGate);
 		}
 
 		public void DescribeState(IBotDecisionSink sink, int tick)
@@ -164,6 +197,13 @@ namespace OpenRA.Mods.CA.Traits
 				sink.Commit(pickByQueue[k].Describe(BotDecisionLine.Begin("state", tick, ModuleId)
 					.Int("seat", DecisionSeat)
 					.Str("queue", k)));
+
+			// UPGRADE-GATE-01: the gate's own state (fields kept by the gate; nothing is re-read or re-evaluated here).
+			sink.Commit(upgradeGateLog.Describe(BotDecisionLine.Begin("state", tick, ModuleId)
+				.Int("seat", DecisionSeat)
+				.Int("upgrade_outstanding", upgradeGateOutstanding.Count)
+				.Long("upgrade_ordered_total", upgradeGateOrderedTotal)
+				.Int("bank", DecisionBank)));
 		}
 	}
 }
