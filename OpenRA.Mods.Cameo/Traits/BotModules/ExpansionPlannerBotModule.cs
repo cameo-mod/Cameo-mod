@@ -411,8 +411,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("exp_ref_txn: failed flush placement offers after which the farther same-field search may run.")]
 		public readonly int ExpRefTxnNearAttempts = 2;
 
-		[Desc("exp_ref_txn: ticks between two farther same-field searches of one yard (pacing; one search scans the cells around the yard once).")]
-		public readonly int ExpRefTxnFartherScanTicks = 50;
+		[Desc("exp_ref_txn: ticks between two steps of the farther same-field search of one yard (pacing; one step tests at most 48 cells, a whole pass is about 13 steps).")]
+		public readonly int ExpRefTxnFartherScanTicks = 5;
 
 		[Desc("exp_ref_txn: radius in cells around the yard the farther same-field search scans.")]
 		public readonly int ExpRefTxnFartherRadiusCells = 14;

@@ -3702,9 +3702,17 @@ namespace OpenRA.Mods.CA.Traits
 
 		// EXP-REF-TXN-01: the legal refinery cell around the yard that is nearest the yard's field (then nearest the yard, then X, Y). The same legality as the
 		// flush scan above (placeable, inside the build area, friendly spacing not refused, one dock reachable); only the gap rule is dropped. With no field cell
-		// near the yard the order is nearest the yard. The candidates are ordered first and tested in order, so the scan stops at the first legal cell.
-		CPos? HandoffFartherPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer, IReadOnlyCollection<CPos> fieldCells, int radius)
+		// near the yard the order is nearest the yard. Bounded per call (R_EXP_REF_TXN_01 F1): the ordered candidates are built once per pass (the field distance
+		// is taken over at most FartherFieldSample field cells), at most FartherCellsPerCall of them are tested per call from a cursor, and `wrapped` is true only
+		// when a whole pass found no legal cell.
+		const int FartherCellsPerCall = 48;
+		const int FartherFieldSample = 64;
+		readonly Dictionary<uint, (List<CPos> Cells, int Cursor)> fartherScans = new();
+
+		CPos? HandoffFartherPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer, IReadOnlyCollection<CPos> fieldCells, int radius,
+			out bool wrapped)
 		{
+			wrapped = false;
 			if (radius <= 0 || !world.Map.Rules.Actors.TryGetValue(actorType, out var actorInfo))
 				return null;
 
@@ -3712,13 +3720,73 @@ namespace OpenRA.Mods.CA.Traits
 			if (bi == null)
 				return null;
 
-			var yard = producer.Location;
+			if (!fartherScans.TryGetValue(producer.ActorID, out var scan))
+			{
+				if (fartherScans.Count >= 16)
+					fartherScans.Clear(); // yards that died mid-pass
+
+				scan = (FartherCandidates(producer.Location, fieldCells, radius), 0);
+			}
+
+			var spacingLaw = baseBuilder.RefineryLawProvider();
+			var spacing = spacingLaw != null && spacingLaw.RefinerySpacingActive;
+			var dockOffsets = actorInfo.TraitInfos<DockHostInfo>().Select(d => d.DockOffset).DefaultIfEmpty(WVec.Zero).ToList();
+			var valuable = baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes;
+			var end = Math.Min(scan.Cells.Count, scan.Cursor + FartherCellsPerCall);
+			for (var i = scan.Cursor; i < end; i++)
+			{
+				var cell = scan.Cells[i];
+				if (!world.CanPlaceBuilding(cell, actorInfo, bi, null))
+					continue;
+
+				if (distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell))
+					continue;
+
+				if (spacing && spacingLaw.RefinerySiteSpacingTier(cell) == RefineryDemand.SpacingRefused)
+					continue;
+
+				foreach (var off in dockOffsets)
+					if (BaseBuilderQueueEvalCA.CheckDockAccess(world, resourceLayer, actorInfo, bi, cell, off, valuable) == BaseBuilderQueueEvalCA.DockAccess.Clear)
+					{
+						fartherScans.Remove(producer.ActorID);
+						return cell;
+					}
+			}
+
+			if (end >= scan.Cells.Count)
+			{
+				fartherScans.Remove(producer.ActorID);
+				wrapped = true;
+			}
+			else
+				fartherScans[producer.ActorID] = (scan.Cells, end);
+
+			return null;
+		}
+
+		List<CPos> FartherCandidates(CPos yard, IReadOnlyCollection<CPos> fieldCells, int radius)
+		{
+			// The field cells nearest the yard stand for the field (a bounded sample; ties by X, Y).
 			var reach = (long)(radius + 12) * (radius + 12);
 			var near = new List<CPos>();
 			if (fieldCells != null)
 				foreach (var c in fieldCells)
 					if ((c - yard).LengthSquared <= reach)
 						near.Add(c);
+
+			if (near.Count > FartherFieldSample)
+			{
+				near.Sort((a, b) =>
+				{
+					var byYard = (a - yard).LengthSquared.CompareTo((b - yard).LengthSquared);
+					if (byYard != 0)
+						return byYard;
+
+					var byX = a.X.CompareTo(b.X);
+					return byX != 0 ? byX : a.Y.CompareTo(b.Y);
+				});
+				near.RemoveRange(FartherFieldSample, near.Count - FartherFieldSample);
+			}
 
 			var candidates = new List<(long Field, int Yard, CPos Cell)>();
 			foreach (var cell in world.Map.FindTilesInAnnulus(yard, 0, radius))
@@ -3748,28 +3816,7 @@ namespace OpenRA.Mods.CA.Traits
 				return byX != 0 ? byX : a.Cell.Y.CompareTo(b.Cell.Y);
 			});
 
-			var spacingLaw = baseBuilder.RefineryLawProvider();
-			var spacing = spacingLaw != null && spacingLaw.RefinerySpacingActive;
-			var dockOffsets = actorInfo.TraitInfos<DockHostInfo>().Select(d => d.DockOffset).DefaultIfEmpty(WVec.Zero).ToList();
-			var valuable = baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes;
-			foreach (var candidate in candidates)
-			{
-				var cell = candidate.Cell;
-				if (!world.CanPlaceBuilding(cell, actorInfo, bi, null))
-					continue;
-
-				if (distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell))
-					continue;
-
-				if (spacing && spacingLaw.RefinerySiteSpacingTier(cell) == RefineryDemand.SpacingRefused)
-					continue;
-
-				foreach (var off in dockOffsets)
-					if (BaseBuilderQueueEvalCA.CheckDockAccess(world, resourceLayer, actorInfo, bi, cell, off, valuable) == BaseBuilderQueueEvalCA.DockAccess.Clear)
-						return cell;
-			}
-
-			return null;
+			return candidates.Select(c => c.Cell).ToList();
 		}
 
 		// Find the buildable cell that is closest to pos and centered around center.
@@ -4533,7 +4580,8 @@ namespace OpenRA.Mods.CA.Traits
 							var fartherCells = law.RefineryHandoffFartherCells(producer.ActorID, claimsOffered);
 							if (fartherCells != null)
 							{
-								var farther = HandoffFartherPlacement(actorType, distanceToBaseIsImportant, producer, fartherCells, law.RefineryHandoffFartherRadius);
+								var farther = HandoffFartherPlacement(actorType, distanceToBaseIsImportant, producer, fartherCells, law.RefineryHandoffFartherRadius,
+									out var fartherWrapped);
 								if (farther.HasValue)
 								{
 									law.RefineryHandoffFartherCommitted(producer.ActorID, farther.Value);
@@ -4546,7 +4594,8 @@ namespace OpenRA.Mods.CA.Traits
 									return (farther, farther, 0);
 								}
 
-								law.RefineryHandoffBlocked(producer.ActorID, "no_site_in_yard_build_area");
+								// Only a whole pass with no legal cell is the explicit failure; until then the pass is still running.
+								law.RefineryHandoffBlocked(producer.ActorID, fartherWrapped ? "no_site_in_yard_build_area" : "farther_scan_running");
 							}
 							else if (!claimsOffered)
 								law.RefineryHandoffBlocked(producer.ActorID, "no_claim_on_field");

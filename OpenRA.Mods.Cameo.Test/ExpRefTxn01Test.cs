@@ -228,7 +228,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(widened, Is.GreaterThan(bound), "a bound yard never reaches the other-field fallback");
 			var tier = queue.Substring(bound, widened - bound);
 			Assert.That(tier, Does.Contain("law.RefineryHandoffFartherCommitted(producer.ActorID, farther.Value);"));
-			Assert.That(tier, Does.Contain("law.RefineryHandoffBlocked(producer.ActorID, \"no_site_in_yard_build_area\");"), "an explicit, reported failure");
+			Assert.That(tier, Does.Contain("fartherWrapped ? \"no_site_in_yard_build_area\" : \"farther_scan_running\""), "an explicit, reported failure, only after a whole pass");
+
+			// R_EXP_REF_TXN_01 F1: the farther search is bounded per call.
+			var scan = queue.Substring(queue.IndexOf("CPos? HandoffFartherPlacement(", StringComparison.Ordinal));
+			scan = scan.Substring(0, scan.IndexOf("List<CPos> FartherCandidates(", StringComparison.Ordinal));
+			Assert.That(queue, Does.Contain("const int FartherCellsPerCall = 48;"));
+			Assert.That(queue, Does.Contain("const int FartherFieldSample = 64;"));
+			Assert.That(scan, Does.Contain("var end = Math.Min(scan.Cells.Count, scan.Cursor + FartherCellsPerCall);"));
+			Assert.That(scan, Does.Contain("for (var i = scan.Cursor; i < end; i++)"), "the legality tests run from the cursor, never over the whole list");
+			Assert.That(scan, Does.Not.Contain("FindTilesInAnnulus"), "the candidate list is built once per pass, outside the per-call loop");
+			Assert.That(scan, Does.Contain("fartherScans[producer.ActorID] = (scan.Cells, end);"));
 			Assert.That(tier, Does.Contain("return (null, null, 0);"), "the item stays held");
 		}
 
