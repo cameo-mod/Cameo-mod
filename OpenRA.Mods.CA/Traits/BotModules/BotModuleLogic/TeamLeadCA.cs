@@ -206,6 +206,23 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool PushBarDissolve(int now, int since, int maxTicks) => since >= 0 && now - since >= Math.Max(1, maxTicks);
 
 		/// <summary>
+		/// PRESSURE-01 (row pr_gather_stall; USER playtest 12-07: a team order sat in Gather for 6728 ticks while its squads died and nothing could push).
+		/// An open order that holds no committed unit since <paramref name="emptySince"/> (-1 = it has units) for <paramref name="emptyTicks"/> is "no_squads"; an order that
+		/// holds its push below the bar (<paramref name="pushBarSince"/> set) and whose arrived value made no new best since <paramref name="progressTick"/>
+		/// for <paramref name="stallTicks"/> is "no_progress". Null = keep the order. Both close it, its squads go back to the pool and the leader publishes again.
+		/// </summary>
+		public static string GatherStall(int now, int emptySince, int pushBarSince, int progressTick, int emptyTicks, int stallTicks)
+		{
+			if (emptySince >= 0 && now - emptySince >= Math.Max(1, emptyTicks))
+				return "no_squads";
+
+			if (pushBarSince >= 0 && progressTick >= 0 && now - progressTick >= Math.Max(1, stallTicks))
+				return "no_progress";
+
+			return null;
+		}
+
+		/// <summary>
 		/// CONSOLIDATE-02 Q4b: the finite cap of a persistent order that holds its push below the bar (it is never dissolved at the push-bar max). It is
 		/// <paramref name="gatherMaxTicks"/> (at most 30000), never shorter than the push-bar max and never below 1 tick.
 		/// </summary>
@@ -621,6 +638,22 @@ namespace OpenRA.Mods.CA.Traits
 
 		static long ArrivedValue(long value, bool arrived, int units, int arrivedUnits) =>
 			arrivedUnits < 0 ? (arrived ? value : 0) : units > 0 ? value * Math.Min(arrivedUnits, units) / units : 0;
+
+		// PRESSURE-01 (row pr_gather_stall): since when the order holds no committed unit (-1 = it has units), the best arrived value seen and the tick it was reached.
+		public int EmptySince { get; private set; } = -1;
+		public long BestArrivedValue { get; private set; } = -1;
+		public int ProgressTick { get; private set; } = -1;
+
+		/// <summary>Called once per order upkeep with the committed units and the arrived value: tracks the empty clock and the best arrived value.</summary>
+		public void TrackGather(int now, int committedUnits, long arrivedValue)
+		{
+			EmptySince = committedUnits > 0 ? -1 : EmptySince < 0 ? now : EmptySince;
+			if (ProgressTick < 0 || arrivedValue > BestArrivedValue)
+			{
+				BestArrivedValue = arrivedValue;
+				ProgressTick = now;
+			}
+		}
 
 		/// <summary>The units and value of the squads that stand at the rally point (the push bar measures these).</summary>
 		public (int Units, long Value) ArrivedTotals()

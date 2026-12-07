@@ -4999,6 +4999,9 @@ Player:
 		RaidHarvDefenceRadiusCells: 6
 		# HARASS-CAP-01 (USER P0, V02 RCA): raiders (guerrilla/harass squads) hold at most HarassCapPercent of a seat's combat units (25 for every personality, the guerrilla too: USER 25% rule, TEAM-GATHER-02), the rest go to the blob; a raid launches with at least 3 units; from the late start the raiders join the blob and the open team order.
 		HarassCapEnabled: true
+		# PRESSURE-01 (USER playtest 12-07): the raid is admitted on its real package value and the missing raiders are requested (row pr_raid_package); a team order with no squads or no progress is closed (row pr_gather_stall).
+		PressureRaidPackage: true
+		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
@@ -5213,6 +5216,9 @@ Player:
 		RaidHarvDefenceRadiusCells: 6
 		# HARASS-CAP-01 (USER P0, V02 RCA): raiders (guerrilla/harass squads) hold at most HarassCapPercent of a seat's combat units (25 for every personality, the guerrilla too: USER 25% rule, TEAM-GATHER-02), the rest go to the blob; a raid launches with at least 3 units; from the late start the raiders join the blob and the open team order.
 		HarassCapEnabled: true
+		# PRESSURE-01 (USER playtest 12-07): the raid is admitted on its real package value and the missing raiders are requested (row pr_raid_package); a team order with no squads or no progress is closed (row pr_gather_stall).
+		PressureRaidPackage: true
+		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
@@ -5423,6 +5429,9 @@ Player:
 		RaidHarvDefenceRadiusCells: 6
 		# HARASS-CAP-01 (USER P0, V02 RCA): raiders (guerrilla/harass squads) hold at most HarassCapPercent of a seat's combat units (25 for every personality, the guerrilla too: USER 25% rule, TEAM-GATHER-02), the rest go to the blob; a raid launches with at least 3 units; from the late start the raiders join the blob and the open team order.
 		HarassCapEnabled: true
+		# PRESSURE-01 (USER playtest 12-07): the raid is admitted on its real package value and the missing raiders are requested (row pr_raid_package); a team order with no squads or no progress is closed (row pr_gather_stall).
+		PressureRaidPackage: true
+		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
@@ -5635,6 +5644,9 @@ Player:
 		RaidHarvDefenceRadiusCells: 6
 		# HARASS-CAP-01 (USER P0, V02 RCA): raiders (guerrilla/harass squads) hold at most HarassCapPercent of a seat's combat units (25 for every personality, the guerrilla too: USER 25% rule, TEAM-GATHER-02), the rest go to the blob; a raid launches with at least 3 units; from the late start the raiders join the blob and the open team order.
 		HarassCapEnabled: true
+		# PRESSURE-01 (USER playtest 12-07): the raid is admitted on its real package value and the missing raiders are requested (row pr_raid_package); a team order with no squads or no progress is closed (row pr_gather_stall).
+		PressureRaidPackage: true
+		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
@@ -5847,6 +5859,9 @@ Player:
 		RaidHarvDefenceRadiusCells: 6
 		# HARASS-CAP-01 (USER P0, V02 RCA): raiders (guerrilla/harass squads) hold at most HarassCapPercent of a seat's combat units (25 for every personality, the guerrilla too: USER 25% rule, TEAM-GATHER-02), the rest go to the blob; a raid launches with at least 3 units; from the late start the raiders join the blob and the open team order.
 		HarassCapEnabled: true
+		# PRESSURE-01 (USER playtest 12-07): the raid is admitted on its real package value and the missing raiders are requested (row pr_raid_package); a team order with no squads or no progress is closed (row pr_gather_stall).
+		PressureRaidPackage: true
+		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
@@ -6056,6 +6071,9 @@ Player:
 		RaidHarvDefenceRadiusCells: 6
 		# HARASS-CAP-01 (USER P0, V02 RCA): raiders (guerrilla/harass squads) hold at most HarassCapPercent of a seat's combat units (25 for every personality, the guerrilla too: USER 25% rule, TEAM-GATHER-02), the rest go to the blob; a raid launches with at least 3 units; from the late start the raiders join the blob and the open team order.
 		HarassCapEnabled: true
+		# PRESSURE-01 (USER playtest 12-07): the raid is admitted on its real package value and the missing raiders are requested (row pr_raid_package); a team order with no squads or no progress is closed (row pr_gather_stall).
+		PressureRaidPackage: true
+		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassCapPercent: 25
 		HarassMinEnabled: true

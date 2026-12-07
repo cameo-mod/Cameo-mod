@@ -2739,13 +2739,13 @@ namespace OpenRA.Mods.CA.Traits
 
 				var name = u.Actor.Info.Name;
 				LedgerRelease(nameof(ReleaseDefenders), "defence_over", new[] { u });
-				var guerrilla = Info.GuerrillaTypes.Contains(name) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor) ? OpenGuerrillaSquad(bot) : null;
+				var guerrilla = Info.GuerrillaTypes.Contains(name) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;
 				if (guerrilla != null)
 				{
 					guerrilla.Units.Add(u);
 					LedgerClaim(ArmyDuty.Raid, nameof(ReleaseDefenders), "guerrilla_squad", new[] { u });
 				}
-				else if (Info.HarasserTypes.Contains(name) && HarassCapAllows(u.Actor))
+				else if (Info.HarasserTypes.Contains(name) && HarassCapAllows(u.Actor, bot))
 					AddToHarassSquad(bot, u);
 				else if (Info.FireSupportTypes.Contains(name) && OpenFireSupportSquad(bot) is { } releasedFs)
 					releasedFs.Units.Add(u);
@@ -4035,7 +4035,7 @@ namespace OpenRA.Mods.CA.Traits
 					// derived air role, but only when the doctrine is on - flag off
 					// keeps master's air-first order so @classic is unmoved.
 					if (GuerrillaOutranksAir(Info.AirDoctrineEnabled, a.Info.Name, Info.GuerrillaTypes)
-						&& guerrillaRoll && HarassCapAllows(a) && OpenGuerrillaSquad(bot) is { } airGuerrilla)
+						&& guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } airGuerrilla)
 					{
 						airGuerrilla.Units.Add(new UnitWposWrapper(a));
 						AIUtils.BotDebug("AI ({0}): Added {1} to squad {2}", Player.ClientIndex, a, airGuerrilla.Type);
@@ -4085,12 +4085,12 @@ namespace OpenRA.Mods.CA.Traits
 					fsSquad.Units.Add(new UnitWposWrapper(a));
 					AIUtils.BotDebug("AI ({0}): Added {1} to squad {2}", Player.ClientIndex, a, fsSquad.Type);
 				}
-				else if (Info.GuerrillaTypes.Contains(a.Info.Name) && guerrillaRoll && HarassCapAllows(a) && OpenGuerrillaSquad(bot) is { } guerrillaForce)
+				else if (Info.GuerrillaTypes.Contains(a.Info.Name) && guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } guerrillaForce)
 				{
 					guerrillaForce.Units.Add(new UnitWposWrapper(a));
 					AIUtils.BotDebug("AI ({0}): Added {1} to squad {2}", Player.ClientIndex, a, guerrillaForce.Type);
 				}
-				else if (Info.HarasserTypes.Contains(a.Info.Name) && HarassCapAllows(a))
+				else if (Info.HarasserTypes.Contains(a.Info.Name) && HarassCapAllows(a, bot))
 					AddToHarassSquad(bot, new UnitWposWrapper(a));
 				else if (Info.SupportUnitTypes.Contains(a.Info.Name))
 				{

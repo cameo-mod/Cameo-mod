@@ -32,6 +32,10 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablateOrderSurvive;
 		AblationLatch ablatePushBar;
 		AblationLatch ablateGatherHold;
+		AblationLatch ablatePressureGatherStall;
+
+		/// <summary>PRESSURE-01: the stalled-order close is in force (the Info switch and the row).</summary>
+		internal bool TeamLeadGatherStallOn => TeamLeadOn && Info.PressureGatherStall && !ablatePressureGatherStall.Off(Player, AblationIds.PressureGatherStall);
 		AblationLatch ablateGraceHold;
 		AblationLatch ablateRouteAll;
 		AblationLatch ablateDefendRespectsOrder;
@@ -1081,6 +1085,13 @@ namespace OpenRA.Mods.CA.Traits
 				: TeamLeadCA.RallyGraceHolds(TeamLeadGraceRallyOn, order.GatherOnly) ? (now - order.IssueTick > Info.TeamLeadOrderMaxTicks ? "max_age" : null)
 				: order.ReportCount == 0 && now - (TeamLeadOrderSurviveOn ? HarassCapCA.NoReportSince(order.IssueTick, order.LastReportTick) : order.IssueTick) > reportGrace && !ArmyReportWindowOpen(order, now) ? "no_reports"
 				: null;
+			// PRESSURE-01 (row pr_gather_stall): an order with no squad left, or whose arrived value stopped growing while its push is held, is closed.
+			if (cancel == null && TeamLeadGatherStallOn && !order.GatherOnly)
+			{
+				order.TrackGather(now, order.CommittedTotals().Units, order.ArrivedTotals().Value);
+				cancel = TeamLeadCA.GatherStall(now, order.EmptySince, order.PushBarSince, order.ProgressTick, Info.PressureOrderEmptyTicks, Info.PressureGatherStallTicks);
+			}
+
 			if (cancel != null)
 			{
 				order.Cancelled = true;

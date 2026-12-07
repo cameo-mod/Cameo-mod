@@ -176,7 +176,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// Q2 (sq_roles, Opus D5): the raider cap by VALUE. The seat's ground combat value is the pool plus every Rush, raid and home-guard squad plus the candidate; the raid value
 		/// is its guerrilla and harass squads. True = the candidate may join a raid squad.
 		/// </summary>
-		bool HarassCapAllowsByValue(Actor candidate)
+		bool HarassCapAllowsByValue(Actor candidate, IBot bot = null)
 		{
 			long total = 0;
 			foreach (var u in unitsHangingAroundTheBase)
@@ -210,6 +210,10 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var candidateValue = candidate != null ? UnitValue(candidate) : 0;
+			// PRESSURE-01 (row pr_raid_package): the real package value, not candidate x minRaid.
+			if (PressureRaidPackageOn)
+				return RaidPackageAdmits(bot, raid, raiders, counted ? total : total + candidateValue, candidateValue);
+
 			return ArmyPlanCA.HarassAllowsByValue(raid, raiders, counted ? total : total + candidateValue, candidateValue, Info.HarassCapPercent, HarassMinOn ? Info.HarassMinUnits : 0);
 		}
 

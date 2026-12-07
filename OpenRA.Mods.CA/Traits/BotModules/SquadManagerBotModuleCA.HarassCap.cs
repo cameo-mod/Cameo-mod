@@ -41,7 +41,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// (support squads aside) plus the candidate; the raiders are the units of its guerrilla and harass squads. A refused unit falls through to the
 		/// next branch of the assignment, which ends in the idle pool = the blob.
 		/// </summary>
-		bool HarassCapAllows(Actor candidate = null)
+		bool HarassCapAllows(Actor candidate = null, IBot bot = null)
 		{
 			if (!HarassCapOn)
 				return true;
@@ -49,8 +49,8 @@ namespace OpenRA.Mods.CA.Traits
 			// CONSOLIDATE-02 Q2 (sq_roles, Opus D5): under the squad pipeline the cap is measured by army VALUE, not by unit count.
 			if (ArmyRolesOn)
 			{
-				var byValue = HarassCapAllowsByValue(candidate);
-				if (!byValue && DecisionLogOn)
+				var byValue = HarassCapAllowsByValue(candidate, bot);
+				if (!byValue && DecisionLogOn && !PressureRaidPackageOn)
 					NoteRaidRefusal("cap_value", -1, -1, -1);
 				return byValue;
 			}
