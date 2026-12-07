@@ -25,6 +25,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal const string BlockerNone = "none";
 		internal const string BlockerUnbound = "unbound_no_field";
 		internal const string BlockerNotAsked = "not_asked";
+		internal const string BlockerFartherLost = "farther_order_lost";
+
+		internal enum FartherOutcome { None, Pending, Landed, Lost }
 
 		internal sealed class Record
 		{
@@ -42,6 +45,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public string Blocker = BlockerNotAsked;
 			public int BlockerTick = -1;
 			public int FartherScanTick = int.MinValue;
+			public CPos? FartherSite;
+			public int FartherUntil;
 		}
 
 		readonly Dictionary<uint, Record> byYard = new();
@@ -159,6 +164,50 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
+		/// <summary>
+		/// A farther site was ORDERED (R_EXP_REF_TXN_01 delta N3): an order can still be rejected, so the handoff is not ended here. The record counts as placed
+		/// and the yard asks for nothing more while the order is pending; <see cref="SettleFarther"/> decides when the refinery stands or the window ends.
+		/// </summary>
+		internal bool NoteFartherOrdered(uint yardId, CPos site, int tick, int untilTick)
+		{
+			if (!NotePlaced(yardId, tick, true))
+				return false;
+
+			var r = byYard[yardId];
+			r.FartherSite = site;
+			r.FartherUntil = untilTick;
+			return true;
+		}
+
+		internal bool FartherPending(uint yardId) => byYard.TryGetValue(yardId, out var r) && r.FartherSite.HasValue;
+
+		/// <summary>
+		/// Landed = an own refinery stands at the ordered site: the placement stands. Lost = the window ended with none: the record is open again (not placed, blocker
+		/// farther_order_lost), so the yard's want and the deadline row come back. Pending = still inside the window.
+		/// </summary>
+		internal FartherOutcome SettleFarther(uint yardId, int now, bool refineryStandsAtSite)
+		{
+			if (!byYard.TryGetValue(yardId, out var r) || !r.FartherSite.HasValue)
+				return FartherOutcome.None;
+
+			if (refineryStandsAtSite)
+			{
+				r.FartherSite = null;
+				return FartherOutcome.Landed;
+			}
+
+			if (now < r.FartherUntil)
+				return FartherOutcome.Pending;
+
+			r.FartherSite = null;
+			r.PlacedTick = -1;
+			r.Farther = false;
+			r.FartherScanTick = int.MinValue;
+			r.Blocker = BlockerFartherLost;
+			r.BlockerTick = now;
+			return FartherOutcome.Lost;
+		}
+
 		/// <summary>The deadline is inclusive: a placement at exactly deploy + deadline is in time; a miss is reported once, after it.</summary>
 		internal static bool Missed(int now, int deployTick, int placedTick, int deadlineTicks) =>
 			deadlineTicks > 0 && (placedTick >= 0 ? (long)placedTick - deployTick > deadlineTicks : (long)now - deployTick > deadlineTicks);
@@ -199,7 +248,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var r = byYard[id];
 				var gone = liveYardIds != null && !liveYardIds.Contains(id);
-				var done = r.PlacedTick >= 0 || r.MissReported;
+				var done = (r.PlacedTick >= 0 || r.MissReported) && !r.FartherSite.HasValue;
 				if (gone || (done && (long)now - r.DeployTick > Math.Max(0, keepTicks)))
 					byYard.Remove(id);
 			}

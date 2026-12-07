@@ -143,6 +143,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				txnNewYards.Clear();
 			}
 
+			// A farther order is settled here (review delta N3): the refinery stands = the handoff ends; the window ended with none = the yard asks again.
+			var serve = Info.AnchorServeRadiusCells > 0 ? Info.AnchorServeRadiusCells : Info.ClaimRadiusCells;
+			foreach (var r in refineryTxn.Records.Where(r => r.FartherSite.HasValue).ToArray())
+			{
+				var site = r.FartherSite.Value;
+				var stands = lastRefineryCells != null && lastRefineryCells.Any(c => (c - site).LengthSquared <= serve * serve);
+				var outcome = refineryTxn.SettleFarther(r.YardId, now, stands);
+				if (outcome == ExpansionRefineryTxn.FartherOutcome.Landed)
+					yardRefineryHandoff.Retire(r.YardId);
+				else if (outcome == ExpansionRefineryTxn.FartherOutcome.Lost)
+					RecordTxn("exp_ref_farther_lost", r, now);
+			}
+
 			foreach (var miss in refineryTxn.TakeMisses(now, Info.ExpRefTxnDeadlineTicks))
 				RecordTxn("exp_ref_deadline_miss", miss, now);
 
@@ -190,7 +203,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!ExpRefTxnOn || !LawActive || yardRefineryHandoff.FieldFor(producerId) is not int field)
 				return false;
 
-			return !ResourceFieldServedOrPending(field);
+			return !refineryTxn.FartherPending(producerId) && !ResourceFieldServedOrPending(field);
 		}
 
 		void IBotExpansionTargetProvider.RefineryHandoffBlocked(uint producerId, string blocker)
@@ -203,7 +216,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		IReadOnlyCollection<CPos> IBotExpansionTargetProvider.RefineryHandoffFartherCells(uint producerId, bool nearTried)
 		{
 			if (!ExpRefTxnOn || !LawActive || fields == null || yardRefineryHandoff.FieldFor(producerId) is not int field
-				|| field < 0 || field >= fields.Count || ResourceFieldServedOrPending(field))
+				|| field < 0 || field >= fields.Count || refineryTxn.FartherPending(producerId) || ResourceFieldServedOrPending(field))
 				return null;
 
 			if (nearTried && yardRefineryHandoff.FailureCount(producerId) < Math.Max(1, Info.ExpRefTxnNearAttempts))
@@ -214,13 +227,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		int IBotExpansionTargetProvider.RefineryHandoffFartherRadius => Info.ExpRefTxnFartherRadiusCells;
 
-		// A farther site was ordered: the site-only commit covers whatever anchors its serve radius reaches, and the handoff ends here (a far refinery need not make
-		// the field count as served, and the yard must not ask for a second one).
+		// A farther site was ordered: the site-only commit covers whatever anchors its serve radius reaches. The handoff is NOT ended here (an order can be rejected):
+		// the yard asks for nothing more while the order is pending, and the census settles it (the refinery stands = the handoff ends; the window ends with none =
+		// the yard asks again). A yard with no record (it cannot happen through FartherCells, which needs one) keeps its handoff and the normal retry.
 		void IBotExpansionTargetProvider.RefineryHandoffFartherCommitted(uint producerId, CPos site)
 		{
 			((IBotExpansionTargetProvider)this).RefinerySiteCommitted(site);
-			RefineryTxnPlaced(producerId, true);
-			yardRefineryHandoff.Retire(producerId);
+			yardRefineryHandoff.PlacementCommitted(producerId);
+			var now = world.WorldTick;
+			if (refineryTxn.NoteFartherOrdered(producerId, site, now, now + Math.Max(1, Info.AnchorClaimPendingTicks)))
+				RecordTxn("exp_ref_placed", refineryTxn.Get(producerId), now);
 		}
 
 		void RefineryTxnPlaced(uint producerId, bool farther)
