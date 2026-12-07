@@ -66,8 +66,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var src = Source("mods/Cameo/Traits/BotModules/GarrisonContestBotModule.cs");
 			Assert.That(src, Does.Contain("var buildings = world.ActorsHavingTrait<Building>()"), "the frontier anchor");
 			Assert.That(src, Does.Contain("var pool = world.ActorsHavingTrait<Garrisoner>()"), "the walker pool");
-			Assert.That(src, Does.Not.Contain("var pool = world.Actors
-"), "no world-wide owner scan is left");
+			Assert.That(src, Does.Not.Contain("var pool = world.Actors\n"), "no world-wide owner scan is left");
 		}
 	}
 }
