@@ -123,6 +123,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(g, Does.Contain("RefineryLearn.Resolve(upgradeGateKnobs, \"ub.upg_cash_reserve\", Info.UpgradeGateCashReserve, 0, UpgradeGateReserveMax)"));
 			Assert.That(g, Does.Contain("RefineryLearn.Resolve(upgradeGateKnobs, \"ub.upg_army_floor\", Info.UpgradeGateArmyFloor, 0, UpgradeGateArmyFloorMax)"));
 			Assert.That(g, Does.Contain("MobileStaticRatioCA.MeasureUsable(upgradeGateArmy.HasSnapshot, upgradeGateArmy.SnapshotTick, now)"));
+			Assert.That(g, Does.Contain("upgradeGateArmyApplies = upgradeGateArmy != null && upgradeGateArmy.IsTraitEnabled();"), "a disabled provider is no provider (N2)");
 			foreach (var banned in new[] { "Income", "Earned", "Random", "Stopwatch", "QueueOrder" })
 				Assert.That(g, Does.Not.Contain(banned), banned);
 		}

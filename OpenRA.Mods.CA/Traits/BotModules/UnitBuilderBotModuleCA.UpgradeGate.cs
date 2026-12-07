@@ -79,7 +79,8 @@ namespace OpenRA.Mods.CA.Traits
 			upgradeGateReserve = RefineryLearn.Resolve(upgradeGateKnobs, "ub.upg_cash_reserve", Info.UpgradeGateCashReserve, 0, UpgradeGateReserveMax);
 			upgradeGateArmyFloor = RefineryLearn.Resolve(upgradeGateKnobs, "ub.upg_army_floor", Info.UpgradeGateArmyFloor, 0, UpgradeGateArmyFloorMax);
 
-			upgradeGateArmyApplies = upgradeGateArmy != null;
+			// A disabled provider counts as no provider (Fable R_UPGRADE_GATE_01 N2): its snapshot never comes, so "unmeasured" would hold every paid item for good.
+			upgradeGateArmyApplies = upgradeGateArmy != null && upgradeGateArmy.IsTraitEnabled();
 			upgradeGateArmyMeasured = upgradeGateArmyApplies && MobileStaticRatioCA.MeasureUsable(upgradeGateArmy.HasSnapshot, upgradeGateArmy.SnapshotTick, now);
 			upgradeGateArmyValue = upgradeGateArmyMeasured ? upgradeGateArmy.MobileValue : -1;
 
