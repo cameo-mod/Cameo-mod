@@ -16,7 +16,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void OriginalInstanceIsByteIdenticalExceptForAddedSearchCondition()
 		{
-			var original = Fixture("mcv_deploy_cell_legacy_block.yaml");
+			var original = Fixture("mcv_deploy_cell_legacy_block_02.yaml");
 			var expected = original.Replace("\tMcvExpansionManagerBotModule:\n",
 				"\tMcvExpansionManagerBotModule:\n\t\tSkipUnreachableDeployCellsCondition: genericbot\n");
 			Assert.That(Fixture("mcv_deploy_ai.yaml"), Does.Contain(expected));

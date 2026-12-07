@@ -259,7 +259,9 @@ namespace OpenRA.Mods.Cameo.Test
 			// The roll is drawn by the state from the same stream, and only for a raid.
 			var states = Between(RepoFile(Bots + "Squads/States/GroundStatesCA.cs"), "protected bool FindNewTarget(", "class GroundUnitsIdleStateCA");
 			Assert.That(states, Does.Contain("if (owner.SquadManager.ArmyTargetPickOn)"));
-			Assert.That(states, Does.Contain("var tryHighValue = highValueCheck && SquadManagerBotModuleCA.TargetPurposeOf(owner.Type) == TargetPurpose.Harass"));
+			Assert.That(states, Does.Contain("var harassHighValue = highValueCheck && SquadManagerBotModuleCA.TargetPurposeOf(owner.Type) == TargetPurpose.Harass;"));
+			Assert.That(states, Does.Contain("var tryHighValue = harassHighValue"));
+			Assert.That(states, Does.Contain("if (harassHighValue && !tryHighValue)"));
 			Assert.That(states, Does.Contain("&& owner.SquadManager.Info.HighValueTargetPriority > BotRng.For(owner.Bot, nameof(GroundStateBaseCA)).Next(0, 100);"));
 			Assert.That(states, Does.Contain("return owner.SquadManager.PickSquadTarget(owner, tryHighValue, riskCheck);"));
 			Assert.That(states.IndexOf("ArmyTargetPickOn", StringComparison.Ordinal), Is.LessThan(states.IndexOf("if (highValueCheck)", StringComparison.Ordinal)), "row off falls through to the old body");

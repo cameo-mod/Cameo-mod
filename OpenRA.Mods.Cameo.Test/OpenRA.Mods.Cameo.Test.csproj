@@ -94,6 +94,9 @@
     <None Include="../tools/ai/increment_switches.yaml"
           Link="tools/tests/fixtures/increment_switches.yaml"
           CopyToOutputDirectory="Always" />
+    <None Include="../tools/tests/fixtures/mcv_deploy_cell_legacy_block_02.yaml"
+          Link="tools/tests/fixtures/mcv_deploy_cell_legacy_block_02.yaml"
+          CopyToOutputDirectory="Always" />
     <None Include="../tools/tests/fixtures/mcv_deploy_cell_legacy_block.yaml"
           Link="tools/tests/fixtures/mcv_deploy_cell_legacy_block.yaml"
           CopyToOutputDirectory="Always" />

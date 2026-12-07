@@ -114,7 +114,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var src = Unit();
 			var tick = src.IndexOf("void IBotTick.BotTick(IBot bot)", StringComparison.Ordinal);
 			var service = src.IndexOf("ServeUpgradeQueues(bot);", tick, StringComparison.Ordinal);
-			var pause = src.IndexOf("requestPause.Any(rp =>", tick, StringComparison.Ordinal);
+			var pause = src.IndexOf("var firstPauseVoter = requestPause.FirstOrDefault(rp =>", tick, StringComparison.Ordinal);
 			var floor = src.IndexOf("Info.ProductionMinCashRequirement, cashLean))", tick, StringComparison.Ordinal);
 			Assert.That(service, Is.GreaterThan(tick));
 			Assert.That(service, Is.LessThan(pause));
