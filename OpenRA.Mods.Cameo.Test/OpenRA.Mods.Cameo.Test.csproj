@@ -60,6 +60,7 @@
     <None Include="../mods/cameo/ContentPacks/StarCraft/Zerg/yaml/templates.yaml" Link="source/packaging/zerg-templates.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/ai.yaml" Link="source/packaging/ai.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/learned/learn_all.yaml" Link="source/packaging/learn_all.yaml" CopyToOutputDirectory="Always" />
+    <None Include="../tools/ai/learnables.yaml" Link="source/packaging/learnables.yaml" CopyToOutputDirectory="Always" />
     <None Include="../tools/tests/learn_all_golden.json" Link="tools/tests/fixtures/learn_all_golden.json" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ContentPacks/**/ai.yaml" Link="source/packs/%(RecursiveDir)ai.yaml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../mods/cameo/rules/dev/logging.yaml" Link="source/packaging/dev-logging.yaml" CopyToOutputDirectory="Always" />

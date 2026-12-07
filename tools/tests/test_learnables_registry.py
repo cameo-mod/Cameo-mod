@@ -20,6 +20,8 @@ ALLOWED_SCOPES = {
     "threat_role", "target_class", "power_type", "starting_temperament",
     "distance_band",
 }
+# Contiguous ranks on master (1..53). Rows above it are reserved per branch and may leave gaps.
+BASE_RANK_COUNT = 53
 IDENTITY_FIELD = re.compile(
     r"(?i)(?:player_name|player_id|account(?:_id)?|client(?:_id|index)?|"
     r"game_uid|match_id|map_(?:name|uid|id|hash|author)|rating|unique_id)"
@@ -97,7 +99,7 @@ def registry_data() -> tuple[list[miniyaml.Node], dict[str, tuple[str, miniyaml.
 class LearnabilityRegistryTests(unittest.TestCase):
     def test_registry_has_complete_bounded_rows_and_known_switches(self):
         records, _ = registry_data()
-        self.assertEqual(len(records), 53)
+        self.assertGreaterEqual(len(records), BASE_RANK_COUNT)
         ranks = []
         switch_text = (ROOT / "tools" / "ai" / "increment_switches.yaml").read_text(encoding="utf-8")
         known_switches = set(re.findall(r"(?m)^  ([A-Z]{2}_[a-z0-9_]+|ref_learn):", switch_text))
@@ -129,7 +131,21 @@ class LearnabilityRegistryTests(unittest.TestCase):
             self.assertTrue(switch == "unscheduled" or switch in known_switches,
                             f"{entry.key} refers to unknown switch {switch}")
 
-        self.assertEqual(sorted(ranks), list(range(1, 54)))
+        # Ranks 1..BASE_RANK_COUNT are the contiguous base on master. Rows from branches that
+        # have not landed yet carry reserved ranks above it (Orchestrator ruling 12-07), so a
+        # gap above the base is allowed; a duplicate rank is not (see the uniqueness test).
+        self.assertEqual(sorted(ranks)[:BASE_RANK_COUNT], list(range(1, BASE_RANK_COUNT + 1)))
+
+    def test_registry_keys_and_ranks_are_unique(self):
+        records, _ = registry_data()
+        keys = [entry.key for entry in records]
+        duplicate_keys = sorted({key for key in keys if keys.count(key) > 1})
+        self.assertEqual(duplicate_keys, [], f"learnable key registered more than once: {duplicate_keys}")
+
+        ranks = [int(required(entry, "rank")) for entry in records]
+        duplicate_ranks = sorted({rank for rank in ranks if ranks.count(rank) > 1})
+        self.assertEqual(duplicate_ranks, [], f"learnable rank used more than once: {duplicate_ranks}")
+        self.assertGreaterEqual(min(ranks), 1)
 
     def test_wired_learnables_require_existing_artifacts(self):
         records, _ = registry_data()
