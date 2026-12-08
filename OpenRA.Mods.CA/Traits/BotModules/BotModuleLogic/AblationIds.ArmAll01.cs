@@ -18,5 +18,6 @@ namespace OpenRA.Mods.CA.Traits
 		public const string BuildOrderKnobs = "build_order_knobs";
 		public const string PlanBandits = "plan_bandits";
 		public const string BaseFrontBack = "base_front_back";
+		public const string ArmyStaging = "armystaging";
 	}
 }
