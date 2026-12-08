@@ -65,7 +65,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(RaidPackage.Allows(99999, 9, 10, 900, 100, 3, 0, out _, out _), Is.True, "100 = no cap");
 			Assert.That(RaidPackage.MissingUnitValue(300, 0), Is.EqualTo(300), "unknown cheapest price: the candidate");
-			Assert.That(RaidPackage.MissingUnitValue(100, 160), Is.EqualTo(100), "never above the candidate");
+			Assert.That(RaidPackage.MissingUnitValue(100, 160), Is.EqualTo(160), "the candidate may no longer be buildable");
 			Assert.That(RaidPackage.MissingUnitValue(300, 160), Is.EqualTo(160));
 		}
 
@@ -95,6 +95,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(TeamLeadCA.GatherStall(3000, -1, 100, 700, 600, 2400), Is.Null, "2300 without progress");
 			Assert.That(TeamLeadCA.GatherStall(3100, -1, 100, 700, 600, 2400), Is.EqualTo("no_progress"));
+			Assert.That(TeamLeadCA.GatherStall(3001, -1, 3000, 100, 600, 2400), Is.Null);
+			Assert.That(TeamLeadCA.GatherStall(5400, -1, 3000, 100, 600, 2400), Is.EqualTo("no_progress"));
 			Assert.That(TeamLeadCA.GatherStall(9000, -1, -1, 700, 600, 2400), Is.Null, "not held for the bar: the other rules apply");
 		}
 
@@ -115,6 +117,27 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(order.EmptySince, Is.EqualTo(400), "the clock starts once");
 			order.TrackGather(600, 2, 0);
 			Assert.That(order.EmptySince, Is.EqualTo(-1), "units came back");
+		}
+
+		[Test]
+		public void ANewPhaseRestartsTheProgressTrack()
+		{
+			var order = new TeamLeadOrder(1, "leader", new WPos(0, 0, 0), new WPos(40000, 0, 0), 5, 0);
+			order.MakeGatherOnly();
+			order.TrackGather(100, 0, 0);
+			order.TrackGather(200, 0, 0);
+			Assert.That(order.EmptySince, Is.EqualTo(100));
+			order.Promote(300, new WPos(50000, 0, 0), 0);
+			Assert.That(order.EmptySince, Is.EqualTo(-1), "the new phase starts a new empty clock");
+			Assert.That(order.ProgressTick, Is.EqualTo(-1));
+			order.TrackGather(300, 3, 500);
+			Assert.That(order.ProgressTick, Is.EqualTo(300));
+			order.BeginPincer(900, new WPos(1, 0, 0), new WPos(2, 0, 0));
+			Assert.That(order.ProgressTick, Is.EqualTo(-1), "the pincer restarts the track");
+			Assert.That(order.BestArrivedValue, Is.EqualTo(-1));
+			// a rally or pincer hold has no push bar: its hold starts at the phase start (IssueTick 900)
+			Assert.That(TeamLeadCA.GatherStall(900 + 2399, -1, 900, 900, 600, 2400), Is.Null);
+			Assert.That(TeamLeadCA.GatherStall(900 + 2400, -1, 900, 900, 600, 2400), Is.EqualTo("no_progress"));
 		}
 
 		[Test]

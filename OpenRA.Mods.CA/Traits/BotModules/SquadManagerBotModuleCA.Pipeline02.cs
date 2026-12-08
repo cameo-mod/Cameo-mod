@@ -196,7 +196,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (kind == ArmySquadKind.Raid)
 				{
 					raid += value;
-					raiders += q.Units.Count;
+					// PRESSURE-01: under the package rule only units that exist (alive, in the world) are present raiders.
+					raiders += PressureRaidPackageOn ? q.Units.Count(u => u.Actor.IsInWorld && !u.Actor.IsDead) : q.Units.Count;
 				}
 
 				// The release path asks for a unit that still stands in the home guard: it is already in the total (once, not twice).

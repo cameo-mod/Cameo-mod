@@ -1086,10 +1086,12 @@ namespace OpenRA.Mods.CA.Traits
 				: order.ReportCount == 0 && now - (TeamLeadOrderSurviveOn ? HarassCapCA.NoReportSince(order.IssueTick, order.LastReportTick) : order.IssueTick) > reportGrace && !ArmyReportWindowOpen(order, now) ? "no_reports"
 				: null;
 			// PRESSURE-01 (row pr_gather_stall): an order with no squad left, or whose arrived value stopped growing while its push is held, is closed.
-			if (cancel == null && TeamLeadGatherStallOn && !order.GatherOnly)
+			// A rally-only order and a pincer have no push bar: their hold starts at the phase start (IssueTick; Promote and BeginPincer restart it and the progress track).
+			if (cancel == null && TeamLeadGatherStallOn)
 			{
 				order.TrackGather(now, order.CommittedTotals().Units, order.ArrivedTotals().Value);
-				cancel = TeamLeadCA.GatherStall(now, order.EmptySince, order.PushBarSince, order.ProgressTick, Info.PressureOrderEmptyTicks, Info.PressureGatherStallTicks);
+				var holdSince = order.PushBarSince >= 0 ? order.PushBarSince : order.GatherOnly || order.Pincer ? order.IssueTick : -1;
+				cancel = TeamLeadCA.GatherStall(now, order.EmptySince, holdSince, order.ProgressTick, Info.PressureOrderEmptyTicks, Info.PressureGatherStallTicks);
 			}
 
 			if (cancel != null)

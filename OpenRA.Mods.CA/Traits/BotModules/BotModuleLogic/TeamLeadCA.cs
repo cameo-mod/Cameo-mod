@@ -216,7 +216,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (emptySince >= 0 && now - emptySince >= Math.Max(1, emptyTicks))
 				return "no_squads";
 
-			if (pushBarSince >= 0 && progressTick >= 0 && now - progressTick >= Math.Max(1, stallTicks))
+			if (pushBarSince >= 0 && progressTick >= 0 && (long)now - Math.Max(pushBarSince, progressTick) >= Math.Max(1, stallTicks))
 				return "no_progress";
 
 			return null;
@@ -511,6 +511,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			GatherOnly = false;
 			IssueTick = now;
+			ResetGatherTrack();
 			Target = target;
 			TargetActorId = targetActorId;
 		}
@@ -645,6 +646,13 @@ namespace OpenRA.Mods.CA.Traits
 		public int ProgressTick { get; private set; } = -1;
 
 		/// <summary>Called once per order upkeep with the committed units and the arrived value: tracks the empty clock and the best arrived value.</summary>
+		public void ResetGatherTrack()
+		{
+			EmptySince = -1;
+			BestArrivedValue = -1;
+			ProgressTick = -1;
+		}
+
 		public void TrackGather(int now, int committedUnits, long arrivedValue)
 		{
 			EmptySince = committedUnits > 0 ? -1 : EmptySince < 0 ? now : EmptySince;
@@ -860,6 +868,7 @@ namespace OpenRA.Mods.CA.Traits
 			FirstReadyTick = -1;
 			PushBarSince = -1;
 			IssueTick = now;
+			ResetGatherTrack();
 		}
 
 		/// <summary>The squad walks to this prong (decided by the arm plan, not by the lighter-first share-out of the first ask).</summary>

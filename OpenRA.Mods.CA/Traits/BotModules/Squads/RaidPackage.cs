@@ -24,11 +24,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>The missing raiders of a forming raid after the candidate joins it (0 once the raid has its minimum).</summary>
 		public static int Missing(int raiders, int minRaid) => Math.Max(0, Math.Max(0, minRaid) - Math.Max(0, raiders) - 1);
 
-		/// <summary>The value of one missing raider: the cheapest raider the seat can build, never above the candidate; unknown (0 or less) = the candidate.</summary>
+		/// <summary>The value of one missing raider: the cheapest known buildable raider; unknown (0 or less) = the candidate.</summary>
 		public static long MissingUnitValue(int candidateValue, int cheapestBuildable)
 		{
 			var candidate = Math.Max(0, candidateValue);
-			return cheapestBuildable > 0 ? Math.Min(cheapestBuildable, candidate) : candidate;
+			return cheapestBuildable > 0 ? cheapestBuildable : candidate;
 		}
 
 		/// <summary>

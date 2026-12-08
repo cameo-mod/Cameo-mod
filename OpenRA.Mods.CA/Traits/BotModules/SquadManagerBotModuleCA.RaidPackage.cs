@@ -45,36 +45,42 @@ namespace OpenRA.Mods.CA.Traits
 			return raiderPick;
 		}
 
+		// Raiders of this type already in production (the seat's player queues): a request that was taken up leaves the builder's intent list, so it is counted here.
+		int RaidersInProduction(string item) =>
+			Player.PlayerActor.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count(i => i.Item == item));
+
 		/// <summary>
-		/// The value cap of HarassCapAllowsByValue on the real package. True = the candidate may join a raid squad. An admitted candidate of a raid that
-		/// is still below its minimum asks the unit builder for the missing raiders (never stacked: the requests already queued count).
+		/// The value cap of HarassCapAllowsByValue on the real package. True = the candidate may join a raid squad. The missing raiders of a forming raid are asked of
+		/// the unit builder BEFORE the cap decides (a refusal on a small army would otherwise never grow the army: the circular admission). Only units that exist
+		/// (<paramref name="raiders"/>: the raid's squads, plus the candidate) count as present; the units requested or in production only reduce the new ask,
+		/// so the ask is never stacked. The cap itself is unchanged.
 		/// </summary>
 		bool RaidPackageAdmits(IBot bot, long raidValue, int raiders, long totalValue, int candidateValue)
 		{
 			var pick = PickRaiderUnit();
 			var cheapest = pick?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 			var minRaid = HarassMinOn ? Info.HarassMinUnits : 0;
-			var allowed = RaidPackage.Allows(raidValue, raiders, totalValue, candidateValue, Info.HarassCapPercent, minRaid, cheapest, out var package, out var cap);
-			if (!allowed)
-			{
-				if (DecisionLogOn)
-					NoteRaidRefusal("cap_value_package", (int)Math.Min(int.MaxValue, package), raiders, (int)Math.Min(int.MaxValue, cap));
-
-				return false;
-			}
 
 			var requester = bot != null ? unitRequesters?.FirstOrDefault() : null;
-			if (requester == null || pick == null)
-				return true;
+			var demand = 0;
+			if (requester != null && pick != null)
+			{
+				demand = RaidPackage.Demand(raiders, minRaid, requester.RequestedProductionCount(bot, pick.Name) + RaidersInProduction(pick.Name));
+				for (var i = 0; i < demand; i++)
+					requester.RequestUnitProduction(bot, pick.Name);
+			}
 
-			var demand = RaidPackage.Demand(raiders, minRaid, requester.RequestedProductionCount(bot, pick.Name));
-			for (var i = 0; i < demand; i++)
-				requester.RequestUnitProduction(bot, pick.Name);
+			var allowed = RaidPackage.Allows(raidValue, raiders, totalValue, candidateValue, Info.HarassCapPercent, minRaid, cheapest, out var package, out var cap);
+			if (DecisionLogOn)
+			{
+				if (demand > 0)
+					NoteRaidRefusal("raid_demand", demand, raiders, (int)Math.Min(int.MaxValue, package));
 
-			if (demand > 0 && DecisionLogOn)
-				NoteRaidRefusal("raid_demand", demand, raiders, (int)Math.Min(int.MaxValue, package));
+				if (!allowed)
+					NoteRaidRefusal("cap_value_package", (int)Math.Min(int.MaxValue, package), raiders, (int)Math.Min(int.MaxValue, cap));
+			}
 
-			return true;
+			return allowed;
 		}
 	}
 }
