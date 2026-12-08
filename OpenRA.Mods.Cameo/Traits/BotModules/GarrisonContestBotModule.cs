@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	//  - Contest: lease a small infantry contingent (BotLeasePurpose.Garrison, the §19.6 contract, so squads
 	//    cannot re-draft the walkers mid-trip) and send it into the best reachable neutral garrisonable in the
 	//    explored frontier - capacity-weighted nearest-first, early enough to beat the enemy to it. Targets are
-	//    gated on Shroud.IsExplored, so the bot only claims what it has actually scouted.
+	//    gated on what the seat has seen (live) or remembers (last-known frozen record), so the bot only claims what it has actually scouted.
 	//  - Clear: enemy-occupied garrisonables (enemy-owned via ChangeOwnerOnGarrisoner, or remembered as
 	//    garrisonable defences through IBotRememberedDefenceProvider - both fog-honest) are published as Raid
 	//    missions on the IBotMissionProvider seam. Squads stay the execution authority: the assault goes through
