@@ -194,10 +194,10 @@
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Radar contacts (RADAR-A): the bot-side read of the ranged-GPS dots — anonymous cell/tick/
 	# velocity/class/owner records computed from the renderer's own visibility gate, provider-proximity
-	# enumeration only. The arm sets Bots (switch group AI_radar_contacts); empty by default - inert on master.
+	# enumeration only. The arm sets Bots (switch group AI_radar_contacts); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@radarcontacts:
 		Condition: radar_contacts
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Context feature vectors (task 01a11190, DESIGN_2026-10-15 v2): anonymous map + seen-side opponent
 	# feature rows on their own JSONL channel — provider only, no gameplay consumer, no orders, no RNG.
 	# The arm sets Bots (switch group BX_context_providers); empty by default - inert on master.

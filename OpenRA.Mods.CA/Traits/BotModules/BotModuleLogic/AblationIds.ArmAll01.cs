@@ -23,5 +23,6 @@ namespace OpenRA.Mods.CA.Traits
 		public const string CombatVeto = "combat_veto";
 		public const string Tier1Priors = "tier1_priors";
 		public const string InMatchAdapt = "inmatch_adapt";
+		public const string RadarContacts = "radar_contacts";
 	}
 }
