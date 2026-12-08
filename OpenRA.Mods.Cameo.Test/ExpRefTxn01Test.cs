@@ -467,10 +467,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(txn, Does.Contain("foreach (var kv in expansionMcvSites)"), "a team claim (it holds no local lease)");
 			Assert.That(txn, Does.Contain("if (found != 1 || refineryTxn.Get(a.ActorID) != null)"), "exactly one MCV, or no record");
 			Assert.That(txn, Does.Contain("mcv.IsInWorld, mcv.WillDispose, mcv.Owner == player, t.IntoActor, yard.Info.Name"));
-			Assert.That(txn, Does.Contain("void TxnActorAdded(Actor a)
-		{
-			if (a.Owner != player)
-				return;"), "own actors only (fog-honest)");
+			Assert.That(txn, Does.Contain("void TxnActorAdded(Actor a)\n\t\t{\n\t\t\tif (a.Owner != player)\n\t\t\t\treturn;"), "own actors only (fog-honest)");
 
 			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			var census = planner.IndexOf("RefineryTxnCensus(yardObservations, liveYardIds);", StringComparison.Ordinal);
@@ -502,8 +499,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(queue, Does.Contain("var handoffYard = demand != null && demand.Deployed && demand.DeployedYard != null ? demand.DeployedYard : producer;"));
 			Assert.That(queue, Does.Contain("var handoffField = law.RefineryHandoffField(handoffId);"));
 			Assert.That(queue, Does.Contain("if (!law.RefineryClaimMatchesHandoff(handoffId, reserved))"));
-			Assert.That(queue, Does.Contain("if (!handoffWanted)
-					return RefineryHeld(RefineryGate.Economy);"), "the interval gate does not hold the yard's own refinery");
+			Assert.That(queue, Does.Contain("if (!handoffWanted)\n\t\t\t\t\treturn RefineryHeld(RefineryGate.Economy);"), "the interval gate does not hold the yard's own refinery");
 			Assert.That(queue, Does.Contain("refineryHeldYard = handoffWanted ? txnYardId : null;"));
 			Assert.That(Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryWant.cs"),
 				Does.Contain("baseBuilder.RefineryLawProvider()?.RefineryHandoffBlocked(heldYard, \"gate_\" + gate);"), "every holding gate (the refinery limit too) is reported");
