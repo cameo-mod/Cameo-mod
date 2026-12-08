@@ -106,10 +106,14 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// The series scan is the one unbounded walk: its row records what it cost, so the first log-on game can be gated on us < 5000.
 			var log = Source("mods/Cameo/Traits/ModularBot.DecisionLog.cs");
-			var series = log[log.IndexOf("BotDecisionLine SeriesLine(int tick)", StringComparison.Ordinal)..];
-			Assert.That(series.IndexOf("var started = System.Diagnostics.Stopwatch.GetTimestamp();", StringComparison.Ordinal),
-				Is.LessThan(series.IndexOf("foreach (var a in world.ActorsHavingTrait<Valued>())", StringComparison.Ordinal)), "the clock starts before the scan");
-			Assert.That(log, Does.Contain("return line.Int(\"scanned_actors\", scanned).Long(\"us\", Micros(System.Diagnostics.Stopwatch.GetTimestamp() - started));"));
+			// BDL-HARDEN-03: the scan is sliced per tick; the clock runs per slice (StepSeriesScan) and the row reports the sum (scan.Ticks).
+			var step = log[log.IndexOf("void StepSeriesScan()", StringComparison.Ordinal)..];
+			step = step[..step.IndexOf("/// <summary>", 1, StringComparison.Ordinal)];
+			var started = step.IndexOf("var started = System.Diagnostics.Stopwatch.GetTimestamp();", StringComparison.Ordinal);
+			var slice = step.IndexOf("ScanSeriesActor(scan, scan.Actors[scan.Pos]);", StringComparison.Ordinal);
+			Assert.That(started, Is.LessThan(slice), "the clock starts before the slice");
+			Assert.That(slice, Is.LessThan(step.IndexOf("scan.Ticks += System.Diagnostics.Stopwatch.GetTimestamp() - started;", StringComparison.Ordinal)), "the slice time is summed after the slice");
+			Assert.That(log, Does.Contain("return line.Int(\"scanned_actors\", scan.Scanned).Int(\"series_scan_from_tick\", scan.StartTick).Long(\"us\", Micros(scan.Ticks));"));
 		}
 
 		[Test]
