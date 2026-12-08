@@ -191,7 +191,7 @@
 	# from this match's own closed engagement scores. The arm sets Bots (switch group AQ_inmatch_adapt).
 	GrantConditionOnBotOwner@inmatchadapt:
 		Condition: inmatchadapt
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Radar contacts (RADAR-A): the bot-side read of the ranged-GPS dots — anonymous cell/tick/
 	# velocity/class/owner records computed from the renderer's own visibility gate, provider-proximity
 	# enumeration only. The arm sets Bots (switch group AI_radar_contacts); empty by default - inert on master.
