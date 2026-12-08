@@ -201,22 +201,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					.Any(a => string.Equals(a.Name, "garrisoned", StringComparison.OrdinalIgnoreCase));
 		}
 
-		// CIVIL-GARRISON-01 fog read: seen now = live; otherwise the last-known (frozen) record; neither = unknown. See GarrisonContestRules.ObserveGarrison.
-		(bool Known, bool Alive, bool Neutral, bool HasSpace, bool Visible) ObserveGarrison(Actor a)
+		// CIVIL-GARRISON-01 FIX (fog memory): one contest candidate. A building in view is read live; an unseen one exists only as the seat's last-known
+		// (frozen) record. Candidates are built from those two sources, so a building destroyed while unseen stays a candidate until the seat looks again
+		// (enumerating live actors made it vanish exactly when it died, which leaked the unseen destruction). See GarrisonContestRules.ObserveGarrison.
+		sealed class ContestCandidate
 		{
-			var visible = a.CanBeViewedByPlayer(player);
-			var maxWeight = a.Info.TraitInfoOrDefault<GarrisonableInfo>()?.MaxWeight ?? 0;
-			if (visible)
-			{
-				var live = GarrisonContestRules.ObserveGarrison(true, a.IsInWorld && !a.IsDead, a.Owner.RelationshipWith(player) == PlayerRelationship.Neutral,
-					a.Trait<Garrisonable>().HasSpace(1), false, false, maxWeight);
-				return (live.Known, live.Alive, live.Neutral, live.HasSpace, true);
-			}
-
-			var frozen = player.FrozenActorLayer?.FromID(a.ActorID);
-			var seen = GarrisonContestRules.ObserveGarrison(false, false, false, false, frozen != null && frozen.IsValid,
-				frozen != null && frozen.IsValid && frozen.Owner.RelationshipWith(player) == PlayerRelationship.Neutral, maxWeight);
-			return (seen.Known, seen.Alive, seen.Neutral, seen.HasSpace, false);
+			public uint Id;
+			public CPos Cell;
+			public WPos Center;
+			public string Name;
+			public int MaxWeight;
+			public Actor Live;
+			public FrozenActor Frozen;
 		}
 
 		// CIVIL-GARRISON-01: the cheapest infantry the seat can build that fights from a garrison (null = none buildable now).
@@ -257,8 +253,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.PreferShardCaptureTargets && !ablateTeamCaptureShard.Off(player, AblationIds.TeamCaptureShard))
 				(shardRank, shardSize) = TeamBlackboard.ClaimRank(player);
 
-			int ShardTier(Actor garrison) =>
-				CaptureRules.CaptureShardTier(shardRank, shardSize, TeamBlackboard.CaptureShard(garrison.Location, shardSize));
+			int ShardTier(ContestCandidate garrison) =>
+				CaptureRules.CaptureShardTier(shardRank, shardSize, TeamBlackboard.CaptureShard(garrison.Cell, shardSize));
 
 			// Housekeeping first: drop walkers that arrived, died, lost their lease, or whose target stopped being neutral.
 			var prune = new List<(uint Building, bool AnyInside, bool Superseded, bool TimedOut)>();
@@ -348,21 +344,72 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// so a neutral-owned garrisonable is enterable; an enemy one is a clear-mission target instead.
 			// Fog-honest (CIVIL-GARRISON-01): explored is NOT seen. A building in view is read live; an unseen one only by its last-known (frozen)
 			// record; one never seen is unknown, so the contest can only claim what the seat has actually looked at.
-			var observed = new Dictionary<uint, bool>();
-			var candidates = world.ActorsHavingTrait<Garrisonable>()
-				.Where(a =>
+			var anchorCell = anchor.Value;
+			bool Contestable(ContestCandidate c, (bool Known, bool Alive, bool Neutral, bool HasSpace) o) =>
+				GarrisonContestRules.IsContestable(o.Alive, o.Neutral, o.HasSpace,
+					claimWalkers.ContainsKey(c.Id),
+					contestCooldowns.TryGetValue(c.Id, out var cooldown) && !cooldown.Ready(world.WorldTick),
+					claimsAhead != null && claimsAhead.Contains(world.Map.CenterOfCell(c.Cell)),
+					o.Known,
+					(c.Cell - anchorCell).LengthSquared <= radiusSq);
+
+			var listed = new HashSet<uint>();
+			var contestable = new List<ContestCandidate>();
+
+			// Source 1: buildings in view right now, read live (the same fog check the rest of the stack uses).
+			foreach (var a in world.ActorsHavingTrait<Garrisonable>())
+			{
+				if (!a.CanBeViewedByPlayer(player))
+					continue;
+
+				var maxW = a.Info.TraitInfoOrDefault<GarrisonableInfo>()?.MaxWeight ?? 0;
+				var seenCandidate = new ContestCandidate
 				{
-					var o = ObserveGarrison(a);
-					observed[a.ActorID] = o.Visible;
-					return GarrisonContestRules.IsContestable(o.Alive, o.Neutral, o.HasSpace,
-						claimWalkers.ContainsKey(a.ActorID),
-						contestCooldowns.TryGetValue(a.ActorID, out var cooldown) && !cooldown.Ready(world.WorldTick),
-						claimsAhead != null && claimsAhead.Contains(world.Map.CenterOfCell(a.Location)),
-						o.Known,
-						(a.Location - anchor.Value).LengthSquared <= radiusSq);
-				})
-				.OrderBy(ShardTier).ThenBy(a => GarrisonContestRules.ContestRankKey(
-					(a.Location - anchor.Value).LengthSquared, a.Trait<Garrisonable>().Info.MaxWeight))
+					Id = a.ActorID,
+					Cell = a.Location,
+					Center = a.CenterPosition,
+					Name = a.Info.Name,
+					MaxWeight = maxW,
+					Live = a
+				};
+				var seen = GarrisonContestRules.ObserveGarrison(true, a.IsInWorld && !a.IsDead,
+					a.Owner.RelationshipWith(player) == PlayerRelationship.Neutral, a.Trait<Garrisonable>().HasSpace(1), false, false, maxW);
+				if (Contestable(seenCandidate, (seen.Known, seen.Alive, seen.Neutral, seen.HasSpace)) && listed.Add(seenCandidate.Id))
+					contestable.Add(seenCandidate);
+			}
+
+			// Source 2: buildings under fog, from the last-known records only (Visible = the actor is under fog and the record is what the seat knows).
+			// A building destroyed while unseen keeps its record, so it stays a candidate until a walker looks again: the live actor list is never consulted for it.
+			var frozenLayer = player.FrozenActorLayer;
+			if (frozenLayer != null)
+			{
+				foreach (var fa in frozenLayer.FrozenActorsInCircle(world, world.Map.CenterOfCell(anchorCell), WDist.FromCells(Info.ContestRadiusCells), false))
+				{
+					if (!fa.Visible || listed.Contains(fa.ID))
+						continue;
+
+					var garrisonInfo = fa.Info.TraitInfoOrDefault<GarrisonableInfo>();
+					if (garrisonInfo == null)
+						continue;
+
+					var rememberedCandidate = new ContestCandidate
+					{
+						Id = fa.ID,
+						Cell = new CPos(fa.Footprint.Min(p => p.U), fa.Footprint.Min(p => p.V)),
+						Center = fa.CenterPosition,
+						Name = fa.Info.Name,
+						MaxWeight = garrisonInfo.MaxWeight,
+						Frozen = fa
+					};
+					var remembered = GarrisonContestRules.ObserveGarrison(false, false, false, false, true,
+						fa.Owner.RelationshipWith(player) == PlayerRelationship.Neutral, garrisonInfo.MaxWeight);
+					if (Contestable(rememberedCandidate, (remembered.Known, remembered.Alive, remembered.Neutral, remembered.HasSpace)) && listed.Add(rememberedCandidate.Id))
+						contestable.Add(rememberedCandidate);
+				}
+			}
+
+			var candidates = contestable
+				.OrderBy(ShardTier).ThenBy(c => GarrisonContestRules.ContestRankKey((c.Cell - anchorCell).LengthSquared, c.MaxWeight))
 				.ToList();
 			if (candidates.Count == 0)
 				return;
@@ -381,7 +428,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// CIVIL-GARRISON-01: a known contestable garrison and too few spare infantry that exist: ask the unit builder (posted before the pool check below,
 			// or a seat with no spare infantry would never get any). Requested and in-production units only reduce the ask; only idle ones standing here count as ready.
 			if (Info.RequestGarrisonInfantry)
-				RequestGarrisonInfantry(bot, candidates[0].Trait<Garrisonable>().Info.MaxWeight, capable.Count);
+				RequestGarrisonInfantry(bot, candidates[0].MaxWeight, capable.Count);
 
 			if (pool.Count == 0)
 				return;
@@ -392,19 +439,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (GarrisonContestRules.CapacityReached(claimWalkers.Count, Info.MaxConcurrentClaims, leased, Info.MaxLeasedWalkers, pool.Count))
 					break;
 
-				var garrisonable = garrison.Trait<Garrisonable>();
-				var desired = GarrisonContestRules.DesiredWalkers(garrisonable.Info.MaxWeight, Info.DesiredOccupancyWeight);
+				var desired = GarrisonContestRules.DesiredWalkers(garrison.MaxWeight, Info.DesiredOccupancyWeight);
 				var walkers = new List<Actor>();
+				// A building in view is read live; Garrisonable.HasSpace already adds the occupants and the reserved weight, so only the walkers picked here are passed in.
 				// An unseen garrison is read by its last-known record (empty: a neutral-owned building holds nobody), never by its live occupancy.
-				var seenNow = observed.TryGetValue(garrison.ActorID, out var wasSeen) && wasSeen;
-				var maxWeight = garrisonable.Info.MaxWeight;
-				bool Fits(int used, int extra) => seenNow
-					? garrisonable.HasSpace(garrisonable.TotalWeight + used + extra)
+				var garrisonable = garrison.Live?.Trait<Garrisonable>();
+				var maxWeight = garrison.MaxWeight;
+				bool Fits(int used, int extra) => garrisonable != null
+					? garrisonable.HasSpace(used + extra)
 					: GarrisonContestRules.RememberedFits(maxWeight, used, extra);
 				for (var weight = 0; GarrisonContestRules.FitsOneMore(weight, desired, pool.Count, leased, Info.MaxLeasedWalkers, Fits(weight, 1));)
 				{
 					var pick = pool
-						.OrderBy(p => (p.CenterPosition - garrison.CenterPosition).HorizontalLengthSquared)
+						.OrderBy(p => (p.CenterPosition - garrison.Center).HorizontalLengthSquared)
 						.First();
 					var w = pick.Info.TraitInfoOrDefault<GarrisonerInfo>().Weight;
 					if (!Fits(weight, w))
@@ -430,25 +477,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (claimed.Count == 0)
 					continue;
 
-				claimWalkers[garrison.ActorID] = claimed;
-				claimCells[garrison.ActorID] = garrison.Location;
-				claimStartTicks[garrison.ActorID] = world.WorldTick;
-				bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(world, garrison.Location), false, groupedActors: claimed.ToArray()));
-				bot.QueueOrder(new Order("EnterGarrison", null, Target.FromActor(garrison), true, groupedActors: claimed.ToArray()));
+				claimWalkers[garrison.Id] = claimed;
+				claimCells[garrison.Id] = garrison.Cell;
+				claimStartTicks[garrison.Id] = world.WorldTick;
+				bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(world, garrison.Cell), false, groupedActors: claimed.ToArray()));
+				bot.QueueOrder(new Order("EnterGarrison", null, garrison.Live != null ? Target.FromActor(garrison.Live) : Target.FromFrozenActor(garrison.Frozen), true, groupedActors: claimed.ToArray()));
 
 #if CAMEO_DEV_LOGGING
-				var line = $"AI ({player.ClientIndex}): GC-1 contest claim on {garrison.Info.Name} {garrison.ActorID} at {garrison.Location} - {claimed.Count} walkers leased, at tick {world.WorldTick}";
+				var line = $"AI ({player.ClientIndex}): GC-1 contest claim on {garrison.Name} {garrison.Id} at {garrison.Cell} - {claimed.Count} walkers leased, at tick {world.WorldTick}";
 				Log.Write("debug", line);
 				CAAIUtils.BotDebug(line);
 #endif
 				BotMissionLog.Write(new BotMissionRecord
 				{
 					Player = player,
-					MissionId = $"garrison_contest:a{garrison.ActorID}",
+					MissionId = $"garrison_contest:a{garrison.Id}",
 					Event = BotMissionEvent.Published,
 					Executor = nameof(GarrisonContestBotModule),
 					MissionType = "garrison_contest",
-					TargetCell = garrison.Location,
+					TargetCell = garrison.Cell,
 					Units = claimed.Count,
 					Tick = world.WorldTick
 				});

@@ -75,7 +75,29 @@ namespace OpenRA.Mods.Cameo.Test
 			var src = Source("mods/Cameo/Traits/BotModules/GarrisonContestBotModule.cs");
 			Assert.That(src, Does.Not.Contain("Shroud.IsExplored").And.Not.Contain("shroud.IsExplored"), "explored is not seen");
 			Assert.That(src, Does.Contain("a.CanBeViewedByPlayer(player)"));
-			Assert.That(src, Does.Contain("player.FrozenActorLayer?.FromID(a.ActorID)"));
+			Assert.That(src, Does.Contain("player.FrozenActorLayer"));
+		}
+
+		[Test]
+		public void TheLiveCapacityCheckDoesNotCountTheOccupantsTwice()
+		{
+			// CHATGPT S6 F1: Garrisonable.HasSpace(weight) already adds TotalWeight and the reserved weight, so passing TotalWeight again double counted.
+			var src = Source("mods/Cameo/Traits/BotModules/GarrisonContestBotModule.cs");
+			Assert.That(src, Does.Contain("garrisonable.HasSpace(used + extra)"));
+			Assert.That(src, Does.Not.Contain("TotalWeight"), "the engine call adds the occupants itself");
+		}
+
+		[Test]
+		public void TheCandidateSetComesFromTheSeenAndTheRememberedNeverFromTheLiveListOfAnUnseenBuilding()
+		{
+			// CHATGPT S6 fog P0: a building destroyed while unseen must stay a candidate (its frozen record) until the seat looks again.
+			// Seen buildings are the only live reads; every other candidate is a frozen record under fog (Visible = under fog, record is the knowledge).
+			var src = Source("mods/Cameo/Traits/BotModules/GarrisonContestBotModule.cs");
+			Assert.That(src, Does.Contain("FrozenActorsInCircle(world, world.Map.CenterOfCell(anchorCell)"), "remembered candidates come from the frozen layer");
+			Assert.That(src, Does.Contain("if (!fa.Visible || listed.Contains(fa.ID))"), "only records under fog, never a record of a building in view");
+			Assert.That(src, Does.Contain("if (!a.CanBeViewedByPlayer(player))\n\t\t\t\t\tcontinue;"), "the live list is read only for buildings in view");
+			Assert.That(src, Does.Contain("Target.FromFrozenActor(garrison.Frozen)"), "the claim of a remembered building is ordered on its record");
+			Assert.That(src, Does.Not.Contain("observed[a.ActorID]"), "no live-actor candidate map is left");
 		}
 	}
 }
