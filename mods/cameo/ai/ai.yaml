@@ -163,7 +163,7 @@
 	# group BP_squad_desire); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@squaddesire:
 		Condition: squad_desire
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Combat veto (AI_ARCHITECTURE 12.31, INC-N): one fog-honest provider consulted where a squad commits an
 	# attack or a retreat — predicted-loss attacks and outrun retreats are blocked, every veto a mission card.
 	# The arm sets Bots (switch group AN_combat_veto); armed on master by ARM-ALL-01 (USER 12-08).
