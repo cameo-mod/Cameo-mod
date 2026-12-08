@@ -120,13 +120,13 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void IdleRaidersInThePoolCountAsAskedSoARefusedRaiderDoesNotGrowTheDemand()
+		public void RefusedIdleRaidersAreNotCountedAsAskedAndNeverCoverThePackage()
 		{
-			// requested + in production + idle pool raiders of the type are all "already asked": the ask never stacks while the cap refuses
-			Assert.That(RaidPackage.Demand(0, 3, 0 + 0 + 2), Is.EqualTo(0));
-			Assert.That(RaidPackage.Demand(0, 3, 0 + 0 + 1), Is.EqualTo(1));
+			// The ask is the missing raiders less the requested and in-production ones only; an idle raider in the pool (also the candidate itself) is not subtracted again.
+			Assert.That(RaidPackage.Demand(0, 3, 0), Is.EqualTo(2), "candidate counted once, by Missing");
+			Assert.That(RaidPackage.Demand(0, 3, 1), Is.EqualTo(1), "one in production");
 			var pkg = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidPackage.cs");
-			Assert.That(pkg, Does.Contain("unitsHangingAroundTheBase.Count(u => u.Actor.Info.Name == item && u.Actor.IsInWorld && !u.Actor.IsDead)"));
+			Assert.That(pkg, Does.Not.Contain("unitsHangingAroundTheBase"), "the pool never reduces the ask");
 		}
 
 		[Test]
