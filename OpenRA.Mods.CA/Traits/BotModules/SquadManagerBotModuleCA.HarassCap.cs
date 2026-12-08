@@ -11,6 +11,7 @@
 using System.Collections.Generic;
 using OpenRA.Mods.CA.Traits.BotModules;
 using OpenRA.Mods.CA.Traits.BotModules.Squads;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
