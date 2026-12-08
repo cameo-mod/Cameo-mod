@@ -511,6 +511,11 @@ namespace OpenRA.Mods.Cameo.Test
 					var d = Drive(run, w, perTick);
 					Assert.That((run.Found, run.Found ? run.Best : -1, run.Found ? run.BestScore : 0), Is.EqualTo(engine), $"seed={seed} perTick={perTick}");
 					Assert.That(run.CandidateCount, Is.EqualTo(CountLegal(w, n)), "a repeated candidate is taken once");
+
+					// Fable N1: the candidate order is the parts' order; on a tie the first in that order keeps the best (strictly higher replaces).
+					if (run.Found)
+						for (var k = 0; k < run.Best; k++)
+							Assert.That(!w.LegalNow[k] || w.EngineScore(k) < run.BestScore || w.EngineScore(k) < w.MinimumScore, Is.True, $"no earlier candidate ties the best: {k}");
 					Assert.That(d.MaxTickWork, Is.AtMost(Math.Max(1, perTick)));
 				}
 

@@ -68,8 +68,11 @@ namespace OpenRA.Mods.Cameo.Traits
 	/// actors or frozen actors, query part, item cursor) and goes on from there in the next tick. The rule is the engine's (SupportPowerSliceScan): walk the
 	/// candidates in order, a score replaces the best only when strictly higher and at least the minimum. A run that ended in the tick it began needs no final
 	/// check; a longer one ends with one, which is metered and resumable as well.
-	/// SP-QUOTA-FIX-01 (ChatGPT S6 P1): no step does work the budget does not count. The candidates come part by part (no whole-world copy in one tick), a
-	/// dense query is fetched part by part, and the final verdict takes its own unit (it never runs at zero budget).
+	/// SP-QUOTA-FIX-01 (ChatGPT S6 P1): every step is on the budget, and the work behind one unit is bounded by one partition bin (a part fetch reads one
+	/// bin; it is not zero). The candidates come part by part (no whole-world copy in one tick), a dense query is fetched part by part, and the final
+	/// verdict takes its own unit (it never runs at zero budget). In part mode the candidate order is the parts' order (bin order in the game), so an
+	/// equal-score tie may pick a different target than the engine's trait-order scan; a candidate that moves into an already-read part is missed for
+	/// that scan (Fable R_SP_QUOTA_FIX_01 N1-N3).
 	/// No engine type and no clock: the work is counted, so the result is the same on every machine.
 	/// </summary>
 	public sealed class SupportPowerQuotaRun<T, TPos, TItem>
