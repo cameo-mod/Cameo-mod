@@ -90,6 +90,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(InfantryRush.NearestUnexplored(starts, Dist, c => false), Is.EqualTo(new CPos(10, 10)));
 			Assert.That(InfantryRush.NearestUnexplored(starts, Dist, c => c.X == 10), Is.EqualTo(new CPos(60, 60)), "an explored start is skipped (seen empty)");
 			Assert.That(InfantryRush.NearestUnexplored(starts, Dist, c => true), Is.Null, "none left");
+			var tested = 0;
+			Assert.That(InfantryRush.NearestUnexplored(starts, Dist, c => { tested++; return false; }), Is.EqualTo(new CPos(10, 10)));
+			Assert.That(tested, Is.EqualTo(1), "nearest first: the costly skip test runs for one start only");
 		}
 
 		[Test]
@@ -104,6 +107,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src.Split('
 ').Count(l => l.Contains("ActorDefinitions")), Is.EqualTo(1), "one scan of the map actors");
 			Assert.That(src, Does.Contain("infantryRushRetryTick = now + InfantryRushRetryTicks;"), "no rescan right after exhaustion");
+			Assert.That(src, Does.Contain("infantryRushRejected[c] = now;"), "its own rejection table, not the stalemate scout's");
+			Assert.That(src, Does.Not.Contain("scoutRejected[c]"));
+			Assert.That(src, Does.Contain("infantryRushReachable[c] = now;"), "a reachable start is memoized");
+			var squad = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
+			Assert.That(squad, Does.Contain("if (Info.InfantryRush)
+				InfantryRushStarts();"), "the starts are built at load");
 			Assert.That(src, Does.Contain("StalemateScoutCell(leader, mobile)"), "after the public starts, the scout module's stale region (combined raid and scout)");
 			Assert.That(src, Does.Contain("PathExistsForLocomotor"), "an unreachable start is skipped");
 			Assert.That(src, Does.Not.Contain("FrozenActorLayer"), "the remembered-enemy tiers are the ordinary pick");

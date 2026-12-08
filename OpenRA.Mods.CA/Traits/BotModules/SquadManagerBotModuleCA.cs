@@ -1804,6 +1804,10 @@ namespace OpenRA.Mods.CA.Traits
 			botLimits = self.Owner.PlayerActor.TraitsImplementing<BotLimits>().FirstEnabledTraitOrDefault();
 			actionBudget = self.Owner.PlayerActor.TraitsImplementing<IBotActionBudget>().FirstEnabledTraitOrDefault();
 
+			// INFANTRY-RUSH-01: the public starts are read at load, never at the first target pick (PERF RULE: no first-use spike after tick 10).
+			if (Info.InfantryRush)
+				InfantryRushStarts();
+
 			if (botLimits != null)
 				initialAttackDelay = botLimits.Info.InitialAttackDelay;
 

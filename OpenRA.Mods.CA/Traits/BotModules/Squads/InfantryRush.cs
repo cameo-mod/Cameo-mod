@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
@@ -56,27 +57,17 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		/// <summary>
 		/// The public start position to send the squad to: the nearest candidate that has not been explored (a seen-empty start is not a target; a seen enemy base is found by
-		/// the ordinary pick before this). Null = none left.
+		/// the ordinary pick before this). The candidates are tried nearest first and the first one <paramref name="skip"/> does not reject wins, so a costly skip test (a path check)
+		/// runs for as few starts as possible. Null = none left.
 		/// </summary>
-		public static T? NearestUnexplored<T>(IEnumerable<T> candidates, Func<T, long> distanceSq, Func<T, bool> explored)
+		public static T? NearestUnexplored<T>(IEnumerable<T> candidates, Func<T, long> distanceSq, Func<T, bool> skip)
 			where T : struct
 		{
-			T? best = null;
-			var bestDistance = long.MaxValue;
-			foreach (var c in candidates)
-			{
-				if (explored(c))
-					continue;
+			foreach (var c in candidates.OrderBy(distanceSq))
+				if (!skip(c))
+					return c;
 
-				var d = distanceSq(c);
-				if (d < bestDistance)
-				{
-					bestDistance = d;
-					best = c;
-				}
-			}
-
-			return best;
+			return null;
 		}
 	}
 }

@@ -37,6 +37,9 @@ namespace OpenRA.Mods.CA.Traits
 		ActorInfo infantryRushPick;
 		int infantryRushPickTick = -InfantryRushPickIntervalTicks;
 		List<CPos> infantryRushStarts;
+		readonly Dictionary<CPos, int> infantryRushRejected = new();
+		readonly Dictionary<CPos, int> infantryRushReachable = new();
+		const int InfantryRushReachableTicks = 1500;
 		int infantryRushRetryTick;
 
 		/// <summary>The early infantry raid is in force: the Info switch, the row, and the squad pipeline's raid authority.</summary>
@@ -162,7 +165,7 @@ namespace OpenRA.Mods.CA.Traits
 			return true;
 		}
 
-		// The public start positions, read once (the map's mpspawn actors minus every start within a few cells of an own or allied home; both are fixed from the lobby on).
+		// The public start positions, read once at load (TraitEnabled, before the first game tick: the PERF RULE allows no first-use spike after tick 10): the map's mpspawn actors minus every start within a few cells of an own or allied home (both fixed from the lobby on).
 		List<CPos> InfantryRushStarts()
 		{
 			if (infantryRushStarts != null)
@@ -209,14 +212,21 @@ namespace OpenRA.Mods.CA.Traits
 				if (Player.Shroud.IsExplored(c))
 					return true;
 
-				if (scoutRejected.TryGetValue(c, out var refused) && StalemateScoutCA.Rejected(refused, now))
+				if (infantryRushRejected.TryGetValue(c, out var refused) && StalemateScoutCA.Rejected(refused, now))
 					return true;
+
+				// A start that was found reachable is not path-checked again for a while (the squad's own position barely changes the answer).
+				if (infantryRushReachable.TryGetValue(c, out var verified) && now - verified < InfantryRushReachableTicks)
+					return false;
 
 				var cell = mobile.NearestCell(c, Legal, 1, 3);
 				if (Legal(cell) && mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, from, cell))
+				{
+					infantryRushReachable[c] = now;
 					return false;
+				}
 
-				scoutRejected[c] = now;
+				infantryRushRejected[c] = now;
 				return true;
 			}
 
