@@ -102,17 +102,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("d.Value.Value == \"mpspawn\""));
 			Assert.That(src, Does.Contain("p == Player || Player.IsAlliedWith(p)"), "only own and allied homes are removed; a non-allied home is never read");
 			Assert.That(src, Does.Contain("Player.Shroud.IsExplored(c)"));
-			Assert.That(src, Does.Contain("if (infantryRushStarts != null)
-				return infantryRushStarts;"), "the public starts are read once");
-			Assert.That(src.Split('
-').Count(l => l.Contains("ActorDefinitions")), Is.EqualTo(1), "one scan of the map actors");
+			Assert.That(src, Does.Match(@"if \(infantryRushStarts != null\)\s+return infantryRushStarts;"), "the public starts are read once");
+			Assert.That(src.Split('\n').Count(l => l.Contains("ActorDefinitions")), Is.EqualTo(1), "one scan of the map actors");
 			Assert.That(src, Does.Contain("infantryRushRetryTick = now + InfantryRushRetryTicks;"), "no rescan right after exhaustion");
-			Assert.That(src, Does.Contain("infantryRushRejected[c] = now;"), "its own rejection table, not the stalemate scout's");
+			Assert.That(src, Does.Contain("infantryRushRejected[key] = now;"), "its own rejection table, not the stalemate scout's");
 			Assert.That(src, Does.Not.Contain("scoutRejected[c]"));
-			Assert.That(src, Does.Contain("infantryRushReachable[c] = now;"), "a reachable start is memoized");
+			Assert.That(src, Does.Contain("infantryRushReachable[key] = now;"), "a reachable start is memoized");
 			var squad = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
-			Assert.That(squad, Does.Contain("if (Info.InfantryRush)
-				InfantryRushStarts();"), "the starts are built at load");
+			Assert.That(squad, Does.Match(@"if \(Info\.InfantryRush\)\s+InfantryRushStarts\(\);"), "the starts are built at load");
 			Assert.That(src, Does.Contain("StalemateScoutCell(leader, mobile)"), "after the public starts, the scout module's stale region (combined raid and scout)");
 			Assert.That(src, Does.Contain("PathExistsForLocomotor"), "an unreachable start is skipped");
 			Assert.That(src, Does.Not.Contain("FrozenActorLayer"), "the remembered-enemy tiers are the ordinary pick");
