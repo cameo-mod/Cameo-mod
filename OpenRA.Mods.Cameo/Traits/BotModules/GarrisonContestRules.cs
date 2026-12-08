@@ -90,9 +90,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// CIVIL-GARRISON fog fix (terminal): the outcome of a closed claim from own units and from observed state only. Own units decide Superseded, Stuck (own timer) and Done (a walker is
 		/// inside, or we own the building). Beyond that the building is read live ONLY while its cell is in view (<paramref name="inView"/>): destroyed = TargetGone, enemy-owned =
 		/// ContestLost, else LostUnits. Out of view it is read only through its last-known record (an enemy owner seen earlier = ContestLost); with no such record the outcome is
-		/// Unknown. The live readers arrive lazy so an unseen building's death or owner is never read (the two-world fog test passes readers that throw).
+		/// Unknown, unless own walkers were lost on the way (LostUnits: their death is own-unit knowledge). The live readers arrive lazy so an unseen building's death or owner is never read (the two-world fog test passes readers that throw).
 		/// </summary>
-		public static ClaimOutcome ClaimTerminal(bool superseded, bool timedOut, bool anyInside, bool ownedByUs,
+		public static ClaimOutcome ClaimTerminal(bool superseded, bool timedOut, bool anyInside, bool ownedByUs, bool walkersLost,
 			bool inView, Func<bool> liveGone, Func<bool> liveEnemy, bool hasMemory, bool memoryEnemy)
 		{
 			if (superseded)
@@ -107,7 +107,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (inView)
 				return liveGone() ? ClaimOutcome.TargetGone : liveEnemy() ? ClaimOutcome.ContestLost : ClaimOutcome.LostUnits;
 
-			return hasMemory && memoryEnemy ? ClaimOutcome.ContestLost : ClaimOutcome.Unknown;
+			if (hasMemory && memoryEnemy)
+				return ClaimOutcome.ContestLost;
+
+			// Own walkers died (or left the world) out of view with nobody inside: the loss of OWN units is observed knowledge and is the same in every hidden world, so it still bleeds.
+			return walkersLost ? ClaimOutcome.LostUnits : ClaimOutcome.Unknown;
 		}
 
 		/// <summary>Only an observed bleed (a loss, a wedge, a captured-by-enemy sighting) backs off the next contest; Unknown, Done, TargetGone and Superseded change no streak and no cooldown.</summary>

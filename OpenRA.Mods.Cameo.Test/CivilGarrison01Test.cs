@@ -102,8 +102,8 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		static GarrisonContestRules.ClaimOutcome Closed(bool inView, Func<bool> liveGone, Func<bool> liveEnemy, bool hasMemory = true, bool memoryEnemy = false,
-			bool superseded = false, bool timedOut = false, bool anyInside = false, bool ownedByUs = false) =>
-			GarrisonContestRules.ClaimTerminal(superseded, timedOut, anyInside, ownedByUs, inView, liveGone, liveEnemy, hasMemory, memoryEnemy);
+			bool superseded = false, bool timedOut = false, bool anyInside = false, bool ownedByUs = false, bool walkersLost = false) =>
+			GarrisonContestRules.ClaimTerminal(superseded, timedOut, anyInside, ownedByUs, walkersLost, inView, liveGone, liveEnemy, hasMemory, memoryEnemy);
 
 		[Test]
 		public void AnUnseenBuildingsHiddenOutcomeNeverChangesTheClaimClosedResult()
@@ -127,6 +127,28 @@ namespace OpenRA.Mods.Cameo.Test
 			var noRecord = Closed(false, () => true, () => true, hasMemory: false);
 			Assert.That(noRecord, Is.EqualTo(GarrisonContestRules.ClaimOutcome.Unknown));
 			Assert.That(GarrisonContestRules.BleedsContest(noRecord), Is.False);
+		}
+
+		[Test]
+		public void OwnWalkersLostOutOfViewStillBleedWhateverTheHiddenState()
+		{
+			// Code Monkey FIX on e1e9eac62: the death of OWN walkers is observed knowledge. Out of view, same observations (walkers lost, nobody inside), hidden worlds differ:
+			// the outcome is LostUnits in all of them (it bleeds, as the old code did), and the live readers are never called.
+			var worlds = new[] { (Gone: false, Enemy: false), (Gone: true, Enemy: false), (Gone: false, Enemy: true) };
+			foreach (var hidden in worlds)
+			{
+				var reads = 0;
+				var outcome = Closed(false, () => { reads++; return hidden.Gone; }, () => { reads++; return hidden.Enemy; }, walkersLost: true);
+				Assert.That(outcome, Is.EqualTo(GarrisonContestRules.ClaimOutcome.LostUnits), hidden.ToString());
+				Assert.That(reads, Is.EqualTo(0), "the hidden state of an unseen building was read: " + hidden);
+				Assert.That(GarrisonContestRules.BleedsContest(outcome), Is.True);
+			}
+
+			// A walker inside is still Done, and an enemy owner seen earlier still wins over a lost walker (observed ownership).
+			Assert.That(Closed(false, () => true, () => true, anyInside: true, walkersLost: true), Is.EqualTo(GarrisonContestRules.ClaimOutcome.Done));
+			Assert.That(Closed(false, () => true, () => true, memoryEnemy: true, walkersLost: true), Is.EqualTo(GarrisonContestRules.ClaimOutcome.ContestLost));
+			// No walker lost and nothing seen is still Unknown and neutral.
+			Assert.That(Closed(false, () => true, () => true, walkersLost: false), Is.EqualTo(GarrisonContestRules.ClaimOutcome.Unknown));
 		}
 
 		[Test]
@@ -159,7 +181,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// Source pin (stopgap beside the rule test): the module may not branch on the live actor's death or owner directly.
 			var src = Source("mods/Cameo/Traits/BotModules/GarrisonContestBotModule.cs");
-			Assert.That(src, Does.Contain("GarrisonContestRules.ClaimTerminal(superseded, timedOut, anyInside, ownedByUs, inView,"));
+			Assert.That(src, Does.Contain("GarrisonContestRules.ClaimTerminal(superseded, timedOut, anyInside, ownedByUs, walkersLost, inView,"));
+			Assert.That(src, Does.Contain("walkersLost |= w.IsDead || !w.IsInWorld;"), "own walker losses feed the outcome");
 			Assert.That(src, Does.Contain("player.Shroud.IsVisible(claimCell.Value)"), "in view = the claimed cell is visible now");
 			Assert.That(src, Does.Contain("() => actor == null || actor.IsDead,\n\t\t\t\t() => actor.Owner.RelationshipWith(player) == PlayerRelationship.Enemy,"), "the live readers are lazy lambdas");
 			Assert.That(src, Does.Not.Contain("else if (actor == null || actor.IsDead)"), "no direct live branch on an unseen building");

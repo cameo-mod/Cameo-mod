@@ -257,10 +257,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				CaptureRules.CaptureShardTier(shardRank, shardSize, TeamBlackboard.CaptureShard(garrison.Cell, shardSize));
 
 			// Housekeeping first: drop walkers that arrived, died, lost their lease, or whose target stopped being neutral.
-			var prune = new List<(uint Building, bool AnyInside, bool Superseded, bool TimedOut)>();
+			var prune = new List<(uint Building, bool AnyInside, bool Superseded, bool TimedOut, bool WalkersLost)>();
 			foreach (var (building, walkers) in claimWalkers)
 			{
 				var anyInside = false;
+				var walkersLost = false;
 				var superseded = false;
 				var timedOut = false;
 
@@ -311,6 +312,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						if (done)
 						{
 							anyInside |= inside;
+							walkersLost |= w.IsDead || !w.IsInWorld; // own unit lost on the way: own-unit knowledge, the same whatever the hidden state of the building
 							leases?.Release(w, LeaseOwner);
 						}
 
@@ -320,16 +322,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 
 				if (walkers.Count == 0)
-					prune.Add((building, anyInside, superseded, timedOut));
+					prune.Add((building, anyInside, superseded, timedOut, walkersLost));
 			}
 
-			foreach (var (id, anyInside, superseded, timedOut) in prune)
+			foreach (var (id, anyInside, superseded, timedOut, walkersLost) in prune)
 			{
 				claimWalkers.Remove(id);
 				CPos? claimCell = claimCells.TryGetValue(id, out var closedCell) ? closedCell : null;
 				claimCells.Remove(id);
 				claimStartTicks.Remove(id);
-				WriteClaimClosed(id, claimCell, anyInside, superseded, timedOut);
+				WriteClaimClosed(id, claimCell, anyInside, walkersLost, superseded, timedOut);
 			}
 
 			if (GarrisonContestRules.ClaimsFull(claimWalkers.Count, Info.MaxConcurrentClaims))
@@ -528,18 +530,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Every resolved contest claim writes a terminal card line - occupied, lost to the enemy, target
 		// destroyed, or the walkers died in transit. Without it the archive holds open claims forever.
-		void WriteClaimClosed(uint building, CPos? claimCell, bool anyInside, bool superseded = false, bool timedOut = false)
+		void WriteClaimClosed(uint building, CPos? claimCell, bool anyInside, bool walkersLost, bool superseded = false, bool timedOut = false)
 		{
 			// FOG FIX (terminal): the outcome comes from own units and from what the seat can SEE or remember, never from the live state of an unseen building.
 			// The live actor is read only inside the in-view branch of the rule (lazy readers); an unseen outcome is Unknown and neutral.
 			var actor = world.GetActorById(building);
+			// Own building: an owner always sees its own building, so this read cannot differ between hidden worlds (the one eager read, kept for that reason).
 			var ownedByUs = actor != null && !actor.IsDead && actor.Owner == player;
 			var inView = claimCell != null && player.Shroud.IsVisible(claimCell.Value);
 			var memory = player.FrozenActorLayer?.FromID(building);
 			var hasMemory = memory != null && memory.IsValid;
 			var memoryEnemy = hasMemory && memory.Owner.RelationshipWith(player) == PlayerRelationship.Enemy;
 
-			var outcome = GarrisonContestRules.ClaimTerminal(superseded, timedOut, anyInside, ownedByUs, inView,
+			var outcome = GarrisonContestRules.ClaimTerminal(superseded, timedOut, anyInside, ownedByUs, walkersLost, inView,
 				() => actor == null || actor.IsDead,
 				() => actor.Owner.RelationshipWith(player) == PlayerRelationship.Enemy,
 				hasMemory, memoryEnemy);
