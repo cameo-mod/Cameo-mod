@@ -20,5 +20,6 @@ namespace OpenRA.Mods.CA.Traits
 		public const string BaseFrontBack = "base_front_back";
 		public const string ArmyStaging = "armystaging";
 		public const string SquadDesire = "squad_desire";
+		public const string CombatVeto = "combat_veto";
 	}
 }
