@@ -154,25 +154,25 @@
 		Condition: obs_style_provider
 		Bots:
 	# Army staging (DESIGN 19.12, AI_ARCHITECTURE 12.29): the idle army waits at the front with the defences, split by threatened side.
-	# The arm sets Bots (switch group AM_army_staging); empty by default - inert on master.
+	# The arm sets Bots (switch group AM_army_staging); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@armystaging:
 		Condition: armystaging
 		Bots:
 	# Squad desire (LEARN-P6, SPEC 2026-10-05 §11): per-squad stance provider — six stances, a leaky
 	# integrator each, hysteresis + min-dwell, capped personality bias. The arm sets Bots (switch
-	# group BP_squad_desire); empty by default - inert on master.
+	# group BP_squad_desire); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@squaddesire:
 		Condition: squad_desire
 		Bots:
 	# Combat veto (AI_ARCHITECTURE 12.31, INC-N): one fog-honest provider consulted where a squad commits an
 	# attack or a retreat — predicted-loss attacks and outrun retreats are blocked, every veto a mission card.
-	# The arm sets Bots (switch group AN_combat_veto); empty by default - inert on master.
+	# The arm sets Bots (switch group AN_combat_veto); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@combatveto:
 		Condition: combatveto
 		Bots:
 	# Tier-1 engagement priors (AI_ARCHITECTURE 12.31, contract ruling F1): the veto's fitted delivery x armour
 	# residuals from ai/learned/engagement_priors.yaml. The arm sets Bots (switch group AP_tier1_priors);
-	# empty by default - inert on master. Independent of AN_combat_veto: no provider = neutral 1000.
+	# armed on master by ARM-ALL-01 (USER 12-08). Independent of AN_combat_veto: no provider = neutral 1000.
 	GrantConditionOnBotOwner@tier1priors:
 		Condition: tier1_priors
 		Bots:
@@ -183,10 +183,10 @@
 		Bots:
 	# Tier-3 pooled bandits (fleet orders 2026-10-03): Thompson-samples a personality arm + an attack-plan overlay
 	# over the EL engagement posteriors in ai/learned/plan_bandits.yaml, with a safety floor. The arm sets Bots
-	# (switch group AO_tier3_bandits); empty by default - inert on master.
+	# (switch group AO_tier3_bandits); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@planbandits:
 		Condition: plan_bandits
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# EL-1 in-match adaptation (DESIGN 19.13, AI_ARCHITECTURE 12.32): bounded bias on the commit/retreat bar
 	# from this match's own closed engagement scores. The arm sets Bots (switch group AQ_inmatch_adapt).
 	GrantConditionOnBotOwner@inmatchadapt:

@@ -16,5 +16,6 @@ namespace OpenRA.Mods.CA.Traits
 	public static partial class AblationIds
 	{
 		public const string BuildOrderKnobs = "build_order_knobs";
+		public const string PlanBandits = "plan_bandits";
 	}
 }
