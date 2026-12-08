@@ -71,31 +71,42 @@ namespace OpenRA.Mods.Cameo.Traits.Render
 			return regular && mode == StatusBarsType.Standard && !selected && !rollover;
 		}
 
+		// A plain method, not an iterator: it runs for every unselected actor every frame, and an
+		// iterator allocates on each call. The bar list is built once per actor, on first use.
+		static readonly IRenderable[] NoDecorations = [];
+		ISelectionBar[] selectionBars;
+
 		IEnumerable<IRenderable> IDecoration.RenderDecoration(Actor self, WorldRenderer wr, ISelectionDecorations container)
 		{
 			// The base passes itself as the container. Ignore any other container so the stack
 			// is never drawn twice.
-			if (!ReferenceEquals(container, this) || !self.IsInWorld || self.IsDead
-				|| !NeedsExtraFallback(self.World.Type == WorldType.Regular, Game.Settings.Game.StatusBars,
-					self.World.Selection.Contains(self), self.World.Selection.RolloverContains(self)))
-				yield break;
+			if (!ReferenceEquals(container, this) || !self.IsInWorld || self.IsDead)
+				return NoDecorations;
 
-			// Only build the stack when some extra bar has something to show.
-			var anyBar = false;
-			foreach (var bar in self.TraitsImplementing<ISelectionBar>())
-			{
+			// Cheap guards first: the setting and the world type, then the cached bar scan. The
+			// rollover search (a list lookup) runs only when an extra bar has something to show.
+			var regular = self.World.Type == WorldType.Regular;
+			if (!regular || Game.Settings.Game.StatusBars != StatusBarsType.Standard)
+				return NoDecorations;
+
+			selectionBars ??= self.TraitsImplementing<ISelectionBar>().ToArray();
+			if (!AnyBarToShow(selectionBars))
+				return NoDecorations;
+
+			var selected = self.World.Selection.Contains(self);
+			if (!NeedsExtraFallback(regular, StatusBarsType.Standard, selected, !selected && self.World.Selection.RolloverContains(self)))
+				return NoDecorations;
+
+			return RenderSelectionBars(self, wr, false, true);
+		}
+
+		static bool AnyBarToShow(ISelectionBar[] bars)
+		{
+			foreach (var bar in bars)
 				if (bar.GetValue() != 0 || bar.DisplayWhenEmpty)
-				{
-					anyBar = true;
-					break;
-				}
-			}
+					return true;
 
-			if (!anyBar)
-				yield break;
-
-			foreach (var r in RenderSelectionBars(self, wr, false, true))
-				yield return r;
+			return false;
 		}
 
 		protected override IEnumerable<IRenderable> RenderSelectionBars(Actor self, WorldRenderer wr, bool displayHealth, bool displayExtra)

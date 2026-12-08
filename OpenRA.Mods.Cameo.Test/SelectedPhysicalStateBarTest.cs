@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits;
 using OpenRA.Primitives;
@@ -54,6 +55,34 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(moved.DisplayHealth, Is.True);
 			Assert.That(moved.DisplayExtra, Is.True);
+		}
+
+		static string RepoFile(string relative)
+		{
+			var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
+			while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "mod.config")))
+				dir = dir.Parent;
+
+			Assert.That(dir, Is.Not.Null, "repository root (mod.config) not found above " + AppContext.BaseDirectory);
+			return System.IO.File.ReadAllText(System.IO.Path.Combine(dir.FullName, relative)).Replace("\r\n", "\n");
+		}
+
+		[Test]
+		public void TheDecorationFallbackAllocatesNothingPerCall()
+		{
+			// STATUS-BARS-01 F1: RenderDecoration runs for every unselected actor every frame. It must be a plain method
+			// (no iterator), and the bar list is built once per actor, never rebuilt per call.
+			var src = RepoFile("OpenRA.Mods.Cameo/Traits/Render/SelectionDecorations.cs");
+			var start = src.IndexOf("IEnumerable<IRenderable> IDecoration.RenderDecoration", StringComparison.Ordinal);
+			var end = src.IndexOf("protected override IEnumerable<IRenderable> RenderSelectionBars", StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThanOrEqualTo(0), "RenderDecoration is present");
+			Assert.That(end, Is.GreaterThan(start), "RenderDecoration comes before the bar renderer");
+
+			var body = src.Substring(start, end - start);
+			Assert.That(body, Does.Not.Contain("yield"), "no iterator on the per-frame path");
+			var builds = body.Split("TraitsImplementing<ISelectionBar>").Length - 1;
+			Assert.That(builds, Is.EqualTo(1), "the bar list is built in the one cached assignment, not per call");
+			Assert.That(src, Does.Contain("selectionBars ??= self.TraitsImplementing<ISelectionBar>().ToArray();"), "the bar list is cached once per actor");
 		}
 
 		[TestCase(0, 0, 100, 0, true, 0f)]
