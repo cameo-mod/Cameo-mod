@@ -127,8 +127,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("infantryRushDestination.TryGetValue(startKey, out var validated)"), "the target is the validated cell");
 			Assert.That(src, Does.Not.Contain("CPos? target = start;"), "the raw start is no longer the issued destination");
 			Assert.That(src, Does.Not.Contain(": start;"), "no raw-start fallback (N2: fail closed)");
-			Assert.That(src, Does.Contain("infantryRushReachable.Remove(startKey);
-					return false;"), "a missing destination drops the reachable entry and issues nothing");
+			Assert.That(src, Does.Contain("infantryRushReachable.Remove(startKey);"), "a missing destination drops the reachable entry");
+			Assert.That(src, Does.Match(@"infantryRushReachable\.Remove\(startKey\);\s+return false;"), "and issues nothing");
 		}
 
 		[Test]
