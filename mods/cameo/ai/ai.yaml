@@ -4762,9 +4762,9 @@ Player:
 	# strictly behind that front's defence line and spread for NEW approach coverage (union scoring, overlap
 	# is waste); ground/naval production at the front (air-only producers exempt); tech/superweapon/passive-
 	# income buildings in the back. Advises the shared base builder through IBotFrontBackAdvisor; genericbot
-	# only, classic keeps today's placement. Off until Enabled (switch group BI_front_back_placement).
+	# only, classic keeps today's placement. Armed on master by ARM-ALL-01 (USER 12-08; switch group BI_front_back_placement).
 	BaseFrontBackPlannerBotModule:
-		Enabled: false
+		Enabled: true
 		RequiresCondition: genericbot
 	McvExpansionManagerBotModule:
 		SkipUnreachableDeployCellsCondition: genericbot
