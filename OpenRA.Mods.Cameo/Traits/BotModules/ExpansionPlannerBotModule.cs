@@ -411,14 +411,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("exp_ref_txn: failed flush placement offers after which the farther same-field search may run.")]
 		public readonly int ExpRefTxnNearAttempts = 2;
 
-		[Desc("exp_ref_txn: ticks between two steps of the farther same-field search of one yard (pacing; one step tests at most 48 cells, a whole pass is about 13 steps).")]
+		[Desc("exp_ref_txn: ticks between two steps of the farther same-field search of one yard (pacing; a pass is about 6 preparation steps, then about 13 steps of at most 48 cells).")]
 		public readonly int ExpRefTxnFartherScanTicks = 5;
 
 		[Desc("exp_ref_txn: radius in cells around the yard the farther same-field search scans.")]
 		public readonly int ExpRefTxnFartherRadiusCells = 14;
 
-		[Desc("EXP-REF-TXN-01, row exp_yard_defence: a new expansion yard is a defence objective from its deploy (no finished refinery and no seen threat needed).",
-			"Needs ExpRefTxn and ExpansionRefineryDefence. Off = only an operational, threatened expansion refinery asks for a defence.")]
+		[Desc("exp_ref_txn: ticks a yard waits after a whole farther pass found no site before the next pass starts.")]
+		public readonly int ExpRefTxnFartherRetryTicks = 250;
+
+		[Desc("exp_ref_txn: ticks between two tries to bind a new yard to its field while the field is unresolved or held by another yard.")]
+		public readonly int ExpRefTxnBindRetryTicks = 75;
+
+		[Desc("EXP-REF-TXN-01, row exp_yard_defence: an expansion yard is a defence objective from its deploy for as long as it lives (no finished refinery and no seen",
+			"threat needed; it asks whenever its cover is short). Needs ExpRefTxn and ExpansionRefineryDefence. Off = only an operational, threatened expansion refinery asks.")]
 		public readonly bool ExpYardDefence = false;
 
 		[Desc("REF-1: ticks an anchor stays pending after a produced refinery was committed to it — covers the window",
@@ -1698,11 +1704,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void IBotExpansionTargetProvider.RefineryHandoffPlacementFailed(uint producerId) =>
 			yardRefineryHandoff.PlacementFailed(producerId, world.WorldTick);
 
-		void IBotExpansionTargetProvider.RefineryHandoffPlacementCommitted(uint producerId)
-		{
+		void IBotExpansionTargetProvider.RefineryHandoffPlacementCommitted(uint producerId) =>
 			yardRefineryHandoff.PlacementCommitted(producerId);
-			RefineryTxnPlaced(producerId, false);
-		}
 
 		RefineryAnchorClaim? IBotExpansionTargetProvider.NextRefineryClaim(uint producerId, CPos? near)
 		{

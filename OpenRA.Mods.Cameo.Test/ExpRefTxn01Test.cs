@@ -112,11 +112,58 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(misses.Select(m => (m.YardId, m.Blocker, m.Field, m.TeamClaim)), Is.EqualTo(new[] { (7u, "gate_MaxRefineries", 2, true) }));
 			Assert.That(txn.TakeMisses(2000, 750), Is.Empty, "reported once");
 
-			Assert.That(txn.NotePlaced(7, 2100, true), Is.True);
-			Assert.That(txn.NotePlaced(7, 2200, false), Is.False, "the first placement stands");
+			// S5 fix round: an order is not a placement. Only the refinery actor at the ordered site is.
+			var site = new CPos(44, 41);
+			Assert.That(txn.NoteOrdered(7, site, 2100, 4100, true), Is.True);
+			Assert.That(txn.NoteOrdered(7, new CPos(1, 1), 2150, 4150, false), Is.False, "one order at a time");
+			Assert.That(txn.Get(7).PlacedTick, Is.EqualTo(-1), "ordered, not placed");
+			Assert.That(txn.NoteReceipt(new CPos(44, 42), 2200), Is.Null, "an unrelated refinery one cell off is not this yard's");
+			Assert.That(txn.NoteReceipt(site, 2200), Is.SameAs(txn.Get(7)));
+			Assert.That((txn.Get(7).OrderedTick, txn.Get(7).PlacedTick, txn.Get(7).Farther), Is.EqualTo((2100, 2200, true)));
+			Assert.That(txn.NoteReceipt(site, 2300), Is.Null, "one receipt per order");
+			Assert.That(txn.NoteOrdered(7, site, 2400, 4400, false), Is.False, "a placed yard takes no further order");
 			txn.NoteBlocker(7, "gate_Economy", 2300);
 			Assert.That(txn.Get(7).Blocker, Is.EqualTo("gate_MaxRefineries"), "a placed record keeps the gate that held it");
-			Assert.That(txn.Get(7).Farther, Is.True);
+		}
+
+		[Test]
+		public void AnOrderIssuedInTimeIsStillAMissWhenTheRefineryComesLateOrNever()
+		{
+			// S5 section 2: issued at 750 and rejected; actual placement at 751; an unrelated building.
+			var site = new CPos(44, 41);
+			var rejected = new ExpansionRefineryTxn();
+			rejected.Open(1, 10, new CPos(39, 39), new CPos(45, 40), false, 1000);
+			Assert.That(rejected.NoteOrdered(1, site, 1750, 3750, false), Is.True, "issued exactly at the deadline");
+			Assert.That(rejected.TakeMisses(1750, 750), Is.Empty);
+			Assert.That(rejected.TakeMisses(1751, 750).Select(m => m.YardId), Is.EqualTo(new[] { 1u }), "an order that is out does not hide the miss");
+			Assert.That(rejected.SettleOrder(1, 3749), Is.EqualTo(ExpansionRefineryTxn.OrderOutcome.Pending));
+			Assert.That(rejected.SettleOrder(1, 3750), Is.EqualTo(ExpansionRefineryTxn.OrderOutcome.Lost));
+			Assert.That((rejected.Get(1).OrderedTick, rejected.Get(1).PlacedTick, rejected.Get(1).Blocker), Is.EqualTo((-1, -1, ExpansionRefineryTxn.BlockerOrderLost)));
+
+			var late = new ExpansionRefineryTxn();
+			late.Open(1, 10, new CPos(39, 39), new CPos(45, 40), false, 1000);
+			late.NoteOrdered(1, site, 1700, 3700, false);
+			Assert.That(late.NoteReceipt(site, 1751), Is.Not.Null);
+			Assert.That(ExpansionRefineryTxn.Missed(1751, 1000, late.Get(1).PlacedTick, 750), Is.True, "the receipt tick is judged, not the order tick");
+			Assert.That(late.TakeMisses(1751, 750), Is.Empty, "the late receipt carries the verdict on its own row");
+
+			var inTime = new ExpansionRefineryTxn();
+			inTime.Open(1, 10, new CPos(39, 39), new CPos(45, 40), false, 1000);
+			inTime.NoteOrdered(1, site, 1700, 3700, false);
+			Assert.That(inTime.NoteReceipt(new CPos(45, 41), 1740), Is.Null, "an unrelated building next to the site settles nothing");
+			Assert.That(inTime.OrderPending(1), Is.True);
+			Assert.That(inTime.NoteReceipt(site, 1750), Is.Not.Null);
+			Assert.That(ExpansionRefineryTxn.Missed(9000, 1000, inTime.Get(1).PlacedTick, 750), Is.False);
+
+			var txn = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
+			Assert.That(txn, Does.Contain("if (refineryTxn.Count > 0 && a.Info.HasTraitInfo<RefineryInfo>() && ExpRefTxnOn)"), "the receipt is the own refinery actor");
+			Assert.That(txn, Does.Contain("var placed = refineryTxn.NoteReceipt(a.Location, world.WorldTick);"));
+			Assert.That(txn, Does.Not.Contain("lastRefineryCells"), "no radius settlement: a refinery near the site proves nothing");
+			Assert.That(Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"), Does.Contain(
+				"void IBotExpansionTargetProvider.RefineryHandoffPlacementCommitted(uint producerId) =>\n\t\t\tyardRefineryHandoff.PlacementCommitted(producerId);"),
+				"the claim commit places nothing in the transaction");
+			var queue = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			Assert.That(queue, Does.Contain("law.RefineryHandoffPlacementCommitted(handoffId);\n\t\t\t\t\t\t\t\tlaw.RefineryHandoffOrdered(handoffId, placed.Location.Value);"));
 		}
 
 		[Test]
@@ -129,12 +176,13 @@ namespace OpenRA.Mods.Cameo.Test
 
 			txn.Open(2, 11, new CPos(50, 5), new CPos(55, 9), false, 100);
 			txn.ResolveField(2, 0);
-			txn.NotePlaced(2, 400, false);
+			txn.NoteOrdered(2, new CPos(52, 6), 390, 2390, false);
+			txn.NoteReceipt(new CPos(52, 6), 400);
 			Assert.That(txn.TakeMisses(5000, 750).Select(m => m.YardId), Is.EqualTo(new[] { 1u }));
 		}
 
 		[Test]
-		public void TheFartherScanIsPacedPerYardAndStopsAfterThePlacement()
+		public void TheFartherScanIsPacedPerYardBacksOffAfterAnEmptyPassAndStopsAtAnOrder()
 		{
 			var txn = new ExpansionRefineryTxn();
 			Assert.That(txn.FartherScanDue(1, 100, 50), Is.False, "no record, no scan");
@@ -142,96 +190,117 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(txn.FartherScanDue(1, 100, 50), Is.True);
 			Assert.That(txn.FartherScanDue(1, 149, 50), Is.False);
 			Assert.That(txn.FartherScanDue(1, 150, 50), Is.True);
-			txn.NotePlaced(1, 160, true);
-			Assert.That(txn.FartherScanDue(1, 500, 50), Is.False);
+
+			// A whole pass found nothing: the next pass waits (review 474822cf N2).
+			txn.FartherBackOff(1, 400);
+			Assert.That(txn.FartherScanDue(1, 399, 50), Is.False);
+			Assert.That(txn.FartherScanDue(1, 400, 50), Is.True);
+
+			txn.NoteOrdered(1, new CPos(8, 8), 410, 2410, true);
+			Assert.That(txn.FartherScanDue(1, 500, 50), Is.False, "no new search while the order is out");
+			txn.NoteReceipt(new CPos(8, 8), 420);
+			Assert.That(txn.FartherScanDue(1, 900, 50), Is.False, "nor after the refinery stands");
+
+			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
+			Assert.That(planner, Does.Contain("if (blocker == ExpansionRefineryTxn.BlockerNoFartherSite)"));
+			Assert.That(ExpansionRefineryTxn.BlockerNoFartherSite, Is.EqualTo("no_site_in_yard_build_area"), "the queue manager reports this exact word");
 		}
 
 		[Test]
-		public void AFartherOrderLandsStaysPendingOrIsLostAndALostOneReopensTheYard()
+		public void AnOrderStaysPendingOrIsLostAndALostOneReopensTheYard()
 		{
 			var site = new CPos(44, 41);
 
-			// Landed: the refinery stands; the placement stands.
-			var landed = new ExpansionRefineryTxn();
-			landed.Open(1, 10, new CPos(39, 39), new CPos(45, 40), true, 1000);
-			Assert.That(landed.SettleFarther(1, 1100, true), Is.EqualTo(ExpansionRefineryTxn.FartherOutcome.None), "nothing ordered, nothing to settle");
-			Assert.That(landed.NoteFartherOrdered(1, site, 1200, 1500), Is.True);
-			Assert.That(landed.FartherPending(1), Is.True, "no second want while the order is pending");
-			Assert.That(landed.SettleFarther(1, 1300, true), Is.EqualTo(ExpansionRefineryTxn.FartherOutcome.Landed));
-			Assert.That(landed.FartherPending(1), Is.False);
-			Assert.That((landed.Get(1).PlacedTick, landed.Get(1).Farther), Is.EqualTo((1200, true)));
-
-			// Pending: inside the window with no refinery yet; the record stays placed and is not pruned.
+			// Pending: inside the window with no refinery yet; nothing is placed and the record stays.
 			var pending = new ExpansionRefineryTxn();
 			pending.Open(1, 10, new CPos(39, 39), new CPos(45, 40), true, 1000);
-			pending.NoteFartherOrdered(1, site, 1200, 1500);
-			Assert.That(pending.SettleFarther(1, 1499, false), Is.EqualTo(ExpansionRefineryTxn.FartherOutcome.Pending));
-			Assert.That(pending.FartherPending(1), Is.True);
-			pending.Prune(new HashSet<uint> { 1 }, 9000, 100);
-			Assert.That(pending.Get(1), Is.Not.Null, "a pending order keeps its record");
-			Assert.That(pending.FartherScanDue(1, 1499, 5), Is.False, "no new search while it is pending");
+			Assert.That(pending.SettleOrder(1, 1100), Is.EqualTo(ExpansionRefineryTxn.OrderOutcome.None), "nothing ordered, nothing to settle");
+			Assert.That(pending.NoteOrdered(1, site, 1200, 1500, true), Is.True);
+			Assert.That(pending.OrderPending(1), Is.True, "no second want while the order is out");
+			Assert.That(pending.SettleOrder(1, 1499), Is.EqualTo(ExpansionRefineryTxn.OrderOutcome.Pending));
+			Assert.That(pending.Get(1).PlacedTick, Is.EqualTo(-1));
 
-			// Lost: the window ended with no refinery; the record is open again and the miss is reported with its cause.
+			// Lost: the window ended with no receipt; the record is open again and the miss is reported with its cause.
 			var lost = new ExpansionRefineryTxn();
 			lost.Open(1, 10, new CPos(39, 39), new CPos(45, 40), true, 1000);
-			lost.NoteFartherOrdered(1, site, 1200, 1500);
+			lost.NoteOrdered(1, site, 1200, 1500, true);
 			Assert.That(lost.TakeMisses(1400, 750), Is.Empty);
-			Assert.That(lost.SettleFarther(1, 1500, false), Is.EqualTo(ExpansionRefineryTxn.FartherOutcome.Lost));
-			Assert.That(lost.FartherPending(1), Is.False);
-			Assert.That((lost.Get(1).PlacedTick, lost.Get(1).Farther, lost.Get(1).Blocker), Is.EqualTo((-1, false, ExpansionRefineryTxn.BlockerFartherLost)));
+			Assert.That(lost.SettleOrder(1, 1500), Is.EqualTo(ExpansionRefineryTxn.OrderOutcome.Lost));
+			Assert.That(lost.OrderPending(1), Is.False);
+			Assert.That((lost.Get(1).PlacedTick, lost.Get(1).Farther, lost.Get(1).Blocker), Is.EqualTo((-1, false, ExpansionRefineryTxn.BlockerOrderLost)));
 			Assert.That(lost.FartherScanDue(1, 1500, 5), Is.True, "the search runs again");
-			Assert.That(lost.TakeMisses(1751, 750).Select(m => m.Blocker), Is.EqualTo(new[] { ExpansionRefineryTxn.BlockerFartherLost }));
-			Assert.That(lost.NoteFartherOrdered(1, site, 1800, 2100), Is.True, "a second order can be placed");
+			Assert.That(lost.TakeMisses(1751, 750).Select(m => m.Blocker), Is.EqualTo(new[] { ExpansionRefineryTxn.BlockerOrderLost }));
+			Assert.That(lost.NoteOrdered(1, site, 1800, 2100, true), Is.True, "a second order can be placed");
+			Assert.That(lost.NoteReceipt(site, 1810), Is.Not.Null, "and its receipt lands");
 
 			var txn = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
 			var commit = txn.Substring(txn.IndexOf("void IBotExpansionTargetProvider.RefineryHandoffFartherCommitted(", StringComparison.Ordinal));
-			commit = commit.Substring(0, commit.IndexOf("void RefineryTxnPlaced(", StringComparison.Ordinal));
+			commit = commit.Substring(0, commit.IndexOf("// Observation only (BOT-DECISION-LOG)", StringComparison.Ordinal));
 			Assert.That(commit, Does.Not.Contain("Retire("), "an order is not a refinery: the handoff is not ended at the order");
-			Assert.That(txn, Does.Contain("if (outcome == ExpansionRefineryTxn.FartherOutcome.Landed)\n\t\t\t\t\tyardRefineryHandoff.Retire(r.YardId);"));
-			Assert.That(txn, Does.Contain("return !refineryTxn.FartherPending(producerId) && !ResourceFieldServedOrPending(field);"));
+			Assert.That(txn, Does.Contain("if (placed.Farther)\n\t\t\t\t\t\tyardRefineryHandoff.Retire(placed.YardId);"), "the receipt ends a farther handoff");
+			Assert.That(txn, Does.Contain("return !refineryTxn.OrderPending(producerId) && !ResourceFieldServedOrPending(field);"));
 		}
 
 		[Test]
-		public void ARecordLivesWhileItsYardDoesAndIsDroppedAfterItsWindow()
+		public void ARecordLivesExactlyAsLongAsItsYard()
 		{
 			var txn = new ExpansionRefineryTxn();
 			txn.Open(1, 10, new CPos(5, 5), new CPos(9, 9), false, 100);
 			txn.Open(2, 11, new CPos(50, 5), new CPos(55, 9), false, 100);
 			txn.Open(3, 12, new CPos(80, 5), new CPos(85, 9), false, 100);
-			txn.NotePlaced(2, 300, false);
+			txn.NoteOrdered(2, new CPos(52, 6), 290, 2290, false);
+			txn.NoteReceipt(new CPos(52, 6), 300);
 
-			txn.Prune(new HashSet<uint> { 1, 2 }, 400, 1000);
-			Assert.That(txn.Records.Select(r => r.YardId), Is.EqualTo(new[] { 1u, 2u }), "a lost yard drops its record");
+			txn.Prune(new HashSet<uint> { 1, 2 });
+			Assert.That(txn.Records.Select(r => r.YardId), Is.EqualTo(new[] { 1u, 2u }), "a lost yard drops its record; a placed one stays (it is still a defence objective)");
 
-			txn.Prune(new HashSet<uint> { 1, 2 }, 1101, 1000);
-			Assert.That(txn.Records.Select(r => r.YardId), Is.EqualTo(new[] { 1u }), "a placed record is dropped after the window; an open one is kept");
+			// R_EXP_REF_TXN_01 delta F2: a reported miss is not an end. The yard still has no refinery, so the farther search still runs.
+			txn.ResolveField(1, 0);
+			Assert.That(txn.TakeMisses(1751, 750).Select(m => m.YardId), Is.EqualTo(new[] { 1u }));
+			txn.Prune(new HashSet<uint> { 1, 2 });
+			Assert.That(txn.FartherScanDue(1, 4001, 5), Is.True);
+
+			txn.Prune(null);
+			Assert.That(txn.Count, Is.EqualTo(2), "no census, no drop");
+			txn.Prune(new HashSet<uint>());
+			Assert.That(txn.Count, Is.EqualTo(0));
 		}
 
 		[Test]
-		public void AnUnplacedRecordOfALiveYardIsNeverDroppedSoTheFartherSearchStaysAlive()
+		public void AFailedBindingIsTriedAgainUntilTheHandoffHoldsTheField()
 		{
-			// R_EXP_REF_TXN_01 delta F2: a reported miss is not an end. The yard still has no refinery.
+			// S5 section 2: the field was marked resolved before the bind succeeded, so a conflict lost its retry.
 			var txn = new ExpansionRefineryTxn();
-			txn.Open(1, 10, new CPos(5, 5), new CPos(9, 9), false, 1000);
-			txn.ResolveField(1, 0);
-			Assert.That(txn.TakeMisses(1751, 750).Select(m => m.YardId), Is.EqualTo(new[] { 1u }));
-			txn.Prune(new HashSet<uint> { 1 }, 4001, 3000);
-			Assert.That(txn.Get(1), Is.Not.Null, "the yard lives and has no refinery: the record stays");
-			Assert.That(txn.FartherScanDue(1, 4001, 5), Is.True, "and the farther search still runs");
+			txn.Open(1, 10, new CPos(5, 5), new CPos(9, 9), false, 100);
+			Assert.That(txn.BindRetryDue(1, 100, 75), Is.True, "the first try is at once");
+			txn.ResolveField(1, -1);
+			Assert.That((txn.Get(1).FieldResolved, txn.Get(1).Blocker), Is.EqualTo((false, ExpansionRefineryTxn.BlockerUnbound)));
+			Assert.That(txn.BindRetryDue(1, 174, 75), Is.False, "paced");
+			Assert.That(txn.BindRetryDue(1, 175, 75), Is.True);
 
-			// A lost farther order after the miss was reported: still kept.
-			txn.NoteFartherOrdered(1, new CPos(8, 8), 4100, 6100);
-			Assert.That(txn.SettleFarther(1, 6100, false), Is.EqualTo(ExpansionRefineryTxn.FartherOutcome.Lost));
-			txn.Prune(new HashSet<uint> { 1 }, 6100, 3000);
-			Assert.That(txn.Get(1), Is.Not.Null);
-			Assert.That(txn.FartherScanDue(1, 6100, 5), Is.True);
+			txn.ResolveField(1, 3);
+			txn.NoteBound(1, false, 175);
+			Assert.That((txn.Get(1).Field, txn.Get(1).Bound, txn.Get(1).Blocker), Is.EqualTo((3, false, ExpansionRefineryTxn.BlockerFieldReserved)));
+			Assert.That(txn.BindRetryDue(1, 250, 75), Is.True, "a field another yard holds is tried again");
 
-			txn.Prune(new HashSet<uint>(), 6200, 3000);
-			Assert.That(txn.Get(1), Is.Null, "a yard that is gone drops its record");
+			txn.ResolveField(1, 4);
+			txn.NoteBound(1, true, 250);
+			Assert.That((txn.Get(1).Field, txn.Get(1).Bound), Is.EqualTo((4, true)), "the field model may differ at the next try");
+			Assert.That(txn.BindRetryDue(1, 9000, 75), Is.False, "bound: no more tries");
+			txn.ResolveField(1, 7);
+			Assert.That(txn.Get(1).Field, Is.EqualTo(4), "a bound field is final");
+
+			var handoff = new ExpansionYardRefineryHandoff();
+			handoff.Bind(50, 4);
+			handoff.Bind(51, 4);
+			Assert.That(handoff.FieldFor(51), Is.Null, "the handoff refuses a field another yard holds");
+			handoff.Retire(50);
+			handoff.Bind(51, 4);
+			Assert.That(handoff.FieldFor(51), Is.EqualTo(4), "and takes it at a later try");
 
 			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
-			Assert.That(planner, Does.Contain("if (r.YardCell == default || (long)now - r.DeployTick > RefineryTxnKeepTicks)"),
-				"a record that lives as long as its yard is a defence objective only inside the window");
+			Assert.That(planner, Does.Contain("foreach (var r in refineryTxn.Records.Where(r => !r.Bound && r.PlacedTick < 0).ToArray())"));
+			Assert.That(planner, Does.Contain("refineryTxn.NoteBound(r.YardId, yardRefineryHandoff.FieldFor(r.YardId) == field, now);"));
 		}
 
 		[Test]
@@ -261,7 +330,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(txn, Does.Contain("foreach (var kv in expansionMcvSites)"), "a team claim (it holds no local lease)");
 			Assert.That(txn, Does.Contain("if (found != 1 || refineryTxn.Get(a.ActorID) != null)"), "exactly one MCV, or no record");
 			Assert.That(txn, Does.Contain("mcv.IsInWorld, mcv.WillDispose, mcv.Owner == player, t.IntoActor, yard.Info.Name"));
-			Assert.That(txn, Does.Contain("if (a.Owner != player ||"), "own actors only (fog-honest)");
+			Assert.That(txn, Does.Contain("void TxnActorAdded(Actor a)
+		{
+			if (a.Owner != player)
+				return;"), "own actors only (fog-honest)");
 
 			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			var census = planner.IndexOf("RefineryTxnCensus(yardObservations, liveYardIds);", StringComparison.Ordinal);
@@ -285,7 +357,14 @@ namespace OpenRA.Mods.Cameo.Test
 			var queue = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			Assert.That(queue, Does.Contain("if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))"),
 				"only the global 'met' verdict is passed; no types, no power plant and no yard still hold");
-			Assert.That(queue, Does.Contain("&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item));"), "one refinery per yard");
+			Assert.That(queue, Does.Contain("&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)) //"), "one refinery per yard");
+
+			// S5 fix round: the old producer's prebuilt refinery and the new yard's want are one refinery, and one transaction.
+			Assert.That(queue, Does.Contain("&& !YardHasPrebuiltRefinery(txnYard);"));
+			Assert.That(queue, Does.Contain("if (d.RefineryItem != null && (d.DeployedYard == yard || d.Mcv == yard || d.Mcv?.ReplacedByActor == yard))"));
+			Assert.That(queue, Does.Contain("var handoffYard = demand != null && demand.Deployed && demand.DeployedYard != null ? demand.DeployedYard : producer;"));
+			Assert.That(queue, Does.Contain("var handoffField = law.RefineryHandoffField(handoffId);"));
+			Assert.That(queue, Does.Contain("if (!law.RefineryClaimMatchesHandoff(handoffId, reserved))"));
 			Assert.That(queue, Does.Contain("if (!handoffWanted)
 					return RefineryHeld(RefineryGate.Economy);"), "the interval gate does not hold the yard's own refinery");
 			Assert.That(queue, Does.Contain("refineryHeldYard = handoffWanted ? txnYard.ActorID : null;"));
@@ -293,24 +372,40 @@ namespace OpenRA.Mods.Cameo.Test
 				Does.Contain("baseBuilder.RefineryLawProvider()?.RefineryHandoffBlocked(heldYard, \"gate_\" + gate);"), "every holding gate (the refinery limit too) is reported");
 
 			var bound = queue.IndexOf("if (handoffBound)\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t// EXP-REF-TXN-01", StringComparison.Ordinal);
-			var ladder = queue.IndexOf("claim ??= law.NextRefineryClaim(producer.ActorID, near);", StringComparison.Ordinal);
+			var ladder = queue.IndexOf("claim ??= law.NextRefineryClaim(handoffId, near);", StringComparison.Ordinal);
 			var widened = queue.IndexOf("var fallback = law.PollRefineryFallbackSite(producer, actorType, distanceToBaseIsImportant, out var fallbackSite);", StringComparison.Ordinal);
 			Assert.That(ladder, Is.GreaterThanOrEqualTo(0));
 			Assert.That(bound, Is.GreaterThan(ladder), "the flush offers first");
 			Assert.That(widened, Is.GreaterThan(bound), "a bound yard never reaches the other-field fallback");
 			var tier = queue.Substring(bound, widened - bound);
-			Assert.That(tier, Does.Contain("law.RefineryHandoffFartherCommitted(producer.ActorID, farther.Value);"));
+			Assert.That(tier, Does.Contain("law.RefineryHandoffFartherCommitted(handoffId, farther.Value);"));
 			Assert.That(tier, Does.Contain("fartherWrapped ? \"no_site_in_yard_build_area\" : \"farther_scan_running\""), "an explicit, reported failure, only after a whole pass");
 
-			// R_EXP_REF_TXN_01 F1: the farther search is bounded per call.
+			// R_EXP_REF_TXN_01 F1 + S5 fix round: the farther search is bounded per call, its preparation too.
 			var scan = queue.Substring(queue.IndexOf("CPos? HandoffFartherPlacement(", StringComparison.Ordinal));
-			scan = scan.Substring(0, scan.IndexOf("List<CPos> FartherCandidates(", StringComparison.Ordinal));
+			var prepare = scan.Substring(scan.IndexOf("static void FartherPrepare(", StringComparison.Ordinal));
+			prepare = prepare.Substring(0, prepare.IndexOf("// Find the buildable cell that is closest to pos", StringComparison.Ordinal));
+			scan = scan.Substring(0, scan.IndexOf("FartherScan FartherBegin(", StringComparison.Ordinal));
 			Assert.That(queue, Does.Contain("const int FartherCellsPerCall = 48;"));
+			Assert.That(queue, Does.Contain("const int FartherPrepCellsPerCall = 128;"));
 			Assert.That(queue, Does.Contain("const int FartherFieldSample = 64;"));
+			Assert.That(scan, Does.Contain("fartherScans[key] = FartherBegin(yardCell, fieldCells, radius);\n\t\t\t\treturn null;"), "the call that starts a pass tests nothing");
+			Assert.That(scan, Does.Contain("FartherPrepare(scan, yardCell);\n\t\t\t\treturn null;"), "a preparation step tests nothing");
 			Assert.That(scan, Does.Contain("var end = Math.Min(scan.Cells.Count, scan.Cursor + FartherCellsPerCall);"));
 			Assert.That(scan, Does.Contain("for (var i = scan.Cursor; i < end; i++)"), "the legality tests run from the cursor, never over the whole list");
-			Assert.That(scan, Does.Not.Contain("FindTilesInAnnulus"), "the candidate list is built once per pass, outside the per-call loop");
-			Assert.That(scan, Does.Contain("fartherScans[producer.ActorID] = (scan.Cells, end);"));
+			Assert.That(scan, Does.Not.Contain("FindTilesInAnnulus"), "the ring is listed once per pass");
+			Assert.That(scan, Does.Not.Contain(".Sort("), "no sort in a test step");
+			Assert.That(scan, Does.Not.Contain("fartherScans.Clear()"), "a full table drops one stale pass, never the passes of live yards");
+			Assert.That(scan, Does.Contain("scan.Cursor = end;"));
+			Assert.That(prepare, Does.Contain("var end = Math.Min(scan.Ring.Count, scan.Prepared + FartherPrepCellsPerCall);"));
+			Assert.That(prepare, Does.Contain("if (end < scan.Ring.Count)\n\t\t\t\treturn;"), "the one sort runs only after the last cell is scored");
+
+			// S5 fix round: a farther site needs a route from its dock to the yard's own field.
+			Assert.That(provider, Does.Contain("bool RefineryHandoffSiteReachesField(uint producerId, CPos dock) => true;"));
+			Assert.That(scan, Does.Contain("if (law != null && !law.RefineryHandoffSiteReachesField(yardId, dock))\n\t\t\t\t\t\tcontinue;"));
+			var txnSource = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
+			Assert.That(txnSource, Does.Contain("if (DomainReaches(spec.Locomotor, dock, cells[i], false))"), "the cheap domain query, no path search");
+			Assert.That(txnSource, Does.Contain("var limit = Math.Min(cells.Count, FartherRouteFieldCells);"), "bounded");
 			Assert.That(tier, Does.Contain("return (null, null, 0);"), "the item stays held");
 		}
 
@@ -318,7 +413,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ANewExpansionYardIsADefenceObjectiveWithoutARefineryOrASeenThreat()
 		{
 			var txn = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
-			Assert.That(txn, Does.Contain("objectives.Add(new ExpansionRefineryDefence.Refinery(r.YardId, r.YardCell, r.YardCell, true));"));
+			Assert.That(txn, Does.Contain("objectives.Add(new ExpansionRefineryDefence.Refinery(r.YardId, r.YardCell, r.YardCell, true, true));"), "persistent");
+			Assert.That(txn, Does.Not.Contain("RefineryTxnKeepTicks"), "no window: the objective lives as long as the yard");
 
 			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			Assert.That(planner, Does.Contain("txnDefenceYardCells = RefineryTxnDefenceObjectives(expansionRefineries);\n\t\t\t\tUpdateExpansionRefineryDefence(expansionRefineries, defence, objectiveDefences);"));
@@ -332,6 +428,21 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(defence.Select(objectives, 1000, 3000, 6, 100, none, _ => 0), Is.Null, "the old rule: no seen threat, no defence");
 			Assert.That(defence.Select(objectives, 1000, 3000, 6, 100, none, _ => 1), Is.EqualTo((500u, yard)), "the floor threat of a new yard asks for one");
 			Assert.That(defence.Select(objectives, 1000, 3000, 6, 100, new[] { (new CPos(61, 61), 100) }, _ => 1), Is.Null, "a covered yard asks for nothing");
+
+			// S5 fix round: the yard objective stays while its cover is short. No window, no failure cap; the back-off and the cover test still hold.
+			var persistent = new ExpansionRefineryDefence();
+			var yardObjective = new[] { new ExpansionRefineryDefence.Refinery(500, yard, yard, true, true) };
+			var refineryObjective = new[] { new ExpansionRefineryDefence.Refinery(500, yard, yard, true) };
+			var windowed = new ExpansionRefineryDefence();
+			Assert.That(windowed.Select(refineryObjective, 1000, 3000, 6, 100, none, _ => 1), Is.Not.Null);
+			Assert.That(windowed.Select(refineryObjective, 4000, 3000, 6, 100, none, _ => 1), Is.Null, "the old rule for a refinery: the window ends");
+			Assert.That(persistent.Select(yardObjective, 1000, 3000, 6, 100, none, _ => 1), Is.EqualTo((500u, yard)));
+			Assert.That(persistent.Select(yardObjective, 90000, 3000, 6, 100, none, _ => 1), Is.EqualTo((500u, yard)), "long after the window, still uncovered: still asked");
+			for (var i = 0; i < 5; i++)
+				persistent.Failed(500, 90000, 200);
+			Assert.That(persistent.Select(yardObjective, 90100, 3000, 6, 100, none, _ => 1), Is.Null, "a failure backs off");
+			Assert.That(persistent.Select(yardObjective, 90200, 3000, 6, 100, none, _ => 1), Is.EqualTo((500u, yard)), "but never ends the objective");
+			Assert.That(persistent.Select(yardObjective, 90200, 3000, 6, 100, new[] { (new CPos(61, 61), 100) }, _ => 1), Is.Null, "cover ends the ask");
 		}
 	}
 }

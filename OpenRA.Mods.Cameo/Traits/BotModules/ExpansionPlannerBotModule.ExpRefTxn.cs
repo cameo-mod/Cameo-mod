@@ -59,7 +59,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// one cell offset away, so the pairing is a fact and not a distance guess. Only an MCV this planner sent somewhere (a lease or a team site) opens a record.
 		void TxnActorAdded(Actor a)
 		{
-			if (a.Owner != player || constructionYardTypes == null || !constructionYardTypes.Contains(a.Info.Name) || !ExpRefTxnOn)
+			if (a.Owner != player)
+				return;
+
+			// The receipt (S5 fix round): an own refinery created exactly at a site this planner's yard ordered. Only this makes a record "placed".
+			if (refineryTxn.Count > 0 && a.Info.HasTraitInfo<RefineryInfo>() && ExpRefTxnOn)
+			{
+				var placed = refineryTxn.NoteReceipt(a.Location, world.WorldTick);
+				if (placed != null)
+				{
+					// A farther site may serve no anchor, so nothing else would end its handoff; a flush site ends it through the served field.
+					if (placed.Farther)
+						yardRefineryHandoff.Retire(placed.YardId);
+
+					RecordTxn("exp_ref_placed", placed, world.WorldTick);
+				}
+
+				return;
+			}
+
+			if (constructionYardTypes == null || !constructionYardTypes.Contains(a.Info.Name) || !ExpRefTxnOn)
 				return;
 
 			var found = 0;
@@ -120,50 +139,45 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var now = world.WorldTick;
-			if (txnNewYards.Count > 0 && fields != null)
+
+			// An exact transform pairing takes its yard and MCV out of the distance matcher's lists (once, with or without a field model).
+			foreach (var yardId in txnNewYards)
+				if (refineryTxn.Get(yardId) is { } fresh)
+					yardRefineryHandoff.Consume(yardId, fresh.McvId);
+
+			txnNewYards.Clear();
+
+			// The binding (S5 fix round): a record with no field yet, or whose field another yard holds, tries again every ExpRefTxnBindRetryTicks. Nothing is
+			// final before the handoff really holds the field for this yard. Bounded: unbound records of live yards only, one field resolve per try.
+			if (fields != null)
 			{
-				var views = fields.Select(f => (f.Center, (IReadOnlyCollection<CPos>)f.CellSet)).ToArray();
-				foreach (var yardId in txnNewYards)
+				(CPos Center, IReadOnlyCollection<CPos> Cells)[] views = null;
+				foreach (var r in refineryTxn.Records.Where(r => !r.Bound && r.PlacedTick < 0).ToArray())
 				{
-					var r = refineryTxn.Get(yardId);
-					if (r == null || r.FieldResolved)
+					if (!refineryTxn.BindRetryDue(r.YardId, now, Info.ExpRefTxnBindRetryTicks))
 						continue;
 
+					views ??= fields.Select(f => (f.Center, (IReadOnlyCollection<CPos>)f.CellSet)).ToArray();
 					var field = ExpansionRefineryTxn.ResolveField(r.Site, views, Info.ClaimRadiusCells);
-					refineryTxn.ResolveField(yardId, field);
-					yardRefineryHandoff.Consume(yardId, r.McvId);
+					refineryTxn.ResolveField(r.YardId, field);
 					if (field < 0)
 						continue;
 
-					yardRefineryHandoff.Bind(yardId, field);
-					if (yardRefineryHandoff.FieldFor(yardId) != field)
-						refineryTxn.NoteBlocker(yardId, "field_reserved_for_other_yard", now);
+					yardRefineryHandoff.Bind(r.YardId, field);
+					refineryTxn.NoteBound(r.YardId, yardRefineryHandoff.FieldFor(r.YardId) == field, now);
 				}
-
-				txnNewYards.Clear();
 			}
 
-			// A farther order is settled here (review delta N3): the refinery stands = the handoff ends; the window ended with none = the yard asks again.
-			var serve = Info.AnchorServeRadiusCells > 0 ? Info.AnchorServeRadiusCells : Info.ClaimRadiusCells;
-			foreach (var r in refineryTxn.Records.Where(r => r.FartherSite.HasValue).ToArray())
-			{
-				var site = r.FartherSite.Value;
-				var stands = lastRefineryCells != null && lastRefineryCells.Any(c => (c - site).LengthSquared <= serve * serve);
-				var outcome = refineryTxn.SettleFarther(r.YardId, now, stands);
-				if (outcome == ExpansionRefineryTxn.FartherOutcome.Landed)
-					yardRefineryHandoff.Retire(r.YardId);
-				else if (outcome == ExpansionRefineryTxn.FartherOutcome.Lost)
-					RecordTxn("exp_ref_farther_lost", r, now);
-			}
+			// An order with no receipt inside its window is lost: the yard asks again (review delta N3). A landed order was settled by the receipt itself.
+			foreach (var r in refineryTxn.Records.Where(r => r.OrderedSite.HasValue).ToArray())
+				if (refineryTxn.SettleOrder(r.YardId, now) == ExpansionRefineryTxn.OrderOutcome.Lost)
+					RecordTxn("exp_ref_order_lost", r, now);
 
 			foreach (var miss in refineryTxn.TakeMisses(now, Info.ExpRefTxnDeadlineTicks))
 				RecordTxn("exp_ref_deadline_miss", miss, now);
 
-			refineryTxn.Prune(liveYardIds, now, RefineryTxnKeepTicks);
+			refineryTxn.Prune(liveYardIds);
 		}
-
-		// The window a placed record is kept for, and the window a new yard stays a defence objective.
-		int RefineryTxnKeepTicks => Math.Max(Info.ExpRefTxnDeadlineTicks, Info.CrawlNoAdvanceParkTicks);
 
 		// A yard the distance matcher paired gets the same record (its deploy tick is the tick it was first seen, at most one replan late).
 		void RefineryTxnAdoptMatch(ExpansionYardRefineryHandoff.Match match, IReadOnlyList<ExpansionYardRefineryHandoff.Yard> yards, int field)
@@ -178,25 +192,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			refineryTxn.Open(match.YardId, match.McvId, cell, match.FieldCenter, false, world.WorldTick);
 			refineryTxn.ResolveField(match.YardId, field);
+			if (field >= 0)
+				refineryTxn.NoteBound(match.YardId, yardRefineryHandoff.FieldFor(match.YardId) == field, world.WorldTick);
 			RecordTxn("exp_ref_deploy", refineryTxn.Get(match.YardId), world.WorldTick);
 		}
 
-		// exp_yard_defence: a new expansion yard is a defence objective from its deploy, for the same window an expansion refinery is. It needs no finished refinery,
-		// and it counts as threatened at the floor value (a forward outpost is defended before the first enemy is seen; the cover test still decides whether one is owed).
+		// exp_yard_defence: an expansion yard is a defence objective from its deploy. It needs no finished refinery, and it counts as threatened at the floor value
+		// (a forward outpost is defended before the first enemy is seen). The objective is PERSISTENT (S5 fix round): it has no window and no failure cap, so it
+		// stays for as long as the yard lives and asks again whenever its cover is short (the cover test alone decides whether a defence is owed).
 		HashSet<CPos> RefineryTxnDefenceObjectives(List<ExpansionRefineryDefence.Refinery> objectives)
 		{
 			if (!ExpYardDefenceOn || objectives == null || refineryTxn.Count == 0)
 				return null;
 
 			HashSet<CPos> cells = null;
-			var now = world.WorldTick;
 			foreach (var r in refineryTxn.Records)
 			{
-				// Only inside the window: an unplaced record now lives as long as its yard, and an old yard is not a new outpost.
-				if (r.YardCell == default || (long)now - r.DeployTick > RefineryTxnKeepTicks)
+				if (r.YardCell == default)
 					continue;
 
-				objectives.Add(new ExpansionRefineryDefence.Refinery(r.YardId, r.YardCell, r.YardCell, true));
+				objectives.Add(new ExpansionRefineryDefence.Refinery(r.YardId, r.YardCell, r.YardCell, true, true));
 				(cells ??= new HashSet<CPos>()).Add(r.YardCell);
 			}
 
@@ -208,20 +223,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!ExpRefTxnOn || !LawActive || yardRefineryHandoff.FieldFor(producerId) is not int field)
 				return false;
 
-			return !refineryTxn.FartherPending(producerId) && !ResourceFieldServedOrPending(field);
+			return !refineryTxn.OrderPending(producerId) && !ResourceFieldServedOrPending(field);
 		}
 
 		void IBotExpansionTargetProvider.RefineryHandoffBlocked(uint producerId, string blocker)
 		{
-			if (ExpRefTxnOn)
-				refineryTxn.NoteBlocker(producerId, blocker, world.WorldTick);
+			if (!ExpRefTxnOn)
+				return;
+
+			refineryTxn.NoteBlocker(producerId, blocker, world.WorldTick);
+
+			// A whole farther pass with no site: the next pass waits (a never-served yard must not scan every few ticks for the rest of the game).
+			if (blocker == ExpansionRefineryTxn.BlockerNoFartherSite)
+				refineryTxn.FartherBackOff(producerId, world.WorldTick + Math.Max(1, Info.ExpRefTxnFartherRetryTicks));
 		}
 
 		// The cells of this yard's field, when a farther same-field scan is owed now; null = not now (served, pending, the near sites not tried often enough, or paced).
 		IReadOnlyCollection<CPos> IBotExpansionTargetProvider.RefineryHandoffFartherCells(uint producerId, bool nearTried)
 		{
 			if (!ExpRefTxnOn || !LawActive || fields == null || yardRefineryHandoff.FieldFor(producerId) is not int field
-				|| field < 0 || field >= fields.Count || refineryTxn.FartherPending(producerId) || ResourceFieldServedOrPending(field))
+				|| field < 0 || field >= fields.Count || refineryTxn.OrderPending(producerId) || ResourceFieldServedOrPending(field))
 				return null;
 
 			if (nearTried && yardRefineryHandoff.FailureCount(producerId) < Math.Max(1, Info.ExpRefTxnNearAttempts))
@@ -232,25 +253,49 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		int IBotExpansionTargetProvider.RefineryHandoffFartherRadius => Info.ExpRefTxnFartherRadiusCells;
 
+		// The farther site's dock must reach the yard's own field (S5 fix round): the cheap domain query only, for any harvester locomotor, against a bounded
+		// number of field cells. No path search. No path finder, no harvester profile or no bound field = not reachable (the site is skipped, never guessed).
+		const int FartherRouteFieldCells = 64;
+
+		bool IBotExpansionTargetProvider.RefineryHandoffSiteReachesField(uint producerId, CPos dock)
+		{
+			if (!ExpRefTxnOn || fields == null || pathFinder == null || yardRefineryHandoff.FieldFor(producerId) is not int field
+				|| field < 0 || field >= fields.Count)
+				return false;
+
+			var cells = fields[field].Cells;
+			var limit = Math.Min(cells.Count, FartherRouteFieldCells);
+			foreach (var spec in HarvesterSpecs())
+				for (var i = 0; i < limit; i++)
+					if (DomainReaches(spec.Locomotor, dock, cells[i], false))
+						return true;
+
+			return false;
+		}
+
+		// A flush site was ordered for this yard (the claim ladder committed it). The order is noted; the refinery is "placed" only at its receipt.
+		void IBotExpansionTargetProvider.RefineryHandoffOrdered(uint producerId, CPos site) => RefineryTxnOrdered(producerId, site, false);
+
 		// A farther site was ordered: the site-only commit covers whatever anchors its serve radius reaches. The handoff is NOT ended here (an order can be rejected):
-		// the yard asks for nothing more while the order is pending, and the census settles it (the refinery stands = the handoff ends; the window ends with none =
-		// the yard asks again). A yard with no record (it cannot happen through FartherCells, which needs one) keeps its handoff and the normal retry.
+		// the yard asks for nothing more while the order is out; the receipt ends the handoff, and a window that ends with no receipt makes the yard ask again.
 		void IBotExpansionTargetProvider.RefineryHandoffFartherCommitted(uint producerId, CPos site)
 		{
 			((IBotExpansionTargetProvider)this).RefinerySiteCommitted(site);
 			yardRefineryHandoff.PlacementCommitted(producerId);
-			var now = world.WorldTick;
-			if (refineryTxn.NoteFartherOrdered(producerId, site, now, now + Math.Max(1, Info.AnchorClaimPendingTicks)))
-				RecordTxn("exp_ref_placed", refineryTxn.Get(producerId), now);
+			RefineryTxnOrdered(producerId, site, true);
 		}
 
-		void RefineryTxnPlaced(uint producerId, bool farther)
+		void RefineryTxnOrdered(uint producerId, CPos site, bool farther)
 		{
-			if (refineryTxn.NotePlaced(producerId, world.WorldTick, farther))
-				RecordTxn("exp_ref_placed", refineryTxn.Get(producerId), world.WorldTick);
+			if (!ExpRefTxnOn)
+				return;
+
+			var now = world.WorldTick;
+			if (refineryTxn.NoteOrdered(producerId, site, now, now + Math.Max(1, Info.AnchorClaimPendingTicks), farther))
+				RecordTxn("exp_ref_ordered", refineryTxn.Get(producerId), now);
 		}
 
-		// Observation only (BOT-DECISION-LOG): one row per deploy, placement and missed deadline.
+		// Observation only (BOT-DECISION-LOG): one row per deploy, order, lost order, placement (the receipt) and missed deadline.
 		void RecordTxn(string decision, ExpansionRefineryTxn.Record r, int tick)
 		{
 			if (r == null || decisionHub?.Decisions.Enabled != true)
@@ -267,6 +312,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("cy", r.YardCell.Y)
 				.Int("deploy_tick", r.DeployTick)
 				.Int("deadline_ticks", Info.ExpRefTxnDeadlineTicks)
+				.Int("ordered_tick", r.OrderedTick)
 				.Int("placed_tick", r.PlacedTick)
 				.Int("age", tick - r.DeployTick)
 				.Bool("farther", r.Farther)

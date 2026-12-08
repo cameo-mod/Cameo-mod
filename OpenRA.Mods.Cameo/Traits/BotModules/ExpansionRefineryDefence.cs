@@ -18,7 +18,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// own actors and the bot's observed-threat provider; it never queries enemies.
 	internal sealed class ExpansionRefineryDefence
 	{
-		internal readonly record struct Refinery(uint Id, CPos Cell, CPos Approach, bool Operational);
+		// Persistent (EXP-REF-TXN-01 S5 fix round, an expansion yard): no lifetime window and no failure cap; the retry back-off and the cover test still apply.
+		internal readonly record struct Refinery(uint Id, CPos Cell, CPos Approach, bool Operational, bool Persistent = false);
 		sealed class Episode { public int Started = -1; public int Failures; public int RetryAt; }
 		readonly Dictionary<uint, Episode> episodes = new();
 		int cursor;
@@ -60,8 +61,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var index = (start + i) % ordered.Length;
 				var r = ordered[index];
 				var e = episodes[r.Id];
-				if (!r.Operational || e.Started < 0 || now < e.Started || now - e.Started >= lifetime
-					|| e.Failures >= MaxFailuresPerRefinery || now < e.RetryAt)
+				if (!r.Operational || e.Started < 0 || now < e.Started || now < e.RetryAt)
+					continue;
+
+				if (!r.Persistent && (now - e.Started >= lifetime || e.Failures >= MaxFailuresPerRefinery))
 					continue;
 
 				if (Math.Max(observedThreat(r.Cell), observedThreat(r.Approach)) <= 0)

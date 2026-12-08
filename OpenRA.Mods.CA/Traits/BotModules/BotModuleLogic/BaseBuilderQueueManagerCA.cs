@@ -2926,6 +2926,17 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The refinery the economy rung wants (also the expansion refinery of a new yard under the refinery law: HasAdequateRefineryCount is false while an
 		// anchor is claimable), or null. Shared by the economy rung and SUSTAINED-CASH-01 so both pick the same item.
+		// EXP-REF-TXN-01 (S5 fix round): an ECON-A demand that holds a refinery item belongs to the yard its MCV became. The old producer's item and the new yard's
+		// want are ONE refinery: the demand's MCV (before the sweep saw the deploy: the actor that replaced it) or its deployed yard is this yard.
+		bool YardHasPrebuiltRefinery(Actor yard)
+		{
+			foreach (var d in baseBuilder.ExpansionDemands.Values)
+				if (d.RefineryItem != null && (d.DeployedYard == yard || d.Mcv == yard || d.Mcv?.ReplacedByActor == yard))
+					return true;
+
+			return false;
+		}
+
 		ActorInfo ChooseWantedRefinery(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, ActorInfo power)
 		{
 			// CONSOLIDATE-03 P3: the chain below is the one refinery-want verdict (RefineryWant / RefineryGate); every exit records the gate that held through RefineryHeld.
@@ -2937,7 +2948,8 @@ namespace OpenRA.Mods.CA.Traits
 			var txnLaw = baseBuilder.RefineryLawProvider();
 			var txnYard = queue?.Actor;
 			var handoffWanted = txnLaw != null && txnYard != null && txnLaw.RefineryHandoffWanted(txnYard.ActorID)
-				&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)); // one refinery per yard: none while its own is in production or waiting to be placed
+				&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)) // one refinery per yard: none while its own is in production or waiting to be placed
+				&& !YardHasPrebuiltRefinery(txnYard); // nor while an expansion demand already paid for this yard's refinery at another producer (S5 fix round)
 			refineryHeldYard = handoffWanted ? txnYard.ActorID : null; // RefineryHeld reports the gate to the planner for this yard
 			if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))
 				return RefineryHeld(RefineryWant.ToGate(adequacy));
@@ -3701,16 +3713,32 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// EXP-REF-TXN-01: the legal refinery cell around the yard that is nearest the yard's field (then nearest the yard, then X, Y). The same legality as the
-		// flush scan above (placeable, inside the build area, friendly spacing not refused, one dock reachable); only the gap rule is dropped. With no field cell
-		// near the yard the order is nearest the yard. Bounded per call (R_EXP_REF_TXN_01 F1): the ordered candidates are built once per pass (the field distance
-		// is taken over at most FartherFieldSample field cells), at most FartherCellsPerCall of them are tested per call from a cursor, and `wrapped` is true only
-		// when a whole pass found no legal cell.
+		// flush scan above (placeable, inside the build area, friendly spacing not refused, one dock reachable) plus a route from that dock to the yard's own
+		// field (S5 fix round); only the gap rule is dropped. With no field cell near the yard the order is nearest the yard.
+		// Every call is bounded (R_EXP_REF_TXN_01 F1, S5 fix round): a pass is resumable and does ONE step per call. Step 1 lists the ring and the field sample.
+		// Step 2 scores at most FartherPrepCellsPerCall ring cells per call (each against at most FartherFieldSample field cells) and sorts once at its end.
+		// Step 3 tests at most FartherCellsPerCall candidates per call from a cursor. `wrapped` is true only when a whole pass found no legal cell.
 		const int FartherCellsPerCall = 48;
+		const int FartherPrepCellsPerCall = 128;
 		const int FartherFieldSample = 64;
-		readonly Dictionary<uint, (List<CPos> Cells, int Cursor)> fartherScans = new();
+		const int FartherScanCap = 16;
 
-		CPos? HandoffFartherPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer, IReadOnlyCollection<CPos> fieldCells, int radius,
-			out bool wrapped)
+		sealed class FartherScan
+		{
+			public List<CPos> Ring;
+			public List<CPos> Near;
+			public List<(long Field, int Yard, CPos Cell)> Scored;
+			public int Prepared;
+			public List<CPos> Cells;
+			public int Cursor;
+			public int Tick;
+		}
+
+		// One pass per (yard, refinery type): a pass of another type or of another yard never shares a cursor.
+		readonly Dictionary<(uint Yard, string Type), FartherScan> fartherScans = new();
+
+		CPos? HandoffFartherPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer, uint yardId, CPos yardCell,
+			IReadOnlyCollection<CPos> fieldCells, int radius, out bool wrapped)
 		{
 			wrapped = false;
 			if (radius <= 0 || !world.Map.Rules.Actors.TryGetValue(actorType, out var actorInfo))
@@ -3720,16 +3748,26 @@ namespace OpenRA.Mods.CA.Traits
 			if (bi == null)
 				return null;
 
-			if (!fartherScans.TryGetValue(producer.ActorID, out var scan))
+			var key = (yardId, actorType);
+			if (!fartherScans.TryGetValue(key, out var scan))
 			{
-				if (fartherScans.Count >= 16)
-					fartherScans.Clear(); // yards that died mid-pass
+				// Full: only the pass that was touched longest ago goes (a yard that died mid-pass); the passes of live yards keep their cursors.
+				if (fartherScans.Count >= FartherScanCap)
+					fartherScans.Remove(fartherScans.OrderBy(kv => kv.Value.Tick).ThenBy(kv => kv.Key.Yard).ThenBy(kv => kv.Key.Type, StringComparer.Ordinal).First().Key);
 
-				scan = (FartherCandidates(producer.Location, fieldCells, radius), 0);
+				fartherScans[key] = FartherBegin(yardCell, fieldCells, radius);
+				return null;
 			}
 
-			var spacingLaw = baseBuilder.RefineryLawProvider();
-			var spacing = spacingLaw != null && spacingLaw.RefinerySpacingActive;
+			scan.Tick = world.WorldTick;
+			if (scan.Cells == null)
+			{
+				FartherPrepare(scan, yardCell);
+				return null;
+			}
+
+			var law = baseBuilder.RefineryLawProvider();
+			var spacing = law != null && law.RefinerySpacingActive;
 			var dockOffsets = actorInfo.TraitInfos<DockHostInfo>().Select(d => d.DockOffset).DefaultIfEmpty(WVec.Zero).ToList();
 			var valuable = baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes;
 			var end = Math.Min(scan.Cells.Count, scan.Cursor + FartherCellsPerCall);
@@ -3742,31 +3780,38 @@ namespace OpenRA.Mods.CA.Traits
 				if (distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell))
 					continue;
 
-				if (spacing && spacingLaw.RefinerySiteSpacingTier(cell) == RefineryDemand.SpacingRefused)
+				if (spacing && law.RefinerySiteSpacingTier(cell) == RefineryDemand.SpacingRefused)
 					continue;
 
 				foreach (var off in dockOffsets)
-					if (BaseBuilderQueueEvalCA.CheckDockAccess(world, resourceLayer, actorInfo, bi, cell, off, valuable) == BaseBuilderQueueEvalCA.DockAccess.Clear)
-					{
-						fartherScans.Remove(producer.ActorID);
-						return cell;
-					}
+				{
+					if (BaseBuilderQueueEvalCA.CheckDockAccess(world, resourceLayer, actorInfo, bi, cell, off, valuable) != BaseBuilderQueueEvalCA.DockAccess.Clear)
+						continue;
+
+					// The same dock cell CheckDockAccess judged: a clear dock that cannot reach the yard's own field serves nothing.
+					var dock = world.Map.CellContaining(world.Map.CenterOfCell(cell) + bi.CenterOffset(world) + off);
+					if (law != null && !law.RefineryHandoffSiteReachesField(yardId, dock))
+						continue;
+
+					fartherScans.Remove(key);
+					return cell;
+				}
 			}
 
 			if (end >= scan.Cells.Count)
 			{
-				fartherScans.Remove(producer.ActorID);
+				fartherScans.Remove(key);
 				wrapped = true;
 			}
 			else
-				fartherScans[producer.ActorID] = (scan.Cells, end);
+				scan.Cursor = end;
 
 			return null;
 		}
 
-		List<CPos> FartherCandidates(CPos yard, IReadOnlyCollection<CPos> fieldCells, int radius)
+		// Step 1: the ring cells and the field cells nearest the yard that stand for the field (a bounded sample; ties by X, Y). No scoring yet.
+		FartherScan FartherBegin(CPos yard, IReadOnlyCollection<CPos> fieldCells, int radius)
 		{
-			// The field cells nearest the yard stand for the field (a bounded sample; ties by X, Y).
 			var reach = (long)(radius + 12) * (radius + 12);
 			var near = new List<CPos>();
 			if (fieldCells != null)
@@ -3788,21 +3833,38 @@ namespace OpenRA.Mods.CA.Traits
 				near.RemoveRange(FartherFieldSample, near.Count - FartherFieldSample);
 			}
 
-			var candidates = new List<(long Field, int Yard, CPos Cell)>();
-			foreach (var cell in world.Map.FindTilesInAnnulus(yard, 0, radius))
+			return new FartherScan
 			{
+				Ring = world.Map.FindTilesInAnnulus(yard, 0, radius).ToList(),
+				Near = near,
+				Scored = new List<(long Field, int Yard, CPos Cell)>(),
+				Tick = world.WorldTick,
+			};
+		}
+
+		// Step 2: at most FartherPrepCellsPerCall ring cells are scored per call; the one sort runs in the call that scores the last cell.
+		static void FartherPrepare(FartherScan scan, CPos yard)
+		{
+			var end = Math.Min(scan.Ring.Count, scan.Prepared + FartherPrepCellsPerCall);
+			for (var i = scan.Prepared; i < end; i++)
+			{
+				var cell = scan.Ring[i];
 				var field = 0L;
-				if (near.Count > 0)
+				if (scan.Near.Count > 0)
 				{
 					field = long.MaxValue;
-					foreach (var c in near)
+					foreach (var c in scan.Near)
 						field = Math.Min(field, (c - cell).LengthSquared);
 				}
 
-				candidates.Add((field, (cell - yard).LengthSquared, cell));
+				scan.Scored.Add((field, (cell - yard).LengthSquared, cell));
 			}
 
-			candidates.Sort((a, b) =>
+			scan.Prepared = end;
+			if (end < scan.Ring.Count)
+				return;
+
+			scan.Scored.Sort((a, b) =>
 			{
 				var byField = a.Field.CompareTo(b.Field);
 				if (byField != 0)
@@ -3816,7 +3878,10 @@ namespace OpenRA.Mods.CA.Traits
 				return byX != 0 ? byX : a.Cell.Y.CompareTo(b.Cell.Y);
 			});
 
-			return candidates.Select(c => c.Cell).ToList();
+			scan.Cells = scan.Scored.Select(c => c.Cell).ToList();
+			scan.Ring = null;
+			scan.Near = null;
+			scan.Scored = null;
 		}
 
 		// Find the buildable cell that is closest to pos and centered around center.
@@ -4512,10 +4577,15 @@ namespace OpenRA.Mods.CA.Traits
 					if (law != null)
 					{
 						var near = requestRef != null ? baseBuilder.RequestedRefineries[requestRef].ConyardLoc : (CPos?)null;
-						var handoffField = law.RefineryHandoffField(producer.ActorID);
+
+						// EXP-REF-TXN-01 (S5 fix round): a deployed demand's refinery was produced at the OLD producer but it is the NEW yard's refinery. Every
+						// handoff question below is asked for the yard, so both ids meet in one transaction. No demand = the producer itself, as before.
+						var handoffYard = demand != null && demand.Deployed && demand.DeployedYard != null ? demand.DeployedYard : producer;
+						var handoffId = handoffYard.ActorID;
+						var handoffField = law.RefineryHandoffField(handoffId);
 						var handoffBound = handoffField.HasValue;
 						if (handoffBound)
-							near ??= producer.Location;
+							near ??= handoffYard.Location;
 
 						// ECON-A-FIX (R6): a bound demand's refinery re-adopts the anchor it reserved at
 						// queue admission — held out of every other claim in between. A lost or stale
@@ -4524,7 +4594,7 @@ namespace OpenRA.Mods.CA.Traits
 						var claimsOffered = false;
 						if (demand?.ReservedClaim is { } reserved)
 						{
-							if (!law.RefineryClaimMatchesHandoff(producer.ActorID, reserved))
+							if (!law.RefineryClaimMatchesHandoff(handoffId, reserved))
 							{
 								law.ReleaseRefineryAnchors(demand);
 								demand.ReservedClaim = null;
@@ -4539,7 +4609,7 @@ namespace OpenRA.Mods.CA.Traits
 						// order until their cooldown ends.
 						for (var attempt = 0; attempt < baseBuilder.Info.RefineryClaimAttemptsPerSweep; attempt++)
 						{
-							claim ??= law.NextRefineryClaim(producer.ActorID, near);
+							claim ??= law.NextRefineryClaim(handoffId, near);
 							if (claim is not { } c)
 								break;
 
@@ -4554,7 +4624,8 @@ namespace OpenRA.Mods.CA.Traits
 							// for that owner instead of holding the set hostage until UntilTick.
 							if (BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, placed.Location, demand))
 							{
-								law.RefineryHandoffPlacementCommitted(producer.ActorID);
+								law.RefineryHandoffPlacementCommitted(handoffId);
+								law.RefineryHandoffOrdered(handoffId, placed.Location.Value);
 #if CAMEO_DEV_LOGGING
 								Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} at tick {world.WorldTick}");
 #endif
@@ -4564,7 +4635,7 @@ namespace OpenRA.Mods.CA.Traits
 								return (placed.Location, c.Anchor, placed.Variant);
 							}
 
-							law.RefineryHandoffPlacementFailed(producer.ActorID);
+							law.RefineryHandoffPlacementFailed(handoffId);
 
 							claim = null;
 						}
@@ -4577,16 +4648,16 @@ namespace OpenRA.Mods.CA.Traits
 							// EXP-REF-TXN-01 (row exp_ref_txn): the flush sites (gap 0, then gap 1) gave nothing. The next tier is a legal site farther from the SAME field,
 							// nearest the field first, then nearest the yard (USER 12-07: a refinery a few cells off beats no refinery). No site there either = an explicit,
 							// reported failure; the item stays held and the tiers are retried.
-							var fartherCells = law.RefineryHandoffFartherCells(producer.ActorID, claimsOffered);
+							var fartherCells = law.RefineryHandoffFartherCells(handoffId, claimsOffered);
 							if (fartherCells != null)
 							{
-								var farther = HandoffFartherPlacement(actorType, distanceToBaseIsImportant, producer, fartherCells, law.RefineryHandoffFartherRadius,
-									out var fartherWrapped);
+								var farther = HandoffFartherPlacement(actorType, distanceToBaseIsImportant, producer, handoffId, handoffYard.Location, fartherCells,
+									law.RefineryHandoffFartherRadius, out var fartherWrapped);
 								if (farther.HasValue)
 								{
-									law.RefineryHandoffFartherCommitted(producer.ActorID, farther.Value);
+									law.RefineryHandoffFartherCommitted(handoffId, farther.Value);
 #if CAMEO_DEV_LOGGING
-									Log.Write("debug", $"AI ({player.ClientIndex}): EXP-REF-TXN refinery {actorType} at farther same-field site {farther.Value} for yard {producer.ActorID} at tick {world.WorldTick}");
+									Log.Write("debug", $"AI ({player.ClientIndex}): EXP-REF-TXN refinery {actorType} at farther same-field site {farther.Value} for yard {handoffId} at tick {world.WorldTick}");
 #endif
 									refineryClaimed = true;
 									if (requestRef != null)
@@ -4595,12 +4666,12 @@ namespace OpenRA.Mods.CA.Traits
 								}
 
 								// Only a whole pass with no legal cell is the explicit failure; until then the pass is still running.
-								law.RefineryHandoffBlocked(producer.ActorID, fartherWrapped ? "no_site_in_yard_build_area" : "farther_scan_running");
+								law.RefineryHandoffBlocked(handoffId, fartherWrapped ? "no_site_in_yard_build_area" : "farther_scan_running");
 							}
 							else if (!claimsOffered)
-								law.RefineryHandoffBlocked(producer.ActorID, "no_claim_on_field");
+								law.RefineryHandoffBlocked(handoffId, "no_claim_on_field");
 							else
-								law.RefineryHandoffBlocked(producer.ActorID, "no_flush_site");
+								law.RefineryHandoffBlocked(handoffId, "no_flush_site");
 
 							refineryHoldReason = BaseBuilderQueueEvalCA.RefineryFallbackHoldReason(
 								claimsOffered ? RefineryFallbackOutcome.NoSite : RefineryFallbackOutcome.NoUniverse, claimsOffered);

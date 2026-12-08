@@ -131,7 +131,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(queue, Does.Contain("if (handoffBound)"));
 			Assert.That(queue, Does.Contain("law.ReleaseRefineryAnchors(demand);\n\t\t\t\t\t\t\t\tdemand.ReservedClaim = null;"),
 				"a reservation for another field cannot remain held while this yard is producer-bound");
-			Assert.That(queue, Does.Contain("law.NextRefineryClaim(producer.ActorID, near)"));
+			Assert.That(queue, Does.Contain("law.NextRefineryClaim(handoffId, near)"));
 			Assert.That(queue, Does.Contain("var fallback = law.PollRefineryFallbackSite"));
 			Assert.That(queue.IndexOf("if (handoffBound)", StringComparison.Ordinal), Is.LessThan(queue.IndexOf("var fallback = law.PollRefineryFallbackSite", StringComparison.Ordinal)),
 				"a bound first refinery must retry its own field rather than consume a general fallback site");

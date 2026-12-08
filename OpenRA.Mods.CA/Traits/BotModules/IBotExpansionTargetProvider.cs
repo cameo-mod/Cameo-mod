@@ -236,8 +236,14 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>EXP-REF-TXN-01: the radius around the yard the farther search scans.</summary>
 		int RefineryHandoffFartherRadius => 0;
 
-		/// <summary>EXP-REF-TXN-01: a farther same-field site was ordered for this yard; the handoff ends.</summary>
+		/// <summary>EXP-REF-TXN-01: a farther same-field site was ordered for this yard. The handoff ends only when the refinery actor is created there.</summary>
 		void RefineryHandoffFartherCommitted(uint producerId, CPos site) { }
+
+		/// <summary>EXP-REF-TXN-01: a flush site was ordered for this yard's refinery (after the claim commit). Observation of the order; the receipt is the actor.</summary>
+		void RefineryHandoffOrdered(uint producerId, CPos site) { }
+
+		/// <summary>EXP-REF-TXN-01: a harvester can get from this dock cell to the yard's own field (cheap domain query). False = the farther site is skipped.</summary>
+		bool RefineryHandoffSiteReachesField(uint producerId, CPos dock) => true;
 
 		/// <summary>
 		/// FE-1 (§12.24, DESIGN §19.1b): the provider enforces one refinery per anchor (resource spreader or spreaderless

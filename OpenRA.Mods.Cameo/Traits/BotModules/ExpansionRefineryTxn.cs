@@ -25,9 +25,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal const string BlockerNone = "none";
 		internal const string BlockerUnbound = "unbound_no_field";
 		internal const string BlockerNotAsked = "not_asked";
-		internal const string BlockerFartherLost = "farther_order_lost";
+		internal const string BlockerOrderLost = "order_lost";
+		internal const string BlockerFieldReserved = "field_reserved_for_other_yard";
+		internal const string BlockerNoFartherSite = "no_site_in_yard_build_area";
 
-		internal enum FartherOutcome { None, Pending, Landed, Lost }
+		internal enum OrderOutcome { None, Pending, Lost }
 
 		internal sealed class Record
 		{
@@ -37,16 +39,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public CPos Site;
 			public int Field = -1;
 			public bool FieldResolved;
+			public bool Bound;
+			public int BindRetryTick = int.MinValue;
 			public bool TeamClaim;
 			public int DeployTick;
+
+			// S5 fix round: an order is not a refinery. OrderedTick/OrderedSite = a placement order is out; PlacedTick = the tick the refinery ACTOR was created at that site.
+			public int OrderedTick = -1;
+			public CPos? OrderedSite;
+			public int OrderUntil;
 			public int PlacedTick = -1;
 			public bool Farther;
 			public bool MissReported;
 			public string Blocker = BlockerNotAsked;
 			public int BlockerTick = -1;
 			public int FartherScanTick = int.MinValue;
-			public CPos? FartherSite;
-			public int FartherUntil;
+			public int FartherNotBefore = int.MinValue;
 		}
 
 		readonly Dictionary<uint, Record> byYard = new();
@@ -132,15 +140,40 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return record;
 		}
 
+		/// <summary>The field of an unbound record can be resolved again (S5 fix round): the field model may differ at the next try.</summary>
 		internal void ResolveField(uint yardId, int field)
 		{
-			if (!byYard.TryGetValue(yardId, out var r) || r.FieldResolved)
+			if (!byYard.TryGetValue(yardId, out var r) || r.Bound)
 				return;
 
-			r.FieldResolved = true;
+			r.FieldResolved = field >= 0;
 			r.Field = field;
 			if (field < 0)
 				NoteBlocker(yardId, BlockerUnbound, r.DeployTick);
+		}
+
+		/// <summary>The handoff took (or refused) the binding. A refused binding is retried; it is not final.</summary>
+		internal void NoteBound(uint yardId, bool bound, int tick)
+		{
+			if (!byYard.TryGetValue(yardId, out var r) || r.Bound)
+				return;
+
+			r.Bound = bound;
+			if (!bound)
+				NoteBlocker(yardId, BlockerFieldReserved, tick);
+		}
+
+		/// <summary>An unbound, unplaced record tries its binding again, one try per <paramref name="interval"/> ticks (the first try is at once).</summary>
+		internal bool BindRetryDue(uint yardId, int now, int interval)
+		{
+			if (!byYard.TryGetValue(yardId, out var r) || r.Bound || r.PlacedTick >= 0)
+				return false;
+
+			if (r.BindRetryTick != int.MinValue && now >= r.BindRetryTick && (long)now - r.BindRetryTick < Math.Max(1, interval))
+				return false;
+
+			r.BindRetryTick = now;
+			return true;
 		}
 
 		/// <summary>The last gate that held this yard's refinery. A placed record keeps its last blocker.</summary>
@@ -153,66 +186,73 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			r.BlockerTick = tick;
 		}
 
-		/// <summary>The placement order of this yard's refinery was issued. True on the first report only.</summary>
-		internal bool NotePlaced(uint yardId, int tick, bool farther)
+		/// <summary>
+		/// A placement order for this yard's refinery was issued at <paramref name="site"/> (flush or farther). An order can still be rejected, so nothing is
+		/// "placed" here: the record waits for the receipt (<see cref="NoteReceipt"/>) or for the end of the window (<see cref="SettleOrder"/>). True when the
+		/// order was taken; false when there is no record, the refinery already stands, or another order is still out.
+		/// </summary>
+		internal bool NoteOrdered(uint yardId, CPos site, int tick, int untilTick, bool farther)
 		{
-			if (!byYard.TryGetValue(yardId, out var r) || r.PlacedTick >= 0)
+			if (!byYard.TryGetValue(yardId, out var r) || r.PlacedTick >= 0 || r.OrderedSite.HasValue)
 				return false;
 
-			r.PlacedTick = tick;
+			r.OrderedTick = tick;
+			r.OrderedSite = site;
+			r.OrderUntil = untilTick;
 			r.Farther = farther;
 			return true;
 		}
 
-		/// <summary>
-		/// A farther site was ORDERED (R_EXP_REF_TXN_01 delta N3): an order can still be rejected, so the handoff is not ended here. The record counts as placed
-		/// and the yard asks for nothing more while the order is pending; <see cref="SettleFarther"/> decides when the refinery stands or the window ends.
-		/// </summary>
-		internal bool NoteFartherOrdered(uint yardId, CPos site, int tick, int untilTick)
-		{
-			if (!NotePlaced(yardId, tick, true))
-				return false;
-
-			var r = byYard[yardId];
-			r.FartherSite = site;
-			r.FartherUntil = untilTick;
-			return true;
-		}
-
-		internal bool FartherPending(uint yardId) => byYard.TryGetValue(yardId, out var r) && r.FartherSite.HasValue;
+		internal bool OrderPending(uint yardId) => byYard.TryGetValue(yardId, out var r) && r.OrderedSite.HasValue;
 
 		/// <summary>
-		/// Landed = an own refinery stands at the ordered site: the placement stands. Lost = the window ended with none: the record is open again (not placed, blocker
-		/// farther_order_lost), so the yard's want and the deadline row come back. Pending = still inside the window.
+		/// The receipt: an own refinery actor was created with its top-left cell exactly at an ordered site (the engine creates the building at the order's cell).
+		/// Only this sets PlacedTick. A refinery anywhere else, however near, is not this yard's refinery and returns null.
 		/// </summary>
-		internal FartherOutcome SettleFarther(uint yardId, int now, bool refineryStandsAtSite)
+		internal Record NoteReceipt(CPos cell, int tick)
 		{
-			if (!byYard.TryGetValue(yardId, out var r) || !r.FartherSite.HasValue)
-				return FartherOutcome.None;
-
-			if (refineryStandsAtSite)
+			foreach (var r in Records)
 			{
-				r.FartherSite = null;
-				return FartherOutcome.Landed;
+				if (r.PlacedTick >= 0 || r.OrderedSite != cell)
+					continue;
+
+				r.PlacedTick = tick;
+				r.OrderedSite = null;
+				return r;
 			}
 
-			if (now < r.FartherUntil)
-				return FartherOutcome.Pending;
+			return null;
+		}
 
-			r.FartherSite = null;
-			r.PlacedTick = -1;
+		/// <summary>
+		/// Pending = the order is still inside its window. Lost = the window ended with no receipt: the record is open again (no order, blocker order_lost), so
+		/// the yard's want, the farther search and the deadline row come back. A landed order is never settled here: the receipt did that.
+		/// </summary>
+		internal OrderOutcome SettleOrder(uint yardId, int now)
+		{
+			if (!byYard.TryGetValue(yardId, out var r) || !r.OrderedSite.HasValue)
+				return OrderOutcome.None;
+
+			if (now < r.OrderUntil)
+				return OrderOutcome.Pending;
+
+			r.OrderedSite = null;
+			r.OrderedTick = -1;
 			r.Farther = false;
 			r.FartherScanTick = int.MinValue;
-			r.Blocker = BlockerFartherLost;
+			r.Blocker = BlockerOrderLost;
 			r.BlockerTick = now;
-			return FartherOutcome.Lost;
+			return OrderOutcome.Lost;
 		}
 
 		/// <summary>The deadline is inclusive: a placement at exactly deploy + deadline is in time; a miss is reported once, after it.</summary>
 		internal static bool Missed(int now, int deployTick, int placedTick, int deadlineTicks) =>
 			deadlineTicks > 0 && (placedTick >= 0 ? (long)placedTick - deployTick > deadlineTicks : (long)now - deployTick > deadlineTicks);
 
-		/// <summary>The records whose deadline passed with no placement and that were not reported yet; each is returned once.</summary>
+		/// <summary>
+		/// The records whose deadline passed with no refinery actor and that were not reported yet; each is returned once. An order that is out does not stop
+		/// the report (S5 fix round): the deadline is about the refinery, not the order.
+		/// </summary>
 		internal List<Record> TakeMisses(int now, int deadlineTicks)
 		{
 			var misses = new List<Record>();
@@ -228,10 +268,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return misses;
 		}
 
-		/// <summary>The farther same-field scan is paced: one scan per <paramref name="interval"/> ticks per yard.</summary>
+		/// <summary>The farther same-field scan is paced: one scan per <paramref name="interval"/> ticks per yard, none while an order is out or a back-off runs.</summary>
 		internal bool FartherScanDue(uint yardId, int now, int interval)
 		{
-			if (!byYard.TryGetValue(yardId, out var r) || r.PlacedTick >= 0)
+			if (!byYard.TryGetValue(yardId, out var r) || r.PlacedTick >= 0 || r.OrderedSite.HasValue)
+				return false;
+
+			if (r.FartherNotBefore != int.MinValue && now < r.FartherNotBefore)
 				return false;
 
 			if (r.FartherScanTick != int.MinValue && now >= r.FartherScanTick && (long)now - r.FartherScanTick < Math.Max(1, interval))
@@ -241,20 +284,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		/// <summary>
-		/// A record is dropped when its yard is gone, or when its refinery is placed (no farther order pending) and <paramref name="keepTicks"/> have passed since the
-		/// deploy. An UNPLACED record of a live yard is never dropped (R_EXP_REF_TXN_01 delta F2): it is what keeps the farther search and the want alive.
-		/// </summary>
-		internal void Prune(IReadOnlyCollection<uint> liveYardIds, int now, int keepTicks)
+		/// <summary>A whole farther pass found no site: the next pass starts only at <paramref name="notBefore"/> (a never-served yard does not scan every few ticks).</summary>
+		internal void FartherBackOff(uint yardId, int notBefore)
 		{
+			if (byYard.TryGetValue(yardId, out var r) && r.PlacedTick < 0)
+				r.FartherNotBefore = notBefore;
+		}
+
+		/// <summary>
+		/// A record lives exactly as long as its yard (bounded by the number of live expansion yards). It is what keeps the farther search and the want alive
+		/// while the yard has no refinery (R_EXP_REF_TXN_01 delta F2), and what keeps the yard a defence objective while its cover is short (S5 fix round).
+		/// </summary>
+		internal void Prune(IReadOnlyCollection<uint> liveYardIds)
+		{
+			if (liveYardIds == null)
+				return;
+
 			foreach (var id in byYard.Keys.ToArray())
-			{
-				var r = byYard[id];
-				var gone = liveYardIds != null && !liveYardIds.Contains(id);
-				var done = r.PlacedTick >= 0 && !r.FartherSite.HasValue;
-				if (gone || (done && (long)now - r.DeployTick > Math.Max(0, keepTicks)))
+				if (!liveYardIds.Contains(id))
 					byYard.Remove(id);
-			}
 		}
 	}
 }
