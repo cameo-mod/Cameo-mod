@@ -28,6 +28,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal const string BlockerOrderLost = "order_lost";
 		internal const string BlockerFieldReserved = "field_reserved_for_other_yard";
 		internal const string BlockerNoFartherSite = "no_site_in_yard_build_area";
+		internal const string BlockerPicked = "picked_in_queue";
+		internal const string BlockerNoPick = "no_pick";
+		internal const string BlockerGatePrefix = "gate_";
 
 		internal enum OrderOutcome { None, Pending, Lost }
 
@@ -55,6 +58,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int BlockerTick = -1;
 			public int FartherScanTick = int.MinValue;
 			public int FartherNotBefore = int.MinValue;
+
+			// The shared queue (review 1d474e8f F1): a yard whose want is held by a gate lets the next yard go first until SharedYieldUntil; PickedTick = the
+			// queue picked a refinery for THIS yard, so the item that comes out of the shared queue is placed for it and for no other.
+			public int SharedYieldUntil = int.MinValue;
+			public int PickedTick = -1;
 		}
 
 		readonly Dictionary<uint, Record> byYard = new();
@@ -196,6 +204,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!byYard.TryGetValue(yardId, out var r) || r.PlacedTick >= 0 || r.OrderedSite.HasValue)
 				return false;
 
+			r.PickedTick = -1;
 			r.OrderedTick = tick;
 			r.OrderedSite = site;
 			r.OrderUntil = untilTick;
@@ -286,11 +295,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>
 		/// The yard a SHARED building queue serves next (the queue of the player actor under the Single and Hybrid queue types: it is no yard's own queue, so no
-		/// yard id ever asks through it). The oldest deploy first (then the lower yard id) among the records with no refinery, no order out, no farther back-off
-		/// running, and for which <paramref name="wants"/> holds (bound, field unserved). A yard in back-off is skipped so that it cannot hold the shared queue.
+		/// yard id ever asks through it). Only records with no refinery, no order out, no farther back-off running, and for which <paramref name="wants"/> holds
+		/// (bound, field unserved) count. First the yard the queue already picked a refinery for (the oldest pick not older than
+		/// <paramref name="pickKeepTicks"/>): the item is placed for the yard it was picked for. Else the oldest deploy (then the lower yard id) among the yards
+		/// that are not yielding. A yard held by a gate yields (review 1d474e8f F1) and a yard in back-off is skipped, so neither can hold the shared queue
+		/// against a younger yard.
 		/// </summary>
-		internal Record NextForSharedQueue(int now, Func<Record, bool> wants)
+		internal Record NextForSharedQueue(int now, Func<Record, bool> wants, int pickKeepTicks = int.MaxValue)
 		{
+			Record picked = null;
 			Record best = null;
 			foreach (var r in Records)
 			{
@@ -298,18 +311,58 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					|| (r.FartherNotBefore != int.MinValue && now < r.FartherNotBefore) || wants == null || !wants(r))
 					continue;
 
+				if (r.PickedTick >= 0 && (long)now - r.PickedTick <= pickKeepTicks)
+				{
+					if (picked == null || r.PickedTick < picked.PickedTick)
+						picked = r;
+
+					continue;
+				}
+
+				if (r.SharedYieldUntil != int.MinValue && now < r.SharedYieldUntil)
+					continue;
+
 				if (best == null || r.DeployTick < best.DeployTick)
 					best = r;
 			}
 
-			return best;
+			return picked ?? best;
 		}
+
+		/// <summary>The queue picked a refinery for this yard. The first report stands until the order, a back-off, or its age ends it (a pick is reported every sweep).</summary>
+		internal void NotePicked(uint yardId, int tick, int pickKeepTicks = int.MaxValue)
+		{
+			if (!byYard.TryGetValue(yardId, out var r) || r.PlacedTick >= 0 || r.OrderedSite.HasValue)
+				return;
+
+			if (r.PickedTick < 0 || (long)tick - r.PickedTick > pickKeepTicks)
+				r.PickedTick = tick;
+
+			r.SharedYieldUntil = int.MinValue;
+		}
+
+		/// <summary>A gate held this yard's want: until <paramref name="until"/> the shared queue serves the next yard. A held yard has no pick.</summary>
+		internal void SharedYield(uint yardId, int until)
+		{
+			if (!byYard.TryGetValue(yardId, out var r) || r.PlacedTick >= 0)
+				return;
+
+			r.SharedYieldUntil = until;
+			r.PickedTick = -1;
+		}
+
+		/// <summary>True for the blockers that mean "this yard's want is held now" (every refinery gate, and no producible refinery).</summary>
+		internal static bool HeldBlocker(string blocker) =>
+			blocker != null && (blocker == BlockerNoPick || blocker.StartsWith(BlockerGatePrefix, StringComparison.Ordinal));
 
 		/// <summary>A whole farther pass found no site: the next pass starts only at <paramref name="notBefore"/> (a never-served yard does not scan every few ticks).</summary>
 		internal void FartherBackOff(uint yardId, int notBefore)
 		{
 			if (byYard.TryGetValue(yardId, out var r) && r.PlacedTick < 0)
+			{
 				r.FartherNotBefore = notBefore;
+				r.PickedTick = -1;
+			}
 		}
 
 		/// <summary>

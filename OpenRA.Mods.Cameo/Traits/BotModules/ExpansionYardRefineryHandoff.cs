@@ -153,6 +153,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool ReservedForOtherYard(int resourceFieldId, uint producerId) =>
 			fieldByYard.Any(kv => kv.Key != producerId && kv.Value == resourceFieldId);
 
+		/// <summary>
+		/// The reservation as a producer meets it. It keeps the field from the queues of OTHER YARDS only. A producer that is no yard is a shared queue (the player
+		/// actor under the Single and Hybrid queue types, the lobby default): it is the only queue there is, so a reservation against it would lock the field for
+		/// good (found 12-08; on master since the handoff was written).
+		/// </summary>
+		public bool ReservedAgainst(int resourceFieldId, uint producerId, bool producerIsYard) =>
+			producerIsYard && ReservedForOtherYard(resourceFieldId, producerId);
+
 		public void PlacementFailed(uint yardId, int tick)
 		{
 			if (!fieldByYard.ContainsKey(yardId))

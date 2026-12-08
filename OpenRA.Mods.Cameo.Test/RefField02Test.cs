@@ -136,7 +136,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// The handoff path (64d341a4c) may only ADD blocks: the two extra clauses are ORed, then the committed filter follows.
 			const string HandoffPath = "\t\t\t\ti => AnchorBlockedForClaims(i, tick)\n"
 				+ "\t\t\t\t\t|| handoffFieldId >= 0 && ResourceFieldIdForAnchor(i) != handoffFieldId\n"
-				+ "\t\t\t\t\t|| yardRefineryHandoff.ReservedForOtherYard(ResourceFieldIdForAnchor(i), producerId),\n"
+				+ "\t\t\t\t\t|| HandoffReservedAgainst(ResourceFieldIdForAnchor(i), producerId),\n"
 				+ "\t\t\t\ti => AnchorCommittedForClaims(i, tick),\n";
 			const string AnyPath = "i => AnchorBlockedForClaims(i, tick)";
 

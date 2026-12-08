@@ -337,7 +337,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
 			Assert.That(planner, Does.Contain("if (producer == null || (constructionYardTypes != null && constructionYardTypes.Contains(producer.Info.Name)))\n\t\t\t\treturn producerId;"),
 				"a construction yard is its own producer (Multi queues): its queue is never lent to another yard");
-			Assert.That(planner, Does.Contain("r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field));"));
+			Assert.That(planner, Does.Contain("r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field), Math.Max(1, Info.AnchorClaimPendingTicks));"));
 
 			var queue = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			Assert.That(queue, Does.Contain("var txnYardId = txnLaw != null && txnYard != null ? txnLaw.RefineryHandoffYard(txnYard.ActorID, out _) : 0;"), "the want is asked for the served yard");
@@ -345,6 +345,79 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(queue, Does.Contain("near ??= handoffCell;"));
 			Assert.That(Source("CA/Traits/BotModules/IBotExpansionTargetProvider.cs"), Does.Contain("uint RefineryHandoffYard(uint producerId, out CPos yardCell)\n\t\t{\n\t\t\tyardCell = default;\n\t\t\treturn producerId;\n\t\t}"),
 				"no provider or switch off = the producer itself");
+		}
+
+		[Test]
+		public void AHeldOlderYardYieldsTheSharedQueueAndAPickedRefineryGoesToTheYardItWasPickedFor()
+		{
+			// Review R_EXP_REF_TXN_01_1D474E8F_01 F1: yard A is the oldest and its want is held (unsafe field); yard B is safe. B must get the queue.
+			var txn = new ExpansionRefineryTxn();
+			txn.Open(1, 10, new CPos(5, 5), new CPos(9, 9), false, 100);
+			txn.Open(2, 11, new CPos(50, 5), new CPos(55, 9), false, 200);
+			Assert.That(txn.NextForSharedQueue(300, _ => true, 2000).YardId, Is.EqualTo(1u));
+
+			Assert.That(ExpansionRefineryTxn.HeldBlocker("gate_UnsafeField"), Is.True);
+			Assert.That(ExpansionRefineryTxn.HeldBlocker("gate_MaxRefineries"), Is.True);
+			Assert.That(ExpansionRefineryTxn.HeldBlocker(ExpansionRefineryTxn.BlockerNoPick), Is.True);
+			Assert.That(ExpansionRefineryTxn.HeldBlocker(ExpansionRefineryTxn.BlockerPicked), Is.False);
+			Assert.That(ExpansionRefineryTxn.HeldBlocker("power_first"), Is.False, "a power plant first is progress");
+			Assert.That(ExpansionRefineryTxn.HeldBlocker("no_flush_site"), Is.False, "a placement try is not a held want");
+			Assert.That(ExpansionRefineryTxn.HeldBlocker(null), Is.False);
+
+			txn.SharedYield(1, 375);
+			Assert.That(txn.NextForSharedQueue(300, _ => true, 2000).YardId, Is.EqualTo(2u), "the held older yard does not block the safe younger one");
+			Assert.That(txn.NextForSharedQueue(374, _ => true, 2000).YardId, Is.EqualTo(2u));
+			Assert.That(txn.NextForSharedQueue(375, _ => true, 2000).YardId, Is.EqualTo(1u), "after the window the older yard is asked again");
+
+			// The queue picked a refinery for B while A yielded. A's window ends before the item is ready: the item still goes to B.
+			txn.SharedYield(1, 375);
+			txn.NotePicked(2, 310, 2000);
+			txn.NotePicked(2, 320, 2000);
+			Assert.That(txn.Get(2).PickedTick, Is.EqualTo(310), "a pick is reported every sweep; the first report stands");
+			Assert.That(txn.NextForSharedQueue(900, _ => true, 2000).YardId, Is.EqualTo(2u), "the picked refinery is placed for the yard it was picked for");
+			Assert.That(txn.NextForSharedQueue(2311, _ => true, 2000).YardId, Is.EqualTo(1u), "a pick that never became an order ends with its age");
+
+			// The order ends the pick; a back-off ends it too; a held want has no pick.
+			txn.NoteOrdered(2, new CPos(52, 6), 900, 2900, false);
+			Assert.That(txn.Get(2).PickedTick, Is.EqualTo(-1));
+			txn.NotePicked(1, 950, 2000);
+			txn.FartherBackOff(1, 1200);
+			Assert.That(txn.Get(1).PickedTick, Is.EqualTo(-1));
+			txn.NotePicked(1, 1300, 2000);
+			txn.SharedYield(1, 1400);
+			Assert.That(txn.Get(1).PickedTick, Is.EqualTo(-1));
+			Assert.That(txn.NextForSharedQueue(1350, _ => true, 2000), Is.Null, "A yields, B has its order out");
+
+			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
+			Assert.That(planner, Does.Contain("if (blocker == ExpansionRefineryTxn.BlockerPicked)\n\t\t\t\trefineryTxn.NotePicked(producerId, world.WorldTick, Math.Max(1, Info.AnchorClaimPendingTicks));"));
+			Assert.That(planner, Does.Contain("else if (ExpansionRefineryTxn.HeldBlocker(blocker))\n\t\t\t\trefineryTxn.SharedYield(producerId, world.WorldTick + Math.Max(1, Info.ExpRefTxnSharedYieldTicks));"));
+			var queue = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			Assert.That(queue, Does.Contain("pick == refinery ? \"picked_in_queue\" : pick != null ? \"power_first\" : \"no_pick\""), "the words the planner reads");
+			Assert.That(Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryWant.cs"), Does.Contain("\"gate_\" + gate"));
+		}
+
+		[Test]
+		public void ABoundFieldIsNeverReservedAgainstASharedQueueWithTheRowOnOrOff()
+		{
+			// Orchestrator ruling 12-08: under the Single and Hybrid queue types the player queue is the only building queue. A field bound to a yard must not be
+			// locked away from it, whether exp_ref_txn is on or off (the lock was on master for lease-matched yards).
+			var handoff = new ExpansionYardRefineryHandoff();
+			handoff.Bind(30, 4);
+			Assert.That(handoff.ReservedForOtherYard(4, 31), Is.True);
+			Assert.That(handoff.ReservedAgainst(4, 31, true), Is.True, "another yard's own queue stays off the field");
+			Assert.That(handoff.ReservedAgainst(4, 30, true), Is.False, "the owning yard");
+			Assert.That(handoff.ReservedAgainst(4, 999, false), Is.False, "a shared queue (no yard) is never locked out");
+			Assert.That(handoff.ReservedAgainst(5, 999, false), Is.False);
+
+			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
+			var gate = planner.Substring(planner.IndexOf("bool HandoffReservedAgainst(int fieldId, uint producerId)", StringComparison.Ordinal));
+			gate = gate.Substring(0, gate.IndexOf("void IBotExpansionTargetProvider.RefineryHandoffPlacementFailed(", StringComparison.Ordinal));
+			Assert.That(gate, Does.Not.Contain("ExpRefTxnOn"), "not behind the row: the lock-out is a bug with the row off too");
+			Assert.That(gate, Does.Contain("var isYard = producer == null || constructionYardTypes == null || constructionYardTypes.Contains(producer.Info.Name);"),
+				"no producer or an unknown one stays reserved, as before");
+			Assert.That(planner, Does.Contain("&& !HandoffReservedAgainst(claimFieldId, producerId);"));
+			Assert.That(planner, Does.Contain("|| HandoffReservedAgainst(ResourceFieldIdForAnchor(i), producerId),"));
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(planner, "yardRefineryHandoff\\.ReservedForOtherYard\\(").Count, Is.EqualTo(1), "only inside the gate");
 		}
 
 		[Test]

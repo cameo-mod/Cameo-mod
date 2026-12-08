@@ -140,7 +140,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(planner, Does.Contain("yardRefineryHandoff.RemoveServedFields(ResourceFieldServed);"));
 			Assert.That(planner, Does.Contain("claimFieldId == fieldId.Value"));
 			Assert.That(planner, Does.Contain("handoffFieldId >= 0 && ResourceFieldIdForAnchor(i) != handoffFieldId"));
-			Assert.That(planner, Does.Contain("yardRefineryHandoff.ReservedForOtherYard(ResourceFieldIdForAnchor(i), producerId)"));
+			Assert.That(planner, Does.Contain("HandoffReservedAgainst(ResourceFieldIdForAnchor(i), producerId)"));
 
 			var search = Source("CA/Traits/BotModules/BotModuleLogic/RefinerySiteSearch.cs");
 			Assert.That(search, Does.Contain("law.RefineryHandoffField(queue.Actor.ActorID).HasValue"),

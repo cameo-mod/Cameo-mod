@@ -420,6 +420,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("exp_ref_txn: ticks a yard waits after a whole farther pass found no site before the next pass starts.")]
 		public readonly int ExpRefTxnFartherRetryTicks = 250;
 
+		[Desc("exp_ref_txn: ticks a yard whose refinery want is held by a gate lets the shared building queue (Single and Hybrid queue types) serve the next yard.")]
+		public readonly int ExpRefTxnSharedYieldTicks = 75;
+
 		[Desc("exp_ref_txn: ticks between two tries to bind a new yard to its field while the field is unresolved or held by another yard.")]
 		public readonly int ExpRefTxnBindRetryTicks = 75;
 
@@ -1694,11 +1697,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var fieldId = yardRefineryHandoff.FieldFor(producerId);
 			var claimFieldId = ResourceFieldIdForClaim(claim);
 			var matches = (!fieldId.HasValue || claimFieldId == fieldId.Value)
-				&& !yardRefineryHandoff.ReservedForOtherYard(claimFieldId, producerId);
+				&& !HandoffReservedAgainst(claimFieldId, producerId);
 			if (matches && fieldId.HasValue)
 				yardRefineryHandoff.ClaimAvailable(producerId);
 
 			return matches;
+		}
+
+		// A bound field is kept from other yards' queues, never from a shared queue (independent of exp_ref_txn: the lock-out under the Single and Hybrid queue
+		// types is a bug with the row off too). No producer given (uint.MaxValue) or an unknown one = reserved, as before.
+		bool HandoffReservedAgainst(int fieldId, uint producerId)
+		{
+			if (!yardRefineryHandoff.ReservedForOtherYard(fieldId, producerId))
+				return false;
+
+			var producer = producerId == uint.MaxValue ? null : world.GetActorById(producerId);
+			var isYard = producer == null || constructionYardTypes == null || constructionYardTypes.Contains(producer.Info.Name);
+			return yardRefineryHandoff.ReservedAgainst(fieldId, producerId, isYard);
 		}
 
 		void IBotExpansionTargetProvider.RefineryHandoffPlacementFailed(uint producerId) =>
@@ -5769,7 +5784,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				serve, Info.ReachCells,
 				i => AnchorBlockedForClaims(i, tick)
 					|| handoffFieldId >= 0 && ResourceFieldIdForAnchor(i) != handoffFieldId
-					|| yardRefineryHandoff.ReservedForOtherYard(ResourceFieldIdForAnchor(i), producerId),
+					|| HandoffReservedAgainst(ResourceFieldIdForAnchor(i), producerId),
 				i => AnchorCommittedForClaims(i, tick),
 				near, out _, out _, out var tiers, out _, out _,
 				RouteRank, CoverageUnknown, DemandOverride);

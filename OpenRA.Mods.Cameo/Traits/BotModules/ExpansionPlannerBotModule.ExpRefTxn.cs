@@ -232,7 +232,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return producerId;
 
 			var next = refineryTxn.NextForSharedQueue(world.WorldTick,
-				r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field));
+				r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field), Math.Max(1, Info.AnchorClaimPendingTicks));
 			if (next == null)
 				return producerId;
 
@@ -254,6 +254,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			refineryTxn.NoteBlocker(producerId, blocker, world.WorldTick);
+
+			// The shared queue (review 1d474e8f F1): a pick pins the item to this yard; a held want yields the queue to the next yard for a while.
+			if (blocker == ExpansionRefineryTxn.BlockerPicked)
+				refineryTxn.NotePicked(producerId, world.WorldTick, Math.Max(1, Info.AnchorClaimPendingTicks));
+			else if (ExpansionRefineryTxn.HeldBlocker(blocker))
+				refineryTxn.SharedYield(producerId, world.WorldTick + Math.Max(1, Info.ExpRefTxnSharedYieldTicks));
 
 			// A whole farther pass with no site: the next pass waits (a never-served yard must not scan every few ticks for the rest of the game).
 			if (blocker == ExpansionRefineryTxn.BlockerNoFartherSite)
