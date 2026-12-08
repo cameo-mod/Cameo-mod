@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
@@ -18,8 +19,9 @@ using OpenRA.Mods.Cameo.Traits;
 namespace OpenRA.Mods.Cameo.Test
 {
 	// PERF-PLAYTEST-01 (Leader GO 12-07): the 12-07 6v6 playtest BDL timing rows show 288 ms support power calls. Slice 1 (row sp_quota): the slice scan is
-	// metered in work units. Pins: the switch is off in code and armed once in the generic yaml; the metered loop finds what the engine loop finds on an
-	// unchanged world, whatever the quota and the per-candidate cost; the score is the engine's formula; no clock anywhere.
+	// metered in work units. Fix round (ChatGPT S5 section 5, Fable N1/N3): the run never spends more than its quota, not even inside one candidate's score, and it
+	// resumes where it stopped. The behavioural tests drive SupportPowerQuotaRun itself (the class QuotaTick runs) through a world of plain values.
+	// Pins: the switch is off in code and armed once in the generic yaml; the module's queries and terms are the engine's; the engine formula is unchanged; no clock.
 	[TestFixture]
 	public sealed class PerfPlaytest01Test
 	{
@@ -31,42 +33,84 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static string MainFile() => Source("mods/Cameo/Traits/BotModules/SupportPowerSliceBotModule.cs");
 
-		// The engine's loop, as in SupportPowerSlice01Test.
-		static (bool Found, int Index, int Score) Engine(int[] scores, int minimum)
+		// A world of plain values. Candidates are 0..n-1 and stand where their number says; an item is an int whose term is Term[item].
+		sealed class World : ISupportPowerQuotaWorld<int, int, int>
 		{
-			var best = 0;
-			var index = -1;
-			for (var i = 0; i < scores.Length; i++)
-				if (scores[i] > best && scores[i] >= minimum)
-				{
-					best = scores[i];
-					index = i;
-				}
+			public int ConsiderationCount = 1;
+			public int MinimumScore = 1;
+			public bool[] LegalNow;
+			public bool[] OffMap;
+			public bool CanAfford = true;
 
-			return (index >= 0, index, index >= 0 ? best : 0);
-		}
+			// Items[(pos, consideration, frozen)] = the item ids a query finds there.
+			public readonly Dictionary<(int, int, bool), int[]> Items = [];
+			public readonly Dictionary<int, int> Term = [];
+			public readonly HashSet<int> Gone = [];
+			public int Queries;
+			public int ScoredItems;
 
-		// The score phase of QuotaTick: one candidate per step while work lasts; the work a score costs is known only after it ran.
-		static (bool Found, int Index, int Score, int Ticks, int MaxTickWork) Metered(int[] scores, int[] cost, bool[] legal, int minimum, int perTick)
-		{
-			var scan = new SupportPowerSliceScan<int>(Enumerable(scores.Length), 0);
-			var ticks = 0;
-			var maxTickWork = 0;
-			while (!scan.Done)
+			public int Considerations => ConsiderationCount;
+			public int Minimum => MinimumScore;
+			public bool Legal(int candidate) => LegalNow[candidate];
+			public bool Affordable() => CanAfford;
+			public int PositionOf(int candidate) => candidate;
+			public bool OnMap(int pos) => OffMap == null || !OffMap[pos];
+
+			public void Query(int pos, int consideration, bool frozen, List<int> into)
 			{
-				var work = Math.Max(1, perTick);
-				var start = work;
-				ticks++;
-				while (!scan.Done && work > 0)
-					scan.Step(1, i => { work--; return legal[i]; }, i => { work -= cost[i]; return scores[i]; }, minimum);
-
-				maxTickWork = Math.Max(maxTickWork, start - work);
+				Queries++;
+				// Like the engine queries, a query finds only what is in the world now.
+				if (Items.TryGetValue((pos, consideration, frozen), out var found))
+					foreach (var item in found)
+						if (!Gone.Contains(item))
+							into.Add(item);
 			}
 
-			return (scan.HasBest, scan.HasBest ? scan.Best : -1, scan.HasBest ? scan.BestScore : 0, ticks, maxTickWork);
+			public int Score(int item, int consideration, bool frozen, bool resumed)
+			{
+				ScoredItems++;
+				return resumed && Gone.Contains(item) ? 0 : Term[item];
+			}
+
+			// SupportPowerDecisionAS.GetAttractiveness(WPos, Player) on this world, in one go.
+			public int EngineScore(int pos)
+			{
+				if (!OnMap(pos))
+					return 0;
+
+				var answer = 0;
+				for (var c = 0; c < ConsiderationCount; c++)
+					foreach (var frozen in new[] { false, true })
+						if (Items.TryGetValue((pos, c, frozen), out var found))
+							foreach (var item in found)
+								answer += Term[item];
+
+				return answer;
+			}
+
+			// FindAttackLocationToSupportPower: the engine's loop over the legal candidates in order.
+			public (bool Found, int Best, int Score) Engine(int n)
+			{
+				var best = 0;
+				var index = -1;
+				for (var i = 0; i < n; i++)
+				{
+					if (!LegalNow[i])
+						continue;
+
+					var s = EngineScore(i);
+					if (s > best && s >= MinimumScore)
+					{
+						best = s;
+						index = i;
+					}
+				}
+
+				return (index >= 0, index, index >= 0 ? best : 0);
+			}
 		}
 
-		static int[] Enumerable(int n)
+		static int[] Range(int n)
 		{
 			var r = new int[n];
 			for (var i = 0; i < n; i++)
@@ -75,42 +119,264 @@ namespace OpenRA.Mods.Cameo.Test
 			return r;
 		}
 
-		[Test]
-		public void TheMeteredScanFindsTheEngineAnswerForAnyQuotaAndCost()
+		// Ticks the run like QuotaTick does (a fresh budget each tick, never less than one unit) until it is done. `between` runs after each tick but the last.
+		static (int Ticks, int MaxTickWork, int TotalWork) Drive(SupportPowerQuotaRun<int, int, int> run, World world, int perTick, Action<int> between = null)
 		{
-			var rng = new Random(1207);
-			for (var round = 0; round < 300; round++)
+			var ticks = 0;
+			var maxTickWork = 0;
+			var total = 0;
+			for (var tick = run.StartTick; !run.Done; tick++)
 			{
-				var n = rng.Next(0, 60);
-				var scores = new int[n];
-				var cost = new int[n];
-				var legal = new bool[n];
-				for (var i = 0; i < n; i++)
-				{
-					scores[i] = rng.Next(0, 6) * 100;
-					cost[i] = rng.Next(0, 900);
-					legal[i] = true;
-				}
+				var budget = Math.Max(1, perTick);
+				var work = budget;
+				run.Step(world, ref work, tick);
+				Assert.That(work, Is.InRange(0, budget), "a tick spends from its budget and never more");
+				var spent = budget - work;
+				Assert.That(spent > 0 || run.Done, Is.True, "every tick makes progress");
+				maxTickWork = Math.Max(maxTickWork, spent);
+				total += spent;
+				ticks++;
+				Assert.That(ticks, Is.LessThan(1000000), "the run ends");
+				if (!run.Done)
+					between?.Invoke(tick);
+			}
 
-				var minimum = rng.Next(0, 4) * 100;
-				var engine = Engine(scores, minimum);
+			return (ticks, maxTickWork, total);
+		}
+
+		static World RandomWorld(Random rng, int n, int maxItems)
+		{
+			var w = new World
+			{
+				ConsiderationCount = rng.Next(1, 4),
+				MinimumScore = rng.Next(0, 4) * 100,
+				LegalNow = new bool[n],
+				OffMap = new bool[n],
+			};
+
+			var nextItem = 0;
+			for (var i = 0; i < n; i++)
+			{
+				w.LegalNow[i] = rng.Next(0, 5) > 0;
+				w.OffMap[i] = rng.Next(0, 20) == 0;
+				for (var c = 0; c < w.ConsiderationCount; c++)
+					foreach (var frozen in new[] { false, true })
+					{
+						var items = new int[rng.Next(0, maxItems)];
+						for (var k = 0; k < items.Length; k++)
+						{
+							items[k] = nextItem;
+							w.Term[nextItem++] = rng.Next(-2, 6) * 25;
+						}
+
+						w.Items[(i, c, frozen)] = items;
+					}
+			}
+
+			return w;
+		}
+
+		[Test]
+		public void OnAnUnchangedWorldTheRunFindsTheEngineAnswerAndNoTickSpendsMoreThanItsQuota()
+		{
+			var rng = new Random(1208);
+			for (var round = 0; round < 200; round++)
+			{
+				var n = rng.Next(0, 40);
+				var maxItems = rng.Next(1, 80);
 				foreach (var perTick in new[] { -5, 0, 1, 7, 100, 2000, 1000000 })
 				{
-					var m = Metered(scores, cost, legal, minimum, perTick);
-					Assert.That((m.Found, m.Index, m.Score), Is.EqualTo(engine), $"n={n} min={minimum} perTick={perTick}");
+					var w = RandomWorld(new Random(round), n, maxItems);
+					var engine = w.Engine(n);
+					var run = new SupportPowerQuotaRun<int, int, int>(Range(n), 0);
+					var d = Drive(run, w, perTick);
 
-					// A tick overshoots its quota by at most one candidate (its check and its score): the cost of a tick is bounded by the quota, not by the world.
-					Assert.That(m.MaxTickWork, Is.AtMost(Math.Max(1, perTick) + 1 + 900), "bounded tick");
+					Assert.That((run.Found, run.Found ? run.Best : -1, run.Found ? run.BestScore : 0), Is.EqualTo(engine), $"round={round} n={n} perTick={perTick}");
+					Assert.That(d.MaxTickWork, Is.AtMost(Math.Max(1, perTick)), "the quota is a hard limit");
 				}
 			}
 		}
 
 		[Test]
-		public void ACandidateThatLeftTheLegalSetCostsOneUnitAndCannotWin()
+		public void OneHugeCandidateIsScoredOverManyTicksWithinTheQuota()
 		{
-			var m = Metered([4, 9, 9, 9], [50, 50, 50, 50], [true, false, true, true], 1, 1);
-			Assert.That((m.Found, m.Index, m.Score), Is.EqualTo((true, 2, 9)));
-			Assert.That(m.Ticks, Is.EqualTo(4), "one candidate per tick at a quota of 1");
+			// One candidate, three considerations, 5000 actors and 5000 frozen actors each: 30000 terms, far more than a tick's 100 units.
+			var w = new World { ConsiderationCount = 3, MinimumScore = 1, LegalNow = [true] };
+			var item = 0;
+			for (var c = 0; c < 3; c++)
+				foreach (var frozen in new[] { false, true })
+				{
+					var items = new int[5000];
+					for (var k = 0; k < items.Length; k++)
+					{
+						items[k] = item;
+						w.Term[item++] = 1;
+					}
+
+					w.Items[(0, c, frozen)] = items;
+				}
+
+			var run = new SupportPowerQuotaRun<int, int, int>([0], 0);
+			var d = Drive(run, w, 100);
+
+			Assert.That(d.MaxTickWork, Is.AtMost(100));
+			Assert.That(run.Found && run.Best == 0 && run.BestScore == 30000, Is.True, "the score is whole after resuming");
+
+			// Collect 1 + candidate check 1 + 6 queries + 30000 terms, then the final check (the run took more than one tick): legality 1 + 6 queries + 30000 terms.
+			Assert.That(d.TotalWork, Is.EqualTo(1 + 1 + 6 + 30000 + 1 + 6 + 30000));
+			Assert.That(d.Ticks, Is.EqualTo((d.TotalWork + 99) / 100));
+		}
+
+		[Test]
+		public void AtAQuotaOfOneEveryTickSpendsExactlyOneUnit()
+		{
+			var w = RandomWorld(new Random(7), 12, 6);
+			var engine = w.Engine(12);
+			var run = new SupportPowerQuotaRun<int, int, int>(Range(12), 0);
+			var d = Drive(run, w, 1);
+
+			Assert.That((run.Found, run.Found ? run.Best : -1, run.Found ? run.BestScore : 0), Is.EqualTo(engine));
+			Assert.That(d.MaxTickWork, Is.EqualTo(1));
+			Assert.That(d.Ticks, Is.EqualTo(d.TotalWork));
+		}
+
+		[Test]
+		public void ARunThatEndsInTheTickItBeganHasNoFinalCheck()
+		{
+			var w = RandomWorld(new Random(3), 10, 4);
+			var engine = w.Engine(10);
+			var run = new SupportPowerQuotaRun<int, int, int>(Range(10), 0);
+			var d = Drive(run, w, 1000000);
+
+			Assert.That(d.Ticks, Is.EqualTo(1));
+			Assert.That((run.Found, run.Found ? run.Best : -1), Is.EqualTo((engine.Found, engine.Best)));
+			Assert.That(w.Queries, Is.EqualTo(CountLegal(w, 10) * w.ConsiderationCount * 2 - OffMapLegal(w, 10) * w.ConsiderationCount * 2), "one score per legal candidate on the map, none again");
+		}
+
+		static int CountLegal(World w, int n)
+		{
+			var k = 0;
+			for (var i = 0; i < n; i++)
+				if (w.LegalNow[i])
+					k++;
+
+			return k;
+		}
+
+		static int OffMapLegal(World w, int n)
+		{
+			var k = 0;
+			for (var i = 0; i < n; i++)
+				if (w.LegalNow[i] && w.OffMap[i])
+					k++;
+
+			return k;
+		}
+
+		static World TwoCandidates()
+		{
+			// Candidate 0 scores 50, candidate 1 scores 300 (three actors of 100); minimum 100.
+			var w = new World { ConsiderationCount = 1, MinimumScore = 100, LegalNow = [true, true] };
+			w.Items[(0, 0, false)] = [0];
+			w.Term[0] = 50;
+			w.Items[(1, 0, false)] = [1, 2, 3];
+			w.Term[1] = w.Term[2] = w.Term[3] = 100;
+			return w;
+		}
+
+		[Test]
+		public void AFinalTargetThatTurnedIllegalIsNotFired()
+		{
+			var w = TwoCandidates();
+			var run = new SupportPowerQuotaRun<int, int, int>([0, 1], 0);
+			Drive(run, w, 3, _ => { if (run.HasBest) w.LegalNow[1] = false; });
+			Assert.That(run.HasBest && run.Best == 1, Is.True);
+			Assert.That(run.Found, Is.False);
+		}
+
+		[Test]
+		public void AFinalPlaceThatLostItsWorthOrAPowerNoLongerAffordableIsNotFired()
+		{
+			var w = TwoCandidates();
+			var run = new SupportPowerQuotaRun<int, int, int>([0, 1], 0);
+			Drive(run, w, 3, _ => { if (run.HasBest) w.Gone.UnionWith([1, 2, 3]); });
+			Assert.That(run.HasBest && run.BestScore == 300, Is.True);
+			Assert.That(run.Found, Is.False, "the actors that made the place worth it left before the final check");
+
+			w = TwoCandidates();
+			run = new SupportPowerQuotaRun<int, int, int>([0, 1], 0);
+			Drive(run, w, 3, _ => { if (run.HasBest) w.CanAfford = false; });
+			Assert.That(run.Found, Is.False);
+
+			// Unchanged world over several ticks: the final check passes.
+			w = TwoCandidates();
+			run = new SupportPowerQuotaRun<int, int, int>([0, 1], 0);
+			var d = Drive(run, w, 3);
+			Assert.That(d.Ticks, Is.GreaterThan(1));
+			Assert.That(run.Found && run.Best == 1, Is.True);
+		}
+
+		[Test]
+		public void AnItemThatLeftTheWorldScoresNothingOnlyWhenTheScoreResumesInALaterTick()
+		{
+			// In one tick: the engine's score.
+			var w = new World { ConsiderationCount = 1, MinimumScore = 1, LegalNow = [true] };
+			w.Items[(0, 0, false)] = [0, 1, 2, 3];
+			w.Term[0] = w.Term[1] = w.Term[2] = w.Term[3] = 10;
+			var run = new SupportPowerQuotaRun<int, int, int>([0], 0);
+			Drive(run, w, 1000);
+			Assert.That(run.BestScore, Is.EqualTo(40));
+
+			// A quota of 4: collect, check, query and the first term in tick 0; items 1-3 resume in tick 1, where item 3 has left the world.
+			run = new SupportPowerQuotaRun<int, int, int>([0], 0);
+			Drive(run, w, 4, _ => w.Gone.Add(3));
+			Assert.That(run.HasBest && run.BestScore == 30, Is.True);
+		}
+
+		[Test]
+		public void AHiddenCandidateIsNeverScoredAndLeavesTheAnswerAsIfItWereNotThere()
+		{
+			// A pair of worlds that differ only by one enemy the bot cannot see (the candidate rule says it is not legal): same answer, and it is not scored.
+			var seen = RandomWorld(new Random(11), 8, 5);
+			var hidden = RandomWorld(new Random(11), 9, 5);
+			Array.Copy(seen.LegalNow, hidden.LegalNow, 8);
+			Array.Copy(seen.OffMap, hidden.OffMap, 8);
+			hidden.LegalNow[8] = false;
+			hidden.OffMap[8] = false;
+			hidden.ConsiderationCount = seen.ConsiderationCount;
+			hidden.MinimumScore = seen.MinimumScore;
+			hidden.Items.Clear();
+			hidden.Term.Clear();
+			foreach (var pair in seen.Items)
+				hidden.Items[pair.Key] = pair.Value;
+			foreach (var pair in seen.Term)
+				hidden.Term[pair.Key] = pair.Value;
+			hidden.Items[(8, 0, false)] = [999999];
+			hidden.Term[999999] = 1000000;
+
+			foreach (var perTick in new[] { 1, 5, 2000 })
+			{
+				var a = new SupportPowerQuotaRun<int, int, int>(Range(8), 0);
+				var b = new SupportPowerQuotaRun<int, int, int>(Range(9), 0);
+				hidden.ScoredItems = seen.ScoredItems = 0;
+				Drive(a, seen, perTick);
+				Drive(b, hidden, perTick);
+				Assert.That((b.Found, b.Found ? b.Best : -1, b.BestScore), Is.EqualTo((a.Found, a.Found ? a.Best : -1, a.BestScore)), $"perTick={perTick}");
+				Assert.That(hidden.ScoredItems, Is.EqualTo(seen.ScoredItems), "the hidden one is never looked at");
+			}
+		}
+
+		[Test]
+		public void ACandidateOffTheMapCostsOnlyItsCheckAndScoresNothing()
+		{
+			var w = new World { ConsiderationCount = 2, MinimumScore = 1, LegalNow = [true], OffMap = [true] };
+			w.Items[(0, 0, false)] = [0];
+			w.Term[0] = 500;
+			var run = new SupportPowerQuotaRun<int, int, int>([0], 0);
+			var d = Drive(run, w, 1000);
+			Assert.That(run.Found, Is.False);
+			Assert.That(w.Queries, Is.EqualTo(0));
+			Assert.That(d.TotalWork, Is.EqualTo(2), "collect + candidate check");
 		}
 
 		[Test]
@@ -139,27 +405,59 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheMeteredScoreIsTheEngineFormulaAndNothingIsTimed()
+		public void TheModuleRunsTheRunWithTheEngineQueriesAndTermsAndNothingIsTimed()
 		{
 			var q = Quota();
 
-			// SupportPowerDecisionAS.GetAttractiveness(WPos, Player), term for term, with the work counters added.
-			Assert.That(q, Does.Contain("if (!world.Map.Contains(targetTile))\n\t\t\t\treturn 0;"));
-			Assert.That(q, Does.Contain("var radiusToUse = new WDist(consideration.CheckRadius.Length);"));
-			Assert.That(q, Does.Contain("foreach (var scrutinized in world.FindActorsInCircle(pos, radiusToUse))"));
-			Assert.That(q, Does.Contain("answer += consideration.GetAttractiveness(scrutinized, player.RelationshipWith(scrutinized.Owner), player, decision.IgnoreVisibility);"));
-			Assert.That(q, Does.Contain("var delta = new WVec(radiusToUse, radiusToUse, WDist.Zero);"));
-			Assert.That(q, Does.Contain("foreach (var scrutinized in player.FrozenActorLayer.FrozenActorsInRegion(new CellRegion(world.Map.Grid.Type, tl, br)))"));
-			Assert.That(q, Does.Contain("answer += consideration.GetAttractiveness(scrutinized, player.RelationshipWith(scrutinized.Owner), player);"));
-
-			// The legality filter runs in the slice, the final check is metered, and the order is the engine module's.
-			Assert.That(q, Does.Contain("if (Legal(a, decision))\n\t\t\t\t\t\trun.Candidates.Add(a);"));
-			Assert.That(q, Does.Not.Contain(".Where("), "no whole-world filter in one tick");
-			Assert.That(q, Does.Contain("MeteredAttractiveness(decision, run.BestPos) >= decision.MinimumAttractiveness;"));
-			Assert.That(q, Does.Contain("{ SuppressVisualFeedback = true, ExtraData = uint.MaxValue });"));
+			// QuotaTick hands the shared budget to the run; the run, not the module, decides when to stop.
 			Assert.That(q, Does.Contain("work = Math.Max(1, Info.WorkPerTick);"));
-			Assert.That(q, Does.Not.Contain("Stopwatch"));
-			Assert.That(q, Does.Not.Contain("Elapsed"));
+			Assert.That(q, Does.Contain("run.Step(scan.World, ref work, now);"));
+			Assert.That(q, Does.Contain("var sp = quotaOrder[(first + i) % count];"), "the powers take turns at the head of the tick");
+			Assert.That(q, Does.Contain("snapshot ??= new List<Actor>(world.ActorsHavingTrait<IOccupySpace>());"), "one snapshot per tick at most");
+			Assert.That(q, Does.Not.Contain(".Where("), "no whole-world filter in one tick");
+
+			// The queries and terms of SupportPowerDecisionAS.GetAttractiveness(WPos, Player).
+			Assert.That(q, Does.Contain("public bool OnMap(WPos pos) => module.world.Map.Contains(module.world.Map.CellContaining(pos));"));
+			Assert.That(q, Does.Contain("var radiusToUse = new WDist(decision.Considerations[index].CheckRadius.Length);"));
+			Assert.That(q, Does.Contain("foreach (var scrutinized in world.FindActorsInCircle(pos, radiusToUse))"));
+			Assert.That(q, Does.Contain("var delta = new WVec(radiusToUse, radiusToUse, WDist.Zero);"));
+			Assert.That(q, Does.Contain("foreach (var scrutinized in module.player.FrozenActorLayer.FrozenActorsInRegion(new CellRegion(world.Map.Grid.Type, tl, br)))"));
+			Assert.That(q, Does.Contain("return consideration.GetAttractiveness(fa, player.RelationshipWith(fa.Owner), player);"));
+			Assert.That(q, Does.Contain("return consideration.GetAttractiveness(a, player.RelationshipWith(a.Owner), player, decision.IgnoreVisibility);"));
+			Assert.That(q, Does.Contain("if (resumed && (a.IsDead || !a.IsInWorld))"));
+			Assert.That(q, Does.Contain("if (resumed && !fa.IsValid)"));
+			Assert.That(q, Does.Contain("{ SuppressVisualFeedback = true, ExtraData = uint.MaxValue });"));
+
+			// A power replaced under the same key is dropped as well (the key alone kept the old instance forever).
+			Assert.That(MainFile(), Does.Contain("bool Gone(SupportPowerInstance sp) => !supportPowerManager.Powers.TryGetValue(sp.Key, out var current) || current != sp;"));
+
+			foreach (var file in new[] { q, Source("mods/Cameo/Traits/BotModules/SupportPowerQuotaRun.cs") })
+			{
+				Assert.That(file, Does.Not.Contain("Stopwatch"));
+				Assert.That(file, Does.Not.Contain("Elapsed"));
+			}
+		}
+
+		[Test]
+		public void TheEngineFormulaTheModuleCopiesIsUnchanged()
+		{
+			// Fable N3: the module copies SupportPowerDecisionAS.GetAttractiveness(WPos, Player) as queries and terms. If the engine changes it, this fails.
+			var e = Source("engine/SupportPowerDecisionAS.cs");
+			Assert.That(e, Does.Contain(
+				"\t\t\tif (!world.Map.Contains(targetTile))\n\t\t\t\treturn 0;\n\n" +
+				"\t\t\tforeach (var consideration in Considerations)\n\t\t\t{\n" +
+				"\t\t\t\tvar radiusToUse = new WDist(consideration.CheckRadius.Length);\n\n" +
+				"\t\t\t\tvar checkActors = world.FindActorsInCircle(pos, radiusToUse);\n" +
+				"\t\t\t\tforeach (var scrutinized in checkActors)\n" +
+				"\t\t\t\t\tanswer += consideration.GetAttractiveness(scrutinized, firedBy.RelationshipWith(scrutinized.Owner), firedBy, IgnoreVisibility);\n\n" +
+				"\t\t\t\tvar delta = new WVec(radiusToUse, radiusToUse, WDist.Zero);\n" +
+				"\t\t\t\tvar tl = world.Map.CellContaining(pos - delta);\n" +
+				"\t\t\t\tvar br = world.Map.CellContaining(pos + delta);\n" +
+				"\t\t\t\tvar checkFrozen = firedBy.FrozenActorLayer.FrozenActorsInRegion(new CellRegion(world.Map.Grid.Type, tl, br));\n\n" +
+				"\t\t\t\t// IsValid check filters out Frozen Actors that have not initizialized their Owner\n" +
+				"\t\t\t\tforeach (var scrutinized in checkFrozen)\n" +
+				"\t\t\t\t\tanswer += consideration.GetAttractiveness(scrutinized, firedBy.RelationshipWith(scrutinized.Owner), firedBy);\n" +
+				"\t\t\t}\n\n\t\t\treturn answer;"));
 		}
 	}
 }

@@ -38,10 +38,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		void NoteSupportPower(SupportPowerInstance sp, string reason, Running run, SupportPowerDecisionAS decision) =>
-			NoteSupportPower(sp, reason, run?.Scan, run == null ? WPos.Zero : run.BestPos, decision);
+			NoteSupportPower(sp, reason, run != null, run?.Scan.Count ?? 0, run?.Scan.HasBest ?? false, run?.Scan.BestScore ?? 0, run?.Scan.StartTick ?? 0,
+				run == null ? WPos.Zero : run.BestPos, decision);
 
-		// PERF-PLAYTEST-01: the scan and the best position as plain values, so the metered scan (Quota.cs) writes the same line.
-		void NoteSupportPower(SupportPowerInstance sp, string reason, SupportPowerSliceScan<Actor> scan, WPos bestPos, SupportPowerDecisionAS decision)
+		// PERF-PLAYTEST-01: the scan as plain values, so the metered scan (Quota.cs) writes the same line.
+		void NoteSupportPower(SupportPowerInstance sp, string reason, bool hasScan, int candidates, bool hasBest, int bestScore, int startTick, WPos bestPos,
+			SupportPowerDecisionAS decision)
 		{
 			if (decisionHub?.Decisions.Enabled != true || IsTraitDisabled)
 				return;
@@ -64,10 +66,10 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Int("cost", sp.Info.Cost)
 				.Int("bank", playerResource == null ? 0 : playerResource.Cash + playerResource.Resources)
 				.Int("minimum", decision.MinimumAttractiveness);
-			if (scan != null)
+			if (hasScan)
 			{
-				line.Int("candidates", scan.Count).Int("best_score", scan.HasBest ? scan.BestScore : 0)
-					.Int("scan_ticks", world.WorldTick - scan.StartTick);
+				line.Int("candidates", candidates).Int("best_score", hasBest ? bestScore : 0)
+					.Int("scan_ticks", world.WorldTick - startTick);
 				if (reason == "fired")
 				{
 					var cell = world.Map.CellContaining(bestPos);

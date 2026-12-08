@@ -59,6 +59,8 @@
     <None Include="../mods/cameo/rules/starcraft.yaml" Link="source/packaging/starcraft.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ContentPacks/StarCraft/Zerg/yaml/templates.yaml" Link="source/packaging/zerg-templates.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/ai.yaml" Link="source/packaging/ai.yaml" CopyToOutputDirectory="Always" />
+    <!-- PERF-PLAYTEST-01 (Fable N3): the engine formula the metered support power scan copies. -->
+    <None Include="../engine/OpenRA.Mods.AS/Traits/BotModules/BotModuleLogic/SupportPowerDecisionAS.cs" Link="source/engine/SupportPowerDecisionAS.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/learned/learn_all.yaml" Link="source/packaging/learn_all.yaml" CopyToOutputDirectory="Always" />
     <None Include="../tools/ai/learnables.yaml" Link="source/packaging/learnables.yaml" CopyToOutputDirectory="Always" />
     <None Include="../tools/tests/learn_all_golden.json" Link="tools/tests/fixtures/learn_all_golden.json" CopyToOutputDirectory="Always" />

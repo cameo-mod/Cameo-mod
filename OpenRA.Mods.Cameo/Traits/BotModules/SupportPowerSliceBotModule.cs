@@ -191,19 +191,19 @@ namespace OpenRA.Mods.Cameo.Traits
 			DropStale();
 		}
 
-		// Powers that no longer exist
+		// Powers that no longer exist, and instances replaced by a new one under the same key (PERF-PLAYTEST-01: the key alone kept those forever).
 		void DropStale()
 		{
 			foreach (var sp in nextScanTick.Keys)
-				if (!supportPowerManager.Powers.ContainsKey(sp.Key))
+				if (Gone(sp))
 					stale.Add(sp);
 
 			foreach (var sp in running.Keys)
-				if (!supportPowerManager.Powers.ContainsKey(sp.Key))
+				if (Gone(sp))
 					stale.Add(sp);
 
 			foreach (var sp in quotaRuns.Keys)
-				if (!supportPowerManager.Powers.ContainsKey(sp.Key))
+				if (Gone(sp))
 					stale.Add(sp);
 
 			foreach (var sp in stale)
@@ -215,6 +215,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			stale.Clear();
 		}
+
+		bool Gone(SupportPowerInstance sp) => !supportPowerManager.Powers.TryGetValue(sp.Key, out var current) || current != sp;
 
 		// The end of a scan that ran over several ticks (Haiku review F1): the best actor must still be a legal candidate, the power must still be affordable,
 		// and the place it was scored at must still reach the minimum. None of this can change inside one tick, so the one-tick scan skips it.
