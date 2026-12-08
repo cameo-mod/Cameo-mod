@@ -229,6 +229,13 @@ function Check-Scripts-Command
 
 	Write-Host "Testing Lua scripts..." -ForegroundColor Cyan
 	$luaScripts = @(Get-ChildItem "mods/*/maps/*/*.lua")
+	if ($luaScripts.Count -eq 0)
+	{
+		# Nothing was checked (wrong folder, or no scripts): that is not success evidence.
+		Fail-Make "No Lua scripts found under mods/*/maps. Check aborted."
+		return
+	}
+
 	$luaFailures = 0
 	foreach ($luaScript in $luaScripts)
 	{
@@ -444,6 +451,21 @@ function Invoke-EngineMake([string[]] $engineArguments)
 	}
 }
 
+# A failed engine command ends the script with an explicit exit code, after the same key wait as every other fatal path.
+function Invoke-EngineMakeOrExit([string[]] $engineArguments)
+{
+	try
+	{
+		Invoke-EngineMake $engineArguments
+	}
+	catch
+	{
+		Fail-Make "$_"
+		WaitForInput
+		exit 1
+	}
+}
+
 # Fetch the engine if required
 if ($command -eq "all" -or $command -eq "clean" -or $command -eq "check")
 {
@@ -458,7 +480,7 @@ if ($command -eq "all" -or $command -eq "clean" -or $command -eq "check")
 
 	if ($currentEngine -ne "" -and $currentEngine -eq $env:ENGINE_VERSION)
 	{
-		Invoke-EngineMake @($command)
+		Invoke-EngineMakeOrExit @($command)
 		Write-Host ""
 	}
 	elseif ($env:AUTOMATIC_ENGINE_MANAGEMENT -ne "True")
@@ -546,8 +568,8 @@ if ($command -eq "all" -or $command -eq "clean" -or $command -eq "check")
 			}
 		}
 
-		Invoke-EngineMake @("version", $env:ENGINE_VERSION)
-		Invoke-EngineMake @($command)
+		Invoke-EngineMakeOrExit @("version", $env:ENGINE_VERSION)
+		Invoke-EngineMakeOrExit @($command)
 		Write-Host ""
 	}
 }

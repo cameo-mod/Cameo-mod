@@ -20,7 +20,7 @@ function Write-Ascii([string] $path, [string[]] $lines)
 	[System.IO.File]::WriteAllLines($path, $lines, [System.Text.Encoding]::ASCII)
 }
 
-# $options: NoSln, NoDotnet, NoLuac, NoConfig, ConfigMissingVar, EngineVersionMismatch, Utility = 'none' | 'failing'
+# $options: NoSln, NoDotnet, NoLuac, NoLua, NoConfig, ConfigMissingVar, EngineVersionMismatch, Utility = 'none' | 'failing'
 function New-Fixture([string] $name, [hashtable] $options)
 {
 	$dir = Join-Path $root $name
@@ -68,7 +68,11 @@ function New-Fixture([string] $name, [hashtable] $options)
 		'if not "%FAKE_BUILD_NOSUMMARY%"=="1" echo     %FAKE_BUILD_ERRORS% Error(s)',
 		'exit /b %FAKE_BUILD_RC%')
 	Write-Ascii "$dir\bin_luac\luac.cmd" @('@echo off', 'exit /b %FAKE_LUAC_RC%')
-	Write-Ascii "$dir\mods\cameo\maps\m1\a.lua" @('-- fake')
+	if (!$options.NoLua)
+	{
+		Write-Ascii "$dir\mods\cameo\maps\m1\a.lua" @('-- fake')
+	}
+
 	Write-Ascii "$dir\mods\cameo\mod.yaml" @('Metadata:', '	Version: {DEV_VERSION}')
 
 	if ($options.Utility -eq 'failing')
@@ -165,6 +169,7 @@ Invoke-Case 'check_utility_fails' 1 @('check') @{ Utility = 'failing' }
 Invoke-Case 'scripts_ok' 0 @('check-scripts')
 Invoke-Case 'scripts_no_luac' 1 @('check-scripts') @{ NoLuac = $true }
 Invoke-Case 'scripts_luac_rc1' 1 @('check-scripts') @{} @{ FAKE_LUAC_RC = 1 }
+Invoke-Case 'scripts_zero_lua_files' 1 @('check-scripts') @{ NoLua = $true }
 
 # other
 Invoke-Case 'version_explicit' 0 @('version', 'test-1')
