@@ -182,7 +182,7 @@
 	# FightThresholdsBotModule disabled and all classic thresholds byte-identical.
 	GrantConditionOnBotOwner@fightlearning:
 		Condition: fightlearning
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Tier-3 pooled bandits (fleet orders 2026-10-03): Thompson-samples a personality arm + an attack-plan overlay
 	# over the EL engagement posteriors in ai/learned/plan_bandits.yaml, with a safety floor. The arm sets Bots
 	# (switch group AO_tier3_bandits); armed on master by ARM-ALL-01 (USER 12-08).
