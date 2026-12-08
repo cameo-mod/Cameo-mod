@@ -37,11 +37,12 @@ namespace OpenRA.Mods.CA.Traits
 		ActorInfo infantryRushPick;
 		int infantryRushPickTick = -InfantryRushPickIntervalTicks;
 		List<CPos> infantryRushStarts;
-		readonly Dictionary<CPos, int> infantryRushRejected = new();
-		readonly Dictionary<CPos, int> infantryRushReachable = new();
+		// Memos are keyed by (public start, locomotor): the rush members can differ (a foot soldier and a tracked unit reach different cells) and the leader changes (Workhorse N1).
+		readonly Dictionary<(CPos Start, string Locomotor), int> infantryRushRejected = new();
+		readonly Dictionary<(CPos Start, string Locomotor), int> infantryRushReachable = new();
 
-		// The cell the reachability check actually validated for each public start (the nearest legal cell to it): the destination issued is this cell, not the raw start (CHATGPT S6 P1).
-		readonly Dictionary<CPos, CPos> infantryRushDestination = new();
+		// The cell the reachability check actually validated for each (public start, locomotor) (the nearest legal cell to it): the destination issued is this cell, not the raw start (CHATGPT S6 P1).
+		readonly Dictionary<(CPos Start, string Locomotor), CPos> infantryRushDestination = new();
 		const int InfantryRushReachableTicks = 1500;
 		int infantryRushRetryTick;
 
@@ -207,6 +208,7 @@ namespace OpenRA.Mods.CA.Traits
 			var from = leader.Location;
 			var map = World.Map;
 			var starts = InfantryRushStarts();
+			var locomotor = mobile.Locomotor.Info.Name;
 
 			bool Legal(CPos c) => map.Contains(c) && mobile.Locomotor.MovementCostForCell(c) != PathGraph.MovementCostForUnreachableCell;
 			bool Skip(CPos c)
@@ -215,29 +217,43 @@ namespace OpenRA.Mods.CA.Traits
 				if (Player.Shroud.IsExplored(c))
 					return true;
 
-				if (infantryRushRejected.TryGetValue(c, out var refused) && StalemateScoutCA.Rejected(refused, now))
+				var key = (c, locomotor);
+				if (infantryRushRejected.TryGetValue(key, out var refused) && StalemateScoutCA.Rejected(refused, now))
 					return true;
 
 				// A start that was found reachable is not path-checked again for a while (the squad's own position barely changes the answer).
-				if (infantryRushReachable.TryGetValue(c, out var verified) && now - verified < InfantryRushReachableTicks)
+				if (infantryRushReachable.TryGetValue(key, out var verified) && now - verified < InfantryRushReachableTicks)
 					return false;
 
 				var cell = mobile.NearestCell(c, Legal, 1, 3);
 				if (Legal(cell) && mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, from, cell))
 				{
-					infantryRushReachable[c] = now;
-					infantryRushDestination[c] = cell;
+					infantryRushReachable[key] = now;
+					infantryRushDestination[key] = cell;
 					return false;
 				}
 
-				infantryRushRejected[c] = now;
+				infantryRushRejected[key] = now;
 				return true;
 			}
 
 			var start = InfantryRush.NearestUnexplored(starts, s => (long)(s.X - from.X) * (s.X - from.X) + (long)(s.Y - from.Y) * (s.Y - from.Y), Skip);
 			var source = "public_start";
 			// The validated cell is what was path-checked; the raw start (a cliff or a blocked cell) may not be a cell the squad can reach.
-			CPos? target = start != null && infantryRushDestination.TryGetValue(start.Value, out var validated) ? validated : start;
+			// Fail closed (Workhorse N2): a start without its validated cell is never issued raw. Drop its reachable entry so the next pass path-checks it again, and issue nothing now.
+			CPos? target = null;
+			if (start != null)
+			{
+				var startKey = (start.Value, locomotor);
+				if (!infantryRushDestination.TryGetValue(startKey, out var validated))
+				{
+					infantryRushReachable.Remove(startKey);
+					return false;
+				}
+
+				target = validated;
+			}
+
 			if (target == null)
 			{
 				target = StalemateScoutCell(leader, mobile);

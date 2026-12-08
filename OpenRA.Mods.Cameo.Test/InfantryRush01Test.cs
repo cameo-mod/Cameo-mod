@@ -123,9 +123,48 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// CHATGPT S6 P1: the reachability check validates the nearest legal cell to a public start; the squad must be sent to that cell, not to the raw start.
 			var src = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.InfantryRush.cs");
-			Assert.That(src, Does.Contain("infantryRushDestination[c] = cell;"), "the validated cell is recorded with the memoized reachability");
-			Assert.That(src, Does.Contain("infantryRushDestination.TryGetValue(start.Value, out var validated) ? validated : start"), "the target is the validated cell");
+			Assert.That(src, Does.Contain("infantryRushDestination[key] = cell;"), "the validated cell is recorded with the memoized reachability");
+			Assert.That(src, Does.Contain("infantryRushDestination.TryGetValue(startKey, out var validated)"), "the target is the validated cell");
 			Assert.That(src, Does.Not.Contain("CPos? target = start;"), "the raw start is no longer the issued destination");
+			Assert.That(src, Does.Not.Contain(": start;"), "no raw-start fallback (N2: fail closed)");
+			Assert.That(src, Does.Contain("infantryRushReachable.Remove(startKey);
+					return false;"), "a missing destination drops the reachable entry and issues nothing");
+		}
+
+		[Test]
+		public void TheReachabilityMemosAreKeyedByStartAndLocomotor()
+		{
+			// Workhorse N1: the rush members can differ and the leader changes, so a start verified for one locomotor says nothing about another.
+			var src = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.InfantryRush.cs");
+			Assert.That(src, Does.Contain("Dictionary<(CPos Start, string Locomotor), int> infantryRushRejected"));
+			Assert.That(src, Does.Contain("Dictionary<(CPos Start, string Locomotor), int> infantryRushReachable"));
+			Assert.That(src, Does.Contain("Dictionary<(CPos Start, string Locomotor), CPos> infantryRushDestination"));
+			Assert.That(src, Does.Contain("var locomotor = mobile.Locomotor.Info.Name;"));
+			Assert.That(src, Does.Contain("var key = (c, locomotor);"));
+			Assert.That(src, Does.Not.Contain("infantryRushReachable[c]").And.Not.Contain("infantryRushRejected[c]").And.Not.Contain("infantryRushDestination[c]"), "no memo is keyed by the start alone");
+		}
+
+		[Test]
+		public void TheReadyAndExpiredBoundariesAreExactAndReadyWinsATie()
+		{
+			// Workhorse N4: one tick either side of every edge. Onset 1500, window 3000 (expires at 4500), package 4.
+			Assert.That(InfantryRush.Ready(1499, 1500, 9, 4), Is.False, "a full squad one tick before the onset is not ready");
+			Assert.That(InfantryRush.Ready(1500, 1500, 3, 4), Is.False, "one short of the package");
+			Assert.That(InfantryRush.Ready(1500, 1500, 4, 4), Is.True, "exactly the package at exactly the onset");
+			Assert.That(InfantryRush.Ready(1501, 1500, 5, 4), Is.True, "over the package");
+			Assert.That(InfantryRush.Ready(1500, 1500, 1, 0), Is.True, "a zero package still needs one unit");
+			Assert.That(InfantryRush.Ready(1500, 1500, 0, 0), Is.False, "and never an empty squad");
+			Assert.That(InfantryRush.Expired(4499, 1500, 3000), Is.False);
+			Assert.That(InfantryRush.Expired(4500, 1500, 3000), Is.True);
+			Assert.That(InfantryRush.Forming(1500 - 300 - 1, 1500, 300, 3000), Is.False, "one tick before the lead");
+			Assert.That(InfantryRush.Forming(1500 - 300, 1500, 300, 3000), Is.True, "the lead edge is inclusive");
+			Assert.That(InfantryRush.Forming(4499, 1500, 300, 3000), Is.True);
+			Assert.That(InfantryRush.Forming(4500, 1500, 300, 3000), Is.False, "the window edge is exclusive, the same tick as Expired");
+			// At the expiry tick a complete package is Ready AND Expired: InfantryRushHolds checks Ready first, so the package launches instead of being dismissed.
+			Assert.That(InfantryRush.Ready(4500, 1500, 4, 4) && InfantryRush.Expired(4500, 1500, 3000), Is.True);
+			var src = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.InfantryRush.cs");
+			Assert.That(src.IndexOf("InfantryRush.Ready(now, onset, present", StringComparison.Ordinal), Is.GreaterThan(0));
+			Assert.That(src.IndexOf("InfantryRush.Ready(now, onset, present", StringComparison.Ordinal), Is.LessThan(src.IndexOf("InfantryRush.Expired(now, onset", StringComparison.Ordinal)), "Ready is checked before Expired");
 		}
 
 		[Test]
