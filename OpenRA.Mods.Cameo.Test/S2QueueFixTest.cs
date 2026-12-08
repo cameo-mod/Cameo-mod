@@ -663,6 +663,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// ESSENTIALS-01 naval type-limit fix (d42966e45) adds the same lookup for the naval candidate (21 -> 22), again no order.
 			// crawl_advance_search (CR-013) adds the CanPlaceBuilding call of its candidate search (22 -> 23): the same test as the plain loop, counted per cause. It adds no order, RNG draw or production call.
 			// BOT-DECISION-LOG-01 WP2 (merge): CrawlLog.Placed reads the PlaceBuildingVariantsInfo of the placed item for the log line (23 -> 24). Observation only: no order, RNG draw or production call.
+			// EXP-REF-TXN-01: the bounded farther-site scan of the yard refinery handoff adds one CanPlaceBuilding call for its candidate cells (24 -> 25): the same legality test as the plain loop. It adds no order, RNG draw or production call, so every other count is unchanged.
 			var src = ManagerSource();
 			Assert.That(Count(src, "bot.QueueOrder("), Is.EqualTo(8));
 			Assert.That(Count(src, "Order.StartProduction("), Is.EqualTo(1));
@@ -670,7 +671,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(src, "new Order("), Is.EqualTo(2));
 			Assert.That(Count(src, "BotRng.For("), Is.EqualTo(14));
 			Assert.That(Count(src, ".Next("), Is.EqualTo(7));
-			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(24));
+			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(25));
 		}
 
 		[Test]
