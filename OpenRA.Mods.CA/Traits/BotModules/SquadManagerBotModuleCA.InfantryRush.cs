@@ -39,6 +39,9 @@ namespace OpenRA.Mods.CA.Traits
 		List<CPos> infantryRushStarts;
 		readonly Dictionary<CPos, int> infantryRushRejected = new();
 		readonly Dictionary<CPos, int> infantryRushReachable = new();
+
+		// The cell the reachability check actually validated for each public start (the nearest legal cell to it): the destination issued is this cell, not the raw start (CHATGPT S6 P1).
+		readonly Dictionary<CPos, CPos> infantryRushDestination = new();
 		const int InfantryRushReachableTicks = 1500;
 		int infantryRushRetryTick;
 
@@ -223,6 +226,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (Legal(cell) && mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, from, cell))
 				{
 					infantryRushReachable[c] = now;
+					infantryRushDestination[c] = cell;
 					return false;
 				}
 
@@ -232,7 +236,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			var start = InfantryRush.NearestUnexplored(starts, s => (long)(s.X - from.X) * (s.X - from.X) + (long)(s.Y - from.Y) * (s.Y - from.Y), Skip);
 			var source = "public_start";
-			CPos? target = start;
+			// The validated cell is what was path-checked; the raw start (a cliff or a blocked cell) may not be a cell the squad can reach.
+			CPos? target = start != null && infantryRushDestination.TryGetValue(start.Value, out var validated) ? validated : start;
 			if (target == null)
 			{
 				target = StalemateScoutCell(leader, mobile);

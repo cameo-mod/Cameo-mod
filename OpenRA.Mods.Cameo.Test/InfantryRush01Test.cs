@@ -119,6 +119,16 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheDestinationIssuedIsTheCellThatWasPathChecked()
+		{
+			// CHATGPT S6 P1: the reachability check validates the nearest legal cell to a public start; the squad must be sent to that cell, not to the raw start.
+			var src = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.InfantryRush.cs");
+			Assert.That(src, Does.Contain("infantryRushDestination[c] = cell;"), "the validated cell is recorded with the memoized reachability");
+			Assert.That(src, Does.Contain("infantryRushDestination.TryGetValue(start.Value, out var validated) ? validated : start"), "the target is the validated cell");
+			Assert.That(src, Does.Not.Contain("CPos? target = start;"), "the raw start is no longer the issued destination");
+		}
+
+		[Test]
 		public void TheSwitchIsOffInCodeArmedForEverySquadManagerAndTheRowAndKnobsExist()
 		{
 			var info = new SquadManagerBotModuleCAInfo();
