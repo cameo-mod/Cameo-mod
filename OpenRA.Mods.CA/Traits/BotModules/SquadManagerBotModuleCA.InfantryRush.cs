@@ -14,6 +14,7 @@ using System.Linq;
 using OpenRA.Mods.CA.Traits.BotModules;
 using OpenRA.Mods.CA.Traits.BotModules.Squads;
 using OpenRA.Mods.Common;
+using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -159,26 +160,66 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// The fallback target of the rush squad after the ordinary pick found nothing seen or remembered: the nearest public start position (the map's mpspawn actors, minus every
-		/// start within a few cells of an own or allied home) that the seat has not explored. A hunt cell, so the squad attack-moves there. Never a non-allied player's home.
+		/// The fallback target of the rush squad after the ordinary pick found nothing seen or remembered. The first raid package is also the scout (USER 12-08: "a combined raid
+		/// and scout attack so that it reveals the enemy base"): it walks to the nearest reachable public start position (the map's mpspawn actors, minus every start within a few
+		/// cells of an own or allied home) that the seat has not explored; when none is left it asks the scout module's stale region (the same pick as STALEMATE-SCOUT-01).
+		/// A hunt cell, so the squad attack-moves there; what it sees reaches the fog memory and the region freshness by itself (they read the seat's own shroud, not who looked),
+		/// and the next pick attacks the first enemy it sees or remembers. Never a non-allied player's home.
 		/// </summary>
 		internal bool InfantryRushTarget(SquadCA owner)
 		{
 			if (!InfantryRushOn || !IsInfantryRushSquad(owner) || !infantryRushLaunched || owner.Units.Count == 0)
 				return false;
 
-			var from = owner.Units.First().Actor.Location;
+			var leader = owner.Units.First().Actor;
+			var mobile = leader.TraitOrDefault<Mobile>();
+			if (mobile == null)
+				return false;
+
+			var now = World.WorldTick;
+			var from = leader.Location;
+			var map = World.Map;
 			var homes = World.Players.Where(p => p == Player || Player.IsAlliedWith(p)).Select(p => p.HomeLocation).ToList();
-			var starts = World.Map.ActorDefinitions
+			var starts = map.ActorDefinitions
 				.Where(d => d.Value.Value == "mpspawn")
 				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)
 				.Where(s => !homes.Any(h => (long)(h.X - s.X) * (h.X - s.X) + (long)(h.Y - s.Y) * (h.Y - s.Y) <= 100));
-			var cell = InfantryRush.NearestUnexplored(starts, s => (long)(s.X - from.X) * (s.X - from.X) + (long)(s.Y - from.Y) * (s.Y - from.Y), s => Player.Shroud.IsExplored(s));
-			if (cell == null)
+
+			bool Legal(CPos c) => map.Contains(c) && mobile.Locomotor.MovementCostForCell(c) != PathGraph.MovementCostForUnreachableCell;
+			bool Skip(CPos c)
+			{
+				// Explored = seen (empty, or the ordinary pick would have found its base); an unreachable start is skipped for a while.
+				if (Player.Shroud.IsExplored(c))
+					return true;
+
+				if (scoutRejected.TryGetValue(c, out var refused) && StalemateScoutCA.Rejected(refused, now))
+					return true;
+
+				var cell = mobile.NearestCell(c, Legal, 1, 3);
+				if (Legal(cell) && mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, from, cell))
+					return false;
+
+				scoutRejected[c] = now;
+				return true;
+			}
+
+			var start = InfantryRush.NearestUnexplored(starts, s => (long)(s.X - from.X) * (s.X - from.X) + (long)(s.Y - from.Y) * (s.Y - from.Y), Skip);
+			var source = "public_start";
+			CPos? target = start;
+			if (target == null)
+			{
+				target = StalemateScoutCell(leader, mobile);
+				source = "scout_region";
+			}
+
+			if (target == null)
 				return false;
 
-			owner.Target = Target.FromCell(World, cell.Value);
-			owner.HuntCell = cell;
+			if (DecisionLogOn)
+				NoteRaidRefusal("rush_scout_" + source, target.Value.X, target.Value.Y, owner.Units.Count);
+
+			owner.Target = Target.FromCell(World, target.Value);
+			owner.HuntCell = target;
 			return true;
 		}
 	}
