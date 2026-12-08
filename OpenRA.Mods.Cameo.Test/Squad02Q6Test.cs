@@ -263,7 +263,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(states, Does.Contain("var tryHighValue = harassHighValue"));
 			Assert.That(states, Does.Contain("if (harassHighValue && !tryHighValue)"));
 			Assert.That(states, Does.Contain("&& owner.SquadManager.Info.HighValueTargetPriority > BotRng.For(owner.Bot, nameof(GroundStateBaseCA)).Next(0, 100);"));
-			Assert.That(states, Does.Contain("return owner.SquadManager.PickSquadTarget(owner, tryHighValue, riskCheck);"));
+			Assert.That(states, Does.Contain("return owner.SquadManager.PickSquadTarget(owner, tryHighValue, riskCheck)"));
+			Assert.That(states, Does.Contain("|| owner.SquadManager.InfantryRushTarget(owner);"), "INFANTRY-RUSH-01: the infantry raid target is the fallback of the squad pick");
 			Assert.That(states.IndexOf("ArmyTargetPickOn", StringComparison.Ordinal), Is.LessThan(states.IndexOf("if (highValueCheck)", StringComparison.Ordinal)), "row off falls through to the old body");
 			Assert.That(states, Does.Contain("var highValueTargetRoll = BotRng.For(owner.Bot, nameof(GroundStateBaseCA)).Next(0, 100);"), "the old body is untouched");
 			Assert.That(states, Does.Contain("var closestEnemy = FindClosestEnemy(owner, riskCheck);"));
