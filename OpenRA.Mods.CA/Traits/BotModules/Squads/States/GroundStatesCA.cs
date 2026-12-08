@@ -1488,9 +1488,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// plain AttackMove below.
 			var micro = owner.SquadManager.Info.SquadMicroEnabled && owner.Type == SquadCAType.Rush
 				&& owner.TargetActor != null;
+
+			// TARGET-PRIO stage 2 S1 (rows tp_alloc / tp_edps_kernel / tp_focus_all_squads / tp_combat_first): the focus plan replaces the
+			// one-target time-to-kill pick. Exact-kill sets with the allocator, the per-member eDPS kernel without it. Members it plans get
+			// their own Attack order (finishers first under the action budget); members it frees go back to the attack-move below.
+			// The pull-back and kite halves of the micro stay: a planned member pulls back or kites against its own planned target, a free member
+			// against the squad target (TryIssueMicroOrder with no focus profile issues no focus-fire order).
+			HashSet<Actor> planned = null;
+			if (owner.TargetActor != null && owner.SquadManager.TargetPrioFocusApplies(owner))
+				planned = TargetPrioIssue(owner, micro);
+
 			Actor focus = null;
 			BotUnitProfile focusProfile = null;
-			if (micro)
+			if (micro && planned == null)
 			{
 				var targets = owner.World.FindActorsInCircle(owner.TargetActor.CenterPosition,
 						WDist.FromCells(owner.SquadManager.Info.AttackScanRadius))
@@ -1514,6 +1524,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			foreach (var a in owner.Units)
 			{
+				if (planned != null && planned.Contains(a.Actor))
+					continue;
+
 				if (BusyAttack(a.Actor))
 					continue;
 
@@ -1532,6 +1545,62 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				owner.SquadManager.NoteRetreatStart(owner, "attack_should_flee");
 				owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsFleeStateCA(), true);
 			}
+		}
+
+		static readonly TargetPrioAssignReason[] TargetPrioPasses = [TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial];
+
+		// TARGET-PRIO stage 2 S1: the focus plan of this visit, then its orders. The candidates are the state's usual circle scan through the
+		// observed-enemy predicate; the plan keeps only actors the seat sees now. An unchanged assignment of a member that is still attacking
+		// sends nothing. Under the action budget finishers go first, then kill sets, then partial sets (06 section 7); a refused member keeps
+		// the attack-move. Returns the members this visit handled (planned, kept or released).
+		static HashSet<Actor> TargetPrioIssue(SquadCA owner, bool micro)
+		{
+			var manager = owner.SquadManager;
+			var scanned = owner.World.FindActorsInCircle(owner.TargetActor.CenterPosition, WDist.FromCells(manager.Info.AttackScanRadius))
+				.Where(manager.IsPreferredObservedEnemyUnit).ToList();
+			var st = manager.TargetPrioPlan(owner, scanned);
+			var handled = new HashSet<Actor>();
+			foreach (var pass in TargetPrioPasses)
+			{
+				foreach (var (member, target, reason) in st.Plan)
+				{
+					if (reason != pass)
+						continue;
+
+					if (micro && TryIssueMicroOrder(owner, member, target, null))
+					{
+						st.Ordered.Remove(member);
+						handled.Add(member);
+						continue;
+					}
+
+					st.Ordered.TryGetValue(member, out var previous);
+					if (previous == target && BusyAttack(member))
+					{
+						handled.Add(member);
+						continue;
+					}
+
+					if (!manager.TryConsumeMicroActions())
+						continue;
+
+					owner.Bot.QueueOrder(new Order("Attack", member, Target.FromActor(target), false));
+					if (previous != target)
+						manager.TpLogAssign(member, target, reason);
+
+					st.Ordered[member] = target;
+					handled.Add(member);
+				}
+			}
+
+			// A member this module put on a target that the new plan leaves free stops shooting it (no overkill) and rejoins the attack-move.
+			foreach (var member in st.Released)
+			{
+				owner.Bot.QueueOrder(new Order("AttackMove", member, Target.FromActor(owner.TargetActor), false));
+				handled.Add(member);
+			}
+
+			return handled;
 		}
 
 		// One member's micro order (the order half of SquadMicroEvalCA),

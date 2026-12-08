@@ -11,10 +11,11 @@
 
 namespace OpenRA.Mods.CA.Traits
 {
-	// TARGET-PRIO (design TARGET_PRIO_01..05, 05 = 9339f077). Owner: Fable. TP-1 registers the ids only; no reader exists before TP-2.
+	// TARGET-PRIO (design TARGET_PRIO_01..07). TP-1 (Fable) registered the first four ids; stage 2 slice S1 (Workhorse) reads them in the
+	// ground attack state (SquadManagerBotModuleCA.TargetPrio.cs) and adds tp_alloc.
 	public static partial class AblationIds
 	{
-		// Off = no filter: the Visible tier offers today's nearest enemy.
+		// Off = no filter: every scanned enemy is a focus candidate (S1 reads it in the attack-state focus; the Visible tier is TP-2's).
 		public const string TargetPrioCombatFirst = "tp_combat_first";
 
 		// Off = artillery and bombers use the Line order; the bomber draw is today's uniform draw over the whole list.
@@ -25,5 +26,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// Off = focus fire for Rush squads only.
 		public const string TargetPrioFocusAllSquads = "tp_focus_all_squads";
+
+		// Off = no exact-kill allocation: the per-member kernel (06 section 8; needs tp_combat_first).
+		public const string TargetPrioAllocator = "tp_alloc";
 	}
 }

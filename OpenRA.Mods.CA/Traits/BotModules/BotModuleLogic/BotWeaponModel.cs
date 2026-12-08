@@ -111,6 +111,20 @@ namespace OpenRA.Mods.CA.Traits
 			return DamageTotal.Value * ka * ctx + (pa + fa) * ctx;
 		}
 
+		/// <summary>
+		/// TARGET-PRIO (07, 3.3): the damage of ONE shot on ONE target of this armor, without the census context factors
+		/// (targets, range, deadzone are averages over many fights and would make "5 shots kill a tank" wrong).
+		/// Equals <see cref="EffectivePerShotAgainst"/> when those factors are 1. Null when unmodelled or the armor is unknown.
+		/// </summary>
+		public double? NominalPerShotAgainst(string armor)
+		{
+			if (!IsModelled || !DamageTotal.HasValue || armor == null || KByArmor == null || !KByArmor.TryGetValue(armor, out var ka))
+				return null;
+			var pa = PctByArmor != null && PctByArmor.TryGetValue(armor, out var p) ? p : 0.0;
+			var fa = FoldedByArmor != null && FoldedByArmor.TryGetValue(armor, out var f) ? f : 0.0;
+			return DamageTotal.Value * ka + pa + fa;
+		}
+
 		/// <summary>formula.charge_attack_cycle — (cycle, shots) only for traits that
 		/// override the weapon's reload (AttackTesla); null for the ChargeLevel family.</summary>
 		public static (double Cycle, int Shots)? ChargeAttackCycle(BotChargeUp charge, double? weaponReload)

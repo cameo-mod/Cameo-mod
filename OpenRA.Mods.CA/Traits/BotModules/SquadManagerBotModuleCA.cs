@@ -1818,6 +1818,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			TeamLeadSwitchTakeover();
 
+			// TARGET-PRIO S1: tag map, tech buildings and weapon table at load (PERF RULE), only when a TARGET-PRIO switch is armed.
+			TargetPrioWarmUp();
+
 			// Without this the desired force stays 0/0 and the very first
 			// `idleUnits >= desired` check passes unconditionally — an empty Rush
 			// squad on the first tick the module runs (and after every load).

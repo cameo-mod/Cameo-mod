@@ -280,7 +280,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ids, Does.Contain("tp_role_exceptions"));
 			Assert.That(ids, Does.Contain("tp_edps_kernel"));
 			Assert.That(ids, Does.Contain("tp_focus_all_squads"));
-			Assert.That(ids.Count(i => i.StartsWith("tp_", StringComparison.Ordinal)), Is.EqualTo(4));
+			Assert.That(ids, Does.Contain("tp_alloc"), "TARGET-PRIO stage 2 S1 adds the allocator row");
+			Assert.That(ids.Count(i => i.StartsWith("tp_", StringComparison.Ordinal)), Is.EqualTo(5));
 		}
 	}
 }

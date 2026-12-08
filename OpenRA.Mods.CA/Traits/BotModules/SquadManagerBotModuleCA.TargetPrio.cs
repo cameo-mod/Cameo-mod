@@ -1,0 +1,583 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using OpenRA.GameRules;
+using OpenRA.Mods.CA.Traits.BotModules.Squads;
+using OpenRA.Mods.Common.Projectiles;
+using OpenRA.Mods.Common.Traits;
+using OpenRA.Primitives;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.CA.Traits
+{
+	/// <summary>TARGET-PRIO S1: one squad's plan state. Own state only; the targets are actors the seat sees now.</summary>
+	internal sealed class TargetPrioSquadState
+	{
+		public readonly TargetPrioAllocator Alloc = new();
+
+		/// <summary>The target this module last ordered each member to attack (07 F4c: the module's own order record).</summary>
+		public readonly Dictionary<Actor, Actor> Ordered = new();
+
+		/// <summary>This visit's assignments, in member order.</summary>
+		public readonly List<(Actor Member, Actor Target, TargetPrioAssignReason Reason)> Plan = new();
+
+		/// <summary>Members ordered on a target by an earlier plan and free in this one: the caller sends them back to the attack-move.</summary>
+		public readonly List<Actor> Released = new();
+
+		public int LastVisitTick = -1;
+		public int BlockStart;
+		public string LastSummary;
+
+		// Reused per plan (no allocation after the first visits).
+		public readonly List<Actor> Shooters = new();
+		public readonly List<Actor> Targets = new();
+		public readonly List<TargetPrioCandidate> Candidates = new();
+		public readonly List<Actor> Pruned = new();
+	}
+
+	/// <summary>
+	/// TARGET-PRIO stage 2, slice S1 (design TARGET_PRIO_01..07 + 06_RULINGS_01; USER 2026-12-07 "exact-kill group allocation").
+	/// The ground attack state asks this partial for its focus plan:
+	/// 1. candidates = the state's circle scan, only actors this seat SEES NOW (a frozen or remembered actor has no live health
+	///    and is never a focus target, 06 3.1); each gets its class per (type, squad reach set) and goes through the
+	///    combat-first filter (tp_combat_first), capped at 24 per group, nearest first;
+	/// 2. allocator on (tp_alloc): exact-kill sets per group in the filter's order (06 4.2, 4.5 step 2), volleys from the
+	///    members' own armament state (06 3.2), nominal damage per armour (07 3.3), impact = max(ready, move-in) + flight;
+	///    need = the shown health (S1: no ledger yet; shots in flight and cross-squad reservations are slice S2);
+	/// 3. allocator off, kernel on (tp_edps_kernel): each member takes its best eDPS candidate of the first group.
+	/// Work is bounded: at most 40 members x 24 targets per plan (a bigger squad is planned in blocks on successive visits)
+	/// and a per-tick pair quota per bot (a squad over it keeps its last plan). Fog-honest: reads only own state and the
+	/// type, position and shown health of actors this seat sees now.
+	/// </summary>
+	public partial class SquadManagerBotModuleCA
+	{
+		AblationLatch ablateTpCombatFirst;
+		AblationLatch ablateTpKernel;
+		AblationLatch ablateTpFocusAll;
+		AblationLatch ablateTpAlloc;
+
+		internal bool TpCombatFirstOn => Info.TargetPrioCombatFirst && !IsTraitDisabled && !ablateTpCombatFirst.Off(Player, AblationIds.TargetPrioCombatFirst);
+		internal bool TpKernelOn => Info.TargetPrioEdpsKernel && !IsTraitDisabled && !ablateTpKernel.Off(Player, AblationIds.TargetPrioEdpsKernel);
+		internal bool TpFocusAllOn => Info.TargetPrioFocusAllSquads && !IsTraitDisabled && !ablateTpFocusAll.Off(Player, AblationIds.TargetPrioFocusAllSquads);
+
+		/// <summary>06 section 8: tp_alloc needs tp_combat_first; with that row off the allocator is off.</summary>
+		internal bool TpAllocOn => Info.TargetPrioAllocator && TpCombatFirstOn && !ablateTpAlloc.Off(Player, AblationIds.TargetPrioAllocator);
+
+		static readonly ConditionalWeakTable<SquadCA, TargetPrioSquadState> TpStates = new();
+		static readonly ConditionalWeakTable<Actor, TpShooter> TpShooters = new();
+
+		TargetPrioClassCache tpClasses;
+		HashSet<string> tpTechBuildings;
+		readonly Dictionary<(string Attacker, string Victim), long> tpStrengthPair = new();
+		IBotLearnedKnobs tpKnobs;
+		bool tpKnobsLooked;
+		int tpPairsTick = -1;
+		int tpPairsUsed;
+
+		sealed class TpShooter
+		{
+			public Armament[] Arms;
+			public AmmoPool[] Pools;
+			public IFirepowerModifier[] Firepower;
+			public int Speed;
+		}
+
+		/// <summary>The squad types the focus plan runs for (01 3.5, 02 F10). Off = Rush only. Raids, stealth and protection keep their own orders.</summary>
+		internal bool TargetPrioFocusApplies(SquadCA owner)
+		{
+			if (!TpAllocOn && !TpKernelOn)
+				return false;
+
+			if (owner.Type == SquadCAType.Rush)
+				return true;
+
+			return TpFocusAllOn && owner.Type is not (SquadCAType.Guerrilla or SquadCAType.Harass or SquadCAType.Stealth or SquadCAType.Protection
+				or SquadCAType.Air or SquadCAType.Fighter or SquadCAType.Gunship or SquadCAType.Bomber or SquadCAType.Naval);
+		}
+
+		/// <summary>Load-time part (PERF RULE: no first-use spike after tick 10): the tag map and the tech-building set.</summary>
+		void TargetPrioWarmUp()
+		{
+			if (!Info.TargetPrioCombatFirst && !Info.TargetPrioAllocator && !Info.TargetPrioEdpsKernel)
+				return;
+
+			tpTechBuildings ??= TargetPrioRules.TechBuildings(World.Map.Rules, TargetTags);
+			tpClasses ??= new TargetPrioClassCache(TpClassify);
+			_ = BotWeaponModelTable.Get(World.Map.Rules);
+		}
+
+		TargetClass TpClassify(string type, BitSet<TargetableType> reach)
+		{
+			if (!World.Map.Rules.Actors.TryGetValue(type, out var info))
+				return TargetClass.Other;
+
+			tpTechBuildings ??= TargetPrioRules.TechBuildings(World.Map.Rules, TargetTags);
+			var isBuilding = info.HasTraitInfo<BuildingInfo>();
+			var valid = new List<BitSet<TargetableType>>();
+			foreach (var arm in info.TraitInfos<ArmamentInfo>())
+				if (arm.WeaponInfo != null)
+					valid.Add(arm.WeaponInfo.ValidTargets);
+
+			TargetTags.TryGetValue(type, out var tags);
+			var harvester = info.HasTraitInfo<HarvesterInfo>() || (tags != null && tags.Contains(BotTargetTags.Harvester));
+			var highValue = isBuilding && (TargetPrioClass.HasAnyTag(tags, TargetPrioClass.HighValueTags) || tpTechBuildings.Contains(type));
+			var defence = (tags != null && tags.Contains(BotTargetTags.Defence))
+				|| (UnitRoles?.ActorRoles != null && UnitRoles.ActorRoles.TryGetValue(type, out var roles) && roles.Contains("defence"));
+
+			return TargetPrioClass.Classify(isBuilding, TargetPrioReach.CanHit(valid, reach), harvester, highValue, defence);
+		}
+
+		int TpKnob(string key, int prior, int min, int max)
+		{
+			if (!tpKnobsLooked)
+			{
+				tpKnobsLooked = true;
+				tpKnobs = Player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			}
+
+			return RefineryLearn.Resolve(tpKnobs, key, prior, min, max);
+		}
+
+		static TpShooter ShooterOf(Actor a)
+		{
+			return TpShooters.GetValue(a, actor => new TpShooter
+			{
+				Arms = actor.TraitsImplementing<Armament>().ToArray(),
+				Pools = actor.TraitsImplementing<AmmoPool>().ToArray(),
+				Firepower = actor.TraitsImplementing<IFirepowerModifier>().ToArray(),
+				Speed = actor.Info.TraitInfoOrDefault<MobileInfo>()?.Speed ?? 0
+			});
+		}
+
+		/// <summary>Ticks of flight over <paramref name="dist"/> (07 3.4): the mean bullet speed, the missile speed, 0 for instant or unknown projectiles.</summary>
+		static int FlightTicks(IProjectileInfo projectile, int dist)
+		{
+			var speed = projectile switch
+			{
+				BulletInfo b when b.Speed.Length > 1 => (b.Speed[0].Length + b.Speed[1].Length) / 2,
+				BulletInfo b when b.Speed.Length == 1 => b.Speed[0].Length,
+				MissileInfo m => m.Speed.Length,
+				_ => 0
+			};
+
+			return speed <= 0 ? 0 : (dist + speed - 1) / speed;
+		}
+
+		/// <summary>
+		/// The next volley of <paramref name="shooter"/> on <paramref name="target"/> (06 3.2-3.4): shots by the armament state
+		/// (ready: full burst; mid-burst: the rest; reloading: 0 beyond the horizon), capped by ammunition, nominal damage per
+		/// shot against the target type's armour with the shooter's own firepower modifiers. Returns 0 when it cannot hit inside
+		/// the horizon. <paramref name="modelled"/> is false when a valid armament has no weapon model (not an allocator shooter).
+		/// </summary>
+		long TpVolley(Actor shooter, Actor target, string armor, int horizon, BotWeaponModelTable table, out int impact, out int cycle, out bool modelled)
+		{
+			impact = 0;
+			cycle = 1;
+			modelled = true;
+			var s = ShooterOf(shooter);
+			var dist = (target.CenterPosition - shooter.CenterPosition).HorizontalLength;
+			double total = 0;
+			var latest = -1;
+			foreach (var arm in s.Arms)
+			{
+				if (arm.IsTraitDisabled || !arm.Weapon.IsValidAgainst(target, shooter))
+					continue;
+
+				var model = table?.Compute(arm.Info.Weapon);
+				var perShot = model?.NominalPerShotAgainst(armor);
+				if (perShot is not double shot)
+				{
+					modelled = false;
+					continue;
+				}
+
+				var weaponBurst = Math.Max(1, arm.Weapon.Burst);
+				int shots;
+				int ready;
+				if (arm.Burst < weaponBurst)
+				{
+					shots = arm.Burst;
+					ready = arm.FireDelay;
+				}
+				else if (arm.FireDelay <= 0)
+				{
+					shots = weaponBurst;
+					ready = 0;
+				}
+				else
+				{
+					ready = arm.FireDelay;
+					shots = arm.FireDelay <= horizon ? weaponBurst : 0;
+				}
+
+				foreach (var pool in s.Pools)
+					if (pool.Info.Armaments.Contains(arm.Info.Name))
+						shots = Math.Min(shots, pool.CurrentAmmoCount);
+
+				if (shots <= 0)
+					continue;
+
+				var range = arm.MaxRange().Length;
+				var moveIn = dist <= range ? 0 : s.Speed > 0 ? (dist - range + s.Speed - 1) / s.Speed : int.MaxValue;
+				if (moveIn == int.MaxValue)
+					continue;
+
+				var a = Math.Max(ready, moveIn) + FlightTicks(arm.Weapon.Projectile, dist);
+				if (a > horizon)
+					continue;
+
+				var percent = 100;
+				foreach (var f in s.Firepower)
+					percent = percent * f.GetFirepowerModifier(arm.Info.Name) / 100;
+
+				total += shot * shots * percent / 100;
+				latest = Math.Max(latest, a);
+				cycle = Math.Max(cycle, arm.Weapon.ReloadDelay);
+			}
+
+			if (latest < 0 || total <= 0)
+				return 0;
+
+			impact = latest;
+			return (long)Math.Floor(total);
+		}
+
+		/// <summary>07 F1: v(j) = the summed damage per tick the target type deals to the squad's members x 1000 (Combat, Defence), floor 1; cost otherwise. By type only.</summary>
+		long TpStrength(TargetClass c, Actor target, List<Actor> members)
+		{
+			if (c is not (TargetClass.Combat or TargetClass.Defence))
+				return target.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+
+			var rules = World.Map.Rules;
+			long sum = 0;
+			foreach (var m in members)
+			{
+				var key = (target.Info.Name, m.Info.Name);
+				if (!tpStrengthPair.TryGetValue(key, out var v))
+				{
+					var dpt = BotUnitProfiles.Get(rules, target.Info, true).DamagePerTickAgainst(BotUnitProfiles.Get(rules, m.Info, true), true);
+					tpStrengthPair[key] = v = (long)Math.Round(dpt * 1000, MidpointRounding.AwayFromZero);
+				}
+
+				sum += v;
+			}
+
+			return Math.Max(1, sum);
+		}
+
+		/// <summary>
+		/// Plans the focus of one squad visit. <paramref name="scanned"/> is the attack state's circle scan (already through the
+		/// observed-enemy predicate). Fills the state's <c>Plan</c> and <c>Released</c>; the caller issues the orders.
+		/// </summary>
+		internal TargetPrioSquadState TargetPrioPlan(SquadCA owner, IReadOnlyList<Actor> scanned)
+		{
+			var st = TpStates.GetValue(owner, _ => new TargetPrioSquadState());
+			var now = World.WorldTick;
+			var interval = st.LastVisitTick < 0 ? 1 : Math.Max(1, now - st.LastVisitTick);
+			st.LastVisitTick = now;
+			st.Plan.Clear();
+			st.Released.Clear();
+
+			// Drop records of dead members and dead or unseen targets.
+			st.Pruned.Clear();
+			foreach (var kv in st.Ordered)
+				if (kv.Key.IsDead || !kv.Key.IsInWorld || kv.Value.IsDead || !kv.Value.IsInWorld || !IsNotHiddenUnit(kv.Value))
+					st.Pruned.Add(kv.Key);
+
+			foreach (var a in st.Pruned)
+				st.Ordered.Remove(a);
+
+			// Targets: seen now only.
+			st.Targets.Clear();
+			foreach (var t in scanned)
+				if (!t.IsDead && t.IsInWorld && IsNotHiddenUnit(t) && t.TraitOrDefault<IHealth>() is { HP: > 0 })
+					st.Targets.Add(t);
+
+			// Shooters: one block of at most 40 members by member index, rotating on successive visits (06 section 7).
+			var count = owner.Units.Count;
+			if (st.BlockStart >= count)
+				st.BlockStart = 0;
+
+			st.Shooters.Clear();
+			for (var k = 0; k < count && st.Shooters.Count < TargetPrioAllocator.MaxShooters; k++)
+			{
+				var a = owner.Units[(st.BlockStart + k) % count].Actor;
+				if (!a.IsDead && a.IsInWorld && ShooterOf(a).Arms.Length > 0)
+					st.Shooters.Add(a);
+			}
+
+			st.BlockStart = count > TargetPrioAllocator.MaxShooters ? (st.BlockStart + TargetPrioAllocator.MaxShooters) % count : 0;
+
+			if (st.Targets.Count == 0 || st.Shooters.Count == 0)
+			{
+				ReleaseAll(st);
+				return st;
+			}
+
+			// Quota (06 section 7): pairs per world tick per bot; over it the squad keeps its last plan.
+			if (tpPairsTick != now)
+			{
+				tpPairsTick = now;
+				tpPairsUsed = 0;
+			}
+
+			var cost = st.Shooters.Count * Math.Min(st.Targets.Count, TargetPrioAllocator.MaxTargets);
+			if (tpPairsUsed > 0 && tpPairsUsed + cost > Math.Max(1, Info.TargetPrioPairQuota))
+			{
+				KeepLastPlan(st);
+				TpLog(owner, st, "quota", 0, 0, 0, 0);
+				return st;
+			}
+
+			tpPairsUsed += cost;
+
+			// Class and group of every target, for this squad's reach set.
+			tpClasses ??= new TargetPrioClassCache(TpClassify);
+			var reachTypes = new List<BitSet<TargetableType>>(st.Shooters.Count);
+			foreach (var a in st.Shooters)
+				reachTypes.Add(a.GetEnabledTargetTypes());
+
+			var reach = TargetPrioReach.Union(reachTypes);
+			var centre = owner.CenterPosition;
+			st.Candidates.Clear();
+			foreach (var t in st.Targets)
+				st.Candidates.Add(new TargetPrioCandidate(t.ActorID, tpClasses.Get(t.Info.Name, reach), true, (t.CenterPosition - centre).HorizontalLengthSquared));
+
+			var order = TargetPrioFilter.LineOrder;
+			var filter = TpCombatFirstOn;
+			var horizon = TpKnob("tp.alloc_horizon_ticks", Info.TargetPrioAllocHorizonTicks, 10, 150);
+			var margin = TpKnob("tp.alloc_margin", Info.TargetPrioAllocMarginPermille, 1000, 1500);
+			var table = BotWeaponModelTable.Get(World.Map.Rules);
+
+			if (TpAllocOn)
+				PlanAllocator(owner, st, order, filter, horizon, margin, interval, table);
+			else
+				PlanKernel(st, order, filter, horizon, table);
+
+			// Members the module ordered earlier and that have no target now go back to the attack-move.
+			foreach (var kv in st.Ordered)
+			{
+				var still = false;
+				foreach (var p in st.Plan)
+					if (p.Member == kv.Key)
+					{
+						still = true;
+						break;
+					}
+
+				if (!still && st.Shooters.Contains(kv.Key))
+					st.Released.Add(kv.Key);
+			}
+
+			foreach (var a in st.Released)
+				st.Ordered.Remove(a);
+
+			return st;
+		}
+
+		void ReleaseAll(TargetPrioSquadState st)
+		{
+			foreach (var kv in st.Ordered)
+				st.Released.Add(kv.Key);
+
+			st.Ordered.Clear();
+		}
+
+		void KeepLastPlan(TargetPrioSquadState st)
+		{
+			foreach (var kv in st.Ordered)
+				st.Plan.Add((kv.Key, kv.Value, TargetPrioAssignReason.KillSet));
+		}
+
+		/// <summary>The groups of the filter's order that hold a candidate, in order; with the filter off one group of all candidates.</summary>
+		static int GroupIndex(TargetPrioGroup[] order, bool filter, in TargetPrioCandidate c)
+		{
+			return filter ? TargetPrioFilter.GroupOf(order, c) : 0;
+		}
+
+		void PlanAllocator(SquadCA owner, TargetPrioSquadState st, TargetPrioGroup[] order, bool filter, int horizon, int margin, int interval, BotWeaponModelTable table)
+		{
+			var alloc = st.Alloc;
+			var groups = filter ? order.Length + 1 : 1;
+			var kept = new List<TargetPrioCandidate>(TargetPrioAllocator.MaxTargets);
+			var keptActors = new List<Actor>(TargetPrioAllocator.MaxTargets);
+			var free = new List<Actor>(st.Shooters);
+			int covered = 0, partial = 0, pairs = 0, targets = 0;
+
+			for (var g = 0; g < groups && free.Count > 0; g++)
+			{
+				kept.Clear();
+				foreach (var c in st.Candidates)
+					if (GroupIndex(order, filter, c) == g)
+						kept.Add(c);
+
+				if (kept.Count == 0)
+					continue;
+
+				TargetPrioFilter.Cap(kept);
+				keptActors.Clear();
+				foreach (var c in kept)
+					foreach (var t in st.Targets)
+						if (t.ActorID == c.Id)
+						{
+							keptActors.Add(t);
+							break;
+						}
+
+				// Allocator shooters: members with a modelled valid weapon; the rest stay free for the next group or the attack-move.
+				alloc.Reset(free.Count, keptActors.Count);
+				alloc.Interval = interval;
+				alloc.Horizon = horizon;
+				alloc.MarginPermille = margin;
+				for (var i = 0; i < free.Count; i++)
+				{
+					var m = free[i];
+					alloc.ShooterId[i] = m.ActorID;
+					alloc.PreviousTargetId[i] = st.Ordered.TryGetValue(m, out var prev) ? prev.ActorID : 0;
+				}
+
+				for (var j = 0; j < keptActors.Count; j++)
+				{
+					var t = keptActors[j];
+					var armor = BotUnitProfiles.Get(World.Map.Rules, t.Info, true).Armor;
+					alloc.TargetId[j] = t.ActorID;
+					alloc.Need[j] = t.TraitOrDefault<IHealth>()?.HP ?? 0;
+					alloc.Strength[j] = TpStrength(kept[j].Class, t, free);
+					alloc.Cost[j] = t.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+					alloc.DistSq[j] = kept[j].DistSq;
+					for (var i = 0; i < free.Count; i++)
+					{
+						var volley = TpVolley(free[i], t, armor, horizon, table, out var impact, out var cycle, out var modelled);
+						if (!modelled || volley <= 0)
+							continue;
+
+						var p = TargetPrioAllocator.Pair(i, j);
+						alloc.Volley[p] = volley;
+						alloc.Impact[p] = impact;
+						alloc.CycleTicks[i] = Math.Max(alloc.CycleTicks[i], cycle);
+					}
+				}
+
+				alloc.Plan();
+				pairs += alloc.Pairs;
+				targets += keptActors.Count;
+				for (var j = 0; j < keptActors.Count; j++)
+				{
+					if (alloc.State[j] == TargetPrioTargetState.Covered)
+						covered++;
+					else if (alloc.State[j] == TargetPrioTargetState.Partial)
+						partial++;
+				}
+
+				var next = new List<Actor>(free.Count);
+				for (var i = 0; i < free.Count; i++)
+				{
+					if (alloc.Assigned[i] >= 0)
+						st.Plan.Add((free[i], keptActors[alloc.Assigned[i]], alloc.Reason[i]));
+					else
+						next.Add(free[i]);
+				}
+
+				free = next;
+			}
+
+			TpLog(owner, st, "alloc", targets, covered, partial, pairs);
+		}
+
+		void PlanKernel(TargetPrioSquadState st, TargetPrioGroup[] order, bool filter, int horizon, BotWeaponModelTable table)
+		{
+			var kept = new List<TargetPrioCandidate>();
+			TargetPrioFilter.Keep(order, st.Candidates, kept, filter);
+			TargetPrioFilter.Cap(kept);
+			var n = kept.Count;
+			var actors = new Actor[n];
+			for (var k = 0; k < n; k++)
+				foreach (var t in st.Targets)
+					if (t.ActorID == kept[k].Id)
+					{
+						actors[k] = t;
+						break;
+					}
+
+			var edps = new long[n];
+			var overkill = new long[n];
+			var dist = new long[n];
+			var ids = new uint[n];
+			var rules = World.Map.Rules;
+			foreach (var m in st.Shooters)
+			{
+				var own = BotUnitProfiles.Get(rules, m.Info, true);
+				for (var k = 0; k < n; k++)
+				{
+					var t = actors[k];
+					var profile = BotUnitProfiles.Get(rules, t.Info, true);
+					var volley = TpVolley(m, t, profile.Armor, horizon, table, out _, out _, out _);
+					edps[k] = volley <= 0 ? 0 : Math.Max(1, (long)Math.Round(own.DamagePerTickAgainst(profile, true) * 1000, MidpointRounding.AwayFromZero));
+					overkill[k] = Math.Max(0, volley - (t.TraitOrDefault<IHealth>()?.HP ?? 0));
+					dist[k] = (t.CenterPosition - m.CenterPosition).HorizontalLengthSquared;
+					ids[k] = t.ActorID;
+				}
+
+				var pick = TargetPrioKernel.Pick(n, edps, overkill, dist, ids);
+				if (pick >= 0)
+					st.Plan.Add((m, actors[pick], TargetPrioAssignReason.KillSet));
+			}
+		}
+
+		/// <summary>Decision log (06 section 8; change-only, release-safe: ids and counts of observed actors).</summary>
+		void TpLog(SquadCA owner, TargetPrioSquadState st, string mode, int targets, int covered, int partial, int pairs)
+		{
+			if (!DecisionLogOn)
+				return;
+
+			var free = st.Shooters.Count - st.Plan.Count;
+			var summary = mode + ":" + st.Shooters.Count + "/" + targets + "/" + covered + "/" + partial + "/" + free;
+			if (summary == st.LastSummary)
+				return;
+
+			st.LastSummary = summary;
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
+				.Int("seat", DecisionSeat)
+				.Str("topic", "tp_plan")
+				.Str("reason", mode)
+				.Int("squad", Squads.IndexOf(owner))
+				.Int("shooters", st.Shooters.Count)
+				.Int("targets", targets)
+				.Int("covered", covered)
+				.Int("partial", partial)
+				.Int("free", free)
+				.Int("pairs", pairs));
+		}
+
+		/// <summary>One changed assignment (06 section 8): shooter, target, reason.</summary>
+		internal void TpLogAssign(Actor member, Actor target, TargetPrioAssignReason reason)
+		{
+			if (!DecisionLogOn)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
+				.Int("seat", DecisionSeat)
+				.Str("topic", "tp_assign")
+				.Str("reason", reason switch
+				{
+					TargetPrioAssignReason.Finisher => "finisher",
+					TargetPrioAssignReason.Partial => "partial",
+					_ => "kill_set"
+				})
+				.Long("shooter", member.ActorID)
+				.Long("target", target.ActorID));
+		}
+	}
+}

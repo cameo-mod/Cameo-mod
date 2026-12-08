@@ -4921,6 +4921,11 @@ Player:
 		# ARTY-01 + DEFEND-ALLY-01 (USER P0, 2026-11-23): artillery micro and allied defence. @classic keeps the defaults (off).
 		ArtyMicroEnabled: true
 		ArtyStructFirstEnabled: true
+		# TARGET-PRIO stage 2 S1 (USER 2026-12-07: combat first, exact-kill focus fire; rows tp_combat_first, tp_edps_kernel, tp_focus_all_squads, tp_alloc).
+		TargetPrioCombatFirst: true
+		TargetPrioEdpsKernel: true
+		TargetPrioFocusAllSquads: true
+		TargetPrioAllocator: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -5138,6 +5143,11 @@ Player:
 		# ARTY-01 + DEFEND-ALLY-01 (USER P0, 2026-11-23): artillery micro and allied defence. @classic keeps the defaults (off).
 		ArtyMicroEnabled: true
 		ArtyStructFirstEnabled: true
+		# TARGET-PRIO stage 2 S1 (USER 2026-12-07: combat first, exact-kill focus fire; rows tp_combat_first, tp_edps_kernel, tp_focus_all_squads, tp_alloc).
+		TargetPrioCombatFirst: true
+		TargetPrioEdpsKernel: true
+		TargetPrioFocusAllSquads: true
+		TargetPrioAllocator: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -5351,6 +5361,11 @@ Player:
 		# ARTY-01 + DEFEND-ALLY-01 (USER P0, 2026-11-23): artillery micro and allied defence. @classic keeps the defaults (off).
 		ArtyMicroEnabled: true
 		ArtyStructFirstEnabled: true
+		# TARGET-PRIO stage 2 S1 (USER 2026-12-07: combat first, exact-kill focus fire; rows tp_combat_first, tp_edps_kernel, tp_focus_all_squads, tp_alloc).
+		TargetPrioCombatFirst: true
+		TargetPrioEdpsKernel: true
+		TargetPrioFocusAllSquads: true
+		TargetPrioAllocator: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -5566,6 +5581,11 @@ Player:
 		# ARTY-01 + DEFEND-ALLY-01 (USER P0, 2026-11-23): artillery micro and allied defence. @classic keeps the defaults (off).
 		ArtyMicroEnabled: true
 		ArtyStructFirstEnabled: true
+		# TARGET-PRIO stage 2 S1 (USER 2026-12-07: combat first, exact-kill focus fire; rows tp_combat_first, tp_edps_kernel, tp_focus_all_squads, tp_alloc).
+		TargetPrioCombatFirst: true
+		TargetPrioEdpsKernel: true
+		TargetPrioFocusAllSquads: true
+		TargetPrioAllocator: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -5781,6 +5801,11 @@ Player:
 		# ARTY-01 + DEFEND-ALLY-01 (USER P0, 2026-11-23): artillery micro and allied defence. @classic keeps the defaults (off).
 		ArtyMicroEnabled: true
 		ArtyStructFirstEnabled: true
+		# TARGET-PRIO stage 2 S1 (USER 2026-12-07: combat first, exact-kill focus fire; rows tp_combat_first, tp_edps_kernel, tp_focus_all_squads, tp_alloc).
+		TargetPrioCombatFirst: true
+		TargetPrioEdpsKernel: true
+		TargetPrioFocusAllSquads: true
+		TargetPrioAllocator: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -5993,6 +6018,11 @@ Player:
 		# ARTY-01 + DEFEND-ALLY-01 (USER P0, 2026-11-23): artillery micro and allied defence. @classic keeps the defaults (off).
 		ArtyMicroEnabled: true
 		ArtyStructFirstEnabled: true
+		# TARGET-PRIO stage 2 S1 (USER 2026-12-07: combat first, exact-kill focus fire; rows tp_combat_first, tp_edps_kernel, tp_focus_all_squads, tp_alloc).
+		TargetPrioCombatFirst: true
+		TargetPrioEdpsKernel: true
+		TargetPrioFocusAllSquads: true
+		TargetPrioAllocator: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true

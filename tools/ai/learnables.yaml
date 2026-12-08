@@ -841,3 +841,33 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    tp.alloc_margin:
+        rank: 60
+        name: TARGET-PRIO exact-kill margin, per mille of a target's need that a kill set must reach (TARGET_PRIO_06 section 8, ablation row tp_alloc)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs:SquadManagerBotModuleCA; BotModuleLogic/TargetPrioAllocator.cs:TargetPrioAllocator
+        knob: TargetPrioAllocMarginPermille
+        bounds: min=1000,max=1500,safety_floor=1000,unit=permille_of_need
+        prior: 1000
+        feature_schema: S.squad_shooters,S.targets_seen,S.covered,S.partial,E.target_class,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,squad_type,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    tp.alloc_horizon_ticks:
+        rank: 61
+        name: TARGET-PRIO plan horizon H in ticks, a volley landing later is not planned (TARGET_PRIO_06 section 8, ablation row tp_alloc)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs:SquadManagerBotModuleCA; BotModuleLogic/TargetPrioAllocator.cs:TargetPrioAllocator
+        knob: TargetPrioAllocHorizonTicks
+        bounds: min=10,max=150,safety_floor=10,unit=ticks
+        prior: 40
+        feature_schema: S.squad_shooters,S.targets_seen,S.free_share,E.target_class,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,squad_type,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
