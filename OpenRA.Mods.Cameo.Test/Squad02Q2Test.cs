@@ -162,7 +162,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(wiring, Does.Contain("if (ArmyRolesOn && ArmyMainSquad() is { } main)\n\t\t\t\treturn main;\n\n\t\t\treturn newWave.IsValid ? newWave : null;"), "off = the old newest-wave rule");
 
 			var cap = RepoFile(Bots + "SquadManagerBotModuleCA.HarassCap.cs");
-			Assert.That(cap, Does.Contain("if (ArmyRolesOn)\n\t\t\t{\n\t\t\t\tvar byValue = HarassCapAllowsByValue(candidate);"), "D5: by value under the pipeline, by count otherwise");
+			Assert.That(cap, Does.Contain("if (ArmyRolesOn)\n\t\t\t{\n\t\t\t\tvar byValue = HarassCapAllowsByValue(candidate, bot);"), "D5: by value under the pipeline, by count otherwise");
 			Assert.That(cap, Does.Contain("\t\t\t\treturn byValue;"), "D5: the value-based answer is what the cap returns");
 		}
 
