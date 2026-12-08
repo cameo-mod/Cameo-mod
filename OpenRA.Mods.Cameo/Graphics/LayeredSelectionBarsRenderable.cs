@@ -41,17 +41,17 @@ namespace OpenRA.Mods.Cameo.Graphics
 		readonly Rectangle decorationBounds;
 
 		public LayeredSelectionBarsRenderable(Actor actor, Rectangle decorationBounds, bool displayHealth, bool displayExtra)
-			: this(actor.CenterPosition, actor, decorationBounds)
+			: this(actor.CenterPosition, actor, decorationBounds, displayHealth, displayExtra)
 		{
-			DisplayHealth = displayHealth;
-			DisplayExtra = displayExtra;
 		}
 
-		public LayeredSelectionBarsRenderable(WPos pos, Actor actor, Rectangle decorationBounds)
+		public LayeredSelectionBarsRenderable(WPos pos, Actor actor, Rectangle decorationBounds, bool displayHealth = false, bool displayExtra = false)
 		{
 			Pos = pos;
 			this.actor = actor;
 			this.decorationBounds = decorationBounds;
+			DisplayHealth = displayHealth;
+			DisplayExtra = displayExtra;
 		}
 
 		public WPos Pos { get; }
@@ -62,7 +62,7 @@ namespace OpenRA.Mods.Cameo.Graphics
 		public bool IsDecoration => true;
 
 		public IRenderable WithZOffset(int newOffset) { return this; }
-		public IRenderable OffsetBy(in WVec vec) { return new LayeredSelectionBarsRenderable(Pos + vec, actor, decorationBounds); }
+		public IRenderable OffsetBy(in WVec vec) { return new LayeredSelectionBarsRenderable(Pos + vec, actor, decorationBounds, DisplayHealth, DisplayExtra); }
 		public IRenderable AsDecoration() { return this; }
 
 		/// <summary>
@@ -156,36 +156,39 @@ namespace OpenRA.Mods.Cameo.Graphics
 
 			// Split the extras before drawing anything: the health bar's row depends on how
 			// many LAYER bars are going to sit above it.
-			var layers = new List<(int Rank, ISelectionBar Bar)>();
-			var others = new List<ISelectionBar>();
+			var layers = new List<(int Rank, int Order, float Value, Color Color)>();
+			var others = new List<(float Value, Color Color)>();
 			if (DisplayExtra)
 			{
 				foreach (var bar in actor.TraitsImplementing<ISelectionBar>())
 				{
 					// Same visibility test Common uses — a bar reporting 0 that does not ask
 					// to be shown when empty takes up no row at all.
-					if (bar.GetValue() == 0 && !bar.DisplayWhenEmpty)
+					var value = bar.GetValue();
+					if (!float.IsFinite(value) || (value == 0 && !bar.DisplayWhenEmpty))
 						continue;
 
+					value = System.Math.Clamp(value, 0f, 1f);
+					var color = bar.GetColor();
 					var rank = LayerRank(bar);
 					if (rank >= 0)
-						layers.Add((rank, bar));
+						layers.Add((rank, layers.Count, value, color));
 					else
-						others.Add(bar);
+						others.Add((value, color));
 				}
 
 				// Sort by stack position, not by trait declaration order. Declaration order
 				// happens to be right today, but it is an accident of which template was
 				// inherited first and would silently flip the shield and armor bars the
 				// moment somebody reordered an Inherits line.
-				layers.Sort((a, b) => a.Rank.CompareTo(b.Rank));
+				layers.Sort((a, b) => a.Rank != b.Rank ? a.Rank.CompareTo(b.Rank) : a.Order.CompareTo(b.Order));
 			}
 
 			var row = 0;
-			foreach (var (_, bar) in layers)
+			foreach (var (_, _, value, color) in layers)
 			{
 				var offset = new Vector2(0, row * BarSpacing);
-				DrawBar(start + offset, end + offset, bar.GetValue(), bar.GetColor());
+				DrawBar(start + offset, end + offset, value, color);
 				row++;
 			}
 
@@ -199,10 +202,10 @@ namespace OpenRA.Mods.Cameo.Graphics
 			// it is not being drawn, so toggling the health bar cannot make the ammo bar jump.
 			row++;
 
-			foreach (var bar in others)
+			foreach (var (value, color) in others)
 			{
 				var offset = new Vector2(0, row * BarSpacing);
-				DrawBar(start + offset, end + offset, bar.GetValue(), bar.GetColor());
+				DrawBar(start + offset, end + offset, value, color);
 				row++;
 			}
 		}
