@@ -200,10 +200,10 @@
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Context feature vectors (task 01a11190, DESIGN_2026-10-15 v2): anonymous map + seen-side opponent
 	# feature rows on their own JSONL channel — provider only, no gameplay consumer, no orders, no RNG.
-	# The arm sets Bots (switch group BX_context_providers); empty by default - inert on master.
+	# The arm sets Bots (switch group BX_context_providers); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@contextfeatures:
 		Condition: context_features
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# DIFFICULTY SCALE (DESIGN §19.1, maintainer 2026-09-28): every number below lies on ONE straight line
 	# from noob to cameogod, in EQUAL steps; an integer that cannot split evenly is the rounded line.
 	# Every field is written in every tier, so no tier silently falls back to a C# default.
