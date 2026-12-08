@@ -82,6 +82,38 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				: hasMemory ? (true, true, memoryNeutral, maxWeight > 0)
 				: (false, false, false, false);
 
+		/// <summary>How a contest claim ended, as far as the seat can KNOW. Unknown = the building was out of view and its last-known record shows no change: the walkers are gone but
+		/// what happened to the building is hidden, so it is neither a loss nor a win.</summary>
+		public enum ClaimOutcome { Done, TargetGone, ContestLost, LostUnits, Stuck, Superseded, Unknown }
+
+		/// <summary>
+		/// CIVIL-GARRISON fog fix (terminal): the outcome of a closed claim from own units and from observed state only. Own units decide Superseded, Stuck (own timer) and Done (a walker is
+		/// inside, or we own the building). Beyond that the building is read live ONLY while its cell is in view (<paramref name="inView"/>): destroyed = TargetGone, enemy-owned =
+		/// ContestLost, else LostUnits. Out of view it is read only through its last-known record (an enemy owner seen earlier = ContestLost); with no such record the outcome is
+		/// Unknown. The live readers arrive lazy so an unseen building's death or owner is never read (the two-world fog test passes readers that throw).
+		/// </summary>
+		public static ClaimOutcome ClaimTerminal(bool superseded, bool timedOut, bool anyInside, bool ownedByUs,
+			bool inView, Func<bool> liveGone, Func<bool> liveEnemy, bool hasMemory, bool memoryEnemy)
+		{
+			if (superseded)
+				return ClaimOutcome.Superseded;
+
+			if (timedOut)
+				return ClaimOutcome.Stuck;
+
+			if (anyInside || ownedByUs)
+				return ClaimOutcome.Done;
+
+			if (inView)
+				return liveGone() ? ClaimOutcome.TargetGone : liveEnemy() ? ClaimOutcome.ContestLost : ClaimOutcome.LostUnits;
+
+			return hasMemory && memoryEnemy ? ClaimOutcome.ContestLost : ClaimOutcome.Unknown;
+		}
+
+		/// <summary>Only an observed bleed (a loss, a wedge, a captured-by-enemy sighting) backs off the next contest; Unknown, Done, TargetGone and Superseded change no streak and no cooldown.</summary>
+		public static bool BleedsContest(ClaimOutcome outcome) =>
+			outcome == ClaimOutcome.LostUnits || outcome == ClaimOutcome.Stuck || outcome == ClaimOutcome.ContestLost;
+
 		/// <summary>One more walker fits a REMEMBERED garrison (empty by the neutral-owner rule): the running weight plus the walker stays within the building's capacity.</summary>
 		public static bool RememberedFits(int maxWeight, int usedWeight, int walkerWeight) => usedWeight + walkerWeight <= maxWeight;
 

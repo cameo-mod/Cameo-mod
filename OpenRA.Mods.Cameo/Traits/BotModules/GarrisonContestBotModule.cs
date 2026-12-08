@@ -326,9 +326,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var (id, anyInside, superseded, timedOut) in prune)
 			{
 				claimWalkers.Remove(id);
+				CPos? claimCell = claimCells.TryGetValue(id, out var closedCell) ? closedCell : null;
 				claimCells.Remove(id);
 				claimStartTicks.Remove(id);
-				WriteClaimClosed(id, anyInside, superseded, timedOut);
+				WriteClaimClosed(id, claimCell, anyInside, superseded, timedOut);
 			}
 
 			if (GarrisonContestRules.ClaimsFull(claimWalkers.Count, Info.MaxConcurrentClaims))
@@ -527,32 +528,43 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Every resolved contest claim writes a terminal card line - occupied, lost to the enemy, target
 		// destroyed, or the walkers died in transit. Without it the archive holds open claims forever.
-		void WriteClaimClosed(uint building, bool anyInside, bool superseded = false, bool timedOut = false)
+		void WriteClaimClosed(uint building, CPos? claimCell, bool anyInside, bool superseded = false, bool timedOut = false)
 		{
+			// FOG FIX (terminal): the outcome comes from own units and from what the seat can SEE or remember, never from the live state of an unseen building.
+			// The live actor is read only inside the in-view branch of the rule (lazy readers); an unseen outcome is Unknown and neutral.
 			var actor = world.GetActorById(building);
+			var ownedByUs = actor != null && !actor.IsDead && actor.Owner == player;
+			var inView = claimCell != null && player.Shroud.IsVisible(claimCell.Value);
+			var memory = player.FrozenActorLayer?.FromID(building);
+			var hasMemory = memory != null && memory.IsValid;
+			var memoryEnemy = hasMemory && memory.Owner.RelationshipWith(player) == PlayerRelationship.Enemy;
+
+			var outcome = GarrisonContestRules.ClaimTerminal(superseded, timedOut, anyInside, ownedByUs, inView,
+				() => actor == null || actor.IsDead,
+				() => actor.Owner.RelationshipWith(player) == PlayerRelationship.Enemy,
+				hasMemory, memoryEnemy);
+
 			string reason;
-			if (superseded)
-				reason = BotMissionReasons.Superseded;   // TC-2e: outranked ally holds the claim — nothing was lost
-			else if (timedOut)
-				reason = BotMissionReasons.Stuck;        // walkers wedged en route - never arrived, never died
-			else if (anyInside || (actor != null && !actor.IsDead && actor.Owner == player))
-				reason = BotMissionReasons.Done;
-			else if (actor == null || actor.IsDead)
-				reason = BotMissionReasons.TargetGone;
-			else if (actor.Owner.RelationshipWith(player) == PlayerRelationship.Enemy)
-				reason = "x_contest_lost";
-			else
-				reason = BotMissionReasons.LostUnits;
+			switch (outcome)
+			{
+				case GarrisonContestRules.ClaimOutcome.Superseded: reason = BotMissionReasons.Superseded; break;   // TC-2e: outranked ally holds the claim - nothing was lost
+				case GarrisonContestRules.ClaimOutcome.Stuck: reason = BotMissionReasons.Stuck; break;             // walkers wedged en route - never arrived, never died
+				case GarrisonContestRules.ClaimOutcome.Done: reason = BotMissionReasons.Done; break;
+				case GarrisonContestRules.ClaimOutcome.TargetGone: reason = BotMissionReasons.TargetGone; break;
+				case GarrisonContestRules.ClaimOutcome.ContestLost: reason = "x_contest_lost"; break;
+				case GarrisonContestRules.ClaimOutcome.LostUnits: reason = BotMissionReasons.LostUnits; break;
+				default: reason = BotMissionReasons.Dropped; break;                                                // unseen: no result either way
+			}
 
 			// Bleeding memory: a consecutive lost_units/x_contest_lost/stuck streak backs off re-contests on
 			// the same building; a landed claim clears it. Stuck counts - a wedged path is topological, so a
-			// re-claim sends the next walkers into the same dead end. Superseded is neutral - nothing bled.
-			if (reason == BotMissionReasons.Done)
+			// re-claim sends the next walkers into the same dead end. Superseded and Unknown are neutral - nothing bled, or nothing seen.
+			if (outcome == GarrisonContestRules.ClaimOutcome.Done)
 			{
 				contestFailures.Remove(building);
 				contestCooldowns.Remove(building);
 			}
-			else if (reason == BotMissionReasons.LostUnits || reason == BotMissionReasons.Stuck || reason == "x_contest_lost")
+			else if (GarrisonContestRules.BleedsContest(outcome))
 			{
 				var streak = contestFailures.TryGetValue(building, out var f) ? f + 1 : 1;
 				contestFailures[building] = streak;
@@ -569,7 +581,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Reason = reason,
 				Executor = nameof(GarrisonContestBotModule),
 				MissionType = "garrison_contest",
-				TargetCell = actor?.Location,
+				TargetCell = claimCell,
 				Tick = world.WorldTick
 			});
 		}

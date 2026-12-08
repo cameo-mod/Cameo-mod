@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -98,6 +99,72 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("if (!a.CanBeViewedByPlayer(player))\n\t\t\t\t\tcontinue;"), "the live list is read only for buildings in view");
 			Assert.That(src, Does.Contain("Target.FromFrozenActor(garrison.Frozen)"), "the claim of a remembered building is ordered on its record");
 			Assert.That(src, Does.Not.Contain("observed[a.ActorID]"), "no live-actor candidate map is left");
+		}
+
+		static GarrisonContestRules.ClaimOutcome Closed(bool inView, Func<bool> liveGone, Func<bool> liveEnemy, bool hasMemory = true, bool memoryEnemy = false,
+			bool superseded = false, bool timedOut = false, bool anyInside = false, bool ownedByUs = false) =>
+			GarrisonContestRules.ClaimTerminal(superseded, timedOut, anyInside, ownedByUs, inView, liveGone, liveEnemy, hasMemory, memoryEnemy);
+
+		[Test]
+		public void AnUnseenBuildingsHiddenOutcomeNeverChangesTheClaimClosedResult()
+		{
+			// CHATGPT S7 terminal fog P0, two-world: the SAME observations (building out of view, last-known record shows it neutral) in worlds whose HIDDEN outcome differs
+			// (still standing neutral / destroyed / captured by the enemy). The live readers throw: the rule must never touch them out of view. Identical outcome => identical cooldowns.
+			var worlds = new[] { (Gone: false, Enemy: false), (Gone: true, Enemy: false), (Gone: false, Enemy: true) };
+			var outcomes = new List<GarrisonContestRules.ClaimOutcome>();
+			foreach (var hidden in worlds)
+			{
+				var reads = 0;
+				outcomes.Add(Closed(false, () => { reads++; return hidden.Gone; }, () => { reads++; return hidden.Enemy; }));
+				Assert.That(reads, Is.EqualTo(0), "the hidden state of an unseen building was read: " + hidden);
+			}
+
+			Assert.That(outcomes[0], Is.EqualTo(GarrisonContestRules.ClaimOutcome.Unknown));
+			Assert.That(outcomes, Is.All.EqualTo(outcomes[0]), "same observations, different hidden outcome => identical result");
+			Assert.That(GarrisonContestRules.BleedsContest(outcomes[0]), Is.False, "no streak and no cooldown change for an unseen outcome");
+
+			// No record at all is the same: unknown, neutral.
+			var noRecord = Closed(false, () => true, () => true, hasMemory: false);
+			Assert.That(noRecord, Is.EqualTo(GarrisonContestRules.ClaimOutcome.Unknown));
+			Assert.That(GarrisonContestRules.BleedsContest(noRecord), Is.False);
+		}
+
+		[Test]
+		public void ASeenOutcomeAndOwnUnitsStillDecideTheClaimAndOnlyBleedsBackOff()
+		{
+			Func<bool> never = () => throw new InvalidOperationException("must not be read");
+
+			// In view the live state is read: the three worlds now differ, as they should.
+			Assert.That(Closed(true, () => true, never), Is.EqualTo(GarrisonContestRules.ClaimOutcome.TargetGone));
+			Assert.That(Closed(true, () => false, () => true), Is.EqualTo(GarrisonContestRules.ClaimOutcome.ContestLost));
+			Assert.That(Closed(true, () => false, () => false), Is.EqualTo(GarrisonContestRules.ClaimOutcome.LostUnits));
+
+			// Out of view an ENEMY owner seen earlier is knowledge, not a leak.
+			Assert.That(Closed(false, never, never, memoryEnemy: true), Is.EqualTo(GarrisonContestRules.ClaimOutcome.ContestLost));
+
+			// Own units: a walker inside or our own building is Done even unseen; the own timeout is Stuck; superseded outranks the rest.
+			Assert.That(Closed(false, never, never, anyInside: true), Is.EqualTo(GarrisonContestRules.ClaimOutcome.Done));
+			Assert.That(Closed(false, never, never, ownedByUs: true), Is.EqualTo(GarrisonContestRules.ClaimOutcome.Done));
+			Assert.That(Closed(false, never, never, timedOut: true), Is.EqualTo(GarrisonContestRules.ClaimOutcome.Stuck));
+			Assert.That(Closed(false, never, never, superseded: true, timedOut: true), Is.EqualTo(GarrisonContestRules.ClaimOutcome.Superseded));
+
+			foreach (var bleeds in new[] { GarrisonContestRules.ClaimOutcome.LostUnits, GarrisonContestRules.ClaimOutcome.Stuck, GarrisonContestRules.ClaimOutcome.ContestLost })
+				Assert.That(GarrisonContestRules.BleedsContest(bleeds), Is.True, bleeds.ToString());
+			foreach (var neutral in new[] { GarrisonContestRules.ClaimOutcome.Done, GarrisonContestRules.ClaimOutcome.TargetGone, GarrisonContestRules.ClaimOutcome.Superseded, GarrisonContestRules.ClaimOutcome.Unknown })
+				Assert.That(GarrisonContestRules.BleedsContest(neutral), Is.False, neutral.ToString());
+		}
+
+		[Test]
+		public void TheTerminalReasonIsReadThroughTheRuleAndTheLiveActorOnlyInsideTheInViewReaders()
+		{
+			// Source pin (stopgap beside the rule test): the module may not branch on the live actor's death or owner directly.
+			var src = Source("mods/Cameo/Traits/BotModules/GarrisonContestBotModule.cs");
+			Assert.That(src, Does.Contain("GarrisonContestRules.ClaimTerminal(superseded, timedOut, anyInside, ownedByUs, inView,"));
+			Assert.That(src, Does.Contain("player.Shroud.IsVisible(claimCell.Value)"), "in view = the claimed cell is visible now");
+			Assert.That(src, Does.Contain("() => actor == null || actor.IsDead,\n\t\t\t\t() => actor.Owner.RelationshipWith(player) == PlayerRelationship.Enemy,"), "the live readers are lazy lambdas");
+			Assert.That(src, Does.Not.Contain("else if (actor == null || actor.IsDead)"), "no direct live branch on an unseen building");
+			Assert.That(src, Does.Contain("TargetCell = claimCell,"), "the card records the claimed cell, not the live actor's location");
+			Assert.That(src, Does.Contain("GarrisonContestRules.BleedsContest(outcome)"));
 		}
 	}
 }
