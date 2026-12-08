@@ -3,6 +3,40 @@
 ###############################################################
 ########################## FUNCTIONS ##########################
 ###############################################################
+# MAKE-RC-01: a failed compile must fail the script. The build is failed when dotnet returns a non-zero exit code OR its output reports "N Error(s)" with
+# N > 0 (make.ps1 returned 0 for a CS0246 compile error on 2026-12-08). The failure is remembered and the script exits 1 at its end.
+$script:makeFailed = $false
+$script:lastBuildFailed = $false
+function Test-BuildOutputFailed([int] $exitCode, $output)
+{
+	if ($exitCode -ne 0)
+	{
+		return $true
+	}
+
+	foreach ($line in @($output))
+	{
+		if ("$line" -match '(?<![0-9])[1-9][0-9]* Error\(s\)')
+		{
+			return $true
+		}
+	}
+
+	return $false
+}
+
+function Invoke-DotnetBuild([string[]] $buildArguments)
+{
+	# The build output stays on the output stream (callers and logs see it unchanged); the verdict is in $script:lastBuildFailed.
+	& dotnet build @buildArguments | Tee-Object -Variable buildOutput
+	$exitCode = $LASTEXITCODE
+	$script:lastBuildFailed = Test-BuildOutputFailed $exitCode $buildOutput
+	if ($script:lastBuildFailed)
+	{
+		$script:makeFailed = $true
+	}
+}
+
 function All-Command
 {
 	If (!(Test-Path "*.sln"))
@@ -17,9 +51,9 @@ function All-Command
 	}
 
 	Write-Host "Building $modID in" $configuration "configuration..." -ForegroundColor Cyan
-	dotnet build CameoMod.sln -c $configuration --nologo -p:TargetPlatform=win-x64
+	Invoke-DotnetBuild @("CameoMod.sln", "-c", $configuration, "--nologo", "-p:TargetPlatform=win-x64")
 
-	if ($lastexitcode -ne 0)
+	if ($script:lastBuildFailed)
 	{
 		Write-Host "Build failed. If just the development tools failed to build, try installing Visual Studio. You may also still be able to run the game." -ForegroundColor Red
 	}
@@ -120,8 +154,8 @@ function Check-Command
 
 	# Enabling EnforceCodeStyleInBuild and GenerateDocumentationFile as a workaround for some code style rules (in particular IDE0005) being bugged and not reporting warnings/errors otherwise.
 	dotnet clean CameoMod.sln -c Debug --nologo --verbosity minimal
-	dotnet build CameoMod.sln -c Debug --nologo -warnaserror -p:TargetPlatform=win-x64 -p:EnforceCodeStyleInBuild=true -p:GenerateDocumentationFile=true
-	if ($lastexitcode -ne 0)
+	Invoke-DotnetBuild @("CameoMod.sln", "-c", "Debug", "--nologo", "-warnaserror", "-p:TargetPlatform=win-x64", "-p:EnforceCodeStyleInBuild=true", "-p:GenerateDocumentationFile=true")
+	if ($script:lastBuildFailed)
 	{
 		Write-Host "Build failed." -ForegroundColor Red
 	}
@@ -461,4 +495,10 @@ switch ($execute)
 if ($args.Length -eq 0)
 {
 	WaitForInput
+}
+
+# MAKE-RC-01: a failed build is a failed script.
+if ($script:makeFailed)
+{
+	exit 1
 }
