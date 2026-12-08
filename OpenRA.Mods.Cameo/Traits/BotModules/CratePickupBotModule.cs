@@ -83,6 +83,14 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("CRATE-RESERVE-01: a remembered crate that has not been seen again is forgotten after this many ticks.")]
 		public readonly int CrateMemoryTicks = 9000;
 
+		[Desc("PERF-PLAYTEST-01 slice 2 (row crate_path_field, default off): the path search's enemy cost comes from a field built once per tick (CrateThreatField),",
+			"not from an area query per expanded node, and a scan computes at most PathsPerScan paths; the rest wait for the next bot tick. Gated by SwitchCondition.",
+			"Off = the per-node query and no cap, unchanged.")]
+		public readonly bool PathField = false;
+
+		[Desc("PERF-PLAYTEST-01 slice 2: paths one crate scan may compute while PathField is on. 0 or less = no cap.")]
+		public readonly int PathsPerScan = 2;
+
 		public override object Create(ActorInitializer init) { return new CratePickupBotModule(init.Self, this); }
 	}
 
@@ -103,6 +111,18 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool FogOn => Info.FogEngCrate && switchesActive && !ablateFogEngCrate.Off(player, AblationIds.FogEngCrate);
 		readonly HashSet<CPos> reservedCrateCells = [];
 		bool ReserveOn => Info.CrateReserveMcv && switchesActive && !ablateReserve.Off(player, AblationIds.CrateReserveMcv);
+
+		// PERF-PLAYTEST-01 slice 2 (row crate_path_field).
+		AblationLatch ablatePathField;
+		bool PathFieldOn => Info.PathField && switchesActive && !ablatePathField.Off(player, AblationIds.CratePathField);
+		readonly CrateThreatField threatField = new();
+		readonly Dictionary<CPos, int> threatMemo = [];
+		int threatTick = -1;
+		int pathsLeft;
+		bool pathCapHit;
+
+		// Cells a capped round already searched a path to: a resumed scan goes on with the others, so unreachable crates cannot hold every tick.
+		readonly HashSet<CPos> triedCells = [];
 
 		// LC2: crate -> (collector, tick ordered). Released by ReservationStale; the old List<Actor> was never cleared.
 		readonly Dictionary<Actor, (Actor Collector, int Tick)> reservations = [];
@@ -156,6 +176,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!scanForCratesCooldown.Ready(clock.VisitTick))
 				return;
 
+			BeginPathBudget();
 			if (ReserveOn && TryReservedScan(bot, clock))
 				return;
 
@@ -194,6 +215,13 @@ namespace OpenRA.Mods.Cameo.Traits
 				if ((crate.Location - crateCollector.Location).Length > maxProximity)
 					continue;
 
+				// Slice 2: a crate this round already searched is skipped; the cap is reached = the crates left wait for the next bot tick.
+				if (Tried(crate.Location))
+					continue;
+
+				if (!TakePath(crate.Location))
+					break;
+
 				idleUnits.Remove(crateCollector);
 
 				var target = PathToNextCrate(crateCollector, crate);
@@ -209,6 +237,63 @@ namespace OpenRA.Mods.Cameo.Traits
 				bot.QueueOrder(new Order("Move", crateCollector, target, true));
 				reservations[crate] = (crateCollector, world.WorldTick);
 			}
+
+			ResumeIfCapped(clock);
+		}
+
+		// PERF-PLAYTEST-01 slice 2: the path budget of one scan. Off = no cap. A round of scans ends with the first scan the cap did not stop.
+		void BeginPathBudget()
+		{
+			if (!pathCapHit)
+				triedCells.Clear();
+
+			pathsLeft = PathFieldOn && Info.PathsPerScan > 0 ? Info.PathsPerScan : int.MaxValue;
+			pathCapHit = false;
+		}
+
+		bool Tried(CPos cell) => pathsLeft != int.MaxValue && triedCells.Contains(cell);
+
+		bool TakePath(CPos cell)
+		{
+			if (pathsLeft == int.MaxValue)
+				return true;
+
+			if (pathsLeft <= 0)
+			{
+				pathCapHit = true;
+				return false;
+			}
+
+			pathsLeft--;
+			triedCells.Add(cell);
+			return true;
+		}
+
+		// A scan stopped by the cap goes on in the next bot tick instead of waiting the whole scan interval.
+		void ResumeIfCapped((int VisitTick, int Elapsed, bool InVisit) clock)
+		{
+			if (pathCapHit)
+				scanForCratesCooldown.Start(clock.VisitTick, 1);
+		}
+
+		// The old per-node enemy term, from a field built at most once per tick and memoised per cell. Nothing moves inside a tick, so it equals the per-node query.
+		int ThreatCost(CPos location)
+		{
+			var now = world.WorldTick;
+			if (threatTick != now)
+			{
+				threatTick = now;
+				threatMemo.Clear();
+				threatField.Reset(Info.EnemyAvoidanceRadius);
+				foreach (var u in world.ActorsHavingTrait<IOccupySpace>())
+					if (u.IsInWorld && !u.IsDead && player.RelationshipWith(u.Owner) == PlayerRelationship.Enemy && u.CanBeViewedByPlayer(player))
+						threatField.Add(u.CenterPosition);
+			}
+
+			if (!threatMemo.TryGetValue(location, out var cost))
+				threatMemo[location] = cost = threatField.Cost(world.Map.CenterOfCell(location));
+
+			return cost;
 		}
 
 		const string LeaseOwner = nameof(CratePickupBotModule);
@@ -338,6 +423,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					}
 				}
 
+				ResumeIfCapped(clock);
 				return true;
 			}
 
@@ -362,6 +448,13 @@ namespace OpenRA.Mods.Cameo.Traits
 				units.RemoveAll(u => used.Contains(u));
 			}
 
+			// Slice 2: a scan stopped by the cap sends no spare hunters yet; the units it did not reach may still get a crate in the next bot tick.
+			if (pathCapHit)
+			{
+				ResumeIfCapped(clock);
+				return true;
+			}
+
 			// Spare units search unexplored (then fogged) areas for more crates, each to a different place.
 			if (units.Count > 0)
 			{
@@ -384,6 +477,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		bool SendToCrate(IBot bot, IBotUnitLeases leases, Actor collector, CPos cell)
 		{
+			if (Tried(cell) || !TakePath(cell))
+				return false;
+
 			var target = PathToCell(collector, cell);
 			if (target.Type == TargetType.Invalid)
 				return false;
@@ -478,6 +574,18 @@ namespace OpenRA.Mods.Cameo.Traits
 		Target PathToCell(Actor collector, CPos crateCell)
 		{
 			var mobile = collector.Trait<Mobile>();
+
+			// Slice 2 (row crate_path_field): the same cost from the per-tick field.
+			if (PathFieldOn)
+			{
+				var fieldPath = mobile.PathFinder.FindPathToTargetCell(
+					collector, [collector.Location], crateCell, BlockedByActor.Stationary,
+					location => ThreatCost(location)
+					+ (reservedCrateCells.Count > 0 && location != crateCell && reservedCrateCells.Contains(location) ? 10000 : 0));
+
+				return fieldPath.Count == 0 ? Target.Invalid : Target.FromCell(world, crateCell);
+			}
+
 			var path = mobile.PathFinder.FindPathToTargetCell(
 				collector, [collector.Location], crateCell, BlockedByActor.Stationary,
 				location => world.FindActorsInCircle(world.Map.CenterOfCell(location), Info.EnemyAvoidanceRadius)
