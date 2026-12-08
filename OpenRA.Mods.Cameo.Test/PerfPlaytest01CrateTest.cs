@@ -141,12 +141,12 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The cap: every path goes through TakePath (old scan and reserve scan), and a capped scan resumes in the next bot tick.
 			Assert.That(m, Does.Contain("\t\t\tBeginPathBudget();\n\t\t\tif (ReserveOn && TryReservedScan(bot, clock))"));
-			Assert.That(m, Does.Contain("\t\t\t\tif (Tried(crate.Location))\n\t\t\t\t\tcontinue;\n\n\t\t\t\tif (!TakePath(crate.Location))\n\t\t\t\t\tbreak;\n\n\t\t\t\tidleUnits.Remove(crateCollector);"));
-			Assert.That(m, Does.Contain("\t\tbool SendToCrate(IBot bot, IBotUnitLeases leases, Actor collector, CPos cell)\n\t\t{\n\t\t\tif (Tried(cell) || !TakePath(cell))\n\t\t\t\treturn false;"));
+			Assert.That(m, Does.Contain("\t\t\t\tif (!TakePath(crateCollector, crate.Location))\n\t\t\t\t\tbreak;\n\n\t\t\t\tidleUnits.Remove(crateCollector);"));
+			Assert.That(m, Does.Contain("\t\tbool SendToCrate(IBot bot, IBotUnitLeases leases, Actor collector, CPos cell)\n\t\t{\n\t\t\tif (Tried(collector, cell) || !TakePath(collector, cell))\n\t\t\t\treturn false;"));
 
 			// A resumed scan skips the cells its round already searched (an unreachable crate is not searched again every tick); the round ends with an uncapped scan.
-			Assert.That(m, Does.Contain("\t\t\tif (!pathCapHit)\n\t\t\t\ttriedCells.Clear();"));
-			Assert.That(m, Does.Contain("\t\t\tpathsLeft--;\n\t\t\ttriedCells.Add(cell);"));
+			Assert.That(m, Does.Contain("\t\t\tif (!pathCapHit)\n\t\t\t\ttriedPaths.Clear();"));
+			Assert.That(m, Does.Contain("\t\t\tpathsLeft--;\n\t\t\ttriedPaths.Add(PathKey(collector, cell));"));
 			Assert.That(m, Does.Contain("pathsLeft = PathFieldOn && Info.PathsPerScan > 0 ? Info.PathsPerScan : int.MaxValue;"));
 			Assert.That(m, Does.Contain("scanForCratesCooldown.Start(clock.VisitTick, 1);"));
 			Assert.That(m.Split("ResumeIfCapped(clock);").Length - 1, Is.EqualTo(3), "old scan, reserve normal mode, reserve hunt mode");
@@ -154,6 +154,88 @@ namespace OpenRA.Mods.Cameo.Test
 			// The field is counted, not timed.
 			var f = Source("mods/Cameo/Traits/BotModules/CrateThreatField.cs");
 			Assert.That(f + m, Does.Not.Contain("Stopwatch"));
+		}
+
+		// ChatGPT S6 F2 (P0, triage 0e5305ce): the engine path is target first (PathFinder.FindPathToTargetCell: "reversed and given target to source").
+		static List<CPos> EnginePath(int length)
+		{
+			var source = new List<CPos>();
+			for (var i = 0; i < length; i++)
+				source.Add(new CPos(i, 3));
+
+			source.Reverse();
+			return source;
+		}
+
+		[Test]
+		public void SafeRouteWaypointsWalkTheCheckedPathFromTheSourceSideAndNeverTakeTheTarget()
+		{
+			// 21 cells (0..20), target (20,3), source (0,3): every 5th cell from the source, toward the target.
+			var w = CratePickupBotModule.SafeRouteWaypoints(EnginePath(21), 5, 16);
+			Assert.That(w, Is.EqualTo(new[] { new CPos(5, 3), new CPos(10, 3), new CPos(15, 3) }));
+
+			// Too short for one waypoint, a single cell, an empty or null path: none (the final Move to the crate cell still goes).
+			Assert.That(CratePickupBotModule.SafeRouteWaypoints(EnginePath(5), 5, 16), Is.Empty);
+			Assert.That(CratePickupBotModule.SafeRouteWaypoints(EnginePath(1), 5, 16), Is.Empty);
+			Assert.That(CratePickupBotModule.SafeRouteWaypoints([], 5, 16), Is.Empty);
+			Assert.That(CratePickupBotModule.SafeRouteWaypoints(null, 5, 16), Is.Empty);
+
+			// Spacing 0 or less = 1: every cell between source and target.
+			Assert.That(CratePickupBotModule.SafeRouteWaypoints(EnginePath(4), 0, 16), Is.EqualTo(new[] { new CPos(1, 3), new CPos(2, 3) }));
+		}
+
+		[Test]
+		public void SafeRouteWaypointsAreBoundedAndOrdered()
+		{
+			foreach (var length in new[] { 2, 7, 50, 81, 200, 1000 })
+			{
+				var path = EnginePath(length);
+				var w = CratePickupBotModule.SafeRouteWaypoints(path, 5, 16);
+				Assert.That(w.Count, Is.LessThanOrEqualTo(16), $"length {length}");
+				Assert.That(w, Does.Not.Contain(path[0]), "the target is the final Move, not a waypoint");
+				for (var i = 1; i < w.Count; i++)
+					Assert.That(w[i].X, Is.GreaterThan(w[i - 1].X), "source to target order");
+			}
+		}
+
+		[Test]
+		public void TheMoveFollowsTheCheckedPathThroughOneHelperUnderItsOwnRow()
+		{
+			Assert.That(AblationIds.CrateSafeRoute, Is.EqualTo("crate_safe_route"));
+			var info = Activator.CreateInstance(typeof(CratePickupBotModuleInfo));
+			Assert.That(typeof(CratePickupBotModuleInfo).GetField("FollowSafeRoute").GetValue(info), Is.EqualTo(false));
+			Assert.That(typeof(CratePickupBotModuleInfo).GetField("SafeRouteWaypointSpacing").GetValue(info), Is.EqualTo(5));
+
+			var m = Module();
+			Assert.That(m, Does.Contain("bool SafeRouteOn => Info.FollowSafeRoute && switchesActive && !ablateSafeRoute.Off(player, AblationIds.CrateSafeRoute);"));
+
+			// Both crate order sites go through QueueCrateMove with the route the check found; the only direct crate Move left is inside the helper.
+			Assert.That(m, Does.Contain("var target = PathToNextCrate(crateCollector, crate, out var route);"));
+			Assert.That(m, Does.Contain("QueueCrateMove(bot, crateCollector, target, route);"));
+			Assert.That(m, Does.Contain("var target = PathToCell(collector, cell, out var route);"));
+			Assert.That(m, Does.Contain("QueueCrateMove(bot, collector, target, route);"));
+			Assert.That(m.Split("new Order(\"Move\", collector, target, true)").Length - 1, Is.EqualTo(1));
+			Assert.That(m, Does.Not.Contain("new Order(\"Move\", crateCollector, target, true)"));
+			Assert.That(m, Does.Contain("if (SafeRouteOn && path != null && path.Count > 1)\n\t\t\t\tforeach (var waypoint in SafeRouteWaypoints(path, Info.SafeRouteWaypointSpacing, MaxSafeRouteWaypoints))"));
+
+			// Both path searches hand their path out (field and old lambda).
+			Assert.That(m, Does.Contain("route = fieldPath;"));
+			Assert.That(m, Does.Contain("route = path;"));
+
+			// Failed-path memory: collector + locomotor + destination, never the crate cell alone.
+			Assert.That(m, Does.Contain("readonly HashSet<(uint Collector, string Locomotor, CPos Cell)> triedPaths = [];"));
+			Assert.That(m, Does.Contain("(collector.ActorID, collector.Info.TraitInfoOrDefault<MobileInfo>()?.Locomotor ?? \"\", cell);"));
+			Assert.That(m, Does.Not.Contain("triedCells"));
+
+			// An unsuitable collector does not block a suitable one: the scan, the reserve normal mode and the hunt retry each pick an untried unit.
+			Assert.That(m, Does.Contain("idleUnits.Where(u => !Tried(u, crate.Location))).ClosestToIgnoringPath(crate);"));
+			Assert.That(m, Does.Contain("idleUnits.Where(u => !Tried(u, cell)).ToList(), cell);"));
+			Assert.That(m, Does.Contain("var alt = units.Where(u => !Tried(u, cell) && (cell - u.Location).Length <= maxProximity)"));
+
+			var y = Source("packaging/ai.yaml");
+			Assert.That(y.Split("FollowSafeRoute: true").Length - 1, Is.EqualTo(1), "armed once");
+			var block = y.IndexOf("\n\tCratePickupBotModule:\n", StringComparison.Ordinal);
+			Assert.That(y.IndexOf("\t\tFollowSafeRoute: true\n", StringComparison.Ordinal), Is.GreaterThan(block));
 		}
 	}
 }

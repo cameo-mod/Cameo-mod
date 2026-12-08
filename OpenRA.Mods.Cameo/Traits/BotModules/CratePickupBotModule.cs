@@ -91,6 +91,13 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("PERF-PLAYTEST-01 slice 2: paths one crate scan may compute while PathField is on. 0 or less = no cap.")]
 		public readonly int PathsPerScan = 2;
 
+		[Desc("ChatGPT S6 F2 (row crate_safe_route, default off): the collector walks the threat-cost path it was checked with, as Move waypoints along that path",
+			"(every SafeRouteWaypointSpacing cells, at most MaxSafeRouteWaypoints), then the crate cell. Off = one Move to the crate cell on the default path. Gated by SwitchCondition.")]
+		public readonly bool FollowSafeRoute = false;
+
+		[Desc("ChatGPT S6 F2: cells between two waypoints of the safe crate route (at least 1; widened when the route would need more than MaxSafeRouteWaypoints).")]
+		public readonly int SafeRouteWaypointSpacing = 5;
+
 		public override object Create(ActorInitializer init) { return new CratePickupBotModule(init.Self, this); }
 	}
 
@@ -121,8 +128,17 @@ namespace OpenRA.Mods.Cameo.Traits
 		int pathsLeft;
 		bool pathCapHit;
 
-		// Cells a capped round already searched a path to: a resumed scan goes on with the others, so unreachable crates cannot hold every tick.
-		readonly HashSet<CPos> triedCells = [];
+		// ChatGPT S6 F2 (row crate_safe_route).
+		AblationLatch ablateSafeRoute;
+		bool SafeRouteOn => Info.FollowSafeRoute && switchesActive && !ablateSafeRoute.Off(player, AblationIds.CrateSafeRoute);
+		const int MaxSafeRouteWaypoints = 16;
+
+		// Paths a capped round already searched, per collector, locomotor and destination (S6 F2): a resumed scan goes on with the others, so unreachable crates
+		// cannot hold every tick, and a collector that could not reach a crate does not block another collector (another locomotor) from trying it.
+		readonly HashSet<(uint Collector, string Locomotor, CPos Cell)> triedPaths = [];
+
+		static (uint, string, CPos) PathKey(Actor collector, CPos cell) =>
+			(collector.ActorID, collector.Info.TraitInfoOrDefault<MobileInfo>()?.Locomotor ?? "", cell);
 
 		// LC2: crate -> (collector, tick ordered). Released by ReservationStale; the old List<Actor> was never cleared.
 		readonly Dictionary<Actor, (Actor Collector, int Tick)> reservations = [];
@@ -208,23 +224,21 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (!crate.IsAtGroundLevel())
 					continue;
 
-				var crateCollector = idleUnits.ClosestToIgnoringPath(crate);
+				// Slice 2 + S6 F2: the nearest collector that has not searched this crate in this round (uncapped = every idle unit, as before).
+				var crateCollector = (pathsLeft == int.MaxValue ? idleUnits : idleUnits.Where(u => !Tried(u, crate.Location))).ClosestToIgnoringPath(crate);
 				if (crateCollector == null)
 					continue;
 
 				if ((crate.Location - crateCollector.Location).Length > maxProximity)
 					continue;
 
-				// Slice 2: a crate this round already searched is skipped; the cap is reached = the crates left wait for the next bot tick.
-				if (Tried(crate.Location))
-					continue;
-
-				if (!TakePath(crate.Location))
+				// The cap is reached = the crates left wait for the next bot tick.
+				if (!TakePath(crateCollector, crate.Location))
 					break;
 
 				idleUnits.Remove(crateCollector);
 
-				var target = PathToNextCrate(crateCollector, crate);
+				var target = PathToNextCrate(crateCollector, crate, out var route);
 				if (target.Type == TargetType.Invalid)
 					continue;
 
@@ -234,7 +248,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				var cell = world.Map.CellContaining(target.CenterPosition);
 				OpenRA.Mods.CA.AIUtils.BotDebug($"{bot.Player}: Ordering {crateCollector} to {cell} for Crate pick up.");
-				bot.QueueOrder(new Order("Move", crateCollector, target, true));
+				QueueCrateMove(bot, crateCollector, target, route);
 				reservations[crate] = (crateCollector, world.WorldTick);
 			}
 
@@ -245,15 +259,15 @@ namespace OpenRA.Mods.Cameo.Traits
 		void BeginPathBudget()
 		{
 			if (!pathCapHit)
-				triedCells.Clear();
+				triedPaths.Clear();
 
 			pathsLeft = PathFieldOn && Info.PathsPerScan > 0 ? Info.PathsPerScan : int.MaxValue;
 			pathCapHit = false;
 		}
 
-		bool Tried(CPos cell) => pathsLeft != int.MaxValue && triedCells.Contains(cell);
+		bool Tried(Actor collector, CPos cell) => pathsLeft != int.MaxValue && triedPaths.Contains(PathKey(collector, cell));
 
-		bool TakePath(CPos cell)
+		bool TakePath(Actor collector, CPos cell)
 		{
 			if (pathsLeft == int.MaxValue)
 				return true;
@@ -265,8 +279,42 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 
 			pathsLeft--;
-			triedCells.Add(cell);
+			triedPaths.Add(PathKey(collector, cell));
 			return true;
+		}
+
+		// S6 F2: the executed move follows the checked path. Row on: queued Move waypoints along the threat-cost path (SafeRouteWaypoints walks the
+		// target-first engine path from its source end), then the crate cell. The caller claimed the crate lease before this; the orders go through
+		// bot.QueueOrder like every other crate order. Row off or no path: one Move to the crate cell, as before.
+		void QueueCrateMove(IBot bot, Actor collector, Target target, List<CPos> path)
+		{
+			if (SafeRouteOn && path != null && path.Count > 1)
+				foreach (var waypoint in SafeRouteWaypoints(path, Info.SafeRouteWaypointSpacing, MaxSafeRouteWaypoints))
+					bot.QueueOrder(new Order("Move", collector, Target.FromCell(world, waypoint), true));
+
+			bot.QueueOrder(new Order("Move", collector, target, true));
+		}
+
+		/// <summary>
+		/// S6 F2: waypoints along an engine path (target first, as FindPathToTargetCell returns it): every `spacing`-th cell from the source side, never the
+		/// target cell itself (the final Move goes there), at most `maxWaypoints` (the spacing widens to fit). Free of world state so it can be tested.
+		/// </summary>
+		public static List<CPos> SafeRouteWaypoints(IReadOnlyList<CPos> enginePath, int spacing, int maxWaypoints)
+		{
+			var result = new List<CPos>();
+			if (enginePath == null || enginePath.Count < 2)
+				return result;
+
+			var target = enginePath[0];
+			var max = Math.Max(1, maxWaypoints);
+			var step = Math.Max(Math.Max(1, spacing), (enginePath.Count + max - 1) / max);
+
+			// Index enginePath.Count - 1 is the source side; walk toward index 0 (the target).
+			for (var i = enginePath.Count - 1 - step; i > 0 && result.Count < max; i -= step)
+				if (enginePath[i] != target)
+					result.Add(enginePath[i]);
+
+			return result;
 		}
 
 		// A scan stopped by the cap goes on in the next bot tick instead of waiting the whole scan interval.
@@ -415,7 +463,8 @@ namespace OpenRA.Mods.Cameo.Traits
 					if (idleUnits.Count == 0)
 						break;
 
-					var collector = CheapCollector(idleUnits, cell);
+					// S6 F2: a collector that already searched this crate in this round is not asked again; the next cheap one may (uncapped = all, as before).
+					var collector = CheapCollector(pathsLeft == int.MaxValue ? idleUnits : idleUnits.Where(u => !Tried(u, cell)).ToList(), cell);
 					if (collector != null && (cell - collector.Location).Length <= maxProximity)
 					{
 						idleUnits.Remove(collector);
@@ -436,16 +485,33 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				var pairs = CrateReserveCA.AssignDistinct(units.Select(u => (u.Location.X, u.Location.Y)).ToList(), group.Select(c => (c.Cell.X, c.Cell.Y)).ToList());
 				var used = new HashSet<Actor>();
+				var retry = new List<CPos>();
 				foreach (var (ui, ti) in pairs)
 				{
 					if ((group[ti].Cell - units[ui].Location).Length > maxProximity)
 						continue;
+
+					// S6 F2: the paired unit already searched this crate in this round; another unit may try it below.
+					if (Tried(units[ui], group[ti].Cell))
+					{
+						retry.Add(group[ti].Cell);
+						continue;
+					}
 
 					if (SendToCrate(bot, leases, units[ui], group[ti].Cell))
 						used.Add(units[ui]);
 				}
 
 				units.RemoveAll(u => used.Contains(u));
+
+				// S6 F2: one unsuitable unit does not block a crate for a suitable one: the cheapest, then nearest, unit that has not searched it yet.
+				foreach (var cell in retry)
+				{
+					var alt = units.Where(u => !Tried(u, cell) && (cell - u.Location).Length <= maxProximity)
+						.OrderBy(UnitCost).ThenBy(u => (u.Location - cell).LengthSquared).FirstOrDefault();
+					if (alt != null && SendToCrate(bot, leases, alt, cell))
+						units.Remove(alt);
+				}
 			}
 
 			// Slice 2: a scan stopped by the cap sends no spare hunters yet; the units it did not reach may still get a crate in the next bot tick.
@@ -477,10 +543,10 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		bool SendToCrate(IBot bot, IBotUnitLeases leases, Actor collector, CPos cell)
 		{
-			if (Tried(cell) || !TakePath(cell))
+			if (Tried(collector, cell) || !TakePath(collector, cell))
 				return false;
 
-			var target = PathToCell(collector, cell);
+			var target = PathToCell(collector, cell, out var route);
 			if (target.Type == TargetType.Invalid)
 				return false;
 
@@ -488,7 +554,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return false;
 
 			OpenRA.Mods.CA.AIUtils.BotDebug($"{bot.Player}: Ordering {collector} to remembered crate {cell} (reserve rule).");
-			bot.QueueOrder(new Order("Move", collector, target, true));
+			QueueCrateMove(bot, collector, target, route);
 			cellReservations[cell] = (collector, world.WorldTick);
 			return true;
 		}
@@ -569,10 +635,13 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 		}
 
-		Target PathToNextCrate(Actor collector, Actor crate) => PathToCell(collector, crate.Location);
+		Target PathToNextCrate(Actor collector, Actor crate, out List<CPos> route) => PathToCell(collector, crate.Location, out route);
 
-		Target PathToCell(Actor collector, CPos crateCell)
+		// S6 F2: `route` is the threat-cost path this check found (engine order, target first; never mutated: an empty result is the shared NoPath), so the
+		// move can follow it (QueueCrateMove). Null when no path.
+		Target PathToCell(Actor collector, CPos crateCell, out List<CPos> route)
 		{
+			route = null;
 			var mobile = collector.Trait<Mobile>();
 
 			// Slice 2 (row crate_path_field): the same cost from the per-tick field.
@@ -583,7 +652,11 @@ namespace OpenRA.Mods.Cameo.Traits
 					location => ThreatCost(location)
 					+ (reservedCrateCells.Count > 0 && location != crateCell && reservedCrateCells.Contains(location) ? 10000 : 0));
 
-				return fieldPath.Count == 0 ? Target.Invalid : Target.FromCell(world, crateCell);
+				if (fieldPath.Count == 0)
+					return Target.Invalid;
+
+				route = fieldPath;
+				return Target.FromCell(world, crateCell);
 			}
 
 			var path = mobile.PathFinder.FindPathToTargetCell(
@@ -597,6 +670,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			if (path.Count == 0)
 				return Target.Invalid;
+
+			route = path;
 
 			// Don't use the actor to avoid invalid targets when the Crate disappears midway.
 			return Target.FromCell(world, crateCell);
