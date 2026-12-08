@@ -25,5 +25,6 @@ namespace OpenRA.Mods.CA.Traits
 		public const string InMatchAdapt = "inmatch_adapt";
 		public const string RadarContacts = "radar_contacts";
 		public const string ContextFeatures = "context_features";
+		public const string ArmyFirst02 = "army_first_02";
 	}
 }

@@ -121,9 +121,11 @@
 	# CONSOLIDATE-01 c7 (V08): emptied. The pipeline (BaseBuilderBotModuleCA@generic BbPipeline01) holds the first copies (S5), the
 	# defence cap (S9) and the share (S10), so no tier bot carries the af02 building vote any more. ArmyFirstBotModule@af02 is now inert on
 	# every bot (it needs army_first_02); the base ArmyFirstBotModule (army_first) still serves fransbot.
+	# ARM-ALL-01 (USER 12-08): armed on the genericbot tiers. WARNING: this re-adds the af02 building vote on top
+	# of the BbPipeline01 pipeline (CONSOLIDATE-01 c7 emptied it). Independent review must check the double vote.
 	GrantConditionOnBotOwner@armyfirst02:
 		Condition: army_first_02
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# PROD-IDLE G1 (PLAN_03 section 5, PLAN_04 rows 1-2): parallel_production is no longer granted and
 	# ParallelProductionBotModule is removed (unchanged by the DEFENCE-ZERO-FIX revert).
 	# The line-of-death fix (unified concave, AI_ARCHITECTURE 12.7a): Rush squads deploy a range-matched
