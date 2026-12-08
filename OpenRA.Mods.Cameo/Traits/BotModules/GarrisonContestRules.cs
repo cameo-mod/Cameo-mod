@@ -69,5 +69,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// budget are not exhausted, and the garrison has room for the running total.</summary>
 		public static bool FitsOneMore(int usedWeight, int desiredWeight, int poolCount, int leased, int maxLeased, bool hasSpace) =>
 			usedWeight < desiredWeight && poolCount > 0 && leased < maxLeased && hasSpace;
+
+		/// <summary>
+		/// CIVIL-GARRISON-01 fog read: what the seat may know about a neutral garrisonable. Seen now = the live state. Not seen = only its last-known record (the frozen actor:
+		/// it was neutral-owned when last seen; ChangeOwnerOnGarrisoner flips an occupied building to the garrisoner's owner, so a neutral-owned one is empty and holds
+		/// its full capacity). No record = unknown: not contestable (a scout has to see it first). "Explored" is not "seen": the live owner, occupancy and survival of an
+		/// unseen building are never read (the two-world fog test pins it).
+		/// </summary>
+		public static (bool Known, bool Alive, bool Neutral, bool HasSpace) ObserveGarrison(bool visible, bool liveAlive, bool liveNeutral, bool liveHasSpace,
+			bool hasMemory, bool memoryNeutral, int maxWeight) =>
+			visible ? (true, liveAlive, liveNeutral, liveHasSpace)
+				: hasMemory ? (true, true, memoryNeutral, maxWeight > 0)
+				: (false, false, false, false);
+
+		/// <summary>One more walker fits a REMEMBERED garrison (empty by the neutral-owner rule): the running weight plus the walker stays within the building's capacity.</summary>
+		public static bool RememberedFits(int maxWeight, int usedWeight, int walkerWeight) => usedWeight + walkerWeight <= maxWeight;
+
+		/// <summary>
+		/// The explicit garrison-infantry demand: walkers wanted (the spare floor plus the walkers the best target takes) less the garrison-capable infantry that EXIST and stand idle,
+		/// less the ones already requested or in production (those only reduce the ask, they never count as present), at most <paramref name="cap"/>. 0 = no ask.
+		/// </summary>
+		public static int GarrisonDemand(int spareFloor, int desiredWalkers, int readyCapable, int requestedOrInProduction, int cap) =>
+			Math.Max(0, Math.Min(Math.Max(0, cap), Math.Max(0, spareFloor) + Math.Max(0, desiredWalkers) - Math.Max(0, readyCapable) - Math.Max(0, requestedOrInProduction)));
 	}
 }

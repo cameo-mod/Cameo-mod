@@ -3951,6 +3951,8 @@ Player:
 		UseTeamCaptureClaims: true
 		# BF-2: prefer in-shard contest targets (deterministic cell hash mod team size); orders, never filters. ARMED, row bf_capture_shard.
 		PreferShardCaptureTargets: true
+		# CIVIL-GARRISON-01: ask the unit builder for garrison-capable infantry when a scouted civilian garrison has too few spare ones (under the row gc_garrison_contest).
+		RequestGarrisonInfantry: true
 	# The line-of-death fix (AI_ARCHITECTURE 12.7a, CV concave unified with ATK-1): a Rush squad that
 	# meets the enemy deploys into a range-matched concave arc (ConcaveEvalCA: per-member radius =
 	# enemy front depth + own range + margin, wider for bigger armies) and commits with staggered

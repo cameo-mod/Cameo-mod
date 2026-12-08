@@ -141,5 +141,58 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(GarrisonContestRules.ContestRankKey(100, 8), Is.LessThan(GarrisonContestRules.ContestRankKey(100, 2)),
 				"a bigger building justifies a longer walk");
 		}
+
+		// ---- CIVIL-GARRISON-01: the fog read (explored is not seen) and the explicit infantry demand ----
+
+		[Test]
+		public void ASeenGarrisonIsReadLive()
+		{
+			var o = GarrisonContestRules.ObserveGarrison(true, true, false, false, true, true, 8);
+			Assert.That(o, Is.EqualTo((true, true, false, false)), "seen: the live owner and occupancy win over any memory");
+		}
+
+		[Test]
+		public void TwoHiddenWorldsThatDifferOnlyInTheLiveStateGiveTheSameAnswer()
+		{
+			// The memory is the same (neutral when last seen). World A: still neutral and empty. World B: an enemy took it, it is full, it was destroyed.
+			var worldA = GarrisonContestRules.ObserveGarrison(false, true, true, true, true, true, 8);
+			var worldB = GarrisonContestRules.ObserveGarrison(false, false, false, false, true, true, 8);
+			Assert.That(worldB, Is.EqualTo(worldA), "an unseen building is never read live");
+			Assert.That(worldA, Is.EqualTo((true, true, true, true)), "last known: a neutral building is empty and has room");
+		}
+
+		[Test]
+		public void AnUnseenGarrisonWithNoRecordIsUnknownAndNeverContestable()
+		{
+			var o = GarrisonContestRules.ObserveGarrison(false, true, true, true, false, false, 8);
+			Assert.That(o.Known, Is.False);
+			Assert.That(GarrisonContestRules.IsContestable(o.Alive, o.Neutral, o.HasSpace, false, false, false, o.Known, true), Is.False, "explored but never seen");
+		}
+
+		[Test]
+		public void ARememberedNonNeutralOrZeroCapacityGarrisonIsNotContestable()
+		{
+			var enemy = GarrisonContestRules.ObserveGarrison(false, false, false, false, true, false, 8);
+			Assert.That(GarrisonContestRules.IsContestable(enemy.Alive, enemy.Neutral, enemy.HasSpace, false, false, false, enemy.Known, true), Is.False);
+			var noRoom = GarrisonContestRules.ObserveGarrison(false, false, false, false, true, true, 0);
+			Assert.That(noRoom.HasSpace, Is.False);
+		}
+
+		[Test]
+		public void ARememberedGarrisonFitsByItsCapacityOnly()
+		{
+			Assert.That(GarrisonContestRules.RememberedFits(8, 4, 4), Is.True);
+			Assert.That(GarrisonContestRules.RememberedFits(8, 5, 4), Is.False);
+		}
+
+		[Test]
+		public void TheGarrisonDemandCountsOnlyIdleInfantryAsPresent()
+		{
+			Assert.That(GarrisonContestRules.GarrisonDemand(2, 4, 0, 0, 4), Is.EqualTo(4), "none ready: 2 floor + 4 walkers = 6, capped at 4");
+			Assert.That(GarrisonContestRules.GarrisonDemand(2, 4, 3, 0, 4), Is.EqualTo(3));
+			Assert.That(GarrisonContestRules.GarrisonDemand(2, 4, 3, 2, 4), Is.EqualTo(1), "requested or in production only reduce the ask");
+			Assert.That(GarrisonContestRules.GarrisonDemand(2, 4, 6, 0, 4), Is.EqualTo(0), "enough ready");
+			Assert.That(GarrisonContestRules.GarrisonDemand(2, 4, 0, 9, 4), Is.EqualTo(0), "never negative");
+		}
 	}
 }
