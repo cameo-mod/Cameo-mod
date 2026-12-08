@@ -23,13 +23,29 @@ namespace OpenRA.Mods.CA.Traits
 			"then nearest, then lowest id) instead of the squad's time-to-kill pick. With the allocator on it is the path for members outside the planned block.")]
 		public readonly bool TargetPrioEdpsKernel = false;
 
-		[Desc("TARGET-PRIO (DEV row tp_focus_all_squads). On: focus fire for every ground squad type in the attack state except raids " +
-			"(Guerrilla, Harass), Stealth and Protection. Off = Rush squads only.")]
+		[Desc("TARGET-PRIO (DEV row tp_focus_all_squads). On: focus fire for every ground squad type in the attack state that has no " +
+			"row of its own (Guerrilla, Harass, Stealth and Protection have theirs; air and naval come in slice S4). Off = Rush squads only.")]
 		public readonly bool TargetPrioFocusAllSquads = false;
 
 		[Desc("TARGET-PRIO (DEV row tp_alloc; needs TargetPrioCombatFirst). On: exact-kill group allocation (USER 2026-12-07): each seen target gets exactly " +
 			"the members whose next volleys kill it, the rest go on to the next target; no spread, no overkill. Off = the per-member kernel.")]
 		public readonly bool TargetPrioAllocator = false;
+
+		[Desc("TARGET-PRIO S1b (DEV row tp_focus_guerrilla). On: focus fire for Guerrilla squads in their hit state and in the harvester raid's strike, inside their own raid order " +
+			"(harvesters and the squad's priority tags first, no combat-first filter). Off = their attack-move.")]
+		public readonly bool TargetPrioFocusGuerrilla = false;
+
+		[Desc("TARGET-PRIO S1b (DEV row tp_focus_harass). On: focus fire for Harass squads in the attack state and in the harvester " +
+			"raid's strike, inside the raid order (harvesters and the squad's priority tags first, no combat-first filter). Off = their attack-move.")]
+		public readonly bool TargetPrioFocusHarass = false;
+
+		[Desc("TARGET-PRIO S1b (DEV row tp_focus_stealth). On: focus fire for Stealth squads once the strike is revealed or in strike distance: the strike " +
+			"target first (just enough members to kill it), the rest on what is seen around it. The covert run-in is unchanged. Off = all on the strike target.")]
+		public readonly bool TargetPrioFocusStealth = false;
+
+		[Desc("TARGET-PRIO S1b (DEV row tp_focus_protection). On: focus fire for the ground members of Protection squads, armed attackers first " +
+			"(the defence pick's rule), then the rest. Off = their attack-move.")]
+		public readonly bool TargetPrioFocusProtection = false;
 
 		[Desc("TARGET-PRIO: tp.alloc_margin prior, per mille of the need that a kill set must reach (learned; clamp 1000..1500).")]
 		public readonly int TargetPrioAllocMarginPermille = 1000;

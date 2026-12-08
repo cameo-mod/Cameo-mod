@@ -99,12 +99,21 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Pairs read by the last plan (shooters x targets): the work unit of the per-tick quota (06 section 7).</summary>
 		public int Pairs;
 
+		/// <summary>Comparisons of the last plan's per-target sorts (Fable F1, 30b89f30): one insertion sort per target per plan, at most
+		/// 24 x 40 x 39 / 2 = 18 720, inside the 23 040 steps of 06 section 7.</summary>
+		public int SortSteps;
+
 		// ---- work buffers ----
 		readonly long[] goal = new long[MaxTargets];
 		int[] setBuf = new int[MaxShooters];
 		int[] bestBuf = new int[MaxShooters];
 		readonly int[] trimOrder = new int[MaxShooters];
 		readonly bool[] removed = new bool[MaxShooters];
+
+		// Per target, the shooters with a volley inside the horizon in set order (06 4.1), sorted once per plan: the key (a, previous
+		// target, volley, id) does not change inside a plan, so BuildSet walks this order and skips the assigned shooters.
+		readonly int[] sorted = new int[MaxShooters * MaxTargets];
+		readonly int[] sortedCount = new int[MaxTargets];
 
 		public static int Pair(int shooter, int target) => shooter * MaxTargets + target;
 
@@ -165,6 +174,33 @@ namespace OpenRA.Mods.CA.Traits
 				// goal = ceil(need x margin / 1000)
 				goal[j] = need == 0 ? 0 : (need * margin + 999) / 1000;
 				State[j] = goal[j] == 0 ? TargetPrioTargetState.Covered : TargetPrioTargetState.Open;
+			}
+
+			SortSteps = 0;
+			for (var j = 0; j < m; j++)
+			{
+				var row = j * MaxShooters;
+				var count = 0;
+				for (var i = 0; i < n; i++)
+				{
+					if (Volley[Pair(i, j)] <= 0 || Impact[Pair(i, j)] > Horizon)
+						continue;
+
+					var pos = count++;
+					while (pos > 0)
+					{
+						SortSteps++;
+						if (!SortsBefore(i, sorted[row + pos - 1], j))
+							break;
+
+						sorted[row + pos] = sorted[row + pos - 1];
+						pos--;
+					}
+
+					sorted[row + pos] = i;
+				}
+
+				sortedCount[j] = count;
 			}
 
 			var placed = 0;
@@ -253,21 +289,15 @@ namespace OpenRA.Mods.CA.Traits
 			finisher = false;
 			t = 0;
 
-			// Eligible free shooters, sorted: a ascending, then on j in the previous plan, then volley descending, then id.
+			// Eligible free shooters in set order (a ascending, then on j in the previous plan, then volley descending, then id): the plan's
+			// presorted order of j without the shooters already assigned.
 			var count = 0;
-			for (var i = 0; i < ShooterCount; i++)
+			var row = j * MaxShooters;
+			for (var k = 0; k < sortedCount[j]; k++)
 			{
-				if (!Eligible(i, j))
-					continue;
-
-				var pos = count++;
-				while (pos > 0 && SortsBefore(i, buf[pos - 1], j))
-				{
-					buf[pos] = buf[pos - 1];
-					pos--;
-				}
-
-				buf[pos] = i;
+				var i = sorted[row + k];
+				if (Assigned[i] < 0)
+					buf[count++] = i;
 			}
 
 			if (count == 0)

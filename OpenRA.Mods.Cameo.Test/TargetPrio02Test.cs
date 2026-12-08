@@ -315,6 +315,11 @@ namespace OpenRA.Mods.Cameo.Test
 		const string Module = "mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs";
 		const string ModuleInfo = "mods/CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TargetPrio.cs";
 		const string Ground = "mods/CA/Traits/BotModules/Squads/States/GroundStatesCA.cs";
+		const string StateBase = "mods/CA/Traits/BotModules/Squads/States/StateBaseCA.cs";
+		const string Protection = "mods/CA/Traits/BotModules/Squads/States/ProtectionStatesCA.cs";
+		const string Stealth = "mods/CA/Traits/BotModules/Squads/States/StealthStatesCA.cs";
+		const string Raid = "mods/CA/Traits/BotModules/Squads/States/RaidHarvState.cs";
+		const string RaidRun = "mods/CA/Traits/BotModules/SquadManagerBotModuleCA.RaidHarvRun.cs";
 
 		[Test]
 		public void NominalPerShotIsTheEffectiveValueWithoutTheContextFactors()
@@ -340,7 +345,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheSwitchesAreOffInCodeAndArmedInTheSixGenericBlocks()
 		{
 			var info = Source(ModuleInfo);
-			foreach (var name in new[] { "TargetPrioCombatFirst", "TargetPrioEdpsKernel", "TargetPrioFocusAllSquads", "TargetPrioAllocator" })
+			foreach (var name in new[] { "TargetPrioCombatFirst", "TargetPrioEdpsKernel", "TargetPrioFocusAllSquads", "TargetPrioAllocator",
+				"TargetPrioFocusGuerrilla", "TargetPrioFocusHarass", "TargetPrioFocusStealth", "TargetPrioFocusProtection" })
 			{
 				Assert.That(info, Does.Contain("public readonly bool " + name + " = false;"), name + " is off in code");
 				Assert.That(Regex.Matches(Source("packaging/ai.yaml"), @"\n\t\t" + name + @": true\n").Count, Is.EqualTo(6), name + " is armed in the six generic blocks, not in classic");
@@ -362,20 +368,85 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var src = Source(Ground);
 			Assert.That(src, Does.Contain("owner.SquadManager.TargetPrioFocusApplies(owner)"));
-			Assert.That(src, Does.Contain("planned = TargetPrioIssue(owner, micro);"));
+			Assert.That(src, Does.Contain("TargetPrioPurposes.Of(owner.Type), null, \"AttackMove\", Target.FromActor(owner.TargetActor),"));
 			Assert.That(src, Does.Contain("if (micro && planned == null)"), "the old one-target pick does not run under the plan");
-			Assert.That(src, Does.Contain("if (micro && TryIssueMicroOrder(owner, member, target, null))"), "pull-back and kite stay, against the planned target");
+			Assert.That(src, Does.Contain("micro ? (member, target) => TryIssueMicroOrder(owner, member, target, null) : null"), "pull-back and kite stay, against the planned target");
 			Assert.That(src, Does.Contain("if (planned != null && planned.Contains(a.Actor))"));
-			Assert.That(src, Does.Contain("[TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial]"), "finishers first under the budget");
-			Assert.That(src, Does.Contain("if (!manager.TryConsumeMicroActions())"), "every Attack order spends the action budget");
+			var issue = Source(StateBase);
+			Assert.That(issue, Does.Contain("[TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial]"), "finishers first under the budget");
+			Assert.That(issue, Does.Contain("if (!manager.TryConsumeMicroActions())"), "every Attack order spends the action budget");
+			Assert.That(issue, Does.Contain("owner.OrderMemory.Remove(member);"), "a planned or freed member gets the state's next group order (no stale dedup)");
 		}
 
 		[Test]
-		public void FocusAllSquadsLeavesRaidsStealthProtectionAndAirAlone()
+		public void S1b_EverySquadTypeHasItsRow_AirAndNavalWaitForS4()
 		{
 			var src = Source(Module);
-			Assert.That(src, Does.Contain("if (owner.Type == SquadCAType.Rush)"), "off = Rush only");
-			Assert.That(src, Does.Contain("SquadCAType.Guerrilla or SquadCAType.Harass or SquadCAType.Stealth or SquadCAType.Protection"));
+			Assert.That(src, Does.Contain("SquadCAType.Rush => true,"));
+			Assert.That(src, Does.Contain("SquadCAType.Guerrilla => TpFocusGuerrillaOn,"));
+			Assert.That(src, Does.Contain("SquadCAType.Harass => TpFocusHarassOn,"));
+			Assert.That(src, Does.Contain("SquadCAType.Stealth => TpFocusStealthOn,"));
+			Assert.That(src, Does.Contain("SquadCAType.Protection => TpFocusProtectionOn,"));
+			Assert.That(src, Does.Contain("SquadCAType.Air or SquadCAType.Fighter or SquadCAType.Gunship or SquadCAType.Bomber or SquadCAType.Naval => false,"));
+			Assert.That(src, Does.Contain("_ => TpFocusAllOn"));
+			foreach (var id in new[] { "TargetPrioFocusGuerrilla", "TargetPrioFocusHarass", "TargetPrioFocusStealth", "TargetPrioFocusProtection" })
+				Assert.That(src, Does.Contain("AblationIds." + id + ")"), id + " has its own row");
+		}
+
+		[Test]
+		public void S1b_EachStateKeepsItsOwnTargetSetAndPurpose()
+		{
+			Assert.That(Source(Ground), Does.Contain("var planned = TargetPrioIssue(owner, owner.TargetActor.CenterPosition, attackScanRadius, attackingUnits, TargetPrioPurposes.Of(owner.Type), null,"),
+				"guerrilla: only the members that can attack, around its target");
+			Assert.That(Source(Protection), Does.Contain("var ground = attackingUnits.Where(a => !a.Info.HasTraitInfo<AircraftInfo>()).ToList();"), "protection: ground members only (air is S4)");
+			Assert.That(Source(Protection), Does.Contain("TargetPrioIssue(owner, leader.CenterPosition, protectionScanRadius, ground,"));
+			var stealth = Source(Stealth);
+			Assert.That(stealth, Does.Contain("(firstRevealTick > 0 || closeToStrike) && strike != null && owner.SquadManager.IsPreferredObservedEnemyUnit(strike)"),
+				"stealth: only in the strike and only while the strike target is seen; the covert run-in is unchanged");
+			Assert.That(stealth, Does.Contain("if (u.Actor.IsIdle && (planned == null || !planned.Contains(u.Actor)))"));
+			Assert.That(Source(Raid), Does.Contain("manager.TargetPrioRaidStrikeApplies(owner)"));
+			Assert.That(Source(RaidRun), Does.Contain("RaidIssueMoves(squad, new[] { actor.Location }, true, planned);"), "the raid's planned members leave the strike attack-move");
+			var module = Source(Module);
+			Assert.That(module, Does.Contain("tags.Contains(BotTargetTags.Harvester) || tags.Overlaps(owner.PriorityTags)"), "harass: harvesters and the squad's own tags first");
+			Assert.That(module, Does.Contain("info.HasTraitInfo<AttackBaseInfo>() && !info.HasTraitInfo<BuildingInfo>() && !info.HasTraitInfo<HuskInfo>()"), "defence: the armed-attacker rule");
+		}
+
+		[Test]
+		public void S1b_PurposeGroups()
+		{
+			Assert.That(TargetPrioPurposes.Of(OpenRA.Mods.CA.Traits.BotModules.Squads.SquadCAType.Guerrilla), Is.EqualTo(TargetPrioPurpose.Harass));
+			Assert.That(TargetPrioPurposes.Of(OpenRA.Mods.CA.Traits.BotModules.Squads.SquadCAType.Harass), Is.EqualTo(TargetPrioPurpose.Harass));
+			Assert.That(TargetPrioPurposes.Of(OpenRA.Mods.CA.Traits.BotModules.Squads.SquadCAType.Protection), Is.EqualTo(TargetPrioPurpose.Defence));
+			Assert.That(TargetPrioPurposes.Of(OpenRA.Mods.CA.Traits.BotModules.Squads.SquadCAType.Stealth), Is.EqualTo(TargetPrioPurpose.Strike));
+			Assert.That(TargetPrioPurposes.Of(OpenRA.Mods.CA.Traits.BotModules.Squads.SquadCAType.Rush), Is.EqualTo(TargetPrioPurpose.Main));
+			Assert.That(TargetPrioPurposes.GroupCount(TargetPrioPurpose.Main, 4), Is.EqualTo(4));
+			Assert.That(TargetPrioPurposes.GroupCount(TargetPrioPurpose.Harass, 4), Is.EqualTo(2), "no combat-first filter");
+			Assert.That(TargetPrioPurposes.GroupOf(TargetPrioPurpose.Main, 2, true), Is.EqualTo(2), "Main keeps its Line group");
+			Assert.That(TargetPrioPurposes.GroupOf(TargetPrioPurpose.Harass, 3, true), Is.EqualTo(0));
+			Assert.That(TargetPrioPurposes.GroupOf(TargetPrioPurpose.Defence, 0, false), Is.EqualTo(1));
+			Assert.That(TargetPrioPurposes.Preferred(TargetPrioPurpose.Harass, true, false, false), Is.True);
+			Assert.That(TargetPrioPurposes.Preferred(TargetPrioPurpose.Harass, false, true, true), Is.False, "a raid prefers harvesters, not armed units");
+			Assert.That(TargetPrioPurposes.Preferred(TargetPrioPurpose.Defence, false, true, false), Is.True);
+			Assert.That(TargetPrioPurposes.Preferred(TargetPrioPurpose.Strike, false, false, true), Is.True);
+			Assert.That(TargetPrioPurposes.Preferred(TargetPrioPurpose.Main, true, true, true), Is.False);
+		}
+
+		[Test]
+		public void FableF1_EachTargetIsSortedOncePerPlan_InsideTheWorkBound()
+		{
+			// Worst case for insertion sort: 40 shooters x 24 targets, every shooter eligible, volleys rising with the index.
+			var a = New(40, 24);
+			for (var i = 0; i < 40; i++)
+				for (var j = 0; j < 24; j++)
+					Shot(a, i, j, 10 + i, 0);
+
+			for (var j = 0; j < 24; j++)
+				a.Need[j] = 1000000;
+
+			a.Plan();
+			Assert.That(a.SortSteps, Is.LessThanOrEqualTo(24 * 40 * 39 / 2), "one insertion sort per target per plan");
+			Assert.That(a.SortSteps, Is.LessThanOrEqualTo(23040), "06 section 7 work bound");
+			Assert.That(Source(Module), Does.Contain("var cost = st.Shooters.Count * st.Targets.Count;"), "the quota charges every group of the visit");
 		}
 
 		[Test]

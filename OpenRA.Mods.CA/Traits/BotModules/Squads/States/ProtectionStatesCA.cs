@@ -232,6 +232,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			tryAttack++;
 
+			// TARGET-PRIO S1b (row tp_focus_protection): the ground members that can attack get the focus plan, armed attackers first (the DEFENCE
+			// pick's rule), on what is seen in the protection radius; air members keep their own control (slice S4).
+			if (owner.TargetActor != null && attackingUnits.Count > 0 && owner.SquadManager.TargetPrioFocusApplies(owner))
+			{
+				var ground = attackingUnits.Where(a => !a.Info.HasTraitInfo<AircraftInfo>()).ToList();
+				if (ground.Count > 0)
+				{
+					var planned = TargetPrioIssue(owner, leader.CenterPosition, protectionScanRadius, ground, TargetPrioPurposes.Of(owner.Type), null,
+						"AttackMove", Target.FromActor(owner.TargetActor));
+					attackingUnits.RemoveAll(planned.Contains);
+				}
+			}
+
 			QueueDeduped(owner, "ReturnToBase", SquadOrderKey.Plain("ReturnToBase"), Target.Invalid, resupplyingUnits, terminal: true);
 			QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", leader.Location), Target.FromCell(owner.World, leader.Location), followingUnits);
 			if (!owner.SquadManager.Info.UseSquadOrderDedup || owner.TargetActor != null)

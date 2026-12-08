@@ -101,6 +101,71 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return false;
 		}
 
+		static readonly TargetPrioAssignReason[] TargetPrioPasses = [TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial];
+
+		/// <summary>
+		/// TARGET-PRIO stage 2 S1/S1b: the focus plan of this visit, then its orders, for any squad state. The candidates are the circle scan
+		/// around <paramref name="centre"/> through the observed-enemy predicate; the plan keeps only actors the seat sees now and orders them by
+		/// <paramref name="purpose"/>. <paramref name="members"/> = the members the state lets the plan order (null = all). An unchanged
+		/// assignment of a member that is still attacking sends nothing. Under the action budget finishers go first, then kill sets, then
+		/// partial sets (06 section 7); a refused member keeps the state's own order. <paramref name="micro"/> (the attack state's pull-back /
+		/// kite half) may take a planned member first. A member the new plan frees gets <paramref name="releaseOrder"/> on
+		/// <paramref name="releaseTarget"/>. Every order sent here clears the member's order-dedup memory, so the state's next group order
+		/// reaches it. Returns the members this visit handled (planned, kept or released).
+		/// </summary>
+		protected static HashSet<Actor> TargetPrioIssue(SquadCA owner, WPos centre, WDist radius, IReadOnlyList<Actor> members, TargetPrioPurpose purpose,
+			Actor strike, string releaseOrder, Target releaseTarget, Func<Actor, Actor, bool> micro = null)
+		{
+			var manager = owner.SquadManager;
+			var scanned = owner.World.FindActorsInCircle(centre, radius).Where(manager.IsPreferredObservedEnemyUnit).ToList();
+			var st = manager.TargetPrioPlan(owner, scanned, members, purpose, strike);
+			var handled = new HashSet<Actor>();
+			foreach (var pass in TargetPrioPasses)
+			{
+				foreach (var (member, target, reason) in st.Plan)
+				{
+					if (reason != pass)
+						continue;
+
+					if (micro != null && micro(member, target))
+					{
+						st.Ordered.Remove(member);
+						owner.OrderMemory.Remove(member);
+						handled.Add(member);
+						continue;
+					}
+
+					st.Ordered.TryGetValue(member, out var previous);
+					if (previous == target && BusyAttack(member))
+					{
+						handled.Add(member);
+						continue;
+					}
+
+					if (!manager.TryConsumeMicroActions())
+						continue;
+
+					owner.Bot.QueueOrder(new Order("Attack", member, Target.FromActor(target), false));
+					owner.OrderMemory.Remove(member);
+					if (previous != target)
+						manager.TpLogAssign(member, target, reason);
+
+					st.Ordered[member] = target;
+					handled.Add(member);
+				}
+			}
+
+			// A member this module put on a target that the new plan leaves free stops shooting it (no overkill) and gets the state's order back.
+			foreach (var member in st.Released)
+			{
+				owner.Bot.QueueOrder(new Order(releaseOrder, member, releaseTarget, false));
+				owner.OrderMemory.Remove(member);
+				handled.Add(member);
+			}
+
+			return handled;
+		}
+
 		protected static (bool IsFiring, bool TryAttacking) IsAttackingAndTryAttack(Actor a)
 		{
 			if (a.IsIdle)

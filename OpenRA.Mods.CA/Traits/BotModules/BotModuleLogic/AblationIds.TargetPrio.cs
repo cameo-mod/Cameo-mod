@@ -29,5 +29,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		// Off = no exact-kill allocation: the per-member kernel (06 section 8; needs tp_combat_first).
 		public const string TargetPrioAllocator = "tp_alloc";
+
+		// S1b (USER 2026-12-08: focus fire for every squad): one row per squad type. Off = that type keeps its own orders.
+		public const string TargetPrioFocusGuerrilla = "tp_focus_guerrilla";
+		public const string TargetPrioFocusHarass = "tp_focus_harass";
+		public const string TargetPrioFocusStealth = "tp_focus_stealth";
+		public const string TargetPrioFocusProtection = "tp_focus_protection";
 	}
 }

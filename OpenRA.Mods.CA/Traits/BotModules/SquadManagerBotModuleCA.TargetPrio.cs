@@ -45,6 +45,8 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly List<Actor> Targets = new();
 		public readonly List<TargetPrioCandidate> Candidates = new();
 		public readonly List<Actor> Pruned = new();
+		public readonly List<int> GroupOf = new();
+		public readonly HashSet<Actor> MemberSet = new();
 	}
 
 	/// <summary>
@@ -94,17 +96,42 @@ namespace OpenRA.Mods.CA.Traits
 			public int Speed;
 		}
 
-		/// <summary>The squad types the focus plan runs for (01 3.5, 02 F10). Off = Rush only. Raids, stealth and protection keep their own orders.</summary>
+		AblationLatch ablateTpFocusGuerrilla;
+		AblationLatch ablateTpFocusHarass;
+		AblationLatch ablateTpFocusStealth;
+		AblationLatch ablateTpFocusProtection;
+
+		internal bool TpFocusGuerrillaOn => Info.TargetPrioFocusGuerrilla && !IsTraitDisabled && !ablateTpFocusGuerrilla.Off(Player, AblationIds.TargetPrioFocusGuerrilla);
+		internal bool TpFocusHarassOn => Info.TargetPrioFocusHarass && !IsTraitDisabled && !ablateTpFocusHarass.Off(Player, AblationIds.TargetPrioFocusHarass);
+		internal bool TpFocusStealthOn => Info.TargetPrioFocusStealth && !IsTraitDisabled && !ablateTpFocusStealth.Off(Player, AblationIds.TargetPrioFocusStealth);
+		internal bool TpFocusProtectionOn => Info.TargetPrioFocusProtection && !IsTraitDisabled && !ablateTpFocusProtection.Off(Player, AblationIds.TargetPrioFocusProtection);
+
+		/// <summary>
+		/// The squad types the focus plan runs for (01 3.5; USER 2026-12-08: focus fire for every squad). Rush always; Guerrilla, Harass, Stealth and
+		/// Protection each behind their own row (S1b), inside their own purpose (<see cref="TargetPrioPurposes.Of"/>); the other ground types behind
+		/// tp_focus_all_squads. Air and naval squads get their kernel in slice S4.
+		/// </summary>
 		internal bool TargetPrioFocusApplies(SquadCA owner)
 		{
 			if (!TpAllocOn && !TpKernelOn)
 				return false;
 
-			if (owner.Type == SquadCAType.Rush)
-				return true;
+			return owner.Type switch
+			{
+				SquadCAType.Rush => true,
+				SquadCAType.Guerrilla => TpFocusGuerrillaOn,
+				SquadCAType.Harass => TpFocusHarassOn,
+				SquadCAType.Stealth => TpFocusStealthOn,
+				SquadCAType.Protection => TpFocusProtectionOn,
+				SquadCAType.Air or SquadCAType.Fighter or SquadCAType.Gunship or SquadCAType.Bomber or SquadCAType.Naval => false,
+				_ => TpFocusAllOn
+			};
+		}
 
-			return TpFocusAllOn && owner.Type is not (SquadCAType.Guerrilla or SquadCAType.Harass or SquadCAType.Stealth or SquadCAType.Protection
-				or SquadCAType.Air or SquadCAType.Fighter or SquadCAType.Gunship or SquadCAType.Bomber or SquadCAType.Naval);
+		/// <summary>The harvester raid's strike (RaidHarvState): any raid squad, by its own type's row.</summary>
+		internal bool TargetPrioRaidStrikeApplies(SquadCA owner)
+		{
+			return owner.Type is SquadCAType.Guerrilla or SquadCAType.Harass && TargetPrioFocusApplies(owner);
 		}
 
 		/// <summary>Load-time part (PERF RULE: no first-use spike after tick 10): the tag map and the tech-building set.</summary>
@@ -278,10 +305,13 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// Plans the focus of one squad visit. <paramref name="scanned"/> is the attack state's circle scan (already through the
-		/// observed-enemy predicate). Fills the state's <c>Plan</c> and <c>Released</c>; the caller issues the orders.
+		/// Plans the focus of one squad visit. <paramref name="scanned"/> is the state's circle scan (already through the
+		/// observed-enemy predicate). <paramref name="members"/> = the members the state lets the plan order (null = every member);
+		/// <paramref name="purpose"/> orders the groups (S1b); <paramref name="strike"/> is the Strike purpose's target.
+		/// Fills the state's <c>Plan</c> and <c>Released</c>; the caller issues the orders.
 		/// </summary>
-		internal TargetPrioSquadState TargetPrioPlan(SquadCA owner, IReadOnlyList<Actor> scanned)
+		internal TargetPrioSquadState TargetPrioPlan(SquadCA owner, IReadOnlyList<Actor> scanned, IReadOnlyList<Actor> members = null,
+			TargetPrioPurpose purpose = TargetPrioPurpose.Main, Actor strike = null)
 		{
 			var st = TpStates.GetValue(owner, _ => new TargetPrioSquadState());
 			var now = World.WorldTick;
@@ -292,8 +322,14 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Drop records of dead members and dead or unseen targets.
 			st.Pruned.Clear();
+			st.MemberSet.Clear();
+			if (members != null)
+				foreach (var m in members)
+					st.MemberSet.Add(m);
+
 			foreach (var kv in st.Ordered)
-				if (kv.Key.IsDead || !kv.Key.IsInWorld || kv.Value.IsDead || !kv.Value.IsInWorld || !IsNotHiddenUnit(kv.Value))
+				if (kv.Key.IsDead || !kv.Key.IsInWorld || kv.Value.IsDead || !kv.Value.IsInWorld || !IsNotHiddenUnit(kv.Value)
+					|| (members != null && !st.MemberSet.Contains(kv.Key)))
 					st.Pruned.Add(kv.Key);
 
 			foreach (var a in st.Pruned)
@@ -306,14 +342,15 @@ namespace OpenRA.Mods.CA.Traits
 					st.Targets.Add(t);
 
 			// Shooters: one block of at most 40 members by member index, rotating on successive visits (06 section 7).
-			var count = owner.Units.Count;
+			var count = members?.Count ?? owner.Units.Count;
 			if (st.BlockStart >= count)
 				st.BlockStart = 0;
 
 			st.Shooters.Clear();
 			for (var k = 0; k < count && st.Shooters.Count < TargetPrioAllocator.MaxShooters; k++)
 			{
-				var a = owner.Units[(st.BlockStart + k) % count].Actor;
+				var index = (st.BlockStart + k) % count;
+				var a = members != null ? members[index] : owner.Units[index].Actor;
 				if (!a.IsDead && a.IsInWorld && ShooterOf(a).Arms.Length > 0)
 					st.Shooters.Add(a);
 			}
@@ -333,11 +370,12 @@ namespace OpenRA.Mods.CA.Traits
 				tpPairsUsed = 0;
 			}
 
-			var cost = st.Shooters.Count * Math.Min(st.Targets.Count, TargetPrioAllocator.MaxTargets);
+			// Fable F1: every group of the purpose is planned in this visit, so the charge is shooters x all seen targets (each target is in one group).
+			var cost = st.Shooters.Count * st.Targets.Count;
 			if (tpPairsUsed > 0 && tpPairsUsed + cost > Math.Max(1, Info.TargetPrioPairQuota))
 			{
 				KeepLastPlan(st);
-				TpLog(owner, st, "quota", 0, 0, 0, 0);
+				TpLog(owner, st, "quota", 0, 0, 0, 0, purpose);
 				return st;
 			}
 
@@ -357,14 +395,25 @@ namespace OpenRA.Mods.CA.Traits
 
 			var order = TargetPrioFilter.LineOrder;
 			var filter = TpCombatFirstOn;
+
+			// S1b: the purpose's groups. Main = the Line groups of the combat-first filter; a raid, a defence squad and a stealth strike
+			// put their own preferred targets first and everything else second (no combat-first filter): the allocator then only removes
+			// spread and overkill inside that order.
+			var groups = TargetPrioPurposes.GroupCount(purpose, filter ? order.Length + 1 : 1);
+			st.GroupOf.Clear();
+			for (var k = 0; k < st.Candidates.Count; k++)
+			{
+				var preferred = purpose != TargetPrioPurpose.Main && TpPreferred(owner, purpose, st.Targets[k], strike);
+				st.GroupOf.Add(TargetPrioPurposes.GroupOf(purpose, GroupIndex(order, filter, st.Candidates[k]), preferred));
+			}
 			var horizon = TpKnob("tp.alloc_horizon_ticks", Info.TargetPrioAllocHorizonTicks, 10, 150);
 			var margin = TpKnob("tp.alloc_margin", Info.TargetPrioAllocMarginPermille, 1000, 1500);
 			var table = BotWeaponModelTable.Get(World.Map.Rules);
 
 			if (TpAllocOn)
-				PlanAllocator(owner, st, order, filter, horizon, margin, interval, table);
+				PlanAllocator(owner, st, groups, horizon, margin, interval, table, purpose);
 			else
-				PlanKernel(st, order, filter, horizon, table);
+				PlanKernel(st, horizon, table);
 
 			// Members the module ordered earlier and that have no target now go back to the attack-move.
 			foreach (var kv in st.Ordered)
@@ -407,10 +456,24 @@ namespace OpenRA.Mods.CA.Traits
 			return filter ? TargetPrioFilter.GroupOf(order, c) : 0;
 		}
 
-		void PlanAllocator(SquadCA owner, TargetPrioSquadState st, TargetPrioGroup[] order, bool filter, int horizon, int margin, int interval, BotWeaponModelTable table)
+		/// <summary>
+		/// S1b: the purpose's preferred rule on one seen actor, by type and position only. Harass: a harvester or a type with one of the squad's
+		/// priority tags (the raid's own preference). Defence: an armed non-building (the DEFENCE pick's ArmedAttacker rule). Strike: the strike target.
+		/// </summary>
+		bool TpPreferred(SquadCA owner, TargetPrioPurpose purpose, Actor t, Actor strike)
+		{
+			var info = t.Info;
+			var tags = purpose == TargetPrioPurpose.Harass ? TagsOf(info) : null;
+			var harvesterOrTag = purpose == TargetPrioPurpose.Harass
+				&& (info.HasTraitInfo<HarvesterInfo>() || (tags != null && (tags.Contains(BotTargetTags.Harvester) || tags.Overlaps(owner.PriorityTags))));
+			var armed = purpose == TargetPrioPurpose.Defence
+				&& info.HasTraitInfo<AttackBaseInfo>() && !info.HasTraitInfo<BuildingInfo>() && !info.HasTraitInfo<HuskInfo>();
+			return TargetPrioPurposes.Preferred(purpose, harvesterOrTag, armed, strike != null && t == strike);
+		}
+
+		void PlanAllocator(SquadCA owner, TargetPrioSquadState st, int groups, int horizon, int margin, int interval, BotWeaponModelTable table, TargetPrioPurpose purpose)
 		{
 			var alloc = st.Alloc;
-			var groups = filter ? order.Length + 1 : 1;
 			var kept = new List<TargetPrioCandidate>(TargetPrioAllocator.MaxTargets);
 			var keptActors = new List<Actor>(TargetPrioAllocator.MaxTargets);
 			var free = new List<Actor>(st.Shooters);
@@ -419,9 +482,9 @@ namespace OpenRA.Mods.CA.Traits
 			for (var g = 0; g < groups && free.Count > 0; g++)
 			{
 				kept.Clear();
-				foreach (var c in st.Candidates)
-					if (GroupIndex(order, filter, c) == g)
-						kept.Add(c);
+				for (var k = 0; k < st.Candidates.Count; k++)
+					if (st.GroupOf[k] == g)
+						kept.Add(st.Candidates[k]);
 
 				if (kept.Count == 0)
 					continue;
@@ -493,13 +556,21 @@ namespace OpenRA.Mods.CA.Traits
 				free = next;
 			}
 
-			TpLog(owner, st, "alloc", targets, covered, partial, pairs);
+			TpLog(owner, st, "alloc", targets, covered, partial, pairs, purpose);
 		}
 
-		void PlanKernel(TargetPrioSquadState st, TargetPrioGroup[] order, bool filter, int horizon, BotWeaponModelTable table)
+		void PlanKernel(TargetPrioSquadState st, int horizon, BotWeaponModelTable table)
 		{
+			// The candidates of the first non-empty group of the purpose (for Main the same set TargetPrioFilter.Keep returns).
+			var first = int.MaxValue;
+			foreach (var g in st.GroupOf)
+				first = Math.Min(first, g);
+
 			var kept = new List<TargetPrioCandidate>();
-			TargetPrioFilter.Keep(order, st.Candidates, kept, filter);
+			for (var k = 0; k < st.Candidates.Count; k++)
+				if (st.GroupOf[k] == first)
+					kept.Add(st.Candidates[k]);
+
 			TargetPrioFilter.Cap(kept);
 			var n = kept.Count;
 			var actors = new Actor[n];
@@ -537,13 +608,13 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>Decision log (06 section 8; change-only, release-safe: ids and counts of observed actors).</summary>
-		void TpLog(SquadCA owner, TargetPrioSquadState st, string mode, int targets, int covered, int partial, int pairs)
+		void TpLog(SquadCA owner, TargetPrioSquadState st, string mode, int targets, int covered, int partial, int pairs, TargetPrioPurpose purpose)
 		{
 			if (!DecisionLogOn)
 				return;
 
 			var free = st.Shooters.Count - st.Plan.Count;
-			var summary = mode + ":" + st.Shooters.Count + "/" + targets + "/" + covered + "/" + partial + "/" + free;
+			var summary = mode + ":" + purpose + ":" + st.Shooters.Count + "/" + targets + "/" + covered + "/" + partial + "/" + free;
 			if (summary == st.LastSummary)
 				return;
 
@@ -552,6 +623,7 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("seat", DecisionSeat)
 				.Str("topic", "tp_plan")
 				.Str("reason", mode)
+				.Str("purpose", purpose.ToString().ToLowerInvariant())
 				.Int("squad", Squads.IndexOf(owner))
 				.Int("shooters", st.Shooters.Count)
 				.Int("targets", targets)

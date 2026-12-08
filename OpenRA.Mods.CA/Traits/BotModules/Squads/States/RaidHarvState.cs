@@ -8,6 +8,8 @@
  */
 #endregion
 
+using OpenRA.Traits;
+
 namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
 	/// <summary>
@@ -30,7 +32,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!owner.IsValid)
 				return;
 
-			owner.SquadManager.RaidTick(owner, Run, () => HomeLocation(owner));
+			// TARGET-PRIO S1b (rows tp_focus_guerrilla / tp_focus_harass): in the strike the raid's members get the focus plan inside the raid order
+			// (harvesters first, no combat-first filter) around the seen raid target; the planned members are left out of the strike attack-move.
+			var manager = owner.SquadManager;
+			manager.RaidTick(owner, Run, () => HomeLocation(owner), manager.TargetPrioRaidStrikeApplies(owner)
+				? actor => TargetPrioIssue(owner, actor.CenterPosition, WDist.FromCells(manager.Info.AttackScanRadius), null, TargetPrioPurposes.Of(owner.Type), null,
+					"AttackMove", Target.FromActor(actor))
+				: null);
 		}
 
 		// Left by anything other than the raid's own release (a dismissal, another module's order): the run ends and issues nothing more.

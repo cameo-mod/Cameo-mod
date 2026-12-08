@@ -4926,6 +4926,11 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
+		TargetPrioFocusGuerrilla: true
+		TargetPrioFocusHarass: true
+		TargetPrioFocusStealth: true
+		TargetPrioFocusProtection: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -5148,6 +5153,11 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
+		TargetPrioFocusGuerrilla: true
+		TargetPrioFocusHarass: true
+		TargetPrioFocusStealth: true
+		TargetPrioFocusProtection: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -5366,6 +5376,11 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
+		TargetPrioFocusGuerrilla: true
+		TargetPrioFocusHarass: true
+		TargetPrioFocusStealth: true
+		TargetPrioFocusProtection: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -5586,6 +5601,11 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
+		TargetPrioFocusGuerrilla: true
+		TargetPrioFocusHarass: true
+		TargetPrioFocusStealth: true
+		TargetPrioFocusProtection: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -5806,6 +5826,11 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
+		TargetPrioFocusGuerrilla: true
+		TargetPrioFocusHarass: true
+		TargetPrioFocusStealth: true
+		TargetPrioFocusProtection: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
@@ -6023,6 +6048,11 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
+		TargetPrioFocusGuerrilla: true
+		TargetPrioFocusHarass: true
+		TargetPrioFocusStealth: true
+		TargetPrioFocusProtection: true
 		DefendAllyEnabled: true
 		# WAVE-MIN-01 (USER rule, 2026-11-23): attack waves leave the base only at the tier minimum (BotLimits.WaveMinUnits / WaveMinValue). A personality may raise it with WaveMinUnits / WaveMinValue here, never lower it.
 		WaveMinEnabled: true
