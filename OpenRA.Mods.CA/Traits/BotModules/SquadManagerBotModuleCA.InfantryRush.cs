@@ -27,6 +27,7 @@ namespace OpenRA.Mods.CA.Traits
 		const string InfantryRushOnsetKnob = "ir.onset_tick";
 		const string InfantryRushValueKnob = "ir.package_value";
 		const int InfantryRushPickIntervalTicks = 250;
+		const int InfantryRushRetryTicks = 50;
 
 		AblationLatch ablateInfantryRush;
 		SquadCA infantryRushSquad;
@@ -35,6 +36,8 @@ namespace OpenRA.Mods.CA.Traits
 		IBotLearnedKnobs infantryRushKnobs;
 		ActorInfo infantryRushPick;
 		int infantryRushPickTick = -InfantryRushPickIntervalTicks;
+		List<CPos> infantryRushStarts;
+		int infantryRushRetryTick;
 
 		/// <summary>The early infantry raid is in force: the Info switch, the row, and the squad pipeline's raid authority.</summary>
 		internal bool InfantryRushOn => Info.InfantryRush && !ablateInfantryRush.Off(Player, AblationIds.InfantryRush);
@@ -159,6 +162,21 @@ namespace OpenRA.Mods.CA.Traits
 			return true;
 		}
 
+		// The public start positions, read once (the map's mpspawn actors minus every start within a few cells of an own or allied home; both are fixed from the lobby on).
+		List<CPos> InfantryRushStarts()
+		{
+			if (infantryRushStarts != null)
+				return infantryRushStarts;
+
+			var homes = World.Players.Where(p => p == Player || Player.IsAlliedWith(p)).Select(p => p.HomeLocation).ToList();
+			infantryRushStarts = World.Map.ActorDefinitions
+				.Where(d => d.Value.Value == "mpspawn")
+				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)
+				.Where(s => !homes.Any(h => (long)(h.X - s.X) * (h.X - s.X) + (long)(h.Y - s.Y) * (h.Y - s.Y) <= 100))
+				.ToList();
+			return infantryRushStarts;
+		}
+
 		/// <summary>
 		/// The fallback target of the rush squad after the ordinary pick found nothing seen or remembered. The first raid package is also the scout (USER 12-08: "a combined raid
 		/// and scout attack so that it reveals the enemy base"): it walks to the nearest reachable public start position (the map's mpspawn actors, minus every start within a few
@@ -177,13 +195,12 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var now = World.WorldTick;
+			if (now < infantryRushRetryTick)
+				return false;
+
 			var from = leader.Location;
 			var map = World.Map;
-			var homes = World.Players.Where(p => p == Player || Player.IsAlliedWith(p)).Select(p => p.HomeLocation).ToList();
-			var starts = map.ActorDefinitions
-				.Where(d => d.Value.Value == "mpspawn")
-				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)
-				.Where(s => !homes.Any(h => (long)(h.X - s.X) * (h.X - s.X) + (long)(h.Y - s.Y) * (h.Y - s.Y) <= 100));
+			var starts = InfantryRushStarts();
 
 			bool Legal(CPos c) => map.Contains(c) && mobile.Locomotor.MovementCostForCell(c) != PathGraph.MovementCostForUnreachableCell;
 			bool Skip(CPos c)
@@ -213,7 +230,11 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			if (target == null)
+			{
+				// Nothing left to scout: do not scan again for a while (an unreachable start is retried after its rejection expires).
+				infantryRushRetryTick = now + InfantryRushRetryTicks;
 				return false;
+			}
 
 			if (DecisionLogOn)
 				NoteRaidRefusal("rush_scout_" + source, target.Value.X, target.Value.Y, owner.Units.Count);

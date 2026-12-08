@@ -99,6 +99,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("d.Value.Value == \"mpspawn\""));
 			Assert.That(src, Does.Contain("p == Player || Player.IsAlliedWith(p)"), "only own and allied homes are removed; a non-allied home is never read");
 			Assert.That(src, Does.Contain("Player.Shroud.IsExplored(c)"));
+			Assert.That(src, Does.Contain("if (infantryRushStarts != null)
+				return infantryRushStarts;"), "the public starts are read once");
+			Assert.That(src.Split('
+').Count(l => l.Contains("ActorDefinitions")), Is.EqualTo(1), "one scan of the map actors");
+			Assert.That(src, Does.Contain("infantryRushRetryTick = now + InfantryRushRetryTicks;"), "no rescan right after exhaustion");
 			Assert.That(src, Does.Contain("StalemateScoutCell(leader, mobile)"), "after the public starts, the scout module's stale region (combined raid and scout)");
 			Assert.That(src, Does.Contain("PathExistsForLocomotor"), "an unreachable start is skipped");
 			Assert.That(src, Does.Not.Contain("FrozenActorLayer"), "the remembered-enemy tiers are the ordinary pick");
