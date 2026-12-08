@@ -27,5 +27,6 @@ namespace OpenRA.Mods.CA.Traits
 		public const string ContextFeatures = "context_features";
 		public const string ArmyFirst02 = "army_first_02";
 		public const string FightLearning = "fight_learning";
+		public const string SiegeMemory = "siege_memory";
 	}
 }

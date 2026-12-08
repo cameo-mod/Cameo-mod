@@ -7232,9 +7232,8 @@ Player:
 		HysteresisBandPctEasy: 24
 		HysteresisBandPctHard: 15
 		# CA-2c (§12.6 rule 5): retreat verdicts write a failed-siege memory into
-		# the region and later evaluations read the wall as heavier. Own A/B
-		# variable -- keep false while the CA-2b gate is measured.
-		SiegeMemoryEnabled: false
+		# the region and later evaluations read the wall as heavier. Armed on master by ARM-ALL-01 (USER 12-08); the variable stays as the ablation handle.
+		SiegeMemoryEnabled: true
 	# COMBAT VETO (AI_ARCHITECTURE 12.31, INC-N): the one IBotCombatVeto — consulted where a squad commits an
 	# attack (the idle engage check, the committed approach at the lower abort line, the wave launch against
 	# remembered defences) or a retreat the pursuit outruns. It issues NO orders and learns nothing: the same
