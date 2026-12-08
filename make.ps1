@@ -5,21 +5,44 @@
 ###############################################################
 # MAKE-RC-01: a failed compile must fail the script. The build is failed when dotnet returns a non-zero exit code OR its output reports "N Error(s)" with
 # N > 0 (make.ps1 returned 0 for a CS0246 compile error on 2026-12-08). The failure is remembered and the script exits 1 at its end.
+#
+# MAKE-RC-02: every requested phase fails closed. A missing prerequisite (solution, SDK, utility, luac, mod.config, matching engine), a non-zero exit code of
+# any tool, a missing "N Error(s)" build summary, or an unknown command sets $script:makeFailed (or exits 1 at once when the script cannot go on).
+# The script always ends with an explicit exit code: 0 only when every requested phase gave its success evidence.
 $script:makeFailed = $false
 $script:lastBuildFailed = $false
-function Test-BuildOutputFailed([int] $exitCode, $output)
+$script:interactive = $false
+
+function Fail-Make([string] $message)
+{
+	Write-Host $message -ForegroundColor Red
+	$script:makeFailed = $true
+}
+
+# $requireSummary: the output must contain a "N Error(s)" summary line; a build that prints none gave no success evidence.
+function Test-BuildOutputFailed([int] $exitCode, $output, [bool] $requireSummary = $true)
 {
 	if ($exitCode -ne 0)
 	{
 		return $true
 	}
 
+	$sawSummary = $false
 	foreach ($line in @($output))
 	{
-		if ("$line" -match '(?<![0-9])[1-9][0-9]* Error\(s\)')
+		if ("$line" -match '(?<![0-9])([0-9]+) Error\(s\)')
 		{
-			return $true
+			$sawSummary = $true
+			if ([int64] $Matches[1] -ne 0)
+			{
+				return $true
+			}
 		}
+	}
+
+	if ($requireSummary -and !$sawSummary)
+	{
+		return $true
 	}
 
 	return $false
@@ -41,12 +64,13 @@ function All-Command
 {
 	If (!(Test-Path "*.sln"))
 	{
-		Write-Host "No custom solution file found. Aborting." -ForegroundColor Red
+		Fail-Make "No custom solution file found. Aborting."
 		return
 	}
 
 	if ((CheckForDotnet) -eq 1)
 	{
+		$script:makeFailed = $true
 		return
 	}
 
@@ -67,18 +91,25 @@ function Clean-Command
 {
 	If (!(Test-Path "*.sln"))
 	{
-		Write-Host "No custom solution file found - nothing to clean. Aborting." -ForegroundColor Red
+		Fail-Make "No custom solution file found - nothing to clean. Aborting."
 		return
 	}
 
 	if ((CheckForDotnet) -eq 1)
 	{
+		$script:makeFailed = $true
 		return
 	}
 
 	Write-Host "Cleaning $modID..." -ForegroundColor Cyan
 
-	dotnet clean CameoMod.sln /nologo
+	& dotnet clean CameoMod.sln /nologo
+	if ($LASTEXITCODE -ne 0)
+	{
+		Fail-Make "dotnet clean failed with exit code $LASTEXITCODE."
+		return
+	}
+
 	Remove-Item ./*/obj -Recurse -ErrorAction Ignore
 	Remove-Item env:ENGINE_DIRECTORY/bin -Recurse -ErrorAction Ignore
 	Remove-Item env:ENGINE_DIRECTORY/*/obj -Recurse -ErrorAction Ignore
@@ -135,55 +166,86 @@ function Test-Command
 {
 	if ((CheckForUtility) -eq 1)
 	{
+		$script:makeFailed = $true
 		return
 	}
 
 	Write-Host "Testing $modID mod MiniYAML..." -ForegroundColor Cyan
-	InvokeCommand "$utilityPath $modID --check-yaml"
+	Invoke-Utility @($modID, "--check-yaml")
 }
 
 function Check-Command
 {
 	If (!(Test-Path "*.sln"))
 	{
-		Write-Host "No custom solution file found. Skipping static code checks." -ForegroundColor Cyan
+		Fail-Make "No custom solution file found. The static code checks cannot run."
+		return
+	}
+
+	if ((CheckForDotnet) -eq 1)
+	{
+		$script:makeFailed = $true
 		return
 	}
 
 	Write-Host "Compiling $modID in Debug configuration..." -ForegroundColor Cyan
 
 	# Enabling EnforceCodeStyleInBuild and GenerateDocumentationFile as a workaround for some code style rules (in particular IDE0005) being bugged and not reporting warnings/errors otherwise.
-	dotnet clean CameoMod.sln -c Debug --nologo --verbosity minimal
+	& dotnet clean CameoMod.sln -c Debug --nologo --verbosity minimal
+	if ($LASTEXITCODE -ne 0)
+	{
+		Fail-Make "dotnet clean failed with exit code $LASTEXITCODE."
+		return
+	}
+
 	Invoke-DotnetBuild @("CameoMod.sln", "-c", "Debug", "--nologo", "-warnaserror", "-p:TargetPlatform=win-x64", "-p:EnforceCodeStyleInBuild=true", "-p:GenerateDocumentationFile=true")
 	if ($script:lastBuildFailed)
 	{
+		# The utility checks would run against stale binaries: stop here.
 		Write-Host "Build failed." -ForegroundColor Red
+		return
 	}
 
-	if ((CheckForUtility) -eq 0)
+	if ((CheckForUtility) -eq 1)
 	{
-		Write-Host "Checking $modID for explicit interface violations..." -ForegroundColor Cyan
-		InvokeCommand "$utilityPath $modID --check-explicit-interfaces"
-
-		Write-Host "Checking $modID for incorrect conditional trait interface overrides..." -ForegroundColor Cyan
-		InvokeCommand "$utilityPath $modID --check-conditional-trait-interface-overrides"
+		$script:makeFailed = $true
+		return
 	}
+
+	Write-Host "Checking $modID for explicit interface violations..." -ForegroundColor Cyan
+	Invoke-Utility @($modID, "--check-explicit-interfaces")
+
+	Write-Host "Checking $modID for incorrect conditional trait interface overrides..." -ForegroundColor Cyan
+	Invoke-Utility @($modID, "--check-conditional-trait-interface-overrides")
 }
 
 function Check-Scripts-Command
 {
-	if ((Get-Command "luac.exe" -ErrorAction SilentlyContinue) -ne $null)
+	if ((Get-Command "luac" -ErrorAction SilentlyContinue) -eq $null)
 	{
-		Write-Host "Testing Lua scripts..." -ForegroundColor Cyan
-		foreach ($script in ls "mods/*/maps/*/*.lua")
+		Fail-Make "luac could not be found. Please install Lua."
+		return
+	}
+
+	Write-Host "Testing Lua scripts..." -ForegroundColor Cyan
+	$luaScripts = @(Get-ChildItem "mods/*/maps/*/*.lua")
+	$luaFailures = 0
+	foreach ($luaScript in $luaScripts)
+	{
+		& luac -p $luaScript.FullName
+		if ($LASTEXITCODE -ne 0)
 		{
-			luac -p $script
+			$luaFailures++
 		}
-		Write-Host "Check completed!" -ForegroundColor Green
+	}
+
+	if ($luaFailures -gt 0)
+	{
+		Fail-Make "$luaFailures of $($luaScripts.Count) Lua script(s) failed the syntax check."
 	}
 	else
 	{
-		Write-Host "luac.exe could not be found. Please install Lua." -ForegroundColor Red
+		Write-Host "Check completed: $($luaScripts.Count) Lua script(s)." -ForegroundColor Green
 	}
 }
 
@@ -211,14 +273,23 @@ function CheckForDotnet
 
 function WaitForInput
 {
-	Write-Host "Press enter to continue."
-	while ($true)
+	# Only a window that was opened without arguments waits for a key. The caller decides the exit code; this function never exits.
+	if (!$script:interactive)
 	{
-		if ([System.Console]::KeyAvailable)
+		return
+	}
+
+	Write-Host "Press enter to continue."
+	try
+	{
+		while (![System.Console]::KeyAvailable)
 		{
-			exit
+			Start-Sleep -Milliseconds 50
 		}
-		Start-Sleep -Milliseconds 50
+	}
+	catch
+	{
+		# No console (redirected input): nothing to wait for.
 	}
 }
 
@@ -235,6 +306,13 @@ function ParseConfigFile($fileName)
 {
 	$names = @("MOD_ID", "ENGINE_VERSION", "AUTOMATIC_ENGINE_MANAGEMENT", "AUTOMATIC_ENGINE_SOURCE",
 		"AUTOMATIC_ENGINE_EXTRACT_DIRECTORY", "AUTOMATIC_ENGINE_TEMP_ARCHIVE_NAME", "ENGINE_DIRECTORY")
+
+	if (!(Test-Path -LiteralPath $fileName -PathType Leaf))
+	{
+		Fail-Make "Config file '$fileName' was not found. Aborting."
+		WaitForInput
+		exit 1
+	}
 
 	$reader = [System.IO.File]::OpenText($fileName)
 	while($null -ne ($line = $reader.ReadLine()))
@@ -264,32 +342,32 @@ function ParseConfigFile($fileName)
 		}
 		Write-Host "Repair your mod.config (or user.config) and try again."
 		WaitForInput
-		exit
+		exit 1
 	}
 }
 
-function InvokeCommand
+function Invoke-Utility([string[]] $utilityArguments)
 {
-	param($expression)
-	# $? is the return value of the called expression
-	# Invoke-Expression itself will always succeed, even if the invoked expression fails
-	# So temporarily store the return value in $success
-	$expression += '; $success = $?'
-	Invoke-Expression $expression
-	if ($success -eq $False)
+	# Call operator with an argument array (no expression string), and the exit code read at once.
+	& $utilityPath @utilityArguments
+	$exitCode = $LASTEXITCODE
+	if ($exitCode -ne 0)
 	{
-		exit 1
+		Fail-Make "OpenRA.Utility '$($utilityArguments -join ' ')' failed with exit code $exitCode."
 	}
 }
 
 ###############################################################
 ############################ Main #############################
 ###############################################################
+$script:interactive = ($args.Length -eq 0)
+
 if ($PSVersionTable.PSVersion.Major -clt 3)
 {
     Write-Host "The makefile requires PowerShell version 3 or higher." -ForegroundColor Red
     Write-Host "Please download and install the latest Windows Management Framework version from Microsoft." -ForegroundColor Red
     WaitForInput
+    exit 1
 }
 
 if ($args.Length -eq 0)
@@ -347,10 +425,17 @@ function Invoke-EngineMake([string[]] $engineArguments)
 	Push-Location $env:ENGINE_DIRECTORY
 	try
 	{
-		& $engineMake @engineArguments 2>&1 | Write-Output
-		if ($LASTEXITCODE -ne 0)
+		& $engineMake @engineArguments 2>&1 | Tee-Object -Variable engineOutput
+		$exitCode = $LASTEXITCODE
+		if ($exitCode -ne 0)
 		{
-			throw "Engine command '$($engineArguments -join ' ')' failed with exit code $LASTEXITCODE."
+			throw "Engine command '$($engineArguments -join ' ')' failed with exit code $exitCode."
+		}
+
+		# make.cmd can return 0 for a failed build: read its output too. "all" must show a build summary; other commands must not show errors.
+		if (Test-BuildOutputFailed $exitCode $engineOutput ($engineArguments[0] -eq "all"))
+		{
+			throw "Engine command '$($engineArguments -join ' ')' returned 0 but its output shows build errors or no build summary."
 		}
 	}
 	finally
@@ -379,8 +464,9 @@ if ($command -eq "all" -or $command -eq "clean" -or $command -eq "check")
 	elseif ($env:AUTOMATIC_ENGINE_MANAGEMENT -ne "True")
 	{
 		Write-Host "Automatic engine management is disabled."
-		Write-Host "Please manually update the engine to version $env:ENGINE_VERSION."
+		Fail-Make "Please manually update the engine to version $env:ENGINE_VERSION."
 		WaitForInput
+		exit 1
 	}
 	else
 	{
@@ -488,7 +574,7 @@ switch ($execute)
 	"test" { Test-Command }
 	"check" { Check-Command }
 	"check-scripts" { Check-Scripts-Command }
-	Default { Write-Host ("Invalid command '{0}'" -f $command) }
+	Default { Fail-Make ("Invalid command '{0}'" -f $command) }
 }
 
 # In case the script was called without any parameters we keep the window open
@@ -497,8 +583,10 @@ if ($args.Length -eq 0)
 	WaitForInput
 }
 
-# MAKE-RC-01: a failed build is a failed script.
+# MAKE-RC-01 / MAKE-RC-02: a failed phase is a failed script, and success is an explicit 0.
 if ($script:makeFailed)
 {
 	exit 1
 }
+
+exit 0
