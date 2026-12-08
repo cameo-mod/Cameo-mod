@@ -49,6 +49,55 @@ namespace OpenRA.Mods.Cameo.Test
 			public int Queries;
 			public int ScoredItems;
 
+			// SP-QUOTA-FIX-01: 0 = whole queries (the interface default). Otherwise a query comes in parts of ChunkSize items, and each part after the first
+			// repeats the first item of the part before it (as a frozen building across two engine bins does).
+			public int ChunkSize;
+			public int ChunkFetches;
+
+			// SP-QUOTA-FIX-01: null = snapshot mode. Otherwise the candidate parts the world hands out (a candidate may repeat across parts).
+			public List<int[]> CollectParts;
+
+			int[] Found(int pos, int consideration, bool frozen)
+			{
+				var list = new List<int>();
+				if (Items.TryGetValue((pos, consideration, frozen), out var found))
+					foreach (var item in found)
+						if (!Gone.Contains(item))
+							list.Add(item);
+
+				return list.ToArray();
+			}
+
+			public int QueryChunks(int pos, int consideration, bool frozen)
+			{
+				if (ChunkSize <= 0)
+					return 1;
+
+				var n = Found(pos, consideration, frozen).Length;
+				return (n + ChunkSize - 1) / ChunkSize;
+			}
+
+			public void QueryChunk(int pos, int consideration, bool frozen, int chunk, List<int> into)
+			{
+				if (ChunkSize <= 0)
+				{
+					Query(pos, consideration, frozen, into);
+					return;
+				}
+
+				ChunkFetches++;
+				var found = Found(pos, consideration, frozen);
+				if (chunk > 0 && (chunk - 1) * ChunkSize < found.Length)
+					into.Add(found[(chunk - 1) * ChunkSize]);
+
+				for (var k = chunk * ChunkSize; k < Math.Min(found.Length, (chunk + 1) * ChunkSize); k++)
+					into.Add(found[k]);
+			}
+
+			public int CollectChunks => CollectParts?.Count ?? 0;
+
+			public void CollectChunk(int chunk, List<int> into) => into.AddRange(CollectParts[chunk]);
+
 			public int Considerations => ConsiderationCount;
 			public int Minimum => MinimumScore;
 			public bool Legal(int candidate) => LegalNow[candidate];
@@ -222,8 +271,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(d.MaxTickWork, Is.AtMost(100));
 			Assert.That(run.Found && run.Best == 0 && run.BestScore == 30000, Is.True, "the score is whole after resuming");
 
-			// Collect 1 + candidate check 1 + 6 queries + 30000 terms, then the final check (the run took more than one tick): legality 1 + 6 queries + 30000 terms.
-			Assert.That(d.TotalWork, Is.EqualTo(1 + 1 + 6 + 30000 + 1 + 6 + 30000));
+			// Collect 1 + candidate check 1 + 6 queries + 30000 terms, then the final check (the run took more than one tick): legality 1 + 6 queries + 30000 terms
+			// + the verdict 1 (SP-QUOTA-FIX-01: the verdict has its own unit).
+			Assert.That(d.TotalWork, Is.EqualTo(1 + 1 + 6 + 30000 + 1 + 6 + 30000 + 1));
 			Assert.That(d.Ticks, Is.EqualTo((d.TotalWork + 99) / 100));
 		}
 
@@ -379,6 +429,174 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(d.TotalWork, Is.EqualTo(2), "collect + candidate check");
 		}
 
+		// SP-QUOTA-FIX-01 (ChatGPT S6 P1): a dense query is fetched in parts, one unit each, and an item a later part repeats counts once.
+		[Test]
+		public void AQueryInPartsGivesTheEngineAnswerWithinTheQuotaAndCountsARepeatOnce()
+		{
+			var rng = new Random(1209);
+			for (var round = 0; round < 150; round++)
+			{
+				var n = rng.Next(0, 30);
+				var maxItems = rng.Next(1, 60);
+				foreach (var chunk in new[] { 1, 3, 17 })
+					foreach (var perTick in new[] { 1, 7, 100, 1000000 })
+					{
+						var w = RandomWorld(new Random(round), n, maxItems);
+						w.ChunkSize = chunk;
+						var engine = w.Engine(n);
+						var run = new SupportPowerQuotaRun<int, int, int>(Range(n), 0);
+						var d = Drive(run, w, perTick);
+						Assert.That((run.Found, run.Found ? run.Best : -1, run.Found ? run.BestScore : 0), Is.EqualTo(engine), $"round={round} chunk={chunk} perTick={perTick}");
+						Assert.That(d.MaxTickWork, Is.AtMost(Math.Max(1, perTick)));
+					}
+			}
+		}
+
+		[Test]
+		public void OneHugeQueryInPartsCostsOneUnitPerPartAndPerItem()
+		{
+			// One candidate, one consideration, 1000 actors in parts of 10: 100 parts; every part after the first repeats one item (99 repeats, never scored).
+			var w = new World { ConsiderationCount = 1, MinimumScore = 1, LegalNow = [true], ChunkSize = 10 };
+			var items = new int[1000];
+			for (var k = 0; k < items.Length; k++)
+			{
+				items[k] = k;
+				w.Term[k] = 1;
+			}
+
+			w.Items[(0, 0, false)] = items;
+			var run = new SupportPowerQuotaRun<int, int, int>([0], 0);
+			var d = Drive(run, w, 1000000);
+			Assert.That(run.Found && run.BestScore == 1000, Is.True, "a repeat counts once");
+			Assert.That(w.ScoredItems, Is.EqualTo(1000));
+
+			// Collect 1 + check 1 + actors: 100 parts + 1000 terms; frozen: the empty query is one part (no items).
+			Assert.That(d.TotalWork, Is.EqualTo(1 + 1 + 100 + 1000 + 1));
+			Assert.That(d.Ticks, Is.EqualTo(1));
+
+			// At 50 units a tick the same score resumes across ticks, never past the quota, and ends with the metered final check.
+			w.ScoredItems = 0;
+			run = new SupportPowerQuotaRun<int, int, int>([0], 0);
+			d = Drive(run, w, 50);
+			Assert.That(d.MaxTickWork, Is.AtMost(50));
+			Assert.That(run.Found && run.BestScore == 1000, Is.True);
+		}
+
+		[Test]
+		public void CandidatesInPartsAreTakenOnceAndCostAUnitPerPartAndPerCandidate()
+		{
+			// The engine order 0..n-1 in parts of up to 4, each part after the first repeating the last candidate of the part before (an actor that moved bins).
+			foreach (var seed in new[] { 1, 2, 3, 4, 5 })
+			{
+				var n = 13;
+				var w = RandomWorld(new Random(seed), n, 6);
+				var parts = new List<int[]>();
+				for (var start = 0; start < n; start += 4)
+				{
+					var part = new List<int>();
+					if (start > 0)
+						part.Add(start - 1);
+
+					for (var k = start; k < Math.Min(n, start + 4); k++)
+						part.Add(k);
+
+					parts.Add(part.ToArray());
+				}
+
+				w.CollectParts = parts;
+				var engine = w.Engine(n);
+				foreach (var perTick in new[] { 1, 3, 1000000 })
+				{
+					var run = new SupportPowerQuotaRun<int, int, int>(0);
+					var d = Drive(run, w, perTick);
+					Assert.That((run.Found, run.Found ? run.Best : -1, run.Found ? run.BestScore : 0), Is.EqualTo(engine), $"seed={seed} perTick={perTick}");
+					Assert.That(run.CandidateCount, Is.EqualTo(CountLegal(w, n)), "a repeated candidate is taken once");
+					Assert.That(d.MaxTickWork, Is.AtMost(Math.Max(1, perTick)));
+				}
+
+				// No parts at all: the run ends with nothing found and spends nothing more than its checks.
+				var empty = new World { ConsiderationCount = 1, MinimumScore = 1, LegalNow = [], CollectParts = [] };
+				var none = new SupportPowerQuotaRun<int, int, int>(0);
+				Drive(none, empty, 10);
+				Assert.That(none.Found, Is.False);
+			}
+		}
+
+		[Test]
+		public void TheVerdictTakesItsOwnUnitAndNeverRunsAtZeroBudget()
+		{
+			var q = Source("mods/Cameo/Traits/BotModules/SupportPowerQuotaRun.cs");
+			Assert.That(q, Does.Contain("\t\t\t\t\t\tphase = Phase.FinalVerdict;\n"));
+			Assert.That(q, Does.Contain("\t\t\t\t\tcase Phase.FinalVerdict:\n\t\t\t\t\t\t// Asked in the tick the verdict runs: the target must still be legal, the power affordable, the place worth it.\n\t\t\t\t\t\twork--;\n\t\t\t\t\t\tFinish(world.Legal(Best) && world.Affordable() && answer >= world.Minimum);"));
+
+			// At one unit a tick every tick spends exactly one unit, the verdict included.
+			var w = TwoCandidates();
+			var run = new SupportPowerQuotaRun<int, int, int>([0, 1], 0);
+			var d = Drive(run, w, 1);
+			Assert.That(d.Ticks, Is.EqualTo(d.TotalWork));
+			Assert.That(run.Found && run.Best == 1, Is.True);
+		}
+
+		[Test]
+		public void TheBinPartsMatchTheEnginePartitions()
+		{
+			// ActorMap: every coordinate falls in exactly the bin whose span holds it, the spans of a row of bins are disjoint and cover every coordinate.
+			var rng = new Random(1210);
+			foreach (var (bin, count) in new[] { (10, 1), (10, 13), (7, 5), (1, 40) })
+			{
+				for (var k = 0; k < 2000; k++)
+				{
+					var x = rng.Next(-30000, count * bin * 1024 + 30000);
+					var b = SupportPowerSliceBotModule.ActorBinOf(x, bin, count);
+					var (lo, hi) = SupportPowerSliceBotModule.ActorBinSpan(b, bin, count);
+					Assert.That(x, Is.InRange(lo, hi), $"x={x} bin={bin} count={count}");
+				}
+
+				for (var b = 0; b + 1 < count; b++)
+					Assert.That(SupportPowerSliceBotModule.ActorBinSpan(b + 1, bin, count).Lo, Is.EqualTo(SupportPowerSliceBotModule.ActorBinSpan(b, bin, count).Hi + 1));
+			}
+
+			// Frozen region: the aligned parts cover [from, to) exactly, in order, and each lies in one partition bin.
+			for (var k = 0; k < 2000; k++)
+			{
+				var bin = rng.Next(1, 16);
+				var from = rng.Next(0, 200);
+				var to = rng.Next(0, 260);
+				var parts = SupportPowerSliceBotModule.AlignedParts(from, to, bin);
+				if (to <= from)
+				{
+					Assert.That(parts, Is.EqualTo(0));
+					continue;
+				}
+
+				var at = from;
+				for (var i = 0; i < parts; i++)
+				{
+					var (start, end) = SupportPowerSliceBotModule.AlignedPart(from, to, bin, i);
+					Assert.That(start, Is.EqualTo(at));
+					Assert.That(end, Is.GreaterThan(start));
+					Assert.That((end - 1) / bin, Is.EqualTo(start / bin), "one bin per part");
+					at = end;
+				}
+
+				Assert.That(at, Is.EqualTo(to), $"from={from} to={to} bin={bin}");
+			}
+		}
+
+		[Test]
+		public void TheModuleSplitsBothQueriesAndTheCollectionAtTheEngineBins()
+		{
+			var q = Quota();
+			Assert.That(q, Does.Contain("foreach (var scrutinized in world.ActorMap.ActorsInBox(tl, br))\n\t\t\t\t\t\tif ((scrutinized.CenterPosition - pos).HorizontalLengthSquared <= radiusToUse.LengthSquared)"));
+			Assert.That(q, Does.Contain("module.player.FrozenActorLayer.FrozenActorsInRegion(new CellRegion(world.Map.Grid.Type, new CPos(sx, sy), new CPos(ex, ey)))"));
+			Assert.That(q, Does.Contain("public int CollectChunks => module.actorCols * module.actorRows;"));
+			Assert.That(q, Does.Contain("foreach (var a in m.world.ActorMap.ActorsInBox(new WPos(xLo, yLo, 0), new WPos(xHi, yHi, 0)))"));
+
+			// The bin layout is the engine's: ActorMap cols = width / bin + 1 (ActorMap.cs), the frozen partition rounds away from zero (SpatiallyPartitioned).
+			Assert.That(q, Does.Contain("actorCols = size.Width / actorBin + 1;"));
+			Assert.That(q, Does.Contain("frozenCols = Exts.IntegerDivisionRoundingAwayFromZero(size.Width, frozenBin);"));
+		}
+
 		[Test]
 		public void TheSwitchIsOffInCodeArmedOnceInTheGenericYamlAndHasItsOwnRow()
 		{
@@ -413,7 +631,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(q, Does.Contain("work = Math.Max(1, Info.WorkPerTick);"));
 			Assert.That(q, Does.Contain("run.Step(scan.World, ref work, now);"));
 			Assert.That(q, Does.Contain("var sp = quotaOrder[(first + i) % count];"), "the powers take turns at the head of the tick");
-			Assert.That(q, Does.Contain("snapshot ??= new List<Actor>(world.ActorsHavingTrait<IOccupySpace>());"), "one snapshot per tick at most");
+			// SP-QUOTA-FIX-01 (ChatGPT S6 P1): no whole-index copy; the run collects bin by bin on the budget.
+			Assert.That(q, Does.Contain("scan = new QuotaScan(new SupportPowerQuotaRun<Actor, WPos, object>(now), new QuotaWorld(this, sp, decision));"));
+			Assert.That(q, Does.Not.Contain("ActorsHavingTrait"));
 			Assert.That(q, Does.Not.Contain(".Where("), "no whole-world filter in one tick");
 
 			// The queries and terms of SupportPowerDecisionAS.GetAttractiveness(WPos, Player).
