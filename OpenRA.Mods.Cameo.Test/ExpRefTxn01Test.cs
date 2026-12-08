@@ -337,7 +337,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
 			Assert.That(planner, Does.Contain("if (producer == null || (constructionYardTypes != null && constructionYardTypes.Contains(producer.Info.Name)))\n\t\t\t\treturn producerId;"),
 				"a construction yard is its own producer (Multi queues): its queue is never lent to another yard");
-			Assert.That(planner, Does.Contain("r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field), Math.Max(1, Info.AnchorClaimPendingTicks));"));
+			Assert.That(planner, Does.Contain("r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field), Math.Max(1, Info.AnchorClaimPendingTicks),\n\t\t\t\tMath.Max(1, Info.ExpRefTxnSharedYieldTicks));"));
 
 			var queue = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			Assert.That(queue, Does.Contain("var txnYardId = txnLaw != null && txnYard != null ? txnLaw.RefineryHandoffYard(txnYard.ActorID, out _) : 0;"), "the want is asked for the served yard");
@@ -373,9 +373,29 @@ namespace OpenRA.Mods.Cameo.Test
 			txn.SharedYield(1, 375);
 			txn.NotePicked(2, 310, 2000);
 			txn.NotePicked(2, 320, 2000);
-			Assert.That(txn.Get(2).PickedTick, Is.EqualTo(310), "a pick is reported every sweep; the first report stands");
+			Assert.That((txn.Get(2).PickedTick, txn.Get(2).PickSeenTick), Is.EqualTo((310, 320)), "a pick is reported every sweep; the first report stands, the last is kept");
 			Assert.That(txn.NextForSharedQueue(900, _ => true, 2000).YardId, Is.EqualTo(2u), "the picked refinery is placed for the yard it was picked for");
-			Assert.That(txn.NextForSharedQueue(2311, _ => true, 2000).YardId, Is.EqualTo(1u), "a pick that never became an order ends with its age");
+			Assert.That(txn.NextForSharedQueue(2320, _ => true, 2000).YardId, Is.EqualTo(2u));
+			Assert.That(txn.NextForSharedQueue(2321, _ => true, 2000).YardId, Is.EqualTo(1u), "a pick that never became an order ends with its age");
+
+			// Review R_EXP_REF_TXN_01_70F14356_01 F1: a pick that is offered every sweep and never queued is no pin. Only silence (the item is in the queue) pins.
+			var offered = new ExpansionRefineryTxn();
+			offered.Open(1, 10, new CPos(5, 5), new CPos(9, 9), false, 100);
+			offered.Open(2, 11, new CPos(50, 5), new CPos(55, 9), false, 200);
+			offered.SharedYield(1, 325);
+			for (var t = 300; t <= 5000; t += 10)
+			{
+				offered.NotePicked(2, t, 2000);
+				if (t >= 325)
+					Assert.That(offered.NextForSharedQueue(t + 5, _ => true, 2000, 75).YardId, Is.EqualTo(1u), $"tick {t}: the never-queued pick of yard 2 does not hold the queue");
+			}
+
+			Assert.That(offered.Get(2).PickedTick, Is.EqualTo(300), "one run of reports, never re-armed");
+			Assert.That(offered.NextForSharedQueue(5075, _ => true, 2000, 75).YardId, Is.EqualTo(1u), "inside the quiet window: still no pin");
+			Assert.That(offered.NextForSharedQueue(5076, _ => true, 2000, 75).YardId, Is.EqualTo(2u), "the reports stopped: the refinery is in the queue, and it is yard 2's");
+			Assert.That(offered.NextForSharedQueue(7001, _ => true, 2000, 75).YardId, Is.EqualTo(1u), "and a pin ends with its age");
+			offered.NotePicked(2, 7100, 2000);
+			Assert.That(offered.Get(2).PickedTick, Is.EqualTo(7100), "a report after a long silence is a new run");
 
 			// The order ends the pick; a back-off ends it too; a held want has no pick.
 			txn.NoteOrdered(2, new CPos(52, 6), 900, 2900, false);

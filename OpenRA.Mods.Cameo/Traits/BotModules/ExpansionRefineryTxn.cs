@@ -59,10 +59,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int FartherScanTick = int.MinValue;
 			public int FartherNotBefore = int.MinValue;
 
-			// The shared queue (review 1d474e8f F1): a yard whose want is held by a gate lets the next yard go first until SharedYieldUntil; PickedTick = the
-			// queue picked a refinery for THIS yard, so the item that comes out of the shared queue is placed for it and for no other.
+			// The shared queue (review 1d474e8f F1): a yard whose want is held by a gate lets the next yard go first until SharedYieldUntil. PickedTick = the
+			// first report that the queue picked a refinery for THIS yard, PickSeenTick = the last one. The pick is reported every sweep for as long as the want
+			// is open and nothing is queued, and the reports stop when the refinery is really in the queue. So only a pick whose reports have STOPPED is a pin
+			// (review 70f14356 F1: a pick that is offered and never queued must not hold the shared queue for its yard).
 			public int SharedYieldUntil = int.MinValue;
 			public int PickedTick = -1;
+			public int PickSeenTick = -1;
 		}
 
 		readonly Dictionary<uint, Record> byYard = new();
@@ -204,7 +207,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!byYard.TryGetValue(yardId, out var r) || r.PlacedTick >= 0 || r.OrderedSite.HasValue)
 				return false;
 
-			r.PickedTick = -1;
+			r.PickedTick = r.PickSeenTick = -1;
 			r.OrderedTick = tick;
 			r.OrderedSite = site;
 			r.OrderUntil = untilTick;
@@ -296,12 +299,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>
 		/// The yard a SHARED building queue serves next (the queue of the player actor under the Single and Hybrid queue types: it is no yard's own queue, so no
 		/// yard id ever asks through it). Only records with no refinery, no order out, no farther back-off running, and for which <paramref name="wants"/> holds
-		/// (bound, field unserved) count. First the yard the queue already picked a refinery for (the oldest pick not older than
-		/// <paramref name="pickKeepTicks"/>): the item is placed for the yard it was picked for. Else the oldest deploy (then the lower yard id) among the yards
-		/// that are not yielding. A yard held by a gate yields (review 1d474e8f F1) and a yard in back-off is skipped, so neither can hold the shared queue
+		/// (bound, field unserved) count. First the yard whose refinery is in the queue: its pick was reported, the reports have been silent for more than
+		/// <paramref name="pickQuietTicks"/> (the item was queued) and for at most <paramref name="pickKeepTicks"/> (the oldest such pick): the item is placed for
+		/// the yard it was picked for. A pick that is still being reported was not queued and pins nothing. Else the oldest deploy (then the lower yard id) among
+		/// the yards that are not yielding. A yard held by a gate yields (review 1d474e8f F1) and a yard in back-off is skipped, so neither can hold the shared queue
 		/// against a younger yard.
 		/// </summary>
-		internal Record NextForSharedQueue(int now, Func<Record, bool> wants, int pickKeepTicks = int.MaxValue)
+		internal Record NextForSharedQueue(int now, Func<Record, bool> wants, int pickKeepTicks = int.MaxValue, int pickQuietTicks = 0)
 		{
 			Record picked = null;
 			Record best = null;
@@ -311,7 +315,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					|| (r.FartherNotBefore != int.MinValue && now < r.FartherNotBefore) || wants == null || !wants(r))
 					continue;
 
-				if (r.PickedTick >= 0 && (long)now - r.PickedTick <= pickKeepTicks)
+				var quiet = (long)now - r.PickSeenTick;
+				if (r.PickedTick >= 0 && quiet > pickQuietTicks && quiet <= pickKeepTicks)
 				{
 					if (picked == null || r.PickedTick < picked.PickedTick)
 						picked = r;
@@ -329,15 +334,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return picked ?? best;
 		}
 
-		/// <summary>The queue picked a refinery for this yard. The first report stands until the order, a back-off, or its age ends it (a pick is reported every sweep).</summary>
+		/// <summary>
+		/// The queue picked a refinery for this yard (reported every sweep while the want is open). The first report of a run stands as PickedTick; every report
+		/// moves PickSeenTick, so a pick that keeps being reported never becomes a pin. A report after a silence longer than <paramref name="pickKeepTicks"/>
+		/// starts a new run.
+		/// </summary>
 		internal void NotePicked(uint yardId, int tick, int pickKeepTicks = int.MaxValue)
 		{
 			if (!byYard.TryGetValue(yardId, out var r) || r.PlacedTick >= 0 || r.OrderedSite.HasValue)
 				return;
 
-			if (r.PickedTick < 0 || (long)tick - r.PickedTick > pickKeepTicks)
+			if (r.PickedTick < 0 || (long)tick - r.PickSeenTick > pickKeepTicks)
 				r.PickedTick = tick;
 
+			r.PickSeenTick = tick;
 			r.SharedYieldUntil = int.MinValue;
 		}
 
@@ -348,7 +358,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			r.SharedYieldUntil = until;
-			r.PickedTick = -1;
+			r.PickedTick = r.PickSeenTick = -1;
 		}
 
 		/// <summary>True for the blockers that mean "this yard's want is held now" (every refinery gate, and no producible refinery).</summary>
@@ -361,7 +371,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (byYard.TryGetValue(yardId, out var r) && r.PlacedTick < 0)
 			{
 				r.FartherNotBefore = notBefore;
-				r.PickedTick = -1;
+				r.PickedTick = r.PickSeenTick = -1;
 			}
 		}
 

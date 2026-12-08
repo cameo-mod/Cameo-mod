@@ -232,7 +232,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return producerId;
 
 			var next = refineryTxn.NextForSharedQueue(world.WorldTick,
-				r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field), Math.Max(1, Info.AnchorClaimPendingTicks));
+				r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field), Math.Max(1, Info.AnchorClaimPendingTicks),
+				Math.Max(1, Info.ExpRefTxnSharedYieldTicks));
 			if (next == null)
 				return producerId;
 
