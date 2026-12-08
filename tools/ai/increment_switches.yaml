@@ -101,6 +101,7 @@ effect_classes:
   R2X_mobile_static_ratio: restraint    # RATIO-2X-01 (ARMY_FIRST_02_DESIGN_04/05): a static-defence start waits while the mobile army is below 2x the static defence value (first copy of each defence type and a floating bank with a saturated unit side are exempt; nothing is ever cancelled). A hold part = restraint (M13)
   expansion_refinery_defence: capability
   EA_obs_style_provider: neutral
+  EB_learn_all: restraint
 
 groups:
   BV_m13_liveness:
@@ -417,4 +418,7 @@ groups:
       CrawlFieldLookaheadEnabled: true
   EA_obs_style_provider:  # ARM-ALL-01: arms the observed-style provider (the 4th learned value) on the genericbot tiers.
     GrantConditionOnBotOwner@observedstyleprovider:
+      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+  EB_learn_all:  # ARM-ALL-01: arms the learned-snapshot provider (global x own x enemy x observed style) on the genericbot tiers.
+    GrantConditionOnBotOwner@learnall:
       Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech

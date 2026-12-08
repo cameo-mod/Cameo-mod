@@ -149,7 +149,7 @@
 	# default - inert on master. No fransbot grant (the fransbot type is being pruned).
 	GrantConditionOnBotOwner@learnall:
 		Condition: learn_all
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	GrantConditionOnBotOwner@observedstyleprovider:
 		Condition: obs_style_provider
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
