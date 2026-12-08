@@ -18,14 +18,13 @@ namespace OpenRA.Mods.CA.Traits
 		public const string BuildOrderKnobs = "build_order_knobs";
 		public const string PlanBandits = "plan_bandits";
 		public const string BaseFrontBack = "base_front_back";
-		public const string ArmyStaging = "armystaging";
+		public const string ArmyStaging = "army_staging";
 		public const string SquadDesire = "squad_desire";
 		public const string CombatVeto = "combat_veto";
 		public const string Tier1Priors = "tier1_priors";
 		public const string InMatchAdapt = "inmatch_adapt";
 		public const string RadarContacts = "radar_contacts";
 		public const string ContextFeatures = "context_features";
-		public const string ArmyFirst02 = "army_first_02";
 		public const string FightLearning = "fight_learning";
 		public const string SiegeMemory = "siege_memory";
 	}
