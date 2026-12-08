@@ -227,6 +227,16 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>EXP-REF-TXN-01 (row exp_ref_txn): this producer is an expansion yard whose own field has no refinery standing, ordered or committed. Its queue's refinery pick is then field-matched: it does not wait for the planner's global want, and a refinery queued elsewhere does not satisfy it.</summary>
 		bool RefineryHandoffWanted(uint producerId) => false;
 
+		/// <summary>
+		/// EXP-REF-TXN-01: the expansion yard this producer's refinery is for. The producer itself when it is a yard; for a shared queue (the player actor under
+		/// the Single and Hybrid queue types) the bound yard that is served next, with its cell. No such yard = the producer itself.
+		/// </summary>
+		uint RefineryHandoffYard(uint producerId, out CPos yardCell)
+		{
+			yardCell = default;
+			return producerId;
+		}
+
 		/// <summary>EXP-REF-TXN-01: the gate that held this expansion yard's refinery (for the deadline row). Observation only.</summary>
 		void RefineryHandoffBlocked(uint producerId, string blocker) { }
 

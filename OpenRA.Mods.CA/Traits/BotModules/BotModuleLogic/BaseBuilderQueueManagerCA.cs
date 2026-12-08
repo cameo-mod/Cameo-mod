@@ -2928,10 +2928,10 @@ namespace OpenRA.Mods.CA.Traits
 		// anchor is claimable), or null. Shared by the economy rung and SUSTAINED-CASH-01 so both pick the same item.
 		// EXP-REF-TXN-01 (S5 fix round): an ECON-A demand that holds a refinery item belongs to the yard its MCV became. The old producer's item and the new yard's
 		// want are ONE refinery: the demand's MCV (before the sweep saw the deploy: the actor that replaced it) or its deployed yard is this yard.
-		bool YardHasPrebuiltRefinery(Actor yard)
+		bool YardHasPrebuiltRefinery(uint yardId)
 		{
 			foreach (var d in baseBuilder.ExpansionDemands.Values)
-				if (d.RefineryItem != null && (d.DeployedYard == yard || d.Mcv == yard || d.Mcv?.ReplacedByActor == yard))
+				if (d.RefineryItem != null && (d.DeployedYard?.ActorID == yardId || d.Mcv?.ActorID == yardId || d.Mcv?.ReplacedByActor?.ActorID == yardId))
 					return true;
 
 			return false;
@@ -2942,15 +2942,17 @@ namespace OpenRA.Mods.CA.Traits
 			// CONSOLIDATE-03 P3: the chain below is the one refinery-want verdict (RefineryWant / RefineryGate); every exit records the gate that held through RefineryHeld.
 			var adequacy = baseBuilder.AdequateReason();
 
-			// EXP-REF-TXN-01 (row exp_ref_txn): this queue's producer is an expansion yard whose own field has no refinery standing, ordered or committed. Its want is
+			// EXP-REF-TXN-01 (row exp_ref_txn): this queue's producer is an expansion yard whose own field has no refinery standing, ordered or committed (or the
+			// queue is the shared player queue and such a yard is the one it serves next: RefineryHandoffYard). Its want is
 			// field-matched: the "met" verdict of the global want (which counts refineries queued anywhere) does not hold it, and the interval gate below does not apply.
 			// Every other gate stands, and the gate that holds is reported to the planner for the deadline row.
 			var txnLaw = baseBuilder.RefineryLawProvider();
 			var txnYard = queue?.Actor;
-			var handoffWanted = txnLaw != null && txnYard != null && txnLaw.RefineryHandoffWanted(txnYard.ActorID)
+			var txnYardId = txnLaw != null && txnYard != null ? txnLaw.RefineryHandoffYard(txnYard.ActorID, out _) : 0;
+			var handoffWanted = txnLaw != null && txnYard != null && txnLaw.RefineryHandoffWanted(txnYardId)
 				&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)) // one refinery per yard: none while its own is in production or waiting to be placed
-				&& !YardHasPrebuiltRefinery(txnYard); // nor while an expansion demand already paid for this yard's refinery at another producer (S5 fix round)
-			refineryHeldYard = handoffWanted ? txnYard.ActorID : null; // RefineryHeld reports the gate to the planner for this yard
+				&& !YardHasPrebuiltRefinery(txnYardId); // nor while an expansion demand already paid for this yard's refinery at another producer (S5 fix round)
+			refineryHeldYard = handoffWanted ? txnYardId : null; // RefineryHeld reports the gate to the planner for this yard
 			if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))
 				return RefineryHeld(RefineryWant.ToGate(adequacy));
 
@@ -2960,7 +2962,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (handoffWanted)
 				{
 					// EXP-REF-TXN-01: the yard's own field is the one judged (not the head claim of the global order).
-					if (txnLaw.RefineryHandoffField(txnYard.ActorID) is CPos ownField && !baseBuilder.ExpansionRefinerySafe(ownField))
+					if (txnLaw.RefineryHandoffField(txnYardId) is CPos ownField && !baseBuilder.ExpansionRefinerySafe(ownField))
 						return RefineryHeld(RefineryGate.UnsafeField);
 				}
 				else if (SafetyAllOn)
@@ -2998,7 +3000,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var pick = BaseBuilderQueueEvalCA.PickOrPower(refinery, power, HasSufficientPowerForActor);
 			if (handoffWanted)
-				txnLaw.RefineryHandoffBlocked(txnYard.ActorID, pick == refinery ? "picked_in_queue" : pick != null ? "power_first" : "no_pick");
+				txnLaw.RefineryHandoffBlocked(txnYardId, pick == refinery ? "picked_in_queue" : pick != null ? "power_first" : "no_pick");
 			lastRefineryGate = RefineryGate.None;
 			RefineryWantObserved(RefineryGate.None, pick != null);
 			if (pick != null)
@@ -4582,10 +4584,23 @@ namespace OpenRA.Mods.CA.Traits
 						// handoff question below is asked for the yard, so both ids meet in one transaction. No demand = the producer itself, as before.
 						var handoffYard = demand != null && demand.Deployed && demand.DeployedYard != null ? demand.DeployedYard : producer;
 						var handoffId = handoffYard.ActorID;
+						var handoffCell = handoffYard.Location;
+
+						// A shared queue (the player actor under the Single and Hybrid queue types) is no yard: it places for the bound yard it serves next.
+						if (handoffYard == producer)
+						{
+							var servedYard = law.RefineryHandoffYard(producer.ActorID, out var servedCell);
+							if (servedYard != producer.ActorID)
+							{
+								handoffId = servedYard;
+								handoffCell = servedCell;
+							}
+						}
+
 						var handoffField = law.RefineryHandoffField(handoffId);
 						var handoffBound = handoffField.HasValue;
 						if (handoffBound)
-							near ??= handoffYard.Location;
+							near ??= handoffCell;
 
 						// ECON-A-FIX (R6): a bound demand's refinery re-adopts the anchor it reserved at
 						// queue admission — held out of every other claim in between. A lost or stale
@@ -4651,7 +4666,7 @@ namespace OpenRA.Mods.CA.Traits
 							var fartherCells = law.RefineryHandoffFartherCells(handoffId, claimsOffered);
 							if (fartherCells != null)
 							{
-								var farther = HandoffFartherPlacement(actorType, distanceToBaseIsImportant, producer, handoffId, handoffYard.Location, fartherCells,
+								var farther = HandoffFartherPlacement(actorType, distanceToBaseIsImportant, producer, handoffId, handoffCell, fartherCells,
 									law.RefineryHandoffFartherRadius, out var fartherWrapped);
 								if (farther.HasValue)
 								{

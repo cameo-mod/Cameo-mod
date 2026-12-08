@@ -218,6 +218,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return cells;
 		}
 
+		// The yard this producer's refinery is for. A bound yard, or any construction yard, is its own (the Multi queue type: every yard has its queue). Any other
+		// producer is a SHARED queue (the player actor under the Single and Hybrid queue types, the lobby default): it serves the bound yards one at a time, and
+		// it is asked for that yard, so the yard's field is not "reserved for another yard" against the only queue that can build on it.
+		uint IBotExpansionTargetProvider.RefineryHandoffYard(uint producerId, out CPos yardCell)
+		{
+			yardCell = default;
+			if (!ExpRefTxnOn || !LawActive || refineryTxn.Count == 0 || yardRefineryHandoff.FieldFor(producerId).HasValue)
+				return producerId;
+
+			var producer = world.GetActorById(producerId);
+			if (producer == null || (constructionYardTypes != null && constructionYardTypes.Contains(producer.Info.Name)))
+				return producerId;
+
+			var next = refineryTxn.NextForSharedQueue(world.WorldTick,
+				r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field));
+			if (next == null)
+				return producerId;
+
+			yardCell = next.YardCell;
+			return next.YardId;
+		}
+
 		bool IBotExpansionTargetProvider.RefineryHandoffWanted(uint producerId)
 		{
 			if (!ExpRefTxnOn || !LawActive || yardRefineryHandoff.FieldFor(producerId) is not int field)

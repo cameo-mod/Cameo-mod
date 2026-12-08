@@ -304,6 +304,50 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ASharedQueueServesTheBoundYardsOneAtATimeOldestDeployFirst()
+		{
+			// The lobby default is Queue Type = Hybrid: buildings come from the queue of the PLAYER actor, which is no yard. Keyed on the producer alone, the
+			// yard's want never matched, and its field was reserved from the only queue that could build on it.
+			var rules = Source("../packaging/player.yaml");
+			Assert.That(rules, Does.Contain("\t\tID: queuetype\n"));
+			Assert.That(rules, Does.Contain("\t\tDefault: hybridproductionqueues\n"), "the default this test is about");
+			Assert.That(rules, Does.Contain("\tClassicProductionQueue@BUILDING:\n"), "the building queue of the player actor");
+
+			var txn = new ExpansionRefineryTxn();
+			Assert.That(txn.NextForSharedQueue(100, _ => true), Is.Null);
+			txn.Open(5, 10, new CPos(5, 5), new CPos(9, 9), false, 300);
+			txn.Open(6, 11, new CPos(50, 5), new CPos(55, 9), true, 200);
+			txn.Open(7, 12, new CPos(80, 5), new CPos(85, 9), false, 200);
+			Assert.That(txn.NextForSharedQueue(400, _ => true).YardId, Is.EqualTo(6u), "the oldest deploy, then the lower yard id");
+			Assert.That(txn.NextForSharedQueue(400, r => r.YardId != 6).YardId, Is.EqualTo(7u), "a yard that does not want (unbound, field served) is passed");
+			Assert.That(txn.NextForSharedQueue(400, null), Is.Null);
+
+			txn.NoteOrdered(6, new CPos(52, 6), 400, 2400, false);
+			Assert.That(txn.NextForSharedQueue(401, _ => true).YardId, Is.EqualTo(7u), "an order is out: the next yard");
+			txn.FartherBackOff(7, 700);
+			Assert.That(txn.NextForSharedQueue(699, _ => true).YardId, Is.EqualTo(5u), "a yard in back-off does not hold the shared queue");
+			Assert.That(txn.NextForSharedQueue(700, _ => true).YardId, Is.EqualTo(7u));
+			txn.NoteReceipt(new CPos(52, 6), 410);
+			txn.NoteOrdered(7, new CPos(82, 6), 700, 2700, true);
+			txn.NoteReceipt(new CPos(82, 6), 710);
+			txn.NoteOrdered(5, new CPos(7, 6), 720, 2720, false);
+			txn.NoteReceipt(new CPos(7, 6), 730);
+			Assert.That(txn.NextForSharedQueue(800, _ => true), Is.Null, "every yard has its refinery");
+
+			var planner = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
+			Assert.That(planner, Does.Contain("if (producer == null || (constructionYardTypes != null && constructionYardTypes.Contains(producer.Info.Name)))\n\t\t\t\treturn producerId;"),
+				"a construction yard is its own producer (Multi queues): its queue is never lent to another yard");
+			Assert.That(planner, Does.Contain("r => yardRefineryHandoff.FieldFor(r.YardId) is int field && !ResourceFieldServedOrPending(field));"));
+
+			var queue = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			Assert.That(queue, Does.Contain("var txnYardId = txnLaw != null && txnYard != null ? txnLaw.RefineryHandoffYard(txnYard.ActorID, out _) : 0;"), "the want is asked for the served yard");
+			Assert.That(queue, Does.Contain("var servedYard = law.RefineryHandoffYard(producer.ActorID, out var servedCell);"), "and so is the placement");
+			Assert.That(queue, Does.Contain("near ??= handoffCell;"));
+			Assert.That(Source("CA/Traits/BotModules/IBotExpansionTargetProvider.cs"), Does.Contain("uint RefineryHandoffYard(uint producerId, out CPos yardCell)\n\t\t{\n\t\t\tyardCell = default;\n\t\t\treturn producerId;\n\t\t}"),
+				"no provider or switch off = the producer itself");
+		}
+
+		[Test]
 		public void TheHandoffListsForgetAnExactlyPairedYardAndCountFailedOffers()
 		{
 			var handoff = new ExpansionYardRefineryHandoff();
@@ -360,14 +404,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(queue, Does.Contain("&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)) //"), "one refinery per yard");
 
 			// S5 fix round: the old producer's prebuilt refinery and the new yard's want are one refinery, and one transaction.
-			Assert.That(queue, Does.Contain("&& !YardHasPrebuiltRefinery(txnYard);"));
-			Assert.That(queue, Does.Contain("if (d.RefineryItem != null && (d.DeployedYard == yard || d.Mcv == yard || d.Mcv?.ReplacedByActor == yard))"));
+			Assert.That(queue, Does.Contain("&& !YardHasPrebuiltRefinery(txnYardId);"));
+			Assert.That(queue, Does.Contain("d.DeployedYard?.ActorID == yardId || d.Mcv?.ActorID == yardId || d.Mcv?.ReplacedByActor?.ActorID == yardId"));
 			Assert.That(queue, Does.Contain("var handoffYard = demand != null && demand.Deployed && demand.DeployedYard != null ? demand.DeployedYard : producer;"));
 			Assert.That(queue, Does.Contain("var handoffField = law.RefineryHandoffField(handoffId);"));
 			Assert.That(queue, Does.Contain("if (!law.RefineryClaimMatchesHandoff(handoffId, reserved))"));
 			Assert.That(queue, Does.Contain("if (!handoffWanted)
 					return RefineryHeld(RefineryGate.Economy);"), "the interval gate does not hold the yard's own refinery");
-			Assert.That(queue, Does.Contain("refineryHeldYard = handoffWanted ? txnYard.ActorID : null;"));
+			Assert.That(queue, Does.Contain("refineryHeldYard = handoffWanted ? txnYardId : null;"));
 			Assert.That(Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryWant.cs"),
 				Does.Contain("baseBuilder.RefineryLawProvider()?.RefineryHandoffBlocked(heldYard, \"gate_\" + gate);"), "every holding gate (the refinery limit too) is reported");
 

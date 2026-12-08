@@ -284,6 +284,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
+		/// <summary>
+		/// The yard a SHARED building queue serves next (the queue of the player actor under the Single and Hybrid queue types: it is no yard's own queue, so no
+		/// yard id ever asks through it). The oldest deploy first (then the lower yard id) among the records with no refinery, no order out, no farther back-off
+		/// running, and for which <paramref name="wants"/> holds (bound, field unserved). A yard in back-off is skipped so that it cannot hold the shared queue.
+		/// </summary>
+		internal Record NextForSharedQueue(int now, Func<Record, bool> wants)
+		{
+			Record best = null;
+			foreach (var r in Records)
+			{
+				if (r.PlacedTick >= 0 || r.OrderedSite.HasValue || r.YardCell == default
+					|| (r.FartherNotBefore != int.MinValue && now < r.FartherNotBefore) || wants == null || !wants(r))
+					continue;
+
+				if (best == null || r.DeployTick < best.DeployTick)
+					best = r;
+			}
+
+			return best;
+		}
+
 		/// <summary>A whole farther pass found no site: the next pass starts only at <paramref name="notBefore"/> (a never-served yard does not scan every few ticks).</summary>
 		internal void FartherBackOff(uint yardId, int notBefore)
 		{
