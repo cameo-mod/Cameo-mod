@@ -120,6 +120,16 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void IdleRaidersInThePoolCountAsAskedSoARefusedRaiderDoesNotGrowTheDemand()
+		{
+			// requested + in production + idle pool raiders of the type are all "already asked": the ask never stacks while the cap refuses
+			Assert.That(RaidPackage.Demand(0, 3, 0 + 0 + 2), Is.EqualTo(0));
+			Assert.That(RaidPackage.Demand(0, 3, 0 + 0 + 1), Is.EqualTo(1));
+			var pkg = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidPackage.cs");
+			Assert.That(pkg, Does.Contain("unitsHangingAroundTheBase.Count(u => u.Actor.Info.Name == item && u.Actor.IsInWorld && !u.Actor.IsDead)"));
+		}
+
+		[Test]
 		public void ANewPhaseRestartsTheProgressTrack()
 		{
 			var order = new TeamLeadOrder(1, "leader", new WPos(0, 0, 0), new WPos(40000, 0, 0), 5, 0);
@@ -167,7 +177,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(pipeline, Does.Contain("if (PressureRaidPackageOn)\n\t\t\t\treturn RaidPackageAdmits(bot, raid, raiders,"));
 			var team = RepoFile(bots + "SquadManagerBotModuleCA.TeamLead.cs");
 			Assert.That(team, Does.Contain("internal bool TeamLeadGatherStallOn => TeamLeadOn && Info.PressureGatherStall && !ablatePressureGatherStall.Off(Player, AblationIds.PressureGatherStall);"));
-			Assert.That(team, Does.Contain("if (cancel == null && TeamLeadGatherStallOn && !order.GatherOnly)"));
+			Assert.That(team, Does.Contain("if (cancel == null && TeamLeadGatherStallOn)"), "rally-only and pincer orders are covered too");
 		}
 	}
 }

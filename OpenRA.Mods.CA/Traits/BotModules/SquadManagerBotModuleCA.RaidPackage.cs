@@ -45,9 +45,11 @@ namespace OpenRA.Mods.CA.Traits
 			return raiderPick;
 		}
 
-		// Raiders of this type already in production (the seat's player queues): a request that was taken up leaves the builder's intent list, so it is counted here.
+		// Raiders of this type already asked for: in production (the seat's player queues; a request that was taken up leaves the builder's intent list) plus the ones
+		// that were built and refused and stand idle in the pool (they exist but are not in a raid squad: without them a refusal would re-ask for the same raiders every time).
 		int RaidersInProduction(string item) =>
-			Player.PlayerActor.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count(i => i.Item == item));
+			Player.PlayerActor.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count(i => i.Item == item))
+			+ unitsHangingAroundTheBase.Count(u => u.Actor.Info.Name == item && u.Actor.IsInWorld && !u.Actor.IsDead);
 
 		/// <summary>
 		/// The value cap of HarassCapAllowsByValue on the real package. True = the candidate may join a raid squad. The missing raiders of a forming raid are asked of
