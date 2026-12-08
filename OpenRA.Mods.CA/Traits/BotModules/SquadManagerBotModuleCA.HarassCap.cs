@@ -85,6 +85,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (!s.IsValid || s.Type is not (SquadCAType.Guerrilla or SquadCAType.Harass) || !HarassMinOn)
 				return false;
 
+			// INFANTRY-RUSH-01: the early infantry raid has its own package and window (InfantryRushHolds), not the quiet-squad minimum.
+			if (IsInfantryRushSquad(s))
+				return false;
+
 			if (!AggTeamIsQuietState(s.FuzzyStateMachine?.CurrentState))
 			{
 				raidSmallSince.Remove(s);
