@@ -1,0 +1,20 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+namespace OpenRA.Mods.CA.Traits
+{
+	// ARM-ALL-01 (USER 12-08): one registry row per armed feature. Ids equal the grant condition or switch id.
+	// A row only names the feature for the DEV ablation runner; it changes no behaviour.
+	public static partial class AblationIds
+	{
+		public const string BuildOrderKnobs = "build_order_knobs";
+	}
+}

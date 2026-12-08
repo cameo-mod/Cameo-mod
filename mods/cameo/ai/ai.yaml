@@ -128,22 +128,22 @@
 	# ParallelProductionBotModule is removed (unchanged by the DEFENCE-ZERO-FIX revert).
 	# The line-of-death fix (unified concave, AI_ARCHITECTURE 12.7a): Rush squads deploy a range-matched
 	# concave arc before the commit, so the wave fires together. The arm flips this to the
-	# genericbot tier list in the increment A/B; default fransbot-only - inert on master.
+	# genericbot tier list in the increment A/B; armed on master by ARM-ALL-01 (USER 12-08; was fransbot-only).
 	GrantConditionOnBotOwner@assaultfanout:
 		Condition: assault_fanout
 		Bots: fransbot
 	# Scale targets (DESIGN 19.10, AI_ARCHITECTURE 12.22): base and army size grow with the seen enemy, the unscouted map,
 	# difficulty, personality and game time. The arm flips this to the genericbot tier list (switch group ST_scale_targets);
-	# default fransbot-only - inert on master.
+	# armed on master by ARM-ALL-01 (USER 12-08; was fransbot-only).
 	GrantConditionOnBotOwner@scaletargets:
 		Condition: scale_targets
 		Bots: fransbot
 	# Build-order knobs (DESIGN 19.2, AI_ARCHITECTURE 12.25): eight bounded multipliers + an opening for the shared base builder, from the
 	# personality preset x learned x jitter, with a fog-honest react layer. The arm flips this to the genericbot tier list (switch group
-	# AK_build_order_knobs); default fransbot-only - inert on master.
+	# AK_build_order_knobs); armed on master by ARM-ALL-01 (USER 12-08; was fransbot-only).
 	GrantConditionOnBotOwner@buildorderknobs:
 		Condition: build_order_knobs
-		Bots: fransbot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# LEARN-ALL-02 P1b: the accepted learned snapshot (global x own faction x enemy faction x observed style, per own personality) feeds the
 	# IBotMixLearning provider. The own switch of the genericbot types: the arm sets Bots (switch group AK_learn_all, added with the arm); empty by
 	# default - inert on master. No fransbot grant (the fransbot type is being pruned).
