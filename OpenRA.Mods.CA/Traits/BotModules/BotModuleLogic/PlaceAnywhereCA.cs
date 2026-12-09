@@ -1,0 +1,94 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+
+namespace OpenRA.Mods.CA.Traits
+{
+	/// <summary>
+	/// PLACE-ANYWHERE-01 (playtest 12-09, USER: "there is always a space somewhere"): the pure parts of the whole-area placement fallback.
+	/// A READY building whose preferred zone (front/back advisor, base radius) gave no cell is searched over every cell near our own
+	/// buildable-area buildings, in a fixed order, under a per-visit budget with a resumable cursor. The saturation cancel may fire only after
+	/// a COMPLETE pass found no legal cell. No random draw and no world access in this file: the caller owns the legality test.
+	/// </summary>
+	public static class PlaceAnywhereCA
+	{
+		/// <summary>Legality tests per visit (one queue visit per sweep); a longer pass resumes at the cursor on the next visit. Keeps one call far under 5 ms.</summary>
+		public const int CellBudget = 300;
+
+		/// <summary>A rectangle of candidate top-left cells: X, Y, width, height.</summary>
+		public readonly record struct Rect(int X, int Y, int W, int H)
+		{
+			public int Count => Math.Max(0, W) * Math.Max(0, H);
+		}
+
+		/// <summary>Where the pass stands: which rectangle and which cell inside it come next.</summary>
+		public readonly record struct Cursor(int Rect, int Cell);
+
+		/// <summary>The candidate top-left cells for a building of footprint (footW, footH) that touches the provider footprint at (px, py, pw, ph) within <paramref name="adjacent"/> cells.</summary>
+		public static Rect CandidateRect(int px, int py, int pw, int ph, int footW, int footH, int adjacent)
+		{
+			var a = Math.Max(0, adjacent);
+			return new Rect(px - a - Math.Max(0, footW - 1), py - a - Math.Max(0, footH - 1), pw + 2 * a + Math.Max(0, footW - 1), ph + 2 * a + Math.Max(0, footH - 1));
+		}
+
+		/// <summary>
+		/// The saturation cancel gate. Off, or no search ran (a plug, a deferred refinery): the old gate stands. On with a search: the cancel needs a pass that ran to the end and found no legal cell.
+		/// </summary>
+		public static bool MayCancel(bool armed, bool searchRan, bool searchComplete, bool legalCellFound)
+		{
+			return !armed || !searchRan || (searchComplete && !legalCellFound);
+		}
+
+		/// <summary>
+		/// One resumable pass. <paramref name="seen"/> skips a cell an earlier rectangle of this pass already tested (free: no budget). The first legal cell in rectangle order wins.
+		/// Complete = the cursor is past the last rectangle; Found is set only with a legal cell.
+		/// </summary>
+		public readonly record struct Step(CPos? Found, int Tested, bool Complete, Cursor Next);
+
+		public static Step Scan(IReadOnlyList<Rect> rects, Cursor start, int budget, HashSet<CPos> seen, Func<CPos, bool> legal)
+		{
+			var r = start.Rect;
+			var c = start.Cell;
+			var tested = 0;
+			while (r < rects.Count)
+			{
+				var rect = rects[r];
+				if (c >= rect.Count)
+				{
+					r++;
+					c = 0;
+					continue;
+				}
+
+				var cell = new CPos(rect.X + c % rect.W, rect.Y + c / rect.W);
+				c++;
+				if (seen != null && !seen.Add(cell))
+					continue;
+
+				if (tested >= budget)
+				{
+					// Budget spent: this cell was not tested, so step back onto it for the next visit.
+					seen?.Remove(cell);
+					c--;
+					return new Step(null, tested, false, new Cursor(r, c));
+				}
+
+				tested++;
+				if (legal(cell))
+					return new Step(cell, tested, false, new Cursor(r, c));
+			}
+
+			return new Step(null, tested, true, new Cursor(r, 0));
+		}
+	}
+}

@@ -1385,6 +1385,7 @@ namespace OpenRA.Mods.CA.Traits
 				refineryHoldReason = BotQueueTransitionReason.NoRefinerySite;
 				lastFrontBackPick = null;
 				frontBackHold = false;
+				PlaceAnywhereReset();
 				crawlSearchYield = false;
 				demandAdvisedDefense = false;
 				uint plugHostId = 0;
@@ -1536,6 +1537,24 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						(location, baseCenterKeepsFailing, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
 
+						// PLACE-ANYWHERE-01 (playtest 12-09): a front/back Hold is never a failure and never a wait. The same call runs again with the hold bypassed (the advisor's own cell
+						// still wins when it has one), so the classic base-radius search runs; a cell still missing goes to the whole-area search below.
+						if (frontBackHold && PlaceAnywhereOn)
+						{
+							PlaceAnywhereLog("front_back_hold_bypassed", currentBuilding.Item, null, false);
+							bypassFrontBackHold = true;
+							try
+							{
+								(location, baseCenterKeepsFailing, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+							}
+							finally
+							{
+								bypassFrontBackHold = false;
+							}
+
+							frontBackHold = false;
+						}
+
 						// BP-2 (§19.15): the front/back advisor's hold — no legal cell and no fallback
 						// (a radar on a front with no defence line waits; it never goes forward). Same
 						// semantics as the REF-1 crawl hold above: queued, no failure budget spent.
@@ -1571,6 +1590,27 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					AIUtils.BotDebug($"{player} {currentBuilding.Item} at {location.Value}: reserved by a refinery search at tick {world.WorldTick}");
 					location = null;
+				}
+
+				// PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): no cell from the preferred zone = a bounded search of every cell near our own
+				// buildable area. A found cell is placed now; a spent budget keeps the building READY (no failure budget, no cancel) and the next visit resumes the pass.
+				// Only a pass that ran to its end with no legal cell falls through to the failure path below. Plugs and a deferring law refinery have their own paths.
+				if (location == null && PlaceAnywhereOn && !refineryDefers && plugInfo == null)
+				{
+					var anywhere = PlaceAnywhereSearch(currentBuilding.Item, actorInfo, queue.Actor);
+					if (anywhere.Cell != null)
+					{
+						location = anywhere.Cell;
+						actorVariant = 0;
+						PlaceAnywhereLog("placed_anywhere", currentBuilding.Item, location, true);
+					}
+					else if (!anywhere.Complete)
+					{
+						PlaceAnywhereLog("search_continues", currentBuilding.Item, null, false);
+						return false;
+					}
+					else
+						PlaceAnywhereLog("no_legal_cell", currentBuilding.Item, null, false);
 				}
 
 				if (location == null)
@@ -1643,11 +1683,15 @@ namespace OpenRA.Mods.CA.Traits
 						// retry timer still arm, so recovery probes keep running while it waits).
 						// NO-CANCEL-01 (bb_no_cancel, site 5, class (b)): the failure budget (this many consecutive full searches without a cell) is the
 						// unplaceable proof; the guard adds the READY read (row on) and can only withhold.
+						// PLACE-ANYWHERE-01: with the row on the cancel also needs the whole-area pass of this visit to have ended with no legal cell.
 						if ((!ProtectionApplies(currentBuilding.Item)
 							|| CertificateAuthorizes(queue, currentBuilding.Item, currentBuilding))
-							&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))
+							&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true)
+							&& PlaceAnywhereCA.MayCancel(PlaceAnywhereOn, placeAnywhereRan, placeAnywhereComplete, placeAnywhereFound))
 						{
 							baseBuilder.TraceNoCancel(NoCancelRowOn, "CANCEL-UNPLACEABLE", 5, currentBuilding.Item, queue.Actor);
+							if (PlaceAnywhereOn)
+								PlaceAnywhereLog("cancel_unplaceable", currentBuilding.Item, null, true);
 
 							// LATCH-SCOPE-01 (playtest 12-09, triage #3): a cancelled item that is neither a protected refinery nor a defence waits for itself only (latchScopeBan); the queue carries on.
 							latchScoped = LatchScopeOn && !ProtectionApplies(currentBuilding.Item) && !baseBuilder.Info.DefenseTypes.Contains(currentBuilding.Item);
@@ -4503,10 +4547,12 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						var pick = frontBack.ChooseCell(cls, actorInfo, baseCenter, AdvisorLegalCells(actorInfo, distanceToBaseIsImportant, producer));
 						lastFrontBackPick = pick;
+						// PLACE-ANYWHERE-01: the advisor ranks, it never vetoes. A Hold with the row on flags the hold (for the log) and falls to the classic search below.
 						if (pick.Hold)
 						{
 							frontBackHold = true;
-							return (null, null, 0);
+							if (!bypassFrontBackHold)
+								return (null, null, 0);
 						}
 
 						if (pick.Cell != null)
@@ -4550,7 +4596,8 @@ namespace OpenRA.Mods.CA.Traits
 							if (pick.Hold && !TurretNoHoldSkipsHold(actorInfo))
 							{
 								frontBackHold = true;
-								return (null, null, 0);
+								if (!bypassFrontBackHold)
+									return (null, null, 0);
 							}
 
 							if (pick.Cell != null)
