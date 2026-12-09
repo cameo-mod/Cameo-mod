@@ -408,7 +408,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var p = Source(PipelineFile);
 			Assert.That(p, Does.Contain("AdmitPlanned(bot, queue, item);\n\n\t\t\t// c6:"));
-			Assert.That(p, Does.Contain("if (pick.Stage == BaseBuildStage.S8ProductionCycle)\n\t\t\t\tlastCycledProduction = pick.Candidate;"));
+			Assert.That(p, Does.Contain("if (pickStage == BaseBuildStage.S8ProductionCycle)\n\t\t\t\tlastCycledProduction = pickCandidate;"));
 			Assert.That(Count(p, "lastCycledProduction ="), Is.EqualTo(1), "one write on the planned path, after the admission");
 
 			var qm = Source(QmFile);
