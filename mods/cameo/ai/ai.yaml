@@ -5036,6 +5036,8 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
+		SquadLeaseMembership: true
 		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
@@ -5270,6 +5272,8 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
+		SquadLeaseMembership: true
 		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
@@ -5500,6 +5504,8 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
+		SquadLeaseMembership: true
 		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
@@ -5732,6 +5738,8 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
+		SquadLeaseMembership: true
 		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
@@ -5964,6 +5972,8 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
+		SquadLeaseMembership: true
 		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
@@ -6193,6 +6203,8 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
+		SquadLeaseMembership: true
 		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true

@@ -26,6 +26,7 @@ needs:
 effect_classes:
   crawl_field_lookahead: restraint
   lease_lifecycle: neutral             # UBA-CORE-02: lease ends on capture or death, survives a transport or garrison, and is saved and restored; no new order is issued
+  squad_lease_membership: neutral      # UBA-SQUAD-01 S3: squad membership drives the unit lease (one owner per army unit); no new order is issued
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
   ts_tank_sneak: capability            # TANK-SNEAK-01: one early tank group to the enemy backline; needs pd_director
   tp_alloc_subset: capability          # TP-2 S1c: the chosen target's kill set is refined to the least overkill; frees shooters for other targets, holds nothing back
@@ -459,3 +460,6 @@ groups:
   lease_lifecycle:                   # UBA-CORE-02 lifecycle. Needs LeaseGenerationTokens (armed in ai.yaml). Off = the legacy prune (dead, out of world, not ours), no save data.
     BotUnitLeaseRegistry:
       LeaseLifecycle: true
+  squad_lease_membership:            # UBA-SQUAD-01 S3. Needs LeaseGenerationTokens (armed in ai.yaml). Off = squads do not claim or release unit leases.
+    SquadManagerBotModuleCA:
+      SquadLeaseMembership: true
