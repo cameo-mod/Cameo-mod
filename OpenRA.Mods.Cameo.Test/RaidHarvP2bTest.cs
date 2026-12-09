@@ -292,7 +292,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheRaidStateHoldsTheRunAndHandsEveryTickToTheManager()
 		{
 			var state = RepoFile(Bots + "Squads/States/RaidHarvState.cs");
-			Assert.That(state, Does.Contain("owner.SquadManager.RaidTick(owner, Run, () => HomeLocation(owner));"));
+			// TRAIN-FIX-01: TARGET-PRIO S1b passes the strike focus (null when its rows are off = the old call).
+			Assert.That(state, Does.Contain("manager.RaidTick(owner, Run, () => HomeLocation(owner), manager.TargetPrioRaidStrikeApplies(owner)"));
+			Assert.That(state, Does.Contain(": null);"));
 			Assert.That(state, Does.Contain("public void Deactivate(SquadCA owner) => Run.Intent.Release(null, null);"), "a state left by anything else ends the run and issues nothing");
 			Assert.That(state, Does.Not.Contain("QueueOrder"), "the state issues no order; the manager's step does");
 		}
@@ -359,7 +361,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheStepStartsWithTheCurrentIntentAndOnlyTheTableWritesThePhase()
 		{
 			var run = RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarvRun.cs");
-			var tick = Between(run, "internal void RaidTick(SquadCA squad, RaidRun run, Func<CPos> home)", "bool RaidOrderDue(");
+			var tick = Between(run, "internal void RaidTick(SquadCA squad, RaidRun run, Func<CPos> home, Func<Actor, HashSet<Actor>> strikeFocus = null)", "bool RaidOrderDue(");
 
 			// A stale step (the intent was released) issues nothing: it only returns the squad to its normal state.
 			Assert.That(Flat(tick), Does.Contain("var now = World.WorldTick; if (!run.Intent.IsCurrent(run.Seq)) { RaidReturnToNormal(squad); return; } var ev = RaidReleaseEvent(run, now); if (ev != null) { RaidAdvance(squad, run, ev.Value, now); return; }"));
@@ -415,7 +417,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Flat(issue), Does.Contain("new Order(name, null, Target.FromCell(World, cells[i]), i > 0, groupedActors: actors)"), "the first order replaces, the rest queue behind it");
 
 			// Only the strike phase asks for the attack-move; travel, recon and retreat pass false.
-			Assert.That(Count(run, "RaidIssueMoves(squad, new[] { actor.Location }, true);"), Is.EqualTo(1));
+			// TRAIN-FIX-01: S1b leaves the members the focus plan ordered out of the strike attack-move (planned = null when its rows are off).
+			Assert.That(Count(run, "RaidIssueMoves(squad, new[] { actor.Location }, true, planned);"), Is.EqualTo(1));
 			Assert.That(Count(run, "RaidIssueMoves(squad, plan.Waypoints, false);"), Is.EqualTo(3), "launch, travel refresh and probe: all explored waypoints");
 			Assert.That(Count(run, "RaidIssueMoves(squad, path, false);"), Is.EqualTo(1), "the retreat walks the trail back");
 

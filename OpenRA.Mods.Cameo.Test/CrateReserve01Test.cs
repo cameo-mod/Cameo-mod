@@ -57,7 +57,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(c, Does.Contain("bool ReserveOn => Info.CrateReserveMcv && switchesActive && !ablateReserve.Off(player, AblationIds.CrateReserveMcv);"));
 			Assert.That(c, Does.Contain("mode != CrateMode.Normal ? Math.Min(Info.ScanForCratesInterval, Info.HuntScanInterval) : Info.ScanForCratesInterval"));
 			Assert.That(c, Does.Contain("CrateReserveCA.Eligible(needMcv, reserved, threatened)"));
-			Assert.That(c, Does.Contain("var collector = CheapCollector(idleUnits, cell);"), "normal mode: one cheap collector per remembered crate");
+			// TRAIN-FIX-01: re-pinned to the PERF-PLAYTEST-01 S6 F2 line (crate_safe_route): with the path cap on, a unit that already searched this crate in this round is skipped; uncapped = all idle units, as before.
+			Assert.That(c, Does.Contain("var collector = CheapCollector(pathsLeft == int.MaxValue ? idleUnits : idleUnits.Where(u => !Tried(u, cell)).ToList(), cell);"), "normal mode: one cheap collector per remembered crate");
 			Assert.That(c, Does.Contain("CrateReserveCA.AssignDistinct("), "hunt mode: one unit per crate, distinct crates");
 			Assert.That(c, Does.Contain("reservedCrateCells.Contains(location)"), "the path avoids reserved crates");
 		}

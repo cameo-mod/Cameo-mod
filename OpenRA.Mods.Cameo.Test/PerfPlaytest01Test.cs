@@ -470,8 +470,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(run.Found && run.BestScore == 1000, Is.True, "a repeat counts once");
 			Assert.That(w.ScoredItems, Is.EqualTo(1000));
 
-			// Collect 1 + check 1 + actors: 100 parts + 1000 terms; frozen: the empty query is one part (no items).
-			Assert.That(d.TotalWork, Is.EqualTo(1 + 1 + 100 + 1000 + 1));
+			// Collect 1 + check 1 + actors: 100 parts + 1000 terms; frozen: this world splits an empty query into 0 parts, so it fetches nothing and costs nothing
+			// (TRAIN-FIX-01: the old "+ 1" assumed one part; the run meters only fetches, and the module's bin count is never 0 for a real circle).
+			Assert.That(d.TotalWork, Is.EqualTo(1 + 1 + 100 + 1000));
 			Assert.That(d.Ticks, Is.EqualTo(1));
 
 			// At 50 units a tick the same score resumes across ticks, never past the quota, and ends with the metered final check.
