@@ -125,6 +125,15 @@ namespace OpenRA.Mods.CA.Traits
 			public AmmoPool[] Pools;
 			public IFirepowerModifier[] Firepower;
 			public int Speed;
+
+			// TP-2 S2-LEDGER (row tp_ledger): the last armament sample (07 F3 a) and the cached traits of a detected shot.
+			public int SampleTick = -1;
+			public int[] SampleDelay;
+			public int[] SampleBurst;
+			public bool[] SampleDisabled;
+			public IReloadModifier[] Reload;
+			public int[] ReloadValues;
+			public AttackFollow[] Follow;
 		}
 
 		AblationLatch ablateTpFocusGuerrilla;
@@ -496,6 +505,10 @@ namespace OpenRA.Mods.CA.Traits
 				st.Released.Add(kv.Key);
 
 			st.Ordered.Clear();
+
+			// TP-2 S2-LEDGER: nothing planned = no commitment left (07 F4b).
+			if (st.Seq != 0 && TpLedgerOn)
+				tpLedger.EndSquad(st.Seq);
 		}
 
 		void KeepLastPlan(TargetPrioSquadState st)
@@ -545,6 +558,14 @@ namespace OpenRA.Mods.CA.Traits
 			var approximate = false;
 			var steps = 0;
 
+			// TP-2 S2-LEDGER (row tp_ledger, default off): shots since the last sample, then this plan replaces the squad's reservations.
+			var ledger = TpLedgerOn;
+			if (ledger)
+			{
+				TpLedgerVisit(st, now, table);
+				tpLedger.ReplaceSquad(st.Seq);
+			}
+
 			for (var g = 0; g < groups && free.Count > 0; g++)
 			{
 				kept.Clear();
@@ -585,6 +606,8 @@ namespace OpenRA.Mods.CA.Traits
 					var armor = BotUnitProfiles.Get(World.Map.Rules, t.Info, true).Armor;
 					alloc.TargetId[j] = t.ActorID;
 					alloc.Need[j] = t.TraitOrDefault<IHealth>()?.HP ?? 0;
+					if (ledger)
+						alloc.Need[j] = TpLedgerNeed(st, t, alloc.Need[j], now, interval);
 					alloc.Strength[j] = TpStrength(kept[j].Class, t, free);
 					alloc.Cost[j] = t.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 					alloc.DistSq[j] = kept[j].DistSq;
@@ -621,7 +644,14 @@ namespace OpenRA.Mods.CA.Traits
 				for (var i = 0; i < free.Count; i++)
 				{
 					if (alloc.Assigned[i] >= 0)
+					{
 						st.Plan.Add((free[i], keptActors[alloc.Assigned[i]], alloc.Reason[i]));
+						if (ledger)
+						{
+							var p = TargetPrioAllocator.Pair(i, alloc.Assigned[i]);
+							tpLedger.Reserve(st.Seq, free[i].ActorID, alloc.TargetId[alloc.Assigned[i]], alloc.Volley[p], now + alloc.Impact[p]);
+						}
+					}
 					else
 						next.Add(free[i]);
 				}

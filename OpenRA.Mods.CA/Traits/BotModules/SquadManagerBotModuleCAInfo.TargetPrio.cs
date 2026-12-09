@@ -41,6 +41,10 @@ namespace OpenRA.Mods.CA.Traits
 			"at most one per tick. Off = the S1 quota.")]
 		public readonly bool TargetPrioQuotaFair = false;
 
+		[Desc("TARGET-PRIO TP-2 S2-LEDGER (DEV row tp_ledger; needs TargetPrioAllocator). On: a target's need is its shown health minus this bot's detected shots in flight " +
+			"on it (actual shots only, on the target this module ordered) and minus other squads' reservations; a target that takes no damage from due shots twice is held. Off = the shown health.")]
+		public readonly bool TargetPrioShotLedger = false;
+
 		[Desc("TARGET-PRIO S1b (DEV row tp_focus_guerrilla). On: focus fire for Guerrilla squads in their hit state and in the harvester raid's strike, inside their own raid order " +
 			"(harvesters and the squad's priority tags first, no combat-first filter). Off = their attack-move.")]
 		public readonly bool TargetPrioFocusGuerrilla = false;

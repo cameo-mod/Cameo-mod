@@ -71,6 +71,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<uint, TargetState> targets = new();
 		readonly Dictionary<int, int> typeMean = new();
 		int nextSeq;
+		readonly List<uint> staleBuf = new();
 
 		/// <summary>Ticks a target stays "not killable now" after two reconciles with damage due and no drop (learned later as tp.hold_ticks).</summary>
 		public int HoldTicks;
@@ -325,6 +326,25 @@ namespace OpenRA.Mods.CA.Traits
 					reservations.RemoveAt(i);
 
 			targets.Remove(targetId);
+		}
+
+		/// <summary>
+		/// Housekeeping of the caller (S2-LEDGER wiring): a target not reconciled for more than <paramref name="maxAge"/> ticks is no
+		/// longer seen or is dead, so it is forgotten (<see cref="ForgetTarget"/>: contact lost resets c(j), 06 5.3); reservations past
+		/// expected impact + <paramref name="maxAge"/> are removed. Returns the number of targets forgotten.
+		/// </summary>
+		public int ForgetStale(int now, int maxAge)
+		{
+			staleBuf.Clear();
+			foreach (var kv in targets)
+				if (now - kv.Value.LastReconcile > maxAge)
+					staleBuf.Add(kv.Key);
+
+			foreach (var id in staleBuf)
+				ForgetTarget(id);
+
+			PruneReservations(now, maxAge);
+			return staleBuf.Count;
 		}
 
 		/// <summary>Shooter dead or left the squad: its reservations end; its entries in flight stay, they are real shots.</summary>

@@ -28,6 +28,7 @@ effect_classes:
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
   ts_tank_sneak: capability            # TANK-SNEAK-01: one early tank group to the enemy backline; needs pd_director
   tp_alloc_subset: capability          # TP-2 S1c: the chosen target's kill set is refined to the least overkill; frees shooters for other targets, holds nothing back
+  tp_ledger: capability                # TP-2 S2-LEDGER: need net of own shots in flight and other squads' reservations; frees shooters, holds back only a target that takes no damage
   tp_quota_fair: neutral               # TP-2 S2 (f): quota accounting (true-up, prep charge) and a FIFO carry of refused squads; changes which plan runs when, not what a plan does
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
@@ -451,3 +452,6 @@ groups:
   tp_quota_fair:                     # TP-2 S2 (f) (Fable N3, 40fdbc46). Needs TargetPrioAllocator (armed in ai.yaml). Off = the S1 pair quota.
     SquadManagerBotModuleCA:
       TargetPrioQuotaFair: true
+  tp_ledger:                         # TP-2 S2-LEDGER wiring. Needs TargetPrioAllocator (armed in ai.yaml). Off = need is the shown health.
+    SquadManagerBotModuleCA:
+      TargetPrioShotLedger: true

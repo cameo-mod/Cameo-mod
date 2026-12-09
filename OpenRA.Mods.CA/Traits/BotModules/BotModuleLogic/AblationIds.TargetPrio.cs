@@ -37,6 +37,9 @@ namespace OpenRA.Mods.CA.Traits
 		// on = the charge is trued up to the real pairs, the prep is charged, and refused squads are carried in FIFO order.
 		public const string TargetPrioQuotaFair = "tp_quota_fair";
 
+		// TP-2 S2-LEDGER (needs tp_alloc): off = need is the shown health; on = minus own detected shots in flight and other squads' reservations.
+		public const string TargetPrioShotLedger = "tp_ledger";
+
 		// S1b (USER 2026-12-08: focus fire for every squad): one row per squad type. Off = that type keeps its own orders.
 		public const string TargetPrioFocusGuerrilla = "tp_focus_guerrilla";
 		public const string TargetPrioFocusHarass = "tp_focus_harass";

@@ -369,6 +369,47 @@ namespace OpenRA.Mods.Cameo.Test
 			ClassicAssert.AreEqual(0, l.EntriesConsumed);
 		}
 
+		[Test]
+		public void ForgetStaleDropsTargetsNotReconciledForMaxAge()
+		{
+			// Fable N3 (ffa367a1): the wiring forgets unseen or dead targets once per tick.
+			var l = new TargetPrioLedger();
+			See(l, A, 800, 0, 7);
+			l.RecordShot(1, A, 400, 0, 10, 0);
+			See(l, A, 600, 10, 7); // c(A) = 1250
+			See(l, B, 500, 200);
+			l.Reserve(1, 2, A, 100, 50);
+
+			ClassicAssert.AreEqual(0, l.ForgetStale(310, 300), "A was reconciled at 10: 300 ticks ago, not more");
+			ClassicAssert.AreEqual(1, l.ForgetStale(311, 300), "A: 301 > 300");
+			ClassicAssert.AreEqual(1000, l.CorrectionPermille(A), "contact lost resets c(j)");
+			ClassicAssert.AreEqual(0, l.ReservationCount);
+			ClassicAssert.AreEqual(0, l.ForgetStale(311, 300), "B (reconciled at 200) stays");
+		}
+
+		static string Source(string file) => System.IO.File.ReadAllText(System.IO.Path.Combine(System.AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		[Test]
+		public void TheWiringIsOffInCodeAndOnlyCountsOrderedShots()
+		{
+			ClassicAssert.AreEqual("tp_ledger", AblationIds.TargetPrioShotLedger);
+			StringAssert.Contains("public readonly bool TargetPrioShotLedger = false;", Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TargetPrio.cs"));
+			StringAssert.DoesNotContain("TargetPrioShotLedger", Source("packaging/ai.yaml"), "not armed in any bot block");
+
+			var w = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrioLedger.cs");
+			StringAssert.Contains("internal bool TpLedgerOn => Info.TargetPrioShotLedger && TpAllocOn && !ablateTpLedger.Off(Player, AblationIds.TargetPrioShotLedger);", w);
+			StringAssert.Contains("var disabled = arm.IsTraitDisabled;", w);
+			StringAssert.Contains("if (f.RequestedTarget.Type == TargetType.Actor && f.RequestedTarget.Actor == target)", w, "F4c: the order must still be current");
+			StringAssert.Contains("tpLedger.RecordShot(shooter.ActorID, 0, 0, now, 0, now);", w, "a shot not on the ordered target ends the reservation, no entry");
+			StringAssert.Contains("return Math.Max(0, health - tpLedger.InFlight(target.ActorID) - tpLedger.Reserved(target.ActorID, st.Seq, now, interval));", w);
+			StringAssert.Contains("tpLedger.ForgetStale(now, TpLedgerForgetTicks);", w);
+
+			var m = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs");
+			StringAssert.Contains("if (ledger)\n\t\t\t\t\t\talloc.Need[j] = TpLedgerNeed(st, t, alloc.Need[j], now, interval);", m);
+			StringAssert.Contains("tpLedger.ReplaceSquad(st.Seq);", m);
+			StringAssert.Contains("if (st.Seq != 0 && TpLedgerOn)\n\t\t\t\ttpLedger.EndSquad(st.Seq);", m);
+		}
+
 		static List<long> Script()
 		{
 			var l = new TargetPrioLedger(150);
