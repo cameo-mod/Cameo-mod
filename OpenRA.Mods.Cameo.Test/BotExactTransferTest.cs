@@ -34,7 +34,7 @@ namespace OpenRA.Mods.Cameo.Test
 		sealed class Leases : IBotUnitLeases
 		{
 			public readonly BotLeaseTable<int> Table = new(true, 0);
-			public int Tick;
+			public int Tick { get; set; }
 			public bool Exact;
 			public int LegacyTransfers;
 			public int ExpectedTransfers;
