@@ -13,24 +13,33 @@ using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// TECH-CONTEST-01 S1 and S4a (DESIGN_02): every branch of the pure decisions, world-free.
+	// TECH-CONTEST-01 S1 and S4 amend (DESIGN_03): every branch of the pure decisions, world-free.
 	[TestFixture]
 	public sealed class TechContest01Test
 	{
 		[Test]
-		public void TechCandidateNeedsTechTypeNotOwnAndCapturableOnly()
+		public void TechSiteIsAPrePlacedCapturableBuildingNoPlayerCanBuild()
+		{
+			Assert.That(TechContestRules.IsTechSite(true, true, false), Is.True, "pre-placed capturable building, not buildable (oil derrick class)");
+			Assert.That(TechContestRules.IsTechSite(true, true, true), Is.False, "buildable (Tier 3 class, e.g. Tech Center) is not a tech site");
+			Assert.That(TechContestRules.IsTechSite(true, false, false), Is.False, "not capturable");
+			Assert.That(TechContestRules.IsTechSite(false, true, false), Is.False, "not a building");
+		}
+
+		[Test]
+		public void TechCandidateNeedsTechSiteNotOwnAndCapturableOnly()
 		{
 			Assert.That(TechContestRules.IsTechCandidate(true, false, true), Is.True);
-			Assert.That(TechContestRules.IsTechCandidate(false, false, true), Is.False, "not a tech type");
+			Assert.That(TechContestRules.IsTechCandidate(false, false, true), Is.False, "not a tech site");
 			Assert.That(TechContestRules.IsTechCandidate(true, true, true), Is.False, "own building");
 			Assert.That(TechContestRules.IsTechCandidate(true, false, false), Is.False, "owner not capturable by relationship");
 		}
 
 		[Test]
-		public void TechBuildingsAreCandidatesWithoutSight()
+		public void TechSitesAreCandidatesWithoutSight()
 		{
-			// USER 12-09: tech-building locations are visible to every player. There is no sight input at all, so an
-			// unseen tech building is a candidate from tick 0; only the owner read (frozen actor when fogged) gates it.
+			// USER 12-09: tech-site locations are visible to every player. There is no sight input at all, so an
+			// unseen tech site is a candidate from tick 0; only the owner read (frozen actor when fogged) gates it.
 			Assert.That(TechContestRules.IsTechCandidate(true, false, true), Is.True, "no sight gate");
 		}
 
@@ -67,7 +76,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(TechContestRules.CampEligible(TechContestRules.TechSiteState.Neutral, true, true), Is.True);
 			Assert.That(TechContestRules.CampEligible(TechContestRules.TechSiteState.Contested, true, true), Is.True);
-			Assert.That(TechContestRules.CampEligible(TechContestRules.TechSiteState.EnemyHeld, true, true), Is.False, "enemy-held takes the recapture or destroy path");
+			Assert.That(TechContestRules.CampEligible(TechContestRules.TechSiteState.EnemyHeld, true, true), Is.False, "enemy-held takes the attack and engineer plan");
 			Assert.That(TechContestRules.CampEligible(TechContestRules.TechSiteState.Own, true, true), Is.False, "own sites are never camped");
 			Assert.That(TechContestRules.CampEligible(TechContestRules.TechSiteState.Neutral, false, true), Is.False, "not near the enemy");
 			Assert.That(TechContestRules.CampEligible(TechContestRules.TechSiteState.Neutral, true, false), Is.False, "no fast anti-infantry unit free");
@@ -90,47 +99,23 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void EnemyHeldSitesCaptureFirstWhenReachableAndNotBlocked()
+		public void EnemyHeldSitesGetAnAttackAndAnEngineerTogether()
 		{
-			var held = TechContestRules.TechSiteState.EnemyHeld;
-			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 0, 1), Is.EqualTo(TechContestRules.EnemyHeldAction.RecaptureWithEngineer));
-			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 0, 3), Is.EqualTo(TechContestRules.EnemyHeldAction.RecaptureWithEngineer), "capture is tried before any destroy");
+			var plan = TechContestRules.PlanEnemyHeld(TechContestRules.TechSiteState.EnemyHeld, true);
+			Assert.That(plan.Attack, Is.True, "the attack runs at once");
+			Assert.That(plan.SendEngineer, Is.True, "the engineer goes at the same time");
 		}
 
 		[Test]
-		public void ARouteRefusalWaitsAndNeverDestroysOnItsOwn()
+		public void AnUnreachableEnemyHeldSiteStillGetsTheAttack()
 		{
-			var held = TechContestRules.TechSiteState.EnemyHeld;
-			Assert.That(TechContestRules.DecideEnemyHeld(held, false, false, 0, 1), Is.EqualTo(TechContestRules.EnemyHeldAction.WaitForRoute));
-			Assert.That(TechContestRules.DecideEnemyHeld(held, false, false, 5, 6), Is.EqualTo(TechContestRules.EnemyHeldAction.WaitForRoute), "fewer failures than the threshold");
+			var plan = TechContestRules.PlanEnemyHeld(TechContestRules.TechSiteState.EnemyHeld, false);
+			Assert.That(plan.Attack, Is.True, "a refused route does not stop the attack");
+			Assert.That(plan.SendEngineer, Is.False, "the engineer waits for a route");
 		}
 
 		[Test]
-		public void ABlockedCaptureDestroysAtOnce()
-		{
-			var held = TechContestRules.TechSiteState.EnemyHeld;
-			Assert.That(TechContestRules.DecideEnemyHeld(held, true, true, 0, 3), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "garrisoned or denied: capture is blocked");
-			Assert.That(TechContestRules.DecideEnemyHeld(held, false, true, 0, 3), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "blocked even when unreachable");
-		}
-
-		[Test]
-		public void FailedCapturesReachTheLearnedThresholdThenDestroy()
-		{
-			var held = TechContestRules.TechSiteState.EnemyHeld;
-			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 1, 2), Is.EqualTo(TechContestRules.EnemyHeldAction.RecaptureWithEngineer), "one failure, below threshold 2");
-			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 2, 2), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "threshold reached");
-		}
-
-		[Test]
-		public void ThresholdBelowOneStillTriesCaptureOnce()
-		{
-			var held = TechContestRules.TechSiteState.EnemyHeld;
-			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 0, 0), Is.EqualTo(TechContestRules.EnemyHeldAction.RecaptureWithEngineer), "threshold clamps to one attempt");
-			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 1, 0), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "one failure after the clamp");
-		}
-
-		[Test]
-		public void OnlyEnemyHeldSitesGetAnEnemyHeldAction()
+		public void OnlyEnemyHeldSitesGetTheEnemyHeldPlan()
 		{
 			var states = new[]
 			{
@@ -140,7 +125,11 @@ namespace OpenRA.Mods.Cameo.Test
 			};
 
 			foreach (var state in states)
-				Assert.That(TechContestRules.DecideEnemyHeld(state, false, true, 9, 0), Is.EqualTo(TechContestRules.EnemyHeldAction.None), state.ToString());
+			{
+				var plan = TechContestRules.PlanEnemyHeld(state, true);
+				Assert.That(plan.Attack, Is.False, state.ToString());
+				Assert.That(plan.SendEngineer, Is.False, state.ToString());
+			}
 		}
 	}
 }
