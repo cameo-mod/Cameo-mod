@@ -152,7 +152,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(AblationIds.TargetPrioQuotaFair, Is.EqualTo("tp_quota_fair"));
 			Assert.That(Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TargetPrio.cs"), Does.Contain("public readonly bool TargetPrioQuotaFair = false;"));
-			Assert.That(Source("packaging/ai.yaml"), Does.Not.Contain("TargetPrioQuotaFair"), "not armed in any bot block");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(Source("packaging/ai.yaml"), @"\n\t\tTargetPrioQuotaFair: true\n").Count, Is.EqualTo(6),
+				"F8: armed in the six generic blocks, not in classic");
 
 			var src = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs");
 			Assert.That(src, Does.Contain("internal bool TpQuotaFairOn => Info.TargetPrioQuotaFair && TpAllocOn && !ablateTpQuotaFair.Off(Player, AblationIds.TargetPrioQuotaFair);"));

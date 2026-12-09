@@ -4953,6 +4953,8 @@ Player:
 		TargetPrioAllocator: true
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
+		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
+		TargetPrioQuotaFair: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5191,6 +5193,8 @@ Player:
 		TargetPrioAllocator: true
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
+		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
+		TargetPrioQuotaFair: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5425,6 +5429,8 @@ Player:
 		TargetPrioAllocator: true
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
+		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
+		TargetPrioQuotaFair: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5661,6 +5667,8 @@ Player:
 		TargetPrioAllocator: true
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
+		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
+		TargetPrioQuotaFair: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5897,6 +5905,8 @@ Player:
 		TargetPrioAllocator: true
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
+		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
+		TargetPrioQuotaFair: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -6130,6 +6140,8 @@ Player:
 		TargetPrioAllocator: true
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
+		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
+		TargetPrioQuotaFair: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
