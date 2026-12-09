@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -42,6 +43,29 @@ namespace OpenRA.Mods.CA.Traits
 		// Set while ChooseBuildLocation is called again after a front/back Hold: the advisor ranks, it never vetoes.
 		bool bypassFrontBackHold;
 
+		// PLACE-ANYWHERE-02 (ChatGPT S10 review R_CHATGPT_S10_FABLE_01 A1, A2 and triage row 3; row place_anywhere_02): the search domain is the engine's own domain.
+		// Row off = PLACE-ANYWHERE-01 as it was (own providers only, no map rectangle, a finished pass is final).
+		AblationLatch ablatePlaceAnywhere02;
+		bool PlaceAnywhere02On => PlaceAnywhereOn && baseBuilder.PlaceAnywhereFullDomainArmed && !ablatePlaceAnywhere02.Off(player, AblationIds.PlaceAnywhere02);
+		long placeAnywhereSignature;
+		int placeAnywhereRestarts;
+
+		// The buildings whose surroundings the pass scans: our own buildable-area buildings, and with the row on and the lobby's ally build option also the allied ones this
+		// player can see (the fog rule: an allied building out of view is not read; the engine's test still decides every cell).
+		List<Actor> PlaceAnywhereProviders()
+		{
+			var list = playerBuildings.Where(b => !b.IsDead && b.IsInWorld && b.Info.HasTraitInfo<GivesBuildableAreaInfo>()).ToList();
+			if (!PlaceAnywhere02On || !(world.WorldActor.TraitOrDefault<MapBuildRadius>()?.AllyBuildRadiusEnabled ?? false))
+				return list;
+
+			foreach (var a in world.ActorsHavingTrait<GivesBuildableArea>())
+				if (!a.IsDead && a.IsInWorld && a.Owner != player && a.Owner.RelationshipWith(player) == PlayerRelationship.Ally
+					&& a.Info.HasTraitInfo<BuildingInfo>() && a.CanBeViewedByPlayer(player))
+					list.Add(a);
+
+			return list;
+		}
+
 		void PlaceAnywhereReset()
 		{
 			placeAnywhereRan = false;
@@ -65,23 +89,38 @@ namespace OpenRA.Mods.CA.Traits
 			// A pass not visited for 600 ticks is stale (the item left and came back): it restarts.
 			if (placeAnywhereItem != item || placeAnywhereRects == null || world.WorldTick - placeAnywhereLastTick > 600)
 			{
+				// PLACE-ANYWHERE-02: the restart count belongs to one item's run of visits; another item, or the same one after a long gap, starts at 0.
+				if (placeAnywhereItem != item || world.WorldTick - placeAnywhereLastTick > 600)
+					placeAnywhereRestarts = 0;
+
 				placeAnywhereItem = item;
 				placeAnywhereCursor = default;
 				placeAnywhereSeen = new HashSet<CPos>();
 				placeAnywhereTested = 0;
-				var adjacent = actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>()?.Adjacent ?? 2;
+				var rba = actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>();
+				var adjacent = rba?.Adjacent ?? 2;
 				var baseCenter = baseBuilder.GetBaseCenterForActor(actorInfo);
 
 				// Providers nearest the base centre first, ActorID breaking ties: the cells next to the base are tried before the outposts.
-				placeAnywhereRects = playerBuildings
-					.Where(b => !b.IsDead && b.IsInWorld && b.Info.HasTraitInfo<GivesBuildableAreaInfo>())
+				var providers = PlaceAnywhereProviders();
+				placeAnywhereSignature = PlaceAnywhereCA.ProviderSignature(providers.Select(b => b.ActorID).ToArray());
+				var rects = providers
 					.OrderBy(b => (b.Location - baseCenter).LengthSquared).ThenBy(b => b.ActorID)
 					.Select(b =>
 					{
 						var pd = b.Info.TraitInfoOrDefault<BuildingInfo>()?.Dimensions ?? new CVec(1, 1);
 						return PlaceAnywhereCA.CandidateRect(b.Location.X, b.Location.Y, pd.X, pd.Y, bi.Dimensions.X, bi.Dimensions.Y, adjacent);
 					})
-					.ToArray();
+					.ToList();
+
+				// PLACE-ANYWHERE-02 (A1): an item with no RequiresBuildableArea is legal on any map cell for the engine, so its pass ends with the whole map (the legality test below still decides every cell).
+				if (PlaceAnywhereCA.NeedsMapRect(PlaceAnywhere02On, rba != null))
+				{
+					var bounds = world.Map.Bounds;
+					rects.Add(new PlaceAnywhereCA.Rect(bounds.Left, bounds.Top, bounds.Width, bounds.Height));
+				}
+
+				placeAnywhereRects = rects.ToArray();
 			}
 
 			placeAnywhereLastTick = world.WorldTick;
@@ -94,6 +133,18 @@ namespace OpenRA.Mods.CA.Traits
 			placeAnywhereCursor = step.Next;
 			placeAnywhereTested += step.Tested;
 			placeAnywhereTestedTotal = placeAnywhereTested;
+
+			// PLACE-ANYWHERE-02 (A2): a pass that ended with no cell proves nothing when a provider appeared or left while it ran; it runs again from the current set (bounded).
+			if (step.Complete && step.Found == null && PlaceAnywhereCA.PassMustRestart(PlaceAnywhere02On, placeAnywhereSignature,
+				PlaceAnywhereCA.ProviderSignature(PlaceAnywhereProviders().Select(b => b.ActorID).ToArray()), placeAnywhereRestarts))
+			{
+				placeAnywhereRestarts++;
+				placeAnywhereRects = null;
+				placeAnywhereFound = false;
+				placeAnywhereComplete = false;
+				return (null, false);
+			}
+
 			placeAnywhereFound = step.Found != null;
 			placeAnywhereComplete = step.Complete || step.Found != null;
 

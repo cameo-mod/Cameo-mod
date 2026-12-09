@@ -596,6 +596,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): a READY building is placed at any legal cell of our own buildable area when the preferred zone (front/back advisor, base radius) has none; the front/back hold never vetoes; the saturation cancel fires only after a bounded whole-area search found no legal cell. Gated by SwitchCondition; row place_anywhere_01.")]
 		public readonly bool PlaceAnywhere = false;
 
+		[Desc("PLACE-ANYWHERE-02 (ChatGPT S10 review, row place_anywhere_02): the whole-area search of PLACE-ANYWHERE-01 covers the engine's own placement domain. A building with no RequiresBuildableArea is also searched over the whole map; with the lobby ally build option the allied buildable-area buildings in view are searched too; a pass that ended with no cell runs again (at most 3 times) when a provider appeared or left while it ran. Needs PlaceAnywhere. Gated by SwitchCondition. Off = PLACE-ANYWHERE-01 as it was.")]
+		public readonly bool PlaceAnywhereFullDomain = false;
+
 		[Desc("QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): with the pipeline armed, an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (the MCV prerequisite want first, then the cheapest legal, affordable, unbanned first copy). A placement latch or a hold of another item no longer stops the pick; BuildingDelays and BuildingLimits still exclude their item. Each empty sweep is classified in the decision log (topic queue_empty). Gated by SwitchCondition; row queue_busy_01.")]
 		public readonly bool QueueBusy = false;
 
@@ -1310,6 +1313,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool NoSpaceBanArmed => Info.NoSpaceBan && switchesActive;
 		public bool LatchScopeArmed => Info.LatchScope && switchesActive;
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
+		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
 		public bool RefineryEconomyGateArmed => Info.RefineryEconomyGate && switchesActive;

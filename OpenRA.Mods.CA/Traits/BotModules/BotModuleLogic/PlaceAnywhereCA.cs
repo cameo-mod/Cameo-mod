@@ -41,6 +41,39 @@ namespace OpenRA.Mods.CA.Traits
 			return new Rect(px - a - Math.Max(0, footW - 1), py - a - Math.Max(0, footH - 1), pw + 2 * a + Math.Max(0, footW - 1), ph + 2 * a + Math.Max(0, footH - 1));
 		}
 
+		/// <summary>PLACE-ANYWHERE-02: how often a pass whose provider set changed under it is run again before its verdict is accepted (a bound, so a churning base cannot keep a READY building forever).</summary>
+		public const int MaxProviderRestarts = 3;
+
+		/// <summary>
+		/// PLACE-ANYWHERE-02: an order-free signature of the provider set a pass was built from (the actor ids). Two sets with the same members give the same value whatever the order;
+		/// a provider that appeared or left changes it. Used to tell a pass whose domain is still current from one a new building has outgrown.
+		/// </summary>
+		public static long ProviderSignature(IReadOnlyList<uint> ids)
+		{
+			long sum = 0;
+			long mix = 0;
+			for (var i = 0; i < ids.Count; i++)
+			{
+				sum += ids[i];
+				mix ^= (ids[i] + 0x9E3779B9L) * 0x85EBCA6BL;
+			}
+
+			return unchecked(sum * 1000003L ^ mix ^ ((long)ids.Count << 48));
+		}
+
+		/// <summary>
+		/// PLACE-ANYWHERE-02: a pass that ended with no legal cell is a proof only when its provider set is still the one it started from; otherwise it runs again, at most
+		/// <see cref="MaxProviderRestarts"/> times for one item (then the verdict is accepted, as before the row).
+		/// </summary>
+		public static bool PassMustRestart(bool rowOn, long signatureAtStart, long signatureNow, int restartsSoFar) =>
+			rowOn && signatureAtStart != signatureNow && restartsSoFar < MaxProviderRestarts;
+
+		/// <summary>
+		/// PLACE-ANYWHERE-02: the native domain of an item WITHOUT RequiresBuildableArea is every map cell (the engine's IsCloseEnoughToBase accepts any), so its pass ends with one
+		/// rectangle over the map bounds after the provider rectangles (near cells first). An item that has the requirement keeps the provider rectangles only.
+		/// </summary>
+		public static bool NeedsMapRect(bool rowOn, bool requiresBuildableArea) => rowOn && !requiresBuildableArea;
+
 		/// <summary>
 		/// The saturation cancel gate. Off, or no search ran (a plug, a deferred refinery): the old gate stands. On with a search: the cancel needs a pass that ran to the end and found no legal cell.
 		/// </summary>
