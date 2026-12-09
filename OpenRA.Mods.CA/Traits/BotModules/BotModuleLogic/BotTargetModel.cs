@@ -465,6 +465,20 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Median authored weapon Range across the ruleset — the "typical range" anchor.</summary>
 		public double MedianWeaponRange => medianWeaponRangeLazy.Value;
 
+		/// <summary>
+		/// LAG-RCA-02: forces every corpus scan now (all actors resolved for the armor census and HP buckets, all weapons for the
+		/// median range, the armor weights, the shield share). Lazily they ran inside the first effective-model call of a game, which
+		/// is a bot tick (the first TARGET-PRIO plan: 2,194 ms and 1,824 ms in the 12-09 playtests). Call it at load. Idempotent.
+		/// </summary>
+		public void WarmUp()
+		{
+			_ = scanLazy.Value;
+			_ = armorWeightsLazy.Value;
+			_ = shieldDamageShareLazy.Value;
+			_ = hpByMacroLazy.Value;
+			_ = medianWeaponRangeLazy.Value;
+		}
+
 		double ComputeMedianWeaponRange()
 		{
 			var ranges = new List<long>();

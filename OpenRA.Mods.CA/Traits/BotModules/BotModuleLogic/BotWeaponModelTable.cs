@@ -154,6 +154,30 @@ namespace OpenRA.Mods.CA.Traits
 			return model;
 		}
 
+		/// <summary>
+		/// LAG-RCA-02: the load-time part of the effective model. Runs the corpus scans of <see cref="BotTargetModel.WarmUp"/>, then
+		/// models every named weapon once (memoised). Afterwards <see cref="Compute"/> of those weapons is a dictionary read.
+		/// Returns the number of weapons modelled now. No-op on <see cref="Unavailable"/>.
+		/// </summary>
+		public int WarmUp(IEnumerable<string> weaponNames)
+		{
+			if (rs == null)
+				return 0;
+
+			Target.WarmUp();
+			var built = 0;
+			foreach (var name in weaponNames)
+			{
+				if (name == null || cache.ContainsKey(name))
+					continue;
+
+				Compute(name);
+				built++;
+			}
+
+			return built;
+		}
+
 		/// <summary>The actor's charge-up record (extract_stats.charge_up), or null.</summary>
 		public BotChargeUp ChargeUpFor(string actorName)
 		{

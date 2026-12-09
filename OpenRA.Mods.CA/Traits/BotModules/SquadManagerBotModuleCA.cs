@@ -1797,6 +1797,9 @@ namespace OpenRA.Mods.CA.Traits
 			scaleTargetProviders = self.Owner.PlayerActor.TraitsImplementing<IBotScaleTargets>().ToArray();
 			stealthDoctrines = self.Owner.PlayerActor.TraitsImplementing<IBotStealthDoctrine>().ToArray();
 			airStrikeGrid = AirstrikeGrid(self);
+
+			// LAG-RCA-02: the effective weapon models and unit profiles are built at load, enabled or not (no first-plan spike).
+			TargetPrioWarmModels();
 		}
 
 		protected override void TraitEnabled(Actor self)

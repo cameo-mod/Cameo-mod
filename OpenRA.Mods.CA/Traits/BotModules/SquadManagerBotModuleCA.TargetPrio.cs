@@ -191,7 +191,58 @@ namespace OpenRA.Mods.CA.Traits
 
 			tpTechBuildings ??= TargetPrioRules.TechBuildings(World.Map.Rules, TargetTags);
 			tpClasses ??= new TargetPrioClassCache(TpClassify);
-			_ = BotWeaponModelTable.Get(World.Map.Rules);
+			TargetPrioWarmModels();
+		}
+
+		/// <summary>Rulesets whose effective weapon models and unit profiles are already built (LAG-RCA-02; once per ruleset, shared by every bot).</summary>
+		static readonly ConditionalWeakTable<Ruleset, object> TpModelsWarmed = new();
+
+		/// <summary>
+		/// LAG-RCA-02 (12-09 playtests: one SquadManager call of 2,194 ms in window 6619-6919 and of 1,824 ms in 5419-5719; each window
+		/// holds that game's FIRST tp_plan, t=6663 and t=5492). The load-time warm-up built only the MiniYaml mirror; everything the first
+		/// plan reads was lazy: BotTargetModel's corpus scans (every actor resolved with its inheritance for the armor census and HP
+		/// buckets, every weapon for the median range), each weapon's model, and each actor's effective profile (TpVolley, TpStrength).
+		/// All of it is static rules data, so it is built here once per ruleset, at load (PERF RULE: one-time work on the loading screen).
+		/// Decisions are unchanged: the same memoised values, computed earlier. Called from Created (every module instance, enabled or
+		/// not, so a personality switched in later finds it warm) and from the TraitEnabled warm-up.
+		/// </summary>
+		void TargetPrioWarmModels()
+		{
+			if (!Info.TargetPrioCombatFirst && !Info.TargetPrioAllocator && !Info.TargetPrioEdpsKernel)
+				return;
+
+			var rules = World.Map.Rules;
+			var table = BotWeaponModelTable.Get(rules);
+			if (TpModelsWarmed.TryGetValue(rules, out _))
+				return;
+
+			TpModelsWarmed.Add(rules, new object());
+			if (!table.Available)
+				return;
+
+			var weapons = new List<string>();
+			foreach (var info in rules.Actors.Values)
+				foreach (var arm in info.TraitInfos<ArmamentInfo>())
+					if (arm.Weapon != null)
+						weapons.Add(arm.Weapon);
+
+			table.WarmUp(weapons);
+
+			foreach (var info in rules.Actors.Values)
+			{
+				if (!info.HasTraitInfo<IHealthInfo>())
+					continue;
+
+				try
+				{
+					BotUnitProfiles.Get(rules, info, true);
+				}
+				catch (Exception e)
+				{
+					// An actor the profile cannot model is built (and fails) on first sight as before; the warm-up never stops the load.
+					Log.Write("debug", $"TargetPrioWarmModels: profile of {info.Name} failed: {e.Message}");
+				}
+			}
 		}
 
 		TargetClass TpClassify(string type, BitSet<TargetableType> reach)
