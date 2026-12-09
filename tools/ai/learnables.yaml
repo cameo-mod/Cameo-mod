@@ -1096,6 +1096,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    gf.lead_cells:
+        rank: 82
+        name: "Cells ahead of the nearest own building along the crawl axis where a neutral garrison scores best (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.Flank.cs:GarrisonContestBotModule; GarrisonFlankRules.cs:GarrisonFlankRules
+        knob: GarrisonFlankLeadCells
+        bounds: min=8,max=48,safety_floor=8,unit=cells
+        prior: 26
+        feature_schema: S.army_value,S.crawl_axis,E.seen_defence,M.garrison_held,personality
+        credit_metric: crawl_buildings_not_lost_on_flank_plus_kills_from_house_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     pd.raid_floor_units:
         rank: 77
         name: Raiders of the cheapest buildable type the raid cap floor holds, 0 = HarassMinUnits (PRESSURE-03 (a), ablation row pressure_03; provisional rank)
@@ -1105,6 +1120,21 @@ learnables:
         prior: 0
         feature_schema: S.army_value,S.income,E.seen_defence,M.pressure_outcome,personality
         credit_metric: pressure_value_traded_less_main_army_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    gf.window_cells:
+        rank: 83
+        name: "Cells either side of the lead where the flank score falls to 0 (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.Flank.cs:GarrisonContestBotModule; GarrisonFlankRules.cs:GarrisonFlankRules
+        knob: GarrisonFlankWindowCells
+        bounds: min=6,max=40,safety_floor=6,unit=cells
+        prior: 18
+        feature_schema: S.army_value,S.crawl_axis,E.seen_defence,M.garrison_held,personality
+        credit_metric: crawl_buildings_not_lost_on_flank_plus_kills_from_house_residual
         scope_keys: faction,matchup,doctrine
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
@@ -1126,6 +1156,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    gf.side_cells:
+        rank: 84
+        name: "Cells beside the crawl axis where the flank score falls to 0 (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.Flank.cs:GarrisonContestBotModule; GarrisonFlankRules.cs:GarrisonFlankRules
+        knob: GarrisonFlankSideCells
+        bounds: min=4,max=30,safety_floor=4,unit=cells
+        prior: 12
+        feature_schema: S.army_value,S.crawl_axis,E.seen_defence,M.garrison_held,personality
+        credit_metric: crawl_buildings_not_lost_on_flank_plus_kills_from_house_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     pd.base_radius_cells:
         rank: 78
         name: Radius in cells around the own base inside which a raid target is refused unless an enemy is seen there (PRESSURE-03 (b), ablation row pressure_03; provisional rank)
@@ -1135,6 +1180,21 @@ learnables:
         prior: 14
         feature_schema: S.army_value,E.seen_defence,M.pressure_outcome,personality
         credit_metric: pressure_value_traded_less_main_army_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    gf.max_houses:
+        rank: 85
+        name: "Flank garrison claims at once (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.Flank.cs:GarrisonContestBotModule; GarrisonFlankRules.cs:GarrisonFlankRules
+        knob: GarrisonFlankMaxHouses
+        bounds: min=1,max=8,safety_floor=1,unit=houses
+        prior: 6
+        feature_schema: S.army_value,S.crawl_axis,E.seen_defence,M.garrison_held,personality
+        credit_metric: crawl_buildings_not_lost_on_flank_plus_kills_from_house_residual
         scope_keys: faction,matchup,doctrine
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
@@ -1180,6 +1240,21 @@ learnables:
         prior: 100
         feature_schema: S.army_value,E.seen_army_value,S.team_seats,E.outcome,personality
         credit_metric: army_value_ratio_at_first_contact_and_outcome_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    gf.walkers_per_house:
+        rank: 86
+        name: "Garrison weight sent into a flank house (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.Flank.cs:GarrisonContestBotModule; GarrisonFlankRules.cs:GarrisonFlankRules
+        knob: GarrisonFlankWalkersPerHouse
+        bounds: min=1,max=4,safety_floor=1,unit=weight
+        prior: 1
+        feature_schema: S.army_value,S.crawl_axis,E.seen_defence,M.garrison_held,personality
+        credit_metric: crawl_buildings_not_lost_on_flank_plus_kills_from_house_residual
         scope_keys: faction,matchup,doctrine
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py

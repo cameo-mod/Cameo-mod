@@ -34,6 +34,7 @@ effect_classes:
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
   ts_tank_sneak: capability            # TANK-SNEAK-01: one early tank group to the enemy backline; needs pd_director
   pressure_03: capability              # PRESSURE-03: the raid cap never refuses the first raid of a small army; a raid never takes a target inside its own base
+  gc_flank_01: capability              # GARRISON-FLANK-01: neutral garrisons ahead of and beside the crawl axis are claimed first; only re-orders and sizes the claim, nothing is refused
   tp_alloc_subset: capability          # TP-2 S1c: the chosen target's kill set is refined to the least overkill; frees shooters for other targets, holds nothing back
   tp_ledger: capability                # TP-2 S2-LEDGER: need net of own shots in flight and other squads' reservations; frees shooters, holds back only a target that takes no damage
   tp_quota_fair: neutral               # TP-2 S2 (f): quota accounting (true-up, prep charge) and a FIFO carry of refused squads; changes which plan runs when, not what a plan does
@@ -458,6 +459,9 @@ groups:
   pressure_03:                       # PRESSURE-03 (USER playtest 12-09). Off = the percent cap alone and any tier pick, as before.
     SquadManagerBotModuleCA:
       PressureEarly03: true
+  gc_flank_01:                       # GARRISON-FLANK-01 (USER_GARRISON_ANALYSIS_01). Off = the contest ranks nearest-first and takes DesiredOccupancyWeight walkers, as before.
+    GarrisonContestBotModule:
+      GarrisonFlank: true
   tp_alloc_subset:                   # TP-2 S1c (Fable N3, 40fdbc46). Needs TargetPrioAllocator (armed in ai.yaml). Off = greedy + trim kill sets.
     SquadManagerBotModuleCA:
       TargetPrioAllocSubset: true

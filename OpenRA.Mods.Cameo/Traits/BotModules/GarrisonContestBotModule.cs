@@ -46,7 +46,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// EngineerBotModule yields RepairBridge to BridgeRepairBotModule under cn3_bridge_repair.
 	[TraitLocation(SystemActors.Player)]
 	[Desc("Contests neutral garrisonable buildings with leased infantry and publishes Raid missions against enemy-occupied garrisons.")]
-	public class GarrisonContestBotModuleInfo : ConditionalTraitInfo
+	public partial class GarrisonContestBotModuleInfo : ConditionalTraitInfo
 	{
 		[Desc("Ticks between contest/clear scans.")]
 		public readonly int ScanInterval = 100;
@@ -111,7 +111,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new GarrisonContestBotModule(init.Self, this); }
 	}
 
-	public class GarrisonContestBotModule : ConditionalTrait<GarrisonContestBotModuleInfo>, IBotTick, IBotMissionProvider,
+	public partial class GarrisonContestBotModule : ConditionalTrait<GarrisonContestBotModuleInfo>, IBotTick, IBotMissionProvider,
 		IBotCaptureClaimSource
 	{
 		const string LeaseOwner = nameof(GarrisonContestBotModule);
@@ -164,6 +164,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			claimWalkers.Clear();
 			claimCells.Clear();
 			claimStartTicks.Clear();
+			flankClaims.Clear();
 			contestFailures.Clear();
 			contestCooldowns.Clear();
 		}
@@ -213,6 +214,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int MaxWeight;
 			public Actor Live;
 			public FrozenActor Frozen;
+			public long FlankScore; // GARRISON-FLANK-01: 0 with the row off or no crawl axis
 		}
 
 		// CIVIL-GARRISON-01: the cheapest infantry the seat can build that fights from a garrison (null = none buildable now).
@@ -331,15 +333,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				CPos? claimCell = claimCells.TryGetValue(id, out var closedCell) ? closedCell : null;
 				claimCells.Remove(id);
 				claimStartTicks.Remove(id);
+				flankClaims.Remove(id);
 				WriteClaimClosed(id, claimCell, anyInside, walkersLost, superseded, timedOut);
 			}
 
+			ResetScanCounters();
 			if (GarrisonContestRules.ClaimsFull(claimWalkers.Count, Info.MaxConcurrentClaims))
+			{
+				GarrisonRow("claims_full");
 				return;
+			}
 
 			var anchor = FrontierAnchor();
 			if (anchor == null)
+			{
+				GarrisonRow("no_anchor");
 				return;
+			}
 
 			var radiusSq = (long)Info.ContestRadiusCells * Info.ContestRadiusCells;
 
@@ -348,13 +358,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Fog-honest (CIVIL-GARRISON-01): explored is NOT seen. A building in view is read live; an unseen one only by its last-known (frozen)
 			// record; one never seen is unknown, so the contest can only claim what the seat has actually looked at.
 			var anchorCell = anchor.Value;
-			bool Contestable(ContestCandidate c, (bool Known, bool Alive, bool Neutral, bool HasSpace) o) =>
-				GarrisonContestRules.IsContestable(o.Alive, o.Neutral, o.HasSpace,
+			bool Contestable(ContestCandidate c, (bool Known, bool Alive, bool Neutral, bool HasSpace) o)
+			{
+				var ok = GarrisonContestRules.IsContestable(o.Alive, o.Neutral, o.HasSpace,
 					claimWalkers.ContainsKey(c.Id),
 					contestCooldowns.TryGetValue(c.Id, out var cooldown) && !cooldown.Ready(world.WorldTick),
 					claimsAhead != null && claimsAhead.Contains(world.Map.CenterOfCell(c.Cell)),
 					o.Known,
 					(c.Cell - anchorCell).LengthSquared <= radiusSq);
+				if (!ok)
+					CountRejection(o.Alive, o.Neutral, o.HasSpace, (c.Cell - anchorCell).LengthSquared <= radiusSq);
+
+				return ok;
+			}
 
 			var listed = new HashSet<uint>();
 			var contestable = new List<ContestCandidate>();
@@ -365,6 +381,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!a.CanBeViewedByPlayer(player))
 					continue;
 
+				scanLiveSeen++;
 				var maxW = a.Info.TraitInfoOrDefault<GarrisonableInfo>()?.MaxWeight ?? 0;
 				var seenCandidate = new ContestCandidate
 				{
@@ -395,6 +412,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (garrisonInfo == null)
 						continue;
 
+					scanFrozenSeen++;
 					var rememberedCandidate = new ContestCandidate
 					{
 						Id = fa.ID,
@@ -411,11 +429,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			var candidates = contestable
-				.OrderBy(ShardTier).ThenBy(c => GarrisonContestRules.ContestRankKey((c.Cell - anchorCell).LengthSquared, c.MaxWeight))
+			// GARRISON-FLANK-01: with the row on and a crawl axis, houses ahead of and beside the axis come first (score descending), the rest keep the old order.
+			var flankActive = ScoreCandidates(contestable);
+			var ranked = contestable.OrderBy(ShardTier);
+			if (flankActive)
+				ranked = ranked.ThenByDescending(c => c.FlankScore);
+
+			var candidates = ranked
+				.ThenBy(c => GarrisonContestRules.ContestRankKey((c.Cell - anchorCell).LengthSquared, c.MaxWeight))
 				.ToList();
 			if (candidates.Count == 0)
+			{
+				GarrisonRow("no_candidate");
 				return;
+			}
 
 			// The spare-infantry buffer: only what exceeds the floor may walk, and only walkers that can
 			// actually fight from a garrison - a rifleman that cannot shoot through a port is wasted weight.
@@ -427,6 +454,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.OrderBy(a => a.ActorID)
 				.ToList();
 			var pool = capable.Skip(Info.MinimumSpareInfantry).ToList();
+			scanCapable = capable.Count;
+			scanPool = pool.Count;
 
 			// CIVIL-GARRISON-01: a known contestable garrison and too few spare infantry that exist: ask the unit builder (posted before the pool check below,
 			// or a seat with no spare infantry would never get any). Requested and in-production units only reduce the ask; only idle ones standing here count as ready.
@@ -434,15 +463,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				RequestGarrisonInfantry(bot, candidates[0].MaxWeight, capable.Count);
 
 			if (pool.Count == 0)
+			{
+				GarrisonRow(capable.Count > 0 ? "below_floor" : "no_capable", candidates.Count, NearestCells(candidates, anchorCell));
 				return;
+			}
 
 			var leased = claimWalkers.Values.Sum(w => w.Count);
+			var flankMax = flankActive ? FlankMaxHouses() : 0;
+			var flankWalkers = flankActive ? FlankWalkers() : 0;
 			foreach (var garrison in candidates)
 			{
 				if (GarrisonContestRules.CapacityReached(claimWalkers.Count, Info.MaxConcurrentClaims, leased, Info.MaxLeasedWalkers, pool.Count))
 					break;
 
-				var desired = GarrisonContestRules.DesiredWalkers(garrison.MaxWeight, Info.DesiredOccupancyWeight);
+				// GARRISON-FLANK-01: a house that scores on the crawl axis takes the learned few walkers (the USER sent one), up to the learned house count; the rest as before.
+				var flankPick = flankActive && garrison.FlankScore > 0 && flankClaims.Count < flankMax;
+				var desired = flankPick
+					? Math.Min(garrison.MaxWeight, flankWalkers)
+					: GarrisonContestRules.DesiredWalkers(garrison.MaxWeight, Info.DesiredOccupancyWeight);
 				var walkers = new List<Actor>();
 				// A building in view is read live; Garrisonable.HasSpace already adds the occupants and the reserved weight, so only the walkers picked here are passed in.
 				// An unseen garrison is read by its last-known record (empty: a neutral-owned building holds nobody), never by its live occupancy.
@@ -483,6 +521,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				claimWalkers[garrison.Id] = claimed;
 				claimCells[garrison.Id] = garrison.Cell;
 				claimStartTicks[garrison.Id] = world.WorldTick;
+				if (flankPick)
+					flankClaims.Add(garrison.Id);
+
+				scanIssued++;
+				GarrisonRow("ordered", candidates.Count, NearestCells(candidates, anchorCell), garrison.Id, garrison.Name, garrison.FlankScore);
 				bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(world, garrison.Cell), false, groupedActors: claimed.ToArray()));
 				bot.QueueOrder(new Order("EnterGarrison", null, garrison.Live != null ? Target.FromActor(garrison.Live) : Target.FromFrozenActor(garrison.Frozen), true, groupedActors: claimed.ToArray()));
 
@@ -503,6 +546,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					Tick = world.WorldTick
 				});
 			}
+
+			if (scanIssued == 0)
+				GarrisonRow("no_walkers", candidates.Count, NearestCells(candidates, anchorCell));
 		}
 
 		void RequestGarrisonInfantry(IBot bot, int bestMaxWeight, int readyCapable)
