@@ -53,7 +53,7 @@ namespace OpenRA.Mods.CA.Traits
 		internal PressureLedger PressureBudgetLedger => pressureLedger;
 
 		/// <summary>D0c: the value the main wave may count from the idle pool; the whole pool with no pressure grant held (the director inert = no change).</summary>
-		internal long PressureWaveValue(long poolValue) => PressureDirectorOn && pressureLedger.Held > 0 ? MilitaryAllocation.WaveValue(poolValue, pressureSplit.Main) : poolValue;
+		internal long PressureWaveValue(long poolValue) => PressureDirectorOn && pressureLedger.Held > 0 ? MilitaryAllocation.WaveValue(poolValue, pressureSplit.WaveMain) : poolValue;
 
 		/// <summary>The last shared split (R4): the protection need, the main reserve and the pressure budget the manager divided; read-only for the main wave and protection.</summary>
 		internal MilitaryAllocation.Split PressureLastSplit => pressureSplit;

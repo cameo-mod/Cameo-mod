@@ -140,7 +140,31 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(wave, Does.Contain("value = PressureWaveValue(value);"));
 			Assert.That(wave.IndexOf("value = PressureWaveValue(value);", StringComparison.Ordinal), Is.LessThan(wave.IndexOf("TeamLeadLaunchPool(unitsHangingAroundTheBase.Count, value)", StringComparison.Ordinal)));
 			var dir = RepoFile(Bots + "SquadManagerBotModuleCA.PressureDirector.cs");
-			Assert.That(dir, Does.Contain("PressureDirectorOn && pressureLedger.Held > 0 ? MilitaryAllocation.WaveValue(poolValue, pressureSplit.Main) : poolValue"), "no grant held (or no play) = the pool unchanged");
+			Assert.That(dir, Does.Contain("PressureDirectorOn && pressureLedger.Held > 0 ? MilitaryAllocation.WaveValue(poolValue, pressureSplit.WaveMain) : poolValue"), "no grant held (or no play) = the pool unchanged");
+		}
+
+		[Test]
+		public void TheFloorIsNotAClaimOnIdleUnitsSoTheWaveGateDoesNotCountIt()
+		{
+			// Haiku FIX: pool 3000, no need, reserve 1500, floor 2000. The floor is new production, so the wave keeps the unit-backed remainder only.
+			var s = MilitaryAllocation.Divide(3000, 0, 1500, 25, 2000, 6000);
+			Assert.That(s.Pressure, Is.EqualTo(2000), "the floor binds");
+			Assert.That(s.Main, Is.EqualTo(1000));
+			Assert.That(s.WaveMain, Is.EqualTo(2250), "3000 less the 750 unit-backed share, not less the 2000 floor");
+			Assert.That(MilitaryAllocation.WaveValue(3000, s.WaveMain), Is.GreaterThanOrEqualTo(2000), "the wave is not held below its bar by the floor");
+
+			// With no floor in play the two agree; with protection the wave never counts the protected value.
+			var plain = MilitaryAllocation.Divide(20000, 6000, 9000, 25, 0, 6000);
+			Assert.That(plain.WaveMain, Is.EqualTo(plain.Main));
+			Assert.That(plain.WaveMain, Is.LessThanOrEqualTo(20000 - plain.Protection));
+			Assert.That(MilitaryAllocation.Divide(20000, 20000, 9000, 25, 2000, 6000).WaveMain, Is.EqualTo(0), "protection needs it all");
+		}
+
+		[Test]
+		public void TheFastSquadReactionSkipsAHeldSquad()
+		{
+			var squads = RepoFile(Bots + "SquadManagerBotModuleCA.cs");
+			Assert.That(squads, Does.Contain("foreach (var sq in Squads.Where(s => (s.Type == SquadCAType.Guerrilla || s.Type == SquadCAType.Harass) && s.IsValid && !s.PressureHeld).ToList())"));
 		}
 	}
 }

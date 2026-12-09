@@ -2810,7 +2810,7 @@ namespace OpenRA.Mods.CA.Traits
 		// DF-3 join the defence if in reach; DF-4 punish the enemy base if not.
 		void ReactWithFastSquads(IBot bot, SquadCA protectSq, CPos rally, int etaTicks)
 		{
-			foreach (var sq in Squads.Where(s => (s.Type == SquadCAType.Guerrilla || s.Type == SquadCAType.Harass) && s.IsValid).ToList())
+			foreach (var sq in Squads.Where(s => (s.Type == SquadCAType.Guerrilla || s.Type == SquadCAType.Harass) && s.IsValid && !s.PressureHeld).ToList())
 			{
 				if (fastSquadReactedUntil.TryGetValue(sq, out var cooldown) && !cooldown.Ready(World.WorldTick))
 					continue;

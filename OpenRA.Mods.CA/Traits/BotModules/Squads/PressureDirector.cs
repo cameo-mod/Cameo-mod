@@ -142,7 +142,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	/// </summary>
 	public static class MilitaryAllocation
 	{
-		public readonly record struct Split(long Protection, long Main, int Pressure);
+		/// <summary>Main = what is left after protection and the whole pressure budget. WaveMain (D0c-5) = what is left after protection and only the UNIT-backed part of the budget (the floor is new-production credits, not a claim on units): the value the main wave may count.</summary>
+		public readonly record struct Split(long Protection, long Main, int Pressure, long WaveMain);
 
 		public static Split Divide(long armyValue, long protectionNeed, long mainReserve, int pressurePct, int floor, int cap)
 		{
@@ -156,7 +157,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// R1: protection that needs the whole army (a live home threat) leaves nothing for the floor either.
 			var floorNow = need > 0 && need >= pool ? 0 : Math.Max(0, floor);
 			var pressure = (int)Math.Min(Math.Max(0, cap), Math.Max(floorNow, Math.Min(share, int.MaxValue)));
-			return new Split(protection, Math.Max(0, rest - pressure), pressure);
+			var unitBacked = Math.Min(pressure, Math.Max(0, share));
+			return new Split(protection, Math.Max(0, rest - pressure), pressure, Math.Max(0, rest - unitBacked));
 		}
 
 		/// <summary>The value the main wave may count from the idle pool while a pressure grant is held: at most the main share of the split (never negative).</summary>
