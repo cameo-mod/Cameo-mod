@@ -32,6 +32,10 @@ namespace OpenRA.Mods.CA.Traits
 		long prodCapRateMilli;
 		bool prodCapShortSweep;
 		bool prodCapLogged;
+		// A' (DESIGN_02 §3): log-only fields carried on the existing prod_cap line. Observation only.
+		int prodCapShortSince = -1;
+		int prodCapIdle;
+		string prodCapAccepted = "none";
 
 		bool ProdCapOn => baseBuilder.ProdCapArmed && !ablateProdCap.Off(player, AblationIds.ProdCap01);
 
@@ -57,6 +61,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				prodCapScanTick = now;
 				prodCapBusy = 0;
+				prodCapIdle = 0;
 				prodCapRateMilli = 0;
 				foreach (var q in world.ActorsWithTrait<ProductionQueue>())
 				{
@@ -64,6 +69,8 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 					var item = q.Trait.CurrentItem();
+					if (item == null)
+						prodCapIdle++;
 					if (item == null)
 						continue;
 
@@ -84,6 +91,10 @@ namespace OpenRA.Mods.CA.Traits
 			return prodCapShortSweep;
 		}
 
+		/// <summary>A' (DESIGN_02 §3): producers (ProductionInfo) with an in-flight start, from the same in-flight counts the planner reads. Observation only.</summary>
+		int PendingProducers() =>
+			baseBuilder.BuildingsBeingProduced?.Count(kv => kv.Value > 0 && world.Map.Rules.Actors.TryGetValue(kv.Key, out var info) && info.HasTraitInfo<ProductionInfo>()) ?? 0;
+
 		// Decision log, change-only (short on / short off): the USER can see when and why the bot adds production. Observation only.
 		void ProdCapLog(long bank, long reserve, long spendable, int horizon, int surplus)
 		{
@@ -91,6 +102,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			prodCapLogged = prodCapShortSweep;
+			prodCapShortSince = prodCapShortSweep ? world.WorldTick : -1;
 			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
 			if (sink == null || !sink.Enabled)
 				return;
@@ -105,7 +117,12 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("spendable", (int)Math.Min(int.MaxValue, spendable))
 				.Int("busy_queues", prodCapBusy)
 				.Int("horizon", horizon)
-				.Int("surplus_permille", surplus));
+				.Int("surplus_permille", surplus)
+				.Int("capacity_short_since", prodCapShortSweep ? prodCapShortSince : -1)
+				.Int("feasible_idle_queues", prodCapIdle)
+				.Int("pending_producers", PendingProducers())
+				.Long("unpaid_commitments", SpendCommitmentsCA.UnpaidQueued(world, player))
+				.Str("accepted_order", prodCapAccepted));
 		}
 	}
 }
