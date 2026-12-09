@@ -119,7 +119,7 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("horizon", horizon)
 				.Int("surplus_permille", surplus)
 				.Int("capacity_short_since", prodCapShortSweep ? prodCapShortSince : -1)
-				.Int("feasible_idle_queues", prodCapIdle)
+				.Int("idle_queues", prodCapIdle)
 				.Int("pending_producers", PendingProducers())
 				.Long("unpaid_commitments", SpendCommitmentsCA.UnpaidQueued(world, player))
 				.Str("accepted_order", prodCapAccepted));
