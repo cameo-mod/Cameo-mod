@@ -21,5 +21,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// F1c. Ablated = the quiet guard lends its ordinary share and idle raiders join the team order only from the late start (the pre-F1c blob).
 		public const string TeamLeadBlobAll = "tl_blob_all";
+
+		// F1d. Ablated = the team push goes when the WAVE-MIN bars pass, whatever the observed enemy at the target (the pre-F1d push).
+		public const string TeamLeadEngageLine = "tl_engage_line";
 	}
 }

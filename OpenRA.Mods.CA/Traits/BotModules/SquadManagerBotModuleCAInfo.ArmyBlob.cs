@@ -49,5 +49,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("ARMY-BLOB-01 F1c: the share (percent) of the seat's guerrilla units that may gather with the blob; the rest keep raiding (learned prior; 0-100).")]
 		public readonly int TeamLeadRaiderBlobPercent = 50;
+
+		[Desc("ARMY-BLOB-01 F1d (release switch; the DEV row is tl_engage_line). On: a due team push is held while the arrived blob value is below the engage line " +
+			"(learned tl.engage_line_permille, prior 1100 + 20 (r + 1) from the tier, the F6d contest line; Hard 1220) times the enemy the seat observes at the target (seen now within TeamLeadEngageScanCells, " +
+			"or the merged threat grid there, whichever is larger). An all-in order never waits; the push bar timeout still pushes a blob that passes WAVE-MIN. Off = as before.")]
+		public readonly bool TeamLeadEngageLine = false;
+
+		[Desc("ARMY-BLOB-01 F1d: the radius around the order target, in cells, in which seen enemy armed actors count as the enemy the blob will meet.")]
+		public readonly int TeamLeadEngageScanCells = 12;
 	}
 }

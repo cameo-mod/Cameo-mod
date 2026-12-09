@@ -1206,7 +1206,8 @@ namespace OpenRA.Mods.CA.Traits
 			var committedUnits = order.CommittedTotals().Units;
 			var teamIdle = (teamLeadTeam?.Pool(now, Info.TeamLeadPoolMaxAgeTicks).Units ?? 0) + committedUnits;
 			var needUnits = TeamLeadArrivedBarOn ? TeamLeadCA.ArrivedBarUnits(minUnits, committedUnits, Info.TeamLeadBarArrivedPercent) : BlobLaunch01CA.MinUnits(minUnits, teamIdle);
-			if (TeamLeadCA.PushBarPassed(units, value, Info.TeamLeadJoinMinUnits, needUnits, minValue))
+			// ARMY-BLOB-01 F1d (tl_engage_line): past the bars, the push also waits while the blob is below the engage line against the observed enemy at the target.
+			if (TeamLeadCA.PushBarPassed(units, value, Info.TeamLeadJoinMinUnits, needUnits, minValue) && !TeamLeadEngageHeld(order, value, now))
 				return false;
 
 			if (!order.Extending)

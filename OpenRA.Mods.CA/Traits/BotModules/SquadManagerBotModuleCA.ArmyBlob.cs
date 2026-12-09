@@ -297,5 +297,80 @@ namespace OpenRA.Mods.CA.Traits
 
 			return TeamLeadRaider.ShareAllows(joined, s.Units.Count, total, TeamLeadRaiderParameters.BlobPct);
 		}
+
+		// ---- F1d (row tl_engage_line): the blob engages only above the engage line against the enemy it observes ----
+
+		AblationLatch ablateTlEngageLine;
+		int teamLeadEngageLine = -1;
+		int teamLeadEngageLogTick = -1000;
+
+		/// <summary>F1d: tl_engage_line needs the team leader.</summary>
+		internal bool TeamLeadEngageLineOn => TeamLeadOn && Info.TeamLeadEngageLine && !ablateTlEngageLine.Off(Player, AblationIds.TeamLeadEngageLine);
+
+		/// <summary>F1d: the engage line of this seat, per mille, read once per game: the learned value (rank 99) with the tier line as the prior; 0 = no tier line (inert).</summary>
+		int TeamLeadEngageLinePermille()
+		{
+			if (teamLeadEngageLine >= 0)
+				return teamLeadEngageLine;
+
+			var tier = TeamLeadEngage.TierLinePermille(botLimits != null ? botLimits.Info.RoleMixUnnamedTotalPct : -1);
+			if (tier <= 0)
+				return teamLeadEngageLine = 0;
+
+			// The same lazy IBotLearnedKnobs lookup as the F1c raider values (RefineryLearn.Resolve, the yaml/tier value as the prior, the registry bounds).
+			return teamLeadEngageLine = TeamLeadRaiderKnob(TeamLeadEngage.LineKnob, tier, TeamLeadEngage.MinLine, TeamLeadEngage.MaxLine);
+		}
+
+		/// <summary>
+		/// F1d: the enemy this seat observes at the order target. Fog-honest: the armed enemy actors it sees NOW within TeamLeadEngageScanCells (unit cost), or the merged
+		/// threat grid at the target cell (what it saw or remembers there), whichever is larger (the grid and the scan see the same enemy, so they are not added).
+		/// </summary>
+		long TeamLeadObservedEnemyAt(WPos target)
+		{
+			long seen = 0;
+			foreach (var a in World.FindActorsInCircle(target, WDist.FromCells(System.Math.Clamp(Info.TeamLeadEngageScanCells, 2, 30))))
+			{
+				if (a.IsDead || !a.IsInWorld || a.Owner == null || Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.CanBeViewedByPlayer(Player)
+					|| !a.Info.HasTraitInfo<AttackBaseInfo>())
+					continue;
+
+				seen += a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+			}
+
+			var remembered = threatProviders == null ? 0 : System.Math.Max(0, threatProviders.MergedThreatAt(World.Map.CellContaining(target)));
+			return System.Math.Max(seen, remembered);
+		}
+
+		/// <summary>
+		/// F1d, inside the push bar (TeamLeadPushHeld): the push that passed the bars waits while the arrived blob is below the engage line against the observed enemy at
+		/// the target. True = hold (the caller records the hold and HoldPush starts the bar clock, so the bar timeout and the dissolve still bound the wait). An all-in
+		/// order never waits.
+		/// </summary>
+		bool TeamLeadEngageHeld(TeamLeadOrder order, long blobValue, int now)
+		{
+			if (!TeamLeadEngageLineOn || order.AllIn)
+				return false;
+
+			var line = TeamLeadEngageLinePermille();
+			var enemy = line > 0 ? TeamLeadObservedEnemyAt(order.Target) : 0;
+			if (!TeamLeadEngage.Holds(blobValue, enemy, line))
+				return false;
+
+			if (DecisionLogOn && now - teamLeadEngageLogTick >= 250)
+			{
+				teamLeadEngageLogTick = now;
+				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", now, ModuleId)
+					.Int("seat", DecisionSeat)
+					.Str("topic", "tl_engage_line")
+					.Str("reason", "below_line")
+					.Int("seq", order.Seq)
+					.Long("blob", blobValue)
+					.Long("enemy", enemy)
+					.Long("need", TeamLeadEngage.Needed(enemy, line))
+					.Int("line", line));
+			}
+
+			return true;
+		}
 	}
 }

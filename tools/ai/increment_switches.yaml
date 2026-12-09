@@ -43,6 +43,7 @@ effect_classes:
   tl_civilian_last: neutral            # ARMY-BLOB-01 F1a: a garrisoned civilian building is the team target last (or first when it blocks the push line); changes the target, holds nothing back
   tl_push_progress: neutral            # ARMY-BLOB-01 F1b: the order rally leaves the own base and a stalled push is re-planned; changes where the blob gathers and when an order ends
   tl_blob_all: neutral                 # ARMY-BLOB-01 F1c: the quiet guard (above its floor) and guerrilla squads with no job (learned share) join the gathering blob; changes who joins, holds nothing back
+  tl_engage_line: restraint            # ARMY-BLOB-01 F1d: a due team push waits (inside the push bar, bounded by its timeout) while the blob is below the learned engage line over the observed enemy at the target; all-in never waits
   tp_quota_fair: neutral               # TP-2 S2 (f): quota accounting (true-up, prep charge) and a FIFO carry of refused squads; changes which plan runs when, not what a plan does
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
@@ -520,3 +521,6 @@ groups:
   tl_blob_all:                       # ARMY-BLOB-01 F1c. Needs the team leader; the guard part needs sq_guard_floor (armed in ai.yaml). Off = guard share + raiders from the late start.
     SquadManagerBotModuleCA:
       TeamLeadBlobAll: true
+  tl_engage_line:                    # ARMY-BLOB-01 F1d. Needs the team leader and tl_push_bar (both armed in ai.yaml; the hold rides on the push bar). Off = the push goes when the WAVE-MIN bars pass.
+    SquadManagerBotModuleCA:
+      TeamLeadEngageLine: true

@@ -1291,6 +1291,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    tl.engage_line_permille:
+        rank: 99
+        name: Engage line of the team blob, per mille of the enemy observed at the order target, below which a due push waits (ARMY-BLOB-01 F1d, ablation row tl_engage_line; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ArmyBlob.cs:SquadManagerBotModuleCA; BotModuleLogic/TeamLeadEngage.cs:TeamLeadEngage
+        knob: TeamLeadEngageLine
+        bounds: min=1000,max=3000,safety_floor=1000,unit=permille
+        prior: 1220
+        feature_schema: S.blob_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     crawl.presence_weight_pct:
         rank: 87
         name: Share in per cent of an observed enemy sighting (refinery, working harvester) on a field that counts as threat at the field when the crawl scores it (CRAWL-LEARN-01 F6b, ablation row crawl_presence)

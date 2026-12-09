@@ -4998,6 +4998,8 @@ Player:
 		TeamLeadPushProgress: true
 		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and guerrilla squads with no job join the gathering order within a learned share (row tl_blob_all).
 		TeamLeadBlobAll: true
+		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
+		TeamLeadEngageLine: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5248,6 +5250,8 @@ Player:
 		TeamLeadPushProgress: true
 		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and guerrilla squads with no job join the gathering order within a learned share (row tl_blob_all).
 		TeamLeadBlobAll: true
+		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
+		TeamLeadEngageLine: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5494,6 +5498,8 @@ Player:
 		TeamLeadPushProgress: true
 		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and guerrilla squads with no job join the gathering order within a learned share (row tl_blob_all).
 		TeamLeadBlobAll: true
+		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
+		TeamLeadEngageLine: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5742,6 +5748,8 @@ Player:
 		TeamLeadPushProgress: true
 		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and guerrilla squads with no job join the gathering order within a learned share (row tl_blob_all).
 		TeamLeadBlobAll: true
+		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
+		TeamLeadEngageLine: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5990,6 +5998,8 @@ Player:
 		TeamLeadPushProgress: true
 		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and guerrilla squads with no job join the gathering order within a learned share (row tl_blob_all).
 		TeamLeadBlobAll: true
+		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
+		TeamLeadEngageLine: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -6235,6 +6245,8 @@ Player:
 		TeamLeadPushProgress: true
 		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and guerrilla squads with no job join the gathering order within a learned share (row tl_blob_all).
 		TeamLeadBlobAll: true
+		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
+		TeamLeadEngageLine: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
