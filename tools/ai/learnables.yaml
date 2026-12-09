@@ -1353,7 +1353,7 @@ learnables:
         switch: unscheduled
         state: wired_inert_without_provider
     tech_contest.escort_speed_floor:
-        rank: 99
+        rank: 100
         name: "Tech contest escort speed floor: the minimum speed of the anti-infantry escort, learned per faction; the escort is the cheapest buildable ground unit that attacks infantry and meets this floor (TECH-CONTEST-01 S4c, pinned selection PickContestGroup; ablation row tc_capture_all, not yet wired)"
         owner: OpenRA.Mods.Cameo/Traits/BotModules/TechContestRules.cs:TechContestRules
         knob: TechEscortSpeedFloor
