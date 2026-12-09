@@ -1805,9 +1805,13 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		// F4 OPENING-01 (log-only): the opening topic's first-combat-unit row. With the decision log off it writes nothing and keeps no state.
+		readonly BaseBuilderOpeningFirstCombatLog openingFirstCombatLog = new();
+
 		void BotTickVisit(IBot bot)
 		{
 			lastBotTick = world.WorldTick;
+			openingFirstCombatLog.Note(world, player, world.WorldActor.TraitOrDefault<CameoLogHub>());
 
 			if (ExpansionSafetyArmed)
 				RecordYardThreats(lastBotTick);
