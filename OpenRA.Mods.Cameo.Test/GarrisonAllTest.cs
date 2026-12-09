@@ -114,7 +114,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var d = RepoFile(Mod + "GarrisonContestBotModule.AllDemand.cs");
 			Assert.That(d, Does.Contain("if (!AllDemandOn)\n\t\t\t\treturn HouseWalkers(candidates[0], flankActive);"), "row off = the best house alone, as before");
 			Assert.That(d, Does.Contain("int DemandCap() => AllDemandOn ? AllKnob(AllRequestCapKnob, Info.GarrisonAllRequestCap, 0, 8) : Info.GarrisonDemandCap;"), "row off = the old cap");
-			Assert.That(d, Does.Contain("var open = MaxClaims();"));
+			Assert.That(d, Does.Contain("var open = Math.Max(0, MaxClaims() - claimWalkers.Count);"), "N1: houses already claimed are not asked for again");
 			Assert.That(RepoFile(Mod + "GarrisonContestBotModule.cs"), Does.Contain("RequestGarrisonInfantry(bot, DemandWalkers(candidates, flankActive), capable.Count, DemandCap());"), "still posted after a candidate exists, before the pool check");
 		}
 
