@@ -1107,7 +1107,7 @@ namespace OpenRA.Mods.Common.Traits
 				}
 
 				foreach (var taken in legs)
-					leases?.Release(taken.Passenger, LeaseOwner);
+					BotMissionLease.EndExact(leases, taken.Passenger, LeaseOwner, BotLeasePurpose.Mission);
 				return false;
 			}
 
@@ -1129,7 +1129,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (!TryAssignExistingTransport(bot, mission))
 			{
 				foreach (var leg in legs)
-					leases?.Release(leg.Passenger, LeaseOwner);
+					BotMissionLease.EndExact(leases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);
 				if (queueProduction)
 					RequestBestTransport(bot, mission, landPathAvailable: true);
 				return false;
@@ -1165,7 +1165,7 @@ namespace OpenRA.Mods.Common.Traits
 			// this passenger is now owned by the engineer module again; drop its key and its
 			// ride lease (§19.6) so the seam's orders on it pass the order gate at once. The run
 			// mission itself ends when every delivered leg has been consumed (or pruned dead).
-			BotUnitLeases.Of(player)?.Release(passenger, LeaseOwner);
+			BotMissionLease.EndExact(BotUnitLeases.Of(player), passenger, LeaseOwner, BotLeasePurpose.Mission);
 			missions.Remove(passenger);
 			if (mission.RunDeliveredTargets.Count == 0 &&
 				!AllLegs(mission).Any(leg => missions.ContainsKey(leg.Passenger)))
@@ -1192,7 +1192,7 @@ namespace OpenRA.Mods.Common.Traits
 			var legLeases = BotUnitLeases.Of(player);
 			foreach (var leg in mission.RunLegs.ToArray())
 			{
-				legLeases?.Release(leg.Passenger, LeaseOwner);
+				BotMissionLease.EndExact(legLeases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);
 				missions.Remove(leg.Passenger);
 			}
 
@@ -2355,7 +2355,7 @@ namespace OpenRA.Mods.Common.Traits
 		/// <summary>Drop one leg out of a run so the owner module sees the passenger as unhandled again.</summary>
 		void ReleaseRunLeg(TransportMission mission, Actor passenger)
 		{
-			BotUnitLeases.Of(player)?.Release(passenger, LeaseOwner);
+			BotMissionLease.EndExact(BotUnitLeases.Of(player), passenger, LeaseOwner, BotLeasePurpose.Mission);
 			missions.Remove(passenger);
 			mission.RunBoardingIssued.Remove(passenger);
 			mission.RunDeliveredTargets.Remove(passenger);
@@ -4757,7 +4757,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			RestoreCaptureEscortStance(mission);
 			ReleaseTransportReservation(mission.Transport, mission.Passenger);
-			BotUnitLeases.Of(player)?.Release(mission.Transport, LeaseOwner);
+			BotMissionLease.EndExact(BotUnitLeases.Of(player), mission.Transport, LeaseOwner, BotLeasePurpose.Mission);
 		}
 
 		void FailAssignedTransport(TransportMission mission)

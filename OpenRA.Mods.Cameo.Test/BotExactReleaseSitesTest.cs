@@ -81,6 +81,18 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheFransTransportEndsItsMissionLeasesThroughTheSeam()
+		{
+			// R5. Transport and passengers are all held for Mission (TryClaim, or the handoff from the engineer). On master this module runs on the donor type fransbot only,
+			// which has no lease registry (every call is a no-op there); under the increment arm E_engt_transport it runs on generic bots and the releases go by token.
+			var text = Source("mods/Fransbot/Traits/FransTransportCommanderBotModule.cs");
+			Assert.That(LegacyRelease.Matches(text).Count, Is.Zero, "no owner-only release left");
+			Assert.That(Count(text, "BotMissionLease.EndExact("), Is.EqualTo(6));
+			Assert.That(Regex.Matches(text, @"BotMissionLease\.EndExact\((leases|legLeases|BotUnitLeases\.Of\(player\)), \w+(\.\w+)*, LeaseOwner, BotLeasePurpose\.Mission\);").Count, Is.EqualTo(6));
+			Assert.That(Regex.Matches(text, @"LeaseOwner,\s*BotLeasePurpose\.(?!Mission\b)").Count, Is.Zero, "the module claims and releases with one purpose");
+		}
+
+		[Test]
 		public void TheLegacyPatternCatchesEverySpelling()
 		{
 			foreach (var legacy in new[]
