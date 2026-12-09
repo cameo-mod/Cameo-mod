@@ -69,5 +69,26 @@ namespace OpenRA.Mods.CA.Traits
 
 			return best;
 		}
+
+		/// <summary>
+		/// Civilian-last over the known enemy buildings per seat: garrisoned civilians (<paramref name="isCivilian"/>) are dropped while any other building is
+		/// known (a seat left with none drops out); when only civilians are known, they all stay. Order kept.
+		/// </summary>
+		public static Dictionary<TKey, List<(uint Id, WPos Pos)>> CivilianLast<TKey>(Dictionary<TKey, List<(uint Id, WPos Pos)>> known, Func<uint, bool> isCivilian)
+		{
+			var others = new Dictionary<TKey, List<(uint Id, WPos Pos)>>();
+			foreach (var kv in known)
+				foreach (var b in kv.Value)
+				{
+					if (isCivilian(b.Id))
+						continue;
+
+					if (!others.TryGetValue(kv.Key, out var list))
+						others[kv.Key] = list = new List<(uint Id, WPos Pos)>();
+					list.Add(b);
+				}
+
+			return others.Count > 0 ? others : known;
+		}
 	}
 }

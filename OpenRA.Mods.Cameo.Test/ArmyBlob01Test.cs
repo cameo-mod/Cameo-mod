@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -96,6 +97,44 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Regex.Matches(sm, @"if \(tlCivilianSkip\)\n\t\t\t\tunits = units\.Where\(a => !TlCivilianSkipped\(a\)\)\.ToList\(\);").Count, Is.EqualTo(2), "visible tier, both FindClosestEnemy forms the pick uses");
 			Assert.That(sm, Does.Contain("&& !TlCivilianSkipped(fa))"), "frozen tier");
 			Assert.That(Source(Bots + "SquadManagerBotModuleCA.Stalemate01.cs"), Does.Contain("if (tlCivilianSkip)\n\t\t\t\treturn null;"), "no hunt cell in the first pass");
+		}
+
+		[Test]
+		public void TheFocusRefreshIsCivilianLastAndKeepsCiviliansWhenNothingElseIsKnown()
+		{
+			// Fable FIX F1 (b): the cached team focus must not go empty because a refresh fell inside the first pass.
+			bool Civilian(uint id) => id >= 100;
+			var mixed = new Dictionary<int, List<(uint Id, WPos Pos)>>
+			{
+				[1] = new() { (100, Cell(1, 1)) },
+				[2] = new() { (101, Cell(2, 2)), (7, Cell(3, 3)), (102, Cell(4, 4)) },
+			};
+			var kept = TeamLeadCivilian.CivilianLast(mixed, Civilian);
+			Assert.That(kept.Keys, Is.EquivalentTo(new[] { 2 }), "a seat with only civilians drops out while another building is known");
+			Assert.That(kept[2], Is.EqualTo(new List<(uint, WPos)> { (7, Cell(3, 3)) }));
+
+			var onlyCivilians = new Dictionary<int, List<(uint Id, WPos Pos)>> { [1] = new() { (100, Cell(1, 1)) } };
+			Assert.That(TeamLeadCivilian.CivilianLast(onlyCivilians, Civilian), Is.SameAs(onlyCivilians), "only civilians known: they stay");
+			var none = new Dictionary<int, List<(uint Id, WPos Pos)>>();
+			Assert.That(TeamLeadCivilian.CivilianLast(none, Civilian), Is.Empty);
+		}
+
+		[Test]
+		public void ACachedCivilianFocusIsNoFocusInTheFirstPassAndTheRefreshIgnoresThePass()
+		{
+			// Fable FIX F1 (a): the focus tier reads a cache; the first pass rejects a cached garrisoned civilian at the read.
+			var lead = Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
+			var focus = lead.Substring(lead.IndexOf("bool TeamLeadFocusTarget(WPos from, int now, out WPos target, out uint actorId)", StringComparison.Ordinal));
+			focus = focus.Substring(0, focus.IndexOf("void TeamLeadRefreshFocus(", StringComparison.Ordinal));
+			Assert.That(focus, Does.Contain("if (!team.FocusHasTarget)\n\t\t\t\treturn false;\n\n\t\t\t// ARMY-BLOB-01 F1a (tl_civilian_last): the focus is cached per team check; in the first pass a cached garrisoned civilian is no focus.\n" +
+				"\t\t\tif (tlCivilianSkip && IsGarrisonCivilianId(team.FocusTargetId))\n\t\t\t\treturn false;\n\n\t\t\ttarget = team.FocusTarget;"));
+			Assert.That(lead, Does.Contain("var known = TeamLeadFocusKnown();\n\t\t\tvar seats = new List<(int Seat, int Buildings)>(known.Count);"));
+
+			var blob = Source(Bots + "SquadManagerBotModuleCA.ArmyBlob.cs");
+			Assert.That(blob, Does.Contain("var saved = tlCivilianSkip;\n\t\t\ttlCivilianSkip = false;\n\t\t\ttry\n\t\t\t{\n\t\t\t\tvar known = TeamLeadKnownBuildings();\n\t\t\t\tif (!TeamLeadCivilianLastOn)\n\t\t\t\t\treturn known;\n\n" +
+				"\t\t\t\treturn TeamLeadCivilian.CivilianLast(known, IsGarrisonCivilianId);"), "the refresh never sees the pass flag; off = the old scan");
+			Assert.That(blob, Does.Contain("finally\n\t\t\t{\n\t\t\t\ttlCivilianSkip = saved;\n\t\t\t}"));
+			Assert.That(blob, Does.Contain("return IsGarrisonCivilian(Player.FrozenActorLayer?.FromID(id)?.Info);"), "a remembered focus counts by its frozen info");
 		}
 	}
 }

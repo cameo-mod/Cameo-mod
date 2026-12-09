@@ -20,7 +20,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// because ChangeOwnerOnGarrisoner gives an occupied civilian building to the garrisoner, and every pick tier only asks "enemy?".
 	/// F1a (row tl_civilian_last), Orchestrator ruling 12-09: such a building is a real enemy position (the USER garrisons to hold a
 	/// flank), so it is not banned. The team pick runs twice: first with garrisoned civilians skipped in every tier (focus, visible,
-	/// frozen) and no hunt; if that finds a target, a garrisoned civilian the seat sees that blocks the push line (within
+	/// frozen; a cached team focus that is one counts as none) and no hunt; if that finds a target, a garrisoned civilian the seat sees that blocks the push line (within
 	/// TeamLeadCivilianBlockCells of home to target) is taken first; if it finds nothing, the old pick runs unchanged (a garrisoned
 	/// civilian may then be the target, and the hunt cell is allowed). Fog-honest: only seen actors and the frozen layer.
 	/// Not covered: the crawl route (no crawl-route seam in this module); the push line covers the team's own path.
@@ -97,6 +97,42 @@ namespace OpenRA.Mods.CA.Traits
 			var candidates = seen.Select(a => (a.ActorID, a.CenterPosition)).ToList();
 			var pick = TeamLeadCivilian.PickBlocking(home, target, candidates, System.Math.Clamp(Info.TeamLeadCivilianBlockCells, 2, 15));
 			return pick < 0 ? null : seen[pick];
+		}
+
+		/// <summary>A team focus id (seen now or remembered) is a garrisoned civilian building.</summary>
+		bool IsGarrisonCivilianId(uint id)
+		{
+			if (id == 0)
+				return false;
+
+			var actor = World.GetActorById(id);
+			if (actor != null)
+				return IsGarrisonCivilian(actor.Info);
+
+			return IsGarrisonCivilian(Player.FrozenActorLayer?.FromID(id)?.Info);
+		}
+
+		/// <summary>
+		/// The known enemy buildings for the team focus refresh. Fable FIX (R_ARMY_BLOB_01_F1A_6422D130_01 F1): the focus is cached for every reader, so its
+		/// refresh never depends on the pick pass. Row on: civilian-last itself - garrisoned civilians are dropped while any other enemy building is known,
+		/// else they stay (the only known target). Row off: the old scan.
+		/// </summary>
+		Dictionary<Player, List<(uint Id, WPos Pos)>> TeamLeadFocusKnown()
+		{
+			var saved = tlCivilianSkip;
+			tlCivilianSkip = false;
+			try
+			{
+				var known = TeamLeadKnownBuildings();
+				if (!TeamLeadCivilianLastOn)
+					return known;
+
+				return TeamLeadCivilian.CivilianLast(known, IsGarrisonCivilianId);
+			}
+			finally
+			{
+				tlCivilianSkip = saved;
+			}
 		}
 
 		void TlCivilianLog(string reason, uint actorId)

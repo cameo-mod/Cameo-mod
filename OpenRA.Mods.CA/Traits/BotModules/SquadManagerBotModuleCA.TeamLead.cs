@@ -971,6 +971,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (!team.FocusHasTarget)
 				return false;
 
+			// ARMY-BLOB-01 F1a (tl_civilian_last): the focus is cached per team check; in the first pass a cached garrisoned civilian is no focus.
+			if (tlCivilianSkip && IsGarrisonCivilianId(team.FocusTargetId))
+				return false;
+
 			target = team.FocusTarget;
 			actorId = team.FocusTargetId;
 			return true;
@@ -978,7 +982,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		void TeamLeadRefreshFocus(TeamLeadTeam team, WPos from, int now)
 		{
-			var known = TeamLeadKnownBuildings();
+			var known = TeamLeadFocusKnown();
 			var seats = new List<(int Seat, int Buildings)>(known.Count);
 			foreach (var kv in known)
 				seats.Add(((int)kv.Key.PlayerActor.ActorID, kv.Value.Count));
