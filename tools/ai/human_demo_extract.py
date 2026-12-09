@@ -44,7 +44,7 @@
 #   - request-only: no unit types, no ownership/liveness, no value/spend,
 #     no wave sizes, no bank/fog/outcome inference (§14.1).
 #
-# Tool pins (CRLF-checkout sha256 of the exact reviewed bytes — same
+# Tool pins (LF-normalized sha256 of the exact reviewed bytes, via _tool_digest — same
 # convention as wave1_scheduler.TOOL_SHA256): the repaired TargetType
 # decoder lineage PLUS the unsupported_target surfacing patch that rides
 # with this extractor's review. The d500-frozen comparator copies are STALE
@@ -69,10 +69,16 @@ import miniyaml                           # shared MiniYAML reader (pinned)
 
 TOOL_SHA256 = {
     'tools/ai/order_stream_diff.py':
-        '52883a81d8d2a4699c1551111e5fa0dbb72b1b718a8b1f348e82a954792ca05c',
+        '03aa5be4052703f77feec613cfbaa26575b8585e8341d0b1d0e073a6cbc03e04',
     'tools/audit/miniyaml.py':
-        'e9e46958683c8b1130caa0cdc0da0920fd0d371a863f99e03c2d65f40bfe50dc',
+        '4584f842314d770604e544356abb0153ef447d5dd9f6ba97d9c28b15879d88a7',
 }
+
+
+def _tool_digest(data):
+    # Line-ending-independent pin: a CRLF checkout and an LF checkout of the
+    # same tool hash identically (autocrlf on Windows vs autocrlf=false).
+    return hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()
 
 ORDER_SCHEMA = 'human-demo-orders/1'
 INVENTORY_SCHEMA = 'human-demo-inventory/1'
@@ -123,7 +129,7 @@ def _verify_tools():
         if not path.is_file():
             bad.append(f'{rel}: missing')
             continue
-        got = hashlib.sha256(path.read_bytes()).hexdigest()
+        got = _tool_digest(path.read_bytes())
         if got != want:
             bad.append(f'{rel}: sha {got} != pinned {want}')
     if bad:

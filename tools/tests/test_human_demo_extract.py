@@ -749,8 +749,18 @@ def test_cli_player_map_refuses_multiple_inputs(tmp_path):
 def test_tool_pins_match_checkout():
     root = ROOT
     for rel, want in hde.TOOL_SHA256.items():
-        got = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+        got = hde._tool_digest((root / rel).read_bytes())
         assert got == want, f'{rel} pin {want} != {got}'
+
+
+def test_tool_pin_digest_ignores_line_endings():
+    # The same tool bytes, once as an LF checkout and once as a CRLF checkout,
+    # must hash to the same pin (the reason the pins are normalized).
+    for rel, want in hde.TOOL_SHA256.items():
+        lf = (ROOT / rel).read_bytes().replace(b'\r\n', b'\n')
+        crlf = lf.replace(b'\n', b'\r\n')
+        assert hde._tool_digest(lf) == want, f'{rel} LF pin'
+        assert hde._tool_digest(crlf) == want, f'{rel} CRLF pin'
 
 
 if __name__ == '__main__':
