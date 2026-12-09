@@ -69,7 +69,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Tick(gate, 3, 7, 6, 4, 3), Is.EqualTo(new[] { 7, 3 }));
 			Assert.That(Queue(gate), Is.EqualTo(new[] { 4, 6 }));
 
-			// N carried squads wait at most N ticks.
+			// Here every squad visits every tick, so N carried squads wait at most N ticks (in general: the sum of the visit
+			// intervals of the squads in front, Fable N2).
 			Assert.That(Tick(gate, 4, 8, 4, 6), Is.EqualTo(new[] { 8, 4 }));
 			Assert.That(Tick(gate, 5, 9, 6), Is.EqualTo(new[] { 9, 6 }));
 			Assert.That(gate.CarriedCount, Is.Zero);
@@ -112,6 +113,38 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Queue(gate), Is.EqualTo(new[] { 3 }));
 		}
 
+		[Test]
+		public void AFirstVisitRefusalKeepsItsPlaceUntilItsOwnSecondVisit()
+		{
+			// Fable N1 (40fdbc46): squad 2 is refused on its first visit (interval 0 = not measured). No interval is known yet,
+			// so squad 3's visit at tick 5 does not prune it.
+			var gate = new TargetPrioQuotaGate();
+			Assert.That(gate.Admit(1, 1, 0, 0, Cost, Quota), Is.True);
+			Assert.That(gate.Admit(2, 1, 0, Cost, Cost, Quota), Is.False);
+			Assert.That(gate.Admit(3, 5, 0, 0, Cost, Quota), Is.True);
+			Assert.That(gate.Admit(4, 5, 4, Cost, Cost, Quota), Is.False, "4 measures an interval of 4 and queues behind 2");
+			Assert.That(Queue(gate), Is.EqualTo(new[] { 2, 4 }));
+
+			// Tick 9: 2's limit is 2 x the largest measured interval (8); 9 - 1 = 8 is not over it, so 2 is still the head and takes the carry.
+			Assert.That(gate.Admit(5, 9, 4, 0, Cost, Quota), Is.True);
+			Assert.That(gate.Admit(2, 9, 8, Cost, Cost, Quota), Is.True, "the head at its own second visit, over the quota");
+			Assert.That(Queue(gate), Is.EqualTo(new[] { 4 }));
+		}
+
+		[Test]
+		public void AnUnmeasuredSquadThatNeverReturnsIsStillPruned()
+		{
+			// N1 must not let a dead first-visit squad block the head forever: once intervals are known it goes after 2 x the largest.
+			var gate = new TargetPrioQuotaGate();
+			gate.Admit(1, 1, 0, 0, Cost, Quota);
+			gate.Admit(2, 1, 0, Cost, Cost, Quota);
+			gate.Admit(3, 3, 2, 0, Cost, Quota);
+			gate.Admit(3, 6, 3, 0, Cost, Quota);
+			Assert.That(gate.IsCarried(2), Is.True, "6 - 1 = 5 is not over 2 x 3");
+			gate.Admit(3, 8, 2, 0, Cost, Quota);
+			Assert.That(gate.IsCarried(2), Is.False, "8 - 1 = 7 is over 2 x 3");
+		}
+
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		[Test]
@@ -127,9 +160,10 @@ namespace OpenRA.Mods.Cameo.Test
 			// F2: the prep is charged on the planning path and on the nothing-to-plan path.
 			Assert.That(src.Split("TpChargePrep(now, scanned.Count + count);").Length - 1, Is.EqualTo(2));
 			Assert.That(src, Does.Contain("tpQuotaGate.Leave(st.Seq);"));
+			Assert.That(src, Does.Contain("tpQuotaGate.Admit(st.Seq, now, measured ? interval : 0, tpPairsUsed, cost,"), "Fable N1: a first visit passes 0, not the placeholder 1");
 
 			// F3 + F4: the gate decides with the row on; the S1 rule is unchanged with it off.
-			Assert.That(src, Does.Contain("if (fair ? !tpQuotaGate.Admit(st.Seq, now, interval, tpPairsUsed, cost, Math.Max(1, Info.TargetPrioPairQuota))\n\t\t\t\t: tpPairsUsed > 0 && tpPairsUsed + cost > Math.Max(1, Info.TargetPrioPairQuota))"));
+			Assert.That(src, Does.Contain("if (fair ? !tpQuotaGate.Admit(st.Seq, now, measured ? interval : 0, tpPairsUsed, cost, Math.Max(1, Info.TargetPrioPairQuota))\n\t\t\t\t: tpPairsUsed > 0 && tpPairsUsed + cost > Math.Max(1, Info.TargetPrioPairQuota))"));
 
 			// F1 true-up: the admission charge (shooters x all seen targets) is replaced by the pairs the plan read.
 			Assert.That(src, Does.Contain("st.LastPairs = pairs;"));

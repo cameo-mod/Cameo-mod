@@ -346,6 +346,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var st = TpStates.GetValue(owner, _ => new TargetPrioSquadState());
 			var now = World.WorldTick;
+			var measured = st.LastVisitTick >= 0;
 			var interval = st.LastVisitTick < 0 ? 1 : Math.Max(1, now - st.LastVisitTick);
 			st.LastVisitTick = now;
 
@@ -419,7 +420,8 @@ namespace OpenRA.Mods.CA.Traits
 				TpChargePrep(now, scanned.Count + count);
 
 			// S2 (f) F3 + F4: the gate keeps the first-squad rule and carries refused squads in FIFO order (one over-quota carry per tick).
-			if (fair ? !tpQuotaGate.Admit(st.Seq, now, interval, tpPairsUsed, cost, Math.Max(1, Info.TargetPrioPairQuota))
+			// Fable N1: a first visit has no measured interval (0), so the gate does not prune it by the placeholder 1.
+			if (fair ? !tpQuotaGate.Admit(st.Seq, now, measured ? interval : 0, tpPairsUsed, cost, Math.Max(1, Info.TargetPrioPairQuota))
 				: tpPairsUsed > 0 && tpPairsUsed + cost > Math.Max(1, Info.TargetPrioPairQuota))
 			{
 				KeepLastPlan(st);
