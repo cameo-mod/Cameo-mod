@@ -797,38 +797,81 @@ def audit():
         bots_of[name] = out
         return out
 
+    def registry_bots():
+        """Bot types on which BotUnitLeaseRegistry is enabled (armed view); empty if the registry is not loaded."""
+        return module_bots("BotUnitLeaseRegistry") or set()
+
+    def lease_live(name):
+        """A lease mark counts only where BotUnitLeaseRegistry is enabled for a bot type the module runs on."""
+        runs = module_bots(name)
+        return bool(runs) and bool(runs & registry_bots())
+
     def unseparated_corunners(issuers):
-        """Pairs that can co-run (armed view) with NEITHER side claiming via lease/squad —
-        the decision-tree duplication the maintainer actually has to review."""
+        """Pairs that can co-run (armed view) and are not separated.
+        - A lease mark counts only on bot types where BotUnitLeaseRegistry is enabled.
+        - A squad mark on either side separates the pair (unchanged).
+        - A pair that co-runs on a registry-less bot type has its leases inert there: it is listed in
+          `no_registry` with those types (its own class, "no registry: leases inert"); the item also says
+          whether neither side has a lease, i.e. nothing separates the pair on those types.
+        - A pair that co-runs on a registry-enabled type, with no lease on either side, is `bad`:
+          the decision-tree duplication the maintainer actually has to review.
+        -> (bad, no_registry); no_registry items are (a, b, registry_less_types, bare)."""
         names = sorted(issuers)
-        bad = []
+        reg = registry_bots()
+        bad, no_registry = [], []
         for i, a in enumerate(names):
             for b in names[i + 1:]:
                 ba, bb = module_bots(a), module_bots(b)
                 if ba is None or bb is None:
                     continue  # issuer not loaded (helper/unused type) — cannot fire at all
-                if not (ba & bb):
+                both = ba & bb
+                if not both:
                     continue  # gated apart — can never fire on the same bot
                 ea, eb = issuers[a], issuers[b]
-                if not (ea["lease"] or ea["squad"]) and not (eb["lease"] or eb["squad"]):
+                if ea["squad"] or eb["squad"]:
+                    continue  # squad-owned units are separated by the squad manager
+                inert = both - reg
+                if inert:
+                    bare = not (ea["lease"] or eb["lease"])  # no lease on either side: nothing separates them there
+                    no_registry.append((a, b, sorted(inert), bare))
+                if (both & reg) and not (ea["lease"] or eb["lease"]):
                     bad.append((a, b))
-        return bad
+        return bad, no_registry
 
+    reg_on = sorted(registry_bots())
+    findings.append(("R4", "ok", f"BotUnitLeaseRegistry enabled on {len(reg_on)} bot types: "
+                                 f"{', '.join(reg_on) or 'none'}"))
     overlaps = {}
     for order, issuers in sorted(sites.items()):
         if len(issuers) < 2:
             continue
         coords = []
+        tags = {}
         for m in sorted(issuers):
             e = issuers[m]
-            tag = "lease" if e["lease"] else "squad" if e["squad"] else "no-lease"
+            if e["lease"] and lease_live(m):
+                tag = "lease"
+            elif e["squad"]:
+                tag = "squad"
+            elif e["lease"]:
+                tag = "lease inert: no registry"
+            else:
+                tag = "no-lease"
             if m not in loaded_names:
                 tag += ",not loaded" if m in bot_type_names else ",helper"
+            tags[m] = tag
             coords.append(f"{m} ({tag})")
-        bad = unseparated_corunners(issuers)
-        overlaps[order] = {"issuers": issuers, "unseparated": bad}
-        verdict = ("; UNSEPARATED co-runners: " + ", ".join(f"{a}+{b}" for a, b in bad)
-                   if bad else "; all co-running pairs are lease- or gate-separated")
+        bad, no_registry = unseparated_corunners(issuers)
+        overlaps[order] = {"issuers": issuers, "tags": tags, "unseparated": bad,
+                           "no_registry": no_registry}
+        parts = []
+        if bad:
+            parts.append("UNSEPARATED co-runners: " + ", ".join(f"{a}+{b}" for a, b in bad))
+        if no_registry:
+            parts.append("no registry: leases inert on "
+                         + ", ".join(f"{a}+{b} ({'/'.join(t)}{'; no lease on either side' if bare else ''})"
+                                     for a, b, t, bare in no_registry))
+        verdict = "; " + ("; ".join(parts) if parts else "all co-running pairs are lease- or gate-separated")
         findings.append(("R4", "WARN",
                          f"`{order}` — {len(issuers)} issuers: {'; '.join(coords)}{verdict}"))
 
@@ -1094,7 +1137,9 @@ def render_doc(res):
              "`OpenRA.Mods.CA/Traits/BotModules/`, `OpenRA.Mods.Fransbot/` (indirect literals "
              "resolved through their helper, e.g. `SendOneRepairer(..., \"RepairBridge\")`). "
              "Squad-state classes fold into `SquadManagerBotModuleCA`. Coordination: `lease` = "
-             "file claims via BotUnitLeases; `squad` = squad-owned units; `no-lease` = "
+             "file claims via BotUnitLeases on a bot type where BotUnitLeaseRegistry is enabled "
+             "(a lease mark counts only there); `lease inert` = claims with no registry on any of "
+             "its bot types; `squad` = squad-owned units; `no-lease` = "
              "decision-tree duplication to review.")
     L.append("")
     L.append("### Overlapped orders (issued by >1 module)")
@@ -1102,16 +1147,17 @@ def render_doc(res):
     L.append("| Order | Issuers (coordination) | Live overlap |")
     L.append("|---|---|---|")
     for order, o in res["overlaps"].items():
-        cells = []
-        for m in sorted(o["issuers"]):
-            e = o["issuers"][m]
-            tag = "lease" if e["lease"] else "squad" if e["squad"] else "no-lease"
-            if m not in modules:
-                tag += ", not loaded" if m in res["bot_type_names"] else ", helper"
-            cells.append(f"`{m}` ({tag})")
-        bad = o["unseparated"]
-        verdict = ("**unseparated co-runners:** " + ", ".join(f"{a} + {b}" for a, b in bad)
-                   if bad else "none — all co-running pairs lease- or gate-separated")
+        cells = [f"`{m}` ({o['tags'][m]})" for m in sorted(o["issuers"])]
+        parts = []
+        if o["unseparated"]:
+            parts.append("**unseparated co-runners:** "
+                         + ", ".join(f"{a} + {b}" for a, b in o["unseparated"]))
+        if o["no_registry"]:
+            parts.append("no registry (leases inert): "
+                         + ", ".join(f"{a} + {b} on {'/'.join(t)}"
+                                     + ("; no lease on either side" if bare else "")
+                                     for a, b, t, bare in o["no_registry"]))
+        verdict = "; ".join(parts) if parts else "none — all co-running pairs lease- or gate-separated"
         L.append(f"| `{order}` | {'<br>'.join(cells)} | {verdict} |")
     L.append("")
     L.append("### Single-issuer orders")
