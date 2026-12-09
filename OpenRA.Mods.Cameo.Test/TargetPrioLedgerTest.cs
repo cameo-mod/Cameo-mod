@@ -51,10 +51,47 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ReloadingBeforeAndAfterIsNoShot() // 43
 		{
 			// sample FireDelay 50, 10 ticks later: counted down to 40. Now 40: no shot (40 > 40 false), same burst.
-			ClassicAssert.IsFalse(TargetPrioLedger.ShotSince(50, 3, 10, 40, 3));
-			ClassicAssert.IsFalse(TargetPrioLedger.ShotSince(0, 3, 10, 0, 3));
-			ClassicAssert.IsTrue(TargetPrioLedger.ShotSince(50, 3, 10, 55, 3)); // reload restarted higher
-			ClassicAssert.IsTrue(TargetPrioLedger.ShotSince(50, 3, 10, 40, 2)); // burst fell
+			ClassicAssert.IsFalse(TargetPrioLedger.ShotSince(50, 3, false, 10, 40, 3, false));
+			ClassicAssert.IsFalse(TargetPrioLedger.ShotSince(0, 3, false, 10, 0, 3, false));
+			ClassicAssert.IsTrue(TargetPrioLedger.ShotSince(50, 3, false, 10, 55, 3, false)); // reload restarted higher
+			ClassicAssert.IsTrue(TargetPrioLedger.ShotSince(50, 3, false, 10, 40, 2, false)); // burst fell
+		}
+
+		[Test]
+		public void ADisabledArmamentIsNeverAShot()
+		{
+			// Fable F2 (ffa367a1): a disabled armament does not count its FireDelay down, so 50 -> 50 after 10 ticks would read as a shot.
+			ClassicAssert.IsTrue(TargetPrioLedger.ShotSince(50, 3, false, 10, 50, 3, false), "enabled: 50 > 40 is a shot");
+			ClassicAssert.IsFalse(TargetPrioLedger.ShotSince(50, 3, true, 10, 50, 3, true), "disabled at both samples: paused, no shot");
+			ClassicAssert.IsFalse(TargetPrioLedger.ShotSince(50, 3, false, 10, 50, 3, true), "disabled now");
+			ClassicAssert.IsFalse(TargetPrioLedger.ShotSince(50, 3, true, 10, 50, 2, false), "disabled at the last sample, even with a burst change");
+		}
+
+		[Test]
+		public void ASecondReconcileInTheSameTickCountsNoSecondMiss()
+		{
+			// Fable F1: two squads reconcile the same target in one tick; one missed volley must not set the hold.
+			var l = new TargetPrioLedger(150);
+			See(l, A, 500, 100);
+			l.RecordShot(1, A, 100, 100, 10, 100); // impact 110
+			See(l, A, 500, 110); // squad 1: due 100, no drop: miss 1
+			See(l, A, 500, 110); // squad 2, same tick: ignored
+			ClassicAssert.IsFalse(l.IsHeld(A, 110));
+			See(l, A, 500, 120); // next tick: miss 2 -> hold
+			ClassicAssert.IsTrue(l.IsHeld(A, 120));
+		}
+
+		[Test]
+		public void AnImpactEstimatedEarlyStillTeachesWhenTheDropArrives()
+		{
+			// Fable N1: the entry is due at 10 with no drop yet; the drop shows at 20. The per-entry flag keeps it for that sample.
+			var l = new TargetPrioLedger();
+			See(l, A, 1000, 0);
+			l.RecordShot(1, A, 200, 0, 10, 0); // impact 10
+			See(l, A, 1000, 10); // due, no drop: no sample, the entry stays unsampled
+			ClassicAssert.AreEqual(1000, l.CorrectionPermille(A));
+			See(l, A, 900, 20); // drop 100, unsampled 200 due: sample 2000; c = (3000 + 2000) / 4 = 1250
+			ClassicAssert.AreEqual(1250, l.CorrectionPermille(A));
 		}
 
 		[Test]
@@ -267,7 +304,7 @@ namespace OpenRA.Mods.Cameo.Test
 			ClassicAssert.AreEqual(1750, l.CorrectionPermille(A));
 			ClassicAssert.AreEqual(300, l.InFlight(A));
 
-			See(l, A, 800, 20); // the leftover came due at 10, not since 10: no new sample (the old rule gave (5250 + 3000) / 4 = 2062)
+			See(l, A, 800, 20); // the leftover was sampled at 10: no new sample (a re-count would give (5250 + 3000) / 4 = 2062)
 			ClassicAssert.AreEqual(1750, l.CorrectionPermille(A));
 			ClassicAssert.AreEqual(200, l.InFlight(A), "the drop still consumes the leftover");
 		}

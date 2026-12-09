@@ -41,6 +41,7 @@ namespace OpenRA.Mods.CA.Traits
 			public uint Target;
 			public long Damage;
 			public long Original;
+			public bool Sampled;
 			public int Impact;
 			public int Seq;
 		}
@@ -88,9 +89,18 @@ namespace OpenRA.Mods.CA.Traits
 			HoldTicks = holdTicks;
 		}
 
-		/// <summary>07 F3 a: a shot left since the sample when Burst differs or FireDelay is higher than the sample counted down (06 test 43: reloading before and after = no shot).</summary>
-		public static bool ShotSince(int fireDelaySample, int burstSample, int ticksBetween, int fireDelayNow, int burstNow)
+		/// <summary>
+		/// 07 F3 a: a shot left since the sample when Burst differs or FireDelay is higher than the sample counted down (06 test 43:
+		/// reloading before and after = no shot). Fable F2 (ffa367a1): a disabled armament does not count its FireDelay down
+		/// (Armament.Tick returns first), so an armament disabled at either sample reports no shot; the caller samples it again.
+		/// Remaining gap: a pause that starts and ends inside one interval leaves FireDelay higher than counted down and can read as
+		/// a shot; it is rare (a condition toggled twice between two visits) and bounded by one entry.
+		/// </summary>
+		public static bool ShotSince(int fireDelaySample, int burstSample, bool disabledSample, int ticksBetween, int fireDelayNow, int burstNow, bool disabledNow)
 		{
+			if (disabledSample || disabledNow)
+				return false;
+
 			return burstNow != burstSample || fireDelayNow > Math.Max(0, fireDelaySample - ticksBetween);
 		}
 
@@ -128,7 +138,8 @@ namespace OpenRA.Mods.CA.Traits
 			return true;
 		}
 
-		/// <summary>Damage of the live entries of the target: what the caller subtracts from the shown health (test 42). Call after <see cref="Reconcile"/>.</summary>
+		/// <summary>Damage of the live entries of the target: what the caller subtracts from the shown health (test 42). Call after <see cref="Reconcile"/>.
+		/// Fable N4: a due entry that is not consumed (a miss) still counts until impact + interval, the grace period of one interval.</summary>
 		public long InFlight(uint targetId)
 		{
 			long sum = 0;
@@ -143,9 +154,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// Per visit of a target (07 F4a). In order: entries older than impact + interval are dropped; the health drop since this
 		/// ledger's last shown health (first sight = no drop, no baseline) consumes ONLY entries with impact &lt;= now, oldest impact first
 		/// (ties by insertion sequence), partially if needed - an entry still in flight is never consumed (test 65); then c(j) and the hold.
-		/// c(j) (06 5.3 + 07): updated only when the drop is positive and own entries came due SINCE THE LAST RECONCILE of this target;
-		/// the sample is (their full original damage x 1000 / drop), counted before expiry, clamped 800..4000, averaged as
-		/// c = (3c + sample) / 4. Each entry enters one sample only (a partly consumed entry is not counted again). The same sample
+		/// c(j) (06 5.3 + 07): updated only when the drop is positive and own due entries not yet sampled exist; the sample is (their full
+		/// original damage x 1000 / drop), counted before expiry, clamped 800..4000, averaged as c = (3c + sample) / 4. Each entry enters
+		/// one sample only (Fable N1: a per-entry flag set when a sample is taken, so an impact estimated a few ticks early still meets its
+		/// drop on the next reconcile; a partly consumed leftover is not counted again).
+		/// Fable F1 (ffa367a1): a second reconcile of the same target in the same tick (several squads) does nothing, so it cannot count a
+		/// second miss of the hold rule. The same sample
 		/// updates the running mean of <paramref name="typeKey"/> (same EMA, start 1000), the start value of a new contact of that type.
 		/// Hold (test 48): two reconciles in a row with damage due (live entries at or before now) and no drop (and a baseline) set the hold for HoldTicks; any
 		/// reconcile with a drop or nothing due breaks the streak.
@@ -158,15 +172,19 @@ namespace OpenRA.Mods.CA.Traits
 				targets.Add(targetId, state);
 			}
 
+			// F1: one reconcile per target per tick.
+			if (state.LastReconcile == now)
+				return;
+
 			var hadBaseline = state.HasHealth;
 			var drop = hadBaseline && shownHealth < state.LastHealth ? state.LastHealth - shownHealth : 0;
 			state.HasHealth = true;
 			state.LastHealth = shownHealth;
 
-			// c(j) sample input: entries that came due since the last reconcile, at full damage, before expiry (one sample per entry).
+			// c(j) sample input: due entries not yet sampled, at full damage, before expiry (one sample per entry, N1).
 			long newlyDue = 0;
 			for (var i = 0; i < entries.Count; i++)
-				if (entries[i].Target == targetId && entries[i].Impact <= now && entries[i].Impact > state.LastReconcile)
+				if (entries[i].Target == targetId && entries[i].Impact <= now && !entries[i].Sampled)
 					newlyDue += entries[i].Original;
 
 			state.LastReconcile = now;
@@ -187,6 +205,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (newlyDue > 0 && drop > 0)
 			{
+				for (var i = 0; i < entries.Count; i++)
+					if (entries[i].Target == targetId && entries[i].Impact <= now)
+						entries[i].Sampled = true;
+
 				var sample = Clamp(newlyDue * 1000 / drop);
 				state.Correction = Clamp((state.Correction * 3L + sample) / 4);
 				var start = typeMean.TryGetValue(state.TypeKey, out var tm) ? tm : Neutral;
