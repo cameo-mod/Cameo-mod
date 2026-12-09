@@ -1496,9 +1496,22 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// plain AttackMove below.
 			var micro = owner.SquadManager.Info.SquadMicroEnabled && owner.Type == SquadCAType.Rush
 				&& owner.TargetActor != null;
+
+			// TARGET-PRIO stage 2 S1 (rows tp_alloc / tp_edps_kernel / tp_focus_all_squads / tp_combat_first): the focus plan replaces the
+			// one-target time-to-kill pick. Exact-kill sets with the allocator, the per-member eDPS kernel without it. Members it plans get
+			// their own Attack order (finishers first under the action budget); members it frees go back to the attack-move below.
+			// The pull-back and kite halves of the micro stay: a planned member pulls back or kites against its own planned target, a free member
+			// against the squad target (TryIssueMicroOrder with no focus profile issues no focus-fire order).
+			// S1b: the squad type's own purpose (a Harass squad in this state keeps the raid order: harvesters first, no combat-first filter).
+			HashSet<Actor> planned = null;
+			if (owner.TargetActor != null && owner.SquadManager.TargetPrioFocusApplies(owner))
+				planned = TargetPrioIssue(owner, owner.TargetActor.CenterPosition, WDist.FromCells(owner.SquadManager.Info.AttackScanRadius), null,
+					TargetPrioPurposes.Of(owner.Type), null, "AttackMove", Target.FromActor(owner.TargetActor),
+					micro ? (member, target) => TryIssueMicroOrder(owner, member, target, null) : null);
+
 			Actor focus = null;
 			BotUnitProfile focusProfile = null;
-			if (micro)
+			if (micro && planned == null)
 			{
 				var targets = owner.World.FindActorsInCircle(owner.TargetActor.CenterPosition,
 						WDist.FromCells(owner.SquadManager.Info.AttackScanRadius))
@@ -1522,6 +1535,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			foreach (var a in owner.Units)
 			{
+				if (planned != null && planned.Contains(a.Actor))
+					continue;
+
 				if (BusyAttack(a.Actor))
 					continue;
 
@@ -1906,6 +1922,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				var friendlyUnits = owner.World.FindActorsInCircle(owner.TargetActor.CenterPosition, WDist.FromCells(owner.SquadManager.Info.AttackScanRadius)).Where(owner.SquadManager.IsValidAllyUnit);
 				if (friendlyUnits.Count() < squadsize + owner.SquadManager.Info.SquadSize)
 					owner.FuzzyStateMachine.ChangeState(owner, new GuerrillaUnitsRunState(), true);
+			}
+
+			// TARGET-PRIO S1b (row tp_focus_guerrilla): the members that can attack get the focus plan inside the raid order (harvesters and the
+			// squad's priority tags first, no combat-first filter); the following members keep following the leader.
+			if (owner.TargetActor != null && attackingUnits.Count > 0 && owner.SquadManager.TargetPrioFocusApplies(owner))
+			{
+				var planned = TargetPrioIssue(owner, owner.TargetActor.CenterPosition, attackScanRadius, attackingUnits, TargetPrioPurposes.Of(owner.Type), null,
+					"AttackMove", Target.FromActor(owner.TargetActor));
+				attackingUnits.RemoveAll(planned.Contains);
 			}
 
 			QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", leader.Location),

@@ -323,9 +323,13 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>Moves of the squad along explored waypoints: the first replaces the squad's orders, the others queue behind it; the last is an attack-move when asked (the strike leg).</summary>
-		void RaidIssueMoves(SquadCA squad, IReadOnlyList<CPos> cells, bool attackLast)
+		void RaidIssueMoves(SquadCA squad, IReadOnlyList<CPos> cells, bool attackLast, HashSet<Actor> skip = null)
 		{
-			var actors = RaidMovers(squad).ToArray();
+			var movers = RaidMovers(squad);
+			if (skip != null)
+				movers.RemoveAll(skip.Contains);
+
+			var actors = movers.ToArray();
 			if (actors.Length == 0 || cells.Count == 0)
 				return;
 
@@ -366,7 +370,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>One tick of a raid squad (called by RaidHarvState). Every phase change goes through the pure RaidRecon table; a release goes through the intent (sequence bump, Stop, normal state).</summary>
-		internal void RaidTick(SquadCA squad, RaidRun run, Func<CPos> home)
+		internal void RaidTick(SquadCA squad, RaidRun run, Func<CPos> home, Func<Actor, HashSet<Actor>> strikeFocus = null)
 		{
 			var now = World.WorldTick;
 			if (!run.Intent.IsCurrent(run.Seq))
@@ -454,11 +458,16 @@ namespace OpenRA.Mods.CA.Traits
 							RaidAdvance(squad, run, RaidEvent.ReconBudgetUsed, now);
 						}
 					}
-					else if (RaidOrderDue(run, now) && (run.LastOrderTick < 0 || RaidCheb(actor.Location, run.LastOrderCell) >= 2 || lead.IsIdle))
+					else
 					{
-						RaidIssueMoves(squad, new[] { actor.Location }, true);
-						run.LastOrderTick = now;
-						run.LastOrderCell = actor.Location;
+						// TARGET-PRIO S1b: the focus plan (null when its row is off) takes its members out of the strike attack-move.
+						var planned = strikeFocus?.Invoke(actor);
+						if (RaidOrderDue(run, now) && (run.LastOrderTick < 0 || RaidCheb(actor.Location, run.LastOrderCell) >= 2 || lead.IsIdle))
+						{
+							RaidIssueMoves(squad, new[] { actor.Location }, true, planned);
+							run.LastOrderTick = now;
+							run.LastOrderCell = actor.Location;
+						}
 					}
 
 					break;

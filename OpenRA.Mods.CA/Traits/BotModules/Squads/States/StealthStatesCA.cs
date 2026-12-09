@@ -276,8 +276,18 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
+			// TARGET-PRIO S1b (row tp_focus_stealth): once the strike is revealed or in strike distance, just enough members kill the strike target and
+			// the rest take what is seen around it (no overkill on the strike). Only while the strike target itself is seen: an unseen target never
+			// sends the squad onto bystanders. The covert run-in above is unchanged.
+			HashSet<Actor> planned = null;
+			var strike = owner.TargetActor;
+			if ((firstRevealTick > 0 || closeToStrike) && strike != null && owner.SquadManager.IsPreferredObservedEnemyUnit(strike)
+				&& owner.SquadManager.TargetPrioFocusApplies(owner))
+				planned = TargetPrioIssue(owner, strike.CenterPosition, WDist.FromCells(StrikeCommitDistanceCells), null, TargetPrioPurposes.Of(owner.Type), strike,
+					"Attack", owner.Target);
+
 			foreach (var u in owner.Units)
-				if (u.Actor.IsIdle)
+				if (u.Actor.IsIdle && (planned == null || !planned.Contains(u.Actor)))
 					owner.Bot.QueueOrder(new Order("Attack", u.Actor, owner.Target, false));
 		}
 
