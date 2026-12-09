@@ -79,7 +79,6 @@ namespace OpenRA.Mods.CA.Traits
 			readonly SquadManagerBotModuleCA m;
 			readonly PressurePayoff payoff = new();
 			readonly List<uint> ids = new();
-			readonly Dictionary<uint, (CPos Cell, bool Harvester)> lastVisible = new();
 			TankSneak.Stage stage = TankSneak.Stage.Idle;
 			List<CPos> route = new();
 			CPos destination;
@@ -217,7 +216,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				if (now - startTick > m.Info.TankSneakFormTimeoutTicks)
-					End(now, ctx, "form_timeout", PressureOutcome.Expired);
+					End(now, ctx, "form_timeout");
 			}
 
 			void Launch(int now, IPressureContext ctx)
@@ -225,7 +224,7 @@ namespace OpenRA.Mods.CA.Traits
 				var leader = Leader();
 				if (leader == null || !PickDestination(leader, ctx, out destination))
 				{
-					End(now, ctx, leader == null ? "no_units" : "no_destination", PressureOutcome.Expired);
+					End(now, ctx, leader == null ? "no_units" : "no_destination");
 					return;
 				}
 
@@ -329,7 +328,7 @@ namespace OpenRA.Mods.CA.Traits
 				var leader = Leader();
 				if (leader == null)
 				{
-					End(now, ctx, "all_lost", PressureOutcome.Failed);
+					End(now, ctx, "all_lost");
 					return true;
 				}
 
@@ -337,7 +336,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					var d = leader.Location - m.Player.HomeLocation;
 					if (d.LengthSquared <= 100 || now - legTick > 900)
-						End(now, ctx, "retreated", PressureOutcome.Retreated);
+						End(now, ctx, "retreated");
 
 					return true;
 				}
@@ -383,36 +382,21 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (now - huntStart > m.Info.TankSneakHuntTicks)
 				{
-					End(now, ctx, "hunt_expired", payoff.EnemyEconDamage > 0 ? PressureOutcome.Success : PressureOutcome.Unknown);
+					End(now, ctx, "hunt_expired");
 					return;
 				}
 
 				var leader = Leader();
 				var sites = ctx.ObservedEconomy();
-				var current = new HashSet<uint>();
-				foreach (var s in sites)
-					current.Add(s.ActorId);
-
-				// A harvester or refinery SEEN last pass that the observed economy no longer lists, with a tank near where it stood: a seen kill, counted once (N4).
-				foreach (var kv in lastVisible.ToList())
-				{
-					if (current.Contains(kv.Key) || (kv.Value.Cell - leader.Location).LengthSquared > 100)
-						continue;
-
-					m.pressureDamage.Credit(kv.Key, Id, kv.Value.Harvester ? m.Info.TankSneakHarvesterValue : m.Info.TankSneakRefineryValue, payoff);
-					lastVisible.Remove(kv.Key);
-				}
-
+				// No kill is inferred here: the observed economy cannot tell a destroyed harvester or refinery from a captured, sold, re-owned or merely unseen one, so nothing is credited and the outcome stays Unknown.
 				var visible = new List<(uint Id, int X, int Y, bool Harvester)>();
 				var remembered = new List<(uint Id, int X, int Y, bool Harvester)>();
-				lastVisible.Clear();
 				foreach (var s in sites)
 				{
 					var harvester = s.Kind == PressureSiteKind.EnemyHarvester;
 					if (ctx.TryResolve(s.ActorId, out var cell, out var visibleNow) && visibleNow)
 					{
 						visible.Add((s.ActorId, cell.X, cell.Y, harvester));
-						lastVisible[s.ActorId] = (cell, harvester);
 					}
 					else
 						remembered.Add((s.ActorId, s.Location.X, s.Location.Y, harvester));
@@ -446,11 +430,12 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			void End(int now, IPressureContext ctx, string reason, PressureOutcome outcome)
+			// Every end path scores the same way: Unknown unless a kill was OBSERVED (EnemyEconDamage > 0). A non-kill ending is never a known zero.
+			void End(int now, IPressureContext ctx, string reason)
 			{
 				payoff.EndTick = now;
 				payoff.EndReason = reason;
-				payoff.Outcome = outcome;
+				payoff.Outcome = payoff.EnemyEconDamage > 0 ? PressureOutcome.Success : PressureOutcome.Unknown;
 				if (startValue > 0)
 					payoff.OwnValueLost = (int)Math.Min(int.MaxValue, Math.Max(0, startValue - PresentValue()));
 

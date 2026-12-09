@@ -42,7 +42,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return Math.Max(0, units - Math.Max(0, alreadyRequested));
 		}
 
-		/// <summary>The earliest launch: the learned delay after the first war factory became ready (readyTick below 0 = no factory yet).</summary>
+		/// <summary>The earliest launch: the learned delay after the package became complete (readyTick = the tick it did; below 0 = not complete yet).</summary>
 		public static bool LaunchDue(int now, int readyTick, int delayTicks) => readyTick >= 0 && now - readyTick >= Math.Max(0, delayTicks);
 
 		/// <summary>

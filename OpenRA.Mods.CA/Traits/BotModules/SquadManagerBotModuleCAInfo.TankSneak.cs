@@ -49,11 +49,5 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("TANK-SNEAK-01: ticks a leg may take before its anchor is skipped (safety bound, not learned).")]
 		public readonly int TankSneakLegTimeoutTicks = 450;
-
-		[Desc("TANK-SNEAK-01: the payoff value of a SEEN harvester kill, credits (a DEV payoff estimate, not a decision input).")]
-		public readonly int TankSneakHarvesterValue = 1400;
-
-		[Desc("TANK-SNEAK-01: the payoff value of a SEEN refinery kill, credits (a DEV payoff estimate, not a decision input).")]
-		public readonly int TankSneakRefineryValue = 2000;
 	}
 }

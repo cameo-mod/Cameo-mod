@@ -92,9 +92,20 @@ namespace OpenRA.Mods.Cameo.Test
 			foreach (var knob in new[] { "ts.budget", "ts.launch_delay", "ts.abort_ratio" })
 				Assert.That(play, Does.Contain("\"" + knob + "\""));
 
-			// A hunt that ends with no seen kill is Unknown (the kill may have happened unseen), never Failed and never a 0 score.
-			Assert.That(play, Does.Contain("payoff.EnemyEconDamage > 0 ? PressureOutcome.Success : PressureOutcome.Unknown"));
-			Assert.That(play, Does.Contain("m.pressureDamage.Credit(kv.Key, Id,"), "one kill counts once, through the shared damage book");
+			// Every end path scores in ONE place: Unknown unless a kill was observed. A non-kill ending (timeout, all lost, retreat, no destination) is never a known zero.
+			Assert.That(play, Does.Contain("payoff.Outcome = payoff.EnemyEconDamage > 0 ? PressureOutcome.Success : PressureOutcome.Unknown;"));
+			Assert.That(Regex.Matches(play, @"payoff\.Outcome\s*=").Count, Is.EqualTo(1), "the outcome is set only in End");
+			foreach (var reason in new[] { "form_timeout", "no_units", "no_destination", "all_lost", "retreated", "hunt_expired" })
+				Assert.That(play, Does.Contain("\"" + reason + "\""), "end path " + reason);
+
+			Assert.That(play, Does.Not.Contain("PressureOutcome.Failed").And.Not.Contain("PressureOutcome.Retreated").And.Not.Contain("PressureOutcome.Expired"), "no end path names a known outcome");
+
+			// Kill credit (Leader ruling): only an OBSERVED destruction counts. The observed economy cannot tell a death from a capture, a sale, an ownership change or a lost view,
+			// so nothing is credited and no call into the damage book exists; the payoff damage stays 0 and the outcome Unknown.
+			Assert.That(play, Does.Not.Contain(".Credit("));
+			Assert.That(play, Does.Not.Contain("EnemyEconDamage +="));
+			Assert.That(play, Does.Not.Contain("lastVisible"), "no kill is inferred from a site leaving the list");
+			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCAInfo.TankSneak.cs"), Does.Not.Contain("TankSneakHarvesterValue"));
 		}
 
 		[Test]
