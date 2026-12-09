@@ -1383,3 +1383,123 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ga.w_flank:
+        rank: 110
+        name: "Weight of the crawl-axis flank part in a garrison's claim value, per mille (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.All.cs:GarrisonContestBotModule; GarrisonAllRules.cs:GarrisonAllRules
+        knob: GarrisonAllWeightFlank
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 400
+        feature_schema: S.army_value,S.map_control,E.seen_defence,M.garrison_held,personality
+        credit_metric: area_covered_by_garrisons_and_kills_from_houses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ga.w_middle:
+        rank: 111
+        name: "Weight of the closeness to the middle between the starts in a garrison's claim value, per mille (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.All.cs:GarrisonContestBotModule; GarrisonAllRules.cs:GarrisonAllRules
+        knob: GarrisonAllWeightMiddle
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 200
+        feature_schema: S.army_value,S.map_control,E.seen_defence,M.garrison_held,personality
+        credit_metric: area_covered_by_garrisons_and_kills_from_houses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ga.w_tech:
+        rank: 112
+        name: "Weight of the closeness to a tech building in a garrison's claim value, per mille (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.All.cs:GarrisonContestBotModule; GarrisonAllRules.cs:GarrisonAllRules
+        knob: GarrisonAllWeightTech
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 150
+        feature_schema: S.army_value,S.map_control,E.seen_defence,M.garrison_held,personality
+        credit_metric: area_covered_by_garrisons_and_kills_from_houses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ga.w_cover:
+        rank: 113
+        name: "Weight of the coverage gain in a garrison's claim value, per mille (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.All.cs:GarrisonContestBotModule; GarrisonAllRules.cs:GarrisonAllRules
+        knob: GarrisonAllWeightCover
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 250
+        feature_schema: S.army_value,S.map_control,E.seen_defence,M.garrison_held,personality
+        credit_metric: area_covered_by_garrisons_and_kills_from_houses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ga.cover_radius_cells:
+        rank: 114
+        name: "Radius in cells of the area a garrisoned house covers (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.All.cs:GarrisonContestBotModule; GarrisonAllRules.cs:GarrisonAllRules
+        knob: GarrisonAllCoverRadiusCells
+        bounds: min=4,max=16,safety_floor=4,unit=cells
+        prior: 9
+        feature_schema: S.army_value,S.map_control,E.seen_defence,M.garrison_held,personality
+        credit_metric: area_covered_by_garrisons_and_kills_from_houses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ga.tech_reach_cells:
+        rank: 115
+        name: "Distance in cells from a tech building at which the tech part of a garrison's value falls to 0 (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.All.cs:GarrisonContestBotModule; GarrisonAllRules.cs:GarrisonAllRules
+        knob: GarrisonAllTechReachCells
+        bounds: min=6,max=40,safety_floor=6,unit=cells
+        prior: 20
+        feature_schema: S.army_value,S.map_control,E.seen_defence,M.garrison_held,personality
+        credit_metric: area_covered_by_garrisons_and_kills_from_houses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ga.max_claims:
+        rank: 116
+        name: "Garrison claims at once while GARRISON-ALL is on (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.All.cs:GarrisonContestBotModule; GarrisonAllRules.cs:GarrisonAllRules
+        knob: GarrisonAllMaxClaims
+        bounds: min=1,max=12,safety_floor=1,unit=claims
+        prior: 6
+        feature_schema: S.army_value,S.map_control,E.seen_defence,M.garrison_held,personality
+        credit_metric: area_covered_by_garrisons_and_kills_from_houses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ga.request_cap:
+        rank: 117
+        name: "Most garrison infantry asked of the unit builder at once while GARRISON-ALL demand is on (GARRISON-ALL slice 3, ablation row gc_demand_01; provisional rank)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.AllDemand.cs:GarrisonContestBotModule; GarrisonAllRules.cs:GarrisonAllRules
+        knob: GarrisonAllRequestCap
+        bounds: min=0,max=8,safety_floor=0,unit=infantry
+        prior: 4
+        feature_schema: S.army_value,S.map_control,E.seen_defence,M.garrison_held,personality
+        credit_metric: area_covered_by_garrisons_and_kills_from_houses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
