@@ -4984,6 +4984,8 @@ Player:
 		TeamLeadOrderSurviveEnabled: true
 		# TEAM-BLOB-01 push bar (USER rule: bots never trickle): a due team push waits at the rally while the arrived squads are below the WAVE-MIN bars; dissolved after 3000 ticks of hold.
 		TeamLeadPushBarEnabled: true
+		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
+		TeamLeadCivilianLast: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5228,6 +5230,8 @@ Player:
 		TeamLeadOrderSurviveEnabled: true
 		# TEAM-BLOB-01 push bar (USER rule: bots never trickle): a due team push waits at the rally while the arrived squads are below the WAVE-MIN bars; dissolved after 3000 ticks of hold.
 		TeamLeadPushBarEnabled: true
+		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
+		TeamLeadCivilianLast: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5468,6 +5472,8 @@ Player:
 		TeamLeadOrderSurviveEnabled: true
 		# TEAM-BLOB-01 push bar (USER rule: bots never trickle): a due team push waits at the rally while the arrived squads are below the WAVE-MIN bars; dissolved after 3000 ticks of hold.
 		TeamLeadPushBarEnabled: true
+		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
+		TeamLeadCivilianLast: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5710,6 +5716,8 @@ Player:
 		TeamLeadOrderSurviveEnabled: true
 		# TEAM-BLOB-01 push bar (USER rule: bots never trickle): a due team push waits at the rally while the arrived squads are below the WAVE-MIN bars; dissolved after 3000 ticks of hold.
 		TeamLeadPushBarEnabled: true
+		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
+		TeamLeadCivilianLast: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5952,6 +5960,8 @@ Player:
 		TeamLeadOrderSurviveEnabled: true
 		# TEAM-BLOB-01 push bar (USER rule: bots never trickle): a due team push waits at the rally while the arrived squads are below the WAVE-MIN bars; dissolved after 3000 ticks of hold.
 		TeamLeadPushBarEnabled: true
+		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
+		TeamLeadCivilianLast: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -6191,6 +6201,8 @@ Player:
 		TeamLeadOrderSurviveEnabled: true
 		# TEAM-BLOB-01 push bar (USER rule: bots never trickle): a due team push waits at the rally while the arrived squads are below the WAVE-MIN bars; dissolved after 3000 ticks of hold.
 		TeamLeadPushBarEnabled: true
+		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
+		TeamLeadCivilianLast: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true

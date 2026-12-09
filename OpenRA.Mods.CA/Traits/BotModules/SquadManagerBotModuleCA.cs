@@ -1727,7 +1727,8 @@ namespace OpenRA.Mods.CA.Traits
 				.Where(fa => fa.IsValid && fa.Visible && !fa.Hidden && fa.Owner != null
 					&& Player.RelationshipWith(fa.Owner) == PlayerRelationship.Enemy
 					&& (targetPlayer == null || fa.Owner == targetPlayer)
-					&& !fa.TargetTypes.IsEmpty && !fa.TargetTypes.Overlaps(Info.IgnoredEnemyTargetTypes))
+					&& !fa.TargetTypes.IsEmpty && !fa.TargetTypes.Overlaps(Info.IgnoredEnemyTargetTypes)
+					&& !TlCivilianSkipped(fa))
 				.ToList();
 
 			var mainTarget = EffectiveMainTarget();
@@ -1999,6 +2000,11 @@ namespace OpenRA.Mods.CA.Traits
 			var mainTarget = EffectiveMainTarget();
 			var units = EnemyCandidates(mainTarget);
 			units = PreferSquadTargets(units, owner, TagsOf);
+
+			// ARMY-BLOB-01 F1a: only inside the first pass of a team pick (a new list; the shared one is never modified).
+			if (tlCivilianSkip)
+				units = units.Where(a => !TlCivilianSkipped(a)).ToList();
+
 			var visible = VisibleOfCandidates(units);
 
 			// CA F2p2 (A5-1): visible enemy buildings first; only the already-observed candidates are re-ordered.
@@ -2059,6 +2065,11 @@ namespace OpenRA.Mods.CA.Traits
 			var units = EnemyUnitsOf(targetPlayer);
 
 			units = FilterHiddenUnderFog(units, FoggedScans, IsNotHiddenUnit);
+
+			// ARMY-BLOB-01 F1a: only inside the first pass of a team pick.
+			if (tlCivilianSkip)
+				units = units.Where(a => !TlCivilianSkipped(a)).ToList();
+
 			units = PreferSquadTargets(units, owner, TagsOf);
 			units.RemoveAll(u => !PassesRiskGate(u.Location, attackerValue));
 			var visible = units.Where(IsNotHiddenUnit).ToList();

@@ -653,7 +653,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var home = AggTeamHomePos();
 			teamLeadAllInPicking = allIn != null && why == TeamLeadCA.PublishWhy.Ready;
-			var picked = TeamLeadPickTarget(home, now, out var target, out var targetId);
+			var picked = TeamLeadPickOrderTarget(home, now, out var target, out var targetId);
 			if (!picked)
 				ArmyLivePublishWhy("no_target", now, blob.Units, blob.Value, barUnits, barValue);
 
@@ -698,7 +698,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!TeamLeadCA.BlobReady(units, value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(minUnits, minValue), minUnits, minValue))
 				return;
 
-			if (!TeamLeadPickTarget(AggTeamHomePos(), now, out var target, out var targetId))
+			if (!TeamLeadPickOrderTarget(AggTeamHomePos(), now, out var target, out var targetId))
 			{
 				target = order.Target;
 				targetId = order.TargetActorId;
@@ -1037,7 +1037,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var a in World.ActorsHavingTrait<Building>())
 			{
-				if (a.IsDead || !a.IsInWorld || a.Owner == null || !TeamLeadFocusEnemy(a.Owner) || a.Info.HasTraitInfo<LineBuildInfo>() || !a.CanBeViewedByPlayer(Player))
+				if (a.IsDead || !a.IsInWorld || a.Owner == null || !TeamLeadFocusEnemy(a.Owner) || a.Info.HasTraitInfo<LineBuildInfo>() || !a.CanBeViewedByPlayer(Player) || TlCivilianSkipped(a))
 					continue;
 
 				Add(a.Owner, a.ActorID, a.CenterPosition);
@@ -1047,7 +1047,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (layer != null)
 				foreach (var fa in layer.FrozenActorsInRegion(World.Map.AllCells))
 				{
-					if (!fa.IsValid || fa.Hidden || !TeamLeadFocusEnemy(fa.Owner) || !fa.Info.HasTraitInfo<BuildingInfo>() || fa.Info.HasTraitInfo<LineBuildInfo>())
+					if (!fa.IsValid || fa.Hidden || !TeamLeadFocusEnemy(fa.Owner) || !fa.Info.HasTraitInfo<BuildingInfo>() || fa.Info.HasTraitInfo<LineBuildInfo>() || TlCivilianSkipped(fa))
 						continue;
 
 					Add(fa.Owner, fa.ID, fa.CenterPosition);

@@ -620,7 +620,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			teamLeadAllInPicking = order.AllIn;
-			var picked = TeamLeadPickTarget(order.Target, now, out var target, out var targetId);
+			var picked = TeamLeadPickOrderTarget(order.Target, now, out var target, out var targetId);
 			teamLeadAllInPicking = false;
 			if (!picked)
 			{
