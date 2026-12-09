@@ -172,9 +172,9 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheSeamNeverLeavesALeaseTheLegacyReleaseWouldHaveKept()
+		public void AnotherOwnersLeaseIsNeverEnded()
 		{
-			// "Never weaker than the legacy Release": another owner's lease is kept by both, in every case the seam can meet.
+			// Row on or off, neither call ever ends another owner's lease (Code Monkey review 21bfc5fb: "never weaker than legacy" was the wrong way to say it).
 			foreach (var exact in new[] { false, true })
 			{
 				var l = new Leases { Exact = exact };
@@ -210,6 +210,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
 			Assert.That(registry, Does.Contain("Limit: a re-claim for the SAME purpose"));
 			Assert.That(registry, Does.Not.Contain("took for a new job"), "the withdrawn claim");
+			Assert.That(registry, Does.Not.Contain("never weaker"), "the second withdrawn wording");
+			Assert.That(registry, Does.Contain("Neither call ever ends another owner's lease"));
 			var seam = Source("mods/CA/Traits/BotModules/BotMissionLease.cs");
 			Assert.That(seam, Does.Contain("It gives NO late-release protection"));
 			Assert.That(seam, Does.Contain("LIMIT (Code Monkey review 83c56eca, finding 1)"));

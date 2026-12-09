@@ -603,7 +603,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CONSOLIDATE-FINISH slice R (row lease_exact_releases): the modules that end a lease through BotMissionLease.EndExact / EndHeld release it by its current token,",
 			"so a late or repeated EndExact cannot drop a lease the same owner holds for ANOTHER purpose (it is kept and counted as a miss). Limit: a re-claim for the SAME purpose",
 			"renews the one lease and keeps its token, so the table cannot tell the old job from the new one and a late release ends it; EndHeld ends whatever the owner holds.",
-			"Both are never weaker than the legacy owner-only Release. Off = the legacy owner-only Release exactly as before. Meant to run with MissionCallers (the squad's other",
+			"Neither call ever ends another owner's lease; for the same purpose and for EndHeld the lease that ends is exactly the one the legacy Release ended (for another purpose",
+			"EndExact keeps a lease the legacy Release ended). Off = the legacy owner-only Release exactly as before. Meant to run with MissionCallers (the squad's other",
 			"release path); it does not depend on LeaseGenerationTokens (the token passed is always the stored one, so the purpose check holds with that row off too).")]
 		public readonly bool ExactReleases = false;
 
