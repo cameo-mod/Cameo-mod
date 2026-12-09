@@ -120,8 +120,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var q = Queue();
 
 			// The advisor's Hold returns null only while the bypass is off (both the building and the defence-demand paths).
-			Assert.That(q, Does.Contain("if (!bypassFrontBackHold)\n\t\t\t\t\t\t\t\treturn (null, null, 0);"));
-			Assert.That(q, Does.Contain("if (!bypassFrontBackHold)\n\t\t\t\t\t\t\t\t\treturn (null, null, 0);"));
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(q, @"if \(!bypassFrontBackHold\)\s*return \(null, null, 0\);").Count, Is.EqualTo(2));
 
 			// TickQueue runs the same call again with the hold bypassed, before the hold check and before any failure is counted.
 			var bypass = q.IndexOf("bypassFrontBackHold = true;", StringComparison.Ordinal);
