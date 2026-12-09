@@ -1291,3 +1291,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.presence_weight_pct:
+        rank: 87
+        name: Share in per cent of an observed enemy sighting (refinery, working harvester) on a field that counts as threat at the field when the crawl scores it (CRAWL-LEARN-01 F6b, ablation row crawl_presence)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlPresence.cs:ExpansionPlannerBotModule; CrawlPresence.cs:CrawlPresence
+        knob: CrawlPresenceWeightPct
+        bounds: min=10,max=400,safety_floor=10,unit=percent
+        prior: 100
+        feature_schema: S.crawl_presence_rows,S.field_value_rank_of_refused_target,E.seen_refinery,E.seen_harvester,E.outcome,personality
+        credit_metric: claimed_field_value_per_minute_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

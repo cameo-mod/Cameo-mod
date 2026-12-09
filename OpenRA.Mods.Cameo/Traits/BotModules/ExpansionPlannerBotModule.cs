@@ -282,6 +282,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"The refinery keeps its place in the queue (the pipeline serves the expansion refinery before the planner's wants); the TF-1 spend allowance and the crawl safety gates still bound the link. Needs crawl_goal_commit. Off = a claimable anchor in reach holds the crawl link back (the pre-row behaviour).")]
 		public readonly bool CrawlForward = false;
 
+		[Desc("CRAWL-LEARN-01 F6b OBSERVED PRESENCE (ablation row crawl_presence; Orchestrator FIX_PLAN_20261209B_01 F6, fog-honest): the enemy economy the bot has OBSERVED on a field (an enemy refinery from a valid frozen snapshot, a harvester seen working within CrawlPresenceFreshTicks) inside the field's claim radius counts as threat at the field's centre, merged with the remembered region threat by the strongest reading.",
+			"The field's Safety, score, the commit judge and the rolling route all read it, so a field the enemy has settled is re-judged at the next plan. A field the bot has not seen is never marked. Off = only the remembered region threat lowers a field (the pre-row behaviour).")]
+		public readonly bool CrawlPresence = false;
+
+		[Desc("CRAWL-LEARN-01 F6b: the threat, in credits, of one observed enemy refinery on a field (its strength as a settled expansion). A prior; the learned weight CrawlPresenceWeightPct scales it. Only read with CrawlPresence on.")]
+		public readonly int CrawlPresenceRefineryValue = 2000;
+
+		[Desc("CRAWL-LEARN-01 F6b: the threat, in credits, of one enemy harvester seen working on a field. Only read with CrawlPresence on.")]
+		public readonly int CrawlPresenceHarvesterValue = 700;
+
+		[Desc("CRAWL-LEARN-01 F6b: a harvester sighting counts for this many ticks after it was seen (a harvester seen long ago has moved on); 0 counts every sighting. A refinery sighting never expires: it comes from a valid frozen snapshot of a standing building.")]
+		public readonly int CrawlPresenceFreshTicks = 1500;
+
+		[Desc("CRAWL-LEARN-01 F6b: the prior of the learned knob crawl.presence_weight_pct (bounds 10..400), the share in per cent of an observed sighting's value that counts as threat. Read through the learned-knob seam; without a provider the prior stands. Only read with CrawlPresence on.")]
+		public readonly int CrawlPresenceWeightPct = 100;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -4557,6 +4573,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 								.Add(resourceMap.FindClosestIndiceFromCPos(this.anchors[a]));
 			}
 
+			CollectCrawlPresence();
+
 			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
 			{
 				var field = resourceMap.GetIndice(i);
@@ -4605,6 +4623,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var threat = threatProviders.MergedThreatAt(center);
 				var guardValue = guards.Where(g => (g.Cell - center).LengthSquared <= Info.GuardRadiusCells * Info.GuardRadiusCells)
 					.Sum(g => g.Value);
+
+				// crawl_presence (F6b): the enemy economy the bot has OBSERVED on the field joins the remembered region threat (the strongest reading); row off or nothing observed: the threat as it was.
+				threat = CrawlFieldThreat(i, center, threat, guardValue);
 				var cost = refinery.Cost + hops * link.Cost;
 				var score = Score(value, threat, guardValue, cost, incomePerTick, hops, link.BuildTicks, refinery.BuildTicks,
 					Info.TauTicks, out var payback);
