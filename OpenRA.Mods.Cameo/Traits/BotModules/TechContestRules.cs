@@ -12,9 +12,9 @@
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	/// <summary>
-	/// TECH-CONTEST-01 (design DESIGN_01, S1): the pure decisions for capturing every tech building, denying enemy
-	/// engineers by camping, and recapturing or destroying enemy-held sites. World-free and fog-honest: every input is
-	/// something a human player also sees, never enemy internal state. Learned values arrive as parameters in permille,
+	/// TECH-CONTEST-01 (design DESIGN_02, S1 and S4a): the pure decisions for capturing every tech building, denying
+	/// enemy engineers by camping, and recapturing or destroying enemy-held sites. World-free and fog-honest: every input
+	/// is something a human player also sees, never enemy internal state. Learned values arrive as parameters in permille,
 	/// so the learner stays in LearnAllBotModule (S6), not here.
 	/// </summary>
 	public static class TechContestRules
@@ -71,17 +71,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool IsEnemyEngineerTarget(bool visible, bool hasCaptureTrait, bool enemyOwned) =>
 			visible && hasCaptureTrait && enemyOwned;
 
-		/// <summary>Enemy-held sites: recapture with an engineer when the route is reachable. Otherwise wait for a route
-		/// until the refusal count reaches the learned threshold, then attack to destroy. Other states get no action.</summary>
-		public static EnemyHeldAction DecideEnemyHeld(TechSiteState state, bool reachable, int refusals, int destroyAfterRefusals)
+		/// <summary>Enemy-held sites, capture first (the Leader's reading of the USER 12-09 rule): capture with an engineer
+		/// whenever the site is not blocked. Destroy only when capture is blocked (a garrison or enemy campers deny it now)
+		/// or has failed the learned number of times, with the threshold clamped to at least one attempt. A route refusal
+		/// alone waits and never destroys. A destroyed site becomes a free build site for normal placement, not a capture,
+		/// so this decision is never asked about a destroyed site. Other states get no action.</summary>
+		public static EnemyHeldAction DecideEnemyHeld(TechSiteState state, bool reachable, bool captureBlocked, int failedCaptures, int destroyAfterFailures)
 		{
 			if (state != TechSiteState.EnemyHeld)
 				return EnemyHeldAction.None;
 
-			if (reachable)
-				return EnemyHeldAction.RecaptureWithEngineer;
+			var threshold = destroyAfterFailures < 1 ? 1 : destroyAfterFailures;
+			if (captureBlocked || failedCaptures >= threshold)
+				return EnemyHeldAction.AttackToDestroy;
 
-			return refusals >= destroyAfterRefusals ? EnemyHeldAction.AttackToDestroy : EnemyHeldAction.WaitForRoute;
+			return reachable ? EnemyHeldAction.RecaptureWithEngineer : EnemyHeldAction.WaitForRoute;
 		}
 	}
 }

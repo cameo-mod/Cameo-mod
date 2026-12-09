@@ -13,7 +13,7 @@ using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// TECH-CONTEST-01 S1 (DESIGN_01): every branch of the pure decisions, world-free.
+	// TECH-CONTEST-01 S1 and S4a (DESIGN_02): every branch of the pure decisions, world-free.
 	[TestFixture]
 	public sealed class TechContest01Test
 	{
@@ -90,13 +90,43 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void EnemyHeldSitesRecaptureWhenReachableElseWaitThenDestroy()
+		public void EnemyHeldSitesCaptureFirstWhenReachableAndNotBlocked()
 		{
 			var held = TechContestRules.TechSiteState.EnemyHeld;
-			Assert.That(TechContestRules.DecideEnemyHeld(held, true, 0, 3), Is.EqualTo(TechContestRules.EnemyHeldAction.RecaptureWithEngineer));
-			Assert.That(TechContestRules.DecideEnemyHeld(held, false, 1, 3), Is.EqualTo(TechContestRules.EnemyHeldAction.WaitForRoute));
-			Assert.That(TechContestRules.DecideEnemyHeld(held, false, 3, 3), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "threshold reached");
-			Assert.That(TechContestRules.DecideEnemyHeld(held, false, 0, 0), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "threshold 0 attacks at once");
+			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 0, 1), Is.EqualTo(TechContestRules.EnemyHeldAction.RecaptureWithEngineer));
+			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 0, 3), Is.EqualTo(TechContestRules.EnemyHeldAction.RecaptureWithEngineer), "capture is tried before any destroy");
+		}
+
+		[Test]
+		public void ARouteRefusalWaitsAndNeverDestroysOnItsOwn()
+		{
+			var held = TechContestRules.TechSiteState.EnemyHeld;
+			Assert.That(TechContestRules.DecideEnemyHeld(held, false, false, 0, 1), Is.EqualTo(TechContestRules.EnemyHeldAction.WaitForRoute));
+			Assert.That(TechContestRules.DecideEnemyHeld(held, false, false, 5, 6), Is.EqualTo(TechContestRules.EnemyHeldAction.WaitForRoute), "fewer failures than the threshold");
+		}
+
+		[Test]
+		public void ABlockedCaptureDestroysAtOnce()
+		{
+			var held = TechContestRules.TechSiteState.EnemyHeld;
+			Assert.That(TechContestRules.DecideEnemyHeld(held, true, true, 0, 3), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "garrisoned or denied: capture is blocked");
+			Assert.That(TechContestRules.DecideEnemyHeld(held, false, true, 0, 3), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "blocked even when unreachable");
+		}
+
+		[Test]
+		public void FailedCapturesReachTheLearnedThresholdThenDestroy()
+		{
+			var held = TechContestRules.TechSiteState.EnemyHeld;
+			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 1, 2), Is.EqualTo(TechContestRules.EnemyHeldAction.RecaptureWithEngineer), "one failure, below threshold 2");
+			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 2, 2), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "threshold reached");
+		}
+
+		[Test]
+		public void ThresholdBelowOneStillTriesCaptureOnce()
+		{
+			var held = TechContestRules.TechSiteState.EnemyHeld;
+			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 0, 0), Is.EqualTo(TechContestRules.EnemyHeldAction.RecaptureWithEngineer), "threshold clamps to one attempt");
+			Assert.That(TechContestRules.DecideEnemyHeld(held, true, false, 1, 0), Is.EqualTo(TechContestRules.EnemyHeldAction.AttackToDestroy), "one failure after the clamp");
 		}
 
 		[Test]
@@ -110,7 +140,7 @@ namespace OpenRA.Mods.Cameo.Test
 			};
 
 			foreach (var state in states)
-				Assert.That(TechContestRules.DecideEnemyHeld(state, false, 9, 0), Is.EqualTo(TechContestRules.EnemyHeldAction.None), state.ToString());
+				Assert.That(TechContestRules.DecideEnemyHeld(state, false, true, 9, 0), Is.EqualTo(TechContestRules.EnemyHeldAction.None), state.ToString());
 		}
 	}
 }
