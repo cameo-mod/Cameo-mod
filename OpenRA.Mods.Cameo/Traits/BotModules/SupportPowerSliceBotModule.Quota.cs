@@ -74,6 +74,80 @@ namespace OpenRA.Mods.Cameo.Traits
 					into.Add(scrutinized);
 			}
 
+			// SP-QUOTA-FIX-01 (ChatGPT S6 P1): the same two queries in parts of one partition bin each, so a dense query is many units, not one.
+			// Actors: the ActorMap bins the circle's box covers (one bin per part; the part box is the query box cut to that bin's coordinate range, so the
+			// parts are disjoint and their union is the box), then the engine's circle test. Frozen actors: the region cut at FrozenActorLayer bin edges
+			// (each part lies in one bin); a frozen building across two parts comes back twice and the run counts it once.
+			public int QueryChunks(WPos pos, int index, bool frozen)
+			{
+				var m = module;
+				var r = decision.Considerations[index].CheckRadius.Length;
+				if (!frozen)
+				{
+					return (ActorBinOf(pos.X + r, m.actorBin, m.actorCols) - ActorBinOf(pos.X - r, m.actorBin, m.actorCols) + 1)
+						* (ActorBinOf(pos.Y + r, m.actorBin, m.actorRows) - ActorBinOf(pos.Y - r, m.actorBin, m.actorRows) + 1);
+				}
+
+				FrozenRegion(pos, r, out var x0, out var x1, out var y0, out var y1);
+				return AlignedParts(x0, x1, m.frozenBin) * AlignedParts(y0, y1, m.frozenBin);
+			}
+
+			public void QueryChunk(WPos pos, int index, bool frozen, int chunk, List<object> into)
+			{
+				var m = module;
+				var world = m.world;
+				var radiusToUse = new WDist(decision.Considerations[index].CheckRadius.Length);
+				var r = radiusToUse.Length;
+				if (!frozen)
+				{
+					var c0 = ActorBinOf(pos.X - r, m.actorBin, m.actorCols);
+					var r0 = ActorBinOf(pos.Y - r, m.actorBin, m.actorRows);
+					var nc = ActorBinOf(pos.X + r, m.actorBin, m.actorCols) - c0 + 1;
+					var (xLo, xHi) = ActorBinSpan(c0 + chunk % nc, m.actorBin, m.actorCols);
+					var (yLo, yHi) = ActorBinSpan(r0 + chunk / nc, m.actorBin, m.actorRows);
+					var tl = new WPos(Math.Max(pos.X - r, xLo), Math.Max(pos.Y - r, yLo), 0);
+					var br = new WPos(Math.Min(pos.X + r, xHi), Math.Min(pos.Y + r, yHi), 0);
+					foreach (var scrutinized in world.ActorMap.ActorsInBox(tl, br))
+						if ((scrutinized.CenterPosition - pos).HorizontalLengthSquared <= radiusToUse.LengthSquared)
+							into.Add(scrutinized);
+
+					return;
+				}
+
+				FrozenRegion(pos, r, out var x0, out var x1, out var y0, out var y1);
+				var nx = AlignedParts(x0, x1, m.frozenBin);
+				var (sx, ex) = AlignedPart(x0, x1, m.frozenBin, chunk % nx);
+				var (sy, ey) = AlignedPart(y0, y1, m.frozenBin, chunk / nx);
+				foreach (var scrutinized in module.player.FrozenActorLayer.FrozenActorsInRegion(new CellRegion(world.Map.Grid.Type, new CPos(sx, sy), new CPos(ex, ey))))
+					into.Add(scrutinized);
+			}
+
+			// SP-QUOTA-FIX-01: the candidates in parts of one ActorMap bin each (the whole map, bin by bin), instead of a copy of the whole actor index in one tick.
+			public int CollectChunks => module.actorCols * module.actorRows;
+
+			public void CollectChunk(int chunk, List<Actor> into)
+			{
+				var m = module;
+				var (xLo, xHi) = ActorBinSpan(chunk % m.actorCols, m.actorBin, m.actorCols);
+				var (yLo, yHi) = ActorBinSpan(chunk / m.actorCols, m.actorBin, m.actorRows);
+				foreach (var a in m.world.ActorMap.ActorsInBox(new WPos(xLo, yLo, 0), new WPos(xHi, yHi, 0)))
+					into.Add(a);
+			}
+
+			// The engine's region of a frozen query (pos +- r, in cells, right and bottom exclusive as FrozenActorsInRegion reads it), cut to the cells the
+			// partition stores (0 .. bins x bin size): a part outside that range finds nothing in the engine either.
+			void FrozenRegion(WPos pos, int r, out int x0, out int x1, out int y0, out int y1)
+			{
+				var m = module;
+				var delta = new WVec(r, r, 0);
+				var tl = m.world.Map.CellContaining(pos - delta);
+				var br = m.world.Map.CellContaining(pos + delta);
+				x0 = Math.Max(0, tl.X);
+				y0 = Math.Max(0, tl.Y);
+				x1 = Math.Min(br.X, m.frozenCols * m.frozenBin);
+				y1 = Math.Min(br.Y, m.frozenRows * m.frozenBin);
+			}
+
 			// The engine's term for one actor or frozen actor. An item found in an earlier tick that has left the world since then scores nothing.
 			public int Score(object item, int index, bool frozen, bool resumed)
 			{
@@ -116,8 +190,45 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		bool QuotaOn => Info.WorkQuota && !ablateQuota.Off(player, AblationIds.SupportPowerQuota);
 
+		// SP-QUOTA-FIX-01: the partition bins the parts follow, read once from the world (ActorMap.cs:202-203) and the player (FrozenActorLayer.cs:267).
+		int actorBin, actorCols, actorRows, frozenBin, frozenCols, frozenRows;
+		bool binsKnown;
+
+		void KnowBins()
+		{
+			if (binsKnown)
+				return;
+
+			binsKnown = true;
+			var size = world.Map.MapSize;
+			actorBin = Math.Max(1, world.WorldActor.Info.TraitInfoOrDefault<ActorMapInfo>()?.BinSize ?? 10);
+			actorCols = size.Width / actorBin + 1;
+			actorRows = size.Height / actorBin + 1;
+			frozenBin = Math.Max(1, player.PlayerActor.Info.TraitInfoOrDefault<FrozenActorLayerInfo>()?.BinSize ?? 10);
+			frozenCols = Exts.IntegerDivisionRoundingAwayFromZero(size.Width, frozenBin);
+			frozenRows = Exts.IntegerDivisionRoundingAwayFromZero(size.Height, frozenBin);
+		}
+
+		/// <summary>SP-QUOTA-FIX-01: the ActorMap bin of a world coordinate, as ActorMap.WorldCoordToBinIndex and its clamp compute it.</summary>
+		public static int ActorBinOf(int worldCoord, int binSize, int count) => Math.Clamp(worldCoord / 1024 / binSize, 0, count - 1);
+
+		/// <summary>
+		/// SP-QUOTA-FIX-01: the world coordinates whose actors ActorMap keeps in `bin` (inclusive). The edge bins are open to the outside, because ActorMap
+		/// clamps every position beyond the map into them.
+		/// </summary>
+		public static (int Lo, int Hi) ActorBinSpan(int bin, int binSize, int count) =>
+			(bin <= 0 ? int.MinValue / 2 : bin * binSize * 1024, bin >= count - 1 ? int.MaxValue / 2 : (bin + 1) * binSize * 1024 - 1);
+
+		/// <summary>SP-QUOTA-FIX-01: the parts the cell range [from, to) splits into at multiples of `bin` (0 when the range is empty).</summary>
+		public static int AlignedParts(int from, int to, int bin) => to <= from ? 0 : (to - 1) / bin - from / bin + 1;
+
+		/// <summary>SP-QUOTA-FIX-01: part `i` of the cell range [from, to) split at multiples of `bin` (from >= 0).</summary>
+		public static (int Start, int End) AlignedPart(int from, int to, int bin, int i) =>
+			(i == 0 ? from : (from / bin + i) * bin, Math.Min((from / bin + i + 1) * bin, to));
+
 		void QuotaTick(IBot bot, int now)
 		{
+			KnowBins();
 			work = Math.Max(1, Info.WorkPerTick);
 
 			// Each tick the next power goes first.
@@ -125,9 +236,6 @@ namespace OpenRA.Mods.Cameo.Traits
 			quotaOrder.AddRange(supportPowerManager.Powers.Values);
 			var count = quotaOrder.Count;
 			var first = count == 0 ? 0 : (int)((uint)quotaTurn++ % (uint)count);
-
-			// The actor snapshot of this tick, shared by every scan that begins in it (a scan only reads it).
-			List<Actor> snapshot = null;
 
 			for (var i = 0; i < count; i++)
 			{
@@ -153,9 +261,8 @@ namespace OpenRA.Mods.Cameo.Traits
 						continue;
 					}
 
-					// Copying the trait index is one pass of references, once per tick at most; the legality check of each actor is the metered work.
-					snapshot ??= new List<Actor>(world.ActorsHavingTrait<IOccupySpace>());
-					scan = new QuotaScan(new SupportPowerQuotaRun<Actor, WPos, object>(snapshot, now), new QuotaWorld(this, sp, decision));
+					// SP-QUOTA-FIX-01 (ChatGPT S6 P1): no copy of the whole actor index; the run takes the candidates bin by bin on the budget (CollectChunk).
+					scan = new QuotaScan(new SupportPowerQuotaRun<Actor, WPos, object>(now), new QuotaWorld(this, sp, decision));
 					quotaRuns[sp] = scan;
 				}
 
