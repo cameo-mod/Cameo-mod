@@ -111,6 +111,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Nodes expanded over all Step calls.</summary>
 		public int Expansions { get; private set; }
 
+		/// <summary>Terrain tests made over all Step calls (each cell is tested once).</summary>
+		public int TerrainTests { get; private set; }
+
+		/// <summary>Terrain tests made by the last Step call: the work that dominates a call, since a test reads a whole building footprint of the map.</summary>
+		public int LastCallTests { get; private set; }
+
+		/// <summary>Nodes expanded by the last Step call.</summary>
+		public int LastCallExpansions { get; private set; }
+
 		public CrawlRouteVerdict Verdict => verdict;
 
 		/// <summary>The most a cell can be from the lattice node it is snapped to (the diagonal of a stride cell, rounded up). Pure, for the tests.</summary>
@@ -138,14 +147,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return list.ToArray();
 		}
 
-		/// <summary>Expands at most <paramref name="maxExpansions"/> nodes. Searching = call again; Found and Unreachable are final.</summary>
-		public CrawlRouteVerdict Step(int maxExpansions)
+		/// <summary>
+		/// Expands at most <paramref name="maxExpansions"/> nodes and stops once <paramref name="maxTerrainTests"/> cells have been tested for the terrain (the check is made between two expansions, so a call may overrun it by the
+		/// neighbours of one node), at least one node per call. Searching = call again; Found and Unreachable are final. The budget bounds the cost of a call, never the path: slicing a search any way gives the same path.
+		/// </summary>
+		public CrawlRouteVerdict Step(int maxExpansions, int maxTerrainTests = int.MaxValue)
+		{
+			var expansionsBefore = Expansions;
+			var testsBefore = TerrainTests;
+			var result = Advance(maxExpansions, maxTerrainTests, testsBefore);
+			LastCallExpansions = Expansions - expansionsBefore;
+			LastCallTests = TerrainTests - testsBefore;
+			return result;
+		}
+
+		CrawlRouteVerdict Advance(int maxExpansions, int maxTerrainTests, int testsBefore)
 		{
 			if (verdict != CrawlRouteVerdict.Searching)
 				return verdict;
 
 			var done = 0;
-			while (open.Count > 0 && done < Math.Max(1, maxExpansions))
+			while (open.Count > 0 && done < Math.Max(1, maxExpansions) && (done == 0 || TerrainTests - testsBefore < maxTerrainTests))
 			{
 				open.TryDequeue(out var key, out _);
 				var node = nodes[key];
@@ -205,6 +227,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (buildableCache.TryGetValue(key, out var known))
 				return known;
 
+			TerrainTests++;
 			return buildableCache[key] = buildable(cell);
 		}
 
@@ -246,6 +269,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>The nodes the fine search expands per call (about fifty neighbours each, so fewer nodes keep a call at the same cost).</summary>
 		public const int FineExpansionsPerCall = 500;
+
+		/// <summary>
+		/// The terrain tests one call may make before it stops (checked between nodes). A test reads every tile of a building footprint of the map, about a microsecond, so this bounds the cost of a call to under a
+		/// millisecond of terrain work however many new cells a node opens; the node budgets above bound the neighbour work.
+		/// </summary>
+		public const int TerrainTestsPerCall = 600;
 
 		/// <summary>The lattice spacing in cells of the first search.</summary>
 		public const int Stride = 2;

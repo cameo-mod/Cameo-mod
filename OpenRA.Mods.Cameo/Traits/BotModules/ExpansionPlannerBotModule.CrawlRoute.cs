@@ -100,6 +100,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlRouteBuilding = bi;
 		}
 
+		// One bounded slice of the search: at most the node budget of the lattice and the terrain-test budget. The DEV build times the call (a call of 5 ms or more is the PERF RULE gate after tick 10) and writes one
+		// CRAWL-ROUTE-01 debug line per call; a release build has no timer and no line.
+		CrawlRouteVerdict StepCrawlRoute(int goalIndex)
+		{
+#if CAMEO_DEV_LOGGING
+			var begin = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+			var verdict = crawlRouteSearch.Step(CrawlRoute.Budget(crawlRouteStride), CrawlRoute.TerrainTestsPerCall);
+#if CAMEO_DEV_LOGGING
+			var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - begin) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+			crawlRouteMaxCallMs = Math.Max(crawlRouteMaxCallMs, ms);
+			Log.Write("debug", $"CRAWL-ROUTE-01 player={player.ClientIndex} tick={world.WorldTick} field={goalIndex} stride={crawlRouteStride} verdict={verdict} " +
+				$"ms={ms.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} max_ms={crawlRouteMaxCallMs.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} " +
+				$"expansions={crawlRouteSearch.LastCallExpansions} tests={crawlRouteSearch.LastCallTests} total_expansions={crawlRouteSearch.Expansions} total_tests={crawlRouteSearch.TerrainTests} " +
+				$"over_5ms={(ms >= 5.0 && world.WorldTick > 10)}");
+#endif
+			return verdict;
+		}
+
+#if CAMEO_DEV_LOGGING
+		double crawlRouteMaxCallMs;
+#endif
+
 		/// <summary>
 		/// The route aim of the committed goal for the cells the bot owns now. Runs the bounded search a slice at a time (state kept between plans), then reads the next waypoint of the path; a frontier that has left the
 		/// route restarts the search once from the cells it owns now.
@@ -119,7 +142,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			for (var attempt = 0; attempt < 2; attempt++)
 			{
-				var verdict = crawlRouteSearch.Step(CrawlRoute.Budget(crawlRouteStride));
+				var verdict = StepCrawlRoute(goal.Index);
 				if (verdict == CrawlRouteVerdict.Searching)
 				{
 					RecordCrawlRoute("searching", goal.Index, null);

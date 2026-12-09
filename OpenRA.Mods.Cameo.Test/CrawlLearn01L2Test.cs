@@ -47,8 +47,26 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		// A map of Size x Size cells, buildable everywhere but outside it and inside the wall rectangles (inclusive corners): a cliff, a river, anything the link cannot stand on.
-		static Func<CPos, bool> Terrain(params (int X0, int Y0, int X1, int Y1)[] walls) =>
-			c => c.X >= 0 && c.Y >= 0 && c.X < Size && c.Y < Size && !walls.Any(w => c.X >= w.X0 && c.X <= w.X1 && c.Y >= w.Y0 && c.Y <= w.Y1);
+		static Func<CPos, bool> Terrain(params (int X0, int Y0, int X1, int Y1)[] walls) => TerrainOf(Size, walls);
+
+		static Func<CPos, bool> TerrainOf(int size, params (int X0, int Y0, int X1, int Y1)[] walls) =>
+			c => c.X >= 0 && c.Y >= 0 && c.X < size && c.Y < size && !walls.Any(w => c.X >= w.X0 && c.X <= w.X1 && c.Y >= w.Y0 && c.Y <= w.Y1);
+
+		// The same map read through a 3x3 building footprint, every tile looked up in a table and tested against a set of accepted terrain types: the shape (not the speed) of the engine's static placement test, for the timing.
+		static Func<CPos, bool> FootprintTerrain(Func<CPos, bool> basis)
+		{
+			var accepted = new HashSet<string> { "Clear", "Rock", "Road" };
+			var names = new[] { "Clear", "Rock", "Road", "Clear" };
+			return cell =>
+			{
+				var ok = true;
+				for (var dy = 0; dy < 3; dy++)
+					for (var dx = 0; dx < 3; dx++)
+						ok &= accepted.Contains(names[(cell.X + dx + cell.Y + dy) & 3]);
+
+				return ok && basis(cell);
+			};
+		}
 
 		static CrawlRouteSearch Search(int stride, CPos start, CPos goal, int goalRadius, Func<CPos, bool> terrain, Func<CPos, bool> inGoal = null) =>
 			new(stride, Step, Reach, goal, goalRadius, new[] { start }, terrain, inGoal);
@@ -223,6 +241,125 @@ namespace OpenRA.Mods.Cameo.Test
 			var fine = CrawlRouteSearch.Offsets(CrawlRoute.FineStride, Step).Length * CrawlRoute.Budget(CrawlRoute.FineStride);
 			Assert.That(coarse, Is.LessThanOrEqualTo(30000));
 			Assert.That(fine, Is.LessThanOrEqualTo(30000));
+			Assert.That(CrawlRoute.TerrainTestsPerCall, Is.EqualTo(600));
+		}
+
+		[Test]
+		public void NoCallExceedsItsNodeBudgetOrItsTerrainTestBudgetByMoreThanOneNode()
+		{
+			// The worst case for the work of a call: a 256 x 256 map with a wall across it, so the search explores every cell on this side and ends Unreachable. Counted on the delegate itself, not by the clock, so the
+			// bound holds on any machine.
+			var calls = 0;
+			var open = TerrainOf(256, (100, 0, 110, 255));
+			foreach (var stride in new[] { CrawlRoute.Stride, CrawlRoute.FineStride })
+			{
+				var tests = 0;
+				var search = Search(stride, new CPos(10, 128), new CPos(200, 128), Reach, c =>
+				{
+					tests++;
+					return open(c);
+				});
+
+				var overrun = CrawlRouteSearch.Offsets(stride, Step).Length;
+				var verdict = CrawlRouteVerdict.Searching;
+				var steps = 0;
+				while (verdict == CrawlRouteVerdict.Searching && steps < 100000)
+				{
+					var before = tests;
+					verdict = search.Step(CrawlRoute.Budget(stride), CrawlRoute.TerrainTestsPerCall);
+					steps++;
+					Assert.That(tests - before, Is.EqualTo(search.LastCallTests), "the search counts every test it makes");
+					Assert.That(search.LastCallTests, Is.LessThanOrEqualTo(CrawlRoute.TerrainTestsPerCall + overrun), "stride " + stride + ": at most the budget plus the neighbours of the last node");
+					Assert.That(search.LastCallExpansions, Is.LessThanOrEqualTo(CrawlRoute.Budget(stride)));
+					calls++;
+				}
+
+				Assert.That(verdict, Is.EqualTo(CrawlRouteVerdict.Unreachable), "the wall is wider than the step on both lattices");
+				Assert.That(search.TerrainTests, Is.EqualTo(tests), "every cell is tested once");
+				Assert.That(steps, Is.GreaterThan(5), "a whole-map search is spread over many calls, never one");
+			}
+
+			Assert.That(calls, Is.GreaterThan(20));
+		}
+
+		[Test]
+		public void ASlicedSearchByTheTestBudgetGivesTheSamePathAsAnUnboundedOne()
+		{
+			var terrain = Terrain((28, 0, 35, 45));
+			var sliced = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			var whole = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			var verdict = CrawlRouteVerdict.Searching;
+			var calls = 0;
+			while (verdict == CrawlRouteVerdict.Searching && calls < 100000)
+			{
+				verdict = sliced.Step(2000, 7);
+				calls++;
+			}
+
+			Assert.That(verdict, Is.EqualTo(CrawlRouteVerdict.Found));
+			Assert.That(calls, Is.GreaterThan(10));
+			Assert.That(Run(whole, 100000, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+			Assert.That(sliced.Path.SequenceEqual(whole.Path), Is.True);
+
+			// A call always expands at least one node, whatever the budget: the search cannot stall on a zero budget.
+			var stuck = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			stuck.Step(0, 0);
+			Assert.That(stuck.LastCallExpansions, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void TheCostOfOneCallOnAWholeMapSearchIsMeasuredAndUnderTheFiveMillisecondRule()
+		{
+			// PERF RULE (user, 2026-11-30): after tick 10 no call of 5 ms or more. The worst case is the whole-map search that ends Unreachable (every cell tested, every neighbour looked up), on both lattices, with a terrain
+			// test that reads a 3x3 footprint through a table like the engine's. The figure is the best of three repeats of the slowest call, so a garbage collection or a busy machine does not decide it. The real number
+			// in the game comes from the DEV log line CRAWL-ROUTE-01 (ms=, max_ms=), which times the same call around the real terrain test.
+			var open = TerrainOf(256, (100, 0, 110, 255));
+			var terrain = FootprintTerrain(open);
+
+			double Slowest(int stride, out int callCount, out double meanMs)
+			{
+				var search = Search(stride, new CPos(10, 128), new CPos(200, 128), Reach, terrain);
+				var worst = 0.0;
+				var total = 0.0;
+				callCount = 0;
+				var verdict = CrawlRouteVerdict.Searching;
+				while (verdict == CrawlRouteVerdict.Searching && callCount < 100000)
+				{
+					var begin = System.Diagnostics.Stopwatch.GetTimestamp();
+					verdict = search.Step(CrawlRoute.Budget(stride), CrawlRoute.TerrainTestsPerCall);
+					var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - begin) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+					worst = Math.Max(worst, ms);
+					total += ms;
+					callCount++;
+				}
+
+				meanMs = callCount == 0 ? 0 : total / callCount;
+				Assert.That(verdict, Is.EqualTo(CrawlRouteVerdict.Unreachable));
+				return worst;
+			}
+
+			Slowest(CrawlRoute.Stride, out _, out _); // warm-up: JIT and tiering
+			Slowest(CrawlRoute.FineStride, out _, out _);
+
+			foreach (var stride in new[] { CrawlRoute.Stride, CrawlRoute.FineStride })
+			{
+				var best = double.MaxValue;
+				var calls = 0;
+				var mean = 0.0;
+				for (var repeat = 0; repeat < 3; repeat++)
+				{
+					var worst = Slowest(stride, out var count, out var meanMs);
+					if (worst < best)
+					{
+						best = worst;
+						calls = count;
+						mean = meanMs;
+					}
+				}
+
+				TestContext.Progress.WriteLine($"CRAWL-ROUTE-01 timing (256x256 whole-map search, 3x3 footprint test): stride {stride}: {calls} calls, slowest call {best:F3} ms, mean {mean:F3} ms (best of 3)");
+				Assert.That(best, Is.LessThan(5.0), "stride " + stride + ": the slowest call of a whole-map search is under the 5 ms rule");
+			}
 		}
 
 		// ---- 3. Edges, sources and the goal region ----
@@ -476,7 +613,12 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var aim = Section(Route(), "CrawlRouteResult CrawlRouteAim(", "/// <summary>\n\t\t/// The crawl_route step");
 			Assert.That(aim, Does.Contain("crawlRouteStride = CrawlRoute.Stride;\n\t\t\t\tStartCrawlRoute(goal, buildingTiles, bi);"), "a new goal starts coarse");
-			Assert.That(aim, Does.Contain("crawlRouteSearch.Step(CrawlRoute.Budget(crawlRouteStride))"), "every call is bounded by the budget of its lattice");
+			Assert.That(aim, Does.Contain("var verdict = StepCrawlRoute(goal.Index);"), "every call is one bounded slice");
+			var slice = Section(Route(), "CrawlRouteVerdict StepCrawlRoute(int goalIndex)", "double crawlRouteMaxCallMs;");
+			Assert.That(slice, Does.Contain("crawlRouteSearch.Step(CrawlRoute.Budget(crawlRouteStride), CrawlRoute.TerrainTestsPerCall)"), "bounded by the node budget of its lattice and the terrain-test budget");
+			Assert.That(slice, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tvar begin = System.Diagnostics.Stopwatch.GetTimestamp();\n#endif"), "the timer exists in the DEV build only");
+			Assert.That(slice, Does.Contain("Log.Write(\"debug\", $\"CRAWL-ROUTE-01 player="), "one debug line per call, with the milliseconds");
+			Assert.That(slice, Does.Contain("over_5ms={(ms >= 5.0 && world.WorldTick > 10)}"), "ticks 0-10 are excluded from the gate");
 			Assert.That(aim, Does.Contain("if (crawlRouteStride > CrawlRoute.FineStride)\n\t\t\t\t\t{\n\t\t\t\t\t\tcrawlRouteStride = CrawlRoute.FineStride;\n\t\t\t\t\t\tStartCrawlRoute(goal, buildingTiles, bi);"));
 			Assert.That(aim, Does.Contain("RecordCrawlRoute(\"no_path\", goal.Index, null);\n\t\t\t\t\treturn CrawlRouteResult.NoPath;"), "no path only after the fine search");
 			Assert.That(aim, Does.Contain("CrawlRoute.CoverCells(crawlRouteStride, Info.LinkStepCells, Info.ReachCells)"));
