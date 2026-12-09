@@ -384,51 +384,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>
-		/// The next waypoint of the route for the cells the bot owns now. A path cell is ATTACHED when an own cell is within <paramref name="reachCells"/> of it (a link can be placed there); the waypoint is the farthest
-		/// attached cell while nothing is built within <paramref name="coverCells"/> of it, else the cell after it. No attached cell = Stale. All attached and the last one built = GoalReached. EXACT: no own cell is ever
-		/// dropped (an earlier version thinned a big base evenly and could drop the one cell that attaches a path cell, so the waypoint was misplaced or the route went Stale). The own cells within the reach of the route's
-		/// bounding box go into a set once, and every path cell then looks at the cells around it: the cost is one pass over the own cells plus at most path length x (2 x reach + 1)^2 lookups, however large the base.
+		/// The next waypoint of the route for the cells the bot owns now, the whole scan in one call and without a budget (see <see cref="CrawlRouteAimScan"/> for the rule and its bounds). For the tests and as the plain
+		/// reference of the resumable scan the planner runs.
 		/// </summary>
 		public static CrawlRouteAimKind Aim(IReadOnlyList<CPos> path, IReadOnlyList<CPos> ownCells, int reachCells, int coverCells, out CPos aim)
 		{
-			aim = default;
-			if (path == null || path.Count == 0)
-				return CrawlRouteAimKind.GoalReached;
-
-			var radius = Math.Max(Math.Max(0, reachCells), Math.Max(0, coverCells));
-			var near = NearRoute(path, ownCells, radius);
-			var reachSq = (long)reachCells * reachCells;
-			var coverSq = (long)coverCells * coverCells;
-			var attached = -1;
-			var attachedBuilt = false;
-			for (var i = 0; i < path.Count; i++)
-			{
-				if (Attaches(near, path[i], radius, reachSq, coverSq, out var inCover))
-				{
-					attached = i;
-					attachedBuilt = inCover;
-				}
-			}
-
-			if (attached < 0)
-				return CrawlRouteAimKind.Stale;
-
-			var built = attachedBuilt;
-			if (!built)
-			{
-				aim = path[attached];
-				return CrawlRouteAimKind.Aim;
-			}
-
-			if (attached + 1 >= path.Count)
-				return CrawlRouteAimKind.GoalReached;
-
-			aim = path[attached + 1];
-			return CrawlRouteAimKind.Aim;
+			var scan = new CrawlRouteAimScan(path, ownCells, reachCells, coverCells);
+			scan.Step(int.MaxValue, out var kind, out aim);
+			return kind;
 		}
 
 		// The own cells that can be within the radius of a path cell (inside the path's bounding box grown by the radius), as a set of packed (x, y) keys. Never thinned: every one of them can be the cell that attaches a path cell.
-		static HashSet<long> NearRoute(IReadOnlyList<CPos> path, IReadOnlyList<CPos> ownCells, int radius)
+		internal static HashSet<long> NearRoute(IReadOnlyList<CPos> path, IReadOnlyList<CPos> ownCells, int radius)
 		{
 			var near = new HashSet<long>();
 			if (ownCells == null || ownCells.Count == 0)
@@ -450,9 +417,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return near;
 		}
 
-		// Whether an own cell is within the reach of the path cell (attached), and whether one is within the cover distance (built). Exact: the cells around the path cell are looked up in the set, nearest to farthest does not
-		// matter because only the two thresholds are asked; the scan ends as soon as both are known.
-		static bool Attaches(HashSet<long> near, CPos cell, int radius, long reachSq, long coverSq, out bool inCover)
+		// Whether an own cell is within the reach of the path cell (attached), and whether one is within the cover distance (built). Exact: the cells around the path cell are looked up in the set (each lookup is counted in
+		// lookups), only the two thresholds are asked, and the scan ends as soon as both are known.
+		internal static bool Attaches(HashSet<long> near, CPos cell, int radius, long reachSq, long coverSq, ref int lookups, out bool inCover)
 		{
 			var inReach = false;
 			inCover = false;
@@ -466,6 +433,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (d > reachSq && d > coverSq)
 						continue;
 
+					lookups++;
 					if (!near.Contains(Key(cell.X + dx, cell.Y + dy)))
 						continue;
 
@@ -482,6 +450,120 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return inReach;
 		}
 
-		static long Key(int x, int y) => ((long)x << 32) | (uint)y;
+		internal static long Key(int x, int y) => ((long)x << 32) | (uint)y;
+	}
+
+	/// <summary>
+	/// The waypoint rule of the route, as a resumable scan. A path cell is ATTACHED when an own cell is within the reach of it (a link can be placed there); the waypoint is the farthest attached cell while nothing is built
+	/// within the cover distance of it, else the cell after it. No attached cell = Stale. All attached and the last one built = GoalReached. EXACT: no own cell is ever dropped (an earlier version thinned a big base evenly and
+	/// could drop the one cell that attaches a path cell). The scan walks the path BACKWARDS from the goal end and stops at the first attached cell, which is the farthest one. Its lookups (one per own-cell set probe) are
+	/// counted and each call stops BEFORE a path cell that could take it over its budget (the planner gives it what is left of <see cref="CrawlRoute.LookupsPerCall"/> after the search slice), so a long route on a large base
+	/// is read over a few plans and never spikes one (Orchestrator ruling on f03401039): the planner keeps the previous aim in the meantime. A path cell costs at most <see cref="CellCost"/> lookups. The own cells are
+	/// read once, when the scan starts (one pass, those inside the route's bounding box grown by the reach, as a set), so a scan that spans plans reads the own cells of its first plan.
+	/// </summary>
+	public sealed class CrawlRouteAimScan
+	{
+		readonly IReadOnlyList<CPos> path;
+		readonly HashSet<long> near;
+		readonly int radius;
+		readonly long reachSq;
+		readonly long coverSq;
+		int cursor;
+		CrawlRouteAimKind resultKind = CrawlRouteAimKind.Stale;
+		CPos resultAim;
+
+		public CrawlRouteAimScan(IReadOnlyList<CPos> path, IReadOnlyList<CPos> ownCells, int reachCells, int coverCells)
+		{
+			this.path = path ?? Array.Empty<CPos>();
+			radius = Math.Max(Math.Max(0, reachCells), Math.Max(0, coverCells));
+			reachSq = (long)reachCells * reachCells;
+			coverSq = (long)coverCells * coverCells;
+			near = this.path.Count == 0 ? new HashSet<long>() : CrawlRoute.NearRoute(this.path, ownCells, radius);
+			cursor = this.path.Count - 1;
+		}
+
+		/// <summary>The scan has its result.</summary>
+		public bool Done { get; private set; }
+
+		/// <summary>Set probes made over all Step calls.</summary>
+		public int Lookups { get; private set; }
+
+		/// <summary>Set probes made by the last Step call: never more than the budget it was given.</summary>
+		public int LastCallLookups { get; private set; }
+
+		/// <summary>The most probes one path cell takes: the bound the budget check charges before the cell is read.</summary>
+		public int CellCost => (2 * radius + 1) * (2 * radius + 1);
+
+		/// <summary>
+		/// Reads path cells from the goal end until the first attached one or until the next cell could take the call over <paramref name="maxLookups"/>. True when the scan is done (kind and aim are its result); false when the
+		/// budget ran out first: the state is kept, call again with a new budget. A budget below <see cref="CellCost"/> reads nothing.
+		/// </summary>
+		public bool Step(int maxLookups, out CrawlRouteAimKind kind, out CPos aim)
+		{
+			LastCallLookups = 0;
+			if (!Done)
+			{
+				if (path.Count == 0)
+					Finish(-1, false);
+
+				var cost = CellCost;
+				while (!Done)
+				{
+					if (cursor < 0)
+					{
+						Finish(-1, false);
+						break;
+					}
+
+					if ((long)LastCallLookups + cost > maxLookups)
+						break;
+
+					var counted = 0;
+					var attached = CrawlRoute.Attaches(near, path[cursor], radius, reachSq, coverSq, ref counted, out var inCover);
+					LastCallLookups += counted;
+					Lookups += counted;
+					if (attached)
+						Finish(cursor, inCover);
+					else
+						cursor--;
+				}
+			}
+
+			kind = Done ? resultKind : CrawlRouteAimKind.Stale;
+			aim = Done ? resultAim : default;
+			return Done;
+		}
+
+		void Finish(int attached, bool built)
+		{
+			Done = true;
+			if (path.Count == 0)
+			{
+				resultKind = CrawlRouteAimKind.GoalReached;
+				return;
+			}
+
+			if (attached < 0)
+			{
+				resultKind = CrawlRouteAimKind.Stale;
+				return;
+			}
+
+			if (!built)
+			{
+				resultKind = CrawlRouteAimKind.Aim;
+				resultAim = path[attached];
+				return;
+			}
+
+			if (attached + 1 >= path.Count)
+			{
+				resultKind = CrawlRouteAimKind.GoalReached;
+				return;
+			}
+
+			resultKind = CrawlRouteAimKind.Aim;
+			resultAim = path[attached + 1];
+		}
 	}
 }

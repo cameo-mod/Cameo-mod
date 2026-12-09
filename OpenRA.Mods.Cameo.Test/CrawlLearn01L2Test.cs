@@ -707,7 +707,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(route, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tvar startBegin = System.Diagnostics.Stopwatch.GetTimestamp();\n#endif"), "the start timer exists in the DEV build only");
 			Assert.That(route, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tLogCrawlRouteWork(\"start\", goal.Index, startBegin);\n#endif"));
 			Assert.That(route, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tvar aimBegin = System.Diagnostics.Stopwatch.GetTimestamp();\n#endif"), "the waypoint timer exists in the DEV build only");
-			Assert.That(route, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tLogCrawlRouteWork(\"aim\", goal.Index, aimBegin);\n#endif"));
+			Assert.That(route, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tLogCrawlRouteWork(\"aim\", goal.Index, aimBegin, crawlRouteAimScan.LastCallLookups);\n#endif"));
 		}
 
 		[Test]
@@ -738,7 +738,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheSearchIsOneBoundedSliceANeverAWholeTraversalInOneTick()
 		{
 			var route = Route();
-			Assert.That(System.Text.RegularExpressions.Regex.Matches(route, @"\.Step\(").Count, Is.EqualTo(1), "one Step call, with the per-lattice budget");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(route, @"crawlRouteSearch\.Step\(").Count, Is.EqualTo(1), "one search Step call, with the per-lattice budget");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(route, @"crawlRouteAimScan\.Step\(").Count, Is.EqualTo(1), "one waypoint scan Step call, with what is left of the lookup budget");
 			Assert.That(route, Does.Not.Contain("Step(int.MaxValue"), "never an unbounded step");
 
 			var pure = Source("mods/Cameo/Traits/BotModules/CrawlRoute.cs");
@@ -789,9 +790,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(start, Does.Contain("CrawlRoute.NearestCells(buildingTiles, goal.Center, CrawlRoute.MaxStartCells)"));
 			Assert.That(start, Does.Contain("CrawlRoute.Thin(field.Cells, CrawlRoute.MaxGoalCells)"), "the goal-region test reads at most 48 cells of the field");
 			var routeSource = Source("mods/Cameo/Traits/BotModules/CrawlRoute.cs");
-			var aimRule = Section(routeSource, "public static CrawlRouteAimKind Aim(", "static long Key(");
-			Assert.That(aimRule, Does.Contain("NearRoute(path, ownCells, radius)"), "the waypoint rule reads the own cells near the route only");
-			Assert.That(aimRule, Does.Not.Contain("Thin("), "an own cell is never dropped: it can be the one that attaches a path cell (Code Monkey, L2 ee7c670b4)");
+			var scanClass = routeSource.Substring(routeSource.IndexOf("public sealed class CrawlRouteAimScan", StringComparison.Ordinal));
+			Assert.That(scanClass, Does.Contain("CrawlRoute.NearRoute(this.path, ownCells, radius)"), "the waypoint rule reads the own cells near the route only");
+			Assert.That(scanClass, Does.Not.Contain("Thin("), "an own cell is never dropped: it can be the one that attaches a path cell (Code Monkey, L2 ee7c670b4)");
 			Assert.That(routeSource, Does.Not.Contain("MaxAimOwnCells"), "no thinning constant for the own cells any more");
 			Assert.That(CrawlRoute.MaxStartCells, Is.EqualTo(64));
 			Assert.That(CrawlRoute.MaxGoalCells, Is.EqualTo(48));
@@ -893,6 +894,113 @@ namespace OpenRA.Mods.Cameo.Test
 			// Without the attaching cell nothing is attached at all: the route really is Stale then.
 			own.RemoveAt(1);
 			Assert.That(CrawlRoute.Aim(path, own, Reach, cover, out _), Is.EqualTo(CrawlRouteAimKind.Stale));
+		}
+
+		[Test]
+		public void TheWaypointScanWalksBackwardsAndStopsAtTheFirstAttachedCell()
+		{
+			// 300 waypoints and the own cells touch the LAST one only: the scan reads that one path cell (at most CellCost probes), not all 300.
+			var path = Enumerable.Range(0, 300).Select(i => new CPos(10 + 4 * i, 20)).ToList();
+			var cover = CrawlRoute.CoverCells(CrawlRoute.Stride, Step, Reach);
+			var scan = new CrawlRouteAimScan(path, new[] { path[299] }, Reach, cover);
+			Assert.That(scan.Step(int.MaxValue, out var kind, out _), Is.True);
+			Assert.That(kind, Is.EqualTo(CrawlRouteAimKind.GoalReached), "the last cell is attached and built: the route is built to its end");
+			Assert.That(scan.Lookups, Is.LessThanOrEqualTo(scan.CellCost), "one path cell read, the first from the goal end");
+
+			// The same route attached only at its start is read cell by cell from the end down to it, and gives the same waypoint as the plain rule.
+			var atStart = new[] { path[0] };
+			Assert.That(CrawlRoute.Aim(path, atStart, Reach, cover, out var aim), Is.EqualTo(ReferenceAim(path, atStart, Reach, cover, out var expected)));
+			Assert.That(aim, Is.EqualTo(expected));
+		}
+
+		[Test]
+		public void ABudgetBelowOnePathCellReadsNothingAndTheScanResumesWhereItStopped()
+		{
+			var path = Enumerable.Range(0, 40).Select(i => new CPos(10 + 4 * i, 20)).ToList();
+			var cover = CrawlRoute.CoverCells(CrawlRoute.Stride, Step, Reach);
+			var own = new[] { path[0] };
+			var scan = new CrawlRouteAimScan(path, own, Reach, cover);
+
+			Assert.That(scan.Step(scan.CellCost - 1, out _, out _), Is.False, "no path cell fits the budget: nothing is read, never a forced cell over the budget");
+			Assert.That(scan.LastCallLookups, Is.EqualTo(0));
+			Assert.That(scan.Done, Is.False);
+
+			// Two path cells per call: the scan keeps its place and ends with the plain rule's answer.
+			var calls = 0;
+			bool done;
+			CrawlRouteAimKind kind;
+			CPos aim;
+			do
+			{
+				done = scan.Step(2 * scan.CellCost, out kind, out aim);
+				calls++;
+				Assert.That(scan.LastCallLookups, Is.LessThanOrEqualTo(2 * scan.CellCost));
+				Assert.That(calls, Is.LessThan(100));
+			}
+			while (!done);
+
+			Assert.That(calls, Is.GreaterThan(5), "40 path cells, two per call");
+			Assert.That(kind, Is.EqualTo(ReferenceAim(path, own, Reach, cover, out var expected)));
+			Assert.That(aim, Is.EqualTo(expected));
+
+			// A finished scan keeps answering the same without reading again.
+			var lookups = scan.Lookups;
+			Assert.That(scan.Step(0, out var again, out var againAim), Is.True);
+			Assert.That((again, againAim), Is.EqualTo((kind, aim)));
+			Assert.That(scan.Lookups, Is.EqualTo(lookups));
+		}
+
+		[Test]
+		public void ALongRouteOnALargeBaseStaysWithinTheLookupBudgetOfEachCallAndGivesTheReferenceWaypoint()
+		{
+			// 320 waypoints in a sawtooth (y 10, 20, 30, 40 repeating), and a block of 1023 own cells at their start: only the first ten path cells are attached, so the scan reads some 310 unattached cells before it
+			// finds the farthest attached one: about 35000 probes, more than the 24000 of one plan, so it takes a few calls.
+			var path = Enumerable.Range(0, 320).Select(i => new CPos(10 + 4 * i, 10 + 10 * (i % 4))).ToList();
+			var own = new List<CPos>();
+			for (var x = 8; x <= 40; x++)
+				for (var y = 10; y <= 40; y++)
+					own.Add(new CPos(x, y));
+
+			Assert.That(own.Count, Is.GreaterThan(512), "a large base, all of it inside the route's box");
+			var cover = CrawlRoute.CoverCells(CrawlRoute.Stride, Step, Reach);
+			var scan = new CrawlRouteAimScan(path, own, Reach, cover);
+			var calls = 0;
+			bool done;
+			CrawlRouteAimKind kind;
+			CPos aim;
+			do
+			{
+				done = scan.Step(CrawlRoute.LookupsPerCall, out kind, out aim);
+				calls++;
+				Assert.That(scan.LastCallLookups, Is.LessThanOrEqualTo(CrawlRoute.LookupsPerCall), $"call {calls} stays within the per-call lookup budget");
+				Assert.That(calls, Is.LessThan(50));
+			}
+			while (!done);
+
+			Assert.That(calls, Is.GreaterThan(1), "this route does not fit one call: the scan is resumed");
+			Assert.That(scan.Lookups, Is.GreaterThan(CrawlRoute.LookupsPerCall));
+
+			var expectedKind = ReferenceAim(path, own, Reach, cover, out var expected);
+			Assert.That(kind, Is.EqualTo(expectedKind));
+			Assert.That(aim, Is.EqualTo(expected), "the same waypoint index as the plain all-cells rule");
+		}
+
+		[Test]
+		public void TheWaypointScanGetsWhatIsLeftOfThePlansLookupBudgetAndTheLastAimStandsWhileItRuns()
+		{
+			var route = Route();
+			var aim = Section(route, "CrawlRouteResult CrawlRouteAim(", "/// <summary>\n\t\t/// The crawl_route step");
+			Assert.That(aim, Does.Contain("crawlRouteAimScan.Step(Math.Max(0, CrawlRoute.LookupsPerCall - crawlRouteSearch.LastCallLookups), out var kind, out aim)"), "the scan takes what the search slice left of the same 24000 lookups");
+			Assert.That(aim, Does.Contain("if (crawlRouteLastAim is CPos previous)\n\t\t\t\t{\n\t\t\t\t\taim = previous;"), "while a scan runs the aim of the last finished scan stands");
+			Assert.That(aim, Does.Contain("RecordCrawlRoute(\"aim_scanning\", goal.Index, null);\n\t\t\t\treturn CrawlRouteResult.Searching;"), "no finished scan yet: no link is wanted this plan, never a straight aim");
+			Assert.That(aim, Does.Contain("crawlRouteAimScan = null;\n\t\t\tcrawlRouteLastAim = kind == CrawlRouteAimKind.Aim ? (CPos?)aim : null;"), "a finished scan is dropped, the next plan reads the own cells of that plan");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(route, @"crawlRouteAimScan = null;\n\t\t\tcrawlRouteLastAim = null;").Count, Is.EqualTo(2), "a new search and a forgotten route both drop the scan and the kept aim");
+
+			var scanClass = Source("mods/Cameo/Traits/BotModules/CrawlRoute.cs");
+			scanClass = scanClass.Substring(scanClass.IndexOf("public sealed class CrawlRouteAimScan", StringComparison.Ordinal));
+			Assert.That(scanClass, Does.Contain("cursor = this.path.Count - 1;"), "the scan starts at the goal end");
+			Assert.That(scanClass, Does.Contain("cursor--;"), "and walks backwards");
+			Assert.That(scanClass, Does.Contain("if ((long)LastCallLookups + cost > maxLookups)\n\t\t\t\t\t\tbreak;"), "the budget is checked BEFORE a path cell is read, with the most it can cost");
 		}
 
 		[Test]

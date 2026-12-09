@@ -21,8 +21,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// with its reason logged (no_buildable_path), never aimed at straight; while the bounded search is still running no link is wanted (route_searching). Needs crawl_goal_commit (one stable goal to route to).
 	//
 	// Work per plan (PERF RULE: no call of 5 ms or more after tick 10): ONE bounded search slice (at most 24000 neighbour lookups and 600 terrain tests, see CrawlRoute), plus on a start or a restart the selection of the 64
-	// own cells nearest the goal (one pass with a bounded heap) and a sample of at most 48 cells of the goal field, plus the waypoint rule (at most the path length x 512 own cells). A restart or a refinement never runs a
-	// second slice in the same plan.
+	// own cells nearest the goal (one pass with a bounded heap) and a sample of at most 48 cells of the goal field, plus the waypoint rule (a backward scan that stops at the first attached path cell; its set probes are
+	// counted in what is left of the same 24000 lookups after the search slice, and a long route on a large base is read over a few plans). A restart or a refinement never runs a second slice in the same plan.
 	public partial class ExpansionPlannerBotModule
 	{
 		AblationLatch ablateCrawlRoute;
@@ -50,6 +50,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int crawlRouteGoal = -1;
 		int crawlRouteStride = CrawlRoute.Stride;
 		BuildingInfo crawlRouteBuilding;
+
+		// The waypoint scan of this plan's path (resumable over plans, see CrawlRouteAimScan) and the aim of the last finished scan, kept while a scan is still running. Both reset with the search.
+		CrawlRouteAimScan crawlRouteAimScan;
+		CPos? crawlRouteLastAim;
 		string crawlRouteLogKey;
 
 		// The terrain half of the engine's placement rule (the same test as the base builder's StaticallyPlaceable): every footprint tile inside the map, not on a ramp, a terrain type the building accepts, with the secondary-type
@@ -121,6 +125,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				cell => CrawlRouteCellBuildable(cell, bi), inGoal);
 			crawlRouteGoal = goal.Index;
 			crawlRouteBuilding = bi;
+			crawlRouteAimScan = null;
+			crawlRouteLastAim = null;
 #if CAMEO_DEV_LOGGING
 			LogCrawlRouteWork("start", goal.Index, startBegin);
 #endif
@@ -152,13 +158,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// The work around the search slice that is not a slice (the start of a search with its goal-region sample, the waypoint rule): one CRAWL-ROUTE-01 line each, with the same tick-after-10 rule for the maximum, so the
 		// cost of the goal test and of the waypoint rule is read from the log and not guessed (Orchestrator, L2 ee7c670b4 review note).
-		void LogCrawlRouteWork(string work, int goalIndex, long begin)
+		void LogCrawlRouteWork(string work, int goalIndex, long begin, int lookups = 0)
 		{
 			var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - begin) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 			if (world.WorldTick > 10)
 				crawlRouteMaxCallMs = Math.Max(crawlRouteMaxCallMs, ms);
 
-			Log.Write("debug", $"CRAWL-ROUTE-01 player={player.ClientIndex} tick={world.WorldTick} field={goalIndex} work={work} " +
+			Log.Write("debug", $"CRAWL-ROUTE-01 player={player.ClientIndex} tick={world.WorldTick} field={goalIndex} work={work} lookups={lookups} " +
 				$"ms={ms.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} max_ms={crawlRouteMaxCallMs.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} " +
 				$"over_5ms={(ms >= 5.0 && world.WorldTick > 10)}");
 		}
@@ -209,10 +215,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			var aimBegin = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
-			var kind = CrawlRoute.Aim(crawlRouteSearch.Path, buildingTiles, Info.ReachCells, CrawlRoute.CoverCells(crawlRouteStride, Info.LinkStepCells, Info.ReachCells), out aim);
+			// The waypoint rule is a backward scan whose probes are counted in what is left of this plan's lookup budget after the search slice (a Found search takes none): a long route on a large base is read over a few plans,
+			// and in the meantime the aim of the last finished scan stands, or no link is wanted when there is none yet. Never a straight aim, never a spike (Orchestrator ruling on f03401039).
+			crawlRouteAimScan ??= new CrawlRouteAimScan(crawlRouteSearch.Path, buildingTiles, Info.ReachCells, CrawlRoute.CoverCells(crawlRouteStride, Info.LinkStepCells, Info.ReachCells));
+			var finished = crawlRouteAimScan.Step(Math.Max(0, CrawlRoute.LookupsPerCall - crawlRouteSearch.LastCallLookups), out var kind, out aim);
 #if CAMEO_DEV_LOGGING
-			LogCrawlRouteWork("aim", goal.Index, aimBegin);
+			LogCrawlRouteWork("aim", goal.Index, aimBegin, crawlRouteAimScan.LastCallLookups);
 #endif
+			if (!finished)
+			{
+				if (crawlRouteLastAim is CPos previous)
+				{
+					aim = previous;
+					RecordCrawlRoute("aim_scanning", goal.Index, aim);
+					return CrawlRouteResult.Aim;
+				}
+
+				aim = default;
+				RecordCrawlRoute("aim_scanning", goal.Index, null);
+				return CrawlRouteResult.Searching;
+			}
+
+			crawlRouteAimScan = null;
+			crawlRouteLastAim = kind == CrawlRouteAimKind.Aim ? (CPos?)aim : null;
 			if (kind == CrawlRouteAimKind.Aim)
 			{
 				RecordCrawlRoute("aim", goal.Index, aim);
@@ -274,6 +299,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlRouteGoal = -1;
 			crawlRouteStride = CrawlRoute.Stride;
 			crawlRouteBuilding = null;
+			crawlRouteAimScan = null;
+			crawlRouteLastAim = null;
 		}
 
 		// One row when the route state, the goal or the aim changes (not one per replan). Observation only; the decision log must be enabled.
