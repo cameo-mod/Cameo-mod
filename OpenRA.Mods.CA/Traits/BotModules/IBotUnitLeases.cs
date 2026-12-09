@@ -154,6 +154,18 @@ namespace OpenRA.Mods.CA.Traits
 		/// False (the default, and every implementer without the row) = the callers use TryClaim exactly as before.
 		/// </summary>
 		bool MissionCallers => false;
+
+		/// <summary>
+		/// CONSOLIDATE-FINISH slice R (row lease_exact_releases): true when the modules that end a lease through <see cref="BotMissionLease.EndExact"/> or
+		/// <see cref="BotMissionLease.EndHeld"/> release it by its current token. False (the default, and every implementer without the row) = the legacy owner-only Release.
+		/// </summary>
+		bool ExactReleases => false;
+
+		/// <summary>
+		/// CONSOLIDATE-FINISH slice R: an exact release found the owner's live lease on the unit, but for another purpose than the one named, so nothing was released.
+		/// Counted by the registry (a non-zero count is a call-site bug). The default does nothing.
+		/// </summary>
+		void NoteExactReleaseMiss(Actor actor, string owner, BotLeasePurpose asked, BotLeasePurpose held) { }
 	}
 
 	/// <summary>

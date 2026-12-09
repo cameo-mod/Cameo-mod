@@ -600,6 +600,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"TryRenewExpected on a plain renewal. Off = they call TryClaim exactly as before. Meant to run with StaleOrderGuard: without it the revision is bumped but nothing reads it.")]
 		public readonly bool MissionCallers = false;
 
+		[Desc("CONSOLIDATE-FINISH slice R (row lease_exact_releases): the modules that end a lease through BotMissionLease.EndExact / EndHeld release it by its current token,",
+			"so a late or repeated release cannot drop a lease the same owner took for a new job or holds for another purpose. Off = the legacy owner-only Release exactly as before.",
+			"Meant to run with MissionCallers (the squad's other release path) and LeaseGenerationTokens.")]
+		public readonly bool ExactReleases = false;
+
 		[Desc("UBA-CORE-02 (row lease_lifecycle): the lease lifecycle. On: a dead or captured unit's lease is hidden at once and dropped on the next visit, a unit that changed owner (even if it came back) never",
 			"gets its old lease or token back (Actor.Generation stamp), a unit inside a transport or garrison keeps its lease, and the registry saves its token counter and leases (restored: RestoredPurposes only).",
 			"Off = identical to before: no liveness hook, no per-visit sweep, no save data.")]
@@ -636,6 +641,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateTokens;
 		AblationLatch ablateStale;
 		AblationLatch ablateMissionCallers;
+		AblationLatch ablateExactReleases;
+		bool exactReady;
+		bool exactOn;
 		bool missionReady;
 		bool missionOn;
 		bool staleReady;
@@ -731,6 +739,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				return missionOn;
 			}
+		}
+
+		/// <summary>
+		/// CONSOLIDATE-FINISH slice R (row lease_exact_releases, switch `ExactReleases`): module releases through BotMissionLease.EndExact / EndHeld go by token. Read once, at first use. Off = the legacy Release.
+		/// </summary>
+		bool IBotUnitLeases.ExactReleases
+		{
+			get
+			{
+				if (!exactReady)
+				{
+					exactOn = Info.ExactReleases && !ablateExactReleases.Off(player, AblationIds.LeaseExactReleases);
+					exactReady = true;
+				}
+
+				return exactOn;
+			}
+		}
+
+		/// <summary>CONSOLIDATE-FINISH slice R: exact releases that named a purpose the owner does not hold the unit for (nothing was released). Not 0 = a call-site bug.</summary>
+		public int ExactReleaseMisses { get; private set; }
+
+		void IBotUnitLeases.NoteExactReleaseMiss(Actor actor, string owner, BotLeasePurpose asked, BotLeasePurpose held)
+		{
+			ExactReleaseMisses++;
+#if CAMEO_DEV_LOGGING
+			// One line for the first miss and then every 64th: enough to find the call site, never a flood.
+			if ((ExactReleaseMisses & 63) == 1)
+				Log.Write("debug", $"AI ({player.ClientIndex}): lease exact release MISS #{ExactReleaseMisses}: {owner} released {actor?.Info.Name} {actor?.ActorID} for {asked} but holds it for {held} (tick {world.WorldTick})");
+#endif
 		}
 
 		/// <summary>Cargo, garrisons and other out-of-world units keep their lease: only a dead unit or one that changed owner ends it (UA-11).</summary>

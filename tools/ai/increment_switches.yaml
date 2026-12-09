@@ -20,6 +20,7 @@ needs:
   AA_cn4_region_roles: [D_zone_topology]        # role fronts need zone-graph regions
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
   CH_retreat_rally: [CG_agg_team, CF_agg_core]  # A10 RETREAT-RALLY: RetreatRallyOn = AggTeamEnabled && RetreatRallyEnabled && AggressionOn; it reads the agg-core ratio/commit members (CF) and the agg-team defence plan and ally intents (CG); either missing = inert (fail closed), and the applier refuses the arm
+  lease_exact_releases: [lease_mission_callers]  # CONSOLIDATE-FINISH slice R: with mission callers off the squad's End sites are legacy while the door and the modules are exact (a mixed state, never a test state)
   ts_tank_sneak: [pd_director]                  # TANK-SNEAK-01 is an IPressurePlay: without the director it is never asked (fail closed)
   expansion_refinery_defence: [BY_crawl_safety]
   crawl_route: [crawl_goal_commit]              # CRAWL-LEARN-01 L2: CrawlRouteOn = CrawlRoute && CrawlGoalCommitOn (one committed goal to route to); without the commit the group is inert (fail closed)
@@ -30,6 +31,8 @@ needs:
 
 effect_classes:
   crawl_field_lookahead: restraint
+  lease_mission_callers: neutral       # UBA-LEASE-MIGRATE slice 1 (row added with CONSOLIDATE-FINISH R1; the switch has been armed in ai.yaml since its own merge): MCV retarget, harvester reassign and squad move use BeginMission / TryRenewExpected; no new order is issued
+  lease_exact_releases: neutral        # CONSOLIDATE-FINISH slice R: module lease releases go by the current token (BotMissionLease.EndExact / EndHeld); it refuses nothing, it only narrows what a release removes
   lease_lifecycle: neutral             # UBA-CORE-02: lease ends on capture or death, survives a transport or garrison, and is saved and restored; no new order is issued
   squad_lease_membership: neutral      # UBA-SQUAD-01 S3: squad membership drives the unit lease (one owner per army unit); no new order is issued
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused
@@ -498,6 +501,12 @@ groups:
   tp_ledger:                         # TP-2 S2-LEDGER wiring. Needs TargetPrioAllocator (armed in ai.yaml). Off = need is the shown health.
     SquadManagerBotModuleCA:
       TargetPrioShotLedger: true
+  lease_mission_callers:             # UBA-LEASE-MIGRATE slice 1 (row added with CONSOLIDATE-FINISH R1). Needs LeaseGenerationTokens and StaleOrderGuard (armed in ai.yaml). Off = the migrated callers use TryClaim and the legacy Release.
+    BotUnitLeaseRegistry:
+      MissionCallers: true
+  lease_exact_releases:              # CONSOLIDATE-FINISH slice R. Needs lease_mission_callers (the squad's other release path; see needs) and LeaseGenerationTokens (armed in ai.yaml). Off = the legacy owner-only Release.
+    BotUnitLeaseRegistry:
+      ExactReleases: true
   lease_lifecycle:                   # UBA-CORE-02 lifecycle. Needs LeaseGenerationTokens (armed in ai.yaml). Off = the legacy prune (dead, out of world, not ours), no save data.
     BotUnitLeaseRegistry:
       LeaseLifecycle: true

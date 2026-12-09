@@ -4497,6 +4497,8 @@ Player:
 		StaleOrderGuard: true
 		# UBA-LEASE-MIGRATE slice 1: the MCV retarget, the harvester reassign and a squad move begin a new mission (BeginMission); a plain renewal uses TryRenewExpected (ablation row lease_mission_callers).
 		MissionCallers: true
+		# CONSOLIDATE-FINISH slice R (USER 12-09: finish the single-owner rollout): a module that ends a lease through BotMissionLease.EndExact / EndHeld releases it by its current token, so a late release cannot drop a newer lease of the same owner (ablation row lease_exact_releases).
+		ExactReleases: true
 		# UBA-CORE-02 lifecycle (USER 12-09: finish the single-owner rollout): a captured or dead unit loses its lease at once, a unit inside a transport or garrison keeps it, and the registry is saved and restored (ablation row lease_lifecycle).
 		LeaseLifecycle: true
 		RequiresCondition: genericbot

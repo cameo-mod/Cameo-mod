@@ -72,6 +72,52 @@ namespace OpenRA.Mods.CA.Traits
 				leases.Release(actor, owner, held.Token);
 		}
 
+		/// <summary>
+		/// CONSOLIDATE-FINISH slice R (row lease_exact_releases; design 525eef96): the release of a module that claims with ONE purpose. Row off
+		/// (<see cref="IBotUnitLeases.ExactReleases"/> false) = the legacy owner-only Release, exactly as before. Row on = only the live lease the owner holds for `purpose`
+		/// is released, by its current token: a late or repeated release cannot drop a lease the owner holds for another purpose. A live lease of this owner for ANOTHER
+		/// purpose is left alone and reported as a miss (a call-site bug). No live lease of this owner (free, expired, gone, someone else's, or token 0 after the counter
+		/// ran out) = nothing to do, not a miss: the prune or the expiry ends it. Reads only its own row, never <see cref="IBotUnitLeases.MissionCallers"/>.
+		/// </summary>
+		public static void EndExact(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose)
+		{
+			if (leases == null)
+				return;
+
+			if (!leases.ExactReleases)
+			{
+				leases.Release(actor, owner);
+				return;
+			}
+
+			if (leases.LeaseOf(actor) is not BotLease held || held.Owner != owner || held.Token == 0)
+				return;
+
+			if (held.Purpose == purpose)
+				leases.Release(actor, owner, held.Token);
+			else
+				leases.NoteExactReleaseMiss(actor, owner, purpose, held.Purpose);
+		}
+
+		/// <summary>
+		/// CONSOLIDATE-FINISH slice R (row lease_exact_releases): the release of a module that claims with MORE than one purpose (the engineer: Capture or Engineer by job).
+		/// Row off = the legacy owner-only Release. Row on = the live lease this owner holds on the unit, whatever its purpose, released by its current token.
+		/// </summary>
+		public static void EndHeld(IBotUnitLeases leases, Actor actor, string owner)
+		{
+			if (leases == null)
+				return;
+
+			if (!leases.ExactReleases)
+			{
+				leases.Release(actor, owner);
+				return;
+			}
+
+			if (leases.LeaseOf(actor) is BotLease held && held.Owner == owner && held.Token != 0)
+				leases.Release(actor, owner, held.Token);
+		}
+
 		static BotLease? Held(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose) =>
 			leases.LeaseOf(actor) is BotLease l && l.Owner == owner && l.Purpose == purpose && l.Token != 0 ? l : null;
 	}
