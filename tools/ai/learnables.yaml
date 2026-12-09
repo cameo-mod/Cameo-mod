@@ -1321,3 +1321,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.contest_line_permille:
+        rank: 89
+        name: Engage line, per mille of the observed enemy strength at an enemy-settled field the own army must reach for the crawl to contest the field instead of yielding it (CRAWL-LEARN-01 F6d, ablation row crawl_contest; prior = the OUTMATCH engagement commit 1100 + 20 (r + 1) with r the difficulty rank)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlContest.cs:ExpansionPlannerBotModule; CrawlContest.cs:CrawlContest
+        knob: CrawlContestLinePermille
+        bounds: min=1000,max=3000,safety_floor=1000,unit=permille
+        prior: 1220
+        feature_schema: S.crawl_presence_rows,S.own_army_value,E.seen_refinery,E.seen_harvester,E.outcome,personality
+        credit_metric: claimed_field_value_per_minute_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

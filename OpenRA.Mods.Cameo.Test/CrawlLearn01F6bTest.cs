@@ -182,7 +182,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(collect, Does.Contain("crawlPresenceSightings.Clear();\n\t\t\tif (!CrawlPresenceOn)\n\t\t\t\treturn;"), "row off: the list is empty and no provider is read");
 			var threat = Section(presence, "int CrawlFieldThreat(", "// The decision row");
 			Assert.That(threat, Does.Contain("if (!CrawlPresenceOn || crawlPresenceSightings.Count == 0)\n\t\t\t\treturn providerThreat;"));
-			Assert.That(threat, Does.Contain("return CrawlPresence.Merged(providerThreat, presence);"));
+			Assert.That(threat, Does.Contain("var presence = CrawlPresence.ThreatAt(center, Info.ClaimRadiusCells, crawlPresenceSightings, CrawlPresenceWeightLearned);"));
+			Assert.That(threat, Does.Contain("return CrawlPresence.Merged(providerThreat, counted);"), "F6d: the presence that counts is all of it (yield) or none (contest); with crawl_contest off it is all of it");
 		}
 
 		[Test]

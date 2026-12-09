@@ -26,7 +26,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		IBotObservedEnemyProvider[] crawlObservedProviders;
 		readonly List<CrawlPresenceSighting> crawlPresenceSightings = new();
-		readonly Dictionary<int, int> crawlPresenceLogged = new();
+		readonly Dictionary<int, (int Presence, bool Contest)> crawlPresenceLogged = new();
 
 		const int CrawlPresenceWeightRefreshTicks = 250;
 		int crawlPresenceWeightTick = int.MinValue;
@@ -80,20 +80,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return providerThreat;
 
 			var presence = CrawlPresence.ThreatAt(center, Info.ClaimRadiusCells, crawlPresenceSightings, CrawlPresenceWeightLearned);
-			RecordCrawlPresence(fieldIndex, presence, providerThreat, guard);
-			return CrawlPresence.Merged(providerThreat, presence);
+
+			// crawl_contest (F6d): an enemy settlement the own army outmatches is not threat (the field stays a candidate and is published to the army); below the engage line it is (yield).
+			var counted = CrawlContestGate(fieldIndex, center, providerThreat, presence, out var mode);
+			RecordCrawlPresence(fieldIndex, presence, providerThreat, guard, mode);
+			return CrawlPresence.Merged(providerThreat, counted);
 		}
 
-		// The decision row (U4: the crawl is visible): one row per field whenever its observed presence changes. Observation only.
-		void RecordCrawlPresence(int fieldIndex, int presence, int providerThreat, int guard)
+		// The decision row (U4: the crawl is visible): one row per field whenever its observed presence or its mode (yield | contest) changes. Observation only.
+		void RecordCrawlPresence(int fieldIndex, int presence, int providerThreat, int guard, string mode)
 		{
 			if (!CrawlDecisionLogOn)
 				return;
 
-			if (crawlPresenceLogged.TryGetValue(fieldIndex, out var last) ? last == presence : presence == 0)
+			var contest = mode == CrawlContest.Contest;
+			if (crawlPresenceLogged.TryGetValue(fieldIndex, out var last) ? last.Presence == presence && last.Contest == contest : presence == 0)
 				return;
 
-			crawlPresenceLogged[fieldIndex] = presence;
+			crawlPresenceLogged[fieldIndex] = (presence, contest);
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
 				.Int("seat", Seat)
 				.Str("decision", "crawl_presence")
@@ -102,6 +106,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("provider_threat", providerThreat)
 				.Int("guard", guard)
 				.Int("weight_pct", CrawlPresenceWeightLearned)
+				.Str("mode", mode)
+				.Int("own", CrawlContestOwnForLog)
+				.Int("enemy", CrawlContestEnemyForLog)
+				.Int("line_permille", CrawlContestLineForLog)
 				.Int("commit", crawlCommitIndex));
 		}
 	}

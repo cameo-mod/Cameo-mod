@@ -298,6 +298,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CRAWL-LEARN-01 F6b: the prior of the learned knob crawl.presence_weight_pct (bounds 10..400), the share in per cent of an observed sighting's value that counts as threat. Read through the learned-knob seam; without a provider the prior stands. Only read with CrawlPresence on.")]
 		public readonly int CrawlPresenceWeightPct = 100;
 
+		[Desc("CRAWL-LEARN-01 F6d CONTEST THE MIDDLE (ablation row crawl_contest; Orchestrator ruling on Fable N1 of the F6 review, USER rule 12-06 contest the middle): an enemy settlement the bot has seen on a field (CrawlPresence) counts as threat only while the own army is BELOW the engage line over the strength observed there (yield). At or above the line (contest) the field keeps its score, stays a crawl candidate and is published through IBotContestTargetProvider with the cells of the enemy refinery and harvesters seen on it, for the army to kill. The own strength is the value of the own armed mobile units. Needs CrawlPresence. Off in code, armed in ai.yaml.")]
+		public readonly bool CrawlContest = false;
+
+		[Desc("CRAWL-LEARN-01 F6d: the prior of the learned knob crawl.contest_line_permille (bounds 1000..3000), the engage line in per mille of the observed enemy strength the own army must reach. 0 = the OUTMATCH engagement commit formula 1100 + 20 (r + 1), r the difficulty rank 0..10 read from the tier's BotLimits.RoleMixUnnamedTotalPct (10 + r). Only read with CrawlContest on.")]
+		public readonly int CrawlContestLinePermille = 0;
+
+		[Desc("CRAWL-LEARN-01 F6d: the difficulty rank r (0..10) taken when the bot has no BotLimits line to read it from. Only read with CrawlContest on.")]
+		public readonly int CrawlContestFallbackRank = 5;
+
 		[Desc("CRAWL-LEARN-01 F6c SCOUT THE GOAL (ablation row crawl_goal_scout; Orchestrator ruling on F6, fog-honest): the COMMITTED crawl goal's field is looked for in the bot's own vision every plan (its centre and four cells CrawlGoalScoutSampleCells away); a field not seen for the learned CrawlGoalStaleTicks (or never) is published as scout interest through the existing scout seam,",
 			"so the scout module sends a scout to it and the sighting feeds crawl_presence. The row asks for a look; it spends nothing and holds no link back. Needs crawl_goal_commit. Off = the goal's field is only scouted when its aim cell is unexplored (the pre-row behaviour).")]
 		public readonly bool CrawlGoalScout = false;
@@ -4584,6 +4593,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			CollectCrawlPresence();
+			BeginCrawlContest(guards);
 
 			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
 			{

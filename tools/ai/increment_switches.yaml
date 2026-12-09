@@ -24,6 +24,7 @@ needs:
   expansion_refinery_defence: [BY_crawl_safety]
   crawl_route: [crawl_goal_commit]              # CRAWL-LEARN-01 L2: CrawlRouteOn = CrawlRoute && CrawlGoalCommitOn (one committed goal to route to); without the commit the group is inert (fail closed)
   crawl_goal_scout: [crawl_goal_commit]  # CRAWL-LEARN-01 F6c: CrawlGoalScoutOn = CrawlGoalScout && CrawlGoalCommitOn (only a COMMITTED goal's field is looked at); without the commit the group is inert (fail closed)
+  crawl_contest: [crawl_presence]  # CRAWL-LEARN-01 F6d: CrawlContestOn = CrawlContest && CrawlPresenceOn (it decides what the observed presence counts as; with no presence there is nothing to contest); without the presence the group is inert (fail closed)
   crawl_forward: [crawl_goal_commit]  # CRAWL-LEARN-01 F6a: CrawlForwardOn = CrawlForward && CrawlGoalCommitOn (only a COMMITTED goal is crawled toward past a claimable anchor); without the commit the group is inert (fail closed)
   crawl_window: [crawl_route, crawl_goal_commit]  # CRAWL-LEARN-01 L2b: CrawlWindowOn = CrawlWindow && CrawlRouteOn (it measures its legs with the route search and picks the head the commit keeps); without them the group is inert (fail closed)
 
@@ -48,6 +49,7 @@ effect_classes:
   crawl_route: capability  # CRAWL-LEARN-01 L2: the crawl link aims at the next waypoint of a buildable-cell path around cliffs and water; a goal with no path is parked instead of aimed at straight
   crawl_goal_scout: capability  # CRAWL-LEARN-01 F6c: the committed goal's field that was out of our vision for the learned time is asked of the scout module; it spends nothing and holds nothing back
   crawl_presence: restraint  # CRAWL-LEARN-01 F6b: a field with OBSERVED enemy economy (refinery, working harvester) on it scores lower for the crawl, the rolling route and the MCV planner; a field the bot has not seen is never marked
+  crawl_contest: capability  # CRAWL-LEARN-01 F6d: an enemy settlement the bot has seen and outmatches (own army at or above the engage line over the observed strength) does not mark its field down and is published to the army as a target; below the line F6b holds. It orders no unit and spends nothing
   crawl_forward: capability  # CRAWL-LEARN-01 F6a: a committed far goal is crawled toward while a refinery anchor is claimable in reach (the refinery keeps its queue place); nothing is held back
   crawl_window: capability  # CRAWL-LEARN-01 L2b: the next crawl field is the head of the best three-field route by income over time per construction-route cell; nothing is held back
   BV_m13_liveness: restraint
@@ -494,6 +496,9 @@ groups:
   crawl_presence:                    # CRAWL-LEARN-01 F6b. No dependency. Off = only the remembered region threat lowers a field; an enemy refinery the bot has seen on it does not.
     ExpansionPlannerBotModule:
       CrawlPresence: true
+  crawl_contest:                     # CRAWL-LEARN-01 F6d. Needs crawl_presence. Off = an enemy settlement the bot has seen always counts as threat on its field (F6b yield); nothing is published to the army.
+    ExpansionPlannerBotModule:
+      CrawlContest: true
   crawl_forward:                     # CRAWL-LEARN-01 F6a. Needs crawl_goal_commit. Off = a claimable refinery anchor in reach holds the crawl link back (claimable_anchors_in_reach), so the chain only grows when something else is queued.
     ExpansionPlannerBotModule:
       CrawlForward: true
