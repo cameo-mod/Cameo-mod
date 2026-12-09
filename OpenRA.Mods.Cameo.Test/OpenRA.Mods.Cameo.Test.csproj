@@ -59,6 +59,8 @@
     <None Include="../mods/cameo/rules/starcraft.yaml" Link="source/packaging/starcraft.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ContentPacks/StarCraft/Zerg/yaml/templates.yaml" Link="source/packaging/zerg-templates.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/ai.yaml" Link="source/packaging/ai.yaml" CopyToOutputDirectory="Always" />
+    <!-- WIRE-FIX-01 A7: the transport provider's condition and caps live in fransbot.yaml. -->
+    <None Include="../mods/cameo/ai/fransbot.yaml" Link="source/packaging/fransbot.yaml" CopyToOutputDirectory="Always" />
     <!-- PERF-PLAYTEST-01 (Fable N3): the engine formula the metered support power scan copies. -->
     <None Include="../engine/OpenRA.Mods.AS/Traits/BotModules/BotModuleLogic/SupportPowerDecisionAS.cs" Link="source/engine/SupportPowerDecisionAS.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/learned/learn_all.yaml" Link="source/packaging/learn_all.yaml" CopyToOutputDirectory="Always" />

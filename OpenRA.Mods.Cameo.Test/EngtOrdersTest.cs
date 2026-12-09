@@ -17,8 +17,8 @@ using NUnit.Framework;
 namespace OpenRA.Mods.Cameo.Test
 {
 	// ENGT-ORDERS: the Frans transport provider acts on actors ONLY through orders (a bot runs on the host alone; a direct actor
-	// call would desync a multiplayer game). Source-text pins, no World fixture exists for this module. The tier grant itself is
-	// NOT part of this pin set: master keeps `Bots: fransbot` until the grant is ruled on and proven in a DEV game.
+	// call would desync a multiplayer game). Source-text pins, no World fixture exists for this module. WIRE-FIX-01 A7 armed the
+	// tier grant: the pins below also hold the grant list, the one-engineer run cap, the provider caps and the retired switch row.
 	[TestFixture]
 	public sealed class EngtOrdersTest
 	{
@@ -63,13 +63,99 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Regex.Matches(code, "IssueAs\\(IssuerName\\)").Count, Is.GreaterThanOrEqualTo(8), "the Tick/entry points that issue orders each charge the issuer");
 		}
 
+		const string ArmedBots = "noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, "
+			+ "exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech";
+
+		// The Bots list of one GrantConditionOnBotOwner@<grant> block of ai.yaml.
+		static string[] BotsOf(string ai, string grant)
+		{
+			var m = Regex.Match(ai, "\tGrantConditionOnBotOwner@" + Regex.Escape(grant) + ":\n\t\tCondition: [^\n]+\n\t\tBots: (?<bots>[^\n]+)\n");
+			Assert.That(m.Success, Is.True, "no grant block " + grant);
+			return m.Groups["bots"].Value.Split(',').Select(b => b.Trim()).ToArray();
+		}
+
+		// One top-level trait block (one tab deep) of a yaml file, up to the next trait at the same depth.
+		static string Block(string yaml, string trait)
+		{
+			var a = yaml.IndexOf("\n\t" + trait + ":\n", StringComparison.Ordinal);
+			Assert.That(a, Is.GreaterThan(0), "no block " + trait);
+			var rest = yaml[(a + 1)..];
+			var end = Regex.Match(rest[1..], "\n\t[A-Za-z]");
+			return end.Success ? rest[..(end.Index + 2)] : rest;
+		}
+
 		[Test]
-		public void TheMasterGrantStaysInertAndTheStaleDirectSitesClaimIsGone()
+		public void TheTierGrantIsArmedAndTheStaleDirectSitesClaimIsGone()
 		{
 			var ai = Source("packaging/ai.yaml");
-			Assert.That(ai, Does.Contain("\tGrantConditionOnBotOwner@engttransport:\n\t\tCondition: engt-transport\n\t\tBots: fransbot\n"), "no tier grant on master until Opus rules on it");
+			Assert.That(ai, Does.Contain("\tGrantConditionOnBotOwner@engttransport:\n\t\tCondition: engt-transport\n\t\tBots: " + ArmedBots + "\n"), "WIRE-FIX-01 A7: the grant is armed");
 			Assert.That(ai, Does.Not.Contain("touches actors DIRECTLY"));
+			Assert.That(ai, Does.Not.Contain("DISARMED by default"));
 			Assert.That(ai, Does.Contain("ENGT-ORDERS"));
+		}
+
+		[Test]
+		public void TheGrantListIsTheFransServicesListAndCoversEveryGenericBot()
+		{
+			var ai = Source("packaging/ai.yaml");
+			var armed = BotsOf(ai, "engttransport");
+			Assert.That(armed, Is.EqualTo(BotsOf(ai, "inc3f1")), "the provider and the Frans services it needs are armed for the same bots");
+
+			var generic = Regex.Matches(ai, "\tGrantConditionOnBotOwner@[A-Za-z0-9]+:\n\t\tCondition: genericbot\n\t\tBots: (?<bots>[^\n]+)\n")
+				.SelectMany(m => m.Groups["bots"].Value.Split(',').Select(b => b.Trim())).Distinct().ToList();
+			Assert.That(generic, Has.Count.GreaterThanOrEqualTo(17), "the genericbot grants were not found");
+			foreach (var bot in generic)
+				Assert.That(armed, Does.Contain(bot), "a genericbot holder runs the drop scheduler with no provider: " + bot);
+
+			Assert.That(armed, Does.Not.Contain("classic"), "classic has no scheduler and no lease registry");
+			Assert.That(armed, Does.Not.Contain("fransbot"), "fransbot arms the module through enable-fransbot");
+		}
+
+		[Test]
+		public void ARunCarriesOneEngineerUntilTheTransportModuleIsRunAware()
+		{
+			var block = Block(Source("packaging/ai.yaml"), "EngineerBotModule");
+			Assert.That(block, Does.Contain("\t\tUseDropScheduler: true\n"));
+			Assert.That(block, Does.Contain("\t\tTransportRunMax: 1\n"), "lift this only with the commit that makes the passenger sites run-aware");
+
+			// The site that makes a run of several unsafe: the leg-loaded test reads the one mission passenger.
+			Assert.That(Frans(), Does.Contain("return IsLegPassengerLoaded(mission, mission?.Passenger);"),
+				"the transport module changed its passenger test: re-check TransportRunMax");
+		}
+
+		[Test]
+		public void TheProviderConditionAndItsCapsAreSet()
+		{
+			var block = Block(Source("packaging/fransbot.yaml"), "FransTransportCommanderBotModule");
+			Assert.That(block, Does.Contain("\t\tRequiresCondition: enable-fransbot || engt-transport\n"));
+			Assert.That(block, Does.Contain("\t\tMaximumGroundTransportsPerType: 1\n"));
+			Assert.That(block, Does.Contain("\t\tMaximumAirTransports: 1\n"));
+		}
+
+		[Test]
+		public void TransportProductionHasOneRequestSiteAndNoQueueOfItsOwn()
+		{
+			var code = Frans();
+			Assert.That(Regex.Matches(code, "\\.RequestUnitProduction\\(").Count, Is.EqualTo(1), "transports are bought through UnitBuilder at one site");
+			Assert.That(code, Does.Not.Contain("StartProduction"), "the module must not start production itself");
+		}
+
+		[Test]
+		public void TheAmphibiousServiceCannotMeetANullTransportService()
+		{
+			// C6: the MCV manager and the transport module share one RequiresCondition world; a missing provider is a load-time throw, never a null read.
+			var code = Code(Source("mods/Fransbot/Traits/FransMcvExpansionManagerBotModule.cs"));
+			Assert.That(Regex.Matches(code, "\\btransportService = ").Count, Is.EqualTo(1), "one assignment, in Created");
+			Assert.That(Regex.IsMatch(code, "transportService = self\\.TraitsImplementing<IFransCaptureTransportService>\\(\\)\\.FirstOrDefault\\(\\)\\s*\\?\\? throw new InvalidOperationException\\("), Is.True,
+				"the transport service is resolved once and a missing one throws");
+		}
+
+		[Test]
+		public void TheIncrementRowIsRetired()
+		{
+			var switches = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", "increment_switches.yaml")).Replace("\r\n", "\n");
+			Assert.That(switches, Does.Not.Contain("\n  E_engt_transport:"), "the switch row is gone: the grant is a master default");
+			Assert.That(switches, Does.Contain("# E_engt_transport: SHIPPED"));
 		}
 	}
 }

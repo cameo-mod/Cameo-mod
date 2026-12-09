@@ -65,7 +65,6 @@ effect_classes:
   BV_m13_liveness: restraint
   TF4_turtle_fallback_expiry: restraint
   D_zone_topology: capability
-  E_engt_transport: capability
   H_influence_layers: capability
   G_personality_leads: restraint
   I_derived_unit_weights: neutral
@@ -158,9 +157,7 @@ groups:
   D_zone_topology:                   # NOVA ZG-a/b/c — zone-backed RegionMemory + zone-adjacency RegionRouter (#711/#713/#718)
     MasterAiBotModule:
       UseZoneTopology: true
-  E_engt_transport:                  # re-arm the Frans transport provider ONLY after #716 (orders-only, DESIGN §19.8) lands
-    GrantConditionOnBotOwner@engttransport:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+  # E_engt_transport: SHIPPED 2026-12-09 as a master default (WIRE-FIX-01 A7): the grant in ai.yaml names every genericbot holder, noob included. Row retired.
   H_influence_layers:                # NOVA IM-1 — BotInfluenceLayers on the situation snapshot + scout consumption
     MasterAiBotModule:
       UseInfluenceLayers: true

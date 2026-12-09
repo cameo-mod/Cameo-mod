@@ -214,6 +214,10 @@ Player:
 		# ENG-T (DESIGN §22): the ONE transport system — also armed for genericbot under its own
 		# flag so EngineerBotModule can request capture runs through IBotCaptureTransportProvider.
 		RequiresCondition: enable-fransbot || engt-transport
+		# WIRE-FIX-01 A7 (Sonnet 444be2aa): one transport per ground type and one air transport, while the module serves every tier. The defaults (2 and 3)
+		# over the whole ground list could turn refused runs into repeated purchases. Production still goes through UnitBuilder only.
+		MaximumGroundTransportsPerType: 1
+		MaximumAirTransports: 1
 	FransMinelayerBotModule:
 		RequiresCondition: enable-fransbot
 	FransSupportPowerBotModule:

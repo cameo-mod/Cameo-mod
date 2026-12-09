@@ -47,18 +47,16 @@
 	GrantConditionOnBotOwner@bankoverflow:
 		Condition: bank_overflow
 		Bots: noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
-	# ENG-T (#694, DESIGN §22): arms Fransbot's capture-transport service as the genericbot
-	# IBotCaptureTransportProvider. Inert by itself — EngineerBotModule only requests a run when
-	# TransportChance > 0 (default 0). Classic is excluded: the A/B reference stays untouched.
-	# DISARMED by default (Claude, 2026-10-01): the module used to touch actors DIRECTLY (15 CancelActivity/QueueActivity
-	# sites), which would desync a multiplayer game because a bot runs on the host only. That is fixed (ENGT-ORDERS, checked
-	# 2026-11-27): the module has no direct activity call left and every one of its 18 actor commands is a bot.QueueOrder
-	# inside BotIssuer.IssueAs (pinned in EngtOrdersTest). The grant stays inert `Bots: fransbot` (that type arms it anyway)
-	# until the tier grant is ruled on and proven in a DEV game; the increment A/B re-arms it for genericbot through
-	# tools/ai/increment_switches.yaml.
+	# ENG-T (#694, DESIGN §22): arms Fransbot's capture-transport service as the genericbot IBotCaptureTransportProvider, so the engineer drop
+	# scheduler (EngineerBotModule UseDropScheduler) has a provider. Classic is excluded: it has no genericbot, no scheduler and no lease registry.
+	# ARMED (WIRE-FIX-01 A7, audit 4b7e17bf; design 9d731395, Sonnet 444be2aa; USER 12-08: arm reviewed built-but-off features, one commit each):
+	# the list is the inc3_frans_services list below (every genericbot holder), pinned equal in EngtOrdersTest. Until then the scheduler was armed
+	# with no provider, so no drop could run. Why it is safe now: the module has no direct activity call left and every one of its 18 actor commands
+	# is a bot.QueueOrder inside BotIssuer.IssueAs (ENGT-ORDERS, pinned in EngtOrdersTest), and it takes a passenger only when the unit is free or
+	# held for a capture job (R6, BotMissionLease.TakeFromCapture). The fransbot type is not listed: it has the module through enable-fransbot.
 	GrantConditionOnBotOwner@engttransport:
 		Condition: engt-transport
-		Bots: fransbot
+		Bots: noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# INC-3 (the F1 question as a switch): arms the eight Frans pure-service modules on the
 	# bots named below — the arm sets `Bots: hard, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech`
 	# (genericbot && hardbot, exactly the F1-ctrl population; classic stays Frans-free).
@@ -4860,6 +4858,9 @@ Player:
 		# noob is one step below easiest by extrapolation). Trigger A (25-tick opportunity scan) has no per-tier switch.
 		# TransportChance above stays only for the DEV ed_engdrop Disabled arm (the legacy roll).
 		UseDropScheduler: true
+		# WIRE-FIX-01 A7 (C1): one engineer per run. After boarding, the transport module reads only the run's first engineer (IsPassengerLoaded = the anchor),
+		# so a run of several could leave riders in the craft. The cap is lifted by the commit that makes those sites run-aware.
+		TransportRunMax: 1
 		DropChancePctEasy: 55
 		DropChancePctHard: 100
 		DropIntervalTicksEasy: 495
