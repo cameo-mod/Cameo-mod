@@ -248,9 +248,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (TokensRemaining < keys.Count)
 				return false;
 
+			var before = lastToken; // S13 L2: a stored token above this was issued by THIS call
 			for (var i = 0; i < keys.Count; i++)
 			{
 				var known = leases.TryGetValue(keys[i], out var l);
+
+				// S13 L2 (latent: the one caller passes each unit once): a key listed twice is taken ONCE. The repeat reports the first answer,
+				// spends no second token and queues no ended event for the lease this call just made.
+				if (known && l.Token > before)
+				{
+					for (var j = 0; j < i; j++)
+					{
+						if (EqualityComparer<TKey>.Default.Equals(keys[j], keys[i]))
+						{
+							previous[i] = previous[j];
+							break;
+						}
+					}
+
+					continue;
+				}
+
 				previous[i] = known && Live(keys[i], l, now) ? l.Owner : null;
 				var reason = known ? EndReason(keys[i], l, now, BotLeaseEndReason.Preempted) : default;
 				Put(keys[i], new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken()));
@@ -364,8 +382,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var expired = 0;
 			var dead = 0;
 			List<Exception> failures = null;
-			foreach (var (key, l) in leases.ToList())
+			foreach (var key in leases.Keys.ToList())
 			{
+				// S13 L1 (latent: no handler touches the table today): judge the lease that is stored NOW, not the copy taken before the sweep.
+				// A handler of an earlier end may have released this key (nothing left to do) or claimed or renewed it (its live lease stays).
+				if (!leases.TryGetValue(key, out var l))
+					continue;
+
 				if (gone(key) || GoneKey(key))
 				{
 					Drop(key);
