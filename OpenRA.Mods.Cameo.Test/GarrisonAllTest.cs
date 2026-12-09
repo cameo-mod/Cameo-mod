@@ -127,7 +127,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var inc = RepoFile("tools/ai/increment_switches.yaml");
 			Assert.That(inc, Does.Contain("gc_all_01: capability").And.Contain("GarrisonAll: true"));
 			var learn = RepoFile("tools/ai/learnables.yaml");
-			var ranks = new[] { ("ga.w_flank", 89), ("ga.w_middle", 90), ("ga.w_tech", 91), ("ga.w_cover", 92), ("ga.cover_radius_cells", 93), ("ga.tech_reach_cells", 94), ("ga.max_claims", 95) };
+			var ranks = new[] { ("ga.w_flank", 110), ("ga.w_middle", 111), ("ga.w_tech", 112), ("ga.w_cover", 113), ("ga.cover_radius_cells", 114), ("ga.tech_reach_cells", 115), ("ga.max_claims", 116) };
 			foreach (var (key, rank) in ranks)
 				Assert.That(learn, Does.Contain("    " + key + ":\n        rank: " + rank + "\n"), key);
 		}
