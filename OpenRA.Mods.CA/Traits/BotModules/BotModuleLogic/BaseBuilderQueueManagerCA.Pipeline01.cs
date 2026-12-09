@@ -94,12 +94,12 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			PickObserved(item.Name, pickStage, pickCandidate, snapshot.Bank);
 			AdmitPlanned(bot, queue, item);
-			prodCapAccepted = item.Name; prodCapAcceptedTick = world.WorldTick; // A' (DESIGN_02 §3): last accepted start and its tick, carried on the prod_cap line. Observation only.
 
 			// c6: only the admitted S8 candidate moves the cycle (the stage source is a query); the production type tried, also when A5 built the power plant instead.
 			if (pickStage == BaseBuildStage.S8ProductionCycle)
 				lastCycledProduction = pickCandidate;
 
+			prodCapAccepted = item.Name; prodCapAcceptedTick = world.WorldTick; // A' (DESIGN_02 §3): last accepted start and its tick, carried on the prod_cap line. Observation only.
 			return true;
 		}
 
