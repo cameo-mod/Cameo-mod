@@ -284,7 +284,11 @@ namespace OpenRA.Mods.Cameo.Test
 			foreach (var id in new[] { "tp_focus_guerrilla", "tp_focus_harass", "tp_focus_stealth", "tp_focus_protection" })
 				Assert.That(ids, Does.Contain(id), "TARGET-PRIO S1b: one row per squad type");
 
-			Assert.That(ids.Count(i => i.StartsWith("tp_", StringComparison.Ordinal)), Is.EqualTo(9));
+			// TP-2 S1c adds tp_alloc_subset, S2 (f) adds tp_quota_fair.
+			foreach (var id in new[] { "tp_alloc_subset", "tp_quota_fair" })
+				Assert.That(ids, Does.Contain(id), "TARGET-PRIO TP-2: S1c and S2 (f) rows");
+
+			Assert.That(ids.Count(i => i.StartsWith("tp_", StringComparison.Ordinal)), Is.EqualTo(11));
 		}
 	}
 }
