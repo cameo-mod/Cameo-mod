@@ -68,6 +68,10 @@ namespace OpenRA.Mods.CA.Traits
 				&& !target.FrozenActor.Owner.NonCombatant)
 				return false;
 
+			// No base known yet (the default cell): nothing is "inside the base".
+			if (initialBaseCenter == default)
+				return false;
+
 			var radius = PressureEarlyKnob(PressureBaseRadiusKnob, Info.PressureBaseRadiusCells, 6, 30);
 			var cell = World.Map.CellContaining(target.CenterPosition);
 			return RaidPackage.InsideBase((cell - initialBaseCenter).LengthSquared, radius);

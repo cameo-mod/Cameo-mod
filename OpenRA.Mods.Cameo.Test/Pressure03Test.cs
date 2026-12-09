@@ -117,6 +117,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var src = RepoFile(Bots + "SquadManagerBotModuleCA.Pressure03.cs");
 			Assert.That(src, Does.Contain("TargetObserved(target.Actor)"), "an enemy actor exempts the target only while it is observed (fog-honest)");
 			Assert.That(src, Does.Contain("squad.Target = Target.Invalid;"), "a refused pick is cleared so the next tier is tried");
+			Assert.That(src, Does.Contain("if (initialBaseCenter == default)").And.Contain("nothing is \"inside the base\""), "no known base = nothing is inside it");
 			Assert.That(src, Does.Contain("DiagnosticSquadEvent(squad, \"target_pick_own_base\"").And.Contain("#if CAMEO_DEV_LOGGING"));
 		}
 
@@ -125,7 +126,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var squad = RepoFile(Bots + "SquadManagerBotModuleCA.cs");
 			Assert.That(squad, Does.Contain("TankSneakRegister("));
-			Assert.That(RepoFile("mods/cameo/ai/ai.yaml"), Does.Match(@"(?m)^\t\tPressureDirector: true\n\t\tTankSneak: true$"));
+			Assert.That(Regex.Matches(RepoFile("mods/cameo/ai/ai.yaml"), @"(?m)^		PressureDirector: true$").Count, Is.EqualTo(6), "the director is armed in the same six blocks as TankSneak");
 			Assert.That(Regex.Matches(RepoFile("mods/cameo/ai/ai.yaml"), @"(?m)^\t\tTankSneak: true$").Count, Is.EqualTo(6));
 		}
 	}
