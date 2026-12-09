@@ -37,8 +37,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void A2TheCapturerListNamesTheTwoTiberianSunEngineersTheFactionsBuild()
 		{
 			// tsengineer is the template; the buildable actors are ts_gdi_engineer and forgotten_engineer, and the engineer module reads this list.
-			var line = Source("packaging/ai.yaml").Split('
-').Single(l => l.TrimStart().StartsWith("CapturingActorTypes:", StringComparison.Ordinal));
+			var line = Source("packaging/ai.yaml").Split('\n').Single(l => l.TrimStart().StartsWith("CapturingActorTypes:", StringComparison.Ordinal));
 			var names = line.Split(':')[1].Split(',').Select(n => n.Trim()).ToArray();
 			foreach (var engineer in new[] { "ts_gdi_engineer", "forgotten_engineer", "ts_nod_engineer", "cabal_engineer" })
 				Assert.That(names, Does.Contain(engineer));
