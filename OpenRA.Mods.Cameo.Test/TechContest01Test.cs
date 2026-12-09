@@ -131,5 +131,15 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(plan.SendEngineer, Is.False, state.ToString());
 			}
 		}
+
+		[Test]
+		public void TechSiteNeedsTheGivesTechMarker()
+		{
+			Assert.That(TechContestRules.IsTechSiteGivesTech(true, true, false, true), Is.True, "pre-placed capturable tech-granting building (factory class)");
+			Assert.That(TechContestRules.IsTechSiteGivesTech(true, true, false, false), Is.False, "pre-placed without the marker: oil derrick class is income, not tech");
+			Assert.That(TechContestRules.IsTechSiteGivesTech(true, true, true, true), Is.False, "buildable tech-granting building (Tech Center class) is not a tech site");
+			Assert.That(TechContestRules.IsTechSiteGivesTech(true, false, false, true), Is.False, "not capturable");
+			Assert.That(TechContestRules.IsTechSiteGivesTech(false, true, false, true), Is.False, "not a building");
+		}
 	}
 }

@@ -143,6 +143,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				"farther one (the far oil derrick) was never tried. Here each capturer may try up to CaptureTargetTries candidates per evaluation; route",
 				"searches stay inside the per-tick SafeRoute cap. Off = the old pass. Row eng_prio_all_candidates.")]
 			public readonly bool PriorityPassAllCandidates = false;
+			[Desc("TECH-CONTEST-01 S4b-1 (DESIGN_03, GivesTech basis): the engineer leg of the tech contest. A tech site is a pre-placed,",
+				"capturable building that no player can build and that carries the GivesTech marker (the engine's tech-granting buildings).",
+				"A neutral site gets an engineer capture; an enemy-held site gets one when a route exists (its attack leg is S4b-2).",
+				"Off = the capture pipeline is unchanged.")]
+			public readonly bool TechContestRecapture = false;
 
 		[Desc("Ticks between capture evaluations.")]
 		public readonly int MinimumCaptureDelay = 375;
@@ -1194,6 +1199,70 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						next++;
 				}
 
+				if (next >= capturers.Count)
+					return;
+			}
+
+			// TECH-CONTEST-01 S4b-1 (DESIGN_03, Leader ruling 12-09: GivesTech basis): the engineer leg of the tech contest.
+			int TechContestEngineers(IBot bot, IBotUnitLeases leases, List<TraitPair<CaptureManager>> engineers, int first)
+			{
+				var techSites = new List<(Actor Site, TechContestRules.TechSiteState State)>();
+				foreach (var a in world.Actors)
+				{
+					var captureManager = a.TraitOrDefault<CaptureManager>();
+					var techSite = TechContestRules.IsTechSiteGivesTech(
+						a.Info.HasTraitInfo<BuildingInfo>(), captureManager != null, a.Info.HasTraitInfo<BuildableInfo>(), BotUnitRoles.GivesTechPrerequisite(a.Info));
+					if (!techSite || !Judge(a, out var owner) || owner == null)
+						continue;
+
+					var relationship = player.RelationshipWith(owner);
+					var candidate = TechContestRules.IsTechCandidate(techSite, owner == player, Info.CapturableRelationships.HasRelationship(relationship));
+					if (!candidate || TargetFull(a) || Dormant(a) || ClaimedByOutrankingAlly(a))
+						continue;
+
+					var state = relationship == PlayerRelationship.Enemy ? TechContestRules.TechSiteState.EnemyHeld : TechContestRules.TechSiteState.Neutral;
+					techSites.Add((a, state));
+				}
+
+				var index = first;
+				foreach (var (site, state) in techSites
+					.OrderBy(t => ShardTier(t.Site)).ThenBy(t => (t.Site.CenterPosition - baseCenter).LengthSquared)
+					.Take(Info.MaximumCaptureTargetOptions))
+				{
+					if (index >= engineers.Count)
+						break;
+
+					var engineer = engineers[index];
+					var captureManager = site.TraitOrDefault<CaptureManager>();
+					if (captureManager == null || !CanCapture(engineer.Trait, site, captureManager))
+					{
+						RecordCapture(world.WorldTick, "tech_contest", "skipped", "cannot_capture", site);
+						continue;
+					}
+
+					var reachable = TryRoute(engineer.Actor, site, out var waypoints, out var fullRoute);
+					var sendEngineer = state == TechContestRules.TechSiteState.Neutral
+						? reachable
+						: TechContestRules.PlanEnemyHeld(state, reachable).SendEngineer;
+					if (!sendEngineer)
+					{
+						RecordCapture(world.WorldTick, "tech_contest", "skipped", reachable ? "no_send" : "unreachable", site);
+						continue;
+					}
+
+					if (Assign(bot, leases, engineer.Actor, EngineerJob.Capture, new Order("CaptureActor", engineer.Actor, Target.FromActor(site), true), site, waypoints, fullRoute))
+					{
+						RecordCapture(world.WorldTick, "tech_contest", "sent", state.ToString(), site);
+						index++;
+					}
+				}
+
+				return index;
+			}
+
+			if (Info.TechContestRecapture && next < capturers.Count)
+			{
+				next = TechContestEngineers(bot, leases, capturers, next);
 				if (next >= capturers.Count)
 					return;
 			}
