@@ -436,6 +436,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			/// <summary>Set by the commit: lease-ended events and LeaseLost callbacks, run after the order is dispatched.</summary>
 			public Action AfterDispatch;
+
+			/// <summary>WIRE-FIX-01 A1: the unit whose own ability order passed without a lease check (stamped and counted by RECORD, never by the evaluation).</summary>
+			public Actor SelfAbilityPassed { get; init; }
+
+			/// <summary>WIRE-FIX-01 A1: the unit whose own ability order was inside its gap and so took the ordinary lease verdict.</summary>
+			public Actor SelfAbilityInGap { get; init; }
 		}
 
 		/// <summary>
@@ -466,6 +472,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			BotModules.BotUnitLeaseRegistry registry = null;
 			var registryResolved = false;
 			var members = new List<GateMember>();
+			Actor selfAbilityPassed = null, selfAbilityInGap = null;
 
 			// Judges one member on its own lease. The registry lookup runs once per order and only when a judgeable member
 			// exists (dead, foreign-owned and non-moving members pass through unjudged, BotOrderGroup.UnitInScope). Resolved at
@@ -488,8 +495,23 @@ namespace OpenRA.Mods.Cameo.Traits
 					&& IsTransportSelfUnload(issuer, o.OrderString, unit.Info.HasTraitInfo<CargoInfo>()))
 					return true;
 
-				var lease = ((IBotUnitLeases)registry).LeaseOf(unit);
+				// WIRE-FIX-01 A1 (row self_ability_orders): the unit's own armed ability order passes without a lease check, at most once per gap on that unit.
+				// Reads only: the stamp and the counts are written by GateRecord, so a deferred order leaves no trace. Inside the gap the ordinary verdict below decides.
 				var ri = registry.Info;
+				if (ri.SelfAbilityOrders.Count > 0 && o.Subject == unit && o.GroupedActors == null
+					&& BotModules.BotSelfAbility.Candidate(issuer, o.OrderString, o.Target.Type != TargetType.Invalid, false, unit == player.PlayerActor,
+						ri.SelfAbilityOrders, o.OrderString != BotModules.BotSelfAbility.DeployOrder || IsUndeployed(unit)))
+				{
+					if (BotModules.BotSelfAbility.GapOpen(registry.LastSelfAbilityPass(unit), world.WorldTick, ri.SelfAbilityMinGapTicks))
+					{
+						selfAbilityPassed = unit;
+						return true;
+					}
+
+					selfAbilityInGap = unit;
+				}
+
+				var lease = ((IBotUnitLeases)registry).LeaseOf(unit);
 
 				// UBA-CORE-02-STALE: the issuer still holds the unit, but under another lease or mission than when this order was queued: drop it.
 				// Only a stamp captured at queue time is judged, so the row being off (no stamps) leaves the gate exactly as it was.
@@ -514,7 +536,25 @@ namespace OpenRA.Mods.Cameo.Traits
 				gated = !filtered ? order : survivors.Length == 0 ? null : BotModules.BotOrderGroup.RebuildWithMembers(order, survivors);
 			}
 
-			return new GatePlan(issuer, emergency, gated, members);
+			return new GatePlan(issuer, emergency, gated, members) { SelfAbilityPassed = selfAbilityPassed, SelfAbilityInGap = selfAbilityInGap };
+		}
+
+		// WIRE-FIX-01 A1 (Sonnet e229aa26 C4): GrantConditionOnDeploy is a toggle, so the pass is given in the deploy direction only: every enabled deploy trait of the unit is undeployed.
+		static bool IsUndeployed(Actor unit)
+		{
+			var any = false;
+			foreach (var deploy in unit.TraitsImplementing<GrantConditionOnDeploy>())
+			{
+				if (deploy.IsTraitDisabled)
+					continue;
+
+				if (deploy.DeployState != DeployState.Undeployed)
+					return false;
+
+				any = true;
+			}
+
+			return any;
 		}
 
 		/// <summary>Revalidation after the budget check: every judged unit is still held by the exact holder and token it was judged against.</summary>
@@ -560,12 +600,19 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// <summary>RECORD: counters, the decision-log anomaly and the crossed-order note, once, for an order that was issued or died at the gate (never for a deferred one).</summary>
 		void GateRecord(GatePlan plan)
 		{
-			if (plan.Members.Count == 0)
+			if (plan.Members.Count == 0 && plan.SelfAbilityPassed == null)
 				return;
 
 			var registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
 			if (registry == null)
 				return;
+
+			// WIRE-FIX-01 A1: the pass is stamped here, once the order is out (reason self_ability); a candidate inside its gap that the lease verdict refused is counted as self_ability_capped.
+			if (plan.SelfAbilityPassed != null && plan.Gated != null)
+				registry.NoteSelfAbilityPass(plan.SelfAbilityPassed);
+
+			if (plan.SelfAbilityInGap != null && plan.Gated == null)
+				registry.NoteSelfAbilityCapped();
 
 			var ri = registry.Info;
 			foreach (var m in plan.Members)

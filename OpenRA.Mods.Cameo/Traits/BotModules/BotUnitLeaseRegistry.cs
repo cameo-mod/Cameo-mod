@@ -632,6 +632,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Two different modules ordering one unit within this many ticks count as a crossed order. 0 disables.")]
 		public readonly int CrossedOrderWindowTicks = 100;
 
+		[Desc("WIRE-FIX-01 A1 (row self_ability_orders): order names a unit's own trigger (issuer ExternalBotOrdersManager, the unit itself, no target) may issue although another module holds",
+			"the unit's lease: the order passes the gate without a lease check and no lease changes hands. GrantConditionOnDeploy passes only while the unit is undeployed.",
+			"Empty = no such pass: identical to before. The armed list is GrantConditionOnDeploy, GrantTimedConditionOnDeploy, Detonate (armed in its own commit after a DEV game).")]
+		public readonly HashSet<string> SelfAbilityOrders = [];
+
+		[Desc("WIRE-FIX-01 A1: ticks between two self-ability passes on ONE unit; inside the gap the order is judged as before (refused when another module holds the unit).",
+			"A prior, clamped to 25..1500 (BotSelfAbility); it applies only to the pass, never to an unleased unit or to the holder's own orders.")]
+		public readonly int SelfAbilityMinGapTicks = 250;
+
 		public override object Create(ActorInitializer init) { return new BotUnitLeaseRegistry(init.Self, this); }
 	}
 
@@ -663,6 +672,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public int Denied { get; private set; }
 		public int Expired { get; private set; }
 		public int Gone { get; private set; }
+
+		// WIRE-FIX-01 A1: the last self-ability pass per unit, and its two counts (reasons self_ability and self_ability_capped). Not saved: after a load every gap is open once.
+		readonly BotSelfAbilityStamps<Actor> selfAbility = new();
+		public int SelfAbilityPasses { get; private set; }
+		public int SelfAbilityCapped { get; private set; }
+
+		/// <summary>The tick of the unit's last self-ability pass, null when it had none. A read: the order gate's evaluation stays free of writes.</summary>
+		public int? LastSelfAbilityPass(Actor unit) => selfAbility.LastPass(unit);
+
+		/// <summary>Called by the order gate's RECORD step only, for a pass whose order was dispatched.</summary>
+		public void NoteSelfAbilityPass(Actor unit)
+		{
+			selfAbility.NotePass(unit, world.WorldTick);
+			SelfAbilityPasses++;
+		}
+
+		/// <summary>Called by the order gate's RECORD step only: a candidate inside its gap was refused by the ordinary lease verdict.</summary>
+		public void NoteSelfAbilityCapped() => SelfAbilityCapped++;
 
 		public BotUnitLeaseRegistry(Actor self, BotUnitLeaseRegistryInfo info)
 			: base(info)
@@ -1103,6 +1130,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var (expired, gone) = table.Prune(world.WorldTick, LifecycleOn ? LifecycleGone : IsGone);
 			Expired += expired;
 			Gone += gone;
+			if (selfAbility.Count > 0)
+				selfAbility.Prune(world.WorldTick, LifecycleOn ? LifecycleGone : IsGone);
+
 			var summary = (table.Count, Claims, Denied, Expired, Gone);
 			if (summary != lastSummary)
 			{
