@@ -68,6 +68,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return false;
 		}
 
+		/// <summary>N1 (Fable review R_CRAWL_REACH_02_A_32052C99_01): the filter left no serving grant but the player still owns area-giving buildings. The old anchors stand, so the replan never idles because of the filter.</summary>
+		public static bool UseUnfilteredFallback(int servingCount, int unfilteredCount) => servingCount == 0 && unfilteredCount > 0;
+
 		/// <summary>
 		/// The start-reach term of the eligibility: the row is on, the field is at most <paramref name="startHops"/> link hops from the frontier, and it is not beyond the crawl cap
 		/// (CrawlMaxDistance, still measured from the yards). It is OR-ed onto the yard rule, so the row only ever adds reach: a field the yard rule admitted stays admitted.

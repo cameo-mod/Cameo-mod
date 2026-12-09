@@ -4279,6 +4279,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var anchorRadiusOn = false;
 			var anchorNeedsProvider = false;
 			List<(CPos Cell, int RangeCells)> anchorProviders = null;
+			var unfilteredBuildingCells = anchorRow ? new List<CPos>() : null;
 			if (anchorRow)
 			{
 				anchorAreaTypes = crawlLink.Info?.TraitInfoOrDefault<RequiresBuildableAreaInfo>()?.AreaTypes;
@@ -4346,7 +4347,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				if (a.Info.HasTraitInfo<GivesBuildableAreaInfo>())
 				{
-					// The tiles below stay unfiltered: CoverageTick builds the same refinery-coverage model input with the unfiltered predicate, and whichever ran first wins.
+					// The fallback list keeps every GBA building (N1), and the tiles below stay unfiltered too: CoverageTick builds the same refinery-coverage model input with the unfiltered predicate, and whichever ran first wins.
+					unfilteredBuildingCells?.Add(a.Location);
 					if (!anchorRow || ServesAsCrawlAnchor(a, anchorAreaTypes, anchorRadiusOn, anchorNeedsProvider, anchorProviders))
 						buildingCells.Add(a.Location);
 
@@ -4365,6 +4367,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			CheckYardRefresh(yardCells);
 			ownYardCells = yardCells;
 			expandContextTick = int.MinValue; // the cached ExpandContext may hold the previous yards list as its anchors
+			// CRAWL-REACH-02 N1 (Fable review R_CRAWL_REACH_02_A_32052C99_01): when no own grant serves the link (build radius on and no provider in range, an area-type mismatch) the old anchors stand: the replan never idles because of the filter.
+			if (CrawlStartGate.UseUnfilteredFallback(buildingCells.Count, unfilteredBuildingCells?.Count ?? 0))
+				buildingCells.AddRange(unfilteredBuildingCells);
+
 			if (buildingCells.Count == 0)
 			{
 				Idle("no own building gives buildable area");

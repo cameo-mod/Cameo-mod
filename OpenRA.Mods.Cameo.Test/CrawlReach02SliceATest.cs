@@ -195,6 +195,23 @@ namespace OpenRA.Mods.Cameo.Test
 			public bool TryResolvePermille(string knob, out int permille) { permille = value; return true; }
 		}
 
+		// ---- 2b. N1 (Fable review R_CRAWL_REACH_02_A_32052C99_01): no serving grant never idles the replan ----
+
+		[Test]
+		public void WhenNoGrantServesTheOldAnchorsStandAndTheReplanDoesNotIdle()
+		{
+			Assert.That(CrawlStartGate.UseUnfilteredFallback(0, 3), Is.True, "the filter removed every building but the player still owns area-giving ones");
+			Assert.That(CrawlStartGate.UseUnfilteredFallback(2, 3), Is.False, "a serving grant exists: the filtered frontier stands");
+			Assert.That(CrawlStartGate.UseUnfilteredFallback(0, 0), Is.False, "no area-giving building at all: the old idle verdict stays");
+
+			var planner = Planner();
+			Assert.That(planner, Does.Contain("var unfilteredBuildingCells = anchorRow ? new List<CPos>() : null;"), "collected only with the row on");
+			Assert.That(planner, Does.Contain("unfilteredBuildingCells?.Add(a.Location);"));
+			var fallback = Section(planner, "if (CrawlStartGate.UseUnfilteredFallback(", "Idle(\"no own building gives buildable area\")");
+			Assert.That(fallback, Does.Contain("buildingCells.AddRange(unfilteredBuildingCells);"));
+			Assert.That(fallback, Does.Contain("if (buildingCells.Count == 0)"), "the fallback runs before the idle check");
+		}
+
 		// ---- 3. Row off reproduces today's behaviour ----
 
 		[Test]
@@ -314,15 +331,15 @@ namespace OpenRA.Mods.Cameo.Test
 			if (following.Success)
 				row = row.Substring(0, following.Index + 1);
 
-			Assert.That(row, Does.Contain("\n        rank: 58\n"));
+			Assert.That(row, Does.Contain("\n        rank: 62\n"));
 			Assert.That(row, Does.Contain("bounds: min=1,max=4,safety_floor=1,unit=link_hops"));
 			Assert.That(row, Does.Contain("\n        prior: 2\n"));
 			Assert.That(row, Does.Contain("method: learn_all_v1_four_value_geometric_mean"));
 			Assert.That(row, Does.Contain("scope_keys: faction,matchup,doctrine"));
 			Assert.That(row, Does.Contain("state: wired_inert_without_provider"));
 
-			// Rank 58 is used once: the rank test of the registry holds the same rule for every row.
-			Assert.That(Regex.Matches(registry, @"\n        rank: 58\n").Count, Is.EqualTo(1));
+			// Rank 62 is used once: the rank test of the registry holds the same rule for every row.
+			Assert.That(Regex.Matches(registry, @"\n        rank: 62\n").Count, Is.EqualTo(1));
 		}
 
 		// ---- 6. The DEV line and the cost shape ----
