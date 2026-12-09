@@ -305,9 +305,12 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			// Income and spending since the previous series line, from the player's own running totals.
 			var line = BotDecisionLine.Begin("series", tick, "modular_bot")
-				.Int("seat", moduleLogSeat)
+					.Int("seat", moduleLogSeat)
+#if CAMEO_DEV_LOGGING
 					.Long("wall_ms", SlowWallMs)
-					.Bool("world_tick_us_omitted", true);
+					.Bool("world_tick_us_omitted", true)
+#endif
+					;
 
 			// A missing provider writes no resource fields (absent, not 0), and the income baseline stays where it was.
 			if (moduleLogResources != null)

@@ -787,9 +787,10 @@ namespace OpenRA.Mods.Cameo.Traits
 						var took = Stopwatch.GetTimestamp() - started;
 						RecordModuleCall(t, took, gcStart);
 						if (moduleLogOn)
+						{
 							RecordModuleLog(m, took);
-							if (moduleLogOn)
-								RecordSlowCall(t, took, gcStart, world.WorldTick);
+							RecordSlowCall(t, took, gcStart, world.WorldTick);
+						}
 						if (t is BotModules.ExpansionPlannerBotModule &&
 							world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight is { FlightEnabled: true } flight)
 							flight.FlightExpansionService(Array.IndexOf(world.Players, player), world.WorldTick);
@@ -907,10 +908,10 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		/// <summary>Game end: the scheduler (a world trait, so it receives IGameOver) flushes every registered bot.</summary>
 		public void FlushModuleTiming()
-			{
-				ReportModuleTiming(true);
-				WriteSlowCap(world.WorldTick);
-			}
+		{
+			ReportModuleTiming(true);
+			WriteSlowCap(world.WorldTick);
+		}
 
 		// DEV only (F-B enemy_near_base): every NearBaseProbeTicks, the lowest-id visible armed enemy unit within NearBaseCells of the
 		// base anchor (this player's lowest-id BaseProvider building, the construction yard) opens a trigger. Read only: no RNG, no

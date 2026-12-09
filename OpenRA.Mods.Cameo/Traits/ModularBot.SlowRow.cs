@@ -64,10 +64,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			var gc = gcStart.DeltaCounts();
-			decisionHub.Decisions.Commit(BotDecisionLine.Begin("slow", tick, "modular_bot")
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("slow", tick, ModuleLabel(t))
 				.Int("seat", moduleLogSeat)
-				.Int("t", tick)
-				.Str("module", ModuleLabel(t))
 				.Long("us", us)
 				.Long("utc_ms", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
 				.Int("gc0", gc.Gen0)

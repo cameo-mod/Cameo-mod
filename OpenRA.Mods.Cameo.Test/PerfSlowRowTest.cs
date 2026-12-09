@@ -38,16 +38,18 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheRowIsWrittenOnlyWhereTheModuleLogSwitchIsOn()
+		public void TheRowIsWrittenOnlyInTheDevBranchUnderTheModuleLogSwitch()
 		{
 			var bot = Bot();
-			var log = bot.IndexOf("RecordModuleLog(m, took);", StringComparison.Ordinal);
 			var slow = bot.IndexOf("RecordSlowCall(t, took, gcStart, world.WorldTick);", StringComparison.Ordinal);
+			var devOpen = bot.LastIndexOf("#if CAMEO_DEV_LOGGING", slow, StringComparison.Ordinal);
+			var releaseElse = bot.IndexOf("#else", slow, StringComparison.Ordinal);
 			var gate = bot.LastIndexOf("if (moduleLogOn)", slow, StringComparison.Ordinal);
 			Assert.That(slow, Is.GreaterThanOrEqualTo(0), "the row call exists");
-			Assert.That(gate, Is.GreaterThanOrEqualTo(0), "the row call sits under the moduleLogOn check");
-			Assert.That(gate, Is.GreaterThan(log - 80), "the check is the one at the DEV timing site");
-			Assert.That(bot.IndexOf("#if CAMEO_DEV_LOGGING", StringComparison.Ordinal), Is.LessThan(slow), "the call is inside the DEV branch");
+			Assert.That(devOpen, Is.GreaterThanOrEqualTo(0), "the call sits after the DEV guard opens");
+			Assert.That(gate, Is.GreaterThan(devOpen), "the moduleLogOn check is inside the DEV branch");
+			Assert.That(slow, Is.LessThan(releaseElse), "the call is before the release #else, so it is never in the release build");
+			Assert.That(bot.Substring(gate, slow - gate), Does.Contain("RecordModuleLog(m, took);"), "the row is written in the same guarded block as the module log");
 		}
 
 		[Test]
@@ -55,7 +57,13 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var bot = Bot();
 			Assert.That(bot.Split("RecordSlowCall(").Length - 1, Is.EqualTo(1), "one call site, in the DEV branch");
-			Assert.That(bot, Does.Contain("RecordModuleLog(m, System.Diagnostics.Stopwatch.GetTimestamp() - started);"), "the release branch is unchanged");
+			var slow = bot.IndexOf("RecordSlowCall(", StringComparison.Ordinal);
+			var releaseStart = bot.IndexOf("#else", slow, StringComparison.Ordinal);
+			var releaseEnd = bot.IndexOf("#endif", releaseStart, StringComparison.Ordinal);
+			Assert.That(releaseStart, Is.GreaterThan(slow), "the release branch follows the DEV call");
+			var release = bot.Substring(releaseStart, releaseEnd - releaseStart);
+			Assert.That(release, Does.Not.Contain("RecordSlowCall"), "the release branch has no row call");
+			Assert.That(release, Does.Contain("RecordModuleLog(m, System.Diagnostics.Stopwatch.GetTimestamp() - started);"), "the release branch is unchanged");
 		}
 
 		[Test]
@@ -82,11 +90,29 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheSlowRowCarriesItsOwnTAndModuleOnce()
+		{
+			var row = Row();
+			Assert.That(row, Does.Contain("BotDecisionLine.Begin(\"slow\", tick, ModuleLabel(t))"), "Begin writes t and module");
+			Assert.That(row, Does.Not.Contain(".Int(\"t\""), "no duplicate t key");
+			Assert.That(row, Does.Not.Contain(".Str(\"module\""), "no duplicate module key");
+		}
+
+		[Test]
 		public void TheSeriesRowMarksTheOmittedWorldTick()
 		{
 			var series = Series();
 			Assert.That(series, Does.Contain(".Long(\"wall_ms\", SlowWallMs)"), "wall_ms on the series row");
-			Assert.That(series, Does.Contain(".Bool(\"world_tick_us_omitted\", true);"), "world_tick_us is marked omitted");
+			Assert.That(series, Does.Contain(".Bool(\"world_tick_us_omitted\", true)"), "world_tick_us is marked omitted");
+		}
+
+		[Test]
+		public void TheSeriesDevFieldsSitInsideTheDevGuard()
+		{
+			var series = Series();
+			var guarded = "#if CAMEO_DEV_LOGGING\n\t\t\t\t\t.Long(\"wall_ms\", SlowWallMs)\n\t\t\t\t\t.Bool(\"world_tick_us_omitted\", true)\n#endif\n";
+			Assert.That(series, Does.Contain(guarded), "both DEV-only fields sit between #if CAMEO_DEV_LOGGING and #endif");
+			Assert.That(series.Split("SlowWallMs").Length - 1, Is.EqualTo(1), "no SlowWallMs use outside that guard");
 		}
 
 		[Test]
