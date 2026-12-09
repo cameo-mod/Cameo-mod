@@ -278,6 +278,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CRAWL-LEARN-01 L2b: the prior of the learned knob crawl.route_discount_permille (bounds 1..100), the share of a field's income, in per mille, that is lost for every cell of construction route crawled before its refinery can start. Read through the learned-knob seam; without a provider the prior stands. Only read with CrawlWindow on.")]
 		public readonly int CrawlRouteDiscountPermille = 15;
 
+		[Desc("CRAWL-LEARN-01 F6a FORWARD CRAWL (ablation row crawl_forward; Orchestrator FIX_PLAN_20261209B_01 F6, USER 12-09: the crawl must advance regardless): a COMMITTED goal that still needs links is crawled toward whether or not a refinery anchor is claimable in reach (the 12-09 playtest refused 11 plans with claimable_anchors_in_reach and the chain only grew when a reactor was queued).",
+			"The refinery keeps its place in the queue (the pipeline serves the expansion refinery before the planner's wants); the TF-1 spend allowance and the crawl safety gates still bound the link. Needs crawl_goal_commit. Off = a claimable anchor in reach holds the crawl link back (the pre-row behaviour).")]
+		public readonly bool CrawlForward = false;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -5473,6 +5477,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var crawlRefineryBlocks = CrawlRefineryBlockCount(claimableAnchorsInReach,
 				CrawlAdvanceOnlyOn && Info.CrawlUnbuildableRefineryDoesNotBlock && Target?.Hops > 0 && link.Info != null,
 				HasRefineryWorkOrOption);
+
+			// crawl_forward (F6a): a committed goal that still needs links is crawled toward whether or not a refinery anchor is claimable in reach; the refinery keeps its place in the queue.
+			var blocksBeforeForward = crawlRefineryBlocks;
+			crawlRefineryBlocks = CrawlForwardBlocks(crawlRefineryBlocks, link.Info != null);
+			crawlWantForward = crawlRefineryBlocks != blocksBeforeForward;
+			if (crawlWantForward)
+				RecordCrawlForward(claimableAnchorsInReach, link.Info?.Name);
+
 			if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, crawlRefineryBlocks, link.Info != null))
 			{
 				LinkWantOffLog(Target?.Hops, crawlRefineryBlocks, link.Info?.Name);
@@ -5485,7 +5497,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
-			crawlWantBypassedRefineryGate = claimableAnchorsInReach > 0 && crawlRefineryBlocks == 0;
+			crawlWantBypassedRefineryGate = claimableAnchorsInReach > 0 && crawlRefineryBlocks == 0 && !crawlWantForward;
 
 			// crawl_advance_only: a crawl whose target lies beyond the crawl cap of every own yard is not started (a committed crawl was admitted when it began).
 			if (CrawlAdvanceOnlyOn && !(CrawlTargetStickyOn && crawlCommitIndex == Target.Value.Index)

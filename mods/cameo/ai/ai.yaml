@@ -4685,6 +4685,8 @@ Player:
 		CrawlRoute: true
 		# CRAWL-LEARN-01 L2b ROLLING ROUTE (ablation row crawl_window; USER addendum 12-09, U1: order the next three resource fields so total income and income over time are best with the shortest overall crawl): the order of the crawl fields is the best of every ordered triple of the six best fields, scored as income over time per cell of construction route (the route search's distances around cliffs and water, never straight lines), with the learned discount per route cell (prior CrawlRouteDiscountPermille 15, knob crawl.route_discount_permille). The head is picked when no goal is committed; only the head is reserved against the MCV planner, and the window is re-planned when it takes field 2 or 3.
 		CrawlWindow: true
+		# CRAWL-LEARN-01 F6a FORWARD CRAWL (ablation row crawl_forward; Orchestrator FIX_PLAN_20261209B_01 F6, USER 12-09: the crawl must advance regardless): a COMMITTED goal that still needs links is crawled toward whether or not a refinery anchor is claimable in reach (the 12-09 playtest refused 11 plans with claimable_anchors_in_reach). The refinery keeps its place in the queue (the expansion refinery is served before the planner's wants); the TF-1 spend allowance and the crawl safety gates still bound the link.
+		CrawlForward: true
 		# YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): an own yard that appears, is lost, is captured or transforms refreshes the planner's yard list and the ExpandContext generation at once, not at the next 250-tick replan.
 		YardRefresh: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves
