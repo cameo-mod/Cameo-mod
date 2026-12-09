@@ -92,7 +92,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(planner, Does.Contain("\t\t\t\t\tCommitCrawl(Target.Value);"), "the commit goes through CommitCrawl");
 			Assert.That(planner, Does.Contain("crawlOwnCells = buildingCells;\n\t\t\tTarget = ChooseTarget(scores);"), "the own cells are set before the choice");
 			Assert.That(Count(planner, "safetyThreatRefused = true;"), Is.EqualTo(2), "uncovered and contested front only; parity, scout and farmed route are not a threat pause");
-			Assert.That(planner, Does.Contain("crawlPauseSince = CrawlPauseStart(!mandatoryPower && !safetyAdmits && safetyThreatRefused, pauseCarry, pauseTick);"), "mandatory power never pauses");
+			// CRAWL-FIX-E X2 change 4 (Leader GO on PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3): a parity refusal with the hold row on starts the same pause clock; safetyParityRefused is false with that row off.
+			Assert.That(planner, Does.Contain("crawlPauseSince = CrawlPauseStart(!mandatoryPower && !safetyAdmits && (safetyThreatRefused || safetyParityRefused), pauseCarry, pauseTick);"), "mandatory power never pauses");
 			Assert.That(planner, Does.Contain("var pauseCarry = crawlPauseSince;\n\t\t\tcrawlPauseSince = -1;\n\t\t\tcrawlWantBypassedRefineryGate = false;\n\t\t\twantedLinkBuilding = null;"),
 				"the pause clock is reset at the top of UpdateCrawlWant and carried only into the pause block, so an early return (no link wanted, beyond the cap) breaks the run");
 			Assert.That(Count(planner, "crawlPauseSince = -1;"), Is.GreaterThanOrEqualTo(3), "the top reset, the commit reset and the expiry reset");

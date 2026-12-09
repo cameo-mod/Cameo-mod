@@ -307,7 +307,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var planner = Planner();
 			var choose = Section(planner, "FieldScore? ChooseTarget(List<FieldScore> scores)", "string wantedFrontDefence;");
 			var itinerary = choose.IndexOf("crawlItinerary = itinerary.Select(f => f.Index).ToArray();", StringComparison.Ordinal);
-			var keep = choose.IndexOf("KeepCommittedGoal(scores, yards, teamClaimCenters)", StringComparison.Ordinal);
+			var keep = choose.IndexOf("KeepCommittedGoal(scores, yards, teamClaimCenters, itinerary, out var flapPick)", StringComparison.Ordinal);
 			var head = choose.IndexOf("if (itinerary.Length > 0)", StringComparison.Ordinal);
 			Assert.That(itinerary, Is.GreaterThanOrEqualTo(0));
 			Assert.That(keep, Is.GreaterThan(itinerary), "after the itinerary is stored");
@@ -320,7 +320,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var keepBody = Section(Goal(), "FieldScore? KeepCommittedGoal(", "// The goal is committed at the pick");
 			Assert.That(keepBody, Does.Contain("CrawlGoal.Judge(present, present ? goal.Hops : 0, present && CrawlGoalEligible(goal, yards, teamClaimCenters),"));
 			Assert.That(keepBody, Does.Contain("BestGoalChallenger(scores, goal, yards, teamClaimCenters, out challenger, out challengerIndex)"));
-			Assert.That(keepBody, Does.Not.Contain("itinerary"), "the challenger is not the lookahead head (review F2)");
+			// CRAWL-FIX-E X2 (crawl_goal_flap_guard, Leader GO on PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3) supersedes review F2 with its row on: the challenger is the first fitting itinerary entry and is
+			// then the pick. With the row off the legacy rival above (all fields, not the lookahead head) stands.
+			Assert.That(keepBody, Does.Contain("if (flapGuard)\n\t\t\t\t{\n\t\t\t\t\tchallengerAt = ItineraryChallengerOf(itinerary, goal, yards, teamClaimCenters);"));
+			Assert.That(keepBody, Does.Contain("else\n\t\t\t\t\tBestGoalChallenger(scores, goal, yards, teamClaimCenters, out challenger, out challengerIndex);"), "row off: the legacy rival");
 			Assert.That(keepBody, Does.Contain("RecordCrawlGoal(\"crawl_goal_release\""));
 			Assert.That(keepBody, Does.Contain("crawlCommitIndex = -1;"));
 

@@ -322,6 +322,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"The refusal reads 'army parity team {ratio}<{floor}'. Needs UseCrawlSafety. Off = gate (e) compares the own army alone with every enemy's remembered army (a 6v6 reads 1 army against 6).")]
 		public readonly bool CrawlParityTeam = false;
 
+		[Desc("CRAWL-FIX-E X2 FLAP GUARD (ablation row crawl_goal_flap_guard; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3): the committed crawl goal's challenger is the first fitting entry of the itinerary the plan built, and after a beaten release",
+			"that challenger is the pick; a same-plan re-commit of the released field keeps its clocks (row crawl_goal_recommit). With the sub-row crawl_parity_clock_hold a parity refusal starts the pause clock (pause_bound_parked ends it)",
+			"and holds the stall clock for at most CrawlMaxPause ticks from the hold start on the committed goal. Needs crawl_goal_commit. Off = the challenger is the best score of all fields and the release returns the itinerary head.")]
+		public readonly bool CrawlGoalFlapGuard = false;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -1357,10 +1362,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void CommitCrawl(FieldScore f)
 		{
+			crawlRecommitRestored = false;
 			if (crawlCommitIndex == f.Index)
 				return;
 
 			crawlCommitIndex = f.Index;
+
+			// CRAWL-FIX-E X2 change 2: the field released earlier in this same plan keeps its clocks (no same-plan flap resets the stall clock).
+			if (RestoreRecommit(f.Index))
+				return;
+
 			crawlProgressTick = world.WorldTick;
 			crawlProgressDist = CrawlDistanceTo(f.Center);
 			crawlPauseSince = -1;
@@ -1576,9 +1587,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// crawl_goal_commit: the committed goal stands until reached, unreachable, lost or beaten by the learned margin; the lookahead head is only its challenger.
 				if (CrawlGoalCommitOn)
 				{
-					var committedGoal = KeepCommittedGoal(scores, yards, teamClaimCenters);
+					var committedGoal = KeepCommittedGoal(scores, yards, teamClaimCenters, itinerary, out var flapPick);
 					if (committedGoal.HasValue)
 						return committedGoal;
+
+					// CRAWL-FIX-E X2 change 1 (crawl_goal_flap_guard): after a beaten release the challenger that won the judgement is the pick, not the itinerary head.
+					if (flapPick.HasValue)
+						return flapPick;
 				}
 
 				if (itinerary.Length > 0)
@@ -5475,6 +5490,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			wantedLinkBuilding = null;
 			crawlRefusalRunsClock = false;
 			crawlOwnQueueRefused = false;
+			safetyParityRefused = false;
 			wantWasMandatory = false;
 			crawlTargetEdge = null;
 			crawlFrontierAnchor = null;
@@ -5604,9 +5620,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					pauseCarry = -1;
 				}
 
-				crawlPauseSince = CrawlPauseStart(!mandatoryPower && !safetyAdmits && safetyThreatRefused, pauseCarry, pauseTick);
+				// CRAWL-FIX-E X2 change 4: a parity refusal (hold row on) starts the same pause clock and ends at the same bound; its pause asks no escort (gate (c) alone does).
+				crawlPauseSince = CrawlPauseStart(!mandatoryPower && !safetyAdmits && (safetyThreatRefused || safetyParityRefused), pauseCarry, pauseTick);
 				if (CrawlPauseExpired(crawlPauseSince, pauseTick, CrawlMaxPauseTicks()))
 				{
+#if CAMEO_DEV_LOGGING
+					if (safetyParityRefused)
+						NoteParityPauseBound(crawlPauseSince);
+#endif
 					crawlParkedUntil[Target.Value.Index] = pauseTick + Info.CrawlPauseParkTicks;
 					RecordCrawlRefusal("pause_bound_parked", Target);
 					RecordCrawlGoalReleased("pause_bound_parked");
@@ -5746,6 +5767,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var tick = world.WorldTick;
 			safetyRefusal = null;
 			safetyThreatRefused = false;
+			safetyParityRefused = false;
 
 			// (d) the corridor watch — own buildable-area cells near the frontier->aim segment whose
 			// disappearance since the last re-plan is a lost link; a farmed cell parks this target's
@@ -5762,6 +5784,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					: BotDifficultyLadder.Scale(Info.LossesToParkEasy, Info.LossesToParkHard, player, Info.LossesToParkHard);
 				var worst = frontSafety.NoteWatch(watch, Info.LossCellRadiusCells, out var hottest,
 					c => CrawlFrontSafety.PointToSegmentDistanceSq(c, frontier.Value, crawlTargetEdge.Value) <= radiusSq);
+#if CAMEO_DEV_LOGGING
+				if (worst > 0)
+					NoteParityCorridorLoss(tick);
+#endif
 				if (bound > 0 && worst >= bound)
 				{
 					crawlParkedUntil[Target.Value.Index] = tick + Info.LossParkTicks;
@@ -5789,10 +5815,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var teamRefusal = situation == null ? null : CrawlParityTeamRefusal(situation, parityFloor);
 				if (teamRefusal != null)
-					return RefuseSafety(teamRefusal);
+					return RefuseSafety(teamRefusal, parity: true);
 			}
 			else if (situation != null && !ArmyParityAdmits(situation.CombatRatioPct, parityFloor))
-				return RefuseSafety($"army parity {situation.CombatRatioPct}<{parityFloor}");
+				return RefuseSafety($"army parity {situation.CombatRatioPct}<{parityFloor}", parity: true);
+
+			// CRAWL-FIX-E X2 change 4: gate (e) admitted this plan (a long enough admit ends the parity hold).
+			NoteParityAdmit();
 
 			// (a) the aim must be explored ground — while it isn't, the want waits the bounded hold
 			// and the aim cell rides to the scout module as interest (scouting first, then the link).
@@ -5840,9 +5869,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		bool RefuseSafety(string reason)
+		// parity = the refusal of the army-parity gate (e) (CRAWL-FIX-E X2 change 4: with the hold row on it starts the pause clock and holds the stall clock, bounded); every other refusal runs the clock.
+		bool RefuseSafety(string reason, bool parity = false)
 		{
 			safetyRefusal = reason;
+			if (parity)
+				NoteParityRefusal();
+
 			return false;
 		}
 

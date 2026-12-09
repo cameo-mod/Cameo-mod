@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
@@ -143,5 +144,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public static bool ShouldLogRefusal(string reason, int field, string lastReason, int lastField, int lastTick, int tick, int repeatTicks) =>
 			lastTick == int.MinValue || !string.Equals(reason, lastReason, StringComparison.Ordinal) || field != lastField || tick - lastTick >= repeatTicks;
+
+		/// <summary>
+		/// CRAWL-FIX-E X2 change 1 (ablation row crawl_goal_flap_guard; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3, Fable F4): the goal's challenger is taken from the itinerary the caller already built, so the
+		/// field that wins the judgement is the field that gets picked. Empty itinerary, or its head is the goal = -1 (no challenger: Keep unless reached, unreachable or lost). Otherwise the first entry that is not
+		/// the goal, needs links (Hops &gt; 0), has a score, and passes <paramref name="eligibleAndNotOnTheWay"/> (CrawlGoalEligible and not CrawlGoal.OnTheWay: master's challenger filter). -1 = none.
+		/// </summary>
+		public static int ItineraryChallenger(IReadOnlyList<ExpansionPlannerBotModule.FieldScore> itinerary, int goalIndex, Func<ExpansionPlannerBotModule.FieldScore, bool> eligibleAndNotOnTheWay)
+		{
+			if (itinerary == null || itinerary.Count == 0 || itinerary[0].Index == goalIndex)
+				return -1;
+
+			for (var i = 0; i < itinerary.Count; i++)
+			{
+				var f = itinerary[i];
+				if (f.Index == goalIndex || f.Hops <= 0 || double.IsNaN(f.Score) || !eligibleAndNotOnTheWay(f))
+					continue;
+
+				return i;
+			}
+
+			return -1;
+		}
+
+		/// <summary>
+		/// CRAWL-FIX-E X2 change 2: a commit of the field released earlier in this same plan (same tick) is a re-commit, and the clocks saved at the release are restored instead of reset (a same-plan flap can no
+		/// longer hide a stall from the sticky expiry). Any other commit starts fresh clocks.
+		/// </summary>
+		public static bool SamePlanRecommit(int releasedIndex, int releasedTick, int index, int tick) =>
+			releasedIndex >= 0 && releasedIndex == index && releasedTick == tick;
 	}
 }

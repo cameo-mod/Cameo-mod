@@ -419,7 +419,7 @@ namespace OpenRA.Mods.Cameo.Test
 				"after a reached head is parked the window is ordered again without it");
 			Assert.That(Regex.Matches(choose, @"CrawlWindowOrder\(").Count, Is.EqualTo(2));
 			Assert.That(Regex.Matches(choose, @"LiveExpansionClaimCenters\(\)").Count, Is.EqualTo(1), "still one claim snapshot per plan");
-			Assert.That(choose.IndexOf("itinerary = CrawlWindowOrder(crawlCandidates, itinerary);", StringComparison.Ordinal), Is.LessThan(choose.IndexOf("KeepCommittedGoal(scores, yards, teamClaimCenters)", StringComparison.Ordinal)),
+			Assert.That(choose.IndexOf("itinerary = CrawlWindowOrder(crawlCandidates, itinerary);", StringComparison.Ordinal), Is.LessThan(choose.IndexOf("KeepCommittedGoal(scores, yards, teamClaimCenters, itinerary, out var flapPick)", StringComparison.Ordinal)),
 				"the committed goal (L1) is judged after the window: it stays until reached, lost or beaten by the learned margin");
 		}
 

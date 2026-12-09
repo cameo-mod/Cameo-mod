@@ -131,11 +131,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>
-		/// The committed goal of this plan: <see cref="CrawlGoal.Judge"/> over the committed field and the best rival among all fields that need links (excluding the ones on the way to the goal). Keep = the goal is returned
-		/// and stands as the target; any other verdict releases the commit (and is logged), and the normal itinerary pick follows. Row on only.
+		/// The committed goal of this plan: <see cref="CrawlGoal.Judge"/> over the committed field and its challenger. Keep = the goal is returned and stands as the target; any other verdict releases the commit (and
+		/// is logged with the pick the caller returns). Row on only. The challenger: with crawl_goal_flap_guard on (CRAWL-FIX-E X2 change 1) the first fitting entry of the <paramref name="itinerary"/> the caller
+		/// built, and after a beaten release that entry is <paramref name="flapPick"/>, so the field that won is the field that is picked; off, the best rival among all fields that need links (excluding the
+		/// ones on the way to the goal), and the caller's itinerary head follows the release.
 		/// </summary>
-		FieldScore? KeepCommittedGoal(List<FieldScore> scores, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters)
+		FieldScore? KeepCommittedGoal(List<FieldScore> scores, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters, FieldScore[] itinerary, out FieldScore? flapPick)
 		{
+			flapPick = null;
 			var goalIndex = crawlCommitIndex;
 			if (goalIndex < 0)
 				return null;
@@ -145,8 +148,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var goal = present ? scores[at] : default;
 			var challenger = double.NaN;
 			var challengerIndex = -1;
+			var challengerAt = -1;
+			var flapGuard = CrawlGoalFlapGuardOn;
 			if (present)
-				BestGoalChallenger(scores, goal, yards, teamClaimCenters, out challenger, out challengerIndex);
+			{
+				if (flapGuard)
+				{
+					challengerAt = ItineraryChallengerOf(itinerary, goal, yards, teamClaimCenters);
+					if (challengerAt >= 0)
+					{
+						challenger = itinerary[challengerAt].Score;
+						challengerIndex = itinerary[challengerAt].Index;
+					}
+				}
+				else
+					BestGoalChallenger(scores, goal, yards, teamClaimCenters, out challenger, out challengerIndex);
+			}
 
 			var margin = CrawlCommitMarginLearned;
 			var verdict = CrawlGoal.Judge(present, present ? goal.Hops : 0, present && CrawlGoalEligible(goal, yards, teamClaimCenters),
@@ -154,7 +171,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (verdict == CrawlGoalVerdict.Keep)
 				return goal;
 
-			RecordCrawlGoal("crawl_goal_release", CrawlGoal.ReasonOf(verdict), goalIndex, present ? goal.Hops : -1, challengerIndex, margin);
+			if (flapGuard && verdict == CrawlGoalVerdict.Beaten && challengerAt >= 0)
+				flapPick = itinerary[challengerAt];
+
+			var pick = flapPick.HasValue ? flapPick.Value.Index : itinerary != null && itinerary.Length > 0 ? itinerary[0].Index : -1;
+			SaveReleasedCommit(goalIndex);
+			RecordCrawlGoal("crawl_goal_release", CrawlGoal.ReasonOf(verdict), goalIndex, present ? goal.Hops : -1, challengerIndex, margin, pick);
 			crawlCommitIndex = -1;
 			return null;
 		}
@@ -166,6 +188,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			CommitCrawl(pick);
+
+			// CRAWL-FIX-E X2 change 2: a same-plan re-commit of the released field restored its clocks and wrote crawl_goal_recommit instead.
+			if (ConsumeRecommitRestored())
+				return;
+
 			RecordCrawlGoal("crawl_goal_commit", "picked", pick.Index, pick.Hops, -1, CrawlCommitMarginLearned);
 		}
 
@@ -195,6 +222,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool CrawlStallClockHeld()
 		{
+			// CRAWL-FIX-E X2 change 4: a parity refusal holds the clock, bounded by the pause bound from the hold start on the committed goal (N3, N4). After that the clock runs as below.
+			if (CrawlParityHoldsClock())
+			{
+				crawlProgressTick = world.WorldTick;
+				return true;
+			}
+
 			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock, crawlOwnQueueRefused))
 				return false;
 
@@ -205,6 +239,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// The release of the committed goal by a path outside KeepCommittedGoal (a stall expiry, a pause bound, a reached nearer field): one row, with the reason, before the commit is cleared.
 		void RecordCrawlGoalReleased(string reason)
 		{
+			// CRAWL-FIX-E X2 change 2 (belt): the clocks of the released goal, should the same plan commit it again.
+			if (crawlCommitIndex >= 0)
+				SaveReleasedCommit(crawlCommitIndex);
+
 			if (!CrawlGoalCommitOn || crawlCommitIndex < 0 || !CrawlDecisionLogOn)
 				return;
 
@@ -260,19 +298,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("commit", crawlCommitIndex));
 		}
 
-		void RecordCrawlGoal(string decision, string reason, int field, int hops, int challenger, int marginPct)
+		// pick (CRAWL-FIX-E X2): the field the caller returns after a release (int.MinValue = not written: commit rows and the release paths outside KeepCommittedGoal).
+		void RecordCrawlGoal(string decision, string reason, int field, int hops, int challenger, int marginPct, int pick = int.MinValue)
 		{
 			if (!CrawlDecisionLogOn)
 				return;
 
-			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+			var line = BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
 				.Int("seat", Seat)
 				.Str("decision", decision)
 				.Str("reason", reason)
 				.Int("field", field)
 				.Int("hops", hops)
 				.Int("challenger", challenger)
-				.Int("margin_pct", marginPct));
+				.Int("margin_pct", marginPct);
+			if (pick != int.MinValue)
+				line.Int("pick", pick);
+
+			decisionHub.Decisions.Commit(line);
 		}
 	}
 }

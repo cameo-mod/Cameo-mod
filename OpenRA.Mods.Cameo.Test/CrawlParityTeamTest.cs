@@ -150,8 +150,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var gate = Section(Planner(), "var parityFloor = BotDifficultyLadder.Scale(", "// (a) the aim must be explored ground");
 			Assert.That(gate, Does.Contain("if (CrawlParityTeamOn)"));
-			Assert.That(gate, Does.Contain("else if (situation != null && !ArmyParityAdmits(situation.CombatRatioPct, parityFloor))\n\t\t\t\treturn RefuseSafety($\"army parity {situation.CombatRatioPct}<{parityFloor}\");"),
-				"off = the master gate, byte for byte");
+			Assert.That(gate, Does.Contain("else if (situation != null && !ArmyParityAdmits(situation.CombatRatioPct, parityFloor))\n\t\t\t\treturn RefuseSafety($\"army parity {situation.CombatRatioPct}<{parityFloor}\", parity: true);"),
+				"off = the master verdict and text (C3 marks the refusal kind for the parity hold, which is inert with its own row off)");
 		}
 
 		// (f) The stalemate allied sum is unchanged after the helper extraction: the shared ally rule is the old condition for every combination, and the sum is the same per-unit value sum.

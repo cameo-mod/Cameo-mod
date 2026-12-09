@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int crawlParityFloor;
 
 		// The learned floor (knob crawl.parity_floor_pct, bounds 20..150, prior = the difficulty-scaled ArmyParityPct): refreshed at most every 250 ticks or when the prior changes,
-		// read through the learned-knob seam of the refinery knobs. N2: the prior only in this slice; the credit steps land with the pause bound in C3.
+		// read through the learned-knob seam of the refinery knobs. N2: the credit steps (up on a lost link after a pass, down on a quiet parity pause at the bound) are in ExpansionPlannerBotModule.CrawlFlapGuard.
 		int CrawlParityFloorLearned(int priorPct)
 		{
 			var tick = world.WorldTick;
@@ -82,7 +82,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("floor", floor)
 				.Str("verdict", admits ? "admit" : "refuse")
 				.Bool("team_built", parity.Built)
-				.Int("pause_since", crawlPauseSince));
+				.Int("pause_since", crawlPauseSince)
+				.Bool("clock_held", crawlParityHold.HoldsClock(crawlCommitIndex, tick, CrawlMaxPauseTicks(), !admits, CrawlParityClockHoldOn, CrawlPauseBoundOn)));
 		}
 #endif
 	}

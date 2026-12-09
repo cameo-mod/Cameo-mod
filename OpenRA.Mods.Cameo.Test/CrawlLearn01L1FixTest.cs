@@ -107,7 +107,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var snapshot = choose.IndexOf("var teamClaimCenters = LiveExpansionClaimCenters();", StringComparison.Ordinal);
 			var seed = choose.IndexOf("SeedCrawlGoalContext(yards, teamClaimCenters);", StringComparison.Ordinal);
 			var candidates = choose.IndexOf("scores.Where(f => CrawlLookaheadEligible(f, yards, teamClaimCenters))", StringComparison.Ordinal);
-			var keep = choose.IndexOf("KeepCommittedGoal(scores, yards, teamClaimCenters)", StringComparison.Ordinal);
+			var keep = choose.IndexOf("KeepCommittedGoal(scores, yards, teamClaimCenters, itinerary, out var flapPick)", StringComparison.Ordinal);
 			Assert.That(snapshot, Is.GreaterThanOrEqualTo(0));
 			Assert.That(seed, Is.GreaterThan(snapshot), "the context is seeded with the very list the candidates are ranked with");
 			Assert.That(candidates, Is.GreaterThan(seed));

@@ -4701,6 +4701,8 @@ Player:
 		CrawlGoalScout: true
 		# CRAWL-FIX-E X1 TEAM PARITY (ablation row crawl_parity_team; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C2, Leader GO): the crawl's army-parity gate reads own plus allied combat units against the remembered enemy army (the 12-09 E 6v6 read 1 army against 6 and refused 64% of the crawl), with the learned floor crawl.parity_floor_pct (prior = the difficulty-scaled ArmyParityPct). In a 1v1 it equals the old ratio.
 		CrawlParityTeam: true
+		# CRAWL-FIX-E X2 FLAP GUARD (ablation rows crawl_goal_flap_guard and crawl_parity_clock_hold; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3, Leader GO): the goal's challenger is the itinerary entry that is then picked (249 of 407 releases in the 12-09 E playtest were same-plan flaps that reset the stall clock); a same-plan re-commit keeps the clocks; a parity refusal starts the pause clock and holds the stall clock for at most CrawlMaxPause ticks.
+		CrawlGoalFlapGuard: true
 		# YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): an own yard that appears, is lost, is captured or transforms refreshes the planner's yard list and the ExpandContext generation at once, not at the next 250-tick replan.
 		YardRefresh: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves

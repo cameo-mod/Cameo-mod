@@ -1354,7 +1354,7 @@ learnables:
         state: wired_inert_without_provider
     crawl.parity_floor_pct:
         rank: 120
-        name: Floor of the crawl's team army-parity gate, the team combat ratio x100 below which no optional crawl link is wanted (CRAWL-FIX-E X1, ablation row crawl_parity_team; prior = the difficulty-scaled ArmyParityPct; prior only until the C3 credit steps land)
+        name: Floor of the crawl's team army-parity gate, the team combat ratio x100 below which no optional crawl link is wanted (CRAWL-FIX-E X1, ablation row crawl_parity_team; prior = the difficulty-scaled ArmyParityPct; credit from X2 with crawl_parity_clock_hold: up on a corridor link lost within 1500 ticks after a parity pass, down on a parity pause that reached the pause bound with no corridor loss)
         owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlParityTeam.cs:ExpansionPlannerBotModule; CrawlParityTeam.cs:CrawlParityTeam
         knob: ArmyParityPctEasy,ArmyParityPctHard
         bounds: min=20,max=150,safety_floor=20,unit=percent
