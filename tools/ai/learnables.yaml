@@ -1518,3 +1518,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    wave.min_units_floor:
+        rank: 102
+        name: "Learned floor of the value-aware WAVE-MIN unit bar: the fewest units a wave may launch with when its eligible combat units carry the value bar alone (ARMY-BLOB-01 F1e E2, ablation row wave_bar_value_aware; pending/ARMY_BLOB_01_F1E_DESIGN_01.md b04bfea8, Fable PASS C2: clamped to the seat's tier unit bar, the bar only drops)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.WaveBar.cs:SquadManagerBotModuleCA; BotModuleLogic/WaveBarValueAware.cs:WaveBarValueAware
+        knob: WaveBarMinUnitsFloor
+        bounds: min=3,max=12,safety_floor=3,unit=units
+        prior: 6
+        feature_schema: S.wave_bar_value_aware_rows,S.launch_units,S.launch_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

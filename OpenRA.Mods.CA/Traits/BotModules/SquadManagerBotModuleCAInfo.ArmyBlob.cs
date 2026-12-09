@@ -57,5 +57,17 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("ARMY-BLOB-01 F1d: the radius around the order target, in cells, in which seen enemy armed actors count as the enemy the blob will meet.")]
 		public readonly int TeamLeadEngageScanCells = 12;
+
+		[Desc("ARMY-BLOB-01 F1e E2 (release switch; the DEV row is wave_bar_value_aware; needs WAVE-MIN). On: the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible " +
+			"combat roster) when those combat units carry the value bar on their own, never below the learned floor (wave.min_units_floor, clamped to the tier bar) and never above the " +
+			"tier unit bar: a heavy roster launches with fewer heads, a light one keeps the tier bar, a support unit never makes a wave ready. The bar is frozen for each team order " +
+			"(launch, push bar and bar-timeout push read the same bar). The value bar is unchanged. Off = the tier unit bar.")]
+		public readonly bool WaveBarValueAware = false;
+
+		[Desc("ARMY-BLOB-01 F1e E2: the prior of the learned floor of the value-aware unit bar (3-12; never above the seat's tier unit bar).")]
+		public readonly int WaveBarMinUnitsFloor = 6;
+
+		[Desc("ARMY-BLOB-01 F1e E2: a unit counts in the eligible combat roster only with at least this share (percent) of its hit points.")]
+		public readonly int WaveBarHealthyPct = 50;
 	}
 }

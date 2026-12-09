@@ -48,6 +48,7 @@ effect_classes:
   tl_blob_all: neutral                 # ARMY-BLOB-01 F1c: the quiet guard (above its floor) and guerrilla squads with no job (learned share) join the gathering blob; changes who joins, holds nothing back
   tl_engage_line: restraint            # ARMY-BLOB-01 F1d: a due team push waits (inside the push bar, bounded by its timeout) while the blob is below the learned engage line over the observed enemy at the target; all-in never waits
   ER_route_retry: restraint            # FIX-C7 (b): a refused capture site is not route-checked again until its learned wait ends; one retry per pass; nothing is ordered or refused
+  wave_bar_value_aware: capability    # ARMY-BLOB-01 F1e E2: the WAVE-MIN unit bar drops to ceil(value bar / mean eligible combat unit value) when the combat units carry the value bar alone (learned floor, never above the tier bar), frozen per team order; value bar unchanged
   tp_quota_fair: neutral               # TP-2 S2 (f): quota accounting (true-up, prep charge) and a FIFO carry of refused squads; changes which plan runs when, not what a plan does
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
@@ -540,3 +541,6 @@ groups:
   ER_route_retry:                    # FIX-C7 (b). No dependency. Off = a refused capture site is route-checked again at once, as before; on = it waits its learned backoff, one retry per pass.
     EngineerBotModule:
       RouteRetryEnabled: true
+  wave_bar_value_aware:              # ARMY-BLOB-01 F1e E2. Needs WAVE-MIN (armed in ai.yaml; without it the bar is off in code). Off = the tier unit bar for every roster.
+    SquadManagerBotModuleCA:
+      WaveBarValueAware: true

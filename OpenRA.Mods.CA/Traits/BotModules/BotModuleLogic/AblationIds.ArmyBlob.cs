@@ -24,5 +24,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// F1d. Ablated = the team push goes when the WAVE-MIN bars pass, whatever the observed enemy at the target (the pre-F1d push).
 		public const string TeamLeadEngageLine = "tl_engage_line";
+
+		// F1e E2. Ablated = the WAVE-MIN unit bar is the tier unit bar for every roster (the pre-E2 bar).
+		public const string WaveBarValueAware = "wave_bar_value_aware";
 	}
 }

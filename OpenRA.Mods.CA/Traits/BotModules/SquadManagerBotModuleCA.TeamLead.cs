@@ -1233,6 +1233,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!TeamLeadCA.BarTimeoutPush(now, order.PushBarSince, Info.TeamLeadPushBarMaxTicks, units, value, Info.TeamLeadJoinMinUnits, minUnits, minValue))
 				return false;
 
+			TeamLeadBarTimeoutPushLog(order, now, units, value, minUnits, minValue);
 			order.PushTick = now;
 			TeamLeadAllInPushRecord(order, now);
 			order.PushReason = "bar_timeout";

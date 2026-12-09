@@ -5008,6 +5008,8 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
+		WaveBarValueAware: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5260,6 +5262,8 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
+		WaveBarValueAware: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5508,6 +5512,8 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
+		WaveBarValueAware: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5758,6 +5764,8 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
+		WaveBarValueAware: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -6008,6 +6016,8 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
+		WaveBarValueAware: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -6255,6 +6265,8 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
+		WaveBarValueAware: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
