@@ -3958,6 +3958,8 @@ Player:
 		GarrisonFlank: true
 		# GARRISON-ALL (USER 12-09: garrison all civilian buildings, most valuable first, cover the map; row gc_all_01): one learned value orders the claims; the claim cap is learned (ga.max_claims).
 		GarrisonAll: true
+		# GARRISON-ALL slice 2 (row gc_scout_01): tell the scout where unexplored ground lies on the crawl corridor and at the middle, so houses there get seen (no vision is granted).
+		GarrisonAllScout: true
 	# The line-of-death fix (AI_ARCHITECTURE 12.7a, CV concave unified with ATK-1): a Rush squad that
 	# meets the enemy deploys into a range-matched concave arc (ConcaveEvalCA: per-member radius =
 	# enemy front depth + own range + margin, wider for bigger armies) and commits with staggered

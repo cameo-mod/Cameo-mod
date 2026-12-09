@@ -165,6 +165,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			claimCells.Clear();
 			claimStartTicks.Clear();
 			flankClaims.Clear();
+			scoutCells.Clear();
 			contestFailures.Clear();
 			contestCooldowns.Clear();
 		}
@@ -340,6 +341,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			ResetScanCounters();
+			RefreshScoutCells();
 			if (GarrisonContestRules.ClaimsFull(claimWalkers.Count, MaxClaims()))
 			{
 				GarrisonRow("claims_full");

@@ -15,5 +15,8 @@ namespace OpenRA.Mods.CA.Traits
 	public static partial class AblationIds
 	{
 		public const string GarrisonAll = "gc_all_01";
+
+		// gc_scout_01: ablated = the module publishes no scout interest cells.
+		public const string GarrisonScout = "gc_scout_01";
 	}
 }

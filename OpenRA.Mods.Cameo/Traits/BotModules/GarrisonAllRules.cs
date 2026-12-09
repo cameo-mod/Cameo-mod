@@ -73,5 +73,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>(wFlank x flank + wMiddle x middle + wTech x tech + wCover x cover) / 1000; the weights are the learned ga.w_* values (0..1000), the parts are permille.</summary>
 		public static long Value(int wFlank, int flank, int wMiddle, int middle, int wTech, int tech, int wCover, int cover) =>
 			((long)wFlank * flank + (long)wMiddle * middle + (long)wTech * tech + (long)wCover * cover) / 1000;
+
+		/// <summary>
+		/// A probe cell on the crawl corridor: <paramref name="ahead"/> cells along the axis from (<paramref name="fromX"/>, <paramref name="fromY"/>) to (<paramref name="toX"/>, <paramref name="toY"/>)
+		/// and <paramref name="side"/> cells to its left (negative = right). False with a zero-length axis. Integer only.
+		/// </summary>
+		public static bool ProbeCell(int fromX, int fromY, int toX, int toY, int ahead, int side, out int x, out int y)
+		{
+			long ax = toX - fromX, ay = toY - fromY;
+			var len = GarrisonFlankRules.ISqrt(ax * ax + ay * ay);
+			if (len <= 0)
+			{
+				x = fromX;
+				y = fromY;
+				return false;
+			}
+
+			x = (int)(fromX + (ax * ahead - ay * side) / len);
+			y = (int)(fromY + (ay * ahead + ax * side) / len);
+			return true;
+		}
 	}
 }

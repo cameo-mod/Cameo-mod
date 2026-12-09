@@ -78,6 +78,32 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AProbeCellLiesAheadAndBesideTheAxis()
+		{
+			Assert.That(GarrisonAllRules.ProbeCell(0, 0, 10, 0, 5, 3, out var x, out var y), Is.True);
+			Assert.That((x, y), Is.EqualTo((5, 3)), "axis along +x, left = +y");
+			Assert.That(GarrisonAllRules.ProbeCell(0, 0, 0, 10, 5, 0, out x, out y), Is.True);
+			Assert.That((x, y), Is.EqualTo((0, 5)), "axis along +y");
+			Assert.That(GarrisonAllRules.ProbeCell(100, 100, 100, 100, 5, 3, out x, out y), Is.False, "no axis");
+			Assert.That((x, y), Is.EqualTo((100, 100)));
+		}
+
+		[Test]
+		public void TheScoutRowOnlyPublishesUnexploredCellsAndIsOffInCodeArmedOnce()
+		{
+			Assert.That(AblationIds.GarrisonScout, Is.EqualTo("gc_scout_01"));
+			Assert.That(new GarrisonContestBotModuleInfo().GarrisonAllScout, Is.False);
+			Assert.That(Regex.Matches(RepoFile("mods/cameo/ai/ai.yaml"), @"(?m)^\t\tGarrisonAllScout: true$").Count, Is.EqualTo(1));
+			Assert.That(RepoFile("tools/ai/increment_switches.yaml"), Does.Contain("gc_scout_01: capability").And.Contain("GarrisonAllScout: true"));
+			var scout = RepoFile(Mod + "GarrisonContestBotModule.AllScout.cs");
+			Assert.That(scout, Does.Contain("public partial class GarrisonContestBotModule : IBotScoutInterestProvider"));
+			Assert.That(scout, Does.Contain("bool Unexplored(CPos c) => world.Map.Contains(c) && !player.Shroud.IsExplored(c);"), "own shroud only; publishing grants no vision");
+			Assert.That(scout, Does.Contain("if (!AllScoutOn)\n\t\t\t\treturn;"), "row off = an empty list");
+			Assert.That(scout, Does.Not.Contain("new List<CPos>").And.Not.Contain("Random").And.Not.Contain("BotRng"), "the list is rebuilt in place");
+			Assert.That(RepoFile(Mod + "GarrisonContestBotModule.cs"), Does.Contain("ResetScanCounters();\n\t\t\tRefreshScoutCells();"), "refreshed each scan, before any early return of the pass");
+		}
+
+		[Test]
 		public void TheSwitchIsOffInCodeArmedOnceHasItsRowAndItsLearnables()
 		{
 			Assert.That(AblationIds.GarrisonAll, Is.EqualTo("gc_all_01"));
