@@ -33,6 +33,11 @@ namespace OpenRA.Mods.Cameo.Test
 		[TestCase("mods/Cameo/Traits/BotModules/UnitRepairBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Repair);", 2)]
 		[TestCase("mods/Cameo/Traits/BotModules/BridgeRepairBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Repair);", 2)]
 		[TestCase("mods/Cameo/Traits/BotModules/DeployBotModule.cs", "BotMissionLease.EndExact(registry, ", ", LeaseOwner, BotLeasePurpose.Mission);", 1)]
+		// R3: the garrison and cargo modules. Three modules share the purpose Garrison; the owner name tells their leases apart.
+		[TestCase("mods/Cameo/Traits/BotModules/GarrisonContestBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Garrison);", 3)]
+		[TestCase("mods/Cameo/Traits/BotModules/GarrisonDefenseBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Garrison);", 2)]
+		[TestCase("mods/Cameo/Traits/BotModules/LoadCargoBotModuleAS.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Mission);", 3)]
+		[TestCase("mods/CA/Traits/BotModules/LoadGarrisonerBotModuleCA.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Garrison);", 3)]
 		public void TheModuleEndsItsLeasesThroughTheExactSeam(string file, string head, string tail, int sites)
 		{
 			var text = Source(file);
@@ -48,6 +53,17 @@ namespace OpenRA.Mods.Cameo.Test
 			var text = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
 			Assert.That(text, Does.Not.Contain("BotMissionLease.EndExact("));
 			Assert.That(text, Does.Contain("BotUnitLeases.TryClaim(leases, engineer, LeaseOwner, PurposeOf(job), Info.LeaseTicks)"));
+		}
+
+		[Test]
+		public void NoGarrisonContestPartialFileReleasesOutsideTheSeam()
+		{
+			// GARRISON-ALL split the module over partial files; a release added to any of them must use the seam too.
+			var dir = Path.Combine(AppContext.BaseDirectory, "source", "mods", "Cameo", "Traits", "BotModules");
+			var files = Directory.GetFiles(dir, "GarrisonContestBotModule*.cs");
+			Assert.That(files.Length, Is.GreaterThan(1), "the partial files are in the test's source copy");
+			foreach (var f in files)
+				Assert.That(LegacyRelease.Matches(File.ReadAllText(f)).Count, Is.Zero, Path.GetFileName(f));
 		}
 
 		[Test]

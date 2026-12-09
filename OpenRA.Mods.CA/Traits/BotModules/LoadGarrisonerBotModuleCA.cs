@@ -90,7 +90,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var leases = BotUnitLeases.Of(player);
 			foreach (var g in activeGarrisoner)
-				leases?.Release(g.Actor, LeaseOwner);
+				BotMissionLease.EndExact(leases, g.Actor, LeaseOwner, BotLeasePurpose.Garrison);
 
 			activeGarrisoner.Clear();
 			stuckGarrisoner.Clear();
@@ -112,7 +112,7 @@ namespace OpenRA.Mods.CA.Traits
 					var lost = unitCannotBeOrderedOrIsIdle(u.Actor)
 						|| !BotUnitLeases.TryClaim(leases, u.Actor, LeaseOwner, BotLeasePurpose.Garrison, LeaseHeartbeatTicks(Info.ScanTick));
 					if (lost)
-						leases?.Release(u.Actor, LeaseOwner);
+						BotMissionLease.EndExact(leases, u.Actor, LeaseOwner, BotLeasePurpose.Garrison);
 
 					return lost;
 				});
@@ -129,7 +129,7 @@ namespace OpenRA.Mods.CA.Traits
 
 						// Order before release (GC-1 convention): the Stop is ours while the lease is held.
 						bot.QueueOrder(new Order("Stop", p.Actor, false));
-						leases?.Release(p.Actor, LeaseOwner);
+						BotMissionLease.EndExact(leases, p.Actor, LeaseOwner, BotLeasePurpose.Garrison);
 						activeGarrisoner.RemoveAt(i);
 						i--;
 					}

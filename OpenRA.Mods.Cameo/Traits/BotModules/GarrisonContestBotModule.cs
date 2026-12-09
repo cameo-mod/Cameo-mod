@@ -159,7 +159,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var leases = BotUnitLeases.Of(player);
 			foreach (var walkers in claimWalkers.Values)
 				foreach (var walker in walkers)
-					leases?.Release(walker, LeaseOwner);
+					BotMissionLease.EndExact(leases, walker, LeaseOwner, BotLeasePurpose.Garrison);
 
 			claimWalkers.Clear();
 			claimCells.Clear();
@@ -281,7 +281,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					{
 						if (!w.IsDead && w.IsInWorld && w.Owner == player && !IsInside(w))
 							bot.QueueOrder(new Order("Stop", w, false));
-						leases?.Release(w, LeaseOwner);
+						BotMissionLease.EndExact(leases, w, LeaseOwner, BotLeasePurpose.Garrison);
 					}
 
 					walkers.Clear();
@@ -318,7 +318,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						{
 							anyInside |= inside;
 							walkersLost |= w.IsDead || !w.IsInWorld; // own unit lost on the way: own-unit knowledge, the same whatever the hidden state of the building
-							leases?.Release(w, LeaseOwner);
+							BotMissionLease.EndExact(leases, w, LeaseOwner, BotLeasePurpose.Garrison);
 						}
 
 						return done;

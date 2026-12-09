@@ -124,7 +124,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var leases = BotUnitLeases.Of(player);
 			foreach (var p in activePassengers)
-				leases?.Release(p.Actor, LeaseOwner);
+				BotMissionLease.EndExact(leases, p.Actor, LeaseOwner, BotLeasePurpose.Mission);
 
 			activePassengers.Clear();
 			stuckPassengers.Clear();
@@ -154,7 +154,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var lost = unitCannotBeOrderedOrIsIdle(u.Actor)
 					|| !BotUnitLeases.TryClaim(leases, u.Actor, LeaseOwner, BotLeasePurpose.Mission, LeaseHeartbeatTicks());
 				if (lost)
-					leases?.Release(u.Actor, LeaseOwner);
+					BotMissionLease.EndExact(leases, u.Actor, LeaseOwner, BotLeasePurpose.Mission);
 
 				return lost;
 			});
@@ -170,7 +170,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 					// Order before release (GC-1 convention): the Stop is ours while the lease is still held.
 					bot.QueueOrder(new Order("Stop", p.Actor, false));
-					leases?.Release(p.Actor, LeaseOwner);
+					BotMissionLease.EndExact(leases, p.Actor, LeaseOwner, BotLeasePurpose.Mission);
 					activePassengers.RemoveAt(i);
 					i--;
 				}
