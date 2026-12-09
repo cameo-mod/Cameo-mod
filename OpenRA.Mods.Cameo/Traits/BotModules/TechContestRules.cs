@@ -1,0 +1,86 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+namespace OpenRA.Mods.Cameo.Traits.BotModules
+{
+	/// <summary>
+	/// TECH-CONTEST-01 (design DESIGN_01, S1): the pure decisions for capturing every seen tech building, denying enemy
+	/// engineers by camping, and recapturing or destroying enemy-held sites. World-free and fog-honest: every input is
+	/// something the bot may see (visibility, remembered state, its own unit data), never enemy internal state. Learned
+	/// values arrive as parameters in permille, so the learner stays in LearnAllBotModule (S6), not here.
+	/// </summary>
+	public static class TechContestRules
+	{
+		/// <summary>The bot's current picture of one tech building's site.</summary>
+		public enum TechSiteState
+		{
+			Neutral,
+			Contested,
+			EnemyHeld,
+			Own,
+		}
+
+		/// <summary>What the bot does with an enemy-held site this evaluation.</summary>
+		public enum EnemyHeldAction
+		{
+			None,
+			RecaptureWithEngineer,
+			WaitForRoute,
+			AttackToDestroy,
+		}
+
+		/// <summary>A building is a capture candidate when its type is a tech type, it is not ours, its owner is
+		/// capturable by relationship, and the bot can see it now or remember it (BotFogMemory). An unseen and
+		/// unremembered building is never a candidate.</summary>
+		public static bool IsTechCandidate(bool techType, bool ownBuilding, bool capturableRelationship, bool visible, bool remembered) =>
+			techType && !ownBuilding && capturableRelationship && (visible || remembered);
+
+		/// <summary>Engineer demand from the open tech candidates: the ceiling of count x learned weight (permille).
+		/// There is no count cap: any number of open candidates is demanded. No candidates or a zero weight demand nothing.</summary>
+		public static int TechEngineerDemand(int openTechCandidates, int perOpenTechPermille)
+		{
+			if (openTechCandidates <= 0 || perOpenTechPermille <= 0)
+				return 0;
+
+			var demand = ((long)openTechCandidates * perOpenTechPermille + 999) / 1000;
+			return demand > int.MaxValue ? int.MaxValue : (int)demand;
+		}
+
+		/// <summary>A fast anti-infantry unit: role AntiInfantry and a speed inside the learned band (both ends inclusive).</summary>
+		public static bool IsFastAntiInfantry(bool antiInfantryRole, int speed, int minSpeed, int maxSpeed) =>
+			antiInfantryRole && speed >= minSpeed && speed <= maxSpeed;
+
+		/// <summary>A camp may go to a neutral or contested site near the enemy when a fast anti-infantry unit is free.
+		/// Enemy-held and own sites are never camped; those take the recapture or destroy path.</summary>
+		public static bool CampEligible(TechSiteState state, bool nearEnemy, bool fastAntiInfantryFree) =>
+			(state == TechSiteState.Neutral || state == TechSiteState.Contested) && nearEnemy && fastAntiInfantryFree;
+
+		/// <summary>One camp per site: a site that already has a camper takes no second one.</summary>
+		public static bool CampSlotFree(int campersAtSite) => campersAtSite <= 0;
+
+		/// <summary>A camp shoots an enemy engineer only when it is visible, carries a capture trait, and belongs to an enemy.</summary>
+		public static bool IsEnemyEngineerTarget(bool visible, bool hasCaptureTrait, bool enemyOwned) =>
+			visible && hasCaptureTrait && enemyOwned;
+
+		/// <summary>Enemy-held sites: recapture with an engineer when the route is reachable. Otherwise wait for a route
+		/// until the refusal count reaches the learned threshold, then attack to destroy. Other states get no action.</summary>
+		public static EnemyHeldAction DecideEnemyHeld(TechSiteState state, bool reachable, int refusals, int destroyAfterRefusals)
+		{
+			if (state != TechSiteState.EnemyHeld)
+				return EnemyHeldAction.None;
+
+			if (reachable)
+				return EnemyHeldAction.RecaptureWithEngineer;
+
+			return refusals >= destroyAfterRefusals ? EnemyHeldAction.AttackToDestroy : EnemyHeldAction.WaitForRoute;
+		}
+	}
+}
