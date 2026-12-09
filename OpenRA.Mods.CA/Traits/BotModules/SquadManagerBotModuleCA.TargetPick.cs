@@ -62,7 +62,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (!tryHighValue)
 				allowed &= ~TargetTier.HighValue;
 
-			var tier = TargetPick.Resolve(TargetPick.Order(purpose, allowed), t => t switch
+			var raidGuard = purpose == TargetPurpose.Harass && PressureEarly03On;
+			var tier = TargetPick.Resolve(TargetPick.Order(purpose, allowed), t => PickTier(t) && !(raidGuard && RejectOwnBaseRaidTarget(squad, t)));
+
+			bool PickTier(TargetTier t) => t switch
 			{
 				TargetTier.Focus => TargetFocusFor(squad),
 				TargetTier.SharedHarass => TargetSharedHarassFor(squad),
@@ -71,7 +74,7 @@ namespace OpenRA.Mods.CA.Traits
 				TargetTier.Frozen => TargetFrozenFor(squad, from, risk, frozenNeedsFog),
 				TargetTier.Hunt => TargetHuntFor(squad, source),
 				_ => false
-			});
+			};
 
 			if (tier == null)
 				return false;

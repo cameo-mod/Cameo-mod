@@ -37,15 +37,32 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <paramref name="capPercent"/> percent of the total plus the missing units. <paramref name="packageValue"/> and <paramref name="cap"/> are the two numbers compared.
 		/// </summary>
 		public static bool Allows(long raidValue, int raiders, long totalValue, int candidateValue, int capPercent, int minRaid, int cheapestBuildable,
-			out long packageValue, out long cap)
+			out long packageValue, out long cap, long capFloor = 0)
 		{
 			var missing = Missing(raiders, minRaid);
 			var unit = MissingUnitValue(candidateValue, cheapestBuildable);
 			var future = (long)missing * unit;
 			packageValue = Math.Max(0, raidValue) + Math.Max(0, candidateValue) + future;
-			cap = ArmyPlanCA.HarassCap(Math.Max(0, totalValue) + future, capPercent);
+			cap = Math.Max(ArmyPlanCA.HarassCap(Math.Max(0, totalValue) + future, capPercent), Math.Max(0, capFloor));
 			return capPercent >= 100 || packageValue <= cap;
 		}
+
+		/// <summary>
+		/// PRESSURE-03 (row pressure_03): the value the raid cap may never go below, so the percent share can never refuse the first raid of the cheapest eligible type.
+		/// <paramref name="floorUnits"/> raiders of the cheapest buildable raider (0 or less = the minimum raid, at least one raider). 0 when the cheapest raider is unknown.
+		/// The percent share itself stays as it is (and learned); only its lower bound is set here.
+		/// </summary>
+		public static long CapFloor(int minRaid, int cheapestBuildable, int floorUnits)
+		{
+			if (cheapestBuildable <= 0)
+				return 0;
+
+			var units = floorUnits > 0 ? floorUnits : Math.Max(1, minRaid);
+			return (long)cheapestBuildable * units;
+		}
+
+		/// <summary>PRESSURE-03 (b): a cell at squared distance <paramref name="distSquared"/> (cells) lies inside the base of <paramref name="radiusCells"/> cells. A radius of 0 or less = no base.</summary>
+		public static bool InsideBase(long distSquared, int radiusCells) => radiusCells > 0 && distSquared <= (long)radiusCells * radiusCells;
 
 		/// <summary>
 		/// How many raiders to ask the unit builder for after an admitted candidate: the missing units of the package, less those already requested.

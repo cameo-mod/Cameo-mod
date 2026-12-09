@@ -5051,6 +5051,8 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
+		PressureEarly03: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -5293,6 +5295,8 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
+		PressureEarly03: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -5531,6 +5535,8 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
+		PressureEarly03: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -5771,6 +5777,8 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
+		PressureEarly03: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -6011,6 +6019,8 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
+		PressureEarly03: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -6248,6 +6258,8 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
+		PressureEarly03: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassCapPercent: 25

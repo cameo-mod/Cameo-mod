@@ -1096,6 +1096,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    pd.raid_floor_units:
+        rank: 75
+        name: Raiders of the cheapest buildable type the raid cap floor holds, 0 = HarassMinUnits (PRESSURE-03 (a), ablation row pressure_03; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.Pressure03.cs:SquadManagerBotModuleCA; Squads/RaidPackage.cs:RaidPackage
+        knob: PressureRaidFloorUnits
+        bounds: min=0,max=6,safety_floor=0,unit=units
+        prior: 0
+        feature_schema: S.army_value,S.income,E.seen_defence,M.pressure_outcome,personality
+        credit_metric: pressure_value_traded_less_main_army_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     prod_cap.surplus_permille:
         rank: 76
         name: Surplus factor, per mille of one horizon of unit spending the free bank must exceed before one more production building is wanted (PROD-CAP-01, ablation row prod_cap_01; provisional rank)
@@ -1105,6 +1120,21 @@ learnables:
         prior: 1000
         feature_schema: S.bank_above_reserve,S.unit_spend_rate,S.production_buildings,E.outcome,personality
         credit_metric: idle_cash_and_army_value_at_first_contact_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    pd.base_radius_cells:
+        rank: 76
+        name: Radius in cells around the own base inside which a raid target is refused unless an enemy is seen there (PRESSURE-03 (b), ablation row pressure_03; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.Pressure03.cs:SquadManagerBotModuleCA; Squads/RaidPackage.cs:RaidPackage
+        knob: PressureBaseRadiusCells
+        bounds: min=6,max=30,safety_floor=6,unit=cells
+        prior: 14
+        feature_schema: S.army_value,E.seen_defence,M.pressure_outcome,personality
+        credit_metric: pressure_value_traded_less_main_army_shortfall_residual
         scope_keys: faction,matchup,doctrine
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
