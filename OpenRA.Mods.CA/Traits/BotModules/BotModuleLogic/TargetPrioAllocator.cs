@@ -107,12 +107,21 @@ namespace OpenRA.Mods.CA.Traits
 		/// bounded exact subset search. Off = greedy + trim, as before.</summary>
 		public bool SubsetSearch;
 
-		/// <summary>S1c: at most 12 candidate shooters per refined set and 4096 search steps per plan (the caller adds the steps to its pair quota).</summary>
+		/// <summary>S1c: at most 12 candidate shooters per refined set. <see cref="SubsetStepCap"/> is the prior of the step budget PER BOT PER TICK
+		/// (Fable F1 ruling, R_TP2_S1C_B9C783CB_01): the caller keeps its own step counter, shared by every plan of the tick, and passes what is left.</summary>
 		public const int SubsetPoolMax = 12;
 		public const int SubsetStepCap = 4096;
 
-		/// <summary>S1c: search steps of the last plan, at most <see cref="SubsetStepCap"/>; 0 with <see cref="SubsetSearch"/> off.</summary>
+		/// <summary>S1c input: the search steps this plan may still take (what is left of the bot's per-tick budget). 0 = no search: every chosen
+		/// set stays the greedy incumbent and the plan is flagged <see cref="Approximate"/>.</summary>
+		public int SubsetStepBudget = SubsetStepCap;
+
+		/// <summary>S1c: search steps of the last plan, at most <see cref="SubsetStepBudget"/>; 0 with <see cref="SubsetSearch"/> off.</summary>
 		public int SubsetSteps;
+
+		/// <summary>S1c (Fable F2): the last plan's refined sets are not proven optimal, because the step budget cut a search or a pool was
+		/// truncated to the 12 largest volleys (smaller exact fillers dropped). Always false with <see cref="SubsetSearch"/> off.</summary>
+		public bool Approximate;
 
 		// ---- work buffers ----
 		readonly long[] goal = new long[MaxTargets];
@@ -202,6 +211,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			SortSteps = 0;
 			SubsetSteps = 0;
+			Approximate = false;
 			for (var j = 0; j < m; j++)
 			{
 				var row = j * MaxShooters;
@@ -405,7 +415,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// the free eligible shooters of j that land no later than the greedy set's latest a, volley descending (then a, then id), at most 12.
 		/// A depth-first include/exclude search with a suffix-sum prune looks for a set that reaches the goal with a better key: less overkill,
 		/// then an earlier latest a, then fewer shooters. A full tie keeps the incumbent, so the result is deterministic and never worse than greedy.
-		/// Stops at <see cref="SubsetStepCap"/> steps per plan, keeping the best set found so far. Returns the set size written to buf.
+		/// Stops when <see cref="SubsetStepBudget"/> is spent, keeping the best set found so far (flagged <see cref="Approximate"/>). Returns the set size written to buf.
 		/// </summary>
 		int Refine(int j, int[] buf, int count)
 		{
@@ -434,6 +444,10 @@ namespace OpenRA.Mods.CA.Traits
 				var i = sorted[row + k];
 				if (Assigned[i] >= 0 || Impact[Pair(i, j)] > latest)
 					continue;
+
+				// A full pool drops one candidate here (the new one or the old last): the pool is truncated.
+				if (subPoolCount == SubsetPoolMax)
+					Approximate = true;
 
 				var pos = subPoolCount < SubsetPoolMax ? subPoolCount++ : SubsetPoolMax;
 				while (pos > 0 && PoolsBefore(i, subPool[pos - 1], j))
@@ -464,8 +478,12 @@ namespace OpenRA.Mods.CA.Traits
 
 		void Search(int k, int depth, long sum, long latest)
 		{
-			if (SubsetSteps >= SubsetStepCap)
+			// Budget gone with a node still to visit: the search is cut (the best set so far, at worst the greedy one, stands).
+			if (SubsetSteps >= SubsetStepBudget)
+			{
+				Approximate = true;
 				return;
+			}
 
 			SubsetSteps++;
 			if (sum >= subGoal)

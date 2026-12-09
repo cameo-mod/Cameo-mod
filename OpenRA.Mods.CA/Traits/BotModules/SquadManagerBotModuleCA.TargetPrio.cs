@@ -92,6 +92,10 @@ namespace OpenRA.Mods.CA.Traits
 		int tpPairsTick = -1;
 		int tpPairsUsed;
 
+		// TP-2 S1c (Fable F1 ruling): the subset-search step budget, per bot per tick, on its own counter (not in the pair quota).
+		int tpStepsTick = -1;
+		int tpStepsUsed;
+
 		sealed class TpShooter
 		{
 			public Armament[] Arms;
@@ -485,6 +489,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			// TP-2 S1c (row tp_alloc_subset, default off): read once per visit; every group's plan uses the same setting.
 			var subset = TpAllocSubsetOn;
+			var now = World.WorldTick;
+			if (tpStepsTick != now)
+			{
+				tpStepsTick = now;
+				tpStepsUsed = 0;
+			}
+
+			var approximate = false;
+			var steps = 0;
 
 			for (var g = 0; g < groups && free.Count > 0; g++)
 			{
@@ -512,6 +525,7 @@ namespace OpenRA.Mods.CA.Traits
 				alloc.Horizon = horizon;
 				alloc.MarginPermille = margin;
 				alloc.SubsetSearch = subset;
+				alloc.SubsetStepBudget = Math.Max(0, TargetPrioAllocator.SubsetStepCap - tpStepsUsed);
 				for (var i = 0; i < free.Count; i++)
 				{
 					var m = free[i];
@@ -544,8 +558,10 @@ namespace OpenRA.Mods.CA.Traits
 				alloc.Plan();
 				pairs += alloc.Pairs;
 
-				// S1c: the search steps share the per-tick pair quota (at most 4096 per plan; 0 with the row off).
-				tpPairsUsed += alloc.SubsetSteps;
+				// S1c: the search steps spend the bot's per-tick step budget (4096 shared by every plan of the tick; 0 with the row off).
+				tpStepsUsed += alloc.SubsetSteps;
+				steps += alloc.SubsetSteps;
+				approximate |= alloc.Approximate;
 				targets += keptActors.Count;
 				for (var j = 0; j < keptActors.Count; j++)
 				{
@@ -567,7 +583,7 @@ namespace OpenRA.Mods.CA.Traits
 				free = next;
 			}
 
-			TpLog(owner, st, "alloc", targets, covered, partial, pairs, purpose);
+			TpLog(owner, st, "alloc", targets, covered, partial, pairs, purpose, steps, approximate);
 		}
 
 		void PlanKernel(TargetPrioSquadState st, int horizon, BotWeaponModelTable table)
@@ -619,13 +635,14 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>Decision log (06 section 8; change-only, release-safe: ids and counts of observed actors).</summary>
-		void TpLog(SquadCA owner, TargetPrioSquadState st, string mode, int targets, int covered, int partial, int pairs, TargetPrioPurpose purpose)
+		void TpLog(SquadCA owner, TargetPrioSquadState st, string mode, int targets, int covered, int partial, int pairs, TargetPrioPurpose purpose,
+			int subsetSteps = 0, bool approximate = false)
 		{
 			if (!DecisionLogOn)
 				return;
 
 			var free = st.Shooters.Count - st.Plan.Count;
-			var summary = mode + ":" + purpose + ":" + st.Shooters.Count + "/" + targets + "/" + covered + "/" + partial + "/" + free;
+			var summary = mode + ":" + purpose + ":" + st.Shooters.Count + "/" + targets + "/" + covered + "/" + partial + "/" + free + (approximate ? ":approx" : "");
 			if (summary == st.LastSummary)
 				return;
 
@@ -641,7 +658,9 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("covered", covered)
 				.Int("partial", partial)
 				.Int("free", free)
-				.Int("pairs", pairs));
+				.Int("pairs", pairs)
+				.Int("subset_steps", subsetSteps)
+				.Bool("approximate", approximate));
 		}
 
 		/// <summary>One changed assignment (06 section 8): shooter, target, reason.</summary>

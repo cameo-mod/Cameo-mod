@@ -170,6 +170,41 @@ namespace OpenRA.Mods.Cameo.Test
 			a.Plan();
 			Assert.That(a.SubsetSteps, Is.LessThanOrEqualTo(TargetPrioAllocator.SubsetStepCap));
 			Assert.That(Sum(a, 0), Is.GreaterThanOrEqualTo(1001));
+			Assert.That(a.Approximate, Is.True, "40 candidates, a pool of 12: the pool is truncated (Fable F2)");
+		}
+
+		[Test]
+		public void NoBudgetLeftKeepsTheGreedySetAndFlagsItApproximate()
+		{
+			// Fable F1: a later plan of the same tick with the bot's step budget spent keeps the greedy incumbent.
+			var a = New(3, 1, true);
+			a.SubsetStepBudget = 0;
+			a.Need[0] = 100;
+			Shot(a, 0, 0, 90);
+			Shot(a, 1, 0, 60);
+			Shot(a, 2, 0, 40);
+			a.Plan();
+			Assert.That(On(a, 0), Is.EqualTo(new[] { 0, 1 }), "the greedy 90 + 60");
+			Assert.That(a.SubsetSteps, Is.Zero);
+			Assert.That(a.Approximate, Is.True);
+		}
+
+		[Test]
+		public void ACutSearchIsApproximateAndAFullOneIsNot()
+		{
+			var cut = New(3, 1, true);
+			cut.SubsetStepBudget = 2;
+			cut.Need[0] = 100;
+			Shot(cut, 0, 0, 90);
+			Shot(cut, 1, 0, 60);
+			Shot(cut, 2, 0, 40);
+			cut.Plan();
+			Assert.That(cut.SubsetSteps, Is.EqualTo(2));
+			Assert.That(cut.Approximate, Is.True, "the budget cut the search");
+			Assert.That(Sum(cut, 0), Is.GreaterThanOrEqualTo(100), "a cut search still returns a set that kills");
+
+			Assert.That(ThreeVolleys(true).Approximate, Is.False, "three candidates, a full budget: exact");
+			Assert.That(ThreeVolleys(false).Approximate, Is.False, "off: never flagged");
 		}
 
 		[Test]
@@ -209,10 +244,12 @@ namespace OpenRA.Mods.Cameo.Test
 
 				long bestOver = long.MaxValue;
 				var bestLatest = int.MaxValue;
+				var bestSize = int.MaxValue;
 				for (var mask = 1; mask < 1 << n; mask++)
 				{
 					long sum = 0;
 					var latest = 0;
+					var size = 0;
 					var ok = true;
 					for (var i = 0; i < n && ok; i++)
 					{
@@ -224,20 +261,26 @@ namespace OpenRA.Mods.Cameo.Test
 
 						sum += volleys[i];
 						latest = Math.Max(latest, impacts[i]);
+						size++;
 					}
 
 					if (!ok || sum < need)
 						continue;
 
-					if (sum - need < bestOver || (sum - need == bestOver && latest < bestLatest))
+					// The full key of the code (Haiku FIX): overkill, then latest a, then size (the smallest popcount).
+					var over = sum - need;
+					if (over < bestOver || (over == bestOver && (latest < bestLatest || (latest == bestLatest && size < bestSize))))
 					{
-						bestOver = sum - need;
+						bestOver = over;
 						bestLatest = latest;
+						bestSize = size;
 					}
 				}
 
 				Assert.That(onOver, Is.EqualTo(bestOver), "run " + run);
 				Assert.That(Latest(on, 0), Is.EqualTo(bestLatest), "run " + run);
+				Assert.That(On(on, 0).Length, Is.EqualTo(bestSize), "run " + run);
+				Assert.That(on.Approximate, Is.False, "run " + run + ": at most 10 candidates and a full budget, so the search is exact");
 			}
 		}
 
@@ -253,7 +296,7 @@ namespace OpenRA.Mods.Cameo.Test
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		[Test]
-		public void TheRowIsOffInCodeAndSharesThePairQuota()
+		public void TheRowIsOffInCodeAndSpendsOneStepBudgetPerBotPerTick()
 		{
 			Assert.That(AblationIds.TargetPrioAllocSubset, Is.EqualTo("tp_alloc_subset"));
 			Assert.That(Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TargetPrio.cs"), Does.Contain("public readonly bool TargetPrioAllocSubset = false;"));
@@ -262,7 +305,16 @@ namespace OpenRA.Mods.Cameo.Test
 			var src = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs");
 			Assert.That(src, Does.Contain("internal bool TpAllocSubsetOn => Info.TargetPrioAllocSubset && TpAllocOn && !ablateTpAllocSubset.Off(Player, AblationIds.TargetPrioAllocSubset);"));
 			Assert.That(src, Does.Contain("alloc.SubsetSearch = subset;"));
-			Assert.That(src, Does.Contain("alloc.Plan();\n\t\t\t\tpairs += alloc.Pairs;\n\n\t\t\t\t// S1c: the search steps share the per-tick pair quota (at most 4096 per plan; 0 with the row off).\n\t\t\t\ttpPairsUsed += alloc.SubsetSteps;"));
+			// Fable F1 ruling: one budget per bot per tick, shared by every plan of the tick, on its own counter (not the pair quota).
+			Assert.That(src, Does.Contain("if (tpStepsTick != now)\n\t\t\t{\n\t\t\t\ttpStepsTick = now;\n\t\t\t\ttpStepsUsed = 0;\n\t\t\t}"));
+			Assert.That(src, Does.Contain("alloc.SubsetStepBudget = Math.Max(0, TargetPrioAllocator.SubsetStepCap - tpStepsUsed);"));
+			Assert.That(src, Does.Contain("alloc.Plan();\n\t\t\t\tpairs += alloc.Pairs;\n\n"));
+			Assert.That(src, Does.Contain("tpStepsUsed += alloc.SubsetSteps;"));
+			Assert.That(src, Does.Not.Contain("tpPairsUsed += alloc.SubsetSteps"), "steps are not charged to the pair quota");
+
+			// Fable F2: the approximate flag reaches the tp_plan decision row.
+			Assert.That(src, Does.Contain("approximate |= alloc.Approximate;"));
+			Assert.That(src, Does.Contain(".Bool(\"approximate\", approximate)"));
 		}
 	}
 }
