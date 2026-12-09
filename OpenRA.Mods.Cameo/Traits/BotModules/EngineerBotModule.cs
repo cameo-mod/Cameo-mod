@@ -1235,7 +1235,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						continue;
 
 					var medInfo = a.Info.TraitInfoOrDefault<MapEditorDataInfo>();
-					var techSite = TechContestRules.IsTechSitePlaced(true, true, a.Info.HasTraitInfo<BuildableInfo>(), medInfo != null && medInfo.Categories.Contains("Decoration"));
+					var techSite = TechContestRules.IsTechSitePlaced(a.Info.HasTraitInfo<TechSiteMarkerInfo>(), true, true, a.Info.HasTraitInfo<BuildableInfo>(), medInfo != null && medInfo.Categories.Contains("Decoration"));
 					if (!techSite || !Judge(a, out var owner) || owner == null)
 						continue;
 

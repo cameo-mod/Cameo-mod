@@ -47,9 +47,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>S4b-1 (USER ruling 12-09, via the Leader; supersedes the GivesTech basis): a tech site is any building placed on the map
 		/// that a player can capture: oil derricks, communications center, forward command center, hospital, and similar. Excluded: the
 		/// engine's decor marker (MapEditorData Categories: Decoration) and anything buildable by anyone (placed, not built: S4 amend).
-		/// Husks are not excluded by name. Pure: the caller reads the engine marker.</summary>
-		public static bool IsTechSitePlaced(bool building, bool capturable, bool buildableByAnyone, bool decoration) =>
-			IsTechSite(building, capturable, buildableByAnyone) && !decoration;
+		/// Husks are not excluded by name. Pure: the caller reads the engine marker. TECH-CONTEST-01 (c) family clause: the family marker inherited from ^TechBuilding (TechSiteMarkerInfo) is required, so wrecks and defences never qualify.</summary>
+		public static bool IsTechSitePlaced(bool familyMarker, bool building, bool capturable, bool buildableByAnyone, bool decoration) =>
+			familyMarker && IsTechSite(building, capturable, buildableByAnyone) && !decoration;
+
+			/// <summary>TECH-CONTEST-01 (c), fail-closed read (design 97587070, Sonnet PASS e2cc3829, condition 4). A tech site is a target
+			/// only when the bot reads it through the fog-honest path: live in view (CanBeViewedByPlayer), or a fogged ghost that is shown
+			/// and valid. Hidden, shrouded, unknown info, a frozen entry with no owner, or a ghost that is not shown is never a target.
+			/// Neutral is never inferred here: an unseen site is not readable, so neutral-if-never-seen cannot drive targeting.</summary>
+			public static bool IsReadableTechSite(bool infoKnown, bool hidden, bool shrouded, bool liveInView, bool frozenPresent, bool frozenShown, bool frozenValid) =>
+				infoKnown && !hidden && !shrouded && (!frozenPresent || frozenValid) && (liveInView || (frozenPresent && frozenShown));
 
 		/// <summary>Enemy-held sites (USER 12-09): attack and send an engineer at the same time. The attack runs even when the
 		/// route is refused, because a destroyed site turns neutral and the engineer then captures it. Other states get no

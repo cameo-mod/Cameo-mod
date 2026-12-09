@@ -4487,6 +4487,7 @@
 		Range: 3c0
 	Tooltip:
 		ShowOwnerRow: True
+	TechSiteMarker:
 	MapEditorData:
 		Categories: Tech building
 	AppearsOnMapPreview:

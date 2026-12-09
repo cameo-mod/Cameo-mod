@@ -135,11 +135,12 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TechSiteIsAnyPlacedCapturableBuildingExceptDecor()
 		{
-			Assert.That(TechContestRules.IsTechSitePlaced(true, true, false, false), Is.True, "placed capturable building: oil derrick, communications center, forward command, hospital");
-			Assert.That(TechContestRules.IsTechSitePlaced(true, true, false, true), Is.False, "the engine decor marker (Categories: Decoration) excludes it");
-			Assert.That(TechContestRules.IsTechSitePlaced(true, true, true, false), Is.False, "buildable by anyone is placed-not-built: not a site");
-			Assert.That(TechContestRules.IsTechSitePlaced(true, false, false, false), Is.False, "not capturable");
-			Assert.That(TechContestRules.IsTechSitePlaced(false, true, false, false), Is.False, "not a building");
+			Assert.That(TechContestRules.IsTechSitePlaced(true, true, true, false, false), Is.True, "placed capturable building: oil derrick, communications center, forward command, hospital");
+			Assert.That(TechContestRules.IsTechSitePlaced(true, true, true, false, true), Is.False, "the engine decor marker (Categories: Decoration) excludes it");
+			Assert.That(TechContestRules.IsTechSitePlaced(true, true, true, true, false), Is.False, "buildable by anyone is placed-not-built: not a site");
+			Assert.That(TechContestRules.IsTechSitePlaced(true, true, false, false, false), Is.False, "not capturable");
+			Assert.That(TechContestRules.IsTechSitePlaced(true, false, true, false, false), Is.False, "not a building");
+				Assert.That(TechContestRules.IsTechSitePlaced(false, true, true, false, false), Is.False, "no family marker: junk husks and defences (TECHBCANNON) are not tech sites");
 		}
 
 		[Test]
