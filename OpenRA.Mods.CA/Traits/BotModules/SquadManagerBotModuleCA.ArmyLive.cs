@@ -19,20 +19,28 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		AblationLatch ablateAlPublishWhy;
 		string alPublishWhyLast;
+		int alPublishWhyTick;
+		int alPublishWhyRows;
+
+		// Folded from Haiku 367cc6171 (ARMY-LIVE-01a): the same reason again only after this heartbeat, and at most this many rows per module.
+		const int AlPublishWhyHeartbeatTicks = 300;
+		const int AlPublishWhyMaxRows = 2000;
 
 		internal bool ArmyLivePublishWhyOn => Info.ArmyLivePublishWhy && !IsTraitDisabled && !ablateAlPublishWhy.Off(Player, AblationIds.ArmyLivePublishWhy);
 
-		/// <summary>Slice A: one tl_publish row. <paramref name="why"/> = the refusal ("published" when an order opened); -1 = not measured at that return.</summary>
+		/// <summary>Slice A: one tl_publish row. <paramref name="why"/> = the refusal ("published" when an order opened); -1 = not measured at that return.
+		/// A new reason is written at once; the same reason again after <see cref="AlPublishWhyHeartbeatTicks"/>; never more than <see cref="AlPublishWhyMaxRows"/> rows.</summary>
 		void ArmyLivePublishWhy(string why, int now, int blobUnits = -1, long blobValue = -1, int barUnits = -1, long barValue = -1)
 		{
 			if (!DecisionLogOn || !ArmyLivePublishWhyOn)
 				return;
 
-			var key = why + ":" + blobUnits + ":" + blobValue + ":" + barUnits + ":" + barValue;
-			if (key == alPublishWhyLast)
+			if (alPublishWhyRows >= AlPublishWhyMaxRows || (why == alPublishWhyLast && now - alPublishWhyTick < AlPublishWhyHeartbeatTicks))
 				return;
 
-			alPublishWhyLast = key;
+			alPublishWhyLast = why;
+			alPublishWhyTick = now;
+			alPublishWhyRows++;
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", now, ModuleId)
 				.Int("seat", DecisionSeat)
 				.Str("topic", "tl_publish")
@@ -40,7 +48,8 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("blob_units", blobUnits)
 				.Long("blob_value", blobValue)
 				.Int("bar_units", barUnits)
-				.Long("bar_value", barValue));
+				.Long("bar_value", barValue)
+				.Int("floor_units", Info.TeamLeadJoinMinUnits));
 		}
 	}
 }

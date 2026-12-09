@@ -607,7 +607,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// TEAM-GATHER-02 (tl_grace_rally): no new order right after a cancel (V04: a rally order was re-published every ~500 ticks).
-			if (ArmyLivePublishWhyOn && TeamLeadGraceRallyOn && TeamLeadCA.RepublishHeld(now, team.LastCancelTick, Info.TeamLeadRepublishHoldTicks))
+			if (DecisionLogOn && ArmyLivePublishWhyOn && TeamLeadGraceRallyOn && TeamLeadCA.RepublishHeld(now, team.LastCancelTick, Info.TeamLeadRepublishHoldTicks))
 				ArmyLivePublishWhy("republish_hold", now);
 
 			if (TeamLeadGraceRallyOn && TeamLeadCA.RepublishHeld(now, team.LastCancelTick, Info.TeamLeadRepublishHoldTicks))
@@ -637,11 +637,17 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				why = TeamLeadCA.PublishWhy.None;
 				rallyFloor = true;
+
+				// Sonnet N1: the floor tests the blob against the WAVE-MIN bars, so the row carries those.
+				ArmyLivePublishWhy("rally_floor", now, blob.Units, blob.Value, minUnits, minValue);
 			}
 
 			if (why == TeamLeadCA.PublishWhy.None)
 			{
-				ArmyLivePublishWhy(rallyFloor ? "rally_floor" : !ready ? "below_bars" : "cadence_wait", now, readyBlob.Units, readyBlob.Value, barUnits, barValue);
+				if (!rallyFloor)
+					ArmyLivePublishWhy(ready ? "cadence_wait"
+						: readyBlob.Units < System.Math.Max(System.Math.Max(1, Info.TeamLeadJoinMinUnits), barUnits) ? "below_bars_units" : "below_bars_value",
+						now, readyBlob.Units, readyBlob.Value, barUnits, barValue);
 				return;
 			}
 

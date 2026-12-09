@@ -59,7 +59,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var module = RepoFile(Bots + "SquadManagerBotModuleCA.ArmyLive.cs");
 			var body = Between(module, "void ArmyLivePublishWhy(", "decisionHub.Decisions.Commit(");
 			Assert.That(body.IndexOf("if (!DecisionLogOn || !ArmyLivePublishWhyOn)", StringComparison.Ordinal), Is.GreaterThan(0), "the first test, before any string work");
-			Assert.That(body, Does.Contain("if (key == alPublishWhyLast)"), "one row per new reason or count");
+			Assert.That(body, Does.Contain("if (alPublishWhyRows >= AlPublishWhyMaxRows || (why == alPublishWhyLast && now - alPublishWhyTick < AlPublishWhyHeartbeatTicks))"),
+				"a new reason at once, the same one after the heartbeat, a row cap (folded from Haiku 367cc6171)");
+			Assert.That(module, Does.Contain("const int AlPublishWhyHeartbeatTicks = 300;"));
+			Assert.That(module, Does.Contain("const int AlPublishWhyMaxRows = 2000;"));
 			Assert.That(module, Does.Contain(".Str(\"topic\", \"tl_publish\")"));
 		}
 
@@ -68,14 +71,18 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var team = RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
 			var publish = Between(team, "void TeamLeadPublish(TeamLeadTeam team, int now)", "void TeamLeadPromoteRally(");
-			foreach (var why in new[] { "rally_open", "published_promote", "initial_delay", "order_open", "republish_hold", "rally_floor", "below_bars", "cadence_wait", "no_target", "published_rally", "published" })
+			foreach (var why in new[] { "rally_open", "published_promote", "initial_delay", "order_open", "republish_hold", "rally_floor", "below_bars_units", "below_bars_value", "cadence_wait", "no_target", "published_rally", "published" })
 				Assert.That(publish, Does.Contain("\"" + why + "\""), why);
 
 			// The old guards are intact (the rows are calls next to them, never a new condition on the decision).
 			Assert.That(publish, Does.Contain("if (TeamLeadGraceRallyOn && TeamLeadCA.RepublishHeld(now, team.LastCancelTick, Info.TeamLeadRepublishHoldTicks))\n\t\t\t\treturn;"));
 			Assert.That(publish, Does.Contain("teamLeadAllInPicking = false;\n\t\t\tStalemateScoutIdle(picked, now, allIn != null, blob.Units, blob.Value);\n\t\t\tif (!picked)\n\t\t\t\treturn;"));
 			Assert.That(publish, Does.Contain("var order = TeamLeadIssue(home, target, targetId, now);\n\t\t\tStalemateScoutPublished(order, targetId, target, now);"));
-			Assert.That(publish, Does.Contain("if (why == TeamLeadCA.PublishWhy.None)\n\t\t\t{\n\t\t\t\tArmyLivePublishWhy(rallyFloor ? \"rally_floor\" : !ready ? \"below_bars\" : \"cadence_wait\", now, readyBlob.Units, readyBlob.Value, barUnits, barValue);\n\t\t\t\treturn;\n\t\t\t}"));
+			Assert.That(publish, Does.Contain("if (why == TeamLeadCA.PublishWhy.None)\n\t\t\t{\n\t\t\t\tif (!rallyFloor)\n\t\t\t\t\tArmyLivePublishWhy(ready ? \"cadence_wait\""));
+			Assert.That(publish, Does.Contain("ArmyLivePublishWhy(\"rally_floor\", now, blob.Units, blob.Value, minUnits, minValue);"), "Sonnet N1: the floor's own blob and bars");
+			Assert.That(publish, Does.Contain("if (DecisionLogOn && ArmyLivePublishWhyOn && TeamLeadGraceRallyOn && TeamLeadCA.RepublishHeld("), "Sonnet N2: nothing evaluated with the log off");
+			Assert.That(publish, Does.Contain("readyBlob.Units < System.Math.Max(System.Math.Max(1, Info.TeamLeadJoinMinUnits), barUnits) ? \"below_bars_units\" : \"below_bars_value\""),
+				"the units bar of BlobReady, else the value bar");
 		}
 	}
 }
