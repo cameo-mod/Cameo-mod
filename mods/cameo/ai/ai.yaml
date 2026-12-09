@@ -5010,6 +5010,8 @@ Player:
 		TeamLeadEngageLine: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
+		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5264,6 +5266,8 @@ Player:
 		TeamLeadEngageLine: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
+		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5514,6 +5518,8 @@ Player:
 		TeamLeadEngageLine: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
+		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5766,6 +5772,8 @@ Player:
 		TeamLeadEngageLine: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
+		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -6018,6 +6026,8 @@ Player:
 		TeamLeadEngageLine: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
+		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -6267,6 +6277,8 @@ Player:
 		TeamLeadEngageLine: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
+		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true

@@ -278,6 +278,10 @@ namespace OpenRA.Mods.CA.Traits
 
 					case TargetTier.Visible:
 					{
+						// ARMY-BLOB-01 F1e E1 (tl_contest_target): after the focus tier, a published contest target the seat outmatches on its own numbers comes first.
+						if (TeamLeadContestPick(from, now, out picked, out pickedId))
+							return true;
+
 						var mainTarget = EffectiveMainTarget();
 						var seen = mainTarget != null ? FindClosestEnemy(World.Map.CellContaining(from), TeamLeadOpenRisk, mainTarget) : null;
 						if (seen == null)

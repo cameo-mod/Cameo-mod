@@ -27,5 +27,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// F1e E2. Ablated = the WAVE-MIN unit bar is the tier unit bar for every roster (the pre-E2 bar).
 		public const string WaveBarValueAware = "wave_bar_value_aware";
+
+		// F1e E1. Ablated = the leader's order-target pick ignores published contest targets (the pre-E1 pick).
+		public const string TeamLeadContestTarget = "tl_contest_target";
 	}
 }

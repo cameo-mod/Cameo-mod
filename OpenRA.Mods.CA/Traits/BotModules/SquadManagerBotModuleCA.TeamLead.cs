@@ -653,10 +653,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			var home = AggTeamHomePos();
 			teamLeadAllInPicking = allIn != null && why == TeamLeadCA.PublishWhy.Ready;
+			// ARMY-BLOB-01 F1e E1 (Fable C1): the contest tier judges the ready blob this publish tested (no order exists yet, so nothing is committed); a rally publish skips it.
+			teamLeadContestOwn = why == TeamLeadCA.PublishWhy.Ready ? readyBlob.Value : -1;
 			var picked = TeamLeadPickOrderTarget(home, now, out var target, out var targetId);
 			if (!picked)
 				ArmyLivePublishWhy("no_target", now, blob.Units, blob.Value, barUnits, barValue);
 
+			teamLeadContestOwn = -1;
 			teamLeadAllInPicking = false;
 			StalemateScoutIdle(picked, now, allIn != null, blob.Units, blob.Value);
 			if (!picked)
@@ -698,12 +701,15 @@ namespace OpenRA.Mods.CA.Traits
 			if (!TeamLeadCA.BlobReady(units, value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(minUnits, minValue), minUnits, minValue))
 				return;
 
+			// ARMY-BLOB-01 F1e E1: at the promotion the rally order exists, so the contest tier judges what it has committed.
+			teamLeadContestOwn = value;
 			if (!TeamLeadPickOrderTarget(AggTeamHomePos(), now, out var target, out var targetId))
 			{
 				target = order.Target;
 				targetId = order.TargetActorId;
 			}
 
+			teamLeadContestOwn = -1;
 			teamLeadTeam?.NoteTarget(target, now);
 			order.Promote(now, target, targetId);
 			DiagnosticTeamEvent("team_promote", "seq=" + order.Seq + " committed=" + units + "/" + value + " target=" + targetId + " leader=" + teamLeadKey);
@@ -766,6 +772,10 @@ namespace OpenRA.Mods.CA.Traits
 				return TeamLeadPickMain(from, now, out target, out actorId);
 
 			if (TeamLeadFocusTarget(from, now, out target, out actorId))
+				return true;
+
+			// ARMY-BLOB-01 F1e E1 (tl_contest_target): a published contest target the seat outmatches on its own numbers, before the nearest seen enemy.
+			if (TeamLeadContestPick(from, now, out target, out actorId))
 				return true;
 
 			var mainTarget = EffectiveMainTarget();

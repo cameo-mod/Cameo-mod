@@ -69,5 +69,15 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("ARMY-BLOB-01 F1e E2: a unit counts in the eligible combat roster only with at least this share (percent) of its hit points.")]
 		public readonly int WaveBarHealthyPct = 50;
+
+		[Desc("ARMY-BLOB-01 F1e E1 (release switch; the DEV row is tl_contest_target; needs the team leader and a contest-target provider, crawl_contest). On: the leader's order-target " +
+			"pick takes a published contest target (an enemy-settled field the crawl outmatches) after the focus tier and before the nearest seen enemy, re-checked on the seat's own " +
+			"numbers: the ready blob value at publish (the committed value at a rally promotion) against the larger of the enemy it observes at the field cell and the planner's " +
+			"observed strength, at the shared engage line (army.engage_line_permille). Stale, superseded or below-line targets are skipped; an all-in order and an active home defence " +
+			"never take one. Off = the pick as before.")]
+		public readonly bool TeamLeadContestTarget = false;
+
+		[Desc("ARMY-BLOB-01 F1e E1: a contest target older than this many ticks is stale and never taken (the provider's own window is two re-plan periods, 500 at the default 250).")]
+		public readonly int TeamLeadContestFreshTicks = 500;
 	}
 }
