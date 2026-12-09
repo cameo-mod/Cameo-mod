@@ -87,6 +87,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("C7 slice (b): the cap on the route retry wait, in ticks. A refused site stays eligible at the cap; it is never dropped.")]
 		public readonly int RouteRetryMaxTicks = 1600;
+		[Desc("C7 slice (b) switch: a refused capture site is route-checked again only when its learned wait ends, one retry per pass. Off = both passes route every candidate as before.")]
+		public readonly bool RouteRetryEnabled = false;
 
 		[Desc("ENG-ROUTE-01 (V08 RCA 8c37f899: one SafeRoute visit cost 2549 ms): bound the safe-route search. Each SafeRoute call may spend at most SafeRouteExpansionBudget distinct cells whose path cost is evaluated",
 			"(roughly the map area the search covers); on overrun the search is abandoned and the route counts as unsafe. At most SafeRouteCallsPerTick calls run per world tick across the capture ranking, the",
@@ -326,12 +328,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		const string LeaseOwner = nameof(EngineerBotModule);
 
-		sealed class RouteRetry
-		{
-			public int Attempts;
-			public int NextTick;
-		}
-
 		sealed class Assignment
 		{
 			public EngineerJob Job;
@@ -363,6 +359,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateRouteApproachFree; // ABLATE-01 hook er_route_approach_free (ENGINEER-CAPTURE-01 F-2; DEV provider only; release = on): off = the search charges the approach ring
 		AblationLatch ablateRouteLearnedCap; // ABLATE-01 hook er_route_learned_cap (ENGINEER-CAPTURE-02; DEV provider only; release = on): off = the fixed SafeRouteCallsPerTick
 		AblationLatch ablatePriorityAll; // F7 CAPTURE-01 hook eng_prio_all_candidates (DEV provider only; release = on): off = the old priority pass
+		AblationLatch ablateRouteRetry; // C7 slice (b) hook eng_route_retry (DEV provider only; release = on): off = no route-refusal hold
 		readonly CameoLogHub decisionHub; // F7 CAPTURE-01: capture rows (observation only; null sink in release)
 
 		// ENG-ROUTE-01: the bounded safe-route search. routeCalls counts the searches started in world tick routeCallsTick.
@@ -378,6 +375,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// F7 CAPTURE-01: the priority pass considers every candidate (row eng_prio_all_candidates).
 		bool PriorityAllOn => Info.PriorityPassAllCandidates && !ablatePriorityAll.Off(player, AblationIds.EngPriorityAllCandidates);
+		bool RouteRetryOn => Info.RouteRetryEnabled && !ablateRouteRetry.Off(player, AblationIds.EngRouteRetry);
 
 		// ENGINEER-CAPTURE-02: the per-tick search count is the learned knob engineer.route_calls inside 1..SafeRouteCallsHardCap. The knob is resolved once per RouteCapRefreshTicks (the match-up changes
 		// slowly and the table is frozen in play), never per call: no read of the table on the search path after the first resolve, and routeCallCap is only rolled when the world tick changes.
@@ -431,7 +429,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<Actor, Assignment> assigned = [];
 
 		// C7 slice (b): route-refusal memo per capture target, keyed by ActorID. A replacement actor at the same cell has no memo.
-		readonly Dictionary<int, RouteRetry> routeRetry = [];
+		readonly Dictionary<uint, RouteRetryMemo> routeRetry = [];
+		IBotLearnedKnobs routeRetryKnobs;
+		bool routeRetryKnobsLooked;
 		readonly Dictionary<Actor, int> stuckUntil = [];
 		readonly IBotRequestUnitProduction[] unitBuilders;
 		readonly Dictionary<string, int> missionAttempts = [];
@@ -1315,10 +1315,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (targets.Count == 0)
 				return;
 
+			var retriesThisPass = 0; // C7 slice (b), C5 and S2: one retry route check per pass, not per capturer
 			for (var ci = 0; ci < remaining.Count; ci++)
 			{
 				var capturer = remaining[ci];
-				var retriesThisPass = 0;
 				ConsiderEscort(targets.Where(t => !TargetFull(t) && !Dormant(t)).OrderBy(ShardTier).ThenByDescending(t => t.GetSellValue()));
 
 				// Nearest first. A full, dormant, escort-blocked or unsafe target passes the engineer on to the next one, so
@@ -1362,6 +1362,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						continue;
 					}
 
+					NoteRouteAccepted(target); // C7 slice (b), S1: the route was accepted, so the next refusal starts from the base wait
 					var sent = Assign(bot, leases, capturer.Actor, EngineerJob.Capture, new Order("CaptureActor", capturer.Actor, Target.FromActor(target), true), target, waypoints, fullRoute);
 					TagCapturePass(capturer.Actor, "random", sent);
 					RecordCapture(world.WorldTick, "random", sent ? "assigned" : "refused", sent ? "random_pass" : "assign_failed", target);
@@ -1402,6 +1403,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 				}
 
+				NoteRouteAccepted(target); // C7 slice (b), S1: the route was accepted, so the next refusal starts from the base wait
 				var sent = Assign(bot, leases, capturer.Actor, EngineerJob.Capture, new Order("CaptureActor", capturer.Actor, Target.FromActor(target), true), target, waypoints, fullRoute);
 				TagCapturePass(capturer.Actor, "priority", sent);
 				RecordCapture(world.WorldTick, "priority", sent ? "assigned" : "refused", sent ? "priority_pass" : "assign_failed", target);
@@ -1760,32 +1762,33 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void NoteRouteRefused(Actor target)
 		{
-			// C7 slice (b): each refusal doubles the wait, up to the cap. The memo is never dropped (no give-up), and a success does not clear it.
-			var memo = routeRetry.TryGetValue(target.ActorID, out var existing) ? existing : new RouteRetry();
-			memo.Attempts = Math.Min(memo.Attempts + 1, 20);
-			var wait = (int)Math.Min(Info.RouteRetryMaxTicks, (long)Info.RouteRetryBaseTicks << (memo.Attempts - 1));
-			memo.NextTick = world.WorldTick + wait;
-			routeRetry[target.ActorID] = memo;
+			// C7 slice (b): each refusal doubles the wait, up to the learned base and the cap. Never dropped.
+			if (RouteRetryOn)
+				RouteRetryRules.Refuse(routeRetry, target.ActorID, world.WorldTick, RouteRetryBaseTicksNow(), Info.RouteRetryMaxTicks);
 		}
 
-		// C7 slice (b): true = do not route-check this site now. At most one retry route check per pass (C5). The memo is cleared
-		// only when the bot sees the actor gone (C4).
-		bool RouteRetryHeld(Actor target, ref int retriesThisPass)
+		void NoteRouteAccepted(Actor target)
 		{
-			if (!routeRetry.TryGetValue(target.ActorID, out var memo))
-				return false;
+			// C7 slice (b), S1: an accepted route starts the next refusal from the base wait again.
+			if (RouteRetryOn)
+				RouteRetryRules.Accept(routeRetry, target.ActorID);
+		}
 
-			if ((target.IsDead || !target.IsInWorld) && target.CanBeViewedByPlayer(player))
+		// C7 slice (b): true = do not route-check this site now. A site with no memo is never held.
+		bool RouteRetryHeld(Actor target, ref int retriesThisPass) =>
+			RouteRetryRules.Held(routeRetry, target.ActorID, RouteRetryOn, world.WorldTick, ref retriesThisPass);
+
+		// The learned base wait, read once through IBotLearnedKnobs. No provider or no artifact = the prior Info.RouteRetryBaseTicks.
+		int RouteRetryBaseTicksNow()
+		{
+			if (!routeRetryKnobsLooked)
 			{
-				routeRetry.Remove(target.ActorID);
-				return false;
+				routeRetryKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				routeRetryKnobsLooked = true;
 			}
 
-			if (world.WorldTick < memo.NextTick || retriesThisPass >= 1)
-				return true;
-
-			retriesThisPass++;
-			return false;
+			return RefineryLearn.Resolve(routeRetryKnobs, RouteRetryRules.LearnedKnob, Info.RouteRetryBaseTicks,
+				RouteRetryRules.MinBaseTicks, Math.Max(RouteRetryRules.MinBaseTicks, Info.RouteRetryMaxTicks));
 		}
 
 		void TagCapturePass(Actor engineer, string pass, bool sent)
@@ -2326,13 +2329,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// C7 slice (c): receipts, decision log only. ownership_changed = the bot SEES its own ownership at the verdict; every other
 			// end of a tagged capture is "ended" with its verdict reason. Orders and idle engineers are not receipts.
-			if (job.Job == EngineerJob.Capture && job.Pass != null && target != null)
-			{
-				if (state == BotMissionAttemptState.Success && target.CanBeViewedByPlayer(player))
-					RecordCapture(world.WorldTick, job.Pass, "ownership_changed", reason, target);
-				else
-					RecordCapture(world.WorldTick, job.Pass, "ended", reason, target);
-			}
+			if (job.Job == EngineerJob.Capture && target != null)
+				foreach (var row in CaptureReceipts.EndRows(job.Pass, state == BotMissionAttemptState.Success, target.CanBeViewedByPlayer(player)))
+					RecordCapture(world.WorldTick, job.Pass, row, reason, target);
 
 							// A voluntary retreat (RouteRecheckTicks): released, outmatched; it does not feed the dormant shelf.
 							if (pulledBack && state == BotMissionAttemptState.Released && reason == BotMissionReasons.Dropped)

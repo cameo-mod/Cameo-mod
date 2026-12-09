@@ -4893,6 +4893,8 @@ Player:
 		PriorityCaptureChance: 75
 		# F7 CAPTURE-01 (FIX_PLAN_20261209B): the priority pass tries every candidate, not only the first min(capturers, candidates). ARMED, row eng_prio_all_candidates.
 		PriorityPassAllCandidates: true
+		# C7 slice (b) (FIX-C7): a refused capture site waits its learned backoff before the next route check (switch ER_route_retry; row engineer.route_retry_backoff). ARMED.
+		RouteRetryEnabled: true
 		CheckCaptureTargetsForVisibility: false
 		MinimumCaptureDelay: 125
 		MaximumCaptureTargetOptions: 25
