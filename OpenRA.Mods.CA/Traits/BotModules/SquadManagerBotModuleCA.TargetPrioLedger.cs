@@ -28,7 +28,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// 3. reservations: the plan replaces the squad's set (07 F4b), one per assigned shooter (its volley, landing at now + a);
 	/// 4. housekeeping: once per tick, targets not reconciled for TpLedgerForgetTicks are forgotten (Fable N3, ffa367a1).
 	/// A squad whose plan releases every member ends its reservations. Allied ledgers (07 F4d, rulings R1) are step A4.
-	/// Step 3 (Fable arming notes on 32ec768f): A1 DEV hold counters (TpLedgerReport); A2 held targets logged apart from covered;
+	/// Step 3 (Fable arming notes on 32ec768f): A1 DEV hold counters (the DEV-only ledger summary line); A2 held targets logged apart from covered;
 	/// A3 a quota-refused squad samples its shots and renews its kept reservations (TpLedgerKeep); A4 a dead or departed member's
 	/// reservations end at once; A5 ledger work is charged to the pair quota (TpLedgerCharge). With the row off none of it runs.
 	/// </summary>
