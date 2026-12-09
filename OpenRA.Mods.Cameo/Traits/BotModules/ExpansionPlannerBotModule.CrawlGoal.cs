@@ -55,16 +55,62 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			&& !CrawlDestinationReserved(field.Center, teamClaimCenters)
 			&& (field.Hops <= 0 || !CrawlBeyondCap(field.Center, yards ?? CrawlAnchorCells(), CrawlMaxDistanceCells()));
 
-		bool CrawlGoalAdmits(FieldScore field) => CrawlGoalCommitOn && CrawlGoalEligible(field, null, null);
+		// The yard list and the live claim centres are read once per tick for the admission checks that run outside the replan's own snapshot (the start gate, the active crawl); the spend check takes a fresh read
+		// (fresh = true), as the lookahead's own revalidation does, so a claim that arrived this tick still refuses the link.
+		int crawlGoalContextTick = int.MinValue;
+		IReadOnlyList<CPos> crawlGoalYards;
+		IReadOnlyList<CPos> crawlGoalClaims;
+
+		bool CrawlGoalAdmits(FieldScore field, bool fresh = false)
+		{
+			if (!CrawlGoalCommitOn)
+				return false;
+
+			if (fresh)
+				return CrawlGoalEligible(field, null, null);
+
+			var tick = world.WorldTick;
+			if (tick != crawlGoalContextTick)
+			{
+				crawlGoalContextTick = tick;
+				crawlGoalYards = CrawlAnchorCells();
+				crawlGoalClaims = LiveExpansionClaimCenters();
+			}
+
+			return CrawlGoalEligible(field, crawlGoalYards, crawlGoalClaims);
+		}
 
 		/// <summary>The crawl target may be crawled toward: in the lookahead window (the pre-row rule) or, with crawl_goal_commit on, a goal inside the crawl cap.</summary>
 		bool CrawlTargetAdmitted(FieldScore field) => CrawlLookaheadEligible(field) || CrawlGoalAdmits(field);
 
+		// The best rival of the goal: the highest-scored OTHER field that needs links and may be crawled toward, among ALL fields of this plan (not only the lookahead head). A field on the way from the frontier to the goal is
+		// a stop of the same crawl, not a rival (it cannot steal the goal). NaN / -1 = none.
+		void BestGoalChallenger(List<FieldScore> scores, FieldScore goal, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters, out double best, out int index)
+		{
+			best = double.NaN;
+			index = -1;
+			var frontier = FrontierAnchor(crawlOwnCells, goal.Center);
+			foreach (var f in scores)
+			{
+				if (f.Index == goal.Index || f.Hops <= 0 || double.IsNaN(f.Score) || !CrawlGoalEligible(f, yards, teamClaimCenters))
+					continue;
+
+				if (frontier.HasValue && CrawlGoal.OnTheWay(f.Center, frontier.Value, goal.Center, Info.ReachCells))
+					continue;
+
+				if (index < 0 || f.Score > best)
+				{
+					best = f.Score;
+					index = f.Index;
+				}
+			}
+		}
+
 		/// <summary>
-		/// The committed goal of this plan: <see cref="CrawlGoal.Judge"/> over the committed field and the lookahead head as its challenger. Keep = the goal is returned and stands as the target; any other verdict
-		/// releases the commit (and is logged), and the normal itinerary pick follows. Row on only.
+		/// The committed goal of this plan: <see cref="CrawlGoal.Judge"/> over the committed field and the best rival among all fields that need links (excluding the ones on the way to the goal). Keep = the goal is returned
+		/// and stands as the target; any other verdict releases the commit (and is logged), and the normal itinerary pick follows. Row on only.
 		/// </summary>
-		FieldScore? KeepCommittedGoal(List<FieldScore> scores, FieldScore[] itinerary, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters)
+		FieldScore? KeepCommittedGoal(List<FieldScore> scores, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters)
 		{
 			var goalIndex = crawlCommitIndex;
 			if (goalIndex < 0)
@@ -75,11 +121,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var goal = present ? scores[at] : default;
 			var challenger = double.NaN;
 			var challengerIndex = -1;
-			if (present && itinerary.Length > 0 && itinerary[0].Index != goalIndex && itinerary[0].Hops > 0)
-			{
-				challenger = itinerary[0].Score;
-				challengerIndex = itinerary[0].Index;
-			}
+			if (present)
+				BestGoalChallenger(scores, goal, yards, teamClaimCenters, out challenger, out challengerIndex);
 
 			var margin = CrawlCommitMarginLearned;
 			var verdict = CrawlGoal.Judge(present, present ? goal.Hops : 0, present && CrawlGoalEligible(goal, yards, teamClaimCenters),
@@ -102,14 +145,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			RecordCrawlGoal("crawl_goal_commit", "picked", pick.Index, pick.Hops, -1, CrawlCommitMarginLearned);
 		}
 
-		// The stall clock of ExpireStalledCrawl, row on: with no link wanted at the last plan the stall is the bot's own, so the clock restarts instead of running. True = the caller returns.
+		// The stall clock of ExpireStalledCrawl, row on: with no link wanted at the last plan because the bot's own work holds the crawl (a refinery first, a field in reach, the start gate) the stall is the bot's own, so the
+		// clock restarts instead of running. A refusal of the safety gate, the route or the spend allowance lets it run (crawlRefusalRunsClock). True = the caller returns.
+		bool crawlRefusalRunsClock;
+
 		bool CrawlStallClockHeld()
 		{
-			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null))
+			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock))
 				return false;
 
 			crawlProgressTick = world.WorldTick;
 			return true;
+		}
+
+		// The release of the committed goal by a path outside KeepCommittedGoal (a stall expiry, a pause bound, a reached nearer field): one row, with the reason, before the commit is cleared.
+		void RecordCrawlGoalReleased(string reason)
+		{
+			if (!CrawlGoalCommitOn || crawlCommitIndex < 0 || !CrawlDecisionLogOn)
+				return;
+
+			RecordCrawlGoal("crawl_goal_release", reason, crawlCommitIndex, -1, -1, CrawlCommitMarginLearned);
 		}
 
 		string crawlRefusalKey;

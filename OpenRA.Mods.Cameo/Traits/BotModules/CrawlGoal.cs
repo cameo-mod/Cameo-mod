@@ -66,17 +66,39 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!crawlable)
 				return CrawlGoalVerdict.Unreachable;
 
-			if (!double.IsNaN(bestOtherScore) && bestOtherScore > Threshold(committedScore, marginPct))
+			var challenged = !double.IsNaN(bestOtherScore) && !double.IsNegativeInfinity(bestOtherScore);
+
+			// A goal whose own score is not a number (or -infinity) pins nothing: any real challenger takes over, none keeps it. +infinity is never beaten.
+			if (double.IsNaN(committedScore) || double.IsNegativeInfinity(committedScore))
+				return challenged ? CrawlGoalVerdict.Beaten : CrawlGoalVerdict.Keep;
+
+			if (challenged && bestOtherScore > Threshold(committedScore, marginPct))
 				return CrawlGoalVerdict.Beaten;
 
 			return CrawlGoalVerdict.Keep;
 		}
 
 		/// <summary>
-		/// Whether the no-progress clock of the stall expiry runs. It runs only while the last plan wanted a link: with no link wanted nothing could be placed, so the stall is the bot's own (a refusal, a hold, a busy queue)
-		/// and never expires the goal. The refusal reason is logged instead.
+		/// Whether the no-progress clock of the stall expiry runs. It runs while the last plan wanted a link, and also when the last plan refused the link for the safety gate, the route or its spend allowance
+		/// (<paramref name="lastRefusalWasBudget"/>): those are not a hold on something else the bot is building, and a clock that never ran on them left a spent allowance as a dead crawl for the rest of the game
+		/// (12-09, review R_CRAWL_LEARN_01_L1_361E7324_01 F1). It does not run while the bot's own work holds the crawl (a refinery first, a field in reach, the start gate), so the goal is never expired by it.
 		/// </summary>
-		public static bool StallClockRuns(bool lastPlanWantedALink) => lastPlanWantedALink;
+		public static bool StallClockRuns(bool lastPlanWantedALink, bool lastRefusalWasBudget) => lastPlanWantedALink || lastRefusalWasBudget;
+
+		/// <summary>
+		/// Whether <paramref name="field"/> lies on the way from the frontier to the goal: within <paramref name="corridorCells"/> of the segment and not farther from the frontier than the goal is. A field on the way is a stop of
+		/// the same crawl, never a rival of the goal (review F2: a near stop must not steal the goal). Integer maths, deterministic.
+		/// </summary>
+		public static bool OnTheWay(CPos field, CPos frontier, CPos goal, int corridorCells)
+		{
+			var toField = (long)(field - frontier).LengthSquared;
+			var toGoal = (long)(goal - frontier).LengthSquared;
+			if (toField > toGoal)
+				return false;
+
+			var corridor = (long)Math.Max(0, corridorCells);
+			return ExpansionPlannerBotModule.CrawlFrontSafety.PointToSegmentDistanceSq(field, frontier, goal) <= corridor * corridor;
+		}
 
 		/// <summary>The decision-log name of a verdict (the release reason).</summary>
 		public static string ReasonOf(CrawlGoalVerdict verdict) => verdict switch

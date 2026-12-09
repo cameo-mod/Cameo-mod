@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -143,10 +144,75 @@ namespace OpenRA.Mods.Cameo.Test
 		// ---- 2. The stall clock ----
 
 		[Test]
-		public void AStallWithNoLinkWantedIsOurOwnAndItsClockDoesNotRun()
+		public void AStallWithNoLinkWantedBecauseOfTheBotsOwnWorkIsOurOwnAndItsClockDoesNotRun()
 		{
-			Assert.That(CrawlGoal.StallClockRuns(true), Is.True, "a link was wanted and no progress came: the stall counts");
-			Assert.That(CrawlGoal.StallClockRuns(false), Is.False, "no link wanted: a refusal, a hold or a busy queue; the goal is never expired by it");
+			Assert.That(CrawlGoal.StallClockRuns(true, false), Is.True, "a link was wanted and no progress came: the stall counts");
+			Assert.That(CrawlGoal.StallClockRuns(false, false), Is.False, "no link wanted (a refinery first, a field in reach, the start gate): the goal is never expired by it");
+		}
+
+		[Test]
+		public void ASpentAllowanceARouteParkOrASafetyRefusalLetsTheStallClockRun()
+		{
+			// Review R_CRAWL_LEARN_01_L1_361E7324_01 F1(b): the TF-1 allowance refused the 5th link, no link was wanted, and the old rule held the clock for the rest of the game.
+			Assert.That(CrawlGoal.StallClockRuns(false, true), Is.True, "a budget refusal lets the clock run: the stall ends in a logged park of the goal, never in a dead crawl");
+			Assert.That(CrawlGoal.StallClockRuns(true, true), Is.True);
+		}
+
+		// ---- 2b. The TF-1 allowance with one committed goal (review F1) ----
+
+		static IReadOnlyDictionary<object, HashSet<string>> InFlight(object owner, string item) =>
+			new Dictionary<object, HashSet<string>> { [owner] = new HashSet<string> { item } };
+
+		static int LinksPlaced(bool resetPaidOnProgress, int attempts)
+		{
+			var allowance = new ExpansionPlannerBotModule.CrawlLinkAllowance();
+			var goal = new CPos(45, 32);
+			var aim = new CPos(40, 30);
+			var owner = new object();
+			allowance.ForTarget(goal);
+			var distanceSq = 1600;
+			allowance.NoteDistance(distanceSq, aim, 6, resetPaidOnProgress);
+			var placed = 0;
+			for (var attempt = 0; attempt < attempts; attempt++)
+			{
+				if (!allowance.OptionalLinkAdmissible(300, 6000, 4, distanceSq) || !allowance.TryClaim(owner, "link", 300, false, 6000, 4))
+					break;
+
+				allowance.Reconcile(InFlight(owner, "link"), 2);
+				placed++;
+				distanceSq -= 100;
+				allowance.NoteDistance(distanceSq, aim, 6, resetPaidOnProgress);
+			}
+
+			return placed;
+		}
+
+		[Test]
+		public void TheFifthLinkIsAdmittedAfterFourLinksThatAdvancedTheFrontierWithTheRowOn()
+		{
+			Assert.That(LinksPlaced(true, 12), Is.EqualTo(12), "every link advanced the frontier: the allowance never runs out on a route that progresses");
+			Assert.That(LinksPlaced(false, 12), Is.EqualTo(4), "the pre-row ledger: exactly the 4 links of 12-09, then 'allowance spent' for the rest of the game");
+		}
+
+		[Test]
+		public void WithoutProgressTheSpendBoundStillHoldsAndTheRouteParks()
+		{
+			var allowance = new ExpansionPlannerBotModule.CrawlLinkAllowance();
+			var aim = new CPos(40, 30);
+			var owner = new object();
+			allowance.ForTarget(new CPos(45, 32));
+			allowance.NoteDistance(1600, aim, 6, true);
+			Assert.That(allowance.TryClaim(owner, "link", 300, false, 6000, 4), Is.True);
+			allowance.Reconcile(InFlight(owner, "link"), 2);
+			Assert.That(allowance.PaidCount, Is.EqualTo(1));
+
+			// The link did not move the frontier: the paid count stands (the reset is for progress only) and the claim keeps the next link out until the route parks.
+			for (var replan = 0; replan < 6; replan++)
+				allowance.NoteDistance(1600, aim, 6, true);
+
+			Assert.That(allowance.PaidCount, Is.EqualTo(1), "no progress, no reset");
+			Assert.That(allowance.Parked, Is.True, "six replans without progress: the route parks");
+			Assert.That(allowance.OptionalLinkAdmissible(300, 6000, 4, 1600), Is.False);
 		}
 
 		// ---- 3. The refusal record ----
@@ -208,7 +274,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(eligible, Does.Contain("CrawlBeyondCap(field.Center"));
 			Assert.That(eligible, Does.Not.Contain("CrawlStartEligible"), "the hop window is not a term of the goal");
 			Assert.That(eligible, Does.Not.Contain("CrawlStartHopsLearned"));
-			Assert.That(goal, Does.Contain("bool CrawlGoalAdmits(FieldScore field) => CrawlGoalCommitOn && CrawlGoalEligible(field, null, null);"), "row off admits nothing");
+			Assert.That(goal, Does.Contain("bool CrawlGoalAdmits(FieldScore field, bool fresh = false)\n\t\t{\n\t\t\tif (!CrawlGoalCommitOn)\n\t\t\t\treturn false;"), "row off admits nothing");
+			Assert.That(goal, Does.Contain("if (fresh)\n\t\t\t\treturn CrawlGoalEligible(field, null, null);"), "the spend check reads the claims afresh");
+			Assert.That(goal, Does.Contain("if (tick != crawlGoalContextTick)"), "the other admission checks read the yard list and the claims once per tick (review N4)");
 
 			var parked = Section(goal, "bool CrawlFieldParkedNow(int index)", "// A goal may be crawled toward");
 			Assert.That(parked, Does.Contain("CrawlRefineryWaitParked(index)"));
@@ -230,7 +298,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(active, Does.Contain("if (!CrawlGoalAdmits(crawl))"), "the MCV planner leaves a committed far goal alone");
 
 			var claim = Section(planner, "bool IBotExpansionTargetProvider.TryClaimCrawlLink", "// CRAWL-SAFETY (S3)");
-			Assert.That(claim, Does.Contain("(CrawlLookaheadEligible(current) || CrawlGoalAdmits(current))"), "the link may be spent toward the goal");
+			Assert.That(claim, Does.Contain("(CrawlLookaheadEligible(current) || CrawlGoalAdmits(current, true))"), "the link may be spent toward the goal, on a fresh claim read");
 		}
 
 		[Test]
@@ -239,21 +307,50 @@ namespace OpenRA.Mods.Cameo.Test
 			var planner = Planner();
 			var choose = Section(planner, "FieldScore? ChooseTarget(List<FieldScore> scores)", "string wantedFrontDefence;");
 			var itinerary = choose.IndexOf("crawlItinerary = itinerary.Select(f => f.Index).ToArray();", StringComparison.Ordinal);
-			var keep = choose.IndexOf("KeepCommittedGoal(scores, itinerary, yards, teamClaimCenters)", StringComparison.Ordinal);
+			var keep = choose.IndexOf("KeepCommittedGoal(scores, yards, teamClaimCenters)", StringComparison.Ordinal);
 			var head = choose.IndexOf("if (itinerary.Length > 0)", StringComparison.Ordinal);
 			Assert.That(itinerary, Is.GreaterThanOrEqualTo(0));
 			Assert.That(keep, Is.GreaterThan(itinerary), "after the itinerary is stored");
 			Assert.That(head, Is.GreaterThan(keep), "before the head is returned");
 			Assert.That(choose, Does.Contain("if (CrawlGoalCommitOn)\n\t\t\t\t{\n\t\t\t\t\tvar committedGoal = KeepCommittedGoal"));
 
-			Assert.That(choose, Does.Contain("if (!CrawlGoalCommitOn || crawlCommitIndex == reached)\n\t\t\t\t\t\tcrawlCommitIndex = -1;"),
-				"a reached nearer field ends only its own commit; the farther goal stands");
+			Assert.That(choose, Does.Contain("if (!CrawlGoalCommitOn || crawlCommitIndex == reached)\n\t\t\t\t\t{\n\t\t\t\t\t\tRecordCrawlGoalReleased(\"reached\");\n\t\t\t\t\t\tcrawlCommitIndex = -1;\n\t\t\t\t\t}"),
+				"a reached nearer field ends only its own commit, and the release is logged; the farther goal stands");
 
 			var keepBody = Section(Goal(), "FieldScore? KeepCommittedGoal(", "// The goal is committed at the pick");
 			Assert.That(keepBody, Does.Contain("CrawlGoal.Judge(present, present ? goal.Hops : 0, present && CrawlGoalEligible(goal, yards, teamClaimCenters),"));
-			Assert.That(keepBody, Does.Contain("itinerary[0].Index != goalIndex && itinerary[0].Hops > 0"), "the lookahead head is the challenger, never the goal itself and never a field in reach");
+			Assert.That(keepBody, Does.Contain("BestGoalChallenger(scores, goal, yards, teamClaimCenters, out challenger, out challengerIndex)"));
+			Assert.That(keepBody, Does.Not.Contain("itinerary"), "the challenger is not the lookahead head (review F2)");
 			Assert.That(keepBody, Does.Contain("RecordCrawlGoal(\"crawl_goal_release\""));
 			Assert.That(keepBody, Does.Contain("crawlCommitIndex = -1;"));
+
+			var rival = Section(Goal(), "void BestGoalChallenger(", "/// <summary>\n\t\t/// The committed goal of this plan");
+			Assert.That(rival, Does.Contain("foreach (var f in scores)"), "every field of the plan is a possible rival");
+			Assert.That(rival, Does.Contain("f.Index == goal.Index || f.Hops <= 0"), "not the goal itself, not a field in reach");
+			Assert.That(rival, Does.Contain("!CrawlGoalEligible(f, yards, teamClaimCenters)"), "only a field that may be crawled toward");
+			Assert.That(rival, Does.Contain("CrawlGoal.OnTheWay(f.Center, frontier.Value, goal.Center, Info.ReachCells)"), "a stop on the way is not a rival");
+		}
+
+		[Test]
+		public void AStopOnTheWayIsNotARivalButAFieldBesideOrBeyondItIs()
+		{
+			var frontier = new CPos(10, 10);
+			var goal = new CPos(50, 10);
+			Assert.That(CrawlGoal.OnTheWay(new CPos(30, 10), frontier, goal, 6), Is.True, "midway on the line");
+			Assert.That(CrawlGoal.OnTheWay(new CPos(30, 14), frontier, goal, 6), Is.True, "inside the corridor");
+			Assert.That(CrawlGoal.OnTheWay(new CPos(30, 22), frontier, goal, 6), Is.False, "outside the corridor: a different direction");
+			Assert.That(CrawlGoal.OnTheWay(new CPos(60, 10), frontier, goal, 6), Is.False, "beyond the goal");
+			Assert.That(CrawlGoal.OnTheWay(new CPos(2, 10), frontier, goal, 6), Is.False, "behind the frontier, off the segment");
+		}
+
+		[Test]
+		public void ANotANumberScoreNeverPinsTheGoal()
+		{
+			Assert.That(CrawlGoal.Judge(true, 3, true, double.NaN, 5, 50), Is.EqualTo(CrawlGoalVerdict.Beaten), "any real rival takes a goal that has no score");
+			Assert.That(CrawlGoal.Judge(true, 3, true, double.NaN, double.NaN, 50), Is.EqualTo(CrawlGoalVerdict.Keep), "no rival keeps it");
+			Assert.That(CrawlGoal.Judge(true, 3, true, double.NegativeInfinity, 5, 50), Is.EqualTo(CrawlGoalVerdict.Beaten));
+			Assert.That(CrawlGoal.Judge(true, 3, true, double.PositiveInfinity, 1e300, 50), Is.EqualTo(CrawlGoalVerdict.Keep), "an unbeatable score is not beaten");
+			Assert.That(CrawlGoal.Judge(true, 3, true, 10, double.NaN, 50), Is.EqualTo(CrawlGoalVerdict.Keep));
 		}
 
 		[Test]
@@ -282,7 +379,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(held, Is.LessThan(expire.IndexOf("CrawlStalled(tick, crawlProgressTick", StringComparison.Ordinal)));
 
 			var hold = Section(Goal(), "bool CrawlStallClockHeld()", "string crawlRefusalKey;");
-			Assert.That(hold, Does.Contain("!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null)"));
+			Assert.That(hold, Does.Contain("!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock)"));
+
+			var update = Section(planner, "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence(");
+			Assert.That(update, Does.Contain("crawlRefusalRunsClock = false;"), "reset at the top of every plan");
+			Assert.That(Regex.Matches(update, @"crawlRefusalRunsClock = true;").Count, Is.EqualTo(2), "the legacy supply refusal and the TF-1 refusal (allowance spent, route parked, safety)");
+			Assert.That(update, Does.Contain("crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn);"),
+				"the paid ledger settles per advancing link, not per goal");
+			Assert.That(expire, Does.Contain("RecordCrawlGoalReleased(\"stalled_parked\");"), "the stall expiry logs its release (review N5)");
+			Assert.That(update, Does.Contain("RecordCrawlGoalReleased(\"pause_bound_parked\");"), "the pause bound logs its release (review N5)");
+			Assert.That(planner, Does.Contain("RecordCrawlRefusal(\"no_forward_cell\", Target);"), "the no-forward-cell park is logged (review N5)");
 			Assert.That(hold, Does.Contain("crawlProgressTick = world.WorldTick;"), "the clock restarts");
 		}
 

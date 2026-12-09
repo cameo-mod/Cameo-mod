@@ -846,7 +846,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// them park the route. `distanceSq` &lt; 0 means the frontier could not be measured —
 			/// nothing counts.
 			/// </summary>
-			public void NoteDistance(int distanceSq, CPos? aim, int maxNonprogress)
+			public void NoteDistance(int distanceSq, CPos? aim, int maxNonprogress, bool resetPaidOnProgress = false)
 			{
 				if (distanceSq < 0 || Parked)
 					return;
@@ -863,6 +863,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					BestDistanceSq = distanceSq;
 					claims.Clear();
 					NonprogressReplans = 0;
+
+					// crawl_goal_commit (CRAWL-LEARN-01 L1 F1): with one committed far goal the episode never changes, so the paid bound of the episode would end the crawl after its 4th link whatever progress it made.
+					// A link that advanced the frontier settles its spend: the bound then limits the links spent WITHOUT progress (the leg), not the length of the route.
+					if (resetPaidOnProgress)
+					{
+						PaidCost = 0;
+						PaidCount = 0;
+					}
+
 					return;
 				}
 
@@ -1329,6 +1338,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			crawlParkedUntil[idx] = tick + Info.CrawlStickyExpiryTicks;
 			scores.RemoveAt(at);
+			RecordCrawlGoalReleased("stalled_parked");
 			crawlCommitIndex = -1;
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-EXPIRY released and parked field {idx} for {Info.CrawlStickyExpiryTicks} ticks: no frontier progress for {tick - crawlProgressTick} ticks (frontier distance {dist}, best {crawlProgressDist}), at tick {tick}");
@@ -1487,7 +1497,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 					// crawl_goal_commit: only the reached field's commit ends here; a farther committed goal stands (it is judged below).
 					if (!CrawlGoalCommitOn || crawlCommitIndex == reached)
+					{
+						RecordCrawlGoalReleased("reached");
 						crawlCommitIndex = -1;
+					}
 
 					crawlRefineryWait.Observe(-1, tick, 0);
 					itinerary = CrawlFieldLookahead.Replan(crawlCandidates.Where(f => f.Index != reached).ToArray(),
@@ -1505,7 +1518,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// crawl_goal_commit: the committed goal stands until reached, unreachable, lost or beaten by the learned margin; the lookahead head is only its challenger.
 				if (CrawlGoalCommitOn)
 				{
-					var committedGoal = KeepCommittedGoal(scores, itinerary, yards, teamClaimCenters);
+					var committedGoal = KeepCommittedGoal(scores, yards, teamClaimCenters);
 					if (committedGoal.HasValue)
 						return committedGoal;
 				}
@@ -2610,6 +2623,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			crawlParkedUntil[Target.Value.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
 			wantedLinkBuilding = null;
+			RecordCrawlRefusal("no_forward_cell", Target);
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE parked target field {Target.Value.Index} at {Target.Value.Center} for {Info.CrawlNoAdvanceParkTicks} ticks: the link found no forward cell, at tick {world.WorldTick}");
 #endif
@@ -2619,7 +2633,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var currentCrawlIntent = LawActive && Info.DriveBaseCrawl && item == wantedLinkBuilding;
 			var targetEligible = currentCrawlIntent && CrawlFieldLookaheadOn
-				&& Target is FieldScore current && (CrawlLookaheadEligible(current) || CrawlGoalAdmits(current));
+				&& Target is FieldScore current && (CrawlLookaheadEligible(current) || CrawlGoalAdmits(current, true));
 			if (!CrawlClaimAdmissionPolicy.Allows(currentCrawlIntent, CrawlFieldLookaheadOn,
 					Target is FieldScore, targetEligible))
 				return false;
@@ -5384,6 +5398,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var pauseCarry = crawlPauseSince;
 			crawlPauseSince = -1;
 			crawlWantBypassedRefineryGate = false;
+			crawlRefusalRunsClock = false;
 			wantedLinkBuilding = null;
 			wantWasMandatory = false;
 			crawlTargetEdge = null;
@@ -5499,6 +5514,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					crawlParkedUntil[Target.Value.Index] = pauseTick + Info.CrawlPauseParkTicks;
 					RecordCrawlRefusal("pause_bound_parked", Target);
+					RecordCrawlGoalReleased("pause_bound_parked");
 					crawlCommitIndex = -1;
 					crawlPauseSince = -1;
 					wantedLinkBuilding = null;
@@ -5519,8 +5535,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					wantedLinkBuilding = link.Info.Name;
 					wantWasMandatory = crawlWantBypassedRefineryGate && mandatoryPower;
 				}
-				else if (CrawlDecisionLogOn)
+				else
+				{
+					// A refusal of the safety gate or the route budget is not a hold on something else the bot is building: the stall clock runs (crawl_goal_commit).
+					crawlRefusalRunsClock = true;
 					RecordCrawlRefusal(safetyRefusal ?? "optional_link_refused", Target);
+				}
 
 				return;
 			}
@@ -5530,7 +5550,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlAllowance.ForTarget(Target.Value.Center);
 			var distanceSq = crawlTargetEdge.HasValue && buildingTiles.Count > 0
 				? buildingTiles.Min(b => (b - crawlTargetEdge.Value).LengthSquared) : -1;
-			crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans);
+			crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn);
 
 			// Mandatory power never consults the allowance: a real deficit admits the (power-first)
 			// link outright; its paid admission still charges the episode.
@@ -5543,6 +5563,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					: distanceSq < 0 ? "no frontier evidence"
 					: crawlAllowance.AwaitingProgress > 0 ? "awaiting frontier progress"
 					: "allowance spent";
+				// The TF-1 allowance, the route park and the safety gate are budget refusals: the stall clock runs (crawl_goal_commit), so a spent allowance ends in a logged park of the goal, never in a dead crawl.
+				crawlRefusalRunsClock = true;
 				RecordCrawlRefusal(reason ?? "safety_refused", Target);
 				if (lastCrawlRefusal != reason)
 				{
