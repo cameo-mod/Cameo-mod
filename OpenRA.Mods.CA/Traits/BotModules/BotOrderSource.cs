@@ -27,7 +27,7 @@ namespace OpenRA.Mods.CA.Traits
 		static readonly object[] Details = new object[Capacity];
 		static readonly int[] Codes = new int[Capacity];
 		static readonly int[] Tiers = new int[Capacity];
-		static int depth;
+		static int depth; // bot ticks run one after another on the host thread (Sync.RunUnsynced), so one static stack is enough; a parallel bot tick would need a per-bot stack
 
 		/// <summary>Scopes entered and not yet exited (test and pin hook; 0 after every tick).</summary>
 		public static int Depth => depth;
@@ -45,7 +45,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (depth < Capacity)
 			{
 				Sources[depth] = source;
-				Details[depth] = detail;
+				Details[depth] = detail is string ? detail : detail?.GetType(); // the Type, not the instance: a closed scope keeps no state object alive
 				Codes[depth] = code;
 				Tiers[depth] = tier;
 			}
@@ -78,7 +78,7 @@ namespace OpenRA.Mods.CA.Traits
 			var i = depth - 1;
 			source = Sources[i];
 			var detail = Details[i];
-			detailKey = detail is string ? detail : detail?.GetType();
+			detailKey = detail;
 			code = Codes[i];
 			tier = Tiers[i];
 			return true;

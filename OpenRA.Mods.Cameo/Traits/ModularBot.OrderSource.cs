@@ -23,21 +23,22 @@ namespace OpenRA.Mods.Cameo.Traits
 	public sealed partial class ModularBot
 	{
 		const int OrderSrcPeriodTicks = 300;
-		readonly Dictionary<(string Source, object Detail, int Code, int Tier, string Order), int> orderSrcLast = new();
+		readonly Dictionary<(string Source, object Detail, int Code, int Tier, string Order, int Block), int> orderSrcLast = new();
 
 		void NoteOrderSource(Order order, string by)
 		{
 			if (!BotOrderSource.TryKey(out var source, out var detailKey, out var code, out var tier))
 				return;
 
-			var key = (source, detailKey, code, tier, order.OrderString);
 			var now = world.WorldTick;
+			var cell = order.Target.Type != TargetType.Invalid ? world.Map.CellContaining(order.Target.CenterPosition) : default;
+			// A coarse 8 x 8 cell block is part of the key: a second order of the same squad to another place within the window is its own row.
+			var key = (source, detailKey, code, tier, order.OrderString, (cell.X >> 3) * 4096 + (cell.Y >> 3));
 			if (orderSrcLast.TryGetValue(key, out var last) && now - last < OrderSrcPeriodTicks)
 				return;
 
 			orderSrcLast[key] = now;
 			var codeName = source == "squad" ? ((SquadCAType)code).ToString() : null;
-			var cell = order.Target.Type != TargetType.Invalid ? world.Map.CellContaining(order.Target.CenterPosition) : default;
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", now, by ?? "none")
 				.Int("seat", moduleLogSeat)
 				.Str("topic", "order_src")
