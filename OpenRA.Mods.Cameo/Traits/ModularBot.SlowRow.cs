@@ -13,6 +13,7 @@
 using System;
 using System.Diagnostics;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits
 {
