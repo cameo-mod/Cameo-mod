@@ -5030,6 +5030,7 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -5263,6 +5264,7 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -5492,6 +5494,7 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -5723,6 +5726,7 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -5954,6 +5958,7 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
@@ -6182,6 +6187,7 @@ Player:
 		PressureRaidPackage: true
 		# PRESSURE-02 D0b (USER 12-08/12-09): the director owns the early-pressure budget (row pd_director); inert until a play registers.
 		PressureDirector: true
+		TankSneak: true
 		PressureGatherStall: true
 		ArmyDutyTrace: true
 		HarassCapPercent: 25

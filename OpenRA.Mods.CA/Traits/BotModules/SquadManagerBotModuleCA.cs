@@ -1808,6 +1808,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (Info.InfantryRush)
 				InfantryRushStarts();
 
+			// TANK-SNEAK-01: the play registers with the pressure director (only with its own switch).
+			TankSneakRegister();
+
 			if (botLimits != null)
 				initialAttackDelay = botLimits.Info.InitialAttackDelay;
 

@@ -1021,3 +1021,48 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ts.budget:
+        rank: 72
+        name: Tank sneak group value in credits (TANK-SNEAK-01, ablation row ts_tank_sneak; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TankSneak.cs:SquadManagerBotModuleCA; Squads/TankSneak.cs:TankSneak
+        knob: TankSneakBudget
+        bounds: min=1200,max=4000,safety_floor=1200,unit=credits
+        prior: 2000
+        feature_schema: S.army_value,S.income,E.seen_harvesters,E.seen_defence,M.pressure_outcome,personality
+        credit_metric: enemy_harvester_value_killed_less_own_value_lost_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ts.launch_delay:
+        rank: 73
+        name: Tank sneak ticks between the group being complete and its departure (TANK-SNEAK-01, ablation row ts_tank_sneak; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TankSneak.cs:SquadManagerBotModuleCA; Squads/TankSneak.cs:TankSneak
+        knob: TankSneakLaunchDelayTicks
+        bounds: min=0,max=900,safety_floor=0,unit=ticks
+        prior: 150
+        feature_schema: S.army_value,S.income,E.seen_defence,M.pressure_outcome,personality
+        credit_metric: enemy_harvester_value_killed_less_own_value_lost_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ts.abort_ratio:
+        rank: 74
+        name: Tank sneak percent of the start value the group may lose before it turns back (TANK-SNEAK-01, ablation row ts_tank_sneak; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TankSneak.cs:SquadManagerBotModuleCA; Squads/TankSneak.cs:TankSneak
+        knob: TankSneakAbortRatioPct
+        bounds: min=10,max=80,safety_floor=10,unit=percent
+        prior: 40
+        feature_schema: S.army_value,E.seen_defence,M.pressure_outcome,personality
+        credit_metric: enemy_harvester_value_killed_less_own_value_lost_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
