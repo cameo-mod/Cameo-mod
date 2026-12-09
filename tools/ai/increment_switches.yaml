@@ -482,6 +482,6 @@ groups:
   prod_cap_01:                       # PROD-CAP-01 (FIX_PLAN_20261209B F2). Off = the production cycle stays behind S5-S7 and needs the tier line or sustained cash.
     BaseBuilderBotModuleCA:
       ProdCap: true
-  outmatch_01:                       # OUTMATCH-01 stage 1 (FIX_PLAN_20261209B F2). Needs ub_unit_roll. Off = the counter strength and the S9/S10 reserve as before.
+  outmatch_01:                       # OUTMATCH-01 stage 1 (FIX_PLAN_20261209B F2). Needs UnitRoll (armed in ai.yaml; it has no registry group, so there is no needs entry). Off = the counter strength and the S9/S10 reserve as before.
     UnitBuilderBotModuleCA:
       Outmatch: true
