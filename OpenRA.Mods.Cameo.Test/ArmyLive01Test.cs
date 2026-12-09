@@ -54,6 +54,15 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void SliceAIsArmedNextToTheTargetPrioRowsOfTheSixGenericBlocks()
+		{
+			// Sonnet N3 (arm-all convention): armed in the generic personality blocks; it writes only with the opt-in decision log.
+			var yaml = RepoFile("mods/cameo/ai/ai.yaml").Replace("\r\n", "\n");
+			Assert.That(yaml.Split("\t\tTargetPrioFocusProtection: true\n\t\t# ARMY-LIVE-01 slice A (row al_publish_why)").Length - 1, Is.EqualTo(6));
+			Assert.That(yaml.Split("\t\tArmyLivePublishWhy: true\n").Length - 1, Is.EqualTo(6));
+		}
+
+		[Test]
 		public void TheRowIsFreeWithTheDecisionLogOffAndChangeOnly()
 		{
 			var module = RepoFile(Bots + "SquadManagerBotModuleCA.ArmyLive.cs");
