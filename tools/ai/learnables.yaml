@@ -1083,7 +1083,7 @@ learnables:
         state: wired_inert_without_provider
     prod_cap.horizon_ticks:
         rank: 75
-        name: Spend horizon in ticks: production capacity is short while the bank above the reserve exceeds what the busy unit queues spend in it (PROD-CAP-01, ablation row prod_cap_01; provisional rank)
+        name: "Spend horizon in ticks: production capacity is short while the bank above the reserve exceeds what the busy unit queues spend in it (PROD-CAP-01, ablation row prod_cap_01; provisional rank)"
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ProdCap01.cs:BaseBuilderQueueManagerCA; ProdCapCA.cs:ProdCapCA
         knob: ProdCapHorizonTicks
         bounds: min=250,max=1500,safety_floor=250,unit=ticks
