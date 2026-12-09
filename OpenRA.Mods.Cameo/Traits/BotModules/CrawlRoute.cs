@@ -353,6 +353,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The least budget a search slice is started with: one node costs at most its offset count (the 112 reach offsets of a source on the fine lattice), so a slice with this much left never goes over it.</summary>
 		public const int MinSliceLookups = 256;
 
+		/// <summary>The least terrain-test budget a search slice is started with: a node tests at most its offset count of new cells (112 for a source on the fine lattice), so a slice with this much left never goes over it.</summary>
+		public const int MinSliceTests = 128;
+
 		/// <summary>The expansions of one call for a lattice spacing.</summary>
 		public static int Budget(int stride) => stride <= FineStride ? FineExpansionsPerCall : ExpansionsPerCall;
 

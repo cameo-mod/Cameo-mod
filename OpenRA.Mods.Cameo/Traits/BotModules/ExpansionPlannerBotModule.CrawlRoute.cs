@@ -140,7 +140,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var begin = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
 			var verdict = crawlRouteSearch.Step(CrawlRoute.Budget(crawlRouteStride), CrawlRoute.TerrainTestsPerCall, CrawlRoute.LookupsPerCall);
-			CrawlPlanSpent(crawlRouteSearch.LastCallLookups);
+			CrawlPlanSpent(crawlRouteSearch.LastCallLookups, crawlRouteSearch.LastCallTests);
 #if CAMEO_DEV_LOGGING
 			var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - begin) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 			if (world.WorldTick > 10)

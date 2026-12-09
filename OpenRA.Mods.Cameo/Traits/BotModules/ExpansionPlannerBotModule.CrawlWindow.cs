@@ -39,9 +39,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		(int From, int To) crawlWindowLegKey;
 		string crawlWindowLogKey;
 
-		// The lookups the plan has spent so far (the committed goal's search slice, the waypoint scan, the leg slice): one budget of CrawlRoute.LookupsPerCall per plan.
+		// The lookups and terrain tests the plan has spent so far (the committed goal's search slice, the waypoint scan, the leg slice): one budget of CrawlRoute.LookupsPerCall lookups and one of
+		// CrawlRoute.TerrainTestsPerCall tests per plan.
 		int crawlPlanLookupsTick = int.MinValue;
 		int crawlPlanLookups;
+		int crawlPlanTests;
+
+		// The tick the window was last ordered in: the leg step of a plan measures only a leg of THAT plan's choice (a plan that did not reach the lookahead leaves the choice of an earlier plan behind).
+		int crawlWindowChoiceTick = int.MinValue;
 
 		const int CrawlWindowDiscountRefreshTicks = 250;
 		int crawlWindowDiscountTick = int.MinValue;
@@ -64,20 +69,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
-		void CrawlPlanSpent(int lookups)
+		void CrawlPlanSpent(int lookups, int tests = 0)
 		{
 			var tick = world.WorldTick;
 			if (tick != crawlPlanLookupsTick)
 			{
 				crawlPlanLookupsTick = tick;
 				crawlPlanLookups = 0;
+				crawlPlanTests = 0;
 			}
 
 			crawlPlanLookups += lookups;
+			crawlPlanTests += tests;
 		}
 
 		int CrawlPlanLookupsLeft() =>
 			Math.Max(0, CrawlRoute.LookupsPerCall - (world.WorldTick == crawlPlanLookupsTick ? crawlPlanLookups : 0));
+
+		int CrawlPlanTestsLeft() =>
+			Math.Max(0, CrawlRoute.TerrainTestsPerCall - (world.WorldTick == crawlPlanLookupsTick ? crawlPlanTests : 0));
 
 		/// <summary>
 		/// The itinerary of the window: the best order of the eligible candidates by the rolling-route score, the head first. Without the row (or without a scorable window) the lookahead's own itinerary stands. The
@@ -111,6 +121,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var choice = crawlWindowBook.Plan(window, (a, b) => CrawlWindowOptimisticCells(candidates, a, b), CrawlWindowDiscountLearned / 1000.0, out _);
 			crawlWindowChoice = choice;
+			crawlWindowChoiceTick = world.WorldTick;
 			if (choice.Plan == null)
 				return itinerary;
 
@@ -165,6 +176,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
+			// The choice of an earlier plan is not measured and not logged again: only a plan that ordered the window measures a leg of its choice (the running leg search is kept for the plan that does).
+			if (crawlWindowChoiceTick != world.WorldTick)
+				return;
+
 			RecordCrawlWindow(choice, link);
 			var next = choice.NextLeg;
 			if (next == null)
@@ -174,7 +189,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var left = CrawlPlanLookupsLeft();
-			if (left < CrawlRoute.MinSliceLookups)
+			var testsLeft = CrawlPlanTestsLeft();
+			if (left < CrawlRoute.MinSliceLookups || testsLeft < CrawlRoute.MinSliceTests)
 				return;
 
 			var bi = link.Info?.TraitInfoOrDefault<BuildingInfo>();
@@ -197,8 +213,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			var begin = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
-			var verdict = crawlWindowLeg.Step(left);
-			CrawlPlanSpent(crawlWindowLeg.LastCallLookups);
+			var verdict = crawlWindowLeg.Step(left, testsLeft);
+			CrawlPlanSpent(crawlWindowLeg.LastCallLookups, crawlWindowLeg.LastCallTests);
 #if CAMEO_DEV_LOGGING
 			LogCrawlRouteWork("leg", leg.To, begin, crawlWindowLeg.LastCallLookups);
 #endif

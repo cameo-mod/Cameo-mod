@@ -305,13 +305,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public int Stride => stride;
 
 		/// <summary>
-		/// One bounded slice: Searching = call again; Found = the cost and the links are valid; Unreachable = no path on either lattice. <paramref name="maxLookups"/> is what is left of the plan's lookup budget (never more
-		/// than <see cref="CrawlRoute.LookupsPerCall"/>): the planner starts a slice only with at least <see cref="CrawlRoute.MinSliceLookups"/> left, so the slice, the committed goal's search and the waypoint scan of one plan
-		/// share that one budget (Fable N2).
+		/// One bounded slice: Searching = call again; Found = the cost and the links are valid; Unreachable = no path on either lattice. <paramref name="maxLookups"/> and <paramref name="maxTests"/> are what is left of the
+		/// plan's lookup and terrain-test budgets (never more than <see cref="CrawlRoute.LookupsPerCall"/> and <see cref="CrawlRoute.TerrainTestsPerCall"/>): the planner starts a slice only with at least
+		/// <see cref="CrawlRoute.MinSliceLookups"/> and <see cref="CrawlRoute.MinSliceTests"/> left, so the slice, the committed goal's search and the waypoint scan of one plan share those two budgets (Fable N2; Code
+		/// Monkey on 7408cb4d5: the terrain-test budget is per plan, not per call).
 		/// </summary>
-		public CrawlRouteVerdict Step(int maxLookups = CrawlRoute.LookupsPerCall)
+		public CrawlRouteVerdict Step(int maxLookups = CrawlRoute.LookupsPerCall, int maxTests = CrawlRoute.TerrainTestsPerCall)
 		{
-			var verdict = search.Step(CrawlRoute.Budget(stride), CrawlRoute.TerrainTestsPerCall, Math.Min(CrawlRoute.LookupsPerCall, maxLookups));
+			var verdict = search.Step(CrawlRoute.Budget(stride), Math.Min(CrawlRoute.TerrainTestsPerCall, maxTests), Math.Min(CrawlRoute.LookupsPerCall, maxLookups));
+
+			// The work of THIS slice, read before a refinement replaces the search (a new search has done nothing yet): the coarse slice that ended in Unreachable is still work of this call.
+			lastCallLookups = search.LastCallLookups;
+			lastCallTests = search.LastCallTests;
 			if (verdict == CrawlRouteVerdict.Unreachable && stride > CrawlRoute.FineStride)
 			{
 				stride = CrawlRoute.FineStride;
@@ -328,10 +333,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The links of the found leg.</summary>
 		public int Links => search.Links;
 
-		/// <summary>Neighbour lookups of the last slice (never more than <see cref="CrawlRoute.LookupsPerCall"/> but for one forced node).</summary>
-		public int LastCallLookups => search.LastCallLookups;
+		int lastCallLookups;
+		int lastCallTests;
 
-		/// <summary>Terrain tests of the last slice.</summary>
-		public int LastCallTests => search.LastCallTests;
+		/// <summary>Neighbour lookups of the last slice (never more than the budget it was given but for one forced node).</summary>
+		public int LastCallLookups => lastCallLookups;
+
+		/// <summary>Terrain tests of the last slice (never more than the budget it was given but for one forced node).</summary>
+		public int LastCallTests => lastCallTests;
 	}
 }

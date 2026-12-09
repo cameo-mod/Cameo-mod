@@ -441,13 +441,106 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var window = Window();
 			var route = RouteRows();
-			Assert.That(route, Does.Contain("CrawlPlanSpent(crawlRouteSearch.LastCallLookups);"), "the committed goal's search slice is counted");
-			Assert.That(route, Does.Contain("CrawlPlanSpent(crawlRouteAimScan.LastCallLookups);"), "the waypoint scan is counted");
-			Assert.That(window, Does.Contain("var left = CrawlPlanLookupsLeft();\n\t\t\tif (left < CrawlRoute.MinSliceLookups)\n\t\t\t\treturn;"), "a slice is only started with a node's worth of budget left");
-			Assert.That(window, Does.Contain("var verdict = crawlWindowLeg.Step(left);\n\t\t\tCrawlPlanSpent(crawlWindowLeg.LastCallLookups);"));
+			Assert.That(route, Does.Contain("CrawlPlanSpent(crawlRouteSearch.LastCallLookups, crawlRouteSearch.LastCallTests);"), "the committed goal's search slice is counted, lookups AND terrain tests");
+			Assert.That(route, Does.Contain("CrawlPlanSpent(crawlRouteAimScan.LastCallLookups);"), "the waypoint scan is counted (it makes no terrain test)");
+			Assert.That(window, Does.Contain("var left = CrawlPlanLookupsLeft();\n\t\t\tvar testsLeft = CrawlPlanTestsLeft();\n\t\t\tif (left < CrawlRoute.MinSliceLookups || testsLeft < CrawlRoute.MinSliceTests)\n\t\t\t\treturn;"),
+				"a slice is only started with a node's worth of both budgets left");
+			Assert.That(window, Does.Contain("var verdict = crawlWindowLeg.Step(left, testsLeft);\n\t\t\tCrawlPlanSpent(crawlWindowLeg.LastCallLookups, crawlWindowLeg.LastCallTests);"));
 			Assert.That(Regex.Matches(window, @"crawlWindowLeg\.Step\(").Count, Is.EqualTo(1), "one slice per plan");
 			Assert.That(window, Does.Contain("Math.Max(0, CrawlRoute.LookupsPerCall - (world.WorldTick == crawlPlanLookupsTick ? crawlPlanLookups : 0));"));
+			Assert.That(window, Does.Contain("Math.Max(0, CrawlRoute.TerrainTestsPerCall - (world.WorldTick == crawlPlanLookupsTick ? crawlPlanTests : 0));"), "the terrain-test budget is per plan like the lookups");
 			Assert.That(CrawlRoute.MinSliceLookups, Is.GreaterThanOrEqualTo(2 * CrawlRouteSearch.Offsets(CrawlRoute.FineStride, Reach).Length), "a node never costs more than the minimum slice");
+			Assert.That(CrawlRoute.MinSliceTests, Is.GreaterThanOrEqualTo(CrawlRouteSearch.Offsets(CrawlRoute.FineStride, Reach).Length), "a node never tests more new cells than the minimum test slice");
+		}
+
+		[Test]
+		public void ALegSliceNeverGoesOverTheTerrainTestBudgetItIsGiven()
+		{
+			var leg = Leg(Terrain((24, 0, 32, 45)), new CPos(10, 20), new CPos(40, 20));
+			var calls = 0;
+			var verdict = CrawlRouteVerdict.Searching;
+			while (verdict == CrawlRouteVerdict.Searching && calls < 3000)
+			{
+				verdict = leg.Step(CrawlRoute.LookupsPerCall, CrawlRoute.MinSliceTests);
+				calls++;
+				Assert.That(leg.LastCallTests, Is.LessThanOrEqualTo(CrawlRoute.MinSliceTests), $"call {calls}");
+			}
+
+			Assert.That(verdict, Is.EqualTo(CrawlRouteVerdict.Found));
+			Assert.That(calls, Is.GreaterThan(1), "a budget of the minimum test slice is several slices for a detour round a cliff");
+		}
+
+		[Test]
+		public void ThePlansCommittedSearchAndItsLegSliceTogetherStayInsideOneBudgetOfLookupsAndTests()
+		{
+			// One plan = the committed goal's search slice, then (when a node's worth of both budgets is left) one leg slice with what is left: the sum of a plan is never over the budget of ONE call.
+			var terrain = Terrain((24, 0, 32, 45), (10, 30, 18, 34));
+			var committed = new CrawlRouteSearch(CrawlRoute.Stride, Step, Reach, new CPos(50, 10), Reach, new[] { new CPos(6, 20) }, terrain);
+			var leg = Leg(terrain, new CPos(6, 20), new CPos(50, 50));
+			var plans = 0;
+			var legSlices = 0;
+			var committedVerdict = CrawlRouteVerdict.Searching;
+			var legVerdict = CrawlRouteVerdict.Searching;
+			while ((committedVerdict == CrawlRouteVerdict.Searching || legVerdict == CrawlRouteVerdict.Searching) && plans < 4000)
+			{
+				plans++;
+				var lookups = 0;
+				var tests = 0;
+				if (committedVerdict == CrawlRouteVerdict.Searching)
+				{
+					committedVerdict = committed.Step(CrawlRoute.Budget(CrawlRoute.Stride), CrawlRoute.TerrainTestsPerCall, CrawlRoute.LookupsPerCall);
+					lookups += committed.LastCallLookups;
+					tests += committed.LastCallTests;
+				}
+
+				var lookupsLeft = Math.Max(0, CrawlRoute.LookupsPerCall - lookups);
+				var testsLeft = Math.Max(0, CrawlRoute.TerrainTestsPerCall - tests);
+				if (legVerdict == CrawlRouteVerdict.Searching && lookupsLeft >= CrawlRoute.MinSliceLookups && testsLeft >= CrawlRoute.MinSliceTests)
+				{
+					legVerdict = leg.Step(lookupsLeft, testsLeft);
+					legSlices++;
+					lookups += leg.LastCallLookups;
+					tests += leg.LastCallTests;
+				}
+
+				Assert.That(lookups, Is.LessThanOrEqualTo(CrawlRoute.LookupsPerCall), $"plan {plans}: lookups");
+				Assert.That(tests, Is.LessThanOrEqualTo(CrawlRoute.TerrainTestsPerCall), $"plan {plans}: terrain tests");
+			}
+
+			Assert.That(legVerdict, Is.EqualTo(CrawlRouteVerdict.Found), "the leg is measured in the end");
+			Assert.That(legSlices, Is.GreaterThan(0));
+		}
+
+		[Test]
+		public void TheCoarseSliceThatEndsUnreachableIsCountedAndNotTheFreshFineSearch()
+		{
+			var leg = Leg(Terrain((24, 0, 32, 63)), new CPos(10, 20), new CPos(40, 20));
+			var switched = false;
+			for (var i = 0; i < 600 && !switched; i++)
+			{
+				var before = leg.Stride;
+				var verdict = leg.Step();
+				if (before > CrawlRoute.FineStride && leg.Stride == CrawlRoute.FineStride)
+				{
+					switched = true;
+					Assert.That(verdict, Is.EqualTo(CrawlRouteVerdict.Searching), "the refinement takes its first slice at the next call");
+					Assert.That(leg.LastCallLookups, Is.GreaterThan(0), "the coarse slice that found no path was work of this call");
+				}
+			}
+
+			Assert.That(switched, Is.True);
+		}
+
+		[Test]
+		public void AnEarlierPlansChoiceIsNeitherMeasuredNorLoggedAgain()
+		{
+			var window = Window();
+			Assert.That(window, Does.Contain("crawlWindowChoice = choice;\n\t\t\tcrawlWindowChoiceTick = world.WorldTick;"), "the plan that orders the window stamps its choice");
+			var step = Section(window, "void StepCrawlWindowLeg(", "StartCrawlWindowLeg(int from");
+			var gate = step.IndexOf("if (crawlWindowChoiceTick != world.WorldTick)\n\t\t\t\treturn;", StringComparison.Ordinal);
+			Assert.That(gate, Is.GreaterThan(0), "a plan that did not order the window measures nothing");
+			Assert.That(gate, Is.LessThan(step.IndexOf("RecordCrawlWindow(choice, link);", StringComparison.Ordinal)), "and logs nothing");
+			Assert.That(gate, Is.LessThan(step.IndexOf("crawlWindowLeg.Step(", StringComparison.Ordinal)));
 		}
 
 		[Test]
