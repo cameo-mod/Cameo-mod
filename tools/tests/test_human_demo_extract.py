@@ -469,8 +469,8 @@ def test_syncinfo_blob_never_leaks(tmp_path):
     blob = base_replay(extra_pkts=[
         packet(1, 30, order('SyncInfo', flags=0x04, tstr=SESSION_YAML))])
     _, _, orders = extract(tmp_path, blob)
-    assert orders[0]['order_type'] == 'SyncInfo'
-    assert orders[0]['requested_item'] is None
+    # SyncInfo is session metadata, not a request: it is never an order record.
+    assert orders == []
     assert 'Alice' not in json.dumps(orders)
 
 

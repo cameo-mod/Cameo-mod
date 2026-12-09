@@ -548,7 +548,8 @@ def extract_file(path, player_map=None):
                 # Only decoded order records are requests — handshakes are
                 # auth material, 'other' records are stream anomalies; both
                 # censor the tail but emit no record.
-                if rec.get('kind') != 'order':
+                # SyncInfo is the session blob, not a request: never quarantined.
+                if rec.get('kind') != 'order' or rec.get('order') == b'SyncInfo':
                     continue
                 owner, reason = attribute_order(
                     _commanded_refs(rec), player_map, humans)
