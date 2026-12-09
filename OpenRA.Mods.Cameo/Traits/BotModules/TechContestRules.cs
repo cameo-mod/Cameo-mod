@@ -44,10 +44,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool IsTechCandidate(bool techSite, bool ownBuilding, bool capturableRelationship) =>
 			techSite && !ownBuilding && capturableRelationship;
 
-		/// <summary>S4b-1 (Leader ruling 12-09, GivesTech basis): a tech site must also carry the GivesTech marker, the engine's
-		/// tech-granting building. Oil derricks are income buildings, so under this basis they are not tech sites.</summary>
-		public static bool IsTechSiteGivesTech(bool building, bool capturable, bool buildableByAnyone, bool givesTech) =>
-			IsTechSite(building, capturable, buildableByAnyone) && givesTech;
+		/// <summary>S4b-1 (USER ruling 12-09, via the Leader; supersedes the GivesTech basis): a tech site is any building placed on the map
+		/// that a player can capture: oil derricks, communications center, forward command center, hospital, and similar. Excluded: the
+		/// engine's decor marker (MapEditorData Categories: Decoration) and anything buildable by anyone (placed, not built: S4 amend).
+		/// Husks are not excluded by name. Pure: the caller reads the engine marker.</summary>
+		public static bool IsTechSitePlaced(bool building, bool capturable, bool buildableByAnyone, bool decoration) =>
+			IsTechSite(building, capturable, buildableByAnyone) && !decoration;
 
 		/// <summary>Enemy-held sites (USER 12-09): attack and send an engineer at the same time. The attack runs even when the
 		/// route is refused, because a destroyed site turns neutral and the engineer then captures it. Other states get no

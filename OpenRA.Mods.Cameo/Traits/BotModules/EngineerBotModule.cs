@@ -1207,11 +1207,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			int TechContestEngineers(IBot bot, IBotUnitLeases leases, List<TraitPair<CaptureManager>> engineers, int first)
 			{
 				var techSites = new List<(Actor Site, TechContestRules.TechSiteState State)>();
-				foreach (var a in world.Actors)
+				// Only capture-capable actors are visited: a site must be a building that CaptureManager can take, so the rest of the world is never scanned.
+				foreach (var pair in world.ActorsWithTrait<CaptureManager>())
 				{
-					var captureManager = a.TraitOrDefault<CaptureManager>();
-					var techSite = TechContestRules.IsTechSiteGivesTech(
-						a.Info.HasTraitInfo<BuildingInfo>(), captureManager != null, a.Info.HasTraitInfo<BuildableInfo>(), BotUnitRoles.GivesTechPrerequisite(a.Info));
+					var a = pair.Actor;
+					if (!a.Info.HasTraitInfo<BuildingInfo>())
+						continue;
+
+					var medInfo = a.Info.TraitInfoOrDefault<MapEditorDataInfo>();
+					var techSite = TechContestRules.IsTechSitePlaced(true, true, a.Info.HasTraitInfo<BuildableInfo>(), medInfo != null && medInfo.Categories.Contains("Decoration"));
 					if (!techSite || !Judge(a, out var owner) || owner == null)
 						continue;
 
