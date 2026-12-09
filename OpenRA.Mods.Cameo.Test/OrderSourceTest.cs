@@ -119,7 +119,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheRowCarriesTheFixedSchema()
 		{
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.OrderSource.cs");
-			foreach (var key in new[] { "\"seat\"", "\"topic\"", "\"reason\"", "\"issuer\"", "\"order\"", "\"members\"", "\"x\"", "\"y\"", "\"tier\"" })
+			foreach (var key in new[] { "\"seat\"", "\"topic\"", "\"reason\"", "\"issuer\"", "\"order\"", "\"members\"", "\"x\"", "\"y\"", "\"cell\"", "\"tier\"" })
 				Assert.That(src, Does.Contain(key), key);
 		}
 	}
