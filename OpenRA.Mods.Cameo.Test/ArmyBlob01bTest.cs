@@ -11,6 +11,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
@@ -96,6 +97,38 @@ namespace OpenRA.Mods.Cameo.Test
 			var pipe = Source(Bots + "SquadManagerBotModuleCA.Pipeline02.cs");
 			Assert.That(pipe, Does.Contain("if (TeamLeadPushProgressOn)\n\t\t\t\tTeamLeadNotePushProgress(s, order, state is GroundUnitsAttackState);"));
 			Assert.That(pipe, Does.Contain("ArmyCloseOrder(order, now, reason);\n\t\t\t// ARMY-BLOB-01 F1b (tl_push_progress): a blob that neither advanced nor fought in the stall window is re-planned (the leader publishes the next order).\n\t\t\telse if (TeamLeadPushStalled(order, now))\n\t\t\t\tArmyCloseOrder(order, now, \"done_stalled\");"));
+		}
+
+		static int Count(string text, string what) => Regex.Matches(text, Regex.Escape(what)).Count;
+
+		[Test]
+		public void ThePathQueryOfTheRallyRunsOnlyWhenAnOrderIsIssuedNeverPerTick()
+		{
+			// Perf gate (Orchestrator/Code Monkey on F1b): PathExistsForLocomotor is reached only from TeamLeadIssue, and an issue needs no open order.
+			var blob = Source(Bots + "SquadManagerBotModuleCA.ArmyBlob.cs");
+			Assert.That(Count(blob, "PathExistsForLocomotor("), Is.EqualTo(1), "one path query in the F1 partial");
+			var rally = blob.Substring(blob.IndexOf("WPos TeamLeadRallyOutOfBase(WPos rally, WPos target)", StringComparison.Ordinal));
+			rally = rally.Substring(0, rally.IndexOf("void TeamLeadNotePushProgress(", StringComparison.Ordinal));
+			var query = rally.IndexOf("PathExistsForLocomotor(", StringComparison.Ordinal);
+			Assert.That(query, Is.GreaterThan(0), "the query is inside TeamLeadRallyOutOfBase");
+			Assert.That(rally.IndexOf("if (moved == rally)\n\t\t\t\treturn rally;", StringComparison.Ordinal), Is.InRange(0, query), "a rally already out of the base never queries");
+			Assert.That(rally.IndexOf("if (mobile == null)\n\t\t\t\treturn rally;", StringComparison.Ordinal), Is.InRange(0, query), "no ground sample never queries");
+
+			// The one caller of the rally move, over every SquadManager partial: TeamLeadIssue, right before the order is created.
+			var all = string.Join("\n", Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "source", Bots), "SquadManagerBotModuleCA*.cs")
+				.OrderBy(f => f, StringComparer.Ordinal).Select(f => File.ReadAllText(f).Replace("\r\n", "\n")));
+			Assert.That(Count(all, "TeamLeadRallyOutOfBase("), Is.EqualTo(2), "the definition and one call");
+			var issue = all.Substring(all.IndexOf("TeamLeadOrder TeamLeadIssue(WPos from, WPos target, uint targetActorId, int now)", StringComparison.Ordinal));
+			issue = issue.Substring(0, issue.IndexOf("\n\t\t}\n", StringComparison.Ordinal));
+			Assert.That(issue, Does.Contain("rally = TeamLeadRallyOutOfBase(rally, target);\n\t\t\tvar order = teamLeadTeam.Issue(teamLeadKey, rally, target, targetActorId, now);"));
+
+			// TeamLeadIssue has two callers, both gated on no open order: the leader's publish (team check cadence) and the leader squad's try-issue.
+			Assert.That(Count(all, "TeamLeadIssue("), Is.EqualTo(3), "the definition and two calls");
+			var publish = all.Substring(all.IndexOf("void TeamLeadPublish(TeamLeadTeam team, int now)", StringComparison.Ordinal));
+			Assert.That(publish.IndexOf("if (now < initialAttackDelay || TeamLeadOpenOrder() != null)", StringComparison.Ordinal),
+				Is.InRange(0, publish.IndexOf("var order = TeamLeadIssue(home, target, targetId, now);", StringComparison.Ordinal)), "publish issues only with no open order");
+			Assert.That(all, Does.Contain("if (order == null && teamLeadIsLeader && !goesOn)\n\t\t\t\torder = TeamLeadTryIssue(s, now);"), "try-issue only with no open order");
+			Assert.That(Count(all, "TeamLeadTryIssue("), Is.EqualTo(2), "the definition and that one call");
 		}
 	}
 }
