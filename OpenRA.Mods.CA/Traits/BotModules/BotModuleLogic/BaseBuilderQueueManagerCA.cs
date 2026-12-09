@@ -933,7 +933,8 @@ namespace OpenRA.Mods.CA.Traits
 					}
 				}
 
-				if (failCount >= baseBuilder.Info.MaximumFailedPlacementAttempts)
+				// QUEUE-BUSY-01: the queue-wide latch no longer stops the sweep (an item that failed is banned for itself; the others still pick).
+				if (QueueBusyCA.LatchStopsPick(QueueBusyOn, failCount, baseBuilder.Info.MaximumFailedPlacementAttempts))
 				{
 					cashClock.ResetAll();
 					return;
@@ -1061,11 +1062,11 @@ namespace OpenRA.Mods.CA.Traits
 			var currentBuilding = queue.AllQueued().FirstOrDefault();
 
 			// A busy producer (item queued/ready) or a placement-latched one takes no new item this sweep.
-			if (currentBuilding != null || failCount >= baseBuilder.Info.MaximumFailedPlacementAttempts)
+			if (currentBuilding != null || QueueBusyCA.LatchStopsPick(QueueBusyOn, failCount, baseBuilder.Info.MaximumFailedPlacementAttempts))
 				cashClock.Reset(queue.Actor.ActorID);
 
 			// Waiting to build something
-			if (currentBuilding == null && failCount < baseBuilder.Info.MaximumFailedPlacementAttempts)
+			if (currentBuilding == null && !QueueBusyCA.LatchStopsPick(QueueBusyOn, failCount, baseBuilder.Info.MaximumFailedPlacementAttempts))
 			{
 				pendingDemandPick = default;
 

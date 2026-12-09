@@ -63,19 +63,36 @@ namespace OpenRA.Mods.CA.Traits
 			S8FallthroughObserved(snapshot, pick); // bb_s8_rejected_fallthrough, DEV only
 			DecideObserved(snapshot, pick); // bb_decide_row, DEV only
 			S8HoldUpdate(snapshot, pick); // bb_s8_cash_hold
+			var pickName = pick.Name;
+			var pickStage = pick.Stage;
+			var pickCandidate = pick.Candidate;
 			if (pick.IsNone)
-				return false;
+			{
+				// QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): the queue is empty here (TickQueue only plans for an empty queue). The rescue pick runs on this
+				// same sweep through the planner's own feasibility; nothing feasible = the empty sweep is classified for the decision log.
+				if (!QueueBusyOn)
+					return false;
 
-			var item = world.Map.Rules.Actors[pick.Name];
+				var rescue = QueueBusyRescue(queue, buildable, power, snapshot, law);
+				if (rescue == null)
+				{
+					QueueBusyLogEmpty(queue, buildable, snapshot);
+					return false;
+				}
+
+				(pickName, pickStage, pickCandidate) = rescue.Value;
+			}
+
+			var item = world.Map.Rules.Actors[pickName];
 #if CAMEO_DEV_LOGGING
 			AIUtils.BotDebug("{0} decided to build {1}: pipeline {2} (candidate {3}, {4} tests)", queue.Actor.Owner, item.Name, pick.Stage, pick.Candidate, pick.Tests);
 #endif
-			PickObserved(item.Name, pick.Stage, pick.Candidate, snapshot.Bank);
+			PickObserved(item.Name, pickStage, pickCandidate, snapshot.Bank);
 			AdmitPlanned(bot, queue, item);
 
 			// c6: only the admitted S8 candidate moves the cycle (the stage source is a query); the production type tried, also when A5 built the power plant instead.
-			if (pick.Stage == BaseBuildStage.S8ProductionCycle)
-				lastCycledProduction = pick.Candidate;
+			if (pickStage == BaseBuildStage.S8ProductionCycle)
+				lastCycledProduction = pickCandidate;
 
 			return true;
 		}
