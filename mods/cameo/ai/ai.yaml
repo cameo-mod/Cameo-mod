@@ -4700,6 +4700,10 @@ Player:
 		# CONSOLIDATE-03 P8 (b) (row mcv_lease_stall_release): a live MCV that has not changed cell for 1500 ticks gives up its field lease and the field is parked (no order issued).
 		McvLeaseStallRelease: true
 		McvLeaseStallTicks: 1500
+		# EXP-REF-TXN-01 (rows exp_ref_txn, exp_yard_defence; USER playtest 12-07): an expansion MCV's yard is bound to its field by the transform (team claims too), its queue picks a field-matched refinery, a farther same-field site is used when no flush site exists, and deploy / placement / missed 750-tick deadline are logged with the blocking gate. A new expansion yard is a defence objective from its deploy.
+		ExpRefTxn: true
+		ExpRefTxnDeadlineTicks: 750
+		ExpYardDefence: true
 		# REPAIR-B3 (SPEC_2026-10-09 §1): shared coverage — a usable own refinery serves every anchor inside an
 		# inclusive Euclidean radius-10 (the default 0 would fall back to ClaimRadiusCells = 8).
 		AnchorServeRadiusCells: 10

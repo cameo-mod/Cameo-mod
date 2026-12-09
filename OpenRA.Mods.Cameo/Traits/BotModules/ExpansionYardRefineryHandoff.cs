@@ -137,11 +137,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				fieldByYard[yardId] = resourceFieldId;
 		}
 
+		/// <summary>EXP-REF-TXN-01: an exact transform pairing takes its yard and MCV out of the distance matcher's lists.</summary>
+		public void Consume(uint yardId, uint mcvId)
+		{
+			pendingYards.Remove(yardId);
+			pendingLeases.Remove(mcvId);
+		}
+
+		/// <summary>EXP-REF-TXN-01: failed producer-bound placement offers since the last commit.</summary>
+		public int FailureCount(uint yardId) => placementFailures.TryGetValue(yardId, out var failure) ? failure.Count : 0;
+
 		public int? FieldFor(uint yardId) => fieldByYard.TryGetValue(yardId, out var field) ? field : null;
 
 		/// <summary>A field handoff is reserved from every producer except the yard that owns it.</summary>
 		public bool ReservedForOtherYard(int resourceFieldId, uint producerId) =>
 			fieldByYard.Any(kv => kv.Key != producerId && kv.Value == resourceFieldId);
+
+		/// <summary>
+		/// The reservation as a producer meets it. It keeps the field from the queues of OTHER YARDS only. A producer that is no yard is a shared queue (the player
+		/// actor under the Single and Hybrid queue types, the lobby default): it is the only queue there is, so a reservation against it would lock the field for
+		/// good (found 12-08; on master since the handoff was written).
+		/// </summary>
+		public bool ReservedAgainst(int resourceFieldId, uint producerId, bool producerIsYard) =>
+			producerIsYard && ReservedForOtherYard(resourceFieldId, producerId);
 
 		public void PlacementFailed(uint yardId, int tick)
 		{

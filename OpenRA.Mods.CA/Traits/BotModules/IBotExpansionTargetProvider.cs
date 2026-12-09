@@ -224,6 +224,37 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Clears failed-attempt state after a producer-bound refinery placement is committed.</summary>
 		void RefineryHandoffPlacementCommitted(uint producerId) { }
 
+		/// <summary>EXP-REF-TXN-01 (row exp_ref_txn): this producer is an expansion yard whose own field has no refinery standing, ordered or committed. Its queue's refinery pick is then field-matched: it does not wait for the planner's global want, and a refinery queued elsewhere does not satisfy it.</summary>
+		bool RefineryHandoffWanted(uint producerId) => false;
+
+		/// <summary>
+		/// EXP-REF-TXN-01: the expansion yard this producer's refinery is for. The producer itself when it is a yard; for a shared queue (the player actor under
+		/// the Single and Hybrid queue types) the bound yard that is served next, with its cell. No such yard = the producer itself.
+		/// </summary>
+		uint RefineryHandoffYard(uint producerId, out CPos yardCell)
+		{
+			yardCell = default;
+			return producerId;
+		}
+
+		/// <summary>EXP-REF-TXN-01: the gate that held this expansion yard's refinery (for the deadline row). Observation only.</summary>
+		void RefineryHandoffBlocked(uint producerId, string blocker) { }
+
+		/// <summary>EXP-REF-TXN-01: the cells of this yard's field when a farther same-field site may be searched now (the flush sites failed); null = not now.</summary>
+		IReadOnlyCollection<CPos> RefineryHandoffFartherCells(uint producerId, bool nearTried) => null;
+
+		/// <summary>EXP-REF-TXN-01: the radius around the yard the farther search scans.</summary>
+		int RefineryHandoffFartherRadius => 0;
+
+		/// <summary>EXP-REF-TXN-01: a farther same-field site was ordered for this yard. The handoff ends only when the refinery actor is created there.</summary>
+		void RefineryHandoffFartherCommitted(uint producerId, CPos site) { }
+
+		/// <summary>EXP-REF-TXN-01: a flush site was ordered for this yard's refinery (after the claim commit). Observation of the order; the receipt is the actor.</summary>
+		void RefineryHandoffOrdered(uint producerId, CPos site) { }
+
+		/// <summary>EXP-REF-TXN-01: a harvester can get from this dock cell to the yard's own field (cheap domain query). False = the farther site is skipped.</summary>
+		bool RefineryHandoffSiteReachesField(uint producerId, CPos dock) => true;
+
 		/// <summary>
 		/// FE-1 (§12.24, DESIGN §19.1b): the provider enforces one refinery per anchor (resource spreader or spreaderless
 		/// field centre). While true the base builder replaces its yard-based refinery cap, OptimalRefineryCount and the

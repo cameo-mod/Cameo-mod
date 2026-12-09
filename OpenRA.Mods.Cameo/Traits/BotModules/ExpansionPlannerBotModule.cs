@@ -400,6 +400,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("mcv_lease_stall_release: ticks without a cell change after which the lease of a live MCV ends.")]
 		public readonly int McvLeaseStallTicks = 1500;
 
+		[Desc("EXP-REF-TXN-01, row exp_ref_txn (USER playtest 12-07): an expansion MCV's new yard is bound to its field by the engine transform itself (a team-claimed MCV too),",
+			"the yard's own queue picks a refinery without waiting for the global want, a legal site farther from the field is used when no flush site exists, and a decision-log row",
+			"reports every deploy, placement and missed deadline with the gate that held it. Needs FieldCoverage and DriveRefineries. Off = the lease-only distance handoff.")]
+		public readonly bool ExpRefTxn = false;
+
+		[Desc("exp_ref_txn: ticks from the MCV deploy within which the expansion refinery must be PLACED (USER 12-07: 750). Reporting only: a miss is logged, nothing is forced.")]
+		public readonly int ExpRefTxnDeadlineTicks = 750;
+
+		[Desc("exp_ref_txn: failed flush placement offers after which the farther same-field search may run.")]
+		public readonly int ExpRefTxnNearAttempts = 2;
+
+		[Desc("exp_ref_txn: ticks between two steps of the farther same-field search of one yard (pacing; a pass is about 6 preparation steps, then about 13 steps of at most 48 cells).")]
+		public readonly int ExpRefTxnFartherScanTicks = 5;
+
+		[Desc("exp_ref_txn: radius in cells around the yard the farther same-field search scans.")]
+		public readonly int ExpRefTxnFartherRadiusCells = 14;
+
+		[Desc("exp_ref_txn: ticks a yard waits after a whole farther pass found no site before the next pass starts.")]
+		public readonly int ExpRefTxnFartherRetryTicks = 250;
+
+		[Desc("exp_ref_txn: ticks a yard whose refinery want is held by a gate lets the shared building queue (Single and Hybrid queue types) serve the next yard.")]
+		public readonly int ExpRefTxnSharedYieldTicks = 75;
+
+		[Desc("exp_ref_txn: ticks between two tries to bind a new yard to its field while the field is unresolved or held by another yard.")]
+		public readonly int ExpRefTxnBindRetryTicks = 75;
+
+		[Desc("EXP-REF-TXN-01, row exp_yard_defence: an expansion yard is a defence objective from its deploy for as long as it lives (no finished refinery and no seen",
+			"threat needed; it asks whenever its cover is short). Needs ExpRefTxn and ExpansionRefineryDefence. Off = only an operational, threatened expansion refinery asks.")]
+		public readonly bool ExpYardDefence = false;
+
 		[Desc("REF-1: ticks an anchor stays pending after a produced refinery was committed to it — covers the window",
 			"between the placement order and the building landing so a second refinery cannot claim the same anchor.")]
 		public readonly int AnchorClaimPendingTicks = 2000;
@@ -1567,6 +1597,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			player = self.Owner;
 			ResolveLoadTimeAblations();
 			HookAssetIndex(info);
+			HookRefineryTxn(info);
 
 			// BOT-DECISION-LOG-01 WP3: queued until the host installs the decision sink (a no-op in release).
 			decisionHub = world.WorldActor.TraitOrDefault<OpenRA.Mods.CA.Traits.CameoLogHub>();
@@ -1666,11 +1697,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var fieldId = yardRefineryHandoff.FieldFor(producerId);
 			var claimFieldId = ResourceFieldIdForClaim(claim);
 			var matches = (!fieldId.HasValue || claimFieldId == fieldId.Value)
-				&& !yardRefineryHandoff.ReservedForOtherYard(claimFieldId, producerId);
+				&& !HandoffReservedAgainst(claimFieldId, producerId);
 			if (matches && fieldId.HasValue)
 				yardRefineryHandoff.ClaimAvailable(producerId);
 
 			return matches;
+		}
+
+		// A bound field is kept from other yards' queues, never from a shared queue (independent of exp_ref_txn: the lock-out under the Single and Hybrid queue
+		// types is a bug with the row off too). No producer given (uint.MaxValue) or an unknown one = reserved, as before.
+		bool HandoffReservedAgainst(int fieldId, uint producerId)
+		{
+			if (!yardRefineryHandoff.ReservedForOtherYard(fieldId, producerId))
+				return false;
+
+			var producer = producerId == uint.MaxValue ? null : world.GetActorById(producerId);
+			var isYard = producer == null || constructionYardTypes == null || constructionYardTypes.Contains(producer.Info.Name);
+			return yardRefineryHandoff.ReservedAgainst(fieldId, producerId, isYard);
 		}
 
 		void IBotExpansionTargetProvider.RefineryHandoffPlacementFailed(uint producerId) =>
@@ -4329,6 +4372,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 				}
 
+				RefineryTxnCensus(yardObservations, liveYardIds);
 				if (Info.DriveRefineries && fields != null)
 				{
 					var deployAnnulus = DeployAnnulusRadii();
@@ -4347,6 +4391,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						}
 
 						yardRefineryHandoff.Bind(match.YardId, fieldId);
+						RefineryTxnAdoptMatch(match, yardObservations, fieldId);
 					}
 				}
 			}
@@ -4501,6 +4546,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				UpdateAnchorClaim(refineryCells, refineryTiles, buildingTiles, refineryDocks);
 				UpdateCrawlWant(crawlLink, defence, buildingTiles, buildingCells, guards, defences);
+				txnDefenceYardCells = RefineryTxnDefenceObjectives(expansionRefineries);
 				UpdateExpansionRefineryDefence(expansionRefineries, defence, objectiveDefences);
 				if (CrawlTargetStickyOn && wantedLinkBuilding != null && Target != null)
 					CommitCrawl(Target.Value);
@@ -5466,7 +5512,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!ExpansionRefineryDefenceOn || refineries == null || defences == null)
 				return;
 			var pick = expansionRefineryDefence.Select(refineries, world.WorldTick, Info.CrawlNoAdvanceParkTicks,
-				Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences, c => threatProviders.MergedThreatAt(c));
+				Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences,
+				c => txnDefenceYardCells != null && txnDefenceYardCells.Contains(c) ? Math.Max(1, threatProviders.MergedThreatAt(c)) : threatProviders.MergedThreatAt(c));
 			if (wantedFrontDefence != null || frontDefenceClaim != null || defence.Info == null || pick == null)
 				return;
 
@@ -5737,7 +5784,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				serve, Info.ReachCells,
 				i => AnchorBlockedForClaims(i, tick)
 					|| handoffFieldId >= 0 && ResourceFieldIdForAnchor(i) != handoffFieldId
-					|| yardRefineryHandoff.ReservedForOtherYard(ResourceFieldIdForAnchor(i), producerId),
+					|| HandoffReservedAgainst(ResourceFieldIdForAnchor(i), producerId),
 				i => AnchorCommittedForClaims(i, tick),
 				near, out _, out _, out var tiers, out _, out _,
 				RouteRank, CoverageUnknown, DemandOverride);
