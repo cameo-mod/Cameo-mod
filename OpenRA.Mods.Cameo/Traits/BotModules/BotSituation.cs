@@ -128,6 +128,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Above 100 the own side is predicted to win. No decision reads these yet.
 		internal int CombatRatioPct, CombatRatioDefendedPct;
 
+		// CRAWL-FIX-E X1 (ablation row crawl_parity_team): the crawl gate (e)'s TEAM ratio, own plus allied combat units against the same remembered enemy army, with the credits the row shows.
+		// Built only while the row is on for this bot (N1); off, it is the legacy CombatRatioPct and the credits are 0.
+		internal int TeamCombatRatioPct;
+		internal CrawlParityTeam.Parity TeamParity;
+
 		// ZG-b (zone territory/ownership): the fog-memory tables this snapshot's profiles were built
 		// from. Live handle, not a copy — but the tables only change inside MasterAiBotModule.Rebuild
 		// (Observe runs there), so a read between snapshots sees exactly what the last snapshot saw.
@@ -1207,7 +1212,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var ownBuildings = ownActors.Where(IsBuilding).ToArray();
 			var ownArmy = ownActors.Where(IsCombatUnit).Sum(Value);
 			emergencyOwnArmy = ownArmy;
-			var combatRatios = CombatRatios(ownActors);
+			var combatRatios = CombatRatios(ownActors, out var ownCombatProfiles, out var enemyArmyProfiles, out var enemyArmyCounts);
+
+			// CRAWL-FIX-E X1 (N1): the team pass (allied actors, one Predict) runs only while row crawl_parity_team is on for this bot; off = the legacy ratio, nothing extra is read.
+			var teamParity = CrawlParityTeam.OrLegacy(CrawlParityTeamWanted(), combatRatios.Army,
+				() => TeamCombatParity(ownActors, actorsByOwner, ownCombatProfiles, enemyArmyProfiles, enemyArmyCounts));
 			var ownDefence = ownBuildings.Where(IsDefence).Sum(Value);
 			var ownHarvesters = ownActors.Count(a => a.Info.HasTraitInfo<HarvesterInfo>());
 			var ownRefineries = ownBuildings.Count(b => b.Info.HasTraitInfo<RefineryInfo>());
@@ -1695,6 +1704,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Threats = threats,
 				CombatRatioPct = combatRatios.Army,
 				CombatRatioDefendedPct = combatRatios.Defended,
+				TeamCombatRatioPct = teamParity.RatioPct,
+				TeamParity = teamParity,
 				LossesByRole = lossesByRole,
 				AwayLossesByRole = awayLossesByRole,
 				ProductionValueWindow = productionWindow,
@@ -1890,12 +1901,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				&& MasterAiEval.WithinAnyAnchor(b.Location.X, b.Location.Y, anchors, StalemateUrgencyState.HomeRadiusCells)).Sum(b => (long)Value(b));
 
 			long allied = 0;
-			foreach (var ally in player.World.Players)
-				if (ally != player && IsEligible(ally) && ally.WinState == WinState.Undefined
-					&& player.RelationshipWith(ally) == PlayerRelationship.Ally
-					&& ally.RelationshipWith(player) == PlayerRelationship.Ally
-					&& actorsByOwner.TryGetValue(ally, out var allyActors))
-					allied += allyActors.Where(IsCombatUnit).Sum(a => (long)Value(a));
+			FriendlyCombat(actorsByOwner, false, alliedCombatPass);
+			foreach (var a in alliedCombatPass)
+				allied += Value(a);
+			alliedCombatPass.Clear();
 
 			stalemate.OwnArmy = ownArmy;
 			stalemate.AlliedArmy = allied;
@@ -2974,7 +2983,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return predicted.Take(Math.Max(0, Info.ThreatsLogged)).ToList();
 		}
 
-		(int Army, int Defended) CombatRatios(IEnumerable<Actor> ownActors)
+		// CRAWL-FIX-E X1: the own and the remembered enemy-army lists go out as well, so the team pass reuses them (no second fog-memory walk, no second own pass).
+		(int Army, int Defended) CombatRatios(IEnumerable<Actor> ownActors, out List<(BotUnitProfile, int)> ownProfiles,
+			out List<(BotUnitProfile, int)> enemyArmyProfiles, out Dictionary<ActorInfo, int> enemyArmyCounts)
 		{
 			var rules = player.World.Map.Rules;
 			var eff = Info.UseEffectiveDamageModel;
@@ -3006,7 +3017,84 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Walls count as defences for targeting but cannot shoot back: only armed defences join the fight.
 			var enemyAll = enemyArmy.Concat(defences.Select(kv => (BotUnitProfiles.Get(rules, kv.Key, eff), kv.Value))
 				.Where(d => d.Item1.Weapons.Length > 0)).ToList();
+			ownProfiles = own;
+			enemyArmyProfiles = enemyArmy;
+			enemyArmyCounts = army;
 			return (RatioPct(BotCombatPredictor.Predict(own, enemyArmy, eff)), RatioPct(BotCombatPredictor.Predict(own, enemyAll, eff)));
+		}
+
+		// CRAWL-FIX-E X1 (shared with the stalemate allied sum, design _01 TEAM-WAVE-01 note): the allied combat units of this bot's team, by the one ally rule
+		// (CrawlParityTeam.CountsAsTeamAlly: mutual Ally, undecided, eligible). viewableOnly = the crawl's fog-honest filter (allies are visible by engine default, so a mod that
+		// changes that cannot leak); the stalemate sum passes false and keeps its exact behaviour. Appends to the caller's pooled list.
+		void FriendlyCombat(Dictionary<OpenRA.Player, Actor[]> actorsByOwner, bool viewableOnly, List<Actor> into)
+		{
+			foreach (var ally in player.World.Players)
+			{
+				if (!CrawlParityTeam.CountsAsTeamAlly(ally == player, IsEligible(ally), ally.WinState,
+						player.RelationshipWith(ally), ally.RelationshipWith(player))
+					|| !actorsByOwner.TryGetValue(ally, out var allyActors))
+					continue;
+
+				foreach (var a in allyActors)
+					if (CrawlParityTeam.AlliedUnitCounts(IsCombatUnit(a), !viewableOnly || a.CanBeViewedByPlayer(player), viewableOnly))
+						into.Add(a);
+			}
+		}
+
+		readonly List<Actor> alliedCombatPass = new();
+		readonly List<Actor> teamCombatPass = new();
+		readonly List<(BotUnitProfile, int)> teamFriendly = new();
+		readonly Dictionary<ActorInfo, int> teamAllyCounts = new();
+		ExpansionPlannerBotModule[] crawlPlanners;
+
+		// N1: whether row crawl_parity_team is on for this bot (any enabled planner arms it).
+		bool CrawlParityTeamWanted()
+		{
+			crawlPlanners ??= player.PlayerActor.TraitsImplementing<ExpansionPlannerBotModule>().ToArray();
+			foreach (var planner in crawlPlanners)
+				if (planner.CrawlParityTeamOn)
+					return true;
+
+			return false;
+		}
+
+		// CRAWL-FIX-E X1: own plus allied combat units against exactly the legacy remembered enemy army (fog memory only; a live-only enemy is never counted).
+		// One pass over the allied actors and one Predict, pooled lists; the credits are the row's own / ally / enemy.
+		CrawlParityTeam.Parity TeamCombatParity(Actor[] ownActors, Dictionary<OpenRA.Player, Actor[]> actorsByOwner,
+			List<(BotUnitProfile, int)> ownProfiles, List<(BotUnitProfile, int)> enemyArmyProfiles, Dictionary<ActorInfo, int> enemyArmyCounts)
+		{
+			var rules = player.World.Map.Rules;
+			var eff = Info.UseEffectiveDamageModel;
+			long ownValue = 0, allyValue = 0, enemyValue = 0;
+			foreach (var a in ownActors)
+				if (IsCombatUnit(a))
+					ownValue += Value(a);
+
+			teamCombatPass.Clear();
+			FriendlyCombat(actorsByOwner, true, teamCombatPass);
+			teamFriendly.Clear();
+			teamFriendly.AddRange(ownProfiles);
+			teamAllyCounts.Clear();
+			foreach (var a in teamCombatPass)
+			{
+				allyValue += Value(a);
+				if (eff)
+					teamFriendly.Add((BotUnitProfiles.Get(a, player, true), 1));
+				else
+					teamAllyCounts[a.Info] = teamAllyCounts.GetValueOrDefault(a.Info) + 1;
+			}
+
+			foreach (var kv in teamAllyCounts)
+				teamFriendly.Add((BotUnitProfiles.Get(rules, kv.Key, false), kv.Value));
+
+			foreach (var kv in enemyArmyCounts)
+				enemyValue += (long)(kv.Key.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0) * kv.Value;
+
+			var ratio = CrawlParityTeam.TeamRatioPct(teamFriendly, enemyArmyProfiles, eff);
+			teamCombatPass.Clear();
+			teamFriendly.Clear();
+			teamAllyCounts.Clear();
+			return new CrawlParityTeam.Parity(ratio, ownValue, allyValue, enemyValue, true);
 		}
 
 		static int RatioPct(BotCombatPredictor.Prediction p) => (int)Math.Round(p.Ratio * 100);

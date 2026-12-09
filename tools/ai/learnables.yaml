@@ -1352,6 +1352,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.parity_floor_pct:
+        rank: 120
+        name: Floor of the crawl's team army-parity gate, the team combat ratio x100 below which no optional crawl link is wanted (CRAWL-FIX-E X1, ablation row crawl_parity_team; prior = the difficulty-scaled ArmyParityPct; prior only until the C3 credit steps land)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlParityTeam.cs:ExpansionPlannerBotModule; CrawlParityTeam.cs:CrawlParityTeam
+        knob: ArmyParityPctEasy,ArmyParityPctHard
+        bounds: min=20,max=150,safety_floor=20,unit=percent
+        prior: 57
+        feature_schema: S.crawl_parity_rows,S.crawl_links_placed,S.crawl_links_lost,E.seen_army_value,E.outcome,personality
+        credit_metric: crawl_link_survival_vs_refusal_span
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     engineer.route_retry_backoff:
         rank: 118
         name: "Engineer route retry backoff: the first wait after a capture route is refused (C7 slice (b)). It doubles with each refusal up to the cap; the cap is a bound, not a learned value. Prior only until a snapshot is committed."

@@ -4699,6 +4699,8 @@ Player:
 		CrawlContest: true
 		# CRAWL-LEARN-01 F6c SCOUT THE GOAL (ablation row crawl_goal_scout; Orchestrator ruling on F6, fog-honest): the committed crawl goal's field is looked for in the bot's own vision every plan; one not seen for the learned time (knob crawl.goal_stale_ticks, prior CrawlGoalStaleTicks 1500) or never is published as scout interest through the existing scout seam, so the scout module sends a scout and the sighting feeds crawl_presence (the 12-09 playtest never saw the middle gold the USER settled: enemy_seen_buildings 0). It asks for a look; it spends nothing and holds no link back.
 		CrawlGoalScout: true
+		# CRAWL-FIX-E X1 TEAM PARITY (ablation row crawl_parity_team; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C2, Leader GO): the crawl's army-parity gate reads own plus allied combat units against the remembered enemy army (the 12-09 E 6v6 read 1 army against 6 and refused 64% of the crawl), with the learned floor crawl.parity_floor_pct (prior = the difficulty-scaled ArmyParityPct). In a 1v1 it equals the old ratio.
+		CrawlParityTeam: true
 		# YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): an own yard that appears, is lost, is captured or transforms refreshes the planner's yard list and the ExpandContext generation at once, not at the next 250-tick replan.
 		YardRefresh: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves

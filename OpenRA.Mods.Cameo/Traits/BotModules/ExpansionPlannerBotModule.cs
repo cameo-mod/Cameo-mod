@@ -317,6 +317,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CRAWL-LEARN-01 F6c: the distance in cells of the four cells around a field's centre whose vision also counts as seeing the field. Only read with CrawlGoalScout on.")]
 		public readonly int CrawlGoalScoutSampleCells = 3;
 
+		[Desc("CRAWL-FIX-E X1 TEAM PARITY (ablation row crawl_parity_team; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C2): the crawl's army-parity gate (e) reads the TEAM ratio, own plus allied combat units (mutual Ally, undecided, viewable)",
+			"against the same remembered enemy army, and the floor is the learned knob crawl.parity_floor_pct (bounds 20..150, prior = the difficulty-scaled ArmyParityPctEasy/Hard). In a 1v1 it equals the old ratio.",
+			"The refusal reads 'army parity team {ratio}<{floor}'. Needs UseCrawlSafety. Off = gate (e) compares the own army alone with every enemy's remembered army (a 6v6 reads 1 army against 6).")]
+		public readonly bool CrawlParityTeam = false;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -5779,7 +5784,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// priority. A missing snapshot or a floor of 0 never blocks.
 			var situation = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation;
 			var parityFloor = BotDifficultyLadder.Scale(Info.ArmyParityPctEasy, Info.ArmyParityPctHard, player, Info.ArmyParityPctHard);
-			if (situation != null && !ArmyParityAdmits(situation.CombatRatioPct, parityFloor))
+			// CRAWL-FIX-E X1 (row crawl_parity_team): the team ratio against the learned floor; off = the master gate below, unchanged.
+			if (CrawlParityTeamOn)
+			{
+				var teamRefusal = situation == null ? null : CrawlParityTeamRefusal(situation, parityFloor);
+				if (teamRefusal != null)
+					return RefuseSafety(teamRefusal);
+			}
+			else if (situation != null && !ArmyParityAdmits(situation.CombatRatioPct, parityFloor))
 				return RefuseSafety($"army parity {situation.CombatRatioPct}<{parityFloor}");
 
 			// (a) the aim must be explored ground — while it isn't, the want waits the bounded hold

@@ -28,6 +28,7 @@ needs:
   crawl_contest: [crawl_presence]  # CRAWL-LEARN-01 F6d: CrawlContestOn = CrawlContest && CrawlPresenceOn (it decides what the observed presence counts as; with no presence there is nothing to contest); without the presence the group is inert (fail closed)
   crawl_forward: [crawl_goal_commit]  # CRAWL-LEARN-01 F6a: CrawlForwardOn = CrawlForward && CrawlGoalCommitOn (only a COMMITTED goal is crawled toward past a claimable anchor); without the commit the group is inert (fail closed)
   crawl_window: [crawl_route, crawl_goal_commit]  # CRAWL-LEARN-01 L2b: CrawlWindowOn = CrawlWindow && CrawlRouteOn (it measures its legs with the route search and picks the head the commit keeps); without them the group is inert (fail closed)
+  crawl_parity_team: [BY_crawl_safety]  # CRAWL-FIX-E X1: CrawlParityTeamOn = CrawlParityTeam && UseCrawlSafety (it changes the safety gate (e)); without the safety gates the group is inert (fail closed)
 
 effect_classes:
   crawl_field_lookahead: restraint
@@ -62,6 +63,7 @@ effect_classes:
   crawl_contest: capability  # CRAWL-LEARN-01 F6d: an enemy settlement the bot has seen and outmatches (own army at or above the engage line over the observed strength) does not mark its field down and is published to the army as a target; below the line F6b holds. It orders no unit and spends nothing
   crawl_forward: capability  # CRAWL-LEARN-01 F6a: a committed far goal is crawled toward while a refinery anchor is claimable in reach (the refinery keeps its queue place); nothing is held back
   crawl_window: capability  # CRAWL-LEARN-01 L2b: the next crawl field is the head of the best three-field route by income over time per construction-route cell; nothing is held back
+  crawl_parity_team: capability  # CRAWL-FIX-E X1: allied combat units join the friendly side of the crawl's parity gate, so a team game refuses fewer crawl links; the floor keeps its difficulty prior
   BV_m13_liveness: restraint
   TF4_turtle_fallback_expiry: restraint
   D_zone_topology: capability
@@ -530,6 +532,9 @@ groups:
   crawl_window:                      # CRAWL-LEARN-01 L2b. Needs crawl_route and crawl_goal_commit. Off = the order of the crawl fields is the lookahead's hop-count order (the next field is not chosen as part of a three-field route).
     ExpansionPlannerBotModule:
       CrawlWindow: true
+  crawl_parity_team:                 # CRAWL-FIX-E X1. Needs BY_crawl_safety. Off = the crawl's parity gate compares the own army alone with every enemy's remembered army.
+    ExpansionPlannerBotModule:
+      CrawlParityTeam: true
   prod_cap_01:                       # PROD-CAP-01 (FIX_PLAN_20261209B F2). Off = the production cycle stays behind S5-S7 and needs the tier line or sustained cash.
     BaseBuilderBotModuleCA:
       ProdCap: true
