@@ -223,5 +223,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(TechContestRules.ClampEscortSpeedFloor(250), Is.EqualTo(200));
 			Assert.That(TechContestRules.ClampEscortSpeedFloor(100), Is.EqualTo(100));
 		}
+
+		[Test]
+		public void LearnAllKnobNameIsTheEscortFloorRow()
+		{
+			Assert.That(LearnAllKnobs.TechEscortSpeedFloor, Is.EqualTo("tech_contest.escort_speed_floor"));
+		}
 	}
 }
