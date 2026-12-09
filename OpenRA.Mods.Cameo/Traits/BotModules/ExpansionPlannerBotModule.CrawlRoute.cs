@@ -10,7 +10,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Traits;
 
@@ -20,6 +19,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// The aim of the crawl link was the field's nearest resource cell, a straight line: a cliff band wider than a link step left the placement search with no forward cell, so the field was parked. With the row on the aim is the
 	// next waypoint of a PATH OF BUILDABLE CELLS from the own frontier to the goal field (CrawlRouteSearch, a bounded resumable A*), so the chain goes around terrain the link cannot stand on. A goal with no such path is parked
 	// with its reason logged (no_buildable_path), never aimed at straight; while the bounded search is still running no link is wanted (route_searching). Needs crawl_goal_commit (one stable goal to route to).
+	//
+	// Work per plan (PERF RULE: no call of 5 ms or more after tick 10): ONE bounded search slice (at most 24000 neighbour lookups and 600 terrain tests, see CrawlRoute), plus on a start or a restart the selection of the 64
+	// own cells nearest the goal (one pass with a bounded heap) and a sample of at most 48 cells of the goal field, plus the waypoint rule (at most the path length x 512 own cells). A restart or a refinement never runs a
+	// second slice in the same plan.
 	public partial class ExpansionPlannerBotModule
 	{
 		AblationLatch ablateCrawlRoute;
@@ -27,17 +30,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		enum CrawlRouteResult
 		{
-			/// <summary>No route aim: the straight edge of the field stands (the field is in reach of the built route, or the link has no footprint to test).</summary>
+			/// <summary>No route aim: the straight edge of the field stands (the field is in reach of the built route).</summary>
 			Straight,
 
 			/// <summary>The aim is the next waypoint of the route.</summary>
 			Aim,
 
-			/// <summary>The bounded search is not finished: no link is wanted at this plan.</summary>
+			/// <summary>The bounded search is not finished (or was just restarted): no link is wanted at this plan.</summary>
 			Searching,
 
-			/// <summary>Every buildable cell reachable from the frontier was explored: the goal cannot be crawled to from here.</summary>
+			/// <summary>Every buildable cell reachable from the frontier was explored on both lattices: the goal cannot be crawled to from here.</summary>
 			NoPath,
+
+			/// <summary>The link has no footprint or the bot owns no building to link from: there is no frontier to route from, so no link is wanted (the straight edge is never used for it).</summary>
+			NoFrontier,
 		}
 
 		CrawlRouteSearch crawlRouteSearch;
@@ -68,31 +74,44 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void StartCrawlRoute(FieldScore goal, IReadOnlyList<CPos> buildingTiles, BuildingInfo bi)
 		{
-			var starts = buildingTiles.OrderBy(t => (t - goal.Center).LengthSquared).Take(CrawlRoute.MaxStartCells).ToList();
+			// The 64 own cells nearest the goal: one pass over the own cells with a bounded heap, never a sort of all of them.
+			var starts = CrawlRoute.NearestCells(buildingTiles, goal.Center, CrawlRoute.MaxStartCells);
 
-			// The goal region is every cell within the reach of a resource cell of the goal field; the field's own extent widens the cheap pre-test around its centre.
-			List<CPos> cells = null;
+			// The field whose centre is the goal's: a linear scan, no sort.
+			RefineryField field = null;
+			var fieldDistance = int.MaxValue;
+			if (fields != null)
+				foreach (var f in fields)
+				{
+					var d = (f.Center - goal.Center).LengthSquared;
+					if (d < fieldDistance)
+					{
+						fieldDistance = d;
+						field = f;
+					}
+				}
+
+			// The goal region is every cell within the reach of a resource cell of the goal field; the field's own extent widens the cheap pre-test around its centre. The per-node test reads an even sample of at most
+			// MaxGoalCells cells of the field (every sampled cell is a real resource cell, so the region is never over-claimed), and only nodes inside the pre-test radius run it.
 			var extent = 0;
-			if (fields != null && fields.Count > 0)
-			{
-				cells = fields.OrderBy(f => (f.Center - goal.Center).LengthSquared).First().Cells;
-				if (cells != null)
-					foreach (var c in cells)
-						extent = Math.Max(extent, (c - goal.Center).Length);
-			}
-
-			var reach = Math.Max(1, Info.ReachCells);
-			var reachSq = (long)reach * reach;
 			Func<CPos, bool> inGoal = null;
-			if (cells != null && cells.Count > 0)
+			var reach = Math.Max(1, Info.ReachCells);
+			if (field?.Cells != null && field.Cells.Count > 0)
+			{
+				foreach (var c in field.Cells)
+					extent = Math.Max(extent, (c - goal.Center).Length);
+
+				var sample = CrawlRoute.Thin(field.Cells, CrawlRoute.MaxGoalCells);
+				var reachSq = (long)reach * reach;
 				inGoal = cell =>
 				{
-					foreach (var c in cells)
+					foreach (var c in sample)
 						if ((long)(c - cell).LengthSquared <= reachSq)
 							return true;
 
 					return false;
 				};
+			}
 
 			crawlRouteSearch = new CrawlRouteSearch(crawlRouteStride, Info.LinkStepCells, Info.ReachCells, goal.Center, reach + extent, starts,
 				cell => CrawlRouteCellBuildable(cell, bi), inGoal);
@@ -100,21 +119,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlRouteBuilding = bi;
 		}
 
-		// One bounded slice of the search: at most the node budget of the lattice and the terrain-test budget. The DEV build times the call (a call of 5 ms or more is the PERF RULE gate after tick 10) and writes one
-		// CRAWL-ROUTE-01 debug line per call; a release build has no timer and no line.
+		// One bounded slice of the search: at most the node budget of the lattice, the terrain-test budget and the lookup budget. The DEV build times the call (a call of 5 ms or more is the PERF RULE gate after tick 10;
+		// the maximum only counts ticks after 10) and writes one CRAWL-ROUTE-01 debug line per call; a release build has no timer and no line.
 		CrawlRouteVerdict StepCrawlRoute(int goalIndex)
 		{
 #if CAMEO_DEV_LOGGING
 			var begin = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
-			var verdict = crawlRouteSearch.Step(CrawlRoute.Budget(crawlRouteStride), CrawlRoute.TerrainTestsPerCall);
+			var verdict = crawlRouteSearch.Step(CrawlRoute.Budget(crawlRouteStride), CrawlRoute.TerrainTestsPerCall, CrawlRoute.LookupsPerCall);
 #if CAMEO_DEV_LOGGING
 			var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - begin) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-			crawlRouteMaxCallMs = Math.Max(crawlRouteMaxCallMs, ms);
+			if (world.WorldTick > 10)
+				crawlRouteMaxCallMs = Math.Max(crawlRouteMaxCallMs, ms);
+
 			Log.Write("debug", $"CRAWL-ROUTE-01 player={player.ClientIndex} tick={world.WorldTick} field={goalIndex} stride={crawlRouteStride} verdict={verdict} " +
 				$"ms={ms.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} max_ms={crawlRouteMaxCallMs.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} " +
-				$"expansions={crawlRouteSearch.LastCallExpansions} tests={crawlRouteSearch.LastCallTests} total_expansions={crawlRouteSearch.Expansions} total_tests={crawlRouteSearch.TerrainTests} " +
-				$"over_5ms={(ms >= 5.0 && world.WorldTick > 10)}");
+				$"expansions={crawlRouteSearch.LastCallExpansions} tests={crawlRouteSearch.LastCallTests} lookups={crawlRouteSearch.LastCallLookups} " +
+				$"total_expansions={crawlRouteSearch.Expansions} total_tests={crawlRouteSearch.TerrainTests} over_5ms={(ms >= 5.0 && world.WorldTick > 10)}");
 #endif
 			return verdict;
 		}
@@ -124,15 +145,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 
 		/// <summary>
-		/// The route aim of the committed goal for the cells the bot owns now. Runs the bounded search a slice at a time (state kept between plans), then reads the next waypoint of the path; a frontier that has left the
-		/// route restarts the search once from the cells it owns now.
+		/// The route aim of the committed goal for the cells the bot owns now. Runs ONE bounded search slice per plan (state kept between plans), then reads the next waypoint of the path. A frontier that has left the route
+		/// restarts the search from the cells it owns now, and a coarse search that finds nothing is followed by one fine search: both start now and take their first slice at the next plan.
 		/// </summary>
 		CrawlRouteResult CrawlRouteAim(FieldScore goal, IReadOnlyList<CPos> buildingTiles, ActorInfo linkInfo, out CPos aim)
 		{
 			aim = default;
 			var bi = linkInfo?.TraitInfoOrDefault<BuildingInfo>();
 			if (bi == null || buildingTiles == null || buildingTiles.Count == 0)
-				return CrawlRouteResult.Straight;
+			{
+				RecordCrawlRoute("no_frontier", goal.Index, null);
+				return CrawlRouteResult.NoFrontier;
+			}
 
 			if (crawlRouteSearch == null || crawlRouteGoal != goal.Index || !ReferenceEquals(crawlRouteBuilding, bi))
 			{
@@ -140,54 +164,51 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				StartCrawlRoute(goal, buildingTiles, bi);
 			}
 
-			for (var attempt = 0; attempt < 2; attempt++)
+			var verdict = StepCrawlRoute(goal.Index);
+			if (verdict == CrawlRouteVerdict.Searching)
 			{
-				var verdict = StepCrawlRoute(goal.Index);
-				if (verdict == CrawlRouteVerdict.Searching)
+				RecordCrawlRoute("searching", goal.Index, null);
+				return CrawlRouteResult.Searching;
+			}
+
+			if (verdict == CrawlRouteVerdict.Unreachable)
+			{
+				// The coarse lattice can miss a hop a link could take: one fine search (every cell a node) before the goal is called unreachable.
+				if (crawlRouteStride > CrawlRoute.FineStride)
 				{
-					RecordCrawlRoute("searching", goal.Index, null);
+					crawlRouteStride = CrawlRoute.FineStride;
+					StartCrawlRoute(goal, buildingTiles, bi);
+					RecordCrawlRoute("refine", goal.Index, null);
 					return CrawlRouteResult.Searching;
 				}
 
-				if (verdict == CrawlRouteVerdict.Unreachable)
-				{
-					// The coarse lattice can miss a hop a link could take: one fine search (every cell a node) before the goal is called unreachable. It runs from the next plan on, a slice per plan.
-					if (crawlRouteStride > CrawlRoute.FineStride)
-					{
-						crawlRouteStride = CrawlRoute.FineStride;
-						StartCrawlRoute(goal, buildingTiles, bi);
-						RecordCrawlRoute("refine", goal.Index, null);
-						return CrawlRouteResult.Searching;
-					}
-
-					RecordCrawlRoute("no_path", goal.Index, null);
-					return CrawlRouteResult.NoPath;
-				}
-
-				var kind = CrawlRoute.Aim(crawlRouteSearch.Path, buildingTiles, Info.ReachCells, CrawlRoute.CoverCells(crawlRouteStride, Info.LinkStepCells, Info.ReachCells), out aim);
-				if (kind == CrawlRouteAimKind.Aim)
-				{
-					RecordCrawlRoute("aim", goal.Index, aim);
-					return CrawlRouteResult.Aim;
-				}
-
-				if (kind == CrawlRouteAimKind.GoalReached)
-				{
-					RecordCrawlRoute("goal_reached", goal.Index, null);
-					return CrawlRouteResult.Straight;
-				}
-
-				// Stale: no cell of the path can be reached from the own cells any more (the frontier left the route, or a link was lost). Search again from the cells owned now, once.
-				RecordCrawlRoute("restart", goal.Index, null);
-				StartCrawlRoute(goal, buildingTiles, bi);
+				RecordCrawlRoute("no_path", goal.Index, null);
+				return CrawlRouteResult.NoPath;
 			}
 
+			var kind = CrawlRoute.Aim(crawlRouteSearch.Path, buildingTiles, Info.ReachCells, CrawlRoute.CoverCells(crawlRouteStride, Info.LinkStepCells, Info.ReachCells), out aim);
+			if (kind == CrawlRouteAimKind.Aim)
+			{
+				RecordCrawlRoute("aim", goal.Index, aim);
+				return CrawlRouteResult.Aim;
+			}
+
+			if (kind == CrawlRouteAimKind.GoalReached)
+			{
+				RecordCrawlRoute("goal_reached", goal.Index, null);
+				return CrawlRouteResult.Straight;
+			}
+
+			// Stale: no cell of the path can be reached from the own cells any more (the frontier left the route, or a link was lost). Search again from the cells owned now; the new search takes its first slice at the next plan.
+			RecordCrawlRoute("restart", goal.Index, null);
+			StartCrawlRoute(goal, buildingTiles, bi);
 			return CrawlRouteResult.Searching;
 		}
 
 		/// <summary>
 		/// The crawl_route step of <c>UpdateCrawlWant</c>, after the straight edge is set. Row off or the field in reach of the built route: false, the plan goes on. A waypoint: it replaces the aim edge, false. No buildable path:
-		/// the goal is parked, the route forgotten and the reason logged; a search still running: the reason is logged; in both the aim is cleared and true is returned (the plan ends, no link is wanted).
+		/// the goal is parked, the route forgotten and the reason logged; a search still running or no frontier to route from: the reason is logged; in all three the aim is cleared and true is returned (the plan ends, no
+		/// link is wanted).
 		/// </summary>
 		bool ApplyCrawlRoute(IReadOnlyList<CPos> buildingTiles, ActorInfo linkInfo)
 		{
@@ -204,13 +225,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (result == CrawlRouteResult.Straight)
 				return false;
 
+			var reason = "route_searching";
+			if (result == CrawlRouteResult.NoFrontier)
+				reason = "route_no_frontier";
+
 			if (result == CrawlRouteResult.NoPath)
 			{
+				reason = "no_buildable_path";
 				crawlParkedUntil[goal.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
 				ForgetCrawlRoute();
 			}
 
-			RecordCrawlRefusal(result == CrawlRouteResult.NoPath ? "no_buildable_path" : "route_searching", goal);
+			RecordCrawlRefusal(reason, goal);
 			crawlTargetEdge = null;
 			return true;
 		}

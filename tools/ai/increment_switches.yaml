@@ -22,6 +22,7 @@ needs:
   CH_retreat_rally: [CG_agg_team, CF_agg_core]  # A10 RETREAT-RALLY: RetreatRallyOn = AggTeamEnabled && RetreatRallyEnabled && AggressionOn; it reads the agg-core ratio/commit members (CF) and the agg-team defence plan and ally intents (CG); either missing = inert (fail closed), and the applier refuses the arm
   ts_tank_sneak: [pd_director]                  # TANK-SNEAK-01 is an IPressurePlay: without the director it is never asked (fail closed)
   expansion_refinery_defence: [BY_crawl_safety]
+  crawl_route: [crawl_goal_commit]              # CRAWL-LEARN-01 L2: CrawlRouteOn = CrawlRoute && CrawlGoalCommitOn (one committed goal to route to); without the commit the group is inert (fail closed)
 
 effect_classes:
   crawl_field_lookahead: restraint

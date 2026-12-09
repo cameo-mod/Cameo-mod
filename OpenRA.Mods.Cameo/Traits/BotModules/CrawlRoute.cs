@@ -120,6 +120,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Nodes expanded by the last Step call.</summary>
 		public int LastCallExpansions { get; private set; }
 
+		/// <summary>Neighbour lookups made by the last Step call (each expanded node costs the offsets of its kind): the bound on the dictionary work of a call.</summary>
+		public int LastCallLookups { get; private set; }
+
+		int callLookups;
+
 		public CrawlRouteVerdict Verdict => verdict;
 
 		/// <summary>The most a cell can be from the lattice node it is snapped to (the diagonal of a stride cell, rounded up). Pure, for the tests.</summary>
@@ -148,35 +153,48 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>
-		/// Expands at most <paramref name="maxExpansions"/> nodes and stops once <paramref name="maxTerrainTests"/> cells have been tested for the terrain (the check is made between two expansions, so a call may overrun it by the
-		/// neighbours of one node), at least one node per call. Searching = call again; Found and Unreachable are final. The budget bounds the cost of a call, never the path: slicing a search any way gives the same path.
+		/// Expands nodes until one of three budgets would be exceeded, and at least one node per call. <paramref name="maxExpansions"/> bounds the nodes, <paramref name="maxTerrainTests"/> the cells tested for the terrain
+		/// (a test reads a whole building footprint) and <paramref name="maxLookups"/> the neighbour lookups (every node costs its offset count: the long first edge of a source costs more than a step). The test and lookup
+		/// budgets are checked BEFORE a node is expanded, assuming every neighbour is a new cell, so a call never exceeds them (except by the one forced node of a budget smaller than a node). Searching = call again;
+		/// Found and Unreachable are final. The budget bounds the cost of a call, never the path: slicing a search any way gives the same path.
 		/// </summary>
-		public CrawlRouteVerdict Step(int maxExpansions, int maxTerrainTests = int.MaxValue)
+		public CrawlRouteVerdict Step(int maxExpansions, int maxTerrainTests = int.MaxValue, int maxLookups = int.MaxValue)
 		{
 			var expansionsBefore = Expansions;
 			var testsBefore = TerrainTests;
-			var result = Advance(maxExpansions, maxTerrainTests, testsBefore);
+			callLookups = 0;
+			var result = Advance(maxExpansions, maxTerrainTests, maxLookups, testsBefore);
 			LastCallExpansions = Expansions - expansionsBefore;
 			LastCallTests = TerrainTests - testsBefore;
+			LastCallLookups = callLookups;
 			return result;
 		}
 
-		CrawlRouteVerdict Advance(int maxExpansions, int maxTerrainTests, int testsBefore)
+		CrawlRouteVerdict Advance(int maxExpansions, int maxTerrainTests, int maxLookups, int testsBefore)
 		{
 			if (verdict != CrawlRouteVerdict.Searching)
 				return verdict;
 
 			var done = 0;
-			while (open.Count > 0 && done < Math.Max(1, maxExpansions) && (done == 0 || TerrainTests - testsBefore < maxTerrainTests))
+			while (open.Count > 0 && done < Math.Max(1, maxExpansions))
 			{
-				open.TryDequeue(out var key, out _);
+				open.TryPeek(out var key, out _);
 				var node = nodes[key];
 				if (node.Closed)
+				{
+					open.Dequeue();
 					continue;
+				}
 
+				var offsets = sources.Contains(key) ? reachOffsets : stepOffsets;
+				if (done > 0 && (callLookups + offsets.Length > maxLookups || TerrainTests - testsBefore + offsets.Length > maxTerrainTests))
+					break;
+
+				open.Dequeue();
 				node.Closed = true;
 				done++;
 				Expansions++;
+				callLookups += offsets.Length;
 
 				var cell = CellOf(key);
 				if (InGoal(cell))
@@ -186,7 +204,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return verdict;
 				}
 
-				var offsets = sources.Contains(key) ? reachOffsets : stepOffsets;
 				var lx = (int)(key >> 32);
 				var ly = (int)(key & 0xFFFFFFFFL);
 				foreach (var (dx, dy, cost) in offsets)
@@ -264,15 +281,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 	public static class CrawlRoute
 	{
-		/// <summary>The nodes the coarse search expands per call (about a dozen neighbours each): with the cached terrain test a call costs about a millisecond.</summary>
+		/// <summary>The nodes the coarse search expands per call (a dozen neighbours each): 2000 x 12 = 24000 lookups, the lookup budget below.</summary>
 		public const int ExpansionsPerCall = 2000;
 
-		/// <summary>The nodes the fine search expands per call (about fifty neighbours each, so fewer nodes keep a call at the same cost).</summary>
+		/// <summary>The nodes the fine search expands per call (48 neighbours each): 500 x 48 = 24000 lookups. A source node costs its longer first edge (112 offsets on the fine lattice) against the lookup budget, so 64 sources cannot push a call past it.</summary>
 		public const int FineExpansionsPerCall = 500;
 
 		/// <summary>
-		/// The terrain tests one call may make before it stops (checked between nodes). A test reads every tile of a building footprint of the map, about a microsecond, so this bounds the cost of a call to under a
-		/// millisecond of terrain work however many new cells a node opens; the node budgets above bound the neighbour work.
+		/// The neighbour lookups one call may make, counted per expanded node by the offsets of its kind and checked before the node is expanded: a call never exceeds it (the one node a call always expands aside). Every
+		/// lookup is a dictionary read, and at most one cell test and one queue insert.
+		/// </summary>
+		public const int LookupsPerCall = 24000;
+
+		/// <summary>
+		/// The terrain tests one call may make, checked before a node is expanded on the assumption that every neighbour is a new cell. A test reads every tile of a building footprint of the map, about a microsecond, so this
+		/// bounds the terrain work of a call to under a millisecond however many new cells a node opens.
 		/// </summary>
 		public const int TerrainTestsPerCall = 600;
 
@@ -285,18 +308,88 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public const int FineStride = 1;
 
+		/// <summary>Most own cells a search starts from (the ones nearest the goal): the search stays bounded however large the base.</summary>
+		public const int MaxStartCells = 64;
+
+		/// <summary>Most resource cells of the goal field the goal-region test reads per node (an even sample of the field): the test is run only by nodes near the goal, each at most once, and costs at most this many distance checks.</summary>
+		public const int MaxGoalCells = 48;
+
+		/// <summary>Most own cells the waypoint rule reads (those near the route, thinned evenly above this): the rule costs at most path length x this many distance checks per plan.</summary>
+		public const int MaxAimOwnCells = 512;
+
 		/// <summary>The expansions of one call for a lattice spacing.</summary>
 		public static int Budget(int stride) => stride <= FineStride ? FineExpansionsPerCall : ExpansionsPerCall;
 
 		/// <summary>How near an own cell must be to a path cell for the path cell to count as built: a link step, never more than the reach.</summary>
 		public static int CoverCells(int stride, int linkStepCells, int reachCells) => Math.Min(Math.Max(1, reachCells), Math.Max(stride + 1, linkStepCells));
 
-		/// <summary>Most own cells a search starts from (the ones nearest the goal): the search stays bounded however large the base.</summary>
-		public const int MaxStartCells = 64;
+		/// <summary>An even sample of at most <paramref name="max"/> cells (every k-th, in order); the list itself when it is short enough. Deterministic.</summary>
+		public static IReadOnlyList<CPos> Thin(IReadOnlyList<CPos> cells, int max)
+		{
+			if (cells == null || cells.Count <= Math.Max(1, max))
+				return cells;
+
+			var every = (cells.Count + Math.Max(1, max) - 1) / Math.Max(1, max);
+			var thinned = new List<CPos>(Math.Max(1, max));
+			for (var i = 0; i < cells.Count; i += every)
+				thinned.Add(cells[i]);
+
+			return thinned;
+		}
+
+		/// <summary>The <paramref name="count"/> cells nearest <paramref name="to"/>, nearest first (ties by x then y), in one pass with a bounded heap: no sort of the whole list. Deterministic.</summary>
+		public static List<CPos> NearestCells(IReadOnlyList<CPos> cells, CPos to, int count)
+		{
+			var nearest = new List<CPos>();
+			if (cells == null || cells.Count == 0 || count <= 0)
+				return nearest;
+
+			// A min-heap on the negated (distance, x, y): the root is the last cell kept in the final order, the one to evict, so the result does not depend on the order of the input.
+			var heap = new PriorityQueue<CPos, (long, int, int)>();
+			foreach (var cell in cells)
+			{
+				var key = (-DistanceSq(cell, to), -cell.X, -cell.Y);
+				if (heap.Count < count)
+				{
+					heap.Enqueue(cell, key);
+					continue;
+				}
+
+				heap.TryPeek(out _, out var last);
+				if (key.CompareTo(last) > 0)
+				{
+					heap.Dequeue();
+					heap.Enqueue(cell, key);
+				}
+			}
+
+			while (heap.Count > 0)
+				nearest.Add(heap.Dequeue());
+
+			nearest.Sort((a, b) =>
+			{
+				var c = DistanceSq(a, to).CompareTo(DistanceSq(b, to));
+				if (c != 0)
+					return c;
+
+				c = a.X.CompareTo(b.X);
+				return c != 0 ? c : a.Y.CompareTo(b.Y);
+			});
+
+			return nearest;
+		}
+
+		static long DistanceSq(CPos a, CPos b)
+		{
+			long dx = a.X - b.X;
+			long dy = a.Y - b.Y;
+			return dx * dx + dy * dy;
+		}
 
 		/// <summary>
 		/// The next waypoint of the route for the cells the bot owns now. A path cell is ATTACHED when an own cell is within <paramref name="reachCells"/> of it (a link can be placed there); the waypoint is the farthest
-		/// attached cell while nothing is built within <paramref name="coverCells"/> of it, else the cell after it. No attached cell = Stale. All attached and the last one built = GoalReached.
+		/// attached cell while nothing is built within <paramref name="coverCells"/> of it, else the cell after it. No attached cell = Stale. All attached and the last one built = GoalReached. Only the own cells within the
+		/// reach of the route's bounding box are read, thinned evenly above <see cref="MaxAimOwnCells"/>, so the cost is bounded by the path length times that.
 		/// </summary>
 		public static CrawlRouteAimKind Aim(IReadOnlyList<CPos> path, IReadOnlyList<CPos> ownCells, int reachCells, int coverCells, out CPos aim)
 		{
@@ -304,6 +397,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (path == null || path.Count == 0)
 				return CrawlRouteAimKind.GoalReached;
 
+			var near = NearRoute(path, ownCells, reachCells);
 			var reachSq = (long)reachCells * reachCells;
 			var coverSq = (long)coverCells * coverCells;
 			var attached = -1;
@@ -311,11 +405,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			for (var i = 0; i < path.Count; i++)
 			{
 				var nearest = long.MaxValue;
-				foreach (var own in ownCells)
+				foreach (var own in near)
 				{
-					long dx = own.X - path[i].X;
-					long dy = own.Y - path[i].Y;
-					var d = dx * dx + dy * dy;
+					var d = DistanceSq(own, path[i]);
 					if (d < nearest)
 						nearest = d;
 				}
@@ -342,6 +434,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			aim = path[attached + 1];
 			return CrawlRouteAimKind.Aim;
+		}
+
+		// The own cells that can be within the reach of a path cell (inside the path's bounding box grown by the reach), thinned to at most MaxAimOwnCells.
+		static IReadOnlyList<CPos> NearRoute(IReadOnlyList<CPos> path, IReadOnlyList<CPos> ownCells, int reachCells)
+		{
+			if (ownCells == null || ownCells.Count == 0)
+				return Array.Empty<CPos>();
+
+			int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
+			foreach (var cell in path)
+			{
+				minX = Math.Min(minX, cell.X);
+				minY = Math.Min(minY, cell.Y);
+				maxX = Math.Max(maxX, cell.X);
+				maxY = Math.Max(maxY, cell.Y);
+			}
+
+			var near = new List<CPos>();
+			foreach (var own in ownCells)
+				if (own.X >= minX - reachCells && own.X <= maxX + reachCells && own.Y >= minY - reachCells && own.Y <= maxY + reachCells)
+					near.Add(own);
+
+			return Thin(near, MaxAimOwnCells);
 		}
 	}
 }
