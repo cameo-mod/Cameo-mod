@@ -1,0 +1,112 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version.
+ */
+#endregion
+
+using System;
+using System.IO;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Traits.BotModules;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	/// <summary>
+	/// GARRISON-ALL slice 1 (row gc_all_01): the pure value of a neutral garrisonable (flank + middle + tech + coverage), the switch (off in code, armed once, own row), the learned values
+	/// and the claim cap. USER 12-09: garrison all civilian buildings, the most valuable first, cover as much area as possible.
+	/// </summary>
+	[TestFixture]
+	public class GarrisonAllTest
+	{
+		static string RepoFile(string relative)
+		{
+			var dir = new DirectoryInfo(AppContext.BaseDirectory);
+			while (dir != null && !File.Exists(Path.Combine(dir.FullName, "mod.config")))
+				dir = dir.Parent;
+
+			Assert.That(dir, Is.Not.Null, "repository root (mod.config) not found above " + AppContext.BaseDirectory);
+			return File.ReadAllText(Path.Combine(dir.FullName, relative)).Replace("\r\n", "\n");
+		}
+
+		const string Mod = "OpenRA.Mods.Cameo/Traits/BotModules/";
+
+		[Test]
+		public void TriangularClosenessFallsLinearlyToZero()
+		{
+			Assert.That(GarrisonAllRules.Triangular(0, 10), Is.EqualTo(1000));
+			Assert.That(GarrisonAllRules.Triangular(5, 10), Is.EqualTo(500));
+			Assert.That(GarrisonAllRules.Triangular(10, 10), Is.Zero);
+			Assert.That(GarrisonAllRules.Triangular(40, 10), Is.Zero, "never negative");
+			Assert.That(GarrisonAllRules.Triangular(3, 0), Is.Zero, "no span = no part");
+		}
+
+		[Test]
+		public void TheFlankPartIsTheScoreOverTheCapacity()
+		{
+			var best = GarrisonFlankRules.Score(6, 26, 0, 26, 18, 12);
+			Assert.That(GarrisonAllRules.FlankPermille(best, 6), Is.EqualTo(1000), "on the lead and on the axis");
+			Assert.That(GarrisonAllRules.FlankPermille(0, 6), Is.Zero);
+			Assert.That(GarrisonAllRules.FlankPermille(500, 0), Is.Zero, "no capacity, no division");
+			Assert.That(GarrisonAllRules.FlankPermille(999999, 1), Is.EqualTo(1000), "capped");
+		}
+
+		[Test]
+		public void TheCoverageGainIsTheUncoveredShareOfTheCircle()
+		{
+			var none = Array.Empty<int>();
+			Assert.That(GarrisonAllRules.CoverageGain(50, 50, 9, none, none, 0), Is.EqualTo(1000), "no cover = the whole circle is gain");
+			Assert.That(GarrisonAllRules.CoverageGain(50, 50, 9, new[] { 50 }, new[] { 50 }, 1), Is.Zero, "a cover on the house covers its circle");
+			Assert.That(GarrisonAllRules.CoverageGain(50, 50, 9, new[] { 500 }, new[] { 500 }, 1), Is.EqualTo(1000), "a far cover changes nothing");
+			Assert.That(GarrisonAllRules.CoverageGain(50, 50, 9, new[] { 59 }, new[] { 50 }, 1), Is.EqualTo(615), "a cover one radius away covers 5 of the 13 lattice points");
+			Assert.That(GarrisonAllRules.CoverageGain(50, 50, 9, new[] { 59, 41, 50, 50 }, new[] { 50, 50, 59, 41 }, 4), Is.Zero, "four covers around it leave next to nothing");
+			Assert.That(GarrisonAllRules.CoverageGain(50, 50, 0, none, none, 0), Is.Zero, "no radius = no circle");
+			Assert.That(GarrisonAllRules.CoverageGain(50, 50, 9, new[] { 59, 500 }, new[] { 50, 500 }, 1), Is.EqualTo(615), "only the first count covers are read");
+		}
+
+		[Test]
+		public void TheValueIsTheLearnedWeightedSum()
+		{
+			Assert.That(GarrisonAllRules.Value(400, 1000, 200, 500, 150, 0, 250, 1000), Is.EqualTo(750));
+			Assert.That(GarrisonAllRules.Value(0, 1000, 0, 1000, 0, 1000, 0, 1000), Is.Zero, "all weights learned to 0 = no value (the old tie-break order)");
+			Assert.That(GarrisonAllRules.Value(1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000), Is.EqualTo(4000));
+		}
+
+		[Test]
+		public void TheSwitchIsOffInCodeArmedOnceHasItsRowAndItsLearnables()
+		{
+			Assert.That(AblationIds.GarrisonAll, Is.EqualTo("gc_all_01"));
+			Assert.That(new GarrisonContestBotModuleInfo().GarrisonAll, Is.False);
+			Assert.That(Regex.Matches(RepoFile("mods/cameo/ai/ai.yaml"), @"(?m)^\t\tGarrisonAll: true$").Count, Is.EqualTo(1));
+			var inc = RepoFile("tools/ai/increment_switches.yaml");
+			Assert.That(inc, Does.Contain("gc_all_01: capability").And.Contain("GarrisonAll: true"));
+			var learn = RepoFile("tools/ai/learnables.yaml");
+			var ranks = new[] { ("ga.w_flank", 89), ("ga.w_middle", 90), ("ga.w_tech", 91), ("ga.w_cover", 92), ("ga.cover_radius_cells", 93), ("ga.tech_reach_cells", 94), ("ga.max_claims", 95) };
+			foreach (var (key, rank) in ranks)
+				Assert.That(learn, Does.Contain("    " + key + ":\n        rank: " + rank + "\n"), key);
+		}
+
+		[Test]
+		public void TheValueOrdersTheClaimsAndTheCapIsLearnedWhileOnAndNothingElseChanges()
+		{
+			var src = RepoFile(Mod + "GarrisonContestBotModule.cs");
+			Assert.That(src, Does.Contain("var allActive = ScoreAll(contestable, anchorCell);"));
+			Assert.That(src, Does.Contain("if (allActive)\n\t\t\t\tranked = ranked.ThenByDescending(c => c.AllValue);\n\t\t\telse if (flankActive)\n\t\t\t\tranked = ranked.ThenByDescending(c => c.FlankScore);"), "the value is a sort key, nothing is removed");
+			Assert.That(src, Does.Contain("ClaimsFull(claimWalkers.Count, MaxClaims())").And.Contain("CapacityReached(claimWalkers.Count, MaxClaims(), leased"));
+			Assert.That(src, Does.Not.Contain("Info.MaxConcurrentClaims"), "the cap is only read through MaxClaims()");
+			var all = RepoFile(Mod + "GarrisonContestBotModule.All.cs");
+			Assert.That(all, Does.Contain("int MaxClaims() => AllOn ? AllKnob(AllMaxClaimsKnob, Info.GarrisonAllMaxClaims, 1, 12) : Info.MaxConcurrentClaims;"), "row off = the old cap");
+			Assert.That(all, Does.Contain("bool AllOn => Info.GarrisonAll && !ablateAll.Off(player, AblationIds.GarrisonAll);"));
+			Assert.That(all, Does.Contain("if (!AllOn || list.Count == 0)\n\t\t\t\treturn false;"), "row off = nothing is scored");
+			Assert.That(all, Does.Contain("player.HomeLocation").And.Contain("player.FrozenActorLayer"), "own state, lobby starts and the seat's remembered tech only");
+			Assert.That(all, Does.Not.Contain("Random").And.Not.Contain("BotRng").And.Not.Contain("ActorsHavingTrait<Garrisonable>"), "no RNG, no enemy actor scan");
+			foreach (var knob in new[] { "ga.w_flank", "ga.w_middle", "ga.w_tech", "ga.w_cover", "ga.cover_radius_cells", "ga.tech_reach_cells", "ga.max_claims" })
+				Assert.That(all, Does.Contain("\"" + knob + "\""), knob);
+		}
+	}
+}

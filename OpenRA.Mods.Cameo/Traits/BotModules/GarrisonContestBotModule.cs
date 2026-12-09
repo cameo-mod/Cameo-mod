@@ -215,6 +215,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public Actor Live;
 			public FrozenActor Frozen;
 			public long FlankScore; // GARRISON-FLANK-01: 0 with the row off or no crawl axis
+			public long AllValue; // GARRISON-ALL: the learned-weight value, 0 with the row off
+			public int PmFlank, PmMiddle, PmTech, PmCover; // GARRISON-ALL: the four permille parts of the value
 		}
 
 		// CIVIL-GARRISON-01: the cheapest infantry the seat can build that fights from a garrison (null = none buildable now).
@@ -338,7 +340,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			ResetScanCounters();
-			if (GarrisonContestRules.ClaimsFull(claimWalkers.Count, Info.MaxConcurrentClaims))
+			if (GarrisonContestRules.ClaimsFull(claimWalkers.Count, MaxClaims()))
 			{
 				GarrisonRow("claims_full");
 				return;
@@ -431,8 +433,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// GARRISON-FLANK-01: with the row on and a crawl axis, houses ahead of and beside the axis come first (score descending), the rest keep the old order.
 			var flankActive = ScoreCandidates(contestable);
+			// GARRISON-ALL: with that row on, the one learned value (flank + middle + tech + coverage) replaces the flank score as the sort key; nothing is removed.
+			var allActive = ScoreAll(contestable, anchorCell);
 			var ranked = contestable.OrderBy(ShardTier);
-			if (flankActive)
+			if (allActive)
+				ranked = ranked.ThenByDescending(c => c.AllValue);
+			else if (flankActive)
 				ranked = ranked.ThenByDescending(c => c.FlankScore);
 
 			var candidates = ranked
@@ -475,7 +481,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var flankWalkers = flankActive ? FlankWalkers() : 0;
 			foreach (var garrison in candidates)
 			{
-				if (GarrisonContestRules.CapacityReached(claimWalkers.Count, Info.MaxConcurrentClaims, leased, Info.MaxLeasedWalkers, pool.Count))
+				if (GarrisonContestRules.CapacityReached(claimWalkers.Count, MaxClaims(), leased, Info.MaxLeasedWalkers, pool.Count))
 					break;
 
 				// GARRISON-FLANK-01: a house that scores on the crawl axis takes the learned few walkers (the USER sent one), up to the learned house count; the rest as before.
@@ -531,7 +537,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					flankClaims.Add(garrison.Id);
 
 				scanIssued++;
-				GarrisonRow("ordered", candidates.Count, NearestCells(candidates, anchorCell), garrison.Id, garrison.Name, garrison.FlankScore);
+				GarrisonRow("ordered", candidates.Count, NearestCells(candidates, anchorCell), garrison.Id, garrison.Name, garrison.FlankScore, garrison);
 				bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(world, garrison.Cell), false, groupedActors: claimed.ToArray()));
 				bot.QueueOrder(new Order("EnterGarrison", null, garrison.Live != null ? Target.FromActor(garrison.Live) : Target.FromFrozenActor(garrison.Frozen), true, groupedActors: claimed.ToArray()));
 

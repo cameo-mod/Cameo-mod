@@ -149,12 +149,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		static int NearestCells(System.Collections.Generic.List<ContestCandidate> candidates, CPos anchor) =>
 			candidates.Count == 0 ? -1 : GarrisonFlankRules.ISqrt((candidates[0].Cell - anchor).LengthSquared);
 
-		int FlankMaxHouses() => Math.Min(Info.MaxConcurrentClaims, FlankKnob(FlankMaxHousesKnob, Info.GarrisonFlankMaxHouses, 1, 4));
+		int FlankMaxHouses() => Math.Min(MaxClaims(), FlankKnob(FlankMaxHousesKnob, Info.GarrisonFlankMaxHouses, 1, 4));
 
 		int FlankWalkers() => FlankKnob(FlankWalkersKnob, Info.GarrisonFlankWalkersPerHouse, 1, 4);
 
 		// Decision log (topic garrison): change-only on the reason, plus a heartbeat. Observation only: no RNG, no order, no world write; a no-op unless the DEV decision log is on.
-		void GarrisonRow(string reason, int candidates = 0, int nearestCells = -1, uint building = 0, string name = null, long score = 0)
+		void GarrisonRow(string reason, int candidates = 0, int nearestCells = -1, uint building = 0, string name = null, long score = 0, ContestCandidate picked = null)
 		{
 			var now = world.WorldTick;
 			var ordered = reason == "ordered";
@@ -189,6 +189,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("nearest_cells", nearestCells);
 			if (building != 0)
 				line = line.Long("building", building).Str("target", name ?? "?").Long("flank_score", score);
+			if (picked != null && AllOn)
+				line = line.Long("value", picked.AllValue).Int("v_flank", picked.PmFlank).Int("v_middle", picked.PmMiddle).Int("v_tech", picked.PmTech).Int("v_cover", picked.PmCover);
 
 			decisionHub.Decisions.Commit(line);
 		}
