@@ -96,8 +96,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Crawlable(free), Is.True);
 			Assert.That(CrawlGoal.Judge(true, 5, Crawlable(free), 12, double.NaN, 50), Is.EqualTo(CrawlGoalVerdict.Keep));
 
-			// What the old code could do: admit on one read and keep on another, so a goal admitted on the free read and judged on the claimed read was committed and released as unreachable.
-			Assert.That(Crawlable(free) && CrawlGoal.Judge(true, 5, Crawlable(claimed), 12, double.NaN, 50) == CrawlGoalVerdict.Unreachable, Is.True, "two reads disagree: this is the defect");
+			// That admission and keep read the SAME claim list in production is pinned on the call sites by ChooseTargetSeedsTheOneSnapshotAndEveryJudgementOfTheGoalReadsIt below.
 		}
 
 		[Test]
