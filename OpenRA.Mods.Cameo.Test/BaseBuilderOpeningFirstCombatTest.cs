@@ -72,11 +72,39 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheModuleCallsItFromTheTickWithTheDecisionHub()
+		public void TheDecisionHubIsLookedUpOnceAndKept()
+		{
+			var log = Log();
+			Assert.That(log, Does.Contain("CameoLogHub hub;"), "the hub is kept in a field");
+			Assert.That(log, Does.Contain("bool hubResolved;"), "a resolved flag");
+			Assert.That(log, Does.Contain("if (!hubResolved)"), "the lookup runs only until it is resolved");
+			Assert.That(log, Does.Contain("hubResolved = true;"), "the flag is set after the lookup");
+			Assert.That(log.Split("TraitOrDefault<CameoLogHub>()").Length - 1, Is.EqualTo(1), "one lookup in the class");
+			Assert.That(Module(), Does.Not.Contain("openingFirstCombatLog.Note(world, player, "), "the module call does not look the hub up each tick");
+		}
+
+		[Test]
+		public void TheSampleIntervalAndTheOneTimeFlagOrderTheRow()
+		{
+			var log = Log();
+			var sampleGate = log.IndexOf("if (tick - lastSample < SampleTicks)", StringComparison.Ordinal);
+			var sampleSet = log.IndexOf("lastSample = tick;", StringComparison.Ordinal);
+			var noUnit = log.IndexOf("if (first == null)", StringComparison.Ordinal);
+			var once = log.IndexOf("logged = true;", StringComparison.Ordinal);
+			var commit = log.IndexOf("hub.Decisions.Commit(", StringComparison.Ordinal);
+			Assert.That(sampleGate, Is.GreaterThanOrEqualTo(0), "the sample interval gate");
+			Assert.That(sampleGate, Is.LessThan(sampleSet), "the interval is checked before a sample is taken");
+			Assert.That(sampleSet, Is.LessThan(noUnit), "a sample is taken on each interval, even with no unit yet");
+			Assert.That(noUnit, Is.LessThan(once), "the one-time flag is set only once a unit is found");
+			Assert.That(once, Is.LessThan(commit), "the flag is set before the row is committed");
+		}
+
+		[Test]
+		public void TheModuleCallsItAfterTheTickIsStamped()
 		{
 			var module = Module();
 			Assert.That(module, Does.Contain("readonly BaseBuilderOpeningFirstCombatLog openingFirstCombatLog = new();"), "the field");
-			Assert.That(module, Does.Contain("lastBotTick = world.WorldTick;\n\t\t\topeningFirstCombatLog.Note(world, player, world.WorldActor.TraitOrDefault<CameoLogHub>());"),
+			Assert.That(module, Does.Contain("lastBotTick = world.WorldTick;\n\t\t\topeningFirstCombatLog.Note(world, player);"),
 				"called in BotTickVisit after the tick is stamped");
 		}
 	}

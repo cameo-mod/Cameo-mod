@@ -17,18 +17,27 @@ namespace OpenRA.Mods.CA.Traits
 {
 	// F4 OPENING-01 (design v2, Leader accepted 5c5ba5c0): the credit metric's first-combat tick. Log-only and opt-in: one "opening" decision row,
 	// reason first_combat_unit, when the bot's first armed mobile unit is seen. Sampled every SampleTicks, and only while the decision log is on.
-	// With the log off it writes no row and keeps no state. Observation only: no order, no pick, no cost and no RNG.
+	// With the log off it writes no row and keeps no sample state; the decision hub reference is cached once. Observation only: no order, no pick, no cost and no RNG.
 	public sealed class BaseBuilderOpeningFirstCombatLog
 	{
 		public const string Topic = "opening";
 		public const string Reason = "first_combat_unit";
 		public const int SampleTicks = 25;
 
+		CameoLogHub hub;
+		bool hubResolved;
 		bool logged;
 		int lastSample = int.MinValue / 2;
 
-		public void Note(World world, Player player, CameoLogHub hub)
+		// The decision hub is looked up on the first call only and kept. Note runs on every bot tick.
+		public void Note(World world, Player player)
 		{
+			if (!hubResolved)
+			{
+				hub = world.WorldActor.TraitOrDefault<CameoLogHub>();
+				hubResolved = true;
+			}
+
 			if (logged || hub?.Decisions.Enabled != true)
 				return;
 
@@ -53,6 +62,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// An own armed mobile unit: it has AttackBase, moves, and is neither a building nor a harvester. Read from the own actors only.
+		// A pre-placed start unit that matches counts as first combat: the metric is the first armed unit seen, not the first shot fired.
 		static Actor FirstArmedMobile(World world, Player player) =>
 			world.ActorsHavingTrait<AttackBase>().FirstOrDefault(a => a.Owner == player && !a.IsDead && a.IsInWorld
 				&& a.Info.HasTraitInfo<MobileInfo>() && !a.Info.HasTraitInfo<BuildingInfo>() && !a.Info.HasTraitInfo<HarvesterInfo>());
