@@ -38,6 +38,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		public int LastVisitTick = -1;
 		public int BlockStart;
+
+		/// <summary>TP-2 S2 (f): this squad's sequence in its bot (creation order, from 1) and the real pairs of its last allocator plan.</summary>
+		public int Seq;
+		public int LastPairs;
 		public string LastSummary;
 
 		// Reused per plan (no allocation after the first visits).
@@ -77,6 +81,25 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>06 section 8: tp_alloc needs tp_combat_first; with that row off the allocator is off.</summary>
 		internal bool TpAllocOn => Info.TargetPrioAllocator && TpCombatFirstOn && !ablateTpAlloc.Off(Player, AblationIds.TargetPrioAllocator);
+
+		/// <summary>TP-2 S2 (f): tp_quota_fair needs tp_alloc; off = the S1 quota.</summary>
+		internal bool TpQuotaFairOn => Info.TargetPrioQuotaFair && TpAllocOn && !ablateTpQuotaFair.Off(Player, AblationIds.TargetPrioQuotaFair);
+
+		AblationLatch ablateTpQuotaFair;
+		readonly TargetPrioQuotaGate tpQuotaGate = new();
+		int tpSquadSeq;
+
+		/// <summary>TP-2 S2 (f) F2: the prep scans ran whether or not the plan is admitted, so they are charged either way.</summary>
+		void TpChargePrep(int now, int units)
+		{
+			if (tpPairsTick != now)
+			{
+				tpPairsTick = now;
+				tpPairsUsed = 0;
+			}
+
+			tpPairsUsed += units;
+		}
 
 		/// <summary>TP-2 S1c: tp_alloc_subset needs tp_alloc; off = greedy + trim.</summary>
 		internal bool TpAllocSubsetOn => Info.TargetPrioAllocSubset && TpAllocOn && !ablateTpAllocSubset.Off(Player, AblationIds.TargetPrioAllocSubset);
@@ -325,6 +348,11 @@ namespace OpenRA.Mods.CA.Traits
 			var now = World.WorldTick;
 			var interval = st.LastVisitTick < 0 ? 1 : Math.Max(1, now - st.LastVisitTick);
 			st.LastVisitTick = now;
+
+			// TP-2 S2 (f) (row tp_quota_fair, default off): read once per visit.
+			var fair = TpQuotaFairOn;
+			if (st.Seq == 0)
+				st.Seq = ++tpSquadSeq;
 			st.Plan.Clear();
 			st.Released.Clear();
 
@@ -367,6 +395,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (st.Targets.Count == 0 || st.Shooters.Count == 0)
 			{
+				// S2 (f): nothing to plan, so the squad does not wait for the quota either.
+				if (fair)
+				{
+					TpChargePrep(now, scanned.Count + count);
+					tpQuotaGate.Leave(st.Seq);
+				}
+
 				ReleaseAll(st);
 				return st;
 			}
@@ -380,7 +415,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Fable F1: every group of the purpose is planned in this visit, so the charge is shooters x all seen targets (each target is in one group).
 			var cost = st.Shooters.Count * st.Targets.Count;
-			if (tpPairsUsed > 0 && tpPairsUsed + cost > Math.Max(1, Info.TargetPrioPairQuota))
+			if (fair)
+				TpChargePrep(now, scanned.Count + count);
+
+			// S2 (f) F3 + F4: the gate keeps the first-squad rule and carries refused squads in FIFO order (one over-quota carry per tick).
+			if (fair ? !tpQuotaGate.Admit(st.Seq, now, interval, tpPairsUsed, cost, Math.Max(1, Info.TargetPrioPairQuota))
+				: tpPairsUsed > 0 && tpPairsUsed + cost > Math.Max(1, Info.TargetPrioPairQuota))
 			{
 				KeepLastPlan(st);
 				TpLog(owner, st, "quota", 0, 0, 0, 0, purpose);
@@ -422,6 +462,10 @@ namespace OpenRA.Mods.CA.Traits
 				PlanAllocator(owner, st, groups, horizon, margin, interval, table, purpose);
 			else
 				PlanKernel(st, horizon, table);
+
+			// S2 (f) F1 true-up: the admission charged shooters x all seen targets; the plan read only st.LastPairs (each group capped at 24).
+			if (fair)
+				tpPairsUsed = Math.Max(0, tpPairsUsed + st.LastPairs - cost);
 
 			// Members the module ordered earlier and that have no target now go back to the attack-move.
 			foreach (var kv in st.Ordered)
@@ -583,6 +627,7 @@ namespace OpenRA.Mods.CA.Traits
 				free = next;
 			}
 
+			st.LastPairs = pairs;
 			TpLog(owner, st, "alloc", targets, covered, partial, pairs, purpose, steps, approximate);
 		}
 

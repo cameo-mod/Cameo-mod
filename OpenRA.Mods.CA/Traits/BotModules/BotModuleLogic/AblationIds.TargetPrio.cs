@@ -33,6 +33,10 @@ namespace OpenRA.Mods.CA.Traits
 		// TP-2 S1c (needs tp_alloc): off = greedy + trim kill sets; on = the chosen target's set is refined by a bounded exact subset search (least overkill).
 		public const string TargetPrioAllocSubset = "tp_alloc_subset";
 
+		// TP-2 S2 (f) (needs tp_alloc): off = the S1 quota (first squad free, charge = shooters x all targets, prep unmetered, no carry);
+		// on = the charge is trued up to the real pairs, the prep is charged, and refused squads are carried in FIFO order.
+		public const string TargetPrioQuotaFair = "tp_quota_fair";
+
 		// S1b (USER 2026-12-08: focus fire for every squad): one row per squad type. Off = that type keeps its own orders.
 		public const string TargetPrioFocusGuerrilla = "tp_focus_guerrilla";
 		public const string TargetPrioFocusHarass = "tp_focus_harass";
