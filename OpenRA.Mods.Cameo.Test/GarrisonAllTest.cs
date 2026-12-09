@@ -104,6 +104,21 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheDemandRowSizesTheRequestByTheOpenHousesAndCapsItWithTheLearnedValue()
+		{
+			Assert.That(AblationIds.GarrisonDemand, Is.EqualTo("gc_demand_01"));
+			Assert.That(new GarrisonContestBotModuleInfo().GarrisonAllDemand, Is.False);
+			Assert.That(Regex.Matches(RepoFile("mods/cameo/ai/ai.yaml"), @"(?m)^\t\tGarrisonAllDemand: true$").Count, Is.EqualTo(1));
+			Assert.That(RepoFile("tools/ai/increment_switches.yaml"), Does.Contain("gc_demand_01: capability").And.Contain("GarrisonAllDemand: true"));
+			Assert.That(RepoFile("tools/ai/learnables.yaml"), Does.Contain("    ga.request_cap:\n        rank: 96\n"));
+			var d = RepoFile(Mod + "GarrisonContestBotModule.AllDemand.cs");
+			Assert.That(d, Does.Contain("if (!AllDemandOn)\n\t\t\t\treturn HouseWalkers(candidates[0], flankActive);"), "row off = the best house alone, as before");
+			Assert.That(d, Does.Contain("int DemandCap() => AllDemandOn ? AllKnob(AllRequestCapKnob, Info.GarrisonAllRequestCap, 0, 8) : Info.GarrisonDemandCap;"), "row off = the old cap");
+			Assert.That(d, Does.Contain("var open = MaxClaims();"));
+			Assert.That(RepoFile(Mod + "GarrisonContestBotModule.cs"), Does.Contain("RequestGarrisonInfantry(bot, DemandWalkers(candidates, flankActive), capable.Count, DemandCap());"), "still posted after a candidate exists, before the pool check");
+		}
+
+		[Test]
 		public void TheSwitchIsOffInCodeArmedOnceHasItsRowAndItsLearnables()
 		{
 			Assert.That(AblationIds.GarrisonAll, Is.EqualTo("gc_all_01"));

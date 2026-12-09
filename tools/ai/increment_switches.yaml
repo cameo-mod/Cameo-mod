@@ -40,6 +40,7 @@ effect_classes:
   gc_flank_01: capability              # GARRISON-FLANK-01: neutral garrisons ahead of and beside the crawl axis are claimed first; only re-orders and sizes the claim, nothing is refused
   gc_all_01: capability                # GARRISON-ALL: one learned value (flank + middle + tech + coverage) orders the garrison claims and the claim cap is learned; nothing is refused
   gc_scout_01: capability              # GARRISON-ALL slice 2: publishes unexplored probe cells (crawl corridor, middle) to the scout; the scout decides, no order is refused
+  gc_demand_01: capability             # GARRISON-ALL slice 3: the garrison infantry request is sized by all open houses, capped (learned); asks the unit builder, refuses nothing
   tp_alloc_subset: capability          # TP-2 S1c: the chosen target's kill set is refined to the least overkill; frees shooters for other targets, holds nothing back
   tp_ledger: capability                # TP-2 S2-LEDGER: need net of own shots in flight and other squads' reservations; frees shooters, holds back only a target that takes no damage
   tl_civilian_last: neutral            # ARMY-BLOB-01 F1a: a garrisoned civilian building is the team target last (or first when it blocks the push line); changes the target, holds nothing back
@@ -481,6 +482,9 @@ groups:
   gc_scout_01:                       # GARRISON-ALL slice 2. Independent of gc_all_01. Off = no scout interest cells are published.
     GarrisonContestBotModule:
       GarrisonAllScout: true
+  gc_demand_01:                      # GARRISON-ALL slice 3. Independent of gc_all_01 (uses the same claim cap read). Off = the request is the best house alone, capped by GarrisonDemandCap.
+    GarrisonContestBotModule:
+      GarrisonAllDemand: true
   tp_alloc_subset:                   # TP-2 S1c (Fable N3, 40fdbc46). Needs TargetPrioAllocator (armed in ai.yaml). Off = greedy + trim kill sets.
     SquadManagerBotModuleCA:
       TargetPrioAllocSubset: true

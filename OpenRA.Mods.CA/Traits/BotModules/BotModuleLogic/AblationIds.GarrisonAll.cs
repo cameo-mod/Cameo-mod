@@ -18,5 +18,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// gc_scout_01: ablated = the module publishes no scout interest cells.
 		public const string GarrisonScout = "gc_scout_01";
+
+		// gc_demand_01: ablated = the garrison infantry request is sized by the best house alone and capped by GarrisonDemandCap, as before.
+		public const string GarrisonDemand = "gc_demand_01";
 	}
 }

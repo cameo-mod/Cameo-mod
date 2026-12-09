@@ -468,9 +468,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// CIVIL-GARRISON-01: a known contestable garrison and too few spare infantry that exist: ask the unit builder (posted before the pool check below,
 			// or a seat with no spare infantry would never get any). Requested and in-production units only reduce the ask; only idle ones standing here count as ready.
 			if (Info.RequestGarrisonInfantry)
-				RequestGarrisonInfantry(bot, flankActive && candidates[0].FlankScore > 0
-					? Math.Min(candidates[0].MaxWeight, FlankWalkers())
-					: GarrisonContestRules.DesiredWalkers(candidates[0].MaxWeight, Info.DesiredOccupancyWeight), capable.Count);
+				RequestGarrisonInfantry(bot, DemandWalkers(candidates, flankActive), capable.Count, DemandCap());
 
 			if (pool.Count == 0)
 			{
@@ -565,14 +563,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				GarrisonRow("no_walkers", candidates.Count, NearestCells(candidates, anchorCell));
 		}
 
-		void RequestGarrisonInfantry(IBot bot, int desired, int readyCapable)
+		void RequestGarrisonInfantry(IBot bot, int desired, int readyCapable, int cap)
 		{
 			var requesters = requestUnitProduction ??= player.PlayerActor.TraitsImplementing<IBotRequestUnitProduction>().ToArray();
 			var requester = requesters.FirstOrDefault();
 			if (requester == null)
 				return;
 
-			var shortfall = GarrisonContestRules.GarrisonDemand(Info.MinimumSpareInfantry, desired, readyCapable, 0, Info.GarrisonDemandCap);
+			var shortfall = GarrisonContestRules.GarrisonDemand(Info.MinimumSpareInfantry, desired, readyCapable, 0, cap);
 			if (shortfall == 0)
 				return;
 
@@ -582,7 +580,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var inFlight = requester.RequestedProductionCount(bot, pick.Name)
 				+ player.PlayerActor.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count(i => i.Item == pick.Name));
-			var demand = GarrisonContestRules.GarrisonDemand(Info.MinimumSpareInfantry, desired, readyCapable, inFlight, Info.GarrisonDemandCap);
+			var demand = GarrisonContestRules.GarrisonDemand(Info.MinimumSpareInfantry, desired, readyCapable, inFlight, cap);
 			for (var i = 0; i < demand; i++)
 				requester.RequestUnitProduction(bot, pick.Name);
 		}
