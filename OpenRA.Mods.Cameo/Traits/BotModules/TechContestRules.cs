@@ -12,10 +12,10 @@
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	/// <summary>
-	/// TECH-CONTEST-01 (design DESIGN_01, S1): the pure decisions for capturing every seen tech building, denying enemy
+	/// TECH-CONTEST-01 (design DESIGN_01, S1): the pure decisions for capturing every tech building, denying enemy
 	/// engineers by camping, and recapturing or destroying enemy-held sites. World-free and fog-honest: every input is
-	/// something the bot may see (visibility, remembered state, its own unit data), never enemy internal state. Learned
-	/// values arrive as parameters in permille, so the learner stays in LearnAllBotModule (S6), not here.
+	/// something a human player also sees, never enemy internal state. Learned values arrive as parameters in permille,
+	/// so the learner stays in LearnAllBotModule (S6), not here.
 	/// </summary>
 	public static class TechContestRules
 	{
@@ -37,11 +37,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			AttackToDestroy,
 		}
 
-		/// <summary>A building is a capture candidate when its type is a tech type, it is not ours, its owner is
-		/// capturable by relationship, and the bot can see it now or remember it (BotFogMemory). An unseen and
-		/// unremembered building is never a candidate.</summary>
-		public static bool IsTechCandidate(bool techType, bool ownBuilding, bool capturableRelationship, bool visible, bool remembered) =>
-			techType && !ownBuilding && capturableRelationship && (visible || remembered);
+		/// <summary>A building is a capture candidate when its type is a tech type, it is not ours, and its owner is
+		/// capturable by relationship. Sight is not a gate: tech-building locations are visible to every player
+		/// (USER 12-09), so every tech building on the map is a candidate from tick 0. The owner read is the owner a
+		/// human sees (the frozen actor when fogged), never enemy internal state.</summary>
+		public static bool IsTechCandidate(bool techType, bool ownBuilding, bool capturableRelationship) =>
+			techType && !ownBuilding && capturableRelationship;
 
 		/// <summary>Engineer demand from the open tech candidates: the ceiling of count x learned weight (permille).
 		/// There is no count cap: any number of open candidates is demanded. No candidates or a zero weight demand nothing.</summary>

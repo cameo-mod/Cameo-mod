@@ -18,19 +18,20 @@ namespace OpenRA.Mods.Cameo.Test
 	public sealed class TechContest01Test
 	{
 		[Test]
-		public void TechCandidateNeedsTechTypeNotOwnCapturableAndSight()
+		public void TechCandidateNeedsTechTypeNotOwnAndCapturableOnly()
 		{
-			Assert.That(TechContestRules.IsTechCandidate(true, false, true, true, false), Is.True);
-			Assert.That(TechContestRules.IsTechCandidate(false, false, true, true, false), Is.False, "not a tech type");
-			Assert.That(TechContestRules.IsTechCandidate(true, true, true, true, false), Is.False, "own building");
-			Assert.That(TechContestRules.IsTechCandidate(true, false, false, true, false), Is.False, "owner not capturable by relationship");
+			Assert.That(TechContestRules.IsTechCandidate(true, false, true), Is.True);
+			Assert.That(TechContestRules.IsTechCandidate(false, false, true), Is.False, "not a tech type");
+			Assert.That(TechContestRules.IsTechCandidate(true, true, true), Is.False, "own building");
+			Assert.That(TechContestRules.IsTechCandidate(true, false, false), Is.False, "owner not capturable by relationship");
 		}
 
 		[Test]
-		public void AnUnseenAndUnrememberedBuildingIsNeverACandidate()
+		public void TechBuildingsAreCandidatesWithoutSight()
 		{
-			Assert.That(TechContestRules.IsTechCandidate(true, false, true, false, false), Is.False, "fog-honest");
-			Assert.That(TechContestRules.IsTechCandidate(true, false, true, false, true), Is.True, "remembered counts");
+			// USER 12-09: tech-building locations are visible to every player. There is no sight input at all, so an
+			// unseen tech building is a candidate from tick 0; only the owner read (frozen actor when fogged) gates it.
+			Assert.That(TechContestRules.IsTechCandidate(true, false, true), Is.True, "no sight gate");
 		}
 
 		[Test]
