@@ -48,7 +48,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!AllDemandOn)
 				return HouseWalkers(candidates[0], flankActive);
 
-			var open = MaxClaims();
+			var open = Math.Max(0, MaxClaims() - claimWalkers.Count); // N1: houses already claimed are not asked for again
 			var flankMax = flankActive ? FlankMaxHouses() : 0;
 			var flankHouses = 0;
 			var taken = 0;

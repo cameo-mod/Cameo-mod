@@ -149,5 +149,62 @@ namespace OpenRA.Mods.Cameo.Test
 			foreach (var knob in new[] { "ga.w_flank", "ga.w_middle", "ga.w_tech", "ga.w_cover", "ga.cover_radius_cells", "ga.tech_reach_cells", "ga.max_claims" })
 				Assert.That(all, Does.Contain("\"" + knob + "\""), knob);
 		}
+
+		[Test]
+		public void TheCoverPrefilterGivesTheSameCoverageAsAllCovers()
+		{
+			// F2: a cover farther than 2 x radius on an axis can reach no lattice point, so filtering first changes nothing.
+			var seed = 12345u;
+			int Next(int mod)
+			{
+				seed = seed * 1103515245u + 12345u;
+				return (int)((seed >> 8) % (uint)mod);
+			}
+
+			var cx = new int[200];
+			var cy = new int[200];
+			for (var i = 0; i < 200; i++)
+			{
+				cx[i] = Next(120);
+				cy[i] = Next(120);
+			}
+
+			var nx = new int[200];
+			var ny = new int[200];
+			foreach (var radius in new[] { 4, 7, 12 })
+			{
+				for (var cell = 0; cell < 40; cell++)
+				{
+					int x = Next(120), y = Next(120);
+					var near = 0;
+					for (var k = 0; k < 200; k++)
+					{
+						if (Math.Abs(cx[k] - x) > 2 * radius || Math.Abs(cy[k] - y) > 2 * radius)
+							continue;
+
+						nx[near] = cx[k];
+						ny[near] = cy[k];
+						near++;
+					}
+
+					Assert.That(GarrisonAllRules.CoverageGain(x, y, radius, nx, ny, near), Is.EqualTo(GarrisonAllRules.CoverageGain(x, y, radius, cx, cy, 200)), $"r{radius} at {x},{y}");
+				}
+			}
+		}
+
+		[Test]
+		public void TheScorePassFiltersCoversAndTheFloorIsPerClaimWithTheRowOn()
+		{
+			var all = RepoFile(Mod + "GarrisonContestBotModule.All.cs");
+			Assert.That(all, Does.Contain("> 2 * radius"));
+			Assert.That(all, Does.Contain("GarrisonAllRules.CoverageGain(c.Cell.X, c.Cell.Y, radius, nearX, nearY, near)"));
+			Assert.That(all, Does.Contain("int SpareFloor() => AllOn ? 0 : Info.MinimumSpareInfantry;"), "row off = the old floor of 2");
+			var src = RepoFile(Mod + "GarrisonContestBotModule.cs");
+			Assert.That(src, Does.Contain("capable.Skip(SpareFloor())"));
+			Assert.That(src, Does.Not.Contain("Info.MinimumSpareInfantry"), "the floor is only read through SpareFloor()");
+			Assert.That(src, Does.Contain("GarrisonRow(\"claim_closed_\" + reason, 0, -1, building);"), "the receipt names the building");
+			Assert.That(RepoFile(Mod + "GarrisonContestBotModule.Flank.cs"), Does.Contain("claim_closed_").And.Contain("all_candidates").And.Contain("all_covers"));
+			Assert.That(RepoFile(Mod + "GarrisonContestBotModule.AllDemand.cs"), Does.Contain("Math.Max(0, MaxClaims() - claimWalkers.Count)"), "N1: open claims are not asked for again");
+		}
 	}
 }

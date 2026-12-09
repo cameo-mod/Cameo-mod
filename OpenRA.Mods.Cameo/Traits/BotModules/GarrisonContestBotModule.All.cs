@@ -189,11 +189,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var covers = CollectCovers();
 			CollectTech(anchor);
 			var hasMiddle = Middle(out var mid, out var midHalf);
+			scanAllCandidates = list.Count;
+			scanAllCovers = covers;
 			foreach (var c in list)
 			{
 				c.PmFlank = GarrisonAllRules.FlankPermille(c.FlankScore, c.MaxWeight);
-			scanAllCandidates = list.Count;
-			scanAllCovers = covers;
 				c.PmMiddle = hasMiddle ? GarrisonAllRules.Triangular(GarrisonFlankRules.ISqrt((c.Cell - mid).LengthSquared), midHalf) : 0;
 				var nearestTech = int.MaxValue;
 				foreach (var t in techCells)
