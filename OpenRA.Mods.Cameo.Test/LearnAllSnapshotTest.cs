@@ -103,7 +103,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(LearnAllSnapshot.ParseText(committed).Personalities, Is.Empty);
 
 			var ai = Fixture("mcv_deploy_ai.yaml");
-			Assert.That(ai, Does.Contain("\tGrantConditionOnBotOwner@learnall:\n\t\tCondition: learn_all\n\t\tBots:\n"), "an empty Bots list = inert on master, the arm sets it; no fransbot grant");
+			Assert.That(ai, Does.Contain("\tGrantConditionOnBotOwner@learnall:\n\t\tCondition: learn_all\n\t\tBots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech\n"), "ARM-ALL-01: the genericbot tier list; no fransbot grant");
 			Assert.That(ai, Does.Not.Contain("Condition: learn_all\n\t\tBots: fransbot"));
 			Assert.That(ai, Does.Contain("\tLearnAllBotModule:\n\t\tRequiresCondition: genericbot && learn_all\n"));
 			Assert.That(new LearnAllBotModuleInfo().LearnedFile, Is.EqualTo("ai/learned/learn_all.yaml"));
@@ -117,7 +117,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var code = Source("mods/Cameo/Traits/BotModules/LearnAll/LearnAllBotModule.cs");
 			Assert.That(code, Does.Contain("class LearnAllBotModule : ConditionalTrait<LearnAllBotModuleInfo>, IBotMixLearning, IBotLearnedKnobs"));
 			Assert.That(code, Does.Contain("if (IsTraitDisabled || string.IsNullOrEmpty(knob) || ablateLearnAll.Off(player, AblationIds.LearnAll))\n\t\t\t\treturn false;"), "off, ablated or empty = false: the consumer keeps its prior");
-			Assert.That(Fixture("mcv_deploy_ai.yaml"), Does.Contain("\tGrantConditionOnBotOwner@learnall:\n\t\tCondition: learn_all\n\t\tBots:\n"), "the module is off by default");
+			Assert.That(Fixture("mcv_deploy_ai.yaml"), Does.Contain("\tGrantConditionOnBotOwner@learnall:\n\t\tCondition: learn_all\n\t\tBots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech\n"), "ARM-ALL-01: the module is armed on the genericbot tiers");
 		}
 
 		[Test]

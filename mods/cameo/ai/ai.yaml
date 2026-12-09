@@ -121,6 +121,7 @@
 	# CONSOLIDATE-01 c7 (V08): emptied. The pipeline (BaseBuilderBotModuleCA@generic BbPipeline01) holds the first copies (S5), the
 	# defence cap (S9) and the share (S10), so no tier bot carries the af02 building vote any more. ArmyFirstBotModule@af02 is now inert on
 	# every bot (it needs army_first_02); the base ArmyFirstBotModule (army_first) still serves fransbot.
+	# ARM-ALL-01 review F1: the grant stays EMPTY; superseded by BbPipeline01 votes (an af02 vote here would double them).
 	GrantConditionOnBotOwner@armyfirst02:
 		Condition: army_first_02
 		Bots:
@@ -140,70 +141,70 @@
 		Bots: fransbot
 	# Build-order knobs (DESIGN 19.2, AI_ARCHITECTURE 12.25): eight bounded multipliers + an opening for the shared base builder, from the
 	# personality preset x learned x jitter, with a fog-honest react layer. The arm flips this to the genericbot tier list (switch group
-	# AK_build_order_knobs); default fransbot-only - inert on master.
+	# AK_build_order_knobs); armed on master by ARM-ALL-01 (USER 12-08; was fransbot-only).
 	GrantConditionOnBotOwner@buildorderknobs:
 		Condition: build_order_knobs
-		Bots: fransbot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# LEARN-ALL-02 P1b: the accepted learned snapshot (global x own faction x enemy faction x observed style, per own personality) feeds the
 	# IBotMixLearning provider. The own switch of the genericbot types: the arm sets Bots (switch group AK_learn_all, added with the arm); empty by
 	# default - inert on master. No fransbot grant (the fransbot type is being pruned).
 	GrantConditionOnBotOwner@learnall:
 		Condition: learn_all
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	GrantConditionOnBotOwner@observedstyleprovider:
 		Condition: obs_style_provider
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Army staging (DESIGN 19.12, AI_ARCHITECTURE 12.29): the idle army waits at the front with the defences, split by threatened side.
-	# The arm sets Bots (switch group AM_army_staging); empty by default - inert on master.
+	# The arm sets Bots (switch group AM_army_staging); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@armystaging:
 		Condition: armystaging
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Squad desire (LEARN-P6, SPEC 2026-10-05 §11): per-squad stance provider — six stances, a leaky
 	# integrator each, hysteresis + min-dwell, capped personality bias. The arm sets Bots (switch
-	# group BP_squad_desire); empty by default - inert on master.
+	# group BP_squad_desire); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@squaddesire:
 		Condition: squad_desire
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Combat veto (AI_ARCHITECTURE 12.31, INC-N): one fog-honest provider consulted where a squad commits an
 	# attack or a retreat — predicted-loss attacks and outrun retreats are blocked, every veto a mission card.
-	# The arm sets Bots (switch group AN_combat_veto); empty by default - inert on master.
+	# The arm sets Bots (switch group AN_combat_veto); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@combatveto:
 		Condition: combatveto
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Tier-1 engagement priors (AI_ARCHITECTURE 12.31, contract ruling F1): the veto's fitted delivery x armour
 	# residuals from ai/learned/engagement_priors.yaml. The arm sets Bots (switch group AP_tier1_priors);
-	# empty by default - inert on master. Independent of AN_combat_veto: no provider = neutral 1000.
+	# armed on master by ARM-ALL-01 (USER 12-08). Independent of AN_combat_veto: no provider = neutral 1000.
 	GrantConditionOnBotOwner@tier1priors:
 		Condition: tier1_priors
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# LEARN-FIGHT threshold rows. The BK arm fills the genericbot list; empty keeps
 	# FightThresholdsBotModule disabled and all classic thresholds byte-identical.
 	GrantConditionOnBotOwner@fightlearning:
 		Condition: fightlearning
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Tier-3 pooled bandits (fleet orders 2026-10-03): Thompson-samples a personality arm + an attack-plan overlay
 	# over the EL engagement posteriors in ai/learned/plan_bandits.yaml, with a safety floor. The arm sets Bots
-	# (switch group AO_tier3_bandits); empty by default - inert on master.
+	# (switch group AO_tier3_bandits); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@planbandits:
 		Condition: plan_bandits
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# EL-1 in-match adaptation (DESIGN 19.13, AI_ARCHITECTURE 12.32): bounded bias on the commit/retreat bar
 	# from this match's own closed engagement scores. The arm sets Bots (switch group AQ_inmatch_adapt).
 	GrantConditionOnBotOwner@inmatchadapt:
 		Condition: inmatchadapt
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Radar contacts (RADAR-A): the bot-side read of the ranged-GPS dots — anonymous cell/tick/
 	# velocity/class/owner records computed from the renderer's own visibility gate, provider-proximity
-	# enumeration only. The arm sets Bots (switch group AI_radar_contacts); empty by default - inert on master.
+	# enumeration only. The arm sets Bots (switch group AI_radar_contacts); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@radarcontacts:
 		Condition: radar_contacts
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# Context feature vectors (task 01a11190, DESIGN_2026-10-15 v2): anonymous map + seen-side opponent
 	# feature rows on their own JSONL channel — provider only, no gameplay consumer, no orders, no RNG.
-	# The arm sets Bots (switch group BX_context_providers); empty by default - inert on master.
+	# The arm sets Bots (switch group BX_context_providers); armed on master by ARM-ALL-01 (USER 12-08).
 	GrantConditionOnBotOwner@contextfeatures:
 		Condition: context_features
-		Bots:
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# DIFFICULTY SCALE (DESIGN §19.1, maintainer 2026-09-28): every number below lies on ONE straight line
 	# from noob to cameogod, in EQUAL steps; an integer that cannot split evenly is the rounded line.
 	# Every field is written in every tier, so no tier silently falls back to a C# default.
@@ -4766,9 +4767,9 @@ Player:
 	# strictly behind that front's defence line and spread for NEW approach coverage (union scoring, overlap
 	# is waste); ground/naval production at the front (air-only producers exempt); tech/superweapon/passive-
 	# income buildings in the back. Advises the shared base builder through IBotFrontBackAdvisor; genericbot
-	# only, classic keeps today's placement. Off until Enabled (switch group BI_front_back_placement).
+	# only, classic keeps today's placement. Armed on master by ARM-ALL-01 (USER 12-08; switch group BI_front_back_placement).
 	BaseFrontBackPlannerBotModule:
-		Enabled: false
+		Enabled: true
 		RequiresCondition: genericbot
 	McvExpansionManagerBotModule:
 		SkipUnreachableDeployCellsCondition: genericbot
@@ -7250,9 +7251,8 @@ Player:
 		HysteresisBandPctEasy: 24
 		HysteresisBandPctHard: 15
 		# CA-2c (§12.6 rule 5): retreat verdicts write a failed-siege memory into
-		# the region and later evaluations read the wall as heavier. Own A/B
-		# variable -- keep false while the CA-2b gate is measured.
-		SiegeMemoryEnabled: false
+		# the region and later evaluations read the wall as heavier. Armed on master by ARM-ALL-01 (USER 12-08); the variable stays as the ablation handle.
+		SiegeMemoryEnabled: true
 	# COMBAT VETO (AI_ARCHITECTURE 12.31, INC-N): the one IBotCombatVeto — consulted where a squad commits an
 	# attack (the idle engage check, the committed approach at the lower abort line, the wave launch against
 	# remembered defences) or a retreat the pursuit outruns. It issues NO orders and learns nothing: the same

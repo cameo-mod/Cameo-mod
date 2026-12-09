@@ -53,7 +53,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Regex.IsMatch(AblationIds.ObservedStyleProvider, "^[a-z][a-z0-9]*(_[a-z0-9]+)+$"), Is.True, "safe in the lobby list");
 
 			var yaml = RepoFile("mods/cameo/ai/ai.yaml");
-			Assert.That(yaml, Does.Contain("\tGrantConditionOnBotOwner@observedstyleprovider:\n\t\tCondition: obs_style_provider\n\t\tBots:\n\t"), "no bot named: off until an A/B arms it");
+			Assert.That(yaml, Does.Contain("\tGrantConditionOnBotOwner@observedstyleprovider:\n\t\tCondition: obs_style_provider\n\t\tBots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech\n"), "ARM-ALL-01: every genericbot tier named");
 			Assert.That(yaml, Does.Contain("\tObservedStyleBotModule:\n\t\tRequiresCondition: genericbot && obs_style_provider\n"));
 			Assert.That(Count(yaml, "ObservedStyleBotModule:"), Is.EqualTo(1));
 			Assert.That(yaml, Does.Contain("\t\tLearnedFile: ai/learned/learn_all.yaml\n\t\tRefreshTicks: 250\n"), "the LearnAll refresh stays LearnAll's");
