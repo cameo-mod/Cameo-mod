@@ -101,8 +101,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>S4c selection (Leader ruling 12-09). Escort = the cheapest buildable ground unit that attacks infantry and meets the
 		/// learned speed floor, then faster, then by name. Breaker = the cheapest buildable ground unit that damages buildings and is not
-		/// the escort, then by name. No escort or no breaker means no group, so a dog is never sent to a site alone.</summary>
-		public static ContestGroup? PickContestGroup(IEnumerable<ContestUnit> buildable, int escortSpeedFloor)
+		/// the escort, then by name. No escort or no breaker means no group, so a dog is never sent to a site alone. buildable is read twice (escort, then breaker), so the caller passes a materialized list.</summary>
+		public static ContestGroup? PickContestGroup(IReadOnlyList<ContestUnit> buildable, int escortSpeedFloor)
 		{
 			var escort = buildable
 				.Where(u => !u.Aircraft && u.AttacksInfantry && u.Speed >= escortSpeedFloor)
