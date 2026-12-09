@@ -8,6 +8,7 @@
  */
 #endregion
 
+using System;
 using System.Linq;
 using OpenRA.Traits;
 
@@ -54,6 +55,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks);
 
 		/// <summary>End this owner's lease (a no-op when someone else holds it).</summary>
+		[Obsolete(LegacyLeaseCall.Message)]
 		void Release(Actor actor, string owner);
 
 		/// <summary>True when an unexpired lease of a DIFFERENT owner covers the unit.</summary>
@@ -74,6 +76,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// an emergency: no <see cref="IBotUnitLeaseLost"/> fires and the takeover is not counted as a preempt.
 		/// False when the unit is gone.
 		/// </summary>
+		[Obsolete(LegacyLeaseCall.Message)]
 		bool Transfer(Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks);
 
 		// UBA-CORE-01 / 01b (switch LeaseGenerationTokens). The members below have default bodies, so an implementer without
@@ -97,7 +100,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool Release(Actor actor, string owner, long token)
 		{
+#pragma warning disable CS0618 // L2: the fallback of an implementer without tokens
 			Release(actor, owner);
+#pragma warning restore CS0618
 			return true;
 		}
 
@@ -105,6 +110,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// LEGACY unconditional <see cref="Transfer(Actor,string,BotLeasePurpose,int)"/> that returns the NEW token (> 0), or 0 when
 		/// the unit is gone. An implementer without tokens reports 1 on success. Prefer the expected-owner overload.
 		/// </summary>
+#pragma warning disable CS0618 // L2: the two fallbacks of an implementer without tokens
 		long TransferLease(Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks) =>
 			Transfer(actor, newOwner, purpose, durationTicks) ? 1 : 0;
 
@@ -116,6 +122,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		long TransferLease(Actor actor, string expectedOwner, long expectedToken, string newOwner, BotLeasePurpose purpose, int durationTicks) =>
 			LeaseOf(actor) is BotLease held && held.Owner == expectedOwner && Transfer(actor, newOwner, purpose, durationTicks) ? 1 : 0;
+#pragma warning restore CS0618
 
 		/// <summary>
 		/// Order admission, asked BEFORE an order is queued: false when with tokens on `owner` no longer holds the unit
@@ -178,6 +185,13 @@ namespace OpenRA.Mods.CA.Traits
 		void LeaseLost(Actor actor, string newOwner, BotLeasePurpose purpose);
 	}
 
+	/// <summary>CONSOLIDATE-FINISH slice L2 (LEGACY-API-CLOSE): the text on the two owner-only lease members. They stay for the row-off branches of the seam and for
+	/// implementers without tokens; no module calls them (BotLegacyLeaseApiTest pins the callers by name). Removal waits for the rows to be retired.</summary>
+	public static class LegacyLeaseCall
+	{
+		public const string Message = "Legacy owner-only lease call. Use BotMissionLease (End, EndExact, EndHeld, EndOwned, TakeFromCapture) or the token overloads.";
+	}
+
 	public static class BotUnitLeases
 	{
 		/// <summary>
@@ -229,8 +243,5 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool IsClaimedByOther(IBotUnitLeases leases, Actor actor, string owner) =>
 			leases != null && leases.IsClaimedByOther(actor, owner);
 
-		/// <summary>Hand off through a possibly-absent service: without one, the transfer "succeeds" (the old behaviour).</summary>
-		public static bool Transfer(IBotUnitLeases leases, Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks) =>
-			leases == null || leases.Transfer(actor, newOwner, purpose, durationTicks);
 	}
 }

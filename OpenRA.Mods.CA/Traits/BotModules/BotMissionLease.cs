@@ -10,6 +10,7 @@
 
 namespace OpenRA.Mods.CA.Traits
 {
+#pragma warning disable CS0618 // L2: this seam is the one named caller of the legacy lease members (its row-off branches)
 	/// <summary>
 	/// UBA-LEASE-MIGRATE slice 1 (row lease_mission_callers): the two callers of the exact lease verbs, so a migrated module says what it means.
 	/// Retain (no registry call) and acquire/transfer (a fresh token) are not here: a module that only keeps its lease running calls nothing, and a unit
@@ -171,4 +172,5 @@ namespace OpenRA.Mods.CA.Traits
 		static BotLease? Held(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose) =>
 			leases.LeaseOf(actor) is BotLease l && l.Owner == owner && l.Purpose == purpose && l.Token != 0 ? l : null;
 	}
+#pragma warning restore CS0618
 }
