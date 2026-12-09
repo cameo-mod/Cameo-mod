@@ -90,10 +90,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return image;
 		}
 
+		/// <summary>CRASH-TOOLTIP-01 (playtest E, t28674): a type may carry several conditional Tooltips; TraitInfoOrDefault threw on them.
+		/// Fail-closed: hidden when ANY of its tooltips shows enemies a generic name (no extra information can leak).</summary>
+		internal static bool HiddenFromEnemies(ActorInfo info)
+		{
+			foreach (var tooltip in info.TraitInfos<TooltipInfo>())
+				if (tooltip.GenericVisibility.HasRelationship(PlayerRelationship.Enemy))
+					return true;
+
+			return false;
+		}
+
 		ActorInfo ResolvePublicImage(ActorInfo info)
 		{
-			if (info.TraitInfoOrDefault<TooltipInfo>() is TooltipInfo tooltip
-				&& tooltip.GenericVisibility.HasRelationship(PlayerRelationship.Enemy))
+			if (HiddenFromEnemies(info))
 				return null;
 
 			// Sprite aliases use the canonical apparent type. Unresolved aliases carry no type evidence.
