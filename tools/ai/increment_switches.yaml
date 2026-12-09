@@ -521,6 +521,6 @@ groups:
   tl_blob_all:                       # ARMY-BLOB-01 F1c. Needs the team leader; the guard part needs sq_guard_floor (armed in ai.yaml). Off = guard share + raiders from the late start.
     SquadManagerBotModuleCA:
       TeamLeadBlobAll: true
-  tl_engage_line:                    # ARMY-BLOB-01 F1d. Needs the team leader and tl_push_bar (both armed in ai.yaml; the hold rides on the push bar). Off = the push goes when the WAVE-MIN bars pass.
+  tl_engage_line:                    # ARMY-BLOB-01 F1d. Needs the team leader, tl_push_bar and tl_bar_arrived_only with WAVE-MIN (all armed in ai.yaml; the hold rides on the push bar and only the arrived-bar timeout pushes a held blob; without them the line is off in code). Off = the push goes when the WAVE-MIN bars pass.
     SquadManagerBotModuleCA:
       TeamLeadEngageLine: true

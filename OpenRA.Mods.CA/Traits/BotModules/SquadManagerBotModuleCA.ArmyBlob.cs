@@ -304,8 +304,11 @@ namespace OpenRA.Mods.CA.Traits
 		int teamLeadEngageLine = -1;
 		int teamLeadEngageLogTick = -1000;
 
-		/// <summary>F1d: tl_engage_line needs the team leader.</summary>
-		internal bool TeamLeadEngageLineOn => TeamLeadOn && Info.TeamLeadEngageLine && !ablateTlEngageLine.Off(Player, AblationIds.TeamLeadEngageLine);
+		/// <summary>
+		/// F1d: tl_engage_line needs the team leader and the arrived bar (tl_bar_arrived_only with WAVE-MIN active): only then does the bar timeout push a held blob
+		/// (TeamLeadBarTimeoutPush). Without it a held blob would be dissolved (below_bar / gather_cap) and re-gathered forever, so the line is off (Fable review F1).
+		/// </summary>
+		internal bool TeamLeadEngageLineOn => TeamLeadOn && Info.TeamLeadEngageLine && TeamLeadArrivedBarOn && !ablateTlEngageLine.Off(Player, AblationIds.TeamLeadEngageLine);
 
 		/// <summary>F1d: the engage line of this seat, per mille, read once per game: the learned value (rank 99) with the tier line as the prior; 0 = no tier line (inert).</summary>
 		int TeamLeadEngageLinePermille()
@@ -330,7 +333,8 @@ namespace OpenRA.Mods.CA.Traits
 			long seen = 0;
 			foreach (var a in World.FindActorsInCircle(target, WDist.FromCells(System.Math.Clamp(Info.TeamLeadEngageScanCells, 2, 30))))
 			{
-				if (a.IsDead || !a.IsInWorld || a.Owner == null || Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.CanBeViewedByPlayer(Player)
+				// Visibility is tested before anything else of the actor is read (as RaidRequired; Fable review N1).
+				if (a.IsDead || !a.IsInWorld || !a.CanBeViewedByPlayer(Player) || a.Owner == null || Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy
 					|| !a.Info.HasTraitInfo<AttackBaseInfo>())
 					continue;
 

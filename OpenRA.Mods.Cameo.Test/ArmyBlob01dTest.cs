@@ -34,7 +34,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Source(Bots + "SquadManagerBotModuleCAInfo.ArmyBlob.cs"), Does.Contain("public readonly bool TeamLeadEngageLine = false;"));
 			Assert.That(Regex.Matches(Source("packaging/ai.yaml"), @"\n\t\tTeamLeadEngageLine: true\n").Count, Is.EqualTo(6), "armed in the six generic blocks, not in classic");
 			Assert.That(Source(Bots + "SquadManagerBotModuleCA.ArmyBlob.cs"),
-				Does.Contain("internal bool TeamLeadEngageLineOn => TeamLeadOn && Info.TeamLeadEngageLine && !ablateTlEngageLine.Off(Player, AblationIds.TeamLeadEngageLine);"));
+				Does.Contain("internal bool TeamLeadEngageLineOn => TeamLeadOn && Info.TeamLeadEngageLine && TeamLeadArrivedBarOn && !ablateTlEngageLine.Off(Player, AblationIds.TeamLeadEngageLine);"),
+				"the line needs the arrived bar: only its timeout pushes a held blob (Fable F1)");
+		}
+
+		[Test]
+		public void TheLineIsOffWithoutTheArrivedBarBecauseOnlyItsTimeoutPushesAHeldBlob()
+		{
+			var wiring = Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
+			var timeout = wiring[wiring.IndexOf("bool TeamLeadBarTimeoutPush(", StringComparison.Ordinal)..];
+			Assert.That(timeout, Does.StartWith("bool TeamLeadBarTimeoutPush(TeamLeadOrder order, int now)\n\t\t{\n\t\t\tif (!TeamLeadArrivedBarOn)\n\t\t\t\treturn false;"),
+				"the bounded wait rests on this gate; if it changes, TeamLeadEngageLineOn must follow");
+			Assert.That(wiring, Does.Contain("bool TeamLeadArrivedBarOn => TeamLeadBarArrivedOnlyOn && WaveMinActive;"));
+			Assert.That(Fixture("increment_switches.yaml"), Does.Contain("tl_push_bar and tl_bar_arrived_only with WAVE-MIN"), "the group comment names the need");
 		}
 
 		[Test]
