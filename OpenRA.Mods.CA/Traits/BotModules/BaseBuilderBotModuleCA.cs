@@ -590,6 +590,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("BASE-07: how long a no-space ban lasts.")]
 		public readonly int NoSpaceBanTicks = 3000;
 
+		[Desc("LATCH-SCOPE-01 (playtest 12-09, triage #3): a placement-cancelled item (not a protected refinery, not a defence) is banned for itself only, until NoSpaceBanTicks or a new base provider; the queue carries on. Gated by SwitchCondition; row latch_scope_01.")]
+		public readonly bool LatchScope = false;
+
 		[Desc("BASE-12: the expansion-refinery safety test iterates every wanting claim (the first safe one wins) and also gates the fraction roll's refinery. Needs ExpansionRefinerySafety.",
 			"Gated by SwitchCondition; row pb_refinery_safety_all_claims.")]
 		public readonly bool RefinerySafetyAllClaims = false;
@@ -1299,6 +1302,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool ExtraDefenceArmed => Info.BbExtraDefence && switchesActive && !ablateExtraDefence.Off(player, AblationIds.BbExtraDefence);
 		public bool DefenceCapArmed => Info.DefenceCapBase >= 0 && switchesActive && !ablateDefenceCap.Off(player, AblationIds.Af2DefenceCap);
 		public bool NoSpaceBanArmed => Info.NoSpaceBan && switchesActive;
+		public bool LatchScopeArmed => Info.LatchScope && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
 		public bool RefineryEconomyGateArmed => Info.RefineryEconomyGate && switchesActive;
 

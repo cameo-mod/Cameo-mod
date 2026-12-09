@@ -152,6 +152,10 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<uint, (string Item, int Since, int Last)> readyHoldSince = new();
 		// BASE-07: type -> (ban end tick, base providers when it was set).
 		readonly Dictionary<string, (int Until, int Providers)> noSpaceBan = new();
+		// LATCH-SCOPE-01 (playtest 12-09, triage #3): type -> ban end tick for an item the saturation latch scoped to itself. Row off = no such ban.
+		readonly Dictionary<string, (int Until, int Providers)> latchScopeBan = new();
+		AblationLatch ablateLatchScope;
+		bool LatchScopeOn => baseBuilder.LatchScopeArmed && !ablateLatchScope.Off(player, AblationIds.LatchScope01);
 
 		int ReadyHeldTicks(ProductionQueue queue, string item)
 		{
@@ -164,6 +168,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool NoSpaceBanned(string name)
 		{
+			// LATCH-SCOPE-01: a scoped latch ban holds this item only, until its tick.
+			if (LatchScopeOn && latchScopeBan.TryGetValue(name, out var scoped) && BaseFix02CA.BanActive(true, world.WorldTick, scoped.Until, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player), scoped.Providers))
+			{
+				TechReject(name, "nospace");
+				return true;
+			}
+
 			var banned =
 				NoSpaceBanOn && noSpaceBan.TryGetValue(name, out var ban)
 				&& BaseFix02CA.BanActive(true, world.WorldTick, ban.Until, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player), ban.Providers);
@@ -1622,6 +1633,7 @@ namespace OpenRA.Mods.CA.Traits
 					else if (++failCount >= baseBuilder.Info.MaximumFailedPlacementAttempts)
 					{
 						AIUtils.BotDebug($"{player} has nowhere to place {currentBuilding.Item}");
+						var latchScoped = false; // LATCH-SCOPE-01: set when the cancelled item is banned for itself only
 
 						// E91BA74C/D831BBCB + Sonnet 666ddd0bd default-off fix: the
 						// saturation cancel consults protection ONLY while the law is active
@@ -1636,6 +1648,11 @@ namespace OpenRA.Mods.CA.Traits
 							&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))
 						{
 							baseBuilder.TraceNoCancel(NoCancelRowOn, "CANCEL-UNPLACEABLE", 5, currentBuilding.Item, queue.Actor);
+
+							// LATCH-SCOPE-01 (playtest 12-09, triage #3): a cancelled item that is neither a protected refinery nor a defence waits for itself only (latchScopeBan); the queue carries on.
+							latchScoped = LatchScopeOn && !ProtectionApplies(currentBuilding.Item) && !baseBuilder.Info.DefenseTypes.Contains(currentBuilding.Item);
+							if (latchScoped)
+								latchScopeBan[currentBuilding.Item] = (world.WorldTick + baseBuilder.Info.NoSpaceBanTicks, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player));
 
 							// Master-identical binding: CancelProduction removes the LAST
 							// same-name item — record that instance (equal to
@@ -1668,9 +1685,14 @@ namespace OpenRA.Mods.CA.Traits
 						// the old `BaseExpansionModules == null` guard never ran (the array is
 						// never null), which left the recovery probe comparing stale or
 						// water-check-owned baselines. The probe timer re-arms per episode.
-						latchedBuildings = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player);
-						latchedProviders = world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player);
-						failRetryTicks = baseBuilder.Info.StructureProductionResumeDelay;
+						if (latchScoped)
+							failCount = 0; // LATCH-SCOPE-01: only the cancelled item waits (latchScopeBan); the queue-wide latch snapshot and probe are not armed
+						else
+						{
+							latchedBuildings = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player);
+							latchedProviders = world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player);
+							failRetryTicks = baseBuilder.Info.StructureProductionResumeDelay;
+						}
 					}
 				}
 				else
