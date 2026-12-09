@@ -79,7 +79,6 @@ namespace OpenRA.Mods.Cameo.Traits
 	public class Integrity : PausableConditionalTrait<IntegrityInfo>, ITick, ISync, ISelectionBar, INotifyDamage
 	{
 		int conditionToken = Actor.InvalidConditionToken;
-		readonly Actor self;
 
 		[VerifySync]
 		public int Strength;
@@ -91,7 +90,6 @@ namespace OpenRA.Mods.Cameo.Traits
 		public Integrity(ActorInitializer init, IntegrityInfo info)
 			: base(info)
 		{
-			self = init.Self;
 		}
 
 		protected override void Created(Actor self)
@@ -184,18 +182,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (IsTraitDisabled || !Info.ShowSelectionBar || Strength == 0 || (Strength == MaxStrength && Info.HideBarWhenFull))
 				return 0;
 
-			var selected = self.World.Selection.Contains(self);
-			var rollover = self.World.Selection.RolloverContains(self);
-			var regularWorld = self.World.Type == WorldType.Regular;
-			var statusBars = Game.Settings.Game.StatusBars;
-
-			var displayHealth = selected || rollover || (regularWorld && statusBars == StatusBarsType.AlwaysShow)
-				|| (regularWorld && statusBars == StatusBarsType.DamageShow && Strength < MaxStrength);
-
-			if (!displayHealth)
-				return 0;
-
-			return Math.Abs((float)Strength / MaxStrength);
+			// Electronics is an extra status meter, not a health-bar preference.
+			// SelectionDecorations owns display dispatch; retain this trait's
+			// ShowSelectionBar, HideBarWhenFull and empty-state eligibility.
+			return MaxStrength > 0 ? Math.Clamp(Math.Abs((float)Strength / MaxStrength), 0f, 1f) : 0f;
 		}
 
 		bool ISelectionBar.DisplayWhenEmpty { get { return false; } }

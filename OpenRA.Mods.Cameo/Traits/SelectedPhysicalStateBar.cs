@@ -17,7 +17,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits
 {
-	[Desc("Displays a named PhysicalState as a selection bar only while the actor is selected.")]
+	[Desc("Displays a named PhysicalState as a status bar. Selection-only display is optional.")]
 	public class SelectedPhysicalStateBarInfo : ConditionalTraitInfo, Requires<PhysicalStateInfo>
 	{
 		[FieldLoader.Require]
@@ -35,6 +35,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		[Desc("Whether to display the bar when the value equals RelaxedValue.")]
 		public readonly bool DisplayWhenRelaxed = false;
+
+		[Desc("Restrict this meter to selected actors. Off by default so active states are visible without selection.")]
+		public readonly bool ShowOnlyWhenSelected = false;
 
 		[Desc("Show the absolute position within the min/max range instead of deviation from RelaxedValue.")]
 		public readonly bool ShowAbsoluteValues = false;
@@ -83,14 +86,25 @@ namespace OpenRA.Mods.Cameo.Traits
 				(float)Math.Clamp(deviation / (double)maxDeviation, 0d, 1d);
 		}
 
+		internal static bool ShouldDisplay(bool disabled, bool selectionOnly, bool selected, bool relaxed, bool showRelaxed)
+		{
+			return !disabled && (!selectionOnly || selected) && (!relaxed || showRelaxed);
+		}
+
+		bool IsRelaxed => physicalState.Value == ((PhysicalStateInfo)physicalState.Info).RelaxedValue;
+
+		bool MeterVisible()
+		{
+			return ShouldDisplay(IsTraitDisabled, Info.ShowOnlyWhenSelected,
+				self.World.Selection.Contains(self), IsRelaxed, Info.DisplayWhenRelaxed);
+		}
+
 		float ISelectionBar.GetValue()
 		{
-			if (IsTraitDisabled || !self.World.Selection.Contains(self))
+			if (!MeterVisible())
 				return 0f;
 
 			var relaxedValue = ((PhysicalStateInfo)physicalState.Info).RelaxedValue;
-			if (physicalState.Value == relaxedValue && !Info.DisplayWhenRelaxed)
-				return 0f;
 
 			return BarValue(
 				physicalState.Value,
@@ -111,10 +125,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			get
 			{
-				if (IsTraitDisabled || !Info.DisplayWhenRelaxed || !self.World.Selection.Contains(self))
-					return false;
-
-				return physicalState.Value == ((PhysicalStateInfo)physicalState.Info).RelaxedValue;
+				// Only the relaxed row of a meter that opted in with DisplayWhenRelaxed keeps an
+				// empty row. Any other zero fill stays hidden, as before.
+				return MeterVisible() && IsRelaxed;
 			}
 		}
 	}
