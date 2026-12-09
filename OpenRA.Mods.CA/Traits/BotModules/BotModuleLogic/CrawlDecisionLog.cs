@@ -337,6 +337,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// CRAWL-FIX-C6 slice 0: one empty-lane decision while the planner's crawl link is published and this lane can build it. Observation only: the planner
 		/// already chose; nothing here changes an order, draws a random number or reads anything the decision did not. Written on change of (outcome, chosen)
 		/// and every 600 ticks of the same pair; a wait that ends with the link started is closed by one "started" row (none when it started at first sight).
+		/// <c>age</c> = ticks since the last link was picked (or since this log first saw the goal's link), so it INCLUDES the barrier gap while the planner has the link unpublished
+		/// (the link_unpublished rows after a placed link, Fable review 1260c10c): a link_unpublished row at age 300 and a lane_taken_by_* row at age 700 belong to ONE wait.
 		/// </summary>
 		public void LinkWait(string wanted, string outcome, string chosen, string chosenStage, int bank, int linkCost, int tick)
 		{
