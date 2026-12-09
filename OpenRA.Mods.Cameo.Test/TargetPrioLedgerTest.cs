@@ -496,7 +496,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			ClassicAssert.AreEqual("tp_ledger", AblationIds.TargetPrioShotLedger);
 			StringAssert.Contains("public readonly bool TargetPrioShotLedger = false;", Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TargetPrio.cs"));
-			StringAssert.DoesNotContain("TargetPrioShotLedger", Source("packaging/ai.yaml"), "not armed in any bot block");
+			ClassicAssert.AreEqual(6, System.Text.RegularExpressions.Regex.Matches(Source("packaging/ai.yaml"), @"\n\t\tTargetPrioShotLedger: true\n").Count,
+				"F8: armed in the six generic blocks, not in classic");
 
 			var w = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrioLedger.cs");
 			StringAssert.Contains("internal bool TpLedgerOn => Info.TargetPrioShotLedger && TpAllocOn && !ablateTpLedger.Off(Player, AblationIds.TargetPrioShotLedger);", w);

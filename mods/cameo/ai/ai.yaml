@@ -4955,6 +4955,8 @@ Player:
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
 		TargetPrioQuotaFair: true
+		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
+		TargetPrioShotLedger: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5195,6 +5197,8 @@ Player:
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
 		TargetPrioQuotaFair: true
+		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
+		TargetPrioShotLedger: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5431,6 +5435,8 @@ Player:
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
 		TargetPrioQuotaFair: true
+		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
+		TargetPrioShotLedger: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5669,6 +5675,8 @@ Player:
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
 		TargetPrioQuotaFair: true
+		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
+		TargetPrioShotLedger: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5907,6 +5915,8 @@ Player:
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
 		TargetPrioQuotaFair: true
+		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
+		TargetPrioShotLedger: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -6142,6 +6152,8 @@ Player:
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
 		TargetPrioQuotaFair: true
+		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
+		TargetPrioShotLedger: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
