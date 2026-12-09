@@ -6522,6 +6522,8 @@ Player:
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.
 		QueueBusyNeedRank: true
+		# PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve exceeds what the busy unit queues spend in the learned horizon, the next production building is walked right behind the opening.
+		ProdCap: true
 		# CONSOLIDATE-01 c7 (yaml arm, V08): the base-build pipeline replaces the old pick ladder for the tier bots (rows bb_pipeline_01,
 		# bb_antirush_set, bb_passive_income, bb_extra_defence, cs_capture_unlock); genericbot only (SwitchCondition), @classic unchanged.
 		# S4 N comes from AntiRushBaseMin/Max above on the straight tier line.

@@ -341,7 +341,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var s8 = cycle.Substring(cycle.IndexOf("IEnumerable<string> PipelineProductionCycleStage(", StringComparison.Ordinal));
 			s8 = s8.Substring(0, s8.IndexOf("ActorInfo PipelineNavalCycleCandidate(", StringComparison.Ordinal));
 
-			Assert.That(s8, Does.Contain("if (!(CycleOn || SustainedActive) || playerBuildings == null)\n\t\t\t\tyield break;"), "one stage, two triggers (pb_cycle_production, pb_sustained_cash_production)");
+			Assert.That(s8, Does.Contain("if (!(CycleOn || SustainedActive || prodCapShortSweep) || playerBuildings == null)\n\t\t\t\tyield break;"), "one stage, three triggers (pb_cycle_production, pb_sustained_cash_production, prod_cap_01)");
 			Assert.That(s8, Does.Contain("var candidates = OverflowProductionCandidates(buildable, null, false);"), "the production types unresolved: A5 swaps the power plant in");
 			Assert.That(s8, Does.Contain("var naval = PipelineNavalCycleCandidate(buildable);"));
 			Assert.That(s8, Does.Contain("if (naval != null && candidates.All(c => c.Name != naval.Name))"), "a naval type already in the production list is not offered twice");
@@ -385,7 +385,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(admits, Does.Contain("case BaseBuildStage.S9ExtraDefence:\n\t\t\t\t\treturn PipelineExtraDefenceAdmits(queue, buildableNames, candidate.Name);"));
 
 			var cap = Between(Source(CycleFile), "bool PipelineCycleAdmits(", "ActorInfo PipelineNavalCycleCandidate(");
-			Assert.That(cap, Does.Contain("VotesAdmit(queue, info, SustainedActive ? RecoverySpendPolicyCA.Admission.EssentialBuilding : RecoverySpendPolicyCA.Admission.General)"));
+			Assert.That(cap, Does.Contain("VotesAdmit(queue, info, SustainedActive || prodCapShortSweep ? RecoverySpendPolicyCA.Admission.EssentialBuilding : RecoverySpendPolicyCA.Admission.General)"));
 
 			// The classes are the old ladder's: the sustained rung an essential building, the plain cycle General; the extra defence General (a non-essential roll pick).
 			var qm = Source(QmFile);
@@ -424,8 +424,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ThePlannerWalksTheTierOrderAndTheStageSourceAndSnapshotCarryTheTierInputs()
 		{
 			var plan = Source(PlanFile);
-			Assert.That(plan, Does.Contain("foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine))"));
-			Assert.That(plan, Does.Contain("if (!BaseBuildTiersCA.Open(stage, snapshot.TierLine, snapshot.Bank, snapshot.LowCashCut, snapshot.SustainedActive, snapshot.DefenceThreatSeen, BaseBuildTiersCA.CycleHolds(cycleOffered, snapshot.S8RejectedFallthrough)))\n\t\t\t\t\tcontinue;"));
+			Assert.That(plan, Does.Contain("foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine, snapshot.ProdCapShort))"));
+			Assert.That(plan, Does.Contain("if (!BaseBuildTiersCA.Open(stage, snapshot.TierLine, snapshot.Bank, snapshot.LowCashCut, snapshot.SustainedActive, snapshot.DefenceThreatSeen, BaseBuildTiersCA.CycleHolds(cycleOffered, snapshot.S8RejectedFallthrough), snapshot.ProdCapShort))\n\t\t\t\t\tcontinue;"));
 			Assert.That(plan, Does.Contain("cycleOffered |= stage == BaseBuildStage.S8ProductionCycle && candidate.Name != null;"));
 			Assert.That(plan, Does.Contain("public bool LowCashCut;"));
 

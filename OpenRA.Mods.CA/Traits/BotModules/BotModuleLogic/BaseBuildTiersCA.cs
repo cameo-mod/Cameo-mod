@@ -35,9 +35,28 @@ namespace OpenRA.Mods.CA.Traits
 			BaseBuildStage.S10Fractions,
 		];
 
-		/// <summary>The stages in walk order: the normal order, or the SUSTAINED order while sustained cash production is active (it needs a tier line).</summary>
-		public static IReadOnlyList<BaseBuildStage> Order(bool sustainedActive, int tierLine) =>
-			sustainedActive && tierLine > 0 ? SustainedOrder : BaseBuildPlanCA.Stages;
+		// PROD-CAP-01 order (row prod_cap_01): S8 sits directly behind the opening, ahead of the one-off buildings, passive income and further refineries.
+		// Power (S1), the expansion refinery and planner wants (S2) and the opening (S3) keep their place.
+		static readonly BaseBuildStage[] ProdCapOrder =
+		[
+			BaseBuildStage.S1Power,
+			BaseBuildStage.S2ExpansionRefinery,
+			BaseBuildStage.S3Opening,
+			BaseBuildStage.S8ProductionCycle,
+			BaseBuildStage.S4AntiRush,
+			BaseBuildStage.S5CoreOnce,
+			BaseBuildStage.S6PassiveIncome,
+			BaseBuildStage.S7RefineryPerField,
+			BaseBuildStage.S9ExtraDefence,
+			BaseBuildStage.S10Fractions,
+		];
+
+		/// <summary>
+		/// The stages in walk order: the normal order, or the SUSTAINED order while sustained cash production is active (it needs a tier line).
+		/// PROD-CAP-01: while production capacity is short (<paramref name="prodCapShort"/>) the PROD-CAP order wins over both.
+		/// </summary>
+		public static IReadOnlyList<BaseBuildStage> Order(bool sustainedActive, int tierLine, bool prodCapShort = false) =>
+			prodCapShort ? ProdCapOrder : sustainedActive && tierLine > 0 ? SustainedOrder : BaseBuildPlanCA.Stages;
 
 		/// <summary>
 		/// S8-STARVE-01 (row bb_s8_rejected_fallthrough): whether an S8 offer holds S9 and S10 back. Off = any enumerated offer does (the old rule). On = never, a bare
@@ -52,14 +71,15 @@ namespace OpenRA.Mods.CA.Traits
 		/// building resume). Enumerated, not admitted, on purpose: a cycle type that then fails A (reserve, power, delay) or is held by an admission vote still holds S9 and S10 back for that sweep, so
 		/// SUSTAINED cash is saved for the production building instead of leaking into extras.
 		/// </summary>
-		public static bool Open(BaseBuildStage stage, int tierLine, int bank, bool lowCashCut, bool sustainedActive, bool threatSeen, bool cycleOffered)
+		/// <remarks>PROD-CAP-01: <paramref name="prodCapShort"/> opens S8 without the tier line (the bank is above what the unit queues can spend). It changes no other stage.</remarks>
+		public static bool Open(BaseBuildStage stage, int tierLine, int bank, bool lowCashCut, bool sustainedActive, bool threatSeen, bool cycleOffered, bool prodCapShort = false)
 		{
 			var below = tierLine > 0 && bank < tierLine;
 			var suppressed = sustainedActive && tierLine > 0 && cycleOffered;
 			switch (stage)
 			{
 				case BaseBuildStage.S8ProductionCycle:
-					return tierLine > 0 && !below;
+					return prodCapShort || (tierLine > 0 && !below);
 				case BaseBuildStage.S9ExtraDefence:
 					return (!lowCashCut || !below || threatSeen) && !suppressed;
 				case BaseBuildStage.S10Fractions:

@@ -145,11 +145,11 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var holds = BaseBuildTiersCA.CycleHolds(cycleOffered, s.S8RejectedFallthrough);
-			if (BaseBuildTiersCA.Open(stage, s.TierLine, s.Bank, s.LowCashCut, s.SustainedActive, s.DefenceThreatSeen, holds))
+			if (BaseBuildTiersCA.Open(stage, s.TierLine, s.Bank, s.LowCashCut, s.SustainedActive, s.DefenceThreatSeen, holds, s.ProdCapShort))
 				return;
 
 			// Closed only because the S8 offer holds it = the cycle hold; closed even without the hold = the cash tiers.
-			var reason = holds && BaseBuildTiersCA.Open(stage, s.TierLine, s.Bank, s.LowCashCut, s.SustainedActive, s.DefenceThreatSeen, false)
+			var reason = holds && BaseBuildTiersCA.Open(stage, s.TierLine, s.Bank, s.LowCashCut, s.SustainedActive, s.DefenceThreatSeen, false, s.ProdCapShort)
 				? BuildingReason.CycleHold : BuildingReason.TierCut;
 			refusals.Add(new BuildingRefusal(null, stage, reason, RuleOf(stage, s, null)));
 		}

@@ -24,7 +24,7 @@ namespace OpenRA.Mods.CA.Traits
 		// The candidate set is OverflowProductionCandidates (types under their limit, not banned for no space) plus the naval yard when the base has water.
 		IEnumerable<string> PipelineProductionCycleStage(List<ActorInfo> buildable)
 		{
-			if (!(CycleOn || SustainedActive) || playerBuildings == null)
+			if (!(CycleOn || SustainedActive || prodCapShortSweep) || playerBuildings == null)
 				yield break;
 
 			var candidates = OverflowProductionCandidates(buildable, null, false);
@@ -47,7 +47,7 @@ namespace OpenRA.Mods.CA.Traits
 		// sustained trigger as an essential building (QM sustained rung), the plain cycle as General. A held type costs no feasibility test; the reserve itself is A6.
 		bool PipelineCycleAdmits(ProductionQueue queue, string name) =>
 			world.Map.Rules.Actors.TryGetValue(name, out var info)
-			&& VotesAdmit(queue, info, SustainedActive ? RecoverySpendPolicyCA.Admission.EssentialBuilding : RecoverySpendPolicyCA.Admission.General);
+			&& VotesAdmit(queue, info, SustainedActive || prodCapShortSweep ? RecoverySpendPolicyCA.Admission.EssentialBuilding : RecoverySpendPolicyCA.Admission.General);
 
 		// The naval yard of ChooseCycledProduction (keep in step with it): only with enough water inside the base perimeter, under its building limit and the production-type cap.
 		ActorInfo PipelineNavalCycleCandidate(List<ActorInfo> buildable)

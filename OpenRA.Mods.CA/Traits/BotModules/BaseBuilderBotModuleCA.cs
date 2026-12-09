@@ -614,6 +614,17 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("QUEUE-BUSY-02: PRIOR of the learned need weight of every other building in the rescue ranking, per mille (knob queue_busy.need_other, bounds 0-3000).")]
 		public readonly int QueueBusyNeedOther = 1000;
 
+		[Desc("PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve is more than the busy unit queues can spend in ProdCapHorizonTicks, " +
+			"the production cycle (one more production building, fewest copies first, under ProductionTypeLimit) is walked right behind the opening and needs no tier line. " +
+			"Off = the cycle keeps its place behind the one-off buildings and refineries.")]
+		public readonly bool ProdCap = false;
+
+		[Desc("PROD-CAP-01: PRIOR of the learned spend horizon in ticks (knob prod_cap.horizon_ticks, bounds 250-1500).")]
+		public readonly int ProdCapHorizonTicks = 750;
+
+		[Desc("PROD-CAP-01: PRIOR of the learned surplus factor, per mille of one horizon of unit spending the free bank must exceed (knob prod_cap.surplus_permille, bounds 500-3000).")]
+		public readonly int ProdCapSurplusPermille = 1000;
+
 		[Desc("BASE-12: the expansion-refinery safety test iterates every wanting claim (the first safe one wins) and also gates the fraction roll's refinery. Needs ExpansionRefinerySafety.",
 			"Gated by SwitchCondition; row pb_refinery_safety_all_claims.")]
 		public readonly bool RefinerySafetyAllClaims = false;
@@ -1328,6 +1339,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
+		public bool ProdCapArmed => Info.ProdCap && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
 		public bool RefineryEconomyGateArmed => Info.RefineryEconomyGate && switchesActive;
 

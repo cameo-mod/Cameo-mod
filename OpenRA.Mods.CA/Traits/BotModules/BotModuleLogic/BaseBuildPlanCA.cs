@@ -158,6 +158,9 @@ namespace OpenRA.Mods.CA.Traits
 		// (building) queue are held back for at most S8HoldMaxTicks. S9 (defence), units and upgrades are never held. S8HoldName/S8HoldStart carry the running hold of the
 		// previous sweeps (start -1 = none); S8CashBlocked is written by the planner (the blocked type). False/0 = no hold, as before.
 		public bool S8CashHold;
+
+		// PROD-CAP-01 (row prod_cap_01): the bank above the reserve exceeds what the busy unit queues spend in the learned horizon (ProdCapCA.Short). False = off, as before.
+		public bool ProdCapShort;
 		public int S8HoldMaxTicks;
 		public int S8HoldMinBankPercent;
 		public string S8HoldName;
@@ -228,7 +231,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// c6: the cash tiers. Below the tier line the walk stops after S7 (S9 only with a threat seen), S8 needs the bank at the line, and SUSTAINED cash moves
 			// S8 above S7 and holds S9 and S10 back while the cycle still offers a type (BaseBuildTiersCA).
-			foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine))
+			foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine, snapshot.ProdCapShort))
 			{
 				if (refusals != null)
 					BuildingPickArbiter.NoteClosed(refusals, stage, snapshot, cycleOffered);
@@ -239,7 +242,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (stage == BaseBuildStage.S10Fractions && S8CashHoldActive(snapshot))
 					continue;
 
-				if (!BaseBuildTiersCA.Open(stage, snapshot.TierLine, snapshot.Bank, snapshot.LowCashCut, snapshot.SustainedActive, snapshot.DefenceThreatSeen, BaseBuildTiersCA.CycleHolds(cycleOffered, snapshot.S8RejectedFallthrough)))
+				if (!BaseBuildTiersCA.Open(stage, snapshot.TierLine, snapshot.Bank, snapshot.LowCashCut, snapshot.SustainedActive, snapshot.DefenceThreatSeen, BaseBuildTiersCA.CycleHolds(cycleOffered, snapshot.S8RejectedFallthrough), snapshot.ProdCapShort))
 					continue;
 
 				foreach (var candidate in StageCandidates(stage, snapshot, rng))

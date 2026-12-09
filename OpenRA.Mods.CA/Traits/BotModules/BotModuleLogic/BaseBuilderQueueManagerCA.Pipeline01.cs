@@ -157,6 +157,9 @@ namespace OpenRA.Mods.CA.Traits
 				S8HoldStart = s8HoldStart,
 			};
 
+			// PROD-CAP-01 (row prod_cap_01): production capacity short = the cycle is walked right behind the opening and is open without the tier line.
+			s.ProdCapShort = ProdCapShort(s);
+
 			// CASH-LIVENESS-01 (cl_cap_spend): at the unit cap with spare cash the reserve that keeps cash for units is 0.
 			if (baseBuilder.UnitCapSpare())
 				s.ProductionCashReserve = 0;

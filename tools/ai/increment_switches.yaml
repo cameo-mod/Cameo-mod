@@ -29,6 +29,7 @@ effect_classes:
   crawl_field_lookahead: restraint
   lease_lifecycle: neutral             # UBA-CORE-02: lease ends on capture or death, survives a transport or garrison, and is saved and restored; no new order is issued
   squad_lease_membership: neutral      # UBA-SQUAD-01 S3: squad membership drives the unit lease (one owner per army unit); no new order is issued
+  prod_cap_01: capability              # PROD-CAP-01: one more production building while the free bank exceeds what the unit queues can spend; the stage only moves forward, nothing is held
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
   ts_tank_sneak: capability            # TANK-SNEAK-01: one early tank group to the enemy backline; needs pd_director
   tp_alloc_subset: capability          # TP-2 S1c: the chosen target's kill set is refined to the least overkill; frees shooters for other targets, holds nothing back
@@ -473,3 +474,6 @@ groups:
   crawl_window:                      # CRAWL-LEARN-01 L2b. Needs crawl_route and crawl_goal_commit. Off = the order of the crawl fields is the lookahead's hop-count order (the next field is not chosen as part of a three-field route).
     ExpansionPlannerBotModule:
       CrawlWindow: true
+  prod_cap_01:                       # PROD-CAP-01 (FIX_PLAN_20261209B F2). Off = the production cycle stays behind S5-S7 and needs the tier line or sustained cash.
+    BaseBuilderBotModuleCA:
+      ProdCap: true
