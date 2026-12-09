@@ -68,6 +68,22 @@ class NoSignalTest(unittest.TestCase):
         self.assertEqual(fit.stored_values(after), fit.stored_values(before), "no estimate moves")
         self.assertIn("CLOSED_NO_SIGNAL seq=2 steps=0 moved=0 missing=1 games=2", self.w.log())
 
+    def test_a_game_without_evidence_does_not_write_the_superseded_key_seed(self):
+        # S11 (master 3079aadda) seeds a renamed knob from its old key "written only with a step". A no-signal close is not a step.
+        (new, olds), = fit.SEED_FROM.items()
+        self.assertEqual(self.w.run([record("g1", 1, 0.5, knob=olds[0])])[0], 0)
+        before = self.w.table()
+        self.assertNotIn(new, before.personalities["any"], "game 1 seeds nothing: the old key did not exist before its own step")
+        code, out = self.w.run([record("g2", 2, None)])
+        self.assertEqual(code, 0, out)
+        after = self.w.table()
+        self.assertEqual(after.games, {"g1": 1, "g2": 2})
+        self.assertEqual(fit.stored_values(after), fit.stored_values(before), "no estimate moves and none is added")
+        self.assertNotIn(new, after.personalities["any"])
+        self.assertIn("CLOSED_NO_SIGNAL seq=2 steps=0 moved=0 missing=1 games=2", self.w.log())
+        self.assertEqual(self.w.run([record("g3", 3, 0.5)])[0], 0)
+        self.assertIn(new, self.w.table().personalities["any"], "the next game with a step writes the seed")
+
     def test_a_first_game_without_evidence_makes_a_valid_snapshot_with_no_estimates(self):
         code, out = self.w.run([record("g1", 7, None)])
         self.assertEqual(code, 0, out)
