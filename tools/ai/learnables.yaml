@@ -916,3 +916,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.commit_margin_pct:
+        rank: 63
+        name: Margin in percent of the committed crawl goal's score that another crawlable field must beat it by before the goal is switched (CRAWL-LEARN-01 L1, ablation row crawl_goal_commit)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlGoal.cs:ExpansionPlannerBotModule; CrawlGoal.cs:CrawlGoal
+        knob: CrawlCommitMarginPct
+        bounds: min=10,max=300,safety_floor=10,unit=percent
+        prior: 50
+        feature_schema: S.crawl_goal_switches,S.crawl_links_placed,S.field_value_rank_of_refused_target,E.seen_defence,E.outcome,personality
+        credit_metric: claimed_field_value_per_minute_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

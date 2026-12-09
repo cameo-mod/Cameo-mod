@@ -260,6 +260,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Read through the learned-knob seam (global x own faction x enemy faction x observed style); without a provider the prior stands. Only read with CrawlPlacementAnchors on.")]
 		public readonly int CrawlStartHops = 2;
 
+		[Desc("CRAWL-LEARN-01 L1 COMMIT (ablation row crawl_goal_commit; PLAN_03): the crawl goal is ONE committed field, separate from the link. It is committed at the pick (not when a link is wanted), kept until it is reached, unreachable (parked, taken by an MCV or ally claim, beyond the crawl cap) or lost, or until another crawlable field beats it by the learned margin (CrawlCommitMarginPct),",
+			"and it is admitted by the crawl cap and the park/reservation checks, not by the start hop window. A stall the bot caused itself (no link wanted at the last plan) never expires the goal. Needs crawl_target_sticky and crawl_field_lookahead. Off = the goal follows the lookahead head and the hop window decides the start (the pre-row behaviour).")]
+		public readonly bool CrawlGoalCommit = false;
+
+		[Desc("CRAWL-LEARN-01 L1: the prior of the learned knob crawl.commit_margin_pct (bounds 10..300), the percentage of the committed goal's score a challenger field must exceed it by before the goal is switched. Read through the learned-knob seam; without a provider the prior stands. Only read with CrawlGoalCommit on.")]
+		public readonly int CrawlCommitMarginPct = 50;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -1304,6 +1311,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (at < 0 || (CrawlFieldLookaheadOn && scores[at].Hops <= 0))
 				return;
 
+			// crawl_goal_commit: no link wanted at the last plan = a stall of our own (a refusal, a hold); the clock restarts and the goal is never parked by it.
+			if (CrawlStallClockHeld())
+				return;
+
 			var tick = world.WorldTick;
 			var dist = CrawlDistanceTo(scores[at].Center);
 			if (CrawlProgressed(dist, crawlProgressDist))
@@ -1473,7 +1484,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 						// Timeout is neither service nor a placement failure. Leave queued work alone.
 					crawlRefineryParkedUntil[reached] = tick + Math.Max(1, Info.CrawlNoAdvanceParkTicks);
-					crawlCommitIndex = -1;
+
+					// crawl_goal_commit: only the reached field's commit ends here; a farther committed goal stands (it is judged below).
+					if (!CrawlGoalCommitOn || crawlCommitIndex == reached)
+						crawlCommitIndex = -1;
+
 					crawlRefineryWait.Observe(-1, tick, 0);
 					itinerary = CrawlFieldLookahead.Replan(crawlCandidates.Where(f => f.Index != reached).ToArray(),
 						crawlItinerary, Info.ReachCells, Info.LinkStepCells);
@@ -1486,6 +1501,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				crawlItinerary = itinerary.Select(f => f.Index).ToArray();
+
+				// crawl_goal_commit: the committed goal stands until reached, unreachable, lost or beaten by the learned margin; the lookahead head is only its challenger.
+				if (CrawlGoalCommitOn)
+				{
+					var committedGoal = KeepCommittedGoal(scores, itinerary, yards, teamClaimCenters);
+					if (committedGoal.HasValue)
+						return committedGoal;
+				}
+
 				if (itinerary.Length > 0)
 				{
 					if (crawlCommitIndex != itinerary[0].Index)
@@ -2595,7 +2619,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var currentCrawlIntent = LawActive && Info.DriveBaseCrawl && item == wantedLinkBuilding;
 			var targetEligible = currentCrawlIntent && CrawlFieldLookaheadOn
-				&& Target is FieldScore current && CrawlLookaheadEligible(current);
+				&& Target is FieldScore current && (CrawlLookaheadEligible(current) || CrawlGoalAdmits(current));
 			if (!CrawlClaimAdmissionPolicy.Allows(currentCrawlIntent, CrawlFieldLookaheadOn,
 					Target is FieldScore, targetEligible))
 				return false;
@@ -2819,7 +2843,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return null;
 
 			if (CrawlFieldLookaheadOn && !CrawlLookaheadEligible(crawl))
-				return null;
+			{
+				// crawl_goal_commit: a committed goal inside the crawl cap is the active crawl even outside the start hop window, so the MCV planner leaves it alone.
+				if (!CrawlGoalAdmits(crawl))
+					return null;
+			}
 
 			if (CrawlAdvanceOnlyOn && !(CrawlTargetStickyOn && crawlCommitIndex == crawl.Index)
 				&& CrawlBeyondCap(crawl.Center, CrawlAnchorCells(), CrawlMaxDistanceCells()))
@@ -4567,6 +4595,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var previous = Target?.Index;
 			crawlOwnCells = buildingCells;
 			Target = ChooseTarget(scores);
+			CommitCrawlGoalAtPick();
 #if CAMEO_DEV_LOGGING
 			var flight = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight;
 			if (flight?.FlightEnabled == true)
@@ -5389,11 +5418,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// It is not permission to spend on crawl links outside our crawl domain.
 			if (CrawlFieldLookaheadOn && Target is FieldScore proposed && !CrawlLookaheadEligible(proposed))
 			{
+				// crawl_goal_commit: the goal is split from the link; a goal inside the crawl cap passes even outside the start hop window (the refusal below is for every other target).
+				if (!CrawlGoalAdmits(proposed))
+				{
 #if CAMEO_DEV_LOGGING
-				LogCrawlStartRefusal(proposed, buildingCells);
+					LogCrawlStartRefusal(proposed, buildingCells);
 #endif
-				frontSafety.ResetCorridor();
-				return;
+					if (CrawlDecisionLogOn)
+						RecordCrawlRefusal(CrawlStartRefusalReason(proposed), proposed);
+
+					frontSafety.ResetCorridor();
+					return;
+				}
 			}
 
 			var crawlRefineryBlocks = CrawlRefineryBlockCount(claimableAnchorsInReach,
@@ -5402,6 +5438,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!LinkBuildingWanted(Info.DriveBaseCrawl, Target?.Hops, crawlRefineryBlocks, link.Info != null))
 			{
 				LinkWantOffLog(Target?.Hops, crawlRefineryBlocks, link.Info?.Name);
+				if (CrawlDecisionLogOn)
+					RecordCrawlRefusal(LinkWantOffReason(Info.DriveBaseCrawl, Target?.Hops, crawlRefineryBlocks, link.Info != null), Target);
 
 				// TF-1: the ledger survives a want that blinks off — only a different target field
 				// opens a fresh episode, so an off/on flap can never re-open the allowance.
@@ -5416,6 +5454,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				&& CrawlBeyondCap(Target.Value.Center, CrawlAnchorCells(), CrawlMaxDistanceCells()))
 			{
 				frontSafety.ResetCorridor();
+				RecordCrawlRefusal("beyond_crawl_cap", Target);
 				if (lastCrawlRefusal != "beyond crawl cap")
 				{
 					lastCrawlRefusal = "beyond crawl cap";
@@ -5459,6 +5498,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (CrawlPauseExpired(crawlPauseSince, pauseTick, CrawlMaxPauseTicks()))
 				{
 					crawlParkedUntil[Target.Value.Index] = pauseTick + Info.CrawlPauseParkTicks;
+					RecordCrawlRefusal("pause_bound_parked", Target);
 					crawlCommitIndex = -1;
 					crawlPauseSince = -1;
 					wantedLinkBuilding = null;
@@ -5479,6 +5519,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					wantedLinkBuilding = link.Info.Name;
 					wantWasMandatory = crawlWantBypassedRefineryGate && mandatoryPower;
 				}
+				else if (CrawlDecisionLogOn)
+					RecordCrawlRefusal(safetyRefusal ?? "optional_link_refused", Target);
+
 				return;
 			}
 
@@ -5500,6 +5543,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					: distanceSq < 0 ? "no frontier evidence"
 					: crawlAllowance.AwaitingProgress > 0 ? "awaiting frontier progress"
 					: "allowance spent";
+				RecordCrawlRefusal(reason ?? "safety_refused", Target);
 				if (lastCrawlRefusal != reason)
 				{
 					lastCrawlRefusal = reason;

@@ -1,0 +1,179 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License,
+ * either version 3 of the License, or (at your option) any later version.
+ * For more information, see COPYING.
+ */
+#endregion
+
+using System.Collections.Generic;
+using OpenRA.Mods.CA.Traits;
+
+namespace OpenRA.Mods.Cameo.Traits.BotModules
+{
+	// CRAWL-LEARN-01 L1 COMMIT (plan CRAWL_LEARN_01_PLAN_03, triage #4; ablation row crawl_goal_commit). The crawl GOAL (the field the chain aims at) is separate from the LINK it builds next:
+	// the goal is committed at the pick, kept until it is reached, unreachable or lost, or until another crawlable field beats it by the learned margin, and it is admitted by the crawl cap and the
+	// park/reservation checks alone, not by the start hop window (that window stays the rule for which fields enter the lookahead). A stall the bot caused itself (no link wanted, so nothing could be
+	// placed) never expires the goal. Every refusal of the crawl want writes its reason to the decision log (observation only, whatever the row says).
+	public partial class ExpansionPlannerBotModule
+	{
+		AblationLatch ablateCrawlGoalCommit;
+		bool CrawlGoalCommitOn => Info.CrawlGoalCommit && CrawlTargetStickyOn && CrawlFieldLookaheadOn && !ablateCrawlGoalCommit.Off(player, AblationIds.CrawlGoalCommit);
+
+		const int CrawlCommitMarginRefreshTicks = 250;
+		int crawlCommitMarginTick = int.MinValue;
+		int crawlCommitMargin;
+
+		// The learned margin (knob crawl.commit_margin_pct, bounds 10..300, prior Info.CrawlCommitMarginPct): refreshed at most every 250 ticks, read through the learned-knob seam of the refinery knobs.
+		int CrawlCommitMarginLearned
+		{
+			get
+			{
+				var tick = world.WorldTick;
+				if (crawlCommitMarginTick == int.MinValue || tick - crawlCommitMarginTick >= CrawlCommitMarginRefreshTicks || tick < crawlCommitMarginTick)
+				{
+					crawlCommitMarginTick = tick;
+					crawlCommitMargin = RefineryLearn.Resolve(RefineryKnobs, CrawlGoal.MarginKnob, CrawlGoal.ClampMarginPct(Info.CrawlCommitMarginPct),
+						CrawlGoal.MinMarginPct, CrawlGoal.MaxMarginPct);
+				}
+
+				return crawlCommitMargin;
+			}
+		}
+
+		// The three parks of a crawl field (refinery wait, crawl park, claim park): the same terms CrawlLookaheadEligible always had.
+		bool CrawlFieldParkedNow(int index) =>
+			CrawlRefineryWaitParked(index)
+			|| (crawlParkedUntil.TryGetValue(index, out var crawlUntil) && world.WorldTick < crawlUntil)
+			|| (parkedUntil.TryGetValue(index, out var fieldUntil) && world.WorldTick < fieldUntil);
+
+		// A goal may be crawled toward when it is not parked, not taken by an MCV or an ally claim, and (while it still needs links) inside the crawl cap of a yard. The start hop window is NOT a term.
+		bool CrawlGoalEligible(FieldScore field, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters) =>
+			!CrawlFieldParkedNow(field.Index)
+			&& !CrawlDestinationReserved(field.Center, teamClaimCenters)
+			&& (field.Hops <= 0 || !CrawlBeyondCap(field.Center, yards ?? CrawlAnchorCells(), CrawlMaxDistanceCells()));
+
+		bool CrawlGoalAdmits(FieldScore field) => CrawlGoalCommitOn && CrawlGoalEligible(field, null, null);
+
+		/// <summary>The crawl target may be crawled toward: in the lookahead window (the pre-row rule) or, with crawl_goal_commit on, a goal inside the crawl cap.</summary>
+		bool CrawlTargetAdmitted(FieldScore field) => CrawlLookaheadEligible(field) || CrawlGoalAdmits(field);
+
+		/// <summary>
+		/// The committed goal of this plan: <see cref="CrawlGoal.Judge"/> over the committed field and the lookahead head as its challenger. Keep = the goal is returned and stands as the target; any other verdict
+		/// releases the commit (and is logged), and the normal itinerary pick follows. Row on only.
+		/// </summary>
+		FieldScore? KeepCommittedGoal(List<FieldScore> scores, FieldScore[] itinerary, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters)
+		{
+			var goalIndex = crawlCommitIndex;
+			if (goalIndex < 0)
+				return null;
+
+			var at = scores.FindIndex(s => s.Index == goalIndex);
+			var present = at >= 0;
+			var goal = present ? scores[at] : default;
+			var challenger = double.NaN;
+			var challengerIndex = -1;
+			if (present && itinerary.Length > 0 && itinerary[0].Index != goalIndex && itinerary[0].Hops > 0)
+			{
+				challenger = itinerary[0].Score;
+				challengerIndex = itinerary[0].Index;
+			}
+
+			var margin = CrawlCommitMarginLearned;
+			var verdict = CrawlGoal.Judge(present, present ? goal.Hops : 0, present && CrawlGoalEligible(goal, yards, teamClaimCenters),
+				present ? goal.Score : 0, challenger, margin);
+			if (verdict == CrawlGoalVerdict.Keep)
+				return goal;
+
+			RecordCrawlGoal("crawl_goal_release", CrawlGoal.ReasonOf(verdict), goalIndex, present ? goal.Hops : -1, challengerIndex, margin);
+			crawlCommitIndex = -1;
+			return null;
+		}
+
+		// The goal is committed at the pick (not when a link is wanted), so a refused or held want does not let the aim drift. Row on only; a field in reach needs no crawl and is never a goal.
+		void CommitCrawlGoalAtPick()
+		{
+			if (!CrawlGoalCommitOn || Target is not FieldScore pick || pick.Hops <= 0 || crawlCommitIndex == pick.Index || !CrawlTargetAdmitted(pick))
+				return;
+
+			CommitCrawl(pick);
+			RecordCrawlGoal("crawl_goal_commit", "picked", pick.Index, pick.Hops, -1, CrawlCommitMarginLearned);
+		}
+
+		// The stall clock of ExpireStalledCrawl, row on: with no link wanted at the last plan the stall is the bot's own, so the clock restarts instead of running. True = the caller returns.
+		bool CrawlStallClockHeld()
+		{
+			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null))
+				return false;
+
+			crawlProgressTick = world.WorldTick;
+			return true;
+		}
+
+		string crawlRefusalKey;
+		int crawlRefusalField = -1;
+		int crawlRefusalTick = int.MinValue;
+		const int CrawlRefusalRepeatTicks = 600;
+
+		bool CrawlDecisionLogOn => decisionHub?.Decisions.Enabled == true;
+
+		// Why the start gate refused the target (the first failing term of CrawlLookaheadEligible, then the goal admission). Only called with the decision log on.
+		string CrawlStartRefusalReason(FieldScore field)
+		{
+			if (CrawlRefineryWaitParked(field.Index))
+				return "refinery_wait_parked";
+
+			if (crawlParkedUntil.TryGetValue(field.Index, out var crawlUntil) && world.WorldTick < crawlUntil)
+				return "crawl_parked";
+
+			if (parkedUntil.TryGetValue(field.Index, out var fieldUntil) && world.WorldTick < fieldUntil)
+				return "field_parked";
+
+			if (CrawlDestinationReserved(field.Center))
+				return "reserved_by_mcv_or_ally";
+
+			return CrawlBeyondCap(field.Center, CrawlAnchorCells(), CrawlMaxDistanceCells()) ? "beyond_crawl_cap" : "outside_start_window";
+		}
+
+		// The refusal record: one row per change of reason or field, the same pair again after 600 ticks. Observation only; the decision log must be enabled.
+		void RecordCrawlRefusal(string reason, FieldScore? target)
+		{
+			if (!CrawlDecisionLogOn)
+				return;
+
+			var tick = world.WorldTick;
+			var field = target?.Index ?? -1;
+			var key = CrawlGoal.RefusalKey(reason);
+			if (!CrawlGoal.ShouldLogRefusal(key, field, crawlRefusalKey, crawlRefusalField, crawlRefusalTick, tick, CrawlRefusalRepeatTicks))
+				return;
+
+			crawlRefusalKey = key;
+			crawlRefusalField = field;
+			crawlRefusalTick = tick;
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "crawl_refused")
+				.Str("reason", reason)
+				.Int("field", field)
+				.Int("hops", target?.Hops ?? -1)
+				.Int("commit", crawlCommitIndex));
+		}
+
+		void RecordCrawlGoal(string decision, string reason, int field, int hops, int challenger, int marginPct)
+		{
+			if (!CrawlDecisionLogOn)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", decision)
+				.Str("reason", reason)
+				.Int("field", field)
+				.Int("hops", hops)
+				.Int("challenger", challenger)
+				.Int("margin_pct", marginPct));
+		}
+	}
+}
