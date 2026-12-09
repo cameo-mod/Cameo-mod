@@ -116,6 +116,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("OBSERVATION-GAP P0: the prior of the learned knob scout.region_cooloff_ticks (bounds 750..9000), read through the learned-knob seam; without a provider the prior stands.")]
 		public readonly int RegionCooloffTicks = 3000;
 
+		[Desc("OBSERVATION-GAP P0 D2(e) (ablation row scout_look_unit; DELTA_01 C3, DELTA_02 K2, DELTA_03 N1 option (b)): while a scout-interest provider publishes a",
+			"cell the bot does not see and no scout is held, ONE cheap idle combat unit from the squad manager's idle pool is borrowed for a single look under a Scout",
+			"lease (its own heartbeat). The claim takes only the lease; the squad manager's pool sweep owns the unit's return and every release is EndHeld. Off = no look-unit.")]
+		public readonly bool LookUnitEnabled = false;
+
 		[Desc("PL-2 (§12.14): extra scout cap added while the guerrilla lead trails, scaled by the",
 			"deficit — behind on map control means leaning on scouts, the lead's driver. Inert unless",
 			"UsePersonalityLeads is armed and the running personality is guerrilla.")]
@@ -219,6 +224,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (!leases.TryClaim(scout.Actor, LeaseOwner, BotLeasePurpose.Scout, ScoutLeaseTicks))
 						ReturnScoutToIdlePool(scout, scouts, scoutTargets, idlePool);
 
+			// OBSERVATION-GAP P0 D2(e) (row scout_look_unit; DELTA_02 K2): the look-unit's own heartbeat, or its EndHeld release.
+			MaintainLookUnit(leases, world.WorldTick);
+
 			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
 			if (regions == null)
 				return;
@@ -233,6 +241,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var taken = new HashSet<int>(scoutTargets.Values.Select(t => t.Region));
 			ClaimScouts(bot);
+			UpdateLookUnit(bot, leases, tick);
 
 			var frontierOn = ScoutFrontierOn;
 			if (frontierOn)

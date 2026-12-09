@@ -142,6 +142,7 @@ effect_classes:
   EB_learn_all: restraint
   ED_siege_memory: restraint
   scout_region_cooloff: neutral  # OBSERVATION-GAP P0 (DELTA_02 K3, DELTA_03 N2/N3): a served scout target is left at once and a region left unserved is skipped for the learned cool-off (soonest-ending when all cool); changes which region a scout looks at, holds nothing back
+  scout_look_unit: capability  # OBSERVATION-GAP P0 D2(e) (DELTA_03 N1 option (b)): with no scout held, one cheap idle combat unit takes a single look at a published unseen interest cell under a Scout lease; the squad manager re-adopts it after the lease ends; nothing is held back
 
 groups:
   BV_m13_liveness:
@@ -559,3 +560,6 @@ groups:
   scout_region_cooloff:              # OBSERVATION-GAP P0 (DELTA_02 K3, DELTA_03 N2/N3). No dependency (reads the fog memory's FirstSeenTick/LastSeenTick). Off = the original pick: a scout keeps its region for RetargetTicks and the same stale region may be picked again at once.
     ScoutBotModule:
       RegionCooloffEnabled: true
+  scout_look_unit:                   # OBSERVATION-GAP P0 D2(e) (DELTA_01 C3, DELTA_02 K2, DELTA_03 N1 option (b)). Needs the lease registry (armed in ai.yaml; without one the look never starts) and a scout-interest provider (crawl_goal_scout or gc_scout_01; without a published cell it never starts). Off = no look-unit; an interest with no living scout has no executor.
+    ScoutBotModule:
+      LookUnitEnabled: true
