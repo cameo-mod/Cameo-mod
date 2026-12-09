@@ -45,13 +45,13 @@ namespace OpenRA.Mods.Cameo.Test
 		static IReadOnlySet<string> Types(params string[] t) => new HashSet<string>(t);
 
 		// Hard tier numbers: reach 6, link step 4, McvMinHops 3, crawl cap 50. ShortRange = min(50, 6 + 4 * 2) = 14.
-		const int Reach = 6;
+		const int ReachCells = 6;
 		const int Step = 4;
 		const int McvMinHops = 3;
 		const int Cap = 50;
 
 		static bool LegacyShort(CPos aim, IReadOnlyList<CPos> yards) =>
-			!ExpansionPlannerBotModule.CrawlBeyondCap(aim, yards, CrawlFieldLookahead.ShortRange(Cap, Reach, Step, McvMinHops));
+			!ExpansionPlannerBotModule.CrawlBeyondCap(aim, yards, CrawlFieldLookahead.ShortRange(Cap, ReachCells, Step, McvMinHops));
 
 		// ---- 1. Anchors: what counts as a placement anchor ----
 
@@ -135,7 +135,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var yards = new[] { new CPos(0, 0) };
 			var aim = new CPos(25, 0);
 			var lastLink = new CPos(17, 0);
-			var hopsFromFrontier = ExpansionPlannerBotModule.Hops((aim - lastLink).Length, Reach, Step);
+			var hopsFromFrontier = ExpansionPlannerBotModule.Hops((aim - lastLink).Length, ReachCells, Step);
 			Assert.That(hopsFromFrontier, Is.EqualTo(1));
 			Assert.That(LegacyShort(aim, yards), Is.False, "25 cells from the yard: outside the 14-cell yard window");
 
@@ -268,7 +268,7 @@ namespace OpenRA.Mods.Cameo.Test
 				var aim = new CPos(x, 0);
 				for (var guard = 0; guard < 40; guard++)
 				{
-					var hops = ExpansionPlannerBotModule.Hops(Math.Max(0, x - frontierX), Reach, Step);
+					var hops = ExpansionPlannerBotModule.Hops(Math.Max(0, x - frontierX), ReachCells, Step);
 					if (hops <= 0)
 						break;
 
