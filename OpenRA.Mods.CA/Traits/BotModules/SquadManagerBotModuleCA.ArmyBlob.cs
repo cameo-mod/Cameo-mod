@@ -239,9 +239,27 @@ namespace OpenRA.Mods.CA.Traits
 		internal bool TeamLeadBlobAllOn => TeamLeadOn && Info.TeamLeadBlobAll && !ablateTlBlobAll.Off(Player, AblationIds.TeamLeadBlobAll);
 
 		TeamLeadRaiderTable teamLeadRaiderTable;
+		IBotLearnedKnobs teamLeadRaiderKnobs;
+		bool teamLeadRaiderKnobsLooked;
 
-		/// <summary>F1c: the learnable raid/blob split of this seat (prior = the yaml); the learner overrides it under TeamLeadRaiderTable keys.</summary>
-		internal TeamLeadRaiderTable TeamLeadRaiderParameters => teamLeadRaiderTable ??= new TeamLeadRaiderTable(Info.TeamLeadRaiderBlobPercent, Info.TeamLeadRaiderIdleTicks);
+		/// <summary>
+		/// F1c: the raid/blob split of this seat. Fable FIX F3: both numbers are learned values (registry tl.raider_blob_pct rank 97, tl.raider_idle_ticks rank 98),
+		/// read once per game through IBotLearnedKnobs with the yaml as the prior and the registry bounds.
+		/// </summary>
+		internal TeamLeadRaiderTable TeamLeadRaiderParameters => teamLeadRaiderTable ??= new TeamLeadRaiderTable(
+			TeamLeadRaiderKnob(TeamLeadRaiderTable.BlobPercentKey, Info.TeamLeadRaiderBlobPercent, 0, 100),
+			TeamLeadRaiderKnob(TeamLeadRaiderTable.IdleKey, Info.TeamLeadRaiderIdleTicks, 0, TeamLeadRaiderTable.MaxIdleTicks));
+
+		int TeamLeadRaiderKnob(string key, int prior, int min, int max)
+		{
+			if (!teamLeadRaiderKnobsLooked)
+			{
+				teamLeadRaiderKnobsLooked = true;
+				teamLeadRaiderKnobs = Player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			}
+
+			return RefineryLearn.Resolve(teamLeadRaiderKnobs, key, prior, min, max);
+		}
 
 		/// <summary>
 		/// F1c: a guerrilla squad with no job of its own (not the breaker or a liveness squad, not hunting, not defending) that has sat idle with NO TARGET for the

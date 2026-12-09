@@ -34,11 +34,14 @@ namespace OpenRA.Mods.CA.Traits
 			squadUnits > 0 && (long)(joinedUnits + squadUnits) * 100 <= (long)Math.Max(0, raiderUnits) * Math.Clamp(blobPercent, 0, 100);
 	}
 
-	/// <summary>F1c: the learnable numbers of the raid/blob split of a seat (prior = the yaml); the learner overrides them by key.</summary>
+	/// <summary>
+	/// F1c: the learnable numbers of the raid/blob split of a seat. The module builds it from the learned values (IBotLearnedKnobs through RefineryLearn.Resolve,
+	/// registry keys below, tools/ai/learnables.yaml ranks 97-98; the yaml prior when no provider). DEV overrides by the same keys sit on top.
+	/// </summary>
 	public sealed class TeamLeadRaiderTable
 	{
-		public const string BlobPercentKey = "tl_blob_all.raider_pct";
-		public const string IdleKey = "tl_blob_all.raider_idle";
+		public const string BlobPercentKey = "tl.raider_blob_pct";
+		public const string IdleKey = "tl.raider_idle_ticks";
 		public const int MaxIdleTicks = 3000;
 
 		readonly int blobPercent;

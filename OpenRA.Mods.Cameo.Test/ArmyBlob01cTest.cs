@@ -109,7 +109,19 @@ namespace OpenRA.Mods.Cameo.Test
 				"\t\t\ts.TlNoJobSinceTick = TeamLeadRaider.NoJobSince(s.TlNoJobSinceTick, idleNoTarget, now);\n" +
 				"\t\t\treturn TeamLeadRaider.HasNoJob(s.TlNoJobSinceTick, now, TeamLeadRaiderParameters.IdleTicks);"), "idle with no target for the learned window; a marching or fighting raider has a job");
 			Assert.That(blob, Does.Contain("return TeamLeadRaider.ShareAllows(joined, s.Units.Count, total, TeamLeadRaiderParameters.BlobPct);"));
-			Assert.That(blob, Does.Contain("new TeamLeadRaiderTable(Info.TeamLeadRaiderBlobPercent, Info.TeamLeadRaiderIdleTicks)"));
+			// Fable FIX F3: both numbers are learned values through the knob seam, with the yaml prior and the registry bounds.
+			Assert.That(blob, Does.Contain("TeamLeadRaiderKnob(TeamLeadRaiderTable.BlobPercentKey, Info.TeamLeadRaiderBlobPercent, 0, 100),\n" +
+				"\t\t\tTeamLeadRaiderKnob(TeamLeadRaiderTable.IdleKey, Info.TeamLeadRaiderIdleTicks, 0, TeamLeadRaiderTable.MaxIdleTicks));"));
+			Assert.That(blob, Does.Contain("teamLeadRaiderKnobs = Player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();"));
+			Assert.That(blob, Does.Contain("return RefineryLearn.Resolve(teamLeadRaiderKnobs, key, prior, min, max);"));
+			Assert.That(TeamLeadRaiderTable.BlobPercentKey, Is.EqualTo("tl.raider_blob_pct"));
+			Assert.That(TeamLeadRaiderTable.IdleKey, Is.EqualTo("tl.raider_idle_ticks"));
+
+			var registry = Source("packaging/learnables.yaml");
+			Assert.That(registry, Does.Contain("\n    tl.raider_blob_pct:\n        rank: 97\n"));
+			Assert.That(registry, Does.Contain("\n        knob: TeamLeadRaiderBlobPercent\n        bounds: min=0,max=100,safety_floor=0,unit=percent\n        prior: 50\n"));
+			Assert.That(registry, Does.Contain("\n    tl.raider_idle_ticks:\n        rank: 98\n"));
+			Assert.That(registry, Does.Contain("\n        knob: TeamLeadRaiderIdleTicks\n        bounds: min=0,max=3000,safety_floor=0,unit=ticks\n        prior: 250\n"));
 			var info = Source(Bots + "SquadManagerBotModuleCAInfo.ArmyBlob.cs");
 			Assert.That(info, Does.Contain("public readonly int TeamLeadRaiderIdleTicks = 250;"));
 			Assert.That(info, Does.Contain("public readonly int TeamLeadRaiderBlobPercent = 50;"));

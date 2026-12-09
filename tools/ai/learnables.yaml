@@ -1261,3 +1261,33 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    tl.raider_blob_pct:
+        rank: 97
+        name: Share of the seat's guerrilla units that may gather with the team blob, percent; the rest keep raiding (ARMY-BLOB-01 F1c, ablation row tl_blob_all; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ArmyBlob.cs:SquadManagerBotModuleCA; BotModuleLogic/TeamLeadRaider.cs:TeamLeadRaider
+        knob: TeamLeadRaiderBlobPercent
+        bounds: min=0,max=100,safety_floor=0,unit=percent
+        prior: 50
+        feature_schema: S.army_value,S.raider_units,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    tl.raider_idle_ticks:
+        rank: 98
+        name: Ticks a guerrilla squad sits idle with no target before it has no job and may join the gathering team blob (ARMY-BLOB-01 F1c, ablation row tl_blob_all; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ArmyBlob.cs:SquadManagerBotModuleCA; BotModuleLogic/TeamLeadRaider.cs:TeamLeadRaider
+        knob: TeamLeadRaiderIdleTicks
+        bounds: min=0,max=3000,safety_floor=0,unit=ticks
+        prior: 250
+        feature_schema: S.raider_units,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
