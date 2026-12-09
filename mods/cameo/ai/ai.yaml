@@ -6450,14 +6450,14 @@ Player:
 		# BASE-FIX-02 (AUDIT_BASE_01): ready_watchdog_all (75 ticks), pb_nospace_ban (3000 ticks), pb_refinery_safety_all_claims; genericbot only.
 		ReadyWatchdogAll: true
 		NoSpaceBan: true
-		# LATCH-SCOPE-01 (playtest 12-09, triage #3): the saturation latch holds only the item that failed; row latch_scope_01.
-		LatchScope: true
 		RefinerySafetyAllClaims: true
 		# DEFENCE-READY-01 slice 1 (USER D1, DEFENCE_READY_DESIGN_03 d264ff48; row def_ready): a READY defence may wait for a forecast arrival, only on the READY watchdog's
 		# 75-tick clock and never with the watchdog off. Inert until the forecast provider (DR-1) exists; genericbot only.
 		DefenceReadyHold: true
 		# CONSOLIDATE-01 c1 (B07/X11): bb_recount_in_flight - in-flight buildings recounted every tick whatever the bank; genericbot only.
 		RecountInFlightAlways: true
+		# LATCH-SCOPE-01 (playtest 12-09, triage #3): the saturation latch holds only the item that failed; row latch_scope_01.
+		LatchScope: true
 		# CONSOLIDATE-01 c7 (yaml arm, V08): the base-build pipeline replaces the old pick ladder for the tier bots (rows bb_pipeline_01,
 		# bb_antirush_set, bb_passive_income, bb_extra_defence, cs_capture_unlock); genericbot only (SwitchCondition), @classic unchanged.
 		# S4 N comes from AntiRushBaseMin/Max above on the straight tier line.
