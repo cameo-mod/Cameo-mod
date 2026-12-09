@@ -56,12 +56,12 @@ namespace OpenRA.Mods.Cameo.Test
 		public void PriorityPassWiresTheAllCandidatesRowAndTheCaptureRows()
 		{
 			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
-			StringAssert.Contains("var attempts = PriorityAllOn ? 0 : Math.Min(capturers.Count, ordered.Count);", engineer,
+			Assert.That(engineer, Does.Contain("var attempts = PriorityAllOn ? 0 : Math.Min(capturers.Count, ordered.Count);"),
 				"the old attempt cap is skipped when the row is on");
-			StringAssert.Contains("next = PriorityAllCandidates(bot, leases, capturers, ordered, next);", engineer);
-			StringAssert.Contains("bool PriorityAllOn => Info.PriorityPassAllCandidates && !ablatePriorityAll.Off(player, AblationIds.EngPriorityAllCandidates);", engineer);
-			StringAssert.Contains("decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();", engineer);
-			StringAssert.Contains("RecordCapture(world.WorldTick, \"random\", sent ? \"assigned\" : \"refused\"", engineer);
+			Assert.That(engineer, Does.Contain("next = PriorityAllCandidates(bot, leases, capturers, ordered, next);"));
+			Assert.That(engineer, Does.Contain("bool PriorityAllOn => Info.PriorityPassAllCandidates && !ablatePriorityAll.Off(player, AblationIds.EngPriorityAllCandidates);"));
+			Assert.That(engineer, Does.Contain("decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();"));
+			Assert.That(engineer, Does.Contain("RecordCapture(world.WorldTick, \"random\", sent ? \"assigned\" : \"refused\""));
 		}
 	}
 }
