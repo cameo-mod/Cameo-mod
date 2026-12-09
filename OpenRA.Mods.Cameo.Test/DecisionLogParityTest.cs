@@ -120,7 +120,8 @@ namespace OpenRA.Mods.Cameo.Test
 			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TeamLead.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"] = 1,
-			["OpenRA.Mods.Cameo/Traits/ModularBot.cs"] = 1,
+			["OpenRA.Mods.Cameo/Traits/ModularBot.cs"] = 2, // P4 order_src, log-only
+			["OpenRA.Mods.Cameo/Traits/ModularBot.OrderSource.cs"] = 3, // P4 order_src, log-only
 		};
 
 		[Test]
