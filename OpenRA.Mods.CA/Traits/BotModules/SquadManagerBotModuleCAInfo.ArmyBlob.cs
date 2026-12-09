@@ -37,5 +37,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("ARMY-BLOB-01 F1b: the advance toward the target, in cells, that counts as progress.")]
 		public readonly int TeamLeadPushStepCells = 3;
+
+		[Desc("ARMY-BLOB-01 F1c (release switch; the DEV row is tl_blob_all). On: before the team order pushes, a quiet home guard sends every joinable unit above the guard floor " +
+			"(needs sq_guard_floor; without the floor the ordinary share stays), and an idle guerrilla/harass squad joins the gathering order at any time. Marching raiders and " +
+			"pressure plays keep their job. Off = the guard lends its share and raiders join only after the late start.")]
+		public readonly bool TeamLeadBlobAll = false;
 	}
 }

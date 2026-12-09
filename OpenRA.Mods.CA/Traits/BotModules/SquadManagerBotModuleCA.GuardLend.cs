@@ -61,6 +61,10 @@ namespace OpenRA.Mods.CA.Traits
 			// LATEPUSH-01 P1 (rows lp_age_min, lp_commit): notes the guard units above the floor for the team's eligible army and, with lp_commit on, replaces the fixed share by what the commit fraction needs. Unchanged with both rows off.
 			lend = LatePushLend(guard, lend);
 
+			// ARMY-BLOB-01 F1c (tl_blob_all): a quiet guard sends every joinable unit at the base; the guard floor below keeps the learned minimum home (never without the floor).
+			if (TeamLeadBlobAllOn && GuardFloorOn)
+				lend = armyGuardLend.Count;
+
 			// CONSOLIDATE-03 P7 (b) row sq_guard_floor: the guard keeps its learned minimum and only the units above it can be lent. Outside an all-in the row only narrows the ordinary share. During an open all-in the whole
 			// quiet guard may go (floor 0 unless the own core is under attack), so the row is asked before a zero is rejected: the ordinary share may miss the join minimum while the whole guard meets it.
 			if (GuardFloorOn)

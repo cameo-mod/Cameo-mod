@@ -1328,6 +1328,14 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 			}
 
+			// ARMY-BLOB-01 F1c (tl_blob_all): an IDLE raider squad joins the gathering team order at any time (before the late start too); a marching one keeps raiding until the recall above.
+			if (TeamLeadBlobAllOn && TeamLeadQuietRaider(s) && TeamLeadOpenOrder() is { Pushed: false } gathering)
+			{
+				DiagnosticSquadEvent(s, "team_join", reason: "blob_all seq=" + gathering.Seq);
+				s.FuzzyStateMachine.ChangeState(s, new TeamLeadGatherStateCA(gathering), false);
+				return true;
+			}
+
 			// Guerrilla and harass squads of every bot form one joint group with its own target, apart from the main blob.
 			if (s.IsValid && s.Type is SquadCAType.Guerrilla or SquadCAType.Harass && TeamLeadJointHarassOn)
 			{

@@ -18,5 +18,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// F1b. Ablated = the order rally may lie inside the own base and a pushed order is never closed for lack of progress (the pre-F1b order).
 		public const string TeamLeadPushProgress = "tl_push_progress";
+
+		// F1c. Ablated = the quiet guard lends its ordinary share and idle raiders join the team order only from the late start (the pre-F1c blob).
+		public const string TeamLeadBlobAll = "tl_blob_all";
 	}
 }

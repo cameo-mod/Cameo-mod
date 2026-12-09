@@ -230,5 +230,25 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("seq", seq)
 				.Int("amount", amount));
 		}
+
+		// ---- F1c (row tl_blob_all): every quiet squad joins the blob before it engages ----
+
+		AblationLatch ablateTlBlobAll;
+
+		/// <summary>F1c: tl_blob_all needs the team leader.</summary>
+		internal bool TeamLeadBlobAllOn => TeamLeadOn && Info.TeamLeadBlobAll && !ablateTlBlobAll.Off(Player, AblationIds.TeamLeadBlobAll);
+
+		/// <summary>
+		/// F1c: an idle guerrilla/harass squad with no job of its own (not the breaker or a liveness squad, not hunting, not defending). A marching or fighting raider is
+		/// not quiet; a pressure-held squad never gets here (TeamLeadPrepare answers it first).
+		/// </summary>
+		bool TeamLeadQuietRaider(SquadCA s)
+		{
+			if (!s.IsValid || s.Type is not (SquadCAType.Guerrilla or SquadCAType.Harass) || s.IsHunting
+				|| ReferenceEquals(s, stalemateSquad) || s.M13Response || ReferenceEquals(s, m13IntentSquad) || ReferenceEquals(s, m13ResponseSquad))
+				return false;
+
+			return AggTeamIsQuietState(s.FuzzyStateMachine?.CurrentState) && !AggTeamSquadDefends(s);
+		}
 	}
 }

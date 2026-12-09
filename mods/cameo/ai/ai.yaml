@@ -4988,6 +4988,8 @@ Player:
 		TeamLeadCivilianLast: true
 		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
 		TeamLeadPushProgress: true
+		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and idle raiders join the gathering order (row tl_blob_all).
+		TeamLeadBlobAll: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5236,6 +5238,8 @@ Player:
 		TeamLeadCivilianLast: true
 		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
 		TeamLeadPushProgress: true
+		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and idle raiders join the gathering order (row tl_blob_all).
+		TeamLeadBlobAll: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5480,6 +5484,8 @@ Player:
 		TeamLeadCivilianLast: true
 		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
 		TeamLeadPushProgress: true
+		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and idle raiders join the gathering order (row tl_blob_all).
+		TeamLeadBlobAll: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5726,6 +5732,8 @@ Player:
 		TeamLeadCivilianLast: true
 		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
 		TeamLeadPushProgress: true
+		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and idle raiders join the gathering order (row tl_blob_all).
+		TeamLeadBlobAll: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5972,6 +5980,8 @@ Player:
 		TeamLeadCivilianLast: true
 		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
 		TeamLeadPushProgress: true
+		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and idle raiders join the gathering order (row tl_blob_all).
+		TeamLeadBlobAll: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -6215,6 +6225,8 @@ Player:
 		TeamLeadCivilianLast: true
 		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
 		TeamLeadPushProgress: true
+		# ARMY-BLOB-01 F1c (USER 12-09 "please fix everything"): before the push the quiet guard sends every unit above its floor and idle raiders join the gathering order (row tl_blob_all).
+		TeamLeadBlobAll: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
