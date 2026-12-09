@@ -72,6 +72,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool AllOn => Info.GarrisonAll && !ablateAll.Off(player, AblationIds.GarrisonAll);
 
+		// F3 (S12 row C5): with GARRISON-ALL on there is no global spare-infantry floor: the claim takes what is capable (one infantry and one useful house is a claim). Row off: the old floor.
+		int SpareFloor() => AllOn ? 0 : Info.MinimumSpareInfantry;
+
 		int AllKnob(string key, int prior, int min, int max)
 		{
 			FlankSearchProviders();

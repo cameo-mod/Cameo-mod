@@ -157,7 +157,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void GarrisonRow(string reason, int candidates = 0, int nearestCells = -1, uint building = 0, string name = null, long score = 0, ContestCandidate picked = null)
 		{
 			var now = world.WorldTick;
-			var ordered = reason == "ordered";
+			var ordered = reason == "ordered" || reason.StartsWith("claim_closed_", StringComparison.Ordinal);
 			if (!ordered && reason == lastRowReason && now - lastRowTick < RowHeartbeatTicks)
 				return;
 

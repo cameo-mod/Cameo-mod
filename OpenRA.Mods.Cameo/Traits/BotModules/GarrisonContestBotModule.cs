@@ -461,7 +461,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						CanFightFromGarrison(a), BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)))
 				.OrderBy(a => a.ActorID)
 				.ToList();
-			var pool = capable.Skip(Info.MinimumSpareInfantry).ToList();
+			var pool = capable.Skip(SpareFloor()).ToList();
 			scanCapable = capable.Count;
 			scanPool = pool.Count;
 
@@ -570,7 +570,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (requester == null)
 				return;
 
-			var shortfall = GarrisonContestRules.GarrisonDemand(Info.MinimumSpareInfantry, desired, readyCapable, 0, cap);
+			var shortfall = GarrisonContestRules.GarrisonDemand(SpareFloor(), desired, readyCapable, 0, cap);
 			if (shortfall == 0)
 				return;
 
@@ -580,7 +580,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var inFlight = requester.RequestedProductionCount(bot, pick.Name)
 				+ player.PlayerActor.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count(i => i.Item == pick.Name));
-			var demand = GarrisonContestRules.GarrisonDemand(Info.MinimumSpareInfantry, desired, readyCapable, inFlight, cap);
+			var demand = GarrisonContestRules.GarrisonDemand(SpareFloor(), desired, readyCapable, inFlight, cap);
 			for (var i = 0; i < demand; i++)
 				requester.RequestUnitProduction(bot, pick.Name);
 		}
@@ -632,6 +632,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				cooldown.Start(world.WorldTick, Info.ContestRetryCooldownTicks * streak);
 				contestCooldowns[building] = cooldown;
 			}
+
+			// GARRISON-ALL F3 receipt: the terminal row names the building (the claim's id) and the outcome; never deduped (one row per closed claim).
+			GarrisonRow("claim_closed_" + reason, 0, -1, building);
 
 			BotMissionLog.Write(new BotMissionRecord
 			{
