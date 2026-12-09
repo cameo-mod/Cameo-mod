@@ -61,14 +61,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		IReadOnlyList<CPos> crawlGoalYards;
 		IReadOnlyList<CPos> crawlGoalClaims;
 
-		bool CrawlGoalAdmits(FieldScore field, bool fresh = false)
+		// ONE claim snapshot per tick for every judgement of the goal: ChooseTarget seeds it with the very list it ranks the candidates with, and the admission at the pick, the start gate, the active-crawl check and
+		// KeepCommittedGoal all read it, so a goal under an ally or MCV claim is judged the same way at admission and on keep (it is never committed at the pick and released as unreachable one plan later).
+		// Only the spend check (fresh = true) reads the claims again: a claim that arrived after the plan refuses the link itself.
+		void SeedCrawlGoalContext(IReadOnlyList<CPos> yards, IReadOnlyList<CPos> claims)
 		{
 			if (!CrawlGoalCommitOn)
-				return false;
+				return;
 
-			if (fresh)
-				return CrawlGoalEligible(field, null, null);
+			crawlGoalContextTick = world.WorldTick;
+			crawlGoalYards = yards;
+			crawlGoalClaims = claims;
+		}
 
+		void CrawlGoalContext(out IReadOnlyList<CPos> yards, out IReadOnlyList<CPos> claims)
+		{
 			var tick = world.WorldTick;
 			if (tick != crawlGoalContextTick)
 			{
@@ -77,11 +84,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				crawlGoalClaims = LiveExpansionClaimCenters();
 			}
 
-			return CrawlGoalEligible(field, crawlGoalYards, crawlGoalClaims);
+			yards = crawlGoalYards;
+			claims = crawlGoalClaims;
 		}
 
-		/// <summary>The crawl target may be crawled toward: in the lookahead window (the pre-row rule) or, with crawl_goal_commit on, a goal inside the crawl cap.</summary>
-		bool CrawlTargetAdmitted(FieldScore field) => CrawlLookaheadEligible(field) || CrawlGoalAdmits(field);
+		bool CrawlGoalAdmits(FieldScore field, bool fresh = false)
+		{
+			if (!CrawlGoalCommitOn)
+				return false;
+
+			if (fresh)
+				return CrawlGoalEligible(field, null, null);
+
+			CrawlGoalContext(out var yards, out var claims);
+			return CrawlGoalEligible(field, yards, claims);
+		}
+
+		/// <summary>The crawl target may be crawled toward: in the lookahead window (the pre-row rule) or, with crawl_goal_commit on, a goal inside the crawl cap, both judged against the one claim snapshot of this tick.</summary>
+		bool CrawlTargetAdmitted(FieldScore field)
+		{
+			CrawlGoalContext(out var yards, out var claims);
+			return CrawlLookaheadEligible(field, yards, claims) || CrawlGoalEligible(field, yards, claims);
+		}
 
 		// The best rival of the goal: the highest-scored OTHER field that needs links and may be crawled toward, among ALL fields of this plan (not only the lookahead head). A field on the way from the frontier to the goal is
 		// a stop of the same crawl, not a rival (it cannot steal the goal). NaN / -1 = none.
@@ -149,9 +173,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// clock restarts instead of running. A refusal of the safety gate, the route or the spend allowance lets it run (crawlRefusalRunsClock). True = the caller returns.
 		bool crawlRefusalRunsClock;
 
+		// A link that is wanted but that OUR OWN queue refused (TryClaimCrawlLink false for a reason that is not the spend allowance) is the bot's own stall: the clock holds. Set by the claim, cleared when a claim is
+		// accepted and at the top of every plan. A wanted link the queue never asked for (busy queue, no cash) is not seen here and runs the clock as before; the queue-idle rows own that.
+		bool crawlOwnQueueRefused;
+
+		bool RefusedByOwnQueue(bool currentCrawlIntent)
+		{
+			if (currentCrawlIntent)
+				crawlOwnQueueRefused = true;
+
+			return false;
+		}
+
+		bool AcceptedByOwnQueue(bool currentCrawlIntent)
+		{
+			if (currentCrawlIntent)
+				crawlOwnQueueRefused = false;
+
+			return true;
+		}
+
 		bool CrawlStallClockHeld()
 		{
-			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock))
+			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock, crawlOwnQueueRefused))
 				return false;
 
 			crawlProgressTick = world.WorldTick;

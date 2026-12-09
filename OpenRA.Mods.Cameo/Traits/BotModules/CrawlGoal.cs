@@ -79,11 +79,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>
-		/// Whether the no-progress clock of the stall expiry runs. It runs while the last plan wanted a link, and also when the last plan refused the link for the safety gate, the route or its spend allowance
-		/// (<paramref name="lastRefusalWasBudget"/>): those are not a hold on something else the bot is building, and a clock that never ran on them left a spent allowance as a dead crawl for the rest of the game
-		/// (12-09, review R_CRAWL_LEARN_01_L1_361E7324_01 F1). It does not run while the bot's own work holds the crawl (a refinery first, a field in reach, the start gate), so the goal is never expired by it.
+		/// Whether the no-progress clock of the stall expiry runs. The clock runs when the last refusal was a BUDGET refusal (<paramref name="lastRefusalWasBudget"/>: the safety gate, the route or the spend allowance: a spent
+		/// allowance used to leave a dead crawl for the rest of the game, 12-09, review F1), or when a link was wanted (<paramref name="lastPlanWantedALink"/>) and our own queue did NOT refuse it
+		/// (<paramref name="ownQueueRefused"/>: TryClaimCrawlLink said no for a reason that is not the allowance): a wanted link our own queue refuses is the bot's own stall and holds the clock, like a refinery first,
+		/// a field in reach or the start gate. A wanted link the queue never asked for is not visible here and runs the clock.
 		/// </summary>
-		public static bool StallClockRuns(bool lastPlanWantedALink, bool lastRefusalWasBudget) => lastPlanWantedALink || lastRefusalWasBudget;
+		public static bool StallClockRuns(bool lastPlanWantedALink, bool lastRefusalWasBudget, bool ownQueueRefused) =>
+			lastRefusalWasBudget || (lastPlanWantedALink && !ownQueueRefused);
 
 		/// <summary>
 		/// Whether <paramref name="field"/> lies on the way from the frontier to the goal: within <paramref name="corridorCells"/> of the segment and not farther from the frontier than the goal is. A field on the way is a stop of

@@ -146,16 +146,16 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AStallWithNoLinkWantedBecauseOfTheBotsOwnWorkIsOurOwnAndItsClockDoesNotRun()
 		{
-			Assert.That(CrawlGoal.StallClockRuns(true, false), Is.True, "a link was wanted and no progress came: the stall counts");
-			Assert.That(CrawlGoal.StallClockRuns(false, false), Is.False, "no link wanted (a refinery first, a field in reach, the start gate): the goal is never expired by it");
+			Assert.That(CrawlGoal.StallClockRuns(true, false, false), Is.True, "a link was wanted and no progress came: the stall counts");
+			Assert.That(CrawlGoal.StallClockRuns(false, false, false), Is.False, "no link wanted (a refinery first, a field in reach, the start gate): the goal is never expired by it");
 		}
 
 		[Test]
 		public void ASpentAllowanceARouteParkOrASafetyRefusalLetsTheStallClockRun()
 		{
 			// Review R_CRAWL_LEARN_01_L1_361E7324_01 F1(b): the TF-1 allowance refused the 5th link, no link was wanted, and the old rule held the clock for the rest of the game.
-			Assert.That(CrawlGoal.StallClockRuns(false, true), Is.True, "a budget refusal lets the clock run: the stall ends in a logged park of the goal, never in a dead crawl");
-			Assert.That(CrawlGoal.StallClockRuns(true, true), Is.True);
+			Assert.That(CrawlGoal.StallClockRuns(false, true, false), Is.True, "a budget refusal lets the clock run: the stall ends in a logged park of the goal, never in a dead crawl");
+			Assert.That(CrawlGoal.StallClockRuns(true, true, false), Is.True);
 		}
 
 		// ---- 2b. The TF-1 allowance with one committed goal (review F1) ----
@@ -379,7 +379,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(held, Is.LessThan(expire.IndexOf("CrawlStalled(tick, crawlProgressTick", StringComparison.Ordinal)));
 
 			var hold = Section(Goal(), "bool CrawlStallClockHeld()", "string crawlRefusalKey;");
-			Assert.That(hold, Does.Contain("!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock)"));
+			Assert.That(hold, Does.Contain("!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock, crawlOwnQueueRefused)"));
 
 			var update = Section(planner, "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence(");
 			Assert.That(update, Does.Contain("crawlRefusalRunsClock = false;"), "reset at the top of every plan");

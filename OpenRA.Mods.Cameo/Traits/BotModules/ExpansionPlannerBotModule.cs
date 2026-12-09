@@ -1481,6 +1481,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				// Use one current claim snapshot for this candidate-ranking pass; later spend checks take a fresh snapshot.
 				var teamClaimCenters = LiveExpansionClaimCenters();
+				SeedCrawlGoalContext(yards, teamClaimCenters);
 				var crawlCandidates = scores.Where(f => CrawlLookaheadEligible(f, yards, teamClaimCenters)).ToArray();
 				var itinerary = CrawlFieldLookahead.Replan(crawlCandidates, crawlItinerary, Info.ReachCells, Info.LinkStepCells);
 				var reached = itinerary.Length > 0 && itinerary[0].Hops <= 0 ? itinerary[0].Index : -1;
@@ -2636,30 +2637,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				&& Target is FieldScore current && (CrawlLookaheadEligible(current) || CrawlGoalAdmits(current, true));
 			if (!CrawlClaimAdmissionPolicy.Allows(currentCrawlIntent, CrawlFieldLookaheadOn,
 					Target is FieldScore, targetEligible))
-				return false;
+				return RefusedByOwnQueue(currentCrawlIntent);
 
 			var mandatoryAdmission = wantWasMandatory;
 			// A bypassed want is valid only while its admission basis still holds.
 			if (currentCrawlIntent && crawlWantBypassedRefineryGate)
 			{
 				if (!CrawlAdvanceOnlyOn || !Info.CrawlUnbuildableRefineryDoesNotBlock)
-					return false;
+					return RefusedByOwnQueue(currentCrawlIntent);
 
 				if (!world.Map.Rules.Actors.TryGetValue(item, out var admittedInfo))
-					return false;
+					return RefusedByOwnQueue(currentCrawlIntent);
 
 				mandatoryAdmission = CrawlBypassMandatoryPower(
 					player.PlayerActor.TraitOrDefault<PowerManager>()?.ExcessPower < 0,
 					HasPositiveDefaultPower(admittedInfo));
 				if (!CrawlBypassAdmissionAllowed(wantWasMandatory, mandatoryAdmission, HasRefineryWorkOrOption))
-					return false;
+					return RefusedByOwnQueue(currentCrawlIntent);
 			}
 
 			if (!currentCrawlIntent || !Info.BoundCrawlLinkSupply)
-				return true;
+				return AcceptedByOwnQueue(currentCrawlIntent);
 
-			return crawlAllowance.TryClaim(owner, item, cost, mandatoryAdmission,
+			// The TF-1 allowance refusing the link is a BUDGET refusal (the stall clock runs, crawlRefusalRunsClock); it is not the own queue holding.
+			var allowanceAccepts = crawlAllowance.TryClaim(owner, item, cost, mandatoryAdmission,
 				Info.OptionalLinkCostAllowance, Info.OptionalLinkCountAllowance);
+			if (!allowanceAccepts)
+				crawlRefusalRunsClock = true;
+
+			return allowanceAccepts ? AcceptedByOwnQueue(true) : false;
 		}
 
 		// CRAWL-SAFETY (S3): the front-defence want, its aim cell (the frontier anchor) and the same
@@ -5399,6 +5405,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlPauseSince = -1;
 			crawlWantBypassedRefineryGate = false;
 			crawlRefusalRunsClock = false;
+			crawlOwnQueueRefused = false;
 			wantedLinkBuilding = null;
 			wantWasMandatory = false;
 			crawlTargetEdge = null;
@@ -5433,12 +5440,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// It is not permission to spend on crawl links outside our crawl domain.
 			if (CrawlFieldLookaheadOn && Target is FieldScore proposed && !CrawlLookaheadEligible(proposed))
 			{
-				// crawl_goal_commit: the goal is split from the link; a goal inside the crawl cap passes even outside the start hop window (the refusal below is for every other target).
+#if CAMEO_DEV_LOGGING
+				LogCrawlStartRefusal(proposed, buildingCells);
+#endif
+				// crawl_goal_commit: the goal is split from the link; a goal inside the crawl cap passes even outside the start hop window (the DEV line above states the window numbers either way;
+				// the refusal below is for every other target).
 				if (!CrawlGoalAdmits(proposed))
 				{
-#if CAMEO_DEV_LOGGING
-					LogCrawlStartRefusal(proposed, buildingCells);
-#endif
 					if (CrawlDecisionLogOn)
 						RecordCrawlRefusal(CrawlStartRefusalReason(proposed), proposed);
 

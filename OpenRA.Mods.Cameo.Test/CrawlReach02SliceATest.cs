@@ -352,7 +352,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CrawlStartGate.RefusalText(7, new CPos(39, 12), 41, 41, 7, 0, false, 1, 23), Does.Contain("row off"));
 
 			var planner = Planner();
-			Assert.That(planner, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\t\tLogCrawlStartRefusal(proposed, buildingCells);\n#endif\n"), "the line exists in the DEV build only");
+			Assert.That(planner, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\tLogCrawlStartRefusal(proposed, buildingCells);\n#endif\n"), "the line exists in the DEV build only");
 			var reach = Reach();
 			Assert.That(reach, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\tint crawlStartRefusalField = -1;"));
 			Assert.That(reach, Does.Contain("CrawlStartRefusalRepeatTicks = 1500"), "one line per field and 1500 ticks, not one per replan");
