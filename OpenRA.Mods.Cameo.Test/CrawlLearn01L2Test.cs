@@ -1,0 +1,549 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Dev;
+using OpenRA.Mods.Cameo.Traits.BotModules;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// CRAWL-LEARN-01 L2 FIELD ROUTE (plan CRAWL_LEARN_01_PLAN_03, triage #4; ablation row crawl_route). USER ruling 12-09: "maybe they tried to crawl over a cliff, which is not possible. They need to crawl around the cliff."
+	// The aim of the crawl link is the next waypoint of a PATH OF BUILDABLE CELLS from the own frontier to the goal field, never the straight line. These tests pin the pure search (CrawlRouteSearch: the CLIFF cases,
+	// the incremental budget, the first edge and the lattice), the waypoint rule (CrawlRoute.Aim), the wiring of the row in the planner and the registry rows.
+	[TestFixture]
+	public sealed class CrawlLearn01L2Test
+	{
+		const int Step = 4;
+		const int Reach = 6;
+		const int Size = 64;
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", name)).Replace("\r\n", "\n");
+
+		static string Planner() => Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
+
+		static string Route() => Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlRoute.cs");
+
+		static string Section(string text, string from, string to)
+		{
+			var start = text.IndexOf(from, StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThanOrEqualTo(0), "section start: " + from);
+			var end = text.IndexOf(to, start + from.Length, StringComparison.Ordinal);
+			Assert.That(end, Is.GreaterThan(start), "section end: " + to);
+			return text.Substring(start, end - start);
+		}
+
+		// A map of Size x Size cells, buildable everywhere but outside it and inside the wall rectangles (inclusive corners): a cliff, a river, anything the link cannot stand on.
+		static Func<CPos, bool> Terrain(params (int X0, int Y0, int X1, int Y1)[] walls) =>
+			c => c.X >= 0 && c.Y >= 0 && c.X < Size && c.Y < Size && !walls.Any(w => c.X >= w.X0 && c.X <= w.X1 && c.Y >= w.Y0 && c.Y <= w.Y1);
+
+		static CrawlRouteSearch Search(int stride, CPos start, CPos goal, int goalRadius, Func<CPos, bool> terrain, Func<CPos, bool> inGoal = null) =>
+			new(stride, Step, Reach, goal, goalRadius, new[] { start }, terrain, inGoal);
+
+		static CrawlRouteVerdict Run(CrawlRouteSearch search, int budget, out int calls)
+		{
+			calls = 0;
+			var verdict = CrawlRouteVerdict.Searching;
+			while (verdict == CrawlRouteVerdict.Searching && calls < 100000)
+			{
+				verdict = search.Step(budget);
+				calls++;
+			}
+
+			return verdict;
+		}
+
+		static double Dist(CPos a, CPos b) => Math.Sqrt((long)(a.X - b.X) * (a.X - b.X) + (long)(a.Y - b.Y) * (a.Y - b.Y));
+
+		// ---- 1. THE CLIFF: the route goes around terrain the link cannot stand on ----
+
+		[Test]
+		public void ACliffWiderThanTheLinkStepIsGoneAroundThroughTheGap()
+		{
+			// A band 8 cells thick (x 28..35) from y 0 to y 45, wider than the link step 4 and than the reach 6: no link can hop it. The only way across is the gap at y 46..63.
+			var terrain = Terrain((28, 0, 35, 45));
+			var start = new CPos(10, 20);
+			var goal = new CPos(50, 20);
+
+			// The fixture itself: the straight line from the frontier to the field is cliff.
+			for (var x = 28; x <= 35; x++)
+				Assert.That(terrain(new CPos(x, 20)), Is.False, "the straight line crosses the cliff");
+
+			var search = Search(CrawlRoute.Stride, start, goal, Reach, terrain);
+			Assert.That(Run(search, CrawlRoute.ExpansionsPerCall, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+			var path = search.Path;
+			Assert.That(path.Count, Is.GreaterThan(0));
+
+			Assert.That(path.All(terrain), Is.True, "every waypoint is a cell a link can be placed on");
+			Assert.That(path.Where(c => c.X >= 28 && c.X <= 35).All(c => c.Y >= 46), Is.True, "the cliff columns are crossed only through the gap");
+			Assert.That(path.Any(c => c.Y >= 46), Is.True, "the route goes down to the gap");
+			Assert.That(Dist(start, path[0]), Is.LessThanOrEqualTo(Reach), "the first edge is within the reach of an own building");
+			for (var i = 1; i < path.Count; i++)
+				Assert.That(Dist(path[i - 1], path[i]), Is.LessThanOrEqualTo(Step), "every later edge is within a link step: " + path[i - 1] + " -> " + path[i]);
+
+			Assert.That(Dist(path[path.Count - 1], goal), Is.LessThanOrEqualTo(Reach), "the route ends in reach of the field");
+			Assert.That(path.Count, Is.GreaterThan(10), "the detour is long: a straight aim would be a handful of links");
+
+			// The aim is a waypoint on the near side of the cliff, never a cell beyond it or the field itself.
+			var kind = CrawlRoute.Aim(path, new[] { start }, Reach, CrawlRoute.CoverCells(CrawlRoute.Stride, Step, Reach), out var aim);
+			Assert.That(kind, Is.EqualTo(CrawlRouteAimKind.Aim));
+			Assert.That(aim.X, Is.LessThan(28), "the first waypoint is on this side of the cliff");
+			Assert.That(terrain(aim), Is.True);
+			Assert.That(aim, Is.Not.EqualTo(goal));
+		}
+
+		[Test]
+		public void ACliffAcrossTheWholeMapIsUnreachableAndNeverAStraightAim()
+		{
+			var terrain = Terrain((28, 0, 35, Size - 1));
+
+			var coarse = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			Assert.That(Run(coarse, CrawlRoute.ExpansionsPerCall, out _), Is.EqualTo(CrawlRouteVerdict.Unreachable));
+			Assert.That(coarse.Path, Is.Empty, "no path, so no aim: the planner parks the goal and logs no_buildable_path");
+
+			var fine = Search(CrawlRoute.FineStride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			Assert.That(Run(fine, CrawlRoute.FineExpansionsPerCall, out _), Is.EqualTo(CrawlRouteVerdict.Unreachable), "the fine lattice agrees: a band wider than the step cannot be hopped");
+			Assert.That(fine.Path, Is.Empty);
+
+			// Final verdicts stay final.
+			Assert.That(coarse.Step(10), Is.EqualTo(CrawlRouteVerdict.Unreachable));
+		}
+
+		[Test]
+		public void AThinCliffIsHopped()
+		{
+			// A band 2 cells thick (x 30..31): the lattice nodes 28 and 32 are 4 cells apart, one link step.
+			var terrain = Terrain((30, 0, 31, Size - 1));
+			var search = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			Assert.That(Run(search, CrawlRoute.ExpansionsPerCall, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+
+			var path = search.Path;
+			Assert.That(path.All(terrain), Is.True);
+			var hops = 0;
+			for (var i = 1; i < path.Count; i++)
+				if (path[i - 1].X < 30 && path[i].X > 31)
+				{
+					hops++;
+					Assert.That(Dist(path[i - 1], path[i]), Is.LessThanOrEqualTo(Step));
+				}
+
+			Assert.That(hops, Is.EqualTo(1), "the band is crossed once, by one edge");
+			Assert.That(path.Count, Is.LessThan(14), "no detour: it is crossed where it is, not around");
+		}
+
+		[Test]
+		public void ACliffOneCellThickerThanTheStepIsFoundByTheFineLatticeWhenTheCoarseOneMissesIt()
+		{
+			// x 28..30 is three cells: a link on cell 27 and one on cell 31 are 4 apart, a legal hop. The coarse lattice only has even cells (26 and 32 are 6 apart), so it misses it; the fine one finds it.
+			var terrain = Terrain((28, 0, 30, Size - 1));
+
+			var coarse = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			Assert.That(Run(coarse, CrawlRoute.ExpansionsPerCall, out _), Is.EqualTo(CrawlRouteVerdict.Unreachable));
+
+			var fine = Search(CrawlRoute.FineStride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			Assert.That(Run(fine, CrawlRoute.FineExpansionsPerCall, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+			var path = fine.Path;
+			Assert.That(path.All(terrain), Is.True);
+			for (var i = 1; i < path.Count; i++)
+				Assert.That(Dist(path[i - 1], path[i]), Is.LessThanOrEqualTo(Step));
+
+			Assert.That(path.Any(c => c.X == 27), Is.True);
+			Assert.That(path.Any(c => c.X == 31), Is.True);
+		}
+
+		// ---- 2. The search is bounded and resumable ----
+
+		[Test]
+		public void ASmallBudgetSearchesInSlicesAndEndsAtTheSamePathAsOneBigCall()
+		{
+			var terrain = Terrain((28, 0, 35, 45));
+			var small = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			var big = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+
+			Assert.That(small.Step(10), Is.EqualTo(CrawlRouteVerdict.Searching), "a slice of 10 nodes does not finish a cliff detour");
+			Assert.That(small.Expansions, Is.LessThanOrEqualTo(10), "a call never expands more than its budget");
+
+			var verdict = Run(small, 10, out var calls);
+			Assert.That(calls, Is.GreaterThan(5), "the work was spread over several calls");
+			Assert.That(verdict, Is.EqualTo(CrawlRouteVerdict.Found));
+			Assert.That(Run(big, 100000, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+
+			Assert.That(small.Path.SequenceEqual(big.Path), Is.True, "the path does not depend on how the budget is sliced");
+			Assert.That(small.Expansions, Is.EqualTo(big.Expansions));
+		}
+
+		[Test]
+		public void TheSearchIsDeterministic()
+		{
+			var terrain = Terrain((28, 0, 35, 45));
+			var a = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			var b = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, terrain);
+			Run(a, 300, out _);
+			Run(b, 300, out _);
+			Assert.That(a.Path.SequenceEqual(b.Path), Is.True);
+			Assert.That(a.Expansions, Is.EqualTo(b.Expansions));
+		}
+
+		[Test]
+		public void TheTerrainIsTestedOncePerCell()
+		{
+			var seen = new Dictionary<CPos, int>();
+			var terrain = Terrain((28, 0, 35, 45));
+			var search = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 20), Reach, c =>
+			{
+				seen[c] = seen.GetValueOrDefault(c) + 1;
+				return terrain(c);
+			});
+
+			Run(search, 100000, out _);
+			Assert.That(seen.Values.Max(), Is.EqualTo(1), "the cached terrain test is the reason a call stays cheap");
+			Assert.That(seen.Keys.All(c => c.X % 2 == 0 && c.Y % 2 == 0), Is.True, "only lattice cells are ever tested");
+		}
+
+		[Test]
+		public void TheBudgetsAreSmallEnoughForOneCallToStayUnderAFewMilliseconds()
+		{
+			// The work of a call is the expansions times the neighbours of a node: the fine lattice has about four times the neighbours, so it expands a quarter of the nodes per call.
+			Assert.That(CrawlRoute.Budget(CrawlRoute.Stride), Is.EqualTo(2000));
+			Assert.That(CrawlRoute.Budget(CrawlRoute.FineStride), Is.EqualTo(500));
+			var coarse = CrawlRouteSearch.Offsets(CrawlRoute.Stride, Step).Length * CrawlRoute.Budget(CrawlRoute.Stride);
+			var fine = CrawlRouteSearch.Offsets(CrawlRoute.FineStride, Step).Length * CrawlRoute.Budget(CrawlRoute.FineStride);
+			Assert.That(coarse, Is.LessThanOrEqualTo(30000));
+			Assert.That(fine, Is.LessThanOrEqualTo(30000));
+		}
+
+		// ---- 3. Edges, sources and the goal region ----
+
+		[Test]
+		public void TheLatticeOffsetsAreTheCellsWithinTheStepWithTheLinkPenaltyOnTheCost()
+		{
+			var fine = CrawlRouteSearch.Offsets(1, 4);
+			Assert.That(fine.Length, Is.EqualTo(48), "the integer points of a circle of radius 4, without the centre");
+			Assert.That(fine.All(o => Math.Sqrt(o.Dx * o.Dx + o.Dy * o.Dy) <= 4), Is.True);
+
+			var coarse = CrawlRouteSearch.Offsets(2, 4);
+			Assert.That(coarse.Any(o => o.Dx == 2 && o.Dy == 0), Is.True, "a hop of 4 cells along an axis");
+			Assert.That(coarse.Any(o => o.Dx == 2 && o.Dy == 1), Is.False, "sqrt(20) = 4.47 cells is more than the step");
+			foreach (var (dx, dy, cost) in coarse)
+				Assert.That(cost, Is.EqualTo(Math.Sqrt((dx * 2) * (dx * 2) + (dy * 2) * (dy * 2)) + CrawlRouteSearch.LinkPenaltyCells).Within(1e-9));
+		}
+
+		[Test]
+		public void TheFirstEdgeFromAnOwnBuildingUsesTheReachAndLaterEdgesTheStep()
+		{
+			var open = Terrain();
+
+			// Six cells away: one link from the building (the reach), not two (the step).
+			var near = Search(CrawlRoute.FineStride, new CPos(10, 20), new CPos(16, 20), 0, open);
+			Assert.That(Run(near, 100000, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+			Assert.That(near.Path.Count, Is.EqualTo(1));
+			Assert.That(near.Path[0], Is.EqualTo(new CPos(16, 20)));
+
+			// Fourteen cells: 6 (reach) + 4 + 4.
+			var far = Search(CrawlRoute.FineStride, new CPos(10, 20), new CPos(24, 20), 0, open);
+			Assert.That(Run(far, 100000, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+			Assert.That(far.Path.Count, Is.EqualTo(3));
+			Assert.That(Dist(new CPos(10, 20), far.Path[0]), Is.LessThanOrEqualTo(Reach));
+			for (var i = 1; i < far.Path.Count; i++)
+				Assert.That(Dist(far.Path[i - 1], far.Path[i]), Is.LessThanOrEqualTo(Step));
+		}
+
+		[Test]
+		public void ASourceSnappedToTheCoarseLatticeStillLeadsToAFirstWaypointInReachOfTheRealBuilding()
+		{
+			Assert.That(CrawlRouteSearch.SnapSlackCells(1), Is.EqualTo(0));
+			Assert.That(CrawlRouteSearch.SnapSlackCells(2), Is.EqualTo(2));
+			Assert.That(CrawlRouteSearch.SnapSlackCells(3), Is.EqualTo(3));
+
+			var open = Terrain();
+			foreach (var (ox, oy) in new[] { (10, 20), (11, 20), (10, 21), (11, 21) })
+			{
+				var own = new CPos(ox, oy);
+				var search = Search(CrawlRoute.Stride, own, new CPos(40, 20), Reach, open);
+				Assert.That(Run(search, CrawlRoute.ExpansionsPerCall, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+				Assert.That(Dist(own, search.Path[0]), Is.LessThanOrEqualTo(Reach), "the first waypoint is in reach of the REAL own cell " + own);
+
+				// So the waypoint rule always finds an attached cell: the route never goes stale at the start (an endless restart).
+				var kind = CrawlRoute.Aim(search.Path, new[] { own }, Reach, CrawlRoute.CoverCells(CrawlRoute.Stride, Step, Reach), out _);
+				Assert.That(kind, Is.EqualTo(CrawlRouteAimKind.Aim), "own cell " + own);
+			}
+		}
+
+		[Test]
+		public void ABuildingAlreadyInTheGoalRegionNeedsNoPath()
+		{
+			var search = Search(CrawlRoute.Stride, new CPos(48, 20), new CPos(50, 20), Reach, Terrain());
+			Assert.That(search.Step(10), Is.EqualTo(CrawlRouteVerdict.Found));
+			Assert.That(search.Path, Is.Empty);
+			Assert.That(CrawlRoute.Aim(search.Path, new[] { new CPos(48, 20) }, Reach, 4, out _), Is.EqualTo(CrawlRouteAimKind.GoalReached));
+		}
+
+		[Test]
+		public void NoOwnBuildingMeansNoPath()
+		{
+			var search = new CrawlRouteSearch(CrawlRoute.Stride, Step, Reach, new CPos(50, 20), Reach, Array.Empty<CPos>(), Terrain());
+			Assert.That(search.Verdict, Is.EqualTo(CrawlRouteVerdict.Unreachable));
+		}
+
+		[Test]
+		public void TheGoalRegionIsTheFieldsOwnCellsWhenTheyAreGiven()
+		{
+			// The goal field is a thin strip at x 50..51 (a river bank): only a node within reach of one of its cells counts, not any node near the field's centre.
+			var strip = new[] { new CPos(50, 10), new CPos(50, 11), new CPos(51, 10), new CPos(51, 11) };
+			var reachSq = Reach * Reach;
+			bool InGoal(CPos c) => strip.Any(s => (s.X - c.X) * (s.X - c.X) + (s.Y - c.Y) * (s.Y - c.Y) <= reachSq);
+
+			var search = Search(CrawlRoute.Stride, new CPos(10, 20), new CPos(50, 10), 12, Terrain(), InGoal);
+			Assert.That(Run(search, CrawlRoute.ExpansionsPerCall, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+			Assert.That(InGoal(search.Path[search.Path.Count - 1]), Is.True);
+		}
+
+		// ---- 4. The waypoint rule ----
+
+		[Test]
+		public void TheAimIsTheFarthestWaypointInReachWhileNothingIsBuiltNearIt()
+		{
+			var path = new[] { new CPos(15, 20), new CPos(19, 20), new CPos(23, 20) };
+			Assert.That(CrawlRoute.Aim(path, new[] { new CPos(10, 20) }, Reach, 4, out var aim), Is.EqualTo(CrawlRouteAimKind.Aim));
+			Assert.That(aim, Is.EqualTo(new CPos(15, 20)), "only the first waypoint is in reach (5 cells), the second is 9 away");
+		}
+
+		[Test]
+		public void TheAimMovesOnOnceTheWaypointIsBuiltNear()
+		{
+			var path = new[] { new CPos(14, 20), new CPos(18, 20), new CPos(22, 20) };
+
+			// A link within the cover of the first waypoint: the next one is the aim.
+			Assert.That(CrawlRoute.Aim(path, new[] { new CPos(10, 20) }, Reach, 4, out var aim), Is.EqualTo(CrawlRouteAimKind.Aim));
+			Assert.That(aim, Is.EqualTo(new CPos(18, 20)));
+
+			Assert.That(CrawlRoute.Aim(path, new[] { new CPos(10, 20), new CPos(14, 20) }, Reach, 4, out aim), Is.EqualTo(CrawlRouteAimKind.Aim));
+			Assert.That(aim, Is.EqualTo(new CPos(22, 20)), "the farthest attached waypoint is built, so the one after it");
+		}
+
+		[Test]
+		public void TheRouteIsReachedWhenTheLastWaypointIsBuilt()
+		{
+			var path = new[] { new CPos(14, 20), new CPos(18, 20), new CPos(22, 20) };
+			Assert.That(CrawlRoute.Aim(path, new[] { new CPos(22, 20) }, Reach, 4, out _), Is.EqualTo(CrawlRouteAimKind.GoalReached));
+			Assert.That(CrawlRoute.Aim(Array.Empty<CPos>(), new[] { new CPos(22, 20) }, Reach, 4, out _), Is.EqualTo(CrawlRouteAimKind.GoalReached));
+		}
+
+		[Test]
+		public void AFrontierThatLeftTheRouteIsStale()
+		{
+			var path = new[] { new CPos(14, 20), new CPos(18, 20), new CPos(22, 20) };
+			Assert.That(CrawlRoute.Aim(path, new[] { new CPos(50, 50) }, Reach, 4, out _), Is.EqualTo(CrawlRouteAimKind.Stale));
+		}
+
+		[Test]
+		public void TheCoverIsALinkStepNeverMoreThanTheReach()
+		{
+			Assert.That(CrawlRoute.CoverCells(2, 4, 6), Is.EqualTo(4));
+			Assert.That(CrawlRoute.CoverCells(1, 1, 6), Is.EqualTo(2));
+			Assert.That(CrawlRoute.CoverCells(2, 9, 6), Is.EqualTo(6));
+		}
+
+		[Test]
+		public void AClimbingRouteAlongTheCliffMakesProgressLinkByLink()
+		{
+			// Walk the whole cliff route with a model of the placement search: each link is the buildable cell within the reach of an own cell that is nearest the aim, and it must be strictly nearer the aim than every own cell
+			// (the base builder's forward rule: no forward cell parks the field). The route must end in GoalReached, every aim must be a path cell, and the chain must never go stale or stall.
+			var terrain = Terrain((28, 0, 35, 45));
+			var start = new CPos(10, 20);
+			var goal = new CPos(50, 20);
+			var search = Search(CrawlRoute.Stride, start, goal, Reach, terrain);
+			Assert.That(Run(search, CrawlRoute.ExpansionsPerCall, out _), Is.EqualTo(CrawlRouteVerdict.Found));
+			var path = search.Path;
+
+			var own = new List<CPos> { start };
+			var cover = CrawlRoute.CoverCells(CrawlRoute.Stride, Step, Reach);
+			var reached = false;
+			for (var link = 0; link < 100 && !reached; link++)
+			{
+				var kind = CrawlRoute.Aim(path, own, Reach, cover, out var aim);
+				Assert.That(kind, Is.Not.EqualTo(CrawlRouteAimKind.Stale), "the route never goes stale while links are placed along it");
+				if (kind == CrawlRouteAimKind.GoalReached)
+				{
+					reached = true;
+					break;
+				}
+
+				Assert.That(path.Contains(aim), Is.True, "the aim is a waypoint of the route");
+				own.Add(Place(terrain, own, aim));
+			}
+
+			Assert.That(reached, Is.True, "the chain reaches the field by going around the cliff");
+			Assert.That(own.Count, Is.LessThan(60), "and in a plausible number of links");
+			Assert.That(own.Where(c => c.X >= 28 && c.X <= 35).All(c => c.Y >= 46), Is.True, "no link was ever placed on the cliff");
+			Assert.That(own.Any(c => c.Y >= 46), Is.True, "the chain went down to the gap");
+		}
+
+		// The placement search as the crawl sees it: a buildable cell within the reach of an own cell, as near the aim as possible, and strictly nearer than every own cell is.
+		static CPos Place(Func<CPos, bool> terrain, List<CPos> own, CPos aim)
+		{
+			CPos? best = null;
+			var bestD = double.MaxValue;
+			var nearestOwn = own.Min(o => Dist(o, aim));
+			foreach (var o in own)
+				for (var dy = -Reach; dy <= Reach; dy++)
+					for (var dx = -Reach; dx <= Reach; dx++)
+					{
+						if (dx * dx + dy * dy > Reach * Reach)
+							continue;
+
+						var c = new CPos(o.X + dx, o.Y + dy);
+						if (!terrain(c) || own.Contains(c))
+							continue;
+
+						var d = Dist(c, aim);
+						if (d < bestD)
+						{
+							bestD = d;
+							best = c;
+						}
+					}
+
+			Assert.That(best.HasValue && bestD < nearestOwn, Is.True, "a forward cell exists for the aim " + aim);
+			return best.Value;
+		}
+
+		// ---- 5. Wiring in the planner ----
+
+		[Test]
+		public void TheRowIsOffInCodeAndNeedsTheCommittedGoal()
+		{
+			Assert.That(new ExpansionPlannerBotModuleInfo().CrawlRoute, Is.False, "off in code, armed in ai.yaml");
+			Assert.That(AblationIds.CrawlRoute, Is.EqualTo("crawl_route"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain("crawl_route"), "the dev ablation switch can name the row");
+			Assert.That(Route(), Does.Contain("bool CrawlRouteOn => Info.CrawlRoute && CrawlGoalCommitOn && !ablateCrawlRoute.Off(player, AblationIds.CrawlRoute);"));
+		}
+
+		[Test]
+		public void TheRouteStepSitsAfterTheStraightEdgeAndBeforeEveryGateAndClaim()
+		{
+			var planner = Planner();
+			var update = Section(planner, "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence(");
+			var edge = update.IndexOf("crawlTargetEdge = LinkTargetEdge(fields, Target.Value, buildingTiles);", StringComparison.Ordinal);
+			var route = update.IndexOf("if (ApplyCrawlRoute(buildingTiles, link.Info))\n\t\t\t{\n\t\t\t\tfrontSafety.ResetCorridor();\n\t\t\t\treturn;\n\t\t\t}", StringComparison.Ordinal);
+			var power = update.IndexOf("var mandatoryPower = ", StringComparison.Ordinal);
+			var allowance = update.IndexOf("crawlAllowance.ForTarget(", StringComparison.Ordinal);
+			Assert.That(edge, Is.GreaterThanOrEqualTo(0));
+			Assert.That(route, Is.GreaterThan(edge), "the straight edge is the fallback the route replaces");
+			Assert.That(power, Is.GreaterThan(route));
+			Assert.That(allowance, Is.GreaterThan(route), "nothing is charged to the allowance and no link is claimed while the route is searching or has no path");			Assert.That(update.Split("ApplyCrawlRoute(", StringSplitOptions.None).Length - 1, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void ARowThatIsOffOrAFieldInReachOfTheBuiltRouteKeepsTheStraightEdge()
+		{
+			var route = Route();
+			var apply = Section(route, "bool ApplyCrawlRoute(", "// A parked goal starts a fresh search");
+			Assert.That(apply, Does.Contain("if (!CrawlRouteOn || Target is not FieldScore goal)\n\t\t\t\treturn false;"), "row off: nothing changes");
+			Assert.That(apply, Does.Contain("if (result == CrawlRouteResult.Aim)\n\t\t\t{\n\t\t\t\tcrawlTargetEdge = aim;\n\t\t\t\treturn false;\n\t\t\t}"), "a waypoint replaces the aim and the plan goes on");
+			Assert.That(apply, Does.Contain("if (result == CrawlRouteResult.Straight)\n\t\t\t\treturn false;"), "in reach of the built route: the straight edge stands");
+		}
+
+		[Test]
+		public void NoPathParksTheGoalAndLogsItNeverAStraightAim()
+		{
+			var apply = Section(Route(), "bool ApplyCrawlRoute(", "// A parked goal starts a fresh search");
+			Assert.That(apply, Does.Contain("crawlParkedUntil[goal.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;"), "parked for the same ticks as a field with no forward cell");
+			Assert.That(apply, Does.Contain("ForgetCrawlRoute();"), "the search is dropped: the frontier will have moved when the park ends");
+			Assert.That(apply, Does.Contain("result == CrawlRouteResult.NoPath ? \"no_buildable_path\" : \"route_searching\""));
+			Assert.That(apply, Does.Contain("crawlTargetEdge = null;\n\t\t\treturn true;"), "no aim and no link: the plan ends");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(apply, @"RecordCrawlRefusal\(").Count, Is.EqualTo(1));
+
+			// The park is the one the rest of the crawl reads: a parked goal is not admitted, so the commit releases it as unreachable at the next pick (and logs the release).
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlGoal.cs"), Does.Contain("(crawlParkedUntil.TryGetValue(index, out var crawlUntil) && world.WorldTick < crawlUntil)"));
+		}
+
+		[Test]
+		public void TheCoarseSearchIsFollowedByOneFineSearchBeforeTheGoalIsCalledUnreachable()
+		{
+			var aim = Section(Route(), "CrawlRouteResult CrawlRouteAim(", "/// <summary>\n\t\t/// The crawl_route step");
+			Assert.That(aim, Does.Contain("crawlRouteStride = CrawlRoute.Stride;\n\t\t\t\tStartCrawlRoute(goal, buildingTiles, bi);"), "a new goal starts coarse");
+			Assert.That(aim, Does.Contain("crawlRouteSearch.Step(CrawlRoute.Budget(crawlRouteStride))"), "every call is bounded by the budget of its lattice");
+			Assert.That(aim, Does.Contain("if (crawlRouteStride > CrawlRoute.FineStride)\n\t\t\t\t\t{\n\t\t\t\t\t\tcrawlRouteStride = CrawlRoute.FineStride;\n\t\t\t\t\t\tStartCrawlRoute(goal, buildingTiles, bi);"));
+			Assert.That(aim, Does.Contain("RecordCrawlRoute(\"no_path\", goal.Index, null);\n\t\t\t\t\treturn CrawlRouteResult.NoPath;"), "no path only after the fine search");
+			Assert.That(aim, Does.Contain("CrawlRoute.CoverCells(crawlRouteStride, Info.LinkStepCells, Info.ReachCells)"));
+			Assert.That(Route(), Does.Contain("crawlRouteStride = CrawlRoute.Stride;\n\t\t\tcrawlRouteBuilding = null;"), "a forgotten route starts coarse again");
+		}
+
+		[Test]
+		public void TheTerrainTestIsTheEnginesStaticPlacementRuleOfTheBaseBuilder()
+		{
+			var builder = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			var theirs = Section(builder, "bool StaticallyPlaceable(CPos cell, BuildingInfo bi)", "return true;");
+			var ours = Section(Route(), "bool CrawlRouteCellBuildable(CPos cell, BuildingInfo bi)", "return true;");
+
+			foreach (var line in new[]
+			{
+				"foreach (var t in bi.Tiles(cell))",
+				"if (!world.Map.Contains(t) || world.Map.Ramp[t] != 0)",
+				"var accepted = bi.TerrainTypes.Contains(world.Map.GetTerrainInfo(t).Type);",
+				"if (bi.SecondaryTerrainTypes.Count != 0)",
+				"accepted ^= bi.SecondaryTerrainTypes.Contains(world.Map.GetTerrainInfo(cell).Type);",
+				"if (!accepted)",
+			})
+			{
+				Assert.That(theirs, Does.Contain(line), "base builder: " + line);
+				Assert.That(ours, Does.Contain(line), "route: " + line);
+			}
+
+			Assert.That(ours, Does.Not.Contain("CanPlaceBuilding"), "what stands on a cell now (trees, units) is not terrain: it moves, a cliff does not");
+		}
+
+		[Test]
+		public void TheSearchIsOneBoundedSliceANeverAWholeTraversalInOneTick()
+		{
+			var route = Route();
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(route, @"\.Step\(").Count, Is.EqualTo(1), "one Step call, with the per-lattice budget");
+			Assert.That(route, Does.Not.Contain("int.MaxValue"));
+
+			var pure = Source("mods/Cameo/Traits/BotModules/CrawlRoute.cs");
+			Assert.That(pure, Does.Not.Contain("world."), "the search is world-free: the terrain test is a delegate");
+			Assert.That(pure, Does.Contain("var offsets = sources.Contains(key) ? reachOffsets : stepOffsets;"));
+			Assert.That(pure, Does.Contain("if (nodes.TryGetValue(nk, out var other) && other.Closed)"));
+		}
+
+		[Test]
+		public void TheDecisionRowIsObservationOnlyAndWrittenOncePerChange()
+		{
+			var route = Route();
+			var record = Section(route, "void RecordCrawlRoute(", "\n\t\t}\n\t}\n}");
+			Assert.That(record, Does.Contain("if (!CrawlDecisionLogOn)\n\t\t\t\treturn;"));
+			Assert.That(record, Does.Contain("if (key == crawlRouteLogKey)\n\t\t\t\treturn;"));
+			Assert.That(record, Does.Contain(".Str(\"decision\", \"crawl_route\")"));
+			Assert.That(record, Does.Not.Contain("CrawlRouteOn"), "the log reads the state, it never decides");
+		}
+
+		// ---- 6. Registration ----
+
+		[Test]
+		public void TheRowIsArmedInTheGenericYamlAndHasItsSwitchGroupAndEffectClass()
+		{
+			var ai = Source("packaging/ai.yaml").Replace("\r\n", "\n");
+			Assert.That(ai, Does.Contain("\t\tCrawlRoute: true\n"), "armed for the generic bots");
+			Assert.That(ai.IndexOf("\t\tCrawlRoute: true\n", StringComparison.Ordinal), Is.GreaterThan(ai.IndexOf("\t\tCrawlGoalCommit: true\n", StringComparison.Ordinal)), "after the goal commit it needs");
+
+			var switches = Fixture("increment_switches.yaml");
+			Assert.That(switches, Does.Contain("\n  crawl_route:"), "the group");
+			Assert.That(switches, Does.Contain("\n  crawl_route: capability"), "the effect class");
+			Assert.That(switches, Does.Contain("      CrawlRoute: true"));
+		}
+	}
+}

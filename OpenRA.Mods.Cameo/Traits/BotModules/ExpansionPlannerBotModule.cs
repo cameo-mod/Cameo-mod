@@ -267,6 +267,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CRAWL-LEARN-01 L1: the prior of the learned knob crawl.commit_margin_pct (bounds 10..300), the percentage of the committed goal's score a challenger field must exceed it by before the goal is switched. Read through the learned-knob seam; without a provider the prior stands. Only read with CrawlGoalCommit on.")]
 		public readonly int CrawlCommitMarginPct = 50;
 
+		[Desc("CRAWL-LEARN-01 L2 FIELD ROUTE (ablation row crawl_route; PLAN_03; USER 12-09: crawl around a cliff, never over it): the aim of the crawl link is the next waypoint of a path of statically buildable cells from the own frontier to the committed goal field (a bounded, resumable A* over a coarse lattice),",
+			"not the straight line to the field. A goal with no buildable path is parked and logged (no_buildable_path); while the bounded search is running no link is wanted (route_searching). Needs crawl_goal_commit. Off = the aim is the straight edge of the field (the pre-row behaviour).")]
+		public readonly bool CrawlRoute = false;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -5490,6 +5494,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			crawlTargetEdge = LinkTargetEdge(fields, Target.Value, buildingTiles);
+
+			// crawl_route (CRAWL-LEARN-01 L2): the aim is the next waypoint of a path of buildable cells to the goal, so the chain goes around a cliff instead of aiming straight at it. No path = the goal is parked
+			// and the reason logged; a search still running = no link yet (a few plans at most). The straight edge above stands only when the field is already in reach of the built route.
+			if (ApplyCrawlRoute(buildingTiles, link.Info))
+			{
+				frontSafety.ResetCorridor();
+				return;
+			}
 
 			// Mandatory power never consults a gate: a real deficit admits the (power-first) link
 			// outright; under TF-1 its paid admission still charges the episode.

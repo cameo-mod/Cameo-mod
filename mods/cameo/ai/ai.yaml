@@ -4679,6 +4679,8 @@ Player:
 		CrawlPlacementAnchors: true
 		# CRAWL-LEARN-01 L1 COMMIT (ablation row crawl_goal_commit; plan CRAWL_LEARN_01_PLAN_03): the crawl goal is ONE committed field chosen at the pick, kept until reached, unreachable or lost or until another crawlable field beats it by the learned CrawlCommitMarginPct (prior 50, knob crawl.commit_margin_pct); a far goal inside the crawl cap may start a crawl outside the hop window, and a stall the bot caused itself never parks it. Every crawl refusal writes its reason to the decision log.
 		CrawlGoalCommit: true
+		# CRAWL-LEARN-01 L2 FIELD ROUTE (ablation row crawl_route; USER 12-09: crawl around a cliff, never over it): the crawl link aims at the next waypoint of a path of buildable cells from the own frontier to the committed goal field, not at the straight line, so a cliff or river band wider than a link step is gone around. A goal with no buildable path is parked with its reason logged (no_buildable_path).
+		CrawlRoute: true
 		# YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): an own yard that appears, is lost, is captured or transforms refreshes the planner's yard list and the ExpandContext generation at once, not at the next 250-tick replan.
 		YardRefresh: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves
