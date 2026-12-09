@@ -1191,8 +1191,8 @@ learnables:
         name: "Flank garrison claims at once (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
         owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonContestBotModule.Flank.cs:GarrisonContestBotModule; GarrisonFlankRules.cs:GarrisonFlankRules
         knob: GarrisonFlankMaxHouses
-        bounds: min=1,max=8,safety_floor=1,unit=houses
-        prior: 6
+        bounds: min=1,max=4,safety_floor=1,unit=houses
+        prior: 4
         feature_schema: S.army_value,S.crawl_axis,E.seen_defence,M.garrison_held,personality
         credit_metric: crawl_buildings_not_lost_on_flank_plus_kills_from_house_residual
         scope_keys: faction,matchup,doctrine

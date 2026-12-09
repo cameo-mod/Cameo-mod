@@ -460,7 +460,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// CIVIL-GARRISON-01: a known contestable garrison and too few spare infantry that exist: ask the unit builder (posted before the pool check below,
 			// or a seat with no spare infantry would never get any). Requested and in-production units only reduce the ask; only idle ones standing here count as ready.
 			if (Info.RequestGarrisonInfantry)
-				RequestGarrisonInfantry(bot, candidates[0].MaxWeight, capable.Count);
+				RequestGarrisonInfantry(bot, flankActive && candidates[0].FlankScore > 0
+					? Math.Min(candidates[0].MaxWeight, FlankWalkers())
+					: GarrisonContestRules.DesiredWalkers(candidates[0].MaxWeight, Info.DesiredOccupancyWeight), capable.Count);
 
 			if (pool.Count == 0)
 			{
@@ -477,7 +479,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					break;
 
 				// GARRISON-FLANK-01: a house that scores on the crawl axis takes the learned few walkers (the USER sent one), up to the learned house count; the rest as before.
-				var flankPick = flankActive && garrison.FlankScore > 0 && flankClaims.Count < flankMax;
+				// Past the learned house count a flank-scored house is left alone (it would otherwise take the larger ordinary claim); houses off the axis go on as before.
+				if (flankActive && garrison.FlankScore > 0 && flankClaims.Count >= flankMax)
+					continue;
+
+				var flankPick = flankActive && garrison.FlankScore > 0;
 				var desired = flankPick
 					? Math.Min(garrison.MaxWeight, flankWalkers)
 					: GarrisonContestRules.DesiredWalkers(garrison.MaxWeight, Info.DesiredOccupancyWeight);
@@ -551,14 +557,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				GarrisonRow("no_walkers", candidates.Count, NearestCells(candidates, anchorCell));
 		}
 
-		void RequestGarrisonInfantry(IBot bot, int bestMaxWeight, int readyCapable)
+		void RequestGarrisonInfantry(IBot bot, int desired, int readyCapable)
 		{
 			var requesters = requestUnitProduction ??= player.PlayerActor.TraitsImplementing<IBotRequestUnitProduction>().ToArray();
 			var requester = requesters.FirstOrDefault();
 			if (requester == null)
 				return;
 
-			var desired = GarrisonContestRules.DesiredWalkers(bestMaxWeight, Info.DesiredOccupancyWeight);
 			var shortfall = GarrisonContestRules.GarrisonDemand(Info.MinimumSpareInfantry, desired, readyCapable, 0, Info.GarrisonDemandCap);
 			if (shortfall == 0)
 				return;

@@ -99,7 +99,12 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var src = RepoFile(Mod + "GarrisonContestBotModule.cs");
 			Assert.That(src, Does.Contain("if (flankActive)\n\t\t\t\tranked = ranked.ThenByDescending(c => c.FlankScore);"), "score is an extra sort key, no candidate is removed");
-			Assert.That(src, Does.Contain("var flankPick = flankActive && garrison.FlankScore > 0 && flankClaims.Count < flankMax;"));
+			Assert.That(src, Does.Contain("var flankPick = flankActive && garrison.FlankScore > 0;"));
+			Assert.That(src, Does.Contain("if (flankActive && garrison.FlankScore > 0 && flankClaims.Count >= flankMax)\n\t\t\t\t\tcontinue;"), "N2: past the house cap a flank house is left alone, never given the larger ordinary claim");
+			Assert.That(src, Does.Contain("? Math.Min(candidates[0].MaxWeight, FlankWalkers())"), "N3: the infantry request is sized by the flank walkers when the best house is a flank house");
+			Assert.That(src, Does.Contain("void RequestGarrisonInfantry(IBot bot, int desired, int readyCapable)"));
+			Assert.That(RepoFile(Mod + "GarrisonContestBotModule.Flank.cs"), Does.Contain("int FlankMaxHouses() => Math.Min(Info.MaxConcurrentClaims, FlankKnob(FlankMaxHousesKnob, Info.GarrisonFlankMaxHouses, 1, 4));"), "N1: never above MaxConcurrentClaims");
+			Assert.That(new GarrisonContestBotModuleInfo().GarrisonFlankMaxHouses, Is.LessThanOrEqualTo(new GarrisonContestBotModuleInfo().MaxConcurrentClaims), "N1: the prior fits the claim cap");
 			foreach (var reason in new[] { "claims_full", "no_anchor", "no_candidate", "below_floor", "no_capable", "no_walkers", "ordered" })
 				Assert.That(src, Does.Contain("GarrisonRow(" + (reason == "below_floor" ? "capable.Count > 0 ? \"below_floor\" : \"no_capable\"" : reason == "no_capable" ? "capable.Count > 0 ? \"below_floor\" : \"no_capable\"" : "\"" + reason + "\"")), reason);
 

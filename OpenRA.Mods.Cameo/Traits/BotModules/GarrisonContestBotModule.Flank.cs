@@ -35,8 +35,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("GARRISON-FLANK-01 prior, learned (gf.side_cells): cells beside the axis where the score falls to 0. Range 4-30.")]
 		public readonly int GarrisonFlankSideCells = 12;
 
-		[Desc("GARRISON-FLANK-01 prior, learned (gf.max_houses): flank claims at once. Range 1-8.")]
-		public readonly int GarrisonFlankMaxHouses = 6;
+		[Desc("GARRISON-FLANK-01 prior, learned (gf.max_houses): flank claims at once, never above MaxConcurrentClaims (4). Range 1-4.")]
+		public readonly int GarrisonFlankMaxHouses = 4;
 
 		[Desc("GARRISON-FLANK-01 prior, learned (gf.walkers_per_house): garrison weight sent into a flank house (the USER sent one). Range 1-4.")]
 		public readonly int GarrisonFlankWalkersPerHouse = 1;
@@ -149,7 +149,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		static int NearestCells(System.Collections.Generic.List<ContestCandidate> candidates, CPos anchor) =>
 			candidates.Count == 0 ? -1 : GarrisonFlankRules.ISqrt((candidates[0].Cell - anchor).LengthSquared);
 
-		int FlankMaxHouses() => FlankKnob(FlankMaxHousesKnob, Info.GarrisonFlankMaxHouses, 1, 8);
+		int FlankMaxHouses() => Math.Min(Info.MaxConcurrentClaims, FlankKnob(FlankMaxHousesKnob, Info.GarrisonFlankMaxHouses, 1, 4));
 
 		int FlankWalkers() => FlankKnob(FlankWalkersKnob, Info.GarrisonFlankWalkersPerHouse, 1, 4);
 
