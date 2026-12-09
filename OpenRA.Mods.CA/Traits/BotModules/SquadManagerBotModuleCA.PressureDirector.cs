@@ -178,7 +178,9 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (PressureDirectorRules.Ticks(phase, play.Enabled))
 				{
+					BotOrderSource.Enter("play", play.Id);
 					play.Tick(view, pressureContext);
+					BotOrderSource.Exit();
 					if (DecisionLogOn)
 						PressurePlayRow(play, "ticking", 0, 0);
 
@@ -186,7 +188,12 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				if (!PressureDirectorRules.AsksForBudget(phase, play.Enabled))
+				{
+					if (DecisionLogOn)
+						PressurePlayRow(play, "idle", 0, 0);
+
 					continue;
+				}
 
 				var wanted = play.BudgetWanted(view);
 				var granted = pressureLedger.Grant(play.Id, wanted);
@@ -201,7 +208,10 @@ namespace OpenRA.Mods.CA.Traits
 				if (DecisionLogOn)
 					PressurePlayRow(play, "start_attempt", wanted, granted, true);
 
-				if (!play.TryStart(view, granted, pressureContext))
+				BotOrderSource.Enter("play", play.Id);
+				var started = play.TryStart(view, granted, pressureContext);
+				BotOrderSource.Exit();
+				if (!started)
 				{
 					pressureLedger.Release(play.Id);
 					if (DecisionLogOn)

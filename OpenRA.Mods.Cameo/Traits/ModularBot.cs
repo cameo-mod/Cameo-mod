@@ -391,6 +391,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			NotifyDisposition(false, item.Order, BotOrderOutcome.LocallyQueued);
 #if CAMEO_DEV_LOGGING
 			defendReactions?.Reaction(world.WorldTick, BotIssuer.TypeOf(item.Issuer));
+			if (moduleLogOn)
+				NoteOrderSource(item.Order, item.Issuer);
 #endif
 		}
 
@@ -773,6 +775,7 @@ namespace OpenRA.Mods.Cameo.Traits
 						continue;
 
 					issuer = issuerOf.TryGetValue(t, out var n) ? n : t.GetType().Name;
+					BotOrderSource.Reset(); // P4: DEV only (Conditional); every module call starts with no order-source scope open.
 
 					// STAGGER-ENG-01: an engine-owned module counts BotTick calls and cannot be edited here, so the
 					// gated visit replays its call once per elapsed tick. At N = 1 (and for every ungated bot) Elapsed
@@ -810,6 +813,10 @@ namespace OpenRA.Mods.Cameo.Traits
 					}
 #endif
 
+#if CAMEO_DEV_LOGGING
+					if (BotOrderSource.Depth != 0)
+						Log.Write("debug", $"AI {player.InternalName}: ORDERSOURCE depth {BotOrderSource.Depth} after {issuer} (tick {world.WorldTick})");
+#endif
 					issuer = null;
 				}
 			});

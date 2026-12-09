@@ -78,6 +78,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (tier == null)
 				return false;
 
+			squad.TargetSourceTier = (int)tier.Value;
+
 			// The raid's own pick becomes the group's target, so the other raids of the team join it instead of picking another (X14).
 			if (purpose == TargetPurpose.Harass && (tier == TargetTier.HighValue || tier == TargetTier.Visible) && squad.TargetActor != null)
 				HarassPublish(squad.TargetActor);

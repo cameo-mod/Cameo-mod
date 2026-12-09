@@ -48,7 +48,7 @@ namespace OpenRA.Mods.CA.Traits
 				decisionHub.Decisions.Commit(line);
 		}
 
-		/// <summary>The director's per-play outcome of one scan: ticking, no_budget (wanted and granted say which), try_start_refused or started (always written).</summary>
+		/// <summary>The director's per-play outcome of one scan: ticking, idle (neither ticks nor asks), no_budget (wanted and granted say which), start_attempt (always written) and try_start_refused (always written).</summary>
 		void PressurePlayRow(IPressurePlay play, string outcome, int wanted, int granted, bool force = false)
 		{
 			var line = PressureLine("pd_play", outcome, play.Id, force);

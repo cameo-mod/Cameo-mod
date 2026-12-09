@@ -39,6 +39,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		public SquadCAType Type;
 
+		/// <summary>PRESSURE-C4 P4: the TargetTier the squad last picked its target by (-1 = none). LOG DATA ONLY (the DEV order_src row): no decision reads it.</summary>
+		public int TargetSourceTier = -1;
+
 		internal IBot Bot;
 		internal World World;
 		internal SquadManagerBotModuleCA SquadManager;
@@ -173,10 +176,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (desire == null && Target.Type == TargetType.Actor)
 					SquadManager.CanaryObserved(Target.Actor, "squad-update-target");
 
+				// P4: the order-source scope (DEV only; a release build contains no call). Closed again before any return of this method.
+				BotOrderSource.Enter("squad", FuzzyStateMachine?.CurrentState, (int)Type, TargetSourceTier);
 				if (desire != null)
 					(desireController ??= new SquadDesireController<Actor>()).Tick(CreateDesireExecution(), desire);
 				else
 					FuzzyStateMachine.Update(this);
+
+				BotOrderSource.Exit();
 
 				if (SquadManager.Info.UseSquadOrderDedup)
 				{
