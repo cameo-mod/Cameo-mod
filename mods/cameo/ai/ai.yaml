@@ -4170,7 +4170,7 @@ Player:
 	# OBS-STYLE-PROVIDER-01: the observed style of the main target (apparent observations only; switch obs_style_provider, off by default; ablation row obs_style_provider).
 	ObservedStyleBotModule:
 		RequiresCondition: genericbot && obs_style_provider
-	# UNIT-EFFECT-PORT: the unit builder's learned unit-effect centres = the LearnAll knobs unit_effect.<type> (IBotUnitEffectCentre). Inert while UnitEffectEnabled is false
+	# UNIT-EFFECT-PORT: the unit builder's learned unit-effect centres = the LearnAll knobs unit_effect.<type> (IBotUnitEffectCentre). Inert while the unit-effect switch is off
 	# (every block) and neutral (1000) while learn_all is off or the snapshot holds no unit_effect knob.
 	UnitEffectKnobCentre:
 		RequiresCondition: genericbot && learn_all
