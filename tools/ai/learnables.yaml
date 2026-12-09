@@ -1083,7 +1083,7 @@ learnables:
         state: wired_inert_without_provider
     prod_cap.horizon_ticks:
         rank: 75
-        name: "Spend horizon in ticks: production capacity is short while the bank above the reserve exceeds what the busy unit queues spend in it (PROD-CAP-01, ablation row prod_cap_01; provisional rank)"
+        name: Spend horizon in ticks, production capacity is short while the bank above the reserve exceeds what the busy unit queues spend in it (PROD-CAP-01, ablation row prod_cap_01; provisional rank)
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ProdCap01.cs:BaseBuilderQueueManagerCA; ProdCapCA.cs:ProdCapCA
         knob: ProdCapHorizonTicks
         bounds: min=250,max=1500,safety_floor=250,unit=ticks
@@ -1135,6 +1135,51 @@ learnables:
         prior: 14
         feature_schema: S.army_value,E.seen_defence,M.pressure_outcome,personality
         credit_metric: pressure_value_traded_less_main_army_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    om.boost_k_permille:
+        rank: 79
+        name: Boost per mille per unit of outmatch deficit over own army value, capped at 200 (OUTMATCH-01 stage 1, ablation row outmatch_01; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.Outmatch01.cs:UnitBuilderBotModuleCA; BotModuleLogic/OutmatchCA.cs:OutmatchCA
+        knob: OutmatchBoostKPermille
+        bounds: min=50,max=1000,safety_floor=50,unit=permille
+        prior: 200
+        feature_schema: S.army_value,E.seen_army_value,S.team_seats,E.outcome,personality
+        credit_metric: army_value_ratio_at_first_contact_and_outcome_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    om.expect_permille:
+        rank: 80
+        name: Expected enemy army as per mille of the seen enemy army (OUTMATCH-01 stage 1, ablation row outmatch_01; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.Outmatch01.cs:UnitBuilderBotModuleCA; BotModuleLogic/OutmatchCA.cs:OutmatchCA
+        knob: OutmatchExpectPermille
+        bounds: min=1000,max=1500,safety_floor=1000,unit=permille
+        prior: 1100
+        feature_schema: S.army_value,E.seen_army_value,S.team_seats,E.outcome,personality
+        credit_metric: army_value_ratio_at_first_contact_and_outcome_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    om.counter_gain_pct:
+        rank: 81
+        name: Percent the unit roll counter strength grows by at the full outmatch boost (OUTMATCH-01 stage 1, ablation row outmatch_01; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.Outmatch01.cs:UnitBuilderBotModuleCA; BotModuleLogic/OutmatchCA.cs:OutmatchCA
+        knob: OutmatchCounterGainPct
+        bounds: min=0,max=300,safety_floor=0,unit=percent
+        prior: 100
+        feature_schema: S.army_value,E.seen_army_value,S.team_seats,E.outcome,personality
+        credit_metric: army_value_ratio_at_first_contact_and_outcome_residual
         scope_keys: faction,matchup,doctrine
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py

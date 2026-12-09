@@ -161,6 +161,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// PROD-CAP-01 (row prod_cap_01): the bank above the reserve exceeds what the busy unit queues spend in the learned horizon (ProdCapCA.Short). False = off, as before.
 		public bool ProdCapShort;
+
+		// OUTMATCH-01 (row outmatch_01): cash kept for units on top of the S9/S10 building reserve while the seat is behind its outmatch target. 0 = off, as before.
+		public int OutmatchReserve;
 		public int S8HoldMaxTicks;
 		public int S8HoldMinBankPercent;
 		public string S8HoldName;

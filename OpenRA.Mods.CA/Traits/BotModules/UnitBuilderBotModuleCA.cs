@@ -176,6 +176,20 @@ namespace OpenRA.Mods.CA.Traits
 			"Harvesters stay out of the roll (their own target). Needs FairProducerService. Gated by SwitchCondition; row ub_unit_roll.")]
 		public readonly bool UnitRoll = false;
 
+		[Desc("OUTMATCH-01 stage 1 (row outmatch_01; needs UnitRoll). The seat wants an army worth the enemy army it has SEEN x OutmatchExpectPermille x the tier's outmatch factor",
+			"(1000 + 50 (r + 1) per mille, Hard = 1.25), split over the living seats of its team. While it is short of that, the unit roll's counter strength grows (it builds what answers",
+			"the seen army) and the base builder keeps extra cash for units before S9/S10 buildings. Observation only: the input is this module's observed-enemy memory. Off = as before.")]
+		public readonly bool Outmatch = false;
+
+		[Desc("OUTMATCH-01 prior, learned (om.boost_k_permille): boost per mille = deficit x this / own army value, capped at 200. Range 50-1000.")]
+		public readonly int OutmatchBoostKPermille = 200;
+
+		[Desc("OUTMATCH-01 prior, learned (om.expect_permille): the expected enemy army as per mille of the seen one. Range 1000-1500.")]
+		public readonly int OutmatchExpectPermille = 1100;
+
+		[Desc("OUTMATCH-01 prior, learned (om.counter_gain_pct): percent the unit roll's counter strength grows by at the full boost. Range 0-300.")]
+		public readonly int OutmatchCounterGainPct = 100;
+
 		[Desc("UNIT-ALL-01: the epsilon of the roll: a candidate's weight is at least this percent of the mean candidate weight.")]
 		public readonly int UnitRollFloorPct = 5;
 
@@ -3326,6 +3340,9 @@ namespace OpenRA.Mods.CA.Traits
 			var strength = new int[UnitRoll.ProfileNames.Length];
 			for (var p = 0; p < strength.Length; p++)
 				strength[p] = RollStrength(p);
+
+			// OUTMATCH-01 (row outmatch_01): behind the outmatch target = the counter to the seen enemy army weighs more. Row off = the strength as is.
+			strength[UnitRoll.Counter] = OutmatchCounterStrength(strength[UnitRoll.Counter]);
 
 			var deficits = strength[UnitRoll.RoleDeficit] > 0 ? RollRoleDeficits(roles) : null;
 			var providers = strength[UnitRoll.Learned] > 0 ? ActiveProductionWeights() : null;

@@ -160,6 +160,9 @@ namespace OpenRA.Mods.CA.Traits
 			// PROD-CAP-01 (row prod_cap_01): production capacity short = the cycle is walked right behind the opening and is open without the tier line.
 			s.ProdCapShort = ProdCapShort(s);
 
+			// OUTMATCH-01 (row outmatch_01): behind the outmatch target = extra defence and fraction buildings wait for more cash (units first). 0 with the row off.
+			s.OutmatchReserve = OutmatchReserve();
+
 			// CASH-LIVENESS-01 (cl_cap_spend): at the unit cap with spare cash the reserve that keeps cash for units is 0.
 			if (baseBuilder.UnitCapSpare())
 				s.ProductionCashReserve = 0;
@@ -365,7 +368,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var startCost = baseBuilder.ProductionCost(queue, start);
 			// CONSOLIDATE-03 P2 (a): A6 is the cash ledger's building admission (the same test, CashLedger.AdmitBuilding).
-			if (!CashLedger.AdmitBuilding(s.Bank, startCost, CashLedger.BuildingReserve(c.Stage, s.ProductionCashReserve, s.ReserveLean)).Ok)
+			if (!CashLedger.AdmitBuilding(s.Bank, startCost, OutmatchCA.StageReserve(c.Stage, CashLedger.BuildingReserve(c.Stage, s.ProductionCashReserve, s.ReserveLean), s.OutmatchReserve)).Ok)
 			{
 				// TECHCHAIN-PAYGO-01 (bb_techchain_paygo): an S3/S5 tech-chain start rides with any bank above 0 while no other tech-chain item is in flight.
 				// Off, or any other start: the full-cost test as before. A held tech-chain start writes the DEV row pipeline_a6_hold.
