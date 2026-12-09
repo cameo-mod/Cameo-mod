@@ -69,6 +69,7 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablateTpKernel;
 		AblationLatch ablateTpFocusAll;
 		AblationLatch ablateTpAlloc;
+		AblationLatch ablateTpAllocSubset;
 
 		internal bool TpCombatFirstOn => Info.TargetPrioCombatFirst && !IsTraitDisabled && !ablateTpCombatFirst.Off(Player, AblationIds.TargetPrioCombatFirst);
 		internal bool TpKernelOn => Info.TargetPrioEdpsKernel && !IsTraitDisabled && !ablateTpKernel.Off(Player, AblationIds.TargetPrioEdpsKernel);
@@ -76,6 +77,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>06 section 8: tp_alloc needs tp_combat_first; with that row off the allocator is off.</summary>
 		internal bool TpAllocOn => Info.TargetPrioAllocator && TpCombatFirstOn && !ablateTpAlloc.Off(Player, AblationIds.TargetPrioAllocator);
+
+		/// <summary>TP-2 S1c: tp_alloc_subset needs tp_alloc; off = greedy + trim.</summary>
+		internal bool TpAllocSubsetOn => Info.TargetPrioAllocSubset && TpAllocOn && !ablateTpAllocSubset.Off(Player, AblationIds.TargetPrioAllocSubset);
 
 		static readonly ConditionalWeakTable<SquadCA, TargetPrioSquadState> TpStates = new();
 		static readonly ConditionalWeakTable<Actor, TpShooter> TpShooters = new();
@@ -479,6 +483,9 @@ namespace OpenRA.Mods.CA.Traits
 			var free = new List<Actor>(st.Shooters);
 			int covered = 0, partial = 0, pairs = 0, targets = 0;
 
+			// TP-2 S1c (row tp_alloc_subset, default off): read once per visit; every group's plan uses the same setting.
+			var subset = TpAllocSubsetOn;
+
 			for (var g = 0; g < groups && free.Count > 0; g++)
 			{
 				kept.Clear();
@@ -504,6 +511,7 @@ namespace OpenRA.Mods.CA.Traits
 				alloc.Interval = interval;
 				alloc.Horizon = horizon;
 				alloc.MarginPermille = margin;
+				alloc.SubsetSearch = subset;
 				for (var i = 0; i < free.Count; i++)
 				{
 					var m = free[i];
@@ -535,6 +543,9 @@ namespace OpenRA.Mods.CA.Traits
 
 				alloc.Plan();
 				pairs += alloc.Pairs;
+
+				// S1c: the search steps share the per-tick pair quota (at most 4096 per plan; 0 with the row off).
+				tpPairsUsed += alloc.SubsetSteps;
 				targets += keptActors.Count;
 				for (var j = 0; j < keptActors.Count; j++)
 				{

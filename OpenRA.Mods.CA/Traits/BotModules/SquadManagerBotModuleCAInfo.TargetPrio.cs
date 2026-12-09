@@ -31,6 +31,11 @@ namespace OpenRA.Mods.CA.Traits
 			"the members whose next volleys kill it, the rest go on to the next target; no spread, no overkill. Off = the per-member kernel.")]
 		public readonly bool TargetPrioAllocator = false;
 
+		[Desc("TARGET-PRIO TP-2 S1c (DEV row tp_alloc_subset; needs TargetPrioAllocator). On: the chosen target's kill set is refined by a bounded exact subset search " +
+			"(at most 12 candidates that land no later than the greedy set, 4096 steps per plan, counted in the pair quota): least overkill, then the earlier last shot, " +
+			"then fewer shooters; a tie keeps the greedy set. Off = greedy + trim.")]
+		public readonly bool TargetPrioAllocSubset = false;
+
 		[Desc("TARGET-PRIO S1b (DEV row tp_focus_guerrilla). On: focus fire for Guerrilla squads in their hit state and in the harvester raid's strike, inside their own raid order " +
 			"(harvesters and the squad's priority tags first, no combat-first filter). Off = their attack-move.")]
 		public readonly bool TargetPrioFocusGuerrilla = false;

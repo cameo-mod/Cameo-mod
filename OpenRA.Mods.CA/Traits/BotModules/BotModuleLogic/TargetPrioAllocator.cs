@@ -103,6 +103,17 @@ namespace OpenRA.Mods.CA.Traits
 		/// 24 x 40 x 39 / 2 = 18 720, inside the 23 040 steps of 06 section 7.</summary>
 		public int SortSteps;
 
+		/// <summary>TP-2 S1c (row tp_alloc_subset; the caller sets it each plan, default off): refine the chosen target's full kill set by a
+		/// bounded exact subset search. Off = greedy + trim, as before.</summary>
+		public bool SubsetSearch;
+
+		/// <summary>S1c: at most 12 candidate shooters per refined set and 4096 search steps per plan (the caller adds the steps to its pair quota).</summary>
+		public const int SubsetPoolMax = 12;
+		public const int SubsetStepCap = 4096;
+
+		/// <summary>S1c: search steps of the last plan, at most <see cref="SubsetStepCap"/>; 0 with <see cref="SubsetSearch"/> off.</summary>
+		public int SubsetSteps;
+
 		// ---- work buffers ----
 		readonly long[] goal = new long[MaxTargets];
 		int[] setBuf = new int[MaxShooters];
@@ -114,6 +125,19 @@ namespace OpenRA.Mods.CA.Traits
 		// target, volley, id) does not change inside a plan, so BuildSet walks this order and skips the assigned shooters.
 		readonly int[] sorted = new int[MaxShooters * MaxTargets];
 		readonly int[] sortedCount = new int[MaxTargets];
+
+		// S1c search state (fixed size, no allocation in a plan).
+		readonly int[] subPool = new int[SubsetPoolMax];
+		readonly long[] subSuffix = new long[SubsetPoolMax + 1];
+		readonly int[] subCur = new int[SubsetPoolMax];
+		readonly int[] subBest = new int[SubsetPoolMax];
+		int subPoolCount;
+		int subTarget;
+		long subGoal;
+		long subBestOver;
+		long subBestLatest;
+		int subBestCount;
+		bool subFound;
 
 		public static int Pair(int shooter, int target) => shooter * MaxTargets + target;
 
@@ -177,6 +201,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			SortSteps = 0;
+			SubsetSteps = 0;
 			for (var j = 0; j < m; j++)
 			{
 				var row = j * MaxShooters;
@@ -234,6 +259,13 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (best < 0)
 					break;
+
+				// S1c: only the chosen target's full set is refined (the greedy t picked the target; the refined set lands no later).
+				if (bestFull && SubsetSearch)
+				{
+					bestCount = Refine(best, bestBuf, bestCount);
+					bestFinisher = bestCount == 1;
+				}
 
 				var reason = !bestFull ? TargetPrioAssignReason.Partial
 					: bestFinisher ? TargetPrioAssignReason.Finisher
@@ -365,6 +397,121 @@ namespace OpenRA.Mods.CA.Traits
 
 			t = largest + interval;
 			return count;
+		}
+
+		/// <summary>
+		/// TP-2 S1c (CHATGPT_S9_TRIAGE_01 row 4; S10 row 16 checklist): the greedy + trim set is not overkill-optimal (need 100, volleys
+		/// 90 / 60 / 40: greedy 150, best 100). The greedy set of <paramref name="buf"/> is the incumbent (a valid answer before any search). The pool is
+		/// the free eligible shooters of j that land no later than the greedy set's latest a, volley descending (then a, then id), at most 12.
+		/// A depth-first include/exclude search with a suffix-sum prune looks for a set that reaches the goal with a better key: less overkill,
+		/// then an earlier latest a, then fewer shooters. A full tie keeps the incumbent, so the result is deterministic and never worse than greedy.
+		/// Stops at <see cref="SubsetStepCap"/> steps per plan, keeping the best set found so far. Returns the set size written to buf.
+		/// </summary>
+		int Refine(int j, int[] buf, int count)
+		{
+			var need = goal[j];
+			long sum = 0;
+			long latest = 0;
+			for (var k = 0; k < count; k++)
+			{
+				var p = Pair(buf[k], j);
+				sum += Volley[p];
+				latest = Math.Max(latest, Impact[p]);
+			}
+
+			subTarget = j;
+			subGoal = need;
+			subBestOver = sum - need;
+			subBestLatest = latest;
+			subBestCount = count;
+			subFound = false;
+
+			// Pool: bounded insertion over j's presorted eligible shooters, free ones with a <= the incumbent's latest a.
+			subPoolCount = 0;
+			var row = j * MaxShooters;
+			for (var k = 0; k < sortedCount[j]; k++)
+			{
+				var i = sorted[row + k];
+				if (Assigned[i] >= 0 || Impact[Pair(i, j)] > latest)
+					continue;
+
+				var pos = subPoolCount < SubsetPoolMax ? subPoolCount++ : SubsetPoolMax;
+				while (pos > 0 && PoolsBefore(i, subPool[pos - 1], j))
+				{
+					if (pos < SubsetPoolMax)
+						subPool[pos] = subPool[pos - 1];
+
+					pos--;
+				}
+
+				if (pos < SubsetPoolMax)
+					subPool[pos] = i;
+			}
+
+			subSuffix[subPoolCount] = 0;
+			for (var k = subPoolCount - 1; k >= 0; k--)
+				subSuffix[k] = subSuffix[k + 1] + Volley[Pair(subPool[k], j)];
+
+			Search(0, 0, 0, 0);
+			if (!subFound)
+				return count;
+
+			for (var k = 0; k < subBestCount; k++)
+				buf[k] = subBest[k];
+
+			return subBestCount;
+		}
+
+		void Search(int k, int depth, long sum, long latest)
+		{
+			if (SubsetSteps >= SubsetStepCap)
+				return;
+
+			SubsetSteps++;
+			if (sum >= subGoal)
+			{
+				Consider(depth, sum - subGoal, latest);
+				return;
+			}
+
+			// Suffix prune: the rest of the pool cannot reach the goal. Overkill is at least 0, so with a zero-overkill best a later latest a never wins.
+			if (k == subPoolCount || sum + subSuffix[k] < subGoal || (subBestOver == 0 && latest > subBestLatest))
+				return;
+
+			var p = Pair(subPool[k], subTarget);
+			subCur[depth] = subPool[k];
+			Search(k + 1, depth + 1, sum + Volley[p], Math.Max(latest, Impact[p]));
+			Search(k + 1, depth, sum, latest);
+		}
+
+		void Consider(int size, long over, long latest)
+		{
+			if (over > subBestOver)
+				return;
+
+			if (over == subBestOver && (latest > subBestLatest || (latest == subBestLatest && size >= subBestCount)))
+				return;
+
+			subBestOver = over;
+			subBestLatest = latest;
+			subBestCount = size;
+			subFound = true;
+			for (var k = 0; k < size; k++)
+				subBest[k] = subCur[k];
+		}
+
+		/// <summary>S1c pool order: volley descending, then the earlier shot, then the lower id.</summary>
+		bool PoolsBefore(int x, int y, int j)
+		{
+			var px = Pair(x, j);
+			var py = Pair(y, j);
+			if (Volley[px] != Volley[py])
+				return Volley[px] > Volley[py];
+
+			if (Impact[px] != Impact[py])
+				return Impact[px] < Impact[py];
+
+			return ShooterId[x] < ShooterId[y];
 		}
 
 		/// <summary>06 4.1 step 2: from the smallest volley up, drop a shooter while the rest still reaches the need. Keeps the order.</summary>
