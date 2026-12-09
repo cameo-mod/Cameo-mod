@@ -9,6 +9,10 @@
  */
 #endregion
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	/// <summary>
@@ -78,5 +82,33 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>A camp shoots an enemy engineer only when it is visible, carries a capture trait, and belongs to an enemy.</summary>
 		public static bool IsEnemyEngineerTarget(bool visible, bool hasCaptureTrait, bool enemyOwned) =>
 			visible && hasCaptureTrait && enemyOwned;
+
+		/// <summary>One buildable unit's facts for the contest group. Caller-derived and world-free.</summary>
+		public readonly record struct ContestUnit(string Name, int Cost, int Speed, bool Aircraft, bool AttacksInfantry, bool DamagesBuilding);
+
+		/// <summary>The contest group: a fast anti-infantry escort plus at least one building-killer. Never escort-only.</summary>
+		public readonly record struct ContestGroup(string Escort, string Breaker);
+
+		/// <summary>S4c selection (Leader ruling 12-09). Escort = the cheapest buildable ground unit that attacks infantry and meets the
+		/// learned speed floor, then faster, then by name. Breaker = the cheapest buildable ground unit that damages buildings and is not
+		/// the escort, then by name. No escort or no breaker means no group, so a dog is never sent to a site alone.</summary>
+		public static ContestGroup? PickContestGroup(IEnumerable<ContestUnit> buildable, int escortSpeedFloor)
+		{
+			var escort = buildable
+				.Where(u => !u.Aircraft && u.AttacksInfantry && u.Speed >= escortSpeedFloor)
+				.OrderBy(u => u.Cost).ThenByDescending(u => u.Speed).ThenBy(u => u.Name, StringComparer.Ordinal)
+				.Cast<ContestUnit?>().FirstOrDefault();
+			if (escort == null)
+				return null;
+
+			var breaker = buildable
+				.Where(u => !u.Aircraft && u.DamagesBuilding && u.Name != escort.Value.Name)
+				.OrderBy(u => u.Cost).ThenBy(u => u.Name, StringComparer.Ordinal)
+				.Cast<ContestUnit?>().FirstOrDefault();
+			if (breaker == null)
+				return null;
+
+			return new ContestGroup(escort.Value.Name, breaker.Value.Name);
+		}
 	}
 }

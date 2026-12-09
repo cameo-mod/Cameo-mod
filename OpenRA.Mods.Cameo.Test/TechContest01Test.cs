@@ -141,5 +141,72 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(TechContestRules.IsTechSiteGivesTech(true, false, false, true), Is.False, "not capturable");
 			Assert.That(TechContestRules.IsTechSiteGivesTech(false, true, false, true), Is.False, "not a building");
 		}
+
+		[Test]
+		public void SovietsEscortIsTheFastDogAndTheBreakerIsARiflemanThatDamagesBuildings()
+		{
+			var units = new[]
+			{
+				new TechContestRules.ContestUnit("ra1_soviets_dog", 200, 100, false, true, false),
+				new TechContestRules.ContestUnit("ra1_soviets_rifleinfantry", 110, 55, false, true, true),
+			};
+			var group = TechContestRules.PickContestGroup(units, 100);
+			Assert.That(group.HasValue, Is.True, "a dog escort and a rifle breaker form a group");
+			Assert.That(group.Value.Escort, Is.EqualTo("ra1_soviets_dog"));
+			Assert.That(group.Value.Breaker, Is.EqualTo("ra1_soviets_rifleinfantry"));
+		}
+
+		[Test]
+		public void ZergEscortIsGroundInfantryNeverAnAircraft()
+		{
+			var units = new[]
+			{
+				new TechContestRules.ContestUnit("zerg_zergling", 200, 110, false, true, false),
+				new TechContestRules.ContestUnit("zerg_infestedterranbomber", 400, 90, true, true, true),
+				new TechContestRules.ContestUnit("synthetic_ground_breaker", 100, 76, false, true, true),
+			};
+			var group = TechContestRules.PickContestGroup(units, 100);
+			Assert.That(group.HasValue, Is.True);
+			Assert.That(group.Value.Escort, Is.EqualTo("zerg_zergling"), "the bomber is aircraft and never the escort");
+			Assert.That(group.Value.Breaker, Is.EqualTo("synthetic_ground_breaker"), "the bomber is aircraft and never the breaker");
+		}
+
+		[Test]
+		public void NoBreakerMeansNoGroup()
+		{
+			var units = new[]
+			{
+				new TechContestRules.ContestUnit("ra1_soviets_dog", 200, 100, false, true, false),
+			};
+			Assert.That(TechContestRules.PickContestGroup(units, 100).HasValue, Is.False, "a dog alone cannot destroy a derrick");
+		}
+
+		[Test]
+		public void EscortOnlyIsNeverAGroup()
+		{
+			var lone = new[]
+			{
+				new TechContestRules.ContestUnit("ra1_soviets_dog", 200, 100, false, true, true),
+			};
+			Assert.That(TechContestRules.PickContestGroup(lone, 100).HasValue, Is.False, "an escort that also damages buildings still needs a different breaker");
+
+			var aircraftOnly = new[]
+			{
+				new TechContestRules.ContestUnit("ra1_soviets_dog", 200, 100, false, true, false),
+				new TechContestRules.ContestUnit("synthetic_aircraft_breaker", 300, 90, true, false, true),
+			};
+			Assert.That(TechContestRules.PickContestGroup(aircraftOnly, 100).HasValue, Is.False, "aircraft never breaks a site");
+		}
+
+		[Test]
+		public void FloorAboveEveryUnitMeansNoEscortAndNoGroup()
+		{
+			var units = new[]
+			{
+				new TechContestRules.ContestUnit("ra1_soviets_dog", 200, 100, false, true, false),
+				new TechContestRules.ContestUnit("ra1_soviets_rifleinfantry", 110, 55, false, true, true),
+			};
+			Assert.That(TechContestRules.PickContestGroup(units, 200).HasValue, Is.False, "the learned floor is an input: no unit meets it");
+		}
 	}
 }
