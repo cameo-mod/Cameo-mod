@@ -108,6 +108,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The path of cells from the first node after the frontier to the goal region, empty when an own building is already in the goal region. Valid after Step returned Found.</summary>
 		public IReadOnlyList<CPos> Path => path ?? (IReadOnlyList<CPos>)Array.Empty<CPos>();
 
+		/// <summary>The cost of the found route in cells: the edge lengths plus one cell per link. Infinity until the search has found a path (and for an unreachable goal). Read only; L2b scores the legs of the rolling route with it.</summary>
+		public double RouteCost { get; private set; } = double.PositiveInfinity;
+
+		/// <summary>The links the found route needs: one per path cell, none before a path is found and none when an own building is already in the goal region. Read only.</summary>
+		public int Links => path?.Count ?? 0;
+
 		/// <summary>Nodes expanded over all Step calls.</summary>
 		public int Expansions { get; private set; }
 
@@ -199,6 +205,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var cell = CellOf(key);
 				if (InGoal(cell))
 				{
+					RouteCost = node.G;
 					path = Build(key);
 					verdict = CrawlRouteVerdict.Found;
 					return verdict;
@@ -313,6 +320,38 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>Most resource cells of the goal field the goal-region test reads per node (an even sample of the field): the test is run only by nodes near the goal, each at most once, and costs at most this many distance checks.</summary>
 		public const int MaxGoalCells = 48;
+
+		/// <summary>
+		/// The goal region of a field for a search: the radius around its centre (the reach plus the field's own extent) and the per-node test, an even sample of at most <see cref="MaxGoalCells"/> cells of the field each
+		/// within the reach of a node, so the region is never over-claimed. A field with no cells has no per-node test (null): the radius alone decides. Pure; the legs of the rolling route (L2b) build their goal region with
+		/// it, the committed goal's start (L2) builds the same region inline.
+		/// </summary>
+		public static Func<CPos, bool> GoalRegion(IReadOnlyList<CPos> fieldCells, CPos center, int reachCells, out int radiusCells)
+		{
+			var reach = Math.Max(1, reachCells);
+			radiusCells = reach;
+			if (fieldCells == null || fieldCells.Count == 0)
+				return null;
+
+			var extent = 0;
+			foreach (var c in fieldCells)
+				extent = Math.Max(extent, (c - center).Length);
+
+			radiusCells = reach + extent;
+			var sample = Thin(fieldCells, MaxGoalCells);
+			var reachSq = (long)reach * reach;
+			return cell =>
+			{
+				foreach (var c in sample)
+					if ((long)(c - cell).LengthSquared <= reachSq)
+						return true;
+
+				return false;
+			};
+		}
+
+		/// <summary>The least budget a search slice is started with: one node costs at most its offset count (the 112 reach offsets of a source on the fine lattice), so a slice with this much left never goes over it.</summary>
+		public const int MinSliceLookups = 256;
 
 		/// <summary>The expansions of one call for a lattice spacing.</summary>
 		public static int Budget(int stride) => stride <= FineStride ? FineExpansionsPerCall : ExpansionsPerCall;

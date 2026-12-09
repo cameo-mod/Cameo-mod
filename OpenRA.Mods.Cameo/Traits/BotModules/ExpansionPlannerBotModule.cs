@@ -271,6 +271,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"not the straight line to the field. A goal with no buildable path is parked and logged (no_buildable_path); while the bounded search is running no link is wanted (route_searching). Needs crawl_goal_commit. Off = the aim is the straight edge of the field (the pre-row behaviour).")]
 		public readonly bool CrawlRoute = false;
 
+		[Desc("CRAWL-LEARN-01 L2b ROLLING ROUTE (ablation row crawl_window; PLAN_03; USER addendum U1, 12-09): the next three crawl fields are chosen as ONE route: every ordered triple of the six best fields is scored as income over time per cell of construction route (route distances around cliffs and water, from the crawl route search; legs measured one search slice at a time),",
+			"and the head of the best triple is the field the crawl picks when no goal is committed. Only the head is reserved against the MCV planner; fields 2 and 3 are free for it and the window is re-planned when one is taken. Needs crawl_route. Off = the lookahead's hop-count order (the pre-row behaviour).")]
+		public readonly bool CrawlWindow = false;
+
+		[Desc("CRAWL-LEARN-01 L2b: the prior of the learned knob crawl.route_discount_permille (bounds 1..100), the share of a field's income, in per mille, that is lost for every cell of construction route crawled before its refinery can start. Read through the learned-knob seam; without a provider the prior stands. Only read with CrawlWindow on.")]
+		public readonly int CrawlRouteDiscountPermille = 15;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -1488,6 +1495,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				SeedCrawlGoalContext(yards, teamClaimCenters);
 				var crawlCandidates = scores.Where(f => CrawlLookaheadEligible(f, yards, teamClaimCenters)).ToArray();
 				var itinerary = CrawlFieldLookahead.Replan(crawlCandidates, crawlItinerary, Info.ReachCells, Info.LinkStepCells);
+				itinerary = CrawlWindowOrder(crawlCandidates, itinerary);
 				var reached = itinerary.Length > 0 && itinerary[0].Hops <= 0 ? itinerary[0].Index : -1;
 				var tick = world.WorldTick;
 				// EXPAND-FIX-01 F7 (TEXP-STOP-01): a field already in reach ends the link toward it at once, without waiting for its refinery; the park below then redirects the crawl.
@@ -1510,6 +1518,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					crawlRefineryWait.Observe(-1, tick, 0);
 					itinerary = CrawlFieldLookahead.Replan(crawlCandidates.Where(f => f.Index != reached).ToArray(),
 						crawlItinerary, Info.ReachCells, Info.LinkStepCells);
+					itinerary = CrawlWindowOrder(crawlCandidates.Where(f => f.Index != reached).ToArray(), itinerary);
 #if CAMEO_DEV_LOGGING
 					var flight = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight;
 					if (flight?.FlightEnabled == true)
@@ -4654,6 +4663,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				crawlTargetEdge = null;
 				frontSafety.ResetCorridor();
 			}
+
+			StepCrawlWindowLeg(buildingTiles, crawlLink);
 
 			(claimField, wantsRefinery) = ClaimSelection(lawClaims, wantsRefinery,
 				lawClaims ? (FieldScore?)null : BestClaimField(scores));

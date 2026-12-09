@@ -140,6 +140,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var begin = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
 			var verdict = crawlRouteSearch.Step(CrawlRoute.Budget(crawlRouteStride), CrawlRoute.TerrainTestsPerCall, CrawlRoute.LookupsPerCall);
+			CrawlPlanSpent(crawlRouteSearch.LastCallLookups);
 #if CAMEO_DEV_LOGGING
 			var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - begin) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 			if (world.WorldTick > 10)
@@ -219,6 +220,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// and in the meantime the aim of the last finished scan stands, or no link is wanted when there is none yet. Never a straight aim, never a spike (Orchestrator ruling on f03401039).
 			crawlRouteAimScan ??= new CrawlRouteAimScan(crawlRouteSearch.Path, buildingTiles, Info.ReachCells, CrawlRoute.CoverCells(crawlRouteStride, Info.LinkStepCells, Info.ReachCells));
 			var finished = crawlRouteAimScan.Step(Math.Max(0, CrawlRoute.LookupsPerCall - crawlRouteSearch.LastCallLookups), out var kind, out aim);
+			CrawlPlanSpent(crawlRouteAimScan.LastCallLookups);
 #if CAMEO_DEV_LOGGING
 			LogCrawlRouteWork("aim", goal.Index, aimBegin, crawlRouteAimScan.LastCallLookups);
 #endif

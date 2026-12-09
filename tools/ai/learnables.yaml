@@ -1066,3 +1066,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.route_discount_permille:
+        rank: 64
+        name: Share of a field's income in per mille that is lost for every cell of construction route crawled before its refinery can start (CRAWL-LEARN-01 L2b, ablation row crawl_window)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlWindow.cs:ExpansionPlannerBotModule; CrawlWindow.cs:CrawlWindow
+        knob: CrawlRouteDiscountPermille
+        bounds: min=1,max=100,safety_floor=1,unit=per_mille_per_cell
+        prior: 15
+        feature_schema: S.crawl_window_replans,S.crawl_links_placed,S.field_value_rank_of_refused_target,E.seen_defence,E.outcome,personality
+        credit_metric: claimed_field_value_per_minute_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
