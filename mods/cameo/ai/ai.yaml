@@ -4951,6 +4951,8 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
+		TargetPrioAllocSubset: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5187,6 +5189,8 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
+		TargetPrioAllocSubset: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5419,6 +5423,8 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
+		TargetPrioAllocSubset: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5653,6 +5659,8 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
+		TargetPrioAllocSubset: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5887,6 +5895,8 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
+		TargetPrioAllocSubset: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -6118,6 +6128,8 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
+		TargetPrioAllocSubset: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true

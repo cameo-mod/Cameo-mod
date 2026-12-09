@@ -300,7 +300,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(AblationIds.TargetPrioAllocSubset, Is.EqualTo("tp_alloc_subset"));
 			Assert.That(Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TargetPrio.cs"), Does.Contain("public readonly bool TargetPrioAllocSubset = false;"));
-			Assert.That(Source("packaging/ai.yaml"), Does.Not.Contain("TargetPrioAllocSubset"), "not armed in any bot block");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(Source("packaging/ai.yaml"), @"\n\t\tTargetPrioAllocSubset: true\n").Count, Is.EqualTo(6),
+				"F8: armed in the six generic blocks, not in classic");
 
 			var src = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs");
 			Assert.That(src, Does.Contain("internal bool TpAllocSubsetOn => Info.TargetPrioAllocSubset && TpAllocOn && !ablateTpAllocSubset.Off(Player, AblationIds.TargetPrioAllocSubset);"));
