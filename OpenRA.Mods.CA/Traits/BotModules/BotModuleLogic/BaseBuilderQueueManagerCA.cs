@@ -4157,16 +4157,29 @@ namespace OpenRA.Mods.CA.Traits
 				advanceStats.StreamCells = stream.Count;
 				advanceStats.Partition = streamPartition;
 
+				// CRAWL-FIX-E X4 (crawl_search_exhausted_why, review K1/K2): only in a DEV build and only while the crawl decision log is active, a placement-test refusal is split by its first cause
+				// (at most three O(footprint) lookups, first hit wins) for the crawl_no_forward_cell row. It reads only; the verdict, the counters and the budget of the search are the same either way.
+#if CAMEO_DEV_LOGGING
+				var placeSplit = baseBuilder.CrawlLog.Active;
+				if (placeSplit)
+					advanceStats.GapCells = gap;
+#endif
+
 				var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, target, frontierSq,
 					sorted, reachSq,
 					cell =>
 					{
 						refusedBy = 0;
-						return BaseBuilderQueueEvalCA.PlacementCellAdmitted(
+						var admitted = BaseBuilderQueueEvalCA.PlacementCellAdmitted(
 							() => world.CanPlaceBuilding(cell, actorInfo, bi, null) || Missed(ref advanceStats.RejectedPlace, 1),
 							() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell) || Missed(ref advanceStats.RejectedFar, 2),
 							() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
 							() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains) || Missed(ref advanceStats.RejectedGap, 3));
+#if CAMEO_DEV_LOGGING
+						if (placeSplit && refusedBy == 1)
+							BaseBuilderQueueEvalCA.CountPlaceRefusal(advanceStats, cell, CrawlPlaceRefusalClass(cell, actorInfo, bi, producer, distanceToBaseIsImportant));
+#endif
+						return admitted;
 					},
 					cell => bi.Tiles(cell), advanceStats, BaseBuilderQueueEvalCA.CrawlSearchBudget,
 					// a refusal that can lift with NO change of the key (RefusalCanLift): the gap buffer (an own building may go), or the engine placement test on a cell whose terrain is fine, with no building on it
@@ -4958,7 +4971,14 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							if (crawlLaw.WantedLinkBuilding == actorType)
 								crawlLaw.CrawlLinkNoAdvance();
-							baseBuilder.CrawlLog.NoForwardCell(actorType, crawlAim.Value, anchor, toward.Location, searchStats, world.WorldTick);
+
+							// CRAWL-FIX-E X4: the DEV-only extras of the verdict (footprint size, a cheaper link type that would have been legal and forward), computed only while the log is active.
+							CrawlDecisionLog.ExhaustedExtras? exhaustedWhy = null;
+#if CAMEO_DEV_LOGGING
+							if (baseBuilder.CrawlLog.Active)
+								exhaustedWhy = CrawlExhaustedExtras(actorType, producer, distanceToBaseIsImportant, frontierTiles, crawlAim.Value, searchStats);
+#endif
+							baseBuilder.CrawlLog.NoForwardCell(actorType, crawlAim.Value, anchor, toward.Location, searchStats, world.WorldTick, exhaustedWhy);
 #if CAMEO_DEV_LOGGING
 							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
 #endif

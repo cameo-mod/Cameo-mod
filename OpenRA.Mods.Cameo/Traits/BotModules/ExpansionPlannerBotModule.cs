@@ -4713,6 +4713,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			(claimField, wantsRefinery) = ClaimSelection(lawClaims, wantsRefinery,
 				lawClaims ? (FieldScore?)null : BestClaimField(scores));
+#if CAMEO_DEV_LOGGING
+			UpdateCrawlRefineryFollow(scores, refineryCells, refinery); // CRAWL-FIX-E X5, log only
+#endif
 
 			if (lawClaims)
 			{

@@ -395,6 +395,11 @@ namespace OpenRA.Mods.CA.Traits
 		// BOT-DECISION-LOG-01: the last state verdict logged (cap hold or skipped request). A repeat of it is not logged again;
 		// a harvester request resets it, so the next hold is logged as a change.
 		string lastHarvesterVerdict;
+
+#if CAMEO_DEV_LOGGING
+		/// <summary>CRAWL-FIX-E X5 (crawl_refinery_follow, DEV only, read by the planner's follow row): the latest harvester verdict row is a value-cap hold.</summary>
+		public bool CapHoldLatest => lastHarvesterVerdict == "harvester_cap_hold";
+#endif
 		AblationLatch ablateHarvesterSingleOwner; // UBA-HARV-01 row harvester_single_owner (no provider = switch active)
 
 		// HARV-CAP-01: the cap by standing refineries. The four values of the last evaluation go on every harvester decision line while the row is on.

@@ -156,6 +156,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Str("decision", "crawl_stop")
 				.Str("reason", "refinery_reachable")
 				.Int("field", field));
+#if CAMEO_DEV_LOGGING
+			// CRAWL-FIX-E X5: the field is followed until its refinery stands or it leaves the plan (crawl_refinery_follow).
+			StartCrawlRefineryFollow(field, tick);
+#endif
 		}
 
 		// EXPAND-FIX-01 F1-F4 (observation only): each record is written on its decision path, and only when the decision log is enabled.

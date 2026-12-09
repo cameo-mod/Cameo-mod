@@ -243,6 +243,19 @@ namespace OpenRA.Mods.CA.Traits
 			public CPos? FirstLegal;
 			public string Cause = "none";
 
+			/// <summary>
+			/// CRAWL-FIX-E X4 (crawl_search_exhausted_why, log only): the <see cref="RejectedPlace"/> refusals split by their first cause (<see cref="PlaceRefusalClass"/>): an actor or building on the
+			/// footprint, terrain or resource the building may not stand on, not adjacent to buildable area, none of those. Written only in a DEV build while the crawl decision log is active (review K1);
+			/// a release build and a log-off run leave them 0 and execute no extra query. <see cref="FirstRefusedPlace"/> = the first cell (stream order, nearest the aim) the placement test refused, and
+			/// <see cref="GapCells"/> = the building gap of the search, both under the same condition.
+			/// </summary>
+			public int PlaceActor;
+			public int PlaceTerrain;
+			public int PlaceArea;
+			public int PlaceOther;
+			public CPos? FirstRefusedPlace;
+			public int GapCells;
+
 	#if CAMEO_DEV_LOGGING
 			/// <summary>DEV only (an official release has no search counters): the stream's generation and the visits it has had, the whole search's cost, and its cost split by part.</summary>
 			public int Generation;
@@ -1002,6 +1015,43 @@ namespace OpenRA.Mods.CA.Traits
 		/// own-building spacing checks — the identical gate both candidate loops apply, in the
 		/// same short-circuit order (each check is consulted only when the previous passed).
 		/// </summary>
+		/// <summary>
+		/// CRAWL-FIX-E X4 (review K2): the first cause of a placement-test refusal, first hit wins: 1 = an actor or building on a footprint tile, 2 = a footprint tile whose terrain (or resource) the
+		/// building may not stand on, 3 = not adjacent to buildable area, 0 = none of those. Pure, for the tests.
+		/// </summary>
+		public static int PlaceRefusalClass(bool occupied, bool terrainRefuses, bool notAdjacent) =>
+			occupied ? 1 : terrainRefuses ? 2 : notAdjacent ? 3 : 0;
+
+		/// <summary>CRAWL-FIX-E X4: count one classified placement refusal into its split counter and remember the first refused cell. Touches no other counter of the search. Pure, for the tests.</summary>
+		public static void CountPlaceRefusal(CrawlSearchStats stats, CPos cell, int refusalClass)
+		{
+			if (stats == null)
+				return;
+
+			switch (refusalClass)
+			{
+				case 1:
+					stats.PlaceActor++;
+					break;
+				case 2:
+					stats.PlaceTerrain++;
+					break;
+				case 3:
+					stats.PlaceArea++;
+					break;
+				default:
+					stats.PlaceOther++;
+					break;
+			}
+
+			stats.FirstRefusedPlace ??= cell;
+		}
+
+		/// <summary>CRAWL-FIX-E X4: the crawl-link rule of the planner (ExpansionPlannerBotModule.IsCrawlLink): a buildable building that extends the buildable area and is not a refinery. Used by the log-only alt_link test.</summary>
+		public static bool IsCrawlLinkType(ActorInfo a) =>
+			a.HasTraitInfo<BuildableInfo>() && a.HasTraitInfo<BuildingInfo>()
+			&& a.HasTraitInfo<GivesBuildableAreaInfo>() && !a.HasTraitInfo<RefineryInfo>();
+
 		public static bool PlacementCellAdmitted(Func<bool> canPlace, Func<bool> closeEnough,
 			Func<bool> withinRequirement, Func<bool> outsideBuffer) =>
 			canPlace() && closeEnough() && withinRequirement() && outsideBuffer();

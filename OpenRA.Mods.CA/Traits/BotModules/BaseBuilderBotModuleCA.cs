@@ -1637,6 +1637,12 @@ namespace OpenRA.Mods.CA.Traits
 		// BOT-DECISION-LOG-01 WP2: the crawl as a decision-log source. Observation only; every hook returns at once while the sink is off.
 		public CrawlDecisionLog CrawlLog { get; }
 
+#if CAMEO_DEV_LOGGING
+		/// <summary>CRAWL-FIX-E X5 (crawl_refinery_follow, DEV only): the stage and tick of the last pipeline start of a building queue of this module (-1 = none yet). Log data, read by the planner's follow row.</summary>
+		public BaseBuildStage LastBuildingPickStage { get; internal set; }
+		public int LastBuildingPickTick { get; internal set; } = -1;
+#endif
+
 		public BaseBuilderBotModuleCA(Actor self, BaseBuilderBotModuleCAInfo info)
 			: base(info)
 		{

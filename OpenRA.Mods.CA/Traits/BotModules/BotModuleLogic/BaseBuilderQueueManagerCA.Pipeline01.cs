@@ -466,6 +466,15 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			foreach (var o in PickObservers)
 				o.BuildingPicked(player, world.WorldTick, actor, stage.ToString(), candidate, bank);
+
+#if CAMEO_DEV_LOGGING
+			// CRAWL-FIX-E X5 (crawl_refinery_follow): the stage that won this start, for the planner's follow row (log data only).
+			if (!baseBuilder.Info.DefenseQueues.Contains(Category))
+			{
+				baseBuilder.LastBuildingPickStage = stage;
+				baseBuilder.LastBuildingPickTick = world.WorldTick;
+			}
+#endif
 		}
 
 		// bb_skip (Opus ruling 11-25, Haiku V08C RCA: 17 of 18 missing buildings were never offered), DEV only: every listed BuildingFractions type this queue

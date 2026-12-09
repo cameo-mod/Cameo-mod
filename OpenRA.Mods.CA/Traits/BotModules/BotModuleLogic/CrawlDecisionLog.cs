@@ -173,7 +173,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		public static BotDecisionLine NoForwardLine(int seat, int tick, string item, CPos aim, CPos frontier, CPos? best,
-			BaseBuilderQueueEvalCA.CrawlSearchStats stats)
+			BaseBuilderQueueEvalCA.CrawlSearchStats stats, ExhaustedExtras? why = null, int frontierAge = -1)
 		{
 			var line = BotDecisionLine.Begin("decision", tick, Module)
 				.Int("seat", seat)
@@ -190,7 +190,48 @@ namespace OpenRA.Mods.CA.Traits
 			if (best.HasValue)
 				line.Int("best_x", best.Value.X).Int("best_y", best.Value.Y);
 
-			return AppendSearch(line, stats);
+			line = AppendSearch(line, stats);
+			return why.HasValue ? AppendExhaustedWhy(line, stats, why.Value, frontierAge) : line;
+		}
+
+		/// <summary>
+		/// CRAWL-FIX-E X4 (crawl_search_exhausted_why): the DEV-only extras of an exhausted verdict, computed by the queue manager once per verdict and only while this log is active:
+		/// the footprint size of the link and the cheapest other crawl-link type whose footprint would have been legal and forward at the first refused or first legal cell ("" = none).
+		/// </summary>
+		public readonly struct ExhaustedExtras
+		{
+			public readonly int LinkTiles;
+			public readonly string AltLink;
+
+			public ExhaustedExtras(int linkTiles, string altLink)
+			{
+				LinkTiles = linkTiles;
+				AltLink = altLink ?? "";
+			}
+		}
+
+		/// <summary>X4: the name of the gap rule that refused the search's candidates (a fixed table: the crawl search has one gap rule, the own-building buffer). Pure, for the tests.</summary>
+		public static string GapRule(int rejectedGap) => rejectedGap > 0 ? "own_building_gap" : "none";
+
+		/// <summary>X4: ticks since the frontier anchor last moved (-1 = never seen). Pure, for the tests.</summary>
+		public static int FrontierAge(int movedTick, int tick) => movedTick < 0 ? -1 : tick - movedTick;
+
+		/// <summary>
+		/// X4: the why-fields of an exhausted verdict: the placement refusals split by cause (actor, terrain or resource, not adjacent to buildable area, other), the gap rule, the link footprint,
+		/// the alternative link and the frontier age. Pure, for the tests.
+		/// </summary>
+		public static BotDecisionLine AppendExhaustedWhy(BotDecisionLine line, BaseBuilderQueueEvalCA.CrawlSearchStats stats, ExhaustedExtras why, int frontierAge)
+		{
+			return line
+				.Int("place_actor", stats?.PlaceActor ?? 0)
+				.Int("place_terrain", stats?.PlaceTerrain ?? 0)
+				.Int("place_area", stats?.PlaceArea ?? 0)
+				.Int("place_other", stats?.PlaceOther ?? 0)
+				.Str("gap_rule", GapRule(stats?.RejectedGap ?? 0))
+				.Int("gap_cells", stats?.GapCells ?? 0)
+				.Int("link_tiles", why.LinkTiles)
+				.Str("alt_link", why.AltLink)
+				.Int("frontier_age", frontierAge);
 		}
 
 		public static BotDecisionLine HoldLine(int seat, int tick, string item, string state)
@@ -320,14 +361,28 @@ namespace OpenRA.Mods.CA.Traits
 			hub.Decisions.Commit(SearchYieldLine(Seat, tick, item, aim, stats.NextIndex, blocked, pendingRevalidation, stats));
 		}
 
-		/// <summary>No forward cell: the link is placed at a base cell and the planner parks the target.</summary>
-		public void NoForwardCell(string item, CPos aim, CPos frontier, CPos? best, BaseBuilderQueueEvalCA.CrawlSearchStats stats, int tick)
+		/// <summary>No forward cell: the link is placed at a base cell and the planner parks the target. <paramref name="why"/> = the DEV-only X4 extras (null = the row as before).</summary>
+		public void NoForwardCell(string item, CPos aim, CPos frontier, CPos? best, BaseBuilderQueueEvalCA.CrawlSearchStats stats, int tick, ExhaustedExtras? why = null)
 		{
 			if (!Active)
 				return;
 
 			noForward++;
-			hub.Decisions.Commit(NoForwardLine(Seat, tick, item, aim, frontier, best, stats));
+			NoteFrontier(frontier, tick);
+			hub.Decisions.Commit(NoForwardLine(Seat, tick, item, aim, frontier, best, stats, why, FrontierAge(frontierMovedTick, tick)));
+		}
+
+		// X4 frontier_age: the last frontier anchor this log saw (the planner's published anchor at each state, the search anchor at a verdict) and the tick it last moved. Log data only.
+		CPos? frontierSeen;
+		int frontierMovedTick = -1;
+
+		void NoteFrontier(CPos? frontier, int tick)
+		{
+			if (!frontier.HasValue || frontierSeen == frontier)
+				return;
+
+			frontierSeen = frontier;
+			frontierMovedTick = tick;
 		}
 
 		/// <summary>The link item of the last published want this log saw (null before the first), so an unpublished decision can name it.</summary>
@@ -511,6 +566,7 @@ namespace OpenRA.Mods.CA.Traits
 			var target = baseBuilder.ExpansionTarget();
 			var edge = law?.CrawlTargetEdge;
 			var frontier = law?.CrawlFrontierAnchor;
+			NoteFrontier(frontier, tick);
 
 			var line = BotDecisionLine.Begin("state", tick, Module)
 				.Int("seat", Seat)
