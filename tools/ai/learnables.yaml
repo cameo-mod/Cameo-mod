@@ -1352,6 +1352,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    engineer.route_retry_backoff:
+        rank: 101
+        name: "Engineer route retry backoff: the first wait after a capture route is refused (C7 slice (b)). It doubles with each refusal up to the cap; the cap is a bound, not a learned value. Prior only until a snapshot is committed."
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.cs:EngineerBotModuleInfo
+        knob: RouteRetryBaseTicks
+        bounds: min=20,max=1600,safety_floor=20,unit=ticks
+        prior: 200
+        feature_schema: E.outcome,S.escort_refusals
+        credit_metric: capture_receipts_per_refusal
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     tech_contest.escort_speed_floor:
         rank: 100
         name: "Tech contest escort speed floor: the minimum speed of the anti-infantry escort, learned per faction; the escort is the cheapest buildable ground unit that attacks infantry and meets this floor (TECH-CONTEST-01 S4c, pinned selection PickContestGroup; ablation row tc_capture_all, not yet wired)"

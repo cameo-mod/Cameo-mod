@@ -82,6 +82,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"MinimumCaptureDelay). 0 = off, the default.")]
 		public readonly int RouteRecheckTicks = 0;
 
+		[Desc("C7 slice (b): the first wait, in ticks, after a capture route is refused. It doubles with each refusal up to RouteRetryMaxTicks. Prior only; the learned value is registered as engineer.route_retry_backoff in tools/ai/learnables.yaml.")]
+		public readonly int RouteRetryBaseTicks = 200;
+
+		[Desc("C7 slice (b): the cap on the route retry wait, in ticks. A refused site stays eligible at the cap; it is never dropped.")]
+		public readonly int RouteRetryMaxTicks = 1600;
+
 		[Desc("ENG-ROUTE-01 (V08 RCA 8c37f899: one SafeRoute visit cost 2549 ms): bound the safe-route search. Each SafeRoute call may spend at most SafeRouteExpansionBudget distinct cells whose path cost is evaluated",
 			"(roughly the map area the search covers); on overrun the search is abandoned and the route counts as unsafe. At most SafeRouteCallsPerTick calls run per world tick across the capture ranking, the",
 			"recheck and the route gate (a deferred call is unsafe for this visit; the next visit tries again), and the danger scan is cached for DangerCacheTicks ticks instead of one.",
@@ -320,6 +326,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		const string LeaseOwner = nameof(EngineerBotModule);
 
+		sealed class RouteRetry
+		{
+			public int Attempts;
+			public int NextTick;
+		}
+
 		sealed class Assignment
 		{
 			public EngineerJob Job;
@@ -417,6 +429,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly HashSet<string> priorityCapturableTypes;
 		readonly HashSet<string> capturableTypes;
 		readonly Dictionary<Actor, Assignment> assigned = [];
+
+		// C7 slice (b): route-refusal memo per capture target, keyed by ActorID. A replacement actor at the same cell has no memo.
+		readonly Dictionary<int, RouteRetry> routeRetry = [];
 		readonly Dictionary<Actor, int> stuckUntil = [];
 		readonly IBotRequestUnitProduction[] unitBuilders;
 		readonly Dictionary<string, int> missionAttempts = [];
@@ -1303,6 +1318,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			for (var ci = 0; ci < remaining.Count; ci++)
 			{
 				var capturer = remaining[ci];
+				var retriesThisPass = 0;
 				ConsiderEscort(targets.Where(t => !TargetFull(t) && !Dormant(t)).OrderBy(ShardTier).ThenByDescending(t => t.GetSellValue()));
 
 				// Nearest first. A full, dormant, escort-blocked or unsafe target passes the engineer on to the next one, so
@@ -1316,6 +1332,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						.ToList();
 				foreach (var target in tries)
 				{
+					if (RouteRetryHeld(target, ref retriesThisPass))
+						continue;
+
 					if (StealthTargetGuarded(capturer.Actor, target))
 						continue;
 
@@ -1339,6 +1358,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (!TryRoute(capturer.Actor, target, out var waypoints, out var fullRoute))
 					{
 						RecordCapture(world.WorldTick, "random", "refused", "route_refused", target);
+						NoteRouteRefused(target);
 						continue;
 					}
 
@@ -1357,6 +1377,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var budget = (capturers.Count - next) * Math.Max(1, Info.CaptureTargetTries);
 			var routed = 0;
+			var retriesThisPass = 0;
 			foreach (var target in ordered)
 			{
 				if (next >= capturers.Count || routed >= budget)
@@ -1370,10 +1391,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 				}
 
+				if (RouteRetryHeld(target, ref retriesThisPass))
+					continue;
+
 				routed++;
 				if (!TryRoute(capturer.Actor, target, out var waypoints, out var fullRoute))
 				{
 					RecordCapture(world.WorldTick, "priority", "refused", "route_refused", target);
+					NoteRouteRefused(target);
 					continue;
 				}
 
@@ -1731,6 +1756,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Log.Write("debug", $"AI ({player.ClientIndex}): ENG stealth target {target.Info.Name} {target.ActorID} guarded by {defenders} > {Info.StealthMaxDefenders} (tick {world.WorldTick}; guarded {GuardedSkips})");
 #endif
 			return true;
+		}
+
+		void NoteRouteRefused(Actor target)
+		{
+			// C7 slice (b): each refusal doubles the wait, up to the cap. The memo is never dropped (no give-up), and a success does not clear it.
+			var memo = routeRetry.TryGetValue(target.ActorID, out var existing) ? existing : new RouteRetry();
+			memo.Attempts = Math.Min(memo.Attempts + 1, 20);
+			var wait = (int)Math.Min(Info.RouteRetryMaxTicks, (long)Info.RouteRetryBaseTicks << (memo.Attempts - 1));
+			memo.NextTick = world.WorldTick + wait;
+			routeRetry[target.ActorID] = memo;
+		}
+
+		// C7 slice (b): true = do not route-check this site now. At most one retry route check per pass (C5). The memo is cleared
+		// only when the bot sees the actor gone (C4).
+		bool RouteRetryHeld(Actor target, ref int retriesThisPass)
+		{
+			if (!routeRetry.TryGetValue(target.ActorID, out var memo))
+				return false;
+
+			if ((target.IsDead || !target.IsInWorld) && target.CanBeViewedByPlayer(player))
+			{
+				routeRetry.Remove(target.ActorID);
+				return false;
+			}
+
+			if (world.WorldTick < memo.NextTick || retriesThisPass >= 1)
+				return true;
+
+			retriesThisPass++;
+			return false;
 		}
 
 		void TagCapturePass(Actor engineer, string pass, bool sent)
