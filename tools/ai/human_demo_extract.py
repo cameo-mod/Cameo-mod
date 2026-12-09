@@ -55,6 +55,7 @@
 #   --summary-json PATH    also write the run summary to PATH
 #   --player-map PATH      session player-actor-id -> client-index map (JSON
 #                          object). Absent = every order is quarantined.
+#                          Requires exactly one input replay (exit 2 else).
 # Exit: 0 ok | 2 usage | 5 tool-pin mismatch | 6 unreadable input.
 import hashlib, json, pathlib, struct, sys
 
@@ -667,6 +668,12 @@ def main(argv):
         else:
             sys.stderr.write(f'unreadable input: {a}\n')
             return 6
+    # One player map describes one session: it cannot be applied to several
+    # replays (client indexes differ between games). Refused before any output.
+    if map_path is not None and len(inputs) != 1:
+        sys.stderr.write('--player-map takes exactly one input replay '
+                         f'(got {len(inputs)})\n')
+        return 2
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 

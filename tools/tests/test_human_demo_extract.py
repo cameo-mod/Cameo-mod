@@ -730,6 +730,22 @@ def test_cli_rejects_a_bad_player_map(tmp_path):
                      '--player-map', str(mp)]) == 2
 
 
+def test_cli_player_map_refuses_multiple_inputs(tmp_path):
+    # one map describes one session; two replays (or a directory holding two)
+    # are refused with exit 2 before anything is written
+    reps = tmp_path / 'reps'
+    reps.mkdir()
+    for name in ('a.orarep', 'b.orarep'):
+        (reps / name).write_bytes(base_replay())
+    mp = tmp_path / 'map.json'
+    mp.write_text('{"9": 1}', encoding='utf-8')
+    out = tmp_path / 'out_multi'
+    args = ['--out', str(out), '--player-map', str(mp)]
+    assert hde.main([str(reps / 'a.orarep'), str(reps / 'b.orarep')] + args) == 2
+    assert hde.main([str(reps)] + args) == 2
+    assert not out.exists()
+
+
 def test_tool_pins_match_checkout():
     root = ROOT
     for rel, want in hde.TOOL_SHA256.items():
