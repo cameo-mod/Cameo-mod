@@ -14,7 +14,7 @@ namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>
 	/// PRESSURE-C4 P4 (PRESSURE_C4_DESIGN_01, Fable C3/C4): WHICH play or squad state emitted a bot order, for the DEV decision log only.
-	/// BotIssuer names the module instance; this names the sub-source inside it. It is deliberately separate from <see cref="BotIssuer.IssueAs"/>:
+	/// BotIssuer names the module instance; this names the sub-source inside it. It is deliberately separate from the IssueAs scope of <see cref="BotIssuer"/>:
 	/// lease verdicts compare TypeOf(issuer), so a play name there would change behaviour. NOTHING in a decision reads this class: it is log data.
 	/// Enter/Exit/Reset are [Conditional("CAMEO_DEV_LOGGING")], so a release build contains no call to them. In a DEV build a scope is two array stores
 	/// (the source is a literal, the detail an existing reference, the code an int): no allocation per tick; strings are built only by <see cref="Describe"/> on a row write.

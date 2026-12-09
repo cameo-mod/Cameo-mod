@@ -66,7 +66,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var dir = RepoFile(Bots + "SquadManagerBotModuleCA.PressureDirector.cs");
 			Assert.That(dir, Does.Contain("MilitaryAllocation.Divide(army, protectionNeed,"), "N2: one split of the army value");
 			Assert.That(dir, Does.Contain("pressureLedger.SetTotal(split.Pressure);"));
-			Assert.That(dir, Does.Contain("if (!play.TryStart(view, granted, pressureContext))\n\t\t\t\t\tpressureLedger.Release(play.Id);"), "a refused start gives the grant back");
+			Assert.That(dir, Does.Contain("var started = play.TryStart(view, granted, pressureContext);").And.Contain("if (!started)\n\t\t\t\t{\n\t\t\t\t\tpressureLedger.Release(play.Id);"), "a refused start gives the grant back");
 			Assert.That(dir, Does.Contain("var phase = play.Phase;\n\t\t\t\tif (PressureDirectorRules.ReleasesGrant(phase) && pressureLedger.GrantOf(play.Id) > 0)"), "Done returns the grant");
 			Assert.That(dir, Does.Contain("PressureAirThreat()"), "R2");
 		}
