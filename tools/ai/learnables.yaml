@@ -1097,7 +1097,7 @@ learnables:
         switch: unscheduled
         state: wired_inert_without_provider
     pd.raid_floor_units:
-        rank: 75
+        rank: 77
         name: Raiders of the cheapest buildable type the raid cap floor holds, 0 = HarassMinUnits (PRESSURE-03 (a), ablation row pressure_03; provisional rank)
         owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.Pressure03.cs:SquadManagerBotModuleCA; Squads/RaidPackage.cs:RaidPackage
         knob: PressureRaidFloorUnits
@@ -1127,7 +1127,7 @@ learnables:
         switch: unscheduled
         state: wired_inert_without_provider
     pd.base_radius_cells:
-        rank: 76
+        rank: 78
         name: Radius in cells around the own base inside which a raid target is refused unless an enemy is seen there (PRESSURE-03 (b), ablation row pressure_03; provisional rank)
         owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.Pressure03.cs:SquadManagerBotModuleCA; Squads/RaidPackage.cs:RaidPackage
         knob: PressureBaseRadiusCells
