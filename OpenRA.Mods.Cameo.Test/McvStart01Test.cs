@@ -52,7 +52,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(first, Is.GreaterThan(0), "the due MCV branch exists in S2");
 			Assert.That(first, Is.LessThan(refinery), "it is ahead of the refinery demand (the slot the depot lost behind refineries)");
 			Assert.That(s2, Does.Contain("PipelinePlannerWant(law.WantedMcvPrerequisite, buildable, power)"), "the same planner want and power resolution as the rest of the pipeline");
-			Assert.That(s2, Does.Contain("PlannerWantsCA.Order(McvStartOn ? null : law.WantedMcvPrerequisite, law.WantedFrontDefence, law.WantedLinkBuilding)"),
+			Assert.That(s2, Does.Contain("? PlannerWantsCA.Order(null, law.WantedFrontDefence, law.WantedLinkBuilding)"),
 				"the S2b loop does not offer the MCV prerequisite a second time");
 		}
 

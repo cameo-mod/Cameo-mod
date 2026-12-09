@@ -83,7 +83,10 @@ namespace OpenRA.Mods.CA.Traits
 				yield break;
 
 			// MCV-START-01: when armed, the MCV prerequisite was already offered first above; here it is not offered twice.
-			foreach (var want in PlannerWantsCA.Order(McvStartOn ? null : law.WantedMcvPrerequisite, law.WantedFrontDefence, law.WantedLinkBuilding))
+			var wants = McvStartOn
+				? PlannerWantsCA.Order(null, law.WantedFrontDefence, law.WantedLinkBuilding)
+				: PlannerWantsCA.Order(law.WantedMcvPrerequisite, law.WantedFrontDefence, law.WantedLinkBuilding);
+			foreach (var want in wants)
 			{
 				var pick = PipelinePlannerWant(want, buildable, power);
 				if (pick != null)
