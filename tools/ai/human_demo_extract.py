@@ -29,6 +29,14 @@
 #   - identity: order records carry demo + renumbered seat only — no names,
 #     no client indices, no game_uid/map_uid/fingerprint/paths/timestamps
 #     (§3.4). The sealed demos file is the only place those live.
+#   - attribution (DEMO-PROV-01): an order belongs to the OWNER of its
+#     commanded actors at the order frame, never to the sending client (bots
+#     issue through the host connection, so the sender says nothing about the
+#     owner). Unknown, mixed, or non-human owners go to the quarantine file,
+#     never to human_orders.jsonl. No ownership source is built yet, and
+#     orders alone must not establish ownership (§14.1), so the default run
+#     quarantines every order.
+#   - requested-only: completed/accepted are never set from orders (§14.1).
 #   - request-only: no unit types, no ownership/liveness, no value/spend,
 #     no wave sizes, no bank/fog/outcome inference (§14.1).
 #
@@ -86,6 +94,11 @@ META_END = -2
 META_VERSION = 1
 
 OUTCOME_MAP = {'Won': 'won', 'Lost': 'lost', 'Undefined': 'undecided'}
+
+ORDER_QUARANTINE_SCHEMA = 'human-demo-orders-quarantine/1'
+REASON_OWNER_UNKNOWN = 'owner_unknown'
+REASON_OWNER_MIXED = 'owner_mixed'
+REASON_OWNER_NOT_HUMAN = 'owner_not_human_seat'
 
 
 def _verify_tools():
@@ -361,8 +374,47 @@ def order_record(demo, seat, frame, rec, censor):
     }
 
 
-def extract_file(path):
-    """Run P0+P1 on one .orarep; returns (inventory, demos, orders)."""
+def attribute_order(refs, frame, owner_of, humans):
+    """Owner-of-commanded-actor attribution (DEMO-PROV-01).
+
+    Returns (owner_client_index, None) when every commanded actor is owned by
+    one human seat at this frame; otherwise (None, reason). The sending client
+    is never consulted. owner_of(actor_id, frame) -> client_index or None is
+    the ownership source; none is built yet.
+    """
+    if owner_of is None or not refs:
+        return None, REASON_OWNER_UNKNOWN
+    owners = set()
+    for actor_id in refs:
+        owner = owner_of(actor_id, frame)
+        if owner is None:
+            return None, REASON_OWNER_UNKNOWN
+        owners.add(owner)
+    if len(owners) > 1:
+        return None, REASON_OWNER_MIXED
+    (owner,) = owners
+    if owner not in humans:
+        return None, REASON_OWNER_NOT_HUMAN
+    return owner, None
+
+
+def quarantine_record(rec, frame, reason):
+    """Unattributed order. Carries no demo, sha256, seat, client index or
+    actor id, so the quarantine file holds no identity or provenance and is
+    never a learning input."""
+    order_b = rec.get('order')
+    return {
+        'schema': ORDER_QUARANTINE_SCHEMA,
+        'frame': frame,
+        'order_type': (order_b.decode('utf-8', 'replace')
+                       if order_b is not None else None),
+        'reason': reason,
+        'commanded_ref_count': len(_commanded_refs(rec)),
+    }
+
+
+def extract_file(path, owner_of=None):
+    """Run P0+P1 on one .orarep; returns (inventory, demos, orders, quarantined)."""
     data = pathlib.Path(path).read_bytes()
     sha = hashlib.sha256(data).hexdigest()
     trailer = parse_trailer(data)
@@ -462,6 +514,7 @@ def extract_file(path):
 
     # --- P1 order records ----------------------------------------------
     orders = []
+    quarantined = []
     if not excluded:
         seat_of = {ci: k for k, ci in enumerate(humans)}
         demo_of = {ci: f'd_{sha[:12]}_s{k}' for k, ci in enumerate(humans)}
@@ -480,11 +533,16 @@ def extract_file(path):
                 # Only decoded order records are requests — handshakes are
                 # auth material, 'other' records are stream anomalies; both
                 # censor the tail but emit no record.
-                if rec.get('kind') != 'order' or client not in demo_of:
+                if rec.get('kind') != 'order':
+                    continue
+                owner, reason = attribute_order(
+                    _commanded_refs(rec), frame, owner_of, humans)
+                if owner is None:
+                    quarantined.append(quarantine_record(rec, frame, reason))
                     continue
                 censor = CENSOR_NONE
-                if client in seat_disconnect and frame is not None \
-                        and frame > seat_disconnect[client]:
+                if owner in seat_disconnect and frame is not None \
+                        and frame > seat_disconnect[owner]:
                     censor = CENSOR_DISCONNECT
                 if unparsed_hit:
                     censor = CENSOR_UNPARSED
@@ -492,9 +550,8 @@ def extract_file(path):
                         and frame is not None \
                         and frame > scan['last_sync_frame']:
                     censor = CENSOR_NO_SYNC
-                orders.append(order_record(demo_of[client],
-                                           seat_of[client], frame, rec,
-                                           censor))
+                orders.append(order_record(demo_of[owner], seat_of[owner],
+                                           frame, rec, censor))
 
     outcomes = [d['outcome'] for d in demos]
     if not outcomes or all(o == 'UNKNOWN' for o in outcomes):
@@ -531,7 +588,7 @@ def extract_file(path):
         'status': status,
         'notes': notes + ([excluded] if excluded else []),
     }
-    return inventory, demos, orders
+    return inventory, demos, orders, quarantined
 
 
 def main(argv):
@@ -569,12 +626,13 @@ def main(argv):
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    inv_lines, demo_lines, order_lines = [], [], []
+    inv_lines, demo_lines, order_lines, quar_lines = [], [], [], []
     for p in inputs:
-        inv, demos, orders = extract_file(p)
+        inv, demos, orders, quar = extract_file(p)
         inv_lines.append(json.dumps(inv, sort_keys=False))
         demo_lines += [json.dumps(d, sort_keys=False) for d in demos]
         order_lines += [json.dumps(o, sort_keys=False) for o in orders]
+        quar_lines += [json.dumps(q, sort_keys=False) for q in quar]
 
     (out / 'human_demo_inventory.jsonl').write_text(
         '\n'.join(inv_lines) + ('\n' if inv_lines else ''), encoding='utf-8')
@@ -582,12 +640,15 @@ def main(argv):
         '\n'.join(demo_lines) + ('\n' if demo_lines else ''), encoding='utf-8')
     (out / 'human_orders.jsonl').write_text(
         '\n'.join(order_lines) + ('\n' if order_lines else ''), encoding='utf-8')
+    (out / 'human_orders_quarantine.jsonl').write_text(
+        '\n'.join(quar_lines) + ('\n' if quar_lines else ''), encoding='utf-8')
 
     summary = {
         'inputs': len(inputs),
         'inventories': len(inv_lines),
         'demos': len(demo_lines),
         'orders': len(order_lines),
+        'orders_quarantined': len(quar_lines),
         'sealed': sum('"status": "sealed"' in l for l in inv_lines),
         'partial': sum('"status": "partial"' in l for l in inv_lines),
         'excluded': sum('"status": "excluded"' in l for l in inv_lines),

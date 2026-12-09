@@ -152,10 +152,23 @@ def base_replay(trailer_yaml=TRAILER_YAML, extra_pkts=()):
     return replay(pkts, trailer_yaml=trailer_yaml)
 
 
-def extract(tmp_path, blob, name='t.orarep'):
+def _owned_by_client_one(actor_id, frame):
+    # Synthetic ownership fixture for single-human replays only: every
+    # commanded actor belongs to client 1. Not evidence; a test stand-in for
+    # the ownership source that does not exist yet.
+    return 1
+
+
+def _owned_by_actor_id(actor_id, frame):
+    # Synthetic fixture for the multi-human replay: actor id == owner client.
+    return actor_id
+
+
+def extract(tmp_path, blob, name='t.orarep', owner_of=_owned_by_client_one):
     p = tmp_path / name
     p.write_bytes(blob)
-    return hde.extract_file(str(p))
+    inv, demos, orders, _quarantined = hde.extract_file(str(p), owner_of=owner_of)
+    return inv, demos, orders
 
 
 # --------------------------------------------------------------------- #
@@ -529,7 +542,8 @@ def _multi_human():
 
 
 def test_seat_renumber_multi_human(tmp_path):
-    inv, demos, orders = extract(tmp_path, _multi_human())
+    inv, demos, orders = extract(tmp_path, _multi_human(),
+                                 owner_of=_owned_by_actor_id)
     assert inv['human_seats'] == [1, 3]
     assert [d['seat'] for d in demos] == [0, 1]
     assert [d['client_index'] for d in demos] == [1, 3]
@@ -584,7 +598,9 @@ def test_no_banned_fields_in_order_records(tmp_path):
 # CLI end-to-end (writes the three jsonl outputs)
 # --------------------------------------------------------------------- #
 
-def test_cli_writes_three_outputs(tmp_path):
+def test_cli_quarantines_every_unowned_order(tmp_path):
+    # the CLI has no ownership source: the order is quarantined, and the
+    # canonical orders file stays empty
     rep = tmp_path / 'r.orarep'
     rep.write_bytes(base_replay(extra_pkts=[
         packet(1, 30, order('Move', flags=0x80, subject=9))]))
@@ -594,11 +610,69 @@ def test_cli_writes_three_outputs(tmp_path):
     inv = [json.loads(l) for l in
            (out / 'human_demo_inventory.jsonl').read_text().splitlines()]
     orders = [json.loads(l) for l in
-              (out / 'human_orders.jsonl').read_text().splitlines()]
+              (out / 'human_orders.jsonl').read_text().splitlines() if l]
+    quar = [json.loads(l) for l in
+            (out / 'human_orders_quarantine.jsonl').read_text().splitlines()
+            if l]
     demos = [json.loads(l) for l in
              (out / 'human_demo_demos.jsonl').read_text().splitlines()]
-    assert len(inv) == len(demos) == len(orders) == 1
+    assert len(inv) == len(demos) == 1
+    assert orders == []
+    assert [q['reason'] for q in quar] == ['owner_unknown']
     assert inv[0]['status'] == 'sealed'
+
+
+def _extract_full(tmp_path, blob, owner_of):
+    p = tmp_path / 'full.orarep'
+    p.write_bytes(blob)
+    return hde.extract_file(str(p), owner_of=owner_of)
+
+
+def test_no_owner_source_quarantines_everything(tmp_path):
+    _inv, _d, orders, quar = _extract_full(
+        tmp_path, base_replay(extra_pkts=[
+            packet(1, 30, order('Move', flags=0x80, subject=9))]), None)
+    assert orders == []
+    assert [q['reason'] for q in quar] == ['owner_unknown']
+
+
+def test_owner_not_sender_decides_attribution(tmp_path):
+    # client 1 (sender) commands actor 1, which client 3 owns in this fixture
+    owners = {1: 3, 2: 2, 3: 3}
+    _inv, demos, orders, quar = _extract_full(
+        tmp_path, _multi_human(), lambda a, f: owners[a])
+    assert [o['seat'] for o in orders] == [1, 1]
+    assert all(o['demo'] == demos[1]['demo'] for o in orders)
+    # client 2 is a bot: its actor's owner is not a human seat
+    assert [q['reason'] for q in quar] == ['owner_not_human_seat']
+
+
+def test_mixed_owners_quarantined(tmp_path):
+    owners = {9: 1, 10: 3}
+    _inv, _d, orders, quar = _extract_full(
+        tmp_path, base_replay(extra_pkts=[packet(1, 30, order(
+            'Attack', flags=0x82, subject=9, extra_actors=(10,)))]),
+        lambda a, f: owners[a])
+    assert orders == []
+    assert [q['reason'] for q in quar] == ['owner_mixed']
+
+
+def test_unknown_owner_and_no_actor_quarantined(tmp_path):
+    _inv, _d, orders, quar = _extract_full(
+        tmp_path, base_replay(extra_pkts=[
+            packet(1, 30, order('Move', flags=0x80, subject=9)),
+            packet(1, 31, order('Stop', flags=0))]),
+        lambda a, f: None)
+    assert orders == []
+    assert [q['reason'] for q in quar] == ['owner_unknown', 'owner_unknown']
+
+
+def test_quarantine_record_carries_no_identity(tmp_path):
+    _inv, _d, _o, quar = _extract_full(
+        tmp_path, base_replay(extra_pkts=[
+            packet(1, 30, order('Move', flags=0x80, subject=9))]), None)
+    assert set(quar[0]) == {'schema', 'frame', 'order_type', 'reason',
+                            'commanded_ref_count'}
 
 
 def test_tool_pins_match_checkout():
