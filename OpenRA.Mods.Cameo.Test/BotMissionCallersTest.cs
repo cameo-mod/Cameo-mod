@@ -398,8 +398,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(squad, Does.Contain("bool SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad"));
 
 			Assert.That(squad, Does.Not.Contain("leases.Release(a, LeaseOwner)").And.Not.Contain("leases.Release(u.Actor, LeaseOwner)").And.Not.Contain("leases?.Release(u.Actor, LeaseOwner)"));
-			Assert.That(squad.Split("BotMissionLease.End(leases, ").Length - 1, Is.EqualTo(3), "reconcile, dismiss and the M13 response release");
-			Assert.That(Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.AggTeam.cs"), Does.Contain("BotMissionLease.End(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad)"));
+			Assert.That(squad.Split("BotMissionLease.EndOwned(leases, ").Length - 1, Is.EqualTo(3), "reconcile, dismiss and the M13 response release (S1: EndOwned, row off = End for the Squad purpose)");
+			Assert.That(Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.AggTeam.cs"), Does.Contain("BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad)"));
 			Assert.That(Source("mods/CA/Traits/BotModules/Squads/StalemateLeasePlanCA.cs"), Does.Contain("BotMissionLease.End(leases, acquired[i], owner, BotLeasePurpose.Squad)"));
 
 			var baseBuilder = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");

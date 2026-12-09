@@ -3150,7 +3150,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (held.Contains(a))
 					return false;
 
-				BotMissionLease.End(leases, a, LeaseOwner, BotLeasePurpose.Squad);
+				BotMissionLease.EndOwned(leases, a, LeaseOwner, BotLeasePurpose.Squad);
 				door?.HeartbeatReleased();
 				return true;
 			});
@@ -3270,8 +3270,8 @@ namespace OpenRA.Mods.CA.Traits
 			var leases = BotUnitLeases.Of(Player);
 			if (leases != null)
 				foreach (var u in squad.Units)
-					if (u.Actor != null && claimedBySquads.Remove(u.Actor))
-						BotMissionLease.End(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
+					if (u.Actor != null && (claimedBySquads.Remove(u.Actor) | BotMissionLease.ReleasesUnlisted(leases))) // S1 (SQUAD-END-HELD): row on = every unit of the disbanded squad
+						BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
 
 			ResolveMissionAttempt(squad, BotMissionAttemptState.Released, BotMissionReasons.Superseded);
 
@@ -3597,7 +3597,7 @@ namespace OpenRA.Mods.CA.Traits
 						LedgerToPool(nameof(ReleaseM13Response), "m13_response_released", new[] { u });
 					}
 				}
-				BotMissionLease.End(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
+				BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
 				claimedBySquads.Remove(u.Actor);
 			}
 			m13ResponseSquad.Units.Clear();

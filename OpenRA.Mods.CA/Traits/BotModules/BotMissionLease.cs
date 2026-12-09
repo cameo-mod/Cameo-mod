@@ -123,6 +123,26 @@ namespace OpenRA.Mods.CA.Traits
 				leases.Release(actor, owner, held.Token);
 		}
 
+		/// <summary>
+		/// CONSOLIDATE-FINISH slice S1 (SQUAD-END-HELD, row lease_exact_releases; design faf5c14b + delta fc16ddd1): the release of a module that has just given a unit up and
+		/// must hold NO lease on it afterwards, whatever the purpose (the squad manager: Squad, or Emergency while the order gate's takeover has not met a heartbeat yet).
+		/// Row on = <see cref="EndHeld"/>. Row off = <see cref="End"/> for `legacyPurpose`, exactly as these call sites did before (they read the mission-callers row, so the
+		/// exact-releases row must not change them when it is off).
+		/// </summary>
+		public static void EndOwned(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose legacyPurpose)
+		{
+			if (leases == null)
+				return;
+
+			if (leases.ExactReleases)
+				EndHeld(leases, actor, owner);
+			else
+				End(leases, actor, owner, legacyPurpose);
+		}
+
+		/// <summary>S1: whether a unit that leaves a squad is released even when the module's own claimed set does not name it yet (row on only; row off = the old gate).</summary>
+		public static bool ReleasesUnlisted(IBotUnitLeases leases) => leases != null && leases.ExactReleases;
+
 		static BotLease? Held(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose) =>
 			leases.LeaseOf(actor) is BotLease l && l.Owner == owner && l.Purpose == purpose && l.Token != 0 ? l : null;
 	}

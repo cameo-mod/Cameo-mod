@@ -69,7 +69,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheSquadDoorEndsWhatTheSquadManagerHolds()
 		{
-			// R4. The squad has two release paths: BotMissionLease.End at six sites (row lease_mission_callers, untouched) and the door delegate (this row).
+			// R4. The squad door delegate (this row). S1 moved the squad manager's five own release sites to BotMissionLease.EndOwned (BotSquadEndHeldTest pins them); StalemateLeasePlanCA keeps the one BotMissionLease.End for the Squad purpose.
 			var squad = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
 			Assert.That(squad, Does.Contain("static void SquadDoorRelease(IBotUnitLeases leases, Actor actor) => BotMissionLease.EndHeld(leases, actor, LeaseOwner);"));
 			Assert.That(squad, Does.Contain("SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin"), "the delegate keeps its name and place");
