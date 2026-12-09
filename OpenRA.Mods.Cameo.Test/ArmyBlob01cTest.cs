@@ -85,6 +85,21 @@ namespace OpenRA.Mods.Cameo.Test
 			table.Override(TeamLeadRaiderTable.BlobPercentKey, 140);
 			table.Override(TeamLeadRaiderTable.IdleKey, 99999);
 			Assert.That((table.BlobPct, table.IdleTicks), Is.EqualTo((100, TeamLeadRaiderTable.MaxIdleTicks)), "the learner is clamped");
+			table.Override(TeamLeadRaiderTable.IdleKey, 0);
+			Assert.That(table.IdleTicks, Is.EqualTo(TeamLeadRaiderTable.MinIdleTicks), "never below the safety floor");
+			Assert.That(new TeamLeadRaiderTable(50, 0).IdleTicks, Is.EqualTo(75), "a prior of 0 is lifted to the floor");
+		}
+
+		[Test]
+		public void AtTheFloorWindowANewSquadIsNotTakenOnItsFirstPass()
+		{
+			// Fable FIX (review be12fdb4): the learner may reach the floor; a squad with no target before its first update is still not taken on its first prepare pass.
+			var floor = new TeamLeadRaiderTable(50, 0).IdleTicks;
+			Assert.That(floor, Is.GreaterThan(0));
+			var since = TeamLeadRaider.NoJobSince(-1, idleNoTarget: true, now: 500);
+			Assert.That(TeamLeadRaider.HasNoJob(since, 500, floor), Is.False, "first pass: not taken");
+			Assert.That(TeamLeadRaider.HasNoJob(since, 500 + floor - 1, floor), Is.False);
+			Assert.That(TeamLeadRaider.HasNoJob(since, 500 + floor, floor), Is.True, "still idle with no target for the whole floor window: no job");
 		}
 
 		[Test]
@@ -111,7 +126,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(blob, Does.Contain("return TeamLeadRaider.ShareAllows(joined, s.Units.Count, total, TeamLeadRaiderParameters.BlobPct);"));
 			// Fable FIX F3: both numbers are learned values through the knob seam, with the yaml prior and the registry bounds.
 			Assert.That(blob, Does.Contain("TeamLeadRaiderKnob(TeamLeadRaiderTable.BlobPercentKey, Info.TeamLeadRaiderBlobPercent, 0, 100),\n" +
-				"\t\t\tTeamLeadRaiderKnob(TeamLeadRaiderTable.IdleKey, Info.TeamLeadRaiderIdleTicks, 0, TeamLeadRaiderTable.MaxIdleTicks));"));
+				"\t\t\tTeamLeadRaiderKnob(TeamLeadRaiderTable.IdleKey, Info.TeamLeadRaiderIdleTicks, TeamLeadRaiderTable.MinIdleTicks, TeamLeadRaiderTable.MaxIdleTicks));"));
 			Assert.That(blob, Does.Contain("teamLeadRaiderKnobs = Player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();"));
 			Assert.That(blob, Does.Contain("return RefineryLearn.Resolve(teamLeadRaiderKnobs, key, prior, min, max);"));
 			Assert.That(TeamLeadRaiderTable.BlobPercentKey, Is.EqualTo("tl.raider_blob_pct"));
@@ -121,7 +136,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(registry, Does.Contain("\n    tl.raider_blob_pct:\n        rank: 97\n"));
 			Assert.That(registry, Does.Contain("\n        knob: TeamLeadRaiderBlobPercent\n        bounds: min=0,max=100,safety_floor=0,unit=percent\n        prior: 50\n"));
 			Assert.That(registry, Does.Contain("\n    tl.raider_idle_ticks:\n        rank: 98\n"));
-			Assert.That(registry, Does.Contain("\n        knob: TeamLeadRaiderIdleTicks\n        bounds: min=0,max=3000,safety_floor=0,unit=ticks\n        prior: 250\n"));
+			Assert.That(registry, Does.Contain("\n        knob: TeamLeadRaiderIdleTicks\n        bounds: min=75,max=3000,safety_floor=75,unit=ticks\n        prior: 250\n"));
 			var info = Source(Bots + "SquadManagerBotModuleCAInfo.ArmyBlob.cs");
 			Assert.That(info, Does.Contain("public readonly int TeamLeadRaiderIdleTicks = 250;"));
 			Assert.That(info, Does.Contain("public readonly int TeamLeadRaiderBlobPercent = 50;"));

@@ -1281,7 +1281,7 @@ learnables:
         name: Ticks a guerrilla squad sits idle with no target before it has no job and may join the gathering team blob (ARMY-BLOB-01 F1c, ablation row tl_blob_all; provisional rank)
         owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ArmyBlob.cs:SquadManagerBotModuleCA; BotModuleLogic/TeamLeadRaider.cs:TeamLeadRaider
         knob: TeamLeadRaiderIdleTicks
-        bounds: min=0,max=3000,safety_floor=0,unit=ticks
+        bounds: min=75,max=3000,safety_floor=75,unit=ticks
         prior: 250
         feature_schema: S.raider_units,E.seen_army_value,M.pressure_outcome,personality
         credit_metric: value_traded_per_fight_residual

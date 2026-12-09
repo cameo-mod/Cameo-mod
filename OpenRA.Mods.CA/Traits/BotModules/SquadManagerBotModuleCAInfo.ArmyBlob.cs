@@ -44,7 +44,7 @@ namespace OpenRA.Mods.CA.Traits
 			"Off = the guard lends its share and raiders join only after the late start.")]
 		public readonly bool TeamLeadBlobAll = false;
 
-		[Desc("ARMY-BLOB-01 F1c: a guerrilla squad idle with no target for this many ticks has no job and may join the gathering blob (learned prior; 0-3000).")]
+		[Desc("ARMY-BLOB-01 F1c: a guerrilla squad idle with no target for this many ticks has no job and may join the gathering blob (learned prior; 75-3000: the floor keeps a new squad from being taken before its first own pick).")]
 		public readonly int TeamLeadRaiderIdleTicks = 250;
 
 		[Desc("ARMY-BLOB-01 F1c: the share (percent) of the seat's guerrilla units that may gather with the blob; the rest keep raiding (learned prior; 0-100).")]

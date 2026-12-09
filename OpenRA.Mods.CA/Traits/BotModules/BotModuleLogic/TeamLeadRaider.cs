@@ -44,6 +44,12 @@ namespace OpenRA.Mods.CA.Traits
 		public const string IdleKey = "tl.raider_idle_ticks";
 		public const int MaxIdleTicks = 3000;
 
+		/// <summary>
+		/// Fable FIX (F1c fix 2, review be12fdb4): the safety floor of the idle window. At 0 a new squad with no target before its first update would be taken on its
+		/// first prepare pass (the original F1). The learner, the registry and DEV overrides can never go below it.
+		/// </summary>
+		public const int MinIdleTicks = 75;
+
 		readonly int blobPercent;
 		readonly int idleTicks;
 		readonly Dictionary<string, int> overrides = new(StringComparer.Ordinal);
@@ -63,7 +69,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The share of the seat's raider units that may gather with the blob, 0 to 100.</summary>
 		public int BlobPct => Math.Clamp(overrides.TryGetValue(BlobPercentKey, out var v) ? v : blobPercent, 0, 100);
 
-		/// <summary>How long a raider sits idle with no target before it counts as having no job, 0 to MaxIdleTicks.</summary>
-		public int IdleTicks => Math.Clamp(overrides.TryGetValue(IdleKey, out var v) ? v : idleTicks, 0, MaxIdleTicks);
+		/// <summary>How long a raider sits idle with no target before it counts as having no job, MinIdleTicks to MaxIdleTicks.</summary>
+		public int IdleTicks => Math.Clamp(overrides.TryGetValue(IdleKey, out var v) ? v : idleTicks, MinIdleTicks, MaxIdleTicks);
 	}
 }

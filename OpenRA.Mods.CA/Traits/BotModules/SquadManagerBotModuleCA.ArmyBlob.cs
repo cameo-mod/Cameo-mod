@@ -248,7 +248,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		internal TeamLeadRaiderTable TeamLeadRaiderParameters => teamLeadRaiderTable ??= new TeamLeadRaiderTable(
 			TeamLeadRaiderKnob(TeamLeadRaiderTable.BlobPercentKey, Info.TeamLeadRaiderBlobPercent, 0, 100),
-			TeamLeadRaiderKnob(TeamLeadRaiderTable.IdleKey, Info.TeamLeadRaiderIdleTicks, 0, TeamLeadRaiderTable.MaxIdleTicks));
+			TeamLeadRaiderKnob(TeamLeadRaiderTable.IdleKey, Info.TeamLeadRaiderIdleTicks, TeamLeadRaiderTable.MinIdleTicks, TeamLeadRaiderTable.MaxIdleTicks));
 
 		int TeamLeadRaiderKnob(string key, int prior, int min, int max)
 		{
