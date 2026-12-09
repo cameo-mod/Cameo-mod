@@ -138,6 +138,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"parents' single nearest target, the default until its A/B.")]
 		public readonly int CaptureTargetTries = 1;
 
+			[Desc("F7 CAPTURE-01 (FIX_PLAN_20261209B): the priority pass tries every candidate in order, not only the first min(capturers, candidates).",
+				"The old pass stopped after that many attempts, so a nearer candidate that failed its route or capture check used the only attempt and a",
+				"farther one (the far oil derrick) was never tried. Here each capturer may try up to CaptureTargetTries candidates per evaluation; route",
+				"searches stay inside the per-tick SafeRoute cap. Off = the old pass. Row eng_prio_all_candidates.")]
+			public readonly bool PriorityPassAllCandidates = false;
+
 		[Desc("Ticks between capture evaluations.")]
 		public readonly int MinimumCaptureDelay = 375;
 
@@ -338,6 +344,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateRouteReuse; // ABLATE-01 hook er_route_reuse (ENGINEER-CAPTURE-01 F-1; DEV provider only; release = on): off = the route gate searches again
 		AblationLatch ablateRouteApproachFree; // ABLATE-01 hook er_route_approach_free (ENGINEER-CAPTURE-01 F-2; DEV provider only; release = on): off = the search charges the approach ring
 		AblationLatch ablateRouteLearnedCap; // ABLATE-01 hook er_route_learned_cap (ENGINEER-CAPTURE-02; DEV provider only; release = on): off = the fixed SafeRouteCallsPerTick
+		AblationLatch ablatePriorityAll; // F7 CAPTURE-01 hook eng_prio_all_candidates (DEV provider only; release = on): off = the old priority pass
+		readonly CameoLogHub decisionHub; // F7 CAPTURE-01: capture rows (observation only; null sink in release)
 
 		// ENG-ROUTE-01: the bounded safe-route search. routeCalls counts the searches started in world tick routeCallsTick.
 		bool RouteBudgetOn => Info.SafeRouteBudget && Info.MaxExposedRouteCells >= 0 && !ablateRouteBudget.Off(player, AblationIds.EngRouteBudget);
@@ -349,6 +357,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// ENGINEER-CAPTURE-01 F-2: the final approach carries no danger cost in the search, as in ExposedCells.
 		bool RouteApproachFreeOn => Info.RouteApproachFree && !ablateRouteApproachFree.Off(player, AblationIds.EngRouteApproachFree);
+
+		// F7 CAPTURE-01: the priority pass considers every candidate (row eng_prio_all_candidates).
+		bool PriorityAllOn => Info.PriorityPassAllCandidates && !ablatePriorityAll.Off(player, AblationIds.EngPriorityAllCandidates);
 
 		// ENGINEER-CAPTURE-02: the per-tick search count is the learned knob engineer.route_calls inside 1..SafeRouteCallsHardCap. The knob is resolved once per RouteCapRefreshTicks (the match-up changes
 		// slowly and the table is frozen in play), never per call: no read of the table on the search path after the first resolve, and routeCallCap is only rolled when the world tick changes.
@@ -589,6 +600,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			escortEpisodes = new BotClaimEpisodeCounter(player.InternalName, nameof(EngineerBotModule),
 				self.Info.TraitInfos<EngineerBotModuleInfo>().ToList().IndexOf(info));
 			maximumCaptureTargetOptions = Math.Max(1, info.MaximumCaptureTargetOptions);
+			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
 
 			var shared = self.Info.TraitInfos<CaptureManagerBotModuleCAInfo>().FirstOrDefault();
 			capturingTypes = info.CapturingActorTypes.Count > 0 || shared == null ? info.CapturingActorTypes : shared.CapturingActorTypes;
@@ -1169,7 +1181,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var ordered = candidates.Where(t => !BlockedByEscort(t)).ToList();
 
 				// As the CA parent: each attempt uses up a target; a capturer is used up only when it is sent.
-				var attempts = Math.Min(capturers.Count, ordered.Count);
+				var attempts = PriorityAllOn ? 0 : Math.Min(capturers.Count, ordered.Count);
+				if (PriorityAllOn)
+					next = PriorityAllCandidates(bot, leases, capturers, ordered, next);
 				for (var i = 0; i < attempts && next < capturers.Count; i++)
 				{
 					var capturer = capturers[next];
@@ -1247,12 +1261,71 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 
 					if (!TryRoute(capturer.Actor, target, out var waypoints, out var fullRoute))
+					{
+						RecordCapture(world.WorldTick, "random", "refused", "route_refused", target);
 						continue;
+					}
 
-					Assign(bot, leases, capturer.Actor, EngineerJob.Capture, new Order("CaptureActor", capturer.Actor, Target.FromActor(target), true), target, waypoints, fullRoute);
+					var sent = Assign(bot, leases, capturer.Actor, EngineerJob.Capture, new Order("CaptureActor", capturer.Actor, Target.FromActor(target), true), target, waypoints, fullRoute);
+					RecordCapture(world.WorldTick, "random", sent ? "assigned" : "refused", sent ? "random_pass" : "assign_failed", target);
 					break;
 				}
 			}
+		}
+
+		/// <summary>F7 CAPTURE-01 (row eng_prio_all_candidates): the priority pass considers every candidate in order. Each capturer may try up to
+		/// CaptureTargetTries candidates per evaluation; route searches stay inside the per-tick cap. Candidates are the same seen-or-remembered
+		/// list as before, so the pass stays fog-honest. Returns the index of the next capturer still to send.</summary>
+		int PriorityAllCandidates(IBot bot, IBotUnitLeases leases, List<TraitPair<CaptureManager>> capturers, List<Actor> ordered, int next)
+		{
+			var budget = (capturers.Count - next) * Math.Max(1, Info.CaptureTargetTries);
+			var routed = 0;
+			foreach (var target in ordered)
+			{
+				if (next >= capturers.Count || routed >= budget)
+					break;
+
+				var capturer = capturers[next];
+				var captureManager = target.TraitOrDefault<CaptureManager>();
+				if (captureManager == null || !CanCapture(capturer.Trait, target, captureManager))
+				{
+					RecordCapture(world.WorldTick, "priority", "refused", "not_capturable", target);
+					continue;
+				}
+
+				routed++;
+				if (!TryRoute(capturer.Actor, target, out var waypoints, out var fullRoute))
+				{
+					RecordCapture(world.WorldTick, "priority", "refused", "route_refused", target);
+					continue;
+				}
+
+				var sent = Assign(bot, leases, capturer.Actor, EngineerJob.Capture, new Order("CaptureActor", capturer.Actor, Target.FromActor(target), true), target, waypoints, fullRoute);
+				RecordCapture(world.WorldTick, "priority", sent ? "assigned" : "refused", sent ? "priority_pass" : "assign_failed", target);
+				if (sent)
+					next++;
+			}
+
+			return next;
+		}
+
+		/// <summary>F7 CAPTURE-01: one capture row (pass, decision, reason, target). Observation only: no RNG draw, order or world write; a no-op
+		/// unless the decision log is on.</summary>
+		void RecordCapture(int tick, string pass, string decision, string reason, Actor target)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, "engineer")
+				.Int("seat", System.Array.IndexOf(world.Players, player))
+				.Str("topic", "capture")
+				.Str("pass", pass)
+				.Str("decision", decision)
+				.Str("reason", reason)
+				.Long("target_id", target.ActorID)
+				.Str("target", target.Info.Name)
+				.Int("cx", target.Location.X)
+				.Int("cy", target.Location.Y));
 		}
 
 		/// <summary>ENG-T's gate, free of world state so it can be tested.</summary>

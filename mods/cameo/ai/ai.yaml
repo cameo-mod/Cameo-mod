@@ -4875,6 +4875,8 @@ Player:
 		RequiresCondition: genericbot # every tier (DESIGN §19.1; DAWN's #672 ungates the parents the same way)
 		# Capturer and target ids: read from CaptureManagerBotModuleCA above (one copy in the central file).
 		PriorityCaptureChance: 75
+		# F7 CAPTURE-01 (FIX_PLAN_20261209B): the priority pass tries every candidate, not only the first min(capturers, candidates). ARMED, row eng_prio_all_candidates.
+		PriorityPassAllCandidates: true
 		CheckCaptureTargetsForVisibility: false
 		MinimumCaptureDelay: 125
 		MaximumCaptureTargetOptions: 25
