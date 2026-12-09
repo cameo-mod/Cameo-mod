@@ -4489,6 +4489,8 @@ Player:
 		StaleOrderGuard: true
 		# UBA-LEASE-MIGRATE slice 1: the MCV retarget, the harvester reassign and a squad move begin a new mission (BeginMission); a plain renewal uses TryRenewExpected (ablation row lease_mission_callers).
 		MissionCallers: true
+		# UBA-CORE-02 lifecycle (USER 12-09: finish the single-owner rollout): a captured or dead unit loses its lease at once, a unit inside a transport or garrison keeps it, and the registry is saved and restored (ablation row lease_lifecycle).
+		LeaseLifecycle: true
 		RequiresCondition: genericbot
 	# Reads committed offline priors as a bounded unit-builder weight; default-off, enabled only by BP_effective_unit_value.
 	# Genericbot only — classic, which shares the unit builder, has no provider.

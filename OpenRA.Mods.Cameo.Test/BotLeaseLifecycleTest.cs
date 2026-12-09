@@ -700,7 +700,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(registry, Does.Contain("bool LifecycleGone(Actor a) => a.IsDead || a.Owner != player;"), "UA-11: a unit in a transport or garrison is not gone");
 
 			var yaml = Source("packaging/ai.yaml");
-			Assert.That(yaml, Does.Not.Contain("LeaseLifecycle"), "the row is not armed in the generic yaml (the Leader decides)");
+			Assert.That(yaml, Does.Contain("		LeaseLifecycle: true"), "armed in the generic yaml (USER 12-09: finish the single-owner rollout); off in code");
 		}
 	}
 }
