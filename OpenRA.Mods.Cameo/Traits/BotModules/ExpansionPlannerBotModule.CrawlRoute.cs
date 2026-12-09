@@ -74,6 +74,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void StartCrawlRoute(FieldScore goal, IReadOnlyList<CPos> buildingTiles, BuildingInfo bi)
 		{
+#if CAMEO_DEV_LOGGING
+			var startBegin = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+
 			// The 64 own cells nearest the goal: one pass over the own cells with a bounded heap, never a sort of all of them.
 			var starts = CrawlRoute.NearestCells(buildingTiles, goal.Center, CrawlRoute.MaxStartCells);
 
@@ -117,6 +121,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				cell => CrawlRouteCellBuildable(cell, bi), inGoal);
 			crawlRouteGoal = goal.Index;
 			crawlRouteBuilding = bi;
+#if CAMEO_DEV_LOGGING
+			LogCrawlRouteWork("start", goal.Index, startBegin);
+#endif
 		}
 
 		// One bounded slice of the search: at most the node budget of the lattice, the terrain-test budget and the lookup budget. The DEV build times the call (a call of 5 ms or more is the PERF RULE gate after tick 10;
@@ -142,6 +149,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 		double crawlRouteMaxCallMs;
+
+		// The work around the search slice that is not a slice (the start of a search with its goal-region sample, the waypoint rule): one CRAWL-ROUTE-01 line each, with the same tick-after-10 rule for the maximum, so the
+		// cost of the goal test and of the waypoint rule is read from the log and not guessed (Orchestrator, L2 ee7c670b4 review note).
+		void LogCrawlRouteWork(string work, int goalIndex, long begin)
+		{
+			var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - begin) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+			if (world.WorldTick > 10)
+				crawlRouteMaxCallMs = Math.Max(crawlRouteMaxCallMs, ms);
+
+			Log.Write("debug", $"CRAWL-ROUTE-01 player={player.ClientIndex} tick={world.WorldTick} field={goalIndex} work={work} " +
+				$"ms={ms.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} max_ms={crawlRouteMaxCallMs.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} " +
+				$"over_5ms={(ms >= 5.0 && world.WorldTick > 10)}");
+		}
 #endif
 
 		/// <summary>
@@ -186,7 +206,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return CrawlRouteResult.NoPath;
 			}
 
+#if CAMEO_DEV_LOGGING
+			var aimBegin = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var kind = CrawlRoute.Aim(crawlRouteSearch.Path, buildingTiles, Info.ReachCells, CrawlRoute.CoverCells(crawlRouteStride, Info.LinkStepCells, Info.ReachCells), out aim);
+#if CAMEO_DEV_LOGGING
+			LogCrawlRouteWork("aim", goal.Index, aimBegin);
+#endif
 			if (kind == CrawlRouteAimKind.Aim)
 			{
 				RecordCrawlRoute("aim", goal.Index, aim);

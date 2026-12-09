@@ -314,9 +314,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Most resource cells of the goal field the goal-region test reads per node (an even sample of the field): the test is run only by nodes near the goal, each at most once, and costs at most this many distance checks.</summary>
 		public const int MaxGoalCells = 48;
 
-		/// <summary>Most own cells the waypoint rule reads (those near the route, thinned evenly above this): the rule costs at most path length x this many distance checks per plan.</summary>
-		public const int MaxAimOwnCells = 512;
-
 		/// <summary>The expansions of one call for a lattice spacing.</summary>
 		public static int Budget(int stride) => stride <= FineStride ? FineExpansionsPerCall : ExpansionsPerCall;
 
@@ -388,8 +385,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>
 		/// The next waypoint of the route for the cells the bot owns now. A path cell is ATTACHED when an own cell is within <paramref name="reachCells"/> of it (a link can be placed there); the waypoint is the farthest
-		/// attached cell while nothing is built within <paramref name="coverCells"/> of it, else the cell after it. No attached cell = Stale. All attached and the last one built = GoalReached. Only the own cells within the
-		/// reach of the route's bounding box are read, thinned evenly above <see cref="MaxAimOwnCells"/>, so the cost is bounded by the path length times that.
+		/// attached cell while nothing is built within <paramref name="coverCells"/> of it, else the cell after it. No attached cell = Stale. All attached and the last one built = GoalReached. EXACT: no own cell is ever
+		/// dropped (an earlier version thinned a big base evenly and could drop the one cell that attaches a path cell, so the waypoint was misplaced or the route went Stale). The own cells within the reach of the route's
+		/// bounding box go into a set once, and every path cell then looks at the cells around it: the cost is one pass over the own cells plus at most path length x (2 x reach + 1)^2 lookups, however large the base.
 		/// </summary>
 		public static CrawlRouteAimKind Aim(IReadOnlyList<CPos> path, IReadOnlyList<CPos> ownCells, int reachCells, int coverCells, out CPos aim)
 		{
@@ -397,32 +395,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (path == null || path.Count == 0)
 				return CrawlRouteAimKind.GoalReached;
 
-			var near = NearRoute(path, ownCells, reachCells);
+			var radius = Math.Max(Math.Max(0, reachCells), Math.Max(0, coverCells));
+			var near = NearRoute(path, ownCells, radius);
 			var reachSq = (long)reachCells * reachCells;
 			var coverSq = (long)coverCells * coverCells;
 			var attached = -1;
-			var attachedNearestSq = long.MaxValue;
+			var attachedBuilt = false;
 			for (var i = 0; i < path.Count; i++)
 			{
-				var nearest = long.MaxValue;
-				foreach (var own in near)
-				{
-					var d = DistanceSq(own, path[i]);
-					if (d < nearest)
-						nearest = d;
-				}
-
-				if (nearest <= reachSq)
+				if (Attaches(near, path[i], radius, reachSq, coverSq, out var inCover))
 				{
 					attached = i;
-					attachedNearestSq = nearest;
+					attachedBuilt = inCover;
 				}
 			}
 
 			if (attached < 0)
 				return CrawlRouteAimKind.Stale;
 
-			var built = attachedNearestSq <= coverSq;
+			var built = attachedBuilt;
 			if (!built)
 			{
 				aim = path[attached];
@@ -436,11 +427,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return CrawlRouteAimKind.Aim;
 		}
 
-		// The own cells that can be within the reach of a path cell (inside the path's bounding box grown by the reach), thinned to at most MaxAimOwnCells.
-		static IReadOnlyList<CPos> NearRoute(IReadOnlyList<CPos> path, IReadOnlyList<CPos> ownCells, int reachCells)
+		// The own cells that can be within the radius of a path cell (inside the path's bounding box grown by the radius), as a set of packed (x, y) keys. Never thinned: every one of them can be the cell that attaches a path cell.
+		static HashSet<long> NearRoute(IReadOnlyList<CPos> path, IReadOnlyList<CPos> ownCells, int radius)
 		{
+			var near = new HashSet<long>();
 			if (ownCells == null || ownCells.Count == 0)
-				return Array.Empty<CPos>();
+				return near;
 
 			int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
 			foreach (var cell in path)
@@ -451,12 +443,45 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				maxY = Math.Max(maxY, cell.Y);
 			}
 
-			var near = new List<CPos>();
 			foreach (var own in ownCells)
-				if (own.X >= minX - reachCells && own.X <= maxX + reachCells && own.Y >= minY - reachCells && own.Y <= maxY + reachCells)
-					near.Add(own);
+				if (own.X >= minX - radius && own.X <= maxX + radius && own.Y >= minY - radius && own.Y <= maxY + radius)
+					near.Add(Key(own.X, own.Y));
 
-			return Thin(near, MaxAimOwnCells);
+			return near;
 		}
+
+		// Whether an own cell is within the reach of the path cell (attached), and whether one is within the cover distance (built). Exact: the cells around the path cell are looked up in the set, nearest to farthest does not
+		// matter because only the two thresholds are asked; the scan ends as soon as both are known.
+		static bool Attaches(HashSet<long> near, CPos cell, int radius, long reachSq, long coverSq, out bool inCover)
+		{
+			var inReach = false;
+			inCover = false;
+			if (near.Count == 0)
+				return false;
+
+			for (var dx = -radius; dx <= radius; dx++)
+				for (var dy = -radius; dy <= radius; dy++)
+				{
+					var d = (long)dx * dx + (long)dy * dy;
+					if (d > reachSq && d > coverSq)
+						continue;
+
+					if (!near.Contains(Key(cell.X + dx, cell.Y + dy)))
+						continue;
+
+					if (d <= reachSq)
+						inReach = true;
+
+					if (d <= coverSq)
+						inCover = true;
+
+					if (inReach && inCover)
+						return true;
+				}
+
+			return inReach;
+		}
+
+		static long Key(int x, int y) => ((long)x << 32) | (uint)y;
 	}
 }

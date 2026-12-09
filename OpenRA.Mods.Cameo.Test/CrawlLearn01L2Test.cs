@@ -695,6 +695,22 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheStartOfASearchAndTheWaypointRuleAreTimedInTheDevBuildOnly()
+		{
+			// Orchestrator note on L2 ee7c670b4: the goal-region sample (the start) and the waypoint rule are not search slices; their cost is read from the DEV log too, with the same rule for ticks 0-10.
+			var route = Route();
+			var helper = Section(route, "void LogCrawlRouteWork(", "#endif");
+			Assert.That(helper, Does.Contain("if (world.WorldTick > 10)\n\t\t\t\tcrawlRouteMaxCallMs = Math.Max(crawlRouteMaxCallMs, ms);"), "the DEV maximum counts ticks after 10 only (PERF RULE)");
+			Assert.That(helper, Does.Contain("work={work}"));
+			Assert.That(helper, Does.Contain("over_5ms={(ms >= 5.0 && world.WorldTick > 10)}"));
+
+			Assert.That(route, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tvar startBegin = System.Diagnostics.Stopwatch.GetTimestamp();\n#endif"), "the start timer exists in the DEV build only");
+			Assert.That(route, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tLogCrawlRouteWork(\"start\", goal.Index, startBegin);\n#endif"));
+			Assert.That(route, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tvar aimBegin = System.Diagnostics.Stopwatch.GetTimestamp();\n#endif"), "the waypoint timer exists in the DEV build only");
+			Assert.That(route, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tLogCrawlRouteWork(\"aim\", goal.Index, aimBegin);\n#endif"));
+		}
+
+		[Test]
 		public void TheTerrainTestIsTheEnginesStaticPlacementRuleOfTheBaseBuilder()
 		{
 			var builder = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
@@ -772,10 +788,13 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(start, Does.Not.Contain("OrderBy"), "no sort of the own cells or of the fields on a start or a restart");
 			Assert.That(start, Does.Contain("CrawlRoute.NearestCells(buildingTiles, goal.Center, CrawlRoute.MaxStartCells)"));
 			Assert.That(start, Does.Contain("CrawlRoute.Thin(field.Cells, CrawlRoute.MaxGoalCells)"), "the goal-region test reads at most 48 cells of the field");
-			Assert.That(Section(Source("mods/Cameo/Traits/BotModules/CrawlRoute.cs"), "public static CrawlRouteAimKind Aim(", "// The own cells that can be within"), Does.Contain("NearRoute(path, ownCells, reachCells)"), "the waypoint rule reads the own cells near the route only");
+			var routeSource = Source("mods/Cameo/Traits/BotModules/CrawlRoute.cs");
+			var aimRule = Section(routeSource, "public static CrawlRouteAimKind Aim(", "static long Key(");
+			Assert.That(aimRule, Does.Contain("NearRoute(path, ownCells, radius)"), "the waypoint rule reads the own cells near the route only");
+			Assert.That(aimRule, Does.Not.Contain("Thin("), "an own cell is never dropped: it can be the one that attaches a path cell (Code Monkey, L2 ee7c670b4)");
+			Assert.That(routeSource, Does.Not.Contain("MaxAimOwnCells"), "no thinning constant for the own cells any more");
 			Assert.That(CrawlRoute.MaxStartCells, Is.EqualTo(64));
 			Assert.That(CrawlRoute.MaxGoalCells, Is.EqualTo(48));
-			Assert.That(CrawlRoute.MaxAimOwnCells, Is.EqualTo(512));
 		}
 
 		[Test]
@@ -813,7 +832,7 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheWaypointRuleIgnoresAFarBaseAndStaysRightWhenAHugeBaseIsThinned()
+		public void TheWaypointRuleIgnoresAFarBaseAndStaysRightWhenAHugeBaseIsRead()
 		{
 			var path = Enumerable.Range(0, 20).Select(i => new CPos(14 + 4 * i, 20)).ToList();
 			var cover = CrawlRoute.CoverCells(CrawlRoute.Stride, Step, Reach);
@@ -831,14 +850,137 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CrawlRoute.Aim(path, own, Reach, cover, out var aim), Is.EqualTo(CrawlRouteAimKind.Aim));
 			Assert.That(aim, Is.EqualTo(new CPos(26, 20)), "waypoint 2 (22,20) is attached and built, so the next one");
 
-			// A base so dense along the whole route that more than MaxAimOwnCells cells are read: they are thinned evenly and the route is still found built to its end.
+			// A base so dense along the whole route that over 512 cells are read: all of them are used and the route is found built to its end.
 			var dense = new List<CPos>();
 			for (var x = 0; x <= 100; x++)
 				for (var y = 14; y <= 26; y++)
 					dense.Add(new CPos(x, y));
 
-			Assert.That(dense.Count, Is.GreaterThan(CrawlRoute.MaxAimOwnCells));
+			Assert.That(dense.Count, Is.GreaterThan(512));
 			Assert.That(CrawlRoute.Aim(path, dense, Reach, cover, out _), Is.EqualTo(CrawlRouteAimKind.GoalReached));
+		}
+
+		[Test]
+		public void AnOwnCellThatAttachesAPathCellIsNeverDroppedWhenTheBaseIsHuge()
+		{
+			// The L-shaped route: down the x = 10 column from y = 10 to y = 50, then along y = 50 to x = 50, a waypoint every 4 cells.
+			var path = new List<CPos>();
+			for (var y = 10; y <= 50; y += 4)
+				path.Add(new CPos(10, y));
+
+			for (var x = 14; x <= 50; x += 4)
+				path.Add(new CPos(x, 50));
+
+			// 702 own cells in a block INSIDE the route's bounding box but out of everyone's reach (20+ cells from the column, 10+ from the row), and ONE cell that attaches the start of the route. It is the second own cell: an even
+			// thinning of 703 cells to 512 keeps every second one and would drop it, and the route would be called Stale although the bot has built right next to it.
+			var attacher = new CPos(10, 12);
+			var own = new List<CPos> { new CPos(30, 14), attacher };
+			for (var x = 30; x <= 55; x++)
+				for (var y = 14; y <= 40; y++)
+					if (x != 30 || y != 14)
+						own.Add(new CPos(x, y));
+
+			Assert.That(own.Count, Is.GreaterThan(512));
+			Assert.That(own[1], Is.EqualTo(attacher));
+			Assert.That(CrawlRoute.Thin(own, 512), Does.Not.Contain(attacher), "the premise: the earlier even thinning of this base would have lost the one attaching cell");
+
+			var cover = CrawlRoute.CoverCells(CrawlRoute.Stride, Step, Reach);
+			Assert.That(CrawlRoute.Aim(path, own, Reach, cover, out var aim), Is.EqualTo(CrawlRouteAimKind.Aim), "not Stale: the attaching cell counts although the base is huge");
+
+			// (10,18) is the farthest path cell within 6 of (10,12) and (10,12) is 6 from it, farther than the cover distance: the waypoint is that cell itself.
+			Assert.That(aim, Is.EqualTo(new CPos(10, 18)));
+
+			// Without the attaching cell nothing is attached at all: the route really is Stale then.
+			own.RemoveAt(1);
+			Assert.That(CrawlRoute.Aim(path, own, Reach, cover, out _), Is.EqualTo(CrawlRouteAimKind.Stale));
+		}
+
+		[Test]
+		public void TheWaypointRuleIsTheUnthinnedRuleForManyRandomLayoutsIncludingHugeBases()
+		{
+			var random = new Random(20261209);
+			var cover = CrawlRoute.CoverCells(CrawlRoute.Stride, Step, Reach);
+			var huge = 0;
+			var routed = 0;
+			for (var layout = 0; layout < 120; layout++)
+			{
+				var path = new List<CPos>();
+				var cursor = new CPos(random.Next(10, 30), random.Next(10, 30));
+				var length = random.Next(3, 24);
+				for (var i = 0; i < length; i++)
+				{
+					path.Add(cursor);
+					cursor = new CPos(Math.Max(0, cursor.X + random.Next(-4, 5)), Math.Max(0, cursor.Y + random.Next(-4, 5)));
+				}
+
+				// Every third layout is a big base packed around the route, the others anything from nothing to a small base in and around it.
+				var bigBase = layout % 3 == 0;
+				var span = bigBase ? 30 : 50;
+				var count = bigBase ? random.Next(1000, 2500) : random.Next(0, 200);
+				var own = new List<CPos>();
+				for (var i = 0; i < count; i++)
+					own.Add(new CPos(random.Next(0, span), random.Next(0, span)));
+
+				// The cells the waypoint rule reads: those inside the route's box grown by the reach.
+				var minX = path.Min(p => p.X) - Reach;
+				var maxX = path.Max(p => p.X) + Reach;
+				var minY = path.Min(p => p.Y) - Reach;
+				var maxY = path.Max(p => p.Y) + Reach;
+				if (own.Count(c => c.X >= minX && c.X <= maxX && c.Y >= minY && c.Y <= maxY) > 512)
+					huge++;
+
+				var kind = CrawlRoute.Aim(path, own, Reach, cover, out var aim);
+				var expectedKind = ReferenceAim(path, own, Reach, cover, out var expectedAim);
+				Assert.That(kind, Is.EqualTo(expectedKind), $"layout {layout}: {own.Count} own cells");
+				Assert.That(aim, Is.EqualTo(expectedAim), $"layout {layout}: {own.Count} own cells");
+				if (kind != CrawlRouteAimKind.Stale)
+					routed++;
+			}
+
+			Assert.That(huge, Is.GreaterThanOrEqualTo(15), "the layouts really include bases over the old thinning limit after the box filter");
+			Assert.That(routed, Is.GreaterThanOrEqualTo(60), "most layouts attach the route, so the waypoint (not only Stale) is compared");
+		}
+
+		// The waypoint rule written the plain way: every own cell, no bounding box, no thinning, no set. The rule the code must equal.
+		static CrawlRouteAimKind ReferenceAim(IReadOnlyList<CPos> path, IReadOnlyList<CPos> own, int reach, int cover, out CPos aim)
+		{
+			aim = default;
+			if (path.Count == 0)
+				return CrawlRouteAimKind.GoalReached;
+
+			var attached = -1;
+			var attachedNearest = long.MaxValue;
+			for (var i = 0; i < path.Count; i++)
+			{
+				var nearest = long.MaxValue;
+				foreach (var c in own)
+				{
+					long dx = c.X - path[i].X;
+					long dy = c.Y - path[i].Y;
+					nearest = Math.Min(nearest, dx * dx + dy * dy);
+				}
+
+				if (nearest <= (long)reach * reach)
+				{
+					attached = i;
+					attachedNearest = nearest;
+				}
+			}
+
+			if (attached < 0)
+				return CrawlRouteAimKind.Stale;
+
+			if (attachedNearest > (long)cover * cover)
+			{
+				aim = path[attached];
+				return CrawlRouteAimKind.Aim;
+			}
+
+			if (attached + 1 >= path.Count)
+				return CrawlRouteAimKind.GoalReached;
+
+			aim = path[attached + 1];
+			return CrawlRouteAimKind.Aim;
 		}
 
 		// ---- 6. Registration ----
