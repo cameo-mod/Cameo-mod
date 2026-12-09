@@ -283,8 +283,9 @@ namespace OpenRA.Mods.CA.Traits
 				dest = default;
 				var best = long.MaxValue;
 				var found = false;
-				foreach (var pass in new[] { true, false })
+				for (var passIndex = 0; passIndex < 2; passIndex++)
 				{
+					var pass = passIndex == 0; // unexplored starts first, then any (no per-call array)
 					foreach (var s in m.InfantryRushStarts())
 					{
 						if (pass && m.Player.Shroud.IsExplored(s))

@@ -317,9 +317,13 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
+			// One reused list: valid until the next ObservedEconomy() call (callers read it within their own pass). The raid seam under it still builds its own list (shared with RaidHarv).
+			readonly List<PressureSite> observedBuf = new();
+
 			public IReadOnlyList<PressureSite> ObservedEconomy()
 			{
-				var sites = new List<PressureSite>();
+				var sites = observedBuf;
+				sites.Clear();
 				foreach (var o in m.RaidObservedEconomy())
 					sites.Add(new PressureSite(o.ActorId, o.Location, o.LastSeenTick, o.Refinery ? PressureSiteKind.EnemyRefinery : PressureSiteKind.EnemyHarvester));
 
