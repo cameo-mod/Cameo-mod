@@ -310,18 +310,18 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		internal bool TeamLeadEngageLineOn => TeamLeadOn && Info.TeamLeadEngageLine && TeamLeadArrivedBarOn && !ablateTlEngageLine.Off(Player, AblationIds.TeamLeadEngageLine);
 
-		/// <summary>F1d: the engage line of this seat, per mille, read once per game: the learned value (rank 99) with the tier line as the prior; 0 = no tier line (inert).</summary>
+		/// <summary>F1d: the engage line of this seat, per mille, read once per game: the learned value (S11: the one knob army.engage_line_permille, rank 101) with the tier line as the prior; 0 = no tier line (inert).</summary>
 		int TeamLeadEngageLinePermille()
 		{
 			if (teamLeadEngageLine >= 0)
 				return teamLeadEngageLine;
 
-			var tier = TeamLeadEngage.TierLinePermille(botLimits != null ? botLimits.Info.RoleMixUnnamedTotalPct : -1);
+			var tier = EngageQuote.TierLinePermille(botLimits != null ? botLimits.Info.RoleMixUnnamedTotalPct : -1);
 			if (tier <= 0)
 				return teamLeadEngageLine = 0;
 
 			// The same lazy IBotLearnedKnobs lookup as the F1c raider values (RefineryLearn.Resolve, the yaml/tier value as the prior, the registry bounds).
-			return teamLeadEngageLine = TeamLeadRaiderKnob(TeamLeadEngage.LineKnob, tier, TeamLeadEngage.MinLine, TeamLeadEngage.MaxLine);
+			return teamLeadEngageLine = TeamLeadRaiderKnob(EngageQuote.LineKnob, tier, EngageQuote.MinLine, EngageQuote.MaxLine);
 		}
 
 		/// <summary>
@@ -342,7 +342,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var remembered = threatProviders == null ? 0 : System.Math.Max(0, threatProviders.MergedThreatAt(World.Map.CellContaining(target)));
-			return System.Math.Max(seen, remembered);
+			return EngageQuote.Enemy(seen, remembered);
 		}
 
 		/// <summary>
@@ -357,7 +357,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var line = TeamLeadEngageLinePermille();
 			var enemy = line > 0 ? TeamLeadObservedEnemyAt(order.Target) : 0;
-			if (!TeamLeadEngage.Holds(blobValue, enemy, line))
+			if (EngageQuote.Engage(blobValue, enemy, line))
 				return false;
 
 			if (DecisionLogOn && now - teamLeadEngageLogTick >= 250)
@@ -370,7 +370,7 @@ namespace OpenRA.Mods.CA.Traits
 					.Int("seq", order.Seq)
 					.Long("blob", blobValue)
 					.Long("enemy", enemy)
-					.Long("need", TeamLeadEngage.Needed(enemy, line))
+					.Long("need", EngageQuote.Needed(enemy, line))
 					.Int("line", line));
 			}
 

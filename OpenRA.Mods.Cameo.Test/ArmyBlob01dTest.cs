@@ -52,28 +52,28 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheTierLineIsTheF6dFormulaAndATierlessBotIsInert()
 		{
-			// RoleMixUnnamedTotalPct = 10 + r (ai.yaml DIFFICULTY SCALE); line = 1100 + 20 (r + 1).
-			Assert.That(TeamLeadEngage.TierLinePermille(10), Is.EqualTo(1120), "r 0");
-			Assert.That(TeamLeadEngage.TierLinePermille(15), Is.EqualTo(1220), "hard (r 5), the registry prior");
-			Assert.That(TeamLeadEngage.TierLinePermille(20), Is.EqualTo(1320), "r 10");
-			Assert.That(TeamLeadEngage.TierLinePermille(99), Is.EqualTo(1320), "the rank is clamped at 10");
-			Assert.That(TeamLeadEngage.TierLinePermille(-1), Is.EqualTo(0), "no tier line written: inert");
-			Assert.That(TeamLeadEngage.TierLinePermille(9), Is.EqualTo(0), "below the base: inert");
+			// RoleMixUnnamedTotalPct = 10 + r (ai.yaml DIFFICULTY SCALE); line = 1100 + 20 (r + 1). S11: F1d reads the shared EngageQuote with no fallback rank.
+			Assert.That(EngageQuote.TierLinePermille(10), Is.EqualTo(1120), "r 0");
+			Assert.That(EngageQuote.TierLinePermille(15), Is.EqualTo(1220), "hard (r 5), the registry prior");
+			Assert.That(EngageQuote.TierLinePermille(20), Is.EqualTo(1320), "r 10");
+			Assert.That(EngageQuote.TierLinePermille(99), Is.EqualTo(1320), "the rank is clamped at 10");
+			Assert.That(EngageQuote.TierLinePermille(-1), Is.EqualTo(0), "no tier line written: inert");
+			Assert.That(EngageQuote.TierLinePermille(9), Is.EqualTo(0), "below the base: inert");
 		}
 
 		[Test]
 		public void ThePushWaitsOnlyBelowTheLineOverAnObservedEnemy()
 		{
-			// Hard line 1220: the blob needs 12200 against an observed 10000.
-			Assert.That(TeamLeadEngage.Holds(12199, 10000, 1220), Is.True, "just below the line");
-			Assert.That(TeamLeadEngage.Holds(12200, 10000, 1220), Is.False, "at the line it engages");
-			Assert.That(TeamLeadEngage.Holds(30000, 10000, 1220), Is.False);
-			Assert.That(TeamLeadEngage.Holds(5000, 0, 1220), Is.False, "nothing observed never holds (fog-honest: the unseen is not invented)");
-			Assert.That(TeamLeadEngage.Holds(5000, 10000, 0), Is.False, "line 0 (tierless) never holds");
-			Assert.That(TeamLeadEngage.Holds(-5, 10000, 1220), Is.True, "a negative blob value counts as 0");
-			Assert.That(TeamLeadEngage.Needed(10000, 1220), Is.EqualTo(12200));
-			Assert.That(TeamLeadEngage.Needed(1, 1220), Is.EqualTo(2), "rounded up");
-			Assert.That(TeamLeadEngage.Needed(0, 1220), Is.EqualTo(0));
+			// Hard line 1220: the blob needs 12200 against an observed 10000. The push waits while EngageQuote.Engage is false.
+			Assert.That(EngageQuote.Engage(12199, 10000, 1220), Is.False, "just below the line: hold");
+			Assert.That(EngageQuote.Engage(12200, 10000, 1220), Is.True, "at the line it engages");
+			Assert.That(EngageQuote.Engage(30000, 10000, 1220), Is.True);
+			Assert.That(EngageQuote.Engage(5000, 0, 1220), Is.True, "nothing observed never holds (fog-honest: the unseen is not invented)");
+			Assert.That(EngageQuote.Engage(5000, 10000, 0), Is.True, "line 0 (tierless) never holds");
+			Assert.That(EngageQuote.Engage(-5, 10000, 1220), Is.False, "a negative blob value counts as 0");
+			Assert.That(EngageQuote.Needed(10000, 1220), Is.EqualTo(12200));
+			Assert.That(EngageQuote.Needed(1, 1220), Is.EqualTo(2), "rounded up");
+			Assert.That(EngageQuote.Needed(0, 1220), Is.EqualTo(0));
 		}
 
 		[Test]
@@ -88,7 +88,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var blob = Source(Bots + "SquadManagerBotModuleCA.ArmyBlob.cs");
 			Assert.That(blob, Does.Contain("if (!TeamLeadEngageLineOn || order.AllIn)\n\t\t\t\treturn false;"), "off or all-in: the push is not held");
-			Assert.That(blob, Does.Contain("if (!TeamLeadEngage.Holds(blobValue, enemy, line))\n\t\t\t\treturn false;"));
+			Assert.That(blob, Does.Contain("if (EngageQuote.Engage(blobValue, enemy, line))\n\t\t\t\treturn false;"));
 		}
 
 		[Test]
@@ -100,32 +100,21 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(observed, Does.Contain("Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy"));
 			Assert.That(observed, Does.Contain("!a.Info.HasTraitInfo<AttackBaseInfo>()"), "armed actors only");
 			Assert.That(observed, Does.Contain("threatProviders.MergedThreatAt(World.Map.CellContaining(target))"), "the remembered threat through the declared merge");
-			Assert.That(observed, Does.Contain("return System.Math.Max(seen, remembered);"), "the two readings see the same enemy: max, never a sum");
+			Assert.That(observed, Does.Contain("return EngageQuote.Enemy(seen, remembered);"), "the two readings see the same enemy: max, never a sum (S11 EngageQuote.Enemy)");
 		}
 
 		[Test]
 		public void TheLineIsALearnedValueWithTheTierLineAsItsPrior()
 		{
 			var blob = Source(Bots + "SquadManagerBotModuleCA.ArmyBlob.cs");
-			Assert.That(blob, Does.Contain("TeamLeadEngage.TierLinePermille(botLimits != null ? botLimits.Info.RoleMixUnnamedTotalPct : -1)"));
-			Assert.That(blob, Does.Contain("return teamLeadEngageLine = TeamLeadRaiderKnob(TeamLeadEngage.LineKnob, tier, TeamLeadEngage.MinLine, TeamLeadEngage.MaxLine);"),
+			Assert.That(blob, Does.Contain("EngageQuote.TierLinePermille(botLimits != null ? botLimits.Info.RoleMixUnnamedTotalPct : -1)"));
+			Assert.That(blob, Does.Contain("return teamLeadEngageLine = TeamLeadRaiderKnob(EngageQuote.LineKnob, tier, EngageQuote.MinLine, EngageQuote.MaxLine);"),
 				"read through IBotLearnedKnobs / RefineryLearn.Resolve within the registry bounds");
-			Assert.That(TeamLeadEngage.LineKnob, Is.EqualTo("tl.engage_line_permille"));
+			Assert.That(EngageQuote.LineKnob, Is.EqualTo("army.engage_line_permille"), "S11: the one engage-line knob");
 
+			// The registry rows themselves (army.engage_line_permille rank 101; tl.engage_line_permille rank 99 superseded) are pinned in EngageQuote01Test.
 			var registry = Source("packaging/learnables.yaml");
-			var at = registry.IndexOf("\n    tl.engage_line_permille:\n", StringComparison.Ordinal);
-			Assert.That(at, Is.GreaterThanOrEqualTo(0), "the registry row exists");
-			var row = registry.Substring(at);
-			var following = Regex.Match(row.Substring(1), @"\n    [A-Za-z0-9_.]+:\n");
-			if (following.Success)
-				row = row.Substring(0, following.Index + 1);
-
-			Assert.That(row, Does.Contain("\n        rank: 99\n"));
-			Assert.That(row, Does.Contain("knob: TeamLeadEngageLine"));
-			Assert.That(row, Does.Contain("bounds: min=" + TeamLeadEngage.MinLine + ",max=" + TeamLeadEngage.MaxLine + ",safety_floor=1000,unit=permille"));
-			Assert.That(row, Does.Contain("\n        prior: " + TeamLeadEngage.TierLinePermille(15) + "\n"), "the tier formula at hard (r 5)");
-			Assert.That(row, Does.Contain("method: learn_all_v1_four_value_geometric_mean"));
-			Assert.That(Regex.Matches(registry, @"\n        rank: 99\n").Count, Is.EqualTo(1), "rank 99 is used once");
+			Assert.That(Regex.Matches(registry, @"\n        rank: 99\n").Count, Is.EqualTo(1), "rank 99 is used once (the superseded F1d row keeps it; never reused)");
 		}
 
 		[Test]

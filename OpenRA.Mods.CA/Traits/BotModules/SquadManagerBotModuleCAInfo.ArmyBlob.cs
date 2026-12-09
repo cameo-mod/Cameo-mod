@@ -51,7 +51,7 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly int TeamLeadRaiderBlobPercent = 50;
 
 		[Desc("ARMY-BLOB-01 F1d (release switch; the DEV row is tl_engage_line). On: a due team push is held while the arrived blob value is below the engage line " +
-			"(learned tl.engage_line_permille, prior 1100 + 20 (r + 1) from the tier, the F6d contest line; Hard 1220) times the enemy the seat observes at the target (seen now within TeamLeadEngageScanCells, " +
+			"(learned army.engage_line_permille, the S11 EngageQuote knob, prior 1100 + 20 (r + 1) from the tier, the F6d contest line; Hard 1220) times the enemy the seat observes at the target (seen now within TeamLeadEngageScanCells, " +
 			"or the merged threat grid there, whichever is larger). An all-in order never waits; the push bar timeout still pushes a blob that passes WAVE-MIN. Off = as before.")]
 		public readonly bool TeamLeadEngageLine = false;
 

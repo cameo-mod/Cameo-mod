@@ -1294,8 +1294,8 @@ learnables:
         state: wired_inert_without_provider
     tl.engage_line_permille:
         rank: 99
-        name: Engage line of the team blob, per mille of the enemy observed at the order target, below which a due push waits (ARMY-BLOB-01 F1d, ablation row tl_engage_line; provisional rank)
-        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ArmyBlob.cs:SquadManagerBotModuleCA; BotModuleLogic/TeamLeadEngage.cs:TeamLeadEngage
+        name: Engage line of the team blob, per mille of the enemy observed at the order target, below which a due push waits (ARMY-BLOB-01 F1d, ablation row tl_engage_line; provisional rank). SUPERSEDED by army.engage_line_permille (S11 ENGAGE-QUOTE commit 1); rank 99 stays with this row and is never reused; the fitter seeds each scope of the new key from this one
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ArmyBlob.cs:SquadManagerBotModuleCA (no longer read; the F1d line reads army.engage_line_permille through BotModuleLogic/EngageQuote.cs:EngageQuote)
         knob: TeamLeadEngageLine
         bounds: min=1000,max=3000,safety_floor=1000,unit=permille
         prior: 1220
@@ -1306,7 +1306,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: superseded_by army.engage_line_permille
     crawl.presence_weight_pct:
         rank: 87
         name: Share in per cent of an observed enemy sighting (refinery, working harvester) on a field that counts as threat at the field when the crawl scores it (CRAWL-LEARN-01 F6b, ablation row crawl_presence)
@@ -1364,6 +1364,22 @@ learnables:
         scope_keys: faction,matchup,doctrine
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    army.engage_line_permille:
+        rank: 101
+        name: "The ONE engage line, per mille of the enemy observed at the objective, that the own strength able to reach it must meet to engage (S11 ENGAGE-QUOTE, pending/S11_ENGAGE_QUOTE_DESIGN_01.md 164e6f17, Fable PASS C1-C3; read by the team blob F1d, ablation row tl_engage_line; the crawl contest F6d switches to it in its own commit 2; prior = tier line 1100 + 20 (r + 1), Hard 1220)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ArmyBlob.cs:SquadManagerBotModuleCA; BotModuleLogic/EngageQuote.cs:EngageQuote
+        knob: TeamLeadEngageLine
+        bounds: min=1000,max=3000,safety_floor=1000,unit=permille
+        prior: 1220
+        feature_schema: S.blob_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        seed_from: tl.engage_line_permille
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider

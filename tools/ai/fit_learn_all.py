@@ -574,6 +574,47 @@ def apply_records(table, game, records):
     return steps
 
 
+# S11 ENGAGE-QUOTE (pending/S11_ENGAGE_QUOTE_DESIGN_01.md 164e6f17; Fable R_S11_ENGAGE_QUOTE_DESIGN_01_164E6F17_01 C1, C2, O1): a renamed knob keeps what it learned.
+# new key -> the superseded keys it seeds from, in order (the registry row's seed_from field; tools/tests/test_engage_quote_seed.py pins that they agree).
+# Commit 1 renames only the F1d key; Frontrunner's commit 2 adds crawl.contest_line_permille in front, so the crawl key seeds first where both exist.
+SEED_FROM = {
+    "army.engage_line_permille": ("tl.engage_line_permille",),
+}
+
+
+def seed_superseded(table, seed_from=None):
+    """One-time seed of a successor knob from its superseded keys, never an alias and never a reset (USER learning rule; Fable C1).
+
+    Per personality table (each own personality and "any") and per stored scope of the knob: global, every own faction, every enemy faction and every observed
+    style. Where the new key has NO entry for that personality, the whole entry of the first old key that has one is copied (all four axes). Where the new key
+    already has an entry (it was stepped, so its global is its own learned value), only the own / enemy / style scopes it lacks are copied, from the first old key
+    holding them (after a whole-entry copy the later old keys fill the scopes the first one lacks, the same way). Nothing the new key holds is replaced and the old entries are never touched, so a second call changes nothing (idempotent).
+    The LearnAll table stores estimates only, no per-scope sample count; the per-game evidence (Applied keys "game|personality|knob") stays with the old key, so a
+    closed game still replays exactly (exit 7 guard). Returns the number of (personality, scope) values copied.
+    """
+    copied = 0
+    for new_key, old_keys in sorted((SEED_FROM if seed_from is None else seed_from).items()):
+        for personality in sorted(table.personalities):
+            knobs = table.personalities[personality]
+            olds = [knobs[k] for k in old_keys if k != new_key and k in knobs]
+            if not olds:
+                continue
+            rest = olds
+            if new_key not in knobs:
+                knobs[new_key] = olds[0].clone()
+                copied += 1 + len(olds[0].own) + len(olds[0].enemy) + len(olds[0].style)
+                rest = olds[1:]
+            target = knobs[new_key]
+            for source in rest:
+                for name in ("own", "enemy", "style"):
+                    have, offer = getattr(target, name), getattr(source, name)
+                    for scope in sorted(offer):
+                        if scope not in have:
+                            have[scope] = offer[scope]
+                            copied += 1
+    return copied
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--exposures", nargs="+", required=True, help="exposure JSONL of ONE game (the post-game step passes that game's file)")
@@ -625,6 +666,8 @@ def main(argv=None):
         if extra:
             return refuse(7, "refused: game %s is already closed; it would newly apply %s (a closed game can only be replayed exactly, never extended)" % (game, ", ".join(extra)))
 
+    # S11: a renamed knob starts from what its superseded key learned, per scope, before this game's step (idempotent; written only with a step).
+    seed_superseded(table)
     steps = apply_records(table, game, records)
     if steps == 0:
         print("game %s: nothing to apply (already applied or no evidence); snapshot unchanged" % game)
