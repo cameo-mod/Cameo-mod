@@ -45,6 +45,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// PLACE-ANYWHERE-02 (ChatGPT S10 review R_CHATGPT_S10_FABLE_01 A1, A2 and triage row 3; row place_anywhere_02): the search domain is the engine's own domain.
 		// Row off = PLACE-ANYWHERE-01 as it was (own providers only, no map rectangle, a finished pass is final).
+		// Not in scope: a plug and a deferring law refinery are not searched (their own paths and protection rules stand).
 		AblationLatch ablatePlaceAnywhere02;
 		bool PlaceAnywhere02On => PlaceAnywhereOn && baseBuilder.PlaceAnywhereFullDomainArmed && !ablatePlaceAnywhere02.Off(player, AblationIds.PlaceAnywhere02);
 		long placeAnywhereSignature;

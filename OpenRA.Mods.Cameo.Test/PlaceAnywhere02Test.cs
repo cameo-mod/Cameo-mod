@@ -22,6 +22,8 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
+		static string Queue() => Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+
 		static string Anywhere() => Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.PlaceAnywhere01.cs");
 
 		[Test]
@@ -102,6 +104,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(a, Does.Contain("if (PlaceAnywhereCA.NeedsMapRect(PlaceAnywhere02On, rba != null))"));
 			Assert.That(a, Does.Contain("if (step.Complete && step.Found == null && PlaceAnywhereCA.PassMustRestart(PlaceAnywhere02On, placeAnywhereSignature,"));
 			Assert.That(a, Does.Contain("placeAnywhereRestarts++;\n\t\t\t\tplaceAnywhereRects = null;"));
+		}
+
+		[Test]
+		public void PlugsAndADeferringLawRefineryStayOutsideTheSearchOnPurpose()
+		{
+			// Scope (Sonnet review of b733c831c): PLACE-ANYWHERE-02 widens the DOMAIN of the search; it does not widen WHICH items are searched. A plug and a deferring law refinery
+			// keep their own placement paths and protection rules, so the PLACE-ANYWHERE-01 guard is unchanged and the old cancel gate stands for them (no search ran).
+			Assert.That(Queue(), Does.Contain("if (location == null && PlaceAnywhereOn && !refineryDefers && plugInfo == null)"));
+			Assert.That(PlaceAnywhereCA.MayCancel(true, false, false, false), Is.True, "no search ran = the old gate, with or without this row");
+			Assert.That(Anywhere(), Does.Contain("Not in scope: a plug and a deferring law refinery are not searched (their own paths and protection rules stand)."));
 		}
 	}
 }
