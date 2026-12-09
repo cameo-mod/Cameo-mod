@@ -49,10 +49,10 @@ class TechSpeedFloorRowTest(unittest.TestCase):
         self.assertLessEqual(100, high)
         self.assertEqual(bounds['unit'], 'speed_units')
 
-    def test_rank_77_is_used_once_and_is_this_row(self):
+    def test_rank_99_is_used_once_and_is_this_row(self):
         ranks = re.findall(r'(?m)^        rank: (\d+)$', self.text)
-        self.assertEqual(ranks.count('77'), 1, 'rank 77 must belong to exactly one row')
-        self.assertEqual(self.row['rank'], '77')
+        self.assertEqual(ranks.count('99'), 1, 'rank 99 must belong to exactly one row')
+        self.assertEqual(self.row['rank'], '99')
 
     def test_scopes_switch_and_state_follow_the_registry_rules(self):
         scopes = set(self.row['scope_keys'].split(','))
