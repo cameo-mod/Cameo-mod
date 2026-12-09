@@ -251,6 +251,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Off = the crawl waits on the reached field for its refinery until the wait times out (the pre-fix behaviour).")]
 		public readonly bool CrawlLinkStop = false;
 
+		[Desc("CRAWL-REACH-02 slice A (ablation row crawl_placement_anchors): the crawl start gate admits a field within StartHops link hops of the NEAREST own building that gives buildable area (the engine's placement rule, Building.IsCloseEnoughToBase),",
+			"not only within the short range of a construction yard; a link already placed is itself an anchor, so the chain can advance to a far field without a second yard. A building whose grant is disabled or of another area type no longer counts as a frontier.",
+			"The crawl cap (CrawlMaxDistance) is still measured from the yards, and the MCV planner and the legacy path keep the yard list. Off = the yard-only start gate (the pre-fix behaviour).")]
+		public readonly bool CrawlPlacementAnchors = false;
+
+		[Desc("CRAWL-REACH-02 slice A: the prior of the learned knob crawl.start_hops (bounds 1..4), the link hops from the frontier within which a field may start a crawl; the seed 2 = McvMinHops - 1 is the window the yard rule had (14 cells), now measured from the frontier.",
+			"Read through the learned-knob seam (global x own faction x enemy faction x observed style); without a provider the prior stands. Only read with CrawlPlacementAnchors on.")]
+		public readonly int CrawlStartHops = 2;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -1418,8 +1427,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			!CrawlRefineryWaitParked(field.Index)
 			&& !(crawlParkedUntil.TryGetValue(field.Index, out var crawlUntil) && world.WorldTick < crawlUntil)
 			&& !(parkedUntil.TryGetValue(field.Index, out var fieldUntil) && world.WorldTick < fieldUntil)
-			&& CrawlFieldLookahead.Eligible(field.Hops, IsShortCrawlField(field.Center, yards ?? CrawlAnchorCells()),
-				CrawlDestinationReserved(field.Center, teamClaimCenters));
+			&& CrawlStartEligible(field, yards ??= CrawlAnchorCells(), teamClaimCenters);
+
+		// CRAWL-REACH-02 slice A: the yard rule (IsShortCrawlField, measured from the yards) OR, with the row on, the start reach from the frontier (field.Hops is already measured from the
+		// nearest own placement anchor). The cap test runs only when the row is on and the field is inside the learned hop window, so a row-off call costs exactly what it did.
+		bool CrawlStartEligible(FieldScore field, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters)
+		{
+			var rowOn = CrawlPlacementAnchorsOn;
+			var startHops = rowOn ? CrawlStartHopsLearned : 0;
+			var beyondCap = rowOn && field.Hops <= startHops && CrawlBeyondCap(field.Center, yards, CrawlMaxDistanceCells());
+			return CrawlStartGate.Eligible(field.Hops, IsShortCrawlField(field.Center, yards), CrawlDestinationReserved(field.Center, teamClaimCenters),
+				rowOn, startHops, beyondCap);
+		}
 
 		FieldScore? ChooseTarget(List<FieldScore> scores)
 		{
@@ -4253,6 +4272,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var allBuildingCells = new List<CPos>();
 			var yardCells = new List<CPos>();
 			var yardObservations = new List<ExpansionYardRefineryHandoff.Yard>();
+
+			// CRAWL-REACH-02 slice A: with the row on, a building is a crawl frontier only when its grant is enabled and of the link's area type (the engine placement rule); row off = every GBA building, as before.
+			var anchorRow = CrawlPlacementAnchorsOn;
+			IReadOnlySet<string> anchorAreaTypes = null;
+			var anchorRadiusOn = false;
+			var anchorNeedsProvider = false;
+			List<(CPos Cell, int RangeCells)> anchorProviders = null;
+			if (anchorRow)
+			{
+				anchorAreaTypes = crawlLink.Info?.TraitInfoOrDefault<RequiresBuildableAreaInfo>()?.AreaTypes;
+				anchorRadiusOn = world.WorldActor.TraitOrDefault<MapBuildRadius>()?.BuildRadiusEnabled ?? false;
+				anchorNeedsProvider = crawlLink.Info?.TraitInfoOrDefault<BuildingInfo>()?.RequiresBaseProvider ?? false;
+				if (anchorRadiusOn && anchorNeedsProvider)
+					anchorProviders = CollectCrawlBaseProviders();
+			}
+
 			foreach (var a in world.Actors)
 			{
 				if (a.Owner != player || a.IsDead || !a.IsInWorld)
@@ -4311,7 +4346,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				if (a.Info.HasTraitInfo<GivesBuildableAreaInfo>())
 				{
-					buildingCells.Add(a.Location);
+					// The tiles below stay unfiltered: CoverageTick builds the same refinery-coverage model input with the unfiltered predicate, and whichever ran first wins.
+					if (!anchorRow || ServesAsCrawlAnchor(a, anchorAreaTypes, anchorRadiusOn, anchorNeedsProvider, anchorProviders))
+						buildingCells.Add(a.Location);
+
 					if (Info.FieldCoverage && a.Info.TraitInfos<BuildingInfo>().FirstOrDefault() is { } abi)
 						buildingTiles.AddRange(abi.Tiles(a.Location));
 				}
@@ -5345,6 +5383,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// It is not permission to spend on crawl links outside our crawl domain.
 			if (CrawlFieldLookaheadOn && Target is FieldScore proposed && !CrawlLookaheadEligible(proposed))
 			{
+#if CAMEO_DEV_LOGGING
+				LogCrawlStartRefusal(proposed, buildingCells);
+#endif
 				frontSafety.ResetCorridor();
 				return;
 			}
