@@ -88,7 +88,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>A raid squad that waits for a job: a guerrilla or harass squad in its idle state, not hunting and not a defence response.</summary>
 		bool RaidSquadQuiet(SquadCA s) =>
-			s.IsValid && (s.Type is SquadCAType.Guerrilla or SquadCAType.Harass) && !s.IsHunting && !s.M13Response
+			s.IsValid && !s.PressureHeld && (s.Type is SquadCAType.Guerrilla or SquadCAType.Harass) && !s.IsHunting && !s.M13Response
 			&& (s.FuzzyStateMachine?.CurrentState is HarasserUnitsIdleStateCA or GroundUnitsIdleStateCA);
 
 		/// <summary>True when the squad has just been put on a raid (the idle state stops its own tick there).</summary>

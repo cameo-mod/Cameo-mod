@@ -35,11 +35,44 @@ namespace OpenRA.Mods.CA.Traits
 		IBotEnemyAirIntelProvider[] pressureAirIntel;
 		PlayerResources pressureResources;
 		int pressureNextScan;
+		MilitaryAllocation.Split pressureSplit;
+		IBotLearnedKnobs pressureKnobs;
+		bool pressureKnobsSearched;
+		long pressureIncomeEarned;
+		int pressureIncomeTick = -1;
+		int pressureIncome;
+		const int PressureIncomeWindowTicks = 300;
+		const string PressureBudgetPctKnob = "pd.budget_pct";
+		const string PressureBudgetFloorKnob = "pd.budget_floor";
+		const string PressureMainReserveKnob = "pd.main_reserve_pct";
+		readonly HashSet<string> pressureLaunched = new();
 
 		/// <summary>The director is in force (Info switch and the DEV row pd_director).</summary>
 		internal bool PressureDirectorOn => Info.PressureDirector && !ablatePressureDirector.Off(Player, AblationIds.PressureDirector);
 
 		internal PressureLedger PressureBudgetLedger => pressureLedger;
+
+		/// <summary>The last shared split (R4): the protection need, the main reserve and the pressure budget the manager divided; read-only for the main wave and protection.</summary>
+		internal MilitaryAllocation.Split PressureLastSplit => pressureSplit;
+
+		/// <summary>Credits earned per minute over a window of at least PressureIncomeWindowTicks (the IncomeEstimate of the view); 0 before the first window closes.</summary>
+		int PressureIncomeNow(int now)
+		{
+			var earned = pressureResources?.Earned ?? 0;
+			if (pressureIncomeTick < 0)
+			{
+				pressureIncomeTick = now;
+				pressureIncomeEarned = earned;
+			}
+			else if (now - pressureIncomeTick >= PressureIncomeWindowTicks)
+			{
+				pressureIncome = MilitaryAllocation.IncomePerMinute(earned - pressureIncomeEarned, now - pressureIncomeTick);
+				pressureIncomeTick = now;
+				pressureIncomeEarned = earned;
+			}
+
+			return pressureIncome;
+		}
 
 		/// <summary>The one damage book of the seat: a play credits an enemy-economy kill it SAW through it, so one target counts once (N4).</summary>
 		internal PressureDamageBook PressureDamageRecord => pressureDamage;
@@ -98,7 +131,6 @@ namespace OpenRA.Mods.CA.Traits
 			pressureContext ??= new PressureContext(this);
 
 			long army = 0;
-			long protection = 0;
 			foreach (var u in unitsHangingAroundTheBase)
 				army += UnitValue(u.Actor);
 
@@ -108,19 +140,30 @@ namespace OpenRA.Mods.CA.Traits
 				if (kind is not (ArmySquadKind.Rush or ArmySquadKind.Raid or ArmySquadKind.Protection))
 					continue;
 
-				var value = SquadValueOf(q);
-				army += value;
-				if (kind == ArmySquadKind.Protection)
-					protection += value;
+				army += SquadValueOf(q);
 			}
 
-			var split = MilitaryAllocation.Divide(army, protection, army * Math.Clamp(Info.PressureMainReservePct, 20, 80) / 100,
-				Math.Clamp(Info.PressureBudgetPct, 5, 60), Math.Clamp(Info.PressureBudgetFloor, 500, 4000), Info.PressureBudgetCap);
+			// R7: the three shares go through the learned-knob seam (4-value result; the Info value is the prior, the clamp the safety bound).
+			if (!pressureKnobsSearched)
+			{
+				pressureKnobsSearched = true;
+				pressureKnobs = Player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			}
+
+			var mainReservePct = RefineryLearn.Resolve(pressureKnobs, PressureMainReserveKnob, Info.PressureMainReservePct, 20, 80);
+			var budgetPct = RefineryLearn.Resolve(pressureKnobs, PressureBudgetPctKnob, Info.PressureBudgetPct, 5, 60);
+			var budgetFloor = RefineryLearn.Resolve(pressureKnobs, PressureBudgetFloorKnob, Info.PressureBudgetFloor, 500, 4000);
+
+			// R4: protection takes what the defence NEEDS (the observed net home threat), not what its squads hold now; with no live home threat it needs nothing.
+			var urgency = StalemateUrgency;
+			var protectionNeed = urgency != null && urgency.StalemateHomeThreat ? Math.Max(0, urgency.StalemateHomeThreatValue - urgency.StalemateHomeDefenceValue) : 0;
+			var split = MilitaryAllocation.Divide(army, protectionNeed, army * mainReservePct / 100, budgetPct, budgetFloor, Info.PressureBudgetCap);
 			pressureLedger.SetTotal(split.Pressure);
+			pressureSplit = split;
 
 			pressureResources ??= Player.PlayerActor.TraitOrDefault<PlayerResources>();
 			var credits = pressureResources?.GetCashAndResources() ?? 0;
-			var view = new PressureView(now, credits, 0, army, pressureLedger.Free, PressureAirThreat());
+			var view = new PressureView(now, credits, PressureIncomeNow(now), army, pressureLedger.Free, PressureAirThreat());
 
 			foreach (var play in pressurePlays)
 			{
@@ -165,6 +208,12 @@ namespace OpenRA.Mods.CA.Traits
 
 				var leases = BotUnitLeases.Of(m.Player);
 				var picked = new List<UnitWposWrapper>();
+
+				// R4: a play takes units only up to its grant (the shared split); what it already holds counts against it.
+				long room = m.pressureLedger.GrantOf(playId);
+				if (m.pressureSquads.TryGetValue(playId, out var held) && m.Squads.Contains(held))
+					room -= m.SquadValueOf(held);
+
 				foreach (var u in m.unitsHangingAroundTheBase)
 				{
 					if (picked.Count >= count)
@@ -178,6 +227,11 @@ namespace OpenRA.Mods.CA.Traits
 					if (maxUnitValue > 0 && m.UnitValue(a) > maxUnitValue)
 						continue;
 
+					var unitValue = m.UnitValue(a);
+					if (unitValue > room)
+						continue;
+
+					room -= unitValue;
 					picked.Add(u);
 				}
 
@@ -186,9 +240,10 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (!m.pressureSquads.TryGetValue(playId, out var squad) || !m.Squads.Contains(squad))
 				{
-					squad = m.RegisterNewSquad(m.pressureBot, SquadCAType.Guerrilla);
+					squad = m.RegisterNewSquad(m.pressureBot, SquadCAType.Guerrilla, null, false);
 					squad.FuzzyStateMachine.ChangeState(squad, new PressureHoldState(), false);
 					m.pressureSquads[playId] = squad;
+					m.pressureLaunched.Remove(playId);
 				}
 
 				foreach (var u in picked)
@@ -221,6 +276,10 @@ namespace OpenRA.Mods.CA.Traits
 				if (members.Count == 0)
 					return 0;
 
+				// R6: the launch count, the M13 liveness wave and the launch diagnostic are noted once, when the play first moves out, not when it claims.
+				if (m.pressureLaunched.Add(playId))
+					m.NoteSquadLaunch(m.pressureSquads[playId]);
+
 				var actors = members.Select(u => u.Actor).ToArray();
 				m.pressureSquads[playId].Bot.QueueOrder(new Order(attackMove ? "AttackMove" : "Move", null, Target.FromCell(m.World, cell), false, groupedActors: actors));
 				return actors.Length;
@@ -251,6 +310,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					m.DismissSquad(squad);
 					m.pressureSquads.Remove(playId);
+					m.pressureLaunched.Remove(playId);
 				}
 			}
 

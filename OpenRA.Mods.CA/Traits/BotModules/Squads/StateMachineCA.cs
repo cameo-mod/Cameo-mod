@@ -25,6 +25,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		public void ChangeState(SquadCA squad, IState newState, bool rememberPrevious)
 		{
+			// PRESSURE-02 R5 (one authority): a squad a pressure play holds never leaves the hold by a state change; the play's context releases or dismisses it.
+			if (currentState is PressureHoldState && newState is not PressureHoldState)
+				return;
+
 			if (rememberPrevious)
 				previousState = currentState;
 

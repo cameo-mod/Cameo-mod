@@ -107,7 +107,7 @@ namespace OpenRA.Mods.CA.Traits
 		// help (USER 2026-11-23: helping own or allied units comes first and ignores the wave minimum). A squad already marching or
 		// fighting keeps its job.
 		static bool IsIdleResponderSquad(SquadCA s) =>
-			s.IsValid && s.Type is SquadCAType.Rush or SquadCAType.Guerrilla
+			s.IsValid && !s.PressureHeld && s.Type is SquadCAType.Rush or SquadCAType.Guerrilla
 			&& s.FuzzyStateMachine?.CurrentState is GroundUnitsIdleStateCA or GroundUnitsStageStateCA or TeamLeadGatherStateCA;
 
 		// TEAM-GATHER-02 (tl_defend_respects_order): an idle responder squad that is not gathering for the open order and not freshly formed.

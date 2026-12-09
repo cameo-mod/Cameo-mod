@@ -3218,13 +3218,21 @@ namespace OpenRA.Mods.CA.Traits
 			return Squads.Where(s => s.Type == type);
 		}
 
-		SquadCA RegisterNewSquad(IBot bot, SquadCAType type, Actor target = null)
+		SquadCA RegisterNewSquad(IBot bot, SquadCAType type, Actor target = null, bool noteLaunch = true)
 		{
 			var ret = new SquadCA(bot, this, type, target);
 			ret.PriorityTags = PriorityTagsFor(type);
 			ret.FormedTick = World.WorldTick;
 			Squads.Add(ret);
-			if (type is SquadCAType.Rush or SquadCAType.Harass or SquadCAType.Guerrilla
+			if (noteLaunch)
+				NoteSquadLaunch(ret);
+			return ret;
+		}
+
+		/// <summary>The launch side effects of an offensive squad: the launch count, the M13 liveness wave and the launch diagnostic. A pressure play notes them when it goes underway (PRESSURE-02 R6), not when it claims.</summary>
+		void NoteSquadLaunch(SquadCA ret)
+		{
+			if (ret.Type is SquadCAType.Rush or SquadCAType.Harass or SquadCAType.Guerrilla
 				or SquadCAType.Air or SquadCAType.Naval or SquadCAType.Fighter
 				or SquadCAType.Gunship or SquadCAType.Bomber or SquadCAType.Stealth)
 			{
@@ -3233,7 +3241,6 @@ namespace OpenRA.Mods.CA.Traits
 					ret.M13WaveId = M13StateOwner.m13State.AllocateWave();
 				DiagnosticNoteLaunch(ret);
 			}
-			return ret;
 		}
 
 		public void DismissSquad(SquadCA squad)
@@ -3744,7 +3751,7 @@ namespace OpenRA.Mods.CA.Traits
 		// The smallest guerrilla squad with room, or a new one while fewer than MaxGuerrillaSquads exist; null when all are full.
 		SquadCA OpenGuerrillaSquad(IBot bot)
 		{
-			var guerrillas = Squads.Where(s => s.Type == SquadCAType.Guerrilla).ToList();
+			var guerrillas = Squads.Where(s => s.Type == SquadCAType.Guerrilla && !s.PressureHeld).ToList();
 			var openSquads = guerrillas.Where(s => s.Units.Count < Info.MaxGuerrillaSize);
 			// HARASS-CAP-01 (tl_harass_min): fill the biggest open squad first so a raid reaches its minimum sooner (off = the smallest first, as before).
 			var open = HarassMinOn ? openSquads.MaxByOrDefault(s => s.Units.Count) : openSquads.MinByOrDefault(s => s.Units.Count);

@@ -1303,6 +1303,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool TeamLeadPrepare(SquadCA s)
 		{
+			// PRESSURE-02 R5: a squad held by a pressure play answers to the director only.
+			if (s.PressureHeld)
+				return true;
+
 			// CONSOLIDATE-02 Q4 (sq_order_engaged): a squad of the pushed order reports what it holds (the order's Done test) and follows the leader's retarget.
 			if (ArmyOrderEngagedOn)
 				ArmyEngagedStep(s);

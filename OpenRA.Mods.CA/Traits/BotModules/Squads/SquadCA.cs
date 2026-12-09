@@ -208,6 +208,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		public bool IsValid => Units.Count > 0;
 
+		/// <summary>PRESSURE-02 R5: a pressure play holds this squad; the director context is its ONLY authority (every other selector and state change skips it).</summary>
+		internal bool PressureHeld => FuzzyStateMachine?.CurrentState is PressureHoldState;
+
 		/// <summary>
 		/// Deduped order issue (UseSquadOrderDedup): true when queuing <paramref name="key"/> to
 		/// <paramref name="member"/> is a real change — different order/target, first order, or a

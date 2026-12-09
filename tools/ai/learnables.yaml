@@ -931,3 +931,48 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    pd.budget_pct:
+        rank: 66
+        name: Early-pressure budget share of the army value, percent of the pool (PRESSURE-02 D0b, ablation row pd_director; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.PressureDirector.cs:SquadManagerBotModuleCA; Squads/PressureDirector.cs:MilitaryAllocation
+        knob: PressureBudgetPct
+        bounds: min=5,max=60,safety_floor=5,unit=percent
+        prior: 25
+        feature_schema: S.army_value,S.home_threat,E.seen_defence,M.pressure_outcome,personality
+        credit_metric: pressure_value_traded_less_main_army_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    pd.budget_floor:
+        rank: 67
+        name: Early-pressure budget floor in credits, above 0 so the opening funds the first play; yields to a live home threat (PRESSURE-02 D0b R1, ablation row pd_director; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.PressureDirector.cs:SquadManagerBotModuleCA; Squads/PressureDirector.cs:MilitaryAllocation
+        knob: PressureBudgetFloor
+        bounds: min=500,max=4000,safety_floor=500,unit=credits
+        prior: 2000
+        feature_schema: S.army_value,S.home_threat,E.seen_defence,M.pressure_outcome,personality
+        credit_metric: pressure_value_traded_less_main_army_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    pd.main_reserve_pct:
+        rank: 68
+        name: Share of the army value the main wave keeps before any pressure budget, percent (PRESSURE-02 D0b, ablation row pd_director; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.PressureDirector.cs:SquadManagerBotModuleCA; Squads/PressureDirector.cs:MilitaryAllocation
+        knob: PressureMainReservePct
+        bounds: min=20,max=80,safety_floor=20,unit=percent
+        prior: 50
+        feature_schema: S.army_value,S.home_threat,E.seen_defence,M.main_wave_outcome,personality
+        credit_metric: main_wave_value_traded_less_pressure_foregone_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

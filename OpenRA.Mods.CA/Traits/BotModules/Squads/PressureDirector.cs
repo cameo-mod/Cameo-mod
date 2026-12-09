@@ -133,9 +133,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	}
 
 	/// <summary>
-	/// D0b N2 (USER 12-09 "middle ground"): ONE shared military allocation. The seat's army value is divided between protection (what the defence needs now),
-	/// the main wave (its reserve) and early pressure; the pressure budget is a learned share of what is left, with a learned floor above 0 so the opening
-	/// (no army yet) still funds the first play. The budget is in credits; units already in play are inside the army value.
+	/// D0b N2 / D0c R1 (USER 12-09 "middle ground"): ONE shared military allocation. The seat's army value is divided between protection (what the defence NEEDS now,
+	/// not what its squads hold), the main wave (its reserve) and early pressure. The pressure budget is the learned percent of the whole pool (not of what is left),
+	/// capped at what is left, with a learned floor above 0 so the opening (no army yet) still funds the first play. The floor is NEW-PRODUCTION credits, not a claim
+	/// on existing units: when the floor binds, Protection + Main + Pressure can exceed the army value by the part of the floor above what is left, and a play's
+	/// units are still claimed only from the idle pool (N3). R1: the floor YIELDS to a live home threat; when protection needs the whole army the floor is 0 for that
+	/// tick, so the main army and the defence come first. The budget is in credits; units already in play are inside the army value.
 	/// </summary>
 	public static class MilitaryAllocation
 	{
@@ -144,12 +147,20 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public static Split Divide(long armyValue, long protectionNeed, long mainReserve, int pressurePct, int floor, int cap)
 		{
 			var pool = Math.Max(0, armyValue);
-			var protection = Math.Min(pool, Math.Max(0, protectionNeed));
+			var need = Math.Max(0, protectionNeed);
+			var protection = Math.Min(pool, need);
 			var rest = pool - protection;
 			var available = rest - Math.Min(rest, Math.Max(0, mainReserve));
 			var share = Math.Min(available, pool * Math.Max(0, pressurePct) / 100);
-			var pressure = (int)Math.Min(Math.Max(0, cap), Math.Max(Math.Max(0, floor), Math.Min(share, int.MaxValue)));
+
+			// R1: protection that needs the whole army (a live home threat) leaves nothing for the floor either.
+			var floorNow = need > 0 && need >= pool ? 0 : Math.Max(0, floor);
+			var pressure = (int)Math.Min(Math.Max(0, cap), Math.Max(floorNow, Math.Min(share, int.MaxValue)));
 			return new Split(protection, Math.Max(0, rest - pressure), pressure);
 		}
+
+		/// <summary>Credits earned per minute (1500 ticks) over a window; 0 for an empty window. The IncomeEstimate of the play view.</summary>
+		public static int IncomePerMinute(long earnedDelta, int elapsedTicks) =>
+			elapsedTicks <= 0 || earnedDelta <= 0 ? 0 : (int)Math.Min(int.MaxValue, earnedDelta * 1500 / elapsedTicks);
 	}
 }

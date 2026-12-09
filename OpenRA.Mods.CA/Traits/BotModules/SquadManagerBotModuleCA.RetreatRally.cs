@@ -108,7 +108,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		static string RallyPlayerKey(Player p) => p.InternalName ?? "#" + p.ClientIndex;
 
-		static bool RallyIsGroundType(SquadCA squad) => squad.Type == SquadCAType.Rush || squad.Type == SquadCAType.Guerrilla;
+		static bool RallyIsGroundType(SquadCA squad) => !squad.PressureHeld && squad.Type == SquadCAType.Rush || squad.Type == SquadCAType.Guerrilla;
 
 		Policy.Params RallyParams(SquadCA squad) => new(
 			RallyP(nameof(SquadManagerBotModuleCAInfo.AggTeamRallyMaxDistanceCells), squad),

@@ -24,6 +24,7 @@ needs:
 
 effect_classes:
   crawl_field_lookahead: restraint
+  pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
   BV_m13_liveness: restraint
@@ -434,3 +435,6 @@ groups:
   crawl_goal_commit:                 # CRAWL-LEARN-01 L1. Needs crawl_target_sticky and crawl_field_lookahead. Off = the crawl goal follows the lookahead head, the start hop window decides the start and a self-caused stall can park the goal (the pre-row behaviour).
     ExpansionPlannerBotModule:
       CrawlGoalCommit: true
+  pd_director:                       # PRESSURE-02 D0b/D0c. Off = no allocation, no ledger, no play is asked or ticked (inert with no play registered).
+    SquadManagerBotModuleCA:
+      PressureDirector: true

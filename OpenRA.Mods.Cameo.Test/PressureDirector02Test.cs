@@ -64,7 +64,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheSharedAllocationIsTheOnlySourceOfTheBudgetAndTheLedgerOnlyGrants()
 		{
 			var dir = RepoFile(Bots + "SquadManagerBotModuleCA.PressureDirector.cs");
-			Assert.That(dir, Does.Contain("MilitaryAllocation.Divide(army, protection,"), "N2: one split of the army value");
+			Assert.That(dir, Does.Contain("MilitaryAllocation.Divide(army, protectionNeed,"), "N2: one split of the army value");
 			Assert.That(dir, Does.Contain("pressureLedger.SetTotal(split.Pressure);"));
 			Assert.That(dir, Does.Contain("if (!play.TryStart(view, granted, pressureContext))\n\t\t\t\t\tpressureLedger.Release(play.Id);"), "a refused start gives the grant back");
 			Assert.That(dir, Does.Contain("var phase = play.Phase;\n\t\t\t\tif (PressureDirectorRules.ReleasesGrant(phase) && pressureLedger.GrantOf(play.Id) > 0)"), "Done returns the grant");
@@ -76,7 +76,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var dir = RepoFile(Bots + "SquadManagerBotModuleCA.PressureDirector.cs");
 			Assert.That(dir, Does.Contain("BotUnitLeases.IsClaimedByOther(leases, a, m.LeaseOwner)"), "N3: a unit another module leases is never claimed");
-			Assert.That(dir, Does.Contain("squad = m.RegisterNewSquad(m.pressureBot, SquadCAType.Guerrilla);"), "the squad book, not a second owner list");
+			Assert.That(dir, Does.Contain("squad = m.RegisterNewSquad(m.pressureBot, SquadCAType.Guerrilla, null, false);"), "the squad book, not a second owner list");
 			Assert.That(dir, Does.Contain("squad.Units.Add(u);\n\t\t\t\t\tm.unitsHangingAroundTheBase.Remove(u);"), "a claimed unit leaves the idle pool");
 			Assert.That(dir, Does.Contain("BotMissionLease.End(leases, u.Actor, m.LeaseOwner, BotLeasePurpose.Squad)"), "release ends the lease as DismissSquad does");
 			Assert.That(dir, Does.Contain("m.DismissSquad(squad);"), "an emptied squad goes through the ordinary dismissal");
