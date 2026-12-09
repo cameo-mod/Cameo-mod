@@ -86,7 +86,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var src = Planner();
 			var at = src.IndexOf("ownYardCells = yardCells;", StringComparison.Ordinal);
 			Assert.That(at, Is.GreaterThan(0));
-			var next = src.Substring(at, 400);
+			var next = src.Substring(at, 1200); // 1200: CRAWL-REACH-02 N1 put its unfiltered-anchor fallback between the reset and the early return
 
 			Assert.That(next, Does.Contain("expandContextTick = int.MinValue;"),
 				"the cached ExpandContext holds the previous yards list as its anchors and must be dropped when the list is replaced");
