@@ -36,6 +36,7 @@ namespace OpenRA.Mods.CA.Traits
 		int prodCapShortSince = -1;
 		int prodCapIdle;
 		string prodCapAccepted = "none";
+		int prodCapAcceptedTick = -1;
 
 		bool ProdCapOn => baseBuilder.ProdCapArmed && !ablateProdCap.Off(player, AblationIds.ProdCap01);
 
@@ -122,7 +123,8 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("idle_queues", prodCapIdle)
 				.Int("pending_producers", PendingProducers())
 				.Long("unpaid_commitments", SpendCommitmentsCA.UnpaidQueued(world, player))
-				.Str("accepted_order", prodCapAccepted));
+				.Str("accepted_order", prodCapAccepted)
+				.Int("accepted_tick", prodCapAcceptedTick));
 		}
 	}
 }
