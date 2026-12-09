@@ -5404,9 +5404,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var pauseCarry = crawlPauseSince;
 			crawlPauseSince = -1;
 			crawlWantBypassedRefineryGate = false;
+			wantedLinkBuilding = null;
 			crawlRefusalRunsClock = false;
 			crawlOwnQueueRefused = false;
-			wantedLinkBuilding = null;
 			wantWasMandatory = false;
 			crawlTargetEdge = null;
 			crawlFrontierAnchor = null;
