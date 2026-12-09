@@ -102,7 +102,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(bind, Is.GreaterThan(0));
 			Assert.That(core, Does.Contain("FindStartableCraft(passengers, targets, constraints ?? DropConstraints.None, out var vetCraft, out var vetPlan)"));
 			Assert.That(core, Does.Contain("!vetJourney.SequenceEqual(vettedRoute)"));
-			Assert.That(bind, Is.LessThan(core.IndexOf("BotUnitLeases.Transfer(", StringComparison.Ordinal)), "refused before any lease or state is touched");
+			Assert.That(bind, Is.LessThan(core.IndexOf("BotMissionLease.TakeFromCapture(", StringComparison.Ordinal)), "refused before any lease or state is touched");
 		}
 
 		[Test]

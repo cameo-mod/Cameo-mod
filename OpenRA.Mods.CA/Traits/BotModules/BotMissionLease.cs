@@ -143,6 +143,31 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>S1: whether a unit that leaves a squad is released even when the module's own claimed set does not name it yet (row on only; row off = the old gate).</summary>
 		public static bool ReleasesUnlisted(IBotUnitLeases leases) => leases != null && leases.ExactReleases;
 
+		/// <summary>
+		/// CONSOLIDATE-FINISH slice R6 (EXACT-TRANSFER, row lease_exact_releases; design faf5c14b section 2 as ruled by the Leader 12-09): a module takes a unit for a ride
+		/// that another module holds for a capture job. Row off = the legacy unconditional Transfer (it takes the unit from ANY holder), exactly as before.
+		/// Row on: a free unit is claimed; a unit this owner already holds is re-claimed; a unit held for Capture is handed over with the expected-owner, expected-token
+		/// transfer, so a lease that changed since it was read is not overwritten; a unit held by another module for anything else is REFUSED.
+		/// "Held for Capture" is any module's Capture lease (the capture manager or the engineer module): the ride exists to carry them.
+		/// The caller frees what it took when a later unit of the same run is refused (no hand-back: the previous holder re-takes on its next scan).
+		/// </summary>
+		public static bool TakeFromCapture(IBotUnitLeases leases, Actor actor, string newOwner, BotLeasePurpose purpose, int durationTicks)
+		{
+			if (leases == null)
+				return true;
+
+			if (!leases.ExactReleases)
+				return leases.Transfer(actor, newOwner, purpose, durationTicks);
+
+			if (leases.LeaseOf(actor) is not BotLease held || held.Owner == newOwner)
+				return leases.TryClaim(actor, newOwner, purpose, durationTicks);
+
+			if (held.Purpose != BotLeasePurpose.Capture)
+				return false;
+
+			return leases.TransferLease(actor, held.Owner, held.Token, newOwner, purpose, durationTicks) > 0;
+		}
+
 		static BotLease? Held(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose) =>
 			leases.LeaseOf(actor) is BotLease l && l.Owner == owner && l.Purpose == purpose && l.Token != 0 ? l : null;
 	}

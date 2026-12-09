@@ -1100,7 +1100,8 @@ namespace OpenRA.Mods.Common.Traits
 			var legs = new List<(Actor Passenger, Actor Target)>();
 			for (var i = 0; i < passengers.Count; i++)
 			{
-				if (BotUnitLeases.Transfer(leases, passengers[i], LeaseOwner, BotLeasePurpose.Mission, Info.TransportLeaseTicks))
+				// R6 (row lease_exact_releases): only a free unit or one held for a capture job is taken; row off = the old unconditional transfer.
+				if (BotMissionLease.TakeFromCapture(leases, passengers[i], LeaseOwner, BotLeasePurpose.Mission, Info.TransportLeaseTicks))
 				{
 					legs.Add((passengers[i], targets[i]));
 					continue;
