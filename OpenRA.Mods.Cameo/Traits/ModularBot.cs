@@ -174,6 +174,12 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			public static GcStamp Now() => new(GC.GetTotalPauseDuration().Ticks, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
 
+			public (int Gen0, int Gen1, int Gen2) DeltaCounts()
+			{
+				var now = Now();
+				return (now.gen0 - gen0, now.gen1 - gen1, now.gen2 - gen2);
+			}
+
 			public string Since()
 			{
 				var now = Now();
@@ -778,9 +784,12 @@ namespace OpenRA.Mods.Cameo.Traits
 						var gcStart = GcStamp.Now();
 						var started = Stopwatch.GetTimestamp();
 						t.BotTick(this);
-						RecordModuleCall(t, Stopwatch.GetTimestamp() - started, gcStart);
+						var took = Stopwatch.GetTimestamp() - started;
+						RecordModuleCall(t, took, gcStart);
 						if (moduleLogOn)
-							RecordModuleLog(m, Stopwatch.GetTimestamp() - started);
+							RecordModuleLog(m, took);
+							if (moduleLogOn)
+								RecordSlowCall(t, took, gcStart, world.WorldTick);
 						if (t is BotModules.ExpansionPlannerBotModule &&
 							world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight is { FlightEnabled: true } flight)
 							flight.FlightExpansionService(Array.IndexOf(world.Players, player), world.WorldTick);
@@ -897,7 +906,11 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		/// <summary>Game end: the scheduler (a world trait, so it receives IGameOver) flushes every registered bot.</summary>
-		public void FlushModuleTiming() => ReportModuleTiming(true);
+		public void FlushModuleTiming()
+			{
+				ReportModuleTiming(true);
+				WriteSlowCap(world.WorldTick);
+			}
 
 		// DEV only (F-B enemy_near_base): every NearBaseProbeTicks, the lowest-id visible armed enemy unit within NearBaseCells of the
 		// base anchor (this player's lowest-id BaseProvider building, the construction yard) opens a trigger. Read only: no RNG, no
