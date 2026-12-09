@@ -134,6 +134,87 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(legacy.LeaseOf(null), Is.Null);
 		}
 
+		// ---- the known limit (Code Monkey review 83c56eca, finding 1): pinned so the claim is never widened again without code behind it -----------------
+
+		[Test]
+		public void ASamePurposeReJobIsOneLeaseSoALateEndExactEndsIt()
+		{
+			// The owner's first crate job ends late, after the same owner sent the unit to a second crate. The second claim is a renewal: same lease, same token.
+			var l = new Leases { Exact = true };
+			l.TryClaim(null, Crate, BotLeasePurpose.Crate, 100);
+			var first = l.LeaseOf(null).Value;
+			l.Tick = 10;
+			l.TryClaim(null, Crate, BotLeasePurpose.Crate, 100);
+			Assert.That(l.LeaseOf(null).Value.Token, Is.EqualTo(first.Token), "a same-purpose re-claim keeps the token: the table sees one lease");
+
+			BotMissionLease.EndExact(l, null, Crate, BotLeasePurpose.Crate);
+
+			Assert.That(l.LeaseOf(null), Is.Null, "known limit: the late release ends the second job's lease (as the legacy Release did)");
+			Assert.That((l.LegacyReleases, l.TokenReleases, l.Misses), Is.EqualTo((0, 1, 0)), "and it is not a miss");
+		}
+
+		[Test]
+		public void EndHeldGivesNoLateReleaseProtection()
+		{
+			// EndHeld names no purpose: after a re-job, for the same or for another purpose, it ends whatever the owner holds now.
+			foreach (var second in new[] { BotLeasePurpose.Capture, BotLeasePurpose.Engineer })
+			{
+				var l = new Leases { Exact = true };
+				l.TryClaim(null, Eng, BotLeasePurpose.Capture, 100);
+				l.Tick = 10;
+				l.TryClaim(null, Eng, second, 100);
+
+				BotMissionLease.EndHeld(l, null, Eng);
+
+				Assert.That(l.LeaseOf(null), Is.Null, second.ToString());
+				Assert.That((l.LegacyReleases, l.TokenReleases, l.Misses), Is.EqualTo((0, 1, 0)), second.ToString());
+			}
+		}
+
+		[Test]
+		public void TheSeamNeverLeavesALeaseTheLegacyReleaseWouldHaveKept()
+		{
+			// "Never weaker than the legacy Release": another owner's lease is kept by both, in every case the seam can meet.
+			foreach (var exact in new[] { false, true })
+			{
+				var l = new Leases { Exact = exact };
+				l.TryClaim(null, Crate, BotLeasePurpose.Crate, 100);
+				BotMissionLease.EndExact(l, null, Eng, BotLeasePurpose.Capture);
+				BotMissionLease.EndHeld(l, null, Eng);
+				Assert.That(l.LeaseOf(null)?.Owner, Is.EqualTo(Crate), "exact=" + exact);
+			}
+		}
+
+		[Test]
+		public void ThePurposeCheckHoldsWithTheTokenRowOff()
+		{
+			// Code Monkey finding 2: with lease_generation_tokens off the table ignores the token of a release. The seam always passes the stored token, so nothing
+			// changes: the same purpose is released, another purpose is kept and counted. No runtime gate on the token row is needed.
+			var l = new Leases { Exact = true };
+			l.Table.EnforceGenerations = false;
+			l.TryClaim(null, Eng, BotLeasePurpose.Capture, 100);
+			l.Tick = 10;
+			l.TryClaim(null, Eng, BotLeasePurpose.Engineer, 100);
+
+			BotMissionLease.EndExact(l, null, Eng, BotLeasePurpose.Capture);
+			Assert.That(l.LeaseOf(null)?.Purpose, Is.EqualTo(BotLeasePurpose.Engineer), "another purpose is kept with tokens off too");
+			Assert.That(l.Misses, Is.EqualTo(1));
+
+			BotMissionLease.EndExact(l, null, Eng, BotLeasePurpose.Engineer);
+			Assert.That(l.LeaseOf(null), Is.Null, "the named purpose is released with tokens off too");
+		}
+
+		[Test]
+		public void TheDescriptionsStateTheLimit()
+		{
+			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
+			Assert.That(registry, Does.Contain("Limit: a re-claim for the SAME purpose"));
+			Assert.That(registry, Does.Not.Contain("took for a new job"), "the withdrawn claim");
+			var seam = Source("mods/CA/Traits/BotModules/BotMissionLease.cs");
+			Assert.That(seam, Does.Contain("It gives NO late-release protection"));
+			Assert.That(seam, Does.Contain("LIMIT (Code Monkey review 83c56eca, finding 1)"));
+		}
+
 		[Test]
 		public void EndExactLeavesAnotherOwnersLeaseAloneWithoutAMiss()
 		{

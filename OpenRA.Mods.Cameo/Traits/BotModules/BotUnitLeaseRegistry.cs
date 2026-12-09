@@ -601,8 +601,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly bool MissionCallers = false;
 
 		[Desc("CONSOLIDATE-FINISH slice R (row lease_exact_releases): the modules that end a lease through BotMissionLease.EndExact / EndHeld release it by its current token,",
-			"so a late or repeated release cannot drop a lease the same owner took for a new job or holds for another purpose. Off = the legacy owner-only Release exactly as before.",
-			"Meant to run with MissionCallers (the squad's other release path) and LeaseGenerationTokens.")]
+			"so a late or repeated EndExact cannot drop a lease the same owner holds for ANOTHER purpose (it is kept and counted as a miss). Limit: a re-claim for the SAME purpose",
+			"renews the one lease and keeps its token, so the table cannot tell the old job from the new one and a late release ends it; EndHeld ends whatever the owner holds.",
+			"Both are never weaker than the legacy owner-only Release. Off = the legacy owner-only Release exactly as before. Meant to run with MissionCallers (the squad's other",
+			"release path); it does not depend on LeaseGenerationTokens (the token passed is always the stored one, so the purpose check holds with that row off too).")]
 		public readonly bool ExactReleases = false;
 
 		[Desc("UBA-CORE-02 (row lease_lifecycle): the lease lifecycle. On: a dead or captured unit's lease is hidden at once and dropped on the next visit, a unit that changed owner (even if it came back) never",

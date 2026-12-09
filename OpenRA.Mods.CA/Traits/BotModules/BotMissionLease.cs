@@ -78,6 +78,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// is released, by its current token: a late or repeated release cannot drop a lease the owner holds for another purpose. A live lease of this owner for ANOTHER
 		/// purpose is left alone and reported as a miss (a call-site bug). No live lease of this owner (free, expired, gone, someone else's, or token 0 after the counter
 		/// ran out) = nothing to do, not a miss: the prune or the expiry ends it. Reads only its own row, never <see cref="IBotUnitLeases.MissionCallers"/>.
+		/// LIMIT (Code Monkey review 83c56eca, finding 1): a re-claim for the SAME purpose is a renewal, one lease with one token, so a late release after the owner took
+		/// the unit for a new job of the same purpose ends that lease, exactly as the legacy Release did. A module that can hold two records for one unit must release
+		/// only when the last record ends, or keep the token it was given at the claim.
 		/// </summary>
 		public static void EndExact(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose)
 		{
@@ -102,6 +105,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// CONSOLIDATE-FINISH slice R (row lease_exact_releases): the release of a module that claims with MORE than one purpose (the engineer: Capture or Engineer by job).
 		/// Row off = the legacy owner-only Release. Row on = the live lease this owner holds on the unit, whatever its purpose, released by its current token.
+		/// It gives NO late-release protection: it cannot tell an old job from a new one and ends whatever this owner holds now (the same effect as the legacy Release,
+		/// minus the legacy call). Use it only where the release runs in the same step that drops the module's one record of the unit.
 		/// </summary>
 		public static void EndHeld(IBotUnitLeases leases, Actor actor, string owner)
 		{
