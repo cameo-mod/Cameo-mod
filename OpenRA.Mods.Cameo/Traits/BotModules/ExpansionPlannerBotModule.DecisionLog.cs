@@ -253,6 +253,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("my", mcv.Location.Y));
 		}
 
+		// Called once per own transform MCV, at its first guard pass (a new track). The tick is that pass, not the production tick: up to one guard interval later.
+		// The start MCV is pre-placed, not produced: it gets this row too, and the analyzer excludes it as the baseline. The analyzer dedups by mcv_id, because mcvTracks can reset.
+		void RecordMcvProduced(Actor mcv, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "mcv_produced")
+				.Str("reason", "first_seen")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("cx", mcv.Location.X)
+				.Int("cy", mcv.Location.Y)
+				.Bool("idle", mcv.IsIdle));
+		}
+
 		// Called when an MCV starts its queued safe route (McvSafeIssue): the waypoint count and the last cell. A field of -1 is the base route.
 		void RecordMcvRouteStart(Actor mcv, int field, int waypoints, CPos last, int tick)
 		{

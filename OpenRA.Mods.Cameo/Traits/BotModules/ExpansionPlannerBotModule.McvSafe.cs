@@ -393,7 +393,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				seen.Add(mcv.ActorID);
 				if (!mcvTracks.TryGetValue(mcv.ActorID, out var track))
+				{
 					mcvTracks[mcv.ActorID] = track = new McvTrack();
+					RecordMcvProduced(mcv, now);
+				}
 
 				track.Actor = mcv;
 				track.LastCell = mcv.Location;

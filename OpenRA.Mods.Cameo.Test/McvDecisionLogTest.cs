@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static string Safe() => Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvSafe.cs");
 
-		static readonly string[] Rows = { "RecordMcvHandout", "RecordMcvRouteStart", "RecordMcvDeployFailed", "RecordMcvBreaker", "RecordMcvPositionSample" };
+		static readonly string[] Rows = { "RecordMcvHandout", "RecordMcvRouteStart", "RecordMcvDeployFailed", "RecordMcvBreaker", "RecordMcvPositionSample", "RecordMcvProduced" };
 
 		[Test]
 		public void EveryRowIsGatedOnTheExistingDecisionSwitchBeforeItsFirstCommit()
@@ -80,6 +80,20 @@ namespace OpenRA.Mods.Cameo.Test
 			var added = Log() + Safe();
 			Assert.That(added, Does.Not.Contain("Random"), "no RNG in the module");
 			Assert.That(Log(), Does.Not.Contain("ablateMcv"), "no ablation latch of its own: the existing decision switch only");
+		}
+
+		[Test]
+		public void TheProducedRowIsWrittenOnTheFirstGuardPassOfAnOwnMcv()
+		{
+			var safe = Safe();
+			var newTrack = safe.IndexOf("if (!mcvTracks.TryGetValue(mcv.ActorID, out var track))", StringComparison.Ordinal);
+			var call = safe.IndexOf("RecordMcvProduced(mcv, now);", StringComparison.Ordinal);
+			var sample = safe.IndexOf("RecordMcvPositionSample(mcv, track, now);", StringComparison.Ordinal);
+			Assert.That(newTrack, Is.GreaterThanOrEqualTo(0), "the new-track branch");
+			Assert.That(call, Is.GreaterThan(newTrack), "the row is inside the new-track branch, so it is written once per MCV");
+			Assert.That(call, Is.LessThan(sample), "the row is written on the first pass, before the position sample");
+			Assert.That(Log(), Does.Contain("\"mcv_produced\""), "the decision value");
+			Assert.That(Log(), Does.Contain("\"first_seen\""), "the reason value");
 		}
 	}
 }
