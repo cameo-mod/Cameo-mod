@@ -133,7 +133,11 @@ namespace OpenRA.Mods.CA.Traits
 				return null;
 
 			if (infantryRushSquad == null || !infantryRushSquad.IsValid)
+			{
 				infantryRushSquad = RegisterNewSquad(bot, SquadCAType.Guerrilla);
+				if (DecisionLogOn)
+					InfantryRushRow("squad_formed", InfantryRushPresent());
+			}
 
 			return infantryRushSquad;
 		}
@@ -153,6 +157,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (InfantryRush.Ready(now, onset, present, InfantryRushPackage()))
 			{
 				infantryRushLaunched = true;
+				if (DecisionLogOn)
+					InfantryRushRow("launched", present);
+
 				return false;
 			}
 

@@ -42,6 +42,9 @@ namespace OpenRA.Mods.CA.Traits
 				.Where(ai => ai.HasTraitInfo<MobileInfo>() && !ai.HasTraitInfo<BuildingInfo>() && Info.GuerrillaTypes.Contains(ai.Name))
 				.OrderBy(ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue)
 				.FirstOrDefault();
+			if (DecisionLogOn)
+				RaiderPickRow(raiderPick);
+
 			return raiderPick;
 		}
 
@@ -78,8 +81,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (demand > 0)
 					NoteRaidRefusal("raid_demand", demand, raiders, (int)Math.Min(int.MaxValue, package));
 
-				if (!allowed)
-					NoteRaidRefusal("cap_value_package", (int)Math.Min(int.MaxValue, package), raiders, (int)Math.Min(int.MaxValue, cap));
+				NoteRaidRefusal(allowed ? "admit_package" : "cap_value_package", (int)Math.Min(int.MaxValue, package), raiders, (int)Math.Min(int.MaxValue, cap));
 			}
 
 			return allowed;

@@ -167,6 +167,8 @@ namespace OpenRA.Mods.CA.Traits
 			pressureResources ??= Player.PlayerActor.TraitOrDefault<PlayerResources>();
 			var credits = pressureResources?.GetCashAndResources() ?? 0;
 			var view = new PressureView(now, credits, PressureIncomeNow(now), army, pressureLedger.Free, PressureAirThreat());
+			if (DecisionLogOn)
+				PressureScanRow(army, split, credits, pressureLedger.Free, pressurePlays.Count);
 
 			foreach (var play in pressurePlays)
 			{
@@ -177,6 +179,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (PressureDirectorRules.Ticks(phase, play.Enabled))
 				{
 					play.Tick(view, pressureContext);
+					if (DecisionLogOn)
+						PressurePlayRow(play, "ticking", 0, 0);
+
 					continue;
 				}
 
@@ -186,10 +191,22 @@ namespace OpenRA.Mods.CA.Traits
 				var wanted = play.BudgetWanted(view);
 				var granted = pressureLedger.Grant(play.Id, wanted);
 				if (granted <= 0)
+				{
+					if (DecisionLogOn)
+						PressurePlayRow(play, "no_budget", wanted, granted);
+
 					continue;
+				}
+
+				if (DecisionLogOn)
+					PressurePlayRow(play, "start_attempt", wanted, granted, true);
 
 				if (!play.TryStart(view, granted, pressureContext))
+				{
 					pressureLedger.Release(play.Id);
+					if (DecisionLogOn)
+						PressurePlayRow(play, "try_start_refused", wanted, granted, true);
+				}
 			}
 		}
 

@@ -133,6 +133,9 @@ namespace OpenRA.Mods.CA.Traits
 				startTick = view.Tick;
 				payoff.StartTick = view.Tick;
 				stage = TankSneak.Stage.Forming;
+				if (m.DecisionLogOn)
+					m.TankSneakRow("form", 0, budgetGranted, default, null);
+
 				return true;
 			}
 
@@ -252,6 +255,9 @@ namespace OpenRA.Mods.CA.Traits
 				legIndex = 0;
 				legTick = now;
 				stage = TankSneak.Stage.Travel;
+				if (m.DecisionLogOn)
+					m.TankSneakRow("travel", ids.Count, startValue, destination, null);
+
 				ctx.Move(Id, ids, route.Count > 0 ? route[0] : destination, route.Count == 0);
 			}
 
@@ -389,6 +395,9 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					stage = TankSneak.Stage.Hunt;
 					huntStart = now;
+					if (m.DecisionLogOn)
+						m.TankSneakRow("hunt", ids.Count, startValue, default, null);
+
 					return;
 				}
 
@@ -460,6 +469,9 @@ namespace OpenRA.Mods.CA.Traits
 				payoff.Outcome = payoff.EnemyEconDamage > 0 ? PressureOutcome.Success : PressureOutcome.Unknown;
 				if (startValue > 0)
 					payoff.OwnValueLost = (int)Math.Min(int.MaxValue, Math.Max(0, startValue - PresentValue()));
+
+				if (m.DecisionLogOn)
+					m.TankSneakRow("end", ids.Count, startValue, default, reason);
 
 				if (ids.Count > 0)
 					ctx.Release(Id, ids);
