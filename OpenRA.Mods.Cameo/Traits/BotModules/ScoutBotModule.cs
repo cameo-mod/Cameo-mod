@@ -108,6 +108,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("RM-01: vision radius in cells used when a scout has no RevealsShroud.")]
 		public readonly int FrontierDefaultVisionCells = 6;
 
+		[Desc("OBSERVATION-GAP P0 (ablation row scout_region_cooloff; DELTA_02 K3, DELTA_03 N2/N3): a scout target region is SERVED once the fog memory holds a building in it",
+			"seen live after the assignment or first seen after it; a served target is left at once for the next region. A region not served when its scout is retargeted cools",
+			"for the learned scout.region_cooloff_ticks and is skipped by the pick; when every stale region cools, the one whose cool-off ends first is picked. Off = the original pick, bit-identical.")]
+		public readonly bool RegionCooloffEnabled = false;
+
+		[Desc("OBSERVATION-GAP P0: the prior of the learned knob scout.region_cooloff_ticks (bounds 750..9000), read through the learned-knob seam; without a provider the prior stands.")]
+		public readonly int RegionCooloffTicks = 3000;
+
 		[Desc("PL-2 (§12.14): extra scout cap added while the guerrilla lead trails, scaled by the",
 			"deficit — behind on map control means leaning on scouts, the lead's driver. Inert unless",
 			"UsePersonalityLeads is armed and the running personality is guerrilla.")]
@@ -116,7 +124,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new ScoutBotModule(init.Self, this); }
 	}
 
-	public class ScoutBotModule : ConditionalTrait<ScoutBotModuleInfo>, IBotTick, IBotEnabled,
+	public partial class ScoutBotModule : ConditionalTrait<ScoutBotModuleInfo>, IBotTick, IBotEnabled,
 		IBotNotifyIdleBaseUnits, IBotRespondToAttack, IBotRegionThreatProvider, IBotScoutCellProvider
 	{
 		readonly World world;
@@ -230,16 +238,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (frontierOn)
 				PruneFrontierState();
 
+			// OBSERVATION-GAP P0 (row scout_region_cooloff): a served target is left at once; a target left unserved cools (DELTA_02 K3, DELTA_03 N2/N3).
+			var cooloffOn = RegionCooloffOn;
 			foreach (var scout in scouts.ToArray())
 			{
 				var actor = scout.Actor;
-				if (scoutTargets.TryGetValue(actor, out var target) && !actor.IsIdle)
+				var hasTarget = scoutTargets.TryGetValue(actor, out var target);
+				var served = false;
+				var downFirstSeen = -1;
+				if (hasTarget && cooloffOn)
+					served = RegionServed(regions, target.Region, target.AssignedTick, out downFirstSeen);
+
+				if (hasTarget && !served && !actor.IsIdle)
 				{
 					var retargetCooldown = new BotCooldown();
 					retargetCooldown.Start(target.AssignedTick, Info.RetargetTicks);
 					if (!retargetCooldown.Ready(tick))
 						continue;
 				}
+
+				if (hasTarget && cooloffOn)
+					EndRegionLook(target.Region, target.AssignedTick, served, downFirstSeen, tick);
 
 				if (frontierOn)
 					NoteFrontierVisit(regions, actor, tick);
@@ -384,7 +403,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return false;
 		}
 
+		// OBSERVATION-GAP P0 (row scout_region_cooloff): the original pick (ChooseScoutTargetCore, unchanged) with the cooling regions excluded, and the
+		// soonest-ending cool-off when nothing else is left (N3). Row off = the original pick on the scouts' own taken set.
 		int ChooseScoutTarget(RegionMemory regions, Actor scout, int tick, HashSet<int> taken)
+		{
+			if (!RegionCooloffOn)
+				return ChooseScoutTargetCore(regions, scout, tick, taken);
+
+			return ScoutRegionCooloff.Pick(t => ChooseScoutTargetCore(regions, scout, tick, t), taken, regionCooloff, tick,
+				i => StaleOf(regions, i, tick) > 0, cooloffExcluded);
+		}
+
+		int ChooseScoutTargetCore(RegionMemory regions, Actor scout, int tick, HashSet<int> taken)
 		{
 			var from = scout.Location;
 			// IM-1 (AI_DEEP_RESEARCH §3.3): when the master snapshot publishes the influence
@@ -696,6 +726,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			scoutTargets.Clear();
 			frontierState.Clear();
 			frontierMemory.Clear();
+			regionCooloff.Clear();
 		}
 
 		int Staleness(RegionMemory regions, int index, int tick)

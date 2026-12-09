@@ -141,6 +141,7 @@ effect_classes:
   EA_obs_style_provider: neutral
   EB_learn_all: restraint
   ED_siege_memory: restraint
+  scout_region_cooloff: neutral  # OBSERVATION-GAP P0 (DELTA_02 K3, DELTA_03 N2/N3): a served scout target is left at once and a region left unserved is skipped for the learned cool-off (soonest-ending when all cool); changes which region a scout looks at, holds nothing back
 
 groups:
   BV_m13_liveness:
@@ -555,3 +556,6 @@ groups:
   tl_contest_target:                 # ARMY-BLOB-01 F1e E1. Needs the team leader and the crawl_contest provider (armed in ai.yaml: the leader in the six generic blocks, the provider in the one genericbot ExpansionPlannerBotModule block; with no provider or no published target the tier is skipped). Off = the pick as before.
     SquadManagerBotModuleCA:
       TeamLeadContestTarget: true
+  scout_region_cooloff:              # OBSERVATION-GAP P0 (DELTA_02 K3, DELTA_03 N2/N3). No dependency (reads the fog memory's FirstSeenTick/LastSeenTick). Off = the original pick: a scout keeps its region for RetargetTicks and the same stale region may be picked again at once.
+    ScoutBotModule:
+      RegionCooloffEnabled: true

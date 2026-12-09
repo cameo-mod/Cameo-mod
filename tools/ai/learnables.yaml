@@ -1533,3 +1533,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    scout.region_cooloff_ticks:
+        rank: 119
+        name: "Ticks a scout target region that was not served when its scout was retargeted is skipped by the scout's target pick (OBSERVATION-GAP P0, DELTA_02 K3 / DELTA_03 N2-N3, ablation row scout_region_cooloff; provisional rank). Served = a remembered enemy building in the region seen live or first seen after the assignment. Signals (DEV rows scout_cooloff_signal): down = a cooled region later served by a building first seen inside its cool-off; up = re-assigned within 750 ticks after the cool-off ended and again not served. One step per game per scope; stays at the prior until a signal provider lands"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.Cooloff.cs:ScoutBotModule; ScoutRegionCooloff.cs:ScoutRegionCooloff
+        knob: RegionCooloffTicks
+        bounds: min=750,max=9000,safety_floor=750,unit=ticks
+        prior: 3000
+        feature_schema: S.scout_region_cooloff_rows,S.scout_cooloff_signal_rows,E.seen_building_first_seen,personality
+        credit_metric: cooloff_signal_down_minus_up
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
