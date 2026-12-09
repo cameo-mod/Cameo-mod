@@ -393,7 +393,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					tick - ordered, Info.CollectorIdleGraceTicks, Info.ReservationTimeoutTicks))
 				{
 					cellReservations.Remove(cell);
-					leases?.Release(collector, LeaseOwner);
+					BotMissionLease.EndExact(leases, collector, LeaseOwner, BotLeasePurpose.Crate);
 				}
 			}
 		}
@@ -586,12 +586,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		void EscortMcv(IBot bot, IBotUnitLeases leases, Actor mcv, FrozenSet<string> mcvTypes)
 		{
 			foreach (var (_, (collector, _)) in cellReservations.ToList())
-				leases?.Release(collector, LeaseOwner);
+				BotMissionLease.EndExact(leases, collector, LeaseOwner, BotLeasePurpose.Crate);
 
 			cellReservations.Clear();
 			foreach (var unit in EligibleUnits(leases).Where(a => a != mcv && !mcvTypes.Contains(a.Info.Name)))
 			{
-				leases?.Release(unit, LeaseOwner);
+				BotMissionLease.EndExact(leases, unit, LeaseOwner, BotLeasePurpose.Crate);
 				if (CrateReserveCA.NeedsEscortOrder((unit.Location - mcv.Location).Length, Info.EscortRadiusCells))
 					bot.QueueOrder(new Order("Move", unit, Target.FromCell(world, mcv.Location), false));
 			}
@@ -630,7 +630,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					tick - ordered, Info.CollectorIdleGraceTicks, Info.ReservationTimeoutTicks))
 				{
 					reservations.Remove(crate);
-					leases?.Release(collector, LeaseOwner);
+					BotMissionLease.EndExact(leases, collector, LeaseOwner, BotLeasePurpose.Crate);
 				}
 			}
 		}

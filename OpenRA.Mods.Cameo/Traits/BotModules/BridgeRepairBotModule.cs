@@ -105,7 +105,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var leases = BotUnitLeases.Of(self.Owner);
 			foreach (var a in activeAssignments.Keys)
-				leases?.Release(a, LeaseOwner);
+				BotMissionLease.EndExact(leases, a, LeaseOwner, BotLeasePurpose.Repair);
 
 			activeAssignments.Clear();
 		}
@@ -229,7 +229,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var repairer in stale)
 			{
 				activeAssignments.Remove(repairer);
-				leases?.Release(repairer, LeaseOwner);
+				BotMissionLease.EndExact(leases, repairer, LeaseOwner, BotLeasePurpose.Repair);
 			}
 		}
 

@@ -88,7 +88,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var leases = BotUnitLeases.Of(self.Owner);
 			foreach (var a in heldUnits)
-				leases?.Release(a, LeaseOwner);
+				BotMissionLease.EndExact(leases, a, LeaseOwner, BotLeasePurpose.Repair);
 
 			heldUnits.Clear();
 			idleBaseUnits.Clear();
@@ -150,7 +150,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var a in prune)
 			{
 				heldUnits.Remove(a);
-				leases?.Release(a, LeaseOwner);
+				BotMissionLease.EndExact(leases, a, LeaseOwner, BotLeasePurpose.Repair);
 			}
 
 			var assignments = 0;

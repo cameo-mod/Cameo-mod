@@ -202,7 +202,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var registry = BotUnitLeases.Of(player);
 			foreach (var unit in leasedUnits)
-				registry?.Release(unit, LeaseOwner);
+				BotMissionLease.EndExact(registry, unit, LeaseOwner, BotLeasePurpose.Mission);
 
 			leasedUnits.Clear();
 		}

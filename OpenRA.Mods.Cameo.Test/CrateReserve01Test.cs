@@ -109,7 +109,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(escort, Is.GreaterThan(0));
 			Assert.That(escort, Is.LessThan(c.IndexOf("foreach (var cell in crateMemory.Keys)", escort, StringComparison.Ordinal)), "the escort returns before any crate is considered: the hunt has stopped");
 			Assert.That(c, Does.Contain("bot.QueueOrder(new Order(\"Move\", unit, Target.FromCell(world, mcv.Location), false));"), "the escort order: every free unit moves to the MCV");
-			Assert.That(c, Does.Contain("leases?.Release(collector, LeaseOwner);"), "hunting collectors are released when the MCV appears");
+			Assert.That(c, Does.Contain("BotMissionLease.EndExact(leases, collector, LeaseOwner, BotLeasePurpose.Crate);"), "hunting collectors are released when the MCV appears");
 		}
 
 		[Test]
