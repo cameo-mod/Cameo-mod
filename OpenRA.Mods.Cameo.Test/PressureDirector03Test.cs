@@ -110,7 +110,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The type-matching selectors skip it (RaidHarvRun, RetreatRally, DefendAlly, Stalemate, TeamLead, the open-guerrilla pick).
 			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarvRun.cs"), Does.Contain("s.IsValid && !s.PressureHeld && (s.Type is SquadCAType.Guerrilla or SquadCAType.Harass)"));
-			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCA.RetreatRally.cs"), Does.Contain("RallyIsGroundType(SquadCA squad) => !squad.PressureHeld &&"));
+			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCA.RetreatRally.cs"), Does.Contain("RallyIsGroundType(SquadCA squad) => !squad.PressureHeld && (squad.Type == SquadCAType.Rush || squad.Type == SquadCAType.Guerrilla);"), "the type test is parenthesised: && binds tighter than ||, so a held guerrilla squad is not ground");
 			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCA.DefendAlly.cs"), Does.Contain("s.IsValid && !s.PressureHeld && s.Type is SquadCAType.Rush or SquadCAType.Guerrilla"));
 			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCA.Stalemate.cs"), Does.Contain("if (!s.PressureHeld && s.Type is SquadCAType.Rush or SquadCAType.Guerrilla)"));
 			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs"), Does.Contain("if (s.PressureHeld)\n\t\t\t\treturn true;"));
