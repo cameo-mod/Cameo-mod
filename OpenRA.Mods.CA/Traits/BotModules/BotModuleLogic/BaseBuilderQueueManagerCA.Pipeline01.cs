@@ -111,7 +111,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (law == null || !baseBuilder.CrawlLog.Active)
 				return;
 
-			var link = law.WantedLinkBuilding;
+			var published = law.WantedLinkBuilding;
+			// Fable N1: while a crawl goal exists (its aim is set) but the link is not published (the TF-1 progress barrier after a placed link), the lane decision is still
+			// logged, naming the last link item, so a long item that takes the lane in that gap (playtest C t=5114, the radar dome) is visible.
+			var link = published ?? (law.CrawlTargetEdge.HasValue ? baseBuilder.CrawlLog.LastLinkItem : null);
 			if (link == null)
 				return;
 
@@ -129,7 +132,12 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var inProduction = baseBuilder.BuildingsBeingProduced?.ContainsKey(link) ?? false;
-			var outcome = CrawlDecisionLog.LinkWaitOutcome(link, inProduction, chosen, law.WantedMcvPrerequisite, law.WantedFrontDefence);
+			var outcome = published != null
+				? CrawlDecisionLog.LinkWaitOutcome(link, inProduction, chosen, law.WantedMcvPrerequisite, law.WantedFrontDefence)
+				: CrawlDecisionLog.LinkWaitOutcomeUnpublished(link, chosen);
+			if (outcome == null)
+				return;
+
 			var cost = world.Map.Rules.Actors.TryGetValue(link, out var linkInfo) ? baseBuilder.ProductionCost(queue, linkInfo) : -1;
 			baseBuilder.CrawlLog.LinkWait(link, outcome, chosen, chosenStage?.ToString(), bank, cost, world.WorldTick);
 		}

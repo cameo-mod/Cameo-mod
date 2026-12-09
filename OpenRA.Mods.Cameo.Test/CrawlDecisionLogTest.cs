@@ -410,6 +410,27 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void LinkWaitWhileTheLinkIsUnpublishedNamesTheLastLinkItemAndSkipsTheLinkTypeItself()
+		{
+			Assert.That(CrawlDecisionLog.LinkUnpublished, Is.EqualTo("link_unpublished"));
+			Assert.That(CrawlDecisionLog.LinkWaitOutcomeUnpublished("pp", "dome"), Is.EqualTo("link_unpublished"), "another item took the lane (the playtest C t=5114 radar dome)");
+			Assert.That(CrawlDecisionLog.LinkWaitOutcomeUnpublished("pp", null), Is.EqualTo("link_unpublished"), "the lane stayed empty");
+			Assert.That(CrawlDecisionLog.LinkWaitOutcomeUnpublished("pp", "pp"), Is.Null, "the link type itself is an ordinary start, no row");
+
+			var sink = new RecordingSink();
+			var hub = new CameoLogHub();
+			hub.InstallDecisions(sink);
+			var log = new CrawlDecisionLog(null, hub, () => 3);
+			Assert.That(log.LastLinkItem, Is.Null);
+
+			log.LinkWait("pp", "lane_taken_by_other", "dome", "S5CoreOnce", 100, 300, 50);
+			Assert.That(log.LastLinkItem, Is.EqualTo("pp"), "the last published link item is kept for the unpublished rows");
+
+			log.LinkWait(log.LastLinkItem, CrawlDecisionLog.LinkUnpublished, "dome", "S5CoreOnce", 0, 300, 5114);
+			Assert.That(sink.Lines[^1], Does.Contain("\"reason\":\"link_unpublished\"").And.Contain("\"item\":\"pp\"").And.Contain("\"chosen\":\"dome\""));
+		}
+
+		[Test]
 		public void LinkWaitObserverIsLogOnlyAndSitsAfterEveryPlannerChoice()
 		{
 			var src = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs");
@@ -426,7 +447,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var start = src.IndexOf("void CrawlLinkWaitObserved(", StringComparison.Ordinal);
 			var end = src.IndexOf("// Step 0. Bank and in-flight counts", StringComparison.Ordinal);
 			var body = src.Substring(start, end - start);
-			Assert.That(body, Does.Contain("if (law == null || !baseBuilder.CrawlLog.Active)\n\t\t\t\treturn;\n\n\t\t\tvar link = law.WantedLinkBuilding;"));
+			Assert.That(body, Does.Contain("if (law == null || !baseBuilder.CrawlLog.Active)\n\t\t\t\treturn;\n\n\t\t\tvar published = law.WantedLinkBuilding;"));
+			Assert.That(body, Does.Contain("var link = published ?? (law.CrawlTargetEdge.HasValue ? baseBuilder.CrawlLog.LastLinkItem : null);"), "Fable N1: a committed goal's lane decisions are logged while the link is unpublished");
 			Assert.That(body, Does.Not.Contain("BotRng").And.Not.Contain("QueueOrder").And.Not.Contain("Order.").And.Not.Contain("TryClaim").And.Not.Contain("Feasible"));
 
 			var log = Source("mods/CA/Traits/BotModules/BotModuleLogic/CrawlDecisionLog.cs");

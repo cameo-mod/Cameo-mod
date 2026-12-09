@@ -52,6 +52,7 @@ namespace OpenRA.Mods.CA.Traits
 		// and the last written (outcome, chosen) pair with its tick, for the cadence. Log data only: nothing reads these to decide anything.
 		int linkWaitSince = -1;
 		string linkWaitItem;
+		string linkItemSeen;
 		string linkWaitLastOutcome;
 		string linkWaitLastChosen;
 		int linkWaitLastTick = int.MinValue / 2;
@@ -244,6 +245,13 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool LinkWaitDue(string lastOutcome, string lastChosen, int lastTick, string outcome, string chosen, int tick) =>
 			outcome != lastOutcome || chosen != lastChosen || tick - lastTick >= LinkWaitRepeatTicks;
 
+		/// <summary>The outcome label while a crawl goal exists but the planner has not published the link (the TF-1 progress barrier, Fable N1): every lane decision then still gets a row.</summary>
+		public const string LinkUnpublished = "link_unpublished";
+
+		/// <summary>The unpublished outcome: the lane picked the link type itself = an ordinary start (no row); anything else, or nothing, = link_unpublished. Pure, for the tests.</summary>
+		public static string LinkWaitOutcomeUnpublished(string lastLink, string chosen) =>
+			chosen != null && chosen == lastLink ? null : LinkUnpublished;
+
 		public static BotDecisionLine LinkWaitLine(int seat, int tick, string item, string outcome, int age, string chosen, string chosenStage,
 			int bank, int linkCost, int sinceLastPick)
 		{
@@ -322,6 +330,9 @@ namespace OpenRA.Mods.CA.Traits
 			hub.Decisions.Commit(NoForwardLine(Seat, tick, item, aim, frontier, best, stats));
 		}
 
+		/// <summary>The link item of the last published want this log saw (null before the first), so an unpublished decision can name it.</summary>
+		public string LastLinkItem => linkItemSeen;
+
 		/// <summary>
 		/// CRAWL-FIX-C6 slice 0: one empty-lane decision while the planner's crawl link is published and this lane can build it. Observation only: the planner
 		/// already chose; nothing here changes an order, draws a random number or reads anything the decision did not. Written on change of (outcome, chosen)
@@ -332,6 +343,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!Active)
 				return;
 
+			linkItemSeen = wanted;
 			if (linkWaitSince < 0 || linkWaitItem != wanted)
 			{
 				linkWaitSince = tick;
