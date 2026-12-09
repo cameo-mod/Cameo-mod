@@ -3045,7 +3045,10 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		bool SquadDoorClaim(IBotUnitLeases leases, Actor actor) => leases.TryClaim(actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
-		static void SquadDoorRelease(IBotUnitLeases leases, Actor actor) => leases.Release(actor, LeaseOwner);
+		// CONSOLIDATE-FINISH slice R4 (row lease_exact_releases): the door ends the lease this module holds on the unit, by its token. EndHeld, not EndExact(Squad): the module is
+		// also an emergency module, so a unit it took over at the order gate is held for Emergency until the next heartbeat makes it a Squad lease; the door must end that one too,
+		// as the owner-only release did. Row off = the legacy Release.
+		static void SquadDoorRelease(IBotUnitLeases leases, Actor actor) => BotMissionLease.EndHeld(leases, actor, LeaseOwner);
 
 		// UBA-LEASE-MIGRATE (row lease_mission_callers): a unit that moved to another squad inside one move keeps its lease and token; it is a new mission, so the revision goes up.
 		bool SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());

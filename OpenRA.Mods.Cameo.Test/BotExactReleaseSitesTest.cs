@@ -67,6 +67,20 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheSquadDoorEndsWhatTheSquadManagerHolds()
+		{
+			// R4. The squad has two release paths: BotMissionLease.End at six sites (row lease_mission_callers, untouched) and the door delegate (this row).
+			var squad = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
+			Assert.That(squad, Does.Contain("static void SquadDoorRelease(IBotUnitLeases leases, Actor actor) => BotMissionLease.EndHeld(leases, actor, LeaseOwner);"));
+			Assert.That(squad, Does.Contain("SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin"), "the delegate keeps its name and place");
+			Assert.That(LegacyRelease.Matches(squad).Count, Is.Zero, "no owner-only release left in the squad manager");
+
+			// Why EndHeld: the squad manager is an emergency module, and the order gate takes a unit over in its name for the purpose Emergency.
+			Assert.That(Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"), Does.Contain("public readonly HashSet<string> EmergencyModules = [\"SquadManagerBotModuleCA\"];"));
+			Assert.That(Source("mods/Cameo/Traits/ModularBot.cs"), Does.Contain("registry.CommitPreemptions(preempts, BotIssuer.TypeOf(plan.Issuer), BotLeasePurpose.Emergency, registry.Info.EmergencyLeaseTicks, out var afterDispatch)"));
+		}
+
+		[Test]
 		public void TheLegacyPatternCatchesEverySpelling()
 		{
 			foreach (var legacy in new[]
