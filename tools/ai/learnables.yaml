@@ -901,3 +901,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.start_hops:
+        rank: 62
+        name: Crawl start reach in link hops from the nearest placement anchor (CRAWL-REACH-02 slice A, ablation row crawl_placement_anchors; the crawl cap and the MCV planner are not scaled by it)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlReach.cs:ExpansionPlannerBotModule; CrawlStartGate.cs:CrawlStartGate
+        knob: CrawlStartHops
+        bounds: min=1,max=4,safety_floor=1,unit=link_hops
+        prior: 2
+        feature_schema: S.crawl_start_refusals,S.crawl_links_placed,S.field_value_rank_of_refused_target,E.seen_defence,E.outcome,personality
+        credit_metric: claimed_field_value_per_minute_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
