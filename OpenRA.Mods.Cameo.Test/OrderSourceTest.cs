@@ -119,8 +119,18 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheRowCarriesTheFixedSchema()
 		{
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.OrderSource.cs");
-			foreach (var key in new[] { "\"seat\"", "\"topic\"", "\"reason\"", "\"issuer\"", "\"order\"", "\"members\"", "\"x\"", "\"y\"", "\"cell\"", "\"tier\"" })
+			foreach (var key in new[] { "\"seat\"", "\"topic\"", "\"reason\"", "\"issuer\"", "\"order\"", "\"members\"", "\"x\"", "\"y\"", "\"cell\"", "\"tier\"", "\"dropped\"" })
 				Assert.That(src, Does.Contain(key), key);
+		}
+
+		[Test]
+		public void TheRowWriterIsCappedPerTickAndPrunesOldKeys()
+		{
+			var src = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.OrderSource.cs");
+			Assert.That(src, Does.Contain("const int OrderSrcRowsPerTick = 8;"));
+			Assert.That(src, Does.Contain("orderSrcRowsThisTick >= OrderSrcRowsPerTick"));
+			Assert.That(src, Does.Contain("orderSrcLast.Remove(key)"), "old dedupe keys are pruned");
+			Assert.That(src.IndexOf("PruneOrderSource(now);", StringComparison.Ordinal), Is.LessThan(src.IndexOf("orderSrcLast.TryGetValue(key", StringComparison.Ordinal)));
 		}
 	}
 }
