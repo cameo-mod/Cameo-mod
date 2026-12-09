@@ -323,6 +323,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		sealed class Assignment
 		{
 			public EngineerJob Job;
+			public string Pass; // C7 slice (c): the capture pass that ordered this attempt (tech_contest, random, priority); null = no receipt rows
 			public int OrderedTick;
 			public int SampleTick;
 			public WPos SamplePos;
@@ -1244,6 +1245,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						continue;
 					}
 
+					RecordCapture(world.WorldTick, "tech_contest", "requested", state.ToString(), site);
 					var reachable = TryRoute(engineer.Actor, site, out var waypoints, out var fullRoute);
 					var sendEngineer = state == TechContestRules.TechSiteState.Neutral
 						? reachable
@@ -1256,6 +1258,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 					if (Assign(bot, leases, engineer.Actor, EngineerJob.Capture, new Order("CaptureActor", engineer.Actor, Target.FromActor(site), true), site, waypoints, fullRoute))
 					{
+						TagCapturePass(engineer.Actor, "tech_contest", true);
 						RecordCapture(world.WorldTick, "tech_contest", "sent", state.ToString(), site);
 						index++;
 					}
@@ -1340,6 +1343,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 
 					var sent = Assign(bot, leases, capturer.Actor, EngineerJob.Capture, new Order("CaptureActor", capturer.Actor, Target.FromActor(target), true), target, waypoints, fullRoute);
+					TagCapturePass(capturer.Actor, "random", sent);
 					RecordCapture(world.WorldTick, "random", sent ? "assigned" : "refused", sent ? "random_pass" : "assign_failed", target);
 					break;
 				}
@@ -1374,6 +1378,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				var sent = Assign(bot, leases, capturer.Actor, EngineerJob.Capture, new Order("CaptureActor", capturer.Actor, Target.FromActor(target), true), target, waypoints, fullRoute);
+				TagCapturePass(capturer.Actor, "priority", sent);
 				RecordCapture(world.WorldTick, "priority", sent ? "assigned" : "refused", sent ? "priority_pass" : "assign_failed", target);
 				if (sent)
 					next++;
@@ -1726,6 +1731,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Log.Write("debug", $"AI ({player.ClientIndex}): ENG stealth target {target.Info.Name} {target.ActorID} guarded by {defenders} > {Info.StealthMaxDefenders} (tick {world.WorldTick}; guarded {GuardedSkips})");
 #endif
 			return true;
+		}
+
+		void TagCapturePass(Actor engineer, string pass, bool sent)
+		{
+			// C7 slice (c): the pass that ordered this attempt, read back at EndMission for the receipt rows. Observation only.
+			if (sent && assigned.TryGetValue(engineer, out var job))
+				job.Pass = pass;
 		}
 
 		bool TryRoute(Actor capturer, Actor target, out IReadOnlyList<CPos> waypoints, out List<CPos> fullRoute)
@@ -2256,6 +2268,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var targetGone = target == null || !Read(target, out targetOwner);
 			var (state, reason) = CaptureVerdict(!targetGone && targetOwner == player, check == EngineerCheck.Stuck,
 				engineer.IsDead, targetGone);
+
+			// C7 slice (c): receipts, decision log only. ownership_changed = the bot SEES its own ownership at the verdict; every other
+			// end of a tagged capture is "ended" with its verdict reason. Orders and idle engineers are not receipts.
+			if (job.Job == EngineerJob.Capture && job.Pass != null && target != null)
+			{
+				if (state == BotMissionAttemptState.Success && target.CanBeViewedByPlayer(player))
+					RecordCapture(world.WorldTick, job.Pass, "ownership_changed", reason, target);
+				else
+					RecordCapture(world.WorldTick, job.Pass, "ended", reason, target);
+			}
 
 							// A voluntary retreat (RouteRecheckTicks): released, outmatched; it does not feed the dormant shelf.
 							if (pulledBack && state == BotMissionAttemptState.Released && reason == BotMissionReasons.Dropped)
