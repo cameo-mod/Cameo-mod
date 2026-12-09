@@ -282,7 +282,7 @@ def test_p0_no_humans_excluded(tmp_path):
 # --------------------------------------------------------------------- #
 
 def _one_order_blob(**kw):
-    return base_replay(extra_pkts=[packet(1, 30, order('Move', **kw))])
+    return base_replay(extra_pkts=[packet(1, 30, order('StartProduction', **kw))])
 
 
 def test_p1_no_target_order_parse_ok(tmp_path):
@@ -290,7 +290,7 @@ def test_p1_no_target_order_parse_ok(tmp_path):
     assert len(orders) == 1
     o = orders[0]
     assert o['schema'] == 'human-demo-orders/1'
-    assert o['order_type'] == 'Move'
+    assert o['order_type'] == 'StartProduction'
     assert o['target_ref'] == {'kind': 'none', 'ref': None}
     assert o['parse'] == 'ok'
     assert o['censor'] == 'none'
@@ -318,9 +318,9 @@ def test_p1_frozen_actor_target(tmp_path):
 
 def test_p1_terrain_cell_and_pos(tmp_path):
     blob = base_replay(extra_pkts=[
-        packet(1, 30, order('AttackMove', flags=0xC1, subject=9,
+        packet(1, 30, order('PlaceBuilding', flags=0xC1, subject=9,
                             target=(2, struct.pack('<iB', 12345, 2)))),
-        packet(1, 31, order('AttackMove', flags=0x81, subject=9,
+        packet(1, 31, order('PlaceBuilding', flags=0x81, subject=9,
                             target=(2, struct.pack('<iii', 1, 2, 3)
                                     + struct.pack('<h', -1))))])
     _, _, orders = extract(tmp_path, blob)
@@ -336,14 +336,14 @@ def test_p1_terrain_cell_and_pos(tmp_path):
 def test_p1_unsupported_target_tt0_and_tt9(tmp_path):
     for tt in (0, 9):
         blob = base_replay(extra_pkts=[
-            packet(1, 30, order('Attack', flags=0x81, subject=7,
+            packet(1, 30, order('PlaceBuilding', flags=0x81, subject=7,
                                 target=(tt, b'\xaa' * 6))),
-            packet(1, 31, order('Move', flags=0x80, subject=8))])
+            packet(1, 31, order('StartProduction', flags=0x80, subject=8))])
         inv, _, orders = extract(tmp_path, blob)
         assert orders[0]['parse'] == 'unsupported_target'
         assert orders[0]['target_ref'] == {'kind': 'unsupported',
                                           'ref': None}
-        assert orders[0]['order_type'] == 'Attack'
+        assert orders[0]['order_type'] == 'PlaceBuilding'
         assert orders[0]['censor'] == 'from_unparsed_byte'
         # Everything after the first unparsed byte is censored too.
         assert orders[1]['censor'] == 'from_unparsed_byte'
@@ -355,9 +355,9 @@ def test_p1_unsupported_target_tt0_and_tt9(tmp_path):
 def test_p1_unparsed_tail_then_censored(tmp_path):
     # Order claims a target then the packet ends mid-payload.
     blob = base_replay(extra_pkts=[
-        packet(1, 30, order('Move', flags=0x81, subject=7,
+        packet(1, 30, order('StartProduction', flags=0x81, subject=7,
                             target=(1, b'\x01\x02'))),
-        packet(1, 31, order('Stop', flags=0x80, subject=8))])
+        packet(1, 31, order('PauseProduction', flags=0x80, subject=8))])
     inv, _, orders = extract(tmp_path, blob)
     assert orders[0]['parse'] == 'unparsed_tail'
     assert orders[0]['censor'] == 'from_unparsed_byte'
@@ -370,7 +370,7 @@ def test_p1_unparsed_tail_then_censored(tmp_path):
 def test_p1_tail_flags_no_target_kind_none(tmp_path):
     # Flags decoded without the Target bit before the extras overrun —
     # 'none' is provable even on a failed order.
-    bad = (b'\xff' + s7('Move') + struct.pack('<h', 0x82)
+    bad = (b'\xff' + s7('PlaceBuilding') + struct.pack('<h', 0x82)
            + struct.pack('<I', 7) + struct.pack('<i', 2))  # claims 2 extras
     blob = base_replay(extra_pkts=[packet(1, 30, bad)])
     _, _, orders = extract(tmp_path, blob)
@@ -385,7 +385,7 @@ def test_known_nonorder_packets_not_unparsed(tmp_path):
         packet(0, 30, b'\x20' + b'\x00' * 8),
         packet(0, 30, b'\x10' + b'\x00' * 5),
         packet(0, 30, b'\x76' + b'\x00' * 4),
-        packet(1, 31, order('Move', flags=0x80, subject=9))])
+        packet(1, 31, order('StartProduction', flags=0x80, subject=9))])
     inv, _, orders = extract(tmp_path, blob)
     assert inv['unparsed_stream'] is False
     assert orders[0]['censor'] == 'none'
@@ -395,7 +395,7 @@ def test_malformed_disconnect_marks_unparsed(tmp_path):
     # 0xBF with wrong length (engine treats as fatal — InvalidDataException)
     blob = base_replay(extra_pkts=[
         packet(0, 30, b'\xbf' + b'\x99'),
-        packet(1, 31, order('Move', flags=0x80, subject=9))])
+        packet(1, 31, order('StartProduction', flags=0x80, subject=9))])
     inv, _, orders = extract(tmp_path, blob)
     assert inv['unparsed_stream'] is True
     assert orders[0]['censor'] == 'from_unparsed_byte'
@@ -406,10 +406,10 @@ def test_unknown_order_tag_no_record_but_censors(tmp_path):
     # for it, the tail is still censored.
     blob = base_replay(extra_pkts=[
         packet(1, 30, b'\x42' + b'\x00' * 6),
-        packet(1, 31, order('Move', flags=0x80, subject=9))])
+        packet(1, 31, order('StartProduction', flags=0x80, subject=9))])
     inv, _, orders = extract(tmp_path, blob)
     assert len(orders) == 1
-    assert orders[0]['order_type'] == 'Move'
+    assert orders[0]['order_type'] == 'StartProduction'
     assert orders[0]['censor'] == 'from_unparsed_byte'
     assert inv['unparsed_stream'] is True
 
@@ -418,9 +418,9 @@ def test_p1_nonhuman_failure_still_censors_tail(tmp_path):
     # A bot client's unparsed packet: the demo's own stream is intact,
     # but §8 censors every order after the first unparsed byte.
     blob = base_replay(extra_pkts=[
-        packet(2, 30, order('Attack', flags=0x81, subject=7,
+        packet(2, 30, order('PlaceBuilding', flags=0x81, subject=7,
                             target=(0, b'\x00' * 8))),
-        packet(1, 31, order('Move', flags=0x80, subject=8))])
+        packet(1, 31, order('StartProduction', flags=0x80, subject=8))])
     _, _, orders = extract(tmp_path, blob,
                            player_map={**ONE_HUMAN_MAP, 7: 2})
     assert len(orders) == 1
@@ -434,8 +434,8 @@ def test_p1_nonhuman_failure_still_censors_tail(tmp_path):
 def test_disconnect_censor_and_outcome(tmp_path):
     blob = base_replay(
         trailer_yaml=TRAILER_YAML_DC,
-        extra_pkts=[packet(1, 4499, order('Move', flags=0x80, subject=9)),
-                    packet(1, 4501, order('Move', flags=0x80, subject=9))])
+        extra_pkts=[packet(1, 4499, order('StartProduction', flags=0x80, subject=9)),
+                    packet(1, 4501, order('StartProduction', flags=0x80, subject=9))])
     inv, demos, orders = extract(tmp_path, blob)
     assert orders[0]['censor'] == 'none'
     assert orders[1]['censor'] == 'after_disconnect_frame'
@@ -446,8 +446,8 @@ def test_disconnect_censor_and_outcome(tmp_path):
 
 def test_trailerless_sync_bound_censors(tmp_path):
     blob = base_replay(trailer_yaml=None, extra_pkts=[
-        packet(1, 15, order('Move', flags=0x80, subject=9)),
-        packet(1, 25, order('Move', flags=0x80, subject=9))])
+        packet(1, 15, order('StartProduction', flags=0x80, subject=9)),
+        packet(1, 25, order('StartProduction', flags=0x80, subject=9))])
     _, _, orders = extract(tmp_path, blob)
     # last_sync_frame = 20: frame 15 ok, frame 25 censored.
     assert orders[0]['censor'] == 'none'
@@ -455,14 +455,16 @@ def test_trailerless_sync_bound_censors(tmp_path):
 
 
 def test_requested_item_allowlist(tmp_path):
+    # An out-of-scope order (Move) is quarantined before requested_item is
+    # read, so the allowlist is checked directly on _requested_item.
     blob = base_replay(extra_pkts=[
         packet(1, 30, order('StartProduction', flags=0x84, subject=9,
                             tstr=b'barracks')),
         packet(1, 31, order('Move', flags=0x84, subject=9,
                             tstr=b'not-an-item\x00\x00'))])
     _, _, orders = extract(tmp_path, blob)
-    assert orders[0]['requested_item'] == 'barracks'
-    assert orders[1]['requested_item'] is None
+    assert [o['requested_item'] for o in orders] == ['barracks']
+    assert hde._requested_item('Move', b'not-an-item\x00\x00') is None
 
 
 def test_syncinfo_blob_never_leaks(tmp_path):
@@ -476,7 +478,7 @@ def test_syncinfo_blob_never_leaks(tmp_path):
 
 def test_commanded_refs_union_sorted(tmp_path):
     blob = base_replay(extra_pkts=[packet(
-        1, 30, order('Attack', flags=0x182, subject=9,
+        1, 30, order('PlaceBuilding', flags=0x182, subject=9,
                      extra_actors=(30, 10), grouped=(20, 10)))])
     _, _, orders = extract(tmp_path, blob)
     assert orders[0]['commanded_actor_refs'] == [9, 10, 20, 30]
@@ -485,8 +487,8 @@ def test_commanded_refs_union_sorted(tmp_path):
 
 def test_queued_flag(tmp_path):
     blob = base_replay(extra_pkts=[
-        packet(1, 30, order('Move', flags=0x88, subject=9)),
-        packet(1, 31, order('Move', flags=0x80, subject=9))])
+        packet(1, 30, order('StartProduction', flags=0x88, subject=9)),
+        packet(1, 31, order('StartProduction', flags=0x80, subject=9))])
     _, _, orders = extract(tmp_path, blob)
     assert orders[0]['queued'] is True
     assert orders[1]['queued'] is False
@@ -509,7 +511,7 @@ def test_handshake_never_emitted(tmp_path):
 
 def test_payload_raw_only_undecoded_extras(tmp_path):
     blob = base_replay(extra_pkts=[packet(
-        1, 30, order('Move', flags=0xB2, subject=9,
+        1, 30, order('StartProduction', flags=0xB2, subject=9,
                      extra_actors=(5,), extra_loc=0x11223344,
                      extra_data=0x55667788))])
     _, _, orders = extract(tmp_path, blob)
@@ -530,9 +532,9 @@ def _multi_human():
                "\tFactionId: nod\n\tOutcome: Lost\n\tDisconnectFrame: 0\n")
     si = order('SyncInfo', flags=0x04, tstr=session)
     pkts = [packet(0, 0, si),
-            packet(3, 30, order('Move', flags=0x80, subject=3)),
-            packet(1, 31, order('Move', flags=0x80, subject=1)),
-            packet(2, 32, order('Move', flags=0x80, subject=2))]
+            packet(3, 30, order('StartProduction', flags=0x80, subject=3)),
+            packet(1, 31, order('StartProduction', flags=0x80, subject=1)),
+            packet(2, 32, order('StartProduction', flags=0x80, subject=2))]
     return replay(pkts, trailer_yaml=trailer)
 
 
@@ -598,7 +600,7 @@ def test_cli_quarantines_every_unowned_order(tmp_path):
     # canonical orders file stays empty
     rep = tmp_path / 'r.orarep'
     rep.write_bytes(base_replay(extra_pkts=[
-        packet(1, 30, order('Move', flags=0x80, subject=9))]))
+        packet(1, 30, order('StartProduction', flags=0x80, subject=9))]))
     out = tmp_path / 'out'
     rc = hde.main([str(rep), '--out', str(out)])
     assert rc == 0
@@ -626,7 +628,7 @@ def _extract_full(tmp_path, blob, player_map):
 def test_no_owner_source_quarantines_everything(tmp_path):
     _inv, _d, orders, quar = _extract_full(
         tmp_path, base_replay(extra_pkts=[
-            packet(1, 30, order('Move', flags=0x80, subject=9))]), None)
+            packet(1, 30, order('StartProduction', flags=0x80, subject=9))]), None)
     assert orders == []
     assert [q['reason'] for q in quar] == ['owner_unknown']
 
@@ -655,8 +657,8 @@ def test_mixed_owners_quarantined(tmp_path):
 def test_unknown_owner_and_no_actor_quarantined(tmp_path):
     _inv, _d, orders, quar = _extract_full(
         tmp_path, base_replay(extra_pkts=[
-            packet(1, 30, order('Move', flags=0x80, subject=9)),
-            packet(1, 31, order('Stop', flags=0))]),
+            packet(1, 30, order('StartProduction', flags=0x80, subject=9)),
+            packet(1, 31, order('PauseProduction', flags=0))]),
         {})
     assert orders == []
     assert [q['reason'] for q in quar] == ['owner_unknown', 'owner_unknown']
@@ -665,7 +667,7 @@ def test_unknown_owner_and_no_actor_quarantined(tmp_path):
 def test_quarantine_record_carries_no_identity(tmp_path):
     _inv, _d, _o, quar = _extract_full(
         tmp_path, base_replay(extra_pkts=[
-            packet(1, 30, order('Move', flags=0x80, subject=9))]), None)
+            packet(1, 30, order('StartProduction', flags=0x80, subject=9))]), None)
     assert set(quar[0]) == {'schema', 'frame', 'order_type', 'reason',
                             'commanded_ref_count'}
 
@@ -676,16 +678,35 @@ def test_tier1_player_subject_owned_other_subjects_quarantined(tmp_path):
     _inv, _d, orders, quar = _extract_full(
         tmp_path, base_replay(extra_pkts=[
             packet(1, 30, order('PlaceBuilding', flags=0x80, subject=1)),
-            packet(1, 31, order('Move', flags=0x80, subject=9))]),
+            packet(1, 31, order('StartProduction', flags=0x80, subject=9))]),
         {1: 1})
     assert [o['order_type'] for o in orders] == ['PlaceBuilding']
     assert [q['reason'] for q in quar] == ['owner_unknown']
 
 
+def test_tier1_scope_only_placement_and_queue_orders(tmp_path):
+    # addendum 01 item 3: all subjects here are mapped (owned), so only the
+    # scope check decides. Placement and queue orders are in tier 1; any other
+    # owned order is quarantined as out_of_tier1_scope.
+    _inv, _d, orders, quar = _extract_full(
+        tmp_path, base_replay(extra_pkts=[
+            packet(1, 30, order('PlaceBuilding', flags=0x80, subject=1)),
+            packet(1, 31, order('StartProduction', flags=0x80, subject=1)),
+            packet(1, 32, order('PauseProduction', flags=0x80, subject=1)),
+            packet(1, 33, order('CancelProduction', flags=0x80, subject=1)),
+            packet(1, 34, order('Move', flags=0x80, subject=1)),
+            packet(1, 35, order('Attack', flags=0x80, subject=1))]),
+        {1: 1})
+    assert [o['order_type'] for o in orders] == [
+        'PlaceBuilding', 'StartProduction', 'PauseProduction',
+        'CancelProduction']
+    assert [q['reason'] for q in quar] == ['out_of_tier1_scope'] * 2
+
+
 def test_cli_player_map_owns_mapped_orders(tmp_path):
     rep = tmp_path / 'm.orarep'
     rep.write_bytes(base_replay(extra_pkts=[
-        packet(1, 30, order('Move', flags=0x80, subject=9))]))
+        packet(1, 30, order('StartProduction', flags=0x80, subject=9))]))
     mp = tmp_path / 'map.json'
     mp.write_text('{"9": 1}', encoding='utf-8')
     out = tmp_path / 'out_map'

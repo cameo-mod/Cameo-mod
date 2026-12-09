@@ -36,7 +36,10 @@
 #     unit orders, unmapped, mixed, or non-human owners go to the quarantine
 #     file, never to human_orders.jsonl. The sending client is never used
 #     (bots issue through the host connection). Without a map, every order
-#     is quarantined.
+#     is quarantined. Tier 1 scope (addendum 01 item 3): an owned order is
+#     emitted only if it is PlaceBuilding, StartProduction, PauseProduction
+#     or CancelProduction; any other owned order is quarantined as
+#     out_of_tier1_scope.
 #   - requested-only: completed/accepted are never set from orders (§14.1).
 #   - request-only: no unit types, no ownership/liveness, no value/spend,
 #     no wave sizes, no bank/fog/outcome inference (§14.1).
@@ -102,6 +105,13 @@ ORDER_QUARANTINE_SCHEMA = 'human-demo-orders-quarantine/1'
 REASON_OWNER_UNKNOWN = 'owner_unknown'
 REASON_OWNER_MIXED = 'owner_mixed'
 REASON_OWNER_NOT_HUMAN = 'owner_not_human_seat'
+REASON_OUT_OF_TIER1_SCOPE = 'out_of_tier1_scope'
+
+# Tier-1 order types (addendum 01 to contract §14.1, item 3): placement and
+# production-queue orders whose queue lives on the player actor. Any other
+# order whose subjects are all mapped stays quarantined (tier 2).
+TIER1_ORDER_TYPES = frozenset({
+    'PlaceBuilding', 'StartProduction', 'PauseProduction', 'CancelProduction'})
 
 
 def _verify_tools():
@@ -555,6 +565,11 @@ def extract_file(path, player_map=None):
                     _commanded_refs(rec), player_map, humans)
                 if owner is None:
                     quarantined.append(quarantine_record(rec, frame, reason))
+                    continue
+                order_type = (rec.get('order') or b'').decode('utf-8', 'replace')
+                if order_type not in TIER1_ORDER_TYPES:
+                    quarantined.append(quarantine_record(
+                        rec, frame, REASON_OUT_OF_TIER1_SCOPE))
                     continue
                 censor = CENSOR_NONE
                 if owner in seat_disconnect and frame is not None \
