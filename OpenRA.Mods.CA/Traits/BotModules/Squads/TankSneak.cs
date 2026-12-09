@@ -46,8 +46,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public static bool LaunchDue(int now, int readyTick, int delayTicks) => readyTick >= 0 && now - readyTick >= Math.Max(0, delayTicks);
 
 		/// <summary>
-		/// Retreat when the squad lost too much of its own start value (ownLeft below abortRatioPct percent of ownStart) or when the armed enemy force it SEES
-		/// near it exceeds enemySeenPct percent of what it has left. A seen force of 0 never aborts on its own.
+		/// Retreat when the squad lost too much of its own start value (ownLeft below abortRatioPct percent of ownStart) or when the armed enemy force the seat sees or remembers
+		/// near it (the merged threat grid: its own shroud and its threat memory, never a hidden actor) exceeds enemySeenPct percent of what it has left. A value of 0 never aborts on its own.
 		/// </summary>
 		public static bool AbortDue(long ownLeft, long ownStart, int abortRatioPct, long enemySeenValue, int enemySeenPct)
 		{

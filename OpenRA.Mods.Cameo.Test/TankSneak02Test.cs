@@ -115,5 +115,24 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(play, Does.Contain("public bool Enabled => m.TankSneakOn || (stage != TankSneak.Stage.Idle && stage != TankSneak.Stage.Done);"));
 			Assert.That(play, Does.Contain("if (stage != TankSneak.Stage.Idle || !m.TankSneakOn || m.TankSneakPickTank() == null)\n\t\t\t\t\treturn 0;"), "the start needs the switch");
 		}
+
+		[Test]
+		public void TheHuntAndTheHeldListAllocateNothingPerCall()
+		{
+			// PERF RULE: the per-call lists are reused buffers; no iterator, no LINQ ordering, no new List in the stage code.
+			var play = RepoFile(Bots + "SquadManagerBotModuleCA.TankSneak.cs");
+			Assert.That(play, Does.Contain("readonly List<Actor> heldBuf = new();"));
+			Assert.That(play, Does.Contain("var visible = visibleBuf;"));
+			Assert.That(play, Does.Contain("var remembered = rememberedBuf;"));
+			Assert.That(play, Does.Not.Contain("yield return"));
+			Assert.That(play, Does.Not.Contain("Held().OrderBy"));
+		}
+
+		[Test]
+		public void TheAbortInputIsDocumentedAsSeenOrRememberedThreat()
+		{
+			// The caller passes the merged threat grid (own shroud + threat memory); the doc says so, and the value is read only from the seat's own provider.
+			Assert.That(RepoFile(Bots + "Squads/TankSneak.cs"), Does.Contain("the seat sees or remembers"));
+		}
 	}
 }

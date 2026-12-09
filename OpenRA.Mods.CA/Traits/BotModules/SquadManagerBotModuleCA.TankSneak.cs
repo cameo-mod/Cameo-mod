@@ -153,14 +153,23 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			IEnumerable<Actor> Held()
+			// PERF RULE: no per-call allocation on the tick path. One reused buffer, refilled by each call; no caller keeps it across another Held() call.
+			readonly List<Actor> heldBuf = new();
+			readonly List<(uint Id, int X, int Y, bool Harvester)> destBuf = new();
+			readonly List<(uint Id, int X, int Y, bool Harvester)> visibleBuf = new();
+			readonly List<(uint Id, int X, int Y, bool Harvester)> rememberedBuf = new();
+
+			List<Actor> Held()
 			{
+				heldBuf.Clear();
 				if (!m.pressureSquads.TryGetValue(Id, out var squad))
-					yield break;
+					return heldBuf;
 
 				foreach (var u in squad.Units)
 					if (u.Actor != null && !u.Actor.IsDead && u.Actor.IsInWorld)
-						yield return u.Actor;
+						heldBuf.Add(u.Actor);
+
+				return heldBuf;
 			}
 
 			long PresentValue()
@@ -172,7 +181,16 @@ namespace OpenRA.Mods.CA.Traits
 				return sum;
 			}
 
-			Actor Leader() => Held().OrderBy(a => a.ActorID).FirstOrDefault();
+			// The lowest ActorID of the held units (a stable leader), or null; a plain loop, no LINQ.
+			Actor Leader()
+			{
+				Actor best = null;
+				foreach (var a in Held())
+					if (best == null || a.ActorID < best.ActorID)
+						best = a;
+
+				return best;
+			}
 
 			void PruneIds(IPressureContext ctx)
 			{
@@ -243,7 +261,8 @@ namespace OpenRA.Mods.CA.Traits
 				var sites = ctx.ObservedEconomy();
 				if (sites.Count > 0)
 				{
-					var list = new List<(uint Id, int X, int Y, bool Harvester)>();
+					var list = destBuf;
+					list.Clear();
 					foreach (var s in sites)
 						list.Add((s.ActorId, s.Location.X, s.Location.Y, s.Kind == PressureSiteKind.EnemyHarvester));
 
@@ -389,8 +408,10 @@ namespace OpenRA.Mods.CA.Traits
 				var leader = Leader();
 				var sites = ctx.ObservedEconomy();
 				// No kill is inferred here: the observed economy cannot tell a destroyed harvester or refinery from a captured, sold, re-owned or merely unseen one, so nothing is credited and the outcome stays Unknown.
-				var visible = new List<(uint Id, int X, int Y, bool Harvester)>();
-				var remembered = new List<(uint Id, int X, int Y, bool Harvester)>();
+				var visible = visibleBuf;
+				visible.Clear();
+				var remembered = rememberedBuf;
+				remembered.Clear();
 				foreach (var s in sites)
 				{
 					var harvester = s.Kind == PressureSiteKind.EnemyHarvester;
