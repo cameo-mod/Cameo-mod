@@ -104,6 +104,10 @@ namespace OpenRA.Mods.Cameo.Test
 			StringAssert.Contains("table.WarmUp(weapons);", tp);
 			StringAssert.Contains("BotUnitProfiles.Get(rules, info, true);", tp);
 			StringAssert.Contains("if (TpModelsWarmed.TryGetValue(rules, out _))", tp, "once per ruleset, shared by every bot");
+			StringAssert.Contains("if (!Player.IsBot)\n\t\t\t\treturn;", tp, "Fable N2: only a bot player's world pays the warm-up (no shell map, editor or human seat)");
+
+			var table = Source("mods/CA/Traits/BotModules/BotModuleLogic/BotWeaponModelTable.cs");
+			StringAssert.Contains("try\n\t\t\t{\n\t\t\t\tTarget.WarmUp();\n\t\t\t}\n\t\t\tcatch (Exception e)", table, "Fable N1: a throwing corpus scan never stops the load");
 
 			var target = Source("mods/CA/Traits/BotModules/BotModuleLogic/BotTargetModel.cs");
 			StringAssert.Contains("_ = scanLazy.Value;", target);

@@ -164,7 +164,17 @@ namespace OpenRA.Mods.CA.Traits
 			if (rs == null)
 				return 0;
 
-			Target.WarmUp();
+			// Fable N1 (82B4BE4B): a corpus scan that throws must not stop the load. The scan then runs (and throws) lazily on the
+			// first Compute, which already degrades that weapon to "unmodelled", as before the warm-up.
+			try
+			{
+				Target.WarmUp();
+			}
+			catch (Exception e)
+			{
+				Log.Write("debug", $"BotWeaponModelTable: corpus warm-up failed: {e.Message}");
+			}
+
 			var built = 0;
 			foreach (var name in weaponNames)
 			{

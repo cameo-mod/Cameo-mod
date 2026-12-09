@@ -208,6 +208,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		void TargetPrioWarmModels()
 		{
+			// Fable N2 (82B4BE4B): Created runs for every player of every world (shell map, editor, human seats); only a bot plans.
+			if (!Player.IsBot)
+				return;
+
 			if (!Info.TargetPrioCombatFirst && !Info.TargetPrioAllocator && !Info.TargetPrioEdpsKernel)
 				return;
 
