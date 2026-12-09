@@ -8,8 +8,10 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 
@@ -302,6 +304,136 @@ namespace OpenRA.Mods.Cameo.Test
 			log.ClaimRefused("proc", BotDecisionLogSchema.StatePeriodTicks + 10);
 			Assert.That(sink.Lines.Count, Is.EqualTo(2));
 			Assert.That(sink.Lines[1], Does.Contain("\"refusals\":11"));
+		}
+
+		// ---- CRAWL-FIX-C6 slice 0: crawl_link_wait (log only; design CRAWL_FIX_C6_DESIGN_01 sha 8d2c5ba1, Fable PASS 4cdd89ef) ----
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		[Test]
+		public void LinkWaitOutcomeFirstMatchOrderIsPinned()
+		{
+			// the link itself wins over everything
+			Assert.That(CrawlDecisionLog.LinkWaitOutcome("ra1_powerplant", true, "ra1_powerplant", "fix", "pbox"), Is.EqualTo("started"));
+			// the type already in production explains why the want was not offered, before who took the lane
+			Assert.That(CrawlDecisionLog.LinkWaitOutcome("ra1_powerplant", true, "fix", "fix", "pbox"), Is.EqualTo("in_production"));
+			Assert.That(CrawlDecisionLog.LinkWaitOutcome("ra1_powerplant", true, null, null, null), Is.EqualTo("in_production"));
+			// who took the lane
+			Assert.That(CrawlDecisionLog.LinkWaitOutcome("ra1_powerplant", false, "fix", "fix", "pbox"), Is.EqualTo("lane_taken_by_mcv_prerequisite"));
+			Assert.That(CrawlDecisionLog.LinkWaitOutcome("ra1_powerplant", false, "pbox", "fix", "pbox"), Is.EqualTo("lane_taken_by_front_defence"));
+			Assert.That(CrawlDecisionLog.LinkWaitOutcome("ra1_powerplant", false, "dome", "fix", "pbox"), Is.EqualTo("lane_taken_by_other"));
+			Assert.That(CrawlDecisionLog.LinkWaitOutcome("ra1_powerplant", false, "dome", null, null), Is.EqualTo("lane_taken_by_other"));
+			// nothing started
+			Assert.That(CrawlDecisionLog.LinkWaitOutcome("ra1_powerplant", false, null, "fix", "pbox"), Is.EqualTo("nothing_started"));
+		}
+
+		[Test]
+		public void LinkWaitCadenceIsChangeOrSixHundredTicks()
+		{
+			Assert.That(CrawlDecisionLog.LinkWaitRepeatTicks, Is.EqualTo(600));
+			Assert.That(CrawlDecisionLog.LinkWaitDue(null, null, int.MinValue / 2, "nothing_started", null, 10), Is.True, "the first row");
+			Assert.That(CrawlDecisionLog.LinkWaitDue("lane_taken_by_other", "dome", 100, "lane_taken_by_other", "dome", 699), Is.False, "same pair inside 600 ticks");
+			Assert.That(CrawlDecisionLog.LinkWaitDue("lane_taken_by_other", "dome", 100, "lane_taken_by_other", "dome", 700), Is.True, "same pair again after 600");
+			Assert.That(CrawlDecisionLog.LinkWaitDue("lane_taken_by_other", "dome", 100, "lane_taken_by_other", "fix", 101), Is.True, "another chosen item");
+			Assert.That(CrawlDecisionLog.LinkWaitDue("lane_taken_by_other", "dome", 100, "in_production", "dome", 101), Is.True, "another outcome");
+		}
+
+		[Test]
+		public void LinkWaitLineNamesTheOutcomeTheWaitAgeAndWhoTookTheLane()
+		{
+			var line = CrawlDecisionLog.LinkWaitLine(3, 5986, "ra1_powerplant", "lane_taken_by_mcv_prerequisite", 582, "ra1_allies_servicedepot", "S2ExpansionRefinery", 13000, 300, 898).Build();
+
+			Assert.That(line, Does.StartWith("{\"v\":1,\"kind\":\"decision\",\"t\":5986,\"module\":\"crawl\",\"seat\":3,"));
+			Assert.That(line, Does.Contain("\"decision\":\"crawl_link_wait\",\"reason\":\"lane_taken_by_mcv_prerequisite\",\"item\":\"ra1_powerplant\""));
+			Assert.That(line, Does.Contain("\"age\":582"));
+			Assert.That(line, Does.Contain("\"chosen\":\"ra1_allies_servicedepot\",\"chosen_stage\":\"S2ExpansionRefinery\""));
+			Assert.That(line, Does.Contain("\"bank\":13000,\"link_cost\":300,\"since_last_pick\":898"));
+		}
+
+		[Test]
+		public void LinkWaitWritesNothingWhileTheSinkIsOff()
+		{
+			var log = new CrawlDecisionLog(null, new CameoLogHub(), () => 0);
+
+			Assert.DoesNotThrow(() => log.LinkWait("ra1_powerplant", "lane_taken_by_other", "dome", "S3Opening", 100, 300, 50));
+		}
+
+		[Test]
+		public void LinkWaitRowsFollowTheLaneAndTheStartedRowClosesTheWait()
+		{
+			var sink = new RecordingSink();
+			var hub = new CameoLogHub();
+			hub.InstallDecisions(sink);
+			var log = new CrawlDecisionLog(null, hub, () => 3);
+
+			log.LinkWait("pp", "lane_taken_by_other", "dome", "S5CoreOnce", 13000, 300, 100);
+			Assert.That(sink.Lines.Count, Is.EqualTo(1));
+			Assert.That(sink.Lines[0], Does.Contain("\"age\":0"));
+
+			log.LinkWait("pp", "lane_taken_by_other", "dome", "S5CoreOnce", 13000, 300, 200);
+			Assert.That(sink.Lines.Count, Is.EqualTo(1), "the same pair inside 600 ticks is not written again");
+
+			log.LinkWait("pp", "lane_taken_by_mcv_prerequisite", "fix", "S2ExpansionRefinery", 13000, 300, 300);
+			Assert.That(sink.Lines.Count, Is.EqualTo(2));
+			Assert.That(sink.Lines[1], Does.Contain("\"age\":200"));
+
+			log.LinkWait("pp", "lane_taken_by_mcv_prerequisite", "fix", "S2ExpansionRefinery", 13000, 300, 900);
+			Assert.That(sink.Lines.Count, Is.EqualTo(3), "the same pair again after 600 ticks");
+			Assert.That(sink.Lines[2], Does.Contain("\"age\":800"));
+
+			log.LinkWait("pp", "started", "pp", "S2ExpansionRefinery", 13000, 300, 950);
+			Assert.That(sink.Lines.Count, Is.EqualTo(4));
+			Assert.That(sink.Lines[3], Does.Contain("\"reason\":\"started\"").And.Contain("\"age\":850"));
+
+			// the next wait is a new one: age restarts at the first sweep that sees the link published again
+			log.LinkWait("pp", "nothing_started", null, null, 13000, 300, 1000);
+			Assert.That(sink.Lines.Count, Is.EqualTo(5));
+			Assert.That(sink.Lines[4], Does.Contain("\"age\":0"));
+		}
+
+		[Test]
+		public void LinkWaitThatStartsAtFirstSightWritesNoRowAndAPickRestartsTheAge()
+		{
+			var sink = new RecordingSink();
+			var hub = new CameoLogHub();
+			hub.InstallDecisions(sink);
+			var log = new CrawlDecisionLog(null, hub, () => 0);
+
+			log.LinkWait("pp", "started", "pp", "S2ExpansionRefinery", 0, 300, 10);
+			Assert.That(sink.Lines, Is.Empty, "started at first sight: no wait to close");
+
+			log.LinkWait("pp", "lane_taken_by_other", "dome", "S5CoreOnce", 0, 300, 100);
+			log.Picked("pp", new CPos(1, 1), new CPos(2, 2), null, 120);
+			log.LinkWait("pp", "nothing_started", null, null, 0, 300, 130);
+
+			Assert.That(sink.Lines[^1], Does.Contain("\"decision\":\"crawl_link_wait\"").And.Contain("\"age\":0"), "a pick ended the wait");
+		}
+
+		[Test]
+		public void LinkWaitObserverIsLogOnlyAndSitsAfterEveryPlannerChoice()
+		{
+			var src = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(src, @"CrawlLinkWaitObserved\(").Count, Is.EqualTo(4), "the definition and the three call sites");
+
+			// the three calls: nothing-picked without QUEUE-BUSY, rescue empty, and the picked item before the start
+			Assert.That(src, Does.Contain("if (!QueueBusyOn)\n\t\t\t\t{\n\t\t\t\t\tCrawlLinkWaitObserved(queue, buildable, law, null, null, snapshot.Bank);\n\t\t\t\t\treturn false;"));
+			Assert.That(src, Does.Contain("QueueBusyLogEmpty(queue, buildable, snapshot);\n\t\t\t\t\tCrawlLinkWaitObserved(queue, buildable, law, null, null, snapshot.Bank);\n\t\t\t\t\treturn false;"));
+			Assert.That(src, Does.Contain("CrawlLinkWaitObserved(queue, buildable, law, pickName, pickStage, snapshot.Bank);\n\t\t\tvar item = world.Map.Rules.Actors[pickName];"));
+			Assert.That(src.IndexOf("BaseBuildPlanCA.Plan(", StringComparison.Ordinal), Is.LessThan(src.IndexOf("CrawlLinkWaitObserved(queue, buildable, law, pickName", StringComparison.Ordinal)), "after the planner chose");
+			Assert.That(src.IndexOf("CrawlLinkWaitObserved(queue, buildable, law, pickName", StringComparison.Ordinal), Is.LessThan(src.IndexOf("AdmitPlanned(bot, queue, item);", StringComparison.Ordinal)), "before the start's side effects");
+
+			// the observer: the log's Active flag is its first test, and it neither draws randoms nor issues or queues orders
+			var start = src.IndexOf("void CrawlLinkWaitObserved(", StringComparison.Ordinal);
+			var end = src.IndexOf("// Step 0. Bank and in-flight counts", StringComparison.Ordinal);
+			var body = src.Substring(start, end - start);
+			Assert.That(body, Does.Contain("if (law == null || !baseBuilder.CrawlLog.Active)\n\t\t\t\treturn;\n\n\t\t\tvar link = law.WantedLinkBuilding;"));
+			Assert.That(body, Does.Not.Contain("BotRng").And.Not.Contain("QueueOrder").And.Not.Contain("Order.").And.Not.Contain("TryClaim").And.Not.Contain("Feasible"));
+
+			var log = Source("mods/CA/Traits/BotModules/BotModuleLogic/CrawlDecisionLog.cs");
+			var logStart = log.IndexOf("public void LinkWait(", StringComparison.Ordinal);
+			var logBody = log.Substring(logStart, log.IndexOf("/// <summary>A READY crawl link is held", logStart, StringComparison.Ordinal) - logStart);
+			Assert.That(logBody, Does.Contain("if (!Active)\n\t\t\t\treturn;"));
+			Assert.That(logBody, Does.Not.Contain("BotRng").And.Not.Contain("Order."));
 		}
 
 #if CAMEO_DEV_LOGGING // the hub queues pre-install registrations in DEV builds only (release retains nothing)

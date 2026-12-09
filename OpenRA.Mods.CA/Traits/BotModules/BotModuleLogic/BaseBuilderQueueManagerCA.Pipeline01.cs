@@ -71,18 +71,23 @@ namespace OpenRA.Mods.CA.Traits
 				// QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): the queue is empty here (TickQueue only plans for an empty queue). The rescue pick runs on this
 				// same sweep through the planner's own feasibility; nothing feasible = the empty sweep is classified for the decision log.
 				if (!QueueBusyOn)
+				{
+					CrawlLinkWaitObserved(queue, buildable, law, null, null, snapshot.Bank);
 					return false;
+				}
 
 				var rescue = QueueBusyRescue(queue, buildable, power, snapshot, law);
 				if (rescue == null)
 				{
 					QueueBusyLogEmpty(queue, buildable, snapshot);
+					CrawlLinkWaitObserved(queue, buildable, law, null, null, snapshot.Bank);
 					return false;
 				}
 
 				(pickName, pickStage, pickCandidate) = rescue.Value;
 			}
 
+			CrawlLinkWaitObserved(queue, buildable, law, pickName, pickStage, snapshot.Bank);
 			var item = world.Map.Rules.Actors[pickName];
 #if CAMEO_DEV_LOGGING
 			AIUtils.BotDebug("{0} decided to build {1}: pipeline {2} (candidate {3}, {4} tests)", queue.Actor.Owner, item.Name, pick.Stage, pick.Candidate, pick.Tests);
@@ -95,6 +100,38 @@ namespace OpenRA.Mods.CA.Traits
 				lastCycledProduction = pickCandidate;
 
 			return true;
+		}
+
+		// CRAWL-FIX-C6 slice 0 (crawl_link_wait, log only): at each empty-lane decision while the planner's crawl link is published and this lane can build it,
+		// the decision log learns who took the lane (or that nothing started) and why the link was not the pick. Called AFTER the planner (and the QUEUE-BUSY
+		// rescue) chose; it reads the pick and the in-flight counts and writes one row, so the candidate order, the random draws and the orders are untouched.
+		// The first test is the log's own Active flag: with the sink off (release, master) nothing below it runs and nothing is allocated.
+		void CrawlLinkWaitObserved(ProductionQueue queue, List<ActorInfo> buildable, IBotExpansionTargetProvider law, string chosen, BaseBuildStage? chosenStage, int bank)
+		{
+			if (law == null || !baseBuilder.CrawlLog.Active)
+				return;
+
+			var link = law.WantedLinkBuilding;
+			if (link == null)
+				return;
+
+			var buildableHere = false;
+			foreach (var a in buildable)
+			{
+				if (a.Name == link)
+				{
+					buildableHere = true;
+					break;
+				}
+			}
+
+			if (!buildableHere)
+				return;
+
+			var inProduction = baseBuilder.BuildingsBeingProduced?.ContainsKey(link) ?? false;
+			var outcome = CrawlDecisionLog.LinkWaitOutcome(link, inProduction, chosen, law.WantedMcvPrerequisite, law.WantedFrontDefence);
+			var cost = world.Map.Rules.Actors.TryGetValue(link, out var linkInfo) ? baseBuilder.ProductionCost(queue, linkInfo) : -1;
+			baseBuilder.CrawlLog.LinkWait(link, outcome, chosen, chosenStage?.ToString(), bank, cost, world.WorldTick);
 		}
 
 		// Step 0. Bank and in-flight counts are per producer (an earlier start of this sweep is already in them); the owned counts once per sweep.

@@ -20,7 +20,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// decision sink, and only while that sink is enabled (release and master keep the null sink, so nothing is built).
 	/// Nothing here may change an order, a random draw or the sync hash. Records (all carry the seat):
 	/// switch (crawl rows), state (every 300 ticks), decision (crawl_pick, crawl_search_yield, crawl_no_forward_cell,
-	/// crawl_hold, crawl_link_claim_refused), order (crawl_place), outcome (accepted or refused by the engine).
+	/// crawl_hold, crawl_link_claim_refused, crawl_link_wait), order (crawl_place), outcome (accepted or refused by the engine).
 	/// A pick, its order and its outcome share the link id; a link wasted at a base cell has link -1.
 	/// </summary>
 	public sealed class CrawlDecisionLog : IBotDecisionSource
@@ -47,6 +47,14 @@ namespace OpenRA.Mods.CA.Traits
 		int lastPickLink = -1;
 		CPos lastPickCell;
 		int lastClaimLogTick = -BotDecisionLogSchema.StatePeriodTicks;
+
+		// CRAWL-FIX-C6 slice 0 (crawl_link_wait): the age origin is the first sweep that saw the link published (reset when a link is picked or the wanted item changes),
+		// and the last written (outcome, chosen) pair with its tick, for the cadence. Log data only: nothing reads these to decide anything.
+		int linkWaitSince = -1;
+		string linkWaitItem;
+		string linkWaitLastOutcome;
+		string linkWaitLastChosen;
+		int linkWaitLastTick = int.MinValue / 2;
 
 		// The item each queue is currently held on (queue actor id -> item): a hold is written once per queue and item, so two queues
 		// that both hold a link do not write on every sweep. Cleared when the queue's hold is released by the watchdog or the link is placed.
@@ -204,6 +212,54 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("refusals", refusals);
 		}
 
+		/// <summary>The same (outcome, chosen) pair is written again after this many ticks (the crawl_refused cadence).</summary>
+		public const int LinkWaitRepeatTicks = 600;
+
+		/// <summary>
+		/// CRAWL-FIX-C6 slice 0: why the published crawl link was not the building lane's pick at this sweep. First match wins: the link itself was picked
+		/// (started); the type is already in production (the planner skips a want while its type is in production); the MCV prerequisite took the lane;
+		/// the front defence took it; some other item took it (the row names the stage); nothing was started at all. Pure, for the tests.
+		/// </summary>
+		public static string LinkWaitOutcome(string wanted, bool inProduction, string chosen, string mcvPrerequisite, string frontDefence)
+		{
+			if (chosen != null && chosen == wanted)
+				return "started";
+
+			if (inProduction)
+				return "in_production";
+
+			if (chosen == null)
+				return "nothing_started";
+
+			if (mcvPrerequisite != null && chosen == mcvPrerequisite)
+				return "lane_taken_by_mcv_prerequisite";
+
+			if (frontDefence != null && chosen == frontDefence)
+				return "lane_taken_by_front_defence";
+
+			return "lane_taken_by_other";
+		}
+
+		/// <summary>A (outcome, chosen) pair is written on change, and again after <see cref="LinkWaitRepeatTicks"/> unchanged. Pure, for the tests.</summary>
+		public static bool LinkWaitDue(string lastOutcome, string lastChosen, int lastTick, string outcome, string chosen, int tick) =>
+			outcome != lastOutcome || chosen != lastChosen || tick - lastTick >= LinkWaitRepeatTicks;
+
+		public static BotDecisionLine LinkWaitLine(int seat, int tick, string item, string outcome, int age, string chosen, string chosenStage,
+			int bank, int linkCost, int sinceLastPick)
+		{
+			return BotDecisionLine.Begin("decision", tick, Module)
+				.Int("seat", seat)
+				.Str("decision", "crawl_link_wait")
+				.Str("reason", outcome)
+				.Str("item", item)
+				.Int("age", age)
+				.Str("chosen", chosen)
+				.Str("chosen_stage", chosenStage)
+				.Int("bank", bank)
+				.Int("link_cost", linkCost)
+				.Int("since_last_pick", sinceLastPick);
+		}
+
 		public static BotDecisionLine OrderLine(int seat, int tick, string item, CPos cell, int link)
 		{
 			return BotDecisionLine.Begin("order", tick, Module)
@@ -239,6 +295,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			picks++;
 			var link = picks;
+			linkWaitSince = -1; // a link started: the next wait is a new one
 			hub.Decisions.Commit(PickLine(Seat, tick, item, cell, aim, link, SinceLastPick(lastPickTick, tick), stats));
 			lastPickTick = tick;
 			lastPickLink = link;
@@ -263,6 +320,42 @@ namespace OpenRA.Mods.CA.Traits
 
 			noForward++;
 			hub.Decisions.Commit(NoForwardLine(Seat, tick, item, aim, frontier, best, stats));
+		}
+
+		/// <summary>
+		/// CRAWL-FIX-C6 slice 0: one empty-lane decision while the planner's crawl link is published and this lane can build it. Observation only: the planner
+		/// already chose; nothing here changes an order, draws a random number or reads anything the decision did not. Written on change of (outcome, chosen)
+		/// and every 600 ticks of the same pair; a wait that ends with the link started is closed by one "started" row (none when it started at first sight).
+		/// </summary>
+		public void LinkWait(string wanted, string outcome, string chosen, string chosenStage, int bank, int linkCost, int tick)
+		{
+			if (!Active)
+				return;
+
+			if (linkWaitSince < 0 || linkWaitItem != wanted)
+			{
+				linkWaitSince = tick;
+				linkWaitItem = wanted;
+			}
+
+			var age = tick - linkWaitSince;
+			var started = outcome == "started";
+			if (started && age == 0)
+			{
+				linkWaitSince = -1;
+				return;
+			}
+
+			if (LinkWaitDue(linkWaitLastOutcome, linkWaitLastChosen, linkWaitLastTick, outcome, chosen, tick))
+			{
+				linkWaitLastOutcome = outcome;
+				linkWaitLastChosen = chosen;
+				linkWaitLastTick = tick;
+				hub.Decisions.Commit(LinkWaitLine(Seat, tick, wanted, outcome, age, chosen, chosenStage, bank, linkCost, SinceLastPick(lastPickTick, tick)));
+			}
+
+			if (started)
+				linkWaitSince = -1;
 		}
 
 		/// <summary>A READY crawl link is held for lack of an aim. Written once per held item and queue (any number of queues), not on every sweep.</summary>
