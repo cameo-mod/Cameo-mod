@@ -76,6 +76,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(t.Count, Is.EqualTo(0));
 			Assert.That((expired, gone), Is.EqualTo((1, 0)));
 			Assert.That(ends.Count, Is.EqualTo(2), "the released lease is not ended a second time by the sweep");
+
+			// Code Monkey review 83c56eca, finding 6: one end event per key, each with its own reason (the sweep's Expired, then the handler's Released).
+			Assert.That(ends[0].Reason, Is.EqualTo(BotLeaseEndReason.Expired));
+			Assert.That(ends[1].Reason, Is.EqualTo(BotLeaseEndReason.Released));
+			Assert.That(ends[1].Key, Is.Not.EqualTo(ends[0].Key));
+			Assert.That(ends.FindAll(e => e.Key == ends[1].Key).Count, Is.EqualTo(1), "the key the handler released has exactly one end event");
 		}
 
 		[Test]
@@ -88,6 +94,22 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(t.Prune(100, k => k == 4), Is.EqualTo((2, 1)));
 			Assert.That(t.Count, Is.EqualTo(1));
 			Assert.That(t.LeaseOf(3, 100)?.Owner, Is.EqualTo("c"));
+		}
+
+		[Test]
+		public void PreemptAllCountsDistinctKeysAgainstTheTokensLeft()
+		{
+			// Code Monkey review 83c56eca, finding 4: three entries, two distinct keys, two tokens left = admitted. One token left = refused, nothing changed.
+			var t = new BotLeaseTable<int>(false, long.MaxValue - 2);
+			Assert.That(t.TryPreemptAll(new[] { 1, 1, 2 }, "gate", BotLeasePurpose.Squad, 10, 100, out _, out _), Is.True);
+			Assert.That(t.TokensRemaining, Is.EqualTo(0));
+			Assert.That(t.LeaseOf(1, 10)?.Owner, Is.EqualTo("gate"));
+			Assert.That(t.LeaseOf(2, 10)?.Owner, Is.EqualTo("gate"));
+
+			var shortTable = new BotLeaseTable<int>(false, long.MaxValue - 1);
+			Assert.That(shortTable.TryPreemptAll(new[] { 1, 1, 2 }, "gate", BotLeasePurpose.Squad, 10, 100, out _, out _), Is.False);
+			Assert.That(shortTable.Count, Is.EqualTo(0));
+			Assert.That(shortTable.TokensRemaining, Is.EqualTo(1));
 		}
 
 		[Test]

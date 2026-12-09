@@ -245,7 +245,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			previous = new string[keys.Count];
 			var list = new List<BotLeaseEnd<TKey>>();
 			ends = list;
-			if (TokensRemaining < keys.Count)
+			// Code Monkey review 83c56eca, finding 4: a repeated key spends one token, so the gate counts DISTINCT keys (the set is built only when the plain count is short).
+			if (TokensRemaining < keys.Count && TokensRemaining < new HashSet<TKey>(keys).Count)
 				return false;
 
 			var before = lastToken; // S13 L2: a stored token above this was issued by THIS call
