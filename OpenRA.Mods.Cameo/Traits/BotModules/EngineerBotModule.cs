@@ -143,8 +143,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				"farther one (the far oil derrick) was never tried. Here each capturer may try up to CaptureTargetTries candidates per evaluation; route",
 				"searches stay inside the per-tick SafeRoute cap. Off = the old pass. Row eng_prio_all_candidates.")]
 			public readonly bool PriorityPassAllCandidates = false;
-			[Desc("TECH-CONTEST-01 S4b-1 (DESIGN_03, GivesTech basis): the engineer leg of the tech contest. A tech site is a pre-placed,",
-				"capturable building that no player can build and that carries the GivesTech marker (the engine's tech-granting buildings).",
+			[Desc("TECH-CONTEST-01 S4b-1 (DESIGN_03, USER ruling 12-09 via the Leader: placed-capturable basis): the engineer leg of the tech contest. A tech site is any building placed on the map that a player can capture,",
+				"not decor and not buildable by anyone, such as oil derricks, communications center, forward command center and hospital.",
 				"A neutral site gets an engineer capture; an enemy-held site gets one when a route exists (its attack leg is S4b-2).",
 				"Off = the capture pipeline is unchanged.")]
 			public readonly bool TechContestRecapture = false;
@@ -1203,7 +1203,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return;
 			}
 
-			// TECH-CONTEST-01 S4b-1 (DESIGN_03, Leader ruling 12-09: GivesTech basis): the engineer leg of the tech contest.
+			// TECH-CONTEST-01 S4b-1 (DESIGN_03, USER ruling 12-09 via the Leader: placed-capturable basis): the engineer leg of the tech contest.
 			int TechContestEngineers(IBot bot, IBotUnitLeases leases, List<TraitPair<CaptureManager>> engineers, int first)
 			{
 				var techSites = new List<(Actor Site, TechContestRules.TechSiteState State)>();

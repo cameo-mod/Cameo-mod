@@ -299,7 +299,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// A building earns the `tech` target tag when it provides a prerequisite whose
 		// name carries the tech marker — faction-agnostic across every ContentPack.
 		// An unset Prerequisite defaults to the actor's own name, like the trait does.
-		private static bool GivesTechPrerequisite(ActorInfo a)
+		static bool GivesTechPrerequisite(ActorInfo a)
 		{
 			return a.TraitInfos<ProvidesPrerequisiteInfo>().Any(p =>
 				(p.Prerequisite ?? a.Name).IndexOf("tech", StringComparison.OrdinalIgnoreCase) >= 0);

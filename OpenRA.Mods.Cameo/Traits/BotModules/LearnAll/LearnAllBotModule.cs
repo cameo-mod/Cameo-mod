@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The wave-mix role value (ARMY-MIX-01): how much a missing role is worth in the current match-up. Read through IBotMixLearning.TryRoleValues.</summary>
 		public static string WaveRole(string role) => "wave_role." + role;
 
-		/// <summary>TECH-CONTEST-01 S4c: the escort speed floor (registry row tech_contest.escort_speed_floor, rank 77). Owner TechContestRules; the value is the same name, so there is one owner.</summary>
+		/// <summary>TECH-CONTEST-01 S4c: the escort speed floor (registry row tech_contest.escort_speed_floor, rank 100). Owner TechContestRules; the value is the same name, so there is one owner.</summary>
 		public const string TechEscortSpeedFloor = TechContestRules.EscortSpeedFloorKnob;
 	}
 
