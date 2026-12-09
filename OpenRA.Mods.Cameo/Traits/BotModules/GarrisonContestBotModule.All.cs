@@ -62,6 +62,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateAll; // GARRISON-ALL row gc_all_01 (DEV provider only; release = on)
 		readonly int[] coverX = new int[CoverCap];
 		readonly int[] coverY = new int[CoverCap];
+		// The covers within 2 x radius of one candidate (the only ones that can reach any of its lattice points): a scratch list, reused, so the lattice never scans every cover.
+		readonly int[] nearX = new int[CoverCap];
+		readonly int[] nearY = new int[CoverCap];
+		int scanAllCandidates;
+		int scanAllCovers;
 		readonly List<CPos> techCells = new();
 		HashSet<string> techTypes;
 
@@ -184,13 +189,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var c in list)
 			{
 				c.PmFlank = GarrisonAllRules.FlankPermille(c.FlankScore, c.MaxWeight);
+			scanAllCandidates = list.Count;
+			scanAllCovers = covers;
 				c.PmMiddle = hasMiddle ? GarrisonAllRules.Triangular(GarrisonFlankRules.ISqrt((c.Cell - mid).LengthSquared), midHalf) : 0;
 				var nearestTech = int.MaxValue;
 				foreach (var t in techCells)
 					nearestTech = Math.Min(nearestTech, GarrisonFlankRules.ISqrt((c.Cell - t).LengthSquared));
 
 				c.PmTech = nearestTech == int.MaxValue ? 0 : GarrisonAllRules.Triangular(nearestTech, techReach);
-				c.PmCover = GarrisonAllRules.CoverageGain(c.Cell.X, c.Cell.Y, radius, coverX, coverY, covers);
+				// F2: only the covers within 2 x radius on both axes can reach a lattice point (every point is within radius of the cell), so the result is the same as over all covers.
+				var near = 0;
+				for (var k = 0; k < covers; k++)
+				{
+					if (Math.Abs(coverX[k] - c.Cell.X) > 2 * radius || Math.Abs(coverY[k] - c.Cell.Y) > 2 * radius)
+						continue;
+
+					nearX[near] = coverX[k];
+					nearY[near] = coverY[k];
+					near++;
+				}
+
+				c.PmCover = GarrisonAllRules.CoverageGain(c.Cell.X, c.Cell.Y, radius, nearX, nearY, near);
 				c.AllValue = GarrisonAllRules.Value(wFlank, c.PmFlank, wMiddle, c.PmMiddle, wTech, c.PmTech, wCover, c.PmCover);
 			}
 

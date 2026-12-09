@@ -187,6 +187,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("pool", scanPool)
 				.Int("claims", claimWalkers.Count)
 				.Int("nearest_cells", nearestCells);
+			if (AllOn)
+				line = line.Int("all_candidates", scanAllCandidates).Int("all_covers", scanAllCovers);
+
 			if (building != 0)
 				line = line.Long("building", building).Str("target", name ?? "?").Long("flank_score", score);
 			if (picked != null && AllOn)
