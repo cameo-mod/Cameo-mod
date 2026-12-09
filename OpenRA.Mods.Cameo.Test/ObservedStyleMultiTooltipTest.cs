@@ -13,6 +13,7 @@ using System.Reflection;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
