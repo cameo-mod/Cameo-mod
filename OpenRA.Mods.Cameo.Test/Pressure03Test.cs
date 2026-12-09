@@ -112,7 +112,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var pick = RepoFile(Bots + "SquadManagerBotModuleCA.TargetPick.cs");
 			Assert.That(pick, Does.Contain("var raidGuard = purpose == TargetPurpose.Harass && PressureEarly03On;"));
-			Assert.That(pick, Does.Contain("PickTier(t) && !(raidGuard && RejectOwnBaseRaidTarget(squad, t))"));
+			Assert.That(pick, Does.Contain("} && !(raidGuard && RejectOwnBaseRaidTarget(squad, t)));"));
 
 			var src = RepoFile(Bots + "SquadManagerBotModuleCA.Pressure03.cs");
 			Assert.That(src, Does.Contain("TargetObserved(target.Actor)"), "an enemy actor exempts the target only while it is observed (fog-honest)");
