@@ -74,6 +74,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Silencer.Matches(seam).Count, Is.EqualTo(1));
 			Assert.That(Regex.Matches(seam, @"#pragma warning restore CS0618").Count, Is.EqualTo(1));
 
+			// Sonnet review a3721b96 C2: the seam's switch-off covers the whole class, so the legacy calls inside it are counted: three row-off releases
+			// (End, EndExact, EndHeld) and the one row-off transfer (TakeFromCapture). A fifth call fails here.
+			Assert.That(Regex.Matches(seam, @"leases\.Release\(actor, owner\);").Count, Is.EqualTo(3));
+			Assert.That(Regex.Matches(seam, @"\.Release\(\s*[^,()]+,\s*[^,()]+\)").Count, Is.EqualTo(3), "no other two-argument release, on one line or many");
+			Assert.That(Regex.Matches(seam, @"\.Transfer\(").Count, Is.EqualTo(1));
+			Assert.That(seam, Does.Contain("return leases.Transfer(actor, newOwner, purpose, durationTicks);"));
+
+			// C3: OpenRA.Mods.Cameo.Dev, .Unified and .Contracts are not scanned here; for them the compiler warning alone is the pin (the gate build runs with -warnaserror).
 			var api = Read(Path.Combine(Root, "CA", "Traits", "BotModules", "IBotUnitLeases.cs"));
 			Assert.That(Silencer.Matches(api).Count, Is.EqualTo(2));
 			Assert.That(Regex.Matches(api, @"#pragma warning restore CS0618").Count, Is.EqualTo(2), "each switch-off is closed again, so the rest of the file is checked");
