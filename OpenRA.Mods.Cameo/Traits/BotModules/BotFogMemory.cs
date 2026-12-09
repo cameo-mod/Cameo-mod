@@ -263,6 +263,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public uint ActorID;
 		public CPos Location;
 		public int LastSeenTick;
+
+		// OBSERVATION-GAP P0 (DELTA_01 C5, DELTA_03 N2): the tick this id entered the table. Observe builds a new record on every sighting, so the
+		// first-seen tick is carried over from the record it replaces (CarriedFirstSeenTick); a forgotten record starts fresh when seen again.
+		public int FirstSeenTick;
 		public int Value;
 		public bool Building;
 		public bool BaseBuilding;
@@ -364,6 +368,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						record.StyleAppearance = StyleAppearance(apparent, actor.ActorID, actor.Location, tick);
 					}
 				}
+				record.FirstSeenTick = CarriedFirstSeenTick(table, actor.ActorID, tick);
 				table[actor.ActorID] = record;
 				if (record.Harvester)
 					visibleHarvesters++;
@@ -389,6 +394,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					record.Cloaked = fa.Info.HasTraitInfo<CloakInfo>();
 					if (recordStyle && !fa.Hidden && !fa.Shrouded && styleObserver.ApparentInfo(fa, enemy) is ActorInfo apparent)
 						record.StyleAppearance = StyleAppearance(apparent, fa.ID, record.Location, tick);
+					record.FirstSeenTick = CarriedFirstSeenTick(table, fa.ID, tick);
 					table[fa.ID] = record;
 				}
 			}
@@ -420,6 +426,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// backing actor) and Shrouded (no footprint cell explored yet) are skipped while the switch is on; off = the old walk.</summary>
 		public static bool FrozenUnrememberable(bool hidden, bool shrouded, bool skipHiddenShrouded) =>
 			skipHiddenShrouded && (hidden || shrouded);
+
+		/// <summary>OBSERVATION-GAP P0 (DELTA_01 C5; DELTA_03 N2 down signal): the first-seen tick of a record about to replace table[id]. A record already
+		/// in the table keeps its first-seen tick (a later sighting is an update, not a first sight); an id not in the table (new, or forgotten and seen
+		/// again) starts at <paramref name="tick"/>. Pure lookup, one int per record.</summary>
+		internal static int CarriedFirstSeenTick(Dictionary<uint, ObservedActor> table, uint id, int tick) =>
+			table.TryGetValue(id, out var old) ? old.FirstSeenTick : tick;
+
 		FogStyleActor StyleAppearance(ActorInfo apparent, uint id, CPos cell, int tick)
 		{
 			if (!styleTypes.TryGetValue(apparent, out var template))
