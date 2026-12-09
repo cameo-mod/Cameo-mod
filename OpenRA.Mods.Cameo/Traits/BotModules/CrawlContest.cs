@@ -39,6 +39,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public const string Yield = "yield";
 		public const string Contest = "contest";
 
+		/// <summary>No enemy is observed on the field: no strength comparison ran and no verdict was formed (the row must not read "yield, enemy 0"). Label only: the counted presence is the same as in yield.</summary>
+		public const string None = "none";
+
 		/// <summary>The observed sum on the field for the verdict: the values of the sightings within the claim radius, UNSCALED (no learned weight).</summary>
 		public static int ObservedAt(CPos center, int radiusCells, IReadOnlyList<CrawlPresenceSighting> sightings) =>
 			CrawlPresence.ThreatAt(center, radiusCells, sightings, ObservedWeightPct);

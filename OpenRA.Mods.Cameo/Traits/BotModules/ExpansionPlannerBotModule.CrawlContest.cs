@@ -78,7 +78,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var observed = CrawlContest.ObservedAt(center, Info.ClaimRadiusCells, crawlPresenceSightings);
 			if (observed <= 0)
+			{
+				mode = CrawlContest.None; // no observation on the field: no verdict was formed (CRAWL-FIX-C6 C5, a label only)
 				return presence;
+			}
 
 			var enemy = CrawlContest.EnemyStrength(providerThreat, observed);
 			crawlContestEnemy = enemy;

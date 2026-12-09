@@ -105,6 +105,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(CrawlContest.Mode(true), Is.EqualTo("contest"));
 			Assert.That(CrawlContest.Mode(false), Is.EqualTo("yield"));
+			Assert.That(CrawlContest.None, Is.EqualTo("none"), "no observation is a third label, never yield with enemy 0 (CRAWL-FIX-C6 C5)");
+			Assert.That(CrawlContest.CountedPresence(0, false), Is.EqualTo(0), "the none path counts the presence exactly as yield did");
 			Assert.That(CrawlContest.CountedPresence(2000, false), Is.EqualTo(2000), "yield: all of it is threat");
 			Assert.That(CrawlContest.CountedPresence(2000, true), Is.EqualTo(0), "contest: none of it is");
 		}
@@ -231,7 +233,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(contest, Does.Contain("bool CrawlContestOn => Info.CrawlContest && CrawlPresenceOn && !ablateCrawlContest.Off(player, AblationIds.CrawlContest);"));
 			var gate = Section(contest, "int CrawlContestGate(", "// The state the decision row logs");
 			Assert.That(gate, Does.Contain("mode = CrawlContest.Yield;\n\t\t\tcrawlContestEnemy = 0;\n\t\t\tif (!CrawlContestOn)\n\t\t\t\treturn presence;"), "row off: the F6b presence as it was");
-			Assert.That(gate, Does.Contain("var observed = CrawlContest.ObservedAt(center, Info.ClaimRadiusCells, crawlPresenceSightings);\n\t\t\tif (observed <= 0)\n\t\t\t\treturn presence;"), "nothing observed on the field: the F6b presence as it was");
+			Assert.That(gate, Does.Contain("var observed = CrawlContest.ObservedAt(center, Info.ClaimRadiusCells, crawlPresenceSightings);\n\t\t\tif (observed <= 0)\n\t\t\t{\n\t\t\t\tmode = CrawlContest.None; // no observation on the field: no verdict was formed (CRAWL-FIX-C6 C5, a label only)\n\t\t\t\treturn presence;\n\t\t\t}"), "nothing observed on the field: no verdict (label none), the F6b presence as it was");
 			Assert.That(gate, Does.Contain("var enemy = CrawlContest.EnemyStrength(providerThreat, observed);"), "the enemy strength is the strongest observed reading, never the sum");
 			Assert.That(gate, Does.Contain("var contest = CrawlContest.Outmatches(crawlContestOwnStrength, enemy, line);"));
 			Assert.That(gate, Does.Contain("return CrawlContest.CountedPresence(presence, contest);"));
