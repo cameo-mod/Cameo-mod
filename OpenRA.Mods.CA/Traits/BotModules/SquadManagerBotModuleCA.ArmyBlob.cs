@@ -238,17 +238,46 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>F1c: tl_blob_all needs the team leader.</summary>
 		internal bool TeamLeadBlobAllOn => TeamLeadOn && Info.TeamLeadBlobAll && !ablateTlBlobAll.Off(Player, AblationIds.TeamLeadBlobAll);
 
-		/// <summary>
-		/// F1c: an idle guerrilla/harass squad with no job of its own (not the breaker or a liveness squad, not hunting, not defending). A marching or fighting raider is
-		/// not quiet; a pressure-held squad never gets here (TeamLeadPrepare answers it first).
-		/// </summary>
-		bool TeamLeadQuietRaider(SquadCA s)
-		{
-			if (!s.IsValid || s.Type is not (SquadCAType.Guerrilla or SquadCAType.Harass) || s.IsHunting
-				|| ReferenceEquals(s, stalemateSquad) || s.M13Response || ReferenceEquals(s, m13IntentSquad) || ReferenceEquals(s, m13ResponseSquad))
-				return false;
+		TeamLeadRaiderTable teamLeadRaiderTable;
 
-			return AggTeamIsQuietState(s.FuzzyStateMachine?.CurrentState) && !AggTeamSquadDefends(s);
+		/// <summary>F1c: the learnable raid/blob split of this seat (prior = the yaml); the learner overrides it under TeamLeadRaiderTable keys.</summary>
+		internal TeamLeadRaiderTable TeamLeadRaiderParameters => teamLeadRaiderTable ??= new TeamLeadRaiderTable(Info.TeamLeadRaiderBlobPercent, Info.TeamLeadRaiderIdleTicks);
+
+		/// <summary>
+		/// F1c: a guerrilla squad with no job of its own (not the breaker or a liveness squad, not hunting, not defending) that has sat idle with NO TARGET for the
+		/// learned idle window: a new squad gets its first own pick first (Fable FIX F1), so a raid that can pick a target raids. Updates the squad's no-job clock on
+		/// every pass. Guerrilla only: a harass squad idles in its own state and is never taken. A pressure-held squad never gets here (TeamLeadPrepare answers it first).
+		/// </summary>
+		bool TeamLeadQuietRaider(SquadCA s, int now)
+		{
+			if (!s.IsValid || s.Type != SquadCAType.Guerrilla || s.IsHunting
+				|| ReferenceEquals(s, stalemateSquad) || s.M13Response || ReferenceEquals(s, m13IntentSquad) || ReferenceEquals(s, m13ResponseSquad))
+			{
+				s.TlNoJobSinceTick = -1;
+				return false;
+			}
+
+			var idleNoTarget = AggTeamIsQuietState(s.FuzzyStateMachine?.CurrentState) && !AggTeamSquadDefends(s) && !s.IsTargetValid;
+			s.TlNoJobSinceTick = TeamLeadRaider.NoJobSince(s.TlNoJobSinceTick, idleNoTarget, now);
+			return TeamLeadRaider.HasNoJob(s.TlNoJobSinceTick, now, TeamLeadRaiderParameters.IdleTicks);
+		}
+
+		/// <summary>F1c: the raid/blob split allows this raider into the gathering blob (the seat's guerrilla units already gathering plus this squad, within the learned share).</summary>
+		bool TeamLeadRaiderShareAllows(SquadCA s)
+		{
+			var total = 0;
+			var joined = 0;
+			foreach (var q in Squads)
+			{
+				if (!q.IsValid || q.Type != SquadCAType.Guerrilla)
+					continue;
+
+				total += q.Units.Count;
+				if (!ReferenceEquals(q, s) && q.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA)
+					joined += q.Units.Count;
+			}
+
+			return TeamLeadRaider.ShareAllows(joined, s.Units.Count, total, TeamLeadRaiderParameters.BlobPct);
 		}
 	}
 }

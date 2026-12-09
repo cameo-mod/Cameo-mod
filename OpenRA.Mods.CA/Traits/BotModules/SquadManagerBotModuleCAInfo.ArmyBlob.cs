@@ -39,8 +39,15 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly int TeamLeadPushStepCells = 3;
 
 		[Desc("ARMY-BLOB-01 F1c (release switch; the DEV row is tl_blob_all). On: before the team order pushes, a quiet home guard sends every joinable unit above the guard floor " +
-			"(needs sq_guard_floor; without the floor the ordinary share stays), and an idle guerrilla/harass squad joins the gathering order at any time. Marching raiders and " +
-			"pressure plays keep their job. Off = the guard lends its share and raiders join only after the late start.")]
+			"(needs sq_guard_floor; without the floor the ordinary share stays), and a guerrilla squad with no job (idle with no target for TeamLeadRaiderIdleTicks) joins the " +
+			"gathering order at any time, within TeamLeadRaiderBlobPercent of the seat's guerrilla units. New, marching and harass squads and pressure plays keep their job. " +
+			"Off = the guard lends its share and raiders join only after the late start.")]
 		public readonly bool TeamLeadBlobAll = false;
+
+		[Desc("ARMY-BLOB-01 F1c: a guerrilla squad idle with no target for this many ticks has no job and may join the gathering blob (learned prior; 0-3000).")]
+		public readonly int TeamLeadRaiderIdleTicks = 250;
+
+		[Desc("ARMY-BLOB-01 F1c: the share (percent) of the seat's guerrilla units that may gather with the blob; the rest keep raiding (learned prior; 0-100).")]
+		public readonly int TeamLeadRaiderBlobPercent = 50;
 	}
 }

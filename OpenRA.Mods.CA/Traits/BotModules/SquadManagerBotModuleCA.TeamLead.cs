@@ -1328,8 +1328,9 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 			}
 
-			// ARMY-BLOB-01 F1c (tl_blob_all): an IDLE raider squad joins the gathering team order at any time (before the late start too); a marching one keeps raiding until the recall above.
-			if (TeamLeadBlobAllOn && TeamLeadQuietRaider(s) && TeamLeadOpenOrder() is { Pushed: false } gathering)
+			// ARMY-BLOB-01 F1c (tl_blob_all): a guerrilla squad with no job (idle with no target for the learned window) joins the gathering team order at any time, within the
+			// learned raid/blob share; a new squad picks its own raid first, a marching one keeps raiding until the recall above.
+			if (TeamLeadBlobAllOn && TeamLeadQuietRaider(s, World.WorldTick) && TeamLeadOpenOrder() is { Pushed: false } gathering && TeamLeadRaiderShareAllows(s))
 			{
 				DiagnosticSquadEvent(s, "team_join", reason: "blob_all seq=" + gathering.Seq);
 				s.FuzzyStateMachine.ChangeState(s, new TeamLeadGatherStateCA(gathering), false);

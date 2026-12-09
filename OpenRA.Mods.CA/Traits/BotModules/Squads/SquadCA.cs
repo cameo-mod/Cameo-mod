@@ -193,6 +193,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>The tick this squad was registered (TEAM-GATHER-02: ally defence leaves a freshly formed squad to its first team pass).</summary>
 		public int FormedTick = -1;
 
+		/// <summary>ARMY-BLOB-01 F1c (tl_blob_all): the first squad pass this raider was idle with no target (-1 = it has a job). Set by the team leader's prepare pass.</summary>
+		public int TlNoJobSinceTick = -1;
+
 		/// <summary>The sequence of the team order this squad was pushed with (0 = none; TEAM-GATHER-02 c2: a pushed squad keeps going instead of standing down).</summary>
 		public int TeamPushSeq;
 

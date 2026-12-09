@@ -49,11 +49,51 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void AnIdleRaiderJoinsOnlyAGatheringOrderAndAMarchingOneKeepsRaiding()
+		public void ANewGuerrillaSquadThatPicksItsOwnTargetIsNotTaken()
+		{
+			// Fable FIX F1: the squad is born idle with no target; the clock starts, the window is not over, the squad updates and picks its raid; the clock is cleared.
+			var since = TeamLeadRaider.NoJobSince(-1, idleNoTarget: true, now: 100);
+			Assert.That(since, Is.EqualTo(100));
+			Assert.That(TeamLeadRaider.HasNoJob(since, 100, 250), Is.False, "not on its first pass");
+			since = TeamLeadRaider.NoJobSince(since, idleNoTarget: false, now: 140);
+			Assert.That(since, Is.EqualTo(-1), "its own pick found a raid: it has a job");
+			Assert.That(TeamLeadRaider.HasNoJob(since, 9000, 250), Is.False);
+		}
+
+		[Test]
+		public void ARaiderIdleWithNoTargetForTheWholeWindowHasNoJob()
+		{
+			var since = TeamLeadRaider.NoJobSince(-1, true, 100);
+			since = TeamLeadRaider.NoJobSince(since, true, 200);
+			Assert.That(since, Is.EqualTo(100), "the clock keeps its start");
+			Assert.That(TeamLeadRaider.HasNoJob(since, 349, 250), Is.False);
+			Assert.That(TeamLeadRaider.HasNoJob(since, 350, 250), Is.True);
+		}
+
+		[Test]
+		public void TheRaidBlobSplitKeepsTheLearnedShareRaiding()
+		{
+			Assert.That(TeamLeadRaider.ShareAllows(0, 4, 10, 50), Is.True);
+			Assert.That(TeamLeadRaider.ShareAllows(4, 2, 10, 50), Is.False, "6 of 10 is over half");
+			Assert.That(TeamLeadRaider.ShareAllows(3, 2, 10, 50), Is.True, "5 of 10 is half");
+			Assert.That(TeamLeadRaider.ShareAllows(0, 1, 10, 0), Is.False, "0 = no raider joins");
+			Assert.That(TeamLeadRaider.ShareAllows(6, 4, 10, 100), Is.True);
+			Assert.That(TeamLeadRaider.ShareAllows(0, 0, 10, 100), Is.False, "an empty squad never joins");
+
+			var table = new TeamLeadRaiderTable(50, 250);
+			Assert.That((table.BlobPct, table.IdleTicks), Is.EqualTo((50, 250)), "the prior is the yaml");
+			table.Override(TeamLeadRaiderTable.BlobPercentKey, 140);
+			table.Override(TeamLeadRaiderTable.IdleKey, 99999);
+			Assert.That((table.BlobPct, table.IdleTicks), Is.EqualTo((100, TeamLeadRaiderTable.MaxIdleTicks)), "the learner is clamped");
+		}
+
+		[Test]
+		public void ARaiderWithNoJobJoinsOnlyAGatheringOrderWithinTheShareAndAMarchingOneKeepsRaiding()
 		{
 			var lead = Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
 			var recall = lead.IndexOf("DiagnosticSquadEvent(s, \"team_join\", reason: \"raider_recall seq=\" + recalled.Seq);", StringComparison.Ordinal);
-			var join = lead.IndexOf("if (TeamLeadBlobAllOn && TeamLeadQuietRaider(s) && TeamLeadOpenOrder() is { Pushed: false } gathering)\n\t\t\t{\n\t\t\t\tDiagnosticSquadEvent(s, \"team_join\", reason: \"blob_all seq=\" + gathering.Seq);\n" +
+			var join = lead.IndexOf("if (TeamLeadBlobAllOn && TeamLeadQuietRaider(s, World.WorldTick) && TeamLeadOpenOrder() is { Pushed: false } gathering && TeamLeadRaiderShareAllows(s))\n" +
+				"\t\t\t{\n\t\t\t\tDiagnosticSquadEvent(s, \"team_join\", reason: \"blob_all seq=\" + gathering.Seq);\n" +
 				"\t\t\t\ts.FuzzyStateMachine.ChangeState(s, new TeamLeadGatherStateCA(gathering), false);\n\t\t\t\treturn true;\n\t\t\t}", StringComparison.Ordinal);
 			var joint = lead.IndexOf("if (s.IsValid && s.Type is SquadCAType.Guerrilla or SquadCAType.Harass && TeamLeadJointHarassOn)", StringComparison.Ordinal);
 			Assert.That(recall, Is.GreaterThan(0));
@@ -62,9 +102,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(lead.IndexOf("if (s.PressureHeld)\n\t\t\t\treturn true;", StringComparison.Ordinal), Is.LessThan(join), "a pressure play answers to the director first");
 
 			var blob = Source(Bots + "SquadManagerBotModuleCA.ArmyBlob.cs");
-			Assert.That(blob, Does.Contain("if (!s.IsValid || s.Type is not (SquadCAType.Guerrilla or SquadCAType.Harass) || s.IsHunting\n" +
-				"\t\t\t\t|| ReferenceEquals(s, stalemateSquad) || s.M13Response || ReferenceEquals(s, m13IntentSquad) || ReferenceEquals(s, m13ResponseSquad))\n\t\t\t\treturn false;\n\n" +
-				"\t\t\treturn AggTeamIsQuietState(s.FuzzyStateMachine?.CurrentState) && !AggTeamSquadDefends(s);"), "idle only: a marching or fighting raider is not quiet");
+			Assert.That(blob, Does.Contain("if (!s.IsValid || s.Type != SquadCAType.Guerrilla || s.IsHunting\n" +
+				"\t\t\t\t|| ReferenceEquals(s, stalemateSquad) || s.M13Response || ReferenceEquals(s, m13IntentSquad) || ReferenceEquals(s, m13ResponseSquad))\n\t\t\t{\n\t\t\t\ts.TlNoJobSinceTick = -1;\n\t\t\t\treturn false;\n\t\t\t}"),
+				"guerrilla only (a harass squad idles in its own state)");
+			Assert.That(blob, Does.Contain("var idleNoTarget = AggTeamIsQuietState(s.FuzzyStateMachine?.CurrentState) && !AggTeamSquadDefends(s) && !s.IsTargetValid;\n" +
+				"\t\t\ts.TlNoJobSinceTick = TeamLeadRaider.NoJobSince(s.TlNoJobSinceTick, idleNoTarget, now);\n" +
+				"\t\t\treturn TeamLeadRaider.HasNoJob(s.TlNoJobSinceTick, now, TeamLeadRaiderParameters.IdleTicks);"), "idle with no target for the learned window; a marching or fighting raider has a job");
+			Assert.That(blob, Does.Contain("return TeamLeadRaider.ShareAllows(joined, s.Units.Count, total, TeamLeadRaiderParameters.BlobPct);"));
+			Assert.That(blob, Does.Contain("new TeamLeadRaiderTable(Info.TeamLeadRaiderBlobPercent, Info.TeamLeadRaiderIdleTicks)"));
+			var info = Source(Bots + "SquadManagerBotModuleCAInfo.ArmyBlob.cs");
+			Assert.That(info, Does.Contain("public readonly int TeamLeadRaiderIdleTicks = 250;"));
+			Assert.That(info, Does.Contain("public readonly int TeamLeadRaiderBlobPercent = 50;"));
 		}
 	}
 }
