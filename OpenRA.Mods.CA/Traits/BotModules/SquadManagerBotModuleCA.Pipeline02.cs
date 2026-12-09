@@ -472,6 +472,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (!wasEngaged && order.EngagedTick >= 0)
 				DiagnosticTeamEvent("team_engaged", "seq=" + order.Seq + " age=" + (World.WorldTick - order.PushTick));
 
+			// ARMY-BLOB-01 F1b (tl_push_progress): the blob's advance toward the target (or its fight) feeds the order's stall clock.
+			if (TeamLeadPushProgressOn)
+				TeamLeadNotePushProgress(s, order, state is GroundUnitsAttackState);
+
 			if (s.TeamTargetSeq != order.TargetSeq && state is GroundUnitsAttackMoveStateCA && ArmyFollowOrder(s, order))
 				DiagnosticSquadEvent(s, "army_follow", "seq=" + order.Seq + " target=" + order.TargetActorId + " tseq=" + order.TargetSeq);
 		}
@@ -595,6 +599,9 @@ namespace OpenRA.Mods.CA.Traits
 				: null;
 			if (reason != null)
 				ArmyCloseOrder(order, now, reason);
+			// ARMY-BLOB-01 F1b (tl_push_progress): a blob that neither advanced nor fought in the stall window is re-planned (the leader publishes the next order).
+			else if (TeamLeadPushStalled(order, now))
+				ArmyCloseOrder(order, now, "done_stalled");
 		}
 
 		// Done is not a cancel: no republish hold follows it (the leader may publish the next order on its next pass).

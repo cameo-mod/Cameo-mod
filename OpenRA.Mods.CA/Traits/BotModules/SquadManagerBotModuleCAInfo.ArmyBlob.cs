@@ -20,5 +20,22 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("ARMY-BLOB-01 F1a: a garrisoned civilian building within this many cells of the push line blocks the push and is the target first (its garrison's reach plus a margin; 2-15).")]
 		public readonly int TeamLeadCivilianBlockCells = 7;
+
+		[Desc("ARMY-BLOB-01 F1b (release switch; the DEV row is tl_push_progress). On: a new team order rally inside the allied base (within TeamLeadRallyBaseClearCells of an " +
+			"allied building) moves toward the target until it is clear of the base (at most TeamLeadRallyBaseMaxPercent of the way); a pushed persistent order whose blob neither " +
+			"advanced TeamLeadPushStepCells nor fought for TeamLeadPushStallTicks closes (done_stalled) and the leader re-plans. Off = as before.")]
+		public readonly bool TeamLeadPushProgress = false;
+
+		[Desc("ARMY-BLOB-01 F1b: a rally within this many cells of an allied building is inside the base.")]
+		public readonly int TeamLeadRallyBaseClearCells = 10;
+
+		[Desc("ARMY-BLOB-01 F1b: the moved rally lies at most this percent of the way from the old rally to the target.")]
+		public readonly int TeamLeadRallyBaseMaxPercent = 50;
+
+		[Desc("ARMY-BLOB-01 F1b: a pushed blob that neither advances nor fights for this many ticks is stalled (0 = never). Seed value; the learned value replaces it when the learner lands.")]
+		public readonly int TeamLeadPushStallTicks = 1500;
+
+		[Desc("ARMY-BLOB-01 F1b: the advance toward the target, in cells, that counts as progress.")]
+		public readonly int TeamLeadPushStepCells = 3;
 	}
 }

@@ -4986,6 +4986,8 @@ Player:
 		TeamLeadPushBarEnabled: true
 		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
 		TeamLeadCivilianLast: true
+		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
+		TeamLeadPushProgress: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5232,6 +5234,8 @@ Player:
 		TeamLeadPushBarEnabled: true
 		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
 		TeamLeadCivilianLast: true
+		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
+		TeamLeadPushProgress: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5474,6 +5478,8 @@ Player:
 		TeamLeadPushBarEnabled: true
 		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
 		TeamLeadCivilianLast: true
+		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
+		TeamLeadPushProgress: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5718,6 +5724,8 @@ Player:
 		TeamLeadPushBarEnabled: true
 		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
 		TeamLeadCivilianLast: true
+		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
+		TeamLeadPushProgress: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -5962,6 +5970,8 @@ Player:
 		TeamLeadPushBarEnabled: true
 		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
 		TeamLeadCivilianLast: true
+		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
+		TeamLeadPushProgress: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true
@@ -6203,6 +6213,8 @@ Player:
 		TeamLeadPushBarEnabled: true
 		# ARMY-BLOB-01 F1a (USER 12-09 "please fix everything"): a garrisoned civilian building is the team target only when nothing else is known or it blocks the push (row tl_civilian_last).
 		TeamLeadCivilianLast: true
+		# ARMY-BLOB-01 F1b (USER 12-09 "please fix everything"): the order rally is never inside the own base, and a pushed blob that stops advancing is re-planned (row tl_push_progress).
+		TeamLeadPushProgress: true
 		TeamLeadGatherHoldEnabled: true
 		TeamLeadGraceHoldEnabled: true
 		TeamLeadRouteAllEnabled: true

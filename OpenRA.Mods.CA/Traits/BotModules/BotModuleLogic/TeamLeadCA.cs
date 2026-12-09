@@ -576,6 +576,15 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Q8b (sq_hunt_follow): the tick a hunt order last moved on to the team's next hunt cell (-1 = never).</summary>
 		public int HuntFollowTick = -1;
 
+		/// <summary>ARMY-BLOB-01 F1b (tl_push_progress): the target seq the push track belongs to (-1 = no report yet); a retarget restarts the track.</summary>
+		public int PushBestSeq = -1;
+
+		/// <summary>F1b: the best (smallest) distance any pushed squad's nearest unit reported to the target, in world units.</summary>
+		public int PushBestDist = int.MaxValue;
+
+		/// <summary>F1b: the last tick the pushed blob advanced or fought (-1 = never; the stall clock then starts at the push).</summary>
+		public int PushProgressTick = -1;
+
 		public TeamLeadOrderPhase Phase => Cancelled ? TeamLeadOrderPhase.Done : !Pushed ? TeamLeadOrderPhase.Gather
 			: EngagedTick >= 0 ? TeamLeadOrderPhase.Engaged : TeamLeadOrderPhase.Push;
 

@@ -15,5 +15,8 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		// F1a. Ablated = the team target pick takes a garrisoned civilian building like any enemy building (the pre-F1a pick).
 		public const string TeamLeadCivilianLast = "tl_civilian_last";
+
+		// F1b. Ablated = the order rally may lie inside the own base and a pushed order is never closed for lack of progress (the pre-F1b order).
+		public const string TeamLeadPushProgress = "tl_push_progress";
 	}
 }

@@ -813,6 +813,9 @@ namespace OpenRA.Mods.CA.Traits
 			// TEAM-GATHER-02 c2 (tl_rally_mid): not the leader own staging cell; a point toward the target from the allied base centroid, so followers do not walk across the map.
 			if (TeamLeadRallyMidOn && TeamLeadMidRally(target, out var mid))
 				rally = mid;
+			// ARMY-BLOB-01 F1b (tl_push_progress): the rally is never inside the own base (the staging cell at home made "arrived" mean "still at home").
+			if (TeamLeadPushProgressOn)
+				rally = TeamLeadRallyOutOfBase(rally, target);
 			var order = teamLeadTeam.Issue(teamLeadKey, rally, target, targetActorId, now);
 			// CONSOLIDATE-02 Q4 (sq_order_engaged): the order stays open through Push and Engaged until the blob is spent (Done).
 			if (ArmyOrderEngagedOn)

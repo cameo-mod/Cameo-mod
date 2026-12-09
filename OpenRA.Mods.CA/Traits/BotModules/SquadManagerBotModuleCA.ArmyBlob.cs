@@ -11,6 +11,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.AS.Traits;
+using OpenRA.Mods.CA.Traits.BotModules.Squads;
+using OpenRA.Mods.Common.Pathfinder;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
@@ -145,6 +148,87 @@ namespace OpenRA.Mods.CA.Traits
 				.Str("topic", "tl_civilian")
 				.Str("reason", reason)
 				.Long("target", actorId));
+		}
+
+		// ---- F1b (row tl_push_progress): the rally is out of the own base, and a pushed blob that stops advancing is re-planned ----
+
+		AblationLatch ablateTlPushProgress;
+
+		/// <summary>F1b: tl_push_progress needs the team leader.</summary>
+		internal bool TeamLeadPushProgressOn => TeamLeadOn && Info.TeamLeadPushProgress && !ablateTlPushProgress.Off(Player, AblationIds.TeamLeadPushProgress);
+
+		/// <summary>
+		/// F1b: a new order rally inside the allied base moves toward the target until it is clear of every allied building (walls excluded), snapped to a
+		/// legal cell the leader's ground sample can reach; no legal reachable cell = the old rally. A target inside the base (a defence) keeps the rally.
+		/// </summary>
+		WPos TeamLeadRallyOutOfBase(WPos rally, WPos target)
+		{
+			var buildings = new List<WPos>();
+			foreach (var a in World.ActorsHavingTrait<Building>())
+				if (a.IsInWorld && !a.IsDead && a.Owner != null && (a.Owner == Player || Player.RelationshipWith(a.Owner) == PlayerRelationship.Ally)
+					&& !a.Info.HasTraitInfo<LineBuildInfo>())
+					buildings.Add(a.CenterPosition);
+
+			var moved = TeamLeadPush.RallyOutOfBase(rally, target, buildings, System.Math.Clamp(Info.TeamLeadRallyBaseClearCells, 2, 30), Info.TeamLeadRallyBaseMaxPercent);
+			if (moved == rally)
+				return rally;
+
+			var map = World.Map;
+			var sample = TeamLeadPincerSample();
+			var mobile = sample?.TraitOrDefault<Mobile>();
+			if (mobile != null)
+			{
+				bool Legal(CPos c) => map.Contains(c) && mobile.Locomotor.MovementCostForCell(c) != PathGraph.MovementCostForUnreachableCell;
+				var cell = mobile.NearestCell(map.CellContaining(moved), Legal, 1, 5);
+				if (!Legal(cell) || !World.WorldActor.Trait<IPathFinder>().PathExistsForLocomotor(mobile.Locomotor, sample.Location, cell))
+					return rally;
+
+				moved = map.CenterOfCell(cell);
+			}
+
+			TlPushLog("rally_out_of_base", 0, (moved - rally).HorizontalLength / 1024);
+			return moved;
+		}
+
+		/// <summary>F1b, every squad pass of a pushed squad: its nearest unit's distance to the order target feeds the shared progress track; a fight counts as progress.</summary>
+		void TeamLeadNotePushProgress(SquadCA s, TeamLeadOrder order, bool fighting)
+		{
+			var best = int.MaxValue;
+			foreach (var u in s.Units)
+			{
+				if (u.Actor == null || u.Actor.IsDead || !u.Actor.IsInWorld)
+					continue;
+
+				var d = (u.Actor.CenterPosition - order.Target).HorizontalLength;
+				if (d < best)
+					best = d;
+			}
+
+			if (best != int.MaxValue)
+				TeamLeadPush.Note(order, best, fighting, World.WorldTick, Info.TeamLeadPushStepCells);
+		}
+
+		/// <summary>F1b, order upkeep: the pushed persistent order made no progress in the stall window. The caller closes it (done_stalled); the leader re-plans.</summary>
+		bool TeamLeadPushStalled(TeamLeadOrder order, int now)
+		{
+			if (!TeamLeadPushProgressOn || !TeamLeadPush.Stalled(now, order.PushTick, order.PushProgressTick, Info.TeamLeadPushStallTicks))
+				return false;
+
+			TlPushLog("stalled", order.Seq, now - System.Math.Max(order.PushTick, order.PushProgressTick));
+			return true;
+		}
+
+		void TlPushLog(string reason, int seq, int amount)
+		{
+			if (!DecisionLogOn)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
+				.Int("seat", DecisionSeat)
+				.Str("topic", "tl_push_progress")
+				.Str("reason", reason)
+				.Int("seq", seq)
+				.Int("amount", amount));
 		}
 	}
 }
