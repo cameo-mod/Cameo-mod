@@ -84,7 +84,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<Actor> stuckPassengers = [];
 
 		// WIRE-FIX-01 A5: every loader instance on this player claims under ONE owner name, so the lease table cannot tell them apart.
-		// Resolved at first use, not in the constructor (the sibling traits do not exist yet there).
+		// Resolved at first use, not in the constructor (the sibling traits do not exist yet there) and then kept for the match: a player actor's trait list does not change, and a disabled sibling is skipped at each read.
 		LoadCargoBotModuleAS[] loaders;
 		BotPeriod minAssignRoleDelayTicks; // STAGGER-06 F1
 
