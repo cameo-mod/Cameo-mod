@@ -23,6 +23,7 @@ needs:
   ts_tank_sneak: [pd_director]                  # TANK-SNEAK-01 is an IPressurePlay: without the director it is never asked (fail closed)
   expansion_refinery_defence: [BY_crawl_safety]
   crawl_route: [crawl_goal_commit]              # CRAWL-LEARN-01 L2: CrawlRouteOn = CrawlRoute && CrawlGoalCommitOn (one committed goal to route to); without the commit the group is inert (fail closed)
+  crawl_goal_scout: [crawl_goal_commit]  # CRAWL-LEARN-01 F6c: CrawlGoalScoutOn = CrawlGoalScout && CrawlGoalCommitOn (only a COMMITTED goal's field is looked at); without the commit the group is inert (fail closed)
   crawl_forward: [crawl_goal_commit]  # CRAWL-LEARN-01 F6a: CrawlForwardOn = CrawlForward && CrawlGoalCommitOn (only a COMMITTED goal is crawled toward past a claimable anchor); without the commit the group is inert (fail closed)
   crawl_window: [crawl_route, crawl_goal_commit]  # CRAWL-LEARN-01 L2b: CrawlWindowOn = CrawlWindow && CrawlRouteOn (it measures its legs with the route search and picks the head the commit keeps); without them the group is inert (fail closed)
 
@@ -45,6 +46,7 @@ effect_classes:
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
   crawl_route: capability  # CRAWL-LEARN-01 L2: the crawl link aims at the next waypoint of a buildable-cell path around cliffs and water; a goal with no path is parked instead of aimed at straight
+  crawl_goal_scout: capability  # CRAWL-LEARN-01 F6c: the committed goal's field that was out of our vision for the learned time is asked of the scout module; it spends nothing and holds nothing back
   crawl_presence: restraint  # CRAWL-LEARN-01 F6b: a field with OBSERVED enemy economy (refinery, working harvester) on it scores lower for the crawl, the rolling route and the MCV planner; a field the bot has not seen is never marked
   crawl_forward: capability  # CRAWL-LEARN-01 F6a: a committed far goal is crawled toward while a refinery anchor is claimable in reach (the refinery keeps its queue place); nothing is held back
   crawl_window: capability  # CRAWL-LEARN-01 L2b: the next crawl field is the head of the best three-field route by income over time per construction-route cell; nothing is held back
@@ -486,6 +488,9 @@ groups:
   crawl_route:                       # CRAWL-LEARN-01 L2. Needs crawl_goal_commit. Off = the aim is the straight edge of the field (a cliff band wider than a link step parks the field with no forward cell).
     ExpansionPlannerBotModule:
       CrawlRoute: true
+  crawl_goal_scout:                  # CRAWL-LEARN-01 F6c. Needs crawl_goal_commit. Off = the committed goal's field is only scouted when its aim cell is unexplored; an enemy that settled it stays unseen.
+    ExpansionPlannerBotModule:
+      CrawlGoalScout: true
   crawl_presence:                    # CRAWL-LEARN-01 F6b. No dependency. Off = only the remembered region threat lowers a field; an enemy refinery the bot has seen on it does not.
     ExpansionPlannerBotModule:
       CrawlPresence: true

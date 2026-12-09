@@ -298,6 +298,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CRAWL-LEARN-01 F6b: the prior of the learned knob crawl.presence_weight_pct (bounds 10..400), the share in per cent of an observed sighting's value that counts as threat. Read through the learned-knob seam; without a provider the prior stands. Only read with CrawlPresence on.")]
 		public readonly int CrawlPresenceWeightPct = 100;
 
+		[Desc("CRAWL-LEARN-01 F6c SCOUT THE GOAL (ablation row crawl_goal_scout; Orchestrator ruling on F6, fog-honest): the COMMITTED crawl goal's field is looked for in the bot's own vision every plan (its centre and four cells CrawlGoalScoutSampleCells away); a field not seen for the learned CrawlGoalStaleTicks (or never) is published as scout interest through the existing scout seam,",
+			"so the scout module sends a scout to it and the sighting feeds crawl_presence. The row asks for a look; it spends nothing and holds no link back. Needs crawl_goal_commit. Off = the goal's field is only scouted when its aim cell is unexplored (the pre-row behaviour).")]
+		public readonly bool CrawlGoalScout = false;
+
+		[Desc("CRAWL-LEARN-01 F6c: the prior of the learned knob crawl.goal_stale_ticks (bounds 300..12000), the ticks the committed goal's field may stay out of the bot's vision before it is scouted. Read through the learned-knob seam; without a provider the prior stands. Only read with CrawlGoalScout on.")]
+		public readonly int CrawlGoalStaleTicks = 1500;
+
+		[Desc("CRAWL-LEARN-01 F6c: the distance in cells of the four cells around a field's centre whose vision also counts as seeing the field. Only read with CrawlGoalScout on.")]
+		public readonly int CrawlGoalScoutSampleCells = 3;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -2750,7 +2760,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			LawActive && Info.DriveBaseCrawl && Info.UseCrawlSafety ? protectionRequests : Array.Empty<BotProtectionRequest>();
 
 		IReadOnlyList<CPos> IBotScoutInterestProvider.ScoutInterestCells =>
-			LawActive && Info.DriveBaseCrawl && Info.UseCrawlSafety ? scoutInterestCells : Array.Empty<CPos>();
+			LawActive && Info.DriveBaseCrawl && (Info.UseCrawlSafety || CrawlGoalScoutOn) ? scoutInterestCells : Array.Empty<CPos>();
 
 		string IBotExpansionTargetProvider.WantedMcvPrerequisite =>
 			LawActive && Info.DriveMcvRequests ? wantedMcvPrerequisite : null;
@@ -5455,6 +5465,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			expansionDefenceSelected = null;
 			protectionRequests.Clear();
 			scoutInterestCells.Clear();
+
+			// crawl_goal_scout (F6c): the committed goal's field that has not been in our vision for the learned time is published as scout interest (the existing seam), before any gate can end the plan.
+			AddCrawlGoalScoutInterest();
 
 			// One queue scan serves the claim reconciles below (TF-1's and the front defence's).
 			IReadOnlyDictionary<object, HashSet<string>> inflightByOwner = null;

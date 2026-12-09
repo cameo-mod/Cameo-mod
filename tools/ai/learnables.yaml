@@ -1306,3 +1306,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.goal_stale_ticks:
+        rank: 88
+        name: Ticks the committed crawl goal's field may stay out of the bot's own vision before it is published as scout interest (CRAWL-LEARN-01 F6c, ablation row crawl_goal_scout)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlGoalScout.cs:ExpansionPlannerBotModule; CrawlGoalScout.cs:CrawlGoalScout
+        knob: CrawlGoalStaleTicks
+        bounds: min=300,max=12000,safety_floor=300,unit=ticks
+        prior: 1500
+        feature_schema: S.crawl_goal_scout_rows,S.field_value_rank_of_refused_target,E.seen_refinery,E.seen_defence,E.outcome,personality
+        credit_metric: claimed_field_value_per_minute_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
