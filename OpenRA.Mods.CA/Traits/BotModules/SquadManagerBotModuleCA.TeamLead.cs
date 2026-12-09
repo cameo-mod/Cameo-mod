@@ -701,8 +701,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (!TeamLeadCA.BlobReady(units, value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(minUnits, minValue), minUnits, minValue))
 				return;
 
-			// ARMY-BLOB-01 F1e E1: at the promotion the rally order exists, so the contest tier judges what it has committed.
-			teamLeadContestOwn = value;
+			// ARMY-BLOB-01 F1e E1: at the promotion the rally order exists, so the contest tier judges what it has committed; an all-in order never takes a contest target (Fable F1).
+			teamLeadContestOwn = order.AllIn ? -1 : value;
 			if (!TeamLeadPickOrderTarget(AggTeamHomePos(), now, out var target, out var targetId))
 			{
 				target = order.Target;

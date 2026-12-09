@@ -139,7 +139,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var lead = Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
 			Assert.That(lead, Does.Contain("teamLeadContestOwn = why == TeamLeadCA.PublishWhy.Ready ? readyBlob.Value : -1;\n\t\t\tvar picked = TeamLeadPickOrderTarget(home, now, out var target, out var targetId);"));
 			Assert.That(lead, Does.Contain("teamLeadContestOwn = -1;\n\t\t\tteamLeadAllInPicking = false;"));
-			Assert.That(lead, Does.Contain("teamLeadContestOwn = value;\n\t\t\tif (!TeamLeadPickOrderTarget(AggTeamHomePos(), now, out var target, out var targetId))"));
+			Assert.That(lead, Does.Contain("teamLeadContestOwn = order.AllIn ? -1 : value;\n\t\t\tif (!TeamLeadPickOrderTarget(AggTeamHomePos(), now, out var target, out var targetId))"),
+				"an all-in rally order skips the tier (Fable F1: TeamLeadPromoteRally does not set teamLeadAllInPicking)");
+			Assert.That(Regex.Matches(lead, Regex.Escape("teamLeadContestOwn = value;")).Count, Is.EqualTo(0), "no unguarded promotion own value");
 			Assert.That(lead, Does.Contain("}\n\n\t\t\tteamLeadContestOwn = -1;\n\t\t\tteamLeadTeam?.NoteTarget(target, now);"));
 
 			var contest = Source(Bots + "SquadManagerBotModuleCA.ContestTarget.cs");
