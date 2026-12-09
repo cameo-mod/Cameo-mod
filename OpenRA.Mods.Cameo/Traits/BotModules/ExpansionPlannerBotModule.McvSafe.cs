@@ -45,6 +45,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int Field = -1;
 			public BotCooldown AbortCooldown;
 			public CPos? TripStart;
+			public int SampleTick = int.MinValue / 2;
 		}
 
 		IBot mcvSafeBot;
@@ -322,6 +323,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				queued = true;
 			}
 
+			RecordMcvRouteStart(mcv, fieldIndex, waypoints.Count, waypoints[^1], world.WorldTick);
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI ({player.ClientIndex}): MS-1 MCV {mcv.ActorID} routed around enemy zones with {waypoints.Count} waypoints, last {waypoints[^1]}, at tick {world.WorldTick}");
 #endif
@@ -395,6 +397,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				track.Actor = mcv;
 				track.LastCell = mcv.Location;
+				RecordMcvPositionSample(mcv, track, now);
 				if (mcv.IsIdle)
 				{
 					track.TripStart = null;
@@ -477,6 +480,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (mcvPending.TryGetValue(mcv.ActorID, out var held) && McvDeployFailure.SameHandout(held.Kind, held.Field, kind, field))
 				return;
 
+			RecordMcvHandout(mcv, kind, field, center, now);
 			mcvPending[mcv.ActorID] = new McvPendingHandout { Kind = kind, Field = field, Center = center, IssueTick = now };
 		}
 
@@ -494,6 +498,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			mcvDeployFailState.TryGetValue(mcv.ActorID, out var known);
 			var state = McvDeployFailure.OnFailed(known);
 			mcvDeployFailState[mcv.ActorID] = state;
+			RecordMcvDeployFailed(mcv, pending, state, now);
+			RecordMcvBreaker(mcv, state, Info.McvMaxFailedDeploys, now);
 			if (pending.Kind == McvHandoutKind.Field && pending.Field >= 0)
 				parkedUntil[pending.Field] = now + Info.DeployFailParkTicks;
 

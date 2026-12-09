@@ -232,6 +232,98 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("own_yards", ownYards));
 		}
 
+		// MCV-DEPLOY-FAIL-01 rows (mcv topic). Observation only: each method returns at once unless the decision log is on (the existing switch, off by default).
+		public const int McvSampleIntervalTicks = 300;
+
+		// Called when the planner hands an MCV a site (a field or the base). Change-only: a re-issue of the same site returns before this row.
+		void RecordMcvHandout(Actor mcv, McvHandoutKind kind, int field, CPos center, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "mcv_handout")
+				.Str("reason", kind == McvHandoutKind.Base ? "base_try" : "field")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("field", field)
+				.Int("cx", center.X)
+				.Int("cy", center.Y)
+				.Int("mx", mcv.Location.X)
+				.Int("my", mcv.Location.Y));
+		}
+
+		// Called when an MCV starts its queued safe route (McvSafeIssue): the waypoint count and the last cell. A field of -1 is the base route.
+		void RecordMcvRouteStart(Actor mcv, int field, int waypoints, CPos last, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "mcv_route_start")
+				.Str("reason", field < 0 ? "base_route" : "safe_route")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("field", field)
+				.Int("waypoints", waypoints)
+				.Int("cx", last.X)
+				.Int("cy", last.Y));
+		}
+
+		// Called when an idle MCV that was handed a site is past the grace (McvDeployFailed): one failed hand-out, with its age and the failure count.
+		void RecordMcvDeployFailed(Actor mcv, McvPendingHandout pending, McvDeployFailState state, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "mcv_deploy_fail")
+				.Str("reason", "idle_past_grace")
+				.Str("kind", pending.Kind == McvHandoutKind.Base ? "base" : "field")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("field", pending.Field)
+				.Int("cx", pending.Center.X)
+				.Int("cy", pending.Center.Y)
+				.Int("mx", mcv.Location.X)
+				.Int("my", mcv.Location.Y)
+				.Int("age", tick - pending.IssueTick)
+				.Int("failures", state.Failures));
+		}
+
+		// Called after a failure: the breaker has reached its limit, so the next request for this MCV gets one base try.
+		void RecordMcvBreaker(Actor mcv, McvDeployFailState state, int maxFailed, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true || McvDeployFailure.Decide(state, maxFailed) != McvDeployPhase.Base)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "mcv_breaker")
+				.Str("reason", "base_try_next")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("failures", state.Failures)
+				.Int("max", maxFailed));
+		}
+
+		// Sampled from the guard pass for every MCV that is alive and still carries its transform (not yet deployed): one row per McvSampleIntervalTicks.
+		void RecordMcvPositionSample(Actor mcv, McvTrack track, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true || tick - track.SampleTick < McvSampleIntervalTicks)
+				return;
+
+			track.SampleTick = tick;
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "mcv_sample")
+				.Str("reason", "interval")
+				.Long("mcv_id", mcv.ActorID)
+				.Int("field", track.Field)
+				.Int("cx", mcv.Location.X)
+				.Int("cy", mcv.Location.Y)
+				.Bool("idle", mcv.IsIdle));
+		}
+
 		void WriteSwitch(IBotDecisionSink sink, int tick, string name, bool value)
 		{
 			sink.Commit(BotDecisionLine.Begin("switch", tick, ModuleId)
