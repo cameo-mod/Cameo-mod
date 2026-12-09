@@ -83,6 +83,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool IsEnemyEngineerTarget(bool visible, bool hasCaptureTrait, bool enemyOwned) =>
 			visible && hasCaptureTrait && enemyOwned;
 
+		/// <summary>Learned knob for the escort speed floor: the registry row key tech_contest.escort_speed_floor (rank 77). The prior is 100,
+		/// so the dog qualifies on RA1 and RA2 Soviets. The clamp is the registry bounds (0..200 speed units).</summary>
+		public const string EscortSpeedFloorKnob = "tech_contest.escort_speed_floor";
+		public const int EscortSpeedFloorPrior = 100;
+		public const int MinEscortSpeedFloor = 0;
+		public const int MaxEscortSpeedFloor = 200;
+		public static int ClampEscortSpeedFloor(int speed) => Math.Clamp(speed, MinEscortSpeedFloor, MaxEscortSpeedFloor);
+
 		/// <summary>One buildable unit's facts for the contest group. Caller-derived and world-free.</summary>
 		public readonly record struct ContestUnit(string Name, int Cost, int Speed, bool Aircraft, bool AttacksInfantry, bool DamagesBuilding);
 

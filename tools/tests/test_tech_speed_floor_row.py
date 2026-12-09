@@ -49,16 +49,21 @@ class TechSpeedFloorRowTest(unittest.TestCase):
         self.assertLessEqual(100, high)
         self.assertEqual(bounds['unit'], 'speed_units')
 
-    def test_rank_99_is_used_once_and_is_this_row(self):
+    def test_rank_77_is_used_once_and_is_this_row(self):
         ranks = re.findall(r'(?m)^        rank: (\d+)$', self.text)
-        self.assertEqual(ranks.count('99'), 1, 'rank 99 must belong to exactly one row')
-        self.assertEqual(self.row['rank'], '99')
+        self.assertEqual(ranks.count('77'), 1, 'rank 77 must belong to exactly one row')
+        self.assertEqual(self.row['rank'], '77')
 
     def test_scopes_switch_and_state_follow_the_registry_rules(self):
         scopes = set(self.row['scope_keys'].split(','))
         self.assertLessEqual(scopes, ALLOWED_SCOPES)
         self.assertEqual(self.row['switch'], 'unscheduled', 'the row is not wired to a switch yet')
         self.assertEqual(self.row['state'], 'wired_inert_without_provider')
+
+    def test_header_no_longer_claims_values_are_frozen_at_match_start(self):
+        header = chr(10).join(line for line in self.text.splitlines()[:6] if line.startswith('#'))
+        self.assertNotIn('frozen at match start', header, 'the runtime learner adjusts rows game by game (DESIGNER RULE)')
+        self.assertIn('LearnAllBotModule', header)
 
     def test_owner_points_at_the_pure_selection(self):
         self.assertRegex(self.row['owner'], r'\.cs:[A-Za-z_]')

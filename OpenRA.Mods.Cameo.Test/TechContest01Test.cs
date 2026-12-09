@@ -208,5 +208,20 @@ namespace OpenRA.Mods.Cameo.Test
 			};
 			Assert.That(TechContestRules.PickContestGroup(units, 200).HasValue, Is.False, "the learned floor is an input: no unit meets it");
 		}
+
+		[Test]
+		public void EscortFloorKnobIsTheRegistryRowWithPriorOneHundred()
+		{
+			Assert.That(TechContestRules.EscortSpeedFloorKnob, Is.EqualTo("tech_contest.escort_speed_floor"));
+			Assert.That(TechContestRules.EscortSpeedFloorPrior, Is.EqualTo(100), "the dog qualifies on RA1 and RA2 Soviets");
+		}
+
+		[Test]
+		public void EscortFloorClampsToTheRegistryBounds()
+		{
+			Assert.That(TechContestRules.ClampEscortSpeedFloor(-5), Is.EqualTo(0));
+			Assert.That(TechContestRules.ClampEscortSpeedFloor(250), Is.EqualTo(200));
+			Assert.That(TechContestRules.ClampEscortSpeedFloor(100), Is.EqualTo(100));
+		}
 	}
 }

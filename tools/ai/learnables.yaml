@@ -1,5 +1,6 @@
 ﻿# Learnability manifest, sourced from the 40-row fleet LEARN_CATALOG_2026-10-06.md.
-# Values are offline-fitted, reviewed, and frozen at match start. Ranges state the
+# Rows are priors: offline-fitted and reviewed. The DEV runtime learner (LearnAllBotModule) adjusts them
+# game by game, and release play uses the last accepted snapshot. Ranges state the
 # accepted parameter domain; safety_floor records the lower invariant the consumer
 # must preserve. "planned" rows have no runtime consumer until their switch is scheduled.
 schema_version: 1
