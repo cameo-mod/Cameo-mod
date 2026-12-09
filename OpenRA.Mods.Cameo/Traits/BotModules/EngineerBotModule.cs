@@ -817,6 +817,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					case EngineerCheck.Gone:
 						assigned.Remove(a);
+
+						// WIRE-FIX-01 A9: a unit that left the world alive (cargo) keeps its lease under the lifecycle rows; the job record is gone, so the lease goes too.
+						// Ends only a lease this module still holds: one handed to a transport for the ride is another owner's and is left alone.
+						BotMissionLease.EndHeld(leases, a, LeaseOwner);
 						EndMission(a, job, check);
 						break;
 					case EngineerCheck.Done:

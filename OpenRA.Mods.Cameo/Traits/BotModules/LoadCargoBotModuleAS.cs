@@ -82,6 +82,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly List<UnitWposWrapper> activePassengers = [];
 		readonly List<Actor> stuckPassengers = [];
+
+		// WIRE-FIX-01 A5: every loader instance on this player claims under ONE owner name, so the lease table cannot tell them apart.
+		// Resolved at first use, not in the constructor (the sibling traits do not exist yet there).
+		LoadCargoBotModuleAS[] loaders;
 		BotPeriod minAssignRoleDelayTicks; // STAGGER-06 F1
 
 		public LoadCargoBotModuleAS(Actor self, LoadCargoBotModuleASInfo info)
@@ -128,6 +132,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			activePassengers.Clear();
 			stuckPassengers.Clear();
+		}
+
+		/// <summary>A5: this instance is walking the unit to a transport right now.</summary>
+		bool Holds(Actor a)
+		{
+			foreach (var p in activePassengers)
+				if (p.Actor == a)
+					return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// WIRE-FIX-01 A5: a unit any enabled loader instance (this one included) is already walking to a transport is not a candidate. The lease check cannot
+		/// say so: all instances share the owner name, so a sibling's passenger reads as our own, and a second order would give one unit two records under one
+		/// lease (the first record to end would release the lease the other still relies on).
+		/// </summary>
+		bool HeldByALoader(Actor a)
+		{
+			loaders ??= player.PlayerActor.TraitsImplementing<LoadCargoBotModuleAS>().ToArray();
+			foreach (var l in loaders)
+				if (!l.IsTraitDisabled && l.Holds(a))
+					return true;
+
+			return false;
 		}
 
 		int LeaseHeartbeatTicks() => Math.Max(200, Info.ScanTick * 4);
@@ -203,6 +232,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var passengers = world.ActorsWithTrait<Passenger>().Where(at => passengerTypes.Contains(at.Actor.Info.Name)
 				&& !invalidPassenger(at.Actor)
 				&& !BotUnitLeases.IsClaimedByOther(leases, at.Actor, LeaseOwner)
+				&& !HeldByALoader(at.Actor)
 				&& cargo.HasSpace(at.Trait.Info.Weight)
 				&& (at.Actor.CenterPosition - transport.CenterPosition).HorizontalLengthSquared <= Info.MaxDistance.LengthSquared)
 					.OrderBy(at => (at.Actor.CenterPosition - transport.CenterPosition).HorizontalLengthSquared);

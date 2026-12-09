@@ -218,14 +218,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (idlePool == null)
 				return;
 
+			// WIRE-FIX-01 A4: the same lease discipline as the combat response above. A unit another module holds (an engineer on a job, a unit under repair)
+			// is not a candidate, and the pick is claimed before it is ordered: the Move was refused at the order gate otherwise, with the unit already out of the pool.
+			var leases = BotUnitLeases.Of(player);
 			var support = idlePool
 				.Where(u => !unitCannotBeOrdered(u.Actor) && responders.All(r => r.Actor != u.Actor)
+					&& !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner)
 					&& (u.Actor.Info.HasTraitInfo<RepairsUnitsInfo>() || u.Actor.Info.HasTraitInfo<InstantlyRepairsInfo>()
 						|| u.Actor.Info.HasTraitInfo<RepairsBridgesInfo>()))
 				.OrderBy(u => (u.Actor.CenterPosition - world.Map.CenterOfCell(cell)).Length)
 				.FirstOrDefault();
 
-			if (support == null)
+			if (support == null || !BotUnitLeases.TryClaim(leases, support.Actor, LeaseOwner, BotLeasePurpose.Beacon, ResponderLeaseTicks))
 				return;
 
 			idlePool.Remove(support);
