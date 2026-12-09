@@ -1804,6 +1804,10 @@ namespace OpenRA.Mods.CA.Traits
 			botLimits = self.Owner.PlayerActor.TraitsImplementing<BotLimits>().FirstEnabledTraitOrDefault();
 			actionBudget = self.Owner.PlayerActor.TraitsImplementing<IBotActionBudget>().FirstEnabledTraitOrDefault();
 
+			// INFANTRY-RUSH-01: the public starts are read at load, never at the first target pick (PERF RULE: no first-use spike after tick 10).
+			if (Info.InfantryRush)
+				InfantryRushStarts();
+
 			if (botLimits != null)
 				initialAttackDelay = botLimits.Info.InitialAttackDelay;
 
@@ -3991,6 +3995,9 @@ namespace OpenRA.Mods.CA.Traits
 				BotPersonalityLeads.Lean(leadProviders, "guerrilla"));
 			var guerrillaRoll = joinGuerrilla > 0 && BotRng.For(Player, nameof(SquadManagerBotModuleCA)).Next(100) < joinGuerrilla;
 
+			// INFANTRY-RUSH-01 (row ir_infantry_rush): ask the unit builder for the early infantry raid BEFORE any unit is admitted.
+			InfantryRushDemand(bot);
+
 			foreach (var a in newUnits)
 			{
 				// RAID-LOG-01: a guerrilla-type unit that did not win the JoinGuerrilla roll (logging only; the roll is unchanged).
@@ -4084,6 +4091,12 @@ namespace OpenRA.Mods.CA.Traits
 					// 12.4a: fire-support units form their own squads and never raid.
 					fsSquad.Units.Add(new UnitWposWrapper(a));
 					AIUtils.BotDebug("AI ({0}): Added {1} to squad {2}", Player.ClientIndex, a, fsSquad.Type);
+				}
+				else if (InfantryRushAdmit(bot, a) is { } rushSquad)
+				{
+					// INFANTRY-RUSH-01: the early infantry raid takes armed infantry while it forms (its own package, not the HarassCap share).
+					rushSquad.Units.Add(new UnitWposWrapper(a));
+					AIUtils.BotDebug("AI ({0}): Added {1} to squad {2} (infantry rush)", Player.ClientIndex, a, rushSquad.Type);
 				}
 				else if (Info.GuerrillaTypes.Contains(a.Info.Name) && guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } guerrillaForce)
 				{

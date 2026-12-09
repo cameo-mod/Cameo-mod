@@ -841,3 +841,33 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ir.onset_tick:
+        rank: 58
+        name: Early infantry raid onset tick (INFANTRY-RUSH-01, ablation row ir_infantry_rush; provisional rank, ranks above 57 are given in merge order)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.InfantryRush.cs:SquadManagerBotModuleCA; Squads/InfantryRush.cs:InfantryRush
+        knob: InfantryRushOnsetTick
+        bounds: min=600,max=4500,safety_floor=600,unit=ticks
+        prior: 1500
+        feature_schema: S.army_value,S.own.infantry,E.seen_defence,M.raid_outcome,personality
+        credit_metric: early_raid_value_traded_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ir.package_value:
+        rank: 59
+        name: Early infantry raid package value (INFANTRY-RUSH-01, ablation row ir_infantry_rush; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.InfantryRush.cs:SquadManagerBotModuleCA; Squads/InfantryRush.cs:InfantryRush
+        knob: InfantryRushPackageValue
+        bounds: min=600,max=4000,safety_floor=600,unit=credits
+        prior: 1000
+        feature_schema: S.army_value,S.own.infantry,E.seen_defence,M.raid_outcome,personality
+        credit_metric: early_raid_value_traded_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

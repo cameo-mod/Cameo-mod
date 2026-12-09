@@ -4992,6 +4992,8 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
+		InfantryRush: true
 		RaidHarvLostReconTicks: 400
 		RaidHarvMoveRefreshTicks: 125
 		RaidHarvReqMarginPercent: 150
@@ -5209,6 +5211,8 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
+		InfantryRush: true
 		RaidHarvLostReconTicks: 400
 		RaidHarvMoveRefreshTicks: 125
 		RaidHarvReqMarginPercent: 150
@@ -5422,6 +5426,8 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
+		InfantryRush: true
 		RaidHarvLostReconTicks: 400
 		RaidHarvMoveRefreshTicks: 125
 		RaidHarvReqMarginPercent: 150
@@ -5637,6 +5643,8 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
+		InfantryRush: true
 		RaidHarvLostReconTicks: 400
 		RaidHarvMoveRefreshTicks: 125
 		RaidHarvReqMarginPercent: 150
@@ -5852,6 +5860,8 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
+		InfantryRush: true
 		RaidHarvLostReconTicks: 400
 		RaidHarvMoveRefreshTicks: 125
 		RaidHarvReqMarginPercent: 150
@@ -6064,6 +6074,8 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
+		InfantryRush: true
 		RaidHarvLostReconTicks: 400
 		RaidHarvMoveRefreshTicks: 125
 		RaidHarvReqMarginPercent: 150
