@@ -84,7 +84,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var blob = Source(Bots + "SquadManagerBotModuleCA.ArmyBlob.cs");
 			Assert.That(blob, Does.Contain("internal bool TeamLeadPushProgressOn => TeamLeadOn && Info.TeamLeadPushProgress && !ablateTlPushProgress.Off(Player, AblationIds.TeamLeadPushProgress);"));
 			Assert.That(blob, Does.Contain("&& !a.Info.HasTraitInfo<LineBuildInfo>())"), "walls are not the base");
-			Assert.That(blob, Does.Contain("PathExistsForLocomotor(mobile.Locomotor, sample.Location, cell))\n\t\t\t\t\treturn rally;"), "no reachable cell = the old rally");
+			Assert.That(blob, Does.Contain("PathExistsForLocomotor(mobile.Locomotor, sample.Location, cell))\n\t\t\t\treturn rally;"), "no reachable cell = the old rally");
+			Assert.That(blob, Does.Contain("var mobile = sample?.TraitOrDefault<Mobile>();\n\t\t\t// Code Monkey FIX (F1b 2d59e4487): no ground sample = the moved point cannot be checked; an unchecked point is never the rally.\n" +
+				"\t\t\tif (mobile == null)\n\t\t\t\treturn rally;\n"), "no ground sample = the old rally");
+			Assert.That(blob, Does.Contain("moved = map.CenterOfCell(cell);\n\t\t\tTlPushLog(\"rally_out_of_base\""), "only a checked cell is the moved rally");
 
 			var lead = Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
 			Assert.That(lead, Does.Contain("if (TeamLeadPushProgressOn)\n\t\t\t\trally = TeamLeadRallyOutOfBase(rally, target);\n\t\t\tvar order = teamLeadTeam.Issue(teamLeadKey, rally, target, targetActorId, now);"),

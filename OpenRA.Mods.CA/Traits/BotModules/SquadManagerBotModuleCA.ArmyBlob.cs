@@ -176,16 +176,16 @@ namespace OpenRA.Mods.CA.Traits
 			var map = World.Map;
 			var sample = TeamLeadPincerSample();
 			var mobile = sample?.TraitOrDefault<Mobile>();
-			if (mobile != null)
-			{
-				bool Legal(CPos c) => map.Contains(c) && mobile.Locomotor.MovementCostForCell(c) != PathGraph.MovementCostForUnreachableCell;
-				var cell = mobile.NearestCell(map.CellContaining(moved), Legal, 1, 5);
-				if (!Legal(cell) || !World.WorldActor.Trait<IPathFinder>().PathExistsForLocomotor(mobile.Locomotor, sample.Location, cell))
-					return rally;
+			// Code Monkey FIX (F1b 2d59e4487): no ground sample = the moved point cannot be checked; an unchecked point is never the rally.
+			if (mobile == null)
+				return rally;
 
-				moved = map.CenterOfCell(cell);
-			}
+			bool Legal(CPos c) => map.Contains(c) && mobile.Locomotor.MovementCostForCell(c) != PathGraph.MovementCostForUnreachableCell;
+			var cell = mobile.NearestCell(map.CellContaining(moved), Legal, 1, 5);
+			if (!Legal(cell) || !World.WorldActor.Trait<IPathFinder>().PathExistsForLocomotor(mobile.Locomotor, sample.Location, cell))
+				return rally;
 
+			moved = map.CenterOfCell(cell);
 			TlPushLog("rally_out_of_base", 0, (moved - rally).HorizontalLength / 1024);
 			return moved;
 		}
