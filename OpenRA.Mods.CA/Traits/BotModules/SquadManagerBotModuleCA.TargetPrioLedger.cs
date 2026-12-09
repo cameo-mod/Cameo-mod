@@ -28,6 +28,9 @@ namespace OpenRA.Mods.CA.Traits
 	/// 3. reservations: the plan replaces the squad's set (07 F4b), one per assigned shooter (its volley, landing at now + a);
 	/// 4. housekeeping: once per tick, targets not reconciled for TpLedgerForgetTicks are forgotten (Fable N3, ffa367a1).
 	/// A squad whose plan releases every member ends its reservations. Allied ledgers (07 F4d, rulings R1) are step A4.
+	/// Step 3 (Fable arming notes on 32ec768f): A1 DEV hold counters (TpLedgerReport); A2 held targets logged apart from covered;
+	/// A3 a quota-refused squad samples its shots and renews its kept reservations (TpLedgerKeep); A4 a dead or departed member's
+	/// reservations end at once; A5 ledger work is charged to the pair quota (TpLedgerCharge). With the row off none of it runs.
 	/// </summary>
 	public partial class SquadManagerBotModuleCA
 	{
@@ -39,16 +42,33 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, int> tpLedgerTypes = new(StringComparer.Ordinal);
 		int tpLedgerPruneTick = -1;
 
+		// Fable A2/A3: the held flag of each kept target of the group being planned, and the serial of ledger plans (a squad's LedgerPlan).
+		readonly bool[] tpHeld = new bool[TargetPrioAllocator.MaxTargets];
+		int tpLedgerPlanSerial;
+
+#if CAMEO_DEV_LOGGING
+		/// <summary>Fable A1: ticks between two DEV tp_ledger summary lines.</summary>
+		const int TpLedgerReportTicks = 750;
+		int tpLedgerReportTick;
+#endif
+
 		/// <summary>TP-2 S2-LEDGER: tp_ledger needs tp_alloc; off = need is the shown health (S1).</summary>
 		internal bool TpLedgerOn => Info.TargetPrioShotLedger && TpAllocOn && !ablateTpLedger.Off(Player, AblationIds.TargetPrioShotLedger);
 
-		/// <summary>Step 1 and 4 of one squad visit: housekeeping once per tick, then the shots of this squad's shooters since their last sample.</summary>
-		void TpLedgerVisit(TargetPrioSquadState st, int now, BotWeaponModelTable table)
+		/// <summary>
+		/// Step 1 and 4 of one squad visit: housekeeping once per tick, then the shots of this squad's shooters since their last sample.
+		/// Returns the armaments sampled (Fable A5: the caller charges them to the pair quota).
+		/// </summary>
+		long TpLedgerVisit(TargetPrioSquadState st, int now, BotWeaponModelTable table)
 		{
+			long sampled = 0;
 			if (tpLedgerPruneTick != now)
 			{
 				tpLedgerPruneTick = now;
 				tpLedger.ForgetStale(now, TpLedgerForgetTicks);
+#if CAMEO_DEV_LOGGING
+				TpLedgerReport(now);
+#endif
 			}
 
 			foreach (var m in st.Shooters)
@@ -80,8 +100,70 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				s.SampleTick = now;
+				sampled += s.Arms.Length;
 			}
+
+			return sampled;
 		}
+
+		/// <summary>
+		/// Fable A3 (arming, 32ec768f): a squad the quota refused keeps firing on its last plan. Its shots are still sampled (actual
+		/// receipts only), and each member still ordered on the target of its reservation from the squad's last ledger plan keeps that
+		/// reservation, renewed to land one volley offset from now. Members whose order changed or ended keep nothing. The samples are
+		/// charged to the pair quota (A5).
+		/// </summary>
+		void TpLedgerKeep(TargetPrioSquadState st, int now)
+		{
+			var work = TpLedgerVisit(st, now, BotWeaponModelTable.Get(World.Map.Rules));
+			if (st.LedgerPlan != 0)
+			{
+				foreach (var kv in st.Ordered)
+				{
+					var s = ShooterOf(kv.Key);
+					if (s.ResPlan == st.LedgerPlan && s.ResTarget == kv.Value.ActorID && s.ResVolley > 0)
+						tpLedger.RenewSquad(st.Seq, kv.Key.ActorID, s.ResTarget, s.ResVolley, now + s.ResOffset);
+				}
+			}
+
+			TpLedgerCharge(work);
+		}
+
+		/// <summary>Fable A5 (N6): ledger work in pair units, ceil(work / TargetPrioLedgerCostDivisor) (floor 1), added to this tick's pair count.</summary>
+		void TpLedgerCharge(long work)
+		{
+			if (work <= 0)
+				return;
+
+			var divisor = Math.Max(1, Info.TargetPrioLedgerCostDivisor);
+			tpPairsUsed += (int)Math.Min(int.MaxValue / 2, (work + divisor - 1) / divisor);
+		}
+
+#if CAMEO_DEV_LOGGING
+		/// <summary>
+		/// Fable A1 (DEV only): every TpLedgerReportTicks a tp_ledger summary line. Read gate for the first armed game: holds_damaged /
+		/// holds_set above 0.3 (hold_damaged_permille above 300) means the hold is too eager; the fix is a value (hold ticks, misses), not code.
+		/// </summary>
+		void TpLedgerReport(int now)
+		{
+			if (now < tpLedgerReportTick || !DecisionLogOn)
+				return;
+
+			tpLedgerReportTick = now + TpLedgerReportTicks;
+			var set = tpLedger.HoldsSet;
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", now, ModuleId)
+				.Int("seat", DecisionSeat)
+				.Str("topic", "tp_ledger")
+				.Int("holds_set", set)
+				.Int("holds_damaged", tpLedger.HoldsWithDamage)
+				.Int("hold_damaged_permille", set > 0 ? (int)(tpLedger.HoldsWithDamage * 1000L / set) : 0)
+				.Int("hold_ticks", tpLedger.HoldTicks)
+				.Int("entries_written", tpLedger.EntriesWritten)
+				.Int("entries_consumed", tpLedger.EntriesConsumed)
+				.Int("entries_expired", tpLedger.EntriesExpired)
+				.Int("entries", tpLedger.EntryCount)
+				.Int("reservations", tpLedger.ReservationCount));
+		}
+#endif
 
 		/// <summary>
 		/// One detected shot (07 F3, F4c). The entry goes to the target this module ordered, and only while that order is the shooter's
@@ -153,13 +235,14 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>Step 2: reconcile the target, then need = shown health - own shots in flight - other squads' reservations; a held target needs 0.</summary>
-		long TpLedgerNeed(TargetPrioSquadState st, Actor target, long health, int now, int interval)
+		long TpLedgerNeed(TargetPrioSquadState st, Actor target, long health, int now, int interval, out bool held)
 		{
 			if (!tpLedgerTypes.TryGetValue(target.Info.Name, out var typeKey))
 				tpLedgerTypes.Add(target.Info.Name, typeKey = tpLedgerTypes.Count + 1);
 
 			tpLedger.Reconcile(target.ActorID, typeKey, health, now, interval);
-			if (tpLedger.IsHeld(target.ActorID, now))
+			held = tpLedger.IsHeld(target.ActorID, now);
+			if (held)
 				return 0;
 
 			return Math.Max(0, health - tpLedger.InFlight(target.ActorID) - tpLedger.Reserved(target.ActorID, st.Seq, now, interval));

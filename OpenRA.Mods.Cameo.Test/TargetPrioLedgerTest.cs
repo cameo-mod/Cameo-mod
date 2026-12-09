@@ -387,6 +387,108 @@ namespace OpenRA.Mods.Cameo.Test
 			ClassicAssert.AreEqual(0, l.ForgetStale(311, 300), "B (reconciled at 200) stays");
 		}
 
+		[Test]
+		public void HoldCountersCountHoldsAndHoldsThatStillTookDamage()
+		{
+			// Fable A1 (arming, 32ec768f): read gate damaged / set above 0.3 in the first armed game.
+			var l = new TargetPrioLedger(150);
+			See(l, A, 500, 100);
+			See(l, B, 500, 100);
+			l.RecordShot(1, A, 100, 100, 10, 100);
+			l.RecordShot(2, B, 100, 100, 10, 100);
+			See(l, A, 500, 110);
+			See(l, B, 500, 110);
+			See(l, A, 500, 120); // hold A until 270
+			See(l, B, 500, 120); // hold B until 270
+			ClassicAssert.AreEqual(2, l.HoldsSet);
+			ClassicAssert.AreEqual(0, l.HoldsWithDamage);
+
+			See(l, A, 450, 130); // A lost health during its hold
+			See(l, A, 400, 140); // the same hold counts once
+			See(l, B, 500, 130); // B did not
+			ClassicAssert.AreEqual(1, l.HoldsWithDamage);
+
+			See(l, B, 300, 270); // B's hold ended at 270: a later drop is not a hold with damage
+			ClassicAssert.AreEqual(1, l.HoldsWithDamage);
+			ClassicAssert.AreEqual(2, l.HoldsSet);
+		}
+
+		[Test]
+		public void RenewSquadReplacesTheShootersReservationInThatSquadOnly()
+		{
+			// Fable A3: a refused squad keeps firing; a shot ends the reservation, the renewal reserves the next volley, never twice.
+			var l = new TargetPrioLedger();
+			l.Reserve(1, 5, A, 300, 120);
+			l.Reserve(2, 5, A, 70, 120);
+			l.RecordShot(5, 0, 0, 110, 0, 110); // a shot ends every reservation of the shooter
+			ClassicAssert.AreEqual(0, l.Reserved(A, 99, 110, Interval));
+
+			l.Reserve(2, 5, A, 70, 120); // another squad's reservation of the same shooter: the renewal leaves it
+			l.RenewSquad(1, 5, A, 300, 200);
+			l.RenewSquad(1, 5, A, 300, 250);
+			ClassicAssert.AreEqual(370, l.Reserved(A, 99, 150, Interval), "one renewed reservation of squad 1 plus squad 2's");
+			ClassicAssert.AreEqual(70, l.Reserved(A, 1, 150, Interval), "squad 1 does not count its own");
+			ClassicAssert.AreEqual(300, l.Reserved(A, 2, 349, Interval), "the renewal lands at 250 and lives until 250 + interval");
+			ClassicAssert.AreEqual(0, l.Reserved(A, 2, 350, Interval));
+		}
+
+		[Test]
+		public void ForgetShooterEndsADeadShootersReservationBeforeItsImpact()
+		{
+			// Fable A4: without the call a dead shooter's reservation lived until impact + interval.
+			var l = new TargetPrioLedger();
+			l.Reserve(1, 5, A, 300, 200);
+			ClassicAssert.AreEqual(300, l.Reserved(A, 2, 150, Interval));
+			l.ForgetShooter(5);
+			ClassicAssert.AreEqual(0, l.Reserved(A, 2, 150, Interval));
+		}
+
+		[Test]
+		public void ArmingNotesAreWiredOnlyWhenTheLedgerIsOn()
+		{
+			var w = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrioLedger.cs");
+			var m = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs");
+
+			// A1: the summary line is DEV only; a release build compiles none of it.
+			var release = System.Text.RegularExpressions.Regex.Replace(w, @"#if CAMEO_DEV_LOGGING.*?#endif", "", System.Text.RegularExpressions.RegexOptions.Singleline);
+			StringAssert.Contains("TpLedgerReport(now);", w);
+			StringAssert.DoesNotContain("TpLedgerReport", release);
+			StringAssert.DoesNotContain("\"tp_ledger\"", release);
+			StringAssert.Contains(".Int(\"hold_damaged_permille\", set > 0 ? (int)(tpLedger.HoldsWithDamage * 1000L / set) : 0)", w);
+
+			// A2: held targets are counted apart from covered; with the row off held is -1 and the tp_plan line and its change key are as before.
+			StringAssert.Contains("if (ledger && tpHeld[j])\n\t\t\t\t\t\theld++;", m);
+			StringAssert.Contains("TpLog(owner, st, \"alloc\", targets, covered, partial, pairs, purpose, steps, approximate, ledger ? held : -1);", m);
+			StringAssert.Contains("+ (held >= 0 ? \":held\" + held : \"\");", m);
+			StringAssert.Contains("if (held >= 0)\n\t\t\t\tline.Int(\"held\", held);", m);
+
+			// A3: a refused squad renews its kept reservations, only with the row on.
+			StringAssert.Contains("if (ledgerOn)\n\t\t\t\t\tTpLedgerKeep(st, now);", m);
+			StringAssert.Contains("if (s.ResPlan == st.LedgerPlan && s.ResTarget == kv.Value.ActorID && s.ResVolley > 0)", w);
+
+			// A4: a dead, gone or departed member ends its reservations.
+			StringAssert.Contains("if (ledgerOn && (a.IsDead || !a.IsInWorld || (members != null && !st.MemberSet.Contains(a))))\n\t\t\t\t\ttpLedger.ForgetShooter(a.ActorID);", m);
+
+			// A5 + Leader condition 1: the ledger charge is the only new quota write, and it runs only with the row on (off = today's cost).
+			StringAssert.Contains("if (ledger)\n\t\t\t\tTpLedgerCharge(ledgerWork);", m);
+			ClassicAssert.AreEqual(1, Count(m, "TpLedgerCharge("), "one call in the allocator, under if (ledger)");
+			ClassicAssert.AreEqual(2, Count(w, "TpLedgerCharge("), "the definition and the call in TpLedgerKeep (reached only under if (ledgerOn))");
+			ClassicAssert.AreEqual(1, Count(w, "tpPairsUsed +="), "the ledger partial writes the quota only in TpLedgerCharge");
+			ClassicAssert.AreEqual(1, Count(m, "TpLedgerKeep("));
+			StringAssert.Contains("var ledgerOn = TpLedgerOn;", m);
+			StringAssert.Contains("public readonly int TargetPrioLedgerCostDivisor = 8;", Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TargetPrio.cs"));
+			StringAssert.Contains("var divisor = Math.Max(1, Info.TargetPrioLedgerCostDivisor);", w);
+		}
+
+		static int Count(string text, string needle)
+		{
+			var n = 0;
+			for (var i = text.IndexOf(needle, System.StringComparison.Ordinal); i >= 0; i = text.IndexOf(needle, i + needle.Length, System.StringComparison.Ordinal))
+				n++;
+
+			return n;
+		}
+
 		static string Source(string file) => System.IO.File.ReadAllText(System.IO.Path.Combine(System.AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		[Test]
@@ -405,7 +507,7 @@ namespace OpenRA.Mods.Cameo.Test
 			StringAssert.Contains("tpLedger.ForgetStale(now, TpLedgerForgetTicks);", w);
 
 			var m = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs");
-			StringAssert.Contains("if (ledger)\n\t\t\t\t\t\talloc.Need[j] = TpLedgerNeed(st, t, alloc.Need[j], now, interval);", m);
+			StringAssert.Contains("if (ledger)\n\t\t\t\t\t{\n\t\t\t\t\t\t// Fable A5: one pass over the ledger's entries and reservations per kept target.\n\t\t\t\t\t\talloc.Need[j] = TpLedgerNeed(st, t, alloc.Need[j], now, interval, out var isHeld);", m);
 			StringAssert.Contains("tpLedger.ReplaceSquad(st.Seq);", m);
 			StringAssert.Contains("if (st.Seq != 0 && TpLedgerOn)\n\t\t\t\ttpLedger.EndSquad(st.Seq);", m);
 		}

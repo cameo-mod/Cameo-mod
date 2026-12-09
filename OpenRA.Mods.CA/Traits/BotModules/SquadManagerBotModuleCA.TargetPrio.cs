@@ -44,6 +44,9 @@ namespace OpenRA.Mods.CA.Traits
 		public int LastPairs;
 		public string LastSummary;
 
+		/// <summary>TP-2 S2-LEDGER (Fable A3): the serial of this squad's last ledger plan; a shooter's kept reservation must carry it.</summary>
+		public int LedgerPlan;
+
 		// Reused per plan (no allocation after the first visits).
 		public readonly List<Actor> Shooters = new();
 		public readonly List<Actor> Targets = new();
@@ -134,6 +137,12 @@ namespace OpenRA.Mods.CA.Traits
 			public IReloadModifier[] Reload;
 			public int[] ReloadValues;
 			public AttackFollow[] Follow;
+
+			// Fable A3: the reservation the last ledger plan made for this shooter (plan serial, target, volley, landing offset a).
+			public int ResPlan;
+			public uint ResTarget;
+			public long ResVolley;
+			public int ResOffset;
 		}
 
 		AblationLatch ablateTpFocusGuerrilla;
@@ -378,8 +387,14 @@ namespace OpenRA.Mods.CA.Traits
 					|| (members != null && !st.MemberSet.Contains(kv.Key)))
 					st.Pruned.Add(kv.Key);
 
+			// Fable A4 (arming, 32ec768f): a member dead, gone or out of the squad ends its reservations at once (row tp_ledger only).
+			var ledgerOn = TpLedgerOn;
 			foreach (var a in st.Pruned)
+			{
 				st.Ordered.Remove(a);
+				if (ledgerOn && (a.IsDead || !a.IsInWorld || (members != null && !st.MemberSet.Contains(a))))
+					tpLedger.ForgetShooter(a.ActorID);
+			}
 
 			// Targets: seen now only.
 			st.Targets.Clear();
@@ -434,6 +449,11 @@ namespace OpenRA.Mods.CA.Traits
 				: tpPairsUsed > 0 && tpPairsUsed + cost > Math.Max(1, Info.TargetPrioPairQuota))
 			{
 				KeepLastPlan(st);
+
+				// Fable A3 (row tp_ledger only): the refused squad keeps firing on its last plan, so its shots are sampled and its kept reservations renewed.
+				if (ledgerOn)
+					TpLedgerKeep(st, now);
+
 				TpLog(owner, st, "quota", 0, 0, 0, 0, purpose);
 				return st;
 			}
@@ -560,10 +580,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			// TP-2 S2-LEDGER (row tp_ledger, default off): shots since the last sample, then this plan replaces the squad's reservations.
 			var ledger = TpLedgerOn;
+			long ledgerWork = 0;
+			var held = 0;
 			if (ledger)
 			{
-				TpLedgerVisit(st, now, table);
+				ledgerWork = TpLedgerVisit(st, now, table);
 				tpLedger.ReplaceSquad(st.Seq);
+				st.LedgerPlan = ++tpLedgerPlanSerial;
 			}
 
 			for (var g = 0; g < groups && free.Count > 0; g++)
@@ -607,7 +630,13 @@ namespace OpenRA.Mods.CA.Traits
 					alloc.TargetId[j] = t.ActorID;
 					alloc.Need[j] = t.TraitOrDefault<IHealth>()?.HP ?? 0;
 					if (ledger)
-						alloc.Need[j] = TpLedgerNeed(st, t, alloc.Need[j], now, interval);
+					{
+						// Fable A5: one pass over the ledger's entries and reservations per kept target.
+						alloc.Need[j] = TpLedgerNeed(st, t, alloc.Need[j], now, interval, out var isHeld);
+						tpHeld[j] = isHeld;
+						ledgerWork += tpLedger.EntryCount + tpLedger.ReservationCount;
+					}
+
 					alloc.Strength[j] = TpStrength(kept[j].Class, t, free);
 					alloc.Cost[j] = t.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 					alloc.DistSq[j] = kept[j].DistSq;
@@ -634,7 +663,10 @@ namespace OpenRA.Mods.CA.Traits
 				targets += keptActors.Count;
 				for (var j = 0; j < keptActors.Count; j++)
 				{
-					if (alloc.State[j] == TargetPrioTargetState.Covered)
+					// Fable A2: a held target (need 0) is counted as held, not as covered.
+					if (ledger && tpHeld[j])
+						held++;
+					else if (alloc.State[j] == TargetPrioTargetState.Covered)
 						covered++;
 					else if (alloc.State[j] == TargetPrioTargetState.Partial)
 						partial++;
@@ -650,6 +682,11 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							var p = TargetPrioAllocator.Pair(i, alloc.Assigned[i]);
 							tpLedger.Reserve(st.Seq, free[i].ActorID, alloc.TargetId[alloc.Assigned[i]], alloc.Volley[p], now + alloc.Impact[p]);
+							var s = ShooterOf(free[i]);
+							s.ResPlan = st.LedgerPlan;
+							s.ResTarget = alloc.TargetId[alloc.Assigned[i]];
+							s.ResVolley = alloc.Volley[p];
+							s.ResOffset = alloc.Impact[p];
 						}
 					}
 					else
@@ -660,7 +697,12 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			st.LastPairs = pairs;
-			TpLog(owner, st, "alloc", targets, covered, partial, pairs, purpose, steps, approximate);
+
+			// Fable A5 (row tp_ledger only): the ledger work of this visit is charged to the pair quota; off = no charge, the S2 (f) cost.
+			if (ledger)
+				TpLedgerCharge(ledgerWork);
+
+			TpLog(owner, st, "alloc", targets, covered, partial, pairs, purpose, steps, approximate, ledger ? held : -1);
 		}
 
 		void PlanKernel(TargetPrioSquadState st, int horizon, BotWeaponModelTable table)
@@ -713,18 +755,20 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Decision log (06 section 8; change-only, release-safe: ids and counts of observed actors).</summary>
 		void TpLog(SquadCA owner, TargetPrioSquadState st, string mode, int targets, int covered, int partial, int pairs, TargetPrioPurpose purpose,
-			int subsetSteps = 0, bool approximate = false)
+			int subsetSteps = 0, bool approximate = false, int held = -1)
 		{
 			if (!DecisionLogOn)
 				return;
 
+			// Fable A2: held is -1 while the row tp_ledger is off, so the line and its change key stay as before.
 			var free = st.Shooters.Count - st.Plan.Count;
-			var summary = mode + ":" + purpose + ":" + st.Shooters.Count + "/" + targets + "/" + covered + "/" + partial + "/" + free + (approximate ? ":approx" : "");
+			var summary = mode + ":" + purpose + ":" + st.Shooters.Count + "/" + targets + "/" + covered + "/" + partial + "/" + free + (approximate ? ":approx" : "")
+				+ (held >= 0 ? ":held" + held : "");
 			if (summary == st.LastSummary)
 				return;
 
 			st.LastSummary = summary;
-			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
+			var line = BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
 				.Int("seat", DecisionSeat)
 				.Str("topic", "tp_plan")
 				.Str("reason", mode)
@@ -737,7 +781,11 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("free", free)
 				.Int("pairs", pairs)
 				.Int("subset_steps", subsetSteps)
-				.Bool("approximate", approximate));
+				.Bool("approximate", approximate);
+			if (held >= 0)
+				line.Int("held", held);
+
+			decisionHub.Decisions.Commit(line);
 		}
 
 		/// <summary>One changed assignment (06 section 8): shooter, target, reason.</summary>

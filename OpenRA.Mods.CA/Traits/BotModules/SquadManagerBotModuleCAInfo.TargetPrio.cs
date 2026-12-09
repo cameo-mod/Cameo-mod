@@ -69,5 +69,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("TARGET-PRIO: work quota per world tick per bot, in shooter-target pairs (06 section 7). A squad over the quota keeps its last plan.")]
 		public readonly int TargetPrioPairQuota = 2000;
+
+		[Desc("TARGET-PRIO TP-2 S2-LEDGER (row tp_ledger only): ledger work per pair unit of the quota above. A visit's ledger work (armament samples plus, per kept " +
+			"target, one pass over the ledger's entries and reservations) is charged as ceil(work / this). Floor 1. Unused while the row is off.")]
+		public readonly int TargetPrioLedgerCostDivisor = 8;
 	}
 }

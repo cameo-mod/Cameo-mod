@@ -64,6 +64,7 @@ namespace OpenRA.Mods.CA.Traits
 			public int Misses;
 			public int HoldUntil = int.MinValue;
 			public int LastReconcile = int.MinValue;
+			public bool HoldDamaged;
 		}
 
 		readonly List<Entry> entries = new();
@@ -80,6 +81,14 @@ namespace OpenRA.Mods.CA.Traits
 		public int EntriesWritten { get; private set; }
 		public int EntriesConsumed { get; private set; }
 		public int EntriesExpired { get; private set; }
+
+		/// <summary>
+		/// Fable A1 (arming, 32ec768f): holds set, and holds during which the held target still lost health (a reconcile before
+		/// holdUntil with a drop; counted once per hold). A high ratio means the hold is too eager (a flight estimate early by two
+		/// visits holds a killable target): read gate for the first armed game, damaged / set above 0.3.
+		/// </summary>
+		public int HoldsSet { get; private set; }
+		public int HoldsWithDamage { get; private set; }
 
 		/// <summary>Live entries and reservations (all targets).</summary>
 		public int EntryCount => entries.Count;
@@ -182,6 +191,13 @@ namespace OpenRA.Mods.CA.Traits
 			state.HasHealth = true;
 			state.LastHealth = shownHealth;
 
+			// Fable A1: the held target lost health during its hold (once per hold).
+			if (drop > 0 && now < state.HoldUntil && !state.HoldDamaged)
+			{
+				state.HoldDamaged = true;
+				HoldsWithDamage++;
+			}
+
 			// c(j) sample input: due entries not yet sampled, at full damage, before expiry (one sample per entry, N1).
 			long newlyDue = 0;
 			for (var i = 0; i < entries.Count; i++)
@@ -253,7 +269,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (state.Misses >= 2)
 				{
 					state.HoldUntil = now + HoldTicks;
+					state.HoldDamaged = false;
 					state.Misses = 0;
+					HoldsSet++;
 				}
 			}
 			else
@@ -290,6 +308,20 @@ namespace OpenRA.Mods.CA.Traits
 		public void Reserve(int squadSeq, uint shooterId, uint targetId, long damage, int expectedImpactTick)
 		{
 			reservations.Add(new Reservation { Squad = squadSeq, Shooter = shooterId, Target = targetId, Damage = damage, ExpectedImpact = expectedImpactTick });
+		}
+
+		/// <summary>
+		/// Fable A3 (arming, 32ec768f): a squad the quota refused keeps firing on its last plan, so the caller renews the reservation
+		/// of each shooter still ordered on the same live target: the shooter's reservation in this squad (if any) is replaced by one
+		/// landing at <paramref name="expectedImpactTick"/>. A shot already ended it (RecordShot); renewing reserves the next volley.
+		/// </summary>
+		public void RenewSquad(int squadSeq, uint shooterId, uint targetId, long damage, int expectedImpactTick)
+		{
+			for (var i = reservations.Count - 1; i >= 0; i--)
+				if (reservations[i].Squad == squadSeq && reservations[i].Shooter == shooterId)
+					reservations.RemoveAt(i);
+
+			Reserve(squadSeq, shooterId, targetId, damage, expectedImpactTick);
 		}
 
 		/// <summary>Damage reserved on the target by OTHER squads; a reservation is live until expectedImpact + interval (test 44).</summary>
