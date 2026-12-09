@@ -141,7 +141,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var play = RepoFile(Bots + "SquadManagerBotModuleCA.TankSneak.cs");
 			Assert.That(play, Does.Not.Contain("new[] { true, false }"));
 			var dir = RepoFile(Bots + "SquadManagerBotModuleCA.PressureDirector.cs");
-			Assert.That(dir, Does.Contain("var sites = observedBuf;")).And.Not.Contain("new List<PressureSite>()");
+			Assert.That(dir, Does.Contain("var sites = observedBuf;").And.Not.Contain("new List<PressureSite>()"));
 		}
 	}
 }
