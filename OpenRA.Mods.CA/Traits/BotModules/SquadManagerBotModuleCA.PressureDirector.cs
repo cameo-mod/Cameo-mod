@@ -224,7 +224,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					var a = u.Actor;
 					if (a == null || a.IsDead || !a.IsInWorld || !m.PressureMatches(a, category) || m.Info.ExcludeFromSquadsTypes.Contains(a.Info.Name)
-						|| m.IsNavalUnit(a) || BotUnitLeases.IsClaimedByOther(leases, a, m.LeaseOwner))
+						|| m.IsNavalUnit(a) || BotUnitLeases.IsClaimedByOther(leases, a, SquadManagerBotModuleCA.LeaseOwner))
 						continue;
 
 					if (maxUnitValue > 0 && m.UnitValue(a) > maxUnitValue)
@@ -303,7 +303,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					squad.Units.Remove(u);
 					if (leases != null && m.claimedBySquads.Remove(u.Actor))
-						BotMissionLease.End(leases, u.Actor, m.LeaseOwner, BotLeasePurpose.Squad);
+						BotMissionLease.End(leases, u.Actor, SquadManagerBotModuleCA.LeaseOwner, BotLeasePurpose.Squad);
 
 					m.unitsHangingAroundTheBase.Add(u);
 				}

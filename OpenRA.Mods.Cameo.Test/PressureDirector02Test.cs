@@ -75,10 +75,10 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ClaimsMovesAndReleasesGoThroughTheExistingLeaseMembershipAndOrderAuthority()
 		{
 			var dir = RepoFile(Bots + "SquadManagerBotModuleCA.PressureDirector.cs");
-			Assert.That(dir, Does.Contain("BotUnitLeases.IsClaimedByOther(leases, a, m.LeaseOwner)"), "N3: a unit another module leases is never claimed");
+			Assert.That(dir, Does.Contain("BotUnitLeases.IsClaimedByOther(leases, a, SquadManagerBotModuleCA.LeaseOwner)"), "N3: a unit another module leases is never claimed");
 			Assert.That(dir, Does.Contain("squad = m.RegisterNewSquad(m.pressureBot, SquadCAType.Guerrilla, null, false);"), "the squad book, not a second owner list");
 			Assert.That(dir, Does.Contain("squad.Units.Add(u);\n\t\t\t\t\tm.unitsHangingAroundTheBase.Remove(u);"), "a claimed unit leaves the idle pool");
-			Assert.That(dir, Does.Contain("BotMissionLease.End(leases, u.Actor, m.LeaseOwner, BotLeasePurpose.Squad)"), "release ends the lease as DismissSquad does");
+			Assert.That(dir, Does.Contain("BotMissionLease.End(leases, u.Actor, SquadManagerBotModuleCA.LeaseOwner, BotLeasePurpose.Squad)"), "release ends the lease as DismissSquad does");
 			Assert.That(dir, Does.Contain("m.DismissSquad(squad);"), "an emptied squad goes through the ordinary dismissal");
 			Assert.That(Count(dir, ".QueueOrder("), Is.EqualTo(2), "Move and the Stop of Release: the existing order path only");
 			Assert.That(dir, Does.Contain("m.RaidObservedEconomy()"), "R3: sightings come from the observed-economy seam");
