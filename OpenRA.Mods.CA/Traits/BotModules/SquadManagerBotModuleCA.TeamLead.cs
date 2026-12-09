@@ -588,6 +588,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (TeamLeadOpenOrder() is { GatherOnly: true } rally)
 			{
 				TeamLeadPromoteRally(rally, now);
+				ArmyLivePublishWhy(rally.GatherOnly ? "rally_open" : "published_promote", now);
 				return;
 			}
 
@@ -598,10 +599,17 @@ namespace OpenRA.Mods.CA.Traits
 				TeamLeadAllInRecord("all_in_start", open, "why=" + allIn + " upgraded=1");
 			}
 
+			// ARMY-LIVE-01 slice A (row al_publish_why): every return below names its reason in a tl_publish row (no-op with the row or the decision log off).
 			if (now < initialAttackDelay || TeamLeadOpenOrder() != null)
+			{
+				ArmyLivePublishWhy(now < initialAttackDelay ? "initial_delay" : "order_open", now);
 				return;
+			}
 
 			// TEAM-GATHER-02 (tl_grace_rally): no new order right after a cancel (V04: a rally order was re-published every ~500 ticks).
+			if (ArmyLivePublishWhyOn && TeamLeadGraceRallyOn && TeamLeadCA.RepublishHeld(now, team.LastCancelTick, Info.TeamLeadRepublishHoldTicks))
+				ArmyLivePublishWhy("republish_hold", now);
+
 			if (TeamLeadGraceRallyOn && TeamLeadCA.RepublishHeld(now, team.LastCancelTick, Info.TeamLeadRepublishHoldTicks))
 				return;
 
@@ -623,16 +631,26 @@ namespace OpenRA.Mods.CA.Traits
 					blob.Units, Info.TeamLeadJoinMinUnits);
 			// TEAM-GATHER-02 (tl_join_merge): a rally order only for a team army that already reaches WAVE-MIN; below that floor nothing is published and nothing churns.
 			// (The ceil(idle / 2) term of BlobLaunch01CA.MinUnits is always met by the team own count here, so the unit bar of this floor is the WAVE-MIN units.)
+			var rallyFloor = false;
 			if (why == TeamLeadCA.PublishWhy.Gather && TeamLeadJoinMergeOn
 				&& !TeamLeadCA.RallyFloorPassed(blob.Units, blob.Value, BlobLaunch01CA.MinUnits(minUnits, blob.Units), minValue))
+			{
 				why = TeamLeadCA.PublishWhy.None;
+				rallyFloor = true;
+			}
 
 			if (why == TeamLeadCA.PublishWhy.None)
+			{
+				ArmyLivePublishWhy(rallyFloor ? "rally_floor" : !ready ? "below_bars" : "cadence_wait", now, readyBlob.Units, readyBlob.Value, barUnits, barValue);
 				return;
+			}
 
 			var home = AggTeamHomePos();
 			teamLeadAllInPicking = allIn != null && why == TeamLeadCA.PublishWhy.Ready;
 			var picked = TeamLeadPickTarget(home, now, out var target, out var targetId);
+			if (!picked)
+				ArmyLivePublishWhy("no_target", now, blob.Units, blob.Value, barUnits, barValue);
+
 			teamLeadAllInPicking = false;
 			StalemateScoutIdle(picked, now, allIn != null, blob.Units, blob.Value);
 			if (!picked)
@@ -643,6 +661,7 @@ namespace OpenRA.Mods.CA.Traits
 			var forced = TeamLeadCA.FallbackForced(now, team.LastOrderTick, Info.TeamLeadFallbackTicks);
 			var order = TeamLeadIssue(home, target, targetId, now);
 			StalemateScoutPublished(order, targetId, target, now);
+			ArmyLivePublishWhy(why == TeamLeadCA.PublishWhy.Gather ? "published_rally" : "published", now, blob.Units, blob.Value, barUnits, barValue);
 			if (why == TeamLeadCA.PublishWhy.Gather)
 				order.MakeGatherOnly();
 			else if (allIn != null)
