@@ -713,6 +713,8 @@ namespace OpenRA.Mods.CA.Traits
 		void TeamLeadJoin(IBot bot, int now)
 		{
 			var order = TeamLeadOpenOrder();
+			// ARMY-BLOB-01 F1e E2 (Fable review F1): a member freezes its bar for the order while its pool is still whole (write-once; the leader froze at issue).
+			WaveBarFreeze(order);
 
 			// CONSOLIDATE-02 Q4 (Opus D3): after the push a persistent order takes reinforcements only as a WAVE-MIN group (never a unit that walks to the target alone).
 			if (order is { Persistent: true, Pushed: true })
@@ -817,6 +819,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (TeamLeadPushProgressOn)
 				rally = TeamLeadRallyOutOfBase(rally, target);
 			var order = teamLeadTeam.Issue(teamLeadKey, rally, target, targetActorId, now);
+			// ARMY-BLOB-01 F1e E2 (wave_bar_value_aware, Fable review F1): the order's one unit bar is frozen now, from the roster that launched it.
+			WaveBarFreeze(order);
 			// CONSOLIDATE-02 Q4 (sq_order_engaged): the order stays open through Push and Engaged until the blob is spent (Done).
 			if (ArmyOrderEngagedOn)
 				order.MakePersistent();

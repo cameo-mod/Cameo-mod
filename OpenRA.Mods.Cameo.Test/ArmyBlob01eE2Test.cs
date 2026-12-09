@@ -82,18 +82,23 @@ namespace OpenRA.Mods.Cameo.Test
 		public void OneBarPerOrderGenerationFromLaunchToTimeout()
 		{
 			var gen = new WaveBarGeneration();
-			Assert.That(gen.NeedsLive(WaveBarGeneration.NoOrder), Is.True);
 			Assert.That(gen.Read(WaveBarGeneration.NoOrder, 9, 12), Is.EqualTo(9), "no order: the live bar (the launch question)");
 			Assert.That(gen.Read(WaveBarGeneration.NoOrder, 12, 12), Is.EqualTo(12), "no order: still live");
+			Assert.That(gen.Freeze(WaveBarGeneration.NoOrder, 9), Is.False, "no order, no generation");
 
-			Assert.That(gen.NeedsLive(7), Is.True, "a new order takes the live bar once");
-			Assert.That(gen.Read(7, 9, 12), Is.EqualTo(9));
-			Assert.That(gen.NeedsLive(7), Is.False);
+			// Fable E2 review F2: reading never writes. A reader of a generation that is not frozen yet (e.g. a DEV-only log row) gets the live bar and stores nothing.
+			Assert.That(gen.Read(7, 12, 12), Is.EqualTo(12));
+			Assert.That(gen.IsFrozen(7), Is.False, "a read did not freeze");
+
+			Assert.That(gen.Freeze(7, 9), Is.True, "the writer freezes the launch bar once");
+			Assert.That(gen.IsFrozen(7), Is.True);
+			Assert.That(gen.Freeze(7, 12), Is.False, "write-once: a later join cannot replace it");
 			Assert.That(gen.Read(7, 12, 12), Is.EqualTo(9), "losses or eligibility changes after the launch change the force, never the requirement");
 			Assert.That(gen.Read(7, 3, 12), Is.EqualTo(9));
 			Assert.That(gen.Read(7, 12, 8), Is.EqualTo(8), "never above the seat's current tier bar");
 
-			Assert.That(gen.Read(8, 11, 12), Is.EqualTo(11), "the next order is a new generation");
+			Assert.That(gen.Read(8, 11, 12), Is.EqualTo(11), "the next order reads live until its own freeze");
+			Assert.That(gen.Freeze(8, 11), Is.True);
 			Assert.That(gen.Seq, Is.EqualTo(8));
 		}
 
@@ -108,9 +113,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var launchBar = gen.Read(WaveBarGeneration.NoOrder, WaveBarValueAware.UnitBar(12, 6000, Units, Value, 6), 12);
 			Assert.That(WaveMinCA.Passes(Units, Value, launchBar, 6000), Is.True, "the launch passes at 9");
 
-			var frozen = gen.Read(1, WaveBarValueAware.UnitBar(12, 6000, Units, Value, 6), 12);
-			var later = gen.Read(1, 12, 12);
-			Assert.That(later, Is.EqualTo(frozen));
+			// Issue freezes from the same roster; afterwards the marching squads leave the census (the live bar would say 12), the frozen 9 holds.
+			Assert.That(gen.Freeze(1, WaveBarValueAware.UnitBar(12, 6000, Units, Value, 6)), Is.True);
+			var later = gen.Read(1, WaveBarValueAware.UnitBar(12, 6000, 0, 0, 6), 12);
+			Assert.That(later, Is.EqualTo(launchBar));
 			var needUnits = TeamLeadCA.ArrivedBarUnits(later, Units, 75);
 			Assert.That(TeamLeadCA.PushBarPassed(Units, Value, 3, needUnits, 6000), Is.True, "the push bar reads the frozen 9, not 12");
 			Assert.That(TeamLeadCA.BarTimeoutPush(1000 + 3000, 1000, 3000, Units, Value, 3, later, 6000), Is.True, "the timeout pushes the blob that launched");
@@ -138,7 +144,23 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var bar = Source(Bots + "SquadManagerBotModuleCA.WaveBar.cs");
 			Assert.That(bar, Does.Contain("return order != null && order.Phase != TeamLeadOrderPhase.Done ? order.Seq : WaveBarGeneration.NoOrder;"), "an order is a generation until closed or cancelled");
-			Assert.That(bar, Does.Contain("var live = fresh ? WaveBarLiveUnits(tierUnits, valueBar) : tierUnits;"), "the census runs only when the bar is not frozen");
+			Assert.That(bar, Does.Contain("var live = waveBarGeneration.IsFrozen(seq) ? tierUnits : WaveBarLiveUnits(tierUnits, valueBar);"), "the census runs only when the bar is not frozen");
+
+			// Fable E2 review F1/F2: two writers, both while the launch roster is whole; reading never writes.
+			var reader = bar[bar.IndexOf("int WaveBarUnits(", StringComparison.Ordinal)..bar.IndexOf("void WaveBarFreeze(", StringComparison.Ordinal)];
+			Assert.That(reader, Does.Not.Contain("Freeze("), "WaveBarUnits (every WaveMinBars reader, DEV log rows included) never freezes");
+			var lead = Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
+			Assert.That(lead, Does.Contain("var order = teamLeadTeam.Issue(teamLeadKey, rally, target, targetActorId, now);\n"
+				+ "\t\t\t// ARMY-BLOB-01 F1e E2 (wave_bar_value_aware, Fable review F1): the order's one unit bar is frozen now, from the roster that launched it.\n"
+				+ "\t\t\tWaveBarFreeze(order);\n"), "the leader freezes right after the issue, before TeamLeadPincerPlan (which returns early with the pincer-at-push armed)");
+			Assert.That(lead, Does.Contain("void TeamLeadJoin(IBot bot, int now)\n\t\t{\n\t\t\tvar order = TeamLeadOpenOrder();\n"
+				+ "\t\t\t// ARMY-BLOB-01 F1e E2 (Fable review F1): a member freezes its bar for the order while its pool is still whole (write-once; the leader froze at issue).\n"
+				+ "\t\t\tWaveBarFreeze(order);\n"), "a member freezes at the top of its join, before any unit leaves the pool");
+			var all = string.Empty;
+			foreach (var f in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "source", Bots), "SquadManagerBotModuleCA*.cs"))
+				all += File.ReadAllText(f).Replace("\r\n", "\n");
+			Assert.That(Regex.Matches(all, @"WaveBarFreeze\(").Count, Is.EqualTo(3), "the definition and the two writers");
+			Assert.That(Regex.Matches(all, @"waveBarGeneration\.Freeze\(").Count, Is.EqualTo(1), "only WaveBarFreeze writes the generation");
 			Assert.That(bar, Does.Contain("if (waveBarLiveTick == now && waveBarLiveTier == tierUnits && waveBarLiveValueBar == valueBar)\n\t\t\t\treturn waveBarLiveUnits;"), "at most once per tick (PERF)");
 
 			var eligible = bar[bar.IndexOf("bool WaveBarEligible(", StringComparison.Ordinal)..bar.IndexOf("void WaveBarLog(", StringComparison.Ordinal)];

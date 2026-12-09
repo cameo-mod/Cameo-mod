@@ -24,12 +24,18 @@ namespace OpenRA.Mods.CA.Traits
 
 		(int Units, int Value) WaveMinBars()
 		{
-			var limits = botLimits?.Info;
-			var units = WaveMinCA.Effective(limits?.WaveMinUnits ?? -1, Info.WaveMinUnits);
-			var value = WaveMinCA.Effective(limits?.WaveMinValue ?? -1, Info.WaveMinValue);
+			var (units, value) = WaveMinTierBars();
 
 			// ARMY-BLOB-01 F1e E2 (wave_bar_value_aware): the unit bar follows the eligible roster's value and is frozen per order generation; every WAVE-MIN reader comes through here.
 			return (WaveBarValueAwareOn ? WaveBarUnits(units, value) : units, value);
+		}
+
+		/// <summary>The tier's WAVE-MIN bars (difficulty line raised by the personality floor), before F1e E2.</summary>
+		(int Units, int Value) WaveMinTierBars()
+		{
+			var limits = botLimits?.Info;
+			return (WaveMinCA.Effective(limits?.WaveMinUnits ?? -1, Info.WaveMinUnits),
+				WaveMinCA.Effective(limits?.WaveMinValue ?? -1, Info.WaveMinValue));
 		}
 
 		/// <summary>True when the idle pool is below the tier's wave minimum, so the wave stays at home (the pool keeps growing meanwhile).</summary>

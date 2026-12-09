@@ -50,17 +50,26 @@ namespace OpenRA.Mods.CA.Traits
 			return order != null && order.Phase != TeamLeadOrderPhase.Done ? order.Seq : WaveBarGeneration.NoOrder;
 		}
 
-		/// <summary>E2: the unit bar for <see cref="WaveMinBars"/>: frozen for the live order's generation, else the live value-aware bar. Never above the tier bar.</summary>
+		/// <summary>E2: the unit bar for <see cref="WaveMinBars"/>: frozen for the live order's generation, else the live value-aware bar. Never above the tier bar. A read never freezes.</summary>
 		int WaveBarUnits(int tierUnits, int valueBar)
 		{
 			var seq = WaveBarOrderSeq();
-			var fresh = waveBarGeneration.NeedsLive(seq);
-			var live = fresh ? WaveBarLiveUnits(tierUnits, valueBar) : tierUnits;
-			var units = waveBarGeneration.Read(seq, live, tierUnits);
-			if (fresh && seq >= 0)
-				WaveBarLog("frozen", seq, tierUnits, valueBar, units, force: true);
+			var live = waveBarGeneration.IsFrozen(seq) ? tierUnits : WaveBarLiveUnits(tierUnits, valueBar);
+			return waveBarGeneration.Read(seq, live, tierUnits);
+		}
 
-			return units;
+		/// <summary>
+		/// E2 / S13 T11, the ONLY writer of the generation bar (Fable E2 review F1/F2): called by the leader right after it issues the order (TeamLeadIssue) and by every member at
+		/// the top of its join (TeamLeadJoin), both while the seat's launch roster is still in its pool. Write-once per order: the leader's join and every later join are no-ops.
+		/// </summary>
+		void WaveBarFreeze(TeamLeadOrder order)
+		{
+			if (order == null || !WaveBarValueAwareOn || waveBarGeneration.IsFrozen(order.Seq))
+				return;
+
+			var (tierUnits, valueBar) = WaveMinTierBars();
+			if (waveBarGeneration.Freeze(order.Seq, WaveBarLiveUnits(tierUnits, valueBar)))
+				WaveBarLog("frozen", order.Seq, tierUnits, valueBar, waveBarGeneration.Units, force: true);
 		}
 
 		/// <summary>E2: the live value-aware bar, built at most once per tick per (tier bar, value bar).</summary>

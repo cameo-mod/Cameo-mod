@@ -49,10 +49,11 @@ namespace OpenRA.Mods.CA.Traits
 	}
 
 	/// <summary>
-	/// S13 T11 / Fable C3: ONE unit bar per wave generation. The generation is the team order (its Seq): the first read after an order opens freezes the bar the launch used,
-	/// and every later reader of that order (push bar, bar-timeout push, keep-going, pincer, rejoin, log) gets the same bar, so a blob that launched at 9 heavy units is never
-	/// asked for 12 at the push or the timeout. Losses and eligibility changes after the launch change the force, never the requirement. No open order = no generation: the
-	/// live bar (the launch question itself). The frozen bar is never above the seat's current tier bar (the bar only drops).
+	/// S13 T11 / Fable C3: ONE unit bar per wave generation. The generation is the team order (its Seq). The bar is written ONLY by <see cref="Freeze"/>, at the two points where the
+	/// seat's launch roster is still whole: the leader right after it issues the order, a member when it first sees the open order in its join (Fable E2 review F1). Every reader
+	/// of that order (push bar, bar-timeout push, keep-going, pincer, rejoin, log rows) then gets the same bar, so a blob that launched at 9 heavy units is never asked for 12 at
+	/// the push or the timeout. Reading never writes (Fable F2: a DEV-only log reader cannot change what release does); a generation not frozen yet reads the live bar. Losses and
+	/// eligibility changes after the freeze change the force, never the requirement. The bar is never above the seat's current tier bar (the bar only drops).
 	/// </summary>
 	public sealed class WaveBarGeneration
 	{
@@ -62,21 +63,22 @@ namespace OpenRA.Mods.CA.Traits
 
 		public int Units { get; private set; }
 
-		/// <summary>True when <see cref="Read"/> will take <paramref name="liveUnits"/> for this order: no open order, or a new one. The caller builds the live bar only then.</summary>
-		public bool NeedsLive(int orderSeq) => orderSeq < 0 || orderSeq != Seq;
+		/// <summary>True when the bar of this order's generation is frozen; otherwise a read takes the live bar.</summary>
+		public bool IsFrozen(int orderSeq) => orderSeq >= 0 && orderSeq == Seq;
 
-		public int Read(int orderSeq, int liveUnits, int tierUnits)
+		/// <summary>The bar for this order: the frozen one, else <paramref name="liveUnits"/>; never above the tier bar. Never stores anything.</summary>
+		public int Read(int orderSeq, int liveUnits, int tierUnits) =>
+			Math.Min(IsFrozen(orderSeq) ? Units : liveUnits, Math.Max(0, tierUnits));
+
+		/// <summary>The one writer: freezes <paramref name="liveUnits"/> for a new generation, once. False = no order or already frozen for it (nothing changed).</summary>
+		public bool Freeze(int orderSeq, int liveUnits)
 		{
-			if (orderSeq < 0)
-				return Math.Min(liveUnits, Math.Max(0, tierUnits));
+			if (orderSeq < 0 || orderSeq == Seq)
+				return false;
 
-			if (orderSeq != Seq)
-			{
-				Seq = orderSeq;
-				Units = liveUnits;
-			}
-
-			return Math.Min(Units, Math.Max(0, tierUnits));
+			Seq = orderSeq;
+			Units = liveUnits;
+			return true;
 		}
 	}
 }
