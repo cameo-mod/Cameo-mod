@@ -22,7 +22,7 @@ namespace OpenRA.Mods.CA.Traits
 	// TANK-SNEAK-01 (USER 12-08): one time per game a group of about 2000 credits of tanks, built as soon as a tank is buildable, sent along the outermost, least
 	// observed lane (the map-edge ring) to the enemy backline to kill harvesters. An IPressurePlay: the budget is the director's grant of the shared allocation,
 	// the units are claimed and moved only through the director's context (one authority, N3), and nothing is read that the seat cannot see (the observed economy,
-	// its own shroud and its threat memory; never a hidden actor or a non-allied HomeLocation). Pure rules: Squads/TankSneak.cs.
+	// its own shroud and its threat memory; never a hidden actor or a non-allied home cell). Pure rules: Squads/TankSneak.cs.
 	public partial class SquadManagerBotModuleCA
 	{
 		const string TankSneakBudgetKnob = "ts.budget";
