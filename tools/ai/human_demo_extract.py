@@ -29,13 +29,14 @@
 #   - identity: order records carry demo + renumbered seat only — no names,
 #     no client indices, no game_uid/map_uid/fingerprint/paths/timestamps
 #     (§3.4). The sealed demos file is the only place those live.
-#   - attribution (DEMO-PROV-01): an order belongs to the OWNER of its
-#     commanded actors at the order frame, never to the sending client (bots
-#     issue through the host connection, so the sender says nothing about the
-#     owner). Unknown, mixed, or non-human owners go to the quarantine file,
-#     never to human_orders.jsonl. No ownership source is built yet, and
-#     orders alone must not establish ownership (§14.1), so the default run
-#     quarantines every order.
+#   - attribution (DEMO-PROV-01, addendum 01 to contract §14.1): an order is
+#     owned only when every commanded actor id is a key of the session's
+#     player-actor-id -> client-index map (--player-map, an explicit input).
+#     The only test is key membership: no actor type is read. Building and
+#     unit orders, unmapped, mixed, or non-human owners go to the quarantine
+#     file, never to human_orders.jsonl. The sending client is never used
+#     (bots issue through the host connection). Without a map, every order
+#     is quarantined.
 #   - requested-only: completed/accepted are never set from orders (§14.1).
 #   - request-only: no unit types, no ownership/liveness, no value/spend,
 #     no wave sizes, no bank/fog/outcome inference (§14.1).
@@ -49,6 +50,8 @@
 # Usage:
 #   human_demo_extract.py <in.orarep|dir> [...] --out DIR
 #   --summary-json PATH    also write the run summary to PATH
+#   --player-map PATH      session player-actor-id -> client-index map (JSON
+#                          object). Absent = every order is quarantined.
 # Exit: 0 ok | 2 usage | 5 tool-pin mismatch | 6 unreadable input.
 import hashlib, json, pathlib, struct, sys
 
@@ -374,28 +377,37 @@ def order_record(demo, seat, frame, rec, censor):
     }
 
 
-def attribute_order(refs, frame, owner_of, humans):
-    """Owner-of-commanded-actor attribution (DEMO-PROV-01).
+def attribute_order(refs, player_map, humans):
+    """Tier-1 ownership (addendum 01 to contract §14.1, DEMO-PROV-01).
 
-    Returns (owner_client_index, None) when every commanded actor is owned by
-    one human seat at this frame; otherwise (None, reason). The sending client
-    is never consulted. owner_of(actor_id, frame) -> client_index or None is
-    the ownership source; none is built yet.
+    An order is owned only when every commanded actor id is a key of
+    player_map (the session's player-actor-id -> client-index map). The only
+    test is key membership: no actor type is read, so a building or unit
+    subject is simply unmapped. Returns (owner_client_index, None), or
+    (None, reason). The sending client is never consulted.
     """
-    if owner_of is None or not refs:
+    if not player_map or not refs:
         return None, REASON_OWNER_UNKNOWN
     owners = set()
     for actor_id in refs:
-        owner = owner_of(actor_id, frame)
-        if owner is None:
+        if actor_id not in player_map:
             return None, REASON_OWNER_UNKNOWN
-        owners.add(owner)
+        owners.add(player_map[actor_id])
     if len(owners) > 1:
         return None, REASON_OWNER_MIXED
     (owner,) = owners
     if owner not in humans:
         return None, REASON_OWNER_NOT_HUMAN
     return owner, None
+
+
+def load_player_map(path):
+    """Read the explicit player-actor-id -> client-index map (a JSON object
+    with string actor ids). Raises ValueError on a bad shape."""
+    raw = json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
+    if not isinstance(raw, dict):
+        raise ValueError('player map must be a JSON object')
+    return {int(k): int(v) for k, v in raw.items()}
 
 
 def quarantine_record(rec, frame, reason):
@@ -413,8 +425,11 @@ def quarantine_record(rec, frame, reason):
     }
 
 
-def extract_file(path, owner_of=None):
-    """Run P0+P1 on one .orarep; returns (inventory, demos, orders, quarantined)."""
+def extract_file(path, player_map=None):
+    """Run P0+P1 on one .orarep; returns (inventory, demos, orders, quarantined).
+
+    player_map: the player-actor-id -> client-index map (None = not supplied,
+    so every order is quarantined)."""
     data = pathlib.Path(path).read_bytes()
     sha = hashlib.sha256(data).hexdigest()
     trailer = parse_trailer(data)
@@ -536,7 +551,7 @@ def extract_file(path, owner_of=None):
                 if rec.get('kind') != 'order':
                     continue
                 owner, reason = attribute_order(
-                    _commanded_refs(rec), frame, owner_of, humans)
+                    _commanded_refs(rec), player_map, humans)
                 if owner is None:
                     quarantined.append(quarantine_record(rec, frame, reason))
                     continue
@@ -593,6 +608,7 @@ def extract_file(path, owner_of=None):
 
 def main(argv):
     args, out_dir, summary_path = [], None, None
+    map_path, map_given = None, False
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -602,16 +618,28 @@ def main(argv):
         elif a == '--summary-json':
             i += 1
             summary_path = argv[i] if i < len(argv) else None
+        elif a == '--player-map':
+            map_given = True
+            i += 1
+            map_path = argv[i] if i < len(argv) else None
         elif a.startswith('--'):
             print(__doc__)
             return 2
         else:
             args.append(a)
         i += 1
-    if not args or out_dir is None:
+    if not args or out_dir is None or (map_given and map_path is None):
         print(__doc__)
         return 2
     _verify_tools()
+
+    player_map = None
+    if map_path is not None:
+        try:
+            player_map = load_player_map(map_path)
+        except (OSError, ValueError) as exc:
+            sys.stderr.write(f'bad --player-map: {exc}\n')
+            return 2
 
     inputs = []
     for a in args:
@@ -628,7 +656,7 @@ def main(argv):
 
     inv_lines, demo_lines, order_lines, quar_lines = [], [], [], []
     for p in inputs:
-        inv, demos, orders, quar = extract_file(p)
+        inv, demos, orders, quar = extract_file(p, player_map=player_map)
         inv_lines.append(json.dumps(inv, sort_keys=False))
         demo_lines += [json.dumps(d, sort_keys=False) for d in demos]
         order_lines += [json.dumps(o, sort_keys=False) for o in orders]

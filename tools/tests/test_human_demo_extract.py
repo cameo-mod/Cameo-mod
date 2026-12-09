@@ -152,22 +152,16 @@ def base_replay(trailer_yaml=TRAILER_YAML, extra_pkts=()):
     return replay(pkts, trailer_yaml=trailer_yaml)
 
 
-def _owned_by_client_one(actor_id, frame):
-    # Synthetic ownership fixture for single-human replays only: every
-    # commanded actor belongs to client 1. Not evidence; a test stand-in for
-    # the ownership source that does not exist yet.
-    return 1
+# Synthetic player-actor map for single-human fixtures: every actor id the
+# fixtures use belongs to client 1. A test stand-in, not evidence.
+ONE_HUMAN_MAP = {i: 1 for i in range(1, 128)}
 
 
-def _owned_by_actor_id(actor_id, frame):
-    # Synthetic fixture for the multi-human replay: actor id == owner client.
-    return actor_id
-
-
-def extract(tmp_path, blob, name='t.orarep', owner_of=_owned_by_client_one):
+def extract(tmp_path, blob, name='t.orarep', player_map=ONE_HUMAN_MAP):
     p = tmp_path / name
     p.write_bytes(blob)
-    inv, demos, orders, _quarantined = hde.extract_file(str(p), owner_of=owner_of)
+    inv, demos, orders, _quarantined = hde.extract_file(
+        str(p), player_map=player_map)
     return inv, demos, orders
 
 
@@ -427,7 +421,8 @@ def test_p1_nonhuman_failure_still_censors_tail(tmp_path):
         packet(2, 30, order('Attack', flags=0x81, subject=7,
                             target=(0, b'\x00' * 8))),
         packet(1, 31, order('Move', flags=0x80, subject=8))])
-    _, _, orders = extract(tmp_path, blob)
+    _, _, orders = extract(tmp_path, blob,
+                           player_map={**ONE_HUMAN_MAP, 7: 2})
     assert len(orders) == 1
     assert orders[0]['censor'] == 'from_unparsed_byte'
 
@@ -543,7 +538,7 @@ def _multi_human():
 
 def test_seat_renumber_multi_human(tmp_path):
     inv, demos, orders = extract(tmp_path, _multi_human(),
-                                 owner_of=_owned_by_actor_id)
+                                 player_map={1: 1, 2: 2, 3: 3})
     assert inv['human_seats'] == [1, 3]
     assert [d['seat'] for d in demos] == [0, 1]
     assert [d['client_index'] for d in demos] == [1, 3]
@@ -622,10 +617,10 @@ def test_cli_quarantines_every_unowned_order(tmp_path):
     assert inv[0]['status'] == 'sealed'
 
 
-def _extract_full(tmp_path, blob, owner_of):
+def _extract_full(tmp_path, blob, player_map):
     p = tmp_path / 'full.orarep'
     p.write_bytes(blob)
-    return hde.extract_file(str(p), owner_of=owner_of)
+    return hde.extract_file(str(p), player_map=player_map)
 
 
 def test_no_owner_source_quarantines_everything(tmp_path):
@@ -640,7 +635,7 @@ def test_owner_not_sender_decides_attribution(tmp_path):
     # client 1 (sender) commands actor 1, which client 3 owns in this fixture
     owners = {1: 3, 2: 2, 3: 3}
     _inv, demos, orders, quar = _extract_full(
-        tmp_path, _multi_human(), lambda a, f: owners[a])
+        tmp_path, _multi_human(), owners)
     assert [o['seat'] for o in orders] == [1, 1]
     assert all(o['demo'] == demos[1]['demo'] for o in orders)
     # client 2 is a bot: its actor's owner is not a human seat
@@ -652,7 +647,7 @@ def test_mixed_owners_quarantined(tmp_path):
     _inv, _d, orders, quar = _extract_full(
         tmp_path, base_replay(extra_pkts=[packet(1, 30, order(
             'Attack', flags=0x82, subject=9, extra_actors=(10,)))]),
-        lambda a, f: owners[a])
+        owners)
     assert orders == []
     assert [q['reason'] for q in quar] == ['owner_mixed']
 
@@ -662,7 +657,7 @@ def test_unknown_owner_and_no_actor_quarantined(tmp_path):
         tmp_path, base_replay(extra_pkts=[
             packet(1, 30, order('Move', flags=0x80, subject=9)),
             packet(1, 31, order('Stop', flags=0))]),
-        lambda a, f: None)
+        {})
     assert orders == []
     assert [q['reason'] for q in quar] == ['owner_unknown', 'owner_unknown']
 
@@ -673,6 +668,45 @@ def test_quarantine_record_carries_no_identity(tmp_path):
             packet(1, 30, order('Move', flags=0x80, subject=9))]), None)
     assert set(quar[0]) == {'schema', 'frame', 'order_type', 'reason',
                             'commanded_ref_count'}
+
+
+def test_tier1_player_subject_owned_other_subjects_quarantined(tmp_path):
+    # tier 1: a player-actor subject (PlaceBuilding) is owned through the map;
+    # a subject that is not a map key (building or unit) is quarantined
+    _inv, _d, orders, quar = _extract_full(
+        tmp_path, base_replay(extra_pkts=[
+            packet(1, 30, order('PlaceBuilding', flags=0x80, subject=1)),
+            packet(1, 31, order('Move', flags=0x80, subject=9))]),
+        {1: 1})
+    assert [o['order_type'] for o in orders] == ['PlaceBuilding']
+    assert [q['reason'] for q in quar] == ['owner_unknown']
+
+
+def test_cli_player_map_owns_mapped_orders(tmp_path):
+    rep = tmp_path / 'm.orarep'
+    rep.write_bytes(base_replay(extra_pkts=[
+        packet(1, 30, order('Move', flags=0x80, subject=9))]))
+    mp = tmp_path / 'map.json'
+    mp.write_text('{"9": 1}', encoding='utf-8')
+    out = tmp_path / 'out_map'
+    assert hde.main([str(rep), '--out', str(out),
+                     '--player-map', str(mp)]) == 0
+    orders = [json.loads(l) for l in
+              (out / 'human_orders.jsonl').read_text().splitlines() if l]
+    quar = [json.loads(l) for l in
+            (out / 'human_orders_quarantine.jsonl').read_text().splitlines()
+            if l]
+    assert len(orders) == 1 and orders[0]['seat'] == 0
+    assert quar == []
+
+
+def test_cli_rejects_a_bad_player_map(tmp_path):
+    rep = tmp_path / 'b.orarep'
+    rep.write_bytes(base_replay())
+    mp = tmp_path / 'bad.json'
+    mp.write_text('[1, 2]', encoding='utf-8')
+    assert hde.main([str(rep), '--out', str(tmp_path / 'o'),
+                     '--player-map', str(mp)]) == 2
 
 
 def test_tool_pins_match_checkout():
