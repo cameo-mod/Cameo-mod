@@ -252,10 +252,11 @@ namespace OpenRA.Mods.CA.Traits
 				if (StalemateEligible(u.Actor, leases) && seen.Add(u.Actor.ActorID))
 					result.Add((u.Actor, UnitValue(u.Actor)));
 			foreach (var s in Squads)
-				if (!s.PressureHeld && s.Type is SquadCAType.Rush or SquadCAType.Guerrilla)
-					foreach (var u in s.Units)
-						if (StalemateEligible(u.Actor, leases) && seen.Add(u.Actor.ActorID))
-							result.Add((u.Actor, UnitValue(u.Actor)));
+				if (s.Type is SquadCAType.Rush or SquadCAType.Guerrilla)
+					if (!s.PressureHeld)
+						foreach (var u in s.Units)
+							if (StalemateEligible(u.Actor, leases) && seen.Add(u.Actor.ActorID))
+								result.Add((u.Actor, UnitValue(u.Actor)));
 			return result;
 		}
 
