@@ -110,7 +110,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(new GarrisonContestBotModuleInfo().GarrisonAllDemand, Is.False);
 			Assert.That(Regex.Matches(RepoFile("mods/cameo/ai/ai.yaml"), @"(?m)^\t\tGarrisonAllDemand: true$").Count, Is.EqualTo(1));
 			Assert.That(RepoFile("tools/ai/increment_switches.yaml"), Does.Contain("gc_demand_01: capability").And.Contain("GarrisonAllDemand: true"));
-			Assert.That(RepoFile("tools/ai/learnables.yaml"), Does.Contain("    ga.request_cap:\n        rank: 96\n"));
+			Assert.That(RepoFile("tools/ai/learnables.yaml"), Does.Contain("    ga.request_cap:\n        rank: 117\n"));
 			var d = RepoFile(Mod + "GarrisonContestBotModule.AllDemand.cs");
 			Assert.That(d, Does.Contain("if (!AllDemandOn)\n\t\t\t\treturn HouseWalkers(candidates[0], flankActive);"), "row off = the best house alone, as before");
 			Assert.That(d, Does.Contain("int DemandCap() => AllDemandOn ? AllKnob(AllRequestCapKnob, Info.GarrisonAllRequestCap, 0, 8) : Info.GarrisonDemandCap;"), "row off = the old cap");
