@@ -1,0 +1,113 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version. For more information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OpenRA.Mods.Common.Traits;
+
+namespace OpenRA.Mods.CA.Traits
+{
+	// QUEUE-BUSY-01 (playtest 12-09, USER: "the building queue should never stay empty"). The planner (BaseBuildPlanCA) stays the one picker. Only when it returns nothing for an
+	// EMPTY Building queue does this rescue run, on the same sweep, through the planner's own feasibility (A1-A6: limits, no-space ban, BuildingDelays, power, the cash reserve)
+	// and its own claim and admission tail. No parallel builder, no bypass of BuildingDelays or BuildingLimits. A placement latch no longer stops the pick.
+	partial class BaseBuilderQueueManagerCA
+	{
+		AblationLatch ablateQueueBusy;
+		bool QueueBusyOn => baseBuilder.QueueBusyArmed && PipelineOn && !ablateQueueBusy.Off(player, AblationIds.QueueBusy01) && !baseBuilder.Info.DefenseQueues.Contains(Category);
+
+		readonly BotDecisionReasonTracker queueEmptyLog = new("queue_empty");
+
+		// A type the rescue may start: a building that is not a wall, fake, defence, refinery, silo or construction yard (those have their own stages), or a power plant.
+		bool QueueBusyEligible(ActorInfo info)
+		{
+			var b = baseBuilder.Info;
+			if (!info.HasTraitInfo<BuildingInfo>() || b.ConstructionYardTypes.Contains(info.Name) || b.RefineryTypes.Contains(info.Name))
+				return false;
+
+			return b.PowerTypes.Contains(info.Name) || FirstCopyKind(info);
+		}
+
+		// The rescue pick of an empty Building queue whose planner found nothing: the MCV prerequisite want first, then the cheapest legal, affordable, unbanned first copy,
+		// then the cheapest other eligible type. Returns the admitted type (the power plant when A5 swaps it in) with its stage; null = nothing feasible (the caller logs why).
+		(string Name, BaseBuildStage Stage, string Candidate)? QueueBusyRescue(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, BaseBuildSnapshot snapshot, IBotExpansionTargetProvider law)
+		{
+			var names = new HashSet<string>(buildable.Select(a => a.Name), StringComparer.Ordinal);
+			string admitted = null;
+			var stage = BaseBuildStage.S10Fractions;
+
+			// The MCV prerequisite want rides like the planner's own wants (reserve 0, its claim at admission).
+			var want = law == null ? null : PipelinePlannerWant(law.WantedMcvPrerequisite, buildable, power)?.Name;
+			var candidates = buildable.Where(QueueBusyEligible)
+				.Select(a => new QueueBusyCA.Candidate(a.Name, !OwnedOrQueued(a), baseBuilder.ProductionCost(queue, a)))
+				.ToList();
+
+			var name = QueueBusyCA.Pick(want, candidates, n =>
+			{
+				var s = n == want ? BaseBuildStage.S2ExpansionRefinery : BaseBuildStage.S10Fractions;
+				if (!PipelineFeasible(queue, names, power, snapshot, new BaseBuildCandidate(n, s), out var a) || !PipelineTryClaim(queue, law, a))
+					return false;
+
+				admitted = a;
+				stage = s;
+				return true;
+			});
+
+			return name == null ? null : (admitted, stage, name);
+		}
+
+		// Why this empty sweep started nothing: exactly one of the three valid reasons, else bug_other with the blocking gate. Observation only; runs only while the decision log is on.
+		void QueueBusyLogEmpty(ProductionQueue queue, List<ActorInfo> buildable, BaseBuildSnapshot snapshot)
+		{
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink == null || !sink.Enabled)
+				return;
+
+			int feasible = 0, cash = 0, space = 0, limited = 0, delayed = 0, other = 0;
+			string otherGate = null;
+			var names = new HashSet<string>(buildable.Select(a => a.Name), StringComparer.Ordinal);
+			var reserve = CashLedger.BuildingReserve(BaseBuildStage.S10Fractions, snapshot.ProductionCashReserve, snapshot.ReserveLean);
+			foreach (var info in buildable.Where(QueueBusyEligible))
+			{
+				var count = BaseBuildPlanCA.CountOf(snapshot, info.Name);
+				if ((botLimits != null && baseBuilder.Info.ProductionTypes.Contains(info.Name) && BaseBuilderQueueEvalCA.LimitReached(count, ProductionTypeLimit))
+					|| (baseBuilder.TryGetBuildingLimit(info.Name, out var limit) && BaseBuilderQueueEvalCA.LimitReached(count, limit)))
+					limited++;
+				else if (NoSpaceBanned(info.Name) || NavalNeedsWater(info))
+					space++;
+				else if (BuildingStillDelayed(info.Name))
+					delayed++;
+				else if (Ref2Holds(info, names.Contains))
+				{
+					other++;
+					otherGate ??= "ref2_holds";
+				}
+				else if (!CashLedger.AdmitBuilding(snapshot.Bank, baseBuilder.ProductionCost(queue, info), reserve).Ok)
+					cash++;
+				else if (baseBuilder.ExpansionPrebuildEnabled && baseBuilder.DemandForQueuedItem(info.Name, queue.Actor) != null)
+				{
+					other++;
+					otherGate ??= "demand_bound";
+				}
+				else
+					feasible++;
+			}
+
+			var (reason, gate) = QueueBusyCA.Classify(new QueueBusyCA.Counts(feasible, cash, space, limited, delayed, other, otherGate));
+			var key = gate == null ? reason : reason + ":" + gate;
+			var line = queueEmptyLog.Note(world.WorldTick, "base_builder", Array.IndexOf(world.Players, player), key);
+			if (line == null)
+				return;
+
+			sink.Commit(line.Str("queue", Category).Int("bank", snapshot.Bank).Int("cash_blocked", cash).Int("space_blocked", space)
+				.Int("limit_blocked", limited).Int("delayed", delayed).Int("other", other).Int("fail_count", failCount));
+		}
+	}
+}

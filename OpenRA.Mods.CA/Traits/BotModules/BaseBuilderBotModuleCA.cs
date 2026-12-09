@@ -593,6 +593,12 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("LATCH-SCOPE-01 (playtest 12-09, triage #3): a placement-cancelled item (not a protected refinery, not a defence) is banned for itself only, until NoSpaceBanTicks or a new base provider; the queue carries on. Gated by SwitchCondition; row latch_scope_01.")]
 		public readonly bool LatchScope = false;
 
+		[Desc("PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): a READY building is placed at any legal cell of our own buildable area when the preferred zone (front/back advisor, base radius) has none; the front/back hold never vetoes; the saturation cancel fires only after a bounded whole-area search found no legal cell. Gated by SwitchCondition; row place_anywhere_01.")]
+		public readonly bool PlaceAnywhere = false;
+
+		[Desc("QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): with the pipeline armed, an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (the MCV prerequisite want first, then the cheapest legal, affordable, unbanned first copy). A placement latch or a hold of another item no longer stops the pick; BuildingDelays and BuildingLimits still exclude their item. Each empty sweep is classified in the decision log (topic queue_empty). Gated by SwitchCondition; row queue_busy_01.")]
+		public readonly bool QueueBusy = false;
+
 		[Desc("BASE-12: the expansion-refinery safety test iterates every wanting claim (the first safe one wins) and also gates the fraction roll's refinery. Needs ExpansionRefinerySafety.",
 			"Gated by SwitchCondition; row pb_refinery_safety_all_claims.")]
 		public readonly bool RefinerySafetyAllClaims = false;
@@ -1303,6 +1309,8 @@ namespace OpenRA.Mods.CA.Traits
 		public bool DefenceCapArmed => Info.DefenceCapBase >= 0 && switchesActive && !ablateDefenceCap.Off(player, AblationIds.Af2DefenceCap);
 		public bool NoSpaceBanArmed => Info.NoSpaceBan && switchesActive;
 		public bool LatchScopeArmed => Info.LatchScope && switchesActive;
+		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
+		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
 		public bool RefineryEconomyGateArmed => Info.RefineryEconomyGate && switchesActive;
 

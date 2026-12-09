@@ -6458,6 +6458,10 @@ Player:
 		RecountInFlightAlways: true
 		# LATCH-SCOPE-01 (playtest 12-09, triage #3): the saturation latch holds only the item that failed; row latch_scope_01.
 		LatchScope: true
+		# PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): a READY building is always placed when any legal cell exists in our buildable area; front/back never vetoes; the saturation cancel needs a whole-area search with no legal cell; row place_anywhere_01.
+		PlaceAnywhere: true
+		# QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (MCV prerequisite first); a latch or another item's hold never stops it; BuildingDelays and BuildingLimits stand; row queue_busy_01.
+		QueueBusy: true
 		# CONSOLIDATE-01 c7 (yaml arm, V08): the base-build pipeline replaces the old pick ladder for the tier bots (rows bb_pipeline_01,
 		# bb_antirush_set, bb_passive_income, bb_extra_defence, cs_capture_unlock); genericbot only (SwitchCondition), @classic unchanged.
 		# S4 N comes from AntiRushBaseMin/Max above on the straight tier line.
