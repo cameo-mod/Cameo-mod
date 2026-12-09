@@ -1351,3 +1351,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    tech_contest.escort_speed_floor:
+        rank: 99
+        name: "Tech contest escort speed floor: the minimum speed of the anti-infantry escort, learned per faction; the escort is the cheapest buildable ground unit that attacks infantry and meets this floor (TECH-CONTEST-01 S4c, pinned selection PickContestGroup; ablation row tc_capture_all, not yet wired)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/TechContestRules.cs:TechContestRules
+        knob: TechEscortSpeedFloor
+        bounds: min=0,max=200,safety_floor=0,unit=speed_units
+        prior: 100
+        feature_schema: S.escort_candidates,S.escort_refusals,E.outcome,personality
+        credit_metric: engineers_killed_before_capture_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
