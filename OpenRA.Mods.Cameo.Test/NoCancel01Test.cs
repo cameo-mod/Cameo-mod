@@ -80,7 +80,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// sites 4, 5, 6: class (b), READY + proof, with && so the guard can only withhold
 			Assert.That(qm, Does.Contain("&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))"));
-			Assert.That(Count(qm, "&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))"), Is.EqualTo(2), "sites 4 and 5");
+			Assert.That(Count(qm, "&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true)"), Is.EqualTo(2), "sites 4 and 5"); // PLACE-ANYWHERE-01 appends a further && guard at site 5, so the pin ends before the closing paren
 			Assert.That(qm, Does.Contain("!NoCancelGatesCA.MayCancel(NoCancelRowOn, item.Done, true))"), "site 6 (episode certificate)");
 
 			// no order site was added or removed in the queue manager
