@@ -14,6 +14,12 @@ using System.Collections.Generic;
 namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
 	/// <summary>
+	/// How a play ended (D0b N1, ChatGPT S9 R4). Unknown = not observed yet or censored by the fog: it is NEVER scored as 0 damage and never counted as a failure;
+	/// the payoff learner skips it or waits for a later observation.
+	/// </summary>
+	public enum PressureOutcome { Unknown, Success, Failed, Retreated, Expired }
+
+	/// <summary>
 	/// The running record of one play in one game (DEV training only; no gameplay effect in D0). Every term comes from an event the seat OBSERVED.
 	/// </summary>
 	public sealed class PressurePayoff
@@ -21,7 +27,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public int CreditsSpent;
 		public int OwnValueLost;
 
-		/// <summary>Seen kills: harvesters, refineries, MCVs, derricks, as their cost values.</summary>
+		/// <summary>Seen kills: harvesters, refineries, MCVs, derricks, as their cost values. Add through <see cref="PressureDamageBook"/> so one target counts once.</summary>
 		public int EnemyEconDamage;
 
 		/// <summary>Ticks a SEEN enemy army was at home or recalled while the play was underway.</summary>
@@ -30,12 +36,37 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public int StartTick = -1;
 		public int EndTick = -1;
 		public string EndReason = "";
+		public PressureOutcome Outcome = PressureOutcome.Unknown;
 
-		/// <summary>damage / max(1, own value lost + credits wasted), plus the pulled-ticks term (weights are learnable, DEV).</summary>
-		public double Score(int creditsWasted, double pulledWeight)
+		/// <summary>damage / max(1, own value lost + credits wasted), plus the pulled-ticks term (weights are learnable, DEV). Null while the outcome is Unknown (never a 0).</summary>
+		public double? Score(int creditsWasted, double pulledWeight)
 		{
+			if (Outcome == PressureOutcome.Unknown)
+				return null;
+
 			var denominator = Math.Max(1, (long)OwnValueLost + Math.Max(0, creditsWasted));
 			return (double)EnemyEconDamage / denominator + Math.Max(0, pulledWeight) * EnemyArmyPulledTicks / 1000.0;
+		}
+	}
+
+	/// <summary>D0b N4: one enemy-economy kill is counted once, for the first play that was seen to cause it (a second play, or a repeat event, adds nothing).</summary>
+	public sealed class PressureDamageBook
+	{
+		readonly Dictionary<uint, string> credited = new();
+
+		public int Count => credited.Count;
+
+		public string CreditedTo(uint targetId) => credited.TryGetValue(targetId, out var id) ? id : null;
+
+		/// <summary>Adds <paramref name="value"/> to the payoff the first time the target is credited; returns the value added (0 for a repeat or a non-positive value).</summary>
+		public int Credit(uint targetId, string playId, int value, PressurePayoff payoff)
+		{
+			if (value <= 0 || payoff == null || credited.ContainsKey(targetId))
+				return 0;
+
+			credited[targetId] = playId;
+			payoff.EnemyEconDamage += value;
+			return value;
 		}
 	}
 
@@ -92,14 +123,6 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 	public static class PressureDirectorRules
 	{
-		/// <summary>The early-pressure budget as a share of the army value, clamped. A learned prior; the floor lets the first sneak (about 2000 credits) fit.</summary>
-		public static int Total(long armyValue, int pct, int floor, int cap)
-		{
-			var share = (int)Math.Min(int.MaxValue, Math.Max(0, armyValue) * Math.Max(0, pct) / 100);
-			var clamped = Math.Min(Math.Max(0, cap), Math.Max(share, Math.Max(0, floor)));
-			return clamped;
-		}
-
 		/// <summary>The director asks a play only while it is Idle and enabled; Forming and Underway plays get Tick, Done plays nothing.</summary>
 		public static bool AsksForBudget(PressurePhase phase, bool enabled) => enabled && phase == PressurePhase.Idle;
 
@@ -107,5 +130,26 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		/// <summary>The grant returns to the ledger the scan a play is Done (or Idle again after a refused start).</summary>
 		public static bool ReleasesGrant(PressurePhase phase) => phase is PressurePhase.Done or PressurePhase.Idle;
+	}
+
+	/// <summary>
+	/// D0b N2 (USER 12-09 "middle ground"): ONE shared military allocation. The seat's army value is divided between protection (what the defence needs now),
+	/// the main wave (its reserve) and early pressure; the pressure budget is a learned share of what is left, with a learned floor above 0 so the opening
+	/// (no army yet) still funds the first play. The budget is in credits; units already in play are inside the army value.
+	/// </summary>
+	public static class MilitaryAllocation
+	{
+		public readonly record struct Split(long Protection, long Main, int Pressure);
+
+		public static Split Divide(long armyValue, long protectionNeed, long mainReserve, int pressurePct, int floor, int cap)
+		{
+			var pool = Math.Max(0, armyValue);
+			var protection = Math.Min(pool, Math.Max(0, protectionNeed));
+			var rest = pool - protection;
+			var available = rest - Math.Min(rest, Math.Max(0, mainReserve));
+			var share = Math.Min(available, pool * Math.Max(0, pressurePct) / 100);
+			var pressure = (int)Math.Min(Math.Max(0, cap), Math.Max(Math.Max(0, floor), Math.Min(share, int.MaxValue)));
+			return new Split(protection, Math.Max(0, rest - pressure), pressure);
+		}
 	}
 }
