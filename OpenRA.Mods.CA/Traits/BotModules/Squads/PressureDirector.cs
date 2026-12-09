@@ -159,6 +159,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return new Split(protection, Math.Max(0, rest - pressure), pressure);
 		}
 
+		/// <summary>The value the main wave may count from the idle pool while a pressure grant is held: at most the main share of the split (never negative).</summary>
+		public static long WaveValue(long poolValue, long main) => Math.Max(0, Math.Min(poolValue, main));
+
 		/// <summary>Credits earned per minute (1500 ticks) over a window; 0 for an empty window. The IncomeEstimate of the play view.</summary>
 		public static int IncomePerMinute(long earnedDelta, int elapsedTicks) =>
 			elapsedTicks <= 0 || earnedDelta <= 0 ? 0 : (int)Math.Min(int.MaxValue, earnedDelta * 1500 / elapsedTicks);

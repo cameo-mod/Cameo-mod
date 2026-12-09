@@ -43,6 +43,9 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var u in unitsHangingAroundTheBase)
 				value += UnitValue(u.Actor);
 
+			// PRESSURE-02 D0c (Orchestrator condition): while a pressure play holds a grant the wave counts only the main share of the one split, so the budget and the wave never count one unit twice.
+			value = PressureWaveValue(value);
+
 			// TEAM-LEAD-01: the leader's tier applies to the combined team blob (this pool unchanged while the feature is off or the bot is no leader).
 			var (poolUnits, poolValue) = TeamLeadLaunchPool(unitsHangingAroundTheBase.Count, value);
 			return !WaveMinCA.Passes(poolUnits, poolValue, minUnits, minValue);

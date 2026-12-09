@@ -128,5 +128,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(dir, Does.Contain("RegisterNewSquad(m.pressureBot, SquadCAType.Guerrilla, null, false)"), "R6: claim registers without the launch count and the M13 wave");
 			Assert.That(dir, Does.Contain("if (m.pressureLaunched.Add(playId))\n\t\t\t\t\tm.NoteSquadLaunch(m.pressureSquads[playId]);"), "noted once, at the first move");
 		}
+
+		[Test]
+		public void TheWaveLaunchGateReadsTheMainShareOnlyWhileAGrantIsHeld()
+		{
+			Assert.That(MilitaryAllocation.WaveValue(10000, 6000), Is.EqualTo(6000), "the wave counts the main share, not the pool the budget also counts");
+			Assert.That(MilitaryAllocation.WaveValue(4000, 6000), Is.EqualTo(4000), "never more than the pool");
+			Assert.That(MilitaryAllocation.WaveValue(4000, -10), Is.EqualTo(0));
+
+			var wave = RepoFile(Bots + "SquadManagerBotModuleCA.WaveMin.cs");
+			Assert.That(wave, Does.Contain("value = PressureWaveValue(value);"));
+			Assert.That(wave.IndexOf("value = PressureWaveValue(value);", StringComparison.Ordinal), Is.LessThan(wave.IndexOf("TeamLeadLaunchPool(unitsHangingAroundTheBase.Count, value)", StringComparison.Ordinal)));
+			var dir = RepoFile(Bots + "SquadManagerBotModuleCA.PressureDirector.cs");
+			Assert.That(dir, Does.Contain("PressureDirectorOn && pressureLedger.Held > 0 ? MilitaryAllocation.WaveValue(poolValue, pressureSplit.Main) : poolValue"), "no grant held (or no play) = the pool unchanged");
+		}
 	}
 }
