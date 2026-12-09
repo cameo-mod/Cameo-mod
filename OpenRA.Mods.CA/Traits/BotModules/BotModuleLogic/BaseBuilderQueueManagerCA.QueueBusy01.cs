@@ -49,18 +49,58 @@ namespace OpenRA.Mods.CA.Traits
 				.Select(a => new QueueBusyCA.Candidate(a.Name, !OwnedOrQueued(a), baseBuilder.ProductionCost(queue, a)))
 				.ToList();
 
-			var name = QueueBusyCA.Pick(want, candidates, n =>
+			// QUEUE-BUSY-02 (row queue_busy_02): a first copy rides as the planner's own first copies do (S5, reserve 0); the further copies are ranked by need, not by price.
+			var needRank = QueueBusy02On;
+			var firstCopies = needRank ? new HashSet<string>(candidates.Where(c => c.FirstCopy).Select(c => c.Name), StringComparer.Ordinal) : null;
+			Func<string, bool> feasible = n =>
 			{
-				var s = n == want ? BaseBuildStage.S2ExpansionRefinery : BaseBuildStage.S10Fractions;
+				var s = n == want ? BaseBuildStage.S2ExpansionRefinery : QueueBusyCA.RescueStage(needRank, needRank && firstCopies.Contains(n));
 				if (!PipelineFeasible(queue, names, power, snapshot, new BaseBuildCandidate(n, s), out var a) || !PipelineTryClaim(queue, law, a))
 					return false;
 
 				admitted = a;
 				stage = s;
 				return true;
-			});
+			};
+
+			var name = needRank
+				? QueueBusyCA.PickByNeed(want, candidates.Select(c => new QueueBusyCA.RankedCandidate(c.Name, c.FirstCopy, c.Cost, QueueBusyKind(c.Name))), QueueBusyNeed(snapshot), feasible)
+				: QueueBusyCA.Pick(want, candidates, feasible);
 
 			return name == null ? null : (admitted, stage, name);
+		}
+
+		// QUEUE-BUSY-02 (row queue_busy_02; ChatGPT S10 triage row 7, R_CHATGPT_S10_FABLE_01 A3). Row off = QUEUE-BUSY-01 exactly (cheapest first, S10 reserve for every rescue).
+		AblationLatch ablateQueueBusy02;
+		bool QueueBusy02On => QueueBusyOn && baseBuilder.QueueBusyNeedRankArmed && !ablateQueueBusy02.Off(player, AblationIds.QueueBusy02);
+		IBotLearnedKnobs queueBusyKnobs;
+		bool queueBusyKnobsResolved;
+
+		QueueBusyCA.RescueKind QueueBusyKind(string name)
+		{
+			var b = baseBuilder.Info;
+			return b.PowerTypes.Contains(name) ? QueueBusyCA.RescueKind.Power
+				: b.ProductionTypes.Contains(name) ? QueueBusyCA.RescueKind.Production : QueueBusyCA.RescueKind.Other;
+		}
+
+		// The need input of this sweep: the snapshot's power and bank, the S10 reserve, and the three learned weights (4-value rule through the learned-knob seam; without a
+		// provider the Info priors stand).
+		QueueBusyCA.NeedInput QueueBusyNeed(BaseBuildSnapshot snapshot)
+		{
+			if (!queueBusyKnobsResolved)
+			{
+				queueBusyKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				queueBusyKnobsResolved = true;
+			}
+
+			var b = baseBuilder.Info;
+			int Weight(string knob, int prior) => RefineryLearn.Resolve(queueBusyKnobs, knob, Math.Clamp(prior, QueueBusyCA.MinNeedWeight, QueueBusyCA.MaxNeedWeight),
+				QueueBusyCA.MinNeedWeight, QueueBusyCA.MaxNeedWeight);
+
+			return new QueueBusyCA.NeedInput(snapshot.ExcessPower, snapshot.PowerMargin, snapshot.Bank,
+				CashLedger.BuildingReserve(BaseBuildStage.S10Fractions, snapshot.ProductionCashReserve, snapshot.ReserveLean),
+				Weight(QueueBusyCA.PowerWeightKnob, b.QueueBusyNeedPower), Weight(QueueBusyCA.ProductionWeightKnob, b.QueueBusyNeedProduction),
+				Weight(QueueBusyCA.OtherWeightKnob, b.QueueBusyNeedOther));
 		}
 
 		// Why this empty sweep started nothing: exactly one of the three valid reasons, else bug_other with the blocking gate. Observation only; runs only while the decision log is on.
@@ -74,6 +114,8 @@ namespace OpenRA.Mods.CA.Traits
 			string otherGate = null;
 			var names = new HashSet<string>(buildable.Select(a => a.Name), StringComparer.Ordinal);
 			var reserve = CashLedger.BuildingReserve(BaseBuildStage.S10Fractions, snapshot.ProductionCashReserve, snapshot.ReserveLean);
+			// QUEUE-BUSY-02: a first copy is judged with the reserve the rescue admits it under (row off: the same S10 reserve).
+			var firstReserve = CashLedger.BuildingReserve(QueueBusyCA.RescueStage(QueueBusy02On, true), snapshot.ProductionCashReserve, snapshot.ReserveLean);
 			foreach (var info in buildable.Where(QueueBusyEligible))
 			{
 				var count = BaseBuildPlanCA.CountOf(snapshot, info.Name);
@@ -89,7 +131,7 @@ namespace OpenRA.Mods.CA.Traits
 					other++;
 					otherGate ??= "ref2_holds";
 				}
-				else if (!CashLedger.AdmitBuilding(snapshot.Bank, baseBuilder.ProductionCost(queue, info), reserve).Ok)
+				else if (!CashLedger.AdmitBuilding(snapshot.Bank, baseBuilder.ProductionCost(queue, info), OwnedOrQueued(info) ? reserve : firstReserve).Ok)
 					cash++;
 				else if (baseBuilder.ExpansionPrebuildEnabled && baseBuilder.DemandForQueuedItem(info.Name, queue.Actor) != null)
 				{

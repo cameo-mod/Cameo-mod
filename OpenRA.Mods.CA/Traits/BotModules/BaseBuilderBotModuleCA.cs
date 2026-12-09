@@ -602,6 +602,18 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): with the pipeline armed, an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (the MCV prerequisite want first, then the cheapest legal, affordable, unbanned first copy). A placement latch or a hold of another item no longer stops the pick; BuildingDelays and BuildingLimits still exclude their item. Each empty sweep is classified in the decision log (topic queue_empty). Gated by SwitchCondition; row queue_busy_01.")]
 		public readonly bool QueueBusy = false;
 
+		[Desc("QUEUE-BUSY-02 (ChatGPT S10 review, row queue_busy_02): the rescue pick of an empty Building queue ranks the further copies by need, not by price (power only while the power margin is short, production by the cash left idle above the reserve, the rest in between), and a first copy is admitted as the planner's own first copies are (reserve 0). Needs QueueBusy. Gated by SwitchCondition. Off = QUEUE-BUSY-01 as it was.")]
+		public readonly bool QueueBusyNeedRank = false;
+
+		[Desc("QUEUE-BUSY-02: PRIOR of the learned need weight of a power plant in the rescue ranking, per mille (knob queue_busy.need_power, bounds 0-3000).")]
+		public readonly int QueueBusyNeedPower = 1000;
+
+		[Desc("QUEUE-BUSY-02: PRIOR of the learned need weight of a production building in the rescue ranking, per mille (knob queue_busy.need_production, bounds 0-3000).")]
+		public readonly int QueueBusyNeedProduction = 1000;
+
+		[Desc("QUEUE-BUSY-02: PRIOR of the learned need weight of every other building in the rescue ranking, per mille (knob queue_busy.need_other, bounds 0-3000).")]
+		public readonly int QueueBusyNeedOther = 1000;
+
 		[Desc("BASE-12: the expansion-refinery safety test iterates every wanting claim (the first safe one wins) and also gates the fraction roll's refinery. Needs ExpansionRefinerySafety.",
 			"Gated by SwitchCondition; row pb_refinery_safety_all_claims.")]
 		public readonly bool RefinerySafetyAllClaims = false;
@@ -1315,6 +1327,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
+		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
 		public bool RefineryEconomyGateArmed => Info.RefineryEconomyGate && switchesActive;
 

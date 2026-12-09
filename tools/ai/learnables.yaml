@@ -976,3 +976,48 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    queue_busy.need_power:
+        rank: 69
+        name: Need weight of a power plant in the rescue pick of an empty Building queue, per mille (QUEUE-BUSY-02, ablation row queue_busy_02; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.QueueBusy01.cs:BaseBuilderQueueManagerCA; QueueBusyCA.cs:QueueBusyCA
+        knob: QueueBusyNeedPower
+        bounds: min=0,max=3000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.power_excess,S.bank_above_reserve,S.queue_empty_ticks,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_queue_empty_ticks_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    queue_busy.need_production:
+        rank: 70
+        name: Need weight of a production building in the rescue pick of an empty Building queue, per mille (QUEUE-BUSY-02, ablation row queue_busy_02; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.QueueBusy01.cs:BaseBuilderQueueManagerCA; QueueBusyCA.cs:QueueBusyCA
+        knob: QueueBusyNeedProduction
+        bounds: min=0,max=3000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.power_excess,S.bank_above_reserve,S.queue_empty_ticks,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_queue_empty_ticks_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    queue_busy.need_other:
+        rank: 71
+        name: Need weight of every other building in the rescue pick of an empty Building queue, per mille (QUEUE-BUSY-02, ablation row queue_busy_02; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.QueueBusy01.cs:BaseBuilderQueueManagerCA; QueueBusyCA.cs:QueueBusyCA
+        knob: QueueBusyNeedOther
+        bounds: min=0,max=3000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.power_excess,S.bank_above_reserve,S.queue_empty_ticks,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_queue_empty_ticks_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
