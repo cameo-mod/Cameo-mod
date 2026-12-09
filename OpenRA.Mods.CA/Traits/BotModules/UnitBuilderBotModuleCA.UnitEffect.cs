@@ -45,7 +45,8 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, int> unitEffectCentre = new(StringComparer.Ordinal);
 		int[] unitEffectQPow;
 		int unitEffectFactorTick = -1;
-		int unitEffectLogTick = int.MinValue;
+		// -interval, not int.MinValue: now - int.MinValue wraps negative in int, so the first row would never be written.
+		int unitEffectLogTick = -UnitEffectLogInterval;
 		IBotUnitEffectCentre[] unitEffectCentres;
 
 		/// <summary>Scored = a key of this bot's UnitsToBuild whose own armaments deal damage, with no heal/repair armament (unless UnitEffectScoreHealers) and no cargo-fire attack. Cached per type.</summary>

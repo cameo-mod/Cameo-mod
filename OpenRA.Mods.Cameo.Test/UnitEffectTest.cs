@@ -216,6 +216,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(p, Does.Contain("own={player.Faction?.InternalName ?? \"\"};personality={personality};"), "the DEV row keys own and personality as LearnAllBotModule reads them");
 			Assert.That(p, Does.Contain("TraitsImplementing<IBotCurrentPersonality>().FirstEnabledTraitOrDefault()?.CurrentPersonality"));
 			Assert.That(p, Does.Not.Contain("personality={rollPersonality}"));
+			Assert.That(p, Does.Contain("int unitEffectLogTick = -UnitEffectLogInterval;"), "no int.MinValue start: now - int.MinValue wraps negative and the DEV row would never be written");
 			Assert.That(p, Does.Not.Contain("SharedRandom").And.Not.Contain("LocalRandom").And.Not.Contain("RollDraw"), "no RNG call: the RNG stream of the roll is unchanged");
 		}
 	}
