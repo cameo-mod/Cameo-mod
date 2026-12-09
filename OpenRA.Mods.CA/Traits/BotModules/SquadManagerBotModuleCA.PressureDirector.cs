@@ -1,0 +1,280 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version. For more information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OpenRA.Mods.CA.Traits.BotModules;
+using OpenRA.Mods.CA.Traits.BotModules.Squads;
+using OpenRA.Mods.Common;
+using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.CA.Traits
+{
+	// PRESSURE-02 D0b (USER 12-08/12-09; design pending/PRESSURE_02_D0_API_01.md, review notes N1-N4 of R_PRESSURE_02_D0A_34BB7CFA_01). The director: ONE
+	// early-pressure budget taken from the shared military allocation, a registry of plays, a damage book. It only GRANTS credits and ticks plays; units are
+	// claimed and moved through the context below on the existing squad membership book, lease authority and order path (N3), never a second authority.
+	// No play is registered by this file: with an empty registry the director does nothing (no behaviour change). Pure rules: Squads/PressureDirector.cs.
+	public partial class SquadManagerBotModuleCA
+	{
+		AblationLatch ablatePressureDirector;
+		readonly List<IPressurePlay> pressurePlays = new();
+		readonly PressureLedger pressureLedger = new();
+		readonly PressureDamageBook pressureDamage = new();
+		readonly Dictionary<string, SquadCA> pressureSquads = new();
+		PressureContext pressureContext;
+		IBot pressureBot;
+		IBotEnemyAirIntelProvider[] pressureAirIntel;
+		PlayerResources pressureResources;
+		int pressureNextScan;
+
+		/// <summary>The director is in force (Info switch and the DEV row pd_director).</summary>
+		internal bool PressureDirectorOn => Info.PressureDirector && !ablatePressureDirector.Off(Player, AblationIds.PressureDirector);
+
+		internal PressureLedger PressureBudgetLedger => pressureLedger;
+
+		/// <summary>The one damage book of the seat: a play credits an enemy-economy kill it SAW through it, so one target counts once (N4).</summary>
+		internal PressureDamageBook PressureDamageRecord => pressureDamage;
+
+		/// <summary>Registers a play once (by Id); the registration order is the tie-break order. Called by a play's own partial at load.</summary>
+		internal void PressureRegister(IPressurePlay play)
+		{
+			if (play != null && !pressurePlays.Exists(p => p.Id == play.Id))
+				pressurePlays.Add(play);
+		}
+
+		static bool PressureIsVehicle(Actor a) =>
+			a.Info.HasTraitInfo<MobileInfo>() && a.Info.HasTraitInfo<AttackBaseInfo>() && !a.Info.HasTraitInfo<AircraftInfo>() && !a.Info.HasTraitInfo<HarvesterInfo>()
+			&& !a.Info.HasTraitInfo<BuildingInfo>() && !IsRushInfantryInfo(a.Info);
+
+		// Tank and Fast are Vehicle in D0b (a play narrows them with maxUnitValue); Any is every armed ground or air unit the squads may take.
+		bool PressureMatches(Actor a, PressureUnitCategory category)
+		{
+			if (a.Info.HasTraitInfo<BuildingInfo>() || a.Info.HasTraitInfo<HarvesterInfo>() || !a.Info.HasTraitInfo<AttackBaseInfo>())
+				return false;
+
+			return category switch
+			{
+				PressureUnitCategory.Infantry => IsRushInfantryInfo(a.Info),
+				PressureUnitCategory.Vehicle or PressureUnitCategory.Tank or PressureUnitCategory.Fast => PressureIsVehicle(a),
+				PressureUnitCategory.Air => a.Info.HasTraitInfo<AircraftInfo>(),
+				_ => true,
+			};
+		}
+
+		bool PressureAirThreat()
+		{
+			pressureAirIntel ??= Player.PlayerActor.TraitsImplementing<IBotEnemyAirIntelProvider>().ToArray();
+			foreach (var provider in pressureAirIntel)
+				if (provider != null && provider.TryGetEnemyAirIntel(out var observed) && observed)
+					return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// One scan (about every PressureScanTicks): measure the seat once, divide the army value in the ONE shared allocation (N2), then for each enabled play
+		/// give back the grant of a Done (or refused) play, tick the Forming and Underway ones, and ask each Idle one: grant min(wanted, free) and TryStart.
+		/// </summary>
+		void PressureDirectorScan(IBot bot)
+		{
+			if (!PressureDirectorOn || pressurePlays.Count == 0)
+				return;
+
+			var now = World.WorldTick;
+			if (now < pressureNextScan)
+				return;
+
+			pressureNextScan = now + Math.Max(10, Info.PressureScanTicks);
+			pressureBot = bot;
+			pressureContext ??= new PressureContext(this);
+
+			long army = 0;
+			long protection = 0;
+			foreach (var u in unitsHangingAroundTheBase)
+				army += UnitValue(u.Actor);
+
+			foreach (var q in Squads)
+			{
+				var kind = ArmySquadKindOf(q.Type);
+				if (kind is not (ArmySquadKind.Rush or ArmySquadKind.Raid or ArmySquadKind.Protection))
+					continue;
+
+				var value = SquadValueOf(q);
+				army += value;
+				if (kind == ArmySquadKind.Protection)
+					protection += value;
+			}
+
+			var split = MilitaryAllocation.Divide(army, protection, army * Math.Clamp(Info.PressureMainReservePct, 20, 80) / 100,
+				Math.Clamp(Info.PressureBudgetPct, 5, 60), Math.Clamp(Info.PressureBudgetFloor, 500, 4000), Info.PressureBudgetCap);
+			pressureLedger.SetTotal(split.Pressure);
+
+			pressureResources ??= Player.PlayerActor.TraitOrDefault<PlayerResources>();
+			var credits = pressureResources?.GetCashAndResources() ?? 0;
+			var view = new PressureView(now, credits, 0, army, pressureLedger.Free, PressureAirThreat());
+
+			foreach (var play in pressurePlays)
+			{
+				var phase = play.Phase;
+				if (PressureDirectorRules.ReleasesGrant(phase) && pressureLedger.GrantOf(play.Id) > 0)
+					pressureLedger.Release(play.Id);
+
+				if (PressureDirectorRules.Ticks(phase, play.Enabled))
+				{
+					play.Tick(view, pressureContext);
+					continue;
+				}
+
+				if (!PressureDirectorRules.AsksForBudget(phase, play.Enabled))
+					continue;
+
+				var wanted = play.BudgetWanted(view);
+				var granted = pressureLedger.Grant(play.Id, wanted);
+				if (granted <= 0)
+					continue;
+
+				if (!play.TryStart(view, granted, pressureContext))
+					pressureLedger.Release(play.Id);
+			}
+		}
+
+		/// <summary>The play's claimed units: N3, the squad membership book, the lease authority and the order path of the existing squads.</summary>
+		sealed class PressureContext : IPressureContext
+		{
+			readonly SquadManagerBotModuleCA m;
+
+			public PressureContext(SquadManagerBotModuleCA manager)
+			{
+				m = manager;
+			}
+
+			public IReadOnlyList<uint> Claim(string playId, PressureUnitCategory category, int count, int maxUnitValue)
+			{
+				var result = new List<uint>();
+				if (count <= 0 || m.pressureBot == null)
+					return result;
+
+				var leases = BotUnitLeases.Of(m.Player);
+				var picked = new List<UnitWposWrapper>();
+				foreach (var u in m.unitsHangingAroundTheBase)
+				{
+					if (picked.Count >= count)
+						break;
+
+					var a = u.Actor;
+					if (a == null || a.IsDead || !a.IsInWorld || !m.PressureMatches(a, category) || m.Info.ExcludeFromSquadsTypes.Contains(a.Info.Name)
+						|| m.IsNavalUnit(a) || BotUnitLeases.IsClaimedByOther(leases, a, m.LeaseOwner))
+						continue;
+
+					if (maxUnitValue > 0 && m.UnitValue(a) > maxUnitValue)
+						continue;
+
+					picked.Add(u);
+				}
+
+				if (picked.Count == 0)
+					return result;
+
+				if (!m.pressureSquads.TryGetValue(playId, out var squad) || !m.Squads.Contains(squad))
+				{
+					squad = m.RegisterNewSquad(m.pressureBot, SquadCAType.Guerrilla);
+					squad.FuzzyStateMachine.ChangeState(squad, new PressureHoldState(), false);
+					m.pressureSquads[playId] = squad;
+				}
+
+				foreach (var u in picked)
+				{
+					squad.Units.Add(u);
+					m.unitsHangingAroundTheBase.Remove(u);
+					result.Add(u.Actor.ActorID);
+				}
+
+				return result;
+			}
+
+			List<UnitWposWrapper> Members(string playId, IReadOnlyList<uint> ids)
+			{
+				var list = new List<UnitWposWrapper>();
+				if (ids == null || ids.Count == 0 || !m.pressureSquads.TryGetValue(playId, out var squad))
+					return list;
+
+				var set = new HashSet<uint>(ids);
+				foreach (var u in squad.Units)
+					if (u.Actor != null && set.Contains(u.Actor.ActorID) && !u.Actor.IsDead && u.Actor.IsInWorld)
+						list.Add(u);
+
+				return list;
+			}
+
+			public int Move(string playId, IReadOnlyList<uint> ids, CPos cell, bool attackMove)
+			{
+				var members = Members(playId, ids);
+				if (members.Count == 0)
+					return 0;
+
+				var actors = members.Select(u => u.Actor).ToArray();
+				m.pressureSquads[playId].Bot.QueueOrder(new Order(attackMove ? "AttackMove" : "Move", null, Target.FromCell(m.World, cell), false, groupedActors: actors));
+				return actors.Length;
+			}
+
+			public IReadOnlyList<uint> Alive(string playId, IReadOnlyList<uint> ids) => Members(playId, ids).Select(u => u.Actor.ActorID).ToList();
+
+			public void Release(string playId, IReadOnlyList<uint> ids)
+			{
+				var members = Members(playId, ids);
+				if (members.Count == 0)
+					return;
+
+				var squad = m.pressureSquads[playId];
+				var leases = BotUnitLeases.Of(m.Player);
+				squad.Bot.QueueOrder(new Order("Stop", null, false, groupedActors: members.Select(u => u.Actor).ToArray()));
+				foreach (var u in members)
+				{
+					squad.Units.Remove(u);
+					if (leases != null && m.claimedBySquads.Remove(u.Actor))
+						BotMissionLease.End(leases, u.Actor, m.LeaseOwner, BotLeasePurpose.Squad);
+
+					m.unitsHangingAroundTheBase.Add(u);
+				}
+
+				// An emptied play squad goes through the ordinary dismissal (telemetry, ledgers); the next claim makes a new one.
+				if (squad.Units.Count == 0)
+				{
+					m.DismissSquad(squad);
+					m.pressureSquads.Remove(playId);
+				}
+			}
+
+			public IReadOnlyList<PressureSite> ObservedEconomy()
+			{
+				var sites = new List<PressureSite>();
+				foreach (var o in m.RaidObservedEconomy())
+					sites.Add(new PressureSite(o.ActorId, o.Location, o.LastSeenTick, o.Refinery ? PressureSiteKind.EnemyRefinery : PressureSiteKind.EnemyHarvester));
+
+				// R3: the NeutralEconomy kind (derricks) has no fog-honest provider yet; the first play that needs it adds the source (nothing is guessed here).
+				return sites;
+			}
+
+			public bool TryResolve(uint actorId, out CPos cell, out bool visibleNow)
+			{
+				cell = default;
+				visibleNow = false;
+				if (m.RaidSharedTargetResolve(actorId, out var visible) != RaidSharedTargetStatus.Visible || visible == null)
+					return false;
+
+				cell = visible.Location;
+				visibleNow = true;
+				return true;
+			}
+		}
+	}
+}

@@ -4001,6 +4001,9 @@ namespace OpenRA.Mods.CA.Traits
 			// INFANTRY-RUSH-01 (row ir_infantry_rush): ask the unit builder for the early infantry raid BEFORE any unit is admitted.
 			InfantryRushDemand(bot);
 
+			// PRESSURE-02 D0b (row pd_director): the early-pressure director (budget, registered plays); a no-op with no play registered.
+			PressureDirectorScan(bot);
+
 			foreach (var a in newUnits)
 			{
 				// RAID-LOG-01: a guerrilla-type unit that did not win the JoinGuerrilla roll (logging only; the roll is unchanged).
