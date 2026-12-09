@@ -170,8 +170,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var at = registry.IndexOf("\n    " + key + ":\n", StringComparison.Ordinal);
 			Assert.That(at, Is.GreaterThanOrEqualTo(0), key + " has a registry row");
 			var row = registry.Substring(at);
+			// following.Index is in row.Substring(1) coordinates, so the newline that ends this row's last field sits at row index following.Index + 1; keep it,
+			// so a "\n        field: value\n" pin also matches the last field of a row that is not the last in the file.
 			var following = Regex.Match(row.Substring(1), @"\n    [A-Za-z0-9_.]+:\n");
-			return following.Success ? row.Substring(0, following.Index + 1) : row;
+			return following.Success ? row.Substring(0, following.Index + 2) : row;
 		}
 	}
 }
