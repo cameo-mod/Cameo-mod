@@ -605,6 +605,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("QUEUE-BUSY-02 (ChatGPT S10 review, row queue_busy_02): the rescue pick of an empty Building queue ranks the further copies by need, not by price (power only while the power margin is short, production by the cash left idle above the reserve, the rest in between), and a first copy is admitted as the planner's own first copies are (reserve 0). Needs QueueBusy. Gated by SwitchCondition. Off = QUEUE-BUSY-01 as it was.")]
 		public readonly bool QueueBusyNeedRank = false;
 
+		[Desc("MCV-START-01 (playtest 12-09 NW, F5; USER rule: the MCV prerequisite takes the next Building-queue slot on the tick its delay ends): the due MCV prerequisite is the first S2 candidate, ahead of the refinery demand that used to take the slot (its delays, cost, power and limits are still checked by the planner). Row mcv_start_01 off = the old S2 order. Gated by SwitchCondition.")]
+		public readonly bool McvStart = false;
+
 		[Desc("QUEUE-BUSY-02: PRIOR of the learned need weight of a power plant in the rescue ranking, per mille (knob queue_busy.need_power, bounds 0-3000).")]
 		public readonly int QueueBusyNeedPower = 1000;
 
@@ -1340,6 +1343,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
+		public bool McvStartArmed => Info.McvStart && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
 		public bool RefineryEconomyGateArmed => Info.RefineryEconomyGate && switchesActive;
 

@@ -6570,6 +6570,8 @@ Player:
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.
 		QueueBusyNeedRank: true
+		# MCV-START-01 (playtest 12-09 NW, F5; row mcv_start_01): the due MCV prerequisite is the first S2 candidate, so it takes the next Building-queue slot on the tick its delay ends (its delays and limits still apply); genericbot with the pipeline only.
+		McvStart: true
 		# PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve exceeds what the busy unit queues spend in the learned horizon, the next production building is walked right behind the opening.
 		ProdCap: true
 		# CONSOLIDATE-01 c7 (yaml arm, V08): the base-build pipeline replaces the old pick ladder for the tier bots (rows bb_pipeline_01,

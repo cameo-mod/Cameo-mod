@@ -24,6 +24,10 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		bool PassiveIncomeOn => baseBuilder.PassiveIncomeArmed;
 
+		// MCV-START-01 (row mcv_start_01): the due MCV prerequisite leads the S2 stage, so it takes the next Building-queue slot instead of the refinery demand. Off in code (trait), armed in yaml.
+		AblationLatch ablateMcvStart;
+		bool McvStartOn => baseBuilder.McvStartArmed && PipelineOn && !ablateMcvStart.Off(player, AblationIds.McvStart01);
+
 		// CAPTURE-TECH-01: the types the last S5 sweep offered as capture unlocks (PipelineStageAdmits lets an unlock refinery through).
 		readonly HashSet<string> captureUnlockOffered = new(StringComparer.Ordinal);
 
@@ -49,6 +53,14 @@ namespace OpenRA.Mods.CA.Traits
 		// (the due MCV's prerequisite, the crawl front defence, the crawl link; claims are taken at admission, A7). Types in flight are not asked again.
 		IEnumerable<string> PipelineExpansionStage(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, IBotExpansionTargetProvider law)
 		{
+			// MCV-START-01: the due MCV prerequisite first (its own delay, cost, power and limits are still checked by the planner). Off = the S2b want after the refinery demand.
+			if (McvStartOn && law != null)
+			{
+				var due = PipelinePlannerWant(law.WantedMcvPrerequisite, buildable, power);
+				if (due != null)
+					yield return due.Name;
+			}
+
 			if (baseBuilder.YardWantsFirstRefinery())
 			{
 				var refinery = ChooseWantedRefinery(queue, buildable, power);
@@ -70,7 +82,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (law == null)
 				yield break;
 
-			foreach (var want in PlannerWantsCA.Order(law.WantedMcvPrerequisite, law.WantedFrontDefence, law.WantedLinkBuilding))
+			// MCV-START-01: when armed, the MCV prerequisite was already offered first above; here it is not offered twice.
+			foreach (var want in PlannerWantsCA.Order(McvStartOn ? null : law.WantedMcvPrerequisite, law.WantedFrontDefence, law.WantedLinkBuilding))
 			{
 				var pick = PipelinePlannerWant(want, buildable, power);
 				if (pick != null)
