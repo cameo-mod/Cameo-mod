@@ -785,7 +785,7 @@ namespace OpenRA.Mods.Cameo.Traits
 						var started = Stopwatch.GetTimestamp();
 						t.BotTick(this);
 						var took = Stopwatch.GetTimestamp() - started;
-						RecordModuleCall(t, took, gcStart);
+						RecordModuleCall(t, Stopwatch.GetTimestamp() - started, gcStart);
 						if (moduleLogOn)
 						{
 							RecordModuleLog(m, took);
