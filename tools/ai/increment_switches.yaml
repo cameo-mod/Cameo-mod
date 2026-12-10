@@ -66,6 +66,7 @@ effect_classes:
   crawl_window: capability  # CRAWL-LEARN-01 L2b: the next crawl field is the head of the best three-field route by income over time per construction-route cell; nothing is held back
   crawl_parity_team: capability  # CRAWL-FIX-E X1: allied combat units join the friendly side of the crawl's parity gate, so a team game refuses fewer crawl links; the floor keeps its difficulty prior
   crawl_goal_flap_guard: restraint  # CRAWL-FIX-E X2: a stalled goal can no longer hide behind a same-plan re-commit, so the sticky expiry and the pause bound park it; a parity pause ends at the pause bound
+  crawl_link_probe: restraint  # CRAWL-FIX-E X6: a crawl link whose forward search is proven exhausted is not started (the cash stays, the QUEUE-BUSY rescue takes the lane, the target parks); with nothing else feasible the link starts as before
   BV_m13_liveness: restraint
   TF4_turtle_fallback_expiry: restraint
   D_zone_topology: capability
@@ -540,6 +541,9 @@ groups:
   crawl_goal_flap_guard:             # CRAWL-FIX-E X2. Needs crawl_goal_commit. Off = the goal's challenger is the best score of all fields and a release returns the itinerary head (a same-plan re-commit resets the stall clock).
     ExpansionPlannerBotModule:
       CrawlGoalFlapGuard: true
+  crawl_link_probe:                  # CRAWL-FIX-E X6 (switch CrawlExhaustedKeepCash, row crawl_exhausted_keep_cash). Needs crawl_advance_search and, per queue, queue_busy_01 (both default on in ai.yaml). Off = the link is claimed and paid, and an exhausted search at placement puts it at a base cell.
+    ExpansionPlannerBotModule:
+      CrawlExhaustedKeepCash: true
   prod_cap_01:                       # PROD-CAP-01 (FIX_PLAN_20261209B F2). Off = the production cycle stays behind S5-S7 and needs the tier line or sustained cash.
     BaseBuilderBotModuleCA:
       ProdCap: true

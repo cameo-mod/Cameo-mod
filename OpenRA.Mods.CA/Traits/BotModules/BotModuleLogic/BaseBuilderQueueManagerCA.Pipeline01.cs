@@ -58,6 +58,7 @@ namespace OpenRA.Mods.CA.Traits
 			pipelineFeasibility.Begin(queue, buildable, power, law, snapshot);
 			OfferedCollect(snapshot); // bb_skip, DEV only
 			RefusalsCollect(snapshot); // bb_decide_row, DEV only
+			crawlProbeRefused = null; // CRAWL-FIX-E X6: a probe refusal belongs to this sweep only
 			var pick = BaseBuildPlanCA.Plan(snapshot, pipelineFeasibility, BotRng.For(player, nameof(BaseBuilderQueueManagerCA)));
 			SkipsObserved(buildable, snapshot, pick); // bb_skip, DEV only
 			S8FallthroughObserved(snapshot, pick); // bb_s8_rejected_fallthrough, DEV only
@@ -77,8 +78,13 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				var rescue = QueueBusyRescue(queue, buildable, power, snapshot, law);
+
+				// CRAWL-FIX-E X6 K1 (row crawl_exhausted_keep_cash): the probe refused the crawl link and the rescue found nothing feasible: the link is admitted as master admits it when it is
+				// affordable with a legal base cell. Without a refusal on this sweep this returns null at once.
+				rescue ??= CrawlProbeNoAlternative(queue, buildable, power, snapshot, law);
 				if (rescue == null)
 				{
+					CrawlProbeSettle(law, null); // X6: the lane idles for a USER reason, the want stays (no park)
 					QueueBusyLogEmpty(queue, buildable, snapshot);
 					CrawlLinkWaitObserved(queue, buildable, law, null, null, snapshot.Bank);
 					return false;
@@ -89,6 +95,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			CrawlLinkWaitObserved(queue, buildable, law, pickName, pickStage, snapshot.Bank);
 			var item = world.Map.Rules.Actors[pickName];
+			CrawlProbeSettle(law, item.Name); // X6: another item took the lane = the exhausted target parks; the K1 link = no park
 #if CAMEO_DEV_LOGGING
 			AIUtils.BotDebug("{0} decided to build {1}: pipeline {2} (candidate {3}, {4} tests)", queue.Actor.Owner, item.Name, pick.Stage, pick.Candidate, pick.Tests);
 #endif
@@ -608,14 +615,22 @@ namespace OpenRA.Mods.CA.Traits
 
 		// A7: the atomic claims of TickQueue (crawl link, front defence), taken only for the candidate the planner is about to admit. A refused
 		// claim holds nothing (the claim contract of IBaseBuildFeasibility). The demand refinery reservation does not apply: the pipeline makes no demand picks.
-		bool PipelineTryClaim(ProductionQueue queue, IBotExpansionTargetProvider law, string admitted)
+		// CRAWL-FIX-E X6 (row crawl_exhausted_keep_cash): before the crawl link's claim the pre-start probe may refuse it (a proven exhausted forward search keeps the cash); stage = the planner
+		// candidate's stage, null = the QUEUE-BUSY rescue. Row off (or this queue's rescue off) = master's claim.
+		bool PipelineTryClaim(ProductionQueue queue, IBotExpansionTargetProvider law, string admitted, BaseBuildStage? stage = null)
 		{
 			if (law == null)
 				return true;
 
 			var info = world.Map.Rules.Actors[admitted];
+			if (admitted == law.WantedLinkBuilding && CrawlProbeRefuses(queue, law, admitted, stage))
+				return false;
+
 			if (admitted == law.WantedLinkBuilding && !law.TryClaimCrawlLink(queue.Actor, admitted, baseBuilder.ProductionCost(queue, info)))
 				return false;
+
+			if (admitted == law.WantedLinkBuilding && CrawlKeepCashOn(law) && (stage == null || stage == BaseBuildStage.S2ExpansionRefinery))
+				CrawlProbeObserved(admitted, CrawlProbeCA.Choice.Start, admitted); // DEV only: a found or pending probe let the link start
 
 			return admitted != law.WantedFrontDefence || law.TryClaimFrontDefence(queue.Actor, admitted, baseBuilder.ProductionCost(queue, info));
 		}
@@ -706,7 +721,7 @@ namespace OpenRA.Mods.CA.Traits
 			public bool Feasible(BaseBuildCandidate candidate, out string admitted) =>
 				qm.PipelineFeasible(queue, buildableNames, power, snapshot, candidate, out admitted);
 
-			public bool TryClaim(BaseBuildCandidate candidate, string admitted) => qm.PipelineTryClaim(queue, law, admitted);
+			public bool TryClaim(BaseBuildCandidate candidate, string admitted) => qm.PipelineTryClaim(queue, law, admitted, candidate.Stage);
 
 			public bool CashOnlyBlocked(BaseBuildCandidate candidate, int minBankPercent) =>
 				qm.PipelineCashOnly(queue, buildableNames, power, snapshot, candidate, minBankPercent);

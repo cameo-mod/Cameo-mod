@@ -122,7 +122,7 @@ namespace OpenRA.Mods.CA.Traits
 				if ((botLimits != null && baseBuilder.Info.ProductionTypes.Contains(info.Name) && BaseBuilderQueueEvalCA.LimitReached(count, ProductionTypeLimit))
 					|| (baseBuilder.TryGetBuildingLimit(info.Name, out var limit) && BaseBuilderQueueEvalCA.LimitReached(count, limit)))
 					limited++;
-				else if (NoSpaceBanned(info.Name) || NavalNeedsWater(info))
+				else if (NoSpaceBanned(info.Name) || NavalNeedsWater(info) || info.Name == crawlProbeNoBaseCell) // CRAWL-FIX-E X6: a refused crawl link with no legal base cell (K1)
 					space++;
 				else if (BuildingStillDelayed(info.Name))
 					delayed++;

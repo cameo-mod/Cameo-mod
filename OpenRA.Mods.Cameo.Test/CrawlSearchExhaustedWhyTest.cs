@@ -158,7 +158,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(manager, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\tvar placeSplit = baseBuilder.CrawlLog.Active;"));
 			Assert.That(manager, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\t\t\tif (placeSplit && refusedBy == 1)\n\t\t\t\t\t\t\tBaseBuilderQueueEvalCA.CountPlaceRefusal(advanceStats, cell, CrawlPlaceRefusalClass("));
 			Assert.That(manager, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\t\t\t\tif (baseBuilder.CrawlLog.Active)\n\t\t\t\t\t\t\t\texhaustedWhy = CrawlExhaustedExtras("));
-			Assert.That(manager, Does.Contain("baseBuilder.CrawlLog.NoForwardCell(actorType, crawlAim.Value, anchor, toward.Location, searchStats, world.WorldTick, exhaustedWhy);"));
+			Assert.That(manager, Does.Contain("baseBuilder.CrawlLog.NoForwardCell(actorType, crawlAim.Value, anchor, toward.Location, searchStats, world.WorldTick, exhaustedWhy, afterProbe);"), "X6 (C4) adds after_probe, null with its row off");
 			Assert.That(manager, Does.Contain("return admitted;"), "the lambda answers what the admission said");
 
 			var dev = Source(Dir + "BaseBuilderQueueManagerCA.CrawlExhaustedWhy.cs");

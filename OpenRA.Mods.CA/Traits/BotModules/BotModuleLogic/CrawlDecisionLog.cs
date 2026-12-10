@@ -20,7 +20,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// decision sink, and only while that sink is enabled (release and master keep the null sink, so nothing is built).
 	/// Nothing here may change an order, a random draw or the sync hash. Records (all carry the seat):
 	/// switch (crawl rows), state (every 300 ticks), decision (crawl_pick, crawl_search_yield, crawl_no_forward_cell,
-	/// crawl_hold, crawl_link_claim_refused, crawl_link_wait), order (crawl_place), outcome (accepted or refused by the engine).
+	/// crawl_hold, crawl_link_claim_refused, crawl_link_wait, crawl_link_probe), order (crawl_place), outcome (accepted or refused by the engine).
 	/// A pick, its order and its outcome share the link id; a link wasted at a base cell has link -1.
 	/// </summary>
 	public sealed class CrawlDecisionLog : IBotDecisionSource
@@ -173,7 +173,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		public static BotDecisionLine NoForwardLine(int seat, int tick, string item, CPos aim, CPos frontier, CPos? best,
-			BaseBuilderQueueEvalCA.CrawlSearchStats stats, ExhaustedExtras? why = null, int frontierAge = -1)
+			BaseBuilderQueueEvalCA.CrawlSearchStats stats, ExhaustedExtras? why = null, int frontierAge = -1, bool? afterProbe = null)
 		{
 			var line = BotDecisionLine.Begin("decision", tick, Module)
 				.Int("seat", seat)
@@ -191,8 +191,37 @@ namespace OpenRA.Mods.CA.Traits
 				line.Int("best_x", best.Value.X).Int("best_y", best.Value.Y);
 
 			line = AppendSearch(line, stats);
+
+			// CRAWL-FIX-E X6: with row crawl_exhausted_keep_cash on, whether the pre-start probe saw this (item, aim) before the paid link reached placement (a fallback_after_probe). Row off = no field.
+			if (afterProbe.HasValue)
+				line.Bool("after_probe", afterProbe.Value);
+
 			return why.HasValue ? AppendExhaustedWhy(line, stats, why.Value, frontierAge) : line;
 		}
+
+		/// <summary>
+		/// CRAWL-FIX-E X6 (row crawl_exhausted_keep_cash): the pre-start probe of the crawl link and what the lane did with it. <paramref name="choice"/> = start / keep_cash / start_no_alternative,
+		/// <paramref name="pick"/> = the item that started on that sweep ("" = none), <paramref name="probeAge"/> = ticks since the verdict was searched. Pure, for the tests.
+		/// </summary>
+		public static BotDecisionLine LinkProbeLine(int seat, int tick, string item, CPos aim, string verdict, int scanned, string choice, string pick, int probeAge)
+		{
+			return BotDecisionLine.Begin("decision", tick, Module)
+				.Int("seat", seat)
+				.Str("decision", "crawl_link_probe")
+				.Str("reason", verdict)
+				.Str("item", item)
+				.Int("aim_x", aim.X)
+				.Int("aim_y", aim.Y)
+				.Str("verdict", verdict)
+				.Int("scanned", scanned)
+				.Str("choice", choice)
+				.Str("rescue_pick", pick ?? "")
+				.Int("probe_age", probeAge);
+		}
+
+		/// <summary>X6: a probe row is written on a change of (item, verdict, choice, pick) and at most every <see cref="LinkWaitRepeatTicks"/> for the same one. Pure, for the tests.</summary>
+		public static bool LinkProbeDue(string lastKey, int lastTick, string key, int tick) =>
+			key != lastKey || tick - lastTick >= LinkWaitRepeatTicks;
 
 		/// <summary>
 		/// CRAWL-FIX-E X4 (crawl_search_exhausted_why): the DEV-only extras of an exhausted verdict, computed by the queue manager once per verdict and only while this log is active:
@@ -361,15 +390,37 @@ namespace OpenRA.Mods.CA.Traits
 			hub.Decisions.Commit(SearchYieldLine(Seat, tick, item, aim, stats.NextIndex, blocked, pendingRevalidation, stats));
 		}
 
-		/// <summary>No forward cell: the link is placed at a base cell and the planner parks the target. <paramref name="why"/> = the DEV-only X4 extras (null = the row as before).</summary>
-		public void NoForwardCell(string item, CPos aim, CPos frontier, CPos? best, BaseBuilderQueueEvalCA.CrawlSearchStats stats, int tick, ExhaustedExtras? why = null)
+		/// <summary>
+		/// No forward cell: the link is placed at a base cell and the planner parks the target. <paramref name="why"/> = the DEV-only X4 extras (null = the row as before);
+		/// <paramref name="afterProbe"/> = the X6 after_probe field (null = row off, no field).
+		/// </summary>
+		public void NoForwardCell(string item, CPos aim, CPos frontier, CPos? best, BaseBuilderQueueEvalCA.CrawlSearchStats stats, int tick, ExhaustedExtras? why = null, bool? afterProbe = null)
 		{
 			if (!Active)
 				return;
 
 			noForward++;
 			NoteFrontier(frontier, tick);
-			hub.Decisions.Commit(NoForwardLine(Seat, tick, item, aim, frontier, best, stats, why, FrontierAge(frontierMovedTick, tick)));
+			hub.Decisions.Commit(NoForwardLine(Seat, tick, item, aim, frontier, best, stats, why, FrontierAge(frontierMovedTick, tick), afterProbe));
+		}
+
+		// X6 crawl_link_probe: the last row's key and tick (log data only).
+		string linkProbeLastKey;
+		int linkProbeLastTick = int.MinValue / 2;
+
+		/// <summary>X6: one probe row (see <see cref="LinkProbeLine"/>), deduplicated by <see cref="LinkProbeDue"/>. The caller is DEV-only.</summary>
+		public void LinkProbe(string item, CPos aim, string verdict, int scanned, string choice, string pick, int probeAge, int tick)
+		{
+			if (!Active)
+				return;
+
+			var key = item + "|" + verdict + "|" + choice + "|" + pick;
+			if (!LinkProbeDue(linkProbeLastKey, linkProbeLastTick, key, tick))
+				return;
+
+			linkProbeLastKey = key;
+			linkProbeLastTick = tick;
+			hub.Decisions.Commit(LinkProbeLine(Seat, tick, item, aim, verdict, scanned, choice, pick, probeAge));
 		}
 
 		// X4 frontier_age: the last frontier anchor this log saw (the planner's published anchor at each state, the search anchor at a verdict) and the tick it last moved. Log data only.

@@ -327,6 +327,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"and holds the stall clock for at most CrawlMaxPause ticks from the hold start on the committed goal. Needs crawl_goal_commit. Off = the challenger is the best score of all fields and the release returns the itinerary head.")]
 		public readonly bool CrawlGoalFlapGuard = false;
 
+		[Desc("CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4): the queue probes the crawl's forward search before it claims the link.",
+			"A proven exhaustion refuses the claim of the crawl want, so the cash stays and the QUEUE-BUSY rescue starts the next legal item by need (the target parks as CrawlLinkNoAdvance does); when the rescue finds nothing,",
+			"the link starts as on master if it is affordable and a legal base cell exists. A found cell is re-tested and reused at placement (row crawl_link_probe). Only on a queue whose QUEUE-BUSY rescue is on.",
+			"Needs CrawlAdvanceSearch. Off = no probe: the link is claimed and paid, and an exhausted search at placement puts it at a base cell.")]
+		public readonly bool CrawlExhaustedKeepCash = false;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;

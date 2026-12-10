@@ -4938,6 +4938,19 @@ namespace OpenRA.Mods.CA.Traits
 						// crawl_advance_search (CR-013): the forward test runs inside the candidate search on the resolved variant's footprint and the search walks past a non-advancing legal cell;
 						// the field is parked only when no legal cell advances. Row off = the single-candidate search below, byte for byte.
 						var advanceSearch = advanceOnly && frontierTiles.Count > 0 && crawlLaw.CrawlAdvanceSearch;
+
+						// CRAWL-FIX-E X6 (row crawl_exhausted_keep_cash): the pre-start probe's found cell is placed when it is still legal, near the base and forward; otherwise the search below runs
+						// as before. afterProbe (row on only) marks a crawl_no_forward_cell that follows a probe of this (item, aim).
+						bool? afterProbe = null;
+						if (advanceSearch && CrawlProbePlacement(actorType, producer, crawlAim.Value, anchor, frontierTiles, crawlLaw, out afterProbe) is { } probed)
+						{
+							baseBuilder.CrawlLog.Picked(actorType, probed.Location.Value, crawlAim.Value, CrawlProbeFoundStats(probed.Variant), world.WorldTick);
+#if CAMEO_DEV_LOGGING
+							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {probed.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}: the probe's cell, re-tested");
+#endif
+							return probed;
+						}
+
 						var searchStats = advanceSearch
 							? new BaseBuilderQueueEvalCA.CrawlSearchStats()
 							: null;
@@ -4978,7 +4991,7 @@ namespace OpenRA.Mods.CA.Traits
 							if (baseBuilder.CrawlLog.Active)
 								exhaustedWhy = CrawlExhaustedExtras(actorType, producer, distanceToBaseIsImportant, frontierTiles, crawlAim.Value, searchStats);
 #endif
-							baseBuilder.CrawlLog.NoForwardCell(actorType, crawlAim.Value, anchor, toward.Location, searchStats, world.WorldTick, exhaustedWhy);
+							baseBuilder.CrawlLog.NoForwardCell(actorType, crawlAim.Value, anchor, toward.Location, searchStats, world.WorldTick, exhaustedWhy, afterProbe);
 #if CAMEO_DEV_LOGGING
 							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
 #endif

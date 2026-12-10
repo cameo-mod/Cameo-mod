@@ -415,6 +415,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		int CrawlSearchBoundTicks => 0;
 
+		/// <summary>
+		/// CRAWL-FIX-E X6 (row crawl_exhausted_keep_cash, ablation crawl_link_probe): the queue probes the forward search before it claims the crawl link, and a proven exhaustion keeps the cash
+		/// (the claim of the crawl want is refused; the QUEUE-BUSY rescue takes the lane). Needs <see cref="CrawlAdvanceSearch"/>. False = no probe, the link is claimed as before.
+		/// </summary>
+		bool CrawlExhaustedKeepCash => false;
+
 		/// <summary>crawl_ally_anchor (light team crawl): the visible allied buildable-area buildings are part of the crawl frontier (allybuild is on). False = own frontier only.</summary>
 		bool CrawlAllyAnchor => false;
 
