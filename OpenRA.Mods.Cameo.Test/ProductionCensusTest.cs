@@ -428,7 +428,8 @@ namespace OpenRA.Mods.Cameo.Test
 				var src = Source(Bots + file);
 				var at = src.IndexOf(stamp, StringComparison.Ordinal);
 				Assert.That(at, Is.GreaterThan(0), file);
-				Assert.That(src.Substring(Math.Max(0, at - 40), 40), Does.Contain("if (ProductionCensusPick.ShouldCache(result))"), file + ": the one stamp rule");
+				// The stamp sits on the line after the `if`, behind the line break and the tabs of its block: look a full line and its indent back.
+				Assert.That(src.Substring(Math.Max(0, at - 100), Math.Min(100, at)), Does.Contain("if (ProductionCensusPick.ShouldCache(result))"), file + ": the one stamp rule");
 				Assert.That(src.IndexOf(stamp, at + 1, StringComparison.Ordinal), Is.EqualTo(-1), file + ": one stamp only");
 			}
 		}
@@ -456,8 +457,15 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(c.UnavailableTicks, Is.EqualTo(1));
 			Assert.That(c.IncompleteTicks, Is.EqualTo(8));
 			Assert.That(c.CompleteTicks, Is.EqualTo(16));
-			Assert.That(c.LongestIncompleteRun, Is.EqualTo(20), "from leaving Complete (tick 10) to returning (tick 30)");
+			Assert.That(c.LongestIncompleteRun, Is.EqualTo(30), "a run is every visit that is not Complete: it starts at the first one (tick 0, Unavailable) and ends on the return to Complete (tick 30)");
 			Assert.That(c.MaxVisitGap, Is.EqualTo(16));
+
+			var afterComplete = new ProductionCensusCore();
+			afterComplete.NoteVisit(ProductionCensusState.Complete, 0, 1);
+			afterComplete.NoteVisit(ProductionCensusState.Incomplete, 10, 4);
+			afterComplete.NoteVisit(ProductionCensusState.Incomplete, 14, 4);
+			afterComplete.NoteVisit(ProductionCensusState.Complete, 30, 16);
+			Assert.That(afterComplete.Counters.LongestIncompleteRun, Is.EqualTo(20), "leaving Complete (tick 10) to returning (tick 30)");
 		}
 
 		[Test]
