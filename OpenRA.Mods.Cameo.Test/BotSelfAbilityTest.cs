@@ -177,6 +177,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(stamps.Count, Is.EqualTo(1));
 		}
 
+		// A1 LC1: the two counters reach the DEV game log (they had no reader), and a change in them alone writes the line.
+		[Test]
+		public void TheLeaseSummaryLineCarriesThePassAndCappedCounters()
+		{
+			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
+			Assert.That(registry, Does.Contain("var summary = (table.Count, Claims, Denied, Expired, Gone, SelfAbilityPasses, SelfAbilityCapped);"));
+			Assert.That(registry, Does.Contain("gone {Gone}, self-ability passes {SelfAbilityPasses}, capped {SelfAbilityCapped} at tick {world.WorldTick}"));
+			Assert.That(registry, Does.Contain("if (summary != lastSummary)"));
+
+			// The line keeps its head, which the round-trip check counts.
+			Assert.That(registry, Does.Contain("LC1 leases: {table.Count} held, claims {Claims}"));
+		}
+
 		[Test]
 		public void TheGateReadsInTheEvaluationAndWritesOnlyInTheRecordStep()
 		{

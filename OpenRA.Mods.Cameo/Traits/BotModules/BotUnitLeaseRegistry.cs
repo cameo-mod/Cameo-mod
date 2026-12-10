@@ -664,7 +664,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateLifecycle;
 		bool lifecycleReady;
 		bool lifecycleOn;
-		(int, int, int, int, int) lastSummary;
+		(int, int, int, int, int, int, int) lastSummary;
 
 		// Telemetry: Denied counts the claims the contract refused because another module held the unit — each one
 		// is a pair of competing orders that no longer happens (review P0b).
@@ -1133,11 +1133,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (selfAbility.Count > 0)
 				selfAbility.Prune(world.WorldTick, LifecycleOn ? LifecycleGone : IsGone);
 
-			var summary = (table.Count, Claims, Denied, Expired, Gone);
+			// A1 LC1: the self-ability pass counters are part of the summary, so the line is written when only they moved.
+			var summary = (table.Count, Claims, Denied, Expired, Gone, SelfAbilityPasses, SelfAbilityCapped);
 			if (summary != lastSummary)
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): LC1 leases: {table.Count} held, claims {Claims}, denied {Denied}, expired {Expired}, gone {Gone} at tick {world.WorldTick}");
+				Log.Write("debug", $"AI ({player.ClientIndex}): LC1 leases: {table.Count} held, claims {Claims}, denied {Denied}, expired {Expired}, gone {Gone}, self-ability passes {SelfAbilityPasses}, capped {SelfAbilityCapped} at tick {world.WorldTick}");
 #endif
 			}
 
