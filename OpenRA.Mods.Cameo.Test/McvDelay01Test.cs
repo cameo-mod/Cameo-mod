@@ -75,6 +75,21 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(queue, Does.Contain("var delayed = BuildingDelayRunning(name);"), "the queue gate reads that one test");
 		}
 
+		[Test]
+		public void QueuedPaygoMcvRouteRefusesOnTheSameDelays()
+		{
+			// The queued route (TryServePaygoRequests -> McvPaygoAdmitsNow -> TryStartPaygoRequest) reaches the start without BuildUnit's veto, so it carries its own check before the start.
+			var nwPaygo = ReadSource("OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.NwPaygo.cs");
+			var block = nwPaygo.Substring(nwPaygo.IndexOf("if (McvPaygoOn)", StringComparison.Ordinal));
+			var admits = block.IndexOf("if (!McvPaygoAdmitsNow(intent.Name))", StringComparison.Ordinal);
+			var veto = block.IndexOf("if (UnitDelayRunning(intent.Name) || BuildingDelayRunning(intent.Name))", StringComparison.Ordinal);
+			var start = block.IndexOf("if (TryStartPaygoRequest(bot, intent))", StringComparison.Ordinal);
+			Assert.That(admits, Is.GreaterThan(0), "the queued MCV loop admits by McvPaygoAdmitsNow first");
+			Assert.That(veto, Is.GreaterThan(admits), "the delay veto follows the MCV admission test");
+			Assert.That(start, Is.GreaterThan(veto), "and comes before the start: a delayed MCV is never ordered");
+			Assert.That(block.Substring(veto, 120), Does.Contain("continue;"), "a refused intent is skipped, not started");
+		}
+
 		static string ReadSource(string relative)
 		{
 			var dir = new DirectoryInfo(AppContext.BaseDirectory);

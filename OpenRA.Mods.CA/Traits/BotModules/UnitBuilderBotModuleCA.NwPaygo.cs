@@ -251,6 +251,10 @@ namespace OpenRA.Mods.CA.Traits
 					if (!McvPaygoAdmitsNow(intent.Name))
 						continue;
 
+					// MCV-DELAY-01: the queued route refuses while the same unit or building delay runs that BuildUnit's paygo MCV veto reads.
+					if (UnitDelayRunning(intent.Name) || BuildingDelayRunning(intent.Name))
+						continue;
+
 					if (TryStartPaygoRequest(bot, intent))
 					{
 						mcvStartTick = world.WorldTick;
