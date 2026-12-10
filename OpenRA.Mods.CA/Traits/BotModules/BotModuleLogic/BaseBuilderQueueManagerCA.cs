@@ -3552,6 +3552,10 @@ namespace OpenRA.Mods.CA.Traits
 				if (SafetyOn && SafetyAllOn && baseBuilder.Info.RefineryTypes.Contains(name) && baseBuilder.ExpansionRefineryBlockedByAllUnsafe())
 					continue;
 
+				// EXP-FOLLOWUP-01 (c2): nor while the yard's P1 refinery is under the A2 hold or its start is in flight (the same hold as S2/S7).
+				if (ExpYardP1BlocksRoll(queue, name))
+					continue;
+
 				// BASE-04 (AUDIT_BASE_01): no ground defence from the roll before a threat is seen (the planner's front defence and demand defence stay).
 				if (DefenceNeedOn && world.Map.Rules.Actors.TryGetValue(name, out var defenceCandidate)
 					&& BaseFix01CA.DefenceNeedHolds(true, IsGroundDefence(defenceCandidate), DefenceThreatSeen()))

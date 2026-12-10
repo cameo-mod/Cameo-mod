@@ -60,7 +60,24 @@ namespace OpenRA.Mods.CA.Traits
 		bool ExpYardP1StartInFlight(uint yardId) =>
 			p1StartTick.TryGetValue(yardId, out var startedAt) && world.WorldTick - (long)startedAt < ExpYardP1RefineryCA.RestartGuardTicks;
 
-		/// <summary>The P1 pre-step. True = the yard's refinery was started and took this sweep's start on the queue (TickQueue returns at once).</summary>
+		/// <summary>EXP-FOLLOWUP-01 (c2): true = the fraction roll (S10 cap, classic roll) skips this rolled refinery, because the yard this queue serves is under the
+		/// A2 hold this sweep or its P1 start is in flight. The same hold S2/S7 obey through ChooseWantedRefinery. Switch off or not a refinery: false, nothing read.</summary>
+		bool ExpYardP1BlocksRoll(ProductionQueue queue, string name)
+		{
+			if (!baseBuilder.Info.RefineryTypes.Contains(name) || !ExpYardP1On)
+				return false;
+
+			var law = baseBuilder.RefineryLawProvider();
+			if (law == null)
+				return false;
+
+			var yardId = law.RefineryHandoffYard(queue.Actor.ActorID, out _);
+			var heldNow = ExpYardP1HeldNow(yardId);
+			var inFlight = ExpYardP1StartInFlight(yardId);
+			return ExpYardP1RefineryCA.RollHolds(true, true, (heldNow || inFlight) && law.RefineryHandoffWanted(yardId), heldNow, inFlight);
+		}
+
+		/// <summary>The P1 pre-step. True =the yard's refinery was started and took this sweep's start on the queue (TickQueue returns at once).</summary>
 		bool ExpYardP1Refinery(IBot bot, ProductionQueue queue)
 		{
 			if (!ExpYardP1On || baseBuilder.Info.DefenseQueues.Contains(Category))

@@ -304,6 +304,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (SafetyOn && SafetyAllOn && baseBuilder.Info.RefineryTypes.Contains(name) && baseBuilder.ExpansionRefineryBlockedByAllUnsafe())
 				return false;
 
+			// EXP-FOLLOWUP-01 (c2): the yard's P1 refinery under the A2 hold (or with its start in flight) is not rolled in either (BaseBuilderQueueManagerCA.ExpYardP1.cs).
+			if (ExpYardP1BlocksRoll(queue, name))
+				return false;
+
 			if (DefenceNeedOn && BaseFix01CA.DefenceNeedHolds(true, IsGroundDefence(info), DefenceThreatSeen()))
 				return false;
 

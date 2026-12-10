@@ -161,6 +161,20 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheFractionRollRespectsTheA2HoldLikeS2AndS7()
+		{
+			// (c2): a refinery rolled by the S10 cap path or the classic roll for a yard under the A2 hold this sweep is skipped.
+			Assert.That(ExpYardP1RefineryCA.RollHolds(true, true, true, true, false), Is.True, "held this sweep");
+			Assert.That(ExpYardP1RefineryCA.RollHolds(true, true, true, false, true), Is.True, "the P1 start is in flight: no second refinery from the roll");
+
+			// Everything else rolls as before.
+			Assert.That(ExpYardP1RefineryCA.RollHolds(true, true, true, false, false), Is.False, "no hold, no start in flight");
+			Assert.That(ExpYardP1RefineryCA.RollHolds(true, false, true, true, true), Is.False, "not a refinery");
+			Assert.That(ExpYardP1RefineryCA.RollHolds(true, true, false, true, true), Is.False, "the yard no longer wants its refinery");
+			Assert.That(ExpYardP1RefineryCA.RollHolds(false, true, true, true, true), Is.False, "switch off: the roll is unchanged");
+		}
+
+		[Test]
 		public void ThePreStepRunsAfterTheRelocationHoldAndBeforeTheBusyTest()
 		{
 			var qm = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");

@@ -148,6 +148,13 @@ namespace OpenRA.Mods.CA.Traits
 			return new Verdict(true, "truly_unsafe", enemy, friendly, eta, buildEta);
 		}
 
+		/// <summary>
+		/// EXP-FOLLOWUP-01 (c2): the fraction roll (staged S10 cap and the classic roll) goes through the same hold as S2/S7. A rolled refinery on a queue whose
+		/// served yard is under the A2 hold this sweep, or whose P1 start is still in flight (not in the queue yet), is skipped. Off, or not a refinery = no change.
+		/// </summary>
+		public static bool RollHolds(bool armed, bool isRefinery, bool yardWanted, bool heldNow, bool startInFlight) =>
+			armed && isRefinery && yardWanted && (heldNow || startInFlight);
+
 		/// <summary>A verdict that never holds, for the paths that do not run the test.</summary>
 		public static Verdict NoHold => new(false, "not_tested", 0, 0, -1, 0);
 	}
