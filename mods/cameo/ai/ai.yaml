@@ -4731,6 +4731,8 @@ Player:
 		CrawlGoalFlapGuard: true
 		# CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4, Leader GO with K1): the queue probes the crawl's forward search before it claims the link; a proven exhaustion keeps the cash and the QUEUE-BUSY rescue starts the next item (the target parks), and when the rescue finds nothing the link starts as on master if it is affordable with a legal base cell (62 of 128 crawl links in the 12-09 E playtest were paid and then put at a base cell). A found cell is reused at placement.
 		CrawlExhaustedKeepCash: true
+		# CRAWL-LINK-01 F1 PROBE VETO (ablation row crawl_link_probe_veto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): a crawl link the probe proved exhausted is never bought (K1 no longer starts it) and the target parks at the claim. Needs CrawlExhaustedKeepCash.
+		CrawlLinkProbeVeto: true
 		# YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): an own yard that appears, is lost, is captured or transforms refreshes the planner's yard list and the ExpandContext generation at once, not at the next 250-tick replan.
 		YardRefresh: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves

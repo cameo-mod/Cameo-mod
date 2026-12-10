@@ -333,6 +333,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Needs CrawlAdvanceSearch. Off = no probe: the link is claimed and paid, and an exhausted search at placement puts it at a base cell.")]
 		public readonly bool CrawlExhaustedKeepCash = false;
 
+		[Desc("CRAWL-LINK-01 F1 PROBE VETO (ablation row crawl_link_probe_veto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A, F-A1): a crawl link whose pre-start probe proved that no legal cell advances the frontier is never bought.",
+			"K1 no longer starts it when the QUEUE-BUSY rescue finds nothing else (the rescue may still start a non-link item), and the target parks at the claim (CrawlLinkNoAdvance, CrawlNoAdvanceParkTicks)",
+			"whether or not another item took the lane. Links whose probe finds a forward cell (or is still pending) start as before. Needs CrawlExhaustedKeepCash. Off = K1: the exhausted link starts and lands at a base cell.")]
+		public readonly bool CrawlLinkProbeVeto = false;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;

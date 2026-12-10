@@ -101,6 +101,17 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool ParksTarget(string refusedLink, string started) =>
 			refusedLink != null && started != null && started != refusedLink;
 
+		/// <summary>
+		/// CRAWL-LINK-01 F1 (row crawl_link_probe_veto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A, F-A1): whether K1 may still start the link the probe refused. A refusal is only ever made on a proven
+		/// exhaustion (<see cref="Refuses"/>), so a refused link reaches K1 with the Exhausted verdict; Found and Pending are never refused and start as today. Veto on: an Exhausted link is never
+		/// bought (no legal cell advances the frontier, so it could only land at a base cell). Veto off: K1 as before.
+		/// </summary>
+		public static bool NoAlternativeMayStart(bool vetoOn, Verdict verdict) => !(vetoOn && verdict == Verdict.Exhausted);
+
+		/// <summary>CRAWL-LINK-01 F1: with the veto on a refused link parks its target whatever took the lane (an idle lane too: no K1 start follows). Veto off = <see cref="ParksTarget(string, string)"/>.</summary>
+		public static bool ParksTarget(string refusedLink, string started, bool vetoOn) =>
+			vetoOn ? refusedLink != null && started != refusedLink : ParksTarget(refusedLink, started);
+
 		/// <summary>The found cell is placed at Done only if it is still legal, still near the base and still advances the frontier (the frontier moves while the link builds). Lazy, in that order.</summary>
 		public static bool StillPlaceable(Func<bool> canPlace, Func<bool> nearBase, Func<bool> advances) =>
 			canPlace() && nearBase() && advances();

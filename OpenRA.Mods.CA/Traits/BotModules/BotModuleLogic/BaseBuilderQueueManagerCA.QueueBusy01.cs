@@ -128,6 +128,8 @@ namespace OpenRA.Mods.CA.Traits
 					limited++;
 				else if (NoSpaceBanned(info.Name) || NavalNeedsWater(info) || info.Name == crawlProbeNoBaseCell) // CRAWL-FIX-E X6: a refused crawl link with no legal base cell (K1)
 					space++;
+				else if (info.Name == crawlProbeVetoed) // CRAWL-LINK-01 F1: the vetoed link has no legal cell that advances the frontier
+					space++;
 				else if (BuildingStillDelayed(info.Name))
 					delayed++;
 				else if (Ref2Holds(info, names.Contains))

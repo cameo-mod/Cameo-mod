@@ -1,0 +1,20 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+namespace OpenRA.Mods.CA.Traits
+{
+	// CRAWL-LINK-01 (PLAYTEST_20261210_6V6_BEHAV_RCA_01 A: 275 of 447 crawl links of the 12-10 6v6 were placed at a base cell and advanced nothing; every link was the cheapest power plant).
+	public static partial class AblationIds
+	{
+		// F1 (switch CrawlLinkProbeVeto). Off = K1: a link the probe proved exhausted still starts when nothing else is feasible, and is placed at a base cell.
+		public const string CrawlLinkProbeVeto = "crawl_link_probe_veto";
+	}
+}

@@ -421,6 +421,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool CrawlExhaustedKeepCash => false;
 
+		/// <summary>
+		/// CRAWL-LINK-01 F1 (ablation row crawl_link_probe_veto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A, F-A1): a crawl link the probe proved exhausted is never bought. K1 (the start with nothing else
+		/// feasible) no longer admits it and the target parks at the claim. Needs <see cref="CrawlExhaustedKeepCash"/>. False = K1 as before.
+		/// </summary>
+		bool CrawlLinkProbeVeto => false;
+
 		/// <summary>crawl_ally_anchor (light team crawl): the visible allied buildable-area buildings are part of the crawl frontier (allybuild is on). False = own frontier only.</summary>
 		bool CrawlAllyAnchor => false;
 

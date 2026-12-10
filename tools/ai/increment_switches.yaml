@@ -32,6 +32,7 @@ needs:
   crawl_goal_flap_guard: [crawl_goal_commit]  # CRAWL-FIX-E X2: CrawlGoalFlapGuardOn = CrawlGoalFlapGuard && CrawlGoalCommitOn (it guards the committed goal); without the commit the group is inert (fail closed)
   crawl_parity_clock_hold: [crawl_goal_flap_guard, BY_crawl_safety]  # CRAWL-FIX-E X2 change 4 (review R5): CrawlParityClockHoldOn = CrawlGoalFlapGuardOn && not ablated; only a parity refusal of the safety gates (e) starts a hold, and it applies only with the pause bound (armed in ai.yaml, no group); without them the group is inert (fail closed)
   crawl_link_probe: [crawl_advance_search]  # CRAWL-FIX-E X6 (review R3): CrawlExhaustedKeepCashOn = CrawlExhaustedKeepCash && CrawlAdvanceSearchOn (the probe IS the advance search); per queue it also needs queue_busy_01 (armed in ai.yaml, no group); without them the group is inert (fail closed)
+  crawl_link_probe_veto: [crawl_link_probe]  # CRAWL-LINK-01 F1: CrawlLinkProbeVetoOn = CrawlLinkProbeVeto && CrawlExhaustedKeepCashOn (the veto acts on the probe's refusal); without the probe the group is inert (fail closed)
 
 effect_classes:
   crawl_field_lookahead: restraint
@@ -73,6 +74,7 @@ effect_classes:
   crawl_parity_clock_hold: restraint  # CRAWL-FIX-E X2 change 4: a parity refusal starts the pause clock (pause_bound_parked ends the goal) and holds the stall clock within one total budget per goal (R4); no order is added
   crawl_advance_search: capability  # CR-013 (group added with CRAWL-FIX-E review R3, already armed in ai.yaml): the crawl search walks past a legal cell that does not advance, so one non-advancing cell no longer parks the field
   crawl_link_probe: restraint  # CRAWL-FIX-E X6: a crawl link whose forward search is proven exhausted is not started (the cash stays, the QUEUE-BUSY rescue takes the lane, the target parks); with nothing else feasible the link starts as before
+  crawl_link_probe_veto: restraint  # CRAWL-LINK-01 F1: a crawl link the probe proved exhausted is never started, also when nothing else is feasible (K1 off); the target parks at the claim
   BV_m13_liveness: restraint
   TF4_turtle_fallback_expiry: restraint
   D_zone_topology: capability
@@ -559,6 +561,9 @@ groups:
   crawl_link_probe:                  # CRAWL-FIX-E X6 (switch CrawlExhaustedKeepCash, row crawl_exhausted_keep_cash). Needs crawl_advance_search and, per queue, queue_busy_01 (both default on in ai.yaml). Off = the link is claimed and paid, and an exhausted search at placement puts it at a base cell.
     ExpansionPlannerBotModule:
       CrawlExhaustedKeepCash: true
+  crawl_link_probe_veto:             # CRAWL-LINK-01 F1 (switch CrawlLinkProbeVeto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A). Needs crawl_link_probe. Off = K1: with nothing else feasible the exhausted link starts and lands at a base cell.
+    ExpansionPlannerBotModule:
+      CrawlLinkProbeVeto: true
   prod_cap_01:                       # PROD-CAP-01 (FIX_PLAN_20261209B F2). Off = the production cycle stays behind S5-S7 and needs the tier line or sustained cash.
     BaseBuilderBotModuleCA:
       ProdCap: true

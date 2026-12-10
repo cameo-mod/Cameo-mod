@@ -1,0 +1,114 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License,
+ * either version 3 of the License, or (at your option) any later version.
+ * For more information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.IO;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Dev;
+using OpenRA.Mods.Cameo.Traits.BotModules;
+using Verdict = OpenRA.Mods.CA.Traits.CrawlProbeCA.Verdict;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// CRAWL-LINK-01 (PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): 275 of 447 crawl links of the 12-10 6v6 were placed at a base cell and advanced nothing, and every link was the cheapest power plant.
+	// F1 crawl_link_probe_veto: a link the probe proved exhausted is never bought. Pure rules for the decisions, source pins for the wiring and the rows (off in code, armed in ai.yaml, registered).
+	[TestFixture]
+	public sealed class CrawlLink01Test
+	{
+		const string Dir = "mods/CA/Traits/BotModules/BotModuleLogic/";
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", name)).Replace("\r\n", "\n");
+
+		static string Probe() => Source(Dir + "BaseBuilderQueueManagerCA.CrawlProbe.cs");
+
+		static string Planner() => Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
+
+		static string Link01() => Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlLink01.cs");
+
+		static string Section(string src, string from, string to)
+		{
+			var start = src.IndexOf(from, StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThanOrEqualTo(0), from);
+			var end = src.IndexOf(to, start + from.Length, StringComparison.Ordinal);
+			Assert.That(end, Is.GreaterThan(start), to);
+			return src.Substring(start, end - start);
+		}
+
+		// F1: only a proven exhaustion is refused, and with the veto K1 never starts it; found and pending links are never refused and start as today.
+		[Test]
+		public void F1_TheVetoMapsOnlyTheExhaustedVerdictToNoStart()
+		{
+			Assert.That(CrawlProbeCA.NoAlternativeMayStart(true, Verdict.Exhausted), Is.False, "veto on: an exhausted link is never bought");
+			Assert.That(CrawlProbeCA.NoAlternativeMayStart(false, Verdict.Exhausted), Is.True, "veto off: K1 as before");
+			Assert.That(CrawlProbeCA.NoAlternativeMayStart(true, Verdict.Found), Is.True, "a link that really advances is kept");
+			Assert.That(CrawlProbeCA.NoAlternativeMayStart(true, Verdict.Pending), Is.True);
+
+			Assert.That(CrawlProbeCA.Refuses(true, true, true, Verdict.Found), Is.False, "found: never refused, so the veto never sees it");
+			Assert.That(CrawlProbeCA.Refuses(true, true, true, Verdict.Pending), Is.False);
+			Assert.That(CrawlProbeCA.Refuses(true, true, true, Verdict.Exhausted), Is.True);
+		}
+
+		[Test]
+		public void F1_WithTheVetoTheTargetParksAtTheClaimWhateverTookTheLane()
+		{
+			Assert.That(CrawlProbeCA.ParksTarget("powr", null, true), Is.True, "an idle lane parks too: no K1 start follows");
+			Assert.That(CrawlProbeCA.ParksTarget("powr", "barr", true), Is.True, "the rescue may still start a non-link item");
+			Assert.That(CrawlProbeCA.ParksTarget(null, "barr", true), Is.False, "no refusal on this sweep");
+			Assert.That(CrawlProbeCA.ParksTarget(null, null, true), Is.False);
+
+			// veto off: exactly the X6 rule
+			Assert.That(CrawlProbeCA.ParksTarget("powr", null, false), Is.EqualTo(CrawlProbeCA.ParksTarget("powr", null)));
+			Assert.That(CrawlProbeCA.ParksTarget("powr", "barr", false), Is.EqualTo(CrawlProbeCA.ParksTarget("powr", "barr")));
+			Assert.That(CrawlProbeCA.ParksTarget("powr", "powr", false), Is.EqualTo(CrawlProbeCA.ParksTarget("powr", "powr")));
+		}
+
+		[Test]
+		public void F1_K1ReturnsNoStartUnderTheVetoAndTheSettleParks()
+		{
+			var probe = Probe();
+			Assert.That(probe, Does.Contain("bool CrawlProbeVetoOn(IBotExpansionTargetProvider law) => CrawlKeepCashOn(law) && law.CrawlLinkProbeVeto;"));
+
+			var k1 = Section(probe, "CrawlProbeNoAlternative(ProductionQueue queue", "bool CrawlProbeNoAlternativeAdmits(");
+			var veto = k1.IndexOf("if (!CrawlProbeCA.NoAlternativeMayStart(CrawlProbeVetoOn(law), crawlProbe.Item == link ? crawlProbe.Verdict : CrawlProbeCA.Verdict.Exhausted))", StringComparison.Ordinal);
+			Assert.That(veto, Is.GreaterThan(k1.IndexOf("var link = crawlProbeRefused;", StringComparison.Ordinal)));
+			Assert.That(veto, Is.LessThan(k1.IndexOf("return CrawlProbeNoAlternativeAdmits(", StringComparison.Ordinal)), "the veto comes before any K1 test (no claim, no base-cell walk)");
+			Assert.That(k1, Does.Contain("crawlProbeVetoed = link;\n\t\t\t\treturn null;"));
+			Assert.That(k1, Does.Contain("crawlProbeVetoed = null;"), "reset each sweep");
+
+			Assert.That(probe, Does.Contain("else if (CrawlProbeCA.ParksTarget(refused, started, CrawlProbeVetoOn(law)) && law.WantedLinkBuilding == refused)\n\t\t\t\tlaw.CrawlLinkNoAdvance();"),
+				"the park reuses CrawlLinkNoAdvance (CrawlNoAdvanceParkTicks)");
+			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.QueueBusy01.cs"), Does.Contain("else if (info.Name == crawlProbeVetoed) // CRAWL-LINK-01 F1"), "the vetoed link counts as no_legal_space");
+		}
+
+		[Test]
+		public void F1_OffInCodeArmedInYamlAndRegistered()
+		{
+			Assert.That(new ExpansionPlannerBotModuleInfo().CrawlLinkProbeVeto, Is.False, "off in code");
+			Assert.That(Planner(), Does.Contain("public readonly bool CrawlLinkProbeVeto = false;"));
+			Assert.That(Source("mods/CA/Traits/BotModules/IBotExpansionTargetProvider.cs"), Does.Contain("bool CrawlLinkProbeVeto => false;"), "every other provider: off");
+			Assert.That(Link01(), Does.Contain("bool CrawlLinkProbeVetoOn => Info.CrawlLinkProbeVeto && CrawlExhaustedKeepCashOn && !ablateCrawlLinkProbeVeto.Off(player, AblationIds.CrawlLinkProbeVeto);"));
+			Assert.That(Link01(), Does.Contain("bool IBotExpansionTargetProvider.CrawlLinkProbeVeto => CrawlLinkProbeVetoOn;"));
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\tCrawlExhaustedKeepCash: true\n\t\t# CRAWL-LINK-01 F1 PROBE VETO"), "next to the probe row");
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\tCrawlLinkProbeVeto: true\n"));
+
+			Assert.That(AblationIds.CrawlLinkProbeVeto, Is.EqualTo("crawl_link_probe_veto"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain("crawl_link_probe_veto"));
+
+			var switches = Fixture("increment_switches.yaml");
+			Assert.That(switches, Does.Contain("\n  crawl_link_probe_veto: [crawl_link_probe]"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_probe_veto: restraint"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_probe_veto:             # CRAWL-LINK-01 F1"));
+			Assert.That(switches, Does.Contain("\n      CrawlLinkProbeVeto: true\n"));
+		}
+	}
+}

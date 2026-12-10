@@ -32,7 +32,13 @@ namespace OpenRA.Mods.CA.Traits
 		// Crawl R1 (Fable d96dd32d F1): the refused link whose bounded base-cell walk is still running on this sweep (no answer yet; the empty-sweep row waits).
 		string crawlProbeWalking;
 
+		// CRAWL-LINK-01 F1 (row crawl_link_probe_veto): the refused link K1 did not start on this sweep because the veto holds (null = none), so the empty-sweep log names no_legal_space for it.
+		string crawlProbeVetoed;
+
 		bool CrawlKeepCashOn(IBotExpansionTargetProvider law) => law != null && law.CrawlExhaustedKeepCash && QueueBusyOn;
+
+		// CRAWL-LINK-01 F1: the veto rides on the probe row (no probe, no refusal to veto); the provider's switch also needs the keep-cash row.
+		bool CrawlProbeVetoOn(IBotExpansionTargetProvider law) => CrawlKeepCashOn(law) && law.CrawlLinkProbeVeto;
 
 		// At the claim (PipelineTryClaim, for the published link only): true = the crawl want is refused because the probe proved that no legal cell advances the frontier. The stage is the planner
 		// candidate's (null = the QUEUE-BUSY rescue): N5, the S1 power stage and another stage's A5 power swap keep master's claim; the MCV prerequisite of the same type is not the crawl want.
@@ -81,9 +87,18 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			crawlProbeNoBaseCell = null;
 			crawlProbeWalking = null;
+			crawlProbeVetoed = null;
 			var link = crawlProbeRefused;
 			if (link == null || law == null || law.WantedLinkBuilding != link || !world.Map.Rules.Actors.TryGetValue(link, out var info))
 				return null;
+
+			// CRAWL-LINK-01 F1 (row crawl_link_probe_veto): the probe proved that no legal cell advances the frontier, so K1 never buys the link (it could only land at a base cell); the settle parks
+			// the target. Found and pending links were never refused and start as today.
+			if (!CrawlProbeCA.NoAlternativeMayStart(CrawlProbeVetoOn(law), crawlProbe.Item == link ? crawlProbe.Verdict : CrawlProbeCA.Verdict.Exhausted))
+			{
+				crawlProbeVetoed = link;
+				return null;
+			}
 
 			return CrawlProbeNoAlternativeAdmits(queue, buildable, power, snapshot, law, link, info) ? (link, BaseBuildStage.S2ExpansionRefinery, link) : null;
 		}
@@ -185,6 +200,8 @@ namespace OpenRA.Mods.CA.Traits
 			crawlProbeRefused = null;
 			if (CrawlProbeCA.ParksTarget(refused, started) && law != null && law.WantedLinkBuilding == refused)
 				law.CrawlLinkNoAdvance();
+			else if (CrawlProbeCA.ParksTarget(refused, started, CrawlProbeVetoOn(law)) && law.WantedLinkBuilding == refused)
+				law.CrawlLinkNoAdvance(); // CRAWL-LINK-01 F1: with the veto the idle lane parks the exhausted target at the claim too (the same park and duration as at placement)
 
 			CrawlProbeObserved(refused, CrawlProbeCA.Settle(refused, started), started);
 		}
