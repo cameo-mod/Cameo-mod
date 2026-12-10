@@ -20,9 +20,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class PerfLoadModelsTest
 	{
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("
-", "
-");
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		static int Count(string text, string what) => text.Split(new[] { what }, StringSplitOptions.None).Length - 1;
 
@@ -54,23 +52,18 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			Assert.That(planner, Does.Contain("public readonly bool PerfLoadModels = false;"));
-			Assert.That(planner, Does.Contain("if (loadModelPending)
-					CheckLoadModel();"), "the first use of the field model checks the load model");
+			Assert.That(planner, Does.Contain("if (loadModelPending)\n\t\t\t\t\tCheckLoadModel();"), "the first use of the field model checks the load model");
 
 			var load = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.LoadModels.cs");
-			Assert.That(load, Does.Contain("if (!Info.PerfLoadModels || !player.IsBot || !Info.FieldCoverage || !Info.DriveRefineries || fields != null)
-				return;"));
+			Assert.That(load, Does.Contain("if (!Info.PerfLoadModels || !player.IsBot || !Info.FieldCoverage || !Info.DriveRefineries || fields != null)\n\t\t\t\treturn;"));
 			Assert.That(load, Does.Contain("&& (zoneAnchors == null || RefDemandOn);"), "a zone model is kept only when the replan would build one");
-			Assert.That(load, Does.Contain("fields = null;
-			zoneAnchors = null;"), "a mismatch drops every model built at load");
+			Assert.That(load, Does.Contain("fields = null;\n\t\t\tzoneAnchors = null;"), "a mismatch drops every model built at load");
 			Assert.That(load, Does.Contain("void RecheckLoadZones(List<CPos> spreadersNow)"), "the zone model's spreaders are re-checked at its own first use");
 			Assert.That(planner, Does.Contain("RecheckLoadZones(spreaders);"), "EnsureAnchorModel re-checks before EnsureZoneModel");
 			Assert.That(load, Does.Not.Contain("ActorsWithTrait").And.Not.Contain("world.Actors"), "the spreader read stays the one site in ExpansionPlannerBotModule.cs (fog audit count)");
 
 			var expand = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpandFix.cs");
-			Assert.That(expand, Does.Contain("SeedAssetIndex();
-
-			WarmModelsAtLoad();"));
+			Assert.That(expand, Does.Contain("SeedAssetIndex();\n\n\t\t\tWarmModelsAtLoad();"));
 			Assert.That(Count(planner, "world.ActorsWithTrait<ISeedableResource>()"), Is.EqualTo(1));
 			Assert.That(Count(planner, "var spreaders = SpreaderCells();"), Is.EqualTo(1));
 
@@ -78,10 +71,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(refDemand, Does.Contain("if (loadModelBuilding)"), "the zone observer row waits for the first use when built at load");
 
 			var ai = Source("packaging/ai.yaml");
-			Assert.That(ai, Does.Contain("		PerfFieldProximity: true
-"));
-			Assert.That(ai, Does.Contain("PerfLoadModels: true
-"));
+			Assert.That(ai, Does.Contain("\t\tPerfFieldProximity: true\n"));
+			Assert.That(ai, Does.Contain("PerfLoadModels: true\n"));
 		}
 	}
 }

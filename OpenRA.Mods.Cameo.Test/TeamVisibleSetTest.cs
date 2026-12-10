@@ -229,8 +229,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
 			Assert.That(situation, Does.Contain("public readonly bool UseTeamVisibleSituationScan = false;"), "off in code");
 			Assert.That(situation, Does.Contain("var teamVisible = fogged ? TeamVisibleByOwner() : null;"), "only in fogged observation: the omniscient branch keeps every actor");
-			Assert.That(situation, Does.Contain("if (teamObservation == null || !teamObservation.Armed)
-				return null;"), "Armed is tested at every rebuild");
+			Assert.That(situation, Does.Contain("if (teamObservation == null || !teamObservation.Armed)\n\t\t\t\treturn null;"), "Armed is tested at every rebuild");
 			Assert.That(situation, Does.Contain("IEnumerable<Actor> observed = enemyActors;"), "the old list is the default");
 			Assert.That(situation, Does.Contain("fogMemory.Observe(enemy, observed, tick, frozenSnapshot)"));
 			Assert.That(situation, Does.Contain("if (!teamObservation.IsVisibleTo(a, player))"), "the list is narrowed to what this bot itself views");
@@ -238,9 +237,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(situation, "player.World.Actors.Where(a => a.IsInWorld && !a.IsDead).ToArray()"), Is.EqualTo(1), "own and allied readers keep the one walk (steps 5 and 8 move them)");
 
 			var ai = Source("packaging/ai.yaml");
-			Assert.That(ai, Does.Contain("	MasterAiBotModule:
-		UseTeamVisibleSituationScan: true
-"));
+			Assert.That(ai, Does.Contain("\tMasterAiBotModule:\n\t\tUseTeamVisibleSituationScan: true\n"));
 		}
 
 		[Test]
@@ -249,16 +246,12 @@ namespace OpenRA.Mods.Cameo.Test
 			var sm = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
 			var scan = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs");
 			Assert.That(scan, Does.Contain("public readonly bool UseTeamVisibleDesireScan = false;"));
-			Assert.That(scan, Does.Contain("if (!switchOn || (needFogged && !FoggedScans))
-				return null;"), "a fog-gated reader needs fogged scans; the unconditional-visibility readers do not");
+			Assert.That(scan, Does.Contain("if (!switchOn || (needFogged && !FoggedScans))\n\t\t\t\treturn null;"), "a fog-gated reader needs fogged scans; the unconditional-visibility readers do not");
 			Assert.That(sm, Does.Contain("ArmedTeamObservation(Info.UseTeamVisibleDesireScan, false)"), "the desire list never required fogged scans");
 			Assert.That(sm, Does.Contain("if (IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))"));
 			Assert.That(sm, Does.Contain("desireEnemies = DesireEnemiesFresh();"), "off = the old walk");
-			Assert.That(Count(sm, "World.Actors.Where(a => a.IsInWorld && !a.IsDead
-			&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))"), Is.EqualTo(1), "the walk exists only as the fallback");
-			Assert.That(Source("packaging/ai.yaml"), Does.Contain("		UseTeamVisibleEnemyScan: true
-		UseTeamVisibleDesireScan: true
-"));
+			Assert.That(Count(sm, "World.Actors.Where(a => a.IsInWorld && !a.IsDead\n\t\t\t&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))"), Is.EqualTo(1), "the walk exists only as the fallback");
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\tUseTeamVisibleEnemyScan: true\n\t\tUseTeamVisibleDesireScan: true\n"));
 		}
 
 		[Test]
@@ -360,16 +353,13 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheRegistryHasBothRowsAndTheReaderNeedsTheWriter()
 		{
-			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
-", "
-");
+			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("\r\n", "\n");
 			Assert.That(spec, Does.Contain("team_visible_set: neutral"));
 			Assert.That(spec, Does.Contain("team_visible_enemy_scan: neutral"));
 			Assert.That(spec, Does.Contain("team_visible_enemy_scan: [team_visible_set]"));
 			Assert.That(spec, Does.Contain("team_visible_situation_scan: neutral"));
 			Assert.That(spec, Does.Contain("team_visible_situation_scan: [team_visible_set]"));
-			Assert.That(spec, Does.Contain("    MasterAiBotModule:
-      UseTeamVisibleSituationScan: true"));
+			Assert.That(spec, Does.Contain("    MasterAiBotModule:\n      UseTeamVisibleSituationScan: true"));
 			Assert.That(spec, Does.Contain("    BotTeamObservation:\n      TeamVisibleSet01: true"));
 			Assert.That(spec, Does.Contain("    SquadManagerBotModuleCA:\n      UseTeamVisibleEnemyScan: true"));
 		}
