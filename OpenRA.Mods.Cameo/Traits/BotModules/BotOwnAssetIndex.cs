@@ -19,7 +19,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	[TraitLocation(SystemActors.Player)]
 	[Desc("SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2): the one own-asset index of a bot player. Own actors by class (buildings, yards, refineries, power,",
-		"production, defences, harvesters, MCVs, combat units), kept from the world's add and remove events, so the modules stop walking the world for them.")]
+		"production, defences, harvesters, MCVs, combat units; SHARED-INDEX-02: every unit, aircraft, repairable units, capturers), kept from the world's add and",
+		"remove events, so the modules stop walking the world for them.")]
 	public class BotOwnAssetIndexInfo : ConditionalTraitInfo
 	{
 		[Desc("SHARED-INDEX-01 switch: off = the index is never hooked and every reader keeps its own scan.")]
@@ -61,6 +62,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool Armed => seeded && !IsTraitDisabled;
 
 		public int Version => core.Version;
+
+		public int VersionOf(OwnAssetClass single) => core.VersionOf(single);
 
 		public IReadOnlyList<Actor> Of(OwnAssetClass single) => core.Of(single);
 
@@ -195,6 +198,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (harvester)
 				classes |= OwnAssetClass.Harvester;
+
+			// SHARED-INDEX-02 slice 1 (Fable plan review f206c827 point 3): the own units by role, armed or not. Static per type like the rest. Unit is tested on the
+			// info, so it holds exactly the actors whose runtime traits make ActorsHavingTrait<IPositionable> yield them (every IPositionable trait has an IPositionableInfo).
+			if (info.HasTraitInfo<IPositionableInfo>())
+				classes |= OwnAssetClass.Unit;
+
+			if (info.HasTraitInfo<AircraftInfo>())
+				classes |= OwnAssetClass.Aircraft;
+
+			if (info.HasTraitInfo<RepairableInfo>())
+				classes |= OwnAssetClass.Repairable;
+
+			if (info.HasTraitInfo<CapturesInfo>())
+				classes |= OwnAssetClass.Capturer;
 
 			return classes;
 		}

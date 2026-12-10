@@ -27,6 +27,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Changes with every add and remove.</summary>
 		int Version { get; }
 
+		/// <summary>SHARED-INDEX-02 slice 1: changes only when the list of ONE class changed (a unit spawn leaves the building version alone). The key for a cache
+		/// derived from that class alone.</summary>
+		int VersionOf(OwnAssetClass single);
+
 		/// <summary>The own actors of ONE class, in actor-id order.</summary>
 		IReadOnlyList<Actor> Of(OwnAssetClass single);
 

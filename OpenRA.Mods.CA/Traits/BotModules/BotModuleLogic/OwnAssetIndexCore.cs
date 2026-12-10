@@ -28,6 +28,21 @@ namespace OpenRA.Mods.CA.Traits
 		Harvester = 1 << 6,
 		Mcv = 1 << 7,
 		Combat = 1 << 8,
+
+		// SHARED-INDEX-02 slice 1 (Fable plan review f206c827 point 3): the own units, armed or not, by role.
+
+		/// <summary>Every own actor with a positionable trait (IPositionableInfo: Mobile, Aircraft, Husk, a missile): exactly the own actors that
+		/// ActorsHavingTrait&lt;IPositionable&gt; yields while they are in the world. Unarmed units included.</summary>
+		Unit = 1 << 9,
+
+		/// <summary>An own actor with Aircraft.</summary>
+		Aircraft = 1 << 10,
+
+		/// <summary>An own actor a service building repairs (Repairable).</summary>
+		Repairable = 1 << 11,
+
+		/// <summary>An own actor that captures (Captures, the engineer role).</summary>
+		Capturer = 1 << 12,
 	}
 
 	/// <summary>
@@ -36,18 +51,20 @@ namespace OpenRA.Mods.CA.Traits
 	/// under its new owner (Actor.ChangeOwnerSync), so the old owner's index gets a remove and the new owner's gets an add.
 	/// Every list is in ascending actor-id order, so every client reads them the same way. A list handed out by <see cref="Of"/> is the live list: a reader must not keep
 	/// it across ticks and must not add or remove actors while it iterates (bot orders are queued, so a bot tick never does). <see cref="Version"/> changes with every
-	/// add and remove; a reader that caches a result derived from the index keys the cache on it.
+	/// add and remove; a reader that caches a result derived from the index keys the cache on it. SHARED-INDEX-02 slice 1: <see cref="VersionOf"/> changes only when its
+	/// own class list changed, so a cache over buildings is not dirtied by a unit spawn (Fable plan review f206c827 point 6).
 	/// </summary>
 	public sealed class OwnAssetIndexCore<TItem>
 	{
 		/// <summary>Number of single-flag classes in <see cref="OwnAssetClass"/>.</summary>
-		public const int ClassCount = 9;
+		public const int ClassCount = 13;
 
 		static readonly IReadOnlyList<TItem> Empty = Array.Empty<TItem>();
 
 		readonly Dictionary<uint, OwnAssetClass> classesById = new();
 		readonly List<uint>[] ids = new List<uint>[ClassCount];
 		readonly List<TItem>[] items = new List<TItem>[ClassCount];
+		readonly int[] versions = new int[ClassCount];
 
 		public OwnAssetIndexCore()
 		{
@@ -82,6 +99,7 @@ namespace OpenRA.Mods.CA.Traits
 				var at = ~ids[i].BinarySearch(id);
 				ids[i].Insert(at, id);
 				items[i].Insert(at, item);
+				versions[i]++;
 			}
 
 			Version++;
@@ -103,6 +121,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				ids[i].RemoveAt(at);
 				items[i].RemoveAt(at);
+				versions[i]++;
 			}
 
 			Version++;
@@ -117,11 +136,21 @@ namespace OpenRA.Mods.CA.Traits
 			classesById.Clear();
 			for (var i = 0; i < ClassCount; i++)
 			{
+				if (ids[i].Count > 0)
+					versions[i]++;
+
 				ids[i].Clear();
 				items[i].Clear();
 			}
 
 			Version++;
+		}
+
+		/// <summary>SHARED-INDEX-02 slice 1: changes only when the list of this ONE class changed. A value with several flags or none gives 0.</summary>
+		public int VersionOf(OwnAssetClass single)
+		{
+			var slot = SlotOf(single);
+			return slot < 0 ? 0 : versions[slot];
 		}
 
 		/// <summary>The classes an actor is indexed under (None when it is not indexed).</summary>
