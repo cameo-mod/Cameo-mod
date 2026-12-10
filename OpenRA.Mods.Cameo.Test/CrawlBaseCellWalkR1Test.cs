@@ -1,0 +1,97 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License,
+ * either version 3 of the License, or (at your option) any later version.
+ * For more information, see COPYING.
+ */
+#endregion
+
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// Crawl R1 (Fable f0ac74cf; Leader GO): K1's base-cell walk is bounded to CrawlProbeCA.BaseCellWalkBudget cells per call and resumes where it stopped; the answer is kept only when the
+	// pass ends. The DEV row crawl_link_probe carries cells_scanned and base_cell_us.
+	[TestFixture]
+	public sealed class CrawlBaseCellWalkR1Test
+	{
+		static List<CPos> Cells(int n) => Enumerable.Range(0, n).Select(i => new CPos(i, 0)).ToList();
+
+		[Test]
+		public void TheBudgetIsANamedPriorOf400()
+		{
+			Assert.That(CrawlProbeCA.BaseCellWalkBudget, Is.EqualTo(400));
+		}
+
+		[Test]
+		public void AnEarlyLegalCellEndsThePassAtOnce()
+		{
+			var step = CrawlProbeCA.WalkBaseCells(Cells(1000), 0, 400, c => c.X == 7);
+			Assert.That(step.Ended, Is.True);
+			Assert.That(step.Ok, Is.True);
+			Assert.That(step.Tested, Is.EqualTo(8));
+			Assert.That(step.Cursor, Is.EqualTo(0), "an ended pass starts over next time");
+		}
+
+		[Test]
+		public void ALongWalkStopsAtTheBudgetAndResumesWhereItStopped()
+		{
+			var cells = Cells(1000);
+			var tested = new List<int>();
+			var first = CrawlProbeCA.WalkBaseCells(cells, 0, 400, c => { tested.Add(c.X); return c.X == 950; });
+			Assert.That(first.Ended, Is.False, "an unfinished pass is not an answer");
+			Assert.That(first.Ok, Is.False);
+			Assert.That(first.Tested, Is.EqualTo(400));
+			Assert.That(first.Cursor, Is.EqualTo(400));
+
+			var second = CrawlProbeCA.WalkBaseCells(cells, first.Cursor, 400, c => { tested.Add(c.X); return c.X == 950; });
+			Assert.That(second.Ended, Is.False);
+			Assert.That(second.Cursor, Is.EqualTo(800));
+
+			var third = CrawlProbeCA.WalkBaseCells(cells, second.Cursor, 400, c => { tested.Add(c.X); return c.X == 950; });
+			Assert.That(third.Ended, Is.True);
+			Assert.That(third.Ok, Is.True);
+			Assert.That(third.Tested, Is.EqualTo(151));
+			Assert.That(tested, Is.EqualTo(Enumerable.Range(0, 951).ToList()), "every cell is tested once, in order, across the calls");
+		}
+
+		[Test]
+		public void AnAnnulusWithNoLegalCellEndsWithNoAfterItsLastWindow()
+		{
+			var cells = Cells(800);
+			var first = CrawlProbeCA.WalkBaseCells(cells, 0, 400, _ => false);
+			Assert.That(first.Ended, Is.False);
+			var second = CrawlProbeCA.WalkBaseCells(cells, first.Cursor, 400, _ => false);
+			Assert.That(second.Ended, Is.True, "exactly the budget left: the pass ends on this call");
+			Assert.That(second.Ok, Is.False);
+			Assert.That(second.Tested, Is.EqualTo(400));
+			Assert.That(second.Cursor, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void ANewProbeKeyRestartsTheWalk()
+		{
+			var record = new CrawlProbeCA.Record();
+			record.Set("powr", new CPos(1, 1), new CPos(0, 0), CrawlProbeCA.Verdict.Exhausted, null, 0, 0, 10);
+			record.BaseCellCursor = 400;
+			record.Set("powr", new CPos(1, 1), new CPos(0, 0), CrawlProbeCA.Verdict.Exhausted, null, 0, 0, 20);
+			Assert.That(record.BaseCellCursor, Is.EqualTo(400), "the same key keeps the walk in progress");
+			record.Set("powr", new CPos(2, 2), new CPos(0, 0), CrawlProbeCA.Verdict.Exhausted, null, 0, 0, 30);
+			Assert.That(record.BaseCellCursor, Is.EqualTo(0), "a new key restarts the walk");
+		}
+
+		[Test]
+		public void TheProbeRowCarriesTheWalkStep()
+		{
+			var line = CrawlDecisionLog.LinkProbeLine(3, 700, "powr", new CPos(60, 61), "exhausted", 128, "keep_cash", "", 40, 400, 1234).Build();
+			Assert.That(line, Does.Contain("\"cells_scanned\":400,\"base_cell_us\":1234"));
+			var none = CrawlDecisionLog.LinkProbeLine(3, 700, "powr", new CPos(60, 61), "found", 9, "start", null, 0).Build();
+			Assert.That(none, Does.Contain("\"cells_scanned\":-1,\"base_cell_us\":-1"), "no walk ran");
+		}
+	}
+}

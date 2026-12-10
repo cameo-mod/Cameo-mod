@@ -117,27 +117,48 @@ namespace OpenRA.Mods.CA.Traits
 			if (record && CrawlProbeCA.BaseCellCached(crawlProbe.BaseCellTick, now))
 				return crawlProbe.BaseCellOk;
 
-			var ok = false;
 			var bi = info.TraitInfoOrDefault<BuildingInfo>();
-			if (bi != null)
+			if (bi == null)
 			{
-				foreach (var cell in world.Map.FindTilesInAnnulus(baseBuilder.GetBaseCenterForActor(info), baseBuilder.Info.MinBaseRadius, baseBuilder.Info.MaxBaseRadius))
+				if (record)
 				{
-					if (world.CanPlaceBuilding(cell, info, bi, null) && bi.IsCloseEnoughToBase(world, player, info, producer, cell))
-					{
-						ok = true;
-						break;
-					}
+					crawlProbe.BaseCellTick = now;
+					crawlProbe.BaseCellOk = false;
+					crawlProbe.BaseCellCursor = 0;
 				}
+
+				return false;
 			}
+
+#if CAMEO_DEV_LOGGING
+			var walkStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+
+			// Crawl R1: at most CrawlProbeCA.BaseCellWalkBudget cells per call. A pass keeps the centre it started with, so the resumed walk is the same annulus; a new pass draws the
+			// centre as master did. Without a record for this item (not reached today: the refused link is the probed item) the walk cannot resume and only its first window is tested.
+			var cursor = record ? crawlProbe.BaseCellCursor : 0;
+			var centre = cursor > 0 ? crawlProbe.BaseCellCentre : baseBuilder.GetBaseCenterForActor(info);
+			var step = CrawlProbeCA.WalkBaseCells(world.Map.FindTilesInAnnulus(centre, baseBuilder.Info.MinBaseRadius, baseBuilder.Info.MaxBaseRadius), cursor,
+				CrawlProbeCA.BaseCellWalkBudget, cell => world.CanPlaceBuilding(cell, info, bi, null) && bi.IsCloseEnoughToBase(world, player, info, producer, cell));
 
 			if (record)
 			{
-				crawlProbe.BaseCellTick = now;
-				crawlProbe.BaseCellOk = ok;
+				crawlProbe.BaseCellCursor = step.Cursor;
+				crawlProbe.BaseCellCentre = centre;
+				crawlProbe.BaseCellScanned = step.Tested;
+#if CAMEO_DEV_LOGGING
+				crawlProbe.BaseCellUs = (System.Diagnostics.Stopwatch.GetTimestamp() - walkStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+#endif
+
+				// The answer is kept only when the pass ended (found, or the annulus ran out); an unfinished pass answers "no base cell" for this sweep only.
+				if (step.Ended)
+				{
+					crawlProbe.BaseCellTick = now;
+					crawlProbe.BaseCellOk = step.Ok;
+				}
 			}
 
-			return ok;
+			return step.Ended && step.Ok;
 		}
 
 		// End of TickQueuePlanned: what this sweep's refusal became. Another item started = the target parks as an exhausted placement parks it (the want ends); nothing started or the K1 start =
@@ -213,7 +234,8 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var now = world.WorldTick;
-			baseBuilder.CrawlLog.LinkProbe(item, crawlProbe.Aim, CrawlProbeCA.VerdictName(crawlProbe.Verdict), crawlProbe.Scanned, CrawlProbeCA.ChoiceName(choice), started, crawlProbe.Age(now), now);
+			baseBuilder.CrawlLog.LinkProbe(item, crawlProbe.Aim, CrawlProbeCA.VerdictName(crawlProbe.Verdict), crawlProbe.Scanned, CrawlProbeCA.ChoiceName(choice), started, crawlProbe.Age(now), now,
+				crawlProbe.BaseCellScanned, crawlProbe.BaseCellUs);
 #endif
 		}
 	}

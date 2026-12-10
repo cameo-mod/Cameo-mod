@@ -203,8 +203,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// CRAWL-FIX-E X6 (row crawl_exhausted_keep_cash): the pre-start probe of the crawl link and what the lane did with it. <paramref name="choice"/> = start / keep_cash / start_no_alternative,
 		/// <paramref name="pick"/> = the item that started on that sweep ("" = none), <paramref name="probeAge"/> = ticks since the verdict was searched. Pure, for the tests.
 		/// </summary>
-		public static BotDecisionLine LinkProbeLine(int seat, int tick, string item, CPos aim, string verdict, int scanned, string choice, string pick, int probeAge)
+		public static BotDecisionLine LinkProbeLine(int seat, int tick, string item, CPos aim, string verdict, int scanned, string choice, string pick, int probeAge,
+			int cellsScanned = -1, long baseCellUs = -1)
 		{
+			// Crawl R1: cells_scanned / base_cell_us = K1's last base-cell walk step for this item (-1 = no walk ran).
 			return BotDecisionLine.Begin("decision", tick, Module)
 				.Int("seat", seat)
 				.Str("decision", "crawl_link_probe")
@@ -216,7 +218,9 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("scanned", scanned)
 				.Str("choice", choice)
 				.Str("rescue_pick", pick ?? "")
-				.Int("probe_age", probeAge);
+				.Int("probe_age", probeAge)
+				.Int("cells_scanned", cellsScanned)
+				.Long("base_cell_us", baseCellUs);
 		}
 
 		/// <summary>X6: a probe row is written on a change of (item, verdict, choice, pick) and at most every <see cref="LinkWaitRepeatTicks"/> for the same one. Pure, for the tests.</summary>
@@ -409,7 +413,7 @@ namespace OpenRA.Mods.CA.Traits
 		int linkProbeLastTick = int.MinValue / 2;
 
 		/// <summary>X6: one probe row (see <see cref="LinkProbeLine"/>), deduplicated by <see cref="LinkProbeDue"/>. The caller is DEV-only.</summary>
-		public void LinkProbe(string item, CPos aim, string verdict, int scanned, string choice, string pick, int probeAge, int tick)
+		public void LinkProbe(string item, CPos aim, string verdict, int scanned, string choice, string pick, int probeAge, int tick, int cellsScanned = -1, long baseCellUs = -1)
 		{
 			if (!Active)
 				return;
@@ -420,7 +424,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			linkProbeLastKey = key;
 			linkProbeLastTick = tick;
-			hub.Decisions.Commit(LinkProbeLine(Seat, tick, item, aim, verdict, scanned, choice, pick, probeAge));
+			hub.Decisions.Commit(LinkProbeLine(Seat, tick, item, aim, verdict, scanned, choice, pick, probeAge, cellsScanned, baseCellUs));
 		}
 
 		// X4 frontier_age: the last frontier anchor this log saw (the planner's published anchor at each state, the search anchor at a verdict) and the tick it last moved. Log data only.

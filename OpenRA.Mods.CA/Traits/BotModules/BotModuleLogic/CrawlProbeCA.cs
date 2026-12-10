@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -109,6 +110,53 @@ namespace OpenRA.Mods.CA.Traits
 
 		public static bool BaseCellCached(int testedTick, int now) => testedTick >= 0 && now - testedTick < BaseCellRecheckTicks;
 
+		/// <summary>
+		/// Crawl R1 (Fable f0ac74cf, PERF RULE no call of 5 ms or more after tick 10): K1's base-cell walk tests at most this many annulus cells per call and resumes on the next call
+		/// where it stopped (the annulus order is fixed: by distance, then the grid's offset order). Named prior.
+		/// </summary>
+		public const int BaseCellWalkBudget = 400;
+
+		/// <summary>One bounded step of K1's base-cell walk. Ended = a legal cell was found or the annulus ran out; Cursor = the cells done so far in this pass (0 once it ended).</summary>
+		public readonly struct BaseCellStep
+		{
+			public readonly bool Ended;
+			public readonly bool Ok;
+			public readonly int Cursor;
+			public readonly int Tested;
+
+			public BaseCellStep(bool ended, bool ok, int cursor, int tested)
+			{
+				Ended = ended;
+				Ok = ok;
+				Cursor = cursor;
+				Tested = tested;
+			}
+		}
+
+		/// <summary>
+		/// Crawl R1: skip the <paramref name="cursor"/> cells already tested in this pass, then test at most <paramref name="budget"/> more, first legal cell wins. An unfinished pass is
+		/// not an answer (the caller treats it as "no base cell" for this sweep and resumes next sweep). Pure, for the tests.
+		/// </summary>
+		public static BaseCellStep WalkBaseCells(IEnumerable<CPos> annulus, int cursor, int budget, Func<CPos, bool> legal)
+		{
+			var index = 0;
+			var tested = 0;
+			foreach (var cell in annulus)
+			{
+				if (index++ < cursor)
+					continue;
+
+				if (tested >= budget)
+					return new BaseCellStep(false, false, cursor + tested, tested);
+
+				tested++;
+				if (legal(cell))
+					return new BaseCellStep(true, true, 0, tested);
+			}
+
+			return new BaseCellStep(true, false, 0, tested);
+		}
+
 		public static string VerdictName(Verdict verdict) => verdict switch
 		{
 			Verdict.Found => "found",
@@ -141,6 +189,12 @@ namespace OpenRA.Mods.CA.Traits
 			public int BaseCellTick = -1;
 			public bool BaseCellOk;
 
+			// Crawl R1: the walk in progress (cells done in this pass and the pass's centre), and what the last call did (DEV row only).
+			public int BaseCellCursor;
+			public CPos BaseCellCentre;
+			public int BaseCellScanned = -1;
+			public long BaseCellUs = -1;
+
 			public bool Matches(string item, CPos aim) => Item != null && Item == item && Aim == aim;
 
 			public int Age(int now) => Tick < 0 ? -1 : now - Tick;
@@ -148,7 +202,10 @@ namespace OpenRA.Mods.CA.Traits
 			public void Set(string item, CPos aim, CPos anchor, Verdict verdict, CPos? cell, int variant, int scanned, int tick)
 			{
 				if (!Matches(item, aim))
+				{
 					BaseCellTick = -1;
+					BaseCellCursor = 0;
+				}
 
 				Item = item;
 				Aim = aim;
