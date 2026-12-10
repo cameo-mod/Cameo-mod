@@ -58,6 +58,20 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ProdCapCA.Short(true, 1000, 2000, 3, 0, 0, 1000), Is.False);
 		}
 
+		// C2 (Sonnet C1-C4 on 2ec72ea6): source pins for the census split, the oldest-queue fields, the two refusal values and the log trigger.
+		[Test]
+		public void C2CensusRunsOncePerScanAndPinsOldestQueueUnitCapAndIdleNotFilled()
+		{
+			var wiring = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ProdCap01.cs");
+			Assert.That(wiring, Does.Contain("\t\t\t\t\tif (item == null)\n\t\t\t\t\t{\n\t\t\t\t\t\tprodCapIdle++;\n\t\t\t\t\t\tprodCapIdleQueues.Add(q.Trait);"),
+				"C1: the census add sits inside the idle branch");
+			Assert.That(wiring, Does.Contain("FeasibleIdleCensus(snapshot.Bank, reserve, now);"), "the census runs inside the scan block (once per scan)");
+			Assert.That(wiring, Does.Not.Contain("var seen = new Dictionary"), "C3: no new dictionary per run");
+			Assert.That(wiring, Does.Contain("if (feasible == 1 || age > prodCapIdleAge)"), "oldest feasible queue fields");
+			Assert.That(wiring, Does.Contain("\"unit_cap\"").And.Contain("\"idle_not_filled\""), "both refusal values pinned");
+			Assert.That(wiring, Does.Contain("prodCapShortSweep == prodCapLogged && prodCapRefusal == prodCapLoggedRefusal"), "C2: the log also writes on a refusal change");
+		}
+
 		// C2 veto and unit-cap guard (DESIGN_05 section 2.2 and 2.4).
 		[Test]
 		public void IdleVetoIsAfterTwelveHundredTicksAndTheUnitCapGuardCountsNothing()

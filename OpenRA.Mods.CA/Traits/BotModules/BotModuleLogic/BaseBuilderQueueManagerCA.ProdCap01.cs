@@ -39,15 +39,18 @@ namespace OpenRA.Mods.CA.Traits
 		string prodCapAccepted = "none";
 		int prodCapAcceptedTick = -1;
 			// C2 (DESIGN_05 section 2): idle unit queues from the last scan, the first-seen tick of each feasible idle queue, the unit builder (for the cap guard),
-			// and the log-only prod_cap fields (feasible_idle_queues, idle_queue_*, candidate_refusal).
+			// and the log-only prod_cap fields (idle_queue_*, candidate_refusal).
 			readonly List<ProductionQueue> prodCapIdleQueues = new();
 			readonly Dictionary<ProductionQueue, int> prodCapIdleSince = new();
 			UnitBuilderBotModuleCA prodCapUnitBuilder;
-			int prodCapFeasibleIdle;
 			int prodCapIdleAge;
 			string prodCapIdleUnit = "";
 			long prodCapIdleCost;
 			string prodCapRefusal = "";
+			bool prodCapAnyVetoed;
+			int prodCapCounted;
+			readonly Dictionary<ProductionQueue, int> prodCapSeen = new();
+			string prodCapLoggedRefusal = "";
 
 		bool ProdCapOn => baseBuilder.ProdCapArmed && !ablateProdCap.Off(player, AblationIds.ProdCap01);
 
@@ -72,6 +75,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (prodCapUnitQueues == null || prodCapUnitQueues.Length == 0)
 				return false;
 
+			var reserve = CashLedger.BuildingReserve(BaseBuildStage.S8ProductionCycle, snapshot.ProductionCashReserve, snapshot.ReserveLean);
 			var now = world.WorldTick;
 			if (now - (long)prodCapScanTick >= ProdCapScanTicks)
 			{
@@ -87,14 +91,16 @@ namespace OpenRA.Mods.CA.Traits
 
 					var item = q.Trait.CurrentItem();
 					if (item == null)
+					{
 						prodCapIdle++;
 						prodCapIdleQueues.Add(q.Trait);
-					if (item == null)
 						continue;
+					}
 
 					prodCapBusy++;
 					prodCapRateMilli += ProdCapCA.RateMilli(item.TotalCost, item.TotalTime);
 				}
+				FeasibleIdleCensus(snapshot.Bank, reserve, now);
 			}
 
 			var b = baseBuilder.Info;
@@ -102,15 +108,13 @@ namespace OpenRA.Mods.CA.Traits
 				ProdCapCA.MinHorizon, ProdCapCA.MaxHorizon);
 			var surplus = RefineryLearn.Resolve(prodCapKnobs, ProdCapCA.SurplusKnob, Math.Clamp(b.ProdCapSurplusPermille, ProdCapCA.MinSurplus, ProdCapCA.MaxSurplus),
 				ProdCapCA.MinSurplus, ProdCapCA.MaxSurplus);
-			var reserve = CashLedger.BuildingReserve(BaseBuildStage.S8ProductionCycle, snapshot.ProductionCashReserve, snapshot.ReserveLean);
 			var spendable = ProdCapCA.Spendable(prodCapRateMilli, horizon);
 			// C2 (DESIGN_05 section 2): the feasible-idle census, the veto, and the unit-cap guard. wouldBeShort is the factory branch (no idle queue counted).
-			var counted = FeasibleIdleCensus(snapshot.Bank, reserve, now, out var anyVetoed);
 			var capReached = prodCapUnitBuilder != null && prodCapUnitBuilder.IdleAtLimit;
 			var wouldBeShort = ProdCapCA.Short(true, snapshot.Bank, reserve, prodCapBusy, 0, spendable, surplus);
 			var capBlocks = capReached && wouldBeShort;
-			prodCapShortSweep = !capBlocks && ProdCapCA.Short(true, snapshot.Bank, reserve, prodCapBusy, ProdCapCA.CountedFeasibleIdle(capReached, counted), spendable, surplus);
-			prodCapRefusal = capBlocks ? "unit_cap" : prodCapShortSweep && anyVetoed ? "idle_not_filled" : "";
+			prodCapShortSweep = !capBlocks && ProdCapCA.Short(true, snapshot.Bank, reserve, prodCapBusy, ProdCapCA.CountedFeasibleIdle(capReached, prodCapCounted), spendable, surplus);
+			prodCapRefusal = capBlocks ? "unit_cap" : prodCapShortSweep && prodCapAnyVetoed ? "idle_not_filled" : "";
 			ProdCapLog(snapshot.Bank, reserve, spendable, horizon, surplus);
 			return prodCapShortSweep;
 		}
@@ -121,16 +125,16 @@ namespace OpenRA.Mods.CA.Traits
 
 		// C2 (DESIGN_05 section 2): a feasible idle queue is enabled, idle, and holds a buildable unit costing no more than the budget (bank above the reserve).
 		// A feasible queue first seen at a tick stays unfilled for IdleVetoTicks and is then vetoed (not counted). Sets the fields of the oldest feasible queue.
-		// Returns the feasible, non-vetoed count (the caller applies the unit-cap guard). Own queues only; the veto state is rebuilt from the queues seen now.
-		int FeasibleIdleCensus(long bank, long reserve, int now, out bool anyVetoed)
+		// Runs once per scan, not per sweep. Sets prodCapCounted (feasible, non-vetoed); the caller applies the unit-cap guard. Own queues only; the veto state is rebuilt from the queues seen now.
+		void FeasibleIdleCensus(long bank, long reserve, int now)
 		{
 			var budget = bank - Math.Max(0, reserve);
-			var seen = new Dictionary<ProductionQueue, int>();
+			prodCapSeen.Clear();
 			int feasible = 0, counted = 0;
 			prodCapIdleAge = 0;
 			prodCapIdleUnit = "";
 			prodCapIdleCost = 0;
-			anyVetoed = false;
+			prodCapAnyVetoed = false;
 
 			foreach (var pq in prodCapIdleQueues)
 			{
@@ -153,11 +157,11 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var since = prodCapIdleSince.TryGetValue(pq, out var first) ? first : now;
-				seen[pq] = since;
+				prodCapSeen[pq] = since;
 				feasible++;
 				var vetoed = ProdCapCA.Vetoed(since, now, ProdCapCA.IdleVetoTicks);
 				if (vetoed)
-					anyVetoed = true;
+					prodCapAnyVetoed = true;
 				else
 					counted++;
 
@@ -171,19 +175,19 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			prodCapIdleSince.Clear();
-			foreach (var kv in seen)
+			foreach (var kv in prodCapSeen)
 				prodCapIdleSince[kv.Key] = kv.Value;
-			prodCapFeasibleIdle = feasible;
-			return counted;
+			prodCapCounted = counted;
 		}
 
 		// Decision log, change-only (short on / short off): the USER can see when and why the bot adds production. Observation only.
 		void ProdCapLog(long bank, long reserve, long spendable, int horizon, int surplus)
 		{
-			if (prodCapShortSweep == prodCapLogged)
+			if (prodCapShortSweep == prodCapLogged && prodCapRefusal == prodCapLoggedRefusal)
 				return;
 
 			prodCapLogged = prodCapShortSweep;
+			prodCapLoggedRefusal = prodCapRefusal;
 			prodCapShortSince = prodCapShortSweep ? world.WorldTick : -1;
 			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
 			if (sink == null || !sink.Enabled)
@@ -206,7 +210,6 @@ namespace OpenRA.Mods.CA.Traits
 				.Long("unpaid_commitments", SpendCommitmentsCA.UnpaidQueued(world, player))
 				.Str("accepted_order", prodCapAccepted)
 				.Int("accepted_tick", prodCapAcceptedTick)
-					.Int("feasible_idle_queues", prodCapFeasibleIdle)
 					.Int("idle_queue_age", prodCapIdleAge)
 					.Str("idle_queue_unit", prodCapIdleUnit)
 					.Long("idle_queue_cost", prodCapIdleCost)
