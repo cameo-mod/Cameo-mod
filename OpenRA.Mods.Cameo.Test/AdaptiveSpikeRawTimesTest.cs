@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits;
 
@@ -40,14 +41,34 @@ namespace OpenRA.Mods.Cameo.Test
 				controller.Update(Budget, Budget);
 			}
 
-			window.Add(Row(294));
+			var spike = Row(294);
+			var admitted = window.Add(spike) && window.AdmitHitchRow();
 			var scale = controller.Update(294, Budget);
 
+			Assert.That(admitted, Is.True, "the raw spike is classified as a hitch and its row is admitted");
+			Assert.That(window.HitchRows, Is.EqualTo(1), "one hitch row is kept");
 			Assert.That(window.PeriodMaxMs, Is.EqualTo(294d), "the logged maximum is the raw 294 ms, never the filtered median");
 			Assert.That(window.PeriodSumMs, Is.EqualTo((double)(5 * Budget + 294)), "the logged sum keeps the raw spike");
-			Assert.That(window.Hitches, Is.EqualTo(1), "the raw spike is counted as a hitch row");
+			Assert.That(spike.PeriodMs, Is.EqualTo(294d), "the sample handed to the row seam keeps the raw period");
 			Assert.That(scale, Is.EqualTo(1f), "the controller acts on the filtered period, so the game does not slow");
 		}
+
+		[Test]
+		public void TheEmittedHitchRowCarriesTheRawPeriodInMicroseconds()
+		{
+			// Pins the row seam in FrameProbeDev.EmitHitch (the linked Dev source): the period is taken from the raw clock
+			// sample, admitted by the window, and written as period_us = Us(raw ms) with Us = round(ms x 1000).
+			var src = Source("mods/Cameo.Dev/FrameProbeDev.cs");
+			Assert.That(src, Does.Contain("var periodMs = (now - lastStamp) * 1000.0 / Stopwatch.Frequency;"), "the period is the raw clock delta");
+			Assert.That(src, Does.Contain("if (window.Add(sample) && window.AdmitHitchRow())"), "a hitch row is written only when it is admitted");
+			Assert.That(src, Does.Contain("EmitHitch(tick, sample,"), "the admitted raw sample is the one written");
+			Assert.That(src, Does.Contain(".Long(\"period_us\", Us(s.PeriodMs))"), "period_us is the raw period");
+			Assert.That(src, Does.Contain("static long Us(double ms) => (long)Math.Round(ms * 1000.0);"), "the microsecond conversion");
+			Assert.That((long)Math.Round(294 * 1000.0), Is.EqualTo(294000L), "a 294 ms raw period is written as 294000 us");
+		}
+
+		static string Source(string file) =>
+			File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		[Test]
 		public void AnIsolatedStallDoesNotSlowThePacingForTheNextTwoSeconds()
