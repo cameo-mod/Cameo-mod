@@ -6672,9 +6672,9 @@ Player:
 		ReadyWatchdogAll: true
 		NoSpaceBan: true
 		RefinerySafetyAllClaims: true
-		# DEFENCE-READY-01 slice 1 (USER D1, DEFENCE_READY_DESIGN_03 d264ff48; row def_ready): a READY defence may wait for a forecast arrival, only on the READY watchdog's
-		# 75-tick clock and never with the watchdog off. Inert until the forecast provider (DR-1) exists; genericbot only.
-		DefenceReadyHold: true
+		# DEFENCE-READY-01 slice 1 (row def_ready): OFF by ruling (WIRE-A-01; DEFENCE_READY_DESIGN_04_DELTA_01 R1a, USER 12-09 PLACE-ANYWHERE and RULES_RESOLVE row 12): a READY
+		# defence is never held for a forecast while a legal cell exists. No IBotDefenceReadiness provider exists; the hold path is removed in consolidation. genericbot only.
+		DefenceReadyHold: false
 		# CONSOLIDATE-01 c1 (B07/X11): bb_recount_in_flight - in-flight buildings recounted every tick whatever the bank; genericbot only.
 		RecountInFlightAlways: true
 		# LATCH-SCOPE-01 (playtest 12-09, triage #3): the saturation latch holds only the item that failed; row latch_scope_01.

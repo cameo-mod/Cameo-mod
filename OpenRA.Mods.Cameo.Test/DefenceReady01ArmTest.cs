@@ -15,16 +15,20 @@ using NUnit.Framework;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// DEFENCE-READY-01 slice 1 yaml arm (separate commit; stays on the branch until an arming GO). Reads the copy under source/.
+	// DEFENCE-READY-01 slice 1 yaml switch. WIRE-A-01 (Orchestrator ruling 2026-12-10; DEFENCE_READY_DESIGN_04_DELTA_01 R1a): the switch is OFF in ai.yaml.
+	// No IBotDefenceReadiness provider exists, and a forecast hold of a READY defence is ruled out while a legal cell exists, so an armed line claimed a
+	// behaviour that could not happen. Reads the copy under source/.
 	[TestFixture]
 	public sealed class DefenceReady01ArmTest
 	{
 		static string AiYaml() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging/ai.yaml")).Replace("\r\n", "\n");
 
 		[Test]
-		public void ArmedOnceInTheGenericbotBaseBuilderBlock()
+		public void OffOnceInTheGenericbotBaseBuilderBlockAndArmedNowhere()
 		{
-			Assert.That(Regex.Matches(AiYaml(), @"\n\t\tDefenceReadyHold: true\n").Count, Is.EqualTo(1), "armed once, in the genericbot base-builder block");
+			Assert.That(Regex.Matches(AiYaml(), @"\n\t\tDefenceReadyHold: false\n").Count, Is.EqualTo(1), "named once, off, in the genericbot base-builder block");
+			Assert.That(Regex.Matches(AiYaml(), "DefenceReadyHold:").Count, Is.EqualTo(1), "no second line anywhere");
+			Assert.That(AiYaml(), Does.Not.Contain("DefenceReadyHold: true"), "not armed while no provider exists");
 			Assert.That(AiYaml(), Does.Contain("\t\tReadyWatchdogAll: true\n\t\tNoSpaceBan: true\n\t\tRefinerySafetyAllClaims: true\n\t\t# DEFENCE-READY-01 slice 1"));
 		}
 	}
