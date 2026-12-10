@@ -4657,6 +4657,11 @@ Player:
 	BotOwnAssetIndex:
 		RequiresCondition: genericbot
 		OwnAssetIndex01: true
+	# BOT-WORLD-MODEL-01 step 4 (layer L1): the team's visible-enemy set. One world scan per team and tick; the squad manager's enemy scan reads it (UseTeamVisibleEnemyScan, armed per
+	# personality below, fogged scans only). Off (TeamVisibleSet01 false) = the bot joins no board and every reader keeps its own scan. Pinned in TeamVisibleSetWiringTest.
+	BotTeamObservation:
+		RequiresCondition: genericbot
+		TeamVisibleSet01: true
 	TacticalMapBotModule:
 		RequiresCondition: genericbot
 		TopologyLocomotors: tracked
@@ -4976,6 +4981,7 @@ Player:
 		RequiresCondition: genericbot && personality-rush
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
+		UseTeamVisibleEnemyScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -5234,6 +5240,7 @@ Player:
 		RequiresCondition: genericbot && personality-turtle
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
+		UseTeamVisibleEnemyScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -5489,6 +5496,7 @@ Player:
 		RequiresCondition: genericbot && personality-tech
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
+		UseTeamVisibleEnemyScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -5743,6 +5751,7 @@ Player:
 		RequiresCondition: genericbot && personality-expansion
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
+		UseTeamVisibleEnemyScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -5996,6 +6005,7 @@ Player:
 		RequiresCondition: genericbot && personality-steamroller
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
+		UseTeamVisibleEnemyScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -6248,6 +6258,7 @@ Player:
 		RequiresCondition: genericbot && personality-guerrilla
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
+		UseTeamVisibleEnemyScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true

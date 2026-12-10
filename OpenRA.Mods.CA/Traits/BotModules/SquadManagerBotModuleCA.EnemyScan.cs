@@ -18,6 +18,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("PERF-F1 DEV check (compiled into DEV logging builds only): every shared list served from the cache is compared with a fresh scan and a PERF-F1 MISMATCH line is logged on a difference. Costs a scan per call, so keep it off in perf runs.")]
 		public readonly bool VerifySharedEnemyScan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_enemy_scan): with fogged scans on and the team visible-enemy set armed (BotTeamObservation), the enemy candidates are read from the team's one scan instead of a walk of every actor: the same actors, in the same order, with the same own-visibility test. False, no armed observation or fogged scans off = the per-bot scan.")]
+		public readonly bool UseTeamVisibleEnemyScan = false;
 	}
 
 	public partial class SquadManagerBotModuleCA
@@ -38,14 +41,22 @@ namespace OpenRA.Mods.CA.Traits
 			public List<Actor> HighValue;
 			public Player HighValueFor;
 
+			// BOT-WORLD-MODEL-01 step 4: set when Base came from the team's visible set (every member of Base is in the set, so the per-member overlay answers the own-visibility test).
+			public IBotTeamObservation Obs;
+
 			public void Reset()
 			{
 				Base = Preferred = Visible = HighValue = null;
 				PreferredFor = HighValueFor = null;
+				Obs = null;
 			}
 		}
 
 		readonly EnemyScanPass enemyScanStorage = new();
+
+		// BOT-WORLD-MODEL-01 step 4: resolved once; the Armed test is made at every use (a trait can be disabled later).
+		IBotTeamObservation teamObservation;
+		bool teamObservationLooked;
 
 		// Non-null only inside IBotTick.BotTick while the switch is on. Calls made outside a tick (none today) scan afresh.
 		EnemyScanPass enemyScan;
@@ -67,6 +78,45 @@ namespace OpenRA.Mods.CA.Traits
 			enemyScan = null;
 			enemyScanStorage.Reset();
 		}
+
+		/// <summary>The team's observation when the switch, fogged scans and the board all allow it; null = the old per-bot scan.</summary>
+		IBotTeamObservation ArmedTeamObservation()
+		{
+			if (!Info.UseTeamVisibleEnemyScan || !FoggedScans)
+				return null;
+
+			if (!teamObservationLooked)
+			{
+				teamObservation = Player.PlayerActor.TraitsImplementing<IBotTeamObservation>().FirstOrDefault();
+				teamObservationLooked = true;
+			}
+
+			return teamObservation != null && teamObservation.Armed ? teamObservation : null;
+		}
+
+		/// <summary>Base for a pass: IsPreferredEnemyUnit over the actors, in actor-id order. With the team set armed only the enemies some member views are walked (the
+		/// readers all filter by their own visibility next, so the dropped actors could never have been served).</summary>
+		List<Actor> BuildScanBase(EnemyScanPass scan)
+		{
+			var obs = ArmedTeamObservation();
+			if (obs == null)
+				return World.Actors.Where(IsPreferredEnemyUnit).ToList();
+
+			scan.Obs = obs;
+			var list = new List<Actor>();
+			foreach (var a in obs.VisibleEnemies)
+				if (IsPreferredEnemyUnit(a))
+					list.Add(a);
+
+#if CAMEO_DEV_LOGGING
+			if (Info.VerifySharedEnemyScan)
+				VerifyEnemyScan(list.Where(a => obs.IsVisibleTo(a, Player)).ToList(), World.Actors.Where(IsPreferredEnemyUnit).Where(IsNotHiddenUnit).ToList(), "team-base");
+#endif
+			return list;
+		}
+
+		// The own-visibility test of a pass list: the overlay for a list that came from the team set, the live test otherwise.
+		bool NotHiddenInScan(EnemyScanPass scan, Actor a) => scan.Obs != null ? scan.Obs.IsVisibleTo(a, Player) : IsNotHiddenUnit(a);
 
 		// The old sequence, in one place: world filter, fog filter, main-target preference.
 		List<Actor> EnemyCandidatesFresh(Player mainTarget)
@@ -93,8 +143,8 @@ namespace OpenRA.Mods.CA.Traits
 				return scan.Preferred;
 			}
 
-			scan.Base ??= World.Actors.Where(IsPreferredEnemyUnit).ToList();
-			var fogged = FilterHiddenUnderFog(scan.Base, FoggedScans, IsNotHiddenUnit);
+			scan.Base ??= BuildScanBase(scan);
+			var fogged = FilterHiddenUnderFog(scan.Base, FoggedScans, a => NotHiddenInScan(scan, a));
 			scan.Preferred = PreferOwned(fogged, mainTarget == null ? null : a => a.Owner == mainTarget);
 			scan.PreferredFor = mainTarget;
 			scan.Visible = null;
@@ -109,7 +159,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (scan == null)
 				return World.Actors.Where(a => a.Owner == targetPlayer && IsPreferredEnemyUnit(a)).ToList();
 
-			scan.Base ??= World.Actors.Where(IsPreferredEnemyUnit).ToList();
+			scan.Base ??= BuildScanBase(scan);
 			return scan.Base.Where(a => a.Owner == targetPlayer).ToList();
 		}
 
@@ -123,7 +173,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (Info.VerifySharedEnemyScan && scan.Visible != null)
 					VerifyEnemyScan(scan.Visible, units.Where(IsNotHiddenUnit).ToList(), "visible");
 #endif
-				return scan.Visible ??= units.Where(IsNotHiddenUnit).ToList();
+				return scan.Visible ??= units.Where(a => NotHiddenInScan(scan, a)).ToList();
 			}
 
 			return units.Where(IsNotHiddenUnit).ToList();
@@ -142,7 +192,7 @@ namespace OpenRA.Mods.CA.Traits
 				return scan.HighValue;
 			}
 
-			var units = HighValueCandidatesFresh(mainTarget);
+			var units = HighValueCandidatesShared(mainTarget);
 			if (scan != null)
 			{
 				scan.HighValue = units;
@@ -150,6 +200,21 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			return units;
+		}
+
+		// BOT-WORLD-MODEL-01 step 4: the same list from the team's visible set (fogged scans: only what this bot itself views), else the old walk.
+		List<Actor> HighValueCandidatesShared(Player mainTarget)
+		{
+			var obs = ArmedTeamObservation();
+			if (obs == null)
+				return HighValueCandidatesFresh(mainTarget);
+
+			var units = new List<Actor>();
+			foreach (var a in obs.VisibleEnemies)
+				if (IsHighValueTarget(a) && obs.IsVisibleTo(a, Player))
+					units.Add(a);
+
+			return PreferOwned(units, mainTarget == null ? null : a => a.Owner == mainTarget);
 		}
 
 		List<Actor> HighValueCandidatesFresh(Player mainTarget)

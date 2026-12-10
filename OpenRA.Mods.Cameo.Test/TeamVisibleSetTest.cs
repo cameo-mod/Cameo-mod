@@ -1,0 +1,223 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// BOT-WORLD-MODEL-01 step 4: the team visible-enemy set. Core rules are pure; the wiring is pinned from source text (no World fixture exists for these modules).
+	[TestFixture]
+	public sealed class TeamVisibleSetTest
+	{
+		sealed class Enemy
+		{
+			public readonly uint Id;
+			public Enemy(uint id) { Id = id; }
+		}
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static int Count(string text, string what) => text.Split(new[] { what }, StringSplitOptions.None).Length - 1;
+
+		static TeamVisibleSetCore<Enemy> Pass(int tick, params (uint Id, ulong Mask)[] candidates)
+		{
+			var core = new TeamVisibleSetCore<Enemy>();
+			Fill(core, tick, candidates);
+			return core;
+		}
+
+		static void Fill(TeamVisibleSetCore<Enemy> core, int tick, params (uint Id, ulong Mask)[] candidates)
+		{
+			core.Begin();
+			foreach (var (id, mask) in candidates)
+				core.Add(id, new Enemy(id), mask);
+
+			core.End(tick);
+		}
+
+		[Test]
+		public void TheSetIsTheUnionOfWhatMembersViewInTheOrderFed()
+		{
+			var core = Pass(7, (3, 0b001), (5, 0b100), (8, 0b000), (9, 0b110));
+			Assert.That(core.Items.Select(e => e.Id), Is.EqualTo(new uint[] { 3, 5, 9 }), "a candidate nobody views is dropped; the rest keep the fed (actor-id) order");
+			Assert.That(core.Tick, Is.EqualTo(7));
+		}
+
+		[Test]
+		public void EachMemberSeesOnlyItsOwnBits()
+		{
+			var core = Pass(1, (3, 0b001), (5, 0b100), (9, 0b110));
+			Assert.That(core.IsVisibleTo(3, 0), Is.True);
+			Assert.That(core.IsVisibleTo(3, 1), Is.False, "detection differs per member: a member that does not view it does not get it");
+			Assert.That(core.IsVisibleTo(5, 2), Is.True);
+			Assert.That(core.IsVisibleTo(9, 1), Is.True);
+			Assert.That(core.IsVisibleTo(9, 0), Is.False);
+			Assert.That(core.IsVisibleTo(8, 0), Is.False, "an unknown actor is viewed by nobody");
+			Assert.That(core.IsVisibleTo(3, -1), Is.False, "an unregistered member views nothing");
+			Assert.That(core.IsVisibleTo(3, TeamVisibleSetCore<Enemy>.MaxMembers), Is.False);
+		}
+
+		[Test]
+		public void AGroupOfOneIsItsOwnScan()
+		{
+			var core = Pass(1, (2, 0b1), (4, 0b1), (6, 0b0));
+			Assert.That(core.Items.Select(e => e.Id), Is.EqualTo(new uint[] { 2, 4 }));
+			Assert.That(core.Items.All(e => core.IsVisibleTo(e.Id, 0)), Is.True);
+		}
+
+		[Test]
+		public void AReaderHoldingThePublishedListNeverSeesItChangeWhileTheNextPassBuilds()
+		{
+			var core = Pass(1, (2, 0b1), (4, 0b1));
+			var held = core.Items;
+			core.Begin();
+			core.Add(10, new Enemy(10), 0b1);
+			Assert.That(held.Select(e => e.Id), Is.EqualTo(new uint[] { 2, 4 }), "mid-pass the published list is the old one");
+			Assert.That(core.IsVisibleTo(2, 0), Is.True, "and so is its overlay");
+			core.End(2);
+			Assert.That(core.Items.Select(e => e.Id), Is.EqualTo(new uint[] { 10 }));
+			Assert.That(core.IsVisibleTo(2, 0), Is.False);
+			Assert.That(core.Tick, Is.EqualTo(2));
+		}
+
+		[Test]
+		public void ADefeatedMemberKeepsItsBitAndItsMaskBitStaysZero()
+		{
+			// The board never sets the bit of a defeated member (WinState != Undefined), so the survivors' answers and the list are exactly the survivors' union.
+			var core = Pass(1, (3, 0b010), (5, 0b000));
+			Assert.That(core.Items.Select(e => e.Id), Is.EqualTo(new uint[] { 3 }));
+			Assert.That(core.IsVisibleTo(3, 0), Is.False, "the defeated member (bit 0) sees nothing");
+			Assert.That(core.IsVisibleTo(3, 1), Is.True);
+		}
+
+		[Test]
+		public void TheCoreAllocatesNothingOncePerPassBuffersHaveGrown()
+		{
+			var core = new TeamVisibleSetCore<Enemy>();
+			var items = Enumerable.Range(1, 500).Select(i => new Enemy((uint)i)).ToArray();
+			void One(int tick)
+			{
+				core.Begin();
+				foreach (var e in items)
+					core.Add(e.Id, e, 0b11);
+
+				core.End(tick);
+			}
+
+			One(1);
+			One(2);
+			var before = GC.GetAllocatedBytesForCurrentThread();
+			One(3);
+			One(4);
+			Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(2048), "after both buffers have grown a pass is allocation free");
+		}
+
+		[Test]
+		public void BenchmarkSixVersusSixPassPrintOnly()
+		{
+			// Print only (no gate): the pass over a 6v6 mid-game world, 4000 actors, 6 members, about a third of the actors enemies viewed by some member.
+			var actors = Enumerable.Range(1, 4000).Select(i => new Enemy((uint)i)).ToArray();
+			var core = new TeamVisibleSetCore<Enemy>();
+			var sw = Stopwatch.StartNew();
+			const int Passes = 200;
+			for (var p = 0; p < Passes; p++)
+			{
+				core.Begin();
+				foreach (var e in actors)
+				{
+					var mask = 0UL;
+					if (e.Id % 3 == 0)
+						for (var m = 0; m < 6; m++)
+							if (((e.Id >> m) & 1) == 0)
+								mask |= TeamVisibleSetCore<Enemy>.BitOf(m);
+
+					core.Add(e.Id, e, mask);
+				}
+
+				core.End(p);
+			}
+
+			TestContext.Out.WriteLine($"TeamVisibleSet core pass over {actors.Length} candidates x 6 members: {sw.Elapsed.TotalMilliseconds / Passes:F3} ms per pass (without the engine's CanBeViewedByPlayer calls); {core.Items.Count} kept");
+			Assert.That(core.Items.Count, Is.GreaterThan(0));
+		}
+
+		[Test]
+		public void TheSwitchesAreOffInCodeAndArmedInTheYaml()
+		{
+			var module = Source("mods/Cameo/Traits/BotModules/BotTeamObservation.cs");
+			Assert.That(module, Does.Contain("public readonly bool TeamVisibleSet01 = false;"));
+			Assert.That(module, Does.Contain("if (!Info.TeamVisibleSet01 || !player.IsBot || IsTraitDisabled)\n\t\t\t\treturn;"), "nothing joins a board with the switch off, for a human or for a bot with the trait disabled");
+			Assert.That(module, Does.Contain("public bool Armed => board != null && !IsTraitDisabled;"));
+
+			var info = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs");
+			Assert.That(info, Does.Contain("public readonly bool UseTeamVisibleEnemyScan = false;"));
+			Assert.That(info, Does.Not.Contain("AggTeamUseTeamVisible"), "not an AggTeam* int field: the parameter registry must not pick it up");
+
+			var ai = Source("packaging/ai.yaml");
+			Assert.That(ai, Does.Contain("\tBotTeamObservation:\n\t\tRequiresCondition: genericbot\n\t\tTeamVisibleSet01: true\n"));
+			Assert.That(Count(ai, "\tBotTeamObservation:"), Is.EqualTo(1));
+			foreach (var personality in new[] { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" })
+				Assert.That(ai, Does.Contain($"\tSquadManagerBotModuleCA@{personality}:\n\t\tUseTeamVisibleEnemyScan: true\n"), personality);
+
+			Assert.That(ai, Does.Not.Contain("SquadManagerBotModuleCA@classic:\n\t\tUseTeamVisibleEnemyScan"), "the classic reference keeps the per-bot scan");
+		}
+
+		[Test]
+		public void TheWriterIsTheOnlyPlaceThatAsksWhoCanViewTheSet()
+		{
+			var board = Source("mods/Cameo/Traits/BotModules/BotTeamObservation.cs");
+			Assert.That(Count(board, "CanBeViewedByPlayer("), Is.EqualTo(1), "the pass is the one place that builds the set from the engine's visibility");
+			Assert.That(Count(board, "in world.Actors)"), Is.EqualTo(1), "one world walk per team pass");
+			Assert.That(board, Does.Contain("if (core.Tick == tick)\n\t\t\t\treturn;"), "idempotent per world tick");
+			Assert.That(board, Does.Not.Contain("Random"), "no draw: the pass changes no decision");
+			Assert.That(board, Does.Not.Contain("Personality").And.Not.Contain("Condition("), "no internal state of an enemy is read");
+		}
+
+		[Test]
+		public void TheEnemyScanReadsTheSetWhenArmedAndKeepsTheWalkOtherwise()
+		{
+			var scan = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs");
+			Assert.That(scan, Does.Contain("if (!Info.UseTeamVisibleEnemyScan || !FoggedScans)\n\t\t\t\treturn null;"), "only with fogged scans: the omniscient legacy scan is not narrowed");
+			Assert.That(scan, Does.Contain("teamObservation != null && teamObservation.Armed ? teamObservation : null;"), "Armed is tested at every use");
+			Assert.That(scan, Does.Contain("scan.Base ??= BuildScanBase(scan);"));
+			Assert.That(Count(scan, "scan.Base ??= "), Is.EqualTo(2), "both Base readers go through BuildScanBase");
+			Assert.That(scan, Does.Contain("var units = HighValueCandidatesShared(mainTarget);"));
+
+			// The enemy walks that remain are the fallbacks: the base builder, the fresh reference path, the high-value reference path and the DEV verify.
+			var baseBuilder = scan.Substring(scan.IndexOf("List<Actor> BuildScanBase(", StringComparison.Ordinal), 900);
+			Assert.That(baseBuilder, Does.Contain("if (obs == null)\n\t\t\t\treturn World.Actors.Where(IsPreferredEnemyUnit).ToList();"), "the fallback is the old walk");
+			var sharedStart = scan.IndexOf("List<Actor> HighValueCandidatesShared(", StringComparison.Ordinal);
+			var shared = scan.Substring(sharedStart, scan.IndexOf("List<Actor> HighValueCandidatesFresh(", sharedStart, StringComparison.Ordinal) - sharedStart);
+			Assert.That(shared, Does.Contain("return HighValueCandidatesFresh(mainTarget);"));
+			Assert.That(shared, Does.Not.Contain("World.Actors"), "armed, the high-value list is not a world walk");
+			Assert.That(scan, Does.Contain("&& obs.IsVisibleTo(a, Player)"), "the own-visibility test is the per-member overlay");
+			Assert.That(scan, Does.Contain("\"team-base\""), "the DEV verify compares the team base with a fresh walk");
+		}
+
+		[Test]
+		public void TheRegistryHasBothRowsAndTheReaderNeedsTheWriter()
+		{
+			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
+", "
+");
+			Assert.That(spec, Does.Contain("team_visible_set: neutral"));
+			Assert.That(spec, Does.Contain("team_visible_enemy_scan: neutral"));
+			Assert.That(spec, Does.Contain("team_visible_enemy_scan: [team_visible_set]"));
+			Assert.That(spec, Does.Contain("    BotTeamObservation:\n      TeamVisibleSet01: true"));
+			Assert.That(spec, Does.Contain("    SquadManagerBotModuleCA:\n      UseTeamVisibleEnemyScan: true"));
+		}
+	}
+}
