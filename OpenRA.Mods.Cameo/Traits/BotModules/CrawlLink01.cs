@@ -22,5 +22,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public static bool EdgeInReach(int frontierToEdgeSq, int reachCells) =>
 			frontierToEdgeSq >= 0 && Exts.ISqrt(frontierToEdgeSq) <= reachCells;
+
+		/// <summary>The best index once the goal is reached: nothing later on the path can be progress again until a new search starts.</summary>
+		public const int GoalReachedIndex = int.MaxValue;
+
+		/// <summary>
+		/// F5 (row crawl_link_route_progress): a finished waypoint scan is route progress when a baseline exists on this path (<paramref name="bestAttached"/> 0 or more) and the farthest attached
+		/// path cell moved later (<paramref name="attachedIndex"/> above the best) or the goal was reached. The first scan of a path (best -1) is the baseline, never progress.
+		/// </summary>
+		public static bool RouteAdvanced(int bestAttached, int attachedIndex, bool goalReached) =>
+			bestAttached >= 0 && bestAttached != GoalReachedIndex && (goalReached || attachedIndex > bestAttached);
+
+		/// <summary>The best attached index after a finished scan: the highest seen on this path, or <see cref="GoalReachedIndex"/> once the goal is reached.</summary>
+		public static int BestAttachedAfter(int bestAttached, int attachedIndex, bool goalReached) =>
+			goalReached ? GoalReachedIndex : System.Math.Max(bestAttached, attachedIndex);
 	}
 }

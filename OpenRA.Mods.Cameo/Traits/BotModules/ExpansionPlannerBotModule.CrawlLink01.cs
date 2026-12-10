@@ -129,5 +129,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 			return true;
 		}
+
+		// F5 (row crawl_link_route_progress; S21_RULING_01 ruling 6: "detours that increase straight-line distance count as progress if route progress is real"): under crawl_route the aim is a
+		// waypoint of a buildable path, and a link that attaches a later path cell moves the aim to the next waypoint. TF-1 saw only a moved aim (a re-baseline, never progress), so a detour around
+		// a cliff never settled its claims nor the commitment ledger. With the row on, a finished waypoint scan whose farthest attached path cell lies later on the SAME path than before (or that
+		// reached the goal) is progress. A restarted or new search is a new baseline. The flag stays set until the TF-1 measure consumes it, so a plan that ends at an earlier gate does not lose it.
+		AblationLatch ablateCrawlLinkRouteProgress;
+		int crawlRouteBestAttached = -1;
+		bool crawlRouteAdvanced;
+
+		bool CrawlLinkRouteProgressOn => Info.CrawlLinkRouteProgress && CrawlRouteOn && !ablateCrawlLinkRouteProgress.Off(player, AblationIds.CrawlLinkRouteProgress);
+
+		void NoteCrawlRouteAttached(int attachedIndex, bool goalReached)
+		{
+			if (CrawlLink01.RouteAdvanced(crawlRouteBestAttached, attachedIndex, goalReached))
+			{
+				crawlRouteAdvanced = true;
+#if CAMEO_DEV_LOGGING
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 route progress: farthest attached path cell {crawlRouteBestAttached} -> {attachedIndex}{(goalReached ? " (goal reached)" : "")}, at tick {world.WorldTick}");
+#endif
+			}
+
+			crawlRouteBestAttached = CrawlLink01.BestAttachedAfter(crawlRouteBestAttached, attachedIndex, goalReached);
+		}
+
+		// The route progress since the last TF-1 measure (row off = never), consumed by the read.
+		bool ConsumeCrawlRouteProgress()
+		{
+			var advanced = crawlRouteAdvanced && CrawlLinkRouteProgressOn;
+			crawlRouteAdvanced = false;
+			return advanced;
+		}
 	}
 }

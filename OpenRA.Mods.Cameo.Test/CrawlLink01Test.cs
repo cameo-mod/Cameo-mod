@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
@@ -185,7 +186,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(update, Does.Contain("CrawlLinkCommitmentReplan(crawlLinkPaidThisPlan);\n\t\t\tcrawlLinkPaidThisPlan.Clear();"));
 			Assert.That(update.IndexOf("CrawlLinkCommitmentReplan(", StringComparison.Ordinal), Is.LessThan(update.IndexOf("if (CrawlFieldLookaheadOn && Target is FieldScore proposed", StringComparison.Ordinal)),
 				"aged on every re-plan, before any gate can end it");
-			Assert.That(update, Does.Contain("if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn))\n\t\t\t\tCrawlLinkCommitmentProgress();"));
+			Assert.That(update, Does.Contain("if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn, ConsumeCrawlRouteProgress()))\n\t\t\t\tCrawlLinkCommitmentProgress();"));
 			Assert.That(update, Does.Contain("var commitAdmits = CrawlLinkCommitmentAdmits(link.Cost);\n\t\t\tvar admissible = allowanceAdmits && commitAdmits && safetyAdmits;"));
 			Assert.That(update, Does.Contain("if (!OptionalLinkAdmitted(mandatoryPower, admissible))"), "mandatory power bypasses the ledger as it bypasses the allowance");
 			Assert.That(update, Does.Contain(": allowanceAdmits ? \"outstanding commitment\""), "the DEV reason of a ledger refusal");
@@ -286,6 +287,93 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(switches, Does.Contain("\n  crawl_link_in_reach: restraint"));
 			Assert.That(switches, Does.Contain("\n  crawl_link_in_reach:               # CRAWL-LINK-01 F3"));
 			Assert.That(switches, Does.Contain("\n      CrawlLinkInReach: true\n"));
+		}
+
+		// F5 (S21_RULING_01 ruling 6): on one buildable path, a farther attached path cell is progress, also on a detour that takes the aim farther from the goal in a straight line.
+		[Test]
+		public void F5_ALaterAttachedPathCellIsProgressAndANewPathIsABaseline()
+		{
+			Assert.That(CrawlLink01.RouteAdvanced(-1, 5, false), Is.False, "the first scan of a path is the baseline");
+			Assert.That(CrawlLink01.RouteAdvanced(-1, 5, true), Is.False);
+			Assert.That(CrawlLink01.RouteAdvanced(3, 5, false), Is.True, "a later path cell attached");
+			Assert.That(CrawlLink01.RouteAdvanced(3, 3, false), Is.False, "same cell");
+			Assert.That(CrawlLink01.RouteAdvanced(3, 2, false), Is.False, "a lost link is not progress");
+			Assert.That(CrawlLink01.RouteAdvanced(3, -1, true), Is.True, "the goal reached");
+			Assert.That(CrawlLink01.RouteAdvanced(CrawlLink01.GoalReachedIndex, 9, true), Is.False, "the goal counts once per path");
+
+			Assert.That(CrawlLink01.BestAttachedAfter(-1, 4, false), Is.EqualTo(4));
+			Assert.That(CrawlLink01.BestAttachedAfter(6, 4, false), Is.EqualTo(6), "the best never goes back");
+			Assert.That(CrawlLink01.BestAttachedAfter(6, -1, true), Is.EqualTo(CrawlLink01.GoalReachedIndex));
+		}
+
+		[Test]
+		public void F5_TheAimScanReportsTheFarthestAttachedPathCell()
+		{
+			var path = new List<CPos>();
+			for (var x = 0; x <= 20; x++)
+				path.Add(new CPos(x, 0));
+
+			var near = new CrawlRouteAimScan(path, new List<CPos> { new(0, 0) }, 3, 1);
+			Assert.That(near.AttachedIndex, Is.EqualTo(-1), "not done yet");
+			Assert.That(near.Step(int.MaxValue, out var kind, out _), Is.True);
+			Assert.That(kind, Is.EqualTo(CrawlRouteAimKind.Aim));
+			Assert.That(near.AttachedIndex, Is.EqualTo(3));
+
+			var farther = new CrawlRouteAimScan(path, new List<CPos> { new(0, 0), new(5, 0) }, 3, 1);
+			farther.Step(int.MaxValue, out _, out _);
+			Assert.That(farther.AttachedIndex, Is.EqualTo(8));
+			Assert.That(CrawlLink01.RouteAdvanced(near.AttachedIndex, farther.AttachedIndex, false), Is.True);
+		}
+
+		[Test]
+		public void F5_RouteProgressSettlesTF1EvenWhenTheAimIsFartherAway()
+		{
+			var allowance = new ExpansionPlannerBotModule.CrawlLinkAllowance();
+			allowance.ForTarget(new CPos(50, 50));
+			Assert.That(allowance.TryClaim("queue", "powr", 300, false, 0, 0), Is.True);
+			allowance.NoteDistance(16, new CPos(10, 10), 6);
+			Assert.That(allowance.HasClaims, Is.True);
+
+			// the detour: the next waypoint is farther away in a straight line than the last best distance
+			Assert.That(allowance.NoteDistance(400, new CPos(30, 0), 6), Is.False, "row off: a moved aim only re-baselines");
+			Assert.That(allowance.HasClaims, Is.True);
+			Assert.That(allowance.NoteDistance(900, new CPos(40, 0), 6, false, true), Is.True, "row on: route progress");
+			Assert.That(allowance.HasClaims, Is.False, "the claim settles");
+			Assert.That(allowance.BestDistanceSq, Is.EqualTo(900), "the moved aim is the new baseline");
+			Assert.That(allowance.LastAim, Is.EqualTo(new CPos(40, 0)));
+		}
+
+		[Test]
+		public void F5_TheRouteProgressIsReadOnThePathAndConsumedByTheTF1Measure()
+		{
+			var route = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlRoute.cs");
+			Assert.That(route, Does.Contain("var attachedIndex = crawlRouteAimScan.AttachedIndex;\n\t\t\tcrawlRouteAimScan = null;"));
+			Assert.That(route, Does.Contain("NoteCrawlRouteAttached(attachedIndex, false);"));
+			Assert.That(route, Does.Contain("NoteCrawlRouteAttached(attachedIndex, true);"));
+			Assert.That(route, Does.Contain("crawlRouteBestAttached = -1; // CRAWL-LINK-01 F5"), "a new search is a new baseline");
+
+			var link = Link01();
+			Assert.That(link, Does.Contain("bool CrawlLinkRouteProgressOn => Info.CrawlLinkRouteProgress && CrawlRouteOn && !ablateCrawlLinkRouteProgress.Off(player, AblationIds.CrawlLinkRouteProgress);"));
+			Assert.That(link, Does.Contain("var advanced = crawlRouteAdvanced && CrawlLinkRouteProgressOn;\n\t\t\tcrawlRouteAdvanced = false;"), "row off: never progress; consumed by the read");
+			Assert.That(Section(Planner(), "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence("),
+				Does.Contain("CrawlGoalCommitOn, ConsumeCrawlRouteProgress()))"));
+		}
+
+		[Test]
+		public void F5_OffInCodeArmedInYamlAndRegistered()
+		{
+			Assert.That(new ExpansionPlannerBotModuleInfo().CrawlLinkRouteProgress, Is.False, "off in code");
+			Assert.That(Planner(), Does.Contain("public readonly bool CrawlLinkRouteProgress = false;"));
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\tCrawlLinkRouteProgress: true\n"));
+
+			Assert.That(AblationIds.CrawlLinkRouteProgress, Is.EqualTo("crawl_link_route_progress"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain("crawl_link_route_progress"));
+
+			var switches = Fixture("increment_switches.yaml");
+			Assert.That(switches, Does.Contain("\n  crawl_link_route_progress: [crawl_route]"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_route_progress: capability"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_route_progress:         # CRAWL-LINK-01 F5"));
+			Assert.That(switches, Does.Contain("\n      CrawlLinkRouteProgress: true\n"));
 		}
 	}
 }

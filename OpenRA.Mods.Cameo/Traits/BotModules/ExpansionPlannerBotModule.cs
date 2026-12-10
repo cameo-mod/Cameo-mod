@@ -348,6 +348,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CRAWL-LINK-01 F2: the prior of the learned commitment allowance, in credits of paid-but-unsettled link spend (clamped to 0..20000; 0 = one outstanding link at a time).")]
 		public readonly int CrawlLinkCommitAllowance = 2000;
 
+		[Desc("CRAWL-LINK-01 F5 ROUTE PROGRESS (ablation row crawl_link_route_progress; S21_RULING_01 ruling 6): under crawl_route, a link that attaches a later cell of the same buildable path is frontier",
+			"progress even when the next waypoint is farther away in a straight line (a detour): TF-1 settles its claims and the F2 commitment ledger settles. Needs CrawlRoute.",
+			"Off = a moved route aim only re-baselines TF-1, so only a straight-line approach to the aim counts as progress.")]
+		public readonly bool CrawlLinkRouteProgress = false;
+
 		[Desc("CRAWL-LINK-01 F3 IN REACH (ablation row crawl_link_in_reach; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A, F-A2): no crawl link is wanted while the own frontier already has the target field's edge in reach",
 			"(the planner's claim reach: the nearest own buildable-area tile within ReachCells of the field's nearest resource cell). The blocker is then the refinery, not reach, so the target parks for",
 			"CrawlNoAdvanceParkTicks with the reason in_reach_no_link. Needs CrawlAdvanceOnly. Off = the link is wanted while the field's hops (measured to its centre) stay above 0.")]
@@ -940,10 +945,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// nothing counts.
 			/// </summary>
 			/// <returns>Whether this measure was frontier progress (CRAWL-LINK-01 F2: the per-bot commitment ledger settles on it).</returns>
-			public bool NoteDistance(int distanceSq, CPos? aim, int maxNonprogress, bool resetPaidOnProgress = false)
+			public bool NoteDistance(int distanceSq, CPos? aim, int maxNonprogress, bool resetPaidOnProgress = false, bool routeProgress = false)
 			{
 				if (distanceSq < 0 || Parked)
 					return false;
+
+				// CRAWL-LINK-01 F5 (row crawl_link_route_progress): the route's farthest attached path cell moved later on the same path. That is progress even when the new waypoint is farther away
+				// in a straight line (a detour); the moved aim is the new baseline.
+				if (routeProgress)
+				{
+					LastAim = aim;
+					BestDistanceSq = distanceSq;
+					claims.Clear();
+					NonprogressReplans = 0;
+					if (resetPaidOnProgress)
+					{
+						PaidCost = 0;
+						PaidCount = 0;
+					}
+
+					return true;
+				}
 
 				if (LastAim != aim)
 				{
@@ -5726,7 +5748,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlAllowance.ForTarget(Target.Value.Center);
 			var distanceSq = crawlTargetEdge.HasValue && buildingTiles.Count > 0
 				? buildingTiles.Min(b => (b - crawlTargetEdge.Value).LengthSquared) : -1;
-			if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn))
+			if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn, ConsumeCrawlRouteProgress()))
 				CrawlLinkCommitmentProgress(); // CRAWL-LINK-01 F2: frontier progress settles the per-bot ledger, whatever field the links were paid for
 
 			// Mandatory power never consults the allowance: a real deficit admits the (power-first)

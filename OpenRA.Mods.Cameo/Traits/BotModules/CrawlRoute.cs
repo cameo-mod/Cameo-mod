@@ -576,9 +576,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return Done;
 		}
 
+		/// <summary>
+		/// CRAWL-LINK-01 F5 (row crawl_link_route_progress): the index on the path of the farthest attached cell when the scan is done (-1 = none attached, or not done). On one path, a higher
+		/// index is real route progress, also when a detour takes the aim farther from the goal in a straight line.
+		/// </summary>
+		public int AttachedIndex { get; private set; } = -1;
+
 		void Finish(int attached, bool built)
 		{
 			Done = true;
+			AttachedIndex = attached;
 			if (path.Count == 0)
 			{
 				resultKind = CrawlRouteAimKind.GoalReached;

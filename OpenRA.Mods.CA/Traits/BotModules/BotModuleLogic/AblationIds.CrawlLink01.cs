@@ -22,5 +22,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// F3 (switch CrawlLinkInReach). Off = a link is wanted while the field's hops (measured to its centre) stay above 0, also when the frontier already touches the field's edge.
 		public const string CrawlLinkInReach = "crawl_link_in_reach";
+
+		// F5 (switch CrawlLinkRouteProgress; S21_RULING_01 ruling 6). Off = a moved route aim only re-baselines TF-1: a detour around a cliff never counts as progress.
+		public const string CrawlLinkRouteProgress = "crawl_link_route_progress";
 	}
 }

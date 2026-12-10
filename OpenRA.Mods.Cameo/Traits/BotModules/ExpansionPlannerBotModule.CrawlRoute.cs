@@ -127,6 +127,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlRouteBuilding = bi;
 			crawlRouteAimScan = null;
 			crawlRouteLastAim = null;
+			crawlRouteBestAttached = -1; // CRAWL-LINK-01 F5: a new path is a new baseline (its first aim is not progress)
 #if CAMEO_DEV_LOGGING
 			LogCrawlRouteWork("start", goal.Index, startBegin);
 #endif
@@ -238,16 +239,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return CrawlRouteResult.Searching;
 			}
 
+			var attachedIndex = crawlRouteAimScan.AttachedIndex;
 			crawlRouteAimScan = null;
 			crawlRouteLastAim = kind == CrawlRouteAimKind.Aim ? (CPos?)aim : null;
 			if (kind == CrawlRouteAimKind.Aim)
 			{
+				NoteCrawlRouteAttached(attachedIndex, false);
 				RecordCrawlRoute("aim", goal.Index, aim);
 				return CrawlRouteResult.Aim;
 			}
 
 			if (kind == CrawlRouteAimKind.GoalReached)
 			{
+				NoteCrawlRouteAttached(attachedIndex, true);
 				RecordCrawlRoute("goal_reached", goal.Index, null);
 				return CrawlRouteResult.Straight;
 			}
@@ -301,6 +305,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlRouteGoal = -1;
 			crawlRouteStride = CrawlRoute.Stride;
 			crawlRouteBuilding = null;
+			crawlRouteBestAttached = -1;
 			crawlRouteAimScan = null;
 			crawlRouteLastAim = null;
 		}
