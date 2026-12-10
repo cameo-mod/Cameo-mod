@@ -1790,6 +1790,11 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 			}
 
+			// MCV-DELAY-01: the rebuild honours the same UnitDelays / BuildingDelays test as a paygo MCV. The other gates stay skipped (MCV-REBUILD-01).
+			// The MCV stays needed: the next visit tests the delay again.
+			if (UnitDelayRunning(bestItem.Name) || BuildingDelayRunning(bestItem.Name))
+				return;
+
 			mcvNeeded = false; // re-evaluated in 25 ticks: by then the order has landed and the MCV counts as queued
 			mcvNeedCheckTick = now;
 			bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));

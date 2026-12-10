@@ -90,6 +90,29 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(block.Substring(veto, 120), Does.Contain("continue;"), "a refused intent is skipped, not started");
 		}
 
+		[Test]
+		public void RebuildMcvWaitsForItsDelayThenStarts()
+		{
+			// TryRebuildMcv starts an MCV only when the delay test is clear: with no yard, the 5000-tick delay runs until tick 5000.
+			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 0), Is.True, "no yard at tick 0: the MCV waits");
+			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 4999), Is.True, "one tick before the delay ends: still waits");
+			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 5000), Is.False, "on the end tick the rebuild may start");
+		}
+
+		[Test]
+		public void RebuildMcvReadsTheSameDelayTestsBeforeItsOrder()
+		{
+			var unitBuilder = ReadSource("OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
+			var start = unitBuilder.IndexOf("void TryRebuildMcv(IBot bot)", StringComparison.Ordinal);
+			var end = unitBuilder.IndexOf("// UQ-02 BuildLimit gap", start, StringComparison.Ordinal);
+			var rebuild = unitBuilder.Substring(start, end - start);
+			var veto = rebuild.IndexOf("if (UnitDelayRunning(bestItem.Name) || BuildingDelayRunning(bestItem.Name))", StringComparison.Ordinal);
+			var order = rebuild.IndexOf("bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));", StringComparison.Ordinal);
+			Assert.That(veto, Is.GreaterThan(0), "the rebuild checks the same delay tests as a paygo MCV");
+			Assert.That(order, Is.GreaterThan(veto), "and checks them before it orders the MCV");
+			Assert.That(rebuild.Substring(veto, 120), Does.Contain("return;"), "a delayed rebuild is refused, not started");
+		}
+
 		static string ReadSource(string relative)
 		{
 			var dir = new DirectoryInfo(AppContext.BaseDirectory);
