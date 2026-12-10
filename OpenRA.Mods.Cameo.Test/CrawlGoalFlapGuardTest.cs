@@ -202,8 +202,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var lastParity = false;
 			for (var t = 0; t <= until; t += Replan)
 			{
+				// R4: a held plan freezes the stall clock for the held ticks (the planner's CrawlStallClockHeld), it never resets it
 				if (hold.HoldsClock(goal, t, maxPause, lastParity, holdOn, pauseBoundOn))
-					progressTick = t;
+					progressTick = hold.Freeze(progressTick, t, maxPause);
 				else if (EP.CrawlStalled(t, progressTick, Sticky))
 				{
 					how = "stalled_parked";
@@ -332,6 +333,66 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Guard(), Does.Contain("int ParityHoldClearTicks => 2 * Info.ReplanTicks;"), "derived from the replan cadence, not a knob");
 		}
 
+		// R4 (R_CRAWL_FIX_E f0ac74cf, Leader ruling): parity refused for 2000 ticks, admitted for 750 (at least 2 x ReplanTicks, so each admit ends the hold), repeating, with no progress. Before R4 each
+		// refusal started a new hold and reset the stall clock, so neither the stall expiry nor the pause bound fired. With the total held budget per goal the goal parks as master parks it.
+		[Test]
+		public void R4_ARefuse2000Admit750OscillationWithNoProgressParks()
+		{
+			Func<int, bool> oscillation = t => t % 2750 < 2000;
+			foreach (var max in new[] { 2250, 2500, 2700 })
+			{
+				var at = Run(max, oscillation, t => 1, true, true, out var how);
+				Assert.That(how, Is.EqualTo("stalled_parked"), "max " + max);
+				Assert.That(at, Is.LessThanOrEqualTo(max + Sticky + Replan), "at most the whole budget held, then the stall expiry (on the plan grid)");
+			}
+
+			// master (hold ablated) parks this goal too, at the stall expiry
+			var master = Run(2250, oscillation, t => 1, false, true, out var masterHow);
+			Assert.That((masterHow, master), Is.EqualTo(("stalled_parked", Sticky)));
+		}
+
+		// R4: an admit that ends the hold gives no budget back; only progress does. A held plan moves the no-progress start by the held ticks only.
+		[Test]
+		public void R4_TheHeldBudgetIsTotalPerGoalAndOnlyProgressRefundsIt()
+		{
+			var hold = new CrawlParityHold();
+			hold.OnRefusal(7, 0);
+			Assert.That(hold.Freeze(0, 250, 1000), Is.EqualTo(250), "frozen for the 250 held ticks");
+			Assert.That(hold.Freeze(250, 500, 1000), Is.EqualTo(500));
+			Assert.That(hold.Freeze(-400, 500, 1000), Is.EqualTo(-400), "nothing new to charge in the same plan");
+			Assert.That(hold.Used, Is.EqualTo(500));
+
+			hold.OnAdmit(750, ClearTicks);
+			hold.OnAdmit(1250, ClearTicks);
+			Assert.That(hold.Start, Is.EqualTo(-1), "the admit of 2 x ReplanTicks ends the hold");
+			Assert.That((hold.Goal, hold.Used), Is.EqualTo((7, 500)), "and gives no budget back");
+
+			hold.OnRefusal(7, 1500);
+			Assert.That(hold.Freeze(100, 1750, 1000), Is.EqualTo(350), "a stalled clock is shifted, never reset to now");
+			Assert.That(hold.Freeze(350, 2500, 1000), Is.EqualTo(600), "only the rest of the budget (1000 - 750) is held");
+			Assert.That(hold.Used, Is.EqualTo(1000));
+			Assert.That(hold.HoldsClock(7, 2750, 1000, true, true, true), Is.False, "the budget is spent although the hold started at 1500");
+
+			hold.OnProgress(3000);
+			Assert.That(hold.Used, Is.EqualTo(0), "progress refunds the budget");
+			Assert.That(hold.HoldsClock(7, 3250, 1000, true, true, true), Is.True);
+
+			hold.OnRefusal(8, 3500);
+			Assert.That((hold.Goal, hold.Used, hold.Start), Is.EqualTo((8, 0, 3500)), "a new committed goal has its own budget");
+
+			// an admit plan inside a hold is not charged
+			var gap = new CrawlParityHold();
+			gap.OnRefusal(7, 0);
+			gap.OnAdmit(250, ClearTicks);
+			gap.OnRefusal(7, 500);
+			Assert.That(gap.Freeze(0, 750, 3000), Is.EqualTo(250), "only the refusal from 500 is held");
+
+			var planner = Planner();
+			Assert.That(Goal(), Does.Contain("crawlProgressTick = crawlParityHold.Freeze(crawlProgressTick, world.WorldTick, CrawlMaxPauseTicks());"));
+			Assert.That(planner, Does.Contain("crawlProgressTick = tick;\n\t\t\t\tcrawlParityHold.OnProgress(tick);"));
+			Assert.That(Guard(), Does.Contain("crawlParityHold.Restore(releasedHoldStart, releasedHoldGoal, releasedHoldUsed);"), "a same-plan re-commit keeps the used budget");
+		}
+
 		// N4: the hold applies only with the pause bound on and a bounded pause; otherwise the stall clock runs as on master.
 		[Test]
 		public void N4_WithoutABoundedPauseThereIsNoHold()
@@ -399,6 +460,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(switches, Does.Contain("\n  crawl_goal_flap_guard: [crawl_goal_commit]"));
 			Assert.That(switches, Does.Contain("\n  crawl_goal_flap_guard: restraint"));
 			Assert.That(switches, Does.Contain("      CrawlGoalFlapGuard: true"));
+
+			// review R5: the sub-row has its full row (needs, effect class, group)
+			Assert.That(switches, Does.Contain("\n  crawl_parity_clock_hold: [crawl_goal_flap_guard, BY_crawl_safety]"));
+			Assert.That(switches, Does.Contain("\n  crawl_parity_clock_hold: restraint"));
+			Assert.That(switches, Does.Contain("\n  crawl_parity_clock_hold:           # CRAWL-FIX-E X2 change 4"));
 		}
 	}
 }

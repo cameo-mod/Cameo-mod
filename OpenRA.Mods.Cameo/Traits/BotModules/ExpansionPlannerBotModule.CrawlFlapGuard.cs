@@ -49,6 +49,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int releasedPauseSince = -1;
 		int releasedHoldStart = -1;
 		int releasedHoldGoal = -1;
+		int releasedHoldUsed;
 
 		// Set by CommitCrawl when it restored instead of starting fresh clocks: the caller writes no crawl_goal_commit row then.
 		bool crawlRecommitRestored;
@@ -66,6 +67,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			releasedPauseSince = crawlPauseSince;
 			releasedHoldStart = crawlParityHold.Start;
 			releasedHoldGoal = crawlParityHold.Goal;
+			releasedHoldUsed = crawlParityHold.Used;
 			crawlParityHold.Clear();
 		}
 
@@ -80,7 +82,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlPauseSince = releasedPauseSince;
 			crawlPauseField = index;
 			if (releasedHoldGoal == index)
-				crawlParityHold.Restore(releasedHoldStart, releasedHoldGoal);
+				crawlParityHold.Restore(releasedHoldStart, releasedHoldGoal, releasedHoldUsed);
 
 			releasedCommitIndex = -1;
 			crawlRecommitRestored = true;

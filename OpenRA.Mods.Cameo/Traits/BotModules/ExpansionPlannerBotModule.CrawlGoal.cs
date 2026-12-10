@@ -224,9 +224,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool CrawlStallClockHeld()
 		{
 			// CRAWL-FIX-E X2 change 4: a parity refusal holds the clock, bounded by the pause bound from the hold start on the committed goal (N3, N4). After that the clock runs as below.
+			// R4 (R_CRAWL_FIX_E f0ac74cf): the hold freezes the clock for the held ticks only, charged to the goal's total budget; it never resets it.
 			if (CrawlParityHoldsClock())
 			{
-				crawlProgressTick = world.WorldTick;
+				crawlProgressTick = crawlParityHold.Freeze(crawlProgressTick, world.WorldTick, CrawlMaxPauseTicks());
 				return true;
 			}
 

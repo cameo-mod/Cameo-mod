@@ -81,7 +81,14 @@ namespace OpenRA.Mods.CA.Traits
 			if (link == null || law == null || law.WantedLinkBuilding != link || !world.Map.Rules.Actors.TryGetValue(link, out var info))
 				return null;
 
-			var admits = CrawlProbeCA.NoAlternativeAdmits(
+			return CrawlProbeNoAlternativeAdmits(queue, buildable, power, snapshot, law, link, info) ? (link, BaseBuildStage.S2ExpansionRefinery, link) : null;
+		}
+
+		// The K1 tests, lazily in order. A separate method so the closures are allocated only after a refusal on this sweep (review f0ac74cf note: not on every idle sweep with the row off).
+		bool CrawlProbeNoAlternativeAdmits(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, BaseBuildSnapshot snapshot, IBotExpansionTargetProvider law,
+			string link, ActorInfo info)
+		{
+			return CrawlProbeCA.NoAlternativeAdmits(
 				() =>
 				{
 					var names = new HashSet<string>(StringComparer.Ordinal);
@@ -99,8 +106,6 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 				},
 				() => law.TryClaimCrawlLink(queue.Actor, link, baseBuilder.ProductionCost(queue, info)));
-
-			return admits ? (link, BaseBuildStage.S2ExpansionRefinery, link) : null;
 		}
 
 		// K1's legal base cell: the engine's placement and adjacency tests on the base annulus the base-cell fallback searches (variant 0, no random draw), first hit wins. The answer is kept for
@@ -172,13 +177,16 @@ namespace OpenRA.Mods.CA.Traits
 			if (bi == null || !info.HasTraitInfo<GivesBuildableAreaInfo>())
 				return null;
 
-			if (!CrawlProbeCA.StillPlaceable(
+			return CrawlProbeStillPlaceable(cell, info, bi, producer, frontierTiles, aim) ? (cell, anchor, variant) : null;
+		}
+
+		// The placement re-test, lazily in order. A separate method so the closures are allocated only for a stored found cell (review f0ac74cf note), not on every placement.
+		bool CrawlProbeStillPlaceable(CPos cell, ActorInfo info, BuildingInfo bi, Actor producer, List<CPos> frontierTiles, CPos aim)
+		{
+			return CrawlProbeCA.StillPlaceable(
 				() => world.CanPlaceBuilding(cell, info, bi, null),
 				() => bi.IsCloseEnoughToBase(world, player, info, producer, cell),
-				() => BaseBuilderQueueEvalCA.AdvancesFrontier(bi.Tiles(cell), frontierTiles, aim)))
-				return null;
-
-			return (cell, anchor, variant);
+				() => BaseBuilderQueueEvalCA.AdvancesFrontier(bi.Tiles(cell), frontierTiles, aim));
 		}
 
 		// The placed actor of a stored variant, as findPos resolves it (0 = the item itself).

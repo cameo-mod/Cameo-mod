@@ -8,6 +8,8 @@
  */
 #endregion
 
+using System;
+
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	/// <summary>
@@ -18,6 +20,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// returns early, or an admit shorter than the clear time never resets it; an admit that lasts the clear time (2 x ReplanTicks, derived, not a tuning knob), a new committed goal or a release ends it.</item>
 	/// <item>The stall clock is held only while now &lt; start + CrawlMaxPauseTicks(); after that it runs as on master, so the sticky expiry or the pause bound ends the goal.</item>
 	/// <item>N4: the hold applies only while the pause bound is on and CrawlMaxPauseTicks() &gt; 0 (0 = unbounded there); otherwise there is no hold and the stall clock runs as on master.</item>
+	/// <item>R4 (review R_CRAWL_FIX_E f0ac74cf, Leader ruling): the committed goal also has a TOTAL budget of held ticks, CrawlMaxPauseTicks(), over all its holds. A held plan FREEZES the stall clock
+	/// (its no-progress start moves by the held ticks, charged to the budget); it never resets it. An admit that ends a hold (2 x ReplanTicks included) gives no budget back and leaves the stall clock
+	/// alone; only frontier progress (<see cref="OnProgress"/>) or a new committed goal does. So a refuse/admit oscillation with no progress runs out of budget and the goal parks as on master.</item>
 	/// </list>
 	/// Pure and world-free, for the tests.
 	/// </summary>
@@ -27,23 +32,43 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public int Start { get; private set; } = -1;
 		public int Goal { get; private set; } = -1;
 
+		/// <summary>R4: the held ticks charged to <see cref="Goal"/> since its last progress (the budget is CrawlMaxPauseTicks()).</summary>
+		public int Used { get; private set; }
+
 		int admitSince = -1;
 
-		/// <summary>A parity refusal of this plan with <paramref name="committedGoal"/> committed (-1 = none: nothing is held).</summary>
+		// R4: the tick up to which the current hold has been charged (-1 = no hold).
+		int chargedTo = -1;
+
+		/// <summary>A parity refusal of this plan with <paramref name="committedGoal"/> committed (-1 = none: nothing is held). A new goal starts with the whole budget; the same goal keeps what it used.</summary>
 		public void OnRefusal(int committedGoal, int tick)
 		{
+			// R4: after an admit plan (not long enough to end the hold) the charge restarts here: the admitted ticks ran the stall clock and are never charged.
+			var afterAdmit = admitSince >= 0;
 			admitSince = -1;
 			if (committedGoal < 0)
 				return;
 
-			if (Goal != committedGoal || Start < 0)
+			if (Goal != committedGoal)
 			{
 				Goal = committedGoal;
+				Used = 0;
 				Start = tick;
+				chargedTo = tick;
+			}
+			else if (Start < 0 || afterAdmit)
+			{
+				if (Start < 0)
+					Start = tick;
+
+				chargedTo = tick;
 			}
 		}
 
-		/// <summary>A plan whose parity gate admitted: the hold ends once the admit has lasted <paramref name="clearTicks"/>.</summary>
+		/// <summary>
+		/// A plan whose parity gate admitted: the hold ends once the admit has lasted <paramref name="clearTicks"/>. R4: the end of a hold keeps the goal and the used budget (no refund without
+		/// progress), and the admitted ticks are never charged.
+		/// </summary>
 		public void OnAdmit(int tick, int clearTicks)
 		{
 			if (Start < 0)
@@ -53,31 +78,67 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				admitSince = tick;
 
 			if (tick - admitSince >= clearTicks)
-				Clear();
+			{
+				Start = -1;
+				admitSince = -1;
+				chargedTo = -1;
+			}
 		}
 
-		/// <summary>A same-plan re-commit of the released goal (X2 change 2) gets its hold back.</summary>
-		public void Restore(int start, int goal)
+		/// <summary>R4: the crawl made frontier progress: the goal's budget is whole again, and a running hold counts from here.</summary>
+		public void OnProgress(int tick)
+		{
+			Used = 0;
+			if (Start >= 0)
+			{
+				Start = tick;
+				chargedTo = tick;
+			}
+		}
+
+		/// <summary>
+		/// R4: one held plan. The ticks since the last charge, within the remaining budget, are charged to <see cref="Used"/>, and the stall clock's no-progress start moves by them (never past
+		/// <paramref name="tick"/>): the clock is frozen for the held time, not reset. Returns the new no-progress start.
+		/// </summary>
+		public int Freeze(int progressTick, int tick, int maxPauseTicks)
+		{
+			if (Start < 0 || chargedTo < 0)
+				return progressTick;
+
+			var held = Math.Clamp(tick - chargedTo, 0, Math.Max(0, maxPauseTicks - Used));
+			Used += held;
+			chargedTo = tick;
+			return Math.Min(tick, progressTick + held);
+		}
+
+		/// <summary>A same-plan re-commit of the released goal (X2 change 2) gets its hold and its used budget back.</summary>
+		public void Restore(int start, int goal, int used)
 		{
 			Start = start;
 			Goal = goal;
+			Used = used;
 			admitSince = -1;
+			chargedTo = start;
 		}
 
 		public void Clear()
 		{
 			Start = -1;
 			Goal = -1;
+			Used = 0;
 			admitSince = -1;
+			chargedTo = -1;
 		}
 
 		/// <summary>N4: the hold exists only with its row on, the pause bound on and a bounded pause.</summary>
 		public static bool Applies(bool holdOn, bool pauseBoundOn, int maxPauseTicks) => holdOn && pauseBoundOn && maxPauseTicks > 0;
 
-		/// <summary>The stall clock is held at this plan: the last refusal was parity, the hold is keyed on the goal still committed, and its bound has not passed.</summary>
+		/// <summary>
+		/// The stall clock is held at this plan: the last refusal was parity, the hold is keyed on the goal still committed, its bound has not passed, and (R4) the goal's total held budget is not spent.
+		/// </summary>
 		public bool HoldsClock(int committedGoal, int tick, int maxPauseTicks, bool lastRefusalWasParity, bool holdOn, bool pauseBoundOn) =>
 			Applies(holdOn, pauseBoundOn, maxPauseTicks) && lastRefusalWasParity && Start >= 0 && committedGoal >= 0 && Goal == committedGoal
-				&& tick - Start < maxPauseTicks;
+				&& tick - Start < maxPauseTicks && Used < maxPauseTicks;
 
 		/// <summary>
 		/// N2 credit of crawl.parity_floor_pct, one value per game: up = crawl links lost in the corridor within 1500 ticks after a parity pass (the floor let a weak crawl through), down = parity pauses that

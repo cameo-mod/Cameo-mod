@@ -156,6 +156,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(refuses, Does.Contain("if (!CrawlKeepCashOn(law) ||"));
 			var placement = Section(Probe(), "CrawlProbePlacement(string actorType", "// The placed actor of a stored variant");
 			Assert.That(placement, Does.Contain("afterProbe = null;\n\t\t\tif (!CrawlKeepCashOn(law))\n\t\t\t\treturn null;"), "row off: no reuse and no after_probe field");
+
+			// review f0ac74cf (note): the closures live in helpers called only past the row and record checks, so an idle sweep or a placement with the row off allocates none
+			Assert.That(Section(Probe(), "CrawlProbeNoAlternative(ProductionQueue queue", "bool CrawlProbeNoAlternativeAdmits("), Does.Not.Contain("() =>"));
+			Assert.That(Section(Probe(), "CrawlProbePlacement(string actorType", "bool CrawlProbeStillPlaceable("), Does.Not.Contain("() =>"));
 		}
 
 		// (e) pending (a yield): never a refusal, the link starts.
@@ -188,7 +192,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var placement = Section(Probe(), "CrawlProbePlacement(string actorType", "// The placed actor of a stored variant");
 			Assert.That(placement, Does.Contain("() => world.CanPlaceBuilding(cell, info, bi, null),"));
 			Assert.That(placement, Does.Contain("() => bi.IsCloseEnoughToBase(world, player, info, producer, cell),"));
-			Assert.That(placement, Does.Contain("() => BaseBuilderQueueEvalCA.AdvancesFrontier(bi.Tiles(cell), frontierTiles, aim)))"));
+			Assert.That(placement, Does.Contain("() => BaseBuilderQueueEvalCA.AdvancesFrontier(bi.Tiles(cell), frontierTiles, aim));"));
 			Assert.That(placement.IndexOf("crawlProbe.Used = true;", StringComparison.Ordinal), Is.LessThan(placement.IndexOf("CrawlProbeCA.StillPlaceable(", StringComparison.Ordinal)), "one try per found cell");
 		}
 
@@ -298,6 +302,9 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var switches = Fixture("increment_switches.yaml");
 			Assert.That(switches, Does.Contain("\n  crawl_link_probe: restraint"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_probe: [crawl_advance_search]"), "review R3: the dependency is in the table");
+			Assert.That(switches, Does.Contain("\n  crawl_advance_search: capability"), "a needs entry must name a group");
+			Assert.That(switches, Does.Contain("\n  crawl_advance_search:              # CR-013"));
 			Assert.That(switches, Does.Contain("\n  crawl_link_probe:                  # CRAWL-FIX-E X6"));
 			Assert.That(switches, Does.Contain("      CrawlExhaustedKeepCash: true"));
 		}
