@@ -647,7 +647,17 @@ namespace OpenRA.Mods.Common.Traits
 			generalService = Live(mountedGeneralService);
 			commandBidService = Live(mountedCommandBidService);
 			amphibiousExpansionService = Live(mountedAmphibiousExpansionService);
-			transportTopology = ResolveTransportTopology();
+
+			// The plan-failure caches are keyed on the topology's Generation, and two topologies both count from small numbers: a change of the resolved
+			// topology (the Frans map went live or away) drops them, so a failure proven on one map is never applied to the other.
+			var resolved = ResolveTransportTopology();
+			if (!ReferenceEquals(resolved, transportTopology))
+			{
+				sharedLandingCraftFailureUntil.Clear();
+				sharedGroundTransportFailures.Clear();
+			}
+
+			transportTopology = resolved;
 		}
 
 		IBotTransportTopology ResolveTransportTopology()

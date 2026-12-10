@@ -27,6 +27,8 @@ namespace OpenRA.Mods.Fransbot.Traits
 		readonly Dictionary<int, BotShoreAccess[]> byLandmass = [];
 		BotShoreAccess[] all;
 		int cachedVersion = int.MinValue;
+		IReadOnlyList<FransGroundShoreAccess> cachedSource;
+		int generation;
 
 		public FransTransportTopologyAdapter(World world, IFransStrategicMapService map)
 		{
@@ -38,7 +40,18 @@ namespace OpenRA.Mods.Fransbot.Traits
 		public IFransStrategicMapService Source => map;
 
 		public bool Ready => true;
-		public int Generation => map.TerrainKnowledgeVersion;
+
+		/// <summary>The adapter's own counter: it grows whenever the Frans version OR the handoff array changed, so it never repeats for different lists.
+		/// It changes at least as often as TerrainKnowledgeVersion did, so a reader's cache is cleared at every point it was cleared before, and also after a full reset.</summary>
+		public int Generation
+		{
+			get
+			{
+				DropStaleCache();
+				return generation;
+			}
+		}
+
 
 		public bool TryGetGroundLandmassId(CPos cell, out int landmassId) => map.TryGetGroundLandmassId(cell, out landmassId);
 		public bool TryGetNavalRegionId(CPos cell, out int navalRegionId) => map.TryGetNavalRegionId(cell, out navalRegionId);
@@ -53,13 +66,18 @@ namespace OpenRA.Mods.Fransbot.Traits
 			return result;
 		}
 
+		// The Frans version is not monotonic: a full terrain reset sets it to 0 and the next rebuild makes it 1 again, so the version alone can repeat with
+		// different lists (Sonnet review e8bf21ca S1). Every rebuild assigns a new handoff array, so the array reference is the second key.
 		void DropStaleCache()
 		{
 			var version = map.TerrainKnowledgeVersion;
-			if (version == cachedVersion)
+			var source = map.AmphibiousHandoffs;
+			if (version == cachedVersion && ReferenceEquals(source, cachedSource))
 				return;
 
 			cachedVersion = version;
+			cachedSource = source;
+			generation++;
 			all = null;
 			byLandmass.Clear();
 		}

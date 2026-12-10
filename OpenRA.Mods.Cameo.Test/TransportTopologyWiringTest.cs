@@ -128,7 +128,57 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(adapter, Does.Contain("public bool IsShorePair(CPos groundCell, CPos navalCell) => map.IsAmphibiousHandoff(groundCell, navalCell);"));
 			Assert.That(adapter, Does.Contain("return all ??= Convert(map.AmphibiousHandoffs);"));
 			Assert.That(adapter, Does.Contain("byLandmass[groundLandmassId] = access = Convert(map.GetGroundShoreAccess(groundLandmassId));"));
-			Assert.That(adapter, Does.Contain("public int Generation => map.TerrainKnowledgeVersion;"));
+		}
+
+		// Sonnet review e8bf21ca S1: the Frans version repeats after a full terrain reset (0, then 1 again), so the adapter's cache and its Generation are keyed on the
+		// version AND the handoff array reference (every rebuild assigns a new array). Generation is the adapter's own counter and never repeats for different lists.
+		[Test]
+		public void TheFransAdapterCacheSurvivesAVersionThatRepeats()
+		{
+			var adapter = Code(Source("mods/Fransbot/Traits/FransTransportTopologyAdapter.cs"));
+			var drop = Section(adapter, "void DropStaleCache()", "\n\t\t}\n");
+			Assert.That(drop, Does.Contain("if (version == cachedVersion && ReferenceEquals(source, cachedSource))"));
+			Assert.That(drop, Does.Contain("var source = map.AmphibiousHandoffs;"));
+			Assert.That(drop, Does.Contain("generation++;"));
+			Assert.That(drop, Does.Contain("byLandmass.Clear();"));
+			Assert.That(adapter, Does.Not.Contain("public int Generation => map.TerrainKnowledgeVersion;"), "the raw Frans version is not a safe cache key");
+			var generation = Section(adapter, "public int Generation", "\n\t\t}\n");
+			Assert.That(generation, Does.Contain("DropStaleCache();"), "the counter is brought up to date at every read");
+
+			var frans = Code(Source("mods/Fransbot/Traits/FransStrategicMapBotModule.cs"));
+			Assert.That(frans, Does.Contain("TerrainKnowledgeVersion = 0;"), "the reset this guards against; if it goes, the second key may go too");
+		}
+
+		// Sonnet review e8bf21ca N1: the Frans adapter and the shared topology both count from small numbers, so a change of the resolved topology clears the
+		// commander's plan-failure caches (they are keyed on Generation).
+		[Test]
+		public void AChangeOfTheResolvedTopologyClearsTheFailureCaches()
+		{
+			var refresh = Section(Frans(), "void RefreshLiveServices()", "\n\t\t}\n");
+			Assert.That(refresh, Does.Contain("if (!ReferenceEquals(resolved, transportTopology))"));
+			Assert.That(refresh, Does.Contain("sharedLandingCraftFailureUntil.Clear();"));
+			Assert.That(refresh, Does.Contain("sharedGroundTransportFailures.Clear();"));
+		}
+
+		// Sonnet review e8bf21ca N2: the shared topology must follow the Frans map's rules (four cardinal neighbours, height step above 1 refused, a terrain type the
+		// probe locomotor has a speed for). A change of one side without the other breaks the "same partition" claim.
+		[Test]
+		public void TheCoreFollowsTheFransTopologyRules()
+		{
+			var frans = Code(Source("mods/Fransbot/Traits/FransStrategicMapBotModule.cs"));
+			Assert.That(frans, Does.Contain("new CVec(1, 0), new CVec(-1, 0), new CVec(0, 1), new CVec(0, -1)"));
+			Assert.That(frans, Does.Contain("Math.Abs(world.Map.Height[current] - world.Map.Height[next]) > 1"));
+			Assert.That(frans, Does.Contain("groundLocomotorInfo.TerrainSpeeds.ContainsKey(terrainType)"));
+			Assert.That(frans, Does.Contain("navalLocomotorInfo.TerrainSpeeds.ContainsKey(terrainType)"));
+
+			var core = Code(Source("mods/CA/Traits/BotModules/BotModuleLogic/TransportTopologyCore.cs"));
+			Assert.That(core, Does.Contain("static readonly CVec[] Cardinal = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };"));
+			Assert.That(core, Does.Contain("if (heightOf != null && Math.Abs(heightOf(current) - heightOf(next)) > 1)"));
+
+			var trait = Code(Source("mods/Cameo/Traits/World/BotTransportTopology.cs"));
+			Assert.That(trait, Does.Contain("if (ground.TerrainSpeeds.ContainsKey(terrainType))"));
+			Assert.That(trait, Does.Contain("if (naval.TerrainSpeeds.ContainsKey(terrainType))"));
+			Assert.That(trait, Does.Contain("map.Grid.MaximumTerrainHeight > 0 ? c => map.Height[c] : null"));
 		}
 
 		[Test]
