@@ -50,6 +50,22 @@ namespace OpenRA.Mods.CA.Traits
 		public static void Freeze(ref BotCooldown cooldown, int elapsed) => cooldown.Freeze(elapsed);
 	}
 
+	// What the idle-harvester branch does once the next field is known. The two "no order" cases differ: no field starts the
+	// no-resources cool-off, a refused Harvest lease starts nothing (the unit is another module's for now and is asked again on
+	// the next scan). The lease is asked only when there is a field, so "no field" never claims a unit.
+	internal static class HarvesterIdleOrder
+	{
+		public enum Step { NoResource, Refused, Order }
+
+		public static Step StepFor(bool hasField, Func<bool> mayIssue)
+		{
+			if (!hasField)
+				return Step.NoResource;
+
+			return mayIssue() ? Step.Order : Step.Refused;
+		}
+	}
+
 	[TraitLocation(SystemActors.Player)]
 	[Desc("Put this on the Player actor. Manages bot harvesters to ensure they always continue harvesting as long as there are resources on the map.")]
 	public class HarvesterBotModuleCAInfo : ConditionalTraitInfo, NotBefore<IResourceLayerInfo>, NotBefore<ResourceMapBotModuleInfo>
@@ -705,7 +721,10 @@ namespace OpenRA.Mods.CA.Traits
 							if (mobile.PathFinder.PathMightExistForLocomotorBlockedByImmovable(mobile.Locomotor, harv.Location, tcell))
 							{
 								if (HarvestOrderMayIssue(harv))
-								bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, tcell), false));
+								{
+									bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, tcell), false));
+								}
+
 								needHarvs--;
 								harvestersCanAssign--;
 								usedHarvs.Add(harv);
@@ -721,7 +740,10 @@ namespace OpenRA.Mods.CA.Traits
 						else
 						{
 							if (HarvestOrderMayIssue(harv))
-						bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)))), false));
+							{
+								bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)))), false));
+							}
+
 							needHarvs--;
 							harvestersCanAssign--;
 							usedHarvs.Add(harv);
@@ -966,11 +988,15 @@ namespace OpenRA.Mods.CA.Traits
 			// Tell the idle harvester to quit slacking:
 			var newSafeResourcePatch = FindNextResource(h.Actor, h);
 			AIUtils.BotDebug($"AI: Harvester {h.Actor} is idle. Ordering to {newSafeResourcePatch} in search for new resources.");
-			if (newSafeResourcePatch.Type != TargetType.Invalid)
-				if (HarvestOrderMayIssue(h.Actor))
+			switch (HarvesterIdleOrder.StepFor(newSafeResourcePatch.Type != TargetType.Invalid, () => HarvestOrderMayIssue(h.Actor)))
+			{
+				case HarvesterIdleOrder.Step.Order:
 					bot.QueueOrder(new Order("Harvest", h.Actor, newSafeResourcePatch, false));
-			else
-				h.NoResourcesCooldown = Info.ScanIntervalMultiplerWhenNoResources;
+					break;
+				case HarvesterIdleOrder.Step.NoResource:
+					h.NoResourcesCooldown = Info.ScanIntervalMultiplerWhenNoResources;
+					break;
+			}
 
 			return true;
 		}
