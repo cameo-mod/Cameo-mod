@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.Fransbot.Traits
 {

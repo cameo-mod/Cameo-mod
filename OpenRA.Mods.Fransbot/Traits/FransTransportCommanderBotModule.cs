@@ -18,6 +18,7 @@ using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Pathfinder;
+using OpenRA.Mods.Fransbot.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
