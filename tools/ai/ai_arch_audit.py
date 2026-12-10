@@ -80,6 +80,7 @@ LAYER_OF = {
     "FransMineClusterBotModule": "PERCEPTION",
     "FransRiskModelBotModule": "PERCEPTION",
     "RadarContactsBotModule": "PERCEPTION",
+    "BotOwnAssetIndex": "PERCEPTION",  # SHARED-INDEX-01: the own-asset index (senses own actors from world events)
     # SITUATION — BotSituation feeds, personality, utility axes, leads, counter-demand
     "BotCounterDemandController": "SITUATION",
     "BotPersonalityController": "SITUATION",

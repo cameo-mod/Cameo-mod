@@ -33,7 +33,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var trait = Source("mods/Cameo/Traits/BotModules/BotOwnAssetIndex.cs");
 			Assert.That(trait, Does.Contain("public readonly bool OwnAssetIndex01 = false;"));
-			Assert.That(trait, Does.Contain("if (!Info.OwnAssetIndex01 || !player.IsBot)\n\t\t\t\treturn;"), "nothing is hooked with the switch off or for a human player");
+			Assert.That(trait, Does.Contain("if (!Info.OwnAssetIndex01 || !player.IsBot || IsTraitDisabled)\n\t\t\t\treturn;"), "nothing is hooked with the switch off, for a human player or for a bot without the condition");
 			Assert.That(trait, Does.Contain("public bool Armed => seeded && !IsTraitDisabled;"));
 
 			var ai = Source("packaging/ai.yaml");

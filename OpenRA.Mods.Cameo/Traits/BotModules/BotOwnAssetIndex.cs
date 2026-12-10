@@ -69,7 +69,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Seeded at load, once, and only for a bot player with the switch on: every other player (and every other game mode) pays nothing.
 		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr)
 		{
-			if (!Info.OwnAssetIndex01 || !player.IsBot)
+			// A bot whose condition leaves the trait disabled at load (the classic bot) has no reader either, so it is not hooked.
+			if (!Info.OwnAssetIndex01 || !player.IsBot || IsTraitDisabled)
 				return;
 
 			hooked = true;
@@ -148,7 +149,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return classes;
 		}
 
-		/// <summary>The same tests the fog memory uses for a seen enemy (BotFogMemory.Classify, IsMcvType), so both sides of the model call the same thing a refinery.</summary>
+		/// <summary>
+		/// For the classes both share (Building, ConstructionYard, Refinery, Production, Harvester, Mcv, Combat) these are the tests the fog memory uses for a seen enemy
+		/// (BotFogMemory.Classify, IsMcvType). Defence here is the static part only (an armed building); the fog memory also counts target types, which are not static.
+		/// </summary>
 		public static OwnAssetClass Classify(ActorInfo info, Ruleset rules)
 		{
 			var classes = OwnAssetClass.None;
