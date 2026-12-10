@@ -8,21 +8,39 @@
  */
 #endregion
 
-using System;
 using System.Collections.Generic;
-using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
 {
 	// OBSERVATION-GAP P0 (DELTA_01 C5; DELTA_03 0cb456df N2): ObservedActor.FirstSeenTick, carried over across the Observe rebuilds.
-	// Observe needs a world, so the carry-over rule is tested on the pure helper and its two call sites (live and frozen path) are pinned in the source.
+	// Observe needs a world, so a record's life runs on its two pure steps: the live path's carry (CarriedFirstSeenTick, then the assignment) and the forget
+	// step (ForgetUnseen). The frozen path only adds ids not in the table, so its record is always a first sight (R_OBS_GAP_01 47cb4f3a N1).
 	[TestFixture]
 	public sealed class ObservationGapFirstSeenTest
 	{
-		static string Source(string relative) =>
-			File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules", relative)).Replace("\r\n", "\n");
+		const int Timeout = 1000;
+		static readonly CPos Here = new(5, 5);
+
+		// The live path of Observe for one visible actor: carry, then replace the record.
+		static void Sight(Dictionary<uint, ObservedActor> table, HashSet<uint> visible, uint id, int tick, bool building = false)
+		{
+			visible.Add(id);
+			var record = new ObservedActor { ActorID = id, Location = Here, LastSeenTick = tick, Building = building };
+			record.FirstSeenTick = BotFogMemory.CarriedFirstSeenTick(table, id, tick);
+			table[id] = record;
+		}
+
+		// One Observe pass: the sightings, then the forget step over everything not in view.
+		static void Pass(Dictionary<uint, ObservedActor> table, int tick, bool cellInView, params uint[] seen)
+		{
+			var visible = new HashSet<uint>();
+			foreach (var id in seen)
+				Sight(table, visible, id, tick);
+
+			BotFogMemory.ForgetUnseen(table, visible, _ => cellInView, tick, Timeout);
+		}
 
 		[Test]
 		public void ANewIdIsFirstSeenNow()
@@ -60,12 +78,46 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void BothObservePathsCarryTheFirstSeenTickBeforeTheAssignment()
+		public void FirstSeenTickAfterForgetAndReAdd()
 		{
-			var fog = Source("BotFogMemory.cs");
-			Assert.That(fog, Does.Contain("public int FirstSeenTick;"));
-			Assert.That(fog, Does.Contain("record.FirstSeenTick = CarriedFirstSeenTick(table, actor.ActorID, tick);\n\t\t\t\ttable[actor.ActorID] = record;"), "live path");
-			Assert.That(fog, Does.Contain("record.FirstSeenTick = CarriedFirstSeenTick(table, fa.ID, tick);\n\t\t\t\t\ttable[fa.ID] = record;"), "frozen path");
+			// R_OBS_GAP_01 47cb4f3a C4: seen, kept through passes out of view, forgotten on the timeout, seen again = a new first sight.
+			var table = new Dictionary<uint, ObservedActor>();
+			Pass(table, 100, false, 7);
+			Pass(table, 400, false, 7);
+			Assert.That(table[7].FirstSeenTick, Is.EqualTo(100));
+			Assert.That(table[7].LastSeenTick, Is.EqualTo(400));
+
+			Pass(table, 400 + Timeout, false);
+			Assert.That(table.ContainsKey(7), Is.True, "out of view, inside the timeout: remembered");
+			Assert.That(table[7].FirstSeenTick, Is.EqualTo(100));
+
+			Pass(table, 401 + Timeout, false);
+			Assert.That(table.ContainsKey(7), Is.False, "forgotten past the timeout");
+
+			Pass(table, 2000, false, 7);
+			Assert.That(table[7].FirstSeenTick, Is.EqualTo(2000), "re-added: the old first sight is not carried");
+
+			Pass(table, 2100, false, 7);
+			Assert.That(table[7].FirstSeenTick, Is.EqualTo(2000));
+		}
+
+		[Test]
+		public void ABuildingIsForgottenOnlyWhenItsCellIsInViewAndStartsFreshAfter()
+		{
+			var table = new Dictionary<uint, ObservedActor>();
+			Sight(table, new HashSet<uint>(), 9, 100, building: true);
+
+			BotFogMemory.ForgetUnseen(table, new HashSet<uint>(), _ => false, 100 + 10 * Timeout, Timeout);
+			Assert.That(table[9].FirstSeenTick, Is.EqualTo(100), "a building outlives the timeout while its cell is fogged");
+
+			BotFogMemory.ForgetUnseen(table, new HashSet<uint> { 9 }, _ => true, 200, Timeout);
+			Assert.That(table.ContainsKey(9), Is.True, "in view this pass: kept");
+
+			BotFogMemory.ForgetUnseen(table, new HashSet<uint>(), _ => true, 300, Timeout);
+			Assert.That(table.ContainsKey(9), Is.False, "its cell is in view and it is not there: forgotten");
+
+			Sight(table, new HashSet<uint>(), 9, 5000, building: true);
+			Assert.That(table[9].FirstSeenTick, Is.EqualTo(5000));
 		}
 	}
 }

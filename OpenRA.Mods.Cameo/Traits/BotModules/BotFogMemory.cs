@@ -394,12 +394,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					record.Cloaked = fa.Info.HasTraitInfo<CloakInfo>();
 					if (recordStyle && !fa.Hidden && !fa.Shrouded && styleObserver.ApparentInfo(fa, enemy) is ActorInfo apparent)
 						record.StyleAppearance = StyleAppearance(apparent, fa.ID, record.Location, tick);
-					record.FirstSeenTick = CarriedFirstSeenTick(table, fa.ID, tick);
+					// R_OBS_GAP_01 N1: the loop skips ids already in the table, so a frozen record is always a first sight.
+					record.FirstSeenTick = tick;
 					table[fa.ID] = record;
 				}
 			}
 
-			var shroud = viewer.Shroud;
+			ForgetUnseen(table, visibleIds, viewer.Shroud.IsVisible, tick, info.ObservationTimeoutTicks);
+			return visibleHarvesters;
+		}
+
+		/// <summary>The forget step of Observe, pure over the table (R_OBS_GAP_01 C4): a record not in view this pass is dropped when its cell is in the
+		/// viewer's sight (it is not there any more) or, for a non-building, when it was last seen more than <paramref name="timeoutTicks"/> ago. A forgotten
+		/// id seen again is a new record (CarriedFirstSeenTick starts it at that tick).</summary>
+		internal static void ForgetUnseen(Dictionary<uint, ObservedActor> table, HashSet<uint> visibleIds, Func<CPos, bool> cellVisible, int tick, int timeoutTicks)
+		{
 			List<uint> forgotten = null;
 			foreach (var pair in table)
 			{
@@ -407,8 +416,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 
 				var record = pair.Value;
-				if (shroud.IsVisible(record.Location) ||
-					(!record.Building && tick - record.LastSeenTick > info.ObservationTimeoutTicks))
+				if (cellVisible(record.Location) ||
+					(!record.Building && tick - record.LastSeenTick > timeoutTicks))
 				{
 					forgotten ??= new List<uint>();
 					forgotten.Add(pair.Key);
@@ -418,8 +427,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (forgotten != null)
 				foreach (var id in forgotten)
 					table.Remove(id);
-
-			return visibleHarvesters;
 		}
 
 		/// <summary>FOG-FROZEN-01 (pure): true when a frozen actor must not be remembered. Hidden (a visibility modifier hides the
