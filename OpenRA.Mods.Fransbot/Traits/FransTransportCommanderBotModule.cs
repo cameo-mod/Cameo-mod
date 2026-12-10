@@ -91,6 +91,11 @@ namespace OpenRA.Mods.Common.Traits
 		"then hands the same passenger actor back to FransSpecOps Commander after unloading.")]
 	public class FransTransportCommanderBotModuleInfo : ConditionalTraitInfo, Requires<PlayerResourcesInfo>
 	{
+		[Desc("BOT-WORLD-MODEL-01 step 3 (S3a, row transport_topology): a bot without a live Frans strategic map reads the shared world transport topology",
+			"(IBotTransportTopology on the world actor) for ground and landing-craft planning. False or no such world trait = air transports only, as before.",
+			"A bot with a live Frans strategic map always reads that map, whatever this value.")]
+		public readonly bool UseSharedTransportTopology = false;
+
 		[ActorReference]
 		[Desc("Passenger actor types this module may transport for SpecOps capture/C4 missions.")]
 		public readonly FrozenSet<string> PassengerTypes = FrozenSet<string>.Empty;
@@ -622,6 +627,13 @@ namespace OpenRA.Mods.Common.Traits
 		IFransCombatIntelService combatIntelService;
 		IFransStrategicMapService strategicMapService;
 		IFransGeneralService generalService;
+
+		// BOT-WORLD-MODEL-01 step 3 (S3a): the ONLY map view the planners read. Set again by RefreshLiveServices, in this order: the live Frans strategic map through
+		// its adapter (fransbot: the same answers in the same order as the direct reads before S3a); else the shared world topology when UseSharedTransportTopology
+		// is on and it is ready (tier bots: ground and landing-craft planning without the Frans map); else null (air transports only, as before).
+		IBotTransportTopology transportTopology;
+		IBotTransportTopology sharedTransportTopology;
+		FransTransportTopologyAdapter fransTopologyAdapter;
 		IFransCommandBidService commandBidService;
 		IFransAmphibiousExpansionService amphibiousExpansionService;
 
@@ -635,6 +647,20 @@ namespace OpenRA.Mods.Common.Traits
 			generalService = Live(mountedGeneralService);
 			commandBidService = Live(mountedCommandBidService);
 			amphibiousExpansionService = Live(mountedAmphibiousExpansionService);
+			transportTopology = ResolveTransportTopology();
+		}
+
+		IBotTransportTopology ResolveTransportTopology()
+		{
+			if (strategicMapService != null)
+			{
+				if (fransTopologyAdapter == null || fransTopologyAdapter.Source != strategicMapService)
+					fransTopologyAdapter = new FransTransportTopologyAdapter(world, strategicMapService);
+
+				return fransTopologyAdapter;
+			}
+
+			return Info.UseSharedTransportTopology && sharedTransportTopology != null && sharedTransportTopology.Ready ? sharedTransportTopology : null;
 		}
 		int missionTicks;
 
@@ -665,6 +691,7 @@ namespace OpenRA.Mods.Common.Traits
 			mountedGeneralService = self.TraitsImplementing<IFransGeneralService>().FirstOrDefault();
 			mountedCommandBidService = self.TraitsImplementing<IFransCommandBidService>().FirstOrDefault();
 			mountedAmphibiousExpansionService = self.TraitsImplementing<IFransAmphibiousExpansionService>().FirstOrDefault();
+			sharedTransportTopology = self.World.WorldActor.TraitsImplementing<IBotTransportTopology>().FirstOrDefault();
 		}
 
 		void IBotEnabled.BotEnabled(IBot bot)
@@ -1435,7 +1462,7 @@ namespace OpenRA.Mods.Common.Traits
 					: mobile.IsTraitPaused ? "Paused" : "Operational";
 			var regionState = mobile == null || mobile.IsTraitDisabled || mobile.IsTraitPaused
 				? "NotEvaluated"
-				: strategicMapService != null && strategicMapService.TryGetNavalRegionId(mobile.ToCell, out var region)
+				: transportTopology != null && transportTopology.TryGetNavalRegionId(mobile.ToCell, out var region)
 					? region.ToString()
 					: "Unknown";
 
@@ -2417,9 +2444,9 @@ namespace OpenRA.Mods.Common.Traits
 
 		void RefreshMovingTargetGroundDropAtBoarding(TransportMission mission)
 		{
-			// strategicMapService is null on the genericbot provider arm: without landmass
+			// transportTopology is null on the genericbot provider arm: without landmass
 			// topology no ground drop refresh is possible (ground planning already declined).
-			if (strategicMapService == null ||
+			if (transportTopology == null ||
 				mission?.Target == null || mission.Target.Disposed || !mission.Target.IsInWorld || mission.Target.IsDead ||
 				mission.Target.Info.HasTraitInfo<BuildingInfo>() || mission.Transport == null ||
 				!Info.GroundTransportTypes.Contains(mission.Transport.Info.Name))
@@ -2432,13 +2459,13 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			var targetCell = mission.Target.Location;
-			var targetLandmassKnown = strategicMapService.TryGetGroundLandmassId(targetCell, out var targetLandmassId);
+			var targetLandmassKnown = transportTopology.TryGetGroundLandmassId(targetCell, out var targetLandmassId);
 			foreach (var drop in world.Map.FindTilesInAnnulus(targetCell, Info.MinimumDropRadius, Info.MaximumDropRadius)
 				.Where(c => world.Map.Contains(c) && transportMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 					transportMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(transport, c, FransRiskRole.SupportVehicle, FransRiskTolerance.Cautious).IsCritical)
 				.Where(c => !targetLandmassKnown ||
-					(strategicMapService.TryGetGroundLandmassId(c, out var id) && id == targetLandmassId))
+					(transportTopology.TryGetGroundLandmassId(c, out var id) && id == targetLandmassId))
 				.OrderBy(c => (c - targetCell).LengthSquared).ThenBy(c => c.Y).ThenBy(c => c.X)
 				.Take(Info.GroundTransportMaximumDropCandidates))
 			{
@@ -2803,8 +2830,8 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 			var landingCraft = Info.LandingCraftTypes.Contains(transport.Info.Name);
 			var transportRegion = 0;
-			var hasTransportRegion = landingCraft && strategicMapService != null &&
-				strategicMapService.TryGetNavalRegionId(transportMobile.ToCell, out transportRegion);
+			var hasTransportRegion = landingCraft && transportTopology != null &&
+				transportTopology.TryGetNavalRegionId(transportMobile.ToCell, out transportRegion);
 			var candidateLimit = landingCraft ? Info.LandingCraftMaximumPickupCandidates : int.MaxValue;
 			var pickupSearchRadius = landingCraft ? Info.LandingCraftPickupSearchRadius : Math.Max(2, Info.GroundPickupSearchRadius);
 			var pickupCells = landingCraft
@@ -2814,7 +2841,7 @@ namespace OpenRA.Mods.Common.Traits
 				.Where(world.Map.Contains)
 				.Where(c => transportMobile.CanEnterCell(c, check: BlockedByActor.Immovable) && transportMobile.CanStayInCell(c))
 				.Where(c => !landingCraft || !hasTransportRegion ||
-					(strategicMapService.TryGetNavalRegionId(c, out var region) && region == transportRegion))
+					(transportTopology.TryGetNavalRegionId(c, out var region) && region == transportRegion))
 				.Where(c => !riskModelService.EvaluateCell(transport, c, TransportRiskRole(transport), FransRiskTolerance.Cautious).IsCritical)
 				.OrderBy(c => (c - passenger.Location).LengthSquared)
 				.ThenBy(c => c.X).ThenBy(c => c.Y)
@@ -2826,7 +2853,7 @@ namespace OpenRA.Mods.Common.Traits
 					continue;
 
 				foreach (var adjacent in AdjacentCells(cell).Where(c => world.Map.Contains(c) &&
-					(!landingCraft || strategicMapService?.IsAmphibiousHandoff(c, cell) == true) &&
+					(!landingCraft || transportTopology?.IsShorePair(c, cell) == true) &&
 					passengerMobile.CanEnterCell(c, check: BlockedByActor.Immovable) && passengerMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(passenger, c, FransRiskRole.Capturer, FransRiskTolerance.Cautious).IsCritical &&
 					(!landingCraft || HasPassengerPath(passenger, passengerMobile, passengerMobile.ToCell, c))))
@@ -3431,19 +3458,20 @@ namespace OpenRA.Mods.Common.Traits
 			if (passenger == null || target == null)
 				return true;
 
-			// without the Frans strategic map no LST corridor can ever be proven — treat that as
+			// without a transport topology no LST corridor can ever be proven — treat that as
 			// no safe corridor instead of producing craft that can never be planned.
-			if (strategicMapService == null || generalService == null)
+			// S3a: the loss memory (generalService) is optional, like at every other read: no loss memory = corridors allowed.
+			if (transportTopology == null)
 				return false;
 
-			if (!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass))
+			if (!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass))
 				return true;
 
-			var source = strategicMapService.GetGroundShoreAccess(sourceLandmass)
+			var source = transportTopology.ShoreAccessOf(sourceLandmass)
 				.OrderBy(s => (s.GroundCell - passenger.Location).LengthSquared)
 				.ThenBy(s => s.NavalCell.X).ThenBy(s => s.NavalCell.Y).Take(8).ToArray();
-			var destination = strategicMapService.GetGroundShoreAccess(targetLandmass)
+			var destination = transportTopology.ShoreAccessOf(targetLandmass)
 				.OrderBy(s => (s.GroundCell - target.Location).LengthSquared)
 				.ThenBy(s => s.NavalCell.X).ThenBy(s => s.NavalCell.Y).Take(8).ToArray();
 			var foundCommonNavalRegion = false;
@@ -3453,7 +3481,7 @@ namespace OpenRA.Mods.Common.Traits
 					if (pickup.NavalRegionId != drop.NavalRegionId)
 						continue;
 					foundCommonNavalRegion = true;
-					if (generalService.IsTransportLossCorridorAllowed(pickup.NavalCell, drop.NavalCell))
+					if (generalService?.IsTransportLossCorridorAllowed(pickup.NavalCell, drop.NavalCell) ?? true)
 						return true;
 				}
 
@@ -3470,14 +3498,14 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 
 			// no strategic map = no LST route proofs at all, so producing one is never useful here.
-			if (strategicMapService == null)
+			if (transportTopology == null)
 				return true;
 
-			if (!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass))
+			if (!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass))
 				return false;
 
-			var terrainVersion = strategicMapService.TerrainKnowledgeVersion;
+			var terrainVersion = transportTopology.Generation;
 			if (sharedLandingCraftTopologyVersion != terrainVersion)
 			{
 				sharedLandingCraftTopologyVersion = terrainVersion;
@@ -3485,9 +3513,9 @@ namespace OpenRA.Mods.Common.Traits
 				sharedLandingCraftFailureUntil.Clear();
 			}
 
-			var sourceRegions = strategicMapService.GetGroundShoreAccess(sourceLandmass)
+			var sourceRegions = transportTopology.ShoreAccessOf(sourceLandmass)
 				.Select(s => s.NavalRegionId).Distinct().ToHashSet();
-			var commonRegions = strategicMapService.GetGroundShoreAccess(targetLandmass)
+			var commonRegions = transportTopology.ShoreAccessOf(targetLandmass)
 				.Select(s => s.NavalRegionId).Distinct().Where(sourceRegions.Contains).OrderBy(x => x).ToArray();
 			if (commonRegions.Length == 0)
 			{
@@ -3649,7 +3677,7 @@ namespace OpenRA.Mods.Common.Traits
 				TryGetGroundTransportTopologyKey(mission.Passenger, mission.Target, transport, out sharedGroundKey, out var groundTopologyImpossible))
 			{
 				hasSharedGroundKey = true;
-				var terrainVersion = strategicMapService.TerrainKnowledgeVersion;
+				var terrainVersion = transportTopology.Generation;
 				if (sharedGroundTransportTopologyVersion != terrainVersion)
 				{
 					sharedGroundTransportTopologyVersion = terrainVersion;
@@ -3685,7 +3713,7 @@ namespace OpenRA.Mods.Common.Traits
 				TryGetLandingCraftTopologyKey(mission.Passenger, mission.Target, transport, out sharedKey, out var topologyImpossible))
 			{
 				hasSharedKey = true;
-				var terrainVersion = strategicMapService.TerrainKnowledgeVersion;
+				var terrainVersion = transportTopology.Generation;
 				if (sharedLandingCraftTopologyVersion != terrainVersion)
 				{
 					sharedLandingCraftTopologyVersion = terrainVersion;
@@ -3796,14 +3824,14 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			key = default;
 			topologyImpossible = false;
-			if (passenger == null || target == null || transport == null || strategicMapService == null ||
-				!strategicMapService.TryGetGroundLandmassId(transport.Location, out var transportLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass))
+			if (passenger == null || target == null || transport == null || transportTopology == null ||
+				!transportTopology.TryGetGroundLandmassId(transport.Location, out var transportLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass))
 				return false;
 
 			key = new SharedGroundTransportFailureKey(transport.Info.Name, passenger.ActorID, target.ActorID,
-				transportLandmass, sourceLandmass, targetLandmass, strategicMapService.TerrainKnowledgeVersion);
+				transportLandmass, sourceLandmass, targetLandmass, transportTopology.Generation);
 			topologyImpossible = transportLandmass != sourceLandmass || sourceLandmass != targetLandmass;
 			return true;
 		}
@@ -3814,14 +3842,14 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 
 			// no strategic map = no landmass topology = no ground-transport proof can ever pass.
-			if (strategicMapService == null)
+			if (transportTopology == null)
 				return true;
 
-			if (!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass))
+			if (!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass))
 				return false;
 
-			var terrainVersion = strategicMapService.TerrainKnowledgeVersion;
+			var terrainVersion = transportTopology.Generation;
 			if (sharedGroundTransportTopologyVersion != terrainVersion)
 			{
 				sharedGroundTransportTopologyVersion = terrainVersion;
@@ -3853,16 +3881,16 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			key = default;
 			topologyImpossible = false;
-			if (passenger == null || target == null || transport == null || strategicMapService == null ||
-				!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass) ||
-				!strategicMapService.TryGetNavalRegionId(transport.Location, out var navalRegion))
+			if (passenger == null || target == null || transport == null || transportTopology == null ||
+				!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass) ||
+				!transportTopology.TryGetNavalRegionId(transport.Location, out var navalRegion))
 				return false;
 
 			key = new SharedLandingCraftFailureKey(transport.Info.Name, passenger.ActorID, target.ActorID,
-				sourceLandmass, targetLandmass, navalRegion, strategicMapService.TerrainKnowledgeVersion);
-			var sourceHasShore = strategicMapService.GetGroundShoreAccess(sourceLandmass).Any(s => s.NavalRegionId == navalRegion);
-			var targetHasShore = strategicMapService.GetGroundShoreAccess(targetLandmass).Any(s => s.NavalRegionId == navalRegion);
+				sourceLandmass, targetLandmass, navalRegion, transportTopology.Generation);
+			var sourceHasShore = transportTopology.ShoreAccessOf(sourceLandmass).Any(s => s.NavalRegionId == navalRegion);
+			var targetHasShore = transportTopology.ShoreAccessOf(targetLandmass).Any(s => s.NavalRegionId == navalRegion);
 			topologyImpossible = !sourceHasShore || !targetHasShore;
 			return true;
 		}
@@ -3972,7 +4000,7 @@ namespace OpenRA.Mods.Common.Traits
 			// ground-transport proofs are landmass-topology proofs: without the Frans strategic
 			// map (genericbot provider arm) no APC/Jeep route can be certified, so ground legs are
 			// simply never planned and the run falls back to air craft.
-			if (strategicMapService == null)
+			if (transportTopology == null)
 				return false;
 
 			var transportMobile = transport.TraitOrDefault<Mobile>();
@@ -3994,14 +4022,14 @@ namespace OpenRA.Mods.Common.Traits
 			if (approachCells.Length == 0)
 				return false;
 
-			var passengerLandmassKnown = strategicMapService.TryGetGroundLandmassId(passenger.Location, out var passengerLandmassId);
-			var transportLandmassKnown = strategicMapService.TryGetGroundLandmassId(transport.Location, out var transportLandmassId);
+			var passengerLandmassKnown = transportTopology.TryGetGroundLandmassId(passenger.Location, out var passengerLandmassId);
+			var transportLandmassKnown = transportTopology.TryGetGroundLandmassId(transport.Location, out var transportLandmassId);
 			if (passengerLandmassKnown && transportLandmassKnown && passengerLandmassId != transportLandmassId)
 				return false;
 
 			int? targetLandmassId = null;
 			foreach (var approach in approachCells)
-				if (strategicMapService.TryGetGroundLandmassId(approach, out var landmassId) &&
+				if (transportTopology.TryGetGroundLandmassId(approach, out var landmassId) &&
 					(!passengerLandmassKnown || landmassId == passengerLandmassId))
 				{
 					targetLandmassId = landmassId;
@@ -4017,7 +4045,7 @@ namespace OpenRA.Mods.Common.Traits
 					transportMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(transport, c, FransRiskRole.SupportVehicle, FransRiskTolerance.Cautious).IsCritical)
 				.Where(c => !passengerLandmassKnown ||
-					(strategicMapService.TryGetGroundLandmassId(c, out var id) && id == passengerLandmassId))
+					(transportTopology.TryGetGroundLandmassId(c, out var id) && id == passengerLandmassId))
 				.OrderBy(c => (c - transport.Location).LengthSquared)
 				.ThenBy(c => c.Y)
 				.ThenBy(c => c.X)
@@ -4033,7 +4061,7 @@ namespace OpenRA.Mods.Common.Traits
 					transportMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(transport, c, FransRiskRole.SupportVehicle, FransRiskTolerance.Cautious).IsCritical)
 				.Where(c => !targetLandmassId.HasValue ||
-					(strategicMapService.TryGetGroundLandmassId(c, out var id) && id == targetLandmassId.Value))
+					(transportTopology.TryGetGroundLandmassId(c, out var id) && id == targetLandmassId.Value))
 				.OrderBy(c => (c - target.Location).LengthSquared)
 				.ThenBy(c => c.Y)
 				.ThenBy(c => c.X)
@@ -4088,7 +4116,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (targetLandmassId.HasValue)
 				foreach (var exit in exits)
-					if (strategicMapService != null && strategicMapService.TryGetGroundLandmassId(exit, out var id) && id == targetLandmassId.Value)
+					if (transportTopology != null && transportTopology.TryGetGroundLandmassId(exit, out var id) && id == targetLandmassId.Value)
 						return exit;
 
 			// Partial terrain-knowledge fallback: at most two target proofs per bounded drop,
@@ -4108,13 +4136,13 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			plan = default;
 			var craftMobile = transport.TraitOrDefault<Mobile>();
-			if (craftMobile == null || craftMobile.IsTraitDisabled || craftMobile.IsTraitPaused || strategicMapService == null)
+			if (craftMobile == null || craftMobile.IsTraitDisabled || craftMobile.IsTraitPaused || transportTopology == null)
 				return false;
 
-			var hasTransportRegion = strategicMapService.TryGetNavalRegionId(craftMobile.ToCell, out var transportRegion);
+			var hasTransportRegion = transportTopology.TryGetNavalRegionId(craftMobile.ToCell, out var transportRegion);
 			foreach (var pickupHandoff in AmphibiousHandoffCellsNear(
 					passenger.Location, Info.LandingCraftPickupSearchRadius)
-				.Where(c => !hasTransportRegion || (strategicMapService.TryGetNavalRegionId(c, out var region) && region == transportRegion))
+				.Where(c => !hasTransportRegion || (transportTopology.TryGetNavalRegionId(c, out var region) && region == transportRegion))
 				.Where(c => craftMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 					craftMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(transport, c, FransRiskRole.NavalTransport, FransRiskTolerance.Cautious).IsCritical)
@@ -4126,7 +4154,7 @@ namespace OpenRA.Mods.Common.Traits
 					continue;
 
 				CPos? passengerPickup = AdjacentCells(pickupHandoff)
-					.Where(c => strategicMapService.IsAmphibiousHandoff(c, pickupHandoff) &&
+					.Where(c => transportTopology.IsShorePair(c, pickupHandoff) &&
 						passengerMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 						passengerMobile.CanStayInCell(c))
 					.OrderBy(c => (c - passenger.Location).LengthSquared)
@@ -4138,7 +4166,7 @@ namespace OpenRA.Mods.Common.Traits
 
 				foreach (var dropHandoff in AmphibiousHandoffCellsNear(
 						target.Location, Info.LandingCraftDropSearchRadius)
-					.Where(c => !hasTransportRegion || (strategicMapService.TryGetNavalRegionId(c, out var region) && region == transportRegion))
+					.Where(c => !hasTransportRegion || (transportTopology.TryGetNavalRegionId(c, out var region) && region == transportRegion))
 					.Where(c => craftMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 						craftMobile.CanStayInCell(c) &&
 						!riskModelService.EvaluateCell(transport, c, FransRiskRole.NavalTransport, FransRiskTolerance.Cautious).IsCritical)
@@ -4165,7 +4193,7 @@ namespace OpenRA.Mods.Common.Traits
 			PassengerTargetProofPlanningPass planningPass, bool requireAmphibiousHandoff = false)
 		{
 			foreach (var exit in AdjacentCells(transportCell)
-				.Where(c => (!requireAmphibiousHandoff || strategicMapService?.IsAmphibiousHandoff(c, transportCell) == true) &&
+				.Where(c => (!requireAmphibiousHandoff || transportTopology?.IsShorePair(c, transportCell) == true) &&
 					passengerMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 					passengerMobile.CanStayInCell(c))
 				.OrderBy(c => (c - target.Location).LengthSquared))
@@ -4303,16 +4331,13 @@ namespace OpenRA.Mods.Common.Traits
 
 		IEnumerable<CPos> AmphibiousHandoffCellsNear(CPos cell, int radius)
 		{
-			// FRANS-GRANT-RM-01: no strategic map = no known handoff, so no landing-craft request and no landing-craft pickup.
-			var strategicMap = strategicMapService;
-			if (radius <= 0 || strategicMap == null)
+			// FRANS-GRANT-RM-01: no topology = no known handoff, so no landing-craft request and no landing-craft pickup.
+			// S3a: the radius query is on the contract. The Frans adapter keeps the old walk and its order; the shared topology answers from its hash set.
+			var topology = transportTopology;
+			if (radius <= 0 || topology == null)
 				return Enumerable.Empty<CPos>();
 
-			var nearby = world.Map.FindTilesInAnnulus(cell, 1, radius).ToHashSet();
-			return strategicMap.AmphibiousHandoffs
-				.Select(handoff => handoff.NavalCell)
-				.Distinct()
-				.Where(nearby.Contains);
+			return topology.HandoffNavalCellsNear(cell, radius);
 		}
 
 		bool HasNearbyAmphibiousHandoff(CPos cell, int radius)
