@@ -330,6 +330,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"At the first replan the valuable cells and the spreader cells are read again and compared with the ones the load model was built from; equal = the load model is used (identical result), different = it is dropped and built as before. Off = built at the first replan.")]
 		public readonly bool PerfLoadModels = false;
 
+		[Desc("MIDDLE-01 (PLAYTEST_20261210_INFORMAL_BEHAV_RCA_01 B1, Orchestrator ruling R-b): the army-parity gate (e) does not gate a crawl link inside the own defence cover.",
+			"Cover = own armed-building value within FrontCoverRadiusCells of the frontier of at least FrontCoverMinValue (the same reading the contested-front gate uses). Beyond cover, or with FrontCoverMinValue 0, the gate applies as before.",
+			"Needs UseCrawlSafety. Off = the parity gate reads every optional link.")]
+		public readonly bool CrawlParityCoverExempt = false;
+
 		[Desc("CRAWL-FIX-E X2 FLAP GUARD (ablation row crawl_goal_flap_guard; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3): the committed crawl goal's challenger is the first fitting entry of the itinerary the plan built, and after a beaten release",
 			"that challenger is the pick; a same-plan re-commit of the released field keeps its clocks (row crawl_goal_recommit). With the sub-row crawl_parity_clock_hold a parity refusal starts the pause clock (pause_bound_parked ends it)",
 			"and holds the stall clock for at most CrawlMaxPause ticks from the hold start on the committed goal. Needs crawl_goal_commit. Off = the challenger is the best score of all fields and the release returns the itinerary head.")]
@@ -5932,6 +5937,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// priority. A missing snapshot or a floor of 0 never blocks.
 			var situation = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation;
 			var parityFloor = BotDifficultyLadder.Scale(Info.ArmyParityPctEasy, Info.ArmyParityPctHard, player, Info.ArmyParityPctHard);
+			// MIDDLE-01: inside the own defence cover the parity gate does not apply (floor 0 never blocks, on both paths below); the contested-front gates (b)+(c) still run.
+			var parityCover = frontier.HasValue ? FrontCoverValue(frontier.Value, defences) : 0;
+			if (!CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue))
+				parityFloor = 0;
+
 			// CRAWL-FIX-E X1 (row crawl_parity_team): the team ratio against the learned floor; off = the master gate below, unchanged.
 			if (CrawlParityTeamOn)
 			{
@@ -5966,8 +5976,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				if (threat > 0)
 				{
-					var coverRadiusSq = (long)Info.FrontCoverRadiusCells * Info.FrontCoverRadiusCells;
-					var cover = defences.Where(d => (d.Cell - frontier.Value).LengthSquared <= coverRadiusSq).Sum(d => d.Value);
+					var cover = FrontCoverValue(frontier.Value, defences);
 					if (Info.FrontCoverMinValue > 0 && cover < Info.FrontCoverMinValue && defence.Info != null)
 					{
 						wantedFrontDefence = defence.Info.Name;
@@ -5989,6 +5998,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			return true;
+		}
+
+		/// <summary>CS: the own armed-building value within FrontCoverRadiusCells of the frontier. One reading for the contested-front gate (b) and the parity cover exemption (MIDDLE-01).</summary>
+		int FrontCoverValue(CPos frontier, List<(CPos Cell, int Value)> defences)
+		{
+			var coverRadiusSq = (long)Info.FrontCoverRadiusCells * Info.FrontCoverRadiusCells;
+			return defences.Where(d => (d.Cell - frontier).LengthSquared <= coverRadiusSq).Sum(d => d.Value);
 		}
 
 		// parity = the refusal of the army-parity gate (e) (CRAWL-FIX-E X2 change 4: with the hold row on it starts the pause clock and holds the stall clock, bounded); every other refusal runs the clock.

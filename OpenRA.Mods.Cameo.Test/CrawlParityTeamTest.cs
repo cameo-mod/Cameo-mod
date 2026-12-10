@@ -246,5 +246,48 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(switches, Does.Contain("\n  crawl_parity_team: capability"));
 			Assert.That(switches, Does.Contain("      CrawlParityTeam: true"));
 		}
+
+		// MIDDLE-01 (PLAYTEST_20261210_INFORMAL_BEHAV_RCA_01 B1, Orchestrator ruling R-b): the parity floor does not gate a crawl link inside the own defence cover.
+		[Test]
+		public void TheParityGateDoesNotApplyInsideTheOwnDefenceCover()
+		{
+			Assert.That(CrawlParityTeam.GateApplies(true, true, 600, 600), Is.False, "cover at the minimum: exempt");
+			Assert.That(CrawlParityTeam.GateApplies(true, true, 1800, 600), Is.False);
+			Assert.That(CrawlParityTeam.GateApplies(true, true, 599, 600), Is.True, "beyond cover the gate applies");
+			Assert.That(CrawlParityTeam.GateApplies(true, true, 0, 600), Is.True);
+			Assert.That(CrawlParityTeam.GateApplies(true, false, 5000, 600), Is.True, "no frontier: nothing to measure cover at");
+			Assert.That(CrawlParityTeam.GateApplies(true, true, 5000, 0), Is.True, "FrontCoverMinValue 0 (cover reading off) never exempts");
+			Assert.That(CrawlParityTeam.GateApplies(false, true, 5000, 600), Is.True, "row off: the gate reads every link");
+
+			// A floor of 0 is the existing never-blocks value on both paths.
+			Assert.That(ExpansionPlannerBotModule.ArmyParityAdmits(3, 0), Is.True);
+			Assert.That(CrawlParityTeam.Floor(new Knobs(1000), 0), Is.EqualTo(0));
+		}
+
+		[Test]
+		public void TheCoverExemptionZeroesTheFloorBeforeBothParityPathsAndIsArmedOnce()
+		{
+			var planner = Planner();
+			var gate = Section(planner, "var parityFloor = BotDifficultyLadder.Scale(", "// (a) the aim must be explored ground");
+			var exempt = gate.IndexOf("if (!CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue))\n\t\t\t\tparityFloor = 0;", StringComparison.Ordinal);
+			Assert.That(exempt, Is.GreaterThan(0));
+			Assert.That(gate.IndexOf("var parityCover = frontier.HasValue ? FrontCoverValue(frontier.Value, defences) : 0;", StringComparison.Ordinal), Is.InRange(1, exempt));
+			Assert.That(gate.IndexOf("if (CrawlParityTeamOn)", StringComparison.Ordinal), Is.GreaterThan(exempt), "the floor is zeroed before the team path and the legacy path read it");
+
+			// One cover reading: the contested-front gate (b) and the exemption call the same helper.
+			Assert.That(Regex.Matches(planner, @"FrontCoverValue\(frontier\.Value, defences\)").Count, Is.EqualTo(2));
+			Assert.That(Regex.Matches(planner, "Info.FrontCoverRadiusCells \* Info.FrontCoverRadiusCells").Count, Is.EqualTo(1));
+			Assert.That(planner, Does.Contain("public readonly bool CrawlParityCoverExempt = false;"), "off in code");
+
+			var yaml = Source("packaging/ai.yaml");
+			Assert.That(Regex.Matches(yaml, "CrawlParityCoverExempt:").Count, Is.EqualTo(1));
+			Assert.That(yaml, Does.Contain("\n\t\tCrawlParityTeam: true\n\t\t# MIDDLE-01"), "armed beside the parity row, in the genericbot planner block");
+			Assert.That(yaml, Does.Contain("\n\t\tCrawlParityCoverExempt: true\n"));
+
+			var switches = Fixture("increment_switches.yaml");
+			Assert.That(switches, Does.Contain("\n  crawl_parity_cover_exempt: [BY_crawl_safety]"));
+			Assert.That(switches, Does.Contain("\n  crawl_parity_cover_exempt: capability"));
+			Assert.That(switches, Does.Contain("      CrawlParityCoverExempt: true"));
+		}
 	}
 }
