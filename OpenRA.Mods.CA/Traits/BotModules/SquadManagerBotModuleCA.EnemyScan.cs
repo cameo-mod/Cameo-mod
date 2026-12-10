@@ -110,7 +110,7 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			if (Info.VerifySharedEnemyScan)
-				VerifyEnemyScan(list.Where(a => obs.IsVisibleTo(a, Player)).ToList(), World.Actors.Where(IsPreferredEnemyUnit).Where(IsNotHiddenUnit).ToList(), "team-base");
+				VerifyEnemyScan(list.Where(a => obs.IsVisibleTo(a, Player)).ToList(), World.Actors.Where(IsPreferredEnemyUnit).Where(IsNotHiddenUnit).ToList(), "team-base (known class: overlay as of the pass)");
 #endif
 			return list;
 		}

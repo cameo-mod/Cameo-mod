@@ -29,7 +29,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Enemy actors (any owner that is an enemy of at least one member) that at least one member can view now, in actor-id order. Read only; stable until the next pass.</summary>
 		IReadOnlyList<Actor> VisibleEnemies { get; }
 
-		/// <summary>Per-member overlay: whether <paramref name="member"/> itself can view <paramref name="enemy"/> (detection, cloak and jamming differ per player). The same answer as enemy.CanBeViewedByPlayer(member) at the pass tick.</summary>
+		/// <summary>Per-member overlay: whether <paramref name="member"/> itself can view <paramref name="enemy"/> (detection, cloak and jamming differ per player). The answer is as of the pass (the first read of the tick): a member that reads after another player's shroud update sees at most one tick old visibility. That is still fog honest (it never shows more than the member saw one tick ago) and DEV verify lines that differ for this reason are a known class (overlay as of the pass).</summary>
 		bool IsVisibleTo(Actor enemy, OpenRA.Player member);
 	}
 }

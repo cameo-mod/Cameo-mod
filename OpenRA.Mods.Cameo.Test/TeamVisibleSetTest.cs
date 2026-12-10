@@ -204,7 +204,27 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(shared, Does.Contain("return HighValueCandidatesFresh(mainTarget);"));
 			Assert.That(shared, Does.Not.Contain("World.Actors"), "armed, the high-value list is not a world walk");
 			Assert.That(scan, Does.Contain("&& obs.IsVisibleTo(a, Player)"), "the own-visibility test is the per-member overlay");
-			Assert.That(scan, Does.Contain("\"team-base\""), "the DEV verify compares the team base with a fresh walk");
+			Assert.That(scan, Does.Contain("\"team-base (known class: overlay as of the pass)\""), "the DEV verify compares the team base with a fresh walk");
+		}
+
+		[Test]
+		public void TheSituationSnapshotObservesTheTeamListWhenArmedAndKeepsTheOldListsOtherwise()
+		{
+			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
+			Assert.That(situation, Does.Contain("public readonly bool UseTeamVisibleSituationScan = false;"), "off in code");
+			Assert.That(situation, Does.Contain("var teamVisible = fogged ? TeamVisibleByOwner() : null;"), "only in fogged observation: the omniscient branch keeps every actor");
+			Assert.That(situation, Does.Contain("if (teamObservation == null || !teamObservation.Armed)
+				return null;"), "Armed is tested at every rebuild");
+			Assert.That(situation, Does.Contain("IEnumerable<Actor> observed = enemyActors;"), "the old list is the default");
+			Assert.That(situation, Does.Contain("fogMemory.Observe(enemy, observed, tick, frozenSnapshot)"));
+			Assert.That(situation, Does.Contain("if (!teamObservation.IsVisibleTo(a, player))"), "the list is narrowed to what this bot itself views");
+			Assert.That(situation, Does.Contain("TEAM-VISIBLE MISMATCH"), "the DEV verify");
+			Assert.That(Count(situation, "player.World.Actors.Where(a => a.IsInWorld && !a.IsDead).ToArray()"), Is.EqualTo(1), "own and allied readers keep the one walk (steps 5 and 8 move them)");
+
+			var ai = Source("packaging/ai.yaml");
+			Assert.That(ai, Does.Contain("	MasterAiBotModule:
+		UseTeamVisibleSituationScan: true
+"));
 		}
 
 		[Test]
@@ -216,6 +236,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(spec, Does.Contain("team_visible_set: neutral"));
 			Assert.That(spec, Does.Contain("team_visible_enemy_scan: neutral"));
 			Assert.That(spec, Does.Contain("team_visible_enemy_scan: [team_visible_set]"));
+			Assert.That(spec, Does.Contain("team_visible_situation_scan: neutral"));
+			Assert.That(spec, Does.Contain("team_visible_situation_scan: [team_visible_set]"));
+			Assert.That(spec, Does.Contain("    MasterAiBotModule:
+      UseTeamVisibleSituationScan: true"));
 			Assert.That(spec, Does.Contain("    BotTeamObservation:\n      TeamVisibleSet01: true"));
 			Assert.That(spec, Does.Contain("    SquadManagerBotModuleCA:\n      UseTeamVisibleEnemyScan: true"));
 		}

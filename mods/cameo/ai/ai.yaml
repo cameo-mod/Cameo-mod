@@ -4561,6 +4561,7 @@ Player:
 	BotCounterDemandController:
 		RequiresCondition: genericbot
 	MasterAiBotModule:
+		UseTeamVisibleSituationScan: true
 		StalemateUrgencyEnabled: true
 		RaidFailuresBeforeDormant: 2
 		RequiresCondition: genericbot

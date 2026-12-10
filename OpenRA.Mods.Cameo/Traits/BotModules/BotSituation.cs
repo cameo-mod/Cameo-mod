@@ -285,6 +285,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("PERF-F2b: BotSituation.Rebuild reads the frozen-actor layer once per rebuild and hands each enemy its own owner-filtered list (same actors, same order) instead of one full-map FrozenActorsInRegion walk per enemy. False = the old walk per enemy.")]
 		public readonly bool UseSharedFrozenSnapshot = true;
 
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_situation_scan): in fogged observation the snapshot hands BotFogMemory.Observe the enemies the team's one scan lists for this bot (the same actors BotFogMemory would accept, in the same order) instead of every actor of each enemy. Needs the team visible-enemy set (BotTeamObservation, armed); without it, or with fogged observation off, the old per-owner lists are used.")]
+		public readonly bool UseTeamVisibleSituationScan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 DEV check (compiled into DEV logging builds only): each rebuild compares the team list with the old list, per enemy, and logs a TEAM-VISIBLE MISMATCH line on a difference. Costs the old scan.")]
+		public readonly bool VerifyTeamVisibleSituationScan = false;
+
 		[Desc("FOG-FROZEN-01: BotFogMemory remembers a frozen actor only if it is not Hidden (a visibility modifier hides the backing actor) and not Shrouded (no footprint cell explored yet). Both the per-owner walk and the shared snapshot apply it. False = the old walk, which also remembers those actors.")]
 		public readonly bool SkipHiddenShroudedFrozen = true;
 
@@ -1168,6 +1174,39 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Rebuild(tick, bot);
 		}
 
+		IBotTeamObservation teamObservation;
+		bool teamObservationLooked;
+
+		// BOT-WORLD-MODEL-01 step 4: the enemies this bot views, per owner, from the team's one scan (actor-id order kept). Null = the old per-owner lists.
+		Dictionary<OpenRA.Player, List<Actor>> TeamVisibleByOwner()
+		{
+			if (!Info.UseTeamVisibleSituationScan)
+				return null;
+
+			if (!teamObservationLooked)
+			{
+				teamObservation = player.PlayerActor.TraitsImplementing<IBotTeamObservation>().FirstOrDefault();
+				teamObservationLooked = true;
+			}
+
+			if (teamObservation == null || !teamObservation.Armed)
+				return null;
+
+			var byOwner = new Dictionary<OpenRA.Player, List<Actor>>();
+			foreach (var a in teamObservation.VisibleEnemies)
+			{
+				if (!teamObservation.IsVisibleTo(a, player))
+					continue;
+
+				if (!byOwner.TryGetValue(a.Owner, out var list))
+					byOwner[a.Owner] = list = new List<Actor>();
+
+				list.Add(a);
+			}
+
+			return byOwner;
+		}
+
 		// REBUILD DECISION TREE (hotspot #1 audit): gathering + publishing stay
 		// here; every branch below names the pure eval that now owns it
 		// (MasterAiEval — plain values in, decision out, bit-identical).
@@ -1253,13 +1292,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var profiles = new Dictionary<OpenRA.Player, EnemyProfile>();
 			var frozenSnapshot = fogged ? fogMemory.SnapshotFrozen(enemies) : null;
+			var teamVisible = fogged ? TeamVisibleByOwner() : null;
 			foreach (var enemy in enemies)
 			{
 				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : Array.Empty<Actor>();
 				EnemyProfile profile;
 				if (fogged)
 				{
-					var visibleHarvesters = fogMemory.Observe(enemy, enemyActors, tick, frozenSnapshot);
+					// BOT-WORLD-MODEL-01 step 4: Observe keeps only the actors this bot views that occupy space, so the team list (already narrowed to what this bot views) gives it the same input.
+					IEnumerable<Actor> observed = enemyActors;
+					if (teamVisible != null)
+					{
+						observed = teamVisible.TryGetValue(enemy, out var seenByTeam) ? seenByTeam : Array.Empty<Actor>();
+#if CAMEO_DEV_LOGGING
+						if (Info.VerifyTeamVisibleSituationScan)
+						{
+							var served = observed.Where(a => a.Info.HasTraitInfo<IOccupySpaceInfo>() && a.CanBeViewedByPlayer(player)).Select(a => a.ActorID);
+							var fresh = enemyActors.Where(a => a.Info.HasTraitInfo<IOccupySpaceInfo>() && a.CanBeViewedByPlayer(player)).Select(a => a.ActorID);
+							if (!served.SequenceEqual(fresh))
+								Log.Write("bot-situation", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) seat={player.InternalName} enemy={enemy.InternalName} tick={tick}: team list {served.Count()} actors, the old list {fresh.Count()}");
+						}
+#endif
+					}
+
+					var visibleHarvesters = fogMemory.Observe(enemy, observed, tick, frozenSnapshot);
 					profile = BuildObservedProfile(enemy, fogMemory.Remembered(enemy), ownBuildings, tick);
 					profile.HarvesterCount = visibleHarvesters;
 					regions.SetRegions(enemy, BuildRegions(regions, fogMemory.Remembered(enemy)));

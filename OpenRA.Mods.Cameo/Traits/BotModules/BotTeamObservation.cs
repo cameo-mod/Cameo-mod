@@ -62,6 +62,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (core.Tick == tick)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			enemyOwners.Clear();
 			foreach (var p in world.Players)
 				foreach (var m in members)
@@ -86,6 +89,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			core.End(tick);
+#if CAMEO_DEV_LOGGING
+			// S1 (Fable review): the pass is (all enemy-owned actors) x (living members) visibility calls inside one bot's tick. A pass of 1 ms or more is logged so the cost shows in a 6v6.
+			var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+			if (ms >= 1.0)
+				Log.Write("debug", $"TEAM-VISIBLE pass tick={tick} members={members.Count} kept={core.Items.Count} ms={ms:F2}");
+#endif
 		}
 	}
 
