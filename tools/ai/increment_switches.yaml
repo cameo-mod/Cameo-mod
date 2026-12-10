@@ -166,6 +166,7 @@ groups:
       UseTurtleFallbackExpiry: true
   # SHIPPED 2026-10-01 as master defaults after the INC-1+2+3 A/B (all 13-3, 81% vs ctrl 12-4, 75%): former groups
   # A_squad_tactics, B_ownership_engineers_missions, C_f1_frans_services (C on every genericbot tier, §19.1).
+  # C_f1_frans_services was rolled back by FRANS-GRANT-RM-01 (12-10): the inc3_frans_services grant is fransbot only again.
   # Still OFF on master, for the next increment A/B:
   D_zone_topology:                   # NOVA ZG-a/b/c — zone-backed RegionMemory + zone-adjacency RegionRouter (#711/#713/#718)
     MasterAiBotModule:

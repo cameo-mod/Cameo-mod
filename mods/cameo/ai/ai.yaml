@@ -67,7 +67,8 @@
 	# eight Frans services any more: they doubled our own modules (fog memory, tactical map, situation) with a world scan every 25 ticks per bot and a whole-map walk
 	# every 125/500 ticks, and no CA or Cameo module read them. The one Frans module a tier bot still runs is FransTransportCommanderBotModule (engt-transport above),
 	# which now counts only ENABLED services, so it runs on its null fallbacks. KNOWN GAP: without the strategic map there is no landing-craft (amphibious) engineer
-	# capture; air and ground drops stay. The transport port of BOT-WORLD-MODEL-01 restores it on our own world model and then deletes the Frans module.
+	# capture and no ground (APC/jeep) drop either: ground legs need the landmass topology, so they are never planned and no ground transport is produced for them.
+	# Only AIR drops stay. The transport port of BOT-WORLD-MODEL-01 restores ground and landing-craft drops on our own world model and then deletes the Frans module.
 	# Pinned in EngtOrdersTest (TierBotsRunNoFransServiceModuleAndTheTransportProviderIsTheOnlyFransModule).
 	GrantConditionOnBotOwner@inc3f1:
 		Condition: inc3_frans_services
