@@ -90,7 +90,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var trait = Source("mods/Cameo/Traits/BotModules/BotOwnAssetIndex.cs");
 			Assert.That(trait, Does.Contain("public int VersionOf(OwnAssetClass classes) => core.VersionOf(classes);"));
 			Assert.That(trait, Does.Contain("if (info.HasTraitInfo<IPositionableInfo>())\n\t\t\t\tclasses |= OwnAssetClass.Unit;"));
-			Assert.That(OwnAssetIndexCore<int>.ClassCount, Is.EqualTo(13));
+			Assert.That(OwnAssetIndexCore<int>.ClassCount, Is.EqualTo(14), "slice 1b added Stowed");
 		}
 	}
 }

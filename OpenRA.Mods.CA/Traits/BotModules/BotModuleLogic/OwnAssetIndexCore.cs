@@ -43,6 +43,12 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>An own actor that captures (Captures, the engineer role).</summary>
 		Capturer = 1 << 12,
+
+		// SHARED-INDEX-02 slice 1b (Fable census G1 ruling, Option A).
+
+		/// <summary>An own unit out of the world but alive (in a transport, a garrison, a hangar). It holds this class ONLY (its Unit and role classes come back on
+		/// its next World.Add), so Unit + Stowed counts every own live unit once, which is what an IPositionable trait walk without an IsInWorld test counts.</summary>
+		Stowed = 1 << 13,
 	}
 
 	/// <summary>
@@ -57,7 +63,7 @@ namespace OpenRA.Mods.CA.Traits
 	public sealed class OwnAssetIndexCore<TItem>
 	{
 		/// <summary>Number of single-flag classes in <see cref="OwnAssetClass"/>.</summary>
-		public const int ClassCount = 13;
+		public const int ClassCount = 14;
 
 		static readonly IReadOnlyList<TItem> Empty = Array.Empty<TItem>();
 
