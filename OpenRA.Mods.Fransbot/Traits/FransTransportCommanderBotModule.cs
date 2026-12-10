@@ -662,6 +662,44 @@ namespace OpenRA.Mods.Common.Traits
 
 			return Info.UseSharedTransportTopology && sharedTransportTopology != null && sharedTransportTopology.Ready ? sharedTransportTopology : null;
 		}
+
+		// BOT-WORLD-MODEL-01 step 3 (S3a, design 04 section 4.4, ruling Q3): the landing-craft pool cap of a bot that plans on the SHARED topology is a learned value
+		// (tools/ai/learnables.yaml row transport.landing_craft_pool, registered frozen until S3b produces its credit rows). Start value 1, bounds 0..3
+		// (3 = the code default MaximumLandingCraftPool). No knob provider or no snapshot value = 1.
+		public const string LandingCraftPoolKnob = "transport.landing_craft_pool";
+		public const int SharedLandingCraftPoolStart = 1;
+		public const int SharedLandingCraftPoolMin = 0;
+		public const int SharedLandingCraftPoolMax = 3;
+
+		IBotLearnedKnobs learnedKnobs;
+
+		// True only for a bot without a live Frans strategic map that plans on the shared world topology. With the Frans map live (fransbot) it is always false.
+		bool ReadsSharedTransportTopology => transportTopology != null && transportTopology is not FransTransportTopologyAdapter;
+
+		/// <summary>The learned cap of a shared-topology bot: the knob applied to the start value, clamped to the bounds; the start value when nothing is learned.</summary>
+		public static int SharedLandingCraftPoolCap(IBotLearnedKnobs knobs) =>
+			RefineryLearn.Resolve(knobs, LandingCraftPoolKnob, SharedLandingCraftPoolStart, SharedLandingCraftPoolMin, SharedLandingCraftPoolMax);
+
+		// The one pool cap every landing-craft site reads. Frans map live (fransbot), or no topology at all: Info.MaximumLandingCraftPool, exactly as before S3a
+		// (the knob is not read). Shared topology: the learned cap.
+		int LandingCraftPoolCap()
+		{
+			if (!ReadsSharedTransportTopology)
+				return Info.MaximumLandingCraftPool;
+
+			return SharedLandingCraftPoolCap(learnedKnobs);
+		}
+
+		// The cap for capture/SpecOps production. The last pool slot is kept for the strategic MCV sea expansion, as before S3a. A shared-topology bot with no live
+		// sea-expansion service has nothing to keep it for, so its whole (learned) pool serves capture: with the start value 1 it may own one landing craft.
+		int NonStrategicLandingCraftPoolCap()
+		{
+			var cap = LandingCraftPoolCap();
+			if (ReadsSharedTransportTopology && amphibiousExpansionService == null)
+				return cap;
+
+			return Math.Max(0, cap - 1);
+		}
 		int missionTicks;
 
 		public FransTransportCommanderBotModule(Actor self, FransTransportCommanderBotModuleInfo info)
@@ -692,6 +730,7 @@ namespace OpenRA.Mods.Common.Traits
 			mountedCommandBidService = self.TraitsImplementing<IFransCommandBidService>().FirstOrDefault();
 			mountedAmphibiousExpansionService = self.TraitsImplementing<IFransAmphibiousExpansionService>().FirstOrDefault();
 			sharedTransportTopology = self.World.WorldActor.TraitsImplementing<IBotTransportTopology>().FirstOrDefault();
+			learnedKnobs = self.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
 		}
 
 		void IBotEnabled.BotEnabled(IBot bot)
@@ -721,7 +760,7 @@ namespace OpenRA.Mods.Common.Traits
 			FransBotLog.BotDebug(world,
 				"{0}: FransTransportCommander SINGLE-OWNER TRANSPORT CORE active: native EnterTransport/SpecOps HoldFire/forced Unload behavior is unchanged. Negative route proofs are shared across equivalent transports where geometry permits: LST by passenger/target + landmasses + naval region, and Jeep/APC by passenger/target + transport/source/target ground landmass. Native LST route search is hard-bounded to {2} pickup x {3} drop candidates. Loaded RETREAT cooldown {1} WT remains. Capture/SpecOps TRAN demand uses physical+pending cap {4} (reusable {5}); ground capture production is capped at {6} physical+pending craft per type; the shared LST pool is capped at {7} physical+queued+requested craft. Physical transport ownership remains single-owner; a committed MCV sea expansion has HARD priority over empty pre-load capture or reusable SpecOps LST ownership, while loaded/insertion-completed transports are never preempted.",
 				player, Info.AbortedLoadedMissionRetryCooldown, Info.LandingCraftMaximumPickupCandidates, Info.LandingCraftMaximumDropCandidates,
-				Info.MaximumAirTransports, Info.MaximumReusableSpecOpsAirTransports, Info.MaximumGroundTransportsPerType, Info.MaximumLandingCraftPool);
+				Info.MaximumAirTransports, Info.MaximumReusableSpecOpsAirTransports, Info.MaximumGroundTransportsPerType, LandingCraftPoolCap());
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -1377,8 +1416,8 @@ namespace OpenRA.Mods.Common.Traits
 			return transport != null && transportReservations.ContainsKey(transport);
 		}
 
-		int IFransCaptureTransportService.MaximumLandingCraftPool => Info.MaximumLandingCraftPool;
-		int IFransCaptureTransportService.MaximumNonStrategicLandingCraftPool => Math.Max(0, Info.MaximumLandingCraftPool - 1);
+		int IFransCaptureTransportService.MaximumLandingCraftPool => LandingCraftPoolCap();
+		int IFransCaptureTransportService.MaximumNonStrategicLandingCraftPool => NonStrategicLandingCraftPoolCap();
 
 		int IFransCaptureTransportService.CountLandingCraftPool(IBot bot)
 		{
@@ -3414,7 +3453,7 @@ namespace OpenRA.Mods.Common.Traits
 						if (mission.RequestedTransportType != type)
 							FransBotLog.BotDebug(world,
 								"{0}: capture/SpecOps LST production holds at non-strategic pool {1}/{2} (global hard cap {3}) for {4} -> {5}. The final pool slot is reserved for PIONEER regional sea-expansion supply; existing craft remain reusable by capture when strategically free.",
-								player, totalLandingCraft, nonStrategicCap, Info.MaximumLandingCraftPool, mission.Passenger, mission.Target);
+								player, totalLandingCraft, nonStrategicCap, LandingCraftPoolCap(), mission.Passenger, mission.Target);
 						mission.RequestedTransportType = type;
 						mission.NextProductionRequestTick = world.WorldTick + Info.ProductionRequestCooldown;
 						return;

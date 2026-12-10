@@ -184,6 +184,7 @@ effect_classes:
   team_visible_seat_armies: neutral  # BOT-WORLD-MODEL-01 step 4: the AggTeam per-seat visible armed mobile enemy value is summed over the team's one scan instead of a walk of every actor (fogged scans only); same actors, same sums, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   team_visible_desire_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad-desire enemy list comes from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   scout_look_unit: capability  # OBSERVATION-GAP P0 D2(e) (DELTA_03 N1 option (b)): with no scout held, one cheap idle combat unit takes a single look at a published unseen interest cell under a Scout lease; the squad manager re-adopts it after the lease ends; nothing is held back
+  transport_topology: capability  # BOT-WORLD-MODEL-01 step 3 (S3a): the shared world transport topology lets a bot without the Frans strategic map plan ground and landing-craft capture runs (before: air only); it adds transport options and holds nothing back
 
 groups:
   BV_m13_liveness:
@@ -683,3 +684,8 @@ groups:
   team_visible_desire_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the squad-desire list walks the world.
     SquadManagerBotModuleCA:
       UseTeamVisibleDesireScan: true
+  transport_topology:                # BOT-WORLD-MODEL-01 step 3 (S3a). No dependency. Both fields together: the world trait builds the topology at load (ai.yaml, World:), and the transport commander reads it when it has no live Frans strategic map (fransbot.yaml mount; fransbot itself keeps its own map). Off = nothing is built and the tier bots use air transports only.
+    BotTransportTopology:
+      TransportTopology01: true
+    FransTransportCommanderBotModule:
+      UseSharedTransportTopology: true

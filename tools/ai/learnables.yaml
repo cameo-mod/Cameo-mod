@@ -1578,3 +1578,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    transport.landing_craft_pool:
+        rank: 151
+        name: "Landing-craft pool cap (physical + queued + requested craft) of a bot that plans transports on the shared world topology, with no live Frans strategic map (BOT-WORLD-MODEL-01 step 3 S3a, design 04 section 4.4 ruling Q3, ablation row transport_topology). Start value 1; 3 = the code default MaximumLandingCraftPool; 0 = no landing craft. A bot with a live Frans map does not read it and keeps its mounted pool. FROZEN: read-only at the start value until the training gate; S3a records only the transport outcome rows, and S3b adds the producer of the credit rows. Never reset"
+        owner: OpenRA.Mods.Fransbot/Traits/FransTransportCommanderBotModule.cs:FransTransportCommanderBotModule
+        knob: LandingCraftPoolKnob
+        bounds: min=0,max=3,safety_floor=0,unit=landing_craft
+        prior: 1
+        feature_schema: S.transport_run_rows,S.landing_craft_pool,E.outcome,personality
+        credit_metric: captures_per_landing_craft_lost_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate

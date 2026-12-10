@@ -66,9 +66,10 @@
 	# FRANS-GRANT-RM-01 (Orchestrator ruling c, 12-10; PERF_AUDIT_ALL_MODULES_01 f11ffbf8): the grant is back to `fransbot` only. No tier or personality bot runs the
 	# eight Frans services any more: they doubled our own modules (fog memory, tactical map, situation) with a world scan every 25 ticks per bot and a whole-map walk
 	# every 125/500 ticks, and no CA or Cameo module read them. The one Frans module a tier bot still runs is FransTransportCommanderBotModule (engt-transport above),
-	# which now counts only ENABLED services, so it runs on its null fallbacks. KNOWN GAP: without the strategic map there is no landing-craft (amphibious) engineer
-	# capture and no ground (APC/jeep) drop either: ground legs need the landmass topology, so they are never planned and no ground transport is produced for them.
-	# Only AIR drops stay. The transport port of BOT-WORLD-MODEL-01 restores ground and landing-craft drops on our own world model and then deletes the Frans module.
+	# which now counts only ENABLED services, so it runs on its null fallbacks. Without the strategic map it had no landmass topology, so no ground (APC/jeep) and no
+	# landing-craft drop was ever planned; only AIR drops stayed. GAP CLOSED by BOT-WORLD-MODEL-01 step 3 (S3a, row transport_topology): the tier bots now read the
+	# shared world topology (World: BotTransportTopology below, UseSharedTransportTopology on the module mount in fransbot.yaml), which restores ground and
+	# landing-craft planning on our own world model. With that row off the bots are air only again. S3b then deletes the Frans module.
 	# Pinned in EngtOrdersTest (TierBotsRunNoFransServiceModuleAndTheTransportProviderIsTheOnlyFransModule).
 	GrantConditionOnBotOwner@inc3f1:
 		Condition: inc3_frans_services
@@ -7654,6 +7655,15 @@ Player:
 
 World:
 	BeaconTracker:
+	# BOT-WORLD-MODEL-01 step 3 (S3a, ablation row transport_topology; design BOT_WORLD_MODEL_01_STEP3_TRANSPORT_DESIGN_04): the static transport topology of the map
+	# (ground landmass and naval region per cell, and the shore pairs between them), built once while the map loads and only when a bot plays. The transport
+	# commander of a bot without a live Frans strategic map reads it for ground and landing-craft planning. Off (TransportTopology01 false) = nothing is built and
+	# the tier bots use air transports only. The probe actors equal those of FransStrategicMapBotModule in fransbot.yaml; keep them equal.
+	# Pinned in TransportTopologyWiringTest.
+	BotTransportTopology:
+		TransportTopology01: true
+		GroundProbeActorType: td_gdi_battletank
+		NavalProbeActorType: ra1_allies_gunboat
 	UnitCompositionsBotModule:
 		Composition@TDGDIArmorPush:
 			UnitQueues: Vehicle, RAVehicle

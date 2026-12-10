@@ -82,6 +82,7 @@ LAYER_OF = {
     "RadarContactsBotModule": "PERCEPTION",
     "BotOwnAssetIndex": "PERCEPTION",  # SHARED-INDEX-01: the own-asset index (senses own actors from world events)
     "BotTeamObservation": "PERCEPTION",  # BOT-WORLD-MODEL-01 step 4: the team visible-enemy set (a lazy per-tick pass; no tick of its own)
+    "BotTransportTopology": "PERCEPTION",  # BOT-WORLD-MODEL-01 step 3: the static transport topology (world trait, built at load; no tick)
     # SITUATION — BotSituation feeds, personality, utility axes, leads, counter-demand
     "BotCounterDemandController": "SITUATION",
     "BotPersonalityController": "SITUATION",
