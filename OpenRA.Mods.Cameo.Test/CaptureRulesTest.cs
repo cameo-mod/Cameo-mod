@@ -46,6 +46,28 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CaptureRules.SupersedesCapture(true, true, () => true), Is.True);
 		}
 
+		// A7 C5: a superseded job that still rides with the transport provider is never stood down by the engineer module.
+		[Test]
+		public void AJobOnFootIsStoodDown()
+		{
+			Assert.That(CaptureRules.SupersedeStepFor(false, true, true, false), Is.EqualTo(CaptureRules.SupersedeStep.StandDown));
+			Assert.That(CaptureRules.SupersedeStepFor(false, false, false, true), Is.EqualTo(CaptureRules.SupersedeStep.StandDown));
+		}
+
+		[Test]
+		public void ARidingJobAsksTheProviderToAbortOnce()
+		{
+			Assert.That(CaptureRules.SupersedeStepFor(true, true, true, false), Is.EqualTo(CaptureRules.SupersedeStep.AbortRide));
+			Assert.That(CaptureRules.SupersedeStepFor(true, true, true, true), Is.EqualTo(CaptureRules.SupersedeStep.WaitForRide), "one request per run");
+		}
+
+		[Test]
+		public void ARidingJobWithNoProviderOrNoRunWaitsForTheRideToEnd()
+		{
+			Assert.That(CaptureRules.SupersedeStepFor(true, false, true, false), Is.EqualTo(CaptureRules.SupersedeStep.WaitForRide));
+			Assert.That(CaptureRules.SupersedeStepFor(true, true, false, false), Is.EqualTo(CaptureRules.SupersedeStep.WaitForRide));
+		}
+
 		[Test]
 		public void ShardSizeOneOrLessMakesEveryTargetTierZero()
 		{

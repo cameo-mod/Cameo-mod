@@ -150,6 +150,25 @@ namespace OpenRA.Mods.Cameo.Test
 				"the transport service is resolved once and a missing one throws");
 		}
 
+		// A7 C5: in the stand-down loop the ride check runs before the job is removed, stopped or released.
+		[Test]
+		public void TheSupersedeStandDownLeavesARidingJobToTheProvider()
+		{
+			var code = Code(Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs"));
+			var loop = code.IndexOf("CaptureRules.SupersedesCapture(job.Job == EngineerJob.Capture", StringComparison.Ordinal);
+			var step = code.IndexOf("CaptureRules.SupersedeStepFor(job.ViaTransport, rideProvider != null, job.RunId != null, job.AbortRequested)", loop, StringComparison.Ordinal);
+			var abort = code.IndexOf("rideProvider.RequestAbort(bot, job.RunId, a, \"superseded\")", loop, StringComparison.Ordinal);
+			var remove = code.IndexOf("assigned.Remove(a);", loop, StringComparison.Ordinal);
+			var stop = code.IndexOf("bot.QueueOrder(new Order(\"Stop\", a, false));", loop, StringComparison.Ordinal);
+			Assert.That(loop, Is.GreaterThan(0));
+			Assert.That(step, Is.GreaterThan(loop));
+			Assert.That(abort, Is.GreaterThan(step));
+			Assert.That(remove, Is.GreaterThan(abort), "the ride check and its abort come before the job is removed");
+			Assert.That(stop, Is.GreaterThan(remove));
+			Assert.That(code[step..remove], Does.Contain("if (step != CaptureRules.SupersedeStep.StandDown)"));
+			Assert.That(code[step..remove], Does.Contain("job.AbortRequested = true;"));
+		}
+
 		[Test]
 		public void TheIncrementRowIsRetired()
 		{

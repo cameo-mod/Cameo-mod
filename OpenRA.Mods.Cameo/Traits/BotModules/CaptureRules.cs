@@ -28,6 +28,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool SupersedesCapture(bool isCaptureJob, bool hasTarget, Func<bool> targetClaimed) =>
 			isCaptureJob && hasTarget && targetClaimed();
 
+		/// <summary>A7 C5: what the stand-down does with a superseded capture job. A job that still rides with the transport provider is not
+		/// stood down here: its engineer is out of the world and its lease is the provider's, so a Stop and a lease release from this module
+		/// would leave the provider's run with a passenger nobody waits for. The ride is asked to abort once (the provider hands the passenger
+		/// back through its own retreat path); after that, and when no abort can be asked, the job waits for the ride to end and the next
+		/// stand-down pass ends it the normal way.</summary>
+		public enum SupersedeStep { StandDown, AbortRide, WaitForRide }
+
+		public static SupersedeStep SupersedeStepFor(bool viaTransport, bool hasProvider, bool hasRunId, bool abortRequested)
+		{
+			if (!viaTransport)
+				return SupersedeStep.StandDown;
+
+			return hasProvider && hasRunId && !abortRequested ? SupersedeStep.AbortRide : SupersedeStep.WaitForRide;
+		}
+
 		/// <summary>The BF-2 shard tier: in-shard targets sort first. Shard size 1 makes every tier 0 (the no-op).</summary>
 		public static int CaptureShardTier(int shardRank, int shardSize, int targetShard)
 		{

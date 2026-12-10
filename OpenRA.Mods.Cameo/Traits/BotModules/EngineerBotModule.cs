@@ -1147,6 +1147,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (!CaptureRules.SupersedesCapture(job.Job == EngineerJob.Capture, job.Target != null, () => ClaimedByOutrankingAlly(job.Target)))
 						continue;
 
+					// A7 C5: a job that still rides with the transport provider is the provider's to end (CaptureRules.SupersedeStepFor).
+					var rideProvider = job.ViaTransport ? TransportProvider() : null;
+					var step = CaptureRules.SupersedeStepFor(job.ViaTransport, rideProvider != null, job.RunId != null, job.AbortRequested);
+					if (step != CaptureRules.SupersedeStep.StandDown)
+					{
+						if (step == CaptureRules.SupersedeStep.AbortRide)
+						{
+							job.AbortRequested = true;
+#if CAMEO_DEV_LOGGING
+							var abortWord = rideProvider.RequestAbort(bot, job.RunId, a, "superseded") ? "asked" : "refused";
+							Log.Write("debug", $"AI ({player.ClientIndex}): ENG capture superseded on a ride: run {job.RunId} engineer {a.ActorID} abort {abortWord} (tick {world.WorldTick})");
+#else
+							rideProvider.RequestAbort(bot, job.RunId, a, "superseded");
+#endif
+						}
+
+						continue;
+					}
+
 					assigned.Remove(a);
 					EndMission(a, job, EngineerCheck.Working, superseded: true);
 					SupersededCaptures++;
