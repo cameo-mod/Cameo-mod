@@ -265,6 +265,11 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var siteDefence = law.FrontDefenceCell is CPos cell && (cell - site).LengthSquared <= radiusSq ? law.WantedFrontDefence : null;
 			List<(long Finish, int Value)> found = null;
+
+			// S20-R1: an unstarted item's RemainingTime is the engine placeholder 1; read every item through QueueTimeCA. Paused, waiting for placement or
+			// cash-short = unknown (never timely), and in a serial queue everything behind it is unknown too.
+			var lowPower = QueueTimeCA.LowPower(player);
+			var bank = playerResources.GetCashAndResources();
 			foreach (var category in baseBuilder.Info.BuildingQueues.Concat(baseBuilder.Info.DefenseQueues).Distinct())
 			{
 				foreach (var q in AIUtils.FindQueues(player, category))
@@ -283,7 +288,8 @@ namespace OpenRA.Mods.CA.Traits
 					var finishes = new ExpYardP1RefineryCA.FinishWalk(shape);
 					foreach (var item in q.AllQueued())
 					{
-						var finish = finishes.Next(item.Item, q.RemainingTimeActual(item));
+						var finish = finishes.Next(item.Item, QueueTimeCA.ItemTicks(q, item, lowPower),
+							QueueTimeCA.FinishUnknown(item.Paused, item.Done, item.RemainingCost, bank));
 
 						if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info))
 							continue;

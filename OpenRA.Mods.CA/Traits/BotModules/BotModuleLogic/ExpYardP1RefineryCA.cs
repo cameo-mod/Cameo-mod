@@ -136,6 +136,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public sealed class FinishWalk
 		{
+			/// <summary>S20-R1: a finish that cannot be predicted (never timely).</summary>
+			public const long Unknown = long.MaxValue;
+
 			readonly QueueShape shape;
 			readonly Dictionary<string, long> sameAhead;
 			long ahead;
@@ -146,26 +149,36 @@ namespace OpenRA.Mods.CA.Traits
 				sameAhead = shape == QueueShape.ClassicParallel ? new Dictionary<string, long>(StringComparer.Ordinal) : null;
 			}
 
-			public long Next(string item, int remaining)
+			public long Next(string item, int remaining) => Next(item, remaining, false);
+
+			/// <summary>
+			/// S20-R1: <paramref name="unknown"/> = this item's finish cannot be predicted (paused, waiting for placement, cash-short). It is Unknown, and so is
+			/// every item that waits behind it: all later items of a serial queue, the later same-name items of a classic parallel queue; a parallel queue's other
+			/// items are not affected.
+			/// </summary>
+			public long Next(string item, int remaining, bool unknown)
 			{
 				var own = (long)Math.Max(0, remaining);
 				long finish;
 				switch (shape)
 				{
 					case QueueShape.Parallel:
-						finish = own;
+						finish = unknown ? Unknown : own;
 						break;
 					case QueueShape.ClassicParallel:
 						sameAhead.TryGetValue(item, out var before);
-						finish = before + own;
+						finish = unknown || before == Unknown ? Unknown : before + own;
 						sameAhead[item] = finish;
 						break;
 					default:
-						finish = ahead + own;
+						finish = unknown || ahead == Unknown ? Unknown : ahead + own;
 						break;
 				}
 
-				ahead += own;
+				// Serial: the next item waits for this one (Unknown stays Unknown).
+				if (shape == QueueShape.Serial)
+					ahead = finish;
+
 				return finish;
 			}
 		}

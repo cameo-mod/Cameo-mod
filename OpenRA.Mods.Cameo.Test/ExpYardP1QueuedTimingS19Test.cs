@@ -8,6 +8,8 @@
  */
 #endregion
 
+using System;
+using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 using Part = OpenRA.Mods.CA.Traits.SiteDefenceValue.Part;
@@ -74,6 +76,50 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(classic.Next("gun", 300), Is.EqualTo(900));
 			Assert.That(classic.Next("powr", -5), Is.EqualTo(600), "a negative remaining time counts as 0");
 		}
+
+		[Test]
+		public void AnUnknownFinishIsNeverTimelyAndBlocksWhatWaitsBehindIt()
+		{
+			// S20-R1: paused, waiting for placement or cash-short = unknown.
+			Assert.That(QueueTimeCA.FinishUnknown(true, false, 0, 5000), Is.True, "paused");
+			Assert.That(QueueTimeCA.FinishUnknown(false, true, 0, 5000), Is.True, "finished, waiting for placement");
+			Assert.That(QueueTimeCA.FinishUnknown(false, false, 800, 799), Is.True, "the bank does not cover what it still costs");
+			Assert.That(QueueTimeCA.FinishUnknown(false, false, 800, 800), Is.False);
+
+			var serial = new ExpYardP1RefineryCA.FinishWalk(ExpYardP1RefineryCA.QueueShape.Serial);
+			Assert.That(serial.Next("powr", 100), Is.EqualTo(100));
+			Assert.That(serial.Next("gap", 100, true), Is.EqualTo(ExpYardP1RefineryCA.FinishWalk.Unknown));
+			Assert.That(serial.Next("gun", 100), Is.EqualTo(ExpYardP1RefineryCA.FinishWalk.Unknown), "a serial queue waits behind the unknown item");
+
+			var parallel = new ExpYardP1RefineryCA.FinishWalk(ExpYardP1RefineryCA.QueueShape.Parallel);
+			Assert.That(parallel.Next("gap", 100, true), Is.EqualTo(ExpYardP1RefineryCA.FinishWalk.Unknown));
+			Assert.That(parallel.Next("gun", 100), Is.EqualTo(100), "a parallel queue's other items are not behind it");
+
+			var classic = new ExpYardP1RefineryCA.FinishWalk(ExpYardP1RefineryCA.QueueShape.ClassicParallel);
+			Assert.That(classic.Next("gun", 100, true), Is.EqualTo(ExpYardP1RefineryCA.FinishWalk.Unknown));
+			Assert.That(classic.Next("powr", 100), Is.EqualTo(100), "another name is not behind it");
+			Assert.That(classic.Next("gun", 100), Is.EqualTo(ExpYardP1RefineryCA.FinishWalk.Unknown), "the same name waits behind it");
+
+			Assert.That(SiteDefenceValue.QueuedPart(ExpYardP1RefineryCA.FinishWalk.Unknown, -1, int.MaxValue), Is.EqualTo(SiteDefenceValue.Part.Planned));
+		}
+
+		[Test]
+		public void AnUnstartedItemCountsItsFullBuildTimeScaledForLowPower()
+		{
+			// S20-R1: the engine keeps RemainingTime = 1 on an unstarted item; QueueTimeCA reads the full build time instead.
+			Assert.That(QueueTimeCA.LowPowerScaled(500, false, 200), Is.EqualTo(500));
+			Assert.That(QueueTimeCA.LowPowerScaled(500, true, 200), Is.EqualTo(1000));
+			Assert.That(QueueTimeCA.LowPowerScaled(-1, false, 100), Is.Zero);
+
+			// Both readers go through the one helper; the A2 walk no longer reads RemainingTimeActual itself.
+			var exp = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ExpYardP1.cs");
+			Assert.That(exp, Does.Contain("QueueTimeCA.ItemTicks(q, item, lowPower)"));
+			Assert.That(exp, Does.Not.Contain("q.RemainingTimeActual(item)"));
+			var ub = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
+			Assert.That(ub, Does.Contain("ticks += QueueTimeCA.ItemTicks(queue, item, lowPower);"));
+		}
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		[Test]
 		public void ADefenceBehindALongQueueHeadNoLongerProtectsTheSite()
