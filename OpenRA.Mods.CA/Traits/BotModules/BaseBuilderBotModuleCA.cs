@@ -904,7 +904,11 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Player player;
 		readonly ProductionCostCache costCache = new();
 
-		// FRAGILE-TEMPLATE-01: the fragile set = BotFragile marker OR the transitional FragileTypes list (built once in Created).
+		// FRAGILE-TEMPLATE-01: marked actors join the fragile set only if they are in this curated buildable set.
+		// Empty until the Orchestrator rules on pending/CM_FRAGILE_BUILDABLE_EXTRAS_01.md, so the bot behaves as the hand list.
+		static readonly FrozenSet<string> CuratedFragileBuildable = FrozenSet<string>.Empty;
+
+		// FRAGILE-TEMPLATE-01: the fragile set = FragileTypes plus (BotFragile marker AND curated buildable); built once in Created.
 		FrozenSet<string> fragileNames = FrozenSet<string>.Empty;
 		internal int ProductionCost(ProductionQueue queue, ActorInfo actorInfo) => costCache.Get(queue, actorInfo);
 		PlayerResources playerResources;
@@ -1747,17 +1751,20 @@ namespace OpenRA.Mods.CA.Traits
 			positionsUpdatedModules = self.Owner.PlayerActor.TraitsImplementing<IBotPositionsUpdated>().ToArray();
 			BaseExpansionModules = self.Owner.PlayerActor.TraitsImplementing<IBotBaseExpansion>().ToArray();
 
-			// FRAGILE-TEMPLATE-01: fragile = BotFragile marker (from the yaml templates or hand-marked) OR the transitional
-			// FragileTypes list. The marker set is read once from the ruleset.
+			// FRAGILE-TEMPLATE-01: fragile = FragileTypes plus (BotFragile marker AND CuratedFragileBuildable). The marker set is read once.
 			var rulesActors = self.World.Map.Rules.Actors;
 			var markedFragile = rulesActors.Where(a => a.Value.HasTraitInfo<BotFragileInfo>()).Select(a => a.Key).ToFrozenSet();
-			fragileNames = Info.FragileTypes.Union(markedFragile).ToFrozenSet();
+			fragileNames = Info.FragileTypes.Union(markedFragile.Intersect(CuratedFragileBuildable)).ToFrozenSet();
 #if CAMEO_DEV_LOGGING
 			// Load-time DEV parity report. listed-not-marked must reach zero before the hand list is removed (separate commit).
 			var listedNotMarked = Info.FragileTypes.Where(n => !markedFragile.Contains(n)).OrderBy(n => n, StringComparer.Ordinal).ToList();
 			var markedNotListed = markedFragile.Where(n => !Info.FragileTypes.Contains(n)).OrderBy(n => n, StringComparer.Ordinal).ToList();
 			var listedUnknown = Info.FragileTypes.Where(n => !rulesActors.ContainsKey(n)).OrderBy(n => n, StringComparer.Ordinal).ToList();
 			Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-PARITY listed={Info.FragileTypes.Count} marked={markedFragile.Count} listed-not-marked={listedNotMarked.Count} [{string.Join(",", listedNotMarked)}] marked-not-listed={markedNotListed.Count} listed-unknown={listedUnknown.Count} [{string.Join(",", listedUnknown)}]");
+			// Buildable extras: marked-not-listed actors that a bot queue can build. Only these may join the curated set.
+			var botQueues = Info.BuildingQueues.Concat(Info.DefenseQueues).ToFrozenSet();
+			var buildableExtras = markedNotListed.Where(n => rulesActors[n].TraitInfos<BuildableInfo>().Any(b => b.Queue.Overlaps(botQueues))).ToList();
+			Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-BUILDABLE-EXTRAS count={buildableExtras.Count} curated={CuratedFragileBuildable.Count} [{string.Join(",", buildableExtras)}]");
 #endif
 
 			var i = 0;
