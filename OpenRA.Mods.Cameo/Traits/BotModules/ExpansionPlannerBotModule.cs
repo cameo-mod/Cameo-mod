@@ -4151,14 +4151,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			// TEAMCLAIM-HALF-01: the enemy half is a lower tier, never a ban. Probe the own side first; the enemy half is offered only when the own side has no eligible field.
-			if (safe != null && McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight) is null)
-				enemyHalfAllowed = true;
+			// TEAMCLAIM-HALF-01: the enemy half is a lower tier, never a ban. Probe the own side once; the enemy half is offered only when the own side has no eligible field.
+			// The probe result is kept as the first pick, so Eligible runs once for the own side on this tick.
+			FieldScore? ownSidePick = null;
+			if (safe != null)
+			{
+				ownSidePick = McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight);
+				if (ownSidePick is null)
+					enemyHalfAllowed = true;
+			}
 
 			// At most one park per request: a parked field falls out and the next best is offered (CG: a field with no safe route is refused for this MCV and the next is tried).
 			for (var attempt = 0; attempt < (safe != null ? 3 : 2); attempt++)
 			{
-				if (McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight) is not FieldScore s)
+				if ((attempt == 0 && ownSidePick is FieldScore cached ? cached : McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight)) is not FieldScore s)
 					return safe != null ? McvSafeFallback(safe, mcv) : null;
 
 				List<CPos> safeRoute = null;

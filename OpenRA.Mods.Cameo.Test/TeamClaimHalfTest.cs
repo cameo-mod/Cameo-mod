@@ -39,7 +39,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(source, Does.Contain("var enemyHalfAllowed = false;"));
 			Assert.That(source, Does.Contain("if (!enemyHalfAllowed && safe != null && McvSafeSiteInEnemyHalf(safe, f))"));
 			Assert.That(source, Does.Not.Contain("if (safe != null && McvSafeSiteInEnemyHalf(safe, f))"), "the hard refusal is gone");
-			Assert.That(source, Does.Contain("is null)\n\t\t\t\tenemyHalfAllowed = true;"), "the own side is probed first");
+			Assert.That(source, Does.Contain("FieldScore? ownSidePick = null;"), "the own-side probe is kept as a value");
+				Assert.That(source, Does.Contain("if (ownSidePick is null)"), "the enemy half opens only when the own side found nothing");
+				Assert.That(source, Does.Contain("attempt == 0 && ownSidePick is FieldScore cached"), "the first pick reuses the probe, so Eligible runs once for the own side");
 		}
 
 		[Test]
