@@ -6,11 +6,12 @@ Dataflow direction: `PERCEPTION -> SITUATION -> STRATEGY -> EXECUTION` with `PRO
 
 ## Layered dataflow
 
-### PERCEPTION (10)
+### PERCEPTION (11)
 
 | Module | Asm | Instances (gate) | Provides | Consumes |
 |---|---|---|---|---|
 | `BotOwnAssetIndex` | Cameo | `BotOwnAssetIndex` (genericbot) | `IBotOwnAssets`, `IBotTick` | — |
+| `BotTransportTopology` | Cameo | `BotTransportTopology` | `IBotTransportTopology` | — |
 | `CombatAnalysisBotModule` | Cameo | `CombatAnalysisBotModule` (genericbot) | `IBotEventReceiver`, `IBotRespondToAttack`, `IBotThreatAnalysis`, `IBotTick` | — |
 | `FransCombatIntelBotModule` | Fransbot | `FransCombatIntelBotModule` (enable-fransbot || inc3_frans_services) | `IBotEnemyCompositionProvider`, `IBotTick` | — |
 | `FransMineClusterBotModule` | Fransbot | `FransMineClusterBotModule` (enable-fransbot || inc3_frans_services) | `IBotTick` | — |
@@ -77,7 +78,7 @@ Dataflow direction: `PERCEPTION -> SITUATION -> STRATEGY -> EXECUTION` with `PRO
 | `FransSeaCommanderBotModule` | Fransbot | `FransSeaCommanderBotModule` (enable-fransbot) | `IBotEnabled`, `IBotRespondToAttack`, `IBotTick` | — |
 | `FransSpecOpsCommanderBotModule` | Fransbot | `FransSpecOpsCommanderBotModule` (enable-fransbot) | `IBotEnabled`, `IBotRespondToAttack`, `IBotTick` | — |
 | `FransSupplyTruckBotModule` | Fransbot | `FransSupplyTruckBotModule` (enable-fransbot) | `IBotTick` | `IBotRequestUnitProduction` |
-| `FransTransportCommanderBotModule` | Fransbot | `FransTransportCommanderBotModule` (enable-fransbot || engt-transport) | `IBotCaptureTransportProvider`, `IBotEnabled`, `IBotTick` | `IBotRequestUnitProduction` |
+| `FransTransportCommanderBotModule` | Fransbot | `FransTransportCommanderBotModule` (enable-fransbot || engt-transport) | `IBotCaptureTransportProvider`, `IBotEnabled`, `IBotTick` | `IBotLearnedKnobs`, `IBotRequestUnitProduction`, `IBotTransportTopology` |
 | `GarrisonContestBotModule` | Cameo | `GarrisonContestBotModule` (genericbot && garrison_contest) | — | `CaptureManagerBotModuleCAInfo`, `EngineerBotModuleInfo` |
 | `GarrisonDefenseBotModule` | Cameo | `GarrisonDefenseBotModule` (genericbot && cn2_garrison_defense) | `IBotTick` | — |
 | `HarvesterBotModuleCA` | CA | `HarvesterBotModuleCA@generic` (genericbot)<br>`HarvesterBotModuleCA@classic` (classicbot) | `IBotDecisionSource`, `IBotRespondToAttack`, `IBotTick`, `IBotUnitLeaseLost` | `BotLimits`, `IBotHarvesterCounts`, `IBotLearnedKnobs`, `IBotRegionThreatProvider`, `IBotRequestUnitProduction`, `IBotScaleTargets`, `ResourceMapBotModule` |
@@ -185,7 +186,7 @@ Each `IBot*` seam: who provides it, who consumes it. `STARVED` = consumed but no
 | `IBotHarvesterCounts` | — | `HarvesterBotModuleCA` | — | STARVED |
 | `IBotInMatchAdaptation` | `InMatchAdaptBotModule` | — | — | DEAD-END |
 | `IBotItemAwareUnitCap` | `BotGlobalUnitBudget` | — | — | DEAD-END |
-| `IBotLearnedKnobs` | `LearnAllBotModule` | `EngineerBotModule`, `HarvesterBotModuleCA`, `ScoutBotModule`, `UnitEffectKnobCentre` | — | ok |
+| `IBotLearnedKnobs` | `LearnAllBotModule` | `EngineerBotModule`, `FransTransportCommanderBotModule`, `HarvesterBotModuleCA`, `ScoutBotModule`, `UnitEffectKnobCentre` | — | ok |
 | `IBotMainTargetProvider` | `MasterAiBotModule` | `BaseFrontBackPlannerBotModule`, `BotLearnedPriors`, `DefenseCoveragePlanner`, `LearnAllBotModule`, `PlanBanditBotModule` | — | ok |
 | `IBotMapFeatures` | `ContextFeatureProviderBotModule` | — | — | DEAD-END |
 | `IBotMcvExpansionSiteProvider` | — | `McvExpansionManagerBotModule` | — | STARVED |
@@ -231,6 +232,7 @@ Each `IBot*` seam: who provides it, who consumes it. `STARVED` = consumed but no
 | `IBotThreatAnalysis` | `CombatAnalysisBotModule` | `ArmyFirstBotModule`, `MasterAiBotModule` | — | ok |
 | `IBotThreatPredictionProvider` | `MasterAiBotModule` | `ArmyStagingBotModule` | — | ok |
 | `IBotTick` | `ArmyFirstBotModule`, `ArmyStagingBotModule`, `BaseBuilderBotModuleCA`, `BaseRepairBotModule`, `BeaconResponderBotModule`, `BotLearnedPriors`, `BotOwnAssetIndex`, `BotOwnershipWatchdog`, `BotUnitLeaseRegistry`, `BridgeRepairBotModule`, `BuildOrderKnobsBotModule`, `CaptureManagerBotModuleCA`, `CombatAnalysisBotModule`, `ContextFeatureProviderBotModule`, `CratePickupBotModule`, `DeployBotModule`, `EngagementLogBotModule`, `EngagementPriorsBotModule`, `EngineerBotModule`, `ExternalBotOrdersManager`, `FightThresholdsBotModule`, `FransAirCommanderBotModule`, `FransBaseBuilderBotModule`, `FransCombatIntelBotModule`, `FransCommandBidBotModule`, `FransCommanderCoreBotModule`, `FransDefenseCommanderBotModule`, `FransEconomicSaturationBotModule`, `FransGeneralBotModule`, `FransGroundCommanderBotModule`, `FransGroundTransferBotModule`, `FransHarvesterBotModule`, `FransMcvExpansionManagerBotModule`, `FransMineClusterBotModule`, `FransMinelayerBotModule`, `FransSeaCommanderBotModule`, `FransSpecOpsCommanderBotModule`, `FransStrategicMapBotModule`, `FransSupplyTruckBotModule`, `FransSupportCoordinatorBotModule`, `FransSupportPowerBotModule`, `FransTransportCommanderBotModule`, `FransUnitBuilderBotModule`, `FransbotControllerBotModule`, `GarrisonDefenseBotModule`, `HarvesterBotModuleCA`, `InMatchAdaptBotModule`, `LoadCargoBotModule`, `LoadCargoBotModuleAS`, `LoadGarrisonerBotModuleCA`, `MasterAiBotModule`, `McvExpansionManagerBotModule`, `MinelayerBotModule`, `ObservedMinelayerBotModule`, `ObservedStyleBotModule`, `PlugSpawnerBotModuleCA`, `PowerDownBotModule`, `ProductionCensusBotModule`, `RadarContactsBotModule`, `RegionRolesBotModule`, `ResourceMapBotModule`, `ScaleTargetsBotModule`, `SendUnitToAttackBotModule`, `SiegeEvaluatorBotModule`, `SquadDesireBotModule`, `SupportPowerBotASModule`, `SupportPowerBotModule`, `SupportPowerSliceBotModule`, `TacticalMapBotModule`, `UnitRepairBotModule` | `ModularBot` | multicast (ModularBot ticks every enabled module) | ok |
+| `IBotTransportTopology` | `BotTransportTopology` | `FransTransportCommanderBotModule` | — | ok |
 | `IBotUnitEffectCentre` | `UnitEffectKnobCentre` | — | — | DEAD-END |
 | `IBotUnitLeaseLost` | `BridgeRepairBotModule`, `HarvesterBotModuleCA` | `BotUnitLeaseRegistry` | owner-matched dispatch (BotUnitLeaseRegistry calls a provider's LeaseLost only when its type name is the lost lease's previous owner) | ok |
 | `IBotUnitLeases` | `BotUnitLeaseRegistry` | — | — | ok |
@@ -423,7 +425,7 @@ Each row: a `BotTick` consumer positioned BEFORE the `IBotTick` provider it read
 | R1 | ERROR | `BotLimits@hard` gate `hardbot && !classicbot`: terms never co-hold for any bot type — unreachable |
 | R1 | ERROR | `SupportPowerBotASModule@wc2` gate `genericbot && !sp-slice`: terms never co-hold for any bot type — unreachable |
 | R1 | ok | 122 gated instances checked; 0 dormant on master until their increment arm |
-| R2 | ok | 147 switch targets verified |
+| R2 | ok | 153 switch targets verified |
 | R3 | WARN | DEAD-END `IBotAheadFactsProvider`: provided by `MasterAiBotModule`; no consumer |
 | R3 | WARN | DEAD-END `IBotAttackSnapshotter`: provided by `EngagementLogBotModule`; no consumer |
 | R3 | WARN | DEAD-END `IBotCapturerTargetAllowance`: provided by `EngineerBotModule`; no consumer |
@@ -513,8 +515,8 @@ Each row: a `BotTick` consumer positioned BEFORE the `IBotTick` provider it read
 | R8 | ERROR | `ProductionCensusBotModule` implements IBotTick but has no declared layer — add it to LAYER_OF (the tick-phase declaration) |
 | R8 | ERROR | `SquadDesireBotModule` implements IBotTick but has no declared layer — add it to LAYER_OF (the tick-phase declaration) |
 | R8 | ERROR | `SupportPowerSliceBotModule` implements IBotTick but has no declared layer — add it to LAYER_OF (the tick-phase declaration) |
-| R8 | ok | 85 ticking instances in declared order; 29 last-tick read edges (documented in the doc), 9 reads of call-time providers, 0 declared fresh edges |
+| R8 | ok | 85 ticking instances in declared order; 29 last-tick read edges (documented in the doc), 10 reads of call-time providers, 0 declared fresh edges |
 
 11 ERROR, 61 WARN
 
-R1 checked 122 gated bot-module instances; R2 checked 147 switch targets. Modules marked *(no source)* live in `engine/` assemblies absent from this worktree — they are listed from yaml only, and C#-side checks skip them rather than fail.
+R1 checked 122 gated bot-module instances; R2 checked 153 switch targets. Modules marked *(no source)* live in `engine/` assemblies absent from this worktree — they are listed from yaml only, and C#-side checks skip them rather than fail.
