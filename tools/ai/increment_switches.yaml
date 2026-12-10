@@ -153,6 +153,7 @@ effect_classes:
   EB_learn_all: restraint
   ED_siege_memory: restraint
   scout_region_cooloff: neutral  # OBSERVATION-GAP P0 (DELTA_02 K3, DELTA_03 N2/N3): a served scout target is left at once and a region left unserved is skipped for the learned cool-off (soonest-ending when all cool); changes which region a scout looks at, holds nothing back
+  own_asset_index: neutral  # SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2): own buildings read from the shared own-asset index instead of a world walk; same actors, same order, no decision changes
   scout_look_unit: capability  # OBSERVATION-GAP P0 D2(e) (DELTA_03 N1 option (b)): with no scout held, one cheap idle combat unit takes a single look at a published unseen interest cell under a Scout lease; the squad manager re-adopts it after the lease ends; nothing is held back
 
 groups:
@@ -599,3 +600,6 @@ groups:
   scout_look_unit:                   # OBSERVATION-GAP P0 D2(e) (DELTA_01 C3, DELTA_02 K2, DELTA_03 N1 option (b)). Needs the lease registry (armed in ai.yaml; without one the look never starts) and a scout-interest provider (crawl_goal_scout or gc_scout_01; without a published cell it never starts). Off = no look-unit; an interest with no living scout has no executor.
     ScoutBotModule:
       LookUnitEnabled: true
+  own_asset_index:                   # SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2). No dependency. Off = the index is never hooked and every reader keeps its own world walk.
+    BotOwnAssetIndex:
+      OwnAssetIndex01: true

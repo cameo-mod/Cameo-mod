@@ -2362,12 +2362,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			// Own buildings: the bot always knows its own (fog hides the enemy, not us).
-			foreach (var a in world.Actors)
+			// SHARED-INDEX-01: from the shared own-asset index when it is armed (same actors, same id order), else the world walk.
+			var ownIndexed = OwnIndexedBuildings();
+			if (ownIndexed != null)
 			{
-				if (a.IsDead || !a.IsInWorld || a.Owner != player || !a.Info.HasTraitInfo<BuildingInfo>())
-					continue;
+				foreach (var a in ownIndexed)
+					if (!a.IsDead && a.IsInWorld && a.Owner == player)
+						Count(a.Location, player);
+			}
+			else
+			{
+				foreach (var a in world.Actors)
+				{
+					if (a.IsDead || !a.IsInWorld || a.Owner != player || !a.Info.HasTraitInfo<BuildingInfo>())
+						continue;
 
-				Count(a.Location, player);
+					Count(a.Location, player);
+				}
 			}
 
 			// Enemy buildings: BELIEF - what this bot has seen and still remembers, not what stands there.
@@ -2946,11 +2957,37 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Own buildings only: fog hides the enemy, never us, so this enumeration stays live and is
 			// identical to the donor's.
 			var cells = new HashSet<CPos>();
+			var ownIndexed = OwnIndexedBuildings();
+			if (ownIndexed != null)
+			{
+				foreach (var a in ownIndexed)
+					if (!a.IsDead && a.IsInWorld && a.Owner == player)
+						cells.Add(a.Location);
+
+				return cells;
+			}
+
 			foreach (var a in world.Actors)
 				if (!a.IsDead && a.IsInWorld && a.Owner == player && a.Info.HasTraitInfo<BuildingInfo>())
 					cells.Add(a.Location);
 
 			return cells;
+		}
+
+		// SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2): the own buildings from the shared own-asset index, or null while it is not armed (switch off, not a bot
+		// at load, not seeded yet): the caller then keeps its world walk. The index classes a building by the same BuildingInfo test the walks use.
+		OpenRA.Mods.CA.Traits.IBotOwnAssets ownAssets;
+		bool ownAssetsResolved;
+
+		IReadOnlyList<Actor> OwnIndexedBuildings()
+		{
+			if (!ownAssetsResolved)
+			{
+				ownAssetsResolved = true;
+				ownAssets = player.PlayerActor.TraitsImplementing<OpenRA.Mods.CA.Traits.IBotOwnAssets>().FirstOrDefault();
+			}
+
+			return ownAssets != null && ownAssets.Armed ? ownAssets.Of(OpenRA.Mods.CA.Traits.OwnAssetClass.Building) : null;
 		}
 
 		#endregion
