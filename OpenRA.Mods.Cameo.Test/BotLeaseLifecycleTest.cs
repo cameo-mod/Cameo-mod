@@ -453,7 +453,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(registry, Does.Contain("migrated.Count > 0"), "an empty set is a cheap no");
 
 			var yaml = Source("packaging/ai.yaml");
-			Assert.That(yaml, Does.Not.Contain("MigratedModules"), "no module is migrated yet (UBA-LEASE-MIGRATE has no owner)");
+			Assert.That(yaml.Split("MigratedModules:").Length - 1, Is.EqualTo(1), "one list, in the generic registry block");
+			Assert.That(yaml, Does.Contain("		MigratedModules: HarvesterBotModuleCA
+"), "exactly the lanes that were proven strict (CONSOLIDATE-FINISH L1: the harvester lane)");
 		}
 
 		[Test]

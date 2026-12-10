@@ -4499,6 +4499,10 @@ Player:
 			zerg_greaterspire: zerg_spire
 	BotUnitLeaseRegistry:
 		EnforceAtOrderGate: true
+		# CONSOLIDATE-FINISH L1: the first strict lane. The order gate refuses any order HarvesterBotModuleCA issues for a unit that holds no live lease (every one of its
+		# order sites claims the Harvest lease first). The value is the module TYPE name; an instance name such as HarvesterBotModuleCA@generic matches no issuer.
+		# Needs HarvesterSingleOwner: true on the same bot (pinned by HarvesterLaneTest).
+		MigratedModules: HarvesterBotModuleCA
 		LeaseGenerationTokens: true
 		# UBA-CORE-02-STALE: a queued order is dropped at the gate when its issuer's own lease on the unit was replaced after queueing (ablation row stale_order_guard).
 		StaleOrderGuard: true
