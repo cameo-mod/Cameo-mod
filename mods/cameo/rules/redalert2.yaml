@@ -5003,6 +5003,8 @@ ra2shkhero:
 		Amount: -10000
 		Delay: 1
 		RequiresCondition: tesladischargearmor && !tesladischargearmorcooldown && EnemyInMaxProximity
+	PhysicalStateAuraConsumer@EnemyProximity:
+		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor
 	PhysicalStateBar@EnemyProximity:
 		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor
 	WithPhysicalStateColoredOverlay@EnemyProximity:

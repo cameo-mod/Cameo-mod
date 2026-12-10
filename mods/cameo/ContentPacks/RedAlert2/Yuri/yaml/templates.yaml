@@ -56,6 +56,8 @@
 		Amount: -10000
 		Delay: 1
 		RequiresCondition: chaosgasemitters && !chaosgasemitterscooldown && EnemyInMaxProximity
+	PhysicalStateAuraConsumer@EnemyProximity:
+		RequiresCondition: yuri_doctrine_chaosgasemitters
 	PhysicalStateBar@EnemyProximity:
 		RequiresCondition: yuri_doctrine_chaosgasemitters
 	WithPhysicalStateColoredOverlay@EnemyProximity:
@@ -150,6 +152,8 @@
 		Amount: -10000
 		Delay: 1
 		RequiresCondition: psionicshields && !psionicshieldscooldown && EnemyInMaxProximity
+	PhysicalStateAuraConsumer@EnemyProximity:
+		RequiresCondition: yuri_doctrine_psionicvehicleshields
 	PhysicalStateBar@EnemyProximity:
 		RequiresCondition: yuri_doctrine_psionicvehicleshields
 	WithPhysicalStateColoredOverlay@EnemyProximity:
