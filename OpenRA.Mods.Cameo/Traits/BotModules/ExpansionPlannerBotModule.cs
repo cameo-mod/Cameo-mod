@@ -338,6 +338,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Cover = own armed-building value within FrontCoverRadiusCells of the frontier of at least FrontCoverMinValue (the same reading the contested-front gate uses). Beyond cover, or with FrontCoverMinValue 0, the gate applies as before.",
 			"Needs UseCrawlSafety. Off = the parity gate reads every optional link.")]
 		public readonly bool CrawlParityCoverExempt = false;
+		[Desc("BOT-WORLD-MODEL-01 step 7 table 1 (row bwm_resource_field_table; needs perf_exp_load_models): the field model built in the loading screen is taken from the world's one resource-field table (BotMapModel) instead of scanned again by this bot.",
+			"The validity rule is unchanged (a valuable cell entering or leaving the model, or a different spreader list, drops it at first use). No table, not ready or another valuable set = this bot builds its own, as with the row off.")]
+		public readonly bool UseSharedFieldTable = false;
+
+		/// <summary>True when this planner would build the field model at load and may take it from the world table.</summary>
+		public bool UsesSharedFieldTable => UseSharedFieldTable && PerfLoadModels && FieldCoverage && DriveRefineries;
 
 		[Desc("CRAWL-FIX-E X2 FLAP GUARD (ablation row crawl_goal_flap_guard; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3): the committed crawl goal's challenger is the first fitting entry of the itinerary the plan built, and after a beaten release",
 			"that challenger is the pick; a same-plan re-commit of the released field keeps its clocks (row crawl_goal_recommit). With the sub-row crawl_parity_clock_hold a parity refusal starts the pause clock (pause_bound_parked ends it)",
@@ -6203,7 +6209,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// scanned once (public map data: the initial geometry, never re-read for depletion — DESIGN §19.1b).
 		/// </summary>
 		// The enabled seed-spreading resource actors' cells (neutral map actors placed by the map author: public map data). One site, shared by the anchor model and the load check.
-		List<CPos> SpreaderCells()
+		List<CPos> SpreaderCells() => SpreaderCellsOf(world);
+
+		internal static List<CPos> SpreaderCellsOf(World world)
 		{
 			var spreaders = new List<CPos>();
 			foreach (var tp in world.ActorsWithTrait<ISeedableResource>())
@@ -6239,7 +6247,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();
 		}
 
-		static List<CPos> ValuableCells(IResourceLayer layer, System.Collections.Frozen.FrozenSet<string> valuable, Map map)
+		internal static List<CPos> ValuableCells(IResourceLayer layer, System.Collections.Frozen.FrozenSet<string> valuable, Map map)
 		{
 			var cells = new List<CPos>();
 			foreach (var cell in map.AllCells)

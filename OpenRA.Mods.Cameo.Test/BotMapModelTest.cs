@@ -1,0 +1,141 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Frozen;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using OpenRA.Mods.Cameo.Traits;
+using OpenRA.Mods.Cameo.Traits.BotModules;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// BOT-WORLD-MODEL-01 step 7 table 1 (row bwm_resource_field_table): the world's one resource-field table and the planner's use of it.
+	[TestFixture]
+	public sealed class BotMapModelTest
+	{
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static readonly FrozenSet<string> Valuable = new[] { "Tiberium", "Gems" }.ToFrozenSet();
+
+		// Two fields (one 8-connected diagonal pair, one far block) given in a scrambled order, plus one spreader.
+		static List<CPos> Cells() => [new(10, 10), new(2, 3), new(11, 11), new(2, 2), new(3, 3), new(12, 10)];
+
+		static List<CPos> Spreaders() => [new CPos(20, 20)];
+
+		[Test]
+		public void TheTableHoldsExactlyWhatThePerBotBuildHolds()
+		{
+			var cells = Cells();
+			var table = BotResourceFieldTable.Build(Valuable, cells, Spreaders());
+			var own = ExpansionPlannerBotModule.ResourceFields(Cells());
+			Assert.That(table.Fields.Count, Is.EqualTo(own.Count));
+			for (var i = 0; i < own.Count; i++)
+				Assert.That(table.Fields[i], Is.EqualTo(own[i]), "field " + i + ": same cells in the same order, so the same id");
+
+			Assert.That(table.Fields[0][0], Is.EqualTo(new CPos(2, 2)), "fields are ordered by their smallest cell");
+			Assert.That(table.Spreaders, Is.EqualTo(Spreaders()));
+			Assert.That(table.ValuableTypes.SetEquals(Valuable), Is.True);
+			Assert.That(table.CellCount, Is.EqualTo(cells.Count));
+			Assert.That(table.Ready, Is.True);
+			Assert.That(table.Generation, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void TheDirtyLatchFollowsTheSameRuleAsThePerBotWatch()
+		{
+			var table = BotResourceFieldTable.Build(Valuable, Cells(), Spreaders());
+			table.NoteCellChanged(new CPos(2, 2), "Tiberium");
+			Assert.That(table.CellsDirty, Is.False, "a density change on a model cell");
+			table.NoteCellChanged(new CPos(40, 40), "Dirt");
+			Assert.That(table.CellsDirty, Is.False, "a non-valuable type elsewhere");
+			table.NoteCellChanged(new CPos(2, 2), "Dirt");
+			Assert.That(table.CellsDirty, Is.True, "a model cell turned into a non-valuable type");
+			table.NoteCellChanged(new CPos(2, 2), "Tiberium");
+			Assert.That(table.CellsDirty, Is.True, "a latch: never reset");
+
+			var grown = BotResourceFieldTable.Build(Valuable, Cells(), Spreaders());
+			grown.NoteCellChanged(new CPos(40, 40), "Gems");
+			Assert.That(grown.CellsDirty, Is.True, "a valuable cell appeared outside the model");
+
+			var mined = BotResourceFieldTable.Build(Valuable, Cells(), Spreaders());
+			mined.NoteCellChanged(new CPos(3, 3), null);
+			Assert.That(mined.CellsDirty, Is.True, "a model cell emptied");
+		}
+
+		[Test]
+		public void TheWatchEndsOnlyWhenTheLoadIsOverAndEveryReaderHasLetGo()
+		{
+			var table = BotResourceFieldTable.Build(Valuable, Cells(), Spreaders());
+			var stops = 0;
+			table.Attach(() => stops++);
+			table.Watch();
+			table.Watch();
+			table.Release();
+			Assert.That(stops, Is.EqualTo(0), "one reader still holds it");
+			table.Release();
+			Assert.That(stops, Is.EqualTo(0), "a planner that has not had its WorldLoaded yet could still take the table");
+			Assert.That(table.Listening, Is.True);
+			table.LoadFinished();
+			Assert.That(stops, Is.EqualTo(1));
+			Assert.That(table.Listening, Is.False);
+			table.Release();
+			table.LoadFinished();
+			Assert.That(stops, Is.EqualTo(1), "stopped once");
+
+			var unread = BotResourceFieldTable.Build(Valuable, Cells(), Spreaders());
+			var unreadStops = 0;
+			unread.Attach(() => unreadStops++);
+			unread.LoadFinished();
+			Assert.That(unreadStops, Is.EqualTo(1), "a table nobody took stops listening when the load is over");
+		}
+
+		[Test]
+		public void ThePlannerTakesTheTableOnlyThroughItsOwnRowAndKeepsTheOldPath()
+		{
+			var load = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.LoadModels.cs");
+			Assert.That(load, Does.Contain("var shared = Info.UsesSharedFieldTable"));
+			Assert.That(load, Does.Contain("world.WorldActor.TraitsImplementing<IBotMapModel>().FirstOrDefault()?.ResourceFieldsFor(valuable)"));
+			Assert.That(load, Does.Contain("var cells = ValuableCells(layer, valuable, world.Map);"), "the per-bot build is the untouched else branch");
+			Assert.That(load, Does.Contain("fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();"));
+			Assert.That(load, Does.Contain("LoadModelStillValid(LoadCellsDirty,"), "the validity rule reads the shared latch when the table was taken");
+			Assert.That(load, Does.Contain("loadTable.Release();"));
+
+			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
+			Assert.That(planner, Does.Contain("public readonly bool UseSharedFieldTable = false;"));
+			Assert.That(planner, Does.Contain("public bool UsesSharedFieldTable => UseSharedFieldTable && PerfLoadModels && FieldCoverage && DriveRefineries;"));
+			Assert.That(planner, Does.Contain("internal static List<CPos> SpreaderCellsOf(World world)"));
+			Assert.That(planner, Does.Contain("List<CPos> SpreaderCells() => SpreaderCellsOf(world);"));
+		}
+
+		[Test]
+		public void TheWorldTraitBuildsOnlyForPlannersThatReadItAndIsArmedInTheYaml()
+		{
+			var model = Source("mods/Cameo/Traits/World/BotMapModel.cs");
+			Assert.That(model, Does.Contain("public readonly bool ResourceFieldTable01 = false;"));
+			Assert.That(model, Does.Contain("if (!info.ResourceFieldTable01)"));
+			Assert.That(model, Does.Contain("if (planner == null || !planner.UsesSharedFieldTable)"));
+			Assert.That(model, Does.Contain("if (!p.IsBot)"));
+			Assert.That(model, Does.Not.Contain("ActorsWithTrait").And.Not.Contain("world.Actors"), "the spreader read stays the one site in ExpansionPlannerBotModule.cs (fog audit count)");
+
+			var ai = Source("packaging/ai.yaml");
+			Assert.That(ai, Does.Contain("\tBotMapModel:\n\t\tResourceFieldTable01: true"));
+			Assert.That(ai, Does.Contain("UseSharedFieldTable: true"));
+
+			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("\r\n", "\n");
+			Assert.That(spec, Does.Contain("bwm_resource_field_table: neutral"));
+			Assert.That(spec, Does.Contain("bwm_resource_field_table: [perf_exp_load_models]"));
+			Assert.That(spec, Does.Contain("    BotMapModel:\n      ResourceFieldTable01: true\n    ExpansionPlannerBotModule:\n      UseSharedFieldTable: true"));
+		}
+	}
+}

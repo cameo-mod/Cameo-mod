@@ -28,7 +28,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		bool loadModelPending;
 		bool loadModelBuilding;
-		List<CPos> loadSpreaders;
+		IReadOnlyList<CPos> loadSpreaders;
+		IBotResourceFieldTable loadTable;
 		HashSet<CPos> loadCellSet;
 		System.Collections.Frozen.FrozenSet<string> loadValuable;
 		IResourceLayer loadLayer;
@@ -58,14 +59,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (layer == null || valuable == null || valuable.Count == 0)
 				return;
 
+			// BOT-WORLD-MODEL-01 step 7 table 1: the world's one table, when it is built for this valuable set. The fields and the spreader list are what this bot would have built
+			// (same builders, same map at load); only the map-wide scan is not repeated. The zone model is per bot (it depends on this bot's own radii) and is built from them as before.
+			var shared = Info.UsesSharedFieldTable
+				? world.WorldActor.TraitsImplementing<IBotMapModel>().FirstOrDefault()?.ResourceFieldsFor(valuable)
+				: null;
+			if (shared != null && !shared.Ready)
+				shared = null;
+
 			loadModelBuilding = true;
 			try
 			{
-				var cells = ValuableCells(layer, valuable, world.Map);
-				loadSpreaders = SpreaderCells();
-				fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();
-				loadCellSet = new HashSet<CPos>(cells);
-				loadValuable = valuable;
+				if (shared != null)
+				{
+					loadSpreaders = shared.Spreaders;
+					fields = shared.Fields.Select((component, i) => new RefineryField(i, component.ToList())).ToList();
+					loadValuable = shared.ValuableTypes;
+				}
+				else
+				{
+					var cells = ValuableCells(layer, valuable, world.Map);
+					loadSpreaders = SpreaderCells();
+					fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();
+					loadCellSet = new HashSet<CPos>(cells);
+					loadValuable = valuable;
+				}
+
 				if (Info.RefDemand)
 					EnsureZoneModel(loadSpreaders);
 			}
@@ -74,11 +93,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				loadModelBuilding = false;
 			}
 
-			loadLayer = layer;
-			loadCellsDirty = false;
-			layer.CellChanged += LoadCellChanged;
+			if (shared != null)
+			{
+				loadTable = shared;
+				shared.Watch();
+			}
+			else
+			{
+				loadLayer = layer;
+				loadCellsDirty = false;
+				layer.CellChanged += LoadCellChanged;
+			}
+
 			loadModelPending = true;
 		}
+
+		// The shared table's latch when this bot took it, else this bot's own watch.
+		bool LoadCellsDirty => loadTable != null ? loadTable.CellsDirty : loadCellsDirty;
 
 		void LoadCellChanged(CPos cell, string type)
 		{
@@ -89,6 +120,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Ends the watch: once at the first use of the model, or when the planner is disposed before it.
 		void ReleaseLoadWatch()
 		{
+			if (loadTable != null)
+			{
+				loadTable.Release();
+				loadTable = null;
+			}
+
 			if (loadLayer != null)
 				loadLayer.CellChanged -= LoadCellChanged;
 
@@ -102,7 +139,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			loadModelPending = false;
 			var valuable = resourceMap?.Info.ValuableResourceTypes;
 			var valid = valuable != null && valuable.Count > 0
-				&& LoadModelStillValid(loadCellsDirty, ReferenceEquals(valuable, loadValuable) || valuable.SetEquals(loadValuable), loadSpreaders, SpreaderCells())
+				&& LoadModelStillValid(LoadCellsDirty, ReferenceEquals(valuable, loadValuable) || valuable.SetEquals(loadValuable), loadSpreaders, SpreaderCells())
 				// The zone model is the replan's only when the replan would build one (the row, the trait and the ablation latch decide at first use).
 				&& (zoneAnchors == null || RefDemandOn);
 			if (valid)
