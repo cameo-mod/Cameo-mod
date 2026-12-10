@@ -211,10 +211,11 @@ namespace OpenRA.Mods.CA.Traits
 				switch (ExpYardP1RefineryCA.SideOf(isOwn, isAlly, isEnemy, isEnemy && a.CanBeViewedByPlayer(player)))
 				{
 					case ExpYardP1RefineryCA.Side.Friendly:
+						// ORCH K2: friendly protection is read only through the DEF-Q9 site-defence accessor (ValuedCost until T4, then the Operational effect).
 						if (isOwn)
-							own += ValuedCost(a.Info);
+							own += SiteDefenceValue.Friendly(a.Info, a);
 						else
-							allied += ValuedCost(a.Info);
+							allied += SiteDefenceValue.Friendly(a.Info, a);
 						break;
 					case ExpYardP1RefineryCA.Side.Enemy:
 						enemy += ValuedCost(a.Info);
@@ -260,7 +261,7 @@ namespace OpenRA.Mods.CA.Traits
 							continue;
 
 						if (q.RemainingTimeActual(item) <= buildEta)
-							sum += ValuedCost(info);
+							sum += SiteDefenceValue.Friendly(info); // ORCH K2: a queued (committed) item, standing = null
 					}
 				}
 			}

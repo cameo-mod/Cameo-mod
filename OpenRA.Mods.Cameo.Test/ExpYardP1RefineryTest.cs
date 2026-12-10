@@ -10,8 +10,10 @@
 
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Common.Traits;
 using Step = OpenRA.Mods.CA.Traits.ExpYardP1RefineryCA.Step;
 using Threat = OpenRA.Mods.CA.Traits.ExpYardP1RefineryCA.Threat;
 using Want = OpenRA.Mods.CA.Traits.ExpYardP1RefineryCA.Want;
@@ -206,6 +208,24 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ExpYardP1RefineryCA.RollHolds(true, false, true, true, true), Is.False, "not a refinery");
 			Assert.That(ExpYardP1RefineryCA.RollHolds(true, true, false, true, true), Is.False, "the yard no longer wants its refinery");
 			Assert.That(ExpYardP1RefineryCA.RollHolds(false, true, true, true, true), Is.False, "switch off: the roll is unchanged");
+		}
+
+		[Test]
+		public void FriendlyStrengthIsReadThroughTheSiteDefenceAccessorWhichIsValuedCostToday()
+		{
+			// ORCH K2: one allocator-owned accessor; until T4 it is the type's ValuedCost, for a standing (own or allied) actor and a queued item alike.
+			var valued = new ValuedInfo();
+			FieldLoader.LoadFieldOrProperty(valued, "Cost", "800");
+			var turret = new ActorInfo("test_turret", new BuildingInfo(), valued);
+			Assert.That(SiteDefenceValue.Friendly(turret), Is.EqualTo(800), "queued (committed)");
+			Assert.That(SiteDefenceValue.Friendly(turret, null), Is.EqualTo(800));
+			Assert.That(SiteDefenceValue.Friendly(new ActorInfo("test_free", new BuildingInfo())), Is.Zero, "no ValuedInfo = 0, as ValuedCost");
+			Assert.That(SiteDefenceValue.Friendly(null), Is.Zero);
+
+			// The EXP friendly sums (own, allied, queued) call only the accessor; ValuedCost stays for the enemy side and the refinery pick.
+			var exp = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ExpYardP1.cs");
+			Assert.That(Regex.Matches(exp, @"(own|allied|sum) \+= SiteDefenceValue\.Friendly\(").Count, Is.EqualTo(3));
+			Assert.That(Regex.Matches(exp, @"(own|allied|sum) \+= ValuedCost\(").Count, Is.Zero);
 		}
 
 		[Test]
