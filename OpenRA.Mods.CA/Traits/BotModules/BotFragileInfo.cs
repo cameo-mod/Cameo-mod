@@ -8,13 +8,15 @@
  */
 #endregion
 
+using System.Linq;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
 	// FRAGILE-TEMPLATE-01: a marker with no logic. The Cameo rules put BotFragile on the fragile templates
 	// (^Superweapon, ^PrimarySuperweapon, the cash-trickler templates, ^IsTechnoBuilding) and on the special cases.
-	// The bot reads it with HasTraitInfo<BotFragileInfo>() and the bot fragile set is exactly the marker set.
+	// The bot never reads the marker alone: it reads it through BotFragileRule.IsFragile.
 	[Desc("Marks the actor as fragile for the bot (no runtime logic).")]
 	public class BotFragileInfo : TraitInfo
 	{
@@ -25,4 +27,15 @@ namespace OpenRA.Mods.CA.Traits
 	}
 
 	public sealed class BotFragile { }
+
+	/// <summary>
+	/// The one fragility rule: a marked actor is fragile only when it is a Building that a player queue can build.
+	/// Neutral map derricks (no Buildable), units (no Building) and Queue: Null upgrade states are not fragile.
+	/// </summary>
+	public static class BotFragileRule
+	{
+		public static bool IsFragile(ActorInfo info) =>
+			info.HasTraitInfo<BotFragileInfo>() && info.HasTraitInfo<BuildingInfo>()
+			&& info.TraitInfos<BuildableInfo>().Any(b => b.Queue.Any(q => q != "Null"));
+	}
 }

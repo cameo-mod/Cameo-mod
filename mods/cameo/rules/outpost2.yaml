@@ -919,6 +919,7 @@ EDEN_RESIDENCE:
 		Description: actor_eden_residence.description
 
 EDEN_LAB_BASIC:
+	BotFragile:
 	Inherits: ^OP2BaseBasicLab
 	Tooltip:
 		Name: Eden Basic Lab
@@ -982,6 +983,7 @@ EDEN_UNIVERSITY:
 		Description: eden_university.description
 
 EDEN_LAB_STANDARD:
+	BotFragile:
 	Inherits: ^OP2BaseLabStandard
 	Tooltip:
 		Name: Eden Standard Lab
@@ -996,6 +998,7 @@ EDEN_LAB_STANDARD:
 		Description: eden_lab_standard.description
 
 EDEN_DIRT:
+	BotFragile:
 	Inherits: ^OP2BaseDirt
 	Tooltip:
 		Name: Eden Dirt
@@ -1112,6 +1115,7 @@ EDEN_GORF:
 		Description: eden_gorf.description
 
 EDEN_LAB_ADVANCED:
+	BotFragile:
 	Inherits: ^OP2BaseLabAdvanced
 	#1800
 	Tooltip:
@@ -1127,6 +1131,7 @@ EDEN_LAB_ADVANCED:
 		Description: eden_lab_advanced.description
 
 EDEN_SPACEPORT:
+	BotFragile:
 	Inherits: ^OP2BaseSpaceport
 	#1800
 	Tooltip:
@@ -2136,6 +2141,7 @@ PLYMOUTH_RESIDENCE:
 		Description: plymouth_residence.description
 
 PLYMOUTH_BASIC_LAB:
+	BotFragile:
 	Inherits: ^OP2BaseBasicLab
 	Tooltip:
 		Name: Plymouth Basic Lab
@@ -2200,6 +2206,7 @@ PLYMOUTH_UNIVERSITY:
 		Description: plymouth_university.description
 
 PLYMOUTH_LAB_STANDARD:
+	BotFragile:
 	Inherits: ^OP2BaseLabStandard
 	Tooltip:
 		Name: Plymouth Standard Lab
@@ -2213,6 +2220,7 @@ PLYMOUTH_LAB_STANDARD:
 		Description: plymouth_lab_standard.description
 
 PLYMOUTH_DIRT:
+	BotFragile:
 	Inherits: ^OP2BaseDirt
 	Tooltip:
 		Name: Plymouth Dirt
@@ -2292,6 +2300,7 @@ PLYMOUTH_GORF:
 		Description: plymouth_gorf.description
 
 PLYMOUTH_LAB_ADVANCED:
+	BotFragile:
 	Inherits: ^OP2BaseLabAdvanced
 	#1800
 	Tooltip:
@@ -2307,6 +2316,7 @@ PLYMOUTH_LAB_ADVANCED:
 		Description: plymouth_lab_advanced.description
 
 PLYMOUTH_SPACEPORT:
+	BotFragile:
 	Inherits: ^OP2BaseSpaceport
 	#1800
 	Tooltip:

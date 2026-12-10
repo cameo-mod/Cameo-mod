@@ -103,7 +103,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			try
 			{
 				tagMap = BotTargetTags.BuildTagMap(world.Map.Rules);
-				rulesetFragileTypes = world.Map.Rules.Actors.Where(a => a.Value.HasTraitInfo<BotFragileInfo>()).Select(a => a.Key).ToHashSet(StringComparer.Ordinal);
+				rulesetFragileTypes = world.Map.Rules.Actors.Where(a => BotFragileRule.IsFragile(a.Value)).Select(a => a.Key).ToHashSet(StringComparer.Ordinal);
 				categoryCache = new Dictionary<string, string>(StringComparer.Ordinal);
 				techDepth = BuildTechDepths(world.Map.Rules);
 				superpowerTokens = BuildSuperpowerTokens(world.Map.Rules);
@@ -811,7 +811,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			var crawl = builder != null
 				? builder.IsFragileType(actorName)
 				: rulesetFragileTypes != null && rulesetFragileTypes.Contains(actorName)
-					|| world.Map.Rules.Actors.TryGetValue(actorName, out var fragileInfo) && fragileInfo.HasTraitInfo<BotFragileInfo>();
+					|| world.Map.Rules.Actors.TryGetValue(actorName, out var fragileInfo) && BotFragileRule.IsFragile(fragileInfo);
 			return PlayerTelemetryMath.BuildingCategory(defence, refinery, crawl);
 		}
 

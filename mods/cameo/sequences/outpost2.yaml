@@ -182,7 +182,6 @@ eden_residence:
 		Filename: op2_shared_icons|eden_residence_icon.png
 
 eden_lab_basic:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib3
 	statusgreen:
@@ -296,7 +295,6 @@ eden_university:
 		Filename: op2_shared_icons|eden_university_icon.png
 
 eden_lab_standard:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib3
 	statusgreen:
@@ -319,7 +317,6 @@ eden_lab_standard:
 		Filename: op2_shared_icons|eden_lab_standard_icon.png
 
 eden_dirt:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib2
 	statusgreen:
@@ -426,7 +423,6 @@ eden_gorf:
 		Filename: op2_shared_icons|eden_gorf_icon.png
 
 eden_lab_advanced:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib2
 	statusgreen:
@@ -449,7 +445,6 @@ eden_lab_advanced:
 		Filename: op2_shared_icons|eden_lab_advanced_icon.png
 
 eden_spaceport:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib1
 	statusgreen:
@@ -1144,7 +1139,6 @@ plymouth_residence:
 		Filename: op2_shared_icons|plymouth_residence_icon.shp
 
 plymouth_basic_lab:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib3
 	statusgreen:
@@ -1214,7 +1208,6 @@ plymouth_university:
 		Filename: op2_shared_icons|plymouth_university_icon.shp
 
 plymouth_lab_standard:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib3
 	statusgreen:
@@ -1238,7 +1231,6 @@ plymouth_lab_standard:
 		Filename: op2_shared_icons|plymouth_lab_standard_icon.shp
 
 plymouth_dirt:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib2
 	statusgreen:
@@ -1285,7 +1277,6 @@ plymouth_gorf:
 		Filename: op2_shared_icons|plymouth_gorf_icon.shp
 
 plymouth_lab_advanced:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib2
 	statusgreen:
@@ -1309,7 +1300,6 @@ plymouth_lab_advanced:
 		Filename: op2_shared_icons|plymouth_lab_advanced_icon.shp
 
 plymouth_spaceport:
-	BotFragile:
 	Inherits: ^OP2Building
 	Inherits@bib: ^WithBuildingBib1
 	statusgreen:

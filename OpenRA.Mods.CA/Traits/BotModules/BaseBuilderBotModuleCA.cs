@@ -901,7 +901,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Player player;
 		readonly ProductionCostCache costCache = new();
 
-		// FRAGILE-TEMPLATE-01: the fragile set = the BotFragile marker set; built once in Created.
+		// FRAGILE-TEMPLATE-01: the fragile set = BotFragileRule.IsFragile over the ruleset; built once in Created.
 		FrozenSet<string> fragileNames = FrozenSet<string>.Empty;
 		internal int ProductionCost(ProductionQueue queue, ActorInfo actorInfo) => costCache.Get(queue, actorInfo);
 		PlayerResources playerResources;
@@ -1746,7 +1746,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// FRAGILE-TEMPLATE-01: fragile = the BotFragile marker set (templates and special cases), read once from the ruleset.
 			var rulesActors = self.World.Map.Rules.Actors;
-			var markedFragile = rulesActors.Where(a => a.Value.HasTraitInfo<BotFragileInfo>()).Select(a => a.Key).ToFrozenSet();
+			var markedFragile = rulesActors.Where(a => BotFragileRule.IsFragile(a.Value)).Select(a => a.Key).ToFrozenSet();
 			fragileNames = markedFragile;
 #if CAMEO_DEV_LOGGING
 			// FRAGILE-TEMPLATE-01: DEV dump of the marker list (the fragile set itself).
