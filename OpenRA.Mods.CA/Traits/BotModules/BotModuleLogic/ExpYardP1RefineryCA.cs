@@ -131,7 +131,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// S19-R2 (Fable ef067251 N3 / F2): the predicted finish of each queued item, in queue order. Serial: the remaining times of every item ahead plus its own.
-		/// Parallel (ParallelProductionQueue, slot queues): its own remaining time. ClassicParallel: its own remaining time plus that of the EARLIER items with the
+		/// Parallel (slot queues, IHasParallelQueueSlots): its own remaining time. ClassicParallel (ClassicParallelProductionQueue and, per Fable 962dfefc F2, the
+		/// engine ParallelProductionQueue): its own remaining time plus that of the EARLIER items with the
 		/// same name (distinct names take turns and the engine's RemainingTimeActual already scales by that sharing; copies of one name run one after another).
 		/// </summary>
 		public sealed class FinishWalk

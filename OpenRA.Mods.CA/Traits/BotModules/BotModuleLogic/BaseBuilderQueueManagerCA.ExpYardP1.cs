@@ -278,12 +278,13 @@ namespace OpenRA.Mods.CA.Traits
 					if (siteDefence == null && !atYard)
 						continue;
 
-					// Fable ef067251 N3: a parallel queue (the engine's ParallelProductionQueue, or a slot queue such as the Zerg larva queue, which never holds more
-					// items than slots) progresses every item at once: own remaining time. ClassicParallelProductionQueue ticks one item per tick, rotating between
-					// distinct types (TickInner :88-115; RemainingTimeActual :221-229 already scales by that sharing), and runs items of the SAME type one after
-					// another: own time plus the same-type items ahead of it.
-					var shape = q is ParallelProductionQueue || q is IHasParallelQueueSlots ? ExpYardP1RefineryCA.QueueShape.Parallel
-						: q is ClassicParallelProductionQueue ? ExpYardP1RefineryCA.QueueShape.ClassicParallel
+					// Fable ef067251 N3, corrected by Fable 962dfefc F2: only a slot queue (IHasParallelQueueSlots, e.g. the Zerg larva queue, which never holds
+					// more items than slots) progresses every item at once: own remaining time. ClassicParallelProductionQueue (TickInner :88-115) and the engine
+					// ParallelProductionQueue (TickInner :30-44 moves ALL items of the ticked name to the queue end) both tick one item per tick, rotating between
+					// distinct types (their RemainingTimeActual already scales by that sharing), and run items of the SAME type one after another: own time plus
+					// the same-type items ahead of it. No loaded building/defence queue is parallel today.
+					var shape = q is IHasParallelQueueSlots ? ExpYardP1RefineryCA.QueueShape.Parallel
+						: q is ClassicParallelProductionQueue || q is ParallelProductionQueue ? ExpYardP1RefineryCA.QueueShape.ClassicParallel
 						: ExpYardP1RefineryCA.QueueShape.Serial;
 					var finishes = new ExpYardP1RefineryCA.FinishWalk(shape);
 					foreach (var item in q.AllQueued())

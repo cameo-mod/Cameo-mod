@@ -17,14 +17,28 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>
 	/// S20-R1 (Orchestrator S20 triage 2fafbbb1, CONFIRMED engine defect): an unstarted ProductionItem keeps the placeholder RemainingTime = 1 until it reaches
 	/// the head of its queue (engine ProductionQueue.cs ProductionItem ctor), so RemainingTime / RemainingTimeActual of a waiting item reads as "1 tick".
-	/// The ONE shared reading of an item's build ticks, extracted from UnitBuilderBotModuleCA's PR-2 LoadedBuildTicks and used by it and by the
-	/// EXP-FOLLOWUP-01 A2 queued-defence timing.
+	/// The shared reading of an item's build ticks, extracted from UnitBuilderBotModuleCA's PR-2 LoadedBuildTicks. Two readings (Fable 962dfefc F1):
+	/// WorkTicks = the work the item still holds (for LOAD SUMS: a queue that ticks one item per tick drains the sum of its items' own work), and
+	/// ItemTicks = the item's finish time from now (for the EXP-FOLLOWUP-01 A2 queued-defence walk; includes the sharing of a rotating parallel queue).
 	/// </summary>
 	public static class QueueTimeCA
 	{
 		/// <summary>
-		/// The ticks this item still needs: a started item = the queue's RemainingTimeActual (already low-power scaled, and for the classic parallel queue
-		/// scaled by its sharing); an unstarted one = its full build time from the queue, scaled by the queue's LowPowerModifier while power is low.
+		/// Fable 962dfefc F1: the work this item still holds, for a load sum (UnitBuilder LoadedBuildTicks). A started item = its own RemainingTimeActual
+		/// (low-power scaled, NOT multiplied by a parallel queue's sharing, which would count the same ticks once per type in progress); an unstarted one = its
+		/// full build time, low-power scaled.
+		/// </summary>
+		public static int WorkTicks(ProductionQueue queue, ProductionItem item, bool lowPower)
+		{
+			if (item.Started)
+				return Math.Max(0, item.RemainingTimeActual);
+
+			return LowPowerScaled(queue.GetBuildTime(item.ActorInfo, item.BuildableInfo), lowPower, queue.Info.LowPowerModifier);
+		}
+
+		/// <summary>
+		/// The finish reading: a started item = the queue's RemainingTimeActual (already low-power scaled, and for a rotating parallel queue scaled by its
+		/// sharing); an unstarted one = its full build time from the queue, scaled by the queue's LowPowerModifier while power is low. Not for load sums.
 		/// </summary>
 		public static int ItemTicks(ProductionQueue queue, ProductionItem item, bool lowPower)
 		{

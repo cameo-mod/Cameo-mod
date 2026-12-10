@@ -2450,13 +2450,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		// PR-2: build time still loaded in a queue. An item that has not started keeps the placeholder
 		// RemainingTime of 1 until it reaches the head, so it counts its full build time instead.
-		// S20-R1: the one shared reading (QueueTimeCA.ItemTicks; started = RemainingTimeActual, low-power scaled).
+		// S20-R1 + Fable 962dfefc F1: the shared WORK reading (QueueTimeCA.WorkTicks: started = the item's own RemainingTimeActual, no parallel sharing).
 		static long LoadedBuildTicks(ProductionQueue queue)
 		{
 			long ticks = 0;
 			var lowPower = QueueTimeCA.LowPower(queue.Actor.Owner);
 			foreach (var item in queue.AllQueued())
-				ticks += QueueTimeCA.ItemTicks(queue, item, lowPower);
+				ticks += QueueTimeCA.WorkTicks(queue, item, lowPower);
 
 			return ticks;
 		}

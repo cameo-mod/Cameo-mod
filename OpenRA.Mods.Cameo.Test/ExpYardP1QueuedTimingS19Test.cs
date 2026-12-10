@@ -116,7 +116,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(exp, Does.Contain("QueueTimeCA.ItemTicks(q, item, lowPower)"));
 			Assert.That(exp, Does.Not.Contain("q.RemainingTimeActual(item)"));
 			var ub = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
-			Assert.That(ub, Does.Contain("ticks += QueueTimeCA.ItemTicks(queue, item, lowPower);"));
+			// Fable 962dfefc F1: the load sum reads the WORK (the item's own RemainingTimeActual), never the sharing-scaled finish of a parallel queue.
+			Assert.That(ub, Does.Contain("ticks += QueueTimeCA.WorkTicks(queue, item, lowPower);"));
+			Assert.That(ub, Does.Not.Contain("QueueTimeCA.ItemTicks("));
+			var qt = Source("mods/CA/Traits/BotModules/BotModuleLogic/QueueTimeCA.cs");
+			Assert.That(qt, Does.Contain("return Math.Max(0, item.RemainingTimeActual);"));
+
+			// Fable 962dfefc F2: the engine ParallelProductionQueue runs same-name copies one after another (ClassicParallel shape); only slot queues are
+			// own-time only.
+			Assert.That(exp, Does.Contain("var shape = q is IHasParallelQueueSlots ? ExpYardP1RefineryCA.QueueShape.Parallel"));
+			Assert.That(exp, Does.Contain(": q is ClassicParallelProductionQueue || q is ParallelProductionQueue ? ExpYardP1RefineryCA.QueueShape.ClassicParallel"));
 		}
 
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
