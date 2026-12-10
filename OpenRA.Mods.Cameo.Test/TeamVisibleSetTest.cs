@@ -273,6 +273,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheM13CandidateReadsTheTeamSetWhenArmed()
+		{
+			var sm = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
+			Assert.That(Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs"), Does.Contain("public readonly bool UseTeamVisibleM13Scan = false;"));
+			Assert.That(sm, Does.Contain("ArmedTeamObservation(Info.UseTeamVisibleM13Scan, false)"), "M13LegalTarget was unconditional visibility");
+			Assert.That(sm, Does.Contain("m13Obs.VisibleEnemies.Where(a => TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && m13Obs.IsVisibleTo(a, Player) && IsPreferredEnemyUnit(a))"));
+			Assert.That(sm, Does.Contain(": World.Actors.Where(M13LegalTarget);"), "off = the old walk");
+			Assert.That(sm, Does.Contain(".OrderBy(a => (a.CenterPosition - source).LengthSquared).ThenBy(a => a.ActorID)"), "a total order: the pick does not depend on the pool order");
+		}
+
+		[Test]
 		public void TheRegistryHasBothRowsAndTheReaderNeedsTheWriter()
 		{
 			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
