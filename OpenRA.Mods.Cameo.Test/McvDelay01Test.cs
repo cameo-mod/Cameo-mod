@@ -110,7 +110,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var order = rebuild.IndexOf("bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));", StringComparison.Ordinal);
 			Assert.That(veto, Is.GreaterThan(0), "the rebuild checks the same delay tests as a paygo MCV");
 			Assert.That(order, Is.GreaterThan(veto), "and checks them before it orders the MCV");
-			Assert.That(rebuild.Substring(veto, 120), Does.Contain("return;"), "a delayed rebuild is refused, not started");
+			Assert.That(rebuild.IndexOf("return;", veto, StringComparison.Ordinal), Is.GreaterThan(veto).And.LessThan(order), "a delayed rebuild is refused, not started");
 		}
 
 		static string ReadSource(string relative)
