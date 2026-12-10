@@ -345,6 +345,183 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(shared, Is.EqualTo(new[] { "a:grant", "b:grant", "c:grant", "a:revoke", "b:revoke", "c:revoke" }));
 		}
 
+		// ---- 2b. the staggered flip (Fable review S1, Orchestrator order) --------------------------------------------------------------
+
+		static EnemyProximityDemand Staggered(int batch, int count, List<Listener> listeners, List<string> order = null)
+		{
+			var demand = new EnemyProximityDemand(batch);
+			for (var i = 0; i < count; i++)
+			{
+				var listener = new Listener("l" + i, order);
+				listeners.Add(listener);
+				demand.Register(listener);
+			}
+
+			// Registration tells each listener "false" at once.
+			foreach (var l in listeners)
+				l.Calls.Clear();
+
+			order?.Clear();
+			return demand;
+		}
+
+		[Test]
+		public void AStaggeredFlipTellsNobodyInTheFlipTickAndAtMostTheBatchPerTickAfterwards()
+		{
+			var listeners = new List<Listener>();
+			var order = new List<string>();
+			var demand = Staggered(6, 20, listeners, order);
+
+			demand.SetUpgrade(1, Tesla, true);
+			Assert.That(demand.Demanded, Is.True, "the truth flips at once; only the delivery is spread");
+			Assert.That(order, Is.Empty, "the flip tick itself delivers nothing");
+			Assert.That(demand.PendingCount, Is.EqualTo(20));
+
+			var perTick = new List<int>();
+			while (demand.PendingCount > 0)
+			{
+				var before = order.Count;
+				demand.Step();
+				perTick.Add(order.Count - before);
+			}
+
+			Assert.That(perTick, Is.EqualTo(new[] { 6, 6, 6, 2 }));
+			Assert.That(order, Is.EqualTo(Enumerable.Range(0, 20).Select(i => "l" + i).ToArray()), "registration order");
+			Assert.That(listeners.All(l => l.Calls.SequenceEqual(new[] { true })), Is.True, "each listener told exactly once");
+		}
+
+		[Test]
+		public void ARampOfAThousandListenersTakesOneHundredSixtySevenTicksAndNeverExceedsSixPerTick()
+		{
+			var listeners = new List<Listener>();
+			var demand = Staggered(6, 1000, listeners);
+
+			foreach (var direction in new[] { true, false })
+			{
+				demand.SetUpgrade(1, Tesla, direction);
+				var ticks = 0;
+				var max = 0;
+				var total = 0;
+				while (demand.PendingCount > 0)
+				{
+					var before = listeners.Sum(l => l.Calls.Count);
+					demand.Step();
+					var delivered = listeners.Sum(l => l.Calls.Count) - before;
+					max = Math.Max(max, delivered);
+					total += delivered;
+					ticks++;
+				}
+
+				Assert.That(ticks, Is.EqualTo(167), "1000 listeners at 6 per tick");
+				Assert.That(max, Is.EqualTo(6));
+				Assert.That(total, Is.EqualTo(1000));
+			}
+
+			Assert.That(listeners.All(l => l.Calls.SequenceEqual(new[] { true, false })), Is.True);
+		}
+
+		[Test]
+		public void AReversalDuringTheRampOnlyUndoesTheListenersAlreadyTold()
+		{
+			var listeners = new List<Listener>();
+			var order = new List<string>();
+			var demand = Staggered(4, 10, listeners, order);
+
+			demand.SetUpgrade(1, Tesla, true);
+			demand.Step(); // l0..l3 told true
+			demand.SetUpgrade(1, Tesla, false);
+			Assert.That(demand.PendingCount, Is.EqualTo(4), "only the four that were told true still differ from the new state");
+
+			order.Clear();
+			demand.Step();
+			Assert.That(order, Is.EqualTo(new[] { "l0", "l1", "l2", "l3" }));
+			Assert.That(listeners.Take(4).All(l => l.Calls.SequenceEqual(new[] { true, false })), Is.True);
+			Assert.That(listeners.Skip(4).All(l => l.Calls.Count == 0), Is.True, "never reached by the first direction, nothing to undo");
+		}
+
+		[Test]
+		public void AListenerRegisteredDuringTheRampIsToldTheTargetAtOnce()
+		{
+			var listeners = new List<Listener>();
+			var demand = Staggered(2, 6, listeners);
+			demand.SetUpgrade(1, Tesla, true);
+			demand.Step();
+
+			var late = new Listener("late");
+			demand.Register(late);
+			Assert.That(late.Calls, Is.EqualTo(new[] { true }));
+
+			while (demand.PendingCount > 0)
+				demand.Step();
+
+			Assert.That(late.Calls, Is.EqualTo(new[] { true }), "not told twice");
+		}
+
+		[Test]
+		public void AListenerThatLeavesWhileQueuedIsSkippedAndDoesNotCountTowardTheBatch()
+		{
+			var listeners = new List<Listener>();
+			var order = new List<string>();
+			var demand = Staggered(2, 4, listeners, order);
+			demand.SetUpgrade(1, Tesla, true);
+			demand.Unregister(listeners[0]);
+
+			demand.Step();
+			Assert.That(order, Is.EqualTo(new[] { "l1", "l2" }), "the leaver is skipped and the batch still delivers two");
+			Assert.That(listeners[0].Calls, Is.Empty);
+		}
+
+		[Test]
+		public void ABatchOfZeroTellsEveryListenerInTheFlipTick()
+		{
+			var listeners = new List<Listener>();
+			var demand = Staggered(0, 5, listeners);
+			demand.SetUpgrade(1, Tesla, true);
+			Assert.That(listeners.All(l => l.Calls.SequenceEqual(new[] { true })), Is.True);
+			Assert.That(demand.PendingCount, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void TheCodeDefaultTellsEveryoneAtOnce()
+		{
+			Assert.That(new EnemyProximityDemandInfo().FlipBatchPerTick, Is.EqualTo(0), "off in code, armed in yaml");
+		}
+
+		[Test, Explicit("Print-only: bookkeeping cost of a 1000-listener flip. The per-actor cost (trigger registration and bin scan) is not here; it shows in SIM-AGG once the pin has it.")]
+		public void PrintTheBookkeepingCostOfAThousandListenerFlip()
+		{
+			foreach (var batch in new[] { 0, 6 })
+			{
+				var listeners = new List<Listener>();
+				var demand = Staggered(batch, 1000, listeners);
+
+				// Warm up the JIT outside the timed region.
+				demand.SetUpgrade(1, "warm", true);
+				demand.Step();
+				while (demand.PendingCount > 0)
+					demand.Step();
+				demand.SetUpgrade(1, "warm", false);
+				while (demand.PendingCount > 0)
+					demand.Step();
+
+				var worstTick = 0.0;
+				var calls = 0;
+				var watch = System.Diagnostics.Stopwatch.StartNew();
+				demand.SetUpgrade(1, Tesla, true);
+				worstTick = Math.Max(worstTick, watch.Elapsed.TotalMilliseconds);
+				calls++;
+				while (demand.PendingCount > 0)
+				{
+					watch.Restart();
+					demand.Step();
+					worstTick = Math.Max(worstTick, watch.Elapsed.TotalMilliseconds);
+					calls++;
+				}
+
+				TestContext.Progress.WriteLine($"EnemyProximityDemand flip: batch={batch} listeners=1000 worst tick {worstTick:F3} ms over {calls} step(s) (bookkeeping only)");
+			}
+		}
+
 		// ---- 3. yaml wiring pins ------------------------------------------------------------------------------------------------------
 
 		static string Packaging(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging", file)).Replace("\r\n", "\n");
@@ -485,6 +662,14 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var player = TopNode(Packaging("player.yaml"), "Player");
 			Assert.That(SubNodes(player).Any(s => s.Name == "TechTree"), Is.True, "the watcher requires the tech tree");
+		}
+
+		[Test]
+		public void TheWorldDeliversTheDemandFlipSixListenersPerTick()
+		{
+			var world = TopNode(Packaging("world.yaml"), "World");
+			var demand = SubNodes(world).Single(s => s.Name == "EnemyProximityDemand");
+			Assert.That(Field(demand, "FlipBatchPerTick"), Is.EqualTo("6"), "armed in yaml, off (0) in code");
 		}
 
 		[Test]
