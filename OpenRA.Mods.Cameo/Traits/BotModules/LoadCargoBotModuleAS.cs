@@ -88,8 +88,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// PERF-AUDIT (a): a passenger that failed PathExist is skipped until this many ticks later. The skip costs no budget.
 		const int PathRetryTicks = 150;
-		readonly Dictionary<Actor, int> unreachableUntil = new();
-		readonly List<Actor> expiredUnreachable = [];
+		readonly Dictionary<(Actor Passenger, Actor Transport), int> unreachableUntil = new();
+		readonly List<(Actor Passenger, Actor Transport)> expiredUnreachable = [];
 
 		// WIRE-FIX-01 A5: every loader instance on this player claims under ONE owner name, so the lease table cannot tell them apart.
 		// Resolved at first use, not in the constructor (the sibling traits do not exist yet there) and then kept for the match: a player actor's trait list does not change, and a disabled sibling is skipped at each read.
@@ -264,7 +264,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var pathChecks = 0;
 			foreach (var p in passengers)
 			{
-				if (unreachableUntil.TryGetValue(p.Actor, out var retryTick) && world.WorldTick < retryTick)
+				if (unreachableUntil.TryGetValue((p.Actor, transport), out var retryTick) && world.WorldTick < retryTick)
 					continue;
 
 				if (pathChecks++ >= MaxPathChecksPerScan)
@@ -272,7 +272,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				if (!AIUtils.PathExist(p.Actor, transport.Location, transport))
 				{
-					unreachableUntil[p.Actor] = world.WorldTick + PathRetryTicks;
+					unreachableUntil[(p.Actor, transport)] = world.WorldTick + PathRetryTicks;
 					continue;
 				}
 

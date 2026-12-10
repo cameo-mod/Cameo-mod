@@ -72,8 +72,8 @@ namespace OpenRA.Mods.CA.Traits
 		// is skipped until PathRetryTicks later and does not spend the budget (same shape as LoadCargoBotModuleAS).
 		const int MaxPathChecksPerScan = 6;
 		const int PathRetryTicks = 150;
-		readonly Dictionary<Actor, int> unreachableUntil = new();
-		readonly List<Actor> expiredUnreachable = [];
+		readonly Dictionary<(Actor Passenger, Actor Transport), int> unreachableUntil = new();
+		readonly List<(Actor Passenger, Actor Transport)> expiredUnreachable = [];
 		BotPeriod minAssignRoleDelayTicks; // STAGGER-06 F1
 
 		public LoadGarrisonerBotModuleCA(Actor self, LoadGarrisonerBotModuleCAInfo info)
@@ -186,7 +186,7 @@ namespace OpenRA.Mods.CA.Traits
 				var pathChecks = 0;
 				foreach (var g in garrisoner)
 				{
-					if (unreachableUntil.TryGetValue(g.Actor, out var retryTick) && world.WorldTick < retryTick)
+					if (unreachableUntil.TryGetValue((g.Actor, transport), out var retryTick) && world.WorldTick < retryTick)
 						continue;
 
 					if (pathChecks++ >= MaxPathChecksPerScan)
@@ -194,7 +194,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					if (!AIUtils.PathExist(g.Actor, transport.Location, transport))
 					{
-						unreachableUntil[g.Actor] = world.WorldTick + PathRetryTicks;
+						unreachableUntil[(g.Actor, transport)] = world.WorldTick + PathRetryTicks;
 						continue;
 					}
 
