@@ -17,6 +17,8 @@ namespace OpenRA.Mods.Fransbot.Traits
 	// S23 ruling item 8: the decisions of a capture transport run that had no test, taken out of FransTransportCommanderBotModule as pure rules. The module calls
 	// these; the rules hold no world state, so they are tested without a world (FransTransportRunRulesTest).
 
+	public enum TransportLegRelease { Skip, LeaseOnly, LeaseAndEntry }
+
 	/// <summary>The craft of a mission is gone. A run ends as a whole and at once: every engineer's entry and ride lease is released (EndRunMission).</summary>
 	public static class TransportLossRules
 	{
@@ -29,6 +31,11 @@ namespace OpenRA.Mods.Fransbot.Traits
 		/// <summary>Whether an ending run may release a leg's entry and ride lease: only while the engineer's entry still points at THIS run. No entry
 		/// (already handed back and released) or an entry of a newer run = not this run's, so a late cleanup of an old run never frees a newer run's lease.</summary>
 		public static bool OwnsLeg(bool hasEntry, bool entryIsThisRun) => hasEntry && entryIsThisRun;
+
+		/// <summary>What an ending run does with one leg. Entry is this run = end the lease and remove the entry. Entry of another (newer) run = touch nothing.
+		/// No entry = end the lease only: a lead-only removal may have left this run's ride lease held, and a newer run would have an entry.</summary>
+		public static TransportLegRelease LegReleaseFor(bool hasEntry, bool entryIsThisRun) =>
+			!hasEntry ? TransportLegRelease.LeaseOnly : entryIsThisRun ? TransportLegRelease.LeaseAndEntry : TransportLegRelease.Skip;
 
 		/// <summary>Whether a retreat has anyone to carry: a run counts every engineer aboard, a non-run mission only its one passenger.</summary>
 		public static bool SomeoneAboard(bool isRun, bool leadLoaded, bool anyRunPassengerLoaded) => isRun ? anyRunPassengerLoaded : leadLoaded;

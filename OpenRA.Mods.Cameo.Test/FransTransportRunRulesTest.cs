@@ -176,12 +176,15 @@ namespace OpenRA.Mods.Cameo.Test
 		public void EndingARunReturnsEveryEngineersLeaseAndEntry()
 		{
 			var end = Section(Frans(), "void EndRunMission(IBot bot, TransportMission mission, BotMissionAttemptState state, string reason)", "\n\t\t}\n");
-			Assert.That(end, Does.Contain("BotMissionLease.EndExact(legLeases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);\n\t\t\t\tmissions.Remove(leg.Passenger);\n\t\t\t}"));
+			Assert.That(end, Does.Contain("BotMissionLease.EndExact(legLeases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);\n\t\t\t\tif (release == TransportLegRelease.LeaseAndEntry)\n\t\t\t\t\tmissions.Remove(leg.Passenger);\n\t\t\t}"));
+			Assert.That(TransportLossRules.LegReleaseFor(true, true), Is.EqualTo(TransportLegRelease.LeaseAndEntry));
+			Assert.That(TransportLossRules.LegReleaseFor(true, false), Is.EqualTo(TransportLegRelease.Skip), "a newer run's entry: nothing is touched");
+			Assert.That(TransportLossRules.LegReleaseFor(false, false), Is.EqualTo(TransportLegRelease.LeaseOnly), "no entry: our ride lease is still ended, nothing is removed");
 
 			// S24 item 5: idempotent (a second call finds no legs) and qualified by the run (a leg that now belongs to a newer run is skipped before any release).
 			Assert.That(end, Does.Contain("if (mission.RunLegs == null)\n\t\t\t\treturn;"));
 			Assert.That(end, Does.Contain("mission.RunLegs = null;"));
-			var guard = end.IndexOf("if (!TransportLossRules.OwnsLeg(missions.TryGetValue(leg.Passenger, out var current), ReferenceEquals(current, mission)))\n\t\t\t\t\tcontinue;", StringComparison.Ordinal);
+			var guard = end.IndexOf("var release = TransportLossRules.LegReleaseFor(missions.TryGetValue(leg.Passenger, out var current), ReferenceEquals(current, mission));\n\t\t\t\tif (release == TransportLegRelease.Skip)\n\t\t\t\t\tcontinue;", StringComparison.Ordinal);
 			Assert.That(guard, Is.GreaterThan(0));
 			Assert.That(end.IndexOf("BotMissionLease.EndExact(", StringComparison.Ordinal), Is.GreaterThan(guard), "no release before the ownership test");
 		}
