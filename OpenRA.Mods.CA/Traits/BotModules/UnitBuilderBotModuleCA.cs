@@ -859,7 +859,7 @@ namespace OpenRA.Mods.CA.Traits
 					UnitMixFloorCA.Add(census, UnitMixCategoryOf(a.Info), a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
 
 			// what is already in production counts too, so a queue is not pushed again for units it has on order
-			foreach (var q in world.ActorsHavingTrait<ProductionQueue>().Where(a => a.Owner == player).SelectMany(a => a.TraitsImplementing<ProductionQueue>()))
+			foreach (var q in AIUtils.SharedQueues(world).Where(p => p.Actor.Owner == player).Select(p => p.Trait))
 				foreach (var item in q.AllQueued())
 					UnitMixFloorCA.Add(census, UnitMixCategoryOf(item.ActorInfo), item.ActorInfo.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
 
@@ -1735,7 +1735,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var now = world.WorldTick;
-			var queues = world.ActorsWithTrait<ProductionQueue>().Where(a => a.Actor.Owner == player && a.Trait.Enabled).Select(a => a.Trait).ToArray();
+			var queues = AIUtils.SharedQueues(world).Where(a => a.Actor.Owner == player && a.Trait.Enabled).Select(a => a.Trait).ToArray();
 
 			// The need is recomputed every 25 ticks; while it holds, every visit looks for a free slot so the MCV wins it before the ordinary fill.
 			if (mcvNeedCheckTick < 0 || now - mcvNeedCheckTick >= 25)
@@ -1811,7 +1811,7 @@ namespace OpenRA.Mods.CA.Traits
 		int BuildLimitCountFor(ActorInfo item)
 		{
 			var owned = world.ActorsHavingTrait<Buildable>().Count(a => a.Info.Name == item.Name && a.Owner == player);
-			var queued = world.ActorsWithTrait<ProductionQueue>()
+			var queued = AIUtils.SharedQueues(world)
 				.Where(q => q.Actor.Owner == player)
 				.Sum(q => q.Trait.AllQueued().Count(i => i.Item == item.Name));
 			var reserved = world.ActorsWithTrait<IBuildLimitReservations>()
