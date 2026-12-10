@@ -725,14 +725,15 @@ namespace OpenRA.Mods.CA.Traits
 							var tcell = nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)));
 							if (mobile.PathFinder.PathMightExistForLocomotorBlockedByImmovable(mobile.Locomotor, harv.Location, tcell))
 							{
+								// Only a unit that was ordered counts as moved: a unit whose Harvest lease was refused is another module's for now, so the
+								// scan takes the next harvester instead of ending one short.
 								if (HarvestOrderMayIssue(harv))
 								{
 									bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, tcell), false));
+									needHarvs--;
+									harvestersCanAssign--;
+									usedHarvs.Add(harv);
 								}
-
-								needHarvs--;
-								harvestersCanAssign--;
-								usedHarvs.Add(harv);
 							}
 							else
 							{
@@ -747,11 +748,10 @@ namespace OpenRA.Mods.CA.Traits
 							if (HarvestOrderMayIssue(harv))
 							{
 								bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)))), false));
+								needHarvs--;
+								harvestersCanAssign--;
+								usedHarvs.Add(harv);
 							}
-
-							needHarvs--;
-							harvestersCanAssign--;
-							usedHarvs.Add(harv);
 						}
 					}
 

@@ -68,5 +68,25 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(braced, Is.EqualTo(2), "the two assignment sites carry braces (they sat on mis-indented single lines)");
 			Assert.That(sites, Is.EqualTo(5), "two assignment sites and three order sites; the idle site goes through HarvesterIdleOrder");
 		}
+
+		// L1-H-a: a unit whose Harvest lease was refused was still counted as moved (needHarvs, harvestersCanAssign, usedHarvs), so the
+		// scan ended one short and, once the lane is strict, would hide the refused unit from its own arithmetic.
+		[Test]
+		public void OnlyAnOrderedHarvesterIsCountedAsMoved()
+		{
+			var module = Module();
+			const string Counted = "\tneedHarvs--;\n{0}\tharvestersCanAssign--;\n{0}\tusedHarvs.Add(harv);\n{0}}\n";
+			var deep = "\t\t\t\t\t\t\t\t";
+			var shallow = "\t\t\t\t\t\t\t";
+			Assert.That(module, Does.Contain("bot.QueueOrder(new Order(\"Harvest\", harv, Target.FromCell(world, tcell), false));\n" + deep + Counted.Replace("{0}", deep)),
+				"the path-checked site counts inside the lease block");
+			Assert.That(module, Does.Contain("nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)))), false));\n" + shallow + Counted.Replace("{0}", shallow)),
+				"the no-Mobile site counts inside the lease block");
+
+			// No other writer appeared: the two ordered sites, plus the parachute skip, which spends the scan budget but fills no need.
+			Assert.That(module.Split("needHarvs--;").Length - 1, Is.EqualTo(2));
+			Assert.That(module.Split("harvestersCanAssign--;").Length - 1, Is.EqualTo(3));
+			Assert.That(module.Split("usedHarvs.Add(harv);").Length - 1, Is.EqualTo(3));
+		}
 	}
 }
