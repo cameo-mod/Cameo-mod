@@ -128,6 +128,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var keep = Section(Goal(), "FieldScore? KeepCommittedGoal(", "// The goal is committed at the pick");
 			Assert.That(keep, Does.Contain("if (flapGuard && verdict == CrawlGoalVerdict.Beaten && challengerAt >= 0)\n\t\t\t\tflapPick = itinerary[challengerAt];"), "only a beaten release picks the challenger");
+			Assert.That(keep, Does.Contain("var flapGuard = CrawlGoalFlapGuardOn && itinerary != null;"), "null-provider rule: no itinerary = master's challenger and pick");
 			Assert.That(keep, Does.Contain("RecordCrawlGoal(\"crawl_goal_release\", CrawlGoal.ReasonOf(verdict), goalIndex, present ? goal.Hops : -1, challengerIndex, margin, pick);"));
 			Assert.That(Goal(), Does.Contain("if (pick != int.MinValue)\n\t\t\t\tline.Int(\"pick\", pick);"));
 

@@ -149,7 +149,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var challenger = double.NaN;
 			var challengerIndex = -1;
 			var challengerAt = -1;
-			var flapGuard = CrawlGoalFlapGuardOn;
+			// Null-provider rule (Leader GO on C3): no itinerary handed in = master's challenger and master's pick, never a goal that cannot be beaten.
+			var flapGuard = CrawlGoalFlapGuardOn && itinerary != null;
 			if (present)
 			{
 				if (flapGuard)
