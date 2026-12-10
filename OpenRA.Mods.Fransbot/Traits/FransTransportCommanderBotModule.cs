@@ -1658,20 +1658,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!IsLiveOwnedTransport(transport) || owner == null)
 				return false;
 
-			if (transportReservations.TryGetValue(transport, out var currentOwner))
-				return currentOwner == owner;
-
-			transportReservations[transport] = owner;
-			return true;
+			return TransportReservationRules.TryReserve(transportReservations, transport, owner);
 		}
 
 		void ReleaseTransportReservation(Actor transport, Actor owner)
 		{
-			if (transport == null || owner == null)
-				return;
-
-			if (transportReservations.TryGetValue(transport, out var currentOwner) && currentOwner == owner)
-				transportReservations.Remove(transport);
+			TransportReservationRules.Release(transportReservations, transport, owner);
 		}
 
 		bool IFransCaptureTransportService.TryReserveExternalTransport(Actor transport, Actor reservationOwner) =>
@@ -2385,6 +2377,8 @@ namespace OpenRA.Mods.Common.Traits
 			if (mission.RunLegs.All(leg => IsLegPassengerLoaded(mission, leg.Passenger)))
 			{
 				mission.BoardingOrderIssued = false;
+				FransBotLog.BotDebug(world, "{0}: capture RUN {1} EMBARKED {2} engineer(s) in {3} {4}; moving to the drop.",
+					player, mission.RunMissionId, mission.RunLegs.Count, mission.Transport.Info.Name, mission.Transport.ActorID);
 				BotMissionLog.Write(new BotMissionRecord
 				{
 					Player = player, MissionId = mission.RunMissionId, Attempt = 1,
@@ -2562,12 +2556,30 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
+		// TRANSPORT-LOST fix (S23 ruling item 8): the craft of a mission is gone (destroyed, captured, reservation lost). A run mission ends as a whole:
+		// every engineer's entry is removed and its ride lease is returned at once, so the engineer module sees the survivors again on its next pass,
+		// and one final mission record is written. Before, only the lead engineer's entry was removed and the leases waited for their expiry.
+		// A non-run mission keeps its old release.
+		void EndLostTransport(IBot bot, TransportMission mission, string reason)
+		{
+			if (mission.IsRunMission)
+			{
+				FransBotLog.BotDebug(world, "{0}: capture RUN {1} LOST its transport ({2}); every engineer is released and handed back at once.",
+					player, mission.RunMissionId, reason);
+				EndRunMission(bot, mission, TransportLossRules.EndState, reason);
+				return;
+			}
+
+			ReleaseTransport(mission);
+			if (mission.Passenger != null)
+				missions.Remove(mission.Passenger);
+		}
+
 		void ManageMove(IBot bot, TransportMission mission)
 		{
 			if (!ValidateAssignedTransport(mission))
 			{
-				ReleaseTransport(mission);
-				missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.LostMoving);
 				return;
 			}
 
@@ -2648,9 +2660,7 @@ namespace OpenRA.Mods.Common.Traits
 			var transport = mission.Transport;
 			if (transport == null || transport.Disposed || !transport.IsInWorld || transport.IsDead)
 			{
-				ReleaseTransport(mission);
-				if (mission.Passenger != null)
-					missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.LostAtDrop);
 				return;
 			}
 
@@ -2790,19 +2800,20 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			var cargo = transport.TraitOrDefault<Cargo>();
-			if (cargo == null || world.WorldTick < mission.NextUnloadRetryTick)
+			// S23 item 8 (blocked unload): the step is the pure rule; the reads keep their old order (nothing after "not due" is read).
+			var due = cargo != null && world.WorldTick >= mission.NextUnloadRetryTick;
+			var canUnloadNow = due && mission.RunLegs.Any(leg => IsLegPassengerLoaded(mission, leg.Passenger)) && cargo.CanUnload();
+			var step = TransportUnloadRules.Step(due, canUnloadNow, canUnloadNow && transport.IsIdle);
+			if (step == TransportUnloadStep.Wait)
 				return;
 
-			if (mission.RunLegs.Any(leg => IsLegPassengerLoaded(mission, leg.Passenger)) && cargo.CanUnload())
-			{
-				if (Info.GroundTransportTypes.Contains(transport.Info.Name))
-					ApplyCaptureEscortHoldFire(mission);
-				if (!transport.IsIdle)
-					return;
+			if (Info.GroundTransportTypes.Contains(transport.Info.Name))
+				ApplyCaptureEscortHoldFire(mission);
+			if (step == TransportUnloadStep.HoldFire)
+				return;
 
-				mission.NextUnloadRetryTick = world.WorldTick + Info.UnloadRetryInterval;
-				bot.QueueOrder(new Order("Unload", transport, false));
-			}
+			mission.NextUnloadRetryTick = world.WorldTick + Info.UnloadRetryInterval;
+			bot.QueueOrder(new Order("Unload", transport, false));
 		}
 
 		void CompleteRunDrop(IBot bot, TransportMission mission)
@@ -4682,8 +4693,7 @@ namespace OpenRA.Mods.Common.Traits
 			var transport = mission.Transport;
 			if (!ValidateAssignedTransport(mission) || !IsPassengerLoaded(mission))
 			{
-				ReleaseTransport(mission);
-				missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.NoRetreat);
 				return;
 			}
 
@@ -4730,8 +4740,7 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (!ValidateAssignedTransport(mission))
 			{
-				ReleaseTransport(mission);
-				missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.LostRetreating);
 				return;
 			}
 
@@ -4774,8 +4783,7 @@ namespace OpenRA.Mods.Common.Traits
 			var transport = mission.Transport;
 			if (transport == null || transport.Disposed || !transport.IsInWorld || transport.IsDead)
 			{
-				ReleaseTransport(mission);
-				missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.LostRetreating);
 				return;
 			}
 
@@ -5088,14 +5096,17 @@ namespace OpenRA.Mods.Common.Traits
 		/// (which unloads and hands the engineers back once); a run still boarding is ended and released at once.</summary>
 		bool AbortRun(IBot bot, string runIdentity, Actor passenger, string reason)
 		{
-			if (bot == null || passenger == null || string.IsNullOrEmpty(runIdentity) ||
-				!missions.TryGetValue(passenger, out var mission) || !mission.IsRunMission || mission.AbortRequested ||
-				RunIdentity(mission) != runIdentity || mission.State == MissionState.Retreat || mission.State == MissionState.Handoff)
+			TransportMission mission = null;
+			var known = bot != null && passenger != null && !string.IsNullOrEmpty(runIdentity) && missions.TryGetValue(passenger, out mission);
+			var isRun = known && mission.IsRunMission;
+			var step = TransportAbortRules.Decide(known, isRun, isRun && mission.AbortRequested, isRun && RunIdentity(mission) == runIdentity,
+				isRun && (mission.State == MissionState.Retreat || mission.State == MissionState.Handoff), isRun && AnyRunPassengerLoaded(mission));
+			if (step == TransportAbortStep.Refuse)
 				return false;
 
 			mission.AbortRequested = true;
 			FransBotLog.BotDebug(world, "{0}: capture RUN {1} abort requested by its owner: {2}.", player, mission.RunMissionId, reason);
-			if (AnyRunPassengerLoaded(mission))
+			if (step == TransportAbortStep.Retreat)
 				BeginRetreat(bot, mission, "owner abort: " + reason);
 			else
 				EndRunMission(bot, mission, BotMissionAttemptState.Released, "aborted");

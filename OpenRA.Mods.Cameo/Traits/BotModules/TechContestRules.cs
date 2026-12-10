@@ -73,13 +73,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Enemy-held sites (USER 12-09): attack and send an engineer at the same time. The attack runs even when the
 		/// route is refused, because a destroyed site turns neutral and the engineer then captures it. Other states get no
 		/// enemy-held plan: neutral sites are a plain engineer capture, and own sites need nothing.</summary>
+		public static (bool Attack, bool SendEngineer) PlanEnemyHeld(TechSiteState state, bool reachable) =>
+			state == TechSiteState.EnemyHeld ? (true, reachable) : (false, false);
+
 		/// <summary>ENG-HANDOFF (design 05 section 4.6.3, F4): true when the site's plan would send an engineer if it could reach it: a neutral site, or
 		/// an enemy-held one whose plan with a reachable route says SendEngineer. Only such a site may be offered to the transport.</summary>
 		public static bool WantsEngineer(TechSiteState state) =>
 			state == TechSiteState.Neutral || PlanEnemyHeld(state, true).SendEngineer;
-
-		public static (bool Attack, bool SendEngineer) PlanEnemyHeld(TechSiteState state, bool reachable) =>
-			state == TechSiteState.EnemyHeld ? (true, reachable) : (false, false);
 
 		/// <summary>Engineer demand from the open tech candidates: the ceiling of count x learned weight (permille).
 		/// There is no count cap: any number of open candidates is demanded. No candidates or a zero weight demand nothing.</summary>

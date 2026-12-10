@@ -844,6 +844,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							Executor = "Engineers", MissionType = "capture", TargetCell = t.Location, Units = 1
 						});
 						BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks);
+#if CAMEO_DEV_LOGGING
+						Log.Write("debug", $"AI ({player.ClientIndex}): ENG transport HAND-BACK engineer {a.ActorID} delivered at {a.Location} -> capture {t.Info.Name} {t.ActorID} (tick {tick})");
+#endif
 						continue;
 					}
 
