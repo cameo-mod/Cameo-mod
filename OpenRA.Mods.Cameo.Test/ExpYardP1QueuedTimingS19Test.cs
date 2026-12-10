@@ -54,6 +54,28 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void PredictedFinishFollowsHowTheQueueProgressesItsItems()
+		{
+			// Serial: each item waits for everything ahead of it.
+			var serial = new ExpYardP1RefineryCA.FinishWalk(ExpYardP1RefineryCA.QueueShape.Serial);
+			Assert.That(serial.Next("powr", 600), Is.EqualTo(600));
+			Assert.That(serial.Next("gun", 200), Is.EqualTo(800));
+
+			// Parallel (and slot queues): every item progresses at once.
+			var parallel = new ExpYardP1RefineryCA.FinishWalk(ExpYardP1RefineryCA.QueueShape.Parallel);
+			Assert.That(parallel.Next("powr", 600), Is.EqualTo(600));
+			Assert.That(parallel.Next("gun", 200), Is.EqualTo(200));
+
+			// Fable F2: classic parallel shares between distinct names, but a second copy of the same defence runs after the first.
+			var classic = new ExpYardP1RefineryCA.FinishWalk(ExpYardP1RefineryCA.QueueShape.ClassicParallel);
+			Assert.That(classic.Next("gun", 300), Is.EqualTo(300));
+			Assert.That(classic.Next("powr", 600), Is.EqualTo(600), "a different name is not behind the gun");
+			Assert.That(classic.Next("gun", 300), Is.EqualTo(600), "the second gun finishes after the first");
+			Assert.That(classic.Next("gun", 300), Is.EqualTo(900));
+			Assert.That(classic.Next("powr", -5), Is.EqualTo(600), "a negative remaining time counts as 0");
+		}
+
+		[Test]
 		public void ADefenceBehindALongQueueHeadNoLongerProtectsTheSite()
 		{
 			// Queue: a 600-tick item ahead of a 200-tick turret; enemy predicted in 400 ticks. Pre-S19 the turret's own 200 ticks counted it; now it finishes at 800.

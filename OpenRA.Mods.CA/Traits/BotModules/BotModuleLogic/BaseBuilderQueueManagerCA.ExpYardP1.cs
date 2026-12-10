@@ -277,25 +277,13 @@ namespace OpenRA.Mods.CA.Traits
 					// items than slots) progresses every item at once: own remaining time. ClassicParallelProductionQueue ticks one item per tick, rotating between
 					// distinct types (TickInner :88-115; RemainingTimeActual :221-229 already scales by that sharing), and runs items of the SAME type one after
 					// another: own time plus the same-type items ahead of it.
-					var parallel = q is ParallelProductionQueue || q is IHasParallelQueueSlots;
-					var aheadByType = q is ClassicParallelProductionQueue ? new Dictionary<string, long>() : null;
-					var ahead = 0L;
+					var shape = q is ParallelProductionQueue || q is IHasParallelQueueSlots ? ExpYardP1RefineryCA.QueueShape.Parallel
+						: q is ClassicParallelProductionQueue ? ExpYardP1RefineryCA.QueueShape.ClassicParallel
+						: ExpYardP1RefineryCA.QueueShape.Serial;
+					var finishes = new ExpYardP1RefineryCA.FinishWalk(shape);
 					foreach (var item in q.AllQueued())
 					{
-						var own = Math.Max(0, q.RemainingTimeActual(item));
-						long finish;
-						if (parallel)
-							finish = own;
-						else if (aheadByType != null)
-						{
-							aheadByType.TryGetValue(item.Item, out var sameAhead);
-							finish = sameAhead + own;
-							aheadByType[item.Item] = finish;
-						}
-						else
-							finish = ahead + own;
-
-						ahead += own;
+						var finish = finishes.Next(item.Item, q.RemainingTimeActual(item));
 
 						if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info))
 							continue;

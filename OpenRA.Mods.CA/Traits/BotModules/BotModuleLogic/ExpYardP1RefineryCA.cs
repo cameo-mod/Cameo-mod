@@ -126,6 +126,50 @@ namespace OpenRA.Mods.CA.Traits
 		public static int Friendly(int ownInRange, int alliedInRange, int queuedDefencesFinishingFirst) =>
 			(int)Math.Min(int.MaxValue, (long)Math.Max(0, ownInRange) + Math.Max(0, alliedInRange) + Math.Max(0, queuedDefencesFinishingFirst));
 
+		/// <summary>S19-R2: how a production queue progresses its items (see the queue walk in BaseBuilderQueueManagerCA.ExpYardP1.cs).</summary>
+		public enum QueueShape { Serial, Parallel, ClassicParallel }
+
+		/// <summary>
+		/// S19-R2 (Fable ef067251 N3 / F2): the predicted finish of each queued item, in queue order. Serial: the remaining times of every item ahead plus its own.
+		/// Parallel (ParallelProductionQueue, slot queues): its own remaining time. ClassicParallel: its own remaining time plus that of the EARLIER items with the
+		/// same name (distinct names take turns and the engine's RemainingTimeActual already scales by that sharing; copies of one name run one after another).
+		/// </summary>
+		public sealed class FinishWalk
+		{
+			readonly QueueShape shape;
+			readonly Dictionary<string, long> sameAhead;
+			long ahead;
+
+			public FinishWalk(QueueShape shape)
+			{
+				this.shape = shape;
+				sameAhead = shape == QueueShape.ClassicParallel ? new Dictionary<string, long>(StringComparer.Ordinal) : null;
+			}
+
+			public long Next(string item, int remaining)
+			{
+				var own = (long)Math.Max(0, remaining);
+				long finish;
+				switch (shape)
+				{
+					case QueueShape.Parallel:
+						finish = own;
+						break;
+					case QueueShape.ClassicParallel:
+						sameAhead.TryGetValue(item, out var before);
+						finish = before + own;
+						sameAhead[item] = finish;
+						break;
+					default:
+						finish = ahead + own;
+						break;
+				}
+
+				ahead += own;
+				return finish;
+			}
+		}
+
 		/// <summary>The enemy's arrival used by A2 and (S19-R2) by the queued-defence timing: 0 when an enemy is already inside the radius, else the predicted ETA, -1 = none.</summary>
 		public static int EnemyEta(in Threat t) => t.VisibleInRadius ? 0 : t.PredictedEta >= 0 ? t.PredictedEta : -1;
 
