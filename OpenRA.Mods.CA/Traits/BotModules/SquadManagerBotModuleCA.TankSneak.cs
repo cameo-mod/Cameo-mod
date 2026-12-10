@@ -61,13 +61,13 @@ namespace OpenRA.Mods.CA.Traits
 			if (now - tankSneakPickTick < TankSneakPickIntervalTicks)
 				return tankSneakPick;
 
-			tankSneakPickTick = now;
-			tankSneakPick = Player.PlayerActor.TraitsImplementing<ProductionQueue>()
-				.SelectMany(q => q.BuildableItems())
-				.Where(ai => IsSneakTankInfo(ai) && !Info.SupportUnitTypes.Contains(ai.Name) && !Info.ExcludeFromSquadsTypes.Contains(ai.Name) && TankSneakCost(ai) >= Info.TankSneakMinTankCost)
-				.OrderBy(TankSneakCost)
-				.ThenBy(ai => ai.Name)
-				.FirstOrDefault();
+			// T7: the census candidates, cheapest then ordinal name. The cache is stamped only on a Complete census; a pick from partial data is recomputed on the next call.
+			var result = CensusCheapest(ai => IsSneakTankInfo(ai) && !Info.SupportUnitTypes.Contains(ai.Name) && !Info.ExcludeFromSquadsTypes.Contains(ai.Name) && TankSneakCost(ai) >= Info.TankSneakMinTankCost,
+				TankSneakCost);
+			tankSneakPick = result.Item;
+			if (result.IsFact)
+				tankSneakPickTick = now;
+
 			return tankSneakPick;
 		}
 
@@ -219,7 +219,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (tank != null && requester != null && m.pressureBot != null)
 				{
 					var asked = requester.RequestedProductionCount(m.pressureBot, tank.Name)
-						+ m.Player.PlayerActor.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count(i => i.Item == tank.Name));
+						+ m.CensusInFlight(tank.Name);
 					var demand = TankSneak.Demand(present, budget, cost, asked);
 					for (var i = 0; i < demand; i++)
 						requester.RequestUnitProduction(m.pressureBot, tank.Name);

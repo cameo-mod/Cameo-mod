@@ -4152,6 +4152,15 @@ Player:
 	# `genericbot && squad_desire`: off on master until the increment A/B arms it (switch group BP_squad_desire).
 	SquadDesireBotModule:
 		RequiresCondition: genericbot && squad_desire
+	# T7 PRODUCTION CENSUS (PLAYTEST_D_PICK_HELPERS_FIX_DESIGN_03_DELTA): a read-only, tri-state picture of the seat's OWN production queues, read a few rows per bot visit from the
+	# shared per-tick queue array. The raid / tank sneak / infantry rush / garrison / anti-air / artillery picks and their in-flight counts read it instead of the player's own queue
+	# list (the building queues in a hybrid game, which made every unit pick empty). Unknown is never zero. A bug fix for every bot: no condition, no switch row, no learnable.
+	# Mechanical bounds only (rows per visit, age bound, items per queue, emitted-order window).
+	ProductionCensusBotModule:
+		CensusQueuesPerTick: 2
+		CompleteMaxAgeTicks: 250
+		MaxItemsPerQueue: 128
+		PendingEmitWindowTicks: 25
 	# RADAR CONTACTS (RADAR-A): the bot-side radar screen — anonymous enemy contacts (cell, tick, drift,
 	# icon class, owner colour) enumerated through the own/allied ranged-GPS providers' proximity lists
 	# and filtered by the render effect's own visibility predicate. Pure provider: publishes

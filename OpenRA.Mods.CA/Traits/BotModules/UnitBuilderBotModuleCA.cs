@@ -680,6 +680,10 @@ namespace OpenRA.Mods.CA.Traits
 		// intentBindings ties an emitted Order instance to its intent until the
 		// local routing disposition arrives — only ever populated while armed.
 		readonly BuildIntentLedger buildIntents = new BuildIntentLedger();
+
+		// T7: the shared production census (resolved once; null = none installed, then nothing is recorded).
+		IBotProductionCensus productionCensus;
+		bool productionCensusResolved;
 		readonly BuildIntentOrderBindings intentBindings = new BuildIntentOrderBindings();
 		ActorIndex.OwnerAndNames unitsToBuild;
 		readonly Dictionary<string, int> activeUnitIntervals = new Dictionary<string, int>();
@@ -2737,6 +2741,16 @@ namespace OpenRA.Mods.CA.Traits
 		// coverage under a refused tracking arm is the slice's explicit bound).
 		void EmitIntentProduction(IBot bot, Actor producer, BuildIntent intent)
 		{
+			// T7: the census counts this emitted order as in flight until the engine shows it in a queue, whether or not BuildIntentTracking is armed
+			// (with tracking off the intent is dropped at NoteEmitted below, so the request counters alone would show a blind window and re-request).
+			if (!productionCensusResolved)
+			{
+				productionCensusResolved = true;
+				productionCensus = player.PlayerActor.TraitOrDefault<IBotProductionCensus>();
+			}
+
+			productionCensus?.NoteEmitted(producer, intent.Name);
+
 			var order = Order.StartProduction(producer, intent.Name, 1);
 			if (!buildIntents.NoteEmitted(intent, IntentTracking))
 			{

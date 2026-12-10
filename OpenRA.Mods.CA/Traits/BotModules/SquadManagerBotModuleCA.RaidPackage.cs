@@ -36,14 +36,16 @@ namespace OpenRA.Mods.CA.Traits
 			if (now - raiderPickTick < RaiderPickIntervalTicks)
 				return raiderPick;
 
-			raiderPickTick = now;
-			raiderPick = Player.PlayerActor.TraitsImplementing<ProductionQueue>()
-				.SelectMany(q => q.BuildableItems())
-				.Where(ai => ai.HasTraitInfo<MobileInfo>() && !ai.HasTraitInfo<BuildingInfo>() && Info.GuerrillaTypes.Contains(ai.Name))
-				.OrderBy(ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue)
-				.FirstOrDefault();
+			// T7: the census candidates (the units of the building-hosted queues in a hybrid game), cheapest then ordinal name. The cache is stamped only on a Complete
+			// census: a pick made from partial data is recomputed on the next call, and Resume / Defer (null) write no refusal anywhere.
+			var result = CensusCheapest(ai => ai.HasTraitInfo<MobileInfo>() && !ai.HasTraitInfo<BuildingInfo>() && Info.GuerrillaTypes.Contains(ai.Name),
+				ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue);
+			raiderPick = result.Item;
+			if (result.IsFact)
+				raiderPickTick = now;
+
 			if (DecisionLogOn)
-				RaiderPickRow(raiderPick);
+				RaiderPickRow(raiderPick, result.State);
 
 			return raiderPick;
 		}
@@ -52,7 +54,7 @@ namespace OpenRA.Mods.CA.Traits
 		// Idle raiders that were built and refused are NOT counted: they are in no raid squad, so they cover nothing of the package (counting them stalls the raid
 		// until unrelated army value grows), and the candidate itself may stand in the pool already (Missing has subtracted it).
 		int RaidersInProduction(string item) =>
-			Player.PlayerActor.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count(i => i.Item == item));
+			CensusInFlight(item);
 
 		/// <summary>
 		/// The value cap of HarassCapAllowsByValue on the real package. True = the candidate may join a raid squad. The missing raiders of a forming raid are asked of

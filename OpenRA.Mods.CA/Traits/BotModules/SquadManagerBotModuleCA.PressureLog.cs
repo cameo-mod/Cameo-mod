@@ -94,27 +94,32 @@ namespace OpenRA.Mods.CA.Traits
 		/// many of them are GuerrillaTypes, the minimum raid and the cap floor that results. Written when the pick changes and then every 300 ticks, so a clean game
 		/// settles why the pick was empty in playtest C.
 		/// </summary>
-		void RaiderPickRow(ActorInfo pick)
+		void RaiderPickRow(ActorInfo pick, ProductionCensusState state)
 		{
 			var line = PressureLine("raid_pick", pick?.Name ?? "none");
 			if (line == null)
 				return;
 
+			// T7: the counts come from the census candidates; a figure of 0 is written only with a Complete census (otherwise -1 = unknown), and the row carries the state.
 			var buildable = 0;
 			var matches = 0;
-			foreach (var q in Player.PlayerActor.TraitsImplementing<ProductionQueue>())
-				foreach (var ai in q.BuildableItems())
-					if (ai.HasTraitInfo<MobileInfo>() && !ai.HasTraitInfo<BuildingInfo>())
-					{
-						buildable++;
-						if (Info.GuerrillaTypes.Contains(ai.Name))
-							matches++;
-					}
+			censusScratch.Clear();
+			Census?.TryCandidates(ai => ai.HasTraitInfo<MobileInfo>() && !ai.HasTraitInfo<BuildingInfo>(), censusScratch);
+
+			foreach (var candidate in censusScratch)
+			{
+				buildable++;
+				if (Info.GuerrillaTypes.Contains(candidate.Item.Name))
+					matches++;
+			}
+
+			buildable = ProductionCensusPick.ReportedCount(state, buildable);
+			matches = ProductionCensusPick.ReportedCount(state, matches);
 
 			var cheapest = pick?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 			var minRaid = HarassMinOn ? Info.HarassMinUnits : 0;
 			CommitPressure(line.Str("pick", pick?.Name ?? "none").Int("cost", cheapest).Int("guerrilla_types", Info.GuerrillaTypes.Count)
-				.Int("buildable", buildable).Int("matches", matches).Int("min_raid", minRaid).Long("floor", RaidCapFloorValue(minRaid, cheapest)));
+				.Str("state", state.ToString()).Int("buildable", buildable).Int("matches", matches).Int("min_raid", minRaid).Long("floor", RaidCapFloorValue(minRaid, cheapest)));
 		}
 	}
 }

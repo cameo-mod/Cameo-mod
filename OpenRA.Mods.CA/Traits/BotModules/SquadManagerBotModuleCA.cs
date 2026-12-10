@@ -1533,28 +1533,24 @@ namespace OpenRA.Mods.CA.Traits
 		// masses easiest. Returns null when no queue can make one (e.g. tech not up).
 		ActorInfo PickAntiAirUnit()
 		{
+			// T7: the census candidates (null on Resume / Defer: no coverage request is made from partial or missing data).
 			var rules = World.Map.Rules;
-			return Player.PlayerActor.TraitsImplementing<ProductionQueue>()
-				.SelectMany(q => q.BuildableItems())
-				.Where(ai => !ai.HasTraitInfo<BuildingInfo>() && !ai.HasTraitInfo<AircraftInfo>()
+			return CensusCheapest(ai => !ai.HasTraitInfo<BuildingInfo>() && !ai.HasTraitInfo<AircraftInfo>()
 					&& ai.HasTraitInfo<MobileInfo>()
 					&& ai.TraitInfoOrDefault<MobileInfo>()?.Locomotor != "naval"
-					&& BotUnitProfiles.Get(rules, ai).Weapons.Any(w => w.CanTarget(AirTargetTypes)))
-				.OrderBy(ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue)
-				.FirstOrDefault();
+					&& BotUnitProfiles.Get(rules, ai).Weapons.Any(w => w.CanTarget(AirTargetTypes)),
+				ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue).Item;
 		}
 
 		// The cheapest buildable ground artillery - a siege piece must trail a land
 		// assault, so ships are out (same locomotor rule as the AA pick).
 		ActorInfo PickArtilleryUnit()
 		{
-			return Player.PlayerActor.TraitsImplementing<ProductionQueue>()
-				.SelectMany(q => q.BuildableItems())
-				.Where(ai => ai.HasTraitInfo<MobileInfo>()
+			// T7: the census candidates (null on Resume / Defer).
+			return CensusCheapest(ai => ai.HasTraitInfo<MobileInfo>()
 					&& ai.TraitInfoOrDefault<MobileInfo>()?.Locomotor != "naval"
-					&& IsArtilleryUnit(ai))
-				.OrderBy(ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue)
-				.FirstOrDefault();
+					&& IsArtilleryUnit(ai),
+				ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue).Item;
 		}
 
 		// CA-3 siege artillery: the main army always carries guns that outrange base

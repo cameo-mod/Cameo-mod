@@ -74,12 +74,13 @@ namespace OpenRA.Mods.CA.Traits
 			if (now - infantryRushPickTick < InfantryRushPickIntervalTicks)
 				return infantryRushPick;
 
-			infantryRushPickTick = now;
-			infantryRushPick = Player.PlayerActor.TraitsImplementing<ProductionQueue>()
-				.SelectMany(q => q.BuildableItems())
-				.Where(ai => IsRushInfantryInfo(ai) && !Info.SupportUnitTypes.Contains(ai.Name) && !Info.ExcludeFromSquadsTypes.Contains(ai.Name) && (ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0) > 0)
-				.OrderBy(ai => ai.TraitInfoOrDefault<ValuedInfo>().Cost)
-				.FirstOrDefault();
+			// T7: the census candidates, cheapest then ordinal name. The cache is stamped only on a Complete census; a pick from partial data is recomputed on the next call.
+			var result = CensusCheapest(ai => IsRushInfantryInfo(ai) && !Info.SupportUnitTypes.Contains(ai.Name) && !Info.ExcludeFromSquadsTypes.Contains(ai.Name) && (ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0) > 0,
+				ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue);
+			infantryRushPick = result.Item;
+			if (result.IsFact)
+				infantryRushPickTick = now;
+
 			return infantryRushPick;
 		}
 
@@ -114,7 +115,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var asked = requester.RequestedProductionCount(bot, pick.Name)
-				+ Player.PlayerActor.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count(i => i.Item == pick.Name));
+				+ CensusInFlight(pick.Name);
 			var demand = InfantryRush.Demand(InfantryRushPresent(), InfantryRushPackage(), asked);
 			for (var i = 0; i < demand; i++)
 				requester.RequestUnitProduction(bot, pick.Name);

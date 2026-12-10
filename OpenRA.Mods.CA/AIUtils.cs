@@ -45,6 +45,18 @@ namespace OpenRA.Mods.CA
 		static int findQueuesCacheTick = -1;
 		static TraitPair<ProductionQueue>[] findQueuesCache;
 
+		/// <summary>The shared per-tick array of every player's queues (the T7 census reads it: no second whole-world scan). Callers filter by owner and must not modify it.</summary>
+		public static TraitPair<ProductionQueue>[] SharedQueues(World world)
+		{
+			if (findQueuesCacheTick != world.WorldTick || findQueuesCache == null)
+			{
+				findQueuesCache = world.ActorsWithTrait<ProductionQueue>().ToArray();
+				findQueuesCacheTick = world.WorldTick;
+			}
+
+			return findQueuesCache;
+		}
+
 		public static IEnumerable<ProductionQueue> FindQueues(Player player, string category)
 		{
 			var world = player.World;

@@ -221,12 +221,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// CIVIL-GARRISON-01: the cheapest infantry the seat can build that fights from a garrison (null = none buildable now).
+		// T7: read from the shared production census (the units of the building-hosted queues in a hybrid game), cheapest then ordinal name; null on Resume / Defer (no request is made from partial or missing data).
+		IBotProductionCensus census;
+		bool censusResolved;
+		readonly List<CensusCandidate> censusScratch = new();
+
+		IBotProductionCensus Census
+		{
+			get
+			{
+				if (!censusResolved)
+				{
+					censusResolved = true;
+					census = player.PlayerActor.TraitOrDefault<IBotProductionCensus>();
+				}
+
+				return census;
+			}
+		}
+
 		ActorInfo PickGarrisonInfantry() =>
-			player.PlayerActor.TraitsImplementing<ProductionQueue>()
-				.SelectMany(q => q.BuildableItems())
-				.Where(ai => CanFightFromGarrison(ai))
-				.OrderBy(ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue)
-				.FirstOrDefault();
+			ProductionCensusPick.Cheapest(Census, ai => CanFightFromGarrison(ai), ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue, censusScratch).Item;
 
 		// The contested-buildings frontier anchor: centroid of our own buildings; null until the yard deploys.
 		CPos? FrontierAnchor()
@@ -579,7 +594,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var inFlight = requester.RequestedProductionCount(bot, pick.Name)
-				+ player.PlayerActor.TraitsImplementing<ProductionQueue>().Sum(q => q.AllQueued().Count(i => i.Item == pick.Name));
+				+ (Census?.InFlight(pick.Name) ?? 0);
 			var demand = GarrisonContestRules.GarrisonDemand(SpareFloor(), desired, readyCapable, inFlight, cap);
 			for (var i = 0; i < demand; i++)
 				requester.RequestUnitProduction(bot, pick.Name);
