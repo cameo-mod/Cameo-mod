@@ -26,6 +26,9 @@ namespace OpenRA.Mods.CA.Traits
 	///   case they count and the census does not.
 	/// - <see cref="AliveInWorld"/> replaces the per-name counts over world.Actors (!IsDead): in-world, alive, by actor name.
 	/// Order is the index order (Unit, then Stowed or Building, each in actor-id order), not world order; every site only counts, so order does not matter.
+	/// Declared bot-only deviations (Fable rulings on 88079b0d): (1) a passenger killed this tick is not counted at :3063/:3252 (the correct value; the parity row
+	/// shows it as stowed_dead); (3) <see cref="AliveInWorld"/> is a once-per-tick snapshot, so a kill later in the same tick is seen on the next tick;
+	/// (4) G2: an own in-world actor that is neither a unit nor a building is in no source, and no site counts one.
 	/// </summary>
 	public sealed class OwnUnitCensus<TItem>
 	{
@@ -35,6 +38,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The world tick the census was built for (-1 = never).</summary>
 		public int Tick { get; private set; } = -1;
+
+		/// <summary>Dead Stowed entries skipped by this build (Fable ruling 1: the :3063/:3252 delta, shown in the DEV parity row as stowed_dead).</summary>
+		public int StowedDeadSkipped { get; private set; }
 
 		/// <summary>How many times the census was built (the DEV parity counter runs every 250th build).</summary>
 		public int Builds { get; private set; }
@@ -53,6 +59,7 @@ namespace OpenRA.Mods.CA.Traits
 			inWorld.Clear();
 			positionable.Clear();
 			aliveInWorldByName.Clear();
+			StowedDeadSkipped = 0;
 			Tick = tick;
 			Builds++;
 		}
@@ -70,6 +77,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (!dead)
 				positionable.Add(item);
+			else
+				StowedDeadSkipped++;
 		}
 
 		/// <summary>A Building entry: in the world list when it is in the world and not already a Unit entry.</summary>

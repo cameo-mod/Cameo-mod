@@ -50,6 +50,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(census.Positionable, Is.EquivalentTo(new[] { "tank", "killed", "rider" }),
 				"a Unit entry is positionable dead or alive (the trait walk yields it until its dispose); a live Stowed entry counts; a dead Stowed entry does not (N2)");
 			Assert.That(census.Positionable, Does.Not.Contain("fact"), "a building is not positionable");
+			Assert.That(census.StowedDeadSkipped, Is.EqualTo(1), "Fable ruling 1: the skipped dead passenger is counted for the parity row");
+			census.Begin(6);
+			Assert.That(census.StowedDeadSkipped, Is.EqualTo(0), "per build");
 		}
 
 		[Test]
@@ -165,6 +168,23 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(parity, Does.Contain("if (!a.IsInWorld && !stowedIds.Contains(a.ActorID))\n\t\t\t\t\tstowedGap++;"), "Fable N1: the known Stowed gap is its own number");
 			Assert.That(parity, Does.Contain("stowed_gap={stowedGap}"));
 			Assert.That(new[] { "inworld=", "byname=", "positionable=", "stowed_gap=", "stowed=" }.All(parity.Contains), Is.True);
+			Assert.That(parity, Does.Contain("stowed_dead={unitCensus.StowedDeadSkipped}"), "Fable ruling 1: the :3063/:3252 delta stays visible");
+		}
+
+		// Fable rulings on 88079b0d: the declared deviations are said in the row comment, and G2 is pinned: the census reads exactly the Unit, Stowed and Building lists,
+		// so an own in-world actor of no such class is in no source and no site counts one.
+		[Test]
+		public void TheDeclaredDeviationsAreStatedAndG2IsPinned()
+		{
+			var row = Source("mods/CA/Traits/BotModules/BotModuleLogic/AblationIds.UbVisitCensus.cs");
+			Assert.That(row, Does.Contain("passenger killed this tick before its dispose"), "ruling 1");
+			Assert.That(row, Does.Contain("once-per-tick snapshot"), "ruling 3");
+			Assert.That(row, Does.Contain("G2: an own in-world actor that is neither a unit nor a building is not in the census; no site counts one."), "ruling 4");
+
+			var build = Section(Source(Unit), "OwnUnitCensus<Actor> Census()", "/// <summary>The source of a world.Actors walk");
+			var reads = build.Split("censusAssets.Of(").Length - 1;
+			Assert.That(reads, Is.EqualTo(3), "the census reads exactly three index lists");
+			Assert.That(build, Does.Not.Contain("world.Actors"), "no world walk in the census build");
 		}
 	}
 }

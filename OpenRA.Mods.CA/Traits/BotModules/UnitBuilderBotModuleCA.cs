@@ -1505,11 +1505,12 @@ namespace OpenRA.Mods.CA.Traits
 			CensusOn ? Census().AliveInWorld(name) : world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name);
 
 		// PERF-UB-01 DEV parity (ub_census_parity, record only): every 250th census build also walks the world the way the sites did and counts what each census source
-		// gets wrong. One unit_roll.csv row: tick,seat,ub_census_parity,,,inworld=N;byname=N;positionable=N;stowed_gap=N;stowed=N (0 wrong everywhere = exact parity).
+		// gets wrong. One unit_roll.csv row: tick,seat,ub_census_parity,,,inworld=N;byname=N;positionable=N;stowed_gap=N;stowed=N;stowed_dead=N (0 wrong everywhere = exact parity).
 		// inworld = own alive in-world actors in one source but not the other (G2: an own in-world actor that is neither a unit nor a building shows here); byname = names
 		// whose alive in-world count differs; positionable = own alive positionable actors in one source but not the other. stowed_gap (Fable N1) = own live units out
 		// of the world that the index does not hold as Stowed (the known gap: a passenger that became ours inside its transport, or cargo created after load); it is
-		// also inside positionable. stowed = the Stowed list size, for scale.
+		// also inside positionable. stowed = the Stowed list size, for scale. stowed_dead (Fable ruling 1) = dead Stowed entries this build skipped: the passengers killed this
+		// tick that the :3063/:3252 walks (no IsDead filter) still counted; a declared delta, not a parity failure.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void CensusParityLog()
 		{
@@ -1558,7 +1559,7 @@ namespace OpenRA.Mods.CA.Traits
 			var positionableWrong = walkPositionable.Count(id => !censusPositionable.Contains(id)) + censusPositionable.Count(id => !walkPositionable.Contains(id));
 
 			hub.Sink.InfantryRejectRow(Array.IndexOf(world.Players, player), "unit_roll.csv",
-				$"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_census_parity,,,inworld={inWorldWrong};byname={byNameWrong};positionable={positionableWrong};stowed_gap={stowedGap};stowed={stowedIds.Count}",
+				$"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_census_parity,,,inworld={inWorldWrong};byname={byNameWrong};positionable={positionableWrong};stowed_gap={stowedGap};stowed={stowedIds.Count};stowed_dead={unitCensus.StowedDeadSkipped}",
 				world.WorldTick);
 		}
 
