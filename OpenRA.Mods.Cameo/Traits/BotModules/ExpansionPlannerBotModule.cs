@@ -4061,6 +4061,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var locomotor = mcv.TraitOrDefault<Mobile>()?.Locomotor;
 			var safe = McvSafeBegin();
 			var rejected = new HashSet<int>();
+			var enemyHalfAllowed = false;
 			bool Eligible(FieldScore f)
 			{
 				if (!LongMcvFieldEligible(f, mcv.ActorID))
@@ -4070,8 +4071,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (safe != null && (rejected.Contains(f.Index) || !McvSafeSiteAllowed(safe, f)))
 					return false;
 
-				// DIAG-FIX-01 (CG only): never a field nearer to a suspected enemy start than to any own base (the contested middle and the enemy half).
-				if (safe != null && McvSafeSiteInEnemyHalf(safe, f))
+				// DIAG-FIX-01 (CG only), TEAMCLAIM-HALF-01: the enemy half is a lower tier, never a ban. It is refused while the own side has a field, and offered once the probe below finds none.
+				if (!enemyHalfAllowed && safe != null && McvSafeSiteInEnemyHalf(safe, f))
 					return false;
 
 				if (parkedUntil.TryGetValue(f.Index, out var until) && tick < until)
@@ -4149,6 +4150,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return baseCell;
 				}
 			}
+
+			// TEAMCLAIM-HALF-01: the enemy half is a lower tier, never a ban. Probe the own side first; the enemy half is offered only when the own side has no eligible field.
+			if (safe != null && McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight) is null)
+				enemyHalfAllowed = true;
 
 			// At most one park per request: a parked field falls out and the next best is offered (CG: a field with no safe route is refused for this MCV and the next is tried).
 			for (var attempt = 0; attempt < (safe != null ? 3 : 2); attempt++)

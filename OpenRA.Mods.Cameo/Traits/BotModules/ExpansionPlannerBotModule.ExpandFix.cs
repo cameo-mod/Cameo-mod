@@ -613,6 +613,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			ReleaseLeaseClaim(actorId);
 		}
 
+		// TEAMCLAIM-HALF-01: an aborted MCV trip releases its team claim too. ReleaseLeaseClaim only removes lease claims, so a plain team claim
+		// on the aborted site would otherwise outlive the trip until it expired.
+		void ReleaseTeamClaimOnAbort(uint actorId)
+		{
+			if (!expansionMcvSites.Remove(actorId, out var site))
+				return;
+
+			var registry = ExpansionClaims;
+			if (registry.Claims.TryGetValue((player, site), out var claim) && !claim.Lease && claim.ActorId == actorId)
+				registry.Claims.Remove((player, site));
+		}
+
 		int McvShortCrawlRange() => CrawlFieldLookahead.ShortRange(CrawlMaxDistanceCells(), Info.ReachCells, Info.LinkStepCells, Info.McvMinHops);
 
 		/// <summary>F2: the radius around an MCV site inside which a field is not an MCV target.</summary>
