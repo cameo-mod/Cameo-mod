@@ -116,6 +116,15 @@ namespace OpenRA.Mods.Cameo.Traits
 				info.Smoothing, info.RecoveryStep, info.RecoveryRate, info.OverloadHoldTicks);
 		}
 
+#if CAMEO_DEV_LOGGING
+		// LAG-PROBE-01: read by the DEV frame probe (FrameProbeDev) only. Log only: nothing in the game reads these.
+		public bool DevPacingActive => wasActive;
+
+		public float DevScale => controller.Scale;
+
+		public float DevEmaPeriodMs => controller.EmaPeriodMs;
+#endif
+
 		void INotifyCreated.Created(Actor self)
 		{
 			world = self.World;

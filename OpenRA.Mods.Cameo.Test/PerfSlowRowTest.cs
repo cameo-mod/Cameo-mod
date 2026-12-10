@@ -32,7 +32,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var row = Row();
 			Assert.That(row, Does.Contain("public const long SlowRowMinUs = 2000;"), "2000 us threshold");
-			Assert.That(row, Does.Contain("public const int SlowRowCap = 200;"), "CAP = 200 per bot, early:false");
+			Assert.That(row, Does.Not.Contain("SlowRowCap"), "LAG-PROBE-01 R3: the lifetime cap of 200 is gone (it was used up by tick 4440)");
+			Assert.That(row, Does.Contain("slowWindow.Admit(tick, us)"), "LAG-PROBE-01 R3: later rows use the rolling per-window budget");
 			Assert.That(row, Does.Contain("public const int SlowRowEarlyCap = 200;"), "EARLY_CAP = 200 per bot, early:true");
 			Assert.That(row, Does.Contain("public const int SlowRowEarlyTick = 10;"), "early means t <= 10");
 		}

@@ -22,14 +22,15 @@ namespace OpenRA.Mods.Cameo.Traits
 	public sealed partial class ModularBot
 	{
 		public const long SlowRowMinUs = 2000;
-		public const int SlowRowCap = 200;
 		public const int SlowRowEarlyCap = 200;
 		public const int SlowRowEarlyTick = 10;
 
 		readonly Stopwatch slowClock = Stopwatch.StartNew();
-		int slowRows;
+
+		// LAG-PROBE-01 R3: rows after the first SlowRowEarlyTick ticks have a rolling budget per 300-tick window (SlowRowWindow), so a late spike is
+		// never lost to an early burst. The early rows (startup) keep their own lifetime cap.
+		readonly SlowRowWindow slowWindow = new();
 		int slowRowsEarly;
-		int slowOverflow;
 		int slowEarlyOverflow;
 
 		// Called at the DEV module timing site (ModularBot.cs, under moduleLogOn). took = the module call's Stopwatch ticks.
@@ -50,16 +51,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				slowRowsEarly++;
 			}
-			else
-			{
-				if (slowRows >= SlowRowCap)
-				{
-					slowOverflow++;
-					return;
-				}
-
-				slowRows++;
-			}
+			else if (!slowWindow.Admit(tick, us))
+				return;
 
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
@@ -84,11 +77,15 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("slow_cap", tick, "modular_bot")
 				.Int("seat", moduleLogSeat)
-				.Int("cap", SlowRowCap)
+				.Int("cap", SlowRowWindow.SmallCap + SlowRowWindow.BigCap)
+				.Int("window_ticks", SlowRowWindow.WindowTicks)
+				.Int("small_cap", SlowRowWindow.SmallCap)
+				.Int("big_cap", SlowRowWindow.BigCap)
+				.Long("big_us", SlowRowWindow.BigUs)
 				.Int("early_cap", SlowRowEarlyCap)
-				.Int("rows", slowRows)
+				.Int("rows", slowWindow.Admitted)
 				.Int("early_rows", slowRowsEarly)
-				.Int("overflow", slowOverflow)
+				.Int("overflow", slowWindow.Dropped)
 				.Int("early_overflow", slowEarlyOverflow));
 		}
 

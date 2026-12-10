@@ -1,0 +1,217 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Diagnostics;
+using OpenRA.Graphics;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Support;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.Cameo.Traits
+{
+	// LAG-PROBE-01 (R2, DEV only): what the lag RCA of the 2026-12-10 playtest could not see. Per world tick it measures the wall time since the previous
+	// tick (the same period the AdaptiveGameSpeed controller feeds on), next to the sim-only time of the previous World.Tick (Game.LastWorldTickTimeMs),
+	// the last render, flip and tick_time samples of the engine's PerfHistory, the GC pause time and collection counts, and the controller's scale and EMA.
+	// It writes two row kinds into the bot decision log (Logs/cameo-bot-decision-*.jsonl):
+	//   frame  one row per 300 ticks: period mean/max, time over what the pacing expects, hitch counts, sim/render/flip maxima, GC deltas, scale and EMA range.
+	//   hitch  one row per tick whose period is 20 ms or more above the expected one, at most 16 per window (a rolling cap, never used up for good).
+	// Observation only: it reads clocks and counters, writes rows, and changes nothing in the game (no order, no RNG, no trait state). The official build has
+	// no Dev assembly, so no trait, no row and no cost. Cost when on: one Stopwatch read, 3 GC counter reads and 3 dictionary lookups per tick.
+	[TraitLocation(SystemActors.World)]
+	[Desc("Development-only frame probe (LAG-PROBE-01): frame and hitch rows in the bot decision log. Observation only.")]
+	public sealed class FrameProbeDevInfo : TraitInfo
+	{
+		public override object Create(ActorInitializer init) => new FrameProbeDev();
+	}
+
+	public sealed class FrameProbeDev : ITick, IWorldLoaded, IGameOver
+	{
+		readonly FrameProbeWindow window = new();
+
+		CameoLogHub hub;
+		AdaptiveGameSpeed adaptive;
+		bool logOn;
+		bool adaptiveSeen;
+		long lastStamp;
+		int windowId = -1;
+
+		// GC readings at the previous tick (hitch rows) and at the start of the window (frame rows).
+		long pausePrev;
+		int gen0Prev;
+		int gen1Prev;
+		int gen2Prev;
+		long pauseWin;
+		int gen0Win;
+		int gen1Win;
+		int gen2Win;
+
+		static long Us(double ms) => (long)Math.Round(ms * 1000.0);
+
+		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
+		{
+			hub = world.WorldActor.TraitOrDefault<CameoLogHub>();
+			adaptive = world.WorldActor.TraitOrDefault<AdaptiveGameSpeed>();
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			var world = self.World;
+			if (!logOn)
+			{
+				// The decision sink is installed when the log is switched on for the game; look again every 30 ticks until it is.
+				if (world.WorldTick % 30 != 0 || hub?.Decisions.Enabled != true)
+					return;
+
+				logOn = true;
+			}
+
+			// The probe is about live pacing: not a replay, not a save being loaded, not a shellmap.
+			if (world.Type != WorldType.Regular || world.IsReplay || world.IsLoadingGameSave)
+			{
+				lastStamp = 0;
+				return;
+			}
+
+			var now = Stopwatch.GetTimestamp();
+			var pause = GC.GetTotalPauseDuration().Ticks;
+			var gen0 = GC.CollectionCount(0);
+			var gen1 = GC.CollectionCount(1);
+			var gen2 = GC.CollectionCount(2);
+			var tick = world.WorldTick;
+			var id = tick / FrameProbeWindow.WindowTicks;
+
+			if (lastStamp == 0)
+			{
+				// First sample, or the first one after a stretch the probe skipped: no period to measure yet.
+				lastStamp = now;
+				windowId = id;
+				StartWindow(pause, gen0, gen1, gen2);
+				SavePrev(pause, gen0, gen1, gen2);
+				return;
+			}
+
+			var periodMs = (now - lastStamp) * 1000.0 / Stopwatch.Frequency;
+			lastStamp = now;
+
+			if (id != windowId)
+			{
+				EmitWindow(tick, pause, gen0, gen1, gen2);
+				windowId = id;
+				window.Reset();
+				StartWindow(pause, gen0, gen1, gen2);
+			}
+
+			adaptiveSeen = adaptive != null && adaptive.DevPacingActive;
+			var scale = adaptiveSeen ? adaptive.DevScale : 1f;
+			var ema = adaptiveSeen ? adaptive.DevEmaPeriodMs : 0f;
+			var sample = new FrameSample(
+				periodMs,
+				world.Timestep * (double)scale,
+				Game.LastWorldTickTimeMs,
+				PerfHistory.Items["render"].LastValue,
+				PerfHistory.Items["render_flip"].LastValue,
+				PerfHistory.Items["tick_time"].LastValue,
+				scale,
+				ema);
+
+			if (window.Add(sample) && window.AdmitHitchRow())
+				EmitHitch(tick, sample, pause - pausePrev, gen0 - gen0Prev, gen1 - gen1Prev, gen2 - gen2Prev);
+
+			SavePrev(pause, gen0, gen1, gen2);
+		}
+
+		void IGameOver.GameOver(World world)
+		{
+			if (!logOn)
+				return;
+
+			// The last, partial window.
+			EmitWindow(world.WorldTick, GC.GetTotalPauseDuration().Ticks, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
+			window.Reset();
+			logOn = false;
+		}
+
+		void StartWindow(long pause, int gen0, int gen1, int gen2)
+		{
+			pauseWin = pause;
+			gen0Win = gen0;
+			gen1Win = gen1;
+			gen2Win = gen2;
+		}
+
+		void SavePrev(long pause, int gen0, int gen1, int gen2)
+		{
+			pausePrev = pause;
+			gen0Prev = gen0;
+			gen1Prev = gen1;
+			gen2Prev = gen2;
+		}
+
+		void EmitHitch(int tick, in FrameSample s, long pauseDelta, int g0, int g1, int g2)
+		{
+			// 100 ns GC ticks to microseconds: / 10.
+			hub.Decisions.Commit(BotDecisionLine.Begin("hitch", tick, "frame_probe")
+				.Long("period_us", Us(s.PeriodMs))
+				.Long("expected_us", Us(s.ExpectedMs))
+				.Long("sim_ms", (long)s.SimMs)
+				.Long("render_us", Us(s.RenderMs))
+				.Long("flip_us", Us(s.FlipMs))
+				.Long("tick_time_us", Us(s.TickTimeMs))
+				.Long("gc_pause_us", pauseDelta / 10)
+				.Int("gc0", g0)
+				.Int("gc1", g1)
+				.Int("gc2", g2)
+				.Int("scale_x100", (int)Math.Round(s.Scale * 100.0))
+				.Long("ema_us", Us(s.EmaMs))
+				.Bool("adapt", adaptiveSeen)
+				.Long("run_ms", Game.RunTime)
+				.Long("utc_ms", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+		}
+
+		void EmitWindow(int tick, long pause, int gen0, int gen1, int gen2)
+		{
+			if (window.Ticks == 0 && window.Gaps == 0)
+				return;
+
+			var n = Math.Max(1, window.Ticks);
+			hub.Decisions.Commit(BotDecisionLine.Begin("frame", tick, "frame_probe")
+				.Int("win_ticks", window.Ticks)
+				.Int("gaps", window.Gaps)
+				.Long("gap_max_ms", (long)window.GapMaxMs)
+				.Long("period_mean_us", Us(window.PeriodSumMs / n))
+				.Long("period_max_us", Us(window.PeriodMaxMs))
+				.Long("over_expected_ms", (long)Math.Round(window.OverExpectedSumMs))
+				.Int("hitches", window.Hitches)
+				.Int("hitch_rows", window.HitchRows)
+				.Int("hitch_dropped", window.HitchRowsDropped)
+				.Int("n_gt100", window.Over100)
+				.Int("n_gt250", window.Over250)
+				.Long("sim_sum_ms", (long)window.SimSumMs)
+				.Long("sim_max_ms", (long)window.SimMaxMs)
+				.Long("render_mean_us", Us(window.RenderSumMs / n))
+				.Long("render_max_us", Us(window.RenderMaxMs))
+				.Long("flip_max_us", Us(window.FlipMaxMs))
+				.Long("tick_time_max_us", Us(window.TickTimeMaxMs))
+				.Long("gc_pause_us", (pause - pauseWin) / 10)
+				.Int("gc0", gen0 - gen0Win)
+				.Int("gc1", gen1 - gen1Win)
+				.Int("gc2", gen2 - gen2Win)
+				.Long("gc_pause_cum_us", pause / 10)
+				.Int("scale_x100_min", window.Ticks == 0 ? 0 : (int)Math.Round(window.ScaleMin * 100.0))
+				.Int("scale_x100_max", (int)Math.Round(window.ScaleMax * 100.0))
+				.Long("ema_max_us", Us(window.EmaMaxMs))
+				.Bool("adapt", adaptiveSeen)
+				.Long("run_ms", Game.RunTime)
+				.Long("utc_ms", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+		}
+	}
+}
