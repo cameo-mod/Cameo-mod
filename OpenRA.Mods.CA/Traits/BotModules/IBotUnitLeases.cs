@@ -173,6 +173,22 @@ namespace OpenRA.Mods.CA.Traits
 		/// Counted by the registry (a non-zero count is a call-site bug). The default does nothing.
 		/// </summary>
 		void NoteExactReleaseMiss(Actor actor, string owner, BotLeasePurpose asked, BotLeasePurpose held) { }
+
+		/// <summary>
+		/// CONSOLIDATE-FINISH L1: true when the order gate is strict for this issuer's lane (the module is listed as migrated), so an order it issues for a
+		/// unit with no live lease is refused. False (the default, and every implementer without migrated lanes) = today's behaviour.
+		/// </summary>
+		bool IsMigratedLane(string issuer) => false;
+	}
+
+	/// <summary>
+	/// CONSOLIDATE-FINISH L1 (CONSOLIDATE_FINISH_L1_INTERLOCK_DESIGN_01 + DELTA_01): whether a module must claim the unit's lease before it orders it.
+	/// A migrated lane always claims: its DEV ablation row cannot switch the claim off, because the strict gate would then refuse every order of the lane.
+	/// Pure; the caller reads the registry only when the switch is on and the row is ablated (it passes false otherwise).
+	/// </summary>
+	public static class LaneClaim
+	{
+		public static bool MustClaim(bool switchOn, bool rowAblated, bool laneMigrated) => laneMigrated || (switchOn && !rowAblated);
 	}
 
 	/// <summary>
@@ -242,6 +258,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		public static bool IsClaimedByOther(IBotUnitLeases leases, Actor actor, string owner) =>
 			leases != null && leases.IsClaimedByOther(actor, owner);
+
+		/// <summary>CONSOLIDATE-FINISH L1: no lease service (classic) = no migrated lane.</summary>
+		public static bool IsMigratedLane(IBotUnitLeases leases, string issuer) => leases != null && leases.IsMigratedLane(issuer);
 
 	}
 }

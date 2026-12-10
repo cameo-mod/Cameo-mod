@@ -401,6 +401,9 @@ namespace OpenRA.Mods.CA.Traits
 		public bool CapHoldLatest => lastHarvesterVerdict == "harvester_cap_hold";
 #endif
 		AblationLatch ablateHarvesterSingleOwner; // UBA-HARV-01 row harvester_single_owner (no provider = switch active)
+#if CAMEO_DEV_LOGGING
+		bool harvestAblationIgnoredLogged; // L1: one line per game when the row is ablated on a migrated lane
+#endif
 
 		// HARV-CAP-01: the cap by standing refineries. The four values of the last evaluation go on every harvester decision line while the row is on.
 		AblationLatch ablateHarvRefineryCap;
@@ -1094,10 +1097,28 @@ namespace OpenRA.Mods.CA.Traits
 		// when another module holds it. Off (the default) it always passes, so the orders are issued as before.
 		bool HarvestOrderMayIssue(Actor actor)
 		{
-			if (!Info.HarvesterSingleOwner || ablateHarvesterSingleOwner.Off(player, AblationIds.HarvesterSingleOwner))
+			// Switch off (classic): no lease is read, as before.
+			if (!Info.HarvesterSingleOwner)
 				return true;
 
-			if (BotUnitLeases.TryClaim(BotUnitLeases.Of(player), actor, nameof(HarvesterBotModuleCA), BotLeasePurpose.Harvest, Info.HarvestLeaseTicks))
+			// L1: a migrated lane always claims. The registry is read only when the DEV row is ablated; with the row on this is the claim as before.
+			var rowAblated = ablateHarvesterSingleOwner.Off(player, AblationIds.HarvesterSingleOwner);
+			var leases = BotUnitLeases.Of(player);
+			if (rowAblated)
+			{
+				if (!LaneClaim.MustClaim(true, true, BotUnitLeases.IsMigratedLane(leases, nameof(HarvesterBotModuleCA))))
+					return true;
+
+#if CAMEO_DEV_LOGGING
+				if (!harvestAblationIgnoredLogged)
+				{
+					harvestAblationIgnoredLogged = true;
+					Log.Write("debug", $"AI ({player.ClientIndex}): the ablation of {AblationIds.HarvesterSingleOwner} has no effect while the harvester lane is migrated; the lease is still claimed.");
+				}
+#endif
+			}
+
+			if (BotUnitLeases.TryClaim(leases, actor, nameof(HarvesterBotModuleCA), BotLeasePurpose.Harvest, Info.HarvestLeaseTicks))
 				return true;
 
 			if (decisionHub?.Decisions.Enabled == true)
