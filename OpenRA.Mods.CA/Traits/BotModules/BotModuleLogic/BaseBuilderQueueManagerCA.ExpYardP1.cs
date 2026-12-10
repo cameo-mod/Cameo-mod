@@ -273,13 +273,28 @@ namespace OpenRA.Mods.CA.Traits
 					if (siteDefence == null && !atYard)
 						continue;
 
-					// Fable ef067251 N3: every parallel queue type (the engine's two and the slot queues such as the Zerg larva queue).
-					var parallel = q is ParallelProductionQueue || q is ClassicParallelProductionQueue || q is IHasParallelQueueSlots;
+					// Fable ef067251 N3: a parallel queue (the engine's ParallelProductionQueue, or a slot queue such as the Zerg larva queue, which never holds more
+					// items than slots) progresses every item at once: own remaining time. ClassicParallelProductionQueue ticks one item per tick, rotating between
+					// distinct types (TickInner :88-115; RemainingTimeActual :221-229 already scales by that sharing), and runs items of the SAME type one after
+					// another: own time plus the same-type items ahead of it.
+					var parallel = q is ParallelProductionQueue || q is IHasParallelQueueSlots;
+					var aheadByType = q is ClassicParallelProductionQueue ? new Dictionary<string, long>() : null;
 					var ahead = 0L;
 					foreach (var item in q.AllQueued())
 					{
 						var own = Math.Max(0, q.RemainingTimeActual(item));
-						var finish = parallel ? own : ahead + own;
+						long finish;
+						if (parallel)
+							finish = own;
+						else if (aheadByType != null)
+						{
+							aheadByType.TryGetValue(item.Item, out var sameAhead);
+							finish = sameAhead + own;
+							aheadByType[item.Item] = finish;
+						}
+						else
+							finish = ahead + own;
+
 						ahead += own;
 
 						if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info))
