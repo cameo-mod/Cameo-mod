@@ -4404,6 +4404,48 @@ namespace OpenRA.Mods.CA.Traits
 		int turretFocusTick = -1000;
 		(bool Valid, WPos Attackers, WPos Anchor) turretFocus;
 
+		IBotTeamObservation teamObservation;
+		bool teamObservationLooked;
+
+		// BOT-WORLD-MODEL-01 step 4 (row team_visible_turret_scan): the candidates for the attack picture. The old walk was every Mobile actor with the own-visibility test (unconditional, not
+		// fog-gated), so the team scan (every enemy some member views, narrowed by this bot's overlay) holds every actor that could pass; the predicates stay in the loop. The picture sums
+		// positions and counts per building, so the order of the candidates does not change it. Off or no armed observation = the old walk.
+		IEnumerable<Actor> TurretScanEnemies()
+		{
+			if (baseBuilder.Info.UseTeamVisibleTurretScan)
+			{
+				if (!teamObservationLooked)
+				{
+					teamObservation = player.PlayerActor.TraitsImplementing<IBotTeamObservation>().FirstOrDefault();
+					teamObservationLooked = true;
+				}
+
+				if (teamObservation != null && teamObservation.Armed)
+				{
+					var obs = teamObservation;
+					var team = new List<Actor>();
+					foreach (var a in obs.VisibleEnemies)
+						if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && obs.IsVisibleTo(a, player))
+							team.Add(a);
+
+#if CAMEO_DEV_LOGGING
+					if (baseBuilder.Info.VerifyTeamVisibleTurretScan)
+					{
+						bool Counts(Actor a) => a.IsInWorld && !a.IsDead && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && a.CanBeViewedByPlayer(player) && a.Info.HasTraitInfo<AttackBaseInfo>() && a.Info.HasTraitInfo<MobileInfo>();
+						var served = team.Where(Counts).Select(a => a.ActorID).OrderBy(id => id).ToList();
+						var fresh = world.ActorsHavingTrait<Mobile>().Where(Counts).Select(a => a.ActorID).OrderBy(id => id).ToList();
+						if (!served.SequenceEqual(fresh))
+							Log.Write("debug", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) turret-scan seat={player.InternalName} tick={world.WorldTick}: team list {served.Count} units, the old walk {fresh.Count}");
+					}
+#endif
+
+					return team;
+				}
+			}
+
+			return world.ActorsHavingTrait<Mobile>();
+		}
+
 		(bool Valid, WPos Attackers, WPos Anchor) TurretSupportFocus()
 		{
 			var now = world.WorldTick;
@@ -4420,10 +4462,10 @@ namespace OpenRA.Mods.CA.Traits
 				return turretFocus;
 
 			var near = new SortedDictionary<uint, List<WPos>>();
-			foreach (var enemy in world.ActorsHavingTrait<Mobile>())
+			foreach (var enemy in TurretScanEnemies())
 			{
 				if (!enemy.IsInWorld || enemy.IsDead || player.RelationshipWith(enemy.Owner) != PlayerRelationship.Enemy
-					|| !enemy.CanBeViewedByPlayer(player) || !enemy.Info.HasTraitInfo<AttackBaseInfo>())
+					|| !enemy.CanBeViewedByPlayer(player) || !enemy.Info.HasTraitInfo<AttackBaseInfo>() || !enemy.Info.HasTraitInfo<MobileInfo>())
 					continue;
 
 				Actor nearest = null;

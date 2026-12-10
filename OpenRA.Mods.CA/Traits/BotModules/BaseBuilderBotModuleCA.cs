@@ -375,6 +375,12 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("TEAM-DEFEND-02: how often the attack picture is refreshed while a turret waits to be placed.")]
 		public readonly int TurretSupportScanTicks = 25;
 
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_turret_scan): the turret support attack picture counts the enemy armed mobile units the team's one visible-enemy scan lists for this bot instead of walking every mobile actor. Same units, same counts, same centroid; the order of the units does not matter to the picture. Off or no armed observation = the old walk.")]
+		public readonly bool UseTeamVisibleTurretScan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 DEV check (compiled into DEV logging builds only): each turret picture compares the team candidates with the old walk, after the same predicates, and logs a TEAM-VISIBLE MISMATCH line on a difference. Costs the old scan.")]
+		public readonly bool VerifyTeamVisibleTurretScan = false;
+
 		[Desc("C-07 / BASE-09 (AUDIT_CONFIG_01): army-first essential buildings (yards, refineries, power, tech chain, first copies, upgrade producers) ride at their own",
 			"cost like a planner want: the building cash floor (BuildingProductionMinCash) does not hold them. Gated by SwitchCondition; row pb_floor_essentials_exempt.")]
 		public readonly bool FloorEssentialsExempt = false;

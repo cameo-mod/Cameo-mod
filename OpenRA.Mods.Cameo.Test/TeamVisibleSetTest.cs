@@ -308,6 +308,19 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheTurretSupportPictureReadsTheTeamSetWhenArmed()
+		{
+			var bb = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			Assert.That(Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs"), Does.Contain("public readonly bool UseTeamVisibleTurretScan = false;"));
+			Assert.That(bb, Does.Contain("foreach (var enemy in TurretScanEnemies())"), "the picture's loop reads the candidates through the one helper");
+			Assert.That(bb, Does.Contain("if (baseBuilder.Info.UseTeamVisibleTurretScan)"));
+			Assert.That(bb, Does.Contain("TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && obs.IsVisibleTo(a, player)"));
+			Assert.That(bb, Does.Contain("return world.ActorsHavingTrait<Mobile>();"), "the off path is the old walk");
+			Assert.That(bb, Does.Contain("|| !enemy.CanBeViewedByPlayer(player) || !enemy.Info.HasTraitInfo<AttackBaseInfo>() || !enemy.Info.HasTraitInfo<MobileInfo>())"), "the old predicates stay, plus Mobile for the team list");
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("UseTeamVisibleTurretScan: true"));
+		}
+
+		[Test]
 		public void TheRegistryHasBothRowsAndTheReaderNeedsTheWriter()
 		{
 			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
