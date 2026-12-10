@@ -416,7 +416,7 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void ThePickCachesAreStampedOnlyOnACompleteCensus()
+		public void ThePickCachesHoldANonNullPickInAnyStateAndANullOnlyOnComplete()
 		{
 			foreach (var (file, stamp) in new[]
 			{
@@ -428,9 +428,53 @@ namespace OpenRA.Mods.Cameo.Test
 				var src = Source(Bots + file);
 				var at = src.IndexOf(stamp, StringComparison.Ordinal);
 				Assert.That(at, Is.GreaterThan(0), file);
-				Assert.That(src.Substring(Math.Max(0, at - 40), 40), Does.Contain("if (result.IsFact)"), file + ": Resume / Defer must not stamp the cache");
+				Assert.That(src.Substring(Math.Max(0, at - 40), 40), Does.Contain("if (ProductionCensusPick.ShouldCache(result))"), file + ": the one stamp rule");
 				Assert.That(src.IndexOf(stamp, at + 1, StringComparison.Ordinal), Is.EqualTo(-1), file + ": one stamp only");
 			}
+		}
+
+		[Test]
+		public void TheCacheRuleIsNonNullAnywhereAndNullOnlyOnComplete()
+		{
+			var item = Item("e1");
+			Assert.That(ProductionCensusPick.ShouldCache(new CensusPickResult(CensusOutcome.Picked, ProductionCensusState.Incomplete, item, Q(1))), Is.True, "a positive from partial data is cached (Fable P1)");
+			Assert.That(ProductionCensusPick.ShouldCache(new CensusPickResult(CensusOutcome.Picked, ProductionCensusState.Complete, item, Q(1))), Is.True);
+			Assert.That(ProductionCensusPick.ShouldCache(new CensusPickResult(CensusOutcome.NoneBuildable, ProductionCensusState.Complete, null, default)), Is.True, "a null on Complete is a fact");
+			Assert.That(ProductionCensusPick.ShouldCache(new CensusPickResult(CensusOutcome.Resume, ProductionCensusState.Incomplete, null, default)), Is.False, "a null from partial data is recomputed");
+			Assert.That(ProductionCensusPick.ShouldCache(new CensusPickResult(CensusOutcome.Defer, ProductionCensusState.Unavailable, null, default)), Is.False);
+		}
+
+		[Test]
+		public void TheDevCountersChargeElapsedTicksToTheStateAndTrackTheLongestIncompleteRun()
+		{
+			var core = new ProductionCensusCore();
+			core.NoteVisit(ProductionCensusState.Unavailable, 0, 1);
+			core.NoteVisit(ProductionCensusState.Incomplete, 10, 4);
+			core.NoteVisit(ProductionCensusState.Incomplete, 14, 4);
+			core.NoteVisit(ProductionCensusState.Complete, 30, 16);
+			var c = core.Counters;
+			Assert.That(c.UnavailableTicks, Is.EqualTo(1));
+			Assert.That(c.IncompleteTicks, Is.EqualTo(8));
+			Assert.That(c.CompleteTicks, Is.EqualTo(16));
+			Assert.That(c.LongestIncompleteRun, Is.EqualTo(20), "from leaving Complete (tick 10) to returning (tick 30)");
+			Assert.That(c.MaxVisitGap, Is.EqualTo(16));
+		}
+
+		[Test]
+		public void AStaggeredBotReadsRowsInProportionToTheTicksSinceItsLastVisit()
+		{
+			var src = Source(Bots + "ProductionCensusBotModule.cs");
+			Assert.That(src, Does.Contain("BotVisitClock.Of(bot).Elapsed"));
+			Assert.That(src, Does.Contain("Math.Min(16, QueuesPerTick * elapsed)"), "a pass stays about ceil(N / rows per tick) TICKS, whatever the visit gap");
+			Assert.That(src, Does.Contain("core.NoteVisit("));
+		}
+
+		[Test]
+		public void TheSharedQueueArrayIsKeyedByWorldAsWellAsTick()
+		{
+			var utils = Source("mods/CA/AIUtils.cs");
+			Assert.That(utils, Does.Contain("!ReferenceEquals(findQueuesCacheWorld, world)"));
+			Assert.That(utils, Does.Contain("foreach (var a in SharedQueues(player.World))"), "FindQueues shares the same keyed array");
 		}
 
 		[Test]
@@ -438,6 +482,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var src = Source(Bots + "SquadManagerBotModuleCA.PressureLog.cs");
 			Assert.That(src, Does.Contain(".Str(\"state\", state.ToString())"));
+			Assert.That(src, Does.Contain("census_longest_incomplete").And.Contain("census_max_visit_gap").And.Contain("census_gen").And.Contain("census_oldest_age"), "the DEV state counters (Fable P2)");
 			Assert.That(src, Does.Contain("ProductionCensusPick.ReportedCount(state, buildable)"));
 			Assert.That(src, Does.Contain("ProductionCensusPick.ReportedCount(state, matches)"));
 		}

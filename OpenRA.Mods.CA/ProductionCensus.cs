@@ -116,11 +116,14 @@ namespace OpenRA.Mods.CA
 	{
 		ProductionCensusState State { get; }
 
-		/// <summary>The queue-set generation; it changes when the multiset of own queues changes.</summary>
+		/// <summary>The queue-set generation; it changes when the multiset of own queues changes. Read by the DEV census row (raid_pick) and by P0-b.</summary>
 		int Generation { get; }
 
-		/// <summary>Ticks since the oldest row read (0 with no rows).</summary>
+		/// <summary>Ticks since the oldest row read (0 with no rows). Read by the DEV census row (raid_pick).</summary>
 		int OldestRowAge { get; }
+
+		/// <summary>DEV counters: ticks spent in each state, the longest Incomplete run and the largest gap between bot visits (P2: so the first DEV game shows whether a staggered bot reaches Complete).</summary>
+		ProductionCensusCounters Counters { get; }
 
 		/// <summary>
 		/// Appends every (item, queue) pair of every enabled row read so far whose item passes <paramref name="filter"/> to the caller-owned list.
@@ -133,6 +136,25 @@ namespace OpenRA.Mods.CA
 
 		/// <summary>The request path records an emitted production order here, so the in-flight count has no blind window before the engine accepts it.</summary>
 		void NoteEmitted(Actor producer, string item);
+	}
+
+	/// <summary>Ticks per state, the longest Incomplete run (ticks from leaving Complete to returning to it) and the largest gap between visits.</summary>
+	public readonly struct ProductionCensusCounters
+	{
+		public readonly int CompleteTicks;
+		public readonly int IncompleteTicks;
+		public readonly int UnavailableTicks;
+		public readonly int LongestIncompleteRun;
+		public readonly int MaxVisitGap;
+
+		public ProductionCensusCounters(int complete, int incomplete, int unavailable, int longestRun, int maxGap)
+		{
+			CompleteTicks = complete;
+			IncompleteTicks = incomplete;
+			UnavailableTicks = unavailable;
+			LongestIncompleteRun = longestRun;
+			MaxVisitGap = maxGap;
+		}
 	}
 
 	/// <summary>The pure pick over census candidates (no engine state, no clock). Deterministic: cost, then ordinal name.</summary>
@@ -179,6 +201,12 @@ namespace OpenRA.Mods.CA
 			return Cheapest(state, scratch, cost);
 		}
 
+		/// <summary>
+		/// Whether a pick cache may be stamped (Fable P1): a non-null pick in ANY state (a positive from partial data is valid and the request path still admits it),
+		/// a null only on a Complete census (a null from partial data is unknown and is recomputed on the next call).
+		/// </summary>
+		public static bool ShouldCache(in CensusPickResult result) => result.Item != null || result.IsFact;
+
 		/// <summary>A refusal or "buildable 0" figure may only be written as a number with a Complete census; otherwise it is unknown (-1).</summary>
 		public static int ReportedCount(ProductionCensusState state, int count) =>
 			count == 0 && state != ProductionCensusState.Complete ? -1 : count;
@@ -193,6 +221,7 @@ namespace OpenRA.Mods.CA
 		public sealed class Row
 		{
 			public ProductionQueueId Id;
+			// Kind, QueueType, Busy and FreeSlots are stored for the P0-b admission (the request path's slot rule) and the DEV rows; P0-a consumers read Enabled and the candidates only.
 			public ProductionQueueKind Kind;
 			public string QueueType = string.Empty;
 			public bool Enabled;
@@ -229,8 +258,36 @@ namespace OpenRA.Mods.CA
 			public int CountBefore;
 		}
 
+		int completeTicks, incompleteTicks, unavailableTicks, longestRun, maxGap;
+		int runStart = -1;
+
 		public int Generation => generation;
 		public IReadOnlyList<Row> Rows => rows;
+
+		public ProductionCensusCounters Counters => new(completeTicks, incompleteTicks, unavailableTicks, longestRun, maxGap);
+
+		/// <summary>Counts one visit: <paramref name="elapsed"/> ticks since the previous visit are charged to the state seen now.</summary>
+		public void NoteVisit(ProductionCensusState state, int tick, int elapsed)
+		{
+			elapsed = Math.Max(1, elapsed);
+			maxGap = Math.Max(maxGap, elapsed);
+			switch (state)
+			{
+				case ProductionCensusState.Complete: completeTicks += elapsed; break;
+				case ProductionCensusState.Incomplete: incompleteTicks += elapsed; break;
+				default: unavailableTicks += elapsed; break;
+			}
+
+			if (state == ProductionCensusState.Complete)
+			{
+				if (runStart >= 0)
+					longestRun = Math.Max(longestRun, tick - runStart);
+
+				runStart = -1;
+			}
+			else if (runStart < 0)
+				runStart = tick;
+		}
 		public bool Started => generation >= FirstGeneration;
 
 		/// <summary>Begins a tick with the sorted current queue ids. A changed multiset starts a new generation: vanished rows go at once, new rows are unread.</summary>
@@ -378,7 +435,10 @@ namespace OpenRA.Mods.CA
 			}
 		}
 
-		// Emitted-and-not-yet-visible orders (the request path). Count-based and short: the instance receipt is a later slice.
+		// Emitted-and-not-yet-visible orders (the request path). Count-based and short: the instance receipt is a later slice (P0-b).
+		// ACCEPTED DEVIATION (Fable P3): if an older copy of the same item leaves the producer's queue in the tick the emitted order becomes visible, the live count does not
+		// rise past CountBefore, the pending entry stays until the window ends and that order is counted twice for up to PendingEmitWindowTicks (25). Direction: one request
+		// too few, briefly. The instance receipt of P0-b removes it.
 		/// <summary>Records an emitted order. <paramref name="liveCount"/> = the producer's queued + reserved of that item now.</summary>
 		public void NoteEmitted(uint producer, string item, int tick, int liveCount)
 		{

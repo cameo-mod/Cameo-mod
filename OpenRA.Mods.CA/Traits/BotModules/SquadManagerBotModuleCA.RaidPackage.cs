@@ -36,12 +36,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (now - raiderPickTick < RaiderPickIntervalTicks)
 				return raiderPick;
 
-			// T7: the census candidates (the units of the building-hosted queues in a hybrid game), cheapest then ordinal name. The cache is stamped only on a Complete
-			// census: a pick made from partial data is recomputed on the next call, and Resume / Defer (null) write no refusal anywhere.
+			// T7: the census candidates (the units of the building-hosted queues in a hybrid game), cheapest then ordinal name. The cache is stamped for a non-null pick in any state
+			// (a positive from partial data is valid; the request path still admits it) and for a null only on a Complete census (Resume / Defer write no refusal anywhere).
 			var result = CensusCheapest(ai => ai.HasTraitInfo<MobileInfo>() && !ai.HasTraitInfo<BuildingInfo>() && Info.GuerrillaTypes.Contains(ai.Name),
 				ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue);
 			raiderPick = result.Item;
-			if (result.IsFact)
+			if (ProductionCensusPick.ShouldCache(result))
 				raiderPickTick = now;
 
 			if (DecisionLogOn)

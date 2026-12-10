@@ -18,7 +18,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>
 	/// T7 (PLAYTEST_D_PICK_HELPERS_FIX_DESIGN_03_DELTA): the pick paths read the shared production census, never the player's own ProductionQueue list
 	/// (in a hybrid game that list holds the building queues and answered "nothing buildable" for every unit). A missing census is Unavailable (fail closed,
-	/// no legacy read). A pick cache is stamped only on a Complete census, so a pick made from partial data is recomputed on the next call.
+	/// no legacy read). A pick cache is stamped for a non-null pick in any state and for a null only on a Complete census (a null from partial data is recomputed on the next call).
 	/// Owner: Sonnet.
 	/// </summary>
 	public partial class SquadManagerBotModuleCA
@@ -45,7 +45,10 @@ namespace OpenRA.Mods.CA.Traits
 		CensusPickResult CensusCheapest(Func<ActorInfo, bool> filter, Func<ActorInfo, int> cost) =>
 			ProductionCensusPick.Cheapest(Census, filter, cost, censusScratch);
 
-		/// <summary>This item queued or delivered across the seat's own queues (live), plus orders emitted and not yet visible. 0 with no census.</summary>
+		/// <summary>
+		/// This item queued or delivered across the seat's own queues (live), plus orders emitted and not yet visible. 0 with no census: harmless only because a missing census
+		/// gives no pick and so no request is made (unknown is not read as zero by any caller that asks).
+		/// </summary>
 		int CensusInFlight(string name) => Census?.InFlight(name) ?? 0;
 	}
 }

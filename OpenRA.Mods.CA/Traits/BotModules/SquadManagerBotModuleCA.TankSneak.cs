@@ -61,11 +61,11 @@ namespace OpenRA.Mods.CA.Traits
 			if (now - tankSneakPickTick < TankSneakPickIntervalTicks)
 				return tankSneakPick;
 
-			// T7: the census candidates, cheapest then ordinal name. The cache is stamped only on a Complete census; a pick from partial data is recomputed on the next call.
+			// T7: the census candidates, cheapest then ordinal name. The cache is stamped for a non-null pick in any state and for a null only on a Complete census.
 			var result = CensusCheapest(ai => IsSneakTankInfo(ai) && !Info.SupportUnitTypes.Contains(ai.Name) && !Info.ExcludeFromSquadsTypes.Contains(ai.Name) && TankSneakCost(ai) >= Info.TankSneakMinTankCost,
 				TankSneakCost);
 			tankSneakPick = result.Item;
-			if (result.IsFact)
+			if (ProductionCensusPick.ShouldCache(result))
 				tankSneakPickTick = now;
 
 			return tankSneakPick;

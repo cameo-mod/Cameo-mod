@@ -74,11 +74,11 @@ namespace OpenRA.Mods.CA.Traits
 			if (now - infantryRushPickTick < InfantryRushPickIntervalTicks)
 				return infantryRushPick;
 
-			// T7: the census candidates, cheapest then ordinal name. The cache is stamped only on a Complete census; a pick from partial data is recomputed on the next call.
+			// T7: the census candidates, cheapest then ordinal name. The cache is stamped for a non-null pick in any state and for a null only on a Complete census.
 			var result = CensusCheapest(ai => IsRushInfantryInfo(ai) && !Info.SupportUnitTypes.Contains(ai.Name) && !Info.ExcludeFromSquadsTypes.Contains(ai.Name) && (ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0) > 0,
 				ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue);
 			infantryRushPick = result.Item;
-			if (result.IsFact)
+			if (ProductionCensusPick.ShouldCache(result))
 				infantryRushPickTick = now;
 
 			return infantryRushPick;

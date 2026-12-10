@@ -25,7 +25,10 @@ namespace OpenRA.Mods.CA.Traits
 		"A bug fix for every bot, unconditional (no switch row).")]
 	public class ProductionCensusBotModuleInfo : ConditionalTraitInfo
 	{
-		[Desc("Queue rows read per bot visit (1-8). A full pass over N queues takes ceil(N / this) visits.")]
+		[Desc("Queue rows read per TICK of elapsed bot time (1-8). A visit reads this many rows for every tick since the previous visit (BotVisitClock.Elapsed, capped at 16 rows),",
+			"so a staggered bot (a visit every k ticks) still finishes a pass over N queues in about ceil(N / this) ticks. The census is Complete only while every row is no older than CompleteMaxAgeTicks;",
+			"rows are re-read at half that age (125), so Complete holds when ceil(N / this) ticks stay below 125 (N <= 250 at the default 2). If a pass ever exceeds the bound the census stays Incomplete:",
+			"NoneBuildable is then never reported, the raid_pick row writes -1 instead of 0, and picks still work from the positives already read. The DEV counters on raid_pick show it.")]
 		public readonly int CensusQueuesPerTick = 2;
 
 		[Desc("A row older than this many ticks makes the census Incomplete (50-1000). Rows are re-read at half this age, so a prerequisite gained or lost is seen within the bound.")]
@@ -74,6 +77,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		public int OldestRowAge => core.OldestRowAge(world.WorldTick);
 
+		public ProductionCensusCounters Counters => core.Counters;
+
 		void IBotTick.BotTick(IBot bot)
 		{
 			if (IsTraitDisabled || bot.Player != player)
@@ -87,9 +92,12 @@ namespace OpenRA.Mods.CA.Traits
 			CollectQueues();
 			core.BeginTick(ids);
 
-			core.NextRows(tick, QueuesPerTick, MaxAge / 2, toRead);
+			var elapsed = Math.Max(1, BotVisitClock.Of(bot).Elapsed);
+			core.NextRows(tick, Math.Min(16, QueuesPerTick * elapsed), MaxAge / 2, toRead);
 			foreach (var index in toRead)
 				ReadRow(index, tick);
+
+			core.NoteVisit(core.State(tick, MaxAge), tick, elapsed);
 		}
 
 		// Own queues from the shared per-tick array, sorted by (actor id, nth queue of that actor): a stable identity per queue life.

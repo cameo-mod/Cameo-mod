@@ -113,13 +113,14 @@ namespace OpenRA.Mods.CA.Traits
 					matches++;
 			}
 
+			var cc = Census?.Counters ?? default;
 			buildable = ProductionCensusPick.ReportedCount(state, buildable);
 			matches = ProductionCensusPick.ReportedCount(state, matches);
 
 			var cheapest = pick?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 			var minRaid = HarassMinOn ? Info.HarassMinUnits : 0;
 			CommitPressure(line.Str("pick", pick?.Name ?? "none").Int("cost", cheapest).Int("guerrilla_types", Info.GuerrillaTypes.Count)
-				.Str("state", state.ToString()).Int("buildable", buildable).Int("matches", matches).Int("min_raid", minRaid).Long("floor", RaidCapFloorValue(minRaid, cheapest)));
+				.Str("state", state.ToString()).Int("census_gen", Census?.Generation ?? 0).Int("census_oldest_age", Census?.OldestRowAge ?? 0).Int("census_ticks_complete", cc.CompleteTicks).Int("census_ticks_incomplete", cc.IncompleteTicks).Int("census_ticks_unavailable", cc.UnavailableTicks).Int("census_longest_incomplete", cc.LongestIncompleteRun).Int("census_max_visit_gap", cc.MaxVisitGap).Int("buildable", buildable).Int("matches", matches).Int("min_raid", minRaid).Long("floor", RaidCapFloorValue(minRaid, cheapest)));
 		}
 	}
 }
