@@ -13,6 +13,13 @@ using System.Collections.Generic;
 
 namespace OpenRA.Mods.CA.Traits
 {
+	/// <summary>BOT-WORLD-MODEL-01 step 4 (Fable F1 on S4b): a pass is up to one tick old. An enemy that left the world since (it entered a transport) or died is still in the list,
+	/// and CanBeViewedByPlayer on an out-of-world actor can answer true, so every reader skips such an entry; the old live walks (World.Actors) could never serve it.</summary>
+	public static class TeamVisibleSetRules
+	{
+		public static bool ServesEntry(bool isInWorld, bool isDead) => isInWorld && !isDead;
+	}
+
 	/// <summary>
 	/// BOT-WORLD-MODEL-01 step 4: the world-free core of the team visible-enemy set. A pass feeds candidates in actor-id order, each with a member bit mask
 	/// (bit i = member i can view it); candidates nobody views are dropped. Two buffers: a reader holding the published list never sees it change while a pass

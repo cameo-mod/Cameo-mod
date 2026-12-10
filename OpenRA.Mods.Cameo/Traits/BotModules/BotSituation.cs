@@ -1195,7 +1195,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var byOwner = new Dictionary<OpenRA.Player, List<Actor>>();
 			foreach (var a in teamObservation.VisibleEnemies)
 			{
-				if (!teamObservation.IsVisibleTo(a, player))
+				if (!TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) || !teamObservation.IsVisibleTo(a, player))
 					continue;
 
 				if (!byOwner.TryGetValue(a.Owner, out var list))

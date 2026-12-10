@@ -155,6 +155,22 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AReaderNeverServesAnEntryThatLeftTheWorldOrDiedSinceThePass()
+		{
+			Assert.That(TeamVisibleSetRules.ServesEntry(true, false), Is.True);
+			Assert.That(TeamVisibleSetRules.ServesEntry(false, false), Is.False, "entered a transport after the pass: CanBeViewedByPlayer could still answer true");
+			Assert.That(TeamVisibleSetRules.ServesEntry(true, true), Is.False);
+			Assert.That(TeamVisibleSetRules.ServesEntry(false, true), Is.False);
+
+			var scan = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs");
+			var sm = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
+			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
+			Assert.That(Count(scan, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(2), "base scan and high-value list");
+			Assert.That(Count(sm, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(1), "desire list");
+			Assert.That(Count(situation, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(1), "situation snapshot");
+		}
+
+		[Test]
 		public void TheSwitchesAreOffInCodeAndArmedInTheYaml()
 		{
 			var module = Source("mods/Cameo/Traits/BotModules/BotTeamObservation.cs");

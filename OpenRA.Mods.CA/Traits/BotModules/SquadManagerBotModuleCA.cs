@@ -3912,7 +3912,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					desireEnemies = new List<Actor>();
 					foreach (var a in obs.VisibleEnemies)
-						if (IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))
+						if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))
 							desireEnemies.Add(a);
 #if CAMEO_DEV_LOGGING
 					if (Info.VerifySharedEnemyScan)

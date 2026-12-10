@@ -112,7 +112,7 @@ namespace OpenRA.Mods.CA.Traits
 			scan.Obs = obs;
 			var list = new List<Actor>();
 			foreach (var a in obs.VisibleEnemies)
-				if (IsPreferredEnemyUnit(a))
+				if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && IsPreferredEnemyUnit(a))
 					list.Add(a);
 
 #if CAMEO_DEV_LOGGING
@@ -218,7 +218,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var units = new List<Actor>();
 			foreach (var a in obs.VisibleEnemies)
-				if (IsHighValueTarget(a) && obs.IsVisibleTo(a, Player))
+				if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && IsHighValueTarget(a) && obs.IsVisibleTo(a, Player))
 					units.Add(a);
 
 			return PreferOwned(units, mainTarget == null ? null : a => a.Owner == mainTarget);
