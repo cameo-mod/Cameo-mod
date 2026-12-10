@@ -276,6 +276,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			if (assetIndexHooked)
 				SeedAssetIndex();
+
+			WarmModelsAtLoad();
 		}
 
 		HashSet<OpenRA.Player> ComputeAllyPlayers()

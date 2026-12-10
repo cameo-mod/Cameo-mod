@@ -326,6 +326,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"The values are identical to the plain scans (nearest building length, guard value within GuardRadiusCells, refinery within ClaimRadiusCells); only the cost changes. Off = the plain scans.")]
 		public readonly bool PerfFieldProximity = false;
 
+		[Desc("PERF-EXP-ENG-01 item 4 (row perf_exp_load_models): the refinery field model and the refinery-demand zone model (a map-wide resource scan, a flood fill and the zone clustering, built once at the first replan, about tick 250) are built in the loading screen instead.",
+			"At the first replan the valuable cells and the spreader cells are read again and compared with the ones the load model was built from; equal = the load model is used (identical result), different = it is dropped and built as before. Off = built at the first replan.")]
+		public readonly bool PerfLoadModels = false;
+
 		[Desc("CRAWL-FIX-E X2 FLAP GUARD (ablation row crawl_goal_flap_guard; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3): the committed crawl goal's challenger is the first fitting entry of the itinerary the plan built, and after a beaten release",
 			"that challenger is the pick; a same-plan re-commit of the released field keeps its clocks (row crawl_goal_recommit). With the sub-row crawl_parity_clock_hold a parity refusal starts the pause clock (pause_bound_parked ends it)",
 			"and holds the stall clock for at most CrawlMaxPause ticks from the hold start on the committed goal. Needs crawl_goal_commit. Off = the challenger is the best score of all fields and the release returns the itinerary head.")]
@@ -6116,10 +6120,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// REF-1 (§12.24 v2): the field model — the map's valuable resource cells grouped into 8-connected components,
 		/// scanned once (public map data: the initial geometry, never re-read for depletion — DESIGN §19.1b).
 		/// </summary>
+		// The enabled seed-spreading resource actors' cells (neutral map actors placed by the map author: public map data). One site, shared by the anchor model and the load check.
+		List<CPos> SpreaderCells()
+		{
+			var spreaders = new List<CPos>();
+			foreach (var tp in world.ActorsWithTrait<ISeedableResource>())
+			{
+				if (tp.Actor.IsDead || !tp.Actor.IsInWorld || (tp.Trait is IDisabledTrait d && d.IsTraitDisabled))
+					continue;
+
+				spreaders.Add(tp.Actor.Location);
+			}
+
+			return spreaders;
+		}
+
 		void EnsureFieldModel()
 		{
 			if (fields != null)
-				return;
+			{
+				// PERF-EXP-ENG-01 item 4: the model built in the loading screen is used only when the map still reads the same (see ExpansionPlannerBotModule.LoadModels.cs).
+				if (loadModelPending)
+					CheckLoadModel();
+
+				if (fields != null)
+					return;
+			}
 
 			fields = new List<RefineryField>();
 			var layer = world.WorldActor.TraitOrDefault<IResourceLayer>();
@@ -6127,12 +6153,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (layer == null || valuable == null || valuable.Count == 0)
 				return;
 
+			var cells = ValuableCells(layer, valuable, world.Map);
+			fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();
+		}
+
+		static List<CPos> ValuableCells(IResourceLayer layer, System.Collections.Frozen.FrozenSet<string> valuable, Map map)
+		{
 			var cells = new List<CPos>();
-			foreach (var cell in world.Map.AllCells)
+			foreach (var cell in map.AllCells)
 				if (valuable.Contains(layer.GetResource(cell).Type))
 					cells.Add(cell);
 
-			fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();
+			return cells;
 		}
 
 		/// <summary>
@@ -6212,14 +6244,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// Fog honesty: spreaders are neutral map actors placed by the map author - public map data like the spawn points
 			// (DESIGN 19.1b), never an enemy's state. Manifested in tools/audit/fog_honesty_manifest.json.
-			var spreaders = new List<CPos>();
-			foreach (var tp in world.ActorsWithTrait<ISeedableResource>())
-			{
-				if (tp.Actor.IsDead || !tp.Actor.IsInWorld || (tp.Trait is IDisabledTrait d && d.IsTraitDisabled))
-					continue;
-
-				spreaders.Add(tp.Actor.Location);
-			}
+			var spreaders = SpreaderCells();
 
 			// REF-DEMAND-01 (row ref_demand): the zones, built once, are the anchors — each zone its own field id and cell set.
 			zonesActive = RefDemandOn && EnsureZoneModel(spreaders);
