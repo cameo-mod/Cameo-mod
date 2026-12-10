@@ -548,6 +548,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Capture attempts stood down to an outranking ally's published claim, plus denied escort plans (TC-2e).</summary>
 		public int SupersededCaptures { get; private set; }
 
+		/// <summary>A7 C5: rides the provider agreed to abort because an outranking ally claimed the capture target.</summary>
+		public int SupersededRideAborts { get; private set; }
+
 		// TC-2e (AI_ARCHITECTURE §12.17): the live capture missions' target cell centres — repair and
 		// bridge jobs are not claims. A waiting escort plan counts: it already holds its target.
 		public IReadOnlyList<WPos> CaptureClaimPositions
@@ -1155,11 +1158,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						if (step == CaptureRules.SupersedeStep.AbortRide)
 						{
 							job.AbortRequested = true;
+
+							// The call is outside the DEV block: both builds make the same call (DecisionLogParityTest).
+							if (rideProvider.RequestAbort(bot, job.RunId, a, "superseded"))
+								SupersededRideAborts++;
 #if CAMEO_DEV_LOGGING
-							var abortWord = rideProvider.RequestAbort(bot, job.RunId, a, "superseded") ? "asked" : "refused";
-							Log.Write("debug", $"AI ({player.ClientIndex}): ENG capture superseded on a ride: run {job.RunId} engineer {a.ActorID} abort {abortWord} (tick {world.WorldTick})");
-#else
-							rideProvider.RequestAbort(bot, job.RunId, a, "superseded");
+							Log.Write("debug", $"AI ({player.ClientIndex}): ENG capture superseded on a ride: run {job.RunId} engineer {a.ActorID}, ride aborts honoured {SupersededRideAborts} (tick {world.WorldTick})");
 #endif
 						}
 
