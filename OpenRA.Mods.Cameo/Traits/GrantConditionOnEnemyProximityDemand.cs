@@ -26,13 +26,15 @@ namespace OpenRA.Mods.Cameo.Traits
 	{
 		readonly GrantConditionOnEnemyProximityDemandInfo info;
 
+		readonly DemandConditionToggle toggle;
+
 		Actor self;
 		EnemyProximityDemand demand;
-		int conditionToken = Actor.InvalidConditionToken;
 
 		public GrantConditionOnEnemyProximityDemand(GrantConditionOnEnemyProximityDemandInfo info)
 		{
 			this.info = info;
+			toggle = new DemandConditionToggle(() => self.GrantCondition(info.Condition), token => self.RevokeCondition(token));
 		}
 
 		void INotifyCreated.Created(Actor self)
@@ -64,10 +66,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (self == null || self.IsDead)
 				return;
 
-			if (on && conditionToken == Actor.InvalidConditionToken)
-				conditionToken = self.GrantCondition(info.Condition);
-			else if (!on && conditionToken != Actor.InvalidConditionToken)
-				conditionToken = self.RevokeCondition(conditionToken);
+			toggle.Apply(on);
 		}
 	}
 }

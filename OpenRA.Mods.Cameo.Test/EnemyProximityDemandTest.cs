@@ -213,6 +213,138 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(demand.ListenerCount, Is.EqualTo(1));
 		}
 
+		// ---- 2b. grant, first active tick, revoke (Orchestrator ruling 3: the three required tests) -------------------------------------
+
+		// One actor's gate as the game wires it: the real toggle behind a listener, with a recording grant/revoke.
+		sealed class Gate : IEnemyProximityDemandListener
+		{
+			public readonly List<string> Events = [];
+			public int Active;
+			public int MaxActive;
+			public readonly DemandConditionToggle Toggle;
+			int nextToken = 100;
+
+			public Gate(List<string> shared = null, string name = null)
+			{
+				Toggle = new DemandConditionToggle(
+					() =>
+					{
+						Events.Add("grant");
+						shared?.Add(name + ":grant");
+						Active++;
+						MaxActive = Math.Max(MaxActive, Active);
+						return nextToken++;
+					},
+					token =>
+					{
+						Events.Add("revoke:" + token);
+						shared?.Add(name + ":revoke");
+						Active--;
+					});
+			}
+
+			public void DemandChanged(bool demanded) => Toggle.Apply(demanded);
+		}
+
+		[Test]
+		public void UpgradeGrantSwitchesTheConditionOnOncePerActorAndNeverStacks()
+		{
+			var demand = new EnemyProximityDemand();
+			var gates = Enumerable.Range(0, 4).Select(_ => new Gate()).ToArray();
+			foreach (var g in gates)
+				demand.Register(g);
+
+			demand.SetUpgrade(1, Tesla, true);
+			demand.SetUpgrade(1, Tesla, true);
+			demand.SetUpgrade(2, IonPulse, true);
+			demand.SetUpgrade(1, IonPulse, true);
+
+			foreach (var g in gates)
+			{
+				Assert.That(g.Events, Is.EqualTo(new[] { "grant" }), "one grant for the first owner, none for the later ones");
+				Assert.That(g.MaxActive, Is.EqualTo(1));
+				Assert.That(g.Toggle.Granted, Is.True);
+			}
+		}
+
+		[Test]
+		public void AnActorCreatedWhileAnUpgradeIsOwnedIsGrantedAtCreationNotOneTickLate()
+		{
+			var demand = new EnemyProximityDemand();
+			demand.SetUpgrade(1, Tesla, true);
+
+			// First active tick: the gate is already on when Register returns, so the aura's first tick sees it enabled
+			// and there is no off-then-on step and no second grant that could add a charge.
+			var late = new Gate();
+			demand.Register(late);
+			Assert.That(late.Toggle.Granted, Is.True);
+			Assert.That(late.Events, Is.EqualTo(new[] { "grant" }));
+
+			demand.SetUpgrade(2, ChaosGas, true);
+			demand.SetUpgrade(2, ChaosGas, true);
+			Assert.That(late.Events, Is.EqualTo(new[] { "grant" }), "later announcements change nothing");
+		}
+
+		[Test]
+		public void AnActorCreatedWhileNothingIsOwnedStartsOffAndIsNeverGrantedByTheFirstUnavailableReports()
+		{
+			var demand = new EnemyProximityDemand();
+			var gate = new Gate();
+			demand.Register(gate);
+			foreach (var key in new[] { Tesla, IonPulse, Prismatic, ChaosGas, PsionicShields })
+				demand.SetUpgrade(1, key, false);
+
+			Assert.That(gate.Events, Is.Empty, "no grant, and nothing to revoke: no stale state");
+			Assert.That(gate.Toggle.Granted, Is.False);
+		}
+
+		[Test]
+		public void LosingTheLastUpgradeRevokesTheTokenItWasGrantedWithExactlyOnce()
+		{
+			var demand = new EnemyProximityDemand();
+			var gate = new Gate();
+			demand.Register(gate);
+			demand.SetUpgrade(1, Tesla, true);
+			demand.SetUpgrade(2, Tesla, true);
+			demand.SetUpgrade(1, Tesla, false);
+			Assert.That(gate.Toggle.Granted, Is.True, "player 2 still owns it");
+
+			demand.SetUpgrade(2, Tesla, false);
+			demand.SetUpgrade(2, Tesla, false);
+			Assert.That(gate.Events, Is.EqualTo(new[] { "grant", "revoke:100" }));
+			Assert.That(gate.Active, Is.Zero);
+			Assert.That(gate.Toggle.Granted, Is.False);
+		}
+
+		[Test]
+		public void TurningOnOffOnAgainGrantsAFreshTokenAndRevokesEachOne()
+		{
+			var demand = new EnemyProximityDemand();
+			var gate = new Gate();
+			demand.Register(gate);
+
+			demand.SetUpgrade(1, Tesla, true);
+			demand.SetUpgrade(1, Tesla, false);
+			demand.SetUpgrade(1, Tesla, true);
+			demand.SetUpgrade(1, Tesla, false);
+
+			Assert.That(gate.Events, Is.EqualTo(new[] { "grant", "revoke:100", "grant", "revoke:101" }));
+			Assert.That(gate.MaxActive, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void EveryGateIsGrantedAndRevokedInRegistrationOrder()
+		{
+			var demand = new EnemyProximityDemand();
+			var shared = new List<string>();
+			foreach (var name in new[] { "a", "b", "c" })
+				demand.Register(new Gate(shared, name));
+
+			demand.SetUpgrade(1, Tesla, true);
+			demand.SetUpgrade(1, Tesla, false);
+			Assert.That(shared, Is.EqualTo(new[] { "a:grant", "b:grant", "c:grant", "a:revoke", "b:revoke", "c:revoke" }));
+		}
+
 		// ---- 3. yaml wiring pins ------------------------------------------------------------------------------------------------------
 
 		static string Packaging(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging", file)).Replace("\r\n", "\n");
@@ -434,6 +566,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(gate, Does.Contain("if (demand == null)\n\t\t\t{\n\t\t\t\tApply(true);"), "no world trait: the aura stays on, as before this change");
 			Assert.That(gate, Does.Contain("demand.Register(this);"));
 			Assert.That(gate, Does.Contain("demand?.Unregister(this);"));
+			Assert.That(gate, Does.Contain("toggle.Apply(on);"), "grant and revoke go through the toggle, in the caller's step");
+			Assert.That(gate, Does.Not.Contain("Task").And.Not.Contain("Queue"), "nothing is deferred to a later tick");
 		}
 
 		[Test]
