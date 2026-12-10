@@ -25,7 +25,9 @@ namespace OpenRA.Mods.Cameo.Traits
 	[Desc("BOT-WORLD-MODEL-01 step 7 (layer L0): the static tables of the map, built once while the map loads and shared by every bot, instead of once per bot at the first replan.",
 		"Table 1 (this trait's first row): the resource fields and the neutral spreader cells. Built only when its switch is on and at least one bot's expansion planner reads it.",
 		"Public map data only, so it is fog honest. A planner that finds no table builds its own, as before.")]
-	public class BotMapModelInfo : TraitInfo
+	// Order: WorldLoaded runs in trait order. The resource layer fills its content in its own WorldLoaded (without a CellChanged), and SpawnMapActors creates the neutral map actors
+	// (the spreaders, the civilian structures) in its own: a table built before either would be empty and look valid (Fable review R_BWM_STEP7_S1, S1).
+	public class BotMapModelInfo : TraitInfo, NotBefore<IResourceLayerInfo>, NotBefore<SpawnMapActorsInfo>
 	{
 		[Desc("BOT-WORLD-MODEL-01 step 7 table 4 (row bwm_neutral_blockers): keep the neutral blocking actors for the stalemate breaker's routes from the load snapshot and the world's add/remove events. Off = nothing is built and every squad manager walks the world at its first route query.")]
 		public readonly bool NeutralBlockerTable04 = false;
@@ -115,7 +117,12 @@ namespace OpenRA.Mods.Cameo.Traits
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			foreach (var valuable in sets)
 			{
-				var table = BotResourceFieldTable.Build(valuable, ExpansionPlannerBotModule.ValuableCells(layer, valuable, w.Map), ExpansionPlannerBotModule.SpreaderCellsOf(w));
+				// A map with no valuable cell yields no table: the planners then build their own (an empty table must never read as a valid model).
+				var cells = ExpansionPlannerBotModule.ValuableCells(layer, valuable, w.Map);
+				if (cells.Count == 0)
+					continue;
+
+				var table = BotResourceFieldTable.Build(valuable, cells, ExpansionPlannerBotModule.SpreaderCellsOf(w));
 				table.Subscribe(layer);
 				fieldTables.Add(table);
 			}

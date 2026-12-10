@@ -122,6 +122,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheWorldTraitRunsAfterTheResourceLayerAndTheMapActorsAndNeverPublishesAnEmptyTable()
+		{
+			var model = Source("mods/Cameo/Traits/World/BotMapModel.cs");
+			Assert.That(model, Does.Contain("public class BotMapModelInfo : TraitInfo, NotBefore<IResourceLayerInfo>, NotBefore<SpawnMapActorsInfo>"), "the layer fills its content and SpawnMapActors creates the spreaders in their own WorldLoaded");
+			Assert.That(model, Does.Contain("if (cells.Count == 0)"), "no valuable cell = no table (the planners build their own)");
+			Assert.That(model.IndexOf("if (cells.Count == 0)", StringComparison.Ordinal), Is.LessThan(model.IndexOf("BotResourceFieldTable.Build(valuable, cells,", StringComparison.Ordinal)));
+			Assert.That(model, Does.Contain("neutralTable.Seed();
+			neutralTable.Subscribe();"), "the neutral table seeds and subscribes in one step, so either order with SpawnMapActors is covered");
+		}
+
+		[Test]
 		public void TheWorldTraitBuildsOnlyForPlannersThatReadItAndIsArmedInTheYaml()
 		{
 			var model = Source("mods/Cameo/Traits/World/BotMapModel.cs");
