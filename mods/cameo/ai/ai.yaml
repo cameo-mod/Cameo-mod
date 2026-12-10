@@ -5030,6 +5030,7 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 10
 		UseProtectionRequests: true
@@ -5298,6 +5299,7 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 40
 		# Turtle must still win: a max-strength push (no reserve) at this own combat value or from this tick on.
@@ -5563,6 +5565,7 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 25
 		UseProtectionRequests: true
@@ -5827,6 +5830,7 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 25
 		UseProtectionRequests: true
@@ -6090,6 +6094,7 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 15
 		StalemateSteamrollerProfile: true
@@ -6352,6 +6357,7 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 10
 		UseProtectionRequests: true
@@ -7730,6 +7736,8 @@ World:
 	# Pinned in BotMapModelTest.
 	BotMapModel:
 		ResourceFieldTable01: true
+		# Table 4 (row bwm_neutral_blockers): the stalemate breaker's neutral blockers (load snapshot + add/remove events), read by the six personality squad managers (UseSharedNeutralBlockers).
+		NeutralBlockerTable04: true
 	UnitCompositionsBotModule:
 		Composition@TDGDIArmorPush:
 			UnitQueues: Vehicle, RAVehicle

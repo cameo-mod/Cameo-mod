@@ -330,19 +330,41 @@ namespace OpenRA.Mods.CA.Traits
 			return cells;
 		}
 
+		// The old build, unchanged: a walk of every actor, at the first route query.
+		Dictionary<uint, CPos[]> WalkNeutralBlockers()
+		{
+			var neutrals = new Dictionary<uint, CPos[]>();
+			foreach (var a in World.Actors)
+			{
+				if (a.IsDead || !a.IsInWorld || a.Owner == null || a.Owner.Playable || a.OccupiesSpace == null
+					|| a.Info.HasTraitInfo<MobileInfo>())
+					continue;
+				neutrals[a.ActorID] = a.OccupiesSpace.OccupiedCells().Select(c => c.Cell).ToArray();
+			}
+
+			return neutrals;
+		}
+
+		// BOT-WORLD-MODEL-01 step 7 table 4 (row bwm_neutral_blockers): a copy of the world table, re-checked now, instead of the walk. Null = no table or the row is off: the walk runs.
+		Dictionary<uint, CPos[]> SharedNeutralBlockers()
+		{
+			if (!Info.UsesSharedNeutralBlockers)
+				return null;
+
+			var table = World.WorldActor.TraitsImplementing<IBotMapModel>().FirstOrDefault()?.NeutralBlockers;
+			return table != null && table.Ready ? table.Snapshot() : null;
+		}
+
 		HashSet<CPos> StalemateNeutralBlockers()
 		{
 			if (stalemateNeutralActors == null)
 			{
-				stalemateNeutralActors = new Dictionary<uint, CPos[]>();
-				foreach (var a in World.Actors)
-				{
-					if (a.IsDead || !a.IsInWorld || a.Owner == null || a.Owner.Playable || a.OccupiesSpace == null
-						|| a.Info.HasTraitInfo<MobileInfo>())
-						continue;
-					stalemateNeutralActors[a.ActorID] = a.OccupiesSpace.OccupiedCells().Select(c => c.Cell).ToArray();
-				}
-
+				stalemateNeutralActors = SharedNeutralBlockers();
+#if CAMEO_DEV_LOGGING
+				if (stalemateNeutralActors != null && Info.VerifySharedNeutralBlockers)
+					VerifyNeutralBlockers(stalemateNeutralActors);
+#endif
+				stalemateNeutralActors ??= WalkNeutralBlockers();
 				stalemateNeutralCells = null;
 			}
 
@@ -358,6 +380,18 @@ namespace OpenRA.Mods.CA.Traits
 				stalemateNeutralCells = stalemateNeutralActors.Values.SelectMany(c => c).ToHashSet();
 			return stalemateNeutralCells;
 		}
+
+#if CAMEO_DEV_LOGGING
+		// DEV only: the old walk beside the table's copy at the first route query; one line with both counts and every id or cell difference (the release build has no walk here).
+		void VerifyNeutralBlockers(Dictionary<uint, CPos[]> served)
+		{
+			var fresh = WalkNeutralBlockers();
+			var onlyServed = served.Keys.Where(id => !fresh.ContainsKey(id)).OrderBy(id => id).ToList();
+			var onlyFresh = fresh.Keys.Where(id => !served.ContainsKey(id)).OrderBy(id => id).ToList();
+			var cellDiffs = served.Where(kv => fresh.TryGetValue(kv.Key, out var cells) && !cells.SequenceEqual(kv.Value)).Select(kv => kv.Key).OrderBy(id => id).ToList();
+			Log.Write("debug", $"NEUTRAL-BLOCKERS parity ({Player.ClientIndex}) tick {World.WorldTick}: table {served.Count}, walk {fresh.Count}, only in table [{string.Join(",", onlyServed)}], only in walk [{string.Join(",", onlyFresh)}], different cells [{string.Join(",", cellDiffs)}]");
+		}
+#endif
 
 		sealed class StalemateEngineOracle : IStalemateRouteOracleCA
 		{

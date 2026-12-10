@@ -24,6 +24,32 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		/// <summary>The resource-field table built for exactly this set of valuable resource types, or null when none was built (switch off, no bot reads it, another set).</summary>
 		IBotResourceFieldTable ResourceFieldsFor(FrozenSet<string> valuableTypes);
+
+		/// <summary>Table 4: the neutral blocking actors, or null when none was built (switch off, no squad manager reads it).</summary>
+		IBotNeutralBlockerTable NeutralBlockers { get; }
+	}
+
+	/// <summary>
+	/// Table 4 (brief slice 4): the actors a stalemate route treats as terrain: alive, in the world, owned by a non-playable (neutral) player, occupying space, not mobile.
+	/// Kept from the load snapshot and the world's add/remove events (an owner change is a remove and an add), so the first stalemate route query of a squad manager is a copy
+	/// and not a walk of every actor.
+	/// </summary>
+	public interface IBotNeutralBlockerTable
+	{
+		bool Ready { get; }
+
+		/// <summary>Only grows (the table is event driven, so it is 1 once built).</summary>
+		int Generation { get; }
+
+		/// <summary>A new dictionary of the neutral blockers as of now, in ascending actor id order, each re-checked (alive, in world, owner non-playable). The cell arrays are shared: never modify.</summary>
+		Dictionary<uint, CPos[]> Snapshot();
+	}
+
+	/// <summary>The rule of table 4, pure. The same conjunction the per-manager walk applies (SquadManagerBotModuleCA.Stalemate.cs StalemateNeutralBlockers).</summary>
+	public static class StalemateNeutralRules
+	{
+		public static bool Qualifies(bool isDead, bool inWorld, bool hasOwner, bool ownerPlayable, bool occupiesSpace, bool isMobile) =>
+			!isDead && inWorld && hasOwner && !ownerPlayable && occupiesSpace && !isMobile;
 	}
 
 	/// <summary>

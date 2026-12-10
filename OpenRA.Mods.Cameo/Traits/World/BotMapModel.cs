@@ -27,6 +27,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		"Public map data only, so it is fog honest. A planner that finds no table builds its own, as before.")]
 	public class BotMapModelInfo : TraitInfo
 	{
+		[Desc("BOT-WORLD-MODEL-01 step 7 table 4 (row bwm_neutral_blockers): keep the neutral blocking actors for the stalemate breaker's routes from the load snapshot and the world's add/remove events. Off = nothing is built and every squad manager walks the world at its first route query.")]
+		public readonly bool NeutralBlockerTable04 = false;
+
 		[Desc("BOT-WORLD-MODEL-01 step 7 table 1 (row bwm_resource_field_table): build the resource-field table at load. Off = nothing is built and every planner keeps its own model.")]
 		public readonly bool ResourceFieldTable01 = false;
 
@@ -37,6 +40,7 @@ namespace OpenRA.Mods.Cameo.Traits
 	{
 		readonly BotMapModelInfo info;
 		readonly List<BotResourceFieldTable> fieldTables = new();
+		BotNeutralBlockerTable neutralTable;
 
 		public BotMapModel(BotMapModelInfo info)
 		{
@@ -45,6 +49,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		/// <summary>Build time of the load-time pass, for the DEV log. 0 when nothing was built.</summary>
 		public double BuildMilliseconds { get; private set; }
+
+		public IBotNeutralBlockerTable NeutralBlockers => neutralTable;
 
 		public IBotResourceFieldTable ResourceFieldsFor(FrozenSet<string> valuableTypes)
 		{
@@ -56,6 +62,27 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr)
+		{
+			BuildNeutralBlockers(w);
+			BuildResourceFields(w);
+		}
+
+		// Table 4: only for a map that has a bot whose squad manager runs the stalemate breaker and reads it.
+		void BuildNeutralBlockers(World w)
+		{
+			if (!info.NeutralBlockerTable04 || !w.Players.Any(p => p.IsBot && p.PlayerActor.Info.TraitInfos<SquadManagerBotModuleCAInfo>().Any(i => i.UsesSharedNeutralBlockers)))
+				return;
+
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			neutralTable = new BotNeutralBlockerTable(w);
+			neutralTable.Seed();
+			neutralTable.Subscribe();
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"BOT-MAP-MODEL neutral_blockers built at load: ms={System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} actors={neutralTable.Count}");
+#endif
+		}
+
+		void BuildResourceFields(World w)
 		{
 			if (!info.ResourceFieldTable01)
 				return;
@@ -105,6 +132,66 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			foreach (var table in fieldTables)
 				table.LoadFinished();
+		}
+	}
+
+	/// <summary>
+	/// Table 4: the neutral blocking actors, event driven. Entries are the actors that qualify when they enter the world (an owner change is World.Remove, set owner, World.Add, so the
+	/// handler sees the new owner) and leave with them. The cells are those the actor occupies when it is added (non-mobile occupiers keep them: accepted delta).
+	/// Fog: the set is the neutral actors of the whole map, live, exactly as the per-manager walk read them ("live map-wide read, unchanged from today").
+	/// </summary>
+	public sealed class BotNeutralBlockerTable : IBotNeutralBlockerTable
+	{
+		readonly World world;
+		readonly SortedDictionary<uint, (Actor Actor, CPos[] Cells)> entries = new();
+
+		public BotNeutralBlockerTable(World world)
+		{
+			this.world = world;
+		}
+
+		public bool Ready => true;
+		public int Generation => 1;
+		public int Count => entries.Count;
+
+		/// <summary>The load snapshot: every qualifying actor in the world now, in actor-id order (World.Actors order).</summary>
+		public void Seed()
+		{
+			foreach (var a in world.Actors)
+				Consider(a);
+		}
+
+		public void Subscribe()
+		{
+			world.ActorAdded += Consider;
+			world.ActorRemoved += Forget;
+		}
+
+		void Consider(Actor a)
+		{
+			if (!Qualifies(a))
+				return;
+
+			entries[a.ActorID] = (a, a.OccupiesSpace.OccupiedCells().Select(c => c.Cell).ToArray());
+		}
+
+		void Forget(Actor a) => entries.Remove(a.ActorID);
+
+		// The owner test first: nearly every actor added during a game is a player's, and this runs for each of them.
+		static bool Qualifies(Actor a) => a.Owner != null && !a.Owner.Playable && StalemateNeutralRules.Qualifies(a.IsDead, a.IsInWorld, a.Owner != null, a.Owner != null && a.Owner.Playable,
+			a.OccupiesSpace != null, a.Info.HasTraitInfo<MobileInfo>());
+
+		public Dictionary<uint, CPos[]> Snapshot()
+		{
+			var result = new Dictionary<uint, CPos[]>(entries.Count);
+			foreach (var kv in entries)
+			{
+				var a = kv.Value.Actor;
+				if (StalemateNeutralRules.Qualifies(a.IsDead, a.IsInWorld, a.Owner != null, a.Owner != null && a.Owner.Playable, true, false))
+					result[kv.Key] = kv.Value.Cells;
+			}
+
+			return result;
 		}
 	}
 

@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Traits;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
@@ -25,6 +26,8 @@ namespace OpenRA.Mods.Cameo.Test
 	public sealed class BotMapModelTest
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static int Count(string text, string what) => text.Split(new[] { what }, StringSplitOptions.None).Length - 1;
 
 		static readonly FrozenSet<string> Valuable = new[] { "Tiberium", "Gems" }.ToFrozenSet();
 
@@ -136,6 +139,54 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(spec, Does.Contain("bwm_resource_field_table: neutral"));
 			Assert.That(spec, Does.Contain("bwm_resource_field_table: [perf_exp_load_models]"));
 			Assert.That(spec, Does.Contain("    BotMapModel:\n      ResourceFieldTable01: true\n    ExpansionPlannerBotModule:\n      UseSharedFieldTable: true"));
+		}
+
+		[Test]
+		public void TheNeutralRuleIsTheOldWalksPredicateForEveryCombination()
+		{
+			for (var bits = 0; bits < 64; bits++)
+			{
+				bool dead = (bits & 1) != 0, inWorld = (bits & 2) != 0, hasOwner = (bits & 4) != 0, playable = (bits & 8) != 0, space = (bits & 16) != 0, mobile = (bits & 32) != 0;
+				var old = !(dead || !inWorld || !hasOwner || playable || !space || mobile);
+				Assert.That(StalemateNeutralRules.Qualifies(dead, inWorld, hasOwner, playable, space, mobile), Is.EqualTo(old), "bits " + bits);
+			}
+		}
+
+		[Test]
+		public void TheStalemateBreakerReadsTheNeutralTableAndKeepsTheOldWalk()
+		{
+			var st = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.Stalemate.cs");
+			Assert.That(st, Does.Contain("if (a.IsDead || !a.IsInWorld || a.Owner == null || a.Owner.Playable || a.OccupiesSpace == null
+					|| a.Info.HasTraitInfo<MobileInfo>())"), "the walk's predicate is untouched");
+			Assert.That(st, Does.Contain("Dictionary<uint, CPos[]> WalkNeutralBlockers()"));
+			Assert.That(st, Does.Contain("stalemateNeutralActors = SharedNeutralBlockers();"));
+			Assert.That(st, Does.Contain("stalemateNeutralActors ??= WalkNeutralBlockers();"), "no table, row off or breaker off = the walk");
+			Assert.That(st, Does.Contain("if (!Info.UsesSharedNeutralBlockers)"));
+			Assert.That(st, Does.Contain("NEUTRAL-BLOCKERS parity"), "DEV: the walk runs beside the copy at the first query");
+			Assert.That(st, Does.Contain("StalemateNeutralCacheCA.Save(stalemateNeutralActors)"), "the save cache stays per bot");
+
+			var info = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCAInfo.NeutralBlockers.cs");
+			Assert.That(info, Does.Contain("public readonly bool UseSharedNeutralBlockers = false;"));
+			Assert.That(info, Does.Contain("public bool UsesSharedNeutralBlockers => UseSharedNeutralBlockers && StalemateBreakerEnabled;"));
+
+			var model = Source("mods/Cameo/Traits/World/BotMapModel.cs");
+			Assert.That(model, Does.Contain("public readonly bool NeutralBlockerTable04 = false;"));
+			Assert.That(model, Does.Contain("world.ActorAdded += Consider;"));
+			Assert.That(model, Does.Contain("world.ActorRemoved += Forget;"), "an owner change is a remove and an add, so both events keep the owner current");
+			Assert.That(model, Does.Contain("static bool Qualifies(Actor a) => a.Owner != null && !a.Owner.Playable && StalemateNeutralRules.Qualifies("));
+
+			var ai = Source("packaging/ai.yaml");
+			Assert.That(ai, Does.Contain("NeutralBlockerTable04: true"));
+			Assert.That(Count(ai, "UseSharedNeutralBlockers: true"), Is.EqualTo(Count(ai, "StalemateBreakerEnabled: true")), "every squad manager that runs the breaker reads the table");
+
+			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
+", "
+");
+			Assert.That(spec, Does.Contain("bwm_neutral_blockers: neutral"));
+			Assert.That(spec, Does.Contain("    BotMapModel:
+      NeutralBlockerTable04: true
+    SquadManagerBotModuleCA:
+      UseSharedNeutralBlockers: true"));
 		}
 	}
 }
