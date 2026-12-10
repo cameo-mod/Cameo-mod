@@ -82,6 +82,7 @@ effect_classes:
   crawl_window: capability  # CRAWL-LEARN-01 L2b: the next crawl field is the head of the best three-field route by income over time per construction-route cell; nothing is held back
   crawl_parity_team: capability  # CRAWL-FIX-E X1: allied combat units join the friendly side of the crawl's parity gate, so a team game refuses fewer crawl links; the floor keeps its difficulty prior
   perf_field_proximity: neutral  # PERF-EXP-ENG-01 item 1: the planner's per-field scan reads own buildings, guards and refineries through a bucket grid; identical values, no new order, nothing refused
+  perf_capture_prefilter: neutral  # PERF-EXP-ENG-01 item 3: the engineer's random-owner capture scan tests for a CaptureManager before the fog judgment instead of after; identical candidates and order, fewer judgments
   crawl_goal_flap_guard: restraint  # CRAWL-FIX-E X2: a stalled goal can no longer hide behind a same-plan re-commit, so the sticky expiry and the pause bound park it; a parity pause ends at the pause bound
   crawl_parity_clock_hold: restraint  # CRAWL-FIX-E X2 change 4: a parity refusal starts the pause clock (pause_bound_parked ends the goal) and holds the stall clock within one total budget per goal (R4); no order is added
   crawl_advance_search: capability  # CR-013 (group added with CRAWL-FIX-E review R3, already armed in ai.yaml): the crawl search walks past a legal cell that does not advance, so one non-advancing cell no longer parks the field
@@ -576,6 +577,9 @@ groups:
   perf_field_proximity:              # PERF-EXP-ENG-01 item 1. No prerequisite. Off = the plain per-field scans (same values, slower).
     ExpansionPlannerBotModule:
       PerfFieldProximity: true
+  perf_capture_prefilter:            # PERF-EXP-ENG-01 item 3. No prerequisite. Off = every actor is judged first and non-capturable ones dropped afterwards (same candidates, slower).
+    EngineerBotModule:
+      PerfCapturePrefilter: true
   crawl_goal_flap_guard:             # CRAWL-FIX-E X2. Needs crawl_goal_commit. Off = the goal's challenger is the best score of all fields and a release returns the itinerary head (a same-plan re-commit resets the stall clock).
     ExpansionPlannerBotModule:
       CrawlGoalFlapGuard: true

@@ -4962,6 +4962,8 @@ Player:
 		FogEngCrate: true
 		# FOG-REMEMBER-01 (Orchestrator GO 11-28): genericbot engineers judge an unseen candidate or defender by its frozen record; row fog_remember. Classic untouched.
 		FogRemember: true
+		# PERF-EXP-ENG-01 item 3 (row perf_capture_prefilter): the random-owner capture scan tests for a CaptureManager before the fog judgment; same candidates and order.
+		PerfCapturePrefilter: true
 	# Try to get a MCV from a crate if we don't have one
 	CratePickupBotModule:
 		RequiresCondition: classicbot || genericbot # && nobase no conyard condition defined in player.yaml

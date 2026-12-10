@@ -191,5 +191,27 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(switches, Does.Contain("\n  perf_field_proximity:  "));
 			Assert.That(switches, Does.Contain("      PerfFieldProximity: true"));
 		}
+
+		// PERF-EXP-ENG-01 item 3 (row perf_capture_prefilter): the engineer's random-owner scan tests the actor type for a CaptureManager before the
+		// fog judgment. The later stage requires a CaptureManager anyway, so the candidates and their order are unchanged; the priority pass is NOT
+		// prefiltered (a priority-listed actor without a CaptureManager still takes an attempt there today).
+		[Test]
+		public void TheEngineerCaptureScanPrefiltersByTraitOnlyWithTheRowOnAndTheRowIsRegistered()
+		{
+			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
+			Assert.That(engineer, Does.Contain("public readonly bool PerfCapturePrefilter = false;"), "off in code");
+			Assert.That(engineer, Does.Contain("var options = world.Actors.Where(a => (!Info.PerfCapturePrefilter || a.Info.HasTraitInfo<CaptureManagerInfo>()) && Judge(a, out var judged) && judged == randPlayer);"));
+			Assert.That(engineer, Does.Contain("var captureManager = target.TraitOrDefault<CaptureManager>();\n\t\t\t\t\t\treturn captureManager != null && remaining.Any("), "the later stage still requires a CaptureManager");
+			Assert.That(engineer, Does.Contain("var priorityTargets = world.Actors.Where(a =>\n\t\t\t\t\tpriorityCapturableTypes.Contains"), "the priority pass is untouched");
+
+			var yaml = Source("packaging/ai.yaml");
+			Assert.That(Regex.Matches(yaml, "PerfCapturePrefilter:").Count, Is.EqualTo(1));
+			Assert.That(yaml, Does.Contain("\n\t\tPerfCapturePrefilter: true\n"));
+
+			var switches = Fixture("increment_switches.yaml");
+			Assert.That(switches, Does.Contain("\n  perf_capture_prefilter: neutral"));
+			Assert.That(switches, Does.Contain("\n  perf_capture_prefilter:  "));
+			Assert.That(switches, Does.Contain("    EngineerBotModule:\n      PerfCapturePrefilter: true"));
+		}
 	}
 }

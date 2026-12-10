@@ -172,6 +172,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("FOG-REMEMBER-01: with FogEngCrate on, an unseen candidate or defender is judged by its frozen record (owner, validity, capture eligibility) instead of the live actor. Off = the FOG-ENGCRATE scans: only seen or remembered actors are admitted, read live. Row fog_remember.")]
 		public readonly bool FogRemember = false;
 
+		[Desc("PERF-EXP-ENG-01: the random-owner capture scan skips actors that carry no CaptureManager before the fog judgment, instead of judging every actor in the world and dropping the non-capturable ones afterwards. Same candidates, same order. Row perf_capture_prefilter.")]
+		public readonly bool PerfCapturePrefilter = false;
+
 		[Desc("Player relationships whose actors capturers target.")]
 		public readonly PlayerRelationship CapturableRelationships = PlayerRelationship.Enemy | PlayerRelationship.Neutral;
 
@@ -1360,7 +1363,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var randPlayer = randPlayers.Random(BotRng.For(player, nameof(EngineerBotModule)));
 			var remaining = capturers.Skip(next).ToList();
 
-			var options = world.Actors.Where(a => Judge(a, out var judged) && judged == randPlayer);
+			// PERF-EXP-ENG-01: the cheap static test first (the actor type has a CaptureManager); the survivors below require one anyway, so the result is unchanged.
+			var options = world.Actors.Where(a => (!Info.PerfCapturePrefilter || a.Info.HasTraitInfo<CaptureManagerInfo>()) && Judge(a, out var judged) && judged == randPlayer);
 
 			var capturable = options
 				.Where(target =>
