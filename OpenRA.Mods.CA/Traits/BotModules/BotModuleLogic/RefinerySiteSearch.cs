@@ -228,6 +228,10 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		// REFINERY-YARD-01 (F-B1): the expansion yard a queued refinery is for. On a shared queue that is the bound yard served next;
+		// otherwise the producer itself. The handoff checks key on this yard, not on the building whose queue holds the item.
+		static uint ServedYardOf(IBotExpansionTargetProvider law, uint producerId) => law.RefineryHandoffYard(producerId, out _);
+
 		// Sec 2 / 2.1: an episode opens when a refinery item is first seen in a building queue (queue order =
 		// admission order, so binding is FIFO per producer and name), keyed by a per-player sequence. Each
 		// episode binds one item instance by reference; its end follows that instance. After a load every
@@ -245,7 +249,7 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var item in queue.AllQueued())
 					{
 						if (!baseBuilder.Info.RefineryTypes.Contains(item.Item) || byItem.ContainsKey(item)
-							|| law.RefineryHandoffField(queue.Actor.ActorID).HasValue
+							|| law.RefineryHandoffField(ServedYardOf(law, queue.Actor.ActorID)).HasValue
 							|| item.Item == link || item.Item == front)
 							continue;
 
@@ -296,7 +300,7 @@ namespace OpenRA.Mods.CA.Traits
 			// Once an observed MCV-to-yard binding exists, the normal queue path owns the first
 			// refinery so it can enforce the exact leased field and its bounded retry policy.
 			// A still-in-flight site-search order is allowed to resolve before yielding ownership.
-			if (law.RefineryHandoffField(e.Producer.ActorID).HasValue && e.Outstanding == null)
+			if (law.RefineryHandoffField(ServedYardOf(law, e.Producer.ActorID)).HasValue && e.Outstanding == null)
 			{
 				End(e, RefineryEpisodeEnd.Handoff);
 				return;
@@ -354,7 +358,7 @@ namespace OpenRA.Mods.CA.Traits
 				watchStale = true;
 			}
 
-			if (e.Outstanding == null && law.RefineryHandoffField(e.Producer.ActorID).HasValue)
+			if (e.Outstanding == null && law.RefineryHandoffField(ServedYardOf(law, e.Producer.ActorID)).HasValue)
 			{
 				End(e, RefineryEpisodeEnd.Handoff);
 				return;
