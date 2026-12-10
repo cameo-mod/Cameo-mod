@@ -812,8 +812,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			var defence = builder != null && builder.Info.DefenseTypes.Contains(actorName)
 				|| tagMap.TryGetValue(actorName, out var defTags) && defTags.Contains(BotTargetTags.Defence);
 			var crawl = builder != null
-				? builder.Info.FragileTypes.Contains(actorName)
-				: rulesetFragileTypes != null && rulesetFragileTypes.Contains(actorName);
+				? builder.IsFragileType(actorName)
+				: rulesetFragileTypes != null && rulesetFragileTypes.Contains(actorName)
+					|| world.Map.Rules.Actors.TryGetValue(actorName, out var fragileInfo) && fragileInfo.HasTraitInfo<BotFragileInfo>();
 			return PlayerTelemetryMath.BuildingCategory(defence, refinery, crawl);
 		}
 

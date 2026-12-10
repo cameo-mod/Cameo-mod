@@ -928,7 +928,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			baseBuilders ??= player.PlayerActor.TraitsImplementing<BaseBuilderBotModuleCA>().ToArray();
 			var builder = baseBuilders.FirstOrDefault(b => b.IsTraitEnabled());
-			return Classify(info, builder?.Info.BaseCrawlCostThreshold ?? 1000, builder?.Info.FragileTypes, CategoryOf);
+			return Classify(info, builder?.Info.BaseCrawlCostThreshold ?? 1000, builder?.FragileNames, CategoryOf);
 		}
 
 		FrontBackPick IBotFrontBackAdvisor.ChooseCell(FrontBackClass cls, ActorInfo building, CPos baseCenter,

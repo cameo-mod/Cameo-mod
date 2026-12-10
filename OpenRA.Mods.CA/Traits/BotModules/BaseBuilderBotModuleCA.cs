@@ -903,6 +903,9 @@ namespace OpenRA.Mods.CA.Traits
 		readonly World world;
 		readonly Player player;
 		readonly ProductionCostCache costCache = new();
+
+		// FRAGILE-TEMPLATE-01: the fragile set = BotFragile marker OR the transitional FragileTypes list (built once in Created).
+		FrozenSet<string> fragileNames = FrozenSet<string>.Empty;
 		internal int ProductionCost(ProductionQueue queue, ActorInfo actorInfo) => costCache.Get(queue, actorInfo);
 		PlayerResources playerResources;
 		IResourceLayer resourceLayer;
@@ -1729,6 +1732,12 @@ namespace OpenRA.Mods.CA.Traits
 			return !targetTypes.IsEmpty && !targetTypes.Overlaps(Info.IgnoredUnitTargetTypes);
 		}
 
+		/// <summary>FRAGILE-TEMPLATE-01: the one fragile test the bot asks (BotFragile marker OR the transitional hand list).</summary>
+		public bool IsFragileType(string actorName) => fragileNames.Contains(actorName);
+
+		/// <summary>FRAGILE-TEMPLATE-01: the fragile name set (marker OR hand list) for the front/back planner.</summary>
+		public IReadOnlySet<string> FragileNames => fragileNames;
+
 		protected override void Created(Actor self)
 		{
 			PlayerPower = self.Owner.PlayerActor.TraitOrDefault<PowerManager>();
@@ -1737,6 +1746,19 @@ namespace OpenRA.Mods.CA.Traits
 			pathFinder = self.World.WorldActor.TraitOrDefault<IPathFinder>();
 			positionsUpdatedModules = self.Owner.PlayerActor.TraitsImplementing<IBotPositionsUpdated>().ToArray();
 			BaseExpansionModules = self.Owner.PlayerActor.TraitsImplementing<IBotBaseExpansion>().ToArray();
+
+			// FRAGILE-TEMPLATE-01: fragile = BotFragile marker (from the yaml templates or hand-marked) OR the transitional
+			// FragileTypes list. The marker set is read once from the ruleset.
+			var rulesActors = self.World.Map.Rules.Actors;
+			var markedFragile = rulesActors.Where(a => a.Value.HasTraitInfo<BotFragileInfo>()).Select(a => a.Key).ToFrozenSet();
+			fragileNames = Info.FragileTypes.Union(markedFragile).ToFrozenSet();
+#if CAMEO_DEV_LOGGING
+			// Load-time DEV parity report. listed-not-marked must reach zero before the hand list is removed (separate commit).
+			var listedNotMarked = Info.FragileTypes.Where(n => !markedFragile.Contains(n)).OrderBy(n => n, StringComparer.Ordinal).ToList();
+			var markedNotListed = markedFragile.Where(n => !Info.FragileTypes.Contains(n)).OrderBy(n => n, StringComparer.Ordinal).ToList();
+			var listedUnknown = Info.FragileTypes.Where(n => !rulesActors.ContainsKey(n)).OrderBy(n => n, StringComparer.Ordinal).ToList();
+			Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-PARITY listed={Info.FragileTypes.Count} marked={markedFragile.Count} listed-not-marked={listedNotMarked.Count} [{string.Join(",", listedNotMarked)}] marked-not-listed={markedNotListed.Count} listed-unknown={listedUnknown.Count} [{string.Join(",", listedUnknown)}]");
+#endif
 
 			var i = 0;
 

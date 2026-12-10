@@ -760,7 +760,7 @@ namespace OpenRA.Mods.CA.Traits
 				return BuildingType.Refinery;
 			if (baseBuilder.Info.DefenseTypes.Contains(item))
 				return BuildingType.Defense;
-			if (baseBuilder.Info.FragileTypes.Contains(item))
+			if (baseBuilder.IsFragileType(item))
 				return BuildingType.Fragile;
 			return BuildingType.Building;
 		}
@@ -1451,7 +1451,7 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							if (baseBuilder.Info.RefineryTypes.Contains(actorInfo.Name))
 								isRefinery = true;
-							else if (baseBuilder.Info.FragileTypes.Contains(actorInfo.Name))
+							else if (baseBuilder.IsFragileType(actorInfo.Name))
 								isFragile = true;
 							else if (actorInfo.HasTraitInfo<AttackBaseInfo>())
 							{
@@ -1795,14 +1795,14 @@ namespace OpenRA.Mods.CA.Traits
 		void NudgeExpansionAfterPlacement(IBot bot, string item)
 		{
 			if (baseBuilder.Info.ProductionTypes.Contains(item)
-				|| baseBuilder.Info.FragileTypes.Contains(item) || baseBuilder.Info.RefineryTypes.Contains(item))
+				|| baseBuilder.IsFragileType(item) || baseBuilder.Info.RefineryTypes.Contains(item))
 			{
 				var numRef = baseBuilder.RefineryBuildings.Actors.Count(a => !a.IsDead) + (baseBuilder.Info.RefineryTypes.Contains(item) ? 1 : 0);
 
 				var numProd = baseBuilder.ProductionBuildings.Actors.Count(a => !a.IsDead) + (baseBuilder.Info.ProductionTypes.Contains(item) ? 1 : 0);
 
-				var numTech = playerBuildings.Count(a => baseBuilder.Info.FragileTypes.Contains(a.Info.Name))
-					+ (baseBuilder.Info.FragileTypes.Contains(item) ? 1 : 0);
+				var numTech = playerBuildings.Count(a => baseBuilder.IsFragileType(a.Info.Name))
+					+ (baseBuilder.IsFragileType(item) ? 1 : 0);
 
 				var tolerateOnCash = playerResources.GetCashAndResources() / Math.Max(baseBuilder.Info.PerExpansionTolerateOnCash, 1);
 
