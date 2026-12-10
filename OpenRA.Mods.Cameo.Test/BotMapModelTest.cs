@@ -199,5 +199,56 @@ namespace OpenRA.Mods.Cameo.Test
     SquadManagerBotModuleCA:
       UseSharedNeutralBlockers: true"));
 		}
+
+		[Test]
+		public void TheSpawnRegionsAreWhatTheScoutsOwnChainReturnedForEveryOwnRegion()
+		{
+			// Cells in a scrambled definition order, one outside the region space (index -1), two sharing a region, one of them the reader's own start.
+			CPos[] cells = [new(40, 40), new(5, 5), new(6, 6), new(90, 90), new(20, 20)];
+			int IndexOf(CPos c) => c.X >= 90 ? -1 : c.X / 10;
+
+			for (var own = -1; own <= 5; own++)
+			{
+				var old = cells.Select(IndexOf).Where(i => i >= 0 && i != own).ToHashSet();
+				Assert.That(SpawnRegionRules.RegionsOf(cells, IndexOf, own).SetEquals(old), Is.True, "own " + own);
+			}
+
+			Assert.That(SpawnRegionRules.RegionsOf(Array.Empty<CPos>(), IndexOf, 0), Is.Empty, "a map without spawns: no region, as before");
+		}
+
+		[Test]
+		public void TheScoutReadsTheSpawnTableAndKeepsTheOldRead()
+		{
+			var sc = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
+			Assert.That(sc, Does.Contain("public bool UsesSharedSpawnCells => UseSharedSpawnCells && EnemySpawnBonus > 0;"));
+			Assert.That(sc, Does.Contain("Info.UsesSharedSpawnCells ? world.WorldActor.TraitsImplementing<IBotMapModel>().FirstOrDefault()?.SpawnPoints : null"));
+			Assert.That(sc, Does.Contain("enemySpawnRegions = OldEnemySpawnRegions(regions, own);"), "no table or the row off = the old read");
+			Assert.That(sc, Does.Contain(".Where(d => d.Value.Value == \"mpspawn\")
+				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)
+				.Select(regions.IndexOf)
+				.Where(i => i >= 0 && i != own)
+				.ToHashSet();"), "the old chain is untouched");
+			Assert.That(sc, Does.Contain("SPAWN-REGIONS parity"), "DEV: the old read runs beside the table at the first query");
+			Assert.That(sc, Does.Contain("SPAWN-REGIONS MISMATCH"));
+
+			var model = Source("mods/Cameo/Traits/World/BotMapModel.cs");
+			Assert.That(model, Does.Contain("public readonly bool SpawnPointTable03 = false;"));
+			Assert.That(model, Does.Contain("if (d.Value.Value == SpawnRegionRules.SpawnActor)"));
+			Assert.That(model, Does.Contain("new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value"), "the scout's own cell expression");
+			Assert.That(SpawnRegionRules.SpawnActor, Is.EqualTo("mpspawn"));
+
+			var ai = Source("packaging/ai.yaml");
+			Assert.That(ai, Does.Contain("SpawnPointTable03: true"));
+			Assert.That(Count(ai, "UseSharedSpawnCells: true"), Is.EqualTo(Count(ai, "EnemySpawnBonus: 20000")), "every scout that uses the spawn bonus reads the table");
+
+			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
+", "
+");
+			Assert.That(spec, Does.Contain("bwm_spawn_points: neutral"));
+			Assert.That(spec, Does.Contain("    BotMapModel:
+      SpawnPointTable03: true
+    ScoutBotModule:
+      UseSharedSpawnCells: true"));
+		}
 	}
 }

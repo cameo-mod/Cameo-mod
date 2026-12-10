@@ -61,6 +61,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"1-18% of the enemy army without it (AI_DEEP_RESEARCH.md §2.3). 0 disables it.")]
 		public readonly int EnemySpawnBonus = 0;
 
+		[Desc("BOT-WORLD-MODEL-01 step 7 table 3 (row bwm_spawn_points): take the map's spawn cells from the world table (read once at load) instead of reading the map's actor definitions at the first interest query. The region mapping stays per bot. Off, no table or EnemySpawnBonus 0 = the old read.")]
+		public readonly bool UseSharedSpawnCells = false;
+
+		/// <summary>True when this scout reads the spawn cells at all (the bonus is on) and may take the world table.</summary>
+		public bool UsesSharedSpawnCells => UseSharedSpawnCells && EnemySpawnBonus > 0;
+
 		[Desc("CA-6: keep fresh eyes on the current main target's remembered footprint. Regions where the target",
 			"enemy was last seen gain this much interest, so scouting refreshes the intel that target choice and",
 			"raid bidding consume (AI_ARCHITECTURE §12.9) instead of wandering stale regions uniformly.")]
@@ -777,13 +783,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return enemySpawnRegions;
 
 			var own = regions.IndexOf(player.HomeLocation);
-			enemySpawnRegions = world.Map.ActorDefinitions
+
+			// BOT-WORLD-MODEL-01 step 7 table 3 (row bwm_spawn_points): the cells come from the world table; the region mapping is this bot's own. No table = the read below.
+			var shared = Info.UsesSharedSpawnCells ? world.WorldActor.TraitsImplementing<IBotMapModel>().FirstOrDefault()?.SpawnPoints : null;
+			if (shared != null && shared.Ready)
+			{
+				enemySpawnRegions = SpawnRegionRules.RegionsOf(shared.Cells, regions.IndexOf, own);
+#if CAMEO_DEV_LOGGING
+				var old = OldEnemySpawnRegions(regions, own);
+				if (!old.SetEquals(enemySpawnRegions))
+					Log.Write("debug", $"SPAWN-REGIONS MISMATCH player={player.PlayerName} table=[{string.Join(",", enemySpawnRegions.OrderBy(i => i))}] walk=[{string.Join(",", old.OrderBy(i => i))}]");
+				else
+					Log.Write("debug", $"SPAWN-REGIONS parity player={player.PlayerName} regions={old.Count} cells={shared.Cells.Count}");
+#endif
+				return enemySpawnRegions;
+			}
+
+			enemySpawnRegions = OldEnemySpawnRegions(regions, own);
+			return enemySpawnRegions;
+		}
+
+		// The per-bot read of the map's actor definitions (the code that ran before the table).
+		HashSet<int> OldEnemySpawnRegions(RegionMemory regions, int own)
+		{
+			return world.Map.ActorDefinitions
 				.Where(d => d.Value.Value == "mpspawn")
 				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)
 				.Select(regions.IndexOf)
 				.Where(i => i >= 0 && i != own)
 				.ToHashSet();
-			return enemySpawnRegions;
 		}
 
 		int Interest(RegionMemory regions, int index)

@@ -32,6 +32,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("BOT-WORLD-MODEL-01 step 7 table 4 (row bwm_neutral_blockers): keep the neutral blocking actors for the stalemate breaker's routes from the load snapshot and the world's add/remove events. Off = nothing is built and every squad manager walks the world at its first route query.")]
 		public readonly bool NeutralBlockerTable04 = false;
 
+		[Desc("BOT-WORLD-MODEL-01 step 7 table 3 (row bwm_spawn_points): read the map's multiplayer spawn cells once at load. Off = nothing is built and every scout reads the map's actor definitions at its first interest query.")]
+		public readonly bool SpawnPointTable03 = false;
+
 		[Desc("BOT-WORLD-MODEL-01 step 7 table 1 (row bwm_resource_field_table): build the resource-field table at load. Off = nothing is built and every planner keeps its own model.")]
 		public readonly bool ResourceFieldTable01 = false;
 
@@ -43,6 +46,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly BotMapModelInfo info;
 		readonly List<BotResourceFieldTable> fieldTables = new();
 		BotNeutralBlockerTable neutralTable;
+		BotSpawnPointTable spawnTable;
 
 		public BotMapModel(BotMapModelInfo info)
 		{
@@ -53,6 +57,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		public double BuildMilliseconds { get; private set; }
 
 		public IBotNeutralBlockerTable NeutralBlockers => neutralTable;
+
+		public IBotSpawnPointTable SpawnPoints => spawnTable;
 
 		public IBotResourceFieldTable ResourceFieldsFor(FrozenSet<string> valuableTypes)
 		{
@@ -66,6 +72,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr)
 		{
 			BuildNeutralBlockers(w);
+			BuildSpawnPoints(w);
 			BuildResourceFields(w);
 		}
 
@@ -81,6 +88,19 @@ namespace OpenRA.Mods.Cameo.Traits
 			neutralTable.Subscribe();
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"BOT-MAP-MODEL neutral_blockers built at load: ms={System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} actors={neutralTable.Count}");
+#endif
+		}
+
+		// Table 3: only for a map that has a bot whose scout reads it. Map actor definitions are static from the map load on, so no trait order applies.
+		void BuildSpawnPoints(World w)
+		{
+			if (!info.SpawnPointTable03 || !w.Players.Any(p => p.IsBot && p.PlayerActor.Info.TraitInfos<ScoutBotModuleInfo>().Any(i => i.UsesSharedSpawnCells)))
+				return;
+
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			spawnTable = BotSpawnPointTable.Build(w.Map);
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"BOT-MAP-MODEL spawn_points built at load: ms={System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} cells={spawnTable.Cells.Count}");
 #endif
 		}
 
@@ -139,6 +159,28 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			foreach (var table in fieldTables)
 				table.LoadFinished();
+		}
+	}
+
+	/// <summary>Table 3: the multiplayer spawn cells, read once from the map's actor definitions with the scout's own expression (definitions whose type is mpspawn, their LocationInit, in definition order).</summary>
+	public sealed class BotSpawnPointTable : IBotSpawnPointTable
+	{
+		BotSpawnPointTable(CPos[] cells) { Cells = cells; }
+
+		public bool Ready => true;
+
+		public int Generation => 1;
+
+		public IReadOnlyList<CPos> Cells { get; }
+
+		public static BotSpawnPointTable Build(Map map)
+		{
+			var cells = new List<CPos>();
+			foreach (var d in map.ActorDefinitions)
+				if (d.Value.Value == SpawnRegionRules.SpawnActor)
+					cells.Add(new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value);
+
+			return new BotSpawnPointTable(cells.ToArray());
 		}
 	}
 

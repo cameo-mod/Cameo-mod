@@ -27,6 +27,43 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Table 4: the neutral blocking actors, or null when none was built (switch off, no squad manager reads it).</summary>
 		IBotNeutralBlockerTable NeutralBlockers { get; }
+
+		/// <summary>Table 3: the multiplayer spawn cells of the map, or null when none was built (switch off, no scout reads it).</summary>
+		IBotSpawnPointTable SpawnPoints { get; }
+	}
+
+	/// <summary>
+	/// Table 3 (brief slice 3, the static spawn part of the scout tables only): the cells of the map's <c>mpspawn</c> actors, in the map's actor-definition order. Public map data
+	/// (the same for every player, no actor state). The region index of a cell depends on a bot's own region space, so the table keeps cells and each reader maps them itself.
+	/// </summary>
+	public interface IBotSpawnPointTable
+	{
+		bool Ready { get; }
+
+		/// <summary>Only grows. The table is static, so it is 1 once built and 0 before.</summary>
+		int Generation { get; }
+
+		/// <summary>The spawn cells in the map's actor-definition order. Shared by every reader: never modify.</summary>
+		IReadOnlyList<CPos> Cells { get; }
+	}
+
+	/// <summary>The rule of table 3, pure: the regions of the spawn cells other than the reader's own start. The same chain the scout's own build applies (ScoutBotModule.EnemySpawnRegions).</summary>
+	public static class SpawnRegionRules
+	{
+		public const string SpawnActor = "mpspawn";
+
+		public static HashSet<int> RegionsOf(IEnumerable<CPos> cells, System.Func<CPos, int> indexOf, int own)
+		{
+			var regions = new HashSet<int>();
+			foreach (var cell in cells)
+			{
+				var i = indexOf(cell);
+				if (i >= 0 && i != own)
+					regions.Add(i);
+			}
+
+			return regions;
+		}
 	}
 
 	/// <summary>

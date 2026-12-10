@@ -94,6 +94,7 @@ effect_classes:
   crawl_parity_team: capability  # CRAWL-FIX-E X1: allied combat units join the friendly side of the crawl's parity gate, so a team game refuses fewer crawl links; the floor keeps its difficulty prior
   perf_field_proximity: neutral  # PERF-EXP-ENG-01 item 1: the planner's per-field scan reads own buildings, guards and refineries through a bucket grid; identical values, no new order, nothing refused
   perf_capture_prefilter: neutral  # PERF-EXP-ENG-01 item 3: the engineer's random-owner capture scan tests for a CaptureManager before the fog judgment instead of after; identical candidates and order, fewer judgments
+  bwm_spawn_points: neutral  # BOT-WORLD-MODEL-01 step 7 table 3: the scout's enemy-spawn-region bonus takes the map's mpspawn cells from the world table read at load instead of reading the map's actor definitions at the first interest query; same cells, same regions, no decision changes
   bwm_neutral_blockers: neutral  # BOT-WORLD-MODEL-01 step 7 table 4: the stalemate breaker's neutral blocker set is copied from the world table (load snapshot + add/remove events, re-checked at the first route query) instead of a walk of every actor; same actors, same cells (non-mobile occupiers keep their add-time cells), no decision changes
   bwm_resource_field_table: neutral  # BOT-WORLD-MODEL-01 step 7 table 1: the field model the planners build in the loading screen is one world table taken by every planner instead of a map scan per bot; same fields, same ids, same spreader list, same validity rule (cell watch + spreader re-read), dropped for a bot exactly as before, so the result is the same
   perf_exp_load_models: neutral  # PERF-EXP-ENG-01 item 4: the planner's field and zone models are built in the loading screen instead of at the first replan; read again and compared at first use, dropped when the map read differently, so the result is the same
@@ -632,6 +633,11 @@ groups:
   perf_capture_prefilter:            # PERF-EXP-ENG-01 item 3. No prerequisite. Off = every actor is judged first and non-capturable ones dropped afterwards (same candidates, slower).
     EngineerBotModule:
       PerfCapturePrefilter: true
+  bwm_spawn_points:                  # BOT-WORLD-MODEL-01 step 7 table 3. No prerequisite (the scout also needs EnemySpawnBonus above 0, UsesSharedSpawnCells). Off = each scout reads the map's actor definitions at its first interest query.
+    BotMapModel:
+      SpawnPointTable03: true
+    ScoutBotModule:
+      UseSharedSpawnCells: true
   bwm_neutral_blockers:              # BOT-WORLD-MODEL-01 step 7 table 4. No prerequisite (the squad manager also needs its stalemate breaker on, UsesSharedNeutralBlockers). Off = each squad manager walks the world at its first route query.
     BotMapModel:
       NeutralBlockerTable04: true
