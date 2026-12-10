@@ -29,6 +29,9 @@ namespace OpenRA.Mods.CA.Traits
 		// K1 on this sweep: the refused link that had no legal base cell (null = none), so the empty-sweep log names no_legal_space for it.
 		string crawlProbeNoBaseCell;
 
+		// Crawl R1 (Fable d96dd32d F1): the refused link whose bounded base-cell walk is still running on this sweep (no answer yet; the empty-sweep row waits).
+		string crawlProbeWalking;
+
 		bool CrawlKeepCashOn(IBotExpansionTargetProvider law) => law != null && law.CrawlExhaustedKeepCash && QueueBusyOn;
 
 		// At the claim (PipelineTryClaim, for the published link only): true = the crawl want is refused because the probe proved that no legal cell advances the frontier. The stage is the planner
@@ -77,6 +80,7 @@ namespace OpenRA.Mods.CA.Traits
 			IBotExpansionTargetProvider law)
 		{
 			crawlProbeNoBaseCell = null;
+			crawlProbeWalking = null;
 			var link = crawlProbeRefused;
 			if (link == null || law == null || law.WantedLinkBuilding != link || !world.Map.Rules.Actors.TryGetValue(link, out var info))
 				return null;
@@ -105,6 +109,8 @@ namespace OpenRA.Mods.CA.Traits
 					// Crawl R1 (Fable 2194e410 N1): "no legal space" only once the walk proved it; a walk still running is not a reason yet.
 					if (walkEnded)
 						crawlProbeNoBaseCell = link;
+					else
+						crawlProbeWalking = link;
 
 					return false;
 				},

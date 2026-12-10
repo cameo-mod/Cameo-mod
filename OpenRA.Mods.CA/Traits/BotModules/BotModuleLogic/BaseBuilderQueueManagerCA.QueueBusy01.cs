@@ -110,6 +110,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (sink == null || !sink.Enabled)
 				return;
 
+			// Crawl R1 (Fable d96dd32d F1): while K1's bounded walk for a buildable link is unfinished the sweep has no verdict yet; no row (else a false rescue_missed_feasible).
+			if (CrawlProbeCA.EmptyRowWaits(crawlProbeWalking, name => buildable.Any(a => a.Name == name)))
+				return;
+
 			int feasible = 0, cash = 0, space = 0, limited = 0, delayed = 0, other = 0;
 			string otherGate = null;
 			var names = new HashSet<string>(buildable.Select(a => a.Name), StringComparer.Ordinal);

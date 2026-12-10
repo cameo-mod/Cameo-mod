@@ -119,6 +119,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Crawl R1 (Fable 2194e410 N3): a walk whose last step is this old (or that never stepped) starts over from the first cell.</summary>
 		public static bool BaseCellWalkStale(int lastStepTick, int now) => lastStepTick < 0 || now - lastStepTick >= BaseCellRecheckTicks;
 
+		/// <summary>
+		/// Crawl R1 (Fable d96dd32d F1): the empty-sweep row (QUEUE-BUSY) is not written while K1's base-cell walk for a buildable link is unfinished. K1 tests the cell only after the link's
+		/// feasibility passed, so the row would count it feasible and report rescue_missed_feasible on every sweep of the walk.
+		/// </summary>
+		public static bool EmptyRowWaits(string walkingLink, Func<string, bool> buildable) => walkingLink != null && buildable(walkingLink);
+
 		/// <summary>One bounded step of K1's base-cell walk. Ended = a legal cell was found or the annulus ran out; Cursor = the cells done so far in this pass (0 once it ended).</summary>
 		public readonly struct BaseCellStep
 		{

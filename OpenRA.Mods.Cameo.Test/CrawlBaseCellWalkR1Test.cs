@@ -105,6 +105,19 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AnUnfinishedWalkNeverYieldsRescueMissedFeasible()
+		{
+			// Fable d96dd32d F1: the link passed feasibility before K1's cell test, so the empty-sweep counts would read it feasible. While its walk runs, no row is written.
+			var buildable = new HashSet<string> { "powr", "barr" };
+			Assert.That(CrawlProbeCA.EmptyRowWaits("powr", buildable.Contains), Is.True, "the walking link is buildable: the row waits");
+			Assert.That(CrawlProbeCA.EmptyRowWaits(null, buildable.Contains), Is.False, "no walk running: the row is written as before");
+			Assert.That(CrawlProbeCA.EmptyRowWaits("weap", buildable.Contains), Is.False, "a walk for a link not on offer does not silence the row");
+
+			var counts = new QueueBusyCA.Counts(1, 0, 0, 0, 0, 0, null);
+			Assert.That(QueueBusyCA.Classify(counts).Gate, Is.EqualTo("rescue_missed_feasible"), "what the row would have said without the wait");
+		}
+
+		[Test]
 		public void TheProbeRowCarriesTheWalkStep()
 		{
 			var line = CrawlDecisionLog.LinkProbeLine(3, 700, "powr", new CPos(60, 61), "exhausted", 128, "keep_cash", "", 40, 400, 1234).Build();
