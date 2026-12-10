@@ -188,8 +188,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (variant == 0)
 				return info;
 
-			var variants = info.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors;
-			return variants != null && variant - 1 < variants.Length ? world.Map.Rules.Actors[variants[variant - 1]] : null;
+			var variants = info.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? [];
+			return variant - 1 < variants.Length ? world.Map.Rules.Actors[variants[variant - 1]] : null;
 		}
 
 		// The crawl search counters a reused probe cell reports on its crawl_pick row (no search ran at placement).
