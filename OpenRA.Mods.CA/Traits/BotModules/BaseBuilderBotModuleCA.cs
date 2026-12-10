@@ -904,9 +904,42 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Player player;
 		readonly ProductionCostCache costCache = new();
 
-		// FRAGILE-TEMPLATE-01: marked actors join the fragile set only if they are in this curated buildable set.
-		// Empty until the Orchestrator rules on pending/CM_FRAGILE_BUILDABLE_EXTRAS_01.md, so the bot behaves as the hand list.
-		static readonly FrozenSet<string> CuratedFragileBuildable = FrozenSet<string>.Empty;
+		// FRAGILE-TEMPLATE-01 (Orchestrator ruling cacdb20a): the 123 marked actors that a bot queue can build (the buildable extras).
+		// Source: Cameo-mod-fleet/pending/CM_FRAGILE_BUILDABLE_EXTRAS_01.md. Each is marked BotFragile in the yaml templates or by hand.
+		static readonly FrozenSet<string> CuratedFragileBuildable = new[]
+		{
+			"2100LAS", "2100OIL", "2100RF", "2100SCAVTECH",
+			"2100SCAVWARE", "ATEK.ANSWER", "BHEYE", "BHTMPL",
+			"CITYAIRPORT", "CITYCASINO", "CITYR", "DTBIO",
+			"DTEYE", "DTHQ", "EDEN_SPACEPORT", "N64EYE",
+			"N64TMPL", "OILB.Building", "PDOX.camea", "PLYMOUTH_SPACEPORT",
+			"WIN98_HARDWARE", "WOLFSTATUE", "WOLFSTEK", "awbigcrystal",
+			"awcity", "awcitybh", "awcitybm", "awcityge",
+			"awcityids", "awcityyc", "awsilo", "awsupermissile",
+			"awvolcano", "cabal_core", "cabal_techcenter", "chsilo",
+			"dririft.imperium", "drpplant1.freedomguard", "drwaterextract.freedomguard", "drwaterextract.imperium",
+			"drwaterextract.terror", "dunepalace", "forgotten_chemicalplant", "forgotten_church",
+			"forgotten_tiberiumspike", "forgotten_veinhole", "glblackmarket", "glstorm",
+			"harkonnen_starport", "iokblackmarket", "iokscudtemple", "leangcannon",
+			"leangsilo", "leangstorm", "mslo.camea", "ordos_palace",
+			"protoss_fleetbeacon", "scacademy.actibliz", "scarmory.actibliz", "scengineeringbay.actibliz",
+			"scfleetbeacon.actibliz", "schsilo", "schwarzermond_gravitycore", "scsciencefacility.actibliz",
+			"sglblackmarket", "sglscrapyard", "sglsilo", "sglstorm",
+			"sowabcfactory", "sowasteroidstation", "sowgoldmine", "sowgoldmine.bot",
+			"steelconsortium_geothermalreactor", "steelconsortium_orbitalcannonactivator", "stek.camea", "susacannon",
+			"susacannon_laser", "susacannon_super", "susadropzone", "susamissilesilo",
+			"swdtmpl", "sweye", "sweyee", "swpalace",
+			"swtmpl", "tafistofkane", "tagdifalcon", "tagdiion",
+			"tagdiskystrike", "tanodbladeofkane", "tanodeyeofkane", "tatacitus",
+			"td_gdi_advancedcommunicationscenter", "td_nod_templeofnod", "td_nod_templeprime", "ts_gdi_dropshipbay",
+			"ts_gdi_techcenter", "ts_gdi_upgrade_ioncannonuplink", "ts_gdi_upgrade_seekercontrol", "ts_gdi_upgradecenter",
+			"ts_nod_missilesilo", "ts_nod_techcenter", "ts_tiberiumpump", "usacannon",
+			"usadropzone", "valentine_cupido_house", "wc2_human_oil_platform", "wc2_humans_humangoldmine",
+			"wc2_humans_magetower", "wc2_orc_oil_platform", "wc2_orcs_orcgoldmine", "wc2_orcs_templeofthedamned",
+			"wc_h_stormwind", "wc_o_blackrockspire", "wh40korbitalrelay", "wh40kstrategy",
+			"wh40kstrategy.neutral", "wh40kstrategyc", "wh40kstrategym", "wh40kstrategyo",
+			"wh40kstrategyt", "xmas_santas_house", "zerg_overmind",
+		}.ToFrozenSet();
 
 		// FRAGILE-TEMPLATE-01: the fragile set = FragileTypes plus (BotFragile marker AND curated buildable); built once in Created.
 		FrozenSet<string> fragileNames = FrozenSet<string>.Empty;
