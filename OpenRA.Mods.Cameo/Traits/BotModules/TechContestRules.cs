@@ -51,12 +51,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool IsTechSitePlaced(bool familyMarker, bool building, bool capturable, bool buildableByAnyone, bool decoration) =>
 			familyMarker && IsTechSite(building, capturable, buildableByAnyone) && !decoration;
 
-			/// <summary>TECH-CONTEST-01 (c), fail-closed read (design 97587070, Sonnet PASS e2cc3829, condition 4). A tech site is a target
-			/// only when the bot reads it through the fog-honest path: live in view (CanBeViewedByPlayer), or a fogged ghost that is shown
-			/// and valid. Hidden, shrouded, unknown info, a frozen entry with no owner, or a ghost that is not shown is never a target.
-			/// Neutral is never inferred here: an unseen site is not readable, so neutral-if-never-seen cannot drive targeting.</summary>
-			public static bool IsReadableTechSite(bool infoKnown, bool hidden, bool shrouded, bool liveInView, bool frozenPresent, bool frozenShown, bool frozenValid) =>
-				infoKnown && !hidden && !shrouded && (!frozenPresent || frozenValid) && (liveInView || (frozenPresent && frozenShown));
+		/// <summary>TECH-CONTEST-01 (c), fail-closed read (design 97587070, Sonnet PASS e2cc3829, condition 4). A tech site is a target
+		/// only when the bot reads it through the fog-honest path: live in view (CanBeViewedByPlayer), or a fogged ghost that is shown
+		/// and valid. Hidden, shrouded, unknown info, a frozen entry with no owner, or a ghost that is not shown is never a target.
+		/// Neutral is never inferred here: an unseen site is not readable, so neutral-if-never-seen cannot drive targeting.</summary>
+		public static bool IsReadableTechSite(bool infoKnown, bool hidden, bool shrouded, bool liveInView, bool frozenPresent, bool frozenShown, bool frozenValid) =>
+			infoKnown && !hidden && !shrouded && (!frozenPresent || frozenValid) && (liveInView || (frozenPresent && frozenShown));
+
+		/// <summary>TECH-CONTEST-01 (c) live scan cadence. The engineer module looks for tech sites at most once per interval, at a
+		/// fixed per-bot offset. Ticks 0-10 are skipped (PERF rule: the opening is excluded from every gate). Pure, so the cadence is pinned.</summary>
+		public const int ScanSkipTicks = 10;
+		public const int ScanIntervalTicks = 100;
+		public const int ScanJitterTicks = 50;
+
+		/// <summary>A scan is due once the opening is past and the scheduled tick has been reached.</summary>
+		public static bool ScanDue(int tick, int nextScanTick) => tick > ScanSkipTicks && tick >= nextScanTick;
+
+		/// <summary>The next scan tick: the interval plus this bot's offset, clamped to 0..ScanJitterTicks-1 (so 100..149 ticks).</summary>
+		public static int NextScanTick(int tick, int offset) => tick + ScanIntervalTicks + Math.Clamp(offset, 0, ScanJitterTicks - 1);
 
 		/// <summary>Enemy-held sites (USER 12-09): attack and send an engineer at the same time. The attack runs even when the
 		/// route is refused, because a destroyed site turns neutral and the engineer then captures it. Other states get no
@@ -129,3 +141,4 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 }
+

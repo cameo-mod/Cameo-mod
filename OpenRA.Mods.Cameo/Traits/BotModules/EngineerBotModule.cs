@@ -615,6 +615,38 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool CountsTowardCapturerAllowance(bool neutralOwned, bool enemyPriorityListed, bool capturableWhitelistOk)
 			=> capturableWhitelistOk && (neutralOwned || enemyPriorityListed);
 
+		// TECH-CONTEST-01 (c): tech-site scan state. techSiteInfos is built once at load from the rules, so the scan never walks the rules;
+		// the candidate buffer is reused across scans (no per-scan list or LINQ).
+		readonly HashSet<ActorInfo> techSiteInfos;
+		readonly List<TechSiteCandidate> techSiteBuffer = new();
+		int nextTechContestScanTick;
+
+		struct TechSiteCandidate
+		{
+			public Actor Site;
+			public TechContestRules.TechSiteState State;
+			public int Tier;
+			public long DistanceSq;
+			public int Order;
+		}
+
+		static readonly Comparison<TechSiteCandidate> TechSiteOrder = (x, y) =>
+		{
+			var byTier = x.Tier.CompareTo(y.Tier);
+			if (byTier != 0)
+				return byTier;
+
+			var byDistance = x.DistanceSq.CompareTo(y.DistanceSq);
+			return byDistance != 0 ? byDistance : x.Order.CompareTo(y.Order);
+		};
+
+		static bool IsTechSiteInfo(ActorInfo info)
+		{
+			var medInfo = info.TraitInfoOrDefault<MapEditorDataInfo>();
+			return TechContestRules.IsTechSitePlaced(info.HasTraitInfo<TechSiteMarkerInfo>(), info.HasTraitInfo<BuildingInfo>(),
+				info.HasTraitInfo<CapturableInfo>(), info.HasTraitInfo<BuildableInfo>(), medInfo != null && medInfo.Categories.Contains("Decoration"));
+		}
+
 		public EngineerBotModule(Actor self, EngineerBotModuleInfo info)
 			: base(info)
 		{
@@ -625,6 +657,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				self.Info.TraitInfos<EngineerBotModuleInfo>().ToList().IndexOf(info));
 			maximumCaptureTargetOptions = Math.Max(1, info.MaximumCaptureTargetOptions);
 			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
+			techSiteInfos = new HashSet<ActorInfo>(world.Map.Rules.Actors.Values.Where(IsTechSiteInfo));
 
 			var shared = self.Info.TraitInfos<CaptureManagerBotModuleCAInfo>().FirstOrDefault();
 			capturingTypes = info.CapturingActorTypes.Count > 0 || shared == null ? info.CapturingActorTypes : shared.CapturingActorTypes;
@@ -1249,36 +1282,38 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// TECH-CONTEST-01 S4b-1 (DESIGN_03, USER ruling 12-09 via the Leader: placed-capturable basis): the engineer leg of the tech contest.
 			int TechContestEngineers(IBot bot, IBotUnitLeases leases, List<TraitPair<CaptureManager>> engineers, int first)
 			{
-				var techSites = new List<(Actor Site, TechContestRules.TechSiteState State)>();
-				// Only capture-capable actors are visited: a site must be a building that CaptureManager can take, so the rest of the world is never scanned.
+				// Only capture-capable actors are visited, and only those whose type is a tech site (set built at load). The buffer is reused.
+				techSiteBuffer.Clear();
 				foreach (var pair in world.ActorsWithTrait<CaptureManager>())
 				{
 					var a = pair.Actor;
-					if (!a.Info.HasTraitInfo<BuildingInfo>())
-						continue;
-
-					var medInfo = a.Info.TraitInfoOrDefault<MapEditorDataInfo>();
-					var techSite = TechContestRules.IsTechSitePlaced(a.Info.HasTraitInfo<TechSiteMarkerInfo>(), true, true, a.Info.HasTraitInfo<BuildableInfo>(), medInfo != null && medInfo.Categories.Contains("Decoration"));
-					if (!techSite || !Judge(a, out var owner) || owner == null)
+					if (!techSiteInfos.Contains(a.Info) || !Judge(a, out var owner) || owner == null)
 						continue;
 
 					var relationship = player.RelationshipWith(owner);
-					var candidate = TechContestRules.IsTechCandidate(techSite, owner == player, Info.CapturableRelationships.HasRelationship(relationship));
+					var candidate = TechContestRules.IsTechCandidate(true, owner == player, Info.CapturableRelationships.HasRelationship(relationship));
 					if (!candidate || TargetFull(a) || Dormant(a) || ClaimedByOutrankingAlly(a))
 						continue;
 
 					var state = relationship == PlayerRelationship.Enemy ? TechContestRules.TechSiteState.EnemyHeld : TechContestRules.TechSiteState.Neutral;
-					techSites.Add((a, state));
+					techSiteBuffer.Add(new TechSiteCandidate
+					{
+						Site = a,
+						State = state,
+						Tier = ShardTier(a),
+						DistanceSq = (a.CenterPosition - baseCenter).LengthSquared,
+						Order = techSiteBuffer.Count,
+					});
 				}
 
+				techSiteBuffer.Sort(TechSiteOrder);
 				var index = first;
-				foreach (var (site, state) in techSites
-					.OrderBy(t => ShardTier(t.Site)).ThenBy(t => (t.Site.CenterPosition - baseCenter).LengthSquared)
-					.Take(Info.MaximumCaptureTargetOptions))
+				for (var i = 0; i < techSiteBuffer.Count && i < Info.MaximumCaptureTargetOptions; i++)
 				{
 					if (index >= engineers.Count)
 						break;
 
+					var (site, state) = (techSiteBuffer[i].Site, techSiteBuffer[i].State);
 					var engineer = engineers[index];
 					var captureManager = site.TraitOrDefault<CaptureManager>();
 					if (captureManager == null || !CanCapture(engineer.Trait, site, captureManager))
@@ -1309,8 +1344,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return index;
 			}
 
-			if (Info.TechContestRecapture && next < capturers.Count)
+			if (Info.TechContestRecapture && next < capturers.Count && TechContestRules.ScanDue(world.WorldTick, nextTechContestScanTick))
 			{
+				nextTechContestScanTick = TechContestRules.NextScanTick(world.WorldTick, BotRng.For(player, nameof(EngineerBotModule)).Next(TechContestRules.ScanJitterTicks));
 				next = TechContestEngineers(bot, leases, capturers, next);
 				if (next >= capturers.Count)
 					return;
@@ -2460,3 +2496,4 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 }
+
