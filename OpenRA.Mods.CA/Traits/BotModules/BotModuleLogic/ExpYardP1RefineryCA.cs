@@ -102,50 +102,61 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// The fog-honest threat inputs of one site. ProvidersPresent = both the region-threat memory and the threat prediction are provided (a missing
-		/// provider = not proven). MemoryThreat = BotRegionThreatMerge.MergedThreatAt at the site. VisibleEnemy = the value of the armed enemy actors the
-		/// player sees within the site radius (VisibleInRadius = at least one). PredictedValue/PredictedEta = FoldPredictions.
+		/// provider = not proven). MemoryThreat = BotRegionThreatMerge.MergedThreatAt at the site: LOGGED ONLY (c3, review X2: a remembered army has no
+		/// arrival time, so it never decides a hold). VisibleEnemy = the value of the armed enemy actors the player sees within the site radius
+		/// (VisibleInRadius = at least one). PredictedValue/PredictedEta = FoldPredictions.
 		/// </summary>
 		public readonly record struct Threat(bool ProvidersPresent, int MemoryThreat, int VisibleEnemy, bool VisibleInRadius, int PredictedValue, int PredictedEta);
 
-		/// <summary>The A2 verdict with its row values (exp_ref_unsafe{enemy, friendly, eta, build_eta}). Eta -1 = unknown.</summary>
-		public readonly record struct Verdict(bool Hold, string Reason, int Enemy, int Friendly, int Eta, int BuildEta);
+		/// <summary>The A2 verdict with its row values (exp_ref_unsafe{enemy, friendly, eta, build_eta}, plus the logged-only remembered threat). Enemy = the
+		/// ARRIVING strength the hold is decided on. Eta -1 = unknown.</summary>
+		public readonly record struct Verdict(bool Hold, string Reason, int Enemy, int Friendly, int Eta, int BuildEta, int Memory = 0);
+
+		/// <summary>Which side an armed actor in the site radius counts for (c3, review X3: allied defenders defend the site too).</summary>
+		public enum Side { None, Friendly, Enemy }
+
+		/// <summary>Own or allied armed actors defend the site; an enemy counts only while this player can see it (fog-honest); anything else is ignored.</summary>
+		public static Side SideOf(bool own, bool allied, bool enemy, bool viewable) =>
+			own || allied ? Side.Friendly : enemy && viewable ? Side.Enemy : Side.None;
 
 		/// <summary>
-		/// Defending strength of the site: standing defences covering it and own armed units in range (one value from the circle scan), plus the queued
-		/// P2 defences for the site that finish before the refinery would.
+		/// Defending strength of the site: own and allied armed actors in range (standing defences covering it and units; from the circle scan), plus the
+		/// queued P2 defences for the site that finish before the refinery would.
 		/// </summary>
-		public static int Friendly(int defencesAndUnitsInRange, int queuedDefencesFinishingFirst) =>
-			(int)Math.Min(int.MaxValue, (long)Math.Max(0, defencesAndUnitsInRange) + Math.Max(0, queuedDefencesFinishingFirst));
+		public static int Friendly(int ownInRange, int alliedInRange, int queuedDefencesFinishingFirst) =>
+			(int)Math.Min(int.MaxValue, (long)Math.Max(0, ownInRange) + Math.Max(0, alliedInRange) + Math.Max(0, queuedDefencesFinishingFirst));
 
 		/// <summary>
-		/// A2: hold only when all three hold. (1) enemy = the stronger of the remembered region threat and what is seen or predicted to arrive, at least
-		/// MinThreatValue; (2) enemy x 100 &gt; friendly x engage margin; (3) it arrives no later than the refinery completes (seen in the radius = now;
-		/// else the earliest prediction; neither = unknown = not proven).
+		/// A2: hold only when all three hold, all on the ARRIVING strength (c3, review X2): (1) enemy = what is seen inside the site radius plus what is
+		/// predicted to arrive no later than the refinery completes, at least MinThreatValue; (2) enemy x 100 &gt; friendly x engage margin; (3) it arrives
+		/// no later than the refinery completes (seen in the radius = now; else the earliest prediction; neither = unknown = not proven). The remembered
+		/// region threat is carried in the verdict for the row only.
 		/// </summary>
 		public static Verdict TrulyUnsafe(in Threat t, int friendly, int engageMarginPct, int buildEta)
 		{
 			friendly = Math.Max(0, friendly);
 			buildEta = Math.Max(0, buildEta);
 			var arriving = (long)Math.Max(0, t.VisibleEnemy) + Math.Max(0, t.PredictedValue);
-			var enemy = (int)Math.Min(int.MaxValue, Math.Max(Math.Max(0, t.MemoryThreat), arriving));
+			var enemy = (int)Math.Min(int.MaxValue, arriving);
+			var memory = Math.Max(0, t.MemoryThreat);
 			var eta = t.VisibleInRadius ? 0 : t.PredictedEta >= 0 ? t.PredictedEta : -1;
 
 			if (!t.ProvidersPresent)
-				return new Verdict(false, "no_provider", enemy, friendly, eta, buildEta);
+				return new Verdict(false, "no_provider", enemy, friendly, eta, buildEta, memory);
 
 			if (enemy < MinThreatValue)
-				return new Verdict(false, "weak", enemy, friendly, eta, buildEta);
+				return new Verdict(false, "weak", enemy, friendly, eta, buildEta, memory);
 
 			if ((long)enemy * 100 <= (long)friendly * Math.Max(0, engageMarginPct))
-				return new Verdict(false, "defended", enemy, friendly, eta, buildEta);
+				return new Verdict(false, "defended", enemy, friendly, eta, buildEta, memory);
 
 			if (eta < 0)
-				return new Verdict(false, "no_eta", enemy, friendly, eta, buildEta);
+				return new Verdict(false, "no_eta", enemy, friendly, eta, buildEta, memory);
 
 			if (eta > buildEta)
-				return new Verdict(false, "arrives_late", enemy, friendly, eta, buildEta);
+				return new Verdict(false, "arrives_late", enemy, friendly, eta, buildEta, memory);
 
-			return new Verdict(true, "truly_unsafe", enemy, friendly, eta, buildEta);
+			return new Verdict(true, "truly_unsafe", enemy, friendly, eta, buildEta, memory);
 		}
 
 		/// <summary>

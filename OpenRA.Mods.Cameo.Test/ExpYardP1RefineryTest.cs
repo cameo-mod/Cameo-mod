@@ -85,8 +85,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(defended.Reason, Is.EqualTo("defended"));
 			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong, 1333, 150, 750).Hold, Is.True, "one credit short of the margin");
 			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong, 1000, 200, 750).Hold, Is.False, "the margin is the learned engage margin, not a constant");
-			Assert.That(ExpYardP1RefineryCA.Friendly(800, 600), Is.EqualTo(1400), "standing cover and units plus the queued P2 defences that finish first");
-			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong, ExpYardP1RefineryCA.Friendly(800, 600), 150, 750).Hold, Is.False);
+			Assert.That(ExpYardP1RefineryCA.Friendly(800, 0, 600), Is.EqualTo(1400), "standing cover and units plus the queued P2 defences that finish first");
+			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong, ExpYardP1RefineryCA.Friendly(800, 0, 600), 150, 750).Hold, Is.False);
 
 			// (3) false: a threat that is still far away (predicted to arrive after the refinery completes).
 			var far = new Threat(true, 0, 0, false, 0, 1200);
@@ -98,7 +98,41 @@ namespace OpenRA.Mods.Cameo.Test
 			// A strong remembered region threat with no arrival (nothing seen in the radius, no prediction) is not proven.
 			var remembered = ExpYardP1RefineryCA.TrulyUnsafe(new Threat(true, 5000, 0, false, 0, -1), 0, 150, 750);
 			Assert.That(remembered.Hold, Is.False);
-			Assert.That(remembered.Reason, Is.EqualTo("no_eta"));
+			Assert.That(remembered.Memory, Is.EqualTo(5000), "logged on the row");
+		}
+
+		[Test]
+		public void ARememberedArmyPlusOneScoutInViewIsNoHold()
+		{
+			// (c3, review X2): strength and arrival must come from the same enemies. The remembered region army (5000) has no arrival time; the one unit in view
+			// (300, under the floor) is all that arrives, and no prediction comes in.
+			var v = ExpYardP1RefineryCA.TrulyUnsafe(new Threat(true, 5000, 300, true, 0, -1), 0, 150, 750);
+			Assert.That(v.Hold, Is.False);
+			Assert.That(v.Reason, Is.EqualTo("weak"));
+			Assert.That(v.Enemy, Is.EqualTo(300), "the decision reads the arriving strength");
+			Assert.That(v.Memory, Is.EqualTo(5000), "the remembered threat stays on the exp_ref_unsafe row as its own field");
+
+			// The memory never raises the arriving strength: 2000 in view against a defended site is decided on 2000, however large the memory.
+			var withMemory = ExpYardP1RefineryCA.TrulyUnsafe(Strong with { MemoryThreat = 50000 }, 1400, 150, 750);
+			Assert.That(withMemory.Hold, Is.False, "2000 arriving vs 1400 x 1.5 = 2100 defended, whatever the memory says");
+			Assert.That(withMemory.Enemy, Is.EqualTo(2000));
+		}
+
+		[Test]
+		public void AlliedDefendersCountForTheSite()
+		{
+			// (c3, review X3): own and allied armed actors in the radius defend the site; an enemy counts only while seen.
+			Assert.That(ExpYardP1RefineryCA.SideOf(true, false, false, false), Is.EqualTo(ExpYardP1RefineryCA.Side.Friendly), "own");
+			Assert.That(ExpYardP1RefineryCA.SideOf(false, true, false, false), Is.EqualTo(ExpYardP1RefineryCA.Side.Friendly), "a team-mate's garrison");
+			Assert.That(ExpYardP1RefineryCA.SideOf(false, false, true, true), Is.EqualTo(ExpYardP1RefineryCA.Side.Enemy));
+			Assert.That(ExpYardP1RefineryCA.SideOf(false, false, true, false), Is.EqualTo(ExpYardP1RefineryCA.Side.None), "an enemy under fog is not seen");
+			Assert.That(ExpYardP1RefineryCA.SideOf(false, false, false, true), Is.EqualTo(ExpYardP1RefineryCA.Side.None), "neutral");
+
+			// A fresh yard with no own defences, an ally's 1400 in range: 2000 arriving is defended (2000 x 100 <= 1400 x 150).
+			Assert.That(ExpYardP1RefineryCA.Friendly(0, 1400, 0), Is.EqualTo(1400));
+			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong, ExpYardP1RefineryCA.Friendly(0, 1400, 0), 150, 750).Hold, Is.False);
+			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong, ExpYardP1RefineryCA.Friendly(0, 0, 0), 150, 750).Hold, Is.True, "without the ally the same site holds");
+			Assert.That(ExpYardP1RefineryCA.Friendly(500, 400, 300), Is.EqualTo(1200), "own + allied + queued");
 		}
 
 		[Test]

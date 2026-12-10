@@ -50,6 +50,7 @@ namespace OpenRA.Mods.CA.Traits
 			public int VisibleEnemy;
 			public bool VisibleInRadius;
 			public int OwnArmed;
+			public int AlliedArmed;
 			public int QueuedDefence;
 		}
 
@@ -173,7 +174,7 @@ namespace OpenRA.Mods.CA.Traits
 			var margin = p1FightThresholds.FirstEnabledTraitOrDefault()?.EngageMarginPct(player.Faction.InternalName, "", ExpYardP1RefineryCA.EngageMarginFallbackPct)
 				?? ExpYardP1RefineryCA.EngageMarginFallbackPct;
 
-			return ExpYardP1RefineryCA.TrulyUnsafe(threat, ExpYardP1RefineryCA.Friendly(scan.OwnArmed, scan.QueuedDefence), margin, buildEta);
+			return ExpYardP1RefineryCA.TrulyUnsafe(threat, ExpYardP1RefineryCA.Friendly(scan.OwnArmed, scan.AlliedArmed, scan.QueuedDefence), margin, buildEta);
 		}
 
 		static IEnumerable<(long DistSq, int RemainingEta, int Value)> ExpYardP1Predictions(IBotThreatPredictionProvider provider, CPos site, int now)
@@ -186,7 +187,7 @@ namespace OpenRA.Mods.CA.Traits
 				yield return ((p.Target - site).LengthSquared, ExpYardP1RefineryCA.RemainingEta(p.EtaTicks, p.PredictedAtTick, now), p.Value);
 		}
 
-		// One circle scan per site and window: armed enemy actors this player SEES now (fog-honest) and own armed actors (standing defences and units) in range,
+		// One circle scan per site and window: armed enemy actors this player SEES now (fog-honest) and own and allied armed actors (standing defences and units) in range,
 		// plus the queued defences for the site that finish before the refinery.
 		P1SiteScan ExpYardP1Scan(uint yardId, Actor yard, CPos site, int radiusCells, long radiusSq, int buildEta, IBotExpansionTargetProvider law)
 		{
@@ -197,19 +198,28 @@ namespace OpenRA.Mods.CA.Traits
 			if (p1SiteScans.Count > 32)
 				p1SiteScans.Clear();
 
-			long enemy = 0, own = 0;
+			long enemy = 0, own = 0, allied = 0;
 			var seen = false;
 			foreach (var a in world.FindActorsInCircle(world.Map.CenterOfCell(site), WDist.FromCells(radiusCells)))
 			{
 				if (a.IsDead || !a.IsInWorld || a.Owner == null || !a.Info.HasTraitInfo<AttackBaseInfo>())
 					continue;
 
-				if (a.Owner == player)
-					own += ValuedCost(a.Info);
-				else if (player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && a.CanBeViewedByPlayer(player))
+				var isOwn = a.Owner == player;
+				var isAlly = !isOwn && player.IsAlliedWith(a.Owner);
+				var isEnemy = !isOwn && !isAlly && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy;
+				switch (ExpYardP1RefineryCA.SideOf(isOwn, isAlly, isEnemy, isEnemy && a.CanBeViewedByPlayer(player)))
 				{
-					enemy += ValuedCost(a.Info);
-					seen = true;
+					case ExpYardP1RefineryCA.Side.Friendly:
+						if (isOwn)
+							own += ValuedCost(a.Info);
+						else
+							allied += ValuedCost(a.Info);
+						break;
+					case ExpYardP1RefineryCA.Side.Enemy:
+						enemy += ValuedCost(a.Info);
+						seen = true;
+						break;
 				}
 			}
 
@@ -219,6 +229,7 @@ namespace OpenRA.Mods.CA.Traits
 				VisibleEnemy = (int)Math.Min(int.MaxValue, enemy),
 				VisibleInRadius = seen,
 				OwnArmed = (int)Math.Min(int.MaxValue, own),
+				AlliedArmed = (int)Math.Min(int.MaxValue, allied),
 				QueuedDefence = ExpYardP1QueuedDefence(yard, site, radiusSq, buildEta, law),
 			};
 
@@ -276,7 +287,8 @@ namespace OpenRA.Mods.CA.Traits
 			var line = expRefQueuedLog.Note(world.WorldTick, "base_builder", Array.IndexOf(world.Players, player), "queued", true);
 			sink.Commit(line.Str("decision", "exp_ref_queued").Long("yard_id", yardId).Long("producer_id", queue.Actor.ActorID).Str("queue", Category)
 				.Str("item", refinery.Name).Int("bank", playerResources.GetCashAndResources()).Int("queued_items", queue.AllQueued().Count())
-				.Str("safety", verdict.Reason).Int("enemy", verdict.Enemy).Int("friendly", verdict.Friendly).Int("eta", verdict.Eta).Int("build_eta", verdict.BuildEta));
+				.Str("safety", verdict.Reason).Int("enemy", verdict.Enemy).Int("friendly", verdict.Friendly).Int("eta", verdict.Eta).Int("build_eta", verdict.BuildEta)
+				.Int("memory_threat", verdict.Memory));
 #endif
 		}
 
@@ -294,7 +306,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			sink.Commit(line.Str("decision", "exp_ref_unsafe").Long("yard_id", yardId).Int("enemy", verdict.Enemy).Int("friendly", verdict.Friendly)
-				.Int("eta", verdict.Eta).Int("build_eta", verdict.BuildEta));
+				.Int("eta", verdict.Eta).Int("build_eta", verdict.BuildEta).Int("memory_threat", verdict.Memory));
 #endif
 		}
 
