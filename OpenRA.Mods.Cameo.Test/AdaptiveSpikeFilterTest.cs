@@ -119,6 +119,20 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void SustainedEightyMillisecondLoadIsDetectedWithinTenTicks()
+		{
+			// The filter must not hide real overload: 80 ms of compute per tick (2 x the budget) after 200 calm ticks.
+			var filtered = Simulate(t => t < 200 ? Budget : 80, 400, AdaptiveSpeedController.DefaultSpikeFilterSamples);
+			var unfiltered = Simulate(t => t < 200 ? Budget : 80, 400, 1);
+			var first = Array.FindIndex(filtered.Scales, 200, s => s > 1f) - 200;
+			var firstUnfiltered = Array.FindIndex(unfiltered.Scales, 200, s => s > 1f) - 200;
+
+			Assert.That(first, Is.InRange(0, 9), "the game slows down within 10 ticks of the onset");
+			Assert.That(first - firstUnfiltered, Is.LessThanOrEqualTo(3), "and at most 3 ticks later than without the filter");
+			Assert.That(filtered.Scales[200 + 9], Is.GreaterThanOrEqualTo(1.9f), "the scale has reached the 2.0 level by tick 10");
+		}
+
+		[Test]
 		public void ItRecoversToFullSpeedWhenTheLoadClears()
 		{
 			var run = Simulate(t => t is >= 100 and < 160 ? 90 : Budget, 700, AdaptiveSpeedController.DefaultSpikeFilterSamples);
