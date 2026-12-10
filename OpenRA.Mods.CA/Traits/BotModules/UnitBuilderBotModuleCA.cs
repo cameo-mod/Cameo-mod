@@ -285,6 +285,11 @@ namespace OpenRA.Mods.CA.Traits
 			"so no decision changes. Off = every call reads the cost live.")]
 		public readonly bool CostCacheVisit = false;
 
+		[Desc("PERF-UB-01 census (row ub_visit_census; needs the own-asset index armed): the own-actor walks of this module (unit mix, capturer counts, unit limits, offensive",
+			"pool, role mix, roll deficits, share and counter picks) read one per-tick census over the own-asset index instead of the world. Same actors, no decision changes.",
+			"Off = every site walks the world.")]
+		public readonly bool UnitVisitCensus = false;
+
 		[Desc("CONSOLIDATE-03 P5 (row ub_admit_one; needs the core focus): the core also reads the fill's admission forecast (paygo, tech lean, full price, then the afford, reserve and depth-cash gates), so a type the gates would refuse right now",
 			"is not lifted and then re-rolled to a cheaper unit. Off in code, on in the generic block.")]
 		public readonly bool UnitAdmitOne = false;
@@ -854,7 +859,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var manager = player.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>().FirstEnabledTraitOrDefault();
 			var census = new Dictionary<UnitMixCategory, long>();
-			foreach (var a in world.ActorsHavingTrait<IPositionable>())
+			foreach (var a in OwnPositionable())
 				if (a.Owner == player && !a.IsDead && a.IsInWorld)
 					UnitMixFloorCA.Add(census, UnitMixCategoryOf(a.Info), a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
 
@@ -1071,7 +1076,7 @@ namespace OpenRA.Mods.CA.Traits
 			capturerCountsTick = world.WorldTick;
 			capturerUnitsCached = 0;
 			armedInfantryCached = 0;
-			foreach (var actor in world.Actors.Where(actor => actor.Owner == player && !actor.IsDead && actor.IsInWorld))
+			foreach (var actor in OwnInWorld().Where(actor => actor.Owner == player && !actor.IsDead && actor.IsInWorld))
 			{
 				var info = actor.Info;
 				if (IsWorker(info))
@@ -1442,6 +1447,120 @@ namespace OpenRA.Mods.CA.Traits
 		bool CostCacheOn => switchesActive && Info.CostCacheVisit && !ablateCostCache.Off(player, AblationIds.CostCacheVisit);
 
 		int Cost(ProductionQueue queue, ActorInfo unit) => costCache.Get(queue, unit);
+
+		// PERF-UB-01 census (row ub_visit_census, design PERF_UB_CENSUS_01_DESIGN_01 706b9fb6): the own actors this module used to find by walking the world, read
+		// once per world tick from the shared own-asset index (OwnUnitCensus: Unit + Stowed for the positionable walks, Unit + Building for the world.Actors walks).
+		// Every site keeps its own filters and only swaps its source, so it reads the same actors. With the row off, or the index not armed, every site walks the world
+		// as before. The census is keyed on the world tick, never on the index Version (S23 ruling items 9/10: Version is own-building membership only).
+		readonly OwnUnitCensus<Actor> unitCensus = new();
+		IBotOwnAssets censusAssets;
+		bool censusAssetsResolved;
+		AblationLatch ablateVisitCensus;
+
+		bool CensusOn
+		{
+			get
+			{
+				if (!switchesActive || !Info.UnitVisitCensus || ablateVisitCensus.Off(player, AblationIds.UnitVisitCensus))
+					return false;
+
+				if (!censusAssetsResolved)
+				{
+					censusAssetsResolved = true;
+					censusAssets = player.PlayerActor.TraitsImplementing<IBotOwnAssets>().FirstOrDefault();
+				}
+
+				return censusAssets != null && censusAssets.Armed;
+			}
+		}
+
+		/// <summary>The census of this world tick, built on its first read. The index lists are walked once; no world walk.</summary>
+		OwnUnitCensus<Actor> Census()
+		{
+			if (unitCensus.Tick == world.WorldTick)
+				return unitCensus;
+
+			unitCensus.Begin(world.WorldTick);
+			foreach (var a in censusAssets.Of(OwnAssetClass.Unit))
+				unitCensus.AddUnit(a, a.Info.Name, a.IsDead, a.IsInWorld);
+
+			foreach (var a in censusAssets.Of(OwnAssetClass.Stowed))
+				unitCensus.AddStowed(a, a.IsDead);
+
+			foreach (var a in censusAssets.Of(OwnAssetClass.Building))
+				unitCensus.AddBuilding(a, a.Info.Name, a.IsDead, a.IsInWorld, a.Info.HasTraitInfo<IPositionableInfo>());
+
+			CensusParityLog();
+			return unitCensus;
+		}
+
+		/// <summary>The source of a world.Actors walk: the census in-world list (own Unit + Building entries in the world), or the world.</summary>
+		IEnumerable<Actor> OwnInWorld() => CensusOn ? Census().InWorld : world.Actors;
+
+		/// <summary>The source of an ActorsHavingTrait&lt;IPositionable&gt; walk: the census Unit + Stowed list (dead Stowed entries skipped), or the trait walk.</summary>
+		IEnumerable<Actor> OwnPositionable() => CensusOn ? Census().Positionable : world.ActorsHavingTrait<IPositionable>();
+
+		/// <summary>Own in-world alive actors of one name (the UnitLimits count).</summary>
+		int OwnAliveInWorldCount(string name) =>
+			CensusOn ? Census().AliveInWorld(name) : world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name);
+
+		// PERF-UB-01 DEV parity (ub_census_parity, record only): every 250th census build also walks the world the way the sites did and counts what each census source
+		// gets wrong. One unit_roll.csv row: tick,seat,ub_census_parity,,,inworld=N;byname=N;positionable=N;stowed_gap=N;stowed=N (0 wrong everywhere = exact parity).
+		// inworld = own alive in-world actors in one source but not the other (G2: an own in-world actor that is neither a unit nor a building shows here); byname = names
+		// whose alive in-world count differs; positionable = own alive positionable actors in one source but not the other. stowed_gap (Fable N1) = own live units out
+		// of the world that the index does not hold as Stowed (the known gap: a passenger that became ours inside its transport, or cargo created after load); it is
+		// also inside positionable. stowed = the Stowed list size, for scale.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void CensusParityLog()
+		{
+			if (unitCensus.Builds % 250 != 1)
+				return;
+
+			var hub = world.WorldActor.TraitOrDefault<CameoLogHub>();
+			if (hub == null || !hub.Sink.Enabled)
+				return;
+
+			var walkInWorld = new HashSet<uint>();
+			var walkByName = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (var a in world.Actors)
+			{
+				// The player actor is in the world but is no asset; it is in no site's count (no name in UnitLimits, no role, no capturer).
+				if (a.Owner != player || a.IsDead || a == player.PlayerActor)
+					continue;
+
+				walkInWorld.Add(a.ActorID);
+				walkByName[a.Info.Name] = walkByName.GetValueOrDefault(a.Info.Name) + 1;
+			}
+
+			var censusInWorld = new HashSet<uint>(unitCensus.InWorld.Where(a => !a.IsDead).Select(a => a.ActorID));
+			var censusByName = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (var a in unitCensus.InWorld)
+				if (!a.IsDead)
+					censusByName[a.Info.Name] = unitCensus.AliveInWorld(a.Info.Name);
+
+			var inWorldWrong = walkInWorld.Count(id => !censusInWorld.Contains(id)) + censusInWorld.Count(id => !walkInWorld.Contains(id));
+			var byNameWrong = walkByName.Count(kv => unitCensus.AliveInWorld(kv.Key) != kv.Value) + censusByName.Keys.Count(n => !walkByName.ContainsKey(n));
+
+			var stowedIds = new HashSet<uint>(censusAssets.Of(OwnAssetClass.Stowed).Select(a => a.ActorID));
+			var walkPositionable = new HashSet<uint>();
+			var stowedGap = 0;
+			foreach (var a in world.ActorsHavingTrait<IPositionable>())
+			{
+				if (a.Owner != player || a.IsDead)
+					continue;
+
+				walkPositionable.Add(a.ActorID);
+				if (!a.IsInWorld && !stowedIds.Contains(a.ActorID))
+					stowedGap++;
+			}
+
+			var censusPositionable = new HashSet<uint>(unitCensus.Positionable.Where(a => !a.IsDead).Select(a => a.ActorID));
+			var positionableWrong = walkPositionable.Count(id => !censusPositionable.Contains(id)) + censusPositionable.Count(id => !walkPositionable.Contains(id));
+
+			hub.Sink.InfantryRejectRow(Array.IndexOf(world.Players, player), "unit_roll.csv",
+				$"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_census_parity,,,inworld={inWorldWrong};byname={byNameWrong};positionable={positionableWrong};stowed_gap={stowedGap};stowed={stowedIds.Count}",
+				world.WorldTick);
+		}
 
 		void IBotTick.BotTick(IBot bot)
 		{
@@ -2546,7 +2665,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (!batch.LimitHeadroom.TryGetValue(name, out var headroom))
 			{
-				headroom = limit - world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name);
+				headroom = limit - OwnAliveInWorldCount(name);
 				batch.LimitHeadroom[name] = headroom;
 			}
 
@@ -2829,7 +2948,7 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 
 			var alive = 0;
-			foreach (var a in world.Actors)
+			foreach (var a in OwnInWorld())
 				if (!a.IsDead && a.Owner == player && OffensiveRoles.Contains(unitRoles.PrimaryRoleOf(a.Info.Name) ?? ""))
 					alive++;
 
@@ -2881,7 +3000,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (Info.UnitLimits != null && ownedByName == null)
 				{
 					ownedByName = new Dictionary<string, int>(StringComparer.Ordinal);
-					foreach (var a in world.Actors)
+					foreach (var a in OwnInWorld())
 						if (!a.IsDead && a.Owner == player && Info.UnitLimits.ContainsKey(a.Info.Name))
 							ownedByName[a.Info.Name] = ownedByName.TryGetValue(a.Info.Name, out var n) ? n + 1 : 1;
 				}
@@ -2950,7 +3069,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (Info.UnitLimits != null &&
 				Info.UnitLimits.ContainsKey(name) &&
-				world.Actors.Count(a => !a.IsDead && a.Owner == player && a.Info.Name == name) >= Info.UnitLimits[name])
+				OwnAliveInWorldCount(name) >= Info.UnitLimits[name])
 				return "limit";
 
 			// S1/F1: the capturer ratio — counts only while the cap is on AND the candidate
@@ -3059,8 +3178,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (deficit != null)
 				return deficit;
 
-			var myUnits = player.World
-				.ActorsHavingTrait<IPositionable>()
+			var myUnits = OwnPositionable()
 				.Where(a => a.Owner == player)
 				.Select(a => a.Info.Name).ToList();
 
@@ -3142,7 +3260,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var counts = new Dictionary<string, int>(StringComparer.Ordinal);
 			var total = 0;
-			foreach (var a in world.ActorsHavingTrait<IPositionable>())
+			foreach (var a in OwnPositionable())
 			{
 				if (a.IsDead || a.Owner != player)
 					continue;
@@ -3249,7 +3367,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!AdaptiveCounterProduction.CounterPickAllowed(counters.AdaptiveSelections, counters.TotalSelections, CounterWeight))
 				return null;
 
-			var owned = player.World.ActorsHavingTrait<IPositionable>().Where(a => a.Owner == player)
+			var owned = OwnPositionable().Where(a => a.Owner == player)
 				.GroupBy(a => a.Info.Name).ToDictionary(g => g.Key, g => g.Count());
 			var choice = counters.Choose(allowed.Where(a => AdaptiveCounterProduction.IsMobileCombat(a) &&
 				ShouldBuild(a.Name, false) && CanBuildMoreOfAircraft(a)), n => owned.GetValueOrDefault(n));
@@ -3551,7 +3669,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var counts = new Dictionary<string, int>(StringComparer.Ordinal);
 			var total = 0;
-			foreach (var a in world.ActorsHavingTrait<IPositionable>())
+			foreach (var a in OwnPositionable())
 			{
 				if (a.IsDead || a.Owner != player)
 					continue;
