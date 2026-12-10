@@ -11,7 +11,9 @@
 using System.Linq;
 using NUnit.Framework;
 using OpenRA;
+using OpenRA.Mods.CA;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Traits.BotModules;
 using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
@@ -59,6 +61,46 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var depot = new ActorInfo("depot", new BuildingInfo(), Buildable("Building"));
 			Assert.That(BotFragileRule.IsFragile(depot), Is.False);
+		}
+
+		[Test]
+		public void PaidFragileBuildingClassifiesAsFragileWhateverTheOtherRollsSay()
+		{
+			// S23 item 6 pin (placement seam): a fragile building is never reclassified as a link, defence or crawl
+			// by the rolls that follow it. The cancel path for a fragile building with no cell is NOT pinned here.
+			Assert.That(BaseBuilderQueueEvalCA.ClassifyPlacement(false, false, true, true, true, true), Is.EqualTo(BuildingType.Fragile));
+			Assert.That(BaseBuilderQueueEvalCA.ClassifyPlacement(false, false, true, false, false, true), Is.EqualTo(BuildingType.Fragile));
+		}
+
+		[Test]
+		public void TechCentreIsNeverACrawlLink()
+		{
+			// S23 item 6 pin: the tech centre has a buildable area and a player queue, but it is fragile, so it is never a link.
+			var techCentre = new ActorInfo("ra1_allies_techcenter", new BotFragileInfo(), new BuildingInfo(),
+				Buildable("Building"), new GivesBuildableAreaInfo());
+			Assert.That(BotFragileRule.IsFragile(techCentre), Is.True);
+			Assert.That(ExpansionPlannerBotModule.IsCrawlLink(techCentre), Is.False);
+			Assert.That(BaseBuilderQueueEvalCA.IsCrawlLinkType(techCentre), Is.False);
+		}
+
+		[Test]
+		public void SuperweaponIsNeverACrawlLink()
+		{
+			var superweapon = new ActorInfo("ts_nod_missilesilo", new BotFragileInfo(), new BuildingInfo(),
+				Buildable("Building"), new GivesBuildableAreaInfo());
+			Assert.That(BotFragileRule.IsFragile(superweapon), Is.True);
+			Assert.That(ExpansionPlannerBotModule.IsCrawlLink(superweapon), Is.False);
+			Assert.That(BaseBuilderQueueEvalCA.IsCrawlLinkType(superweapon), Is.False);
+		}
+
+		[Test]
+		public void DuneOutpostIsCrawlEligible()
+		{
+			// S23 item 6 pin: a Dune outpost carries no marker (not fragile) and still extends the buildable area, so it is a crawl link.
+			var outpost = new ActorInfo("atreides_outpost", new BuildingInfo(), Buildable("Building"), new GivesBuildableAreaInfo());
+			Assert.That(BotFragileRule.IsFragile(outpost), Is.False);
+			Assert.That(ExpansionPlannerBotModule.IsCrawlLink(outpost), Is.True);
+			Assert.That(BaseBuilderQueueEvalCA.IsCrawlLinkType(outpost), Is.True);
 		}
 	}
 }

@@ -6872,9 +6872,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// other non-provider placed forward closes no gap) and should be useful — power plants are preferred since
 		/// they also feed defences. No cost cap: the advanced plant is still a valid link when it is the only one.
 		/// </summary>
+		// FRAGILE-TEMPLATE-01 (S23 item 6): a fragile template (tech centre, superweapon) is never a crawl link.
 		public static bool IsCrawlLink(ActorInfo a) =>
 			a.HasTraitInfo<BuildableInfo>() && a.HasTraitInfo<BuildingInfo>()
-			&& a.HasTraitInfo<GivesBuildableAreaInfo>() && !a.HasTraitInfo<RefineryInfo>();
+			&& a.HasTraitInfo<GivesBuildableAreaInfo>() && !a.HasTraitInfo<RefineryInfo>()
+			&& !BotFragileRule.IsFragile(a);
 
 		public static bool IsPowerPlant(ActorInfo a) => a.TraitInfos<PowerInfo>().Any(p => p.Amount > 0);
 
