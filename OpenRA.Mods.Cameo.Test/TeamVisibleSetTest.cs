@@ -295,6 +295,19 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheAirTargetSearchesReadTheTeamPoolWhenArmed()
+		{
+			var air = Source("mods/CA/Traits/BotModules/Squads/States/AirStatesCA.cs");
+			var scan = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs");
+			Assert.That(scan, Does.Contain("public readonly bool UseTeamVisibleAirScan = false;"));
+			Assert.That(scan, Does.Contain("ArmedTeamObservation(Info.UseTeamVisibleAirScan, needFogged)"));
+			Assert.That(air, Does.Contain("owner.SquadManager.AirTargetPool(false).Where(a => owner.SquadManager.IsPreferredEnemyAircraft(a) &&"), "the closest-air-target search: its old visibility test was unconditional");
+			Assert.That(air, Does.Contain("owner.SquadManager.AirTargetPool(true).Where(t => owner.SquadManager.IsPreferredObservedEnemyUnit(t)"), "the air-squad candidate list: its old test was fog-gated");
+			Assert.That(Count(air, "World.Actors"), Is.EqualTo(0), "no air state walks the world itself any more");
+			Assert.That(air, Does.Contain("owner.SquadManager.IsNotHiddenUnit(a) &&"), "the predicates are unchanged");
+		}
+
+		[Test]
 		public void TheRegistryHasBothRowsAndTheReaderNeedsTheWriter()
 		{
 			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("

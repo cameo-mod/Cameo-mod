@@ -33,6 +33,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_stalemate_scan): the stalemate breaker's per-visit observation (StalemateObserve: seat-legal sightings, observed construction yard and production sightings) reads the team's one scan narrowed by this bot's own overlay instead of a walk of every actor; same sightings, same order. Off or no armed observation = the old walk.")]
 		public readonly bool UseTeamVisibleStalemateScan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_air_scan): the air squads' target searches (FindClosestAirTarget, and the air-squad candidate list when the first search finds nothing) walk the team's one scan narrowed by this bot's own overlay instead of every actor; the predicates are unchanged, the order is actor id, so every pick and tie is the same. Off or no armed observation = the old walk.")]
+		public readonly bool UseTeamVisibleAirScan = false;
 	}
 
 	public partial class SquadManagerBotModuleCA
@@ -129,6 +132,31 @@ namespace OpenRA.Mods.CA.Traits
 				VerifyEnemyScan(list.Where(a => obs.IsVisibleTo(a, Player)).ToList(), World.Actors.Where(IsPreferredEnemyUnit).Where(IsNotHiddenUnit).ToList(), "team-base (known class: overlay as of the pass)");
 #endif
 			return list;
+		}
+
+		/// <summary>The actors an air squad's target search walks (BOT-WORLD-MODEL-01 step 4, row team_visible_air_scan): the team's one scan narrowed by this bot's own overlay, in actor-id
+		/// order, or the world's actors. Every caller keeps its own predicates, so the narrowing only drops actors no predicate could accept. needFogged: the caller's old test was fog-gated
+		/// (IsPreferredObservedEnemyUnit), so the team list is used only under fogged scans; a caller whose old test was unconditional visibility passes false.</summary>
+		internal IEnumerable<Actor> AirTargetPool(bool needFogged)
+		{
+			var obs = ArmedTeamObservation(Info.UseTeamVisibleAirScan, needFogged);
+			if (obs == null)
+				return World.Actors;
+
+#if CAMEO_DEV_LOGGING
+			if (Info.VerifySharedEnemyScan)
+				VerifyEnemyScan(TeamViewedEnemies(obs).Where(a => Player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy).ToList(),
+					World.Actors.Where(a => a.IsInWorld && !a.IsDead && Player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && a.CanBeViewedByPlayer(Player)).ToList(),
+					"air-pool (known class: overlay as of the pass)");
+#endif
+			return TeamViewedEnemies(obs);
+		}
+
+		IEnumerable<Actor> TeamViewedEnemies(IBotTeamObservation obs)
+		{
+			foreach (var a in obs.VisibleEnemies)
+				if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && obs.IsVisibleTo(a, Player))
+					yield return a;
 		}
 
 		// The own-visibility test of a pass list: the overlay for a list that came from the team set, the live test otherwise.

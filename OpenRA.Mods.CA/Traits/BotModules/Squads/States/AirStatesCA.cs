@@ -225,7 +225,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// in the big-threat-first branch.
 		static Actor FindClosestAirTarget(SquadCA owner, Actor leader, WPos pos, bool bigThreatsOnly)
 		{
-			return owner.World.Actors.Where(a => owner.SquadManager.IsPreferredEnemyAircraft(a) &&
+			return owner.SquadManager.AirTargetPool(false).Where(a => owner.SquadManager.IsPreferredEnemyAircraft(a) &&
 				owner.SquadManager.IsNotHiddenUnit(a) &&
 				a.IsTargetableBy(leader) &&
 				(!bigThreatsOnly || owner.SquadManager.Info.BigAirThreats.Contains(a.Info.Name)))
@@ -372,7 +372,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					// copied from FindClosestEnemy() so that non-air squads don't check IsAirSquadTargetType unnecessarily
 					var units = owner.SquadManager.PreferSquadTargets(
-						a.World.Actors.Where(t => owner.SquadManager.IsPreferredObservedEnemyUnit(t) && owner.SquadManager.IsAirSquadTargetType(t, owner)).ToList(),
+						owner.SquadManager.AirTargetPool(true).Where(t => owner.SquadManager.IsPreferredObservedEnemyUnit(t) && owner.SquadManager.IsAirSquadTargetType(t, owner)).ToList(),
 						owner, owner.SquadManager.TagsOf);
 					closestEnemy = units.Where(owner.SquadManager.IsNotHiddenUnit).ClosestToIgnoringPath(a.CenterPosition) ?? units.ClosestToIgnoringPath(a.CenterPosition);
 				}
