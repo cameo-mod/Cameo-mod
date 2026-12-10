@@ -46,6 +46,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ExpansionPlannerBotModule.CellChangeBreaksModel(cellInModel: true, emptied: false, valuableType: true), Is.False, "density change on a model cell");
 			Assert.That(ExpansionPlannerBotModule.CellChangeBreaksModel(cellInModel: false, emptied: false, valuableType: true), Is.True, "a spreader grew a valuable cell");
 			Assert.That(ExpansionPlannerBotModule.CellChangeBreaksModel(cellInModel: false, emptied: false, valuableType: false), Is.False, "a non-valuable type elsewhere");
+			Assert.That(ExpansionPlannerBotModule.CellChangeBreaksModel(cellInModel: true, emptied: false, valuableType: false), Is.True, "a model cell turned into a non-valuable type without passing through empty");
 		}
 
 		[Test]
@@ -62,6 +63,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(load, Does.Contain("&& (zoneAnchors == null || RefDemandOn);"), "a zone model is kept only when the replan would build one");
 			Assert.That(load, Does.Contain("fields = null;
 			zoneAnchors = null;"), "a mismatch drops every model built at load");
+			Assert.That(load, Does.Contain("void RecheckLoadZones(List<CPos> spreadersNow)"), "the zone model's spreaders are re-checked at its own first use");
+			Assert.That(planner, Does.Contain("RecheckLoadZones(spreaders);"), "EnsureAnchorModel re-checks before EnsureZoneModel");
 			Assert.That(load, Does.Not.Contain("ActorsWithTrait").And.Not.Contain("world.Actors"), "the spreader read stays the one site in ExpansionPlannerBotModule.cs (fog audit count)");
 
 			var expand = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpandFix.cs");

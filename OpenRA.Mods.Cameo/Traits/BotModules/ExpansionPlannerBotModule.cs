@@ -6245,6 +6245,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Fog honesty: spreaders are neutral map actors placed by the map author - public map data like the spawn points
 			// (DESIGN 19.1b), never an enemy's state. Manifested in tools/audit/fog_honesty_manifest.json.
 			var spreaders = SpreaderCells();
+			RecheckLoadZones(spreaders);
 
 			// REF-DEMAND-01 (row ref_demand): the zones, built once, are the anchors — each zone its own field id and cell set.
 			zonesActive = RefDemandOn && EnsureZoneModel(spreaders);

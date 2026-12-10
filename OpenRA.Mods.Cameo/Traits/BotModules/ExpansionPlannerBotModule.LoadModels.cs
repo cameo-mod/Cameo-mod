@@ -35,16 +35,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool loadCellsDirty;
 		int loadZoneCount;
 		int loadZonePoints;
+		bool loadZonePending;
 
 		/// <summary>The load model is the replan's model when no valuable cell entered or left the model's cell set since the build, the valuable types are the ones it was built with
 		/// and the spreader cells read the same. Pure.</summary>
 		internal static bool LoadModelStillValid(bool cellsDirty, bool sameValuableTypes, IReadOnlyList<CPos> builtSpreaders, IReadOnlyList<CPos> spreadersNow) =>
 			!cellsDirty && sameValuableTypes && builtSpreaders.SequenceEqual(spreadersNow);
 
-		/// <summary>A resource-layer cell change breaks the model when a cell of the model emptied (type null) or a valuable type appeared on a cell outside it. A density change on a cell
-		/// already in the model, or a non-valuable type elsewhere, changes nothing the models read. Pure.</summary>
+		/// <summary>A resource-layer cell change breaks the model when a cell of the model emptied (type null) or changed to a non-valuable type, or a valuable type appeared on a cell outside it.
+		/// A density change on a cell already in the model (still valuable), or a non-valuable type elsewhere, changes nothing the models read. Pure.</summary>
 		internal static bool CellChangeBreaksModel(bool cellInModel, bool emptied, bool valuableType) =>
-			emptied ? cellInModel : !cellInModel && valuableType;
+			emptied ? cellInModel : cellInModel != valuableType;
 
 		void WarmModelsAtLoad()
 		{
@@ -110,7 +111,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					ZonesBuiltObserved(loadZoneCount, fields.Count, loadZonePoints);
 
 				ReleaseLoadWatch();
-				loadSpreaders = null;
+
+				// The zone model is first used later (EnsureAnchorModel) with the spreaders read then, so its spreaders are re-checked there (Fable review N1).
+				loadZonePending = zoneAnchors != null;
+				if (!loadZonePending)
+					loadSpreaders = null;
+
 				return;
 			}
 
@@ -121,6 +127,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			zoneCellsById = new();
 			ReleaseLoadWatch();
 			loadSpreaders = null;
+			loadZonePending = false;
+		}
+
+		// Called from EnsureAnchorModel before the zone model's first use: the zones were built from the spreaders read at load, so a different spreader list drops the zone model only
+		// (the field model was checked at its own first use) and EnsureZoneModel rebuilds it from the spreaders read now, as with the row off.
+		void RecheckLoadZones(List<CPos> spreadersNow)
+		{
+			if (!loadZonePending)
+				return;
+
+			loadZonePending = false;
+			var same = loadSpreaders != null && loadSpreaders.SequenceEqual(spreadersNow);
+			loadSpreaders = null;
+			if (same)
+				return;
+
+			zoneAnchors = null;
+			zoneFieldIds = System.Array.Empty<int>();
+			zoneResourceFieldIds = System.Array.Empty<int>();
+			zoneCellsById = new();
 		}
 	}
 }
