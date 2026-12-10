@@ -198,18 +198,26 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// BuildUnit's veto of one external request. A paygo harvester (harv_paygo) skips every delay, interval, limit, share and cap test and keeps only the over-cap guard; a paygo MCV (mcv_paygo admitted it) skips them all;
-		/// any other name, and every name with the rows off, takes the original ShouldBuild test.
+		/// any other name, and every name with the rows off, takes the original ShouldBuild test. A paygo MCV keeps its unit and building delays (MCV-DELAY-01).
 		/// </summary>
 		bool RequestShouldBuild(string name, bool paygoHarvester, bool paygoMcv)
 		{
+			// MCV-DELAY-01: a paygo MCV skips the paygo gates but not its unit or building delay: it is refused while the same delay refuses an ordinary request.
 			if (paygoMcv)
-				return true;
+				return !(UnitDelayRunning(name) || BuildingDelayRunning(name));
 
 			if (paygoHarvester)
 				return !(HarvesterTargetOn && HarvesterOverCap(name));
 
 			return ShouldBuild(name, true);
 		}
+
+		/// <summary>MCV-DELAY-01: the unit delay of <paramref name="name"/> still runs. ShouldBuildRejectCore and a paygo MCV read this one test.</summary>
+		bool UnitDelayRunning(string name) =>
+			Info.UnitDelays != null && Info.UnitDelays.ContainsKey(name) && McvPaygoCA.DelayRunning(Info.UnitDelays[name], unitDelayModifier, world.WorldTick);
+
+		/// <summary>MCV-DELAY-01: the BuildingDelays test of <paramref name="name"/> (the base builder's queue test). A paygo MCV is refused while it runs.</summary>
+		bool BuildingDelayRunning(string name) => baseBuilder != null && baseBuilder.BuildingDelayRunning(name);
 
 		// Before the pause votes, the cash floor and the shares: the waiting harvester requests first (economy first), then the waiting construction-MCV request. Every start counts as emitted
 		// (EmitIntentProduction) so the requester does not ask again, and takes its slot for the other.

@@ -2940,9 +2940,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!ignoreUnitsToBuild && !UnitRollOn && unitsToBuildShares != null && !unitsToBuildShares.ContainsKey(name))
 				return "not_in_shares";
 
-			if (Info.UnitDelays != null &&
-				Info.UnitDelays.ContainsKey(name) &&
-				Info.UnitDelays[name] * unitDelayModifier / 100 > world.WorldTick)
+			if (UnitDelayRunning(name))
 				return "delay";
 
 			if (Info.UnitIntervals != null &&

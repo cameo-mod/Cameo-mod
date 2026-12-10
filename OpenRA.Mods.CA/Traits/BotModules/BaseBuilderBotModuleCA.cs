@@ -1621,6 +1621,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		readonly BaseBuilderQueueManagerCA[] builders;
 
+		/// <summary>MCV-DELAY-01: the BuildingDelays test of one name, the queue's own test. Every queue manager shares Info and the modifier, so the first one answers. A paygo MCV request reads it.</summary>
+		public bool BuildingDelayRunning(string name)
+		{
+			var manager = builders?.FirstOrDefault(m => m != null);
+			return manager != null && manager.BuildingDelayRunning(name);
+		}
+
 		// REFSCAN D-5: the site-first refinery search (TREATMENT); inert while the law provider does not enable it.
 		RefinerySiteSearch refinerySearch;
 		int currentBuilderIndex = 0;

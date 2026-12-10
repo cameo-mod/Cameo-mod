@@ -2436,11 +2436,14 @@ namespace OpenRA.Mods.CA.Traits
 		bool UnlistedOnceKind(ActorInfo info) =>
 			!(baseBuilder.Info.BuildingFractions != null && baseBuilder.Info.BuildingFractions.ContainsKey(info.Name)) && FirstCopyKind(info);
 
+		/// <summary>MCV-DELAY-01: the BuildingDelays test of one name, the test the queue applies. A plain read with no reject note; BuildingStillDelayed adds the note.</summary>
+		public bool BuildingDelayRunning(string name) =>
+			baseBuilder.Info.BuildingDelays != null && baseBuilder.Info.BuildingDelays.TryGetValue(name, out var delay)
+			&& BaseBuilderQueueEvalCA.StillDelayed(KnobTicks(delay * buildingDelayModifier / 100, name), world.WorldTick);
+
 		bool BuildingStillDelayed(string name)
 		{
-			var delayed =
-				baseBuilder.Info.BuildingDelays != null && baseBuilder.Info.BuildingDelays.TryGetValue(name, out var delay)
-				&& BaseBuilderQueueEvalCA.StillDelayed(KnobTicks(delay * buildingDelayModifier / 100, name), world.WorldTick);
+			var delayed = BuildingDelayRunning(name);
 			if (delayed)
 				TechReject(name, "delay");
 

@@ -45,6 +45,11 @@ namespace OpenRA.Mods.CA.Traits
 		public static int McvInProduction(int inQueues, int ticksSinceLastStart, int latencyTicks) =>
 			Math.Max(0, inQueues) + (ticksSinceLastStart < latencyTicks ? 1 : 0);
 
+		/// <summary>MCV-DELAY-01: a unit delay still runs at this tick (delay x modifier percent against the world tick). The ShouldBuild gate and a paygo MCV's
+		/// request read this one test, so a paygo MCV is refused exactly while an ordinary request is.</summary>
+		public static bool DelayRunning(int delayTicks, int modifierPercent, int worldTick) =>
+			delayTicks * modifierPercent / 100 > worldTick;
+
 		/// <summary>How an external unit request is routed (Sol FIX_STATIC 2c0cd0b4: identity and admission are two questions).</summary>
 		public enum RequestRoute
 		{
