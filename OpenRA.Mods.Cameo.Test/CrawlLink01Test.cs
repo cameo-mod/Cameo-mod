@@ -86,8 +86,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(k1, Does.Contain("crawlProbeVetoed = link;\n\t\t\t\treturn null;"));
 			Assert.That(k1, Does.Contain("crawlProbeVetoed = null;"), "reset each sweep");
 
-			Assert.That(probe, Does.Contain("else if (CrawlProbeCA.ParksTarget(refused, started, CrawlProbeVetoOn(law)) && law.WantedLinkBuilding == refused)\n\t\t\t\tlaw.CrawlLinkNoAdvance();"),
-				"the park reuses CrawlLinkNoAdvance (CrawlNoAdvanceParkTicks)");
+			Assert.That(probe, Does.Contain("else if (law != null && CrawlProbeCA.ParksTarget(refused, started, CrawlProbeVetoOn(law)) && law.WantedLinkBuilding == refused)\n\t\t\t\tlaw.CrawlLinkNoAdvance();"),
+				"the park reuses CrawlLinkNoAdvance (CrawlNoAdvanceParkTicks); the law null-guard comes first (Fable F1: a null law with another item started must not dereference, row on or off)");
+			var settle = Section(probe, "void CrawlProbeSettle(", "CrawlProbeObserved(refused,");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(settle, @"law\.WantedLinkBuilding").Count,
+				Is.EqualTo(System.Text.RegularExpressions.Regex.Matches(settle, @"law != null && ").Count), "every law dereference in the settle is null-guarded");
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.QueueBusy01.cs"), Does.Contain("else if (info.Name == crawlProbeVetoed) // CRAWL-LINK-01 F1"), "the vetoed link counts as no_legal_space");
 		}
 
@@ -182,11 +185,13 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var planner = Planner();
 			var update = Section(planner, "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence(");
-			Assert.That(update, Does.Contain("crawlLinkPaidThisPlan.Clear();\n\t\t\t\tcrawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans, crawlLinkPaidThisPlan);"));
-			Assert.That(update, Does.Contain("CrawlLinkCommitmentReplan(crawlLinkPaidThisPlan);\n\t\t\tcrawlLinkPaidThisPlan.Clear();"));
-			Assert.That(update.IndexOf("CrawlLinkCommitmentReplan(", StringComparison.Ordinal), Is.LessThan(update.IndexOf("if (CrawlFieldLookaheadOn && Target is FieldScore proposed", StringComparison.Ordinal)),
-				"aged on every re-plan, before any gate can end it");
-			Assert.That(update, Does.Contain("if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn, ConsumeCrawlRouteProgress()))\n\t\t\t\tCrawlLinkCommitmentProgress();"));
+			Assert.That(update, Does.Contain("crawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans, crawlLinkPaidPending);"), "paid claims queue, kept over plans that end early");
+			Assert.That(update, Does.Contain("CrawlLinkCommitmentReplan(crawlLinkPaidPending);\n\t\t\tcrawlLinkPaidPending.Clear();"));
+			var age = update.IndexOf("CrawlLinkCommitmentReplan(", StringComparison.Ordinal);
+			Assert.That(age, Is.GreaterThan(update.IndexOf("crawlAllowance.ForTarget(Target.Value.Center);", StringComparison.Ordinal)),
+				"Fable N1: aged only at a plan that reaches the TF-1 measure, never on a plan an earlier gate ended");
+			Assert.That(age, Is.LessThan(update.IndexOf("if (crawlAllowance.NoteDistance(", StringComparison.Ordinal)), "aged before progress can settle");
+			Assert.That(update, Does.Contain("if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn, distanceSq >= 0 && ConsumeCrawlRouteProgress()))\n\t\t\t\tCrawlLinkCommitmentProgress();"));
 			Assert.That(update, Does.Contain("var commitAdmits = CrawlLinkCommitmentAdmits(link.Cost);\n\t\t\tvar admissible = allowanceAdmits && commitAdmits && safetyAdmits;"));
 			Assert.That(update, Does.Contain("if (!OptionalLinkAdmitted(mandatoryPower, admissible))"), "mandatory power bypasses the ledger as it bypasses the allowance");
 			Assert.That(update, Does.Contain(": allowanceAdmits ? \"outstanding commitment\""), "the DEV reason of a ledger refusal");
@@ -343,6 +348,24 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(allowance.LastAim, Is.EqualTo(new CPos(40, 0)));
 		}
 
+		// Fable N2: real route progress also counts on an episode the stall has parked, and lifts the park.
+		[Test]
+		public void F5_RouteProgressLiftsAStallParkOfTheEpisode()
+		{
+			var allowance = new ExpansionPlannerBotModule.CrawlLinkAllowance();
+			allowance.ForTarget(new CPos(50, 50));
+			var aim = new CPos(10, 10);
+			Assert.That(allowance.TryClaim("queue", "powr", 300, false, 0, 0), Is.True);
+			allowance.NoteDistance(100, aim, 2);
+			allowance.NoteDistance(100, aim, 2);
+			allowance.NoteDistance(100, aim, 2);
+			Assert.That(allowance.Parked, Is.True, "two stalled measures with a claim park the route");
+			Assert.That(allowance.NoteDistance(64, aim, 2), Is.False, "row off: a parked episode counts nothing");
+			Assert.That(allowance.NoteDistance(400, new CPos(30, 0), 2, false, true), Is.True, "route progress");
+			Assert.That(allowance.Parked, Is.False);
+			Assert.That(allowance.NoteDistance(-1, aim, 2, false, true), Is.False, "no measured distance: nothing counts (the caller keeps the flag)");
+		}
+
 		[Test]
 		public void F5_TheRouteProgressIsReadOnThePathAndConsumedByTheTF1Measure()
 		{
@@ -356,7 +379,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(link, Does.Contain("bool CrawlLinkRouteProgressOn => Info.CrawlLinkRouteProgress && CrawlRouteOn && !ablateCrawlLinkRouteProgress.Off(player, AblationIds.CrawlLinkRouteProgress);"));
 			Assert.That(link, Does.Contain("var advanced = crawlRouteAdvanced && CrawlLinkRouteProgressOn;\n\t\t\tcrawlRouteAdvanced = false;"), "row off: never progress; consumed by the read");
 			Assert.That(Section(Planner(), "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence("),
-				Does.Contain("CrawlGoalCommitOn, ConsumeCrawlRouteProgress()))"));
+				Does.Contain("CrawlGoalCommitOn, distanceSq >= 0 && ConsumeCrawlRouteProgress()))"), "Fable N2: consumed only with a measured distance");
 		}
 
 		[Test]

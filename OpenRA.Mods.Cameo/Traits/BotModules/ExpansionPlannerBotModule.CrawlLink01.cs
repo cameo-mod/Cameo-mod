@@ -53,8 +53,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return crawlLinkAllowance;
 		}
 
-		// Called once per re-plan, after TF-1 Reconcile: the claims that became paid on this plan join the ledger, and every outstanding link ages one re-plan (a link that reaches
-		// OptionalLinkNonprogressReplans without progress is written off; progress later in the same plan settles the rest and ends the streak).
+		// Called once per plan that reaches the TF-1 measure (Fable N1: never on a plan an earlier gate ended, which could not see progress): every outstanding link ages one measured plan
+		// (a link that reaches OptionalLinkNonprogressReplans without progress is written off), then the claims that became paid since the last measure join the ledger. Progress at the same
+		// measure settles them all and ends the streak.
 		void CrawlLinkCommitmentReplan(List<int> paidCosts)
 		{
 			if (!CrawlLinkCommitmentOn)

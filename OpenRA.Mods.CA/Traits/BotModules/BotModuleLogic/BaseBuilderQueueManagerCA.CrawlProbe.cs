@@ -200,7 +200,7 @@ namespace OpenRA.Mods.CA.Traits
 			crawlProbeRefused = null;
 			if (CrawlProbeCA.ParksTarget(refused, started) && law != null && law.WantedLinkBuilding == refused)
 				law.CrawlLinkNoAdvance();
-			else if (CrawlProbeCA.ParksTarget(refused, started, CrawlProbeVetoOn(law)) && law.WantedLinkBuilding == refused)
+			else if (law != null && CrawlProbeCA.ParksTarget(refused, started, CrawlProbeVetoOn(law)) && law.WantedLinkBuilding == refused)
 				law.CrawlLinkNoAdvance(); // CRAWL-LINK-01 F1: with the veto the idle lane parks the exhausted target at the claim too (the same park and duration as at placement)
 
 			CrawlProbeObserved(refused, CrawlProbeCA.Settle(refused, started), started);

@@ -947,13 +947,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// <returns>Whether this measure was frontier progress (CRAWL-LINK-01 F2: the per-bot commitment ledger settles on it).</returns>
 			public bool NoteDistance(int distanceSq, CPos? aim, int maxNonprogress, bool resetPaidOnProgress = false, bool routeProgress = false)
 			{
-				if (distanceSq < 0 || Parked)
+				if (distanceSq < 0)
 					return false;
 
 				// CRAWL-LINK-01 F5 (row crawl_link_route_progress): the route's farthest attached path cell moved later on the same path. That is progress even when the new waypoint is farther away
-				// in a straight line (a detour); the moved aim is the new baseline.
+				// in a straight line (a detour); the moved aim is the new baseline. Real progress also lifts a stall park of this episode (Fable N2: a parked episode dropped it).
 				if (routeProgress)
 				{
+					Parked = false;
 					LastAim = aim;
 					BestDistanceSq = distanceSq;
 					claims.Clear();
@@ -966,6 +967,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 					return true;
 				}
+
+				if (Parked)
+					return false;
 
 				if (LastAim != aim)
 				{
@@ -1276,7 +1280,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// TF-1 (bounded optional supply): the episode ledger, the frontier anchor the queue searches around,
 		// and the last refusal reason — logged once per change, not per re-plan.
 		readonly CrawlLinkAllowance crawlAllowance = new();
-		readonly List<int> crawlLinkPaidThisPlan = new(); // CRAWL-LINK-01 F2: the TF-1 claims that became paid on this plan (reused, no per-plan allocation)
+		readonly List<int> crawlLinkPaidPending = new(); // CRAWL-LINK-01 F2: the TF-1 claims that became paid since the last measure (reused, no per-plan allocation)
 		CPos? crawlFrontierAnchor;
 		string lastCrawlRefusal;
 
@@ -5580,14 +5584,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				// TF-1: reconcile outstanding claims against the real queues every re-plan — a pending
 				// intent that entered production becomes paid; one that never arrived drops uncharged.
-				crawlLinkPaidThisPlan.Clear();
-				crawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans, crawlLinkPaidThisPlan);
+				// CRAWL-LINK-01 F2: the claims that become paid queue for the per-bot ledger, which takes them at the TF-1 measure below (a plan that ends at an earlier gate keeps them queued).
+				crawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans, crawlLinkPaidPending);
 			}
-
-			// CRAWL-LINK-01 F2 (row crawl_link_commitment): every re-plan, whatever gate ends it below: the outstanding links age (a write-off grows the streak) and the links that became paid on
-			// this plan join the per-bot ledger. Progress, when the TF-1 measure sees it further down, settles them.
-			CrawlLinkCommitmentReplan(crawlLinkPaidThisPlan);
-			crawlLinkPaidThisPlan.Clear();
 
 			// CRAWL-SAFETY: the front-defence claim frees the moment its item leaves the claimant's
 			// queue — it landed (cover decides next plan) or was cancelled (the want re-admits).
@@ -5748,7 +5747,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlAllowance.ForTarget(Target.Value.Center);
 			var distanceSq = crawlTargetEdge.HasValue && buildingTiles.Count > 0
 				? buildingTiles.Min(b => (b - crawlTargetEdge.Value).LengthSquared) : -1;
-			if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn, ConsumeCrawlRouteProgress()))
+			// CRAWL-LINK-01 F2 (row crawl_link_commitment; Fable N1): the ledger ages only at a plan that reaches this measure, as TF-1 counts its stall only here, so a link is never written off
+			// on plans that could not see its progress. The queued paid links join after the aging (a link is not aged on the plan it joins). Progress below settles them.
+			CrawlLinkCommitmentReplan(crawlLinkPaidPending);
+			crawlLinkPaidPending.Clear();
+
+			// F5 (Fable N2): the route progress is consumed only with a measured distance, so a measure that cannot count it keeps it for the next plan.
+			if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn, distanceSq >= 0 && ConsumeCrawlRouteProgress()))
 				CrawlLinkCommitmentProgress(); // CRAWL-LINK-01 F2: frontier progress settles the per-bot ledger, whatever field the links were paid for
 
 			// Mandatory power never consults the allowance: a real deficit admits the (power-first)
