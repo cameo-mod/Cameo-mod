@@ -72,6 +72,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(wiring, Does.Contain("prodCapShortSweep == prodCapLogged && prodCapRefusal == prodCapLoggedRefusal"), "C2: the log also writes on a refusal change");
 		}
 
+		// C5 (Sonnet on 07c951a3): capacity_short_since moves only when the short flag flips.
+		[Test]
+		public void CapacityShortSinceMovesOnlyOnAFlagFlip()
+		{
+			var wiring = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ProdCap01.cs");
+			Assert.That(wiring, Does.Contain("if (prodCapShortSweep != wasShort)"), "C5: the since-tick moves only on a short flip");
+		}
+
 		// C2 veto and unit-cap guard (DESIGN_05 section 2.2 and 2.4).
 		[Test]
 		public void IdleVetoIsAfterTwelveHundredTicksAndTheUnitCapGuardCountsNothing()

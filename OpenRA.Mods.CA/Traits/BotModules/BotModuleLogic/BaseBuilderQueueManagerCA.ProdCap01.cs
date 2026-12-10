@@ -186,9 +186,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (prodCapShortSweep == prodCapLogged && prodCapRefusal == prodCapLoggedRefusal)
 				return;
 
+			bool wasShort = prodCapLogged;
 			prodCapLogged = prodCapShortSweep;
 			prodCapLoggedRefusal = prodCapRefusal;
-			prodCapShortSince = prodCapShortSweep ? world.WorldTick : -1;
+			// C5: capacity_short_since moves only when the short flag flips, not on a refusal-only write.
+			if (prodCapShortSweep != wasShort)
+				prodCapShortSince = prodCapShortSweep ? world.WorldTick : -1;
 			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
 			if (sink == null || !sink.Enabled)
 				return;
