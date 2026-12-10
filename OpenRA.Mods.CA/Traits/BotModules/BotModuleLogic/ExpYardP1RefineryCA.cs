@@ -126,15 +126,15 @@ namespace OpenRA.Mods.CA.Traits
 		public static int Friendly(int ownInRange, int alliedInRange, int queuedDefencesFinishingFirst) =>
 			(int)Math.Min(int.MaxValue, (long)Math.Max(0, ownInRange) + Math.Max(0, alliedInRange) + Math.Max(0, queuedDefencesFinishingFirst));
 
+		/// <summary>The enemy's arrival used by A2 and (S19-R2) by the queued-defence timing: 0 when an enemy is already inside the radius, else the predicted ETA, -1 = none.</summary>
+		public static int EnemyEta(in Threat t) => t.VisibleInRadius ? 0 : t.PredictedEta >= 0 ? t.PredictedEta : -1;
+
 		/// <summary>
 		/// A2: hold only when all three hold, all on the ARRIVING strength (c3, review X2): (1) enemy = what is seen inside the site radius plus what is
 		/// predicted to arrive no later than the refinery completes, at least MinThreatValue; (2) enemy x 100 &gt; friendly x engage margin; (3) it arrives
 		/// no later than the refinery completes (seen in the radius = now; else the earliest prediction; neither = unknown = not proven). The remembered
 		/// region threat is carried in the verdict for the row only.
 		/// </summary>
-		/// <summary>The enemy's arrival used by A2 and (S19-R2) by the queued-defence timing: 0 when an enemy is already inside the radius, else the predicted ETA, -1 = none.</summary>
-		public static int EnemyEta(in Threat t) => t.VisibleInRadius ? 0 : t.PredictedEta >= 0 ? t.PredictedEta : -1;
-
 		public static Verdict TrulyUnsafe(in Threat t, int friendly, int engageMarginPct, int buildEta)
 		{
 			friendly = Math.Max(0, friendly);

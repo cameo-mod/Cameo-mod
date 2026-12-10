@@ -34,7 +34,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// S19-R2: a queued (committed) defence protects the site only if its predicted finish (the wait behind the items ahead of it in its queue plus its own
 		/// remaining build time) is before the enemy arrives. <paramref name="enemyEtaTicks"/> &lt; 0 = no enemy ETA is known: the item is then judged against
-		/// <paramref name="fallbackDeadlineTicks"/> (the refinery's completion, the pre-S19 rule). Exactly at the ETA is too late.
+		/// <paramref name="fallbackDeadlineTicks"/> (the refinery's completion). That is stricter than the pre-S19 rule, which counted an item whose own remaining
+		/// time was at most the deadline (&lt;=, no wait ahead); here the wait ahead is included and finishing exactly at the deadline is too late.
 		/// </summary>
 		public static Part QueuedPart(long predictedFinishTicks, int enemyEtaTicks, int fallbackDeadlineTicks)
 		{

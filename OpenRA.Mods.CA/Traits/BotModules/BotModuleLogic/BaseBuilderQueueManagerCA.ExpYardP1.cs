@@ -259,7 +259,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The site's queued defences: the planner's published front/expansion defence when its cell lies within the site radius (the P2 want), and armed
 		// buildings queued at the yard's own queues (the Multi queue type). S19-R2: predicted finish = the wait behind the items ahead of it in its queue plus its own
-		// remaining time (a parallel queue builds them side by side: own remaining time only). Paused or cash-starved progress is not modelled.
+		// remaining time (a parallel queue builds them side by side: own remaining time only). Not modelled: paused or cash-starved progress, and a finished
+		// building waiting for placement, which blocks a serial queue.
 		List<(long Finish, int Value)> ExpYardP1QueuedDefence(Actor yard, CPos site, long radiusSq, IBotExpansionTargetProvider law)
 		{
 			var siteDefence = law.FrontDefenceCell is CPos cell && (cell - site).LengthSquared <= radiusSq ? law.WantedFrontDefence : null;
@@ -272,7 +273,8 @@ namespace OpenRA.Mods.CA.Traits
 					if (siteDefence == null && !atYard)
 						continue;
 
-					var parallel = q is ParallelProductionQueue;
+					// Fable ef067251 N3: every parallel queue type (the engine's two and the slot queues such as the Zerg larva queue).
+					var parallel = q is ParallelProductionQueue || q is ClassicParallelProductionQueue || q is IHasParallelQueueSlots;
 					var ahead = 0L;
 					foreach (var item in q.AllQueued())
 					{
