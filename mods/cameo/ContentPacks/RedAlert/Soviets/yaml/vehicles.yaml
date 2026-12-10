@@ -1517,6 +1517,7 @@ ra1_soviets_mobileironcurtain:
 	Inherits: ^Vehicle
 	Inherits@Template: ^SupportVehicleTemplate
 	Inherits@selection: ^SelectableSupportUnit
+	Inherits@bot: ^BotAutoDeployOnAttack
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 191
@@ -1549,6 +1550,8 @@ ra1_soviets_mobileironcurtain:
 		CooldownTicks: 750
 		ShowSelectionBar: true
 		PauseOnCondition: disabled || blinded
+	IssueOrderToBot@AI:
+		OrderName: GrantTimedConditionOnDeploy
 	ProximityExternalCondition@MOBILEIRONCURTAIN:
 		RequiresCondition: mic-deployed
 		Condition: invulnerability
