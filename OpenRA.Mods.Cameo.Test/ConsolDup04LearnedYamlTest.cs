@@ -106,7 +106,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var load = Between(arsenal, "void IBotTick.BotTick(IBot bot)", "#if CAMEO_DEV_LOGGING");
 			Assert.That(load, Does.Contain("var priorsPath = LearnedYaml.ExistingPath(fs, Info.PriorsFile);\n\t\t\tif (priorsPath == null)"));
 			Assert.That(load, Does.Contain("LEARNED priors: no priors ({Info.PriorsFile} missing), everything neutral"));
-			Assert.That(load, Does.Contain("priors = ArsenalPriors.Parse(LearnedYaml.Parse(fs, priorsPath, Info.PriorsFile));"));
+			Assert.That(load, Does.Contain("ParsedByPath[priorsPath] = parsed = ArsenalPriors.Parse(LearnedYaml.Parse(fs, priorsPath, Info.PriorsFile));"), "PERF-AUDIT (d): parsed once per path, errors still propagate");
+			Assert.That(load, Does.Contain("priors = parsed;"));
 			Assert.That(load, Does.Not.Contain("try"));
 			Assert.That(load, Does.Not.Contain("catch"));
 			Assert.That(load, Does.Contain("if (loaded)\n\t\t\t\treturn;\n\n\t\t\tloaded = true;"), "the one-time guard is unchanged");
