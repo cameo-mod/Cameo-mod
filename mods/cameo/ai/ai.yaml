@@ -92,9 +92,6 @@
 	GrantConditionOnBotOwner@plugspawn:
 		Condition: plug_spawn
 		Bots: fransbot
-	GrantConditionOnBotOwner@cn4regionroles:
-		Condition: cn4_region_roles
-		Bots: fransbot
 	# GC-1 (AI_ARCHITECTURE §12.19): garrison contest + enemy-garrison clear raids for genericbot.
 	# The arm flips these to the genericbot tier list in the increment A/B; default fransbot-only - inert on master.
 	# CIVIL-GARRISON-01 (USER playtest 12-07, Orchestrator dispatch): ARMED for every genericbot tier + personality bot (the AB_garrison_contest list). With only cn2_garrison_defense armed
@@ -4441,13 +4438,6 @@ Player:
 		# skipped by the demand gate, so non-carrier entries are harmless. BridgeHutActorTypes unset:
 		# every hut counts.
 		RepairerActorTypes: e6, ra1_engineer, ra2_allies_engineer, ra2_soviets_engineer, yuri_engineer, asianalliance_engineer, latinsyndicate_engineer, steelconsortium_engineer, naxis_engineeringtruck, futuretech_engineer, futuretech_repairdroid, tsengineer, ts_nod_engineer, cabal_engineer, engineer, d2k_hijacker, d2k_mechanic, terran_scv, tkm_engineer, atreides_engineer, corrino_engineer, harkonnen_engineer, plymouth_spider
-	# CN4 (AI_MASTER_PLAN §3, crystallized-nexus CNRegionManagerBotModule port): classifies each held zone
-	# graph region as Core / Economy / Military / Outpost (resource+space+security scoring, exclusive
-	# Core/Military with hold-timer locks) and publishes IBotRegionRoles. Belief reads stay fog-honest
-	# (RegionOwner counts own + remembered buildings). First consumer: DefenseCoveragePlanner fronts.
-	RegionRolesBotModule:
-		RequiresCondition: genericbot && cn4_region_roles
-		ConstructionYardTypes: td_gdi_constructionyard, td_nod_constructionyard, ra1_allies_constructionyard, ra1_soviets_constructionyard, japan_japaneseconstructionyard, ra2_soviets_constructionyard, ra2_allies_constructionyard, yuri_constructionyard, ts_gdi_constructionyard, ts_nod_constructionyard, forgotten_constructionyard, cabal_constructionyard, terran_commandcenter, protoss_nexus, zerg_hatchery, zerg_lair, zerg_hive, ixian_constructionyard, ordos_constructionyard, wc2_humans_townhall, wc2_orcs_greathall, asianalliance_constructionyard, latinsyndicate_syndicateconstructionyard, steelconsortium_consortiumconstructionyard, naxis_constructionyard, schwarzermond_constructionyard, futuretech_constructionyard, tkm_constructionyard
 	# CN3 (crystallized-nexus stealth-squad port): publishes the DetectCloaked carriers this bot
 	# has seen (fog memory + the observed type's public ruleset range) as IBotStealthDoctrine;
 	# the squad manager's stealth drafting and the Stealth squad states route around that
