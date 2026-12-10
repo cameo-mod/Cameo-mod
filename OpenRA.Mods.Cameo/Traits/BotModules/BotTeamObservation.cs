@@ -45,6 +45,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly TeamVisibleSetCore<Actor> core = new();
 		readonly List<Actor> candidates = new();
 		int declinedTick = -1;
+#if CAMEO_DEV_LOGGING
+		int declinedPasses;
+		int lastDeclineLogTick = int.MinValue;
+#endif
 
 		/// <summary>The most visibility calls one pass may make (enemy-owned actors x living members). About 100-200 ns each, so a pass stays under 5 ms. More = the pass is declined for the tick.</summary>
 		public const int PassBudgetCalls = 24000;
@@ -120,6 +124,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				// Declined whole: the previous list is not shown and nothing partial is published.
 				declinedTick = tick;
+#if CAMEO_DEV_LOGGING
+				// S1 (Fable review of S23): a declined pass is a peak-load event, and every reader then runs its own scan. One line per 250 ticks, with the running count, so the playtest shows it.
+				declinedPasses++;
+				if (tick - lastDeclineLogTick >= 250)
+				{
+					lastDeclineLogTick = tick;
+					Log.Write("debug", $"TEAM-VISIBLE declined tick={tick} candidates={candidates.Count} living={living} budget={PassBudgetCalls} declined_total={declinedPasses}");
+				}
+#endif
 				candidates.Clear();
 				SimAgg.End(span, SimPass.BotModule, typeof(TeamVisibleBoard));
 				return;

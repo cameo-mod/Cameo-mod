@@ -346,6 +346,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(board, "SimAgg.End(span, SimPass.BotModule, typeof(TeamVisibleBoard));"), Is.EqualTo(2), "closed on the declined path and on the published path");
 			Assert.That(board, Does.Contain("if (core.Tick == tick || declinedTick == tick)"), "a declined tick is not retried by the next reader");
 			Assert.That(board, Does.Contain("public bool Armed => board != null && !IsTraitDisabled && board.Serves(world);"), "a declined pass leaves every reader on its own scan");
+			Assert.That(board, Does.Contain("TEAM-VISIBLE declined tick={tick} candidates={candidates.Count} living={living}"), "S1: a declined pass is logged in DEV");
+			Assert.That(board, Does.Contain("tick - lastDeclineLogTick >= 250"), "S1: the decline line is rate-limited");
 			Assert.That(board, Does.Contain("if (!WithinBudget(candidates.Count, living))"));
 			var refresh = board.Substring(board.IndexOf("public void Refresh(World world)", StringComparison.Ordinal));
 			Assert.That(refresh.IndexOf("core.Begin();", StringComparison.Ordinal), Is.GreaterThan(refresh.IndexOf("if (!WithinBudget(", StringComparison.Ordinal)), "nothing is written before the budget check, so no partial list exists");
