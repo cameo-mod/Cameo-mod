@@ -1721,7 +1721,6 @@ namespace OpenRA.Mods.CA.Traits
 		bool mcvNeeded;
 #if CAMEO_DEV_LOGGING
 		int nextMcvNoQueueLogTick;
-		int nextMcvDelayLogTick;
 #endif
 
 		void TryRebuildMcv(IBot bot)
@@ -1786,21 +1785,6 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					nextMcvNoQueueLogTick = now + 1500;
 					Log.Write("debug", $"AI ({player.ClientIndex}): no yard and no MCV, but {(capableButBusy ? "every queue that can build an MCV is busy" : "no queue can build an MCV")} at tick {now}");
-				}
-#endif
-				return;
-			}
-
-			// MCV-DELAY-01: the rebuild honours the same UnitDelays / BuildingDelays test as a paygo MCV. The other gates stay skipped (MCV-REBUILD-01).
-			// The MCV stays needed: the next visit tests the delay again.
-			if (UnitDelayRunning(bestItem.Name) || BuildingDelayRunning(bestItem.Name))
-			{
-#if CAMEO_DEV_LOGGING
-				// DEV: the rebuild waits on the MCV's delay; logged once per 1500 ticks.
-				if (now >= nextMcvDelayLogTick)
-				{
-					nextMcvDelayLogTick = now + 1500;
-					Log.Write("debug", $"AI ({player.ClientIndex}): no yard and no MCV, but {bestItem.Name} is still delayed at tick {now}");
 				}
 #endif
 				return;

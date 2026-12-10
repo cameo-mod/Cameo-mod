@@ -91,26 +91,25 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void RebuildMcvWaitsForItsDelayThenStarts()
+		public void NoYardRebuildStartsAtOnce()
 		{
-			// TryRebuildMcv starts an MCV only when the delay test is clear: with no yard, the 5000-tick delay runs until tick 5000.
-			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 0), Is.True, "no yard at tick 0: the MCV waits");
-			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 4999), Is.True, "one tick before the delay ends: still waits");
-			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 5000), Is.False, "on the end tick the rebuild may start");
-		}
-
-		[Test]
-		public void RebuildMcvReadsTheSameDelayTestsBeforeItsOrder()
-		{
+			// USER ruling: a yard-less bot rebuilds its MCV at once. TryRebuildMcv carries no delay test; it orders the MCV when the rebuild is needed.
 			var unitBuilder = ReadSource("OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
 			var start = unitBuilder.IndexOf("void TryRebuildMcv(IBot bot)", StringComparison.Ordinal);
 			var end = unitBuilder.IndexOf("// UQ-02 BuildLimit gap", start, StringComparison.Ordinal);
 			var rebuild = unitBuilder.Substring(start, end - start);
-			var veto = rebuild.IndexOf("if (UnitDelayRunning(bestItem.Name) || BuildingDelayRunning(bestItem.Name))", StringComparison.Ordinal);
-			var order = rebuild.IndexOf("bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));", StringComparison.Ordinal);
-			Assert.That(veto, Is.GreaterThan(0), "the rebuild checks the same delay tests as a paygo MCV");
-			Assert.That(order, Is.GreaterThan(veto), "and checks them before it orders the MCV");
-			Assert.That(rebuild.IndexOf("return;", veto, StringComparison.Ordinal), Is.GreaterThan(veto).And.LessThan(order), "a delayed rebuild is refused, not started");
+			Assert.That(rebuild, Does.Not.Contain("UnitDelayRunning"), "no unit delay on the yard-less rebuild");
+			Assert.That(rebuild, Does.Not.Contain("BuildingDelayRunning"), "no building delay on the yard-less rebuild");
+			Assert.That(rebuild, Does.Contain("bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));"), "the rebuild orders the MCV");
+		}
+
+		[Test]
+		public void ExpansionMcvWaitsForItsDelayWhileAYardExists()
+		{
+			// MCV-DELAY-01 covers expansion MCVs: while a yard exists, the 5000-tick delay holds the start until tick 5000.
+			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 0), Is.True, "tick 0 with a yard: an expansion MCV waits");
+			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 4999), Is.True, "one tick before the end: still waits");
+			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 5000), Is.False, "on the end tick it may start");
 		}
 
 		static string ReadSource(string relative)
