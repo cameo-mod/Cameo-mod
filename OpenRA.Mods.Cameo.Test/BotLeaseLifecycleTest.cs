@@ -454,8 +454,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var yaml = Source("packaging/ai.yaml");
 			Assert.That(yaml.Split("MigratedModules:").Length - 1, Is.EqualTo(1), "one list, in the generic registry block");
-			Assert.That(yaml, Does.Contain("		MigratedModules: HarvesterBotModuleCA
-"), "exactly the lanes that were proven strict (CONSOLIDATE-FINISH L1: the harvester lane)");
+			Assert.That(yaml, Does.Contain("\t\tMigratedModules: HarvesterBotModuleCA\n"), "exactly the lanes that were proven strict (CONSOLIDATE-FINISH L1: the harvester lane)");
 		}
 
 		[Test]
