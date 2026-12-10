@@ -5033,6 +5033,7 @@ Player:
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
 		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 10
 		UseProtectionRequests: true
@@ -5302,6 +5303,7 @@ Player:
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
 		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 40
 		# Turtle must still win: a max-strength push (no reserve) at this own combat value or from this tick on.
@@ -5568,6 +5570,7 @@ Player:
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
 		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 25
 		UseProtectionRequests: true
@@ -5833,6 +5836,7 @@ Player:
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
 		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 25
 		UseProtectionRequests: true
@@ -6097,6 +6101,7 @@ Player:
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
 		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 15
 		StalemateSteamrollerProfile: true
@@ -6360,6 +6365,7 @@ Player:
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
 		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 10
 		UseProtectionRequests: true
