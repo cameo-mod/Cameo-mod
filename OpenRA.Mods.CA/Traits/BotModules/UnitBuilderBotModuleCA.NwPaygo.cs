@@ -171,14 +171,6 @@ namespace OpenRA.Mods.CA.Traits
 			return types != null && types.Contains(name);
 		}
 
-		/// <summary>MCV-DELAY-01: the one yard test. True when no construction yard type is configured, or when a live one of the player's exists. Admission and the paygo MCV delay both read it.</summary>
-		bool HasConstructionYard()
-		{
-			var info = mcvManager.Info;
-			return info.ConstructionYardTypes.Count == 0
-				|| world.ActorsHavingTrait<Building>().Any(a => a.Owner == player && !a.IsDead && info.ConstructionYardTypes.Contains(a.Info.Name));
-		}
-
 		/// <summary>mcv_paygo ADMISSION: this construction-MCV request may start now (see McvPaygoCA.McvAdmits). False for any other name or with the row off; the yard and queue scans run only for an MCV name.</summary>
 		bool McvPaygoAdmitsNow(string name)
 		{
@@ -200,6 +192,14 @@ namespace OpenRA.Mods.CA.Traits
 			var hasLongMcvOpportunity = !hasYard
 				|| player.PlayerActor.TraitsImplementing<IBotMcvExpansionOpportunityProvider>().Any(p => p.HasLongMcvOpportunity());
 			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow(), hasLongMcvOpportunity);
+		}
+
+		/// <summary>MCV-DELAY-01: the one yard test. True when no construction yard type is configured, or when a live one of the player's exists. Admission and the paygo MCV delay both read it.</summary>
+		bool HasConstructionYard()
+		{
+			var info = mcvManager.Info;
+			return info.ConstructionYardTypes.Count == 0
+				|| world.ActorsHavingTrait<Building>().Any(a => a.Owner == player && !a.IsDead && info.ConstructionYardTypes.Contains(a.Info.Name));
 		}
 
 		/// <summary>
