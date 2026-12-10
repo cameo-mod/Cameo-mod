@@ -4983,6 +4983,7 @@ Player:
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -5245,6 +5246,7 @@ Player:
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -5504,6 +5506,7 @@ Player:
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -5762,6 +5765,7 @@ Player:
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -6019,6 +6023,7 @@ Player:
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -6275,6 +6280,7 @@ Player:
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true

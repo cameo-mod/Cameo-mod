@@ -30,6 +30,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_m13_scan): the M13 assault candidate target (the nearest viewed legal enemy a roster unit can hit) is picked from the team's one scan narrowed by this bot's own overlay instead of a walk of every actor; the same actor wins (nearest, then actor id). Off or no armed observation = the old walk.")]
 		public readonly bool UseTeamVisibleM13Scan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_stalemate_scan): the stalemate breaker's per-visit observation (StalemateObserve: seat-legal sightings, observed construction yard and production sightings) reads the team's one scan narrowed by this bot's own overlay instead of a walk of every actor; same sightings, same order. Off or no armed observation = the old walk.")]
+		public readonly bool UseTeamVisibleStalemateScan = false;
 	}
 
 	public partial class SquadManagerBotModuleCA

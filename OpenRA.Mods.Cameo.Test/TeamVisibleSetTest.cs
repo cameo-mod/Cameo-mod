@@ -284,6 +284,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheStalemateObservationReadsTheTeamSetWhenArmed()
+		{
+			var st = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.Stalemate.cs");
+			Assert.That(Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs"), Does.Contain("public readonly bool UseTeamVisibleStalemateScan = false;"));
+			Assert.That(st, Does.Contain("ArmedTeamObservation(Info.UseTeamVisibleStalemateScan, false)"), "the old test was unconditional visibility");
+			Assert.That(st, Does.Contain("IEnumerable<Actor> observedSource = obs != null ? obs.VisibleEnemies : World.Actors;"));
+			Assert.That(st, Does.Contain("|| !(obs != null ? obs.IsVisibleTo(a, Player) : a.CanBeViewedByPlayer(Player)))"), "the overlay replaces the live test only for the team list");
+			Assert.That(st, Does.Contain("if (a.IsDead || !a.IsInWorld || a.OccupiesSpace == null"), "dead and out-of-world entries are skipped as before");
+		}
+
+		[Test]
 		public void TheRegistryHasBothRowsAndTheReaderNeedsTheWriter()
 		{
 			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
