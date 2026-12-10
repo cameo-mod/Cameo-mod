@@ -67,6 +67,13 @@ namespace OpenRA.Mods.CA.Traits
 		// get another attempt instead of being blacklisted until it dies.
 		readonly Dictionary<Actor, int> stuckGarrisoner = new();
 		const int StuckExpiryTicks = 9144;
+
+		// PERF-AUDIT (a): PathExist is a real path search. At most MaxPathChecksPerScan real calls per scan; a failed garrisoner
+		// is skipped until PathRetryTicks later and does not spend the budget (same shape as LoadCargoBotModuleAS).
+		const int MaxPathChecksPerScan = 6;
+		const int PathRetryTicks = 150;
+		readonly Dictionary<Actor, int> unreachableUntil = new();
+		readonly List<Actor> expiredUnreachable = [];
 		BotPeriod minAssignRoleDelayTicks; // STAGGER-06 F1
 
 		public LoadGarrisonerBotModuleCA(Actor self, LoadGarrisonerBotModuleCAInfo info)
@@ -163,10 +170,33 @@ namespace OpenRA.Mods.CA.Traits
 				var orderedActors = new List<Actor>();
 
 				var passengerCount = 0;
+
+				// PERF-AUDIT (a): forget expired PathExist failures, so the map holds only live ones.
+				if (unreachableUntil.Count > 0)
+				{
+					expiredUnreachable.Clear();
+					foreach (var entry in unreachableUntil)
+						if (world.WorldTick >= entry.Value)
+							expiredUnreachable.Add(entry.Key);
+
+					foreach (var expired in expiredUnreachable)
+						unreachableUntil.Remove(expired);
+				}
+
+				var pathChecks = 0;
 				foreach (var g in garrisoner)
 				{
-					if (!AIUtils.PathExist(g.Actor, transport.Location, transport))
+					if (unreachableUntil.TryGetValue(g.Actor, out var retryTick) && world.WorldTick < retryTick)
 						continue;
+
+					if (pathChecks++ >= MaxPathChecksPerScan)
+						break;
+
+					if (!AIUtils.PathExist(g.Actor, transport.Location, transport))
+					{
+						unreachableUntil[g.Actor] = world.WorldTick + PathRetryTicks;
+						continue;
+					}
 
 					if (garrisonable.HasSpace(spaceTaken + g.Trait.Info.Weight))
 					{

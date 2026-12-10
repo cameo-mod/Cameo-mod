@@ -609,7 +609,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"release path); it does not depend on LeaseGenerationTokens (the token passed is always the stored one, so the purpose check holds with that row off too).")]
 		public readonly bool ExactReleases = false;
 
-		[Desc("UBA-CORE-02 (row lease_lifecycle): the lease lifecycle. On: a dead or captured unit's lease is hidden at once and dropped on the next visit, a unit that changed owner (even if it came back) never",
+		[Desc("UBA-CORE-02 (row lease_lifecycle): the lease lifecycle. On: a dead or captured unit's lease is hidden at once and dropped within LeaseSweepIntervalTicks (5) ticks, a unit that changed owner (even if it came back) never",
 			"gets its old lease or token back (Actor.Generation stamp), a unit inside a transport or garrison keeps its lease, and the registry saves its token counter and leases (restored: RestoredPurposes only).",
 			"Off = identical to before: no liveness hook, no per-visit sweep, no save data.")]
 		public readonly bool LeaseLifecycle = false;
@@ -1123,7 +1123,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				prune = BotPeriod.F1(pruneClock.VisitTick - 1, BotSlotPhases.Resolve(bot, Info.PruneIntervalTicks, 0) + 1, Info.PruneIntervalTicks);
 			}
 
-			// UA-12 (row lease_lifecycle): a captured or dead unit loses its lease on the next visit, not only at the prune.
+			// UA-12 (row lease_lifecycle): a captured or dead unit loses its lease within LeaseSweepIntervalTicks ticks, not only at the prune.
 			// PERF-AUDIT (b): the gone sweep walks every lease, so it runs every LeaseSweepIntervalTicks, not every tick.
 			// A captured or dead unit now loses its lease within that many ticks (was: the next visit).
 			if (LifecycleOn && world.WorldTick >= nextGoneSweepTick)

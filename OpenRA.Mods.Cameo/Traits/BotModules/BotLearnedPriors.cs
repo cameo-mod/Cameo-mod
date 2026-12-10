@@ -105,6 +105,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly OpenRA.Player player;
 		ArsenalPriors priors = new();
 		// Parsed once per priors file path and shared by every bot in the process (read-only after Parse).
+		// Not thread-safe (bot ticks run on the main thread). Outlives a game: a DEV re-fit of the file needs a process restart to take effect.
 		static readonly Dictionary<string, ArsenalPriors> ParsedByPath = new();
 		bool loaded;
 

@@ -471,14 +471,16 @@ namespace OpenRA.Mods.Cameo.Test
 		// ---- UA-14 on the lost-notice path and the registry sweep
 
 		[Test]
-		public void UA14_AnUnheardLeaseLostNoticeIsCountedAndTheRegistrySweepsEveryVisit()
+		public void UA14_AnUnheardLeaseLostNoticeIsCountedAndTheRegistrySweepsOnItsInterval()
 		{
 			var registry = Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
 			Assert.That(registry, Does.Contain("if (!HolderListens(previous))\n\t\t\t\tLeaseLostUnheard++;"));
 			var tick = registry[registry.IndexOf("void IBotTick.BotTick(IBot bot)", StringComparison.Ordinal)..];
 			Assert.That(tick.IndexOf("table.SweepGone(", StringComparison.Ordinal), Is.GreaterThan(0));
-			Assert.That(tick.IndexOf("table.SweepGone(", StringComparison.Ordinal), Is.LessThan(tick.IndexOf("prune.TryFire(", StringComparison.Ordinal)), "the sweep runs on every visit, before the prune period gate");
+			Assert.That(tick.IndexOf("table.SweepGone(", StringComparison.Ordinal), Is.LessThan(tick.IndexOf("prune.TryFire(", StringComparison.Ordinal)), "the sweep runs on its interval, before the prune period gate");
 			Assert.That(registry, Does.Contain("table.IsGone = LifecycleGone;"));
+			Assert.That(registry, Does.Contain("int nextGoneSweepTick;"));
+			Assert.That(registry, Does.Contain("if (LifecycleOn && world.WorldTick >= nextGoneSweepTick)"), "the sweep is gated by its interval");
 		}
 
 		// ---- fix round 1 (Fable HOLD 4223c643): B2 owner-change stamp, F2 restorable purposes, F3 untrusted counter, F4 save codec, row OFF arm
@@ -695,7 +697,8 @@ namespace OpenRA.Mods.Cameo.Test
 			// off: no save data, no restore, no per-visit sweep; the prune keeps the legacy meaning (dead, out of world, not ours)
 			Assert.That(registry, Does.Contain("if (IsTraitDisabled || !LifecycleOn)\n\t\t\t\treturn null;"));
 			Assert.That(registry, Does.Contain("if (self.World.IsReplay || !LifecycleOn)\n\t\t\t\treturn;"));
-			Assert.That(registry, Does.Contain("if (LifecycleOn)\n\t\t\t\tGone += table.SweepGone(world.WorldTick);"));
+			Assert.That(registry, Does.Contain("if (LifecycleOn && world.WorldTick >= nextGoneSweepTick)\n\t\t\t{\n\t\t\t\tGone += table.SweepGone(world.WorldTick);\n\t\t\t\tnextGoneSweepTick = world.WorldTick + LeaseSweepIntervalTicks;\n\t\t\t}"));
+			Assert.That(registry, Does.Contain("const int LeaseSweepIntervalTicks = 5;"));
 			Assert.That(registry, Does.Contain("table.Prune(world.WorldTick, LifecycleOn ? LifecycleGone : IsGone)"));
 			Assert.That(registry, Does.Contain("bool IsGone(Actor a) => IsGoneFor(LifecycleOn, a.IsDead, a.IsInWorld, a.Owner != player);"));
 			Assert.That(registry, Does.Contain("bool LifecycleGone(Actor a) => a.IsDead || a.Owner != player;"), "UA-11: a unit in a transport or garrison is not gone");

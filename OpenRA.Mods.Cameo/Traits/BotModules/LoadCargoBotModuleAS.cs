@@ -86,6 +86,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// PERF-AUDIT (a): cap on PathExist calls per scan (nearest passengers first).
 		const int MaxPathChecksPerScan = 6;
 
+		// PERF-AUDIT (a): a passenger that failed PathExist is skipped until this many ticks later. The skip costs no budget.
+		const int PathRetryTicks = 150;
+		readonly Dictionary<Actor, int> unreachableUntil = new();
+		readonly List<Actor> expiredUnreachable = [];
+
 		// WIRE-FIX-01 A5: every loader instance on this player claims under ONE owner name, so the lease table cannot tell them apart.
 		// Resolved at first use, not in the constructor (the sibling traits do not exist yet there) and then kept for the match: a player actor's trait list does not change, and a disabled sibling is skipped at each read.
 		LoadCargoBotModuleAS[] loaders;
@@ -242,15 +247,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var orderedActors = new List<Actor>();
 
-			// PERF-AUDIT (a): PathExist is a real path search. Only the nearest MaxPathChecksPerScan passengers (the list is ordered by distance) are checked per scan.
+			// PERF-AUDIT (a): forget expired PathExist failures, so the map holds only live ones (dead actors do not stay referenced).
+			if (unreachableUntil.Count > 0)
+			{
+				expiredUnreachable.Clear();
+				foreach (var entry in unreachableUntil)
+					if (world.WorldTick >= entry.Value)
+						expiredUnreachable.Add(entry.Key);
+
+				foreach (var expired in expiredUnreachable)
+					unreachableUntil.Remove(expired);
+			}
+
+			// PERF-AUDIT (a): PathExist is a real path search. At most MaxPathChecksPerScan real calls per scan, nearest first.
+			// A failed passenger is skipped until its retry tick and does not spend the budget, so the next passengers still get checked.
 			var pathChecks = 0;
 			foreach (var p in passengers)
 			{
+				if (unreachableUntil.TryGetValue(p.Actor, out var retryTick) && world.WorldTick < retryTick)
+					continue;
+
 				if (pathChecks++ >= MaxPathChecksPerScan)
 					break;
 
 				if (!AIUtils.PathExist(p.Actor, transport.Location, transport))
+				{
+					unreachableUntil[p.Actor] = world.WorldTick + PathRetryTicks;
 					continue;
+				}
 
 				if (cargo.HasSpace(spaceTaken + p.Trait.Info.Weight))
 				{
