@@ -48,8 +48,9 @@ namespace OpenRA.Mods.Cameo.Test
 		static HashSet<string> ConditionsOf(string bot) =>
 			Grants().Where(g => g.Bots.Contains(bot)).Select(g => g.Condition).ToHashSet();
 
-		// The 17 bot types the INC-3 grant lists: the 11 tiers and the six exploit personalities.
-		static string[] IncThreeTypes() => Grants().Single(g => g.Condition == "inc3_frans_services").Bots;
+		// The 17 tier and personality bot types: the 11 tiers and the six exploit personalities. Read from the engt-transport grant, which lists every genericbot holder
+		// (FRANS-GRANT-RM-01: the INC-3 grant that used to be read here is back to `fransbot` only).
+		static string[] IncThreeTypes() => Grants().Single(g => g.Condition == "engt-transport").Bots;
 
 		static MiniYamlNode ArmyFirstModule() =>
 			TopLevel().Single(n => n.Key == "Player").Value.Nodes.Single(n => n.Key == "ArmyFirstBotModule");

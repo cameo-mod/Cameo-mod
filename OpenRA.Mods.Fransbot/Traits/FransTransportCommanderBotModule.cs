@@ -606,12 +606,36 @@ namespace OpenRA.Mods.Common.Traits
 		IBot orderBot;
 		IBotRequestUnitProduction[] requestUnitProduction;
 		PlayerResources playerResources;
-		IFransRiskModelService riskModelService;
+		// FRANS-GRANT-RM-01 (Orchestrator ruling c, 12-10): a Frans service counts only while it is ENABLED. The services are mounted on every player actor, so a plain lookup
+		// returns a disabled module (never null) on a bot that has only engt-transport; its answers are empty and its on-demand refresh still scans the world. Each field below
+		// is set again by RefreshLiveServices (bot enable and every bot tick): a disabled or missing service is null and the null fallbacks of this module run (no risk
+		// model = neutral costs, no strategic map = air transports only, no loss memory = corridors allowed, no combat intel = the plain own-actor list). Before the first
+		// refresh every service is null (the safe side). On fransbot every service is enabled, so from its first bot tick on it reads the same services as before.
+		IFransRiskModelService mountedRiskModelService;
+		IFransCombatIntelService mountedCombatIntelService;
+		IFransStrategicMapService mountedStrategicMapService;
+		IFransGeneralService mountedGeneralService;
+		IFransCommandBidService mountedCommandBidService;
+		IFransAmphibiousExpansionService mountedAmphibiousExpansionService;
+
+		IFransRiskModelService riskModelService = NullFransRiskModelService.Instance;
 		IFransCombatIntelService combatIntelService;
 		IFransStrategicMapService strategicMapService;
 		IFransGeneralService generalService;
 		IFransCommandBidService commandBidService;
 		IFransAmphibiousExpansionService amphibiousExpansionService;
+
+		static T Live<T>(T service) where T : class => service != null && service.IsTraitEnabled() ? service : null;
+
+		void RefreshLiveServices()
+		{
+			riskModelService = Live(mountedRiskModelService) ?? NullFransRiskModelService.Instance;
+			combatIntelService = Live(mountedCombatIntelService);
+			strategicMapService = Live(mountedStrategicMapService);
+			generalService = Live(mountedGeneralService);
+			commandBidService = Live(mountedCommandBidService);
+			amphibiousExpansionService = Live(mountedAmphibiousExpansionService);
+		}
 		int missionTicks;
 
 		public FransTransportCommanderBotModule(Actor self, FransTransportCommanderBotModuleInfo info)
@@ -634,18 +658,19 @@ namespace OpenRA.Mods.Common.Traits
 			// instead of requiring the stack: no risk model = neutral corridor costs (the fog-visible
 			// route checks in the planners still apply), no strategic map = air transports only
 			// (ground/LST proofs need landmass/region topology), no loss memory = corridors allowed.
-			riskModelService = self.TraitsImplementing<IFransRiskModelService>().FirstOrDefault()
-				?? NullFransRiskModelService.Instance;
-			combatIntelService = self.TraitsImplementing<IFransCombatIntelService>().FirstOrDefault();
-			strategicMapService = self.TraitsImplementing<IFransStrategicMapService>().FirstOrDefault();
-			generalService = self.TraitsImplementing<IFransGeneralService>().FirstOrDefault();
-			commandBidService = self.TraitsImplementing<IFransCommandBidService>().FirstOrDefault();
-			amphibiousExpansionService = self.TraitsImplementing<IFransAmphibiousExpansionService>().FirstOrDefault();
+			// The mounted modules are kept; whether each one counts is decided at every read (Live), because the conditions that enable them are granted after Created.
+			mountedRiskModelService = self.TraitsImplementing<IFransRiskModelService>().FirstOrDefault();
+			mountedCombatIntelService = self.TraitsImplementing<IFransCombatIntelService>().FirstOrDefault();
+			mountedStrategicMapService = self.TraitsImplementing<IFransStrategicMapService>().FirstOrDefault();
+			mountedGeneralService = self.TraitsImplementing<IFransGeneralService>().FirstOrDefault();
+			mountedCommandBidService = self.TraitsImplementing<IFransCommandBidService>().FirstOrDefault();
+			mountedAmphibiousExpansionService = self.TraitsImplementing<IFransAmphibiousExpansionService>().FirstOrDefault();
 		}
 
 		void IBotEnabled.BotEnabled(IBot bot)
 		{
 			orderBot = bot;
+			RefreshLiveServices();
 		}
 
 		// AR-8 / §19.6: the capture-transport service runs inside the CALLER's tick (SpecOps, the
@@ -788,6 +813,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (world.Type == WorldType.Editor || player.WinState != WinState.Undefined)
 				return;
 
+			RefreshLiveServices(); // FRANS-GRANT-RM-01: only enabled services count
 			FlushPendingSynchronizedActions(bot);
 
 			if (--missionTicks > 0)
@@ -2800,7 +2826,7 @@ namespace OpenRA.Mods.Common.Traits
 					continue;
 
 				foreach (var adjacent in AdjacentCells(cell).Where(c => world.Map.Contains(c) &&
-					(!landingCraft || strategicMapService.IsAmphibiousHandoff(c, cell)) &&
+					(!landingCraft || strategicMapService?.IsAmphibiousHandoff(c, cell) == true) &&
 					passengerMobile.CanEnterCell(c, check: BlockedByActor.Immovable) && passengerMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(passenger, c, FransRiskRole.Capturer, FransRiskTolerance.Cautious).IsCritical &&
 					(!landingCraft || HasPassengerPath(passenger, passengerMobile, passengerMobile.ToCell, c))))
@@ -4062,7 +4088,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (targetLandmassId.HasValue)
 				foreach (var exit in exits)
-					if (strategicMapService.TryGetGroundLandmassId(exit, out var id) && id == targetLandmassId.Value)
+					if (strategicMapService != null && strategicMapService.TryGetGroundLandmassId(exit, out var id) && id == targetLandmassId.Value)
 						return exit;
 
 			// Partial terrain-knowledge fallback: at most two target proofs per bounded drop,
@@ -4139,7 +4165,7 @@ namespace OpenRA.Mods.Common.Traits
 			PassengerTargetProofPlanningPass planningPass, bool requireAmphibiousHandoff = false)
 		{
 			foreach (var exit in AdjacentCells(transportCell)
-				.Where(c => (!requireAmphibiousHandoff || strategicMapService.IsAmphibiousHandoff(c, transportCell)) &&
+				.Where(c => (!requireAmphibiousHandoff || strategicMapService?.IsAmphibiousHandoff(c, transportCell) == true) &&
 					passengerMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 					passengerMobile.CanStayInCell(c))
 				.OrderBy(c => (c - target.Location).LengthSquared))
@@ -4277,11 +4303,13 @@ namespace OpenRA.Mods.Common.Traits
 
 		IEnumerable<CPos> AmphibiousHandoffCellsNear(CPos cell, int radius)
 		{
-			if (radius <= 0)
+			// FRANS-GRANT-RM-01: no strategic map = no known handoff, so no landing-craft request and no landing-craft pickup.
+			var strategicMap = strategicMapService;
+			if (radius <= 0 || strategicMap == null)
 				return Enumerable.Empty<CPos>();
 
 			var nearby = world.Map.FindTilesInAnnulus(cell, 1, radius).ToHashSet();
-			return strategicMapService.AmphibiousHandoffs
+			return strategicMap.AmphibiousHandoffs
 				.Select(handoff => handoff.NavalCell)
 				.Distinct()
 				.Where(nearby.Contains);

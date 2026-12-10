@@ -50,7 +50,7 @@
 	# ENG-T (#694, DESIGN §22): arms Fransbot's capture-transport service as the genericbot IBotCaptureTransportProvider, so the engineer drop
 	# scheduler (EngineerBotModule UseDropScheduler) has a provider. Classic is excluded: it has no genericbot, no scheduler and no lease registry.
 	# ARMED (WIRE-FIX-01 A7, audit 4b7e17bf; design 9d731395, Sonnet 444be2aa; USER 12-08: arm reviewed built-but-off features, one commit each):
-	# the list is the inc3_frans_services list below (every genericbot holder), pinned equal in EngtOrdersTest. Until then the scheduler was armed
+	# the list is every genericbot holder (pinned in EngtOrdersTest; since FRANS-GRANT-RM-01 no longer the inc3_frans_services list). Until then the scheduler was armed
 	# with no provider, so no drop could run. Why it is safe now: the module has no direct activity call left and every one of its 18 actor commands
 	# is a bot.QueueOrder inside BotIssuer.IssueAs (ENGT-ORDERS, pinned in EngtOrdersTest), and it takes a passenger only when the unit is free or
 	# held for a capture job (R6, BotMissionLease.TakeFromCapture). The fransbot type is not listed: it has the module through enable-fransbot.
@@ -63,9 +63,15 @@
 	# Default grants to `fransbot` only, where the flag is already implied — inert on master.
 	# PUSH-2 (LADDER-FIX F3, Orchestrator ruling 2026-11-21): the grant lists all 11 tier bots, noob included, so
 	# no tier is left out of the ladder; the only tier exception is Noob's missing insurance (a value, not a grant).
+	# FRANS-GRANT-RM-01 (Orchestrator ruling c, 12-10; PERF_AUDIT_ALL_MODULES_01 f11ffbf8): the grant is back to `fransbot` only. No tier or personality bot runs the
+	# eight Frans services any more: they doubled our own modules (fog memory, tactical map, situation) with a world scan every 25 ticks per bot and a whole-map walk
+	# every 125/500 ticks, and no CA or Cameo module read them. The one Frans module a tier bot still runs is FransTransportCommanderBotModule (engt-transport above),
+	# which now counts only ENABLED services, so it runs on its null fallbacks. KNOWN GAP: without the strategic map there is no landing-craft (amphibious) engineer
+	# capture; air and ground drops stay. The transport port of BOT-WORLD-MODEL-01 restores it on our own world model and then deletes the Frans module.
+	# Pinned in EngtOrdersTest (TierBotsRunNoFransServiceModuleAndTheTransportProviderIsTheOnlyFransModule).
 	GrantConditionOnBotOwner@inc3f1:
 		Condition: inc3_frans_services
-		Bots: noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+		Bots: fransbot
 	# CN-ARM-01 (Opus 11-24): cn2_unit_repair and cn2_garrison_defense are armed for every genericbot tier + personality bot (not classic). cn3_bridge_repair stays fransbot-only until bridges are properly repairable (USER 11-24).
 	# CN2 unit-repair manager + garrison defence: the arm flips these to the genericbot tier list in the
 	# increment A/B (tools/ai/increment_switches.yaml); armed for every genericbot tier by CN-ARM-01 (cn2_unit_repair, cn2_garrison_defense).

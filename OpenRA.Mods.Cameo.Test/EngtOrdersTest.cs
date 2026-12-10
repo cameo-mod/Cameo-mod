@@ -84,6 +84,51 @@ namespace OpenRA.Mods.Cameo.Test
 			return end.Success ? rest[..(end.Index + 2)] : rest;
 		}
 
+		// FRANS-GRANT-RM-01 (Orchestrator ruling c, 12-10): no tier or personality bot runs a Frans SERVICE module; the transport provider is the one listed exception
+		// and it counts only enabled services. A Frans module runs on a tier bot when its gate is missing or names a condition some non-fransbot bot type is granted.
+		[Test]
+		public void TierBotsRunNoFransServiceModuleAndTheTransportProviderIsTheOnlyFransModule()
+		{
+			var ai = Source("packaging/ai.yaml");
+			Assert.That(BotsOf(ai, "inc3f1"), Is.EqualTo(new[] { "fransbot" }), "the Frans services grant names fransbot only");
+
+			var tierConditions = Regex.Matches(ai, "\tGrantConditionOnBotOwner@[A-Za-z0-9_]+:\n\t\tCondition: (?<condition>[^\n]+)\n\t\tBots: (?<bots>[^\n]+)\n")
+				.Where(m => m.Groups["bots"].Value.Split(',').Select(b => b.Trim()).Any(b => b != "fransbot"))
+				.Select(m => m.Groups["condition"].Value.Trim())
+				.ToHashSet();
+			Assert.That(tierConditions, Does.Contain("genericbot"));
+			Assert.That(tierConditions, Does.Contain("engt-transport"));
+			Assert.That(tierConditions, Does.Not.Contain("inc3_frans_services"));
+			Assert.That(tierConditions, Does.Not.Contain("enable-fransbot"));
+
+			var frans = Source("packaging/fransbot.yaml");
+			var modules = Regex.Matches(frans, "(?<=\n)\t(?<name>Frans[A-Za-z0-9]+(?:@[A-Za-z0-9_]+)?):\n(?<body>(?:\t\t[^\n]*\n)*)");
+			Assert.That(modules.Count, Is.GreaterThanOrEqualTo(20), "the Frans module blocks were not found");
+			var onTierBots = modules
+				.Where(module =>
+				{
+					var gate = Regex.Match(module.Groups["body"].Value, "\t\tRequiresCondition: (?<gate>[^\n]+)\n");
+					if (!gate.Success)
+						return true;
+
+					Assert.That(gate.Groups["gate"].Value, Does.Not.Match("[!&]"), module.Groups["name"].Value + ": this check reads only plain `a || b` gates");
+					return Regex.Matches(gate.Groups["gate"].Value, "[A-Za-z_][A-Za-z0-9_-]*").Any(name => tierConditions.Contains(name.Value));
+				})
+				.Select(module => module.Groups["name"].Value)
+				.ToArray();
+			Assert.That(onTierBots, Is.EqualTo(new[] { "FransTransportCommanderBotModule" }), "the one Frans module a tier bot runs");
+
+			var code = Frans();
+			Assert.That(code, Does.Contain("static T Live<T>(T service) where T : class => service != null && service.IsTraitEnabled() ? service : null;"));
+			Assert.That(code, Does.Contain("strategicMapService = Live(mountedStrategicMapService);"));
+			Assert.That(code, Does.Contain("combatIntelService = Live(mountedCombatIntelService);"));
+			Assert.That(code, Does.Contain("riskModelService = Live(mountedRiskModelService) ?? NullFransRiskModelService.Instance;"));
+			Assert.That(Regex.Matches(code, "RefreshLiveServices\\(\\);").Count, Is.EqualTo(2), "at bot enable and at the top of every bot tick");
+			Assert.That(Regex.Matches(code, "= self\\.TraitsImplementing<IFrans(RiskModel|CombatIntel|StrategicMap|General|CommandBid|AmphibiousExpansion)Service>\\(\\)\\.FirstOrDefault\\(\\);").Count, Is.EqualTo(6),
+				"the six lookups keep the mounted module; none is read without Live");
+			Assert.That(Regex.Matches(code, "\\b(riskModel|combatIntel|strategicMap|general|commandBid|amphibiousExpansion)Service = self\\.").Count, Is.EqualTo(0), "no live field is set from a plain lookup");
+		}
+
 		[Test]
 		public void TheTierGrantIsArmedAndTheStaleDirectSitesClaimIsGone()
 		{
@@ -99,7 +144,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var ai = Source("packaging/ai.yaml");
 			var armed = BotsOf(ai, "engttransport");
-			Assert.That(armed, Is.EqualTo(BotsOf(ai, "inc3f1")), "the provider and the Frans services it needs are armed for the same bots");
+			Assert.That(armed, Is.EqualTo(ArmedBots.Split(',').Select(b => b.Trim()).ToArray()), "the 11 tiers and the six personalities");
 
 			var generic = Regex.Matches(ai, "\tGrantConditionOnBotOwner@[A-Za-z0-9]+:\n\t\tCondition: genericbot\n\t\tBots: (?<bots>[^\n]+)\n")
 				.SelectMany(m => m.Groups["bots"].Value.Split(',').Select(b => b.Trim())).Distinct().ToList();
