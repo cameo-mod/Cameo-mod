@@ -321,6 +321,19 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheObservedMinelayerPicksFromTheTeamSetWhenArmed()
+		{
+			var ml = Source("mods/Cameo/Traits/BotModules/ObservedMinelayerBotModule.cs");
+			Assert.That(ml, Does.Contain("public readonly bool UseTeamVisibleMinelayerScan = false;"));
+			Assert.That(ml, Does.Contain("foreach (var a in ObservedScanActors())"), "the pick walks the candidates through the one helper");
+			Assert.That(ml, Does.Contain("if (Info.UseTeamVisibleMinelayerScan)"));
+			Assert.That(ml, Does.Contain("TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && obs.IsVisibleTo(a, player)"));
+			Assert.That(ml, Does.Contain("return world.Actors;"), "the off path is the old walk");
+			Assert.That(ml, Does.Contain("if (actor == null || !actor.CanBeViewedByPlayer(player))"), "the predicate keeps its visibility test");
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("UseTeamVisibleMinelayerScan: true"));
+		}
+
+		[Test]
 		public void TheRegistryHasBothRowsAndTheReaderNeedsTheWriter()
 		{
 			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("

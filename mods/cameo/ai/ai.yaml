@@ -6664,6 +6664,8 @@ Player:
 		MinelayerSingleOwner: true
 		RequiresCondition: genericbot
 		FogMinelayer: true
+		# BOT-WORLD-MODEL-01 step 4 (row team_visible_minelayer_scan): the observed-cell pick reads the team's one visible-enemy scan; genericbot only.
+		UseTeamVisibleMinelayerScan: true
 		MinelayingActorTypes: ra1_allies_minelayer
 		IgnoredEnemyTargetTypes: Structure, Defense, Air, Obstacle
 		UseEnemyLocationTargetTypes: Structure, Defense
