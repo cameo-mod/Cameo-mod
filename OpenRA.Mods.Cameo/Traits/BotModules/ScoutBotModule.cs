@@ -407,18 +407,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return false;
 		}
 
-		// OBSERVATION-GAP P0 (row scout_region_cooloff): the original pick (ChooseScoutTargetCore, unchanged) with the cooling regions excluded, and the
-		// soonest-ending cool-off when nothing else is left (N3). Row off = the original pick on the scouts' own taken set.
+		// OBSERVATION-GAP P0 (row scout_region_cooloff): the original pick (ChooseScoutTargetCore) with the cooling regions excluded, and the soonest-ending
+		// cool-off that the same pick accepts when nothing else is left (N3; R_OBS_GAP_01 47cb4f3a C3: the fallback runs through the normal pick's filters, at most
+		// FrontierPrefilter candidates). The frontier cover stays the scouts' own targets, never the cooling regions. Row off = the original pick on the scouts' taken set.
 		int ChooseScoutTarget(RegionMemory regions, Actor scout, int tick, HashSet<int> taken)
 		{
 			if (!RegionCooloffOn)
 				return ChooseScoutTargetCore(regions, scout, tick, taken);
 
-			return ScoutRegionCooloff.Pick(t => ChooseScoutTargetCore(regions, scout, tick, t), taken, regionCooloff, tick,
-				i => StaleOf(regions, i, tick) > 0, cooloffExcluded);
+			return ScoutRegionCooloff.Pick(excluded => ChooseScoutTargetCore(regions, scout, tick, excluded, taken), taken, regionCooloff, tick,
+				i => StaleOf(regions, i, tick) > 0, cooloffExcluded, Math.Max(1, Info.FrontierPrefilter));
 		}
 
-		int ChooseScoutTargetCore(RegionMemory regions, Actor scout, int tick, HashSet<int> taken)
+		// `taken` = the regions the pick may not return; `cover` = the other scouts' targets whose vision reach the frontier gain treats as covered (null = taken, the
+		// original call).
+		int ChooseScoutTargetCore(RegionMemory regions, Actor scout, int tick, HashSet<int> taken, HashSet<int> cover = null)
 		{
 			var from = scout.Location;
 			// IM-1 (AI_DEEP_RESEARCH §3.3): when the master snapshot publishes the influence
@@ -433,7 +436,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (LayersMatch(regions, influence))
 			{
 				if (ScoutFrontierOn)
-					return PickFrontier(regions, scout, from, tick, taken,
+					return PickFrontier(regions, scout, from, tick, taken, cover ?? taken,
 						i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i), i => influence.ThreatGround[i]);
 
 				return PickScoutRegion(regions, from, taken,
@@ -441,7 +444,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			if (ScoutFrontierOn)
-				return PickFrontier(regions, scout, from, tick, taken,
+				return PickFrontier(regions, scout, from, tick, taken, cover ?? taken,
 					i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i), DangerAt);
 
 			return PickScoutRegion(regions, from, taken,
@@ -515,7 +518,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return range > 0 ? Math.Max(1, range / 1024) : Math.Max(1, Info.FrontierDefaultVisionCells);
 		}
 
-		int PickFrontier(RegionMemory regions, Actor scout, CPos from, int tick, HashSet<int> taken,
+		int PickFrontier(RegionMemory regions, Actor scout, CPos from, int tick, HashSet<int> taken, HashSet<int> cover,
 			Func<int, int> staleness, Func<int, int> interest, Func<int, int> danger)
 		{
 			frontierField.Regions = regions;
@@ -525,7 +528,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var tunables = FrontierTunables(scout);
 			frontier.BeginCover(regions.CellCount, tunables.Prefilter);
-			foreach (var other in taken)
+			foreach (var other in cover)
 				frontier.Cover(frontierField, other, tunables);
 
 			var hasHeading = frontierState.TryGetValue(scout, out var state) && state.Heading != CVec.Zero;

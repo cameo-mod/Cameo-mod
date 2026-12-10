@@ -16,9 +16,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	/// <summary>
 	/// OBSERVATION-GAP P0 (OBSERVATION_GAP_P0_FABLE_DELTA_02 K3, DELTA_03 0cb456df N2/N3; ablation row scout_region_cooloff). A scout target region R assigned at tick tA
-	/// is SERVED when the fog memory holds a building record in R with LastSeenTick &gt; tA (a live re-sighting) or FirstSeenTick &gt; tA (a first sight). A region that is not
-	/// served when the scout is retargeted goes onto a per-bot cool-off list for the learned scout.region_cooloff_ticks and is skipped by the target pick until its cool-off
-	/// ends; when every stale region is cooling, the pick takes the one whose cool-off ends first (N3: never the claim/return loop). The list is keyed by region index and is
+	/// is SERVED when the fog memory holds a building record in R with LastSeenTick &gt; tA (a live re-sighting) or FirstSeenTick &gt; tA (a first sight) within the scout's
+	/// own vision reach, judged at the retarget (R_OBS_GAP_01 C2). A region that is not served goes onto a per-bot cool-off list for the learned scout.region_cooloff_ticks
+	/// (a served one for RetargetTicks) and is skipped by the target pick until its cool-off ends; when every stale region is cooling, the pick takes the soonest-ending one
+	/// that the normal pick's filters accept (N3, C3). Not a guarantee against every return to the pool: when the scout's own target is the only stale region left, the
+	/// pick is -1 and the scout is returned once, as on master (R_OBS_GAP_01 N4). The list is keyed by region index and is
 	/// cleared with the module's other region caches. The two outcome signals of the knob (N2) are judged here: DOWN = a cooled region later served by a building first seen
 	/// inside its cool-off window, UP = a region re-assigned within <see cref="UpSignalWindowTicks"/> after its cool-off ended and again not served.
 	/// World-free: only region indices, ticks and the record fields the caller passes in. Fog-honest by construction (the caller reads BotFogMemory only).
@@ -159,15 +161,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>N3: the list is keyed by region index, so a region-space change (backing switch, zone re-cut) drops it with the other caches.</summary>
 		public void Clear() => windows.Clear();
 
-		/// <summary>The pick's exclusion set: the regions other scouts hold plus every region still cooling. Fills <paramref name="into"/> in place.</summary>
-		public void FillExcluded(HashSet<int> into, IReadOnlySet<int> taken, int tick)
+		/// <summary>The pick's exclusion set: the regions other scouts hold plus every region still cooling, except <paramref name="except"/> (-1 = none).
+		/// Fills <paramref name="into"/> in place.</summary>
+		public void FillExcluded(HashSet<int> into, IReadOnlySet<int> taken, int tick, int except = -1)
 		{
 			into.Clear();
 			foreach (var region in taken)
 				into.Add(region);
 
 			foreach (var pair in windows)
-				if (tick < pair.Value.End)
+				if (tick < pair.Value.End && pair.Key != except)
 					into.Add(pair.Key);
 		}
 
@@ -194,18 +197,56 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>
-		/// The target pick with the cool-off: <paramref name="pick"/> (the module's own pick, unchanged) runs with the cooling regions excluded; when that finds nothing,
-		/// the cooling region whose cool-off ends first is taken (N3), so a claimed scout always keeps an order while any stale region is left. With an empty list the
-		/// pick runs on <paramref name="taken"/> itself, exactly as without the row.
+		/// The target pick with the cool-off: <paramref name="pick"/> (the module's own pick, unchanged, given an exclusion set) runs with the cooling regions excluded.
+		/// When that finds nothing, the cooling regions are tried soonest-ending first (N3), and each one only through the SAME pick with every other cooling region
+		/// excluded (R_OBS_GAP_01 47cb4f3a C3): the candidate is taken only when the normal pick would take it (stale, not taken, and in frontier mode not unroutable,
+		/// not sector-blocked by another scout's cover). At most <paramref name="maxChecks"/> candidates are tried (the frontier prefilter bound), so the cost stays bounded.
+		/// With an empty list the pick runs on <paramref name="taken"/> itself, exactly as without the row.
+		/// N4: when the only stale region left is the scout's own target (in <paramref name="taken"/>), the result is -1 and the scout goes back to the pool, as on master;
+		/// the next scan may claim it again for that region once its own target was dropped.
 		/// </summary>
-		public static int Pick(Func<HashSet<int>, int> pick, HashSet<int> taken, ScoutRegionCooloff cooloff, int tick, Func<int, bool> stale, HashSet<int> scratch)
+		public static int Pick(Func<HashSet<int>, int> pick, HashSet<int> taken, ScoutRegionCooloff cooloff, int tick, Func<int, bool> stale, HashSet<int> scratch,
+			int maxChecks = int.MaxValue)
 		{
 			if (cooloff == null || cooloff.Count == 0)
 				return pick(taken);
 
 			cooloff.FillExcluded(scratch, taken, tick);
 			var region = pick(scratch);
-			return region >= 0 ? region : cooloff.SoonestCooling(tick, taken, stale);
+			if (region >= 0)
+				return region;
+
+			var candidates = cooloff.CoolingCandidates(tick, taken, stale);
+			var checks = Math.Min(candidates.Count, Math.Max(1, maxChecks));
+			for (var i = 0; i < checks; i++)
+			{
+				var candidate = candidates[i];
+				cooloff.FillExcluded(scratch, taken, tick, candidate);
+				if (pick(scratch) == candidate)
+					return candidate;
+			}
+
+			return -1;
+		}
+
+		readonly List<int> candidateBuffer = new();
+
+		/// <summary>The stale cooling regions no other scout holds, soonest-ending first (ties: lower index). Reused buffer, valid until the next call.</summary>
+		public IReadOnlyList<int> CoolingCandidates(int tick, IReadOnlySet<int> taken, Func<int, bool> stale)
+		{
+			candidateBuffer.Clear();
+			foreach (var pair in windows)
+				if (pair.Value.End > tick && !taken.Contains(pair.Key) && stale(pair.Key))
+					candidateBuffer.Add(pair.Key);
+
+			candidateBuffer.Sort(CompareByEnd);
+			return candidateBuffer;
+		}
+
+		int CompareByEnd(int a, int b)
+		{
+			var c = windows[a].End.CompareTo(windows[b].End);
+			return c != 0 ? c : a.CompareTo(b);
 		}
 	}
 }
