@@ -296,6 +296,168 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ScoutLookUnit.EndReason(false, true, true, false, false, false, true, false), Is.Null, "the look goes on");
 		}
 
+		// ---- R_OBS_GAP_01 47cb4f3a C1: cell cool-off, danger gate, reach (behaviour) ----
+
+		const int CellCooloff = 3000; // LookCellCooloffTicks default
+		static readonly CPos CellA = new(10, 10);
+		static readonly CPos CellB = new(20, 10);
+
+		// One look scan as UpdateLookUnit runs it: ShouldStart on the ungated pick (unseen, not cooling), the gated pick for the chosen unit, the token claim.
+		static bool LookScan(ScoutLookCells cells, Leases leases, Actor unit, IReadOnlyList<CPos> published, int tick, out CPos cell,
+			Func<CPos, bool> dangerous = null, Func<CPos, bool> reachable = null)
+		{
+			cell = default;
+			var checks = 0;
+			var hasCell = cells.TryPick(published, tick, null, null, null, ref checks, 8, out _);
+			if (!ScoutLookUnit.ShouldStart(true, true, 0, false, hasCell))
+				return false;
+
+			checks = 0;
+			if (!cells.TryPick(published, tick, null, dangerous ?? (_ => false), reachable ?? (_ => true), ref checks, 8, out cell))
+				return false;
+
+			return BotUnitLeases.TryClaim(leases, unit, ScoutOwner, BotLeasePurpose.Scout, LeaseTicks, out _);
+		}
+
+		// EndLook as the module runs it: EndHeld, then a gone/aborted end cools the look cell.
+		static void EndLookAt(ScoutLookCells cells, Leases leases, Actor unit, string reason, CPos cell, int tick)
+		{
+			BotMissionLease.EndHeld(leases, unit, ScoutOwner);
+			if (ScoutLookCells.Remembers(reason))
+				cells.Note(cell, tick, CellCooloff);
+		}
+
+		[Test]
+		public void AfterTheLookUnitIsLostTheNextScanSendsNoUnitToThatCell()
+		{
+			// C1 / C4 end-then-reclaim: the unit dies at A; the next pool unit is not sent to A until A's window ends, but may go to another published cell.
+			var leases = new Leases { Tick = 100 };
+			var sm = new PoolModel(leases);
+			var cells = new ScoutLookCells();
+			var onlyA = new[] { CellA };
+
+			Assert.That(LookScan(cells, leases, sm.Unit, onlyA, 100, out var cell), Is.True);
+			Assert.That(cell, Is.EqualTo(CellA));
+			sm.Sweep();
+
+			leases.Tick = 150;
+			var reason = ScoutLookUnit.EndReason(true, true, false, false, false, false, true, false);
+			Assert.That(reason, Is.EqualTo("gone"));
+			EndLookAt(cells, leases, sm.Unit, reason, CellA, 150);
+
+			leases.Tick = 200;
+			sm.Sweep();
+			sm.FindNewUnits();
+			Assert.That(LookScan(cells, leases, sm.Unit, onlyA, 200, out _), Is.False, "the same cell is not reclaimed one scan later");
+			Assert.That(leases.LeaseOf(sm.Unit), Is.Null, "no unit was borrowed");
+			Assert.That(sm.Draft(), Does.Contain(sm.Unit), "the pool unit stays the squad manager's");
+
+			for (var tick = 250; tick < 150 + CellCooloff; tick += 50)
+				Assert.That(LookScan(cells, leases, sm.Unit, onlyA, tick, out _), Is.False, "cooling at " + tick);
+
+			Assert.That(LookScan(cells, leases, sm.Unit, new[] { CellA, CellB }, 250, out cell), Is.True);
+			Assert.That(cell, Is.EqualTo(CellB), "another published cell is still looked at");
+			EndLookAt(cells, leases, sm.Unit, "done", CellB, 300);
+
+			leases.Tick = 150 + CellCooloff;
+			Assert.That(LookScan(cells, leases, sm.Unit, onlyA, 150 + CellCooloff, out cell), Is.True, "the window ends");
+			Assert.That(cell, Is.EqualTo(CellA));
+		}
+
+		[Test]
+		public void OnlyAGoneOrAbortedEndCoolsTheCell()
+		{
+			var aborted = ScoutLookUnit.EndReason(false, true, true, false, false, false, true, true);
+			Assert.That(aborted, Is.EqualTo("aborted"));
+			foreach (var reason in new[] { "gone", aborted })
+			{
+				var cells = new ScoutLookCells();
+				EndLookAt(cells, new Leases { Tick = 100 }, TestFixtures.Uninitialized.Actor(), reason, CellA, 100);
+				Assert.That(cells.IsCooling(CellA, 101), Is.True, reason);
+			}
+
+			foreach (var reason in new[] { "done", "served", "lease_lost", "scout_appeared", "row_off" })
+			{
+				var cells = new ScoutLookCells();
+				EndLookAt(cells, new Leases { Tick = 100 }, TestFixtures.Uninitialized.Actor(), reason, CellA, 100);
+				Assert.That(cells.IsCooling(CellA, 101), Is.False, reason);
+				Assert.That(cells.Count, Is.EqualTo(0), reason);
+			}
+		}
+
+		[Test]
+		public void ACellUnderAThreatAtLeastTheUnitsCostIsNotLookedAt()
+		{
+			Assert.That(ScoutLookCells.Dangerous(0, 100), Is.False);
+			Assert.That(ScoutLookCells.Dangerous(99, 100), Is.False);
+			Assert.That(ScoutLookCells.Dangerous(100, 100), Is.True);
+			Assert.That(ScoutLookCells.Dangerous(1, 0), Is.True, "a unit without a cost walks into no remembered threat");
+
+			var threat = new Dictionary<CPos, int> { [CellA] = 600, [CellB] = 50 };
+			Func<CPos, bool> dangerous = c => ScoutLookCells.Dangerous(threat[c], 100);
+			var leases = new Leases { Tick = 100 };
+			var unit = TestFixtures.Uninitialized.Actor();
+			var cells = new ScoutLookCells();
+
+			Assert.That(LookScan(cells, leases, unit, new[] { CellA, CellB }, 100, out var cell, dangerous), Is.True);
+			Assert.That(cell, Is.EqualTo(CellB), "the defended cell is passed over");
+			BotMissionLease.EndHeld(leases, unit, ScoutOwner);
+
+			threat[CellB] = 100;
+			Assert.That(LookScan(cells, leases, unit, new[] { CellA, CellB }, 150, out _, dangerous), Is.False);
+			Assert.That(leases.LeaseOf(unit), Is.Null, "every published cell is defended: no unit is borrowed");
+		}
+
+		[Test]
+		public void ACellTheUnitCannotReachIsNotLookedAt()
+		{
+			var leases = new Leases { Tick = 100 };
+			var unit = TestFixtures.Uninitialized.Actor();
+			var cells = new ScoutLookCells();
+
+			Assert.That(LookScan(cells, leases, unit, new[] { CellA, CellB }, 100, out var cell, reachable: c => c != CellA), Is.True);
+			Assert.That(cell, Is.EqualTo(CellB));
+			BotMissionLease.EndHeld(leases, unit, ScoutOwner);
+
+			Assert.That(LookScan(cells, leases, unit, new[] { CellA }, 150, out _, reachable: c => c != CellA), Is.False);
+			Assert.That(leases.LeaseOf(unit), Is.Null, "no reachable cell: no unit is borrowed (no idle-out loop)");
+		}
+
+		[Test]
+		public void TheDangerAndReachTestsAreCappedPerScanAndTheCheapFiltersAreNot()
+		{
+			var cells = new ScoutLookCells();
+			var many = new List<CPos>();
+			for (var i = 0; i < 12; i++)
+				many.Add(new CPos(i, 0));
+
+			var tested = 0;
+			var checks = 0;
+			Assert.That(cells.TryPick(many, 100, null, c => { tested++; return true; }, null, ref checks, 8, out _), Is.False);
+			Assert.That(tested, Is.EqualTo(8));
+			Assert.That(cells.TryPick(new[] { CellB }, 100, null, _ => false, _ => true, ref checks, 8, out _), Is.False, "the cap is shared across the providers");
+
+			checks = 0;
+			cells.Note(new CPos(0, 0), 100, CellCooloff);
+			Assert.That(cells.TryPick(many, 100, c => c.X > 0 && c.X < 11, _ => false, _ => true, ref checks, 8, out var cell), Is.True);
+			Assert.That(cell, Is.EqualTo(new CPos(11, 0)));
+			Assert.That(checks, Is.EqualTo(1), "seen and cooling cells cost no danger/reach test");
+		}
+
+		[Test]
+		public void CellWindowsEndStrictlyAndEndedOnesAreDropped()
+		{
+			var cells = new ScoutLookCells();
+			cells.Note(CellA, 100, 50);
+			Assert.That(cells.IsCooling(CellA, 149), Is.True);
+			Assert.That(cells.IsCooling(CellA, 150), Is.False);
+
+			cells.Note(CellB, 150, 0);
+			Assert.That(cells.Count, Is.EqualTo(1), "A's ended window was dropped");
+			Assert.That(cells.IsCooling(CellB, 150), Is.True, "a window lasts at least one tick");
+			Assert.That(cells.IsCooling(CellB, 151), Is.False);
+		}
+
 		// ---- wiring ----
 
 		[Test]

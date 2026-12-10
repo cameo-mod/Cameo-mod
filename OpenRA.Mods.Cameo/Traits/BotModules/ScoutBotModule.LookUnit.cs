@@ -8,6 +8,7 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Traits;
@@ -20,6 +21,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// drops the leased entry from the pool and from activeUnits before any draft of its pass, and FindNewUnits re-adopts it once the lease ended). Every release is
 	// BotMissionLease.EndHeld: there is no pool write here, so the unit can never be in the pool twice. A disabled module needs no hook: it stops renewing and the lease
 	// expires within ScoutLeaseTicks. Fog-honest: the trigger is the providers' published cells and the bot's own Shroud; only the bot's own unit is moved.
+	// R_OBS_GAP_01 47cb4f3a C1: a cell where a look ended gone or aborted cools (ScoutLookCells), and a cell is borrowed for only when the remembered ground threat the
+	// scout pick reads is below the unit's cost and the unit's locomotor reaches it. N3: EndHeld queues no Stop; after done/served/scout_appeared the unit walks on
+	// unleased until the squad manager's next FindNewUnits re-adopts it and gives it its own orders (the module never orders a unit it no longer holds).
 	public partial class ScoutBotModule
 	{
 		AblationLatch ablateLookUnit;
@@ -31,6 +35,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		CPos lookCell;
 		int lookOrderTick;
 		readonly HashSet<Actor> lookSquadOwned = new();
+		readonly List<SquadManagerBotModuleCA> lookSquadManagers = new();
+		readonly ScoutLookCells lookCells = new();
+
+		// C1: at most this many danger/reach tests per scan (the cheap visibility and cool-off filters are not counted).
+		const int LookCellChecks = 8;
 
 		// Every scan, right after the scout heartbeat: renew the look-unit's own lease, or end the look (EndHeld) when it is gone, lost, done, served or stopped.
 		void MaintainLookUnit(IBotUnitLeases leases, int tick)
@@ -66,7 +75,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!LookUnitOn)
 				return;
 
-			var hasCell = FirstUnseenInterestCell(out var cell);
+			var hasCell = NextLookCell(tick, null, null, out _);
 			if (!ScoutLookUnit.ShouldStart(true, leases != null, scouts.Count, false, hasCell))
 				return;
 
@@ -93,7 +102,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			lookSquadOwned.Clear();
+			lookSquadManagers.Clear();
 			if (best == null)
+				return;
+
+			// C1: the cell must be safe for this unit and reachable for its locomotor (Eligible requires Mobile).
+			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
+			var influence = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Influence;
+			var mobile = best.TraitOrDefault<Mobile>();
+			var from = best.Location;
+			var unitCost = bestCost;
+			if (!NextLookCell(tick,
+				c => ScoutLookCells.Dangerous(LookThreatAt(regions, influence, c), unitCost),
+				c => mobile != null && mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, from, c),
+				out var cell))
 				return;
 
 			// C3 / N1 (b): the lease only. The unit is NOT removed from the pool here; the squad manager's sweep owns that.
@@ -115,7 +137,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			BotMissionLease.EndHeld(leases, actor, LeaseOwner);
 			lookActor = null;
 			lookToken = 0;
+			if (ScoutLookCells.Remembers(reason))
+				lookCells.Note(lookCell, tick, Info.LookCellCooloffTicks);
+
 			RecordLook(reason, actor, lookCell, -1, tick);
+		}
+
+		// C1: the remembered ground threat at the cell's region, the read the scout pick uses (published influence layer when it matches, else the scout-loss marks).
+		int LookThreatAt(RegionMemory regions, IBotInfluenceMap influence, CPos cell)
+		{
+			if (regions == null)
+				return 0;
+
+			var index = regions.IndexOf(cell);
+			if (index < 0)
+				return 0;
+
+			return LayersMatch(regions, influence) && index < influence.ThreatGround.Count ? influence.ThreatGround[index] : DangerAt(index);
 		}
 
 		bool LookEligible(Actor actor, IBotUnitLeases leases)
@@ -127,11 +165,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var info = actor.Info;
 			var excluded = false;
 			var navalType = false;
-			foreach (var m in player.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>())
+			foreach (var m in lookSquadManagers)
 			{
-				if (m.IsTraitDisabled)
-					continue;
-
 				excluded |= m.Info.ExcludeFromSquadsTypes.Contains(info.Name);
 				navalType |= m.Info.NavalUnitsTypes.Contains(info.Name);
 			}
@@ -150,15 +185,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				excludedFromSquads: excluded);
 		}
 
-		// K2: the same squad-membership set the scout path builds (ScoutBotModule BotTick), built here whenever the candidate search runs. Reused buffer, no LINQ.
+		// K2: the same squad-membership set the scout path builds (ScoutBotModule BotTick), built here whenever the candidate search runs, with the enabled squad
+		// managers listed once for LookEligible (N2: no trait enumeration per candidate). Reused buffers, no LINQ.
 		void FillLookSquadOwned()
 		{
 			lookSquadOwned.Clear();
+			lookSquadManagers.Clear();
 			foreach (var m in player.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>())
 			{
 				if (m.IsTraitDisabled)
 					continue;
 
+				lookSquadManagers.Add(m);
 				foreach (var squad in m.Squads)
 					foreach (var unit in squad.Units)
 						if (unit.Actor != null)
@@ -166,28 +204,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
-		// The first cell an enabled provider publishes that the bot does not see now (provider order = the provider's own priority).
-		bool FirstUnseenInterestCell(out CPos cell)
+		// The first cell an enabled provider publishes (provider order = the provider's own priority) that is on the map, not in the bot's view and not cooling (C1),
+		// and passes the danger and reach tests when given (null = passes; at most LookCellChecks of those per call).
+		bool NextLookCell(int tick, Func<CPos, bool> dangerous, Func<CPos, bool> reachable, out CPos cell)
 		{
 			cell = default;
 			if (interestProviders == null || player.Shroud == null)
 				return false;
 
+			var checks = 0;
 			foreach (var provider in interestProviders)
 			{
 				if (!provider.IsTraitEnabled())
 					continue;
 
-				var cells = provider.ScoutInterestCells;
-				if (cells == null)
-					continue;
+				if (lookCells.TryPick(provider.ScoutInterestCells, tick, c => !world.Map.Contains(c) || player.Shroud.IsVisible(c), dangerous, reachable,
+					ref checks, LookCellChecks, out cell))
+					return true;
 
-				foreach (var c in cells)
-					if (world.Map.Contains(c) && !player.Shroud.IsVisible(c))
-					{
-						cell = c;
-						return true;
-					}
+				if (checks >= LookCellChecks)
+					return false;
 			}
 
 			return false;

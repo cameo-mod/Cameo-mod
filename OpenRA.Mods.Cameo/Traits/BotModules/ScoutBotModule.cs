@@ -122,6 +122,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"lease (its own heartbeat). The claim takes only the lease; the squad manager's pool sweep owns the unit's return and every release is EndHeld. Off = no look-unit.")]
 		public readonly bool LookUnitEnabled = false;
 
+		[Desc("OBSERVATION-GAP P0 D2(e) (R_OBS_GAP_01 C1): a look that ended gone (unit lost) or aborted (stopped short) cools its cell for this many ticks, so the next",
+			"pool unit is not sent to the same cell. Read only while LookUnitEnabled is on.")]
+		public readonly int LookCellCooloffTicks = 3000;
+
 		[Desc("PL-2 (§12.14): extra scout cap added while the guerrilla lead trails, scaled by the",
 			"deficit — behind on map control means leaning on scouts, the lead's driver. Inert unless",
 			"UsePersonalityLeads is armed and the running personality is guerrilla.")]
