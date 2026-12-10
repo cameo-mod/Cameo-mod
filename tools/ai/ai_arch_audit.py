@@ -91,7 +91,6 @@ LAYER_OF = {
     "BotRoleSets": "SITUATION",
     "BotUnitRoles": "SITUATION",
     "SiegeEvaluatorBotModule": "SITUATION",
-    "RegionRolesBotModule": "SITUATION",
     "ArmyStagingBotModule": "SITUATION",
     "FransEconomicSaturationBotModule": "SITUATION",
     # STRATEGY — master AI, director, team role split, expansion planner, mission providers

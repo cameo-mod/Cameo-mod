@@ -465,11 +465,6 @@
    "branch_rate": 0.0,
    "lines": 205
   },
-  "OpenRA.Mods.Cameo/Traits/BotModules/RegionRolesBotModule.cs": {
-   "line_rate": 33.33,
-   "branch_rate": 42.06,
-   "lines": 462
-  },
   "OpenRA.Mods.Cameo/Traits/BotModules/RegionRouter.cs": {
    "line_rate": 97.53,
    "branch_rate": 95.83,
