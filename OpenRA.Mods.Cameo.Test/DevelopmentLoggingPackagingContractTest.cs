@@ -172,5 +172,16 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(sawGate, Is.True, "the release package must contain the AblationGate stub that the call sites bind to");
 		}
+
+		// SIM-AGG-01: the engine's SimAggregator world trait is switched on by the DEV yaml only.
+		[Test]
+		public void OnlyTheDevYamlSwitchesTheSimAggregatorOn()
+		{
+			var dev = Source("packaging/dev-logging.yaml").Replace("\r\n", "\n");
+			Assert.That(dev, Does.Contain("\tSimAggregator:\n\t\tEnabled: true"));
+
+			var world = Source("packaging/world.yaml");
+			Assert.That(world, Does.Not.Contain("SimAggregator"), "a release game must not list the aggregator");
+		}
 	}
 }

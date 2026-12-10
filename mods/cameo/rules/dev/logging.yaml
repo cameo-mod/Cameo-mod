@@ -13,6 +13,11 @@ World:
 	RaidHarvLogWriterDev:
 	AblationProviderDev:
 	LearnAllExposureWriterDev:
+	# SIM-AGG-01 (engine trait, needs an engine that has SimAggregator): per-window simulation time by pass and trait type,
+	# one flush per 600 ticks into sim_agg.log. DEV builds only; the release yaml does not list it, so a release game pays
+	# one static bool read per timed call and nothing else.
+	SimAggregator:
+		Enabled: true
 Player:
 	AiEconomyHealthRecorderDev:
 	# DEV-only economy knob (STAGGER_EVAL_PLAN_03 option B); inert unless launched with Cameo.DevCashBonus=Multi0:10,..
