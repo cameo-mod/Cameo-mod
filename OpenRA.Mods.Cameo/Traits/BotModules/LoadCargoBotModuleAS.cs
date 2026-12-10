@@ -83,6 +83,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<UnitWposWrapper> activePassengers = [];
 		readonly List<Actor> stuckPassengers = [];
 
+		// PERF-AUDIT (a): cap on PathExist calls per scan (nearest passengers first).
+		const int MaxPathChecksPerScan = 6;
+
 		// WIRE-FIX-01 A5: every loader instance on this player claims under ONE owner name, so the lease table cannot tell them apart.
 		// Resolved at first use, not in the constructor (the sibling traits do not exist yet there) and then kept for the match: a player actor's trait list does not change, and a disabled sibling is skipped at each read.
 		LoadCargoBotModuleAS[] loaders;
@@ -239,8 +242,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var orderedActors = new List<Actor>();
 
+			// PERF-AUDIT (a): PathExist is a real path search. Only the nearest MaxPathChecksPerScan passengers (the list is ordered by distance) are checked per scan.
+			var pathChecks = 0;
 			foreach (var p in passengers)
 			{
+				if (pathChecks++ >= MaxPathChecksPerScan)
+					break;
+
 				if (!AIUtils.PathExist(p.Actor, transport.Location, transport))
 					continue;
 

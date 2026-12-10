@@ -651,6 +651,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly BotLeaseTable<Actor> table;
 		BotPeriod prune; // STAGGER-06 D006: call-counted F1 K=PruneIntervalTicks (frozen across a disabled gap)
 		bool pruneSeeded;
+		// PERF-AUDIT (b): the gone sweep runs at most every LeaseSweepIntervalTicks.
+		const int LeaseSweepIntervalTicks = 5;
+		int nextGoneSweepTick;
 		AblationLatch ablateTokens;
 		AblationLatch ablateStale;
 		AblationLatch ablateMissionCallers;
@@ -1121,8 +1124,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			// UA-12 (row lease_lifecycle): a captured or dead unit loses its lease on the next visit, not only at the prune.
-			if (LifecycleOn)
+			// PERF-AUDIT (b): the gone sweep walks every lease, so it runs every LeaseSweepIntervalTicks, not every tick.
+			// A captured or dead unit now loses its lease within that many ticks (was: the next visit).
+			if (LifecycleOn && world.WorldTick >= nextGoneSweepTick)
+			{
 				Gone += table.SweepGone(world.WorldTick);
+				nextGoneSweepTick = world.WorldTick + LeaseSweepIntervalTicks;
+			}
 
 			if (!prune.TryFire(pruneClock))
 				return;

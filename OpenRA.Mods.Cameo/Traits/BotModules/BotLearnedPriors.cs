@@ -104,6 +104,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly World world;
 		readonly OpenRA.Player player;
 		ArsenalPriors priors = new();
+		// Parsed once per priors file path and shared by every bot in the process (read-only after Parse).
+		static readonly Dictionary<string, ArsenalPriors> ParsedByPath = new();
 		bool loaded;
 
 		public BotLearnedPriors(Actor self, BotLearnedPriorsInfo info)
@@ -127,8 +129,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
+			// PERF-AUDIT (d): every bot used to parse the same committed file. The parse is shared per path, so each path parses once per process.
 			// Open and parse errors propagate (this loader never caught them).
-			priors = ArsenalPriors.Parse(LearnedYaml.Parse(fs, priorsPath, Info.PriorsFile));
+			if (!ParsedByPath.TryGetValue(priorsPath, out var parsed))
+				ParsedByPath[priorsPath] = parsed = ArsenalPriors.Parse(LearnedYaml.Parse(fs, priorsPath, Info.PriorsFile));
+			priors = parsed;
 
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI {player.InternalName}: LEARNED priors: {priors.PairCount} pairs, {priors.TypeCount} types");
