@@ -201,7 +201,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
 			Assert.That(engineer, Does.Contain("public readonly bool PerfCapturePrefilter = false;"), "off in code");
 			Assert.That(engineer, Does.Contain("var options = world.Actors.Where(a => (!Info.PerfCapturePrefilter || a.Info.HasTraitInfo<CaptureManagerInfo>()) && Judge(a, out var judged) && judged == randPlayer);"));
-			Assert.That(engineer, Does.Contain("var captureManager = target.TraitOrDefault<CaptureManager>();\n\t\t\t\t\t\treturn captureManager != null && remaining.Any("), "the later stage still requires a CaptureManager");
+			Assert.That(engineer, Does.Contain("var captureManager = target.TraitOrDefault<CaptureManager>();\n\t\t\t\t\treturn captureManager != null && remaining.Any("), "the later stage still requires a CaptureManager");
 			Assert.That(engineer, Does.Contain("var priorityTargets = world.Actors.Where(a =>\n\t\t\t\t\tpriorityCapturableTypes.Contains"), "the priority pass is untouched");
 
 			var yaml = Source("packaging/ai.yaml");
