@@ -87,7 +87,8 @@ namespace OpenRA.Mods.CA.Traits
 				ProdCapCA.MinSurplus, ProdCapCA.MaxSurplus);
 			var reserve = CashLedger.BuildingReserve(BaseBuildStage.S8ProductionCycle, snapshot.ProductionCashReserve, snapshot.ReserveLean);
 			var spendable = ProdCapCA.Spendable(prodCapRateMilli, horizon);
-			prodCapShortSweep = ProdCapCA.Short(true, snapshot.Bank, reserve, prodCapBusy, spendable, surplus);
+			// C2 feasible-idle census is not wired yet (DESIGN_05 section 2): 0 keeps the result identical to the pre-C2 rule.
+			prodCapShortSweep = ProdCapCA.Short(true, snapshot.Bank, reserve, prodCapBusy, 0, spendable, surplus);
 			ProdCapLog(snapshot.Bank, reserve, spendable, horizon, surplus);
 			return prodCapShortSweep;
 		}

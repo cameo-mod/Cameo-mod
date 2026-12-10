@@ -39,10 +39,15 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// Capacity is short when at least one unit queue is busy (an idle unit builder is not a capacity problem) and the bank above the reserve exceeds
 		/// what the busy queues spend in the horizon, scaled by <paramref name="surplusPermille"/> (1000 = exactly one horizon of spending).
+		/// C2 (DESIGN_05 section 1): a feasible idle unit queue that is not vetoed (<paramref name="feasibleIdle"/> &gt; 0) means capacity is NOT short:
+		/// UnitBuilder is left to fill it, and a factory is not added while it can still be filled. With no busy and no feasible idle queue, false.
 		/// </summary>
-		public static bool Short(bool rowOn, long bank, long reserve, int busyQueues, long spendable, int surplusPermille)
+		public static bool Short(bool rowOn, long bank, long reserve, int busyQueues, int feasibleIdle, long spendable, int surplusPermille)
 		{
-			if (!rowOn || busyQueues <= 0)
+			if (!rowOn || (busyQueues <= 0 && feasibleIdle <= 0))
+				return false;
+
+			if (feasibleIdle > 0)
 				return false;
 
 			var free = bank - Math.Max(0, reserve);

@@ -40,31 +40,48 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// The 12-09 game: 3 busy factories at about 3.5 credits per tick together spend about 2.6k in 750 ticks; the bank was 14.7k-20.4k.
 			var spendable = ProdCapCA.Spendable(3500, 750);
-			Assert.That(ProdCapCA.Short(true, 14700, 2000, 3, spendable, 1000), Is.True);
-			Assert.That(ProdCapCA.Short(true, 20400, 2000, 3, spendable, 1000), Is.True);
+			Assert.That(ProdCapCA.Short(true, 14700, 2000, 3, 0, spendable, 1000), Is.True);
+			Assert.That(ProdCapCA.Short(true, 20400, 2000, 3, 0, spendable, 1000), Is.True);
 
 			// A bank the queues spend inside the horizon is not a capacity problem.
-			Assert.That(ProdCapCA.Short(true, 4000, 2000, 3, spendable, 1000), Is.False, "2000 free against 2625 spendable");
-			Assert.That(ProdCapCA.Short(true, 4626, 2000, 3, spendable, 1000), Is.True, "one credit over");
-			Assert.That(ProdCapCA.Short(true, 4625, 2000, 3, spendable, 1000), Is.False, "exactly one horizon is not over it");
+			Assert.That(ProdCapCA.Short(true, 4000, 2000, 3, 0, spendable, 1000), Is.False, "2000 free against 2625 spendable");
+			Assert.That(ProdCapCA.Short(true, 4626, 2000, 3, 0, spendable, 1000), Is.True, "one credit over");
+			Assert.That(ProdCapCA.Short(true, 4625, 2000, 3, 0, spendable, 1000), Is.False, "exactly one horizon is not over it");
 		}
 
 		[Test]
 		public void TheRowOffAnIdleUnitBuilderOrABankAtTheReserveIsNeverShort()
 		{
-			Assert.That(ProdCapCA.Short(false, 99999, 0, 3, 0, 1000), Is.False, "row off");
-			Assert.That(ProdCapCA.Short(true, 99999, 0, 0, 0, 1000), Is.False, "no unit queue is busy: more factories would not spend more");
-			Assert.That(ProdCapCA.Short(true, 2000, 2000, 3, 0, 1000), Is.False, "nothing above the reserve");
-			Assert.That(ProdCapCA.Short(true, 1000, 2000, 3, 0, 1000), Is.False);
+			Assert.That(ProdCapCA.Short(false, 99999, 0, 3, 0, 0, 1000), Is.False, "row off");
+			Assert.That(ProdCapCA.Short(true, 99999, 0, 0, 0, 0, 1000), Is.False, "no unit queue is busy: more factories would not spend more");
+			Assert.That(ProdCapCA.Short(true, 2000, 2000, 3, 0, 0, 1000), Is.False, "nothing above the reserve");
+			Assert.That(ProdCapCA.Short(true, 1000, 2000, 3, 0, 0, 1000), Is.False);
+		}
+
+		// C2 (DESIGN_05 section 2 / section 8): a feasible idle, non-vetoed unit queue means capacity is not short; a factory is not added while it can be filled.
+		[Test]
+		public void T18FeasibleIdleQueueMeansNotShortAndVetoLetsTheBankDecide()
+		{
+			// T18a: a busy queue with one feasible idle queue is NOT short, even with a bank far above the spend.
+			Assert.That(ProdCapCA.Short(true, 20000, 0, 1, 1, 1000, 1000), Is.False, "T18a: feasible idle queue, not vetoed");
+
+			// T18b: the same bank with no feasible idle queue (e.g. vetoed after IdleVetoTicks) is short again.
+			Assert.That(ProdCapCA.Short(true, 20000, 0, 1, 0, 1000, 1000), Is.True, "T18b: no feasible idle queue, bank over spend");
+
+			// T18c: no busy and no feasible idle queue is never short.
+			Assert.That(ProdCapCA.Short(true, 99999, 0, 0, 0, 0, 1000), Is.False, "T18c: nothing busy, nothing idle and feasible");
+
+			// A feasible idle queue with no busy queue is still not short (it is left to be filled, not replaced by a factory).
+			Assert.That(ProdCapCA.Short(true, 99999, 0, 0, 1, 0, 1000), Is.False, "feasible idle with no busy queue is not short");
 		}
 
 		[Test]
 		public void TheLearnedSurplusFactorMovesTheLine()
 		{
 			var spendable = ProdCapCA.Spendable(3500, 750); // 2625
-			Assert.That(ProdCapCA.Short(true, 6000, 2000, 3, spendable, 1000), Is.True, "4000 free > 2625");
-			Assert.That(ProdCapCA.Short(true, 6000, 2000, 3, spendable, 2000), Is.False, "4000 free < 5250");
-			Assert.That(ProdCapCA.Short(true, 6000, 2000, 3, spendable, 500), Is.True);
+			Assert.That(ProdCapCA.Short(true, 6000, 2000, 3, 0, spendable, 1000), Is.True, "4000 free > 2625");
+			Assert.That(ProdCapCA.Short(true, 6000, 2000, 3, 0, spendable, 2000), Is.False, "4000 free < 5250");
+			Assert.That(ProdCapCA.Short(true, 6000, 2000, 3, 0, spendable, 500), Is.True);
 		}
 
 		[Test]
