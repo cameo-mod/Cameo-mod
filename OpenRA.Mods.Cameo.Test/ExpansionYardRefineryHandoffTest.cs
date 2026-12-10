@@ -143,7 +143,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(planner, Does.Contain("HandoffReservedAgainst(ResourceFieldIdForAnchor(i), producerId)"));
 
 			var search = Source("CA/Traits/BotModules/BotModuleLogic/RefinerySiteSearch.cs");
-			Assert.That(search, Does.Contain("law.RefineryHandoffField(queue.Actor.ActorID).HasValue"),
+			Assert.That(search, Does.Contain("law.RefineryHandoffField(ServedYardOf(law, queue.Actor.ActorID)).HasValue"),
 				"newly bound yard producers must use the exact-claim queue path instead of opening a general site-search episode");
 			Assert.That(search, Does.Contain("End(e, RefineryEpisodeEnd.Handoff);"),
 				"an existing episode yields after its outstanding order resolves");
