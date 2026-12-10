@@ -4,11 +4,48 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits
 {
+	/// <summary>
+	/// PERF-AURA-02. The grant/revoke bookkeeping of one actor's gate, without engine types so it can be tested:
+	/// the condition is granted at most once at a time (no stacking), revoked with the token it was granted with,
+	/// and a repeated state report changes nothing. Apply runs in the caller's step, never deferred, so the aura
+	/// is switched in the same tick the demand changed.
+	/// </summary>
+	public sealed class DemandConditionToggle
+	{
+		readonly Func<int> grant;
+		readonly Action<int> revoke;
+		int token;
+
+		public DemandConditionToggle(Func<int> grant, Action<int> revoke)
+		{
+			this.grant = grant;
+			this.revoke = revoke;
+		}
+
+		public bool Granted { get; private set; }
+
+		public void Apply(bool on)
+		{
+			if (on && !Granted)
+			{
+				token = grant();
+				Granted = true;
+			}
+			else if (!on && Granted)
+			{
+				Granted = false;
+				revoke(token);
+				token = 0;
+			}
+		}
+	}
+
 	/// <summary>
 	/// PERF-AURA-02. Pure bookkeeping, no engine types: which (player, upgrade) pairs currently demand the
 	/// EnemyProximity aura. Demanded is true while at least one pair is active. Set is idempotent, so a tech
