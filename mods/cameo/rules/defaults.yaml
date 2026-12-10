@@ -2583,6 +2583,7 @@
 	# via ^BoatUnit; non-td_nod_gunturret creatures reusing a vehicle template opt out with -WithMuzzleGlow.
 	Inherits@muzzleglow: ^MuzzleGlowCannon
 	Inherits@2: ^IronCurtainable
+	Inherits@MobileIronCurtainable: ^MobileIronCurtainable
 	Inherits@mindcontrol: ^MindControllable
 	Inherits@rad: ^VehicleRadiation
 	Inherits@terrordrone: ^TerrorDronableVehicle
@@ -6043,6 +6044,16 @@
 	TimedConditionBar:
 		Condition: invulnerability
 	ExternalCondition@INVULNERABILITY:
+		Condition: invulnerability
+
+# Vehicle-only receiver for the Mobile Iron Curtain aura. The aura grants mic-vehicle-curtain; only
+# ^Vehicle actors carry this ExternalCondition, so infantry and aircraft are never affected. It maps
+# to the existing "invulnerability" condition (same overlay and damage-multiplier-0 as the superweapon).
+^MobileIronCurtainable:
+	ExternalCondition@MOBILEIRONCURTAIN:
+		Condition: mic-vehicle-curtain
+	GrantCondition@MOBILEIRONCURTAIN:
+		RequiresCondition: mic-vehicle-curtain
 		Condition: invulnerability
 
 # W8 (2026-08-15) — the gatling spin-up, as a compact meter backed by the

@@ -1508,6 +1508,64 @@ ra1_soviets_stalinfist:
 		Image: ra1_soviets_stalinfist
 		PlayerPalette: player_rgba
 
+# Mobile Iron Curtain (art by K.I.R). Unarmed support vehicle. Deploy: immobile for 8 s while every allied
+# vehicle within 5 cells (not itself) gets the Iron Curtain "invulnerability" condition, then it
+# undeploys by itself and a 60 s cooldown runs (shown as the selection bar).
+# Cost, sprite scale and bounds are copied from ra1_soviets_stalinfist; HP, repair and self-heal
+# from ra1_allies_mediumtank; armour type Medium as in ^MCV.
+ra1_soviets_mobileironcurtain:
+	Inherits: ^Vehicle
+	Inherits@Template: ^SupportVehicleTemplate
+	Inherits@selection: ^SelectableSupportUnit
+	Buildable:
+		Queue: Vehicle, RAVehicle
+		BuildPaletteOrder: 191
+		Prerequisites: ~ra1_soviets_techcenter, ~ra1_soviets_ironcurtain
+		Description: Support vehicle.\n  Deploy to make nearby allied vehicles invulnerable for 8 seconds.\n  Unarmed
+	Valued:
+		Cost: 7000
+	Tooltip:
+		Name: Mobile Iron Curtain
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 127000
+	Armor:
+		Type: Medium
+	Repairable:
+		HpPerStep: 6350
+	ChangesHealth@SelfHealing:
+		Step: 51
+	Mobile:
+		Speed: 60
+		TurnSpeed: 12
+		Locomotor: heavywheeled
+		PauseOnCondition: disabled || blinded || mic-deployed
+	GrantTimedConditionOnDeploy:
+		StartsFullyCharged: true
+		DeployedCondition: mic-deployed
+		DeployedTicks: 200
+		CooldownTicks: 1500
+		ShowSelectionBar: true
+		PauseOnCondition: disabled || blinded
+	ProximityExternalCondition@MOBILEIRONCURTAIN:
+		RequiresCondition: mic-deployed
+		Condition: mic-vehicle-curtain
+		Range: 5c0
+		ValidRelationships: Ally
+		AffectsParent: false
+	SelectionDecorations:
+	Selectable:
+		Bounds: 3072, 3072
+		DecorationBounds: 3072, 3072
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeBig
+	Voiced:
+		VoiceSet: RussianVehicleVoice
+	RenderSprites:
+		Image: ra1_soviets_mobileironcurtain
+		PlayerPalette: player_rgba
+
 ####################################################################################################
 #		RA Aircraft
 ####################################################################################################

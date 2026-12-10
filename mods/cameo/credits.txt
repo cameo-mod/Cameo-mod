@@ -141,6 +141,10 @@ Authors of public assets from Steam Workshop:
 	• azgcz type-a
 	  • Hammer Tank
 
+Authors of public assets from Cults3D:
+	• K.I.R (https://cults3d.com/@SeriousKir)
+	  • Gorynych Tank, Stalin Fist, Mobile Iron Curtain
+
 Other Authors:
 	• DD_DiamondDog,  断罪之翼, QuantumGhost
 	  • Future Tech Launch Pad

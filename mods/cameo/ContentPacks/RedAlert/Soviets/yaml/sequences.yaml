@@ -1622,6 +1622,15 @@ ra1_soviets_stalinfist:
 	icon:
 		Filename: ra1_soviets_icons|ra1_soviets_stalinfist_icon.png
 
+ra1_soviets_mobileironcurtain:
+	Defaults:
+	idle:
+		Filename: ra1_soviets_sprites|ra1_soviets_mobileironcurtain.png
+		Facings: 64
+		Scale: 0.8
+	icon:
+		Filename: ra1_soviets_icons|ra1_soviets_mobileironcurtain_icon.png
+
 ra1_soviets_gorynychtank:
 	idle:
 		Filename: ra1_soviets_sprites|ra1_soviets_gorynychtank.png
