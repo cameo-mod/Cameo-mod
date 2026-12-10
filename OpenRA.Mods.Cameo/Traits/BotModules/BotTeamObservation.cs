@@ -47,7 +47,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int declinedTick = -1;
 #if CAMEO_DEV_LOGGING
 		int declinedPasses;
-		int lastDeclineLogTick = int.MinValue;
+		int lastDeclineLogTick = -250; // not int.MinValue: tick - int.MinValue overflows negative and the first line would never print
 #endif
 
 		/// <summary>The most visibility calls one pass may make (enemy-owned actors x living members). About 100-200 ns each, so a pass stays under 5 ms. More = the pass is declined for the tick.</summary>
