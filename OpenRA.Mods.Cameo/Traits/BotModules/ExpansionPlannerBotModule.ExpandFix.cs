@@ -264,6 +264,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
 			UnhookRefineryTxn();
+			ReleaseLoadWatch();
 			if (!assetIndexHooked)
 				return;
 

@@ -22,18 +22,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// and the neutral spreader actors, which are public map data. With the row on they are built in the loading screen. At the first replan the same two reads are made again
 	// and compared with what the load model was built from: equal means the load model IS what the replan would have built (the builders are deterministic), different means the
 	// map changed in between (a spreader grew a cell) and the load model is dropped, so the replan builds as before. The result is therefore identical with the row on or off.
+	// The check is event driven (Orchestrator review of 294e0e89f): from the build to the first use the resource layer's CellChanged event sets a dirty flag when a cell enters or leaves
+	// the valuable set the model was built from, so the first use costs O(1) for the cells (no map-wide re-read) plus one pass over the few spreader actors.
 	public partial class ExpansionPlannerBotModule
 	{
 		bool loadModelPending;
 		bool loadModelBuilding;
-		List<CPos> loadCells;
 		List<CPos> loadSpreaders;
+		HashSet<CPos> loadCellSet;
+		System.Collections.Frozen.FrozenSet<string> loadValuable;
+		IResourceLayer loadLayer;
+		bool loadCellsDirty;
 		int loadZoneCount;
 		int loadZonePoints;
 
-		/// <summary>The load model is the replan's model when the valuable cells and the spreader cells read the same now as when it was built. Pure.</summary>
-		internal static bool LoadModelStillValid(IReadOnlyList<CPos> builtCells, IReadOnlyList<CPos> cellsNow, IReadOnlyList<CPos> builtSpreaders, IReadOnlyList<CPos> spreadersNow) =>
-			builtCells.SequenceEqual(cellsNow) && builtSpreaders.SequenceEqual(spreadersNow);
+		/// <summary>The load model is the replan's model when no valuable cell entered or left the model's cell set since the build, the valuable types are the ones it was built with
+		/// and the spreader cells read the same. Pure.</summary>
+		internal static bool LoadModelStillValid(bool cellsDirty, bool sameValuableTypes, IReadOnlyList<CPos> builtSpreaders, IReadOnlyList<CPos> spreadersNow) =>
+			!cellsDirty && sameValuableTypes && builtSpreaders.SequenceEqual(spreadersNow);
+
+		/// <summary>A resource-layer cell change breaks the model when a cell of the model emptied (type null) or a valuable type appeared on a cell outside it. A density change on a cell
+		/// already in the model, or a non-valuable type elsewhere, changes nothing the models read. Pure.</summary>
+		internal static bool CellChangeBreaksModel(bool cellInModel, bool emptied, bool valuableType) =>
+			emptied ? cellInModel : !cellInModel && valuableType;
 
 		void WarmModelsAtLoad()
 		{
@@ -49,9 +60,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			loadModelBuilding = true;
 			try
 			{
-				loadCells = ValuableCells(layer, valuable, world.Map);
+				var cells = ValuableCells(layer, valuable, world.Map);
 				loadSpreaders = SpreaderCells();
-				fields = ResourceFields(loadCells).Select((component, i) => new RefineryField(i, component)).ToList();
+				fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();
+				loadCellSet = new HashSet<CPos>(cells);
+				loadValuable = valuable;
 				if (Info.RefDemand)
 					EnsureZoneModel(loadSpreaders);
 			}
@@ -60,17 +73,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				loadModelBuilding = false;
 			}
 
+			loadLayer = layer;
+			loadCellsDirty = false;
+			layer.CellChanged += LoadCellChanged;
 			loadModelPending = true;
+		}
+
+		void LoadCellChanged(CPos cell, string type)
+		{
+			if (!loadCellsDirty && CellChangeBreaksModel(loadCellSet.Contains(cell), type == null, type != null && loadValuable.Contains(type)))
+				loadCellsDirty = true;
+		}
+
+		// Ends the watch: once at the first use of the model, or when the planner is disposed before it.
+		void ReleaseLoadWatch()
+		{
+			if (loadLayer != null)
+				loadLayer.CellChanged -= LoadCellChanged;
+
+			loadLayer = null;
+			loadCellSet = null;
 		}
 
 		// Called once, from EnsureFieldModel, at the first use of the field model. Success keeps the load model; failure drops everything built at load.
 		void CheckLoadModel()
 		{
 			loadModelPending = false;
-			var layer = world.WorldActor.TraitOrDefault<IResourceLayer>();
 			var valuable = resourceMap?.Info.ValuableResourceTypes;
-			var valid = layer != null && valuable != null && valuable.Count > 0
-				&& LoadModelStillValid(loadCells, ValuableCells(layer, valuable, world.Map), loadSpreaders, SpreaderCells())
+			var valid = valuable != null && valuable.Count > 0
+				&& LoadModelStillValid(loadCellsDirty, ReferenceEquals(valuable, loadValuable) || valuable.SetEquals(loadValuable), loadSpreaders, SpreaderCells())
 				// The zone model is the replan's only when the replan would build one (the row, the trait and the ablation latch decide at first use).
 				&& (zoneAnchors == null || RefDemandOn);
 			if (valid)
@@ -78,7 +109,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (zoneAnchors != null)
 					ZonesBuiltObserved(loadZoneCount, fields.Count, loadZonePoints);
 
-				loadCells = loadSpreaders = null;
+				ReleaseLoadWatch();
+				loadSpreaders = null;
 				return;
 			}
 
@@ -87,7 +119,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			zoneFieldIds = System.Array.Empty<int>();
 			zoneResourceFieldIds = System.Array.Empty<int>();
 			zoneCellsById = new();
-			loadCells = loadSpreaders = null;
+			ReleaseLoadWatch();
+			loadSpreaders = null;
 		}
 	}
 }

@@ -26,17 +26,26 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static int Count(string text, string what) => text.Split(new[] { what }, StringSplitOptions.None).Length - 1;
 
-		static readonly CPos[] Cells = [new CPos(1, 1), new CPos(2, 1), new CPos(7, 9)];
 		static readonly CPos[] Spreaders = [new CPos(3, 3)];
 
 		[Test]
-		public void TheLoadModelIsKeptOnlyWhenBothReadsMatch()
+		public void TheLoadModelIsKeptOnlyWhenNothingTheModelReadsChanged()
 		{
-			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(Cells, [.. Cells], Spreaders, [.. Spreaders]), Is.True);
-			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(Cells, [new CPos(1, 1), new CPos(2, 1)], Spreaders, Spreaders), Is.False, "a valuable cell fewer");
-			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(Cells, [.. Cells, new CPos(8, 9)], Spreaders, Spreaders), Is.False, "a cell grew");
-			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(Cells, Cells, Spreaders, []), Is.False, "a spreader is gone");
-			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(Cells, [Cells[1], Cells[0], Cells[2]], Spreaders, Spreaders), Is.False, "the order is part of the model: ResourceFields reads it");
+			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(false, true, Spreaders, [.. Spreaders]), Is.True);
+			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(true, true, Spreaders, Spreaders), Is.False, "a cell entered or left the model's cell set");
+			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(false, false, Spreaders, Spreaders), Is.False, "the runtime resource map has other valuable types");
+			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(false, true, Spreaders, []), Is.False, "a spreader is gone");
+			Assert.That(ExpansionPlannerBotModule.LoadModelStillValid(false, true, Spreaders, [new CPos(4, 3)]), Is.False, "a spreader moved");
+		}
+
+		[Test]
+		public void OnlyACellEnteringOrLeavingTheModelBreaksIt()
+		{
+			Assert.That(ExpansionPlannerBotModule.CellChangeBreaksModel(cellInModel: true, emptied: true, valuableType: false), Is.True, "a model cell was mined out");
+			Assert.That(ExpansionPlannerBotModule.CellChangeBreaksModel(cellInModel: false, emptied: true, valuableType: false), Is.False, "an unrelated cell emptied");
+			Assert.That(ExpansionPlannerBotModule.CellChangeBreaksModel(cellInModel: true, emptied: false, valuableType: true), Is.False, "density change on a model cell");
+			Assert.That(ExpansionPlannerBotModule.CellChangeBreaksModel(cellInModel: false, emptied: false, valuableType: true), Is.True, "a spreader grew a valuable cell");
+			Assert.That(ExpansionPlannerBotModule.CellChangeBreaksModel(cellInModel: false, emptied: false, valuableType: false), Is.False, "a non-valuable type elsewhere");
 		}
 
 		[Test]
