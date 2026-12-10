@@ -25,7 +25,7 @@ Dataflow direction: `PERCEPTION -> SITUATION -> STRATEGY -> EXECUTION` with `PRO
 
 | Module | Asm | Instances (gate) | Provides | Consumes |
 |---|---|---|---|---|
-| `ArmyStagingBotModule` | Cameo | `ArmyStagingBotModule` (genericbot && armystaging) | `IBotArmyStaging`, `IBotRespondToAttack`, `IBotTick` | `IBotRememberedDefenceProvider`, `IBotThreatPredictionProvider` |
+| `ArmyStagingBotModule` | Cameo | `ArmyStagingBotModule` (genericbot && armystaging) | `IBotArmyStaging`, `IBotRespondToAttack`, `IBotTick` | `IBotOwnAssets`, `IBotRememberedDefenceProvider`, `IBotThreatPredictionProvider` |
 | `BotCounterDemandController` | Cameo | `BotCounterDemandController` (genericbot) | — | — |
 | `BotLearnedPriors` | Cameo | `BotLearnedPriors` (genericbot) | `IBotProductionWeight`, `IBotTick` | `IBotMainTargetProvider` |
 | `BotLimits` | CA | `BotLimits@noob` (noobbot)<br>`BotLimits@easiest` (easiestbot)<br>`BotLimits@veryeasy` (veryeasybot)<br>`BotLimits@easy` (easybot)<br>`BotLimits@medium` (mediumbot)<br>`BotLimits@hard` (hardbot && !classicbot)<br>… 12 total | — | — |
@@ -200,7 +200,7 @@ Each `IBot*` seam: who provides it, who consumes it. `STARVED` = consumed but no
 | `IBotObservedStyle` | `ObservedStyleBotModule` | — | — | DEAD-END |
 | `IBotOpponentFeatures` | `ContextFeatureProviderBotModule` | — | — | DEAD-END |
 | `IBotOrderTracking` | `ModularBot` | — | — | DEAD-END |
-| `IBotOwnAssets` | `BotOwnAssetIndex` | — | — | DEAD-END |
+| `IBotOwnAssets` | `BotOwnAssetIndex` | `ArmyStagingBotModule` | — | ok |
 | `IBotPersonalityLeadProvider` | `MasterAiBotModule` | `ArmyFirstBotModule`, `BaseBuilderBotModuleCA` | — | ok |
 | `IBotPlacementAdvisor` | `SpacingAdvisorBotModule` | — | — | ok |
 | `IBotPlacementVeto` | `BaseBuilderBotModuleCA` | `McvExpansionManagerBotModule` | — | ok |
@@ -341,6 +341,7 @@ Each row: a `BotTick` consumer positioned BEFORE the `IBotTick` provider it read
 |---|---|---|---|
 | `ArmyFirstBotModule` | `IBotPersonalityLeadProvider` | `MasterAiBotModule` | 273 < 287 |
 | `ArmyFirstBotModule` | `IBotThreatAnalysis` | `CombatAnalysisBotModule` | 273 < 318 |
+| `ArmyStagingBotModule` | `IBotOwnAssets` | `BotOwnAssetIndex` | 262 < 291 |
 | `ArmyStagingBotModule` | `IBotRememberedDefenceProvider` | `MasterAiBotModule` | 262 < 287 |
 | `ArmyStagingBotModule` | `IBotThreatPredictionProvider` | `MasterAiBotModule` | 262 < 287 |
 | `BaseBuilderBotModuleCA` | `IBotArmyStaging` | `ArmyStagingBotModule` | 8 < 262 |
@@ -441,7 +442,6 @@ Each row: a `BotTick` consumer positioned BEFORE the `IBotTick` provider it read
 | R3 | WARN | DEAD-END `IBotObservedStyle`: provided by `ObservedStyleBotModule`; no consumer |
 | R3 | WARN | DEAD-END `IBotOpponentFeatures`: provided by `ContextFeatureProviderBotModule`; no consumer |
 | R3 | WARN | DEAD-END `IBotOrderTracking`: provided by `ModularBot`; no consumer |
-| R3 | WARN | DEAD-END `IBotOwnAssets`: provided by `BotOwnAssetIndex`; no consumer |
 | R3 | WARN | DEAD-END `IBotProductionCensus`: provided by `ProductionCensusBotModule`; no consumer |
 | R3 | WARN | DEAD-END `IBotProductionWeight`: provided by `BotLearnedPriors`; no consumer |
 | R3 | WARN | DEAD-END `IBotProtectionRequestProvider`: provided by `EngineerBotModule`; no consumer |
@@ -513,8 +513,8 @@ Each row: a `BotTick` consumer positioned BEFORE the `IBotTick` provider it read
 | R8 | ERROR | `ProductionCensusBotModule` implements IBotTick but has no declared layer — add it to LAYER_OF (the tick-phase declaration) |
 | R8 | ERROR | `SquadDesireBotModule` implements IBotTick but has no declared layer — add it to LAYER_OF (the tick-phase declaration) |
 | R8 | ERROR | `SupportPowerSliceBotModule` implements IBotTick but has no declared layer — add it to LAYER_OF (the tick-phase declaration) |
-| R8 | ok | 85 ticking instances in declared order; 28 last-tick read edges (documented in the doc), 9 reads of call-time providers, 0 declared fresh edges |
+| R8 | ok | 85 ticking instances in declared order; 29 last-tick read edges (documented in the doc), 9 reads of call-time providers, 0 declared fresh edges |
 
-11 ERROR, 62 WARN
+11 ERROR, 61 WARN
 
 R1 checked 122 gated bot-module instances; R2 checked 147 switch targets. Modules marked *(no source)* live in `engine/` assemblies absent from this worktree — they are listed from yaml only, and C#-side checks skip them rather than fail.
