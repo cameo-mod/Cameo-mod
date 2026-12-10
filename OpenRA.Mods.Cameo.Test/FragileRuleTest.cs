@@ -102,5 +102,21 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ExpansionPlannerBotModule.IsCrawlLink(outpost), Is.True);
 			Assert.That(BaseBuilderQueueEvalCA.IsCrawlLinkType(outpost), Is.True);
 		}
+
+		[Test]
+		public void PaidFragileWithNoRearCellFallsBackToAPlacementAndIsNotCancelled()
+		{
+			// S23 item 6 pin (fallback): when the preferred zone has no cell, the bounded PlaceAnywhere search runs and a
+			// found cell is placed (location = anywhere.Cell) before any cancel path. The block is not gated on the fragile type.
+			var manager = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source",
+				"mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs")).Replace("\r\n", "\n");
+			var gate = manager.IndexOf("if (location == null && PlaceAnywhereOn && !refineryDefers && plugInfo == null)", StringComparison.Ordinal);
+			Assert.That(gate, Is.GreaterThan(0), "the PlaceAnywhere fallback gate exists");
+			var end = manager.IndexOf("if (location == null)", gate + 1, StringComparison.Ordinal);
+			var block = manager.Substring(gate, end - gate);
+			Assert.That(block, Does.Contain("PlaceAnywhereSearch(currentBuilding.Item"));
+			Assert.That(block, Does.Contain("location = anywhere.Cell;"));
+			Assert.That(block, Does.Not.Contain("Cancel").And.Not.Contain("Fragile"));
+		}
 	}
 }
