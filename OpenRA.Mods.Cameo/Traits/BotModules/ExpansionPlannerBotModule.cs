@@ -349,6 +349,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CRAWL-LINK-01 F2: the rolling window of the bot cap, in ticks (0 = no cap).")]
 		public readonly int CrawlLinkBotCapTicks = 3000;
 
+		[Desc("CRAWL-LINK-01 F3 IN REACH (ablation row crawl_link_in_reach; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A, F-A2): no crawl link is wanted while the own frontier already has the target field's edge in reach",
+			"(the planner's claim reach: the nearest own buildable-area tile within ReachCells of the field's nearest resource cell). The blocker is then the refinery, not reach, so the target parks for",
+			"CrawlNoAdvanceParkTicks with the reason in_reach_no_link. Needs CrawlAdvanceOnly. Off = the link is wanted while the field's hops (measured to its centre) stay above 0.")]
+		public readonly bool CrawlLinkInReach = false;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -5624,6 +5629,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			crawlTargetEdge = LinkTargetEdge(fields, Target.Value, buildingTiles);
+
+			// CRAWL-LINK-01 F3 (row crawl_link_in_reach): the frontier already has the field's edge in the claim reach, so a link cannot bring the refinery closer: no want, the target parks
+			// (in_reach_no_link). Before the route search and every gate, so nothing is searched, charged or claimed for it.
+			if (CrawlLinkInReachParks(buildingTiles))
+			{
+				frontSafety.ResetCorridor();
+				return;
+			}
 
 			// crawl_route (CRAWL-LEARN-01 L2): the aim is the next waypoint of a path of buildable cells to the goal, so the chain goes around a cliff instead of aiming straight at it. No path = the goal is parked
 			// and the reason logged; a search still running = no link yet (a few plans at most). The straight edge above stands only when the field is already in reach of the built route.

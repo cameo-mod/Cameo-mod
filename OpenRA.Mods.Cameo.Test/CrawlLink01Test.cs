@@ -181,5 +181,61 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(switches, Does.Contain("\n  crawl_link_bot_cap:                # CRAWL-LINK-01 F2"));
 			Assert.That(switches, Does.Contain("\n      CrawlLinkBotCap: true\n"));
 		}
+
+		// F3: the claim reach of ClaimOrder (CVec.Length of the frontier-to-edge distance, at most ReachCells) decides "in reach"; the 12-10 admissions with distSq <= 4 are all in reach.
+		[Test]
+		public void F3_TheEdgeIsInReachByTheClaimMeasure()
+		{
+			Assert.That(CrawlLink01.EdgeInReach(1, 6), Is.True, "RCA: 'ADMITTED target 99,104 aim 108,101 distSq 1'");
+			Assert.That(CrawlLink01.EdgeInReach(4, 6), Is.True);
+			Assert.That(CrawlLink01.EdgeInReach(0, 6), Is.True, "the frontier stands on the edge");
+			Assert.That(CrawlLink01.EdgeInReach(36, 6), Is.True, "Length 6 = ReachCells");
+			Assert.That(CrawlLink01.EdgeInReach(48, 6), Is.True, "Length is the floor root: 6.9 reads 6, as in ClaimOrder");
+			Assert.That(CrawlLink01.EdgeInReach(49, 6), Is.False, "Length 7: a link is still wanted");
+			Assert.That(CrawlLink01.EdgeInReach(-1, 6), Is.False, "no frontier evidence");
+			Assert.That(CrawlLink01.EdgeInReach(int.MaxValue, 6), Is.False);
+
+			for (var x = 0; x <= 12; x++)
+				for (var y = 0; y <= 12; y++)
+					Assert.That(CrawlLink01.EdgeInReach(new CVec(x, y).LengthSquared, 6), Is.EqualTo(new CVec(x, y).Length <= 6), "the same measure as CVec.Length <= ReachCells");
+		}
+
+		[Test]
+		public void F3_AFieldInReachParksBeforeTheRouteAndEveryGate()
+		{
+			var update = Section(Planner(), "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence(");
+			var edge = update.IndexOf("crawlTargetEdge = LinkTargetEdge(fields, Target.Value, buildingTiles);", StringComparison.Ordinal);
+			var park = update.IndexOf("if (CrawlLinkInReachParks(buildingTiles))\n\t\t\t{\n\t\t\t\tfrontSafety.ResetCorridor();\n\t\t\t\treturn;\n\t\t\t}", StringComparison.Ordinal);
+			Assert.That(edge, Is.GreaterThanOrEqualTo(0));
+			Assert.That(park, Is.GreaterThan(edge), "the field edge is the measure, not a route waypoint");
+			Assert.That(park, Is.LessThan(update.IndexOf("ApplyCrawlRoute(", StringComparison.Ordinal)));
+			Assert.That(park, Is.LessThan(update.IndexOf("var mandatoryPower = ", StringComparison.Ordinal)));
+			Assert.That(park, Is.LessThan(update.IndexOf("crawlAllowance.ForTarget(", StringComparison.Ordinal)));
+
+			var link = Link01();
+			Assert.That(link, Does.Contain("bool CrawlLinkInReachOn => Info.CrawlLinkInReach && CrawlAdvanceOnlyOn && !ablateCrawlLinkInReach.Off(player, AblationIds.CrawlLinkInReach);"));
+			var parks = Section(link, "bool CrawlLinkInReachParks(List<CPos> buildingTiles)", "\n\t\t}\n");
+			Assert.That(parks, Does.Contain("if (!CrawlLink01.EdgeInReach(frontierSq, Info.ReachCells))"), "the planner's own claim reach");
+			Assert.That(parks, Does.Contain("crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;"), "the existing target park and duration");
+			Assert.That(parks, Does.Contain("RecordCrawlRefusal(\"in_reach_no_link\", target);"), "its own reason");
+			Assert.That(parks, Does.Contain("crawlTargetEdge = null;"));
+		}
+
+		[Test]
+		public void F3_OffInCodeArmedInYamlAndRegistered()
+		{
+			Assert.That(new ExpansionPlannerBotModuleInfo().CrawlLinkInReach, Is.False, "off in code");
+			Assert.That(Planner(), Does.Contain("public readonly bool CrawlLinkInReach = false;"));
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\tCrawlLinkInReach: true\n"));
+
+			Assert.That(AblationIds.CrawlLinkInReach, Is.EqualTo("crawl_link_in_reach"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain("crawl_link_in_reach"));
+
+			var switches = Fixture("increment_switches.yaml");
+			Assert.That(switches, Does.Contain("\n  crawl_link_in_reach: [crawl_advance_search]"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_in_reach: restraint"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_in_reach:               # CRAWL-LINK-01 F3"));
+			Assert.That(switches, Does.Contain("\n      CrawlLinkInReach: true\n"));
+		}
 	}
 }

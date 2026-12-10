@@ -4737,6 +4737,8 @@ Player:
 		CrawlLinkBotCap: true
 		CrawlLinkBotCapLinks: 4
 		CrawlLinkBotCapTicks: 3000
+		# CRAWL-LINK-01 F3 IN REACH (ablation row crawl_link_in_reach; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): no crawl link is wanted while the own frontier has the target field's edge within ReachCells; the target parks (in_reach_no_link). Needs CrawlAdvanceOnly.
+		CrawlLinkInReach: true
 		# YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): an own yard that appears, is lost, is captured or transforms refreshes the planner's yard list and the ExpandContext generation at once, not at the next 250-tick replan.
 		YardRefresh: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves

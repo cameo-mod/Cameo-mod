@@ -19,5 +19,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// F2 (switch CrawlLinkBotCap). Off = only the TF-1 per-target allowance bounds the links, and it opens a fresh episode for every new target field.
 		public const string CrawlLinkBotCap = "crawl_link_bot_cap";
+
+		// F3 (switch CrawlLinkInReach). Off = a link is wanted while the field's hops (measured to its centre) stay above 0, also when the frontier already touches the field's edge.
+		public const string CrawlLinkInReach = "crawl_link_in_reach";
 	}
 }

@@ -33,6 +33,7 @@ needs:
   crawl_parity_clock_hold: [crawl_goal_flap_guard, BY_crawl_safety]  # CRAWL-FIX-E X2 change 4 (review R5): CrawlParityClockHoldOn = CrawlGoalFlapGuardOn && not ablated; only a parity refusal of the safety gates (e) starts a hold, and it applies only with the pause bound (armed in ai.yaml, no group); without them the group is inert (fail closed)
   crawl_link_probe: [crawl_advance_search]  # CRAWL-FIX-E X6 (review R3): CrawlExhaustedKeepCashOn = CrawlExhaustedKeepCash && CrawlAdvanceSearchOn (the probe IS the advance search); per queue it also needs queue_busy_01 (armed in ai.yaml, no group); without them the group is inert (fail closed)
   crawl_link_probe_veto: [crawl_link_probe]  # CRAWL-LINK-01 F1: CrawlLinkProbeVetoOn = CrawlLinkProbeVeto && CrawlExhaustedKeepCashOn (the veto acts on the probe's refusal); without the probe the group is inert (fail closed)
+  crawl_link_in_reach: [crawl_advance_search]  # CRAWL-LINK-01 F3: CrawlLinkInReachOn = CrawlLinkInReach && CrawlAdvanceOnlyOn (its park is the advance law's target park); without it the group is inert (fail closed)
 
 effect_classes:
   crawl_field_lookahead: restraint
@@ -76,6 +77,7 @@ effect_classes:
   crawl_link_probe: restraint  # CRAWL-FIX-E X6: a crawl link whose forward search is proven exhausted is not started (the cash stays, the QUEUE-BUSY rescue takes the lane, the target parks); with nothing else feasible the link starts as before
   crawl_link_probe_veto: restraint  # CRAWL-LINK-01 F1: a crawl link the probe proved exhausted is never started, also when nothing else is feasible (K1 off); the target parks at the claim
   crawl_link_bot_cap: restraint  # CRAWL-LINK-01 F2: at most CrawlLinkBotCapLinks paid crawl links per CrawlLinkBotCapTicks per bot across every field (on top of the TF-1 per-target allowance); a refused link is a TF-1 budget refusal
+  crawl_link_in_reach: restraint  # CRAWL-LINK-01 F3: no crawl link is wanted while the own frontier has the target field's edge within ReachCells; the target parks (in_reach_no_link)
   BV_m13_liveness: restraint
   TF4_turtle_fallback_expiry: restraint
   D_zone_topology: capability
@@ -568,6 +570,9 @@ groups:
   crawl_link_bot_cap:                # CRAWL-LINK-01 F2 (switch CrawlLinkBotCap; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A). No group dependency (needs BoundCrawlLinkSupply, armed in ai.yaml, no group; the cap values CrawlLinkBotCapLinks/CrawlLinkBotCapTicks are set in ai.yaml). Off = only the per-target allowance bounds the links.
     ExpansionPlannerBotModule:
       CrawlLinkBotCap: true
+  crawl_link_in_reach:               # CRAWL-LINK-01 F3 (switch CrawlLinkInReach; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A). Needs crawl_advance_search (CrawlAdvanceOnly). Off = the link is wanted while the field's hops (to its centre) stay above 0.
+    ExpansionPlannerBotModule:
+      CrawlLinkInReach: true
   prod_cap_01:                       # PROD-CAP-01 (FIX_PLAN_20261209B F2). Off = the production cycle stays behind S5-S7 and needs the tier line or sustained cash.
     BaseBuilderBotModuleCA:
       ProdCap: true

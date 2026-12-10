@@ -8,6 +8,8 @@
  */
 #endregion
 
+using System;
+using System.Collections.Generic;
 using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
@@ -52,6 +54,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlLinkBotCapRefusing = !admits;
 #endif
 			return admits;
+		}
+
+		// F3 (row crawl_link_in_reach): needs the advance law, whose target park (crawlParkedUntil) the field scoring honours.
+		AblationLatch ablateCrawlLinkInReach;
+
+		bool CrawlLinkInReachOn => Info.CrawlLinkInReach && CrawlAdvanceOnlyOn && !ablateCrawlLinkInReach.Off(player, AblationIds.CrawlLinkInReach);
+
+		// The frontier (the own buildable-area tiles) is within the claim reach of the field's edge (crawlTargetEdge, LinkTargetEdge: the field cell nearest those tiles): the target parks as
+		// CrawlLinkNoAdvance parks it (crawlParkedUntil, CrawlNoAdvanceParkTicks) with its own reason, and the edge is not published. One pass over the tiles the plan already holds, per replan.
+		bool CrawlLinkInReachParks(List<CPos> buildingTiles)
+		{
+			if (!CrawlLinkInReachOn || Target is not FieldScore target || crawlTargetEdge is not CPos edge || buildingTiles.Count == 0)
+				return false;
+
+			var frontierSq = int.MaxValue;
+			foreach (var b in buildingTiles)
+				frontierSq = Math.Min(frontierSq, (b - edge).LengthSquared);
+
+			if (!CrawlLink01.EdgeInReach(frontierSq, Info.ReachCells))
+				return false;
+
+			crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
+			crawlTargetEdge = null;
+			RecordCrawlRefusal("in_reach_no_link", target);
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 in_reach_no_link: parked target field {target.Index} at {target.Center} for {Info.CrawlNoAdvanceParkTicks} ticks, frontier distSq {frontierSq} to the edge {edge} is within the reach {Info.ReachCells}, at tick {world.WorldTick}");
+#endif
+			return true;
 		}
 	}
 }
