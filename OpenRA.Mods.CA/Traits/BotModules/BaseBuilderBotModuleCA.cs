@@ -81,9 +81,6 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Tells the AI what building types are considered silos (resource storage).")]
 		public readonly FrozenSet<string> SiloTypes = FrozenSet<string>.Empty;
 
-		[Desc("Tells the AI what building types are considered fragile.")]
-		public readonly FrozenSet<string> FragileTypes = FrozenSet<string>.Empty;
-
 		[Desc("Production queues AI uses for buildings.")]
 		public readonly FrozenSet<string> BuildingQueues = new HashSet<string> { "Building" }.ToFrozenSet();
 
@@ -904,44 +901,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Player player;
 		readonly ProductionCostCache costCache = new();
 
-		// FRAGILE-TEMPLATE-01 (Orchestrator ruling cacdb20a): the 123 marked actors that a bot queue can build (the buildable extras).
-		// Source: Cameo-mod-fleet/pending/CM_FRAGILE_BUILDABLE_EXTRAS_01.md. Each is marked BotFragile in the yaml templates or by hand.
-		static readonly FrozenSet<string> CuratedFragileBuildable = new[]
-		{
-			"2100LAS", "2100OIL", "2100RF", "2100SCAVTECH",
-			"2100SCAVWARE", "ATEK.ANSWER", "BHEYE", "BHTMPL",
-			"CITYAIRPORT", "CITYCASINO", "CITYR", "DTBIO",
-			"DTEYE", "DTHQ", "EDEN_SPACEPORT", "N64EYE",
-			"N64TMPL", "OILB.Building", "PDOX.camea", "PLYMOUTH_SPACEPORT",
-			"WIN98_HARDWARE", "WOLFSTATUE", "WOLFSTEK", "awbigcrystal",
-			"awcity", "awcitybh", "awcitybm", "awcityge",
-			"awcityids", "awcityyc", "awsilo", "awsupermissile",
-			"awvolcano", "cabal_core", "cabal_techcenter", "chsilo",
-			"dririft.imperium", "drpplant1.freedomguard", "drwaterextract.freedomguard", "drwaterextract.imperium",
-			"drwaterextract.terror", "dunepalace", "forgotten_chemicalplant", "forgotten_church",
-			"forgotten_tiberiumspike", "forgotten_veinhole", "glblackmarket", "glstorm",
-			"harkonnen_starport", "iokblackmarket", "iokscudtemple", "leangcannon",
-			"leangsilo", "leangstorm", "mslo.camea", "ordos_palace",
-			"protoss_fleetbeacon", "scacademy.actibliz", "scarmory.actibliz", "scengineeringbay.actibliz",
-			"scfleetbeacon.actibliz", "schsilo", "schwarzermond_gravitycore", "scsciencefacility.actibliz",
-			"sglblackmarket", "sglscrapyard", "sglsilo", "sglstorm",
-			"sowabcfactory", "sowasteroidstation", "sowgoldmine", "sowgoldmine.bot",
-			"steelconsortium_geothermalreactor", "steelconsortium_orbitalcannonactivator", "stek.camea", "susacannon",
-			"susacannon_laser", "susacannon_super", "susadropzone", "susamissilesilo",
-			"swdtmpl", "sweye", "sweyee", "swpalace",
-			"swtmpl", "tafistofkane", "tagdifalcon", "tagdiion",
-			"tagdiskystrike", "tanodbladeofkane", "tanodeyeofkane", "tatacitus",
-			"td_gdi_advancedcommunicationscenter", "td_nod_templeofnod", "td_nod_templeprime", "ts_gdi_dropshipbay",
-			"ts_gdi_techcenter", "ts_gdi_upgrade_ioncannonuplink", "ts_gdi_upgrade_seekercontrol", "ts_gdi_upgradecenter",
-			"ts_nod_missilesilo", "ts_nod_techcenter", "ts_tiberiumpump", "usacannon",
-			"usadropzone", "valentine_cupido_house", "wc2_human_oil_platform", "wc2_humans_humangoldmine",
-			"wc2_humans_magetower", "wc2_orc_oil_platform", "wc2_orcs_orcgoldmine", "wc2_orcs_templeofthedamned",
-			"wc_h_stormwind", "wc_o_blackrockspire", "wh40korbitalrelay", "wh40kstrategy",
-			"wh40kstrategy.neutral", "wh40kstrategyc", "wh40kstrategym", "wh40kstrategyo",
-			"wh40kstrategyt", "xmas_santas_house", "zerg_overmind",
-		}.ToFrozenSet();
-
-		// FRAGILE-TEMPLATE-01: the fragile set = FragileTypes plus (BotFragile marker AND curated buildable); built once in Created.
+		// FRAGILE-TEMPLATE-01: the fragile set = the BotFragile marker set; built once in Created.
 		FrozenSet<string> fragileNames = FrozenSet<string>.Empty;
 		internal int ProductionCost(ProductionQueue queue, ActorInfo actorInfo) => costCache.Get(queue, actorInfo);
 		PlayerResources playerResources;
@@ -1784,20 +1744,13 @@ namespace OpenRA.Mods.CA.Traits
 			positionsUpdatedModules = self.Owner.PlayerActor.TraitsImplementing<IBotPositionsUpdated>().ToArray();
 			BaseExpansionModules = self.Owner.PlayerActor.TraitsImplementing<IBotBaseExpansion>().ToArray();
 
-			// FRAGILE-TEMPLATE-01: fragile = FragileTypes plus (BotFragile marker AND CuratedFragileBuildable). The marker set is read once.
+			// FRAGILE-TEMPLATE-01: fragile = the BotFragile marker set (templates and special cases), read once from the ruleset.
 			var rulesActors = self.World.Map.Rules.Actors;
 			var markedFragile = rulesActors.Where(a => a.Value.HasTraitInfo<BotFragileInfo>()).Select(a => a.Key).ToFrozenSet();
-			fragileNames = Info.FragileTypes.Union(markedFragile.Intersect(CuratedFragileBuildable)).ToFrozenSet();
+			fragileNames = markedFragile;
 #if CAMEO_DEV_LOGGING
-			// Load-time DEV parity report. listed-not-marked must reach zero before the hand list is removed (separate commit).
-			var listedNotMarked = Info.FragileTypes.Where(n => !markedFragile.Contains(n)).OrderBy(n => n, StringComparer.Ordinal).ToList();
-			var markedNotListed = markedFragile.Where(n => !Info.FragileTypes.Contains(n)).OrderBy(n => n, StringComparer.Ordinal).ToList();
-			var listedUnknown = Info.FragileTypes.Where(n => !rulesActors.ContainsKey(n)).OrderBy(n => n, StringComparer.Ordinal).ToList();
-			Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-PARITY listed={Info.FragileTypes.Count} marked={markedFragile.Count} listed-not-marked={listedNotMarked.Count} [{string.Join(",", listedNotMarked)}] marked-not-listed={markedNotListed.Count} listed-unknown={listedUnknown.Count} [{string.Join(",", listedUnknown)}]");
-			// Buildable extras: marked-not-listed actors that a bot queue can build. Only these may join the curated set.
-			var botQueues = Info.BuildingQueues.Concat(Info.DefenseQueues).ToFrozenSet();
-			var buildableExtras = markedNotListed.Where(n => rulesActors[n].TraitInfos<BuildableInfo>().Any(b => b.Queue.Overlaps(botQueues))).ToList();
-			Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-BUILDABLE-EXTRAS count={buildableExtras.Count} curated={CuratedFragileBuildable.Count} [{string.Join(",", buildableExtras)}]");
+			// FRAGILE-TEMPLATE-01: DEV dump of the marker list (the fragile set itself).
+			Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-MARKER-LIST count={markedFragile.Count} [{string.Join(",", markedFragile.OrderBy(n => n, StringComparer.Ordinal))}]");
 #endif
 
 			var i = 0;

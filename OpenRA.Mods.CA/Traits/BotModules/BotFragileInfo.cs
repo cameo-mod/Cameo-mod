@@ -14,7 +14,7 @@ namespace OpenRA.Mods.CA.Traits
 {
 	// FRAGILE-TEMPLATE-01: a marker with no logic. The Cameo rules put BotFragile on the fragile templates
 	// (^Superweapon, ^PrimarySuperweapon, the cash-trickler templates, ^IsTechnoBuilding) and on the special cases.
-	// The bot reads it with HasTraitInfo<BotFragileInfo>() and unions it with the transitional FragileTypes list.
+	// The bot reads it with HasTraitInfo<BotFragileInfo>() and the bot fragile set is exactly the marker set.
 	[Desc("Marks the actor as fragile for the bot (no runtime logic).")]
 	public class BotFragileInfo : TraitInfo
 	{

@@ -103,10 +103,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			try
 			{
 				tagMap = BotTargetTags.BuildTagMap(world.Map.Rules);
-				rulesetFragileTypes = PlayerTelemetryMath.UnionFragileTypes(
-					world.Map.Rules.Actors.TryGetValue(SystemActors.Player.ToString().ToLowerInvariant(), out var playerActorInfo)
-						? playerActorInfo.TraitInfos<BaseBuilderBotModuleCAInfo>().Select(i => i.FragileTypes)
-						: null);
+				rulesetFragileTypes = world.Map.Rules.Actors.Where(a => a.Value.HasTraitInfo<BotFragileInfo>()).Select(a => a.Key).ToHashSet(StringComparer.Ordinal);
 				categoryCache = new Dictionary<string, string>(StringComparer.Ordinal);
 				techDepth = BuildTechDepths(world.Map.Rules);
 				superpowerTokens = BuildSuperpowerTokens(world.Map.Rules);
