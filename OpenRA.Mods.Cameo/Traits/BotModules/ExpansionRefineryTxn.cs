@@ -66,6 +66,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int SharedYieldUntil = int.MinValue;
 			public int PickedTick = -1;
 			public int PickSeenTick = -1;
+
+			// EXP-FOLLOWUP-01 (d1) (M7 site ladder, row exp_site_ladder). Kept in every build (F9); only the rows are DEV. The rung itself is never stored (F3):
+			// SiteRung is the label last LOGGED and SiteCounts the counts last logged, so exp_site_state is written on a change only. DeathTick/LostCause = the
+			// yard was killed, sold or captured (row exp_yard_lost); PackedTick = it turned back into an MCV (row exp_yard_packed, F4: not a loss).
+			public int DeathTick = -1;
+			public string LostCause;
+			public int PackedTick = -1;
+			public string SiteRung;
+			public ExpansionSiteLadder.Counts SiteCounts;
 		}
 
 		readonly Dictionary<uint, Record> byYard = new();
@@ -378,15 +387,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>
 		/// A record lives exactly as long as its yard (bounded by the number of live expansion yards). It is what keeps the farther search and the want alive
 		/// while the yard has no refinery (R_EXP_REF_TXN_01 delta F2), and what keeps the yard a defence objective while its cover is short (S5 fix round).
+		/// EXP-FOLLOWUP-01 (d1): the records removed are returned (null = none), so the site ladder can report a loss it has not seen yet (exp_yard_lost).
 		/// </summary>
-		internal void Prune(IReadOnlyCollection<uint> liveYardIds)
+		internal List<Record> Prune(IReadOnlyCollection<uint> liveYardIds)
 		{
 			if (liveYardIds == null)
-				return;
+				return null;
 
+			List<Record> removed = null;
 			foreach (var id in byYard.Keys.ToArray())
-				if (!liveYardIds.Contains(id))
-					byYard.Remove(id);
+				if (!liveYardIds.Contains(id) && byYard.Remove(id, out var r))
+					(removed ??= new List<Record>()).Add(r);
+
+			return removed;
 		}
 	}
 }

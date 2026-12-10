@@ -693,6 +693,11 @@ namespace OpenRA.Mods.CA.Traits
 			"the refinery completes (ExpansionSafetyScanCells is the site radius). Gated by SwitchCondition. Off = the old path unchanged.")]
 		public readonly bool ExpYardP1RefineryEnabled = false;
 
+		[Desc("EXP-FOLLOWUP-01 (d) (M7 site ladder, row exp_site_ladder; EXP_FOLLOWUP_01_RULING items 2-4): the expansion yard's site ladder after its refinery",
+			"(P2 sized defences, P3 one production building of each type, P4 depot and radar). d1 adds the switch only: nothing reads it yet. The ladder state and",
+			"its DEV rows live on the expansion planner (ExpansionPlannerBotModule.ExpSiteLadder). Gated by SwitchCondition. Off = no ladder.")]
+		public readonly bool ExpSiteLadderEnabled = false;
+
 		[Desc("SUSTAINED-CASH-01: ticks the bank must stay above the tier line, unbroken.")]
 		public readonly int SustainedCashTicks = 1500;
 
@@ -1034,6 +1039,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool BuildingIdleSweepArmed => Info.BuildingIdleSweepActive && switchesActive;
 		public bool ExpansionSafetyArmed => Info.ExpansionRefinerySafety && switchesActive;
 		public bool ExpYardP1RefineryArmed => Info.ExpYardP1RefineryEnabled && switchesActive; // EXP-FOLLOWUP-01 (c)
+		public bool ExpSiteLadderArmed => Info.ExpSiteLadderEnabled && switchesActive; // EXP-FOLLOWUP-01 (d1): no reader yet (d2/d3)
 
 		// Reuse the same home/remote boundary as expansion-refinery safety.
 		public bool IsRemoteExpansionCell(CPos cell) => initialBaseCenter != default

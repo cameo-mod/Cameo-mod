@@ -45,6 +45,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			txnHooked = true;
 			world.ActorAdded += TxnActorAdded;
+			HookSiteLadder(info);
 		}
 
 		void UnhookRefineryTxn()
@@ -53,6 +54,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				world.ActorAdded -= TxnActorAdded;
 
 			txnHooked = false;
+			UnhookSiteLadder();
 		}
 
 		// The engine's transform adds the new yard inside the frame-end task that marked the old MCV for disposal: at this moment the MCV is still in the world,
@@ -61,6 +63,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			if (a.Owner != player)
 				return;
+
+			// EXP-FOLLOWUP-01 (d1) (F4): an MCV added by a ladder yard's own transform is that yard packing up, not a loss (row exp_yard_packed).
+			if (refineryTxn.Count > 0 && a.Info.HasTraitInfo<TransformsInfo>() && SiteLadderOn)
+				SiteLadderNotePacked(a);
 
 			// The receipt (S5 fix round): an own refinery created exactly at a site this planner's yard ordered. Only this makes a record "placed".
 			if (refineryTxn.Count > 0 && a.Info.HasTraitInfo<RefineryInfo>() && ExpRefTxnOn)
@@ -176,7 +182,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var miss in refineryTxn.TakeMisses(now, Info.ExpRefTxnDeadlineTicks))
 				RecordTxn("exp_ref_deadline_miss", miss, now);
 
-			refineryTxn.Prune(liveYardIds);
+			// EXP-FOLLOWUP-01 (d1): a record pruned with no pack-up or loss seen yet is reported lost here (exp_yard_lost).
+			var pruned = refineryTxn.Prune(liveYardIds);
+			if (pruned != null && SiteLadderOn)
+				foreach (var r in pruned)
+					SiteLadderPruned(r, now);
 		}
 
 		// A yard the distance matcher paired gets the same record (its deploy tick is the tick it was first seen, at most one replan late).

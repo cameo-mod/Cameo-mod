@@ -512,6 +512,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"threat needed; it asks whenever its cover is short). Needs ExpRefTxn and ExpansionRefineryDefence. Off = only an operational, threatened expansion refinery asks.")]
 		public readonly bool ExpYardDefence = false;
 
+		[Desc("EXP-FOLLOWUP-01 (d1), row exp_site_ladder (M7 site ladder): every expansion yard with an exp_ref_txn record keeps its site counts (refinery, defence value",
+			"through SiteDefenceValue.Friendly, defences, production kinds, depot, radar) inside the base builder's ExpansionSafetyScanCells, read in the replan census,",
+			"and a rung derived from them (P1 refinery, P2 defence value below 600, P3 a production kind missing, P4 depot or radar missing, else Done). DEV rows:",
+			"exp_site_state on a change only, exp_yard_lost when the yard is killed, sold or captured, exp_yard_packed when it turns back into an MCV. No order, no",
+			"queue item and no placement changes in d1. Needs ExpRefTxn. Off = no ladder state and no rows.")]
+		public readonly bool ExpSiteLadder = false;
+
 		[Desc("REF-1: ticks an anchor stays pending after a produced refinery was committed to it — covers the window",
 			"between the placement order and the building landing so a second refinery cannot claim the same anchor.")]
 		public readonly int AnchorClaimPendingTicks = 2000;
@@ -4416,10 +4423,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					anchorProviders = CollectCrawlBaseProviders();
 			}
 
+			// EXP-FOLLOWUP-01 (d1): the site ladder's counts ride on this walk (no second actor walk); null = ladder off or no ladder yard.
+			var siteLadder = SiteLadderBegin();
+
 			foreach (var a in world.Actors)
 			{
 				if (a.Owner != player || a.IsDead || !a.IsInWorld)
 					continue;
+
+				if (siteLadder != null && a.Info.HasTraitInfo<BuildingInfo>())
+					SiteLadderTally(siteLadder, a);
 
 				// CB_frontier_observe: the shadow's watch census + ARM evidence — own in-world buildings
 				// (the pass's own convention: construction state is not distinguished anywhere) and own
@@ -4544,6 +4557,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				RefineryTxnCensus(yardObservations, liveYardIds);
+				SiteLadderSettle(siteLadder);
 				if (Info.DriveRefineries && fields != null)
 				{
 					var deployAnnulus = DeployAnnulusRadii();
