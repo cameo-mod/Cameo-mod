@@ -58,6 +58,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ProdCapCA.Short(true, 1000, 2000, 3, 0, 0, 1000), Is.False);
 		}
 
+		// C2 veto and unit-cap guard (DESIGN_05 section 2.2 and 2.4).
+		[Test]
+		public void IdleVetoIsAfterTwelveHundredTicksAndTheUnitCapGuardCountsNothing()
+		{
+			Assert.That(ProdCapCA.IdleVetoTicks, Is.EqualTo(1200));
+			Assert.That(ProdCapCA.Vetoed(0, 1199, ProdCapCA.IdleVetoTicks), Is.False, "not vetoed one tick early");
+			Assert.That(ProdCapCA.Vetoed(0, 1200, ProdCapCA.IdleVetoTicks), Is.True, "vetoed at 1200");
+			Assert.That(ProdCapCA.CountedFeasibleIdle(false, 2), Is.EqualTo(2));
+			Assert.That(ProdCapCA.CountedFeasibleIdle(true, 2), Is.Zero, "unit cap reached: a feasible idle queue counts for nothing");
+		}
+
 		// C2 (DESIGN_05 section 2 / section 8): a feasible idle, non-vetoed unit queue means capacity is not short; a factory is not added while it can be filled.
 		[Test]
 		public void T18FeasibleIdleQueueMeansNotShortAndVetoLetsTheBankDecide()

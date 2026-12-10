@@ -53,5 +53,14 @@ namespace OpenRA.Mods.CA.Traits
 			var free = bank - Math.Max(0, reserve);
 			return free > 0 && free > spendable * Math.Max(1, surplusPermille) / 1000;
 		}
+
+		/// <summary>C2 (DESIGN_05 section 2.2): a feasible idle unit queue unfilled for this many ticks is vetoed (not counted), so a factory may be added.</summary>
+		public const int IdleVetoTicks = 1200;
+
+		/// <summary>True once a feasible idle queue, first seen at <paramref name="idleSince"/>, has stayed unfilled for <paramref name="vetoTicks"/>.</summary>
+		public static bool Vetoed(int idleSince, int now, int vetoTicks) => now - idleSince >= vetoTicks;
+
+		/// <summary>C2 unit-cap guard (DESIGN_05 section 2.4): with the UnitBuilder unit cap reached a factory is useless, so no idle queue is counted.</summary>
+		public static int CountedFeasibleIdle(bool capReached, int feasibleNotVetoed) => capReached ? 0 : feasibleNotVetoed;
 	}
 }
