@@ -72,6 +72,7 @@ effect_classes:
   wave_bar_value_aware: capability    # ARMY-BLOB-01 F1e E2: the WAVE-MIN unit bar drops to ceil(value bar / mean eligible combat unit value) when the combat units carry the value bar alone (learned floor, never above the tier bar), frozen per team order; value bar unchanged
   tl_contest_target: capability       # ARMY-BLOB-01 F1e E1: the leader's order-target pick takes a published contest target (crawl_contest) after the focus tier, re-checked on its own ready blob at the shared engage line; skipped when stale, superseded, below the line, all-in or under home defence
   tp_quota_fair: neutral               # TP-2 S2 (f): quota accounting (true-up, prep charge) and a FIFO carry of refused squads; changes which plan runs when, not what a plan does
+  perf_bb_sweep_memo: neutral  # PERF-BB-01 Lane A: the base builder's gap buffer and advisor legal-cell list are built once per sweep and reused; identical cells and picks, no new order, nothing refused
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
   crawl_route: capability  # CRAWL-LEARN-01 L2: the crawl link aims at the next waypoint of a buildable-cell path around cliffs and water; a goal with no path is parked instead of aimed at straight
@@ -693,3 +694,6 @@ groups:
   eng_transport_handoff:             # BOT-WORLD-MODEL-01 step 3 (design 05 section 4.6). Needs a transport provider on the bot (none = no effect); uses ER_route_retry for the wait when armed. Off = a refused capture is only skipped.
     EngineerBotModule:
       TransportHandoff: true
+  perf_bb_sweep_memo:                # PERF-BB-01 Lane A. No prerequisite. Off = every placement search rebuilds the gap buffer and the legal-cell list (same cells, slower).
+    BaseBuilderBotModuleCA@generic:
+      PerfSweepMemo: true

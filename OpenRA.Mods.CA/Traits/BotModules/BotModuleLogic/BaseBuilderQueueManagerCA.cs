@@ -4341,9 +4341,19 @@ namespace OpenRA.Mods.CA.Traits
 			if (playerBuildings == null)
 				return new HashSet<CPos>();
 
-			return BuildingGapRule.BufferCells(
-				playerBuildings.SelectMany(b => b.Info.TraitInfoOrDefault<BuildingInfo>()?.Tiles(b.Location) ?? Enumerable.Empty<CPos>()), gap);
+			// PERF-BB-01 Lane A: one build per (sweep, gap). playerBuildings is one array per sweep and every caller only reads the set.
+			if (baseBuilder.PerfSweepMemoArmed)
+				return sweepMemo.Buffer(playerBuildings, gap, () => BuildOwnBuildingBufferCells(gap));
+
+			return BuildOwnBuildingBufferCells(gap);
 		}
+
+		HashSet<CPos> BuildOwnBuildingBufferCells(int gap) =>
+			BuildingGapRule.BufferCells(
+				playerBuildings.SelectMany(b => b.Info.TraitInfoOrDefault<BuildingInfo>()?.Tiles(b.Location) ?? Enumerable.Empty<CPos>()), gap);
+
+		// PERF-BB-01 Lane A (row perf_bb_sweep_memo): the gap buffer and the advisor's legal cells, reused inside one sweep. Results are identical; see PlacementSweepMemo.
+		readonly PlacementSweepMemo sweepMemo = new();
 
 		// Cameo: ask the first ACTIVE defence-placement advisor (resolved on each use, so a late-enabled one is seen)
 		// for a cell. canPlace is the check findPos applies.
@@ -4379,6 +4389,18 @@ namespace OpenRA.Mods.CA.Traits
 			var baseCenter = baseCenterOverride ?? baseBuilder.GetBaseCenterForActor(actorInfo);
 			var spacingAdvisor = player.PlayerActor.TraitsImplementing<IBotPlacementAdvisor>().FirstOrDefault(a => a.IsActive);
 			var gap = BuildingGapRule.Resolve(spacingAdvisor, false);
+
+			// PERF-BB-01 Lane A: the same key in the same tick and sweep returns a copy of the list built before (the bypass path asks two or three times).
+			if (baseBuilder.PerfSweepMemoArmed && playerBuildings != null)
+				return sweepMemo.Legal(world.WorldTick, playerBuildings, actorInfo, distanceToBaseIsImportant, producer, baseCenter, gap,
+					() => BuildAdvisorLegalCells(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap));
+
+			return BuildAdvisorLegalCells(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap);
+		}
+
+		List<CPos> BuildAdvisorLegalCells(ActorInfo actorInfo, BuildingInfo bi, bool distanceToBaseIsImportant, Actor producer, CPos baseCenter, int gap)
+		{
+			var legal = new List<CPos>();
 			var ownBuildingBuffer = gap > 0 ? OwnBuildingBufferCells(gap) : null;
 
 			foreach (var cell in world.Map.FindTilesInAnnulus(baseCenter, baseBuilder.Info.MinBaseRadius,

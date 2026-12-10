@@ -6760,6 +6760,8 @@ Player:
 		PlaceAnywhere: true
 		# PLACE-ANYWHERE-02 (row place_anywhere_02): the whole-area search covers the engine's own domain (whole map for a building with no buildable-area requirement, allied areas in view with the ally build option) and a finished pass is rerun when the provider set changed under it.
 		PlaceAnywhereFullDomain: true
+		# PERF-BB-01 Lane A (row perf_bb_sweep_memo): the gap buffer and the advisor's legal cells are built once per sweep and reused; same cells and picks, less time per READY visit.
+		PerfSweepMemo: true
 		# QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (MCV prerequisite first); a latch or another item's hold never stops it; BuildingDelays and BuildingLimits stand; row queue_busy_01.
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.
