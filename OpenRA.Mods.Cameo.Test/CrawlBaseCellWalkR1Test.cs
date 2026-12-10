@@ -86,6 +86,25 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ANewProbeKeyClearsTheLastStepAndAnOldWalkStartsOver()
+		{
+			// Fable 2194e410 N2/N3.
+			var record = new CrawlProbeCA.Record();
+			record.Set("powr", new CPos(1, 1), new CPos(0, 0), CrawlProbeCA.Verdict.Exhausted, null, 0, 0, 10);
+			record.BaseCellWalkTick = 10;
+			record.BaseCellScanned = 400;
+			record.BaseCellUs = 900;
+			record.Set("powr", new CPos(2, 2), new CPos(0, 0), CrawlProbeCA.Verdict.Exhausted, null, 0, 0, 30);
+			Assert.That(record.BaseCellWalkTick, Is.EqualTo(-1));
+			Assert.That(record.BaseCellScanned, Is.EqualTo(-1));
+			Assert.That(record.BaseCellUs, Is.EqualTo(-1));
+
+			Assert.That(CrawlProbeCA.BaseCellWalkStale(-1, 100), Is.True, "never stepped");
+			Assert.That(CrawlProbeCA.BaseCellWalkStale(100, 100 + CrawlProbeCA.BaseCellRecheckTicks - 1), Is.False);
+			Assert.That(CrawlProbeCA.BaseCellWalkStale(100, 100 + CrawlProbeCA.BaseCellRecheckTicks), Is.True);
+		}
+
+		[Test]
 		public void TheProbeRowCarriesTheWalkStep()
 		{
 			var line = CrawlDecisionLog.LinkProbeLine(3, 700, "powr", new CPos(60, 61), "exhausted", 128, "keep_cash", "", 40, 400, 1234).Build();

@@ -99,10 +99,13 @@ namespace OpenRA.Mods.CA.Traits
 				},
 				() =>
 				{
-					if (CrawlProbeBaseCell(queue.Actor, info))
+					if (CrawlProbeBaseCell(queue.Actor, info, out var walkEnded))
 						return true;
 
-					crawlProbeNoBaseCell = link;
+					// Crawl R1 (Fable 2194e410 N1): "no legal space" only once the walk proved it; a walk still running is not a reason yet.
+					if (walkEnded)
+						crawlProbeNoBaseCell = link;
+
 					return false;
 				},
 				() => law.TryClaimCrawlLink(queue.Actor, link, baseBuilder.ProductionCost(queue, info)));
@@ -110,10 +113,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		// K1's legal base cell: the engine's placement and adjacency tests on the base annulus the base-cell fallback searches (variant 0, no random draw), first hit wins. The answer is kept for
 		// CrawlProbeCA.BaseCellRecheckTicks on the probe record, so an idle lane does not walk the annulus every sweep.
-		bool CrawlProbeBaseCell(Actor producer, ActorInfo info)
+		bool CrawlProbeBaseCell(Actor producer, ActorInfo info, out bool ended)
 		{
 			var now = world.WorldTick;
 			var record = crawlProbe.Item == info.Name;
+			ended = true;
 			if (record && CrawlProbeCA.BaseCellCached(crawlProbe.BaseCellTick, now))
 				return crawlProbe.BaseCellOk;
 
@@ -136,7 +140,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Crawl R1: at most CrawlProbeCA.BaseCellWalkBudget cells per call. A pass keeps the centre it started with, so the resumed walk is the same annulus; a new pass draws the
 			// centre as master did. Without a record for this item (not reached today: the refused link is the probed item) the walk cannot resume and only its first window is tested.
-			var cursor = record ? crawlProbe.BaseCellCursor : 0;
+			// N3: a pass left unfinished for BaseCellRecheckTicks starts over (cells before the cursor may have become legal meanwhile).
+			var cursor = record && !CrawlProbeCA.BaseCellWalkStale(crawlProbe.BaseCellWalkTick, now) ? crawlProbe.BaseCellCursor : 0;
 			var centre = cursor > 0 ? crawlProbe.BaseCellCentre : baseBuilder.GetBaseCenterForActor(info);
 			var step = CrawlProbeCA.WalkBaseCells(world.Map.FindTilesInAnnulus(centre, baseBuilder.Info.MinBaseRadius, baseBuilder.Info.MaxBaseRadius), cursor,
 				CrawlProbeCA.BaseCellWalkBudget, cell => world.CanPlaceBuilding(cell, info, bi, null) && bi.IsCloseEnoughToBase(world, player, info, producer, cell));
@@ -145,6 +150,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				crawlProbe.BaseCellCursor = step.Cursor;
 				crawlProbe.BaseCellCentre = centre;
+				crawlProbe.BaseCellWalkTick = now;
 				crawlProbe.BaseCellScanned = step.Tested;
 #if CAMEO_DEV_LOGGING
 				crawlProbe.BaseCellUs = (System.Diagnostics.Stopwatch.GetTimestamp() - walkStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
@@ -158,6 +164,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
+			ended = step.Ended;
 			return step.Ended && step.Ok;
 		}
 

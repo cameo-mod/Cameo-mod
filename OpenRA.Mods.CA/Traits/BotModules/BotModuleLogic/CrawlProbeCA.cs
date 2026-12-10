@@ -116,6 +116,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public const int BaseCellWalkBudget = 400;
 
+		/// <summary>Crawl R1 (Fable 2194e410 N3): a walk whose last step is this old (or that never stepped) starts over from the first cell.</summary>
+		public static bool BaseCellWalkStale(int lastStepTick, int now) => lastStepTick < 0 || now - lastStepTick >= BaseCellRecheckTicks;
+
 		/// <summary>One bounded step of K1's base-cell walk. Ended = a legal cell was found or the annulus ran out; Cursor = the cells done so far in this pass (0 once it ended).</summary>
 		public readonly struct BaseCellStep
 		{
@@ -191,6 +194,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Crawl R1: the walk in progress (cells done in this pass and the pass's centre), and what the last call did (DEV row only).
 			public int BaseCellCursor;
+			public int BaseCellWalkTick = -1;
 			public CPos BaseCellCentre;
 			public int BaseCellScanned = -1;
 			public long BaseCellUs = -1;
@@ -205,6 +209,9 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					BaseCellTick = -1;
 					BaseCellCursor = 0;
+					BaseCellWalkTick = -1;
+					BaseCellScanned = -1;
+					BaseCellUs = -1;
 				}
 
 				Item = item;
