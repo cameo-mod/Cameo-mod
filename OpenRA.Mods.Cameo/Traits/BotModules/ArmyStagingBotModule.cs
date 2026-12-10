@@ -190,13 +190,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		IBotOwnAssets ownAssets;
+		bool ownAssetsResolved;
+
+		/// <summary>SHARED-INDEX-01: the own buildings of the shared own-asset index (same actors, same id order as the walk), or null when the index is not armed.</summary>
+		IReadOnlyList<Actor> OwnIndexedBuildings()
+		{
+			if (!ownAssetsResolved)
+			{
+				ownAssetsResolved = true;
+				ownAssets = player.PlayerActor.TraitsImplementing<IBotOwnAssets>().FirstOrDefault();
+			}
+
+			return ownAssets != null && ownAssets.Armed ? ownAssets.Of(OwnAssetClass.Building) : null;
+		}
+
 		void Recompute(int tick)
 		{
 			var centre = default(CPos);
 			var count = 0;
 			long sumX = 0, sumY = 0;
 			var buildings = new List<(CPos Cell, bool Armed)>();
-			foreach (var a in world.ActorsHavingTrait<Building>())
+
+			// SHARED-INDEX-01: the index when it is armed, else the world walk; the life and owner test below runs on both.
+			IEnumerable<Actor> ownBuildings = OwnIndexedBuildings();
+			ownBuildings ??= world.ActorsHavingTrait<Building>();
+			foreach (var a in ownBuildings)
 			{
 				if (a.Owner != player || a.IsDead || !a.IsInWorld)
 					continue;

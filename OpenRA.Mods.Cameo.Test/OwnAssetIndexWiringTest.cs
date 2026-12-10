@@ -70,6 +70,18 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheArmyStagingBaseCentreReadsTheIndexWhenArmedAndKeepsItsWalkOtherwise()
+		{
+			var staging = Source("mods/Cameo/Traits/BotModules/ArmyStagingBotModule.cs");
+			Assert.That(Count(staging, "OwnIndexedBuildings()"), Is.EqualTo(2), "one reader and the helper");
+			Assert.That(staging, Does.Contain("return ownAssets != null && ownAssets.Armed ? ownAssets.Of(OwnAssetClass.Building) : null;"));
+
+			// The fallback walk is still there, and one loop body with the original life and owner test serves both sources.
+			Assert.That(staging, Does.Contain("ownBuildings ??= world.ActorsHavingTrait<Building>();\n\t\t\tforeach (var a in ownBuildings)\n\t\t\t{\n\t\t\t\tif (a.Owner != player || a.IsDead || !a.IsInWorld)\n\t\t\t\t\tcontinue;"));
+			Assert.That(Count(staging, "world.ActorsHavingTrait<Building>()"), Is.EqualTo(1));
+		}
+
+		[Test]
 		public void TheSwitchIsRegistered()
 		{
 			var switches = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", "increment_switches.yaml")).Replace("\r\n", "\n");
