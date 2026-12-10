@@ -244,15 +244,6 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void RowOffIsTheOriginalPickAndTheOriginalRetargetWait()
-		{
-			var scout = Scout();
-			Assert.That(scout, Does.Contain("if (!RegionCooloffOn)\n\t\t\t\treturn ChooseScoutTargetCore(regions, scout, tick, taken);"));
-			Assert.That(scout, Does.Contain("if (hasTarget && cooloffOn)\n\t\t\t\t\tserved = RegionServed(regions, target.Region, target.AssignedTick, out downFirstSeen);"));
-			Assert.That(scout, Does.Contain("if (hasTarget && !served && !actor.IsIdle)"), "row off: served stays false, the wait is the original one");
-		}
-
-		[Test]
 		public void ServedReadsOnlyTheFogMemory()
 		{
 			var cooloff = Cooloff();

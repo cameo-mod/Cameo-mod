@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Mods.CA;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
@@ -37,12 +38,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public readonly int Start;
 			public readonly int End;
 
-			public Window(int start, int end)
+			// R_OBS_GAP_01 47cb4f3a C2: true for the learned cool-off of an unserved region (the window the N2 signals judge); false for the short
+			// cool-off of a served region (RetargetTicks), which only stops the scout from bouncing straight back.
+			public readonly bool Learned;
+
+			public Window(int start, int end, bool learned = true)
 			{
 				Start = start;
 				End = end;
+				Learned = learned;
 			}
 		}
+
+		/// <summary>The N2 outcome of one end of a look (DEV row only).</summary>
+		public enum Signal { None, Down, Up }
 
 		readonly Dictionary<int, Window> windows = new();
 
@@ -50,9 +59,86 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public static int ClampTicks(int ticks) => Math.Clamp(ticks, MinTicks, MaxTicks);
 
+		/// <summary>
+		/// The scan's retarget gate (the master rule, moved here unchanged so it can be driven by tests): an idle scout is retargeted at once, a moving one only
+		/// once RetargetTicks have passed since its assignment. R_OBS_GAP_01 47cb4f3a C2: "served" is not an input, so it can never shorten the wait.
+		/// </summary>
+		public static bool RetargetDue(bool idle, int assignedTick, int retargetTicks, int tick)
+		{
+			if (idle)
+				return true;
+
+			var cooldown = new BotCooldown();
+			cooldown.Start(assignedTick, retargetTicks);
+			return cooldown.Ready(tick);
+		}
+
 		/// <summary>K3: one building record serves the region it lies in when it was seen live after the assignment or first seen after it.</summary>
 		public static bool Serves(bool building, int firstSeenTick, int lastSeenTick, int assignedTick) =>
 			building && (lastSeenTick > assignedTick || firstSeenTick > assignedTick);
+
+		/// <summary>
+		/// R_OBS_GAP_01 47cb4f3a C2: the scout itself is near the building: the building cell lies within the scout's vision radius (+1 cell for the footprint) of the
+		/// scout. A building that another own or allied unit keeps in view is not "served" by a scout that is still far away.
+		/// </summary>
+		public static bool ScoutSaw(CPos scoutCell, CPos buildingCell, int visionCells)
+		{
+			var r = System.Math.Max(1, visionCells) + 1;
+			return (buildingCell - scoutCell).LengthSquared <= r * r;
+		}
+
+		/// <summary>
+		/// The served test over one remembered table (call once per enemy table; stops early when nothing more can change). A record serves region
+		/// <paramref name="region"/> when it is a building in that region (<paramref name="indexOf"/>), seen live or first seen after the assignment (K3) and near the
+		/// scout (C2). <paramref name="downFirstSeen"/> takes the first-seen tick of a serving building first seen inside the region's LEARNED cool-off window (N2 down).
+		/// Returns true when the scan may stop (served, and no down candidate is still to be looked for).
+		/// </summary>
+		internal static bool ScanServed(IEnumerable<ObservedActor> records, Func<CPos, int> indexOf, int region, int assignedTick, CPos scoutCell, int visionCells,
+			bool hasWindow, Window window, ref bool served, ref int downFirstSeen)
+		{
+			var lookForDown = hasWindow && window.Learned;
+			foreach (var seen in records)
+			{
+				if (!Serves(seen.Building, seen.FirstSeenTick, seen.LastSeenTick, assignedTick) || !ScoutSaw(scoutCell, seen.Location, visionCells))
+					continue;
+
+				if (indexOf(seen.Location) != region)
+					continue;
+
+				served = true;
+				if (!lookForDown)
+					return true;
+
+				if (DownSignal(window, seen.FirstSeenTick))
+				{
+					downFirstSeen = seen.FirstSeenTick;
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/// <summary>
+		/// The scout leaves its target region at its retarget (never earlier: served does not shorten RetargetTicks, C2). Served: any earlier window of the region is
+		/// replaced by a short served cool-off of <paramref name="servedTicks"/> (not learned), so the scout cannot bounce straight back; a serving building first seen
+		/// inside a LEARNED window is the N2 down signal. Not served: the N2 up signal when the region was re-assigned within 750 ticks after its learned window ended;
+		/// then a learned cool-off of <paramref name="learnedTicks"/> starts now. <paramref name="previous"/> is the window that was replaced (default when none).
+		/// </summary>
+		public Signal EndLook(int region, int assignedTick, bool served, int downFirstSeen, int tick, int learnedTicks, int servedTicks, out Window previous)
+		{
+			var had = windows.TryGetValue(region, out previous);
+			var learnedBefore = had && previous.Learned;
+			if (served)
+			{
+				windows[region] = new Window(tick, tick + Math.Max(0, servedTicks), false);
+				return learnedBefore && downFirstSeen >= 0 ? Signal.Down : Signal.None;
+			}
+
+			var signal = learnedBefore && UpSignal(previous, assignedTick) ? Signal.Up : Signal.None;
+			windows[region] = new Window(tick, tick + Math.Max(0, learnedTicks), true);
+			return signal;
+		}
 
 		/// <summary>N2 down: the serving building was first seen while the region was cooling (something new appeared while we looked away).</summary>
 		public static bool DownSignal(Window window, int firstSeenTick) => firstSeenTick >= window.Start && firstSeenTick < window.End;

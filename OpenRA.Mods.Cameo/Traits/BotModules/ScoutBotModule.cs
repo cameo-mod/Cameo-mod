@@ -109,8 +109,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly int FrontierDefaultVisionCells = 6;
 
 		[Desc("OBSERVATION-GAP P0 (ablation row scout_region_cooloff; DELTA_02 K3, DELTA_03 N2/N3): a scout target region is SERVED once the fog memory holds a building in it",
-			"seen live after the assignment or first seen after it; a served target is left at once for the next region. A region not served when its scout is retargeted cools",
-			"for the learned scout.region_cooloff_ticks and is skipped by the pick; when every stale region cools, the one whose cool-off ends first is picked. Off = the original pick, bit-identical.")]
+			"seen live after the assignment or first seen after it, within the scout's own vision reach. It is judged at the retarget (RetargetTicks still applies): a served region",
+			"cools for RetargetTicks, a region not served for the learned scout.region_cooloff_ticks, and the pick skips cooling regions; when every stale region cools, the soonest-ending",
+			"one that passes the normal pick's filters is picked. Off = the original pick, bit-identical.")]
 		public readonly bool RegionCooloffEnabled = false;
 
 		[Desc("OBSERVATION-GAP P0: the prior of the learned knob scout.region_cooloff_ticks (bounds 750..9000), read through the learned-knob seam; without a provider the prior stands.")]
@@ -247,27 +248,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (frontierOn)
 				PruneFrontierState();
 
-			// OBSERVATION-GAP P0 (row scout_region_cooloff): a served target is left at once; a target left unserved cools (DELTA_02 K3, DELTA_03 N2/N3).
+			// OBSERVATION-GAP P0 (row scout_region_cooloff; DELTA_02 K3, DELTA_03 N2/N3, R_OBS_GAP_01 C2): at the retarget (never earlier) the target is judged served
+			// or not; a served region cools for RetargetTicks, an unserved one for the learned cool-off.
 			var cooloffOn = RegionCooloffOn;
 			foreach (var scout in scouts.ToArray())
 			{
 				var actor = scout.Actor;
 				var hasTarget = scoutTargets.TryGetValue(actor, out var target);
-				var served = false;
-				var downFirstSeen = -1;
-				if (hasTarget && cooloffOn)
-					served = RegionServed(regions, target.Region, target.AssignedTick, out downFirstSeen);
+				if (hasTarget && !ScoutRegionCooloff.RetargetDue(actor.IsIdle, target.AssignedTick, Info.RetargetTicks, tick))
+					continue;
 
-				if (hasTarget && !served && !actor.IsIdle)
+				if (hasTarget && cooloffOn)
 				{
-					var retargetCooldown = new BotCooldown();
-					retargetCooldown.Start(target.AssignedTick, Info.RetargetTicks);
-					if (!retargetCooldown.Ready(tick))
-						continue;
-				}
-
-				if (hasTarget && cooloffOn)
+					var served = RegionServed(regions, actor, target.Region, target.AssignedTick, out var downFirstSeen);
 					EndRegionLook(target.Region, target.AssignedTick, served, downFirstSeen, tick);
+				}
 
 				if (frontierOn)
 					NoteFrontierVisit(regions, actor, tick);

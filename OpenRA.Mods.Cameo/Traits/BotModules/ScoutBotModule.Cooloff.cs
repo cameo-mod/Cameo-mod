@@ -65,11 +65,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>
-		/// K3: the region assigned at <paramref name="assignedTick"/> is served when a remembered enemy building in it was seen live after the assignment or first seen after it.
-		/// <paramref name="downFirstSeen"/> is the first-seen tick of a serving building first seen inside the region's cool-off window (the N2 down signal), else -1.
-		/// Cost: one pass over the remembered tables; the region lookup runs only for records that pass the tick test.
+		/// K3 + R_OBS_GAP_01 47cb4f3a C2: the region assigned at <paramref name="assignedTick"/> is served when a remembered enemy building in it was seen live after the
+		/// assignment or first seen after it, AND lies within the scout's own vision reach (a building another unit keeps in view does not serve a far scout). Asked only
+		/// at the scout's retarget, so served never shortens RetargetTicks. <paramref name="downFirstSeen"/> = the first-seen tick of a serving building first seen inside the
+		/// region's learned cool-off (N2 down), else -1. Cost: one pass over the remembered tables; the distance and region tests run only after the tick test.
 		/// </summary>
-		bool RegionServed(RegionMemory regions, int region, int assignedTick, out int downFirstSeen)
+		bool RegionServed(RegionMemory regions, Actor scout, int region, int assignedTick, out int downFirstSeen)
 		{
 			downFirstSeen = -1;
 			var situation = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation;
@@ -78,57 +79,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var hasWindow = regionCooloff.TryGet(region, out var window);
 			var served = false;
+			var scoutCell = scout.Location;
+			var vision = VisionCells(scout);
+			System.Func<CPos, int> indexOf = regions.IndexOf;
 			foreach (var enemy in situation.Enemies.Keys)
-			{
-				foreach (var seen in situation.Remembered(enemy))
-				{
-					if (!ScoutRegionCooloff.Serves(seen.Building, seen.FirstSeenTick, seen.LastSeenTick, assignedTick))
-						continue;
-
-					if (regions.IndexOf(seen.Location) != region)
-						continue;
-
-					served = true;
-					if (!hasWindow)
-						return true;
-
-					if (ScoutRegionCooloff.DownSignal(window, seen.FirstSeenTick))
-					{
-						downFirstSeen = seen.FirstSeenTick;
-						return true;
-					}
-				}
-			}
+				if (ScoutRegionCooloff.ScanServed(situation.Remembered(enemy), indexOf, region, assignedTick, scoutCell, vision, hasWindow, window, ref served, ref downFirstSeen))
+					break;
 
 			return served;
 		}
 
 		/// <summary>
-		/// The scout leaves its target region (served, or retargeted unserved). Served: the region's cool-off record is dropped (after the N2 down row when a serving building
-		/// was first seen inside it). Not served: the N2 up row when it was re-assigned within 750 ticks after its last cool-off ended, then a new cool-off starts now.
+		/// The scout leaves its target region at its retarget (ScoutRegionCooloff.EndLook): served = a short cool-off of RetargetTicks (no bounce back, C2) and the N2 down
+		/// row; not served = the N2 up row, then the learned cool-off.
 		/// </summary>
 		void EndRegionLook(int region, int assignedTick, bool served, int downFirstSeen, int tick)
 		{
-			var hasWindow = regionCooloff.TryGet(region, out var window);
-			if (served)
-			{
-				if (hasWindow)
-				{
-					if (downFirstSeen >= 0)
-						RecordCooloffSignal("down", region, window, assignedTick, downFirstSeen, tick);
+			var ticks = served ? Info.RetargetTicks : RegionCooloffTicksLearned;
+			var signal = regionCooloff.EndLook(region, assignedTick, served, downFirstSeen, tick, ticks, Info.RetargetTicks, out var previous);
+			if (signal == ScoutRegionCooloff.Signal.Down)
+				RecordCooloffSignal("down", region, previous, assignedTick, downFirstSeen, tick);
+			else if (signal == ScoutRegionCooloff.Signal.Up)
+				RecordCooloffSignal("up", region, previous, assignedTick, -1, tick);
 
-					regionCooloff.Forget(region);
-				}
-
-				return;
-			}
-
-			if (hasWindow && ScoutRegionCooloff.UpSignal(window, assignedTick))
-				RecordCooloffSignal("up", region, window, assignedTick, -1, tick);
-
-			var ticks = RegionCooloffTicksLearned;
-			regionCooloff.Start(region, tick, ticks);
-			RecordCooloffStart(region, assignedTick, ticks, tick);
+			if (!served)
+				RecordCooloffStart(region, assignedTick, ticks, tick);
 		}
 
 #if CAMEO_DEV_LOGGING
