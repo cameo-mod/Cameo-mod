@@ -146,11 +146,18 @@ namespace OpenRA.Mods.CA.Traits
 			Version++;
 		}
 
-		/// <summary>SHARED-INDEX-02 slice 1: changes only when the list of this ONE class changed. A value with several flags or none gives 0.</summary>
-		public int VersionOf(OwnAssetClass single)
+		/// <summary>
+		/// SHARED-INDEX-02 slice 1: changes only when the list of a flagged class changed. Several flags give the sum of their versions (each only grows, so the
+		/// sum changes exactly when one of them does: the key for a cache over several classes; Fable S1). None gives 0.
+		/// </summary>
+		public int VersionOf(OwnAssetClass classes)
 		{
-			var slot = SlotOf(single);
-			return slot < 0 ? 0 : versions[slot];
+			var sum = 0;
+			for (var i = 0; i < ClassCount; i++)
+				if (((int)classes & (1 << i)) != 0)
+					sum += versions[i];
+
+			return sum;
 		}
 
 		/// <summary>The classes an actor is indexed under (None when it is not indexed).</summary>

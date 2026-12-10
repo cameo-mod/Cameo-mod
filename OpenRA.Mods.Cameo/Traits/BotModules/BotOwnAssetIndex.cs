@@ -63,7 +63,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public int Version => core.Version;
 
-		public int VersionOf(OwnAssetClass single) => core.VersionOf(single);
+		public int VersionOf(OwnAssetClass classes) => core.VersionOf(classes);
 
 		public IReadOnlyList<Actor> Of(OwnAssetClass single) => core.Of(single);
 

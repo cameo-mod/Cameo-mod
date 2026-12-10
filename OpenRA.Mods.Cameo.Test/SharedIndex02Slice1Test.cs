@@ -71,7 +71,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(index.VersionOf(OwnAssetClass.Aircraft), Is.EqualTo(aircraft), "and leaves an empty class alone");
 			Assert.That(index.VersionOf(OwnAssetClass.Unit), Is.EqualTo(unit), "the unit list was already empty");
 
-			Assert.That(index.VersionOf(OwnAssetClass.Unit | OwnAssetClass.Building), Is.EqualTo(0), "one class at a time");
+			// Fable S1: several flags = the sum of their versions, so a cache over several classes sees every change; None = 0.
+			var both = index.VersionOf(OwnAssetClass.Unit | OwnAssetClass.Building);
+			Assert.That(both, Is.EqualTo(index.VersionOf(OwnAssetClass.Unit) + index.VersionOf(OwnAssetClass.Building)));
+			index.Add(7, OwnAssetClass.Unit, "jeep");
+			Assert.That(index.VersionOf(OwnAssetClass.Unit | OwnAssetClass.Building), Is.GreaterThan(both), "a change in either class moves the sum");
+			both = index.VersionOf(OwnAssetClass.Unit | OwnAssetClass.Building);
+			index.Add(8, OwnAssetClass.Aircraft, "plane");
+			Assert.That(index.VersionOf(OwnAssetClass.Unit | OwnAssetClass.Building), Is.EqualTo(both), "a class outside the set does not");
 			Assert.That(index.VersionOf(OwnAssetClass.None), Is.EqualTo(0));
 		}
 
@@ -79,9 +86,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheTraitAndTheContractExposeThePerClassVersion()
 		{
 			var contract = Source("mods/CA/Traits/BotModules/IBotOwnAssets.cs");
-			Assert.That(contract, Does.Contain("int VersionOf(OwnAssetClass single);"));
+			Assert.That(contract, Does.Contain("int VersionOf(OwnAssetClass classes);"));
 			var trait = Source("mods/Cameo/Traits/BotModules/BotOwnAssetIndex.cs");
-			Assert.That(trait, Does.Contain("public int VersionOf(OwnAssetClass single) => core.VersionOf(single);"));
+			Assert.That(trait, Does.Contain("public int VersionOf(OwnAssetClass classes) => core.VersionOf(classes);"));
 			Assert.That(trait, Does.Contain("if (info.HasTraitInfo<IPositionableInfo>())\n\t\t\t\tclasses |= OwnAssetClass.Unit;"));
 			Assert.That(OwnAssetIndexCore<int>.ClassCount, Is.EqualTo(13));
 		}
