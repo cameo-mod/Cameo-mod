@@ -20,7 +20,8 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public interface IBotTeamObservation
 	{
-		/// <summary>The switch is on and this bot is a registered member of its team's board. Readers keep their own scan when false.</summary>
+		/// <summary>The switch is on, this bot is a registered member of its team's board AND the board served this tick (a pass over the work budget is declined whole, never shown
+		/// partly: S23 item 5 (c)(d)). Readers keep their own scan when false, so a missing board can never read as "no enemies".</summary>
 		bool Armed { get; }
 
 		/// <summary>World tick of the last completed pass. A read of <see cref="VisibleEnemies"/> or <see cref="IsVisibleTo"/> always completes the pass for the current tick first.</summary>

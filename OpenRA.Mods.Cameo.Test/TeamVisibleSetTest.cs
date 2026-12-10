@@ -334,6 +334,28 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheBoardPassIsBoundedAndAllOrNothing()
+		{
+			Assert.That(TeamVisibleBoard.WithinBudget(4000, 6), Is.True, "6v6 with 4000 enemy actors: 24000 calls");
+			Assert.That(TeamVisibleBoard.WithinBudget(4001, 6), Is.False, "one over: declined whole");
+			Assert.That(TeamVisibleBoard.WithinBudget(0, 0), Is.True);
+			Assert.That(TeamVisibleBoard.WithinBudget(int.MaxValue, 2), Is.False, "no overflow");
+
+			var board = Source("mods/Cameo/Traits/BotModules/BotTeamObservation.cs");
+			Assert.That(board, Does.Contain("var span = SimAgg.Begin();"), "the writer has its own SIM-AGG span");
+			Assert.That(Count(board, "SimAgg.End(span, SimPass.BotModule, typeof(TeamVisibleBoard));"), Is.EqualTo(2), "closed on the declined path and on the published path");
+			Assert.That(board, Does.Contain("if (core.Tick == tick || declinedTick == tick)"), "a declined tick is not retried by the next reader");
+			Assert.That(board, Does.Contain("public bool Armed => board != null && !IsTraitDisabled && board.Serves(world);"), "a declined pass leaves every reader on its own scan");
+			Assert.That(board, Does.Contain("if (!WithinBudget(candidates.Count, living))"));
+			var refresh = board.Substring(board.IndexOf("public void Refresh(World world)", StringComparison.Ordinal));
+			Assert.That(refresh.IndexOf("core.Begin();", StringComparison.Ordinal), Is.GreaterThan(refresh.IndexOf("if (!WithinBudget(", StringComparison.Ordinal)), "nothing is written before the budget check, so no partial list exists");
+			Assert.That(board, Does.Contain("Every bit of the mask is that member's OWN"), "S23 (a): the group is not a visibility claim");
+			Assert.That(Source("mods/CA/Traits/BotModules/IBotTeamObservation.cs"), Does.Contain("AND the board served this tick"));
+			var brain = Source("mods/Cameo/Traits/BotModules/TeamBrain.cs");
+			Assert.That(brain, Does.Contain("player.IsAlliedWith(p)"), "the group key is the Ally relation, which is what RevealsShroud.ValidRelationships defaults to");
+		}
+
+		[Test]
 		public void TheRegistryHasBothRowsAndTheReaderNeedsTheWriter()
 		{
 			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
