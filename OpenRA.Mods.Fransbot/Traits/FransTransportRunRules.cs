@@ -25,6 +25,9 @@ namespace OpenRA.Mods.Fransbot.Traits
 		public const string LostAtDrop = "transport_lost_at_drop";
 		public const string LostRetreating = "transport_lost_retreating";
 		public const string NoRetreat = "retreat_not_possible";
+
+		/// <summary>Whether a retreat has anyone to carry: a run counts every engineer aboard, a non-run mission only its one passenger.</summary>
+		public static bool SomeoneAboard(bool isRun, bool leadLoaded, bool anyRunPassengerLoaded) => isRun ? anyRunPassengerLoaded : leadLoaded;
 	}
 
 	/// <summary>Cargo reservation: one owner per craft. The first owner keeps it; asking again as the owner is true; only the owner releases it.</summary>

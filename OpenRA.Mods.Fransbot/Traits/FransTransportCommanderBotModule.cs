@@ -4691,7 +4691,9 @@ namespace OpenRA.Mods.Common.Traits
 		void BeginRetreat(IBot bot, TransportMission mission, string reason)
 		{
 			var transport = mission.Transport;
-			if (!ValidateAssignedTransport(mission) || !IsPassengerLoaded(mission))
+			// A run retreats while ANY engineer is aboard (the abort enters here on AnyRunPassengerLoaded); only the lead is tested for a non-run mission.
+			// Ending a run here with someone still aboard would release a live craft and strand them (Sonnet review of 4c37072c).
+			if (!ValidateAssignedTransport(mission) || !TransportLossRules.SomeoneAboard(mission.IsRunMission, IsPassengerLoaded(mission), mission.IsRunMission && AnyRunPassengerLoaded(mission)))
 			{
 				EndLostTransport(bot, mission, TransportLossRules.NoRetreat);
 				return;
@@ -4744,7 +4746,8 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 			}
 
-			if (!IsPassengerLoaded(mission))
+			// Run-aware, as in BeginRetreat: a run keeps retreating while any engineer is aboard, so the run drop (ManageRunDrop) unloads them.
+			if (!TransportLossRules.SomeoneAboard(mission.IsRunMission, IsPassengerLoaded(mission), mission.IsRunMission && AnyRunPassengerLoaded(mission)))
 			{
 				if (mission.Passenger.IsInWorld)
 					CompleteUnload(mission);

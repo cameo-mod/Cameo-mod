@@ -159,6 +159,20 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ARunRetreatsWhileAnyEngineerIsAboard()
+		{
+			// isRun, leadLoaded, anyRunPassengerLoaded
+			Assert.That(TransportLossRules.SomeoneAboard(true, false, true), Is.True, "the lead is out, another engineer is aboard: the run still retreats and unloads");
+			Assert.That(TransportLossRules.SomeoneAboard(true, true, false), Is.False, "a run reads its legs, not the lead flag");
+			Assert.That(TransportLossRules.SomeoneAboard(true, false, false), Is.False);
+			Assert.That(TransportLossRules.SomeoneAboard(false, true, false), Is.True, "a non-run mission reads its one passenger");
+			Assert.That(TransportLossRules.SomeoneAboard(false, false, true), Is.False);
+
+			Assert.That(Section(Frans(), "void BeginRetreat(IBot bot, TransportMission mission, string reason)", "\n\t\t}\n"), Does.Contain(
+				"if (!ValidateAssignedTransport(mission) || !TransportLossRules.SomeoneAboard(mission.IsRunMission, IsPassengerLoaded(mission), mission.IsRunMission && AnyRunPassengerLoaded(mission)))"));
+		}
+
+		[Test]
 		public void EndingARunReturnsEveryEngineersLeaseAndEntry()
 		{
 			var end = Section(Frans(), "void EndRunMission(IBot bot, TransportMission mission, BotMissionAttemptState state, string reason)", "\n\t\t}\n");
