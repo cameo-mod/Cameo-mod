@@ -6739,6 +6739,9 @@ Player:
 		SustainedCashProduction: true
 		# pb_expansion_refinery_safety: the expansion refinery goes first only while the new yard is safe; genericbot only.
 		ExpansionRefinerySafety: true
+		# EXP-FOLLOWUP-01 (c) (row exp_yard_p1_refinery, EXP_FOLLOWUP_01_RULING A1 + A2): the expansion yard's own refinery is started at once, ahead of every bot-side gate
+		# (cash, economy interval, power-first, shared-queue yield, the old unsafe-field hold); the only hold is a truly unsafe site. genericbot only.
+		ExpYardP1RefineryEnabled: true
 		# p0-integration-01 (Opus 11-23): RATIO-2X-01 switched ON for the P0 acceptance test (the 2x mobile/static ratio at a
 		# defence start; row army_first_02_ratio). Classic shares this instance but has no IBotMobileStaticValues provider
 		# (MasterAiBotModule is genericbot), so its gate is Inert and records nothing.

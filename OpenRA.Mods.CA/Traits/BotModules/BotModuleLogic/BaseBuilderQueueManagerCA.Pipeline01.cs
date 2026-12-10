@@ -388,8 +388,16 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
-		bool PipelineFeasible(ProductionQueue queue, HashSet<string> buildableNames, ActorInfo power, BaseBuildSnapshot s, BaseBuildCandidate c, out string admitted) =>
-			PipelineFeasibleCore(queue, buildableNames, power, s, c, out admitted, out _);
+		bool PipelineFeasible(ProductionQueue queue, HashSet<string> buildableNames, ActorInfo power, BaseBuildSnapshot s, BaseBuildCandidate c, out string admitted)
+		{
+			var feasible = PipelineFeasibleCore(queue, buildableNames, power, s, c, out admitted, out var cashCost);
+
+			// EXP-FOLLOWUP-01 (c), DEV row exp_ref_pick_dropped{cause} (regression): a refused S2/S7 refinery candidate (BaseBuilderQueueManagerCA.ExpYardP1.cs). Compiled out of a release.
+			if (!feasible)
+				ExpRefPickDroppedObserved(queue, buildableNames, s, c, cashCost);
+
+			return feasible;
+		}
 
 		// S8-CASH-HOLD: A1-A5 pass and only the A6 cash test fails (cost > 0), and the bank is at least minBankPercent percent of that cost.
 		bool PipelineCashOnly(ProductionQueue queue, HashSet<string> buildableNames, ActorInfo power, BaseBuildSnapshot s, BaseBuildCandidate c, int minBankPercent)

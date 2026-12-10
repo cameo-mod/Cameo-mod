@@ -1059,6 +1059,10 @@ namespace OpenRA.Mods.CA.Traits
 				mobileReserve.ReconcileBuildingSpend(queue.Actor, inflight);
 			}
 
+			// EXP-FOLLOWUP-01 (c) (row exp_yard_p1_refinery, A1 + A2): the expansion yard's own refinery starts here, ahead of every gate below; it takes the sweep's start.
+			if (ExpYardP1Refinery(bot, queue))
+				return true;
+
 			var currentBuilding = queue.AllQueued().FirstOrDefault();
 
 			// A busy producer (item queued/ready) or a placement-latched one takes no new item this sweep.
@@ -3023,13 +3027,29 @@ namespace OpenRA.Mods.CA.Traits
 			if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))
 				return RefineryHeld(RefineryWant.ToGate(adequacy));
 
+			// EXP-FOLLOWUP-01 (c) (row exp_yard_p1_refinery, A2): for the yard's own refinery the old unsafe-field hold is retired; the pre-step's truly-unsafe hold of
+			// this sweep is the only one. The pre-step reported its own blocker, so nothing is reported here (no shared-queue yield: the hold is re-tested every sweep).
+			var p1Refinery = handoffWanted && ExpYardP1On;
+			if (p1Refinery && ExpYardP1HeldNow(txnYardId))
+			{
+				refineryHeldYard = null;
+				return RefineryHeld(RefineryGate.UnsafeField);
+			}
+
+			// The pre-step's start for this yard may not be in the queue yet (order latency): the ordinary pick must not start a second refinery for it.
+			if (p1Refinery && ExpYardP1StartInFlight(txnYardId))
+			{
+				refineryHeldYard = null;
+				return RefineryHeld(RefineryGate.Met);
+			}
+
 			// pb_expansion_refinery_safety: a refinery wanted for an expansion yard under threat is dropped from this slot (not held).
 			if (SafetyOn)
 			{
 				if (handoffWanted)
 				{
 					// EXP-REF-TXN-01: the yard's own field is the one judged (not the head claim of the global order).
-					if (txnLaw.RefineryHandoffField(txnYardId) is CPos ownField && !baseBuilder.ExpansionRefinerySafe(ownField))
+					if (!p1Refinery && txnLaw.RefineryHandoffField(txnYardId) is CPos ownField && !baseBuilder.ExpansionRefinerySafe(ownField))
 						return RefineryHeld(RefineryGate.UnsafeField);
 				}
 				else if (SafetyAllOn)

@@ -686,6 +686,13 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("pb_expansion_refinery_safety: cells around the expansion yard scanned for visible enemy combat units.")]
 		public readonly int ExpansionSafetyScanCells = 12;
 
+		[Desc("EXP-FOLLOWUP-01 (c) (EXP_FOLLOWUP_01_RULING A1 + A2; row exp_yard_p1_refinery): the expansion yard's own refinery (P1) is started at that yard's queue",
+			"as soon as the yard wants it, ahead of every bot-side gate (cash, economy interval, power-first, failed set, rescue exclusion, shared-queue yield, adequacy,",
+			"latch, one start per category, the old unsafe-field hold). Kept: producibility, the engine's own queue admission (BuildLimit) and the placement ladder.",
+			"The only hold is a TRULY unsafe site: observed enemy strength near the site beats its defending strength by the engage margin and arrives before",
+			"the refinery completes (ExpansionSafetyScanCells is the site radius). Gated by SwitchCondition. Off = the old path unchanged.")]
+		public readonly bool ExpYardP1RefineryEnabled = false;
+
 		[Desc("SUSTAINED-CASH-01: ticks the bank must stay above the tier line, unbroken.")]
 		public readonly int SustainedCashTicks = 1500;
 
@@ -1026,6 +1033,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool AllBuildingProducersArmed => Info.ServeAllBuildingProducers && switchesActive;
 		public bool BuildingIdleSweepArmed => Info.BuildingIdleSweepActive && switchesActive;
 		public bool ExpansionSafetyArmed => Info.ExpansionRefinerySafety && switchesActive;
+		public bool ExpYardP1RefineryArmed => Info.ExpYardP1RefineryEnabled && switchesActive; // EXP-FOLLOWUP-01 (c)
 
 		// Reuse the same home/remote boundary as expansion-refinery safety.
 		public bool IsRemoteExpansionCell(CPos cell) => initialBaseCenter != default
@@ -1443,6 +1451,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// BZ: net income per tick (earned minus spent over the same window as projectedIncomePerTick).
 		public long ScalingNetIncomePerTick => projectedIncomePerTick - projectedSpentPerTick;
+
+		// EXP-FOLLOWUP-01 (c): the measured gross income per tick (0 = not measured yet), for the P1 refinery's low-cash ETA.
+		public int ProjectedIncomePerTick => projectedIncomePerTick;
 
 		// BZ: the unit-production queue types this module's ProductionTypes buildings provide
 		// (derived from the ruleset, sorted for a deterministic starved pick).

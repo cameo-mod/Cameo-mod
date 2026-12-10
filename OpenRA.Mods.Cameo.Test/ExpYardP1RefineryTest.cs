@@ -1,0 +1,176 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version.
+ */
+#endregion
+
+using System;
+using System.IO;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+using Step = OpenRA.Mods.CA.Traits.ExpYardP1RefineryCA.Step;
+using Threat = OpenRA.Mods.CA.Traits.ExpYardP1RefineryCA.Threat;
+using Want = OpenRA.Mods.CA.Traits.ExpYardP1RefineryCA.Want;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	/// <summary>
+	/// EXP-FOLLOWUP-01 (c) (row exp_yard_p1_refinery; EXP_FOLLOWUP_01_RULING A1 + A2). Playtest E: 14 expansion yards, none with a refinery ordered; 7 stuck on
+	/// picked_in_queue because the A6 full-price cash test dropped the pick. The yard's own refinery now starts at once (A1) and only a TRULY unsafe site holds it (A2).
+	/// </summary>
+	[TestFixture]
+	public sealed class ExpYardP1RefineryTest
+	{
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		// Armed, the yard wants its refinery, none queued, none prebuilt, no restart guard, producible, the engine admits it.
+		static readonly Want Ready = new(true, true, false, false, false, true, true);
+
+		// Providers present; an enemy group of 2000 seen inside the site radius (arrives now).
+		static readonly Threat Strong = new(true, 0, 2000, true, 0, -1);
+
+		[Test]
+		public void LowCashStillStartsTheRefinery()
+		{
+			// Cash is no input of the want: the playtest seats deployed with a bank under 900 (9 of 14), and the engine pays as it goes.
+			var quiet = ExpYardP1RefineryCA.TrulyUnsafe(new Threat(true, 0, 0, false, 0, -1), 0, 150, ExpYardP1RefineryCA.RefineryEtaTicks(750, 2000, 0, 2));
+			Assert.That(quiet.Hold, Is.False);
+			Assert.That(ExpYardP1RefineryCA.Decide(Ready, quiet), Is.EqualTo(Step.Start), "bank 0 still starts");
+
+			// Low cash only lengthens the ETA the threat is measured against: 2000 short at 2 credits per tick = 1000 ticks, longer than the 750 build.
+			Assert.That(ExpYardP1RefineryCA.RefineryEtaTicks(750, 2000, 0, 2), Is.EqualTo(1000));
+			Assert.That(ExpYardP1RefineryCA.RefineryEtaTicks(750, 2000, 1500, 2), Is.EqualTo(750), "500 short covers in 250 ticks: the build time wins");
+			Assert.That(ExpYardP1RefineryCA.RefineryEtaTicks(750, 2000, 5000, 2), Is.EqualTo(750), "the bank covers it");
+			Assert.That(ExpYardP1RefineryCA.RefineryEtaTicks(750, 2000, 0, 0), Is.EqualTo(750), "no income measured: an unknown never lengthens the ETA");
+			Assert.That(ExpYardP1RefineryCA.RefineryEtaTicks(750, 2001, 0, 2), Is.EqualTo(1001), "rounded up");
+			Assert.That(ExpYardP1RefineryCA.RefineryEtaTicks(-5, -5, -5, -5), Is.Zero);
+		}
+
+		[Test]
+		public void OnlyTheKeptChecksStopTheStart()
+		{
+			Assert.That(ExpYardP1RefineryCA.Wants(Ready), Is.True);
+			Assert.That(ExpYardP1RefineryCA.Wants(Ready with { HandoffWanted = false }), Is.False, "no yard wants it (served, order out, no field)");
+			Assert.That(ExpYardP1RefineryCA.Wants(Ready with { RefineryQueued = true }), Is.False, "one refinery per yard: its own is already in the queue");
+			Assert.That(ExpYardP1RefineryCA.Wants(Ready with { PrebuiltElsewhere = true }), Is.False, "a demand already paid for it at another producer");
+			Assert.That(ExpYardP1RefineryCA.Wants(Ready with { RestartGuarded = true }), Is.False, "a start that never reached the queue is not repeated every sweep");
+			Assert.That(ExpYardP1RefineryCA.Wants(Ready with { Producible = false }), Is.False, "producibility stays");
+			Assert.That(ExpYardP1RefineryCA.Wants(Ready with { EngineAdmits = false }), Is.False, "the engine's BuildLimit stays");
+		}
+
+		[Test]
+		public void TrulyUnsafeHoldsOnlyWhenAllThreeHold()
+		{
+			// All three: 2000 seen in the radius, nothing defends, it is there now.
+			var all = ExpYardP1RefineryCA.TrulyUnsafe(Strong, 0, 150, 750);
+			Assert.That(all.Hold, Is.True);
+			Assert.That(all.Reason, Is.EqualTo("truly_unsafe"));
+			Assert.That((all.Enemy, all.Friendly, all.Eta, all.BuildEta), Is.EqualTo((2000, 0, 0, 750)), "the exp_ref_unsafe row values");
+			Assert.That(ExpYardP1RefineryCA.Decide(Ready, all), Is.EqualTo(Step.Hold));
+
+			// (1) false: a lone scout or one infantry unit is no threat.
+			var scout = ExpYardP1RefineryCA.TrulyUnsafe(Strong with { VisibleEnemy = 100 }, 0, 150, 750);
+			Assert.That(scout.Hold, Is.False);
+			Assert.That(scout.Reason, Is.EqualTo("weak"));
+			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong with { VisibleEnemy = ExpYardP1RefineryCA.MinThreatValue - 1 }, 0, 150, 750).Hold, Is.False);
+			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong with { VisibleEnemy = ExpYardP1RefineryCA.MinThreatValue }, 0, 150, 750).Hold, Is.True);
+
+			// (2) false: harassment the defences can handle. 2000 x 100 <= friendly x 150 from friendly 1334 on.
+			var defended = ExpYardP1RefineryCA.TrulyUnsafe(Strong, 1334, 150, 750);
+			Assert.That(defended.Hold, Is.False);
+			Assert.That(defended.Reason, Is.EqualTo("defended"));
+			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong, 1333, 150, 750).Hold, Is.True, "one credit short of the margin");
+			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong, 1000, 200, 750).Hold, Is.False, "the margin is the learned engage margin, not a constant");
+			Assert.That(ExpYardP1RefineryCA.Friendly(800, 600), Is.EqualTo(1400), "standing cover and units plus the queued P2 defences that finish first");
+			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(Strong, ExpYardP1RefineryCA.Friendly(800, 600), 150, 750).Hold, Is.False);
+
+			// (3) false: a threat that is still far away (predicted to arrive after the refinery completes).
+			var far = new Threat(true, 0, 0, false, 0, 1200);
+			var late = ExpYardP1RefineryCA.TrulyUnsafe(far with { PredictedValue = 3000 }, 0, 150, 750);
+			Assert.That(late.Hold, Is.False);
+			Assert.That(late.Reason, Is.EqualTo("arrives_late"));
+			Assert.That(ExpYardP1RefineryCA.TrulyUnsafe(far with { PredictedValue = 3000, PredictedEta = 750 }, 0, 150, 750).Hold, Is.True, "arriving at completion counts");
+
+			// A strong remembered region threat with no arrival (nothing seen in the radius, no prediction) is not proven.
+			var remembered = ExpYardP1RefineryCA.TrulyUnsafe(new Threat(true, 5000, 0, false, 0, -1), 0, 150, 750);
+			Assert.That(remembered.Hold, Is.False);
+			Assert.That(remembered.Reason, Is.EqualTo("no_eta"));
+		}
+
+		[Test]
+		public void PredictionsCountOnlyNearTheSiteAndBeforeCompletion()
+		{
+			var radiusSq = 12L * 12;
+			var (value, eta) = ExpYardP1RefineryCA.FoldPredictions(new[]
+			{
+				(100L, 300, 1500), // near, arrives in time
+				(100L, 900, 4000), // near, too late: its value does not count, its arrival is not the earliest
+				(200L * 200, 10, 9000), // another asset: ignored
+			}, radiusSq, 750);
+			Assert.That((value, eta), Is.EqualTo((1500, 300)));
+
+			Assert.That(ExpYardP1RefineryCA.FoldPredictions(Array.Empty<(long, int, int)>(), radiusSq, 750), Is.EqualTo((0, -1)));
+			Assert.That(ExpYardP1RefineryCA.FoldPredictions(null, radiusSq, 750), Is.EqualTo((0, -1)));
+
+			// The prediction's ETA was taken at PredictedAtTick: it shrinks with the ticks since.
+			Assert.That(ExpYardP1RefineryCA.RemainingEta(600, 1000, 1250), Is.EqualTo(350));
+			Assert.That(ExpYardP1RefineryCA.RemainingEta(600, 1000, 2000), Is.Zero);
+			Assert.That(ExpYardP1RefineryCA.RemainingEta(600, 1000, 900), Is.EqualTo(600), "a clock before the prediction never adds time");
+
+			// Arriving predicted strength plus what is seen is what the site faces.
+			var v = ExpYardP1RefineryCA.TrulyUnsafe(new Threat(true, 0, 400, false, value, eta), 1000, 150, 750);
+			Assert.That(v.Hold, Is.True, "400 seen + 1500 predicted = 1900 > 1000 x 1.5, arriving at 300 <= 750");
+			Assert.That(v.Eta, Is.EqualTo(300));
+		}
+
+		[Test]
+		public void AMissingProviderMeansTheThreatIsNotProvenAndNothingHolds()
+		{
+			var v = ExpYardP1RefineryCA.TrulyUnsafe(Strong with { ProvidersPresent = false, MemoryThreat = 50000, VisibleEnemy = 50000 }, 0, 150, 750);
+			Assert.That(v.Hold, Is.False);
+			Assert.That(v.Reason, Is.EqualTo("no_provider"));
+			Assert.That(ExpYardP1RefineryCA.Decide(Ready, v), Is.EqualTo(Step.Start));
+		}
+
+		[Test]
+		public void TheStartTakesTheSweepsStartOnASharedQueue()
+		{
+			// A shared queue (home yard and expansion on one queue) busy with a home building: the busy queue is no input, the refinery is appended at once.
+			var step = ExpYardP1RefineryCA.Decide(Ready, ExpYardP1RefineryCA.NoHold);
+			Assert.That(step, Is.EqualTo(Step.Start));
+			Assert.That(ExpYardP1RefineryCA.OtherStartAllowed(step), Is.False, "no home-yard building starts on that queue in the same sweep");
+
+			// A hold or a pass leaves the sweep to the ordinary path (the home base keeps building; the held refinery is not started by it).
+			Assert.That(ExpYardP1RefineryCA.OtherStartAllowed(Step.Hold), Is.True);
+			Assert.That(ExpYardP1RefineryCA.OtherStartAllowed(Step.Pass), Is.True);
+		}
+
+		[Test]
+		public void TheSwitchOffChangesNothing()
+		{
+			var off = Ready with { Armed = false };
+			Assert.That(ExpYardP1RefineryCA.Wants(off), Is.False);
+			Assert.That(ExpYardP1RefineryCA.Decide(off, ExpYardP1RefineryCA.NoHold), Is.EqualTo(Step.Pass));
+			Assert.That(ExpYardP1RefineryCA.Decide(off, ExpYardP1RefineryCA.TrulyUnsafe(Strong, 0, 150, 750)), Is.EqualTo(Step.Pass), "off never holds either");
+			Assert.That(ExpYardP1RefineryCA.OtherStartAllowed(Step.Pass), Is.True);
+			Assert.That(AblationIds.ExpYardP1Refinery, Is.EqualTo("exp_yard_p1_refinery"));
+		}
+
+		[Test]
+		public void ThePreStepRunsAfterTheRelocationHoldAndBeforeTheBusyTest()
+		{
+			var qm = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			var tick = qm.Substring(qm.IndexOf("bool TickQueue(IBot bot, ProductionQueue queue)", StringComparison.Ordinal));
+			var hold = tick.IndexOf("if (queue.Actor == baseBuilder.RelocationHoldConyard)", StringComparison.Ordinal);
+			var hook = tick.IndexOf("if (ExpYardP1Refinery(bot, queue))\n\t\t\t\treturn true;", StringComparison.Ordinal);
+			var busy = tick.IndexOf("var currentBuilding = queue.AllQueued().FirstOrDefault();", StringComparison.Ordinal);
+			Assert.That(hold, Is.GreaterThanOrEqualTo(0));
+			Assert.That(hook, Is.GreaterThan(hold));
+			Assert.That(busy, Is.GreaterThan(hook));
+		}
+	}
+}
