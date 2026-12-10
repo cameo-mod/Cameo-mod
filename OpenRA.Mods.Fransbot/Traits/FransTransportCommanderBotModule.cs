@@ -1352,6 +1352,37 @@ namespace OpenRA.Mods.Common.Traits
 		bool IBotCaptureTransportProvider.RequestAbort(IBot bot, string runIdentity, Actor passenger, string reason) =>
 			AsSelf(() => AbortRun(bot, runIdentity, passenger, reason));
 
+		// ENG-HANDOFF (design 05 section 4.6): the availability stamp. It is derived, not raised at each site: the number of missions, the number of reserved
+		// transports and the number of own live cargo carriers in the world. Any of them moving (a transport built, lost, reserved or freed, a mission started
+		// or ended) moves the stamp. Read at most once per world tick; a read orders nothing and draws no random number.
+		int availabilityVersion;
+		int availabilityTick = -1;
+		(int Missions, int Reserved, int Carriers) availabilitySignature;
+
+		int IBotCaptureTransportProvider.TransportAvailabilityVersion
+		{
+			get
+			{
+				if (availabilityTick == world.WorldTick)
+					return availabilityVersion;
+
+				availabilityTick = world.WorldTick;
+				var carriers = 0;
+				foreach (var a in world.ActorsHavingTrait<Cargo>())
+					if (a.Owner == player && a.IsInWorld && !a.IsDead)
+						carriers++;
+
+				var signature = (missions.Count, transportReservations.Count, carriers);
+				if (signature != availabilitySignature)
+				{
+					availabilitySignature = signature;
+					availabilityVersion++;
+				}
+
+				return availabilityVersion;
+			}
+		}
+
 		bool IBotCaptureTransportProvider.IsHandlingPassenger(Actor passenger) =>
 			AsSelf(() => ((IFransCaptureTransportService)this).IsHandlingPassenger(passenger));
 

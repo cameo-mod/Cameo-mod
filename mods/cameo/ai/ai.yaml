@@ -4955,6 +4955,8 @@ Player:
 		PriorityPassAllCandidates: true
 		# C7 slice (b) (FIX-C7): a refused capture site waits its learned backoff before the next route check (switch ER_route_retry; row engineer.route_retry_backoff). ARMED.
 		RouteRetryEnabled: true
+		# ENG-HANDOFF (BOT-WORLD-MODEL-01 step 3, design 05 section 4.6): a capture whose foot route is refused, or whose target is on another landmass, is offered to the transport provider (one call per bot per tick; hand-off memo with the route-retry wait). ARMED, row eng_transport_handoff.
+		TransportHandoff: true
 		CheckCaptureTargetsForVisibility: false
 		MinimumCaptureDelay: 125
 		MaximumCaptureTargetOptions: 25
