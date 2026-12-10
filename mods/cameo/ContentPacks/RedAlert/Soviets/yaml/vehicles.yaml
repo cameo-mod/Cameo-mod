@@ -1520,8 +1520,9 @@ ra1_soviets_mobileironcurtain:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 191
+		BuildLimit: 1
 		Prerequisites: ~ra1_soviets_techcenter, ~ra1_soviets_ironcurtain
-		Description: Support vehicle.\n  Deploy to make nearby allied vehicles invulnerable for 8 seconds.\n  Unarmed
+		Description: Support vehicle.\n  Deploy to make allied units within 6 cells invulnerable for 10 seconds (30 s cooldown).\n  Cannot move while active.\n  Unarmed
 	Valued:
 		Cost: 7000
 	Tooltip:
@@ -1544,14 +1545,14 @@ ra1_soviets_mobileironcurtain:
 	GrantTimedConditionOnDeploy:
 		StartsFullyCharged: true
 		DeployedCondition: mic-deployed
-		DeployedTicks: 200
-		CooldownTicks: 1500
+		DeployedTicks: 250
+		CooldownTicks: 750
 		ShowSelectionBar: true
 		PauseOnCondition: disabled || blinded
 	ProximityExternalCondition@MOBILEIRONCURTAIN:
 		RequiresCondition: mic-deployed
-		Condition: mic-vehicle-curtain
-		Range: 5c0
+		Condition: invulnerability
+		Range: 6c0
 		ValidRelationships: Ally
 		AffectsParent: false
 	SelectionDecorations:
