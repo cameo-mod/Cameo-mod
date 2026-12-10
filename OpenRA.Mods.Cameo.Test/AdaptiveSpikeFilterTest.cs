@@ -87,7 +87,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TwoHitchesInARowAreIgnoredToo()
 		{
-			var run = Simulate(t => t is 200 or 201 ? 300 : Budget, 700, AdaptiveSpeedController.DefaultSpikeFilterSamples);
+			var run = Simulate(t => (t is 200 or 201) ? 300 : Budget, 700, AdaptiveSpeedController.DefaultSpikeFilterSamples);
 			Assert.That(run.SlowdownExtraMs, Is.EqualTo(0).Within(0.001));
 			Assert.That(run.MaxScale, Is.EqualTo(1f));
 		}
@@ -104,7 +104,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AStallOfSixTicksInARowIsSustainedLoadAndDoesSlowTheGame()
 		{
-			var run = Simulate(t => t is >= 200 and <= 205 ? 300 : Budget, 700, AdaptiveSpeedController.DefaultSpikeFilterSamples);
+			var run = Simulate(t => (t is >= 200 and <= 205) ? 300 : Budget, 700, AdaptiveSpeedController.DefaultSpikeFilterSamples);
 			Assert.That(run.MaxScale, Is.GreaterThan(1.5f), "a stall of several ticks in a row is real overload");
 		}
 
@@ -135,7 +135,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void ItRecoversToFullSpeedWhenTheLoadClears()
 		{
-			var run = Simulate(t => t is >= 100 and < 160 ? 90 : Budget, 700, AdaptiveSpeedController.DefaultSpikeFilterSamples);
+			var run = Simulate(t => (t is >= 100 and < 160) ? 90 : Budget, 700, AdaptiveSpeedController.DefaultSpikeFilterSamples);
 			Assert.That(run.MaxScale, Is.GreaterThan(2f), "the overload was real");
 			Assert.That(run.FinalScale, Is.EqualTo(1f), "and the game is back at full speed");
 		}
