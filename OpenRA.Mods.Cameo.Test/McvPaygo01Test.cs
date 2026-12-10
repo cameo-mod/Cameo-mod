@@ -233,14 +233,14 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheExternalRequestPathSkipsTheFullPriceForAPaygoName()
+		public void TheExternalRequestPathSkipsTheFullPriceAndKeepsTheMcvDelayOnlyWithAYard()
 		{
 			var u = Source(UnitBuilder);
 			Assert.That(u, Does.Contain("var paygoHarvester = IsPaygoHarvesterRequest(name);"));
 			Assert.That(u, Does.Contain("var mcvIdentity = !paygoHarvester && IsPaygoMcvRequest(name);"));
 			Assert.That(u, Does.Contain("var route = McvPaygoCA.Route(paygoHarvester, mcvIdentity, mcvIdentity && McvPaygoAdmitsNow(name));"));
 			Assert.That(u, Does.Contain("var paygoMcv = route == McvPaygoCA.RequestRoute.PaygoMcv;"));
-			Assert.That(u, Does.Contain("if (!RequestShouldBuild(name, paygoHarvester, paygoMcv))"), "BuildUnit's veto: a paygo name skips every delay, interval, limit, share and cap test");
+			Assert.That(u, Does.Contain("if (!RequestShouldBuild(name, paygoHarvester, paygoMcv))"), "BuildUnit's veto: a paygo name skips the paygo gates; a paygo MCV keeps its delay only with a construction yard (MCV-DELAY-01)");
 			Assert.That(u, Does.Contain("var paygo = paygoHarvester || paygoMcv;"));
 			Assert.That(u, Does.Contain("LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo, batch, ReserveAdmits);"), "BuildUnit's queue pick is the shared McvPaygoCA.PickRequestQueue: a paygo name skips the afford and reserve tests");
 			Assert.That(u, Does.Not.Contain("batch.Affords(Cost(q, actorInfo))"), "the request path no longer reads the full price directly");
@@ -251,7 +251,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var p = Source(Paygo);
 			var start = p.IndexOf("bool RequestShouldBuild(", StringComparison.Ordinal);
 			var body = p.Substring(start, p.IndexOf("// Before the pause votes", start, StringComparison.Ordinal) - start);
-			Assert.That(body, Does.Contain("if (paygoMcv)\n\t\t\t\treturn true;"), "an admitted MCV skips every test");
+			Assert.That(body, Does.Contain("if (paygoMcv)\n\t\t\t\treturn !McvPaygoCA.PaygoMcvDelayed(HasConstructionYard(), UnitDelayRunning(name), BuildingDelayRunning(name));"), "an admitted MCV skips the paygo gates; its delay holds it only with a yard");
 			Assert.That(body, Does.Contain("return !(HarvesterTargetOn && HarvesterOverCap(name));"), "a paygo harvester keeps only the over-cap guard");
 			Assert.That(body, Does.Contain("return ShouldBuild(name, true);"), "every other name, and every name with the rows off, takes the original test");
 		}

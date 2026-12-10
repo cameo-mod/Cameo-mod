@@ -171,6 +171,14 @@ namespace OpenRA.Mods.CA.Traits
 			return types != null && types.Contains(name);
 		}
 
+		/// <summary>MCV-DELAY-01: the one yard test. True when no construction yard type is configured, or when a live one of the player's exists. Admission and the paygo MCV delay both read it.</summary>
+		bool HasConstructionYard()
+		{
+			var info = mcvManager.Info;
+			return info.ConstructionYardTypes.Count == 0
+				|| world.ActorsHavingTrait<Building>().Any(a => a.Owner == player && !a.IsDead && info.ConstructionYardTypes.Contains(a.Info.Name));
+		}
+
 		/// <summary>mcv_paygo ADMISSION: this construction-MCV request may start now (see McvPaygoCA.McvAdmits). False for any other name or with the row off; the yard and queue scans run only for an MCV name.</summary>
 		bool McvPaygoAdmitsNow(string name)
 		{
@@ -178,9 +186,7 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var types = PaygoMcvTypes();
-			var info = mcvManager.Info;
-			var hasYard = info.ConstructionYardTypes.Count == 0
-				|| world.ActorsHavingTrait<Building>().Any(a => a.Owner == player && !a.IsDead && info.ConstructionYardTypes.Contains(a.Info.Name));
+			var hasYard = HasConstructionYard();
 			var inQueues = 0;
 			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
 				if (pair.Actor.Owner == player)
@@ -197,14 +203,14 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// BuildUnit's veto of one external request. A paygo harvester (harv_paygo) skips every delay, interval, limit, share and cap test and keeps only the over-cap guard; a paygo MCV (mcv_paygo admitted it) skips them all;
-		/// any other name, and every name with the rows off, takes the original ShouldBuild test. A paygo MCV keeps its unit and building delays (MCV-DELAY-01).
+		/// BuildUnit's veto of one external request. A paygo harvester (harv_paygo) skips every delay, interval, limit, share and cap test and keeps only the over-cap guard; a paygo MCV (mcv_paygo admitted it) skips the paygo gates. With a construction yard it keeps its unit and building delays (MCV-DELAY-01); with no yard it starts at once.
+		/// any other name, and every name with the rows off, takes the original ShouldBuild test.
 		/// </summary>
 		bool RequestShouldBuild(string name, bool paygoHarvester, bool paygoMcv)
 		{
-			// MCV-DELAY-01: a paygo MCV skips the paygo gates but not its unit or building delay: it is refused while the same delay refuses an ordinary request.
+			// MCV-DELAY-01: a paygo MCV skips the paygo gates. With a construction yard it also waits for its unit or building delay (the test an ordinary request uses); with no yard it starts at once.
 			if (paygoMcv)
-				return !(UnitDelayRunning(name) || BuildingDelayRunning(name));
+				return !McvPaygoCA.PaygoMcvDelayed(HasConstructionYard(), UnitDelayRunning(name), BuildingDelayRunning(name));
 
 			if (paygoHarvester)
 				return !(HarvesterTargetOn && HarvesterOverCap(name));
@@ -251,8 +257,8 @@ namespace OpenRA.Mods.CA.Traits
 					if (!McvPaygoAdmitsNow(intent.Name))
 						continue;
 
-					// MCV-DELAY-01: the queued route refuses while the same unit or building delay runs that BuildUnit's paygo MCV veto reads.
-					if (UnitDelayRunning(intent.Name) || BuildingDelayRunning(intent.Name))
+					// MCV-DELAY-01: the queued route refuses while a construction yard exists and the same unit or building delay runs that BuildUnit's paygo MCV veto reads.
+					if (McvPaygoCA.PaygoMcvDelayed(HasConstructionYard(), UnitDelayRunning(intent.Name), BuildingDelayRunning(intent.Name)))
 						continue;
 
 					if (TryStartPaygoRequest(bot, intent))

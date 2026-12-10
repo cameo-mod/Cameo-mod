@@ -50,6 +50,9 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool DelayRunning(int delayTicks, int modifierPercent, int worldTick) =>
 			delayTicks * modifierPercent / 100 > worldTick;
 
+		/// <summary>MCV-DELAY-01: a paygo MCV waits for its unit or building delay only while a construction yard exists. With no yard the MCV rebuild starts at once (USER ruling).</summary>
+		public static bool PaygoMcvDelayed(bool hasYard, bool unitDelay, bool buildingDelay) => hasYard && (unitDelay || buildingDelay);
+
 		/// <summary>How an external unit request is routed (Sol FIX_STATIC 2c0cd0b4: identity and admission are two questions).</summary>
 		public enum RequestRoute
 		{

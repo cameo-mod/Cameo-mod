@@ -16,7 +16,7 @@ using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	/// <summary>MCV-DELAY-01: a paygo MCV (mcv_paygo) skips the paygo gates but keeps its unit delay, the same test an ordinary request uses.</summary>
+	/// <summary>MCV-DELAY-01: a paygo MCV (mcv_paygo) skips the paygo gates and keeps its unit and building delay while a construction yard exists, the same tests an ordinary request uses. With no yard it starts at once.</summary>
 	[TestFixture]
 	public sealed class McvDelay01Test
 	{
@@ -46,8 +46,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void PaygoMcvBranchReadsTheUnitDelayAndOrdinaryGateSharesIt()
 		{
 			var nwPaygo = ReadSource("OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.NwPaygo.cs");
-			Assert.That(nwPaygo, Does.Contain("if (paygoMcv)\n\t\t\t\treturn !(UnitDelayRunning(name) || BuildingDelayRunning(name));"),
-				"a paygo MCV returns true only when neither its unit nor its building delay is running");
+			Assert.That(nwPaygo, Does.Contain("if (paygoMcv)\n\t\t\t\treturn !McvPaygoCA.PaygoMcvDelayed(HasConstructionYard(), UnitDelayRunning(name), BuildingDelayRunning(name));"),
+				"a paygo MCV is refused only while a construction yard exists and its unit or building delay runs");
 			Assert.That(nwPaygo, Does.Contain("bool UnitDelayRunning(string name) =>"), "one definition of the delay test");
 
 			var unitBuilder = ReadSource("OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
@@ -82,12 +82,12 @@ namespace OpenRA.Mods.Cameo.Test
 			var nwPaygo = ReadSource("OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.NwPaygo.cs");
 			var block = nwPaygo.Substring(nwPaygo.IndexOf("if (McvPaygoOn)", StringComparison.Ordinal));
 			var admits = block.IndexOf("if (!McvPaygoAdmitsNow(intent.Name))", StringComparison.Ordinal);
-			var veto = block.IndexOf("if (UnitDelayRunning(intent.Name) || BuildingDelayRunning(intent.Name))", StringComparison.Ordinal);
+			var veto = block.IndexOf("if (McvPaygoCA.PaygoMcvDelayed(HasConstructionYard(), UnitDelayRunning(intent.Name), BuildingDelayRunning(intent.Name)))", StringComparison.Ordinal);
 			var start = block.IndexOf("if (TryStartPaygoRequest(bot, intent))", StringComparison.Ordinal);
 			Assert.That(admits, Is.GreaterThan(0), "the queued MCV loop admits by McvPaygoAdmitsNow first");
 			Assert.That(veto, Is.GreaterThan(admits), "the delay veto follows the MCV admission test");
 			Assert.That(start, Is.GreaterThan(veto), "and comes before the start: a delayed MCV is never ordered");
-			Assert.That(block.Substring(veto, 120), Does.Contain("continue;"), "a refused intent is skipped, not started");
+			Assert.That(block.Substring(veto, 160), Does.Contain("continue;"), "a refused intent is skipped, not started");
 		}
 
 		[Test]
@@ -110,6 +110,31 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 0), Is.True, "tick 0 with a yard: an expansion MCV waits");
 			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 4999), Is.True, "one tick before the end: still waits");
 			Assert.That(McvPaygoCA.DelayRunning(5000, 100, 5000), Is.False, "on the end tick it may start");
+		}
+
+		[TestCase(false, true, false, false)]
+		[TestCase(false, false, true, false)]
+		[TestCase(false, true, true, false)]
+		[TestCase(false, false, false, false)]
+		[TestCase(true, true, false, true)]
+		[TestCase(true, false, true, true)]
+		[TestCase(true, false, false, false)]
+		public void PaygoMcvDelayedOnlyWithAConstructionYard(bool hasYard, bool unitDelay, bool buildingDelay, bool expected)
+		{
+			Assert.That(McvPaygoCA.PaygoMcvDelayed(hasYard, unitDelay, buildingDelay), Is.EqualTo(expected),
+				"with no construction yard a paygo MCV is never delayed; with a yard either delay holds it");
+		}
+
+		[Test]
+		public void TheYardTestFeedsAdmissionAndBothDelayVetoes()
+		{
+			var nwPaygo = ReadSource("OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.NwPaygo.cs");
+			Assert.That(nwPaygo, Does.Contain("bool HasConstructionYard()"), "one definition of the yard test");
+			Assert.That(nwPaygo, Does.Contain("var hasYard = HasConstructionYard();"), "McvPaygoAdmitsNow reads it");
+			Assert.That(nwPaygo, Does.Contain("return !McvPaygoCA.PaygoMcvDelayed(HasConstructionYard(), UnitDelayRunning(name), BuildingDelayRunning(name));"),
+				"BuildUnit's paygo MCV veto reads the same yard test");
+			Assert.That(nwPaygo, Does.Contain("if (McvPaygoCA.PaygoMcvDelayed(HasConstructionYard(), UnitDelayRunning(intent.Name), BuildingDelayRunning(intent.Name)))"),
+				"the queued route applies the same test");
 		}
 
 		static string ReadSource(string relative)
