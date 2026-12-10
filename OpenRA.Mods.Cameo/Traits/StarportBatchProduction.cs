@@ -790,8 +790,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					foreach (var notify in producer.TraitsImplementing<INotifyProduction>())
 						notify.UnitProduced(producer, unit, exitCell);
 
-					foreach (var notify in w.ActorsWithTrait<INotifyOtherProduction>())
-						notify.Trait.UnitProducedByOther(notify.Actor, producer, unit, productionType, inits);
+					Production.NotifyOtherProduction(producer, unit, productionType, inits);
 				}
 
 				completed(true);
