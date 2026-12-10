@@ -1295,6 +1295,12 @@ namespace OpenRA.Mods.Common.Traits
 			var legLeases = BotUnitLeases.Of(player);
 			foreach (var leg in mission.RunLegs.ToArray())
 			{
+				// S24 ruling item 5: the cleanup is qualified by the run. A leg whose engineer was handed back and has since joined a NEWER run
+				// (its entry now points at that run) is not this run's to release: neither its entry nor its ride lease is touched.
+				// A second call finds RunLegs null (above), so the cleanup is idempotent.
+				if (!TransportLossRules.OwnsLeg(missions.TryGetValue(leg.Passenger, out var current), ReferenceEquals(current, mission)))
+					continue;
+
 				BotMissionLease.EndExact(legLeases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);
 				missions.Remove(leg.Passenger);
 			}

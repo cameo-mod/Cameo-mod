@@ -176,7 +176,35 @@ namespace OpenRA.Mods.Cameo.Test
 		public void EndingARunReturnsEveryEngineersLeaseAndEntry()
 		{
 			var end = Section(Frans(), "void EndRunMission(IBot bot, TransportMission mission, BotMissionAttemptState state, string reason)", "\n\t\t}\n");
-			Assert.That(end, Does.Contain("foreach (var leg in mission.RunLegs.ToArray())\n\t\t\t{\n\t\t\t\tBotMissionLease.EndExact(legLeases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);\n\t\t\t\tmissions.Remove(leg.Passenger);\n\t\t\t}"));
+			Assert.That(end, Does.Contain("BotMissionLease.EndExact(legLeases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);\n\t\t\t\tmissions.Remove(leg.Passenger);\n\t\t\t}"));
+
+			// S24 item 5: idempotent (a second call finds no legs) and qualified by the run (a leg that now belongs to a newer run is skipped before any release).
+			Assert.That(end, Does.Contain("if (mission.RunLegs == null)\n\t\t\t\treturn;"));
+			Assert.That(end, Does.Contain("mission.RunLegs = null;"));
+			var guard = end.IndexOf("if (!TransportLossRules.OwnsLeg(missions.TryGetValue(leg.Passenger, out var current), ReferenceEquals(current, mission)))\n\t\t\t\t\tcontinue;", StringComparison.Ordinal);
+			Assert.That(guard, Is.GreaterThan(0));
+			Assert.That(end.IndexOf("BotMissionLease.EndExact(", StringComparison.Ordinal), Is.GreaterThan(guard), "no release before the ownership test");
+		}
+
+		[Test]
+		public void ALateCleanupOfAnOldRunNeverReleasesANewerRunsLeg()
+		{
+			Assert.That(TransportLossRules.OwnsLeg(true, true), Is.True, "the engineer's entry is this run");
+			Assert.That(TransportLossRules.OwnsLeg(true, false), Is.False, "the engineer joined a newer run: its entry and lease are left alone");
+			Assert.That(TransportLossRules.OwnsLeg(false, false), Is.False, "already handed back and released");
+
+			// The same walk as EndRunMission over a table of entries: old run R1 still lists engineer 7, who was delivered and then joined run R2.
+			var entries = new Dictionary<int, string> { [5] = "R1", [7] = "R2" };
+			var released = new List<int>();
+			foreach (var engineer in new[] { 5, 7 })
+				if (TransportLossRules.OwnsLeg(entries.TryGetValue(engineer, out var run), run == "R1"))
+				{
+					released.Add(engineer);
+					entries.Remove(engineer);
+				}
+
+			Assert.That(released, Is.EqualTo(new[] { 5 }));
+			Assert.That(entries, Is.EqualTo(new Dictionary<int, string> { [7] = "R2" }), "R2 keeps its engineer");
 			Assert.That(end, Does.Contain("ReleaseTransport(mission);"));
 			Assert.That(end, Does.Contain("BotMissionLog.Write(new BotMissionRecord"), "one final record per run");
 		}

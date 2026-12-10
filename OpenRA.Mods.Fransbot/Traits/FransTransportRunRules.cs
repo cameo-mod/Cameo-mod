@@ -26,6 +26,10 @@ namespace OpenRA.Mods.Fransbot.Traits
 		public const string LostRetreating = "transport_lost_retreating";
 		public const string NoRetreat = "retreat_not_possible";
 
+		/// <summary>Whether an ending run may release a leg's entry and ride lease: only while the engineer's entry still points at THIS run. No entry
+		/// (already handed back and released) or an entry of a newer run = not this run's, so a late cleanup of an old run never frees a newer run's lease.</summary>
+		public static bool OwnsLeg(bool hasEntry, bool entryIsThisRun) => hasEntry && entryIsThisRun;
+
 		/// <summary>Whether a retreat has anyone to carry: a run counts every engineer aboard, a non-run mission only its one passenger.</summary>
 		public static bool SomeoneAboard(bool isRun, bool leadLoaded, bool anyRunPassengerLoaded) => isRun ? anyRunPassengerLoaded : leadLoaded;
 	}
