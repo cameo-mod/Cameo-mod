@@ -96,7 +96,7 @@ namespace OpenRA.Mods.CA.Traits
 			CrawlLinkWaitObserved(queue, buildable, law, pickName, pickStage, snapshot.Bank);
 			var item = world.Map.Rules.Actors[pickName];
 			if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(item.Name)
-				&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+				&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)) && !baseBuilder.CrawlPowerExemptAdmits(item))
 				return false; // Common admission veto on the actual emitted type, including an A5 power substitute.
 
 			CrawlProbeSettle(law, item.Name); // X6: another item took the lane = the exhausted target parks; the K1 link = no park
@@ -427,7 +427,7 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(info.Name)
-				&& !baseBuilder.PowerPlantFitsTarget(info, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+				&& !baseBuilder.PowerPlantFitsTarget(info, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)) && !baseBuilder.CrawlPowerExemptAdmits(info))
 				return false;
 
 			var start = info;
@@ -442,7 +442,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// A5 may replace an ordinary candidate with a plant, so validate the actual start after substitution.
 			if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(start.Name)
-				&& !baseBuilder.PowerPlantFitsTarget(start, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+				&& !baseBuilder.PowerPlantFitsTarget(start, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)) && !baseBuilder.CrawlPowerExemptAdmits(start))
 				return false;
 
 			var startCost = baseBuilder.ProductionCost(queue, start);
@@ -682,7 +682,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			// Final shared-assessment check immediately before the common StartProduction emission.
 			if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(item.Name)
-				&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+				&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)) && !baseBuilder.CrawlPowerExemptAdmits(item))
 				return false;
 
 			pauseBuilding ??= player.PlayerActor.TraitsImplementing<IBotRequestPauseBuildingProduction>().ToArray();

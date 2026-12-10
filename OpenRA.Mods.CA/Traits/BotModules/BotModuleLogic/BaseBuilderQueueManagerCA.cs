@@ -1199,7 +1199,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Shared plant admission runs after the queue, cash, pause, and ratio gates: only this free
 				// producer can rescue an immediate shortage, and the per-visit latch bounds duplicate orders.
 				if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(item.Name)
-					&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+					&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)) && !baseBuilder.CrawlPowerExemptAdmits(item))
 				{
 					pendingDemandPick = default;
 					return false;
@@ -1976,7 +1976,7 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 
 				if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(actor.Name)
-					&& !baseBuilder.PowerPlantFitsTarget(actor, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+					&& !baseBuilder.PowerPlantFitsTarget(actor, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)) && !baseBuilder.CrawlPowerExemptAdmits(actor))
 					return false;
 
 				return BaseBuilderQueueEvalCA.LimitAdmits(baseBuilder.TryGetBuildingLimit(actor.Name, out var limit), limit,

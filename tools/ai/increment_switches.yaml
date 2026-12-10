@@ -165,6 +165,7 @@ effect_classes:
   ub_visit_census: neutral  # PERF-UB-01 census (design PERF_UB_CENSUS_01_DESIGN_01): the unit builder's own-actor walks read one per-tick census over the own-asset index (Unit + Stowed + Building); same actors, per-site filters kept, no decision changes
   scout_look_unit: capability  # OBSERVATION-GAP P0 D2(e) (DELTA_03 N1 option (b)): with no scout held, one cheap idle combat unit takes a single look at a published unseen interest cell under a Scout lease; the squad manager re-adopts it after the lease ends; nothing is held back
   power_target_guard: restraint  # POWER-OVERBUILD-01: withholds a power plant start once the projected supply (live plus every queued building) meets the target; an immediate shortage is still rescued. Class set at the rebase review (Fable F1, 12-10): the author commit 60b02785a registered the group with no class row.
+  crawl_power_exempt: capability  # CRAWL-POWER-01: the planner's active crawl link may start above the power target, at most 5 per crawl episode and one queued at a time. Off = the power target vetoes every plant start.
 
 groups:
   BV_m13_liveness:
@@ -631,3 +632,6 @@ groups:
   power_target_guard:                # POWER-OVERBUILD-01: every own queued/live building's power is projected independent of its start caller. Off = the previous plant picks.
     BaseBuilderBotModuleCA:
       PowerTargetGuard: true
+  crawl_power_exempt:                # CRAWL-POWER-01: the planner's active crawl link is exempt from the power target, bounded per crawl episode. Off = the power target vetoes it too.
+    BaseBuilderBotModuleCA:
+      CrawlPowerExempt: true

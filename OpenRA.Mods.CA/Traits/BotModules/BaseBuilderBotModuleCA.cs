@@ -608,6 +608,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PLACE-ANYWHERE-02 (ChatGPT S10 review, row place_anywhere_02): the whole-area search of PLACE-ANYWHERE-01 covers the engine's own placement domain. A building with no RequiresBuildableArea is also searched over the whole map; with the lobby ally build option the allied buildable-area buildings in view are searched too; a pass that ended with no cell runs again (at most 3 times) when a provider appeared or left while it ran. Needs PlaceAnywhere. Gated by SwitchCondition. Off = PLACE-ANYWHERE-01 as it was.")]
 		public readonly bool PlaceAnywhereFullDomain = false;
 
+		[Desc("CRAWL-POWER-01 (row crawl_power_exempt): a power plant that is the planner's active crawl link may start above the power target. Bounded per crawl episode (at most 5 plants of that name started, and at most one queued at a time; see CrawlPowerExemptAdmits). Gated by SwitchCondition. Off = the power target vetoes every plant start, the crawl link included.")]
+		public readonly bool CrawlPowerExempt = false;
+
 		[Desc("QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): with the pipeline armed, an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (the MCV prerequisite want first, then the cheapest legal, affordable, unbanned first copy). A placement latch or a hold of another item no longer stops the pick; BuildingDelays and BuildingLimits still exclude their item. Each empty sweep is classified in the decision log (topic queue_empty). Gated by SwitchCondition; row queue_busy_01.")]
 		public readonly bool QueueBusy = false;
 
@@ -1453,6 +1456,48 @@ namespace OpenRA.Mods.CA.Traits
 		public bool LatchScopeArmed => Info.LatchScope && switchesActive;
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
+
+		// CRAWL-POWER-01: a power plant that is the planner's active crawl link may start above the power target. Bounded per crawl episode:
+		// an episode is the run of calls in which the planner's wanted link stays the same non-null name. Inside an episode at most
+		// CrawlPowerExemptCap plants of that name are started (owned plus queued, counted from the episode's first count), and only when none
+		// of that name is queued or in production. The episode state is in memory only: a save or load starts a new episode (documented reset).
+		const int CrawlPowerExemptCap = 5;
+		AblationLatch ablateCrawlPowerExempt;
+		string crawlPowerEpisodeLink;
+		int crawlPowerEpisodeBase;
+
+		public bool CrawlPowerExemptOn => Info.CrawlPowerExempt && switchesActive && !ablateCrawlPowerExempt.Off(player, AblationIds.CrawlPowerExempt);
+
+		public bool CrawlPowerExemptAdmits(ActorInfo plant)
+		{
+			if (plant == null || !CrawlPowerExemptOn)
+				return false;
+
+			var want = RefineryLawProvider()?.WantedLinkBuilding;
+			if (want == null)
+			{
+				crawlPowerEpisodeLink = null;
+				return false;
+			}
+
+			if (want != plant.Name)
+				return false;
+
+			var owned = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player && !a.IsDead && a.Info.Name == plant.Name);
+			var queued = world.ActorsWithTrait<ProductionQueue>().Where(q => q.Actor.Owner == player)
+				.Sum(q => q.Trait.AllQueued().Count(i => i.Item == plant.Name));
+			if (crawlPowerEpisodeLink != want)
+			{
+				crawlPowerEpisodeLink = want;
+				crawlPowerEpisodeBase = owned + queued;
+			}
+
+			var admitted = queued == 0 && owned + queued - crawlPowerEpisodeBase < CrawlPowerExemptCap;
+#if CAMEO_DEV_LOGGING
+			AIUtils.BotDebug($"{player} crawl_power_exempt {plant.Name}: admitted={admitted} started={owned + queued - crawlPowerEpisodeBase}/{CrawlPowerExemptCap} queued={queued} supply={ProjectedPowerSupply} target={ProjectedPowerTarget} hops_left=unknown");
+#endif
+			return admitted;
+		}
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
