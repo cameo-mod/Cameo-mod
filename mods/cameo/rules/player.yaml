@@ -61,9 +61,10 @@ Player:
 		ForceFireOrderMarkerSequence: ForceFireOrder
 		PlaysForceFireOrderMarkerAnimation: true
 	TechTree:
-	# PERF-AURA-02: the five upgrades that unlock the mechanics reading the EnemyProximity physical state (the five RA2
-	# templates ^RA2SovietsTeslaDischargeArmor, Allies ion pulse plating and prismatic barrier, Yuri chaos gas emitters and
-	# psionic vehicle shields). While no player owns one of them, the EnemyProximity aura of every unit and defence is off.
+	# PERF-AURA-02: the five upgrades that unlock the mechanics reading the EnemyProximity physical state: Soviet tesla
+	# discharge armor, Allies ion pulse plating and prismatic barrier, Yuri chaos gas emitters and psionic vehicle shields.
+	# Six consumer templates read them (the Soviet one exists twice: redalert2.yaml and the shared RA2 pack), so five unlocks.
+	# While no player owns one of them, the EnemyProximity aura of every unit and defence is off.
 	# A new consumer template must add its unlock here (pinned by EnemyProximityDemandTest).
 	EnemyProximityUpgradeWatcher:
 		Prerequisites: ra2_soviets_doctrine_tesladischargearmor, ra2_allies_upgrade_ionpulseplating, ra2_allies_upgrade_prismaticbarrier, yuri_doctrine_chaosgasemitters, yuri_doctrine_psionicvehicleshields
