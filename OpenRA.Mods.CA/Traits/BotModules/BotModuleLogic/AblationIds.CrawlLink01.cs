@@ -17,8 +17,8 @@ namespace OpenRA.Mods.CA.Traits
 		// F1 (switch CrawlLinkProbeVeto). Off = K1: a link the probe proved exhausted still starts when nothing else is feasible, and is placed at a base cell.
 		public const string CrawlLinkProbeVeto = "crawl_link_probe_veto";
 
-		// F2 (switch CrawlLinkBotCap). Off = only the TF-1 per-target allowance bounds the links, and it opens a fresh episode for every new target field.
-		public const string CrawlLinkBotCap = "crawl_link_bot_cap";
+		// F2 (switch CrawlLinkCommitment; S21_RULING_01 ruling 6). Off = only the TF-1 per-target allowance bounds the links, and it opens a fresh episode for every new target field.
+		public const string CrawlLinkCommitment = "crawl_link_commitment";
 
 		// F3 (switch CrawlLinkInReach). Off = a link is wanted while the field's hops (measured to its centre) stay above 0, also when the frontier already touches the field's edge.
 		public const string CrawlLinkInReach = "crawl_link_in_reach";

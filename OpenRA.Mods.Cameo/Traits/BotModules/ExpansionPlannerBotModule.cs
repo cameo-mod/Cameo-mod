@@ -338,16 +338,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"whether or not another item took the lane. Links whose probe finds a forward cell (or is still pending) start as before. Needs CrawlExhaustedKeepCash. Off = K1: the exhausted link starts and lands at a base cell.")]
 		public readonly bool CrawlLinkProbeVeto = false;
 
-		[Desc("CRAWL-LINK-01 F2 BOT CAP (ablation row crawl_link_bot_cap; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A, F-A3): at most CrawlLinkBotCapLinks paid crawl links per CrawlLinkBotCapTicks per bot, across every target field,",
-			"on top of the TF-1 per-target allowance (which opens a fresh episode for each new field). A refused admission is a TF-1 budget refusal with the reason 'bot link cap'. Mandatory power bypasses it as it",
-			"bypasses the allowance. Needs BoundCrawlLinkSupply. Off = only the per-target allowance bounds the links.")]
-		public readonly bool CrawlLinkBotCap = false;
+		[Desc("CRAWL-LINK-01 F2 COMMITMENT (ablation row crawl_link_commitment; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A, F-A3; S21_RULING_01 ruling 6, no hard cap): a per-bot ledger of paid crawl links not yet",
+			"settled by frontier progress, which a target-field switch does not reset (TF-1 opens a fresh episode per field). Progress settles every outstanding link; a link without progress for",
+			"OptionalLinkNonprogressReplans re-plans is written off and the non-progress streak grows. With nothing outstanding a link is always admitted; otherwise one more is admitted while the outstanding",
+			"cost plus its cost fits the learned allowance (knob crawl.link_commit_allowance, prior CrawlLinkCommitAllowance), halved per write-off in the streak. A refusal is a TF-1 budget refusal with the",
+			"reason 'outstanding commitment'. Mandatory power bypasses it. Needs BoundCrawlLinkSupply. Off = only the per-target allowance bounds the links.")]
+		public readonly bool CrawlLinkCommitment = false;
 
-		[Desc("CRAWL-LINK-01 F2: the paid crawl links one bot may have inside the rolling window (0 = no cap).")]
-		public readonly int CrawlLinkBotCapLinks = 4;
-
-		[Desc("CRAWL-LINK-01 F2: the rolling window of the bot cap, in ticks (0 = no cap).")]
-		public readonly int CrawlLinkBotCapTicks = 3000;
+		[Desc("CRAWL-LINK-01 F2: the prior of the learned commitment allowance, in credits of paid-but-unsettled link spend (clamped to 0..20000; 0 = one outstanding link at a time).")]
+		public readonly int CrawlLinkCommitAllowance = 2000;
 
 		[Desc("CRAWL-LINK-01 F3 IN REACH (ablation row crawl_link_in_reach; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A, F-A2): no crawl link is wanted while the own frontier already has the target field's edge in reach",
 			"(the planner's claim reach: the nearest own buildable-area tile within ReachCells of the field's nearest resource cell). The blocker is then the refinery, not reach, so the target parks for",
@@ -940,16 +939,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// them park the route. `distanceSq` &lt; 0 means the frontier could not be measured —
 			/// nothing counts.
 			/// </summary>
-			public void NoteDistance(int distanceSq, CPos? aim, int maxNonprogress, bool resetPaidOnProgress = false)
+			/// <returns>Whether this measure was frontier progress (CRAWL-LINK-01 F2: the per-bot commitment ledger settles on it).</returns>
+			public bool NoteDistance(int distanceSq, CPos? aim, int maxNonprogress, bool resetPaidOnProgress = false)
 			{
 				if (distanceSq < 0 || Parked)
-					return;
+					return false;
 
 				if (LastAim != aim)
 				{
 					LastAim = aim;
 					BestDistanceSq = distanceSq;
-					return;
+					return false;
 				}
 
 				if (distanceSq < BestDistanceSq)
@@ -966,11 +966,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						PaidCount = 0;
 					}
 
-					return;
+					return true;
 				}
 
 				if (claims.Count > 0 && ++NonprogressReplans >= maxNonprogress)
 					Parked = true;
+
+				return false;
 			}
 
 			/// <summary>
@@ -1012,7 +1014,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// charges — it consumed the spend window either way, and the route's progress check is
 			/// what judges it.
 			/// </summary>
-			public void Reconcile(IReadOnlyDictionary<object, HashSet<string>> inflightByOwner, int maxPendingAge)
+			public void Reconcile(IReadOnlyDictionary<object, HashSet<string>> inflightByOwner, int maxPendingAge, List<int> newlyPaidCosts = null)
 			{
 				foreach (var claim in claims.Values.ToList())
 				{
@@ -1024,6 +1026,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							claim.Paid = true;
 							PaidCost = SaturateAdd(PaidCost, claim.Cost);
 							PaidCount = SaturateAdd(PaidCount, 1);
+							newlyPaidCosts?.Add(claim.Cost); // CRAWL-LINK-01 F2: the per-bot commitment ledger records the same links
 						}
 
 						continue;
@@ -1251,6 +1254,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// TF-1 (bounded optional supply): the episode ledger, the frontier anchor the queue searches around,
 		// and the last refusal reason — logged once per change, not per re-plan.
 		readonly CrawlLinkAllowance crawlAllowance = new();
+		readonly List<int> crawlLinkPaidThisPlan = new(); // CRAWL-LINK-01 F2: the TF-1 claims that became paid on this plan (reused, no per-plan allocation)
 		CPos? crawlFrontierAnchor;
 		string lastCrawlRefusal;
 
@@ -5554,10 +5558,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				// TF-1: reconcile outstanding claims against the real queues every re-plan — a pending
 				// intent that entered production becomes paid; one that never arrived drops uncharged.
-				var paidBefore = crawlAllowance.PaidCount;
-				crawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans);
-				CrawlLinkBotCapPaid(crawlAllowance.PaidCount - paidBefore); // CRAWL-LINK-01 F2: the links that became paid on this plan
+				crawlLinkPaidThisPlan.Clear();
+				crawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans, crawlLinkPaidThisPlan);
 			}
+
+			// CRAWL-LINK-01 F2 (row crawl_link_commitment): every re-plan, whatever gate ends it below: the outstanding links age (a write-off grows the streak) and the links that became paid on
+			// this plan join the per-bot ledger. Progress, when the TF-1 measure sees it further down, settles them.
+			CrawlLinkCommitmentReplan(crawlLinkPaidThisPlan);
+			crawlLinkPaidThisPlan.Clear();
 
 			// CRAWL-SAFETY: the front-defence claim frees the moment its item leaves the claimant's
 			// queue — it landed (cover decides next plan) or was cancelled (the want re-admits).
@@ -5718,20 +5726,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlAllowance.ForTarget(Target.Value.Center);
 			var distanceSq = crawlTargetEdge.HasValue && buildingTiles.Count > 0
 				? buildingTiles.Min(b => (b - crawlTargetEdge.Value).LengthSquared) : -1;
-			crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn);
+			if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn))
+				CrawlLinkCommitmentProgress(); // CRAWL-LINK-01 F2: frontier progress settles the per-bot ledger, whatever field the links were paid for
 
 			// Mandatory power never consults the allowance: a real deficit admits the (power-first)
 			// link outright; its paid admission still charges the episode.
 			var allowanceAdmits = crawlAllowance.OptionalLinkAdmissible(link.Cost,
 				Info.OptionalLinkCostAllowance, Info.OptionalLinkCountAllowance, distanceSq);
 
-			// CRAWL-LINK-01 F2 (row crawl_link_bot_cap): the per-bot rolling cap over every field, on top of the per-target allowance (row off = always admits).
-			var botCapAdmits = CrawlLinkBotCapAdmits();
-			var admissible = allowanceAdmits && botCapAdmits && safetyAdmits;
+			// CRAWL-LINK-01 F2 (row crawl_link_commitment): the per-bot outstanding commitment over every field, on top of the per-target allowance (row off = always admits; nothing outstanding = admits).
+			var commitAdmits = CrawlLinkCommitmentAdmits(link.Cost);
+			var admissible = allowanceAdmits && commitAdmits && safetyAdmits;
 			if (!OptionalLinkAdmitted(mandatoryPower, admissible))
 			{
 				var reason = !safetyAdmits ? safetyRefusal
-					: allowanceAdmits ? "bot link cap"
+					: allowanceAdmits ? "outstanding commitment"
 					: crawlAllowance.Parked ? "route parked"
 					: distanceSq < 0 ? "no frontier evidence"
 					: crawlAllowance.AwaitingProgress > 0 ? "awaiting frontier progress"

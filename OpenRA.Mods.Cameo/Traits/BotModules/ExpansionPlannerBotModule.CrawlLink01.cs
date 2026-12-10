@@ -25,33 +25,79 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool IBotExpansionTargetProvider.CrawlLinkProbeVeto => CrawlLinkProbeVetoOn;
 
-		// F2 (row crawl_link_bot_cap): the per-bot rolling cap of paid links over every target field. The links are counted where TF-1 charges them (Reconcile marks a claim paid), so the cap
-		// sees exactly the links the per-target allowance charges, whatever field they were for. Mandatory power bypasses it in the caller, as it bypasses the allowance.
-		AblationLatch ablateCrawlLinkBotCap;
-		readonly CrawlLinkBotCap crawlLinkBotCap = new();
+		// F2 (row crawl_link_commitment; S21_RULING_01 ruling 6 replaced the per-bot cap): the per-bot ledger of paid links not yet settled by frontier progress, which a field switch does not
+		// reset. The links are recorded where TF-1 charges them (Reconcile marks a claim paid), so the ledger sees exactly the links the per-target allowance charges, whatever field they were for.
+		// Nothing outstanding always admits, and mandatory power bypasses it in the caller as it bypasses the allowance: it can delay a link, never refuse the one the crawl needs.
+		AblationLatch ablateCrawlLinkCommitment;
+		readonly CrawlLinkCommitment crawlLinkCommitment = new();
+		const int CrawlLinkAllowanceRefreshTicks = 250;
+		int crawlLinkAllowanceTick = int.MinValue;
+		int crawlLinkAllowance;
 #if CAMEO_DEV_LOGGING
-		bool crawlLinkBotCapRefusing;
+		bool crawlLinkCommitRefusing;
 #endif
 
-		bool CrawlLinkBotCapOn => Info.CrawlLinkBotCap && Info.BoundCrawlLinkSupply && !ablateCrawlLinkBotCap.Off(player, AblationIds.CrawlLinkBotCap);
+		bool CrawlLinkCommitmentOn => Info.CrawlLinkCommitment && Info.BoundCrawlLinkSupply && !ablateCrawlLinkCommitment.Off(player, AblationIds.CrawlLinkCommitment);
 
-		void CrawlLinkBotCapPaid(int links)
+		// The learned allowance (knob crawl.link_commit_allowance, bounds 0..20000 credits, prior CrawlLinkCommitAllowance), refreshed at most every 250 ticks through the refinery-knob seam.
+		int CrawlLinkAllowanceLearned()
 		{
-			if (links > 0 && CrawlLinkBotCapOn)
-				crawlLinkBotCap.Record(world.WorldTick, links);
+			var tick = world.WorldTick;
+			if (crawlLinkAllowanceTick == int.MinValue || tick - crawlLinkAllowanceTick >= CrawlLinkAllowanceRefreshTicks || tick < crawlLinkAllowanceTick)
+			{
+				crawlLinkAllowanceTick = tick;
+				crawlLinkAllowance = RefineryLearn.Resolve(RefineryKnobs, CrawlLinkCommitment.AllowanceKnob, CrawlLinkCommitment.ClampAllowance(Info.CrawlLinkCommitAllowance),
+					CrawlLinkCommitment.MinAllowance, CrawlLinkCommitment.MaxAllowance);
+			}
+
+			return crawlLinkAllowance;
 		}
 
-		bool CrawlLinkBotCapAdmits()
+		// Called once per re-plan, after TF-1 Reconcile: the claims that became paid on this plan join the ledger, and every outstanding link ages one re-plan (a link that reaches
+		// OptionalLinkNonprogressReplans without progress is written off; progress later in the same plan settles the rest and ends the streak).
+		void CrawlLinkCommitmentReplan(List<int> paidCosts)
 		{
-			if (!CrawlLinkBotCapOn)
+			if (!CrawlLinkCommitmentOn)
+				return;
+
+			var written = crawlLinkCommitment.Replan(Info.OptionalLinkNonprogressReplans);
+			foreach (var cost in paidCosts)
+				crawlLinkCommitment.Paid(cost);
+#if CAMEO_DEV_LOGGING
+			if (written > 0)
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 commitment: {written} link(s) written off after {Info.OptionalLinkNonprogressReplans} re-plans without progress, streak {crawlLinkCommitment.Streak}, outstanding {crawlLinkCommitment.OutstandingCount} link(s) {crawlLinkCommitment.OutstandingCost} credits, at tick {world.WorldTick}");
+#else
+			_ = written;
+#endif
+		}
+
+		// Frontier progress (TF-1 NoteDistance saw it): every outstanding link settles and the streak ends.
+		void CrawlLinkCommitmentProgress()
+		{
+			if (!CrawlLinkCommitmentOn)
+				return;
+
+			var settled = crawlLinkCommitment.Progress();
+#if CAMEO_DEV_LOGGING
+			if (settled > 0)
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 commitment: {settled} link(s) settled by frontier progress, at tick {world.WorldTick}");
+#else
+			_ = settled;
+#endif
+		}
+
+		bool CrawlLinkCommitmentAdmits(int cost)
+		{
+			if (!CrawlLinkCommitmentOn)
 				return true;
 
-			var admits = crawlLinkBotCap.Admits(world.WorldTick, Info.CrawlLinkBotCapLinks, Info.CrawlLinkBotCapTicks);
+			var allowance = CrawlLinkAllowanceLearned();
+			var admits = crawlLinkCommitment.Admits(cost, allowance);
 #if CAMEO_DEV_LOGGING
-			// DEV reason, once per refusal run: the window count behind the TF-1 refusal 'bot link cap'.
-			if (!admits && !crawlLinkBotCapRefusing)
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 bot link cap: {crawlLinkBotCap.InWindow(world.WorldTick, Info.CrawlLinkBotCapTicks)}/{Info.CrawlLinkBotCapLinks} paid links in the last {Info.CrawlLinkBotCapTicks} ticks, crawl link refused at tick {world.WorldTick}");
-			crawlLinkBotCapRefusing = !admits;
+			// DEV reason, once per refusal run: the ledger behind the TF-1 refusal 'outstanding commitment'.
+			if (!admits && !crawlLinkCommitRefusing)
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 outstanding commitment: {crawlLinkCommitment.OutstandingCount} link(s) {crawlLinkCommitment.OutstandingCost} + {cost} credits over the allowance {CrawlLinkCommitment.EffectiveAllowance(allowance, crawlLinkCommitment.Streak)} (learned {allowance}, streak {crawlLinkCommitment.Streak}), crawl link refused at tick {world.WorldTick}");
+			crawlLinkCommitRefusing = !admits;
 #endif
 			return admits;
 		}

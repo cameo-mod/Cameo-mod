@@ -111,75 +111,125 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(switches, Does.Contain("\n      CrawlLinkProbeVeto: true\n"));
 		}
 
-		// F2: the rolling per-bot cap counts every paid link, whatever field it was for, and frees a slot when the oldest link leaves the window.
+		// F2 (S21_RULING_01 ruling 6, no hard cap): the per-bot ledger keeps paid links across field switches until progress settles them or they are written off; nothing outstanding always admits.
 		[Test]
-		public void F2_TheCapCountsPaidLinksAcrossFieldsInARollingWindow()
+		public void F2_NothingOutstandingAlwaysAdmitsAndTheAllowanceBoundsTheRest()
 		{
-			var cap = new CrawlLinkBotCap();
-			Assert.That(cap.Admits(0, 4, 3000), Is.True, "nothing paid yet");
+			var ledger = new CrawlLinkCommitment();
+			Assert.That(ledger.Admits(5000, 0), Is.True, "nothing outstanding: admitted even with an allowance of 0 (the link the crawl needs is never refused)");
 
-			// four links toward four different fields: TF-1 opened a fresh episode for each, the bot cap does not
-			cap.Record(100, 1);
-			cap.Record(400, 1);
-			cap.Record(900, 2);
-			Assert.That(cap.InWindow(1000, 3000), Is.EqualTo(4));
-			Assert.That(cap.Admits(1000, 4, 3000), Is.False, "the fifth link inside the window is refused");
-			Assert.That(cap.Admits(3099, 4, 3000), Is.False, "the link paid at 100 still counts at 3099");
-			Assert.That(cap.Admits(3100, 4, 3000), Is.True, "it leaves the window at 100 + 3000");
-			Assert.That(cap.InWindow(3100, 3000), Is.EqualTo(3));
+			// two links toward two different fields: TF-1 opened a fresh episode for each, the ledger keeps both
+			ledger.Paid(600);
+			ledger.Paid(700);
+			Assert.That(ledger.OutstandingCount, Is.EqualTo(2));
+			Assert.That(ledger.OutstandingCost, Is.EqualTo(1300));
+			Assert.That(ledger.Admits(700, 2000), Is.True, "1300 + 700 fits 2000");
+			Assert.That(ledger.Admits(701, 2000), Is.False, "1300 + 701 does not");
+			Assert.That(ledger.Admits(1, 0), Is.False, "allowance 0: one outstanding link at a time");
 
-			cap.Record(3100, 0);
-			cap.Record(3100, -2);
-			Assert.That(cap.InWindow(3100, 3000), Is.EqualTo(3), "no or negative links record nothing");
+			ledger.Paid(-50);
+			Assert.That(ledger.OutstandingCost, Is.EqualTo(1300), "a negative cost counts as 0");
+			Assert.That(ledger.OutstandingCount, Is.EqualTo(3));
 		}
 
 		[Test]
-		public void F2_ACapOrWindowOfZeroIsNoCap()
+		public void F2_ProgressSettlesEveryFieldAndEndsTheStreak()
 		{
-			var cap = new CrawlLinkBotCap();
-			cap.Record(0, 10);
-			Assert.That(cap.Admits(1, 0, 3000), Is.True);
-			Assert.That(cap.Admits(1, 4, 0), Is.True);
-			Assert.That(cap.Admits(1, 4, 3000), Is.False);
+			var ledger = new CrawlLinkCommitment();
+			ledger.Paid(600);
+			Assert.That(ledger.Replan(2), Is.EqualTo(0));
+			Assert.That(ledger.Replan(2), Is.EqualTo(1), "written off at the second re-plan without progress");
+			Assert.That(ledger.Streak, Is.EqualTo(1));
+			Assert.That(ledger.OutstandingCost, Is.EqualTo(0));
+			Assert.That(ledger.Admits(9999, 0), Is.True, "written off = no longer outstanding: the next link is admitted");
+
+			ledger.Paid(600);
+			ledger.Paid(600);
+			Assert.That(ledger.Progress(), Is.EqualTo(2));
+			Assert.That(ledger.Streak, Is.EqualTo(0), "progress ends the streak");
+			Assert.That(ledger.OutstandingCount, Is.EqualTo(0));
+			Assert.That(ledger.Settled, Is.EqualTo(2));
+			Assert.That(ledger.WrittenOff, Is.EqualTo(1));
 		}
 
 		[Test]
-		public void F2_TheCapIsChargedWhereTF1PaysAndGatesTheOptionalAdmission()
+		public void F2_EachWriteOffHalvesTheAllowanceButNeverBlocksTheNextLink()
+		{
+			Assert.That(CrawlLinkCommitment.EffectiveAllowance(2000, 0), Is.EqualTo(2000));
+			Assert.That(CrawlLinkCommitment.EffectiveAllowance(2000, 1), Is.EqualTo(1000));
+			Assert.That(CrawlLinkCommitment.EffectiveAllowance(2000, 3), Is.EqualTo(250));
+			Assert.That(CrawlLinkCommitment.EffectiveAllowance(99999, 0), Is.EqualTo(CrawlLinkCommitment.MaxAllowance), "clamped to the knob bounds");
+			Assert.That(CrawlLinkCommitment.EffectiveAllowance(-5, 0), Is.EqualTo(0));
+			Assert.That(CrawlLinkCommitment.EffectiveAllowance(CrawlLinkCommitment.MaxAllowance, CrawlLinkCommitment.MaxStreak), Is.EqualTo(0));
+
+			var ledger = new CrawlLinkCommitment();
+			for (var i = 0; i < CrawlLinkCommitment.MaxStreak + 5; i++)
+			{
+				Assert.That(ledger.Admits(600, 2000), Is.True, "after every write-off nothing is outstanding, so one more link is always admitted");
+				ledger.Paid(600);
+				ledger.Replan(1);
+			}
+
+			Assert.That(ledger.Streak, Is.EqualTo(CrawlLinkCommitment.MaxStreak), "the streak saturates");
+			ledger.Paid(600);
+			Assert.That(ledger.Admits(600, 2000), Is.False, "with a long streak only one link is outstanding at a time");
+			Assert.That(ledger.Replan(0), Is.EqualTo(0), "write-off 0 or less: nothing is written off");
+		}
+
+		[Test]
+		public void F2_TheLedgerIsChargedWhereTF1PaysAgedEveryPlanAndGatesTheOptionalAdmission()
 		{
 			var planner = Planner();
 			var update = Section(planner, "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence(");
-			Assert.That(update, Does.Contain("var paidBefore = crawlAllowance.PaidCount;\n\t\t\t\tcrawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans);\n\t\t\t\tCrawlLinkBotCapPaid(crawlAllowance.PaidCount - paidBefore);"));
-			Assert.That(update, Does.Contain("var botCapAdmits = CrawlLinkBotCapAdmits();\n\t\t\tvar admissible = allowanceAdmits && botCapAdmits && safetyAdmits;"));
-			Assert.That(update, Does.Contain("if (!OptionalLinkAdmitted(mandatoryPower, admissible))"), "mandatory power bypasses the cap as it bypasses the allowance");
-			Assert.That(update, Does.Contain(": allowanceAdmits ? \"bot link cap\""), "the DEV reason of a cap refusal");
-			Assert.That(update.IndexOf("crawlAllowance.ForTarget(Target.Value.Center);", StringComparison.Ordinal), Is.GreaterThan(update.IndexOf("CrawlLinkBotCapPaid(", StringComparison.Ordinal)),
-				"the paid links are counted before a new target resets the per-target ledger");
+			Assert.That(update, Does.Contain("crawlLinkPaidThisPlan.Clear();\n\t\t\t\tcrawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans, crawlLinkPaidThisPlan);"));
+			Assert.That(update, Does.Contain("CrawlLinkCommitmentReplan(crawlLinkPaidThisPlan);\n\t\t\tcrawlLinkPaidThisPlan.Clear();"));
+			Assert.That(update.IndexOf("CrawlLinkCommitmentReplan(", StringComparison.Ordinal), Is.LessThan(update.IndexOf("if (CrawlFieldLookaheadOn && Target is FieldScore proposed", StringComparison.Ordinal)),
+				"aged on every re-plan, before any gate can end it");
+			Assert.That(update, Does.Contain("if (crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn))\n\t\t\t\tCrawlLinkCommitmentProgress();"));
+			Assert.That(update, Does.Contain("var commitAdmits = CrawlLinkCommitmentAdmits(link.Cost);\n\t\t\tvar admissible = allowanceAdmits && commitAdmits && safetyAdmits;"));
+			Assert.That(update, Does.Contain("if (!OptionalLinkAdmitted(mandatoryPower, admissible))"), "mandatory power bypasses the ledger as it bypasses the allowance");
+			Assert.That(update, Does.Contain(": allowanceAdmits ? \"outstanding commitment\""), "the DEV reason of a ledger refusal");
+			Assert.That(planner, Does.Contain("newlyPaidCosts?.Add(claim.Cost);"), "the ledger records exactly the claims TF-1 marks paid");
 
 			var link = Link01();
-			Assert.That(link, Does.Contain("bool CrawlLinkBotCapOn => Info.CrawlLinkBotCap && Info.BoundCrawlLinkSupply && !ablateCrawlLinkBotCap.Off(player, AblationIds.CrawlLinkBotCap);"));
-			Assert.That(link, Does.Contain("var admits = crawlLinkBotCap.Admits(world.WorldTick, Info.CrawlLinkBotCapLinks, Info.CrawlLinkBotCapTicks);"));
-			Assert.That(link, Does.Contain("if (!CrawlLinkBotCapOn)\n\t\t\t\treturn true;"), "row off: always admits");
+			Assert.That(link, Does.Contain("bool CrawlLinkCommitmentOn => Info.CrawlLinkCommitment && Info.BoundCrawlLinkSupply && !ablateCrawlLinkCommitment.Off(player, AblationIds.CrawlLinkCommitment);"));
+			Assert.That(link, Does.Contain("RefineryLearn.Resolve(RefineryKnobs, CrawlLinkCommitment.AllowanceKnob, CrawlLinkCommitment.ClampAllowance(Info.CrawlLinkCommitAllowance),"), "the learned knob, clamped");
+			Assert.That(link, Does.Contain("if (!CrawlLinkCommitmentOn)\n\t\t\t\treturn true;"), "row off: always admits");
+			Assert.That(CrawlLinkCommitment.AllowanceKnob, Is.EqualTo("crawl.link_commit_allowance"));
+		}
+
+		[Test]
+		public void F2_TF1NoteDistanceReportsProgress()
+		{
+			var allowance = new ExpansionPlannerBotModule.CrawlLinkAllowance();
+			allowance.ForTarget(new CPos(50, 50));
+			var aim = new CPos(40, 40);
+			Assert.That(allowance.NoteDistance(100, aim, 6), Is.False, "a new aim is a baseline");
+			Assert.That(allowance.NoteDistance(100, aim, 6), Is.False, "no change");
+			Assert.That(allowance.NoteDistance(64, aim, 6), Is.True, "closer = progress");
+			Assert.That(allowance.NoteDistance(-1, aim, 6), Is.False, "no measure");
 		}
 
 		[Test]
 		public void F2_OffInCodeArmedInYamlAndRegistered()
 		{
 			var info = new ExpansionPlannerBotModuleInfo();
-			Assert.That(info.CrawlLinkBotCap, Is.False, "off in code");
-			Assert.That(info.CrawlLinkBotCapLinks, Is.EqualTo(4));
-			Assert.That(info.CrawlLinkBotCapTicks, Is.EqualTo(3000));
-			Assert.That(Planner(), Does.Contain("public readonly bool CrawlLinkBotCap = false;"));
+			Assert.That(info.CrawlLinkCommitment, Is.False, "off in code");
+			Assert.That(info.CrawlLinkCommitAllowance, Is.EqualTo(2000));
+			Assert.That(Planner(), Does.Contain("public readonly bool CrawlLinkCommitment = false;"));
+			Assert.That(Planner(), Does.Not.Contain("CrawlLinkBotCap"), "the hard per-bot cap is gone (S21 ruling 6)");
 
 			var yaml = Source("packaging/ai.yaml");
-			Assert.That(yaml, Does.Contain("\t\tCrawlLinkBotCap: true\n\t\tCrawlLinkBotCapLinks: 4\n\t\tCrawlLinkBotCapTicks: 3000\n"), "armed, both values set in yaml");
+			Assert.That(yaml, Does.Contain("\t\tCrawlLinkCommitment: true\n\t\tCrawlLinkCommitAllowance: 2000\n"), "armed, the prior set in yaml");
 
-			Assert.That(AblationIds.CrawlLinkBotCap, Is.EqualTo("crawl_link_bot_cap"));
-			Assert.That(AblationSpec.RegistryIds(), Does.Contain("crawl_link_bot_cap"));
+			Assert.That(AblationIds.CrawlLinkCommitment, Is.EqualTo("crawl_link_commitment"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain("crawl_link_commitment"));
 
 			var switches = Fixture("increment_switches.yaml");
-			Assert.That(switches, Does.Contain("\n  crawl_link_bot_cap: restraint"));
-			Assert.That(switches, Does.Contain("\n  crawl_link_bot_cap:                # CRAWL-LINK-01 F2"));
-			Assert.That(switches, Does.Contain("\n      CrawlLinkBotCap: true\n"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_commitment: restraint"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_commitment:             # CRAWL-LINK-01 F2"));
+			Assert.That(switches, Does.Contain("\n      CrawlLinkCommitment: true\n"));
+			Assert.That(switches, Does.Not.Contain("crawl_link_bot_cap"));
 		}
 
 		// F3: the claim reach of ClaimOrder (CVec.Length of the frontier-to-edge distance, at most ReachCells) decides "in reach"; the 12-10 admissions with distSq <= 4 are all in reach.

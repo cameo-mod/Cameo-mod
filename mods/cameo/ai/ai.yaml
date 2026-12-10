@@ -4733,10 +4733,9 @@ Player:
 		CrawlExhaustedKeepCash: true
 		# CRAWL-LINK-01 F1 PROBE VETO (ablation row crawl_link_probe_veto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): a crawl link the probe proved exhausted is never bought (K1 no longer starts it) and the target parks at the claim. Needs CrawlExhaustedKeepCash.
 		CrawlLinkProbeVeto: true
-		# CRAWL-LINK-01 F2 BOT CAP (ablation row crawl_link_bot_cap; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): at most CrawlLinkBotCapLinks paid crawl links per CrawlLinkBotCapTicks per bot across every field, on top of the TF-1 per-target allowance. Needs BoundCrawlLinkSupply.
-		CrawlLinkBotCap: true
-		CrawlLinkBotCapLinks: 4
-		CrawlLinkBotCapTicks: 3000
+		# CRAWL-LINK-01 F2 COMMITMENT (ablation row crawl_link_commitment; S21_RULING_01 ruling 6, no hard cap): a per-bot ledger of paid crawl links not yet settled by frontier progress, kept across target-field switches; nothing outstanding always admits, more links only while the outstanding cost fits the learned allowance crawl.link_commit_allowance (prior CrawlLinkCommitAllowance, halved per written-off link). Needs BoundCrawlLinkSupply.
+		CrawlLinkCommitment: true
+		CrawlLinkCommitAllowance: 2000
 		# CRAWL-LINK-01 F3 IN REACH (ablation row crawl_link_in_reach; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): no crawl link is wanted while the own frontier has the target field's edge within ReachCells; the target parks (in_reach_no_link). Needs CrawlAdvanceOnly.
 		CrawlLinkInReach: true
 		# YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): an own yard that appears, is lost, is captured or transforms refreshes the planner's yard list and the ExpandContext generation at once, not at the next 250-tick replan.

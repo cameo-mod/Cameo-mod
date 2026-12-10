@@ -387,7 +387,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var update = Section(planner, "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence(");
 			Assert.That(update, Does.Contain("crawlRefusalRunsClock = false;"), "reset at the top of every plan");
 			Assert.That(Regex.Matches(update, @"crawlRefusalRunsClock = true;").Count, Is.EqualTo(2), "the legacy supply refusal and the TF-1 refusal (allowance spent, route parked, safety)");
-			Assert.That(update, Does.Contain("crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn);"),
+			Assert.That(update, Does.Contain("crawlAllowance.NoteDistance(distanceSq, crawlTargetEdge, Info.OptionalLinkNonprogressReplans, CrawlGoalCommitOn))"),
 				"the paid ledger settles per advancing link, not per goal");
 			Assert.That(expire, Does.Contain("RecordCrawlGoalReleased(\"stalled_parked\");"), "the stall expiry logs its release (review N5)");
 			Assert.That(update, Does.Contain("RecordCrawlGoalReleased(\"pause_bound_parked\");"), "the pause bound logs its release (review N5)");

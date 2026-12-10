@@ -11,7 +11,7 @@
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	/// <summary>
-	/// CRAWL-LINK-01 (PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): the pure rules of the crawl-link fixes. World-free, for the tests. The per-bot cap (F2) is <see cref="CrawlLinkBotCap"/>.
+	/// CRAWL-LINK-01 (PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): the pure rules of the crawl-link fixes. World-free, for the tests. The per-bot commitment ledger (F2) is <see cref="CrawlLinkCommitment"/>.
 	/// </summary>
 	public static class CrawlLink01
 	{
