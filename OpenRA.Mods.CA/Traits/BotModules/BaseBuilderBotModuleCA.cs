@@ -45,6 +45,15 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Tells the AI what building types are considered power plants.")]
 		public readonly FrozenSet<string> PowerTypes = FrozenSet<string>.Empty;
 
+		[Desc("POWER-OVERBUILD-01: prevents every base-builder path from ordering power beyond the projected supply target. Gated by SwitchCondition; row power_target_guard.")]
+		public readonly bool PowerTargetGuard = false;
+
+		[Desc("POWER-OVERBUILD-01: learned prior supply-to-demand ratio in per mille; runtime clamp is at least 1000 (1.0).")]
+		public readonly int PowerTargetFactorPermille = 1250;
+
+		[Desc("POWER-OVERBUILD-01: learned additive reserve prior in power units; runtime clamp is at least zero.")]
+		public readonly int PowerTargetMargin = 500;
+
 		[Desc("Tells the AI what building types are considered infantry production facilities.")]
 		public readonly FrozenSet<string> BarracksTypes = FrozenSet<string>.Empty;
 
@@ -822,7 +831,7 @@ namespace OpenRA.Mods.CA.Traits
 
 	public class BaseBuilderBotModuleCA : ConditionalTrait<BaseBuilderBotModuleCAInfo>, IGameSaveTraitData,
 		IBotTick, IBotPositionsUpdated, IBotRespondToAttack, IBotRequestPauseUnitProduction, IBotSuggestRefineryProduction, INotifyActorDisposing,
-		IBotPlacementVeto, IBotRef2First, IBotRefTier
+		IBotPlacementVeto, IBotRef2First, IBotRefTier, IBotPowerAssessment
 	{
 		public CPos GetRandomBaseCenter()
 		{
@@ -1191,6 +1200,96 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablatePwInflightEmergency, ablatePwInflightAdmit; // CONSOLIDATE-03 P4
 		public bool PwInflightEmergencyArmed => Info.PwInflightEmergency && switchesActive && !ablatePwInflightEmergency.Off(player, AblationIds.PwInflightEmergency);
 		public bool PwInflightAdmitArmed => Info.PwInflightAdmit && switchesActive && !ablatePwInflightAdmit.Off(player, AblationIds.PwInflightAdmit);
+		AblationLatch ablatePowerTarget;
+		public bool PowerTargetArmed => Info.PowerTargetGuard && switchesActive && !ablatePowerTarget.Off(player, AblationIds.PowerTargetGuard);
+		public int ProjectedPowerTarget => PowerAssessment.TargetSupply;
+		public PowerArbiter.Assessment PowerAssessment { get; private set; }
+		bool powerTargetPlantIssuedThisBotTick;
+		const int PowerRescueReadyGraceTicks = 30;
+		readonly Dictionary<PowerArbiter.ReadyQueueClockKey, int> readyPowerQueueSinceTicks = new();
+		readonly Dictionary<PowerArbiter.ReadyQueueClockKey, ProductionItem> readyPowerQueueItems = new();
+		readonly Dictionary<ProductionItem, int> readyPowerPlantSinceTicks = new();
+		readonly HashSet<PowerArbiter.ReadyQueueClockKey> observedReadyPowerQueues = new();
+		readonly List<PowerArbiter.ReadyQueueClockKey> staleReadyPowerQueues = new();
+		readonly HashSet<ProductionItem> observedReadyPowerPlants = new();
+		readonly List<ProductionItem> staleReadyPowerPlants = new();
+		int eligiblePowerRescueCoverage;
+
+		static int QueueIndexOnActor(ProductionQueue queue)
+		{
+			var index = 0;
+			foreach (var candidate in queue.Actor.TraitsImplementing<ProductionQueue>())
+			{
+				if (ReferenceEquals(candidate, queue))
+					return index;
+
+				index++;
+			}
+
+			return -1;
+		}
+
+		Dictionary<PowerArbiter.ReadyQueueClockKey, int> ReadyPowerQueueClocksForSave()
+		{
+			var refreshedClocks = new Dictionary<PowerArbiter.ReadyQueueClockKey, int>();
+			if (!PowerTargetArmed)
+				return refreshedClocks;
+
+			foreach (var category in Info.BuildingQueues.Concat(Info.DefenseQueues).Distinct())
+				foreach (var queue in AIUtils.FindQueues(player, category).Distinct())
+				{
+					var queueIndex = QueueIndexOnActor(queue);
+					if (queueIndex < 0)
+						continue;
+
+					var itemIndex = 0;
+					foreach (var item in queue.AllQueued())
+					{
+						long netPower = 0;
+						foreach (var power in item.ActorInfo.TraitInfos<PowerInfo>())
+							if (power.EnabledByDefault)
+								netPower += power.Amount;
+
+						if (netPower > 0 && item.Done)
+						{
+							var key = new PowerArbiter.ReadyQueueClockKey(queue.Actor.ActorID, queueIndex, itemIndex, item.Item);
+							int sinceTick;
+							if (readyPowerPlantSinceTicks.TryGetValue(item, out var runtimeSinceTick))
+								sinceTick = runtimeSinceTick;
+							else if (readyPowerQueueItems.TryGetValue(key, out var previousItem) && !ReferenceEquals(previousItem, item))
+								sinceTick = world.WorldTick;
+							else if (!readyPowerQueueSinceTicks.TryGetValue(key, out sinceTick))
+								sinceTick = world.WorldTick;
+
+							refreshedClocks[key] = sinceTick;
+						}
+
+						itemIndex++;
+					}
+				}
+
+			return refreshedClocks;
+		}
+
+		/// <summary>Whether a positive-output plant may start under the target, or rescue an immediate shortage when the caller can admit it now.</summary>
+		public bool PowerPlantFitsTarget(ActorInfo plant, bool immediateShortageRescue = false)
+		{
+			if (plant == null)
+				return false;
+
+			// Without a power manager there is no supply target to enforce; preserve the legacy pick.
+			if (PlayerPower == null)
+				return true;
+			if (PowerTargetArmed && powerTargetPlantIssuedThisBotTick)
+				return false;
+			long amount = 0;
+			foreach (var power in plant.TraitInfos<PowerInfo>())
+				if (power.EnabledByDefault)
+					amount += power.Amount;
+
+			return amount <= int.MaxValue && amount >= int.MinValue
+				&& PowerAssessment.AdmitsPlant((int)amount, immediateShortageRescue, eligiblePowerRescueCoverage);
+		}
 		AblationLatch ablateRefPrefetchFresh; // REF-PREFETCH-FRESH
 		public bool RefPrefetchFreshArmed => Info.RefPrefetchFresh && switchesActive && !ablateRefPrefetchFresh.Off(player, AblationIds.RefPrefetchFresh);
 		AblationLatch ablateRefineryIntervalLadder; // REF-INTERVAL-LADDER
@@ -1491,6 +1590,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Record a just-issued StartProduction order so later picks see it before it lands.</summary>
 		public void RecordProducerOrder(Actor producer, string item)
 		{
+			if (PowerTargetArmed && Info.PowerTypes.Contains(item))
+				powerTargetPlantIssuedThisBotTick = true;
+
 			var now = world.WorldTick;
 			if (!producerOrdersInFlight.TryGetValue(producer.ActorID, out var log))
 				producerOrdersInFlight[producer.ActorID] = log = new List<(string Item, int Tick)>(2);
@@ -1654,9 +1756,20 @@ namespace OpenRA.Mods.CA.Traits
 
 		public PowerManager PlayerPower { get; private set; }
 		public int ExcessPower { get; private set; }
+		/// <summary>POWER-OVERBUILD-01: live supply plus every own queued building's enabled PowerInfo amount, independent of start caller.</summary>
+		public int ProjectedPowerSupply { get; private set; }
+		/// <summary>POWER-OVERBUILD-01: live drain plus every own queued building's enabled negative PowerInfo amount.</summary>
+		public int ProjectedPowerDemand { get; private set; }
+		/// <summary>POWER-OVERBUILD-01: projected supply less projected demand. Crawl links are included as ordinary queued buildings.</summary>
+		public int ProjectedExcessPower => ProjectedPowerSupply - ProjectedPowerDemand;
 
 		// CONSOLIDATE-03 P4: the power of the plants in production (the part of ExcessPower added by the queue loop), read by PowerArbiter.Effective when the rows are armed.
 		public int InFlightPower { get; private set; }
+		int powerTargetFactorPermille;
+		int powerTargetMargin;
+		IBotLearnedKnobs powerTargetKnobs;
+		bool powerTargetKnobsResolved;
+		readonly HashSet<ProductionQueue> projectedPowerQueues = new();
 
 		// BOT-DECISION-LOG-01 WP2: the crawl as a decision-log source. Observation only; every hook returns at once while the sink is off.
 		public CrawlDecisionLog CrawlLog { get; }
@@ -1726,6 +1839,12 @@ namespace OpenRA.Mods.CA.Traits
 		protected override void Created(Actor self)
 		{
 			PlayerPower = self.Owner.PlayerActor.TraitOrDefault<PowerManager>();
+			powerTargetFactorPermille = Math.Clamp(Info.PowerTargetFactorPermille, PowerArbiter.MinFactorPermille, int.MaxValue);
+			powerTargetMargin = Math.Max(0, Info.PowerTargetMargin);
+			ProjectedPowerSupply = PlayerPower?.PowerProvided ?? 0;
+			ProjectedPowerDemand = PlayerPower?.PowerDrained ?? 0;
+			PowerAssessment = PowerArbiter.Assess(ProjectedPowerSupply, ProjectedPowerDemand, powerTargetFactorPermille, powerTargetMargin,
+				ProjectedPowerSupply, ProjectedPowerDemand);
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();
 			resourceLayer = self.World.WorldActor.TraitOrDefault<IResourceLayer>();
 			pathFinder = self.World.WorldActor.TraitOrDefault<IPathFinder>();
@@ -1841,6 +1960,17 @@ namespace OpenRA.Mods.CA.Traits
 		void BotTickVisit(IBot bot)
 		{
 			lastBotTick = world.WorldTick;
+			// Orders are not supply until ProductionQueue accepts them. This visit latch only prevents
+			// another producer in this pass from issuing a duplicate against the unchanged snapshot.
+			powerTargetPlantIssuedThisBotTick = false;
+			if (!powerTargetKnobsResolved)
+			{
+				// Resolve on the first bot visit, after player-trait Created callbacks have loaded any accepted snapshot.
+				powerTargetKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				powerTargetFactorPermille = RefineryLearn.Resolve(powerTargetKnobs, PowerArbiter.FactorKnob, Info.PowerTargetFactorPermille, PowerArbiter.MinFactorPermille, int.MaxValue);
+				powerTargetMargin = RefineryLearn.Resolve(powerTargetKnobs, PowerArbiter.MarginKnob, Info.PowerTargetMargin, 0, int.MaxValue);
+				powerTargetKnobsResolved = true;
+			}
 			openingFirstCombatLog.Note(world, player);
 
 			if (ExpansionSafetyArmed)
@@ -1944,6 +2074,30 @@ namespace OpenRA.Mods.CA.Traits
 			var findQueue = false;
 			ExcessPower = PlayerPower != null ? PlayerPower.ExcessPower : 0;
 			InFlightPower = 0;
+			long projectedSupply = PlayerPower?.PowerProvided ?? 0;
+			long projectedDemand = PlayerPower?.PowerDrained ?? 0;
+			long immediateSupply = projectedSupply;
+			long immediateDemand = projectedDemand;
+			var powerTargetOn = PowerTargetArmed;
+			eligiblePowerRescueCoverage = 0;
+			if (powerTargetOn)
+			{
+				projectedPowerQueues.Clear();
+				observedReadyPowerQueues.Clear();
+				staleReadyPowerQueues.Clear();
+				observedReadyPowerPlants.Clear();
+				staleReadyPowerPlants.Clear();
+			}
+			else
+			{
+				readyPowerQueueSinceTicks.Clear();
+				readyPowerQueueItems.Clear();
+				readyPowerPlantSinceTicks.Clear();
+				observedReadyPowerQueues.Clear();
+				staleReadyPowerQueues.Clear();
+				observedReadyPowerPlants.Clear();
+				staleReadyPowerPlants.Clear();
+			}
 			for (int i = 0, builderIndex = currentBuilderIndex; i < builders.Length; i++)
 			{
 				if (++builderIndex >= builders.Length)
@@ -1958,28 +2112,115 @@ namespace OpenRA.Mods.CA.Traits
 						findQueue = true;
 					}
 
-					// Record buildings being produced only when AI can produce,
-					// and record their power only when AI can produce
-					// CONSOLIDATE-01 c1: armed, the recount runs whatever the bank (InFlightRecountCA.Recounts).
-					if (InFlightRecountCA.Recounts(RecountInFlightArmed, playerResources.GetCashAndResources(), Info.BuildingProductionMinCashRequirement))
+					var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, playerResources.GetCashAndResources(), Info.BuildingProductionMinCashRequirement);
+					foreach (var queue in queues)
 					{
-						foreach (var queue in queues)
+						// Every queued building contributes to projection, independent of start caller or the cash-gated legacy recount.
+						if (powerTargetOn && projectedPowerQueues.Add(queue))
 						{
-							// Record the number of the buildings.
-							var producing = queue.AllQueued().FirstOrDefault();
-							if (producing == null)
-								continue;
+							var current = queue.CurrentItem();
+							var currentCanProgress = PowerArbiter.QueueHeadCanProgress(queue, current, playerResources);
+							var queueIndex = QueueIndexOnActor(queue);
+							var queuedIndex = 0;
 
-							InFlightRecountCA.Record(BuildingsBeingProduced, producing.Item);
+							foreach (var queued in queue.AllQueued())
+							{
+								var queueKey = new PowerArbiter.ReadyQueueClockKey(queue.Actor.ActorID, queueIndex, queuedIndex, queued.Item);
+								long queuedNetPower = 0;
+								// A READY item still occupies the queue until placement; PowerManager only sees it after the actor is created.
+								foreach (var power in queued.ActorInfo.TraitInfos<PowerInfo>())
+									if (power.EnabledByDefault)
+									{
+										queuedNetPower += power.Amount;
 
-							// Record the power of the building.
-							var producingPower = producing.ActorInfo.TraitInfos<PowerInfo>().Where(p => p.EnabledByDefault).Sum(pi => pi.Amount);
-							ExcessPower += producingPower;
-							InFlightPower += producingPower;
+										if (power.Amount < 0)
+											projectedDemand -= (long)power.Amount;
+										else if (power.Amount > 0)
+											projectedSupply += power.Amount;
+
+										// A queued item only affects the immediate shortage while the current queue head can
+										// actually progress. Later plants still reserve the projected target, but cannot rescue a
+										// paused or unaffordable head.
+										if (queued == current && currentCanProgress)
+										{
+											if (power.Amount > 0)
+												immediateSupply += power.Amount;
+											else if (power.Amount < 0)
+												immediateDemand -= (long)power.Amount;
+										}
+									}
+
+								var netPower = (int)Math.Clamp(queuedNetPower, int.MinValue, int.MaxValue);
+								if (netPower > 0 && queued.Done && queueIndex >= 0)
+								{
+									observedReadyPowerQueues.Add(queueKey);
+									observedReadyPowerPlants.Add(queued);
+									int readySinceTick;
+									if (readyPowerPlantSinceTicks.TryGetValue(queued, out var existingReadySinceTick))
+										readySinceTick = existingReadySinceTick;
+									else if (readyPowerQueueItems.TryGetValue(queueKey, out var previousReadyItem) && !ReferenceEquals(previousReadyItem, queued))
+										readySinceTick = world.WorldTick;
+									else if (!readyPowerQueueSinceTicks.TryGetValue(queueKey, out readySinceTick))
+										readySinceTick = world.WorldTick;
+
+									readyPowerPlantSinceTicks[queued] = readySinceTick;
+									readyPowerQueueItems[queueKey] = queued;
+									readyPowerQueueSinceTicks[queueKey] = readySinceTick;
+									var readyAge = world.WorldTick - readySinceTick;
+									eligiblePowerRescueCoverage = (int)Math.Min(int.MaxValue, (long)eligiblePowerRescueCoverage
+										+ PowerArbiter.EligibleRescueCoverage(netPower, true, readyAge, false, PowerRescueReadyGraceTicks));
+								}
+								else if (netPower > 0 && queued == current && !queued.Started
+									&& PowerArbiter.QueueHeadCanStart(queue, queued, playerResources))
+									eligiblePowerRescueCoverage = (int)Math.Min(int.MaxValue, (long)eligiblePowerRescueCoverage
+										+ PowerArbiter.EligibleRescueCoverage(netPower, false, 0, true, PowerRescueReadyGraceTicks));
+
+								queuedIndex++;
+							}
 						}
+
+						if (!recountInFlight)
+							continue;
+
+						// Record the number of the buildings.
+						var producing = queue.AllQueued().FirstOrDefault();
+						if (producing == null)
+							continue;
+
+						InFlightRecountCA.Record(BuildingsBeingProduced, producing.Item);
+
+						// Record the power of the building.
+						var producingPower = producing.ActorInfo.TraitInfos<PowerInfo>().Where(p => p.EnabledByDefault).Sum(pi => pi.Amount);
+						ExcessPower += producingPower;
+						InFlightPower += producingPower;
 					}
 				}
 			}
+
+			if (powerTargetOn)
+			{
+				foreach (var readyQueue in readyPowerQueueSinceTicks.Keys)
+					if (!observedReadyPowerQueues.Contains(readyQueue))
+						staleReadyPowerQueues.Add(readyQueue);
+
+				foreach (var staleQueue in staleReadyPowerQueues)
+				{
+					readyPowerQueueSinceTicks.Remove(staleQueue);
+					readyPowerQueueItems.Remove(staleQueue);
+				}
+
+				foreach (var readyPlant in readyPowerPlantSinceTicks.Keys)
+					if (!observedReadyPowerPlants.Contains(readyPlant))
+						staleReadyPowerPlants.Add(readyPlant);
+
+				foreach (var stalePlant in staleReadyPowerPlants)
+					readyPowerPlantSinceTicks.Remove(stalePlant);
+			}
+
+			ProjectedPowerSupply = (int)Math.Clamp(projectedSupply, 0L, int.MaxValue);
+			ProjectedPowerDemand = (int)Math.Clamp(projectedDemand, 0L, int.MaxValue);
+			PowerAssessment = PowerArbiter.Assess(ProjectedPowerSupply, ProjectedPowerDemand, powerTargetFactorPermille, powerTargetMargin,
+				(int)Math.Clamp(immediateSupply, 0L, int.MaxValue), (int)Math.Clamp(immediateDemand, 0L, int.MaxValue));
 
 			if (ExpansionPrebuildEnabled)
 			{
@@ -3191,6 +3432,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (starvationManagers.Count > 0)
 				data.Add(new MiniYamlNode("CashStarvationClocks", "", starvationManagers));
 
+			var readyPowerQueues = PowerArbiter.SaveReadyQueueClocks(ReadyPowerQueueClocksForSave());
+			if (readyPowerQueues != null)
+				data.Add(readyPowerQueues);
+
 			return data;
 		}
 
@@ -3219,6 +3464,10 @@ namespace OpenRA.Mods.CA.Traits
 						builders[index].RestoreCashStarvationRuns(runsNode.Value.Nodes);
 				}
 			}
+
+			PowerArbiter.RestoreReadyQueueClocks(data.NodeWithKeyOrDefault("PowerReadyQueueClocks"), readyPowerQueueSinceTicks);
+			readyPowerQueueItems.Clear();
+			readyPowerPlantSinceTicks.Clear();
 
 			var initialBaseCenterNode = data.NodeWithKeyOrDefault("InitialBaseCenter");
 			if (initialBaseCenterNode != null)

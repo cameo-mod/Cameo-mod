@@ -627,3 +627,6 @@ groups:
   ub_visit_census:                   # PERF-UB-01 census. Needs own_asset_index (the census reads the index; without it the sites keep their world walks). Off = every site walks the world.
     UnitBuilderBotModuleCA:
       UnitVisitCensus: true
+  power_target_guard:                # POWER-OVERBUILD-01: every own queued/live building's power is projected independent of its start caller. Off = the previous plant picks.
+    BaseBuilderBotModuleCA:
+      PowerTargetGuard: true

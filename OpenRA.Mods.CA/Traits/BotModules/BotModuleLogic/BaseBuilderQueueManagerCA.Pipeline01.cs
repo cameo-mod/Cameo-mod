@@ -95,12 +95,17 @@ namespace OpenRA.Mods.CA.Traits
 
 			CrawlLinkWaitObserved(queue, buildable, law, pickName, pickStage, snapshot.Bank);
 			var item = world.Map.Rules.Actors[pickName];
+			if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(item.Name)
+				&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+				return false; // Common admission veto on the actual emitted type, including an A5 power substitute.
+
 			CrawlProbeSettle(law, item.Name); // X6: another item took the lane = the exhausted target parks; the K1 link = no park
 #if CAMEO_DEV_LOGGING
 			AIUtils.BotDebug("{0} decided to build {1}: pipeline {2} (candidate {3}, {4} tests)", queue.Actor.Owner, item.Name, pick.Stage, pick.Candidate, pick.Tests);
 #endif
 			PickObserved(item.Name, pickStage, pickCandidate, snapshot.Bank);
-			AdmitPlanned(bot, queue, item);
+			if (!AdmitPlanned(bot, queue, item))
+				return false;
 
 			// c6: only the admitted S8 candidate moves the cycle (the stage source is a query); the production type tried, also when A5 built the power plant instead.
 			if (pickStage == BaseBuildStage.S8ProductionCycle)
@@ -421,6 +426,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (!world.Map.Rules.Actors.TryGetValue(c.Name, out var info) || !PipelineBasicFeasible(buildableNames, s, info))
 				return false;
 
+			if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(info.Name)
+				&& !baseBuilder.PowerPlantFitsTarget(info, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+				return false;
+
 			var start = info;
 			if (!HasSufficientPowerForActor(info) && power != null && power != info
 				&& power.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount) > 0)
@@ -430,6 +439,11 @@ namespace OpenRA.Mods.CA.Traits
 
 				start = power;
 			}
+
+			// A5 may replace an ordinary candidate with a plant, so validate the actual start after substitution.
+			if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(start.Name)
+				&& !baseBuilder.PowerPlantFitsTarget(start, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+				return false;
 
 			var startCost = baseBuilder.ProductionCost(queue, start);
 			// CONSOLIDATE-03 P2 (a): A6 is the cash ledger's building admission (the same test, CashLedger.AdmitBuilding).
@@ -664,8 +678,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The admitted start: the same tail as TickQueue's admission (order, storage observation, ratio record, share bookkeeping, producer order,
 		// sweep cost, in-flight count, interval). The only place the planned path writes state besides the A7 claim. Keep in step with TickQueue.
-		void AdmitPlanned(IBot bot, ProductionQueue queue, ActorInfo item)
+		bool AdmitPlanned(IBot bot, ProductionQueue queue, ActorInfo item)
 		{
+			// Final shared-assessment check immediately before the common StartProduction emission.
+			if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(item.Name)
+				&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+				return false;
+
 			pauseBuilding ??= player.PlayerActor.TraitsImplementing<IBotRequestPauseBuildingProduction>().ToArray();
 			var cost = baseBuilder.ProductionCost(queue, item);
 			var ratioDefence = PipelineRatioRecords(item);
@@ -700,6 +719,7 @@ namespace OpenRA.Mods.CA.Traits
 				baseBuilder.BuildingsBeingProduced[item.Name] = (baseBuilder.BuildingsBeingProduced.TryGetValue(item.Name, out var inFlight) ? inFlight : 0) + 1;
 
 			SetBuildingInterval(item.Name);
+			return true;
 		}
 
 		// IBaseBuildFeasibility over the queue manager's own checks, rebound to the producer at every planned sweep.

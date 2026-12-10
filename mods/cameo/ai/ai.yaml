@@ -6744,6 +6744,7 @@ Player:
 		# CONSOLIDATE-03 P4 (rows pw_inflight_emergency, pw_inflight_admit): the power picks count the plants already in production.
 		PwInflightEmergency: true
 		PwInflightAdmit: true
+		PowerTargetGuard: true
 		# BUILD-ALL-B (row bb_no_foundation, user ruling 11-25): no concrete (terrain foundation) on any base-builder path; CONCRETE-PLAN-01 after the playtest.
 		BbNoFoundation: true
 		# QUEUE-SPLIT-01 + REF-S2-01 (Opus 11-25): defence stages stay on the defence queue; unmet refinery zone demand is served at S2 (rows bb_queue_split, bb_refinery_s2).

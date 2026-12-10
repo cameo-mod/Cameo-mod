@@ -24,20 +24,25 @@ namespace OpenRA.Mods.CA.Traits
 		// The raw emergency test (essential holds, mode bias, recovery): the surplus right now against the required margin.
 		bool PowerShortRaw(int site)
 		{
-			var excess = playerPower?.ExcessPower ?? 0;
-			var result = PowerArbiter.Short(playerPower != null, excess, minimumExcessPower);
+			var excess = baseBuilder.PowerTargetArmed ? baseBuilder.PowerAssessment.ImmediateExcess : playerPower?.ExcessPower ?? 0;
+			var result = baseBuilder.PowerTargetArmed
+				? baseBuilder.PowerAssessment.ImmediateShortage(minimumExcessPower)
+				: PowerArbiter.Short(playerPower != null, excess, minimumExcessPower);
 			PowerObserved(site, excess, minimumExcessPower, 0, result);
 			return result;
 		}
 
 		// The surplus the emergency picks (S1, the legacy override) read: pw_inflight_emergency adds the plants in production.
 		internal int EmergencyExcess() =>
-			PowerArbiter.Effective(playerPower?.ExcessPower ?? 0, baseBuilder.InFlightPower, baseBuilder.PwInflightEmergencyArmed);
+			baseBuilder.PowerTargetArmed ? baseBuilder.PowerAssessment.ImmediateExcess
+			: PowerArbiter.Effective(playerPower?.ExcessPower ?? 0, baseBuilder.InFlightPower, baseBuilder.PwInflightEmergencyArmed);
 
 		bool PowerShortEmergency(int site)
 		{
 			var excess = EmergencyExcess();
-			var result = PowerArbiter.Short(playerPower != null, excess, minimumExcessPower);
+			var result = baseBuilder.PowerTargetArmed
+				? baseBuilder.PowerAssessment.ImmediateShortage(minimumExcessPower)
+				: PowerArbiter.Short(playerPower != null, excess, minimumExcessPower);
 			PowerObserved(site, excess, minimumExcessPower, 0, result);
 			return result;
 		}

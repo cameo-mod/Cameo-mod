@@ -1,0 +1,195 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version. For more information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Dev;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	[TestFixture]
+	public sealed class PowerTargetTest
+	{
+		const string Dir = "mods/CA/Traits/BotModules/BotModuleLogic/";
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static MiniYamlNode PlayerNode(string key) =>
+			MiniYaml.FromString(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", "mcv_deploy_ai.yaml")).Replace("\r\n", "\n"), "ai")
+				.Single(n => n.Key == "Player").Value.Nodes.Single(n => n.Key == key);
+
+		static string FieldOrNull(MiniYamlNode node, string key) => node.Value.Nodes.SingleOrDefault(n => n.Key == key)?.Value.Value?.Trim();
+
+		sealed class LearnedKnobs : IBotLearnedKnobs
+		{
+			public bool TryResolvePermille(string knob, out int permille)
+			{
+				permille = knob == PowerArbiter.FactorKnob ? 1500 : knob == PowerArbiter.MarginKnob ? 2000 : 1000;
+				return knob == PowerArbiter.FactorKnob || knob == PowerArbiter.MarginKnob;
+			}
+		}
+
+		[Test]
+		public void TargetUsesTheLargerOfRatioAndAdditiveReserveAndClampsSafetyFloors()
+		{
+			Assert.That(PowerArbiter.TargetSupply(300, 1250, 500), Is.EqualTo(800), "small base uses the +500 reserve");
+			Assert.That(PowerArbiter.TargetSupply(4000, 1250, 500), Is.EqualTo(5000), "large base uses 1.25x demand");
+			Assert.That(PowerArbiter.TargetSupply(300, 0, -50), Is.EqualTo(300), "factor and margin clamp to their floors");
+		}
+
+		[Test]
+		public void AcceptedInFlightSupplyIsCountedOnceAndIndivisiblePlantsStopAtTarget()
+		{
+			var assessment = PowerArbiter.Assess(600, 300, 1250, 500, 600, 300);
+			Assert.That(assessment.TargetSupply, Is.EqualTo(800));
+			Assert.That(assessment.BelowTarget, Is.True);
+			Assert.That(assessment.AdmitsPlant(200), Is.True, "the plant exactly reaches target");
+			Assert.That(assessment.AdmitsPlant(201), Is.True, "one indivisible plant may overshoot a remaining gap");
+			var atTarget = PowerArbiter.Assess(800, 300, 1250, 500, 300, 300);
+			Assert.That(atTarget.AdmitsPlant(1), Is.False, "never order a plant at or above target");
+			var stalledPlant = PowerArbiter.Assess(800, 300, 1250, 500, 100, 300);
+			Assert.That(stalledPlant.AdmitsPlant(700), Is.False, "a stalled accepted plant reserves the target for ordinary picks");
+			Assert.That(stalledPlant.ImmediateShortage(0), Is.True);
+			Assert.That(stalledPlant.AdmitsPlant(700, immediateShortageRescue: true), Is.True,
+				"a free, progressing rescue queue may cover a real immediate outage");
+			Assert.That(PowerArbiter.Assess(0, 0, 1250, 500, 0, 0).AdmitsPlant(600), Is.True,
+				"an indivisible plant can resolve a shortage even when it exceeds the additive reserve");
+			Assert.That(PowerArbiter.QueueHeadCanProgress(null, null, null), Is.False);
+
+			var baseBuilder = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
+			Assert.That(baseBuilder, Does.Contain("readonly HashSet<ProductionQueue> projectedPowerQueues = new();"));
+			Assert.That(baseBuilder, Does.Contain("queue.CurrentItem()"));
+			Assert.That(baseBuilder, Does.Contain("PowerArbiter.QueueHeadCanProgress(queue, current, playerResources)"));
+			Assert.That(baseBuilder, Does.Contain("queue.AllQueued()"), "all accepted queued buildings contribute to projection");
+			Assert.That(baseBuilder, Does.Contain("projectedSupply += power.Amount"), "accepted queued plants reserve the target");
+			Assert.That(baseBuilder, Does.Contain("immediateSupply += power.Amount"), "only a progressing queue head covers immediate shortage");
+			Assert.That(baseBuilder, Does.Contain("immediateDemand -= (long)power.Amount"), "a progressing drain is included in immediate shortage");
+			Assert.That(baseBuilder, Does.Contain("A READY item still occupies the queue until placement"));
+			Assert.That(baseBuilder, Does.Contain("if (powerTargetOn && projectedPowerQueues.Add(queue))"), "ablation off skips the added queue projection scan");
+			Assert.That(baseBuilder, Does.Contain("powerTargetKnobsResolved"), "learned values resolve once after Created callbacks");
+			Assert.That(baseBuilder, Does.Contain("powerTargetPlantIssuedThisBotTick"), "duplicate plants are throttled without counting unaccepted orders as supply");
+			Assert.That(baseBuilder, Does.Contain("eligiblePowerRescueCoverage = (int)Math.Min(int.MaxValue"), "accepted plant coverage uses a saturating sum");
+			Assert.That(Source(Dir + "PowerArbiter.cs"), Does.Contain("record struct ReadyQueueClockKey(uint ProducerId, int QueueIndex, int ItemIndex, string Item)"), "same-producer queues/items have distinct persisted identities");
+			Assert.That(baseBuilder, Does.Contain("readyPowerQueueSinceTicks[queueKey] = world.WorldTick"));
+			Assert.That(baseBuilder, Does.Contain("PowerArbiter.SaveReadyQueueClocks"), "READY grace timestamps use the tested save helper");
+			Assert.That(baseBuilder, Does.Contain("PowerArbiter.RestoreReadyQueueClocks"), "READY grace timestamps use the tested load helper");
+			Assert.That(baseBuilder, Does.Contain("SaveReadyQueueClocks(ReadyPowerQueueClocksForSave())"), "save reconciles positional clock keys with queue churn since the last bot visit");
+			var saveClockMethodStart = baseBuilder.IndexOf("Dictionary<PowerArbiter.ReadyQueueClockKey, int> ReadyPowerQueueClocksForSave()", StringComparison.Ordinal);
+			var saveClockMethodEnd = baseBuilder.IndexOf("public bool PowerPlantFitsTarget", saveClockMethodStart, StringComparison.Ordinal);
+			var saveClockMethod = baseBuilder.Substring(saveClockMethodStart, saveClockMethodEnd - saveClockMethodStart);
+			Assert.That(saveClockMethod, Does.Contain("return refreshedClocks;"));
+			Assert.That(saveClockMethod, Does.Not.Contain("readyPowerQueueSinceTicks.Clear()"), "save snapshot must not mutate live clock state");
+			Assert.That(saveClockMethod, Does.Not.Contain("readyPowerPlantSinceTicks["), "save snapshot must not mutate live runtime references");
+			Assert.That(baseBuilder, Does.Contain("readyPowerPlantSinceTicks.TryGetValue(queued, out var existingReadySinceTick)"), "a surviving item keeps its age if its queue ordinal shifts");
+			Assert.That(baseBuilder, Does.Contain("readyPowerQueueItems.TryGetValue(queueKey, out var previousReadyItem) && !ReferenceEquals(previousReadyItem, queued)"), "same-name item replacement resets the live queue grace");
+			Assert.That(baseBuilder, Does.Contain("&& powerTargetPlantIssuedThisBotTick"), "accepted plant orders are throttled within a bot visit only");
+			Assert.That(baseBuilder, Does.Not.Contain("pendingPowerRescueOrders"), "unaccepted order tokens are never used as rescue coverage");
+		}
+
+		[Test]
+		public void ABlockedHeadDoesNotCoverImmediateShortage()
+		{
+			var assessment = PowerArbiter.Assess(500, 400, 1250, 500, 300, 400);
+			Assert.That(assessment.BelowTarget, Is.True);
+			Assert.That(assessment.ImmediateShortage(100), Is.True);
+			var arbiter = Source(Dir + "PowerArbiter.cs");
+			Assert.That(arbiter, Does.Contain("item.Started && QueueHeadCanStart(queue, item, resources)"));
+			Assert.That(arbiter, Does.Contain("!queue.Enabled || item.Paused || queue.CurrentItem() != item"));
+		}
+
+		[Test]
+		public void SameProducerQueuesAndReloadDeriveBoundedReadyRescueCoverage()
+		{
+			var assessment = PowerArbiter.Assess(801, 300, 1250, 500, 100, 300);
+			var stalledReady = PowerArbiter.EligibleRescueCoverage(700, ready: true, readyAgeTicks: 31, startableHead: false, readyGraceTicks: 30);
+			Assert.That(stalledReady, Is.Zero, "a READY plant that cannot place beyond the grace period stops covering the immediate deficit");
+
+			// Two queues owned by one producer are evaluated by queue identity; a mixed +250/-249 item is net +1.
+			var mixedTraitNetPower = 250 + -249;
+			Assert.That(PowerArbiter.EligibleRescueCoverage(mixedTraitNetPower, ready: true, readyAgeTicks: 0, startableHead: false, readyGraceTicks: 30), Is.EqualTo(1),
+				"coverage uses the candidate's net power rather than gross positive traits");
+			var firstQueueReadyCoverage = PowerArbiter.EligibleRescueCoverage(1, ready: true, readyAgeTicks: 0, startableHead: false, readyGraceTicks: 30);
+			var secondQueueStalledCoverage = PowerArbiter.EligibleRescueCoverage(700, ready: false, readyAgeTicks: 0, startableHead: false, readyGraceTicks: 30);
+			Assert.That(assessment.AdmitsPlant(200, immediateShortageRescue: true, eligiblePlantCoverage: firstQueueReadyCoverage + secondQueueStalledCoverage), Is.True,
+				"a READY +1 plant leaves the residual immediate outage eligible for a +200 rescue");
+
+			// Round-trip the actual saved queue clock through MiniYaml, then verify expiry and head replacement identity.
+			var oldHead = new PowerArbiter.ReadyQueueClockKey(42, 0, 0, "power_a");
+			var anotherQueue = new PowerArbiter.ReadyQueueClockKey(42, 1, 0, "power_a");
+			var savedClocks = new Dictionary<PowerArbiter.ReadyQueueClockKey, int> { [oldHead] = 10 };
+			var serialized = new List<MiniYamlNode> { PowerArbiter.SaveReadyQueueClocks(savedClocks) }.WriteToString();
+			var savedNode = MiniYaml.FromString(serialized, "ready-power-clock-test").Single();
+			var restoredClocks = new Dictionary<PowerArbiter.ReadyQueueClockKey, int>();
+			PowerArbiter.RestoreReadyQueueClocks(savedNode, restoredClocks);
+			Assert.That(restoredClocks[oldHead], Is.EqualTo(10), "the serialized queue/item clock round-trips exactly");
+			Assert.That(restoredClocks.ContainsKey(anotherQueue), Is.False, "the same producer's other queue has an independent identity");
+			var reloadedWorldTick = 41;
+			var loadedReadyAge = reloadedWorldTick - restoredClocks[oldHead];
+			var expiredCoverage = PowerArbiter.EligibleRescueCoverage(700, ready: true, readyAgeTicks: loadedReadyAge, startableHead: false, readyGraceTicks: 30);
+			Assert.That(assessment.AdmitsPlant(200, immediateShortageRescue: true, eligiblePlantCoverage: expiredCoverage), Is.True,
+				"an expired READY plant remains expired after load, so a persistent outage can recover");
+			var replacedHead = new PowerArbiter.ReadyQueueClockKey(42, 0, 0, "power_b");
+			Assert.That(restoredClocks.ContainsKey(replacedHead), Is.False, "a replacement head in the same queue does not inherit the previous item's clock");
+			Assert.That(PowerArbiter.EligibleRescueCoverage(200, ready: false, readyAgeTicks: 0, startableHead: true, readyGraceTicks: 30), Is.EqualTo(200),
+				"a current head that can start now contributes only its own output");
+
+			var baseBuilder = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
+			Assert.That(baseBuilder, Does.Contain("queued == current && !queued.Started"));
+			Assert.That(baseBuilder, Does.Contain("queued == current && currentCanProgress"), "progressing head supply is already included in the immediate assessment");
+			Assert.That(baseBuilder, Does.Contain("queuedNetPower += power.Amount"), "each item's enabled traits are summed before rescue coverage");
+			Assert.That(baseBuilder, Does.Contain("PowerArbiter.EligibleRescueCoverage(netPower, true, readyAge"));
+			Assert.That(baseBuilder, Does.Contain("ReadySinceTick"), "saved READY age remains authoritative across reload");
+			Assert.That(baseBuilder, Does.Contain("queue.Actor.ActorID, queueIndex, queuedIndex, queued.Item"), "same producer queues and replacement items are keyed independently");
+			Assert.That(baseBuilder, Does.Contain("foreach (var queue in queues)"), "coverage is aggregated across every queue, including queues owned by one producer");
+		}
+
+		[Test]
+		public void LearnedKnobsResolveAtRuntimeWithSafePriorFallback()
+		{
+			var provider = new LearnedKnobs();
+			Assert.That(RefineryLearn.Resolve(provider, PowerArbiter.FactorKnob, 1250, 1000, int.MaxValue), Is.EqualTo(1875));
+			Assert.That(RefineryLearn.Resolve(provider, PowerArbiter.MarginKnob, 500, 0, int.MaxValue), Is.EqualTo(1000));
+			Assert.That(RefineryLearn.Resolve(null, PowerArbiter.FactorKnob, 1250, 1000, int.MaxValue), Is.EqualTo(1250));
+			Assert.That(RefineryLearn.Resolve(null, PowerArbiter.MarginKnob, 500, 0, int.MaxValue), Is.EqualTo(500));
+
+			var baseBuilder = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
+			Assert.That(baseBuilder, Does.Contain("RefineryLearn.Resolve(powerTargetKnobs, PowerArbiter.FactorKnob, Info.PowerTargetFactorPermille"));
+			Assert.That(baseBuilder, Does.Contain("RefineryLearn.Resolve(powerTargetKnobs, PowerArbiter.MarginKnob, Info.PowerTargetMargin"));
+		}
+
+		[Test]
+		public void GuardDefaultsOffGenericTemplateArmsAndRegistersAblation()
+		{
+			var generic = PlayerNode("BaseBuilderBotModuleCA@generic");
+			var classic = PlayerNode("BaseBuilderBotModuleCA@classic");
+			Assert.That(FieldOrNull(generic, "PowerTargetGuard"), Is.EqualTo("true"));
+			Assert.That(FieldOrNull(classic, "PowerTargetGuard"), Is.Null);
+
+			var info = new BaseBuilderBotModuleCAInfo();
+			Assert.That(info.PowerTargetGuard, Is.False);
+			Assert.That(AblationIds.PowerTargetGuard, Is.EqualTo("power_target_guard"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain(AblationIds.PowerTargetGuard));
+			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.cs"), Does.Contain("baseBuilder.PowerPlantFitsTarget(actor, immediateShortageRescue:"));
+			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.cs"), Does.Contain("baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue:"),
+				"the actual selected item may rescue an immediate shortage after the legacy gates");
+			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain("baseBuilder.PowerPlantFitsTarget(info, immediateShortageRescue:"));
+			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain("baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue:"),
+				"the actual emitted pipeline item is checked after substitution and can rescue an outage");
+			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain("PowerPlantFitsTarget(start, immediateShortageRescue:"),
+				"A5's actual substituted start is checked");
+			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Power.cs"), Does.Contain("PowerAssessment.ImmediateExcess"));
+			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Power.cs"), Does.Contain("PowerAssessment.ImmediateShortage(minimumExcessPower)"));
+		}
+	}
+}

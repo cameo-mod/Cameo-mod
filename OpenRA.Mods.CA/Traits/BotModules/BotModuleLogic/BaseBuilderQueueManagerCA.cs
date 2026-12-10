@@ -1196,6 +1196,15 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 				}
 
+				// Shared plant admission runs after the queue, cash, pause, and ratio gates: only this free
+				// producer can rescue an immediate shortage, and the per-visit latch bounds duplicate orders.
+				if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(item.Name)
+					&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+				{
+					pendingDemandPick = default;
+					return false;
+				}
+
 				// ECON-A-FIX (R6): the demand's refinery reserves its claim's anchor as the order is
 				// admitted — taken off every other claim while the item is in flight. A pick whose
 				// anchor is no longer reservable (served, parked, pending, or another demand got there)
@@ -1966,6 +1975,10 @@ namespace OpenRA.Mods.CA.Traits
 				if (!actors.Contains(actor.Name))
 					return false;
 
+				if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(actor.Name)
+					&& !baseBuilder.PowerPlantFitsTarget(actor, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)))
+					return false;
+
 				return BaseBuilderQueueEvalCA.LimitAdmits(baseBuilder.TryGetBuildingLimit(actor.Name, out var limit), limit,
 					playerBuildings.Count(a => a.Info.Name == actor.Name),
 					baseBuilder.BuildingsBeingProduced.TryGetValue(actor.Name, out var beingProduced) ? beingProduced : 0);
@@ -2059,7 +2072,9 @@ namespace OpenRA.Mods.CA.Traits
 		bool HasSufficientPowerForActor(ActorInfo actorInfo)
 		{
 			var candidatePower = actorInfo.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount);
-			var excess = PowerArbiter.Effective(playerPower?.ExcessPower ?? 0, baseBuilder.InFlightPower, baseBuilder.PwInflightAdmitArmed);
+			var excess = baseBuilder.PowerTargetArmed
+				? baseBuilder.PowerAssessment.ImmediateExcess
+				: PowerArbiter.Effective(playerPower?.ExcessPower ?? 0, baseBuilder.InFlightPower, baseBuilder.PwInflightAdmitArmed);
 			var floor = ScaledBaseMinimumExcessPower();
 			var powerOk = PowerArbiter.Admits(playerPower != null, candidatePower, excess, floor);
 			PowerObserved(PowerArbiter.SiteAdmit, excess, floor, candidatePower, !powerOk);
