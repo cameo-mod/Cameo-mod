@@ -5939,7 +5939,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var parityFloor = BotDifficultyLadder.Scale(Info.ArmyParityPctEasy, Info.ArmyParityPctHard, player, Info.ArmyParityPctHard);
 			// MIDDLE-01: inside the own defence cover the parity gate does not apply (floor 0 never blocks, on both paths below); the contested-front gates (b)+(c) still run.
 			var parityCover = frontier.HasValue ? FrontCoverValue(frontier.Value, defences) : 0;
-			if (!CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue))
+			parityCoverExempt = !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue);
+			if (parityCoverExempt)
 				parityFloor = 0;
 
 			// CRAWL-FIX-E X1 (row crawl_parity_team): the team ratio against the learned floor; off = the master gate below, unchanged.

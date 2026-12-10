@@ -118,6 +118,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// The last plan's safety refusal was the army-parity gate (e) with the hold row on. Reset at the top of every plan; the pause clock and the stall-clock hold read it.
 		bool safetyParityRefused;
 
+		// MIDDLE-01: this plan passed gate (e) by the cover exemption, not by the floor. Set by UpdateCrawlSafety before NoteParityAdmit reads it.
+		bool parityCoverExempt;
+
 		// Gate (e) refused: with the hold on, the refusal starts the pause clock and keys the hold on the committed goal.
 		void NoteParityRefusal()
 		{
@@ -133,7 +136,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var tick = world.WorldTick;
 #if CAMEO_DEV_LOGGING
-			lastParityPassTick = tick;
+			// MIDDLE-01 (Sonnet F1): an exempt pass is not a pass of the floor, so it is no evidence for crawl.parity_floor_pct (a corridor loss after it credits nothing).
+			if (!parityCoverExempt)
+				lastParityPassTick = tick;
 #endif
 			if (CrawlParityClockHoldOn)
 				crawlParityHold.OnAdmit(tick, ParityHoldClearTicks);

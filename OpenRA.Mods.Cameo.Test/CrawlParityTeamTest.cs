@@ -269,7 +269,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var planner = Planner();
 			var gate = Section(planner, "var parityFloor = BotDifficultyLadder.Scale(", "// (a) the aim must be explored ground");
-			var exempt = gate.IndexOf("if (!CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue))\n\t\t\t\tparityFloor = 0;", StringComparison.Ordinal);
+			var exempt = gate.IndexOf("parityCoverExempt = !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue);\n\t\t\tif (parityCoverExempt)\n\t\t\t\tparityFloor = 0;", StringComparison.Ordinal);
 			Assert.That(exempt, Is.GreaterThan(0));
 			Assert.That(gate.IndexOf("var parityCover = frontier.HasValue ? FrontCoverValue(frontier.Value, defences) : 0;", StringComparison.Ordinal), Is.InRange(1, exempt));
 			Assert.That(gate.IndexOf("if (CrawlParityTeamOn)", StringComparison.Ordinal), Is.GreaterThan(exempt), "the floor is zeroed before the team path and the legacy path read it");
@@ -278,6 +278,13 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Regex.Matches(planner, @"FrontCoverValue\(frontier\.Value, defences\)").Count, Is.EqualTo(2));
 			Assert.That(Regex.Matches(planner, "Info.FrontCoverRadiusCells \* Info.FrontCoverRadiusCells").Count, Is.EqualTo(1));
 			Assert.That(planner, Does.Contain("public readonly bool CrawlParityCoverExempt = false;"), "off in code");
+
+			// Sonnet F1: an exempt pass does not stamp the parity pass tick, so a later corridor loss credits nothing to crawl.parity_floor_pct; the hold still ends (OnAdmit).
+			var guard = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFlapGuard.cs");
+			var admit = Section(guard, "void NoteParityAdmit()", "bool CrawlParityHoldsClock()");
+			Assert.That(admit, Does.Contain("if (!parityCoverExempt)\n\t\t\t\tlastParityPassTick = tick;"));
+			Assert.That(Regex.Matches(guard, "lastParityPassTick = ").Count, Is.EqualTo(2), "the field initialiser and the one guarded stamp");
+			Assert.That(admit, Does.Contain("if (CrawlParityClockHoldOn)\n\t\t\t\tcrawlParityHold.OnAdmit(tick, ParityHoldClearTicks);"));
 
 			var yaml = Source("packaging/ai.yaml");
 			Assert.That(Regex.Matches(yaml, "CrawlParityCoverExempt:").Count, Is.EqualTo(1));
