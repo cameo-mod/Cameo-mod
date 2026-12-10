@@ -4733,6 +4733,8 @@ Player:
 		CrawlGoalScout: true
 		# CRAWL-FIX-E X1 TEAM PARITY (ablation row crawl_parity_team; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C2, Leader GO): the crawl's army-parity gate reads own plus allied combat units against the remembered enemy army (the 12-09 E 6v6 read 1 army against 6 and refused 64% of the crawl), with the learned floor crawl.parity_floor_pct (prior = the difficulty-scaled ArmyParityPct). In a 1v1 it equals the old ratio.
 		CrawlParityTeam: true
+		# PERF-EXP-ENG-01 item 1 (row perf_field_proximity): the per-field scan reads buildings, guards and refineries through a bucket grid; same values as the plain scans, less time per replan.
+		PerfFieldProximity: true
 		# CRAWL-FIX-E X2 FLAP GUARD (ablation rows crawl_goal_flap_guard and crawl_parity_clock_hold; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3, Leader GO): the goal's challenger is the itinerary entry that is then picked (249 of 407 releases in the 12-09 E playtest were same-plan flaps that reset the stall clock); a same-plan re-commit keeps the clocks; a parity refusal starts the pause clock and holds the stall clock for at most CrawlMaxPause ticks.
 		CrawlGoalFlapGuard: true
 		# CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4, Leader GO with K1): the queue probes the crawl's forward search before it claims the link; a proven exhaustion keeps the cash and the QUEUE-BUSY rescue starts the next item (the target parks), and when the rescue finds nothing the link starts as on master if it is affordable with a legal base cell (62 of 128 crawl links in the 12-09 E playtest were paid and then put at a base cell). A found cell is reused at placement.

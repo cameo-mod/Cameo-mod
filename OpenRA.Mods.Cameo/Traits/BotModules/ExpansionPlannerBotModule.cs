@@ -322,6 +322,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"The refusal reads 'army parity team {ratio}<{floor}'. Needs UseCrawlSafety. Off = gate (e) compares the own army alone with every enemy's remembered army (a 6v6 reads 1 army against 6).")]
 		public readonly bool CrawlParityTeam = false;
 
+		[Desc("PERF-EXP-ENG-01 item 1 (row perf_field_proximity): the replan's per-field scan reads the own buildings, guards and refineries through a bucket grid built once per replan, instead of walking every one of them for every field.",
+			"The values are identical to the plain scans (nearest building length, guard value within GuardRadiusCells, refinery within ClaimRadiusCells); only the cost changes. Off = the plain scans.")]
+		public readonly bool PerfFieldProximity = false;
+
 		[Desc("CRAWL-FIX-E X2 FLAP GUARD (ablation row crawl_goal_flap_guard; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3): the committed crawl goal's challenger is the first fitting entry of the itinerary the plan built, and after a beaten release",
 			"that challenger is the pick; a same-plan re-commit of the released field keeps its clocks (row crawl_goal_recommit). With the sub-row crawl_parity_clock_hold a parity refusal starts the pause clock (pause_bound_parked ends it)",
 			"and holds the stall clock for at most CrawlMaxPause ticks from the hold start on the committed goal. Needs crawl_goal_commit. Off = the challenger is the best score of all fields and the release returns the itinerary head.")]
@@ -4687,6 +4691,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			CollectCrawlPresence();
 			BeginCrawlContest(guards);
 
+			// PERF-EXP-ENG-01 item 1: the per-field reads below go through one bucket grid per point set, built once for this replan (same values as the plain scans, pinned by ProximityGridTest).
+			ProximityGrid gridBuildings = null, gridAllBuildings = null, gridGuards = null, gridRefineries = null;
+			if (Info.PerfFieldProximity)
+			{
+				gridBuildings = new ProximityGrid(buildingCells);
+				gridAllBuildings = new ProximityGrid(allBuildingCells);
+				gridGuards = new ProximityGrid(guards.Select(g => g.Cell).ToList(), guards.Select(g => g.Value).ToList());
+				gridRefineries = new ProximityGrid(refineryCells);
+			}
+
+			var claimRadiusSquared = Info.ClaimRadiusCells * Info.ClaimRadiusCells;
+			var guardRadiusSquared = Info.GuardRadiusCells * Info.GuardRadiusCells;
+
 			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
 			{
 				var field = resourceMap.GetIndice(i);
@@ -4706,8 +4723,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// EX-2d: fully depleted fields report a degenerate live centre — score/aim at the remembered
 				// first-seen centre instead (the field regrows; its location does not move).
 				var center = EffectiveCenter(field.ResourceCellsCount, field.ResourceCellsCenter, initialCenters[i]);
-				var claimed = Claimed(center, refineryCells, Info.ClaimRadiusCells)
-					|| Claimed(initialCenters[i], refineryCells, Info.ClaimRadiusCells);
+				var claimed = gridRefineries != null
+					? gridRefineries.AnyWithin(center, claimRadiusSquared) || gridRefineries.AnyWithin(initialCenters[i], claimRadiusSquared)
+					: Claimed(center, refineryCells, Info.ClaimRadiusCells)
+						|| Claimed(initialCenters[i], refineryCells, Info.ClaimRadiusCells);
 				if (FieldTaken(field.PlayerRefineryCount, claimed, value, lawClaims,
 						unservedAnchorIndices != null && unservedAnchorIndices.Contains(field)))
 				{
@@ -4730,11 +4749,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 				}
 
-				var distance = buildingCells.Min(c => (c - center).Length);
+				var distance = gridBuildings != null && gridBuildings.TryNearestLength(center, out var nearestBuilding)
+					? nearestBuilding
+					: buildingCells.Min(c => (c - center).Length);
 				var hops = Hops(distance, reach, Info.LinkStepCells);
 				var threat = threatProviders.MergedThreatAt(center);
-				var guardValue = guards.Where(g => (g.Cell - center).LengthSquared <= Info.GuardRadiusCells * Info.GuardRadiusCells)
-					.Sum(g => g.Value);
+				var guardValue = gridGuards != null
+					? gridGuards.SumWithin(center, guardRadiusSquared)
+					: guards.Where(g => (g.Cell - center).LengthSquared <= Info.GuardRadiusCells * Info.GuardRadiusCells)
+						.Sum(g => g.Value);
 
 				// crawl_presence (F6b): the enemy economy the bot has OBSERVED on the field joins the remembered region threat (the strongest reading); row off or nothing observed: the threat as it was.
 				threat = CrawlFieldThreat(i, center, threat, guardValue);
@@ -4749,7 +4772,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				score = ApplyFieldScoreModifiers(score,
 					sectorAnchors != null ? SectorScorePercent(world.Map.CenterOfCell(center), sectorAnchors,
 						player.InternalName ?? "#" + player.ClientIndex, Info.CoalitionForeignSectorPercent) : (int?)null,
-					Info.FieldCoverage ? SpreadFactor(allBuildingCells.Count > 0 ? allBuildingCells.Min(c => (c - center).Length) : distance,
+					Info.FieldCoverage ? SpreadFactor(allBuildingCells.Count > 0
+						? (gridAllBuildings != null && gridAllBuildings.TryNearestLength(center, out var nearestAnyBuilding) ? nearestAnyBuilding : allBuildingCells.Min(c => (c - center).Length))
+						: distance,
 						diagonalCells, Info.SpreadBonus) : (double?)null,
 					Info.FieldCoverage && mcvLeases.Count > 0 && TakenByMcvSite(center, mcvLeases.Centers(), Info.ClaimRadiusCells)
 						? Info.MinSeparationFactor : (double?)null);
