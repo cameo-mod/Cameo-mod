@@ -3906,13 +3906,30 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				desireEnemiesTick = World.WorldTick;
 				// Visibility is unconditional here, even with the classic manager's fog switch off.
-				desireEnemies = World.Actors.Where(a => a.IsInWorld && !a.IsDead
-					&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))
-					.OrderBy(a => a.ActorID).ToList();
+				// BOT-WORLD-MODEL-01 step 4 (row team_visible_desire_scan): the team's one scan, narrowed by this bot's own overlay (actor-id order, as the OrderBy gave).
+				var obs = ArmedTeamObservation(Info.UseTeamVisibleDesireScan, false);
+				if (obs != null)
+				{
+					desireEnemies = new List<Actor>();
+					foreach (var a in obs.VisibleEnemies)
+						if (IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))
+							desireEnemies.Add(a);
+#if CAMEO_DEV_LOGGING
+					if (Info.VerifySharedEnemyScan)
+						VerifyEnemyScan(desireEnemies, DesireEnemiesFresh(), "desire-team (known class: overlay as of the pass)");
+#endif
+				}
+				else
+					desireEnemies = DesireEnemiesFresh();
+
 				CanaryObservedAll(desireEnemies, "squad-desire-visible-targets");
 			}
 			return desireEnemies;
 		}
+
+		List<Actor> DesireEnemiesFresh() => World.Actors.Where(a => a.IsInWorld && !a.IsDead
+			&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))
+			.OrderBy(a => a.ActorID).ToList();
 
 		internal int DesireRatioMilli(SquadCA squad, IEnumerable<Actor> enemies)
 		{

@@ -190,7 +190,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheEnemyScanReadsTheSetWhenArmedAndKeepsTheWalkOtherwise()
 		{
 			var scan = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs");
-			Assert.That(scan, Does.Contain("if (!Info.UseTeamVisibleEnemyScan || !FoggedScans)\n\t\t\t\treturn null;"), "only with fogged scans: the omniscient legacy scan is not narrowed");
+			Assert.That(scan, Does.Contain("ArmedTeamObservation() => ArmedTeamObservation(Info.UseTeamVisibleEnemyScan, true);"), "the base scan needs fogged scans: the omniscient legacy scan is not narrowed");
 			Assert.That(scan, Does.Contain("teamObservation != null && teamObservation.Armed ? teamObservation : null;"), "Armed is tested at every use");
 			Assert.That(scan, Does.Contain("scan.Base ??= BuildScanBase(scan);"));
 			Assert.That(Count(scan, "scan.Base ??= "), Is.EqualTo(2), "both Base readers go through BuildScanBase");
@@ -224,6 +224,24 @@ namespace OpenRA.Mods.Cameo.Test
 			var ai = Source("packaging/ai.yaml");
 			Assert.That(ai, Does.Contain("	MasterAiBotModule:
 		UseTeamVisibleSituationScan: true
+"));
+		}
+
+		[Test]
+		public void TheDesireListReadsTheTeamSetWhenArmed()
+		{
+			var sm = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
+			var scan = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs");
+			Assert.That(scan, Does.Contain("public readonly bool UseTeamVisibleDesireScan = false;"));
+			Assert.That(scan, Does.Contain("if (!switchOn || (needFogged && !FoggedScans))
+				return null;"), "a fog-gated reader needs fogged scans; the unconditional-visibility readers do not");
+			Assert.That(sm, Does.Contain("ArmedTeamObservation(Info.UseTeamVisibleDesireScan, false)"), "the desire list never required fogged scans");
+			Assert.That(sm, Does.Contain("if (IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))"));
+			Assert.That(sm, Does.Contain("desireEnemies = DesireEnemiesFresh();"), "off = the old walk");
+			Assert.That(Count(sm, "World.Actors.Where(a => a.IsInWorld && !a.IsDead
+			&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))"), Is.EqualTo(1), "the walk exists only as the fallback");
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleDesireScan: true
 "));
 		}
 

@@ -21,6 +21,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_enemy_scan): with fogged scans on and the team visible-enemy set armed (BotTeamObservation), the enemy candidates are read from the team's one scan instead of a walk of every actor: the same actors, in the same order, with the same own-visibility test. False, no armed observation or fogged scans off = the per-bot scan.")]
 		public readonly bool UseTeamVisibleEnemyScan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_desire_scan): the squad-desire enemy list (DesireObservedEnemies, visible enemies this bot views, actor-id order) is read from the team's one scan instead of a walk of every actor. Same actors, same order. Off or no armed observation = the old walk.")]
+		public readonly bool UseTeamVisibleDesireScan = false;
 	}
 
 	public partial class SquadManagerBotModuleCA
@@ -80,9 +83,13 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>The team's observation when the switch, fogged scans and the board all allow it; null = the old per-bot scan.</summary>
-		IBotTeamObservation ArmedTeamObservation()
+		IBotTeamObservation ArmedTeamObservation() => ArmedTeamObservation(Info.UseTeamVisibleEnemyScan, true);
+
+		/// <summary>The team's observation when this reader's switch is on, the board is armed and, for a reader whose old scan was fog-gated, fogged scans are on.
+		/// A reader whose old test was an unconditional own-visibility check passes needFogged false.</summary>
+		IBotTeamObservation ArmedTeamObservation(bool switchOn, bool needFogged)
 		{
-			if (!Info.UseTeamVisibleEnemyScan || !FoggedScans)
+			if (!switchOn || (needFogged && !FoggedScans))
 				return null;
 
 			if (!teamObservationLooked)
