@@ -132,6 +132,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// no later than the refinery completes (seen in the radius = now; else the earliest prediction; neither = unknown = not proven). The remembered
 		/// region threat is carried in the verdict for the row only.
 		/// </summary>
+		/// <summary>The enemy's arrival used by A2 and (S19-R2) by the queued-defence timing: 0 when an enemy is already inside the radius, else the predicted ETA, -1 = none.</summary>
+		public static int EnemyEta(in Threat t) => t.VisibleInRadius ? 0 : t.PredictedEta >= 0 ? t.PredictedEta : -1;
+
 		public static Verdict TrulyUnsafe(in Threat t, int friendly, int engageMarginPct, int buildEta)
 		{
 			friendly = Math.Max(0, friendly);
@@ -139,7 +142,7 @@ namespace OpenRA.Mods.CA.Traits
 			var arriving = (long)Math.Max(0, t.VisibleEnemy) + Math.Max(0, t.PredictedValue);
 			var enemy = (int)Math.Min(int.MaxValue, arriving);
 			var memory = Math.Max(0, t.MemoryThreat);
-			var eta = t.VisibleInRadius ? 0 : t.PredictedEta >= 0 ? t.PredictedEta : -1;
+			var eta = EnemyEta(t);
 
 			if (!t.ProvidersPresent)
 				return new Verdict(false, "no_provider", enemy, friendly, eta, buildEta, memory);

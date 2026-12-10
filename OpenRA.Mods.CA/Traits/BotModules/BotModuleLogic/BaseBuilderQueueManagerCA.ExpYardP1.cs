@@ -51,7 +51,9 @@ namespace OpenRA.Mods.CA.Traits
 			public bool VisibleInRadius;
 			public int OwnArmed;
 			public int AlliedArmed;
-			public int QueuedDefence;
+
+			// S19-R2: the site's queued defences as (predicted finish in ticks at Tick, value); judged against the enemy ETA when the verdict is made.
+			public List<(long Finish, int Value)> QueuedDefences;
 		}
 
 		readonly Dictionary<uint, P1SiteScan> p1SiteScans = new();
@@ -165,7 +167,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var radiusCells = Math.Max(1, baseBuilder.Info.ExpansionSafetyScanCells);
 			var radiusSq = (long)radiusCells * radiusCells;
-			var scan = ExpYardP1Scan(yardId, liveYard, site, radiusCells, radiusSq, buildEta, law);
+			var scan = ExpYardP1Scan(yardId, liveYard, site, radiusCells, radiusSq, law);
 			(int Value, int Eta) predicted = prediction == null ? (0, -1)
 				: ExpYardP1RefineryCA.FoldPredictions(ExpYardP1Predictions(prediction, site, now), radiusSq, buildEta);
 
@@ -174,7 +176,24 @@ namespace OpenRA.Mods.CA.Traits
 			var margin = p1FightThresholds.FirstEnabledTraitOrDefault()?.EngageMarginPct(player.Faction.InternalName, "", ExpYardP1RefineryCA.EngageMarginFallbackPct)
 				?? ExpYardP1RefineryCA.EngageMarginFallbackPct;
 
-			return ExpYardP1RefineryCA.TrulyUnsafe(threat, ExpYardP1RefineryCA.Friendly(scan.OwnArmed, scan.AlliedArmed, scan.QueuedDefence), margin, buildEta);
+			// S19-R2: a queued defence counts only when it finishes before the enemy arrives (same ETA the verdict uses); unknown ETA = before the refinery completes.
+			var queuedTimely = ExpYardP1TimelyQueued(scan, now, ExpYardP1RefineryCA.EnemyEta(threat), buildEta);
+			return ExpYardP1RefineryCA.TrulyUnsafe(threat, ExpYardP1RefineryCA.Friendly(scan.OwnArmed, scan.AlliedArmed, queuedTimely), margin, buildEta);
+		}
+
+		// S19-R2: the sum of the scan's queued defences that SiteDefenceValue rates timely committed at this tick (the cached finish ages with the scan).
+		static int ExpYardP1TimelyQueued(in P1SiteScan scan, int now, int enemyEta, int buildEta)
+		{
+			if (scan.QueuedDefences == null)
+				return 0;
+
+			var elapsed = Math.Max(0, now - scan.Tick);
+			var sum = 0L;
+			foreach (var (finish, value) in scan.QueuedDefences)
+				if (SiteDefenceValue.Counts(SiteDefenceValue.QueuedPart(Math.Max(0, finish - elapsed), enemyEta, buildEta)))
+					sum += value;
+
+			return (int)Math.Min(int.MaxValue, sum);
 		}
 
 		static IEnumerable<(long DistSq, int RemainingEta, int Value)> ExpYardP1Predictions(IBotThreatPredictionProvider provider, CPos site, int now)
@@ -189,7 +208,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// One circle scan per site and window: armed enemy actors this player SEES now (fog-honest) and own and allied armed actors (standing defences and units) in range,
 		// plus the queued defences for the site that finish before the refinery.
-		P1SiteScan ExpYardP1Scan(uint yardId, Actor yard, CPos site, int radiusCells, long radiusSq, int buildEta, IBotExpansionTargetProvider law)
+		P1SiteScan ExpYardP1Scan(uint yardId, Actor yard, CPos site, int radiusCells, long radiusSq, IBotExpansionTargetProvider law)
 		{
 			var now = world.WorldTick;
 			if (p1SiteScans.TryGetValue(yardId, out var cached) && now - (long)cached.Tick < ExpYardP1RefineryCA.SiteScanCacheTicks)
@@ -231,19 +250,20 @@ namespace OpenRA.Mods.CA.Traits
 				VisibleInRadius = seen,
 				OwnArmed = (int)Math.Min(int.MaxValue, own),
 				AlliedArmed = (int)Math.Min(int.MaxValue, allied),
-				QueuedDefence = ExpYardP1QueuedDefence(yard, site, radiusSq, buildEta, law),
+				QueuedDefences = ExpYardP1QueuedDefence(yard, site, radiusSq, law),
 			};
 
 			p1SiteScans[yardId] = scan;
 			return scan;
 		}
 
-		// Queued defences that will stand at the site before the refinery completes: the planner's published front/expansion defence when its cell lies within
-		// the site radius (the P2 want), and armed buildings queued at the yard's own queues (the Multi queue type). Remaining time = the item's own remaining time.
-		int ExpYardP1QueuedDefence(Actor yard, CPos site, long radiusSq, int buildEta, IBotExpansionTargetProvider law)
+		// The site's queued defences: the planner's published front/expansion defence when its cell lies within the site radius (the P2 want), and armed
+		// buildings queued at the yard's own queues (the Multi queue type). S19-R2: predicted finish = the wait behind the items ahead of it in its queue plus its own
+		// remaining time (a parallel queue builds them side by side: own remaining time only). Paused or cash-starved progress is not modelled.
+		List<(long Finish, int Value)> ExpYardP1QueuedDefence(Actor yard, CPos site, long radiusSq, IBotExpansionTargetProvider law)
 		{
 			var siteDefence = law.FrontDefenceCell is CPos cell && (cell - site).LengthSquared <= radiusSq ? law.WantedFrontDefence : null;
-			var sum = 0L;
+			List<(long Finish, int Value)> found = null;
 			foreach (var category in baseBuilder.Info.BuildingQueues.Concat(baseBuilder.Info.DefenseQueues).Distinct())
 			{
 				foreach (var q in AIUtils.FindQueues(player, category))
@@ -252,21 +272,26 @@ namespace OpenRA.Mods.CA.Traits
 					if (siteDefence == null && !atYard)
 						continue;
 
+					var parallel = q is ParallelProductionQueue;
+					var ahead = 0L;
 					foreach (var item in q.AllQueued())
 					{
+						var own = Math.Max(0, q.RemainingTimeActual(item));
+						var finish = parallel ? own : ahead + own;
+						ahead += own;
+
 						if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info))
 							continue;
 
 						if (item.Item != siteDefence && !(atYard && info.HasTraitInfo<AttackBaseInfo>() && info.HasTraitInfo<BuildingInfo>()))
 							continue;
 
-						if (q.RemainingTimeActual(item) <= buildEta)
-							sum += SiteDefenceValue.Friendly(info); // ORCH K2: a queued (committed) item, standing = null
+						(found ??= new List<(long Finish, int Value)>()).Add((finish, SiteDefenceValue.Friendly(info))); // ORCH K2: a queued (committed) item, standing = null
 					}
 				}
 			}
 
-			return (int)Math.Min(int.MaxValue, sum);
+			return found;
 		}
 
 		// DEV rows (decision log, CAMEO_DEV_LOGGING only; release builds compile the calls out).

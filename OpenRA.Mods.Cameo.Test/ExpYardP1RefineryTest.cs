@@ -224,7 +224,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The EXP friendly sums (own, allied, queued) call only the accessor; ValuedCost stays for the enemy side and the refinery pick.
 			var exp = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ExpYardP1.cs");
-			Assert.That(Regex.Matches(exp, @"(own|allied|sum) \+= SiteDefenceValue\.Friendly\(").Count, Is.EqualTo(3));
+			// S19-R2: the queued item's value is collected with its predicted finish ("(finish, SiteDefenceValue.Friendly(") and summed later only if timely.
+			Assert.That(Regex.Matches(exp, @"((own|allied) \+= |\(finish, )SiteDefenceValue\.Friendly\(").Count, Is.EqualTo(3));
 			Assert.That(Regex.Matches(exp, @"(own|allied|sum) \+= ValuedCost\(").Count, Is.Zero);
 		}
 

@@ -27,5 +27,22 @@ namespace OpenRA.Mods.CA.Traits
 		/// armed) and none for a committed one, per DEF-Q9 ADDENDUM_03 "Operational versus committed".
 		/// </summary>
 		public static int Friendly(ActorInfo info, Actor standing = null) => info?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+
+		/// <summary>S19-R2 (Orchestrator S19 triage 39c3f57a): the three parts of a site's defence. Only Operational and TimelyCommitted protect the site.</summary>
+		public enum Part { Operational, TimelyCommitted, Planned }
+
+		/// <summary>
+		/// S19-R2: a queued (committed) defence protects the site only if its predicted finish (the wait behind the items ahead of it in its queue plus its own
+		/// remaining build time) is before the enemy arrives. <paramref name="enemyEtaTicks"/> &lt; 0 = no enemy ETA is known: the item is then judged against
+		/// <paramref name="fallbackDeadlineTicks"/> (the refinery's completion, the pre-S19 rule). Exactly at the ETA is too late.
+		/// </summary>
+		public static Part QueuedPart(long predictedFinishTicks, int enemyEtaTicks, int fallbackDeadlineTicks)
+		{
+			var deadline = enemyEtaTicks >= 0 ? enemyEtaTicks : fallbackDeadlineTicks;
+			return predictedFinishTicks < deadline ? Part.TimelyCommitted : Part.Planned;
+		}
+
+		/// <summary>S19-R2: operational and timely committed defences count as protection; planned ones do not.</summary>
+		public static bool Counts(Part part) => part != Part.Planned;
 	}
 }
