@@ -61,6 +61,12 @@
     <None Include="../mods/cameo/mod.yaml" Link="source/packaging/cameo-mod.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/rules/world.yaml" Link="source/packaging/world.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/rules/player.yaml" Link="source/packaging/player.yaml" CopyToOutputDirectory="Always" />
+    <!-- PERF-AURA-02: the EnemyProximity producer template and the six consumer templates (RA2 Soviets x2, Allies x2, Yuri x2). -->
+    <None Include="../mods/cameo/rules/defaults.yaml" Link="source/packaging/defaults.yaml" CopyToOutputDirectory="Always" />
+    <None Include="../mods/cameo/rules/redalert2.yaml" Link="source/packaging/redalert2.yaml" CopyToOutputDirectory="Always" />
+    <None Include="../mods/cameo/ContentPacks/RedAlert2/Shared/yaml/templates.yaml" Link="source/packaging/ra2-shared-templates.yaml" CopyToOutputDirectory="Always" />
+    <None Include="../mods/cameo/ContentPacks/RedAlert2/Allies/yaml/templates.yaml" Link="source/packaging/ra2-allies-templates.yaml" CopyToOutputDirectory="Always" />
+    <None Include="../mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/templates.yaml" Link="source/packaging/ra2-yuri-templates.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/rules/starcraft.yaml" Link="source/packaging/starcraft.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ContentPacks/StarCraft/Zerg/yaml/templates.yaml" Link="source/packaging/zerg-templates.yaml" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/ai.yaml" Link="source/packaging/ai.yaml" CopyToOutputDirectory="Always" />

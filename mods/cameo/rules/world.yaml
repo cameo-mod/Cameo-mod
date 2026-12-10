@@ -908,6 +908,8 @@ World:
 	Inherits: ^BaseWorld
 	Inherits@MapGenerators: ^MapGenerators
 	CameoLogHub:
+	# PERF-AURA-02: counts the players that own an EnemyProximity consumer upgrade (see player.yaml EnemyProximityUpgradeWatcher).
+	EnemyProximityDemand:
 	# BDL-COMPLETE-01: the bot decision log, started only by the host's Settings > Advanced checkbox (off by default).
 	BotDecisionLogInstaller:
 	CryoFogLimiter:
