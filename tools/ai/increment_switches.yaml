@@ -37,6 +37,7 @@ needs:
   crawl_link_in_reach: [crawl_advance_search]  # CRAWL-LINK-01 F3: CrawlLinkInReachOn = CrawlLinkInReach && CrawlAdvanceOnlyOn (its park is the advance law's target park); without it the group is inert (fail closed)
   team_visible_enemy_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: the reader takes the list from the board the writer row mounts; with no board the reader keeps its own scan (inert, fail closed)
   team_visible_situation_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4 (S4b): the snapshot reads the team list only when the board exists and observation is fogged; otherwise the old per-owner lists (inert, fail closed)
+  team_visible_seat_armies: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_seat_armies reads the team list only when the board exists (inert, fail closed)
   team_visible_desire_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_desire_scan reads the team list only when the board exists (inert, fail closed)
 
 effect_classes:
@@ -167,6 +168,7 @@ effect_classes:
   team_visible_set: neutral  # BOT-WORLD-MODEL-01 step 4: one visible-enemy scan per team and tick, no reader changes by itself
   team_visible_enemy_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad manager's enemy candidates come from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   team_visible_situation_scan: neutral  # BOT-WORLD-MODEL-01 step 4 (S4b): BotSituation hands BotFogMemory.Observe the enemies the team scan lists for this bot instead of every actor of each enemy; same observed actors, same order, no decision changes
+  team_visible_seat_armies: neutral  # BOT-WORLD-MODEL-01 step 4: the AggTeam per-seat visible armed mobile enemy value is summed over the team's one scan instead of a walk of every actor (fogged scans only); same actors, same sums, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   team_visible_desire_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad-desire enemy list comes from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   scout_look_unit: capability  # OBSERVATION-GAP P0 D2(e) (DELTA_03 N1 option (b)): with no scout held, one cheap idle combat unit takes a single look at a published unseen interest cell under a Scout lease; the squad manager re-adopts it after the lease ends; nothing is held back
 
@@ -638,6 +640,9 @@ groups:
   team_visible_situation_scan:       # BOT-WORLD-MODEL-01 step 4 (S4b). Needs team_visible_set and fogged observation. Off = the snapshot gives Observe every actor of each enemy.
     MasterAiBotModule:
       UseTeamVisibleSituationScan: true
+  team_visible_seat_armies:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the seat armies walk the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleSeatArmies: true
   team_visible_desire_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the squad-desire list walks the world.
     SquadManagerBotModuleCA:
       UseTeamVisibleDesireScan: true

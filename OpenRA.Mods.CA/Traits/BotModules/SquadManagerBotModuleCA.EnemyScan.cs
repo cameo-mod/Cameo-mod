@@ -24,6 +24,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_desire_scan): the squad-desire enemy list (DesireObservedEnemies, visible enemies this bot views, actor-id order) is read from the team's one scan instead of a walk of every actor. Same actors, same order. Off or no armed observation = the old walk.")]
 		public readonly bool UseTeamVisibleDesireScan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_seat_armies): the visible armed mobile enemy value per seat (AggTeamSeatArmies, per tick, fogged scans only) is summed over the team's one scan narrowed by this bot's own overlay instead of a walk of every actor. Same actors, same order, same sums. Left omniscient: the unfogged walk.")]
+		public readonly bool UseTeamVisibleSeatArmies = false;
 	}
 
 	public partial class SquadManagerBotModuleCA

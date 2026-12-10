@@ -262,6 +262,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheSeatArmiesReadTheTeamSetUnderFoggedScans()
+		{
+			var agg = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.AggTeam.cs");
+			Assert.That(Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs"), Does.Contain("public readonly bool UseTeamVisibleSeatArmies = false;"));
+			Assert.That(agg, Does.Contain("ArmedTeamObservation(Info.UseTeamVisibleSeatArmies, true)"), "the old test was fog-gated: only under fogged scans");
+			Assert.That(agg, Does.Contain("TeamVisibleSetRules.ServesEntry(e.IsInWorld, e.IsDead) && e.Owner != null && obs.IsVisibleTo(e, Player) && IsPreferredEnemyUnit(e)"));
+			Assert.That(Count(agg, "foreach (var e in World.Actors)"), Is.EqualTo(2), "the omniscient fallback and the DEV verify; the armed path walks no actor");
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\tUseTeamVisibleDesireScan: true\n"));
+		}
+
+		[Test]
 		public void TheRegistryHasBothRowsAndTheReaderNeedsTheWriter()
 		{
 			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("

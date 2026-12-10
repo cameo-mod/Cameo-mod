@@ -4983,6 +4983,7 @@ Player:
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
@@ -5243,6 +5244,7 @@ Player:
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
@@ -5500,6 +5502,7 @@ Player:
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
@@ -5756,6 +5759,7 @@ Player:
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
@@ -6011,6 +6015,7 @@ Player:
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
@@ -6265,6 +6270,7 @@ Player:
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
 		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
