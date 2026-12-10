@@ -145,8 +145,8 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			if (Info.VerifySharedEnemyScan)
-				VerifyEnemyScan(TeamViewedEnemies(obs).Where(a => Player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy).ToList(),
-					World.Actors.Where(a => a.IsInWorld && !a.IsDead && Player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && a.CanBeViewedByPlayer(Player)).ToList(),
+				VerifyEnemyScan(TeamViewedEnemies(obs).Where(a => Player.RelationshipWith(a.Owner) == OpenRA.Traits.PlayerRelationship.Enemy).ToList(),
+					World.Actors.Where(a => a.IsInWorld && !a.IsDead && Player.RelationshipWith(a.Owner) == OpenRA.Traits.PlayerRelationship.Enemy && a.CanBeViewedByPlayer(Player)).ToList(),
 					"air-pool (known class: overlay as of the pass)");
 #endif
 			return TeamViewedEnemies(obs);
