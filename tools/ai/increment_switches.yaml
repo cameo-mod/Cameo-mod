@@ -75,6 +75,7 @@ effect_classes:
   crawl_advance_search: capability  # CR-013 (group added with CRAWL-FIX-E review R3, already armed in ai.yaml): the crawl search walks past a legal cell that does not advance, so one non-advancing cell no longer parks the field
   crawl_link_probe: restraint  # CRAWL-FIX-E X6: a crawl link whose forward search is proven exhausted is not started (the cash stays, the QUEUE-BUSY rescue takes the lane, the target parks); with nothing else feasible the link starts as before
   crawl_link_probe_veto: restraint  # CRAWL-LINK-01 F1: a crawl link the probe proved exhausted is never started, also when nothing else is feasible (K1 off); the target parks at the claim
+  crawl_link_bot_cap: restraint  # CRAWL-LINK-01 F2: at most CrawlLinkBotCapLinks paid crawl links per CrawlLinkBotCapTicks per bot across every field (on top of the TF-1 per-target allowance); a refused link is a TF-1 budget refusal
   BV_m13_liveness: restraint
   TF4_turtle_fallback_expiry: restraint
   D_zone_topology: capability
@@ -564,6 +565,9 @@ groups:
   crawl_link_probe_veto:             # CRAWL-LINK-01 F1 (switch CrawlLinkProbeVeto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A). Needs crawl_link_probe. Off = K1: with nothing else feasible the exhausted link starts and lands at a base cell.
     ExpansionPlannerBotModule:
       CrawlLinkProbeVeto: true
+  crawl_link_bot_cap:                # CRAWL-LINK-01 F2 (switch CrawlLinkBotCap; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A). No group dependency (needs BoundCrawlLinkSupply, armed in ai.yaml, no group; the cap values CrawlLinkBotCapLinks/CrawlLinkBotCapTicks are set in ai.yaml). Off = only the per-target allowance bounds the links.
+    ExpansionPlannerBotModule:
+      CrawlLinkBotCap: true
   prod_cap_01:                       # PROD-CAP-01 (FIX_PLAN_20261209B F2). Off = the production cycle stays behind S5-S7 and needs the tier line or sustained cash.
     BaseBuilderBotModuleCA:
       ProdCap: true

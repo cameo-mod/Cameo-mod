@@ -338,6 +338,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"whether or not another item took the lane. Links whose probe finds a forward cell (or is still pending) start as before. Needs CrawlExhaustedKeepCash. Off = K1: the exhausted link starts and lands at a base cell.")]
 		public readonly bool CrawlLinkProbeVeto = false;
 
+		[Desc("CRAWL-LINK-01 F2 BOT CAP (ablation row crawl_link_bot_cap; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A, F-A3): at most CrawlLinkBotCapLinks paid crawl links per CrawlLinkBotCapTicks per bot, across every target field,",
+			"on top of the TF-1 per-target allowance (which opens a fresh episode for each new field). A refused admission is a TF-1 budget refusal with the reason 'bot link cap'. Mandatory power bypasses it as it",
+			"bypasses the allowance. Needs BoundCrawlLinkSupply. Off = only the per-target allowance bounds the links.")]
+		public readonly bool CrawlLinkBotCap = false;
+
+		[Desc("CRAWL-LINK-01 F2: the paid crawl links one bot may have inside the rolling window (0 = no cap).")]
+		public readonly int CrawlLinkBotCapLinks = 4;
+
+		[Desc("CRAWL-LINK-01 F2: the rolling window of the bot cap, in ticks (0 = no cap).")]
+		public readonly int CrawlLinkBotCapTicks = 3000;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -5538,7 +5549,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				// TF-1: reconcile outstanding claims against the real queues every re-plan — a pending
 				// intent that entered production becomes paid; one that never arrived drops uncharged.
+				var paidBefore = crawlAllowance.PaidCount;
 				crawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans);
+				CrawlLinkBotCapPaid(crawlAllowance.PaidCount - paidBefore); // CRAWL-LINK-01 F2: the links that became paid on this plan
 			}
 
 			// CRAWL-SAFETY: the front-defence claim frees the moment its item leaves the claimant's
@@ -5696,11 +5709,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// Mandatory power never consults the allowance: a real deficit admits the (power-first)
 			// link outright; its paid admission still charges the episode.
-			var admissible = crawlAllowance.OptionalLinkAdmissible(link.Cost,
-				Info.OptionalLinkCostAllowance, Info.OptionalLinkCountAllowance, distanceSq) && safetyAdmits;
+			var allowanceAdmits = crawlAllowance.OptionalLinkAdmissible(link.Cost,
+				Info.OptionalLinkCostAllowance, Info.OptionalLinkCountAllowance, distanceSq);
+
+			// CRAWL-LINK-01 F2 (row crawl_link_bot_cap): the per-bot rolling cap over every field, on top of the per-target allowance (row off = always admits).
+			var botCapAdmits = CrawlLinkBotCapAdmits();
+			var admissible = allowanceAdmits && botCapAdmits && safetyAdmits;
 			if (!OptionalLinkAdmitted(mandatoryPower, admissible))
 			{
 				var reason = !safetyAdmits ? safetyRefusal
+					: allowanceAdmits ? "bot link cap"
 					: crawlAllowance.Parked ? "route parked"
 					: distanceSq < 0 ? "no frontier evidence"
 					: crawlAllowance.AwaitingProgress > 0 ? "awaiting frontier progress"

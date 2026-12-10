@@ -22,5 +22,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool CrawlLinkProbeVetoOn => Info.CrawlLinkProbeVeto && CrawlExhaustedKeepCashOn && !ablateCrawlLinkProbeVeto.Off(player, AblationIds.CrawlLinkProbeVeto);
 
 		bool IBotExpansionTargetProvider.CrawlLinkProbeVeto => CrawlLinkProbeVetoOn;
+
+		// F2 (row crawl_link_bot_cap): the per-bot rolling cap of paid links over every target field. The links are counted where TF-1 charges them (Reconcile marks a claim paid), so the cap
+		// sees exactly the links the per-target allowance charges, whatever field they were for. Mandatory power bypasses it in the caller, as it bypasses the allowance.
+		AblationLatch ablateCrawlLinkBotCap;
+		readonly CrawlLinkBotCap crawlLinkBotCap = new();
+#if CAMEO_DEV_LOGGING
+		bool crawlLinkBotCapRefusing;
+#endif
+
+		bool CrawlLinkBotCapOn => Info.CrawlLinkBotCap && Info.BoundCrawlLinkSupply && !ablateCrawlLinkBotCap.Off(player, AblationIds.CrawlLinkBotCap);
+
+		void CrawlLinkBotCapPaid(int links)
+		{
+			if (links > 0 && CrawlLinkBotCapOn)
+				crawlLinkBotCap.Record(world.WorldTick, links);
+		}
+
+		bool CrawlLinkBotCapAdmits()
+		{
+			if (!CrawlLinkBotCapOn)
+				return true;
+
+			var admits = crawlLinkBotCap.Admits(world.WorldTick, Info.CrawlLinkBotCapLinks, Info.CrawlLinkBotCapTicks);
+#if CAMEO_DEV_LOGGING
+			// DEV reason, once per refusal run: the window count behind the TF-1 refusal 'bot link cap'.
+			if (!admits && !crawlLinkBotCapRefusing)
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 bot link cap: {crawlLinkBotCap.InWindow(world.WorldTick, Info.CrawlLinkBotCapTicks)}/{Info.CrawlLinkBotCapLinks} paid links in the last {Info.CrawlLinkBotCapTicks} ticks, crawl link refused at tick {world.WorldTick}");
+			crawlLinkBotCapRefusing = !admits;
+#endif
+			return admits;
+		}
 	}
 }

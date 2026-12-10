@@ -16,5 +16,8 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		// F1 (switch CrawlLinkProbeVeto). Off = K1: a link the probe proved exhausted still starts when nothing else is feasible, and is placed at a base cell.
 		public const string CrawlLinkProbeVeto = "crawl_link_probe_veto";
+
+		// F2 (switch CrawlLinkBotCap). Off = only the TF-1 per-target allowance bounds the links, and it opens a fresh episode for every new target field.
+		public const string CrawlLinkBotCap = "crawl_link_bot_cap";
 	}
 }

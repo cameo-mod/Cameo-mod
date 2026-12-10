@@ -110,5 +110,76 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(switches, Does.Contain("\n  crawl_link_probe_veto:             # CRAWL-LINK-01 F1"));
 			Assert.That(switches, Does.Contain("\n      CrawlLinkProbeVeto: true\n"));
 		}
+
+		// F2: the rolling per-bot cap counts every paid link, whatever field it was for, and frees a slot when the oldest link leaves the window.
+		[Test]
+		public void F2_TheCapCountsPaidLinksAcrossFieldsInARollingWindow()
+		{
+			var cap = new CrawlLinkBotCap();
+			Assert.That(cap.Admits(0, 4, 3000), Is.True, "nothing paid yet");
+
+			// four links toward four different fields: TF-1 opened a fresh episode for each, the bot cap does not
+			cap.Record(100, 1);
+			cap.Record(400, 1);
+			cap.Record(900, 2);
+			Assert.That(cap.InWindow(1000, 3000), Is.EqualTo(4));
+			Assert.That(cap.Admits(1000, 4, 3000), Is.False, "the fifth link inside the window is refused");
+			Assert.That(cap.Admits(3099, 4, 3000), Is.False, "the link paid at 100 still counts at 3099");
+			Assert.That(cap.Admits(3100, 4, 3000), Is.True, "it leaves the window at 100 + 3000");
+			Assert.That(cap.InWindow(3100, 3000), Is.EqualTo(3));
+
+			cap.Record(3100, 0);
+			cap.Record(3100, -2);
+			Assert.That(cap.InWindow(3100, 3000), Is.EqualTo(3), "no or negative links record nothing");
+		}
+
+		[Test]
+		public void F2_ACapOrWindowOfZeroIsNoCap()
+		{
+			var cap = new CrawlLinkBotCap();
+			cap.Record(0, 10);
+			Assert.That(cap.Admits(1, 0, 3000), Is.True);
+			Assert.That(cap.Admits(1, 4, 0), Is.True);
+			Assert.That(cap.Admits(1, 4, 3000), Is.False);
+		}
+
+		[Test]
+		public void F2_TheCapIsChargedWhereTF1PaysAndGatesTheOptionalAdmission()
+		{
+			var planner = Planner();
+			var update = Section(planner, "void UpdateCrawlWant(", "void UpdateExpansionRefineryDefence(");
+			Assert.That(update, Does.Contain("var paidBefore = crawlAllowance.PaidCount;\n\t\t\t\tcrawlAllowance.Reconcile(inflightByOwner, Info.OptionalLinkPendingReplans);\n\t\t\t\tCrawlLinkBotCapPaid(crawlAllowance.PaidCount - paidBefore);"));
+			Assert.That(update, Does.Contain("var botCapAdmits = CrawlLinkBotCapAdmits();\n\t\t\tvar admissible = allowanceAdmits && botCapAdmits && safetyAdmits;"));
+			Assert.That(update, Does.Contain("if (!OptionalLinkAdmitted(mandatoryPower, admissible))"), "mandatory power bypasses the cap as it bypasses the allowance");
+			Assert.That(update, Does.Contain(": allowanceAdmits ? \"bot link cap\""), "the DEV reason of a cap refusal");
+			Assert.That(update.IndexOf("crawlAllowance.ForTarget(Target.Value.Center);", StringComparison.Ordinal), Is.GreaterThan(update.IndexOf("CrawlLinkBotCapPaid(", StringComparison.Ordinal)),
+				"the paid links are counted before a new target resets the per-target ledger");
+
+			var link = Link01();
+			Assert.That(link, Does.Contain("bool CrawlLinkBotCapOn => Info.CrawlLinkBotCap && Info.BoundCrawlLinkSupply && !ablateCrawlLinkBotCap.Off(player, AblationIds.CrawlLinkBotCap);"));
+			Assert.That(link, Does.Contain("var admits = crawlLinkBotCap.Admits(world.WorldTick, Info.CrawlLinkBotCapLinks, Info.CrawlLinkBotCapTicks);"));
+			Assert.That(link, Does.Contain("if (!CrawlLinkBotCapOn)\n\t\t\t\treturn true;"), "row off: always admits");
+		}
+
+		[Test]
+		public void F2_OffInCodeArmedInYamlAndRegistered()
+		{
+			var info = new ExpansionPlannerBotModuleInfo();
+			Assert.That(info.CrawlLinkBotCap, Is.False, "off in code");
+			Assert.That(info.CrawlLinkBotCapLinks, Is.EqualTo(4));
+			Assert.That(info.CrawlLinkBotCapTicks, Is.EqualTo(3000));
+			Assert.That(Planner(), Does.Contain("public readonly bool CrawlLinkBotCap = false;"));
+
+			var yaml = Source("packaging/ai.yaml");
+			Assert.That(yaml, Does.Contain("\t\tCrawlLinkBotCap: true\n\t\tCrawlLinkBotCapLinks: 4\n\t\tCrawlLinkBotCapTicks: 3000\n"), "armed, both values set in yaml");
+
+			Assert.That(AblationIds.CrawlLinkBotCap, Is.EqualTo("crawl_link_bot_cap"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain("crawl_link_bot_cap"));
+
+			var switches = Fixture("increment_switches.yaml");
+			Assert.That(switches, Does.Contain("\n  crawl_link_bot_cap: restraint"));
+			Assert.That(switches, Does.Contain("\n  crawl_link_bot_cap:                # CRAWL-LINK-01 F2"));
+			Assert.That(switches, Does.Contain("\n      CrawlLinkBotCap: true\n"));
+		}
 	}
 }
