@@ -52,6 +52,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			"comfortably below the server's expiry window.")]
 		public readonly int HeartbeatMs = 1000;
 
+		[Desc("ADAPT-SPIKE-01: the controller averages the MEDIAN of this many recent tick periods, so a one-off hitch (a GC pause, a",
+			"render stall) of up to (N - 1) / 2 ticks in a row never slows the game, while sustained overload still does. 1 = off (the old",
+			"behaviour: one 300 ms hitch cost about 5 s of slow-motion). Odd values 3 to 9 are sensible.")]
+		public readonly int SpikeFilterSamples = AdaptiveSpeedController.DefaultSpikeFilterSamples;
+
 		[Desc("Opt-in diagnostic (default off): on the host, write a once-per-second line to",
 			"Logs/adaptivespeed-host.log with the measured sim-compute, the computed scale, and the scale last",
 			"sent to the server. Only logs while the host driver is active. Useful for confirming the driver",
@@ -86,7 +91,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			this.info = info;
 			diag = info.EnableDiagnosticLog;
 			controller = new AdaptiveSpeedController(info.MinimumSpeedPercent, info.OverloadMargin,
-				info.Smoothing, info.RecoveryStep, info.RecoveryRate, info.OverloadHoldTicks);
+				info.Smoothing, info.RecoveryStep, info.RecoveryRate, info.OverloadHoldTicks, info.SpikeFilterSamples);
 		}
 
 		void INotifyCreated.Created(Actor self)

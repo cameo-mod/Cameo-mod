@@ -27,6 +27,7 @@ class Params:
     recovery_step = 0.01
     recovery_rate = 0.04
     overload_hold_ticks = 25
+    spike_filter_samples = 5    # ADAPT-SPIKE-01: median of the last N periods enters the EMA (1 = off, the old behaviour)
 
 
 def run_controller(compute, p):
@@ -37,10 +38,16 @@ def run_controller(compute, p):
     ema = 0.0
     hold = 0
     out = []
+    recent = []
     for c in compute:
         paced = p.budget * scale
         period = max(paced, c)                      # the loop's behavior
-        ema = period if ema <= 0 else ema + p.smoothing * (period - ema)
+        # ADAPT-SPIKE-01 (keep in lockstep with AdaptiveSpeedController.Median): fewer than 3 samples -> raw.
+        recent.append(period)
+        if len(recent) > max(1, p.spike_filter_samples):
+            recent.pop(0)
+        fed = period if len(recent) < 3 else sorted(recent)[len(recent) // 2]
+        ema = fed if ema <= 0 else ema + p.smoothing * (fed - ema)
         saturated = ema > paced * (1.0 + p.overload_margin)
         if saturated:
             target = ema / p.budget * (1.0 + p.overload_margin)

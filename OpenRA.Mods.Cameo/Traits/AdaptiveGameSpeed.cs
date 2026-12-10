@@ -62,6 +62,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			"feature on mid-match does not re-trigger it.")]
 		public readonly int WarmupTicks = 100;
 
+		[Desc("ADAPT-SPIKE-01: the controller averages the MEDIAN of this many recent tick periods, so a one-off hitch (a GC pause, a",
+			"render stall) of up to (N - 1) / 2 ticks in a row never slows the game, while sustained overload still does. 1 = off (the old",
+			"behaviour: one 300 ms hitch cost about 5 s of slow-motion). Odd values 3 to 9 are sensible.")]
+		public readonly int SpikeFilterSamples = AdaptiveSpeedController.DefaultSpikeFilterSamples;
+
 		[Desc("Opt-in diagnostic (default off): write a once-per-second line to Logs/adaptivespeed.log with",
 			"measured tick compute, the scale reached, and whether the floor was hit. Only logs while the",
 			"feature is active. The log file completes when you quit the game. Useful for re-tuning.")]
@@ -113,7 +118,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			this.info = info;
 			diag = info.EnableDiagnosticLog;
 			controller = new AdaptiveSpeedController(info.MinimumSpeedPercent, info.OverloadMargin,
-				info.Smoothing, info.RecoveryStep, info.RecoveryRate, info.OverloadHoldTicks);
+				info.Smoothing, info.RecoveryStep, info.RecoveryRate, info.OverloadHoldTicks, info.SpikeFilterSamples);
 		}
 
 #if CAMEO_DEV_LOGGING

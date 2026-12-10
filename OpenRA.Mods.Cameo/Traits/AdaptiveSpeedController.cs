@@ -24,6 +24,9 @@ namespace OpenRA.Mods.Cameo.Traits
 	// Keep in lockstep with tools/sim_adaptive_gamespeed.py, which is the reference used to tune it.
 	public sealed class AdaptiveSpeedController
 	{
+		/// <summary>ADAPT-SPIKE-01: the median of this many recent samples enters the EMA, so a hitch of fewer than (n + 1) / 2 ticks in a row is ignored. 1 = no filter (the old behaviour).</summary>
+		public const int DefaultSpikeFilterSamples = 5;
+
 		public readonly float MaxScale;
 
 		readonly float overloadMargin;
@@ -32,6 +35,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly float recoveryRate;
 		readonly int overloadHoldTicks;
 
+		readonly long[] recent;
+		int recentCount;
+		int recentNext;
 		float emaPeriodMs;
 		int overloadHold;
 
@@ -41,8 +47,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		public bool AtCap => Scale >= MaxScale - 0.001f;
 
 		public AdaptiveSpeedController(int minimumSpeedPercent, float overloadMargin, float smoothing,
-			float recoveryStep, float recoveryRate, int overloadHoldTicks)
+			float recoveryStep, float recoveryRate, int overloadHoldTicks, int spikeFilterSamples = DefaultSpikeFilterSamples)
 		{
+			recent = new long[Math.Clamp(spikeFilterSamples, 1, 15)];
 			// minimumSpeedPercent 25 -> MaxScale 4.0 (timestep x4). Lower-bounded to 17 so the paced
 			// timestep stays < 250ms (the loop's MaxLogicTicksBehind / jank threshold): 100/17*40 = 235ms.
 			MaxScale = 100f / Math.Clamp(minimumSpeedPercent, 17, 100);
@@ -55,6 +62,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		public void Reset()
 		{
+			recentCount = 0;
+			recentNext = 0;
 			emaPeriodMs = 0f;
 			overloadHold = 0;
 			Scale = 1f;
@@ -66,6 +75,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		// ensuring budgetMs > 0 before calling.
 		public float Update(long periodMs, int budgetMs)
 		{
+			// ADAPT-SPIKE-01: one hitch (a GC pause, a render stall) of 60 ms or more used to lift the EMA past the overload line and cost 3 to 6 s of
+			// slow-motion (a 294 ms pause measured on 2026-12-10: about 5 s). The EMA now takes the median of the last few samples, so a hitch of up to
+			// (n - 1) / 2 ticks in a row (2 of 5) never reaches it, and sustained overload (3 of 5 or more) still does, at most 2 ticks late.
+			periodMs = Median(periodMs);
 			emaPeriodMs = emaPeriodMs <= 0f ? periodMs : emaPeriodMs + smoothing * (periodMs - emaPeriodMs);
 
 			// The period equals max(paced timestep, actual compute). If it exceeds the pace we are currently
@@ -102,6 +115,24 @@ namespace OpenRA.Mods.Cameo.Traits
 				Scale = 1f;
 
 			return Scale;
+		}
+
+		// The median of the samples held so far (up to the window size). Fewer than 3 samples: the sample itself, so a controller that has just
+		// started or been reset reacts at once, as before. No allocation: the window is at most 15 longs on the stack.
+		long Median(long periodMs)
+		{
+			recent[recentNext] = periodMs;
+			recentNext = (recentNext + 1) % recent.Length;
+			if (recentCount < recent.Length)
+				recentCount++;
+
+			if (recentCount < 3)
+				return periodMs;
+
+			Span<long> sorted = stackalloc long[recentCount];
+			recent.AsSpan(0, recentCount).CopyTo(sorted);
+			sorted.Sort();
+			return sorted[recentCount / 2];
 		}
 	}
 }
