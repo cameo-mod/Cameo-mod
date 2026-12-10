@@ -1473,6 +1473,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (plant == null || !CrawlPowerExemptOn)
 				return false;
 
+			// Same-pass latch: another producer in this tick already issued a plant past the target; one exempt start per pass.
+			if (powerTargetPlantIssuedThisBotTick)
+				return false;
+
 			var want = RefineryLawProvider()?.WantedLinkBuilding;
 			if (want == null)
 			{
@@ -2008,6 +2012,9 @@ namespace OpenRA.Mods.CA.Traits
 			// Orders are not supply until ProductionQueue accepts them. This visit latch only prevents
 			// another producer in this pass from issuing a duplicate against the unchanged snapshot.
 			powerTargetPlantIssuedThisBotTick = false;
+			// CRAWL-POWER-01: an episode ends when the planner's want leaves its link, even when no plant was vetoed (Admits is not reached then).
+			if (RefineryLawProvider()?.WantedLinkBuilding != crawlPowerEpisodeLink)
+				crawlPowerEpisodeLink = null;
 			if (!powerTargetKnobsResolved)
 			{
 				// Resolve on the first bot visit, after player-trait Created callbacks have loaded any accepted snapshot.

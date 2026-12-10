@@ -57,6 +57,26 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheEpisodeEndsOnTheTickTheWantLeavesItsLinkEvenWithNoVeto()
+		{
+			// Admits is reached only on a veto, so the reset must also run on every tick (F2).
+			var src = Source(Base + "BaseBuilderBotModuleCA.cs");
+			var tick = src.IndexOf("void BotTickVisit(IBot bot)", StringComparison.Ordinal);
+			Assert.That(tick, Is.GreaterThanOrEqualTo(0), "the tick visit exists");
+			var body = src.Substring(tick, Math.Min(1200, src.Length - tick));
+			Assert.That(body, Does.Contain("if (RefineryLawProvider()?.WantedLinkBuilding != crawlPowerEpisodeLink)"), "the tick compares want to the episode link");
+			Assert.That(body, Does.Contain("crawlPowerEpisodeLink = null;"), "and ends the episode on a change");
+		}
+
+		[Test]
+		public void OneExemptStartPerTickByTheSameLatchAsThePowerTarget()
+		{
+			// The exemption must not bypass powerTargetPlantIssuedThisBotTick (F3).
+			var src = Source(Base + "BaseBuilderBotModuleCA.cs");
+			Assert.That(src, Does.Contain("if (powerTargetPlantIssuedThisBotTick)\n\t\t\t\treturn false;"), "Admits returns false once a plant was issued this tick");
+		}
+
+		[Test]
 		public void EachPowerVetoSiteAsksTheExemption()
 		{
 			var pipeline = Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs");
@@ -79,7 +99,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var ai = Source("packaging/ai.yaml");
 			Assert.That(Regex.Matches(ai, Regex.Escape("\t\tCrawlPowerExempt: true")).Count, Is.EqualTo(1), "armed once in the cameo ai.yaml");
 
-			var switches = Source("tools/tests/fixtures/increment_switches.yaml");
+			var switches = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", "increment_switches.yaml")).Replace("\r\n", "\n");
 			Assert.That(switches, Does.Contain("  crawl_power_exempt: capability"), "the class row");
 			Assert.That(switches, Does.Contain("  crawl_power_exempt:"), "the group");
 			Assert.That(switches, Does.Contain("    BaseBuilderBotModuleCA:\n      CrawlPowerExempt: true"), "the group maps to the Info field");
