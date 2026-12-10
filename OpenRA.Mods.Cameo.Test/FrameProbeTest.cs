@@ -122,6 +122,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("Game.LastWorldTickTimeMs"), "the sim-only tick time");
 			Assert.That(src, Does.Contain("PerfHistory.Items[\"render\"].LastValue"), "the render sample");
 			Assert.That(src, Does.Contain("GC.GetTotalPauseDuration()"), "the GC pause time");
+			Assert.That(src, Does.Contain("if (pauseDelta > 0)
+			{
+				var info = GC.GetGCMemoryInfo(GCKind.Any);"), "the runtime's GC record is read only when a pause was seen");
+			Assert.That(src, Does.Contain(".Long(\"alloc_kb\""), "allocated KB per window");
+			Assert.That(src, Does.Contain(".Long(\"heap_mb\""), "heap MB per window");
 			Assert.That(src, Does.Contain("BotDecisionLine.Begin(\"hitch\", tick, \"frame_probe\")"));
 			Assert.That(src, Does.Contain("BotDecisionLine.Begin(\"frame\", tick, \"frame_probe\")"));
 			Assert.That(src.Split("DateTimeOffset.UtcNow").Length - 1, Is.EqualTo(2), "UTC is read only when a row is written");

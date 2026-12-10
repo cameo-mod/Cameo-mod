@@ -53,6 +53,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		int gen0Win;
 		int gen1Win;
 		int gen2Win;
+		long allocWin;
 
 		static long Us(double ms) => (long)Math.Round(ms * 1000.0);
 
@@ -146,6 +147,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			gen0Win = gen0;
 			gen1Win = gen1;
 			gen2Win = gen2;
+			allocWin = GC.GetTotalAllocatedBytes(false);
 		}
 
 		void SavePrev(long pause, int gen0, int gen1, int gen2)
@@ -159,7 +161,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		void EmitHitch(int tick, in FrameSample s, long pauseDelta, int g0, int g1, int g2)
 		{
 			// 100 ns GC ticks to microseconds: / 10.
-			hub.Decisions.Commit(BotDecisionLine.Begin("hitch", tick, "frame_probe")
+			var line = BotDecisionLine.Begin("hitch", tick, "frame_probe")
 				.Long("period_us", Us(s.PeriodMs))
 				.Long("expected_us", Us(s.ExpectedMs))
 				.Long("sim_ms", (long)s.SimMs)
@@ -174,7 +176,27 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Long("ema_us", Us(s.EmaMs))
 				.Bool("adapt", adaptiveSeen)
 				.Long("run_ms", Game.RunTime)
-				.Long("utc_ms", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+				.Long("utc_ms", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+
+			// A pause with no collection counted (the 2026-12-10 spikes: 294 to 531 ms, g0/g1/g2 all +0) is either the blocking end of a background gen2
+			// that was counted earlier or slow thread suspension. The runtime's own record of the latest GC tells which: its index, generation, whether it
+			// was concurrent, its two pause durations, the heap size and the pinned and finalization-pending counts. Read only when a pause was seen.
+			if (pauseDelta > 0)
+			{
+				var info = GC.GetGCMemoryInfo(GCKind.Any);
+				var pauses = info.PauseDurations;
+				line.Long("gc_idx", info.Index)
+					.Int("gc_gen", info.Generation)
+					.Bool("gc_conc", info.Concurrent)
+					.Bool("gc_compacted", info.Compacted)
+					.Long("gc_pause1_us", pauses.Length > 0 ? pauses[0].Ticks / 10 : 0)
+					.Long("gc_pause2_us", pauses.Length > 1 ? pauses[1].Ticks / 10 : 0)
+					.Long("gc_heap_mb", info.HeapSizeBytes >> 20)
+					.Long("gc_pinned", info.PinnedObjectsCount)
+					.Long("gc_fin_pending", info.FinalizationPendingCount);
+			}
+
+			hub.Decisions.Commit(line);
 		}
 
 		void EmitWindow(int tick, long pause, int gen0, int gen1, int gen2)
@@ -206,6 +228,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Int("gc1", gen1 - gen1Win)
 				.Int("gc2", gen2 - gen2Win)
 				.Long("gc_pause_cum_us", pause / 10)
+				.Long("alloc_kb", (GC.GetTotalAllocatedBytes(false) - allocWin) >> 10)
+				.Long("heap_mb", GC.GetTotalMemory(false) >> 20)
 				.Int("scale_x100_min", window.Ticks == 0 ? 0 : (int)Math.Round(window.ScaleMin * 100.0))
 				.Int("scale_x100_max", (int)Math.Round(window.ScaleMax * 100.0))
 				.Long("ema_max_us", Us(window.EmaMaxMs))
