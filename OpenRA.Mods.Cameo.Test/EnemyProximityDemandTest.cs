@@ -1,0 +1,449 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using OpenRA.Mods.Cameo.Traits;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// PERF-AURA-02 (Orchestrator ruling 12-10): the EnemyProximity aura (PhysicalStateAura@EnemyProximity on every unit and defence) feeds only five
+	// RA2 upgrade templates. It now runs only while some player owns one of those upgrades. These tests cover (1) the demand bookkeeping and the
+	// world trait that tells the per-actor gates (behaviour, no engine types), and (2) source pins for the yaml wiring: the aura is gated, the
+	// watcher lists exactly the unlocks of the consumer templates, and no other yaml reads the state.
+	[TestFixture]
+	public sealed class EnemyProximityDemandTest
+	{
+		const string Tesla = "ra2_soviets_doctrine_tesladischargearmor";
+		const string IonPulse = "ra2_allies_upgrade_ionpulseplating";
+		const string Prismatic = "ra2_allies_upgrade_prismaticbarrier";
+		const string ChaosGas = "yuri_doctrine_chaosgasemitters";
+		const string PsionicShields = "yuri_doctrine_psionicvehicleshields";
+
+		sealed class Listener : IEnemyProximityDemandListener
+		{
+			public readonly List<bool> Calls = [];
+			public readonly string Name;
+			readonly List<string> log;
+
+			public Listener(string name = null, List<string> log = null)
+			{
+				Name = name;
+				this.log = log;
+			}
+
+			public void DemandChanged(bool demanded)
+			{
+				Calls.Add(demanded);
+				log?.Add(Name);
+			}
+		}
+
+		// ---- 1. bookkeeping ----------------------------------------------------------------------------------------------------------
+
+		[Test]
+		public void NothingIsDemandedUntilAnUpgradeIsOwned()
+		{
+			var core = new EnemyProximityDemandCore();
+			Assert.That(core.Demanded, Is.False);
+			Assert.That(core.ActiveCount, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void TheFirstUpgradeTurnsDemandOnAndTheLastOneOffAgain()
+		{
+			var core = new EnemyProximityDemandCore();
+			Assert.That(core.Set(1, Tesla, true), Is.True, "0 -> 1 flips");
+			Assert.That(core.Set(1, IonPulse, true), Is.False, "1 -> 2 does not flip");
+			Assert.That(core.Demanded, Is.True);
+			Assert.That(core.Set(1, Tesla, false), Is.False, "2 -> 1 does not flip");
+			Assert.That(core.Demanded, Is.True);
+			Assert.That(core.Set(1, IonPulse, false), Is.True, "1 -> 0 flips");
+			Assert.That(core.Demanded, Is.False);
+		}
+
+		[Test]
+		public void ReAnnouncingAnUnchangedStateChangesNothing()
+		{
+			var core = new EnemyProximityDemandCore();
+			Assert.That(core.Set(1, Tesla, false), Is.False, "the tech tree reports 'unavailable' once at its first update");
+			Assert.That(core.Set(1, Tesla, true), Is.True);
+			Assert.That(core.Set(1, Tesla, true), Is.False);
+			Assert.That(core.ActiveCount, Is.EqualTo(1));
+			Assert.That(core.Set(1, Tesla, false), Is.True);
+			Assert.That(core.Set(1, Tesla, false), Is.False);
+			Assert.That(core.ActiveCount, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void TwoPlayersWithTheSameUpgradeAreTwoPairs()
+		{
+			var core = new EnemyProximityDemandCore();
+			core.Set(1, Tesla, true);
+			core.Set(2, Tesla, true);
+			Assert.That(core.ActiveCount, Is.EqualTo(2));
+
+			// One player losing it (defeated, upgrade actor gone) keeps the demand for the other.
+			Assert.That(core.Set(1, Tesla, false), Is.False);
+			Assert.That(core.Demanded, Is.True);
+			Assert.That(core.Set(2, Tesla, false), Is.True);
+			Assert.That(core.Demanded, Is.False);
+		}
+
+		// ---- 2. the world trait and its listeners -------------------------------------------------------------------------------------
+
+		[Test]
+		public void ARegisteringListenerIsToldTheCurrentStateAtOnce()
+		{
+			var demand = new EnemyProximityDemand();
+			var early = new Listener();
+			demand.Register(early);
+			Assert.That(early.Calls, Is.EqualTo(new[] { false }), "demand 0: the aura stays off");
+
+			demand.SetUpgrade(1, Tesla, true);
+			var late = new Listener();
+			demand.Register(late);
+			Assert.That(late.Calls, Is.EqualTo(new[] { true }), "a unit created while an upgrade is owned starts with the aura on");
+		}
+
+		[Test]
+		public void DemandTurningOnMidGameSwitchesEveryRegisteredListenerOnceAndOffAgainOnce()
+		{
+			var demand = new EnemyProximityDemand();
+			var listeners = Enumerable.Range(0, 5).Select(_ => new Listener()).ToArray();
+			foreach (var l in listeners)
+				demand.Register(l);
+
+			demand.SetUpgrade(1, Tesla, true);
+			demand.SetUpgrade(2, ChaosGas, true);
+			demand.SetUpgrade(1, Tesla, true);
+			Assert.That(demand.Demanded, Is.True);
+			demand.SetUpgrade(1, Tesla, false);
+			Assert.That(demand.Demanded, Is.True, "player 2 still owns an upgrade");
+			demand.SetUpgrade(2, ChaosGas, false);
+			Assert.That(demand.Demanded, Is.False);
+
+			foreach (var l in listeners)
+				Assert.That(l.Calls, Is.EqualTo(new[] { false, true, false }), "registration, one flip on, one flip off");
+		}
+
+		[Test]
+		public void NoListenerIsToldWhileDemandStaysAtZero()
+		{
+			var demand = new EnemyProximityDemand();
+			var l = new Listener();
+			demand.Register(l);
+			foreach (var key in new[] { Tesla, IonPulse, Prismatic, ChaosGas, PsionicShields })
+				demand.SetUpgrade(7, key, false);
+
+			Assert.That(l.Calls, Is.EqualTo(new[] { false }), "the tech tree's first 'unavailable' reports never wake the aura");
+		}
+
+		[Test]
+		public void ListenersAreToldInRegistrationOrder()
+		{
+			var demand = new EnemyProximityDemand();
+			var log = new List<string>();
+			foreach (var name in new[] { "a", "b", "c" })
+				demand.Register(new Listener(name, log));
+
+			log.Clear();
+			demand.SetUpgrade(1, Tesla, true);
+			Assert.That(log, Is.EqualTo(new[] { "a", "b", "c" }), "the same grant order on every client");
+		}
+
+		[Test]
+		public void AnUnregisteredListenerIsNotToldAndARepeatedRegisterIsOneListener()
+		{
+			var demand = new EnemyProximityDemand();
+			var gone = new Listener();
+			var stays = new Listener();
+			demand.Register(gone);
+			demand.Register(gone);
+			demand.Register(stays);
+			Assert.That(demand.ListenerCount, Is.EqualTo(2));
+			Assert.That(gone.Calls.Count, Is.EqualTo(1), "a second Register is ignored, no second state report");
+
+			demand.Unregister(gone);
+			demand.Unregister(gone);
+			demand.SetUpgrade(1, Tesla, true);
+			Assert.That(gone.Calls, Is.EqualTo(new[] { false }));
+			Assert.That(stays.Calls, Is.EqualTo(new[] { false, true }));
+			Assert.That(demand.ListenerCount, Is.EqualTo(1));
+		}
+
+		sealed class Leaver : IEnemyProximityDemandListener
+		{
+			public EnemyProximityDemand Demand;
+			public IEnemyProximityDemandListener Victim;
+			public int Calls;
+
+			public void DemandChanged(bool demanded)
+			{
+				Calls++;
+				if (Demand != null && Victim != null)
+					Demand.Unregister(Victim);
+			}
+		}
+
+		[Test]
+		public void AListenerThatLeavesDuringANotificationIsNotToldAfterwardsAndNothingThrows()
+		{
+			var demand = new EnemyProximityDemand();
+			var victim = new Listener();
+			var leaver = new Leaver { Victim = victim };
+			demand.Register(leaver);
+			demand.Register(victim);
+			leaver.Demand = demand;
+
+			Assert.DoesNotThrow(() => demand.SetUpgrade(1, Tesla, true));
+			Assert.That(victim.Calls, Is.EqualTo(new[] { false }), "disposed between the snapshot and its turn: skipped");
+			Assert.That(demand.ListenerCount, Is.EqualTo(1));
+		}
+
+		// ---- 3. yaml wiring pins ------------------------------------------------------------------------------------------------------
+
+		static string Packaging(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging", file)).Replace("\r\n", "\n");
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		sealed class Node
+		{
+			public string Name;
+			public string Value;
+			public readonly List<string> Lines = [];
+		}
+
+		// Top-level nodes: an unindented line ending in ':' starts one, everything after it (comments, blank lines included) belongs to it.
+		static List<Node> TopLevel(string text)
+		{
+			var result = new List<Node>();
+			Node current = null;
+			foreach (var line in text.Split('\n'))
+			{
+				var t = line.TrimEnd();
+				if (t.Length > 0 && line[0] != '\t' && line[0] != ' ' && line[0] != '#' && t.EndsWith(':'))
+				{
+					current = new Node { Name = t.TrimEnd(':') };
+					result.Add(current);
+					continue;
+				}
+
+				current?.Lines.Add(line);
+			}
+
+			return result;
+		}
+
+		// Sub-nodes: lines indented by exactly one tab start one (Name: Value); deeper lines belong to it.
+		static List<Node> SubNodes(Node node)
+		{
+			var result = new List<Node>();
+			Node current = null;
+			foreach (var line in node.Lines)
+			{
+				if (line.Length > 1 && line[0] == '\t' && line[1] != '\t' && line[1] != '#' && line[1] != ' ')
+				{
+					var text = line.Substring(1).TrimEnd();
+					var colon = text.IndexOf(':');
+					current = new Node { Name = colon < 0 ? text : text.Substring(0, colon), Value = colon < 0 ? "" : text.Substring(colon + 1).Trim() };
+					result.Add(current);
+					continue;
+				}
+
+				current?.Lines.Add(line);
+			}
+
+			return result;
+		}
+
+		static string Field(Node sub, string field)
+		{
+			var prefix = "\t\t" + field + ":";
+			var hits = sub.Lines.Where(l => l.StartsWith(prefix, StringComparison.Ordinal)).ToList();
+			Assert.That(hits.Count, Is.LessThanOrEqualTo(1), sub.Name + " sets " + field + " more than once");
+			return hits.Count == 0 ? null : hits[0].Substring(prefix.Length).Trim();
+		}
+
+		static string[] Items(string value) => value.Split(',').Select(v => v.Trim()).Where(v => v.Length > 0).ToArray();
+
+		static Node TopNode(string text, string name)
+		{
+			var nodes = TopLevel(text).Where(n => n.Name == name).ToList();
+			Assert.That(nodes.Count, Is.EqualTo(1), name + " must be defined exactly once in its file");
+			return nodes[0];
+		}
+
+		static readonly string[] ConsumerFiles =
+		[
+			"redalert2.yaml", "ra2-shared-templates.yaml", "ra2-allies-templates.yaml", "ra2-yuri-templates.yaml",
+		];
+
+		// The consumer templates: every top-level node of the four consumer files that inherits ^EnemyInProximity.
+		static List<Node> ConsumerNodes() =>
+			ConsumerFiles.SelectMany(f => TopLevel(Packaging(f)))
+				.Where(n => SubNodes(n).Any(s => s.Name.StartsWith("Inherits", StringComparison.Ordinal) && s.Value == "^EnemyInProximity"))
+				.ToList();
+
+		static string[] WatcherList()
+		{
+			var player = TopNode(Packaging("player.yaml"), "Player");
+			var watcher = SubNodes(player).Where(s => s.Name == "EnemyProximityUpgradeWatcher").ToList();
+			Assert.That(watcher.Count, Is.EqualTo(1), "player.yaml: one EnemyProximityUpgradeWatcher on Player");
+			return Items(Field(watcher[0], "Prerequisites"));
+		}
+
+		[Test]
+		public void TheTemplateGatesTheAuraOnTheDemandConditionAndSomethingGrantsIt()
+		{
+			var template = TopNode(Packaging("defaults.yaml"), "^EnemyInProximity");
+			var subs = SubNodes(template);
+
+			var aura = subs.Single(s => s.Name == "PhysicalStateAura@EnemyProximity");
+			Assert.That(Field(aura, "RequiresCondition"), Is.EqualTo("EnemyProximityDemand"));
+			Assert.That(Field(aura, "PhysicalStateName"), Is.EqualTo("EnemyProximity"));
+			Assert.That(Field(aura, "Interval"), Is.EqualTo("1"), "behaviour where active is unchanged");
+			Assert.That(Field(aura, "FalloffRanges"), Is.EqualTo("10000, 8000, 6000, 4000, 2000"));
+			Assert.That(Field(aura, "FalloffAmounts"), Is.EqualTo("4, 8, 12, 16, 20"));
+			Assert.That(Field(aura, "ValidRelationships"), Is.EqualTo("Enemy"));
+
+			var gate = subs.Single(s => s.Name == "GrantConditionOnEnemyProximityDemand@EnemyProximity");
+			Assert.That(Field(gate, "Condition"), Is.EqualTo("EnemyProximityDemand"));
+		}
+
+		[Test]
+		public void TheAuraTemplateStaysOnUnitsAndDefencesAndTheInfantryOverrideKeepsOnlyItsAmounts()
+		{
+			var defaults = Packaging("defaults.yaml");
+			var inheritors = TopLevel(defaults)
+				.Where(n => SubNodes(n).Any(s => s.Name.StartsWith("Inherits", StringComparison.Ordinal) && s.Value == "^EnemyInProximity"))
+				.Select(n => n.Name)
+				.OrderBy(n => n, StringComparer.Ordinal)
+				.ToArray();
+			Assert.That(inheritors, Is.EqualTo(new[] { "^BasicDefense", "^BasicUnit" }));
+
+			// The one other aura line is the infantry quarter-strength override, which must not restate (or drop) the gate.
+			var auraNodes = TopLevel(defaults)
+				.SelectMany(n => SubNodes(n).Where(s => s.Name == "PhysicalStateAura@EnemyProximity").Select(s => (Owner: n.Name, Sub: s)))
+				.ToList();
+			Assert.That(auraNodes.Select(a => a.Owner).OrderBy(n => n, StringComparer.Ordinal).ToArray(), Has.Length.EqualTo(2));
+			var overrides = auraNodes.Where(a => a.Owner != "^EnemyInProximity").ToList();
+			Assert.That(overrides.Count, Is.EqualTo(1));
+			Assert.That(Field(overrides[0].Sub, "FalloffAmounts"), Is.EqualTo("1, 2, 3, 4, 5"));
+			Assert.That(Field(overrides[0].Sub, "RequiresCondition"), Is.Null);
+		}
+
+		[Test]
+		public void TheWorldCountsAndEveryPlayerWatches()
+		{
+			var world = TopNode(Packaging("world.yaml"), "World");
+			Assert.That(SubNodes(world).Count(s => s.Name == "EnemyProximityDemand"), Is.EqualTo(1));
+
+			var player = TopNode(Packaging("player.yaml"), "Player");
+			Assert.That(SubNodes(player).Any(s => s.Name == "TechTree"), Is.True, "the watcher requires the tech tree");
+		}
+
+		[Test]
+		public void TheWatcherListsExactlyTheUnlocksOfTheConsumerTemplates()
+		{
+			var consumers = ConsumerNodes();
+
+			// Soviets (redalert2.yaml and the shared RA2 pack), Allies (ion pulse, prismatic barrier), Yuri (chaos gas, psionic shields).
+			Assert.That(consumers.Count, Is.EqualTo(6), "consumer templates: " + string.Join(", ", consumers.Select(c => c.Name)));
+
+			var unlocks = new SortedSet<string>(StringComparer.Ordinal);
+			foreach (var consumer in consumers)
+			{
+				var own = SubNodes(consumer)
+					.Where(s => s.Name.StartsWith("GrantConditionOnPrerequisite@", StringComparison.Ordinal))
+					.SelectMany(s => Items(Field(s, "Prerequisites")))
+					.ToList();
+				Assert.That(own, Is.Not.Empty, consumer.Name + " reads the proximity state but has no upgrade prerequisite: the watcher cannot see it");
+				foreach (var p in own)
+					unlocks.Add(p);
+			}
+
+			Assert.That(unlocks, Is.EqualTo(new SortedSet<string>(StringComparer.Ordinal) { Tesla, IonPulse, Prismatic, ChaosGas, PsionicShields }));
+			Assert.That(new SortedSet<string>(WatcherList(), StringComparer.Ordinal), Is.EqualTo(unlocks), "player.yaml EnemyProximityUpgradeWatcher.Prerequisites");
+			Assert.That(WatcherList().Length, Is.EqualTo(5), "no duplicates");
+		}
+
+		static string RepoRoot()
+		{
+			var dir = new DirectoryInfo(AppContext.BaseDirectory);
+			while (dir != null)
+			{
+				if (File.Exists(Path.Combine(dir.FullName, "mods", "cameo", "mod.yaml")) && Directory.Exists(Path.Combine(dir.FullName, "OpenRA.Mods.Cameo")))
+					return dir.FullName;
+
+				dir = dir.Parent;
+			}
+
+			return null;
+		}
+
+		[Test]
+		public void NoOtherYamlReadsTheEnemyProximityState()
+		{
+			var root = RepoRoot();
+			if (root == null)
+				Assert.Ignore("not run inside the repository tree");
+
+			var allowed = new[]
+			{
+				"mods/cameo/rules/defaults.yaml", "mods/cameo/rules/redalert2.yaml",
+				"mods/cameo/ContentPacks/RedAlert2/Shared/yaml/templates.yaml",
+				"mods/cameo/ContentPacks/RedAlert2/Allies/yaml/templates.yaml",
+				"mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/templates.yaml",
+			};
+
+			var reads = new Regex(@"\bEnemyIn(Max)?Proximity\b|PhysicalStateName:\s*EnemyProximity\b");
+			var strangers = new List<string>();
+			foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "mods", "cameo"), "*.yaml", SearchOption.AllDirectories))
+			{
+				var rel = Path.GetRelativePath(root, file).Replace('\\', '/');
+				if (allowed.Contains(rel))
+					continue;
+
+				if (reads.IsMatch(File.ReadAllText(file)))
+					strangers.Add(rel);
+			}
+
+			Assert.That(strangers, Is.Empty, "a new reader of the EnemyProximity state must add its unlock to the EnemyProximityUpgradeWatcher list in player.yaml and to this test");
+		}
+
+		// ---- 4. code pins ---------------------------------------------------------------------------------------------------------------
+
+		[Test]
+		public void TheGateFallsBackToAlwaysOnAndLeavesTheWorldWhenItsActorIsDisposed()
+		{
+			var gate = Source("mods/Cameo/Traits/GrantConditionOnEnemyProximityDemand.cs");
+			Assert.That(gate, Does.Contain("TraitOrDefault<EnemyProximityDemand>()"));
+			Assert.That(gate, Does.Contain("if (demand == null)\n\t\t\t{\n\t\t\t\tApply(true);"), "no world trait: the aura stays on, as before this change");
+			Assert.That(gate, Does.Contain("demand.Register(this);"));
+			Assert.That(gate, Does.Contain("demand?.Unregister(this);"));
+		}
+
+		[Test]
+		public void TheWatcherRegistersOneTechTreeKeyPerPrerequisiteAndReportsTheStateAtRegistration()
+		{
+			var watcher = Source("mods/Cameo/Traits/EnemyProximityUpgradeWatcher.cs");
+			Assert.That(watcher, Does.Contain("techTree.Add(key, [prerequisite], 0, this);"));
+			Assert.That(watcher, Does.Contain("techTree.HasPrerequisites([prerequisite])"));
+			Assert.That(watcher, Does.Contain("demand?.SetUpgrade(self.ActorID, key, true);"));
+			Assert.That(watcher, Does.Contain("demand?.SetUpgrade(self.ActorID, key, false);"));
+		}
+	}
+}

@@ -5630,12 +5630,17 @@
 	# horizontal distance d receives the sum of FalloffAmounts whose FalloffRanges >= d, i.e. the
 	# step gradient 4 / 12 / 24 / 40 / 60 at decreasing distance. One proximity trigger per actor
 	# instead of five -> ~80% fewer ActorMap re-scans (the late-game tick bottleneck).
+	# PERF-AURA-02: only five RA2 upgrade templates read the result (EnemyProximityUpgradeWatcher in player.yaml
+	# lists their unlocks), so the aura runs only while some player owns one of those upgrades.
+	GrantConditionOnEnemyProximityDemand@EnemyProximity:
+		Condition: EnemyProximityDemand
 	PhysicalStateAura@EnemyProximity:
 		PhysicalStateName: EnemyProximity
 		FalloffRanges: 10000, 8000, 6000, 4000, 2000
 		FalloffAmounts: 4, 8, 12, 16, 20
 		Interval: 1
 		ValidRelationships: Enemy
+		RequiresCondition: EnemyProximityDemand
 
 ^CryoFreezable:
 	# Light cyan "chill fog" creeping off the actor while it is cryo-frozen. Each puff drifts
