@@ -77,7 +77,7 @@ namespace OpenRA.Mods.CA.Traits
 			var refineries = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player && !a.IsDead && a.IsInWorld && h.RefineryTypes.Contains(a.Info.Name));
 
 			var inQueue = new Dictionary<string, int>(StringComparer.Ordinal);
-			foreach (var q in world.ActorsWithTrait<ProductionQueue>())
+			foreach (var q in AIUtils.SharedQueues(world))
 				if (q.Actor.Owner == player)
 					foreach (var i in q.Trait.AllQueued())
 						if (h.HarvesterTypes.Contains(i.Item))
@@ -159,7 +159,7 @@ namespace OpenRA.Mods.CA.Traits
 			var types = harvesterModule.Info.HarvesterTypes;
 			ProductionQueue best = null;
 			ActorInfo bestItem = null;
-			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
+			foreach (var pair in AIUtils.SharedQueues(world))
 			{
 				var queue = pair.Trait;
 				if (pair.Actor.Owner != player || !queue.Enabled || PaygoFreeSlots(queue) <= 0) // CR-009: a slot an earlier start of this visit took is not free (= the live slots with both rows off)

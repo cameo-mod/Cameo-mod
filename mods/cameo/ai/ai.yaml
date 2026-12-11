@@ -7331,6 +7331,8 @@ Player:
 		CoreFocusBankPct: 30
 		# PERF-BOTTICK-01 FIX 4 (Opus 11-26, row cost_cache_visit): the production cost is memoised for one bot visit (the same integer as the live read; V08F Leg A: 73% of long visits). @generic only.
 		CostCacheVisit: true
+		# PERF-UB-01 census (row ub_visit_census; needs the own-asset index armed): the own-actor walks read one per-tick census over the index. Same actors, no decision changes.
+		UnitVisitCensus: true
 		# CONSOLIDATE-03 P5 (b) row ub_admit_one: the core focus asks the fill's admission list (paygo, tech lean, full price, afford, reserve, depth cash) before it names a type, so the core never lifts a pick
 		# that the fill then refuses and re-rolls to a cheaper unit (the next-dearest admissible type takes its place). Narrows the eligible set only. @generic only; the code default stays false (classic and every other bot unchanged).
 		UnitAdmitOne: true

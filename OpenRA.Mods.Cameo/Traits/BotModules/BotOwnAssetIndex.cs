@@ -19,7 +19,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	[TraitLocation(SystemActors.Player)]
 	[Desc("SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2): the one own-asset index of a bot player. Own actors by class (buildings, yards, refineries, power,",
-		"production, defences, harvesters, MCVs, combat units), kept from the world's add and remove events, so the modules stop walking the world for them.")]
+		"production, defences, harvesters, MCVs, combat units; SHARED-INDEX-02: every unit, aircraft, repairable units, capturers, units stowed out of the world), kept",
+		"from the world's add and remove events, so the modules stop walking the world for them.")]
 	public class BotOwnAssetIndexInfo : ConditionalTraitInfo
 	{
 		[Desc("SHARED-INDEX-01 switch: off = the index is never hooked and every reader keeps its own scan.")]
@@ -45,6 +46,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly OpenRA.Player player;
 		readonly OwnAssetIndexCore<Actor> core = new();
 		readonly Dictionary<ActorInfo, OwnAssetClass> classByInfo = new();
+		static readonly IReadOnlyList<Actor> Empty = System.Array.Empty<Actor>();
+
 		readonly List<uint> stale = new();
 		bool hooked;
 		bool seeded;
@@ -61,6 +64,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool Armed => seeded && !IsTraitDisabled;
 
 		public int Version => core.Version;
+
+		public int VersionOf(OwnAssetClass classes) => core.VersionOf(classes);
 
 		public IReadOnlyList<Actor> Of(OwnAssetClass single) => core.Of(single);
 
@@ -82,6 +87,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (a.Owner == player && a.IsInWorld && !a.IsDead)
 					core.Add(a.ActorID, ClassOf(a.Info), a);
 
+			// SHARED-INDEX-02 slice 1b: the own units that start out of the world (a transport's initial cargo) are Stowed. One trait walk, at load only.
+			foreach (var a in world.ActorsHavingTrait<IPositionable>())
+				if (!a.IsInWorld && StowOnRemove(a.IsDead, a.WillDispose, a.Owner == player, ClassOf(a.Info)))
+					core.Add(a.ActorID, OwnAssetClass.Stowed, a);
+
 			seeded = true;
 		}
 
@@ -95,17 +105,44 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			world.ActorRemoved -= Removed;
 		}
 
+		// An own actor is filed under its classes; that also takes a Stowed entry back out (Add replaces). An actor that is not ours is dropped: a unit stowed
+		// under us that comes back out under another owner leaves our Stowed list here.
 		void Added(Actor a)
 		{
-			if (seeded && a.Owner == player)
+			if (!seeded)
+				return;
+
+			if (a.Owner == player)
 				core.Add(a.ActorID, ClassOf(a.Info), a);
+			else
+				core.Remove(a.ActorID);
 		}
 
-		// An actor the index never held (an enemy, a neutral, a projectile's dummy) costs one dictionary miss.
+		// An actor the index never held (an enemy, a neutral, a projectile's dummy) costs one dictionary miss. SHARED-INDEX-02 slice 1b: an own live unit that
+		// leaves the world without being disposed (it enters a transport, a garrison, a hangar) is filed under Stowed alone. Dispose is known here because the engine
+		// sets WillDispose before its frame-end World.Remove; a kill is known by IsDead.
 		void Removed(Actor a)
 		{
-			if (seeded)
+			if (!seeded)
+				return;
+
+			if (StowOnRemove(a.IsDead, a.WillDispose, a.Owner == player, ClassOf(a.Info)))
+				core.Add(a.ActorID, OwnAssetClass.Stowed, a);
+			else
 				core.Remove(a.ActorID);
+		}
+
+		/// <summary>SHARED-INDEX-02 slice 1b: a removed actor is stowed when it is alive, not being disposed, ours, and a unit.</summary>
+		public static bool StowOnRemove(bool dead, bool willDispose, bool own, OwnAssetClass classes)
+		{
+			return !dead && !willDispose && own && (classes & OwnAssetClass.Unit) != 0;
+		}
+
+		/// <summary>SHARED-INDEX-02 slice 1b: a Stowed entry is dropped when its unit died or is being disposed (a passenger killed or disposed inside its transport gets
+		/// no world event), changed owner while out of the world, or is back in the world without an add event.</summary>
+		public static bool StowedStale(bool dead, bool willDispose, bool own, bool inWorld)
+		{
+			return dead || willDispose || !own || inWorld;
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -113,13 +150,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!seeded)
 				return;
 
-			// Stale check: walk the class lists by position, a bounded number of entries per tick. A removal moves later entries one place down, so the ids are
-			// collected first and removed after the walk; an entry skipped by that shift is visited on the next round.
+			// SHARED-INDEX-02 slice 1b: the Stowed list is checked whole every tick (it is small: the units in transports), so a dead or re-owned passenger leaves
+			// it within one bot tick. A reader that runs before this tick in the same frame still skips IsDead entries itself.
 			stale.Clear();
+			foreach (var a in core.Of(OwnAssetClass.Stowed))
+				if (StowedStale(a.IsDead, a.WillDispose, a.Owner == player, a.IsInWorld))
+					stale.Add(a.ActorID);
+
+			// Stale check: walk the other class lists by position, a bounded number of entries per tick. A removal moves later entries one place down, so the ids are
+			// collected first and removed after the walk; an entry skipped by that shift is visited on the next round. The Stowed slot is skipped: its entries are
+			// out of the world by definition and are checked above.
 			var budget = Info.StaleCheckEntriesPerTick;
 			for (var hops = 0; budget > 0 && hops <= OwnAssetIndexCore<Actor>.ClassCount; hops++)
 			{
-				var list = core.Of((OwnAssetClass)(1 << staleSlot));
+				var list = (OwnAssetClass)(1 << staleSlot) == OwnAssetClass.Stowed ? Empty : core.Of((OwnAssetClass)(1 << staleSlot));
 				for (; stalePos < list.Count && budget > 0; stalePos++, budget--)
 				{
 					var a = list[stalePos];
@@ -195,6 +239,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (harvester)
 				classes |= OwnAssetClass.Harvester;
+
+			// SHARED-INDEX-02 slice 1 (Fable plan review f206c827 point 3): the own units by role, armed or not. Static per type like the rest. Unit is tested on the
+			// info, so it holds exactly the actors whose runtime traits make ActorsHavingTrait<IPositionable> yield them (every IPositionable trait has an IPositionableInfo).
+			if (info.HasTraitInfo<IPositionableInfo>())
+				classes |= OwnAssetClass.Unit;
+
+			if (info.HasTraitInfo<AircraftInfo>())
+				classes |= OwnAssetClass.Aircraft;
+
+			if (info.HasTraitInfo<RepairableInfo>())
+				classes |= OwnAssetClass.Repairable;
+
+			if (info.HasTraitInfo<CapturesInfo>())
+				classes |= OwnAssetClass.Capturer;
 
 			return classes;
 		}
