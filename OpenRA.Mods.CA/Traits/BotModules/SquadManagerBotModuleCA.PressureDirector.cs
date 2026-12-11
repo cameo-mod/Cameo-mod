@@ -251,7 +251,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					var a = u.Actor;
 					if (a == null || a.IsDead || !a.IsInWorld || !m.PressureMatches(a, category) || m.Info.ExcludeFromSquadsTypes.Contains(a.Info.Name)
-						|| m.IsNavalUnit(a) || BotUnitLeases.IsClaimedByOther(leases, a, SquadManagerBotModuleCA.LeaseOwner))
+						|| m.IsNavalUnit(a) || !m.PoolLeaseOk(leases, a))
 						continue;
 
 					if (maxUnitValue > 0 && m.UnitValue(a) > maxUnitValue)

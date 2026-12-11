@@ -33,16 +33,16 @@ namespace OpenRA.Mods.CA.Traits
 		// K3: one deferred-beat counter per pooled actor that is out of the world.
 		readonly Dictionary<Actor, int> idleDeferredBeats = new();
 
-		// K2: actors whose Idle lease another module took. A notice can arrive late (a gated bot's notice waits for its slot), so it is only queued here and judged at the
-		// next heartbeat against the lease the unit holds THEN. Never applied inside a draft loop.
-		readonly HashSet<Actor> idleLostQueue = new();
+		// K2: a notice can arrive late (a gated bot's notice waits for its slot), so the handler only COUNTS it (DEV evidence, never read by the logic): the next heartbeat's
+		// drop is decided by the lease the unit holds THEN. Never applied inside a draft loop.
+		internal int IdleLostNotices;
 
 		static bool IdlePoolOn(IBotUnitLeases leases) => leases != null && leases.IdlePoolLeaseOn;
 
 		int IdleLeaseTicks() => LeaseHeartbeatTicks() * 3;
 
-		/// <summary>The one read-side check of a pool unit. Off: exactly `!IsClaimedByOther`. On: not held by another owner, and the squad manager holds a lease on it (an Idle claim is taken when there is none).</summary>
-		bool PoolLeaseOk(IBotUnitLeases leases, Actor actor)
+		/// <summary>The one read-side check of a pool unit. Off: exactly `!IsClaimedByOther`. On: not held by another owner, and the squad manager holds a lease on it (an Idle claim is taken when there is none). Has a claim side effect: call it only where the unit may be ordered or drafted, never from a counting-only read.</summary>
+		internal bool PoolLeaseOk(IBotUnitLeases leases, Actor actor)
 		{
 			if (BotUnitLeases.IsClaimedByOther(leases, actor, LeaseOwner))
 				return false;
@@ -66,7 +66,7 @@ namespace OpenRA.Mods.CA.Traits
 			return !IdlePoolOn(leases) || PoolLeaseOk(leases, actor);
 		}
 
-		/// <summary>K2 (IBotUnitLeaseLost): another module claimed a unit this module held. The handler branches on membership: a pool unit is queued for the next heartbeat; a squad unit is
+		/// <summary>K2 (IBotUnitLeaseLost): another module claimed a unit this module held. The handler branches on membership: a pool unit is counted (the heartbeat drops it); a squad unit is
 		/// left to the squad heartbeat; anything else is not ours to act on. Same-owner moves (pool to squad) never fire this notice.</summary>
 		public void LeaseLost(Actor actor, string newOwner, BotLeasePurpose purpose)
 		{
@@ -76,7 +76,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var p in unitsHangingAroundTheBase)
 				if (p.Actor == actor)
 				{
-					idleLostQueue.Add(actor);
+					IdleLostNotices++;
 					return;
 				}
 		}
@@ -106,9 +106,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// A late notice names a unit that may have been re-taken since (drafted into a squad, claimed back): only the lease held now decides, and the drop below
-			// already covers a unit another owner holds, so the queue only has to be emptied.
-			idleLostQueue.Clear();
-
+			// covers a unit another owner holds.
 			var ticks = IdleLeaseTicks();
 			var bound = Math.Max(0, Info.IdleDeferredBound);
 			unitsHangingAroundTheBase.RemoveAll(u =>

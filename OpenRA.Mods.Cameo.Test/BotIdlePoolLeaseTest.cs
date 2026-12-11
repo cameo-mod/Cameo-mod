@@ -54,10 +54,20 @@ namespace OpenRA.Mods.Cameo.Test
 			var pool = Source(Bots + "SquadManagerBotModuleCA.IdlePool.cs");
 			Assert.That(Count(pool, "PoolLeaseOk("), Is.EqualTo(2), "the definition and the PoolLeaseOkWhenOn caller");
 
+			// Review C1 (Workhorse): the early-pressure director and the stalemate breaker also take units from the pool. WaveBar and the stalemate census only count (no claim side effect).
+			var director = Source(Bots + "SquadManagerBotModuleCA.PressureDirector.cs");
+			Assert.That(director, Does.Contain("|| m.IsNavalUnit(a) || !m.PoolLeaseOk(leases, a))"));
+			Assert.That(Count(director, "PoolLeaseOk"), Is.EqualTo(1));
+			var stalemate = Source(Bots + "SquadManagerBotModuleCA.Stalemate.cs");
+			Assert.That(stalemate, Does.Contain("if (StalemateEligible(u.Actor, leases) && PoolLeaseOk(leases, u.Actor) && DutyMayTake(DutyTakeSite.Pool,"));
+			Assert.That(Count(stalemate, "PoolLeaseOk"), Is.EqualTo(1));
+			Assert.That(Source(Bots + "SquadManagerBotModuleCA.WaveBar.cs"), Does.Not.Contain("PoolLeaseOk"), "a census, not a take");
+
 			foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModules"), "SquadManagerBotModuleCA*.cs"))
 			{
 				var name = Path.GetFileName(file);
-				if (name is "SquadManagerBotModuleCA.cs" or "SquadManagerBotModuleCA.TeamLead.cs" or "SquadManagerBotModuleCA.IdlePool.cs")
+				if (name is "SquadManagerBotModuleCA.cs" or "SquadManagerBotModuleCA.TeamLead.cs" or "SquadManagerBotModuleCA.IdlePool.cs"
+					or "SquadManagerBotModuleCA.PressureDirector.cs" or "SquadManagerBotModuleCA.Stalemate.cs")
 					continue;
 
 				Assert.That(File.ReadAllText(file), Does.Not.Contain("PoolLeaseOk"), name);
@@ -130,7 +140,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var lost = Body(pool, "public void LeaseLost(", "/// <summary>\n\t\t/// The pool half");
 			Assert.That(lost, Does.Not.Contain(".Remove"));
 			Assert.That(lost, Does.Not.Contain(".Add(p"));
-			Assert.That(lost, Does.Contain("idleLostQueue.Add(actor);"));
+			Assert.That(lost, Does.Contain("IdleLostNotices++;"));
 		}
 
 		[Test]
@@ -147,11 +157,9 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void DeferredLostNoticeWindowSkipsTakenUnit()
 		{
-			// A notice that arrives late is not applied: the queue is only emptied, and the drop that follows reads the lease the unit holds NOW (IsClaimedByOther).
-			var reap = Body(Source(Bots + "SquadManagerBotModuleCA.IdlePool.cs"), "idleLostQueue.Clear();", "var ticks = IdleLeaseTicks();");
-			Assert.That(reap, Does.Not.Contain("Remove"));
-
+			// A notice that arrives late is not applied (it is only counted): the drop reads the lease the unit holds NOW (IsClaimedByOther).
 			var pool = Source(Bots + "SquadManagerBotModuleCA.IdlePool.cs");
+			Assert.That(Body(pool, "void PoolReap(", "bool DropPoolUnit("), Does.Not.Contain("IdleLostNotices"), "the notice count never decides a drop");
 			Assert.That(Body(pool, "unitsHangingAroundTheBase.RemoveAll(u =>\n\t\t\t{\n\t\t\t\tvar a = u.Actor;", "if (idleDeferredBeats.Count > 0)"),
 				Does.Contain("if (BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner))\n\t\t\t\t\treturn DropPoolUnit(a, \"pool_claimed_by_other\");"));
 		}
