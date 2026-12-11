@@ -118,14 +118,14 @@ decision do so through a provider seam; the owner emits the order.
 | Which resource field to crawl toward | ExpansionPlannerBotModule | ZoneMemory, influence, allied ExpansionClaim |
 | When to request an MCV | ExpansionPlannerBotModule (greedy driver, `RequestMcv`) | utility axes (UT-4 appetite), TeamBroadcast claims |
 | Where a refinery goes | BaseBuilderBotModuleCA queue manager | `IBotExpansionTargetProvider.RefineryClaimTarget` |
-| Where defences go | BaseBuilderBotModuleCA queue manager | `IBotDefensePlacementAdvisor` (DEF-3 fronts), `IBotRegionRoles` (CN4: frontier fronts first) |
+| Where defences go | BaseBuilderBotModuleCA queue manager | `IBotDefensePlacementAdvisor` (DEF-3 fronts; remote-outpost coverage) |
 | What to produce | UnitBuilderBotModuleCA | composition provider, learned priors, role sets, personality leads |
 | What a squad does | SquadManagerBotModuleCA FSM | director pace, fogged enemies, missions, siege windows, route threat, action budget |
 | Which enemy to target | SquadManagerBotModuleCA | `IBotMainTargetProvider` (learned-priors-weighted) |
 | Capture jobs | EngineerBotModule | `IBotCaptureTransportProvider` (FB2), protection requests |
 | Plug production | PlugSpawnerBotModuleCA (F) | plug's own `Buildable.Prerequisites` via TechTree; slot gating via `Pluggable.Requirements` |
 | Bridge repair | BridgeRepairBotModule (X) | remembers defended sites, leases repairers |
-| What a held region is for | RegionRolesBotModule (AA) | `IBotZoneTopology` belief + zone terrain facts |
+| What a held region is for | — (RegionRolesBotModule deleted, BWM step 8 slice 2, 2026-12-11: never armed) | — |
 | Siege window | SiegeEvaluatorBotModule | remembered defences, failure memory |
 | Assault formation (concave) | AssaultFormationBotModule (AG) + `GroundUnitsConcaveStateCA` | `IBotAssaultFormation` settings + same-ground cooldown (the only switch); `ConcaveEvalCA` plans, squad states remain the only order issuer |
 | Scout routes | ScoutBotModule | threat regions, influence layers, leads |
@@ -138,7 +138,7 @@ decision do so through a provider seam; the owner emits the order.
 ## Provider → consumer wiring (audit 2026-10-02)
 
 All 32 `IBot*` interfaces verified live — every seam has ≥1 provider and ≥1
-consumer (CN4 added `IBotRegionRoles`). None are dead seams. The two that look
+consumer (CN4's `IBotRegionRoles` was deleted with its module in BWM step 8 slice 2, 2026-12-11). None are dead seams. The two that look
 unconnected under a naive `TraitsImplementing` grep — `IBotInfluenceMap` and
 `IBotZoneTopology` — are passed via the Situation snapshot and `RegionMemory`
 constructor respectively.
@@ -189,7 +189,7 @@ Where two modules can decide the same thing — the merge targets:
 | OpenRA engine | base of stack; `McvExpansionManager` EX-3 hook `d5d8b2a685` | `SupportPowerBotModule` merge → `SupportPowerBotASModule` (RV2, EMBER INC-ready); `BevManager`/`SharedCargo` parked (DESIGN §19.4) |
 | RV (`OpenRA.Mods.AS`) | fully merged, 65 protected symbols | — |
 | CA | squad FSM, base/unit builders, compositions | upstream drift sync pending ("AI routing", "harasser squads", air fixes — F2; claim-blocked while DAWN holds SquadManagerCA for Y) |
-| CN | `CombatAnalysisBotModule`; `DeployBotModule` (M), `BridgeRepairBotModule` (X), `UnitRepairBotModule` (K), `GarrisonDefenseBotModule` (L), `RegionRolesBotModule` (AA), `TacticalMapBotModule` (ZG-a/b/c, D); harvester already vendored as `HarvesterBotModuleCA` | waves/pincer attacks (claim-blocked: SquadManagerCA is DAWN's Y lane), stealth (Y, in flight), subterranean/transport states, cliff demolition + veinhole assault (content-blocked) |
+| CN | `CombatAnalysisBotModule`; `DeployBotModule` (M), `BridgeRepairBotModule` (X), `UnitRepairBotModule` (K), `GarrisonDefenseBotModule` (L), `RegionRolesBotModule` (AA, deleted BWM step 8 slice 2, 2026-12-11), `TacticalMapBotModule` (ZG-a/b/c, D); harvester already vendored as `HarvesterBotModuleCA` | waves/pincer attacks (claim-blocked: SquadManagerCA is DAWN's Y lane), stealth (Y, in flight), subterranean/transport states, cliff demolition + veinhole assault (content-blocked) |
 | Fransbot | 8 record-only services on `hard` (#656) + `IBotCaptureTransportProvider`; ForcePreservationGuard ported as the defend-reserve (O + UT-3 axis); SpecOps demand-capturers (T) | AirCommander strike logic (CA-5, EMBER), **MCV island expansion + transports (needs E/#716 orders-only first)**, sea commander, support coordinator (nuke-exclusion — narrow) |
 | Cameo (own) | fog memory, zones, influence, utility axes, personalities, director, team blackboard, expansion planner, defence coverage | the rest of the plan |
 
@@ -255,7 +255,7 @@ two brains side by side.
   claims — up to all six genericbot teammates COMMITting the same
   `capture:` mission (`tools/ai/team_coordination_report.py`).
 
-**CN4 addition (2026-10-02, switch `AA_cn4_region_roles`):** `RegionRolesBotModule` — port of
+**DELETED (BWM step 8 slice 2, 2026-12-11):** the module, `IBotRegionRoles`, `RegionRole`, `UseRegionRoles` and the frontier path were never armed and are removed; `CoverRemoteOutposts` stays (live via DEF-3). History: **CN4 addition (2026-10-02, switch `AA_cn4_region_roles`):** `RegionRolesBotModule` — port of
 `CNRegionManagerBotModule` onto `IBotZoneTopology`'s belief surface. Each held zone gets a role
 (Core / Economy / Military / Outpost) from resource+space+security scoring with hold-timer locks
 and exclusive Core/Military preemption — the strategic classification layer between terrain
