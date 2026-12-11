@@ -311,16 +311,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Dictionary<Actor, (int Region, int AssignedTick)> scoutTargets, List<UnitWposWrapper> idlePool,
 			IBotUnitLeases leases = null)
 		{
-			if (idlePool == null)
-				return;
-
+			// K1 (Fable M2-a review): the scout leaves this module's list even with no pool yet; only the pool add needs the pool.
+			// Otherwise the renewal-refused path keeps a scout with no lease in `scouts` and it gets a Move the strict gate refuses.
 			scoutTargets.Remove(scout.Actor);
 			scouts.Remove(scout);
 
 			// L2-S-a: back in the pool = free for the squad door now, not after the lease runs out. Owner-gated: on the
 			// renewal-refused path (another module holds the unit) this changes nothing.
 			BotMissionLease.EndHeld(leases, scout.Actor, LeaseOwner);
-			if (!IdlePoolContainsActor(idlePool, scout.Actor))
+			if (idlePool != null && !IdlePoolContainsActor(idlePool, scout.Actor))
 				idlePool.Add(scout);
 		}
 

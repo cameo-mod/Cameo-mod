@@ -111,6 +111,22 @@ namespace OpenRA.Mods.Cameo.Test
 					Assert.That(row, Does.Not.Contain("ScoutBotModule:"), row.Split('\n')[0]);
 		}
 
+		// K1 (Fable M2-a review, delta): a hand-back with no idle pool still removes the scout from this module's lists.
+		// Source pin on the body of ReturnScoutToIdlePool: no early return before the removal; the pool add is the only pool-gated step.
+		[Test]
+		public void K1_HandBackDropsTheScoutEvenWithoutAnIdlePool()
+		{
+			var scout = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
+			var start = scout.IndexOf("static void ReturnScoutToIdlePool(", StringComparison.Ordinal);
+			var end = scout.IndexOf("static bool IdlePoolContainsActor(", start, StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThan(0));
+			Assert.That(end, Is.GreaterThan(start));
+			var body = scout.Substring(start, end - start);
+			Assert.That(body, Does.Not.Contain("if (idlePool == null)"), "no early return before the scout leaves the lists");
+			Assert.That(body.IndexOf("scouts.Remove(scout);", StringComparison.Ordinal), Is.GreaterThan(0));
+			Assert.That(body, Does.Contain("if (idlePool != null && !IdlePoolContainsActor(idlePool, scout.Actor))"));
+		}
+
 		static string RepoFile(string relative)
 		{
 			var dir = new DirectoryInfo(AppContext.BaseDirectory);
