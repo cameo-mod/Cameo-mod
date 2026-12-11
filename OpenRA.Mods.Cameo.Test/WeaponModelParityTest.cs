@@ -171,6 +171,18 @@ namespace OpenRA.Mods.Cameo.Test
 				"reference_hp_measured");
 		}
 
+#if CAMEO_DEV_LOGGING
+		// CENSUS-ONE-SOURCE-01 N1 (Fable S3): in DEV the committed file and the ruleset scan must agree.
+		// Outside a test, drift is only a log row, so this test is the gate for it.
+		[Test]
+		public void CommittedCensus_MatchesRulesetScan_InDev()
+		{
+			var committed = BotCensusFileTest.LoadCommitted();
+			var diffs = BotCensusFile.Differences(committed, table.Target.ScanCensus());
+			Assert.That(diffs, Is.Empty, string.Join("\n", diffs));
+		}
+#endif
+
 		[Test]
 		public void DerivedWeaponMetricsMatchFixture()
 		{
