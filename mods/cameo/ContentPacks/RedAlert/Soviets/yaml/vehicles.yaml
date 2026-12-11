@@ -1490,6 +1490,10 @@ ra1_soviets_stalinfist:
 	Inherits@NuclearWarDoctrineRA1: ^NuclearWarDoctrineRA1
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
 	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
+	# MIC-DEPS-01: unarmed, so it has no AutoTarget and no Attack*; drop the epic template's AutoTargetPriority@EPIC
+	# and RenderRangeCircle (a missing dependency crashes TraitsInConstructOrder).
+	-AutoTargetPriority@EPIC:
+	-RenderRangeCircle:
 	Armor:
 		Type: Superheavy
 	Buildable:
@@ -1536,6 +1540,10 @@ ra1_soviets_mobileironcurtain:
 	Inherits: ^Vehicle
 	Inherits@Template: ^EpicVehicleTemplate
 	Inherits@selection: ^SelectableSupportUnit
+	# MIC-DEPS-01: unarmed, so it has no AutoTarget and no Attack*. The epic template's AutoTargetPriority@EPIC
+	# and RenderRangeCircle need those; drop them (a missing dependency crashes TraitsInConstructOrder).
+	-AutoTargetPriority@EPIC:
+	-RenderRangeCircle:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 191
