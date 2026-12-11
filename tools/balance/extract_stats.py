@@ -39,6 +39,7 @@ import physical_state_price as psp  # noqa: E402
 import target_model as tm  # noqa: E402
 import tier_chain  # noqa: E402
 import weapon_efficiency as we  # noqa: E402
+import census_document as cd  # noqa: E402
 
 OUT = ROOT / "docs/balance"
 DERIVED_OUT = OUT / "derived"
@@ -1349,6 +1350,12 @@ def main() -> int:
     # Both trees are checked, but they are reported apart because they answer
     # different questions: raw drift = the GAME changed (someone hand-edited yaml),
     # model drift = a TOOL changed (re-run the extractor and commit the sidecar).
+    # CENSUS-ONE-SOURCE-01 S1: the bot's census file. Computed only for --check and
+    # for a full write into mods/ (a staged --output-dir run or a --faction run
+    # never touches it).
+    census_text = None
+    if args.check or (args.output_dir is None and args.faction is None):
+        census_text = cd.to_text(cd.census_document())
     output = args.output_dir if args.output_dir is not None else OUT
     derived_output = output / "derived"
     targets = [("raw", output, ledgers), ("model", derived_output, sidecars)]
@@ -1368,6 +1375,11 @@ def main() -> int:
         mp = DERIVED_OUT / "_model.json"
         if want != (mp.read_text(encoding="utf-8") if mp.exists() else ""):
             print("DRIFT (model): _model.json — the model constants changed")
+            drift += 1
+        cp = cd.CENSUS_YAML
+        if census_text != (cp.read_text(encoding="utf-8") if cp.exists() else ""):
+            print(f"DRIFT (census): {cp.relative_to(ROOT).as_posix()} — the bot census "
+                  f"changed; re-run extract_stats.py to regenerate")
             drift += 1
         print(f"balance check: {len(ledgers)} ledgers, {drift} drifted")
         return 1 if drift else 0
@@ -1397,6 +1409,10 @@ def main() -> int:
                                              encoding="utf-8", newline="\n")
     print(f"wrote {len(ledgers)} ledgers, {total} actors -> {output}")
     print(f"wrote {len(sidecars)} derived sidecars -> {derived_output}")
+    if census_text is not None:
+        cd.CENSUS_YAML.parent.mkdir(parents=True, exist_ok=True)
+        cd.CENSUS_YAML.write_text(census_text, encoding="utf-8", newline="\n")
+        print(f"wrote bot census -> {cd.CENSUS_YAML.relative_to(ROOT).as_posix()}")
 
     # `_model.json` above is GLOBAL — its armor census and weights are measured
     # across the whole roster — but a filtered run only rewrites the sidecars it
