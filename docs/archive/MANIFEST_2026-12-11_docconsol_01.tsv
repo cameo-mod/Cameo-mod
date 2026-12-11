@@ -1,0 +1,11 @@
+old_path	new_path	sha256	bytes	successor
+docs/design/stagger/AB_LEDGER_01.md	docs/archive/design/stagger/AB_LEDGER_01.md	08f4f7c48867afa5fbc35870aa2dd310cac019a5fafbfba2895139772dc517ae	11079	docs/design/stagger/AB_LEDGER_03.md
+docs/design/stagger/AB_LEDGER_02.md	docs/archive/design/stagger/AB_LEDGER_02.md	86ed36b0a8957712b62414b3c8edc634f040b2e210af262771b917b39267ce9d	5587	docs/design/stagger/AB_LEDGER_03.md
+docs/design/stagger/SAVE_TABLE_01.md	docs/archive/design/stagger/SAVE_TABLE_01.md	833b135cc7f4dbd2887c0010373872d219c43bab299e84690b51c96a5c6a65b4	34218	docs/design/stagger/SAVE_TABLE_05.md
+docs/design/stagger/SAVE_TABLE_02.md	docs/archive/design/stagger/SAVE_TABLE_02.md	d21b056a367eb2e601aacd0f54547ebb5c10aa2c491620b7cc00eb0ae4cfbf2e	34097	docs/design/stagger/SAVE_TABLE_05.md
+docs/design/stagger/SAVE_TABLE_03.md	docs/archive/design/stagger/SAVE_TABLE_03.md	0a0f0f05ad3d770867b173311f93baf950c1d33615a2639e55363a4c14f50b8c	34152	docs/design/stagger/SAVE_TABLE_05.md
+docs/design/stagger/SAVE_TABLE_04.md	docs/archive/design/stagger/SAVE_TABLE_04.md	c9ba1bae05dff9be059a239b77638afec15e0c8caf711bb3b0c20ec817df9835	34173	docs/design/stagger/SAVE_TABLE_05.md
+docs/design/stagger/TIMER_TABLE_01.md	docs/archive/design/stagger/TIMER_TABLE_01.md	ee5997e6109a3a3603e1a88e9fc04f12a2d62d644fdd15e04aaf6ca78b6fec9c	330667	docs/design/stagger/TIMER_TABLE_06.md
+docs/design/stagger/TIMER_TABLE_03.md	docs/archive/design/stagger/TIMER_TABLE_03.md	1d778997a79d55de6f1a91bb51e68265a20c233d8d9830628742af22d81e2a53	287233	docs/design/stagger/TIMER_TABLE_06.md
+docs/design/stagger/TIMER_TABLE_04.md	docs/archive/design/stagger/TIMER_TABLE_04.md	01fb4ce77445413f8fde935bc1302dc0c105975d656497ddcaf2e4cc9b8a171d	287350	docs/design/stagger/TIMER_TABLE_06.md
+docs/design/stagger/TIMER_TABLE_05.md	docs/archive/design/stagger/TIMER_TABLE_05.md	4ff27efcf2cbf5beb9eb9d6cf7cc070fc514e99bf7966025277009e4876769af	289323	docs/design/stagger/TIMER_TABLE_06.md
