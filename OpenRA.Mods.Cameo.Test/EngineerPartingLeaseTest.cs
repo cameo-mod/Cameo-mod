@@ -115,5 +115,22 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(waypoints, Is.GreaterThan(claim), "the claim is made before the reroute orders");
 			Assert.That(source.Substring(claim, waypoints - claim), Does.Contain("return false;"));
 		}
+
+		[Test]
+		public void TheEngineerIsAMigratedLaneWithItsSwitchArmed()
+		{
+			var yaml = RepoFile("mods/cameo/ai/ai.yaml");
+			Assert.That(yaml, Does.Contain("MigratedModules: HarvesterBotModuleCA, EngineerBotModule\n"), "the Engineer lane is strict, so its switch must be armed with it");
+		}
+
+		[Test]
+		public void TheTransportDeliveryClaimsBeforeTheCaptureOrder()
+		{
+			var source = RepoFile(Module);
+			var claim = source.IndexOf("if (PartingLeaseOn && !BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks))", StringComparison.Ordinal);
+			var order = source.IndexOf("bot.QueueOrder(new Order(\"CaptureActor\", a, Target.FromActor(t), true));", StringComparison.Ordinal);
+			Assert.That(claim, Is.GreaterThan(0), "E3: the claim is switch-gated");
+			Assert.That(order, Is.GreaterThan(claim), "E3: the claim comes before the capture order");
+		}
 	}
 }

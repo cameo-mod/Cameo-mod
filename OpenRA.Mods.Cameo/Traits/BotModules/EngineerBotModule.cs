@@ -822,6 +822,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var provider = TransportProvider();
 					if (provider != null && provider.TryConsumeDelivered(a, out var delivered))
 					{
+						// L3-E-c (E3): with the switch on, the lease is claimed before the capture order. A refused claim drops the job and issues no order:
+						// TryConsumeDelivered has already handed the passenger back, so there is no ride left to retry.
+						if (PartingLeaseOn && !BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks))
+						{
+							assigned.Remove(a);
+							EndMission(a, job, EngineerCheck.Working);
+							continue;
+						}
+
 						job.ViaTransport = false;
 						job.OrderedTick = job.SampleTick = tick;
 						job.SamplePos = a.CenterPosition;
