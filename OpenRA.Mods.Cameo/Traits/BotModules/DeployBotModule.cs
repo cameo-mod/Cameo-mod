@@ -93,9 +93,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("TimedAbility: a visible enemy target within this many cells is needed before deploying.")]
 		public readonly int TimedEnemyRange = 8;
-
-		[Desc("TimedAbility: the group does nothing unless armed. Off in code; the yaml arms it.")]
-		public readonly bool Armed = false;
 	}
 
 	[TraitLocation(SystemActors.Player)]
@@ -104,6 +101,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		[Desc("How often (in ticks) the bot re-evaluates all groups.")]
 		public readonly int ScanInterval = 25;
+
+		[Desc("TimedAbility: the timed groups (Mode TimedAbility) act only when this is true. Off in code; the yaml and the registry row arm it.")]
+		public readonly bool TimedAbilityArmed = false;
 
 		[FieldLoader.LoadUsing(nameof(LoadGroups))]
 		[Desc("Deploy behavior groups, keyed by an arbitrary group name.")]
@@ -155,6 +155,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// DeployBotTimedRule.ReorderGapTicks, so a refused or dropped order does not flood the gate.
 		readonly Dictionary<Actor, int> timedLastOrderAt = [];
 
+		// Shared empty list for the scan when the timed mode is not armed. Read-only.
+		static readonly List<Actor> NoTimedDeployables = [];
+
 		public DeployBotModule(Actor self, DeployBotModuleInfo info)
 			: base(info)
 		{
@@ -194,20 +197,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// TimedAbility units (GrantTimedConditionOnDeploy) are not lease-checked: the order is in place (no Move) and
 			// claims nothing. A squad-held unit is ordered through the gate's self-ability pass only (BotSelfAbility: the
 			// TimedIssuer and TimedOrder pair), which passes this one order. The scan runs only when an armed timed group exists.
-			var timedDeployables = Info.Groups.Values.Any(g => g.Mode == DeployBotMode.TimedAbility && g.Armed)
+			var timedDeployables = Info.TimedAbilityArmed && Info.Groups.Values.Any(g => g.Mode == DeployBotMode.TimedAbility)
 				? world.ActorsHavingTrait<GrantTimedConditionOnDeploy>()
 					.Where(a => !a.IsDead && a.IsInWorld && a.Owner == player)
 					.OrderBy(a => a.ActorID)
 					.ToList()
-				: new List<Actor>();
+				: NoTimedDeployables;
 
 			foreach (var group in Info.Groups.Values)
 			{
 				if (group.Mode == DeployBotMode.TimedAbility)
 				{
-					if (group.Armed)
-						foreach (var unit in timedDeployables.Where(a => group.ActorTypes.Count == 0 || group.ActorTypes.Contains(a.Info.Name)))
-							TickTimedAbility(bot, unit, group);
+					foreach (var unit in timedDeployables.Where(a => group.ActorTypes.Count == 0 || group.ActorTypes.Contains(a.Info.Name)))
+						TickTimedAbility(bot, unit, group);
 
 					continue;
 				}
@@ -429,6 +431,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		//
 		// Readiness is the trait's own Ready (charged, not paused, not disabled). A charged unit whose order the gate refused
 		// or dropped still reads Ready, so it is ordered again after DeployBotTimedRule.ReorderGapTicks.
+		// For a squad-held unit the gate's own self-ability gap (SelfAbilityMinGapTicks, 250) is the real retry interval;
+		// the 50-tick gap is nominal there.
 		void TickTimedAbility(IBot bot, Actor unit, DeployBotGroup group)
 		{
 			var timed = unit.TraitOrDefault<GrantTimedConditionOnDeploy>();
@@ -467,8 +471,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Count(a =>
 					!a.IsDead && a.IsInWorld && a != unit
 					&& player.IsAlliedWith(a.Owner)
-					&& a.Info.HasTraitInfo<MobileInfo>()
-					&& a.Info.TraitInfo<MobileInfo>().Locomotor != "foot"
+					&& a.Info.TraitInfoOrDefault<MobileInfo>()?.Locomotor is { } locomotor && locomotor != "foot"
 					&& !a.Info.HasTraitInfo<AircraftInfo>());
 		}
 

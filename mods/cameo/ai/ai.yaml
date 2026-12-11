@@ -85,7 +85,7 @@
 		Bots: fransbot, noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	GrantConditionOnBotOwner@cn3deploy:
 		Condition: cn3_deploy
-		Bots: fransbot
+		Bots: fransbot, noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	GrantConditionOnBotOwner@cn3bridgerepair:
 		Condition: cn3_bridge_repair
 		Bots: fransbot
@@ -4414,6 +4414,8 @@ Player:
 	# `genericbot && cn3_deploy`: off on master until the increment A/B arms it.
 	DeployBotModule:
 		RequiresCondition: genericbot && cn3_deploy
+		# DEPLOY-ABILITY-01: the timed groups (the MIC) act on master; the registry row DA_mic_timed names this switch.
+		TimedAbilityArmed: true
 		Groups:
 			artillery:
 				ActorTypes: ts_nod_artillery
@@ -4429,7 +4431,6 @@ Player:
 			mic:
 				ActorTypes: ra1_soviets_mobileironcurtain
 				Mode: TimedAbility
-				Armed: true
 				TimedAllies: 3
 				TimedAllyRadius: 6
 				TimedEnemyRange: 8
@@ -4506,8 +4507,10 @@ Player:
 			zerg_greaterspire: zerg_spire
 	BotUnitLeaseRegistry:
 		EnforceAtOrderGate: true
-		# DEPLOY-ABILITY-01 (Orchestrator ruling): the Mobile Iron Curtain's timed deploy passes the gate for a squad-held unit
-		# (self-target, no Move, no lease). No other order is armed here.
+		# DEPLOY-ABILITY-01 (Orchestrator ruling): the timed deploy passes the gate for a squad-held unit (self-target,
+		# no Move, no lease). It also covers the 10 other GrantTimedConditionOnDeploy units that inherit
+		# ^BotAutoDeployTimedAbility (6, StarCraft) or ^BotAutoDeployOnLowHealth (4, RA2/Japan infantry): intended under the
+		# USER's arm-all rule; tonight's DEV playtest is the DEV game. No other order is armed here.
 		SelfAbilityOrders: GrantTimedConditionOnDeploy
 		LeaseGenerationTokens: true
 		# CONSOLIDATE-FINISH L1: the first strict lane. The order gate refuses any order HarvesterBotModuleCA issues for a unit that holds no live lease (every one of its

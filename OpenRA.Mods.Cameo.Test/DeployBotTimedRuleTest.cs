@@ -77,7 +77,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var close = text.IndexOf("\n\t\t}", start, StringComparison.Ordinal);
 			Assert.That(close, Is.GreaterThan(start));
 			var body = text.Substring(start, close - start);
-			Assert.That(body, Does.Contain("Locomotor != \"foot\""), "infantry (foot) are not counted");
+			Assert.That(body, Does.Contain("Locomotor is { } locomotor && locomotor != \"foot\""), "infantry (foot) are not counted");
 			Assert.That(body, Does.Contain("HasTraitInfo<AircraftInfo>()"), "aircraft are not counted");
 			Assert.That(body, Does.Not.Contain("IMoveInfo"), "the any-mobile count is gone");
 		}
@@ -86,9 +86,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheTimedModeIsOffInCodeAndArmedOnlyByItsGroup()
 		{
 			var text = Source("mods/Cameo/Traits/BotModules/DeployBotModule.cs");
-			Assert.That(text, Does.Contain("public readonly bool Armed = false;"), "off in code");
-			Assert.That(text, Does.Contain("if (group.Armed)"), "an unarmed timed group does nothing");
-			Assert.That(text, Does.Contain("g.Mode == DeployBotMode.TimedAbility && g.Armed"), "the timed scan runs only for an armed group");
+			Assert.That(text, Does.Contain("public readonly bool TimedAbilityArmed = false;"), "off in code");
+			Assert.That(text, Does.Contain("Info.TimedAbilityArmed && Info.Groups.Values.Any(g => g.Mode == DeployBotMode.TimedAbility)"), "the timed scan runs only when the module is armed");
+			Assert.That(text, Does.Contain("NoTimedDeployables"), "an unarmed module scans nothing (shared empty list)");
 		}
 
 		[Test]

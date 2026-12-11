@@ -197,6 +197,8 @@ effect_classes:
   team_visible_seat_armies: neutral  # BOT-WORLD-MODEL-01 step 4: the AggTeam per-seat visible armed mobile enemy value is summed over the team's one scan instead of a walk of every actor (fogged scans only); same actors, same sums, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   team_visible_desire_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad-desire enemy list comes from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   ub_visit_census: neutral  # PERF-UB-01 census (design PERF_UB_CENSUS_01_DESIGN_01): the unit builder's own-actor walks read one per-tick census over the own-asset index (Unit + Stowed + Building); same actors, per-site filters kept, no decision changes
+  DA_mic_timed: capability              # DEPLOY-ABILITY-01: DeployBotModule's timed groups (the Mobile Iron Curtain) act (TimedAbilityArmed); armed on master in ai.yaml; nothing is held back
+  DA_mic_self_ability: capability       # DEPLOY-ABILITY-01: the gate's self-ability pass also takes the timed order (GrantTimedConditionOnDeploy) for a squad-held unit, self-target, once per gap; nothing is held back
   scout_look_unit: capability  # OBSERVATION-GAP P0 D2(e) (DELTA_03 N1 option (b)): with no scout held, one cheap idle combat unit takes a single look at a published unseen interest cell under a Scout lease; the squad manager re-adopts it after the lease ends; nothing is held back
   power_target_guard: restraint  # POWER-OVERBUILD-01: withholds a power plant start once the projected supply (live plus every queued building) meets the target; an immediate shortage is still rescued. Class set at the rebase review (Fable F1, 12-10): the author commit 60b02785a registered the group with no class row.
   crawl_power_exempt: capability  # CRAWL-POWER-01: the planner's active crawl link may start above the power target, at most 5 per crawl episode and one queued at a time. Off = the power target vetoes every plant start.
@@ -267,7 +269,13 @@ groups:
       Bots: fransbot, noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   M_cn3_deploy:                      # DAWN CN3 - DeployBotModule (CN port): artillery/stat/support/ability deploy driving
     GrantConditionOnBotOwner@cn3deploy:
-      Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+  DA_mic_timed:                      # DEPLOY-ABILITY-01: DeployBotModule's timed (MIC) groups act
+    DeployBotModule:
+      TimedAbilityArmed: true
+  DA_mic_self_ability:               # DEPLOY-ABILITY-01: the gate's self-ability pass takes the timed order from DeployBotModule and the timed-ability units
+    BotUnitLeaseRegistry:
+      SelfAbilityOrders: GrantTimedConditionOnDeploy
   N_ca6_target_intel:                # DAWN CA-6 - scout<->target loop: stale intel loses score; scouts refresh the main target's footprint
     MasterAiBotModule:
       WeightIntelAge: 120
