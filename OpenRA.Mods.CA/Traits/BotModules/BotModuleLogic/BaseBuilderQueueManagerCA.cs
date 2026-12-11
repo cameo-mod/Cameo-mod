@@ -690,6 +690,25 @@ namespace OpenRA.Mods.CA.Traits
 				reason, cls, queueEpisodes.EpisodeOf(itemRef), kind == BotQueueTransitionKind.Placed ? site : null);
 		}
 
+#if CAMEO_DEV_LOGGING
+		// G-REF-0 (DEV row ref_owner_shadow), read-only. The per-item "placement order sent" marker is the pending Placed request NotePendingTerminal keeps for the item
+		// reference. It exists only while a queue-transition observer is registered (queueWatches is null otherwise) and a request older than
+		// BotQueuePendingTerminal.MaxInFlightTicks whose item is still queued is dropped (a rejected or lost order).
+		internal bool PlacementOrderMarkerLiveDev => queueWatches != null;
+
+		internal bool PlacementOrderPendingDev(ProductionQueue queue, ProductionItem item)
+		{
+			if (queueWatches == null || !queueWatches.TryGetValue(queue, out var watch))
+				return false;
+
+			foreach (var p in watch.Pending)
+				if (p.Kind == BotQueueTransitionKind.Placed && ReferenceEquals(p.Item, item))
+					return true;
+
+			return false;
+		}
+#endif
+
 		/// <summary>REPLAY-HEALTH-LOGGER (F4): a demand-path cancel issued outside the manager
 		/// (BaseBuilderBotModuleCA.CancelDemandItem) registers its intent here — the record is
 		/// a non-terminal CancelOrdered; the bound item's later removal resolves Removed with

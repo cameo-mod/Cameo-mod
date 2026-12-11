@@ -343,6 +343,12 @@ namespace OpenRA.Mods.CA.Traits
 				&& !(baseBuilder.BuildAllListedArmed && baseBuilder.RefineryCountWithQueued() <= 0))
 				return false;
 
+#if CAMEO_DEV_LOGGING
+			// G-REF-0 (row ref_owner_shadow, log data only): the BUILD-ALL-B bypass overrode a max verdict here.
+			if (baseBuilder.Info.RefineryTypes.Contains(name) && baseBuilder.BuildAllListedArmed && baseBuilder.RefineryCountWithQueued() <= 0 && baseBuilder.HasMaxRefineriesFor(info))
+				baseBuilder.RefOwnerShadowDev("build_all_b_bypass", info, -1, true, nameof(PipelineBasicFeasible));
+#endif
+
 			if (NavalNeedsWater(info) || NoSpaceBanned(name))
 				return false;
 

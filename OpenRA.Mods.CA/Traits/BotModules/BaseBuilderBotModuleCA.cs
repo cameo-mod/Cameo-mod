@@ -2582,7 +2582,7 @@ namespace OpenRA.Mods.CA.Traits
 		// considered lets us always allow a faction's first refinery through.
 		public bool HasMaxRefineries => HasMaxRefineriesFor(null);
 
-		public bool HasMaxRefineriesFor(ActorInfo candidate)
+		public bool HasMaxRefineriesFor(ActorInfo candidate, [System.Runtime.CompilerServices.CallerMemberName] string caller = null)
 		{
 			if (candidate != null)
 			{
@@ -2593,7 +2593,11 @@ namespace OpenRA.Mods.CA.Traits
 						&& GetRequiredConstructionYardType(a.Info) == conyardType);
 
 					if (!factionHasRefinery)
+					{
+						// G-REF-0 (DEV only, compiled out with its arguments): how often this bypass answers before the law.
+						RefOwnerShadowDev("faction_first_bypass", candidate, -1, false, caller);
 						return false;
+					}
 				}
 			}
 
@@ -2612,6 +2616,8 @@ namespace OpenRA.Mods.CA.Traits
 					if (BuildingsBeingProduced != null && BuildingsBeingProduced.TryGetValue(r, out var n))
 						inProduction += n;
 
+				// G-REF-0 (DEV only, compiled out with its arguments): the law's inputs next to the all / bound / unbound queue counts. Nothing is read back.
+				RefOwnerShadowDev("law", candidate, inProduction, law.UnclaimedAnchorsInReach <= inProduction, caller);
 				return law.UnclaimedAnchorsInReach <= inProduction;
 			}
 
@@ -2627,6 +2633,129 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			return currentRefineryCount >= AIUtils.CountActorByCommonName(ConstructionYardBuildings) * Info.RefineriesPerBase + Info.MaxExtraRefineries;
+		}
+
+#if CAMEO_DEV_LOGGING
+		// G-REF-0 (CONSOLIDATE_FINISH_ROW_G_DESIGN_02 section 4), DEV only: state of the row ref_owner_shadow. The last values written per (gate, candidate), and scratch for the queue walk.
+		IBotBuildingPickObserver[] refShadowObservers;
+		readonly Dictionary<(string Gate, string Candidate, string Caller), (int Unclaimed, int HeadOnlyUsed, int HeadOnly, int All, int Bound, int Unbound, int DoneItems, bool OrderMarker, bool VerdictNow, bool PlannerWants)> refShadowLast = [];
+		readonly List<List<(string Item, bool Bound)>> refShadowQueues = [];
+		readonly HashSet<ProductionQueue> refShadowSeen = [];
+		readonly HashSet<ExpansionDemand> refShadowUsed = [];
+
+		// The queue walk's result, kept for the rest of the world tick (one walk per tick per player).
+		int refShadowWalkTick = -1;
+		(int All, int Bound, int Unbound, int HeadOnly) refShadowCount;
+		int refShadowDoneItems;
+		bool refShadowOrderMarker;
+
+		// A demand binds at most ONE queued refinery: the first entry with its item name on its producer (review condition C1: bound is a property of each queued item).
+		// ReservedClaim != null is the builder's side of the binding; it does not prove the planner still holds the reservation.
+		bool RefShadowDemandBinds(Actor producer, string item)
+		{
+			foreach (var demand in ExpansionDemands.Values)
+				if (demand.ReservedClaim != null && demand.RefineryProducer == producer && demand.RefineryItem == item && refShadowUsed.Add(demand))
+					return true;
+
+			return false;
+		}
+#endif
+
+		/// <summary>
+		/// G-REF-0 (row ref_owner_shadow), DEV only: compiled out of a release build together with its arguments, and nothing is read back. One row per change of the values per
+		/// (gate, candidate): the law's unclaimed anchors and in-flight count next to RefineryInFlightCA's counts over every base-builder queue (each queue once, every position).
+		/// <paramref name="headOnlyUsed"/> below 0 = the caller is a bypass: the count the law would use is read here.
+		/// Bound per item: a demand's reserved binding (RefShadowDemandBinds), or a READY item whose placement order is pending (the queue manager's per-item marker; under the law every
+		/// placement order follows a claim or site commit). That marker exists only while a queue-transition observer is registered: order_marker = false in the row means READY items
+		/// were counted unbound, and done_items shows how many could be affected.
+		/// </summary>
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		public void RefOwnerShadowDev(string gate, ActorInfo candidate, int headOnlyUsed, bool verdictNow, string caller)
+		{
+#if CAMEO_DEV_LOGGING
+			if (candidate == null)
+				return;
+
+			refShadowObservers ??= world.WorldActor.TraitsImplementing<IBotBuildingPickObserver>().ToArray();
+			if (refShadowObservers.Length == 0)
+				return;
+
+			var law = RefineryLawProvider();
+			var unclaimed = law != null ? law.UnclaimedAnchorsInReach : -1;
+			if (headOnlyUsed < 0)
+			{
+				headOnlyUsed = 0;
+				foreach (var r in Info.RefineryTypes)
+					if (BuildingsBeingProduced != null && BuildingsBeingProduced.TryGetValue(r, out var n))
+						headOnlyUsed += n;
+			}
+
+			// PERF: this function is asked several times per bot tick and FindQueues walks the player's queues, so the queue walk runs at most once per world tick;
+			// later calls in the same tick reuse its counts (a refinery queued later in that tick shows in the next tick's row).
+			if (refShadowWalkTick != world.WorldTick)
+			{
+				refShadowWalkTick = world.WorldTick;
+				refShadowSeen.Clear();
+				refShadowUsed.Clear();
+				var used = 0;
+				refShadowDoneItems = 0;
+				refShadowOrderMarker = true;
+				foreach (var builder in builders)
+				{
+					if (builder == null)
+						continue;
+
+					foreach (var queue in AIUtils.FindQueues(player, builder.Category))
+					{
+						// Two managers can share a category (BuildingAddons): each queue is walked once.
+						if (!refShadowSeen.Add(queue))
+							continue;
+
+						if (!builder.PlacementOrderMarkerLiveDev)
+							refShadowOrderMarker = false;
+
+						if (used == refShadowQueues.Count)
+							refShadowQueues.Add([]);
+
+						var entries = refShadowQueues[used++];
+						entries.Clear();
+						foreach (var item in queue.AllQueued())
+						{
+							var isBound = false;
+							if (Info.RefineryTypes.Contains(item.Item))
+							{
+								if (item.Done)
+									refShadowDoneItems++;
+
+								isBound = RefShadowDemandBinds(queue.Actor, item.Item) || (item.Done && builder.PlacementOrderPendingDev(queue, item));
+							}
+
+							entries.Add((item.Item, isBound));
+						}
+					}
+				}
+
+				for (var i = used; i < refShadowQueues.Count; i++)
+					refShadowQueues[i].Clear();
+
+				refShadowCount = RefineryInFlightCA.Count(refShadowQueues, Info.RefineryTypes);
+			}
+
+			var count = refShadowCount;
+			var doneItems = refShadowDoneItems;
+			var orderMarker = refShadowOrderMarker;
+			// caller = the method that asked (the roll paths are ChooseBuildingToBuildCore and ChooseOpeningBuilding); plannerWants = the planner's last wantsRefinery (set at its replan).
+			var plannerWants = law != null && law.WantsRefineryAtExpansionTarget;
+			var key = (gate, candidate.Name, caller ?? "?");
+			var now = (unclaimed, headOnlyUsed, count.HeadOnly, count.All, count.Bound, count.Unbound, doneItems, orderMarker, verdictNow, plannerWants);
+			if (refShadowLast.TryGetValue(key, out var last) && last == now)
+				return;
+
+			refShadowLast[key] = now;
+			foreach (var o in refShadowObservers)
+				o.RefOwnerShadow(player, world.WorldTick, gate, candidate.Name, caller ?? "?", plannerWants, unclaimed, headOnlyUsed, count.HeadOnly, count.All, count.Bound, count.Unbound, doneItems,
+					orderMarker, verdictNow, law != null && unclaimed <= count.Unbound);
+#endif
 		}
 
 		// Require at least one refinery, unless we can't build it. REF-1 (§12.24 v2): under the refinery law the

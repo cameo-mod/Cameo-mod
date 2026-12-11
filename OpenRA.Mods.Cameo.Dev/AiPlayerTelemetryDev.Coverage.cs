@@ -199,6 +199,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				AiMatchLogWriter.AppendString(b, "actor", actor);
 				AiMatchLogWriter.AppendString(b, "stage", stage);
 				AiMatchLogWriter.AppendString(b, "candidate", candidate);
+				AiMatchLogWriter.AppendString(b, "caller", caller);
+				AiMatchLogWriter.AppendBoolean(b, "planner_wants", plannerWants);
 				AiMatchLogWriter.AppendNumber(b, "bank", bank);
 			});
 		}
@@ -483,6 +485,27 @@ namespace OpenRA.Mods.Cameo.Traits
 				AiMatchLogWriter.AppendString(b, "center", DemandCell(center));
 				AiMatchLogWriter.AppendNumber(b, "fallback_spacing", fallbackSpacing ? 1 : 0);
 				AiMatchLogWriter.AppendNumber(b, "nearest_friendly", nearestFriendly);
+			});
+		}
+
+		// G-REF-0 (row ref_owner_shadow): the caller (BaseBuilderBotModuleCA.RefOwnerShadowDev) dedupes on a change of the values, so every call is a row. The row's tick is BeginEvent's.
+		void IBotBuildingPickObserver.RefOwnerShadow(OpenRA.Player owner, int tick, string gate, string candidate, string caller, bool plannerWants, int unclaimed, int headOnlyUsed, int headOnly, int all, int bound,
+			int unbound, int doneItems, bool orderMarker, bool verdictNow, bool verdictUnbound)
+		{
+			ObserverRow(owner, "ref_owner_shadow", b =>
+			{
+				AiMatchLogWriter.AppendString(b, "gate", gate);
+				AiMatchLogWriter.AppendString(b, "candidate", candidate);
+				AiMatchLogWriter.AppendNumber(b, "unclaimed", unclaimed);
+				AiMatchLogWriter.AppendNumber(b, "head_only_used", headOnlyUsed);
+				AiMatchLogWriter.AppendNumber(b, "head_only", headOnly);
+				AiMatchLogWriter.AppendNumber(b, "all", all);
+				AiMatchLogWriter.AppendNumber(b, "bound", bound);
+				AiMatchLogWriter.AppendNumber(b, "unbound", unbound);
+				AiMatchLogWriter.AppendNumber(b, "done_items", doneItems);
+				AiMatchLogWriter.AppendBoolean(b, "order_marker", orderMarker);
+				AiMatchLogWriter.AppendBoolean(b, "verdict_now", verdictNow);
+				AiMatchLogWriter.AppendBoolean(b, "verdict_unbound", verdictUnbound);
 			});
 		}
 
