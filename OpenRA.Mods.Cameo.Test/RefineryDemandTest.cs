@@ -198,7 +198,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheSwitchGatesTheAnchorsTheReachSetTheCapAndThePlacement()
 		{
 			var p = Source(Planner);
-			Assert.That(p, Does.Contain("var inReach = inDemand != null ? inDemand[a] : reachDist[a] <= reachCells;"));
+			Assert.That(p, Does.Contain("var inReach = (inDemand != null ? inDemand[a] : reachDist[a] <= reachCells) && (noFlush == null || !noFlush[a]);"), "G-REF-2 adds the flush-owner filter (null = the old rule)");
 			Assert.That(p, Does.Contain("served[a] = RefineryDemand.Covers(verdict);"));
 			Assert.That(p, Does.Contain("zonesActive = RefDemandOn && EnsureZoneModel(spreaders);"));
 			Assert.That(p, Does.Contain("RefDemandZones ? ZoneCapAt(field) + EcoFloorLift() : Info.RefineryFieldCap"), "the REF-FIELD-02 cap per zone (ECO-TIMING-FLOOR adds its lift, 0 when off)");
@@ -206,8 +206,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(p, Does.Contain("FallbackLegal(actorInfo, bi, producer, distanceToBaseIsImportant, dockOffsets, valuable, layer, topLeft, true),"));
 			Assert.That(p, Does.Contain("FallbackLegal(actorInfo, bi, producer, distanceToBaseIsImportant, dockOffsets, valuable, layer, topLeft, false));"));
 			Assert.That(Source("mods/Cameo/Traits/BotModules/RefineryFallbackScan.cs"), Does.Contain("if (snapshot.PickLegal(pick))"), "a picked site passes the strict legality");
-			Assert.That(p.Split("RouteRank, CoverageUnknown, DemandOverride);").Length - 1, Is.EqualTo(3));
-			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.RefinerySearch.cs"), Does.Contain("RouteRank, CoverageUnknown, DemandOverride);"));
+			Assert.That(p.Split("RouteRank, CoverageUnknown, DemandOverride").Length - 1, Is.EqualTo(3));
+			Assert.That(p.Split("RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());").Length - 1, Is.EqualTo(2), "G-REF-2: every claim order but the outpost demand claim");
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.RefinerySearch.cs"), Does.Contain("RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());"));
 
 			var d = Source(PlannerDemand);
 			Assert.That(d, Does.Contain("Func<int, RefineryDemand.Verdict> DemandOverride => RefDemandArmed ? (demandVerdictFunc ??= DemandVerdict) : null;"));

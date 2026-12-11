@@ -391,6 +391,25 @@ namespace OpenRA.Mods.CA.Traits
 		string WantedLinkBuilding => null;
 
 		/// <summary>
+		/// G-REF-2 FX3 (placement only): the last admitted link while the replan admits none and the item is still in an own queue for the same, unparked, unreleased target.
+		/// Read ONLY by the placement classification (lawLink); no purchase path reads it, so a carry can never buy a link. Null = no carry (default, switch off).
+		/// </summary>
+		string CarriedLinkBuilding => null;
+
+		/// <summary>
+		/// G-REF-2: the flush owner's verdict for the claim field `claimFieldId` (the <see cref="RefineryAnchorClaim.FieldId"/> id space) and refinery `actorType`, with the
+		/// statically legal cells added to `legal`. Pending (default, switch off, other type, no finished scan) = the placer's old scan runs.
+		/// </summary>
+		RefineryFlushVerdict RefineryFlushVerdictFor(int claimFieldId, string actorType, List<RefineryFlushCell> legal, out bool capped)
+		{
+			capped = false;
+			return RefineryFlushVerdict.Pending;
+		}
+
+		/// <summary>G-REF-2: the placer's NOW test failed on this statically legal cell; the owner re-tests it statically (traffic never flips the verdict).</summary>
+		void RefineryFlushNowFailed(int claimFieldId, CPos cell) { }
+
+		/// <summary>
 		/// REF-1 B1: the crawl aim refined to the target field's resource cell nearest our frontier — every building
 		/// placed to close the gap. Null = <see cref="ExpansionTarget"/> (the field centre) remains the aim.
 		/// </summary>

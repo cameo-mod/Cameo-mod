@@ -1463,7 +1463,8 @@ namespace OpenRA.Mods.CA.Traits
 						// REF-1 B1 (§12.24 v2): the planner's crawl want is always a BaseCrawl placement — the want
 						// exists to close the gap to the target field, so the chance roll and cost threshold that
 						// gate organic crawl never apply to it (no random draw is consumed on this path).
-						var lawLink = law != null && currentBuilding.Item == law.WantedLinkBuilding;
+						// G-REF-2 FX3: the carried link (placement only) keeps the law placement while the replan admits no new one; null when off.
+						var lawLink = law != null && (currentBuilding.Item == law.WantedLinkBuilding || currentBuilding.Item == law.CarriedLinkBuilding);
 
 						// CRAWL-SAFETY (S3): the planner's front defence is a Defense placement aimed at
 						// the frontier cell — the chance roll and advisor that gate organic defences do
@@ -3740,8 +3741,16 @@ namespace OpenRA.Mods.CA.Traits
 		// cells ordered by distance to the anchor (deterministic: distance, then X, then Y), so the winning cell is
 		// the nearest one meeting the law. Anchors with no known resource cells (a lone spreader) keep the plain
 		// nearest-placeable behaviour.
+		// G-REF-2: the owner's legal cells, reused per call (no allocation on the read).
+		readonly List<RefineryFlushCell> flushScratch = new();
+
+		// G-REF-2 FX7 (DEV row): which branch placed the last claimed refinery (refinery_flush = the owner's cell, refinery_scan = the old scan).
+		string lastRefineryFlushBranch;
+
+		internal string LastRefineryFlushBranch => lastRefineryFlushBranch;
+
 		(CPos? Location, int Gap, int Variant) LawRefineryPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer,
-			CPos anchor, IReadOnlyCollection<CPos> fieldCells, int claimRadius)
+			CPos anchor, IReadOnlyCollection<CPos> fieldCells, int claimRadius, int claimFieldId = -1)
 		{
 			var actorInfo = world.Map.Rules.Actors[actorType];
 			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
@@ -3770,6 +3779,37 @@ namespace OpenRA.Mods.CA.Traits
 			var spacing = spacingLaw != null && spacingLaw.RefinerySpacingActive;
 			CPos? relaxed0 = null, relaxed1 = null;
 			var rejectedSpacing = 0;
+
+			// G-REF-2 (G_REF_2_DESIGN_02; row RefineryFlushOwner on the planner): the flush owner answers for the claim's field, so the placer, the claim filter and the
+			// in-reach park read ONE rule. A proven None (not capped) = no flush site, without a scan. Placeable = its statically legal cells in the old order, each re-tested
+			// NOW with the real producer; a cell that fails now is handed back for a static re-test (traffic never flips the verdict). Pending, a capped None, or no cell
+			// passing now = the old scan below, exactly as before (switch off = always Pending).
+			if (claimFieldId >= 0 && zone0 != null && distanceToBaseIsImportant && spacingLaw != null)
+			{
+				flushScratch.Clear();
+				var flushVerdict = spacingLaw.RefineryFlushVerdictFor(claimFieldId, actorType, flushScratch, out var flushCapped);
+				if (flushVerdict == RefineryFlushVerdict.None && !flushCapped)
+				{
+					AIUtils.BotDebug($"{player} law refinery {actorType}: no flush site at anchor {anchor} field {claimFieldId} (flush owner: None) at tick {world.WorldTick}");
+					return (null, -1, 0);
+				}
+
+				if (flushVerdict == RefineryFlushVerdict.Placeable)
+				{
+					foreach (var f in RefineryFlushSites.PickOrder(flushScratch, anchor, claimRadius))
+					{
+						if (BaseBuilderQueueEvalCA.RefinerySiteLegal(world, player, resourceLayer, actorInfo, bi, producer, true, dockOffsets, valuable, f.TopLeft)
+							&& (!spacing || spacingLaw.RefinerySiteSpacingTier(f.TopLeft) != RefineryDemand.SpacingRefused))
+						{
+							lastRefineryFlushBranch = "refinery_flush";
+							return (f.TopLeft, f.Gap, 0);
+						}
+
+						spacingLaw.RefineryFlushNowFailed(claimFieldId, f.TopLeft);
+					}
+				}
+			}
+
 
 			// FIX-RA-REFINERY diagnostics: tally the per-cell rejection reasons so a failed sweep
 			// emits one bounded line — the reason chain (buildability / too-far / dock-on-resource /
@@ -4904,8 +4944,9 @@ namespace OpenRA.Mods.CA.Traits
 								break;
 
 							claimsOffered = true;
+							lastRefineryFlushBranch = "refinery_scan";
 							var placed = LawRefineryPlacement(actorType, distanceToBaseIsImportant, producer,
-								c.Anchor, c.ResourceCells, law.ExpansionTargetClaimRadius);
+								c.Anchor, c.ResourceCells, law.ExpansionTargetClaimRadius, c.FieldId);
 
 							// REPAIR-B3: a legal selected site commits the claim AT THE SITE (the provider
 							// publishes pending coverage for the whole in-radius set); an offered claim
@@ -4917,7 +4958,7 @@ namespace OpenRA.Mods.CA.Traits
 								law.RefineryHandoffPlacementCommitted(handoffId);
 								law.RefineryHandoffOrdered(handoffId, placed.Location.Value);
 #if CAMEO_DEV_LOGGING
-								Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} at tick {world.WorldTick}");
+								Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} branch {lastRefineryFlushBranch} yard_id {handoffId} at tick {world.WorldTick}");
 #endif
 								refineryClaimed = true;
 								if (requestRef != null)

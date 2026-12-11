@@ -46,7 +46,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				i => AnchorBlockedForClaims(i, tick),
 				i => AnchorCommittedForClaims(i, tick),
 				near, out _, out _, out var tiers, out _, out _,
-				RouteRank, CoverageUnknown, DemandOverride);
+				RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());
 
 			var kept = PeekFilter(order, anchors, anchorOfferStreaks, Info.RefineryClaimFailAttempts);
 			var claims = new List<RefineryAnchorClaim>(kept.Count);

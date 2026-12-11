@@ -122,6 +122,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!CrawlLink01.EdgeInReach(frontierSq, Info.ReachCells))
 				return false;
 
+			// G-REF-2 (row RefineryFlushOwner): the flush owner decides. Placeable parks; a proven None parks only when the frontier touches the edge; a capped None,
+			// any other None and a field with no finished scan continue to the route and the link want (design 01 3.2, design 02 K2, Fable C1). Off = park as before.
+			if (RefineryFlushOn && !FlushInReachParks(target, frontierSq))
+				return false;
+
 			crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
 			crawlTargetEdge = null;
 			RecordCrawlRefusal("in_reach_no_link", target);

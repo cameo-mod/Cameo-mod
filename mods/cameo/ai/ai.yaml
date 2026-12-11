@@ -4771,6 +4771,8 @@ Player:
 		CrawlLinkInReach: true
 		# CRAWL-LINK-01 F5 ROUTE PROGRESS (ablation row crawl_link_route_progress; S21_RULING_01 ruling 6): under crawl_route a link that attaches a later cell of the same buildable path is progress even on a detour that lengthens the straight line; TF-1 and the F2 ledger settle on it. Needs CrawlRoute.
 		CrawlLinkRouteProgress: true
+		# G-REF-2 FLUSH OWNER (M1-b; G_REF_2_DESIGN_02, CRAWL_REGRESS_01_RCA_02 FX1+FX3+FX7): one owner of "can a refinery sit flush here" for the claim filter, the in-reach park and the law placer (moving actors ignored, rescan on a static change only), plus the placement-only link carry.
+		RefineryFlushOwner: true
 		# YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): an own yard that appears, is lost, is captured or transforms refreshes the planner's yard list and the ExpandContext generation at once, not at the next 250-tick replan.
 		YardRefresh: true
 		# Greedy expansion: while a far field is free, request construction-MCV production ourselves

@@ -1166,6 +1166,88 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
+		/// G-REF-2 (design 02 K1): engine <c>BuildingUtils.IsCellBuildable</c> minus the MOVING occupants, so a harvester or any unit (own, allied or enemy) on the flush ring
+		/// never flips a field's static verdict. Trees, walls, husks, buildings and deployed structures without a move trait still block
+		/// (<see cref="RefineryFlushSites.OccupantBlocksStatic"/>). A Replaceable-capable type is not mirrored: it returns false and the caller's NOW test decides.
+		/// Mirror of the engine body, kept honest by a source pin against BuildingUtils.cs; the engine overload with an ignore predicate (G-G) is the clean form.
+		/// </summary>
+		public static bool StaticCellBuildable(World world, BuildingInfluence influence, CPos cell, CPos topLeft, ActorInfo ai, BuildingInfo bi)
+		{
+			if (!world.Map.Contains(cell))
+				return false;
+
+			if (!bi.AllowInvalidPlacement)
+			{
+				if (ai != null && ai.HasTraitInfo<ReplacementInfo>())
+					return false;
+
+				foreach (var a in world.ActorMap.GetActorsAt(cell))
+					if (RefineryFlushSites.OccupantBlocksStatic(a.Info.HasTraitInfo<IMoveInfo>(), a.Info.HasTraitInfo<BuildingInfo>()))
+						return false;
+
+				if (influence.AnyBuildingAt(cell))
+					return false;
+			}
+			else if (influence.AnyBuildingAt(cell))
+				return false;
+
+			// Buildings can never be placed on ramps
+			if (world.Map.Ramp[cell] != 0)
+				return false;
+
+			if (bi.SecondaryTerrainTypes.Count == 0)
+				return bi.TerrainTypes.Contains(world.Map.GetTerrainInfo(cell).Type);
+
+			return bi.TerrainTypes.Contains(world.Map.GetTerrainInfo(cell).Type) ^ bi.SecondaryTerrainTypes.Contains(world.Map.GetTerrainInfo(topLeft).Type);
+		}
+
+		/// <summary>G-REF-2: <c>CanPlaceBuilding</c> with <see cref="StaticCellBuildable"/> per footprint tile.</summary>
+		public static bool StaticCanPlaceBuilding(World world, BuildingInfluence influence, CPos topLeft, ActorInfo ai, BuildingInfo bi)
+		{
+			if (bi.AllowInvalidPlacement)
+				return true;
+
+			foreach (var t in bi.Tiles(topLeft))
+				if (!world.Map.Contains(t) || !StaticCellBuildable(world, influence, t, topLeft, ai, bi))
+					return false;
+
+			return true;
+		}
+
+		/// <summary>
+		/// G-REF-2: the STATIC flush test of one candidate, the law placement chain of LawRefineryPlacement with moving actors ignored: static buildability, IsCloseEnoughToBase
+		/// (producer null: conservative, it can only miss a cell beside an OnlyAllowPlacementFromSelf provider; none in mods/cameo, pinned), the friendly spacing tier,
+		/// the ∃-dock rule, then the gap to the field. Returns <see cref="RefineryFlushSites.Encode"/> of the gap and the spacing tier, or Illegal.
+		/// </summary>
+		public static byte RefineryFlushStaticTest(World world, BuildingInfluence influence, Player player, IResourceLayer resourceLayer, ActorInfo actorInfo, BuildingInfo bi,
+			IReadOnlyList<WVec> dockOffsets, IReadOnlySet<string> valuable, Func<CPos, int> spacingTier,
+			IReadOnlyCollection<CPos> zone0, IReadOnlyCollection<CPos> zone1, CPos topLeft)
+		{
+			if (!StaticCanPlaceBuilding(world, influence, topLeft, actorInfo, bi))
+				return RefineryFlushSites.Illegal;
+
+			if (!bi.IsCloseEnoughToBase(world, player, actorInfo, null, topLeft))
+				return RefineryFlushSites.Illegal;
+
+			var tier = spacingTier?.Invoke(topLeft) ?? RefineryDemand.SpacingAllowed;
+			if (tier == RefineryDemand.SpacingRefused)
+				return RefineryFlushSites.Illegal;
+
+			var dockOk = false;
+			foreach (var off in dockOffsets)
+				if (CheckDockAccess(world, resourceLayer, actorInfo, bi, topLeft, off, valuable) == DockAccess.Clear)
+				{
+					dockOk = true;
+					break;
+				}
+
+			if (!dockOk)
+				return RefineryFlushSites.Illegal;
+
+			return RefineryFlushSites.Encode(FootprintGap(bi.Tiles(topLeft).ToList(), zone0, zone1), tier == RefineryDemand.SpacingFallbackOnly);
+		}
+
+		/// <summary>
 		/// REF-2 P1a: the hold reason a widened verdict maps to — Deferred stays a scanning hold,
 		/// an empty domain with no preferred claim offered is the claim absence, everything else is
 		/// the drained-scan "no site under this pass" (mixed-time evidence, never an emptiness proof).

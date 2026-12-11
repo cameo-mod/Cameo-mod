@@ -1,0 +1,364 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CAAIUtils = OpenRA.Mods.CA.AIUtils;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.Cameo.Traits.BotModules
+{
+	/// <summary>
+	/// G-REF-2 (M1-b, G_REF_2_DESIGN_02 e57af5aa; absorbs CRAWL-REGRESS-01 FX1 + FX3 + FX7): the planner holds the ONE flush owner (<see cref="RefineryFlushSites"/>) and its three
+	/// readers: the claim filter (ClaimOrder's noFlushSite), the in-reach park (CrawlLinkInReachParks) and the law placer (RefineryFlushVerdictFor). Plus the placement-only
+	/// link carry. One yaml flag, RefineryFlushOwner: off in code (the old paths exactly, no carry), armed in ai.yaml.
+	/// </summary>
+	public partial class ExpansionPlannerBotModule
+	{
+		readonly RefineryFlushSites flushSites = new();
+		readonly List<CPos> flushChangedCells = new();
+		readonly List<CPos> flushNearScratch = new();
+		readonly HashSet<long> flushStepped = new();
+		readonly HashSet<int> flushTouchingParked = new();
+		bool flushChangedAll;
+		bool flushHooked;
+		HashSet<string> flushRefineryTypes;
+		string flushRequestedType;
+		ActorInfo flushActorInfo;
+		BuildingInfo flushBi;
+		List<WVec> flushDockOffsets;
+		int flushReadRadius;
+		int flushNearMargin;
+		BuildingInfluence flushInfluence;
+
+		// FX3 carry state.
+		string lastAdmittedLink;
+		int lastAdmittedLinkTarget = -1;
+		string carriedLinkBuilding;
+
+		bool RefineryFlushOn => Info.RefineryFlushOwner && LawActive;
+
+		void HookRefineryFlush(ExpansionPlannerBotModuleInfo info)
+		{
+			if (!info.RefineryFlushOwner)
+				return;
+
+			flushHooked = true;
+			world.ActorAdded += FlushActorChanged;
+			world.ActorRemoved += FlushActorChanged;
+		}
+
+		void UnhookRefineryFlush()
+		{
+			if (flushHooked)
+			{
+				world.ActorAdded -= FlushActorChanged;
+				world.ActorRemoved -= FlushActorChanged;
+			}
+
+			flushHooked = false;
+		}
+
+		// The static key (design 02, Orchestrator condition): only a static occupant added or removed changes a verdict. A moving actor never does; a refinery anywhere moves
+		// the spacing tier and the zone cap, so every field rescans. Fog: enemy structures are seen here as CanPlaceBuilding sees them (Fable C4, class comment).
+		void FlushActorChanged(Actor a)
+		{
+			if (flushChangedAll || a.OccupiesSpace == null)
+				return;
+
+			var bi = a.Info.TraitInfoOrDefault<BuildingInfo>();
+			if (bi == null && a.Info.HasTraitInfo<IMoveInfo>())
+				return;
+
+			if (flushRefineryTypes != null && flushRefineryTypes.Contains(a.Info.Name))
+			{
+				flushChangedAll = true;
+				flushChangedCells.Clear();
+				return;
+			}
+
+			if (bi != null)
+			{
+				foreach (var t in bi.Tiles(a.Location))
+					flushChangedCells.Add(t);
+			}
+			else
+			{
+				foreach (var (cell, _) in a.OccupiesSpace.OccupiedCells())
+					flushChangedCells.Add(cell);
+			}
+
+			if (flushChangedCells.Count > RefineryFlushSites.MaxChangedCells)
+			{
+				flushChangedAll = true;
+				flushChangedCells.Clear();
+			}
+		}
+
+		long FlushFieldKey(int fieldIndex) => RefineryFlushSites.Key(0, fieldIndex);
+
+		// The claim ids are zone ids while REF-DEMAND zones are active, else the field ids themselves (one entry serves both readers then).
+		long FlushClaimKey(int claimFieldId) => RefineryFlushSites.Key(zonesActive ? 1 : 0, claimFieldId);
+
+		bool EnsureFlushType()
+		{
+			var builder = baseBuilders?.FirstOrDefault(b => b.IsTraitEnabled());
+			if (builder == null)
+				return false;
+
+			flushRefineryTypes ??= new HashSet<string>(builder.Info.RefineryTypes);
+			var type = flushRequestedType ?? flushSites.RefineryType ?? FirstQueueRefineryType();
+			if (type == null || !world.Map.Rules.Actors.TryGetValue(type, out var ai))
+				return false;
+
+			var bi = ai.TraitInfoOrDefault<BuildingInfo>();
+			if (bi == null)
+				return false;
+
+			if (flushSites.UseType(type, bi.Tiles(CPos.Zero).Select(t => new CVec(t.X, t.Y))) || flushActorInfo == null)
+			{
+				flushActorInfo = ai;
+				flushBi = bi;
+				flushDockOffsets = ai.TraitInfos<DockHostInfo>().Select(d => d.DockOffset).DefaultIfEmpty(WVec.Zero).ToList();
+				var dockReach = flushDockOffsets.Max(o => (int)(o.Length / 1024) + 1);
+				var extent = FootprintExtent(bi);
+
+				// The FallbackSnapshot read radius: footprint + max(Adjacent, dock reach) + 2.
+				flushReadRadius = extent + Math.Max(bi.Adjacent, dockReach) + 2;
+				flushNearMargin = 2 + 2 * extent + bi.Adjacent;
+			}
+
+			flushInfluence ??= world.WorldActor.Trait<BuildingInfluence>();
+			resourceLayer ??= world.WorldActor.TraitOrDefault<IResourceLayer>();
+			return true;
+		}
+
+		// Until the placer names its refinery, the first refinery type an own building queue offers (all items, prerequisites aside).
+		string FirstQueueRefineryType()
+		{
+			foreach (var queue in BuildingQueueTypes().SelectMany(t => CAAIUtils.FindQueues(player, t)))
+				foreach (var item in queue.AllItems())
+					if (flushRefineryTypes.Contains(item.Name))
+						return item.Name;
+
+			return null;
+		}
+
+		int FlushSpacingTier(CPos topLeft) =>
+			RefDemandArmed && ActiveSpacing > 0 ? SpacingTierAt(topLeft) : RefineryDemand.SpacingAllowed;
+
+		/// <summary>
+		/// The owner's pass, once per replan before the claim order is rebuilt: apply the static changes since the last pass, then step the scans under the shared budget —
+		/// the crawl target's field first, then the fields of the last claim order, then every other field near the frontier.
+		/// </summary>
+		void RefineryFlushReplan(List<CPos> buildingTiles)
+		{
+			if (!RefineryFlushOn || !EnsureFlushType())
+				return;
+
+#if CAMEO_DEV_LOGGING
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			var changed = flushChangedAll ? -1 : flushChangedCells.Count;
+#endif
+			flushSites.BeginReplan();
+			if (flushChangedAll)
+				flushSites.InvalidateAll();
+			else
+				flushSites.Invalidate(flushChangedCells, flushReadRadius);
+
+			flushChangedAll = false;
+			flushChangedCells.Clear();
+			flushStepped.Clear();
+
+			var budget = RefineryFlushSites.ChecksPerReplan;
+			if (Target is FieldScore target && target.Index >= 0 && target.Index < fields.Count)
+				budget -= FlushPrepareAndStep(FlushFieldKey(target.Index), fields[target.Index].Cells, buildingTiles, budget);
+
+			foreach (var a in keptClaimOrder)
+				if (a < anchorFieldIds.Length)
+					budget -= FlushPrepareAndStepClaim(anchorFieldIds[a], buildingTiles, budget);
+
+			for (var a = 0; a < anchorFieldIds.Length; a++)
+				budget -= FlushPrepareAndStepClaim(anchorFieldIds[a], buildingTiles, budget);
+
+			// N1: a None + touching park ends as soon as that field's verdict is Placeable (a static change), not only when its 3000 ticks run out.
+			if (flushTouchingParked.Count > 0)
+			{
+				List<int> cleared = null;
+				foreach (var f in flushTouchingParked)
+				{
+					var parked = crawlParkedUntil.TryGetValue(f, out var until) && until > world.WorldTick;
+					if (!parked || flushSites.Verdict(FlushFieldKey(f), out _) == RefineryFlushVerdict.Placeable)
+						(cleared ??= new List<int>()).Add(f);
+				}
+
+				if (cleared != null)
+					foreach (var f in cleared)
+					{
+						flushTouchingParked.Remove(f);
+						if (flushSites.Verdict(FlushFieldKey(f), out _) == RefineryFlushVerdict.Placeable)
+							crawlParkedUntil.Remove(f);
+					}
+			}
+
+#if CAMEO_DEV_LOGGING
+			// N2 + C5: the per-replan cost of the whole owner pass for this bot (static changes applied, tests run), and the target field's state.
+			var micros = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+			var used = RefineryFlushSites.ChecksPerReplan - budget;
+			if (used > 0 || changed != 0)
+			{
+				var t = Target?.Index ?? -1;
+				var tv = t >= 0 ? flushSites.Verdict(FlushFieldKey(t), out _) : RefineryFlushVerdict.Pending;
+				var ts = t >= 0 ? flushSites.Stats(FlushFieldKey(t)) : default;
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
+			}
+#endif
+		}
+
+		int FlushPrepareAndStepClaim(int claimFieldId, List<CPos> buildingTiles, int budget)
+		{
+			if (claimFieldId < 0 || claimFieldId >= fieldCellsById.Count)
+				return 0;
+
+			return FlushPrepareAndStep(FlushClaimKey(claimFieldId), fieldCellsById[claimFieldId], buildingTiles, budget);
+		}
+
+		int FlushPrepareAndStep(long key, IReadOnlyCollection<CPos> cells, List<CPos> buildingTiles, int budget)
+		{
+			if (cells == null || cells.Count == 0 || !flushStepped.Add(key))
+				return 0;
+
+			flushNearScratch.Clear();
+			RefineryFlushSites.NearTiles(cells, buildingTiles, flushNearMargin, flushNearScratch);
+
+			// A field far from every own buildable tile gets no entry: it reads Pending, today's behaviour (it is not in the claim reach either).
+			if (flushNearScratch.Count == 0 && flushSites.Verdict(key, out _) == RefineryFlushVerdict.Pending && !flushSites.NeedsTests(key))
+				return 0;
+
+			flushSites.Prepare(key, cells, RefineryFlushSites.CellsKeyOf(cells), flushNearScratch, RefineryFlushSites.CellsKeyOf(flushNearScratch), flushBi.Adjacent);
+			if (!flushSites.Zones(key, out var zone0, out var zone1))
+				return 0;
+
+			var valuable = resourceMap?.Info.ValuableResourceTypes;
+			return flushSites.Step(key, tl => BaseBuilderQueueEvalCA.RefineryFlushStaticTest(world, flushInfluence, player, resourceLayer, flushActorInfo, flushBi,
+				flushDockOffsets, valuable, FlushSpacingTier, zone0, zone1, tl), Math.Max(0, budget));
+		}
+
+		// Reader 3, the claim filter: a field whose finished verdict is None is not in reach (ClaimOrder noFlushSite), except a yard handoff field (EXP-REF-TXN farther tier).
+		Func<int, bool> FlushNoSite() => RefineryFlushOn ? new Func<int, bool>(FlushClaimExcluded) : null;
+
+		bool FlushClaimExcluded(int anchorIndex)
+		{
+			if (anchorIndex < 0 || anchorIndex >= anchorFieldIds.Length)
+				return false;
+
+			var verdict = flushSites.Verdict(FlushClaimKey(anchorFieldIds[anchorIndex]), out _);
+			var handoff = verdict == RefineryFlushVerdict.None && ExpRefTxnOn
+				&& yardRefineryHandoff.ReservedForOtherYard(ResourceFieldIdForAnchor(anchorIndex), uint.MaxValue);
+			return RefineryFlushSites.ClaimExcluded(verdict, handoff);
+		}
+
+		// Reader 2, the in-reach park (called only when the target's edge is already in the claim reach): true = park as before, false = continue to the route and the link.
+		bool FlushInReachParks(FieldScore target, int frontierSq)
+		{
+			var verdict = flushSites.Verdict(FlushFieldKey(target.Index), out var capped);
+			var decision = RefineryFlushSites.ParkDecision(verdict, capped, frontierSq);
+			if (decision == RefineryFlushPark.ParkTouching)
+				flushTouchingParked.Add(target.Index);
+
+#if CAMEO_DEV_LOGGING
+			var stats = flushSites.Stats(FlushFieldKey(target.Index));
+			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 in_reach field {target.Index} flush_verdict {verdict}{(capped ? " capped" : "")} candidates {stats.Candidates} tested {stats.Tested} frontier distSq {frontierSq} -> {decision} at tick {world.WorldTick}");
+#endif
+			return decision != RefineryFlushPark.Continue;
+		}
+
+		// Reader 1, the law placer (BaseBuilderQueueManagerCA.LawRefineryPlacement).
+		RefineryFlushVerdict IBotExpansionTargetProvider.RefineryFlushVerdictFor(int claimFieldId, string actorType, List<RefineryFlushCell> legal, out bool capped)
+		{
+			capped = false;
+			if (!RefineryFlushOn)
+				return RefineryFlushVerdict.Pending;
+
+			if (actorType != flushSites.RefineryType)
+			{
+				flushRequestedType = actorType;
+				return RefineryFlushVerdict.Pending;
+			}
+
+			var key = FlushClaimKey(claimFieldId);
+			var verdict = flushSites.Verdict(key, out capped);
+			if (verdict == RefineryFlushVerdict.Placeable)
+				flushSites.LegalCells(key, legal);
+
+			return verdict;
+		}
+
+		void IBotExpansionTargetProvider.RefineryFlushNowFailed(int claimFieldId, CPos cell)
+		{
+			if (RefineryFlushOn)
+				flushSites.InvalidateCell(FlushClaimKey(claimFieldId), cell);
+		}
+
+		// FX3: the placement-only carry, after the crawl want is decided. The want wins; the carry holds only for the target the link was admitted for, not parked, the goal
+		// not released, and only while the item is still in an own queue (N3: the queue read happens only while a carry can hold).
+		void UpdateLinkCarry()
+		{
+			carriedLinkBuilding = null;
+			if (!RefineryFlushOn || !Info.DriveBaseCrawl)
+			{
+				lastAdmittedLink = null;
+				lastAdmittedLinkTarget = -1;
+				return;
+			}
+
+			var target = Target?.Index ?? -1;
+			if (wantedLinkBuilding != null)
+			{
+				lastAdmittedLink = wantedLinkBuilding;
+				lastAdmittedLinkTarget = target;
+				return;
+			}
+
+			if (lastAdmittedLink == null)
+				return;
+
+			var parked = target >= 0 && crawlParkedUntil.TryGetValue(target, out var until) && until > world.WorldTick;
+			var released = CrawlGoalCommitOn && crawlCommitIndex != target;
+			var inFlight = false;
+			if (lastAdmittedLinkTarget == target && !parked && !released)
+			{
+				foreach (var items in QueuedItemNamesByProducer().Values)
+				{
+					if (items.Contains(lastAdmittedLink))
+					{
+						inFlight = true;
+						break;
+					}
+				}
+			}
+
+			if (RefineryFlushSites.CarryHolds(lastAdmittedLink, lastAdmittedLinkTarget, target, parked, released, inFlight))
+				carriedLinkBuilding = lastAdmittedLink;
+			else
+			{
+				lastAdmittedLink = null;
+				lastAdmittedLinkTarget = -1;
+			}
+		}
+
+		string IBotExpansionTargetProvider.CarriedLinkBuilding =>
+			LawActive && Info.DriveBaseCrawl && RefineryFlushOn ? carriedLinkBuilding : null;
+	}
+}

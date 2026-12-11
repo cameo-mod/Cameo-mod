@@ -375,6 +375,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"CrawlNoAdvanceParkTicks with the reason in_reach_no_link. Needs CrawlAdvanceOnly. Off = the link is wanted while the field's hops (measured to its centre) stay above 0.")]
 		public readonly bool CrawlLinkInReach = false;
 
+		[Desc("G-REF-2 (M1-b of CONSOLIDATION_MASTER_PLAN_01; G_REF_2_DESIGN_02): ONE owner of \"can a refinery sit flush to this field\" (RefineryFlushSites), read by the claim filter, the in-reach park",
+			"and the law placer, with moving actors ignored and a rescan only on a static change. Also the placement-only link carry (FX3). Off = the three old paths exactly, no carry.")]
+		public readonly bool RefineryFlushOwner = false;
+
 		[Desc("YARD-REFRESH-01 (ablation row yard_refresh; CRASH_ROOT_01 G1-G3): the own-yard list and the ExpandContext cache follow the yards at once. A yard that appears, is lost, is captured or transforms (the add and remove events of the asset index) rebuilds the list and bumps the context generation, instead of waiting for the next 250-tick replan walk.",
 			"Off = the list changes only at the replan walk (the pre-fix behaviour). Needs the asset index, which this switch hooks.")]
 		public readonly bool YardRefresh = false;
@@ -1816,6 +1820,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			ResolveLoadTimeAblations();
 			HookAssetIndex(info);
 			HookRefineryTxn(info);
+			HookRefineryFlush(info);
 
 			// BOT-DECISION-LOG-01 WP3: queued until the host installs the decision sink (a no-op in release).
 			decisionHub = world.WorldActor.TraitOrDefault<OpenRA.Mods.CA.Traits.CameoLogHub>();
@@ -2670,7 +2675,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				i => AnchorBlockedForClaims(i, tick),
 				i => AnchorCommittedForClaims(i, tick),
 				near, out _, out _, out var tiers, out _, out _,
-				RouteRank, CoverageUnknown, DemandOverride);
+				RouteRank, CoverageUnknown, DemandOverride); // G-REF-2: no flush filter here, the outpost's future yard opens the field
 			if (order.Count == 0)
 				return null;
 
@@ -3456,7 +3461,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			out int unservedAnchorsInReach, out int unservedFieldsInReach, out int[] anchorTier,
 			out int claimableAnchorsInReach, out int unservedAnchorsBeyondReach,
 			Func<int, int, long?> routeRank = null, Func<int, bool> coverageUnknown = null,
-			Func<int, RefineryDemand.Verdict> demand = null)
+			Func<int, RefineryDemand.Verdict> demand = null, Func<int, bool> noFlushSite = null)
 		{
 			unservedAnchorsInReach = 0;
 			unservedFieldsInReach = 0;
@@ -3525,8 +3530,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var unknown = new bool[n];
 			var fieldCovered = new bool[fieldCount];
 			var inDemand = demand == null ? null : new bool[n];
+
+			// G-REF-2 (claim filter): an anchor whose field the flush owner proved has no flush site is not in reach (null = the old rule).
+			var noFlush = noFlushSite == null ? null : new bool[n];
 			for (var a = 0; a < n; a++)
 			{
+				if (noFlush != null)
+					noFlush[a] = noFlushSite(a);
+
 				if (inDemand != null)
 				{
 					var verdict = demand(a);
@@ -3543,7 +3554,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				// REPAIR-B3: an UNKNOWN anchor defers — it is neither served nor claimable nor
 				// backlog until the route oracle resolves it within budget.
-				var inReach = inDemand != null ? inDemand[a] : reachDist[a] <= reachCells;
+				var inReach = (inDemand != null ? inDemand[a] : reachDist[a] <= reachCells) && (noFlush == null || !noFlush[a]);
 				if (!served[a] && !unknown[a] && inReach)
 					unservedAnchorsInReach++;
 				if (!served[a] && !unknown[a] && !inReach)
@@ -3555,6 +3566,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Tier-1 backlog metric: a field in reach with no serving and no pending refinery still waits for its first
 			// one — parked anchors count too (the backlog is honest even while it cannot be claimed right now).
 			Func<int, bool> reachable = inDemand != null ? a => inDemand[a] : a => reachDist[a] <= reachCells;
+			if (noFlush != null)
+			{
+				var baseReachable = reachable;
+				reachable = a => baseReachable(a) && !noFlush[a];
+			}
 			foreach (var kv in anchorsByField)
 				if (!fieldCovered[kv.Key] && kv.Value.Any(a => !served[a] && !unknown[a] && reachable(a)))
 					unservedFieldsInReach++;
@@ -4871,6 +4887,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				UpdateAnchorClaim(refineryCells, refineryTiles, buildingTiles, refineryDocks);
 				UpdateCrawlWant(crawlLink, defence, buildingTiles, buildingCells, guards, defences);
+				UpdateLinkCarry();
 				txnDefenceYardCells = RefineryTxnDefenceObjectives(expansionRefineries);
 				UpdateExpansionRefineryDefence(expansionRefineries, defence, objectiveDefences);
 				if (CrawlTargetStickyOn && wantedLinkBuilding != null && Target != null)
@@ -6250,7 +6267,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					|| HandoffReservedAgainst(ResourceFieldIdForAnchor(i), producerId),
 				i => AnchorCommittedForClaims(i, tick),
 				near, out _, out _, out var tiers, out _, out _,
-				RouteRank, CoverageUnknown, DemandOverride);
+				RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());
 			var oi = 0;
 			while (oi < order.Count)
 			{
@@ -6855,6 +6872,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			yardRefineryHandoff.RemoveServedFields(ResourceFieldServed);
 			FieldGateTrackLosses(refineryCells, world.WorldTick);
 
+			// G-REF-2: the flush owner steps its scans before the claim order is rebuilt (it reads the last kept order for its scan order).
+			RefineryFlushReplan(buildingTiles);
+
 			anchorClaim = null;
 			anchorClaimFieldCenter = null;
 			wantsRefinery = false;
@@ -6902,7 +6922,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				i => AnchorCommittedForClaims(i, tick),
 				null, out unservedInReach, out unservedFieldsInReach, out _,
 				out claimableAnchorsInReach, out unservedBeyondReach,
-				RouteRank, CoverageUnknown, DemandOverride);
+				RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());
 			unclaimedAnchorsInReach = order.Count;
 			keptClaimOrder.AddRange(order);
 			RefDemandObserved(tick);
