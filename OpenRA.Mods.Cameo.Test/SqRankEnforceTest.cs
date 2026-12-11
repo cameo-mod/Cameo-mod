@@ -260,6 +260,26 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheAttackWaveJudgesItsPoolTakeAndPutsTheRefusedLendsBack()
+		{
+			// Fable F1: an order can close in TeamLeadTick and AggTeamTick launch the same tick; the wave must not relabel a lend it may not take.
+			var main = Source(Bots + "SquadManagerBotModuleCA.cs");
+			var keep = main.IndexOf("var dutyKeep = DutyWaveKeep(TeamLeadOpenOrder());", StringComparison.Ordinal);
+			var lists = main.IndexOf("var artilleryUnits = unitsHangingAroundTheBase.Where(u => IsArtilleryUnit(u.Actor)).ToList();", StringComparison.Ordinal);
+			var back = main.IndexOf("if (dutyKeep != null)\n\t\t\t\t\tunitsHangingAroundTheBase.AddRange(dutyKeep);", StringComparison.Ordinal);
+			Assert.That(keep, Is.GreaterThan(0));
+			Assert.That(lists, Is.GreaterThan(keep), "set aside before the wave's lists are built");
+			Assert.That(back, Is.GreaterThan(lists), "put back after the pool is cleared");
+
+			var map = Source(Bots + "SquadManagerBotModuleCA.RankEnforce.cs");
+			Assert.That(map, Does.Contain("if (!SqRankEnforceOn || dutyLent.Count == 0)\n\t\t\t\treturn null;"), "off or no lend: no walk");
+			Assert.That(map, Does.Contain("DutyMayTake(DutyTakeSite.Pool, duty, false, seq, u.Actor, nameof(CreateAttackForce))"));
+
+			// Fable S1: a closed lend never goes into the M13 response or intent squad.
+			Assert.That(map, Does.Contain("if (guard == null || !guard.IsValid || ReferenceEquals(guard, m13ResponseSquad) || ReferenceEquals(guard, m13IntentSquad))"));
+		}
+
+		[Test]
 		public void ARefusalIsARateLimitedDecisionRow()
 		{
 			var map = Source(Bots + "SquadManagerBotModuleCA.RankEnforce.cs");

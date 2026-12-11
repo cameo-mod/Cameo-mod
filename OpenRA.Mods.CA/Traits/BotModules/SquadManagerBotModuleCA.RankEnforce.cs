@@ -160,6 +160,33 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("refusals", DutyRefusals));
 		}
 
+		/// <summary>
+		/// B1 (Fable F1): the pool units an attack wave for <paramref name="waveOrder"/> may not take (only a guard lend can be refused at a pool site), taken out of the pool
+		/// so the wave never sees them; the caller puts them back after the wave is formed. Null when there is nothing to keep (row off or no lend: no walk, no allocation).
+		/// </summary>
+		List<UnitWposWrapper> DutyWaveKeep(TeamLeadOrder waveOrder)
+		{
+			// Every GuardLend entry is in dutyLent (written together, dropped together), so no lend = nothing a pool site can refuse.
+			if (!SqRankEnforceOn || dutyLent.Count == 0)
+				return null;
+
+			var duty = WaveDuty(waveOrder);
+			var seq = waveOrder?.Seq ?? DutyHold.NoSeq;
+			List<UnitWposWrapper> keep = null;
+			for (var i = unitsHangingAroundTheBase.Count - 1; i >= 0; i--)
+			{
+				var u = unitsHangingAroundTheBase[i];
+				if (DutyMayTake(DutyTakeSite.Pool, duty, false, seq, u.Actor, nameof(CreateAttackForce)))
+					continue;
+
+				(keep ??= new List<UnitWposWrapper>()).Add(u);
+				unitsHangingAroundTheBase.RemoveAt(i);
+			}
+
+			keep?.Reverse();
+			return keep;
+		}
+
 		// ---- N1: a lend whose order closed goes back to the guard; dead units leave the map ----
 
 		/// <summary>
@@ -206,6 +233,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				dutyLent.RemoveAt(i);
+				// One pool search per closed lend; a guard lends once per order, so the list is a handful of units (Fable S2).
 				var at = unitsHangingAroundTheBase.FindIndex(u => u.Actor != null && u.Actor.ActorID == id);
 				if (at < 0 || unitsHangingAroundTheBase[at].Actor.IsDead || !unitsHangingAroundTheBase[at].Actor.IsInWorld)
 				{
@@ -215,8 +243,9 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				var u = unitsHangingAroundTheBase[at];
+				// Fable S1: the same guard ArmyGuardPick lends from, never the M13 response or intent squad.
 				guard ??= GetSquadOfType(SquadCAType.Protection);
-				if (guard == null || !guard.IsValid)
+				if (guard == null || !guard.IsValid || ReferenceEquals(guard, m13ResponseSquad) || ReferenceEquals(guard, m13IntentSquad))
 				{
 					DutyMapToPool(u.Actor);
 					continue;

@@ -4415,6 +4415,10 @@ namespace OpenRA.Mods.CA.Traits
 
 				// IMPL02-AGG-TEAM (A5): the reserve stays home; put back after the wave is formed.
 				var aggKeep = aggForce ? AggTeamTakeReserve() : Info.AggTeamEnabled ? AggTeamTakeDetached() : null;
+
+				// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce, Fable F1): the wave's pool take is judged like every other pool site. A guard-lent unit joins only the wave of its own
+				// live order; a lend of an order that closed earlier in this tick (AggTeamTick runs after TeamLeadTick) stays in the pool for the next sweep. Put back below.
+				var dutyKeep = DutyWaveKeep(TeamLeadOpenOrder());
 				var attackForce = RegisterNewSquad(bot, SquadCAType.Rush);
 				WaveMixLaunched();
 				LaunchSourceRecord(attackForce, aggForce ? "L06" : teamFollowerLaunch ? "L07" : "L01", "Rush", unitsHangingAroundTheBase.Count);
@@ -4518,7 +4522,7 @@ namespace OpenRA.Mods.CA.Traits
 				LedgerClaim(WaveDuty(TeamLeadOpenOrder()), nameof(CreateAttackForce),
 					aggForce ? "agg_launch" : teamFollowerLaunch ? "team_follower_wave" : "wave_launch", artilleryUnits.Concat(fireSupportUnits).Concat(assaultUnits));
 
-				// B1 (sq_rank_enforce): a pool take, never judged (a lend of a closed order is back in the guard before this pass; with the order live the wave is its own).
+				// B1 (sq_rank_enforce): the wave holds what it took (the refused lends were set aside above by DutyWaveKeep).
 				if (SqRankEnforceOn)
 				{
 					var waveOrder = TeamLeadOpenOrder();
@@ -4530,6 +4534,8 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				if (aggKeep != null)
 					unitsHangingAroundTheBase.AddRange(aggKeep);
+				if (dutyKeep != null)
+					unitsHangingAroundTheBase.AddRange(dutyKeep);
 				if (aggForce)
 				{
 					AggLaunches++;
