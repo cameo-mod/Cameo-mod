@@ -92,9 +92,12 @@ namespace OpenRA.Mods.Cameo.Test
 			var load = BotCensusFile.Load(_ => false, _ => throw new InvalidOperationException("must not open"));
 			var census = BotCensusFile.Require(load, strict: false);
 
-			Assert.That(census.ArmorWeights.Keys.Count, Is.EqualTo(BotTargetModel.Armors.Length));
+			// The file's shape: the armors plus Shield (weight 0); the armor weights sum to 1.
+			Assert.That(census.ArmorWeights.Keys.Count, Is.EqualTo(BotTargetModel.Armors.Length + 1));
+			Assert.That(census.ArmorWeights["Shield"], Is.EqualTo(0.0));
 			Assert.That(census.ArmorWeights.Values.Sum(), Is.EqualTo(1.0).Within(1e-9));
-			Assert.That(census.ShieldVersusMean, Is.EqualTo(1.0));
+			// Mean Versus 100 means one shield point is one HP (ShieldHpFactor = 100 / mean = 1).
+			Assert.That(census.ShieldVersusMean, Is.EqualTo(100.0));
 			Assert.That(census.ShieldDamageShare, Is.EqualTo(0.0));
 			Assert.That(census.MedianWeaponRange, Is.EqualTo(6000.0));
 		}
@@ -175,6 +178,15 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		// A valid file for any body: the GeneratedFrom line is the SHA-256 of the body, as the generator writes it.
+		/// <summary>The committed census, loaded and checked from the repository. The table tests use it
+		/// as their census, since the file is the only source of census values (S3).</summary>
+		internal static BotCensus LoadCommitted()
+		{
+			var load = LoadFile(FindCommitted());
+			Assert.That(load.Status, Is.EqualTo(BotCensusStatus.Loaded), load.Error);
+			return load.Census;
+		}
+
 		static byte[] Build(string body)
 		{
 			var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(body))).ToLowerInvariant();

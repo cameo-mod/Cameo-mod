@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		// Fixture seam (docs/design/PREDICTOR_EFFECTIVE_DAMAGE_MODEL.md §4):
 		//   MiniYamlMirror.LoadManifest(repoRoot) -> .Rules / .Weapons file lists
-		//   BotWeaponModelTable.FromFiles(weaponsYamlPaths, rulesYamlPaths) -> table
+		//   BotWeaponModelTable.FromFiles(weaponsYamlPaths, rulesYamlPaths, census) -> table (census = BotCensusFileTest.LoadCommitted())
 		//   table.Compute(weaponName) -> BotWeaponModel record; table.ChargeUpFor(actorName)
 		//   table.Target -> BotTargetModel census/invariants;
 		//   BotEffectiveDamage.ScatterPdf/ScatterBinWidth -> the 256-bin pdf.
@@ -46,7 +46,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(manifest.Rules, Is.Not.Null, "manifest.Rules is null");
 			Assert.That(manifest.Rules, Is.Not.Empty, "manifest.Rules is empty");
 
-			table = BotWeaponModelTable.FromFiles(manifest.Weapons, manifest.Rules);
+			table = BotWeaponModelTable.FromFiles(manifest.Weapons, manifest.Rules, BotCensusFileTest.LoadCommitted());
 			Assert.That(table, Is.Not.Null, "BotWeaponModelTable.FromFiles returned null");
 			Assert.That(table.Target, Is.Not.Null, "BotWeaponModelTable.Target is null");
 		}
@@ -129,6 +129,16 @@ namespace OpenRA.Mods.Cameo.Test
 
 			using var doc = JsonDocument.Parse(File.ReadAllText(modelPath));
 			var targetModel = doc.RootElement.GetProperty("target_model");
+
+			// S3: the table returns the committed census file exactly (the file is the only source of census values).
+			var committed = BotCensusFileTest.LoadCommitted();
+			Assert.That(table.Target.ArmorCensus.Count, Is.EqualTo(committed.ArmorCensus.Count), "ArmorCensus size is not the file's");
+			foreach (var kv in committed.ArmorCensus)
+				Assert.That(table.Target.ArmorCensus[kv.Key], Is.EqualTo(kv.Value), $"ArmorCensus[{kv.Key}] is not the file's value");
+			Assert.That(table.Target.ArmorWeights.Count, Is.EqualTo(committed.ArmorWeights.Count), "ArmorWeights size is not the file's");
+			Assert.That(table.Target.ShieldDamageShare, Is.EqualTo(committed.ShieldDamageShare), "ShieldDamageShare is not the file's");
+			Assert.That(table.Target.ShieldVersusMean, Is.EqualTo(committed.ShieldVersusMean), "ShieldVersusMean is not the file's");
+			Assert.That(table.Target.MedianWeaponRange, Is.EqualTo(committed.MedianWeaponRange), "MedianWeaponRange is not the file's");
 
 			// armor_census: exact per-armor integer match, no missing/extra rows.
 			var census = targetModel.GetProperty("armor_census");

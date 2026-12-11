@@ -79,6 +79,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		static readonly Regex GateToken = new("^[A-Za-z_][A-Za-z0-9_.]*", RegexOptions.Compiled);
 
+		// CENSUS-ONE-SOURCE-01 S3: the generated census file is the only source of every census value.
+		// The ruleset scan below exists only as the DEV drift check (ScanCensus), so it is compiled into DEV only.
+		readonly BotCensus census;
+#if CAMEO_DEV_LOGGING
 		readonly MiniYamlMirrorRuleset rules;
 		readonly Lazy<(Dictionary<string, int> Counts, Dictionary<string, List<long>> HpByMacro)> scanLazy;
 		readonly Lazy<Dictionary<string, double>> armorWeightsLazy;
@@ -86,9 +90,12 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Lazy<Dictionary<string, long>> hpByMacroLazy;
 		readonly Lazy<double> medianWeaponRangeLazy;
 		readonly Dictionary<string, double> pseudoArmorMeans = new(StringComparer.Ordinal);
+#endif
 
-		public BotTargetModel(MiniYamlMirrorRuleset rules)
+		public BotTargetModel(MiniYamlMirrorRuleset rules, BotCensus census)
 		{
+			this.census = census ?? throw new ArgumentNullException(nameof(census));
+#if CAMEO_DEV_LOGGING
 			this.rules = rules;
 			scanLazy = new Lazy<(Dictionary<string, int>, Dictionary<string, List<long>>)>(Scan);
 			armorWeightsLazy = new Lazy<Dictionary<string, double>>(ComputeArmorWeights);
@@ -96,6 +103,7 @@ namespace OpenRA.Mods.CA.Traits
 			hpByMacroLazy = new Lazy<Dictionary<string, long>>(() => scanLazy.Value.HpByMacro
 				.ToDictionary(kv => kv.Key, kv => (long)Median(kv.Value), StringComparer.Ordinal));
 			medianWeaponRangeLazy = new Lazy<double>(ComputeMedianWeaponRange);
+#endif
 		}
 
 		static long? HpValue(string raw)
@@ -106,6 +114,7 @@ namespace OpenRA.Mods.CA.Traits
 			return (long)f.Value;
 		}
 
+#if CAMEO_DEV_LOGGING
 		(Dictionary<string, int> Counts, Dictionary<string, List<long>> HpByMacro) Scan()
 		{
 			var counts = Armors.ToDictionary(a => a, _ => 0, StringComparer.Ordinal);
@@ -143,35 +152,37 @@ namespace OpenRA.Mods.CA.Traits
 
 			return (counts, buckets);
 		}
+#endif
 
-		/// <summary>Actor counts per armor row (non-template units only).</summary>
-		public IReadOnlyDictionary<string, int> ArmorCensus => scanLazy.Value.Counts;
+		/// <summary>Actor counts per armor row (non-template units only), from the census file.</summary>
+		public IReadOnlyDictionary<string, int> ArmorCensus => census.ArmorCensus;
 
 		/// <summary>
-		/// Armor weights: unit census weighted by engagement mix, one tick per armor
-		/// (a one-unit armor is still a build target), Shield folded in by share of damage.
+		/// Armor weights from the census file: unit census weighted by engagement mix, one tick
+		/// per armor (a one-unit armor is still a build target), Shield folded in by share of damage.
 		/// </summary>
-		public IReadOnlyDictionary<string, double> ArmorWeights => armorWeightsLazy.Value;
+		public IReadOnlyDictionary<string, double> ArmorWeights => census.ArmorWeights;
 
+#if CAMEO_DEV_LOGGING
 		Dictionary<string, double> ComputeArmorWeights()
 		{
 			// target_model.armor_weights: class totals are the ENGAGEMENT priors
 			// themselves; the census only splits WITHIN each macro (with a +1
 			// floor per canonical armor). Shield takes its measured share out of
 			// the class rows so the total stays 1.0.
-			var census = scanLazy.Value.Counts;
+			var counts = scanLazy.Value.Counts;
 			var weightsByArmor = new Dictionary<string, double>(StringComparer.Ordinal);
 			foreach (var kv in Engagement)
 			{
 				var members = Armors.Where(a => ArmorMacro[a] == kv.Key).ToList();
-				var flooredTotal = members.Sum(a => census.TryGetValue(a, out var c) ? c + 1.0 : 1.0);
+				var flooredTotal = members.Sum(a => counts.TryGetValue(a, out var c) ? c + 1.0 : 1.0);
 				foreach (var a in members)
 					weightsByArmor[a] = flooredTotal > 0
-						? kv.Value * ((census.TryGetValue(a, out var c) ? c : 0) + 1.0) / flooredTotal
+						? kv.Value * ((counts.TryGetValue(a, out var c) ? c : 0) + 1.0) / flooredTotal
 						: 0.0;
 			}
 
-			var shieldShare = ShieldDamageShare;
+			var shieldShare = shieldDamageShareLazy.Value;
 			if (shieldShare > 0)
 			{
 				foreach (var armor in Armors)
@@ -181,6 +192,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			return weightsByArmor;
 		}
+#endif
 
 		static bool ConditionIsGate(string cond)
 		{
@@ -200,8 +212,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// Share of all raw damage points absorbed by shields, after de-rating by each
 		/// armor's own census (shield points x an armor weight are thicker than HP).
 		/// </summary>
-		public double ShieldDamageShare => shieldDamageShareLazy.Value;
+		public double ShieldDamageShare => census.ShieldDamageShare;
 
+#if CAMEO_DEV_LOGGING
 		double ComputeShieldDamageShare()
 		{
 			double rawHealth = 0;
@@ -252,9 +265,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			return rawShield + rawHealth > 0 ? rawShield / (rawShield + rawHealth) : 0.0;
 		}
+#endif
 
-		/// <summary>Median live HP per macro class — the "typical target size" anchor.</summary>
-		public IReadOnlyDictionary<string, long> HpByMacro => hpByMacroLazy.Value;
+		/// <summary>Median live HP per macro class — the "typical target size" anchor (from the census file).</summary>
+		public IReadOnlyDictionary<string, long> HpByMacro => census.HpByMacro;
 
 		static double Median(IReadOnlyList<long> values)
 		{
@@ -328,6 +342,7 @@ namespace OpenRA.Mods.CA.Traits
 			return !(IsDamageInert(node) || IsSupplementaryTemplate(node));
 		}
 
+#if CAMEO_DEV_LOGGING
 		/// <summary>
 		/// Mean Versus[row] across every MAIN damage warhead in the ruleset (flat
 		/// damage only — a %-twin's Versus is a magnitude, not an armor multiplier).
@@ -384,15 +399,17 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
-		/// <summary>Mean Versus["Shield"] across every main flat warhead — the pseudo armor anchor.</summary>
-		public double ShieldVersusMean => PseudoArmorMean("Shield");
+#endif
+
+		/// <summary>Mean Versus["Shield"] across every main flat warhead (the pseudo armor anchor), from the census file.</summary>
+		public double ShieldVersusMean => census.ShieldVersusMean;
 
 		/// <summary>What ONE point of shield strength is worth as HP.</summary>
 		public double ShieldHpFactor
 		{
 			get
 			{
-				var mean = PseudoArmorMean("Shield");
+				var mean = census.ShieldVersusMean;
 				return mean > 0 ? 100.0 / mean : 1.0;
 			}
 		}
@@ -445,20 +462,37 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>Median authored weapon Range across the ruleset — the "typical range" anchor.</summary>
-		public double MedianWeaponRange => medianWeaponRangeLazy.Value;
+		public double MedianWeaponRange => census.MedianWeaponRange;
 
 		/// <summary>
-		/// LAG-RCA-02: forces every corpus scan now (all actors resolved for the armor census and HP buckets, all weapons for the
-		/// median range, the armor weights, the shield share). Lazily they ran inside the first effective-model call of a game, which
-		/// is a bot tick (the first TARGET-PRIO plan: 2,194 ms and 1,824 ms in the 12-09 playtests). Call it at load. Idempotent.
+		/// LAG-RCA-02: in DEV, forces the drift-check scans now (all actors resolved, all weapons for the
+		/// median range, the armor weights, the shield share, the HP buckets) so none of them runs inside a bot tick.
+		/// Release reads only the census file, which is loaded when the table is built, so there is nothing lazy to warm.
+		/// Idempotent.
 		/// </summary>
 		public void WarmUp()
 		{
+#if CAMEO_DEV_LOGGING
 			_ = scanLazy.Value;
 			_ = armorWeightsLazy.Value;
 			_ = shieldDamageShareLazy.Value;
 			_ = hpByMacroLazy.Value;
 			_ = medianWeaponRangeLazy.Value;
+#endif
+		}
+
+#if CAMEO_DEV_LOGGING
+		/// <summary>DEV drift check only: the census this model computes by scanning the ruleset, in the
+		/// same shape as the generated file. Release never calls it.</summary>
+		public BotCensus ScanCensus()
+		{
+			return new BotCensus(
+				scanLazy.Value.Counts,
+				armorWeightsLazy.Value,
+				shieldDamageShareLazy.Value,
+				PseudoArmorMean("Shield"),
+				hpByMacroLazy.Value,
+				medianWeaponRangeLazy.Value);
 		}
 
 		double ComputeMedianWeaponRange()
@@ -483,5 +517,6 @@ namespace OpenRA.Mods.CA.Traits
 			var n = sorted.Length;
 			return n % 2 != 0 ? sorted[n / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0;
 		}
+#endif
 	}
 }

@@ -48,7 +48,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var manifest = MiniYamlMirror.LoadManifest(RepoRoot());
 			var rs = MiniYamlMirrorRuleset.FromManifest(manifest);
 			var weapons = rs.Weapons.Keys.Where(k => !k.StartsWith('^')).Take(40).ToArray();
-			return (BotWeaponModelTable.FromFiles(manifest.Weapons, manifest.Rules), weapons);
+			return (BotWeaponModelTable.FromFiles(manifest.Weapons, manifest.Rules, BotCensusFileTest.LoadCommitted()), weapons);
 		}
 
 		[Test]
@@ -110,8 +110,11 @@ namespace OpenRA.Mods.Cameo.Test
 			StringAssert.Contains("try\n\t\t\t{\n\t\t\t\tTarget.WarmUp();\n\t\t\t}\n\t\t\tcatch (Exception e)", table, "Fable N1: a throwing corpus scan never stops the load");
 
 			var target = Source("mods/CA/Traits/BotModules/BotModuleLogic/BotTargetModel.cs");
-			StringAssert.Contains("_ = scanLazy.Value;", target);
-			StringAssert.Contains("_ = medianWeaponRangeLazy.Value;", target);
+			// S3: the census members read the file; the ruleset scan is compiled and forced in DEV only.
+			StringAssert.Contains("public IReadOnlyDictionary<string, int> ArmorCensus => census.ArmorCensus;", target);
+			StringAssert.Contains("public double MedianWeaponRange => census.MedianWeaponRange;", target);
+			StringAssert.Contains("#if CAMEO_DEV_LOGGING\n\t\t\t_ = scanLazy.Value;", target, "the scan is DEV-only");
+			StringAssert.Contains("\t\t\t_ = medianWeaponRangeLazy.Value;\n#endif", target, "the scan is DEV-only");
 		}
 	}
 }

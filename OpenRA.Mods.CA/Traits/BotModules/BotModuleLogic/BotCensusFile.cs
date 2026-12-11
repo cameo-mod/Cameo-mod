@@ -73,18 +73,15 @@ namespace OpenRA.Mods.CA.Traits
 	/// decides what a bad file means: DEV and tests fail hard; a release build uses
 	/// neutral values and writes one warning.
 	///
-	/// S2 is OFF: <see cref="UseFile"/> is false, so BotTargetModel still uses its own scan.
-	/// In DEV the file is loaded and compared with the scan; any difference is one log row.
-	/// S3 flips <see cref="UseFile"/> in its own commit.
+	/// S3: the file is the only source of every census value (BotTargetModel reads it). The ruleset
+	/// scan survives only as the DEV drift check: in DEV the file is compared with the scan and any
+	/// difference is one log row.
 	/// </summary>
 	public static class BotCensusFile
 	{
 		/// <summary>Explicit mount form "&lt;mod id&gt;|path" (as mod.yaml mounts its own content).
 		/// A bare path is answered only from the top-level folder index, so it reads as missing.</summary>
 		public const string ModPath = "cameo|ai/derived/target_model.yaml";
-
-		/// <summary>S2 switch: false keeps BotTargetModel on its own scan. S3 sets it true.</summary>
-		public const bool UseFile = false;
 
 		/// <summary>Tolerance for the DEV comparison of doubles against the scan.</summary>
 		public const double Tolerance = 1e-6;
@@ -151,12 +148,18 @@ namespace OpenRA.Mods.CA.Traits
 			return Neutral();
 		}
 
-		/// <summary>Neutral values for a release build without a valid file: equal armor weights, no shield share, mean 1, zero HP, the python default range.</summary>
+		/// <summary>
+		/// Neutral values for a release build without a valid file, in the file's shape: equal armor
+		/// weights over the armors, Shield weight 0, no shield share, shield mean 100 (one shield point
+		/// counts as one HP, so ShieldHpFactor is 1), zero HP per macro (no effect on any consumer:
+		/// HpByMacro feeds only the DEV parity read), the python default range.
+		/// </summary>
 		public static BotCensus Neutral()
 		{
 			var weights = new Dictionary<string, double>(StringComparer.Ordinal);
 			foreach (var armor in BotTargetModel.Armors)
 				weights[armor] = 1.0 / BotTargetModel.Armors.Length;
+			weights["Shield"] = 0.0;
 
 			var hp = new Dictionary<string, long>(StringComparer.Ordinal);
 			foreach (var macro in BotTargetModel.ArmorMacro.Values.Distinct(StringComparer.Ordinal))
@@ -166,21 +169,9 @@ namespace OpenRA.Mods.CA.Traits
 				new Dictionary<string, int>(StringComparer.Ordinal),
 				weights,
 				0.0,
-				1.0,
+				100.0,
 				hp,
 				6000.0);
-		}
-
-		/// <summary>The census BotTargetModel computes today, in the same shape as the file.</summary>
-		public static BotCensus FromScan(BotTargetModel target)
-		{
-			return new BotCensus(
-				target.ArmorCensus,
-				target.ArmorWeights,
-				target.ShieldDamageShare,
-				target.ShieldVersusMean,
-				target.HpByMacro,
-				target.MedianWeaponRange);
 		}
 
 		/// <summary>The differences between a file census and the scanned one (empty when they agree).</summary>

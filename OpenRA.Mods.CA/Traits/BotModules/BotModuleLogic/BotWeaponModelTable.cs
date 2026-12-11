@@ -43,22 +43,22 @@ namespace OpenRA.Mods.CA.Traits
 		/// classic numbers.</summary>
 		public bool Available => rs != null;
 
-		BotWeaponModelTable(MiniYamlMirrorRuleset ruleset)
+		BotWeaponModelTable(MiniYamlMirrorRuleset ruleset, BotCensus census)
 		{
 			rs = ruleset;
 			if (rs != null)
-				Target = new BotTargetModel(rs);
+				Target = new BotTargetModel(rs, census);
 		}
 
-		public static readonly BotWeaponModelTable Unavailable = new(null);
+		public static readonly BotWeaponModelTable Unavailable = new(null, null);
 
-		/// <summary>Build a table straight from the manifest file lists
+		/// <summary>Build a table straight from the manifest file lists and a census
 		/// (test path — no engine Ruleset required).</summary>
-		public static BotWeaponModelTable FromFiles(IEnumerable<string> weaponsYamlPaths, IEnumerable<string> rulesYamlPaths)
+		public static BotWeaponModelTable FromFiles(IEnumerable<string> weaponsYamlPaths, IEnumerable<string> rulesYamlPaths, BotCensus census)
 		{
 			return new BotWeaponModelTable(new MiniYamlMirrorRuleset(
 				rulesYamlPaths.Select(MiniYamlMirror.LoadFile),
-				weaponsYamlPaths.Select(MiniYamlMirror.LoadFile)));
+				weaponsYamlPaths.Select(MiniYamlMirror.LoadFile)), census);
 		}
 
 		/// <summary>The table for one engine Ruleset, built lazily on first request.
@@ -73,15 +73,18 @@ namespace OpenRA.Mods.CA.Traits
 
 		static BotWeaponModelTable BuildForCurrentMod()
 		{
+			// CENSUS-ONE-SOURCE-01 S3: the generated census is the only source of census values. It is read
+			// through the mod file system and sits outside the try below, so the Unavailable fallback cannot
+			// swallow a DEV failure. DEV fails hard when the file is missing, stale or malformed; a release
+			// build uses neutral values and writes one warning.
+			var modFileSystem = Game.ModData?.DefaultFileSystem;
+			var load = BotCensusFile.Load(
+				p => modFileSystem != null && modFileSystem.Exists(p),
+				p => modFileSystem.Open(p));
 #if CAMEO_DEV_LOGGING
-			// CENSUS-ONE-SOURCE-01 S2: DEV reads the generated census through the mod file system and
-			// fails hard when it is missing, stale or malformed. It sits outside the try below, so the
-			// Unavailable fallback cannot swallow the error. S2 is off (BotCensusFile.UseFile = false):
-			// the file is only compared with the scan here.
-			var modFileSystem = Game.ModData?.DefaultFileSystem
-				?? throw new InvalidOperationException("bot census: no mod file system in DEV");
-			var census = BotCensusFile.Require(
-				BotCensusFile.Load(p => modFileSystem.Exists(p), p => modFileSystem.Open(p)), strict: true);
+			var census = BotCensusFile.Require(load, strict: true);
+#else
+			var census = BotCensusFile.Require(load, strict: false);
 #endif
 			try
 			{
@@ -100,9 +103,10 @@ namespace OpenRA.Mods.CA.Traits
 				var root = FindRepoRoot(modId);
 				if (root == null)
 					return Unavailable;
-				var table = new BotWeaponModelTable(MiniYamlMirrorRuleset.FromRepo(root, modId));
+				var table = new BotWeaponModelTable(MiniYamlMirrorRuleset.FromRepo(root, modId), census);
 #if CAMEO_DEV_LOGGING
-				BotCensusFile.LogDifferences(census, BotCensusFile.FromScan(table.Target));
+				// DEV drift check: the file against the ruleset scan, one log row per difference.
+				BotCensusFile.LogDifferences(census, table.Target.ScanCensus());
 #endif
 				return table;
 			}
