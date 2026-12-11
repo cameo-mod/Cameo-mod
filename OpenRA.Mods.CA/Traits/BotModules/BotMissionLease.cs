@@ -8,6 +8,8 @@
  */
 #endregion
 
+using System;
+
 namespace OpenRA.Mods.CA.Traits
 {
 #pragma warning disable CS0618 // L2: this seam is the one named caller of the legacy lease members (its row-off branches)
