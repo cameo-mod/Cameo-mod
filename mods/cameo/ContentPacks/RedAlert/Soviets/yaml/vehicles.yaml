@@ -1501,6 +1501,8 @@ ra1_soviets_stalinfist:
 		Weapon: MicDummyTargeting
 	AutoTarget:
 		DynamicWeaponPriority: true
+		# Defend: a bot's unit stops at its dummy target instead of following it (engine default AttackAnything -> AllowMove).
+		InitialStanceAI: Defend
 	Armor:
 		Type: Superheavy
 	Buildable:
@@ -1559,6 +1561,8 @@ ra1_soviets_mobileironcurtain:
 		Weapon: MicDummyTargeting
 	AutoTarget:
 		DynamicWeaponPriority: true
+		# Defend: a bot's unit stops at its dummy target instead of following it (engine default AttackAnything -> AllowMove).
+		InitialStanceAI: Defend
 	# Red circle of the Iron Curtain effect range. Shown while the unit can activate it (mic-ready, from GrantTimedConditionOnDeploy.ReadyCondition).
 	WithRangeCircle@MIC:
 		Range: 6c0

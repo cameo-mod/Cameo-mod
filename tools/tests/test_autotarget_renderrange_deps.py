@@ -116,6 +116,12 @@ class StopMarkerTests(unittest.TestCase):
             for warhead in warheads:
                 self.assertEqual("0", warhead.get("Damage") or "0", f"{name}: {warhead.key} deals damage")
 
+            # Fable B1: Defend, so a bot's unit stops at its dummy target instead of chasing it (engine default AttackAnything allows movement).
+            self.assertEqual("Defend", node.child("AutoTarget").get("InitialStanceAI"), f"{name}: InitialStanceAI must be Defend")
+            # Fable R1: a 0-damage hit must not run the damage notifiers every tick; the range halts the army at 5c0 inside the 6c0 radius.
+            self.assertEqual("50", weapon.get("ReloadDelay"), f"{name}: dummy ReloadDelay must be 50")
+            self.assertEqual("5c0", weapon.get("Range"), f"{name}: dummy Range must be 5c0")
+
     def test_mic_shows_its_red_iron_curtain_range_only_when_ready(self):
         node = self.rules.resolve("ra1_soviets_mobileironcurtain")
         circle = node.child("WithRangeCircle@MIC")

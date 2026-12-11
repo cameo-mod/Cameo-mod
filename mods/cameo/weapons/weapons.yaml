@@ -19136,7 +19136,8 @@ MADTankTargeting:
 # enemy unit, defence or structure is in this range. It never damages and never deploys the MIC (DeployBotModule is the only issuer).
 MicDummyTargeting:
 	ValidTargets: Infantry, Vehicle, Structure, Defense
-	Range: 3c0
+	Range: 5c0
+	ReloadDelay: 50
 	Projectile: InstantHit
 	Warhead@1Dam: TargetDamage
 		Damage: 0
