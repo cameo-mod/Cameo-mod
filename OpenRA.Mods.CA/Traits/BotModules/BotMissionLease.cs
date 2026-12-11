@@ -159,7 +159,6 @@ namespace OpenRA.Mods.CA.Traits
 				EndHeld(leases, actor, owner);
 		}
 
-
 		/// <summary>
 		/// CONSOLIDATE-FINISH slice R6 (EXACT-TRANSFER, row lease_exact_releases; design faf5c14b section 2 as ruled by the Leader 12-09): a module takes a unit for a ride
 		/// that another module holds for a capture job. Row off = the legacy unconditional Transfer (it takes the unit from ANY holder), exactly as before.
