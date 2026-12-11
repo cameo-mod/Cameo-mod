@@ -137,7 +137,7 @@ decision do so through a provider seam; the owner emits the order.
 
 ## Provider → consumer wiring (audit 2026-10-02)
 
-All 32 `IBot*` interfaces verified live — every seam has ≥1 provider and ≥1
+All 32 `IBot*` interfaces were verified live at the time (31 after the 2026-12-11 deletion of `IBotRegionRoles`) — every seam has ≥1 provider and ≥1
 consumer (CN4's `IBotRegionRoles` was deleted with its module in BWM step 8 slice 2, 2026-12-11). None are dead seams. The two that look
 unconnected under a naive `TraitsImplementing` grep — `IBotInfluenceMap` and
 `IBotZoneTopology` — are passed via the Situation snapshot and `RegionMemory`
