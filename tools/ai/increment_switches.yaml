@@ -43,6 +43,8 @@ effect_classes:
   lease_exact_releases: neutral        # CONSOLIDATE-FINISH slice R: module lease releases go by the current token (BotMissionLease.EndExact / EndHeld); it refuses nothing, it only narrows what a release removes
   lease_lifecycle: neutral             # UBA-CORE-02: lease ends on capture or death, survives a transport or garrison, and is saved and restored; no new order is issued
   squad_lease_membership: neutral      # UBA-SQUAD-01 S3: squad membership drives the unit lease (one owner per army unit); no new order is issued
+  sp_slice: neutral                    # ROW-G G-SP-1: the genericbot support-power scan runs in SupportPowerSliceBotModule (candidates per tick); same targets and orders; the AS blocks are its decision table.
+  sp_quota: neutral                    # ROW-G G-SP-1 (PERF-PLAYTEST-01): the slice scan metered in work units; same targets and orders.
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused
   prod_cap_01: capability              # PROD-CAP-01: one more production building while the free bank exceeds what the unit queues can spend; the stage only moves forward, nothing is held
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
@@ -482,6 +484,12 @@ groups:
   engineer_parting_lease:            # UBA-SPEC-01 L3-E: EngineerBotModule parting lease (fix A) and a dropped job on a refused renewal (fix B). Off = the statements as before. Cannot be ablated alone while EngineerBotModule is in MigratedModules (ai.yaml, BotUnitLeaseRegistry): with the switch off the strict lane refuses the CaptureActor order after delivery, so the two ablate together.
     EngineerBotModule:
       PartingLease: true
+  sp_slice:                          # ROW-G G-SP-1. Off = the slice does nothing and the engine AS module runs as before.
+    SupportPowerSliceBotModule:
+      SliceEnabled: true
+  sp_quota:                          # ROW-G G-SP-1 (PERF-PLAYTEST-01). Off = the candidate-count scan.
+    SupportPowerSliceBotModule:
+      WorkQuota: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
     ExpansionPlannerBotModule:
       CrawlFieldLookaheadEnabled: true
