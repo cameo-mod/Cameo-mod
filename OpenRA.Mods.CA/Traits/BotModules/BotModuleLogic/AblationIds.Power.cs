@@ -18,5 +18,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The power admission test counts the plants in production (Info PwInflightAdmit). Off = the raw surplus, as before.
 		public const string PwInflightAdmit = "pw_inflight_admit";
+
+		// The target guard counts every queued and live power item across callers. Off = legacy power picks.
+		public const string PowerTargetGuard = "power_target_guard";
 	}
 }

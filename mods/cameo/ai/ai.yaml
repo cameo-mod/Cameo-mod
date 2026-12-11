@@ -6705,6 +6705,8 @@ Player:
 		PlaceAnywhere: true
 		# PLACE-ANYWHERE-02 (row place_anywhere_02): the whole-area search covers the engine's own domain (whole map for a building with no buildable-area requirement, allied areas in view with the ally build option) and a finished pass is rerun when the provider set changed under it.
 		PlaceAnywhereFullDomain: true
+		# CRAWL-POWER-01 (row crawl_power_exempt): the planner's active crawl link may start above the power target, bounded per crawl episode.
+		CrawlPowerExempt: true
 		# QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (MCV prerequisite first); a latch or another item's hold never stops it; BuildingDelays and BuildingLimits stand; row queue_busy_01.
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.
@@ -6744,6 +6746,7 @@ Player:
 		# CONSOLIDATE-03 P4 (rows pw_inflight_emergency, pw_inflight_admit): the power picks count the plants already in production.
 		PwInflightEmergency: true
 		PwInflightAdmit: true
+		PowerTargetGuard: true
 		# BUILD-ALL-B (row bb_no_foundation, user ruling 11-25): no concrete (terrain foundation) on any base-builder path; CONCRETE-PLAN-01 after the playtest.
 		BbNoFoundation: true
 		# QUEUE-SPLIT-01 + REF-S2-01 (Opus 11-25): defence stages stay on the defence queue; unmet refinery zone demand is served at S2 (rows bb_queue_split, bb_refinery_s2).

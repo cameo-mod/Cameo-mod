@@ -93,7 +93,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var p = Planned();
 			var none = p.IndexOf("if (pick.IsNone)", StringComparison.Ordinal);
 			var rescue = p.IndexOf("QueueBusyRescue(queue, buildable, power, snapshot, law)", StringComparison.Ordinal);
-			var admit = p.IndexOf("AdmitPlanned(bot, queue, item);", StringComparison.Ordinal);
+			var admit = p.IndexOf("if (!AdmitPlanned(bot, queue, item))", StringComparison.Ordinal);
 			Assert.That(none, Is.GreaterThan(0));
 			Assert.That(rescue, Is.GreaterThan(none));
 			Assert.That(admit, Is.GreaterThan(rescue), "the rescued item is admitted by the same tail, in the same call");

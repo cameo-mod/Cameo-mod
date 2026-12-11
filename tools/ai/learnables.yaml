@@ -1578,3 +1578,33 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    power.target_factor:
+        rank: 122
+        name: Learned multiplier for the base-builder projected power supply-to-demand ratio
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCA
+        knob: power.target_factor
+        bounds: min=800,max=2400,safety_floor=800,unit=multiplier_permille
+        prior: 1000
+        feature_schema: S.power_demand,S.projected_supply,E.power_state,M.building_queue,map_features,phase
+        credit_metric: power_shortfall_and_overbuild_cost_avoided
+        scope_keys: faction,matchup,map_feature_vector,phase
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    power.target_margin:
+        rank: 123
+        name: Learned multiplier for the base-builder additive power reserve prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCA
+        knob: power.target_margin
+        bounds: min=0,max=4000,safety_floor=0,unit=multiplier_permille
+        prior: 1000
+        feature_schema: S.power_demand,S.projected_supply,E.power_state,M.building_queue,map_features,phase
+        credit_metric: power_shortfall_and_overbuild_cost_avoided
+        scope_keys: faction,matchup,map_feature_vector,phase
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

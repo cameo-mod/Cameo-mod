@@ -8,6 +8,12 @@
  */
 #endregion
 
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using OpenRA.Mods.Common.Traits;
+
 namespace OpenRA.Mods.CA.Traits
 {
 	// CONSOLIDATE-03 P4 (Opus FINISH-01, Sol RULE_CONFLICT_MAP_01 item 4): the ONE place that answers "is power short" and "does this building fit the power".
@@ -15,8 +21,103 @@ namespace OpenRA.Mods.CA.Traits
 	// Pure integer maths, no state: the same inputs give the same answer, so the order stream is unchanged when the P4 rows are off.
 	public static class PowerArbiter
 	{
+		public readonly record struct Assessment(int ProjectedSupply, int ProjectedDemand, int TargetSupply, int ImmediateSupply, int ImmediateDemand)
+		{
+			public int ProjectedExcess => ProjectedSupply - ProjectedDemand;
+			public int ImmediateExcess => ImmediateSupply - ImmediateDemand;
+			public bool BelowTarget => ProjectedSupply < TargetSupply;
+			public bool ImmediateShortage(int requiredExcess) => ImmediateExcess < requiredExcess;
+			public bool ImmediateShortageAfter(int eligibleSupply) => (long)ImmediateSupply + Math.Max(0, eligibleSupply) < ImmediateDemand;
+			// A plant is indivisible: if every available plant overshoots the remaining gap, one plant may close the shortage.
+			// A progressing rescue queue may restore a real outage despite stalled projected plants. Eligible accepted plants
+			// reduce the immediate deficit by their net output; they are not an all-or-nothing veto.
+			public bool AdmitsPlant(int amount, bool immediateShortageRescue = false, int eligiblePlantCoverage = 0) => amount > 0
+				&& (BelowTarget || (immediateShortageRescue && ImmediateShortageAfter(eligiblePlantCoverage)));
+		}
+
 		/// <summary>The sites that ask (the DEV stream row and its hash name them).</summary>
 		public const int SiteS1 = 1, SiteOverride = 2, SiteEssential = 3, SiteModeBias = 4, SiteAdmit = 5, SiteRecovery = 6, SiteBlocked = 7;
+		public const string FactorKnob = "power.target_factor";
+		public const string MarginKnob = "power.target_margin";
+		public const int MinFactorPermille = 1000;
+		public readonly record struct ReadyQueueClockKey(uint ProducerId, int QueueIndex, int ItemIndex, string Item);
+
+		public static MiniYamlNode SaveReadyQueueClocks(IEnumerable<KeyValuePair<ReadyQueueClockKey, int>> clocks)
+		{
+			var entries = clocks.OrderBy(entry => entry.Key.ProducerId)
+				.ThenBy(entry => entry.Key.QueueIndex)
+				.ThenBy(entry => entry.Key.ItemIndex)
+				.ThenBy(entry => entry.Key.Item, StringComparer.Ordinal)
+				.Select(entry => new MiniYamlNode("Queue", "", new List<MiniYamlNode>
+				{
+					new("ProducerId", FieldSaver.FormatValue(entry.Key.ProducerId)),
+					new("QueueIndex", FieldSaver.FormatValue(entry.Key.QueueIndex)),
+					new("ItemIndex", FieldSaver.FormatValue(entry.Key.ItemIndex)),
+					new("Item", FieldSaver.FormatValue(entry.Key.Item)),
+					new("ReadySinceTick", FieldSaver.FormatValue(entry.Value))
+				})).ToList();
+
+			return entries.Count > 0 ? new MiniYamlNode("PowerReadyQueueClocks", "", entries) : null;
+		}
+
+		public static void RestoreReadyQueueClocks(MiniYamlNode node, IDictionary<ReadyQueueClockKey, int> clocks)
+		{
+			clocks.Clear();
+			if (node == null)
+				return;
+
+			foreach (var queueNode in node.Value.Nodes)
+			{
+				var fields = queueNode.Value.ToDictionary();
+				var key = new ReadyQueueClockKey(
+					FieldLoader.GetValue<uint>("ProducerId", fields["ProducerId"].Value),
+					FieldLoader.GetValue<int>("QueueIndex", fields["QueueIndex"].Value),
+					FieldLoader.GetValue<int>("ItemIndex", fields["ItemIndex"].Value),
+					FieldLoader.GetValue<string>("Item", fields["Item"].Value));
+				var readySinceTick = FieldLoader.GetValue<int>("ReadySinceTick", fields["ReadySinceTick"].Value);
+				if (key.QueueIndex < 0 || key.ItemIndex < 0 || string.IsNullOrEmpty(key.Item) || !clocks.TryAdd(key, readySinceTick))
+					throw new InvalidDataException("Invalid or duplicate ready power queue save state.");
+			}
+		}
+
+		public static int TargetSupply(int demand, int factorPermille, int margin)
+		{
+			var safeDemand = Math.Max(0, demand);
+			var factor = Math.Max(MinFactorPermille, factorPermille);
+			var safeMargin = Math.Max(0, margin);
+			var proportional = ((long)safeDemand * factor + 999) / 1000;
+			var additive = (long)safeDemand + safeMargin;
+			return (int)Math.Min(int.MaxValue, Math.Max(proportional, additive));
+		}
+
+		public static Assessment Assess(int projectedSupply, int projectedDemand, int factorPermille, int margin, int immediateSupply, int immediateDemand) =>
+			new(projectedSupply, projectedDemand, TargetSupply(projectedDemand, factorPermille, margin), immediateSupply, immediateDemand);
+
+		public static bool QueueHeadCanProgress(ProductionQueue queue, ProductionItem item, PlayerResources resources)
+		{
+			return item != null && item.Started && QueueHeadCanStart(queue, item, resources);
+		}
+
+		/// <summary>Whether an accepted current head can start or continue; READY items are handled as outstanding commitments by the caller.</summary>
+		public static bool QueueHeadCanStart(ProductionQueue queue, ProductionItem item, PlayerResources resources)
+		{
+			if (queue == null || item == null || resources == null || !queue.Enabled || item.Paused || queue.CurrentItem() != item)
+				return false;
+
+			if (item.Done)
+				return false;
+
+			if (queue.Info.PayUpFront)
+				return item.Started || item.RemainingCost <= resources.GetCashAndResources();
+
+			var expectedRemainingCost = item.RemainingTime == 1 ? 0 : (long)item.TotalCost * item.RemainingTime / Math.Max(1, item.TotalTime);
+			var costThisFrame = item.RemainingCost - expectedRemainingCost;
+			return costThisFrame <= resources.GetCashAndResources();
+		}
+
+		/// <summary>How much an eligible accepted plant can cover an immediate deficit; an unplaceable READY item expires after a bounded grace period.</summary>
+		public static int EligibleRescueCoverage(int amount, bool ready, int readyAgeTicks, bool startableHead, int readyGraceTicks) => amount > 0
+			&& (startableHead || (ready && readyAgeTicks >= 0 && readyAgeTicks <= readyGraceTicks)) ? amount : 0;
 
 		/// <summary>The required surplus margin: Min plus Increment per Threshold buildings, clamped to Max, the BASE-13 cap (pb_power_margin_cap), then the build-order power_margin knob.</summary>
 		public static int Required(int min, int max, int increment, int threshold, int buildings, bool capOn, int cap, int knobMilli)
@@ -38,5 +139,16 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The candidate admission predicate: the building's own power plus the surplus reaches the floor (no manager: always).</summary>
 		public static bool Admits(bool hasManager, int candidatePower, int excess, int floor) => !hasManager || candidatePower + excess >= floor;
+	}
+
+	public interface IBotPowerAssessment
+	{
+		bool PowerTargetArmed { get; }
+		PowerArbiter.Assessment PowerAssessment { get; }
+		int ProjectedPowerSupply { get; }
+		int ProjectedPowerDemand { get; }
+		int ProjectedPowerTarget { get; }
+		int ProjectedExcessPower { get; }
+		bool PowerPlantFitsTarget(ActorInfo plant, bool immediateShortageRescue = false);
 	}
 }
