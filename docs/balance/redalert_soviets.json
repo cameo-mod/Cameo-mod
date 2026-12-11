@@ -11098,6 +11098,29 @@
     }
    },
    "ra1_soviets_mobileironcurtain": {
+    "armaments": [
+     {
+      "damage_warheads": [
+       {
+        "damage": "0",
+        "falloff": null,
+        "spread": null,
+        "tag": "1Dam",
+        "type": "TargetDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/weapons/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "10c0",
+      "reloaddelay": "50",
+      "slot": "Armament@PRIMARY",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "SupportDummyTargeting",
+      "weapon_class_source": "none"
+     }
+    ],
     "armor": {
      "src": "inherited",
      "v": "Superheavy"
@@ -11140,6 +11163,14 @@
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Repairable.HpPerStep",
      "v": "12500"
     },
+    "resolved_firepower_modifiers": [
+     {
+      "modifier": 50,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@GlobalBuffs",
+      "types": []
+     }
+    ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
      "v": "100"
@@ -12216,6 +12247,29 @@
     }
    },
    "ra1_soviets_stalinfist": {
+    "armaments": [
+     {
+      "damage_warheads": [
+       {
+        "damage": "0",
+        "falloff": null,
+        "spread": null,
+        "tag": "1Dam",
+        "type": "TargetDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/weapons/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "10c0",
+      "reloaddelay": "50",
+      "slot": "Armament@PRIMARY",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "SupportDummyTargeting",
+      "weapon_class_source": "none"
+     }
+    ],
     "armor": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Armor.Type",
      "v": "Superheavy"
@@ -12263,6 +12317,14 @@
      "src": "inherited",
      "v": "15000"
     },
+    "resolved_firepower_modifiers": [
+     {
+      "modifier": 50,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@GlobalBuffs",
+      "types": []
+     }
+    ],
     "self_heal_step": {
      "src": "inherited",
      "v": "120"
