@@ -54,6 +54,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Only use mobile repairers when the damaged unit is within this many cells of one.")]
 		public readonly int MobileRepairSearchRadius = 10;
 
+		[Desc("UNIT-REPAIR-01 (switch, default off): the unit's Repair lease is claimed BEFORE each repair order (RepairNear, Repair, the mobile-repairer Move).",
+			"A refused claim issues no order (a DEV line says so). Off = the order first and the claim after, as before. Armed for generic bots in ai.yaml.")]
+		public readonly bool ClaimBeforeOrder = false;
+
 		public override object Create(ActorInitializer init) { return new UnitRepairBotModule(init.Self, this); }
 	}
 
@@ -174,7 +178,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (health == null || health.DamageState < Info.MinimumDamageState || health.DamageState >= DamageState.Dead)
 					continue;
 
-				var mobileRepair = TryAssignMobileRepair(bot, actor);
+				var mobileRepair = TryAssignMobileRepair(bot, actor, leases);
 				if (mobileRepair == MobileRepairResult.Ordered)
 				{
 					assignments++;
@@ -189,12 +193,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (mobileRepair == MobileRepairResult.AlreadyServiced)
 					continue;
 
+				// UNIT-REPAIR-01: a refused claim issued no order, so the unit is not offered another one this scan.
+				if (mobileRepair == MobileRepairResult.ClaimRefused)
+					continue;
+
 				var repairableNear = actor.TraitOrDefault<RepairableNear>();
 				if (repairableNear != null)
 				{
 					var repairBuilding = repairableNear.FindRepairBuilding(actor);
 					if (repairBuilding != null)
 					{
+						if (ClaimBeforeOrderOn && !ClaimFirst(bot, leases, actor))
+							continue;
+
 						bot.QueueOrder(new Order("RepairNear", actor, Target.FromActor(repairBuilding), false));
 						RecordRepairOrder("repair_order", "repair_near", actor, repairBuilding);
 						assignments++;
@@ -209,6 +220,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var repairBuilding = repairable.FindRepairBuilding(actor);
 					if (repairBuilding != null)
 					{
+						if (ClaimBeforeOrderOn && !ClaimFirst(bot, leases, actor))
+							continue;
+
 						bot.QueueOrder(new Order("Repair", actor, Target.FromActor(repairBuilding), false));
 						RecordRepairOrder("repair_order", "depot", actor, repairBuilding);
 						assignments++;
@@ -218,8 +232,33 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		bool ClaimBeforeOrderOn => Info.ClaimBeforeOrder;
+
+		// UNIT-REPAIR-01: with the switch on, the claim is made here before the order, and a refused claim issues no order.
+		bool ClaimFirst(IBot bot, IBotUnitLeases leases, Actor actor)
+		{
+			// No registry (classic): there is no claim to make, so the order goes out as before.
+			if (leases == null)
+				return true;
+
+			if (leases.TryClaim(actor, LeaseOwner, BotLeasePurpose.Repair, LeaseHeartbeatTicks()))
+			{
+				heldUnits.Add(actor);
+				return true;
+			}
+
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"AI ({bot.Player.ClientIndex}): UNIT-REPAIR refused the repair lease for {actor.Info.Name} {actor.ActorID}, no order (tick {actor.World.WorldTick})");
+#endif
+			return false;
+		}
+
 		void Claim(IBot bot, IBotUnitLeases leases, Actor actor)
 		{
+			// Switch on: the claim was already made before the order (ClaimFirst).
+			if (ClaimBeforeOrderOn)
+				return;
+
 			if (leases != null && leases.TryClaim(actor, LeaseOwner, BotLeasePurpose.Repair, LeaseHeartbeatTicks()))
 				heldUnits.Add(actor);
 		}
@@ -230,9 +269,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// being healed by its aura, was read as "mobile repair not possible" and sent off to a distant
 		/// service depot on the very next scan.
 		/// </summary>
-		enum MobileRepairResult { NotApplicable, AlreadyServiced, Ordered }
+		enum MobileRepairResult { NotApplicable, AlreadyServiced, Ordered, ClaimRefused }
 
-		MobileRepairResult TryAssignMobileRepair(IBot bot, Actor actor)
+		MobileRepairResult TryAssignMobileRepair(IBot bot, Actor actor, IBotUnitLeases leases)
 		{
 			if (Info.MobileRepairActorTypes.Count == 0 || actor.Info.TraitInfoOrDefault<AircraftInfo>() != null)
 				return MobileRepairResult.NotApplicable;
@@ -274,6 +313,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var atRepairer = WDist.FromCells(2);
 			if (distanceSq <= (long)atRepairer.Length * atRepairer.Length)
 				return MobileRepairResult.AlreadyServiced;
+
+			if (ClaimBeforeOrderOn && !ClaimFirst(bot, leases, actor))
+				return MobileRepairResult.ClaimRefused;
 
 			bot.QueueOrder(new Order("Move", actor, Target.FromCell(actor.World, bestRepairer.Location), false));
 			RecordRepairOrder("repair_order", "mobile_repairer_move", actor, bestRepairer);

@@ -3934,6 +3934,8 @@ Player:
 	UnitRepairBotModule:
 		RequiresCondition: genericbot && cn2_unit_repair
 		MobileRepairActorTypes: ra1_allies_mechanic, ra1_allies_medic, ts_gdi_medic, ts_nod_mobilerepairvehicle, atreides_repairtank, futuretech_repairdroid, tkm_repairtruck, tkm_medictruck
+		# UNIT-REPAIR-01 (switch ClaimBeforeOrder): the Repair lease is claimed before each repair order; a refused claim issues no order (row unit_repair_claim_first).
+		ClaimBeforeOrder: true
 	# CN2 second half (crystallized-nexus CNGarrisonBotModule port): mans own garrisonable buildings - captured
 	# civilian/tech garrisons included - with spare infantry, picks the specialist the visible local threat calls
 	# for (anti-air vs anti-armour) and unloads a stale mix once a replacement exists. Claims each walker
@@ -4964,6 +4966,8 @@ Player:
 		RequiresCondition: classicbot || genericbot # && nobase no conyard condition defined in player.yaml
 		# CRATE-RESERVE-01 (USER rule): crates within 25 cells of an own or allied yard are left for the MCV chance; others are collected by a cheap idle unit away from threat; no yard and no MCV = hunt every crate. genericbot only (row crate_reserve_mcv).
 		SwitchCondition: genericbot
+		# UBA-HARV-01 (switch ExcludeHarvesters): a harvester is never a crate runner or escort; its own crate lease is released exactly, not recalled (row uba_harv_crate_exclude).
+		ExcludeHarvesters: true
 		CrateReserveMcv: true
 		ScanForCratesInterval: 300
 		# Omniscient on purpose (DESIGN §19.5): a bot that lost its MCV must find a crate anywhere.

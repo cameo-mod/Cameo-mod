@@ -115,6 +115,8 @@ effect_classes:
   AD_spaced_base_placement: neutral
   uba_parting_helper: neutral        # UBA-SPEC-01 L3-P: the six parting sites order, then release, through BotMissionLease.OrderThenRelease (same orders and releases; the switch is only which statements run)
   engineer_parting_lease: restraint    # UBA-SPEC-01 L3-E: a parting order keeps the Engineer lease for PartingLeaseTicks (fix A); a refused renewal drops the job (fix B).
+  uba_harv_crate_exclude: restraint    # UBA-HARV-01: a harvester-trait unit is never a crate runner or escort (hunt and escort paths); its own crate lease is released exactly. Refuses units the crate module used to pick.
+  unit_repair_claim_first: restraint    # UNIT-REPAIR-01: the Repair lease is claimed before each repair order (RepairNear, Repair, mobile-repairer Move); a refused claim issues no order.
   AE_army_first: restraint
   BW_observed_air_threats: restraint
   AF_harvester_spread: capability
@@ -490,6 +492,12 @@ groups:
   sp_quota:                          # ROW-G G-SP-1 (PERF-PLAYTEST-01). Off = the candidate-count scan.
     SupportPowerSliceBotModule:
       WorkQuota: true
+  uba_harv_crate_exclude:            # UBA-HARV-01: a harvester is never a crate runner or escort. Off = the old eligibility (another owner's lease refuses; harvesters are picked as before).
+    CratePickupBotModule:
+      ExcludeHarvesters: true
+  unit_repair_claim_first:           # UNIT-REPAIR-01: claim the Repair lease before each repair order; a refused claim issues no order. Off = the order first and the claim after.
+    UnitRepairBotModule:
+      ClaimBeforeOrder: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
     ExpansionPlannerBotModule:
       CrawlFieldLookaheadEnabled: true

@@ -58,6 +58,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("CRATE-RESERVE-01: the genericbot switch for the reserve rule below (classic keeps the old crate pickup).")]
 		public readonly BooleanExpression SwitchCondition = null;
 
+		[Desc("UBA-HARV-01 (switch, default off): a harvester-trait unit is never a crate runner or an escort, in the hunt and the escort path alike (EligibleUnits).",
+			"Harvesting is its job; a crate lease on it blocks the Harvest lane. Armed for generic bots in ai.yaml.")]
+		public readonly bool ExcludeHarvesters = false;
+
 		[Desc("CRATE-RESERVE-01 (USER rule): crates within ReserveYardRadiusCells of any own or allied construction yard are left alone while the bot has a yard or an MCV; other crates go to a",
 			"cheap nearby idle unit away from known enemy threat; with no yard and no MCV every crate is hunted by all idle units, safest first. Gated by SwitchCondition; row crate_reserve_mcv.")]
 		public readonly bool CrateReserveMcv = false;
@@ -131,6 +135,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		// ChatGPT S6 F2 (row crate_safe_route).
 		AblationLatch ablateSafeRoute;
 		bool SafeRouteOn => Info.FollowSafeRoute && switchesActive && !ablateSafeRoute.Off(player, AblationIds.CrateSafeRoute);
+
+		// UBA-HARV-01: the switch is live only when the bot's switches are active (a classic bot keeps the old rule).
+		bool ExcludeHarvestersOn => Info.ExcludeHarvesters && switchesActive;
 		const int MaxSafeRouteWaypoints = 16;
 
 		// Paths a capped round already searched, per collector, locomotor and destination (S6 F2): a resumed scan goes on with the others, so unreachable crates
@@ -537,9 +544,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		IEnumerable<Actor> EligibleUnits(IBotUnitLeases leases) =>
 			world.ActorsHavingTrait<Mobile>().Where(a => a.Owner == player && a.IsInWorld && !a.IsDead
 				&& (Info.IncludedUnitTypes.Contains(a.Info.Name) || (Info.IncludedUnitTypes.Count < 1 && !Info.ExcludedUnitTypes.Contains(a.Info.Name)))
-				&& !BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner));
+				&& UnitAdmitted(ExcludeHarvestersOn, a.Info.HasTraitInfo<HarvesterInfo>(), BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)));
 
 		static int UnitCost(Actor u) => u.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue;
+
+		/// <summary>UBA-HARV-01: the one admission rule for a crate runner or an escort. Pure. Another owner's lease always refuses; a harvester is refused while the switch is on. A null registry passes the lease test (no claim is known).</summary>
+		public static bool UnitAdmitted(bool excludeHarvesters, bool isHarvester, bool claimedByOther) => !claimedByOther && !(excludeHarvesters && isHarvester);
 
 		bool SendToCrate(IBot bot, IBotUnitLeases leases, Actor collector, CPos cell)
 		{
@@ -589,6 +599,12 @@ namespace OpenRA.Mods.Cameo.Traits
 				BotMissionLease.EndExact(leases, collector, LeaseOwner, BotLeasePurpose.Crate);
 
 			cellReservations.Clear();
+			// UBA-HARV-01: a harvester is never an escort. A crate lease it still holds from an earlier hunt is ended here, exactly, with no order.
+			if (ExcludeHarvestersOn)
+				foreach (var h in world.ActorsHavingTrait<Mobile>().Where(a => a.Owner == player && a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<HarvesterInfo>()
+					&& !BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)).ToList())
+					BotMissionLease.EndExact(leases, h, LeaseOwner, BotLeasePurpose.Crate);
+
 			foreach (var unit in EligibleUnits(leases).Where(a => a != mcv && !mcvTypes.Contains(a.Info.Name)))
 			{
 				BotMissionLease.EndExact(leases, unit, LeaseOwner, BotLeasePurpose.Crate);
