@@ -6924,8 +6924,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				out claimableAnchorsInReach, out unservedBeyondReach,
 				RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());
 			unclaimedAnchorsInReach = order.Count;
-			keptClaimOrder.AddRange(order);
 			RefDemandObserved(tick);
+			keptClaimOrder.AddRange(order);
 
 			// A refinery is wanted only while more anchors are claimable than refineries already in flight — never by
 			// comparing totals (a duplicate stacked at home must not spend a forward anchor's quota).

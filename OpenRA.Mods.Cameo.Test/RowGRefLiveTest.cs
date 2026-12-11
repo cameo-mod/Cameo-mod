@@ -100,7 +100,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var ep = Source(EP);
 			Assert.That(ep, Does.Contain("readonly List<int> keptClaimOrder = new();"), "one reused list, never a new list per replan");
 			Assert.That(ep, Does.Contain("unclaimedAnchorsInReach = 0;\n\t\t\tkeptClaimOrder.Clear();"), "cleared with the reset (also on the early return)");
-			Assert.That(ep, Does.Contain("unclaimedAnchorsInReach = order.Count;\n\t\t\tkeptClaimOrder.AddRange(order);"));
+			Assert.That(ep, Does.Contain("unclaimedAnchorsInReach = order.Count;\n\t\t\tRefDemandObserved(tick);\n\t\t\tkeptClaimOrder.AddRange(order);"));
 			Assert.That(ep, Does.Contain("int IBotExpansionTargetProvider.UnclaimedAnchorsInReachLive => LawActive ? UnclaimedLive(world.WorldTick) : 0;"));
 
 			var from = ep.IndexOf("int UnclaimedLive(int tick)", StringComparison.Ordinal);
@@ -138,7 +138,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The DEV row reads the same set, so DEV and release count alike; the observer is no longer a precondition.
 			Assert.That(qm, Does.Contain("internal bool PlacementOrderMarkerLiveDev => true;"));
-			Assert.That(qm, Does.Contain("internal bool PlacementOrderPendingDev(ProductionQueue queue, ProductionItem item) => baseBuilder.RefPlacementOrderPending(item);"));
+			Assert.That(qm, Does.Contain("internal bool PlacementOrderPendingDev(ProductionQueue queue, ProductionItem item) => baseBuilder.RefPlacementMarkLive(item);"));
 
 			var bb = Source(BB);
 			Assert.That(bb, Does.Contain("if (item == null || !Info.RefineryTypes.Contains(item.Item))\n\t\t\t\treturn;"), "only refinery items are marked");
@@ -163,7 +163,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var bb = Source(BB);
 			Assert.That(bb, Does.Contain("demand.ReservedClaim != null && demand.RefineryProducer == producer && demand.RefineryItem == item && refFlightUsed.Add(demand)"));
-			Assert.That(bb, Does.Contain("(RefDemandBinds(queue.Actor, item.Item) || (item.Done && RefPlacementOrderPending(item)))"));
+			Assert.That(bb, Does.Contain("(RefDemandBinds(queue.Actor, item.Item) || (item.Done && RefPlacementMarkLive(item)))"));
 			// Two queued refineries of one demand: the first binds, the second counts unbound.
 			Assert.That(Unbound(Queue(("proc", true), ("proc", false))), Is.EqualTo(1));
 		}

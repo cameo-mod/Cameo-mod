@@ -697,7 +697,7 @@ namespace OpenRA.Mods.CA.Traits
 		// G-REF-1: the marker is now the base builder's release-safe set (NoteRefineryPlacementOrder), so it no longer depends on an observer; DEV and release count alike.
 		internal bool PlacementOrderMarkerLiveDev => true;
 
-		internal bool PlacementOrderPendingDev(ProductionQueue queue, ProductionItem item) => baseBuilder.RefPlacementOrderPending(item);
+		internal bool PlacementOrderPendingDev(ProductionQueue queue, ProductionItem item) => baseBuilder.RefPlacementMarkLive(item);
 #endif
 
 		/// <summary>REPLAY-HEALTH-LOGGER (F4): a demand-path cancel issued outside the manager

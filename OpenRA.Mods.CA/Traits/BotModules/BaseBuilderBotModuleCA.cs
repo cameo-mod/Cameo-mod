@@ -2686,7 +2686,7 @@ namespace OpenRA.Mods.CA.Traits
 			refPlacementMarks[item] = now;
 		}
 
-		public bool RefPlacementOrderPending(ProductionItem item) =>
+		public bool RefPlacementMarkLive(ProductionItem item) =>
 			item != null && refPlacementMarks.TryGetValue(item, out var tick) && world.WorldTick - tick <= BotQueuePendingTerminal.MaxInFlightTicks;
 
 		/// <summary>
@@ -2721,7 +2721,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// The refineries in the base-builder queues that do not yet hold an anchor, plus this world tick's all-producers starts. The queue walk runs at most once per world tick.
-		/// Bound per item: a demand's reserved binding, or a READY item whose PlaceBuilding order is pending (<see cref="RefPlacementOrderPending"/>).
+		/// Bound per item: a demand's reserved binding, or a READY item whose PlaceBuilding order is pending (<see cref="RefPlacementMarkLive"/>).
 		/// </summary>
 		public int RefineryUnboundInFlight()
 		{
@@ -2751,7 +2751,7 @@ namespace OpenRA.Mods.CA.Traits
 						foreach (var item in queue.AllQueued())
 						{
 							var isBound = Info.RefineryTypes.Contains(item.Item)
-								&& (RefDemandBinds(queue.Actor, item.Item) || (item.Done && RefPlacementOrderPending(item)));
+								&& (RefDemandBinds(queue.Actor, item.Item) || (item.Done && RefPlacementMarkLive(item)));
 							entries.Add((item.Item, isBound));
 						}
 					}
