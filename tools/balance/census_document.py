@@ -12,10 +12,10 @@ Format: MiniYaml (tab indentation, `key: value`, `#` comment header), keys
 sorted, floats as repr() so they round-trip exactly, LF line ends, one
 trailing newline. The same inputs give the same bytes on every machine.
 
-Deviation from design section 3 (flagged for Fable): `GeneratedFrom` is the
-SHA-256 of the body above it, not a digest of the input files. An input digest
-would depend on each checkout's line endings (CRLF on Windows), so the same
-commit could produce different bytes on two machines.
+Deviation from design section 3: `GeneratedFrom` is the SHA-256 of the body above
+it, not a digest of the input files. The check covers the bytes this file writes
+and does not depend on the many input files. (An earlier reason given for this,
+CRLF checkouts, was wrong: .gitattributes sets text=lf for yaml and cs files.)
 
 Read-only: nothing here writes outside the file the caller chooses.
 """
