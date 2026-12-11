@@ -201,6 +201,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var dead in scoutTargets.Keys.Where(a => unitCannotBeOrdered(a)).ToArray())
 				scoutTargets.Remove(dead);
 
+			// L2-S-a: fetched before the squad-owned drop, so the drop can release the lease it hands over.
+			var leases = BotUnitLeases.Of(player);
+
 			// A scout that went idle between scans re-enters the squad manager's
 			// idle pool and can be claimed by a squad while we still hold it —
 			// yielding duelling orders (DAWN's edge). Release ownership instead.
@@ -217,17 +220,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					scoutTargets.Remove(scout.Actor);
 					scouts.Remove(scout);
+
+					// L2-S-a: the squad has the unit; our lease must not outlive the hand-over (owner-gated: a Squad lease is untouched).
+					BotMissionLease.EndHeld(leases, scout.Actor, LeaseOwner);
 				}
 			}
 
 			// LC1 heartbeat: renew every held scout each scan; a scout dropped by any path above or below simply stops
 			// being renewed and its lease expires, so no release call can be forgotten. A scout another module holds
 			// goes back to the pool (it was claimed out from under us between scans).
-			var leases = BotUnitLeases.Of(player);
 			if (leases != null)
 				foreach (var scout in scouts.ToArray())
 					if (!leases.TryClaim(scout.Actor, LeaseOwner, BotLeasePurpose.Scout, ScoutLeaseTicks))
-						ReturnScoutToIdlePool(scout, scouts, scoutTargets, idlePool);
+						ReturnScoutToIdlePool(scout, scouts, scoutTargets, idlePool, leases);
 
 			// OBSERVATION-GAP P0 D2(e) (row scout_look_unit; DELTA_02 K2): the look-unit's own heartbeat, or its EndHeld release.
 			MaintainLookUnit(leases, world.WorldTick);
@@ -241,11 +246,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				DropRegionCaches();
 
 			var hasStaleRegion = AnyStaleRegion(regions, tick);
-			if (ReleaseScoutsIfNoStaleRegions(hasStaleRegion, scouts, scoutTargets, idlePool))
+			if (ReleaseScoutsIfNoStaleRegions(hasStaleRegion, scouts, scoutTargets, idlePool, leases))
 				return;
 
 			var taken = new HashSet<int>(scoutTargets.Values.Select(t => t.Region));
-			ClaimScouts(bot);
+			ClaimScouts(bot, leases);
 			UpdateLookUnit(bot, leases, tick);
 
 			var frontierOn = ScoutFrontierOn;
@@ -275,7 +280,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (region < 0)
 				{
 					// No unassigned stale region: return ownership to the shared pool.
-					ReturnScoutToIdlePool(scout, scouts, scoutTargets, idlePool);
+					ReturnScoutToIdlePool(scout, scouts, scoutTargets, idlePool, leases);
 					continue;
 				}
 
@@ -290,26 +295,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		internal static bool ReleaseScoutsIfNoStaleRegions(bool hasStaleRegion,
 			List<UnitWposWrapper> scouts, Dictionary<Actor, (int Region, int AssignedTick)> scoutTargets,
-			List<UnitWposWrapper> idlePool)
+			List<UnitWposWrapper> idlePool, IBotUnitLeases leases = null)
 		{
 			if (hasStaleRegion)
 				return false;
 
 			if (idlePool != null)
 				while (scouts.Count > 0)
-					ReturnScoutToIdlePool(scouts[0], scouts, scoutTargets, idlePool);
+					ReturnScoutToIdlePool(scouts[0], scouts, scoutTargets, idlePool, leases);
 
 			return true;
 		}
 
 		static void ReturnScoutToIdlePool(UnitWposWrapper scout, List<UnitWposWrapper> scouts,
-			Dictionary<Actor, (int Region, int AssignedTick)> scoutTargets, List<UnitWposWrapper> idlePool)
+			Dictionary<Actor, (int Region, int AssignedTick)> scoutTargets, List<UnitWposWrapper> idlePool,
+			IBotUnitLeases leases = null)
 		{
 			if (idlePool == null)
 				return;
 
 			scoutTargets.Remove(scout.Actor);
 			scouts.Remove(scout);
+
+			// L2-S-a: back in the pool = free for the squad door now, not after the lease runs out. Owner-gated: on the
+			// renewal-refused path (another module holds the unit) this changes nothing.
+			BotMissionLease.EndHeld(leases, scout.Actor, LeaseOwner);
 			if (!IdlePoolContainsActor(idlePool, scout.Actor))
 				idlePool.Add(scout);
 		}
@@ -333,7 +343,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal static int EffectiveMaxScouts(int baseMax, double lean, int extra) =>
 			baseMax + (lean >= 1 ? 0 : (int)Math.Round((1 - Math.Max(0, lean)) * extra));
 
-		void ClaimScouts(IBot bot)
+		void ClaimScouts(IBot bot, IBotUnitLeases leases)
 		{
 			var maxScouts = EffectiveMaxScouts(Info.MaxScouts,
 				BotPersonalityLeads.Lean(leadProviders, "guerrilla"), Info.GuerrillaLeadExtraScouts);
@@ -356,7 +366,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						continue;
 
 					// LC1: never claim a unit another module holds (a crate run, a capture, a beacon response).
-					if (!BotUnitLeases.TryClaim(BotUnitLeases.Of(player), actor, LeaseOwner, BotLeasePurpose.Scout, ScoutLeaseTicks))
+					if (!BotUnitLeases.TryClaim(leases, actor, LeaseOwner, BotLeasePurpose.Scout, ScoutLeaseTicks))
 						continue;
 
 					scouts.Add(candidate);

@@ -473,7 +473,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var scout = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
 			var heartbeat = Section(scout, "// LC1 heartbeat:", "var regions = ");
 			Assert.That(heartbeat, Does.Contain("MaintainLookUnit(leases, world.WorldTick);"), "renewed right after the scout heartbeat, before any early return");
-			Assert.That(scout, Does.Contain("ClaimScouts(bot);\n\t\t\tUpdateLookUnit(bot, leases, tick);"));
+			Assert.That(scout, Does.Contain("ClaimScouts(bot, leases);\n\t\t\tUpdateLookUnit(bot, leases, tick);"));
 		}
 
 		[Test]
