@@ -1480,6 +1480,8 @@ ra1_soviets_stalinfist:
 	Inherits@Template: ^EpicVehicleTemplate
 	Inherits@selection: ^SelectableSupportUnit
 	Inherits@mcv: ^MCV
+	Armor:
+		Type: Superheavy
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 190

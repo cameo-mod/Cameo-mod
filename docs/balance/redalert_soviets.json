@@ -12278,8 +12278,8 @@
    },
    "ra1_soviets_stalinfist": {
     "armor": {
-     "src": "inherited",
-     "v": "Medium"
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Armor.Type",
+     "v": "Superheavy"
     },
     "build_duration": {
      "src": "inherited",
