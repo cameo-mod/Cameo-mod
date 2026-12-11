@@ -73,6 +73,13 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			pendingAnywhere ??= new Dictionary<ProductionQueue, PendingAnywhere>();
+			// N1: one entry per queue; a repeat for the same item only updates its type.
+			if (pendingAnywhere.TryGetValue(queue, out var entry) && ReferenceEquals(entry.Item, item))
+			{
+				entry.Type = type;
+				return;
+			}
+
 			pendingAnywhere[queue] = new PendingAnywhere { Item = item, ItemName = item.Item, Type = type };
 		}
 
@@ -86,7 +93,12 @@ namespace OpenRA.Mods.CA.Traits
 		// which needs lane B and its own-asset tracker.
 		bool AnywhereStillOwned(ProductionQueue queue, PendingAnywhere entry) =>
 			PerfBbLaneCRules.OwnsAnywhere(OneScanOn, PlaceAnywhereOn,
-				!queue.Actor.IsDead && ReferenceEquals(queue.AllQueued().FirstOrDefault(), entry.Item) && entry.Item.Done);
+				!queue.Actor.IsDead && queue.Actor != baseBuilder.RelocationHoldConyard
+				&& ReferenceEquals(queue.AllQueued().FirstOrDefault(), entry.Item) && entry.Item.Done
+				&& !baseBuilder.RefinerySearchOwns(entry.Item)
+				&& (!baseBuilder.ExpansionPrebuildEnabled || baseBuilder.DemandForQueuedItem(entry.ItemName, queue.Actor) == null)
+				&& (!baseBuilder.TryGetBuildingLimit(entry.ItemName, out var limit)
+					|| !BaseBuilderQueueEvalCA.LimitReached(AIUtils.CountBuildingByCommonName(new HashSet<string> { entry.ItemName }, player), limit)));
 
 		// K1: the pending visit. Returns false when the queue has no entry (the normal visit runs). Otherwise the visit is handled here
 		// and active carries the queue's active flag.
@@ -102,8 +114,8 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
-			// Another PlaceAnywhere step of this manager already ran this tick: the entry waits one more visit; no classic search, no failure.
-			if (paStepTick == world.WorldTick)
+			// K7: the same deferral rule as a new step (a classic search of this queue this tick, or another step of this manager this tick): the entry waits; no classic search, no failure.
+			if (DeferPlaceAnywhereStep(queue))
 			{
 				active = true;
 				return true;

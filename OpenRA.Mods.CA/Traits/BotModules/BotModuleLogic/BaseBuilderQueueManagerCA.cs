@@ -1675,7 +1675,7 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 				PlaceAnywhereStepLog(currentBuilding.Item, paWatch.Elapsed.TotalMilliseconds);
 #endif
-				if (anywhere.Complete)
+				if (anywhere.Cell != null || anywhere.Complete)
 					DropPendingAnywhere(queue);
 
 				if (anywhere.Cell != null)

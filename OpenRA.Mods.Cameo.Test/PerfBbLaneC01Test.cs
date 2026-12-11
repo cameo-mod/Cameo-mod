@@ -94,7 +94,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var lane = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.PerfBbLaneC.cs");
 			var pending = Section(lane, "bool TryVisitPendingAnywhere(", "// K4: pending entries resume");
-			Assert.That(pending, Does.Contain("if (paStepTick == world.WorldTick)"), "another step this tick: the entry waits, no classic search");
+			Assert.That(pending, Does.Contain("if (DeferPlaceAnywhereStep(queue))"), "K7: the same deferral rule as a new step: the entry waits, no classic search");
 			Assert.That(pending.IndexOf("PlaceAnywhereReset();", StringComparison.Ordinal), Is.GreaterThanOrEqualTo(0));
 			Assert.That(pending.IndexOf("PlaceAnywhereReset();", StringComparison.Ordinal), Is.LessThan(pending.IndexOf("FinishReadyPlacement(", StringComparison.Ordinal)),
 				"K2c: the pass state is reset before the step");
@@ -111,6 +111,13 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(owned, Does.Not.Contain("PlacementStillOwned"));
 			Assert.That(owned, Does.Not.Contain("placementOwnAssets"));
 			Assert.That(owned, Does.Contain("OwnsAnywhere(OneScanOn, PlaceAnywhereOn,"));
+			Assert.That(owned, Does.Contain("RelocationHoldConyard"), "K5: the relocation hold");
+			Assert.That(owned, Does.Contain("RefinerySearchOwns(entry.Item)"), "K5: the refinery search owns the item");
+			Assert.That(owned, Does.Contain("DemandForQueuedItem(entry.ItemName, queue.Actor)"), "K5: the prebuild demand");
+			Assert.That(owned, Does.Contain("TryGetBuildingLimit(entry.ItemName, out var limit)"), "K5: the building limit");
+			Assert.That(owned, Does.Contain("LimitReached(AIUtils.CountBuildingByCommonName"), "K5: the limit is checked against the live count");
+			Assert.That(owned, Does.Not.Contain("PerfBbLaneBArmed"), "K5: lane B's switch is not part of the ownership test");
+			Assert.That(owned, Does.Not.Contain("ablatePlacementVisits"));
 		}
 
 		// K4: pending anywhere entries run outside ResumePlacementSearches' early return and refresh playerBuildings once per tick first.
@@ -152,6 +159,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var lane = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.PerfBbLaneC.cs");
 			var keep = Section(lane, "void KeepPendingAnywhere(", "void DropPendingAnywhere(");
 			Assert.That(keep, Does.Contain("if (!OneScanOn)"), "off in code: nothing is created");
+			Assert.That(keep, Does.Contain("ReferenceEquals(entry.Item, item)"), "N1: the entry is reused for the same item");
 		}
 
 		// Classic stamp sites (design 02 section 1 and Workhorse Q2): READY 1578, bypass 1591 and crawl-yield 1627 in the queue manager; resume replan and completing AdvancePlacement in lane B.
@@ -164,6 +172,15 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var lb = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.PerfBbLaneB.cs");
 			Assert.That(Regex.Matches(lb, @"NoteClassicScan\(queue\);").Count, Is.EqualTo(2), "resume replan and the completing AdvancePlacement");
+		}
+
+		// K6: a cell found mid-pass drops the entry (Complete is false in that case), so no second PlaceBuilding is issued from the same pass.
+		[Test]
+		public void AFoundCellDropsTheEntry()
+		{
+			var q = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			Assert.That(q, Does.Contain("if (anywhere.Cell != null || anywhere.Complete)\n\t\t\t\t\tDropPendingAnywhere(queue);"));
+			Assert.That(q, Does.Not.Contain("if (anywhere.Complete)\n\t\t\t\t\tDropPendingAnywhere(queue);"), "the Complete-only drop is gone");
 		}
 
 		// DEV timer on PlaceAnywhereSearch alone (Orchestrator point 1): compiled only under CAMEO_DEV_LOGGING.
