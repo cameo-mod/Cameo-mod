@@ -230,6 +230,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"failed is parked for DeployFailParkTicks, and the per-MCV failed-handout breaker runs. Needs MCV-SAFE armed (the handouts are recorded by its guard pass); without it nothing is recorded and nothing changes. Off = the pre-fix handout rules.")]
 		public readonly bool McvDeployFailPark = false;
 
+		[Desc("TEAMCLAIM-HALF-01 switch (ablation row teamclaim_enemy_half): the enemy half is a lower tier, not a ban. An MCV site in the enemy half is",
+			"refused while the own side has a candidate (RequestMcv and the team-claim path), and offered only when that search finds none. A DEV log line per team-claim refusal. Off = the pre-change ban in RequestMcv and no team-path refusal.")]
+		public readonly bool TeamClaimEnemyHalf = false;
+
 		[Desc("EXPAND-FIX-01 F1 (ablation row mcv_ally_access): the long-MCV gate (short-crawl test, hops) measures from the own AND the visible allied construction yards, the same anchors the crawl uses.",
 			"Needs crawl_ally_anchor (the lobby must allow building next to allied buildings); without it nothing changes. Off = the gate measures from the own yards only.")]
 		public readonly bool McvAllyAccess = false;
@@ -1308,6 +1312,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// MCV-DEPLOY-FAIL-01 (ablation row mcv_deploy_fail_park): the switch and its ablation latch.
 		AblationLatch ablateMcvDeployFail;
 		bool McvDeployFailParkOn => Info.McvDeployFailPark && !ablateMcvDeployFail.Off(player, AblationIds.McvDeployFailPark);
+
+		// TEAMCLAIM-HALF-01 (ablation row teamclaim_enemy_half): the switch and its ablation latch. Off = the pre-change enemy-half ban in RequestMcv.
+		AblationLatch ablateTeamClaimHalf;
+		bool TeamClaimHalfOn => Info.TeamClaimEnemyHalf && !ablateTeamClaimHalf.Off(player, AblationIds.TeamClaimEnemyHalf);
 
 		int CrawlMaxDistanceCells() => BotDifficultyLadder.Scale(Info.CrawlMaxDistanceMin, Info.CrawlMaxDistanceMax, player, Info.CrawlMaxDistanceUnranked);
 
@@ -4154,7 +4162,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// TEAMCLAIM-HALF-01: the enemy half is a lower tier, never a ban. Probe the own side once; the enemy half is offered only when the own side has no eligible field.
 			// The probe result is kept as the first pick, so Eligible runs once for the own side on this tick.
 			FieldScore? ownSidePick = null;
-			if (safe != null)
+			if (TeamClaimHalfOn && safe != null)
 			{
 				ownSidePick = McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight);
 				if (ownSidePick is null)

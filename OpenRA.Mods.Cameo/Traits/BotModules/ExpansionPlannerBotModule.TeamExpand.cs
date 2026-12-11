@@ -767,6 +767,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
+			// TEAMCLAIM-HALF-01: the enemy-half tier on this path (TeamExpandSiteLegal does not run Eligible, so the RequestMcv refusal never reaches here).
+			var enemyHalfAllowed = false;
+			McvSafeContext halfCtx = null;
 			bool TryAcquire(CPos candidate)
 			{
 				var candidateClaim = default(ExpansionClaim);
@@ -777,6 +780,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					&& !registry.Claims.ContainsKey((player, candidate));
 				if (!ExpansionMcvRecoveryPolicy.MayAcquireSite(TeamExpandSiteLegal(mcv, candidate), noConflictingClaim, noConflictingAlly))
 					return false;
+
+				// TEAMCLAIM-HALF-01: refused while enemyHalfAllowed is false (pass 0); a refusal writes nothing and the next candidate is tried. DEV log: one line per refusal.
+				if (TeamClaimHalfOn && !enemyHalfAllowed && (halfCtx ??= McvSafeBegin()) != null && McvSafeCellInEnemyHalf(halfCtx, candidate, -1))
+				{
+#if CAMEO_DEV_LOGGING
+					Log.Write("debug", $"AI ({player.ClientIndex}): TC-HALF team claim refused enemy-half site {candidate} for {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}, tick {now}");
+#endif
+					return false;
+				}
 
 				// The same fresh local check before this claim write (the site was judged on the snapshot above); the asking MCV is not a competitor of itself. A refusal writes nothing and the next candidate is tried.
 				if (McvAllyExclusionOn && !AcquireSiteClear(candidate, mcv.ActorID))
@@ -792,26 +804,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return true;
 			}
 
-			if (hasRecoveryHint && TryAcquire(hint))
-				return hint;
-
-			// Prefer another active claim in this epoch before falling back near an allied base.
-			foreach (var alternate in UnboundClaimSites(registry).Where(c => !hasRecoveryHint || c != hint)
-				.OrderBy(c => (c - mcv.Location).LengthSquared).ThenBy(c => c.X).ThenBy(c => c.Y))
-			{
-				if (TryAcquire(alternate))
-					return alternate;
-			}
-
-			// Re-rank with current anchors and observations before giving up the team lease.
+			// TEAMCLAIM-HALF-01 (switch TeamClaimEnemyHalf): pass 0 refuses the enemy half while the own side has a candidate; pass 1 (switch on only) offers it.
 			var anchors = TeamExpansionAnchors();
-			foreach (var candidate in RankExpansionSites(registry, anchors))
+			for (var pass = 0; pass < (TeamClaimHalfOn ? 2 : 1); pass++)
 			{
-				if ((hasRecoveryHint && candidate == hint) || Claimed(candidate, anchors, Info.ClaimRadiusCells))
-					continue;
+				enemyHalfAllowed = pass == 1;
 
-				if (TryAcquire(candidate))
-					return candidate;
+				if (hasRecoveryHint && TryAcquire(hint))
+					return hint;
+
+				// Prefer another active claim in this epoch before falling back near an allied base.
+				foreach (var alternate in UnboundClaimSites(registry).Where(c => !hasRecoveryHint || c != hint)
+					.OrderBy(c => (c - mcv.Location).LengthSquared).ThenBy(c => c.X).ThenBy(c => c.Y))
+				{
+					if (TryAcquire(alternate))
+						return alternate;
+				}
+
+				// Re-rank with current anchors and observations before giving up the team lease.
+				foreach (var candidate in RankExpansionSites(registry, anchors))
+				{
+					if ((hasRecoveryHint && candidate == hint) || Claimed(candidate, anchors, Info.ClaimRadiusCells))
+						continue;
+
+					if (TryAcquire(candidate))
+						return candidate;
+				}
 			}
 
 			// Never return another player's claimed site. Prefer an accessible anchor on lease loss.

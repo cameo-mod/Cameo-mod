@@ -45,6 +45,31 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TeamPathIsATierBehindOneSwitch()
+		{
+			var source = RepoFile(Bots + "ExpansionPlannerBotModule.TeamExpand.cs");
+			Assert.That(source, Does.Contain("McvSafeCellInEnemyHalf(halfCtx, candidate, -1)"), "the team-claim path refuses the enemy half through the same test");
+			Assert.That(source, Does.Contain("for (var pass = 0; pass < (TeamClaimHalfOn ? 2 : 1); pass++)"), "pass 1 opens only with the switch on");
+			Assert.That(source, Does.Contain("enemyHalfAllowed = pass == 1;"));
+			Assert.That(source, Does.Contain("TC-HALF team claim refused enemy-half site"), "one DEV-only line per team-claim refusal");
+
+			var planner = RepoFile(Bots + "ExpansionPlannerBotModule.cs");
+			Assert.That(planner, Does.Contain("public readonly bool TeamClaimEnemyHalf = false;"), "off in code");
+			Assert.That(planner, Does.Contain("bool TeamClaimHalfOn => Info.TeamClaimEnemyHalf && !ablateTeamClaimHalf.Off(player, AblationIds.TeamClaimEnemyHalf);"));
+			Assert.That(planner, Does.Contain("if (TeamClaimHalfOn && safe != null)"), "the RequestMcv probe runs only with the switch on");
+
+			var yaml = RepoFile("mods/cameo/ai/ai.yaml");
+			Assert.That(yaml, Does.Contain("TeamClaimEnemyHalf: true"), "armed in ai.yaml");
+
+			var rows = RepoFile("tools/ai/increment_switches.yaml");
+			Assert.That(rows, Does.Contain("teamclaim_enemy_half: restraint"));
+			Assert.That(rows, Does.Contain("TeamClaimEnemyHalf: true"));
+
+			var ids = RepoFile("OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/AblationIds.TeamClaimEnemyHalf.cs");
+			Assert.That(ids, Does.Contain("public const string TeamClaimEnemyHalf = \"teamclaim_enemy_half\";"));
+		}
+
+		[Test]
 		public void AbortedTripReleasesItsTeamClaim()
 		{
 			var abort = RepoFile(Bots + "ExpansionPlannerBotModule.McvSafe.cs");

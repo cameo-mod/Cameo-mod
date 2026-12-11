@@ -208,7 +208,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// building seen within SpawnMatchCells of it, an unused start; who stands on which is not read); the bases are this seat's own base buildings
 		/// and its base centre. No own base known = nothing is refused.
 		/// </summary>
-		bool McvSafeSiteInEnemyHalf(McvSafeContext ctx, FieldScore f)
+		bool McvSafeSiteInEnemyHalf(McvSafeContext ctx, FieldScore f) => McvSafeCellInEnemyHalf(ctx, f.Center, f.Index);
+
+		// TEAMCLAIM-HALF-01: the same test for a bare site cell (the team-claim path has no FieldScore). index -1 = no MS-6 once-log.
+		bool McvSafeCellInEnemyHalf(McvSafeContext ctx, CPos center, int index)
 		{
 			if (ctx.EnemyStarts == null)
 			{
@@ -229,13 +232,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					ctx.OwnBases.Add(baseCenter.Value);
 			}
 
-			if (!McvSafePolicyCA.NearerToEnemyStart(f.Center, ctx.EnemyStarts, ctx.OwnBases))
+			if (!McvSafePolicyCA.NearerToEnemyStart(center, ctx.EnemyStarts, ctx.OwnBases))
 				return false;
 
-			if (mcvEnemyHalfLogged.Add(f.Index))
+			if (index >= 0 && mcvEnemyHalfLogged.Add(index))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): MS-6 field {f.Index} at {f.Center} is nearer to a suspected enemy start than to any own base ({ctx.EnemyStarts.Count} starts, {ctx.OwnBases.Count} own bases), refused at tick {ctx.Now}");
+				Log.Write("debug", $"AI ({player.ClientIndex}): MS-6 field {index} at {center} is nearer to a suspected enemy start than to any own base ({ctx.EnemyStarts.Count} starts, {ctx.OwnBases.Count} own bases), refused at tick {ctx.Now}");
 #endif
 			}
 

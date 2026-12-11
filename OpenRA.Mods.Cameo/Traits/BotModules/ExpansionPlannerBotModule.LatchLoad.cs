@@ -28,6 +28,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			_ = ablateCrawlAdvance.Off(player, AblationIds.CrawlAdvanceOnly);
 			_ = ablateCrawlSearch.Off(player, AblationIds.CrawlAdvanceSearch);
 			_ = ablateMcvDeployFail.Off(player, AblationIds.McvDeployFailPark);
+			_ = ablateTeamClaimHalf.Off(player, AblationIds.TeamClaimEnemyHalf);
 			_ = ablateCrawlAllyAnchor.Off(player, AblationIds.CrawlAllyAnchor);
 			_ = ablateMcvLeaseStall.Off(player, AblationIds.McvLeaseStallRelease);
 			_ = ablateExpRefTxn.Off(player, AblationIds.ExpRefTxn);

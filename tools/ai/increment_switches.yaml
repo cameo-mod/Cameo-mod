@@ -110,6 +110,7 @@ effect_classes:
   AC_cover_map_expansion: capability
   AJ_field_coverage: capability
   AD_spaced_base_placement: neutral
+  teamclaim_enemy_half: restraint    # TEAMCLAIM-HALF-01: an MCV site in the enemy half is refused while the own side has a candidate (the lower tier replaces the ban) and refused on the team-claim path in the same way
   AE_army_first: restraint
   BW_observed_air_threats: restraint
   AF_harvester_spread: capability
@@ -472,6 +473,9 @@ groups:
   expansion_refinery_defence:
     ExpansionPlannerBotModule:
       ExpansionRefineryDefence: true
+  teamclaim_enemy_half:              # TEAMCLAIM-HALF-01: the enemy half is a lower tier (refused while the own side has a candidate, offered when it has none) on the RequestMcv and team-claim paths. Off = the pre-change ban in RequestMcv, no team-path refusal.
+    ExpansionPlannerBotModule:
+      TeamClaimEnemyHalf: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
     ExpansionPlannerBotModule:
       CrawlFieldLookaheadEnabled: true
