@@ -86,6 +86,15 @@ Rules here change only by a maintainer ruling; record the quote and the date whe
   shared default support dir: every launch truncates `perf.log`, and another agent's parallel boot voided two verdicts on
   2026-10-03. NOT `launch-game.cmd` from Git Bash (MSYS `find` shadows cmd's — a false PASS was recorded). Under load
   allow up to 10 minutes. **Rebuild after every branch switch** — stale DLLs fail with "Cannot locate type".
+* **DEV playtest and DEV boot (DEV-ASM-01):** the DEV assembly `OpenRA.Mods.Cameo.Dev.dll` is built only by `CameoDev.proj` (into
+  `artifacts/dev-bin`) and loaded only through the generated `mods/cameo-dev` manifest, so `launch-game.cmd` and a plain
+  solution build into `engine/bin` (mod `cameo`) never write the DEV rows (`ref_owner_shadow`, `bb_pick`, learning, probes),
+  even when `slow_cap` is in `OpenRA.Mods.Cameo.dll`. A DEV playtest therefore starts with `launch-dev.cmd` (builds, runs
+  check C1, starts `Game.Mod=cameo-dev` with `Cameo.BotDecisionLog=True`). A DEV boot gate is
+  `tools\boot_gate.ps1 -Tree <worktree> -Mod cameo-dev`: **C1** (before the launch, `tools\dev\check_dev_assembly.ps1`: DLL next to
+  `OpenRA.exe`, `mods\cameo-dev\mod.yaml` lists it and `rules/dev/logging.yaml`, the release manifest does not, `slow_cap` present)
+  and **C2** (after: `debug.log` has the line `[CAMEO-DEV] Dev assembly loaded`). Release packaging is untouched and still
+  asserts there is no DEV content.
 * **Where worktrees live:** `C:/cameo-wt/<task>` on the C: SSD. Never on `G:` (a USB hard disk: builds, git and boots
   crawl at queue 16) and never under `C:/tmp` (cleaned 2026-10-03; rescue refs `refs/rescue/2026-10-03/*`). Copy the
   engine with PowerShell `robocopy … /E` — Git Bash rewrites robocopy's `/E` switches as paths.

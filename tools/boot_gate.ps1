@@ -4,7 +4,17 @@
 # truncates the shared perf.log — another agent booting in parallel voided two verdicts on 2026-10-03.
 #   powershell -ExecutionPolicy Bypass -File tools\boot_gate.ps1 -Tree C:\cameo-wt\<task> [-SupportDir C:\cameo-wt\_support_<task>]
 # The support dir is created on first use (Logs/ and Replays/ are not copied). Exit 0 = PASS, 1 = FAIL, 2 = machine at the cap.
-param([Parameter(Mandatory = $true)][string]$Tree, [int]$TimeoutSec = 600, [string]$SupportDir = "")
+# DEV-ASM-01: -Mod cameo-dev boots the DEV build instead (<Tree>\artifacts\dev-bin\OpenRA.exe, Game.Mod=cameo-dev). It adds check C1 before the launch
+# (tools\dev\check_dev_assembly.ps1: the DEV assembly is built and listed) and check C2 after it (debug.log holds the "[CAMEO-DEV] Dev assembly loaded"
+# line that CameoDevLogSinkInstaller writes). The default -Mod cameo is unchanged.
+param([Parameter(Mandatory = $true)][string]$Tree, [int]$TimeoutSec = 600, [string]$SupportDir = "", [ValidateSet("cameo", "cameo-dev")][string]$Mod = "cameo")
+
+$devMode = ($Mod -eq "cameo-dev")
+$devBin = Join-Path $Tree "artifacts\dev-bin"
+if ($devMode) {
+	& (Join-Path $PSScriptRoot "dev\check_dev_assembly.ps1") -BinDir $devBin
+	if ($LASTEXITCODE -ne 0) { Write-Output "BOOT GATE FAIL: check C1 (the DEV assembly is not built or not listed in $devBin)"; exit 1 }
+}
 
 if (-not $SupportDir) { $SupportDir = Join-Path (Split-Path $Tree -Parent) ("_support_" + (Split-Path $Tree -Leaf)) }
 if (-not (Test-Path (Join-Path $SupportDir "Content"))) {
@@ -25,9 +35,16 @@ $launchTime = Get-Date
 
 $engine = Join-Path $Tree "engine"
 $mods = (Join-Path $Tree "mods") + ",./mods"
+$exePath = Join-Path $engine "bin\OpenRA.exe"
+$workDir = $engine
 $launchArgs = @("Game.Mod=cameo", "Engine.EngineDir=..", "Engine.ModSearchPaths=$mods")
+if ($devMode) {
+	$exePath = Join-Path $devBin "OpenRA.exe"
+	$workDir = $devBin
+	$launchArgs = @("Game.Mod=cameo-dev", "Engine.EngineDir=`"$devBin`"", "Engine.ModSearchPaths=`"$devBin\mods`"")
+}
 $launchArgs += "Engine.SupportDir=$SupportDir"
-$proc = Start-Process -FilePath (Join-Path $engine "bin\OpenRA.exe") -WorkingDirectory $engine -PassThru -ArgumentList $launchArgs
+$proc = Start-Process -FilePath $exePath -WorkingDirectory $workDir -PassThru -ArgumentList $launchArgs
 Write-Output "PID=$($proc.Id) tree=$Tree"
 
 $reached = $false
@@ -58,4 +75,16 @@ Start-Sleep -Seconds 2
 $new = @(Get-ChildItem (Join-Path $logDir "exception-*.log") -ErrorAction SilentlyContinue | ForEach-Object Name | Where-Object { $_ -notin $before })
 Write-Output ("MENU " + $(if ($reached) { "REACHED" } else { "NOT REACHED" }) + $(if ($exited) { " (process exited by itself)" } else { "" }))
 Write-Output ("NEW EXCEPTIONS: " + $(if ($new.Count) { $new -join ", " } else { "none" }))
-if ($reached -and $new.Count -eq 0) { Write-Output "BOOT GATE PASS"; exit 0 } else { Write-Output "BOOT GATE FAIL"; exit 1 }
+$c2 = $true
+if ($devMode) {
+	# Check C2: the marker line proves the DEV assembly was loaded by the cameo-dev manifest (debug.log of the isolated support dir).
+	$c2 = $false
+	$debugLog = Join-Path $logDir "debug.log"
+	if (Test-Path $debugLog) {
+		$fs = [System.IO.File]::Open($debugLog, 'Open', 'Read', 'ReadWrite')
+		$debugText = (New-Object System.IO.StreamReader($fs)).ReadToEnd(); $fs.Close()
+		$c2 = $debugText.Contains("[CAMEO-DEV] Dev assembly loaded")
+	}
+	Write-Output ("C2 " + $(if ($c2) { "PASS" } else { "FAIL" }) + ": debug.log " + $(if ($c2) { "has" } else { "has no" }) + " the [CAMEO-DEV] Dev assembly loaded line")
+}
+if ($reached -and $new.Count -eq 0 -and $c2) { Write-Output "BOOT GATE PASS"; exit 0 } else { Write-Output "BOOT GATE FAIL"; exit 1 }

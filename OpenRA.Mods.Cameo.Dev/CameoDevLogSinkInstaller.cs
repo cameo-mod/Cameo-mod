@@ -209,6 +209,9 @@ namespace OpenRA.Mods.Cameo.Dev
 
 	public sealed class CameoDevLogSinkInstaller : INotifyCreated, IWorldLoaded, ITick, IGameOver, INotifyActorDisposing
 	{
+		/// <summary>DEV-ASM-01 (check C2): the one debug.log line that proves this assembly was loaded through the cameo-dev manifest. tools/boot_gate.ps1 -Mod cameo-dev reads it.</summary>
+		public const string DevAssemblyLoadedMarker = "[CAMEO-DEV] Dev assembly loaded";
+
 		CameoDevLogSink sink;
 		CameoLogHub hub;
 		BotDecisionLogSinkDev decisions;
@@ -222,6 +225,7 @@ namespace OpenRA.Mods.Cameo.Dev
 
 		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
 		{
+			Log.Write("debug", DevAssemblyLoadedMarker + " (world " + world.Type + ")");
 			sink.StartFlight(world);
 
 			// BOT-DECISION-LOG-01 WP1: optional, host-only, OFF unless Cameo.BotDecisionLog=True is passed.
