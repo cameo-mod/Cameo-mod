@@ -1854,7 +1854,6 @@ ra1_soviets_doctrine_inferno =
       All Grenadiers, Mortars, Flame Weapons and Artilleries have 25% more firepower
       and take 20% less damage
       Replaces Rocket Soldiers with Fire Rocket Soldiers
-      Unlocks Heatray Tank
       Unlocks Incendiary Bullets and Scorched Earth Upgrades
 
 ra1_soviets_doctrine_teslaandexperimentaltech =
@@ -1882,6 +1881,7 @@ ra1_soviets_doctrine_nuclearwar =
       All Vehicles have 10% higher Firepower and Speed
       Replaces V2 Rocket Launcher with Nuclear V2 Rocket Launcher
       Unlocks Kotin Nuclear Tank
+      Unlocks Heatray Tank
       Unlocks Unstable Isotopes, Thermonuclear Rockets and Nuclear Tank Shells Upgrades
 
 ra1_soviets_upgrade_hazmatsuits =

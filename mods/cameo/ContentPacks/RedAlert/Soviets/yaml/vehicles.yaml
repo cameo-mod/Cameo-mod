@@ -1092,7 +1092,6 @@ ra1_soviets_heatraytank:
 	Inherits@EMP: ^FrontalEMP
 	Inherits@TeslaTargeting: ^PrioritizeTesla
 	Inherits@InfernoDoctrineRA1: ^InfernoDoctrineRA1
-	Inherits@HeavyArmorDoctrineRA1: ^HeavyArmorDoctrineRA1
 	Inherits@NuclearWarDoctrineRA1: ^NuclearWarDoctrineRA1
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
 	Inherits@ScorchedEarthTeamUpgradeRA1: ^ScorchedEarthTeamUpgradeRA1
