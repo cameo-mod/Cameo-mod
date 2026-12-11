@@ -86,3 +86,13 @@ Constructed by BotWeaponModelTable (:36, :46, :59, :93) and stored by BotTargetM
 
 - Read-only: git grep on master (acb5b78e7) for every member and helper name, excluding BotTargetModel.cs for the reader list.
 - No build, no test run, no yaml or C# edit.
+
+## 10. Errata after review (Fable 1d68b85e2 = PASS, dc67d0f3; N1)
+
+- **N1, test reader missed in section 5.** WeaponModelParityTest.cs:153 reads `ShieldHpFactor` and :159 reads `ReferenceHpMeasured`. Both belong in the S3 test list next to :126-156.
+- **Members missed in section 1.**
+  - `ReferenceHpMeasured` (:271): sum of Engagement times HpByMacro over the density keys. It survives S3 if HpByMacro comes from the file.
+  - `ShieldHpFactor` (:391): `100 / PseudoArmorMean("Shield")`, or 1.0 when the mean is not positive. After S3 it must be re-derived from the file's `ShieldVersusMean` with the same formula. The value is identical, so the parity test (:153, against `_model.json` `shield_hp_factor`) still holds.
+  - `EffectiveHp` (:419) reads `ShieldHpFactor` (:404). No readers outside the file.
+- **After S3:** `PseudoArmorMean` has callers only from `ShieldVersusMean` and `ShieldHpFactor`, and both move to the file. It becomes a delete candidate for S3 or M7.
+- **Dead-helper deletion (S1, this branch):** NonClassTemplates and DamageInertTemplates were deleted in b1c029f9d (18 lines). That leaves IsClassBearing (:326) and IsSupplementaryTemplate (:307) with no callers, listed for M7.
