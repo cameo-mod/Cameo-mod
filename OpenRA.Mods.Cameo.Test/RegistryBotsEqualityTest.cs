@@ -43,7 +43,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// ai.yaml: "\t\tBots: ..." under each "\tGrantConditionOnBotOwner@<key>:" block. Anchored per line, so no block eats its neighbour's newline.
 		static Dictionary<string, string> AiBots(string text) =>
-			Regex.Matches(text, @"^\tGrantConditionOnBotOwner@(\w+):\n(?:\t\t[^\n]*\n)*?\t\tBots: ([^\n]+)$", RegexOptions.Multiline)
+			Regex.Matches(text, @"^\tGrantConditionOnBotOwner@(\w+):\n(?:\t\t[^\n]*\n)*?\t\tBots:[ \t]*([^\n]*)$", RegexOptions.Multiline)
 				.ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Trim());
 
 		static string[] Members(string bots) =>
