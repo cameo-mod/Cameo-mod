@@ -134,6 +134,7 @@ effect_classes:
   engineer_parting_lease: restraint    # UBA-SPEC-01 L3-E: a parting order keeps the Engineer lease for PartingLeaseTicks (fix A); a refused renewal drops the job (fix B).
   uba_harv_crate_exclude: restraint    # UBA-HARV-01: a harvester-trait unit is never a crate runner or escort (hunt and escort paths); its own crate lease is released exactly. Refuses units the crate module used to pick.
   unit_repair_claim_first: restraint    # UNIT-REPAIR-01: the Repair lease is claimed before each repair order (RepairNear, Repair, mobile-repairer Move); a refused claim issues no order.
+  teamclaim_enemy_half: restraint    # TEAMCLAIM-HALF-01: an MCV site in the enemy half is refused while the own side has a candidate (the lower tier replaces the ban) and refused on the team-claim path in the same way
   AE_army_first: restraint
   BW_observed_air_threats: restraint
   AF_harvester_spread: capability
@@ -524,6 +525,9 @@ groups:
   unit_repair_claim_first:           # UNIT-REPAIR-01: claim the Repair lease before each repair order; a refused claim issues no order. Off = the order first and the claim after.
     UnitRepairBotModule:
       ClaimBeforeOrder: true
+  teamclaim_enemy_half:              # TEAMCLAIM-HALF-01: the enemy half is a lower tier (refused while the own side has a candidate, offered when it has none) on the RequestMcv and team-claim paths. Off = the pre-change ban in RequestMcv, no team-path refusal.
+    ExpansionPlannerBotModule:
+      TeamClaimEnemyHalf: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
     ExpansionPlannerBotModule:
       CrawlFieldLookaheadEnabled: true
