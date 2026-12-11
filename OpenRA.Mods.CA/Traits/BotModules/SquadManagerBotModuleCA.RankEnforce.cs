@@ -107,6 +107,11 @@ namespace OpenRA.Mods.CA.Traits
 		int DutyClaimTtl() => dutyClaimTtl >= 0 ? dutyClaimTtl
 			: dutyClaimTtl = DutyTakeRule.ClampTtl(TeamLeadRaiderKnob(DutyTakeRule.TtlKnob, Info.SqDutyClaimTtlTicks, DutyTakeRule.TtlFloor, DutyTakeRule.TtlMax));
 
+		/// <summary>N1: the claim no longer stands (its order closed, its squad no longer lists the unit, or the TTL ran out). Shared by the B1 judge and the B2 view.</summary>
+		bool DutyStale(Actor unit, (DutyHold Hold, object Squad) entry) =>
+			DutyTakeRule.Stale(entry.Hold, DutyOrderLive(entry.Hold.Seq), entry.Squad != null, entry.Squad != null && Members.Contains(unit, entry.Squad),
+				World.WorldTick, DutyClaimTtl());
+
 		/// <summary>
 		/// B1: may this claim take the unit from its current holder? True when the row is off, the unit has no map entry, or DutyTakeRule allows it. A refusal leaves the unit
 		/// where it is, is counted and writes one rate-limited decision row (topic duty_refuse).
@@ -117,9 +122,7 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 
 			var hold = entry.Hold;
-			var stale = DutyTakeRule.Stale(hold, DutyOrderLive(hold.Seq), entry.Squad != null, entry.Squad != null && Members.Contains(unit, entry.Squad),
-				World.WorldTick, DutyClaimTtl());
-			var why = DutyTakeRule.Refuse(site, claimant, claimantCore, claimantSeq, hold, stale);
+			var why = DutyTakeRule.Refuse(site, claimant, claimantCore, claimantSeq, hold, DutyStale(unit, entry));
 			if (why == null)
 				return true;
 
