@@ -95,6 +95,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			foreach (var source in player.PlayerActor.Info.TraitInfos<SupportPowerBotASModuleInfo>())
 				foreach (var decision in source.Decisions)
 					decisions.TryAdd(decision.OrderName, decision);
+
 			// ROW-G G-SP-2: the condition is granted at enable, so the engine AS mounts are off before the first bot tick. The tick grant stays as a fallback.
 			if (Active && activeToken == Actor.InvalidConditionToken)
 				activeToken = self.GrantCondition(Info.ActiveCondition);
