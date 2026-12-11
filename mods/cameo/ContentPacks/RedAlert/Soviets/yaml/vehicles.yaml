@@ -1524,7 +1524,6 @@ ra1_soviets_mobileironcurtain:
 	Inherits: ^Vehicle
 	Inherits@Template: ^EpicVehicleTemplate
 	Inherits@selection: ^SelectableSupportUnit
-	Inherits@bot: ^BotAutoDeployOnAttack
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 191
@@ -1555,11 +1554,7 @@ ra1_soviets_mobileironcurtain:
 		CooldownTicks: 750
 		ShowSelectionBar: true
 		PauseOnCondition: disabled || blinded
-	# Unarmed, so the template's Attack trigger never fires: deploy when hit, at most one order a second.
-	IssueOrderToBot@AI:
-		OrderName: GrantTimedConditionOnDeploy
-		OrderTrigger: Damage
-		OrderInterval: 25
+	# Bot use: DeployBotModule (TimedAbility mode, group "mic" in ai.yaml) is the single issuer of this deploy.
 	ProximityExternalCondition@MOBILEIRONCURTAIN:
 		RequiresCondition: mic-deployed
 		Condition: invulnerability
