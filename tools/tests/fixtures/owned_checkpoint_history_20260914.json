@@ -149,7 +149,7 @@
        }
       }
      ],
-     "current_hash": "c3948b425d29363a6bd8217d69df377c55479c20880fefc762a2883f4ae9d5a2"
+     "current_hash": "5964d674b350d49d635220c98c111c5fd2aac9dfb77e3a5cdc8f0d387bc52b54"
     },
     "ra1_allies_sheridanassaulttank": {
      "changes": [
@@ -247,7 +247,7 @@
        }
       }
      ],
-     "current_hash": "9a24448634a3e88c83db57ee6baaab4b6dd07c40af76e9a7641f6e239afced21"
+     "current_hash": "8dbb05e23b3995ec30e372c641e95fc392a5df30a6459589f4f154efe1588ea9"
     },
     "ra1_soviets_commissar": {
      "changes": [
@@ -351,7 +351,7 @@
        }
       }
      ],
-     "current_hash": "2c9778d4456e8fe622679cbfb2c21777cc62f2c8c7325a1fa93c8fc411af8e32"
+     "current_hash": "8d369c4e920e74286a58ca3fe42bc8b74c566af6e677dac5cb8e395fdeaee2da"
     },
     "ra1_soviets_cyberdog": {
      "changes": [
@@ -466,7 +466,7 @@
        }
       }
      ],
-     "current_hash": "31c3c6a249f9475fcf943ebc26ffc3bf221595081b96fbe6f3be18cb194ecac7"
+     "current_hash": "7f5008d15ce6f9d1365bdde5d7874866ee6aa22f1ee40e683549e745f065b607"
     },
     "ra1_soviets_samsite": {
      "changes": [
@@ -548,7 +548,7 @@
        ]
       }
      ],
-     "current_hash": "cef7be429526a81019724eaa572d0a760b7f363e1dfbdaa8a4e43289c32fc326"
+     "current_hash": "e14396cbe317cc4f469545e931e66aab34e2e46c3f63575b831d3f6cfb192db7"
     }
    },
    "resolved_weapons": {
@@ -8448,9 +8448,32 @@
       {
        "path": [
         "PhysicalStateAura@EnemyProximity",
+        "ConsumerDriven"
+       ],
+       "current": "true",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
+        "PhysicalStateAura@EnemyProximity",
         "RequiresCondition"
        ],
        "current": "EnemyProximityDemand",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
+        "PhysicalStateAuraConsumer@EnemyProximity"
+       ],
+       "current": {
+        "PhysicalStateName": "EnemyProximity",
+        "Range": "10000",
+        "RequiresCondition": "EnemyProximityEnabled"
+       },
        "checkpoint": {
         "__owned_history_missing__": true
        }
@@ -8842,6 +8865,17 @@
        }
       },
       {
+       "path": [
+        "Targetable@ironcurtain"
+       ],
+       "current": {
+        "TargetTypes": "IronCurtainable"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
        "checkpoint": {
         "__owned_history_missing__": true
        },
@@ -8901,7 +8935,7 @@
        }
       }
      ],
-     "current_hash": "d6e3c7c0ecf22544893d49ec5f5abdf1856599c0a25018e4179ab94de23ffd96"
+     "current_hash": "6b5855b7b9bd006469a990f5c68f91a1a16a3c8a6442f6f65cfe4d7b02a328ee"
     },
     "ra1_soviets_flaktruck": {
      "changes": [
@@ -9141,9 +9175,32 @@
       {
        "path": [
         "PhysicalStateAura@EnemyProximity",
+        "ConsumerDriven"
+       ],
+       "current": "true",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
+        "PhysicalStateAura@EnemyProximity",
         "RequiresCondition"
        ],
        "current": "EnemyProximityDemand",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
+        "PhysicalStateAuraConsumer@EnemyProximity"
+       ],
+       "current": {
+        "PhysicalStateName": "EnemyProximity",
+        "Range": "10000",
+        "RequiresCondition": "EnemyProximityEnabled"
+       },
        "checkpoint": {
         "__owned_history_missing__": true
        }
@@ -9423,6 +9480,17 @@
       },
       {
        "path": [
+        "Targetable@ironcurtain"
+       ],
+       "current": {
+        "TargetTypes": "IronCurtainable"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "Valued",
         "Cost"
        ],
@@ -9459,7 +9527,7 @@
        }
       }
      ],
-     "current_hash": "84e0c6e092ac6a13a84269d796c019eef1d4bf63430da8f07ca498c647981b67"
+     "current_hash": "c7a98d2694a2c04adca0c14d3fb400ca0d11cefecc4be4880aa304592e8c3641"
     },
     "ra1_soviets_monstertank": {
      "changes": [
@@ -9698,9 +9766,32 @@
       {
        "path": [
         "PhysicalStateAura@EnemyProximity",
+        "ConsumerDriven"
+       ],
+       "current": "true",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
+        "PhysicalStateAura@EnemyProximity",
         "RequiresCondition"
        ],
        "current": "EnemyProximityDemand",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
+        "PhysicalStateAuraConsumer@EnemyProximity"
+       ],
+       "current": {
+        "PhysicalStateName": "EnemyProximity",
+        "Range": "10000",
+        "RequiresCondition": "EnemyProximityEnabled"
+       },
        "checkpoint": {
         "__owned_history_missing__": true
        }
@@ -9980,6 +10071,17 @@
       },
       {
        "path": [
+        "Targetable@ironcurtain"
+       ],
+       "current": {
+        "TargetTypes": "IronCurtainable"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "WithColoredOverlay@SONICDEBUFF"
        ],
        "current": {
@@ -10008,7 +10110,7 @@
        }
       }
      ],
-     "current_hash": "5f36c535645da6d09b5402f52665a87bdf6e134d30cb4b59a525ee93daae9394"
+     "current_hash": "c1be05c9804b8f651544e86507fcc721ab2ee7ec62347a59c3ee60d33c2617e0"
     }
    },
    "resolved_weapons": {
@@ -21869,7 +21971,7 @@
        }
       }
      ],
-     "current_hash": "531f70c55be454876954109fb79c1f17b90d87f5df287bc86bea84262713f8dc"
+     "current_hash": "520625bc136640b86039b506a460cdb85e6a5a97ca86352fa9e75f07fbba2e21"
     },
     "ra1_soviets_nuclearyak": {
      "changes": [
@@ -22003,7 +22105,7 @@
        }
       }
      ],
-     "current_hash": "358879c16254ae62eaa97d1db91cb1ee5dfa80e724caf4854e8f5055a27bbe1a"
+     "current_hash": "82bd48bcc0ffb02dbd1892c82a2b35266203607990a516476d3fe54fbb16f63c"
     },
     "ra1_soviets_su57attackbomber": {
      "changes": [
@@ -22145,7 +22247,7 @@
        }
       }
      ],
-     "current_hash": "3b1a8ed855e04ca1858a9ff069d18e70952157f1cb3a480a579f9c6ff4d5e6e8"
+     "current_hash": "95aeaf2b44453b77aad641e39a54070ea73207c146bcfb152ae4e7dcf709f1eb"
     },
     "ra1_soviets_teslayak": {
      "changes": [
@@ -22295,7 +22397,7 @@
        }
       }
      ],
-     "current_hash": "a7af69b6cf49cf54f5406e690a6c126c7f8d5ec2a42e61692331cded6e67b5e0"
+     "current_hash": "3904c4d4db8c0e82e7d1c9cc473c30cfafb75bdc5a52746327957c2bdfdf889a"
     },
     "ra1_soviets_yakscoutplane": {
      "changes": [
@@ -22407,7 +22509,7 @@
        }
       }
      ],
-     "current_hash": "bd5224da74be2d59444019a3b8591869f4eee04ca7d112a11e02cbd7b2381d08"
+     "current_hash": "f338bbf2acccbac4d50eeb0bdb9f73705c27cb40d22960d708435bdc87315c33"
     }
    },
    "resolved_weapons": {

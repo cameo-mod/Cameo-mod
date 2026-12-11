@@ -208,18 +208,18 @@
     }
   },
   "actor_hashes": {
-    "ra1_allies_raspy": "da0e0d2a5db727866b5a349a2548b5f23a837400ddbca9d41ee94d69855721ad",
-    "ra1_soviets_flametower": "48e5eb6a7dea72f0e7dd4a5e7e12db1b6e116107114a55aa92a98b0066829d4a",
-    "ra1_soviets_submarine": "9327c2e43fb16d85c17128338bc804961de008aaf7d6a7ebaea7436594ce5016",
-    "ra1_soviets_su57attackbomber": "2405e6f641dd3cd4d96f198de9dd9ece490656e2167d3c4d52855989801fed80",
-    "ra1_allies_reconranger": "af87f546a47a44a8456dc495f26eda4ddd3fff5954a4e6472bbefa3c02ccd265",
-    "ra1_allies_phasetransport": "f622448cc9c998d8316de2a4c3ee4601ff9d08a97f04ecbda20245f3667550e0",
-    "ra1_allies_chronotank": "029fb673a103ef97942818ffcfdfe7af3c2f9d5bcec03396ea1f078cfb4dfa67",
-    "ra1_allies_heavyaatank": "622c6243255b92d38dcd0f2bc2789d11e9b79514b142307c2b3379a390737d1e",
-    "ra1_soviets_hammertank": "d152f5c0566c1bb72f8865bdd103846721f24cab3feaff0fa448f46f404c9764",
-    "ra1_soviets_heatraytank": "3a2e6b2d04f3844a0208cd9a1cc662c4fbb126c6875eb98a8718bf328378e7da",
-    "ra1_soviets_grad": "2d9e68b55192391020fa32643f819da95a8cf2083e4e743e910922414f30be03",
-    "ra1_allies_apc": "b4d3b4f75ffa05417416ab2452a96c10d9d35b6437ab1754fb077d5ba48289cf"
+    "ra1_allies_raspy": "39345646e7be50a313741954dcdec608cb7525079465fb6ecd78d61334c5142f",
+    "ra1_soviets_flametower": "195ee31c061e82b71cee89b4af9857ad5d425438c8063e1a7ee101d99ac90934",
+    "ra1_soviets_submarine": "45c78d227cab0c89bbd78846388e2587d7896a91d6fb329885fa35a86fe907f1",
+    "ra1_soviets_su57attackbomber": "e83a426d5f6bb2df9e56f7dd0caa5b79d51214307c1f59abfb5d3c219e9b97a6",
+    "ra1_allies_reconranger": "716c43f2b6d94f1018db71c305f0503987378955343d923421da67bfefe7e7ec",
+    "ra1_allies_phasetransport": "b5fc3f669d48d36b414d3f6df66c65f2cec15e18ff99616c08d388da1a686d3e",
+    "ra1_allies_chronotank": "bc12778e783056c916c71df1b9423ca43665b89862e696a15019d20152465e1e",
+    "ra1_allies_heavyaatank": "815af6b67545268f66979da0faba120e3ae6250af5c6ebe5d3976cefd874a0ca",
+    "ra1_soviets_hammertank": "d10faab389d1d8c9b36a421f5fc5070dcb233dd315cdfcbfe0d7fbf41bc5641d",
+    "ra1_soviets_heatraytank": "31453b68ecac9b1bcabe988f43afd1ec29daf1bd990e1c2d7c25e7a39b6cac3a",
+    "ra1_soviets_grad": "77f444a9a3b3228fb81af828e4bffbbc568c6bbbce07883700e6dd551b1ebcf3",
+    "ra1_allies_apc": "5b69451049a8cd04f9cf489527aeb15edacb3e027348f25217ea14f1373f279a"
   },
   "external_selector_file_sha256": "d16ce282ae9f0c777059decb6ded2d512f7fd6f03d2c37c60c89c44261ad39e6",
   "external_flame_selector": [

@@ -1,13 +1,13 @@
 {
   "counts": {
-    "concrete_weapons": 2524,
+    "concrete_weapons": 2534,
     "excess_main_warhead_instances_all_concrete": 184,
     "excess_main_warhead_instances_direct_actor_armament": 1,
     "excess_main_warhead_instances_indirect_weapon_graph": 99,
     "excess_main_warhead_instances_transitive_weapon_graph": 100,
     "excess_main_warhead_instances_unreached": 84,
-    "main_warhead_instances_all_concrete": 2378,
-    "main_warhead_instances_transitive_weapon_graph": 1979,
+    "main_warhead_instances_all_concrete": 2384,
+    "main_warhead_instances_transitive_weapon_graph": 1984,
     "reviewed_excess_main_warhead_instances_all_concrete": 0,
     "reviewed_excess_main_warhead_instances_transitive_weapon_graph": 0,
     "reviewed_stacked_main_all_concrete": 0,

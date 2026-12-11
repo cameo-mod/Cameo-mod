@@ -137,14 +137,14 @@
     }
   },
   "actor_hashes": {
-    "td_gdi_humvee": "279d0ef8f3623b8ee35bb5e394e5fa071f05936ca411404ee5e68495145eda09",
-    "td_gdi_heavysniper": "7469a5c0000b55ce2f37260effd7b5241dd6cbf500b47474e0f15c840c006994",
-    "td_gdi_officer": "b91ed83bde95255bd60cbed461e4e740342ef50c1561caa5d362a0b4d23e01ac",
-    "td_gdi_havoc": "56e544c8627c1270ccf0de7b8d6d0d2cf438d55cc2ca34007a7239caa19c50d3",
-    "td_nod_apacheattackhelicopter": "5826390ea658d76fc93e9adc29a9f29ae4c0cdc580c6063ac6cf5c28f99ad265",
-    "td_nod_laserturret": "adc84ee234bf57e0a7d6f10443f59af320b9930e35f66fc2cb64ae2a5cea110e",
-    "td_nod_venom": "2c2fe03f5261e770189cf55a2e46af8052336aa17b53fba04dd794a5f69d5ad6",
-    "td_nod_reconbike": "f5cd1e039b9454e1df80d51d6c59aa6e4f1ef0d1883b0e93c1e565a8d3016d9f"
+    "td_gdi_humvee": "063525e1204331cb3e24d13beddee082724964c4e3b3b81405c31e9855196c40",
+    "td_gdi_heavysniper": "e871cb5f0c059b049d9839b85dbec801cfeff108dab5785d1da3a9b02dc04ead",
+    "td_gdi_officer": "5a4f9af62ad071860a800860e66f22cafb20e8bb8945698275b4ef5d4d2d7b23",
+    "td_gdi_havoc": "ef057950f96de0f8fcef3d126471081ae4b6a7ab423fcdfa2cad3f59ed31be07",
+    "td_nod_apacheattackhelicopter": "09dd6f43910583cd49329a6bb575d0115b8aaea70919dabce657c3803c995058",
+    "td_nod_laserturret": "f98ebfcaf38a3328ec33d2ed5277641cd66cbc47aeb12fb1dcb1b5a9ca1554cb",
+    "td_nod_venom": "ea612b096a68b45da52a26b0a1b2702ac4ec70b372602ec6743111d806f59bb5",
+    "td_nod_reconbike": "d9fd9ddd0cf9e3924fdd9e7fa24fa69e6f1b285c8e130883c2ba87d52a80ed1a"
   },
   "renamed_inheritance_links": [],
   "raw_ordered_hashes": {

@@ -3,7 +3,7 @@
  "weapons": {
   "DTAtomic": {
    "analyse": {
-    "k": 3.1754242998,
+    "k": 3.1759035059,
     "sigma": 0.0,
     "instant": true,
     "parts": [
@@ -12,50 +12,50 @@
       "kind": "flat",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 2.1918109868,
+      "secondary": 2.1918949375,
       "share": 0.25,
       "tag": "Tesla_Super",
-      "versus": 1.169601556
+      "versus": 1.1697290438
      },
      {
       "footprint": 97.0722217334,
       "kind": "chip",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 3.0559305925,
+      "secondary": 3.0556515247,
       "share": 0.125,
       "tag": "Tesla_Super_ExtraDamage",
-      "versus": 1.5713379092
+      "versus": 1.5718802555
      },
      {
       "footprint": 54.9276974829,
       "kind": "flat",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 1.6566806603,
+      "secondary": 1.6567292336,
       "share": 0.625,
       "tag": "Nuclear_Super",
-      "versus": 0.7702293827
+      "versus": 0.7702840385
      },
      {
       "footprint": 42.4690970084,
       "kind": "pct_folded",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 2.2172207946,
+      "secondary": 2.2172472051,
       "share": 0.05,
       "tag": "Tesla_Super",
-      "versus": 0.2404780794
+      "versus": 0.2405211419
      },
      {
       "footprint": 54.9276974829,
       "kind": "pct_standalone",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 1.6566806603,
+      "secondary": 1.6567292336,
       "share": 0.0625,
       "tag": "Nuclear_Super_Percentage",
-      "versus": 0.7702293827
+      "versus": 0.7702840385
      }
     ]
    },
@@ -162,7 +162,7 @@
   },
   "DragunovSniper": {
    "analyse": {
-    "k": 8.58493e-05,
+    "k": 8.59087e-05,
     "sigma": 261.608,
     "instant": false,
     "parts": [
@@ -174,7 +174,7 @@
       "secondary": 0.0,
       "share": 0.9950248756,
       "tag": "CannonAP_Heavy",
-      "versus": 1.0957371126
+      "versus": 1.0965141592
      },
      {
       "footprint": 9.987e-07,
@@ -184,7 +184,7 @@
       "secondary": 0.0,
       "share": 0.0049751244,
       "tag": "LegacyRailgunExtraDamage",
-      "versus": 0.0254445697
+      "versus": 0.0254237632
      },
      {
       "footprint": 9.987e-07,
@@ -194,7 +194,7 @@
       "secondary": 0.0,
       "share": 0.039800995,
       "tag": "RailgunWeaponPercentage",
-      "versus": 0.190421423
+      "versus": 0.1904417839
      },
      {
       "footprint": 9.987e-07,
@@ -204,7 +204,7 @@
       "secondary": 0.0,
       "share": 0.039800995,
       "tag": "TankDestroyerCannonPercentage",
-      "versus": 0.0965786329
+      "versus": 0.0966044783
      },
      {
       "footprint": 9.987e-07,
@@ -214,7 +214,7 @@
       "secondary": 0.0,
       "share": 0.039800995,
       "tag": "LightMissilePercentage",
-      "versus": 0.0760426925
+      "versus": 0.0760880185
      },
      {
       "footprint": 9.987e-07,
@@ -224,7 +224,7 @@
       "secondary": 0.0,
       "share": 0.039800995,
       "tag": "HeavyCannonPercentage",
-      "versus": 0.2009398589
+      "versus": 0.2008799933
      },
      {
       "footprint": 9.987e-07,
@@ -234,7 +234,7 @@
       "secondary": 0.0,
       "share": 0.039800995,
       "tag": "FlakWeaponPercentage",
-      "versus": 0.1231183445
+      "versus": 0.1230918677
      }
     ]
    },
@@ -483,7 +483,7 @@
   },
   "FirehawkBomb": {
    "analyse": {
-    "k": 2.0584288398,
+    "k": 2.0585989627,
     "sigma": 0.0,
     "instant": false,
     "parts": [
@@ -492,40 +492,40 @@
       "kind": "flat",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 1.2938954663,
+      "secondary": 1.2939334028,
       "share": 1.0,
       "tag": "Nuclear_Super",
-      "versus": 0.7702293827
+      "versus": 0.7702840385
      },
      {
       "footprint": 1.4940333715,
       "kind": "pct_standalone",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 0.1434281593,
+      "secondary": 0.1434279638,
       "share": 0.25,
       "tag": "HeavyBombPercentage",
-      "versus": 0.1886643646
+      "versus": 0.1886371522
      },
      {
       "footprint": 24.2680554333,
       "kind": "pct_standalone",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 2.2969505785,
+      "secondary": 2.2970603495,
       "share": 0.25,
       "tag": "NuclearWarheadPercentage",
-      "versus": 0.1932882565
+      "versus": 0.1933397366
      },
      {
       "footprint": 1.2134027717,
       "kind": "pct_standalone",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 0.0617356774,
+      "secondary": 0.0617326266,
       "share": 0.25,
       "tag": "ShrapnelWeaponPercentage",
-      "versus": 0.1464186829
+      "versus": 0.1463543425
      },
      {
       "footprint": 0.6530466306,
@@ -535,7 +535,7 @@
       "secondary": 0.0,
       "share": 0.25,
       "tag": "MediumFlameWeaponPercentage",
-      "versus": 0.1423141333
+      "versus": 0.1422880663
      }
     ]
    },
@@ -736,7 +736,7 @@
   },
   "RAAtomic": {
    "analyse": {
-    "k": 3.1396414016,
+    "k": 3.1400415276,
     "sigma": 0.0,
     "instant": true,
     "parts": [
@@ -745,50 +745,50 @@
       "kind": "flat",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 1.6566806603,
+      "secondary": 1.6567292336,
       "share": 0.625,
       "tag": "Nuclear_Super",
-      "versus": 0.7702293827
+      "versus": 0.7702840385
      },
      {
       "footprint": 97.0722217334,
       "kind": "flat",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 2.208294193,
+      "secondary": 2.2083051358,
       "share": 0.25,
       "tag": "Tesla_Super",
-      "versus": 1.1189795225
+      "versus": 1.1190345519
      },
      {
       "footprint": 97.0722217334,
       "kind": "chip",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 3.0559305925,
+      "secondary": 3.0556515247,
       "share": 0.125,
       "tag": "Tesla_Super_ExtraDamage",
-      "versus": 1.5713379092
+      "versus": 1.5718802555
      },
      {
       "footprint": 54.9276974829,
       "kind": "pct_standalone",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 1.6566806603,
+      "secondary": 1.6567292336,
       "share": 0.0625,
       "tag": "Nuclear_Super_Percentage",
-      "versus": 0.7702293827
+      "versus": 0.7702840385
      },
      {
       "footprint": 42.4690970084,
       "kind": "pct_folded",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 2.2172207946,
+      "secondary": 2.2172472051,
       "share": 0.05,
       "tag": "Tesla_Super",
-      "versus": 0.2404780794
+      "versus": 0.2405211419
      }
     ]
    },
@@ -895,7 +895,7 @@
   },
   "TDIonCannonDamage": {
    "analyse": {
-    "k": 5.849138944,
+    "k": 5.8496136956,
     "sigma": 0.0,
     "instant": true,
     "parts": [
@@ -904,10 +904,10 @@
       "kind": "flat",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 2.1918109868,
+      "secondary": 2.1918949375,
       "share": 0.8888888889,
       "tag": "Tesla_Super",
-      "versus": 1.169601556
+      "versus": 1.1697290438
      },
      {
       "footprint": 89.8816867902,
@@ -924,10 +924,10 @@
       "kind": "pct_folded",
       "rel": 1.0,
       "rounding_share": 0.0,
-      "secondary": 2.2172207946,
+      "secondary": 2.2172472051,
       "share": 0.1777777778,
       "tag": "Tesla_Super",
-      "versus": 0.2404780794
+      "versus": 0.2405211419
      },
      {
       "footprint": 92.6780059348,
@@ -1035,7 +1035,7 @@
   },
   "TS90mm": {
    "analyse": {
-    "k": 0.2640535007,
+    "k": 0.2641885494,
     "sigma": 208.9824046921,
     "instant": false,
     "parts": [
@@ -1047,7 +1047,7 @@
       "secondary": 0.0,
       "share": 1.0,
       "tag": "CannonAP_Medium",
-      "versus": 1.0445045546
+      "versus": 1.0450666735
      },
      {
       "footprint": 0.0071905349,
@@ -1057,7 +1057,7 @@
       "secondary": 0.0,
       "share": 1.0,
       "tag": "CannonAP_Medium",
-      "versus": 0.1356035092
+      "versus": 0.1356248347
      }
     ]
    },

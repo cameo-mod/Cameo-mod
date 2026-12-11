@@ -289,6 +289,8 @@ class TdNavalRenameTests(unittest.TestCase):
         if diff in (
                 '/AutoTarget/DynamicWeaponPriority: added "true"',
                 '/GrantConditionOnEnemyProximityDemand@EnemyProximity: added {"Condition": "EnemyProximityDemand"}',
+                # RA2-IRON-TROOPER-01 (747e602e8): ^IronCurtainable gained the IronCurtainable target type.
+                '/Targetable@ironcurtain: added {"TargetTypes": "IronCurtainable"}',
                 '/ProductionCostMultiplier@noobbotplayer: added {"Multiplier": "125", "Prerequisites": "noobbotplayer"}',
                 '/ProductionTimeMultiplier@noobbotplayer: added {"Multiplier": "150", "Prerequisites": "noobbotplayer"}'):
             return True

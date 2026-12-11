@@ -152,6 +152,12 @@ _WAVE_EXACT_ADDITIONS = {
     ("GrantConditionOnEnemyProximityDemand@EnemyProximity",):
         {"Condition": "EnemyProximityDemand"},
     ("PhysicalStateAura@EnemyProximity", "RequiresCondition"): "EnemyProximityDemand",
+    # AURA rework (consumer-driven enemy-proximity aura, master 0a482a815..0db15ceeb) and RA2-IRON-TROOPER-01
+    # (747e602e8: ^IronCurtainable gained the IronCurtainable target type).
+    ("PhysicalStateAura@EnemyProximity", "ConsumerDriven"): "true",
+    ("PhysicalStateAuraConsumer@EnemyProximity",):
+        {"PhysicalStateName": "EnemyProximity", "Range": "10000", "RequiresCondition": "EnemyProximityEnabled"},
+    ("Targetable@ironcurtain",): {"TargetTypes": "IronCurtainable"},
     ("AutoTarget", "DynamicWeaponPriority"): "true",
     ("BotFragile",): "",
     ("RefineryConstructionState",): "",

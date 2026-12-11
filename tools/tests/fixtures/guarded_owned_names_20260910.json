@@ -50,9 +50,9 @@
     }
   },
   "actor_hashes": {
-    "ra1_allies_longbow": "81979db274ab4ede6f02adcdae8f0e74b3e5c7fe06502a59bf746f65e2ffe0c6",
-    "ra1_allies_sheridanassaulttank": "378160e275cb3d0552f29b107bcb8640bc0cfa21a99b1452f2b83d772d37cfa7",
-    "ra1_soviets_grenadier": "f1872873730f12f8ac951c71588f816b067d887f9af29b03dd6d5329ccf6e877"
+    "ra1_allies_longbow": "cb5daacc311a5b88510c8baa1e24a79c10bc0ad864649ccf955b8886b9a8e3ff",
+    "ra1_allies_sheridanassaulttank": "25df2cd84df5ac34107de04d52442ab2c9e88de29404c710b17f6fbca3bb54a9",
+    "ra1_soviets_grenadier": "c3164e765436207a9905a2637e2e05b706cdbc567e8daddbdbb4e3b00b468706"
   },
   "historical_json_hashes": {
     "docs/audit/latest/rule_driven_final_tranches_manifest.json": "9d586ea3348852238007c0a13d6351f94c7368170221e2e7ae74655f65b3da1c",

@@ -96,10 +96,10 @@
     }
   },
   "actor_hashes": {
-    "ra1_allies_sheridanassaulttank": "9aa6f361e8d9142469914611ecd1ac38ed6bbdf123658cc288cb27e8ef373b4f",
-    "ra1_allies_rapierjumpjet": "daa3ab5790562e0ac6d8a35336e8a1abb8a5d10df9688ab34149c9e1a9752f45",
-    "ra1_soviets_commissar": "3fce58f8605827d6022e92e2dc210d11e22fd600295b246ee5766e140bf505cd",
-    "ra1_soviets_cyberdog": "f70a8ebd9af0a92862de20e486e86b19f79d520e9dd93e900cd1e9cf8f4bfd4e",
-    "ra1_soviets_samsite": "ad116bb2e4ff8f35bb8f7602d7cb434a766c2254206d21c9635365e43ad154e3"
+    "ra1_allies_sheridanassaulttank": "165f37a694468fba7bb14ac6d529437c8293dec19b4c9ca7e20a50f07db8f04e",
+    "ra1_allies_rapierjumpjet": "ee288be2c3ad4434a664f01e5ad4ee177473f6a3702db914ac3714928b2e9c88",
+    "ra1_soviets_commissar": "aa505e0ef447c028b173e6b716ba136ec3abce473eb13ca6912fa0a485b4879e",
+    "ra1_soviets_cyberdog": "b06611b12c615aa736bcf478460d995f397999920fe5e8be7a06a033a15754ec",
+    "ra1_soviets_samsite": "a6425a39577ca53e15f0a40877843601ff6f912737e6d47a243cb6ab1c132086"
   }
 }

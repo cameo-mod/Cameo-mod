@@ -75,7 +75,7 @@ class SharedOwnerWrapperTests(unittest.TestCase):
 
     def test_legacy_map_alias_is_exactly_unchanged(self):
         self.assertEqual(digest(node_to_obj(self.rules.resolve('E3'))),
-                         '9be5760a4a119630c2242dcb556d16d65a0ad92b65000872d7b29c7bbaf0078a')
+                         '2cdff8a0db848f0242eaf51c34b456399f3d54d0d728bb338c75f7a9346d0993')
         weapons = {c.get('Weapon') for c in self.rules.resolve('E3').children_named('Armament')}
         self.assertEqual(weapons, {'Rockets', 'RocketsAMT'})
 
