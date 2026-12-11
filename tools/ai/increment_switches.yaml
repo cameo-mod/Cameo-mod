@@ -38,6 +38,7 @@ needs:
   ub_visit_census: [own_asset_index]  # PERF-UB-01 census: CensusOn = UnitVisitCensus && the own-asset index Armed (the census reads the index); without it every site keeps its world walk (fail closed)
 
 effect_classes:
+  perf_bb_lane_b: restraint  # Bounded READY scans can defer the placement order.
   crawl_field_lookahead: restraint
   lease_mission_callers: neutral       # UBA-LEASE-MIGRATE slice 1 (row added with CONSOLIDATE-FINISH R1; the switch has been armed in ai.yaml since its own merge): MCV retarget, harvester reassign and squad move use BeginMission / TryRenewExpected; no new order is issued
   lease_exact_releases: neutral        # CONSOLIDATE-FINISH slice R: module lease releases go by the current token (BotMissionLease.EndExact / EndHeld); it refuses nothing, it only narrows what a release removes
@@ -627,3 +628,6 @@ groups:
   ub_visit_census:                   # PERF-UB-01 census. Needs own_asset_index (the census reads the index; without it the sites keep their world walks). Off = every site walks the world.
     UnitBuilderBotModuleCA:
       UnitVisitCensus: true
+  perf_bb_lane_b:                    # PERF-BB Lane B. Off = synchronous preferred annulus placement.
+    BaseBuilderBotModuleCA@generic:
+      PerfBbLaneB: true

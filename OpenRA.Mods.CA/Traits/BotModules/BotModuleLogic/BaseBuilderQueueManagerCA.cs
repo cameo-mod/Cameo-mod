@@ -1395,7 +1395,6 @@ namespace OpenRA.Mods.CA.Traits
 				frontBackHold = false;
 				PlaceAnywhereReset();
 				crawlSearchYield = false;
-				placementItem = currentBuilding;
 				demandAdvisedDefense = false;
 				uint plugHostId = 0;
 				var plugAcceptedAtOrder = false;
@@ -1544,6 +1543,12 @@ namespace OpenRA.Mods.CA.Traits
 						location = advisedDefense;
 					else
 					{
+						if (heldDemand == null && (type is BuildingType.Building or BuildingType.Defense or BuildingType.Fragile))
+						{
+							placementItem = currentBuilding;
+							placementType = type;
+						}
+
 						CPos? placementCenter;
 						(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
 						if (placementYield)
@@ -1602,204 +1607,216 @@ namespace OpenRA.Mods.CA.Traits
 					}
 				}
 
-				// REFSCAN F2 (sec 3.4): every non-episode PlaceBuilding/PlacePlug passes the reservation mask at
-				// this single emission point, before NotifyPlacement. A blocked placement takes the null-location
-				// branch for its class (a refinery defers; anything else counts a failure). Empty mask = no-op.
-				if (location != null && baseBuilder.PlacementMasked(currentBuilding.Item, location.Value))
+				return FinishReadyPlacement(bot, queue, currentBuilding, actorInfo, plugInfo, type, location,
+					actorVariant, orderString, refineryDefers, advisedDefense != null, plugHostId, plugAcceptedAtOrder);
+			}
+
+			return true;
+		}
+
+		bool FinishReadyPlacement(IBot bot, ProductionQueue queue, ProductionItem currentBuilding, ActorInfo actorInfo,
+			PlugInfo plugInfo, BuildingType type, CPos? location, int actorVariant, string orderString,
+			bool refineryDefers, bool advisedDefense, uint plugHostId, bool plugAcceptedAtOrder, bool preferredIncomplete = false)
+		{
+			// REFSCAN F2 (sec 3.4): every non-episode PlaceBuilding/PlacePlug passes the reservation mask at
+			// this single emission point, before NotifyPlacement. A blocked placement takes the null-location
+			// branch for its class (a refinery defers; anything else counts a failure). Empty mask = no-op.
+			if (location != null && baseBuilder.PlacementMasked(currentBuilding.Item, location.Value))
+			{
+				AIUtils.BotDebug($"{player} {currentBuilding.Item} at {location.Value}: reserved by a refinery search at tick {world.WorldTick}");
+				location = null;
+			}
+
+			// PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): no cell from the preferred zone = a bounded search of every cell near our own
+			// buildable area. A found cell is placed now; a spent budget keeps the building READY (no failure budget, no cancel) and the next visit resumes the pass.
+			// Only a pass that ran to its end with no legal cell falls through to the failure path below. Plugs and a deferring law refinery have their own paths.
+			if (location == null && PlaceAnywhereOn && !refineryDefers && plugInfo == null)
+			{
+				var anywhere = PlaceAnywhereSearch(currentBuilding.Item, actorInfo, queue.Actor);
+				if (anywhere.Cell != null)
 				{
-					AIUtils.BotDebug($"{player} {currentBuilding.Item} at {location.Value}: reserved by a refinery search at tick {world.WorldTick}");
-					location = null;
+					location = anywhere.Cell;
+					actorVariant = 0;
+					PlaceAnywhereLog("placed_anywhere", currentBuilding.Item, location, true);
 				}
-
-				// PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): no cell from the preferred zone = a bounded search of every cell near our own
-				// buildable area. A found cell is placed now; a spent budget keeps the building READY (no failure budget, no cancel) and the next visit resumes the pass.
-				// Only a pass that ran to its end with no legal cell falls through to the failure path below. Plugs and a deferring law refinery have their own paths.
-				if (location == null && PlaceAnywhereOn && !refineryDefers && plugInfo == null)
+				else if (!anywhere.Complete)
 				{
-					var anywhere = PlaceAnywhereSearch(currentBuilding.Item, actorInfo, queue.Actor);
-					if (anywhere.Cell != null)
-					{
-						location = anywhere.Cell;
-						actorVariant = 0;
-						PlaceAnywhereLog("placed_anywhere", currentBuilding.Item, location, true);
-					}
-					else if (!anywhere.Complete)
-					{
-						PlaceAnywhereLog("search_continues", currentBuilding.Item, null, false);
-						return false;
-					}
-					else
-						PlaceAnywhereLog("no_legal_cell", currentBuilding.Item, null, false);
+					PlaceAnywhereLog("search_continues", currentBuilding.Item, null, false);
+					return false;
 				}
+				else
+					PlaceAnywhereLog("no_legal_cell", currentBuilding.Item, null, false);
+			}
 
-				if (location == null)
+			if (preferredIncomplete && location == null)
+				return false;
+
+			if (location == null)
+			{
+				// FIX-RA-REFINERY: under the law a siteless refinery defers — it must not spend
+				// shared failure budget here, or one unreachable field would saturate the latch
+				// and starve every other structure indefinitely. REF-2 P1a: the defer is now a
+				// hold (the completed item is retained); the old cancel ate anchors and refunds
+				// through the re-queue loop while no site existed.
+				if (refineryDefers)
 				{
-					// FIX-RA-REFINERY: under the law a siteless refinery defers — it must not spend
-					// shared failure budget here, or one unreachable field would saturate the latch
-					// and starve every other structure indefinitely. REF-2 P1a: the defer is now a
-					// hold (the completed item is retained); the old cancel ate anchors and refunds
-					// through the re-queue loop while no site existed.
-					if (refineryDefers)
+					// Maintainer ruling 2026-10-16: cancellation is permitted ONLY on a
+					// proven total-domain exhaustion — the tiered fallback's TERMINAL
+					// pass enumerated the whole map unconditionally (provider squares
+					// serve the bounded tiers only, never the certificate) under the
+					// fully-relaxed bound and found no legal cell. Same cancel machinery
+					// as a saturation cancel, but never on a budget — only on that proof.
+					if (refineryExhausted)
 					{
-						// Maintainer ruling 2026-10-16: cancellation is permitted ONLY on a
-						// proven total-domain exhaustion — the tiered fallback's TERMINAL
-						// pass enumerated the whole map unconditionally (provider squares
-						// serve the bounded tiers only, never the certificate) under the
-						// fully-relaxed bound and found no legal cell. Same cancel machinery
-						// as a saturation cancel, but never on a budget — only on that proof.
-						if (refineryExhausted)
+						// BF5B8247(c)/6722A484: the verdict alone is stale evidence — the
+						// certificate re-verifies the exact atom sequence against the live
+						// world at the cancel point; any drift (or a no-provider scan that
+						// could never certify) fails closed to the deferred hold.
+						// NO-CANCEL-01 (bb_no_cancel, site 4, class (b)): the certificate is the unplaceable proof; the guard adds the READY read
+						// (row on) and can only withhold the cancel, which then ends in the stale-certificate hold below.
+						if (CertificateAuthorizes(queue, currentBuilding.Item, currentBuilding)
+							&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))
 						{
-							// BF5B8247(c)/6722A484: the verdict alone is stale evidence — the
-							// certificate re-verifies the exact atom sequence against the live
-							// world at the cancel point; any drift (or a no-provider scan that
-							// could never certify) fails closed to the deferred hold.
-							// NO-CANCEL-01 (bb_no_cancel, site 4, class (b)): the certificate is the unplaceable proof; the guard adds the READY read
-							// (row on) and can only withhold the cancel, which then ends in the stale-certificate hold below.
-							if (CertificateAuthorizes(queue, currentBuilding.Item, currentBuilding)
-								&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))
-							{
-								AIUtils.BotDebug($"{player} cancels {currentBuilding.Item}: refinery domain exhausted at tick {world.WorldTick}");
-								baseBuilder.TraceNoCancel(NoCancelRowOn, "CANCEL-UNPLACEABLE", 4, currentBuilding.Item, queue.Actor);
-								var cancelTarget = BaseBuilderQueueEvalCA.CancelBindTarget(
-									queue.AllQueued(), i => i.Item, currentBuilding.Item, currentBuilding);
-								NotePendingTerminal(queue, cancelTarget, currentBuilding.Item, BotQueueTransitionKind.Cancelled,
-									BotQueueTransitionReason.RefineryDomainExhausted, BotQueueCancellationClass.Production);
-								bot.QueueOrder(Order.CancelProduction(queue.Actor, currentBuilding.Item, 1));
-								EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, QueueCategoryOf(currentBuilding.Item),
-									BotQueueTransitionKind.Held, BotQueueTransitionReason.RefineryDomainExhausted);
-								return false;
-							}
-
-							AIUtils.BotDebug($"{player} holds {currentBuilding.Item}: exhaustion certificate stale at tick {world.WorldTick}");
-							EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, QueueCategoryOf(currentBuilding.Item),
-								BotQueueTransitionKind.Held, BotQueueTransitionReason.ProtectionHold);
-							return false;
-						}
-
-						// REF-2 P1a (retained-refinery): a completed refinery is NEVER cancelled
-						// for being unplaceable while any tier of the ladder remains — it holds
-						// at the head and every later sweep re-probes preferred claims then the
-						// tiered widened fallback. The reason distinguishes no-claim-offered,
-						// still-scanning and drained-pass holds; EmitGate emits once per reason
-						// transition, no failure budget is spent.
-						AIUtils.BotDebug($"{player} defers {currentBuilding.Item}: {refineryHoldReason} at tick {world.WorldTick}");
-						EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
-							BotQueueTransitionKind.Held, refineryHoldReason);
-						return false;
-					}
-
-					// If we just reached the maximum fail count, cache the number of current structures
-					else if (++failCount >= baseBuilder.Info.MaximumFailedPlacementAttempts)
-					{
-						AIUtils.BotDebug($"{player} has nowhere to place {currentBuilding.Item}");
-						var latchScoped = false; // LATCH-SCOPE-01: set when the cancelled item is banned for itself only
-
-						// E91BA74C/D831BBCB + Sonnet 666ddd0bd default-off fix: the
-						// saturation cancel consults protection ONLY while the law is active
-						// AND the item is a protected (refinery) member — every other item
-						// cancels unconditionally exactly like master. A protected item needs
-						// a live exhaustion certificate or it holds (the latch snapshot and
-						// retry timer still arm, so recovery probes keep running while it waits).
-						// NO-CANCEL-01 (bb_no_cancel, site 5, class (b)): the failure budget (this many consecutive full searches without a cell) is the
-						// unplaceable proof; the guard adds the READY read (row on) and can only withhold.
-						// PLACE-ANYWHERE-01: with the row on the cancel also needs the whole-area pass of this visit to have ended with no legal cell.
-						if ((!ProtectionApplies(currentBuilding.Item)
-							|| CertificateAuthorizes(queue, currentBuilding.Item, currentBuilding))
-							&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true)
-							&& PlaceAnywhereCA.MayCancel(PlaceAnywhereOn, placeAnywhereRan, placeAnywhereComplete, placeAnywhereFound))
-						{
-							baseBuilder.TraceNoCancel(NoCancelRowOn, "CANCEL-UNPLACEABLE", 5, currentBuilding.Item, queue.Actor);
-							if (PlaceAnywhereOn)
-								PlaceAnywhereLog("cancel_unplaceable", currentBuilding.Item, null, true);
-
-							// LATCH-SCOPE-01 (playtest 12-09, triage #3): a cancelled item that is neither a protected refinery nor a defence waits for itself only (latchScopeBan); the queue carries on.
-							latchScoped = LatchScopeOn && !ProtectionApplies(currentBuilding.Item) && !baseBuilder.Info.DefenseTypes.Contains(currentBuilding.Item);
-							if (latchScoped)
-								latchScopeBan[currentBuilding.Item] = (world.WorldTick + baseBuilder.Info.NoSpaceBanTicks, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player));
-
-							// Master-identical binding: CancelProduction removes the LAST
-							// same-name item — record that instance (equal to
-							// currentBuilding under the cert; the twin case resolves
-							// exactly as master on the unconditional path).
+							AIUtils.BotDebug($"{player} cancels {currentBuilding.Item}: refinery domain exhausted at tick {world.WorldTick}");
+							baseBuilder.TraceNoCancel(NoCancelRowOn, "CANCEL-UNPLACEABLE", 4, currentBuilding.Item, queue.Actor);
 							var cancelTarget = BaseBuilderQueueEvalCA.CancelBindTarget(
 								queue.AllQueued(), i => i.Item, currentBuilding.Item, currentBuilding);
 							NotePendingTerminal(queue, cancelTarget, currentBuilding.Item, BotQueueTransitionKind.Cancelled,
-								BotQueueTransitionReason.SaturationLatch, BotQueueCancellationClass.Production);
+								BotQueueTransitionReason.RefineryDomainExhausted, BotQueueCancellationClass.Production);
 							bot.QueueOrder(Order.CancelProduction(queue.Actor, currentBuilding.Item, 1));
 							EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, QueueCategoryOf(currentBuilding.Item),
-								BotQueueTransitionKind.Held, BotQueueTransitionReason.SaturationLatch);
+								BotQueueTransitionKind.Held, BotQueueTransitionReason.RefineryDomainExhausted);
+							return false;
 						}
-						else
-						{
-							EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, QueueCategoryOf(currentBuilding.Item),
-								BotQueueTransitionKind.Held, BotQueueTransitionReason.ProtectionHold);
-						}
-						lastFailedBuilding = currentBuilding.Item;
 
-						// BASE-07: this type has nowhere to go; keep it out of the extras until the ban ends or a new base provider appears.
-						if (NoSpaceBanOn)
-							noSpaceBan[currentBuilding.Item] = (world.WorldTick + baseBuilder.Info.NoSpaceBanTicks, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player));
+						AIUtils.BotDebug($"{player} holds {currentBuilding.Item}: exhaustion certificate stale at tick {world.WorldTick}");
+						EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, QueueCategoryOf(currentBuilding.Item),
+							BotQueueTransitionKind.Held, BotQueueTransitionReason.ProtectionHold);
+						return false;
+					}
 
-						// REF-FIELD-02 c2: a vehicle factory with nowhere to go releases the war-factory wait before ref2 (read only by row rf_economy_gate).
-						if (baseBuilder.Info.VehiclesFactoryTypes.Contains(currentBuilding.Item))
-							baseBuilder.RefineryGateFactoryPlacementFailed = true;
+					// REF-2 P1a (retained-refinery): a completed refinery is NEVER cancelled
+					// for being unplaceable while any tier of the ladder remains — it holds
+					// at the head and every later sweep re-probes preferred claims then the
+					// tiered widened fallback. The reason distinguishes no-claim-offered,
+					// still-scanning and drained-pass holds; EmitGate emits once per reason
+					// transition, no failure budget is spent.
+					AIUtils.BotDebug($"{player} defers {currentBuilding.Item}: {refineryHoldReason} at tick {world.WorldTick}");
+					EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
+						BotQueueTransitionKind.Held, refineryHoldReason);
+					return false;
+				}
 
-						// FIX-RA-REFINERY R1: the latch snapshot is taken at every saturation —
-						// the old `BaseExpansionModules == null` guard never ran (the array is
-						// never null), which left the recovery probe comparing stale or
-						// water-check-owned baselines. The probe timer re-arms per episode.
+				// If we just reached the maximum fail count, cache the number of current structures
+				else if (++failCount >= baseBuilder.Info.MaximumFailedPlacementAttempts)
+				{
+					AIUtils.BotDebug($"{player} has nowhere to place {currentBuilding.Item}");
+					var latchScoped = false; // LATCH-SCOPE-01: set when the cancelled item is banned for itself only
+
+					// E91BA74C/D831BBCB + Sonnet 666ddd0bd default-off fix: the
+					// saturation cancel consults protection ONLY while the law is active
+					// AND the item is a protected (refinery) member — every other item
+					// cancels unconditionally exactly like master. A protected item needs
+					// a live exhaustion certificate or it holds (the latch snapshot and
+					// retry timer still arm, so recovery probes keep running while it waits).
+					// NO-CANCEL-01 (bb_no_cancel, site 5, class (b)): the failure budget (this many consecutive full searches without a cell) is the
+					// unplaceable proof; the guard adds the READY read (row on) and can only withhold.
+					// PLACE-ANYWHERE-01: with the row on the cancel also needs the whole-area pass of this visit to have ended with no legal cell.
+					if ((!ProtectionApplies(currentBuilding.Item)
+						|| CertificateAuthorizes(queue, currentBuilding.Item, currentBuilding))
+						&& NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true)
+						&& PlaceAnywhereCA.MayCancel(PlaceAnywhereOn, placeAnywhereRan, placeAnywhereComplete, placeAnywhereFound))
+					{
+						baseBuilder.TraceNoCancel(NoCancelRowOn, "CANCEL-UNPLACEABLE", 5, currentBuilding.Item, queue.Actor);
+						if (PlaceAnywhereOn)
+							PlaceAnywhereLog("cancel_unplaceable", currentBuilding.Item, null, true);
+
+						// LATCH-SCOPE-01 (playtest 12-09, triage #3): a cancelled item that is neither a protected refinery nor a defence waits for itself only (latchScopeBan); the queue carries on.
+						latchScoped = LatchScopeOn && !ProtectionApplies(currentBuilding.Item) && !baseBuilder.Info.DefenseTypes.Contains(currentBuilding.Item);
 						if (latchScoped)
-							failCount = 0; // LATCH-SCOPE-01: only the cancelled item waits (latchScopeBan); the queue-wide latch snapshot and probe are not armed
-						else
-						{
-							latchedBuildings = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player);
-							latchedProviders = world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player);
-							failRetryTicks = baseBuilder.Info.StructureProductionResumeDelay;
-						}
+							latchScopeBan[currentBuilding.Item] = (world.WorldTick + baseBuilder.Info.NoSpaceBanTicks, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player));
+
+						// Master-identical binding: CancelProduction removes the LAST
+						// same-name item — record that instance (equal to
+						// currentBuilding under the cert; the twin case resolves
+						// exactly as master on the unconditional path).
+						var cancelTarget = BaseBuilderQueueEvalCA.CancelBindTarget(
+							queue.AllQueued(), i => i.Item, currentBuilding.Item, currentBuilding);
+						NotePendingTerminal(queue, cancelTarget, currentBuilding.Item, BotQueueTransitionKind.Cancelled,
+							BotQueueTransitionReason.SaturationLatch, BotQueueCancellationClass.Production);
+						bot.QueueOrder(Order.CancelProduction(queue.Actor, currentBuilding.Item, 1));
+						EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, QueueCategoryOf(currentBuilding.Item),
+							BotQueueTransitionKind.Held, BotQueueTransitionReason.SaturationLatch);
+					}
+					else
+					{
+						EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, QueueCategoryOf(currentBuilding.Item),
+							BotQueueTransitionKind.Held, BotQueueTransitionReason.ProtectionHold);
+					}
+					lastFailedBuilding = currentBuilding.Item;
+
+					// BASE-07: this type has nowhere to go; keep it out of the extras until the ban ends or a new base provider appears.
+					if (NoSpaceBanOn)
+						noSpaceBan[currentBuilding.Item] = (world.WorldTick + baseBuilder.Info.NoSpaceBanTicks, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player));
+
+					// REF-FIELD-02 c2: a vehicle factory with nowhere to go releases the war-factory wait before ref2 (read only by row rf_economy_gate).
+					if (baseBuilder.Info.VehiclesFactoryTypes.Contains(currentBuilding.Item))
+						baseBuilder.RefineryGateFactoryPlacementFailed = true;
+
+					// FIX-RA-REFINERY R1: the latch snapshot is taken at every saturation —
+					// the old `BaseExpansionModules == null` guard never ran (the array is
+					// never null), which left the recovery probe comparing stale or
+					// water-check-owned baselines. The probe timer re-arms per episode.
+					if (latchScoped)
+						failCount = 0; // LATCH-SCOPE-01: only the cancelled item waits (latchScopeBan); the queue-wide latch snapshot and probe are not armed
+					else
+					{
+						latchedBuildings = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player);
+						latchedProviders = world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player);
+						failRetryTicks = baseBuilder.Info.StructureProductionResumeDelay;
 					}
 				}
-				else
-				{
-					failCount = 0;
-					readyHoldSince.Remove(queue.Actor.ActorID);
-					NotifyPlacement(currentBuilding.Item, location.Value, queue.Actor.ActorID, orderString, type, advisedDefense != null || demandAdvisedDefense, lastFrontBackPick);
-#if CAMEO_DEV_LOGGING
-					if (type == BuildingType.BaseCrawl)
-						CrawlPlacementNote(currentBuilding.Item, location.Value);
-#endif
-					if (type == BuildingType.BaseCrawl && baseBuilder.CrawlLog.Active)
-						baseBuilder.CrawlLog.Placed(queue.Actor.ActorID, currentBuilding.Item, actorInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? [],
-							location.Value, world.WorldTick);
-
-					// REPLAY-HEALTH-LOGGER (F2): the place order is in flight — the intent
-					// emits as PlacementOrdered now; Placed resolves only on actor-lifecycle
-					// proof (the building on the ordered cell / the plug slot occupied), so
-					// the request carries its site and plug type. A builder unit's
-					// BuildOnSite can still land after the item leaves the queue.
-					NotePendingTerminal(queue, currentBuilding, currentBuilding.Item, BotQueueTransitionKind.Placed,
-						BotQueueTransitionReason.None, BotQueueCancellationClass.None,
-						location.Value, orderString == "PlacePlug" ? plugInfo?.Type : null,
-						orderString == "PlacePlug" ? plugHostId : 0, orderString == "PlacePlug" && plugAcceptedAtOrder);
-
-					bot.QueueOrder(new Order(orderString, player.PlayerActor, Target.FromCell(world, location.Value), false)
-					{
-						// Building to place
-						TargetString = currentBuilding.Item,
-
-						// Actor variant will always be small enough to safely pack in a CPos
-						ExtraLocation = new CPos(actorVariant, 0),
-
-						// Actor ID to associate the placement with
-						ExtraData = queue.Actor.ActorID,
-						SuppressVisualFeedback = true
-					});
-
-					// After succesfuly placing a building, nudge BaseExpansionModules to expand.
-					NudgeExpansionAfterPlacement(bot, currentBuilding.Item);
-					return true;
-				}
 			}
+			else
+			{
+				failCount = 0;
+				readyHoldSince.Remove(queue.Actor.ActorID);
+				NotifyPlacement(currentBuilding.Item, location.Value, queue.Actor.ActorID, orderString, type, advisedDefense || demandAdvisedDefense, lastFrontBackPick);
+#if CAMEO_DEV_LOGGING
+				if (type == BuildingType.BaseCrawl)
+					CrawlPlacementNote(currentBuilding.Item, location.Value);
+#endif
+				if (type == BuildingType.BaseCrawl && baseBuilder.CrawlLog.Active)
+					baseBuilder.CrawlLog.Placed(queue.Actor.ActorID, currentBuilding.Item, actorInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? [],
+						location.Value, world.WorldTick);
 
+				// REPLAY-HEALTH-LOGGER (F2): the place order is in flight — the intent
+				// emits as PlacementOrdered now; Placed resolves only on actor-lifecycle
+				// proof (the building on the ordered cell / the plug slot occupied), so
+				// the request carries its site and plug type. A builder unit's
+				// BuildOnSite can still land after the item leaves the queue.
+				NotePendingTerminal(queue, currentBuilding, currentBuilding.Item, BotQueueTransitionKind.Placed,
+					BotQueueTransitionReason.None, BotQueueCancellationClass.None,
+					location.Value, orderString == "PlacePlug" ? plugInfo?.Type : null,
+					orderString == "PlacePlug" ? plugHostId : 0, orderString == "PlacePlug" && plugAcceptedAtOrder);
+
+				bot.QueueOrder(new Order(orderString, player.PlayerActor, Target.FromCell(world, location.Value), false)
+				{
+					// Building to place
+					TargetString = currentBuilding.Item,
+
+					// Actor variant will always be small enough to safely pack in a CPos
+					ExtraLocation = new CPos(actorVariant, 0),
+
+					// Actor ID to associate the placement with
+					ExtraData = queue.Actor.ActorID,
+					SuppressVisualFeedback = true
+				});
+
+				// After succesfuly placing a building, nudge BaseExpansionModules to expand.
+				NudgeExpansionAfterPlacement(bot, currentBuilding.Item);
+				return true;
+			}
 			return true;
 		}
 
@@ -4014,52 +4031,43 @@ namespace OpenRA.Mods.CA.Traits
 			var search = advanceFrontier == null ? PlacementSearchFor(new PlacementInputs(actorType, producer, center, target,
 				minRange, maxRange, distanceRequirement, distanceToBaseIsImportant, sortMax, defenseGap, anchorTieBreak,
 				anchorOrder, bypassAdvisor, gap, ranks ? advisor : null)) : null;
-			IEnumerable<CPos> cells;
-			if (search?.Cursor != null)
+			var cells = world.Map.FindTilesInAnnulus(center, minRange, maxRange);
+
+			// Sort by distance to target if we have one
+			if (center != target || anchorOrder)
 			{
-				cells = search.Cursor.Cells;
-				actorVariant = search.Variant;
+				cells = sortMax ? cells.OrderByDescending(c => (c - target).LengthSquared) : cells.OrderBy(c => (c - target).LengthSquared);
+
+				// FE-1 (§12.24): the refinery claim takes the placeable cell nearest its anchor; ties go to the cell
+				// closest to the field's resource cells. OrderBy is stable, so every other caller is unchanged.
+				if (anchorOrder && anchorTieBreak.HasValue)
+				{
+					var tie = anchorTieBreak.Value;
+					cells = ((IOrderedEnumerable<CPos>)cells).ThenBy(c => (c - tie).LengthSquared);
+				}
+
+				// Rotate building if we have a Facings in buildingVariantInfo.
+				// If we don't have Facings in buildingVariantInfo, use a random variant
+				if (buildingVariantInfo?.Actors != null)
+				{
+					if (BaseBuilderQueueEvalCA.PicksRandomVariant(true, buildingVariantInfo.Facings != null))
+						actorVariant = BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(buildingVariantInfo.Actors.Length + 1);
+					else
+					{
+						// The rotation Y point to upside vertically, so -Y = Y(rotation)
+						actorVariant = BaseBuilderQueueEvalCA.PickFacingVariant(
+							world.Map.CenterOfCell(target) - world.Map.CenterOfCell(center), buildingVariantInfo.Facings);
+					}
+				}
 			}
 			else
 			{
-				cells = world.Map.FindTilesInAnnulus(center, minRange, maxRange);
+				cells = cells.Shuffle(BotRng.For(player, nameof(BaseBuilderQueueManagerCA)));
 
-				// Sort by distance to target if we have one
-				if (center != target || anchorOrder)
-				{
-					cells = sortMax ? cells.OrderByDescending(c => (c - target).LengthSquared) : cells.OrderBy(c => (c - target).LengthSquared);
-
-					// FE-1 (§12.24): the refinery claim takes the placeable cell nearest its anchor; ties go to the cell
-					// closest to the field's resource cells. OrderBy is stable, so every other caller is unchanged.
-					if (anchorOrder && anchorTieBreak.HasValue)
-					{
-						var tie = anchorTieBreak.Value;
-						cells = ((IOrderedEnumerable<CPos>)cells).ThenBy(c => (c - tie).LengthSquared);
-					}
-
-					// Rotate building if we have a Facings in buildingVariantInfo.
-					// If we don't have Facings in buildingVariantInfo, use a random variant
-					if (buildingVariantInfo?.Actors != null)
-					{
-						if (BaseBuilderQueueEvalCA.PicksRandomVariant(true, buildingVariantInfo.Facings != null))
-							actorVariant = BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(buildingVariantInfo.Actors.Length + 1);
-						else
-						{
-							// The rotation Y point to upside vertically, so -Y = Y(rotation)
-							actorVariant = BaseBuilderQueueEvalCA.PickFacingVariant(
-								world.Map.CenterOfCell(target) - world.Map.CenterOfCell(center), buildingVariantInfo.Facings);
-						}
-					}
-				}
-				else
-				{
-					cells = cells.Shuffle(BotRng.For(player, nameof(BaseBuilderQueueManagerCA)));
-
-					if (buildingVariantInfo?.Actors != null)
-						actorVariant = BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(buildingVariantInfo.Actors.Length + 1);
-				}
-
+				if (buildingVariantInfo?.Actors != null)
+					actorVariant = BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(buildingVariantInfo.Actors.Length + 1);
 			}
+
 
 			if (actorVariant != 0)
 			{
@@ -4089,18 +4097,23 @@ namespace OpenRA.Mods.CA.Traits
 					() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains));
 
 				search.Variant = actorVariant;
-				search.Cursor ??= new PlacementSearchCursor(cells.ToArray(), ranks ? Math.Max(1, baseBuilder.Info.PlacementAdvisorCandidates) : 4, ranks);
-				CPos? Rank(IReadOnlyList<CPos> candidates) => ranks
-					? BaseBuilderQueueEvalCA.AdvisorPick(advisor.ChooseCell(actorInfo, candidates, null), candidates)
+				search.Cursor = new PlacementSearchCursor(cells, ranks ? Math.Max(1, baseBuilder.Info.PlacementAdvisorCandidates) : 1);
+				search.Legal = Legal;
+				search.Rank = candidates => ranks
+					? BaseBuilderQueueEvalCA.AdvisorPick(advisor.ChooseCell(actorInfo, candidates,
+						c => world.CanPlaceBuilding(c, actorInfo, bi, null)), candidates)
 					: candidates[0];
-
-				if (!search.Cursor.Visit(Legal, Rank, search.Visits, out var selected, out var repicks, out var fallback))
+				search.FrontBackPick = lastFrontBackPick;
+				search.BypassFrontBack = bypassFrontBackHold;
+				search.Type = placementType;
+				search.DefenseCenter = baseBuilder.DefenseCenter;
+				search.FrontDefenseAnchor = FrontDefenseAnchor(search.Type, actorType);
+				if (!AdvancePlacement(search, out var selected))
 				{
 					placementYield = true;
 					return (null, center, 0);
 				}
 
-				PlacementVisitLog(actorType, search.Visits, repicks, fallback);
 				return (selected, center, selected == null ? 0 : actorVariant);
 			}
 
@@ -4904,8 +4917,6 @@ namespace OpenRA.Mods.CA.Traits
 						// cells, the claim silently fails, and the fallback drops the refinery back home.
 						var claim = findPos(actorType, distanceToBaseIsImportant, producer, field, baseCenter,
 							0, claimer.ExpansionTargetClaimRadius);
-						if (placementYield)
-							return claim;
 						if (claim.Location != null)
 						{
 #if CAMEO_DEV_LOGGING
@@ -4972,8 +4983,6 @@ namespace OpenRA.Mods.CA.Traits
 						foreach (var r in resourcesShouldCheck)
 						{
 							var found = findPos(actorType, distanceToBaseIsImportant, producer, resourceBaseCenter, r, baseBuilder.Info.MinBaseRadius, baseBuilder.Info.MaxBaseRadius);
-							if (placementYield)
-								return found;
 							if (found.Location != null)
 							{
 								if (baseBuilder.RequestedRefineries.Count > 0)
@@ -5042,8 +5051,6 @@ namespace OpenRA.Mods.CA.Traits
 								advanceFrontier: frontierTiles, advanceStats: searchStats)
 							: findPos(actorType, distanceToBaseIsImportant, producer, anchor, crawlAim.Value,
 							advanceOnly && frontierTiles.Count > 0 ? 0 : baseBuilder.Info.MinBaseRadius, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: crawlLaw != null);
-						if (placementYield)
-							return toward;
 
 						if (searchStats != null)
 						{
@@ -5102,8 +5109,6 @@ namespace OpenRA.Mods.CA.Traits
 						foreach (var r in nearbyResources)
 						{
 							var found = findPos(actorType, distanceToBaseIsImportant, producer, baseCenter, r, baseBuilder.Info.MinBaseRadius, baseBuilder.Info.MaxBaseRadius);
-							if (placementYield)
-								return found;
 							if (found.Location != null)
 								return found;
 						}

@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
@@ -31,11 +32,11 @@ namespace OpenRA.Mods.Cameo.Test
 			var legalCells = ordered.Skip(100 + seed / 2).Where(_ => random.Next(3) != 0).ToHashSet();
 			bool Legal(CPos cell) => legalCells.Contains(cell);
 			CPos? Rank(IReadOnlyList<CPos> candidates) => ranked ? candidates.OrderByDescending(c => c.Y).First() : candidates[0];
-			var limit = ranked ? 24 : 4;
+			var limit = ranked ? 24 : 1;
 			var expected = Rank(ordered.Where(Legal).Take(ranked ? limit : 1).ToArray());
-			var cursor = new PlacementSearchCursor(ordered, limit, ranked);
+			using var cursor = new PlacementSearchCursor(ordered, limit);
 			var scanned = new HashSet<CPos>();
-			for (var visit = 1; visit <= PlacementSearchCursor.VisitCap; visit++)
+			for (var visit = 1; visit <= 8; visit++)
 			{
 				var tests = 0;
 				bool Counted(CPos cell)
@@ -45,11 +46,10 @@ namespace OpenRA.Mods.Cameo.Test
 					return Legal(cell);
 				}
 
-				if (cursor.Visit(Counted, Rank, visit, out var selected, out var repicks, out var fallback))
+				if (cursor.Visit(Counted, Rank, out var selected, out var repicks))
 				{
 					Assert.That(selected, Is.EqualTo(expected));
 					Assert.That(repicks, Is.Zero);
-					Assert.That(fallback, Is.False);
 					Assert.That(visit, Is.GreaterThan(1));
 					return;
 				}
@@ -62,29 +62,77 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void AnInvalidShortlistPickMovesToTheNextLegalCandidate()
+		public void InvalidatedFirstPickResumesAtTheNextUntestedCell()
 		{
-			var cells = Enumerable.Range(0, 70).Select(i => new CPos(i, 0)).ToArray();
-			var cursor = new PlacementSearchCursor(cells, 4, false);
+			var cells = Enumerable.Range(0, 130).Select(i => new CPos(i, 0)).ToArray();
+			using var cursor = new PlacementSearchCursor(cells, 1);
 			CPos? Rank(IReadOnlyList<CPos> list) => list[0];
-			Assert.That(cursor.Visit(c => c.X == 10, Rank, 1, out _, out _, out _), Is.False);
-			Assert.That(cursor.Visit(c => c.X >= 64, Rank, 2, out var chosen, out var repicks, out var fallback), Is.True);
-			Assert.That(chosen, Is.EqualTo(cells[64]));
+			var firstChecks = 0;
+			bool Legal(CPos cell) => cell.X == 10 ? ++firstChecks == 1 : cell.X == 64;
+			Assert.That(cursor.Visit(Legal, Rank, out _, out var repicks), Is.False);
 			Assert.That(repicks, Is.EqualTo(1));
-			Assert.That(fallback, Is.False);
+			Assert.That(cursor.Visit(Legal, Rank, out var chosen, out repicks), Is.True);
+			Assert.That(chosen, Is.EqualTo(cells[64]));
+			Assert.That(firstChecks, Is.EqualTo(2), "one initial check and one final check");
 		}
 
-		[TestCase(2)]
-		[TestCase(PlacementSearchCursor.VisitCap)]
-		public void EmptyShortlistOrVisitCapUsesTheExactCurrentSearch(int finalVisit)
+		[Test]
+		public void ExhaustionNeverRechecksAnEmptyShortlist()
 		{
 			var cells = Enumerable.Range(0, 70).Select(i => new CPos(i, 0)).ToArray();
-			var cursor = new PlacementSearchCursor(cells, 4, false);
-			CPos? Rank(IReadOnlyList<CPos> list) => list[0];
-			Assert.That(cursor.Visit(_ => false, Rank, 1, out _, out _, out _), Is.False);
-			Assert.That(cursor.Visit(c => c.X == 2, Rank, finalVisit, out var chosen, out _, out var fallback), Is.True);
-			Assert.That(chosen, Is.EqualTo(cells[2]));
-			Assert.That(fallback, Is.True);
+			using var cursor = new PlacementSearchCursor(cells, 1);
+			var seen = new HashSet<CPos>();
+			bool Legal(CPos cell)
+			{
+				Assert.That(seen.Add(cell), Is.True);
+				return false;
+			}
+
+			Assert.That(cursor.Visit(Legal, _ => null, out _, out _), Is.False);
+			Assert.That(cursor.Visit(Legal, _ => null, out var selected, out _), Is.True);
+			Assert.That(selected, Is.Null);
+			Assert.That(seen.Count, Is.EqualTo(cells.Length));
+		}
+
+		[Test]
+		public void PendingVisitsAdvanceTheStoredScanWithoutReenteringQueuePlanning()
+		{
+			var root = Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModules", "BotModuleLogic");
+			var resume = File.ReadAllText(Path.Combine(root, "BaseBuilderQueueManagerCA.PerfBbLaneB.cs"));
+			var first = resume.IndexOf("bool ResumePlacement(IBot bot", StringComparison.Ordinal);
+			var last = resume.IndexOf("PendingPlacement PlacementSearchFor", first, StringComparison.Ordinal);
+			var body = resume[first..last];
+			Assert.That(body, Does.Contain("AdvancePlacement(search, out cell)"));
+			Assert.That(resume, Does.Contain("VersionOf(OwnAssetClass.Building)").And.Not.Contain("placementOwnAssets.Version;"));
+			Assert.That(body, Does.Contain("world.WorldTick - search.StartedTick").And.Contain("ReadyWatchdogTicks"));
+			Assert.That(body, Does.Not.Contain("TickQueue(").And.Not.Contain("BotRng").And.Not.Contain("AdvisedDefenseCell("));
+
+			var manager = File.ReadAllText(Path.Combine(root, "BaseBuilderQueueManagerCA.cs"));
+			foreach (var line in manager.Replace("\r\n", "\n").Split('\n').Select((text, index) => (text, index))
+				.Where(line => line.text.Contains("= ChooseBuildLocation(currentBuilding.Item", StringComparison.Ordinal)))
+			{
+				var after = manager.Replace("\r\n", "\n").Split('\n').Skip(line.index + 1).Take(2).Select(text => text.Trim());
+				Assert.That(after, Is.EqualTo(new[] { "if (placementYield)", "return false;" }));
+			}
+		}
+
+		[Test]
+		public void LazyOrderIsConsumedOnlyThroughTheFirstLegalCell()
+		{
+			var draws = 0;
+			IEnumerable<CPos> Ordered()
+			{
+				for (var i = 0; i < 100; i++)
+				{
+					draws++;
+					yield return new CPos(i, 0);
+				}
+			}
+
+			using var cursor = new PlacementSearchCursor(Ordered(), 1);
+			Assert.That(cursor.Visit(c => c.X == 2, list => list[0], out var selected, out _), Is.True);
+			Assert.That(selected, Is.EqualTo(new CPos(2, 0)));
+			Assert.That(draws, Is.EqualTo(3));
 		}
 	}
 }

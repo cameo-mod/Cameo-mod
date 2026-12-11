@@ -31,15 +31,25 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			public ProductionItem Item;
 			public PlacementInputs Inputs;
-			public int OwnVersion;
+			public int BuildingVersion;
+			public int StartedTick;
 			public int Visits;
+			public int Repicks;
 			public int Variant;
+			public BuildingType Type;
+			public CPos? DefenseCenter;
+			public CPos? FrontDefenseAnchor;
+			public FrontBackPick? FrontBackPick;
+			public bool BypassFrontBack;
 			public PlacementSearchCursor Cursor;
+			public Func<CPos, bool> Legal;
+			public Func<IReadOnlyList<CPos>, CPos?> Rank;
 		}
 
 		Dictionary<ProductionQueue, PendingPlacement> pendingPlacements;
 		ProductionQueue placementQueue;
 		ProductionItem placementItem;
+		BuildingType placementType;
 		bool placementTriedThisVisit;
 		bool placementYield;
 		IBotOwnAssets placementOwnAssets;
@@ -47,17 +57,40 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool VisitPlacementQueue(IBot bot, ProductionQueue queue)
 		{
+			if (pendingPlacements != null && pendingPlacements.TryGetValue(queue, out var search))
+			{
+				if (PlacementStillOwned(queue, search))
+					return ResumePlacement(bot, queue, search);
+
+				DropPlacement(queue);
+			}
+
 			placementQueue = queue;
 			placementItem = null;
 			placementTriedThisVisit = false;
 			placementYield = false;
 			var active = TickQueue(bot, queue);
 			if (!placementYield)
-				pendingPlacements?.Remove(queue);
+				DropPlacement(queue);
 
 			placementQueue = null;
 			placementItem = null;
 			return active;
+		}
+
+		bool PlacementStillOwned(ProductionQueue queue, PendingPlacement search) =>
+			baseBuilder.PerfBbLaneBArmed && !ablatePlacementVisits.Off(player, AblationIds.PerfBbLaneB)
+			&& placementOwnAssets.Armed && queue.Actor != baseBuilder.RelocationHoldConyard
+			&& ReferenceEquals(queue.AllQueued().FirstOrDefault(), search.Item) && search.Item.Done
+			&& !baseBuilder.RefinerySearchOwns(search.Item)
+			&& (!baseBuilder.ExpansionPrebuildEnabled || baseBuilder.DemandForQueuedItem(search.Item.Item, queue.Actor) == null)
+			&& (!baseBuilder.TryGetBuildingLimit(search.Item.Item, out var limit)
+				|| !BaseBuilderQueueEvalCA.LimitReached(AIUtils.CountBuildingByCommonName(new HashSet<string> { search.Item.Item }, player), limit));
+
+		void DropPlacement(ProductionQueue queue)
+		{
+			if (pendingPlacements != null && pendingPlacements.Remove(queue, out var search))
+				search.Cursor?.Dispose();
 		}
 
 		void ResumePlacementSearches(IBot bot)
@@ -66,17 +99,97 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var pendingQueues = AIUtils.FindQueues(player, Category)
-				.Where(q => pendingPlacements.TryGetValue(q, out var search) && ReferenceEquals(q.AllQueued().FirstOrDefault(), search.Item)).ToArray();
+				.Where(q => pendingPlacements.TryGetValue(q, out var search) && PlacementStillOwned(q, search)).ToArray();
 			foreach (var queue in pendingPlacements.Keys.ToArray())
 				if (!pendingQueues.Contains(queue))
-					pendingPlacements.Remove(queue);
+					DropPlacement(queue);
 
 			if (pendingQueues.Length == 0)
 				return;
 
 			playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
 			foreach (var queue in pendingQueues)
-				VisitPlacementQueue(bot, queue);
+				ResumePlacement(bot, queue, pendingPlacements[queue]);
+		}
+
+		bool ResumePlacement(IBot bot, ProductionQueue queue, PendingPlacement search)
+		{
+			var version = placementOwnAssets.VersionOf(OwnAssetClass.Building);
+			CPos? cell;
+			var variant = search.Variant;
+			var info = world.Map.Rules.Actors[search.Item.Item];
+			var diameter = 2L * search.Inputs.MaxRange + 1;
+			var visitCap = Math.Max(24, diameter * diameter / PlacementSearchCursor.TestsPerVisit + 2);
+			if (search.Visits >= visitCap || (ReadyWatchdogOn
+				&& world.WorldTick - search.StartedTick >= Math.Max(1, baseBuilder.Info.ReadyWatchdogTicks)))
+			{
+				// The watchdog may hand off to the existing bounded whole-area search. An
+				// incomplete preferred scan cannot authorize a failure or cancellation.
+				PlacementVisitLog(search.Item.Item, search.Visits, search.Repicks, true);
+				DropPlacement(queue);
+				lastFrontBackPick = search.FrontBackPick;
+				demandAdvisedDefense = false;
+				PlaceAnywhereReset();
+				return FinishReadyPlacement(bot, queue, search.Item, info, null, search.Type, null,
+					0, "PlaceBuilding", false, false, 0, false, preferredIncomplete: true);
+			}
+
+			if (version != search.BuildingVersion || baseBuilder.DefenseCenter != search.DefenseCenter
+				|| FrontDefenseAnchor(search.Type, search.Item.Item) != search.FrontDefenseAnchor)
+			{
+				// Replan only on a changed generation. Retain the original classification.
+				search.Cursor?.Dispose();
+				placementQueue = queue;
+				placementItem = search.Item;
+				placementType = search.Type;
+				placementTriedThisVisit = false;
+				placementYield = false;
+				lastFrontBackPick = null;
+				frontBackHold = false;
+				bypassFrontBackHold = search.BypassFrontBack;
+				CPos? center;
+				try
+				{
+					(cell, center, variant) = ChooseBuildLocation(search.Item.Item, search.Inputs.CheckAdjacency, queue.Actor, search.Type);
+				}
+				finally
+				{
+					bypassFrontBackHold = false;
+					placementQueue = null;
+					placementItem = null;
+				}
+
+				if (placementYield)
+					return false;
+
+				if (frontBackHold && cell == null && !PlaceAnywhereOn)
+				{
+					DropPlacement(queue);
+					return false;
+				}
+
+				baseCenterKeepsFailing = center;
+			}
+			else
+			{
+				if (!AdvancePlacement(search, out cell))
+					return false;
+
+				lastFrontBackPick = search.FrontBackPick;
+				baseCenterKeepsFailing = search.Inputs.Center;
+			}
+
+			DropPlacement(queue);
+			demandAdvisedDefense = false;
+			PlaceAnywhereReset();
+			return FinishReadyPlacement(bot, queue, search.Item, info, null, search.Type, cell,
+				variant, "PlaceBuilding", false, false, 0, false);
+		}
+
+		CPos? FrontDefenseAnchor(BuildingType type, string item)
+		{
+			var law = type == BuildingType.Defense ? baseBuilder.RefineryLawProvider() : null;
+			return law != null && law.WantedFrontDefence == item ? law.FrontDefenceCell : null;
 		}
 
 		PendingPlacement PlacementSearchFor(PlacementInputs inputs)
@@ -91,23 +204,26 @@ namespace OpenRA.Mods.CA.Traits
 
 			placementTriedThisVisit = true;
 			pendingPlacements ??= [];
-			if (!pendingPlacements.TryGetValue(placementQueue, out var search) || !ReferenceEquals(search.Item, placementItem))
+			if (!pendingPlacements.TryGetValue(placementQueue, out var search))
 			{
-				search = new PendingPlacement { Item = placementItem };
+				search = new PendingPlacement { Item = placementItem, StartedTick = world.WorldTick };
 				pendingPlacements[placementQueue] = search;
 			}
 
-			var version = placementOwnAssets.Version;
-			if (search.Inputs != inputs || search.OwnVersion != version)
-			{
-				search.Inputs = inputs;
-				search.OwnVersion = version;
-				search.Cursor = null;
-			}
-
-			// A static input change restarts traversal, but cannot extend the READY item's visit cap.
-			search.Visits++;
+			search.Inputs = inputs;
+			search.BuildingVersion = placementOwnAssets.VersionOf(OwnAssetClass.Building);
 			return search;
+		}
+
+		bool AdvancePlacement(PendingPlacement search, out CPos? selected)
+		{
+			search.Visits++;
+			var complete = search.Cursor.Visit(search.Legal, search.Rank, out selected, out var repicks);
+			search.Repicks += repicks;
+			if (complete)
+				PlacementVisitLog(search.Item.Item, search.Visits, search.Repicks, false);
+
+			return complete;
 		}
 
 		void PlacementVisitLog(string item, int visits, int repicks, bool fallback)
@@ -124,79 +240,48 @@ namespace OpenRA.Mods.CA.Traits
 		}
 	}
 
-	// The input is already in the original stable (or seeded shuffled) order. Population
-	// tests each distinct cell once. Final revalidation and the exceptional exact fallback
-	// use current legality, so changes between visits can deterministically change the pick.
-	public sealed class PlacementSearchCursor(CPos[] cells, int limit, bool ranked)
+	// Retain the lazy legacy order so a successful short scan consumes only its prefix.
+	public sealed class PlacementSearchCursor(IEnumerable<CPos> cells, int limit) : IDisposable
 	{
 		public const int TestsPerVisit = 64;
-		public const int VisitCap = 8;
+		readonly IEnumerator<CPos> stream = cells.GetEnumerator();
 		readonly List<CPos> shortlist = [];
 		readonly HashSet<CPos> scanned = [];
-		int offset;
+		bool exhausted;
 
-		public CPos[] Cells => cells;
-
-		public bool Visit(Func<CPos, bool> legal, Func<IReadOnlyList<CPos>, CPos?> rank, int visits,
-			out CPos? selected, out int repicks, out bool fallback)
+		public bool Visit(Func<CPos, bool> legal, Func<IReadOnlyList<CPos>, CPos?> rank,
+			out CPos? selected, out int repicks)
 		{
 			selected = null;
 			repicks = 0;
-			fallback = false;
-			if (visits < VisitCap)
+			for (var i = 0; i < TestsPerVisit && !exhausted && shortlist.Count < limit; i++)
 			{
-				var end = offset + Math.Min(TestsPerVisit, cells.Length - offset);
-				for (; offset < end && shortlist.Count < limit; offset++)
-				{
-					var cell = cells[offset];
-					if (scanned.Add(cell) && legal(cell))
-						shortlist.Add(cell);
-				}
-
-				if (offset < cells.Length && shortlist.Count < limit)
-					return false;
+				exhausted = !stream.MoveNext();
+				if (!exhausted && scanned.Add(stream.Current) && legal(stream.Current))
+					shortlist.Add(stream.Current);
 			}
 
-			var finalChecks = new Dictionary<CPos, bool>();
-			bool Revalidate(CPos cell)
+			if (!exhausted && shortlist.Count < limit)
+				return false;
+
+			while (shortlist.Count > 0)
 			{
-				if (!finalChecks.TryGetValue(cell, out var valid))
+				var candidate = rank(shortlist) ?? shortlist[0];
+				if (legal(candidate))
 				{
-					valid = legal(cell);
-					finalChecks.Add(cell, valid);
+					selected = candidate;
+					return true;
 				}
 
-				return valid;
+				shortlist.Remove(candidate);
+				repicks++;
 			}
 
-			if (visits < VisitCap)
-				while (shortlist.Count > 0)
-				{
-					var candidate = rank(shortlist) ?? shortlist[0];
-					if (Revalidate(candidate))
-					{
-						selected = candidate;
-						return true;
-					}
-
-					shortlist.Remove(candidate);
-					repicks++;
-				}
-
-			fallback = true;
-			shortlist.Clear();
-			foreach (var cell in cells)
-				if (Revalidate(cell) && !shortlist.Contains(cell))
-				{
-					shortlist.Add(cell);
-					if (!ranked || shortlist.Count >= limit)
-						break;
-				}
-
-			if (shortlist.Count > 0)
-				selected = rank(shortlist) ?? shortlist[0];
-
-			return true;
+			// A stale shortlist resumes at the next untested candidate. An unchanged empty walk
+			// is already an exact null result and never triggers a synchronous second walk.
+			return exhausted;
 		}
+
+		public void Dispose() => stream.Dispose();
 	}
 }

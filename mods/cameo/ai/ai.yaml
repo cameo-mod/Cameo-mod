@@ -6701,6 +6701,7 @@ Player:
 		RecountInFlightAlways: true
 		# LATCH-SCOPE-01 (playtest 12-09, triage #3): the saturation latch holds only the item that failed; row latch_scope_01.
 		LatchScope: true
+		# PERF-BB Lane B: carry the preferred annulus scan to the next visit (perf_bb_lane_b).
 		PerfBbLaneB: true
 		# PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): a READY building is always placed when any legal cell exists in our buildable area; front/back never vetoes; the saturation cancel needs a whole-area search with no legal cell; row place_anywhere_01.
 		PlaceAnywhere: true
