@@ -447,7 +447,7 @@ ra1_soviets_gorynychtank:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 190
-		Prerequisites: ~ra1_soviets_warfactory
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome, ~ra1_soviets_doctrine_inferno
 		Description: Heavy assault tank with multiple weapons.\n  Strong vs Vehicles, Infantry
 	Valued:
 		Cost: 1300
@@ -1474,11 +1474,16 @@ ra1_soviets_madtank:
 		Upgrades: ra1_soviets_doctrine_inferno, ra1_soviets_doctrine_heavyarmor, ra1_soviets_doctrine_nuclearwar, ra1_soviets_upgrade_unstableisotopes, ra1_soviets_upgrade_scorchedearth
 
 ra1_soviets_stalinfist:
-	Inherits: ^RAMCV
+	# USER 12-11: epic vehicle like the M.A.D. tank. Same parts as ^RAMCV, but with ^EpicVehicleTemplate
+	# in place of ^SupportVehicleTemplate.
+	Inherits: ^Vehicle
+	Inherits@Template: ^EpicVehicleTemplate
+	Inherits@selection: ^SelectableSupportUnit
+	Inherits@mcv: ^MCV
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 190
-		Prerequisites: ~ra1_soviets_techcenter
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_techcenter, ~ra1_soviets_doctrine_industrialefficiency
 		Description: Mobile command vehicle.\n  Strong vs Vehicles, Infantry
 		BuildLimit: 1
 	Valued:
@@ -1488,9 +1493,7 @@ ra1_soviets_stalinfist:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 100000
-	Armor:
-		Type: Heavy
+		HP: 500000
 	Mobile:
 		Speed: 60
 		TurnSpeed: 12
@@ -1502,28 +1505,32 @@ ra1_soviets_stalinfist:
 		IntoActor: ra1_soviets_largefactory
 		Offset: -1,0
 		Facing: 0
+		TransformSounds: placbldg.aud, build5.aud
+		NoTransformNotification: BuildingCannotPlaceAudio
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeBig
 	Voiced:
 		VoiceSet: RussianVehicleVoice
 	RenderSprites:
 		Image: ra1_soviets_stalinfist
 		PlayerPalette: player_rgba
 
-# Mobile Iron Curtain (art by K.I.R). Unarmed support vehicle. Deploy: immobile for 8 s while every allied
-# vehicle within 5 cells (not itself) gets the Iron Curtain "invulnerability" condition, then it
-# undeploys by itself and a 60 s cooldown runs (shown as the selection bar).
-# Cost, sprite scale and bounds are copied from ra1_soviets_stalinfist; HP, repair and self-heal
-# from ra1_allies_mediumtank; armour type Medium as in ^MCV.
+# Mobile Iron Curtain (art by K.I.R). Unarmed epic vehicle. Deploy: immobile for 10 s while every allied
+# vehicle and building within 6 cells (not itself) gets the Iron Curtain "invulnerability" condition, then
+# it undeploys by itself and a 30 s cooldown runs (shown as the selection bar).
+# Cost, sprite scale and bounds are copied from ra1_soviets_stalinfist; armour (Superheavy) comes from
+# ^EpicVehicleTemplate like the M.A.D. tank; repair step = 5% of HP.
 ra1_soviets_mobileironcurtain:
 	Inherits: ^Vehicle
-	Inherits@Template: ^SupportVehicleTemplate
+	Inherits@Template: ^EpicVehicleTemplate
 	Inherits@selection: ^SelectableSupportUnit
 	Inherits@bot: ^BotAutoDeployOnAttack
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 191
 		BuildLimit: 1
-		Prerequisites: ~ra1_soviets_techcenter, ~ra1_soviets_ironcurtain
-		Description: Support vehicle.\n  Deploy to make allied units within 6 cells invulnerable for 10 seconds (30 s cooldown).\n  Cannot move while active.\n  Unarmed
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_techcenter, ~ra1_soviets_doctrine_heavyarmor
+		Description: Epic support vehicle.\n  Deploy to make allied vehicles and buildings within 6 cells invulnerable for 10 seconds (30 s cooldown).\n  Does not affect infantry.\n  Cannot move while active.\n  Unarmed
 	Valued:
 		Cost: 7000
 	Tooltip:
@@ -1531,11 +1538,9 @@ ra1_soviets_mobileironcurtain:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 127000
-	Armor:
-		Type: Medium
+		HP: 250000
 	Repairable:
-		HpPerStep: 6350
+		HpPerStep: 12500
 	ChangesHealth@SelfHealing:
 		Step: 51
 	Mobile:
@@ -1550,8 +1555,11 @@ ra1_soviets_mobileironcurtain:
 		CooldownTicks: 750
 		ShowSelectionBar: true
 		PauseOnCondition: disabled || blinded
+	# Unarmed, so the template's Attack trigger never fires: deploy when hit, at most one order a second.
 	IssueOrderToBot@AI:
 		OrderName: GrantTimedConditionOnDeploy
+		OrderTrigger: Damage
+		OrderInterval: 25
 	ProximityExternalCondition@MOBILEIRONCURTAIN:
 		RequiresCondition: mic-deployed
 		Condition: invulnerability
