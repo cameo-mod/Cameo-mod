@@ -45,6 +45,16 @@ class RestraintBudgetTests(unittest.TestCase):
         self.assertEqual(needs.get("R2X_mobile_static_ratio", []), [])
         self.assertEqual(groups["R2X_mobile_static_ratio"], {"BaseBuilderBotModuleCA": {"MobileStaticRatioEnabled": "true"}})
 
+    def test_cn3_deploy_group_names_the_same_bots_as_ai_yaml_and_mic_needs_it(self):
+        _, groups, needs = switches.load_spec(switches.SPEC)
+        ai_lines = (ROOT / "mods/cameo/ai/ai.yaml").read_text(encoding="utf-8").splitlines()
+        start = next(i for i, line in enumerate(ai_lines) if line.strip() == "GrantConditionOnBotOwner@cn3deploy:")
+        bots = next(line.strip().split(":", 1)[1].strip() for line in ai_lines[start + 1:] if line.strip().startswith("Bots:"))
+        self.assertIn("fransbot", bots.split(", "))
+        self.assertIn("noob", bots.split(", "))
+        self.assertEqual(groups["M_cn3_deploy"]["GrantConditionOnBotOwner@cn3deploy"]["Bots"], bots)
+        self.assertEqual(needs["DA_mic_timed"], ["M_cn3_deploy"])
+
     def test_class_metadata_fails_closed(self):
         for text in ("", "effect_classes:\n  a: wrong\n", "effect_classes:\n  b: neutral\n",
                      "effect_classes:\n  a: neutral\n  a: restraint\n",

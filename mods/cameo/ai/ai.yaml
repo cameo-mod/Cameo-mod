@@ -4409,9 +4409,10 @@ Player:
 		AblationRow: af2_army_first
 	# CN3 (crystallized-nexus DeployBotModule port): unified deploy driving for GrantConditionOnDeploy units -
 	# artillery move-into-range/deploy/retreat-from-dead-zone, stat-deployers entrench when idle+threatened,
-	# support deploys near allies, ability deploys fire once and pack. Squad-held units are skipped entirely
-	# (§19.6 - their squad owns orders for the tick; deploy-on-squad-unit is the open contract question).
-	# `genericbot && cn3_deploy`: off on master until the increment A/B arms it.
+	# support deploys near allies, ability deploys fire once and pack. The non-timed flow skips squad-held units
+	# (§19.6 - their squad owns orders for the tick; deploy-on-squad-unit is the open contract question). The timed groups are the DEPLOY-ABILITY-01 exception (see the registry row DA_mic_self_ability).
+	# `genericbot && cn3_deploy`: the cn3deploy grant above arms it on master for every genericbot tier. The M_cn3_deploy
+	# registry group in tools/ai/increment_switches.yaml must name the same Bots list (pinned by the test in test_increment_restraint_budget.py).
 	DeployBotModule:
 		RequiresCondition: genericbot && cn3_deploy
 		# DEPLOY-ABILITY-01: the timed groups (the MIC) act on master; the registry row DA_mic_timed names this switch.

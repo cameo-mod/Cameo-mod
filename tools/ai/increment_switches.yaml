@@ -45,6 +45,7 @@ needs:
   team_visible_seat_armies: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_seat_armies reads the team list only when the board exists (inert, fail closed)
   team_visible_desire_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_desire_scan reads the team list only when the board exists (inert, fail closed)
   sq_one_issuer: [sq_rank_enforce]  # ARMY-ONE-ISSUER-01 B2: SqOneIssuerOn = SqOneIssuer && SqRankEnforceOn (it judges against B1's duty map); without it the group is inert (fail closed)
+  DA_mic_timed: [M_cn3_deploy]  # DEPLOY-ABILITY-01 S2: DeployBotModule is built only for genericbot holders by the cn3 grant (M_cn3_deploy); without it the timed group is inert (fail closed)
   ub_visit_census: [own_asset_index]  # PERF-UB-01 census: CensusOn = UnitVisitCensus && the own-asset index Armed (the census reads the index); without it every site keeps its world walk (fail closed)
 
 effect_classes:
