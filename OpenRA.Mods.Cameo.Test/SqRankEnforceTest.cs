@@ -218,10 +218,12 @@ namespace OpenRA.Mods.Cameo.Test
 				("\"m13_urgent_wave\", roster);\n", "DutyMapClaim(ArmyDuty.AttackLiveness, DutyHold.NoSeq, false, roster);"),
 				("\"new_unit\", new[] { a });\n", "DutyMapToPool(a);"),
 				("\"own_attacked_pool\", new[] { u });\n", "DutyMapClaim(ArmyDuty.OwnBaseDefend, DutyHold.NoSeq, false, u);"),
-				("LedgerHeartbeat(\"pool_claimed_by_other\", u.Actor);\n", "DutyMapRelease(u.Actor);"),
 				("LedgerHeartbeat(\"squad_handed_off\", a);\n", "DutyMapRelease(a);"),
 			})
 				Assert.That(main, Does.Match(Regex.Escape(pair.Item1) + @"\t+" + Regex.Escape(pair.Item2)), pair.Item2);
+
+			// M2-e E2: the pool half of the heartbeat moved into PoolReap (SquadManagerBotModuleCA.IdlePool.cs); the release hook is the same.
+			Assert.That(Source(Bots + "SquadManagerBotModuleCA.IdlePool.cs"), Does.Match(Regex.Escape("LedgerHeartbeat(\"pool_claimed_by_other\", u.Actor);\n") + @"\t+" + Regex.Escape("DutyMapRelease(u.Actor);")), "heartbeat pool release");
 
 			Assert.That(main, Does.Contain("DutyMapClaim(waveDuty, waveSeq, false, assaultUnits);"), "site 2");
 			Assert.That(main, Does.Contain("DutyMapSweep();\n\t\t\tStalemateTick(bot);"), "N1 sweep before the breaker and the team pass");

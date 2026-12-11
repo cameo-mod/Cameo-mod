@@ -267,7 +267,7 @@ namespace OpenRA.Mods.Cameo.Test
 				("SquadManagerBotModuleCA.cs", "unitsHangingAroundTheBase.Remove(u);", "LedgerClaim(ArmyDuty.AttackLiveness, nameof(TryM13UrgentAttack)"),
 				("SquadManagerBotModuleCA.cs", "unitsHangingAroundTheBase.Clear();", "LedgerClaim(WaveDuty(TeamLeadOpenOrder()), nameof(CreateAttackForce)"),
 				("SquadManagerBotModuleCA.PincerPush.cs", "order.AssignProng(half, toProng, SquadValueOf(half));", "LedgerSplit(nameof(TeamLeadSplitOff), order.Seq, toProng, half.Units, squad.Units);"),
-				("SquadManagerBotModuleCA.cs", "activeUnits.Remove(u.Actor);", "LedgerHeartbeat(\"pool_claimed_by_other\""),
+				("SquadManagerBotModuleCA.IdlePool.cs", "activeUnits.Remove(u.Actor);", "LedgerHeartbeat(\"pool_claimed_by_other\""),
 			};
 
 			foreach (var (file, write, hook) in sites)
