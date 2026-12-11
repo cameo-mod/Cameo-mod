@@ -28,8 +28,8 @@ namespace OpenRA.Mods.Cameo.Test
 		static readonly Regex LegacyRelease = new(@"\.Release\([^()]*(\([^()]*\))?[^()]*,\s*LeaseOwner\)", RegexOptions.Compiled);
 
 		// R2: the Cameo mission modules. EndHeld = the module claims with more than one purpose.
-		[TestCase("mods/Cameo/Traits/BotModules/EngineerBotModule.cs", "BotMissionLease.EndHeld(leases, ", ", LeaseOwner);", 6)]
-		[TestCase("mods/Cameo/Traits/BotModules/CratePickupBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Crate);", 4)]
+		[TestCase("mods/Cameo/Traits/BotModules/EngineerBotModule.cs", "BotMissionLease.EndHeld(leases, ", ", LeaseOwner);", 7)]
+		[TestCase("mods/Cameo/Traits/BotModules/CratePickupBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Crate);", 5)]
 		[TestCase("mods/Cameo/Traits/BotModules/UnitRepairBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Repair);", 2)]
 		[TestCase("mods/Cameo/Traits/BotModules/BridgeRepairBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Repair);", 2)]
 		[TestCase("mods/Cameo/Traits/BotModules/DeployBotModule.cs", "BotMissionLease.EndExact(registry, ", ", LeaseOwner, BotLeasePurpose.Mission);", 1)]

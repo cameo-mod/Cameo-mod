@@ -288,7 +288,12 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var yaml = Source("packaging/ai.yaml");
 			Assert.That(Regex.Matches(yaml, "CrawlParityCoverExempt:").Count, Is.EqualTo(1));
-			Assert.That(yaml, Does.Contain("\n\t\tCrawlParityTeam: true\n\t\t# MIDDLE-01"), "armed beside the parity row, in the genericbot planner block");
+			// Armed beside the parity row: the MIDDLE-01 row follows CrawlParityTeam in the same trait block (later reviewed rows may sit between; no trait header may).
+			var parityRow = yaml.IndexOf("\n\t\tCrawlParityTeam: true\n", StringComparison.Ordinal);
+			var middleRow = yaml.IndexOf("\n\t\t# MIDDLE-01", parityRow + 1, StringComparison.Ordinal);
+			Assert.That(parityRow, Is.GreaterThan(0));
+			Assert.That(middleRow, Is.GreaterThan(parityRow), "armed beside the parity row, in the genericbot planner block");
+			Assert.That(Regex.IsMatch(yaml.Substring(parityRow, middleRow - parityRow + 1), "\n\t[^\t]"), Is.False, "armed beside the parity row, in the genericbot planner block");
 			Assert.That(yaml, Does.Contain("\n\t\tCrawlParityCoverExempt: true\n"));
 
 			var switches = Fixture("increment_switches.yaml");

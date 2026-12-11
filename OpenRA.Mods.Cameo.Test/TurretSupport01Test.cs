@@ -104,7 +104,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var q = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			var hook = q.IndexOf("ChooseSupportTurretCell(actorInfo, queue.Actor)", StringComparison.Ordinal);
 			Assert.That(hook, Is.GreaterThan(0));
-			Assert.That(hook, Is.LessThan(q.IndexOf("(location, baseCenterKeepsFailing, actorVariant) = ChooseBuildLocation(currentBuilding.Item", StringComparison.Ordinal)));
+			Assert.That(hook, Is.LessThan(q.IndexOf("(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item", StringComparison.Ordinal)));
 			Assert.That(q, Does.Contain("if (supportCell != null)\n\t\t\t\t\t\tlocation = supportCell;\n\t\t\t\t\telse if (advisedDefense != null)"));
 
 			// a hold keeps the READY item queued, bounded by the READY watchdog (the turret is then placed at a base cell)

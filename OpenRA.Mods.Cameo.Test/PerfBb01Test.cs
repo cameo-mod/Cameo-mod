@@ -201,7 +201,12 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var yaml = Source("packaging/ai.yaml");
 			Assert.That(Regex.Matches(yaml, "PerfSweepMemo:").Count, Is.EqualTo(1), "genericbot only");
-			Assert.That(yaml, Does.Contain("\n\t\tPlaceAnywhereFullDomain: true\n\t\t# PERF-BB-01 Lane A (row perf_bb_sweep_memo)"));
+			// The memo row follows PlaceAnywhereFullDomain in the same trait block (later reviewed rows, e.g. CRAWL-POWER-01, may sit between; no trait header may).
+			var fullDomain = yaml.IndexOf("\n\t\tPlaceAnywhereFullDomain: true\n", StringComparison.Ordinal);
+			var memoRow = yaml.IndexOf("\n\t\t# PERF-BB-01 Lane A (row perf_bb_sweep_memo)", fullDomain + 1, StringComparison.Ordinal);
+			Assert.That(fullDomain, Is.GreaterThan(0));
+			Assert.That(memoRow, Is.GreaterThan(fullDomain));
+			Assert.That(Regex.IsMatch(yaml.Substring(fullDomain, memoRow - fullDomain + 1), "\n\t[^\t]"), Is.False, "same BaseBuilder block");
 			Assert.That(yaml, Does.Contain("\n\t\tPerfSweepMemo: true\n"));
 
 			var switches = Fixture("increment_switches.yaml");

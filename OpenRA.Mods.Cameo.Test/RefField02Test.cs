@@ -88,7 +88,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheFactoryPlacementBudgetFeedsTheReleaseAndTheHoldLogIsDebounced()
 		{
 			var s = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
-			Assert.That(s, Does.Contain("if (baseBuilder.Info.VehiclesFactoryTypes.Contains(currentBuilding.Item))\n							baseBuilder.RefineryGateFactoryPlacementFailed = true;"));
+			Assert.That(s, Does.Contain("if (baseBuilder.Info.VehiclesFactoryTypes.Contains(currentBuilding.Item))\n						baseBuilder.RefineryGateFactoryPlacementFailed = true;"));
 			Assert.That(s, Does.Contain("RefineryFieldGateCA.FactoryWaitReleased(b.VehiclesFactoryTypes.Any(NoSpaceBanned),"));
 			Assert.That(s, Does.Contain("if (verdict != lastRefineryEconomyVerdict)"));
 

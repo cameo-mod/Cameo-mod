@@ -75,7 +75,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(q, Does.Contain("if (ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks))"));
 			Assert.That(q, Does.Contain("type = BuildingType.Building;"));
 			Assert.That(q, Does.Contain("if (frontBackHold && !(ReadyWatchdogOn && BaseFix02CA.HoldExpired("));
-			Assert.That(q, Does.Contain("readyHoldSince.Remove(queue.Actor.ActorID);\n\t\t\t\t\tNotifyPlacement("));
+			Assert.That(q, Does.Contain("readyHoldSince.Remove(queue.Actor.ActorID);\n\t\t\t\tNotifyPlacement("));
 		}
 
 		[Test]

@@ -288,9 +288,13 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var own = RepoFile(Bots + "SquadManagerBotModuleCA.Pipeline02.cs");
 			var protect = own.IndexOf("void ArbiterProtectOwn(", StringComparison.Ordinal);
-			var priority = own.IndexOf("var priority = DefendArbiterCA.Own(core, attack, defence + poolValue);\n\t\t\tNoteCoreAttack(victim, attack, defence);\n\t\t\tlong need = 0;", StringComparison.Ordinal);
+			var priority = own.IndexOf("var priority = DefendArbiterCA.Own(core, attack, defence + poolValue);", StringComparison.Ordinal);
+
+			// ARMY-ONE-ISSUER-01 B1 put one read-only line between the P0 test and the record (the R1 flag of the duty claim); nothing else sits between.
+			var note = own.IndexOf("var ownR1 = priority == DefendPriority.P0OwnBaseFalls;\n\t\t\tNoteCoreAttack(victim, attack, defence);\n\t\t\tlong need = 0;", StringComparison.Ordinal);
 			Assert.That(protect, Is.GreaterThan(0));
 			Assert.That(priority, Is.GreaterThan(protect), "recorded right after the P0 test, with the attack the bot SAW and the defence AT THE SCENE (inside the scan radius)");
+			Assert.That(note, Is.GreaterThan(priority).And.LessThan(priority + 300), "the record follows the P0 test with only the R1 flag between");
 			Assert.That(Count(own, "NoteCoreAttack("), Is.EqualTo(1));
 			Assert.That(own, Does.Not.Contain("NoteCoreAttack(victim, attack, defence + poolValue)"), "poolValue includes pool units outside the scan radius: it would inflate the R1 threshold (Opus addendum to the b5 fix)");
 			Assert.That(own, Does.Contain("ArbiterAssess(at, out var seenAttack, out var defence);"), "`defence` is the measure inside DefendAllyAttackerScanCells, the pool units inside that radius included");

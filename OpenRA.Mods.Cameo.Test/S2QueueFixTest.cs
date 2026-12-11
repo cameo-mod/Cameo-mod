@@ -664,6 +664,9 @@ namespace OpenRA.Mods.Cameo.Test
 			// crawl_advance_search (CR-013) adds the CanPlaceBuilding call of its candidate search (22 -> 23): the same test as the plain loop, counted per cause. It adds no order, RNG draw or production call.
 			// BOT-DECISION-LOG-01 WP2 (merge): CrawlLog.Placed reads the PlaceBuildingVariantsInfo of the placed item for the log line (23 -> 24). Observation only: no order, RNG draw or production call.
 			// EXP-REF-TXN-01: the farther-site scan of the yard refinery handoff adds one CanPlaceBuilding call for its candidate cells (24 -> 25). Source: 2d6b0c56f adds the call (+1); 8ada37074 moves it into the bounded per-call scan (+1/-1, net 0). It is the same legality test as the plain loop and adds no order, RNG draw or production call, so every other count is unchanged.
+			// PERF-BB-01 Lane B (0c312cf2b, merged in MEGA-A 9cf5a2c39): the resumable placement search repeats the plain loop's legality tests for its
+			// cursor (25 -> 27): `Legal` = the same four PlacementCellAdmitted predicates (CanPlaceBuilding first) and `Rank` = the same advisor
+			// ChooseCell with the same CanPlaceBuilding callback. Read-only probes: no order, RNG draw or production call, so every other count is unchanged.
 			var src = ManagerSource();
 			Assert.That(Count(src, "bot.QueueOrder("), Is.EqualTo(8));
 			Assert.That(Count(src, "Order.StartProduction("), Is.EqualTo(1));
@@ -671,7 +674,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(src, "new Order("), Is.EqualTo(2));
 			Assert.That(Count(src, "BotRng.For("), Is.EqualTo(14));
 			Assert.That(Count(src, ".Next("), Is.EqualTo(7));
-			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(25));
+			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(27));
 		}
 
 		[Test]

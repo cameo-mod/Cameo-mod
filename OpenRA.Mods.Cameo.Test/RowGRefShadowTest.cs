@@ -139,7 +139,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var bb = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
 			Assert.That(bb, Does.Contain("RefOwnerShadowDev(\"law\", candidate, inProduction, law.UnclaimedAnchorsInReach <= inProduction, caller);\n\t\t\t\treturn law.UnclaimedAnchorsInReach <= inProduction;"));
-			Assert.That(bb, Does.Contain("RefOwnerShadowDev(\"faction_first_bypass\", candidate, -1, false, caller);\n\t\t\t\t\treturn false;"));
+			Assert.That(bb, Does.Contain("RefOwnerShadowDev(\"faction_first_bypass\", candidate, -1, false, caller);\n\t\t\t\t\t\treturn false;"));
 
 			// The method is void and Conditional (the call and its arguments leave a release build), and its whole body is inside the DEV block.
 			var dev = bb.IndexOf("public void RefOwnerShadowDev(string gate, ActorInfo candidate, int headOnlyUsed, bool verdictNow, string caller)", StringComparison.Ordinal);

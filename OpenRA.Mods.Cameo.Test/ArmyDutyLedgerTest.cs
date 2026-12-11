@@ -253,7 +253,7 @@ namespace OpenRA.Mods.Cameo.Test
 				("SquadManagerBotModuleCA.V07Defend.cs", "unitsHangingAroundTheBase.Remove(u);", "LedgerClaim(ArmyDuty.AllyDefend, nameof(TeamDefendTick)"),
 				("SquadManagerBotModuleCA.GuardLend.cs", "unitsHangingAroundTheBase.Add(u);", "LedgerLend(nameof(ArmyGuardLendTo)"),
 				("SquadManagerBotModuleCA.AggTeam.cs", "unitsHangingAroundTheBase.Add(u);", "LedgerToPool(nameof(AggTeamApplyDetachment)"),
-				("SquadManagerBotModuleCA.TeamLead.cs", "bot.QueueOrder(new Order(\"Move\", u.Actor, Target.FromCell(World, cell), false));", "LedgerClaim(order.AllIn ? ArmyDuty.AllIn : ArmyDuty.TeamPush, nameof(TeamLeadMergeIntoGatherSquad)"),
+				("SquadManagerBotModuleCA.TeamLead.cs", "bot.QueueOrder(new Order(\"Move\", u.Actor, Target.FromCell(World, cell), false));", "LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad)"),
 				("SquadManagerBotModuleCA.Stalemate.cs", "squad.Units.Add(new UnitWposWrapper(a));", "LedgerClaim(ArmyDuty.Stalemate, nameof(StalemateCreateSquad)"),
 				("SquadManagerBotModuleCA.PincerPush.cs", "order.AssignProng(byKey[place.Key].Squad, place.Arm, byKey[place.Key].Value);", "LedgerClaim(ArmyDuty.PincerArm, nameof(TeamLeadPincerAtPush)"),
 				("SquadManagerBotModuleCA.cs", "unitsHangingAroundTheBase.Remove(u);", "LedgerClaim(ArmyDuty.OwnBaseDefend, nameof(PrepositionDefenceTick)"),
@@ -285,7 +285,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(sm, Does.Not.Contain("is { AllIn: true } ? ArmyDuty.AllIn : ArmyDuty.TeamPush"), "Sol FIX_STATIC: no unconditional TeamPush label for an ordinary wave");
 			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCA.DutyLedger.cs"), Does.Contain("static ArmyDuty WaveDuty(TeamLeadOrder openOrder) => ArmyDutyLedger.WaveDuty(openOrder != null, openOrder != null && openOrder.AllIn);"),
 				"a wave is a team order only while one is open");
-			Assert.That(RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs"), Does.Contain("LedgerClaim(order.AllIn ? ArmyDuty.AllIn : ArmyDuty.TeamPush, nameof(TeamLeadMergeIntoGatherSquad)"), "the gather merge always has its order in hand");
+			// ARMY-ONE-ISSUER-01 B1 names the order's duty once (joinDuty) for its duty gate and its claim; the label still comes from the order in hand.
+			var teamLead = RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
+			Assert.That(teamLead, Does.Contain("var joinDuty = order.AllIn ? ArmyDuty.AllIn : ArmyDuty.TeamPush;"), "the gather merge always has its order in hand");
+			Assert.That(teamLead, Does.Contain("LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad)"), "the gather merge always has its order in hand");
 
 			var pincer = RepoFile(Bots + "SquadManagerBotModuleCA.PincerPush.cs");
 			Assert.That(pincer, Does.Contain("\"_provisional_split_pending\" : \"_final\""), "the squad the plan divides is provisional, every other arm claim is final");

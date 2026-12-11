@@ -90,7 +90,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(rows, Does.Contain("    BotUnitLeaseRegistry:\n      PartingOrderHelper: true\n"));
 
 			var pin = RepoFile("tools/tests/test_increment_restraint_budget.py");
-			Assert.That(pin, Does.Contain("\"neutral\": 27}"), "class-count pin follows the new neutral row");
+			// The pin must follow the rows: count the neutral effect classes instead of hard-coding a number every later row would break.
+			var classesStart = rows.IndexOf("\neffect_classes:", StringComparison.Ordinal);
+			var classesEnd = rows.IndexOf("\ngroups:", classesStart + 1, StringComparison.Ordinal);
+			Assert.That(classesStart, Is.GreaterThan(0));
+			Assert.That(classesEnd, Is.GreaterThan(classesStart));
+			var neutral = System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: neutral\b").Count;
+			Assert.That(neutral, Is.GreaterThan(0));
+			Assert.That(pin, Does.Contain("\"neutral\": " + neutral + "}"), "class-count pin follows the new neutral row");
 		}
 	}
 }
