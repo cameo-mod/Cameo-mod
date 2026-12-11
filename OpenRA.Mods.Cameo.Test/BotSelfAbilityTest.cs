@@ -160,7 +160,23 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(stamps.Count, Is.Zero, "and no stamp is written");
 			Assert.That(Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"), Does.Contain("public readonly HashSet<string> SelfAbilityOrders = [];"), "the default is the empty list");
 			Assert.That(Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"), Does.Contain("public readonly int SelfAbilityMinGapTicks = 250;"));
-			Assert.That(Source("packaging/ai.yaml"), Does.Not.Contain("SelfAbilityOrders"), "arming is its own commit, after a DEV game (design section Arming order)");
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("SelfAbilityOrders: GrantTimedConditionOnDeploy"), "DEPLOY-ABILITY-01 successor: the timed order is armed (Orchestrator ruling)");
+			Assert.That(Source("packaging/ai.yaml"), Does.Not.Contain("SelfAbilityOrders: GrantConditionOnDeploy"), "the deploy toggle stays unarmed");
+		}
+
+		[Test]
+		public void ASquadHeldCurtainsTimedDeployPassesAndTheRestIsStillRefused()
+		{
+			// DEPLOY-ABILITY-01 (Orchestrator ruling): the pass ignores the holder, so a squad-held unit's timed deploy passes; the module's other
+			// orders, targeted or grouped orders, another module's timed order, and a second use inside the gap are all still refused.
+			const string TimedIssuer = "DeployBotModule@0";
+			Assert.That(Pass(TimedIssuer, Timed), Is.True, "a squad-held curtain's timed deploy passes");
+			Assert.That(Pass(TimedIssuer, Timed, last: 1000 - Gap + 1), Is.False, "once per gap, as for every self-ability");
+			Assert.That(Pass(TimedIssuer, Timed, hasTarget: true), Is.False, "a targeted order is not the unit's own");
+			Assert.That(Pass(TimedIssuer, Timed, grouped: true), Is.False, "a grouped order is not the unit's own");
+			Assert.That(Pass(TimedIssuer, Deploy), Is.False, "the module's deploy toggle is still refused");
+			Assert.That(Pass(TimedIssuer, Detonate), Is.False, "the module's other orders are still refused");
+			Assert.That(Pass("SquadManagerBotModuleCA@0", Timed), Is.False, "another module's timed order is still refused");
 		}
 
 		[Test]

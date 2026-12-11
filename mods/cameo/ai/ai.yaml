@@ -85,7 +85,7 @@
 		Bots: fransbot, noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	GrantConditionOnBotOwner@cn3deploy:
 		Condition: cn3_deploy
-		Bots: fransbot
+		Bots: fransbot, noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	GrantConditionOnBotOwner@cn3bridgerepair:
 		Condition: cn3_bridge_repair
 		Bots: fransbot
@@ -4409,11 +4409,14 @@ Player:
 		AblationRow: af2_army_first
 	# CN3 (crystallized-nexus DeployBotModule port): unified deploy driving for GrantConditionOnDeploy units -
 	# artillery move-into-range/deploy/retreat-from-dead-zone, stat-deployers entrench when idle+threatened,
-	# support deploys near allies, ability deploys fire once and pack. Squad-held units are skipped entirely
-	# (§19.6 - their squad owns orders for the tick; deploy-on-squad-unit is the open contract question).
-	# `genericbot && cn3_deploy`: off on master until the increment A/B arms it.
+	# support deploys near allies, ability deploys fire once and pack. The non-timed flow skips squad-held units
+	# (§19.6 - their squad owns orders for the tick; deploy-on-squad-unit is the open contract question). The timed groups are the DEPLOY-ABILITY-01 exception (see the registry row DA_mic_self_ability).
+	# `genericbot && cn3_deploy`: the cn3deploy grant above arms it on master for every genericbot tier. The M_cn3_deploy
+	# registry group in tools/ai/increment_switches.yaml must name the same Bots list (pinned by the test in test_increment_restraint_budget.py).
 	DeployBotModule:
 		RequiresCondition: genericbot && cn3_deploy
+		# DEPLOY-ABILITY-01: the timed groups (the MIC) act on master; the registry row DA_mic_timed names this switch.
+		TimedAbilityArmed: true
 		Groups:
 			artillery:
 				ActorTypes: ts_nod_artillery
@@ -4426,6 +4429,12 @@ Player:
 				Mode: Stats
 				DeployRange: 12
 				SafeRange: 4
+			mic:
+				ActorTypes: ra1_soviets_mobileironcurtain
+				Mode: TimedAbility
+				TimedAllies: 3
+				TimedAllyRadius: 6
+				TimedEnemyRange: 8
 	# CN3 (crystallized-nexus CNBridgeRepairBotModule port): idle `RepairsBridges` units enter damaged
 	# bridge huts - worst damage first, one repairer per hut - and a production request asks for a
 	# repairer when none exists at all (capped by MaximumRepairers, gated on RepairsBridgesInfo +
@@ -4499,6 +4508,11 @@ Player:
 			zerg_greaterspire: zerg_spire
 	BotUnitLeaseRegistry:
 		EnforceAtOrderGate: true
+		# DEPLOY-ABILITY-01 (Orchestrator ruling): the timed deploy passes the gate for a squad-held unit (self-target,
+		# no Move, no lease). It also covers the 10 other GrantTimedConditionOnDeploy units that inherit
+		# ^BotAutoDeployTimedAbility (6, StarCraft) or ^BotAutoDeployOnLowHealth (4, RA2/Japan infantry): intended under the
+		# USER's arm-all rule; tonight's DEV playtest is the DEV game. No other order is armed here.
+		SelfAbilityOrders: GrantTimedConditionOnDeploy
 		LeaseGenerationTokens: true
 		# CONSOLIDATE-FINISH L1: the first strict lane. The order gate refuses any order HarvesterBotModuleCA issues for a unit that holds no live lease (every one of its
 		# order sites claims the Harvest lease first). The value is the module TYPE name; an instance name such as HarvesterBotModuleCA@generic matches no issuer.
@@ -4987,7 +5001,7 @@ Player:
 		PathField: true
 		# ChatGPT S6 F2 (P0, triage 0e5305ce): the collector walks the threat-cost path it was checked with (Move waypoints every 5 cells, at most 16), not the default path. genericbot only (SwitchCondition); row crate_safe_route.
 		FollowSafeRoute: true
-		ExcludedUnitTypes: e6, ra1_engineer, ra2_allies_engineer, ra2_soviets_engineer, yuri_engineer, asianalliance_engineer, latinsyndicate_engineer, steelconsortium_engineer, tsengineer, ts_nod_engineer, engineer, td_gdi_tiberiumharvester, td_nod_tiberiumharvester, td_nod_stealthharvester, td_gdi_mobileconstructionvehicle, td_nod_mobileconstructionvehicle, ra1_soviets_oretruck, ra1_allies_oretruck, japan_japaneseoretruck, ra1_allies_mobileconstructionvehicle, ra1_soviets_mobileconstructionvehicle, japan_japanesemobileconstructionvehicle, ra1_allies_minelayer, ra1_soviets_stalinfist, japan_corewarfactory, japan_corerefinery, japan_corepowerplant, japan_corebarracks, japan_coreradar, japan_coreairfield, japan_coreservicedepot, japan_coretechcenter, ra2_allies_chronominer, ra2_soviets_warminer, yrslav, yuri_slaveminer, asianalliance_droneminer, zerg_overlord, ts_gdi_tiberiumharvester, ts_nod_tiberiumharvester, forgotten_tiberiumharvester, cabal_tiberiumharvester, ra2_allies_mobileconstructionvehicle, ra2_soviets_mobileconstructionvehicle, yuri_mobileconstructionvehicle, asianalliance_mobileconstructionvehicle, ts_gdi_mobileconstructionvehicle, ts_nod_mobileconstructionvehicle, forgotten_mobileconstructionvehicle, cabal_mobileconstructionvehicle, ixian_spiceharvester, carryall, carryall.reinforce, ixian_mobileconstructionvehicle, ordos_mobileconstructionvehicle, ra1_allies_raspy, ra2_allies_ra2spy, ra2_allies_chronolegionnaire, ra1_soviets_nukedemotruck, ra1_allies_chronotank, ra1_soviets_madtank, td_gdi_chinooktransport, td_nod_chinooktransport, ra1_allies_chinooktransport, ra1_soviets_hiptransport, ra2_allies_nighthawk, latinsyndicate_hindtransport, asianalliance_shinobi, asianalliance_oiltruck, steelconsortium_consortiummobileconstructionvehicle, steelconsortium_consortiumminer, latinsyndicate_syndicatemobileconstructionvehicle, latinsyndicate_collectiontruck, naxis_naximobileconstructionvehicle, schwarzermond_naxismobileconstructionvehicle, schwarzermond_noidharvester, naxis_slaveoverseer, naxis_slave, latinsyndicate_terrorist, latinsyndicate_demolitiontruck, latinsyndicate_nuketruck, futuretech_mobileconstructionvehicle, futuretech_prospector, futuretech_engineer, futuretech_spyfutu, zerg_hatcherydrone, protoss_mobilenexus, terran_mobilecommandcenter, terran_scv, protoss_probe, zerg_drone, terran_dropship, terran_medivac, protoss_shuttle, wc2_humans_mobileconstructionvehiclehuman, wc2_orcs_mobileconstructionvehicleorc, wc2_humans_peasant, wc2_orcs_peon, wc2_humans_demolitionsquad, wc2_orcs_goblinsappers, ordos_spiceharvester, tkm_mobileconstructionvehicletkm, tkm_templateharvesterraname, tkm_engineer, tkm_radartruck, tkmworker, atreides_engineer, corrino_engineer, harkonnen_engineer, atreides_spiceharvester, corrino_spiceharvester, harkonnen_spiceharvester, eden_cargotruck_empty, plymouth_cargotruck_empty, atreides_mobileconstructionvehicle, corrino_mobileconstructionvehicle, harkonnen_mobileconstructionvehicle, eden_convec_structure_factory, plymouth_convec_structure_factory
+		ExcludedUnitTypes: e6, ra1_engineer, ra2_allies_engineer, ra2_soviets_engineer, yuri_engineer, asianalliance_engineer, latinsyndicate_engineer, steelconsortium_engineer, tsengineer, ts_nod_engineer, engineer, td_gdi_tiberiumharvester, td_nod_tiberiumharvester, td_nod_stealthharvester, td_gdi_mobileconstructionvehicle, td_nod_mobileconstructionvehicle, ra1_soviets_oretruck, ra1_allies_oretruck, japan_japaneseoretruck, ra1_allies_mobileconstructionvehicle, ra1_soviets_mobileconstructionvehicle, japan_japanesemobileconstructionvehicle, ra1_allies_minelayer, ra1_soviets_stalinfist, ra1_soviets_mobileironcurtain, japan_corewarfactory, japan_corerefinery, japan_corepowerplant, japan_corebarracks, japan_coreradar, japan_coreairfield, japan_coreservicedepot, japan_coretechcenter, ra2_allies_chronominer, ra2_soviets_warminer, yrslav, yuri_slaveminer, asianalliance_droneminer, zerg_overlord, ts_gdi_tiberiumharvester, ts_nod_tiberiumharvester, forgotten_tiberiumharvester, cabal_tiberiumharvester, ra2_allies_mobileconstructionvehicle, ra2_soviets_mobileconstructionvehicle, yuri_mobileconstructionvehicle, asianalliance_mobileconstructionvehicle, ts_gdi_mobileconstructionvehicle, ts_nod_mobileconstructionvehicle, forgotten_mobileconstructionvehicle, cabal_mobileconstructionvehicle, ixian_spiceharvester, carryall, carryall.reinforce, ixian_mobileconstructionvehicle, ordos_mobileconstructionvehicle, ra1_allies_raspy, ra2_allies_ra2spy, ra2_allies_chronolegionnaire, ra1_soviets_nukedemotruck, ra1_allies_chronotank, ra1_soviets_madtank, td_gdi_chinooktransport, td_nod_chinooktransport, ra1_allies_chinooktransport, ra1_soviets_hiptransport, ra2_allies_nighthawk, latinsyndicate_hindtransport, asianalliance_shinobi, asianalliance_oiltruck, steelconsortium_consortiummobileconstructionvehicle, steelconsortium_consortiumminer, latinsyndicate_syndicatemobileconstructionvehicle, latinsyndicate_collectiontruck, naxis_naximobileconstructionvehicle, schwarzermond_naxismobileconstructionvehicle, schwarzermond_noidharvester, naxis_slaveoverseer, naxis_slave, latinsyndicate_terrorist, latinsyndicate_demolitiontruck, latinsyndicate_nuketruck, futuretech_mobileconstructionvehicle, futuretech_prospector, futuretech_engineer, futuretech_spyfutu, zerg_hatcherydrone, protoss_mobilenexus, terran_mobilecommandcenter, terran_scv, protoss_probe, zerg_drone, terran_dropship, terran_medivac, protoss_shuttle, wc2_humans_mobileconstructionvehiclehuman, wc2_orcs_mobileconstructionvehicleorc, wc2_humans_peasant, wc2_orcs_peon, wc2_humans_demolitionsquad, wc2_orcs_goblinsappers, ordos_spiceharvester, tkm_mobileconstructionvehicletkm, tkm_templateharvesterraname, tkm_engineer, tkm_radartruck, tkmworker, atreides_engineer, corrino_engineer, harkonnen_engineer, atreides_spiceharvester, corrino_spiceharvester, harkonnen_spiceharvester, eden_cargotruck_empty, plymouth_cargotruck_empty, atreides_mobileconstructionvehicle, corrino_mobileconstructionvehicle, harkonnen_mobileconstructionvehicle, eden_convec_structure_factory, plymouth_convec_structure_factory
 	ExternalBotOrdersManager:
 		RequiresCondition: genericbot
 	ObserverConditionNotification@personality-rush:
