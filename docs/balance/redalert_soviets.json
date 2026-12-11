@@ -11251,7 +11251,7 @@
       "pricing": true,
       "range": "7833",
       "reloaddelay": "125",
-      "requires": "!ra1_soviets_upgrade_teslarockets && !ra1_soviets_upgrade_thermonuclearrockets",
+      "requires": "!ra1_soviets_upgrade_thermonuclearrockets",
       "slot": "Armament@SECONDARY",
       "versus_templates": [
        "^Warhead_MissileHE_Heavy_Flat",
@@ -11261,69 +11261,6 @@
       "warheads": [],
       "weapon": "ra1_soviets_monstertank_missile",
       "weapon_class_source": "none"
-     },
-     {
-      "burst": "4",
-      "burstdelays": "3",
-      "damage_warheads": [
-       {
-        "damage": "126260",
-        "falloff": "100, 52, 0",
-        "spread": "63",
-        "tag": "MissileTesla_Heavy",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "273",
-        "falloff": null,
-        "percentage_denominator": "2000",
-        "spread": "50",
-        "tag": "TeslaWeaponPercentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "273",
-        "falloff": "100, 50, 33, 25, 20",
-        "percentage_denominator": "2000",
-        "spread": "200",
-        "tag": "GrenadePercentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "273",
-        "falloff": "111, 33, 11, 3",
-        "percentage_denominator": "2000",
-        "spread": "250",
-        "tag": "LightFlameWeaponPercentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "273",
-        "falloff": null,
-        "percentage_denominator": "2000",
-        "spread": "300",
-        "tag": "HeavyMissilePercentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
-      "design_weapon_class": 1.25,
-      "pricing": true,
-      "range": "7833",
-      "reloaddelay": "125",
-      "requires": "ra1_soviets_upgrade_teslarockets",
-      "slot": "Armament@TeslaSECONDARY",
-      "versus_templates": [
-       "^Warhead_MissileTesla_Heavy",
-       "^TeslaWeapon",
-       "^Effect_AlliedTigerCannon",
-       "^Effect_Flame_Heavy"
-      ],
-      "warheads": [
-       "^Warhead_MissileTesla_Heavy"
-      ],
-      "weapon": "ra1_soviets_monstertank_missile_tesla",
-      "weapon_class_source": "template"
      },
      {
       "burst": "4",

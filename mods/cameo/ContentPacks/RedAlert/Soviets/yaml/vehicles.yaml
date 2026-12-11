@@ -1729,9 +1729,6 @@ ra1_soviets_monstertank:
 	Inherits@NuclearShellsTeamUpgradeRA1: ^NuclearShellsTeamUpgradeRA1
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
 	Inherits@ScorchedEarthTeamUpgradeRA1: ^ScorchedEarthTeamUpgradeRA1
-	FirepowerMultiplier@ThermobaricRockets:
-		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
-		Modifier: 110
 	Buildable:
 		BuildLimit: 1
 		Queue: Vehicle, RAVehicle
@@ -1781,15 +1778,7 @@ ra1_soviets_monstertank:
 		LocalOffset: -400,-500,300, -400,500,300
 		LocalYaw: 60, -60
 		PauseOnCondition: ammo < 8
-		RequiresCondition: !ra1_soviets_upgrade_teslarockets && !ra1_soviets_upgrade_thermonuclearrockets
-	Armament@TeslaSECONDARY:
-		Weapon: ra1_soviets_monstertank_missile_tesla
-		Recoil: 50
-		RecoilRecovery: 25
-		LocalOffset: -400,-500,300, -400,500,300
-		LocalYaw: 60, -60
-		PauseOnCondition: ammo < 8
-		RequiresCondition: ra1_soviets_upgrade_teslarockets
+		RequiresCondition: !ra1_soviets_upgrade_thermonuclearrockets
 	Armament@NukeSECONDARY:
 		Weapon: ra1_soviets_monstertank_missile_thermobaric
 		Recoil: 50
@@ -1827,7 +1816,7 @@ ra1_soviets_monstertank:
 	RenderSprites:
 		PlayerPalette: player_rgba
 	ActorStatValues:
-		Upgrades: ra1_soviets_doctrine_heavyarmor, ra1_soviets_doctrine_nuclearwar, ra1_soviets_doctrine_inferno, ra1_soviets_doctrine_teslaandexperimentaltech, ra1_soviets_upgrade_autoloaders, ra1_soviets_upgrade_stalinium, ra1_soviets_upgrade_unstableisotopes, ra1_soviets_upgrade_nucleartankshells, ra1_soviets_upgrade_teslarockets, ra1_soviets_upgrade_thermonuclearrockets
+		Upgrades: ra1_soviets_doctrine_nuclearwar, ra1_soviets_doctrine_inferno, ra1_soviets_upgrade_scorchedearth, ra1_soviets_upgrade_nucleartankshells, ra1_soviets_upgrade_unstableisotopes, ra1_soviets_upgrade_thermonuclearrockets
 	# FirepowerMultiplier@ra1_soviets_upgrade_thermobaricrockets:
 		# Modifier: 105
 	RangeMultiplier@ra1_soviets_upgrade_thermobaricrockets:
