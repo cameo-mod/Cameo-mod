@@ -186,7 +186,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// it. A responder whose lease is no longer ours (another owner took it, e.g. an emergency) is dropped WITHOUT going back to the pool. Row off, or no token captured: the old TryClaim renewal.
 		void HeartbeatResponders(IBotUnitLeases leases)
 		{
-			List<UnitWposWrapper> gone = null;
+			List<(UnitWposWrapper Unit, bool ToPool)> gone = null;
 			foreach (var r in responders)
 			{
 				if (!leases.MissionCallers || !responderTokens.TryGetValue(r.Actor, out var token) || token == 0)
@@ -204,18 +204,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					responderDeferred[r.Actor] = beats;
 
 				if (!BotMissionLease.Settle(leases, r.Actor, LeaseOwner, token, BotLeasePurpose.Beacon, ResponderLeaseTicks, verdict))
-					(gone ??= new List<UnitWposWrapper>()).Add(r);
+				{
+					// K1 (review f8123156): a refused renewal has two causes. Another owner holds the unit, or it is dead: drop it, it is not ours to return. Nobody holds it and it is alive
+					// (the claim simply expired: a slot gap, a restore): it goes back to the pool, or it would stay in the squad manager's activeUnits and nothing would take it again.
+					(gone ??= new List<(UnitWposWrapper, bool)>()).Add((r, !r.Actor.IsDead && leases.LeaseOf(r.Actor) == null));
+				}
 			}
 
 			if (gone == null)
 				return;
 
-			foreach (var r in gone)
+			foreach (var (r, toPool) in gone)
 			{
 				responders.Remove(r);
 				responderReleaseCooldowns.Remove(r.Actor);
-				responderTokens.Remove(r.Actor);
 				responderDeferred.Remove(r.Actor);
+				if (!toPool)
+				{
+					responderTokens.Remove(r.Actor);
+					continue;
+				}
+
+				// The same rule as the release loop: alive, and not already in the pool. A unit nobody holds cannot be squad-owned (a squad member holds a Squad lease).
+				EndResponderClaim(leases, r.Actor);
+				if (!unitCannotBeOrdered(r.Actor) && idlePool != null && idlePool.All(u => u.Actor != r.Actor))
+					idlePool.Add(r);
 			}
 		}
 

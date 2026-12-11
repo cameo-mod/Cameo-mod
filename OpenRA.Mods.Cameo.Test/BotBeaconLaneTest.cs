@@ -53,7 +53,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(hb, Does.Contain("BotMissionLease.Settle(leases, r.Actor, LeaseOwner, token, BotLeasePurpose.Beacon, ResponderLeaseTicks, verdict)"));
 			Assert.That(hb, Does.Contain("BotMissionLease.BoundDeferred("), "K3: a deferred beat is bounded");
 			Assert.That(hb, Does.Contain("!r.Actor.IsInWorld ? BotQualify.Deferred"), "out of the world defers, it does not release");
-			Assert.That(hb, Does.Contain("(gone ??= new List<UnitWposWrapper>()).Add(r);"), "a refused renewal drops the responder (it is not returned to the pool)");
+			Assert.That(hb, Does.Contain("(gone ??= new List<(UnitWposWrapper, bool)>()).Add((r, !r.Actor.IsDead && leases.LeaseOf(r.Actor) == null));"), "K1: refused renewal: held by another or dead = dropped; alive and unheld = back to the pool");
+			Assert.That(hb, Does.Contain("EndResponderClaim(leases, r.Actor);\n\t\t\t\tif (!unitCannotBeOrdered(r.Actor) && idlePool != null && idlePool.All(u => u.Actor != r.Actor))\n\t\t\t\t\tidlePool.Add(r);"), "released before the pool add, same rule as the release loop");
 			Assert.That(Source(), Does.Contain("HeartbeatResponders(leases);"));
 			Assert.That(Source(), Does.Contain("public readonly int ResponderDeferredBound = 3;"));
 		}
