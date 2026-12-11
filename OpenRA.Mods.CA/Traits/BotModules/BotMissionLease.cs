@@ -143,6 +143,51 @@ namespace OpenRA.Mods.CA.Traits
 				End(leases, actor, owner, legacyPurpose);
 		}
 
+		/// <summary>
+		/// M2-e E1 (M2E_LANES_IDLE_TRISTATE_DESIGN_01 section 1): applies a heartbeat's eligibility verdict to the lease the module holds under the captured `token`.
+		/// Qualified renews that exact lease (the token and the revision stay); Deferred changes nothing and never releases (a valid claim is kept, no legacy fallback);
+		/// Invalid ends exactly that lease with the captured token (a lease that is no longer this one is left alone). Returns true while the lease is still the
+		/// module's (Qualified renewed, or Deferred kept) and false once it is gone or was refused. No service (classic) = no contract: only Invalid reports false.
+		/// </summary>
+		public static bool Settle(IBotUnitLeases leases, Actor actor, string owner, long token, BotLeasePurpose purpose, int durationTicks, BotQualify verdict)
+		{
+			switch (verdict)
+			{
+				case BotQualify.Qualified:
+					return leases == null || leases.TryRenewExpected(actor, owner, token, purpose, durationTicks);
+
+				case BotQualify.Deferred:
+					return true;
+
+				default:
+					if (leases != null && token != 0)
+						leases.Release(actor, owner, token);
+
+					return false;
+			}
+		}
+
+		/// <summary>
+		/// M2-e K3 (design 02): a Deferred verdict keeps a claim only up to `bound` consecutive heartbeats, else it becomes Invalid (the lease ends exactly, never parks).
+		/// `deferredBeats` is one counter per (reader, actor): a Deferred beat counts, Qualified and Invalid reset it. The bound-th Deferred beat is the last one kept;
+		/// bound 0 keeps none. Pure.
+		/// </summary>
+		public static BotQualify BoundDeferred(BotQualify verdict, ref int deferredBeats, int bound)
+		{
+			if (verdict != BotQualify.Deferred)
+			{
+				deferredBeats = 0;
+				return verdict;
+			}
+
+			deferredBeats++;
+			if (deferredBeats <= bound)
+				return BotQualify.Deferred;
+
+			deferredBeats = 0;
+			return BotQualify.Invalid;
+		}
+
 		/// <summary>S1: whether a unit that leaves a squad is released even when the module's own claimed set does not name it yet (row on only; row off = the old gate).</summary>
 		public static bool ReleasesUnlisted(IBotUnitLeases leases) => leases != null && leases.ExactReleases;
 

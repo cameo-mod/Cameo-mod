@@ -17,6 +17,14 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>Why a module holds a unit (LC1, AI_MASTER_PLAN §3). Logged, and read by the ownership watchdog (LC5).</summary>
 	public enum BotLeasePurpose { Squad, Scout, Beacon, Capture, Engineer, Crate, McvExpansion, Mission, Emergency, Repair, Garrison, Harvest }
 
+	/// <summary>
+	/// M2-e E1 (M2E_LANES_IDLE_TRISTATE_DESIGN_01 section 1; UBA_IMPL_PLAN_14 :84): a heartbeat's eligibility verdict for a unit a module already holds.
+	/// Qualified = still eligible: renew. Deferred = cannot be read now (out of the world, an invisible target): keep a valid claim, never release it and never fall
+	/// back to the legacy path. Invalid = no longer eligible: end the lease exactly with the captured token. This is the verdict, not the order outcome
+	/// (BotLeaseOutcome and BotOrderOutcome keep their names).
+	/// </summary>
+	public enum BotQualify { Qualified, Deferred, Invalid }
+
 	/// <summary>One module's claim on one unit. `ExpiresTick` is the failsafe: a holder that stops renewing loses it.</summary>
 	/// <summary>
 	/// UBA-CORE-01b: `Token` is the lease's ONE identity (0 = unversioned, never issued), a monotonic 64-bit counter per registry that
