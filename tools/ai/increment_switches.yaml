@@ -111,6 +111,7 @@ effect_classes:
   AC_cover_map_expansion: capability
   AJ_field_coverage: capability
   AD_spaced_base_placement: neutral
+  uba_harv_crate_exclude: restraint    # UBA-HARV-01: a harvester-trait unit is never a crate runner or escort (hunt and escort paths); its own crate lease is released exactly. Refuses units the crate module used to pick.
   AE_army_first: restraint
   BW_observed_air_threats: restraint
   AF_harvester_spread: capability
@@ -474,6 +475,9 @@ groups:
   expansion_refinery_defence:
     ExpansionPlannerBotModule:
       ExpansionRefineryDefence: true
+  uba_harv_crate_exclude:            # UBA-HARV-01: a harvester is never a crate runner or escort. Off = the old eligibility (another owner's lease refuses; harvesters are picked as before).
+    CratePickupBotModule:
+      ExcludeHarvesters: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
     ExpansionPlannerBotModule:
       CrawlFieldLookaheadEnabled: true
