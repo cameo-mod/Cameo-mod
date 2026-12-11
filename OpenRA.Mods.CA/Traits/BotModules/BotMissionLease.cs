@@ -144,6 +144,22 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>S1: whether a unit that leaves a squad is released even when the module's own claimed set does not name it yet (row on only; row off = the old gate).</summary>
 		public static bool ReleasesUnlisted(IBotUnitLeases leases) => leases != null && leases.ExactReleases;
 
+		/// <summary>UBA-SPEC-01 L3-P: the parting helper. The six parting sites use it when the registry switch PartingOrderHelper is on; no registry (classic) = the inline statements.</summary>
+		public static bool PartingHelperOn(IBotUnitLeases leases) => leases != null && leases.PartingOrderHelperOn;
+
+		/// <summary>UBA-SPEC-01 L3-P: the order (when there is one) is queued first, while the lease is still held, then the unit is released: by owner (EndHeld), or by exact purpose (EndExact) when one is given. The same orders and releases as the inline statements it replaces.</summary>
+		public static void OrderThenRelease(Action<Order> queue, IBotUnitLeases leases, Actor actor, string owner, Order order, BotLeasePurpose? exact)
+		{
+			if (order != null)
+				queue(order);
+
+			if (exact is BotLeasePurpose purpose)
+				EndExact(leases, actor, owner, purpose);
+			else
+				EndHeld(leases, actor, owner);
+		}
+
+
 		/// <summary>
 		/// CONSOLIDATE-FINISH slice R6 (EXACT-TRANSFER, row lease_exact_releases; design faf5c14b section 2 as ruled by the Leader 12-09): a module takes a unit for a ride
 		/// that another module holds for a capture job. Row off = the legacy unconditional Transfer (it takes the unit from ANY holder), exactly as before.

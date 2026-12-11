@@ -873,8 +873,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						// Order before release: a Stop issued while the lease is still held reads as the
 						// claim's own last act at the order gate; releasing first would leave the Stop
 						// unattributed and the next module's order counted crossed (GC-1 StandDownWalkers).
-						bot.QueueOrder(new Order("Stop", a, false));
-						BotMissionLease.EndHeld(leases, a, LeaseOwner);
+						if (BotMissionLease.PartingHelperOn(leases))
+							BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, a, LeaseOwner, new Order("Stop", a, false), null);
+						else
+						{
+							bot.QueueOrder(new Order("Stop", a, false));
+							BotMissionLease.EndHeld(leases, a, LeaseOwner);
+						}
 #if CAMEO_DEV_LOGGING
 						Log.Write("debug", $"AI ({player.ClientIndex}): ENG stuck {a.Info.Name} {a.ActorID} on {job.Job}, stopped and released (tick {tick})");
 #endif
@@ -928,8 +933,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			assigned.Remove(a);
-			bot.QueueOrder(new Order("Move", a, Target.FromCell(world, initialBaseCenter), false));
-			BotMissionLease.EndHeld(leases, a, LeaseOwner);
+			if (BotMissionLease.PartingHelperOn(leases))
+				BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, a, LeaseOwner, new Order("Move", a, Target.FromCell(world, initialBaseCenter), false), null);
+			else
+			{
+				bot.QueueOrder(new Order("Move", a, Target.FromCell(world, initialBaseCenter), false));
+				BotMissionLease.EndHeld(leases, a, LeaseOwner);
+			}
 			EndMission(a, job, EngineerCheck.Working, true);
 			Pullbacks++;
 #if CAMEO_DEV_LOGGING
@@ -1208,8 +1218,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					SupersededCaptures++;
 
 					// Order before release (same shape as the Stuck path above).
-					bot.QueueOrder(new Order("Stop", a, false));
-					BotMissionLease.EndHeld(leases, a, LeaseOwner);
+					if (BotMissionLease.PartingHelperOn(leases))
+						BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, a, LeaseOwner, new Order("Stop", a, false), null);
+					else
+					{
+						bot.QueueOrder(new Order("Stop", a, false));
+						BotMissionLease.EndHeld(leases, a, LeaseOwner);
+					}
 #if CAMEO_DEV_LOGGING
 					Log.Write("debug", $"AI ({player.ClientIndex}): ENG capture superseded {a.Info.Name} {a.ActorID} -> {job.Target.Info.Name} {job.Target.ActorID} (tick {world.WorldTick}; superseded {SupersededCaptures})");
 #endif

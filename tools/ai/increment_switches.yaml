@@ -111,6 +111,7 @@ effect_classes:
   AC_cover_map_expansion: capability
   AJ_field_coverage: capability
   AD_spaced_base_placement: neutral
+  uba_parting_helper: neutral        # UBA-SPEC-01 L3-P: the six parting sites order, then release, through BotMissionLease.OrderThenRelease (same orders and releases; the switch is only which statements run)
   AE_army_first: restraint
   BW_observed_air_threats: restraint
   AF_harvester_spread: capability
@@ -474,6 +475,9 @@ groups:
   expansion_refinery_defence:
     ExpansionPlannerBotModule:
       ExpansionRefineryDefence: true
+  uba_parting_helper:                # UBA-SPEC-01 L3-P: the six parting sites use BotMissionLease.OrderThenRelease. Off = the inline statements; the same orders and releases either way.
+    BotUnitLeaseRegistry:
+      PartingOrderHelper: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
     ExpansionPlannerBotModule:
       CrawlFieldLookaheadEnabled: true
