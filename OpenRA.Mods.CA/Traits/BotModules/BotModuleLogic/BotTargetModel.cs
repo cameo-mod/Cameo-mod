@@ -328,24 +328,6 @@ namespace OpenRA.Mods.CA.Traits
 			return !(IsDamageInert(node) || IsSupplementaryTemplate(node));
 		}
 
-		/// <summary>Templates that must never enter a weapon-class derivation — helpers and twins alike.</summary>
-		public HashSet<string> NonClassTemplates()
-		{
-			return rules.Weapons
-				.Where(kv => kv.Key.StartsWith('^') && !IsClassBearing(kv.Value))
-				.Select(kv => kv.Key)
-				.ToHashSet(StringComparer.Ordinal);
-		}
-
-		/// <summary>Names of every `^`-template IsDamageInert selects.</summary>
-		public HashSet<string> DamageInertTemplates()
-		{
-			return rules.Weapons
-				.Where(kv => kv.Key.StartsWith('^') && IsDamageInert(kv.Value))
-				.Select(kv => kv.Key)
-				.ToHashSet(StringComparer.Ordinal);
-		}
-
 		/// <summary>
 		/// Mean Versus[row] across every MAIN damage warhead in the ruleset (flat
 		/// damage only — a %-twin's Versus is a magnitude, not an armor multiplier).
