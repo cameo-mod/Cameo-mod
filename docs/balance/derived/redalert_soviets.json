@@ -4736,34 +4736,6 @@
       "weapon": "ra1_soviets_monstertank_missile"
      },
      {
-      "avg_versus": 1.1196,
-      "damage_total": 126260.0,
-      "dps_floor": 196.8,
-      "eff_reload": 134.0,
-      "effective_damage": 11984.6,
-      "effective_dps": 612.86,
-      "effective_per_shot": 20530.9,
-      "factor_deadzone": 1.0,
-      "factor_range": 1.0854,
-      "factor_targets": 1.0,
-      "footprint": 0.0163,
-      "k": 0.1498,
-      "k_context": 0.1626,
-      "k_flat": 0.1017,
-      "k_flat_context": 0.1104,
-      "model_limitations": [
-       "unmodeled_secondary_payload:FireShrapnel"
-      ],
-      "model_status": "provisional",
-      "overkill": 0.9612,
-      "pct_absolute": 6073.78,
-      "pct_absolute_context": 6592.68,
-      "reliability": 0.0908,
-      "sigma": 394.4,
-      "slot": "Armament@TeslaSECONDARY",
-      "weapon": "ra1_soviets_monstertank_missile_tesla"
-     },
-     {
       "avg_versus": 1.2589,
       "damage_total": 111300.0,
       "dps_floor": 327.6,
