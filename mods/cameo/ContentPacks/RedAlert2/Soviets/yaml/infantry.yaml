@@ -679,6 +679,10 @@ ra2_soviets_irontrooper:
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@VOICES: ^WithFeedbackVoiceLines
 	Inherits@MC: ^MindControllable
+	Inherits@ra2sovietsConscription: ^RA2SovietsConscription
+	Inherits@ra2sovietsInfantryConditioning: ^RA2SovietsInfantryConditioning
+	Inherits@ra2sovietshockTrooperTraining: ^RA2SovietsShockTrooperTraining
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
 	Selectable:
 		Class: ra2_soviets_irontrooper
 		Bounds: 482, 1448, 0, -530
@@ -790,7 +794,7 @@ ra2_soviets_irontrooper:
 		RequiresCondition: !rank-elite
 	Armament@elite-garrisoned:
 		Name: garrisoned
-		Weapon: UCCurtainRifleE
+		Weapon: UCCurtainRifle
 		Cursor: iron-curtain
 		OutsideRangeCursor: iron-curtain
 		TargetRelationships: Ally
@@ -837,3 +841,5 @@ ra2_soviets_irontrooper:
 	-Targetable@ironcurtain:
 	-KillsSelf@ironcurtain:
 	-ExternalCondition@INVULNERABILITY:
+	ActorStatValues:
+		Upgrades: ra2_soviets_doctrine_conscription, ra2_soviets_doctrine_harshenvironmentinfantryconditioning, ra2_soviets_doctrine_shocktroopertraining

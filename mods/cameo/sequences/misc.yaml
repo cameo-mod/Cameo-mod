@@ -4239,6 +4239,17 @@ litning:
 		Length: *
 		ZOffset: 1023
 
+litningred:
+	Defaults:
+		Filename: litningred.shp
+		ZOffset: 4000
+		IgnoreWorldTint: true
+	bright:
+		Length: 4
+	dim:
+		Start: 4
+		Length: 4
+
 litning2:
 	Defaults:
 		Filename: litning.shp

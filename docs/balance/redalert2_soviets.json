@@ -4121,10 +4121,10 @@
       "requires": "rank-elite",
       "slot": "Armament@elite-garrisoned",
       "versus_templates": [
-       "CurtainRifleE"
+       "CurtainRifle"
       ],
       "warheads": [],
-      "weapon": "UCCurtainRifleE",
+      "weapon": "UCCurtainRifle",
       "weapon_class_source": "none"
      },
      {

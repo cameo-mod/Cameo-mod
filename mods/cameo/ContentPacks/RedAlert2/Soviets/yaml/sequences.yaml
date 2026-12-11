@@ -1129,9 +1129,27 @@ ra2_soviets_upgrade_kirovatomicbombs:
 
 ## RA2-IRON-TROOPER-01: Iron Trooper sequences, ported from Romanov's Vengeance (mods/rv/sequences/soviet-infantry.yaml:563)
 ra2_soviets_irontrooper:
-	Inherits: ^RA2ArmedInfantry
+	Inherits: ^RA2BasicInfantry
 	Defaults:
 		Filename: ra2_soviets_sprites|ra2_soviets_irontrooper_shk.shp
+	run:
+		Start: 117
+	shoot:
+		Start: 68
+		Length: 6
+		Facings: 8
+	idle1:
+		Start: 8
+	idle2:
+		Start: 23
+	die1:
+		Start: 38
+	die2:
+		Start: 53
+	paradrop:
+		Start: 116
+	cheer:
+		Start: 165
 	deploy:
 		Start: 8
 		Length: 3

@@ -10675,7 +10675,7 @@ CurtainRifle:
 		ValidTargets: IronCurtainable
 		InvalidTargets: Infantry, Air, Structure, Barrel, Mine
 	Warhead@Stars: CreateEffect
-		Explosions: iron_fx
+		Explosions: ra2_iron_fx
 		ValidTargets: Ground, Water
 
 CurtainRifleAP:
@@ -10698,7 +10698,7 @@ CurtainRifleAP:
 		InvalidTargets: IronCurtainImmune
 		DamageTypes: Prone70Percent, TriggerProne, FlameDeath, NonTemporal
 	Warhead@Stars: CreateEffect
-		Explosions: iron_fx
+		Explosions: ra2_iron_fx
 		ValidTargets: Ground, Water
 
 CurtainRifleE:
@@ -10739,6 +10739,6 @@ IronTrooperCurtain:
 		Range: 1c384
 		Duration: 250
 	Warhead@2Eff: CreateEffect
-		Explosions: ironblast
+		Explosions: ra2_ironblast
 		ImpactActors: false
 		ValidTargets: Ground, Water, Air
