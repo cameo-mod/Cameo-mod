@@ -230,10 +230,12 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var main = Source(Bots + "SquadManagerBotModuleCA.cs");
 			var ret = Body(main, "internal void ReturnToIdlePool(Actor actor)", "int UnitValue(Actor actor)");
-			var adopt = ret.IndexOf("if (IdlePoolOn(leases) && !PoolLeaseOk(leases, actor))", StringComparison.Ordinal);
+			var adopt = ret.IndexOf("if (IdlePoolOn(leases))\n\t\t\t\tPoolLeaseOk(leases, actor);", StringComparison.Ordinal);
 			var add = ret.IndexOf("unitsHangingAroundTheBase.Add(new UnitWposWrapper(actor));", StringComparison.Ordinal);
 			Assert.That(adopt, Is.GreaterThanOrEqualTo(0));
-			Assert.That(adopt, Is.LessThan(add), "adopt (or refuse) before the unit enters the pool; the callers queue their Stop after this returns");
+			Assert.That(adopt, Is.LessThan(add), "adopt before the unit enters the pool; the callers queue their Stop after this returns");
+			Assert.That(ret, Does.Not.Contain("return;\n\n\t\t\tunitsHangingAroundTheBase.Add"), "L5 K3: no early return between the adopt and the pool add (a unit another module holds is still pooled)");
+			Assert.That(Count(ret, "return;"), Is.EqualTo(1), "only the null/unorderable guard returns");
 
 			// The two state sites call it before they queue the grouped Stop.
 			foreach (var file in new[] { "Squads/States/GroundStatesCA.cs", "Squads/States/NavyStatesCA.cs" })
@@ -242,6 +244,18 @@ namespace OpenRA.Mods.Cameo.Test
 				var kick = Body(states, "var stopUnits = new List<Actor>();", "kickStuck--;");
 				Assert.That(kick.LastIndexOf("ReturnToIdlePool(", StringComparison.Ordinal), Is.LessThan(kick.IndexOf("\"Stop\"", StringComparison.Ordinal)), file);
 			}
+		}
+
+		// L5 proof rows 4, 5 and 7: the fold into the protection squad keeps add-before-clear (the lease moves with the unit), and a list AddRange notes every item.
+		[Test]
+		public void FoldKeepsAddBeforeClearAndAddRangeNotesEachItem()
+		{
+			var main = Source(Bots + "SquadManagerBotModuleCA.cs");
+			Assert.That(main, Does.Contain("protectSq.Units.AddRange(sq.Units);\n\t\t\t\t\tsq.Units.Clear();"), "rows 4-5: the members join the protection squad before the old squad is emptied");
+
+			var list = Source(Bots + "Squads/SquadMemberList.cs");
+			var addRange = Body(list, "public void AddRange(IEnumerable<T> collection)", "public void Insert(");
+			Assert.That(addRange, Does.Contain("for (var i = start; i < items.Count; i++)\n\t\t\t\tNote(items[i]);"), "row 7: every added item goes through Note (the door)");
 		}
 
 		[Test]

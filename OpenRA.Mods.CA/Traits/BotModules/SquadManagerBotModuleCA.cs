@@ -3298,10 +3298,11 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			// L5 K2: the callers queue a Stop on the kicked unit right after this returns, and the order gate judges it when it is drained. Adopt (pool lease on) NOW, before that
-			// Stop is queued; a unit another module holds is not pooled and its Stop stays the gate's to refuse. Off: nothing changes.
+			// Stop is queued. L5 K3: the unit is pooled either way (a kicked unit must not end in no squad and no pool); one another module holds is skipped by the pool reads
+			// and its Stop is the gate's to refuse. Off: nothing changes.
 			var leases = BotUnitLeases.Of(Player);
-			if (IdlePoolOn(leases) && !PoolLeaseOk(leases, actor))
-				return;
+			if (IdlePoolOn(leases))
+				PoolLeaseOk(leases, actor);
 
 			unitsHangingAroundTheBase.Add(new UnitWposWrapper(actor));
 			LedgerToPool(nameof(ReturnToIdlePool), "squad_kicked_unit", new[] { actor });
