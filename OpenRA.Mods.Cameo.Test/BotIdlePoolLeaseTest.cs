@@ -45,7 +45,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var main = Source(Bots + "SquadManagerBotModuleCA.cs");
 			Assert.That(Body(main, "bool IsDefenderDraftable(", "// CA-5 (12.8)"), Does.Contain("&& PoolLeaseOk(leases, u.Actor);"), "every defender/M13/draft site goes through this predicate");
 			Assert.That(Body(main, "void StageIdlePool(IBot bot)", "var assigned = new List<ArmyStagingOrder>();"), Does.Contain("|| !PoolLeaseOk(leases, a))"), "staging");
-			Assert.That(Count(main, "PoolLeaseOk("), Is.EqualTo(2), "SquadManagerBotModuleCA.cs");
+			Assert.That(Count(main, "PoolLeaseOk("), Is.EqualTo(4), "SquadManagerBotModuleCA.cs: IsDefenderDraftable, StageIdlePool, ReturnToIdlePool (L5 K2), ReleaseM13Response (L5 K1)");
 
 			var teamLead = Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
 			Assert.That(Body(teamLead, "bool TeamLeadJoinable(", "// This seat's Rush squad"), Does.Contain("&& PoolLeaseOkWhenOn(u.Actor);"), "team-lead joinable");
@@ -57,7 +57,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// Review C1 (Workhorse): the early-pressure director and the stalemate breaker also take units from the pool. WaveBar and the stalemate census only count (no claim side effect).
 			var director = Source(Bots + "SquadManagerBotModuleCA.PressureDirector.cs");
 			Assert.That(director, Does.Contain("|| m.IsNavalUnit(a) || !m.PoolLeaseOk(leases, a))"));
-			Assert.That(Count(director, "PoolLeaseOk"), Is.EqualTo(1));
+			Assert.That(Count(director, "PoolLeaseOk"), Is.EqualTo(2), "the pool take, and PoolLeaseOkWhenOn in Release (L5 K1)");
 			var stalemate = Source(Bots + "SquadManagerBotModuleCA.Stalemate.cs");
 			Assert.That(stalemate, Does.Contain("if (StalemateEligible(u.Actor, leases) && PoolLeaseOk(leases, u.Actor) && DutyMayTake(DutyTakeSite.Pool,"));
 			Assert.That(Count(stalemate, "PoolLeaseOk"), Is.EqualTo(1));
