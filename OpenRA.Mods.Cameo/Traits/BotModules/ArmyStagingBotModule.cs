@@ -190,19 +190,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
-		IBotOwnAssets ownAssets;
-		bool ownAssetsResolved;
+		// SHARED-INDEX-02 slice 2: the lookup lives in the shared reader (one copy for every module).
+		OwnAssetsReader ownAssetsReader;
 
 		/// <summary>SHARED-INDEX-01: the own buildings of the shared own-asset index (same actors, same id order as the walk), or null when the index is not armed.</summary>
 		IReadOnlyList<Actor> OwnIndexedBuildings()
 		{
-			if (!ownAssetsResolved)
-			{
-				ownAssetsResolved = true;
-				ownAssets = player.PlayerActor.TraitsImplementing<IBotOwnAssets>().FirstOrDefault();
-			}
-
-			return ownAssets != null && ownAssets.Armed ? ownAssets.Of(OwnAssetClass.Building) : null;
+			ownAssetsReader ??= new OwnAssetsReader(player);
+			return ownAssetsReader.OfOrNull(OwnAssetClass.Building);
 		}
 
 		void Recompute(int tick)
