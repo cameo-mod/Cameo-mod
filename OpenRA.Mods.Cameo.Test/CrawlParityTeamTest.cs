@@ -276,7 +276,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// One cover reading: the contested-front gate (b) and the exemption call the same helper.
 			Assert.That(Regex.Matches(planner, @"FrontCoverValue\(frontier\.Value, defences\)").Count, Is.EqualTo(2));
-			Assert.That(Regex.Matches(planner, "Info.FrontCoverRadiusCells \* Info.FrontCoverRadiusCells").Count, Is.EqualTo(1));
+			Assert.That(Regex.Matches(planner, @"Info.FrontCoverRadiusCells \* Info.FrontCoverRadiusCells").Count, Is.EqualTo(1));
 			Assert.That(planner, Does.Contain("public readonly bool CrawlParityCoverExempt = false;"), "off in code");
 
 			// Sonnet F1: an exempt pass does not stamp the parity pass tick, so a later corridor loss credits nothing to crawl.parity_floor_pct; the hold still ends (OnAdmit).
