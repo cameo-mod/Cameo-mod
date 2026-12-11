@@ -209,6 +209,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void IdlePoolLeaseIsArmedOnceInTheRegistryBlockAndOffInCode()
+		{
+			var yaml = Source("packaging/ai.yaml");
+			Assert.That(Count(yaml, "\t\tIdlePoolLease: true\n"), Is.EqualTo(1), "armed once");
+			var block = yaml[yaml.IndexOf("\tBotUnitLeaseRegistry:\n", StringComparison.Ordinal)..];
+			block = block[..block.IndexOf("\t\tRequiresCondition: genericbot", StringComparison.Ordinal)];
+			Assert.That(block, Does.Contain("\t\tLeaseGenerationTokens: true\n").And.Contain("\t\tIdlePoolLease: true\n"), "in the generic registry block, next to the other lease flags");
+			Assert.That(Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"), Does.Contain("public readonly bool IdlePoolLease = false;"), "off in code, armed in yaml");
+		}
+
+		[Test]
 		public void ScoutReleasesBeforeAdopt()
 		{
 			// M2-e E2 K4 is carried by master's M2-a L2-S-a: ReturnScoutToIdlePool ends the Scout module's own lease (owner-gated EndHeld) before the unit enters the pool, flag-independent.
