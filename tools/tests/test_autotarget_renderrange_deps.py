@@ -78,5 +78,52 @@ class ResolvedActorDependencyTests(unittest.TestCase):
         self.assertEqual([], failures, "\n".join(failures))
 
 
+MIC_STOP_ACTORS = ("ra1_soviets_mobileironcurtain", "ra1_soviets_stalinfist")
+
+
+class StopMarkerTests(unittest.TestCase):
+    """MIC-DEPS-01 (USER): unarmed epic units use the medic/mechanic pattern. Attack-move halts once an enemy
+    is in the zero-damage dummy's range, so the unit never drives into enemies or defences."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = Ruleset(ROOT)
+
+    def test_unarmed_epic_units_halt_attack_move_with_a_zero_damage_dummy(self):
+        for name in MIC_STOP_ACTORS:
+            node = self.rules.resolve(name)
+            self.assertIsNotNone(node, name)
+            bases = {_base(child.key) for child in node.children}
+            keys = {child.key for child in node.children}
+            for trait in ("AttackMove", "AutoTarget", "AttackFrontal"):
+                self.assertIn(trait, bases, f"{name} lacks {trait}")
+            self.assertNotIn("AutoTargetPriority@EPIC", keys, f"{name}: the epic priority must stay removed")
+            self.assertNotIn("RenderRangeCircle", keys, f"{name}: RenderRangeCircle must stay removed")
+
+            armament = node.child("Armament@PRIMARY")
+            self.assertIsNotNone(armament, name)
+            weapon_name = armament.get("Weapon")
+            self.assertIsNotNone(weapon_name, name)
+            weapon = self.rules.resolve_weapon(weapon_name)
+            self.assertIsNotNone(weapon, f"{name}: dummy weapon {weapon_name} does not resolve")
+
+            targets = {t.strip() for t in (weapon.get("ValidTargets") or "").split(",")}
+            for required in ("Infantry", "Vehicle", "Structure", "Defense"):
+                self.assertIn(required, targets, f"{name}: dummy must target enemy {required}")
+
+            warheads = [child for child in weapon.children if child.key.startswith("Warhead")]
+            self.assertTrue(warheads, f"{name}: dummy has no warhead")
+            for warhead in warheads:
+                self.assertEqual("0", warhead.get("Damage") or "0", f"{name}: {warhead.key} deals damage")
+
+    def test_mic_shows_its_red_iron_curtain_range_only_when_ready(self):
+        node = self.rules.resolve("ra1_soviets_mobileironcurtain")
+        circle = node.child("WithRangeCircle@MIC")
+        self.assertIsNotNone(circle)
+        self.assertEqual("mic-ready", circle.get("RequiresCondition"))
+        self.assertEqual("6c0", circle.get("Range"))
+        self.assertEqual("FF000080", circle.get("Color"))
+
+
 if __name__ == "__main__":
     unittest.main()

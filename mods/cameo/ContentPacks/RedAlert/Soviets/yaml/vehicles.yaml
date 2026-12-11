@@ -1484,16 +1484,23 @@ ra1_soviets_stalinfist:
 	Inherits: ^Vehicle
 	Inherits@Template: ^EpicVehicleTemplate
 	Inherits@selection: ^SelectableSupportUnit
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@mcv: ^MCV
 	Inherits@IndustrialEfficiencyDoctrineRA1: ^IndustrialEfficiencyDoctrineRA1
 	Inherits@HeavyArmorDoctrineRA1: ^HeavyArmorDoctrineRA1
 	Inherits@NuclearWarDoctrineRA1: ^NuclearWarDoctrineRA1
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
 	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
-	# MIC-DEPS-01: unarmed, so it has no AutoTarget and no Attack*; drop the epic template's AutoTargetPriority@EPIC
-	# and RenderRangeCircle (a missing dependency crashes TraitsInConstructOrder).
+	# MIC-DEPS-01 (USER): the medic and mechanic pattern. The unit stays unarmed; its zero-damage dummy
+	# (MicDummyTargeting) makes attack-move halt once an enemy is in range instead of driving into it.
 	-AutoTargetPriority@EPIC:
 	-RenderRangeCircle:
+	AttackFrontal:
+		FacingTolerance: 512
+	Armament@PRIMARY:
+		Weapon: MicDummyTargeting
+	AutoTarget:
+		DynamicWeaponPriority: true
 	Armor:
 		Type: Superheavy
 	Buildable:
@@ -1540,10 +1547,25 @@ ra1_soviets_mobileironcurtain:
 	Inherits: ^Vehicle
 	Inherits@Template: ^EpicVehicleTemplate
 	Inherits@selection: ^SelectableSupportUnit
-	# MIC-DEPS-01: unarmed, so it has no AutoTarget and no Attack*. The epic template's AutoTargetPriority@EPIC
-	# and RenderRangeCircle need those; drop them (a missing dependency crashes TraitsInConstructOrder).
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	# MIC-DEPS-01 (USER): the medic and mechanic pattern. The unit stays unarmed, but its zero-damage dummy
+	# (MicDummyTargeting) makes attack-move halt once an enemy is in range instead of driving into it.
+	# The epic target priority and the range circle of ^EpicVehicleTemplate are removed; the MIC gets its own red circle below.
 	-AutoTargetPriority@EPIC:
 	-RenderRangeCircle:
+	AttackFrontal:
+		FacingTolerance: 512
+	Armament@PRIMARY:
+		Weapon: MicDummyTargeting
+	AutoTarget:
+		DynamicWeaponPriority: true
+	# Red circle of the Iron Curtain effect range. Shown while the unit can activate it (mic-ready, from GrantTimedConditionOnDeploy.ReadyCondition).
+	WithRangeCircle@MIC:
+		Range: 6c0
+		Color: FF000080
+		Visible: WhenSelected
+		ValidRelationships: Ally
+		RequiresCondition: mic-ready
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 191
