@@ -254,7 +254,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(sm, Does.Contain("if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))"), "the old predicate plus the own overlay (and, F1, the in-world skip)");
 			Assert.That(sm, Does.Contain("desireEnemies = DesireEnemiesFresh();"), "off = the old walk");
 			Assert.That(Count(sm, "World.Actors.Where(a => a.IsInWorld && !a.IsDead\n\t\t\t&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))"), Is.EqualTo(1), "the walk exists only as the fallback");
-			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\tUseTeamVisibleEnemyScan: true\n\t\tUseTeamVisibleDesireScan: true\n"));
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\tUseTeamVisibleSeatArmies: true\n\t\tUseTeamVisibleDesireScan: true\n"));
 		}
 
 		[Test]
