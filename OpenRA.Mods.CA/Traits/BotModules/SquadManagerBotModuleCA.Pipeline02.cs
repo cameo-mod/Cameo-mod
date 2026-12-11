@@ -306,6 +306,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			var core = victim != null && !victim.IsDead && ArbiterIsCore(victim);
 			var priority = DefendArbiterCA.Own(core, attack, defence + poolValue);
+
+			// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce): the own-base claim is the R1 core defence when the base would fall (P0).
+			var ownR1 = priority == DefendPriority.P0OwnBaseFalls;
 			NoteCoreAttack(victim, attack, defence);
 			long need = 0;
 			long got = 0;
@@ -317,6 +320,7 @@ namespace OpenRA.Mods.CA.Traits
 				protectSq.Units.Add(u);
 				unitsHangingAroundTheBase.Remove(u);
 				LedgerClaim(ArmyDuty.OwnBaseDefend, nameof(ArbiterProtectOwn), "own_pool_pick", new[] { u });
+				DutyMapClaim(ArmyDuty.OwnBaseDefend, DutyHold.NoSeq, ownR1, u);
 				got += UnitValue(u.Actor);
 				fromPool++;
 			}
@@ -343,6 +347,7 @@ namespace OpenRA.Mods.CA.Traits
 						protectSq.Units.Add(u);
 						unitsHangingAroundTheBase.Remove(u);
 						LedgerClaim(ArmyDuty.OwnBaseDefend, nameof(ArbiterProtectOwn), "own_pool_in_radius", new[] { u });
+						DutyMapClaim(ArmyDuty.OwnBaseDefend, DutyHold.NoSeq, ownR1, u);
 						fromPool++;
 					}
 				}
@@ -361,8 +366,10 @@ namespace OpenRA.Mods.CA.Traits
 							|| !DefendArbiterCA.MayTake(priority, ArmyRole.Main, ArmyDefendHolderOf(s)))
 							continue;
 
+						// B1 (sq_rank_enforce): a unit that defends an ally stays with it unless the own base would fall (R1).
 						foreach (var u in s.Units)
-							if (!unitCannotBeOrdered(u.Actor))
+							if (!unitCannotBeOrdered(u.Actor)
+								&& DutyMayTake(DutyTakeSite.OwnSquadPick, ArmyDuty.OwnBaseDefend, ownR1, DutyHold.NoSeq, u.Actor, nameof(ArbiterProtectOwn)))
 								candidates.Add((s, u));
 					}
 
@@ -380,6 +387,7 @@ namespace OpenRA.Mods.CA.Traits
 						}
 
 						LedgerClaim(ArmyDuty.OwnBaseDefend, nameof(ArbiterProtectOwn), "own_squad_pick", new[] { unit });
+						DutyMapClaim(ArmyDuty.OwnBaseDefend, DutyHold.NoSeq, ownR1, unit);
 						got += UnitValue(unit.Actor);
 						fromSquads++;
 					}

@@ -60,6 +60,7 @@ effect_classes:
   tl_push_progress: neutral            # ARMY-BLOB-01 F1b: the order rally leaves the own base and a stalled push is re-planned; changes where the blob gathers and when an order ends
   tl_blob_all: neutral                 # ARMY-BLOB-01 F1c: the quiet guard (above its floor) and guerrilla squads with no job (learned share) join the gathering blob; changes who joins, holds nothing back
   tl_engage_line: restraint            # ARMY-BLOB-01 F1d: a due team push waits (inside the push bar, bounded by its timeout) while the blob is below the learned engage line over the observed enemy at the target; all-in never waits
+  sq_rank_enforce: restraint           # ARMY-ONE-ISSUER-01 B1: refuses three takes (site 7 from an ally defender unless the core falls, the breaker from a defender, a guard-lent unit by anything but its order or a defender); holds those units where they are
   ER_route_retry: restraint            # FIX-C7 (b): a refused capture site is not route-checked again until its learned wait ends; one retry per pass; nothing is ordered or refused
   wave_bar_value_aware: capability    # ARMY-BLOB-01 F1e E2: the WAVE-MIN unit bar drops to ceil(value bar / mean eligible combat unit value) when the combat units carry the value bar alone (learned floor, never above the tier bar), frozen per team order; value bar unchanged
   tl_contest_target: capability       # ARMY-BLOB-01 F1e E1: the leader's order-target pick takes a published contest target (crawl_contest) after the focus tier, re-checked on its own ready blob at the shared engage line; skipped when stale, superseded, below the line, all-in or under home defence
@@ -606,6 +607,9 @@ groups:
   tl_engage_line:                    # ARMY-BLOB-01 F1d. Needs the team leader, tl_push_bar and tl_bar_arrived_only with WAVE-MIN (all armed in ai.yaml; the hold rides on the push bar and only the arrived-bar timeout pushes a held blob; without them the line is off in code). Off = the push goes when the WAVE-MIN bars pass.
     SquadManagerBotModuleCA:
       TeamLeadEngageLine: true
+  sq_rank_enforce:                   # ARMY-ONE-ISSUER-01 B1 (design 02 705f1711, Fable C1/N1-N3). No code dependency (the lend rule acts only while a team order is open). Off = every take as before, no duty map.
+    SquadManagerBotModuleCA:
+      SqRankEnforce: true
   ER_route_retry:                    # FIX-C7 (b). No dependency. Off = a refused capture site is route-checked again at once, as before; on = it waits its learned backoff, one retry per pass.
     EngineerBotModule:
       RouteRetryEnabled: true

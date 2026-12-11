@@ -107,6 +107,9 @@ namespace OpenRA.Mods.CA.Traits
 				guard.Units.Remove(u);
 				unitsHangingAroundTheBase.Add(u);
 				LedgerLend(nameof(ArmyGuardLendTo), "guard_lend_to_order", new[] { u.Actor });
+
+				// ARMY-ONE-ISSUER-01 B1 N2 (sq_rank_enforce): the lent unit holds GuardLend for this order until the order's merge claims it.
+				DutyMapLend(order.Seq, u.Actor);
 			}
 
 			foreach (var n in notifyIdleBaseUnits)
