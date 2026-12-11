@@ -104,8 +104,13 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var module = Module();
 			Assert.That(module, Does.Contain("readonly BaseBuilderOpeningFirstCombatLog openingFirstCombatLog = new();"), "the field");
-			Assert.That(module, Does.Contain("lastBotTick = world.WorldTick;\n\t\t\topeningFirstCombatLog.Note(world, player);"),
-				"called in BotTickVisit after the tick is stamped");
+			// POWER-OVERBUILD-01 puts the power-target latch and knob block between the stamp and the call, so the pin is the order inside BotTickVisit, not adjacency.
+			var visit = module.Substring(module.IndexOf("void BotTickVisit(IBot bot)", StringComparison.Ordinal));
+			var stamp = visit.IndexOf("lastBotTick = world.WorldTick;", StringComparison.Ordinal);
+			var note = visit.IndexOf("openingFirstCombatLog.Note(world, player);", StringComparison.Ordinal);
+			Assert.That(stamp, Is.GreaterThanOrEqualTo(0), "the tick is stamped in BotTickVisit");
+			Assert.That(note, Is.GreaterThan(stamp), "called in BotTickVisit after the tick is stamped");
+			Assert.That(visit.IndexOf("openingFirstCombatLog.Note(", note + 1, StringComparison.Ordinal), Is.EqualTo(-1), "one call per visit");
 		}
 	}
 }

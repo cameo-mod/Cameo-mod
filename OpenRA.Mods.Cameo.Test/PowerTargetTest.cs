@@ -81,7 +81,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(baseBuilder, Does.Contain("powerTargetPlantIssuedThisBotTick"), "duplicate plants are throttled without counting unaccepted orders as supply");
 			Assert.That(baseBuilder, Does.Contain("eligiblePowerRescueCoverage = (int)Math.Min(int.MaxValue"), "accepted plant coverage uses a saturating sum");
 			Assert.That(Source(Dir + "PowerArbiter.cs"), Does.Contain("record struct ReadyQueueClockKey(uint ProducerId, int QueueIndex, int ItemIndex, string Item)"), "same-producer queues/items have distinct persisted identities");
-			Assert.That(baseBuilder, Does.Contain("readyPowerQueueSinceTicks[queueKey] = world.WorldTick"));
+			// The READY clock is resolved first (a surviving plant keeps its age, a replaced item or a new key starts at this tick) and stored once; no commit ever assigned the tick straight into the queue clock.
+			Assert.That(baseBuilder, Does.Contain("readySinceTick = world.WorldTick;"), "a replaced item or a new READY key starts its grace now");
+			Assert.That(baseBuilder, Does.Contain("readyPowerQueueSinceTicks[queueKey] = readySinceTick;"), "the resolved start tick is what the queue clock stores");
 			Assert.That(baseBuilder, Does.Contain("PowerArbiter.SaveReadyQueueClocks"), "READY grace timestamps use the tested save helper");
 			Assert.That(baseBuilder, Does.Contain("PowerArbiter.RestoreReadyQueueClocks"), "READY grace timestamps use the tested load helper");
 			Assert.That(baseBuilder, Does.Contain("SaveReadyQueueClocks(ReadyPowerQueueClocksForSave())"), "save reconciles positional clock keys with queue churn since the last bot visit");

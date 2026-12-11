@@ -441,7 +441,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("QueueBusyLogEmpty(queue, buildable, snapshot);\n\t\t\t\t\tCrawlLinkWaitObserved(queue, buildable, law, null, null, snapshot.Bank);\n\t\t\t\t\treturn false;"));
 			Assert.That(src, Does.Contain("CrawlLinkWaitObserved(queue, buildable, law, pickName, pickStage, snapshot.Bank);\n\t\t\tvar item = world.Map.Rules.Actors[pickName];"));
 			Assert.That(src.IndexOf("BaseBuildPlanCA.Plan(", StringComparison.Ordinal), Is.LessThan(src.IndexOf("CrawlLinkWaitObserved(queue, buildable, law, pickName", StringComparison.Ordinal)), "after the planner chose");
-			Assert.That(src.IndexOf("CrawlLinkWaitObserved(queue, buildable, law, pickName", StringComparison.Ordinal), Is.LessThan(src.IndexOf("AdmitPlanned(bot, queue, item);", StringComparison.Ordinal)), "before the start's side effects");
+			Assert.That(src.IndexOf("CrawlLinkWaitObserved(queue, buildable, law, pickName", StringComparison.Ordinal), Is.LessThan(src.IndexOf("if (!AdmitPlanned(bot, queue, item))", StringComparison.Ordinal)), "before the start's side effects");
 
 			// the observer: the log's Active flag is its first test, and it neither draws randoms nor issues or queues orders
 			var start = src.IndexOf("void CrawlLinkWaitObserved(", StringComparison.Ordinal);

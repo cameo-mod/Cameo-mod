@@ -384,7 +384,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(feasible, Does.Not.Contain("QueueOrder"));
 			Assert.That(feasible, Does.Not.Contain("StaticRatio.Record"));
 
-			var admit = p.Substring(p.IndexOf("void AdmitPlanned(", StringComparison.Ordinal));
+			var admit = p.Substring(p.IndexOf("bool AdmitPlanned(", StringComparison.Ordinal));
 			foreach (var statement in new[]
 			{
 				"var produceOrder = Order.StartProduction(queue.Actor, item.Name, 1);",

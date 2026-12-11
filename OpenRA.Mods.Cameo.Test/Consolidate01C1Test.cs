@@ -62,9 +62,12 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheRecountUsesTheHelperAndCountsPowerUnderTheSameGate()
 		{
 			var bb = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
-			Assert.That(bb, Does.Contain("if (InFlightRecountCA.Recounts(RecountInFlightArmed, playerResources.GetCashAndResources(), Info.BuildingProductionMinCashRequirement))"));
+			// POWER-OVERBUILD-01 hoists the gate into one local, so the projection scan can visit every queue while the legacy recount and its power stay under the same gate.
+			Assert.That(bb, Does.Contain("var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, playerResources.GetCashAndResources(), Info.BuildingProductionMinCashRequirement);"));
 			Assert.That(bb, Does.Not.Contain("if (playerResources.GetCashAndResources() >= Info.BuildingProductionMinCashRequirement)"));
-			var block = bb.Substring(bb.IndexOf("if (InFlightRecountCA.Recounts(", StringComparison.Ordinal), 900);
+			var gate = bb.IndexOf("if (!recountInFlight)\n\t\t\t\t\t\t\tcontinue;", StringComparison.Ordinal);
+			Assert.That(gate, Is.GreaterThan(0), "a closed gate skips the legacy recount for the queue");
+			var block = bb.Substring(gate, 900);
 			Assert.That(block, Does.Contain("InFlightRecountCA.Record(BuildingsBeingProduced, producing.Item);"));
 			Assert.That(block, Does.Contain("var producingPower = producing.ActorInfo.TraitInfos<PowerInfo>()"), "in-flight power is counted under the same gate");
 			Assert.That(block, Does.Contain("ExcessPower += producingPower;"));
