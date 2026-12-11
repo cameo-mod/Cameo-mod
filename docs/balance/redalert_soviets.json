@@ -10200,6 +10200,7 @@
       "versus_templates": [
        "^Warhead_CannonNuke_Heavy",
        "^Projectile_Shell_Heavy",
+       "^Effect_CannonHE_Heavy",
        "^Effect_Nuclear_Super"
       ],
       "warheads": [
@@ -10277,7 +10278,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Mobile.Speed",
-     "v": "65"
+     "v": "75"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Mobile.TurnSpeed",
@@ -11450,7 +11451,7 @@
     "prerequisites": [
      "~ra1_soviets_warfactory",
      "ra1_soviets_techcenter",
-     "~ra1_soviets_promotion_monstertank"
+     "~ra1_soviets_doctrine_nuclearwar"
     ],
     "queue": [
      "Vehicle",
