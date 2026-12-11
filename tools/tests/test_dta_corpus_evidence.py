@@ -70,6 +70,16 @@ sys.path.insert(0, str(ROOT / 'tools' / 'balance'))
 import reference_distribution as rd   # noqa: E402
 
 
+def _corpus_sha256():
+    """sha256 of the corpus canonicalised to CRLF.
+
+    CORPUS_SHA256 was captured from CRLF checkout bytes; .gitattributes now enforces LF
+    checkouts, so hash the CRLF-canonical form (checkout-eol independent, same content pin).
+    """
+    raw = CORPUS.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+    return hashlib.sha256(raw).hexdigest()
+
+
 class CorpusOfRecordTest(unittest.TestCase):
     """The working-tree bytes and the refresh's shape claims, verified not trusted."""
 
@@ -85,7 +95,7 @@ class CorpusOfRecordTest(unittest.TestCase):
         cls.after_index = {(r['source'], r['id']): r for r in cls.rows}
 
     def test_corpus_is_the_file_pinned_here(self):
-        self.assertEqual(hashlib.sha256(CORPUS.read_bytes()).hexdigest(), CORPUS_SHA256)
+        self.assertEqual(_corpus_sha256(), CORPUS_SHA256)
 
     def test_row_counts_1726_dta(self):
         counts = collections.Counter(r['source'] for r in self.rows)
@@ -279,8 +289,7 @@ class OptionalBeforeCorpusTest(unittest.TestCase):
                                     'report-time dependency, not a suite dependency')
         with open(cls.BEFORE, 'rb') as f:
             cls.before_sha = hashlib.sha256(f.read()).hexdigest()
-        with open(CORPUS, 'rb') as f:
-            cls.after_sha = hashlib.sha256(f.read()).hexdigest()
+        cls.after_sha = _corpus_sha256()
         # constant is finally USED: refuse the file before anything reads it
         if cls.before_sha != BEFORE_SHA256:
             raise unittest.SkipTest(f'baseline sha256 mismatch: {cls.before_sha[:16]}… '

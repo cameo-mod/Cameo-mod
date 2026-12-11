@@ -18,9 +18,15 @@ class AiLoggingIntegrationTests(unittest.TestCase):
         self.assertIsNone(world.child("CameoMatchRecorder"))
 
     def test_save_exclusion_is_captured_before_replay_in_clears_the_flag(self):
-        source = (ROOT / "OpenRA.Mods.Cameo/Traits/AiMatchLogWriter.cs").read_text()
+        # The match record is DEV-only (designer rule: no dev logging in a release), so the record writer
+        # lives in OpenRA.Mods.Cameo.Dev; the release writer keeps the same load-time capture for seen memory.
+        release = (ROOT / "OpenRA.Mods.Cameo/Traits/AiMatchLogWriter.cs").read_text()
+        release_load = release.split("void IWorldLoaded.WorldLoaded", 1)[1].split("void ITick.Tick", 1)[0]
+        self.assertIn("eligibleAtWorldLoad = Eligible(world.Type, world.IsReplay, world.IsLoadingGameSave, host: true);", release_load)
+        self.assertEqual(1, release.count("eligibleAtWorldLoad ="))
+        source = (ROOT / "OpenRA.Mods.Cameo.Dev/AiMatchLogWriterDev.cs").read_text()
         load = source.split("void IWorldLoaded.WorldLoaded", 1)[1].split("void ITick.Tick", 1)[0]
-        self.assertIn("eligibleAtWorldLoad = Eligible(world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost);", load)
+        self.assertIn("eligibleAtWorldLoad = Eligible(world.Type, world.IsReplay, world.IsLoadingGameSave, host: true);", load)
         self.assertIn("written = true;", load)
         capture = source.split("void CaptureAndAppend", 1)[1].split("void TryAppend", 1)[0]
         self.assertLess(capture.index("!eligibleAtWorldLoad"), capture.index("BuildLog(world)"))

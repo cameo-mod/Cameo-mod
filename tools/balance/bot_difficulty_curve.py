@@ -61,7 +61,8 @@ def _harvester_value_limits() -> dict[str, int]:
     a boot gate.
     """
     src = pathlib.Path("mods/cameo/ai/ai.yaml").read_text(encoding="utf-8")
-    found = dict(re.findall(r"BotLimits@(\w+):\n(?:\s+\w+:.*\n)*?\s+HarvesterValueLimit:\s*(\d+)", src))
+    # The block body interleaves `Key: value` lines with `# comment` lines (C-03, TIER-01 notes); both are skipped.
+    found = dict(re.findall(r"BotLimits@(\w+):\n(?:[ \t]*#.*\n|[ \t]+\w+:.*\n)*?[ \t]+HarvesterValueLimit:[ \t]*(\d+)", src))
     found = {("cameogod" if k == "god" else k): int(v) for k, v in found.items()}
     missing = [d for d in DIFFICULTIES if d not in found]
     if missing:

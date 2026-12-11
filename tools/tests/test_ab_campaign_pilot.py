@@ -95,8 +95,19 @@ class PilotPlanTests(unittest.TestCase):
    self.assertEqual({"control":"hard_control","treatment":"hard_treatment"},result["arm_types"])
    self.assertIn("Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, hard_control, hard_treatment",text)
    self.assertIn("Condition: campaign_treatment\n\t\tBots: hard_treatment",text)
-   self.assertIn("HarvesterBotModuleCA@generic:\n\t\tRequiresCondition: genericbot && !campaign_treatment",text)
-   self.assertIn("HarvesterBotModuleCA@campaign_treatment:\n\t\tUseHarvesterLogistics: true\n\t\tRequiresCondition: campaign_treatment",text)
+   # The harvester traits carry other keys/comments (UBA-HARV-01, HARV-CAP-01) between the header and the
+   # condition, so assert on each trait's own block rather than on adjacent lines.
+   def trait_block(header):
+    start=text.index("\n\t"+header+":\n")+1
+    end=text.find("\n\t",start)
+    while end!=-1 and text[end+2:end+3] in ("\t","#"):end=text.find("\n\t",end+1)
+    return text[start:end]
+   generic=trait_block("HarvesterBotModuleCA@generic")
+   self.assertIn("\t\tRequiresCondition: genericbot && !campaign_treatment\n",generic)
+   self.assertNotIn("UseHarvesterLogistics",generic)
+   arm=trait_block("HarvesterBotModuleCA@campaign_treatment")
+   self.assertTrue(arm.startswith("\tHarvesterBotModuleCA@campaign_treatment:\n\t\tUseHarvesterLogistics: true\n"))
+   self.assertIn("\t\tRequiresCondition: campaign_treatment\n",arm)
    self.assertIn("UseHarvesterLogistics: true",text)
 
  def test_text_pins_ignore_checkout_line_endings(self):

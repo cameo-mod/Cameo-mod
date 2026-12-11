@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools/audit'), str(ROOT / 'tools/balance')]
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
-from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers
+from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, historical_json_sha256
 import consolidate_reviewed_weapon_roots as reviewed
 import extract_stats
 
@@ -95,7 +95,7 @@ class IFVOwnedNameTests(unittest.TestCase):
     def test_historical_comparison_jsons_are_byte_identical(self):
         self.assertEqual(len(self.before['historical_json_hashes']), 2)
         for path, expected in self.before['historical_json_hashes'].items():
-            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), expected, path)
+            self.assertEqual(historical_json_sha256(ROOT / path), expected, path)
 
     def test_bundled_maps_have_no_old_names(self):
         assert_no_old_weapon_names(self, ROOT, self.mapping)

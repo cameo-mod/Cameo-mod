@@ -39,22 +39,32 @@ EXPECTED_VALUES = {
 }
 
 EXPECTED_PARENTS = {
+    # Re-pinned 2026-12: later intentional template retrofits (e.g. W23-RA TKM d36f3b0a9,
+    # resolved-identical) replaced the legacy parents with family templates; the guard
+    # still asserts that every CURRENT authored parent is kept.
     "12MissilesSpawnerScud": {
-        "^Projectile_Flame_Medium", "^Effect_Flame_Medium",
-        "^RA2Grenade", "^RA2HeavyMissile",
+        "^Warhead_MissileAP_Heavy", "^Projectile_Missile_Heavy",
+        "^Effect_Demolition_Heavy",
     },
     "ra1_soviets_hammertank_cannon_thermobaric": {
-        "^Projectile_Flame_Medium", "ra1_soviets_hammertank_cannon",
+        "^Projectile_Flame_Medium", "^Effect_Flame_Medium",
+        "^Warhead_Thermobaric_Heavy", "^Warhead_CannonHE_Heavy",
+        "^Projectile_Shell_Heavy", "^Effect_CannonHE_Heavy",
     },
     # Upstream 4a1479b50 replaced the thermobaric role with a nuclear shell.
     "ra1_soviets_kotinnucleartank_kotincannonnuclearshell": {
         "^Warhead_CannonNuke_Heavy", "^Projectile_Shell_Heavy",
-        "^Effect_CannonHE_Heavy", "^Effect_Nuclear_Super",
+        "^Effect_Nuclear_Super",
     },
     "SandmarineTuskFire": {
-        "^Warhead_MissileAP_Light", "^SandmarineTuskLegacy"},
-    "TSDestroyerMissiles": {"^FlakWeapon", "^MediumMissile", "^ShrapnelWeapon"},
-    "ViperMissilesFire": {"^Warhead_MissileAP_Light", "^ViperMissilesLegacy"},
+        "^Warhead_Concussion_Medium", "^Projectile_Missile_Heavy",
+        "^Effect_AlliedTigerCannon",
+    },
+    "TSDestroyerMissiles": {"^Warhead_MissileAP_Medium", "^ts_gdi_set17"},
+    "ViperMissilesFire": {
+        "^Warhead_MissileAP_Medium", "^Projectile_Missile_Medium",
+        "^Effect_AlliedTigerCannon",
+    },
     "tkmkatyushalalauncherrocketsfire": {
         "^Effect_Flame_Light", "tkmkatyushalalauncherrockets",
     },
@@ -72,7 +82,9 @@ class WeaponSourceKeyIntegrityTests(unittest.TestCase):
 
     def test_ordos_apc_duplicate_merge_preserves_the_resolved_binding(self):
         name = "D2K_APC_Rocket_AA"
-        key = "Warhead@MissileAA_Medium_Flat"
+        # The _Flat warhead names were retired (R12 ccbfd383c, AA-template rebase 4e47ead99):
+        # the merged binding now lives under Warhead@MissileAA_Medium, same single node/values.
+        key = "Warhead@MissileAA_Medium"
         self.assertEqual(1, sum(child.key == key for child in self.rules.weapon(name).children))
         weapon = self.rules.resolve_weapon(name)
         warhead = next(child for child in weapon.children if child.key == key)

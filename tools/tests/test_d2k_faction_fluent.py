@@ -25,7 +25,7 @@ EXPECTED = {
 }
 
 UNIT_OWNER_COUNTS = {
-    "d2k/atreides": 18,
+    "d2k/atreides": 19,  # +atreides_trike (f029a7e1e, 2026-11-23)
     "d2k/harkonnen": 19,
     "d2k/corrino": 19,
     "d2k/ordos": 32,
@@ -119,6 +119,12 @@ class D2KFactionFluentTests(unittest.TestCase):
             with self.subTest(actor=actor):
                 resolved = self.rules.resolve(actor)
                 key = f"actor_{actor.replace('.', '_')}"
+                # The actor-id renames (harkonnen_combat_tank, ixian_*_ixian suffix moves, ...)
+                # kept their original fluent keys, so take the key from the Tooltip itself;
+                # it must still be a standard actor_* fluent key with a matching description.
+                tooltip = resolved.get("Tooltip", "Name") or ""
+                if tooltip.startswith("actor_") and tooltip.endswith(".name"):
+                    key = tooltip[: -len(".name")]
                 self.assertEqual(f"{key}.name", resolved.get("Tooltip", "Name"))
                 self.assertEqual(f"{key}.description", resolved.get("Buildable", "Description"))
                 block = fluent_block(self.d2k_fluent, key)

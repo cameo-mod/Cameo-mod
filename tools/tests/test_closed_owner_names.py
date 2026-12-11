@@ -12,7 +12,7 @@ sys.path[:0] = [str(ROOT / 'tools/audit'), str(ROOT / 'tools/balance')]
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
 import extract_stats
-from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers
+from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, historical_json_sha256
 
 
 def digest(obj):
@@ -88,7 +88,7 @@ class ClosedOwnerNameTests(unittest.TestCase):
     def test_historical_comparison_files_are_byte_identical(self):
         self.assertEqual(len(self.before['historical_json_hashes']), 4)
         for path, expected in self.before['historical_json_hashes'].items():
-            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), expected, path)
+            self.assertEqual(historical_json_sha256(ROOT / path), expected, path)
 
     def test_bundled_map_references_are_complete(self):
         assert_no_old_weapon_names(self, ROOT, self.mapping)

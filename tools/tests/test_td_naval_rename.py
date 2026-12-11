@@ -281,13 +281,28 @@ class TdNavalRenameTests(unittest.TestCase):
             return True
         if re.match(r'^/Production(Cost|Time)Multiplier@[^/]+botplayer/Multiplier: baseline "\d+" != live "\d+"$', diff):
             return True
-        # FIX-4 (Opus, 2026-11-10): the port's noob-tier rules add a noobbotplayer multiplier pair and
-        # DynamicWeaponPriority to two renamed actors. Exact diff strings for those two new ids only;
-        # the frozen captured baseline fixture is unchanged.
-        if new in ("td_gdi_landingcraft", "td_nod_transportsubmarine") and diff in (
+        # Later reviewed waves the frozen pre-rename fixture cannot know (exact diff strings only,
+        # so any other drift still fails): the noob-tier rules (noobbotplayer cost/time multiplier
+        # pair; FIX-4 first saw them on two ids, they now reach every renamed naval actor that
+        # inherits the vehicle/naval templates), DynamicWeaponPriority, and the bot
+        # EnemyProximityDemand grant (all eight actors carry that grant).
+        if diff in (
                 '/AutoTarget/DynamicWeaponPriority: added "true"',
+                '/GrantConditionOnEnemyProximityDemand@EnemyProximity: added {"Condition": "EnemyProximityDemand"}',
                 '/ProductionCostMultiplier@noobbotplayer: added {"Multiplier": "125", "Prerequisites": "noobbotplayer"}',
                 '/ProductionTimeMultiplier@noobbotplayer: added {"Multiplier": "150", "Prerequisites": "noobbotplayer"}'):
+            return True
+        # Independent turrets (fa59898f8): two-turret/secondary-turret AttackTurreted became
+        # AttackMultiTurreted with the same Turrets (and Armaments) lists; PauseOnCondition also
+        # carries the blinded wave's "|| blinded" suffix. Exact strings, only for the two actors.
+        if diff in {
+                "td_gdi_railgunbattleship": (
+                    '/AttackMultiTurreted: added {"PauseOnCondition": "disabled || blinded", "Turrets": "primary, secondary"}',
+                    '/AttackTurreted: removed (baseline {"PauseOnCondition": "disabled", "Turrets": "primary, secondary"})'),
+                "td_nod_lasercorvette": (
+                    '/AttackMultiTurreted: added {"PauseOnCondition": "disabled || blinded", "Turrets": "secondary", "Armaments": "secondary"}',
+                    '/AttackTurreted: removed (baseline {"Armaments": "secondary", "PauseOnCondition": "disabled", "Turrets": "secondary"})'),
+        }.get(new, ()):
             return True
         return False
 

@@ -24,6 +24,14 @@ OWNED = {MODULE.resolve(), INTERFACE.resolve()}
 # analysis. Any FURTHER consumer must be added here deliberately.
 LANDED_CONSUMERS = {
     (ROOT / "OpenRA.Mods.Cameo/Traits/BotModules/BotSituation.cs").resolve(),
+    # Threat-scaled defence cap: ARMY-FIRST-02 AF2-1 (62a9c341e) added the
+    # ArmyFirst voter, CONSOLIDATE-01 c5 (a51354b3b) the BaseBuilder queue
+    # manager and its Pipeline01 defence partial. Each only reads the
+    # intensity; none writes or re-implements the analysis.
+    (ROOT / "OpenRA.Mods.Cameo/Traits/BotModules/ArmyFirstBotModule.cs").resolve(),
+    (ROOT / "OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs").resolve(),
+    (ROOT / "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs").resolve(),
+    (ROOT / "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01Defence.cs").resolve(),
 }
 
 

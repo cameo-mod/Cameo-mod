@@ -10,7 +10,7 @@ sys.path[:0] = [str(ROOT / 'tools/audit'), str(ROOT / 'tools/balance')]
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
 import extract_stats
-from weapon_name_map_checks import assert_no_old_weapon_names
+from weapon_name_map_checks import assert_no_old_weapon_names, historical_json_sha256, REVIEWED_ARMYMEN_CONSUMERS
 from owned_weapon_history import restore_chained_identity_fields
 
 
@@ -66,7 +66,7 @@ class GuardedOwnedNameTests(unittest.TestCase):
             for arm in self.rules.resolve(actor).children_named('Armament'):
                 name = arm.get('Weapon')
                 self.assertNotIn((name or '').casefold(), old)
-                if name in owners:
+                if name in owners and (actor, name) not in REVIEWED_ARMYMEN_CONSUMERS:
                     self.assertEqual(actor, owners[name])
         def walk(node):
             # Complete scalar/list entries, not whitespace words within another name.
@@ -84,7 +84,7 @@ class GuardedOwnedNameTests(unittest.TestCase):
     def test_historical_json_evidence_is_byte_identical(self):
         self.assertEqual(len(self.before['historical_json_hashes']), 3)
         for path, expected in self.before['historical_json_hashes'].items():
-            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), expected, path)
+            self.assertEqual(historical_json_sha256(ROOT / path), expected, path)
 
     def test_bundled_maps_have_no_old_weapon_names(self):
         assert_no_old_weapon_names(self, ROOT, self.mapping)

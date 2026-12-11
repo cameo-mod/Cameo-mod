@@ -32,25 +32,13 @@ def test_frozen_maps_are_complete_unique_and_collision_free():
 
 
 # Reviewed post-baseline waves edited tracked Python tooling without re-pinning
-# the writer's committed allowlist (audit comments citing the rename; later
-# test fixes that consumed pinned references). Each entry pins the exact issue
-# shape produced by such a wave — any other issue, above all a NEW unreviewed
-# legacy reference, still fails the check.
-REVIEWED_ALLOWLIST_DRIFT = {
-    # audit_weapon_shape.py gained two reviewed comments citing the rename.
-    ("tools/audit/audit_weapon_shape.py",
-     "reviewed legacy references changed"): (1, 3),
-    # The pinned reference in each of these tests was consumed by a later
-    # reviewed edit; nothing references the old identifiers any more.
-    ("tools/tests/test_aa_weapon_routing.py", "stale allowlist entry"): None,
-    ("tools/tests/test_adats_air_first_role.py", "stale allowlist entry"): None,
-    ("tools/tests/test_pinned_role_profile_consolidation.py",
-     "stale allowlist entry"): None,
-    ("tools/tests/test_yak_weapon_ownership.py", "stale allowlist entry"): None,
-    # Regreen edits dropped one of the four comment-cited legacy references.
-    ("tools/tests/test_role_complete_profile_consolidation.py",
-     "reviewed legacy references changed"): (4, 3),
-}
+# the writer's committed allowlist. That allowlist
+# (tools/balance/r12_python_legacy_references.json) has since been re-recorded
+# against the reviewed tree (counts + line digests, stale entries dropped), so no
+# drift is authorized here any more: any issue at all, above all a NEW unreviewed
+# legacy reference, fails the check. Add an exact (file, issue) key with its
+# (expected_count, actual_count) only for a reviewed wave that cannot re-pin.
+REVIEWED_ALLOWLIST_DRIFT = {}
 
 
 def authorized_allowlist_drift(issue):

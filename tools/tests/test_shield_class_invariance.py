@@ -41,8 +41,10 @@ import extract_stats as es         # noqa: E402
 
 # Measured on the tree that carries R12, with semantic selection restored.
 # Re-pinned after the authorized HP/armor rebalance waves moved the ladder.
-SHIELD_MEAN = 184.7102
-SHIELD_FACTOR = 0.5414
+# Re-pinned again (2026-12) after later intentional template additions (e.g. the 12 Sonic
+# ^Warhead_* families, see test_effective_heaviness) and actor-census growth moved it.
+SHIELD_MEAN = 185.5338
+SHIELD_FACTOR = 0.5390
 INERT_TEMPLATES = 33
 
 

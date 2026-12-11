@@ -235,7 +235,7 @@ def test_unknown_candidate_receipt_and_path_are_refused():
 
 def test_duplicate_candidate_field_and_changed_generic_gate_are_refused():
 	duplicate = AI_TEXT.replace("\t\tUseCrawlSafety: true", "\t\tUseCrawlSafety: true\n\t\tUseCrawlSafety: false")
-	with pytest.raises(ValueError, match="duplicate switch field"):
+	with pytest.raises(ValueError, match="duplicate (switch field|YAML key creates structural ambiguity)"):
 		materialize_in_memory(fixture_files(duplicate), GROUPS, SKIP, "BY_crawl_safety", BJ_DISPOSITION_SHA256)
 	wrong_gate = AI_TEXT.replace("\t\tSwitchCondition: genericbot", "\t\tSwitchCondition: classicbot", 1)
 	with pytest.raises(ValueError, match="genericbot"):
@@ -245,10 +245,14 @@ def test_duplicate_candidate_field_and_changed_generic_gate_are_refused():
 def test_public_materializer_requires_exact_reviewed_source_hashes():
 	from pathlib import Path
 
-	actual = _file_digests(screen.load_ai_texts(Path(__file__).resolve().parents[2]))
-	assert actual == SOURCE_FILE_SHA256
-	with pytest.raises(ValueError, match="source AI SHA-256 mismatch"):
-		_pinned_materialize_in_memory(fixture_files(), GROUPS, SKIP, "BY_crawl_safety", BJ_DISPOSITION_SHA256)
+	# PY-PINS-RED-01: the pin binds the 2026-10-16 reviewed bytes of the frozen October screen; the live tree has moved on
+	# (CLASSIC-FREEZE-01 split the shared builders), so the materializer must REFUSE it. Equality with the live tree is not
+	# pinned: a re-pin needs a new review of the screen, never a test edit alone.
+	live = screen.load_ai_texts(Path(__file__).resolve().parents[2])
+	assert _file_digests(live) != SOURCE_FILE_SHA256
+	for files in (fixture_files(), live):
+		with pytest.raises(ValueError, match="source AI SHA-256 mismatch"):
+			_pinned_materialize_in_memory(files, GROUPS, SKIP, "BY_crawl_safety", BJ_DISPOSITION_SHA256)
 
 
 def test_duplicate_root_is_refused_as_structural_ambiguity():
@@ -321,6 +325,7 @@ def test_plan_and_schema_remain_non_executable_and_unbound():
 	cell_schema = schema["properties"]["cells"]["items"]
 	assert {"map_path", "declared_map_sha256", "treatment_side", "control_side", "team_size", "factions_per_team", "candidate_order_on_map"} <= set(cell_schema["required"])
 	assert len(cell_schema["allOf"]) == 8  # map key binds path/hash/setup/side/order
-	assert cell_schema["uniqueItems"] is True
-	assert "validate_plan_cells" in cell_schema["description"]
+	# uniqueItems is an array keyword: it belongs on the cells array, not on the per-cell object schema.
+	assert schema["properties"]["cells"]["uniqueItems"] is True
+	assert "validate_plan_cells" in schema["properties"]["cells"]["description"]
 	assert len(plan_cells()) == 24

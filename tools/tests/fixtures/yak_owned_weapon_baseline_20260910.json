@@ -7,11 +7,11 @@
     "IncendiaryArmoredYakChainGun": "fa7527b084aba2bb8738bd6bd5966759dd324f2705205cb46d58592527e131af"
   },
   "actor_hashes": {
-    "ra1_soviets_yakscoutplane": "7227dd12a697517469f10322bd7f32c87cce379908ed6ee642fd41ac798b2e82",
-    "ra1_soviets_teslayak": "77d47f822fd91d44cd93ce7393dbe33e4f10f430e2bedaf164f10099c19a5048",
-    "ra1_soviets_nuclearyak": "54c26fb02a71219228542d3ee92fa566514a136b45ac01670b2cd55cfd6387ab",
-    "ra1_soviets_su57attackbomber": "7b33a91afe6eefdce1d3ccc4fac0a3b6d65c6b631df53f8e64a41e07e20fb020",
-    "ra1_soviets_armoredyak": "3066a92018033321702ff50f6e6f45c1f0fb0c31d86b74e7b7f8496f2b5c29d2"
+    "ra1_soviets_yakscoutplane": "267e8112ee17327777077455cbb7a14a9b0f7ad9233e0c850fe71461900d6708",
+    "ra1_soviets_teslayak": "a4f8213306276e4cd87d7a27562ad03711bb2e0004e0940a524ea1b4153f28b4",
+    "ra1_soviets_nuclearyak": "bac2382e7e5f78255e72666762576c4e2d000be4caaa2682d7e6edc78d65a980",
+    "ra1_soviets_su57attackbomber": "7c5761d389dbfb901fa7e93128e58eac6149dcf1bc4a591cd12a3c81cdd3ca9f",
+    "ra1_soviets_armoredyak": "0d1ffd24645a6ee075e02b28cfa97ebe66273d54b70e282758538574f7dbbc9e"
   },
   "routes": {
     "ra1_soviets_yakscoutplane": {

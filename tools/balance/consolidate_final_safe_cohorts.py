@@ -69,7 +69,10 @@ ROOTS = {
 # batch still converts; these pin the current inheritance edges so W7
 # de-parenting is recorded here instead of silently widening the cohort.
 EXPECTED_CLOSURES = {
-    "APCGun": {"td_gdi_apc_apcgun_AA"},
+    # td_gdi_apc_apcgun stopped being an identity wrapper when TRACER-01 (63c678529,
+    # e8607d3c7, 2026-11-21) added its tracer; a modified wrapper is never excluded
+    # (owned_weapon_wrappers), so it is now a real descendant of the APCGun root.
+    "APCGun": {"td_gdi_apc_apcgun_AA", "td_gdi_apc_apcgun"},
     "ra1_allies_alliedapc_gun": set(),
     "NaxHaenebuQuadCannon": {"NaxHaenebuQuadCannon_elite"},
     "TKMQuadCannonAG": {"TKMQuadCannonAA"},

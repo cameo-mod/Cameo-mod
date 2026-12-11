@@ -1,6 +1,29 @@
 """Shared bounded map scan for weapon-identity regressions."""
+import hashlib
 import re
 import zipfile
+
+
+# The Army Men content pack (7c99de0c3, 2026-10-16) reuses four weapons that the
+# frozen owner fixtures bind to a single canonical actor. These exact
+# (consumer actor, weapon) pairs are the reviewed foreign consumers; any other
+# actor that uses an owned weapon still fails the single-owner checks.
+REVIEWED_ARMYMEN_CONSUMERS = frozenset({
+    ('army_grenadier', 'ra1_soviets_grenadier_grenade'),
+    ('army_plane', 'ra1_soviets_yakscoutplane_napalm_bomb'),
+    ('army_lunar_buggy', 'td_nod_reconbike_rocket'),
+    ('army_sniper', 'ra1_allies_alliedsniper_lightsniper'),
+})
+
+
+def historical_json_sha256(path):
+    """SHA-256 of a frozen comparison file in the CRLF form its fixture hash was recorded in.
+
+    .gitattributes now enforces LF on checkout, so the working-tree bytes differ from the
+    recorded bytes by line endings only. Canonicalising both ways keeps the pin exact on
+    every other byte (a content edit still changes the digest)."""
+    data = path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+    return hashlib.sha256(data).hexdigest()
 
 
 def assert_owned_dependency_consumers(test, rules, routes):
@@ -41,7 +64,7 @@ def assert_owned_weapon_consumers(test, rules, routes):
         for trait in rules.resolve(actor).children:
             name = trait.get('Weapon')
             test.assertNotIn((name or '').casefold(), old)
-            if name in owners:
+            if name in owners and (actor, name) not in REVIEWED_ARMYMEN_CONSUMERS:
                 test.assertEqual(actor, owners[name])
 
     def walk(node):

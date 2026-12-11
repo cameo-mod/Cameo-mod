@@ -21,10 +21,13 @@ class ForgottenCannonAP(unittest.TestCase):
         cls.rules = Ruleset(ROOT)
 
     def test_resolved_profile_and_firing_contract(self):
-        for name, damage, reload, range_, speed in (
-            ('TSHighVelocity', 30000, 90, 7701, 850),
-            ('TSHighVelocity2', 40000, 55, 8207, 850),
-            ('TSHighVelocityTur', 48000, 30, 9483, 1280),
+        # units = Damage x PercentageScale x 0.8 / 200000: since 12.0j (2026-09-26)
+        # the shared percentage half grows x0.8 at Heaviness 0 (it was 0 under the
+        # retired h/2 rule), so the three profiles carry 240 / 320 / 384 units.
+        for name, damage, reload, range_, speed, units in (
+            ('TSHighVelocity', 30000, 90, 7701, 850, 240),
+            ('TSHighVelocity2', 40000, 55, 8207, 850, 320),
+            ('TSHighVelocityTur', 48000, 30, 9483, 1280, 384),
         ):
             with self.subTest(weapon=name):
                 weapon = self.rules.resolve_weapon(name)
@@ -40,8 +43,8 @@ class ForgottenCannonAP(unittest.TestCase):
                 self.assertEqual(weapon.get('Range'), str(range_))
                 self.assertEqual(weapon.child('Projectile').get('Speed'), str(speed))
                 for hp in (10000, 100000, 1000000):
-                    self.assertTrue(all(a['runtime_units'] == 0 for a in
-                                        pd.percentage_applications(weapon, hp)))
+                    apps = pd.percentage_applications(weapon, hp)
+                    self.assertEqual([a['runtime_units'] for a in apps], [units])
 
     def test_warhead_execution_order_matches_published_source(self):
         # Resolved from source5a931844, replacing only the old main tag.

@@ -140,6 +140,24 @@ _WAVE_STAT_PATHS = {
     ("Mobile", "TurnSpeed"), ("Repairable", "HpPerStep"),
     ("ChangesHealth@SelfHealing", "Step"), ("Armor", "Type"),
 }
+# Later whole-trait / single-leaf additions on these actors (noob bot tier cost/time
+# multipliers, EnemyProximity demand gating, DynamicWeaponPriority from the independent
+# turret migration, bank-overflow policy, BotFragile / refinery-state markers). Each entry
+# pins the exact added path AND the exact added value, so a different value still fails.
+_WAVE_EXACT_ADDITIONS = {
+    ("ProductionCostMultiplier@noobbotplayer",):
+        {"Multiplier": "125", "Prerequisites": "noobbotplayer"},
+    ("ProductionTimeMultiplier@noobbotplayer",):
+        {"Multiplier": "150", "Prerequisites": "noobbotplayer"},
+    ("GrantConditionOnEnemyProximityDemand@EnemyProximity",):
+        {"Condition": "EnemyProximityDemand"},
+    ("PhysicalStateAura@EnemyProximity", "RequiresCondition"): "EnemyProximityDemand",
+    ("AutoTarget", "DynamicWeaponPriority"): "true",
+    ("BotFragile",): "",
+    ("RefineryConstructionState",): "",
+    ("BotOverflowPolicy@bankoverflow",):
+        {"OverflowCash": "8000", "RequiresCondition": "bank_overflow"},
+}
 # Allied actor/sequence renames referenced inside repair/prerequisite lists.
 _ALLIED_FORWARD = {
     "ra1_allies_alliedrocketsoldier": "ra1_allies_rocketsoldier",
@@ -284,6 +302,8 @@ class SovietRenameRepairTests(unittest.TestCase):
                 continue
             # Post-baseline waves authorized on these actors; each rule is
             # scoped so only its documented shape is normalized.
+            if b == "<missing>" and _WAVE_EXACT_ADDITIONS.get(path, object()) == a:
+                continue
             top, root = path[0], path[0].split("@")[0]
             if b == "<missing>":
                 if root in _WAVE_ADDED_ROOTS or root in _WAVE_EITHER_ROOTS:

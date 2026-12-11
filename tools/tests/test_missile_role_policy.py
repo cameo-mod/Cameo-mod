@@ -62,7 +62,10 @@ def local_firepower_bake_changes():
     documents = {}
     for path, expected in BAKE_EVIDENCE.items():
         raw = path.read_bytes()
-        actual = hashlib.sha256(raw).hexdigest()
+        # The pins were captured from CRLF checkout bytes; .gitattributes now enforces LF,
+        # so hash the CRLF-canonical form (checkout-eol independent, same content pin).
+        actual = hashlib.sha256(
+            raw.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')).hexdigest()
         if actual != expected:
             raise AssertionError(f'local-firepower evidence changed: {path} ({actual})')
         documents[path] = json.loads(raw)

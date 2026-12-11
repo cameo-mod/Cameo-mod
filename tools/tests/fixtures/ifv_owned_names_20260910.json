@@ -52,20 +52,20 @@
     }
   },
   "actor_hashes": {
-    "ra1_allies_machinegunner": "ae1e08d222a600c98fb09cbaba2c1d7c5abbdf2a11fd13bae0a37838ebcd155d",
-    "ra1_allies_gunturret": "8bc5551c5050727e9687d5a7339918a89671a89f6fdd46c5ff017dbbadf72dfd",
-    "ra1_soviets_yakscoutplane": "08b247c77c93ed71b477afc903c4aeda322cf2b40e47c613f9b641c3c6cd9f90",
-    "ra1_soviets_teslayak": "1ed6177b3d033679d571616e597790a4bfd6a5840530275ea9ec70e5bf77a2d6"
+    "ra1_allies_machinegunner": "3ea718bb2eb41da9b2d0300bb67bf8b488aa2f12d712e4edf6efde3592734f3d",
+    "ra1_allies_gunturret": "0dfcba4c14ef2fc9ad8da3f615ba0063fcfaea0a97427044106a700f7cfc7f12",
+    "ra1_soviets_yakscoutplane": "7c98f3f459a99a2c3877206a94c74876a1326716112adde9d45c3b1800486cd3",
+    "ra1_soviets_teslayak": "f75fc43668452f6ce27e8ab2c480df037cddad585019190032df69baf8b64878"
   },
   "renamed_inheritance_links": [],
   "ifv_actor_hashes": {
-    "ra2_allies_ifv": "b1db33b45ca4dbfc97ef280ab81655079863940cd00563ffbd8c01302859959c",
-    "ra2_allies_ifv_mg": "edd1ad794975023e0b31fe96e0eec39c2ee09765b791470b0b5a003f1302107d",
-    "ra2_allies_ifv_missile": "3d19027cff705eb5fba3ed8ba28b71441b4a00522a6cb11bf0c34c1fb0ae798d",
-    "ra2_allies_ifv_hmg": "c81acacb53ca0c08c27766b60c00b5837a036dfd2e2a82a0a34a5e629ebe2d75",
-    "ra2_allies_ifv_repair": "362a5f7f0fa478adf6126dbaf8208cfda2f3b9772c9cfe0ac9cabef51868cd21",
-    "ra2_allies_ifv_chrono": "a1c4b1581da1dd285acde0b1b3c3bd0dba93423e4ae66d8684acacae8864b8c8",
-    "futuretech_salamanderifv": "2bc5035ced3de2eb31b6550206968111e0a1b42075ec040fc9a3431b128fe4a2"
+    "ra2_allies_ifv": "de47ae7e2851fa6e839911b869a252bbb8235af231cefeb834e98b45616f3c47",
+    "ra2_allies_ifv_mg": "853d0018b217f9015091285bf67e9089ca48c0ee3edbf73516dd78b4b8bac66a",
+    "ra2_allies_ifv_missile": "e437fa0b13bb5e029df706e6e5d2f7deefbe54e67c5be4efeeba48ddc66ac154",
+    "ra2_allies_ifv_hmg": "6ae2fe191e5d1730d38855fb3520edc908bd949ac71dd1dafbdc486e44504a65",
+    "ra2_allies_ifv_repair": "df664d92eeed43a367e4d7782155b9de88ef98affe60ac2017e027c9f2bb02c9",
+    "ra2_allies_ifv_chrono": "e73a4634acc28e276c9b2dd10910f57aa9e00a58adbb951fa72373be0ef3ff53",
+    "futuretech_salamanderifv": "65f6d8f1994d05313b91efe804ca42bef4c7c9aabd6cb5eabb0ddb224f17f9e3"
   },
   "ifv_abstract_hash": "1c872499a0bc9ac3581b5101e146ee2f4153671591bd8963a968f6d06625fabd",
   "historical_json_hashes": {

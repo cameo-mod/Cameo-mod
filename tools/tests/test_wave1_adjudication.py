@@ -27,6 +27,22 @@ _spec = importlib.util.spec_from_loader(_loader.name, _loader)
 ws = importlib.util.module_from_spec(_spec)
 _loader.exec_module(ws)
 
+import pytest
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(autouse=True)
+def _repo_comparator(monkeypatch):
+    # ws.WORKTREE is a frozen external checkout (C:\cameo-wt\parity-wave1-bd)
+    # that only exists on the machine that ran the wave. adjudicate() loads
+    # the comparator from WORKTREE/tools/ai/order_stream_diff.py; resolve it
+    # from this repository's identical tool instead so the adjudication logic
+    # is exercised wherever the repo is checked out. Skipped when the caller
+    # pinned the frozen tree explicitly via WAVE_SCHEDULER.
+    if not os.environ.get("WAVE_SCHEDULER"):
+        monkeypatch.setattr(ws, "WORKTREE", REPO_ROOT)
+
 
 # --- replay fixtures (same wire format as test_order_stream_diff.py) ---
 

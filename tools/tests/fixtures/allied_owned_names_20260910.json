@@ -79,13 +79,13 @@
     "StingerCryo": 1.25
   },
   "actor_hashes": {
-    "ra1_allies_ranger": "f9eb558d32d5a2cac28d8f3c160c3c6bfefb67a6f4222bac9b5721ad6234eaae",
-    "ra1_allies_aagun": "2a5a43214f70e1e14b03122e6669348d8bc5881ac3bb785f8661f2b344e64863",
-    "ra1_allies_blackhawk": "bb79df3c024b463e2a989f4c11f393693d205cba5d4ff7ba1f8216f9a548e8eb",
-    "ra1_allies_mediumtank": "3c59f2c5a0008f46756e7b35e3535a42ac2d4c4fe2ec341a1d3bbcedf66ab39a",
-    "ra1_allies_tanya": "6791d8fd80897e39bba83c6eafa704ce42045f1d80f7324ccc298760b66354f7",
-    "ra1_allies_gunboat": "6d70ca5faf21fc37df452feb4e906617d63d7bf5280f31b8ec4adb2b4478b04a",
-    "ra1_allies_destroyer": "626a5418bceb4c6db9a1ca3a2367e58828b89af794cf3b91d1483361499280f0"
+    "ra1_allies_ranger": "d01d92e2d657724b34a8c53bb5ab19a1666b2e622d57fc099f733753018d2913",
+    "ra1_allies_aagun": "05d0ea3f254b26c951e31304d5d51f96acc4fae1613181162864122f22e00a42",
+    "ra1_allies_blackhawk": "03c33686b2e8a48714452dd89d688a113db6b146e97176b3b72a757337875cf4",
+    "ra1_allies_mediumtank": "b86a1a5b96d1dc0ca12fa3f37958256222f2291ce99cbde514e4383579c339ef",
+    "ra1_allies_tanya": "a3d63e5e7d2f73fb93afbf86739cd1a5085ff124d037cf59e265ad3a241b6de4",
+    "ra1_allies_gunboat": "f50cae19745cb893c5c064d3be92d5d01826d18c1dc86aca2d68c100dbc6d136",
+    "ra1_allies_destroyer": "0c2caca791f5d79a044b78dfff12d2215c50560cbba23e726ca290c6d557b396"
   },
   "map": {
     "path": "mods/cameo/maps/survival.oramap",
@@ -257,7 +257,7 @@
           "comment_hex": "",
           "extra_hex": ""
         },
-        "sha256": "f5d799fdea40b0201dd8075a1f3a08cc9df73556ced2fc3984b9a6561ea24c6b"
+        "sha256": "74158ea6ba9b279e762298418375f1ead4cbbe6214fc2567b5b2c4afda5fd723"
       },
       {
         "metadata": {

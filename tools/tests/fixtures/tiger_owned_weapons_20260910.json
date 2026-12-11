@@ -13,8 +13,8 @@
     "TigerCannonCryo": "c3914516f27d783b1312105835d230a76dbc9b0d62f4a26d0784d08c680d0604"
   },
   "actor_hashes": {
-    "ra1_allies_tigerheavytank": "f481b0029be4c6ff974f60cfe9f2b1dd342e2718db1f7cfb01ecd389706b6940",
-    "ra1_allies_cybertank": "e26c74cbf9ab238013d664330083f9d06701b427ae56dbcaa233d4153bb43dc8"
+    "ra1_allies_tigerheavytank": "b850befcb290f40c3330c823cdf9a066c7b8f447f10d047d1b6e797e1120e72b",
+    "ra1_allies_cybertank": "aca6518f26bceeb932f9076ae1cf6a4bbe531a8475840876f5584d740409d381"
   },
   "routes": {
     "ra1_allies_tigerheavytank": {

@@ -12,7 +12,7 @@ from miniyaml import Ruleset
 from dump_resolved import node_to_obj
 import extract_stats
 from owned_weapon_history import restore_chained_identity_fields
-from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers
+from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, historical_json_sha256
 
 
 def digest(obj):
@@ -76,7 +76,7 @@ class TDOwnedNameTests(unittest.TestCase):
     def test_frozen_comparison_files_and_maps_keep_original_contracts(self):
         self.assertEqual(len(self.before['historical_json_hashes']), 2)
         for path, expected in self.before['historical_json_hashes'].items():
-            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), expected, path)
+            self.assertEqual(historical_json_sha256(ROOT / path), expected, path)
         assert_no_old_weapon_names(self, ROOT, self.mapping)
 
 

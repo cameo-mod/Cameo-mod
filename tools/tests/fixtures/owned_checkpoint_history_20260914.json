@@ -149,7 +149,7 @@
        }
       }
      ],
-     "current_hash": "74d75d96376428c94c389e2aa86d02f056db7416f7ac70ace279cd534dab5670"
+     "current_hash": "c3948b425d29363a6bd8217d69df377c55479c20880fefc762a2883f4ae9d5a2"
     },
     "ra1_allies_sheridanassaulttank": {
      "changes": [
@@ -247,7 +247,7 @@
        }
       }
      ],
-     "current_hash": "c47b14d2bbdea378b9e001462cbda2b6e625e43231013f544014ba635817810e"
+     "current_hash": "9a24448634a3e88c83db57ee6baaab4b6dd07c40af76e9a7641f6e239afced21"
     },
     "ra1_soviets_commissar": {
      "changes": [
@@ -351,7 +351,7 @@
        }
       }
      ],
-     "current_hash": "91fae3fe84d85e8e34a4c1640d59a8092f6a8f5422f29f01dfd1d933a6ee8d27"
+     "current_hash": "2c9778d4456e8fe622679cbfb2c21777cc62f2c8c7325a1fa93c8fc411af8e32"
     },
     "ra1_soviets_cyberdog": {
      "changes": [
@@ -466,7 +466,7 @@
        }
       }
      ],
-     "current_hash": "c1c2ae9808848ebbb80696549aca553dd5a9231bbdbf0b6d3e4a7b844c83749c"
+     "current_hash": "31c3c6a249f9475fcf943ebc26ffc3bf221595081b96fbe6f3be18cb194ecac7"
     },
     "ra1_soviets_samsite": {
      "changes": [
@@ -548,7 +548,7 @@
        ]
       }
      ],
-     "current_hash": "65ae1562df5fea7db7e29237f91219c1fb423c046151a4f4df8593b8a6488e6d"
+     "current_hash": "cef7be429526a81019724eaa572d0a760b7f363e1dfbdaa8a4e43289c32fc326"
     }
    },
    "resolved_weapons": {
@@ -8145,6 +8145,16 @@
       },
       {
        "path": [
+        "AutoTarget",
+        "DynamicWeaponPriority"
+       ],
+       "current": "true",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "BotRoles"
        ],
        "current": {
@@ -8304,6 +8314,17 @@
       },
       {
        "path": [
+        "GrantConditionOnEnemyProximityDemand@EnemyProximity"
+       ],
+       "current": {
+        "Condition": "EnemyProximityDemand"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "GrantConditionOnPhysicalState@ResonanceDeadzone"
        ],
        "current": {
@@ -8426,6 +8447,16 @@
       },
       {
        "path": [
+        "PhysicalStateAura@EnemyProximity",
+        "RequiresCondition"
+       ],
+       "current": "EnemyProximityDemand",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "PhysicalStateBar@ResonanceBar"
        ],
        "current": {
@@ -8506,6 +8537,18 @@
       },
       {
        "path": [
+        "ProductionCostMultiplier@noobbotplayer"
+       ],
+       "current": {
+        "Multiplier": "125",
+        "Prerequisites": "noobbotplayer"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "ProductionCostMultiplier@unbeatablebotplayer",
         "Multiplier"
        ],
@@ -8583,6 +8626,18 @@
        ],
        "current": "110",
        "checkpoint": "100"
+      },
+      {
+       "path": [
+        "ProductionTimeMultiplier@noobbotplayer"
+       ],
+       "current": {
+        "Multiplier": "150",
+        "Prerequisites": "noobbotplayer"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
       },
       {
        "path": [
@@ -8846,7 +8901,7 @@
        }
       }
      ],
-     "current_hash": "73756e05dd2f5dfa99f505315801bbffd1760e1dd92990d9e19383495249cc1c"
+     "current_hash": "d6e3c7c0ecf22544893d49ec5f5abdf1856599c0a25018e4179ab94de23ffd96"
     },
     "ra1_soviets_flaktruck": {
      "changes": [
@@ -8857,6 +8912,16 @@
        ],
        "current": "disabled || blinded",
        "checkpoint": "disabled"
+      },
+      {
+       "path": [
+        "AutoTarget",
+        "DynamicWeaponPriority"
+       ],
+       "current": "true",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
       },
       {
        "path": [
@@ -8981,6 +9046,17 @@
       },
       {
        "path": [
+        "GrantConditionOnEnemyProximityDemand@EnemyProximity"
+       ],
+       "current": {
+        "Condition": "EnemyProximityDemand"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "GrantConditionOnPhysicalState@ResonanceDeadzone"
        ],
        "current": {
@@ -9058,6 +9134,16 @@
         "RelaxationScaled": "200",
         "RelaxedValue": "0"
        },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
+        "PhysicalStateAura@EnemyProximity",
+        "RequiresCondition"
+       ],
+       "current": "EnemyProximityDemand",
        "checkpoint": {
         "__owned_history_missing__": true
        }
@@ -9144,6 +9230,18 @@
       },
       {
        "path": [
+        "ProductionCostMultiplier@noobbotplayer"
+       ],
+       "current": {
+        "Multiplier": "125",
+        "Prerequisites": "noobbotplayer"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "ProductionCostMultiplier@unbeatablebotplayer",
         "Multiplier"
        ],
@@ -9221,6 +9319,18 @@
        ],
        "current": "110",
        "checkpoint": "100"
+      },
+      {
+       "path": [
+        "ProductionTimeMultiplier@noobbotplayer"
+       ],
+       "current": {
+        "Multiplier": "150",
+        "Prerequisites": "noobbotplayer"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
       },
       {
        "path": [
@@ -9349,7 +9459,7 @@
        }
       }
      ],
-     "current_hash": "e1d8d81318b608629ee69cbb44600e54e806ef599322f8b8782da5c293d84acd"
+     "current_hash": "84e0c6e092ac6a13a84269d796c019eef1d4bf63430da8f07ca498c647981b67"
     },
     "ra1_soviets_monstertank": {
      "changes": [
@@ -9360,6 +9470,16 @@
        ],
        "current": "disabled || blinded",
        "checkpoint": "disabled"
+      },
+      {
+       "path": [
+        "AutoTarget",
+        "DynamicWeaponPriority"
+       ],
+       "current": "true",
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
       },
       {
        "path": [
@@ -9483,6 +9603,17 @@
       },
       {
        "path": [
+        "GrantConditionOnEnemyProximityDemand@EnemyProximity"
+       ],
+       "current": {
+        "Condition": "EnemyProximityDemand"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "GrantConditionOnPhysicalState@ResonanceDeadzone"
        ],
        "current": {
@@ -9560,6 +9691,16 @@
         "RelaxationScaled": "200",
         "RelaxedValue": "0"
        },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
+        "PhysicalStateAura@EnemyProximity",
+        "RequiresCondition"
+       ],
+       "current": "EnemyProximityDemand",
        "checkpoint": {
         "__owned_history_missing__": true
        }
@@ -9646,6 +9787,18 @@
       },
       {
        "path": [
+        "ProductionCostMultiplier@noobbotplayer"
+       ],
+       "current": {
+        "Multiplier": "125",
+        "Prerequisites": "noobbotplayer"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
+      },
+      {
+       "path": [
         "ProductionCostMultiplier@unbeatablebotplayer",
         "Multiplier"
        ],
@@ -9723,6 +9876,18 @@
        ],
        "current": "110",
        "checkpoint": "100"
+      },
+      {
+       "path": [
+        "ProductionTimeMultiplier@noobbotplayer"
+       ],
+       "current": {
+        "Multiplier": "150",
+        "Prerequisites": "noobbotplayer"
+       },
+       "checkpoint": {
+        "__owned_history_missing__": true
+       }
       },
       {
        "path": [
@@ -9843,7 +10008,7 @@
        }
       }
      ],
-     "current_hash": "274c0728da95261aea15c3137ae6dcdea8889d332e04f66686f06a4c2fe1d5f9"
+     "current_hash": "5f36c535645da6d09b5402f52665a87bdf6e134d30cb4b59a525ee93daae9394"
     }
    },
    "resolved_weapons": {
@@ -13832,7 +13997,7 @@
        ]
       ]
      ],
-     "current_hash": "eb7d9112054dac73b130bddd0ef61460b987ddc5378c7986eea82e7ba511602d"
+     "current_hash": "c9784cc7da0df6e801a1b6acd060d5d7d0879d25e7bed386b4dfcf8d7df4752d"
     },
     "ra1_soviets_flaktruck_flak_cannon_AA": {
      "checkpoint": [
@@ -14347,7 +14512,7 @@
        ]
       ]
      ],
-     "current_hash": "438e3655cc60265a3ff0f5dde3ad2713fdfcce600dad5457a98566e10e42b4ae"
+     "current_hash": "422529382816b1460e6b2fdd9d7e78e857903a3efa81cb47593ee15b03be4661"
     },
     "ra1_soviets_monstertank_120mm_cannon": {
      "checkpoint": [
@@ -21704,7 +21869,7 @@
        }
       }
      ],
-     "current_hash": "42991a443c275bd1c1212790e0224d67db3fdc51e4b8012f430bda7adff32562"
+     "current_hash": "531f70c55be454876954109fb79c1f17b90d87f5df287bc86bea84262713f8dc"
     },
     "ra1_soviets_nuclearyak": {
      "changes": [
@@ -21838,7 +22003,7 @@
        }
       }
      ],
-     "current_hash": "912181974498bcf024ba6b7e3096016756a868dc0782db3eddf45f53db1c830b"
+     "current_hash": "358879c16254ae62eaa97d1db91cb1ee5dfa80e724caf4854e8f5055a27bbe1a"
     },
     "ra1_soviets_su57attackbomber": {
      "changes": [
@@ -21980,7 +22145,7 @@
        }
       }
      ],
-     "current_hash": "0e8a092a09359d921d3881ecd110f53ef3a6c169f43b94a9bc9e06d960c096db"
+     "current_hash": "3b1a8ed855e04ca1858a9ff069d18e70952157f1cb3a480a579f9c6ff4d5e6e8"
     },
     "ra1_soviets_teslayak": {
      "changes": [
@@ -22130,7 +22295,7 @@
        }
       }
      ],
-     "current_hash": "fe839a6ee8b5700d3055a8a484e7d70c7fc4a4f5b4262238993be88dc5cee6dd"
+     "current_hash": "a7af69b6cf49cf54f5406e690a6c126c7f8d5ec2a42e61692331cded6e67b5e0"
     },
     "ra1_soviets_yakscoutplane": {
      "changes": [
@@ -22242,7 +22407,7 @@
        }
       }
      ],
-     "current_hash": "3a2883d43177683a389d462e51af0e52c09dce82abe507967e86c762eea24f94"
+     "current_hash": "bd5224da74be2d59444019a3b8591869f4eee04ca7d112a11e02cbd7b2381d08"
     }
    },
    "resolved_weapons": {
