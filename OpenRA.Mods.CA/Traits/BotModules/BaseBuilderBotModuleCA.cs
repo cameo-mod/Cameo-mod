@@ -157,6 +157,9 @@ namespace OpenRA.Mods.CA.Traits
 			"placement scan is byte-identical to upstream.")]
 		public readonly int PlacementAdvisorCandidates = 24;
 
+		[Desc("Resume READY placement scans using a deterministic candidate budget. Gated by SwitchCondition and ablation row perf_bb_lane_b.")]
+		public readonly bool PerfBbLaneB = false;
+
 		[Desc("Delay (in ticks) until rechecking for new BaseProviders.")]
 		public readonly int CheckForNewBasesDelay = 1500;
 
@@ -1352,6 +1355,8 @@ namespace OpenRA.Mods.CA.Traits
 		public bool DefenceCapArmed => Info.DefenceCapBase >= 0 && switchesActive && !ablateDefenceCap.Off(player, AblationIds.Af2DefenceCap);
 		public bool NoSpaceBanArmed => Info.NoSpaceBan && switchesActive;
 		public bool LatchScopeArmed => Info.LatchScope && switchesActive;
+		public bool PerfBbLaneBArmed => Info.PerfBbLaneB && switchesActive;
+
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;

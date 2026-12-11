@@ -967,7 +967,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Only update once per second or so.
 			if (!BaseBuilderQueueEvalCA.QueueSweepDue(WaitCooldown, world.WorldTick))
+			{
+				ResumePlacementSearches(bot);
 				return;
+			}
 
 			playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
 
@@ -994,7 +997,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var queue in AIUtils.FindQueues(player, Category))
 			{
 				sweptProducers.Add(queue.Actor.ActorID);
-				if (TickQueue(bot, queue))
+				if (VisitPlacementQueue(bot, queue))
 					active = true;
 			}
 
@@ -1392,6 +1395,7 @@ namespace OpenRA.Mods.CA.Traits
 				frontBackHold = false;
 				PlaceAnywhereReset();
 				crawlSearchYield = false;
+				placementItem = currentBuilding;
 				demandAdvisedDefense = false;
 				uint plugHostId = 0;
 				var plugAcceptedAtOrder = false;
@@ -1540,7 +1544,11 @@ namespace OpenRA.Mods.CA.Traits
 						location = advisedDefense;
 					else
 					{
-						(location, baseCenterKeepsFailing, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+						CPos? placementCenter;
+						(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+						if (placementYield)
+							return false;
+						baseCenterKeepsFailing = placementCenter;
 
 						// PLACE-ANYWHERE-01 (playtest 12-09): a front/back Hold is never a failure and never a wait. The same call runs again with the hold bypassed (the advisor's own cell
 						// still wins when it has one), so the classic base-radius search runs; a cell still missing goes to the whole-area search below.
@@ -1550,7 +1558,10 @@ namespace OpenRA.Mods.CA.Traits
 							bypassFrontBackHold = true;
 							try
 							{
-								(location, baseCenterKeepsFailing, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+								(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+								if (placementYield)
+									return false;
+								baseCenterKeepsFailing = placementCenter;
 							}
 							finally
 							{
@@ -1583,7 +1594,10 @@ namespace OpenRA.Mods.CA.Traits
 
 							AIUtils.BotDebug($"{player} places {currentBuilding.Item} at a base cell: crawl search yield watchdog at tick {world.WorldTick}");
 							type = BuildingType.Building;
-							(location, baseCenterKeepsFailing, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+							(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+							if (placementYield)
+								return false;
+							baseCenterKeepsFailing = placementCenter;
 						}
 					}
 				}
@@ -3993,41 +4007,58 @@ namespace OpenRA.Mods.CA.Traits
 			if (bi == null)
 				return (null, center, 0);
 
-			var cells = world.Map.FindTilesInAnnulus(center, minRange, maxRange);
-
-			// Sort by distance to target if we have one
-			if (center != target || anchorOrder)
+			var advisor = player.PlayerActor.TraitsImplementing<IBotPlacementAdvisor>().FirstOrDefault(a => a.IsActive);
+			var isRefinery = actorInfo.HasTraitInfo<RefineryInfo>();
+			var gap = isRefinery ? 0 : BuildingGapRule.Resolve(advisor, defenseGap);
+			var ranks = advisor != null && advisor.RanksCandidates && !anchorOrder && !bypassAdvisor;
+			var search = advanceFrontier == null ? PlacementSearchFor(new PlacementInputs(actorType, producer, center, target,
+				minRange, maxRange, distanceRequirement, distanceToBaseIsImportant, sortMax, defenseGap, anchorTieBreak,
+				anchorOrder, bypassAdvisor, gap, ranks ? advisor : null)) : null;
+			IEnumerable<CPos> cells;
+			if (search?.Cursor != null)
 			{
-				cells = sortMax ? cells.OrderByDescending(c => (c - target).LengthSquared) : cells.OrderBy(c => (c - target).LengthSquared);
-
-				// FE-1 (§12.24): the refinery claim takes the placeable cell nearest its anchor; ties go to the cell
-				// closest to the field's resource cells. OrderBy is stable, so every other caller is unchanged.
-				if (anchorOrder && anchorTieBreak.HasValue)
-				{
-					var tie = anchorTieBreak.Value;
-					cells = ((IOrderedEnumerable<CPos>)cells).ThenBy(c => (c - tie).LengthSquared);
-				}
-
-				// Rotate building if we have a Facings in buildingVariantInfo.
-				// If we don't have Facings in buildingVariantInfo, use a random variant
-				if (buildingVariantInfo?.Actors != null)
-				{
-					if (BaseBuilderQueueEvalCA.PicksRandomVariant(true, buildingVariantInfo.Facings != null))
-						actorVariant = BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(buildingVariantInfo.Actors.Length + 1);
-					else
-					{
-						// The rotation Y point to upside vertically, so -Y = Y(rotation)
-						actorVariant = BaseBuilderQueueEvalCA.PickFacingVariant(
-							world.Map.CenterOfCell(target) - world.Map.CenterOfCell(center), buildingVariantInfo.Facings);
-					}
-				}
+				cells = search.Cursor.Cells;
+				actorVariant = search.Variant;
 			}
 			else
 			{
-				cells = cells.Shuffle(BotRng.For(player, nameof(BaseBuilderQueueManagerCA)));
+				cells = world.Map.FindTilesInAnnulus(center, minRange, maxRange);
 
-				if (buildingVariantInfo?.Actors != null)
-					actorVariant = BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(buildingVariantInfo.Actors.Length + 1);
+				// Sort by distance to target if we have one
+				if (center != target || anchorOrder)
+				{
+					cells = sortMax ? cells.OrderByDescending(c => (c - target).LengthSquared) : cells.OrderBy(c => (c - target).LengthSquared);
+
+					// FE-1 (§12.24): the refinery claim takes the placeable cell nearest its anchor; ties go to the cell
+					// closest to the field's resource cells. OrderBy is stable, so every other caller is unchanged.
+					if (anchorOrder && anchorTieBreak.HasValue)
+					{
+						var tie = anchorTieBreak.Value;
+						cells = ((IOrderedEnumerable<CPos>)cells).ThenBy(c => (c - tie).LengthSquared);
+					}
+
+					// Rotate building if we have a Facings in buildingVariantInfo.
+					// If we don't have Facings in buildingVariantInfo, use a random variant
+					if (buildingVariantInfo?.Actors != null)
+					{
+						if (BaseBuilderQueueEvalCA.PicksRandomVariant(true, buildingVariantInfo.Facings != null))
+							actorVariant = BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(buildingVariantInfo.Actors.Length + 1);
+						else
+						{
+							// The rotation Y point to upside vertically, so -Y = Y(rotation)
+							actorVariant = BaseBuilderQueueEvalCA.PickFacingVariant(
+								world.Map.CenterOfCell(target) - world.Map.CenterOfCell(center), buildingVariantInfo.Facings);
+						}
+					}
+				}
+				else
+				{
+					cells = cells.Shuffle(BotRng.For(player, nameof(BaseBuilderQueueManagerCA)));
+
+					if (buildingVariantInfo?.Actors != null)
+						actorVariant = BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(buildingVariantInfo.Actors.Length + 1);
+				}
+
 			}
 
 			if (actorVariant != 0)
@@ -4042,12 +4073,6 @@ namespace OpenRA.Mods.CA.Traits
 			// never relaxed inside this call; an exhausted annulus returns null and the
 			// caller retries later. AllowInvalidPlacement actors bypass CanPlaceBuilding
 			// entirely, so they keep bypassing the spacing rule too — same opt-out semantic.
-			var advisor = player.PlayerActor.TraitsImplementing<IBotPlacementAdvisor>().FirstOrDefault(a => a.IsActive);
-
-			// Refineries are owned by field proximity (EX-2 claims, SP-1 fix 1ba1db9b8): spacing never touches them,
-			// the hard gap included — a gap-pushed refinery reads its field as unserved and the builder stacks another.
-			var isRefinery = world.Map.Rules.Actors.TryGetValue(actorType, out var placedInfo) && placedInfo.HasTraitInfo<RefineryInfo>();
-			var gap = isRefinery ? 0 : BuildingGapRule.Resolve(advisor, defenseGap);
 			var ownBuildingBuffer = gap > 0 ? OwnBuildingBufferCells(gap) : null;
 
 			// Cameo (§12.20): an advisor that ranks re-ranks a bounded prefix of placeable, gap-valid cells
@@ -4055,7 +4080,31 @@ namespace OpenRA.Mods.CA.Traits
 			// exactly as upstream.
 			// REF-1 B1 (crawl-trace §8): an aimed placement keeps its distance sort — the spacing advisor's
 			// re-rank would override the aim, so anchor-order and bypassAdvisor calls skip it.
-			if (advisor != null && advisor.RanksCandidates && !anchorOrder && !bypassAdvisor)
+			if (search != null)
+			{
+				bool Legal(CPos cell) => BaseBuilderQueueEvalCA.PlacementCellAdmitted(
+					() => world.CanPlaceBuilding(cell, actorInfo, bi, null),
+					() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell),
+					() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
+					() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains));
+
+				search.Variant = actorVariant;
+				search.Cursor ??= new PlacementSearchCursor(cells.ToArray(), ranks ? Math.Max(1, baseBuilder.Info.PlacementAdvisorCandidates) : 4, ranks);
+				CPos? Rank(IReadOnlyList<CPos> candidates) => ranks
+					? BaseBuilderQueueEvalCA.AdvisorPick(advisor.ChooseCell(actorInfo, candidates, null), candidates)
+					: candidates[0];
+
+				if (!search.Cursor.Visit(Legal, Rank, search.Visits, out var selected, out var repicks, out var fallback))
+				{
+					placementYield = true;
+					return (null, center, 0);
+				}
+
+				PlacementVisitLog(actorType, search.Visits, repicks, fallback);
+				return (selected, center, selected == null ? 0 : actorVariant);
+			}
+
+			if (ranks)
 			{
 				var candidates = new List<CPos>();
 				foreach (var cell in cells)
@@ -4855,6 +4904,8 @@ namespace OpenRA.Mods.CA.Traits
 						// cells, the claim silently fails, and the fallback drops the refinery back home.
 						var claim = findPos(actorType, distanceToBaseIsImportant, producer, field, baseCenter,
 							0, claimer.ExpansionTargetClaimRadius);
+						if (placementYield)
+							return claim;
 						if (claim.Location != null)
 						{
 #if CAMEO_DEV_LOGGING
@@ -4921,6 +4972,8 @@ namespace OpenRA.Mods.CA.Traits
 						foreach (var r in resourcesShouldCheck)
 						{
 							var found = findPos(actorType, distanceToBaseIsImportant, producer, resourceBaseCenter, r, baseBuilder.Info.MinBaseRadius, baseBuilder.Info.MaxBaseRadius);
+							if (placementYield)
+								return found;
 							if (found.Location != null)
 							{
 								if (baseBuilder.RequestedRefineries.Count > 0)
@@ -4989,6 +5042,9 @@ namespace OpenRA.Mods.CA.Traits
 								advanceFrontier: frontierTiles, advanceStats: searchStats)
 							: findPos(actorType, distanceToBaseIsImportant, producer, anchor, crawlAim.Value,
 							advanceOnly && frontierTiles.Count > 0 ? 0 : baseBuilder.Info.MinBaseRadius, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: crawlLaw != null);
+						if (placementYield)
+							return toward;
+
 						if (searchStats != null)
 						{
 #if CAMEO_DEV_LOGGING
@@ -5046,6 +5102,8 @@ namespace OpenRA.Mods.CA.Traits
 						foreach (var r in nearbyResources)
 						{
 							var found = findPos(actorType, distanceToBaseIsImportant, producer, baseCenter, r, baseBuilder.Info.MinBaseRadius, baseBuilder.Info.MaxBaseRadius);
+							if (placementYield)
+								return found;
 							if (found.Location != null)
 								return found;
 						}
