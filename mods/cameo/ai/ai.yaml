@@ -6552,10 +6552,6 @@ Player:
 		ActorTypesAndAttackOptions:
 			# SPIES
 			# SUICIDE BOMBERS
-			quake_tank:
-				AttackDesireOfEach: 100
-				TryGetHealed: false
-				AttackOrderName: AssaultMove
 			# AIRDROPS
 		ValidTargets: SpyInfiltrate
 		InvalidTargets: Water
