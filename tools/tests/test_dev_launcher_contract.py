@@ -24,8 +24,15 @@ class DevLauncherContractTests(unittest.TestCase):
 
     def test_c1_checks_the_assembly_the_manifest_and_the_release_manifest(self):
         c1 = text("tools/dev/check_dev_assembly.ps1")
-        for needle in ("OpenRA.Mods.Cameo.Dev.dll", "mods\\$Mod\\mod.yaml", "^Assemblies:", "rules/dev/logging", "mods\\cameo\\mod.yaml", "slow_cap"):
+        for needle in ("OpenRA.Mods.Cameo.Dev.dll", "mods\\$Mod\\mod.yaml", "^Assemblies:", "rules/dev/logging", "mods\\cameo\\mod.yaml", "slow_cap", '"glsl"', "*.vert", '"VERSION"'):
             self.assertIn(needle, c1, needle)
+
+    def test_dev_bin_carries_what_the_engine_loads_from_its_engine_dir(self):
+        # The launch uses artifacts/dev-bin as the EngineDir; the engine reads <EngineDir>/glsl (no fallback) and <EngineDir>/VERSION.
+        proj = text("CameoDev.proj")
+        for needle in ("engine/glsl/**/*", "$(CameoDevOutputPath)glsl/", "engine/VERSION", "The engine glsl folder or VERSION file is missing."):
+            self.assertIn(needle, proj, needle)
+        self.assertIn("The DEV entry point requires CameoDevLogging=true.", proj)
 
     def test_c2_marker_is_the_same_string_in_the_dev_assembly_and_the_boot_gate(self):
         source = text("OpenRA.Mods.Cameo.Dev/CameoDevLogSinkInstaller.cs")

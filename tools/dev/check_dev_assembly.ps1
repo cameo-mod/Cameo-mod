@@ -13,6 +13,11 @@ $dll = Join-Path $BinDir "OpenRA.Mods.Cameo.Dev.dll"
 Report ((Test-Path $dll) -and ((Get-Item $dll).Length -gt 0)) "OpenRA.Mods.Cameo.Dev.dll is next to OpenRA.exe ($dll)"
 Report (Test-Path (Join-Path $BinDir "OpenRA.exe")) "OpenRA.exe is in the same folder"
 
+# The launch uses this folder as the EngineDir: the engine loads shaders from <EngineDir>\glsl (no fallback) and reads <EngineDir>\VERSION.
+$glsl = Join-Path $BinDir "glsl"
+Report ((Test-Path $glsl) -and (@(Get-ChildItem $glsl -Filter "*.vert" -ErrorAction SilentlyContinue).Count -gt 0)) "glsl\*.vert shaders are in the EngineDir ($glsl)"
+Report (Test-Path (Join-Path $BinDir "VERSION")) "VERSION is in the EngineDir"
+
 $manifest = Join-Path $BinDir "mods\$Mod\mod.yaml"
 $text = ""
 if (Test-Path $manifest) { $text = Get-Content $manifest -Raw }
