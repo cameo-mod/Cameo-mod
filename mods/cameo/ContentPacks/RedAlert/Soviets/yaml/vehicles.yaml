@@ -1542,7 +1542,7 @@ ra1_soviets_mobileironcurtain:
 	Repairable:
 		HpPerStep: 12500
 	ChangesHealth@SelfHealing:
-		Step: 51
+		Step: 100
 	Mobile:
 		Speed: 60
 		TurnSpeed: 12
