@@ -2826,3 +2826,12 @@ ra_upgrade_wareconomy =
 
 upgrade_burninglasers =
    .description = Replaces Nod laser weapons with burning inferno variants, increasing damage and igniting targets.
+
+## RA2-IRON-TROOPER-01: Iron Trooper strings, from Romanov's Vengeance (mods/rv/fluent/rules.ftl:2886)
+actor-irontrooper =
+   .name = Iron Trooper
+   .description = High-tech soldier capable of making friendly vehicles invulnerable and
+    damage enemy infantry.
+
+      Strong vs Infantry
+      Weak vs Vehicles, Aircraft

@@ -196,6 +196,9 @@ Blizzard Entertainment are trademarks or registered
 trademarks of Blizzard Entertainment, Inc. in the
 U.S. and/or other countries.
 
+Romanov's Vengeance (Iron Trooper sprite and cameo, GPL-3):
+	• MustaphaTR
+
 Command & Conquer: Red Alert 2©2001 Electronic Arts 
 Inc. Command & Conquer, Red Alert, Yuri’s Revenge, 
 Westwood Studios, EA GAMES, EA GAMES logo and 

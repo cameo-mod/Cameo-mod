@@ -846,3 +846,11 @@ HippoVoice:
 		Action: hippogrunt1, hippogrunt2
 		Feedback: hippogrunt1, hippogrunt2
 		Die: shippodie, hippodie
+## RA2-IRON-TROOPER-01: voice set ported from Romanov's Vengeance (mods/rv/audio/voices.yaml:665)
+IronTrooperVoice:
+	Inherits: ^InfantryDeath
+	Voices:
+		Select: idesseb, idessec, idessed, idessee
+		Move: idesmoa, idesmob, idesmoc, idesmod, idesmoe
+		Attack: idesata, idesatb, idesatc, idesatd, idesate, idesatf
+		Die: idesdia, idesdib, idesdic

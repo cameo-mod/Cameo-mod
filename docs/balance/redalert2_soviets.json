@@ -3904,6 +3904,321 @@
      "v": "44"
     }
    },
+   "ra2_soviets_irontrooper": {
+    "armaments": [
+     {
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "5c0",
+      "reloaddelay": "150",
+      "requires": "!rank-elite",
+      "slot": "Armament@primary",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "CurtainRifle",
+      "weapon_class_source": "none"
+     },
+     {
+      "damage_warheads": [
+       {
+        "damage": "50000",
+        "falloff": "100, 100",
+        "spread": "0c768",
+        "tag": "Damage",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "5c0",
+      "reloaddelay": "150",
+      "requires": "!rank-elite",
+      "slot": "Armament@ap",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "CurtainRifleAP",
+      "weapon_class_source": "none"
+     },
+     {
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "7c0",
+      "reloaddelay": "150",
+      "requires": "rank-elite",
+      "slot": "Armament@elite",
+      "versus_templates": [
+       "CurtainRifle"
+      ],
+      "warheads": [],
+      "weapon": "CurtainRifleE",
+      "weapon_class_source": "none"
+     },
+     {
+      "damage_warheads": [
+       {
+        "damage": "50000",
+        "falloff": "100, 100",
+        "spread": "1c0",
+        "tag": "Damage",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "7c0",
+      "reloaddelay": "150",
+      "requires": "rank-elite",
+      "slot": "Armament@elite-ap",
+      "versus_templates": [
+       "CurtainRifleAP"
+      ],
+      "warheads": [],
+      "weapon": "CurtainRifleAPE",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "opentopped",
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "5c0",
+      "reloaddelay": "150",
+      "requires": "!rank-elite",
+      "slot": "Armament@opentopped",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "CurtainRifle",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "opentopped",
+      "damage_warheads": [
+       {
+        "damage": "50000",
+        "falloff": "100, 100",
+        "spread": "0c768",
+        "tag": "Damage",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "5c0",
+      "reloaddelay": "150",
+      "requires": "!rank-elite",
+      "slot": "Armament@opentopped-ap",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "CurtainRifleAP",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "opentopped",
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "7c0",
+      "reloaddelay": "150",
+      "requires": "rank-elite",
+      "slot": "Armament@elite-opentopped",
+      "versus_templates": [
+       "CurtainRifle"
+      ],
+      "warheads": [],
+      "weapon": "CurtainRifleE",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "opentopped",
+      "damage_warheads": [
+       {
+        "damage": "50000",
+        "falloff": "100, 100",
+        "spread": "1c0",
+        "tag": "Damage",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "7c0",
+      "reloaddelay": "150",
+      "requires": "rank-elite",
+      "slot": "Armament@elite-opentopped-ap",
+      "versus_templates": [
+       "CurtainRifleAP"
+      ],
+      "warheads": [],
+      "weapon": "CurtainRifleAPE",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "garrisoned",
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "7c0",
+      "reloaddelay": "150",
+      "requires": "!rank-elite",
+      "slot": "Armament@garrisoned",
+      "versus_templates": [
+       "CurtainRifle"
+      ],
+      "warheads": [],
+      "weapon": "UCCurtainRifle",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "garrisoned",
+      "damage_warheads": [
+       {
+        "damage": "50000",
+        "falloff": "100, 100",
+        "spread": "0c768",
+        "tag": "Damage",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": false,
+      "range": "7c0",
+      "reloaddelay": "150",
+      "requires": "!rank-elite",
+      "slot": "Armament@garrisoned-ap",
+      "versus_templates": [
+       "CurtainRifleAP"
+      ],
+      "warheads": [],
+      "weapon": "UCCurtainRifleAP",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "garrisoned",
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "7c0",
+      "reloaddelay": "150",
+      "requires": "rank-elite",
+      "slot": "Armament@elite-garrisoned",
+      "versus_templates": [
+       "CurtainRifleE"
+      ],
+      "warheads": [],
+      "weapon": "UCCurtainRifleE",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "garrisoned",
+      "damage_warheads": [
+       {
+        "damage": "50000",
+        "falloff": "100, 100",
+        "spread": "1c0",
+        "tag": "Damage",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": false,
+      "range": "7c0",
+      "reloaddelay": "150",
+      "requires": "rank-elite",
+      "slot": "Armament@elite-garrisoned-ap",
+      "versus_templates": [
+       "CurtainRifleAPE"
+      ],
+      "warheads": [],
+      "weapon": "UCCurtainRifleAPE",
+      "weapon_class_source": "none"
+     }
+    ],
+    "armor": {
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Armor.Type",
+     "v": "Plate"
+    },
+    "build_duration": {
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Buildable.BuildDuration",
+     "v": "500"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Valued.Cost",
+     "v": "1200"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "HeavyInfantry",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Health.HP",
+     "v": "15000"
+    },
+    "name": "actor-irontrooper.name",
+    "prerequisites": [
+     "~ra2_soviets_barracks",
+     "ra2_soviets_battlelab"
+    ],
+    "queue": [
+     "Infantry",
+     "RAInfantry"
+    ],
+    "resolved_firepower_modifiers": [
+     {
+      "modifier": 50,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@GlobalBuffs",
+      "types": []
+     }
+    ],
+    "self_heal_step": {
+     "src": "inherited",
+     "v": "10"
+    },
+    "shield_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_init_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "sight": {
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#RevealsShroud.Range",
+     "v": "6c0"
+    },
+    "speed": {
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Mobile.Speed",
+     "v": "60"
+    }
+   },
    "ra2_soviets_teslatrooper": {
     "armaments": [
      {

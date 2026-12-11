@@ -10635,3 +10635,110 @@ RA2FlyingBody:
 		ExplosionPalette: ra2effect
 		ValidTargets: Ground
 		Delay: 0
+
+## RA2-IRON-TROOPER-01: Iron Trooper curtain weapons, ported from Romanov's Vengeance
+## (MustaphaTR, GPL-3; mods/rv/weapons/zaps.yaml:730-800, mods/rv/weapons/misc.yaml:363-400).
+## RV-only parent Inherits@1: ^BreakPointDefenseDrones is not in this mod and is not ported.
+RedStarCurtain:
+	ReloadDelay: 4
+	ValidTargets: Infantry, IronCurtainable
+	Projectile: InstantExplode
+	Warhead@1Dam: SpreadDamage
+		Spread: 4c0
+		Falloff: 100, 0
+		Damage: 10000
+		ValidRelationships: Enemy, Neutral
+		ValidTargets: Infantry
+		DamageTypes: FlameDeath, NonTemporal
+	Warhead@Condition: GrantExternalCondition
+		Condition: invulnerability
+		Range: 4c0
+		Duration: 20
+		ValidRelationships: Ally
+		ValidTargets: IronCurtainable
+		InvalidTargets: Infantry, Air, Structure, Barrel, Mine
+
+CurtainRifle:
+	ReloadDelay: 150
+	Range: 5c0
+	Report: siroon.wav
+	TargetActorCenter: true
+	ValidTargets: IronCurtainable
+	InvalidTargets: Infantry, Air, Structure, Barrel, Mine
+	Projectile: TeslaZap
+		Image: litningred
+	Warhead@Condition: GrantExternalCondition
+		Condition: invulnerability
+		Range: 0c512
+		Duration: 150
+		ValidRelationships: Ally
+		ValidTargets: IronCurtainable
+		InvalidTargets: Infantry, Air, Structure, Barrel, Mine
+	Warhead@Stars: CreateEffect
+		Explosions: iron_fx
+		ValidTargets: Ground, Water
+
+CurtainRifleAP:
+	ReloadDelay: 150
+	Range: 5c0
+	Report: siroon.wav
+	TargetActorCenter: true
+	ValidTargets: Infantry
+	InvalidTargets: IronCurtainImmune
+	Projectile: TeslaZap
+		Image: litningred
+	# RV-exact: hits allies (USER may restrict to Enemy later)
+	Warhead@Damage: SpreadDamage
+		Spread: 0c768
+		Falloff: 100, 100
+		Damage: 50000
+			Versus:
+				Heavy: 25
+		ValidTargets: Infantry
+		InvalidTargets: IronCurtainImmune
+		DamageTypes: Prone70Percent, TriggerProne, FlameDeath, NonTemporal
+	Warhead@Stars: CreateEffect
+		Explosions: iron_fx
+		ValidTargets: Ground, Water
+
+CurtainRifleE:
+	Inherits: CurtainRifle
+	Range: 7c0
+
+CurtainRifleAPE:
+	Inherits: CurtainRifleAP
+	Range: 7c0
+	Warhead@Damage: SpreadDamage
+		Spread: 1c0
+
+UCCurtainRifle:
+	Inherits: CurtainRifle
+	Range: 7c0
+
+UCCurtainRifleAP:
+	Inherits: CurtainRifleAP
+	Range: 7c0
+
+UCCurtainRifleE:
+	Inherits: CurtainRifleE
+
+UCCurtainRifleAPE:
+	Inherits: CurtainRifleAPE
+
+IronTrooperCurtain:
+	Inherits: RedStarCurtain
+	ReloadDelay: 50
+	Report: siroon.wav
+	# RV-exact: hits allies (USER may restrict to Enemy later)
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c384
+		Damage: 50000
+		InvalidTargets: IronCurtainImmune
+		ValidRelationships: Enemy, Neutral, Ally
+	Warhead@Condition: GrantExternalCondition
+		Range: 1c384
+		Duration: 250
+	Warhead@2Eff: CreateEffect
+		Explosions: ironblast
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air

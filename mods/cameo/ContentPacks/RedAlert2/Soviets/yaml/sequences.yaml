@@ -1126,3 +1126,21 @@ ra2_soviets_upgrade_kirovatomicbombs:
 		Filename: ra2_soviets_icons|ra2_soviets_upgrade_kirovatomicbombs_icon.png
 
 ### Allies Upgrades
+
+## RA2-IRON-TROOPER-01: Iron Trooper sequences, ported from Romanov's Vengeance (mods/rv/sequences/soviet-infantry.yaml:563)
+ra2_soviets_irontrooper:
+	Inherits: ^RA2ArmedInfantry
+	Defaults:
+		Filename: ra2_soviets_sprites|ra2_soviets_irontrooper_shk.shp
+	deploy:
+		Start: 8
+		Length: 3
+		Tick: 120
+	deployed:
+		Start: 11
+	undeploy:
+		Start: 12
+		Length: 4
+		Tick: 120
+	icon:
+		Filename: ra2_soviets_icons|ra2_soviets_irontrooper_icon.shp

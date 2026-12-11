@@ -666,3 +666,174 @@ ra2_soviets_boris:
 ##############################################
 #   Red Alert 2 Yuri Infantry
 ##############################################
+
+## RA2-IRON-TROOPER-01: Iron Trooper, ported from Romanov's Vengeance (mods/rv/rules/soviet-infantry.yaml:1641).
+## Dropped RV-only parts: Inherits@CHAOS ^BerserkableArmed (no such template here); conditions webdisable and dogstun (no equivalent here);
+## chronodisable maps to chronodisabled.
+ra2_soviets_irontrooper:
+	Inherits: ^Soldier
+	Inherits@Template: ^HeavyInfantryTemplate
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@anim: ^RA2Infantry
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@EXPERIENCE: ^GainsExperienceRA2
+	Inherits@VOICES: ^WithFeedbackVoiceLines
+	Inherits@MC: ^MindControllable
+	Selectable:
+		Class: ra2_soviets_irontrooper
+		Bounds: 482, 1448, 0, -530
+	Tooltip:
+		Name: actor-irontrooper.name
+	Tooltip@NoRow:
+		Name: actor-irontrooper.name
+	Buildable:
+		Prerequisites: ~ra2_soviets_barracks, ra2_soviets_battlelab
+		Queue: Infantry, RAInfantry
+		BuildPaletteOrder: 140
+		Description: actor-irontrooper.description
+		BuildDuration: 500
+		BuildDurationModifier: 100
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Valued:
+		Cost: 1200
+	DeliversCash:
+		Payload: 600
+		Voice: Move
+	Mobile:
+		Speed: 60
+		RequiresCondition: !deployed && !deploying && !chronodisabled
+	Health:
+		HP: 15000
+	Armor:
+		Type: Plate
+	Garrisoner:
+		Voice: Move
+		GarrisonType: Garrisoner
+	RevealsShroud:
+		Range: 6c0
+	RevealOnDeath:
+		Radius: 6c0
+	Crushable:
+		CrushClasses: vehicle
+	Voiced:
+		VoiceSet: IronTrooperVoice
+	Armament@primary:
+		Weapon: CurtainRifle
+		LocalOffset: 512,0,384
+		Cursor: iron-curtain
+		OutsideRangeCursor: iron-curtain
+		TargetRelationships: Ally
+		ForceTargetRelationships: Ally, Neutral, Enemy
+		PauseOnCondition: chronodisabled
+		RequiresCondition: !rank-elite
+	Armament@ap:
+		Weapon: CurtainRifleAP
+		LocalOffset: 512,0,384
+		PauseOnCondition: chronodisabled
+		RequiresCondition: !rank-elite
+	Armament@elite:
+		Weapon: CurtainRifleE
+		LocalOffset: 512,0,384
+		Cursor: iron-curtain
+		OutsideRangeCursor: iron-curtain
+		TargetRelationships: Ally
+		ForceTargetRelationships: Ally, Neutral, Enemy
+		PauseOnCondition: chronodisabled
+		RequiresCondition: rank-elite
+	Armament@elite-ap:
+		Weapon: CurtainRifleAPE
+		LocalOffset: 512,0,384
+		PauseOnCondition: chronodisabled
+		RequiresCondition: rank-elite
+	Armament@opentopped:
+		Name: opentopped
+		Weapon: CurtainRifle
+		Cursor: iron-curtain
+		OutsideRangeCursor: iron-curtain
+		TargetRelationships: Ally
+		ForceTargetRelationships: Ally, Neutral, Enemy
+		PauseOnCondition: chronodisabled
+		RequiresCondition: !rank-elite
+	Armament@opentopped-ap:
+		Name: opentopped
+		Weapon: CurtainRifleAP
+		PauseOnCondition: chronodisabled
+		RequiresCondition: !rank-elite
+	Armament@elite-opentopped:
+		Name: opentopped
+		Weapon: CurtainRifleE
+		Cursor: iron-curtain
+		OutsideRangeCursor: iron-curtain
+		TargetRelationships: Ally
+		ForceTargetRelationships: Ally, Neutral, Enemy
+		PauseOnCondition: chronodisabled
+		RequiresCondition: rank-elite
+	Armament@elite-opentopped-ap:
+		Name: opentopped
+		Weapon: CurtainRifleAPE
+		PauseOnCondition: chronodisabled
+		RequiresCondition: rank-elite
+	Armament@garrisoned:
+		Name: garrisoned
+		Weapon: UCCurtainRifle
+		Cursor: iron-curtain
+		OutsideRangeCursor: iron-curtain
+		TargetRelationships: Ally
+		ForceTargetRelationships: Ally, Neutral, Enemy
+		PauseOnCondition: chronodisabled
+		RequiresCondition: !rank-elite
+	Armament@garrisoned-ap:
+		Name: garrisoned
+		Weapon: UCCurtainRifleAP
+		PauseOnCondition: chronodisabled
+		RequiresCondition: !rank-elite
+	Armament@elite-garrisoned:
+		Name: garrisoned
+		Weapon: UCCurtainRifleE
+		Cursor: iron-curtain
+		OutsideRangeCursor: iron-curtain
+		TargetRelationships: Ally
+		ForceTargetRelationships: Ally, Neutral, Enemy
+		PauseOnCondition: chronodisabled
+		RequiresCondition: rank-elite
+	Armament@elite-garrisoned-ap:
+		Name: garrisoned
+		Weapon: UCCurtainRifleAPE
+		PauseOnCondition: chronodisabled
+		RequiresCondition: rank-elite
+	AutoTarget:
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Infantry
+		ValidRelationships: Enemy
+	AttackMove:
+		Voice: Attack
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 2
+	Targetable:
+		TargetTypes: Ground, Infantry, DetonateAttack, Disguise, DogImmune, IronCurtainImmune
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		RequiresCondition: !deployed && !deploying
+	WithSpriteBody@DEPLOYED:
+		Sequence: deployed
+		Name: deployed
+		RequiresCondition: deployed || deploying
+	PeriodicExplosion:
+		Weapon: IronTrooperCurtain
+		RequiresCondition: deployed && !chronodisabled
+	GrantTimedConditionOnDeploy:
+		DeployedTicks: 1
+		CooldownTicks: 1500
+		DeployedCondition: deployed
+		DeployingCondition: deploying
+		BodyNames: deployed
+		DeployAnimation: deploy
+		UndeployAnimation: undeploy
+		Facing: 96
+		Voice:
+		PauseOnCondition: chronodisabled
+	-Targetable@ironcurtain:
+	-KillsSelf@ironcurtain:
+	-ExternalCondition@INVULNERABILITY:
