@@ -212,7 +212,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("UBA-SPEC-01 L3-E (switch engineer_parting_lease, default off): a parting order (stuck, pullback, superseded) keeps the owner's lease for PartingLeaseTicks instead of releasing it at once. Off = the statements as before.")]
 		public readonly bool PartingLease = false;
 
-		[Desc("UBA-SPEC-01 L3-E: the parting lease length in ticks. It must exceed the order drain bound (25 with the defaults), so the parting order lands while the unit is still ours.")]
+		[Desc("UBA-SPEC-01 L3-E: the parting lease length in ticks. It must exceed the worst-case order drain (24 ticks: a full MaxQueuedOrders 512 queue drains count - ceil(count / MinOrderQuotientPerTick) per tick at quotient 5, ModularBot.cs:42,56,770), so the parting order lands while the unit is still ours.")]
 		public readonly int PartingLeaseTicks = 25;
 
 		[Desc("Ticks after an order before an idle engineer counts as done (orders reach the unit a few ticks late).")]

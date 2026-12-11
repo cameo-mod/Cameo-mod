@@ -4511,6 +4511,7 @@ Player:
 		# order sites claims the Harvest lease first). The value is the module TYPE name; an instance name such as HarvesterBotModuleCA@generic matches no issuer.
 		# Needs HarvesterSingleOwner: true on the same bot (pinned by HarvesterLaneTest).
 		MigratedModules: HarvesterBotModuleCA, EngineerBotModule
+		# UBA-SPEC-01 L3-E: EngineerBotModule is strict only together with its switch (engineer_parting_lease). Ablate both or neither: switch off + migrated = a refused CaptureActor order after delivery.
 		# UBA-SPEC-01 L3-P (switch PartingOrderHelper): the six parting sites order, then release, through BotMissionLease.OrderThenRelease.
 		PartingOrderHelper: true
 		# UBA-CORE-02-STALE: a queued order is dropped at the gate when its issuer's own lease on the unit was replaced after queueing (ablation row stale_order_guard).

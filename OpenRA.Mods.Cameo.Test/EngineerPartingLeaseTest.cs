@@ -132,5 +132,34 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(claim, Is.GreaterThan(0), "E3: the claim is switch-gated");
 			Assert.That(order, Is.GreaterThan(claim), "E3: the claim comes before the capture order");
 		}
+
+		[Test]
+		public void TheMigrationAndItsSwitchAreReadTogether()
+		{
+			// The lane is strict (MigratedModules, the BotUnitLeaseRegistry block) and its switch is armed in the EngineerBotModule block:
+			// one pin reads both blocks, so ablating the switch alone while the lane is migrated cannot pass.
+			var yaml = RepoFile("mods/cameo/ai/ai.yaml");
+			var migrated = System.Text.RegularExpressions.Regex.Match(yaml, @"\n\t\tMigratedModules: ([^\n]*)\n");
+			Assert.That(migrated.Success, Is.True, "the registry has a MigratedModules line");
+			Assert.That(migrated.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries), Does.Contain("EngineerBotModule"));
+
+			var engineer = System.Text.RegularExpressions.Regex.Match(yaml, @"\n\tEngineerBotModule:\n((?:\t\t.*\n)*)");
+			Assert.That(engineer.Success, Is.True, "the EngineerBotModule block exists");
+			Assert.That(engineer.Groups[1].Value, Does.Contain("\t\tPartingLease: true\n"), "the switch is armed in that block");
+
+			var rows = RepoFile("tools/ai/increment_switches.yaml");
+			Assert.That(rows, Does.Contain("Cannot be ablated alone while EngineerBotModule is in MigratedModules"), "the row says the two ablate together");
+		}
+
+		[Test]
+		public void TheDrainBoundThatTheLengthDependsOnIsPinned()
+		{
+			// PartingLeaseTicks (25) is above the worst-case drain of a full queue: 24 ticks at quotient 5 (ModularBot.cs:42, :56, :770).
+			// A change to any of the three constants must come with a new length.
+			var bot = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.cs");
+			Assert.That(bot, Does.Contain("public readonly int MinOrderQuotientPerTick = 5;"));
+			Assert.That(bot, Does.Contain("public readonly int MaxQueuedOrders = 512;"));
+			Assert.That(bot, Does.Contain("var ordersToIssueThisTick = Math.Min(orders.Count / quotient + (orders.Count % quotient == 0 ? 0 : 1), orders.Count);"));
+		}
 	}
 }

@@ -479,7 +479,7 @@ groups:
   uba_parting_helper:                # UBA-SPEC-01 L3-P: the six parting sites use BotMissionLease.OrderThenRelease. Off = the inline statements; the same orders and releases either way.
     BotUnitLeaseRegistry:
       PartingOrderHelper: true
-  engineer_parting_lease:            # UBA-SPEC-01 L3-E: EngineerBotModule parting lease (fix A) and a dropped job on a refused renewal (fix B). Off = the statements as before.
+  engineer_parting_lease:            # UBA-SPEC-01 L3-E: EngineerBotModule parting lease (fix A) and a dropped job on a refused renewal (fix B). Off = the statements as before. Cannot be ablated alone while EngineerBotModule is in MigratedModules (ai.yaml, BotUnitLeaseRegistry): with the switch off the strict lane refuses the CaptureActor order after delivery, so the two ablate together.
     EngineerBotModule:
       PartingLease: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
