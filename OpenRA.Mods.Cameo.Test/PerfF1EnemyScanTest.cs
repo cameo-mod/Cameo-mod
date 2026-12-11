@@ -101,9 +101,10 @@ namespace OpenRA.Mods.Cameo.Test
 			// The fresh list is the ARGUMENT of VerifyEnemyScan, so every call site must test the flag first (review 7f8cd10d MED).
 			var scan = Scan();
 			var calls = scan.Split("VerifyEnemyScan(").Length - 2; // minus the definition
-			Assert.That(calls, Is.EqualTo(3));
-			Assert.That(scan.Split("if (Info.VerifySharedEnemyScan").Length - 1, Is.EqualTo(3));
-			foreach (var site in new[] { "VerifyEnemyScan(scan.Preferred,", "VerifyEnemyScan(scan.HighValue,", "VerifyEnemyScan(scan.Visible," })
+			// BWM-STEP4 adds two flag-gated team-set verifies: S4a team-base (list.Where) and S4g air-pool (TeamViewedEnemies).
+			Assert.That(calls, Is.EqualTo(5));
+			Assert.That(scan.Split("if (Info.VerifySharedEnemyScan").Length - 1, Is.EqualTo(calls), "one flag test per call site");
+			foreach (var site in new[] { "VerifyEnemyScan(scan.Preferred,", "VerifyEnemyScan(scan.HighValue,", "VerifyEnemyScan(scan.Visible,", "VerifyEnemyScan(list.Where(", "VerifyEnemyScan(TeamViewedEnemies(obs)" })
 			{
 				var at = scan.IndexOf(site, StringComparison.Ordinal);
 				Assert.That(at, Is.GreaterThan(0), site);

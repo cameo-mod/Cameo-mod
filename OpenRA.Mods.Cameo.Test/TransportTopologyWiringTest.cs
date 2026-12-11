@@ -81,7 +81,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(code, "strategicMapService = Live(mountedStrategicMapService);"), Is.EqualTo(1));
 			Assert.That(Count(Resolve(code), "strategicMapService"), Is.EqualTo(3), "every other read is inside the resolution");
 
-			Assert.That(code, Does.Contain("transportTopology = ResolveTransportTopology();"));
+			// S3a fix N1 (a4561e932): the resolution goes through a local so a change of topology can clear the failure caches first; it is still the one place that sets the contract.
+			Assert.That(code, Does.Contain("var resolved = ResolveTransportTopology();"));
+			Assert.That(code, Does.Contain("transportTopology = resolved;"));
+			Assert.That(Count(code, "ResolveTransportTopology()"), Is.EqualTo(2), "declared once, called once");
+			Assert.That(Count(code, "transportTopology = "), Is.EqualTo(1), "one writer of the contract field");
 			Assert.That(Count(code, "transportTopology."), Is.GreaterThan(0), "the planners read the contract");
 			foreach (var old in new[] { ".GetGroundShoreAccess(", ".AmphibiousHandoffs", ".IsAmphibiousHandoff(" })
 				Assert.That(code, Does.Not.Contain(old), "a Frans map member is read directly: " + old);

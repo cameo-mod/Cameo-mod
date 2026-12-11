@@ -166,8 +166,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var scan = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs");
 			var sm = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
 			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
-			Assert.That(Count(scan, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(2), "base scan and high-value list");
-			Assert.That(Count(sm, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(1), "desire list");
+			Assert.That(Count(scan, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(3), "base scan, high-value list and the air-target pool (S4g TeamViewedEnemies)");
+			Assert.That(Count(scan, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(Count(scan, "foreach (var a in obs.VisibleEnemies)")), "every walk of the team list skips the entries that left the world or died");
+			Assert.That(Count(sm, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(2), "desire list and the M13 candidate (S4e)");
+			Assert.That(Count(sm, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(Count(sm, "foreach (var a in obs.VisibleEnemies)") + Count(sm, "m13Obs.VisibleEnemies.Where(")), "every read of the team list skips the entries that left the world or died");
 			Assert.That(Count(situation, "TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), Is.EqualTo(1), "situation snapshot");
 		}
 
@@ -177,7 +179,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var module = Source("mods/Cameo/Traits/BotModules/BotTeamObservation.cs");
 			Assert.That(module, Does.Contain("public readonly bool TeamVisibleSet01 = false;"));
 			Assert.That(module, Does.Contain("if (!Info.TeamVisibleSet01 || !player.IsBot || IsTraitDisabled)\n\t\t\t\treturn;"), "nothing joins a board with the switch off, for a human or for a bot with the trait disabled");
-			Assert.That(module, Does.Contain("public bool Armed => board != null && !IsTraitDisabled;"));
+			Assert.That(module, Does.Contain("public bool Armed => board != null && !IsTraitDisabled && board.Serves(world);"), "no board (switch off) or a disabled trait is never armed; S23 item 5 adds: nor a declined pass");
 
 			var info = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.EnemyScan.cs");
 			Assert.That(info, Does.Contain("public readonly bool UseTeamVisibleEnemyScan = false;"));
@@ -198,7 +200,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var board = Source("mods/Cameo/Traits/BotModules/BotTeamObservation.cs");
 			Assert.That(Count(board, "CanBeViewedByPlayer("), Is.EqualTo(1), "the pass is the one place that builds the set from the engine's visibility");
 			Assert.That(Count(board, "in world.Actors)"), Is.EqualTo(1), "one world walk per team pass");
-			Assert.That(board, Does.Contain("if (core.Tick == tick)\n\t\t\t\treturn;"), "idempotent per world tick");
+			Assert.That(board, Does.Contain("if (core.Tick == tick || declinedTick == tick)\n\t\t\t\treturn;"), "idempotent per world tick (a published or, since S23 item 5, a declined tick)");
 			Assert.That(board, Does.Not.Contain("Random"), "no draw: the pass changes no decision");
 			Assert.That(board, Does.Not.Contain("Personality").And.Not.Contain("Condition("), "no internal state of an enemy is read");
 		}
@@ -233,7 +235,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(situation, Does.Contain("if (teamObservation == null || !teamObservation.Armed)\n\t\t\t\treturn null;"), "Armed is tested at every rebuild");
 			Assert.That(situation, Does.Contain("IEnumerable<Actor> observed = enemyActors;"), "the old list is the default");
 			Assert.That(situation, Does.Contain("fogMemory.Observe(enemy, observed, tick, frozenSnapshot)"));
-			Assert.That(situation, Does.Contain("if (!teamObservation.IsVisibleTo(a, player))"), "the list is narrowed to what this bot itself views");
+			Assert.That(situation, Does.Contain("if (!TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) || !teamObservation.IsVisibleTo(a, player))"), "the list is narrowed to what this bot itself views (and, F1, to entries still in the world)");
 			Assert.That(situation, Does.Contain("TEAM-VISIBLE MISMATCH"), "the DEV verify");
 			Assert.That(Count(situation, "player.World.Actors.Where(a => a.IsInWorld && !a.IsDead).ToArray()"), Is.EqualTo(1), "own and allied readers keep the one walk (steps 5 and 8 move them)");
 
@@ -249,7 +251,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(scan, Does.Contain("public readonly bool UseTeamVisibleDesireScan = false;"));
 			Assert.That(scan, Does.Contain("if (!switchOn || (needFogged && !FoggedScans))\n\t\t\t\treturn null;"), "a fog-gated reader needs fogged scans; the unconditional-visibility readers do not");
 			Assert.That(sm, Does.Contain("ArmedTeamObservation(Info.UseTeamVisibleDesireScan, false)"), "the desire list never required fogged scans");
-			Assert.That(sm, Does.Contain("if (IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))"));
+			Assert.That(sm, Does.Contain("if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))"), "the old predicate plus the own overlay (and, F1, the in-world skip)");
 			Assert.That(sm, Does.Contain("desireEnemies = DesireEnemiesFresh();"), "off = the old walk");
 			Assert.That(Count(sm, "World.Actors.Where(a => a.IsInWorld && !a.IsDead\n\t\t\t&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))"), Is.EqualTo(1), "the walk exists only as the fallback");
 			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\t\tUseTeamVisibleEnemyScan: true\n\t\tUseTeamVisibleDesireScan: true\n"));

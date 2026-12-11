@@ -130,10 +130,15 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var src = Module();
 
-			// the one world scan reads only what IsPreferredEnemyUnit lets through, and that test checks the sight first
-			Assert.That(Count(src, "world.Actors)"), Is.EqualTo(1));
+			// the one scan reads only what IsPreferredEnemyUnit lets through, and that test checks the sight first.
+			// BWM-STEP4 S4i: the scan walks ObservedScanActors() (the world's actors when off, else the team list narrowed by this bot's overlay); the predicate stays in the loop.
+			Assert.That(Count(src, "world.Actors)"), Is.EqualTo(0));
 			Assert.That(Count(src, "world.Actors "), Is.EqualTo(0));
-			Assert.That(src, Does.Contain("foreach (var a in world.Actors) if (IsPreferredEnemyUnit(a)) observedCells.Add(a.Location);"));
+			Assert.That(Count(src, "world.Actors;"), Is.EqualTo(1), "the off path of ObservedScanActors hands the world's actors to the guarded loop only");
+			Assert.That(Count(src, "world.Actors."), Is.EqualTo(1), "the DEV verify, itself behind IsPreferredEnemyUnit");
+			Assert.That(src, Does.Contain("world.Actors.Where(IsPreferredEnemyUnit)"));
+			Assert.That(Count(src, "ObservedScanActors()"), Is.EqualTo(2), "declared once, read once");
+			Assert.That(src, Does.Contain("foreach (var a in ObservedScanActors()) if (IsPreferredEnemyUnit(a)) observedCells.Add(a.Location);"));
 			var preferred = Between(src, "bool IsPreferredEnemyUnit(Actor actor)", "// Allies as in the engine");
 			Assert.That(preferred.IndexOf("CanBeViewedByPlayer(player)", StringComparison.Ordinal), Is.GreaterThan(0));
 			Assert.That(preferred.IndexOf("CanBeViewedByPlayer(player)", StringComparison.Ordinal), Is.LessThan(preferred.IndexOf("RelationshipWith(actor.Owner)", StringComparison.Ordinal)),
