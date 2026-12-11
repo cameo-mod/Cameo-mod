@@ -19,20 +19,14 @@ using NUnit.Framework;
 namespace OpenRA.Mods.Cameo.Test
 {
 	/// <summary>
-	/// REGISTRY-BOTS-01: every GrantConditionOnBotOwner group of tools/ai/increment_switches.yaml names the same Bots as the
-	/// matching GrantConditionOnBotOwner block of ^AIDifficulties in mods/cameo/ai/ai.yaml. The groups in KnownDebt do not match
-	/// today; they are pinned by name so that a change on either side fails here and needs a decision. Static source pins only.
+	/// REGISTRY-BOTS-01 (superset rule, Orchestrator ruling): arming a group must never take a module away from a bot that has
+	/// it today. Every GrantConditionOnBotOwner group of tools/ai/increment_switches.yaml names a superset of the Bots of the
+	/// matching GrantConditionOnBotOwner block of ^AIDifficulties in mods/cameo/ai/ai.yaml. Extra registry tiers are the
+	/// switch-on target and are allowed. Static source pins only.
 	/// </summary>
 	[TestFixture]
 	public class RegistryBotsEqualityTest
 	{
-		// Known debt (REGISTRY-BOTS-01 decision pending with the Orchestrator): the registry Bots differ from ai.yaml for these groups.
-		static readonly string[] KnownDebt =
-		{
-			"armyfirst", "assaultfanout", "cn3bridgerepair", "cn3deploy", "cn3stealthsquads", "cn4regionroles",
-			"garrisoncontest", "plugspawn", "scaletargets",
-		};
-
 		static string RepoFile(string relative)
 		{
 			var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -52,8 +46,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Regex.Matches(text, @"\n\tGrantConditionOnBotOwner@(\w+):\n(?:\t\t[^\n]*\n)*?\t\tBots: ([^\n]+)\n")
 				.ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Trim());
 
+		static string[] Members(string bots) =>
+			bots.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
 		[Test]
-		public void EveryRegistryGroupNamesTheSameBotsAsAiYamlExceptTheKnownDebt()
+		public void EveryRegistryGroupIsASupersetOfItsAiYamlBots()
 		{
 			var registry = RegistryBots(RepoFile("tools/ai/increment_switches.yaml"));
 			var yaml = AiBots(RepoFile("mods/cameo/ai/ai.yaml"));
@@ -61,24 +58,14 @@ namespace OpenRA.Mods.Cameo.Test
 			foreach (var (key, bots) in registry)
 			{
 				Assert.That(yaml.ContainsKey(key), Is.True, key + ": no GrantConditionOnBotOwner block in ai.yaml");
-				if (KnownDebt.Contains(key))
-					Assert.That(bots, Is.Not.EqualTo(yaml[key]), key + ": the debt is cleared, remove it from KnownDebt");
-				else
-					Assert.That(bots, Is.EqualTo(yaml[key]), key + ": registry Bots must equal ai.yaml Bots");
+				var have = Members(bots);
+				foreach (var member in Members(yaml[key]))
+					Assert.That(have, Does.Contain(member), key + ": the registry must keep " + member + " (superset rule)");
 			}
 		}
 
 		[Test]
-		public void TheKnownDebtIsExactlyTheGroupsThatDiffer()
-		{
-			var registry = RegistryBots(RepoFile("tools/ai/increment_switches.yaml"));
-			var yaml = AiBots(RepoFile("mods/cameo/ai/ai.yaml"));
-			var differing = registry.Keys.Where(k => yaml.ContainsKey(k) && registry[k] != yaml[k]).OrderBy(k => k, StringComparer.Ordinal).ToArray();
-			Assert.That(differing, Is.EqualTo(KnownDebt.OrderBy(k => k, StringComparer.Ordinal).ToArray()));
-		}
-
-		[Test]
-		public void TheCn2GroupsNowNameFransbotAndNoobLikeAiYaml()
+		public void TheCn2GroupsNameFransbotAndNoobLikeAiYaml()
 		{
 			var registry = RegistryBots(RepoFile("tools/ai/increment_switches.yaml"));
 			var yaml = AiBots(RepoFile("mods/cameo/ai/ai.yaml"));
