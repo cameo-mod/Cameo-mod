@@ -442,6 +442,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			/// <summary>WIRE-FIX-01 A1: the unit whose own ability order was inside its gap and so took the ordinary lease verdict.</summary>
 			public Actor SelfAbilityInGap { get; init; }
+
+			/// <summary>ARMY-ONE-ISSUER-01 B2: the members dropped because a squad-manager duty holds them, with the reason (counted and logged by RECORD). Null = none.</summary>
+			public List<(Actor Unit, string Why)> DutyHeld { get; init; }
 		}
 
 		/// <summary>
@@ -473,6 +476,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			var registryResolved = false;
 			var members = new List<GateMember>();
 			Actor selfAbilityPassed = null, selfAbilityInGap = null;
+			List<(Actor Unit, string Why)> dutyHeld = null;
 
 			// Judges one member on its own lease. The registry lookup runs once per order and only when a judgeable member
 			// exists (dead, foreign-owned and non-moving members pass through unjudged, BotOrderGroup.UnitInScope). Resolved at
@@ -490,6 +494,14 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				if (registry == null)
 					return true;
+
+				// ARMY-ONE-ISSUER-01 B2 (row sq_one_issuer): a LISTED issuer's order for a unit that a squad-manager duty holds at a rank it may not take is dropped. Reads only;
+				// RECORD counts it. Unlisted issuers (the squad manager included) pass on to their lease verdict unchanged.
+				if (DutyHeldBy(issuer, unit) is { } dutyWhy)
+				{
+					(dutyHeld ??= new List<(Actor Unit, string Why)>()).Add((unit, dutyWhy));
+					return false;
+				}
 
 				if (o.Subject == unit && o.GroupedActors == null
 					&& IsTransportSelfUnload(issuer, o.OrderString, unit.Info.HasTraitInfo<CargoInfo>()))
@@ -536,7 +548,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				gated = !filtered ? order : survivors.Length == 0 ? null : BotModules.BotOrderGroup.RebuildWithMembers(order, survivors);
 			}
 
-			return new GatePlan(issuer, emergency, gated, members) { SelfAbilityPassed = selfAbilityPassed, SelfAbilityInGap = selfAbilityInGap };
+			return new GatePlan(issuer, emergency, gated, members) { SelfAbilityPassed = selfAbilityPassed, SelfAbilityInGap = selfAbilityInGap, DutyHeld = dutyHeld };
 		}
 
 		// WIRE-FIX-01 A1 (Sonnet e229aa26 C4): GrantConditionOnDeploy is a toggle, so the pass is given in the deploy direction only: every enabled deploy trait of the unit is undeployed.
@@ -600,6 +612,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// <summary>RECORD: counters, the decision-log anomaly and the crossed-order note, once, for an order that was issued or died at the gate (never for a deferred one).</summary>
 		void GateRecord(GatePlan plan)
 		{
+			if (plan.DutyHeld != null)
+				foreach (var (unit, why) in plan.DutyHeld)
+					RecordDutyHeld(plan.Issuer, unit, why);
+
 			if (plan.Members.Count == 0 && plan.SelfAbilityPassed == null)
 				return;
 

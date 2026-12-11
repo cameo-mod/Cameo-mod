@@ -1563,6 +1563,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    sq.duty_claim_ttl_ticks:
+        rank: 103
+        name: "Ticks after which a squad-manager duty claim with no team order and no known squad no longer holds its unit (ARMY-ONE-ISSUER-01 B1, ablation row sq_rank_enforce; pending/ARMY_ONE_ISSUER_01_DESIGN_02.md section 1.5). Credit: a refusal that ends in a TTL release shrinks it; a TTL release followed by the old holder re-claiming the unit within 250 ticks grows it."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RankEnforce.cs:SquadManagerBotModuleCA; BotModuleLogic/DutyTakeRule.cs:DutyTakeRule
+        knob: SqDutyClaimTtlTicks
+        bounds: min=250,max=6000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.duty_refuse_rows,S.duty_ttl_release,S.duty_reclaim_after_ttl,personality
+        credit_metric: duty_ttl_reclaim_minus_idle_hold
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     scout.region_cooloff_ticks:
         rank: 121
         name: "Ticks a scout target region that was not served when its scout was retargeted is skipped by the scout's target pick (OBSERVATION-GAP P0, DELTA_02 K3 / DELTA_03 N2-N3, ablation row scout_region_cooloff). Served = a remembered enemy building in the region seen live or first seen after the assignment. Signals (DEV rows scout_cooloff_signal): down = a cooled region later served by a building first seen inside its cool-off; up = re-assigned within 750 ticks after the cool-off ended and again not served. One step per game per scope; stays at the prior until a signal provider lands"

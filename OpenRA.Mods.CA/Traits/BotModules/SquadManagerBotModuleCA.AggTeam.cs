@@ -335,6 +335,7 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					LedgerToPool(nameof(AggTeamApplyDetachment), "agg_detach_to_home", released);
+					DutyMapToPool(released);
 					AggTeamSendHome(bot, released, homeCell);
 				}
 			}

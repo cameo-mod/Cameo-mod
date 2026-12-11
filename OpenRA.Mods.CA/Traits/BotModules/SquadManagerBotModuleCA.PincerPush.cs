@@ -89,6 +89,10 @@ namespace OpenRA.Mods.CA.Traits
 				order.AssignProng(byKey[place.Key].Squad, place.Arm, byKey[place.Key].Value);
 				LedgerClaim(ArmyDuty.PincerArm, nameof(TeamLeadPincerAtPush), "arm" + place.Arm + (plan.Split is { } pending && pending.Key == place.Key ? "_provisional_split_pending" : "_final") + "_seq" + order.Seq,
 					(IEnumerable<UnitWposWrapper>)(byKey[place.Key].Squad as SquadCA)?.Units ?? new List<UnitWposWrapper>());
+
+				// B1 (sq_rank_enforce): a same-owner relabel of the order's own squad, never judged. A guard lend in it went to this same order (its Seq), so rule 3 allows it (Fable N2).
+				if (byKey[place.Key].Squad is SquadCA armSquad)
+					DutyMapClaim(ArmyDuty.PincerArm, order.Seq, false, armSquad.Units);
 			}
 
 			if (plan.Split is { } split)
@@ -183,6 +187,8 @@ namespace OpenRA.Mods.CA.Traits
 			SquadMoves.SplitOff(squadLeaseDoor, Squads, squad.Units, half, half.Units, leaving);
 			order.AssignProng(half, toProng, SquadValueOf(half));
 			LedgerSplit(nameof(TeamLeadSplitOff), order.Seq, toProng, half.Units, squad.Units);
+			DutyMapClaim(ArmyDuty.PincerArm, order.Seq, false, half.Units);
+			DutyMapClaim(ArmyDuty.PincerArm, order.Seq, false, squad.Units);
 			DiagnosticSquadEvent(half, "formed", "pincer_split seq=" + order.Seq + " units=" + count + " prong=" + toProng);
 			half.FuzzyStateMachine.ChangeState(half, new TeamLeadGatherStateCA(order), false);
 		}
