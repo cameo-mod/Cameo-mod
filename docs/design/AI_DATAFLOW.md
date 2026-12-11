@@ -133,7 +133,7 @@ decision do so through a provider seam; the owner emits the order.
 | Team posture | BotSituation broadcast | allied claims, role split (TC-2d), defend requests, TC-3 coalition fold (§12.18, switches BB-BE) |
 | Capture-claim arbitration (TC-2e) | the claiming module (`EngineerBotModule`, `GarrisonContestBotModule`) stands its own claim down | `IBotCaptureClaimSource` → `TeamBroadcast.CaptureClaims` → `TeamBlackboard.ClaimsAheadOf` — lower ClientIndex wins (BF) |
 | Coalition directive | MasterAiBotModule (BB) | `CoalitionFold.Compute` — publish-only; consumers are SquadManagerBotModuleCA (BC rescue election, BE target), ExpansionPlannerBotModule (BD sectors) |
-| Support powers | SupportPowerBotASModule | (RV2 merge pending — OpenRA copy gated classicbot) |
+| Support powers | genericbot: SupportPowerSliceBotModule (owner, ROW-G G-SP-1); the AS blocks on generic bots are its decision table only | classicbot: engine SupportPowerBotASModule + engine SupportPowerBotModule (frozen reference bot) |
 
 ## Provider → consumer wiring (audit 2026-10-02)
 

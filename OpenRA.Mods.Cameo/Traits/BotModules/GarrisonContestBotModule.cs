@@ -304,9 +304,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					// the next module's order inside the window counts as crossed, not a hand-off.
 					foreach (var w in walkers)
 					{
-						if (!w.IsDead && w.IsInWorld && w.Owner == player && !IsInside(w))
-							bot.QueueOrder(new Order("Stop", w, false));
-						BotMissionLease.EndExact(leases, w, LeaseOwner, BotLeasePurpose.Garrison);
+						var stop = !w.IsDead && w.IsInWorld && w.Owner == player && !IsInside(w) ? new Order("Stop", w, false) : null;
+						if (BotMissionLease.PartingHelperOn(leases))
+							BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, w, LeaseOwner, stop, BotLeasePurpose.Garrison);
+						else
+						{
+							if (stop != null)
+								bot.QueueOrder(stop);
+
+							BotMissionLease.EndExact(leases, w, LeaseOwner, BotLeasePurpose.Garrison);
+						}
 					}
 
 					walkers.Clear();

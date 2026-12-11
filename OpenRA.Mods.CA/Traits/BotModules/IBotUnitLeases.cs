@@ -179,6 +179,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// unit with no live lease is refused. False (the default, and every implementer without migrated lanes) = today's behaviour.
 		/// </summary>
 		bool IsMigratedLane(string issuer) => false;
+
+		// UBA-SPEC-01 L3-P: the registry switch PartingOrderHelper (default off; the registry overrides it).
+		bool PartingOrderHelperOn => false;
 	}
 
 	/// <summary>
