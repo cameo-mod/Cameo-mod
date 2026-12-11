@@ -184,6 +184,7 @@ corrino_outpost:
 		Range: 8c0
 
 corrino_hightechfactory:
+	BotFragile:
 	Inherits: ^D2KBuilding
 	Inherits@hpad: ^IsAircraftFactory
 	Inherits@D2KSprite: ^D2KPaletteRender
@@ -218,6 +219,7 @@ corrino_hightechfactory:
 		Prerequisite: hightech.corrino
 
 corrino_ixresearchcenter:
+	BotFragile:
 	Inherits: ^D2KBuilding
 	Inherits@D2KSprite: ^D2KPaletteRender
 	-WithDeathAnimation:
@@ -259,6 +261,7 @@ corrino_starport:
 		Prerequisite: corrino_starport
 
 corrino_palace:
+	BotFragile:
 	Inherits: ^D2KBuilding
 	Inherits@D2KSprite: ^D2KPaletteRender
 	-WithDeathAnimation:

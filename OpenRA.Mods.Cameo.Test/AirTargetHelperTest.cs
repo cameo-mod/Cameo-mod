@@ -28,7 +28,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(end, Is.GreaterThan(start));
 			var helper = source.Substring(start, end - start);
 
-			Assert.That(helper, Does.Contain("owner.World.Actors.Where("));
+			Assert.That(helper, Does.Contain("owner.SquadManager.AirTargetPool(false).Where("), "BWM-STEP4 S4g: the pool is World.Actors (switch off or not armed) or the team list in actor-id order, so the enumeration order is unchanged");
 			Assert.That(helper, Does.Contain(".ClosestToIgnoringPath(pos)"));
 			Assert.That(helper, Does.Not.Contain("OrderBy").And.Not.Contain("Shuffle").And.Not.Contain("Random"));
 			Assert.That(helper, Does.Contain("IsPreferredEnemyAircraft(a) &&\n\t\t\t\towner.SquadManager.IsNotHiddenUnit(a) &&\n\t\t\t\ta.IsTargetableBy(leader) &&\n\t\t\t\t(!bigThreatsOnly || owner.SquadManager.Info.BigAirThreats.Contains(a.Info.Name))"));

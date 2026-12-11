@@ -26,7 +26,7 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class BotSlotPhaseTest
 	{
-		// The periods the converted sites use: lease prune / InMatchAdapt / RegionRoles / TacticalMap / ExpansionPlanner /
+		// The periods the converted sites use: lease prune / InMatchAdapt / TacticalMap / ExpansionPlanner /
 		// Stalemate diagnostics 250, BotSituation snapshot 150, BotSituation emergency + Radar 25, SquadManager roles +
 		// EngagementLog sample 50.
 		static readonly int[] Periods = [25, 50, 150, 250];
@@ -59,7 +59,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void OneSeatRosterGivesNoPhaseSoEverySiteKeepsItsLegacySchedule()
 		{
 			// N = 1 identity: a phase of 0 is not enough, because the legacy phase of some sites is not 0 (TacticalMap's draw,
-			// RegionRoles' ActorID offset, SiegeEvaluator's ClientIndex % interval, BridgeRepair's ActorID offset).
+			// SiegeEvaluator's ClientIndex % interval, BridgeRepair's ActorID offset).
 			foreach (var k in Periods)
 			{
 				Assert.That(BotSlotPhase.TryPhase(0, 1, k, out _), Is.False, $"K={k}");
@@ -109,11 +109,6 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// TacticalMap: today's now + BotRng draw (nonzero), phase not used.
 			Assert.That(TacticalMapBotModule.NextRefreshTick(1000, 250, 77, false, 0), Is.EqualTo(1077));
-
-			// RegionRoles: today's ActorID % interval offset (nonzero).
-			Assert.That(RegionRolesBotModule.FirstRefreshTick(1000, 250, 123u, false, 0), Is.EqualTo(1123));
-			Assert.That(RegionRolesBotModule.FirstRefreshTick(1000, 250, 123u, true, 41), Is.EqualTo(1041 + 0), "phased: the first on-phase tick after now");
-			Assert.That(RegionRolesBotModule.FirstRefreshTick(1000, 250, 123u, true, 41) % 250, Is.EqualTo(41));
 
 			// SiegeEvaluator ClientIndex % interval, BridgeRepair ActorID % interval: Resolve returns the site's own `today`.
 			var oneSeat = new SeatStub(0, 1);

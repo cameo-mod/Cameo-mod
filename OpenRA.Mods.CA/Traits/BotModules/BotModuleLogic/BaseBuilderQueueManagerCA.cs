@@ -760,7 +760,7 @@ namespace OpenRA.Mods.CA.Traits
 				return BuildingType.Refinery;
 			if (baseBuilder.Info.DefenseTypes.Contains(item))
 				return BuildingType.Defense;
-			if (baseBuilder.Info.FragileTypes.Contains(item))
+			if (baseBuilder.IsFragileType(item))
 				return BuildingType.Fragile;
 			return BuildingType.Building;
 		}
@@ -1460,7 +1460,7 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							if (baseBuilder.Info.RefineryTypes.Contains(actorInfo.Name))
 								isRefinery = true;
-							else if (baseBuilder.Info.FragileTypes.Contains(actorInfo.Name))
+							else if (baseBuilder.IsFragileType(actorInfo.Name))
 								isFragile = true;
 							else if (actorInfo.HasTraitInfo<AttackBaseInfo>())
 							{
@@ -1804,14 +1804,14 @@ namespace OpenRA.Mods.CA.Traits
 		void NudgeExpansionAfterPlacement(IBot bot, string item)
 		{
 			if (baseBuilder.Info.ProductionTypes.Contains(item)
-				|| baseBuilder.Info.FragileTypes.Contains(item) || baseBuilder.Info.RefineryTypes.Contains(item))
+				|| baseBuilder.IsFragileType(item) || baseBuilder.Info.RefineryTypes.Contains(item))
 			{
 				var numRef = baseBuilder.RefineryBuildings.Actors.Count(a => !a.IsDead) + (baseBuilder.Info.RefineryTypes.Contains(item) ? 1 : 0);
 
 				var numProd = baseBuilder.ProductionBuildings.Actors.Count(a => !a.IsDead) + (baseBuilder.Info.ProductionTypes.Contains(item) ? 1 : 0);
 
-				var numTech = playerBuildings.Count(a => baseBuilder.Info.FragileTypes.Contains(a.Info.Name))
-					+ (baseBuilder.Info.FragileTypes.Contains(item) ? 1 : 0);
+				var numTech = playerBuildings.Count(a => baseBuilder.IsFragileType(a.Info.Name))
+					+ (baseBuilder.IsFragileType(item) ? 1 : 0);
 
 				var tolerateOnCash = playerResources.GetCashAndResources() / Math.Max(baseBuilder.Info.PerExpansionTolerateOnCash, 1);
 
@@ -4356,9 +4356,19 @@ namespace OpenRA.Mods.CA.Traits
 			if (playerBuildings == null)
 				return new HashSet<CPos>();
 
-			return BuildingGapRule.BufferCells(
-				playerBuildings.SelectMany(b => b.Info.TraitInfoOrDefault<BuildingInfo>()?.Tiles(b.Location) ?? Enumerable.Empty<CPos>()), gap);
+			// PERF-BB-01 Lane A: one build per (sweep, gap). playerBuildings is one array per sweep and every caller only reads the set.
+			if (baseBuilder.PerfSweepMemoArmed)
+				return sweepMemo.Buffer(playerBuildings, gap, () => BuildOwnBuildingBufferCells(gap));
+
+			return BuildOwnBuildingBufferCells(gap);
 		}
+
+		HashSet<CPos> BuildOwnBuildingBufferCells(int gap) =>
+			BuildingGapRule.BufferCells(
+				playerBuildings.SelectMany(b => b.Info.TraitInfoOrDefault<BuildingInfo>()?.Tiles(b.Location) ?? Enumerable.Empty<CPos>()), gap);
+
+		// PERF-BB-01 Lane A (row perf_bb_sweep_memo): the gap buffer and the advisor's legal cells, reused inside one sweep. Results are identical; see PlacementSweepMemo.
+		readonly PlacementSweepMemo sweepMemo = new();
 
 		// Cameo: ask the first ACTIVE defence-placement advisor (resolved on each use, so a late-enabled one is seen)
 		// for a cell. canPlace is the check findPos applies.
@@ -4394,6 +4404,18 @@ namespace OpenRA.Mods.CA.Traits
 			var baseCenter = baseCenterOverride ?? baseBuilder.GetBaseCenterForActor(actorInfo);
 			var spacingAdvisor = player.PlayerActor.TraitsImplementing<IBotPlacementAdvisor>().FirstOrDefault(a => a.IsActive);
 			var gap = BuildingGapRule.Resolve(spacingAdvisor, false);
+
+			// PERF-BB-01 Lane A: the same key in the same tick and sweep returns a copy of the list built before (the bypass path asks two or three times).
+			if (baseBuilder.PerfSweepMemoArmed && playerBuildings != null)
+				return sweepMemo.Legal(world.WorldTick, playerBuildings, actorInfo, distanceToBaseIsImportant, producer, baseCenter, gap,
+					() => BuildAdvisorLegalCells(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap));
+
+			return BuildAdvisorLegalCells(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap);
+		}
+
+		List<CPos> BuildAdvisorLegalCells(ActorInfo actorInfo, BuildingInfo bi, bool distanceToBaseIsImportant, Actor producer, CPos baseCenter, int gap)
+		{
+			var legal = new List<CPos>();
 			var ownBuildingBuffer = gap > 0 ? OwnBuildingBufferCells(gap) : null;
 
 			foreach (var cell in world.Map.FindTilesInAnnulus(baseCenter, baseBuilder.Info.MinBaseRadius,
@@ -4419,6 +4441,48 @@ namespace OpenRA.Mods.CA.Traits
 		int turretFocusTick = -1000;
 		(bool Valid, WPos Attackers, WPos Anchor) turretFocus;
 
+		IBotTeamObservation teamObservation;
+		bool teamObservationLooked;
+
+		// BOT-WORLD-MODEL-01 step 4 (row team_visible_turret_scan): the candidates for the attack picture. The old walk was every Mobile actor with the own-visibility test (unconditional, not
+		// fog-gated), so the team scan (every enemy some member views, narrowed by this bot's overlay) holds every actor that could pass; the predicates stay in the loop. The picture sums
+		// positions and counts per building, so the order of the candidates does not change it. Off or no armed observation = the old walk.
+		IEnumerable<Actor> TurretScanEnemies()
+		{
+			if (baseBuilder.Info.UseTeamVisibleTurretScan)
+			{
+				if (!teamObservationLooked)
+				{
+					teamObservation = player.PlayerActor.TraitsImplementing<IBotTeamObservation>().FirstOrDefault();
+					teamObservationLooked = true;
+				}
+
+				if (teamObservation != null && teamObservation.Armed)
+				{
+					var obs = teamObservation;
+					var team = new List<Actor>();
+					foreach (var a in obs.VisibleEnemies)
+						if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && obs.IsVisibleTo(a, player))
+							team.Add(a);
+
+#if CAMEO_DEV_LOGGING
+					if (baseBuilder.Info.VerifyTeamVisibleTurretScan)
+					{
+						bool Counts(Actor a) => a.IsInWorld && !a.IsDead && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && a.CanBeViewedByPlayer(player) && a.Info.HasTraitInfo<AttackBaseInfo>() && a.Info.HasTraitInfo<MobileInfo>();
+						var served = team.Where(Counts).Select(a => a.ActorID).OrderBy(id => id).ToList();
+						var fresh = world.ActorsHavingTrait<Mobile>().Where(Counts).Select(a => a.ActorID).OrderBy(id => id).ToList();
+						if (!served.SequenceEqual(fresh))
+							Log.Write("debug", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) turret-scan seat={player.InternalName} tick={world.WorldTick}: team list {served.Count} units, the old walk {fresh.Count}");
+					}
+#endif
+
+					return team;
+				}
+			}
+
+			return world.ActorsHavingTrait<Mobile>();
+		}
+
 		(bool Valid, WPos Attackers, WPos Anchor) TurretSupportFocus()
 		{
 			var now = world.WorldTick;
@@ -4435,10 +4499,10 @@ namespace OpenRA.Mods.CA.Traits
 				return turretFocus;
 
 			var near = new SortedDictionary<uint, List<WPos>>();
-			foreach (var enemy in world.ActorsHavingTrait<Mobile>())
+			foreach (var enemy in TurretScanEnemies())
 			{
 				if (!enemy.IsInWorld || enemy.IsDead || player.RelationshipWith(enemy.Owner) != PlayerRelationship.Enemy
-					|| !enemy.CanBeViewedByPlayer(player) || !enemy.Info.HasTraitInfo<AttackBaseInfo>())
+					|| !enemy.CanBeViewedByPlayer(player) || !enemy.Info.HasTraitInfo<AttackBaseInfo>() || !enemy.Info.HasTraitInfo<MobileInfo>())
 					continue;
 
 				Actor nearest = null;

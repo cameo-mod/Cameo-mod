@@ -3626,7 +3626,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (eligibility.Count > 0 && m13CandidateTarget == null)
 			{
 				var source = eligibility[0].Actor.CenterPosition;
-				m13CandidateTarget = World.Actors.Where(M13LegalTarget)
+				// BOT-WORLD-MODEL-01 step 4 (row team_visible_m13_scan): M13LegalTarget is unconditional own visibility plus IsPreferredEnemyUnit, so the team scan with this bot's overlay yields the same set (the ordering below is by distance then actor id, independent of walk order).
+				var m13Obs = ArmedTeamObservation(Info.UseTeamVisibleM13Scan, false);
+				IEnumerable<Actor> m13Pool = m13Obs != null
+					? m13Obs.VisibleEnemies.Where(a => TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && m13Obs.IsVisibleTo(a, Player) && IsPreferredEnemyUnit(a))
+					: World.Actors.Where(M13LegalTarget);
+				m13CandidateTarget = m13Pool
 					.OrderBy(a => (a.CenterPosition - source).LengthSquared).ThenBy(a => a.ActorID)
 					.FirstOrDefault(a => eligibility.Any(u => u.Actor.TraitsImplementing<AttackBase>()
 						.Any(attack => !attack.IsTraitDisabled && attack.HasAnyValidWeapons(Target.FromActor(a)))));
@@ -3906,13 +3911,30 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				desireEnemiesTick = World.WorldTick;
 				// Visibility is unconditional here, even with the classic manager's fog switch off.
-				desireEnemies = World.Actors.Where(a => a.IsInWorld && !a.IsDead
-					&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))
-					.OrderBy(a => a.ActorID).ToList();
+				// BOT-WORLD-MODEL-01 step 4 (row team_visible_desire_scan): the team's one scan, narrowed by this bot's own overlay (actor-id order, as the OrderBy gave).
+				var obs = ArmedTeamObservation(Info.UseTeamVisibleDesireScan, false);
+				if (obs != null)
+				{
+					desireEnemies = new List<Actor>();
+					foreach (var a in obs.VisibleEnemies)
+						if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))
+							desireEnemies.Add(a);
+#if CAMEO_DEV_LOGGING
+					if (Info.VerifySharedEnemyScan)
+						VerifyEnemyScan(desireEnemies, DesireEnemiesFresh(), "desire-team (known class: overlay as of the pass)");
+#endif
+				}
+				else
+					desireEnemies = DesireEnemiesFresh();
+
 				CanaryObservedAll(desireEnemies, "squad-desire-visible-targets");
 			}
 			return desireEnemies;
 		}
+
+		List<Actor> DesireEnemiesFresh() => World.Actors.Where(a => a.IsInWorld && !a.IsDead
+			&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))
+			.OrderBy(a => a.ActorID).ToList();
 
 		internal int DesireRatioMilli(SquadCA squad, IEnumerable<Actor> enemies)
 		{

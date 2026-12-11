@@ -17,7 +17,6 @@ skip: [SquadManagerBotModuleCA@classic]
 needs:
   Q_ut3_defend_share: [O_ca2_defend_reserve]    # scales the reserve O creates
   CF_agg_core: [CD_stalemate_breaker]           # IMPL02-AGG-CORE: AggressionOn also needs StalemateBreakerEnabled; without it the group is inert (fail closed)
-  AA_cn4_region_roles: [D_zone_topology]        # role fronts need zone-graph regions
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
   CH_retreat_rally: [CG_agg_team, CF_agg_core]  # A10 RETREAT-RALLY: RetreatRallyOn = AggTeamEnabled && RetreatRallyEnabled && AggressionOn; it reads the agg-core ratio/commit members (CF) and the agg-team defence plan and ally intents (CG); either missing = inert (fail closed), and the applier refuses the arm
   lease_exact_releases: [lease_mission_callers]  # CONSOLIDATE-FINISH slice R: with mission callers off the squad's End sites are legacy while the door and the modules are exact (a mixed state, never a test state)
@@ -29,12 +28,22 @@ needs:
   crawl_forward: [crawl_goal_commit]  # CRAWL-LEARN-01 F6a: CrawlForwardOn = CrawlForward && CrawlGoalCommitOn (only a COMMITTED goal is crawled toward past a claimable anchor); without the commit the group is inert (fail closed)
   crawl_window: [crawl_route, crawl_goal_commit]  # CRAWL-LEARN-01 L2b: CrawlWindowOn = CrawlWindow && CrawlRouteOn (it measures its legs with the route search and picks the head the commit keeps); without them the group is inert (fail closed)
   crawl_parity_team: [BY_crawl_safety]  # CRAWL-FIX-E X1: CrawlParityTeamOn = CrawlParityTeam && UseCrawlSafety (it changes the safety gate (e)); without the safety gates the group is inert (fail closed)
+  crawl_parity_cover_exempt: [BY_crawl_safety]  # MIDDLE-01: the exemption changes the safety gate (e) only; without UseCrawlSafety the gate does not run
   crawl_goal_flap_guard: [crawl_goal_commit]  # CRAWL-FIX-E X2: CrawlGoalFlapGuardOn = CrawlGoalFlapGuard && CrawlGoalCommitOn (it guards the committed goal); without the commit the group is inert (fail closed)
   crawl_parity_clock_hold: [crawl_goal_flap_guard, BY_crawl_safety]  # CRAWL-FIX-E X2 change 4 (review R5): CrawlParityClockHoldOn = CrawlGoalFlapGuardOn && not ablated; only a parity refusal of the safety gates (e) starts a hold, and it applies only with the pause bound (armed in ai.yaml, no group); without them the group is inert (fail closed)
   crawl_link_probe: [crawl_advance_search]  # CRAWL-FIX-E X6 (review R3): CrawlExhaustedKeepCashOn = CrawlExhaustedKeepCash && CrawlAdvanceSearchOn (the probe IS the advance search); per queue it also needs queue_busy_01 (armed in ai.yaml, no group); without them the group is inert (fail closed)
   crawl_link_probe_veto: [crawl_link_probe]  # CRAWL-LINK-01 F1: CrawlLinkProbeVetoOn = CrawlLinkProbeVeto && CrawlExhaustedKeepCashOn (the veto acts on the probe's refusal); without the probe the group is inert (fail closed)
   crawl_link_route_progress: [crawl_route]  # CRAWL-LINK-01 F5: CrawlLinkRouteProgressOn = CrawlLinkRouteProgress && CrawlRouteOn (the progress is read on the route's path); without it the group is inert (fail closed)
   crawl_link_in_reach: [crawl_advance_search]  # CRAWL-LINK-01 F3: CrawlLinkInReachOn = CrawlLinkInReach && CrawlAdvanceOnlyOn (its park is the advance law's target park); without it the group is inert (fail closed)
+  team_visible_enemy_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: the reader takes the list from the board the writer row mounts; with no board the reader keeps its own scan (inert, fail closed)
+  team_visible_situation_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4 (S4b): the snapshot reads the team list only when the board exists and observation is fogged; otherwise the old per-owner lists (inert, fail closed)
+  team_visible_minelayer_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_minelayer_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_turret_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_turret_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_air_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_air_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_stalemate_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_stalemate_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_m13_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_m13_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_seat_armies: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_seat_armies reads the team list only when the board exists (inert, fail closed)
+  team_visible_desire_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_desire_scan reads the team list only when the board exists (inert, fail closed)
   ub_visit_census: [own_asset_index]  # PERF-UB-01 census: CensusOn = UnitVisitCensus && the own-asset index Armed (the census reads the index); without it every site keeps its world walk (fail closed)
 
 effect_classes:
@@ -64,6 +73,7 @@ effect_classes:
   wave_bar_value_aware: capability    # ARMY-BLOB-01 F1e E2: the WAVE-MIN unit bar drops to ceil(value bar / mean eligible combat unit value) when the combat units carry the value bar alone (learned floor, never above the tier bar), frozen per team order; value bar unchanged
   tl_contest_target: capability       # ARMY-BLOB-01 F1e E1: the leader's order-target pick takes a published contest target (crawl_contest) after the focus tier, re-checked on its own ready blob at the shared engage line; skipped when stale, superseded, below the line, all-in or under home defence
   tp_quota_fair: neutral               # TP-2 S2 (f): quota accounting (true-up, prep charge) and a FIFO carry of refused squads; changes which plan runs when, not what a plan does
+  perf_bb_sweep_memo: neutral  # PERF-BB-01 Lane A: the base builder's gap buffer and advisor legal-cell list are built once per sweep and reused; identical cells and picks, no new order, nothing refused
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
   crawl_route: capability  # CRAWL-LEARN-01 L2: the crawl link aims at the next waypoint of a buildable-cell path around cliffs and water; a goal with no path is parked instead of aimed at straight
@@ -73,6 +83,10 @@ effect_classes:
   crawl_forward: capability  # CRAWL-LEARN-01 F6a: a committed far goal is crawled toward while a refinery anchor is claimable in reach (the refinery keeps its queue place); nothing is held back
   crawl_window: capability  # CRAWL-LEARN-01 L2b: the next crawl field is the head of the best three-field route by income over time per construction-route cell; nothing is held back
   crawl_parity_team: capability  # CRAWL-FIX-E X1: allied combat units join the friendly side of the crawl's parity gate, so a team game refuses fewer crawl links; the floor keeps its difficulty prior
+  perf_field_proximity: neutral  # PERF-EXP-ENG-01 item 1: the planner's per-field scan reads own buildings, guards and refineries through a bucket grid; identical values, no new order, nothing refused
+  perf_capture_prefilter: neutral  # PERF-EXP-ENG-01 item 3: the engineer's random-owner capture scan tests for a CaptureManager before the fog judgment instead of after; identical candidates and order, fewer judgments
+  perf_exp_load_models: neutral  # PERF-EXP-ENG-01 item 4: the planner's field and zone models are built in the loading screen instead of at the first replan; read again and compared at first use, dropped when the map read differently, so the result is the same
+  crawl_parity_cover_exempt: capability  # MIDDLE-01: a crawl link inside the own defence cover is no longer refused by the army-parity floor
   crawl_goal_flap_guard: restraint  # CRAWL-FIX-E X2: a stalled goal can no longer hide behind a same-plan re-commit, so the sticky expiry and the pause bound park it; a parity pause ends at the pause bound
   crawl_parity_clock_hold: restraint  # CRAWL-FIX-E X2 change 4: a parity refusal starts the pause clock (pause_bound_parked ends the goal) and holds the stall clock within one total budget per goal (R4); no order is added
   crawl_advance_search: capability  # CR-013 (group added with CRAWL-FIX-E review R3, already armed in ai.yaml): the crawl search walks past a legal cell that does not advance, so one non-advancing cell no longer parks the field
@@ -106,7 +120,6 @@ effect_classes:
   Y_cn3_stealth_squads: capability
   Z_def3_remote_outpost_coverage: capability
   F_plug_spawn: capability
-  AA_cn4_region_roles: capability
   AB_garrison_contest: capability
   AC_cover_map_expansion: capability
   AJ_field_coverage: capability
@@ -162,10 +175,22 @@ effect_classes:
   ED_siege_memory: restraint
   scout_region_cooloff: neutral  # OBSERVATION-GAP P0 (DELTA_02 K3, DELTA_03 N2/N3): a served scout target is left at once and a region left unserved is skipped for the learned cool-off (soonest-ending when all cool); changes which region a scout looks at, holds nothing back
   own_asset_index: neutral  # SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2): own buildings read from the shared own-asset index instead of a world walk; same actors, same order, no decision changes
+  team_visible_set: neutral  # BOT-WORLD-MODEL-01 step 4: one visible-enemy scan per team and tick, no reader changes by itself
+  team_visible_enemy_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad manager's enemy candidates come from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
+  team_visible_situation_scan: neutral  # BOT-WORLD-MODEL-01 step 4 (S4b): BotSituation hands BotFogMemory.Observe the enemies the team scan lists for this bot instead of every actor of each enemy; same observed actors, same order, no decision changes
+  team_visible_minelayer_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the observed minelayer's enemy cell pick walks the team's one scan (narrowed by this bot's overlay) instead of every actor; same enemies, same predicate, actor-id order, own-visibility as of the pass, no decision changes beyond the random pick's list order
+  team_visible_turret_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the turret support attack picture counts the enemy armed mobile units from the team's one scan (narrowed by this bot's overlay) instead of a walk of every mobile actor; same units, same counts and centroid, own-visibility as of the pass, no decision changes
+  team_visible_air_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the air squads' target searches walk the team's one scan (narrowed by this bot's overlay) instead of every actor; predicates and actor-id order unchanged, so the same targets, own-visibility as of the pass, no decision changes
+  team_visible_stalemate_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the stalemate breaker's per-visit sightings come from the team's one scan instead of a walk of every actor; same sightings, same order, own-visibility as of the pass, no decision changes
+  team_visible_m13_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the M13 assault candidate target is picked from the team's one scan instead of a walk of every actor; same candidate set, same pick (nearest, then actor id), own-visibility as of the pass, no decision changes
+  team_visible_seat_armies: neutral  # BOT-WORLD-MODEL-01 step 4: the AggTeam per-seat visible armed mobile enemy value is summed over the team's one scan instead of a walk of every actor (fogged scans only); same actors, same sums, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
+  team_visible_desire_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad-desire enemy list comes from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   ub_visit_census: neutral  # PERF-UB-01 census (design PERF_UB_CENSUS_01_DESIGN_01): the unit builder's own-actor walks read one per-tick census over the own-asset index (Unit + Stowed + Building); same actors, per-site filters kept, no decision changes
   scout_look_unit: capability  # OBSERVATION-GAP P0 D2(e) (DELTA_03 N1 option (b)): with no scout held, one cheap idle combat unit takes a single look at a published unseen interest cell under a Scout lease; the squad manager re-adopts it after the lease ends; nothing is held back
   power_target_guard: restraint  # POWER-OVERBUILD-01: withholds a power plant start once the projected supply (live plus every queued building) meets the target; an immediate shortage is still rescued. Class set at the rebase review (Fable F1, 12-10): the author commit 60b02785a registered the group with no class row.
   crawl_power_exempt: capability  # CRAWL-POWER-01: the planner's active crawl link may start above the power target, at most 5 per crawl episode and one queued at a time. Off = the power target vetoes every plant start.
+  transport_topology: capability  # BOT-WORLD-MODEL-01 step 3 (S3a): the shared world transport topology lets a bot without the Frans strategic map plan ground and landing-craft capture runs (before: air only); it adds transport options and holds nothing back
+  eng_transport_handoff: capability  # BOT-WORLD-MODEL-01 step 3 (design 05 section 4.6): a refused foot capture (route refused, or the target on another landmass) is offered to the transport provider as a single-stop run, at most one provider call per bot per tick; the tech-contest pass honours the route-retry wait
 
 groups:
   BV_m13_liveness:
@@ -277,11 +302,6 @@ groups:
   F_plug_spawn:                      # NOVA — restore the vendored PlugSpawnerBotModuleCA (plug->hosts map, prereq-gated): WC2/Zerg tech chains, TS uplinks, temple nuke
     GrantConditionOnBotOwner@plugspawn:
       Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
-  AA_cn4_region_roles:               # NOVA CN4 - RegionRolesBotModule (CN port): zone-graph regions get Core/Economy/Military/Outpost roles; defence fronts prefer Military/Outpost ground (needs D_zone_topology)
-    GrantConditionOnBotOwner@cn4regionroles:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
-    DefenseCoveragePlanner:
-      UseRegionRoles: true
   AB_garrison_contest:               # EMBER GC-1 - leased infantry claim scouted neutral garrisonables + Raid missions clear enemy-occupied ones (artillery stand-off via the siege evaluator); LoadGarrisonerCA@Infantry yields genericbot while armed
     GrantConditionOnBotOwner@garrisoncontest:
       Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
@@ -557,6 +577,18 @@ groups:
   crawl_parity_team:                 # CRAWL-FIX-E X1. Needs BY_crawl_safety. Off = the crawl's parity gate compares the own army alone with every enemy's remembered army.
     ExpansionPlannerBotModule:
       CrawlParityTeam: true
+  perf_field_proximity:              # PERF-EXP-ENG-01 item 1. No prerequisite. Off = the plain per-field scans (same values, slower).
+    ExpansionPlannerBotModule:
+      PerfFieldProximity: true
+  perf_capture_prefilter:            # PERF-EXP-ENG-01 item 3. No prerequisite. Off = every actor is judged first and non-capturable ones dropped afterwards (same candidates, slower).
+    EngineerBotModule:
+      PerfCapturePrefilter: true
+  perf_exp_load_models:              # PERF-EXP-ENG-01 item 4. No prerequisite. Off = the field and zone models are built at the first replan (about tick 250).
+    ExpansionPlannerBotModule:
+      PerfLoadModels: true
+  crawl_parity_cover_exempt:         # MIDDLE-01 (RCA_01 B1, ruling R-b). Needs BY_crawl_safety. Off = the parity floor gates every optional crawl link, also under the own defences.
+    ExpansionPlannerBotModule:
+      CrawlParityCoverExempt: true
   crawl_goal_flap_guard:             # CRAWL-FIX-E X2. Needs crawl_goal_commit. Off = the goal's challenger is the best score of all fields and a release returns the itinerary head (a same-plan re-commit resets the stall clock).
     ExpansionPlannerBotModule:
       CrawlGoalFlapGuard: true
@@ -626,6 +658,47 @@ groups:
   own_asset_index:                   # SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2). No dependency. Off = the index is never hooked and every reader keeps its own world walk.
     BotOwnAssetIndex:
       OwnAssetIndex01: true
+  team_visible_set:                  # BOT-WORLD-MODEL-01 step 4. No dependency. Off = the bot joins no board and every reader keeps its own scan.
+    BotTeamObservation:
+      TeamVisibleSet01: true
+  team_visible_enemy_scan:           # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set and fogged scans. Off = the squad manager scans the world for enemy candidates itself.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleEnemyScan: true
+  team_visible_situation_scan:       # BOT-WORLD-MODEL-01 step 4 (S4b). Needs team_visible_set and fogged observation. Off = the snapshot gives Observe every actor of each enemy.
+    MasterAiBotModule:
+      UseTeamVisibleSituationScan: true
+  team_visible_minelayer_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the observed minelayer walks every actor.
+    ObservedMinelayerBotModule:
+      UseTeamVisibleMinelayerScan: true
+  team_visible_turret_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the turret support picture walks every mobile actor.
+    BaseBuilderBotModuleCA:
+      UseTeamVisibleTurretScan: true
+  team_visible_air_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the air squads walk the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleAirScan: true
+  team_visible_stalemate_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the stalemate observation walks the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleStalemateScan: true
+  team_visible_m13_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the M13 candidate walks the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleM13Scan: true
+  team_visible_seat_armies:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the seat armies walk the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleSeatArmies: true
+  team_visible_desire_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the squad-desire list walks the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleDesireScan: true
+  transport_topology:                # BOT-WORLD-MODEL-01 step 3 (S3a). No dependency. Both fields together: the world trait builds the topology at load (ai.yaml, World:), and the transport commander reads it when it has no live Frans strategic map (fransbot.yaml mount; fransbot itself keeps its own map). Off = nothing is built and the tier bots use air transports only.
+    BotTransportTopology:
+      TransportTopology01: true
+    FransTransportCommanderBotModule:
+      UseSharedTransportTopology: true
+  eng_transport_handoff:             # BOT-WORLD-MODEL-01 step 3 (design 05 section 4.6). Needs a transport provider on the bot (none = no effect); uses ER_route_retry for the wait when armed. Off = a refused capture is only skipped.
+    EngineerBotModule:
+      TransportHandoff: true
+  perf_bb_sweep_memo:                # PERF-BB-01 Lane A. No prerequisite. Off = every placement search rebuilds the gap buffer and the legal-cell list (same cells, slower).
+    BaseBuilderBotModuleCA@generic:
+      PerfSweepMemo: true
   ub_visit_census:                   # PERF-UB-01 census. Needs own_asset_index (the census reads the index; without it the sites keep their world walks). Off = every site walks the world.
     UnitBuilderBotModuleCA:
       UnitVisitCensus: true

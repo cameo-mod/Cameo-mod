@@ -26,7 +26,7 @@
    the combined-arms foundations ship. From **CN, ~8 of ~16 modules** now run as code —
    `CombatAnalysisBotModule` and `TacticalMapBotModule` are header-credited ports, `DeployBotModule`
    and `BridgeRepairBotModule` shipped as CN3 items, and four more are re-implemented ideas
-   (`GarrisonDefenseBotModule`, `RegionRolesBotModule`, `UnitRepairBotModule`,
+   (`GarrisonDefenseBotModule`, `RegionRolesBotModule` (deleted BWM step 8 slice 2, 2026-12-11), `UnitRepairBotModule`,
    `StealthDoctrineBotModule`; see `HARVEST_LEDGER.md`). From **Fransbot, 8 of 24**
    modules run in the Frankenstein bot, and only as record-only services on `hard` (#656).
 3. **Research status (§2):** of the research round's ten headline changes, **1 is done, 4 are

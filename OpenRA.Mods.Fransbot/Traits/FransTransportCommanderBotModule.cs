@@ -18,6 +18,7 @@ using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Pathfinder;
+using OpenRA.Mods.Fransbot.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
@@ -91,6 +92,11 @@ namespace OpenRA.Mods.Common.Traits
 		"then hands the same passenger actor back to FransSpecOps Commander after unloading.")]
 	public class FransTransportCommanderBotModuleInfo : ConditionalTraitInfo, Requires<PlayerResourcesInfo>
 	{
+		[Desc("BOT-WORLD-MODEL-01 step 3 (S3a, row transport_topology): a bot without a live Frans strategic map reads the shared world transport topology",
+			"(IBotTransportTopology on the world actor) for ground and landing-craft planning. False or no such world trait = air transports only, as before.",
+			"A bot with a live Frans strategic map always reads that map, whatever this value.")]
+		public readonly bool UseSharedTransportTopology = false;
+
 		[ActorReference]
 		[Desc("Passenger actor types this module may transport for SpecOps capture/C4 missions.")]
 		public readonly FrozenSet<string> PassengerTypes = FrozenSet<string>.Empty;
@@ -622,6 +628,13 @@ namespace OpenRA.Mods.Common.Traits
 		IFransCombatIntelService combatIntelService;
 		IFransStrategicMapService strategicMapService;
 		IFransGeneralService generalService;
+
+		// BOT-WORLD-MODEL-01 step 3 (S3a): the ONLY map view the planners read. Set again by RefreshLiveServices, in this order: the live Frans strategic map through
+		// its adapter (fransbot: the same answers in the same order as the direct reads before S3a); else the shared world topology when UseSharedTransportTopology
+		// is on and it is ready (tier bots: ground and landing-craft planning without the Frans map); else null (air transports only, as before).
+		IBotTransportTopology transportTopology;
+		IBotTransportTopology sharedTransportTopology;
+		FransTransportTopologyAdapter fransTopologyAdapter;
 		IFransCommandBidService commandBidService;
 		IFransAmphibiousExpansionService amphibiousExpansionService;
 
@@ -635,6 +648,68 @@ namespace OpenRA.Mods.Common.Traits
 			generalService = Live(mountedGeneralService);
 			commandBidService = Live(mountedCommandBidService);
 			amphibiousExpansionService = Live(mountedAmphibiousExpansionService);
+
+			// The plan-failure caches are keyed on the topology's Generation, and two topologies both count from small numbers: a change of the resolved
+			// topology (the Frans map went live or away) drops them, so a failure proven on one map is never applied to the other.
+			var resolved = ResolveTransportTopology();
+			if (!ReferenceEquals(resolved, transportTopology))
+			{
+				sharedLandingCraftFailureUntil.Clear();
+				sharedGroundTransportFailures.Clear();
+			}
+
+			transportTopology = resolved;
+		}
+
+		IBotTransportTopology ResolveTransportTopology()
+		{
+			if (strategicMapService != null)
+			{
+				if (fransTopologyAdapter == null || fransTopologyAdapter.Source != strategicMapService)
+					fransTopologyAdapter = new FransTransportTopologyAdapter(world, strategicMapService);
+
+				return fransTopologyAdapter;
+			}
+
+			return Info.UseSharedTransportTopology && sharedTransportTopology != null && sharedTransportTopology.Ready ? sharedTransportTopology : null;
+		}
+
+		// BOT-WORLD-MODEL-01 step 3 (S3a, design 04 section 4.4, ruling Q3): the landing-craft pool cap of a bot that plans on the SHARED topology is a learned value
+		// (tools/ai/learnables.yaml row transport.landing_craft_pool, registered frozen until S3b produces its credit rows). Start value 1, bounds 0..3
+		// (3 = the code default MaximumLandingCraftPool). No knob provider or no snapshot value = 1.
+		public const string LandingCraftPoolKnob = "transport.landing_craft_pool";
+		public const int SharedLandingCraftPoolStart = 1;
+		public const int SharedLandingCraftPoolMin = 0;
+		public const int SharedLandingCraftPoolMax = 3;
+
+		IBotLearnedKnobs learnedKnobs;
+
+		// True only for a bot without a live Frans strategic map that plans on the shared world topology. With the Frans map live (fransbot) it is always false.
+		bool ReadsSharedTransportTopology => transportTopology != null && transportTopology is not FransTransportTopologyAdapter;
+
+		/// <summary>The learned cap of a shared-topology bot: the knob applied to the start value, clamped to the bounds; the start value when nothing is learned.</summary>
+		public static int SharedLandingCraftPoolCap(IBotLearnedKnobs knobs) =>
+			RefineryLearn.Resolve(knobs, LandingCraftPoolKnob, SharedLandingCraftPoolStart, SharedLandingCraftPoolMin, SharedLandingCraftPoolMax);
+
+		// The one pool cap every landing-craft site reads. Frans map live (fransbot), or no topology at all: Info.MaximumLandingCraftPool, exactly as before S3a
+		// (the knob is not read). Shared topology: the learned cap.
+		int LandingCraftPoolCap()
+		{
+			if (!ReadsSharedTransportTopology)
+				return Info.MaximumLandingCraftPool;
+
+			return SharedLandingCraftPoolCap(learnedKnobs);
+		}
+
+		// The cap for capture/SpecOps production. The last pool slot is kept for the strategic MCV sea expansion, as before S3a. A shared-topology bot with no live
+		// sea-expansion service has nothing to keep it for, so its whole (learned) pool serves capture: with the start value 1 it may own one landing craft.
+		int NonStrategicLandingCraftPoolCap()
+		{
+			var cap = LandingCraftPoolCap();
+			if (ReadsSharedTransportTopology && amphibiousExpansionService == null)
+				return cap;
+
+			return Math.Max(0, cap - 1);
 		}
 		int missionTicks;
 
@@ -665,6 +740,8 @@ namespace OpenRA.Mods.Common.Traits
 			mountedGeneralService = self.TraitsImplementing<IFransGeneralService>().FirstOrDefault();
 			mountedCommandBidService = self.TraitsImplementing<IFransCommandBidService>().FirstOrDefault();
 			mountedAmphibiousExpansionService = self.TraitsImplementing<IFransAmphibiousExpansionService>().FirstOrDefault();
+			sharedTransportTopology = self.World.WorldActor.TraitsImplementing<IBotTransportTopology>().FirstOrDefault();
+			learnedKnobs = self.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
 		}
 
 		void IBotEnabled.BotEnabled(IBot bot)
@@ -694,7 +771,7 @@ namespace OpenRA.Mods.Common.Traits
 			FransBotLog.BotDebug(world,
 				"{0}: FransTransportCommander SINGLE-OWNER TRANSPORT CORE active: native EnterTransport/SpecOps HoldFire/forced Unload behavior is unchanged. Negative route proofs are shared across equivalent transports where geometry permits: LST by passenger/target + landmasses + naval region, and Jeep/APC by passenger/target + transport/source/target ground landmass. Native LST route search is hard-bounded to {2} pickup x {3} drop candidates. Loaded RETREAT cooldown {1} WT remains. Capture/SpecOps TRAN demand uses physical+pending cap {4} (reusable {5}); ground capture production is capped at {6} physical+pending craft per type; the shared LST pool is capped at {7} physical+queued+requested craft. Physical transport ownership remains single-owner; a committed MCV sea expansion has HARD priority over empty pre-load capture or reusable SpecOps LST ownership, while loaded/insertion-completed transports are never preempted.",
 				player, Info.AbortedLoadedMissionRetryCooldown, Info.LandingCraftMaximumPickupCandidates, Info.LandingCraftMaximumDropCandidates,
-				Info.MaximumAirTransports, Info.MaximumReusableSpecOpsAirTransports, Info.MaximumGroundTransportsPerType, Info.MaximumLandingCraftPool);
+				Info.MaximumAirTransports, Info.MaximumReusableSpecOpsAirTransports, Info.MaximumGroundTransportsPerType, LandingCraftPoolCap());
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -1219,8 +1296,17 @@ namespace OpenRA.Mods.Common.Traits
 			var legLeases = BotUnitLeases.Of(player);
 			foreach (var leg in mission.RunLegs.ToArray())
 			{
+				// S24 ruling item 5: the cleanup is qualified by the run. A leg whose engineer was handed back and has since joined a NEWER run
+				// (its entry now points at that run) is not this run's to release: neither its entry nor its ride lease is touched.
+				// A second call finds RunLegs null (above), so the cleanup is idempotent.
+				// With no entry at all the ride lease may still be ours (a lead-only removal), so the lease is ended and nothing is removed.
+				var release = TransportLossRules.LegReleaseFor(missions.TryGetValue(leg.Passenger, out var current), ReferenceEquals(current, mission));
+				if (release == TransportLegRelease.Skip)
+					continue;
+
 				BotMissionLease.EndExact(legLeases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);
-				missions.Remove(leg.Passenger);
+				if (release == TransportLegRelease.LeaseAndEntry)
+					missions.Remove(leg.Passenger);
 			}
 
 			var transport = mission.Transport;
@@ -1275,6 +1361,37 @@ namespace OpenRA.Mods.Common.Traits
 
 		bool IBotCaptureTransportProvider.RequestAbort(IBot bot, string runIdentity, Actor passenger, string reason) =>
 			AsSelf(() => AbortRun(bot, runIdentity, passenger, reason));
+
+		// ENG-HANDOFF (design 05 section 4.6): the availability stamp. It is derived, not raised at each site: the number of missions, the number of reserved
+		// transports and the number of own live cargo carriers in the world. Any of them moving (a transport built, lost, reserved or freed, a mission started
+		// or ended) moves the stamp. Read at most once per world tick; a read orders nothing and draws no random number.
+		int availabilityVersion;
+		int availabilityTick = -1;
+		(int Missions, int Reserved, int Carriers) availabilitySignature;
+
+		int IBotCaptureTransportProvider.TransportAvailabilityVersion
+		{
+			get
+			{
+				if (availabilityTick == world.WorldTick)
+					return availabilityVersion;
+
+				availabilityTick = world.WorldTick;
+				var carriers = 0;
+				foreach (var a in world.ActorsHavingTrait<Cargo>())
+					if (a.Owner == player && a.IsInWorld && !a.IsDead)
+						carriers++;
+
+				var signature = (missions.Count, transportReservations.Count, carriers);
+				if (signature != availabilitySignature)
+				{
+					availabilitySignature = signature;
+					availabilityVersion++;
+				}
+
+				return availabilityVersion;
+			}
+		}
 
 		bool IBotCaptureTransportProvider.IsHandlingPassenger(Actor passenger) =>
 			AsSelf(() => ((IFransCaptureTransportService)this).IsHandlingPassenger(passenger));
@@ -1350,8 +1467,8 @@ namespace OpenRA.Mods.Common.Traits
 			return transport != null && transportReservations.ContainsKey(transport);
 		}
 
-		int IFransCaptureTransportService.MaximumLandingCraftPool => Info.MaximumLandingCraftPool;
-		int IFransCaptureTransportService.MaximumNonStrategicLandingCraftPool => Math.Max(0, Info.MaximumLandingCraftPool - 1);
+		int IFransCaptureTransportService.MaximumLandingCraftPool => LandingCraftPoolCap();
+		int IFransCaptureTransportService.MaximumNonStrategicLandingCraftPool => NonStrategicLandingCraftPoolCap();
 
 		int IFransCaptureTransportService.CountLandingCraftPool(IBot bot)
 		{
@@ -1435,7 +1552,7 @@ namespace OpenRA.Mods.Common.Traits
 					: mobile.IsTraitPaused ? "Paused" : "Operational";
 			var regionState = mobile == null || mobile.IsTraitDisabled || mobile.IsTraitPaused
 				? "NotEvaluated"
-				: strategicMapService != null && strategicMapService.TryGetNavalRegionId(mobile.ToCell, out var region)
+				: transportTopology != null && transportTopology.TryGetNavalRegionId(mobile.ToCell, out var region)
 					? region.ToString()
 					: "Unknown";
 
@@ -1551,20 +1668,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!IsLiveOwnedTransport(transport) || owner == null)
 				return false;
 
-			if (transportReservations.TryGetValue(transport, out var currentOwner))
-				return currentOwner == owner;
-
-			transportReservations[transport] = owner;
-			return true;
+			return TransportReservationRules.TryReserve(transportReservations, transport, owner);
 		}
 
 		void ReleaseTransportReservation(Actor transport, Actor owner)
 		{
-			if (transport == null || owner == null)
-				return;
-
-			if (transportReservations.TryGetValue(transport, out var currentOwner) && currentOwner == owner)
-				transportReservations.Remove(transport);
+			TransportReservationRules.Release(transportReservations, transport, owner);
 		}
 
 		bool IFransCaptureTransportService.TryReserveExternalTransport(Actor transport, Actor reservationOwner) =>
@@ -2278,6 +2387,8 @@ namespace OpenRA.Mods.Common.Traits
 			if (mission.RunLegs.All(leg => IsLegPassengerLoaded(mission, leg.Passenger)))
 			{
 				mission.BoardingOrderIssued = false;
+				FransBotLog.BotDebug(world, "{0}: capture RUN {1} EMBARKED {2} engineer(s) in {3} {4}; moving to the drop.",
+					player, mission.RunMissionId, mission.RunLegs.Count, mission.Transport.Info.Name, mission.Transport.ActorID);
 				BotMissionLog.Write(new BotMissionRecord
 				{
 					Player = player, MissionId = mission.RunMissionId, Attempt = 1,
@@ -2417,9 +2528,9 @@ namespace OpenRA.Mods.Common.Traits
 
 		void RefreshMovingTargetGroundDropAtBoarding(TransportMission mission)
 		{
-			// strategicMapService is null on the genericbot provider arm: without landmass
+			// transportTopology is null on the genericbot provider arm: without landmass
 			// topology no ground drop refresh is possible (ground planning already declined).
-			if (strategicMapService == null ||
+			if (transportTopology == null ||
 				mission?.Target == null || mission.Target.Disposed || !mission.Target.IsInWorld || mission.Target.IsDead ||
 				mission.Target.Info.HasTraitInfo<BuildingInfo>() || mission.Transport == null ||
 				!Info.GroundTransportTypes.Contains(mission.Transport.Info.Name))
@@ -2432,13 +2543,13 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			var targetCell = mission.Target.Location;
-			var targetLandmassKnown = strategicMapService.TryGetGroundLandmassId(targetCell, out var targetLandmassId);
+			var targetLandmassKnown = transportTopology.TryGetGroundLandmassId(targetCell, out var targetLandmassId);
 			foreach (var drop in world.Map.FindTilesInAnnulus(targetCell, Info.MinimumDropRadius, Info.MaximumDropRadius)
 				.Where(c => world.Map.Contains(c) && transportMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 					transportMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(transport, c, FransRiskRole.SupportVehicle, FransRiskTolerance.Cautious).IsCritical)
 				.Where(c => !targetLandmassKnown ||
-					(strategicMapService.TryGetGroundLandmassId(c, out var id) && id == targetLandmassId))
+					(transportTopology.TryGetGroundLandmassId(c, out var id) && id == targetLandmassId))
 				.OrderBy(c => (c - targetCell).LengthSquared).ThenBy(c => c.Y).ThenBy(c => c.X)
 				.Take(Info.GroundTransportMaximumDropCandidates))
 			{
@@ -2455,12 +2566,30 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
+		// TRANSPORT-LOST fix (S23 ruling item 8): the craft of a mission is gone (destroyed, captured, reservation lost). A run mission ends as a whole:
+		// every engineer's entry is removed and its ride lease is returned at once, so the engineer module sees the survivors again on its next pass,
+		// and one final mission record is written. Before, only the lead engineer's entry was removed and the leases waited for their expiry.
+		// A non-run mission keeps its old release.
+		void EndLostTransport(IBot bot, TransportMission mission, string reason)
+		{
+			if (mission.IsRunMission)
+			{
+				FransBotLog.BotDebug(world, "{0}: capture RUN {1} LOST its transport ({2}); every engineer is released and handed back at once.",
+					player, mission.RunMissionId, reason);
+				EndRunMission(bot, mission, TransportLossRules.EndState, reason);
+				return;
+			}
+
+			ReleaseTransport(mission);
+			if (mission.Passenger != null)
+				missions.Remove(mission.Passenger);
+		}
+
 		void ManageMove(IBot bot, TransportMission mission)
 		{
 			if (!ValidateAssignedTransport(mission))
 			{
-				ReleaseTransport(mission);
-				missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.LostMoving);
 				return;
 			}
 
@@ -2541,9 +2670,7 @@ namespace OpenRA.Mods.Common.Traits
 			var transport = mission.Transport;
 			if (transport == null || transport.Disposed || !transport.IsInWorld || transport.IsDead)
 			{
-				ReleaseTransport(mission);
-				if (mission.Passenger != null)
-					missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.LostAtDrop);
 				return;
 			}
 
@@ -2683,19 +2810,20 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			var cargo = transport.TraitOrDefault<Cargo>();
-			if (cargo == null || world.WorldTick < mission.NextUnloadRetryTick)
+			// S23 item 8 (blocked unload): the step is the pure rule; the reads keep their old order (nothing after "not due" is read).
+			var due = cargo != null && world.WorldTick >= mission.NextUnloadRetryTick;
+			var canUnloadNow = due && mission.RunLegs.Any(leg => IsLegPassengerLoaded(mission, leg.Passenger)) && cargo.CanUnload();
+			var step = TransportUnloadRules.Step(due, canUnloadNow, canUnloadNow && transport.IsIdle);
+			if (step == TransportUnloadStep.Wait)
 				return;
 
-			if (mission.RunLegs.Any(leg => IsLegPassengerLoaded(mission, leg.Passenger)) && cargo.CanUnload())
-			{
-				if (Info.GroundTransportTypes.Contains(transport.Info.Name))
-					ApplyCaptureEscortHoldFire(mission);
-				if (!transport.IsIdle)
-					return;
+			if (Info.GroundTransportTypes.Contains(transport.Info.Name))
+				ApplyCaptureEscortHoldFire(mission);
+			if (step == TransportUnloadStep.HoldFire)
+				return;
 
-				mission.NextUnloadRetryTick = world.WorldTick + Info.UnloadRetryInterval;
-				bot.QueueOrder(new Order("Unload", transport, false));
-			}
+			mission.NextUnloadRetryTick = world.WorldTick + Info.UnloadRetryInterval;
+			bot.QueueOrder(new Order("Unload", transport, false));
 		}
 
 		void CompleteRunDrop(IBot bot, TransportMission mission)
@@ -2803,8 +2931,8 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 			var landingCraft = Info.LandingCraftTypes.Contains(transport.Info.Name);
 			var transportRegion = 0;
-			var hasTransportRegion = landingCraft && strategicMapService != null &&
-				strategicMapService.TryGetNavalRegionId(transportMobile.ToCell, out transportRegion);
+			var hasTransportRegion = landingCraft && transportTopology != null &&
+				transportTopology.TryGetNavalRegionId(transportMobile.ToCell, out transportRegion);
 			var candidateLimit = landingCraft ? Info.LandingCraftMaximumPickupCandidates : int.MaxValue;
 			var pickupSearchRadius = landingCraft ? Info.LandingCraftPickupSearchRadius : Math.Max(2, Info.GroundPickupSearchRadius);
 			var pickupCells = landingCraft
@@ -2814,7 +2942,7 @@ namespace OpenRA.Mods.Common.Traits
 				.Where(world.Map.Contains)
 				.Where(c => transportMobile.CanEnterCell(c, check: BlockedByActor.Immovable) && transportMobile.CanStayInCell(c))
 				.Where(c => !landingCraft || !hasTransportRegion ||
-					(strategicMapService.TryGetNavalRegionId(c, out var region) && region == transportRegion))
+					(transportTopology.TryGetNavalRegionId(c, out var region) && region == transportRegion))
 				.Where(c => !riskModelService.EvaluateCell(transport, c, TransportRiskRole(transport), FransRiskTolerance.Cautious).IsCritical)
 				.OrderBy(c => (c - passenger.Location).LengthSquared)
 				.ThenBy(c => c.X).ThenBy(c => c.Y)
@@ -2826,7 +2954,7 @@ namespace OpenRA.Mods.Common.Traits
 					continue;
 
 				foreach (var adjacent in AdjacentCells(cell).Where(c => world.Map.Contains(c) &&
-					(!landingCraft || strategicMapService?.IsAmphibiousHandoff(c, cell) == true) &&
+					(!landingCraft || transportTopology?.IsShorePair(c, cell) == true) &&
 					passengerMobile.CanEnterCell(c, check: BlockedByActor.Immovable) && passengerMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(passenger, c, FransRiskRole.Capturer, FransRiskTolerance.Cautious).IsCritical &&
 					(!landingCraft || HasPassengerPath(passenger, passengerMobile, passengerMobile.ToCell, c))))
@@ -3387,7 +3515,7 @@ namespace OpenRA.Mods.Common.Traits
 						if (mission.RequestedTransportType != type)
 							FransBotLog.BotDebug(world,
 								"{0}: capture/SpecOps LST production holds at non-strategic pool {1}/{2} (global hard cap {3}) for {4} -> {5}. The final pool slot is reserved for PIONEER regional sea-expansion supply; existing craft remain reusable by capture when strategically free.",
-								player, totalLandingCraft, nonStrategicCap, Info.MaximumLandingCraftPool, mission.Passenger, mission.Target);
+								player, totalLandingCraft, nonStrategicCap, LandingCraftPoolCap(), mission.Passenger, mission.Target);
 						mission.RequestedTransportType = type;
 						mission.NextProductionRequestTick = world.WorldTick + Info.ProductionRequestCooldown;
 						return;
@@ -3431,19 +3559,20 @@ namespace OpenRA.Mods.Common.Traits
 			if (passenger == null || target == null)
 				return true;
 
-			// without the Frans strategic map no LST corridor can ever be proven — treat that as
+			// without a transport topology no LST corridor can ever be proven — treat that as
 			// no safe corridor instead of producing craft that can never be planned.
-			if (strategicMapService == null || generalService == null)
+			// S3a: the loss memory (generalService) is optional, like at every other read: no loss memory = corridors allowed.
+			if (transportTopology == null)
 				return false;
 
-			if (!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass))
+			if (!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass))
 				return true;
 
-			var source = strategicMapService.GetGroundShoreAccess(sourceLandmass)
+			var source = transportTopology.ShoreAccessOf(sourceLandmass)
 				.OrderBy(s => (s.GroundCell - passenger.Location).LengthSquared)
 				.ThenBy(s => s.NavalCell.X).ThenBy(s => s.NavalCell.Y).Take(8).ToArray();
-			var destination = strategicMapService.GetGroundShoreAccess(targetLandmass)
+			var destination = transportTopology.ShoreAccessOf(targetLandmass)
 				.OrderBy(s => (s.GroundCell - target.Location).LengthSquared)
 				.ThenBy(s => s.NavalCell.X).ThenBy(s => s.NavalCell.Y).Take(8).ToArray();
 			var foundCommonNavalRegion = false;
@@ -3453,7 +3582,7 @@ namespace OpenRA.Mods.Common.Traits
 					if (pickup.NavalRegionId != drop.NavalRegionId)
 						continue;
 					foundCommonNavalRegion = true;
-					if (generalService.IsTransportLossCorridorAllowed(pickup.NavalCell, drop.NavalCell))
+					if (generalService?.IsTransportLossCorridorAllowed(pickup.NavalCell, drop.NavalCell) ?? true)
 						return true;
 				}
 
@@ -3470,14 +3599,14 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 
 			// no strategic map = no LST route proofs at all, so producing one is never useful here.
-			if (strategicMapService == null)
+			if (transportTopology == null)
 				return true;
 
-			if (!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass))
+			if (!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass))
 				return false;
 
-			var terrainVersion = strategicMapService.TerrainKnowledgeVersion;
+			var terrainVersion = transportTopology.Generation;
 			if (sharedLandingCraftTopologyVersion != terrainVersion)
 			{
 				sharedLandingCraftTopologyVersion = terrainVersion;
@@ -3485,9 +3614,9 @@ namespace OpenRA.Mods.Common.Traits
 				sharedLandingCraftFailureUntil.Clear();
 			}
 
-			var sourceRegions = strategicMapService.GetGroundShoreAccess(sourceLandmass)
+			var sourceRegions = transportTopology.ShoreAccessOf(sourceLandmass)
 				.Select(s => s.NavalRegionId).Distinct().ToHashSet();
-			var commonRegions = strategicMapService.GetGroundShoreAccess(targetLandmass)
+			var commonRegions = transportTopology.ShoreAccessOf(targetLandmass)
 				.Select(s => s.NavalRegionId).Distinct().Where(sourceRegions.Contains).OrderBy(x => x).ToArray();
 			if (commonRegions.Length == 0)
 			{
@@ -3649,7 +3778,7 @@ namespace OpenRA.Mods.Common.Traits
 				TryGetGroundTransportTopologyKey(mission.Passenger, mission.Target, transport, out sharedGroundKey, out var groundTopologyImpossible))
 			{
 				hasSharedGroundKey = true;
-				var terrainVersion = strategicMapService.TerrainKnowledgeVersion;
+				var terrainVersion = transportTopology.Generation;
 				if (sharedGroundTransportTopologyVersion != terrainVersion)
 				{
 					sharedGroundTransportTopologyVersion = terrainVersion;
@@ -3685,7 +3814,7 @@ namespace OpenRA.Mods.Common.Traits
 				TryGetLandingCraftTopologyKey(mission.Passenger, mission.Target, transport, out sharedKey, out var topologyImpossible))
 			{
 				hasSharedKey = true;
-				var terrainVersion = strategicMapService.TerrainKnowledgeVersion;
+				var terrainVersion = transportTopology.Generation;
 				if (sharedLandingCraftTopologyVersion != terrainVersion)
 				{
 					sharedLandingCraftTopologyVersion = terrainVersion;
@@ -3796,14 +3925,14 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			key = default;
 			topologyImpossible = false;
-			if (passenger == null || target == null || transport == null || strategicMapService == null ||
-				!strategicMapService.TryGetGroundLandmassId(transport.Location, out var transportLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass))
+			if (passenger == null || target == null || transport == null || transportTopology == null ||
+				!transportTopology.TryGetGroundLandmassId(transport.Location, out var transportLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass))
 				return false;
 
 			key = new SharedGroundTransportFailureKey(transport.Info.Name, passenger.ActorID, target.ActorID,
-				transportLandmass, sourceLandmass, targetLandmass, strategicMapService.TerrainKnowledgeVersion);
+				transportLandmass, sourceLandmass, targetLandmass, transportTopology.Generation);
 			topologyImpossible = transportLandmass != sourceLandmass || sourceLandmass != targetLandmass;
 			return true;
 		}
@@ -3814,14 +3943,14 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 
 			// no strategic map = no landmass topology = no ground-transport proof can ever pass.
-			if (strategicMapService == null)
+			if (transportTopology == null)
 				return true;
 
-			if (!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass))
+			if (!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass))
 				return false;
 
-			var terrainVersion = strategicMapService.TerrainKnowledgeVersion;
+			var terrainVersion = transportTopology.Generation;
 			if (sharedGroundTransportTopologyVersion != terrainVersion)
 			{
 				sharedGroundTransportTopologyVersion = terrainVersion;
@@ -3853,16 +3982,16 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			key = default;
 			topologyImpossible = false;
-			if (passenger == null || target == null || transport == null || strategicMapService == null ||
-				!strategicMapService.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
-				!strategicMapService.TryGetGroundLandmassId(target.Location, out var targetLandmass) ||
-				!strategicMapService.TryGetNavalRegionId(transport.Location, out var navalRegion))
+			if (passenger == null || target == null || transport == null || transportTopology == null ||
+				!transportTopology.TryGetGroundLandmassId(passenger.Location, out var sourceLandmass) ||
+				!transportTopology.TryGetGroundLandmassId(target.Location, out var targetLandmass) ||
+				!transportTopology.TryGetNavalRegionId(transport.Location, out var navalRegion))
 				return false;
 
 			key = new SharedLandingCraftFailureKey(transport.Info.Name, passenger.ActorID, target.ActorID,
-				sourceLandmass, targetLandmass, navalRegion, strategicMapService.TerrainKnowledgeVersion);
-			var sourceHasShore = strategicMapService.GetGroundShoreAccess(sourceLandmass).Any(s => s.NavalRegionId == navalRegion);
-			var targetHasShore = strategicMapService.GetGroundShoreAccess(targetLandmass).Any(s => s.NavalRegionId == navalRegion);
+				sourceLandmass, targetLandmass, navalRegion, transportTopology.Generation);
+			var sourceHasShore = transportTopology.ShoreAccessOf(sourceLandmass).Any(s => s.NavalRegionId == navalRegion);
+			var targetHasShore = transportTopology.ShoreAccessOf(targetLandmass).Any(s => s.NavalRegionId == navalRegion);
 			topologyImpossible = !sourceHasShore || !targetHasShore;
 			return true;
 		}
@@ -3972,7 +4101,7 @@ namespace OpenRA.Mods.Common.Traits
 			// ground-transport proofs are landmass-topology proofs: without the Frans strategic
 			// map (genericbot provider arm) no APC/Jeep route can be certified, so ground legs are
 			// simply never planned and the run falls back to air craft.
-			if (strategicMapService == null)
+			if (transportTopology == null)
 				return false;
 
 			var transportMobile = transport.TraitOrDefault<Mobile>();
@@ -3994,14 +4123,14 @@ namespace OpenRA.Mods.Common.Traits
 			if (approachCells.Length == 0)
 				return false;
 
-			var passengerLandmassKnown = strategicMapService.TryGetGroundLandmassId(passenger.Location, out var passengerLandmassId);
-			var transportLandmassKnown = strategicMapService.TryGetGroundLandmassId(transport.Location, out var transportLandmassId);
+			var passengerLandmassKnown = transportTopology.TryGetGroundLandmassId(passenger.Location, out var passengerLandmassId);
+			var transportLandmassKnown = transportTopology.TryGetGroundLandmassId(transport.Location, out var transportLandmassId);
 			if (passengerLandmassKnown && transportLandmassKnown && passengerLandmassId != transportLandmassId)
 				return false;
 
 			int? targetLandmassId = null;
 			foreach (var approach in approachCells)
-				if (strategicMapService.TryGetGroundLandmassId(approach, out var landmassId) &&
+				if (transportTopology.TryGetGroundLandmassId(approach, out var landmassId) &&
 					(!passengerLandmassKnown || landmassId == passengerLandmassId))
 				{
 					targetLandmassId = landmassId;
@@ -4017,7 +4146,7 @@ namespace OpenRA.Mods.Common.Traits
 					transportMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(transport, c, FransRiskRole.SupportVehicle, FransRiskTolerance.Cautious).IsCritical)
 				.Where(c => !passengerLandmassKnown ||
-					(strategicMapService.TryGetGroundLandmassId(c, out var id) && id == passengerLandmassId))
+					(transportTopology.TryGetGroundLandmassId(c, out var id) && id == passengerLandmassId))
 				.OrderBy(c => (c - transport.Location).LengthSquared)
 				.ThenBy(c => c.Y)
 				.ThenBy(c => c.X)
@@ -4033,7 +4162,7 @@ namespace OpenRA.Mods.Common.Traits
 					transportMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(transport, c, FransRiskRole.SupportVehicle, FransRiskTolerance.Cautious).IsCritical)
 				.Where(c => !targetLandmassId.HasValue ||
-					(strategicMapService.TryGetGroundLandmassId(c, out var id) && id == targetLandmassId.Value))
+					(transportTopology.TryGetGroundLandmassId(c, out var id) && id == targetLandmassId.Value))
 				.OrderBy(c => (c - target.Location).LengthSquared)
 				.ThenBy(c => c.Y)
 				.ThenBy(c => c.X)
@@ -4088,7 +4217,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (targetLandmassId.HasValue)
 				foreach (var exit in exits)
-					if (strategicMapService != null && strategicMapService.TryGetGroundLandmassId(exit, out var id) && id == targetLandmassId.Value)
+					if (transportTopology != null && transportTopology.TryGetGroundLandmassId(exit, out var id) && id == targetLandmassId.Value)
 						return exit;
 
 			// Partial terrain-knowledge fallback: at most two target proofs per bounded drop,
@@ -4108,13 +4237,13 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			plan = default;
 			var craftMobile = transport.TraitOrDefault<Mobile>();
-			if (craftMobile == null || craftMobile.IsTraitDisabled || craftMobile.IsTraitPaused || strategicMapService == null)
+			if (craftMobile == null || craftMobile.IsTraitDisabled || craftMobile.IsTraitPaused || transportTopology == null)
 				return false;
 
-			var hasTransportRegion = strategicMapService.TryGetNavalRegionId(craftMobile.ToCell, out var transportRegion);
+			var hasTransportRegion = transportTopology.TryGetNavalRegionId(craftMobile.ToCell, out var transportRegion);
 			foreach (var pickupHandoff in AmphibiousHandoffCellsNear(
 					passenger.Location, Info.LandingCraftPickupSearchRadius)
-				.Where(c => !hasTransportRegion || (strategicMapService.TryGetNavalRegionId(c, out var region) && region == transportRegion))
+				.Where(c => !hasTransportRegion || (transportTopology.TryGetNavalRegionId(c, out var region) && region == transportRegion))
 				.Where(c => craftMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 					craftMobile.CanStayInCell(c) &&
 					!riskModelService.EvaluateCell(transport, c, FransRiskRole.NavalTransport, FransRiskTolerance.Cautious).IsCritical)
@@ -4126,7 +4255,7 @@ namespace OpenRA.Mods.Common.Traits
 					continue;
 
 				CPos? passengerPickup = AdjacentCells(pickupHandoff)
-					.Where(c => strategicMapService.IsAmphibiousHandoff(c, pickupHandoff) &&
+					.Where(c => transportTopology.IsShorePair(c, pickupHandoff) &&
 						passengerMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 						passengerMobile.CanStayInCell(c))
 					.OrderBy(c => (c - passenger.Location).LengthSquared)
@@ -4138,7 +4267,7 @@ namespace OpenRA.Mods.Common.Traits
 
 				foreach (var dropHandoff in AmphibiousHandoffCellsNear(
 						target.Location, Info.LandingCraftDropSearchRadius)
-					.Where(c => !hasTransportRegion || (strategicMapService.TryGetNavalRegionId(c, out var region) && region == transportRegion))
+					.Where(c => !hasTransportRegion || (transportTopology.TryGetNavalRegionId(c, out var region) && region == transportRegion))
 					.Where(c => craftMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 						craftMobile.CanStayInCell(c) &&
 						!riskModelService.EvaluateCell(transport, c, FransRiskRole.NavalTransport, FransRiskTolerance.Cautious).IsCritical)
@@ -4165,7 +4294,7 @@ namespace OpenRA.Mods.Common.Traits
 			PassengerTargetProofPlanningPass planningPass, bool requireAmphibiousHandoff = false)
 		{
 			foreach (var exit in AdjacentCells(transportCell)
-				.Where(c => (!requireAmphibiousHandoff || strategicMapService?.IsAmphibiousHandoff(c, transportCell) == true) &&
+				.Where(c => (!requireAmphibiousHandoff || transportTopology?.IsShorePair(c, transportCell) == true) &&
 					passengerMobile.CanEnterCell(c, check: BlockedByActor.Immovable) &&
 					passengerMobile.CanStayInCell(c))
 				.OrderBy(c => (c - target.Location).LengthSquared))
@@ -4303,16 +4432,13 @@ namespace OpenRA.Mods.Common.Traits
 
 		IEnumerable<CPos> AmphibiousHandoffCellsNear(CPos cell, int radius)
 		{
-			// FRANS-GRANT-RM-01: no strategic map = no known handoff, so no landing-craft request and no landing-craft pickup.
-			var strategicMap = strategicMapService;
-			if (radius <= 0 || strategicMap == null)
+			// FRANS-GRANT-RM-01: no topology = no known handoff, so no landing-craft request and no landing-craft pickup.
+			// S3a: the radius query is on the contract. The Frans adapter keeps the old walk and its order; the shared topology answers from its hash set.
+			var topology = transportTopology;
+			if (radius <= 0 || topology == null)
 				return Enumerable.Empty<CPos>();
 
-			var nearby = world.Map.FindTilesInAnnulus(cell, 1, radius).ToHashSet();
-			return strategicMap.AmphibiousHandoffs
-				.Select(handoff => handoff.NavalCell)
-				.Distinct()
-				.Where(nearby.Contains);
+			return topology.HandoffNavalCellsNear(cell, radius);
 		}
 
 		bool HasNearbyAmphibiousHandoff(CPos cell, int radius)
@@ -4575,10 +4701,11 @@ namespace OpenRA.Mods.Common.Traits
 		void BeginRetreat(IBot bot, TransportMission mission, string reason)
 		{
 			var transport = mission.Transport;
-			if (!ValidateAssignedTransport(mission) || !IsPassengerLoaded(mission))
+			// A run retreats while ANY engineer is aboard (the abort enters here on AnyRunPassengerLoaded); only the lead is tested for a non-run mission.
+			// Ending a run here with someone still aboard would release a live craft and strand them (Sonnet review of 4c37072c).
+			if (!ValidateAssignedTransport(mission) || !TransportLossRules.SomeoneAboard(mission.IsRunMission, IsPassengerLoaded(mission), mission.IsRunMission && AnyRunPassengerLoaded(mission)))
 			{
-				ReleaseTransport(mission);
-				missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.NoRetreat);
 				return;
 			}
 
@@ -4625,12 +4752,12 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (!ValidateAssignedTransport(mission))
 			{
-				ReleaseTransport(mission);
-				missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.LostRetreating);
 				return;
 			}
 
-			if (!IsPassengerLoaded(mission))
+			// Run-aware, as in BeginRetreat: a run keeps retreating while any engineer is aboard, so the run drop (ManageRunDrop) unloads them.
+			if (!TransportLossRules.SomeoneAboard(mission.IsRunMission, IsPassengerLoaded(mission), mission.IsRunMission && AnyRunPassengerLoaded(mission)))
 			{
 				if (mission.Passenger.IsInWorld)
 					CompleteUnload(mission);
@@ -4669,8 +4796,7 @@ namespace OpenRA.Mods.Common.Traits
 			var transport = mission.Transport;
 			if (transport == null || transport.Disposed || !transport.IsInWorld || transport.IsDead)
 			{
-				ReleaseTransport(mission);
-				missions.Remove(mission.Passenger);
+				EndLostTransport(bot, mission, TransportLossRules.LostRetreating);
 				return;
 			}
 
@@ -4983,14 +5109,17 @@ namespace OpenRA.Mods.Common.Traits
 		/// (which unloads and hands the engineers back once); a run still boarding is ended and released at once.</summary>
 		bool AbortRun(IBot bot, string runIdentity, Actor passenger, string reason)
 		{
-			if (bot == null || passenger == null || string.IsNullOrEmpty(runIdentity) ||
-				!missions.TryGetValue(passenger, out var mission) || !mission.IsRunMission || mission.AbortRequested ||
-				RunIdentity(mission) != runIdentity || mission.State == MissionState.Retreat || mission.State == MissionState.Handoff)
+			TransportMission mission = null;
+			var known = bot != null && passenger != null && !string.IsNullOrEmpty(runIdentity) && missions.TryGetValue(passenger, out mission);
+			var isRun = known && mission.IsRunMission;
+			var step = TransportAbortRules.Decide(known, isRun, isRun && mission.AbortRequested, isRun && RunIdentity(mission) == runIdentity,
+				isRun && (mission.State == MissionState.Retreat || mission.State == MissionState.Handoff), isRun && AnyRunPassengerLoaded(mission));
+			if (step == TransportAbortStep.Refuse)
 				return false;
 
 			mission.AbortRequested = true;
 			FransBotLog.BotDebug(world, "{0}: capture RUN {1} abort requested by its owner: {2}.", player, mission.RunMissionId, reason);
-			if (AnyRunPassengerLoaded(mission))
+			if (step == TransportAbortStep.Retreat)
 				BeginRetreat(bot, mission, "owner abort: " + reason);
 			else
 				EndRunMission(bot, mission, BotMissionAttemptState.Released, "aborted");

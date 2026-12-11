@@ -34,6 +34,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly long[] slowMarks = new long[8];
 		long slowStart;
 		bool slowReplan;
+
+		// PERF-EXP-ENG-01 item 2 (DEV only, record only): the same phase split for calls of PerfCallMs up to SlowCallMs, written as EXP-PERF-01 in whole microseconds
+		// (culture-free), never in the first 10 ticks (PERF rule) and at most PerfLineCap lines per seat per game. This is the evidence for the 5 ms target: which phase grows.
+		const double PerfCallMs = 5.0;
+		const int PerfLineCap = 400;
+		int perfLines;
+
+		void WritePerfLine(double total, long end)
+		{
+			perfLines++;
+			var parts = new System.Text.StringBuilder();
+			var last = slowStart;
+			for (var i = 0; i < slowMarks.Length; i++)
+			{
+				if (slowMarks[i] == 0)
+					continue;
+
+				parts.Append(' ').Append(SlowMarkNames[i]).Append("_us=").Append((long)((slowMarks[i] - last) * 1000000.0 / System.Diagnostics.Stopwatch.Frequency));
+				last = slowMarks[i];
+			}
+
+			parts.Append(" rest_us=").Append((long)((end - last) * 1000000.0 / System.Diagnostics.Stopwatch.Frequency));
+			Log.Write("debug", $"EXP-PERF-01 player={player.ClientIndex} tick={world.WorldTick} total_us={(long)(total * 1000)} replan={slowReplan}{parts}");
+		}
 #endif
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
@@ -63,6 +87,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var end = System.Diagnostics.Stopwatch.GetTimestamp();
 			double Ms(long from, long to) => (to - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 			var total = Ms(slowStart, end);
+			if (total >= PerfCallMs && total < SlowCallMs && world.WorldTick > 10 && perfLines < PerfLineCap)
+				WritePerfLine(total, end);
+
 			if (total < SlowCallMs)
 				return;
 

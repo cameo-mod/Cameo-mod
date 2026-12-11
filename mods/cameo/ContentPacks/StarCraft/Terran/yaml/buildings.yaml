@@ -293,6 +293,7 @@ terran_barracks:
 		PlayerPalette: player_rgba
 
 terran_academy:
+	BotFragile:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^2x2Shape
 	Tooltip:
@@ -337,6 +338,7 @@ terran_academy:
 		PlayerPalette: player_rgba
 
 terran_engineeringbay:
+	BotFragile:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x2Shape
 	Tooltip:
@@ -431,6 +433,7 @@ terran_weaponsfactory:
 		PlayerPalette: player_rgba
 
 terran_armory:
+	BotFragile:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^2x2Shape
 	Tooltip:

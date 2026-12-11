@@ -45,6 +45,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			WriteSwitch(sink, tick, "DriveMcvRequests", Info.DriveMcvRequests);
 			WriteSwitch(sink, tick, "McvDeployFailPark", Info.McvDeployFailPark);
 			WriteSwitch(sink, tick, "McvLeaseStallRelease", Info.McvLeaseStallRelease);
+			WriteSwitch(sink, tick, "PerfFieldProximity", Info.PerfFieldProximity);
 		}
 
 		public void DescribeState(IBotDecisionSink sink, int tick)

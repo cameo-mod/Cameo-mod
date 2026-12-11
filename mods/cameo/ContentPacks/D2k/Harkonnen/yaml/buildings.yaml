@@ -553,6 +553,7 @@ harkonnen_devastatorturret:
 		Image: harkonnen_devastatorturret
 
 harkonnen_hightechfactory:
+	BotFragile:
 	Inherits: ^HighTechFactory
 	Buildable:
 		Prerequisites: ~harkonnen_constructionyard, harkonnen_outpost

@@ -322,6 +322,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"The refusal reads 'army parity team {ratio}<{floor}'. Needs UseCrawlSafety. Off = gate (e) compares the own army alone with every enemy's remembered army (a 6v6 reads 1 army against 6).")]
 		public readonly bool CrawlParityTeam = false;
 
+		[Desc("PERF-EXP-ENG-01 item 1 (row perf_field_proximity): the replan's per-field scan reads the own buildings, guards and refineries through a bucket grid built once per replan, instead of walking every one of them for every field.",
+			"The values are identical to the plain scans (nearest building length, guard value within GuardRadiusCells, refinery within ClaimRadiusCells); only the cost changes. Off = the plain scans.")]
+		public readonly bool PerfFieldProximity = false;
+
+		[Desc("PERF-EXP-ENG-01 item 4 (row perf_exp_load_models): the refinery field model and the refinery-demand zone model (a map-wide resource scan, a flood fill and the zone clustering, built once at the first replan, about tick 250) are built in the loading screen instead.",
+			"At the first replan the valuable cells and the spreader cells are read again and compared with the ones the load model was built from; equal = the load model is used (identical result), different = it is dropped and built as before. Off = built at the first replan.")]
+		public readonly bool PerfLoadModels = false;
+
+		[Desc("MIDDLE-01 (PLAYTEST_20261210_INFORMAL_BEHAV_RCA_01 B1, Orchestrator ruling R-b): the army-parity gate (e) does not gate a crawl link inside the own defence cover.",
+			"Cover = own armed-building value within FrontCoverRadiusCells of the frontier of at least FrontCoverMinValue (the same reading the contested-front gate uses). Beyond cover, or with FrontCoverMinValue 0, the gate applies as before.",
+			"Needs UseCrawlSafety. Off = the parity gate reads every optional link.")]
+		public readonly bool CrawlParityCoverExempt = false;
+
 		[Desc("CRAWL-FIX-E X2 FLAP GUARD (ablation row crawl_goal_flap_guard; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3): the committed crawl goal's challenger is the first fitting entry of the itinerary the plan built, and after a beaten release",
 			"that challenger is the pick; a same-plan re-commit of the released field keeps its clocks (row crawl_goal_recommit). With the sub-row crawl_parity_clock_hold a parity refusal starts the pause clock (pause_bound_parked ends it)",
 			"and holds the stall clock for at most CrawlMaxPause ticks from the hold start on the committed goal. Needs crawl_goal_commit. Off = the challenger is the best score of all fields and the release returns the itinerary head.")]
@@ -4687,6 +4700,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			CollectCrawlPresence();
 			BeginCrawlContest(guards);
 
+			// PERF-EXP-ENG-01 item 1: the per-field reads below go through one bucket grid per point set, built once for this replan (same values as the plain scans, pinned by ProximityGridTest).
+			ProximityGrid gridBuildings = null, gridAllBuildings = null, gridGuards = null, gridRefineries = null;
+			if (Info.PerfFieldProximity)
+			{
+				gridBuildings = new ProximityGrid(buildingCells);
+				gridAllBuildings = new ProximityGrid(allBuildingCells);
+				gridGuards = new ProximityGrid(guards.Select(g => g.Cell).ToList(), guards.Select(g => g.Value).ToList());
+				gridRefineries = new ProximityGrid(refineryCells);
+			}
+
+			var claimRadiusSquared = Info.ClaimRadiusCells * Info.ClaimRadiusCells;
+			var guardRadiusSquared = Info.GuardRadiusCells * Info.GuardRadiusCells;
+
 			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
 			{
 				var field = resourceMap.GetIndice(i);
@@ -4706,8 +4732,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// EX-2d: fully depleted fields report a degenerate live centre — score/aim at the remembered
 				// first-seen centre instead (the field regrows; its location does not move).
 				var center = EffectiveCenter(field.ResourceCellsCount, field.ResourceCellsCenter, initialCenters[i]);
-				var claimed = Claimed(center, refineryCells, Info.ClaimRadiusCells)
-					|| Claimed(initialCenters[i], refineryCells, Info.ClaimRadiusCells);
+				var claimed = gridRefineries != null
+					? gridRefineries.AnyWithin(center, claimRadiusSquared) || gridRefineries.AnyWithin(initialCenters[i], claimRadiusSquared)
+					: Claimed(center, refineryCells, Info.ClaimRadiusCells)
+						|| Claimed(initialCenters[i], refineryCells, Info.ClaimRadiusCells);
 				if (FieldTaken(field.PlayerRefineryCount, claimed, value, lawClaims,
 						unservedAnchorIndices != null && unservedAnchorIndices.Contains(field)))
 				{
@@ -4730,11 +4758,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 				}
 
-				var distance = buildingCells.Min(c => (c - center).Length);
+				var distance = gridBuildings != null && gridBuildings.TryNearestLength(center, out var nearestBuilding)
+					? nearestBuilding
+					: buildingCells.Min(c => (c - center).Length);
 				var hops = Hops(distance, reach, Info.LinkStepCells);
 				var threat = threatProviders.MergedThreatAt(center);
-				var guardValue = guards.Where(g => (g.Cell - center).LengthSquared <= Info.GuardRadiusCells * Info.GuardRadiusCells)
-					.Sum(g => g.Value);
+				var guardValue = gridGuards != null
+					? gridGuards.SumWithin(center, guardRadiusSquared)
+					: guards.Where(g => (g.Cell - center).LengthSquared <= Info.GuardRadiusCells * Info.GuardRadiusCells)
+						.Sum(g => g.Value);
 
 				// crawl_presence (F6b): the enemy economy the bot has OBSERVED on the field joins the remembered region threat (the strongest reading); row off or nothing observed: the threat as it was.
 				threat = CrawlFieldThreat(i, center, threat, guardValue);
@@ -4749,7 +4781,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				score = ApplyFieldScoreModifiers(score,
 					sectorAnchors != null ? SectorScorePercent(world.Map.CenterOfCell(center), sectorAnchors,
 						player.InternalName ?? "#" + player.ClientIndex, Info.CoalitionForeignSectorPercent) : (int?)null,
-					Info.FieldCoverage ? SpreadFactor(allBuildingCells.Count > 0 ? allBuildingCells.Min(c => (c - center).Length) : distance,
+					Info.FieldCoverage ? SpreadFactor(allBuildingCells.Count > 0
+						? (gridAllBuildings != null && gridAllBuildings.TryNearestLength(center, out var nearestAnyBuilding) ? nearestAnyBuilding : allBuildingCells.Min(c => (c - center).Length))
+						: distance,
 						diagonalCells, Info.SpreadBonus) : (double?)null,
 					Info.FieldCoverage && mcvLeases.Count > 0 && TakenByMcvSite(center, mcvLeases.Centers(), Info.ClaimRadiusCells)
 						? Info.MinSeparationFactor : (double?)null);
@@ -5903,6 +5937,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// priority. A missing snapshot or a floor of 0 never blocks.
 			var situation = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation;
 			var parityFloor = BotDifficultyLadder.Scale(Info.ArmyParityPctEasy, Info.ArmyParityPctHard, player, Info.ArmyParityPctHard);
+			// MIDDLE-01: inside the own defence cover the parity gate does not apply (floor 0 never blocks, on both paths below); the contested-front gates (b)+(c) still run.
+			var parityCover = frontier.HasValue ? FrontCoverValue(frontier.Value, defences) : 0;
+			parityCoverExempt = !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue);
+			if (parityCoverExempt)
+				parityFloor = 0;
+
 			// CRAWL-FIX-E X1 (row crawl_parity_team): the team ratio against the learned floor; off = the master gate below, unchanged.
 			if (CrawlParityTeamOn)
 			{
@@ -5937,8 +5977,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				if (threat > 0)
 				{
-					var coverRadiusSq = (long)Info.FrontCoverRadiusCells * Info.FrontCoverRadiusCells;
-					var cover = defences.Where(d => (d.Cell - frontier.Value).LengthSquared <= coverRadiusSq).Sum(d => d.Value);
+					var cover = FrontCoverValue(frontier.Value, defences);
 					if (Info.FrontCoverMinValue > 0 && cover < Info.FrontCoverMinValue && defence.Info != null)
 					{
 						wantedFrontDefence = defence.Info.Name;
@@ -5960,6 +5999,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			return true;
+		}
+
+		/// <summary>CS: the own armed-building value within FrontCoverRadiusCells of the frontier. One reading for the contested-front gate (b) and the parity cover exemption (MIDDLE-01).</summary>
+		int FrontCoverValue(CPos frontier, List<(CPos Cell, int Value)> defences)
+		{
+			var coverRadiusSq = (long)Info.FrontCoverRadiusCells * Info.FrontCoverRadiusCells;
+			return defences.Where(d => (d.Cell - frontier).LengthSquared <= coverRadiusSq).Sum(d => d.Value);
 		}
 
 		// parity = the refusal of the army-parity gate (e) (CRAWL-FIX-E X2 change 4: with the hold row on it starts the pause clock and holds the stall clock, bounded); every other refusal runs the clock.
@@ -6091,10 +6137,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// REF-1 (§12.24 v2): the field model — the map's valuable resource cells grouped into 8-connected components,
 		/// scanned once (public map data: the initial geometry, never re-read for depletion — DESIGN §19.1b).
 		/// </summary>
+		// The enabled seed-spreading resource actors' cells (neutral map actors placed by the map author: public map data). One site, shared by the anchor model and the load check.
+		List<CPos> SpreaderCells()
+		{
+			var spreaders = new List<CPos>();
+			foreach (var tp in world.ActorsWithTrait<ISeedableResource>())
+			{
+				if (tp.Actor.IsDead || !tp.Actor.IsInWorld || (tp.Trait is IDisabledTrait d && d.IsTraitDisabled))
+					continue;
+
+				spreaders.Add(tp.Actor.Location);
+			}
+
+			return spreaders;
+		}
+
 		void EnsureFieldModel()
 		{
 			if (fields != null)
-				return;
+			{
+				// PERF-EXP-ENG-01 item 4: the model built in the loading screen is used only when the map still reads the same (see ExpansionPlannerBotModule.LoadModels.cs).
+				if (loadModelPending)
+					CheckLoadModel();
+
+				if (fields != null)
+					return;
+			}
 
 			fields = new List<RefineryField>();
 			var layer = world.WorldActor.TraitOrDefault<IResourceLayer>();
@@ -6102,12 +6170,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (layer == null || valuable == null || valuable.Count == 0)
 				return;
 
+			var cells = ValuableCells(layer, valuable, world.Map);
+			fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();
+		}
+
+		static List<CPos> ValuableCells(IResourceLayer layer, System.Collections.Frozen.FrozenSet<string> valuable, Map map)
+		{
 			var cells = new List<CPos>();
-			foreach (var cell in world.Map.AllCells)
+			foreach (var cell in map.AllCells)
 				if (valuable.Contains(layer.GetResource(cell).Type))
 					cells.Add(cell);
 
-			fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();
+			return cells;
 		}
 
 		/// <summary>
@@ -6187,14 +6261,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// Fog honesty: spreaders are neutral map actors placed by the map author - public map data like the spawn points
 			// (DESIGN 19.1b), never an enemy's state. Manifested in tools/audit/fog_honesty_manifest.json.
-			var spreaders = new List<CPos>();
-			foreach (var tp in world.ActorsWithTrait<ISeedableResource>())
-			{
-				if (tp.Actor.IsDead || !tp.Actor.IsInWorld || (tp.Trait is IDisabledTrait d && d.IsTraitDisabled))
-					continue;
-
-				spreaders.Add(tp.Actor.Location);
-			}
+			var spreaders = SpreaderCells();
+			RecheckLoadZones(spreaders);
 
 			// REF-DEMAND-01 (row ref_demand): the zones, built once, are the anchors — each zone its own field id and cell set.
 			zonesActive = RefDemandOn && EnsureZoneModel(spreaders);
@@ -6872,9 +6940,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// other non-provider placed forward closes no gap) and should be useful — power plants are preferred since
 		/// they also feed defences. No cost cap: the advanced plant is still a valid link when it is the only one.
 		/// </summary>
+		// FRAGILE-TEMPLATE-01 (S23 item 6): a fragile template (tech centre, superweapon) is never a crawl link.
 		public static bool IsCrawlLink(ActorInfo a) =>
 			a.HasTraitInfo<BuildableInfo>() && a.HasTraitInfo<BuildingInfo>()
-			&& a.HasTraitInfo<GivesBuildableAreaInfo>() && !a.HasTraitInfo<RefineryInfo>();
+			&& a.HasTraitInfo<GivesBuildableAreaInfo>() && !a.HasTraitInfo<RefineryInfo>()
+			&& !BotFragileRule.IsFragile(a);
 
 		public static bool IsPowerPlant(ActorInfo a) => a.TraitInfos<PowerInfo>().Any(p => p.Amount > 0);
 

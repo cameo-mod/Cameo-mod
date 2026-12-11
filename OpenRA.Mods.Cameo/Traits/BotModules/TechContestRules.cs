@@ -76,6 +76,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static (bool Attack, bool SendEngineer) PlanEnemyHeld(TechSiteState state, bool reachable) =>
 			state == TechSiteState.EnemyHeld ? (true, reachable) : (false, false);
 
+		/// <summary>ENG-HANDOFF (design 05 section 4.6.3, F4): true when the site's plan would send an engineer if it could reach it: a neutral site, or
+		/// an enemy-held one whose plan with a reachable route says SendEngineer. Only such a site may be offered to the transport.</summary>
+		public static bool WantsEngineer(TechSiteState state) =>
+			state == TechSiteState.Neutral || PlanEnemyHeld(state, true).SendEngineer;
+
 		/// <summary>Engineer demand from the open tech candidates: the ceiling of count x learned weight (permille).
 		/// There is no count cap: any number of open candidates is demanded. No candidates or a zero weight demand nothing.</summary>
 		public static int TechEngineerDemand(int openTechCandidates, int perOpenTechPermille)

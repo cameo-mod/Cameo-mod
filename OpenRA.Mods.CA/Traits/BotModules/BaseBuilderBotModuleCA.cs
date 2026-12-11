@@ -90,9 +90,6 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Tells the AI what building types are considered silos (resource storage).")]
 		public readonly FrozenSet<string> SiloTypes = FrozenSet<string>.Empty;
 
-		[Desc("Tells the AI what building types are considered fragile.")]
-		public readonly FrozenSet<string> FragileTypes = FrozenSet<string>.Empty;
-
 		[Desc("Production queues AI uses for buildings.")]
 		public readonly FrozenSet<string> BuildingQueues = new HashSet<string> { "Building" }.ToFrozenSet();
 
@@ -384,6 +381,12 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("TEAM-DEFEND-02: how often the attack picture is refreshed while a turret waits to be placed.")]
 		public readonly int TurretSupportScanTicks = 25;
 
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_turret_scan): the turret support attack picture counts the enemy armed mobile units the team's one visible-enemy scan lists for this bot instead of walking every mobile actor. Same units, same counts, same centroid; the order of the units does not matter to the picture. Off or no armed observation = the old walk.")]
+		public readonly bool UseTeamVisibleTurretScan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 DEV check (compiled into DEV logging builds only): each turret picture compares the team candidates with the old walk, after the same predicates, and logs a TEAM-VISIBLE MISMATCH line on a difference. Costs the old scan.")]
+		public readonly bool VerifyTeamVisibleTurretScan = false;
+
 		[Desc("C-07 / BASE-09 (AUDIT_CONFIG_01): army-first essential buildings (yards, refineries, power, tech chain, first copies, upgrade producers) ride at their own",
 			"cost like a planner want: the building cash floor (BuildingProductionMinCash) does not hold them. Gated by SwitchCondition; row pb_floor_essentials_exempt.")]
 		public readonly bool FloorEssentialsExempt = false;
@@ -604,6 +607,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): a READY building is placed at any legal cell of our own buildable area when the preferred zone (front/back advisor, base radius) has none; the front/back hold never vetoes; the saturation cancel fires only after a bounded whole-area search found no legal cell. Gated by SwitchCondition; row place_anywhere_01.")]
 		public readonly bool PlaceAnywhere = false;
+
+		[Desc("PERF-BB-01 Lane A (row perf_bb_sweep_memo): the own-building gap buffer is built once per sweep and gap, and the placement advisor's legal-cell list once per tick and key, instead of on every placement search. Same cells, same picks, less time per READY visit. Gated by SwitchCondition. Off = every search rebuilds both.")]
+		public readonly bool PerfSweepMemo = false;
 
 		[Desc("PLACE-ANYWHERE-02 (ChatGPT S10 review, row place_anywhere_02): the whole-area search of PLACE-ANYWHERE-01 covers the engine's own placement domain. A building with no RequiresBuildableArea is also searched over the whole map; with the lobby ally build option the allied buildable-area buildings in view are searched too; a pass that ended with no cell runs again (at most 3 times) when a provider appeared or left while it ran. Needs PlaceAnywhere. Gated by SwitchCondition. Off = PLACE-ANYWHERE-01 as it was.")]
 		public readonly bool PlaceAnywhereFullDomain = false;
@@ -909,6 +915,9 @@ namespace OpenRA.Mods.CA.Traits
 		readonly World world;
 		readonly Player player;
 		readonly ProductionCostCache costCache = new();
+
+		// FRAGILE-TEMPLATE-01: the fragile set = BotFragileRule.IsFragile over the ruleset; built once in Created.
+		FrozenSet<string> fragileNames = FrozenSet<string>.Empty;
 		internal int ProductionCost(ProductionQueue queue, ActorInfo actorInfo) => costCache.Get(queue, actorInfo);
 		PlayerResources playerResources;
 		IResourceLayer resourceLayer;
@@ -1455,6 +1464,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool NoSpaceBanArmed => Info.NoSpaceBan && switchesActive;
 		public bool LatchScopeArmed => Info.LatchScope && switchesActive;
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
+		public bool PerfSweepMemoArmed => Info.PerfSweepMemo && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
 
 		// CRAWL-POWER-01: a power plant that is the planner's active crawl link may start above the power target. Bounded per crawl episode:
@@ -1885,6 +1895,12 @@ namespace OpenRA.Mods.CA.Traits
 			return !targetTypes.IsEmpty && !targetTypes.Overlaps(Info.IgnoredUnitTargetTypes);
 		}
 
+		/// <summary>FRAGILE-TEMPLATE-01: the one fragile test the bot asks (BotFragile marker OR the transitional hand list).</summary>
+		public bool IsFragileType(string actorName) => fragileNames.Contains(actorName);
+
+		/// <summary>FRAGILE-TEMPLATE-01: the fragile name set (marker OR hand list) for the front/back planner.</summary>
+		public IReadOnlySet<string> FragileNames => fragileNames;
+
 		protected override void Created(Actor self)
 		{
 			PlayerPower = self.Owner.PlayerActor.TraitOrDefault<PowerManager>();
@@ -1899,6 +1915,15 @@ namespace OpenRA.Mods.CA.Traits
 			pathFinder = self.World.WorldActor.TraitOrDefault<IPathFinder>();
 			positionsUpdatedModules = self.Owner.PlayerActor.TraitsImplementing<IBotPositionsUpdated>().ToArray();
 			BaseExpansionModules = self.Owner.PlayerActor.TraitsImplementing<IBotBaseExpansion>().ToArray();
+
+			// FRAGILE-TEMPLATE-01: fragile = the BotFragile marker set (templates and special cases), read once from the ruleset.
+			var rulesActors = self.World.Map.Rules.Actors;
+			var markedFragile = rulesActors.Where(a => BotFragileRule.IsFragile(a.Value)).Select(a => a.Key).ToFrozenSet();
+			fragileNames = markedFragile;
+#if CAMEO_DEV_LOGGING
+			// FRAGILE-TEMPLATE-01: DEV dump of the marker list (the fragile set itself).
+			Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-MARKER-LIST count={markedFragile.Count} [{string.Join(",", markedFragile.OrderBy(n => n, StringComparer.Ordinal))}]");
+#endif
 
 			var i = 0;
 

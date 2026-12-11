@@ -218,6 +218,8 @@ Player:
 		# over the whole ground list could turn refused runs into repeated purchases. Production still goes through UnitBuilder only.
 		MaximumGroundTransportsPerType: 1
 		MaximumAirTransports: 1
+		# BOT-WORLD-MODEL-01 step 3 (S3a, row transport_topology): a bot without a live Frans map plans ground and landing-craft runs on the shared world topology (ai.yaml, World: BotTransportTopology). A bot with a live Frans map always reads that map.
+		UseSharedTransportTopology: true
 	FransMinelayerBotModule:
 		RequiresCondition: enable-fransbot
 	FransSupportPowerBotModule:

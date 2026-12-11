@@ -93,7 +93,7 @@ set above.
 | `DeployBotModule` | HARVESTED | CN3 done item `M_cn3_deploy` — `DeployBotModule.cs` in-tree |
 | `CNBridgeRepairBotModule` | HARVESTED | CN3 done item `X_cn3_bridge_repair` — `BridgeRepairBotModule.cs` in-tree |
 | `CNGarrisonBotModule` | IDEA | `GarrisonDefenseBotModule` + `LoadGarrisonerBotModuleCA` own garrison decisions |
-| `CNRegionManagerBotModule` | IDEA | Region worth/roles → `RegionRolesBotModule` + `IBotRegionRoles` + zone topology |
+| `CNRegionManagerBotModule` | IDEA | Region worth/roles → `RegionRolesBotModule` + `IBotRegionRoles` + zone topology (module and seam deleted BWM step 8 slice 2, 2026-12-11; never armed) |
 | `CNRepairManagerBotModule` | IDEA | `UnitRepairBotModule` (damaged-idle → repair facility) |
 | `CNCliffDemolitionBotModule` | REJECTED (content-blocked) | No `CNDestroyableCliff` actors exist in Cameo — nothing to shoot open |
 | `CNVeinholeAssaultBotModule` | REJECTED (content-blocked) | `forgotten_veinhole` is a nuke silo, not a force-fire veinhole |

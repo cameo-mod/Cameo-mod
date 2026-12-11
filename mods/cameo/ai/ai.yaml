@@ -66,9 +66,10 @@
 	# FRANS-GRANT-RM-01 (Orchestrator ruling c, 12-10; PERF_AUDIT_ALL_MODULES_01 f11ffbf8): the grant is back to `fransbot` only. No tier or personality bot runs the
 	# eight Frans services any more: they doubled our own modules (fog memory, tactical map, situation) with a world scan every 25 ticks per bot and a whole-map walk
 	# every 125/500 ticks, and no CA or Cameo module read them. The one Frans module a tier bot still runs is FransTransportCommanderBotModule (engt-transport above),
-	# which now counts only ENABLED services, so it runs on its null fallbacks. KNOWN GAP: without the strategic map there is no landing-craft (amphibious) engineer
-	# capture and no ground (APC/jeep) drop either: ground legs need the landmass topology, so they are never planned and no ground transport is produced for them.
-	# Only AIR drops stay. The transport port of BOT-WORLD-MODEL-01 restores ground and landing-craft drops on our own world model and then deletes the Frans module.
+	# which now counts only ENABLED services, so it runs on its null fallbacks. Without the strategic map it had no landmass topology, so no ground (APC/jeep) and no
+	# landing-craft drop was ever planned; only AIR drops stayed. GAP CLOSED by BOT-WORLD-MODEL-01 step 3 (S3a, row transport_topology): the tier bots now read the
+	# shared world topology (World: BotTransportTopology below, UseSharedTransportTopology on the module mount in fransbot.yaml), which restores ground and
+	# landing-craft planning on our own world model. With that row off the bots are air only again. S3b then deletes the Frans module.
 	# Pinned in EngtOrdersTest (TierBotsRunNoFransServiceModuleAndTheTransportProviderIsTheOnlyFransModule).
 	GrantConditionOnBotOwner@inc3f1:
 		Condition: inc3_frans_services
@@ -90,9 +91,6 @@
 		Bots: fransbot
 	GrantConditionOnBotOwner@plugspawn:
 		Condition: plug_spawn
-		Bots: fransbot
-	GrantConditionOnBotOwner@cn4regionroles:
-		Condition: cn4_region_roles
 		Bots: fransbot
 	# GC-1 (AI_ARCHITECTURE §12.19): garrison contest + enemy-garrison clear raids for genericbot.
 	# The arm flips these to the genericbot tier list in the increment A/B; default fransbot-only - inert on master.
@@ -4440,13 +4438,6 @@ Player:
 		# skipped by the demand gate, so non-carrier entries are harmless. BridgeHutActorTypes unset:
 		# every hut counts.
 		RepairerActorTypes: e6, ra1_engineer, ra2_allies_engineer, ra2_soviets_engineer, yuri_engineer, asianalliance_engineer, latinsyndicate_engineer, steelconsortium_engineer, naxis_engineeringtruck, futuretech_engineer, futuretech_repairdroid, tsengineer, ts_nod_engineer, cabal_engineer, engineer, d2k_hijacker, d2k_mechanic, terran_scv, tkm_engineer, atreides_engineer, corrino_engineer, harkonnen_engineer, plymouth_spider
-	# CN4 (AI_MASTER_PLAN §3, crystallized-nexus CNRegionManagerBotModule port): classifies each held zone
-	# graph region as Core / Economy / Military / Outpost (resource+space+security scoring, exclusive
-	# Core/Military with hold-timer locks) and publishes IBotRegionRoles. Belief reads stay fog-honest
-	# (RegionOwner counts own + remembered buildings). First consumer: DefenseCoveragePlanner fronts.
-	RegionRolesBotModule:
-		RequiresCondition: genericbot && cn4_region_roles
-		ConstructionYardTypes: td_gdi_constructionyard, td_nod_constructionyard, ra1_allies_constructionyard, ra1_soviets_constructionyard, japan_japaneseconstructionyard, ra2_soviets_constructionyard, ra2_allies_constructionyard, yuri_constructionyard, ts_gdi_constructionyard, ts_nod_constructionyard, forgotten_constructionyard, cabal_constructionyard, terran_commandcenter, protoss_nexus, zerg_hatchery, zerg_lair, zerg_hive, ixian_constructionyard, ordos_constructionyard, wc2_humans_townhall, wc2_orcs_greathall, asianalliance_constructionyard, latinsyndicate_syndicateconstructionyard, steelconsortium_consortiumconstructionyard, naxis_constructionyard, schwarzermond_constructionyard, futuretech_constructionyard, tkm_constructionyard
 	# CN3 (crystallized-nexus stealth-squad port): publishes the DetectCloaked carriers this bot
 	# has seen (fog memory + the observed type's public ruleset range) as IBotStealthDoctrine;
 	# the squad manager's stealth drafting and the Stealth squad states route around that
@@ -4561,6 +4552,7 @@ Player:
 	BotCounterDemandController:
 		RequiresCondition: genericbot
 	MasterAiBotModule:
+		UseTeamVisibleSituationScan: true
 		StalemateUrgencyEnabled: true
 		RaidFailuresBeforeDormant: 2
 		RequiresCondition: genericbot
@@ -4657,6 +4649,11 @@ Player:
 	BotOwnAssetIndex:
 		RequiresCondition: genericbot
 		OwnAssetIndex01: true
+	# BOT-WORLD-MODEL-01 step 4 (layer L1): the team's visible-enemy set. One world scan per team and tick; the squad manager's enemy scan reads it (UseTeamVisibleEnemyScan, armed per
+	# personality below, fogged scans only). Off (TeamVisibleSet01 false) = the bot joins no board and every reader keeps its own scan. Pinned in TeamVisibleSetWiringTest.
+	BotTeamObservation:
+		RequiresCondition: genericbot
+		TeamVisibleSet01: true
 	TacticalMapBotModule:
 		RequiresCondition: genericbot
 		TopologyLocomotors: tracked
@@ -4727,6 +4724,12 @@ Player:
 		CrawlGoalScout: true
 		# CRAWL-FIX-E X1 TEAM PARITY (ablation row crawl_parity_team; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C2, Leader GO): the crawl's army-parity gate reads own plus allied combat units against the remembered enemy army (the 12-09 E 6v6 read 1 army against 6 and refused 64% of the crawl), with the learned floor crawl.parity_floor_pct (prior = the difficulty-scaled ArmyParityPct). In a 1v1 it equals the old ratio.
 		CrawlParityTeam: true
+		# PERF-EXP-ENG-01 item 1 (row perf_field_proximity): the per-field scan reads buildings, guards and refineries through a bucket grid; same values as the plain scans, less time per replan.
+		PerfFieldProximity: true
+		# PERF-EXP-ENG-01 item 4 (row perf_exp_load_models): the field and zone models are built in the loading screen, not at the first replan (tick 250, 113 ms); checked and dropped if the map read differently by then.
+		PerfLoadModels: true
+		# MIDDLE-01 (PLAYTEST_20261210_INFORMAL_BEHAV_RCA_01 B1, Orchestrator ruling R-b): the parity floor does not gate a crawl link inside the own defence cover (armed-building value >= FrontCoverMinValue within FrontCoverRadiusCells of the frontier); it applies only beyond cover.
+		CrawlParityCoverExempt: true
 		# CRAWL-FIX-E X2 FLAP GUARD (ablation rows crawl_goal_flap_guard and crawl_parity_clock_hold; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3, Leader GO): the goal's challenger is the itinerary entry that is then picked (249 of 407 releases in the 12-09 E playtest were same-plan flaps that reset the stall clock); a same-plan re-commit keeps the clocks; a parity refusal starts the pause clock and holds the stall clock for at most CrawlMaxPause ticks.
 		CrawlGoalFlapGuard: true
 		# CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4, Leader GO with K1): the queue probes the crawl's forward search before it claims the link; a proven exhaustion keeps the cash and the QUEUE-BUSY rescue starts the next item (the target parks), and when the rescue finds nothing the link starts as on master if it is affordable with a legal base cell (62 of 128 crawl links in the 12-09 E playtest were paid and then put at a base cell). A found cell is reused at placement.
@@ -4944,6 +4947,8 @@ Player:
 		PriorityPassAllCandidates: true
 		# C7 slice (b) (FIX-C7): a refused capture site waits its learned backoff before the next route check (switch ER_route_retry; row engineer.route_retry_backoff). ARMED.
 		RouteRetryEnabled: true
+		# ENG-HANDOFF (BOT-WORLD-MODEL-01 step 3, design 05 section 4.6): a capture whose foot route is refused, or whose target is on another landmass, is offered to the transport provider (one call per bot per tick; hand-off memo with the route-retry wait). ARMED, row eng_transport_handoff.
+		TransportHandoff: true
 		CheckCaptureTargetsForVisibility: false
 		MinimumCaptureDelay: 125
 		MaximumCaptureTargetOptions: 25
@@ -4954,6 +4959,8 @@ Player:
 		FogEngCrate: true
 		# FOG-REMEMBER-01 (Orchestrator GO 11-28): genericbot engineers judge an unseen candidate or defender by its frozen record; row fog_remember. Classic untouched.
 		FogRemember: true
+		# PERF-EXP-ENG-01 item 3 (row perf_capture_prefilter): the random-owner capture scan tests for a CaptureManager before the fog judgment; same candidates and order.
+		PerfCapturePrefilter: true
 	# Try to get a MCV from a crate if we don't have one
 	CratePickupBotModule:
 		RequiresCondition: classicbot || genericbot # && nobase no conyard condition defined in player.yaml
@@ -4976,6 +4983,12 @@ Player:
 		RequiresCondition: genericbot && personality-rush
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
+		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleAirScan: true
+		UseTeamVisibleStalemateScan: true
+		UseTeamVisibleM13Scan: true
+		UseTeamVisibleSeatArmies: true
+		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -5234,6 +5247,12 @@ Player:
 		RequiresCondition: genericbot && personality-turtle
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
+		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleAirScan: true
+		UseTeamVisibleStalemateScan: true
+		UseTeamVisibleM13Scan: true
+		UseTeamVisibleSeatArmies: true
+		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -5489,6 +5508,12 @@ Player:
 		RequiresCondition: genericbot && personality-tech
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
+		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleAirScan: true
+		UseTeamVisibleStalemateScan: true
+		UseTeamVisibleM13Scan: true
+		UseTeamVisibleSeatArmies: true
+		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -5743,6 +5768,12 @@ Player:
 		RequiresCondition: genericbot && personality-expansion
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
+		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleAirScan: true
+		UseTeamVisibleStalemateScan: true
+		UseTeamVisibleM13Scan: true
+		UseTeamVisibleSeatArmies: true
+		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -5996,6 +6027,12 @@ Player:
 		RequiresCondition: genericbot && personality-steamroller
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
+		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleAirScan: true
+		UseTeamVisibleStalemateScan: true
+		UseTeamVisibleM13Scan: true
+		UseTeamVisibleSeatArmies: true
+		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -6248,6 +6285,12 @@ Player:
 		RequiresCondition: genericbot && personality-guerrilla
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
+		UseTeamVisibleEnemyScan: true
+		UseTeamVisibleAirScan: true
+		UseTeamVisibleStalemateScan: true
+		UseTeamVisibleM13Scan: true
+		UseTeamVisibleSeatArmies: true
+		UseTeamVisibleDesireScan: true
 		RetreatRallyEnabled: true
 		AggTeamEnabled: true
 		AggressionEnabled: true
@@ -6622,6 +6665,8 @@ Player:
 		MinelayerSingleOwner: true
 		RequiresCondition: genericbot
 		FogMinelayer: true
+		# BOT-WORLD-MODEL-01 step 4 (row team_visible_minelayer_scan): the observed-cell pick reads the team's one visible-enemy scan; genericbot only.
+		UseTeamVisibleMinelayerScan: true
 		MinelayingActorTypes: ra1_allies_minelayer
 		IgnoredEnemyTargetTypes: Structure, Defense, Air, Obstacle
 		UseEnemyLocationTargetTypes: Structure, Defense
@@ -6684,6 +6729,8 @@ Player:
 		EarlyDefWaiverTicks: 3000
 		# TEAM-DEFEND-02 (USER 11-24): tm_ally_turret_support: while an own or allied base is attacked every ready ground turret is placed at its max weapon range from the attackers; genericbot only.
 		TeamTurretSupport: true
+		# BOT-WORLD-MODEL-01 step 4 (row team_visible_turret_scan): the turret support picture reads the team's one visible-enemy scan; genericbot only.
+		UseTeamVisibleTurretScan: true
 		# TURRET-NOHOLD-01 (row turret_no_hold, OFF until the A/B arms it): a READY ground turret is never held; no in-range support cell = the attacked building's legal cluster, then the own base; genericbot only.
 		TurretNoHold: true
 		# FOG-DEFENCE-TARGET-01 (row fog_defence_target, Leader order, R03-10 side): the defence placement's closest-enemy-structure anchor (BuildingType.Defense fallback + crawl base-cell fallback) comes from enemy buildings in sight or remembered (frozen ghosts) only; nothing known = the base centre. Off = the old world scan. genericbot only; classic keeps the world scan.
@@ -6707,6 +6754,8 @@ Player:
 		PlaceAnywhereFullDomain: true
 		# CRAWL-POWER-01 (row crawl_power_exempt): the planner's active crawl link may start above the power target, bounded per crawl episode.
 		CrawlPowerExempt: true
+		# PERF-BB-01 Lane A (row perf_bb_sweep_memo): the gap buffer and the advisor's legal cells are built once per sweep and reused; same cells and picks, less time per READY visit.
+		PerfSweepMemo: true
 		# QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (MCV prerequisite first); a latch or another item's hold never stops it; BuildingDelays and BuildingLimits stand; row queue_busy_01.
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.
@@ -6838,7 +6887,6 @@ Player:
 		SiloTypes: silo, ra1_oresilo, terran_supplydepot, protoss_pylon, zerg_overlord, d2k_silo, wc2_humans_elvenlumbermill, wc2_orcs_trolllumbermill, tkm_powerplant, atreides_storagesilo, corrino_storagesilo, harkonnen_storagesilo, atreides_refinery, corrino_refinery, harkonnen_refinery, eden_smelter_common, eden_smelter_rare, plymouth_smelter_common, plymouth_smelter_rare, eden_storage_common, plymouth_storage_common
 		AntiAirTypes: td_nod_samsite, td_gdi_skyshield, td_gdi_advancedguardtower, ra1_allies_aagun, ra1_soviets_samsite, ra1_allies_camopillbox, japan_japanesemgnest, ra2_allies_patriotmissilesystem, ra2_soviets_flakcannon, yuri_gatlingcannon, yrngbnkr.bot, ixian_rocketturret, asianalliance_pulsar, asianalliance_hyperionprojector, steelconsortium_antiairquantummissileturret, latinsyndicate_smlturret, latinsyndicate_latinaadefender, naxis_flak88, ordos_laserturret, schwarzermond_lasertower, futuretech_multiturretsystem, terran_missileturret, zerg_creepcolony, zerg_creepcolony_defense, tkm_quadturretbunker, atreides_rocketturret, corrino_rocketturret, harkonnen_rocketturret, harkonnen_autogunturret, eden_gp_laser, plymouth_gp_rpg
 		DefenseTypes: td_gdi_guardtower, td_gdi_advancedguardtower, td_nod_gunturret, td_nod_laserturret, td_nod_obeliskoflight, ra1_allies_pillbox, ra1_allies_camopillbox, ra1_allies_gunturret, ra1_allies_gapgenerator, ra1_allies_bastionartillerybunker, ra1_soviets_flametower, ra1_soviets_teslacoil, japan_waveforceturret, ra2_allies_pillbox, ra2_allies_prismtower, ra2_allies_grandcannon, ra2_soviets_battlebunker, ra2_soviets_sentrygun, ra2_soviets_flakcannon, ra2_soviets_teslacoil, yuri_gatlingcannon, yuri_tankbunker, asianalliance_sentryflamer, asianalliance_cgpnch, asianalliance_railtower, asianalliance_chaostower, asianalliance_plasmacannon, ixian_machinegunturret, ixian_gunturret, ixian_rocketturret, ixian_stormlasher, steelconsortium_consortiumsentryturret, steelconsortium_quantumcannon, steelconsortium_bfg10000, latinsyndicate_latinsentrygun, latinsyndicate_bunkertower, latinsyndicate_defensebureau, latinsyndicate_smlturret, naxis_rifletower, naxis_flak88, schwarzermond_lasertower, schwarzermond_sturmcannon, futuretech_multiturretsystem, futuretech_frostbiteturret, ordos_laserturret, ordos_chemturret, terran_bunker, zerg_creepcolony, zerg_creepcolony_defense, protoss_photoncannon, wc2_humans_humanscouttower, wc2_humans_sunwell, wc2_orcs_orcwatchtower, tkm_bunker, tkm_tankturretbunker, atreides_gunturret, atreides_rocketturret, corrino_gunturret, corrino_rocketturret, harkonnen_autogunturret, harkonnen_flameturret, harkonnen_rocketturret, harkonnen_devastatorturret, eden_gp_emp, eden_gp_laser, eden_gp_railgun, plymouth_gp_microwave, plymouth_gp_rpg, plymouth_gp_stickyfoam
-		FragileTypes: ra1_allies_techcenter, ra1_soviets_techcenter, japan_japanesetechcenter, japan_japaneseshrine, ra1_soviets_missilesilo, ra1_allies_chronosphere, ra1_soviets_ironcurtain, ra1_allies_reinforcementpad, ra2_allies_battlelab, ra2_soviets_battlelab, yuri_battlelab, yuri_lunarcommandcenter, ra2_allies_orepurifier, ra2_soviets_nuclearreactor, ra2_soviets_industrialplant, yuri_cloningvats, ra2_allies_weathercontrolcenter, ra2_allies_chronosphere, ra2_soviets_nuclearmissilesilo, ra2_soviets_ironcurtain, yuri_psychicdominator, yuri_geneticmutator, asianalliance_battlelab, asianalliance_advancedcommunicationcenter, asianalliance_chaosstorminductor, asianalliance_militaryacademy, ixian_ixresearchcenter, ixian_starport, ordos_ixresearchcenter, ordos_starport, ixian_supercomputer, oilb.building, ra2_oilderrick, d2k_spicesifter, steelconsortium_consortiumbattlelab, latinsyndicate_spycenter, latinsyndicate_defensebureau, latinsyndicate_recyclingcenter, latinsyndicate_topolsilo, naxis_academy, naxis_techcenter, naxis_sausagefactory, naxis_beerfactory, naxis_naxirocketsilo, schwarzermond_techcenter, schwarzermond_moondairyfarm, schwarzermond_meteortractionray, futuretech_battlelab, futuretech_hypercore, terran_engineeringbay, terran_academy, terran_armory, terran_sciencefacility, terran_missilesilo, wc2_humans_humangoldmine_bot, wc2_orcs_orcgoldmine_bot, tkm_techcenter, atreides_outpost, corrino_outpost, atreides_hightechfactory, corrino_hightechfactory, harkonnen_hightechfactory, atreides_ixresearchcenter, corrino_ixresearchcenter, harkonnen_ixresearchcenter, atreides_palace, corrino_palace, harkonnen_palace, eden_lab_basic, eden_lab_standard, eden_lab_advanced, eden_spaceport, eden_dirt, plymouth_basic_lab, plymouth_lab_standard, plymouth_lab_advanced, plymouth_spaceport, plymouth_dirt
 		BuildingIntervals:
 		#Refinery
 		#Barracks
@@ -7009,7 +7057,6 @@ Player:
 		SiloTypes: silo, ra1_oresilo, terran_supplydepot, protoss_pylon, zerg_overlord, d2k_silo, wc2_humans_elvenlumbermill, wc2_orcs_trolllumbermill, tkm_powerplant, atreides_storagesilo, corrino_storagesilo, harkonnen_storagesilo, atreides_refinery, corrino_refinery, harkonnen_refinery, eden_smelter_common, eden_smelter_rare, plymouth_smelter_common, plymouth_smelter_rare, eden_storage_common, plymouth_storage_common
 		AntiAirTypes: td_nod_samsite, td_gdi_skyshield, td_gdi_advancedguardtower, ra1_allies_aagun, ra1_soviets_samsite, ra1_allies_camopillbox, japan_japanesemgnest, ra2_allies_patriotmissilesystem, ra2_soviets_flakcannon, yuri_gatlingcannon, yrngbnkr.bot, ixian_rocketturret, asianalliance_pulsar, asianalliance_hyperionprojector, steelconsortium_antiairquantummissileturret, latinsyndicate_smlturret, latinsyndicate_latinaadefender, naxis_flak88, ordos_laserturret, schwarzermond_lasertower, futuretech_multiturretsystem, terran_missileturret, zerg_creepcolony, zerg_creepcolony_defense, tkm_quadturretbunker, atreides_rocketturret, corrino_rocketturret, harkonnen_rocketturret, harkonnen_autogunturret, eden_gp_laser, plymouth_gp_rpg
 		DefenseTypes: td_gdi_guardtower, td_gdi_advancedguardtower, td_nod_gunturret, td_nod_laserturret, td_nod_obeliskoflight, ra1_allies_pillbox, ra1_allies_camopillbox, ra1_allies_gunturret, ra1_allies_gapgenerator, ra1_allies_bastionartillerybunker, ra1_soviets_flametower, ra1_soviets_teslacoil, japan_waveforceturret, ra2_allies_pillbox, ra2_allies_prismtower, ra2_allies_grandcannon, ra2_soviets_battlebunker, ra2_soviets_sentrygun, ra2_soviets_flakcannon, ra2_soviets_teslacoil, yuri_gatlingcannon, yuri_tankbunker, asianalliance_sentryflamer, asianalliance_cgpnch, asianalliance_railtower, asianalliance_chaostower, asianalliance_plasmacannon, ixian_machinegunturret, ixian_gunturret, ixian_rocketturret, ixian_stormlasher, steelconsortium_consortiumsentryturret, steelconsortium_quantumcannon, steelconsortium_bfg10000, latinsyndicate_latinsentrygun, latinsyndicate_bunkertower, latinsyndicate_defensebureau, latinsyndicate_smlturret, naxis_rifletower, naxis_flak88, schwarzermond_lasertower, schwarzermond_sturmcannon, futuretech_multiturretsystem, futuretech_frostbiteturret, ordos_laserturret, ordos_chemturret, terran_bunker, zerg_creepcolony, zerg_creepcolony_defense, protoss_photoncannon, wc2_humans_humanscouttower, wc2_humans_sunwell, wc2_orcs_orcwatchtower, tkm_bunker, tkm_tankturretbunker, atreides_gunturret, atreides_rocketturret, corrino_gunturret, corrino_rocketturret, harkonnen_autogunturret, harkonnen_flameturret, harkonnen_rocketturret, harkonnen_devastatorturret, eden_gp_emp, eden_gp_laser, eden_gp_railgun, plymouth_gp_microwave, plymouth_gp_rpg, plymouth_gp_stickyfoam
-		FragileTypes: ra1_allies_techcenter, ra1_soviets_techcenter, japan_japanesetechcenter, japan_japaneseshrine, ra1_soviets_missilesilo, ra1_allies_chronosphere, ra1_soviets_ironcurtain, ra1_allies_reinforcementpad, ra2_allies_battlelab, ra2_soviets_battlelab, yuri_battlelab, yuri_lunarcommandcenter, ra2_allies_orepurifier, ra2_soviets_nuclearreactor, ra2_soviets_industrialplant, yuri_cloningvats, ra2_allies_weathercontrolcenter, ra2_allies_chronosphere, ra2_soviets_nuclearmissilesilo, ra2_soviets_ironcurtain, yuri_psychicdominator, yuri_geneticmutator, asianalliance_battlelab, asianalliance_advancedcommunicationcenter, asianalliance_chaosstorminductor, asianalliance_militaryacademy, ixian_ixresearchcenter, ixian_starport, ordos_ixresearchcenter, ordos_starport, ixian_supercomputer, oilb.building, ra2_oilderrick, d2k_spicesifter, steelconsortium_consortiumbattlelab, latinsyndicate_spycenter, latinsyndicate_defensebureau, latinsyndicate_recyclingcenter, latinsyndicate_topolsilo, naxis_academy, naxis_techcenter, naxis_sausagefactory, naxis_beerfactory, naxis_naxirocketsilo, schwarzermond_techcenter, schwarzermond_moondairyfarm, schwarzermond_meteortractionray, futuretech_battlelab, futuretech_hypercore, terran_engineeringbay, terran_academy, terran_armory, terran_sciencefacility, terran_missilesilo, wc2_humans_humangoldmine_bot, wc2_orcs_orcgoldmine_bot, tkm_techcenter, atreides_outpost, corrino_outpost, atreides_hightechfactory, corrino_hightechfactory, harkonnen_hightechfactory, atreides_ixresearchcenter, corrino_ixresearchcenter, harkonnen_ixresearchcenter, atreides_palace, corrino_palace, harkonnen_palace, eden_lab_basic, eden_lab_standard, eden_lab_advanced, eden_spaceport, eden_dirt, plymouth_basic_lab, plymouth_lab_standard, plymouth_lab_advanced, plymouth_spaceport, plymouth_dirt
 		BuildingIntervals:
 		#Refinery
 		#Barracks
@@ -7609,6 +7656,15 @@ Player:
 
 World:
 	BeaconTracker:
+	# BOT-WORLD-MODEL-01 step 3 (S3a, ablation row transport_topology; design BOT_WORLD_MODEL_01_STEP3_TRANSPORT_DESIGN_04): the static transport topology of the map
+	# (ground landmass and naval region per cell, and the shore pairs between them), built once while the map loads and only when a bot plays. The transport
+	# commander of a bot without a live Frans strategic map reads it for ground and landing-craft planning. Off (TransportTopology01 false) = nothing is built and
+	# the tier bots use air transports only. The probe actors equal those of FransStrategicMapBotModule in fransbot.yaml; keep them equal.
+	# Pinned in TransportTopologyWiringTest.
+	BotTransportTopology:
+		TransportTopology01: true
+		GroundProbeActorType: td_gdi_battletank
+		NavalProbeActorType: ra1_allies_gunboat
 	UnitCompositionsBotModule:
 		Composition@TDGDIArmorPush:
 			UnitQueues: Vehicle, RAVehicle

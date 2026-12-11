@@ -47,8 +47,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 		[TestCase("cn3deploy")]
 		[TestCase("cn3bridgerepair")] // USER 11-24: waits for properly repairable bridges
-		[TestCase("cn4regionroles")]
-		public void DeployBridgeRepairAndRegionRolesStayFransbotOnly(string grant)
+		public void DeployAndBridgeRepairStayFransbotOnly(string grant)
 		{
 			Assert.That(Bots(grant), Is.EqualTo(new[] { "fransbot" }));
 		}

@@ -83,6 +83,7 @@ ra2_soviets_teslareactor:
 	ProvidesPrerequisite@buildingname:
 
 ra2_soviets_nuclearreactor:
+	BotFragile:
 	Inherits: ^RA2Building
 	Inherits@sell: ^RA2SSpawnActorsOnSell
 	Inherits@power: ^PowerPlant

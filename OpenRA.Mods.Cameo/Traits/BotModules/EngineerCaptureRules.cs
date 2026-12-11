@@ -74,6 +74,110 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
+	/// <summary>ENG-HANDOFF (design 05 section 4.6): what the last transport hand-off for one (target, engineer landmass) pair ended as.</summary>
+	public enum ReachVerdict : byte { HandoffQueued, HandoffRefused }
+
+	/// <summary>The memo key. LandmassId 0 = the engineer's landmass is not known (no topology): such a key never carries an Unreachable cause.</summary>
+	public readonly record struct ReachKey(uint TargetId, int LandmassId);
+
+	/// <summary>One hand-off answer and the three stamps it was given under. A hit needs all three unchanged and a tick before RetryTick.</summary>
+	public sealed class ReachMemo
+	{
+		public ReachVerdict Verdict;
+		public bool Unreachable;
+		public int Generation;
+		public int OwnerKey;
+		public int Availability;
+		public int Attempts;
+		public int RetryTick;
+	}
+
+	/// <summary>ENG-HANDOFF, pure and testable without a world. The memo only ever suppresses a transport hand-off (and its row); it never
+	/// suppresses the foot route test, because exposure changes tick by tick. A refusal waits the route-retry doubling wait, so a provider whose
+	/// stamp never moves is asked again after the wait, twice the wait, and so on up to the cap: the memo cannot freeze a site for a game.</summary>
+	public static class ReachMemoRules
+	{
+		/// <summary>The landmass verdict: true only when the topology is ready, the engineer's landmass is known, the target has at least one
+		/// known landmass around its footprint, and none of them is the engineer's. It is a label for the row and the memo; the caller still
+		/// runs the foot route test (the topology probe is a vehicle, and infantry may pass where it cannot).</summary>
+		public static bool OnOtherLandmass(bool topologyReady, int engineerLandmassId, IEnumerable<int> targetLandmassIds)
+		{
+			if (!topologyReady || engineerLandmassId == 0 || targetLandmassIds == null)
+				return false;
+
+			var any = false;
+			foreach (var id in targetLandmassIds)
+			{
+				if (id == 0)
+					continue;
+
+				if (id == engineerLandmassId)
+					return false;
+
+				any = true;
+			}
+
+			return any;
+		}
+
+		/// <summary>True when an entry exists and any of its three stamps differs from the current ones.</summary>
+		public static bool StampsMoved(Dictionary<ReachKey, ReachMemo> memos, ReachKey key, int generation, int ownerKey, int availability) =>
+			memos.TryGetValue(key, out var memo) && (memo.Generation != generation || memo.OwnerKey != ownerKey || memo.Availability != availability);
+
+		/// <summary>True = skip the hand-off silently: the same answer is still current and its wait has not ended.</summary>
+		public static bool Hit(Dictionary<ReachKey, ReachMemo> memos, ReachKey key, int generation, int ownerKey, int availability, int worldTick) =>
+			memos.TryGetValue(key, out var memo) && memo.Generation == generation && memo.OwnerKey == ownerKey
+				&& memo.Availability == availability && worldTick < memo.RetryTick;
+
+		/// <summary>Store the answer of one hand-off. Returns true when the verdict or its cause differs from the stored one (the caller writes
+		/// one row per change, not one per pass). A refusal lengthens the wait; an accepted run starts the next refusal from the base wait.
+		/// An Unreachable cause is never stored without a landmass id.</summary>
+		public static bool Store(Dictionary<ReachKey, ReachMemo> memos, ReachKey key, ReachVerdict verdict, bool unreachable,
+			int generation, int ownerKey, int availability, int worldTick, int baseTicks, int maxTicks)
+		{
+			unreachable &= key.LandmassId != 0;
+			var known = memos.TryGetValue(key, out var memo);
+			var changed = !known || memo.Verdict != verdict || memo.Unreachable != unreachable;
+			memo ??= new ReachMemo();
+			memo.Verdict = verdict;
+			memo.Unreachable = unreachable;
+			memo.Generation = generation;
+			memo.OwnerKey = ownerKey;
+			memo.Availability = availability;
+			memo.Attempts = verdict == ReachVerdict.HandoffQueued ? 0 : Math.Min(memo.Attempts + 1, RouteRetryRules.MaxAttempts);
+			memo.RetryTick = RouteRetryRules.NextTick(worldTick, RouteRetryRules.WaitTicks(baseTicks, maxTicks, memo.Attempts));
+			memos[key] = memo;
+			return changed;
+		}
+
+		/// <summary>Drop the entries of targets that are no longer live capture targets. The map stays bounded by live targets x landmasses.</summary>
+		public static int DropDead(Dictionary<ReachKey, ReachMemo> memos, Func<uint, bool> isLive)
+		{
+			List<ReachKey> dead = null;
+			foreach (var key in memos.Keys)
+				if (!isLive(key.TargetId))
+					(dead ??= []).Add(key);
+
+			if (dead == null)
+				return 0;
+
+			foreach (var key in dead)
+				memos.Remove(key);
+
+			return dead.Count;
+		}
+
+		/// <summary>The per-bot cap: at most one provider call per world tick across every refusal site. True = this call may go; the tick is taken.</summary>
+		public static bool TakeCallSlot(ref int lastCallTick, int worldTick)
+		{
+			if (lastCallTick == worldTick)
+				return false;
+
+			lastCallTick = worldTick;
+			return true;
+		}
+	}
+
 	/// <summary>C7 slice (c): the receipt rows of one ended capture attempt. Observation only, decision log only.</summary>
 	public static class CaptureReceipts
 	{

@@ -72,6 +72,13 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool RequestAbort(IBot bot, string runIdentity, Actor passenger, string reason) => false;
 
+		/// <summary>
+		/// ENG-HANDOFF (design 05 section 4.6): changes when the provider's answer to a run request may have changed for a reason the caller cannot see: a transport
+		/// entered or left its reach, a mission ended, a queued transport arrived. A caller that remembers a refusal asks again early when this moves. Side-effect
+		/// free for the caller. The default 0 never moves; every implementer must override it (pinned by EngTransportHandoffTest).
+		/// </summary>
+		int TransportAvailabilityVersion => 0;
+
 		/// <summary>True while the passenger waits for, rides in or is being unloaded from a transport.</summary>
 		bool IsHandlingPassenger(Actor passenger);
 

@@ -147,10 +147,13 @@ namespace OpenRA.Mods.CA.Traits
 		void StalemateObserve(StalemateBreakerSeatCA seat, int t)
 		{
 			var visibleWatch = new SortedDictionary<uint, (int X, int Y)>();
-			foreach (var a in World.Actors)
+			// BOT-WORLD-MODEL-01 step 4 (row team_visible_stalemate_scan): the old test is unconditional own visibility, which the team scan plus this bot's overlay answers (actor-id order, as the walk gave).
+			var obs = ArmedTeamObservation(Info.UseTeamVisibleStalemateScan, false);
+			IEnumerable<Actor> observedSource = obs != null ? obs.VisibleEnemies : World.Actors;
+			foreach (var a in observedSource)
 			{
 				if (a.IsDead || !a.IsInWorld || a.OccupiesSpace == null || a.Owner == null || Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy
-					|| !a.CanBeViewedByPlayer(Player))
+					|| !(obs != null ? obs.IsVisibleTo(a, Player) : a.CanBeViewedByPlayer(Player)))
 					continue;
 
 				var building = a.Info.HasTraitInfo<BuildingInfo>();
