@@ -612,7 +612,7 @@ ra1_soviets_kotinnucleartank:
 	ChangesHealth@SelfHealing:
 		Step: 96
 	Mobile:
-		Speed: 65
+		Speed: 75
 		TurnSpeed: 13
 	Turreted:
 		TurnSpeed: 13
