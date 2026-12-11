@@ -1556,10 +1556,6 @@ ra1_soviets_mobileironcurtain:
 		ShowSelectionBar: true
 		PauseOnCondition: disabled || blinded
 	# Unarmed, so the template's Attack trigger never fires: deploy when hit, at most one order a second.
-	IssueOrderToBot@AI:
-		OrderName: GrantTimedConditionOnDeploy
-		OrderTrigger: Damage
-		OrderInterval: 25
 	ProximityExternalCondition@MOBILEIRONCURTAIN:
 		RequiresCondition: mic-deployed
 		Condition: invulnerability
