@@ -49,7 +49,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		Ability,
 
 		// Timed ability (GrantTimedConditionOnDeploy): an in-place order, no Move and no lease. Fires when enough
-		// allied mobile units stand close and a visible enemy combatant is in reach. One order per charge.
+		// allied vehicles stand close and a visible enemy target is in reach. One order per charge. Needs Armed.
 		TimedAbility
 	}
 
@@ -85,14 +85,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Ticks to wait after deploying or undeploying before doing it again. Prevents oscillation.")]
 		public readonly int DeployCooldown = 150;
 
-		[Desc("TimedAbility: allied mobile units that must stand within TimedAllyRadius cells before deploying.")]
+		[Desc("TimedAbility: allied vehicles that must stand within TimedAllyRadius cells before deploying.")]
 		public readonly int TimedAllies = 3;
 
-		[Desc("TimedAbility: cell radius to count allied mobile units.")]
+		[Desc("TimedAbility: cell radius to count allied vehicles.")]
 		public readonly int TimedAllyRadius = 6;
 
-		[Desc("TimedAbility: a visible enemy combatant within this many cells is needed before deploying.")]
+		[Desc("TimedAbility: a visible enemy target within this many cells is needed before deploying.")]
 		public readonly int TimedEnemyRange = 8;
+
+		[Desc("TimedAbility: the group does nothing unless armed. Off in code; the yaml arms it.")]
+		public readonly bool Armed = false;
 	}
 
 	[TraitLocation(SystemActors.Player)]
@@ -148,9 +151,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Cooldown after deploy/undeploy to prevent oscillation
 		readonly Dictionary<Actor, int> deployCooldown = [];
 
-		// TimedAbility: the tick at which each unit is charged again. Tracked here from the trait's Info, because the
-		// trait's own charge state is private.
-		readonly Dictionary<Actor, int> timedReadyAt = [];
+		// TimedAbility: the tick of each unit's last timed order. A unit that still reads Ready is re-ordered only after
+		// DeployBotTimedRule.ReorderGapTicks, so a refused or dropped order does not flood the gate.
+		readonly Dictionary<Actor, int> timedLastOrderAt = [];
 
 		public DeployBotModule(Actor self, DeployBotModuleInfo info)
 			: base(info)
@@ -172,9 +175,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var dead in deployCooldown.Keys
 				.Where(a => a.IsDead || !a.IsInWorld).ToList())
 				deployCooldown.Remove(dead);
-			foreach (var dead in timedReadyAt.Keys
+			foreach (var dead in timedLastOrderAt.Keys
 				.Where(a => a.IsDead || !a.IsInWorld).ToList())
-				timedReadyAt.Remove(dead);
+				timedLastOrderAt.Remove(dead);
 
 			leases = BotUnitLeases.Of(player);
 			leasedUnits.RemoveWhere(a => a.IsDead || !a.IsInWorld);
@@ -189,19 +192,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.ToList();
 
 			// TimedAbility units (GrantTimedConditionOnDeploy) are not lease-checked: the order is in place (no Move) and
-			// claims nothing, so a squad-held unit is ordered too. Whether the order gate accepts that is the open question
-			// in the header above.
-			var timedDeployables = world.ActorsHavingTrait<GrantTimedConditionOnDeploy>()
-				.Where(a => !a.IsDead && a.IsInWorld && a.Owner == player)
-				.OrderBy(a => a.ActorID)
-				.ToList();
+			// claims nothing. A squad-held unit is ordered through the gate's self-ability pass only (BotSelfAbility: the
+			// TimedIssuer and TimedOrder pair), which passes this one order. The scan runs only when an armed timed group exists.
+			var timedDeployables = Info.Groups.Values.Any(g => g.Mode == DeployBotMode.TimedAbility && g.Armed)
+				? world.ActorsHavingTrait<GrantTimedConditionOnDeploy>()
+					.Where(a => !a.IsDead && a.IsInWorld && a.Owner == player)
+					.OrderBy(a => a.ActorID)
+					.ToList()
+				: new List<Actor>();
 
 			foreach (var group in Info.Groups.Values)
 			{
 				if (group.Mode == DeployBotMode.TimedAbility)
 				{
-					foreach (var unit in timedDeployables.Where(a => group.ActorTypes.Count == 0 || group.ActorTypes.Contains(a.Info.Name)))
-						TickTimedAbility(bot, unit, group);
+					if (group.Armed)
+						foreach (var unit in timedDeployables.Where(a => group.ActorTypes.Count == 0 || group.ActorTypes.Contains(a.Info.Name)))
+							TickTimedAbility(bot, unit, group);
 
 					continue;
 				}
@@ -418,28 +424,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
-		// TimedAbility: fires the one-shot timed ability (GrantTimedConditionOnDeploy) when enough allied mobile units stand
-		// close and a visible enemy combatant is in reach. Readiness is tracked here from the trait's Info, one order per
-		// charge. The order is in place: no Move and no lease claim.
+		// TimedAbility: fires the one-shot timed ability (GrantTimedConditionOnDeploy) when enough allied vehicles stand close
+		// and a visible enemy target is in reach. One order per charge. The order is in place: no Move and no lease claim.
 		//
-		// Known gap: the trait's real cycle also includes its deploy and undeploy animation time, and an order that
-		// arrives while the trait is not Ready is dropped by its ResolveOrder. The readiness estimate is therefore
-		// early by that animation time, and a dropped order still restarts the estimate.
+		// Readiness is the trait's own Ready (charged, not paused, not disabled). A charged unit whose order the gate refused
+		// or dropped still reads Ready, so it is ordered again after DeployBotTimedRule.ReorderGapTicks.
 		void TickTimedAbility(IBot bot, Actor unit, DeployBotGroup group)
 		{
 			var timed = unit.TraitOrDefault<GrantTimedConditionOnDeploy>();
-			if (timed == null)
+			if (timed == null || !timed.Ready)
 				return;
 
-			var info = unit.Info.TraitInfo<GrantTimedConditionOnDeployInfo>();
 			var now = world.WorldTick;
-			if (!timedReadyAt.TryGetValue(unit, out var readyAt))
-			{
-				readyAt = DeployBotTimedRule.InitialReadyTick(now, info.StartsFullyCharged, info.CooldownTicks);
-				timedReadyAt[unit] = readyAt;
-			}
-
-			if (now < readyAt)
+			if (timedLastOrderAt.TryGetValue(unit, out var lastOrderAt) && !DeployBotTimedRule.ReorderDue(now, lastOrderAt))
 				return;
 
 			var order = (IIssueDeployOrder)timed;
@@ -451,22 +448,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!DeployBotTimedRule.TriggerMet(allies, enemyInReach, group.TimedAllies))
 				return;
 
+			// queued: false, so the order cancels the unit's current activity (a squad's move). A queued order would wait
+			// behind that activity. The unit is immobile while deployed, and the squad re-orders it afterwards.
 			bot.QueueOrder(order.IssueDeployOrder(unit, false));
-			timedReadyAt[unit] = DeployBotTimedRule.ReadyAfterOrder(now, info.DeployedTicks, info.CooldownTicks);
+			timedLastOrderAt[unit] = now;
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"TimedAbility {player.InternalName}: {unit.Info.Name} {unit.ActorID} deploys, allies={allies}, next_ready={timedReadyAt[unit]}");
+			Log.Write("debug", $"TimedAbility {player.InternalName}: {unit.Info.Name} {unit.ActorID} orders at {now}, allies={allies}");
 #endif
 		}
 
-		// Mobile allies within the radius, the same ally test TickSupport uses for nearbyAllies.
+		// Allied vehicles within the radius: what the Mobile Iron Curtain's aura protects (its description: "allied vehicles and
+		// buildings ... Does not affect infantry"). Infantry are Mobile with the foot locomotor, and aircraft are not vehicles.
+		// Buildings are not counted, because this trigger counts mobile allies.
 		int CountTimedAllies(Actor unit, int radius)
 		{
 			return world.FindActorsInCircle(unit.CenterPosition, WDist.FromCells(radius))
 				.Count(a =>
 					!a.IsDead && a.IsInWorld && a != unit
 					&& player.IsAlliedWith(a.Owner)
-					&& a.Info.HasTraitInfo<IMoveInfo>());
+					&& a.Info.HasTraitInfo<MobileInfo>()
+					&& a.Info.TraitInfo<MobileInfo>().Locomotor != "foot"
+					&& !a.Info.HasTraitInfo<AircraftInfo>());
 		}
 
 		// --- Deploy/Undeploy via IIssueDeployOrder ---
@@ -665,20 +668,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// Pure timing and trigger rules for DeployBotMode.TimedAbility, kept free of the world so the tests can pin them.
 	public static class DeployBotTimedRule
 	{
-		// The first tick a unit may be ordered. A fully charged trait is Ready at once. Any other is assumed to have
-		// just begun its cooldown when the module first sees it.
-		public static int InitialReadyTick(int now, bool startsFullyCharged, int cooldownTicks)
+		// Ticks between two timed orders to one unit while it still reads Ready (an order the gate refused or dropped leaves it Ready).
+		public const int ReorderGapTicks = 50;
+
+		public static bool ReorderDue(int now, int lastOrderAt)
 		{
-			return startsFullyCharged ? now : now + Math.Max(0, cooldownTicks);
+			return now - lastOrderAt >= ReorderGapTicks;
 		}
 
-		// The tick the unit is Ready again after an order at `now`: the deployed window, then the cooldown.
-		public static int ReadyAfterOrder(int now, int deployedTicks, int cooldownTicks)
-		{
-			return now + Math.Max(0, deployedTicks) + Math.Max(0, cooldownTicks);
-		}
-
-		// Both conditions: enough allied mobile units in range, and a visible enemy combatant in reach.
+		// Both conditions: enough allied vehicles in range, and a visible enemy target in reach.
 		public static bool TriggerMet(int allies, bool enemyInReach, int minAllies)
 		{
 			return enemyInReach && allies >= minAllies;

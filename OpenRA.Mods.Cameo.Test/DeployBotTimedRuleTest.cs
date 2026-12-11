@@ -15,39 +15,29 @@ using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// DEPLOY-ABILITY-01 Phase 1: DeployBotMode.TimedAbility (ra1_soviets_mobileironcurtain). The timing and trigger rules are
-	// pure; the source pins hold the timed path to its contract: an in-place order, no Move, no lease claim, and a scan that
-	// does not check leases.
+	// DEPLOY-ABILITY-01: DeployBotMode.TimedAbility (ra1_soviets_mobileironcurtain). The rules are pure; the source pins hold the
+	// timed path to its contract: an in-place order, no Move, no lease claim, the trait's own Ready as the charge model, a
+	// vehicle-only ally count, and the Armed flag that keeps the mode off in code.
 	[TestFixture]
 	public sealed class DeployBotTimedRuleTest
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
-		[Test]
-		public void FullyChargedTraitIsReadyAtOnce()
+		static string TimedPath(string text)
 		{
-			Assert.That(DeployBotTimedRule.InitialReadyTick(100, true, 750), Is.EqualTo(100));
+			var start = text.IndexOf("void TickTimedAbility(", StringComparison.Ordinal);
+			var end = text.IndexOf("// --- Deploy/Undeploy via IIssueDeployOrder ---", StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThan(0), "TickTimedAbility exists");
+			Assert.That(end, Is.GreaterThan(start), "the timed helpers sit before the deploy section");
+			return text.Substring(start, end - start);
 		}
 
 		[Test]
-		public void ChargingTraitWaitsOneCooldown()
+		public void ReorderGapIsFiftyTicks()
 		{
-			Assert.That(DeployBotTimedRule.InitialReadyTick(100, false, 750), Is.EqualTo(850));
-		}
-
-		[Test]
-		public void NegativeValuesDoNotMoveReadinessBackwards()
-		{
-			Assert.That(DeployBotTimedRule.InitialReadyTick(100, false, -5), Is.EqualTo(100));
-			Assert.That(DeployBotTimedRule.ReadyAfterOrder(100, 250, -5), Is.EqualTo(350));
-			Assert.That(DeployBotTimedRule.ReadyAfterOrder(100, -1, 750), Is.EqualTo(850));
-		}
-
-		[Test]
-		public void ReadyAgainAfterTheDeployedWindowAndTheCooldown()
-		{
-			// The iron curtain's values: DeployedTicks 250, CooldownTicks 750.
-			Assert.That(DeployBotTimedRule.ReadyAfterOrder(1000, 250, 750), Is.EqualTo(2000));
+			Assert.That(DeployBotTimedRule.ReorderGapTicks, Is.EqualTo(50));
+			Assert.That(DeployBotTimedRule.ReorderDue(1049, 1000), Is.False, "49 ticks: still in the gap");
+			Assert.That(DeployBotTimedRule.ReorderDue(1050, 1000), Is.True, "50 ticks: ordered again");
 		}
 
 		[Test]
@@ -62,27 +52,52 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TimedPathIssuesNoMoveAndClaimsNoLease()
 		{
-			var text = Source("mods/Cameo/Traits/BotModules/DeployBotModule.cs");
-			var start = text.IndexOf("void TickTimedAbility(", StringComparison.Ordinal);
-			var end = text.IndexOf("// --- Deploy/Undeploy via IIssueDeployOrder ---", StringComparison.Ordinal);
-			Assert.That(start, Is.GreaterThan(0), "TickTimedAbility exists");
-			Assert.That(end, Is.GreaterThan(start), "the timed helpers sit before the deploy section");
-
-			var timed = text.Substring(start, end - start);
+			var timed = TimedPath(Source("mods/Cameo/Traits/BotModules/DeployBotModule.cs"));
 			Assert.That(timed, Does.Not.Contain("\"Move\""), "no Move in the timed path");
 			Assert.That(timed, Does.Not.Contain("QueueLeased"), "no lease claim in the timed path");
 			Assert.That(timed, Does.Contain("bot.QueueOrder(order.IssueDeployOrder(unit, false));"));
+			Assert.That(timed, Does.Contain("queued: false"), "the comment states the cancel-activity consequence (review S3)");
 		}
 
 		[Test]
-		public void TimedScanIsNotLeaseChecked()
+		public void TimedPathOrdersOnlyAChargedUnitAndRetriesAfterTheGap()
+		{
+			var timed = TimedPath(Source("mods/Cameo/Traits/BotModules/DeployBotModule.cs"));
+			Assert.That(timed, Does.Contain("if (timed == null || !timed.Ready)"), "the trait's own Ready is the charge model");
+			Assert.That(timed, Does.Contain("DeployBotTimedRule.ReorderDue(now, lastOrderAt)"), "a refused or dropped order is retried after the gap");
+			Assert.That(timed, Does.Contain("FindNearestEnemy(unit, group.TimedEnemyRange)"), "the enemy check is the module's visible-enemy predicate");
+		}
+
+		[Test]
+		public void TheAllyCountIsVehiclesOnly()
 		{
 			var text = Source("mods/Cameo/Traits/BotModules/DeployBotModule.cs");
-			var start = text.IndexOf("var timedDeployables = ", StringComparison.Ordinal);
-			var end = text.IndexOf("foreach (var group in Info.Groups.Values)", start < 0 ? 0 : start, StringComparison.Ordinal);
-			Assert.That(start, Is.GreaterThan(0), "the timed scan exists");
-			Assert.That(end, Is.GreaterThan(start), "the group loop follows the timed scan");
-			Assert.That(text.Substring(start, end - start), Does.Not.Contain("IsClaimedByOther"));
+			var start = text.IndexOf("int CountTimedAllies(", StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThan(0), "CountTimedAllies exists");
+			var close = text.IndexOf("\n\t\t}", start, StringComparison.Ordinal);
+			Assert.That(close, Is.GreaterThan(start));
+			var body = text.Substring(start, close - start);
+			Assert.That(body, Does.Contain("Locomotor != \"foot\""), "infantry (foot) are not counted");
+			Assert.That(body, Does.Contain("HasTraitInfo<AircraftInfo>()"), "aircraft are not counted");
+			Assert.That(body, Does.Not.Contain("IMoveInfo"), "the any-mobile count is gone");
+		}
+
+		[Test]
+		public void TheTimedModeIsOffInCodeAndArmedOnlyByItsGroup()
+		{
+			var text = Source("mods/Cameo/Traits/BotModules/DeployBotModule.cs");
+			Assert.That(text, Does.Contain("public readonly bool Armed = false;"), "off in code");
+			Assert.That(text, Does.Contain("if (group.Armed)"), "an unarmed timed group does nothing");
+			Assert.That(text, Does.Contain("g.Mode == DeployBotMode.TimedAbility && g.Armed"), "the timed scan runs only for an armed group");
+		}
+
+		[Test]
+		public void TheGatePassIsTheTimedOrderOfTheModuleAndNothingElse()
+		{
+			var gate = Source("mods/Cameo/Traits/BotModules/BotSelfAbility.cs");
+			Assert.That(gate, Does.Contain("public const string TimedIssuer = \"DeployBotModule\";"));
+			Assert.That(gate, Does.Contain("public const string TimedOrder = \"GrantTimedConditionOnDeploy\";"));
+			Assert.That(gate, Does.Contain("var fromOwnTrigger = type == Issuer || (type == TimedIssuer && order == TimedOrder);"));
 		}
 	}
 }

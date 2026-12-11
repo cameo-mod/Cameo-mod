@@ -4429,6 +4429,7 @@ Player:
 			mic:
 				ActorTypes: ra1_soviets_mobileironcurtain
 				Mode: TimedAbility
+				Armed: true
 				TimedAllies: 3
 				TimedAllyRadius: 6
 				TimedEnemyRange: 8
@@ -4505,6 +4506,9 @@ Player:
 			zerg_greaterspire: zerg_spire
 	BotUnitLeaseRegistry:
 		EnforceAtOrderGate: true
+		# DEPLOY-ABILITY-01 (Orchestrator ruling): the Mobile Iron Curtain's timed deploy passes the gate for a squad-held unit
+		# (self-target, no Move, no lease). No other order is armed here.
+		SelfAbilityOrders: GrantTimedConditionOnDeploy
 		LeaseGenerationTokens: true
 		# CONSOLIDATE-FINISH L1: the first strict lane. The order gate refuses any order HarvesterBotModuleCA issues for a unit that holds no live lease (every one of its
 		# order sites claims the Harvest lease first). The value is the module TYPE name; an instance name such as HarvesterBotModuleCA@generic matches no issuer.

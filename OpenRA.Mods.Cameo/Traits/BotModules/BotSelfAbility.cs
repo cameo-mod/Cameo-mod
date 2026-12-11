@@ -28,6 +28,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The toggle order: it deploys an undeployed unit and UNDEPLOYS a deployed one, so it passes only in the deploy direction (C4).</summary>
 		public const string DeployOrder = "GrantConditionOnDeploy";
 
+		/// <summary>DEPLOY-ABILITY-01 (Orchestrator ruling): DeployBotModule may also issue the unit's timed order, and only that one (self-target, no Move, no lease).</summary>
+		public const string TimedIssuer = "DeployBotModule";
+
+		/// <summary>The timed ability order (GrantTimedConditionOnDeploy). It is one-way, so the C4 undeploy rule does not apply to it.</summary>
+		public const string TimedOrder = "GrantTimedConditionOnDeploy";
+
 		public const int MinGapTicks = 25;
 		public const int MaxGapTicks = 1500;
 
@@ -42,7 +48,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (armed == null || armed.Count == 0 || order == null || issuer == null)
 				return false;
 
-			if (hasTarget || grouped || isPlayerActor || BotIssuer.TypeOf(issuer) != Issuer || !armed.Contains(order))
+			var type = BotIssuer.TypeOf(issuer);
+			var fromOwnTrigger = type == Issuer || (type == TimedIssuer && order == TimedOrder);
+			if (hasTarget || grouped || isPlayerActor || !fromOwnTrigger || !armed.Contains(order))
 				return false;
 
 			return order != DeployOrder || undeployed;
