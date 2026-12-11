@@ -6888,6 +6888,8 @@ Player:
 		ExpYardP1RefineryEnabled: true
 		# EXP-FOLLOWUP-01 (d1) (row exp_site_ladder): the base-builder half of the M7 site ladder switch; nothing reads it before d2.
 		ExpSiteLadderEnabled: true
+		# G-REF-1 (CONSOLIDATE_FINISH_ROW_G_BRIEF_01_G_REF_1; Orchestrator: off in code, armed in yaml): the refinery law compares the live unclaimed anchors with the UNBOUND refineries in the queues, and the planner's own in-flight number reads the same count. Off = today's law; genericbot only.
+		RefInFlightUnbound: true
 		# p0-integration-01 (Opus 11-23): RATIO-2X-01 switched ON for the P0 acceptance test (the 2x mobile/static ratio at a
 		# defence start; row army_first_02_ratio). Classic shares this instance but has no IBotMobileStaticValues provider
 		# (MasterAiBotModule is genericbot), so its gate is Inert and records nothing.
