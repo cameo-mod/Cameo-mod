@@ -88,6 +88,13 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void NoRegistryOrdersAsBefore()
+		{
+			var source = RepoFile(Module);
+			Assert.That(source, Does.Contain("// No registry (classic): there is no claim to make, so the order goes out as before.\n\t\t\tif (leases == null)\n\t\t\t\treturn true;"), "a null registry passes the claim, it does not refuse the order");
+		}
+
+		[Test]
 		public void TheIncrementRowIsInPlace()
 		{
 			var rows = RepoFile("tools/ai/increment_switches.yaml");

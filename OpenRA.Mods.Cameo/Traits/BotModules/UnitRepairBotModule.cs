@@ -237,7 +237,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// UNIT-REPAIR-01: with the switch on, the claim is made here before the order, and a refused claim issues no order.
 		bool ClaimFirst(IBot bot, IBotUnitLeases leases, Actor actor)
 		{
-			if (leases != null && leases.TryClaim(actor, LeaseOwner, BotLeasePurpose.Repair, LeaseHeartbeatTicks()))
+			// No registry (classic): there is no claim to make, so the order goes out as before.
+			if (leases == null)
+				return true;
+
+			if (leases.TryClaim(actor, LeaseOwner, BotLeasePurpose.Repair, LeaseHeartbeatTicks()))
 			{
 				heldUnits.Add(actor);
 				return true;
