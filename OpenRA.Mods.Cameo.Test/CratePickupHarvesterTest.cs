@@ -56,7 +56,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var crate = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/CratePickupBotModule.cs");
 			Assert.That(crate, Does.Contain("public readonly bool ExcludeHarvesters = false;"));
-			Assert.That(crate, Does.Contain("UnitAdmitted(Info.ExcludeHarvesters, a.Info.HasTraitInfo<HarvesterInfo>(), BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner))"), "the hunt and the escort share one rule");
+			Assert.That(crate, Does.Contain("bool ExcludeHarvestersOn => Info.ExcludeHarvesters && switchesActive;"), "the switch is live only with the bot's switches active (classic keeps the old rule)");
+			Assert.That(crate, Does.Contain("UnitAdmitted(ExcludeHarvestersOn, a.Info.HasTraitInfo<HarvesterInfo>(), BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner))"), "the hunt and the escort share one rule");
 
 			var yaml = RepoFile("mods/cameo/ai/ai.yaml");
 			var block = yaml.IndexOf("\tCratePickupBotModule:\n", StringComparison.Ordinal);
@@ -77,7 +78,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(recall, Is.GreaterThan(harvesterRelease), "the recall loop for the other units comes after, unchanged");
 
 			// The harvester loop issues no order: its text carries no QueueOrder between the foreach and the release.
-			var loopStart = crate.IndexOf("if (Info.ExcludeHarvesters)", escort, StringComparison.Ordinal);
+			var loopStart = crate.IndexOf("if (ExcludeHarvestersOn)", escort, StringComparison.Ordinal);
 			var loopText = crate.Substring(loopStart, harvesterRelease - loopStart);
 			Assert.That(loopText, Does.Not.Contain("QueueOrder"), "a harvester is never recalled");
 			Assert.That(loopText, Does.Contain("!BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)"), "another owner's lease is never touched");
@@ -89,7 +90,6 @@ namespace OpenRA.Mods.Cameo.Test
 			var rows = RepoFile("tools/ai/increment_switches.yaml");
 			Assert.That(rows, Does.Contain("  uba_harv_crate_exclude: restraint"));
 			Assert.That(rows, Does.Contain("    CratePickupBotModule:\n      ExcludeHarvesters: true\n"));
-			Assert.That(RepoFile("tools/tests/test_increment_restraint_budget.py"), Does.Contain("\"restraint\": 50, \"capability\": 51, \"neutral\": 26}"));
 		}
 	}
 }

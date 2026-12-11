@@ -135,6 +135,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		// ChatGPT S6 F2 (row crate_safe_route).
 		AblationLatch ablateSafeRoute;
 		bool SafeRouteOn => Info.FollowSafeRoute && switchesActive && !ablateSafeRoute.Off(player, AblationIds.CrateSafeRoute);
+
+		// UBA-HARV-01: the switch is live only when the bot's switches are active (a classic bot keeps the old rule).
+		bool ExcludeHarvestersOn => Info.ExcludeHarvesters && switchesActive;
 		const int MaxSafeRouteWaypoints = 16;
 
 		// Paths a capped round already searched, per collector, locomotor and destination (S6 F2): a resumed scan goes on with the others, so unreachable crates
@@ -541,7 +544,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		IEnumerable<Actor> EligibleUnits(IBotUnitLeases leases) =>
 			world.ActorsHavingTrait<Mobile>().Where(a => a.Owner == player && a.IsInWorld && !a.IsDead
 				&& (Info.IncludedUnitTypes.Contains(a.Info.Name) || (Info.IncludedUnitTypes.Count < 1 && !Info.ExcludedUnitTypes.Contains(a.Info.Name)))
-				&& UnitAdmitted(Info.ExcludeHarvesters, a.Info.HasTraitInfo<HarvesterInfo>(), BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)));
+				&& UnitAdmitted(ExcludeHarvestersOn, a.Info.HasTraitInfo<HarvesterInfo>(), BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)));
 
 		static int UnitCost(Actor u) => u.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue;
 
@@ -597,7 +600,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			cellReservations.Clear();
 			// UBA-HARV-01: a harvester is never an escort. A crate lease it still holds from an earlier hunt is ended here, exactly, with no order.
-			if (Info.ExcludeHarvesters)
+			if (ExcludeHarvestersOn)
 				foreach (var h in world.ActorsHavingTrait<Mobile>().Where(a => a.Owner == player && a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<HarvesterInfo>()
 					&& !BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)).ToList())
 					BotMissionLease.EndExact(leases, h, LeaseOwner, BotLeasePurpose.Crate);
