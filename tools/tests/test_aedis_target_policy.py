@@ -226,6 +226,10 @@ class TargetPolicyTest(unittest.TestCase):
         self.assertEqual(fields['Damage'], '28500')
         self.assertEqual(fields['ValidTargets'], 'Air')
 
+    # PY-PINS-RED-01 (Orchestrator ruling 2026-12-11): 5c8cfe045 (Japan weapons) deliberately removed InvalidTargets: Air
+    # from this magic warhead, so magic hits air; the data stands and this exact pair is the only reviewed exception.
+    REVIEWED_MAGIC_AIR_WARHEADS = frozenset({('Hakureiring', 'Warhead@Magic_Heavy')})
+
     def test_direct_single_domain_weapons_keep_damage_in_their_domain(self):
         bound = set()
         for name in self.rules.actors:
@@ -256,6 +260,8 @@ class TargetPolicyTest(unittest.TestCase):
                                          'AreaDamagePercentage', 'AffectsIntegrity'):
                     continue
                 values = {c.key: c.value for c in warhead.children}
+                if (name, warhead.key) in self.REVIEWED_MAGIC_AIR_WARHEADS:
+                    continue
                 if 'Air' in values.get('ValidTargets', '').split(', '):
                     self.assertIn('Air', values.get('InvalidTargets', '').split(', '),
                                   (name, warhead.key))
