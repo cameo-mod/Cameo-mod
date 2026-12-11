@@ -1492,13 +1492,13 @@ ra1_soviets_stalinfist:
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
 	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
 	# MIC-DEPS-01 (USER): the medic and mechanic pattern. The unit stays unarmed; its zero-damage dummy
-	# (MicDummyTargeting) makes attack-move halt once an enemy is in range instead of driving into it.
+	# (SupportDummyTargeting) makes attack-move halt once an enemy is in range instead of driving into it.
 	-AutoTargetPriority@EPIC:
 	-RenderRangeCircle:
 	AttackFrontal:
 		FacingTolerance: 512
 	Armament@PRIMARY:
-		Weapon: MicDummyTargeting
+		Weapon: SupportDummyTargeting
 	AutoTarget:
 		DynamicWeaponPriority: true
 		# Defend: a bot's unit stops at its dummy target instead of following it (engine default AttackAnything -> AllowMove).
@@ -1551,14 +1551,14 @@ ra1_soviets_mobileironcurtain:
 	Inherits@selection: ^SelectableSupportUnit
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	# MIC-DEPS-01 (USER): the medic and mechanic pattern. The unit stays unarmed, but its zero-damage dummy
-	# (MicDummyTargeting) makes attack-move halt once an enemy is in range instead of driving into it.
+	# (SupportDummyTargeting) makes attack-move halt once an enemy is in range instead of driving into it.
 	# The epic target priority and the range circle of ^EpicVehicleTemplate are removed; the MIC gets its own red circle below.
 	-AutoTargetPriority@EPIC:
 	-RenderRangeCircle:
 	AttackFrontal:
 		FacingTolerance: 512
 	Armament@PRIMARY:
-		Weapon: MicDummyTargeting
+		Weapon: SupportDummyTargeting
 	AutoTarget:
 		DynamicWeaponPriority: true
 		# Defend: a bot's unit stops at its dummy target instead of following it (engine default AttackAnything -> AllowMove).

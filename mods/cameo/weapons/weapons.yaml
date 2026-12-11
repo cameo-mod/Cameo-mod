@@ -19132,11 +19132,11 @@ MADTankTargeting:
 	Projectile: InstantHit
 	Warhead@1Dam: TargetDamage
 
-# MIC-DEPS-01 (USER): zero-damage stop marker for the Mobile Iron Curtain and the Stalin Fist. Attack-move halts once an
-# enemy unit, defence or structure is in this range. It never damages and never deploys the MIC (DeployBotModule is the only issuer).
-MicDummyTargeting:
+# MIC-DEPS-01 (USER): one shared zero-damage stop marker for the Mobile Iron Curtain and the Stalin Fist, 10 cells as the USER asked.
+# Attack-move halts once an enemy unit, defence or structure is in this range. It never damages and never deploys the MIC (DeployBotModule is the only issuer).
+SupportDummyTargeting:
 	ValidTargets: Infantry, Vehicle, Structure, Defense
-	Range: 5c0
+	Range: 10c0
 	ReloadDelay: 50
 	Projectile: InstantHit
 	Warhead@1Dam: TargetDamage
