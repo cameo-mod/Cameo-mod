@@ -1487,7 +1487,7 @@ ra1_soviets_stalinfist:
 		Description: Mobile command vehicle.\n  Strong vs Vehicles, Infantry
 		BuildLimit: 1
 	Valued:
-		Cost: 7000
+		Cost: 4000
 	Tooltip:
 		Name: Stalin Fist
 	UpdatesPlayerStatistics:
@@ -1532,7 +1532,7 @@ ra1_soviets_mobileironcurtain:
 		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_techcenter, ~ra1_soviets_doctrine_heavyarmor
 		Description: Epic support vehicle.\n  Deploy to make allied vehicles and buildings within 6 cells invulnerable for 10 seconds (30 s cooldown).\n  Does not affect infantry.\n  Cannot move while active.\n  Unarmed
 	Valued:
-		Cost: 7000
+		Cost: 4000
 	Tooltip:
 		Name: Mobile Iron Curtain
 	UpdatesPlayerStatistics:
