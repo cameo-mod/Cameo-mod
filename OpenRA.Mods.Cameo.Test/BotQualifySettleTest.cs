@@ -90,6 +90,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void QualifiedWithTokenZeroIsRefusedByTheService()
+		{
+			// A caller that never captured a token (0 = unversioned) cannot renew exactly: the table never matches token 0, so Settle reports false and nothing changes.
+			var l = new Leases();
+			var token = Hold(l);
+
+			Assert.That(BotMissionLease.Settle(l, null, Owner, 0, BotLeasePurpose.Squad, 100, BotQualify.Qualified), Is.False);
+			Assert.That(l.LeaseOf(null).Value.Token, Is.EqualTo(token));
+		}
+
+		[Test]
 		public void DeferredKeepsAValidClaimAndCallsNothing()
 		{
 			var l = new Leases();
@@ -172,7 +183,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var contract = Source("mods/CA/Traits/BotModules/IBotUnitLeases.cs");
 			Assert.That(contract, Does.Contain("public enum BotQualify { Qualified, Deferred, Invalid }"));
-			Assert.That(contract, Does.Contain("public enum BotLeasePurpose { Squad, Scout, Beacon, Capture, Engineer, Crate, McvExpansion, Mission, Emergency, Repair, Garrison, Harvest }"), "E1 adds no purpose; Idle is E2 and goes last");
+			Assert.That(contract, Does.Contain("public enum BotLeasePurpose { Squad, Scout, Beacon, Capture, Engineer, Crate, McvExpansion, Mission, Emergency, Repair, Garrison, Harvest, Idle }"), "E1 adds no purpose; Idle (E2) goes last so every value keeps its number");
 			Assert.That(Source("mods/CA/TraitsInterfaces.cs"), Does.Contain("public enum BotOrderOutcome { LocallyQueued, Deferred, RefusedLocally, IssuedToWorld }"));
 			Assert.That(Source("mods/CA/Traits/BotModules/BotMissionLease.cs"), Does.Contain("public static bool Settle(IBotUnitLeases leases, Actor actor, string owner, long token, BotLeasePurpose purpose, int durationTicks, BotQualify verdict)"));
 		}

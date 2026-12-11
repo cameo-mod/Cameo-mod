@@ -134,17 +134,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// unless the purpose changes: a new mission is a new lease with a new token (Serial included: one identity), and the
 		/// old token goes stale. With the counter exhausted a NEW lease is refused (token 0); a renewal still works.
 		/// </summary>
-		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out long token)
+		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out long token) =>
+			TryClaim(key, owner, purpose, now, durationTicks, out token, out _);
+
+		/// <summary>
+		/// M2-e E2 (design 01 section 2.1, "Idle yields"): a lease held for <see cref="BotLeasePurpose.Idle"/> yields to ANY claim by another owner. The claim succeeds, the Idle lease ends
+		/// with <see cref="BotLeaseEndReason.Taken"/>, and the lease it replaced is reported in `yielded` (so the registry can tell the pool's owner). A lease of any other purpose still refuses
+		/// another owner. `yielded` is null on every other outcome.
+		/// </summary>
+		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out long token, out BotLease? yielded)
 		{
+			yielded = null;
 			var known = leases.TryGetValue(key, out var l);
 			var held = known && Live(key, l, now);
-			if (held && l.Owner != owner)
+			var yields = held && l.Owner != owner && l.Purpose == BotLeasePurpose.Idle;
+			if (held && l.Owner != owner && !yields)
 			{
 				token = 0;
 				return false;
 			}
 
-			var renewal = held && l.Purpose == purpose;
+			var renewal = held && !yields && l.Purpose == purpose;
 			if (!renewal && TokensExhausted)
 			{
 				token = 0;
@@ -160,7 +170,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (known && !held)
 				Notify(key, l, endReason, now);
 			else if (held && !renewal)
-				Notify(key, l, BotLeaseEndReason.Released, now);
+				Notify(key, l, yields ? BotLeaseEndReason.Taken : BotLeaseEndReason.Released, now);
+
+			if (yields)
+				yielded = l;
 
 			return true;
 		}
@@ -371,8 +384,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
+		// M2-e E2: an Idle holder is not a claim against anyone but itself (the pool yields to every module), so every other owner reads the unit as unclaimed.
 		public bool IsClaimedByOther(TKey key, string owner, int now) =>
-			leases.TryGetValue(key, out var l) && Live(key, l, now) && l.Owner != owner;
+			leases.TryGetValue(key, out var l) && Live(key, l, now) && l.Owner != owner && l.Purpose != BotLeasePurpose.Idle;
 
 		public BotLease? LeaseOf(TKey key, int now) =>
 			leases.TryGetValue(key, out var l) && Live(key, l, now) ? l : null;
@@ -625,6 +639,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("UBA-SPEC-01 L3-P (switch): the six parting sites (order, then release) go through BotMissionLease.OrderThenRelease. Off = the inline statements as before; the same orders and releases either way.")]
 		public readonly bool PartingOrderHelper = false;
 
+		[Desc("M2-e E2 (row idle_pool_lease): the squad manager's idle pool holds a lease (purpose Idle) for each pooled unit, so its own orders pass the strict order gate. The lease yields to every other module's claim.",
+			"Off = the pool is unleased as before.")]
+		public readonly bool IdlePoolLease = false;
+
 		[Desc("Modules whose orders from an attack response (an emergency) take a claimed unit over instead of being",
 			"refused; the old holder is told (IBotUnitLeaseLost).")]
 		public readonly HashSet<string> EmergencyModules = ["SquadManagerBotModuleCA"];
@@ -857,9 +875,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (actor == null || IsGone(actor))
 				return false;
 
-			if (table.TryClaim(actor, owner, purpose, world.WorldTick, durationTicks, out token))
+			if (table.TryClaim(actor, owner, purpose, world.WorldTick, durationTicks, out token, out var yielded))
 			{
 				Claims++;
+
+				// M2-e E2 (Idle yields): the pool's owner is told like any other holder whose unit was taken (IBotUnitLeaseLost, possibly deferred to its slot: design 02 K1).
+				if (yielded is BotLease idle)
+				{
+					IdleYields++;
+					TellPreempted(actor, idle.Owner, owner, purpose);
+				}
+
 				return true;
 			}
 
@@ -939,6 +965,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		BotLease? IBotUnitLeases.LeaseOf(Actor actor) => actor == null ? null : table.LeaseOf(actor, world.WorldTick);
 
 		public int Preempts { get; private set; }
+
+		/// <summary>M2-e E2: claims that took a unit from the idle pool (the Idle lease ended with reason Taken).</summary>
+		public int IdleYields { get; private set; }
 
 		bool IBotUnitLeases.Preempt(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks)
 		{
@@ -1034,6 +1063,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool IsMigratedLane(string issuer) => IsMigrated(Info.MigratedModules, issuer);
 
 		public bool PartingOrderHelperOn => Info.PartingOrderHelper;
+		public bool IdlePoolLeaseOn => Info.IdlePoolLease;
 
 		/// <summary>The rule, world-free: an issuer is migrated when the set names its instance or its module type. An empty set is a cheap no.</summary>
 		public static bool IsMigrated(ICollection<string> migrated, string issuer) =>
