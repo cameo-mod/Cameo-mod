@@ -41,6 +41,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		List<WVec> flushDockOffsets;
 		int flushReadRadius;
 		int flushNearMargin;
+		int flushAdjacent;
 		BuildingInfluence flushInfluence;
 
 		// FX3 carry state.
@@ -150,6 +151,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (bi == null)
 				return false;
 
+			// The adjacency is RequiresBuildableArea's (engine f63eb0d6). A refinery without it may be placed anywhere: no flush domain is defined, so the owner stays
+			// out (every reader reads Pending = the old paths).
+			var rba = ai.TraitInfoOrDefault<RequiresBuildableAreaInfo>();
+			if (rba == null)
+				return false;
+
 			if (flushSites.UseType(type, bi.Tiles(CPos.Zero).Select(t => new CVec(t.X, t.Y))) || flushActorInfo == null)
 			{
 				flushActorInfo = ai;
@@ -159,8 +166,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var extent = FootprintExtent(bi);
 
 				// The FallbackSnapshot read radius: footprint + max(Adjacent, dock reach) + 2.
-				flushReadRadius = extent + Math.Max(bi.Adjacent, dockReach) + 2;
-				flushNearMargin = 2 + 2 * extent + bi.Adjacent;
+				flushAdjacent = rba.Adjacent;
+				flushReadRadius = extent + Math.Max(flushAdjacent, dockReach) + 2;
+				flushNearMargin = 2 + 2 * extent + flushAdjacent;
 			}
 
 			flushInfluence ??= world.WorldActor.Trait<BuildingInfluence>();
@@ -270,7 +278,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (flushNearScratch.Count == 0 && flushSites.Verdict(key, out _) == RefineryFlushVerdict.Pending && !flushSites.NeedsTests(key))
 				return 0;
 
-			flushSites.Prepare(key, cells, RefineryFlushSites.CellsKeyOf(cells), flushNearScratch, RefineryFlushSites.CellsKeyOf(flushNearScratch), flushBi.Adjacent);
+			flushSites.Prepare(key, cells, RefineryFlushSites.CellsKeyOf(cells), flushNearScratch, RefineryFlushSites.CellsKeyOf(flushNearScratch), flushAdjacent);
 			if (!flushSites.Zones(key, out var zone0, out var zone1))
 				return 0;
 
