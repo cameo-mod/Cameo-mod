@@ -206,6 +206,28 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AResourceCellThatEmptiesRescansTheCellsAroundIt()
+		{
+			// Fable K1: a field whose only flush cell had its dock on ore reads None; the ore empties; the cells around that resource cell are re-tested and the field turns Placeable.
+			var s = TwoCellField(out var key, out _, out _);
+			var oreGone = false;
+			byte Test(CPos c) => oreGone && c == new CPos(13, 10) ? RefineryFlushSites.Encode(0, false) : RefineryFlushSites.Illegal;
+			s.Step(key, Test, 48);
+			Assert.That(s.Verdict(key, out _), Is.EqualTo(RefineryFlushVerdict.None));
+
+			oreGone = true;
+			s.Invalidate(new[] { new CPos(14, 10) }, 2);
+			s.Step(key, Test, 48);
+			Assert.That(s.Verdict(key, out _), Is.EqualTo(RefineryFlushVerdict.Placeable));
+
+			var flush = Source(Flush);
+			Assert.That(flush, Does.Contain("flushResourceEvents.CellChanged += FlushResourceChanged;"));
+			Assert.That(flush, Does.Contain("flushResourceEvents.CellChanged -= FlushResourceChanged;"));
+			var handler = Section(flush, "void FlushResourceChanged(CPos cell, string type)", "long FlushFieldKey(");
+			Assert.That(handler, Does.Contain("if (type != null || flushChangedAll)\n\t\t\t\treturn;\n\n\t\t\tflushChangedCells.Add(cell);"), "only an emptied cell; growth is left to the NOW test");
+		}
+
+		[Test]
 		public void AHarvesterOnTheRingKeepsTheVerdictAndThePlacerDefers()
 		{
 			// K1: the static test ignores the harvester (the moving-actor rule); the placer's NOW failure hands the cell back for a STATIC re-test, which stays legal.

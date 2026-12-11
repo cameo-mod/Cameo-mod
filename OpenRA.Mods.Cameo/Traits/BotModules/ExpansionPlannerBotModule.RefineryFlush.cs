@@ -33,6 +33,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly HashSet<int> flushTouchingParked = new();
 		bool flushChangedAll;
 		bool flushHooked;
+		IResourceLayer flushResourceEvents;
 		HashSet<string> flushRefineryTypes;
 		string flushRequestedType;
 		ActorInfo flushActorInfo;
@@ -57,6 +58,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			flushHooked = true;
 			world.ActorAdded += FlushActorChanged;
 			world.ActorRemoved += FlushActorChanged;
+
+			// Fable K1 (review 0d870e7b): the static test's dock rule reads the resource layer, so a resource cell that EMPTIES is a static change too.
+			flushResourceEvents = world.WorldActor.TraitOrDefault<IResourceLayer>();
+			if (flushResourceEvents != null)
+				flushResourceEvents.CellChanged += FlushResourceChanged;
 		}
 
 		void UnhookRefineryFlush()
@@ -65,9 +71,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				world.ActorAdded -= FlushActorChanged;
 				world.ActorRemoved -= FlushActorChanged;
+				if (flushResourceEvents != null)
+					flushResourceEvents.CellChanged -= FlushResourceChanged;
 			}
 
+			flushResourceEvents = null;
 			flushHooked = false;
+		}
+
+		// A cell whose resource is gone (type null: ResourceLayer.cs:270, :304) can free a dock that sat on ore: re-test the candidates around it. Growth (a non-null type)
+		// is ignored here: a cell the ore covers again fails the placer's NOW test, which hands it back for a static re-test.
+		void FlushResourceChanged(CPos cell, string type)
+		{
+			if (type != null || flushChangedAll)
+				return;
+
+			flushChangedCells.Add(cell);
+			if (flushChangedCells.Count > RefineryFlushSites.MaxChangedCells)
+			{
+				flushChangedAll = true;
+				flushChangedCells.Clear();
+			}
 		}
 
 		// The static key (design 02, Orchestrator condition): only a static occupant added or removed changes a verdict. A moving actor never does; a refinery anywhere moves

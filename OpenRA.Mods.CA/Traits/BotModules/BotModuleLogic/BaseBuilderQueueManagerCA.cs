@@ -3810,7 +3810,6 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-
 			// FIX-RA-REFINERY diagnostics: tally the per-cell rejection reasons so a failed sweep
 			// emits one bounded line — the reason chain (buildability / too-far / dock-on-resource /
 			// no-exit / gap-illegal) instead of a per-cell dump.

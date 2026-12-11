@@ -48,6 +48,8 @@ namespace OpenRA.Mods.CA.Traits
 	/// cells, so nothing new is learned here; a later fog audit should treat both alike.
 	///
 	/// World-free: the caller supplies the domain inputs and the per-cell test, so stepping, budget, invalidation and the readers are unit-tested.
+	///
+	/// One refinery type at a time (Fable N4): two queues asking for different types in turn reset the cache on each switch, and both then read Pending (the old scan).
 	/// </summary>
 	public sealed class RefineryFlushSites
 	{
