@@ -4435,6 +4435,13 @@ Player:
 				TimedAllies: 3
 				TimedAllyRadius: 6
 				TimedEnemyRange: 8
+			# RA2-IRON-TROOPER-01: the Iron Trooper deploy burst, same timed mode as the MIC; registry row DA_irontrooper_timed.
+			irontrooper:
+				ActorTypes: ra2_soviets_irontrooper
+				Mode: TimedAbility
+				TimedAllies: 3
+				TimedAllyRadius: 6
+				TimedEnemyRange: 8
 	# CN3 (crystallized-nexus CNBridgeRepairBotModule port): idle `RepairsBridges` units enter damaged
 	# bridge huts - worst damage first, one repairer per hut - and a production request asks for a
 	# repairer when none exists at all (capped by MaximumRepairers, gated on RepairsBridgesInfo +

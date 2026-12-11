@@ -810,6 +810,9 @@ ra2_soviets_irontrooper:
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Infantry
 		ValidRelationships: Enemy
+	AutoTargetPriority@CURTAIN:
+		ValidTargets: IronCurtainable
+		ValidRelationships: Ally
 	AttackMove:
 		Voice: Attack
 	AttackFrontal:
