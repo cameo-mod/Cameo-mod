@@ -4508,12 +4508,12 @@ Player:
 			zerg_greaterspire: zerg_spire
 	BotUnitLeaseRegistry:
 		EnforceAtOrderGate: true
+		LeaseGenerationTokens: true
 		# DEPLOY-ABILITY-01 (Orchestrator ruling): the timed deploy passes the gate for a squad-held unit (self-target,
 		# no Move, no lease). It also covers the 10 other GrantTimedConditionOnDeploy units that inherit
 		# ^BotAutoDeployTimedAbility (6, StarCraft) or ^BotAutoDeployOnLowHealth (4, RA2/Japan infantry): intended under the
 		# USER's arm-all rule; tonight's DEV playtest is the DEV game. No other order is armed here.
 		SelfAbilityOrders: GrantTimedConditionOnDeploy
-		LeaseGenerationTokens: true
 		# CONSOLIDATE-FINISH L1: the first strict lane. The order gate refuses any order HarvesterBotModuleCA issues for a unit that holds no live lease (every one of its
 		# order sites claims the Harvest lease first). The value is the module TYPE name; an instance name such as HarvesterBotModuleCA@generic matches no issuer.
 		# Needs HarvesterSingleOwner: true on the same bot (pinned by HarvesterLaneTest).

@@ -45,11 +45,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(bots.Any(b => b.Contains("classic", StringComparison.OrdinalIgnoreCase)), Is.False);
 		}
 
-		[TestCase("cn3deploy")]
 		[TestCase("cn3bridgerepair")] // USER 11-24: waits for properly repairable bridges
-		public void DeployAndBridgeRepairStayFransbotOnly(string grant)
+		public void BridgeRepairStaysFransbotOnly(string grant)
 		{
 			Assert.That(Bots(grant), Is.EqualTo(new[] { "fransbot" }));
+		}
+
+		[Test]
+		public void DeployIsGrantedToEveryBot() // Orchestrator ruling: cn3_deploy for all bots is intended
+		{
+			Assert.That(Bots("cn3deploy"), Is.EqualTo(new[] { "fransbot", "noob", "easiest", "veryeasy", "easy", "medium", "hard", "veryhard", "brutal", "challenger", "unbeatable", "cameogod", "exploit_rush", "exploit_turtle", "exploit_guerrilla", "exploit_expansion", "exploit_steamroller", "exploit_tech" }));
 		}
 
 		[Test]

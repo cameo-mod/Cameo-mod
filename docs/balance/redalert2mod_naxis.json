@@ -1564,7 +1564,8 @@
     "prerequisites": [
      "~naxis_constructionyard",
      "naxis_naxibunker",
-     "naxis_barracks"
+     "naxis_barracks",
+     "naxibunkeraddonavailable"
     ],
     "queue": [
      "BuildingAddons"
@@ -1591,7 +1592,8 @@
     "prerequisites": [
      "~naxis_constructionyard",
      "naxis_naxibunker",
-     "naxis_radar"
+     "naxis_radar",
+     "naxibunkeraddonavailable"
     ],
     "queue": [
      "BuildingAddons"
@@ -1618,7 +1620,8 @@
     "prerequisites": [
      "~naxis_constructionyard",
      "naxis_naxibunker",
-     "naxis_radar"
+     "naxis_radar",
+     "naxibunkeraddonavailable"
     ],
     "queue": [
      "BuildingAddons"

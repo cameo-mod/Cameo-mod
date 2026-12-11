@@ -9140,7 +9140,9 @@
     },
     "name": "Gorynych Tank",
     "prerequisites": [
-     "~ra1_soviets_warfactory"
+     "~ra1_soviets_warfactory",
+     "ra1_soviets_radardome",
+     "~ra1_soviets_doctrine_inferno"
     ],
     "queue": [
      "Vehicle",
@@ -11093,6 +11095,78 @@
      "v": "14"
     }
    },
+   "ra1_soviets_mobileironcurtain": {
+    "armor": {
+     "src": "inherited",
+     "v": "Superheavy"
+    },
+    "build_limit": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Buildable.BuildLimit",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Valued.Cost",
+     "v": "4000"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "EpicVehicle",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Health.HP",
+     "v": "250000"
+    },
+    "integrity_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "name": "Mobile Iron Curtain",
+    "prerequisites": [
+     "~ra1_soviets_warfactory",
+     "ra1_soviets_techcenter",
+     "~ra1_soviets_doctrine_heavyarmor"
+    ],
+    "queue": [
+     "Vehicle",
+     "RAVehicle"
+    ],
+    "repairable_hp_per_step": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "12500"
+    },
+    "self_heal_step": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "100"
+    },
+    "shield_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_init_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "sight": {
+     "src": "inherited",
+     "v": "8000"
+    },
+    "speed": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Mobile.Speed",
+     "v": "60"
+    },
+    "turn_speed": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Mobile.TurnSpeed",
+     "v": "12"
+    }
+   },
    "ra1_soviets_monstertank": {
     "armaments": [
      {
@@ -12204,8 +12278,8 @@
    },
    "ra1_soviets_stalinfist": {
     "armor": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Armor.Type",
-     "v": "Heavy"
+     "src": "inherited",
+     "v": "Medium"
     },
     "build_duration": {
      "src": "inherited",
@@ -12218,19 +12292,19 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Valued.Cost",
-     "v": "7000"
+     "v": "4000"
     },
     "design": {
      "category": "Vehicles",
      "class_anchor": null,
      "special": null,
-     "subtype": "SupportVehicle",
+     "subtype": "EpicVehicle",
      "tech_tier": null,
      "unit_class": null
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Health.HP",
-     "v": "100000"
+     "v": "500000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -12238,7 +12312,9 @@
     },
     "name": "Stalin Fist",
     "prerequisites": [
-     "~ra1_soviets_techcenter"
+     "~ra1_soviets_warfactory",
+     "ra1_soviets_techcenter",
+     "~ra1_soviets_doctrine_industrialefficiency"
     ],
     "queue": [
      "Vehicle",

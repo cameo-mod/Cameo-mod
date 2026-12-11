@@ -9015,6 +9015,20 @@
       "warheads": [],
       "weapon": "RA2SpyCamera",
       "weapon_class_source": "none"
+     },
+     {
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "10000",
+      "reloaddelay": "5",
+      "slot": "Armament@lockon",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "SpyPlaneTargeting",
+      "weapon_class_source": "none"
      }
     ],
     "armor": {
