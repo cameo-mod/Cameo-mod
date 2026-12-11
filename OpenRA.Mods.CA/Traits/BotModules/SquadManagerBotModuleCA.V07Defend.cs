@@ -172,6 +172,7 @@ namespace OpenRA.Mods.CA.Traits
 					home.Units.Add(u);
 					unitsHangingAroundTheBase.Remove(u);
 					LedgerClaim(ArmyDuty.AllyDefend, nameof(TeamDefendTick), "team_defend_pool", new[] { u });
+					DutyMapClaim(ArmyDuty.AllyDefend, DutyHold.NoSeq, false, u);
 				}
 
 				drafted = draftable.Count;

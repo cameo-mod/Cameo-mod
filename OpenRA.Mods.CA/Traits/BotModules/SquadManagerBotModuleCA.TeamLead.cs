@@ -145,7 +145,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (squad == null)
 				return false;
 
-			var joinable = unitsHangingAroundTheBase.Where(TeamLeadJoinable).ToList();
+			// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce): a guard-lent unit joins only its own order (always true for the live order; a closed order's lend goes back to the guard).
+			var joinDuty = order.AllIn ? ArmyDuty.AllIn : ArmyDuty.TeamPush;
+			var joinable = unitsHangingAroundTheBase.Where(u => TeamLeadJoinable(u)
+				&& DutyMayTake(DutyTakeSite.Pool, joinDuty, false, order.Seq, u.Actor, nameof(TeamLeadMergeIntoGatherSquad))).ToList();
 			if (joinable.Count == 0)
 				return false;
 
@@ -162,7 +165,8 @@ namespace OpenRA.Mods.CA.Traits
 				bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(World, cell), false));
 			}
 
-			LedgerClaim(order.AllIn ? ArmyDuty.AllIn : ArmyDuty.TeamPush, nameof(TeamLeadMergeIntoGatherSquad), "gather_merge_seq" + order.Seq, joinable);
+			LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad), "gather_merge_seq" + order.Seq, joinable);
+			DutyMapClaim(joinDuty, order.Seq, false, joinable);
 
 			ReconcileSquadLeases();
 			foreach (var n in notifyIdleBaseUnits)

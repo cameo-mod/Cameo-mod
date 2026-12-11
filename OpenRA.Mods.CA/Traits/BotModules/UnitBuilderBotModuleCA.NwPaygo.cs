@@ -180,7 +180,7 @@ namespace OpenRA.Mods.CA.Traits
 			var types = PaygoMcvTypes();
 			var hasYard = HasConstructionYard();
 			var inQueues = 0;
-			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
+			foreach (var pair in AIUtils.SharedQueues(world))
 				if (pair.Actor.Owner == player)
 					foreach (var item in pair.Trait.AllQueued())
 						if (types.Contains(item.Item))
@@ -280,7 +280,7 @@ namespace OpenRA.Mods.CA.Traits
 			var queues = new List<ProductionQueue>();
 			var free = new List<int>();
 			var costs = new List<int>();
-			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
+			foreach (var pair in AIUtils.SharedQueues(world))
 			{
 				var queue = pair.Trait;
 				if (pair.Actor.Owner != player || !queue.Enabled || !queue.BuildableItems().Any(b => b.Name == intent.Name))

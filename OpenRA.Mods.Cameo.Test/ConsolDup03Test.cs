@@ -69,7 +69,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var helperEnd = src.IndexOf("protected static Actor FindDefenselessTarget", helperStart, System.StringComparison.Ordinal);
 			var helper = src.Substring(helperStart, helperEnd - helperStart);
 			Assert.That(helper.IndexOf("IsTargetableBy(leader)", System.StringComparison.Ordinal), Is.LessThan(helper.IndexOf("(!bigThreatsOnly ||", System.StringComparison.Ordinal)));
-			Assert.That(helper, Does.Contain("owner.World.Actors.Where(").And.Contain(".ClosestToIgnoringPath(pos);"));
+			Assert.That(helper, Does.Contain("owner.SquadManager.AirTargetPool(false).Where(").And.Contain(".ClosestToIgnoringPath(pos);"), "BWM-STEP4 S4g: one enumeration (the air-target pool, World.Actors or the team list in actor-id order), one nearest pick");
 		}
 	}
 }

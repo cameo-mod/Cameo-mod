@@ -8630,6 +8630,7 @@ CPQDEBUGDUMMY:
 		ProductionType: Upgrades
 
 ^IsTechnoBuilding:
+	BotFragile:
 	Inherits@IDISABLE: ^DisableOnPowerDown
 	Inherits@SPY: ^InfiltrateForDisable
 	Buildable:
@@ -8668,6 +8669,7 @@ CPQDEBUGDUMMY:
 		RequiresCondition: !(powerdown || infiltrated)
 
 ^Superweapon:
+	BotFragile:
 	Inherits@IDISABLE: ^DisableOnLowPowerOrPowerDown
 	Inherits@FS: ^AIForceShield
 	Inherits@spy: ^InfiltrateForSupportPowerReset
@@ -8710,6 +8712,7 @@ CPQDEBUGDUMMY:
 		RequiresPrerequisites: global-swlimit
 
 ^PrimarySuperweapon:
+	BotFragile:
 	Inherits: ^Superweapon
 	Valued:
 		Cost: 10000
@@ -8913,6 +8916,7 @@ CPQDEBUGDUMMY:
 	# 	PauseOnCondition: !pdammo || disabled || blinded
 
 ^CashTricklerMultipliers:
+	BotFragile:
 	CashTrickler:
 		PlayerExperienceModifier: 20
 		RequiresCondition: owned
@@ -8935,6 +8939,7 @@ CPQDEBUGDUMMY:
 		Stats: Armor, Sight, CashTrickler
 
 ^CashTricklerWithExperience:
+	BotFragile:
 	Inherits: ^CashTricklerMultipliers
 	Inherits@2: ^GainsExperienceCity
 	Inherits@IDISABLE: ^DisableOnLowPowerOrPowerDown
@@ -8981,6 +8986,7 @@ CPQDEBUGDUMMY:
 		Stats: Armor, Sight, CashTrickler, Power, Experience
 
 ^LargeCashTricklerWithExperience:
+	BotFragile:
 	Inherits: ^CashTricklerWithExperience
 	Valued:
 		Cost: 5000
@@ -8998,6 +9004,7 @@ CPQDEBUGDUMMY:
 		Amount: 500
 
 ^CashTricklerLimited:
+	BotFragile:
 	GrantExternalConditionToOwner@CashTricklers:
 		Condition: CashTrickler
 

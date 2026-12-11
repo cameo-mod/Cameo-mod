@@ -1048,9 +1048,11 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>CRAWL-FIX-E X4: the crawl-link rule of the planner (ExpansionPlannerBotModule.IsCrawlLink): a buildable building that extends the buildable area and is not a refinery. Used by the log-only alt_link test.</summary>
+		// FRAGILE-TEMPLATE-01 (S23 item 6): a fragile template (tech centre, superweapon) is never a crawl link.
 		public static bool IsCrawlLinkType(ActorInfo a) =>
 			a.HasTraitInfo<BuildableInfo>() && a.HasTraitInfo<BuildingInfo>()
-			&& a.HasTraitInfo<GivesBuildableAreaInfo>() && !a.HasTraitInfo<RefineryInfo>();
+			&& a.HasTraitInfo<GivesBuildableAreaInfo>() && !a.HasTraitInfo<RefineryInfo>()
+			&& !BotFragileRule.IsFragile(a);
 
 		public static bool PlacementCellAdmitted(Func<bool> canPlace, Func<bool> closeEnough,
 			Func<bool> withinRequirement, Func<bool> outsideBuffer) =>

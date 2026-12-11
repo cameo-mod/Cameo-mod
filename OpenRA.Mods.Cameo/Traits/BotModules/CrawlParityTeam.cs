@@ -76,6 +76,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static int Floor(IBotLearnedKnobs provider, int priorPct) =>
 			priorPct <= 0 ? 0 : RefineryLearn.Resolve(provider, FloorKnob, Math.Clamp(priorPct, MinFloorPct, MaxFloorPct), MinFloorPct, MaxFloorPct);
 
+		/// <summary>MIDDLE-01: gate (e) applies unless the exemption is on, a frontier is known and the own defence cover there reaches a positive minimum. Pure.</summary>
+		public static bool GateApplies(bool coverExemptOn, bool hasFrontier, int coverValue, int coverMinValue) =>
+			!(coverExemptOn && hasFrontier && coverMinValue > 0 && coverValue >= coverMinValue);
+
 		/// <summary>The refusal reason of gate (e) with the row on.</summary>
 		public static string RefusalText(int ratioPct, int floorPct) => $"army parity team {ratioPct}<{floorPct}";
 

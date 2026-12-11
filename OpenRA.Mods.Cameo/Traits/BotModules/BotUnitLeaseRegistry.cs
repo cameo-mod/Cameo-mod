@@ -622,6 +622,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"them through as an unleased unit. Empty = no module is migrated: identical to before (UBA-LEASE-MIGRATE moves modules in).")]
 		public readonly HashSet<string> MigratedModules = [];
 
+		[Desc("UBA-SPEC-01 L3-P (switch): the six parting sites (order, then release) go through BotMissionLease.OrderThenRelease. Off = the inline statements as before; the same orders and releases either way.")]
+		public readonly bool PartingOrderHelper = false;
+
 		[Desc("Modules whose orders from an attack response (an emergency) take a claimed unit over instead of being",
 			"refused; the old holder is told (IBotUnitLeaseLost).")]
 		public readonly HashSet<string> EmergencyModules = ["SquadManagerBotModuleCA"];
@@ -1029,6 +1032,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>UBA-CORE-02: is this issuer's module type a migrated lane (strict leases)? Empty set = none.</summary>
 		public bool IsMigratedLane(string issuer) => IsMigrated(Info.MigratedModules, issuer);
+
+		public bool PartingOrderHelperOn => Info.PartingOrderHelper;
 
 		/// <summary>The rule, world-free: an issuer is migrated when the set names its instance or its module type. An empty set is a cheap no.</summary>
 		public static bool IsMigrated(ICollection<string> migrated, string issuer) =>

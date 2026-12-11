@@ -17,7 +17,6 @@ skip: [SquadManagerBotModuleCA@classic]
 needs:
   Q_ut3_defend_share: [O_ca2_defend_reserve]    # scales the reserve O creates
   CF_agg_core: [CD_stalemate_breaker]           # IMPL02-AGG-CORE: AggressionOn also needs StalemateBreakerEnabled; without it the group is inert (fail closed)
-  AA_cn4_region_roles: [D_zone_topology]        # role fronts need zone-graph regions
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
   CH_retreat_rally: [CG_agg_team, CF_agg_core]  # A10 RETREAT-RALLY: RetreatRallyOn = AggTeamEnabled && RetreatRallyEnabled && AggressionOn; it reads the agg-core ratio/commit members (CF) and the agg-team defence plan and ally intents (CG); either missing = inert (fail closed), and the applier refuses the arm
   lease_exact_releases: [lease_mission_callers]  # CONSOLIDATE-FINISH slice R: with mission callers off the squad's End sites are legacy while the door and the modules are exact (a mixed state, never a test state)
@@ -29,19 +28,34 @@ needs:
   crawl_forward: [crawl_goal_commit]  # CRAWL-LEARN-01 F6a: CrawlForwardOn = CrawlForward && CrawlGoalCommitOn (only a COMMITTED goal is crawled toward past a claimable anchor); without the commit the group is inert (fail closed)
   crawl_window: [crawl_route, crawl_goal_commit]  # CRAWL-LEARN-01 L2b: CrawlWindowOn = CrawlWindow && CrawlRouteOn (it measures its legs with the route search and picks the head the commit keeps); without them the group is inert (fail closed)
   crawl_parity_team: [BY_crawl_safety]  # CRAWL-FIX-E X1: CrawlParityTeamOn = CrawlParityTeam && UseCrawlSafety (it changes the safety gate (e)); without the safety gates the group is inert (fail closed)
+  crawl_parity_cover_exempt: [BY_crawl_safety]  # MIDDLE-01: the exemption changes the safety gate (e) only; without UseCrawlSafety the gate does not run
   crawl_goal_flap_guard: [crawl_goal_commit]  # CRAWL-FIX-E X2: CrawlGoalFlapGuardOn = CrawlGoalFlapGuard && CrawlGoalCommitOn (it guards the committed goal); without the commit the group is inert (fail closed)
   crawl_parity_clock_hold: [crawl_goal_flap_guard, BY_crawl_safety]  # CRAWL-FIX-E X2 change 4 (review R5): CrawlParityClockHoldOn = CrawlGoalFlapGuardOn && not ablated; only a parity refusal of the safety gates (e) starts a hold, and it applies only with the pause bound (armed in ai.yaml, no group); without them the group is inert (fail closed)
   crawl_link_probe: [crawl_advance_search]  # CRAWL-FIX-E X6 (review R3): CrawlExhaustedKeepCashOn = CrawlExhaustedKeepCash && CrawlAdvanceSearchOn (the probe IS the advance search); per queue it also needs queue_busy_01 (armed in ai.yaml, no group); without them the group is inert (fail closed)
   crawl_link_probe_veto: [crawl_link_probe]  # CRAWL-LINK-01 F1: CrawlLinkProbeVetoOn = CrawlLinkProbeVeto && CrawlExhaustedKeepCashOn (the veto acts on the probe's refusal); without the probe the group is inert (fail closed)
   crawl_link_route_progress: [crawl_route]  # CRAWL-LINK-01 F5: CrawlLinkRouteProgressOn = CrawlLinkRouteProgress && CrawlRouteOn (the progress is read on the route's path); without it the group is inert (fail closed)
   crawl_link_in_reach: [crawl_advance_search]  # CRAWL-LINK-01 F3: CrawlLinkInReachOn = CrawlLinkInReach && CrawlAdvanceOnlyOn (its park is the advance law's target park); without it the group is inert (fail closed)
+  team_visible_enemy_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: the reader takes the list from the board the writer row mounts; with no board the reader keeps its own scan (inert, fail closed)
+  team_visible_situation_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4 (S4b): the snapshot reads the team list only when the board exists and observation is fogged; otherwise the old per-owner lists (inert, fail closed)
+  team_visible_minelayer_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_minelayer_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_turret_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_turret_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_air_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_air_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_stalemate_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_stalemate_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_m13_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_m13_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_seat_armies: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_seat_armies reads the team list only when the board exists (inert, fail closed)
+  team_visible_desire_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_desire_scan reads the team list only when the board exists (inert, fail closed)
+  sq_one_issuer: [sq_rank_enforce]  # ARMY-ONE-ISSUER-01 B2: SqOneIssuerOn = SqOneIssuer && SqRankEnforceOn (it judges against B1's duty map); without it the group is inert (fail closed)
+  ub_visit_census: [own_asset_index]  # PERF-UB-01 census: CensusOn = UnitVisitCensus && the own-asset index Armed (the census reads the index); without it every site keeps its world walk (fail closed)
 
 effect_classes:
+  perf_bb_lane_b: restraint  # Bounded READY scans can defer the placement order.
   crawl_field_lookahead: restraint
   lease_mission_callers: neutral       # UBA-LEASE-MIGRATE slice 1 (row added with CONSOLIDATE-FINISH R1; the switch has been armed in ai.yaml since its own merge): MCV retarget, harvester reassign and squad move use BeginMission / TryRenewExpected; no new order is issued
   lease_exact_releases: neutral        # CONSOLIDATE-FINISH slice R: module lease releases go by the current token (BotMissionLease.EndExact / EndHeld); it refuses nothing, it only narrows what a release removes
   lease_lifecycle: neutral             # UBA-CORE-02: lease ends on capture or death, survives a transport or garrison, and is saved and restored; no new order is issued
   squad_lease_membership: neutral      # UBA-SQUAD-01 S3: squad membership drives the unit lease (one owner per army unit); no new order is issued
+  sp_slice: neutral                    # ROW-G G-SP-1: the genericbot support-power scan runs in SupportPowerSliceBotModule (candidates per tick); same targets and orders; the AS blocks are its decision table.
+  sp_quota: neutral                    # ROW-G G-SP-1 (PERF-PLAYTEST-01): the slice scan metered in work units; same targets and orders.
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused
   prod_cap_01: capability              # PROD-CAP-01: one more production building while the free bank exceeds what the unit queues can spend; the stage only moves forward, nothing is held
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
@@ -59,10 +73,13 @@ effect_classes:
   tl_push_progress: neutral            # ARMY-BLOB-01 F1b: the order rally leaves the own base and a stalled push is re-planned; changes where the blob gathers and when an order ends
   tl_blob_all: neutral                 # ARMY-BLOB-01 F1c: the quiet guard (above its floor) and guerrilla squads with no job (learned share) join the gathering blob; changes who joins, holds nothing back
   tl_engage_line: restraint            # ARMY-BLOB-01 F1d: a due team push waits (inside the push bar, bounded by its timeout) while the blob is below the learned engage line over the observed enemy at the target; all-in never waits
+  sq_rank_enforce: restraint           # ARMY-ONE-ISSUER-01 B1: refuses three takes (site 7 from an ally defender unless the core falls, the breaker from a defender, a guard-lent unit by anything but its order or a defender); holds those units where they are
+  sq_one_issuer: restraint             # ARMY-ONE-ISSUER-01 B2: the order gate drops a listed issuer's (SendUnitToAttack) order for a unit a squad-manager duty holds; the unit stays with its duty
   ER_route_retry: restraint            # FIX-C7 (b): a refused capture site is not route-checked again until its learned wait ends; one retry per pass; nothing is ordered or refused
   wave_bar_value_aware: capability    # ARMY-BLOB-01 F1e E2: the WAVE-MIN unit bar drops to ceil(value bar / mean eligible combat unit value) when the combat units carry the value bar alone (learned floor, never above the tier bar), frozen per team order; value bar unchanged
   tl_contest_target: capability       # ARMY-BLOB-01 F1e E1: the leader's order-target pick takes a published contest target (crawl_contest) after the focus tier, re-checked on its own ready blob at the shared engage line; skipped when stale, superseded, below the line, all-in or under home defence
   tp_quota_fair: neutral               # TP-2 S2 (f): quota accounting (true-up, prep charge) and a FIFO carry of refused squads; changes which plan runs when, not what a plan does
+  perf_bb_sweep_memo: neutral  # PERF-BB-01 Lane A: the base builder's gap buffer and advisor legal-cell list are built once per sweep and reused; identical cells and picks, no new order, nothing refused
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
   crawl_route: capability  # CRAWL-LEARN-01 L2: the crawl link aims at the next waypoint of a buildable-cell path around cliffs and water; a goal with no path is parked instead of aimed at straight
@@ -72,6 +89,10 @@ effect_classes:
   crawl_forward: capability  # CRAWL-LEARN-01 F6a: a committed far goal is crawled toward while a refinery anchor is claimable in reach (the refinery keeps its queue place); nothing is held back
   crawl_window: capability  # CRAWL-LEARN-01 L2b: the next crawl field is the head of the best three-field route by income over time per construction-route cell; nothing is held back
   crawl_parity_team: capability  # CRAWL-FIX-E X1: allied combat units join the friendly side of the crawl's parity gate, so a team game refuses fewer crawl links; the floor keeps its difficulty prior
+  perf_field_proximity: neutral  # PERF-EXP-ENG-01 item 1: the planner's per-field scan reads own buildings, guards and refineries through a bucket grid; identical values, no new order, nothing refused
+  perf_capture_prefilter: neutral  # PERF-EXP-ENG-01 item 3: the engineer's random-owner capture scan tests for a CaptureManager before the fog judgment instead of after; identical candidates and order, fewer judgments
+  perf_exp_load_models: neutral  # PERF-EXP-ENG-01 item 4: the planner's field and zone models are built in the loading screen instead of at the first replan; read again and compared at first use, dropped when the map read differently, so the result is the same
+  crawl_parity_cover_exempt: capability  # MIDDLE-01: a crawl link inside the own defence cover is no longer refused by the army-parity floor
   crawl_goal_flap_guard: restraint  # CRAWL-FIX-E X2: a stalled goal can no longer hide behind a same-plan re-commit, so the sticky expiry and the pause bound park it; a parity pause ends at the pause bound
   crawl_parity_clock_hold: restraint  # CRAWL-FIX-E X2 change 4: a parity refusal starts the pause clock (pause_bound_parked ends the goal) and holds the stall clock within one total budget per goal (R4); no order is added
   crawl_advance_search: capability  # CR-013 (group added with CRAWL-FIX-E review R3, already armed in ai.yaml): the crawl search walks past a legal cell that does not advance, so one non-advancing cell no longer parks the field
@@ -105,11 +126,15 @@ effect_classes:
   Y_cn3_stealth_squads: capability
   Z_def3_remote_outpost_coverage: capability
   F_plug_spawn: capability
-  AA_cn4_region_roles: capability
   AB_garrison_contest: capability
   AC_cover_map_expansion: capability
   AJ_field_coverage: capability
   AD_spaced_base_placement: neutral
+  uba_parting_helper: neutral        # UBA-SPEC-01 L3-P: the six parting sites order, then release, through BotMissionLease.OrderThenRelease (same orders and releases; the switch is only which statements run)
+  engineer_parting_lease: restraint    # UBA-SPEC-01 L3-E: a parting order keeps the Engineer lease for PartingLeaseTicks (fix A); a refused renewal drops the job (fix B).
+  uba_harv_crate_exclude: restraint    # UBA-HARV-01: a harvester-trait unit is never a crate runner or escort (hunt and escort paths); its own crate lease is released exactly. Refuses units the crate module used to pick.
+  unit_repair_claim_first: restraint    # UNIT-REPAIR-01: the Repair lease is claimed before each repair order (RepairNear, Repair, mobile-repairer Move); a refused claim issues no order.
+  teamclaim_enemy_half: restraint    # TEAMCLAIM-HALF-01: an MCV site in the enemy half is refused while the own side has a candidate (the lower tier replaces the ban) and refused on the team-claim path in the same way
   AE_army_first: restraint
   BW_observed_air_threats: restraint
   AF_harvester_spread: capability
@@ -161,7 +186,22 @@ effect_classes:
   ED_siege_memory: restraint
   scout_region_cooloff: neutral  # OBSERVATION-GAP P0 (DELTA_02 K3, DELTA_03 N2/N3): a served scout target is left at once and a region left unserved is skipped for the learned cool-off (soonest-ending when all cool); changes which region a scout looks at, holds nothing back
   own_asset_index: neutral  # SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2): own buildings read from the shared own-asset index instead of a world walk; same actors, same order, no decision changes
+  team_visible_set: neutral  # BOT-WORLD-MODEL-01 step 4: one visible-enemy scan per team and tick, no reader changes by itself
+  team_visible_enemy_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad manager's enemy candidates come from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
+  team_visible_situation_scan: neutral  # BOT-WORLD-MODEL-01 step 4 (S4b): BotSituation hands BotFogMemory.Observe the enemies the team scan lists for this bot instead of every actor of each enemy; same observed actors, same order, no decision changes
+  team_visible_minelayer_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the observed minelayer's enemy cell pick walks the team's one scan (narrowed by this bot's overlay) instead of every actor; same enemies, same predicate, actor-id order, own-visibility as of the pass, no decision changes beyond the random pick's list order
+  team_visible_turret_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the turret support attack picture counts the enemy armed mobile units from the team's one scan (narrowed by this bot's overlay) instead of a walk of every mobile actor; same units, same counts and centroid, own-visibility as of the pass, no decision changes
+  team_visible_air_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the air squads' target searches walk the team's one scan (narrowed by this bot's overlay) instead of every actor; predicates and actor-id order unchanged, so the same targets, own-visibility as of the pass, no decision changes
+  team_visible_stalemate_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the stalemate breaker's per-visit sightings come from the team's one scan instead of a walk of every actor; same sightings, same order, own-visibility as of the pass, no decision changes
+  team_visible_m13_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the M13 assault candidate target is picked from the team's one scan instead of a walk of every actor; same candidate set, same pick (nearest, then actor id), own-visibility as of the pass, no decision changes
+  team_visible_seat_armies: neutral  # BOT-WORLD-MODEL-01 step 4: the AggTeam per-seat visible armed mobile enemy value is summed over the team's one scan instead of a walk of every actor (fogged scans only); same actors, same sums, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
+  team_visible_desire_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad-desire enemy list comes from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
+  ub_visit_census: neutral  # PERF-UB-01 census (design PERF_UB_CENSUS_01_DESIGN_01): the unit builder's own-actor walks read one per-tick census over the own-asset index (Unit + Stowed + Building); same actors, per-site filters kept, no decision changes
   scout_look_unit: capability  # OBSERVATION-GAP P0 D2(e) (DELTA_03 N1 option (b)): with no scout held, one cheap idle combat unit takes a single look at a published unseen interest cell under a Scout lease; the squad manager re-adopts it after the lease ends; nothing is held back
+  power_target_guard: restraint  # POWER-OVERBUILD-01: withholds a power plant start once the projected supply (live plus every queued building) meets the target; an immediate shortage is still rescued. Class set at the rebase review (Fable F1, 12-10): the author commit 60b02785a registered the group with no class row.
+  crawl_power_exempt: capability  # CRAWL-POWER-01: the planner's active crawl link may start above the power target, at most 5 per crawl episode and one queued at a time. Off = the power target vetoes every plant start.
+  transport_topology: capability  # BOT-WORLD-MODEL-01 step 3 (S3a): the shared world transport topology lets a bot without the Frans strategic map plan ground and landing-craft capture runs (before: air only); it adds transport options and holds nothing back
+  eng_transport_handoff: capability  # BOT-WORLD-MODEL-01 step 3 (design 05 section 4.6): a refused foot capture (route refused, or the target on another landmass) is offered to the transport provider as a single-stop run, at most one provider call per bot per tick; the tech-contest pass honours the route-retry wait
 
 groups:
   BV_m13_liveness:
@@ -221,13 +261,13 @@ groups:
       UseUtilityAxes: true
   K_cn2_unit_repair:                 # DAWN CN2 - UnitRepairBotModule (CN port): depots/repair-near/mobile repairers for damaged units
     GrantConditionOnBotOwner@cn2unitrepair:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   L_cn2_garrison_defense:            # DAWN CN2 - GarrisonDefenseBotModule (CN port): mans own garrisons, threat-matched specialists
     GrantConditionOnBotOwner@cn2garrison:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   M_cn3_deploy:                      # DAWN CN3 - DeployBotModule (CN port): artillery/stat/support/ability deploy driving
     GrantConditionOnBotOwner@cn3deploy:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   N_ca6_target_intel:                # DAWN CA-6 - scout<->target loop: stale intel loses score; scouts refresh the main target's footprint
     MasterAiBotModule:
       WeightIntelAge: 120
@@ -263,24 +303,19 @@ groups:
       UseTeamRoleSplit: true
   X_cn3_bridge_repair:               # DAWN CN3 - BridgeRepairBotModule (CN port): idle engineers enter damaged bridge huts; demand builds one when none exist
     GrantConditionOnBotOwner@cn3bridgerepair:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   Y_cn3_stealth_squads:              # DAWN CN3 — stealth squads (CN port): cloak-capable armed ground ambushes around remembered detector coverage
     GrantConditionOnBotOwner@cn3stealthsquads:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   Z_def3_remote_outpost_coverage:    # NOVA DEF-3 — defences advise around the most-uncovered expansion front, not just the picked yard
     DefenseCoveragePlanner:
       CoverRemoteOutposts: true
   F_plug_spawn:                      # NOVA — restore the vendored PlugSpawnerBotModuleCA (plug->hosts map, prereq-gated): WC2/Zerg tech chains, TS uplinks, temple nuke
     GrantConditionOnBotOwner@plugspawn:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
-  AA_cn4_region_roles:               # NOVA CN4 - RegionRolesBotModule (CN port): zone-graph regions get Core/Economy/Military/Outpost roles; defence fronts prefer Military/Outpost ground (needs D_zone_topology)
-    GrantConditionOnBotOwner@cn4regionroles:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
-    DefenseCoveragePlanner:
-      UseRegionRoles: true
+      Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   AB_garrison_contest:               # EMBER GC-1 - leased infantry claim scouted neutral garrisonables + Raid missions clear enemy-occupied ones (artillery stand-off via the siege evaluator); LoadGarrisonerCA@Infantry yields genericbot while armed
     GrantConditionOnBotOwner@garrisoncontest:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   AC_cover_map_expansion:            # EMBER EX-4 - MCV appetite tracks free far fields, not McvTargetCount: expand until every reachable field is claimed; difficulty paces speed, never the ceiling
     ExpansionPlannerBotModule:
       CoverAllFields: true
@@ -296,7 +331,7 @@ groups:
       RerankCandidates: true
   AE_army_first:                     # the ONE army-first switch (ArmyFirstBotModule, AF-1 + DAWN merged): holds non-essential buildings while cash < 2500 (resume >= 4000) OR while combat units < 14 with cash > 1500; conyard/refinery/power/first factory always pass
     GrantConditionOnBotOwner@armyfirst:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
     ArmyFirstBotModule:
       MinArmyUnitsBeforeBuildings: 14
       ArmyFirstMinCash: 1500
@@ -305,10 +340,10 @@ groups:
       ScanForLowEffectHarvestersInterval: 125
   AG_assault_fanout:                # the line-of-death fix, ONE switch (CV concave 12.7a unified with NOVA ATK-1, 2026-10-02): arms the AssaultFormationBotModule provider so Rush squads deploy a range-matched concave arc (wider for bigger armies) and commit staggered before engaging. Provider tunables live on its Info; classic has no provider = bit-identical
     GrantConditionOnBotOwner@assaultfanout:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   ST_scale_targets:                  # DESIGN 19.10 / AI_ARCHITECTURE 12.22: arms the ScaleTargetsBotModule provider - harvester/refinery/production/conyard/tech/superweapon/aircraft targets and the army value target grow with the seen enemy, the unscouted map, difficulty, personality and game time, and replace the fixed per-tier limits (HarvesterLimit, RefineryLimit, ProductionTypeLimit, McvTargetCount, tech/superweapon BuildingLimits, MaxAircraft, SquadValue). No provider (classic, switch off) = every consumer keeps its limit, bit-identical
     GrantConditionOnBotOwner@scaletargets:
-      Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+      Bots: fransbot, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   AK_build_order_knobs:              # DESIGN 19.2 / AI_ARCHITECTURE 12.25 BO-1: arms the BuildOrderKnobsBotModule provider - eight bounded multipliers (tempo, greed, production, tech, defence, power_margin, expansion, support) + a named opening from personality preset x learned x jitter with a fog-honest react layer; the shared base builder reads it only from an enabled provider (BuildingDelays/Intervals, BuildingFractions by category, power surplus, opening step). No provider (classic, switch off) = bit-identical
     GrantConditionOnBotOwner@buildorderknobs:
       Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
@@ -472,6 +507,27 @@ groups:
   expansion_refinery_defence:
     ExpansionPlannerBotModule:
       ExpansionRefineryDefence: true
+  uba_parting_helper:                # UBA-SPEC-01 L3-P: the six parting sites use BotMissionLease.OrderThenRelease. Off = the inline statements; the same orders and releases either way.
+    BotUnitLeaseRegistry:
+      PartingOrderHelper: true
+  engineer_parting_lease:            # UBA-SPEC-01 L3-E: EngineerBotModule parting lease (fix A) and a dropped job on a refused renewal (fix B). Off = the statements as before. Cannot be ablated alone while EngineerBotModule is in MigratedModules (ai.yaml, BotUnitLeaseRegistry): with the switch off the strict lane refuses the CaptureActor order after delivery, so the two ablate together.
+    EngineerBotModule:
+      PartingLease: true
+  sp_slice:                          # ROW-G G-SP-1. Off = the slice does nothing and the engine AS module runs as before.
+    SupportPowerSliceBotModule:
+      SliceEnabled: true
+  sp_quota:                          # ROW-G G-SP-1 (PERF-PLAYTEST-01). Off = the candidate-count scan.
+    SupportPowerSliceBotModule:
+      WorkQuota: true
+  uba_harv_crate_exclude:            # UBA-HARV-01: a harvester is never a crate runner or escort. Off = the old eligibility (another owner's lease refuses; harvesters are picked as before).
+    CratePickupBotModule:
+      ExcludeHarvesters: true
+  unit_repair_claim_first:           # UNIT-REPAIR-01: claim the Repair lease before each repair order; a refused claim issues no order. Off = the order first and the claim after.
+    UnitRepairBotModule:
+      ClaimBeforeOrder: true
+  teamclaim_enemy_half:              # TEAMCLAIM-HALF-01: the enemy half is a lower tier (refused while the own side has a candidate, offered when it has none) on the RequestMcv and team-claim paths. Off = the pre-change ban in RequestMcv, no team-path refusal.
+    ExpansionPlannerBotModule:
+      TeamClaimEnemyHalf: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
     ExpansionPlannerBotModule:
       CrawlFieldLookaheadEnabled: true
@@ -553,6 +609,18 @@ groups:
   crawl_parity_team:                 # CRAWL-FIX-E X1. Needs BY_crawl_safety. Off = the crawl's parity gate compares the own army alone with every enemy's remembered army.
     ExpansionPlannerBotModule:
       CrawlParityTeam: true
+  perf_field_proximity:              # PERF-EXP-ENG-01 item 1. No prerequisite. Off = the plain per-field scans (same values, slower).
+    ExpansionPlannerBotModule:
+      PerfFieldProximity: true
+  perf_capture_prefilter:            # PERF-EXP-ENG-01 item 3. No prerequisite. Off = every actor is judged first and non-capturable ones dropped afterwards (same candidates, slower).
+    EngineerBotModule:
+      PerfCapturePrefilter: true
+  perf_exp_load_models:              # PERF-EXP-ENG-01 item 4. No prerequisite. Off = the field and zone models are built at the first replan (about tick 250).
+    ExpansionPlannerBotModule:
+      PerfLoadModels: true
+  crawl_parity_cover_exempt:         # MIDDLE-01 (RCA_01 B1, ruling R-b). Needs BY_crawl_safety. Off = the parity floor gates every optional crawl link, also under the own defences.
+    ExpansionPlannerBotModule:
+      CrawlParityCoverExempt: true
   crawl_goal_flap_guard:             # CRAWL-FIX-E X2. Needs crawl_goal_commit. Off = the goal's challenger is the best score of all fields and a release returns the itinerary head (a same-plan re-commit resets the stall clock).
     ExpansionPlannerBotModule:
       CrawlGoalFlapGuard: true
@@ -604,6 +672,12 @@ groups:
   tl_engage_line:                    # ARMY-BLOB-01 F1d. Needs the team leader, tl_push_bar and tl_bar_arrived_only with WAVE-MIN (all armed in ai.yaml; the hold rides on the push bar and only the arrived-bar timeout pushes a held blob; without them the line is off in code). Off = the push goes when the WAVE-MIN bars pass.
     SquadManagerBotModuleCA:
       TeamLeadEngageLine: true
+  sq_rank_enforce:                   # ARMY-ONE-ISSUER-01 B1 (design 02 705f1711, Fable C1/N1-N3). No code dependency (the lend rule acts only while a team order is open). Off = every take as before, no duty map.
+    SquadManagerBotModuleCA:
+      SqRankEnforce: true
+  sq_one_issuer:                     # ARMY-ONE-ISSUER-01 B2 (design 02 section 2). Needs sq_rank_enforce (code gate: SqOneIssuerOn needs SqRankEnforceOn). Off = every SendUnitToAttack order goes to its lease verdict as before.
+    SquadManagerBotModuleCA:
+      SqOneIssuer: true
   ER_route_retry:                    # FIX-C7 (b). No dependency. Off = a refused capture site is route-checked again at once, as before; on = it waits its learned backoff, one retry per pass.
     EngineerBotModule:
       RouteRetryEnabled: true
@@ -622,3 +696,56 @@ groups:
   own_asset_index:                   # SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2). No dependency. Off = the index is never hooked and every reader keeps its own world walk.
     BotOwnAssetIndex:
       OwnAssetIndex01: true
+  team_visible_set:                  # BOT-WORLD-MODEL-01 step 4. No dependency. Off = the bot joins no board and every reader keeps its own scan.
+    BotTeamObservation:
+      TeamVisibleSet01: true
+  team_visible_enemy_scan:           # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set and fogged scans. Off = the squad manager scans the world for enemy candidates itself.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleEnemyScan: true
+  team_visible_situation_scan:       # BOT-WORLD-MODEL-01 step 4 (S4b). Needs team_visible_set and fogged observation. Off = the snapshot gives Observe every actor of each enemy.
+    MasterAiBotModule:
+      UseTeamVisibleSituationScan: true
+  team_visible_minelayer_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the observed minelayer walks every actor.
+    ObservedMinelayerBotModule:
+      UseTeamVisibleMinelayerScan: true
+  team_visible_turret_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the turret support picture walks every mobile actor.
+    BaseBuilderBotModuleCA:
+      UseTeamVisibleTurretScan: true
+  team_visible_air_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the air squads walk the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleAirScan: true
+  team_visible_stalemate_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the stalemate observation walks the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleStalemateScan: true
+  team_visible_m13_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the M13 candidate walks the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleM13Scan: true
+  team_visible_seat_armies:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the seat armies walk the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleSeatArmies: true
+  team_visible_desire_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the squad-desire list walks the world.
+    SquadManagerBotModuleCA:
+      UseTeamVisibleDesireScan: true
+  transport_topology:                # BOT-WORLD-MODEL-01 step 3 (S3a). No dependency. Both fields together: the world trait builds the topology at load (ai.yaml, World:), and the transport commander reads it when it has no live Frans strategic map (fransbot.yaml mount; fransbot itself keeps its own map). Off = nothing is built and the tier bots use air transports only.
+    BotTransportTopology:
+      TransportTopology01: true
+    FransTransportCommanderBotModule:
+      UseSharedTransportTopology: true
+  eng_transport_handoff:             # BOT-WORLD-MODEL-01 step 3 (design 05 section 4.6). Needs a transport provider on the bot (none = no effect); uses ER_route_retry for the wait when armed. Off = a refused capture is only skipped.
+    EngineerBotModule:
+      TransportHandoff: true
+  perf_bb_sweep_memo:                # PERF-BB-01 Lane A. No prerequisite. Off = every placement search rebuilds the gap buffer and the legal-cell list (same cells, slower).
+    BaseBuilderBotModuleCA@generic:
+      PerfSweepMemo: true
+  ub_visit_census:                   # PERF-UB-01 census. Needs own_asset_index (the census reads the index; without it the sites keep their world walks). Off = every site walks the world.
+    UnitBuilderBotModuleCA:
+      UnitVisitCensus: true
+  power_target_guard:                # POWER-OVERBUILD-01: every own queued/live building's power is projected independent of its start caller. Off = the previous plant picks.
+    BaseBuilderBotModuleCA:
+      PowerTargetGuard: true
+  crawl_power_exempt:                # CRAWL-POWER-01: the planner's active crawl link is exempt from the power target, bounded per crawl episode. Off = the power target vetoes it too.
+    BaseBuilderBotModuleCA:
+      CrawlPowerExempt: true
+  perf_bb_lane_b:                    # PERF-BB Lane B. Off = synchronous preferred annulus placement.
+    BaseBuilderBotModuleCA@generic:
+      PerfBbLaneB: true

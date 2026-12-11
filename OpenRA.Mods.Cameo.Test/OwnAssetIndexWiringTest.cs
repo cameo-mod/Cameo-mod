@@ -58,8 +58,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheTacticalMapReadsTheIndexWhenArmedAndKeepsItsWalkOtherwise()
 		{
 			var map = Source("mods/Cameo/Traits/BotModules/TacticalMapBotModule.cs");
-			Assert.That(Count(map, "OwnIndexedBuildings()"), Is.EqualTo(3), "two readers and the helper");
-			Assert.That(map, Does.Contain("return ownAssets != null && ownAssets.Armed ? ownAssets.Of(OpenRA.Mods.CA.Traits.OwnAssetClass.Building) : null;"));
+			Assert.That(Count(map, "OwnIndexedBuildings()"), Is.EqualTo(4), "three readers and the helper");
+			Assert.That(map, Does.Contain("ownAssetsReader ??= new OpenRA.Mods.CA.Traits.OwnAssetsReader(player);\n\t\t\treturn ownAssetsReader.OfOrNull(OpenRA.Mods.CA.Traits.OwnAssetClass.Building);"));
+			Assert.That(map, Does.Not.Contain("TraitsImplementing<OpenRA.Mods.CA.Traits.IBotOwnAssets>()"), "the lookup is the shared reader's");
 
 			// Both fallbacks are still there, with their original tests.
 			Assert.That(map, Does.Contain("if (a.IsDead || !a.IsInWorld || a.Owner != player || !a.Info.HasTraitInfo<BuildingInfo>())\n\t\t\t\t\t\tcontinue;"));
@@ -67,6 +68,18 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The indexed reads re-check life and ownership (an actor killed this tick is still listed until the world removes it).
 			Assert.That(Count(map, "if (!a.IsDead && a.IsInWorld && a.Owner == player)"), Is.EqualTo(2));
+
+			// SHARED-INDEX-02 slice 2: the base centroid (read by four refreshes) takes the index too, with the same life and ownership re-check and its walk as the fallback.
+			var start = map.IndexOf("CPos? GetOwnBaseReference()", StringComparison.Ordinal);
+			var end = map.IndexOf("bool BaseMoved(", start, StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThan(0));
+			Assert.That(end, Is.GreaterThan(start));
+			var centroid = map.Substring(start, end - start);
+			Assert.That(centroid, Does.Contain("var ownIndexed = OwnIndexedBuildings();\n\t\t\tif (ownIndexed != null)"));
+			Assert.That(centroid, Does.Contain("foreach (var a in ownIndexed)\n\t\t\t\t{\n\t\t\t\t\tif (a.IsDead || !a.IsInWorld || a.Owner != player)\n\t\t\t\t\t\tcontinue;"));
+			Assert.That(Count(centroid, "foreach (var a in world.Actors)"), Is.EqualTo(1), "the walk stays as the fallback");
+			Assert.That(Count(centroid, "sumX += a.Location.X;"), Is.EqualTo(2), "both paths sum the same cells");
+			Assert.That(centroid, Does.Contain("return n == 0 ? null : new CPos((int)(sumX / n), (int)(sumY / n));"));
 		}
 
 		[Test]
@@ -74,7 +87,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var staging = Source("mods/Cameo/Traits/BotModules/ArmyStagingBotModule.cs");
 			Assert.That(Count(staging, "OwnIndexedBuildings()"), Is.EqualTo(2), "one reader and the helper");
-			Assert.That(staging, Does.Contain("return ownAssets != null && ownAssets.Armed ? ownAssets.Of(OwnAssetClass.Building) : null;"));
+			Assert.That(staging, Does.Contain("ownAssetsReader ??= new OwnAssetsReader(player);\n\t\t\treturn ownAssetsReader.OfOrNull(OwnAssetClass.Building);"));
+			Assert.That(staging, Does.Not.Contain("TraitsImplementing<IBotOwnAssets>()"), "the lookup is the shared reader's");
 
 			// The fallback walk is still there, and one loop body with the original life and owner test serves both sources.
 			Assert.That(staging, Does.Contain("ownBuildings ??= world.ActorsHavingTrait<Building>();\n\t\t\tforeach (var a in ownBuildings)\n\t\t\t{\n\t\t\t\tif (a.Owner != player || a.IsDead || !a.IsInWorld)\n\t\t\t\t\tcontinue;"));

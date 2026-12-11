@@ -264,6 +264,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
 			UnhookRefineryTxn();
+			ReleaseLoadWatch();
 			if (!assetIndexHooked)
 				return;
 
@@ -276,6 +277,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			if (assetIndexHooked)
 				SeedAssetIndex();
+
+			WarmModelsAtLoad();
 		}
 
 		HashSet<OpenRA.Player> ComputeAllyPlayers()
@@ -611,6 +614,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			mcvLeases.Release(actorId);
 			ReleaseLeaseClaim(actorId);
+		}
+
+		// TEAMCLAIM-HALF-01: an aborted MCV trip releases its team claim too. ReleaseLeaseClaim only removes lease claims, so a plain team claim
+		// on the aborted site would otherwise outlive the trip until it expired.
+		void ReleaseTeamClaimOnAbort(uint actorId)
+		{
+			if (!expansionMcvSites.Remove(actorId, out var site))
+				return;
+
+			var registry = ExpansionClaims;
+			if (registry.Claims.TryGetValue((player, site), out var claim) && !claim.Lease && claim.ActorId == actorId)
+				registry.Claims.Remove((player, site));
 		}
 
 		int McvShortCrawlRange() => CrawlFieldLookahead.ShortRange(CrawlMaxDistanceCells(), Info.ReachCells, Info.LinkStepCells, Info.McvMinHops);

@@ -96,6 +96,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(guard, Does.Contain("if (total < SlowCallMs)\n\t\t\t\treturn;"), "only calls of 250 ms or more write a line");
 			Assert.That(guard, Does.Contain("Log.Write(\"debug\", $\"EXP-SLOW-01 player={player.ClientIndex} tick={world.WorldTick} ms={total.ToString(\"F1\", System.Globalization.CultureInfo.InvariantCulture)}"));
 			Assert.That(CountOf(guard, "CultureInfo.InvariantCulture"), Is.EqualTo(3), "every decimal in the line is culture-invariant");
+
+			// PERF-EXP-ENG-01 item 2: the 5 ms phase line is DEV only, skips ticks 0-10, is capped, and adds no decimal formatting.
+			Assert.That(guard, Does.Contain("if (total >= PerfCallMs && total < SlowCallMs && world.WorldTick > 10 && perfLines < PerfLineCap)\n\t\t\t\tWritePerfLine(total, end);"));
+			Assert.That(guard, Does.Contain("const double PerfCallMs = 5.0;"));
+			Assert.That(guard, Does.Contain("Log.Write(\"debug\", $\"EXP-PERF-01 player={player.ClientIndex}"));
+			Assert.That(release, Does.Not.Contain("EXP-PERF-01"), "a release build has no phase line");
 		}
 	}
 }

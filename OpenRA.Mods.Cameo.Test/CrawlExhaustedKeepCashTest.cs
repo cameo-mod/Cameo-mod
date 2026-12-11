@@ -74,8 +74,14 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// the settle runs after the pick is known and before the start's side effects; the park is the existing CrawlLinkNoAdvance
 			var planned = Pipeline();
-			Assert.That(planned, Does.Contain("var item = world.Map.Rules.Actors[pickName];\n\t\t\tCrawlProbeSettle(law, item.Name);"));
-			Assert.That(planned.IndexOf("CrawlProbeSettle(law, item.Name);", StringComparison.Ordinal), Is.LessThan(planned.IndexOf("AdmitPlanned(bot, queue, item);", StringComparison.Ordinal)));
+			// POWER-OVERBUILD-01: the common power veto sits between the item lookup and the settle, so a vetoed plant never settles the probe (it did not take the lane).
+			var itemAt = planned.IndexOf("var item = world.Map.Rules.Actors[pickName];", StringComparison.Ordinal);
+			var vetoAt = planned.IndexOf("&& !baseBuilder.CrawlPowerExemptAdmits(item))\n\t\t\t\treturn false;", StringComparison.Ordinal);
+			var settleAt = planned.IndexOf("CrawlProbeSettle(law, item.Name);", StringComparison.Ordinal);
+			Assert.That(itemAt, Is.GreaterThanOrEqualTo(0));
+			Assert.That(vetoAt, Is.GreaterThan(itemAt), "the power veto follows the item lookup");
+			Assert.That(settleAt, Is.GreaterThan(vetoAt), "the settle runs after the veto, only for an item that will start");
+			Assert.That(settleAt, Is.LessThan(planned.IndexOf("if (!AdmitPlanned(bot, queue, item))", StringComparison.Ordinal)));
 			Assert.That(planned.IndexOf("crawlProbeRefused = null;", StringComparison.Ordinal), Is.LessThan(planned.IndexOf("var pick = BaseBuildPlanCA.Plan(", StringComparison.Ordinal)), "a refusal belongs to one sweep");
 			Assert.That(Probe(), Does.Contain("if (CrawlProbeCA.ParksTarget(refused, started) && law != null && law.WantedLinkBuilding == refused)\n\t\t\t\tlaw.CrawlLinkNoAdvance();"));
 		}

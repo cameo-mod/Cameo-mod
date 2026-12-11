@@ -1915,6 +1915,8 @@ namespace OpenRA.Mods.CA.Traits
 				CloseSecurePush(BotMissionAttemptState.Success, BotMissionReasons.Done);
 
 			// BOTPASSIVE (switch ON only; returns at once while off): the breaker wave is driven before role assignment.
+			// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce; returns at once while off): a lend whose order closed goes back to the guard before any pool take of this tick.
+			DutyMapSweep();
 			StalemateTick(bot);
 			AssignRolesToIdleUnits(bot);
 			// TEAM-LEAD-01 (switch ON only): election, order upkeep and the own pool, once per TeamLeadCheckTicks.
@@ -2487,6 +2489,7 @@ namespace OpenRA.Mods.CA.Traits
 				protectSq.Units.Add(u);
 				unitsHangingAroundTheBase.Remove(u);
 				LedgerClaim(ArmyDuty.OwnBaseDefend, nameof(PrepositionDefenceTick), m13ResponseSquad == protectSq ? "m13_response" : "protect_request", new[] { u });
+				DutyMapClaim(ArmyDuty.OwnBaseDefend, DutyHold.NoSeq, false, u);
 			}
 
 			if (!protectSq.IsValid)
@@ -2726,6 +2729,7 @@ namespace OpenRA.Mods.CA.Traits
 				?? RegisterNewSquad(bot, SquadCAType.Harass);
 			squad.Units.Add(unit);
 			LedgerClaim(ArmyDuty.Raid, nameof(AddToHarassSquad), "harass_squad", new[] { unit });
+			DutyMapClaim(ArmyDuty.Raid, DutyHold.NoSeq, false, unit);
 		}
 
 		/// <summary>
@@ -2759,11 +2763,13 @@ namespace OpenRA.Mods.CA.Traits
 
 				var name = u.Actor.Info.Name;
 				LedgerRelease(nameof(ReleaseDefenders), "defence_over", new[] { u });
+				DutyMapRelease(u);
 				var guerrilla = Info.GuerrillaTypes.Contains(name) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;
 				if (guerrilla != null)
 				{
 					guerrilla.Units.Add(u);
 					LedgerClaim(ArmyDuty.Raid, nameof(ReleaseDefenders), "guerrilla_squad", new[] { u });
+					DutyMapClaim(ArmyDuty.Raid, DutyHold.NoSeq, false, u);
 				}
 				else if (Info.HarasserTypes.Contains(name) && HarassCapAllows(u.Actor, bot))
 					AddToHarassSquad(bot, u);
@@ -2773,6 +2779,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					unitsHangingAroundTheBase.Add(u);
 					LedgerToPool(nameof(ReleaseDefenders), "defender_to_pool", new[] { u });
+					DutyMapToPool(u);
 					if (farFromHome != null && (long)(u.Actor.CenterPosition - homePos).HorizontalLengthSquared > homeRadiusSquared)
 						farFromHome.Add(u);
 				}
@@ -3095,6 +3102,7 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 
 				LedgerHeartbeat("pool_claimed_by_other", u.Actor);
+				DutyMapRelease(u.Actor);
 				activeUnits.Remove(u.Actor);
 				return true;
 			});
@@ -3128,6 +3136,7 @@ namespace OpenRA.Mods.CA.Traits
 						squad.Units.Remove(u);
 						activeUnits.Remove(a);
 						LedgerHeartbeat("squad_handed_off", a);
+						DutyMapRelease(a);
 						handedOff = true;
 					}
 				}
@@ -3283,6 +3292,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			unitsHangingAroundTheBase.AddRange(squad.Units);
 			LedgerToPool(nameof(DismissSquad), "squad_dismissed_" + squad.Type, squad.Units);
+			DutyMapToPool(squad.Units);
 
 			squad.Units.Clear();
 		}
@@ -3298,6 +3308,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			unitsHangingAroundTheBase.Add(new UnitWposWrapper(actor));
 			LedgerToPool(nameof(ReturnToIdlePool), "squad_kicked_unit", new[] { actor });
+			DutyMapToPool(actor);
 		}
 
 		int UnitValue(Actor actor)
@@ -3591,6 +3602,7 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						unitsHangingAroundTheBase.Add(u);
 						LedgerToPool(nameof(ReleaseM13Response), "m13_response_released", new[] { u });
+						DutyMapToPool(u);
 					}
 				}
 				BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
@@ -3617,7 +3629,9 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var leases = BotUnitLeases.Of(Player);
 			var eligibility = M13EligibilityRoster(leases);
-			var roster = unitsHangingAroundTheBase.Where(u => IsM13AssaultDraftable(u, leases))
+			// B1 (sq_rank_enforce): the liveness wave does not take a guard-lent unit (it serves its order or goes back to the guard).
+			var roster = unitsHangingAroundTheBase.Where(u => IsM13AssaultDraftable(u, leases)
+					&& DutyMayTake(DutyTakeSite.Pool, ArmyDuty.AttackLiveness, false, DutyHold.NoSeq, u.Actor, nameof(TryM13UrgentAttack)))
 				.GroupBy(u => u.Actor.ActorID).Select(g => g.First()).OrderBy(u => u.Actor.ActorID).ToList();
 			var value = roster.Sum(u => (long)UnitValue(u.Actor));
 			if (!M13LegalTarget(m13CandidateTarget) || !eligibility.Any(u => u.Actor.TraitsImplementing<AttackBase>()
@@ -3626,7 +3640,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (eligibility.Count > 0 && m13CandidateTarget == null)
 			{
 				var source = eligibility[0].Actor.CenterPosition;
-				m13CandidateTarget = World.Actors.Where(M13LegalTarget)
+				// BOT-WORLD-MODEL-01 step 4 (row team_visible_m13_scan): M13LegalTarget is unconditional own visibility plus IsPreferredEnemyUnit, so the team scan with this bot's overlay yields the same set (the ordering below is by distance then actor id, independent of walk order).
+				var m13Obs = ArmedTeamObservation(Info.UseTeamVisibleM13Scan, false);
+				IEnumerable<Actor> m13Pool = m13Obs != null
+					? m13Obs.VisibleEnemies.Where(a => TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && m13Obs.IsVisibleTo(a, Player) && IsPreferredEnemyUnit(a))
+					: World.Actors.Where(M13LegalTarget);
+				m13CandidateTarget = m13Pool
 					.OrderBy(a => (a.CenterPosition - source).LengthSquared).ThenBy(a => a.ActorID)
 					.FirstOrDefault(a => eligibility.Any(u => u.Actor.TraitsImplementing<AttackBase>()
 						.Any(attack => !attack.IsTraitDisabled && attack.HasAnyValidWeapons(Target.FromActor(a)))));
@@ -3681,6 +3700,7 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var u in roster)
 						unitsHangingAroundTheBase.Remove(u);
 					LedgerClaim(ArmyDuty.AttackLiveness, nameof(TryM13UrgentAttack), "m13_urgent_wave", roster);
+					DutyMapClaim(ArmyDuty.AttackLiveness, DutyHold.NoSeq, false, roster);
 					wave.FuzzyStateMachine.ChangeState(wave, new GroundUnitsAttackMoveStateCA(), false);
 					if (M13LaunchPolicyCA.TryMarkDispatchIntent(AttackLiveness, wave.M13WaveId))
 					{
@@ -3906,13 +3926,30 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				desireEnemiesTick = World.WorldTick;
 				// Visibility is unconditional here, even with the classic manager's fog switch off.
-				desireEnemies = World.Actors.Where(a => a.IsInWorld && !a.IsDead
-					&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))
-					.OrderBy(a => a.ActorID).ToList();
+				// BOT-WORLD-MODEL-01 step 4 (row team_visible_desire_scan): the team's one scan, narrowed by this bot's own overlay (actor-id order, as the OrderBy gave).
+				var obs = ArmedTeamObservation(Info.UseTeamVisibleDesireScan, false);
+				if (obs != null)
+				{
+					desireEnemies = new List<Actor>();
+					foreach (var a in obs.VisibleEnemies)
+						if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && IsPreferredEnemyUnit(a) && obs.IsVisibleTo(a, Player))
+							desireEnemies.Add(a);
+#if CAMEO_DEV_LOGGING
+					if (Info.VerifySharedEnemyScan)
+						VerifyEnemyScan(desireEnemies, DesireEnemiesFresh(), "desire-team (known class: overlay as of the pass)");
+#endif
+				}
+				else
+					desireEnemies = DesireEnemiesFresh();
+
 				CanaryObservedAll(desireEnemies, "squad-desire-visible-targets");
 			}
 			return desireEnemies;
 		}
+
+		List<Actor> DesireEnemiesFresh() => World.Actors.Where(a => a.IsInWorld && !a.IsDead
+			&& a.CanBeViewedByPlayer(Player) && IsPreferredEnemyUnit(a))
+			.OrderBy(a => a.ActorID).ToList();
 
 		internal int DesireRatioMilli(SquadCA squad, IEnumerable<Actor> enemies)
 		{
@@ -4149,6 +4186,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					unitsHangingAroundTheBase.Add(new UnitWposWrapper(a));
 					LedgerToPool(nameof(FindNewUnits), "new_unit", new[] { a });
+					DutyMapToPool(a);
 				}
 
 				activeUnits.Add(a);
@@ -4399,6 +4437,10 @@ namespace OpenRA.Mods.CA.Traits
 
 				// IMPL02-AGG-TEAM (A5): the reserve stays home; put back after the wave is formed.
 				var aggKeep = aggForce ? AggTeamTakeReserve() : Info.AggTeamEnabled ? AggTeamTakeDetached() : null;
+
+				// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce, Fable F1): the wave's pool take is judged like every other pool site. A guard-lent unit joins only the wave of its own
+				// live order; a lend of an order that closed earlier in this tick (AggTeamTick runs after TeamLeadTick) stays in the pool for the next sweep. Put back below.
+				var dutyKeep = DutyWaveKeep(TeamLeadOpenOrder());
 				var attackForce = RegisterNewSquad(bot, SquadCAType.Rush);
 				WaveMixLaunched();
 				LaunchSourceRecord(attackForce, aggForce ? "L06" : teamFollowerLaunch ? "L07" : "L01", "Rush", unitsHangingAroundTheBase.Count);
@@ -4501,8 +4543,21 @@ namespace OpenRA.Mods.CA.Traits
 					unitsHangingAroundTheBase.Clear();
 				LedgerClaim(WaveDuty(TeamLeadOpenOrder()), nameof(CreateAttackForce),
 					aggForce ? "agg_launch" : teamFollowerLaunch ? "team_follower_wave" : "wave_launch", artilleryUnits.Concat(fireSupportUnits).Concat(assaultUnits));
+
+				// B1 (sq_rank_enforce): the wave holds what it took (the refused lends were set aside above by DutyWaveKeep).
+				if (SqRankEnforceOn)
+				{
+					var waveOrder = TeamLeadOpenOrder();
+					var waveDuty = WaveDuty(waveOrder);
+					var waveSeq = waveOrder?.Seq ?? DutyHold.NoSeq;
+					DutyMapClaim(waveDuty, waveSeq, false, artilleryUnits);
+					DutyMapClaim(waveDuty, waveSeq, false, fireSupportUnits);
+					DutyMapClaim(waveDuty, waveSeq, false, assaultUnits);
+				}
 				if (aggKeep != null)
 					unitsHangingAroundTheBase.AddRange(aggKeep);
+				if (dutyKeep != null)
+					unitsHangingAroundTheBase.AddRange(dutyKeep);
 				if (aggForce)
 				{
 					AggLaunches++;
@@ -4671,6 +4726,7 @@ namespace OpenRA.Mods.CA.Traits
 					protectSq.Units.Add(u);
 					unitsHangingAroundTheBase.Remove(u);
 					LedgerClaim(ArmyDuty.OwnBaseDefend, nameof(ProtectOwn), "own_attacked_pool", new[] { u });
+					DutyMapClaim(ArmyDuty.OwnBaseDefend, DutyHold.NoSeq, false, u);
 				}
 			}
 

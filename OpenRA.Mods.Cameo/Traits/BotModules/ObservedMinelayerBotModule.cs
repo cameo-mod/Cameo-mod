@@ -11,6 +11,7 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Linq;
 using OpenRA.Activities;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Activities;
@@ -45,6 +46,12 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		[Desc("Scan suitable actors and target in this interval (world ticks).")]
 		public readonly int ScanTick = 320;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_minelayer_scan): the observed-enemy cell pick walks the enemies the team's one visible-enemy scan lists for this bot instead of every actor. Same enemies, same predicate, actor-id order. Off or no armed observation = the old walk.")]
+		public readonly bool UseTeamVisibleMinelayerScan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 DEV check (compiled into DEV logging builds only): each pick compares the team candidates with the old walk and logs a TEAM-VISIBLE MISMATCH line on a difference. Costs the old scan.")]
+		public readonly bool VerifyTeamVisibleMinelayerScan = false;
 
 		[Desc("Radius per mine laying order.")]
 		public readonly int MineFieldRadius = 1;
@@ -340,11 +347,52 @@ namespace OpenRA.Mods.Cameo.Traits
 			return idleMinelayers.Count > 0;
 		}
 
+		IBotTeamObservation teamObservation;
+		bool teamObservationLooked;
+
+		// BOT-WORLD-MODEL-01 step 4 (row team_visible_minelayer_scan): the actors the observed-cell pick walks. The old walk was every actor behind the unconditional own-visibility test
+		// of IsPreferredEnemyUnit (not fog-gated), so the team scan narrowed by this bot's overlay holds every actor that could pass; the predicate stays in the loop. Actor-id order.
+		// The pick afterwards draws a random index, so the order of the list is the order of the old walk's survivors: actor id here, the world's enumeration there.
+		// Off or no armed observation = the old walk.
+		IEnumerable<Actor> ObservedScanActors()
+		{
+			if (Info.UseTeamVisibleMinelayerScan)
+			{
+				if (!teamObservationLooked)
+				{
+					teamObservation = player.PlayerActor.TraitsImplementing<IBotTeamObservation>().FirstOrDefault();
+					teamObservationLooked = true;
+				}
+
+				if (teamObservation != null && teamObservation.Armed)
+				{
+					var obs = teamObservation;
+					var team = new List<Actor>();
+					foreach (var a in obs.VisibleEnemies)
+						if (TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) && obs.IsVisibleTo(a, player))
+							team.Add(a);
+
+#if CAMEO_DEV_LOGGING
+					if (Info.VerifyTeamVisibleMinelayerScan)
+					{
+						var served = team.Where(IsPreferredEnemyUnit).Select(a => a.ActorID).OrderBy(id => id).ToList();
+						var fresh = world.Actors.Where(IsPreferredEnemyUnit).Select(a => a.ActorID).OrderBy(id => id).ToList();
+						if (!served.SequenceEqual(fresh))
+							Log.Write("debug", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) minelayer-scan seat={player.InternalName} tick={world.WorldTick}: team list {served.Count} actors, the old walk {fresh.Count}");
+					}
+#endif
+					return team;
+				}
+			}
+
+			return world.Actors;
+		}
+
 		// The cell of one thing the bot has observed: an enemy actor in sight that passes the preferred-unit test, else a remembered enemy building. False when it has observed neither.
 		bool TryPickObservedCell(out CPos cell)
 		{
 			observedCells.Clear();
-			foreach (var a in world.Actors)
+			foreach (var a in ObservedScanActors())
 				if (IsPreferredEnemyUnit(a))
 					observedCells.Add(a.Location);
 

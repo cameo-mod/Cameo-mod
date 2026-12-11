@@ -90,6 +90,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("C7 slice (b) switch: a refused capture site is route-checked again only when its learned wait ends, one retry per pass. Off = both passes route every candidate as before.")]
 		public readonly bool RouteRetryEnabled = false;
 
+		[Desc("ENG-HANDOFF (BOT-WORLD-MODEL-01 step 3, design 05 section 4.6) switch: a capture whose foot route is refused or whose target is on another landmass is offered",
+			"to the transport provider as a single-stop run (at most one provider call per bot per tick), and the tech-contest pass honours the route-retry wait.",
+			"Off = a refused capture is only skipped, as before.")]
+		public readonly bool TransportHandoff = false;
+
 		[Desc("ENG-ROUTE-01 (V08 RCA 8c37f899: one SafeRoute visit cost 2549 ms): bound the safe-route search. Each SafeRoute call may spend at most SafeRouteExpansionBudget distinct cells whose path cost is evaluated",
 			"(roughly the map area the search covers); on overrun the search is abandoned and the route counts as unsafe. At most SafeRouteCallsPerTick calls run per world tick across the capture ranking, the",
 			"recheck and the route gate (a deferred call is unsafe for this visit; the next visit tries again), and the danger scan is cached for DangerCacheTicks ticks instead of one.",
@@ -172,6 +177,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("FOG-REMEMBER-01: with FogEngCrate on, an unseen candidate or defender is judged by its frozen record (owner, validity, capture eligibility) instead of the live actor. Off = the FOG-ENGCRATE scans: only seen or remembered actors are admitted, read live. Row fog_remember.")]
 		public readonly bool FogRemember = false;
 
+		[Desc("PERF-EXP-ENG-01: the random-owner capture scan skips actors that carry no CaptureManager before the fog judgment, instead of judging every actor in the world and dropping the non-capturable ones afterwards. Same candidates, same order. Row perf_capture_prefilter.")]
+		public readonly bool PerfCapturePrefilter = false;
+
 		[Desc("Player relationships whose actors capturers target.")]
 		public readonly PlayerRelationship CapturableRelationships = PlayerRelationship.Enemy | PlayerRelationship.Neutral;
 
@@ -208,6 +216,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("LC1 lease length in ticks, renewed at every evaluation while the engineer works.")]
 		public readonly int LeaseTicks = 3000;
+
+		[Desc("UBA-SPEC-01 L3-E (switch engineer_parting_lease, default off): a parting order (stuck, pullback, superseded) keeps the owner's lease for PartingLeaseTicks instead of releasing it at once. Off = the statements as before.")]
+		public readonly bool PartingLease = false;
+
+		[Desc("UBA-SPEC-01 L3-E: the parting lease length in ticks. It must exceed the worst-case order drain (24 ticks: a full MaxQueuedOrders 512 queue drains count - ceil(count / MinOrderQuotientPerTick) per tick at quotient 5, ModularBot.cs:42,56,770), so the parting order lands while the unit is still ours.")]
+		public readonly int PartingLeaseTicks = 25;
 
 		[Desc("Ticks after an order before an idle engineer counts as done (orders reach the unit a few ticks late).")]
 		public readonly int OrderGraceTicks = 50;
@@ -432,6 +446,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<uint, RouteRetryMemo> routeRetry = [];
 		IBotLearnedKnobs routeRetryKnobs;
 		bool routeRetryKnobsLooked;
+
+		// ENG-HANDOFF (design 05 section 4.6): the hand-off memo per (target, engineer landmass), the one-provider-call-per-tick slot, and the targets the
+		// in-line transport roll already offered in this tick (F5: no second offer for the same target in the same pass).
+		readonly Dictionary<ReachKey, ReachMemo> reachMemo = [];
+		readonly HashSet<uint> rolledForTransport = [];
+		int rolledForTransportTick = -1;
+		int handoffCallTick = -1;
+		int reachMemoSweepTick;
+		bool HandoffOn => Info.TransportHandoff;
 		readonly Dictionary<Actor, int> stuckUntil = [];
 		readonly IBotRequestUnitProduction[] unitBuilders;
 		readonly Dictionary<string, int> missionAttempts = [];
@@ -816,6 +839,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var provider = TransportProvider();
 					if (provider != null && provider.TryConsumeDelivered(a, out var delivered))
 					{
+						// L3-E-c (E3): with the switch on, the lease is claimed before the capture order. A refused claim drops the job and issues no order:
+						// TryConsumeDelivered has already handed the passenger back, so there is no ride left to retry.
+						if (PartingLeaseOn && !BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks))
+						{
+							assigned.Remove(a);
+							EndMission(a, job, EngineerCheck.Working);
+							continue;
+						}
+
 						job.ViaTransport = false;
 						job.OrderedTick = job.SampleTick = tick;
 						job.SamplePos = a.CenterPosition;
@@ -827,6 +859,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							Executor = "Engineers", MissionType = "capture", TargetCell = t.Location, Units = 1
 						});
 						BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks);
+#if CAMEO_DEV_LOGGING
+						Log.Write("debug", $"AI ({player.ClientIndex}): ENG transport HAND-BACK engineer {a.ActorID} delivered at {a.Location} -> capture {t.Info.Name} {t.ActorID} (tick {tick})");
+#endif
 						continue;
 					}
 
@@ -873,14 +908,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						// Order before release: a Stop issued while the lease is still held reads as the
 						// claim's own last act at the order gate; releasing first would leave the Stop
 						// unattributed and the next module's order counted crossed (GC-1 StandDownWalkers).
-						bot.QueueOrder(new Order("Stop", a, false));
-						BotMissionLease.EndHeld(leases, a, LeaseOwner);
+						if (PartingLeaseOn)
+							PartOrder(bot, leases, a, new Order("Stop", a, false), PurposeOf(job.Job));
+						else if (BotMissionLease.PartingHelperOn(leases))
+							BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, a, LeaseOwner, new Order("Stop", a, false), null);
+						else
+						{
+							bot.QueueOrder(new Order("Stop", a, false));
+							BotMissionLease.EndHeld(leases, a, LeaseOwner);
+						}
 #if CAMEO_DEV_LOGGING
 						Log.Write("debug", $"AI ({player.ClientIndex}): ENG stuck {a.Info.Name} {a.ActorID} on {job.Job}, stopped and released (tick {tick})");
 #endif
 						break;
 					default:
-						BotUnitLeases.TryClaim(leases, a, LeaseOwner, PurposeOf(job.Job), Info.LeaseTicks);
+						if (!BotUnitLeases.TryClaim(leases, a, LeaseOwner, PurposeOf(job.Job), Info.LeaseTicks) && PartingLeaseOn)
+						{
+							// L3-E fix B: another owner took the unit (a preempt). The job is dead: drop it. No order, no release.
+							assigned.Remove(a);
+							EndMission(a, job, EngineerCheck.Working);
+							break;
+						}
 						if (tick - job.SampleTick >= Info.AssignRoleDelay)
 						{
 							job.SampleTick = tick;
@@ -894,6 +942,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var a in stuckUntil.Where(kv => kv.Value <= tick || IsGone(kv.Key)).Select(kv => kv.Key).ToList())
 				stuckUntil.Remove(a);
 		}
+
+		// UBA-SPEC-01 L3-E fix A: the parting order is queued first (the lease is still ours at the order gate), then the
+		// owner's lease is renewed to the parting length, so it expires by itself. A refused renewal means another owner holds the
+		// unit, and the release is then a no-op for us.
+		void PartOrder(IBot bot, IBotUnitLeases leases, Actor a, Order order, BotLeasePurpose purpose)
+		{
+			bot.QueueOrder(order);
+			if (!BotUnitLeases.TryClaim(leases, a, LeaseOwner, purpose, Info.PartingLeaseTicks))
+				BotMissionLease.EndHeld(leases, a, LeaseOwner);
+		}
+
+		bool PartingLeaseOn => Info.PartingLease;
 
 		/// <summary>Re-scores the remaining route of a walking engineer. Returns true when the attempt ended (pull back).</summary>
 		bool Recheck(IBot bot, IBotUnitLeases leases, Actor a, Assignment job, int tick)
@@ -911,6 +971,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false; // a budget refusal is not "exposed": keep the route and re-check at the next interval
 			if (fresh != null && ExposedCells(fresh.Select(c => (c, Danger(a, c))), target.Location, Info.ApproachCells) <= Info.MaxExposedRouteCells)
 			{
+				if (PartingLeaseOn && !BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks))
+					return false; // L3-E fix B: a refused claim issues no reroute; Housekeep drops the job at its next pass.
+
 				var waypoints = Waypoints(fresh, Info.RouteWaypointSpacing, Info.ApproachCells, target.Location);
 				for (var i = 0; i < waypoints.Count; i++)
 					bot.QueueOrder(new Order("Move", a, Target.FromCell(world, waypoints[i]), i > 0));
@@ -928,8 +991,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			assigned.Remove(a);
-			bot.QueueOrder(new Order("Move", a, Target.FromCell(world, initialBaseCenter), false));
-			BotMissionLease.EndHeld(leases, a, LeaseOwner);
+			if (PartingLeaseOn)
+				PartOrder(bot, leases, a, new Order("Move", a, Target.FromCell(world, initialBaseCenter), false), PurposeOf(job.Job));
+			else if (BotMissionLease.PartingHelperOn(leases))
+				BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, a, LeaseOwner, new Order("Move", a, Target.FromCell(world, initialBaseCenter), false), null);
+			else
+			{
+				bot.QueueOrder(new Order("Move", a, Target.FromCell(world, initialBaseCenter), false));
+				BotMissionLease.EndHeld(leases, a, LeaseOwner);
+			}
 			EndMission(a, job, EngineerCheck.Working, true);
 			Pullbacks++;
 #if CAMEO_DEV_LOGGING
@@ -1208,8 +1278,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					SupersededCaptures++;
 
 					// Order before release (same shape as the Stuck path above).
-					bot.QueueOrder(new Order("Stop", a, false));
-					BotMissionLease.EndHeld(leases, a, LeaseOwner);
+					if (PartingLeaseOn)
+						PartOrder(bot, leases, a, new Order("Stop", a, false), PurposeOf(job.Job));
+					else if (BotMissionLease.PartingHelperOn(leases))
+						BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, a, LeaseOwner, new Order("Stop", a, false), null);
+					else
+					{
+						bot.QueueOrder(new Order("Stop", a, false));
+						BotMissionLease.EndHeld(leases, a, LeaseOwner);
+					}
 #if CAMEO_DEV_LOGGING
 					Log.Write("debug", $"AI ({player.ClientIndex}): ENG capture superseded {a.Info.Name} {a.ActorID} -> {job.Target.Info.Name} {job.Target.ActorID} (tick {world.WorldTick}; superseded {SupersededCaptures})");
 #endif
@@ -1308,6 +1385,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				techSiteBuffer.Sort(TechSiteOrder);
 				var index = first;
+				var techRetries = 0; // ENG-HANDOFF: one due route retry per pass, as in the other two passes
 				for (var i = 0; i < techSiteBuffer.Count && i < Info.MaximumCaptureTargetOptions; i++)
 				{
 					if (index >= engineers.Count)
@@ -1322,13 +1400,38 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						continue;
 					}
 
+					// ENG-HANDOFF (design 05 section 4.6.2): the tech-contest pass honours the route-retry wait like the other two passes. A held site whose
+					// transport stamps moved may still be handed off (a transport arrived); it is never route-tested inside its wait.
+					if (HandoffOn && RouteRetryHeld(site, ref techRetries))
+					{
+						if (TechContestRules.WantsEngineer(state) && TryHandoffWhileHeld(bot, leases, engineer.Actor, site, "tech_contest"))
+							index++;
+
+						continue;
+					}
+
 					RecordCapture(world.WorldTick, "tech_contest", "requested", state.ToString(), site);
 					var reachable = TryRoute(engineer.Actor, site, out var waypoints, out var fullRoute);
+					if (HandoffOn)
+					{
+						if (reachable)
+							NoteRouteAccepted(site);
+						else
+							NoteRouteRefused(site);
+					}
+
 					var sendEngineer = state == TechContestRules.TechSiteState.Neutral
 						? reachable
 						: TechContestRules.PlanEnemyHeld(state, reachable).SendEngineer;
 					if (!sendEngineer)
 					{
+						// ENG-HANDOFF (F4): only a site whose plan wants an engineer is offered to the transport; a "no_send" site never is.
+						if (!reachable && TechContestRules.WantsEngineer(state) && TryHandoff(bot, leases, engineer.Actor, site, "tech_contest"))
+						{
+							index++;
+							continue;
+						}
+
 						RecordCapture(world.WorldTick, "tech_contest", "skipped", reachable ? "no_send" : "unreachable", site);
 						continue;
 					}
@@ -1360,7 +1463,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var randPlayer = randPlayers.Random(BotRng.For(player, nameof(EngineerBotModule)));
 			var remaining = capturers.Skip(next).ToList();
 
-			var options = world.Actors.Where(a => Judge(a, out var judged) && judged == randPlayer);
+			// PERF-EXP-ENG-01: the cheap static test first (the actor type has a CaptureManager); the survivors below require one anyway, so the result is unchanged.
+			var options = world.Actors.Where(a => (!Info.PerfCapturePrefilter || a.Info.HasTraitInfo<CaptureManagerInfo>()) && Judge(a, out var judged) && judged == randPlayer);
 
 			var capturable = options
 				.Where(target =>
@@ -1396,7 +1500,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				foreach (var target in tries)
 				{
 					if (RouteRetryHeld(target, ref retriesThisPass))
+					{
+						// ENG-HANDOFF: a held site whose transport stamps moved may be handed off inside its wait; it is never route-tested there.
+						if (HandoffOn && !StealthTargetGuarded(capturer.Actor, target) && TryHandoffWhileHeld(bot, leases, capturer.Actor, target, "random"))
+							break;
+
 						continue;
+					}
 
 					if (StealthTargetGuarded(capturer.Actor, target))
 						continue;
@@ -1410,6 +1520,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						&& WantsTransport(true, BotRng.For(player, nameof(EngineerBotModule)).Next(100), Info.TransportChance)
 						&& TransportProvider() is IBotCaptureTransportProvider provider)
 					{
+						NoteRolledForTransport(target); // ENG-HANDOFF (F5): the roll asked the provider for this target; no second offer in this pass
 						var used = TryTransportRun(bot, leases, remaining.Skip(ci).Select(tp => tp.Actor).ToList(), target, targets, provider);
 						if (used > 0)
 						{
@@ -1420,8 +1531,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 					if (!TryRoute(capturer.Actor, target, out var waypoints, out var fullRoute))
 					{
-						RecordCapture(world.WorldTick, "random", "refused", "route_refused", target);
 						NoteRouteRefused(target);
+						if (TryHandoff(bot, leases, capturer.Actor, target, "random"))
+							break;
+
+						RecordCapture(world.WorldTick, "random", "refused", "route_refused", target);
 						continue;
 					}
 
@@ -1456,13 +1570,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				if (RouteRetryHeld(target, ref retriesThisPass))
+				{
+					// ENG-HANDOFF: a held site whose transport stamps moved may be handed off inside its wait; it is never route-tested there.
+					if (HandoffOn && TryHandoffWhileHeld(bot, leases, capturer.Actor, target, "priority"))
+						next++;
+
 					continue;
+				}
 
 				routed++;
 				if (!TryRoute(capturer.Actor, target, out var waypoints, out var fullRoute))
 				{
-					RecordCapture(world.WorldTick, "priority", "refused", "route_refused", target);
 					NoteRouteRefused(target);
+					if (TryHandoff(bot, leases, capturer.Actor, target, "priority"))
+					{
+						next++;
+						continue;
+					}
+
+					RecordCapture(world.WorldTick, "priority", "refused", "route_refused", target);
 					continue;
 				}
 
@@ -1840,6 +1966,142 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// C7 slice (b): true = do not route-check this site now. A site with no memo is never held.
 		bool RouteRetryHeld(Actor target, ref int retriesThisPass) =>
 			RouteRetryRules.Held(routeRetry, target.ActorID, RouteRetryOn, world.WorldTick, ref retriesThisPass);
+
+		// ENG-HANDOFF (design 05 section 4.6.3, F5): the in-line transport roll asked the provider for this target in this tick.
+		void NoteRolledForTransport(Actor target)
+		{
+			if (!HandoffOn)
+				return;
+
+			if (rolledForTransportTick != world.WorldTick)
+			{
+				rolledForTransport.Clear();
+				rolledForTransportTick = world.WorldTick;
+			}
+
+			rolledForTransport.Add(target.ActorID);
+		}
+
+		/// <summary>The shared transport topology, resolved at use (never cached in a field). Null = none is ready; the hand-off then works without a landmass.</summary>
+		IBotTransportTopology HandoffTopology() =>
+			world.WorldActor.TraitsImplementing<IBotTransportTopology>().FirstOrDefault(t => t.Ready);
+
+		static int LandmassOf(IBotTransportTopology topology, CPos cell) =>
+			topology != null && topology.TryGetGroundLandmassId(cell, out var id) ? id : 0;
+
+		// The landmass ids on and around the target's footprint (8 neighbours). Terrain only: public map knowledge.
+		static IEnumerable<int> TargetLandmasses(IBotTransportTopology topology, Actor target)
+		{
+			if (topology == null)
+				yield break;
+
+			var footprint = target.OccupiesSpace?.OccupiedCells().Select(c => c.Cell) ?? new[] { target.Location };
+			foreach (var cell in OpenRA.Mods.Common.Util.ExpandFootprint(footprint, true))
+				if (topology.TryGetGroundLandmassId(cell, out var id))
+					yield return id;
+		}
+
+		/// <summary>ENG-HANDOFF: a refused foot capture is offered to the transport provider. True = the provider took the engineer (one order owner from here).</summary>
+		bool TryHandoff(IBot bot, IBotUnitLeases leases, Actor engineer, Actor target, string pass) =>
+			HandoffCore(bot, leases, engineer, target, pass, false);
+
+		/// <summary>ENG-HANDOFF: the same offer for a site inside its route-retry wait, made only when a remembered answer's stamps moved (a transport arrived,
+		/// the target changed owner, the topology changed). A site with no remembered answer is left to its wait.</summary>
+		bool TryHandoffWhileHeld(IBot bot, IBotUnitLeases leases, Actor engineer, Actor target, string pass) =>
+			HandoffCore(bot, leases, engineer, target, pass, true);
+
+		bool HandoffCore(IBot bot, IBotUnitLeases leases, Actor engineer, Actor target, string pass, bool heldOnly)
+		{
+			if (!HandoffOn || TransportProvider() is not { } provider)
+				return false;
+
+			var tick = world.WorldTick;
+			if (rolledForTransportTick == tick && rolledForTransport.Contains(target.ActorID))
+				return false;
+
+			var topology = HandoffTopology();
+			var landmass = LandmassOf(topology, engineer.Location);
+			var key = new ReachKey(target.ActorID, landmass);
+			var generation = topology?.Generation ?? 0;
+			Read(target, out var owner);
+			var ownerKey = owner == null ? -1 : Array.IndexOf(world.Players, owner);
+			var availability = provider.TransportAvailabilityVersion;
+			if (heldOnly && !ReachMemoRules.StampsMoved(reachMemo, key, generation, ownerKey, availability))
+				return false;
+
+			if (ReachMemoRules.Hit(reachMemo, key, generation, ownerKey, availability, tick))
+				return false;
+
+			// S1: one provider call per bot per tick across the three passes. A candidate that loses the slot gets no memo entry and is tried on a later pass.
+			if (!ReachMemoRules.TakeCallSlot(ref handoffCallTick, tick))
+				return false;
+
+			SweepReachMemo(tick);
+			var watch = decisionHub?.Decisions.Enabled == true ? System.Diagnostics.Stopwatch.StartNew() : null;
+			var unreachable = ReachMemoRules.OnOtherLandmass(topology != null, landmass, TargetLandmasses(topology, target));
+
+			// N3: with no exclusion geometry (too many remembered threats to carry) the run is refused here; the provider is not asked without constraints.
+			var constraints = BuildDropConstraints();
+			var used = constraints == null ? 0 : TryTransportRun(bot, leases, [engineer], target, [target], provider, true, constraints);
+			var queued = used > 0;
+			if (queued)
+				TagCapturePass(engineer, pass, true);
+
+			reachTargets[target.ActorID] = target;
+			var changed = ReachMemoRules.Store(reachMemo, key, queued ? ReachVerdict.HandoffQueued : ReachVerdict.HandoffRefused, unreachable,
+				generation, ownerKey, availability, tick, RouteRetryBaseTicksNow(), Info.RouteRetryMaxTicks);
+
+			HandoffCalls++;
+			if (queued)
+				HandoffsQueued++;
+
+			if (watch != null)
+				RecordHandoff(tick, pass, queued ? "handoff_queued" : "handoff_refused",
+					constraints == null ? "constraints_unavailable" : unreachable ? "other_landmass" : "route_refused",
+					target, landmass, changed, (int)watch.ElapsedMilliseconds);
+
+			return queued;
+		}
+
+		// Entries of targets that are gone are dropped, at most once per ReachMemoSweepTicks and only on a tick that makes a provider call.
+		const int ReachMemoSweepTicks = 512;
+		readonly Dictionary<uint, Actor> reachTargets = [];
+
+		void SweepReachMemo(int tick)
+		{
+			if (tick - reachMemoSweepTick < ReachMemoSweepTicks)
+				return;
+
+			reachMemoSweepTick = tick;
+			ReachMemoRules.DropDead(reachMemo, id => reachTargets.TryGetValue(id, out var a) && !a.IsDead && !a.Disposed);
+			foreach (var id in reachTargets.Where(kv => kv.Value.IsDead || kv.Value.Disposed).Select(kv => kv.Key).ToList())
+				reachTargets.Remove(id);
+		}
+
+		/// <summary>ENG-HANDOFF counters (tests and the DEV summary): provider calls made by the hand-off, and the runs the provider accepted.</summary>
+		public int HandoffCalls { get; private set; }
+		public int HandoffsQueued { get; private set; }
+
+		// One DEV row per provider call of the hand-off (bounded by the memo), with its cost so the PERF gate can count calls of 5 ms or more.
+		void RecordHandoff(int tick, string pass, string decision, string reason, Actor target, int landmass, bool changed, int ms)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, "engineer")
+				.Int("seat", System.Array.IndexOf(world.Players, player))
+				.Str("topic", "capture")
+				.Str("pass", pass)
+				.Str("decision", decision)
+				.Str("reason", reason)
+				.Long("target_id", target.ActorID)
+				.Str("target", target.Info.Name)
+				.Int("cx", target.Location.X)
+				.Int("cy", target.Location.Y)
+				.Int("landmass", landmass)
+				.Bool("verdict_changed", changed)
+				.Int("handoff_ms", ms));
+		}
 
 		// The learned base wait, read once through IBotLearnedKnobs. No provider or no artifact = the prior Info.RouteRetryBaseTicks.
 		int RouteRetryBaseTicksNow()

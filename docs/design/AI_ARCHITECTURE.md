@@ -2864,8 +2864,8 @@ ordered by `ClientIndex`). This is strictly stronger than leader election: a dea
     responder leaves the free pool for the rest of the fold — one participant answers
     at most one defend request per directive, so two simultaneous calls cannot claim
     the same army.
-  - `Sectors` — the territory partition: a Voronoi assignment of regions (the CN4
-    `IBotRegionRoles` zone set, §12.17-era topology) to allied bots by spawn distance —
+  - `Sectors` — the territory partition: a Voronoi assignment of regions (the
+    `IBotZoneTopology` zone set, §12.17-era topology; CN4 `IBotRegionRoles` deleted 2026-12-11) to allied bots by spawn distance —
     each bot owns the zones nearest its base centroid. `ExpansionPlannerBotModule`
     scores own-sector fields first (foreign fields reachable but deprioritised, never
     forbidden — a dead ally's sector re-folds to the survivors), and
@@ -2911,7 +2911,7 @@ ordered by `ClientIndex`). This is strictly stronger than leader election: a dea
   `AllyClaimRadiusCells`; (c) `DefendRequests` answered: a friendly squad enters the
   requester's `DefendPosition` region within the escort expiry; (d) climax-window
   convergence: ≥2 allies launch within ±`TeamSyncForceScale` window of the coalition
-  `Push`; (e) team territory: union of held `IBotRegionRoles` regions vs. enemy team's —
+  `Push`; (e) team territory: union of held regions (RegionOwner belief) vs. enemy team's —
   the union, not the overlap, is the metric (per-member coverage is already logged).
 - **6v6 harness:** `run_ai_match_batch.py --team-size N` generalises the TC-3 duo wiring —
   Team A occupies `Multi0..Multi{N-1}`, Team B `Multi{N}..Multi{2N-1}`, reciprocal

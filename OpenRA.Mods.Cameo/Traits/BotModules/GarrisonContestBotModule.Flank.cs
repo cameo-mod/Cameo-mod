@@ -94,7 +94,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			to = target.Value;
 			var best = long.MaxValue;
 			var found = false;
-			foreach (var b in world.ActorsHavingTrait<Building>())
+			foreach (var b in OwnBuildingsOrWalk())
 			{
 				if (b.Owner != player || !b.IsInWorld || b.IsDead)
 					continue;

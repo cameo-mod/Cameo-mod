@@ -1563,6 +1563,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    sq.duty_claim_ttl_ticks:
+        rank: 103
+        name: "Ticks after which a squad-manager duty claim with no team order and no known squad no longer holds its unit (ARMY-ONE-ISSUER-01 B1, ablation row sq_rank_enforce; pending/ARMY_ONE_ISSUER_01_DESIGN_02.md section 1.5). Credit: a refusal that ends in a TTL release shrinks it; a TTL release followed by the old holder re-claiming the unit within 250 ticks grows it."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RankEnforce.cs:SquadManagerBotModuleCA; BotModuleLogic/DutyTakeRule.cs:DutyTakeRule
+        knob: SqDutyClaimTtlTicks
+        bounds: min=250,max=6000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.duty_refuse_rows,S.duty_ttl_release,S.duty_reclaim_after_ttl,personality
+        credit_metric: duty_ttl_reclaim_minus_idle_hold
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     scout.region_cooloff_ticks:
         rank: 121
         name: "Ticks a scout target region that was not served when its scout was retargeted is skipped by the scout's target pick (OBSERVATION-GAP P0, DELTA_02 K3 / DELTA_03 N2-N3, ablation row scout_region_cooloff). Served = a remembered enemy building in the region seen live or first seen after the assignment. Signals (DEV rows scout_cooloff_signal): down = a cooled region later served by a building first seen inside its cool-off; up = re-assigned within 750 ticks after the cool-off ended and again not served. One step per game per scope; stays at the prior until a signal provider lands"
@@ -1573,6 +1588,51 @@ learnables:
         feature_schema: S.scout_region_cooloff_rows,S.scout_cooloff_signal_rows,E.seen_building_first_seen,personality
         credit_metric: cooloff_signal_down_minus_up
         scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    transport.landing_craft_pool:
+        rank: 151
+        name: "Landing-craft pool cap (physical + queued + requested craft) of a bot that plans transports on the shared world topology, with no live Frans strategic map (BOT-WORLD-MODEL-01 step 3 S3a, design 04 section 4.4 ruling Q3, ablation row transport_topology). Start value 1; 3 = the code default MaximumLandingCraftPool; 0 = no landing craft. A bot with a live Frans map does not read it and keeps its mounted pool. FROZEN: read-only at the start value until the training gate; S3a records only the transport outcome rows, and S3b adds the producer of the credit rows. Never reset"
+        owner: OpenRA.Mods.Fransbot/Traits/FransTransportCommanderBotModule.cs:FransTransportCommanderBotModule
+        knob: LandingCraftPoolKnob
+        bounds: min=0,max=3,safety_floor=0,unit=landing_craft
+        prior: 1
+        feature_schema: S.transport_run_rows,S.landing_craft_pool,E.outcome,personality
+        credit_metric: captures_per_landing_craft_lost_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    power.target_factor:
+        rank: 122
+        name: Learned multiplier for the base-builder projected power supply-to-demand ratio
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCA
+        knob: power.target_factor
+        bounds: min=800,max=2400,safety_floor=800,unit=multiplier_permille
+        prior: 1000
+        feature_schema: S.power_demand,S.projected_supply,E.power_state,M.building_queue,map_features,phase
+        credit_metric: power_shortfall_and_overbuild_cost_avoided
+        scope_keys: faction,matchup,map_feature_vector,phase
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    power.target_margin:
+        rank: 123
+        name: Learned multiplier for the base-builder additive power reserve prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCA
+        knob: power.target_margin
+        bounds: min=0,max=4000,safety_floor=0,unit=multiplier_permille
+        prior: 1000
+        feature_schema: S.power_demand,S.projected_supply,E.power_state,M.building_queue,map_features,phase
+        credit_metric: power_shortfall_and_overbuild_cost_avoided
+        scope_keys: faction,matchup,map_feature_vector,phase
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game

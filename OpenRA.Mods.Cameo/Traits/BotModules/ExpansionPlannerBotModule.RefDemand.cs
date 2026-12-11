@@ -333,7 +333,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				zoneCellsById.Add(zones[z]);
 			}
 
-			ZonesBuiltObserved(zones.Count, fields.Count, points);
+			// Built in the loading screen (PERF-EXP-ENG-01 item 4): the observer row is written when the model is first used, with the counts kept here.
+			if (loadModelBuilding)
+			{
+				loadZoneCount = zones.Count;
+				loadZonePoints = points;
+			}
+			else
+				ZonesBuiltObserved(zones.Count, fields.Count, points);
+
 			return zoneAnchors.Count > 0;
 		}
 

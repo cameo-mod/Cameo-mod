@@ -147,10 +147,13 @@ namespace OpenRA.Mods.CA.Traits
 		void StalemateObserve(StalemateBreakerSeatCA seat, int t)
 		{
 			var visibleWatch = new SortedDictionary<uint, (int X, int Y)>();
-			foreach (var a in World.Actors)
+			// BOT-WORLD-MODEL-01 step 4 (row team_visible_stalemate_scan): the old test is unconditional own visibility, which the team scan plus this bot's overlay answers (actor-id order, as the walk gave).
+			var obs = ArmedTeamObservation(Info.UseTeamVisibleStalemateScan, false);
+			IEnumerable<Actor> observedSource = obs != null ? obs.VisibleEnemies : World.Actors;
+			foreach (var a in observedSource)
 			{
 				if (a.IsDead || !a.IsInWorld || a.OccupiesSpace == null || a.Owner == null || Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy
-					|| !a.CanBeViewedByPlayer(Player))
+					|| !(obs != null ? obs.IsVisibleTo(a, Player) : a.CanBeViewedByPlayer(Player)))
 					continue;
 
 				var building = a.Info.HasTraitInfo<BuildingInfo>();
@@ -216,8 +219,9 @@ namespace OpenRA.Mods.CA.Traits
 		List<(Actor Actor, long Value, SquadCA Source, bool Transferable)> StalematePool(IBotUnitLeases leases)
 		{
 			var byId = new SortedDictionary<uint, (Actor, long, SquadCA, bool)>();
+			// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce, Fable C1): the breaker takes from every rank 5-7 holder, never from a defender (own base, ally defence, a guard lend).
 			foreach (var u in unitsHangingAroundTheBase)
-				if (StalemateEligible(u.Actor, leases))
+				if (StalemateEligible(u.Actor, leases) && DutyMayTake(DutyTakeSite.Pool, ArmyDuty.Stalemate, false, DutyHold.NoSeq, u.Actor, nameof(StalematePool)))
 					byId[u.Actor.ActorID] = (u.Actor, UnitValue(u.Actor), null, true);
 
 			foreach (var s in Squads)
@@ -228,7 +232,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (!StalemateBreakerPolicyCA.PoolContributes(s.Type, quiet))
 					continue;
 				foreach (var u in s.Units)
-					if (StalemateEligible(u.Actor, leases) && !byId.ContainsKey(u.Actor.ActorID))
+					if (StalemateEligible(u.Actor, leases) && !byId.ContainsKey(u.Actor.ActorID)
+						&& DutyMayTake(DutyTakeSite.Breaker, ArmyDuty.Stalemate, false, DutyHold.NoSeq, u.Actor, nameof(StalematePool)))
 						byId[u.Actor.ActorID] = (u.Actor, UnitValue(u.Actor), s, quiet);
 			}
 
@@ -691,6 +696,7 @@ namespace OpenRA.Mods.CA.Traits
 					s.Units.RemoveAll(u => u.Actor == a);
 				squad.Units.Add(new UnitWposWrapper(a));
 				LedgerClaim(ArmyDuty.Stalemate, nameof(StalemateCreateSquad), "breaker_wave", new[] { a });
+				DutyMapClaim(ArmyDuty.Stalemate, DutyHold.NoSeq, false, a);
 				if (!activeUnits.Contains(a))
 					activeUnits.Add(a);
 			}

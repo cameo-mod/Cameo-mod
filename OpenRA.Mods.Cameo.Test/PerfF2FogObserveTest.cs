@@ -144,7 +144,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
 			Assert.That(situation, Does.Contain("var frozenSnapshot = fogged ? fogMemory.SnapshotFrozen(enemies) : null;"));
-			Assert.That(situation, Does.Contain("fogMemory.Observe(enemy, enemyActors, tick, frozenSnapshot)"));
+			// BWM-STEP4 S4b: the observed list is the old per-owner list or, armed, the team list narrowed to what this bot views; the frozen snapshot is still the one per rebuild.
+			Assert.That(situation, Does.Contain("fogMemory.Observe(enemy, observed, tick, frozenSnapshot)"));
+			Assert.That(situation.Split("fogMemory.Observe(").Length - 1, Is.EqualTo(1));
 			Assert.That(situation.Split("SnapshotFrozen(").Length - 1, Is.EqualTo(1));
 		}
 

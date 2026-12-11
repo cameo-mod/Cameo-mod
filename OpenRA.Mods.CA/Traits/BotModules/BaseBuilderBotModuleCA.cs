@@ -45,6 +45,15 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Tells the AI what building types are considered power plants.")]
 		public readonly FrozenSet<string> PowerTypes = FrozenSet<string>.Empty;
 
+		[Desc("POWER-OVERBUILD-01: prevents every base-builder path from ordering power beyond the projected supply target. Gated by SwitchCondition; row power_target_guard.")]
+		public readonly bool PowerTargetGuard = false;
+
+		[Desc("POWER-OVERBUILD-01: learned prior supply-to-demand ratio in per mille; runtime clamp is at least 1000 (1.0).")]
+		public readonly int PowerTargetFactorPermille = 1250;
+
+		[Desc("POWER-OVERBUILD-01: learned additive reserve prior in power units; runtime clamp is at least zero.")]
+		public readonly int PowerTargetMargin = 500;
+
 		[Desc("Tells the AI what building types are considered infantry production facilities.")]
 		public readonly FrozenSet<string> BarracksTypes = FrozenSet<string>.Empty;
 
@@ -80,9 +89,6 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("Tells the AI what building types are considered silos (resource storage).")]
 		public readonly FrozenSet<string> SiloTypes = FrozenSet<string>.Empty;
-
-		[Desc("Tells the AI what building types are considered fragile.")]
-		public readonly FrozenSet<string> FragileTypes = FrozenSet<string>.Empty;
 
 		[Desc("Production queues AI uses for buildings.")]
 		public readonly FrozenSet<string> BuildingQueues = new HashSet<string> { "Building" }.ToFrozenSet();
@@ -156,6 +162,9 @@ namespace OpenRA.Mods.CA.Traits
 			"this many placeable candidate cells to re-rank instead of keeping the first. With no advisor the",
 			"placement scan is byte-identical to upstream.")]
 		public readonly int PlacementAdvisorCandidates = 24;
+
+		[Desc("Resume READY placement scans using a deterministic candidate budget. Gated by SwitchCondition and ablation row perf_bb_lane_b.")]
+		public readonly bool PerfBbLaneB = false;
 
 		[Desc("Delay (in ticks) until rechecking for new BaseProviders.")]
 		public readonly int CheckForNewBasesDelay = 1500;
@@ -374,6 +383,12 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("TEAM-DEFEND-02: how often the attack picture is refreshed while a turret waits to be placed.")]
 		public readonly int TurretSupportScanTicks = 25;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_turret_scan): the turret support attack picture counts the enemy armed mobile units the team's one visible-enemy scan lists for this bot instead of walking every mobile actor. Same units, same counts, same centroid; the order of the units does not matter to the picture. Off or no armed observation = the old walk.")]
+		public readonly bool UseTeamVisibleTurretScan = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 4 DEV check (compiled into DEV logging builds only): each turret picture compares the team candidates with the old walk, after the same predicates, and logs a TEAM-VISIBLE MISMATCH line on a difference. Costs the old scan.")]
+		public readonly bool VerifyTeamVisibleTurretScan = false;
 
 		[Desc("C-07 / BASE-09 (AUDIT_CONFIG_01): army-first essential buildings (yards, refineries, power, tech chain, first copies, upgrade producers) ride at their own",
 			"cost like a planner want: the building cash floor (BuildingProductionMinCash) does not hold them. Gated by SwitchCondition; row pb_floor_essentials_exempt.")]
@@ -596,8 +611,14 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): a READY building is placed at any legal cell of our own buildable area when the preferred zone (front/back advisor, base radius) has none; the front/back hold never vetoes; the saturation cancel fires only after a bounded whole-area search found no legal cell. Gated by SwitchCondition; row place_anywhere_01.")]
 		public readonly bool PlaceAnywhere = false;
 
+		[Desc("PERF-BB-01 Lane A (row perf_bb_sweep_memo): the own-building gap buffer is built once per sweep and gap, and the placement advisor's legal-cell list once per tick and key, instead of on every placement search. Same cells, same picks, less time per READY visit. Gated by SwitchCondition. Off = every search rebuilds both.")]
+		public readonly bool PerfSweepMemo = false;
+
 		[Desc("PLACE-ANYWHERE-02 (ChatGPT S10 review, row place_anywhere_02): the whole-area search of PLACE-ANYWHERE-01 covers the engine's own placement domain. A building with no RequiresBuildableArea is also searched over the whole map; with the lobby ally build option the allied buildable-area buildings in view are searched too; a pass that ended with no cell runs again (at most 3 times) when a provider appeared or left while it ran. Needs PlaceAnywhere. Gated by SwitchCondition. Off = PLACE-ANYWHERE-01 as it was.")]
 		public readonly bool PlaceAnywhereFullDomain = false;
+
+		[Desc("CRAWL-POWER-01 (row crawl_power_exempt): a power plant that is the planner's active crawl link may start above the power target. Bounded per crawl episode (at most 5 plants of that name started, and at most one queued at a time; see CrawlPowerExemptAdmits). Gated by SwitchCondition. Off = the power target vetoes every plant start, the crawl link included.")]
+		public readonly bool CrawlPowerExempt = false;
 
 		[Desc("QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): with the pipeline armed, an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (the MCV prerequisite want first, then the cheapest legal, affordable, unbanned first copy). A placement latch or a hold of another item no longer stops the pick; BuildingDelays and BuildingLimits still exclude their item. Each empty sweep is classified in the decision log (topic queue_empty). Gated by SwitchCondition; row queue_busy_01.")]
 		public readonly bool QueueBusy = false;
@@ -822,7 +843,7 @@ namespace OpenRA.Mods.CA.Traits
 
 	public class BaseBuilderBotModuleCA : ConditionalTrait<BaseBuilderBotModuleCAInfo>, IGameSaveTraitData,
 		IBotTick, IBotPositionsUpdated, IBotRespondToAttack, IBotRequestPauseUnitProduction, IBotSuggestRefineryProduction, INotifyActorDisposing,
-		IBotPlacementVeto, IBotRef2First, IBotRefTier
+		IBotPlacementVeto, IBotRef2First, IBotRefTier, IBotPowerAssessment
 	{
 		public CPos GetRandomBaseCenter()
 		{
@@ -897,6 +918,9 @@ namespace OpenRA.Mods.CA.Traits
 		readonly World world;
 		readonly Player player;
 		readonly ProductionCostCache costCache = new();
+
+		// FRAGILE-TEMPLATE-01: the fragile set = BotFragileRule.IsFragile over the ruleset; built once in Created.
+		FrozenSet<string> fragileNames = FrozenSet<string>.Empty;
 		internal int ProductionCost(ProductionQueue queue, ActorInfo actorInfo) => costCache.Get(queue, actorInfo);
 		PlayerResources playerResources;
 		IResourceLayer resourceLayer;
@@ -1191,6 +1215,96 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablatePwInflightEmergency, ablatePwInflightAdmit; // CONSOLIDATE-03 P4
 		public bool PwInflightEmergencyArmed => Info.PwInflightEmergency && switchesActive && !ablatePwInflightEmergency.Off(player, AblationIds.PwInflightEmergency);
 		public bool PwInflightAdmitArmed => Info.PwInflightAdmit && switchesActive && !ablatePwInflightAdmit.Off(player, AblationIds.PwInflightAdmit);
+		AblationLatch ablatePowerTarget;
+		public bool PowerTargetArmed => Info.PowerTargetGuard && switchesActive && !ablatePowerTarget.Off(player, AblationIds.PowerTargetGuard);
+		public int ProjectedPowerTarget => PowerAssessment.TargetSupply;
+		public PowerArbiter.Assessment PowerAssessment { get; private set; }
+		bool powerTargetPlantIssuedThisBotTick;
+		const int PowerRescueReadyGraceTicks = 30;
+		readonly Dictionary<PowerArbiter.ReadyQueueClockKey, int> readyPowerQueueSinceTicks = new();
+		readonly Dictionary<PowerArbiter.ReadyQueueClockKey, ProductionItem> readyPowerQueueItems = new();
+		readonly Dictionary<ProductionItem, int> readyPowerPlantSinceTicks = new();
+		readonly HashSet<PowerArbiter.ReadyQueueClockKey> observedReadyPowerQueues = new();
+		readonly List<PowerArbiter.ReadyQueueClockKey> staleReadyPowerQueues = new();
+		readonly HashSet<ProductionItem> observedReadyPowerPlants = new();
+		readonly List<ProductionItem> staleReadyPowerPlants = new();
+		int eligiblePowerRescueCoverage;
+
+		static int QueueIndexOnActor(ProductionQueue queue)
+		{
+			var index = 0;
+			foreach (var candidate in queue.Actor.TraitsImplementing<ProductionQueue>())
+			{
+				if (ReferenceEquals(candidate, queue))
+					return index;
+
+				index++;
+			}
+
+			return -1;
+		}
+
+		Dictionary<PowerArbiter.ReadyQueueClockKey, int> ReadyPowerQueueClocksForSave()
+		{
+			var refreshedClocks = new Dictionary<PowerArbiter.ReadyQueueClockKey, int>();
+			if (!PowerTargetArmed)
+				return refreshedClocks;
+
+			foreach (var category in Info.BuildingQueues.Concat(Info.DefenseQueues).Distinct())
+				foreach (var queue in AIUtils.FindQueues(player, category).Distinct())
+				{
+					var queueIndex = QueueIndexOnActor(queue);
+					if (queueIndex < 0)
+						continue;
+
+					var itemIndex = 0;
+					foreach (var item in queue.AllQueued())
+					{
+						long netPower = 0;
+						foreach (var power in item.ActorInfo.TraitInfos<PowerInfo>())
+							if (power.EnabledByDefault)
+								netPower += power.Amount;
+
+						if (netPower > 0 && item.Done)
+						{
+							var key = new PowerArbiter.ReadyQueueClockKey(queue.Actor.ActorID, queueIndex, itemIndex, item.Item);
+							int sinceTick;
+							if (readyPowerPlantSinceTicks.TryGetValue(item, out var runtimeSinceTick))
+								sinceTick = runtimeSinceTick;
+							else if (readyPowerQueueItems.TryGetValue(key, out var previousItem) && !ReferenceEquals(previousItem, item))
+								sinceTick = world.WorldTick;
+							else if (!readyPowerQueueSinceTicks.TryGetValue(key, out sinceTick))
+								sinceTick = world.WorldTick;
+
+							refreshedClocks[key] = sinceTick;
+						}
+
+						itemIndex++;
+					}
+				}
+
+			return refreshedClocks;
+		}
+
+		/// <summary>Whether a positive-output plant may start under the target, or rescue an immediate shortage when the caller can admit it now.</summary>
+		public bool PowerPlantFitsTarget(ActorInfo plant, bool immediateShortageRescue = false)
+		{
+			if (plant == null)
+				return false;
+
+			// Without a power manager there is no supply target to enforce; preserve the legacy pick.
+			if (PlayerPower == null)
+				return true;
+			if (PowerTargetArmed && powerTargetPlantIssuedThisBotTick)
+				return false;
+			long amount = 0;
+			foreach (var power in plant.TraitInfos<PowerInfo>())
+				if (power.EnabledByDefault)
+					amount += power.Amount;
+
+			return amount <= int.MaxValue && amount >= int.MinValue
+				&& PowerAssessment.AdmitsPlant((int)amount, immediateShortageRescue, eligiblePowerRescueCoverage);
+		}
 		AblationLatch ablateRefPrefetchFresh; // REF-PREFETCH-FRESH
 		public bool RefPrefetchFreshArmed => Info.RefPrefetchFresh && switchesActive && !ablateRefPrefetchFresh.Off(player, AblationIds.RefPrefetchFresh);
 		AblationLatch ablateRefineryIntervalLadder; // REF-INTERVAL-LADDER
@@ -1352,8 +1466,57 @@ namespace OpenRA.Mods.CA.Traits
 		public bool DefenceCapArmed => Info.DefenceCapBase >= 0 && switchesActive && !ablateDefenceCap.Off(player, AblationIds.Af2DefenceCap);
 		public bool NoSpaceBanArmed => Info.NoSpaceBan && switchesActive;
 		public bool LatchScopeArmed => Info.LatchScope && switchesActive;
+		public bool PerfBbLaneBArmed => Info.PerfBbLaneB && switchesActive;
+
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
+		public bool PerfSweepMemoArmed => Info.PerfSweepMemo && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
+
+		// CRAWL-POWER-01: a power plant that is the planner's active crawl link may start above the power target. Bounded per crawl episode:
+		// an episode is the run of calls in which the planner's wanted link stays the same non-null name. Inside an episode at most
+		// CrawlPowerExemptCap plants of that name are started (owned plus queued, counted from the episode's first count), and only when none
+		// of that name is queued or in production. The episode state is in memory only: a save or load starts a new episode (documented reset).
+		const int CrawlPowerExemptCap = 5;
+		AblationLatch ablateCrawlPowerExempt;
+		string crawlPowerEpisodeLink;
+		int crawlPowerEpisodeBase;
+
+		public bool CrawlPowerExemptOn => Info.CrawlPowerExempt && switchesActive && !ablateCrawlPowerExempt.Off(player, AblationIds.CrawlPowerExempt);
+
+		public bool CrawlPowerExemptAdmits(ActorInfo plant)
+		{
+			if (plant == null || !CrawlPowerExemptOn)
+				return false;
+
+			// Same-pass latch: another producer in this tick already issued a plant past the target; one exempt start per pass.
+			if (powerTargetPlantIssuedThisBotTick)
+				return false;
+
+			var want = RefineryLawProvider()?.WantedLinkBuilding;
+			if (want == null)
+			{
+				crawlPowerEpisodeLink = null;
+				return false;
+			}
+
+			if (want != plant.Name)
+				return false;
+
+			var owned = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player && !a.IsDead && a.Info.Name == plant.Name);
+			var queued = world.ActorsWithTrait<ProductionQueue>().Where(q => q.Actor.Owner == player)
+				.Sum(q => q.Trait.AllQueued().Count(i => i.Item == plant.Name));
+			if (crawlPowerEpisodeLink != want)
+			{
+				crawlPowerEpisodeLink = want;
+				crawlPowerEpisodeBase = owned + queued;
+			}
+
+			var admitted = queued == 0 && owned + queued - crawlPowerEpisodeBase < CrawlPowerExemptCap;
+#if CAMEO_DEV_LOGGING
+			AIUtils.BotDebug($"{player} crawl_power_exempt {plant.Name}: admitted={admitted} started={owned + queued - crawlPowerEpisodeBase}/{CrawlPowerExemptCap} queued={queued} supply={ProjectedPowerSupply} target={ProjectedPowerTarget} hops_left=unknown");
+#endif
+			return admitted;
+		}
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
@@ -1491,6 +1654,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Record a just-issued StartProduction order so later picks see it before it lands.</summary>
 		public void RecordProducerOrder(Actor producer, string item)
 		{
+			if (PowerTargetArmed && Info.PowerTypes.Contains(item))
+				powerTargetPlantIssuedThisBotTick = true;
+
 			var now = world.WorldTick;
 			if (!producerOrdersInFlight.TryGetValue(producer.ActorID, out var log))
 				producerOrdersInFlight[producer.ActorID] = log = new List<(string Item, int Tick)>(2);
@@ -1654,9 +1820,20 @@ namespace OpenRA.Mods.CA.Traits
 
 		public PowerManager PlayerPower { get; private set; }
 		public int ExcessPower { get; private set; }
+		/// <summary>POWER-OVERBUILD-01: live supply plus every own queued building's enabled PowerInfo amount, independent of start caller.</summary>
+		public int ProjectedPowerSupply { get; private set; }
+		/// <summary>POWER-OVERBUILD-01: live drain plus every own queued building's enabled negative PowerInfo amount.</summary>
+		public int ProjectedPowerDemand { get; private set; }
+		/// <summary>POWER-OVERBUILD-01: projected supply less projected demand. Crawl links are included as ordinary queued buildings.</summary>
+		public int ProjectedExcessPower => ProjectedPowerSupply - ProjectedPowerDemand;
 
 		// CONSOLIDATE-03 P4: the power of the plants in production (the part of ExcessPower added by the queue loop), read by PowerArbiter.Effective when the rows are armed.
 		public int InFlightPower { get; private set; }
+		int powerTargetFactorPermille;
+		int powerTargetMargin;
+		IBotLearnedKnobs powerTargetKnobs;
+		bool powerTargetKnobsResolved;
+		readonly HashSet<ProductionQueue> projectedPowerQueues = new();
 
 		// BOT-DECISION-LOG-01 WP2: the crawl as a decision-log source. Observation only; every hook returns at once while the sink is off.
 		public CrawlDecisionLog CrawlLog { get; }
@@ -1723,14 +1900,35 @@ namespace OpenRA.Mods.CA.Traits
 			return !targetTypes.IsEmpty && !targetTypes.Overlaps(Info.IgnoredUnitTargetTypes);
 		}
 
+		/// <summary>FRAGILE-TEMPLATE-01: the one fragile test the bot asks (BotFragile marker OR the transitional hand list).</summary>
+		public bool IsFragileType(string actorName) => fragileNames.Contains(actorName);
+
+		/// <summary>FRAGILE-TEMPLATE-01: the fragile name set (marker OR hand list) for the front/back planner.</summary>
+		public IReadOnlySet<string> FragileNames => fragileNames;
+
 		protected override void Created(Actor self)
 		{
 			PlayerPower = self.Owner.PlayerActor.TraitOrDefault<PowerManager>();
+			powerTargetFactorPermille = Math.Clamp(Info.PowerTargetFactorPermille, PowerArbiter.MinFactorPermille, int.MaxValue);
+			powerTargetMargin = Math.Max(0, Info.PowerTargetMargin);
+			ProjectedPowerSupply = PlayerPower?.PowerProvided ?? 0;
+			ProjectedPowerDemand = PlayerPower?.PowerDrained ?? 0;
+			PowerAssessment = PowerArbiter.Assess(ProjectedPowerSupply, ProjectedPowerDemand, powerTargetFactorPermille, powerTargetMargin,
+				ProjectedPowerSupply, ProjectedPowerDemand);
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();
 			resourceLayer = self.World.WorldActor.TraitOrDefault<IResourceLayer>();
 			pathFinder = self.World.WorldActor.TraitOrDefault<IPathFinder>();
 			positionsUpdatedModules = self.Owner.PlayerActor.TraitsImplementing<IBotPositionsUpdated>().ToArray();
 			BaseExpansionModules = self.Owner.PlayerActor.TraitsImplementing<IBotBaseExpansion>().ToArray();
+
+			// FRAGILE-TEMPLATE-01: fragile = the BotFragile marker set (templates and special cases), read once from the ruleset.
+			var rulesActors = self.World.Map.Rules.Actors;
+			var markedFragile = rulesActors.Where(a => BotFragileRule.IsFragile(a.Value)).Select(a => a.Key).ToFrozenSet();
+			fragileNames = markedFragile;
+#if CAMEO_DEV_LOGGING
+			// FRAGILE-TEMPLATE-01: DEV dump of the marker list (the fragile set itself).
+			Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-MARKER-LIST count={markedFragile.Count} [{string.Join(",", markedFragile.OrderBy(n => n, StringComparer.Ordinal))}]");
+#endif
 
 			var i = 0;
 
@@ -1841,6 +2039,20 @@ namespace OpenRA.Mods.CA.Traits
 		void BotTickVisit(IBot bot)
 		{
 			lastBotTick = world.WorldTick;
+			// Orders are not supply until ProductionQueue accepts them. This visit latch only prevents
+			// another producer in this pass from issuing a duplicate against the unchanged snapshot.
+			powerTargetPlantIssuedThisBotTick = false;
+			// CRAWL-POWER-01: an episode ends when the planner's want leaves its link, even when no plant was vetoed (Admits is not reached then).
+			if (RefineryLawProvider()?.WantedLinkBuilding != crawlPowerEpisodeLink)
+				crawlPowerEpisodeLink = null;
+			if (!powerTargetKnobsResolved)
+			{
+				// Resolve on the first bot visit, after player-trait Created callbacks have loaded any accepted snapshot.
+				powerTargetKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				powerTargetFactorPermille = RefineryLearn.Resolve(powerTargetKnobs, PowerArbiter.FactorKnob, Info.PowerTargetFactorPermille, PowerArbiter.MinFactorPermille, int.MaxValue);
+				powerTargetMargin = RefineryLearn.Resolve(powerTargetKnobs, PowerArbiter.MarginKnob, Info.PowerTargetMargin, 0, int.MaxValue);
+				powerTargetKnobsResolved = true;
+			}
 			openingFirstCombatLog.Note(world, player);
 
 			if (ExpansionSafetyArmed)
@@ -1944,6 +2156,30 @@ namespace OpenRA.Mods.CA.Traits
 			var findQueue = false;
 			ExcessPower = PlayerPower != null ? PlayerPower.ExcessPower : 0;
 			InFlightPower = 0;
+			long projectedSupply = PlayerPower?.PowerProvided ?? 0;
+			long projectedDemand = PlayerPower?.PowerDrained ?? 0;
+			long immediateSupply = projectedSupply;
+			long immediateDemand = projectedDemand;
+			var powerTargetOn = PowerTargetArmed;
+			eligiblePowerRescueCoverage = 0;
+			if (powerTargetOn)
+			{
+				projectedPowerQueues.Clear();
+				observedReadyPowerQueues.Clear();
+				staleReadyPowerQueues.Clear();
+				observedReadyPowerPlants.Clear();
+				staleReadyPowerPlants.Clear();
+			}
+			else
+			{
+				readyPowerQueueSinceTicks.Clear();
+				readyPowerQueueItems.Clear();
+				readyPowerPlantSinceTicks.Clear();
+				observedReadyPowerQueues.Clear();
+				staleReadyPowerQueues.Clear();
+				observedReadyPowerPlants.Clear();
+				staleReadyPowerPlants.Clear();
+			}
 			for (int i = 0, builderIndex = currentBuilderIndex; i < builders.Length; i++)
 			{
 				if (++builderIndex >= builders.Length)
@@ -1958,28 +2194,115 @@ namespace OpenRA.Mods.CA.Traits
 						findQueue = true;
 					}
 
-					// Record buildings being produced only when AI can produce,
-					// and record their power only when AI can produce
-					// CONSOLIDATE-01 c1: armed, the recount runs whatever the bank (InFlightRecountCA.Recounts).
-					if (InFlightRecountCA.Recounts(RecountInFlightArmed, playerResources.GetCashAndResources(), Info.BuildingProductionMinCashRequirement))
+					var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, playerResources.GetCashAndResources(), Info.BuildingProductionMinCashRequirement);
+					foreach (var queue in queues)
 					{
-						foreach (var queue in queues)
+						// Every queued building contributes to projection, independent of start caller or the cash-gated legacy recount.
+						if (powerTargetOn && projectedPowerQueues.Add(queue))
 						{
-							// Record the number of the buildings.
-							var producing = queue.AllQueued().FirstOrDefault();
-							if (producing == null)
-								continue;
+							var current = queue.CurrentItem();
+							var currentCanProgress = PowerArbiter.QueueHeadCanProgress(queue, current, playerResources);
+							var queueIndex = QueueIndexOnActor(queue);
+							var queuedIndex = 0;
 
-							InFlightRecountCA.Record(BuildingsBeingProduced, producing.Item);
+							foreach (var queued in queue.AllQueued())
+							{
+								var queueKey = new PowerArbiter.ReadyQueueClockKey(queue.Actor.ActorID, queueIndex, queuedIndex, queued.Item);
+								long queuedNetPower = 0;
+								// A READY item still occupies the queue until placement; PowerManager only sees it after the actor is created.
+								foreach (var power in queued.ActorInfo.TraitInfos<PowerInfo>())
+									if (power.EnabledByDefault)
+									{
+										queuedNetPower += power.Amount;
 
-							// Record the power of the building.
-							var producingPower = producing.ActorInfo.TraitInfos<PowerInfo>().Where(p => p.EnabledByDefault).Sum(pi => pi.Amount);
-							ExcessPower += producingPower;
-							InFlightPower += producingPower;
+										if (power.Amount < 0)
+											projectedDemand -= (long)power.Amount;
+										else if (power.Amount > 0)
+											projectedSupply += power.Amount;
+
+										// A queued item only affects the immediate shortage while the current queue head can
+										// actually progress. Later plants still reserve the projected target, but cannot rescue a
+										// paused or unaffordable head.
+										if (queued == current && currentCanProgress)
+										{
+											if (power.Amount > 0)
+												immediateSupply += power.Amount;
+											else if (power.Amount < 0)
+												immediateDemand -= (long)power.Amount;
+										}
+									}
+
+								var netPower = (int)Math.Clamp(queuedNetPower, int.MinValue, int.MaxValue);
+								if (netPower > 0 && queued.Done && queueIndex >= 0)
+								{
+									observedReadyPowerQueues.Add(queueKey);
+									observedReadyPowerPlants.Add(queued);
+									int readySinceTick;
+									if (readyPowerPlantSinceTicks.TryGetValue(queued, out var existingReadySinceTick))
+										readySinceTick = existingReadySinceTick;
+									else if (readyPowerQueueItems.TryGetValue(queueKey, out var previousReadyItem) && !ReferenceEquals(previousReadyItem, queued))
+										readySinceTick = world.WorldTick;
+									else if (!readyPowerQueueSinceTicks.TryGetValue(queueKey, out readySinceTick))
+										readySinceTick = world.WorldTick;
+
+									readyPowerPlantSinceTicks[queued] = readySinceTick;
+									readyPowerQueueItems[queueKey] = queued;
+									readyPowerQueueSinceTicks[queueKey] = readySinceTick;
+									var readyAge = world.WorldTick - readySinceTick;
+									eligiblePowerRescueCoverage = (int)Math.Min(int.MaxValue, (long)eligiblePowerRescueCoverage
+										+ PowerArbiter.EligibleRescueCoverage(netPower, true, readyAge, false, PowerRescueReadyGraceTicks));
+								}
+								else if (netPower > 0 && queued == current && !queued.Started
+									&& PowerArbiter.QueueHeadCanStart(queue, queued, playerResources))
+									eligiblePowerRescueCoverage = (int)Math.Min(int.MaxValue, (long)eligiblePowerRescueCoverage
+										+ PowerArbiter.EligibleRescueCoverage(netPower, false, 0, true, PowerRescueReadyGraceTicks));
+
+								queuedIndex++;
+							}
 						}
+
+						if (!recountInFlight)
+							continue;
+
+						// Record the number of the buildings.
+						var producing = queue.AllQueued().FirstOrDefault();
+						if (producing == null)
+							continue;
+
+						InFlightRecountCA.Record(BuildingsBeingProduced, producing.Item);
+
+						// Record the power of the building.
+						var producingPower = producing.ActorInfo.TraitInfos<PowerInfo>().Where(p => p.EnabledByDefault).Sum(pi => pi.Amount);
+						ExcessPower += producingPower;
+						InFlightPower += producingPower;
 					}
 				}
 			}
+
+			if (powerTargetOn)
+			{
+				foreach (var readyQueue in readyPowerQueueSinceTicks.Keys)
+					if (!observedReadyPowerQueues.Contains(readyQueue))
+						staleReadyPowerQueues.Add(readyQueue);
+
+				foreach (var staleQueue in staleReadyPowerQueues)
+				{
+					readyPowerQueueSinceTicks.Remove(staleQueue);
+					readyPowerQueueItems.Remove(staleQueue);
+				}
+
+				foreach (var readyPlant in readyPowerPlantSinceTicks.Keys)
+					if (!observedReadyPowerPlants.Contains(readyPlant))
+						staleReadyPowerPlants.Add(readyPlant);
+
+				foreach (var stalePlant in staleReadyPowerPlants)
+					readyPowerPlantSinceTicks.Remove(stalePlant);
+			}
+
+			ProjectedPowerSupply = (int)Math.Clamp(projectedSupply, 0L, int.MaxValue);
+			ProjectedPowerDemand = (int)Math.Clamp(projectedDemand, 0L, int.MaxValue);
+			PowerAssessment = PowerArbiter.Assess(ProjectedPowerSupply, ProjectedPowerDemand, powerTargetFactorPermille, powerTargetMargin,
+				(int)Math.Clamp(immediateSupply, 0L, int.MaxValue), (int)Math.Clamp(immediateDemand, 0L, int.MaxValue));
 
 			if (ExpansionPrebuildEnabled)
 			{
@@ -2259,7 +2582,7 @@ namespace OpenRA.Mods.CA.Traits
 		// considered lets us always allow a faction's first refinery through.
 		public bool HasMaxRefineries => HasMaxRefineriesFor(null);
 
-		public bool HasMaxRefineriesFor(ActorInfo candidate)
+		public bool HasMaxRefineriesFor(ActorInfo candidate, [System.Runtime.CompilerServices.CallerMemberName] string caller = null)
 		{
 			if (candidate != null)
 			{
@@ -2270,7 +2593,11 @@ namespace OpenRA.Mods.CA.Traits
 						&& GetRequiredConstructionYardType(a.Info) == conyardType);
 
 					if (!factionHasRefinery)
+					{
+						// G-REF-0 (DEV only, compiled out with its arguments): how often this bypass answers before the law.
+						RefOwnerShadowDev("faction_first_bypass", candidate, -1, false, caller);
 						return false;
+					}
 				}
 			}
 
@@ -2289,6 +2616,8 @@ namespace OpenRA.Mods.CA.Traits
 					if (BuildingsBeingProduced != null && BuildingsBeingProduced.TryGetValue(r, out var n))
 						inProduction += n;
 
+				// G-REF-0 (DEV only, compiled out with its arguments): the law's inputs next to the all / bound / unbound queue counts. Nothing is read back.
+				RefOwnerShadowDev("law", candidate, inProduction, law.UnclaimedAnchorsInReach <= inProduction, caller);
 				return law.UnclaimedAnchorsInReach <= inProduction;
 			}
 
@@ -2304,6 +2633,129 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			return currentRefineryCount >= AIUtils.CountActorByCommonName(ConstructionYardBuildings) * Info.RefineriesPerBase + Info.MaxExtraRefineries;
+		}
+
+#if CAMEO_DEV_LOGGING
+		// G-REF-0 (CONSOLIDATE_FINISH_ROW_G_DESIGN_02 section 4), DEV only: state of the row ref_owner_shadow. The last values written per (gate, candidate), and scratch for the queue walk.
+		IBotBuildingPickObserver[] refShadowObservers;
+		readonly Dictionary<(string Gate, string Candidate, string Caller), (int Unclaimed, int HeadOnlyUsed, int HeadOnly, int All, int Bound, int Unbound, int DoneItems, bool OrderMarker, bool VerdictNow, bool PlannerWants)> refShadowLast = [];
+		readonly List<List<(string Item, bool Bound)>> refShadowQueues = [];
+		readonly HashSet<ProductionQueue> refShadowSeen = [];
+		readonly HashSet<ExpansionDemand> refShadowUsed = [];
+
+		// The queue walk's result, kept for the rest of the world tick (one walk per tick per player).
+		int refShadowWalkTick = -1;
+		(int All, int Bound, int Unbound, int HeadOnly) refShadowCount;
+		int refShadowDoneItems;
+		bool refShadowOrderMarker;
+
+		// A demand binds at most ONE queued refinery: the first entry with its item name on its producer (review condition C1: bound is a property of each queued item).
+		// ReservedClaim != null is the builder's side of the binding; it does not prove the planner still holds the reservation.
+		bool RefShadowDemandBinds(Actor producer, string item)
+		{
+			foreach (var demand in ExpansionDemands.Values)
+				if (demand.ReservedClaim != null && demand.RefineryProducer == producer && demand.RefineryItem == item && refShadowUsed.Add(demand))
+					return true;
+
+			return false;
+		}
+#endif
+
+		/// <summary>
+		/// G-REF-0 (row ref_owner_shadow), DEV only: compiled out of a release build together with its arguments, and nothing is read back. One row per change of the values per
+		/// (gate, candidate): the law's unclaimed anchors and in-flight count next to RefineryInFlightCA's counts over every base-builder queue (each queue once, every position).
+		/// <paramref name="headOnlyUsed"/> below 0 = the caller is a bypass: the count the law would use is read here.
+		/// Bound per item: a demand's reserved binding (RefShadowDemandBinds), or a READY item whose placement order is pending (the queue manager's per-item marker; under the law every
+		/// placement order follows a claim or site commit). That marker exists only while a queue-transition observer is registered: order_marker = false in the row means READY items
+		/// were counted unbound, and done_items shows how many could be affected.
+		/// </summary>
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		public void RefOwnerShadowDev(string gate, ActorInfo candidate, int headOnlyUsed, bool verdictNow, string caller)
+		{
+#if CAMEO_DEV_LOGGING
+			if (candidate == null)
+				return;
+
+			refShadowObservers ??= world.WorldActor.TraitsImplementing<IBotBuildingPickObserver>().ToArray();
+			if (refShadowObservers.Length == 0)
+				return;
+
+			var law = RefineryLawProvider();
+			var unclaimed = law != null ? law.UnclaimedAnchorsInReach : -1;
+			if (headOnlyUsed < 0)
+			{
+				headOnlyUsed = 0;
+				foreach (var r in Info.RefineryTypes)
+					if (BuildingsBeingProduced != null && BuildingsBeingProduced.TryGetValue(r, out var n))
+						headOnlyUsed += n;
+			}
+
+			// PERF: this function is asked several times per bot tick and FindQueues walks the player's queues, so the queue walk runs at most once per world tick;
+			// later calls in the same tick reuse its counts (a refinery queued later in that tick shows in the next tick's row).
+			if (refShadowWalkTick != world.WorldTick)
+			{
+				refShadowWalkTick = world.WorldTick;
+				refShadowSeen.Clear();
+				refShadowUsed.Clear();
+				var used = 0;
+				refShadowDoneItems = 0;
+				refShadowOrderMarker = true;
+				foreach (var builder in builders)
+				{
+					if (builder == null)
+						continue;
+
+					foreach (var queue in AIUtils.FindQueues(player, builder.Category))
+					{
+						// Two managers can share a category (BuildingAddons): each queue is walked once.
+						if (!refShadowSeen.Add(queue))
+							continue;
+
+						if (!builder.PlacementOrderMarkerLiveDev)
+							refShadowOrderMarker = false;
+
+						if (used == refShadowQueues.Count)
+							refShadowQueues.Add([]);
+
+						var entries = refShadowQueues[used++];
+						entries.Clear();
+						foreach (var item in queue.AllQueued())
+						{
+							var isBound = false;
+							if (Info.RefineryTypes.Contains(item.Item))
+							{
+								if (item.Done)
+									refShadowDoneItems++;
+
+								isBound = RefShadowDemandBinds(queue.Actor, item.Item) || (item.Done && builder.PlacementOrderPendingDev(queue, item));
+							}
+
+							entries.Add((item.Item, isBound));
+						}
+					}
+				}
+
+				for (var i = used; i < refShadowQueues.Count; i++)
+					refShadowQueues[i].Clear();
+
+				refShadowCount = RefineryInFlightCA.Count(refShadowQueues, Info.RefineryTypes);
+			}
+
+			var count = refShadowCount;
+			var doneItems = refShadowDoneItems;
+			var orderMarker = refShadowOrderMarker;
+			// caller = the method that asked (the roll paths are ChooseBuildingToBuildCore and ChooseOpeningBuilding); plannerWants = the planner's last wantsRefinery (set at its replan).
+			var plannerWants = law != null && law.WantsRefineryAtExpansionTarget;
+			var key = (gate, candidate.Name, caller ?? "?");
+			var now = (unclaimed, headOnlyUsed, count.HeadOnly, count.All, count.Bound, count.Unbound, doneItems, orderMarker, verdictNow, plannerWants);
+			if (refShadowLast.TryGetValue(key, out var last) && last == now)
+				return;
+
+			refShadowLast[key] = now;
+			foreach (var o in refShadowObservers)
+				o.RefOwnerShadow(player, world.WorldTick, gate, candidate.Name, caller ?? "?", plannerWants, unclaimed, headOnlyUsed, count.HeadOnly, count.All, count.Bound, count.Unbound, doneItems,
+					orderMarker, verdictNow, law != null && unclaimed <= count.Unbound);
+#endif
 		}
 
 		// Require at least one refinery, unless we can't build it. REF-1 (§12.24 v2): under the refinery law the
@@ -3191,6 +3643,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (starvationManagers.Count > 0)
 				data.Add(new MiniYamlNode("CashStarvationClocks", "", starvationManagers));
 
+			var readyPowerQueues = PowerArbiter.SaveReadyQueueClocks(ReadyPowerQueueClocksForSave());
+			if (readyPowerQueues != null)
+				data.Add(readyPowerQueues);
+
 			return data;
 		}
 
@@ -3219,6 +3675,10 @@ namespace OpenRA.Mods.CA.Traits
 						builders[index].RestoreCashStarvationRuns(runsNode.Value.Nodes);
 				}
 			}
+
+			PowerArbiter.RestoreReadyQueueClocks(data.NodeWithKeyOrDefault("PowerReadyQueueClocks"), readyPowerQueueSinceTicks);
+			readyPowerQueueItems.Clear();
+			readyPowerPlantSinceTicks.Clear();
 
 			var initialBaseCenterNode = data.NodeWithKeyOrDefault("InitialBaseCenter");
 			if (initialBaseCenterNode != null)

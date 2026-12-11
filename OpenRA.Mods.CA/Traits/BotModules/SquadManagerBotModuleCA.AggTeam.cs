@@ -96,12 +96,42 @@ namespace OpenRA.Mods.CA.Traits
 
 			aggSeatArmyTick = now;
 			aggSeatArmies = new Dictionary<Player, long>();
+			// BOT-WORLD-MODEL-01 step 4 (row team_visible_seat_armies): under fogged scans the old test is "viewed by this bot", which the team scan plus this bot's overlay answers (actor-id order, as the walk gave).
+			var obs = ArmedTeamObservation(Info.UseTeamVisibleSeatArmies, true);
+			if (obs != null)
+			{
+				foreach (var e in obs.VisibleEnemies)
+					if (TeamVisibleSetRules.ServesEntry(e.IsInWorld, e.IsDead) && e.Owner != null && obs.IsVisibleTo(e, Player) && IsPreferredEnemyUnit(e)
+						&& e.Info.HasTraitInfo<AttackBaseInfo>() && !e.Info.HasTraitInfo<BuildingInfo>() && !e.Info.HasTraitInfo<HarvesterInfo>())
+						aggSeatArmies[e.Owner] = aggSeatArmies.GetValueOrDefault(e.Owner) + UnitValue(e);
+#if CAMEO_DEV_LOGGING
+				if (Info.VerifySharedEnemyScan)
+					VerifySeatArmies(aggSeatArmies);
+#endif
+				return aggSeatArmies;
+			}
+
 			foreach (var e in World.Actors)
 				if (!e.IsDead && e.IsInWorld && e.Owner != null && IsPreferredObservedEnemyUnit(e) && e.Info.HasTraitInfo<AttackBaseInfo>()
 					&& !e.Info.HasTraitInfo<BuildingInfo>() && !e.Info.HasTraitInfo<HarvesterInfo>())
 					aggSeatArmies[e.Owner] = aggSeatArmies.GetValueOrDefault(e.Owner) + UnitValue(e);
 			return aggSeatArmies;
 		}
+
+#if CAMEO_DEV_LOGGING
+		// DEV verify (VerifySharedEnemyScan): the per-seat sums of the team path against a fresh walk, with the old predicate.
+		void VerifySeatArmies(Dictionary<Player, long> served)
+		{
+			var fresh = new Dictionary<Player, long>();
+			foreach (var e in World.Actors)
+				if (!e.IsDead && e.IsInWorld && e.Owner != null && IsPreferredObservedEnemyUnit(e) && e.Info.HasTraitInfo<AttackBaseInfo>()
+					&& !e.Info.HasTraitInfo<BuildingInfo>() && !e.Info.HasTraitInfo<HarvesterInfo>())
+					fresh[e.Owner] = fresh.GetValueOrDefault(e.Owner) + UnitValue(e);
+
+			if (fresh.Count != served.Count || fresh.Any(kv => !served.TryGetValue(kv.Key, out var v) || v != kv.Value))
+				Log.Write("debug", $"PERF-F1 MISMATCH ({Player.ClientIndex}): seat-armies (known class: overlay as of the pass) served {served.Count} seats, a fresh walk gives {fresh.Count} (tick {World.WorldTick})");
+		}
+#endif
 
 		internal static bool AggTeamIsAttackState(IState state) =>
 			state is GroundUnitsAttackMoveStateCA or GroundUnitsAttackState;
@@ -305,6 +335,7 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					LedgerToPool(nameof(AggTeamApplyDetachment), "agg_detach_to_home", released);
+					DutyMapToPool(released);
 					AggTeamSendHome(bot, released, homeCell);
 				}
 			}

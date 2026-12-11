@@ -243,11 +243,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		ActorInfo PickGarrisonInfantry() =>
 			ProductionCensusPick.Cheapest(Census, ai => CanFightFromGarrison(ai), ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue, censusScratch).Item;
 
+		// SHARED-INDEX-02 slice 2: the own buildings from the shared own-asset index when it is armed (same actors, same id order; a garrisoned house joins it
+		// with the owner change), else every Building of the world as before. The three callers keep their own owner and life tests.
+		OwnAssetsReader ownAssetsReader;
+
+		IEnumerable<Actor> OwnBuildingsOrWalk()
+		{
+			ownAssetsReader ??= new OwnAssetsReader(player);
+			return (IEnumerable<Actor>)ownAssetsReader.OfOrNull(OwnAssetClass.Building) ?? world.ActorsHavingTrait<Building>();
+		}
+
 		// The contested-buildings frontier anchor: centroid of our own buildings; null until the yard deploys.
 		CPos? FrontierAnchor()
 		{
 			// Trait-indexed (CM FIX R_CIVIL_GARRISON_01_F1FA7D80_01): walks the Building trait list, not every actor of the world.
-			var buildings = world.ActorsHavingTrait<Building>()
+			var buildings = OwnBuildingsOrWalk()
 				.Where(a => a.Owner == player && a.IsInWorld && !a.IsDead)
 				.ToArray();
 			if (buildings.Length == 0)
@@ -294,9 +304,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					// the next module's order inside the window counts as crossed, not a hand-off.
 					foreach (var w in walkers)
 					{
-						if (!w.IsDead && w.IsInWorld && w.Owner == player && !IsInside(w))
-							bot.QueueOrder(new Order("Stop", w, false));
-						BotMissionLease.EndExact(leases, w, LeaseOwner, BotLeasePurpose.Garrison);
+						var stop = !w.IsDead && w.IsInWorld && w.Owner == player && !IsInside(w) ? new Order("Stop", w, false) : null;
+						if (BotMissionLease.PartingHelperOn(leases))
+							BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, w, LeaseOwner, stop, BotLeasePurpose.Garrison);
+						else
+						{
+							if (stop != null)
+								bot.QueueOrder(stop);
+
+							BotMissionLease.EndExact(leases, w, LeaseOwner, BotLeasePurpose.Garrison);
+						}
 					}
 
 					walkers.Clear();

@@ -66,7 +66,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheTwoPerPassScansAreTraitIndexedNotWorldWide()
 		{
 			var src = Source("mods/Cameo/Traits/BotModules/GarrisonContestBotModule.cs");
-			Assert.That(src, Does.Contain("var buildings = world.ActorsHavingTrait<Building>()"), "the frontier anchor");
+			// SHARED-INDEX-02 slice 2: the anchor reads the shared own-asset index when it is armed; its fallback is still the Building trait list, never the whole world.
+			Assert.That(src, Does.Contain("var buildings = OwnBuildingsOrWalk()"), "the frontier anchor");
+			Assert.That(src, Does.Contain("return (IEnumerable<Actor>)ownAssetsReader.OfOrNull(OwnAssetClass.Building) ?? world.ActorsHavingTrait<Building>();"), "the fallback is trait-indexed");
 			Assert.That(src, Does.Contain("var capable = world.ActorsHavingTrait<Garrisoner>()"), "the walker pool");
 			Assert.That(src, Does.Not.Contain("var pool = world.Actors\n"), "no world-wide owner scan is left");
 		}

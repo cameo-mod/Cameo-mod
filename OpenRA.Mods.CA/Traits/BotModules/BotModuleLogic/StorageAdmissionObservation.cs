@@ -116,7 +116,7 @@ namespace OpenRA.Mods.CA.Traits
 		public int QueuedCapacity(World world)
 		{
 			var sum = 0;
-			foreach (var tp in world.ActorsWithTrait<ProductionQueue>())
+			foreach (var tp in AIUtils.SharedQueues(world))
 			{
 				var actor = tp.Actor;
 				if (actor.Owner != player || actor.IsDead || !actor.IsInWorld)

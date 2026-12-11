@@ -84,7 +84,7 @@ namespace OpenRA.Mods.CA.Traits
 				prodCapIdle = 0;
 				prodCapIdleQueues.Clear();
 				prodCapRateMilli = 0;
-				foreach (var q in world.ActorsWithTrait<ProductionQueue>())
+				foreach (var q in AIUtils.SharedQueues(world))
 				{
 					if (q.Actor.Owner != player || !q.Trait.Enabled || Array.IndexOf(prodCapUnitQueues, q.Trait.Info.Type) < 0)
 						continue;

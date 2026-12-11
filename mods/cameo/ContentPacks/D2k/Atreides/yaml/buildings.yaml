@@ -193,6 +193,7 @@ atreides_outpost:
 		Prerequisite: atreides_outpost
 
 atreides_hightechfactory:
+	BotFragile:
 	Inherits: ^D2KBuilding
 	Inherits@hpad: ^IsAircraftFactory
 	Inherits@D2KSprite: ^D2KPaletteRender
@@ -228,6 +229,7 @@ atreides_hightechfactory:
 		Prerequisite: atreides_hightech
 
 atreides_ixresearchcenter:
+	BotFragile:
 	Inherits: ^D2KBuilding
 	Inherits@D2KSprite: ^D2KPaletteRender
 	-WithDeathAnimation:

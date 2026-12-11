@@ -28,7 +28,7 @@ namespace OpenRA.Mods.CA.Traits
 		public static long UnpaidQueued(World world, Player player, Func<string, bool> exclude)
 		{
 			long unpaid = 0;
-			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
+			foreach (var pair in AIUtils.SharedQueues(world))
 			{
 				if (pair.Actor.Owner != player || pair.Actor.IsDead || !pair.Trait.Enabled)
 					continue;
