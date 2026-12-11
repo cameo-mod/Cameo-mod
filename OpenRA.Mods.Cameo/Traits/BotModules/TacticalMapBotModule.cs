@@ -1852,17 +1852,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			// Own buildings only: the bot always knows its own (fog hides the enemy, not us), so this
 			// enumeration stays live and is identical to the donor's.
+			// SHARED-INDEX-02 slice 2: from the shared own-asset index when it is armed, else the world walk. Same actors and an integer sum, so the
+			// centroid is the same whatever the order. This is the most-called own-building walk of the module (four refreshes read it).
 			var sumX = 0L;
 			var sumY = 0L;
 			var n = 0;
-			foreach (var a in world.Actors)
+			var ownIndexed = OwnIndexedBuildings();
+			if (ownIndexed != null)
 			{
-				if (a.IsDead || !a.IsInWorld || a.Owner != player || !a.Info.HasTraitInfo<BuildingInfo>())
-					continue;
+				foreach (var a in ownIndexed)
+				{
+					if (a.IsDead || !a.IsInWorld || a.Owner != player)
+						continue;
 
-				sumX += a.Location.X;
-				sumY += a.Location.Y;
-				n++;
+					sumX += a.Location.X;
+					sumY += a.Location.Y;
+					n++;
+				}
+			}
+			else
+			{
+				foreach (var a in world.Actors)
+				{
+					if (a.IsDead || !a.IsInWorld || a.Owner != player || !a.Info.HasTraitInfo<BuildingInfo>())
+						continue;
+
+					sumX += a.Location.X;
+					sumY += a.Location.Y;
+					n++;
+				}
 			}
 
 			return n == 0 ? null : new CPos((int)(sumX / n), (int)(sumY / n));
