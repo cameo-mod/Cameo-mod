@@ -979,6 +979,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!BaseBuilderQueueEvalCA.QueueSweepDue(WaitCooldown, world.WorldTick))
 			{
 				ResumePlacementSearches(bot);
+				ResumePendingAnywhere(bot);
 				return;
 			}
 
@@ -1576,6 +1577,7 @@ namespace OpenRA.Mods.CA.Traits
 
 						CPos? placementCenter;
 						(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+						NoteClassicScan(queue);
 						if (placementYield)
 							return false;
 						baseCenterKeepsFailing = placementCenter;
@@ -1589,6 +1591,7 @@ namespace OpenRA.Mods.CA.Traits
 							try
 							{
 								(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+								NoteClassicScan(queue);
 								if (placementYield)
 									return false;
 								baseCenterKeepsFailing = placementCenter;
@@ -1625,6 +1628,7 @@ namespace OpenRA.Mods.CA.Traits
 							AIUtils.BotDebug($"{player} places {currentBuilding.Item} at a base cell: crawl search yield watchdog at tick {world.WorldTick}");
 							type = BuildingType.Building;
 							(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+							NoteClassicScan(queue);
 							if (placementYield)
 								return false;
 							baseCenterKeepsFailing = placementCenter;
@@ -1657,7 +1661,23 @@ namespace OpenRA.Mods.CA.Traits
 			// Only a pass that ran to its end with no legal cell falls through to the failure path below. Plugs and a deferring law refinery have their own paths.
 			if (location == null && PlaceAnywhereOn && !refineryDefers && plugInfo == null)
 			{
+				if (DeferPlaceAnywhereStep(queue))
+				{
+					KeepPendingAnywhere(queue, currentBuilding, type);
+					PlaceAnywhereLog("search_deferred", currentBuilding.Item, null, false);
+					return false;
+				}
+
+#if CAMEO_DEV_LOGGING
+				var paWatch = System.Diagnostics.Stopwatch.StartNew();
+#endif
 				var anywhere = PlaceAnywhereSearch(currentBuilding.Item, actorInfo, queue.Actor);
+#if CAMEO_DEV_LOGGING
+				PlaceAnywhereStepLog(currentBuilding.Item, paWatch.Elapsed.TotalMilliseconds);
+#endif
+				if (anywhere.Complete)
+					DropPendingAnywhere(queue);
+
 				if (anywhere.Cell != null)
 				{
 					location = anywhere.Cell;
@@ -1666,6 +1686,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else if (!anywhere.Complete)
 				{
+					KeepPendingAnywhere(queue, currentBuilding, type);
 					PlaceAnywhereLog("search_continues", currentBuilding.Item, null, false);
 					return false;
 				}

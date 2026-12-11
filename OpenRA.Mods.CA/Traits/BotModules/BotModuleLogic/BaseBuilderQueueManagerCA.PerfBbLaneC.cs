@@ -1,0 +1,151 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version. For more information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.CA.Traits
+{
+	// PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick), design 02 (PERF_BB_LANE_C_DESIGN_02.md). Off in code; armed in ai.yaml.
+	// At most one PlaceAnywhere step per manager per tick, and none in a tick with a classic placement search of the same queue.
+	// A deferred item gets a pending entry: its next visit runs the PlaceAnywhere step directly, with no classic search.
+	// A deferral or a step that continues never counts toward failCount and never reaches the cancel gate.
+	public static class PerfBbLaneCRules
+	{
+		// A NEW PlaceAnywhere step is deferred when the switch is armed and either a classic search of this queue ran this tick
+		// or another PlaceAnywhere step of this manager already ran this tick.
+		public static bool DeferNewStep(bool armed, bool classicSearchThisTick, bool placeAnywhereStepThisTick) =>
+			armed && (classicSearchThisTick || placeAnywhereStepThisTick);
+
+		// A pending entry keeps its queue only while the switch and PlaceAnywhere are on and the queue's first item is still the entry's item and Done.
+		public static bool OwnsAnywhere(bool armed, bool placeAnywhereOn, bool firstQueuedIsItemAndDone) =>
+			armed && placeAnywhereOn && firstQueuedIsItemAndDone;
+	}
+
+	partial class BaseBuilderQueueManagerCA
+	{
+		// Stamps are written in every mode; they are read only when the switch is armed.
+		int classicScanTick = -1;
+		ProductionQueue classicScanQueue;
+		int paStepTick = -1;
+		int anywhereRefreshTick = -1;
+
+		Dictionary<ProductionQueue, PendingAnywhere> pendingAnywhere;
+
+		sealed class PendingAnywhere
+		{
+			public ProductionItem Item;
+			public string ItemName;
+			public BuildingType Type;
+		}
+
+		bool OneScanOn => baseBuilder.OneScanPerTickArmed;
+
+		// Classic placement search of this queue ran this tick (READY call sites and the completing AdvancePlacement).
+		void NoteClassicScan(ProductionQueue queue)
+		{
+			classicScanTick = world.WorldTick;
+			classicScanQueue = queue;
+		}
+
+		// One PlaceAnywhere pass step ran for this manager this tick (called from PlaceAnywhereSearch).
+		void NotePlaceAnywhereStep() => paStepTick = world.WorldTick;
+
+		bool DeferPlaceAnywhereStep(ProductionQueue queue) =>
+			PerfBbLaneCRules.DeferNewStep(OneScanOn,
+				classicScanTick == world.WorldTick && classicScanQueue == queue,
+				paStepTick == world.WorldTick);
+
+		// A deferred or continuing PlaceAnywhere step keeps (or creates) the queue's pending entry. Off in code: nothing is created.
+		void KeepPendingAnywhere(ProductionQueue queue, ProductionItem item, BuildingType type)
+		{
+			if (!OneScanOn)
+				return;
+
+			pendingAnywhere ??= new Dictionary<ProductionQueue, PendingAnywhere>();
+			pendingAnywhere[queue] = new PendingAnywhere { Item = item, ItemName = item.Item, Type = type };
+		}
+
+		void DropPendingAnywhere(ProductionQueue queue)
+		{
+			if (pendingAnywhere != null)
+				pendingAnywhere.Remove(queue);
+		}
+
+		// K3: a separate ownership test. It reads the item, the queue and the two switches only; it does not use PlacementStillOwned,
+		// which needs lane B and its own-asset tracker.
+		bool AnywhereStillOwned(ProductionQueue queue, PendingAnywhere entry) =>
+			PerfBbLaneCRules.OwnsAnywhere(OneScanOn, PlaceAnywhereOn,
+				!queue.Actor.IsDead && ReferenceEquals(queue.AllQueued().FirstOrDefault(), entry.Item) && entry.Item.Done);
+
+		// K1: the pending visit. Returns false when the queue has no entry (the normal visit runs). Otherwise the visit is handled here
+		// and active carries the queue's active flag.
+		bool TryVisitPendingAnywhere(IBot bot, ProductionQueue queue, out bool active)
+		{
+			active = false;
+			if (pendingAnywhere == null || !pendingAnywhere.TryGetValue(queue, out var entry))
+				return false;
+
+			if (!AnywhereStillOwned(queue, entry))
+			{
+				pendingAnywhere.Remove(queue);
+				return false;
+			}
+
+			// Another PlaceAnywhere step of this manager already ran this tick: the entry waits one more visit; no classic search, no failure.
+			if (paStepTick == world.WorldTick)
+			{
+				active = true;
+				return true;
+			}
+
+			var info = world.Map.Rules.Actors[entry.ItemName];
+
+			// K2c: the cancel gate reads only this visit's real pass result.
+			PlaceAnywhereReset();
+			active = FinishReadyPlacement(bot, queue, entry.Item, info, null, entry.Type, null, 0, "PlaceBuilding", false, false, 0, false);
+			return true;
+		}
+
+		// K4: pending entries resume on non-sweep ticks too. They run outside ResumePlacementSearches' early return, and playerBuildings
+		// is refreshed once per tick before the first step.
+		void ResumePendingAnywhere(IBot bot)
+		{
+			if (pendingAnywhere == null || pendingAnywhere.Count == 0)
+				return;
+
+			if (anywhereRefreshTick != world.WorldTick)
+			{
+				playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
+				anywhereRefreshTick = world.WorldTick;
+			}
+
+			foreach (var queue in pendingAnywhere.Keys.ToArray())
+				TryVisitPendingAnywhere(bot, queue, out _);
+		}
+
+#if CAMEO_DEV_LOGGING
+		// DEV only: the time of one PlaceAnywhereSearch call alone (restart and A2 re-read included), in microseconds, through the decision log.
+		void PlaceAnywhereStepLog(string item, double milliseconds)
+		{
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink?.Enabled != true)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("perf_bb_lane_c", world.WorldTick, "base_builder")
+				.Int("seat", Array.IndexOf(world.Players, player)).Str("item", item)
+				.Int("us", (int)Math.Round(milliseconds * 1000)));
+		}
+#endif
+	}
+}
