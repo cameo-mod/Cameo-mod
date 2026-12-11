@@ -63,11 +63,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(stalemate, "PoolLeaseOk"), Is.EqualTo(1));
 			Assert.That(Source(Bots + "SquadManagerBotModuleCA.WaveBar.cs"), Does.Not.Contain("PoolLeaseOk"), "a census, not a take");
 
+			// L5 proof finding F1: the units AggTeamSendHome orders were just pooled; they are adopted first (flag on).
+			var agg = Source(Bots + "SquadManagerBotModuleCA.AggTeam.cs");
+			Assert.That(agg, Does.Contain("if (u.Actor != null && !unitCannotBeOrdered(u.Actor) && PoolLeaseOkWhenOn(u.Actor))\n\t\t\t\t\tbot.QueueOrder(new Order(\"AttackMove\", u.Actor, Target.FromCell(World, homeCell), false));"));
+			Assert.That(Count(agg, "PoolLeaseOk"), Is.EqualTo(1));
+
 			foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "source", "mods", "CA", "Traits", "BotModules"), "SquadManagerBotModuleCA*.cs"))
 			{
 				var name = Path.GetFileName(file);
 				if (name is "SquadManagerBotModuleCA.cs" or "SquadManagerBotModuleCA.TeamLead.cs" or "SquadManagerBotModuleCA.IdlePool.cs"
-					or "SquadManagerBotModuleCA.PressureDirector.cs" or "SquadManagerBotModuleCA.Stalemate.cs")
+					or "SquadManagerBotModuleCA.PressureDirector.cs" or "SquadManagerBotModuleCA.Stalemate.cs" or "SquadManagerBotModuleCA.AggTeam.cs")
 					continue;
 
 				Assert.That(File.ReadAllText(file), Does.Not.Contain("PoolLeaseOk"), name);
