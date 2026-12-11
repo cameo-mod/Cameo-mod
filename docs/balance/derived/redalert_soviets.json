@@ -3381,8 +3381,8 @@
     "tier_multiplier": 0.5593
    },
    "ra1_soviets_upgrade_heatraytank": {
-    "tier_chain_cost": 11000.0,
-    "tier_multiplier": 0.8462
+    "tier_chain_cost": 16000.0,
+    "tier_multiplier": 0.5593
    },
    "ra1_soviets_upgrade_heavyteslatank": {
     "tier_chain_cost": 16000.0,

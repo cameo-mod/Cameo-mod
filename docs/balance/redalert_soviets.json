@@ -7797,6 +7797,7 @@
     },
     "name": "Unlock Heatray Tank",
     "prerequisites": [
+     "~ra1_soviets_techcenter",
      "~ra1_soviets_radardome",
      "~ra1_soviets_doctrine_nuclearwar",
      "!ra1_soviets_upgrade_heatraytank"
