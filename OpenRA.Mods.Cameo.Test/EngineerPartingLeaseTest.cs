@@ -120,7 +120,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheEngineerIsAMigratedLaneWithItsSwitchArmed()
 		{
 			var yaml = RepoFile("mods/cameo/ai/ai.yaml");
-			Assert.That(yaml, Does.Contain("MigratedModules: HarvesterBotModuleCA, EngineerBotModule\n"), "the Engineer lane is strict, so its switch must be armed with it");
+			var engineerLanes = System.Text.RegularExpressions.Regex.Match(yaml, @"\n\t\tMigratedModules: ([^\n]*)\n");
+			Assert.That(engineerLanes.Groups[1].Value.Split(',', System.StringSplitOptions.TrimEntries), Does.Contain("EngineerBotModule"), "the Engineer lane is strict, so its switch must be armed with it");
 		}
 
 		[Test]

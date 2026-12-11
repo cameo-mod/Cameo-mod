@@ -44,5 +44,80 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(scout, Does.Contain("IBotUnitLeases leases = null)\n\t\t{\n\t\t\tif (idlePool == null)"));
 			Assert.That(scout.Split("BotUnitLeases.Of(player)").Length - 1, Is.EqualTo(1), "one read, in BotTick, before the squad-owned drop");
 		}
+
+		// P1 (L2-S-b, DELTA_01 S3): each order site follows a claim of its own lease in the same method.
+		[Test]
+		public void P1_EveryOrderSiteFollowsAClaimOfItsOwnLease()
+		{
+			var scout = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
+			var heartbeat = scout.IndexOf("if (!leases.TryClaim(scout.Actor, LeaseOwner, BotLeasePurpose.Scout, ScoutLeaseTicks))", StringComparison.Ordinal);
+			var claim = scout.IndexOf("ClaimScouts(bot, leases);", StringComparison.Ordinal);
+			var s1 = scout.IndexOf("bot.QueueOrder(new Order(\"Move\", actor, Target.FromCell(world, regions.CenterOf(region)), false));", StringComparison.Ordinal);
+			Assert.That(heartbeat, Is.GreaterThan(0));
+			Assert.That(claim, Is.GreaterThan(heartbeat), "the claim runs after the heartbeat renewal");
+			Assert.That(s1, Is.GreaterThan(claim), "S1 sits after the heartbeat and the claim");
+
+			var look = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.LookUnit.cs");
+			var lookClaim = look.IndexOf("BotUnitLeases.TryClaim(leases, best, LeaseOwner, BotLeasePurpose.Scout, ScoutLeaseTicks, out var token)", StringComparison.Ordinal);
+			var s2 = look.IndexOf("bot.QueueOrder(new Order(\"Move\", best, Target.FromCell(world, cell), false));", StringComparison.Ordinal);
+			Assert.That(lookClaim, Is.GreaterThan(0));
+			Assert.That(s2, Is.GreaterThan(lookClaim), "S2 follows its own TryClaim");
+			Assert.That(look.LastIndexOf("void UpdateLookUnit(", s2, StringComparison.Ordinal), Is.LessThan(lookClaim), "the claim and the order are in one method");
+		}
+
+		// P2 (L2-S-b): the scout list has one add site, and it follows the lease claim.
+		[Test]
+		public void P2_ScoutsAddHasOneSiteAndFollowsItsClaim()
+		{
+			var scout = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
+			Assert.That(scout.Split("scouts.Add(").Length - 1, Is.EqualTo(1));
+			var add = scout.IndexOf("scouts.Add(candidate);", StringComparison.Ordinal);
+			var claim = scout.LastIndexOf("BotUnitLeases.TryClaim(leases, actor, LeaseOwner", add, StringComparison.Ordinal);
+			Assert.That(claim, Is.GreaterThan(0), "the add follows a TryClaim in the same loop");
+			Assert.That(add - claim, Is.LessThan(400), "the claim sits just above the add");
+		}
+
+		// P3 (L2-S-b): the idle pool is assigned in one place only.
+		[Test]
+		public void P3_IdlePoolIsAssignedOnlyInUpdatedIdleBaseUnits()
+		{
+			var scout = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
+			Assert.That(scout.Split("idlePool = ").Length - 1, Is.EqualTo(1));
+			var assign = scout.IndexOf("idlePool = unitsHangingAroundTheBase;", StringComparison.Ordinal);
+			Assert.That(scout.LastIndexOf("UpdatedIdleBaseUnits(", assign, StringComparison.Ordinal), Is.GreaterThan(0), "the one assignment is in UpdatedIdleBaseUnits");
+		}
+
+		// P4 (L2-S-b, DELTA_01 P4): 3 * ScanInterval exceeds the worst-case order drain. The constants are checked against source text.
+		[Test]
+		public void P4_ScoutLeaseOutlivesTheOrderDrain()
+		{
+			var scout = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
+			Assert.That(scout, Does.Contain("public readonly int ScanInterval = 50;"));
+			Assert.That(scout, Does.Contain("int ScoutLeaseTicks => 3 * System.Math.Max(1, Info.ScanInterval);"));
+			var bot = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.cs");
+			Assert.That(bot, Does.Contain("public readonly int MinOrderQuotientPerTick = 5;"));
+			Assert.That(bot, Does.Contain("public readonly int MaxQueuedOrders = 512;"));
+			const int drainBound = 512 / 5;
+			Assert.That(3 * 50, Is.GreaterThan(drainBound), "3 * ScanInterval exceeds the drain bound");
+		}
+
+		// P6 (L2-S-b, DELTA_01 P6): no ScoutBotModule key inside any switch row that arms the lease registry.
+		[Test]
+		public void P6_NoScoutBotModuleUnderTheLeaseRows()
+		{
+			var rows = RepoFile("tools/ai/increment_switches.yaml");
+			foreach (var row in System.Text.RegularExpressions.Regex.Split(rows, "\n(?=  [A-Za-z_][^\n]*:)"))
+				if (row.Contains("BotUnitLeaseRegistry:"))
+					Assert.That(row, Does.Not.Contain("ScoutBotModule:"), row.Split('\n')[0]);
+		}
+
+		static string RepoFile(string relative)
+		{
+			var dir = new DirectoryInfo(AppContext.BaseDirectory);
+			while (dir != null && !File.Exists(Path.Combine(dir.FullName, "mod.config")))
+				dir = dir.Parent;
+			Assert.That(dir, Is.Not.Null, "repo root (mod.config) not found");
+			return File.ReadAllText(Path.Combine(dir.FullName, relative));
+		}
 	}
 }

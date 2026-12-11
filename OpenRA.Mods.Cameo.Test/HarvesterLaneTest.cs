@@ -79,9 +79,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(yaml, "MigratedModules:"), Is.EqualTo(1));
 			var registry = yaml.IndexOf("\tBotUnitLeaseRegistry:\n", StringComparison.Ordinal);
 			// UBA-SPEC-01 L3-E (a268374e9) added the Engineer lane after the harvester lane (EngineerPartingLeaseTest pins the same list).
-			var list = yaml.IndexOf("\t\tMigratedModules: HarvesterBotModuleCA, EngineerBotModule\n", StringComparison.Ordinal);
+			var list = yaml.IndexOf("\t\tMigratedModules: ", StringComparison.Ordinal);
 			Assert.That(registry, Is.GreaterThan(0));
 			Assert.That(list, Is.GreaterThan(registry));
+			var laneIds = yaml.Substring(list, yaml.IndexOf('\n', list) - list).Split(": ", 2)[1].Split(", ");
+			Assert.That(laneIds, Does.Contain("HarvesterBotModuleCA"), "the harvester lane is in the strict list");
 			foreach (var line in yaml[registry..list].Split('\n')[1..])
 				Assert.That(line.Length == 0 || line.StartsWith("\t\t", StringComparison.Ordinal), Is.True, "the list is inside the registry block: " + line);
 

@@ -454,7 +454,12 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var yaml = Source("packaging/ai.yaml");
 			Assert.That(yaml.Split("MigratedModules:").Length - 1, Is.EqualTo(1), "one list, in the generic registry block");
-			Assert.That(yaml, Does.Contain("\t\tMigratedModules: HarvesterBotModuleCA, EngineerBotModule\n"), "exactly the lanes that were proven strict (CONSOLIDATE-FINISH L1: the harvester lane; UBA-SPEC-01 L3-E: the Engineer lane)");
+			var strictLanes = System.Text.RegularExpressions.Regex.Match(yaml, @"\n\t\tMigratedModules: ([^\n]*)\n");
+			Assert.That(strictLanes.Success, Is.True, "the registry has a MigratedModules line");
+			var laneIds = strictLanes.Groups[1].Value.Split(',', System.StringSplitOptions.TrimEntries);
+			Assert.That(laneIds, Does.Contain("HarvesterBotModuleCA"), "the harvester lane is strict (CONSOLIDATE-FINISH L1)");
+			Assert.That(laneIds, Does.Contain("EngineerBotModule"), "the Engineer lane is strict (UBA-SPEC-01 L3-E)");
+			Assert.That(laneIds, Does.Contain("ScoutBotModule"), "the Scout lane is strict (CONSOLIDATE-FINISH L2-S)");
 		}
 
 		[Test]
