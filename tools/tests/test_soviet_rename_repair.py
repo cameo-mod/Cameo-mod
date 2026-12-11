@@ -164,6 +164,22 @@ _WAVE_EXACT_ADDITIONS = {
     ("BotOverflowPolicy@bankoverflow",):
         {"OverflowCash": "8000", "RequiresCondition": "bank_overflow"},
 }
+# HEATRAY-NUCLEAR-01 N1 (master 1959edb84): the six Soviet doctrine descriptions point at their own
+# new fluent keys. Each pair pins the exact old and exact new key, so any other value still fails.
+_DOCTRINE_DESCRIPTION_KEYS = {
+    "ra1_soviets_doctrine_conscription":
+        ("ra_doctrine_conscription.description", "ra1_soviets_doctrine_conscriptiondoctrine.description"),
+    "ra1_soviets_doctrine_industrialefficiency":
+        ("ra_doctrine_industrialefficiency.description", "ra1_soviets_doctrine_industrialefficiencydoctrine.description"),
+    "ra1_soviets_doctrine_inferno":
+        ("ra_doctrine_inferno.description", "ra1_soviets_doctrine_infernodoctrine.description"),
+    "ra1_soviets_doctrine_teslaandexperimentaltech":
+        ("ra_doctrine_teslatech.description", "ra1_soviets_doctrine_teslaandexperimentaltechdoctrine.description"),
+    "ra1_soviets_doctrine_heavyarmor":
+        ("ra_doctrine_heavyarmor.description", "ra1_soviets_doctrine_heavyarmordoctrine.description"),
+    "ra1_soviets_doctrine_nuclearwar":
+        ("ra_doctrine_nuclearwar.description", "ra1_soviets_doctrine_nuclearwardoctrine.description"),
+}
 # Allied actor/sequence renames referenced inside repair/prerequisite lists.
 _ALLIED_FORWARD = {
     "ra1_allies_alliedrocketsoldier": "ra1_allies_rocketsoldier",
@@ -305,6 +321,9 @@ class SovietRenameRepairTests(unittest.TestCase):
                     and path in (("Armament", "Weapon"), ("Armament@GARRISONED", "Weapon"))
                     and b == "GrenadeRA" and a == "ra1_soviets_grenadier_grenade"):
                 # Exact later owner identity; thermobaric upgrade slots excluded.
+                continue
+            if (path == ("Buildable", "Description")
+                    and _DOCTRINE_DESCRIPTION_KEYS.get(new) == (b, a)):
                 continue
             # Post-baseline waves authorized on these actors; each rule is
             # scoped so only its documented shape is normalized.
