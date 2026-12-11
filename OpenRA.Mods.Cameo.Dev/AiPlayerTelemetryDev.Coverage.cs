@@ -199,8 +199,6 @@ namespace OpenRA.Mods.Cameo.Traits
 				AiMatchLogWriter.AppendString(b, "actor", actor);
 				AiMatchLogWriter.AppendString(b, "stage", stage);
 				AiMatchLogWriter.AppendString(b, "candidate", candidate);
-				AiMatchLogWriter.AppendString(b, "caller", caller);
-				AiMatchLogWriter.AppendBoolean(b, "planner_wants", plannerWants);
 				AiMatchLogWriter.AppendNumber(b, "bank", bank);
 			});
 		}
@@ -496,6 +494,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				AiMatchLogWriter.AppendString(b, "gate", gate);
 				AiMatchLogWriter.AppendString(b, "candidate", candidate);
+				AiMatchLogWriter.AppendString(b, "caller", caller);
+				AiMatchLogWriter.AppendBoolean(b, "planner_wants", plannerWants);
 				AiMatchLogWriter.AppendNumber(b, "unclaimed", unclaimed);
 				AiMatchLogWriter.AppendNumber(b, "head_only_used", headOnlyUsed);
 				AiMatchLogWriter.AppendNumber(b, "head_only", headOnly);
