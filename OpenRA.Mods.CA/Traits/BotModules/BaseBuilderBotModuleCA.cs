@@ -719,6 +719,12 @@ namespace OpenRA.Mods.CA.Traits
 			"its DEV rows live on the expansion planner (ExpansionPlannerBotModule.ExpSiteLadder). Gated by SwitchCondition. Off = no ladder.")]
 		public readonly bool ExpSiteLadderEnabled = false;
 
+		[Desc("G-REF-1 (CONSOLIDATE_FINISH_ROW_G_BRIEF_01_G_REF_1): the refinery law compares the LIVE unclaimed-anchor count (the last replan's claim order minus the anchors held right now)",
+			"with the UNBOUND refineries in the base-builder queues (every position of every queue; an entry that already holds an anchor is not counted), instead of the cached",
+			"count against the head-only recount. Both sides switch together; the planner's own in-flight number reads the unbound count too. Armed only after the ref_owner_shadow",
+			"rows of a DEV playtest are read. Off = the law is byte-identical to today.")]
+		public readonly bool RefInFlightUnbound = false;
+
 		[Desc("SUSTAINED-CASH-01: ticks the bank must stay above the tier line, unbroken.")]
 		public readonly int SustainedCashTicks = 1500;
 
@@ -2616,6 +2622,14 @@ namespace OpenRA.Mods.CA.Traits
 					if (BuildingsBeingProduced != null && BuildingsBeingProduced.TryGetValue(r, out var n))
 						inProduction += n;
 
+				// G-REF-1: both sides of the law switch together. The shadow row still logs today's verdict next to the unbound counts.
+				if (Info.RefInFlightUnbound)
+				{
+					var liveVerdict = law.UnclaimedAnchorsInReachLive <= RefineryUnboundInFlight();
+					RefOwnerShadowDev("law", candidate, inProduction, law.UnclaimedAnchorsInReach <= inProduction, caller);
+					return liveVerdict;
+				}
+
 				// G-REF-0 (DEV only, compiled out with its arguments): the law's inputs next to the all / bound / unbound queue counts. Nothing is read back.
 				RefOwnerShadowDev("law", candidate, inProduction, law.UnclaimedAnchorsInReach <= inProduction, caller);
 				return law.UnclaimedAnchorsInReach <= inProduction;
@@ -2633,6 +2647,123 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			return currentRefineryCount >= AIUtils.CountActorByCommonName(ConstructionYardBuildings) * Info.RefineriesPerBase + Info.MaxExtraRefineries;
+		}
+
+		// G-REF-1 (CONSOLIDATE_FINISH_ROW_G_BRIEF_01_G_REF_1), release code. The unbound refinery count under RefInFlightUnbound: every refinery entry of every base-builder queue
+		// (each queue once, every position) whose OWN entry does not yet hold an anchor. Nothing here runs with the flag off except the two marker writes below (a few dictionary writes).
+		readonly List<List<(string Item, bool Bound)>> refFlightQueues = [];
+		readonly HashSet<ProductionQueue> refFlightSeen = [];
+		readonly HashSet<ExpansionDemand> refFlightUsed = [];
+		readonly Dictionary<ProductionItem, int> refPlacementMarks = [];
+		readonly List<ProductionItem> refMarkScratch = [];
+		int refFlightWalkTick = -1;
+		(int All, int Bound, int Unbound, int HeadOnly) refFlightCount;
+		int refSweepStartTick = -1;
+		int refSweepStarts;
+
+		/// <summary>
+		/// The release-safe "placement order sent" marker of a refinery item: written where the queue manager sends the PlaceBuilding order (the sweep path and the episode path).
+		/// It never depends on a queue-transition observer. It lapses after <see cref="BotQueuePendingTerminal.MaxInFlightTicks"/> (a rejected or lost order whose item is still
+		/// queued stops counting as bound) and is dropped with the item when it leaves its queue (the item reference is never read again; entries are pruned on every write).
+		/// </summary>
+		public void NoteRefineryPlacementOrder(ProductionItem item)
+		{
+			if (item == null || !Info.RefineryTypes.Contains(item.Item))
+				return;
+
+			var now = world.WorldTick;
+			if (refPlacementMarks.Count > 0)
+			{
+				refMarkScratch.Clear();
+				foreach (var kv in refPlacementMarks)
+					if (now - kv.Value > BotQueuePendingTerminal.MaxInFlightTicks)
+						refMarkScratch.Add(kv.Key);
+
+				foreach (var stale in refMarkScratch)
+					refPlacementMarks.Remove(stale);
+			}
+
+			refPlacementMarks[item] = now;
+		}
+
+		public bool RefPlacementOrderPending(ProductionItem item) =>
+			item != null && refPlacementMarks.TryGetValue(item, out var tick) && world.WorldTick - tick <= BotQueuePendingTerminal.MaxInFlightTicks;
+
+		/// <summary>
+		/// A refinery start counted as in flight at once by the all-producers sweep (the item is not in its queue yet: the StartProduction order executes on the next world tick).
+		/// The unbound count adds the starts of THIS world tick only, so a sibling producer of the same sweep cannot start a second refinery for the same anchor.
+		/// </summary>
+		public void NoteRefineryStart(string item)
+		{
+			if (!Info.RefineryTypes.Contains(item))
+				return;
+
+			var now = world.WorldTick;
+			if (refSweepStartTick != now)
+			{
+				refSweepStartTick = now;
+				refSweepStarts = 0;
+			}
+
+			refSweepStarts++;
+		}
+
+		// A demand binds at most ONE queued refinery: the first entry with its item name on its producer. ReservedClaim != null is the builder's side of the binding; it does not
+		// prove the planner still holds the reservation (accepted: one start may be refused until the demand re-binds or expires).
+		bool RefDemandBinds(Actor producer, string item)
+		{
+			foreach (var demand in ExpansionDemands.Values)
+				if (demand.ReservedClaim != null && demand.RefineryProducer == producer && demand.RefineryItem == item && refFlightUsed.Add(demand))
+					return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// The refineries in the base-builder queues that do not yet hold an anchor, plus this world tick's all-producers starts. The queue walk runs at most once per world tick.
+		/// Bound per item: a demand's reserved binding, or a READY item whose PlaceBuilding order is pending (<see cref="RefPlacementOrderPending"/>).
+		/// </summary>
+		public int RefineryUnboundInFlight()
+		{
+			var now = world.WorldTick;
+			if (refFlightWalkTick != now)
+			{
+				refFlightWalkTick = now;
+				refFlightSeen.Clear();
+				refFlightUsed.Clear();
+				var used = 0;
+				foreach (var builder in builders)
+				{
+					if (builder == null)
+						continue;
+
+					foreach (var queue in AIUtils.FindQueues(player, builder.Category))
+					{
+						// Two managers can share a category (BuildingAddons): each queue is walked once.
+						if (!refFlightSeen.Add(queue))
+							continue;
+
+						if (used == refFlightQueues.Count)
+							refFlightQueues.Add([]);
+
+						var entries = refFlightQueues[used++];
+						entries.Clear();
+						foreach (var item in queue.AllQueued())
+						{
+							var isBound = Info.RefineryTypes.Contains(item.Item)
+								&& (RefDemandBinds(queue.Actor, item.Item) || (item.Done && RefPlacementOrderPending(item)));
+							entries.Add((item.Item, isBound));
+						}
+					}
+				}
+
+				for (var i = used; i < refFlightQueues.Count; i++)
+					refFlightQueues[i].Clear();
+
+				refFlightCount = RefineryInFlightCA.Count(refFlightQueues, Info.RefineryTypes);
+			}
+
+			return refFlightCount.Unbound + (refSweepStartTick == now ? refSweepStarts : 0);
 		}
 
 #if CAMEO_DEV_LOGGING

@@ -370,6 +370,13 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		int UnclaimedAnchorsInReach => 0;
 
+		/// <summary>
+		/// G-REF-1 (CONSOLIDATE_FINISH_ROW_G_BRIEF_01_G_REF_1): the claim order the last replan kept, minus the anchors that are blocked right now (a reservation, a
+		/// pending commit, a park or the field gate), read live. Never above <see cref="UnclaimedAnchorsInReach"/> between replans except when a hold expires (then it
+		/// rises back at most to it); it never counts an anchor the last replan did not list. Read by the refinery law only while the base builder's RefInFlightUnbound flag is on.
+		/// </summary>
+		int UnclaimedAnchorsInReachLive => 0;
+
 		/// <summary>REF-LEARN-01: the provider is armed. Absent or off keeps the original tier target path.</summary>
 		bool RefineryLearnActive => false;
 

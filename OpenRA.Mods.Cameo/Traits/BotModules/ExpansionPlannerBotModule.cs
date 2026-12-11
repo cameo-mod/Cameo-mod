@@ -1259,6 +1259,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<CPos, int> fieldGateThreatTick = new();
 		readonly Dictionary<int, int> fieldGateRefineries = new();
 		readonly Dictionary<int, bool> fieldGateLocked = new();
+		readonly HashSet<int> fieldGateFieldsOf = new();
 		int fieldGateTick = -1;
 		List<CPos> fieldGateCells;
 		bool RefineryFieldGateOn => Info.RefineryFieldGate && LawActive && !ablateRefineryFieldGate.Off(player, AblationIds.RefineryFieldGate);
@@ -1277,6 +1278,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int[] lastAssigned = Array.Empty<int>();
 		int anchorModelTick = -1;
 		int unclaimedAnchorsInReach;
+		// G-REF-1: the anchor indices of the last replan's claim order (reused, never reallocated per replan); the live count reads them against the current holds.
+		readonly List<int> keptClaimOrder = new();
 		int unservedFieldsInReach;
 		int claimableAnchorsInReach;
 		bool crawlWantBypassedRefineryGate;
@@ -2521,7 +2524,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			fieldGateRefineries.Clear();
 			fieldGateLocked.Clear();
 			var serve = Info.AnchorServeRadiusCells > 0 ? Info.AnchorServeRadiusCells : Info.ClaimRadiusCells;
-			var fieldsOf = new HashSet<int>();
+			var fieldsOf = fieldGateFieldsOf;
 			foreach (var r in lastRefineryCells)
 			{
 				fieldsOf.Clear();
@@ -2749,6 +2752,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		int IBotExpansionTargetProvider.UnclaimedAnchorsInReach => LawActive ? unclaimedAnchorsInReach : 0;
+
+		// G-REF-1: the kept claim order read against the holds of this tick. An index at or past anchors.Count (the anchors were rebuilt after the last claim update) counts as blocked.
+		// Allocation-free; the only cost is one FieldGateRefresh per tick when the field gate is on and nobody refreshed it yet (the same cached refresh every claim probe shares).
+		int IBotExpansionTargetProvider.UnclaimedAnchorsInReachLive => LawActive ? UnclaimedLive(world.WorldTick) : 0;
+
+		int UnclaimedLive(int tick)
+		{
+			var live = 0;
+			for (var k = 0; k < keptClaimOrder.Count; k++)
+			{
+				var i = keptClaimOrder[k];
+				if (i < anchors.Count && !AnchorBlockedForClaims(i, tick))
+					live++;
+			}
+
+			return live;
+		}
 
 		// REF-1 B1/B2/B4 (§12.24 v2): the planner's crawl-supply want, the refined edge aim, the due MCV's
 		// missing prerequisite, and the expansion-nudge metric — published only while the law runs, so classic
@@ -6841,6 +6861,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			unservedInReach = 0;
 			unservedFieldsInReach = 0;
 			unclaimedAnchorsInReach = 0;
+			keptClaimOrder.Clear();
 			claimableAnchorsInReach = 0;
 			unservedBeyondReach = 0;
 			if (anchors.Count == 0)
@@ -6865,7 +6886,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var queued = 0;
 			var builder = baseBuilders.FirstOrDefault(t => t.IsTraitEnabled());
-			if (builder?.BuildingsBeingProduced != null)
+			if (builder != null && builder.Info.RefInFlightUnbound)
+			{
+				// G-REF-1 (design 02): the planner's own in-flight number is the same unbound count the law reads (flag off = the head-only recount below, unchanged).
+				queued = builder.RefineryUnboundInFlight();
+			}
+			else if (builder?.BuildingsBeingProduced != null)
 				foreach (var r in builder.Info.RefineryTypes)
 					if (builder.BuildingsBeingProduced.TryGetValue(r, out var n))
 						queued += n;
@@ -6878,6 +6904,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				out claimableAnchorsInReach, out unservedBeyondReach,
 				RouteRank, CoverageUnknown, DemandOverride);
 			unclaimedAnchorsInReach = order.Count;
+			keptClaimOrder.AddRange(order);
 			RefDemandObserved(tick);
 
 			// A refinery is wanted only while more anchors are claimable than refineries already in flight — never by

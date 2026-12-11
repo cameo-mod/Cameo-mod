@@ -724,6 +724,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (AllProducersOn)
 				baseBuilder.BuildingsBeingProduced[item.Name] = (baseBuilder.BuildingsBeingProduced.TryGetValue(item.Name, out var inFlight) ? inFlight : 0) + 1;
 
+			// G-REF-1: the same start, for the unbound refinery count (this world tick only).
+			if (AllProducersOn)
+				baseBuilder.NoteRefineryStart(item.Name);
+
 			SetBuildingInterval(item.Name);
 			return true;
 		}

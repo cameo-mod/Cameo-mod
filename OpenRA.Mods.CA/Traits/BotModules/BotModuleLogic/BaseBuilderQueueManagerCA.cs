@@ -694,19 +694,10 @@ namespace OpenRA.Mods.CA.Traits
 		// G-REF-0 (DEV row ref_owner_shadow), read-only. The per-item "placement order sent" marker is the pending Placed request NotePendingTerminal keeps for the item
 		// reference. It exists only while a queue-transition observer is registered (queueWatches is null otherwise) and a request older than
 		// BotQueuePendingTerminal.MaxInFlightTicks whose item is still queued is dropped (a rejected or lost order).
-		internal bool PlacementOrderMarkerLiveDev => queueWatches != null;
+		// G-REF-1: the marker is now the base builder's release-safe set (NoteRefineryPlacementOrder), so it no longer depends on an observer; DEV and release count alike.
+		internal bool PlacementOrderMarkerLiveDev => true;
 
-		internal bool PlacementOrderPendingDev(ProductionQueue queue, ProductionItem item)
-		{
-			if (queueWatches == null || !queueWatches.TryGetValue(queue, out var watch))
-				return false;
-
-			foreach (var p in watch.Pending)
-				if (p.Kind == BotQueueTransitionKind.Placed && ReferenceEquals(p.Item, item))
-					return true;
-
-			return false;
-		}
+		internal bool PlacementOrderPendingDev(ProductionQueue queue, ProductionItem item) => baseBuilder.RefPlacementOrderPending(item);
 #endif
 
 		/// <summary>REPLAY-HEALTH-LOGGER (F4): a demand-path cancel issued outside the manager
@@ -1321,6 +1312,11 @@ namespace OpenRA.Mods.CA.Traits
 				// sibling producer of the same sweep cannot pick the same building (each building once, limits, the 2x ratio first copy).
 				if (AllProducersOn)
 					baseBuilder.BuildingsBeingProduced[item.Name] = (baseBuilder.BuildingsBeingProduced.TryGetValue(item.Name, out var inFlight) ? inFlight : 0) + 1;
+
+				// G-REF-1: the same start, for the unbound refinery count (this world tick only).
+				if (AllProducersOn)
+					baseBuilder.NoteRefineryStart(item.Name);
+
 				SetBuildingInterval(item.Name);
 
 				// REPLAY-HEALTH-LOGGER (F2/F3): no emit here — the probe records Started on
@@ -1823,6 +1819,7 @@ namespace OpenRA.Mods.CA.Traits
 				// proof (the building on the ordered cell / the plug slot occupied), so
 				// the request carries its site and plug type. A builder unit's
 				// BuildOnSite can still land after the item leaves the queue.
+				baseBuilder.NoteRefineryPlacementOrder(currentBuilding);
 				NotePendingTerminal(queue, currentBuilding, currentBuilding.Item, BotQueueTransitionKind.Placed,
 					BotQueueTransitionReason.None, BotQueueCancellationClass.None,
 					location.Value, orderString == "PlacePlug" ? plugInfo?.Type : null,
@@ -1909,6 +1906,7 @@ namespace OpenRA.Mods.CA.Traits
 			refineryClaimed = true;
 			failCount = 0;
 			NotifyPlacement(item.Item, cell, queue.Actor.ActorID, "PlaceBuilding", BuildingType.Refinery, false, null);
+			baseBuilder.NoteRefineryPlacementOrder(item);
 			NotePendingTerminal(queue, item, item.Item, BotQueueTransitionKind.Placed,
 				BotQueueTransitionReason.None, BotQueueCancellationClass.None, cell);
 
