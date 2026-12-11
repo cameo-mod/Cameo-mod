@@ -4892,6 +4892,8 @@ Player:
 		DangerCacheTicks: 8
 		# TECH-CONTEST-01 (c) ARM: the engineer leg recaptures tech sites (neutral husks and lost sites). Off = the capture pipeline is unchanged. Row tech_contest_recapture.
 		TechContestRecapture: True
+		# UBA-SPEC-01 L3-E (row engineer_parting_lease): a parting order keeps the Engineer lease for PartingLeaseTicks instead of releasing it at once (fix A); a refused renewal drops the job (fix B). Off = the statements as before.
+		PartingLease: true
 		# ENGINEER-CAPTURE-01 (ENGINEER_CAPTURE_RCA_01 7fb50f5a; rows er_route_reuse, er_route_approach_free): the ranking's safe route is kept for the rest of the world tick and the route gate of the same visit
 		# reuses it (the ranking used to spend the 3-search cap, so the gate was always deferred and no engineer was assigned); the final approach (ApproachCells of the target) charges no danger in the search.
 		RouteReuse: true

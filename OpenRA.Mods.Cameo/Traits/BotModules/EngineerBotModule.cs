@@ -209,6 +209,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("LC1 lease length in ticks, renewed at every evaluation while the engineer works.")]
 		public readonly int LeaseTicks = 3000;
 
+		[Desc("UBA-SPEC-01 L3-E (switch engineer_parting_lease, default off): a parting order (stuck, pullback, superseded) keeps the owner's lease for PartingLeaseTicks instead of releasing it at once. Off = the statements as before.")]
+		public readonly bool PartingLease = false;
+
+		[Desc("UBA-SPEC-01 L3-E: the parting lease length in ticks. It must exceed the order drain bound (25 with the defaults), so the parting order lands while the unit is still ours.")]
+		public readonly int PartingLeaseTicks = 25;
+
 		[Desc("Ticks after an order before an idle engineer counts as done (orders reach the unit a few ticks late).")]
 		public readonly int OrderGraceTicks = 50;
 
@@ -873,7 +879,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						// Order before release: a Stop issued while the lease is still held reads as the
 						// claim's own last act at the order gate; releasing first would leave the Stop
 						// unattributed and the next module's order counted crossed (GC-1 StandDownWalkers).
-						if (BotMissionLease.PartingHelperOn(leases))
+						if (PartingLeaseOn)
+							PartOrder(bot, leases, a, new Order("Stop", a, false), PurposeOf(job.Job));
+						else if (BotMissionLease.PartingHelperOn(leases))
 							BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, a, LeaseOwner, new Order("Stop", a, false), null);
 						else
 						{
@@ -885,7 +893,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 						break;
 					default:
-						BotUnitLeases.TryClaim(leases, a, LeaseOwner, PurposeOf(job.Job), Info.LeaseTicks);
+						if (!BotUnitLeases.TryClaim(leases, a, LeaseOwner, PurposeOf(job.Job), Info.LeaseTicks) && PartingLeaseOn)
+						{
+							// L3-E fix B: another owner took the unit (a preempt). The job is dead: drop it. No order, no release.
+							assigned.Remove(a);
+							EndMission(a, job, EngineerCheck.Working);
+							break;
+						}
 						if (tick - job.SampleTick >= Info.AssignRoleDelay)
 						{
 							job.SampleTick = tick;
@@ -899,6 +913,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var a in stuckUntil.Where(kv => kv.Value <= tick || IsGone(kv.Key)).Select(kv => kv.Key).ToList())
 				stuckUntil.Remove(a);
 		}
+
+		// UBA-SPEC-01 L3-E fix A: the parting order is queued first (the lease is still ours at the order gate), then the
+		// owner's lease is renewed to the parting length, so it expires by itself. A refused renewal means another owner holds the
+		// unit, and the release is then a no-op for us.
+		void PartOrder(IBot bot, IBotUnitLeases leases, Actor a, Order order, BotLeasePurpose purpose)
+		{
+			bot.QueueOrder(order);
+			if (!BotUnitLeases.TryClaim(leases, a, LeaseOwner, purpose, Info.PartingLeaseTicks))
+				BotMissionLease.EndHeld(leases, a, LeaseOwner);
+		}
+
+		bool PartingLeaseOn => Info.PartingLease;
 
 		/// <summary>Re-scores the remaining route of a walking engineer. Returns true when the attempt ended (pull back).</summary>
 		bool Recheck(IBot bot, IBotUnitLeases leases, Actor a, Assignment job, int tick)
@@ -916,6 +942,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false; // a budget refusal is not "exposed": keep the route and re-check at the next interval
 			if (fresh != null && ExposedCells(fresh.Select(c => (c, Danger(a, c))), target.Location, Info.ApproachCells) <= Info.MaxExposedRouteCells)
 			{
+				if (PartingLeaseOn && !BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks))
+					return false; // L3-E fix B: a refused claim issues no reroute; Housekeep drops the job at its next pass.
+
 				var waypoints = Waypoints(fresh, Info.RouteWaypointSpacing, Info.ApproachCells, target.Location);
 				for (var i = 0; i < waypoints.Count; i++)
 					bot.QueueOrder(new Order("Move", a, Target.FromCell(world, waypoints[i]), i > 0));
@@ -933,7 +962,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			assigned.Remove(a);
-			if (BotMissionLease.PartingHelperOn(leases))
+			if (PartingLeaseOn)
+				PartOrder(bot, leases, a, new Order("Move", a, Target.FromCell(world, initialBaseCenter), false), PurposeOf(job.Job));
+			else if (BotMissionLease.PartingHelperOn(leases))
 				BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, a, LeaseOwner, new Order("Move", a, Target.FromCell(world, initialBaseCenter), false), null);
 			else
 			{
@@ -1218,7 +1249,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					SupersededCaptures++;
 
 					// Order before release (same shape as the Stuck path above).
-					if (BotMissionLease.PartingHelperOn(leases))
+					if (PartingLeaseOn)
+						PartOrder(bot, leases, a, new Order("Stop", a, false), PurposeOf(job.Job));
+					else if (BotMissionLease.PartingHelperOn(leases))
 						BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, a, LeaseOwner, new Order("Stop", a, false), null);
 					else
 					{

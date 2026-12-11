@@ -112,6 +112,7 @@ effect_classes:
   AJ_field_coverage: capability
   AD_spaced_base_placement: neutral
   uba_parting_helper: neutral        # UBA-SPEC-01 L3-P: the six parting sites order, then release, through BotMissionLease.OrderThenRelease (same orders and releases; the switch is only which statements run)
+  engineer_parting_lease: restraint    # UBA-SPEC-01 L3-E: a parting order keeps the Engineer lease for PartingLeaseTicks (fix A); a refused renewal drops the job (fix B).
   AE_army_first: restraint
   BW_observed_air_threats: restraint
   AF_harvester_spread: capability
@@ -478,6 +479,9 @@ groups:
   uba_parting_helper:                # UBA-SPEC-01 L3-P: the six parting sites use BotMissionLease.OrderThenRelease. Off = the inline statements; the same orders and releases either way.
     BotUnitLeaseRegistry:
       PartingOrderHelper: true
+  engineer_parting_lease:            # UBA-SPEC-01 L3-E: EngineerBotModule parting lease (fix A) and a dropped job on a refused renewal (fix B). Off = the statements as before.
+    EngineerBotModule:
+      PartingLease: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
     ExpansionPlannerBotModule:
       CrawlFieldLookaheadEnabled: true
