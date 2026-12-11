@@ -111,6 +111,7 @@ effect_classes:
   AC_cover_map_expansion: capability
   AJ_field_coverage: capability
   AD_spaced_base_placement: neutral
+  unit_repair_claim_first: restraint    # UNIT-REPAIR-01: the Repair lease is claimed before each repair order (RepairNear, Repair, mobile-repairer Move); a refused claim issues no order.
   AE_army_first: restraint
   BW_observed_air_threats: restraint
   AF_harvester_spread: capability
@@ -474,6 +475,9 @@ groups:
   expansion_refinery_defence:
     ExpansionPlannerBotModule:
       ExpansionRefineryDefence: true
+  unit_repair_claim_first:           # UNIT-REPAIR-01: claim the Repair lease before each repair order; a refused claim issues no order. Off = the order first and the claim after.
+    UnitRepairBotModule:
+      ClaimBeforeOrder: true
   crawl_field_lookahead:             # Requires DriveBaseCrawl and CrawlAdvanceOnly, already enabled for generic bots.
     ExpansionPlannerBotModule:
       CrawlFieldLookaheadEnabled: true
