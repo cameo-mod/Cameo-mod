@@ -72,6 +72,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		readonly World world;
 		readonly OpenRA.Player player;
+		OwnAssetsReader ownAssetsReader;
 		IResourceLayer resourceLayer;
 		ResourceMapBotModule resourceMap;
 		bool resourceSearched;
@@ -144,7 +145,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			long anchorX = 0;
 			long anchorY = 0;
 			var anchorCount = 0;
-			foreach (var a in world.Actors)
+			// SHARED-INDEX-02 slice 2: the own buildings from the shared own-asset index when it is armed (same actors, same id order), else the world walk.
+			// The test below runs on both, so the cells, their order and the anchor are the same.
+			ownAssetsReader ??= new OwnAssetsReader(player);
+			foreach (var a in (IEnumerable<Actor>)ownAssetsReader.OfOrNull(OwnAssetClass.Building) ?? world.Actors)
 			{
 				if (a.Owner != player || a.IsDead || !a.IsInWorld || !a.Info.HasTraitInfo<BuildingInfo>())
 					continue;

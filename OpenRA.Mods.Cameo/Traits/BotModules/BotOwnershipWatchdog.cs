@@ -257,6 +257,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		readonly World world;
 		readonly OpenRA.Player player;
+		OwnAssetsReader ownAssetsReader;
 		readonly BotOwnershipLedger<Actor> ledger = new();
 		readonly BotOwnershipViolationExamples examples;
 
@@ -379,8 +380,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						ledger.Pool(u.Actor);
 
 			// Without an enabled squad manager nobody is responsible for the army, so there is nothing to orphan.
+			// SHARED-INDEX-02 slice 2: the own units from the shared own-asset index when it is armed (its Unit class is exactly the own actors this trait
+			// query yields, in the same id order), else the trait query. The filter below runs on both.
+			ownAssetsReader ??= new OwnAssetsReader(player);
 			var candidates = anyEnabled
-				? world.ActorsHavingTrait<IPositionable>().Where(a => a.Owner == player && a.IsInWorld && !a.IsDead
+				? ((IEnumerable<Actor>)ownAssetsReader.OfOrNull(OwnAssetClass.Unit) ?? world.ActorsHavingTrait<IPositionable>()).Where(a => a.Owner == player && a.IsInWorld && !a.IsDead
 					&& !excluded.Contains(a.Info.Name) && a.Info.HasTraitInfo<MobileInfo>() && a.CurrentActivity is not Enter)
 				: Enumerable.Empty<Actor>();
 

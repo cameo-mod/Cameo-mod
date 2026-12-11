@@ -120,7 +120,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int CollectCovers()
 		{
 			var n = 0;
-			foreach (var b in world.ActorsHavingTrait<Building>())
+			foreach (var b in OwnBuildingsOrWalk())
 			{
 				if (b.Owner != player || !b.IsInWorld || b.IsDead)
 					continue;

@@ -2994,18 +2994,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2): the own buildings from the shared own-asset index, or null while it is not armed (switch off, not a bot
 		// at load, not seeded yet): the caller then keeps its world walk. The index classes a building by the same BuildingInfo test the walks use.
-		OpenRA.Mods.CA.Traits.IBotOwnAssets ownAssets;
-		bool ownAssetsResolved;
+		// SHARED-INDEX-02 slice 2: the lookup lives in the shared reader (one copy for every module).
+		OpenRA.Mods.CA.Traits.OwnAssetsReader ownAssetsReader;
 
 		IReadOnlyList<Actor> OwnIndexedBuildings()
 		{
-			if (!ownAssetsResolved)
-			{
-				ownAssetsResolved = true;
-				ownAssets = player.PlayerActor.TraitsImplementing<OpenRA.Mods.CA.Traits.IBotOwnAssets>().FirstOrDefault();
-			}
-
-			return ownAssets != null && ownAssets.Armed ? ownAssets.Of(OpenRA.Mods.CA.Traits.OwnAssetClass.Building) : null;
+			ownAssetsReader ??= new OpenRA.Mods.CA.Traits.OwnAssetsReader(player);
+			return ownAssetsReader.OfOrNull(OpenRA.Mods.CA.Traits.OwnAssetClass.Building);
 		}
 
 		#endregion

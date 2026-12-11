@@ -59,7 +59,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var map = Source("mods/Cameo/Traits/BotModules/TacticalMapBotModule.cs");
 			Assert.That(Count(map, "OwnIndexedBuildings()"), Is.EqualTo(4), "three readers and the helper");
-			Assert.That(map, Does.Contain("return ownAssets != null && ownAssets.Armed ? ownAssets.Of(OpenRA.Mods.CA.Traits.OwnAssetClass.Building) : null;"));
+			Assert.That(map, Does.Contain("ownAssetsReader ??= new OpenRA.Mods.CA.Traits.OwnAssetsReader(player);\n\t\t\treturn ownAssetsReader.OfOrNull(OpenRA.Mods.CA.Traits.OwnAssetClass.Building);"));
+			Assert.That(map, Does.Not.Contain("TraitsImplementing<OpenRA.Mods.CA.Traits.IBotOwnAssets>()"), "the lookup is the shared reader's");
 
 			// Both fallbacks are still there, with their original tests.
 			Assert.That(map, Does.Contain("if (a.IsDead || !a.IsInWorld || a.Owner != player || !a.Info.HasTraitInfo<BuildingInfo>())\n\t\t\t\t\t\tcontinue;"));
@@ -86,7 +87,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var staging = Source("mods/Cameo/Traits/BotModules/ArmyStagingBotModule.cs");
 			Assert.That(Count(staging, "OwnIndexedBuildings()"), Is.EqualTo(2), "one reader and the helper");
-			Assert.That(staging, Does.Contain("return ownAssets != null && ownAssets.Armed ? ownAssets.Of(OwnAssetClass.Building) : null;"));
+			Assert.That(staging, Does.Contain("ownAssetsReader ??= new OwnAssetsReader(player);\n\t\t\treturn ownAssetsReader.OfOrNull(OwnAssetClass.Building);"));
+			Assert.That(staging, Does.Not.Contain("TraitsImplementing<IBotOwnAssets>()"), "the lookup is the shared reader's");
 
 			// The fallback walk is still there, and one loop body with the original life and owner test serves both sources.
 			Assert.That(staging, Does.Contain("ownBuildings ??= world.ActorsHavingTrait<Building>();\n\t\t\tforeach (var a in ownBuildings)\n\t\t\t{\n\t\t\t\tif (a.Owner != player || a.IsDead || !a.IsInWorld)\n\t\t\t\t\tcontinue;"));

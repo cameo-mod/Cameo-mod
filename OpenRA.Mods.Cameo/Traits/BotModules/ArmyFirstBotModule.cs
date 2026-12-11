@@ -405,6 +405,16 @@ namespace OpenRA.Mods.Cameo.Traits
 			return committedQueued + recordedThisTick;
 		}
 
+		// SHARED-INDEX-02 slice 2: the own buildings from the shared own-asset index when it is armed (same actors, same id order), else every Building of the
+		// world as before. The callers keep their own owner and life tests, so both sources give the same result.
+		OwnAssetsReader ownAssetsReader;
+
+		IEnumerable<Actor> OwnBuildingsOrWalk(World world, OpenRA.Player owner)
+		{
+			ownAssetsReader ??= new OwnAssetsReader(owner);
+			return (IEnumerable<Actor>)ownAssetsReader.OfOrNull(OwnAssetClass.Building) ?? world.ActorsHavingTrait<Building>();
+		}
+
 		// PLAN_02 section 2 values: live actors by their Valued cost (the Squad Manager's UnitValue),
 		// in-flight items by their full queue cost. One scan per ScanInterval; admitted orders are
 		// recorded on top by BuildingAdmitted until the next scan.
@@ -418,7 +428,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				scannedDefences = 0;
 			}
 
-			foreach (var a in world.ActorsHavingTrait<Building>())
+			foreach (var a in OwnBuildingsOrWalk(world, owner))
 				if (a.Owner == owner && !a.IsDead && a.IsInWorld)
 				{
 					buildingLive += a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
@@ -579,7 +589,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			// The vote only exists while at least one unit producer does - otherwise it would block the
 			// very structures that make an army-first policy meaningful (first barracks/war factory, or
 			// rebuilding a wiped production chain).
-			hasUnitProducer = world.ActorsHavingTrait<Building>()
+			hasUnitProducer = OwnBuildingsOrWalk(world, bot.Player)
 				.Any(a => a.Owner == bot.Player && a.TraitsImplementing<Production>().Any());
 
 			// W3 (fb47b0da): counted on every scan, not only when MinArmyUnitsBeforeBuildings > 0. With the gate off the count stayed
