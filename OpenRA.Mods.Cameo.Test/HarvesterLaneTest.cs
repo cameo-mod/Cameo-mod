@@ -78,7 +78,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var yaml = Source("packaging/ai.yaml");
 			Assert.That(Count(yaml, "MigratedModules:"), Is.EqualTo(1));
 			var registry = yaml.IndexOf("\tBotUnitLeaseRegistry:\n", StringComparison.Ordinal);
-			var list = yaml.IndexOf("\t\tMigratedModules: HarvesterBotModuleCA\n", StringComparison.Ordinal);
+			// UBA-SPEC-01 L3-E (a268374e9) added the Engineer lane after the harvester lane (EngineerPartingLeaseTest pins the same list).
+			var list = yaml.IndexOf("\t\tMigratedModules: HarvesterBotModuleCA, EngineerBotModule\n", StringComparison.Ordinal);
 			Assert.That(registry, Is.GreaterThan(0));
 			Assert.That(list, Is.GreaterThan(registry));
 			foreach (var line in yaml[registry..list].Split('\n')[1..])

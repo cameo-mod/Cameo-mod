@@ -209,7 +209,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var site = Section(Planner(), "CPos? IBotMcvExpansionSiteProvider.McvExpansionSite(Actor mcv)", "bool ScalingDeployCellExists(");
 			var zone = site.IndexOf("if (safe != null && (rejected.Contains(f.Index) || !McvSafeSiteAllowed(safe, f)))", StringComparison.Ordinal);
-			var half = site.IndexOf("if (safe != null && McvSafeSiteInEnemyHalf(safe, f))\n\t\t\t\t\treturn false;", StringComparison.Ordinal);
+			var half = site.IndexOf("if (!enemyHalfAllowed && safe != null && McvSafeSiteInEnemyHalf(safe, f))\n\t\t\t\t\treturn false;", StringComparison.Ordinal);
 			var parked = site.IndexOf("parkedUntil.TryGetValue(f.Index, out var until)", StringComparison.Ordinal);
 			Assert.That(zone, Is.GreaterThanOrEqualTo(0));
 			Assert.That(half, Is.GreaterThan(zone));
@@ -227,7 +227,8 @@ namespace OpenRA.Mods.Cameo.Test
 				"var matchCells = ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvSpawnMatchCells));",
 				"ArmyStagingEval.EnemySpawnCandidates(mcvStarts, homes, matchCells)",
 				"a.Owner == player && a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<BaseBuildingInfo>()", "ctx.OwnBases.Add(baseCenter.Value);",
-				"McvSafePolicyCA.NearerToEnemyStart(f.Center, ctx.EnemyStarts, ctx.OwnBases)", "MS-6 field",
+				"bool McvSafeSiteInEnemyHalf(McvSafeContext ctx, FieldScore f) => McvSafeCellInEnemyHalf(ctx, f.Center, f.Index);",
+				"McvSafePolicyCA.NearerToEnemyStart(center, ctx.EnemyStarts, ctx.OwnBases)", "MS-6 field",
 			})
 				Assert.That(half, Does.Contain(guard), guard);
 			Assert.That(half, Does.Not.Contain("Spectating"), "the real enemy assignment is not read");
