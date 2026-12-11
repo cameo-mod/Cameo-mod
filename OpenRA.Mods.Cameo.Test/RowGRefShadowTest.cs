@@ -115,7 +115,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheLawLineIsUnchangedAndTheFactionFirstBypassStaysBeforeIt()
 		{
 			var bb = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
-			var from = bb.IndexOf("public bool HasMaxRefineriesFor(ActorInfo candidate)", StringComparison.Ordinal);
+			var from = bb.IndexOf("public bool HasMaxRefineriesFor(ActorInfo candidate, [System.Runtime.CompilerServices.CallerMemberName] string caller = null)", StringComparison.Ordinal);
 			Assert.That(from, Is.GreaterThan(0));
 			var to = bb.IndexOf("public bool HasAdequateRefineryCount()", from, StringComparison.Ordinal);
 			Assert.That(to, Is.GreaterThan(from));
@@ -138,15 +138,15 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheShadowRowIsDevOnlyAndReadsNothingBack()
 		{
 			var bb = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
-			Assert.That(bb, Does.Contain("RefOwnerShadowDev(\"law\", candidate, inProduction, law.UnclaimedAnchorsInReach <= inProduction);\n\t\t\t\treturn law.UnclaimedAnchorsInReach <= inProduction;"));
-			Assert.That(bb, Does.Contain("RefOwnerShadowDev(\"faction_first_bypass\", candidate, -1, false);\n\t\t\t\t\treturn false;"));
+			Assert.That(bb, Does.Contain("RefOwnerShadowDev(\"law\", candidate, inProduction, law.UnclaimedAnchorsInReach <= inProduction, caller);\n\t\t\t\treturn law.UnclaimedAnchorsInReach <= inProduction;"));
+			Assert.That(bb, Does.Contain("RefOwnerShadowDev(\"faction_first_bypass\", candidate, -1, false, caller);\n\t\t\t\t\treturn false;"));
 
 			// The method is void and Conditional (the call and its arguments leave a release build), and its whole body is inside the DEV block.
-			var dev = bb.IndexOf("public void RefOwnerShadowDev(string gate, ActorInfo candidate, int headOnlyUsed, bool verdictNow)", StringComparison.Ordinal);
+			var dev = bb.IndexOf("public void RefOwnerShadowDev(string gate, ActorInfo candidate, int headOnlyUsed, bool verdictNow, string caller)", StringComparison.Ordinal);
 			Assert.That(dev, Is.GreaterThan(0));
 			Assert.That(bb.LastIndexOf("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]", dev, StringComparison.Ordinal), Is.InRange(dev - 80, dev - 1));
 			var body = bb.Substring(dev, bb.IndexOf("public bool HasAdequateRefineryCount()", dev, StringComparison.Ordinal) - dev);
-			Assert.That(body, Does.StartWith("public void RefOwnerShadowDev(string gate, ActorInfo candidate, int headOnlyUsed, bool verdictNow)\n\t\t{\n#if CAMEO_DEV_LOGGING\n"));
+			Assert.That(body, Does.StartWith("public void RefOwnerShadowDev(string gate, ActorInfo candidate, int headOnlyUsed, bool verdictNow, string caller)\n\t\t{\n#if CAMEO_DEV_LOGGING\n"));
 			Assert.That(body, Does.Contain("#endif\n\t\t}\n"));
 			Assert.That(body, Does.Contain("RefineryInFlightCA.Count(refShadowQueues, Info.RefineryTypes)"));
 			Assert.That(body, Does.Contain("if (refShadowLast.TryGetValue(key, out var last) && last == now)\n\t\t\t\treturn;"), "one row per change, never the same row twice in a row");
@@ -173,7 +173,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var gateText = "if (baseBuilder.Info.RefineryTypes.Contains(name) && baseBuilder.HasMaxRefineriesFor(info)\n\t\t\t\t&& !(baseBuilder.BuildAllListedArmed && baseBuilder.RefineryCountWithQueued() <= 0))\n\t\t\t\treturn false;\n";
 			var gate = p1.IndexOf(gateText, StringComparison.Ordinal);
 			Assert.That(gate, Is.GreaterThan(0));
-			var mark = p1.IndexOf("baseBuilder.RefOwnerShadowDev(\"build_all_b_bypass\", info, -1, true);", gate, StringComparison.Ordinal);
+			var mark = p1.IndexOf("baseBuilder.RefOwnerShadowDev(\"build_all_b_bypass\", info, -1, true, nameof(PipelineBasicFeasible));", gate, StringComparison.Ordinal);
 			Assert.That(mark, Is.GreaterThan(gate));
 			Assert.That(p1.LastIndexOf("#if CAMEO_DEV_LOGGING", mark, StringComparison.Ordinal), Is.GreaterThan(gate), "the mark is compiled in the DEV build only");
 		}

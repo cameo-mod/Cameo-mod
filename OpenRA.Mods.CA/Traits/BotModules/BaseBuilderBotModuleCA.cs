@@ -2284,7 +2284,7 @@ namespace OpenRA.Mods.CA.Traits
 		// considered lets us always allow a faction's first refinery through.
 		public bool HasMaxRefineries => HasMaxRefineriesFor(null);
 
-		public bool HasMaxRefineriesFor(ActorInfo candidate)
+		public bool HasMaxRefineriesFor(ActorInfo candidate, [System.Runtime.CompilerServices.CallerMemberName] string caller = null)
 		{
 			if (candidate != null)
 			{
@@ -2297,7 +2297,7 @@ namespace OpenRA.Mods.CA.Traits
 					if (!factionHasRefinery)
 					{
 						// G-REF-0 (DEV only, compiled out with its arguments): how often this bypass answers before the law.
-						RefOwnerShadowDev("faction_first_bypass", candidate, -1, false);
+						RefOwnerShadowDev("faction_first_bypass", candidate, -1, false, caller);
 						return false;
 					}
 				}
@@ -2319,7 +2319,7 @@ namespace OpenRA.Mods.CA.Traits
 						inProduction += n;
 
 				// G-REF-0 (DEV only, compiled out with its arguments): the law's inputs next to the all / bound / unbound queue counts. Nothing is read back.
-				RefOwnerShadowDev("law", candidate, inProduction, law.UnclaimedAnchorsInReach <= inProduction);
+				RefOwnerShadowDev("law", candidate, inProduction, law.UnclaimedAnchorsInReach <= inProduction, caller);
 				return law.UnclaimedAnchorsInReach <= inProduction;
 			}
 
@@ -2340,7 +2340,7 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 		// G-REF-0 (CONSOLIDATE_FINISH_ROW_G_DESIGN_02 section 4), DEV only: state of the row ref_owner_shadow. The last values written per (gate, candidate), and scratch for the queue walk.
 		IBotBuildingPickObserver[] refShadowObservers;
-		readonly Dictionary<(string Gate, string Candidate), (int Unclaimed, int HeadOnlyUsed, int HeadOnly, int All, int Bound, int Unbound, int DoneItems, bool OrderMarker, bool VerdictNow)> refShadowLast = [];
+		readonly Dictionary<(string Gate, string Candidate, string Caller), (int Unclaimed, int HeadOnlyUsed, int HeadOnly, int All, int Bound, int Unbound, int DoneItems, bool OrderMarker, bool VerdictNow, bool PlannerWants)> refShadowLast = [];
 		readonly List<List<(string Item, bool Bound)>> refShadowQueues = [];
 		readonly HashSet<ProductionQueue> refShadowSeen = [];
 		readonly HashSet<ExpansionDemand> refShadowUsed = [];
@@ -2372,7 +2372,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// were counted unbound, and done_items shows how many could be affected.
 		/// </summary>
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		public void RefOwnerShadowDev(string gate, ActorInfo candidate, int headOnlyUsed, bool verdictNow)
+		public void RefOwnerShadowDev(string gate, ActorInfo candidate, int headOnlyUsed, bool verdictNow, string caller)
 		{
 #if CAMEO_DEV_LOGGING
 			if (candidate == null)
@@ -2446,14 +2446,16 @@ namespace OpenRA.Mods.CA.Traits
 			var count = refShadowCount;
 			var doneItems = refShadowDoneItems;
 			var orderMarker = refShadowOrderMarker;
-			var key = (gate, candidate.Name);
-			var now = (unclaimed, headOnlyUsed, count.HeadOnly, count.All, count.Bound, count.Unbound, doneItems, orderMarker, verdictNow);
+			// caller = the method that asked (the roll paths are ChooseBuildingToBuildCore and ChooseOpeningBuilding); plannerWants = the planner's last wantsRefinery (set at its replan).
+			var plannerWants = law != null && law.WantsRefineryAtExpansionTarget;
+			var key = (gate, candidate.Name, caller ?? "?");
+			var now = (unclaimed, headOnlyUsed, count.HeadOnly, count.All, count.Bound, count.Unbound, doneItems, orderMarker, verdictNow, plannerWants);
 			if (refShadowLast.TryGetValue(key, out var last) && last == now)
 				return;
 
 			refShadowLast[key] = now;
 			foreach (var o in refShadowObservers)
-				o.RefOwnerShadow(player, world.WorldTick, gate, candidate.Name, unclaimed, headOnlyUsed, count.HeadOnly, count.All, count.Bound, count.Unbound, doneItems,
+				o.RefOwnerShadow(player, world.WorldTick, gate, candidate.Name, caller ?? "?", plannerWants, unclaimed, headOnlyUsed, count.HeadOnly, count.All, count.Bound, count.Unbound, doneItems,
 					orderMarker, verdictNow, law != null && unclaimed <= count.Unbound);
 #endif
 		}

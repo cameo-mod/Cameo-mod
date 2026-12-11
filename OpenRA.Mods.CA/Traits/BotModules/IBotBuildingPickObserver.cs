@@ -43,7 +43,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// answered), faction_first_bypass or build_all_b_bypass. <paramref name="unclaimed"/> = the law's UnclaimedAnchorsInReach (-1 = no law); <paramref name="headOnlyUsed"/> = the in-flight count
 		/// the law used (at a bypass: the count it would use); <paramref name="doneItems"/> = READY refinery items in the queues; <paramref name="orderMarker"/> = the per-item "placement order sent" marker
 		/// was readable. The caller writes one row per change of these values per (gate, candidate). Default: ignored.</summary>
-		void RefOwnerShadow(Player owner, int tick, string gate, string candidate, int unclaimed, int headOnlyUsed, int headOnly, int all, int bound, int unbound, int doneItems,
+		void RefOwnerShadow(Player owner, int tick, string gate, string candidate, string caller, bool plannerWants, int unclaimed, int headOnlyUsed, int headOnly, int all, int bound, int unbound, int doneItems,
 			bool orderMarker, bool verdictNow, bool verdictUnbound) { }
 
 		/// <summary>CONSOLIDATE-03 P1 bb_decide: one arbiter walk of <paramref name="queue"/>: the start (empty = no pick), its stage and deciding named rule, the S8 offers, and the
