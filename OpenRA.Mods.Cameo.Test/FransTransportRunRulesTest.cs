@@ -187,6 +187,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var guard = end.IndexOf("var release = TransportLossRules.LegReleaseFor(missions.TryGetValue(leg.Passenger, out var current), ReferenceEquals(current, mission));\n\t\t\t\tif (release == TransportLegRelease.Skip)\n\t\t\t\t\tcontinue;", StringComparison.Ordinal);
 			Assert.That(guard, Is.GreaterThan(0));
 			Assert.That(end.IndexOf("BotMissionLease.EndExact(", StringComparison.Ordinal), Is.GreaterThan(guard), "no release before the ownership test");
+			Assert.That(end, Does.Contain("ReleaseTransport(mission);"));
+			Assert.That(end, Does.Contain("BotMissionLog.Write(new BotMissionRecord"), "one final record per run");
 		}
 
 		[Test]
@@ -208,8 +210,6 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(released, Is.EqualTo(new[] { 5 }));
 			Assert.That(entries, Is.EqualTo(new Dictionary<int, string> { [7] = "R2" }), "R2 keeps its engineer");
-			Assert.That(end, Does.Contain("ReleaseTransport(mission);"));
-			Assert.That(end, Does.Contain("BotMissionLog.Write(new BotMissionRecord"), "one final record per run");
 		}
 
 		// ---- the DEV lines the playtest reads: embark, unload, hand-back, loss ----

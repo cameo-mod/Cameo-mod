@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Fransbot.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
