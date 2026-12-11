@@ -1712,25 +1712,19 @@ ra1_soviets_monstertank:
 	Inherits@AntiVeh: ^PrioritizeVehicle
 	Inherits@AntiTank: ^PrioritizeTank
 	Inherits@AntiDef: ^PrioritizeDefence
-	Inherits@HeavyArmorDoctrineRA1: ^HeavyArmorDoctrineRA1
 	Inherits@NuclearWarDoctrineRA1: ^NuclearWarDoctrineRA1
 	Inherits@InfernoDoctrineRA1: ^InfernoDoctrineRA1
-	Inherits@TeslaExperimentalTechDoctrineRA1: ^TeslaExperimentalTechDoctrineRA1
-	Inherits@AutoloadersUpgradeRA1: ^AutoloadersUpgradeRA1
-	Inherits@ThermobaricRocketsUpgradeRA1: ^ThermobaricRocketsUpgradeRA1
-	Inherits@TeslaRocketsUpgradeRA1: ^TeslaRocketsUpgradeRA1
 	Inherits@NuclearRocketsUpgradeRA1: ^NuclearRocketsUpgradeRA1
 	Inherits@NuclearShellsTeamUpgradeRA1: ^NuclearShellsTeamUpgradeRA1
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
 	Inherits@ScorchedEarthTeamUpgradeRA1: ^ScorchedEarthTeamUpgradeRA1
-	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
 	FirepowerMultiplier@ThermobaricRockets:
 		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 		Modifier: 110
 	Buildable:
 		BuildLimit: 1
 		Queue: Vehicle, RAVehicle
-		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_techcenter, ~ra1_soviets_promotion_monstertank
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_techcenter, ~ra1_soviets_doctrine_nuclearwar
 		BuildPaletteOrder: 120
 		Description: actor_monstertank.description
 	Valued:
