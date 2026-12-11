@@ -79,7 +79,9 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public static class BotCensusFile
 	{
-		public const string ModPath = "ai/derived/target_model.yaml";
+		/// <summary>Explicit mount form "&lt;mod id&gt;|path" (as mod.yaml mounts its own content).
+		/// A bare path is answered only from the top-level folder index, so it reads as missing.</summary>
+		public const string ModPath = "cameo|ai/derived/target_model.yaml";
 
 		/// <summary>S2 switch: false keeps BotTargetModel on its own scan. S3 sets it true.</summary>
 		public const bool UseFile = false;

@@ -47,8 +47,20 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(load.Status, Is.EqualTo(BotCensusStatus.Loaded), load.Error);
 			Assert.That(load.Census.ArmorCensus.Keys.Count, Is.EqualTo(BotTargetModel.Armors.Length));
-			Assert.That(load.Census.ArmorWeights.Keys.Count, Is.EqualTo(BotTargetModel.Armors.Length));
+			// The file carries the 16 armours plus "Shield" (python adds it to ArmorWeights only).
+			Assert.That(load.Census.ArmorWeights.Keys.Count, Is.EqualTo(BotTargetModel.Armors.Length + 1));
+			Assert.That(load.Census.ArmorWeights.ContainsKey("Shield"), Is.True);
 			Assert.That(load.Census.MedianWeaponRange, Is.GreaterThan(0));
+		}
+
+		[Test]
+		public void ModPath_UsesExplicitMount_NotBarePath()
+		{
+			Assert.That(BotCensusFile.ModPath, Is.EqualTo("cameo|ai/derived/target_model.yaml"));
+
+			// A file answered only for the bare path (top-level index miss) must read as Missing.
+			var bare = BotCensusFile.Load(p => p == "ai/derived/target_model.yaml", _ => throw new InvalidOperationException("must not open"));
+			Assert.That(bare.Status, Is.EqualTo(BotCensusStatus.Missing));
 		}
 
 		[Test]
