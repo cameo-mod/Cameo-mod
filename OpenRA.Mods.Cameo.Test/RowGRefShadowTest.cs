@@ -151,6 +151,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(body, Does.Contain("RefineryInFlightCA.Count(refShadowQueues, Info.RefineryTypes)"));
 			Assert.That(body, Does.Contain("if (refShadowLast.TryGetValue(key, out var last) && last == now)\n\t\t\t\treturn;"), "one row per change, never the same row twice in a row");
 			Assert.That(body, Does.Contain("if (!refShadowSeen.Add(queue))"), "a queue two managers share is walked once");
+			Assert.That(body, Does.Contain("if (refShadowWalkTick != world.WorldTick)\n\t\t\t{\n\t\t\t\trefShadowWalkTick = world.WorldTick;"), "PERF: one queue walk per world tick per player");
 
 			// Bound is decided per queued item; a demand is consumed once.
 			Assert.That(bb, Does.Contain("demand.ReservedClaim != null && demand.RefineryProducer == producer && demand.RefineryItem == item && refShadowUsed.Add(demand)"));

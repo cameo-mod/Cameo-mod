@@ -2345,6 +2345,12 @@ namespace OpenRA.Mods.CA.Traits
 		readonly HashSet<ProductionQueue> refShadowSeen = [];
 		readonly HashSet<ExpansionDemand> refShadowUsed = [];
 
+		// The queue walk's result, kept for the rest of the world tick (one walk per tick per player).
+		int refShadowWalkTick = -1;
+		(int All, int Bound, int Unbound, int HeadOnly) refShadowCount;
+		int refShadowDoneItems;
+		bool refShadowOrderMarker;
+
 		// A demand binds at most ONE queued refinery: the first entry with its item name on its producer (review condition C1: bound is a property of each queued item).
 		// ReservedClaim != null is the builder's side of the binding; it does not prove the planner still holds the reservation.
 		bool RefShadowDemandBinds(Actor producer, string item)
@@ -2386,50 +2392,60 @@ namespace OpenRA.Mods.CA.Traits
 						headOnlyUsed += n;
 			}
 
-			refShadowSeen.Clear();
-			refShadowUsed.Clear();
-			var used = 0;
-			var doneItems = 0;
-			var orderMarker = true;
-			foreach (var builder in builders)
+			// PERF: this function is asked several times per bot tick and FindQueues walks the player's queues, so the queue walk runs at most once per world tick;
+			// later calls in the same tick reuse its counts (a refinery queued later in that tick shows in the next tick's row).
+			if (refShadowWalkTick != world.WorldTick)
 			{
-				if (builder == null)
-					continue;
-
-				foreach (var queue in AIUtils.FindQueues(player, builder.Category))
+				refShadowWalkTick = world.WorldTick;
+				refShadowSeen.Clear();
+				refShadowUsed.Clear();
+				var used = 0;
+				refShadowDoneItems = 0;
+				refShadowOrderMarker = true;
+				foreach (var builder in builders)
 				{
-					// Two managers can share a category (BuildingAddons): each queue is walked once.
-					if (!refShadowSeen.Add(queue))
+					if (builder == null)
 						continue;
 
-					if (!builder.PlacementOrderMarkerLiveDev)
-						orderMarker = false;
-
-					if (used == refShadowQueues.Count)
-						refShadowQueues.Add([]);
-
-					var entries = refShadowQueues[used++];
-					entries.Clear();
-					foreach (var item in queue.AllQueued())
+					foreach (var queue in AIUtils.FindQueues(player, builder.Category))
 					{
-						var isBound = false;
-						if (Info.RefineryTypes.Contains(item.Item))
+						// Two managers can share a category (BuildingAddons): each queue is walked once.
+						if (!refShadowSeen.Add(queue))
+							continue;
+
+						if (!builder.PlacementOrderMarkerLiveDev)
+							refShadowOrderMarker = false;
+
+						if (used == refShadowQueues.Count)
+							refShadowQueues.Add([]);
+
+						var entries = refShadowQueues[used++];
+						entries.Clear();
+						foreach (var item in queue.AllQueued())
 						{
-							if (item.Done)
-								doneItems++;
+							var isBound = false;
+							if (Info.RefineryTypes.Contains(item.Item))
+							{
+								if (item.Done)
+									refShadowDoneItems++;
 
-							isBound = RefShadowDemandBinds(queue.Actor, item.Item) || (item.Done && builder.PlacementOrderPendingDev(queue, item));
+								isBound = RefShadowDemandBinds(queue.Actor, item.Item) || (item.Done && builder.PlacementOrderPendingDev(queue, item));
+							}
+
+							entries.Add((item.Item, isBound));
 						}
-
-						entries.Add((item.Item, isBound));
 					}
 				}
+
+				for (var i = used; i < refShadowQueues.Count; i++)
+					refShadowQueues[i].Clear();
+
+				refShadowCount = RefineryInFlightCA.Count(refShadowQueues, Info.RefineryTypes);
 			}
 
-			for (var i = used; i < refShadowQueues.Count; i++)
-				refShadowQueues[i].Clear();
-
-			var count = RefineryInFlightCA.Count(refShadowQueues, Info.RefineryTypes);
+			var count = refShadowCount;
+			var doneItems = refShadowDoneItems;
+			var orderMarker = refShadowOrderMarker;
 			var key = (gate, candidate.Name);
 			var now = (unclaimed, headOnlyUsed, count.HeadOnly, count.All, count.Bound, count.Unbound, doneItems, orderMarker, verdictNow);
 			if (refShadowLast.TryGetValue(key, out var last) && last == now)
