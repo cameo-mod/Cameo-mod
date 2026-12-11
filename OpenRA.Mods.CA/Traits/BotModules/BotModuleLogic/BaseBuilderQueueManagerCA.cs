@@ -3898,6 +3898,10 @@ namespace OpenRA.Mods.CA.Traits
 		// One pass per (yard, refinery type): a pass of another type or of another yard never shares a cursor.
 		readonly Dictionary<(uint Yard, string Type), FartherScan> fartherScans = new();
 
+		// CRASH-BBQ-01 (USER playtest 12-11): an actor's cell, or null for one that occupies no space. Under the Single and Hybrid queue types
+		// the queue's actor is the player actor, and Actor.Location on it throws.
+		internal static CPos? CellOf(Actor actor) => actor?.OccupiesSpace != null ? actor.Location : null;
+
 		CPos? HandoffFartherPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer, uint yardId, CPos yardCell,
 			IReadOnlyCollection<CPos> fieldCells, int radius, out bool wrapped)
 		{
@@ -4854,7 +4858,10 @@ namespace OpenRA.Mods.CA.Traits
 						// handoff question below is asked for the yard, so both ids meet in one transaction. No demand = the producer itself, as before.
 						var handoffYard = demand != null && demand.Deployed && demand.DeployedYard != null ? demand.DeployedYard : producer;
 						var handoffId = handoffYard.ActorID;
-						var handoffCell = handoffYard.Location;
+
+						// CRASH-BBQ-01 (USER playtest 12-11): a shared queue's actor is the player actor, which occupies no space, so
+						// Actor.Location throws. Its cell comes only from the bound yard below; unbound, it has none (and `near` stays as it is).
+						var handoffCell = CellOf(handoffYard);
 
 						// A shared queue (the player actor under the Single and Hybrid queue types) is no yard: it places for the bound yard it serves next.
 						if (handoffYard == producer)
@@ -4936,7 +4943,7 @@ namespace OpenRA.Mods.CA.Traits
 							var fartherCells = law.RefineryHandoffFartherCells(handoffId, claimsOffered);
 							if (fartherCells != null)
 							{
-								var farther = HandoffFartherPlacement(actorType, distanceToBaseIsImportant, producer, handoffId, handoffCell, fartherCells,
+								var farther = HandoffFartherPlacement(actorType, distanceToBaseIsImportant, producer, handoffId, handoffCell ?? handoffField.Value, fartherCells,
 									law.RefineryHandoffFartherRadius, out var fartherWrapped);
 								if (farther.HasValue)
 								{

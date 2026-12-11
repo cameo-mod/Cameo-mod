@@ -151,7 +151,9 @@ namespace OpenRA.Mods.CA.Traits
 			var now = world.WorldTick;
 			var yard = world.GetActorById(yardId);
 			var liveYard = yard != null && !yard.IsDead && yard.IsInWorld ? yard : null;
-			var site = liveYard?.Location ?? (yardCell != default ? yardCell : law.RefineryHandoffField(yardId) ?? queue.Actor.Location);
+			// CRASH-BBQ-01: the last fallback must not read Location off a shared queue's player actor (it occupies no space); the base centre stands in.
+			var site = liveYard?.Location ?? (yardCell != default ? yardCell
+				: law.RefineryHandoffField(yardId) ?? CellOf(queue.Actor) ?? baseBuilder.GetBaseCenterForActor(refinery));
 
 			// The refinery's ETA: the queue's build time, or the time income needs to cover the cost the bank does not hold (pay as you go).
 			var bi = BuildableInfo.GetTraitForQueue(refinery, queue.Info.Type);

@@ -831,7 +831,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void R3TheDistanceIsRecordOnlyTheModulePassesItToTheFormatterAndNothingReadsItBack()
 		{
 			var p = Planner();
-			Assert.That(p, Does.Contain("baseCenter ?? producer.Location"));
+			Assert.That(p, Does.Contain("baseCenter ?? (producer.OccupiesSpace != null ? producer.Location : default)"), "CRASH-BBQ-01: no Location read off a shapeless (shared-queue) producer");
 			Assert.That(Count(p, "ChebyshevCells("), Is.EqualTo(0), "the planner makes no distance decision");
 			Assert.That(Count(Scan(), "ChebyshevCells("), Is.EqualTo(2), "definition plus the formatter's single use");
 			Assert.That(Count(Scan(), "SquaredCells("), Is.EqualTo(2));

@@ -2094,7 +2094,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 				var forced = RefineryFallbackScan.ForcedLine(player.ClientIndex, item, producer.ActorID,
 					now - scan.ForceStartTick, Info.RefineryFallbackForceAfterTicks, scan.ForcedPolls, verdict, site,
-					baseCenter ?? producer.Location, scan.LastPollWork, scan.Epochs, scan.ExhaustedChain, scan.ExhaustedConfirmed, now);
+					baseCenter ?? (producer.OccupiesSpace != null ? producer.Location : default), scan.LastPollWork, scan.Epochs, scan.ExhaustedChain, scan.ExhaustedConfirmed, now);
 				Log.Write("debug", forced);
 				OpenRA.Mods.CA.AIUtils.BotDebug(forced);
 #endif
