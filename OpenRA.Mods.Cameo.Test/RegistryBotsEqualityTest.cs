@@ -38,16 +38,28 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// Registry: "      Bots: ..." under each "    GrantConditionOnBotOwner@<key>:" line of the groups section.
 		static Dictionary<string, string> RegistryBots(string text) =>
-			Regex.Matches(text, @"GrantConditionOnBotOwner@(\w+):\n\s+Bots: ([^\n]+)\n")
+			Regex.Matches(text, @"^\s+GrantConditionOnBotOwner@(\w+):\n\s+Bots: ([^\n]+)$", RegexOptions.Multiline)
 				.ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Trim());
 
-		// ai.yaml: "\t\tBots: ..." under each "\tGrantConditionOnBotOwner@<key>:" block.
+		// ai.yaml: "\t\tBots: ..." under each "\tGrantConditionOnBotOwner@<key>:" block. Anchored per line, so no block eats its neighbour's newline.
 		static Dictionary<string, string> AiBots(string text) =>
-			Regex.Matches(text, @"\n\tGrantConditionOnBotOwner@(\w+):\n(?:\t\t[^\n]*\n)*?\t\tBots: ([^\n]+)\n")
+			Regex.Matches(text, @"^\tGrantConditionOnBotOwner@(\w+):\n(?:\t\t[^\n]*\n)*?\t\tBots: ([^\n]+)$", RegexOptions.Multiline)
 				.ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Trim());
 
 		static string[] Members(string bots) =>
 			bots.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+		[Test]
+		public void EveryHeaderHasABotsLineSoNoBlockIsSkipped()
+		{
+			var registryText = RepoFile("tools/ai/increment_switches.yaml");
+			var yamlText = RepoFile("mods/cameo/ai/ai.yaml");
+			var registryHeaders = Regex.Matches(registryText, @"^\s+GrantConditionOnBotOwner@\w+:", RegexOptions.Multiline).Count;
+			var yamlHeaders = Regex.Matches(yamlText, @"^\tGrantConditionOnBotOwner@\w+:", RegexOptions.Multiline).Count;
+			Assert.That(RegistryBots(registryText).Count, Is.EqualTo(registryHeaders), "every registry grant header has a Bots line");
+			Assert.That(AiBots(yamlText).Count, Is.EqualTo(yamlHeaders), "every ai.yaml grant header has a Bots line");
+			Assert.That(registryHeaders, Is.GreaterThan(0));
+		}
 
 		[Test]
 		public void EveryRegistryGroupIsASupersetOfItsAiYamlBots()
