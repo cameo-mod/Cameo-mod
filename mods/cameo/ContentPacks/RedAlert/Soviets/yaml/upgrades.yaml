@@ -3,7 +3,7 @@ ra1_soviets_doctrine_conscription:
 	Tooltip:
 		Name: Conscription Doctrine
 	Buildable:
-		Description: ra_doctrine_conscription.description
+		Description: ra1_soviets_doctrine_conscription.description
 		Prerequisites: ~ra1_soviets_radardome, !ra_soviet_doctrine_1, !global_conscription_buff
 	RenderSprites:
 		Image: ra1_soviets_doctrine_conscriptiondoctrine
@@ -22,7 +22,7 @@ ra1_soviets_doctrine_industrialefficiency:
 	Tooltip:
 		Name: Industrial Efficiency Doctrine
 	Buildable:
-		Description: ra_doctrine_industrialefficiency.description
+		Description: ra1_soviets_doctrine_industrialefficiency.description
 		Prerequisites: ~ra1_soviets_radardome, !ra_soviet_doctrine_1
 	RenderSprites:
 		Image: ra1_soviets_doctrine_industrialefficiencydoctrine
@@ -39,7 +39,7 @@ ra1_soviets_doctrine_inferno:
 	Tooltip:
 		Name: Inferno Doctrine
 	Buildable:
-		Description: ra_doctrine_inferno.description
+		Description: ra1_soviets_doctrine_inferno.description
 		Prerequisites: ~ra1_soviets_radardome, !ra_soviet_doctrine_1
 	RenderSprites:
 		Image: ra1_soviets_doctrine_infernodoctrine
@@ -56,7 +56,7 @@ ra1_soviets_doctrine_teslaandexperimentaltech:
 	Tooltip:
 		Name: Tesla and Experimental Tech Doctrine
 	Buildable:
-		Description: ra_doctrine_teslatech.description
+		Description: ra1_soviets_doctrine_teslaandexperimentaltech.description
 		Prerequisites: ~ra1_soviets_radardome, ra_soviet_doctrine_1, !ra_soviet_doctrine_2
 	RenderSprites:
 		Image: ra1_soviets_doctrine_teslaandexperimentaltechdoctrine
@@ -73,7 +73,7 @@ ra1_soviets_doctrine_heavyarmor:
 	Tooltip:
 		Name: Heavy Armor Doctrine
 	Buildable:
-		Description: ra_doctrine_heavyarmor.description
+		Description: ra1_soviets_doctrine_heavyarmor.description
 		Prerequisites: ~ra1_soviets_radardome, ra_soviet_doctrine_1, !ra_soviet_doctrine_2
 	RenderSprites:
 		Image: ra1_soviets_doctrine_heavyarmordoctrine
@@ -90,7 +90,7 @@ ra1_soviets_doctrine_nuclearwar:
 	Tooltip:
 		Name: Nuclear War Doctrine
 	Buildable:
-		Description: ra_doctrine_nuclearwar.description
+		Description: ra1_soviets_doctrine_nuclearwar.description
 		Prerequisites: ~ra1_soviets_radardome, ra_soviet_doctrine_1, !ra_soviet_doctrine_2
 	RenderSprites:
 		Image: ra1_soviets_doctrine_nuclearwardoctrine
