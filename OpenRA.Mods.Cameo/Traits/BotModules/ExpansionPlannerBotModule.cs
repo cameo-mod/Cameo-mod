@@ -4172,7 +4172,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// At most one park per request: a parked field falls out and the next best is offered (CG: a field with no safe route is refused for this MCV and the next is tried).
 			for (var attempt = 0; attempt < (safe != null ? 3 : 2); attempt++)
 			{
-				if ((attempt == 0 && ownSidePick is FieldScore cached ? cached : McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight)) is not FieldScore s)
+				var pick = attempt == 0 && ownSidePick is FieldScore cached ? cached : McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight);
+
+				// TEAMCLAIM-HALF-01 S1: every own-side pick was rejected inside this loop (no route, park, claim refused), so the enemy half is offered once before the fallback.
+				if (pick is null && safe != null && TeamClaimHalfOn && !enemyHalfAllowed)
+				{
+					enemyHalfAllowed = true;
+					pick = McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight);
+				}
+
+				if (pick is not FieldScore s)
 					return safe != null ? McvSafeFallback(safe, mcv) : null;
 
 				List<CPos> safeRoute = null;

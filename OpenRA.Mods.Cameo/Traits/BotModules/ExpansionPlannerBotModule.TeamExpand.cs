@@ -566,7 +566,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var mapScale = Math.Max(1, MapDiagonalCells());
 			var rankedAnchors = anchors.OrderBy(c => c.X).ThenBy(c => c.Y).ToArray();
-			return PublicExpansionAtlas().Where(s => LongMcvSiteAvailable(s.Center)
+			var ranked = PublicExpansionAtlas().Where(s => LongMcvSiteAvailable(s.Center)
 					&& !Claimed(s.Center, anchors, Info.ClaimRadiusCells) && !registry.ClaimedByAlly(player, s.Center))
 				.Select(s => (Site: s, Score: s.Cells.Sum(c => (long)authoredValues.GetValueOrDefault(world.Map.Resources[c].Type)) * Info.TeamExpandStockWeight
 					+ (long)s.Spreaders * Info.TeamExpandRegrowthWeight
@@ -577,7 +577,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					- (long)ExpansionApproachThreat(s.Center, rankedAnchors) * Info.TeamExpandThreatWeight
 					- (long)threatProviders.MergedThreatAt(s.Center) * Info.TeamExpandContestedWeight))
 				.OrderByDescending(s => s.Score).ThenBy(s => s.Site.Center.X).ThenBy(s => s.Site.Center.Y)
-				.Take(Info.TeamExpandBidSites).Select(s => s.Site.Center).ToArray();
+				.Select(s => s.Site.Center).ToList();
+
+			// TEAMCLAIM-HALF-01 B1: with the switch on, the enemy half is dropped from the ranked bids while an own-side site is ranked. Bids, replacements and binding then follow the same tier.
+			if (TeamClaimHalfOn && McvSafeBegin() is McvSafeContext tierCtx && ranked.Any(c => !McvSafeCellInEnemyHalf(tierCtx, c, -1)))
+				ranked = ranked.Where(c => !McvSafeCellInEnemyHalf(tierCtx, c, -1)).ToList();
+
+			return ranked.Take(Info.TeamExpandBidSites).ToArray();
 		}
 
 		int ExpansionApproachThreat(CPos site, CPos[] anchors)
@@ -770,6 +776,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// TEAMCLAIM-HALF-01: the enemy-half tier on this path (TeamExpandSiteLegal does not run Eligible, so the RequestMcv refusal never reaches here).
 			var enemyHalfAllowed = false;
 			McvSafeContext halfCtx = null;
+			bool halfRefused = false;
 			bool TryAcquire(CPos candidate)
 			{
 				var candidateClaim = default(ExpansionClaim);
@@ -784,6 +791,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// TEAMCLAIM-HALF-01: refused while enemyHalfAllowed is false (pass 0); a refusal writes nothing and the next candidate is tried. DEV log: one line per refusal.
 				if (TeamClaimHalfOn && !enemyHalfAllowed && (halfCtx ??= McvSafeBegin()) != null && McvSafeCellInEnemyHalf(halfCtx, candidate, -1))
 				{
+					halfRefused = true;
 #if CAMEO_DEV_LOGGING
 					Log.Write("debug", $"AI ({player.ClientIndex}): TC-HALF team claim refused enemy-half site {candidate} for {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}, tick {now}");
 #endif
@@ -806,8 +814,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// TEAMCLAIM-HALF-01 (switch TeamClaimEnemyHalf): pass 0 refuses the enemy half while the own side has a candidate; pass 1 (switch on only) offers it.
 			var anchors = TeamExpansionAnchors();
-			for (var pass = 0; pass < (TeamClaimHalfOn ? 2 : 1); pass++)
+			CPos[] ranked = null;
+			for (var pass = 0; pass < 2; pass++)
 			{
+				if (pass == 1 && !(TeamClaimHalfOn && halfRefused))
+					break;
+
 				enemyHalfAllowed = pass == 1;
 
 				if (hasRecoveryHint && TryAcquire(hint))
@@ -822,7 +834,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				// Re-rank with current anchors and observations before giving up the team lease.
-				foreach (var candidate in RankExpansionSites(registry, anchors))
+				ranked ??= RankExpansionSites(registry, anchors);
+				foreach (var candidate in ranked)
 				{
 					if ((hasRecoveryHint && candidate == hint) || Claimed(candidate, anchors, Info.ClaimRadiusCells))
 						continue;

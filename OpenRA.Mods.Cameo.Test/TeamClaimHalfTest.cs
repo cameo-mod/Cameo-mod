@@ -49,7 +49,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var source = RepoFile(Bots + "ExpansionPlannerBotModule.TeamExpand.cs");
 			Assert.That(source, Does.Contain("McvSafeCellInEnemyHalf(halfCtx, candidate, -1)"), "the team-claim path refuses the enemy half through the same test");
-			Assert.That(source, Does.Contain("for (var pass = 0; pass < (TeamClaimHalfOn ? 2 : 1); pass++)"), "pass 1 opens only with the switch on");
+			Assert.That(source, Does.Contain("if (pass == 1 && !(TeamClaimHalfOn && halfRefused))"), "pass 1 runs only with the switch on and a refusal in pass 0");
+			Assert.That(source, Does.Contain("ranked ??= RankExpansionSites(registry, anchors);"), "the ranked list is computed once and reused by both passes");
+			Assert.That(source, Does.Contain("ranked.Any(c => !McvSafeCellInEnemyHalf(tierCtx, c, -1))"), "B1: bids drop the enemy half at the source while an own-side site is ranked");
 			Assert.That(source, Does.Contain("enemyHalfAllowed = pass == 1;"));
 			Assert.That(source, Does.Contain("TC-HALF team claim refused enemy-half site"), "one DEV-only line per team-claim refusal");
 
@@ -57,6 +59,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(planner, Does.Contain("public readonly bool TeamClaimEnemyHalf = false;"), "off in code");
 			Assert.That(planner, Does.Contain("bool TeamClaimHalfOn => Info.TeamClaimEnemyHalf && !ablateTeamClaimHalf.Off(player, AblationIds.TeamClaimEnemyHalf);"));
 			Assert.That(planner, Does.Contain("if (TeamClaimHalfOn && safe != null)"), "the RequestMcv probe runs only with the switch on");
+			Assert.That(planner, Does.Contain("if (pick is null && safe != null && TeamClaimHalfOn && !enemyHalfAllowed)"), "S1: the enemy half is offered once when every own-side pick was rejected");
 
 			var yaml = RepoFile("mods/cameo/ai/ai.yaml");
 			Assert.That(yaml, Does.Contain("TeamClaimEnemyHalf: true"), "armed in ai.yaml");
