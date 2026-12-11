@@ -171,6 +171,8 @@
 		Amount: -10000
 		Delay: 1
 		RequiresCondition: ionpulseplating && !ionpulseplatingcooldown && !IonPulseDischargeCooldown && EnemyInMaxProximity
+	PhysicalStateAuraConsumer@EnemyProximity:
+		RequiresCondition: ra2_allies_upgrade_ionpulseplating || ra2_allies_upgrade_prismaticbarrier
 	PhysicalStateBar@EnemyProximity:
 		RequiresCondition: ra2_allies_upgrade_ionpulseplating || ra2_allies_upgrade_prismaticbarrier
 	WithPhysicalStateColoredOverlay@EnemyProximity:
@@ -253,6 +255,8 @@
 		Amount: -10000
 		Delay: 1
 		RequiresCondition: prismaticbarrier && !prismaticbarriercooldown && !shroudedcooldown && EnemyInMaxProximity
+	PhysicalStateAuraConsumer@EnemyProximity:
+		RequiresCondition: ra2_allies_upgrade_ionpulseplating || ra2_allies_upgrade_prismaticbarrier
 	PhysicalStateBar@EnemyProximity:
 		RequiresCondition: ra2_allies_upgrade_ionpulseplating || ra2_allies_upgrade_prismaticbarrier
 	WithPhysicalStateColoredOverlay@EnemyProximity:

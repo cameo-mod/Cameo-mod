@@ -908,6 +908,11 @@ World:
 	Inherits: ^BaseWorld
 	Inherits@MapGenerators: ^MapGenerators
 	CameoLogHub:
+	# PERF-AURA-02: counts the players that own an EnemyProximity consumer upgrade (see player.yaml EnemyProximityUpgradeWatcher).
+	# The flip is delivered 6 listeners per tick in registration order (about 990 units and defences in a 6v6 = a 165-tick ramp),
+	# so no tick registers or retires a thousand proximity triggers at once. 0 would tell every listener in the flip tick.
+	EnemyProximityDemand:
+		FlipBatchPerTick: 6
 	# BDL-COMPLETE-01: the bot decision log, started only by the host's Settings > Advanced checkbox (off by default).
 	BotDecisionLogInstaller:
 	# PERF-AURA-02: counts the players that own an EnemyProximity consumer upgrade (see player.yaml EnemyProximityUpgradeWatcher).

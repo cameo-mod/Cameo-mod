@@ -5634,13 +5634,24 @@
 	# lists their unlocks), so the aura runs only while some player owns one of those upgrades.
 	GrantConditionOnEnemyProximityDemand@EnemyProximity:
 		Condition: EnemyProximityDemand
+	# AURA-03: the aura takes its targets from the consumers below instead of owning a proximity trigger per source: it scans nothing,
+	# and only an actor whose upgrade is active (a consumer) is charged. FalloffRanges stay inside the consumer's Range (10000).
 	PhysicalStateAura@EnemyProximity:
 		PhysicalStateName: EnemyProximity
 		FalloffRanges: 10000, 8000, 6000, 4000, 2000
 		FalloffAmounts: 4, 8, 12, 16, 20
 		Interval: 1
 		ValidRelationships: Enemy
+		ConsumerDriven: true
 		RequiresCondition: EnemyProximityDemand
+	# AURA-03: the readers of the EnemyProximity state are the six RA2 upgrade templates (EnemyProximityUpgradeWatcher in player.yaml lists
+	# their five unlocks). Like the bar and the overlay, the consumer is off here and each reader template turns it on with its own upgrade
+	# condition, so an actor is a consumer exactly while its upgrade is active; then it holds the one trigger that finds sources.
+	# A reader template without its own PhysicalStateAuraConsumer@EnemyProximity is never charged (pinned by PhysicalStateAuraConsumerYamlTest).
+	PhysicalStateAuraConsumer@EnemyProximity:
+		PhysicalStateName: EnemyProximity
+		Range: 10000
+		RequiresCondition: EnemyProximityEnabled
 
 ^CryoFreezable:
 	# Light cyan "chill fog" creeping off the actor while it is cryo-frozen. Each puff drifts
