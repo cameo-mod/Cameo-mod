@@ -224,6 +224,83 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"), Does.Contain("public readonly bool IdlePoolLease = false;"), "off in code, armed in yaml");
 		}
 
+		// L5 proof 02 (Fable K1/K2): the gate judges an order when it is DRAINED, so every site that releases a unit and then orders it must be release, adopt Idle, THEN order.
+		[Test]
+		public void ReturnToIdlePoolAdoptsBeforeTheCallersStop()
+		{
+			var main = Source(Bots + "SquadManagerBotModuleCA.cs");
+			var ret = Body(main, "internal void ReturnToIdlePool(Actor actor)", "int UnitValue(Actor actor)");
+			var adopt = ret.IndexOf("if (IdlePoolOn(leases) && !PoolLeaseOk(leases, actor))", StringComparison.Ordinal);
+			var add = ret.IndexOf("unitsHangingAroundTheBase.Add(new UnitWposWrapper(actor));", StringComparison.Ordinal);
+			Assert.That(adopt, Is.GreaterThanOrEqualTo(0));
+			Assert.That(adopt, Is.LessThan(add), "adopt (or refuse) before the unit enters the pool; the callers queue their Stop after this returns");
+
+			// The two state sites call it before they queue the grouped Stop.
+			foreach (var file in new[] { "Squads/States/GroundStatesCA.cs", "Squads/States/NavyStatesCA.cs" })
+			{
+				var states = Source(Bots + file);
+				var kick = Body(states, "var stopUnits = new List<Actor>();", "kickStuck--;");
+				Assert.That(kick.LastIndexOf("ReturnToIdlePool(", StringComparison.Ordinal), Is.LessThan(kick.IndexOf("\"Stop\"", StringComparison.Ordinal)), file);
+			}
+		}
+
+		[Test]
+		public void M13ResponseReleaseAdoptsBeforeTheStop()
+		{
+			var rel = Body(Source(Bots + "SquadManagerBotModuleCA.cs"), "void ReleaseM13Response(", "m13ResponseSquad.Units.Clear();");
+			var end = rel.IndexOf("BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);", StringComparison.Ordinal);
+			var adopt = rel.IndexOf("PoolLeaseOk(leases, u.Actor)", StringComparison.Ordinal);
+			var stop = rel.IndexOf("new Order(\"Stop\", u.Actor, false)", StringComparison.Ordinal);
+			Assert.That(end, Is.GreaterThanOrEqualTo(0));
+			Assert.That(end, Is.LessThan(adopt), "the Squad lease ends first");
+			Assert.That(adopt, Is.LessThan(stop), "the Idle claim is taken before the Stop is queued");
+		}
+
+		[Test]
+		public void PressureReleaseStopsAfterTheReleaseLoop()
+		{
+			var rel = Body(Source(Bots + "SquadManagerBotModuleCA.PressureDirector.cs"), "public void Release(string playId", "if (squad.Units.Count == 0)");
+			var end = rel.IndexOf("BotMissionLease.EndOwned(leases, u.Actor, SquadManagerBotModuleCA.LeaseOwner, BotLeasePurpose.Squad);", StringComparison.Ordinal);
+			var adopt = rel.IndexOf("m.PoolLeaseOkWhenOn(u.Actor)", StringComparison.Ordinal);
+			var stop = rel.IndexOf("new Order(\"Stop\"", StringComparison.Ordinal);
+			Assert.That(end, Is.GreaterThanOrEqualTo(0));
+			Assert.That(end, Is.LessThan(adopt));
+			Assert.That(adopt, Is.LessThan(stop), "the grouped Stop is queued after the loop that releases and adopts");
+			Assert.That(Count(rel, "new Order(\"Stop\""), Is.EqualTo(1));
+		}
+
+		[Test]
+		public void SquadStateFilesNeverTouchThePoolAndKeepTheirSiteCounts()
+		{
+			var expected = new Dictionary<string, int>
+			{
+				["SquadDesireOrders.cs"] = 4,
+				["States/AggTeamStatesCA.cs"] = 1,
+				["States/AirDoctrineStatesCA.cs"] = 1,
+				["States/AirStatesCA.cs"] = 9,
+				["States/GroundConcaveStateCA.cs"] = 2,
+				["States/GroundStatesCA.cs"] = 43,
+				["States/NavyStatesCA.cs"] = 6,
+				["States/ProtectionStatesCA.cs"] = 1,
+				["States/StateBaseCA.cs"] = 5,
+				["States/StealthStatesCA.cs"] = 3,
+				["States/TeamLeadGatherStateCA.cs"] = 3,
+			};
+
+			var dir = Path.Combine(AppContext.BaseDirectory, "source", "mods/CA/Traits/BotModules/Squads");
+			var files = Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(dir, f).Replace('\\', '/')).ToArray();
+			foreach (var f in files)
+			{
+				var text = Source(Bots + "Squads/" + f);
+				Assert.That(text, Does.Not.Contain("unitsHangingAroundTheBase").And.Not.Contain("idlePool"), f + ": a state names only its own squad's units (L5 invariant I1)");
+				var n = Count(text, "QueueOrder(");
+				Assert.That(expected.TryGetValue(f, out var want) ? want : 0, Is.EqualTo(n), f + ": a new order site needs a proof row (CONSOLIDATE_FINISH_L5_SQUAD_PROOF_02)");
+			}
+
+			Assert.That(files.Count(f => expected.ContainsKey(f)), Is.EqualTo(expected.Count), "every listed file still exists");
+			Assert.That(expected.Values.Sum(), Is.EqualTo(78));
+		}
+
 		[Test]
 		public void ScoutReleasesBeforeAdopt()
 		{
