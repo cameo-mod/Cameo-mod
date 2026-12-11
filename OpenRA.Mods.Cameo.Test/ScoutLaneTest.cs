@@ -41,7 +41,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(scout, Does.Contain("void ClaimScouts(IBot bot, IBotUnitLeases leases)"));
 			Assert.That(scout, Does.Contain("BotUnitLeases.TryClaim(leases, actor, LeaseOwner, BotLeasePurpose.Scout, ScoutLeaseTicks)"));
 			Assert.That(scout, Does.Contain("List<UnitWposWrapper> idlePool, IBotUnitLeases leases = null)"));
-			Assert.That(scout, Does.Contain("IBotUnitLeases leases = null)\n\t\t{\n\t\t\tif (idlePool == null)"));
+			Assert.That(scout, Does.Contain("IBotUnitLeases leases = null)\n\t\t{\n\t\t\t// K1 (Fable M2-a review)"));
 			Assert.That(scout.Split("BotUnitLeases.Of(player)").Length - 1, Is.EqualTo(1), "one read, in BotTick, before the squad-owned drop");
 		}
 
