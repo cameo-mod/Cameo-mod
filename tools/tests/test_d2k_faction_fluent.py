@@ -115,6 +115,7 @@ class D2KFactionFluentTests(unittest.TestCase):
             "Abilities: ",
         )
 
+        key_owner = {}
         for actor in sorted(targets):
             with self.subTest(actor=actor):
                 resolved = self.rules.resolve(actor)
@@ -125,6 +126,10 @@ class D2KFactionFluentTests(unittest.TestCase):
                 tooltip = resolved.get("Tooltip", "Name") or ""
                 if tooltip.startswith("actor_") and tooltip.endswith(".name"):
                     key = tooltip[: -len(".name")]
+                # A renamed actor may keep its old key, but two actors must never share one
+                # (the Tooltip-derived key above would otherwise hide a copy-pasted Tooltip/Description).
+                self.assertNotIn(key, key_owner, (actor, key_owner.get(key)))
+                key_owner[key] = actor
                 self.assertEqual(f"{key}.name", resolved.get("Tooltip", "Name"))
                 self.assertEqual(f"{key}.description", resolved.get("Buildable", "Description"))
                 block = fluent_block(self.d2k_fluent, key)
