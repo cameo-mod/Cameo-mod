@@ -635,11 +635,12 @@ namespace OpenRA.Mods.CA.Traits
 		Dictionary<string, int> b1ShadowLogged;
 
 		// M8 B1 shadow (M8-1), DEV only: every S2 or S7 start the armed set lets through, with the old A6 result (would_refuse_today). Reason refinery_a6 for a
-		// refinery candidate, s2b_a6 for any other S2 want (a link, a due MCV prerequisite, a front defence). Keyed by the ORIGINAL candidate, before any A5 swap.
+		// refinery candidate, s2b_a6 for any other S2 want (a link, a due MCV prerequisite, a front defence). M8 B7 (s4_a6): every S4 start the armed set lets through, with the same old A6 result.
+		// Keyed by the ORIGINAL candidate, before any A5 swap.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void StageAdmitShadowRecord(BaseBuildCandidate c, int bank, int cost, int reserve, CashLedger.PaygoStages paygo)
 		{
-			if (!CashLedger.Has(paygo, c.Stage) || (c.Stage != BaseBuildStage.S2ExpansionRefinery && c.Stage != BaseBuildStage.S7RefineryPerField))
+			if (!CashLedger.Has(paygo, c.Stage) || (c.Stage != BaseBuildStage.S2ExpansionRefinery && c.Stage != BaseBuildStage.S7RefineryPerField && c.Stage != BaseBuildStage.S4AntiRush))
 				return;
 
 			// Rate limit per name, as pipeline_a6_hold: checked before the row is built, so a refused candidate costs one row per window, not one per sweep.
@@ -650,7 +651,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			b1ShadowLogged[c.Name] = now;
 			var wouldRefuse = !CashLedger.AdmitBuilding(bank, cost, reserve).Ok;
-			var reason = baseBuilder.Info.RefineryTypes.Contains(c.Name) ? "refinery_a6" : "s2b_a6";
+			var reason = c.Stage == BaseBuildStage.S4AntiRush ? "s4_a6" : baseBuilder.Info.RefineryTypes.Contains(c.Name) ? "refinery_a6" : "s2b_a6";
 			foreach (var o in PickObservers)
 				o.BuildingB1Shadow(player, now, c.Name, c.Stage.ToString(), reason, wouldRefuse, bank, cost);
 		}

@@ -476,7 +476,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("M8 B7 (B7 design 16ec5bdd section 4, addendum 01 N1): the S4 anti-rush starts are no longer cut by the bank. Site 1 (the candidate filter) keeps the ground defences the bank cannot pay yet; site 2 (the A6 line) has no test for S4 on the armed path.",
 			"The rank (AntiRushCA.Order, ValuedCost) decides the pick, so a slow defence can be chosen under a rush. A time-to-finish term is an order input (addendum N1), never a bank filter.",
-			"Code default OFF; NOT armed in ai.yaml by this commit (the arming is a separate gate step). Off = today, bit for bit.")]
+			"Code default OFF (the C# default stays false). Armed on BaseBuilderBotModuleCA@generic in ai.yaml (catalogue row B7_stage_admission). Off = today, bit for bit.")]
 		public readonly bool StageAdmissionB7 = false;
 
 		[Desc("S8-CASH-HOLD: the longest a cash-only S8 hold lasts, in ticks, counted from the first sweep that saw the type blocked. Learnable (DEV training only).")]
