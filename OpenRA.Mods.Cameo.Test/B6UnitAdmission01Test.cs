@@ -48,10 +48,10 @@ namespace OpenRA.Mods.Cameo.Test
 		public void Gate09AffordTestIsOffOnEveryUnitSite()
 		{
 			var unit = Source(Unit);
-			Assert.That(unit, Does.Contain("if ((!B6On && !batch.Affords(cost)) || !ReserveAdmits(batch, cost)"), "the final pick");
-			Assert.That(unit, Does.Contain("return (B6On || batch.Affords(cost)) && ReserveAdmits(batch, cost)"), "the pool filter");
+			Assert.That(unit, Does.Contain("if (!CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) || !ReserveAdmits(batch, cost)"), "the final pick");
+			Assert.That(unit, Does.Contain("return CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) && ReserveAdmits(batch, cost)"), "the pool filter");
 			Assert.That(unit, Does.Contain("paygo || B6On, batch, ReserveAdmits);"), "the external MCV and harvester request (N4 lives here too)");
-			Assert.That(Source(Admit), Does.Contain("return (B6On || s.Batch.Affords(admission.GateCost)) && ReserveAdmits(s.Batch, admission.GateCost)"), "the forecast");
+			Assert.That(Source(Admit), Does.Contain("return CashLedger.UnitPassAffords(B6On, s.Batch.BankLeft, admission.GateCost) && ReserveAdmits(s.Batch, admission.GateCost)"), "the forecast");
 		}
 
 		[Test]
@@ -88,14 +88,14 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void Gate18SweepCashStopIsSkippedOnTheArmedAllCategoriesPath()
 		{
-			Assert.That(Source(Unit), Does.Contain("if (!(B6On && AllCategoriesOn) && ProdBusyCA.StopCategorySweep(AllCategoriesOn, saturated, bankNow,"));
+			Assert.That(Source(Unit), Does.Contain("if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,"));
 		}
 
 		[Test]
 		public void Gate19S9StartHasNoA6TestOnTheArmedPathOnly()
 		{
 			var pipeline = Source(Pipeline);
-			Assert.That(pipeline, Does.Contain("if (!(baseBuilder.UnitAdmissionB6On && c.Stage == BaseBuildStage.S9ExtraDefence) && !CashLedger.AdmitBuilding("),
+			Assert.That(pipeline, Does.Contain("if (!CashLedger.AdmitStage(baseBuilder.UnitAdmissionB6On, c.Stage, s.Bank, startCost,"),
 				"S9 is skipped on the armed path; off = A6 as today");
 			Assert.That(pipeline, Does.Contain("OutmatchCA.StageReserve(c.Stage,"), "S10 keeps its A6 test and its OUTMATCH extra");
 		}

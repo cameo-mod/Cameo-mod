@@ -56,7 +56,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var sweep = u.IndexOf("bool ServeCategories()", StringComparison.Ordinal);
 			var body = u.Substring(sweep, u.IndexOf("\t\t// UPGRADE-QUEUE-01.", sweep, StringComparison.Ordinal) - sweep);
-			Assert.That(body, Does.Contain("StopCategorySweep("));
+			Assert.That(body, Does.Contain("SweepStops("));
 			Assert.That(body, Does.Contain("return true;"), "the stop returns true");
 			Assert.That(body, Does.Contain("return false;"), "a full sweep returns false");
 			Assert.That(body, Does.Not.Contain("break;"), "no bare break: the stop must reach the caller");

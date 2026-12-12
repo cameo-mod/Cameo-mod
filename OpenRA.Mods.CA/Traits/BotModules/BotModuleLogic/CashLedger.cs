@@ -48,7 +48,14 @@ namespace OpenRA.Mods.CA.Traits
 				? new CashAdmission(true, CashReason.Affordable, bank, reserve)
 				: new CashAdmission(false, bank > 0 ? CashReason.BelowReserve : CashReason.BankEmpty, bank, reserve);
 
+		// B6 gate 19 (M8 addendum 09): the S9 extra-defence start has no A6 test on the armed path; every other start keeps AdmitBuilding.
+		public static bool AdmitStage(bool b6On, BaseBuildStage stage, int bank, int cost, int reserve) =>
+			(b6On && stage == BaseBuildStage.S9ExtraDefence) || AdmitBuilding(bank, cost, reserve).Ok;
+
 		// ---- Units (the fair producer pass) ----
+
+		/// <summary>B6 gate 9 (M8 addendum 06): the affordability half of a unit start. Armed = pay-as-you-go: the pass bank, which may be negative, is not tested.</summary>
+		public static bool UnitPassAffords(bool b6On, int bankLeft, int cost) => b6On || bankLeft >= System.Math.Max(0, cost);
 
 		/// <summary>K5: the unit reserve line. The tier ProductionCashReserve scaled by the personality lean; 0 when upgrades leave the unit figure
 		/// (pb_unit_reserve_excl_upgrades); an unset line (-1) stays -1 and fails closed in the policy.</summary>

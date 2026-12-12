@@ -1821,7 +1821,7 @@ namespace OpenRA.Mods.CA.Traits
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
 							// so its bank never drops during the pass and only the reserve-gated item checks stop spending (Sonnet LOW 2).
 							var bankNow = (long)playerResources.Cash + playerResources.Resources;
-							if (!(B6On && AllCategoriesOn) && ProdBusyCA.StopCategorySweep(AllCategoriesOn, saturated, bankNow,
+							if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
 								return true;
@@ -2520,7 +2520,7 @@ namespace OpenRA.Mods.CA.Traits
 					// NW-REGRESS-01 fix 1 (row unit_afford_weight): the price leaves the gates (cost 0); it is a roll weight now (ChooseRollUnit). The order still reserves the full price below.
 					cost = UnitGateCost(cost);
 
-					if ((!B6On && !batch.Affords(cost)) || !ReserveAdmits(batch, cost)
+					if (!CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) || !ReserveAdmits(batch, cost)
 						|| !B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
 					{
 						ObserveUnitCashAdmission(unit, cost, false, !batch.Affords(cost));
@@ -3559,7 +3559,7 @@ namespace OpenRA.Mods.CA.Traits
 				var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,
 					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));
 				var cost = UnitGateCost(admission.GateCost);
-				return (B6On || batch.Affords(cost)) && ReserveAdmits(batch, cost)
+				return CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) && ReserveAdmits(batch, cost)
 					&& !(!B6On && rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
 			}
 
