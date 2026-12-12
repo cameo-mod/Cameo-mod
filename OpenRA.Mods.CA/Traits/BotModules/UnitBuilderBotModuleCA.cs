@@ -812,10 +812,12 @@ namespace OpenRA.Mods.CA.Traits
 				RollParameters.ClearOverride(key);
 		}
 
-		// Once per world tick: every roll of the tick sees the same learned values.
+		// A perf budget, not a behaviour number: the pass runs once per this many ticks (LearnAll refreshes its own cache on the same period). Every roll in between sees the same values.
+		const int RollKnobsPeriod = 250;
+
 		void ApplyLearnedRollKnobs()
 		{
-			if (rollKnobsTick == world.WorldTick)
+			if (rollKnobsTick != int.MinValue && world.WorldTick - rollKnobsTick < RollKnobsPeriod)
 				return;
 
 			rollKnobsTick = world.WorldTick;
