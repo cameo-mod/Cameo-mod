@@ -461,7 +461,7 @@ namespace OpenRA.Mods.CA.Traits
 			return Math.Max(density * BlobUptime * (covered - ASelf), 0.0);
 		}
 
-		/// <summary>Median authored weapon Range across the ruleset — the "typical range" anchor.</summary>
+		/// <summary>Median authored weapon Range across the COMBAT weapons of the ruleset (BotWarheadClass K1 filter) — the "typical range" anchor.</summary>
 		public double MedianWeaponRange => census.MedianWeaponRange;
 
 		/// <summary>
@@ -502,6 +502,9 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var node = rules.ResolveWeapon(name);
 				if (node == null)
+					continue;
+				// CENSUS-DUMMY-FILTER-01 (K1): a weapon whose warheads cannot affect an enemy (dummy stop markers, ally-only heals) is not a combat weapon.
+				if (!BotWarheadClass.WeaponCounts(node))
 					continue;
 				var raw = node.Get("Range");
 				if (raw == null)
