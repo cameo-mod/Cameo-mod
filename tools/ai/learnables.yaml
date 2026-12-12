@@ -781,6 +781,51 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ub.roll.fraction:
+        rank: 261
+        name: Unit roll base fraction per listed unit type (UNIT-ALL-01 UnitsToBuild); one knob per type, key ub.roll.fraction.<unit>, prior = the yaml fraction
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCA
+        knob: UnitsToBuild
+        bounds: min=0,max=1000000,safety_floor=0,unit=roll_weight
+        prior: per type (yaml UnitsToBuild value)
+        feature_schema: S.army_value,S.bank,personality
+        credit_metric: unit_roll_composition_residual
+        scope_keys: faction,matchup
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ub.roll.bias:
+        rank: 262
+        name: Unit roll personality bias per personality.role, early and late (UnitRollBias / UnitRollBiasLate); key ub.roll.bias.<p>.<role> and ub.roll.biaslate.<p>.<role>, prior = the yaml percent
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCA
+        knob: UnitRollBias
+        bounds: min=0,max=1000000,safety_floor=0,unit=percent
+        prior: per key (yaml UnitRollBias / UnitRollBiasLate value)
+        feature_schema: S.army_value,S.bank,personality
+        credit_metric: unit_roll_composition_residual
+        scope_keys: faction,matchup
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ub.roll.strength:
+        rank: 263
+        name: Unit roll mode-profile strength per profile (UnitRollProfiles: composition, counter, wavemix, roledeficit, opening, learned); key ub.roll.strength.<profile>, prior = the yaml percent
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCA
+        knob: UnitRollProfiles
+        bounds: min=0,max=1000000,safety_floor=0,unit=percent
+        prior: per profile (yaml UnitRollProfiles value)
+        feature_schema: S.army_value,S.bank,personality
+        credit_metric: unit_roll_composition_residual
+        scope_keys: faction,matchup
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     ub.roll.floor:
         rank: 260
         name: Unit roll floor, percent of the mean weight, so every listed type keeps a chance (UNIT-ALL-01 UnitRollFloorPct; hard bound 1..100)

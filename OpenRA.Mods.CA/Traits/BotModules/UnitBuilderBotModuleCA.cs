@@ -826,6 +826,22 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			ResolveRollKnob(UnitRollTable.FloorKey, Info.UnitRollFloorPct, RollFloorMin, RollFloorMax);
+
+			// The family knobs: each listed type's fraction, each personality bias (early and late) and each mode-profile strength. The priors are the yaml values; the keys are the table's own.
+			foreach (var unit in Info.UnitsToBuild.Keys)
+				ResolveRollKnob(UnitRollTable.FractionKey(unit), Info.UnitsToBuild[unit], 0, UnitRollTable.MaxValue);
+
+			if (Info.UnitRollBias != null)
+				foreach (var bias in Info.UnitRollBias)
+					ResolveRollKnob("bias." + bias.Key, bias.Value, 0, UnitRollTable.MaxValue);
+
+			if (Info.UnitRollBiasLate != null)
+				foreach (var bias in Info.UnitRollBiasLate)
+					ResolveRollKnob("biaslate." + bias.Key, bias.Value, 0, UnitRollTable.MaxValue);
+
+			if (Info.UnitRollProfiles != null)
+				foreach (var profile in Info.UnitRollProfiles)
+					ResolveRollKnob(UnitRollTable.StrengthKey(profile.Key), profile.Value, 0, UnitRollTable.MaxValue);
 		}
 
 		string rollPersonality = "";
