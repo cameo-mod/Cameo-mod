@@ -1810,8 +1810,9 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							// BV_m13_liveness: re-evaluated per category with the same cash accounting —
 							// while the bank stays at/above the tier bar the MaximiseProductionCash break is skipped.
+							// B6 (addendum 07:23): the saturation verdict reads live cash on the armed path, never the virtual bank.
 							var saturated = ProductionSaturationCA.Saturated(
-								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, (long)playerResources.Cash + playerResources.Resources, batch?.BankLeft) // B6 (addendum 07:23): the saturation verdict reads live cash on the armed path, never the virtual bank, BankSaturationThreshold);
+								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, (long)playerResources.Cash + playerResources.Resources, batch?.BankLeft), BankSaturationThreshold);
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks

@@ -464,10 +464,10 @@ namespace OpenRA.Mods.CA.Traits
 			"building queue for at most S8HoldMaxTicks (reason s8_cash_hold in the DEV rows). S9 defence, units and upgrades are never held. Gated by SwitchCondition; row bb_s8_cash_hold (off = no hold).")]
 		public readonly bool BbS8CashHold = false;
 
-			[Desc("B6 (M8 addendum 06, 07, 09): the unit-pass cash gates are off on the armed path (gates 4, 9, 14 to 18 and N4), and the S9 extra-defence reserve (gate 19) is removed for S9 only.",
-				"Pay-as-you-go: no afford, reserve or depth-cash refusal, no sweep cash stop, no bank-share core or lean test. The need hold and its UnitCapSpare waiver, air admission, ratio, votes and caps stay.",
-				"Read through UnitAdmissionB6On (switches active and this flag). Armed in BaseBuilderBotModuleCA@generic only; classic is out. Off = today, bit for bit.")]
-			public readonly bool UnitAdmissionB6 = false;
+		[Desc("B6 (M8 addendum 06, 07, 09): the unit-pass cash gates are off on the armed path (gates 4, 9, 14 to 18 and N4), and the S9 extra-defence reserve (gate 19) is removed for S9 only.",
+			"Pay-as-you-go: no afford, reserve or depth-cash refusal, no sweep cash stop, no bank-share core or lean test. The need hold and its UnitCapSpare waiver, air admission, ratio, votes and caps stay.",
+			"Read through UnitAdmissionB6On (switches active and this flag). Armed in BaseBuilderBotModuleCA@generic only; classic is out. Off = today, bit for bit.")]
+		public readonly bool UnitAdmissionB6 = false;
 
 		[Desc("S8-CASH-HOLD: the longest a cash-only S8 hold lasts, in ticks, counted from the first sweep that saw the type blocked. Learnable (DEV training only).")]
 		public readonly int S8HoldMaxTicks = 750;
