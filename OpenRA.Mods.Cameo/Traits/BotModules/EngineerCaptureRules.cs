@@ -28,6 +28,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The learned knob that replaces the base wait (via RefineryLearn.Resolve); bounds are MinBaseTicks and the cap.</summary>
 		public const string LearnedKnob = "engineer.route_retry_backoff";
 		public const int MinBaseTicks = 20;
+		/// <summary>The learned knob that replaces the cap (RCA_03; learnables ruling 12-12). Bounds: MinBaseTicks..MaxCapTicks.</summary>
+		public const string LearnedCapKnob = "engineer.route_retry_cap";
+		public const int MaxCapTicks = 6400;
 		public const int MaxAttempts = 20;
 
 		/// <summary>The wait after the given number of refusals: base doubled per refusal after the first, at most maxTicks.</summary>

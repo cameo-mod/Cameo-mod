@@ -26,7 +26,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
 			Assert.That(engineer, Does.Contain("bool RouteRetryHeld(Actor target, ref int retriesThisPass)\n\t\t{\n\t\t\tSyncRouteRetryTopology();"));
-			Assert.That(engineer, Does.Contain("var generation = HandoffTopology()?.Generation ?? 0;"));
+			Assert.That(engineer, Does.Contain("var topology = HandoffTopology();\n\t\t\tif (topology == null)\n\t\t\t\treturn;"));
+			Assert.That(engineer, Does.Contain("var generation = topology.Generation;"));
+			Assert.That(engineer, Does.Not.Contain("HandoffTopology()?.Generation ?? 0"));
 			Assert.That(engineer, Does.Contain("if (generation == routeRetryTopologyGeneration)"));
 			Assert.That(engineer, Does.Contain("routeRetryTopologyGeneration = generation;\n\t\t\trouteRetry.Clear();"));
 		}
@@ -64,6 +66,19 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 
 			Assert.That(devStarts, Is.GreaterThanOrEqualTo(5));
+		}
+
+		/// <summary>RCA_03 / learnables ruling 12-12: the route-retry cap is read through the learned knob, not the fixed prior.</summary>
+		[Test]
+		public void RouteRetryCapIsALearnedKnob()
+		{
+			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
+			var rules = Source("mods/Cameo/Traits/BotModules/EngineerCaptureRules.cs");
+			Assert.That(rules, Does.Contain("LearnedCapKnob = \"engineer.route_retry_cap\""));
+			Assert.That(engineer, Does.Contain("RefineryLearn.Resolve(RouteRetryKnobs(), RouteRetryRules.LearnedCapKnob, Info.RouteRetryMaxTicks,"));
+			Assert.That(engineer, Does.Contain("RouteRetryRules.Refuse(routeRetry, target.ActorID, world.WorldTick, RouteRetryBaseTicksNow(), RouteRetryMaxTicksNow());"));
+			Assert.That(engineer, Does.Contain("tick, RouteRetryBaseTicksNow(), RouteRetryMaxTicksNow());"));
+			Assert.That(engineer, Does.Not.Contain("Info.RouteRetryMaxTicks);"));
 		}
 	}
 }

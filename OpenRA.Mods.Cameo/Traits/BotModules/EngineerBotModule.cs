@@ -1953,7 +1953,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			// C7 slice (b): each refusal doubles the wait, up to the learned base and the cap. Never dropped.
 			if (RouteRetryOn)
-				RouteRetryRules.Refuse(routeRetry, target.ActorID, world.WorldTick, RouteRetryBaseTicksNow(), Info.RouteRetryMaxTicks);
+				RouteRetryRules.Refuse(routeRetry, target.ActorID, world.WorldTick, RouteRetryBaseTicksNow(), RouteRetryMaxTicksNow());
 		}
 
 		void NoteRouteAccepted(Actor target)
@@ -1981,7 +1981,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			routeRetryTopologyTick = world.WorldTick;
-			var generation = HandoffTopology()?.Generation ?? 0;
+			var topology = HandoffTopology();
+			if (topology == null)
+				return; // not ready (a rebuild is running, or no topology yet): nothing changed, so nothing is cleared
+			var generation = topology.Generation;
 			if (generation == routeRetryTopologyGeneration)
 				return;
 
@@ -2093,7 +2096,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			reachTargets[target.ActorID] = target;
 			var changed = ReachMemoRules.Store(reachMemo, key, queued ? ReachVerdict.HandoffQueued : ReachVerdict.HandoffRefused, unreachable,
-				generation, ownerKey, availability, tick, RouteRetryBaseTicksNow(), Info.RouteRetryMaxTicks);
+				generation, ownerKey, availability, tick, RouteRetryBaseTicksNow(), RouteRetryMaxTicksNow());
 
 			HandoffCalls++;
 			if (queued)
@@ -2148,7 +2151,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// The learned base wait, read once through IBotLearnedKnobs. No provider or no artifact = the prior Info.RouteRetryBaseTicks.
-		int RouteRetryBaseTicksNow()
+		int RouteRetryBaseTicksNow() =>
+			RefineryLearn.Resolve(RouteRetryKnobs(), RouteRetryRules.LearnedKnob, Info.RouteRetryBaseTicks,
+				RouteRetryRules.MinBaseTicks, Math.Max(RouteRetryRules.MinBaseTicks, RouteRetryMaxTicksNow()));
+
+		// RCA_03 (learnables ruling 12-12): the cap is a learned prior too (engineer.route_retry_cap), not a fixed number.
+		int RouteRetryMaxTicksNow() =>
+			RefineryLearn.Resolve(RouteRetryKnobs(), RouteRetryRules.LearnedCapKnob, Info.RouteRetryMaxTicks,
+				RouteRetryRules.MinBaseTicks, RouteRetryRules.MaxCapTicks);
+
+		IBotLearnedKnobs RouteRetryKnobs()
 		{
 			if (!routeRetryKnobsLooked)
 			{
@@ -2156,8 +2168,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				routeRetryKnobsLooked = true;
 			}
 
-			return RefineryLearn.Resolve(routeRetryKnobs, RouteRetryRules.LearnedKnob, Info.RouteRetryBaseTicks,
-				RouteRetryRules.MinBaseTicks, Math.Max(RouteRetryRules.MinBaseTicks, Info.RouteRetryMaxTicks));
+			return routeRetryKnobs;
 		}
 
 		void TagCapturePass(Actor engineer, string pass, bool sent)
