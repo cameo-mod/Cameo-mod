@@ -76,6 +76,7 @@ effect_classes:
   gc_demand_01: capability             # GARRISON-ALL slice 3: the garrison infantry request is sized by all open houses, capped (learned); asks the unit builder, refuses nothing
   tp_alloc_subset: capability          # TP-2 S1c: the chosen target's kill set is refined to the least overkill; frees shooters for other targets, holds nothing back
   tp_ledger: capability                # TP-2 S2-LEDGER: need net of own shots in flight and other squads' reservations; frees shooters, holds back only a target that takes no damage
+  tp_secondary: capability             # FOCUS-FIRE P0 part B: a shooter the exact-kill plan leaves free is put on the best uncovered target inside the secondary horizon (never past lethal)
   tl_civilian_last: neutral            # ARMY-BLOB-01 F1a: a garrisoned civilian building is the team target last (or first when it blocks the push line); changes the target, holds nothing back
   tl_push_progress: neutral            # ARMY-BLOB-01 F1b: the order rally leaves the own base and a stalled push is re-planned; changes where the blob gathers and when an order ends
   tl_blob_all: neutral                 # ARMY-BLOB-01 F1c: the quiet guard (above its floor) and guerrilla squads with no job (learned share) join the gathering blob; changes who joins, holds nothing back
@@ -603,6 +604,9 @@ groups:
   tp_ledger:                         # TP-2 S2-LEDGER wiring. Needs TargetPrioAllocator (armed in ai.yaml). Off = need is the shown health.
     SquadManagerBotModuleCA:
       TargetPrioShotLedger: true
+  tp_secondary:                      # FOCUS-FIRE P0 part B wiring. Needs TargetPrioAllocator (armed in ai.yaml). Off = a free shooter keeps the state's own order.
+    SquadManagerBotModuleCA:
+      TargetPrioSecondary: true
   lease_mission_callers:             # UBA-LEASE-MIGRATE slice 1 (row added with CONSOLIDATE-FINISH R1). Needs LeaseGenerationTokens and StaleOrderGuard (armed in ai.yaml). Off = the migrated callers use TryClaim and the legacy Release.
     BotUnitLeaseRegistry:
       MissionCallers: true

@@ -540,6 +540,30 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ADelayedShotKeepsItsOldTargetAfterASwitchAndIsNotTransferred() // ChatGPT round 4 FF04
+		{
+			var l = new TargetPrioLedger();
+			See(l, A, 500, 100);
+			See(l, B, 500, 100);
+
+			// Shooter 1 fires 300 at A (impact 120); the squad then switches its plan to B and reserves for B.
+			ClassicAssert.IsTrue(l.RecordShot(1, A, 300, 100, 20, 100));
+			l.Reserve(7, 1, B, 300, 130);
+
+			// The shot in the air still belongs to A: nothing moves to B, and B only carries the other squads' reservations.
+			ClassicAssert.AreEqual(300, l.InFlight(A));
+			ClassicAssert.AreEqual(0, l.InFlight(B));
+			ClassicAssert.AreEqual(300, l.Reserved(B, 8, 105, Interval));
+
+			// Landing consumes it on A; B's shown health is untouched and no entry is created for B.
+			See(l, A, 200, 120);
+			ClassicAssert.AreEqual(0, l.InFlight(A));
+			ClassicAssert.AreEqual(0, l.InFlight(B));
+			ClassicAssert.AreEqual(1, l.EntriesWritten);
+			ClassicAssert.AreEqual(1, l.EntriesConsumed);
+		}
+
+		[Test]
 		public void SameCallsTwiceGiveTheSameResults()
 		{
 			CollectionAssert.AreEqual(Script(), Script());

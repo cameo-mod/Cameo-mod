@@ -1570,12 +1570,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (health != null && SquadMicroEvalCA.ShouldPullBack(health.HP, health.MaxHP, owner.SquadManager.Info.SquadMicroRetreatPct))
 			{
 				if (!owner.SquadManager.TryConsumeMicroActions())
+				{
+					owner.SquadManager.TpMicroNote(owner, 0, false);
 					return false;
+				}
 
 				// Retreat behind the squad centre — regroup with the squad, not a rout home.
 				var waypoint = SquadMicroEvalCA.PullBackPoint(owner.CenterPosition, assignedTarget.CenterPosition,
 					WDist.FromCells(owner.SquadManager.Info.FormationTrailCells));
 				owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(waypoint), false));
+				owner.SquadManager.TpMicroNote(owner, 0, true);
 				return true;
 			}
 
@@ -1593,11 +1597,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (dist < targetProfile.MaxRange.Length)
 				{
 					if (!owner.SquadManager.TryConsumeMicroActions())
+					{
+						owner.SquadManager.TpMicroNote(owner, 1, false);
 						return false;
+					}
 
 					var waypoint = SquadMicroEvalCA.PullBackPoint(unit.CenterPosition, assignedTarget.CenterPosition,
 						new WDist((int)Math.Max(0, standoffDist.Length - dist)));
 					owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(waypoint), false));
+					owner.SquadManager.TpMicroNote(owner, 1, true);
 					return true;
 				}
 			}
@@ -1608,9 +1616,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					<= (long)ownProfile.MaxRange.Length * ownProfile.MaxRange.Length)
 			{
 				if (!owner.SquadManager.TryConsumeMicroActions())
+				{
+					owner.SquadManager.TpMicroNote(owner, 2, false);
 					return false;
+				}
 
 				owner.Bot.QueueOrder(new Order("Attack", unit, Target.FromActor(focus), false));
+				owner.SquadManager.TpMicroNote(owner, 2, true);
 				return true;
 			}
 

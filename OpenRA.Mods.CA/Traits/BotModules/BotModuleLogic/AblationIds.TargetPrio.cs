@@ -40,6 +40,9 @@ namespace OpenRA.Mods.CA.Traits
 		// TP-2 S2-LEDGER (needs tp_alloc): off = need is the shown health; on = minus own detected shots in flight and other squads' reservations.
 		public const string TargetPrioShotLedger = "tp_ledger";
 
+		// FOCUS-FIRE P0 part B (needs tp_alloc): off = a shooter the plan leaves free keeps the state's own order; on = it joins the best uncovered target inside the secondary horizon.
+		public const string TargetPrioSecondary = "tp_secondary";
+
 		// S1b (USER 2026-12-08: focus fire for every squad): one row per squad type. Off = that type keeps its own orders.
 		public const string TargetPrioFocusGuerrilla = "tp_focus_guerrilla";
 		public const string TargetPrioFocusHarass = "tp_focus_harass";

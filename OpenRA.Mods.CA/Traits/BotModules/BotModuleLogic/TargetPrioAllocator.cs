@@ -32,7 +32,10 @@ namespace OpenRA.Mods.CA.Traits
 		None,
 		KillSet,
 		Finisher,
-		Partial
+		Partial,
+
+		/// <summary>P0 part B: a shooter the plan left free, put on an uncovered target inside the longer secondary horizon (TargetPrioSecondary).</summary>
+		Secondary
 	}
 
 	/// <summary>
