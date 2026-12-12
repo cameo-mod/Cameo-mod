@@ -1,13 +1,17 @@
 """Post-game step for learn_all: judge and write one game's receipt, fit it, and retire the receipt only after the fitter exits 0.
 
-Order (Orchestrator ruling; reviewer Workhorse):
+Order (Orchestrator ruling; reviewer Workhorse; pending-first ruling N1(a), Orchestrator 2026-12-12):
+  0. Pending first: when learn_all_receipt.json is already in place, an earlier run's fit or retire did not finish.
+     Steps 2 and 3 are re-run for THAT game (re-fitting an applied game is a no-op). If they still fail, the new game is NOT
+     judged: the step stops and prints one line naming the pending game_id and the manual command. A dry run never recovers
+     (it writes nothing); it refuses with the same line.
   1. write_learn_all_receipt.py <logs_dir> [--game-key GAME_UID SESSION_START]
      Judges the game and writes learn_all_receipt.json. INVALID (2) or refused (5) stops the step: nothing is fitted.
   2. fit_learn_all.py --receipt <logs_dir>/learn_all_receipt.json --exposures <this game's exposure file> [--snapshot PATH] [--dry-run]
   3. write_learn_all_receipt.py <logs_dir> --retire
      Renames the receipt to learn_all_receipt.<game_id>.<seq>.json. Runs only when step 2 exited 0 and this is not a dry run.
 
-A failed fit leaves learn_all_receipt.json in place, so the next game is refused (exit 5) until someone looks. That is deliberate.
+A failed fit or retire leaves learn_all_receipt.json in place; the next run finishes that game first (step 0) before it judges anything new.
 
 Exit code: the code of the step that stopped the run; 0 when the game is fitted and retired (or fitted in a dry run).
 run is injectable (the tests pass a fake), so the order is checked without starting a process.
@@ -43,9 +47,52 @@ def receipt_game_id(receipt_path):
     return data["game_id"]
 
 
+def manual_command(logs_dir, game_id):
+    """One line for a person: the two steps that finish a pending receipt by hand (no session_start needed)."""
+    return ('manual: python "%s" --receipt "%s" --exposures "%s", then python "%s" "%s" --retire'
+            % (FITTER, os.path.join(logs_dir, RECEIPT), game_exposure(logs_dir, game_id), WRITER, logs_dir))
+
+
+def recover_pending(logs_dir, run, snapshot=None, dry_run=False):
+    """Finish a game an earlier run left pending (its fit or its retire did not complete) before a new game is judged.
+
+    Returns 0 when nothing is pending, or the pending game is now fitted and retired. Otherwise returns the exit code of the
+    step that stopped, after one line that names the pending game and the manual command. A dry run writes nothing, so it
+    cannot finish a pending game: it refuses (5) with that same line.
+    """
+    receipt = os.path.join(logs_dir, RECEIPT)
+    if not os.path.exists(receipt):
+        return 0
+    try:
+        game_id = receipt_game_id(receipt)
+    except (OSError, ValueError) as exc:
+        print("post-game: PENDING receipt %s cannot be read (%s); the new game is NOT judged. Inspect the file." % (receipt, exc))
+        return 5
+    if dry_run:
+        print("post-game: PENDING game %s is not fitted or retired, and a dry run writes nothing; the new game is NOT judged. %s"
+              % (game_id, manual_command(logs_dir, game_id)))
+        return 5
+    fit_args = [FITTER, "--receipt", receipt, "--exposures", game_exposure(logs_dir, game_id)]
+    if snapshot:
+        fit_args += ["--snapshot", snapshot]
+    code = run(fit_args)
+    if code == 0:
+        code = run([WRITER, logs_dir, "--retire"])
+    if code != 0:
+        print("post-game: PENDING game %s was not fitted and retired (step exit %d); the new game is NOT judged. %s"
+              % (game_id, code, manual_command(logs_dir, game_id)))
+        return code
+    print("post-game: pending game %s fitted and retired first." % game_id)
+    return 0
+
+
 def post_game(logs_dir, game_key, run, snapshot=None, dry_run=False):
     """Return the exit code of the step that stopped the run (0 when the game is fitted and retired, or fitted in a dry run)."""
     receipt = os.path.join(logs_dir, RECEIPT)
+
+    code = recover_pending(logs_dir, run, snapshot, dry_run)
+    if code != 0:
+        return code
 
     write_args = [WRITER, logs_dir]
     if game_key:

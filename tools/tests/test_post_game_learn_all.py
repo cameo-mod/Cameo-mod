@@ -1,5 +1,7 @@
 """Offline tests for the learn_all post-game step: the order of the steps and the exit codes. The runner is a fake; no
 process is started and no fitter runs."""
+import contextlib
+import io
 import json
 import os
 import pathlib
@@ -13,6 +15,13 @@ import post_game_learn_all as post  # noqa: E402
 
 UID = "33333333-4444-5555-6666-777777777777"
 START = "2026-12-12T10:00:00.1234567Z"
+OLD_UID = "11111111-2222-3333-4444-555555555555"
+
+
+def leave_pending(logs):
+    """A receipt left in place by an earlier run whose fit or retire did not finish (game OLD_UID)."""
+    with open(os.path.join(logs, post.RECEIPT), "w", encoding="utf-8") as handle:
+        handle.write(json.dumps({"receipt": "learn_all_game", "version": 1, "game_id": OLD_UID, "seq": 4}) + "\n")
 
 
 class FakeRun:
@@ -32,6 +41,10 @@ class FakeRun:
             path = os.path.join(self.logs, post.RECEIPT)
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(json.dumps({"receipt": "learn_all_game", "version": 1, "game_id": UID, "seq": 5}) + "\n")
+        if "--retire" in args and code == 0:
+            path = os.path.join(self.logs, post.RECEIPT)
+            if os.path.exists(path):
+                os.remove(path)
         return code
 
     def names(self):
@@ -99,6 +112,65 @@ class PostGameTests(unittest.TestCase):
         code = post.post_game(self.logs, None, fake)
         self.assertEqual(code, 5)
         self.assertEqual(fake.names(), ["write_learn_all_receipt.py"])
+
+    def test_a_failed_retire_of_the_new_game_keeps_the_receipt(self):
+        fake = FakeRun([0, 0, 1], self.logs)
+        code = post.post_game(self.logs, None, fake)
+        self.assertEqual(code, 1)
+        self.assertEqual(fake.names(), ["write_learn_all_receipt.py", "fit_learn_all.py",
+                                        "write_learn_all_receipt.py --retire"])
+        self.assertTrue(os.path.exists(os.path.join(self.logs, post.RECEIPT)))
+
+    def test_a_pending_receipt_is_fitted_and_retired_before_the_new_game_is_judged(self):
+        leave_pending(self.logs)
+        fake = FakeRun([0, 0, 0, 0, 0], self.logs)
+        code = post.post_game(self.logs, None, fake)
+        self.assertEqual(code, 0)
+        self.assertEqual(fake.names(), ["fit_learn_all.py", "write_learn_all_receipt.py --retire",
+                                        "write_learn_all_receipt.py", "fit_learn_all.py",
+                                        "write_learn_all_receipt.py --retire"])
+        pending_fit = fake.calls[0]
+        self.assertEqual(pending_fit[pending_fit.index("--receipt") + 1], os.path.join(self.logs, post.RECEIPT))
+        self.assertEqual(pending_fit[pending_fit.index("--exposures") + 1],
+                         os.path.join(self.logs, "learn_all_exposure_%s.jsonl" % OLD_UID))
+
+    def test_a_pending_fit_that_fails_stops_before_the_new_game_is_judged(self):
+        leave_pending(self.logs)
+        fake = FakeRun([8], self.logs)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = post.post_game(self.logs, None, fake)
+        self.assertEqual(code, 8)
+        self.assertEqual(fake.names(), ["fit_learn_all.py"])
+        line = out.getvalue().strip()
+        self.assertEqual(len(line.splitlines()), 1)
+        self.assertIn(OLD_UID, line)
+        self.assertIn("manual:", line)
+
+    def test_a_pending_retire_that_fails_stops_before_the_new_game_is_judged(self):
+        leave_pending(self.logs)
+        fake = FakeRun([0, 1], self.logs)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = post.post_game(self.logs, None, fake)
+        self.assertEqual(code, 1)
+        self.assertEqual(fake.names(), ["fit_learn_all.py", "write_learn_all_receipt.py --retire"])
+
+    def test_a_dry_run_does_not_recover_a_pending_receipt(self):
+        leave_pending(self.logs)
+        fake = FakeRun([], self.logs)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = post.post_game(self.logs, None, fake, dry_run=True)
+        self.assertEqual(code, 5)
+        self.assertEqual(fake.calls, [])
+
+    def test_an_unreadable_pending_receipt_stops_before_any_step(self):
+        with open(os.path.join(self.logs, post.RECEIPT), "w", encoding="utf-8") as handle:
+            handle.write("not json\n")
+        fake = FakeRun([], self.logs)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = post.post_game(self.logs, None, fake)
+        self.assertEqual(code, 5)
+        self.assertEqual(fake.calls, [])
 
 
 if __name__ == "__main__":
