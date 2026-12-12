@@ -692,8 +692,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("P1 coverage cache: the coverage input step (refinery, buildable-area and spreader scans, the model build) runs only when an input",
 			"changed since the last full build (actor add/remove edges, dock enabled states, RefDemand state, a cached actor gone). Decisions are unchanged;",
-			"false restores the per-visit rebuild.")]
-		public readonly bool CoverageInputEpoch = true;
+			"false restores the per-visit rebuild. Off in code, armed in ai.yaml (row p1_coverage_cache).")]
+		public readonly bool CoverageInputEpoch = false;
 
 		[Desc("P1 coverage cache (DEV builds only): on a skipped visit, gather the inputs the old way and log COVERAGE-CACHE MISMATCH when they differ from the last full build.")]
 		public readonly bool VerifyCoverageCache = false;

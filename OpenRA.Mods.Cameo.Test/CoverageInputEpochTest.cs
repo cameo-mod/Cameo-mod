@@ -11,6 +11,7 @@
 
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
@@ -21,6 +22,8 @@ namespace OpenRA.Mods.Cameo.Test
 	public sealed class CoverageInputEpochTest
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", name)).Replace("\r\n", "\n");
 
 		static string Between(string text, string from, string to)
 		{
@@ -150,7 +153,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(planner, Does.Contain("			if (anchorModelTick == world.WorldTick)\n				return;\n\n			anchorModelTick = world.WorldTick;\n			EnsureFieldModel();"),
 				"EnsureAnchorModel's guard text is unchanged");
-			Assert.That(planner, Does.Contain("public readonly bool CoverageInputEpoch = true;"));
+			Assert.That(planner, Does.Contain("public readonly bool CoverageInputEpoch = false;"), "F2 (Fable 214979fa): off in code, armed in ai.yaml");
 			Assert.That(planner, Does.Contain("public readonly bool VerifyCoverageCache = false;"));
 		}
 
@@ -183,6 +186,39 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(gather, Does.Not.Contain("EnsureAnchorModel("));
 			Assert.That(cache, Does.Contain("world.ActorAdded += CovActorAdded;"));
 			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpandFix.cs"), Does.Contain("UnhookCoverageEpoch();"), "the hook is removed in Disposing");
+		}
+
+		[Test]
+		public void TheSpreaderTestAllowsSeveralSeedTraitsOnOneActor()
+		{
+			// B1 (Fable 214979fa): starwars.yaml gives one actor SeedsResource@C, @N and @M; TraitOrDefault throws on an actor with several traits of the asked type,
+			// and the add/remove hooks run for every actor of every owner. The test must allow several traits; it is cached per ActorInfo.
+			var cache = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CoverageCache.cs");
+			Assert.That(cache, Does.Not.Contain("TraitOrDefault<ISeedableResource>"), "the single-trait query throws on several seed traits");
+			Assert.That(cache, Does.Not.Contain(".Trait<ISeedableResource>("), "the single-trait query throws on several seed traits");
+
+			var affects = Between(cache, "bool CovAffectsInputs(Actor a) =>", "bool CovIsSpreader(Actor a)");
+			Assert.That(affects, Does.Contain("|| CovIsSpreader(a);"));
+
+			var spreader = Between(cache, "bool CovIsSpreader(Actor a)", "/// <summary>");
+			Assert.That(spreader, Does.Contain("covSpreaderInfo.TryGetValue(a.Info, out var spreads)"), "one answer per ActorInfo: the hooks allocate nothing after the first actor of a type");
+			Assert.That(spreader, Does.Contain("spreads = a.TraitsImplementing<ISeedableResource>().Any();"), "several traits allowed");
+			Assert.That(spreader, Does.Contain("covSpreaderInfo[a.Info] = spreads;"));
+			Assert.That(cache, Does.Contain("readonly Dictionary<ActorInfo, bool> covSpreaderInfo = new();"));
+		}
+
+		[Test]
+		public void TheSwitchIsArmedInAiYamlOnceWithItsRow()
+		{
+			// F2 (Fable 214979fa): off in code, one armed line in the planner block, and the increment switch row (precedent perf_exp_load_models).
+			var ai = Source("packaging/ai.yaml");
+			Assert.That(Regex.Matches(ai, @"\n\t\tCoverageInputEpoch: true\n").Count, Is.EqualTo(1), "one armed line");
+			var block = Between(ai, "\n\tExpansionPlannerBotModule:\n", "\n\t\tCoverageInputEpoch: true\n");
+			Assert.That(Regex.IsMatch(block.Substring(1), @"\n\t[A-Za-z]"), Is.False, "the armed line sits inside the planner block");
+
+			var switches = Fixture("increment_switches.yaml");
+			Assert.That(switches, Does.Contain("\n  p1_coverage_cache: neutral  #"), "decision-identical perf switch: neutral, like perf_exp_load_models");
+			Assert.That(Regex.IsMatch(switches, @"\n  p1_coverage_cache: +# P1 COVERAGE CACHE S1\. No prerequisite\.[^\n]*\n    ExpansionPlannerBotModule:\n      CoverageInputEpoch: true\n"), Is.True, "the switch row");
 		}
 	}
 }

@@ -38,6 +38,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int covLastEpoch;
 		long covLastPoll;
 
+		// B1: per-ActorInfo answer of CovIsSpreader (an actor's trait set is fixed by its rules).
+		readonly Dictionary<ActorInfo, bool> covSpreaderInfo = new();
+
 		// The last full build's inputs, the cached actors the per-visit poll walks (own refineries with their docks in trait order, own buildable-area actors, every spreader actor).
 		Actor[] covRefineries = Array.Empty<Actor>();
 		CPos[] covRefineryCells = Array.Empty<CPos>();
@@ -91,7 +94,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// An own refinery or buildable-area actor, or any spreader whatever its owner (F2). An owner change is a remove then an add, so both edges are seen.
 		bool CovAffectsInputs(Actor a) =>
 			(a.Owner == player && (a.Info.HasTraitInfo<RefineryInfo>() || a.Info.HasTraitInfo<GivesBuildableAreaInfo>()))
-			|| a.TraitOrDefault<ISeedableResource>() != null;
+			|| CovIsSpreader(a);
+
+		// B1 (Fable 214979fa): one actor may carry several ISeedableResource traits (starwars.yaml SeedsResource@C/@N/@M), and the single-trait query throws on those.
+		// An actor's trait set is fixed by its ActorInfo, so the answer is found once per ActorInfo (TraitsImplementing, several traits allowed) and then read:
+		// the add/remove hooks allocate nothing after the first actor of each type.
+		bool CovIsSpreader(Actor a)
+		{
+			if (!covSpreaderInfo.TryGetValue(a.Info, out var spreads))
+			{
+				spreads = a.TraitsImplementing<ISeedableResource>().Any();
+				covSpreaderInfo[a.Info] = spreads;
+			}
+
+			return spreads;
+		}
 
 		/// <summary>
 		/// The per-visit poll over the cached actors. Returns true when a cached actor is dead, out of the world or moved, or a spreader's kept state
