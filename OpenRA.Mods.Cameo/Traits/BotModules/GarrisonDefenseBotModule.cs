@@ -250,8 +250,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					var pick = PickBestForNeed(pool, need);
 					pool.Remove(pick);
+					// M2-c step 1 (C-1): claim the picked unit BEFORE the order, and order only on a successful claim.
+					if (leases != null && !leases.TryClaim(pick, LeaseOwner, BotLeasePurpose.Garrison, LeaseHeartbeatTicks()))
+						continue;
 					bot.QueueOrder(new Order("EnterGarrison", pick, Target.FromActor(garrison), false));
-					if (leases != null && leases.TryClaim(pick, LeaseOwner, BotLeasePurpose.Garrison, LeaseHeartbeatTicks()))
+					if (leases != null)
 						heldUnits.Add(pick);
 				}
 			}
@@ -296,7 +299,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// the same unsuitable squad on the next pass and empty again on the one after. Worse, the
 				// fill pass running in the same bot tick still sees the old cargo, because orders resolve
 				// later - so it cannot be relied on to catch the position on the way down.
-				if (!garrisonable.HasSpace(1) && FindFreeSpecialist(player, leases, wanted) != null)
+				// M2-c step 1 (G9, Workhorse W1): a ChangeOwnerOnGarrisoner building is never unloaded here. Its owner
+				// flips to the garrisoner's owner and reverts on the last exit; a Defense unload would hand a GC-captured
+				// building back to neutral for GC to re-contest. Retired in M2-c step 2 (Defense becomes a requester).
+				if (!garrisonable.HasSpace(1) && FindFreeSpecialist(player, leases, wanted) != null
+						&& !garrison.Info.HasTraitInfo<OpenRA.Mods.AS.Traits.ChangeOwnerOnGarrisonerInfo>())
 					bot.QueueOrder(new Order("Unload", garrison, false));
 			}
 		}
