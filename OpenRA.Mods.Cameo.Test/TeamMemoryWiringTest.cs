@@ -1,0 +1,185 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Dev;
+using OpenRA.Mods.Cameo.Traits.BotModules;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// BOT-WORLD-MODEL-01 step 5 slice 1 (row bwm_team_memory): the wiring is pinned from source text (no World fixture exists for these modules), the core is tested in TeamMemoryCoreTest.
+	[TestFixture]
+	public sealed class TeamMemoryWiringTest
+	{
+		const string BoardFile = "mods/Cameo/Traits/BotModules/BotTeamMemory.cs";
+		const string GlueFile = "mods/Cameo/Traits/BotModules/BotFogMemory.Team.cs";
+		const string FogFile = "mods/Cameo/Traits/BotModules/BotFogMemory.cs";
+		const string SituationFile = "mods/Cameo/Traits/BotModules/BotSituation.cs";
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static int Count(string text, string what) => text.Split(new[] { what }, StringSplitOptions.None).Length - 1;
+
+		// Release view of a file: no DEV-logging region (none of ours nests an #if) and no comment line.
+		static string Code(string text)
+		{
+			var release = Regex.Replace(text, @"#if CAMEO_DEV_LOGGING.*?#endif", string.Empty, RegexOptions.Singleline);
+			return string.Join("\n", release.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
+		}
+
+		[Test]
+		public void TheSwitchIsOffInCodeAndArmedOnceInTheYamlNextToTheStep4Scan()
+		{
+			var info = new MasterAiBotModuleInfo();
+			Assert.That(info.TeamMemory01, Is.False, "off in code");
+			Assert.That(info.VerifyTeamMemory, Is.False, "the DEV check is off unless a DEV run arms it");
+
+			var situation = Source(SituationFile);
+			Assert.That(situation, Does.Contain("public readonly bool TeamMemory01 = false;"));
+			Assert.That(situation, Does.Contain("public readonly bool VerifyTeamMemory = false;"));
+
+			var ai = Source("packaging/ai.yaml");
+			Assert.That(Count(ai, "TeamMemory01: true"), Is.EqualTo(1), "one MasterAiBotModule block in ai.yaml");
+			Assert.That(Count(ai, "TeamMemory01: true"), Is.EqualTo(Count(ai, "UseTeamVisibleSituationScan: true")), "armed in every block that arms the step 4 situation scan");
+			var at = ai.IndexOf("\tMasterAiBotModule:\n\t\tUseTeamVisibleSituationScan: true\n", StringComparison.Ordinal);
+			Assert.That(at, Is.GreaterThanOrEqualTo(0));
+			Assert.That(ai.Substring(at, 900), Does.Contain("\t\tTeamMemory01: true\n"), "the same block");
+			Assert.That(ai, Does.Contain("\tBotTeamObservation:\n\t\tRequiresCondition: genericbot\n\t\tTeamVisibleSet01: true\n"), "the board it needs is armed");
+			Assert.That(ai, Does.Not.Contain("VerifyTeamMemory"), "the DEV check is armed by a DEV run only");
+			Assert.That(Source("packaging/fransbot.yaml"), Does.Not.Contain("TeamMemory01"));
+		}
+
+		[Test]
+		public void TheRowIsRegisteredAndNeedsTheStep4Writer()
+		{
+			Assert.That(AblationIds.TeamMemory, Is.EqualTo("bwm_team_memory"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain("bwm_team_memory"));
+
+			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("\r\n", "\n");
+			Assert.That(spec, Does.Contain("  bwm_team_memory: neutral"));
+			Assert.That(spec, Does.Contain("  bwm_team_memory: [team_visible_set]"));
+			Assert.That(spec, Does.Contain("    MasterAiBotModule:\n      TeamMemory01: true"));
+		}
+
+		[Test]
+		public void TheObserveWalkIsSkippedOnlyForAnEnemyTheBoardServesAndTheOldPathIsKeptOtherwise()
+		{
+			var fog = Source(FogFile);
+			Assert.That(fog, Does.Contain("if (TeamMemoryOn && ObserveByTeam(enemy, out var teamHarvesters))\n\t\t\t\treturn teamHarvesters;"), "the guard is the first statement of Observe");
+			var observe = fog.Substring(fog.IndexOf("public int Observe(", StringComparison.Ordinal), 400);
+			Assert.That(observe.IndexOf("TeamMemoryOn", StringComparison.Ordinal), Is.LessThan(observe.IndexOf("styleObserverResolved", StringComparison.Ordinal)), "before any of the old walk");
+			Assert.That(fog, Does.Contain("if (TeamServes(enemies))\n\t\t\t\treturn null;"), "no per-bot frozen snapshot while the board serves every enemy");
+			Assert.That(fog, Does.Contain("if (TeamReads(enemy))\n\t\t\t\treturn team.Remembered(enemy);\n\n\t\t\treturn Table(enemy).Values;"), "the one read door: the team table when served, the bot's own table otherwise");
+			Assert.That(fog, Does.Contain("if (TeamReads(enemy))\n\t\t\t\t\tcontinue;"), "the detector list reads one source per enemy");
+
+			var glue = Source(GlueFile);
+			Assert.That(glue, Does.Contain("internal bool TeamMemoryOn => team != null && info.TeamMemory01 && !ablateTeamMemory.Off(viewer, AblationIds.TeamMemory);"), "switch, board and the ablation row");
+			Assert.That(glue, Does.Contain("bool TeamReads(OpenRA.Player enemy) => teamServing && TeamMemoryOn && team.Covers(enemy);"), "an uncovered enemy keeps the per-bot table");
+			Assert.That(glue, Does.Contain("teamServing = team.Serve();\n\t\t\tif (!teamServing || !team.Covers(enemy))\n\t\t\t\treturn false;"), "a declined tick runs the old walk");
+
+			// The Rebuild itself did not change: it still calls the one Observe and the one SnapshotFrozen, whose guard lives in the fog memory (the old pins stay).
+			var situation = Source(SituationFile);
+			Assert.That(Count(situation, "fogMemory.Observe("), Is.EqualTo(1));
+			Assert.That(situation, Does.Contain("var frozenSnapshot = fogged ? fogMemory.SnapshotFrozen(enemies) : null;"));
+			Assert.That(situation, Does.Contain("teamMember = TeamBrain.For(w, player).Board<TeamMemoryBoard>().Join(player, fogMemory);"), "the board comes from the TeamBrain like the step 4 board");
+			Assert.That(situation, Does.Contain("if (!Info.TeamMemory01 || !player.IsBot || IsTraitDisabled)\n\t\t\t\treturn;"), "a human, a disabled bot or the switch off never joins");
+			Assert.That(situation, Does.Contain("bool IBotTeamMemory.Armed => teamMember != null && !IsTraitDisabled && fogMemory.TeamServing;"));
+		}
+
+		[Test]
+		public void TheBoardPassIsIdempotentPerTickBoundedAndAllOrNothing()
+		{
+			Assert.That(TeamMemoryBoard.WithinBudget(TeamMemoryBoard.PassBudget), Is.True);
+			Assert.That(TeamMemoryBoard.WithinBudget(TeamMemoryBoard.PassBudget + 1L), Is.False, "one over: declined whole");
+			Assert.That(TeamMemoryBoard.WithinBudget(0), Is.True);
+			Assert.That(TeamMemoryBoard.WithinBudget(long.MaxValue), Is.False, "no overflow");
+
+			var board = Source(BoardFile);
+			Assert.That(board, Does.Contain("if (core.Tick == tick)\n\t\t\t\treturn true;\n\n\t\t\tif (declinedTick == tick)\n\t\t\t\treturn false;"), "a published or a declined tick is not run twice");
+			Assert.That(board, Does.Contain("var span = SimAgg.Begin();"), "its own SIM-AGG span");
+			Assert.That(Count(board, "SimAgg.End(span, SimPass.BotModule, typeof(TeamMemoryBoard));"), Is.EqualTo(2), "closed on the declined path (Decline) and on the published path");
+
+			var run = board.Substring(board.IndexOf("void Run(World world, int tick)", StringComparison.Ordinal));
+			var begin = run.IndexOf("core.Begin();", StringComparison.Ordinal);
+			Assert.That(begin, Is.GreaterThan(run.LastIndexOf("Decline(tick, span", StringComparison.Ordinal)), "the table is touched only after the last way to decline");
+			Assert.That(begin, Is.GreaterThan(run.IndexOf("if (!WithinBudget(work))", StringComparison.Ordinal)));
+			Assert.That(run.IndexOf("frozenScratch.Add(", StringComparison.Ordinal), Is.LessThan(begin), "the frozen entries are gathered first");
+			Assert.That(Count(run, "core.Clear();"), Is.EqualTo(1), "only a team with no living member drops the table");
+			Assert.That(run, Does.Contain("var writerAt = TeamMemoryCore<ObservedActor>.WriterOf(alive);"), "the writer is the lowest living member");
+			Assert.That(run, Does.Contain("var writer = members[writerAt];"));
+			Assert.That(run, Does.Contain("if (m.Observation == null || !m.Observation.Armed)"), "every living member must be on the step 4 board");
+			Assert.That(run, Does.Contain("var visible = writer.Observation.VisibleEnemies;"), "live records come from the step 4 list");
+			Assert.That(run, Does.Contain("if (!TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), "an entry that left the world or died since the pass is skipped");
+			Assert.That(run, Does.Contain("if (core.Contains(frozenOwner, fa.ID))\n\t\t\t\t\tcontinue;"), "a frozen entry never replaces a known id (the old walk's rule)");
+			Assert.That(run, Does.Contain("BotFogMemory.FrozenUnrememberable(fa.Hidden, fa.Shrouded, skipFrozen)"), "today's Hidden/Shrouded skip");
+			Assert.That(run, Does.Contain("core.End(tick, anyMemberSees, writer.Fog.ObservationTimeoutTicks);"), "a cell counts as seen again when ANY living member sees it");
+			Assert.That(board, Does.Contain("if (m.Player.Shroud.IsVisible(cell))"));
+		}
+
+		[Test]
+		public void TheWriterIsTheOnlyPlaceThatReadsTheFrozenLayerAndNoActorListForTheMemory()
+		{
+			var board = Code(Source(BoardFile));
+			var glue = Code(Source(GlueFile));
+			Assert.That(Count(board, "FrozenActorLayer"), Is.EqualTo(1), "one read of each living member's layer per pass");
+			Assert.That(Count(board, "FrozenActorsInRegion("), Is.EqualTo(1));
+			Assert.That(glue, Does.Not.Contain("FrozenActorLayer").And.Not.Contain("FrozenActorsInRegion"), "the record builders take the frozen actor they are given");
+			foreach (var text in new[] { board, glue })
+				Assert.That(text, Does.Not.Contain("World.Actors").And.Not.Contain("world.Actors").And.Not.Contain("FindActorsInCircle").And.Not.Contain("CanBeViewedByPlayer"), "fog honesty: the visible set or a frozen layer, nothing live");
+
+			Assert.That(board, Does.Not.Contain("Random"), "no draw");
+			Assert.That(board, Does.Not.Contain("in covered)").And.Not.Contain("in nextCovered)").And.Not.Contain("covered.Keys").And.Not.Contain("covered.Values"), "the owner map is looked up, never iterated");
+			Assert.That(board, Does.Not.Contain("ApparentInfo"), "the style hook is the record builders'");
+			Assert.That(Count(board, "writer.Fog.RecordLive("), Is.EqualTo(1));
+			Assert.That(Count(board, "writer.Fog.RecordFrozen("), Is.EqualTo(1));
+			Assert.That(Count(glue, "ApparentInfo("), Is.EqualTo(2), "once per live record and once per frozen record, in the writer's fog memory");
+			Assert.That(glue, Does.Contain("if (styleObserver?.CollectAppearance == true && !fa.Hidden && !fa.Shrouded && styleObserver.ApparentInfo(fa, enemy) is ActorInfo apparent)"), "the frozen rule of Observe");
+		}
+
+		[Test]
+		public void TheDevVerifyIsADevBlockThatOnlyLogsAndNeverDecides()
+		{
+			var board = Source(BoardFile);
+			var glue = Source(GlueFile);
+			foreach (var text in new[] { board, glue, Source("mods/CA/Traits/BotModules/BotModuleLogic/TeamMemoryCore.cs") })
+				Assert.That(DevBlockScan.ForbiddenCalls(text), Is.Empty, "no DEV block calls a method that may order, claim, release, grant, lease, request or draw");
+
+			foreach (var text in new[] { Code(board), Code(glue) })
+				Assert.That(text, Does.Not.Contain("Log.Write(").And.Not.Contain("TEAM-MEMORY").And.Not.Contain("CompareWith").And.Not.Contain("VerifyTeamMemory"), "the release view has no verify code");
+
+			Assert.That(board, Does.Contain("TEAM-MEMORY MISMATCH missing in team table"));
+			Assert.That(board, Does.Contain("TEAM-MEMORY MISMATCH extra record neither viewed nor frozen"));
+			Assert.That(board, Does.Contain("tick - lastVerifyLogTick >= 250"), "one summary per 250 ticks");
+			Assert.That(board, Does.Contain("if (AnyMemberSees(pair.Value.Location))"), "a record missing from the team table is explained by an ally seeing its cell now");
+			Assert.That(board, Does.Contain("if (record.LastSeenTick < tick)"), "an older extra record is carried from an earlier pass");
+			Assert.That(glue, Does.Contain("if (info.VerifyTeamMemory)\n\t\t\t\treturn false;"), "with the verify on the old walk keeps running next to the team pass");
+			Assert.That(Source(FogFile), Does.Contain("VerifyAgainstTeam(enemy);"));
+		}
+
+		[Test]
+		public void TheNeutralInterfaceDeclaresOnlyWhatSliceOneServesAndTheCoreIsWorldFree()
+		{
+			var contract = Source("mods/CA/Traits/BotModules/IBotTeamMemory.cs");
+			Assert.That(contract, Does.Contain("bool Armed { get; }"));
+			Assert.That(contract, Does.Contain("int Generation { get; }"));
+			Assert.That(Code(contract), Does.Not.Contain("ObservedActor").And.Not.Contain("Regions").And.Not.Contain("EnemyValueNear").And.Not.Contain("Contacts"), "the members that need the internal record type or a later slice are not declared yet");
+
+			var core = Code(Source("mods/CA/Traits/BotModules/BotModuleLogic/TeamMemoryCore.cs"));
+			Assert.That(core, Does.Not.Contain("World").And.Not.Contain("Actor").And.Not.Contain("Player").And.Not.Contain("Shroud").And.Not.Contain("Random"), "world-free");
+			Assert.That(core, Does.Contain("SortedDictionary<uint, TRecord>"), "records iterate by actor id");
+		}
+	}
+}

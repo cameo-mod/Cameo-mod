@@ -291,6 +291,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("BOT-WORLD-MODEL-01 step 4 DEV check (compiled into DEV logging builds only): each rebuild compares the team list with the old list, per enemy, and logs a TEAM-VISIBLE MISMATCH line on a difference. Costs the old scan.")]
 		public readonly bool VerifyTeamVisibleSituationScan = false;
 
+		[Desc("BOT-WORLD-MODEL-01 step 5 slice 1 (row bwm_team_memory): the enemy memory of this bot is the one table its shared-vision team keeps (BotTeamMemory.cs), written once per team and tick from the team's visible set and each member's frozen layer, instead of one table per bot. " +
+			"The per-bot Observe walk is skipped for the enemies the board covers; Situation.Remembered and every reader behind it read the team table. A declined tick (work budget, a member not on the step 4 board) or an uncovered enemy keeps the old per-bot path. " +
+			"Needs the team visible-enemy set (BotTeamObservation, armed) and fogged observation. False = every bot keeps its own table.")]
+		public readonly bool TeamMemory01 = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 5 DEV check (compiled into DEV logging builds only): with TeamMemory01 on, the old per-bot walk also runs and its record ids are compared with the team table, per enemy; a TEAM-MEMORY MISMATCH line per unexplained difference and one summary per 250 ticks. Never used for a decision.")]
+		public readonly bool VerifyTeamMemory = false;
+
 		[Desc("FOG-FROZEN-01: BotFogMemory remembers a frozen actor only if it is not Hidden (a visibility modifier hides the backing actor) and not Shrouded (no footprint cell explored yet). Both the per-owner walk and the shared snapshot apply it. False = the old walk, which also remembers those actors.")]
 		public readonly bool SkipHiddenShroudedFrozen = true;
 
@@ -660,13 +668,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows
+	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows, IBotTeamMemory, IWorldLoaded
 	{
 		static readonly string[] DefaultPersonalities = { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" };
 		internal static readonly string[] DemandNames = { "antiair", "antiarmour", "antiinfantry", "detector", "artillery" };
 		readonly OpenRA.Player player;
 		AblationLatch ablateLean; // ABLATE-01 hook pi_lean (DEV provider only; release = on)
 		readonly BotFogMemory fogMemory;
+		TeamMemoryBoard.Member teamMember; // BWM step 5 slice 1: this bot's handle on its team's memory board; null = switch off, human, or disabled at load
 
 		// E1 F2: a kill by this bot's own unit, from the bot's own damage callback (CombatAnalysisBotModule), goes to the estimate. A disabled module notes nothing.
 		void IBotEnemyKillNote.NoteEnemyKill(Actor victim)
@@ -1249,6 +1258,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (info.StalemateUrgencyEnabled)
 				stalemate = new StalemateUrgencyState();
 		}
+
+		// BOT-WORLD-MODEL-01 step 5 slice 1 (row bwm_team_memory): join the team's memory board at load, like the step 4 board. A human player, a bot whose condition leaves the module
+		// disabled at load (the classic bot) or a switch left off never joins; the fog memory then keeps its own table.
+		void IWorldLoaded.WorldLoaded(World w, OpenRA.Graphics.WorldRenderer wr)
+		{
+			if (!Info.TeamMemory01 || !player.IsBot || IsTraitDisabled)
+				return;
+
+			teamMember = TeamBrain.For(w, player).Board<TeamMemoryBoard>().Join(player, fogMemory);
+			fogMemory.AttachTeam(teamMember);
+		}
+
+		// Armed is also "served the last observation": a tick the board declined leaves this bot on its own table (the door follows fogMemory.TeamServing).
+		bool IBotTeamMemory.Armed => teamMember != null && !IsTraitDisabled && fogMemory.TeamServing;
+
+		int IBotTeamMemory.Generation => teamMember?.Generation ?? 0;
 
 		void IBotTick.BotTick(IBot bot)
 		{
@@ -3000,7 +3025,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// harness's two duelists. `Playable` alone made the master AI blind to them: in every Nuclear Winter
 		// A/B match (2026-09-28) the fog-honest bot saw NO enemy for the whole game (0 of 253 snapshots; 246 of
 		// 246 after). A declared-NonCombatant slot stays out, as in #594's match writer.
-		static bool IsEligible(OpenRA.Player p) => !p.NonCombatant && !p.PlayerReference.NonCombatant && (p.Playable || p.IsBot);
+		internal static bool IsEligible(OpenRA.Player p) => !p.NonCombatant && !p.PlayerReference.NonCombatant && (p.Playable || p.IsBot);
 		static int EconProxy(EnemyProfile profile) => profile.Harvesters + profile.Refineries * 2;
 
 		// §12.14 PL telemetry reads: cumulative produced cost, and cumulative destroyed value of

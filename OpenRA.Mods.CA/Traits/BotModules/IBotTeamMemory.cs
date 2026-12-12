@@ -1,0 +1,33 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+namespace OpenRA.Mods.CA.Traits
+{
+	/// <summary>
+	/// BOT-WORLD-MODEL-01 step 5 slice 1 (layer L1, neutral): the enemy memory one shared-vision team keeps, written once per team and read by every member.
+	/// Fog honest: a record comes only from the step 4 team visible set or from a member's FrozenActorLayer (with today's Hidden/Shrouded skip), and the same
+	/// forget rule as the per-bot BotFogMemory applies, except that a cell counts as seen again when ANY living member sees it.
+	///
+	/// Slice 1 declares only what it can serve honestly: <see cref="Armed"/> and <see cref="Generation"/>. The record members of brief 01 (<c>Remembered(Player)</c> and
+	/// <c>TryGet(uint, out ObservedActor)</c>) are NOT here: <c>ObservedActor</c> is an internal type of the Cameo assembly (it carries the style appearance of the
+	/// observed style provider) and moving it needs a compiler. They live on the internal <c>TeamMemoryBoard</c> and are read through <c>Situation.Remembered</c>, the
+	/// one read door. <c>Regions</c> (slice 2), <c>EnemyValueNear</c> (slice 5) and <c>Contacts</c> (slice 4) are declared when their slices implement them.
+	/// </summary>
+	public interface IBotTeamMemory
+	{
+		/// <summary>The switch is on, this bot joined its team's memory board AND the board served the last observation of this bot (a pass over the work budget, or one whose
+		/// members are not all on the step 4 board, is declined whole and the bot keeps its own table). Readers keep the old per-bot path when false.</summary>
+		bool Armed { get; }
+
+		/// <summary>Grows on every completed write pass of the team's board; 0 before the first. A reader that caches a view of the table compares it with this.</summary>
+		int Generation { get; }
+	}
+}
