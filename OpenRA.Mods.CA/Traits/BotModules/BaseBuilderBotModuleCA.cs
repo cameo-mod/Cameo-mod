@@ -2046,9 +2046,34 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
+#if CAMEO_DEV_LOGGING
+		// M8-0b G3 (addendum 04): payment stall per production item. DEV rows only; the tracker never influences a decision.
+		readonly PayStallTracker payStall = new();
+
+		void SamplePayStall()
+		{
+			payStall.BeginTick(world.WorldTick);
+			foreach (var category in Info.BuildingQueues.Concat(Info.DefenseQueues).Distinct())
+				foreach (var queue in AIUtils.FindQueues(player, category).Distinct())
+				{
+					var head = queue.CurrentItem();
+					var queueId = QueueIndexOnActor(queue);
+					foreach (var item in queue.AllQueued())
+						payStall.Observe(item, queueId, item.Item, item == head, item.Done, item.ResourcesPaid);
+				}
+
+			payStall.EndTick();
+			foreach (var r in payStall.Drain())
+				Log.Write("debug", $"AI ({player.ClientIndex}): eco_pay_stall queue={r.Queue} item={r.Item} head_ticks={r.HeadTicks} pay_stall_ticks={r.StallTicks} done={(r.Done ? 1 : 0)} tick={world.WorldTick}");
+		}
+#endif
+
 		void IBotTick.BotTick(IBot bot)
 		{
 			SampleSpendIncome();
+#if CAMEO_DEV_LOGGING
+			SamplePayStall();
+#endif
 			BotTickBody(bot);
 		}
 
