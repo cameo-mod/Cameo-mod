@@ -45,7 +45,7 @@ namespace OpenRA.Mods.CA.Traits
 			var candidates = new List<(string Name, int Cost, int OwnedOrQueued)>();
 			foreach (var info in buildable)
 			{
-				if (!IsGroundDefence(info) || NoSpaceBanned(info.Name) || baseBuilder.ProductionCost(queue, info) > bank)
+				if (!IsGroundDefence(info) || NoSpaceBanned(info.Name) || (!baseBuilder.StageAdmissionB7On && baseBuilder.ProductionCost(queue, info) > bank)) // M8 B7 (design 16ec5bdd section 4, site 1): armed, the bank does not cut a candidate; the rank decides
 					continue;
 
 				var count = OwnedOrQueuedCount([info.Name]);

@@ -152,7 +152,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var baseText = Source(Base);
 			Assert.That(baseText, Does.Contain("public readonly bool StageAdmissionB1 = false;"), "code default OFF");
 			Assert.That(baseText, Does.Contain("public bool StageAdmissionB1On => switchesActive && Info.StageAdmissionB1;"));
-			Assert.That(baseText, Does.Contain("public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On);"));
+			Assert.That(baseText, Does.Contain("public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On);"));
 		}
 
 		[Test]

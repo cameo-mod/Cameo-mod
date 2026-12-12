@@ -104,6 +104,7 @@ effect_classes:
   crawl_link_route_progress: capability  # CRAWL-LINK-01 F5: a link that attaches a later cell of the same buildable path is progress on a detour too, so TF-1 claims and the F2 ledger settle and the crawl goes on around a cliff
   crawl_link_in_reach: restraint  # CRAWL-LINK-01 F3: no crawl link is wanted while the own frontier has the target field's edge within ReachCells; the target parks (in_reach_no_link)
   B1_stage_admission: capability  # M8 B1 (StageAdmissionB1, code default OFF, armed in ai.yaml with this commit): S2 and S7 starts carry no A6 test on the armed path. Class proposed by the author.
+  B7_stage_admission: capability  # M8 B7 (StageAdmissionB7, code default OFF, NOT armed by this commit): S4 anti-rush starts carry no bank filter and no A6 test on the armed path. Class proposed by the author.
   B6_unit_admission: capability  # M8 B6 (UnitAdmissionB6): the armed unit pass starts what the live cash pays for; the affordability, reserve, sweep and S9 A6 tests are off while armed. Class proposed by the author; the arming review may re-class it.
   BV_m13_liveness: restraint
   TF4_turtle_fallback_expiry: restraint

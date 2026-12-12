@@ -49,7 +49,7 @@ namespace OpenRA.Mods.CA.Traits
 				: new CashAdmission(false, bank > 0 ? CashReason.BelowReserve : CashReason.BankEmpty, bank, reserve);
 
 		// M8 building admission seam (B1 design 01 section 2): the armed stages, one bit per BaseBuildStage number (bit = stage number). A stage in the set
-		// has no A6 test on the armed path; every other start keeps AdmitBuilding. B6 gives S9; B1 gives S2 and S7; B7 and B5 add their bits later.
+		// has no A6 test on the armed path; every other start keeps AdmitBuilding. B6 gives S9; B1 gives S2 and S7; B7 gives S4; B5 adds its bits later.
 		[System.Flags]
 		public enum PaygoStages
 		{
@@ -70,10 +70,11 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool Has(PaygoStages armed, BaseBuildStage stage) =>
 			stage != BaseBuildStage.None && (armed & (PaygoStages)(1 << (int)stage)) != 0;
 
-		/// <summary>The armed set for the two switches that can carry it: B6 (S9) and B1 (S2, S7). Both off = None = today.</summary>
-		public static PaygoStages PaygoFor(bool b6On, bool b1On) =>
+		/// <summary>The armed set for the switches that can carry it: B6 (S9), B1 (S2, S7) and B7 (S4). All off = None = today.</summary>
+		public static PaygoStages PaygoFor(bool b6On, bool b1On, bool b7On = false) =>
 			(b6On ? PaygoStages.S9ExtraDefence : PaygoStages.None)
-			| (b1On ? PaygoStages.S2ExpansionRefinery | PaygoStages.S7RefineryPerField : PaygoStages.None);
+			| (b1On ? PaygoStages.S2ExpansionRefinery | PaygoStages.S7RefineryPerField : PaygoStages.None)
+			| (b7On ? PaygoStages.S4AntiRush : PaygoStages.None);
 
 		/// <summary>The one building admission seam: an armed stage passes with no A6 test; every other start keeps AdmitBuilding.</summary>
 		public static bool AdmitStage(PaygoStages armed, BaseBuildStage stage, int bank, int cost, int reserve) =>

@@ -474,6 +474,11 @@ namespace OpenRA.Mods.CA.Traits
 			"Code default OFF; armed in ai.yaml under BaseBuilderBotModuleCA@generic (the arming commit, as B6), so the suite and the first armed DEV game test it.")]
 		public readonly bool StageAdmissionB1 = false;
 
+		[Desc("M8 B7 (B7 design 16ec5bdd section 4, addendum 01 N1): the S4 anti-rush starts are no longer cut by the bank. Site 1 (the candidate filter) keeps the ground defences the bank cannot pay yet; site 2 (the A6 line) has no test for S4 on the armed path.",
+			"The rank (AntiRushCA.Order, ValuedCost) decides the pick, so a slow defence can be chosen under a rush. A time-to-finish term is an order input (addendum N1), never a bank filter.",
+			"Code default OFF; NOT armed in ai.yaml by this commit (the arming is a separate gate step). Off = today, bit for bit.")]
+		public readonly bool StageAdmissionB7 = false;
+
 		[Desc("S8-CASH-HOLD: the longest a cash-only S8 hold lasts, in ticks, counted from the first sweep that saw the type blocked. Learnable (DEV training only).")]
 		public readonly int S8HoldMaxTicks = 750;
 
@@ -1206,8 +1211,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>M8 B1: the S2 and S7 starts skip the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
 		public bool StageAdmissionB1On => switchesActive && Info.StageAdmissionB1;
 
+		/// <summary>M8 B7: the S4 anti-rush starts skip the bank filter and the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool StageAdmissionB7On => switchesActive && Info.StageAdmissionB7;
+
 		/// <summary>The armed admission set the sweep carries on its snapshot (B6 S9, B1 S2 and S7). None = today.</summary>
-		public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On);
+		public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On);
 		AblationLatch ablateCapSpend; // CASH-LIVENESS-01
 		public bool CapSpendArmed => Info.CashLivenessCapSpend && switchesActive && !ablateCapSpend.Off(player, AblationIds.ClCapSpend);
 		IBotRequestPauseUnitProduction[] unitCapVotes;
