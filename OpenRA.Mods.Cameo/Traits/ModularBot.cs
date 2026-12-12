@@ -183,6 +183,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		long overheadTotalVisits;
 		long overheadTotalMaxTicks;
 		long overheadGoTicks;
+		long overheadGoWindowTicks;
 
 		// A snapshot of the GC counters: a spike line says whether a collection ran inside the timed span (every AI shares the one process).
 		readonly struct GcStamp
@@ -884,7 +885,7 @@ namespace OpenRA.Mods.Cameo.Traits
 						var took = Stopwatch.GetTimestamp() - started;
 						var allocThread = GC.GetAllocatedBytesForCurrentThread() - allocThreadStart;
 						var allocProc = GC.GetTotalAllocatedBytes(false) - allocProcStart;
-						RecordModuleCall(t, Stopwatch.GetTimestamp() - started, gcStart, allocThread, allocProc);
+						RecordModuleCall(t, took, gcStart, allocThread, allocProc);
 						if (moduleLogOn)
 						{
 							RecordModuleLog(m, took);
@@ -952,7 +953,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			// 2c (d): the overhead no module timer sees. Accumulated for every bot tick (not only spikes).
 			var overhead = Math.Max(0, totalTicks - tickModuleTicks - drainTicks);
 			if (world.IsGameOver)
+			{
 				overheadGoTicks += overhead;
+				overheadGoWindowTicks += overhead;
+			}
 			else
 			{
 				overheadWindowTicks += overhead;
@@ -985,6 +989,15 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!map.TryGetValue(t, out var s))
 				map[t] = s = new ModuleStat();
 
+			// Game-over calls (world.IsGameOver) go ONLY to the go_* bucket: total_ms, calls, max_ms, ge10ms, ge5ms, ge5ms_after10 and alloc_* are play time alone.
+			if (gameOver)
+			{
+				s.GoCalls++;
+				s.GoTicks += ticks;
+				s.GoAllocBytes += allocThread;
+				return;
+			}
+
 			s.Ticks += ticks;
 			s.Calls++;
 			s.Over10Ms += over10;
@@ -995,14 +1008,6 @@ namespace OpenRA.Mods.Cameo.Traits
 				s.Over5Ms++;
 			if (over5 && after10)
 				s.Over5MsAfter10++;
-
-			if (gameOver)
-			{
-				s.GoCalls++;
-				s.GoTicks += ticks;
-				s.GoAllocBytes += allocThread;
-				return;
-			}
 
 			s.AllocBytes += allocThread;
 			s.AllocProcBytes += allocProc;
@@ -1061,7 +1066,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				// 2c (d): the overhead of the window as its own row, so the top list and its format stay as they were.
 				Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
 					"{0} scope=window_overhead overhead_ms={1:F1} ticks={2} max_ms={3:F2} go_ms={4:F1}",
-					head, Ms(overheadWindowTicks), overheadWindowVisits, Ms(overheadWindowMaxTicks), Ms(overheadGoTicks)));
+					head, Ms(overheadWindowTicks), overheadWindowVisits, Ms(overheadWindowMaxTicks), Ms(overheadGoWindowTicks)));
+				overheadGoWindowTicks = 0;
 				overheadWindowTicks = 0;
 				overheadWindowVisits = 0;
 				overheadWindowMaxTicks = 0;

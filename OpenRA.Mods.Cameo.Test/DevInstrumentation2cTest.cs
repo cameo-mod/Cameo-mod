@@ -87,7 +87,7 @@ namespace OpenRA.Mods.Cameo.Test
 			{
 				"[LOG-IO-CHANNEL] writer=Alpha produced=2 accepted=1 written=1 failed=0 dropped=1",
 				"[LOG-IO-CHANNEL] writer=Beta produced=1 accepted=1 written=1 failed=0 dropped=0",
-				"[LOG-IO-EVIDENCE] complete=false dropped=1 failed=0 unwritten=0 flush_timeouts=0 evicted_rows=0",
+				"[LOG-IO-EVIDENCE] complete=false dropped=1 failed=0 unwritten=0 flush_timeouts=0 evicted_rows=0 scope=process final=0",
 			}));
 		}
 
@@ -105,7 +105,13 @@ namespace OpenRA.Mods.Cameo.Test
 			queue.ReportEvidence(true, 0); // the nine writers' game-over calls reach it with the same counts
 			Assert.That(logged.Count(l => l.StartsWith("[LOG-IO-EVIDENCE]", StringComparison.Ordinal)), Is.EqualTo(1), "one verdict for one state");
 			Assert.That(logged.Single(l => l.StartsWith("[LOG-IO-EVIDENCE]", StringComparison.Ordinal)),
-				Is.EqualTo("[LOG-IO-EVIDENCE] complete=true dropped=0 failed=0 unwritten=0 flush_timeouts=0 evicted_rows=0"));
+				Is.EqualTo("[LOG-IO-EVIDENCE] complete=true dropped=0 failed=0 unwritten=0 flush_timeouts=0 evicted_rows=0 scope=process final=0"), "a game-end report is provisional");
+
+			// The process-exit report after the last drain is the only final one, and it is written even when the counts did not change.
+			logged.Clear();
+			queue.ReportEvidence(true, 0, true);
+			Assert.That(logged.Single(l => l.StartsWith("[LOG-IO-EVIDENCE]", StringComparison.Ordinal)),
+				Is.EqualTo("[LOG-IO-EVIDENCE] complete=true dropped=0 failed=0 unwritten=0 flush_timeouts=0 evicted_rows=0 scope=process final=1"));
 
 			logged.Clear();
 			queue.ReportEvidence(false, 0);
@@ -156,7 +162,21 @@ namespace OpenRA.Mods.Cameo.Test
 			probe.Gate.Set();
 			Assert.That(queue.FlushAndReport(TimeSpan.FromSeconds(10)), Is.True);
 
-			Assert.That(logged, Does.Contain("[LOG-IO-DROP] writer=Alpha chars=6 reason=full tick=77 pending=2 pending_chars=8"));
+			Assert.That(logged, Does.Contain("[LOG-IO-DROP] writer=Alpha chars=6 reason=full tick=77 pending=2 pending_chars=8 records=1"));
+		}
+
+		[Test]
+		public void ADropOfAJoinedFlushNamesHowManyRowsItLostAndOnlyTheProcessExitReportIsFinal()
+		{
+			var logged = new List<string>();
+			var queue = new AiLogWriteQueue(8, 20, new Probe().Sink, logged.Add, 16);
+			Assert.That(queue.TryEnqueue(Req("a.log", "row1\nrow2\nrow3\nrow4\nrow5\n", 9, "Context")), Is.False, "30 chars over the 20 char budget");
+			Assert.That(logged.Single(), Is.EqualTo("[LOG-IO-DROP] writer=Context chars=25 reason=budget tick=9 pending=0 pending_chars=0 records=5"), "one dropped request = 5 rows, not 1");
+
+			var src = Source("OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs");
+			Assert.That(src, Does.Contain("existing.ReportEvidence(ok, existing.Pending);"), "a game-end report is provisional");
+			Assert.That(src, Does.Contain("existing.ReportEvidence(ok, existing.Pending, true);"), "only the process-exit report after the last drain is final");
+			Assert.That(src.Split("existing.ReportEvidence(ok, existing.Pending, true);").Length - 1, Is.EqualTo(1));
 		}
 
 		[Test]
@@ -206,7 +226,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(bot, Does.Contain("GC.GetAllocatedBytesForCurrentThread()"), "per-thread allocation");
 			Assert.That(bot, Does.Contain("GC.GetTotalAllocatedBytes(false)"), "the process-wide counter stays beside it");
 			Assert.That(bot, Does.Contain("var over = world.IsGameOver;"), "game-over calls are their own bucket");
-			Assert.That(bot, Does.Contain("s.GoAllocBytes += allocThread;\n\t\t\t\treturn;"), "a game-over call adds nothing to the play-time allocation");
+			Assert.That(bot, Does.Contain("s.GoAllocBytes += allocThread;\n\t\t\t\treturn;"), "a game-over call ends in the go_* bucket");
+			var bump = bot.Substring(bot.IndexOf("static void Bump(", StringComparison.Ordinal));
+			Assert.That(bump.IndexOf("if (gameOver)", StringComparison.Ordinal), Is.LessThan(bump.IndexOf("s.Ticks += ticks;", StringComparison.Ordinal)), "the game-over split comes before every play-time counter");
+			Assert.That(bot, Does.Contain("RecordModuleCall(t, took, gcStart, allocThread, allocProc);"), "the timed span does not include the allocation reads");
+			Assert.That(bot, Does.Contain("overheadGoWindowTicks"), "the window row carries the window's own game-over share");
 			Assert.That(bot, Does.Contain("var overhead = Math.Max(0, totalTicks - tickModuleTicks - drainTicks);"), "whole tick - modules - drain");
 
 			// The existing fields keep their places: the new ones are appended at the end.

@@ -227,7 +227,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			Interlocked.Increment(ref Channel(request.Writer).Dropped);
 			// 2c: the tick and the queue depth at the refusal are appended at the END of the line.
 			log?.Invoke("[LOG-IO-DROP] writer=" + request.Writer + " chars=" + request.Text.Length + " reason=" + reason
-				+ " tick=" + request.Tick + " pending=" + Interlocked.Read(ref pending) + " pending_chars=" + Interlocked.Read(ref pendingChars));
+				+ " tick=" + request.Tick + " pending=" + Interlocked.Read(ref pending) + " pending_chars=" + Interlocked.Read(ref pendingChars)
+				+ " records=" + Records(request.Text));
 			return false;
 		}
 
@@ -266,12 +267,27 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		public static void CountEvictedRow() => Interlocked.Increment(ref evictedRows);
 
+		// A request can carry several joined records (ContextLogWriter joins up to 64 rows of one flush): the line count says how many rows one drop lost.
+		static int Records(string text)
+		{
+			var n = 0;
+			foreach (var c in text)
+				if (c == '\n')
+					n++;
+
+			return n;
+		}
+
 		ChannelCounts Channel(string writer) => channels.GetOrAdd(writer ?? "unknown", _ => new ChannelCounts());
 
 		// 2c final-flush evidence check (DEV only): one line per channel and one verdict line, written once per distinct state (the writers' game-over
 		// calls reach it with the same counts). complete=true only when the flush finished, nothing was dropped or failed, no writer evicted a row and
 		// nothing is left unwritten, i.e. every record a writer produced is in its file. An analysis of a run reads this flag first. Never feeds a decision.
-		public void ReportEvidence(bool flushOk, long remaining)
+		//
+		// Provisional vs final: every writer's game-over callback flushes and reports, but a LATER writer's callback can still enqueue its final record, so a
+		// game-end line is provisional (final=0) and may say complete=true too early. Only the report after the last drain at process exit is final=1; an
+		// analysis trusts the LAST line and only when it says final=1. The counts are cumulative for the process (scope=process), not per game.
+		public void ReportEvidence(bool flushOk, long remaining, bool final = false)
 		{
 			var lines = new List<string>();
 			foreach (var kv in channels.OrderBy(k => k.Key, StringComparer.Ordinal))
@@ -284,7 +300,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			var evicted = EvictedRows - evictedAtStart;
 			var complete = flushOk && remaining == 0 && Dropped == 0 && Failed == 0 && evicted == 0;
 			lines.Add("[LOG-IO-EVIDENCE] complete=" + (complete ? "true" : "false") + " dropped=" + Dropped + " failed=" + Failed
-				+ " unwritten=" + remaining + " flush_timeouts=" + FlushTimeouts + " evicted_rows=" + evicted);
+				+ " unwritten=" + remaining + " flush_timeouts=" + FlushTimeouts + " evicted_rows=" + evicted
+				+ " scope=process final=" + (final ? "1" : "0"));
 
 			var key = string.Join("|", lines);
 			lock (channels)
@@ -328,7 +345,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			var ok = existing.DrainForProcessExit();
-			existing.ReportEvidence(ok, existing.Pending);
+			existing.ReportEvidence(ok, existing.Pending, true);
 		}
 
 		void Run()
