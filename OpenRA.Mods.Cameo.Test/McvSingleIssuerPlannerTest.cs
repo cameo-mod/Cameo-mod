@@ -121,7 +121,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(McvViaThin.TryPlanVia(wps.Take(8).ToList(), C(0, 1), C(9, 0), Neighbours, out var eight), Is.True);
 			Assert.That(eight.Length, Is.EqualTo(BotMcvPlan.MaxPlanVia), "exactly the cap is allowed");
 
-			// The planner refuses such a field like one without a safe route, and the next field is tried (3a has no ladder yet).
+			// The planner refuses such a field like one without a safe route, and the next field is tried; with none left the 3b ladder takes the next rung (McvLadderTest).
 			var site = Section(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"), "CPos? IBotMcvExpansionSiteProvider.McvExpansionSite(Actor mcv)", "bool ScalingDeployCellExists(");
 			Assert.That(site, Does.Contain("if (capture && safe != null && !McvPlanVia(safe, mcv, s.Center, safeRoute, out planVia))\n\t\t\t\t{\n\t\t\t\t\trejected.Add(s.Index);"));
 			var k1 = site.IndexOf("!McvPlanVia(", StringComparison.Ordinal);
@@ -181,7 +181,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The planner's leg test is this function over the request's zones and the visible threat cells, at the guard's abort distance.
 			var issuer = Bots("ExpansionPlannerBotModule.McvIssuer.cs");
-			Assert.That(issuer, Does.Contain("(a, b) => McvSafePolicyCA.SegmentClear(a, b, ctx.Zones, ctx.Now, threats, threatCells), out via);"));
+			Assert.That(issuer, Does.Contain("(a, b) => McvSafePolicyCA.SegmentClear(a, b, ctx.Zones, ctx.Now, threats, threatCells, passable), out via);"),
+				"3b W1: the leg test also asks the MCV's locomotor (McvLadderTest pins McvLegPassable)");
 			Assert.That(issuer, Does.Contain("var threatCells = ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvAbortThreatCells));"));
 			Assert.That(issuer, Does.Contain("|| player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.CanBeViewedByPlayer(player))"), "fog-honest");
 		}
@@ -289,8 +290,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(issuer, "mcvPlanCapture = mcv;"), Is.EqualTo(1));
 			var armed = Section(issuer, "BotMcvPlan McvArmedAnswer(Actor mcv)", "BotMcvPlan McvNoSiteAnswer(Actor mcv)");
 			Assert.That(armed, Does.Contain("mcvPlanCapture = mcv;\n\t\t\tvar site = ((IBotMcvExpansionSiteProvider)this).McvExpansionSite(mcv);\n\t\t\tmcvPlanCapture = outer;"));
-			Assert.That(armed, Does.Contain("return site.HasValue ? BotMcvPlan.FieldSite(site.Value, mcvIssuer.Via(id)) : McvNoSiteAnswer(mcv);"), "no site goes to the 3b seam");
-			Assert.That(issuer, Does.Contain("BotMcvPlan McvNoSiteAnswer(Actor mcv) => default;"), "3a: NoOpinion until the ladder");
+			// M2-d 3b: no site goes to the ladder; rung 1 voids an older rung-4 search before it answers FieldSite(site, Via).
+			Assert.That(armed, Does.Contain("if (!site.HasValue)\n\t\t\t\treturn McvNoSiteAnswer(mcv);\n\n\t\t\t// Rung 1, the planned site: a rung-4 search from an older position is void.\n"
+				+ "\t\t\tMcvLadderSiteFound(id);\n\t\t\treturn BotMcvPlan.FieldSite(site.Value, mcvIssuer.Via(id));"), "no site goes to the ladder");
+			Assert.That(issuer, Does.Contain("BotMcvPlan McvNoSiteAnswer(Actor mcv) => McvLadderAnswer(mcv);"), "3b: the never-wander ladder replaced the 3a NoOpinion seam");
 
 			// The Via is stored only for the captured MCV, after McvSafeIssue.
 			var site = Section(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"), "CPos? IBotMcvExpansionSiteProvider.McvExpansionSite(Actor mcv)", "bool ScalingDeployCellExists(");

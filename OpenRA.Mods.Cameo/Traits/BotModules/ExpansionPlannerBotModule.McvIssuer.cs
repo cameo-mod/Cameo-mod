@@ -12,6 +12,12 @@
 // While the registry switch McvSingleIssuer is on the planner orders no MCV: it answers the manager with a typed plan (FieldSite plus the thinned
 // waypoints as Via), holds the MCV's unit lease under the manager's name, and takes a plan back through McvPlanRevoked when the en-route guard aborts.
 // Off = the interface's default adapter and none of the state below is ever filled.
+// M2-d 3b: no site on an armed ask goes to the never-wander ladder (ExpansionPlannerBotModule.McvLadder.cs, rungs 2-4); it never answers Retreat.
+//
+// N1 (Fable, owed from 3a): "only the manager moves an MCV" holds with one known exception that does not break it. The order gate's self-ability pass
+// (ModularBot Passes, row self_ability_orders, ai.yaml BotUnitLeaseRegistry SelfAbilityOrders) runs before the MCV rule, so DeployBotModule may issue the
+// timed self order (GrantTimedConditionOnDeploy, the only armed entry) on any unit that has it, an MCV included. That order has no target and cannot
+// move the unit, so the MCV's position and plan stay the manager's alone.
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -53,7 +59,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return McvArmedAnswer(mcv);
 		}
 
-		/// <summary>The armed answer after the lease: the site core with the capture flag set, then FieldSite(site, Via). No site goes to the 3b seam.</summary>
+		/// <summary>The armed answer after the lease: the site core with the capture flag set, then FieldSite(site, Via). No site goes to the ladder (3b).</summary>
 		BotMcvPlan McvArmedAnswer(Actor mcv)
 		{
 			if (mcv == null)
@@ -61,19 +67,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var id = mcv.ActorID;
 			mcvIssuer.ClearVia(id);
+
+			// 3b: the 600-tick fail clock (DEV row mcv_noorder) runs from the first armed ask without an open plan (a yard is skipped inside).
+			McvLadderAsked(mcv);
 			var outer = mcvPlanCapture;
 			mcvPlanCapture = mcv;
 			var site = ((IBotMcvExpansionSiteProvider)this).McvExpansionSite(mcv);
 			mcvPlanCapture = outer;
-			return site.HasValue ? BotMcvPlan.FieldSite(site.Value, mcvIssuer.Via(id)) : McvNoSiteAnswer(mcv);
+			if (!site.HasValue)
+				return McvNoSiteAnswer(mcv);
+
+			// Rung 1, the planned site: a rung-4 search from an older position is void.
+			McvLadderSiteFound(id);
+			return BotMcvPlan.FieldSite(site.Value, mcvIssuer.Via(id));
 		}
 
 		/// <summary>
-		/// The 3b seam: the answer when the planner has no site on an armed ask. 3a answers NoOpinion (the manager's own choice), which is why the switch
-		/// is armed only after 3b, whose never-wander ladder (rungs 2-4: nearest safe field, own cell, spiral cell) replaces this body. A yard (no Mobile)
-		/// stays NoOpinion.
+		/// The answer when the planner has no site on an armed ask (rung 1 failed): the never-wander ladder of 3b (rungs 2-4: nearest safe field, own cell,
+		/// spiral cell; McvLadderAnswer in ExpansionPlannerBotModule.McvLadder.cs). A yard (no Mobile) stays NoOpinion.
 		/// </summary>
-		BotMcvPlan McvNoSiteAnswer(Actor mcv) => default;
+		BotMcvPlan McvNoSiteAnswer(Actor mcv) => McvLadderAnswer(mcv);
 
 		void IBotMcvExpansionSiteProvider.McvPlanReceipt(Actor mcv, in BotMcvPlan plan, BotMcvPlanOutcome outcome, BotMcvPlanRejection rejection, Actor yard)
 		{
@@ -82,6 +95,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var id = mcv.ActorID;
+
+			// 3b: the ladder's fail clock follows the receipts (Abandoned and Rejected count, M4); Deployed and Lost drop its state.
+			McvLadderReceipt(id, outcome);
 			if (!mcvIssuer.Receipt(id, plan, outcome))
 				return;
 
@@ -101,6 +117,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			EnsureMcvLease(mcv);
 
 			// M2: revoke only when the next answer differs from the open plan; the same plan would only stop and restart the MCV.
+			// Fable 3a review point (a), known and kept: this runs a full armed answer, so TrackMcvHandout counts one extra hand-out per abort (rung 1, and
+			// rung 2's hand-out in 3b). A new field therefore starts at hand-out 2 after an abort; with McvMaxSiteHandouts = 3 it parks one ask sooner.
 			var open = mcvIssuer.Open(mcv.ActorID);
 			var next = McvArmedAnswer(mcv);
 			var revoke = McvIssuerLease.Differs(open, next);
@@ -199,6 +217,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>
 		/// K1 (armed ask only): the plan's Via from the safe route, thinned with the MS-1 leg test (zones plus visible armed enemies along the straight leg,
 		/// McvSafePolicyCA.SegmentClear) and never cut short. False = more than BotMcvPlan.MaxPlanVia waypoints remain: the field is not reachable on this ask.
+		/// W1 (Fable, 3a review, binding before arming): a leg with a cell the MCV's locomotor cannot enter (terrain only: cliff, water) is not safe either,
+		/// so the waypoint that bends around it stays. Rung 1 and rung 2 (3b) both thin through here.
 		/// </summary>
 		bool McvPlanVia(McvSafeContext ctx, Actor mcv, CPos site, List<CPos> route, out ImmutableArray<CPos> via)
 		{
@@ -208,8 +228,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var threatCells = ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvAbortThreatCells));
 			var threats = McvVisibleThreats(ctx.Now);
+			var passable = McvLegPassable(mcv);
 			return McvViaThin.TryPlanVia(route, mcv.Location, site,
-				(a, b) => McvSafePolicyCA.SegmentClear(a, b, ctx.Zones, ctx.Now, threats, threatCells), out via);
+				(a, b) => McvSafePolicyCA.SegmentClear(a, b, ctx.Zones, ctx.Now, threats, threatCells, passable), out via);
+		}
+
+		/// <summary>W1: the MCV's terrain test for a leg cell (the locomotor's cell cost, actors ignored; off the map = not passable). Null without a locomotor.</summary>
+		static Func<CPos, bool> McvLegPassable(Actor mcv)
+		{
+			var locomotor = mcv.TraitOrDefault<Mobile>()?.Locomotor;
+			if (locomotor == null)
+				return null;
+
+			return cell => locomotor.MovementCostForCell(cell) != OpenRA.Mods.Common.Pathfinder.PathGraph.MovementCostForUnreachableCell;
 		}
 
 		/// <summary>The cells of the visible armed enemies (the abort guard's threat set, fog-honest), gathered at most once per tick and only for an armed ask with a route.</summary>

@@ -227,6 +227,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"back forever. 0 disables.")]
 		public readonly int McvMaxSiteHandouts = 3;
 
+		[Desc("M2-d 3b (registry switch McvSingleIssuer): the never-wander ladder's rung-4 search tests at most this many spiral cells per planner tick, across all MCVs,",
+			"resuming where it stopped; it never runs inside the manager's ask. A perf budget, not a behaviour value: it bounds the work per tick and never decides where",
+			"or whether an MCV goes (worst case ceil(cells / budget) planner ticks). Values below 1 count as 1.")]
+		public readonly int McvLadderCellBudget = 400;
+
 		[Desc("MCV-DEPLOY-FAIL-01 switch (ablation row mcv_deploy_fail_park): a field handed to an idle MCV whose deploy silently",
 			"failed is parked for DeployFailParkTicks, and the per-MCV failed-handout breaker runs. Needs MCV-SAFE armed (the handouts are recorded by its guard pass); without it nothing is recorded and nothing changes. Off = the pre-fix handout rules.")]
 		public readonly bool McvDeployFailPark = false;
@@ -4118,7 +4123,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// (the MCV keeps its destination, the claim stays published) and the check below runs on the first scored call.
 				var siteStep = ExpandFixPolicy.LeaseSiteStepFor(scoresBuilt, scoresBuilt && LastScores.Any(f => f.Center == savedLease.Center && LongMcvFieldEligible(f, mcv.ActorID)));
 				if (siteStep == LeaseSiteStep.HoldSavedSite)
+				{
+					// M2-d N3 (Fable, 3a review): after a load the held site has no route yet, so an armed ask answers FieldSite(saved site, empty Via) on purpose:
+					// the Via is set empty here explicitly (not left to the ClearVia at the top of McvArmedAnswer), and the manager drives its own path there.
+					if (mcvPlanCapture == mcv)
+						mcvIssuer.SetVia(mcv.ActorID, ImmutableArray<CPos>.Empty);
+
 					return savedLease.Center;
+				}
 
 				if (siteStep == LeaseSiteStep.Release)
 				{
@@ -4497,6 +4509,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// M2-d M1/C1: the armed planner's per-MCV state follows the MCVs and their leases (nothing while the switch is off).
 			McvIssuerSweep();
+
+			// M2-d 3b: the never-wander ladder's rung-4 spiral (at most McvLadderCellBudget cells a tick, never inside the ask) and its DEV rows (nothing while the switch is off).
+			McvLadderTick();
 			SlowCallMark(SlowMarkMcvSafe);
 
 			income.Enqueue((world.WorldTick, resources.Earned));

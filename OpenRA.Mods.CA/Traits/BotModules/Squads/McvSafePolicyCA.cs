@@ -126,8 +126,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// M2-d K1: the straight leg between two cells is clear. Every cell of the line (Bresenham, both ends included) is outside each live zone and
 		/// farther than threatCells from each visible armed enemy in <paramref name="threats"/> (null = no threat test). The leg test of the waypoint
 		/// thinning (McvViaThin): a leg that would cross a zone or pass a visible threat keeps the waypoint that bends around it.
+		/// M2-d 3b, Fable W1 (3a review): the leg must also be drivable. The manager's Move is pathfound, so where a cliff or water blocks the straight leg
+		/// the real path can run through the zone the dropped waypoint went around. Every cell of the leg must pass <paramref name="passable"/> (the MCV's
+		/// locomotor, terrain only, no actors); null = no terrain test.
 		/// </summary>
-		public static bool SegmentClear(CPos from, CPos to, IReadOnlyList<McvThreatZone> zones, int now, IReadOnlyList<CPos> threats, int threatCells)
+		public static bool SegmentClear(CPos from, CPos to, IReadOnlyList<McvThreatZone> zones, int now, IReadOnlyList<CPos> threats, int threatCells,
+			Func<CPos, bool> passable = null)
 		{
 			int x = from.X, y = from.Y;
 			int dx = Math.Abs(to.X - x), dy = -Math.Abs(to.Y - y);
@@ -137,6 +141,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			while (true)
 			{
 				var cell = new CPos(x, y);
+				if (passable != null && !passable(cell))
+					return false;
+
 				if (InZone(cell, zones, now))
 					return false;
 
