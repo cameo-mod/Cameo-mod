@@ -228,7 +228,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheHandoffIsGatedCappedAndGoesThroughTheOneTransportRunPath()
 		{
 			var core = Section(Engineer(), "bool HandoffCore(", "\n\t\t}\n");
-			Assert.That(core, Does.StartWith("bool HandoffCore(IBot bot, IBotUnitLeases leases, Actor engineer, Actor target, string pass, bool heldOnly)\n\t\t{\n\t\t\tif (!HandoffOn || TransportProvider() is not { } provider)\n\t\t\t\treturn false;"));
+			Assert.That(core, Does.StartWith("bool HandoffCore(IBot bot, IBotUnitLeases leases, Actor engineer, Actor target, string pass, bool heldOnly)\n\t\t{\n\t\t\tif (!HandoffOn)\n\t\t\t\treturn false;\n\n\t\t\tif (TransportProvider() is not { } provider)"));
 
 			// F5: a target the in-line roll already offered in this tick is not offered again.
 			Assert.That(core, Does.Contain("if (rolledForTransportTick == tick && rolledForTransport.Contains(target.ActorID))\n\t\t\t\treturn false;"));
