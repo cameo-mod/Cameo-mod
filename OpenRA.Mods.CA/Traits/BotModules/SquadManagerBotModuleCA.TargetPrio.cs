@@ -50,6 +50,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>FOCUS-FIRE P0 (A, measuring only): this squad's counters since the last tp_visit row (SquadManagerBotModuleCA.TargetPrioMeasure.cs). No decision reads them.</summary>
 		public int WinVisits, WinShooters, WinPlanned, WinFree, WinTargets, WinNoTargetVisits, WinNoVolley, WinNotInBlock, WinReleased;
 
+		/// <summary>P0 (A): micro orders in the window (pull-back, kite, focus) and those the action budget refused; the tick each target was first ordered on (for tp_kill).</summary>
+		public int WinMicroPull, WinMicroKite, WinMicroFocus, WinMicroRefused;
+		public readonly Dictionary<uint, int> FirstAssign = new();
+
 		// Reused per plan (no allocation after the first visits).
 		public readonly List<Actor> Shooters = new();
 		public readonly List<Actor> Targets = new();
@@ -432,6 +436,10 @@ namespace OpenRA.Mods.CA.Traits
 				st.Seq = ++tpSquadSeq;
 			st.Plan.Clear();
 			st.Released.Clear();
+
+			// FOCUS-FIRE P0 (A, measuring only): a target this squad had members on died since the last visit.
+			if (DecisionLogOn)
+				TpKillScan(owner, st, purpose);
 
 			// Drop records of dead members and dead or unseen targets.
 			st.Pruned.Clear();

@@ -152,6 +152,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						manager.TpLogAssign(member, target, reason);
 
 					st.Ordered[member] = target;
+					manager.TpFirstAssign(st, target);
 					handled.Add(member);
 				}
 			}

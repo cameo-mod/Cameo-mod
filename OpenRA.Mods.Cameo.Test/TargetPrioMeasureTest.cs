@@ -44,14 +44,18 @@ namespace OpenRA.Mods.Cameo.Test
 			var measure = Source(Bots + "SquadManagerBotModuleCA.TargetPrioMeasure.cs");
 			Assert.That(measure, Does.Contain(".Str(\"topic\", \"tp_visit\")"));
 			Assert.That(measure, Does.Contain("const int TpVisitPeriod = 250;"));
-			Assert.That(Count(measure, "if (!DecisionLogOn)\n\t\t\t\treturn;"), Is.EqualTo(3), "all three entry points stop when the decision sink is off");
+			Assert.That(Count(measure, "if (!DecisionLogOn)\n\t\t\t\treturn;"), Is.EqualTo(5), "every entry point that is not guarded by its caller stops when the decision sink is off");
+			Assert.That(measure, Does.Contain(".Str(\"topic\", \"tp_kill\")"));
+			Assert.That(Source(Bots + "SquadManagerBotModuleCA.TargetPrio.cs"), Does.Contain("if (DecisionLogOn)\n\t\t\t\tTpKillScan(owner, st, purpose);"), "the kill scan runs before the prune of dead targets");
+			Assert.That(Count(state, "manager.TpFirstAssign(st, target);"), Is.EqualTo(1));
+			Assert.That(Count(Source(Bots + "Squads/States/GroundStatesCA.cs"), "owner.SquadManager.TpMicroNote("), Is.EqualTo(6), "pull-back, kite and focus: refused and granted each");
 		}
 
 		[Test]
 		public void NoDecisionReadsTheWindowCountersAndTheAssignRowCarriesTheTypes()
 		{
 			var plan = Source(Bots + "SquadManagerBotModuleCA.TargetPrio.cs");
-			foreach (var counter in new[] { "WinVisits", "WinShooters", "WinPlanned", "WinFree", "WinTargets", "WinNoTargetVisits", "WinNoVolley", "WinNotInBlock", "WinReleased" })
+			foreach (var counter in new[] { "WinVisits", "WinShooters", "WinPlanned", "WinFree", "WinTargets", "WinNoTargetVisits", "WinNoVolley", "WinNotInBlock", "WinReleased", "WinMicroPull", "WinMicroKite", "WinMicroFocus", "WinMicroRefused", "FirstAssign" })
 				Assert.That(Count(plan, counter), Is.EqualTo(1), counter + " is only declared in the planner file");
 
 			Assert.That(plan, Does.Contain(".Str(\"shooter_type\", member.Info.Name)"));
