@@ -28,6 +28,7 @@ namespace OpenRA.Mods.CA.Traits
 		const int TpVisitPeriod = 250;
 
 		int tpVisitFlushTick = -1;
+		readonly List<uint> tpKillRetired = [];
 		readonly HashSet<Actor> tpHadVolley = [];
 
 		/// <summary>The planner ran for this squad (any state, any purpose): count what it did. Called by TargetPrioIssue right after the plan.</summary>
@@ -36,6 +37,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!DecisionLogOn)
 				return;
 
+			TpKillSeen(st);
 			st.WinVisits++;
 			st.WinShooters += st.Shooters.Count;
 			st.WinPlanned += st.Plan.Count;
@@ -47,14 +49,23 @@ namespace OpenRA.Mods.CA.Traits
 				st.WinNoTargetVisits++;
 		}
 
-		/// <summary>An Attack order of this squad's plan went to <paramref name="target"/>: remember the tick it was first ordered on (read only by tp_kill).</summary>
+		// A logging budget, not a behaviour number: at most this many targets are tracked per squad (tp_kill) and this many rows are written per visit; the rest is counted in kill_dropped.
+		const int TpKillTracked = 64;
+		const int TpKillRowsPerVisit = 8;
+
+		/// <summary>An Attack order of this squad's plan went to <paramref name="target"/> (a target the seat sees now): remember the tick it was first ordered on and where it stood (read only by tp_kill).</summary>
 		internal void TpFirstAssign(TargetPrioSquadState st, Actor target)
 		{
-			if (!DecisionLogOn)
+			if (!DecisionLogOn || st.FirstAssign.ContainsKey(target.ActorID))
 				return;
 
-			if (st.FirstAssign.Count < 256)
-				st.FirstAssign.TryAdd(target.ActorID, World.WorldTick);
+			if (st.FirstAssign.Count >= TpKillTracked)
+			{
+				st.WinKillDropped++;
+				return;
+			}
+
+			st.FirstAssign[target.ActorID] = new TpKillRecord { Target = target, FirstTick = World.WorldTick, LastCell = target.Location };
 		}
 
 		/// <summary>One micro order of the attack state (kind 0 pull-back, 1 kite, 2 focus) and whether the action budget let it through.</summary>
@@ -63,7 +74,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (!DecisionLogOn)
 				return;
 
-			var st = TpStates.GetValue(owner, _ => new TargetPrioSquadState());
+			// No state is created here: a squad the planner has not met yet loses this count, but logging on or off never changes what the planner sees.
+			if (!TpStates.TryGetValue(owner, out var st))
+				return;
+
 			if (!granted)
 				st.WinMicroRefused++;
 			else if (kind == 0)
@@ -74,33 +88,76 @@ namespace OpenRA.Mods.CA.Traits
 				st.WinMicroFocus++;
 		}
 
-		/// <summary>tp_kill: a target that members of this squad were ordered on is dead. One row per target, written at the first visit that sees it dead (so the death tick is at most one visit late).</summary>
+		/// <summary>
+		/// tp_kill, one pass over the ordered members plus one over the tracked targets (both bounded), before the planner prunes. A tracked target that is dead gets a row only
+		/// when the seat sees the cell it last stood on (a death under fog is never read: the record is dropped silently, the row says visible_death). A tracked target nobody is
+		/// ordered on any more (forgotten, unseen, re-planned) is retired, so a reacquired target starts a new record.
+		/// </summary>
 		void TpKillScan(SquadCA owner, TargetPrioSquadState st, TargetPrioPurpose purpose)
 		{
+			if (st.FirstAssign.Count == 0)
+				return;
+
+			foreach (var rec in st.FirstAssign.Values)
+				rec.Shooters = 0;
+
 			foreach (var kv in st.Ordered)
+				if (st.FirstAssign.TryGetValue(kv.Value.ActorID, out var held) && held.Target == kv.Value)
+					held.Shooters++;
+
+			var rows = 0;
+			var retired = tpKillRetired;
+			retired.Clear();
+			foreach (var kv in st.FirstAssign)
 			{
-				var target = kv.Value;
-				if (!target.IsDead || !st.FirstAssign.TryGetValue(target.ActorID, out var first))
+				var rec = kv.Value;
+				if (rec.Shooters == 0)
+				{
+					retired.Add(kv.Key);
+					continue;
+				}
+
+				// Visibility first: a target out of sight is not asked whether it is dead (the record goes when nobody is ordered on it any more).
+				if (!Player.Shroud.IsVisible(rec.LastCell) || !rec.Target.IsDead)
 					continue;
 
-				var shooters = 0;
-				foreach (var other in st.Ordered)
-					if (other.Value == target)
-						shooters++;
+				retired.Add(kv.Key);
 
-				st.FirstAssign.Remove(target.ActorID);
+				if (rows >= TpKillRowsPerVisit)
+				{
+					st.WinKillDropped++;
+					continue;
+				}
+
+				rows++;
+				var target = rec.Target;
 				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
 					.Int("seat", DecisionSeat)
 					.Str("topic", "tp_kill")
 					.Str("reason", purpose.ToString().ToLowerInvariant())
+					.Bool("visible_death", true)
 					.Int("squad", Squads.IndexOf(owner))
 					.Long("target", target.ActorID)
 					.Str("target_type", target.Info.Name)
 					.Int("target_value", target.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0)
-					.Int("first_assign_tick", first)
-					.Int("ticks_to_kill", World.WorldTick - first)
-					.Int("shooters", shooters));
+					.Int("first_assign_tick", rec.FirstTick)
+					.Int("ticks_to_kill", World.WorldTick - rec.FirstTick)
+					.Int("shooters", rec.Shooters));
 			}
+
+			foreach (var id in retired)
+				st.FirstAssign.Remove(id);
+		}
+
+		/// <summary>The cell of every tracked target the seat sees this visit (the planner's targets), so a later death can be checked against what the seat could see.</summary>
+		void TpKillSeen(TargetPrioSquadState st)
+		{
+			if (st.FirstAssign.Count == 0)
+				return;
+
+			foreach (var t in st.Targets)
+				if (st.FirstAssign.TryGetValue(t.ActorID, out var rec) && rec.Target == t)
+					rec.LastCell = t.Location;
 		}
 
 		/// <summary>Free shooters of the finished plan that had no positive volley against any candidate of any group (no weapon model, wrong target class, out of the horizon).</summary>
@@ -155,14 +212,15 @@ namespace OpenRA.Mods.CA.Traits
 					.Int("micro_pull", st?.WinMicroPull ?? 0)
 					.Int("micro_kite", st?.WinMicroKite ?? 0)
 					.Int("micro_focus", st?.WinMicroFocus ?? 0)
-					.Int("micro_refused", st?.WinMicroRefused ?? 0);
+					.Int("micro_refused", st?.WinMicroRefused ?? 0)
+					.Int("kill_dropped", st?.WinKillDropped ?? 0);
 				decisionHub.Decisions.Commit(line);
 
 				if (st != null)
 				{
 					st.WinVisits = st.WinShooters = st.WinPlanned = st.WinFree = st.WinTargets = 0;
 					st.WinNoTargetVisits = st.WinNoVolley = st.WinNotInBlock = st.WinReleased = 0;
-					st.WinMicroPull = st.WinMicroKite = st.WinMicroFocus = st.WinMicroRefused = 0;
+					st.WinMicroPull = st.WinMicroKite = st.WinMicroFocus = st.WinMicroRefused = st.WinKillDropped = 0;
 				}
 			}
 		}

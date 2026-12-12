@@ -22,6 +22,15 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
+	/// <summary>P0 (A) tp_kill telemetry: one target this squad has members on. Reference and counters only; no decision reads it.</summary>
+	internal sealed class TpKillRecord
+	{
+		public Actor Target;
+		public int FirstTick;
+		public CPos LastCell;
+		public int Shooters;
+	}
+
 	/// <summary>TARGET-PRIO S1: one squad's plan state. Own state only; the targets are actors the seat sees now.</summary>
 	internal sealed class TargetPrioSquadState
 	{
@@ -51,8 +60,8 @@ namespace OpenRA.Mods.CA.Traits
 		public int WinVisits, WinShooters, WinPlanned, WinFree, WinTargets, WinNoTargetVisits, WinNoVolley, WinNotInBlock, WinReleased;
 
 		/// <summary>P0 (A): micro orders in the window (pull-back, kite, focus) and those the action budget refused; the tick each target was first ordered on (for tp_kill).</summary>
-		public int WinMicroPull, WinMicroKite, WinMicroFocus, WinMicroRefused;
-		public readonly Dictionary<uint, int> FirstAssign = new();
+		public int WinMicroPull, WinMicroKite, WinMicroFocus, WinMicroRefused, WinKillDropped;
+		public readonly Dictionary<uint, TpKillRecord> FirstAssign = new();
 
 		// Reused per plan (no allocation after the first visits).
 		public readonly List<Actor> Shooters = new();
