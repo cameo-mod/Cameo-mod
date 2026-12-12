@@ -929,7 +929,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return RememberedArmyAtRegion(regions, regions.IndexOf(cell));
 		}
 
-			// CA-2c (§12.6 rule 5): durable per-(enemy, region) failed-siege memory.
+		// CA-2c (§12.6 rule 5): durable per-(enemy, region) failed-siege memory.
 		// RegionMemory is rebuilt every Rebuild, so the counts live here and are
 		// stamped onto the snapshot each pass. Reads apply a staleness window —
 		// a wall that beat us an hour ago no longer steers the plan.
@@ -1017,7 +1017,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return army;
 		}
 
-			// 6e risk routing: coarse waypoints around remembered threat. The squad's
+		// 6e risk routing: coarse waypoints around remembered threat. The squad's
 		// locomotor filters out waypoints it cannot reach (region centers can land
 		// on water or cliffs); aircraft overfly every cell, so they skip the
 		// reachability filter and pay remembered anti-air coverage instead

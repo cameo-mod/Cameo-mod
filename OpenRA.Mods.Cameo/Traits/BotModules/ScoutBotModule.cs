@@ -889,7 +889,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return IsTraitDisabled || regions == null ? 0 : DangerAt(regions.IndexOf(cell));
 		}
 
-			// The 6c risk gate reads scout-loss marks through this CA-side interface;
+		// The 6c risk gate reads scout-loss marks through this CA-side interface;
 		// a region that killed a scout counts its attacker's cost as threat.
 		int IBotRegionThreatProvider.RememberedEnemyThreatAt(CPos cell)
 		{
