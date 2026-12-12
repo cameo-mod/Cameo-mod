@@ -11,6 +11,9 @@ Contract (FIXTURE_CONSOL_01_PLAN_02 section 3), with the S1 FIX FIRST successor
   pairs), so the approved diff and its digest cover everything that gets written.
 - Canonical output: UTF-8, LF, sorted keys, sorted pin ids, two-space indent, trailing
   LF, NaN and Infinity rejected. Duplicate keys and duplicate pin ids are rejected.
+- Canonical form includes pins sorted by id. --check exits 1 on FORMAT.
+- --expect entries may come in any order; both sides are compared id-sorted, and the
+  digest is taken over the id-sorted live diff.
 - --apply refuses a manifest that is not already byte-canonical. Formatting is a
   separate reviewed step. A write would otherwise change rows outside the approved diff.
 - --check is read-only. It prints each change with its cause class: yaml-leaf,
@@ -117,6 +120,17 @@ def load_json(path: pathlib.Path):
 def canonical_json(obj) -> str:
     """The one serialisation used for writes and for digests: sorted keys, LF, trailing newline."""
     return json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+
+
+def canonical_manifest_text(doc: dict) -> str:
+    """The canonical form of a validated manifest: canonical JSON with pins sorted by id.
+
+    Sorting is part of canonical form (R1). Otherwise --apply would reorder rows that
+    are outside the approved diff.
+    """
+    ordered = dict(doc)
+    ordered["pins"] = sorted(doc["pins"], key=lambda p: p["id"])
+    return canonical_json(ordered)
 
 
 def render_golden(value: float, decimals: int) -> str:
@@ -240,7 +254,11 @@ def load_expected(path: pathlib.Path) -> list[dict]:
     doc = load_json(path)
     if not isinstance(doc, dict) or not isinstance(doc.get("changes"), list):
         raise RerecordError("expect file must be an object with a \"changes\" list")
-    return doc["changes"]
+    entries = doc["changes"]
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
+            raise RerecordError("each expect entry must be an object with a string id")
+    return entries
 
 
 def apply_changes(doc: dict, changes: list[dict], extractors: dict[str, Extractor]) -> dict:
@@ -290,7 +308,8 @@ def run_check(manifest: pathlib.Path, extractors: dict[str, Extractor], root: pa
     raw = read_raw(manifest)
     doc = parse_json_text(raw, str(manifest))
     pins = validate_manifest(doc)
-    if raw != canonical_json(doc):
+    format_ok = raw == canonical_manifest_text(doc)
+    if not format_ok:
         print("FORMAT: manifest is not byte-canonical; --apply will refuse until it is formatted", file=out)
     for leftover in leftover_temp_files(manifest):
         print(f"WARNING: leftover temp file from an earlier crash: {leftover}", file=out)
@@ -307,7 +326,7 @@ def run_check(manifest: pathlib.Path, extractors: dict[str, Extractor], root: pa
             line += f"\tformula {change['formula'][0]} -> {change['formula'][1]}"
         print(line, file=out)
     print(f"changes: {len(changes)}  digest: {diff_digest(changes)}", file=out)
-    return EXIT_PENDING if changes else EXIT_OK
+    return EXIT_PENDING if (changes or not format_ok) else EXIT_OK
 
 
 def run_apply(manifest: pathlib.Path, extractors: dict[str, Extractor], root: pathlib.Path,
@@ -317,7 +336,7 @@ def run_apply(manifest: pathlib.Path, extractors: dict[str, Extractor], root: pa
     raw = read_raw(manifest)
     doc = parse_json_text(raw, str(manifest))
     pins = validate_manifest(doc)
-    if raw != canonical_json(doc):
+    if raw != canonical_manifest_text(doc):
         raise RefusedError("manifest is not byte-canonical; format it in a separate reviewed step first")
 
     changes = plan_changes(pins, extractors, root)
@@ -326,7 +345,7 @@ def run_apply(manifest: pathlib.Path, extractors: dict[str, Extractor], root: pa
         raise RefusedError(f"unknown-cause pins are never auto-accepted: {ids}")
 
     if expect is not None:
-        if changes != load_expected(expect):
+        if changes != sorted(load_expected(expect), key=lambda c: c["id"]):
             raise RefusedError("live diff does not match the approved --expect diff (drift)")
     elif diff_digest(changes) != expect_digest.lower():
         raise RefusedError("live diff digest does not match --expect-digest")

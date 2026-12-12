@@ -45,6 +45,7 @@ class RerecordBase(unittest.TestCase):
         return row
 
     def write_manifest(self, pins: list[dict]) -> bytes:
+        pins = sorted(pins, key=lambda p: p["id"])  # canonical form has pins sorted by id (R1)
         data = rr.canonical_json({"schema": 1, "pins": pins}).encode("utf-8")
         self.manifest.write_bytes(data)
         return data
@@ -88,7 +89,7 @@ class CheckTest(RerecordBase):
         self.manifest.write_bytes(b'{"schema": 1, "pins": []}')
         code, out = self.run_main(["--check"], _extractors({}))
         self.assertIn("FORMAT: manifest is not byte-canonical", out)
-        self.assertEqual(code, rr.EXIT_OK)
+        self.assertEqual(code, rr.EXIT_PENDING)  # R1: a FORMAT finding is a pending state, not a clean check
 
     def test_check_reports_leftover_temp_files_without_deleting_them(self):
         self.write_manifest([self.pin("a", "1")])
@@ -210,6 +211,32 @@ class ApplyTest(RerecordBase):
         code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2"}))
         self.assertEqual(code, rr.EXIT_REFUSED)
         self.assertEqual(self.manifest.read_bytes(), raw.encode("utf-8"))
+
+    def test_unsorted_but_otherwise_canonical_manifest_is_refused(self):
+        # R1: canonical means pins sorted by id too. --apply must not reorder rows outside the diff.
+        raw = rr.canonical_json({"schema": 1, "pins": [self.pin("b", "1"), self.pin("a", "1", generator="g0")]})
+        self.manifest.write_bytes(raw.encode("utf-8"))
+        expect = self.write_expect([{
+            "id": "a", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"],
+        }])
+        code, out = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2", "b": "1"}))
+        self.assertEqual(code, rr.EXIT_REFUSED)
+        self.assertEqual(self.manifest.read_bytes(), raw.encode("utf-8"))
+
+    def test_expect_order_does_not_matter(self):
+        self.write_manifest([self.pin("a", "1", generator="g0"), self.pin("b", "1", generator="g0")])
+        expect = self.write_expect([
+            {"id": "b", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"]},
+            {"id": "a", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"]},
+        ])
+        code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2", "b": "2"}))
+        self.assertEqual(code, rr.EXIT_OK)
+
+    def test_expect_entry_without_a_string_id_is_an_error(self):
+        self.write_manifest([self.pin("a", "1", generator="g0")])
+        expect = self.write_expect([{"old": "1", "new": "2"}])
+        code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2"}))
+        self.assertEqual(code, rr.EXIT_ERROR)
 
     def test_write_failure_exits_two_and_leaves_the_file(self):
         original = self.write_manifest([self.pin("a", "1", generator="g0")])
