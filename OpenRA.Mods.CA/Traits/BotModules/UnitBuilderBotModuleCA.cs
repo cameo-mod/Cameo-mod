@@ -3722,7 +3722,7 @@ namespace OpenRA.Mods.CA.Traits
 		string rollDeficitKey = null;
 		Dictionary<string, int> rollDeficits = [];
 		Dictionary<string, int> rollCounts = [];
-		var rollTotal = 0;
+		int rollTotal;
 
 		Dictionary<string, int> RollRoleDeficits(IBotUnitRoles roles, HashSet<string> feasible)
 		{
@@ -3735,7 +3735,10 @@ namespace OpenRA.Mods.CA.Traits
 			var manager = player.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>().FirstEnabledTraitOrDefault();
 			var mix = manager?.Info.UseRoleMix == true && !ablateRoleMix.Off(player, AblationIds.RoleMix) ? manager.Info.RoleMix : null;
 			if (roles == null || mix == null || mix.Count == 0)
+			{
+				rollDeficitTick = world.WorldTick;
 				return rollDeficits;
+			}
 
 			if (rollDeficitTick != world.WorldTick)
 			{
