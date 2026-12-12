@@ -794,6 +794,58 @@ namespace OpenRA.Mods.CA.Traits
 				Info.UnitRollFirstBoost, Info.UnitRollFirstRampTicks, Info.UnitRollFirstCap,
 				Info.CoreFocusSharePct, Info.CoreFocusCount, Info.CoreFocusMaxPct, Info.CoreFocusBankPct, Info.TechLeanTopPct, Info.TechLeanBankPct,
 				Info.UnitRollFirstDueTicks, Info.UnitRollFirstDueCash);
+		// ub.roll.* learnables (the table's override seam): a learned value is the yaml prior scaled by the provider's permille (RefineryLearn's rule) and clamped to the knob's bounds.
+		// With no provider, or no value for the knob, the override is cleared and the yaml value stands (behaviour unchanged).
+		IBotLearnedKnobs rollKnobs;
+		bool rollKnobsResolved;
+		int rollKnobsTick = int.MinValue;
+
+		// The floor's fixed hard bound (not learned): min > 0 so production never fully stops, max <= 100.
+		const int RollFloorMin = 1;
+		const int RollFloorMax = 100;
+
+		void ResolveRollKnob(string key, int prior, int min, int max)
+		{
+			if (rollKnobs != null && rollKnobs.TryResolvePermille("ub.roll." + key, out var permille))
+				RollParameters.Override(key, (int)Math.Clamp(((long)prior * Math.Max(0, permille) + 500) / 1000, min, max));
+			else
+				RollParameters.ClearOverride(key);
+		}
+
+		// A perf budget, not a behaviour number: the pass runs once per this many ticks (LearnAll refreshes its own cache on the same period). Every roll in between sees the same values.
+		const int RollKnobsPeriod = 250;
+
+		void ApplyLearnedRollKnobs()
+		{
+			if (rollKnobsTick != int.MinValue && world.WorldTick - rollKnobsTick < RollKnobsPeriod)
+				return;
+
+			rollKnobsTick = world.WorldTick;
+			if (!rollKnobsResolved)
+			{
+				rollKnobsResolved = true;
+				rollKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			}
+
+			ResolveRollKnob(UnitRollTable.FloorKey, Info.UnitRollFloorPct, RollFloorMin, RollFloorMax);
+
+			// The family knobs: each listed type's fraction, each personality bias (early and late) and each mode-profile strength. The priors are the yaml values; the keys are the table's own.
+			foreach (var unit in Info.UnitsToBuild.Keys)
+				ResolveRollKnob(UnitRollTable.FractionKey(unit), Info.UnitsToBuild[unit], 0, UnitRollTable.MaxValue);
+
+			if (Info.UnitRollBias != null)
+				foreach (var bias in Info.UnitRollBias)
+					ResolveRollKnob("bias." + bias.Key, bias.Value, 0, UnitRollTable.MaxValue);
+
+			if (Info.UnitRollBiasLate != null)
+				foreach (var bias in Info.UnitRollBiasLate)
+					ResolveRollKnob("biaslate." + bias.Key, bias.Value, 0, UnitRollTable.MaxValue);
+
+			if (Info.UnitRollProfiles != null)
+				foreach (var profile in Info.UnitRollProfiles)
+					ResolveRollKnob(UnitRollTable.StrengthKey(profile.Key), profile.Value, 0, UnitRollTable.MaxValue);
+		}
+
 		string rollPersonality = "";
 		bool rollFirst;
 
@@ -2375,7 +2427,9 @@ namespace OpenRA.Mods.CA.Traits
 					// UNIT-ALL-01: no candidate left for the roll ends this queue's fill; the composition fallback and the two floor picks below belong to the layers the roll replaces.
 					if (roll && unit == null)
 					{
-						PickNone(queue, skip.Count, held, batch);
+						// no_buildable was logged by PickEmpty inside the roll; none_affordable is logged here, once per visit.
+						if (rollNoneAffordable)
+							PickNone(queue, skip.Count, held, batch);
 						// the composition (now only a bias profile) ends with the fill, as it did when the old pick came up empty
 						// ub_affordable_pool: nothing affordable is not an empty composition (refusing every member one by one, as the row-off path does, leaves skip non-empty too)
 						if (skip.Count == 0 && !rollNoneAffordable && activeComposition != null && CompositionAppliesToCategory(activeComposition, queue.Info.Type))
@@ -3387,7 +3441,12 @@ namespace OpenRA.Mods.CA.Traits
 			PickTraceRollStart();
 			var table = Info.UnitsToBuild;
 			if (table == null || table.Count == 0)
+			{
+				PickEmpty(queue, skip.Count, new HashSet<string>(StringComparer.Ordinal));
 				return null;
+			}
+
+			ApplyLearnedRollKnobs();
 
 			var items = new List<ActorInfo>();
 			rollExcluded.Clear();

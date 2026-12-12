@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -38,6 +39,44 @@ namespace OpenRA.Mods.CA.Traits
 
 			return BaseBuilderQueueEvalCA.PlaceRefusalClass(false, false,
 				distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell));
+		}
+
+		// CRAWL FULL COMMIT S1-b (checklist 02, C6), log only: the cause of the same placement-test refusal, by who or what holds the cell. First hit wins, in the order of the engine's own test:
+		// an actor or a building (or its bib) on a footprint tile, named by its owner; then the ground (a refusing tile with a resource on the footprint = resource, else terrain); then not adjacent
+		// to buildable area. Read for the DEV log only: it may see an occupant the bot cannot, so no decision may ever read this value.
+		int CrawlRefusedCauseOf(CPos cell, ActorInfo actorInfo, BuildingInfo bi, Actor producer, bool distanceToBaseIsImportant)
+		{
+			var influence = world.WorldActor.TraitOrDefault<BuildingInfluence>();
+			foreach (var t in bi.Tiles(cell))
+			{
+				if (!world.Map.Contains(t))
+					continue;
+
+				var occupant = world.ActorMap.GetActorsAt(t).FirstOrDefault() ?? influence?.GetBuildingsAt(t).FirstOrDefault();
+				if (occupant != null)
+					return CrawlOccupantCause(occupant);
+			}
+
+			if (!StaticallyPlaceable(cell, bi))
+			{
+				var resources = world.WorldActor.TraitOrDefault<IResourceLayer>();
+				var onResource = false;
+				if (resources != null)
+					foreach (var t in bi.Tiles(cell))
+						onResource |= world.Map.Contains(t) && resources.GetResource(t).Type != null;
+
+				return CrawlRefusedCause.OfGround(true, onResource, false);
+			}
+
+			return CrawlRefusedCause.OfGround(false, false,
+				distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell));
+		}
+
+		int CrawlOccupantCause(Actor a)
+		{
+			var own = a.Owner == player;
+			var relation = own || a.Owner.NonCombatant ? PlayerRelationship.Neutral : player.RelationshipWith(a.Owner);
+			return CrawlRefusedCause.OfOccupant(own, relation == PlayerRelationship.Ally, relation == PlayerRelationship.Enemy);
 		}
 
 		// X4: the extras of one exhausted verdict, computed once per verdict (not per candidate): the link's footprint size, and the cheapest OTHER crawl-link type of this queue category whose

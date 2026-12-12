@@ -256,6 +256,9 @@ namespace OpenRA.Mods.CA.Traits
 			public CPos? FirstRefusedPlace;
 			public int GapCells;
 
+			/// <summary>CRAWL FULL COMMIT S1-b (C6, log only): the <see cref="RejectedPlace"/> refusals counted by cause, indexed by <see cref="CrawlRefusedCause"/>. Null unless a DEV build runs with the crawl decision log active.</summary>
+			public int[] RefusedCauses;
+
 	#if CAMEO_DEV_LOGGING
 			/// <summary>DEV only (an official release has no search counters): the stream's generation and the visits it has had, the whole search's cost, and its cost split by part.</summary>
 			public int Generation;

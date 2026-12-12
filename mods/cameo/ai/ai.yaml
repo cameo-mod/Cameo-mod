@@ -4680,6 +4680,8 @@ Player:
 	BotTeamObservation:
 		RequiresCondition: genericbot
 		TeamVisibleSet01: true
+		# TEAM-VISIBLE-PERF-01 (row team_visible_fog_first): the team pass asks the fog first, so a cloaked enemy under fog no longer walks every cloak detector per member; same list, less time.
+		TeamVisibleFogFirst: true
 	TacticalMapBotModule:
 		RequiresCondition: genericbot
 		TopologyLocomotors: tracked

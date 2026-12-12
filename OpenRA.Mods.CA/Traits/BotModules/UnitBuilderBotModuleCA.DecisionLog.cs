@@ -65,9 +65,10 @@ namespace OpenRA.Mods.CA.Traits
 		// Fable F1 (R_BDL_SINK_02): the PickTrace* methods are [Conditional("CAMEO_DEV_LOGGING")], so a call to them (and anything inside them) is
 		// compiled out of a normal build. The pick sites call these plain wrappers instead: the decision record is written in every build,
 		// the DEV CSV trace only where it is compiled in.
+		// A roll found no member that passes the cash, reserve and depth terms (ub_affordable_pool): the fill ends for the visit. "no_buildable" (nothing listed is buildable) is PickEmpty's row.
 		void PickNone(ProductionQueue queue, int refused, int held, ProducerServiceBatch batch)
 		{
-			NotePick(queue, "no_candidate", null, 0, refused, false);
+			NotePick(queue, "none_affordable", null, 0, refused, false);
 			PickTraceNone(queue, refused, held, batch);
 		}
 
@@ -83,15 +84,16 @@ namespace OpenRA.Mods.CA.Traits
 			PickTraceAccept(queue, refused, name, held, gateCost, fullCost, paygo, leaned, batch);
 		}
 
+		// The roll list has no buildable member (or the config lists none): one row per visit, reason "no_buildable". Its DEV trace row keeps the wave roles.
 		void PickEmpty(ProductionQueue queue, int refused, HashSet<string> queueRoles)
 		{
-			NotePick(queue, "empty", null, 0, refused, false);
+			NotePick(queue, "no_buildable", null, 0, refused, false);
 			PickTraceEmpty(queue, refused, queueRoles);
 		}
 
 		/// <summary>
-		/// One pick outcome for a queue: "queued", "refused_&lt;why&gt;", "no_candidate" or "empty". BDL-ALL-01: a pick of a unit (queued or
-		/// refused) is written every time; "no_candidate" and "empty" (no unit was picked) stay change-only. The refusal reason is joined
+		/// One pick outcome for a queue: "queued", "refused_&lt;why&gt;", "no_buildable" or "none_affordable" (the roll's no-unit outcomes; one row per visit). BDL-ALL-01: a pick of a unit (queued or
+		/// refused) is written every time; "no_buildable" and "none_affordable" (no unit was picked) stay change-only. The refusal reason is joined
 		/// here, after the log check, so a normal game with the log off builds no string (Fable R_BDL_SINK_02 note).
 		/// </summary>
 		void NotePick(ProductionQueue queue, string reason, string unit, int cost, int refused, bool everyPick, string why = null)

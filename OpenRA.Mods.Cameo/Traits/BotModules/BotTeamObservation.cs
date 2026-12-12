@@ -46,13 +46,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly TeamVisibleSetCore<Actor> core = new();
 		readonly List<Actor> candidates = new();
 		int declinedTick = -1;
+
+		// TEAM-VISIBLE-PERF-01 (fog first): each enemy candidate's default visibility trait, found once per actor id (an actor's trait set never changes). A null value means
+		// no pre-test for that actor (it has none, or more than one): the pass then makes the full engine call alone, exactly as before.
+		readonly Dictionary<uint, (Actor Actor, IDefaultVisibility Visibility)> defaultVisibility = new();
+		readonly List<uint> defaultVisibilityGone = new();
+		readonly bool[] livingMember = new bool[TeamVisibleSetCore<Actor>.MaxMembers];
+		int defaultVisibilityPruneTick;
+		int fogFirstOn;
+		bool fogFirstOff;
 #if CAMEO_DEV_LOGGING
 		int declinedPasses;
 		int lastDeclineLogTick = -250; // not int.MinValue: tick - int.MinValue overflows negative and the first line would never print
 #endif
 
-		/// <summary>The most visibility calls one pass may make (enemy-owned actors x living members). About 100-200 ns each, so a pass stays under 5 ms. More = the pass is declined for the tick.</summary>
+		/// <summary>
+		/// The most visibility calls one pass may make (enemy-owned actors x living members). About 100-200 ns each for an uncloaked enemy, so a pass stays under 5 ms.
+		/// More = the pass is declined for the tick. TEAM-VISIBLE-PERF-01: a cloaked enemy's full call walks every cloak detector in the world, so without the fog pre-test
+		/// the real cost per call was about ten times higher (12-12 6v6) and the budget never declined while passes took 5-20 ms.
+		/// </summary>
 		public const int PassBudgetCalls = 24000;
+
+		/// <summary>TEAM-VISIBLE-PERF-01: how often the default-visibility table drops actors that died or left the world. A memory bound, not a behaviour number.</summary>
+		public const int DefaultVisibilityPruneTicks = 1500;
 
 		public int Tick => core.Tick;
 
@@ -90,6 +106,59 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public bool IsVisibleTo(uint id, OpenRA.Player member) => bits.TryGetValue(member, out var bit) && core.IsVisibleTo(id, bit);
 
+		/// <summary>
+		/// TEAM-VISIBLE-PERF-01: a member's vote for the fog pre-test, given once when it joins. The pre-test is used only while every member asked for it. The kept list and
+		/// every bit are the same either way; only the cost differs.
+		/// </summary>
+		public void VoteFogFirst(bool on)
+		{
+			if (on)
+				fogFirstOn++;
+			else
+				fogFirstOff = true;
+		}
+
+		public bool FogFirst => fogFirstOn > 0 && !fogFirstOff;
+
+		/// <summary>
+		/// TEAM-VISIBLE-PERF-01: the engine's default visibility trait of <paramref name="a"/> (the one the Actor keeps for CanBeViewedByPlayer), or null when the pass must not
+		/// pre-test: no such trait, or more than one (the lint allows one; the Actor constructor keeps the last). Found once per actor id.
+		/// </summary>
+		IDefaultVisibility DefaultVisibilityOf(Actor a)
+		{
+			if (defaultVisibility.TryGetValue(a.ActorID, out var known))
+				return known.Visibility;
+
+			IDefaultVisibility found = null;
+			var count = 0;
+			foreach (var t in a.TraitsImplementing<IDefaultVisibility>())
+			{
+				found = t;
+				count++;
+			}
+
+			var visibility = count == 1 ? found : null;
+			defaultVisibility[a.ActorID] = (a, visibility);
+			return visibility;
+		}
+
+		/// <summary>TEAM-VISIBLE-PERF-01: every <see cref="DefaultVisibilityPruneTicks"/>, drop the entries of actors that died or left the world (one re-read if they come back).</summary>
+		void PruneDefaultVisibility(int tick)
+		{
+			if (tick - defaultVisibilityPruneTick < DefaultVisibilityPruneTicks)
+				return;
+
+			defaultVisibilityPruneTick = tick;
+			foreach (var entry in defaultVisibility)
+				if (entry.Value.Actor.IsDead || !entry.Value.Actor.IsInWorld)
+					defaultVisibilityGone.Add(entry.Key);
+
+			foreach (var id in defaultVisibilityGone)
+				defaultVisibility.Remove(id);
+
+			defaultVisibilityGone.Clear();
+		}
+
 		/// <summary>Completes the pass for the current world tick (once per tick, whoever asks first).</summary>
 		public void Refresh(World world)
 		{
@@ -115,6 +184,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var a in world.Actors)
 				if (!a.IsDead && enemyOwners.Contains(a.Owner))
 					candidates.Add(a);
+#if CAMEO_DEV_LOGGING
+			// TEAM-VISIBLE-PERF-01 D0: the walk's share of the pass (world.Actors walk + owner filter), for the RCA split in the next DEV playtest.
+			var walkUs = (long)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMicroseconds;
+			var candidateCount = candidates.Count;
+			var fullCalls = 0;
+			var fogSkipped = 0;
+#endif
 
 			var living = 0;
 			foreach (var m in members)
@@ -140,24 +216,53 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			core.Begin();
+			var fogFirst = FogFirst;
+			for (var i = 0; i < members.Count; i++)
+				livingMember[i] = members[i].WinState == WinState.Undefined;
+
 			foreach (var a in candidates)
 			{
+				// TEAM-VISIBLE-PERF-01 (fog first): CanBeViewedByPlayer is (every visibility modifier) AND (the default visibility). Today the only modifier is the engine Cloak, whose
+				// sim-path test walks every DetectCloaked actor in the world; the default visibility is a shroud or frozen-state read. Every term is a pure read, so asking the
+				// default visibility first and making the full call only when it says visible gives the same bit, and a cloaked enemy under a member's fog no longer walks the
+				// detectors for that member. pre == null (switch off, or no single default visibility trait) = the full call alone, as before.
+				var pre = fogFirst ? DefaultVisibilityOf(a) : null;
 				var mask = 0UL;
 				for (var i = 0; i < members.Count; i++)
-					if (members[i].WinState == WinState.Undefined && a.CanBeViewedByPlayer(members[i]))
+				{
+					if (!livingMember[i])
+						continue;
+
+					if (pre != null && !pre.IsVisible(a, members[i]))
+					{
+#if CAMEO_DEV_LOGGING
+						fogSkipped++;
+#endif
+						continue;
+					}
+
+#if CAMEO_DEV_LOGGING
+					fullCalls++;
+#endif
+					if (a.CanBeViewedByPlayer(members[i]))
 						mask |= TeamVisibleSetCore<Actor>.BitOf(i);
+				}
 
 				core.Add(a.ActorID, a, mask);
 			}
 
 			core.End(tick);
 			candidates.Clear();
+			if (fogFirst)
+				PruneDefaultVisibility(tick);
+
 			SimAgg.End(span, SimPass.BotModule, typeof(TeamVisibleBoard));
 #if CAMEO_DEV_LOGGING
 			// S1 (Fable review): the pass is (all enemy-owned actors) x (living members) visibility calls inside one bot's tick. A pass of 1 ms or more is logged so the cost shows in a 6v6.
 			var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 			if (ms >= 1.0)
-				Log.Write("debug", $"TEAM-VISIBLE pass tick={tick} members={members.Count} kept={core.Items.Count} ms={ms:F2}");
+				Log.Write("debug", $"TEAM-VISIBLE pass tick={tick} members={members.Count} kept={core.Items.Count} ms={ms:F2}"
+					+ $" candidates={candidateCount} walk_us={walkUs} full_calls={fullCalls} fog_skipped={fogSkipped} fog_first={(fogFirst ? 1 : 0)}");
 #endif
 		}
 	}
@@ -168,6 +273,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		[Desc("BOT-WORLD-MODEL-01 step 4 switch (row team_visible_set): off = the bot never joins a board and every reader keeps its own scan.")]
 		public readonly bool TeamVisibleSet01 = false;
+
+		[Desc("TEAM-VISIBLE-PERF-01 switch (row team_visible_fog_first): the team pass asks each enemy's default visibility (shroud, fog or frozen state) before the full engine call,",
+			"so a cloaked enemy under a member's fog no longer walks every cloak detector for that member. The kept list and every mask bit are the same; only the cost changes.",
+			"Used while every member of the board has it on. Off = the full call for every (enemy, member) pair.")]
+		public readonly bool TeamVisibleFogFirst = false;
 
 		public override object Create(ActorInitializer init) { return new BotTeamObservation(init.Self, this); }
 	}
@@ -221,7 +331,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var candidate = TeamBrain.For(world, player).Board<TeamVisibleBoard>();
 			if (candidate.Register(player) >= 0)
+			{
 				board = candidate;
+				board.VoteFogFirst(Info.TeamVisibleFogFirst);
+			}
 		}
 	}
 }

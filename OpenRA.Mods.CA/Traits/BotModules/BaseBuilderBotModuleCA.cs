@@ -973,6 +973,18 @@ namespace OpenRA.Mods.CA.Traits
 			return BaseFix02CA.SafetyBlocksAll(safe);
 		}
 
+#if CAMEO_DEV_LOGGING
+		// CRAWL FULL COMMIT S1 (design 02 section 7), DEV log only: hand a sent placement order to the planner for its placement_plan row. Changes nothing.
+		internal void NotePlacementPlanDev(string item, CPos cell, string type, bool placeBuilding, bool advisedDefence, bool refineryClaimed)
+		{
+			if (expansionTargetProviders == null)
+				return;
+
+			foreach (var provider in expansionTargetProviders)
+				provider.PlacementPlanDev(item, cell, type, placeBuilding, advisedDefence, refineryClaimed);
+		}
+#endif
+
 		/// <summary>BASE-12: the first wanting provider whose field is safe (or has no field); null when none. The refinery's SITE follows this claim, not the head claim.</summary>
 		public IBotExpansionTargetProvider ExpansionWantsRefinerySafe()
 		{
