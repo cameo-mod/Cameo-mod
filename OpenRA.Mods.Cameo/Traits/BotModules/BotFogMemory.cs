@@ -100,6 +100,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public bool ZoneBacked => zones != null;
 
+		/// <summary>The zone topology object this memory answers in (null on the grid): part of the key of a shared roll-up, because two bots hold two topology objects with their own counters.</summary>
+		internal object ZoneSource => zones;
+
 		/// <summary>
 		/// The generation of the index space this memory currently answers in: the zone
 		/// topology's adopted generation, constant 0 on the grid. A bridge re-cut bumps it —
@@ -343,6 +346,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public int Observe(OpenRA.Player enemy, IEnumerable<Actor> enemyActors, int tick, FrozenSnapshot frozenSnapshot = null)
 		{
+			if (TeamMemoryOn && ObserveByTeam(enemy, out var teamHarvesters))
+				return teamHarvesters;
+
+			ownTableVersion++; // the own walk writes the own table (key of the harvester view)
 			if (!styleObserverResolved)
 			{
 				styleObserver = viewer.PlayerActor.TraitOrDefault<ObservedStyleBotModule>();
@@ -407,6 +414,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			ForgetUnseen(table, visibleIds, viewer.Shroud.IsVisible, tick, info.ObservationTimeoutTicks,
 				estimate == null ? null : (record, inView) => EstimateForgotten(estimate, record, inView));
+#if CAMEO_DEV_LOGGING
+			VerifyAgainstTeam(enemy);
+#endif
 			return visibleHarvesters;
 		}
 
@@ -486,6 +496,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// the viewer has no layer, so Observe falls back to its own walk.</summary>
 		public FrozenSnapshot SnapshotFrozen(ICollection<OpenRA.Player> enemies)
 		{
+			if (TeamServes(enemies))
+				return null;
+
 			// One walk per enemy is the old cost: the snapshot only pays off from two enemies up (1v1 keeps the single walk).
 			var frozen = viewer.FrozenActorLayer;
 			if (frozen == null || enemies == null || enemies.Count < 2 || !info.UseSharedFrozenSnapshot
@@ -534,6 +547,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public IReadOnlyCollection<ObservedActor> Remembered(OpenRA.Player enemy)
 		{
+			if (TeamReads(enemy))
+				return team.Remembered(enemy);
+
 			return Table(enemy).Values;
 		}
 
@@ -546,9 +562,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var tick = viewer.World.WorldTick;
 			foreach (var (enemy, table) in tables)
+			{
+				// An enemy the team board covers is read from the team table below (one source per enemy, never both).
+				if (TeamReads(enemy))
+					continue;
+
 				foreach (var seen in table.Values)
 					if (seen.Detector && seen.DetectorRangeCells > 0 && tick - seen.LastSeenTick <= maxAgeTicks)
 						yield return new BotKnownDetector(seen.Location, seen.DetectorRangeCells, seen.LastSeenTick, enemy);
+			}
+
+			if (teamServing && TeamMemoryOn)
+				foreach (var detector in team.KnownDetectors(maxAgeTicks))
+					yield return detector;
 		}
 
 		Dictionary<uint, ObservedActor> Table(OpenRA.Player enemy)

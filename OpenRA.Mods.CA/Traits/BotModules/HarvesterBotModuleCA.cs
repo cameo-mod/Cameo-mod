@@ -193,6 +193,42 @@ namespace OpenRA.Mods.CA.Traits
 		BotCooldown scanForIdleHarvestersCooldown;
 		int respondToAttackCooldown = 40; // prevent too many responses to the same wave of attacks
 		bool firstTick = true;
+
+		// BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts): the ONE door for the enemy counts per resource-map indice. When the bot's team memory serves a view (row on) the counts are the
+		// remembered ones (the engine's friendly counts still subtracted); otherwise they are the engine's live counts exactly as before. No other line of this module reads the engine enemy counts.
+		IBotTeamMemory teamMemory;
+		bool teamMemoryResolved;
+		IndiceEnemyView enemyView;
+
+		void RefreshEnemyView()
+		{
+			enemyView = null;
+			if (!teamMemoryResolved)
+			{
+				teamMemory = player.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
+				teamMemoryResolved = true;
+			}
+
+			if (teamMemory != null)
+				teamMemory.TryEnemyIndiceView(resourceMapModule, out enemyView);
+		}
+
+		// The own-indice test: raw enemy counts above 0 (no friendly subtraction), as the engine's.
+		bool IndiceHasEnemy(ResourceIndice indice, int index) =>
+			enemyView != null ? enemyView.OwnEnemyPresent(index) : indice.EnemyBaseCount > 0 || indice.EnemyUnitCount > 0;
+
+		// The neighbour read: the engine's GetNearbyIndicesThreat (one floor at 0 on each sum), on remembered counts when a view serves.
+		(int EnemyUnit, int EnemyBase) NearbyEnemyThreat(int index)
+		{
+			if (enemyView != null)
+			{
+				enemyView.Nearby(index, out var unit, out var enemyBase);
+				return (unit, enemyBase);
+			}
+
+			var (_, engineUnit, engineBase) = resourceMapModule.GetNearbyIndicesThreat(index);
+			return (engineUnit, engineBase);
+		}
 		bool limitsRechecked;
 
 		BotLimits botLimits;
@@ -612,6 +648,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		void FindAndOrderLowEffectHarvesterOnResourceMap(IBot bot)
 		{
+			RefreshEnemyView();
 			CPos? worstEffectIndice = null;
 			var worstEffectHarvesterCount = int.MaxValue;
 
@@ -644,11 +681,11 @@ namespace OpenRA.Mods.CA.Traits
 
 				// If there is enemy in indice, reduce attraction by indiceSideLengthSquare << 4
 				// If there is enemy in the nearby indices. reduce attraction by indiceSideLengthSquare >> 5 (equals to initial attraction)
-				if (baseIndice.EnemyBaseCount > 0 || baseIndice.EnemyUnitCount > 0)
+				if (IndiceHasEnemy(baseIndice, i))
 					attraction -= indiceSideLengthSquare << 4;
 				else
 				{
-					var (indiceCount, nearbyEnemy, nearbyEnemyBase) = resourceMapModule.GetNearbyIndicesThreat(i);
+					var (nearbyEnemy, nearbyEnemyBase) = NearbyEnemyThreat(i);
 					if (nearbyEnemyBase + nearbyEnemy > 0)
 						attraction -= indiceSideLengthSquare >> 5;
 				}
@@ -771,6 +808,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (indexCount == 0)
 				return;
 
+			RefreshEnemyView();
 			threatProviders ??= player.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
 			var leases = BotUnitLeases.Of(player);
 			var owner = nameof(HarvesterBotModuleCA);
@@ -812,11 +850,11 @@ namespace OpenRA.Mods.CA.Traits
 				if (indice.PlayerRefineryCount <= 0 && lack > 0)
 					lack = 1;
 
-				if (indice.EnemyBaseCount > 0 || indice.EnemyUnitCount > 0)
+				if (IndiceHasEnemy(indice, i))
 					attraction -= indiceSideLengthSquare << 4;
 				else
 				{
-					var (_, nearbyEnemy, nearbyEnemyBase) = resourceMapModule.GetNearbyIndicesThreat(i);
+					var (nearbyEnemy, nearbyEnemyBase) = NearbyEnemyThreat(i);
 					if (nearbyEnemyBase + nearbyEnemy > 0)
 						attraction -= indiceSideLengthSquare >> 5;
 				}
@@ -959,10 +997,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (indice == null || !indiceLookup.TryGetValue(indice.IndiceIndex, out var i))
 				return true;
 
-			if (indice.EnemyBaseCount > 0 || indice.EnemyUnitCount > 0)
+			if (IndiceHasEnemy(indice, i))
 				return false;
 
-			var (_, nearbyEnemy, nearbyEnemyBase) = resourceMapModule.GetNearbyIndicesThreat(i);
+			var (nearbyEnemy, nearbyEnemyBase) = NearbyEnemyThreat(i);
 			return nearbyEnemy + nearbyEnemyBase <= 0;
 		}
 
@@ -1034,6 +1072,8 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var avoidanceCostForBin = new Dictionary<int2, int>();
+			RefreshEnemyView();
+			var binView = enemyView;
 			var cellRadius = Info.HarvesterEnemyAvoidanceRadius.Length / 1024;
 			var minCellCost = harv.Mobile.Locomotor.Info.TerrainSpeeds.Values.Min(ti => ti.Cost);
 			var cellCostMultiplier = Info.HarvesterEnemyAvoidanceCostMultipler;
@@ -1045,8 +1085,15 @@ namespace OpenRA.Mods.CA.Traits
 					cell.Y / cellRadius);
 			}
 
-			static int CalculateAvoidanceCostForBin(World world, int2 bin, int cellRadius, Actor actor, int minCellCost, int cellCostMultipler)
+			static int CalculateAvoidanceCostForBin(World world, int2 bin, int cellRadius, Actor actor, int minCellCost, int cellCostMultipler, IndiceEnemyView view)
 			{
+				// Row bwm_harvester_counts: the enemies in the bin are the remembered ones (the box of half-side bin radius around the bin centre, as the engine's), not the live actor map.
+				if (view != null)
+				{
+					view.CountInBox(new CPos(bin.X * cellRadius + cellRadius / 2, bin.Y * cellRadius + cellRadius / 2), cellRadius, out var rememberedBase, out var rememberedUnit);
+					return (rememberedBase + rememberedUnit) * minCellCost * cellCostMultipler;
+				}
+
 				// Bins are overlapping, this allows actors to apply threat in both directions when they're at the edge.
 				// If the bins didn't overlap, actors along the edge of a bin only affect that bin, and not the bin next to it,
 				// despite the fact the are an equal risk to both.
@@ -1073,7 +1120,7 @@ namespace OpenRA.Mods.CA.Traits
 					// PERF: Calculate a "bin" for a threat area.
 					// This allows future custom cost checks to reuse the result for that area,
 					// rather than calculating it fresh for every cell explored for the path.
-					avoidanceCost = CalculateAvoidanceCostForBin(world, bin, cellRadius, actor, minCellCost, cellCostMultiplier);
+					avoidanceCost = CalculateAvoidanceCostForBin(world, bin, cellRadius, actor, minCellCost, cellCostMultiplier, binView);
 					avoidanceCostForBin.Add(bin, avoidanceCost);
 					return avoidanceCost;
 				});

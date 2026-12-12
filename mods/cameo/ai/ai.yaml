@@ -4583,6 +4583,12 @@ Player:
 	MasterAiBotModule:
 		UseTeamVisibleSituationScan: true
 		EnemyEstimate: true # BOT_ARMY_ESTIMATE E0 (shadow only: the DEV enemy_estimate rows, no reader)
+		# BOT-WORLD-MODEL-01 step 5 slice 1 (row bwm_team_memory, neutral; needs the step 4 team visible set above): one enemy memory per shared-vision team instead of one per bot. Off = every bot keeps its own table. Pinned in TeamMemoryWiringTest.
+		TeamMemory01: true
+		# BOT-WORLD-MODEL-01 step 5 slice 2 (row bwm_team_regions, neutral; needs bwm_team_memory): the per-region roll-up comes from the team board where it serves the enemy. Off = every bot rolls up its own table. Pinned in TeamMemoryWiringTest.
+		TeamRegions01: true
+		# BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts, neutral; co-armed with bwm_team_memory): the harvester's enemy counts per resource-map indice come from remembered enemy records (the team table, else the bot's own table) instead of the live engine counts; an enemy nobody on the team has seen no longer counts. Off = the engine counts. Pinned in TeamHarvesterCountsTest.
+		HarvesterTeamCounts01: true
 		StalemateUrgencyEnabled: true
 		RaidFailuresBeforeDormant: 2
 		RequiresCondition: genericbot
