@@ -15,7 +15,7 @@ learnables:
         owner: EngagementPriorsBotModule.cs:EngagementPriorsBotModule; CombatVetoBotModule.cs:CombatVetoBotModule
         bounds: min=500,max=2000,safety_floor=500,unit=permille
         feature_schema: E.seen.predicted_trade,E.outcome,E.score,E.truth_offline,map_features,own_role,enemy_role,range_band,phase
-        credit_metric: actual_minus_predicted_trade
+        credit_metric: actual_over_predicted_trade_ratio
         method: shrinkage_integer_additive_hinge_regression
         scope_keys: faction,matchup,map_feature_vector,own_role,enemy_role,range_band,phase
         fitter: tools/ai/fit_engagement_priors.py
@@ -39,7 +39,7 @@ learnables:
         owner: BotLearnedPriors.cs:BotLearnedPriors; EngagementPriorsBotModule.cs:EngagementPriorsBotModule
         bounds: min=50,max=150,safety_floor=50,unit=effective_weight_percent
         feature_schema: E.role_losses,E.role_kills,E.score,map_features,own_role,enemy_role,phase
-        credit_metric: trade_per_cost_residual_after_predictor_calibration
+        credit_metric: raw_killed_over_lost_value_ratio
         method: hierarchical_smooth_regression
         scope_keys: faction,matchup,map_feature_vector,own_role,enemy_role,phase
         fitter: tools/ai/fit_arsenal_priors.py
@@ -58,9 +58,9 @@ learnables:
         rank: 3
         name: Engage / retreat threshold
         owner: BotLimits.cs:BotLimits; SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA
-        bounds: min=25,max=100,safety_floor=25,unit=force_ratio_percent
+        bounds: min=25,max=100,safety_floor=25,unit=retreat_multiplier_percent
         feature_schema: E.seen_force_ratio,E.seen_defences,E.urgency,map_features,squad_type,phase
-        credit_metric: next_fight_trade_plus_survival
+        credit_metric: median_predicted_force_ratio
         method: bayesian_smooth_threshold
         scope_keys: faction,matchup,doctrine,map_feature_vector,squad_type,phase
         fitter: tools/ai/fit_fight_learning.py
@@ -105,7 +105,7 @@ learnables:
         owner: BuildOrderKnobsBotModule.cs:BuildOrderKnobsBotModule
         bounds: min=800,max=1250,safety_floor=800,unit=knob_thousandths
         feature_schema: S.build_order,M.timeline,M.outcome,start_faction,map_features,doctrine
-        credit_metric: first_3000_tick_efficiency_with_final_margin_secondary
+        credit_metric: win_margin_speed_composite
         method: smooth_prototype_lower_confidence_bound_then_league_ab
         scope_keys: faction,matchup,map_feature_vector,doctrine
         fitter: tools/ai/tune_build_order.py
