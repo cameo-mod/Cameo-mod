@@ -48,9 +48,41 @@ namespace OpenRA.Mods.CA.Traits
 				? new CashAdmission(true, CashReason.Affordable, bank, reserve)
 				: new CashAdmission(false, bank > 0 ? CashReason.BelowReserve : CashReason.BankEmpty, bank, reserve);
 
+		// M8 building admission seam (B1 design 01 section 2): the armed stages, one bit per BaseBuildStage number (bit = stage number). A stage in the set
+		// has no A6 test on the armed path; every other start keeps AdmitBuilding. B6 gives S9; B1 gives S2 and S7; B7 and B5 add their bits later.
+		[System.Flags]
+		public enum PaygoStages
+		{
+			None = 0,
+			S1Power = 1 << 1,
+			S2ExpansionRefinery = 1 << 2,
+			S3Opening = 1 << 3,
+			S4AntiRush = 1 << 4,
+			S5CoreOnce = 1 << 5,
+			S6PassiveIncome = 1 << 6,
+			S7RefineryPerField = 1 << 7,
+			S8ProductionCycle = 1 << 8,
+			S9ExtraDefence = 1 << 9,
+			S10Fractions = 1 << 10,
+		}
+
+		/// <summary>True when the stage's bit is in the armed set. None is never armed.</summary>
+		public static bool Has(PaygoStages armed, BaseBuildStage stage) =>
+			stage != BaseBuildStage.None && (armed & (PaygoStages)(1 << (int)stage)) != 0;
+
+		/// <summary>The armed set for the two switches that can carry it: B6 (S9) and B1 (S2, S7). Both off = None = today.</summary>
+		public static PaygoStages PaygoFor(bool b6On, bool b1On) =>
+			(b6On ? PaygoStages.S9ExtraDefence : PaygoStages.None)
+			| (b1On ? PaygoStages.S2ExpansionRefinery | PaygoStages.S7RefineryPerField : PaygoStages.None);
+
+		/// <summary>The one building admission seam: an armed stage passes with no A6 test; every other start keeps AdmitBuilding.</summary>
+		public static bool AdmitStage(PaygoStages armed, BaseBuildStage stage, int bank, int cost, int reserve) =>
+			Has(armed, stage) || AdmitBuilding(bank, cost, reserve).Ok;
+
 		// B6 gate 19 (M8 addendum 09): the S9 extra-defence start has no A6 test on the armed path; every other start keeps AdmitBuilding.
+		// Kept as a forwarder so the B6 seam tests read the same; it is the armed-set overload with the B6 bit only.
 		public static bool AdmitStage(bool b6On, BaseBuildStage stage, int bank, int cost, int reserve) =>
-			(b6On && stage == BaseBuildStage.S9ExtraDefence) || AdmitBuilding(bank, cost, reserve).Ok;
+			AdmitStage(PaygoFor(b6On, false), stage, bank, cost, reserve);
 
 		// ---- Units (the fair producer pass) ----
 

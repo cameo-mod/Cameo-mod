@@ -95,7 +95,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void Gate19S9StartHasNoA6TestOnTheArmedPathOnly()
 		{
 			var pipeline = Source(Pipeline);
-			Assert.That(pipeline, Does.Contain("if (!CashLedger.AdmitStage(baseBuilder.UnitAdmissionB6On, c.Stage, s.Bank, startCost,"),
+			Assert.That(pipeline, Does.Contain("if (!CashLedger.AdmitStage(s.Paygo, c.Stage, s.Bank, startCost,"),
 				"S9 is skipped on the armed path; off = A6 as today");
 			Assert.That(pipeline, Does.Contain("OutmatchCA.StageReserve(c.Stage,"), "S10 keeps its A6 test and its OUTMATCH extra");
 		}

@@ -469,6 +469,11 @@ namespace OpenRA.Mods.CA.Traits
 			"Read through UnitAdmissionB6On (switches active and this flag). Armed in BaseBuilderBotModuleCA@generic only; classic is out. Off = today, bit for bit.")]
 		public readonly bool UnitAdmissionB6 = false;
 
+		[Desc("M8 B1 (B1 design 01 section 3, addendum 01): a start at S2 (expansion refinery and the S2b planner wants) or S7 (refinery per field) has no A6 test on the armed path.",
+			"Its other checks (A1-A5, the power-target check, the A7 claim, the duplicate-demand guard) stay as they are. Read through StageAdmissionB1On. Off = today, bit for bit.",
+			"Code default OFF; the arming (ai.yaml, BaseBuilderBotModuleCA@generic) is a separate commit after the independent review, the suite and the USER playtest.")]
+		public readonly bool StageAdmissionB1 = false;
+
 		[Desc("S8-CASH-HOLD: the longest a cash-only S8 hold lasts, in ticks, counted from the first sweep that saw the type blocked. Learnable (DEV training only).")]
 		public readonly int S8HoldMaxTicks = 750;
 
@@ -1197,6 +1202,12 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>B6 (M8 addendum 06/07/09): the unit-pass cash gates and the S9 reserve gate read this. Off when switches are inactive (classic) or the flag is off.</summary>
 		public bool UnitAdmissionB6On => switchesActive && Info.UnitAdmissionB6;
+
+		/// <summary>M8 B1: the S2 and S7 starts skip the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool StageAdmissionB1On => switchesActive && Info.StageAdmissionB1;
+
+		/// <summary>The armed admission set the sweep carries on its snapshot (B6 S9, B1 S2 and S7). None = today.</summary>
+		public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On);
 		AblationLatch ablateCapSpend; // CASH-LIVENESS-01
 		public bool CapSpendArmed => Info.CashLivenessCapSpend && switchesActive && !ablateCapSpend.Off(player, AblationIds.ClCapSpend);
 		IBotRequestPauseUnitProduction[] unitCapVotes;

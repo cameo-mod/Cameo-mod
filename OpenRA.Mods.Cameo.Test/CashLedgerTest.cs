@@ -154,7 +154,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var p = Source(Dir + "BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs");
 			Assert.That(p, Does.Contain("Bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep),"));
-			Assert.That(p, Does.Contain("if (!CashLedger.AdmitStage(baseBuilder.UnitAdmissionB6On, c.Stage, s.Bank, startCost, OutmatchCA.StageReserve(c.Stage, CashLedger.BuildingReserve(c.Stage, s.ProductionCashReserve, s.ReserveLean), s.OutmatchReserve)))"));
+			Assert.That(p, Does.Contain("if (!CashLedger.AdmitStage(s.Paygo, c.Stage, s.Bank, startCost, a6Reserve))"));
 
 			var d = Source(Dir + "BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01Defence.cs");
 			Assert.That(d, Does.Contain("var bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep);"));
