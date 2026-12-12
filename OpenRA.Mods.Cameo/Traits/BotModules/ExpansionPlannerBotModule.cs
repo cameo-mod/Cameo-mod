@@ -1552,6 +1552,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// The following normal replan must still revalidate all fields and observed reach.
 		}
 
+		// G_REF_2_PARK_ORPHAN_RCA_01 F1 (Fable PASS 88936e03): the ONE "field reached" step, shared by the hops <= 0 path (ChooseTarget) and the in-reach Placeable park
+		// (CrawlLinkInReachParks): the refinery-wait park, then the reached release. crawl_goal_commit (Fable C1): only the reached field's commit ends here; a farther committed
+		// goal stands (it is judged later). crawlRefineryParkedUntil is already in the saved crawl state, so this adds no saved field (Fable N2).
+		void CrawlFieldReached(int field, int tick)
+		{
+			crawlRefineryParkedUntil[field] = tick + Math.Max(1, Info.CrawlNoAdvanceParkTicks);
+			if (!CrawlGoalCommitOn || crawlCommitIndex == field)
+			{
+				RecordCrawlGoalReleased("reached");
+				crawlCommitIndex = -1;
+			}
+		}
+
 		bool CrawlRefineryWaitParked(int field) =>
 			crawlRefineryParkedUntil.TryGetValue(field, out var until) && world.WorldTick < until;
 		int[] crawlItinerary = Array.Empty<int>();
@@ -1654,14 +1667,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							RecordCrawlLinkStop(reached, tick);
 
 						// Timeout is neither service nor a placement failure. Leave queued work alone.
-					crawlRefineryParkedUntil[reached] = tick + Math.Max(1, Info.CrawlNoAdvanceParkTicks);
-
-					// crawl_goal_commit: only the reached field's commit ends here; a farther committed goal stands (it is judged below).
-					if (!CrawlGoalCommitOn || crawlCommitIndex == reached)
-					{
-						RecordCrawlGoalReleased("reached");
-						crawlCommitIndex = -1;
-					}
+					CrawlFieldReached(reached, tick);
 
 					crawlRefineryWait.Observe(-1, tick, 0);
 					itinerary = CrawlFieldLookahead.Replan(crawlCandidates.Where(f => f.Index != reached).ToArray(),

@@ -25,6 +25,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<int, CrawlRefineryFollow.Slot> crawlRefineryFollow = new();
 		readonly List<CrawlRefineryFollow.Slot> crawlRefineryFollowPass = new();
 
+		// G_REF_2_PARK_ORPHAN_RCA_01 C2: per field, how many follows ended expired (DEV only, not saved; a placed refinery clears it).
+		readonly Dictionary<int, int> crawlRefineryFollowRepeats = new();
+
 		// The stop of RecordCrawlLinkStop: the field's slot starts (or restarts), at the centre this plan scored it with.
 		void StartCrawlRefineryFollow(int field, int tick)
 		{
@@ -42,7 +45,40 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				center = first;
 
 			if (center.HasValue)
-				CrawlRefineryFollow.Start(crawlRefineryFollow, field, center.Value, tick);
+				CrawlRefineryFollow.Start(crawlRefineryFollow, field, center.Value, tick, crawlRefineryFollowRepeats.TryGetValue(field, out var repeat) ? repeat : 0);
+		}
+
+		// G_REF_2_PARK_ORPHAN_RCA_01 F2: does the claim hold the field? null = an anchor of the field is in the kept claim order and not blocked; else served / blocked / no_demand
+		// (CrawlRefineryFollow.ClaimDetailOf). The planner field index is the claim's resource field id (ResourceFieldIdForAnchor). The served test is AnchorServedOrPending's
+		// first clause. Reads the per-tick caches the claim probes share (DemandVerdict, FieldGateBlocks); the static world changes only at frame end, so a read here equals the
+		// claim's own read this tick.
+		string FollowClaimDetail(int field, int tick)
+		{
+			var inOrder = false;
+			foreach (var i in keptClaimOrder)
+			{
+				if (i < anchors.Count && ResourceFieldIdForAnchor(i) == field && !AnchorBlockedForClaims(i, tick))
+				{
+					inOrder = true;
+					break;
+				}
+			}
+
+			var anyServed = false;
+			var anyBlocked = false;
+			if (!inOrder)
+			{
+				for (var a = 0; a < anchors.Count; a++)
+				{
+					if (ResourceFieldIdForAnchor(a) != field)
+						continue;
+
+					anyServed |= RefLearnArmed ? RefineryDemand.Covers(DemandVerdict(a)) : a < lastAssigned.Length && lastAssigned[a] >= 0;
+					anyBlocked |= AnchorBlockedForClaims(a, tick);
+				}
+			}
+
+			return CrawlRefineryFollow.ClaimDetailOf(inOrder, anyServed, anyBlocked);
 		}
 
 		// Every replan while a slot is set: one observation per followed field, a row when it is due (blocker change, end, or 1500 ticks).
@@ -131,13 +167,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				var parked = parkedUntil.TryGetValue(slot.Field, out var until) && tick < until;
+				// G_REF_2_PARK_ORPHAN_RCA_01 C2 + F2: the wait park's end closes the follow (expired), and the claim detail names a field the claim does not hold.
+				var waitOver = !CrawlRefineryWaitParked(slot.Field);
 				var observation = new CrawlRefineryFollow.Observation(present, parked, near, queued, producing, noCash, valueCap,
-					lanesFull && !queued ? busyItem : null, earlierStage, wantsRefinery);
+					lanesFull && !queued ? busyItem : null, earlierStage, wantsRefinery, waitOver, FollowClaimDetail(slot.Field, tick));
 				if (!CrawlRefineryFollow.Advance(crawlRefineryFollow, slot, observation, tick, out var state, out var blocker))
 					continue;
 
-				decisionHub.Decisions.Commit(CrawlRefineryFollow.Line(Seat, tick, ModuleId, slot, refinery.Info?.Name, state, blocker,
-					CrawlRefineryFollow.DetailOf(observation, blocker)));
+				var detail = CrawlRefineryFollow.DetailOf(observation, blocker);
+				decisionHub.Decisions.Commit(CrawlRefineryFollow.Line(Seat, tick, ModuleId, slot, refinery.Info?.Name, state, blocker, detail));
+				if (CrawlRefineryFollow.Ends(state))
+				{
+					decisionHub.Decisions.Commit(CrawlRefineryFollow.EndLine(Seat, tick, ModuleId, slot, refinery.Info?.Name, state, blocker, detail));
+					CrawlRefineryFollow.NoteEnd(crawlRefineryFollowRepeats, slot.Field, state);
+				}
 			}
 		}
 	}

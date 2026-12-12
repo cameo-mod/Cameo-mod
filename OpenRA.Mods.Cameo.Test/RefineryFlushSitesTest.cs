@@ -289,7 +289,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheParkDecision()
 		{
-			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.Placeable, false, 30), Is.EqualTo(RefineryFlushPark.ParkPlaceable), "no link needed: the claim places it");
+			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.Placeable, false, 30), Is.EqualTo(RefineryFlushPark.ParkPlaceable), "no link needed: the field is reached (G_REF_2_PARK_ORPHAN_RCA_01 F1)");
 			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.None, false, 2), Is.EqualTo(RefineryFlushPark.ParkTouching), "D2: a link cannot make a flush cell");
 			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.None, false, 1), Is.EqualTo(RefineryFlushPark.ParkTouching));
 			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.None, false, 5), Is.EqualTo(RefineryFlushPark.Continue), "a gap: the route and the link go on");
@@ -298,11 +298,48 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var parks = Section(Source(Link01), "bool CrawlLinkInReachParks(List<CPos> buildingTiles)", "\n\t\t}\n");
 			var reach = parks.IndexOf("if (!CrawlLink01.EdgeInReach(frontierSq, Info.ReachCells))", StringComparison.Ordinal);
-			var owner = parks.IndexOf("if (RefineryFlushOn && !FlushInReachParks(target, frontierSq))\n\t\t\t\treturn false;", StringComparison.Ordinal);
+			var owner = parks.IndexOf("if (RefineryFlushOn)\n\t\t\t{\n\t\t\t\tvar decision = FlushInReachDecision(target, frontierSq);\n\t\t\t\tif (decision == RefineryFlushPark.Continue)\n\t\t\t\t\treturn false;", StringComparison.Ordinal);
 			var park = parks.IndexOf("crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;", StringComparison.Ordinal);
 			Assert.That(reach, Is.GreaterThanOrEqualTo(0));
 			Assert.That(owner, Is.GreaterThan(reach), "only a target already in the claim reach asks the owner");
 			Assert.That(park, Is.GreaterThan(owner), "switch off = the old park, unchanged");
+		}
+
+		[Test]
+		public void APlaceableParkTakesTheSharedReachedStep()
+		{
+			// G_REF_2_PARK_ORPHAN_RCA_01 F1 (Fable PASS 88936e03): Placeable = the field is reached. Refinery-wait park, reached release under the commit guard and the follow,
+			// via the ONE helper the hops <= 0 path also calls; never the no-advance park nor the in_reach_no_link refusal (those stay for ParkTouching and the switch-off path).
+			var parks = Section(Source(Link01), "bool CrawlLinkInReachParks(List<CPos> buildingTiles)", "\n\t\t}\n");
+			var owner = parks.IndexOf("var decision = FlushInReachDecision(target, frontierSq);", StringComparison.Ordinal);
+			var placeable = parks.IndexOf("if (decision == RefineryFlushPark.ParkPlaceable)", StringComparison.Ordinal);
+			var oldPark = parks.IndexOf("crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;", StringComparison.Ordinal);
+			Assert.That(placeable, Is.GreaterThan(owner));
+			Assert.That(oldPark, Is.GreaterThan(placeable), "the old park follows the Placeable branch: ParkTouching and switch off reach it unchanged");
+
+			var block = Section(parks, "if (decision == RefineryFlushPark.ParkPlaceable)", "\n\t\t\t\t}\n");
+			Assert.That(block, Does.Contain("crawlTargetEdge = null;"));
+			Assert.That(block, Does.Contain("RecordCrawlLinkStop(target.Index, tick, \"in_reach_placeable\");"), "the stop row with its detail starts the follow");
+			Assert.That(block, Does.Contain("CrawlFieldReached(target.Index, tick);"));
+			Assert.That(block, Does.Contain("return true;"));
+			Assert.That(block, Does.Not.Contain("in_reach_no_link"));
+			Assert.That(block, Does.Not.Contain("crawlParkedUntil"));
+
+			// One owner of "field reached": the refinery-wait park is written in the helper only, and both paths call it.
+			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
+			Assert.That(planner.Split("crawlRefineryParkedUntil[").Length - 1, Is.EqualTo(1), "one write, in CrawlFieldReached");
+			Assert.That(planner, Does.Contain("CrawlFieldReached(reached, tick);"));
+			var step = Section(planner, "void CrawlFieldReached(int field, int tick)", "bool CrawlRefineryWaitParked(int field)");
+			Assert.That(step, Does.Contain("crawlRefineryParkedUntil[field] = tick + Math.Max(1, Info.CrawlNoAdvanceParkTicks);"));
+			Assert.That(step, Does.Contain("if (!CrawlGoalCommitOn || crawlCommitIndex == field)"), "Fable C1: a stop on the way leaves a farther commit standing");
+
+			// Fable N2: no new saved field; the refinery-wait park is already in the saved crawl state.
+			Assert.That(planner, Does.Contain("crawlItinerary, crawlRefineryParkedUntil, crawlRefineryWait.Snapshot, CrawlGridCenter));"));
+
+			// The stop row keeps its schema for the F7 stop (no detail) and adds the detail only when given.
+			var log = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.DecisionLog.cs");
+			Assert.That(log, Does.Contain("void RecordCrawlLinkStop(int field, int tick, string detail = null)"));
+			Assert.That(log, Does.Contain("if (detail != null)\n\t\t\t\tline = line.Str(\"detail\", detail);"));
 		}
 
 		[Test]

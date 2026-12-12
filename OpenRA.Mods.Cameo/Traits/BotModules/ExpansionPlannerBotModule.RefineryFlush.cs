@@ -301,8 +301,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return RefineryFlushSites.ClaimExcluded(verdict, handoff);
 		}
 
-		// Reader 2, the in-reach park (called only when the target's edge is already in the claim reach): true = park as before, false = continue to the route and the link.
-		bool FlushInReachParks(FieldScore target, int frontierSq)
+		// Reader 2, the in-reach park (called only when the target's edge is already in the claim reach): Continue = on to the route and the link; ParkPlaceable = the field is
+		// reached (G_REF_2_PARK_ORPHAN_RCA_01 F1, the caller takes the shared reached step); ParkTouching = the no-advance park as before.
+		RefineryFlushPark FlushInReachDecision(FieldScore target, int frontierSq)
 		{
 			var verdict = flushSites.Verdict(FlushFieldKey(target.Index), out var capped);
 			var decision = RefineryFlushSites.ParkDecision(verdict, capped, frontierSq);
@@ -313,7 +314,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var stats = flushSites.Stats(FlushFieldKey(target.Index));
 			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 in_reach field {target.Index} flush_verdict {verdict}{(capped ? " capped" : "")} candidates {stats.Candidates} tested {stats.Tested} frontier distSq {frontierSq} -> {decision} at tick {world.WorldTick}");
 #endif
-			return decision != RefineryFlushPark.Continue;
+			return decision;
 		}
 
 		// Reader 1, the law placer (BaseBuilderQueueManagerCA.LawRefineryPlacement).

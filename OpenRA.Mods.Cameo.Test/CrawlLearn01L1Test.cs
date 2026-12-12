@@ -314,7 +314,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(head, Is.GreaterThan(keep), "before the head is returned");
 			Assert.That(choose, Does.Contain("if (CrawlGoalCommitOn)\n\t\t\t\t{\n\t\t\t\t\tvar committedGoal = KeepCommittedGoal"));
 
-			Assert.That(choose, Does.Contain("if (!CrawlGoalCommitOn || crawlCommitIndex == reached)\n\t\t\t\t\t{\n\t\t\t\t\t\tRecordCrawlGoalReleased(\"reached\");\n\t\t\t\t\t\tcrawlCommitIndex = -1;\n\t\t\t\t\t}"),
+			// G_REF_2_PARK_ORPHAN_RCA_01 F1: the guard lives in the ONE shared "field reached" step (Fable C1), which the reached path calls.
+			Assert.That(choose, Does.Contain("CrawlFieldReached(reached, tick);"), "the reached path takes the shared step");
+			var reachedStep = Section(planner, "void CrawlFieldReached(int field, int tick)", "bool CrawlRefineryWaitParked(int field)");
+			Assert.That(reachedStep, Does.Contain("if (!CrawlGoalCommitOn || crawlCommitIndex == field)\n\t\t\t{\n\t\t\t\tRecordCrawlGoalReleased(\"reached\");\n\t\t\t\tcrawlCommitIndex = -1;\n\t\t\t}"),
 				"a reached nearer field ends only its own commit, and the release is logged; the farther goal stands");
 
 			var keepBody = Section(Goal(), "FieldScore? KeepCommittedGoal(", "// The goal is committed at the pick");
