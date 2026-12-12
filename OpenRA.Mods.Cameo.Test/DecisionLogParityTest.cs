@@ -120,6 +120,10 @@ namespace OpenRA.Mods.Cameo.Test
 			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TeamLead.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"] = 1,
+			// G-REF-2 F2 (the follow's claim detail; the whole file is DEV only): FollowClaimDetail (declaration + one call), AnchorBlockedForClaims x2 and
+			// CrawlRefineryFollow.ClaimDetailOf. All are reads. The planner's per-tick caches they touch (FieldGateBlocks, DemandVerdict) were already
+			// filled by UpdateAnchorClaim earlier in the same Replan, so a DEV read refreshes nothing the release path would not have.
+			["OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlRefineryFollow.cs"] = 5,
 			["OpenRA.Mods.Cameo/Traits/ModularBot.cs"] = 2, // P4 order_src, log-only
 			["OpenRA.Mods.Cameo/Traits/ModularBot.OrderSource.cs"] = 3, // P4 order_src, log-only
 		};

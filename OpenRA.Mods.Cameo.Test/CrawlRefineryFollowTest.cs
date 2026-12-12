@@ -72,7 +72,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(source.IndexOf("#if CAMEO_DEV_LOGGING", StringComparison.Ordinal), Is.LessThan(source.IndexOf("public partial class ExpansionPlannerBotModule", StringComparison.Ordinal)), "DEV only");
 
 			var log = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.DecisionLog.cs");
-			Assert.That(log, Does.Contain(".Str(\"reason\", \"refinery_reachable\")\n\t\t\t\t.Int(\"field\", field));\n#if CAMEO_DEV_LOGGING\n"), "a slot starts only at a logged crawl_stop");
+			// G-REF-2 F1: the crawl_stop row may carry a detail field, so the line is built first and committed once, right before the DEV block.
+			Assert.That(log, Does.Contain(".Str(\"reason\", \"refinery_reachable\")\n\t\t\t\t.Int(\"field\", field);\n\t\t\tif (detail != null)\n\t\t\t\tline = line.Str(\"detail\", detail);\n\n\t\t\tdecisionHub.Decisions.Commit(line);\n#if CAMEO_DEV_LOGGING\n"), "a slot starts only at a logged crawl_stop");
 			Assert.That(log, Does.Contain("StartCrawlRefineryFollow(field, tick);"));
 
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
