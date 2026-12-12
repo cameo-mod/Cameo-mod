@@ -31,6 +31,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The learned knob that replaces the cap (RCA_03; learnables ruling 12-12). Bounds: MinBaseTicks..MaxCapTicks.</summary>
 		public const string LearnedCapKnob = "engineer.route_retry_cap";
 		public const int MaxCapTicks = 6400;
+		/// <summary>The learned exposure limit of a safe route (RCA_03; learnables ruling 12-12). The mode (-1, 0 or more) stays on the config; this value is the limit once a route is scored.</summary>
+		public const string LearnedExposedKnob = "engineer.route_exposed_cells";
+		public const int MaxExposedCellsBound = 64;
 		public const int MaxAttempts = 20;
 
 		/// <summary>The wait after the given number of refusals: base doubled per refusal after the first, at most maxTicks.</summary>

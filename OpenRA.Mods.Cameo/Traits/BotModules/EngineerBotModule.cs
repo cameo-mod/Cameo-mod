@@ -963,13 +963,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			var remaining = RemainingExposure(job.Route, a.Location, target.Location, Info.ApproachCells, c => Danger(a, c));
-			if (remaining <= Info.MaxExposedRouteCells)
+			if (remaining <= ExposedLimitNow())
 				return false;
 
 			var fresh = SafeRoute(a, target, "recheck");
 			if (fresh == null && RouteRefused)
 				return false; // a budget refusal is not "exposed": keep the route and re-check at the next interval
-			if (fresh != null && ExposedCells(fresh.Select(c => (c, Danger(a, c))), target.Location, Info.ApproachCells) <= Info.MaxExposedRouteCells)
+			if (fresh != null && ExposedCells(fresh.Select(c => (c, Danger(a, c))), target.Location, Info.ApproachCells) <= ExposedLimitNow())
 			{
 				if (PartingLeaseOn && !BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks))
 					return false; // L3-E fix B: a refused claim issues no reroute; Housekeep drops the job at its next pass.
@@ -985,7 +985,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Reroutes++;
 				BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks);
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ENG reroute {a.Info.Name} {a.ActorID} -> {target.Info.Name} {target.ActorID}: {remaining} exposed cells ahead > {Info.MaxExposedRouteCells} (tick {tick}; reroutes {Reroutes}, pullbacks {Pullbacks})");
+				Log.Write("debug", $"AI ({player.ClientIndex}): ENG reroute {a.Info.Name} {a.ActorID} -> {target.Info.Name} {target.ActorID}: {remaining} exposed cells ahead > {ExposedLimitNow()} (tick {tick}; reroutes {Reroutes}, pullbacks {Pullbacks})");
 #endif
 				return false;
 			}
@@ -2160,6 +2160,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			RefineryLearn.Resolve(RouteRetryKnobs(), RouteRetryRules.LearnedCapKnob, Info.RouteRetryMaxTicks,
 				RouteRetryRules.MinBaseTicks, RouteRetryRules.MaxCapTicks);
 
+		// RCA_03 (learnables ruling 12-12): the exposure limit of a safe route is learned (engineer.route_exposed_cells); the mode switch stays on Info.
+		int ExposedLimitNow() =>
+			RefineryLearn.Resolve(RouteRetryKnobs(), RouteRetryRules.LearnedExposedKnob, Info.MaxExposedRouteCells,
+				0, RouteRetryRules.MaxExposedCellsBound);
+
 		IBotLearnedKnobs RouteRetryKnobs()
 		{
 			if (!routeRetryKnobsLooked)
@@ -2236,11 +2241,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			var exposed = ExposedCells(route.Select(c => (c, Danger(capturer, c))), target.Location, Info.ApproachCells);
-			if (exposed > Info.MaxExposedRouteCells)
+			if (exposed > ExposedLimitNow())
 			{
 				UnsafeRoutes++;
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ENG route to {target.Info.Name} {target.ActorID} too exposed: {exposed} cells under fire > {Info.MaxExposedRouteCells} (tick {world.WorldTick}; unsafe {UnsafeRoutes})");
+				Log.Write("debug", $"AI ({player.ClientIndex}): ENG route to {target.Info.Name} {target.ActorID} too exposed: {exposed} cells under fire > {ExposedLimitNow()} (tick {world.WorldTick}; unsafe {UnsafeRoutes})");
 #endif
 				return false;
 			}

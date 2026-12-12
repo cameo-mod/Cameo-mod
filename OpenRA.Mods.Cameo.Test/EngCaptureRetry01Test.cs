@@ -80,5 +80,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(engineer, Does.Contain("tick, RouteRetryBaseTicksNow(), RouteRetryMaxTicksNow());"));
 			Assert.That(engineer, Does.Not.Contain("Info.RouteRetryMaxTicks);"));
 		}
+
+		/// <summary>RCA_03 / learnables ruling 12-12: the safe-route exposure limit is read through the learned knob; the mode checks stay on the config.</summary>
+		[Test]
+		public void ExposureLimitIsALearnedKnobAndModeStaysOnConfig()
+		{
+			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
+			var rules = Source("mods/Cameo/Traits/BotModules/EngineerCaptureRules.cs");
+			Assert.That(rules, Does.Contain("LearnedExposedKnob = \"engineer.route_exposed_cells\""));
+			Assert.That(engineer, Does.Contain("RefineryLearn.Resolve(RouteRetryKnobs(), RouteRetryRules.LearnedExposedKnob, Info.MaxExposedRouteCells,"));
+			Assert.That(engineer, Does.Contain("if (exposed > ExposedLimitNow())"));
+			Assert.That(engineer, Does.Contain("if (Info.MaxExposedRouteCells < 0)"));
+			Assert.That(engineer, Does.Contain("bool RouteBudgetOn => Info.SafeRouteBudget && Info.MaxExposedRouteCells >= 0"));
+			Assert.That(engineer, Does.Not.Contain("exposed > Info.MaxExposedRouteCells"));
+		}
 	}
 }
