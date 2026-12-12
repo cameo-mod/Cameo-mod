@@ -1897,12 +1897,11 @@ namespace OpenRA.Mods.CA.Traits
 				// N-2 (587A0D62): the helper returns false only for a null site; an episode always passes a cell.
 				if (claim is { } c)
 				{
+					var committed = BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, cell, demand);
 #if CAMEO_DEV_LOGGING
 					// G-REF-2 defect (3): the same REF-1 row the queue sweep writes, for every committed episode claim (ReservedHit included).
-					if (BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, cell, demand))
-						NoteEpisodeRefineryClaim(item.Item, cell, c, queue, placedVia);
-#else
-					_ = BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, cell, demand);
+					if (committed)
+						LogEpisodeRefineryRow(item.Item, cell, c, queue, placedVia);
 #endif
 				}
 				else
@@ -1934,10 +1933,10 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 		// G-REF-2 defect (3) (M1-b): the episode path writes the REF-1 row the queue sweep writes, so every committed episode claim has its row (ReservedHit and NextBest alike).
-		// The gap is recomputed from the claim zones with the sweep rule; an anchor with no resource cells scores as gap 0, as in the episode search.
-		void NoteEpisodeRefineryClaim(string actorType, CPos cell, RefineryAnchorClaim c, ProductionQueue queue, RefineryPlacedVia placedVia)
+		// The gap is recomputed from the claim zones with the sweep rule; an anchor with no resource cells logs gap -1, as the sweep's primary path does (zone0 null).
+		void LogEpisodeRefineryRow(string actorType, CPos cell, RefineryAnchorClaim c, ProductionQueue queue, RefineryPlacedVia placedVia)
 		{
-			var gap = 0;
+			var gap = -1;
 			var bi = world.Map.Rules.Actors[actorType].TraitInfoOrDefault<BuildingInfo>();
 			if (bi != null && c.ResourceCells != null && c.ResourceCells.Count > 0)
 			{
