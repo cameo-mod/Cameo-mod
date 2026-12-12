@@ -186,6 +186,17 @@ def _q(x):
     return sign * int(math.floor(abs(x) * SCALE + 0.5))
 
 
+def seat_signal(signal):
+    """R6 (LEARNING_MATHS_R6_DESIGN_NOTE_01 section 5): one seat's signal, clipped to the contract range [-1, 1] before it is quantized, summed or split
+    by the enemy share (mirrors LearnAllTrainer.SeatSignal). In-range signals are unchanged."""
+    return max(-1.0, min(1.0, float(signal)))
+
+
+def out_of_range(seats):
+    """The number of seats whose finite signal lies outside [-1, 1]: a producer bug, reported by apply_records (the step clips it)."""
+    return sum(1 for s in seats if _finite(s.signal) and abs(float(s.signal)) > 1.0)
+
+
 def _finite(signal):
     return isinstance(signal, (int, float)) and not isinstance(signal, bool) and not math.isnan(signal) and not math.isinf(signal)
 
@@ -237,7 +248,7 @@ def _step_table(table, personality, knob, seats):
     global_sum = 0
     own_map, enemy_map, style_map, style_seeds = {}, {}, {}, {}
     for seat in seats:
-        s = float(seat.signal)
+        s = seat_signal(seat.signal)
         global_sum += _q(s)
         if seat.own_faction is not None:
             _add(own_map, seat.own_faction, s)
@@ -638,6 +649,9 @@ def apply_records(table, game, records):
     grouped = seats_by_knob(records)
     for knob in sorted(grouped):
         before = len(table.applied)
+        bad = out_of_range(grouped[knob])
+        if bad:
+            print("warning: game %s knob %s: %d seat signal(s) outside [-1, 1] were clipped (a producer bug)" % (game, knob, bad), file=sys.stderr)
         if apply_game(table, game, knob, grouped[knob]):
             steps += len(table.applied) - before
     return steps

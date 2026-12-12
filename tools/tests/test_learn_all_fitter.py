@@ -1,5 +1,6 @@
 """LEARN-ALL-02 P1c: the python fitter mirrors the C# core (golden vectors) and obeys the pipeline guards."""
 import json
+import math
 import os
 import sys
 import tempfile
@@ -115,6 +116,33 @@ class GoldenReplay(unittest.TestCase):
         f.apply_game(t, "g1", "k", [a, b])
         self.assertEqual(t.personalities["any"]["k"].style["boom"], 1041)
         self.assertEqual(t.personalities["any"]["k"].style["turtle"], 961)
+
+
+class InputClamp(unittest.TestCase):
+    """R6 (LEARNING_MATHS_R6_DESIGN_NOTE_01 sections 2 and 5); the C# twins are in LearnAllCoreTest.cs."""
+
+    @staticmethod
+    def game(first):
+        own = ["gdi", "gdi", "allies", "allies", "soviet", "soviet"]
+        return [f.Seat("rush", own[i], [("nod", 1)], "nod", "boom", first if i == 0 else -1.0) for i in range(6)]
+
+    def test_an_out_of_range_seat_is_clipped_before_the_seats_are_combined(self):
+        wild, clipped, huge = f.Table(), f.Table(), f.Table()
+        f.apply_game(wild, "g1", "k", self.game(50.0))
+        f.apply_game(clipped, "g1", "k", self.game(1.0))
+        f.apply_game(huge, "g1", "k", self.game(1e300))
+        self.assertEqual(f.write_text(wild), f.write_text(clipped), "+50 counts as +1")
+        self.assertEqual(f.write_text(huge), f.write_text(clipped))
+        self.assertEqual(wild.personalities["any"]["k"].global_, 974, "mean(+1, five times -1) = -2/3; unclipped it was a full step up (1041)")
+        self.assertEqual(wild.personalities["any"]["k"].own["gdi"], 1000)
+        self.assertEqual(f.seat_signal(0.3), 0.3, "in range: unchanged")
+        self.assertEqual(f.seat_signal(-7.0), -1.0)
+        self.assertEqual(f.out_of_range(self.game(50.0)), 1)
+        self.assertEqual(f.out_of_range(self.game(1.0)), 0)
+
+    def test_the_step_cap_is_a_safety_clamp_that_never_binds(self):
+        self.assertTrue(0.0 < f.RATE <= f.MAX_LOG_STEP)
+        self.assertEqual(f.step_next(1000, 1.0), math.floor(1000 * math.exp(f.RATE) + 0.5))
 
 
 class PerPlayerSeed(unittest.TestCase):
