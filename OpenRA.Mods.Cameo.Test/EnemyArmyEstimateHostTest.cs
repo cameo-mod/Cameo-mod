@@ -162,6 +162,32 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(OpenRA.Mods.CA.Traits.RefineryLearn.Resolve(null, EnemyEstimateKnobs.Hold, 20000, 750, 9000), Is.EqualTo(9000), "the prior is clamped too");
 		}
 
+		// Fable review 3eeb4a33 F4: no reader yet, so a release build installs no hook and creates no core.
+		[Test]
+		public void TheEstimateRunsOnlyInDevBuildsWhileThereIsNoReader()
+		{
+			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
+			Assert.That(host, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\tconst bool DevBuild = true;\n#else\n\t\tconst bool DevBuild = false;\n#endif"));
+			Assert.That(host, Does.Contain("internal bool EstimateOn => DevBuild && info.EnemyEstimate;"));
+			Assert.That(host, Does.Not.Contain("!info.EnemyEstimate"), "every gate reads EstimateOn");
+
+			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
+			Assert.That(situation, Does.Contain("fogged && fogMemory.EstimateOn ? BuildEstimateOwn"));
+			Assert.That(situation, Does.Contain("if (fogMemory.EstimateOn)\n\t\t\t\t\t\tfogMemory.AdvanceEstimate"));
+		}
+
+		// Fable review 3eeb4a33 F1: a death the team saw leaves the located sum at the next pass, booked once, and the note outlives the memory time while a table holds the id.
+		[Test]
+		public void ADeathTheTeamSawLeavesTheLocatedSumEvenWhenTheViewerDoesNotSeeTheCell()
+		{
+			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
+			Assert.That(host, Does.Contain("goneInView.TryGetValue(record.ActorID, out var gone) && gone.Owner == enemy"));
+			Assert.That(host, Does.Contain("goneInView[record.ActorID] = (gone.Owner, gone.Tick, true);"));
+			Assert.That(host, Does.Contain("if (note.Counted)\n\t\t\t\t\treturn;"), "the forget step never books it a second time");
+			Assert.That(host, Does.Contain("!(tables.TryGetValue(pair.Value.Owner, out var held) && held.ContainsKey(pair.Key))"), "the prune keeps a note while a table holds the id");
+			Assert.That(Regex.Matches(host, @"RemovalKind\.SeenDying").Count, Is.EqualTo(2), "the Unlocated settle and the located sum book it through the core; the forget step books it through LeftSightInView");
+		}
+
 		[Test]
 		public void TheFiveArgumentForgetStepIsTheCallbackStepWithNoCallback()
 		{

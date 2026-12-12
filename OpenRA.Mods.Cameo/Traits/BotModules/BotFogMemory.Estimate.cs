@@ -87,9 +87,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>est.own_window_ticks: the sliding window of the bot's own production figures (read by BotSituation each rebuild).</summary>
 		internal int EstimateOwnWindowTicks() => EstimateKnob(EnemyEstimateKnobs.OwnWindow, info.EstOwnWindowTicks, 750, 9000);
 
-		// Death evidence 2 (design 2.2 / D1): enemy units the team saw leave the world for good, noted by the hook, used by the next pass. Bounded by the prune in AdvanceEstimate.
-		readonly Dictionary<uint, (OpenRA.Player Owner, int Tick)> goneInView = new();
+		// Death evidence 2 (design 2.2 / D1): enemy units the team saw leave the world for good, noted by the hook, used by the next pass. Counted = the removal was already
+		// booked (AdvanceEstimate, for a record whose cell the viewer does not see); the note stays while any table holds the id so the forget step does not book it twice.
+		// Bounded by the prune in AdvanceEstimate.
+		readonly Dictionary<uint, (OpenRA.Player Owner, int Tick, bool Counted)> goneInView = new();
 		bool removalHookInstalled;
+
+		// F4 (Fable, review 3eeb4a33): with no reader the estimate is a DEV measuring tool. A release build installs no hook and creates no core; E1 removes this gate with the first reader.
+#if CAMEO_DEV_LOGGING
+		const bool DevBuild = true;
+#else
+		const bool DevBuild = false;
+#endif
+
+		/// <summary>The estimate runs: the yaml switch is on and this is a DEV build.</summary>
+		internal bool EstimateOn => DevBuild && info.EnemyEstimate;
 
 		/// <summary>The DEV/test view of one enemy's core; null while the estimate is off or the enemy has not been observed yet.</summary>
 		internal EnemyArmyEstimateCore EstimateCore(OpenRA.Player enemy) =>
@@ -98,7 +110,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Called once per Observe of an enemy. Null when the estimate is off (then Observe does nothing extra).
 		object EstimatePassBegin(OpenRA.Player enemy)
 		{
-			if (!info.EnemyEstimate)
+			if (!EstimateOn)
 				return null;
 
 			if (!removalHookInstalled)
@@ -150,7 +162,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// noted its death in the team's view. Dropped by the unit timeout with its cell out of view: the old rule stands, the unit leaves the estimate.
 		void EstimateForgotten(object host, ObservedActor record, bool inView)
 		{
-			var seenGone = goneInView.Remove(record.ActorID);
+			var seenGone = false;
+			if (goneInView.TryGetValue(record.ActorID, out var note))
+			{
+				goneInView.Remove(record.ActorID);
+
+				// Booked already by AdvanceEstimate while the record still sat in the table: nothing more to do.
+				if (note.Counted)
+					return;
+
+				seenGone = true;
+			}
+
 			if (!EstimateUnit(record) || (!inView && !seenGone))
 				return;
 
@@ -178,7 +201,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			if (InTeamView(actor))
-				goneInView[id] = (owner, viewer.World.WorldTick);
+				goneInView[id] = (owner, viewer.World.WorldTick, false);
 		}
 
 		bool InTeamView(Actor actor)
@@ -197,7 +220,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		internal void AdvanceEstimate(OpenRA.Player enemy, int tick, in EstimateOwnInputs own)
 		{
-			if (!info.EnemyEstimate || !estimates.TryGetValue(enemy, out var state))
+			if (!EstimateOn || !estimates.TryGetValue(enemy, out var state))
 				return;
 
 			int production = 0, refineries = 0, harvesters = 0;
@@ -216,8 +239,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				else if (record.Harvester)
 					harvesters++;
 
-				if (EstimateUnit(record))
-					located += record.Value;
+				if (!EstimateUnit(record))
+					continue;
+
+				// F1 (Fable): a death the team saw leaves the located sum at once, even when the viewer does not see the cell at the next pass. It is booked once.
+				if (goneInView.TryGetValue(record.ActorID, out var gone) && gone.Owner == enemy)
+				{
+					if (!gone.Counted)
+					{
+						state.Core.Removed(record.ActorID, EnemyArmyEstimateCore.RemovalKind.SeenDying);
+						goneInView[record.ActorID] = (gone.Owner, gone.Tick, true);
+					}
+
+					continue;
+				}
+
+				located += record.Value;
 			}
 
 			var settings = state.Core.Config;
@@ -247,7 +284,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			List<uint> old = null;
 			foreach (var pair in goneInView)
-				if (tick - pair.Value.Tick > memoryTicks)
+				if (tick - pair.Value.Tick > memoryTicks && !(tables.TryGetValue(pair.Value.Owner, out var held) && held.ContainsKey(pair.Key)))
 				{
 					old ??= new List<uint>();
 					old.Add(pair.Key);

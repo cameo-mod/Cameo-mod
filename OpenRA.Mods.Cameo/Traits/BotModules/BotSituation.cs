@@ -1325,7 +1325,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var teamVisible = fogged ? TeamVisibleByOwner() : null;
 
 			// BOT_ARMY_ESTIMATE E0 (shadow): the bot's own production figures, once per rebuild; nothing runs with EnemyEstimate off.
-			var estimateOwn = fogged && Info.EnemyEstimate ? BuildEstimateOwn(tick, ownBuildings, ownHarvesters, ownRefineries) : default;
+			var estimateOwn = fogged && fogMemory.EstimateOn ? BuildEstimateOwn(tick, ownBuildings, ownHarvesters, ownRefineries) : default;
 			foreach (var enemy in enemies)
 			{
 				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : Array.Empty<Actor>();
@@ -1349,7 +1349,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 
 					var visibleHarvesters = fogMemory.Observe(enemy, observed, tick, frozenSnapshot);
-					if (Info.EnemyEstimate)
+					if (fogMemory.EstimateOn)
 						fogMemory.AdvanceEstimate(enemy, tick, estimateOwn);
 					profile = BuildObservedProfile(enemy, fogMemory.Remembered(enemy), ownBuildings, tick);
 					profile.HarvesterCount = visibleHarvesters;
