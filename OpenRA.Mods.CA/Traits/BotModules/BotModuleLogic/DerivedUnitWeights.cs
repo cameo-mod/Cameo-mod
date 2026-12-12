@@ -107,6 +107,47 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
+		/// R3 (a): the role targets over the roles that have a buildable member now, scaled to exactly 100 after integer rounding (largest remainder, so the rounded
+		/// shares sum to 100). A role outside the feasible set takes no target: its mass goes to the others, so an unbuildable role never holds a deficit.
+		/// Empty when no feasible role has a positive share.
+		/// </summary>
+		public static Dictionary<string, double> FeasibleShares(IReadOnlyDictionary<string, double> shares, Func<string, bool> feasible)
+		{
+			var result = new Dictionary<string, double>(StringComparer.Ordinal);
+			double total = 0;
+			var kept = new List<KeyValuePair<string, double>>();
+			foreach (var kv in shares)
+			{
+				if (kv.Value > 0 && feasible(kv.Key))
+				{
+					kept.Add(kv);
+					total += kv.Value;
+				}
+			}
+
+			if (total <= 0)
+				return result;
+
+			var parts = new List<(string Role, int Floor, double Frac)>();
+			var units = 0;
+			foreach (var kv in kept)
+			{
+				var exact = kv.Value * 100.0 / total;
+				var floor = (int)Math.Floor(exact);
+				parts.Add((kv.Key, floor, exact - floor));
+				units += floor;
+			}
+
+			// the 100 - units left go one each to the largest fractions (ties: the role name, ordinal)
+			parts.Sort((a, b) => a.Frac != b.Frac ? b.Frac.CompareTo(a.Frac) : string.CompareOrdinal(a.Role, b.Role));
+			var extra = 100 - units;
+			for (var i = 0; i < parts.Count; i++)
+				result[parts[i].Role] = parts[i].Floor + (i < extra ? 1 : 0);
+
+			return result;
+		}
+
+		/// <summary>
 		/// The UnitsToBuild table for one queue pick. An applicable composition wins over
 		/// everything (§1.4 compositions stay the personality flavour); flag off, no
 		/// RoleMix, or no roles provider each return the yaml table unchanged — the

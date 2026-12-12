@@ -193,6 +193,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("UNIT-ALL-01: the epsilon of the roll: a candidate's weight is at least this percent of the mean candidate weight.")]
 		public readonly int UnitRollFloorPct = 5;
 
+		[Desc("R3 (a): renormalise the role-mix deficit targets over the roles this queue can build now (largest remainder, exactly 100), so a role with no buildable member holds no deficit. Off = the RoleMix targets as they are.")]
+		public readonly bool UnitRoleShareFeasible = false;
+
 		[Desc("UNIT-ALL-01 mode bias profiles: profile name -> strength percent (0 or absent = off). A profile is a folded layer that multiplies the roll weight only while its existing trigger holds; it never gates.",
 			"composition: units of the active composition, +strength x share/best share. counter: up to +strength for the best answer to the OBSERVED enemy army (the fog memory only).",
 			"wavemix: +strength for units of a wave role the idle pool lacks. roledeficit: the personality RoleMix deficit term, scaled by strength/100.",
@@ -3538,7 +3541,7 @@ namespace OpenRA.Mods.CA.Traits
 			// OUTMATCH-01 (row outmatch_01): behind the outmatch target = the counter to the seen enemy army weighs more. Row off = the strength as is.
 			strength[UnitRoll.Counter] = OutmatchCounterStrength(strength[UnitRoll.Counter]);
 
-			var deficits = strength[UnitRoll.RoleDeficit] > 0 ? RollRoleDeficits(roles) : null;
+			var deficits = strength[UnitRoll.RoleDeficit] > 0 ? RollRoleDeficits(roles, FeasibleRolesOf(pool, roles)) : null;
 			var providers = strength[UnitRoll.Learned] > 0 ? ActiveProductionWeights() : null;
 			// PERF-BOTTICK-01: the same scores in pool order, and their maximum (the pool is not empty here), into a reused list instead of a new one per roll.
 			List<long> scores = null;
@@ -3714,41 +3717,76 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// The role-mix deficit per role in percent (100 neutral): the personality RoleMix target against the live army, one census per world tick.
+		// R3 (a): with UnitRoleShareFeasible the targets are renormalised over the roles this queue can build now (feasible), so the cache key is that set. The census is shared by every key of a tick.
 		int rollDeficitTick = -1;
+		string rollDeficitKey = null;
 		Dictionary<string, int> rollDeficits = [];
+		Dictionary<string, int> rollCounts = [];
+		var rollTotal = 0;
 
-		Dictionary<string, int> RollRoleDeficits(IBotUnitRoles roles)
+		Dictionary<string, int> RollRoleDeficits(IBotUnitRoles roles, HashSet<string> feasible)
 		{
-			if (rollDeficitTick == world.WorldTick)
+			var feasibleKey = feasible != null ? string.Join(",", feasible.OrderBy(r => r, StringComparer.Ordinal)) : null;
+			if (rollDeficitTick == world.WorldTick && rollDeficitKey == feasibleKey)
 				return rollDeficits;
 
-			rollDeficitTick = world.WorldTick;
+			rollDeficitKey = feasibleKey;
 			rollDeficits = [];
 			var manager = player.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>().FirstEnabledTraitOrDefault();
 			var mix = manager?.Info.UseRoleMix == true && !ablateRoleMix.Off(player, AblationIds.RoleMix) ? manager.Info.RoleMix : null;
 			if (roles == null || mix == null || mix.Count == 0)
 				return rollDeficits;
 
-			var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-			var total = 0;
-			foreach (var a in OwnPositionable())
+			if (rollDeficitTick != world.WorldTick)
 			{
-				if (a.IsDead || a.Owner != player)
-					continue;
+				rollDeficitTick = world.WorldTick;
+				rollCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+				rollTotal = 0;
+				foreach (var a in OwnPositionable())
+				{
+					if (a.IsDead || a.Owner != player)
+						continue;
 
-				var primary = roles.PrimaryRoleOf(a.Info.Name);
-				if (primary == null)
-					continue;
+					var primary = roles.PrimaryRoleOf(a.Info.Name);
+					if (primary == null)
+						continue;
 
-				counts[primary] = counts.GetValueOrDefault(primary) + 1;
-				total++;
+					rollCounts[primary] = rollCounts.GetValueOrDefault(primary) + 1;
+					rollTotal++;
+				}
 			}
 
-			foreach (var share in DerivedUnitWeights.RoleShares(mix, RoleMixUnnamedPct, roles, Info.UnitsToBuild.ContainsKey))
+			var roleShares = DerivedUnitWeights.RoleShares(mix, RoleMixUnnamedPct, roles, Info.UnitsToBuild.ContainsKey);
+			if (feasible != null)
+				roleShares = DerivedUnitWeights.FeasibleShares(roleShares, feasible.Contains);
+
+#if CAMEO_DEV_LOGGING
+			if (feasible != null)
+				Log.Write("debug", $"AI ({player.ClientIndex}): R3 role_share tick {world.WorldTick} feasible {feasibleKey} roles {roleShares.Count}");
+#endif
+
+			foreach (var share in roleShares)
 				if (share.Value > 0)
-					rollDeficits[share.Key] = UnitRoll.DeficitPct((int)Math.Round(share.Value), (int)(100L * counts.GetValueOrDefault(share.Key) / Math.Max(1, total)));
+					rollDeficits[share.Key] = UnitRoll.DeficitPct((int)Math.Round(share.Value), (int)(100L * rollCounts.GetValueOrDefault(share.Key) / Math.Max(1, rollTotal)));
 
 			return rollDeficits;
+		}
+
+		// R3 (a): the roles with a buildable member in this queue's pool now (the pool before the affordability filter). Null while UnitRoleShareFeasible is off.
+		HashSet<string> FeasibleRolesOf(IEnumerable<ActorInfo> pool, IBotUnitRoles roles)
+		{
+			if (!Info.UnitRoleShareFeasible || roles == null)
+				return null;
+
+			var feasible = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var a in pool)
+			{
+				var role = roles.PrimaryRoleOf(a.Name);
+				if (role != null)
+					feasible.Add(role);
+			}
+
+			return feasible;
 		}
 
 		// UNIT-ALL-01 DEV log (unit_roll.csv, no header row: all seats append to one file; columns tick,seat,event,type,queue,detail; compiled out of release: [Conditional] drops the calls and their arguments). Rows: "unit_pick" = the roll's candidates and weights, at most
