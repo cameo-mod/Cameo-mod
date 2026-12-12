@@ -77,6 +77,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			public IReadOnlyCollection<ObservedActor> Remembered(OpenRA.Player enemy) => board.Remembered(enemy);
 
+			/// <summary>The team table of an enemy whether or not the board covers it now (the last state of its table): the hand-over to the own walk (F2-b).</summary>
+			public IReadOnlyCollection<ObservedActor> RememberedRaw(OpenRA.Player enemy) => board.RememberedRaw(enemy);
+
 			/// <summary>The enemy harvesters this member views right now, as of the last pass (what BotFogMemory.Observe returned for the bot).</summary>
 			public int VisibleHarvesters(OpenRA.Player enemy) => board.VisibleHarvesters(enemy, Slot);
 
@@ -109,6 +112,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 		int declinedPasses;
 		int frozenWalks, passes, topUps;
+		int lastTotalsLogTick = -600;
 		int lastDeclineLogTick = -250; // not int.MinValue: tick - int.MinValue overflows negative and the first line would never print
 		int lastVerifyLogTick = -250;
 		int verifyCompared, verifyMissingExplained, verifyMissing, verifyExtraLive, verifyExtraFrozen, verifyExtraCarried, verifyExtraUnexplained, verifyLines;
@@ -152,6 +156,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public IReadOnlyCollection<ObservedActor> Remembered(OpenRA.Player enemy) =>
 			enemy != null && covered.TryGetValue(enemy, out var owner) ? core.Remembered(owner) : None;
+
+		public IReadOnlyCollection<ObservedActor> RememberedRaw(OpenRA.Player enemy)
+		{
+			if (enemy == null)
+				return None;
+
+			return core.Remembered(Array.IndexOf(enemy.World.Players, enemy));
+		}
 
 		public bool TryGet(uint actorId, out ObservedActor record) => core.TryGet(actorId, out record);
 
@@ -414,6 +426,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			(covered, nextCovered) = (nextCovered, covered);
 			SimAgg.End(span, SimPass.BotModule, typeof(TeamMemoryBoard));
 #if CAMEO_DEV_LOGGING
+			if (tick - lastTotalsLogTick >= 600)
+			{
+				lastTotalsLogTick = tick;
+				Log.Write("debug", $"TEAM-MEMORY totals tick={tick} passes={passes} frozen_walks={frozenWalks} top_ups={topUps} declined={declinedPasses} living={living.Count}");
+			}
+
 			var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 			if (ms >= 1.0)
 				Log.Write("debug", $"TEAM-MEMORY pass tick={tick} members={members.Count} living={living.Count} listed={visible.Count} frozen_work={work - visible.Count} ms={ms:F2} passes={passes} frozen_walks={frozenWalks} top_ups={topUps}");

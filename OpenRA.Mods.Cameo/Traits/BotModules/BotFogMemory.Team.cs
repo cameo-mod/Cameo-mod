@@ -46,31 +46,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Observe, team side: true = the board observed this enemy for the viewer (the old walk is skipped) and the count is the enemy harvesters this bot views right now.
 		// The pass runs at the first call of a tick for any member of the team; the DEV verify keeps the old walk running next to it (nothing it computes is used).
+		// F2-b: one table owns an enemy at a time. While the board serves it the team table owns it; when the old walk is about to run for an enemy the board served last (a declined tick,
+		// or the enemy left the cover set) the team's records REPLACE the own table once and the own walk owns it from then on. An enemy the own walk always maintained is never touched.
 		bool ObserveByTeam(OpenRA.Player enemy, out int visibleHarvesters)
 		{
 			visibleHarvesters = 0;
 			teamServing = team.Serve();
-			if (!teamServing)
-			{
-				// F2: a declined tick runs the old walk, but the board served this bot's Rebuilds so far and its own table was never written. Seed it from the team table first,
-				// so the walk starts from what the bot remembered and not from an empty (or very old) table. Verify mode keeps the own table as the comparison base.
-#if CAMEO_DEV_LOGGING
-				if (!info.VerifyTeamMemory)
-#endif
-					SeedTable(Table(enemy), team.Remembered(enemy));
-				return false;
-			}
-
-			if (!team.Covers(enemy))
-				return false;
-
+			var served = teamServing && team.Covers(enemy);
 #if CAMEO_DEV_LOGGING
 			if (info.VerifyTeamMemory)
 				return false;
 #endif
-			visibleHarvesters = team.VisibleHarvesters(enemy);
-			return true;
+			if (served)
+			{
+				handOver.MarkTeamServed(enemy);
+				visibleHarvesters = team.VisibleHarvesters(enemy);
+				return true;
+			}
+
+			if (handOver.TakeOverByOwnWalk(enemy))
+				ReplaceTable(Table(enemy), team.RememberedRaw(enemy));
+
+			return false;
 		}
+
+		readonly TeamHandOver<OpenRA.Player> handOver = new();
 
 		// SnapshotFrozen, team side: the per-bot frozen snapshot is not built while the board serves every enemy of this Rebuild (the board reads each member's layer once per pass).
 		bool TeamServes(ICollection<OpenRA.Player> enemies)
@@ -92,18 +92,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		/// <summary>F2 (pure): puts the team's records into the bot's own table for the ids it does not hold (its own, newer records win). The records are never mutated after they are built, so the references are shared.</summary>
-		internal static int SeedTable(Dictionary<uint, ObservedActor> table, IEnumerable<ObservedActor> teamRecords)
+		/// <summary>F2-b (pure): the bot's own table for an enemy becomes the team's records (clear, then copy; the records are never mutated after they are built, so the references are shared).</summary>
+		internal static int ReplaceTable(Dictionary<uint, ObservedActor> table, IEnumerable<ObservedActor> teamRecords)
 		{
-			var seeded = 0;
+			table.Clear();
 			foreach (var record in teamRecords)
-				if (!table.ContainsKey(record.ActorID))
-				{
-					table[record.ActorID] = record;
-					seeded++;
-				}
+				table[record.ActorID] = record;
 
-			return seeded;
+			return table.Count;
 		}
 
 		bool TeamReads(OpenRA.Player enemy) => teamServing && TeamMemoryOn && team.Covers(enemy);
@@ -156,5 +152,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			team.CompareWith(enemy, Table(enemy));
 		}
 #endif
+	}
+
+	/// <summary>
+	/// F2-b (pure, generic over the enemy key so it is testable without a world): who owns an enemy's table. <see cref="MarkTeamServed"/> = the team table owns it. <see cref="TakeOverByOwnWalk"/> is
+	/// called when the old walk is about to run: true exactly once after a team-served stretch (the caller replaces the own table from the team's records and the own walk owns it from now on),
+	/// false for an enemy the own walk already owns or that was never team-served.
+	/// </summary>
+	internal sealed class TeamHandOver<TKey>
+	{
+		readonly HashSet<TKey> teamOwned = new();
+
+		public void MarkTeamServed(TKey enemy) => teamOwned.Add(enemy);
+
+		public bool TakeOverByOwnWalk(TKey enemy) => teamOwned.Remove(enemy);
 	}
 }

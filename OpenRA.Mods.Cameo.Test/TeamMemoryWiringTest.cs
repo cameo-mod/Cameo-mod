@@ -89,8 +89,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var glue = Source(GlueFile);
 			Assert.That(glue, Does.Contain("internal bool TeamMemoryOn => team != null && info.TeamMemory01 && !ablateTeamMemory.Off(viewer, AblationIds.TeamMemory);"), "switch, board and the ablation row");
 			Assert.That(glue, Does.Contain("bool TeamReads(OpenRA.Player enemy) => teamServing && TeamMemoryOn && team.Covers(enemy);"), "an uncovered enemy keeps the per-bot table");
-			Assert.That(glue, Does.Contain("teamServing = team.Serve();\n\t\t\tif (!teamServing)\n\t\t\t{"), "a declined tick runs the old walk (after seeding the own table)");
-			Assert.That(glue, Does.Contain("if (!team.Covers(enemy))\n\t\t\t\treturn false;"), "an enemy the board does not cover keeps the old walk");
+			Assert.That(glue, Does.Contain("teamServing = team.Serve();\n\t\t\tvar served = teamServing && team.Covers(enemy);"), "a declined tick or an uncovered enemy runs the old walk (after the one hand-over)");
 
 			// The Rebuild itself did not change: it still calls the one Observe and the one SnapshotFrozen, whose guard lives in the fog memory (the old pins stay).
 			var situation = Source(SituationFile);
@@ -211,18 +210,52 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void F2_ADeclinedTickSeedsTheBotsOwnTableFromTheTeamTableBeforeTheOldWalk()
+		public void F2b_OneTableOwnsAnEnemyAtATimeAndTheTeamRecordsReplaceTheOwnTableOnce()
 		{
 			var glue = Source(GlueFile);
-			Assert.That(glue, Does.Contain("SeedTable(Table(enemy), team.Remembered(enemy));"));
-			Assert.That(glue.IndexOf("if (!teamServing)", StringComparison.Ordinal), Is.LessThan(glue.IndexOf("SeedTable(Table(enemy)", StringComparison.Ordinal)));
-			Assert.That(glue, Does.Contain("if (!info.VerifyTeamMemory)\n#endif\n\t\t\t\t\tSeedTable("), "verify mode keeps the own table as the comparison base");
+			Assert.That(glue, Does.Contain("if (handOver.TakeOverByOwnWalk(enemy))\n\t\t\t\tReplaceTable(Table(enemy), team.RememberedRaw(enemy));"));
+			Assert.That(glue, Does.Contain("handOver.MarkTeamServed(enemy);"));
+			Assert.That(glue.IndexOf("if (info.VerifyTeamMemory)\n\t\t\t\treturn false;", StringComparison.Ordinal), Is.LessThan(glue.IndexOf("handOver.MarkTeamServed(enemy);", StringComparison.Ordinal)), "verify mode never hands over: the own table stays the comparison base");
+			Assert.That(glue, Does.Not.Contain("SeedTable"), "no per-Rebuild seeding");
 
-			var own = new Dictionary<uint, ObservedActor> { [2] = new ObservedActor { ActorID = 2, LastSeenTick = 90 } };
-			var team = new[] { new ObservedActor { ActorID = 1, LastSeenTick = 10 }, new ObservedActor { ActorID = 2, LastSeenTick = 10 }, new ObservedActor { ActorID = 3, LastSeenTick = 10 } };
-			Assert.That(BotFogMemory.SeedTable(own, team), Is.EqualTo(2));
-			Assert.That(own.Keys.OrderBy(k => k).ToArray(), Is.EqualTo(new uint[] { 1, 2, 3 }), "the remembered units are back");
-			Assert.That(own[2].LastSeenTick, Is.EqualTo(90), "the bot's own newer record wins");
+			// Pure: a declined streak, a re-serve, a second streak, an enemy the own walk always owned.
+			var owner = new TeamHandOver<string>();
+			Assert.That(owner.TakeOverByOwnWalk("never served"), Is.False, "an enemy the own walk always maintained is never touched");
+			owner.MarkTeamServed("e1");
+			owner.MarkTeamServed("e1");
+			Assert.That(owner.TakeOverByOwnWalk("e1"), Is.True, "first declined Rebuild: the one hand-over");
+			Assert.That(owner.TakeOverByOwnWalk("e1"), Is.False, "second declined Rebuild: the own walk owns it, no seed");
+			owner.MarkTeamServed("e1");
+			Assert.That(owner.TakeOverByOwnWalk("e1"), Is.True, "served again, then declined: one more hand-over");
+			Assert.That(owner.TakeOverByOwnWalk("e1"), Is.False);
+		}
+
+		[Test]
+		public void F2b_ADeclineStreakDoesNotBringAForgottenRecordBackAndASecondHandOverEqualsTheTeamTable()
+		{
+			static ObservedActor Rec(uint id, int seen) => new ObservedActor { ActorID = id, LastSeenTick = seen };
+			var owner = new TeamHandOver<string>();
+			var own = new Dictionary<uint, ObservedActor> { [9] = Rec(9, 5) }; // an old own record from the first stretch
+			var team1 = new[] { Rec(1, 100), Rec(2, 100) };
+			owner.MarkTeamServed("e");
+
+			// First declined Rebuild: replace once; the old own-only record 9 is gone.
+			Assert.That(owner.TakeOverByOwnWalk("e"), Is.True);
+			BotFogMemory.ReplaceTable(own, team1);
+			Assert.That(own.Keys.OrderBy(k => k).ToArray(), Is.EqualTo(new uint[] { 1, 2 }));
+
+			// The own walk forgets building 1 (its cell is seen empty). A second declined Rebuild must not bring it back.
+			own.Remove(1);
+			Assert.That(owner.TakeOverByOwnWalk("e"), Is.False);
+			Assert.That(own.Keys.OrderBy(k => k).ToArray(), Is.EqualTo(new uint[] { 2 }), "the forgotten record stays forgotten for the whole streak");
+
+			// The team serves again (its table moves on), then a second streak: the own table equals the team's records, not a mix.
+			owner.MarkTeamServed("e");
+			var team2 = new[] { Rec(2, 400), Rec(3, 400) };
+			Assert.That(owner.TakeOverByOwnWalk("e"), Is.True);
+			BotFogMemory.ReplaceTable(own, team2);
+			Assert.That(own.Keys.OrderBy(k => k).ToArray(), Is.EqualTo(new uint[] { 2, 3 }));
+			Assert.That(own[2].LastSeenTick, Is.EqualTo(400), "the team's newer record wins over the own older one");
 		}
 
 		[Test]
