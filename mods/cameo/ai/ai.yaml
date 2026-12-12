@@ -4536,6 +4536,9 @@ Player:
 		ExactReleases: true
 		# UBA-CORE-02 lifecycle (USER 12-09: finish the single-owner rollout): a captured or dead unit loses its lease at once, a unit inside a transport or garrison keeps it, and the registry is saved and restored (ablation row lease_lifecycle).
 		LeaseLifecycle: true
+		# M2-e E2 (USER arm-all rule; no switch-registry row, the code default stays false): the squad manager's idle pool holds an Idle lease per pooled unit. The Idle lease yields to every claim by another owner;
+		# the pool reads go through PoolLeaseOk and the heartbeat adopts and renews (design M2E_LANES_IDLE_TRISTATE_DESIGN_02). Armed in the same block as the other lease flags.
+		IdlePoolLease: true
 		RequiresCondition: genericbot
 	# Reads committed offline priors as a bounded unit-builder weight; default-off, enabled only by BP_effective_unit_value.
 	# Genericbot only — classic, which shares the unit builder, has no provider.
@@ -6814,6 +6817,8 @@ Player:
 		CrawlPowerExempt: true
 		# PERF-BB-01 Lane A (row perf_bb_sweep_memo): the gap buffer and the advisor's legal cells are built once per sweep and reused; same cells and picks, less time per READY visit.
 		PerfSweepMemo: true
+		# PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick): one PlaceAnywhere step per manager per tick; a deferred item resumes on its next visit; the placements are unchanged.
+		OneScanPerTick: true
 		# QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (MCV prerequisite first); a latch or another item's hold never stops it; BuildingDelays and BuildingLimits stand; row queue_busy_01.
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.

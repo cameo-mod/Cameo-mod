@@ -353,8 +353,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(info.LaneAllySharePercent, Is.EqualTo(0));
 
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs");
-			Assert.That(Count(src, "if (!Info.LaneDefences || !LanesArmed)"), Is.EqualTo(3));
-			Assert.That(Count(src, "new DefenseLanes("), Is.EqualTo(1));
+			// Four guards carry the prefix: ApplyLaneHit (the guard M3-b S3c added, the 4th site), ExtraDefencePermille, PickLane, and RespondToAttack (its gate also names DangerFeedArmed, M3-b S3c; already counted).
+			Assert.That(Count(src, "if (!Info.LaneDefences || !LanesArmed"), Is.EqualTo(4), "ApplyLaneHit (added by M3-b S3c), ExtraDefencePermille, PickLane and RespondToAttack");
+			Assert.That(Count(src, "new DefenseLanes("), Is.EqualTo(3), "the live ctor (Lanes.cs:106) and the two DEV-verify shadow ctors (Lanes.cs:192 and :354, c38d9c5fd)");
 			Assert.That(Count(src, "laneBoard.Join("), Is.EqualTo(1));
 			Assert.That(src, Does.Contain("if (lanes == null || !LanesArmed)\n\t\t\t\treturn null;"));
 			Assert.That(src, Does.Contain("if (world.IsReplay || !LanesArmed || "));
@@ -362,7 +363,7 @@ namespace OpenRA.Mods.Cameo.Test
 			{
 				var at = src.IndexOf(entry, StringComparison.Ordinal);
 				Assert.That(at, Is.GreaterThanOrEqualTo(0), entry);
-				var guard = src.IndexOf("if (!Info.LaneDefences || !LanesArmed)", at, StringComparison.Ordinal);
+				var guard = src.IndexOf("if (!Info.LaneDefences || !LanesArmed", at, StringComparison.Ordinal);
 				var firstState = src.IndexOf("RefreshLaneKnobs();", at, StringComparison.Ordinal);
 				Assert.That(guard, Is.GreaterThan(at).And.LessThan(firstState), entry);
 			}

@@ -125,7 +125,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// A pool unit that can join a ground wave: live, armed, ground (Mobile), neither artillery nor fire support (those never enter the Rush squad).
 		bool TeamLeadJoinable(UnitWposWrapper u) => !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
-			&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name);
+			&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name)
+			&& PoolLeaseOkWhenOn(u.Actor);
 
 		// This seat's Rush squad that gathers for the open order (the biggest one): new joinable units merge into it.
 		SquadCA TeamLeadGatheringSquad()

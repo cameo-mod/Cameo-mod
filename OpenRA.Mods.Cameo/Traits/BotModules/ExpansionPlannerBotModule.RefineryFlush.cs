@@ -30,6 +30,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<CPos> flushChangedCells = new();
 		readonly List<CPos> flushNearScratch = new();
 		readonly HashSet<long> flushStepped = new();
+		int flushPreparesLeft;
+#if CAMEO_DEV_LOGGING
+		// G-REF-2 defect (2) DEV telemetry: this replan's time in Prepare (zones, candidate domain) and in Step (the static tests), in Stopwatch ticks.
+		long flushPrepareTicks;
+		long flushStepTicks;
+#endif
 		readonly HashSet<int> flushTouchingParked = new();
 		bool flushChangedAll;
 		bool flushHooked;
@@ -201,6 +207,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			flushPrepareTicks = 0;
+			flushStepTicks = 0;
 			var changed = flushChangedAll ? -1 : flushChangedCells.Count;
 #endif
 			flushSites.BeginReplan();
@@ -212,6 +220,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			flushChangedAll = false;
 			flushChangedCells.Clear();
 			flushStepped.Clear();
+			flushPreparesLeft = RefineryFlushSites.PreparesPerReplan;
 
 			var budget = RefineryFlushSites.ChecksPerReplan;
 			if (Target is FieldScore target && target.Index >= 0 && target.Index < fields.Count)
@@ -248,12 +257,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// N2 + C5: the per-replan cost of the whole owner pass for this bot (static changes applied, tests run), and the target field's state.
 			var micros = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 			var used = RefineryFlushSites.ChecksPerReplan - budget;
+			var prepareUs = flushPrepareTicks * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+			var stepUs = flushStepTicks * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 			if (used > 0 || changed != 0)
 			{
 				var t = Target?.Index ?? -1;
 				var tv = t >= 0 ? flushSites.Verdict(FlushFieldKey(t), out _) : RefineryFlushVerdict.Pending;
 				var ts = t >= 0 ? flushSites.Stats(FlushFieldKey(t)) : default;
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us prepare_us {prepareUs} step_us {stepUs} tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
 			}
 #endif
 		}
@@ -278,13 +289,40 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (flushNearScratch.Count == 0 && flushSites.Verdict(key, out _) == RefineryFlushVerdict.Pending && !flushSites.NeedsTests(key))
 				return 0;
 
-			flushSites.Prepare(key, cells, RefineryFlushSites.CellsKeyOf(cells), flushNearScratch, RefineryFlushSites.CellsKeyOf(flushNearScratch), flushAdjacent);
+			// G-REF-2 defect (2): a rebuild (zones and candidates) runs at most PreparesPerReplan times per replan; a field past the budget keeps its last verdict and skips this replan.
+			var cellsKey = RefineryFlushSites.CellsKeyOf(cells);
+			var frontierKey = RefineryFlushSites.CellsKeyOf(flushNearScratch);
+			if (flushSites.WouldRebuild(key, cellsKey, frontierKey))
+			{
+				if (flushPreparesLeft <= 0)
+				{
+					flushSites.Touch(key);
+					return 0;
+				}
+
+				flushPreparesLeft--;
+			}
+
+#if CAMEO_DEV_LOGGING
+			var prepStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+			flushSites.Prepare(key, cells, cellsKey, flushNearScratch, frontierKey, flushAdjacent);
+#if CAMEO_DEV_LOGGING
+			flushPrepareTicks += System.Diagnostics.Stopwatch.GetTimestamp() - prepStart;
+#endif
 			if (!flushSites.Zones(key, out var zone0, out var zone1))
 				return 0;
 
 			var valuable = resourceMap?.Info.ValuableResourceTypes;
-			return flushSites.Step(key, tl => BaseBuilderQueueEvalCA.RefineryFlushStaticTest(world, flushInfluence, player, resourceLayer, flushActorInfo, flushBi,
+#if CAMEO_DEV_LOGGING
+			var stepStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+			var used = flushSites.Step(key, tl => BaseBuilderQueueEvalCA.RefineryFlushStaticTest(world, flushInfluence, player, resourceLayer, flushActorInfo, flushBi,
 				flushDockOffsets, valuable, FlushSpacingTier, zone0, zone1, tl), Math.Max(0, budget));
+#if CAMEO_DEV_LOGGING
+			flushStepTicks += System.Diagnostics.Stopwatch.GetTimestamp() - stepStart;
+#endif
+			return used;
 		}
 
 		// Reader 3, the claim filter: a field whose finished verdict is None is not in reach (ClaimOrder noFlushSite), except a yard handoff field (EXP-REF-TXN farther tier).
@@ -301,8 +339,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return RefineryFlushSites.ClaimExcluded(verdict, handoff);
 		}
 
-		// Reader 2, the in-reach park (called only when the target's edge is already in the claim reach): true = park as before, false = continue to the route and the link.
-		bool FlushInReachParks(FieldScore target, int frontierSq)
+		// Reader 2, the in-reach park (called only when the target's edge is already in the claim reach): Continue = on to the route and the link; ParkPlaceable = the field is
+		// reached (G_REF_2_PARK_ORPHAN_RCA_01 F1, the caller takes the shared reached step); ParkTouching = the no-advance park as before.
+		RefineryFlushPark FlushInReachDecision(FieldScore target, int frontierSq)
 		{
 			var verdict = flushSites.Verdict(FlushFieldKey(target.Index), out var capped);
 			var decision = RefineryFlushSites.ParkDecision(verdict, capped, frontierSq);
@@ -313,7 +352,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var stats = flushSites.Stats(FlushFieldKey(target.Index));
 			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 in_reach field {target.Index} flush_verdict {verdict}{(capped ? " capped" : "")} candidates {stats.Candidates} tested {stats.Tested} frontier distSq {frontierSq} -> {decision} at tick {world.WorldTick}");
 #endif
-			return decision != RefineryFlushPark.Continue;
+			return decision;
 		}
 
 		// Reader 1, the law placer (BaseBuilderQueueManagerCA.LawRefineryPlacement).

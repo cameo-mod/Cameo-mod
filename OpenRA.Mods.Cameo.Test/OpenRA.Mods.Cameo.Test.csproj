@@ -56,6 +56,11 @@
           Link="source/mods/Cameo.Dev/LearnAllExposureWriterDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/FrameProbeDev.cs"
           Link="source/mods/Cameo.Dev/FrameProbeDev.cs" CopyToOutputDirectory="Always" />
+    <!-- M0-c source pins: the shared queue's merge wiring and the decision log's end row. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs"
+          Link="source/mods/Cameo.Dev/AiLogWriteQueue.cs" CopyToOutputDirectory="Always" />
+    <None Include="../OpenRA.Mods.Cameo.Dev/BotDecisionLogSinkDev.cs"
+          Link="source/mods/Cameo.Dev/BotDecisionLogSinkDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/rules/dev/logging.yaml" Link="source/packaging/dev-logging.yaml" CopyToOutputDirectory="Always" />
     <None Include="MissionBuildLineOracle.cs" Link="source/MissionBuildLineOracle.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/mod.yaml" Link="source/packaging/cameo-mod.yaml" CopyToOutputDirectory="Always" />

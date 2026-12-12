@@ -1396,7 +1396,7 @@ namespace OpenRA.Mods.CA.Traits
 			!Info.ExcludeFromSquadsTypes.Contains(u.Actor.Info.Name)
 			&& u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && !u.Actor.Info.HasTraitInfo<BuildingInfo>()
 			&& !u.Actor.Info.HasTraitInfo<HarvesterInfo>() && !u.Actor.Info.HasTraitInfo<AircraftInfo>()
-			&& !IsNavalUnit(u.Actor) && !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner);
+			&& !IsNavalUnit(u.Actor) && PoolLeaseOk(leases, u.Actor);
 
 		// CA-5 (12.8): air-family squad bookkeeping (NewUnits/Waiting/Rearming) applies
 		// to the generic Air squads and the three doctrine types alike.
@@ -1952,7 +1952,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (unitCannotBeOrdered(a) || Info.ExcludeFromSquadsTypes.Contains(a.Info.Name)
 					|| !a.Info.HasTraitInfo<AttackBaseInfo>() || a.Info.HasTraitInfo<BuildingInfo>()
 					|| a.Info.HasTraitInfo<HarvesterInfo>() || a.Info.HasTraitInfo<AircraftInfo>() || IsNavalUnit(a)
-					|| BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner))
+					|| !PoolLeaseOk(leases, a))
 					continue;
 
 				pool.Add(new ArmyStagingUnit(a, UnitValue(a)));
@@ -3096,16 +3096,7 @@ namespace OpenRA.Mods.CA.Traits
 			// The pool is unowned: drop entries another module claimed since they
 			// entered, before any draft site can pull them this pass. They leave
 			// activeUnits too, so FindNewUnits re-adopts them once released.
-			unitsHangingAroundTheBase.RemoveAll(u =>
-			{
-				if (u.Actor == null || !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner))
-					return false;
-
-				LedgerHeartbeat("pool_claimed_by_other", u.Actor);
-				DutyMapRelease(u.Actor);
-				activeUnits.Remove(u.Actor);
-				return true;
-			});
+			PoolReap(leases);
 
 			foreach (var squad in Squads)
 			{
@@ -3305,6 +3296,13 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (actor == null || unitCannotBeOrdered(actor))
 				return;
+
+			// L5 K2: the callers queue a Stop on the kicked unit right after this returns, and the order gate judges it when it is drained. Adopt (pool lease on) NOW, before that
+			// Stop is queued. L5 K3: the unit is pooled either way (a kicked unit must not end in no squad and no pool); one another module holds is skipped by the pool reads
+			// and its Stop is the gate's to refuse. Off: nothing changes.
+			var leases = BotUnitLeases.Of(Player);
+			if (IdlePoolOn(leases))
+				PoolLeaseOk(leases, actor);
 
 			unitsHangingAroundTheBase.Add(new UnitWposWrapper(actor));
 			LedgerToPool(nameof(ReturnToIdlePool), "squad_kicked_unit", new[] { actor });
@@ -3595,7 +3593,11 @@ namespace OpenRA.Mods.CA.Traits
 			var leases = BotUnitLeases.Of(Player);
 			foreach (var u in m13ResponseSquad.Units.Where(u => u.Actor != null).OrderBy(u => u.Actor.ActorID).ToArray())
 			{
-				if (!unitCannotBeOrdered(u.Actor) && !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner))
+				// L5 K1 (release, adopt Idle, THEN order): the order gate judges a Stop when it is drained, up to ~24 ticks later, so the Squad lease ends and the Idle claim is taken first.
+				var orderable = !unitCannotBeOrdered(u.Actor) && !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner);
+				BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
+				claimedBySquads.Remove(u.Actor);
+				if (orderable && PoolLeaseOk(leases, u.Actor))
 				{
 					bot?.QueueOrder(new Order("Stop", u.Actor, false));
 					if (!unitsHangingAroundTheBase.Any(p => p.Actor == u.Actor))
@@ -3605,8 +3607,6 @@ namespace OpenRA.Mods.CA.Traits
 						DutyMapToPool(u);
 					}
 				}
-				BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
-				claimedBySquads.Remove(u.Actor);
 			}
 			m13ResponseSquad.Units.Clear();
 			m13ResponseSquad.M13Response = false;
@@ -4440,6 +4440,9 @@ namespace OpenRA.Mods.CA.Traits
 
 				// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce, Fable F1): the wave's pool take is judged like every other pool site. A guard-lent unit joins only the wave of its own
 				// live order; a lend of an order that closed earlier in this tick (AggTeamTick runs after TeamLeadTick) stays in the pool for the next sweep. Put back below.
+				// M2-e E2: the pool take reads the pool as the heartbeat leaves it; with the pool lease on, a unit another module claimed since is dropped first.
+				if (IdlePoolOn(BotUnitLeases.Of(Player)))
+					PoolReap(BotUnitLeases.Of(Player));
 				var dutyKeep = DutyWaveKeep(TeamLeadOpenOrder());
 				var attackForce = RegisterNewSquad(bot, SquadCAType.Rush);
 				WaveMixLaunched();

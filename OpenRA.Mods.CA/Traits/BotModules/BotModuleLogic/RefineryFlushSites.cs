@@ -59,6 +59,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Static tests per replan, shared by every field (the FartherCellsPerCall precedent).</summary>
 		public const int ChecksPerReplan = 48;
 
+		/// <summary>
+		/// Prepare rebuilds per replan (G-REF-2 defect (2), the owner's fixed perf budget): a field whose cells or near frontier changed keeps its last verdict until a later
+		/// replan has budget for its zones and candidates. Readers never see a half-built field: Prepare and Step run together, or not at all.
+		/// </summary>
+		public const int PreparesPerReplan = 1;
+
 		/// <summary>Changed cells kept between replans; more = every field rescans (a mass change is rare and the rescan is budgeted anyway).</summary>
 		public const int MaxChangedCells = 256;
 
@@ -201,6 +207,17 @@ namespace OpenRA.Mods.CA.Traits
 
 			return true;
 		}
+
+		/// <summary>A deferred field (its rebuild waits for budget) is still in use: it keeps its entry and its last verdict past the 8-replan drop.</summary>
+		public void Touch(long key)
+		{
+			if (entries.TryGetValue(key, out var e))
+				e.LastSeenReplan = replan;
+		}
+
+		/// <summary>True when Prepare would rebuild field `key`: no entry yet, or a changed cells or near-frontier key.</summary>
+		public bool WouldRebuild(long key, long cellsKey, long frontierKey) =>
+			!entries.TryGetValue(key, out var e) || e.CellsKey != cellsKey || e.FrontierKey != frontierKey;
 
 		/// <summary>The zones of a prepared field, for the per-cell test (gap 0 = on or beside a field cell, gap 1 = the next ring).</summary>
 		public bool Zones(long key, out IReadOnlyCollection<CPos> zone0, out IReadOnlyCollection<CPos> zone1)
@@ -357,6 +374,106 @@ namespace OpenRA.Mods.CA.Traits
 		public (int Candidates, int Tested, int ReplansWithoutVerdict, int Rescans) Stats(long key) =>
 			entries.TryGetValue(key, out var e) ? (e.Candidates.Count, e.Candidates.Count - e.Untested, e.ReplansWithoutVerdict, e.Rescans) : (0, 0, 0, 0);
 
+		/// <summary>
+		/// The Chebyshev distance from each cell to the nearest tile, exact up to `reach` (the adjacency). A cell beyond `reach` from every tile is outside the grid or reads
+		/// Unreached; Domain keeps only distances within `reach`, so BoxNearest equals BoxDistance for every candidate Domain keeps.
+		/// </summary>
+		sealed class NearDistance
+		{
+			const int Unreached = int.MaxValue;
+			readonly int minX;
+			readonly int minY;
+			readonly int width;
+			readonly int height;
+			readonly int[] dist;
+
+			public NearDistance(IReadOnlyList<CPos> tiles, int reach)
+			{
+				if (tiles.Count == 0 || reach < 0)
+				{
+					dist = Array.Empty<int>();
+					return;
+				}
+
+				var lx = int.MaxValue;
+				var ly = int.MaxValue;
+				var hx = int.MinValue;
+				var hy = int.MinValue;
+				foreach (var t in tiles)
+				{
+					lx = Math.Min(lx, t.X);
+					ly = Math.Min(ly, t.Y);
+					hx = Math.Max(hx, t.X);
+					hy = Math.Max(hy, t.Y);
+				}
+
+				minX = lx - reach;
+				minY = ly - reach;
+				width = hx - lx + 1 + 2 * reach;
+				height = hy - ly + 1 + 2 * reach;
+				dist = new int[width * height];
+				for (var i = 0; i < dist.Length; i++)
+					dist[i] = Unreached;
+
+				var queue = new Queue<int>();
+				foreach (var t in tiles)
+				{
+					var i = (t.Y - minY) * width + (t.X - minX);
+					if (dist[i] != 0)
+					{
+						dist[i] = 0;
+						queue.Enqueue(i);
+					}
+				}
+
+				while (queue.Count > 0)
+				{
+					var i = queue.Dequeue();
+					var d = dist[i];
+					if (d >= reach)
+						continue;
+
+					var x = i % width;
+					var y = i / width;
+					for (var dy = -1; dy <= 1; dy++)
+						for (var dx = -1; dx <= 1; dx++)
+						{
+							var nx = x + dx;
+							var ny = y + dy;
+							if (nx < 0 || ny < 0 || nx >= width || ny >= height)
+								continue;
+
+							var j = ny * width + nx;
+							if (dist[j] != Unreached)
+								continue;
+
+							dist[j] = d + 1;
+							queue.Enqueue(j);
+						}
+				}
+			}
+
+			/// <summary>The smallest distance of any cell of the box [min, max] (inclusive): the same value as BoxDistance within the reach.</summary>
+			public int BoxNearest(CPos min, CPos max)
+			{
+				var best = Unreached;
+				for (var y = min.Y; y <= max.Y; y++)
+					for (var x = min.X; x <= max.X; x++)
+					{
+						var gx = x - minX;
+						var gy = y - minY;
+						if (gx < 0 || gy < 0 || gx >= width || gy >= height)
+							continue;
+
+						var d = dist[gy * width + gx];
+						if (d < best)
+							best = d;
+					}
+
+				return best;
+			}
+		}
+
 		// ---- pure helpers (tested) ----
 
 		/// <summary>The key of a field in one id space (0 = the planner's field list, 1 = the claim ids when they are zones).</summary>
@@ -423,6 +540,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (nearTiles.Count == 0 || footprint.Count == 0)
 				return result;
 
+			// G-REF-2 defect (2): the box distances come from one grid of the nearest-tile distances (NearDistance), not a scan of every near tile per candidate.
+			// Same values as BoxDistance wherever the distance is within Adjacent, the only ones Domain keeps.
+			var near = new NearDistance(nearTiles, adjacent);
 			var seen = new HashSet<CPos>();
 			var scored = new List<(CPos Cell, int Dist)>();
 			void Consider(CPos z)
@@ -433,7 +553,7 @@ namespace OpenRA.Mods.CA.Traits
 					if (!seen.Add(tl))
 						continue;
 
-					var d = BoxDistance(tl + footprintMin, tl + footprintMax, nearTiles);
+					var d = near.BoxNearest(tl + footprintMin, tl + footprintMax);
 					if (d <= adjacent)
 						scored.Add((tl, d));
 				}

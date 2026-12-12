@@ -343,8 +343,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		void AggTeamSendHome(IBot bot, List<UnitWposWrapper> units, CPos homeCell)
 		{
+			// M2-e E4 F1 (L5 squad proof row 8): these units were just put back in the pool, so their Squad lease ended and the Idle adoption may not have happened yet.
+			// With the pool lease on, the pool lease claim check adopts the unit (an Idle claim of ours) before it is ordered, and skips one another owner holds; off = true, as before.
 			foreach (var u in units)
-				if (u.Actor != null && !unitCannotBeOrdered(u.Actor))
+				if (u.Actor != null && !unitCannotBeOrdered(u.Actor) && PoolLeaseOkWhenOn(u.Actor))
 					bot.QueueOrder(new Order("AttackMove", u.Actor, Target.FromCell(World, homeCell), false));
 		}
 

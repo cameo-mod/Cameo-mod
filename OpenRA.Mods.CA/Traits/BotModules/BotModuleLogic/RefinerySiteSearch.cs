@@ -415,10 +415,12 @@ namespace OpenRA.Mods.CA.Traits
 				if (qm == null)
 					return false;
 
-				qm.EmitEpisodePlacement(bot, e.Queue, e.Item, c.Cell, c.Claim, demand);
+				// G-REF-2 defect (3): the placed-via is decided before the emission so the episode's REF-1 row carries the same label as the order.
+				var placedVia = via ?? (e.HandoffBest0 == c.Cell ? RefineryPlacedVia.ReservedHit : RefineryPlacedVia.NextBest);
+				qm.EmitEpisodePlacement(bot, e.Queue, e.Item, c.Cell, c.Claim, demand, placedVia);
 				e.Outstanding = c;
 				e.OrderTick = now;
-				e.OutstandingVia = via ?? (e.HandoffBest0 == c.Cell ? RefineryPlacedVia.ReservedHit : RefineryPlacedVia.NextBest);
+				e.OutstandingVia = placedVia;
 				e.OutstandingAfterVLast = !RefinerySiteSearchLogic.IsOrderingVisit(now, e.ReadyPrime.Value, settings.OrderLatencyTicks);
 				e.LastIllegal.TryGetValue(c.Cell, out var tlo);
 				Dev(e, now, "order", $"cell={c.Cell} score={c.Score} vfind={c.FoundTick} tlo={(tlo > 0 ? tlo : e.OpenTick)} "

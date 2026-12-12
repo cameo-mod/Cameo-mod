@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -85,6 +86,14 @@ namespace OpenRA.Mods.CA.Traits
 		bool limitBuildRadius = false;
 
 		WaterCheck waterState = WaterCheck.NotChecked;
+
+		// PERF-BB-01 lane D (#9): IsAreaAvailable answers are memoised per (trait, radius, terrain set) and recomputed only when the owner's cells of the trait change.
+		readonly AreaAvailabilityMemo<(Type Trait, int Radius, FrozenSet<string> Terrain)> areaMemo = new AreaAvailabilityMemo<(Type Trait, int Radius, FrozenSet<string> Terrain)>();
+
+		bool AreaAvailable<T>(int radius, FrozenSet<string> terrainTypes) =>
+			areaMemo.Resolve((typeof(T), radius, terrainTypes), AIUtils.OwnedAreaCells<T>(world, player),
+				() => AIUtils.IsAreaAvailable<T>(world, player, world.Map, radius, terrainTypes));
+
 		readonly Dictionary<string, int> activeBuildingIntervals = new Dictionary<string, int>();
 
 		BotLimits botLimits;
@@ -953,7 +962,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (waterState == WaterCheck.NotChecked)
 			{
-				if (AIUtils.IsAreaAvailable<BaseProvider>(world, player, world.Map, baseBuilder.Info.MaxBaseRadius, baseBuilder.Info.WaterTerrainTypes))
+				if (AreaAvailable<BaseProvider>(baseBuilder.Info.MaxBaseRadius, baseBuilder.Info.WaterTerrainTypes))
 					waterState = WaterCheck.EnoughWater;
 				else
 				{
@@ -979,6 +988,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!BaseBuilderQueueEvalCA.QueueSweepDue(WaitCooldown, world.WorldTick))
 			{
 				ResumePlacementSearches(bot);
+				ResumePendingAnywhere(bot);
 				return;
 			}
 
@@ -1576,6 +1586,7 @@ namespace OpenRA.Mods.CA.Traits
 
 						CPos? placementCenter;
 						(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+						NoteClassicScan(queue);
 						if (placementYield)
 							return false;
 						baseCenterKeepsFailing = placementCenter;
@@ -1589,6 +1600,7 @@ namespace OpenRA.Mods.CA.Traits
 							try
 							{
 								(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+								NoteClassicScan(queue);
 								if (placementYield)
 									return false;
 								baseCenterKeepsFailing = placementCenter;
@@ -1625,6 +1637,7 @@ namespace OpenRA.Mods.CA.Traits
 							AIUtils.BotDebug($"{player} places {currentBuilding.Item} at a base cell: crawl search yield watchdog at tick {world.WorldTick}");
 							type = BuildingType.Building;
 							(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
+							NoteClassicScan(queue);
 							if (placementYield)
 								return false;
 							baseCenterKeepsFailing = placementCenter;
@@ -1657,7 +1670,23 @@ namespace OpenRA.Mods.CA.Traits
 			// Only a pass that ran to its end with no legal cell falls through to the failure path below. Plugs and a deferring law refinery have their own paths.
 			if (location == null && PlaceAnywhereOn && !refineryDefers && plugInfo == null)
 			{
+				if (DeferPlaceAnywhereStep(queue))
+				{
+					KeepPendingAnywhere(queue, currentBuilding, type);
+					PlaceAnywhereLog("search_deferred", currentBuilding.Item, null, false);
+					return false;
+				}
+
+#if CAMEO_DEV_LOGGING
+				var paWatch = System.Diagnostics.Stopwatch.StartNew();
+#endif
 				var anywhere = PlaceAnywhereSearch(currentBuilding.Item, actorInfo, queue.Actor);
+#if CAMEO_DEV_LOGGING
+				PlaceAnywhereStepLog(currentBuilding.Item, paWatch.Elapsed.TotalMilliseconds);
+#endif
+				if (anywhere.Cell != null || anywhere.Complete)
+					DropPendingAnywhere(queue);
+
 				if (anywhere.Cell != null)
 				{
 					location = anywhere.Cell;
@@ -1666,6 +1695,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else if (!anywhere.Complete)
 				{
+					KeepPendingAnywhere(queue, currentBuilding, type);
 					PlaceAnywhereLog("search_continues", currentBuilding.Item, null, false);
 					return false;
 				}
@@ -1888,7 +1918,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// queue sweep's refinery path. Called from the bot module tick, not behind the queue-sweep cooldown.
 		/// </summary>
 		internal void EmitEpisodePlacement(IBot bot, ProductionQueue queue, ProductionItem item, CPos cell,
-			RefineryAnchorClaim? claim, ExpansionDemand demand)
+			RefineryAnchorClaim? claim, ExpansionDemand demand, RefineryPlacedVia placedVia)
 		{
 			var requestRef = demand?.Mcv ?? BaseBuilderQueueEvalCA.FirstRequestedRefinery(baseBuilder.RequestedRefineries);
 			if (requestRef != null && !baseBuilder.RequestedRefineries.ContainsKey(requestRef))
@@ -1899,7 +1929,14 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// N-2 (587A0D62): the helper returns false only for a null site; an episode always passes a cell.
 				if (claim is { } c)
-					_ = BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, cell, demand);
+				{
+					var committed = BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, cell, demand);
+#if CAMEO_DEV_LOGGING
+					// G-REF-2 defect (3): the same REF-1 row the queue sweep writes, for every committed episode claim (ReservedHit included).
+					if (committed)
+						LogEpisodeRefineryRow(item.Item, cell, c, queue, placedVia);
+#endif
+				}
 				else
 					law.RefinerySiteCommitted(cell);
 			}
@@ -1929,6 +1966,25 @@ namespace OpenRA.Mods.CA.Traits
 			playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
 			NudgeExpansionAfterPlacement(bot, item.Item);
 		}
+
+#if CAMEO_DEV_LOGGING
+		// G-REF-2 defect (3) (M1-b): the episode path writes the REF-1 row the queue sweep writes, so every committed episode claim has its row (ReservedHit and NextBest alike).
+		// The gap is recomputed from the claim zones with the sweep rule; an anchor with no resource cells logs gap -1, as the sweep's primary path does (zone0 null).
+		void LogEpisodeRefineryRow(string actorType, CPos cell, RefineryAnchorClaim c, ProductionQueue queue, RefineryPlacedVia placedVia)
+		{
+			var gap = -1;
+			var bi = world.Map.Rules.Actors[actorType].TraitInfoOrDefault<BuildingInfo>();
+			if (bi != null && c.ResourceCells != null && c.ResourceCells.Count > 0)
+			{
+				var zone0 = Dilate(c.ResourceCells);
+				var zone1 = Dilate(zone0);
+				zone1.ExceptWith(zone0);
+				gap = BaseBuilderQueueEvalCA.FootprintGap(bi.Tiles(cell).ToList(), zone0, zone1);
+			}
+
+			Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {cell} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {gap} branch refinery_episode via {placedVia} yard_id {queue.Actor.ActorID} at tick {world.WorldTick}");
+		}
+#endif
 
 		/// <summary>
 		/// REFSCAN sec 4.3 / 3.6: the episode's only cancel authority — the _08 exhaustion certificate, re-verified
@@ -2431,7 +2487,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var candidates = OverflowProductionCandidates(buildableThings, power);
 			if (waterState == WaterCheck.EnoughWater
-				&& AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
+				&& AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
 			{
 				var naval = GetProducibleBuilding(baseBuilder.Info.NavalProductionTypes, buildableThings);
 				if (naval != null)
@@ -2795,7 +2851,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>A naval production structure while the base has no water to place it on (same test as the fraction roll); never essential, never picked.</summary>
 		bool NavalNeedsWater(ActorInfo info) =>
 			BaseBuilderQueueEvalCA.NavalBlocked(baseBuilder.Info.NavalProductionTypes.Contains(info.Name), waterState == WaterCheck.NotEnoughWater,
-				() => AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes));
+				() => AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes));
 
 		/// <summary>ESSENTIAL-PASS-01: the structure kinds whose first copy is essential: UnlistedOnceKind's classification without the fraction-row test. Cached per name.</summary>
 		bool FirstCopyKind(ActorInfo info)
@@ -3558,7 +3614,7 @@ namespace OpenRA.Mods.CA.Traits
 			// Only consider building this if there is enough water inside the base perimeter and there are close enough adjacent buildings
 			if (waterState == WaterCheck.EnoughWater && NewProductionCashThreshold > 0
 				&& playerResources.Resources > NewProductionCashThreshold
-				&& AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
+				&& AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
 			{
 				var navalproduction = GetProducibleBuilding(baseBuilder.Info.NavalProductionTypes, buildableThings);
 				var navalPick = BaseBuilderQueueEvalCA.PickOrPower(navalproduction, power, HasSufficientPowerForActor);
@@ -3684,7 +3740,7 @@ namespace OpenRA.Mods.CA.Traits
 				// TODO: Extend this check to cover any naval structure, not just production.
 				if (BaseBuilderQueueEvalCA.NavalBlocked(baseBuilder.Info.NavalProductionTypes.Contains(name),
 						waterState == WaterCheck.NotEnoughWater,
-						() => AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes)))
+						() => AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes)))
 					continue;
 
 				// Will this put us into low power?

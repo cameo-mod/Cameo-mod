@@ -124,8 +124,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// G-REF-2 (row RefineryFlushOwner): the flush owner decides. Placeable parks; a proven None parks only when the frontier touches the edge; a capped None,
 			// any other None and a field with no finished scan continue to the route and the link want (design 01 3.2, design 02 K2, Fable C1). Off = park as before.
-			if (RefineryFlushOn && !FlushInReachParks(target, frontierSq))
-				return false;
+			if (RefineryFlushOn)
+			{
+				var decision = FlushInReachDecision(target, frontierSq);
+				if (decision == RefineryFlushPark.Continue)
+					return false;
+
+				// G_REF_2_PARK_ORPHAN_RCA_01 F1 (Fable PASS 88936e03): a flush cell can stand and the edge is in the claim reach, so the field is REACHED, not refused. It takes the
+				// same "field reached" step as the hops <= 0 path (refinery-wait park, reached release under the commit guard, follow), not the no-advance park and its
+				// in_reach_no_link refusal (those stay for ParkTouching). No re-plan in this pass: the next target comes at the next plan, as after the old park (Fable N1).
+				if (decision == RefineryFlushPark.ParkPlaceable)
+				{
+					var tick = world.WorldTick;
+					crawlTargetEdge = null;
+					RecordCrawlLinkStop(target.Index, tick, "in_reach_placeable");
+					CrawlFieldReached(target.Index, tick);
+#if CAMEO_DEV_LOGGING
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 in_reach_placeable: field {target.Index} at {target.Center} reached (refinery-wait park {Info.CrawlNoAdvanceParkTicks} ticks), frontier distSq {frontierSq} to the edge {edge} is within the reach {Info.ReachCells}, at tick {tick}");
+#endif
+					return true;
+				}
+			}
 
 			crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
 			crawlTargetEdge = null;

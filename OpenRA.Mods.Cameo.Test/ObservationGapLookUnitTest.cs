@@ -195,15 +195,18 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(roles, Does.Contain("ReconcileSquadLeases();"), "the sweep runs before FindNewUnits and the drafts of the role pass");
 
 			var sweep = Section(squad, "void ReconcileSquadLeasesCore(", "foreach (var squad in Squads)");
-			Assert.That(sweep, Does.Contain("if (u.Actor == null || !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner))"));
-			Assert.That(sweep, Does.Contain("activeUnits.Remove(u.Actor);"));
+			// M2-e E2: the pool sweep is PoolReap now; its off branch is the old predicate and the same three release actions.
+			Assert.That(sweep, Does.Contain("PoolReap(leases);"));
+			var reap = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.IdlePool.cs");
+			Assert.That(reap, Does.Contain("if (u.Actor == null || !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner))"));
+			Assert.That(reap, Does.Contain("activeUnits.Remove(u.Actor);"));
 
 			var find = Section(squad, "void FindNewUnits(IBot bot)", "InfantryRushDemand(bot);");
 			Assert.That(find, Does.Contain("!activeUnits.Contains(a) && a.IsInWorld &&"));
 			Assert.That(find, Does.Contain("!BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner));"));
 
-			Assert.That(squad, Does.Contain("&& !IsNavalUnit(u.Actor) && !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner);"), "defender draft");
-			Assert.That(squad, Does.Contain("|| BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner))"), "staging draft");
+			Assert.That(squad, Does.Contain("&& !IsNavalUnit(u.Actor) && PoolLeaseOk(leases, u.Actor);"), "defender draft");
+			Assert.That(squad, Does.Contain("|| !PoolLeaseOk(leases, a))"), "staging draft");
 			var stalemate = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.Stalemate.cs");
 			Assert.That(stalemate, Does.Contain("return !BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner);"), "stalemate draft (runs before the sweep)");
 		}
