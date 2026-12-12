@@ -95,6 +95,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			return diff;
 		}
+	}
 
 	/// <summary>
 	/// F1 (Fable review of 13757d86): the cache of one enemy's shared roll-up. It is valid for one pass generation AND one index space: the grid or the very topology OBJECT the memory runs on (by reference,
@@ -133,6 +134,5 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Built++;
 			return regions;
 		}
-	}
 	}
 }
