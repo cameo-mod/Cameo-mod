@@ -2514,7 +2514,7 @@ namespace OpenRA.Mods.CA.Traits
 					cost = UnitGateCost(cost);
 
 					if ((!B6On && !batch.Affords(cost)) || !ReserveAdmits(batch, cost)
-						|| depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
+						|| !B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
 					{
 						ObserveUnitCashAdmission(unit, cost, false, !batch.Affords(cost));
 						if (logThis)
@@ -3553,7 +3553,7 @@ namespace OpenRA.Mods.CA.Traits
 					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);
 				var cost = UnitGateCost(admission.GateCost);
 				return (B6On || batch.Affords(cost)) && ReserveAdmits(batch, cost)
-					&& !(rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
+					&& !(!B6On && rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
 			}
 
 			// HANS-PROFILE-01 (ub_core_focus): the dearest affordable types built once get a weight multiplier (a bias; every other weight stays as the roll made it); the arbiter applies it as the last step on the weights.

@@ -41,7 +41,7 @@ namespace OpenRA.Mods.CA.Traits
 			var admission = UnitPickArbiter.Admit(true, false, s.Batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, s.Held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);
 			admission = UnitAdmission(admission); // unit_afford_weight: the price is no gate (the gate cost reads 0)
 			return (B6On || s.Batch.Affords(admission.GateCost)) && ReserveAdmits(s.Batch, admission.GateCost)
-				&& !(s.DepthQueue && s.Held > 0 && !QueueDepthCA.CashAdmits(s.Batch.BankLeft, s.Unpaid, admission.GateCost));
+				&& !(!B6On && s.DepthQueue && s.Held > 0 && !QueueDepthCA.CashAdmits(s.Batch.BankLeft, s.Unpaid, admission.GateCost)); // B6 gate 14: depth is bounded by the count, not by cash, on the armed path
 		}
 
 		// The types the forecast removed from the core on the current roll (cleared by every core pass, so no allocation).

@@ -162,7 +162,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var u = Source(Dir + "UnitBuilderBotModuleCA.cs");
 			Assert.That(u, Does.Contain("? CashLedger.UnitReserve(botLimits.Info.ProductionCashReserve, BotPersonalityLeads.Lean(leadProviders, \"steamroller\"), UnitReserveExclOn)\n\t\t\t\t: -1;"));
 			Assert.That(u, Does.Contain("return CashLedger.UnitReserveAdmits(batch.BankLeft, UnpaidQueuedCost(), cost, line);"));
-			Assert.That(u, Does.Contain("|| depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))"));
+			Assert.That(u, Does.Contain("|| !B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))"));
 
 			// Sonnet note 1 on 72f4359a: the legacy and essentials sweeps read the same ledger bank, so the ledger is the one owner of the building bank.
 			var m = Source(Dir + "BotModuleLogic/BaseBuilderQueueManagerCA.cs");
