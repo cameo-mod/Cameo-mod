@@ -1,4 +1,5 @@
-"""Offline tests for the learn_all receipt writer (schema _02, spec change 1). Synthetic temp dirs only: no fitter run, no game launched."""
+"""Offline tests for the learn_all receipt writer (schema _02, spec change 1; F1 + N1 successor). Synthetic temp dirs only:
+no fitter run, no game launched."""
 import json
 import pathlib
 import sys
@@ -13,6 +14,7 @@ import write_learn_all_receipt as writer  # noqa: E402
 
 UID = "33333333-4444-5555-6666-777777777777"
 OTHER = "88888888-9999-aaaa-bbbb-cccccccccccc"
+THIRD = "cccccccc-dddd-eeee-ffff-000000000000"
 EARLY = "2026-12-12T09:00:00.0000000Z"
 END = "2026-12-12T10:00:00.1234567Z"
 LATE = "2026-12-12T12:00:00.0000000Z"
@@ -54,6 +56,14 @@ class ReceiptWriterTests(unittest.TestCase):
     def write_matches(self, records):
         with open(self.logs / judge.MATCHES_NAME, "w", encoding="utf-8", newline="\n") as handle:
             handle.write("".join(json.dumps(r) + "\n" for r in records))
+
+    def write_mixed(self, items, final_newline=True):
+        """Lines in file order: a dict is a record; a str is written as it is (a damaged line)."""
+        text = "".join((item if isinstance(item, str) else json.dumps(item)) + "\n" for item in items)
+        if not final_newline:
+            text = text[:-1]
+        with open(self.logs / judge.MATCHES_NAME, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
 
     def write_exposure(self, seqs, uid=UID):
         lines = "".join(json.dumps({"seq": seq, "game_id": uid}) + "\n" for seq in seqs)
@@ -131,7 +141,7 @@ class ReceiptWriterTests(unittest.TestCase):
         self.assertEqual(code, 5, message)
         self.assertEqual((self.logs / writer.RECEIPT).read_text(encoding="utf-8"), other)
 
-    # Cumulative folder (spec _02 change 1): other games are ignored, the latest game is the default, one receipt = one game.
+    # Cumulative folder (spec _02 change 1): other games are ignored, the latest game is the default.
 
     def test_no_key_picks_the_latest_game_and_names_it(self):
         self.write_matches(duel(UID, when=EARLY) + duel(OTHER, when=END))
@@ -167,12 +177,86 @@ class ReceiptWriterTests(unittest.TestCase):
         self.assertEqual(code, 5, message)
         self.assertFalse((self.logs / writer.RECEIPT).exists())
 
-    def test_one_receipt_one_game_a_second_game_is_refused(self):
+    def test_second_game_is_refused_until_the_first_receipt_is_retired(self):
         self.write_matches(duel(UID, when=END) + duel(OTHER, when=LATE))
         first_code, _ = writer.write_receipt(str(self.logs), self.key(UID, END))
+        refused_code, _ = writer.write_receipt(str(self.logs), self.key(OTHER, LATE))
+        self.assertEqual((first_code, refused_code), (0, 5))
+        retire_code, retire_message = writer.retire_receipt(str(self.logs))
+        self.assertEqual(retire_code, 0, retire_message)
         second_code, message = writer.write_receipt(str(self.logs), self.key(OTHER, LATE))
-        self.assertEqual((first_code, second_code), (0, 5), message)
+        self.assertEqual(second_code, 0, message)
+        self.assertEqual(self.receipt()["game_id"], OTHER)
+        self.assertTrue((self.logs / ("learn_all_receipt.%s.%d.json" % (UID, END_SECONDS))).exists())
+
+    # Retire (N1): the post-game step renames the receipt only after the fitter exits 0.
+
+    def test_retire_renames_the_receipt_to_game_and_seq(self):
+        self.write_matches(duel(UID))
+        writer.write_receipt(str(self.logs), self.key())
+        before = (self.logs / writer.RECEIPT).read_bytes()
+        code, message = writer.retire_receipt(str(self.logs))
+        self.assertEqual(code, 0, message)
+        self.assertFalse((self.logs / writer.RECEIPT).exists())
+        renamed = self.logs / ("learn_all_receipt.%s.%d.json" % (UID, END_SECONDS))
+        self.assertEqual(renamed.read_bytes(), before)
+
+    def test_retire_with_no_receipt_is_refused(self):
+        code, message = writer.retire_receipt(str(self.logs))
+        self.assertEqual(code, 5, message)
+        self.assertIn("no learn_all_receipt.json", message)
+
+    def test_retire_refuses_a_target_that_holds_other_bytes(self):
+        self.write_matches(duel(UID))
+        writer.write_receipt(str(self.logs), self.key())
+        target = self.logs / ("learn_all_receipt.%s.%d.json" % (UID, END_SECONDS))
+        target.write_text("other\n", encoding="utf-8")
+        code, message = writer.retire_receipt(str(self.logs))
+        self.assertEqual(code, 5, message)
+        self.assertTrue((self.logs / writer.RECEIPT).exists())
+        self.assertEqual(target.read_text(encoding="utf-8"), "other\n")
+
+    def test_retire_refuses_a_receipt_with_an_extra_field(self):
+        text = '{"receipt": "learn_all_game", "version": 1, "game_id": "%s", "seq": 5, "x": 1}\n' % UID
+        (self.logs / writer.RECEIPT).write_text(text, encoding="utf-8")
+        code, message = writer.retire_receipt(str(self.logs))
+        self.assertEqual(code, 5, message)
+        self.assertTrue((self.logs / writer.RECEIPT).exists())
+
+    # Damaged lines (F1): a damaged line poisons only the games next to it; a file fault refuses (exit 5).
+
+    def test_damaged_line_next_to_the_key_is_invalid_and_writes_nothing(self):
+        self.write_mixed(duel(UID, END) + ["not json"])
+        code, message = writer.write_receipt(str(self.logs), self.key())
+        self.assertEqual(code, 2, message)
+        self.assertIn("not JSON", message)
+        self.assertFalse((self.logs / writer.RECEIPT).exists())
+
+    def test_damaged_line_elsewhere_does_not_block_a_game(self):
+        self.write_mixed(duel(UID, EARLY) + duel(OTHER, END) + ["not json"] + duel(THIRD, LATE))
+        code, message = writer.write_receipt(str(self.logs), self.key(UID, EARLY))
+        self.assertEqual(code, 0, message)
         self.assertEqual(self.receipt()["game_id"], UID)
+
+    def test_latest_game_next_to_a_damaged_line_is_invalid_by_default(self):
+        self.write_mixed(duel(UID, EARLY) + duel(OTHER, END) + ["not json"] + duel(THIRD, LATE))
+        code, message = writer.write_receipt(str(self.logs))
+        self.assertEqual(code, 2, message)
+        self.assertIn("line 5", message)
+        self.assertFalse((self.logs / writer.RECEIPT).exists())
+
+    def test_torn_last_line_makes_only_the_last_game_invalid(self):
+        self.write_mixed(duel(UID, END) + duel(OTHER, LATE), final_newline=False)
+        code_first, _ = writer.write_receipt(str(self.logs), self.key(UID, END))
+        code_last, message = writer.write_receipt(str(self.logs), self.key(OTHER, LATE))
+        self.assertEqual((code_first, code_last), (0, 2), message)
+        self.assertEqual(self.receipt()["game_id"], UID)
+
+    def test_missing_matches_file_is_refused(self):
+        code, message = writer.write_receipt(str(self.logs), self.key())
+        self.assertEqual(code, 5, message)
+        self.assertIn("unreadable", message)
+        self.assertFalse((self.logs / writer.RECEIPT).exists())
 
 
 if __name__ == "__main__":

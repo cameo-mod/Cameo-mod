@@ -203,8 +203,42 @@ class SyntheticJudgeTests(unittest.TestCase):
         self.assertEqual(verdict, judge.INVALID)
         self.assertIn("duplicate record", reason)
 
-    def test_loaded_save_gap_is_named_in_the_docstring(self):
+    def mixed(self, items, final_newline=True):
+        """Lines in file order: a dict is a record; a str is written as it is (a damaged line)."""
+        text = "".join((item if isinstance(item, str) else json.dumps(item)) + "\n" for item in items)
+        if not final_newline:
+            text = text[:-1]
+        return self.raw(text)
+
+    def test_damaged_middle_line_poisons_only_the_games_next_to_it(self):
+        hours = ["2026-12-12T%02d:00:00.0000000Z" % hour for hour in (8, 9, 10, 11)]
+        path = self.mixed(duel("U1", hours[0]) + duel("U2", hours[1]) + ["not json"]
+                          + duel("U3", hours[2]) + duel("U4", hours[3]))
+        verdicts = [judge.judge_game(path, (uid, hours[i]))[0] for i, uid in enumerate(["U1", "U2", "U3", "U4"])]
+        self.assertEqual(verdicts, [judge.VALID, judge.INVALID, judge.INVALID, judge.VALID])
+        verdict, reason = judge.judge_game(path, ("U2", hours[1]))
+        self.assertIn("line 5", reason)
+        self.assertIn("not JSON", reason)
+        self.assertIn("line 5", judge.list_problems(path))
+
+    def test_torn_last_line_poisons_only_the_last_game(self):
+        hours = ["2026-12-12T08:00:00.0000000Z", "2026-12-12T09:00:00.0000000Z"]
+        path = self.mixed(duel("U1", hours[0]) + duel("U2", hours[1]), final_newline=False)
+        self.assertEqual(judge.judge_game(path, ("U1", hours[0]))[0], judge.VALID)
+        verdict, reason = judge.judge_game(path, ("U2", hours[1]))
+        self.assertEqual(verdict, judge.INVALID)
+        self.assertIn("truncated", reason)
+        self.assertIn("line 4", judge.list_problems(path))
+
+    def test_only_damaged_lines_is_a_file_fault(self):
+        path = self.raw("not json\n")
+        verdict, reason = judge.judge_game(path, (UID, T1))
+        self.assertEqual(verdict, judge.INVALID)
+        self.assertIn("no record", reason)
+
+    def test_loaded_save_is_closed_at_the_source_and_named_in_the_docstring(self):
         self.assertIn("BENCH M12", judge.__doc__)
+        self.assertIn("AiMatchLogWriterDev.cs:82", judge.__doc__)
 
 
 @unittest.skipUnless(STACK03.is_file(), "stack03 evidence absent")
