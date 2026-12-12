@@ -4582,6 +4582,7 @@ Player:
 		RequiresCondition: genericbot
 	MasterAiBotModule:
 		UseTeamVisibleSituationScan: true
+		EnemyEstimate: true # BOT_ARMY_ESTIMATE E0 (shadow only: the DEV enemy_estimate rows, no reader)
 		StalemateUrgencyEnabled: true
 		RaidFailuresBeforeDormant: 2
 		RequiresCondition: genericbot

@@ -305,7 +305,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// engine's FrozenActorLayer which already remembers fogged buildings).
 	/// Unsynced; read and written only from IBotTick.
 	/// </summary>
-	internal sealed class BotFogMemory
+	internal sealed partial class BotFogMemory
 	{
 		static readonly BitSet<TargetableType> AirTargetTypes = new("Air");
 
@@ -352,6 +352,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var table = Table(enemy);
 			var visibleIds = new HashSet<uint>();
 			var visibleHarvesters = 0;
+			var estimate = EstimatePassBegin(enemy);
 			foreach (var actor in enemyActors)
 			{
 				if (!actor.Info.HasTraitInfo<IOccupySpaceInfo>() || !actor.CanBeViewedByPlayer(viewer))
@@ -369,6 +370,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 				}
 				record.FirstSeenTick = CarriedFirstSeenTick(table, actor.ActorID, tick);
+				if (estimate != null)
+					EstimateSighted(estimate, record, table.ContainsKey(actor.ActorID), true, tick);
 				table[actor.ActorID] = record;
 				if (record.Harvester)
 					visibleHarvesters++;
@@ -396,37 +399,54 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						record.StyleAppearance = StyleAppearance(apparent, fa.ID, record.Location, tick);
 					// R_OBS_GAP_01 N1: the loop skips ids already in the table, so a frozen record is always a first sight.
 					record.FirstSeenTick = tick;
+					if (estimate != null)
+						EstimateSighted(estimate, record, false, false, tick);
 					table[fa.ID] = record;
 				}
 			}
 
-			ForgetUnseen(table, visibleIds, viewer.Shroud.IsVisible, tick, info.ObservationTimeoutTicks);
+			ForgetUnseen(table, visibleIds, viewer.Shroud.IsVisible, tick, info.ObservationTimeoutTicks,
+				estimate == null ? null : (record, inView) => EstimateForgotten(estimate, record, inView));
 			return visibleHarvesters;
 		}
 
 		/// <summary>The forget step of Observe, pure over the table (R_OBS_GAP_01 C4): a record not in view this pass is dropped when its cell is in the
 		/// viewer's sight (it is not there any more) or, for a non-building, when it was last seen more than <paramref name="timeoutTicks"/> ago. A forgotten
 		/// id seen again is a new record (CarriedFirstSeenTick starts it at that tick).</summary>
-		internal static void ForgetUnseen(Dictionary<uint, ObservedActor> table, HashSet<uint> visibleIds, Func<CPos, bool> cellVisible, int tick, int timeoutTicks)
+		internal static void ForgetUnseen(Dictionary<uint, ObservedActor> table, HashSet<uint> visibleIds, Func<CPos, bool> cellVisible, int tick, int timeoutTicks) =>
+			ForgetUnseen(table, visibleIds, cellVisible, tick, timeoutTicks, null);
+
+		/// <summary>The same forget step, reporting each dropped record to <paramref name="onForgotten"/> (record, its cell was in view) just before it leaves the table; the callback must not touch the table.
+		/// BOT_ARMY_ESTIMATE E0 (shadow): the estimate learns here that a unit's old cell was seen empty. A null callback is exactly the step above.</summary>
+		internal static void ForgetUnseen(Dictionary<uint, ObservedActor> table, HashSet<uint> visibleIds, Func<CPos, bool> cellVisible, int tick, int timeoutTicks,
+			Action<ObservedActor, bool> onForgotten)
 		{
-			List<uint> forgotten = null;
+			List<(uint Id, bool InView)> forgotten = null;
 			foreach (var pair in table)
 			{
 				if (visibleIds.Contains(pair.Key))
 					continue;
 
 				var record = pair.Value;
-				if (cellVisible(record.Location) ||
+				var inView = cellVisible(record.Location);
+				if (inView ||
 					(!record.Building && tick - record.LastSeenTick > timeoutTicks))
 				{
-					forgotten ??= new List<uint>();
-					forgotten.Add(pair.Key);
+					forgotten ??= new List<(uint Id, bool InView)>();
+					forgotten.Add((pair.Key, inView));
 				}
 			}
 
-			if (forgotten != null)
-				foreach (var id in forgotten)
-					table.Remove(id);
+			if (forgotten == null)
+				return;
+
+			foreach (var (id, inView) in forgotten)
+			{
+				if (onForgotten != null && table.TryGetValue(id, out var record))
+					onForgotten(record, inView);
+
+				table.Remove(id);
+			}
 		}
 
 		/// <summary>FOG-FROZEN-01 (pure): true when a frozen actor must not be remembered. Hidden (a visibility modifier hides the

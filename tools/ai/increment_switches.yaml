@@ -202,6 +202,7 @@ effect_classes:
   team_visible_situation_scan: neutral  # BOT-WORLD-MODEL-01 step 4 (S4b): BotSituation hands BotFogMemory.Observe the enemies the team scan lists for this bot instead of every actor of each enemy; same observed actors, same order, no decision changes
   team_visible_minelayer_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the observed minelayer's enemy cell pick walks the team's one scan (narrowed by this bot's overlay) instead of every actor; same enemies, same predicate, actor-id order, own-visibility as of the pass, no decision changes beyond the random pick's list order
   team_visible_turret_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the turret support attack picture counts the enemy armed mobile units from the team's one scan (narrowed by this bot's overlay) instead of a walk of every mobile actor; same units, same counts and centroid, own-visibility as of the pass, no decision changes
+  enemy_estimate: neutral  # BOT_ARMY_ESTIMATE_AND_CONTEST_RAMP_DESIGN_02 slice E0 (shadow): BotFogMemory feeds one estimate core per enemy beside Observe and the DEV enemy_estimate row; Remembered(), every table and every reader are unchanged, no decision changes
   team_visible_air_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the air squads' target searches walk the team's one scan (narrowed by this bot's overlay) instead of every actor; predicates and actor-id order unchanged, so the same targets, own-visibility as of the pass, no decision changes
   team_visible_stalemate_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the stalemate breaker's per-visit sightings come from the team's one scan instead of a walk of every actor; same sightings, same order, own-visibility as of the pass, no decision changes
   team_visible_m13_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the M13 assault candidate target is picked from the team's one scan instead of a walk of every actor; same candidate set, same pick (nearest, then actor id), own-visibility as of the pass, no decision changes
@@ -748,6 +749,9 @@ groups:
   team_visible_turret_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the turret support picture walks every mobile actor.
     BaseBuilderBotModuleCA:
       UseTeamVisibleTurretScan: true
+  enemy_estimate:                    # BOT_ARMY_ESTIMATE design 02 slice E0 (shadow). Needs fogged observation (UseFoggedObservation, armed in ai.yaml); without it no estimate pass runs. Off = no estimate code runs.
+    MasterAiBotModule:
+      EnemyEstimate: true
   team_visible_air_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the air squads walk the world.
     SquadManagerBotModuleCA:
       UseTeamVisibleAirScan: true

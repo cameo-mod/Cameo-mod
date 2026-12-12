@@ -294,6 +294,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("FOG-FROZEN-01: BotFogMemory remembers a frozen actor only if it is not Hidden (a visibility modifier hides the backing actor) and not Shrouded (no footprint cell explored yet). Both the per-owner walk and the shared snapshot apply it. False = the old walk, which also remembers those actors.")]
 		public readonly bool SkipHiddenShroudedFrozen = true;
 
+		[Desc("BOT_ARMY_ESTIMATE E0 (design 02, shadow): BotFogMemory runs one enemy-army estimate core per enemy beside Observe (Unlocated units, the latent unseen-production pool, death evidence from a removal hook) and writes the DEV enemy_estimate row. Nothing reads it: Remembered(), every table and every reader behave exactly as with the switch off. False = no estimate code runs.")]
+		public readonly bool EnemyEstimate = false;
+
+		[Desc("Estimate: ticks an Unlocated unit keeps its full value after the last sighting (est.hold_ticks).")]
+		public readonly int EstHoldTicks = 3000;
+
+		[Desc("Estimate: ticks after which an Unlocated unit is dropped, the value falling linearly from the hold time (est.memory_ticks).")]
+		public readonly int EstMemoryTicks = 12000;
+
+		[Desc("Estimate: the unseen-production pool never exceeds its per-tick rate times this many ticks (est.unseen_cap_ticks).")]
+		public readonly int EstUnseenCapTicks = 4500;
+
+		[Desc("Estimate: the enemy base core counts as stale when no cell of a remembered construction yard was in view within this many ticks (est.base_stale_ticks).")]
+		public readonly int EstBaseStaleTicks = 4500;
+
+		[Desc("Estimate: how much more or less than the bot's own production the unseen enemy is assumed to make, per mille, 400-3000 (est.enemy_prod_mirror_permille).")]
+		public readonly int EstEnemyProdMirrorPermille = 1000;
+
+		[Desc("Estimate: the army share of the bot's own spend never falls below this per mille when the economy term is computed, 300-900 (est.army_spend_share_floor_permille; N7).")]
+		public readonly int EstArmySpendShareFloorPermille = 500;
+
+		[Desc("Estimate E0 prior: income of one refinery per tick times 1000. E1 replaces it with a figure derived from the public rules (N7).")]
+		public readonly int EstIncomePerRefineryMilli = 1200;
+
+		[Desc("Estimate E0 prior: income of one harvester per tick times 1000. E1 replaces it with a figure derived from the public rules (N7).")]
+		public readonly int EstIncomePerHarvesterMilli = 600;
+
+		[Desc("Estimate: window in ticks of the bot's own production figures the unseen pool mirrors.")]
+		public readonly int EstOwnWindowTicks = 3000;
+
 		public readonly int ClusterRadius = 12;
 		public readonly int PressureRadius = 15;
 		public readonly int LossWindowTicks = 750;
@@ -1313,6 +1343,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var profiles = new Dictionary<OpenRA.Player, EnemyProfile>();
 			var frozenSnapshot = fogged ? fogMemory.SnapshotFrozen(enemies) : null;
 			var teamVisible = fogged ? TeamVisibleByOwner() : null;
+
+			// BOT_ARMY_ESTIMATE E0 (shadow): the bot's own production figures, once per rebuild; nothing runs with EnemyEstimate off.
+			var estimateOwn = fogged && fogMemory.EstimateOn ? BuildEstimateOwn(tick, ownBuildings, ownHarvesters, ownRefineries) : default;
 			foreach (var enemy in enemies)
 			{
 				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : Array.Empty<Actor>();
@@ -1336,6 +1369,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 
 					var visibleHarvesters = fogMemory.Observe(enemy, observed, tick, frozenSnapshot);
+					if (fogMemory.EstimateOn)
+						fogMemory.AdvanceEstimate(enemy, tick, estimateOwn);
 					profile = BuildObservedProfile(enemy, fogMemory.Remembered(enemy), ownBuildings, tick);
 					profile.HarvesterCount = visibleHarvesters;
 					regions.SetRegions(enemy, BuildRegions(regions, fogMemory.Remembered(enemy)));
@@ -2879,6 +2914,46 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var (type, entry) in ledger.ByType)
 				total += (long)entry.Created * LedgerTypeCost(type);
 			return total;
+		}
+
+		// BOT_ARMY_ESTIMATE E0: own production over the window from the arsenal ledger (units created x their rules cost). An army type is what IsCombatUnit calls
+		// one (armed, not a building, not a harvester); the same Classify flags the enemy side uses decide the remembered enemy counts, so the mirror compares like with like.
+		EnemyEstimateOwnWindow estimateWindow;
+		readonly Dictionary<string, bool> ledgerTypeArmy = new(StringComparer.Ordinal);
+
+		EstimateOwnInputs BuildEstimateOwn(int tick, Actor[] ownBuildings, int ownHarvesters, int ownRefineries)
+		{
+			var production = ownBuildings.Count(b => b.Info.HasTraitInfo<ProductionInfo>());
+			var ledger = player.PlayerActor.TraitOrDefault<BotArsenalLedger>();
+			if (ledger != null)
+			{
+				long army = 0, total = 0;
+				foreach (var (type, entry) in ledger.ByType)
+				{
+					var produced = (long)entry.Created * LedgerTypeCost(type);
+					total += produced;
+					if (LedgerTypeIsArmy(type))
+						army += produced;
+				}
+
+				estimateWindow ??= new EnemyEstimateOwnWindow();
+				estimateWindow.Add(tick, army, total, fogMemory.EstimateOwnWindowTicks());
+			}
+
+			return new EstimateOwnInputs(production, ownRefineries, ownHarvesters,
+				estimateWindow?.RatePerBuildingMilli(production) ?? 0, estimateWindow?.SharePermille() ?? 0);
+		}
+
+		bool LedgerTypeIsArmy(string name)
+		{
+			if (!ledgerTypeArmy.TryGetValue(name, out var army))
+			{
+				army = player.World.Map.Rules.Actors.TryGetValue(name, out var info)
+					&& info.HasTraitInfo<AttackBaseInfo>() && !info.HasTraitInfo<BuildingInfo>() && !info.HasTraitInfo<HarvesterInfo>();
+				ledgerTypeArmy[name] = army;
+			}
+
+			return army;
 		}
 
 		int LedgerTypeCost(string name)
