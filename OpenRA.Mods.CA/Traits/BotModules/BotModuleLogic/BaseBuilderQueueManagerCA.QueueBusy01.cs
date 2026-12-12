@@ -98,7 +98,7 @@ namespace OpenRA.Mods.CA.Traits
 				QueueBusyCA.MinNeedWeight, QueueBusyCA.MaxNeedWeight);
 
 			return new QueueBusyCA.NeedInput(snapshot.ExcessPower, snapshot.PowerMargin, snapshot.Bank,
-				CashLedger.BuildingReserve(BaseBuildStage.S10Fractions, snapshot.ProductionCashReserve, snapshot.ReserveLean),
+				CashLedger.Has(snapshot.Paygo, BaseBuildStage.S10Fractions) ? 0 : CashLedger.BuildingReserve(BaseBuildStage.S10Fractions, snapshot.ProductionCashReserve, snapshot.ReserveLean),
 				Weight(QueueBusyCA.PowerWeightKnob, b.QueueBusyNeedPower), Weight(QueueBusyCA.ProductionWeightKnob, b.QueueBusyNeedProduction),
 				Weight(QueueBusyCA.OtherWeightKnob, b.QueueBusyNeedOther));
 		}

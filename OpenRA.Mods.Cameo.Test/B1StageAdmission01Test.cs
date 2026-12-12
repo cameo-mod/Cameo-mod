@@ -213,9 +213,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(pipeline, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid StageAdmitShadowRecord("),
 				"compiled out of a release build");
 			Assert.That(pipeline, Does.Contain("\"refinery_a6\" : \"s2b_a6\""));
-			Assert.That(pipeline, Does.Contain("var shadowKey = c.Name + (wouldRefuse ? \"|old_refuse\" : \"|old_pass\");"),
+			Assert.That(pipeline, Does.Contain("var shadowKey = c.Name + \"|\" + c.Stage + (wouldRefuse ? \"|old_refuse\" : \"|old_pass\");"),
 				"rate limit per name and old A6 result (Fable N2), so a pass row cannot hide a refuse row");
-			Assert.That(pipeline, Does.Contain("TechChainPaygo.HoldLogDue(b1ShadowLogged.TryGetValue(shadowKey, out var last) ? last : -1, now)"),
+			Assert.That(pipeline, Does.Contain("TechChainPaygo.HoldLogDue(stageShadowLogged.TryGetValue(shadowKey, out var last) ? last : -1, now)"),
 				"rate limit checked before the row is built");
 			Assert.That(pipeline, Does.Contain("o.BuildingB1Shadow(player, now, c.Name, c.Stage.ToString(), reason, wouldRefuse, bank, cost);"));
 			Assert.That(Source(Observer), Does.Contain("void BuildingB1Shadow(Player owner, int tick, string actor, string stage, string reason, bool wouldRefuseToday, int bank, int cost) { }"),

@@ -13,7 +13,6 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
-using OpenRA.Support;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -170,9 +169,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheB5ShadowRowIsWrittenThroughTheObserver()
 		{
 			var pipeline = Source(Pipeline);
-			Assert.That(pipeline, Does.Contain("o.BuildingB5Shadow(player, now, c.Name, c.Stage.ToString(), \"b5_a6\", wouldRefuse, bank, cost);"));
+			Assert.That(pipeline, Does.Contain("o.BuildingB5Shadow(player, now, c.Name, c.Stage.ToString(), \"b5_a6\", wouldRefuse, OldWaived(queue, start, c, s), bank, cost);"));
 			Assert.That(pipeline, Does.Contain("var b5Stage = c.Stage == BaseBuildStage.S1Power"));
-			Assert.That(Source(Observer), Does.Contain("void BuildingB5Shadow(Player owner, int tick, string actor, string stage, string reason, bool wouldRefuseToday, int bank, int cost) { }"),
+			Assert.That(Source(Observer), Does.Contain("void BuildingB5Shadow(Player owner, int tick, string actor, string stage, string reason, bool wouldRefuseToday, bool oldWaived, int bank, int cost) { }"),
 				"a default method: other observers need no change");
 		}
 
@@ -192,8 +191,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheShadowLimiterIsKeyedOnNameAndResult()
 		{
 			var pipeline = Source(Pipeline);
-			Assert.That(pipeline, Does.Contain("var shadowKey = c.Name + (wouldRefuse ? \"|old_refuse\" : \"|old_pass\");"));
-			Assert.That(pipeline, Does.Contain("b1ShadowLogged[shadowKey] = now;"));
+			Assert.That(pipeline, Does.Contain("var shadowKey = c.Name + \"|\" + c.Stage + (wouldRefuse ? \"|old_refuse\" : \"|old_pass\");"));
+			Assert.That(pipeline, Does.Contain("stageShadowLogged[shadowKey] = now;"));
 		}
 	}
 }

@@ -76,6 +76,8 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var reserve = CashLedger.BuildingReserve(BaseBuildStage.S8ProductionCycle, snapshot.ProductionCashReserve, snapshot.ReserveLean);
+			// M8 B5 F3 (design 5.1): the S8 tier reserve is not read on the armed path, so the capacity trigger's bank term keeps no reserve when S8 is armed.
+			var shortReserve = CashLedger.Has(snapshot.Paygo, BaseBuildStage.S8ProductionCycle) ? 0 : reserve;
 			var now = world.WorldTick;
 			if (now - (long)prodCapScanTick >= ProdCapScanTicks)
 			{
@@ -111,9 +113,9 @@ namespace OpenRA.Mods.CA.Traits
 			var spendable = ProdCapCA.Spendable(prodCapRateMilli, horizon);
 			// C2 (DESIGN_05 section 2): the feasible-idle census, the veto, and the unit-cap guard. wouldBeShort is the factory branch (no idle queue counted).
 			var capReached = prodCapUnitBuilder != null && prodCapUnitBuilder.IdleAtLimit;
-			var wouldBeShort = ProdCapCA.Short(true, snapshot.Bank, reserve, prodCapBusy, 0, spendable, surplus);
+			var wouldBeShort = ProdCapCA.Short(true, snapshot.Bank, shortReserve, prodCapBusy, 0, spendable, surplus);
 			var capBlocks = capReached && wouldBeShort;
-			prodCapShortSweep = !capBlocks && ProdCapCA.Short(true, snapshot.Bank, reserve, prodCapBusy, ProdCapCA.CountedFeasibleIdle(capReached, prodCapCounted), spendable, surplus);
+			prodCapShortSweep = !capBlocks && ProdCapCA.Short(true, snapshot.Bank, shortReserve, prodCapBusy, ProdCapCA.CountedFeasibleIdle(capReached, prodCapCounted), spendable, surplus);
 			prodCapRefusal = capBlocks ? "unit_cap" : prodCapShortSweep && prodCapAnyVetoed ? "idle_not_filled" : "";
 			ProdCapLog(snapshot.Bank, reserve, spendable, horizon, surplus);
 			return prodCapShortSweep;
@@ -128,8 +130,9 @@ namespace OpenRA.Mods.CA.Traits
 		// Runs once per scan, not per sweep. Sets prodCapCounted (feasible, non-vetoed); the caller applies the unit-cap guard. Own queues only; the veto state is rebuilt from the queues seen now.
 		void FeasibleIdleCensus(long bank, long reserve, int now)
 		{
-			// M8 B5 (V1, design 01 section 5.4): armed, a feasible queue is one that holds any buildable unit, because every such start is paid from the live bank. The veto stays.
-			var budget = baseBuilder.StageAdmissionB5On ? long.MaxValue : bank - Math.Max(0, reserve);
+			// M8 B5 (V1, design 01 section 5.4; Fable F3): with the unit pass armed (B6, which pays every unit start from the live bank) and S8-S10 armed (B5), a feasible
+			// queue is one that holds any buildable unit. Either switch off keeps the budget as today. The idle veto stays.
+			var budget = baseBuilder.UnitAdmissionB6On && baseBuilder.StageAdmissionB5On ? long.MaxValue : bank - Math.Max(0, reserve);
 			prodCapSeen.Clear();
 			int feasible = 0, counted = 0;
 			prodCapIdleAge = 0;
