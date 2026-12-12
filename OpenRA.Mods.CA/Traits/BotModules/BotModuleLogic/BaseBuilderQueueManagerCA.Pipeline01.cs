@@ -640,7 +640,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void StageAdmitShadowRecord(BaseBuildCandidate c, int bank, int cost, int reserve, CashLedger.PaygoStages paygo)
 		{
-			if (!CashLedger.Has(paygo, c.Stage) || (c.Stage != BaseBuildStage.S2ExpansionRefinery && c.Stage != BaseBuildStage.S7RefineryPerField && c.Stage != BaseBuildStage.S4AntiRush))
+			// M8 B5 shadow: the same row for S1, S3, S5, S6, S8 and S10 (reason b5_a6, observer BuildingB5Shadow). B6's S9 has no shadow. B7's S4 keeps the B1 row (reason s4_a6).
+			var b1Stage = c.Stage == BaseBuildStage.S2ExpansionRefinery || c.Stage == BaseBuildStage.S7RefineryPerField;
+			var b5Stage = c.Stage == BaseBuildStage.S1Power || c.Stage == BaseBuildStage.S3Opening || c.Stage == BaseBuildStage.S5CoreOnce
+				|| c.Stage == BaseBuildStage.S6PassiveIncome || c.Stage == BaseBuildStage.S8ProductionCycle || c.Stage == BaseBuildStage.S10Fractions;
+			if (!CashLedger.Has(paygo, c.Stage) || (!b1Stage && !b5Stage && c.Stage != BaseBuildStage.S4AntiRush))
 				return;
 
 			// Rate limit per name, as pipeline_a6_hold: checked before the row is built, so a refused candidate costs one row per window, not one per sweep.
@@ -651,6 +655,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			b1ShadowLogged[c.Name] = now;
 			var wouldRefuse = !CashLedger.AdmitBuilding(bank, cost, reserve).Ok;
+			if (b5Stage)
+			{
+				foreach (var o in PickObservers)
+					o.BuildingB5Shadow(player, now, c.Name, c.Stage.ToString(), "b5_a6", wouldRefuse, bank, cost);
+				return;
+			}
+
 			var reason = c.Stage == BaseBuildStage.S4AntiRush ? "s4_a6" : baseBuilder.Info.RefineryTypes.Contains(c.Name) ? "refinery_a6" : "s2b_a6";
 			foreach (var o in PickObservers)
 				o.BuildingB1Shadow(player, now, c.Name, c.Stage.ToString(), reason, wouldRefuse, bank, cost);

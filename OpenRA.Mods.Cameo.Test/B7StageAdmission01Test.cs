@@ -73,9 +73,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheArmedSetCarriesTheS4BitOnlyWhenTheSwitchIsOn()
 		{
 			var ledger = Source(Ledger);
-			Assert.That(ledger, Does.Contain("public static PaygoStages PaygoFor(bool b6On, bool b1On, bool b7On = false) =>"));
+			Assert.That(ledger, Does.Contain("public static PaygoStages PaygoFor(bool b6On, bool b1On, bool b7On, bool b5On) =>"));
 			Assert.That(ledger, Does.Contain("| (b7On ? PaygoStages.S4AntiRush : PaygoStages.None);"));
-			Assert.That(Source(Base), Does.Contain("CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On)"));
+			Assert.That(Source(Base), Does.Contain("CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On, false)"));
 		}
 
 		[Test]
@@ -117,8 +117,8 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AnArmedS4StartPassesAtZeroBankAndOffKeepsTheOldTest()
 		{
-			var armed = CashLedger.PaygoFor(false, false, true);
-			var off = CashLedger.PaygoFor(false, false, false);
+			var armed = CashLedger.PaygoFor(false, false, true, false);
+			var off = CashLedger.PaygoFor(false, false, false, false);
 			Assert.That(CashLedger.AdmitStage(armed, BaseBuildStage.S4AntiRush, 0, 1000, 0), Is.True, "B7 on: S4 at zero bank");
 			Assert.That(CashLedger.AdmitStage(off, BaseBuildStage.S4AntiRush, 0, 1000, 0), Is.False, "off: S4 refused at zero bank as today");
 		}
@@ -127,7 +127,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void B7AloneChangesS4AndNoOtherStage()
 		{
-			var armed = CashLedger.PaygoFor(false, false, true);
+			var armed = CashLedger.PaygoFor(false, false, true, false);
 			int[] banks = { 0, 500, 900, 1000, 2000 };
 			int[] costs = { 0, 1, 300, 1000 };
 			int[] reserves = { 0, 500, 1500 };

@@ -27,6 +27,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// The row records the A6 gate, not the start: the duplicate-demand guard or the A7 claim may still refuse the candidate. The caller rate-limits per name.</summary>
 		void BuildingB1Shadow(Player owner, int tick, string actor, string stage, string reason, bool wouldRefuseToday, int bank, int cost) { }
 
+		/// <summary>M8 B5 shadow (DEV only): an S1, S3, S5, S6, S8 or S10 candidate the armed set let through, with the old A6 result. <paramref name="reason"/> is b5_a6.
+		/// Same contract as BuildingB1Shadow: the row records the A6 gate, not the start, and the caller rate-limits per name.</summary>
+		void BuildingB5Shadow(Player owner, int tick, string actor, string stage, string reason, bool wouldRefuseToday, int bank, int cost) { }
+
 		/// <summary>The wanted-refinery helper returned no refinery; <paramref name="gate"/> names the first gate that held it (the observer rate-limits).</summary>
 		void RefineryHeld(Player owner, int tick, string gate, int refineries, string queue);
 

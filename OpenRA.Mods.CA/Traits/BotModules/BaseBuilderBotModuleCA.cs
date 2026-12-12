@@ -478,6 +478,10 @@ namespace OpenRA.Mods.CA.Traits
 			"The rank (AntiRushCA.Order, ValuedCost) decides the pick, so a slow defence can be chosen under a rush. A time-to-finish term is an order input (addendum N1), never a bank filter.",
 			"Code default OFF (the C# default stays false). Armed on BaseBuilderBotModuleCA@generic in ai.yaml (catalogue row B7_stage_admission). Off = today, bit for bit.")]
 		public readonly bool StageAdmissionB7 = false;
+		[Desc("M8 B5 (B5 design 01 section 5, addendum 01 K1): a start at S1 (power), S3 (opening), S5 (core once), S6 (passive income), S8 (production cycle) or S10 (fractions)",
+			"has no A6 test on the armed path, and the two waivers (TechChainPaygo, BuildAllListed) and the S8 cash hold are never asked. Read through StageAdmissionB5On. Off = today, bit for bit.",
+			"Code default OFF; armed in ai.yaml under BaseBuilderBotModuleCA@generic in its own commit, before the gate, so the suite and the first armed DEV game test it.")]
+		public readonly bool StageAdmissionB5 = false;
 
 		[Desc("S8-CASH-HOLD: the longest a cash-only S8 hold lasts, in ticks, counted from the first sweep that saw the type blocked. Learnable (DEV training only).")]
 		public readonly int S8HoldMaxTicks = 750;
@@ -1214,8 +1218,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>M8 B7: the S4 anti-rush starts skip the bank filter and the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
 		public bool StageAdmissionB7On => switchesActive && Info.StageAdmissionB7;
 
-		/// <summary>The armed admission set the sweep carries on its snapshot (B6 S9, B1 S2 and S7). None = today.</summary>
-		public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On);
+		/// <summary>M8 B5: the six stages S1, S3, S5, S6, S8, S10 skip the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool StageAdmissionB5On => switchesActive && Info.StageAdmissionB5;
+
+		/// <summary>The armed admission set the sweep carries on its snapshot (B6 S9, B1 S2 and S7, B7 S4, B5 S1 S3 S5 S6 S8 S10). None = today.</summary>
+		public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On, StageAdmissionB5On);
 		AblationLatch ablateCapSpend; // CASH-LIVENESS-01
 		public bool CapSpendArmed => Info.CashLivenessCapSpend && switchesActive && !ablateCapSpend.Off(player, AblationIds.ClCapSpend);
 		IBotRequestPauseUnitProduction[] unitCapVotes;

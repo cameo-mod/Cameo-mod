@@ -106,6 +106,7 @@ effect_classes:
   B1_stage_admission: capability  # M8 B1 (StageAdmissionB1, code default OFF, armed in ai.yaml with this commit): S2 and S7 starts carry no A6 test on the armed path. Class proposed by the author.
   B7_stage_admission: capability  # M8 B7 (StageAdmissionB7, code default OFF, armed on BaseBuilderBotModuleCA@generic by groups row B7_stage_admission): S4 anti-rush starts carry no bank filter and no A6 test on the armed path. Class proposed by the author.
   B6_unit_admission: capability  # M8 B6 (UnitAdmissionB6): the armed unit pass starts what the live cash pays for; the affordability, reserve, sweep and S9 A6 tests are off while armed. Class proposed by the author; the arming review may re-class it.
+  B5_stage_admission: capability  # M8 B5 (StageAdmissionB5, code default OFF, armed in ai.yaml in its own commit): S1, S3, S5, S6, S8 and S10 starts carry no A6 test, and the two waivers and the S8 cash hold are never asked on the armed path. Class proposed by the author.
   BV_m13_liveness: restraint
   TF4_turtle_fallback_expiry: restraint
   D_zone_topology: capability
@@ -772,6 +773,9 @@ groups:
   B7_stage_admission:                # M8 B7: arms StageAdmissionB7 on BaseBuilderBotModuleCA@generic (S4 anti-rush starts carry no bank filter and no A6 test; the DEV shadow rows bb_b1_shadow with reasons s4_filter and s4_a6 are the read-out)
     BaseBuilderBotModuleCA@generic:
       StageAdmissionB7: true
+  B5_stage_admission:                # M8 B5: arms StageAdmissionB5 on BaseBuilderBotModuleCA@generic (S1, S3, S5, S6, S8, S10 starts carry no A6 test; the DEV shadow rows bb_b5_shadow are the read-out)
+    BaseBuilderBotModuleCA@generic:
+      StageAdmissionB5: true
   B6_unit_admission:                 # M8 B6: arms the unit admission gates on BaseBuilderBotModuleCA@generic (classic is skipped above)
     BaseBuilderBotModuleCA@generic:
       UnitAdmissionB6: true

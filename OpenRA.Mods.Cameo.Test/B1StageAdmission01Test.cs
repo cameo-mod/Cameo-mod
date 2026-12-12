@@ -78,22 +78,22 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void ArmedSetCarriesOnlyTheSwitchesThatAreOn()
 		{
-			Assert.That(CashLedger.PaygoFor(false, false), Is.EqualTo(CashLedger.PaygoStages.None), "both off = today");
-			var b1 = CashLedger.PaygoFor(false, true);
+			Assert.That(CashLedger.PaygoFor(false, false, false, false), Is.EqualTo(CashLedger.PaygoStages.None), "both off = today");
+			var b1 = CashLedger.PaygoFor(false, true, false, false);
 			Assert.That(CashLedger.Has(b1, BaseBuildStage.S2ExpansionRefinery), Is.True);
 			Assert.That(CashLedger.Has(b1, BaseBuildStage.S7RefineryPerField), Is.True);
 			Assert.That(CashLedger.Has(b1, BaseBuildStage.S3Opening), Is.False, "B1 does not carry S3");
 			Assert.That(CashLedger.Has(b1, BaseBuildStage.S9ExtraDefence), Is.False, "B1 does not carry the B6 bit");
-			Assert.That(CashLedger.Has(CashLedger.PaygoFor(true, false), BaseBuildStage.S9ExtraDefence), Is.True, "B6 gives S9");
-			Assert.That(CashLedger.Has(CashLedger.PaygoFor(true, true), BaseBuildStage.S9ExtraDefence), Is.True, "both switches keep S9");
-			Assert.That(CashLedger.Has(CashLedger.PaygoFor(true, true), BaseBuildStage.S2ExpansionRefinery), Is.True, "both switches keep S2");
+			Assert.That(CashLedger.Has(CashLedger.PaygoFor(true, false, false, false), BaseBuildStage.S9ExtraDefence), Is.True, "B6 gives S9");
+			Assert.That(CashLedger.Has(CashLedger.PaygoFor(true, true, false, false), BaseBuildStage.S9ExtraDefence), Is.True, "both switches keep S9");
+			Assert.That(CashLedger.Has(CashLedger.PaygoFor(true, true, false, false), BaseBuildStage.S2ExpansionRefinery), Is.True, "both switches keep S2");
 			Assert.That(CashLedger.Has(CashLedger.PaygoStages.None, BaseBuildStage.None), Is.False, "None is never armed");
 		}
 
 		[Test]
 		public void AnArmedS2OrS7StartPassesAtZeroBankAndIgnoresTheReserve()
 		{
-			var armed = CashLedger.PaygoFor(false, true);
+			var armed = CashLedger.PaygoFor(false, true, false, false);
 			Assert.That(CashLedger.AdmitStage(armed, BaseBuildStage.S2ExpansionRefinery, 0, 1000, 0), Is.True, "S2 at zero bank");
 			Assert.That(CashLedger.AdmitStage(armed, BaseBuildStage.S7RefineryPerField, 0, 1000, 0), Is.True, "S7 at zero bank");
 			Assert.That(CashLedger.AdmitStage(armed, BaseBuildStage.S2ExpansionRefinery, 2000, 1000, 1500), Is.True, "S2: the reserve does not hold it");
@@ -102,12 +102,12 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void SwitchOffOrAnUnarmedStageKeepsTheOldTest()
 		{
-			var off = CashLedger.PaygoFor(false, false);
+			var off = CashLedger.PaygoFor(false, false, false, false);
 			Assert.That(CashLedger.AdmitStage(off, BaseBuildStage.S2ExpansionRefinery, 0, 1000, 0), Is.False, "off: S2 refused at zero bank as today");
 			Assert.That(CashLedger.AdmitStage(off, BaseBuildStage.S7RefineryPerField, 0, 1000, 0), Is.False, "off: S7 refused as today");
 			Assert.That(CashLedger.AdmitStage(off, BaseBuildStage.S2ExpansionRefinery, 2000, 1000, 1500), Is.False, "off: the reserve holds S2");
 
-			var b1 = CashLedger.PaygoFor(false, true);
+			var b1 = CashLedger.PaygoFor(false, true, false, false);
 			Assert.That(CashLedger.AdmitStage(b1, BaseBuildStage.S3Opening, 0, 1000, 0), Is.False, "B1 on, S3 unarmed: the A6 test refuses");
 			Assert.That(CashLedger.AdmitStage(b1, BaseBuildStage.S8ProductionCycle, 900, 1000, 0), Is.False, "B1 on, S8 unarmed: the A6 test refuses");
 		}
@@ -125,7 +125,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void WithB6AndB1OnEveryOtherStageIsAsToday()
 		{
-			var armed = CashLedger.PaygoFor(true, true);
+			var armed = CashLedger.PaygoFor(true, true, false, false);
 			var others = new[]
 			{
 				BaseBuildStage.S1Power, BaseBuildStage.S3Opening, BaseBuildStage.S4AntiRush, BaseBuildStage.S5CoreOnce,
@@ -152,7 +152,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var baseText = Source(Base);
 			Assert.That(baseText, Does.Contain("public readonly bool StageAdmissionB1 = false;"), "code default OFF");
 			Assert.That(baseText, Does.Contain("public bool StageAdmissionB1On => switchesActive && Info.StageAdmissionB1;"));
-			Assert.That(baseText, Does.Contain("public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On);"));
+			Assert.That(baseText, Does.Contain("public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On, StageAdmissionB5On);"));
 		}
 
 		[Test]

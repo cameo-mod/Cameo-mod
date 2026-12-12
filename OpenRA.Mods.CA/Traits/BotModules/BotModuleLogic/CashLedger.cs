@@ -70,11 +70,14 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool Has(PaygoStages armed, BaseBuildStage stage) =>
 			stage != BaseBuildStage.None && (armed & (PaygoStages)(1 << (int)stage)) != 0;
 
-		/// <summary>The armed set for the switches that can carry it: B6 (S9), B1 (S2, S7) and B7 (S4). All off = None = today.</summary>
-		public static PaygoStages PaygoFor(bool b6On, bool b1On, bool b7On = false) =>
+		/// <summary>The armed set for the four switches that can carry it: B6 (S9), B1 (S2, S7), B7 (S4) and B5 (S1, S3, S5, S6, S8, S10). All off = None = today.
+		/// Every argument is explicit (no defaults): a call that omits one would silently arm a stage (Fable F1).</summary>
+		public static PaygoStages PaygoFor(bool b6On, bool b1On, bool b7On, bool b5On) =>
 			(b6On ? PaygoStages.S9ExtraDefence : PaygoStages.None)
 			| (b1On ? PaygoStages.S2ExpansionRefinery | PaygoStages.S7RefineryPerField : PaygoStages.None)
-			| (b7On ? PaygoStages.S4AntiRush : PaygoStages.None);
+			| (b7On ? PaygoStages.S4AntiRush : PaygoStages.None)
+			| (b5On ? PaygoStages.S1Power | PaygoStages.S3Opening | PaygoStages.S5CoreOnce | PaygoStages.S6PassiveIncome
+				| PaygoStages.S8ProductionCycle | PaygoStages.S10Fractions : PaygoStages.None);
 
 		/// <summary>The one building admission seam: an armed stage passes with no A6 test; every other start keeps AdmitBuilding.</summary>
 		public static bool AdmitStage(PaygoStages armed, BaseBuildStage stage, int bank, int cost, int reserve) =>
@@ -83,7 +86,7 @@ namespace OpenRA.Mods.CA.Traits
 		// B6 gate 19 (M8 addendum 09): the S9 extra-defence start has no A6 test on the armed path; every other start keeps AdmitBuilding.
 		// Kept as a forwarder so the B6 seam tests read the same; it is the armed-set overload with the B6 bit only.
 		public static bool AdmitStage(bool b6On, BaseBuildStage stage, int bank, int cost, int reserve) =>
-			AdmitStage(PaygoFor(b6On, false), stage, bank, cost, reserve);
+			AdmitStage(PaygoFor(b6On, false, false, false), stage, bank, cost, reserve);
 
 		// ---- Units (the fair producer pass) ----
 

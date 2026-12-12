@@ -128,7 +128,8 @@ namespace OpenRA.Mods.CA.Traits
 		// Runs once per scan, not per sweep. Sets prodCapCounted (feasible, non-vetoed); the caller applies the unit-cap guard. Own queues only; the veto state is rebuilt from the queues seen now.
 		void FeasibleIdleCensus(long bank, long reserve, int now)
 		{
-			var budget = bank - Math.Max(0, reserve);
+			// M8 B5 (V1, design 01 section 5.4): armed, a feasible queue is one that holds any buildable unit, because every such start is paid from the live bank. The veto stays.
+			var budget = baseBuilder.StageAdmissionB5On ? long.MaxValue : bank - Math.Max(0, reserve);
 			prodCapSeen.Clear();
 			int feasible = 0, counted = 0;
 			prodCapIdleAge = 0;
