@@ -147,16 +147,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// EXPAND-FIX-01 F7 (TEXP-STOP-01): the crawl ended its link toward a field already in reach, so it redirects to the next field.
-		void RecordCrawlLinkStop(int field, int tick)
+		// G_REF_2_PARK_ORPHAN_RCA_01 F1: the in-reach Placeable park passes detail "in_reach_placeable" (the row then carries a detail field); the F7 stop passes none (row unchanged).
+		void RecordCrawlLinkStop(int field, int tick, string detail = null)
 		{
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
 
-			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+			var line = BotDecisionLine.Begin("decision", tick, ModuleId)
 				.Int("seat", Seat)
 				.Str("decision", "crawl_stop")
 				.Str("reason", "refinery_reachable")
-				.Int("field", field));
+				.Int("field", field);
+			if (detail != null)
+				line = line.Str("detail", detail);
+
+			decisionHub.Decisions.Commit(line);
 #if CAMEO_DEV_LOGGING
 			// CRAWL-FIX-E X5: the field is followed until its refinery stands or it leaves the plan (crawl_refinery_follow).
 			StartCrawlRefineryFollow(field, tick);
