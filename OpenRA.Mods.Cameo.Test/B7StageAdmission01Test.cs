@@ -74,8 +74,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var ledger = Source(Ledger);
 			Assert.That(ledger, Does.Contain("public static PaygoStages PaygoFor(bool b6On, bool b1On, bool b7On, bool b5On) =>"));
-			Assert.That(ledger, Does.Contain("| (b7On ? PaygoStages.S4AntiRush : PaygoStages.None);"));
-			Assert.That(Source(Base), Does.Contain("CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On, false)"));
+			Assert.That(ledger, Does.Contain("| (b7On ? PaygoStages.S4AntiRush : PaygoStages.None)"));
+			Assert.That(Source(Base), Does.Contain("CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On, StageAdmissionB5On)"));
 		}
 
 		[Test]
@@ -100,7 +100,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheS4ShadowRowsAreDevOnlyRateLimitedAndWriteTheB1ObserverRow()
 		{
 			var pipeline = Source(Pipeline);
-			Assert.That(pipeline, Does.Contain("c.Stage != BaseBuildStage.S7RefineryPerField && c.Stage != BaseBuildStage.S4AntiRush))"),
+			Assert.That(pipeline, Does.Contain("(!b1Stage && !b5Stage && c.Stage != BaseBuildStage.S4AntiRush))"),
 				"s4_a6 is recorded for an S4 start the armed set lets through");
 			Assert.That(pipeline, Does.Contain("var reason = c.Stage == BaseBuildStage.S4AntiRush ? \"s4_a6\" : baseBuilder.Info.RefineryTypes.Contains(c.Name) ? \"refinery_a6\" : \"s2b_a6\";"));
 

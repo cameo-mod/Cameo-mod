@@ -121,7 +121,7 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		// Design pin 6: with all armed switches on, no AdmitBuilding call decides a start in the feasibility core. The armed set is every B5 stage and every
-		// B1 and B6 stage; S4 waits for B7.
+		// B1, B6 and B7 stage (S4 is B7's bit and is armed with the others).
 		[Test]
 		public void WithTheArmedSwitchesOnNoAdmitBuildingDecidesAStartInTheCore()
 		{
@@ -137,7 +137,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var all = CashLedger.PaygoFor(true, true, true, true);
 			foreach (var stage in B5Stages)
 				Assert.That(CashLedger.AdmitStage(all, stage, 0, 1000, 500), Is.True, $"{stage} starts with every switch on");
-			Assert.That(CashLedger.Has(all, BaseBuildStage.S4AntiRush), Is.False, "S4 is B7's bit and is not armed by this slice");
+			for (var i = 1; i <= 10; i++)
+				Assert.That(CashLedger.Has(all, (BaseBuildStage)i), Is.True, $"stage {i} is armed with every switch on (B6, B1, B7, B5); S4 is B7's bit and is armed by B7");
 		}
 
 		[Test]
@@ -153,7 +154,9 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheProdCapCensusHasNoCashTermWhenArmed()
 		{
-			Assert.That(Source(ProdCap), Does.Contain("var budget = baseBuilder.StageAdmissionB5On ? long.MaxValue : bank - Math.Max(0, reserve);"));
+			Assert.That(Source(ProdCap), Does.Contain("var budget = baseBuilder.UnitAdmissionB6On && baseBuilder.StageAdmissionB5On ? long.MaxValue : bank - Math.Max(0, reserve);"));
+			// F3: the capacity trigger's bank term keeps no S8 reserve when S8 is armed (the census keeps the reserve).
+			Assert.That(Source(ProdCap), Does.Contain("var shortReserve = CashLedger.Has(snapshot.Paygo, BaseBuildStage.S8ProductionCycle) ? 0 : reserve;"));
 			Assert.That(Source(ProdCap), Does.Contain("var vetoed = ProdCapCA.Vetoed(since, now, ProdCapCA.IdleVetoTicks);"), "the idle veto is unchanged");
 		}
 
@@ -162,6 +165,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheEmptySweepLogReadsTheArmedSet()
 		{
 			Assert.That(Source(QueueBusy), Does.Contain("CashLedger.AdmitStage(snapshot.Paygo, OwnedOrQueued(info) ? BaseBuildStage.S10Fractions : QueueBusyCA.RescueStage(QueueBusy02On, true),"));
+			// F2: the QueueBusy need input takes reserve 0 when S10 is armed (the need line of the QueueBusy owner).
+			Assert.That(Source(QueueBusy), Does.Contain("CashLedger.Has(snapshot.Paygo, BaseBuildStage.S10Fractions) ? 0 : CashLedger.BuildingReserve(BaseBuildStage.S10Fractions"));
 		}
 
 		// Design pin 5 shadow and section 6: DEV rows for the six stages (reason b5_a6), written through the observer.
