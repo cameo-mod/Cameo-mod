@@ -31,6 +31,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<CPos> flushNearScratch = new();
 		readonly HashSet<long> flushStepped = new();
 		int flushPreparesLeft;
+#if CAMEO_DEV_LOGGING
+		// G-REF-2 defect (2) DEV telemetry: this replan's time in Prepare (zones, candidate domain) and in Step (the static tests), in Stopwatch ticks.
+		long flushPrepareTicks;
+		long flushStepTicks;
+#endif
 		readonly HashSet<int> flushTouchingParked = new();
 		bool flushChangedAll;
 		bool flushHooked;
@@ -202,6 +207,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			flushPrepareTicks = 0;
+			flushStepTicks = 0;
 			var changed = flushChangedAll ? -1 : flushChangedCells.Count;
 #endif
 			flushSites.BeginReplan();
@@ -250,12 +257,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// N2 + C5: the per-replan cost of the whole owner pass for this bot (static changes applied, tests run), and the target field's state.
 			var micros = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 			var used = RefineryFlushSites.ChecksPerReplan - budget;
+			var prepareUs = flushPrepareTicks * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+			var stepUs = flushStepTicks * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 			if (used > 0 || changed != 0)
 			{
 				var t = Target?.Index ?? -1;
 				var tv = t >= 0 ? flushSites.Verdict(FlushFieldKey(t), out _) : RefineryFlushVerdict.Pending;
 				var ts = t >= 0 ? flushSites.Stats(FlushFieldKey(t)) : default;
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us prepare_us {prepareUs} step_us {stepUs} tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
 			}
 #endif
 		}
@@ -291,13 +300,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				flushPreparesLeft--;
 			}
 
+#if CAMEO_DEV_LOGGING
+			var prepStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			flushSites.Prepare(key, cells, cellsKey, flushNearScratch, frontierKey, flushAdjacent);
+#if CAMEO_DEV_LOGGING
+			flushPrepareTicks += System.Diagnostics.Stopwatch.GetTimestamp() - prepStart;
+#endif
 			if (!flushSites.Zones(key, out var zone0, out var zone1))
 				return 0;
 
 			var valuable = resourceMap?.Info.ValuableResourceTypes;
-			return flushSites.Step(key, tl => BaseBuilderQueueEvalCA.RefineryFlushStaticTest(world, flushInfluence, player, resourceLayer, flushActorInfo, flushBi,
+#if CAMEO_DEV_LOGGING
+			var stepStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+			var used = flushSites.Step(key, tl => BaseBuilderQueueEvalCA.RefineryFlushStaticTest(world, flushInfluence, player, resourceLayer, flushActorInfo, flushBi,
 				flushDockOffsets, valuable, FlushSpacingTier, zone0, zone1, tl), Math.Max(0, budget));
+#if CAMEO_DEV_LOGGING
+			flushStepTicks += System.Diagnostics.Stopwatch.GetTimestamp() - stepStart;
+#endif
+			return used;
 		}
 
 		// Reader 3, the claim filter: a field whose finished verdict is None is not in reach (ClaimOrder noFlushSite), except a yard handoff field (EXP-REF-TXN farther tier).

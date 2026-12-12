@@ -486,6 +486,21 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 
 			[Test]
+			public void TheFlushPassRowSplitsPrepareFromStepDevOnly()
+			{
+				// G-REF-2 defect (2) DEV telemetry: the flush_pass row carries prepare_us and step_us; the timers and accumulators exist only under CAMEO_DEV_LOGGING.
+				var flush = Source(Flush);
+				Assert.That(flush, Does.Contain("G-REF-2 flush_pass {micros}us prepare_us {prepareUs} step_us {stepUs} tests {used}"));
+				Assert.That(flush, Does.Contain("flushPrepareTicks += System.Diagnostics.Stopwatch.GetTimestamp() - prepStart;"));
+				Assert.That(flush, Does.Contain("flushStepTicks += System.Diagnostics.Stopwatch.GetTimestamp() - stepStart;"));
+				var accumulate = flush.IndexOf("flushPrepareTicks += ", StringComparison.Ordinal);
+				var open = flush.LastIndexOf("#if CAMEO_DEV_LOGGING", accumulate, StringComparison.Ordinal);
+				var close = flush.IndexOf("#endif", accumulate, StringComparison.Ordinal);
+				Assert.That(open, Is.GreaterThanOrEqualTo(0));
+				Assert.That(close, Is.GreaterThan(accumulate));
+			}
+
+			[Test]
 			public void ThePassRunsBeforeTheClaimOrderIsRebuilt()
 		{
 			var update = Section(Source(Planner), "void UpdateAnchorClaim(", "var tick = world.WorldTick;");
