@@ -242,7 +242,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("var paygoMcv = route == McvPaygoCA.RequestRoute.PaygoMcv;"));
 			Assert.That(u, Does.Contain("if (!RequestShouldBuild(name, paygoHarvester, paygoMcv))"), "BuildUnit's veto: a paygo name skips the paygo gates; a paygo MCV keeps its delay only with a construction yard (MCV-DELAY-01)");
 			Assert.That(u, Does.Contain("var paygo = paygoHarvester || paygoMcv;"));
-			Assert.That(u, Does.Contain("LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo, batch, ReserveAdmits);"), "BuildUnit's queue pick is the shared McvPaygoCA.PickRequestQueue: a paygo name skips the afford and reserve tests");
+			Assert.That(u, Does.Contain("LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo || B6On, batch, ReserveAdmits);"), "BuildUnit's queue pick is the shared McvPaygoCA.PickRequestQueue: a paygo name skips the afford and reserve tests");
 			Assert.That(u, Does.Not.Contain("batch.Affords(Cost(q, actorInfo))"), "the request path no longer reads the full price directly");
 			Assert.That(u, Does.Not.Contain("batch.SlotsFree(q, LiveFreeSlots(q)) > 0"), "no second, inline queue pick beside the shared one");
 			var pick = Source("mods/CA/Traits/BotModules/BotModuleLogic/McvPaygoCA.cs");

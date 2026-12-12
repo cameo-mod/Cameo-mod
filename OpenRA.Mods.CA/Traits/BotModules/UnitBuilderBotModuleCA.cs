@@ -763,6 +763,10 @@ namespace OpenRA.Mods.CA.Traits
 		// AFTER the last examined producer instead of always re-walking the head.
 		bool FairService => switchesActive && Info.FairProducerService && !ablateFairProducer.Off(player, AblationIds.FairProducer);
 
+		// B6 (M8 addendum 06/07/09): the unit-pass cash gates are off while this is true. The switch lives on the base builder
+		// (BaseBuilderBotModuleCAInfo.UnitAdmissionB6, armed in BaseBuilderBotModuleCA@generic); no base builder = off = today.
+		bool B6On => baseBuilder != null && baseBuilder.UnitAdmissionB6On;
+
 		// ABLATE-01 hooks (DEV-only provider; absent in release = always on): one cached answer per row.
 		AblationLatch ablateFairProducer, ablateRoleMix, ablateDerivedWeights, ablateQueueDepth, ablateRecovery, ablateUpgradeService, ablateUpgradeBuildingAddons, ablateUpgradeOnce, ablateCapturerStrict, ablateCapturerWorkers, ablateUnitMixCapturer;
 		AblationLatch ablateMcvRebuild, ablateRequestSlot; // MCV-REBUILD-01
@@ -1875,8 +1879,9 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							// BV_m13_liveness: re-evaluated per category with the same cash accounting —
 							// while the bank stays at/above the tier bar the MaximiseProductionCash break is skipped.
+							// B6 (addendum 07:23): the saturation verdict reads live cash on the armed path, never the virtual bank.
 							var saturated = ProductionSaturationCA.Saturated(
-								ProdBusyCA.SaturationBank(SatBatchOn, (long)playerResources.Cash + playerResources.Resources, batch?.BankLeft), BankSaturationThreshold);
+								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, (long)playerResources.Cash + playerResources.Resources, batch?.BankLeft), BankSaturationThreshold);
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
@@ -1885,7 +1890,7 @@ namespace OpenRA.Mods.CA.Traits
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
 							// so its bank never drops during the pass and only the reserve-gated item checks stop spending (Sonnet LOW 2).
 							var bankNow = (long)playerResources.Cash + playerResources.Resources;
-							if (ProdBusyCA.StopCategorySweep(AllCategoriesOn, saturated, bankNow,
+							if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
 								return true;
@@ -2409,8 +2414,18 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below
 					// the bar. The reserved bank counts — emitted orders are spent cash.
-					if (TerminalWhen(saturated && !ProductionSaturationCA.Saturated(batch.BankLeft, BankSaturationThreshold), UnitPickTerminal.ReserveHeld))
-						break;
+					if (saturated && !ProductionSaturationCA.Saturated(B6On ? playerResources.Cash + playerResources.Resources : batch.BankLeft, BankSaturationThreshold))
+					{
+						// B6 gate 17 (C8): saturation ends here; the rest of the fill follows the normal (not saturated) rule. Off = break, today, with
+						// UNIT-PICK's ReserveHeld terminal exactly as before B6 (gate 3 resolution).
+						if (!B6On)
+						{
+							NoteTerminal(UnitPickTerminal.ReserveHeld);
+							break;
+						}
+
+						saturated = false;
+					}
 
 					// PR-2: the queue (plus what this pass already ordered into it) covers the gap: stop.
 					var held = queuedItems + batch.PendingOf(queue);
@@ -2576,15 +2591,15 @@ namespace OpenRA.Mods.CA.Traits
 					// depth-cash gates below are evaluated at cost 0 for it, so a bank of 0 or the tier reserve can still hold it; Everything else keeps the full gates.
 					// TIER-MIX-01 (row ub_tech_lean): a late pick from the top of this queue's pool, on an empty queue with a share of its price already in the bank, is pay-as-you-go too; the order
 					// still reserves its full price below, so the rest of the pass sees the whole commitment.
-					var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);
+					var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));
 					var paygo = admission.Paygo;
 					var leaned = admission.Leaned;
 					var cost = admission.GateCost;
 					// NW-REGRESS-01 fix 1 (row unit_afford_weight): the price leaves the gates (cost 0); it is a roll weight now (ChooseRollUnit). The order still reserves the full price below.
 					cost = UnitGateCost(cost);
 
-					if (!batch.Affords(cost) || !ReserveAdmits(batch, cost)
-						|| depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
+					if (!CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) || !ReserveAdmits(batch, cost)
+						|| !B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
 					{
 						ObserveUnitCashAdmission(unit, cost, false, !batch.Affords(cost));
 						if (logThis)
@@ -2719,7 +2734,8 @@ namespace OpenRA.Mods.CA.Traits
 		// fails closed. pi_recovery ablates the term.
 		bool ReserveAdmits(ProducerServiceBatch batch, int cost)
 		{
-			if (ablateRecovery.Off(player, AblationIds.Recovery))
+			// B6 gate 4: the unit reserve line is off on the armed path. Pay-as-you-go spends with no reserve (USER 12-12, no saving).
+			if (B6On || ablateRecovery.Off(player, AblationIds.Recovery))
 				return true;
 
 			// CONSOLIDATE-03 P2 (a): the reserve line and the gate are the cash ledger's unit admission (the same numbers). No bot limits = -1, closed.
@@ -2851,7 +2867,7 @@ namespace OpenRA.Mods.CA.Traits
 						buildableInfo.Queue
 							.SelectMany(pq => AIUtils.FindQueues(player, pq))
 							.Where(q => q.BuildableItems().Any(b => b.Name == name)),
-						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo, batch, ReserveAdmits);
+						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo || B6On, batch, ReserveAdmits); // B6 gate 9: the external request reads pay-as-you-go on the armed path (no afford, no reserve)
 				}
 				else
 				{
@@ -3630,10 +3646,10 @@ namespace OpenRA.Mods.CA.Traits
 				var batch = rollCash.Batch;
 				var fullCost = Math.Max(0, Cost(queue, a));
 				var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,
-					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);
+					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));
 				var cost = UnitGateCost(admission.GateCost);
-				return batch.Affords(cost) && ReserveAdmits(batch, cost)
-					&& !(rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
+				return CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) && ReserveAdmits(batch, cost)
+					&& !(!B6On && rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
 			}
 
 			// HANS-PROFILE-01 (ub_core_focus): the dearest affordable types built once get a weight multiplier (a bias; every other weight stays as the roll made it); the arbiter applies it as the last step on the weights.

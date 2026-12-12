@@ -464,6 +464,25 @@ namespace OpenRA.Mods.CA.Traits
 			"building queue for at most S8HoldMaxTicks (reason s8_cash_hold in the DEV rows). S9 defence, units and upgrades are never held. Gated by SwitchCondition; row bb_s8_cash_hold (off = no hold).")]
 		public readonly bool BbS8CashHold = false;
 
+		[Desc("B6 (M8 addendum 06, 07, 09): the unit-pass cash gates are off on the armed path (gates 4, 9, 14 to 18 and N4), and the S9 extra-defence reserve (gate 19) is removed for S9 only.",
+			"Pay-as-you-go: no afford, reserve or depth-cash refusal, no sweep cash stop, no bank-share core or lean test. The need hold and its UnitCapSpare waiver, air admission, ratio, votes and caps stay.",
+			"Read through UnitAdmissionB6On (switches active and this flag). Armed in BaseBuilderBotModuleCA@generic only; classic is out. Off = today, bit for bit.")]
+		public readonly bool UnitAdmissionB6 = false;
+
+		[Desc("M8 B1 (B1 design 01 section 3, addendum 01): a start at S2 (expansion refinery and the S2b planner wants) or S7 (refinery per field) has no A6 test on the armed path.",
+			"Its other checks (A1-A5, the power-target check, the A7 claim, the duplicate-demand guard) stay as they are. Read through StageAdmissionB1On. Off = today, bit for bit.",
+			"Code default OFF; armed in ai.yaml under BaseBuilderBotModuleCA@generic (the arming commit, as B6), so the suite and the first armed DEV game test it.")]
+		public readonly bool StageAdmissionB1 = false;
+
+		[Desc("M8 B7 (B7 design 16ec5bdd section 4, addendum 01 N1): the S4 anti-rush starts are no longer cut by the bank. Site 1 (the candidate filter) keeps the ground defences the bank cannot pay yet; site 2 (the A6 line) has no test for S4 on the armed path.",
+			"The rank (AntiRushCA.Order, ValuedCost) decides the pick, so a slow defence can be chosen under a rush. A time-to-finish term is an order input (addendum N1), never a bank filter.",
+			"Code default OFF (the C# default stays false). Armed on BaseBuilderBotModuleCA@generic in ai.yaml (catalogue row B7_stage_admission). Off = today, bit for bit.")]
+		public readonly bool StageAdmissionB7 = false;
+		[Desc("M8 B5 (B5 design 01 section 5, addendum 01 K1): a start at S1 (power), S3 (opening), S5 (core once), S6 (passive income), S8 (production cycle) or S10 (fractions)",
+			"has no A6 test on the armed path, and the two waivers (TechChainPaygo, BuildAllListed) and the S8 cash hold are never asked. Read through StageAdmissionB5On. Off = today, bit for bit.",
+			"Code default OFF; armed in ai.yaml under BaseBuilderBotModuleCA@generic in its own commit, before the gate, so the suite and the first armed DEV game test it.")]
+		public readonly bool StageAdmissionB5 = false;
+
 		[Desc("S8-CASH-HOLD: the longest a cash-only S8 hold lasts, in ticks, counted from the first sweep that saw the type blocked. Learnable (DEV training only).")]
 		public readonly int S8HoldMaxTicks = 750;
 
@@ -1204,11 +1223,44 @@ namespace OpenRA.Mods.CA.Traits
 		public bool S8RejectedFallthroughArmed => Info.BbS8RejectedFallthrough && switchesActive && !ablateS8RejectedFallthrough.Off(player, AblationIds.BbS8RejectedFallthrough);
 		AblationLatch ablateS8CashHold; // S8-CASH-HOLD
 		public bool S8CashHoldArmed => Info.BbS8CashHold && S8RejectedFallthroughArmed && !ablateS8CashHold.Off(player, AblationIds.BbS8CashHold);
+
+		/// <summary>B6 (M8 addendum 06/07/09): the unit-pass cash gates and the S9 reserve gate read this. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool UnitAdmissionB6On => switchesActive && Info.UnitAdmissionB6;
+
+		/// <summary>M8 B1: the S2 and S7 starts skip the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool StageAdmissionB1On => switchesActive && Info.StageAdmissionB1;
+
+		/// <summary>M8 B7: the S4 anti-rush starts skip the bank filter and the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool StageAdmissionB7On => switchesActive && Info.StageAdmissionB7;
+
+		/// <summary>M8 B5: the six stages S1, S3, S5, S6, S8, S10 skip the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool StageAdmissionB5On => switchesActive && Info.StageAdmissionB5;
+
+		/// <summary>The armed admission set the sweep carries on its snapshot (B6 S9, B1 S2 and S7, B7 S4, B5 S1 S3 S5 S6 S8 S10). None = today.</summary>
+		public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On, StageAdmissionB5On);
 		AblationLatch ablateCapSpend; // CASH-LIVENESS-01
 		public bool CapSpendArmed => Info.CashLivenessCapSpend && switchesActive && !ablateCapSpend.Off(player, AblationIds.ClCapSpend);
 		IBotRequestPauseUnitProduction[] unitCapVotes;
 		int capSpareTick = -1;
 		bool capSpare;
+
+		// B6 (Orchestrator 12-12, Fable note (b)): the spend trigger CapSpareCash is a registered learnable. The learned value is a permille
+		// multiplier on the code prior (Info.CapSpareCash, 1000 = today's value). No provider or no learned value = the prior. Its own learnable: not gated by the B6 switch (Fable F3).
+		public const string CapSpareKnob = "cash.cap_spare_cash";
+		IBotLearnedKnobs capSpareKnobs;
+		bool capSpareKnobsLooked;
+
+		int CapSpareCashNow()
+		{
+			if (!capSpareKnobsLooked)
+			{
+				capSpareKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				capSpareKnobsLooked = true;
+			}
+
+			var permille = capSpareKnobs != null && capSpareKnobs.TryResolvePermille(CapSpareKnob, out var learned) ? learned : 1000;
+			return CashLiveness.CapSpareLine(Info.CapSpareCash, permille);
+		}
 
 		/// <summary>CASH-LIVENESS-01 (cl_cap_spend): this bot is at its unit-count cap with spare cash. Once per tick; false with the row off.</summary>
 		public bool UnitCapSpare()
@@ -1230,7 +1282,7 @@ namespace OpenRA.Mods.CA.Traits
 					break;
 				}
 
-			return capSpare = CashLiveness.CapSpare(holds, playerResources.GetCashAndResources(), Info.CapSpareCash);
+			return capSpare = CashLiveness.CapSpare(holds, playerResources.GetCashAndResources(), CapSpareCashNow());
 		}
 
 		AblationLatch ablatePwInflightEmergency, ablatePwInflightAdmit; // CONSOLIDATE-03 P4

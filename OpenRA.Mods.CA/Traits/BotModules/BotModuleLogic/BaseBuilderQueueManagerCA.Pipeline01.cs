@@ -183,6 +183,7 @@ namespace OpenRA.Mods.CA.Traits
 				QueueSplit = baseBuilder.QueueSplitArmed && ThisQueueKind != QueueKind.Shared && SeparateDefenceQueue(),
 				Bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep),
 				ProductionCashReserve = botLimits != null ? botLimits.Info.ProductionCashReserve : -1,
+				Paygo = baseBuilder.PaygoArmed,
 				ReserveLean = baseBuilder.CashOneReserveArmed ? baseBuilder.ReserveLean() : 1.0,
 				TierLine = TierLine,
 				LowCashCut = EssentialsOn,
@@ -453,7 +454,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			var startCost = baseBuilder.ProductionCost(queue, start);
 			// CONSOLIDATE-03 P2 (a): A6 is the cash ledger's building admission (the same test, CashLedger.AdmitBuilding).
-			if (!CashLedger.AdmitBuilding(s.Bank, startCost, OutmatchCA.StageReserve(c.Stage, CashLedger.BuildingReserve(c.Stage, s.ProductionCashReserve, s.ReserveLean), s.OutmatchReserve)).Ok)
+			var a6Reserve = OutmatchCA.StageReserve(c.Stage, CashLedger.BuildingReserve(c.Stage, s.ProductionCashReserve, s.ReserveLean), s.OutmatchReserve);
+			StageAdmitShadowRecord(c, s.Bank, startCost, a6Reserve, s.Paygo, queue, start, s); // M8 B1 shadow (DEV only, compiled out of a release build)
+			if (!CashLedger.AdmitStage(s.Paygo, c.Stage, s.Bank, startCost, a6Reserve)) // B6 gate 19 + M8 B1 (design 01 section 2): an armed stage (S9 with B6; S2 and S7 with B1; S4 with B7; S1, S3, S5, S6, S8 and S10 with B5) has no A6 test on the armed path; the need hold and its UnitCapSpare waiver stay upstream
 			{
 				// TECHCHAIN-PAYGO-01 (bb_techchain_paygo): an S3/S5 tech-chain start rides with any bank above 0 while no other tech-chain item is in flight.
 				// Off, or any other start: the full-cost test as before. A held tech-chain start writes the DEV row pipeline_a6_hold.
@@ -627,6 +630,54 @@ namespace OpenRA.Mods.CA.Traits
 
 		// TECHCHAIN-PAYGO-01, DEV only: last pipeline_a6_hold tick per name. Null until the first row, and always null in a release build (its only writer is compiled out).
 		Dictionary<string, int> techChainHoldLogged;
+
+		// M8 B1 shadow limiter (DEV only): last logged tick per name. Null until the first row; its only writer is compiled out of a release build.
+		Dictionary<string, int> stageShadowLogged;
+
+		// M8 B5 F4 (DEV shadow only, evaluated after the shadow limiter): whether the OLD path's waiver would have started this candidate once the A6 test fails.
+		// Mirrors PipelineFeasibleCore's waiver branch: BuildAllListed, or TechChainPaygo for a tech-chain start. The row field old_waived reads it.
+		bool OldWaived(ProductionQueue queue, ActorInfo start, BaseBuildCandidate c, BaseBuildSnapshot s)
+		{
+			var techChainStart = baseBuilder.Info.TechChainTypes.Contains(start.Name);
+			var listedWaived = baseBuilder.BuildAllListedArmed && BuildAllListed.Waives(c.Stage, s.Bank, ListedFirstCopiesInFlight(queue, s));
+			return listedWaived || (techChainStart && baseBuilder.TechChainPaygoArmed && TechChainPaygo.Waives(c.Stage, s.Bank, TechChainInFlight()));
+		}
+
+		// M8 B1 shadow (M8-1), DEV only: every S2 or S7 start the armed set lets through, with the old A6 result (would_refuse_today). Reason refinery_a6 for a
+		// refinery candidate, s2b_a6 for any other S2 want (a link, a due MCV prerequisite, a front defence). M8 B7 (s4_a6): every S4 start the armed set lets through, with the same old A6 result.
+		// Keyed by the ORIGINAL candidate, before any A5 swap.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void StageAdmitShadowRecord(BaseBuildCandidate c, int bank, int cost, int reserve, CashLedger.PaygoStages paygo, ProductionQueue queue, ActorInfo start, BaseBuildSnapshot s)
+		{
+			// M8 B5 shadow: the same row for S1, S3, S5, S6, S8 and S10 (reason b5_a6, observer BuildingB5Shadow). B6's S9 has no shadow. B7's S4 keeps the B1 row (reason s4_a6).
+			var b1Stage = c.Stage == BaseBuildStage.S2ExpansionRefinery || c.Stage == BaseBuildStage.S7RefineryPerField;
+			var b5Stage = c.Stage == BaseBuildStage.S1Power || c.Stage == BaseBuildStage.S3Opening || c.Stage == BaseBuildStage.S5CoreOnce
+				|| c.Stage == BaseBuildStage.S6PassiveIncome || c.Stage == BaseBuildStage.S8ProductionCycle || c.Stage == BaseBuildStage.S10Fractions;
+			if (!CashLedger.Has(paygo, c.Stage) || (!b1Stage && !b5Stage && c.Stage != BaseBuildStage.S4AntiRush))
+				return;
+
+			// Rate limit per name, as pipeline_a6_hold: checked before the row is built, so a refused candidate costs one row per window, not one per sweep.
+			var now = world.WorldTick;
+			stageShadowLogged ??= new Dictionary<string, int>();
+			// Keyed by name, stage and the old A6 result (Fable N2, F4): a row with would_refuse_today=false must not hide a true row for the same name, and one name
+			// can be offered at two stages (a power plant at S1 and S10, a refinery at S2 and S5), so the stage is in the key too.
+			var wouldRefuse = !CashLedger.AdmitBuilding(bank, cost, reserve).Ok;
+			var shadowKey = c.Name + "|" + c.Stage + (wouldRefuse ? "|old_refuse" : "|old_pass");
+			if (!TechChainPaygo.HoldLogDue(stageShadowLogged.TryGetValue(shadowKey, out var last) ? last : -1, now))
+				return;
+
+			stageShadowLogged[shadowKey] = now;
+			if (b5Stage)
+			{
+				foreach (var o in PickObservers)
+					o.BuildingB5Shadow(player, now, c.Name, c.Stage.ToString(), "b5_a6", wouldRefuse, OldWaived(queue, start, c, s), bank, cost);
+				return;
+			}
+
+			var reason = c.Stage == BaseBuildStage.S4AntiRush ? "s4_a6" : baseBuilder.Info.RefineryTypes.Contains(c.Name) ? "refinery_a6" : "s2b_a6";
+			foreach (var o in PickObservers)
+				o.BuildingB1Shadow(player, now, c.Name, c.Stage.ToString(), reason, wouldRefuse, bank, cost);
+		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void TechChainA6HoldRecord(string name, BaseBuildStage stage, int bank, int cost)

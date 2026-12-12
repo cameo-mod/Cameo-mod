@@ -70,7 +70,7 @@ namespace OpenRA.Mods.CA.Traits
 			var pool = rollLiftPool;
 			var queue = rollLiftQueue;
 			var batch = rollCash.Batch;
-			if (pool == null || queue == null || batch == null || lifted.Length != pool.Count)
+			if (B6On || pool == null || queue == null || batch == null || lifted.Length != pool.Count) // B6 (addendum 07:23): no affordable multiplier on the armed path; the virtual bank never reaches a weight
 				return lifted;
 
 			var percent = AffordPercentNow();

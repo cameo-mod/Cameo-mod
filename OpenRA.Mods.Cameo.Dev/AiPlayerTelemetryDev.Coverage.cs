@@ -252,6 +252,35 @@ namespace OpenRA.Mods.Cameo.Traits
 			});
 		}
 
+		void IBotBuildingPickObserver.BuildingB1Shadow(OpenRA.Player owner, int tick, string actor, string stage, string reason, bool wouldRefuseToday, int bank, int cost)
+		{
+			// M8-1 (B1): the file row that the armed DEV game reads; BotDebug alone reaches only the chat line.
+			ObserverRow(owner, "bb_b1_shadow", b =>
+			{
+				AiMatchLogWriter.AppendString(b, "actor", actor);
+				AiMatchLogWriter.AppendString(b, "stage", stage);
+				AiMatchLogWriter.AppendString(b, "reason", reason);
+				AiMatchLogWriter.AppendBoolean(b, "would_refuse_today", wouldRefuseToday);
+				AiMatchLogWriter.AppendNumber(b, "bank", bank);
+				AiMatchLogWriter.AppendNumber(b, "cost", cost);
+			});
+		}
+
+		void IBotBuildingPickObserver.BuildingB5Shadow(OpenRA.Player owner, int tick, string actor, string stage, string reason, bool wouldRefuseToday, bool oldWaived, int bank, int cost)
+		{
+			// M8 B5 (K1 read-out): the file row the first armed DEV game reads for S1, S3, S5, S6, S8 and S10; BotDebug alone reaches only the chat line.
+			ObserverRow(owner, "bb_b5_shadow", b =>
+			{
+				AiMatchLogWriter.AppendString(b, "actor", actor);
+				AiMatchLogWriter.AppendString(b, "stage", stage);
+				AiMatchLogWriter.AppendString(b, "reason", reason);
+				AiMatchLogWriter.AppendBoolean(b, "would_refuse_today", wouldRefuseToday);
+				AiMatchLogWriter.AppendBoolean(b, "old_waived", oldWaived);
+				AiMatchLogWriter.AppendNumber(b, "bank", bank);
+				AiMatchLogWriter.AppendNumber(b, "cost", cost);
+			});
+		}
+
 		void IBotBuildingPickObserver.BuildingSkipped(OpenRA.Player owner, int tick, string actor, string queue, string stage, string reason, string detail)
 		{
 			if (writer == null || ended)

@@ -98,7 +98,7 @@ namespace OpenRA.Mods.CA.Traits
 				QueueBusyCA.MinNeedWeight, QueueBusyCA.MaxNeedWeight);
 
 			return new QueueBusyCA.NeedInput(snapshot.ExcessPower, snapshot.PowerMargin, snapshot.Bank,
-				CashLedger.BuildingReserve(BaseBuildStage.S10Fractions, snapshot.ProductionCashReserve, snapshot.ReserveLean),
+				CashLedger.Has(snapshot.Paygo, BaseBuildStage.S10Fractions) ? 0 : CashLedger.BuildingReserve(BaseBuildStage.S10Fractions, snapshot.ProductionCashReserve, snapshot.ReserveLean),
 				Weight(QueueBusyCA.PowerWeightKnob, b.QueueBusyNeedPower), Weight(QueueBusyCA.ProductionWeightKnob, b.QueueBusyNeedProduction),
 				Weight(QueueBusyCA.OtherWeightKnob, b.QueueBusyNeedOther));
 		}
@@ -137,7 +137,9 @@ namespace OpenRA.Mods.CA.Traits
 					other++;
 					otherGate ??= "ref2_holds";
 				}
-				else if (!CashLedger.AdmitBuilding(snapshot.Bank, baseBuilder.ProductionCost(queue, info), OwnedOrQueued(info) ? reserve : firstReserve).Ok)
+				// M8 B5 (design 01 section 5.4): the verdict reads the stage the start would be admitted under; an armed stage has no cash test, so it is never 'cash'.
+				else if (!CashLedger.AdmitStage(snapshot.Paygo, OwnedOrQueued(info) ? BaseBuildStage.S10Fractions : QueueBusyCA.RescueStage(QueueBusy02On, true),
+					snapshot.Bank, baseBuilder.ProductionCost(queue, info), OwnedOrQueued(info) ? reserve : firstReserve))
 					cash++;
 				else if (baseBuilder.ExpansionPrebuildEnabled && baseBuilder.DemandForQueuedItem(info.Name, queue.Actor) != null)
 				{
