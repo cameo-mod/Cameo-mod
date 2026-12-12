@@ -98,7 +98,8 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					prodCapBusy++;
-					prodCapRateMilli += ProdCapCA.RateMilli(item.TotalCost, item.TotalTime);
+					// R1: an unstarted head still has the engine placeholder TotalTime = 1; rate it by its real build time (QueueForecastCA).
+					prodCapRateMilli += ProdCapCA.RateMilli(item.TotalCost, QueueForecastCA.TotalTicks(q.Trait, item));
 				}
 				FeasibleIdleCensus(snapshot.Bank, reserve, now);
 			}
