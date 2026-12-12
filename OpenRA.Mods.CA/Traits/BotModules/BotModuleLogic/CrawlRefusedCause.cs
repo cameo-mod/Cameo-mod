@@ -17,6 +17,8 @@ namespace OpenRA.Mods.CA.Traits
 	/// C6 names seven causes (own, ally, enemy, terrain, resource, spacing, other). Two more are kept apart so that "other" stays small: neutral (a tree, rock or civilian building on the
 	/// footprint) and area (not adjacent to buildable area). Spacing is the search's own gap counter and area includes its adjacency counter, so the nine row fields add up to
 	/// refused_place + refused_far + refused_gap.
+	/// The owner causes (own, ally, enemy, neutral) can name an occupant the bot cannot see. They are for the DEV read only: no decision and no learner (CRAWL-LEARN included) may take
+	/// these row fields as an input.
 	/// </summary>
 	public static class CrawlRefusedCause
 	{
