@@ -918,6 +918,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return RememberedThreatAtRegion(regions, regions.IndexOf(cell), false);
 		}
 
+		// E4 addendum 03: the army-only read for the fight quote's mobile term. The region's ArmyValue summed over the enemies; the defence value is
+		// left out (the quote counts defences on their own), so a defence is never in both.
+		int IBotRegionThreatProvider.RememberedArmyThreatAt(CPos cell)
+		{
+			var regions = Situation?.Regions;
+			if (IsTraitDisabled || regions == null)
+				return 0;
+
+			return RememberedArmyAtRegion(regions, regions.IndexOf(cell));
+		}
+
 		// CA-2c (§12.6 rule 5): durable per-(enemy, region) failed-siege memory.
 		// RegionMemory is rebuilt every Rebuild, so the counts live here and are
 		// stamped onto the snapshot each pass. Reads apply a staleness window —
@@ -990,6 +1001,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					threat += RememberedThreatAtRegion(enemyRegions[index], airborne);
 
 			return threat;
+		}
+
+		// E4 addendum 03: the region's remembered ARMY value summed over the enemies; defences are not in it. index -1 (beyond every zone) is no region.
+		static int RememberedArmyAtRegion(RegionMemory regions, int index)
+		{
+			if (index < 0)
+				return 0;
+
+			var army = 0;
+			foreach (var enemyRegions in regions.ByEnemy.Values)
+				if (index < enemyRegions.Length && enemyRegions[index] != null)
+					army += enemyRegions[index].ArmyValue;
+
+			return army;
 		}
 
 		// 6e risk routing: coarse waypoints around remembered threat. The squad's
@@ -3154,11 +3179,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// IMPL01-HOTFIX01: Actor.Location/CenterPosition dereference OccupiesSpace, which is null for actors without an
 		// IOccupySpace trait (the Player actor carries Production). Switch-ON reads skip such actors.
 		internal static bool HasSpace(Actor a) => a != null && a.OccupiesSpace != null;
-		bool IsDefence(Actor a) => IsBuilding(a) && (a.Info.HasTraitInfo<AttackBaseInfo>() ||
+		bool IsDefence(Actor a)
+		{
+			// Lazy on purpose (Sonnet F1): the target-type read runs only for a building without an attack trait; a unit or an armed building never pays it.
+			var building = IsBuilding(a);
+			var attack = a.Info.HasTraitInfo<AttackBaseInfo>();
+			return BotDefenceTest.IsStaticDefence(building, attack, building && !attack &&
 			a.GetEnabledTargetTypes().Overlaps(Info.DefenceTargetTypes));
+		}
 
 		// RATIO-2X-01 (IBotMobileStaticValues): the publish end. The value is the latest snapshot's own combat-army value (Rebuild computes it
-		// every SnapshotInterval ticks; no new scan). IsStaticDefence is the info-level twin of IsDefence above: the same two clauses.
+		// every SnapshotInterval ticks; no new scan). Two forms of one clause on purpose: IsDefence (actor) reads the enabled target types of the seen actor, IsStaticDefence (info) reads the declared ones of a type to be built. The pin holds both texts side by side.
 		bool IBotMobileStaticValues.HasSnapshot => !IsTraitDisabled && Situation != null;
 
 		int IBotMobileStaticValues.SnapshotTick => Situation?.Tick ?? 0;
@@ -3168,6 +3199,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool IBotMobileStaticValues.IsStaticDefence(ActorInfo info) =>
 			info != null && info.HasTraitInfo<BuildingInfo>()
 			&& (info.HasTraitInfo<AttackBaseInfo>() || info.TraitInfos<ITargetableInfo>().Any(t => t.GetTargetTypes().Overlaps(Info.DefenceTargetTypes)));
+		// E4 (addendum 03, Fable point 3): the actor-level defence test, the same clause the fog memory records a Defence with. The fight quote's seen split reads it.
+		bool IBotMobileStaticValues.IsSeenDefence(Actor actor) => actor != null && IsDefence(actor);
+
 		List<BotThreatTracker.Group> previousThreatGroups = new();
 		List<BotPredictedThreat> predictedThreats = new();
 

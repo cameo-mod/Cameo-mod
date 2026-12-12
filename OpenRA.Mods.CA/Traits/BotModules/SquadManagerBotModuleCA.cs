@@ -1779,6 +1779,9 @@ namespace OpenRA.Mods.CA.Traits
 			aircraftBuilders = self.Owner.PlayerActor.TraitsImplementing<IBotAircraftBuilder>().ToArray();
 			mainTargetProviders = self.Owner.PlayerActor.TraitsImplementing<IBotMainTargetProvider>().ToArray();
 			threatProviders = self.Owner.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
+			defenceProviders = self.Owner.PlayerActor.TraitsImplementing<IBotRememberedDefenceProvider>().ToArray();
+			mobileStatic = self.Owner.PlayerActor.TraitsImplementing<IBotMobileStaticValues>().FirstOrDefault();
+			enemyEstimates = self.Owner.PlayerActor.TraitsImplementing<IBotEnemyStrengthEstimate>().ToArray();
 			threatPredictionProviders = self.Owner.PlayerActor.TraitsImplementing<IBotThreatPredictionProvider>().ToArray();
 			protectionRequestProviders = self.Owner.PlayerActor.TraitsImplementing<IBotProtectionRequestProvider>().ToArray();
 			unitRequesters = self.Owner.PlayerActor.TraitsImplementing<IBotRequestUnitProduction>().ToArray();
