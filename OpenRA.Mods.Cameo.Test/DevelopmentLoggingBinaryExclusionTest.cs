@@ -37,6 +37,9 @@ namespace OpenRA.Mods.Cameo.Test
 				n == "OpenRA.Mods.Cameo.Traits.AiEconomyHealthLogWriter" ||
 				n == "OpenRA.Mods.CA.Traits.BotModules.BotPassiveDiagnosticWriter");
 
+#if !CAMEO_DEV_LOGGING
+		// Release-only: IFlightRecorderSink and FlightExpansionObservation are declared under
+		// #if CAMEO_DEV_LOGGING (CameoLogHub.cs), so a DEV build of OpenRA.Mods.CA contains them by design.
 		[Test]
 		public void ResidentAssembliesContainNoDevWriterOrReference()
 		{
@@ -50,6 +53,7 @@ namespace OpenRA.Mods.Cameo.Test
 					"a DEV-reference mutant must be rejected");
 			}
 		}
+#endif
 
 		[Test]
 		public void RecorderTypeMutantsAreRejected()
