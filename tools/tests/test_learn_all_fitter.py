@@ -8,6 +8,10 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "ai"))
 import fit_learn_all as f  # noqa: E402
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from fitter_receipt import receipt_for  # noqa: E402
 
 GOLDEN = json.load(open(os.path.join(HERE, "learn_all_golden.json"), encoding="utf-8"))
 
@@ -202,7 +206,7 @@ class SnapshotSafety(unittest.TestCase):
         return path
 
     def run_fit(self, path):
-        return f.main(["--exposures", path, "--snapshot", self.snap])
+        return f.main(["--exposures", path, "--snapshot", self.snap, "--receipt", receipt_for([path])])
 
     def write(self, text):
         open(self.snap, "w", encoding="utf-8", newline="\n").write(text)
@@ -323,7 +327,7 @@ class Pipeline(unittest.TestCase):
         return path
 
     def run_fit(self, *paths):
-        return f.main(["--exposures", *paths, "--snapshot", self.snap])
+        return f.main(["--exposures", *paths, "--snapshot", self.snap, "--receipt", receipt_for(list(paths))])
 
     def read(self):
         return open(self.snap, encoding="utf-8").read()

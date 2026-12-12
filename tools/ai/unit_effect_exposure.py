@@ -3,7 +3,7 @@
 
     python -I -B tools/ai/unit_effect_exposure.py --unit-roll <game>/Logs/unit_roll.csv --game-id G --seq N --out <game>/unit_effect_exposure.jsonl
     python -I -B tools/ai/unit_effect_exposure.py ... --merge <game>/learn_all_exposure.jsonl --out <game>/learn_all_exposure_merged.jsonl
-    python -I -B tools/ai/fit_learn_all.py --exposures <game>/learn_all_exposure_merged.jsonl
+    python -I -B tools/ai/fit_learn_all.py --snapshot <work>/learn_all.yaml --receipt <game>/Logs/learn_all_receipt.json --exposures <game>/learn_all_exposure_merged.jsonl
 
 ONE fit run per game: fit_learn_all.py closes a game after its first run, and a later run that adds a knob to a closed game is refused (exit 7). It also
 refuses a seat that appears twice in one run (exit 5), so two files of one game with the same seats cannot simply be passed together. When the game has

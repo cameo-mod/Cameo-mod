@@ -13,6 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FITTER = os.path.join(HERE, "..", "ai", "fit_learn_all.py")
 sys.path.insert(0, os.path.join(HERE, "..", "ai"))
 import fit_learn_all as fit  # noqa: E402
+import sys as _sys
+_sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from fitter_receipt import receipt_for  # noqa: E402
 
 
 def record(game, seq, signal=0.5):
@@ -39,7 +42,8 @@ class LockTest(unittest.TestCase):
     def run_here(self, game, seq):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
-            code = fit.main(["--exposures", self.exposure(game, seq), "--snapshot", self.snapshot])
+            exp = self.exposure(game, seq)
+            code = fit.main(["--exposures", exp, "--snapshot", self.snapshot, "--receipt", receipt_for([exp])])
         return code, out.getvalue()
 
     def test_a_second_fitter_is_refused_while_the_lock_is_held_and_changes_nothing(self):
@@ -71,7 +75,7 @@ class LockTest(unittest.TestCase):
 
     def test_fitters_started_together_lose_no_game_and_leave_no_temp_file(self):
         games = [("g%d" % i, i) for i in range(1, 9)]
-        procs = [subprocess.Popen([sys.executable, FITTER, "--exposures", self.exposure(g, seq), "--snapshot", self.snapshot],
+        procs = [subprocess.Popen([sys.executable, FITTER, "--exposures", self.exposure(g, seq), "--snapshot", self.snapshot, "--receipt", receipt_for([self.exposure(g, seq)])],
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for g, seq in games]
         codes = {}
         for (game, _), proc in zip(games, procs):
