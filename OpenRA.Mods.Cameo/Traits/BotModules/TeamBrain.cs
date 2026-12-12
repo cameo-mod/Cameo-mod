@@ -323,7 +323,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// Hand-over: a new writer restarts the open cycle from its own snapshot of the current generation.
 	/// The region count comes from the input; a change of count drops the field (the index space changed).
 	/// </summary>
-	public sealed class TeamThreatBoard
+	public class TeamThreatBoard
 	{
 		ThreatFieldCore core;
 		int published = int.MinValue;

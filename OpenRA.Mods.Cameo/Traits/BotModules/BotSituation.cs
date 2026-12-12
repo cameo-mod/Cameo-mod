@@ -942,7 +942,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var board = threatBoard.ThreatAt(index, false);
 #if CAMEO_DEV_LOGGING
-				ThreatParity("enemy", index, RememberedThreatAtRegion(regions, index, false), board);
+				if (ThreatParitySampled())
+					ThreatParity("enemy", index, RememberedThreatAtRegion(regions, index, false), board);
 #endif
 				return board;
 			}
@@ -963,7 +964,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var board = armyBoard.ThreatAt(index, false);
 #if CAMEO_DEV_LOGGING
-				ThreatParity("army", index, RememberedArmyAtRegion(regions, index), board);
+				if (ThreatParitySampled())
+					ThreatParity("army", index, RememberedArmyAtRegion(regions, index), board);
 #endif
 				return board;
 			}
@@ -1036,24 +1038,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			};
 		}
 
-		// M3-d D2: the route's region threat while the team board serves: the board value, with the legacy value for the DEV parity row.
-		int BoardRoute(int index, bool airborne, int legacy)
-		{
-			var board = threatBoard.ThreatAt(index, airborne);
-#if CAMEO_DEV_LOGGING
-			ThreatParity("route", index, legacy, board);
-#endif
-			return board;
-		}
-
 #if CAMEO_DEV_LOGGING
 		int threatParitySeen;
 
+		// DEV: one parity row in 64. A reader asks first, so its legacy value is computed only for a sampled row.
+		bool ThreatParitySampled() => (++threatParitySeen & 63) == 0;
+
 		void ThreatParity(string reader, int index, int legacy, int board)
 		{
-			if ((++threatParitySeen & 63) != 0)
-				return;
-
 			OpenRA.Support.Log.Write("debug", $"THREAT-BOARD-PARITY reader={reader} index={index} old={legacy} board={board} tick={player.World.WorldTick}");
 		}
 #endif
@@ -1173,9 +1165,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var layered = influence != null && influence.MatchesIndexSpace(regions);
 
 			return RegionRouter.Route(regions, leader.Location, to,
-				i => ThreatBoardServing
-					? BoardRoute(i, airborne, layered ? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i]) : RememberedThreatAtRegion(regions, i, airborne))
-					: layered ? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i]) : RememberedThreatAtRegion(regions, i, airborne),
+				i =>
+				{
+					if (ThreatBoardServing)
+					{
+						var board = threatBoard.ThreatAt(i, airborne);
+#if CAMEO_DEV_LOGGING
+						if (ThreatParitySampled())
+							ThreatParity("route", i, layered ? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i]) : RememberedThreatAtRegion(regions, i, airborne), board);
+#endif
+						return board;
+					}
+
+					return layered ? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i]) : RememberedThreatAtRegion(regions, i, airborne);
+				},
 				Info.RiskRoutingThreatWeight, maxWaypoints, reachable);
 		}
 
