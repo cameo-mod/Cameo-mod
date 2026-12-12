@@ -84,14 +84,6 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheRemainingTicksOfAnUnstartedItemAreItsFullBuildTime()
-		{
-			Assert.That(QueueForecastCA.RemainingTicksRaw(false, 1, 300), Is.EqualTo(300));
-			Assert.That(QueueForecastCA.RemainingTicksRaw(true, 120, 0), Is.EqualTo(120));
-			Assert.That(QueueForecastCA.RemainingTicksRaw(false, 1, 0), Is.EqualTo(1));
-		}
-
-		[Test]
 		public void EveryPhaseHasOneMeaning()
 		{
 			Assert.That(QueueForecastCA.Classify(true, true, false, false, true, false, false), Is.EqualTo(Phase.Ready));

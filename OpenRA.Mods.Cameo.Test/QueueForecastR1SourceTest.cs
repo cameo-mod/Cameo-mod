@@ -43,12 +43,14 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheDefenceRecoveryReadsTheCanonicalRemainingTicks()
+		public void TheDefenceRecoveryKeepsItsStableProgressKeyNotAForecastTime()
 		{
-			// ExpansionDefenceRecovery only compares Work records for equality (progress resets its stability clock); it reads the same remaining-ticks value as every other reader.
+			// ExpansionDefenceRecovery compares Work records for equality only (any change resets its stability clock), so RemainingTime is a progress KEY there, not a time. An unstarted
+			// item's engine value is the constant placeholder 1, while its real build time (the forecast value) moves with tech and power modifiers while the item waits: reading the
+			// forecast would reset StableSince for a stalled item that did not progress. The key therefore stays the engine field (R1 review note, Code Monkey).
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
-			Assert.That(planner, Does.Not.Contain("i.Done, i.RemainingTime,"));
-			Assert.That(planner, Does.Contain("QueueForecastCA.RemainingTicksRaw(queue, i)"));
+			Assert.That(planner, Does.Contain("i.Done, i.RemainingTime,"));
+			Assert.That(planner, Does.Not.Contain("QueueForecastCA.RemainingTicksRaw"));
 		}
 
 		[Test]

@@ -15,8 +15,9 @@ using OpenRA.Mods.Common.Traits;
 namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>
-	/// R1 (Orchestrator triage 84fa7c38 + addendum dfa3cb50 section 4): the ONE reading of a queued production item for every bot reader (ProdCap01, ExpansionDefenceRecovery,
-	/// PowerArbiter and, later, M8). A pure static reader: no tick, no order, no state, no decision of its own; the callers keep deciding.
+	/// R1 (Orchestrator triage 84fa7c38 + addendum dfa3cb50 section 4): the ONE reading of a queued production item for every bot reader (ProdCap01, PowerArbiter and, later, M8).
+	/// A pure static reader: no tick, no order, no state, no decision of its own; the callers keep deciding. ExpansionDefenceRecovery is NOT a reader on purpose: it compares
+	/// the engine's RemainingTime as a progress KEY (equality only), and the key must stay constant for an unstarted item, whereas the real build time moves with modifiers.
 	///
 	/// Why it exists. The engine constructs a ProductionItem with RemainingTime = TotalTime = 1 and only sets the real build time on the item's first Tick as the head of its
 	/// queue (engine ProductionQueue.cs, ProductionItem ctor and Tick). Until then the item reads as a one-tick job, and the engine's own cost formula
@@ -54,9 +55,6 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The build time of an item in ticks: its own TotalTime once started, else the queue's real build time; at least 1 (the engine keeps 1 for an instant item).</summary>
 		public static int TotalTicks(bool started, int totalTime, int buildTime) => started ? Math.Max(1, totalTime) : Math.Max(1, buildTime);
-
-		/// <summary>The UNSCALED remaining build ticks: the item's own RemainingTime once started, else its full real build time (not the placeholder 1).</summary>
-		public static int RemainingTicksRaw(bool started, int remainingTime, int buildTime) => started ? remainingTime : Math.Max(1, buildTime);
 
 		/// <summary>
 		/// The cash the engine's next ProductionItem.Tick draws on a pay-as-you-go queue (RemainingCost minus the expected remaining cost). An UNSTARTED item first takes its real
@@ -108,9 +106,6 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The build time in ticks of an item, the real one before it starts (ProdCap01's rate).</summary>
 		public static int TotalTicks(ProductionQueue queue, ProductionItem item) => TotalTicks(item.Started, item.TotalTime, BuildTimeOf(queue, item));
-
-		/// <summary>The unscaled remaining build ticks of an item, the full real time before it starts (the defence recovery's Work record).</summary>
-		public static int RemainingTicksRaw(ProductionQueue queue, ProductionItem item) => RemainingTicksRaw(item.Started, item.RemainingTime, BuildTimeOf(queue, item));
 
 		/// <summary>Whether `item` can progress on its next Tick given `bank` (cash and resources) (PowerArbiter.QueueHeadCanStart).</summary>
 		public static bool CanAdvance(ProductionQueue queue, ProductionItem item, long bank)

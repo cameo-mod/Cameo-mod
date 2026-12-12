@@ -2885,7 +2885,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var work = CAAIUtils.FindAllQueuesIncludingDisabled(player)
 				.SelectMany(queue => queue.AllQueued().Where(i => i.Item == item)
-					.Select(i => new ExpansionDefenceRecovery.Work(i, queue.Enabled, i.Done, QueueForecastCA.RemainingTicksRaw(queue, i),
+					.Select(i => new ExpansionDefenceRecovery.Work(i, queue.Enabled, i.Done, i.RemainingTime,
 						i.RemainingCost, i.ResourcesPaid, i.Paused))).ToArray();
 			var grace = (int)Math.Min(int.MaxValue, Math.Max(1L, (long)Info.ReplanTicks * 2));
 			return expansionDefenceRecovery.Observe(item, work, world.WorldTick, grace,
