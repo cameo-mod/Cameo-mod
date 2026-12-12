@@ -230,6 +230,7 @@ effect_classes:
   danger_feed_army: neutral  # M3-b S3a: ArmyStaging takes each hit from the feed at BotTick instead of RespondToAttack; same gates and own-victim filter (K2); no order or hold changes
   danger_feed_scout: neutral  # M3-b S3b: Scout takes each hit from the feed; the one known difference (N2): a disposed attacker the old path accepted is dropped, so a region mark can be missing
   danger_feed_combat: neutral  # M3-b S3d: CombatAnalysis takes each hit from the feed instead of RespondToAttack; same throttles and weights; no order or hold changes
+  fog_bb_seen_only: capability  # FOG-BB-01 (bug tier, genericbot only): resource-yard and sell enemy counts see only enemies this player can see now; classic is the omniscient reference and is unchanged.
 
 groups:
   BV_m13_liveness:
@@ -843,3 +844,7 @@ groups:
   B6_unit_admission:                 # M8 B6: arms the unit admission gates on BaseBuilderBotModuleCA@generic (classic is skipped above)
     BaseBuilderBotModuleCA@generic:
       UnitAdmissionB6: true
+  fog_bb_seen_only:   # FOG-BB-01: master arms FogSeenOnlyEnemies on BaseBuilderBotModuleCA@generic in ai.yaml; this row records the switch and is the A/B lever
+    BaseBuilderBotModuleCA:
+      SwitchCondition: genericbot
+      FogSeenOnlyEnemies: true

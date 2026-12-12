@@ -48,6 +48,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("POWER-OVERBUILD-01: prevents every base-builder path from ordering power beyond the projected supply target. Gated by SwitchCondition; row power_target_guard.")]
 		public readonly bool PowerTargetGuard = false;
 
+		[Desc("FOG-BB-01: the resource-yard enemy count and the sell decision count only enemies this player can see now. Gated by FogSeenOnly (SwitchCondition genericbot, row fog_bb_seen_only); classic keeps the omniscient counts.")]
+		public readonly bool FogSeenOnlyEnemies = false;
+
 		[Desc("POWER-OVERBUILD-01: learned prior supply-to-demand ratio in per mille; runtime clamp is at least 1000 (1.0).")]
 		public readonly int PowerTargetFactorPermille = 1250;
 
@@ -1097,6 +1100,7 @@ namespace OpenRA.Mods.CA.Traits
 		// BZ_production_scaling: same switch-gate as ExpansionPrebuildEnabled — the shared @generic
 		// instance serves classic too, so the arm is inert there (bit-identical A/B reference).
 		public bool ProductionScalingEnabled => Info.UseProductionScaling && switchesActive;
+		public bool FogSeenOnly => Info.FogSeenOnlyEnemies && switchesActive;
 
 		// PROD-BUSY-01: switch-gated like the arms above (the shared @generic instance serves classic too).
 		public bool AllBuildingProducersArmed => Info.ServeAllBuildingProducers && switchesActive;
@@ -2236,8 +2240,9 @@ namespace OpenRA.Mods.CA.Traits
 					var refs = world.FindActorsInCircle(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius))
 							.Count(a => a.Owner == player && Info.RefineryTypes.Contains(a.Info.Name));
 
+					// FOG-BB-01: with FogSeenOnly (genericbot, row fog_bb_seen_only) only enemies this player can see now (the enemy-yard scan uses the same test); unseen enemies do not steer the yard choice.
 					var suitable = -world.FindActorsInCircle(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius))
-							.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy) - refs;
+							.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy && (!FogSeenOnly || a.CanBeViewedByPlayer(player))) - refs;
 
 					if (suitable > best)
 					{
@@ -2567,7 +2572,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (Info.VehiclesFactoryTypes.Contains(self.Info.Name) && AIUtils.CountActorByCommonName(factoryBuildings) <= 1)
 				return false;
 
-			var enemyUnits = self.World.FindActorsInCircle(self.CenterPosition, WDist.FromCells(Info.SellScanRadius)).Where(IsEnemyGroundUnit).ToList();
+			// FOG-BB-01: with FogSeenOnly (genericbot, row fog_bb_seen_only) only enemy units this player can see now; unseen enemies do not drive the sell decision.
+			var enemyUnits = self.World.FindActorsInCircle(self.CenterPosition, WDist.FromCells(Info.SellScanRadius)).Where(a => IsEnemyGroundUnit(a) && (!FogSeenOnly || a.CanBeViewedByPlayer(player))).ToList();
 
 			if (enemyUnits.Count > 5)
 			{
