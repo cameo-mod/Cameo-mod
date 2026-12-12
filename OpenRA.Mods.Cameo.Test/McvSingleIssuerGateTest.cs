@@ -169,8 +169,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(contract, Does.Contain("bool McvSingleIssuerOn => false;"), "no registry = off");
 			Assert.That(contract, Does.Contain("bool IsMcvType(ActorInfo info) => false;"));
 
-			// Arming is a later, gated commit: no yaml line yet.
-			Assert.That(Source("packaging/ai.yaml"), Does.Not.Contain("McvSingleIssuer"));
+			// M2-d arming (USER "arm all, USER tests"): one yaml line, in the one registry block (genericbot), off in code.
+			var yaml = Source("packaging/ai.yaml");
+			Assert.That(yaml.Split("\t\tMcvSingleIssuer: true\n").Length - 1, Is.EqualTo(1), "armed once");
+			var block = yaml.Substring(yaml.IndexOf("\tBotUnitLeaseRegistry:\n", StringComparison.Ordinal));
+			block = block.Substring(0, block.IndexOf("\t\tRequiresCondition: genericbot\n", StringComparison.Ordinal));
+			Assert.That(block, Does.Contain("\t\tMcvSingleIssuer: true\n"), "in the genericbot registry block");
 		}
 
 		// ---- 3. the selector scan

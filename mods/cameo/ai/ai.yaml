@@ -4539,6 +4539,10 @@ Player:
 		# M2-e E2 (USER arm-all rule; no switch-registry row, the code default stays false): the squad manager's idle pool holds an Idle lease per pooled unit. The Idle lease yields to every claim by another owner;
 		# the pool reads go through PoolLeaseOk and the heartbeat adopts and renews (design M2E_LANES_IDLE_TRISTATE_DESIGN_02). Armed in the same block as the other lease flags.
 		IdlePoolLease: true
+
+		# M2-d (USER rule "arm all, USER tests"; switch row mcv_single_issuer): only McvExpansionManagerBotModule orders an MCV; the gate refuses any other
+		# issuer, repair/beacon/scout skip MCVs, and the planner answers the manager's ask with the never-wander ladder. Genericbot only (this block); classic has no registry.
+		McvSingleIssuer: true
 		RequiresCondition: genericbot
 	# Reads committed offline priors as a bounded unit-builder weight; default-off, enabled only by BP_effective_unit_value.
 	# Genericbot only — classic, which shares the unit builder, has no provider.
