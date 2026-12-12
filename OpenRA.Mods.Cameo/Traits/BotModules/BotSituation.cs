@@ -2916,8 +2916,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						army += produced;
 				}
 
-				estimateWindow ??= new EnemyEstimateOwnWindow(Info.EstOwnWindowTicks);
-				estimateWindow.Add(tick, army, total);
+				estimateWindow ??= new EnemyEstimateOwnWindow();
+				estimateWindow.Add(tick, army, total, fogMemory.EstimateOwnWindowTicks());
 			}
 
 			return new EstimateOwnInputs(production, ownRefineries, ownHarvesters,

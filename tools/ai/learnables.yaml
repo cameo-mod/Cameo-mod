@@ -1638,3 +1638,138 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    est.hold_ticks:
+        rank: 160
+        name: "Ticks an Unlocated enemy unit (old cell seen empty) keeps its full value in the enemy-army estimate before the linear decay (BOT_ARMY_ESTIMATE design 02 section 2.3, slice E0 shadow)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstHoldTicks
+        bounds: min=750,max=9000,safety_floor=750,unit=ticks
+        prior: 3000
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: estimate_error_against_true_army_at_750_tick_samples_dev_label_only
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    est.memory_ticks:
+        rank: 161
+        name: "Ticks after the last sighting at which an Unlocated enemy unit leaves the estimate (decay reaches 0; design 02 section 2.3). Kept above est.hold_ticks by the reader"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstMemoryTicks
+        bounds: min=3000,max=30000,safety_floor=3000,unit=ticks
+        prior: 12000
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: estimate_error_against_true_army_at_750_tick_samples_dev_label_only
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    est.enemy_prod_mirror_permille:
+        rank: 162
+        name: "How much more or less than the bot's own production the unseen enemy is assumed to make, per mille (latent unseen-production pool, design 02 section 2.4)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstEnemyProdMirrorPermille
+        bounds: min=400,max=3000,safety_floor=400,unit=permille
+        prior: 1000
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: estimate_error_against_true_army_at_750_tick_samples_dev_label_only
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    est.base_stale_ticks:
+        rank: 163
+        name: "Ticks without any cell of the enemy's remembered construction yard in view after which its base core counts as stale and the unscouted assumption max(remembered, own) applies (design 02 section 2.4)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstBaseStaleTicks
+        bounds: min=1500,max=12000,safety_floor=1500,unit=ticks
+        prior: 4500
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: estimate_error_against_true_army_at_750_tick_samples_dev_label_only
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    est.unseen_cap_ticks:
+        rank: 164
+        name: "The unseen-production pool never exceeds its per-tick rate times this many ticks (design 02 section 2.4)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstUnseenCapTicks
+        bounds: min=1500,max=9000,safety_floor=1500,unit=ticks
+        prior: 4500
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: estimate_error_against_true_army_at_750_tick_samples_dev_label_only
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    est.army_spend_share_floor_permille:
+        rank: 165
+        name: "Floor of the bot's own army share of spend used in the economy term of the unseen pool, so a cash-starved bot does not shrink it (design 02 addendum 01 N7)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstArmySpendShareFloorPermille
+        bounds: min=300,max=900,safety_floor=300,unit=permille
+        prior: 500
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: estimate_error_against_true_army_at_750_tick_samples_dev_label_only
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    est.income_per_refinery_milli:
+        rank: 166
+        name: "Assumed income of one enemy refinery per tick times 1000 in the economy term (E0 prior; slice E1 derives the start value from the public rules, N7)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstIncomePerRefineryMilli
+        bounds: min=300,max=6000,safety_floor=300,unit=milli_credits_per_tick
+        prior: 1200
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: estimate_error_against_true_army_at_750_tick_samples_dev_label_only
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    est.income_per_harvester_milli:
+        rank: 167
+        name: "Assumed income of one enemy harvester per tick times 1000 in the economy term (E0 prior; slice E1 derives the start value from the public rules, N7)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstIncomePerHarvesterMilli
+        bounds: min=150,max=3000,safety_floor=150,unit=milli_credits_per_tick
+        prior: 600
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: estimate_error_against_true_army_at_750_tick_samples_dev_label_only
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    est.own_window_ticks:
+        rank: 168
+        name: "Sliding window of the bot's own army production the unseen-pool rate mirrors (design 02 section 2.4)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstOwnWindowTicks
+        bounds: min=750,max=9000,safety_floor=750,unit=ticks
+        prior: 3000
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: estimate_error_against_true_army_at_750_tick_samples_dev_label_only
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

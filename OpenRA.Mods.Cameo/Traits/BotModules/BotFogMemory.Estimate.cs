@@ -10,10 +10,28 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
+	/// <summary>
+	/// The learned knobs of the estimate (design 02 section 4; rows in tools/ai/learnables.yaml). Each value is the yaml prior scaled by the learned per-mille
+	/// factor, clamped to its bounds (RefineryLearn.Resolve); no provider = the prior. Nothing here is a fixed behaviour number: the bounds are safety clamps.
+	/// </summary>
+	internal static class EnemyEstimateKnobs
+	{
+		public const string Hold = "est.hold_ticks";
+		public const string Memory = "est.memory_ticks";
+		public const string Mirror = "est.enemy_prod_mirror_permille";
+		public const string BaseStale = "est.base_stale_ticks";
+		public const string UnseenCap = "est.unseen_cap_ticks";
+		public const string SpendShareFloor = "est.army_spend_share_floor_permille";
+		public const string IncomePerRefinery = "est.income_per_refinery_milli";
+		public const string IncomePerHarvester = "est.income_per_harvester_milli";
+		public const string OwnWindow = "est.own_window_ticks";
+	}
+
 	/// <summary>The bot's own numbers for one estimate pass (design 02 section 2.4). The income priors come from the yaml knobs (E1 derives them from the public rules, N7).</summary>
 	internal readonly struct EstimateOwnInputs
 	{
@@ -52,6 +70,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		readonly Dictionary<OpenRA.Player, EstimateState> estimates = new();
+		IBotLearnedKnobs estimateKnobs;
+		bool estimateKnobsResolved;
+
+		int EstimateKnob(string key, int prior, int min, int max)
+		{
+			if (!estimateKnobsResolved)
+			{
+				estimateKnobs = viewer.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				estimateKnobsResolved = true;
+			}
+
+			return RefineryLearn.Resolve(estimateKnobs, key, prior, min, max);
+		}
+
+		/// <summary>est.own_window_ticks: the sliding window of the bot's own production figures (read by BotSituation each rebuild).</summary>
+		internal int EstimateOwnWindowTicks() => EstimateKnob(EnemyEstimateKnobs.OwnWindow, info.EstOwnWindowTicks, 750, 9000);
 
 		// Death evidence 2 (design 2.2 / D1): enemy units the team saw leave the world for good, noted by the hook, used by the next pass. Bounded by the prune in AdvanceEstimate.
 		readonly Dictionary<uint, (OpenRA.Player Owner, int Tick)> goneInView = new();
@@ -73,21 +107,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				viewer.World.ActorRemoved += OnActorRemoved;
 			}
 
+			// The learned settings are applied to the core's Settings once per pass in AdvanceEstimate, the only place it reads them.
 			if (!estimates.TryGetValue(enemy, out var state))
-			{
-				var hold = Math.Max(0, info.EstHoldTicks);
-				estimates[enemy] = state = new EstimateState
-				{
-					Core = new EnemyArmyEstimateCore(new EnemyArmyEstimateCore.Settings
-					{
-						HoldTicks = hold,
-						MemoryTicks = Math.Max(hold + 1, info.EstMemoryTicks),
-						UnseenCapTicks = Math.Max(0, info.EstUnseenCapTicks),
-						EnemyProdMirrorPermille = info.EstEnemyProdMirrorPermille,
-						ArmySpendShareFloorPermille = Math.Clamp(info.EstArmySpendShareFloorPermille, 300, 900),
-					})
-				};
-			}
+				estimates[enemy] = state = new EstimateState { Core = new EnemyArmyEstimateCore() };
 
 			state.SeenNowValue = 0;
 
@@ -198,24 +220,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					located += record.Value;
 			}
 
-			var coreStale = state.CoreSeenTick < 0 || tick - state.CoreSeenTick > info.EstBaseStaleTicks;
+			var settings = state.Core.Config;
+			settings.HoldTicks = EstimateKnob(EnemyEstimateKnobs.Hold, info.EstHoldTicks, 750, 9000);
+			settings.MemoryTicks = Math.Max(settings.HoldTicks + 1, EstimateKnob(EnemyEstimateKnobs.Memory, info.EstMemoryTicks, 3000, 30000));
+			settings.UnseenCapTicks = EstimateKnob(EnemyEstimateKnobs.UnseenCap, info.EstUnseenCapTicks, 1500, 9000);
+			settings.EnemyProdMirrorPermille = EstimateKnob(EnemyEstimateKnobs.Mirror, info.EstEnemyProdMirrorPermille, 400, 3000);
+			settings.ArmySpendShareFloorPermille = EstimateKnob(EnemyEstimateKnobs.SpendShareFloor, info.EstArmySpendShareFloorPermille, 300, 900);
+			var baseStaleTicks = EstimateKnob(EnemyEstimateKnobs.BaseStale, info.EstBaseStaleTicks, 1500, 12000);
+			var incomePerRefinery = EstimateKnob(EnemyEstimateKnobs.IncomePerRefinery, info.EstIncomePerRefineryMilli, 300, 6000);
+			var incomePerHarvester = EstimateKnob(EnemyEstimateKnobs.IncomePerHarvester, info.EstIncomePerHarvesterMilli, 150, 3000);
+
+			var coreStale = state.CoreSeenTick < 0 || tick - state.CoreSeenTick > baseStaleTicks;
 			var inputs = new EnemyArmyEstimateCore.Inputs(production, refineries, harvesters, own.ProductionBuildings, own.Refineries, own.Harvesters, coreStale,
-				own.RatePerBuildingMilli, info.EstIncomePerRefineryMilli, info.EstIncomePerHarvesterMilli, own.ArmySpendSharePermille);
+				own.RatePerBuildingMilli, incomePerRefinery, incomePerHarvester, own.ArmySpendSharePermille);
 			var snapshot = state.Core.Advance(tick, Math.Max(0, tick - state.LastAdvanceTick), inputs);
 			state.LastAdvanceTick = tick;
 
-			PruneGone(tick);
+			PruneGone(tick, settings.MemoryTicks);
 			WriteEstimateRow(enemy, tick, state, snapshot, located);
 		}
 
-		void PruneGone(int tick)
+		void PruneGone(int tick, int memoryTicks)
 		{
 			if (goneInView.Count == 0)
 				return;
 
 			List<uint> old = null;
 			foreach (var pair in goneInView)
-				if (tick - pair.Value.Tick > info.EstMemoryTicks)
+				if (tick - pair.Value.Tick > memoryTicks)
 				{
 					old ??= new List<uint>();
 					old.Add(pair.Key);

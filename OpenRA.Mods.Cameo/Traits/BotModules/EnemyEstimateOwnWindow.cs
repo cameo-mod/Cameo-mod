@@ -13,25 +13,21 @@ using System.Collections.Generic;
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	/// <summary>
-	/// BOT_ARMY_ESTIMATE_AND_CONTEST_RAMP_DESIGN_02 section 2.4 (slice E0, shadow): the bot's OWN production figures over a sliding window (prior 3000 ticks),
+	/// BOT_ARMY_ESTIMATE_AND_CONTEST_RAMP_DESIGN_02 section 2.4 (slice E0, shadow): the bot's OWN production figures over a sliding window (learned est.own_window_ticks, prior 3000),
 	/// the mirror the estimate applies to an enemy it cannot see. Pure integer maths over cumulative samples: the host adds (tick, army value produced so far,
 	/// all value produced so far) once per memory pass; nothing here reads a world, an actor or an enemy.
 	/// </summary>
 	internal sealed class EnemyEstimateOwnWindow
 	{
-		readonly int windowTicks;
 		readonly Queue<(int Tick, long Army, long Total)> samples = new();
 		(int Tick, long Army, long Total) latest;
 		bool any;
 
-		public EnemyEstimateOwnWindow(int windowTicks = 3000)
+		/// <summary>Adds the cumulative counters at <paramref name="tick"/> and drops samples that fell out of the window (the oldest sample still inside it, or the one just before it, stays as the baseline).
+		/// The window length is the learned est.own_window_ticks, read each pass by the host.</summary>
+		public void Add(int tick, long armyCumulative, long totalCumulative, int windowTicks)
 		{
-			this.windowTicks = System.Math.Max(1, windowTicks);
-		}
-
-		/// <summary>Adds the cumulative counters at <paramref name="tick"/> and drops samples that fell out of the window (the oldest sample still inside it, or the one just before it, stays as the baseline).</summary>
-		public void Add(int tick, long armyCumulative, long totalCumulative)
-		{
+			windowTicks = System.Math.Max(1, windowTicks);
 			latest = (tick, armyCumulative, totalCumulative);
 			any = true;
 			samples.Enqueue(latest);

@@ -73,13 +73,13 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheOwnWindowGivesTheRatePerBuildingAndTheArmyShare()
 		{
-			var window = new EnemyEstimateOwnWindow(3000);
+			var window = new EnemyEstimateOwnWindow();
 			Assert.That(window.RatePerBuildingMilli(2), Is.EqualTo(0), "no sample yet");
 
-			window.Add(0, 0, 0);
+			window.Add(0, 0, 0, 3000);
 			Assert.That(window.RatePerBuildingMilli(2), Is.EqualTo(0), "one sample is no rate");
 
-			window.Add(1500, 3000, 6000);
+			window.Add(1500, 3000, 6000, 3000);
 			Assert.That(window.RatePerBuildingMilli(2), Is.EqualTo(3000 * 1000 / 1500 / 2), "1000 milli per building");
 			Assert.That(window.SharePermille(), Is.EqualTo(500));
 			Assert.That(window.RatePerBuildingMilli(0), Is.EqualTo(0), "no production building");
@@ -88,11 +88,11 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheOwnWindowForgetsWhatLeftTheWindow()
 		{
-			var window = new EnemyEstimateOwnWindow(3000);
-			window.Add(0, 0, 0);
-			window.Add(150, 10000, 10000);
+			var window = new EnemyEstimateOwnWindow();
+			window.Add(0, 0, 0, 3000);
+			window.Add(150, 10000, 10000, 3000);
 			for (var tick = 300; tick <= 3300; tick += 150)
-				window.Add(tick, 10000, 10000 + tick);
+				window.Add(tick, 10000, 10000 + tick, 3000);
 
 			Assert.That(window.RatePerBuildingMilli(1), Is.EqualTo(0), "the burst at tick 150 is older than the window");
 			Assert.That(window.SharePermille(), Is.EqualTo(0));
@@ -101,9 +101,9 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheOwnWindowShareIsCappedAtAll()
 		{
-			var window = new EnemyEstimateOwnWindow(3000);
-			window.Add(0, 0, 0);
-			window.Add(150, 900, 600);
+			var window = new EnemyEstimateOwnWindow();
+			window.Add(0, 0, 0, 3000);
+			window.Add(150, 900, 600, 3000);
 			Assert.That(window.SharePermille(), Is.EqualTo(1000));
 		}
 
@@ -124,6 +124,42 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// Team view = a member's shroud at the removal tick, never CanBeViewedByPlayer (the actor is out of the world).
 			Assert.That(host, Does.Not.Contain("CanBeViewedByPlayer(").And.Not.Contain("Disposed"));
+		}
+
+		// USER 12-12 "everything must be learnable": every behaviour number of the estimate is a registered learned prior, read through RefineryLearn.Resolve.
+		[Test]
+		public void EveryEstimateNumberIsARegisteredLearnedKnobReadAtRuntime()
+		{
+			var registry = Source("packaging/learnables.yaml");
+			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
+			var keys = new[]
+			{
+				EnemyEstimateKnobs.Hold, EnemyEstimateKnobs.Memory, EnemyEstimateKnobs.Mirror, EnemyEstimateKnobs.BaseStale, EnemyEstimateKnobs.UnseenCap,
+				EnemyEstimateKnobs.SpendShareFloor, EnemyEstimateKnobs.IncomePerRefinery, EnemyEstimateKnobs.IncomePerHarvester, EnemyEstimateKnobs.OwnWindow,
+			};
+
+			foreach (var key in keys)
+			{
+				Assert.That(registry, Does.Contain("\n    " + key + ":\n        rank: "), key + " has a registry row");
+				Assert.That(host, Does.Contain("EstimateKnob(EnemyEstimateKnobs."), key);
+			}
+
+			Assert.That(Regex.Matches(host, @"EstimateKnob\(EnemyEstimateKnobs\.").Count, Is.EqualTo(keys.Length), "one runtime read per registered knob");
+
+			// No bare Info number reaches the core: each Est* field is read only as the prior argument of EstimateKnob.
+			foreach (Match use in Regex.Matches(host, @"info\.Est\w+"))
+			{
+				var line = host.Substring(host.LastIndexOf('\n', use.Index) + 1);
+				line = line.Substring(0, line.IndexOf('\n'));
+				Assert.That(line, Does.Contain("EstimateKnob("), "info." + use.Value + " is a prior of a learned knob: " + line.Trim());
+			}
+		}
+
+		[Test]
+		public void ALearnedFactorScalesThePriorWithinTheBounds()
+		{
+			Assert.That(OpenRA.Mods.CA.Traits.RefineryLearn.Resolve(null, EnemyEstimateKnobs.Hold, 3000, 750, 9000), Is.EqualTo(3000), "no provider = the prior");
+			Assert.That(OpenRA.Mods.CA.Traits.RefineryLearn.Resolve(null, EnemyEstimateKnobs.Hold, 20000, 750, 9000), Is.EqualTo(9000), "the prior is clamped too");
 		}
 
 		[Test]
