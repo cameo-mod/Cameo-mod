@@ -1018,6 +1018,13 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// Called from the scheduler's GameOver, so only registered (round-robin family) bots flush; a classic bot's open triggers are
 		/// not written. Accepted (Opus): the evaluation uses family bots only.</summary>
 		public void FlushDefendReactions() => defendReactions?.Flush(world.WorldTick);
+
+		/// <summary>Game end (ENG-FOG-COMPETENCE-01): every module that reports at game over flushes, without needing another bot visit. Idempotent per module.</summary>
+		public void FlushGameOverModules()
+		{
+			foreach (var m in player.PlayerActor.TraitsImplementing<BotModules.IBotGameOverFlush>())
+				m.FlushGameOver();
+		}
 #endif
 
 		void INotifyDamage.Damaged(Actor self, AttackInfo e)

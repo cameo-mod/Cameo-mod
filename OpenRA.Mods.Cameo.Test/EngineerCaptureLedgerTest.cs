@@ -266,6 +266,14 @@ namespace OpenRA.Mods.Cameo.Test
 			var e = Engineer();
 			Assert.That(e, Does.Contain("captureLedgerFinal = true;"));
 			Assert.That(e, Does.Contain("LogCaptureLedger(true);"));
+			Assert.That(e, Does.Contain("IBotGameOverFlush.FlushGameOver()"), "the module has a terminal callback of its own");
+			Assert.That(e, Does.Contain("if (captureLedgerFinal)\n				return;"), "idempotent: a second notification writes nothing");
+			var flush = e.IndexOf("void IBotGameOverFlush.FlushGameOver()", StringComparison.Ordinal);
+			var flushEnd = e.IndexOf("void LogCaptureLedger(bool force)", flush, StringComparison.Ordinal);
+			Assert.That(e.Substring(flush, flushEnd - flush), Does.Not.Contain("SampleEngineers"), "no dead time is added at the end");
+			var scheduler = Source("mods/Cameo/Traits/World/BotRoundRobinScheduler.cs");
+			Assert.That(scheduler, Does.Contain("Bot.FlushGameOverModules();"), "the scheduler's game-over reaches every registered seat");
+			Assert.That(Source("mods/Cameo/Traits/ModularBot.cs"), Does.Contain("TraitsImplementing<BotModules.IBotGameOverFlush>()"));
 			Assert.That(e, Does.Contain("final={(captureLedgerFinal ? 1 : 0)}"));
 		}
 
@@ -291,6 +299,27 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(l.FirstEnemyBaseCaptureTick, Is.EqualTo(-1), "a plain other building does not");
 			l.Result(50, 1500, EngKind.Other, EngHalf.Enemy, true, true, priority: true);
 			Assert.That(l.FirstEnemyBaseCaptureTick, Is.EqualTo(50));
+		}
+
+		[Test]
+		public void TheEscortBlockIsEvaluatedOnceAndCountedForEveryBlockedCase()
+		{
+			var e = Engineer();
+			var at = e.IndexOf("bool BlockedByEscort(Actor target)", StringComparison.Ordinal);
+			var end = e.IndexOf("void ConsiderEscort(", at, StringComparison.Ordinal);
+			var body = e.Substring(at, end - at);
+			Assert.That(Count(body, "EngRefusal.EscortBlocked"), Is.EqualTo(1), "one count site");
+			Assert.That(body, Does.Contain("var blocked = escort == null || escort.Target != target;"), "absent plan and wrong target block");
+			Assert.That(body, Does.Contain("blocked = !EscortReady("), "a matching but unready plan blocks");
+			Assert.That(Count(body, "EscortReady("), Is.EqualTo(1), "readiness is evaluated once");
+			Assert.That(body, Does.Contain("if (blocked)\n				captureLedger.Refuse"), "a ready plan is not counted");
+			Assert.That(body.TrimEnd(), Does.Contain("return blocked;"));
+		}
+
+		[Test]
+		public void TheRefusedTargetSetsArePreSized()
+		{
+			Assert.That(Source("mods/Cameo/Traits/BotModules/EngineerCaptureLedger.cs"), Does.Contain("new HashSet<uint>(TargetCap)"));
 		}
 
 		static int Count(string text, string needle)

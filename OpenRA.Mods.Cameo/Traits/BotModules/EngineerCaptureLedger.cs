@@ -17,6 +17,12 @@ using System.Text;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
+	/// <summary>DEV only: a bot module that writes a final report when the game is over, independent of any further bot visit. Idempotent by contract.</summary>
+	public interface IBotGameOverFlush
+	{
+		void FlushGameOver();
+	}
+
 	/// <summary>Why a capture route call or target was passed over (ENG-FOG-COMPETENCE-01 D0a). Report-only labels.</summary>
 	public enum EngRefusal
 	{
@@ -95,7 +101,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var sets = new HashSet<uint>[RefusalCount];
 			for (var i = 0; i < sets.Length; i++)
-				sets[i] = new HashSet<uint>();
+				sets[i] = new HashSet<uint>(TargetCap);
 
 			return sets;
 		}

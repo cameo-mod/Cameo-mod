@@ -339,6 +339,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 	public class EngineerBotModule : ConditionalTrait<EngineerBotModuleInfo>, IBotTick, IBotPositionsUpdated, IGameSaveTraitData,
 		IBotProtectionRequestProvider, IBotCaptureClaimSource, IBotCapturerTargetAllowance
+#if CAMEO_DEV_LOGGING
+		, IBotGameOverFlush
+#endif
 	{
 		const string LeaseOwner = nameof(EngineerBotModule);
 
@@ -552,6 +555,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool captureLedgerFinal;
 		string captureLedgerLast = "";
 		const int CaptureLedgerSummaryTicks = 3000;
+
+		// Final summary: called by the scheduler's game-over (every registered seat) and, idempotently, by the first BotTick that sees a decided game
+		// (an unscheduled bot). No engineer-time is added at the end: it stops at the last live sample, so dead time is not counted.
+		void IBotGameOverFlush.FlushGameOver()
+		{
+			if (captureLedgerFinal)
+				return;
+
+			captureLedgerFinal = true;
+			LogCaptureLedger(true);
+		}
 
 		void LogCaptureLedger(bool force)
 		{
@@ -823,12 +837,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 #if CAMEO_DEV_LOGGING
 				// Final summary: the first tick this bot sees its game decided, after the last outcomes, forced so a capture after the last interval is counted.
-				if (!captureLedgerFinal)
-				{
-					captureLedgerFinal = true;
-					captureLedger.SampleEngineers(world.WorldTick, assigned.Count);
-					LogCaptureLedger(true);
-				}
+				((IBotGameOverFlush)this).FlushGameOver();
 #endif
 				return;
 			}
@@ -2613,16 +2622,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (defence <= 0)
 				return false;
 
-			if (escort == null || escort.Target != target)
+			// One evaluation, one decision: no plan, another target's plan, or a matching plan that is not ready all block.
+			var blocked = escort == null || escort.Target != target;
+			if (!blocked)
 			{
-#if CAMEO_DEV_LOGGING
-				captureLedger.Refuse(EngRefusal.EscortBlocked, 3, target.ActorID);
-#endif
-				return true;
+				escort.DefenceValue = defence;
+				blocked = !EscortReady(OwnArmedValueNear(target), defence, escort.InitialDefenceValue, Info.EscortSuperiority, Info.EscortThinnedPercent);
 			}
 
-			escort.DefenceValue = defence;
-			return !EscortReady(OwnArmedValueNear(target), defence, escort.InitialDefenceValue, Info.EscortSuperiority, Info.EscortThinnedPercent);
+#if CAMEO_DEV_LOGGING
+			if (blocked)
+				captureLedger.Refuse(EngRefusal.EscortBlocked, 3, target.ActorID);
+#endif
+			return blocked;
 		}
 
 		/// <summary>Opens the one escort plan for the first defended candidate (the candidates arrive best first).</summary>
