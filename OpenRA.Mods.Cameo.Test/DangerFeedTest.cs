@@ -279,5 +279,41 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(apply, Does.Contain("scouts.Any(u => u.Actor.ActorID == ev.VictimId)"), "the scout gate, on the victim's id");
 			Assert.That(apply, Does.Contain("if (ScoutFogGuardOn && !ev.AttackerVisibleToVictimOwner)"), "the fog rule is the module's own, on the recorded visibility");
 		}
+
+		[Test]
+		public void S3d_CombatAnalysisDrainsAtBotTickAndBeforeEveryWeightOrNemesisRead()
+		{
+			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/CombatAnalysisBotModule.cs");
+			Assert.That(Count(src, "DrainDangerFeed();"), Is.EqualTo(7), "BotTick, GetThreatWeight, HasActiveThreat, GetHighestThreatRole, GetNemesis, GetNemesisScore, RegisterAllyAttack");
+			var botTick = Between(src, "void IBotTick.BotTick(IBot bot)", "if (--decayTicks > 0)");
+			Assert.That(botTick.IndexOf("DrainDangerFeed();", StringComparison.Ordinal), Is.LessThan(botTick.IndexOf("IsTraitDisabled", StringComparison.Ordinal)),
+				"the drain precedes the gate and the decay");
+			var respond = Between(src, "void IBotRespondToAttack.RespondToAttack(", "if (IsTraitDisabled)");
+			Assert.That(respond, Does.Contain("if (DangerFeedArmed)\n\t\t\t\treturn;"));
+		}
+
+		[Test]
+		public void S3d_CombatAnalysisAppliesOwnVictimsAtTheEventTickWithTheSameThrottles()
+		{
+			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/CombatAnalysisBotModule.cs");
+			var drain = Between(src, "void DrainDangerFeed()", "// DEV parity and the drop check");
+			Assert.That(drain, Does.Contain("if (ev.VictimOwner == self && !IsTraitDisabled)"), "K2: one owner filter");
+			var apply = Between(src, "void ApplyAttack(BotDangerEvent ev)", "void IBotRespondToAttack.RespondToAttack(");
+			Assert.That(apply, Does.Not.Contain("world.WorldTick"), "K3: each hit at its own tick");
+			Assert.That(apply, Does.Contain("if (ev.Tick >= throttleTick)"));
+			Assert.That(apply, Does.Contain("ev.Tick < nextTick"));
+			Assert.That(apply, Does.Contain("if (ev.Damage < Info.MinDamageThreshold)"), "the damage threshold of the old path");
+		}
+
+		[Test]
+		public void S3d_TheInfoClassifierReadsTheSameTargetTypesAndTheSwitchIsOffInCode()
+		{
+			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/CombatAnalysisBotModule.cs");
+			var classify = Between(src, "string ClassifyAttackerInfo(ActorInfo info)", "void IBotTick.BotTick(IBot bot)");
+			Assert.That(classify, Does.Contain("info.TraitInfos<ITargetableInfo>()"));
+			Assert.That(classify, Does.Contain("targetable.GetTargetTypes()"));
+			Assert.That(src, Does.Contain("public readonly bool DangerFeedCombat = false;"));
+			Assert.That(src, Does.Contain("ReportThreatTransition(role, before, self.Info, e.Attacker.Info, isSubstance);"), "the old path logs the same names");
+		}
 	}
 }

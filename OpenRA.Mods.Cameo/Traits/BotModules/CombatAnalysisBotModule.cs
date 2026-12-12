@@ -88,6 +88,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Minimum nemesis score required before a player is considered the nemesis.")]
 		public readonly float NemesisThreshold = 15f;
 
+		[Desc("M3-b (BWM step 6): take this module's hits from the team's danger feed (drained before every read and at BotTick) instead of its own attack response.",
+			"Needs DangerFeed01 on the owner's ModularBot (the writer). False = the attack response path.")]
+		public readonly bool DangerFeedCombat = false;
+
 		public override object Create(ActorInitializer init) { return new CombatAnalysisBotModule(init.Self, this); }
 	}
 
@@ -129,6 +133,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Same per-victim-owner throttling for the dealt side.
 		readonly Dictionary<OpenRA.Player, int> nextDealtRecordTickByVictim = [];
 
+		// M3-b S3d (BWM step 6): with DangerFeedCombat on and the owner's writer armed, the hits come from the team's danger feed (K2, K3).
+		IBotDangerFeed feed;
+		bool feedResolved;
+		int dangerCursor;
+		int dangerDropped;
+		readonly List<BotDangerEvent> dangerBuffer = new();
+
 		public CombatAnalysisBotModule(Actor self, CombatAnalysisBotModuleInfo info)
 			: base(info)
 		{
@@ -136,11 +147,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			world = self.World;
 		}
 
-		public float GetThreatWeight(string role) =>
-			weights.TryGetValue(role, out var w) ? w : 0f;
+		public float GetThreatWeight(string role)
+		{
+			DrainDangerFeed();
+			return weights.TryGetValue(role, out var w) ? w : 0f;
+		}
 
-		public bool HasActiveThreat() =>
-			weights.Values.Any(w => w >= Info.ReactThreshold);
+		public bool HasActiveThreat()
+		{
+			DrainDangerFeed();
+			return weights.Values.Any(w => w >= Info.ReactThreshold);
+		}
 
 		/// <summary>
 		/// How hard this role is currently being pressed, from 0 at ReactThreshold to 1 once the
@@ -171,6 +188,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Returns the role with the highest threat weight at or above ReactThreshold, or null if none.</summary>
 		public string GetHighestThreatRole()
 		{
+			DrainDangerFeed();
 			// Seeded just below ReactThreshold, not at ReactThreshold - 1: the old seed let a role
 			// one point under the threshold win, so this reported an active role while HasActiveThreat()
 			// (which tests >= ReactThreshold) still said there was no threat. Callers like
@@ -195,6 +213,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public OpenRA.Player GetNemesis()
 		{
+			DrainDangerFeed();
 			OpenRA.Player nemesis = null;
 			var best = Info.NemesisThreshold - 1f;
 			foreach (var kv in nemesisScores)
@@ -211,6 +230,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public float GetNemesisScore(OpenRA.Player attacker)
 		{
+			DrainDangerFeed();
 			return attacker != null && nemesisScores.TryGetValue(attacker, out var score) ? score : 0;
 		}
 
@@ -225,6 +245,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public void RegisterAllyAttack(OpenRA.Player attacker)
 		{
+			DrainDangerFeed();
 			if (IsTraitDisabled)
 				return;
 			if (attacker == null || attacker == self)
@@ -236,8 +257,87 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			nemesisScores[attacker] = Math.Min(100f, current + Info.NemesisAllyWeightPerHit);
 		}
 
+		// M3-b S3d: the feed is armed for this owner: the owner's writer is on (DangerFeed01) and this module's switch is on. Resolved once.
+		bool DangerFeedArmed
+		{
+			get
+			{
+				if (!Info.DangerFeedCombat)
+					return false;
+
+				if (!feedResolved)
+				{
+					feedResolved = true;
+					feed = TeamBrain.For(world, TeamBrain.TeamKey(world, self)).Board<DangerFeedBoard>();
+				}
+
+				return feed.ArmedFor(self);
+			}
+		}
+
+		// K2, K3: applies the hits the team recorded since the last drain, in delivery order, each at its own tick. Own victims only.
+		void DrainDangerFeed()
+		{
+			if (!DangerFeedArmed)
+				return;
+
+			dangerBuffer.Clear();
+			dangerCursor = feed.ReadSince(dangerCursor, dangerBuffer, out var dropped);
+			dangerDropped += dropped;
+			foreach (var ev in dangerBuffer)
+				if (ev.VictimOwner == self && !IsTraitDisabled)
+					ApplyAttack(ev);
+		}
+
+		// DEV parity and the drop check read this: a non-zero value means the ring overran this module (a parity failure).
+		public int DangerFeedDropped => dangerDropped;
+
+		// The attack response, on the recorded facts (K4): the same gates, throttles, weights and nemesis record, at the event's own tick.
+		void ApplyAttack(BotDangerEvent ev)
+		{
+			if (!ev.AttackerAlive || ev.AttackerOwner == null)
+				return;
+			if (ev.AttackerOwner.RelationshipWith(ev.VictimOwner) != PlayerRelationship.Enemy)
+				return;
+			if (ev.Damage < Info.MinDamageThreshold)
+				return;
+
+			var isSubstance = ev.VictimInfo.HasTraitInfo<BuildingInfo>() || IsEconomyActor(ev.VictimInfo);
+			var throttleTick = isSubstance ? nextThreatRecordTick : nextCombatUnitThreatRecordTick;
+			if (ev.Tick >= throttleTick)
+			{
+				var role = ClassifyAttackerInfo(ev.AttackerInfo);
+				if (role != null)
+				{
+					var categoryFraction = isSubstance ? 1f : Info.CombatUnitWeightFraction;
+					var weight = Info.WeightPerHit * GetValueWeightMultiplier(ev.AttackerInfo) * categoryFraction;
+					var before = weights[role];
+					weights[role] = Math.Min(100f, before + weight);
+
+					ReportThreatTransition(role, before, ev.VictimInfo, ev.AttackerInfo, isSubstance);
+				}
+
+				if (isSubstance)
+					nextThreatRecordTick = ev.Tick + Math.Max(1, Info.ThreatRecordInterval);
+				else
+					nextCombatUnitThreatRecordTick = ev.Tick + Math.Max(1, Info.CombatUnitThreatRecordInterval);
+			}
+
+			var attacker = ev.AttackerOwner;
+			if (nextNemesisRecordTickByAttacker.TryGetValue(attacker, out var nextTick) && ev.Tick < nextTick)
+				return;
+
+			nemesisScores.TryGetValue(attacker, out var current);
+			nemesisScores[attacker] = Math.Min(100f, current + Info.NemesisWeightPerHit);
+			nextNemesisRecordTickByAttacker[attacker] = ev.Tick + Math.Max(1, Info.NemesisRecordInterval);
+		}
+
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
+			// M3-b S3d: with the feed armed the hit is applied by DrainDangerFeed (at BotTick or a read), never here.
+			if (DangerFeedArmed)
+				return;
+
 			if (IsTraitDisabled)
 				return;
 			if (e.Attacker == null || e.Attacker.Disposed)
@@ -265,7 +365,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var before = weights[role];
 					weights[role] = Math.Min(100f, before + weight);
 
-					ReportThreatTransition(role, before, self, e.Attacker, isSubstance);
+					ReportThreatTransition(role, before, self.Info, e.Attacker.Info, isSubstance);
 				}
 
 				if (isSubstance)
@@ -368,17 +468,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// CombatUnitWeightFraction is too high, and the log is what shows it.
 		/// </para>
 		/// </summary>
-		void ReportThreatTransition(string role, float before, Actor damaged, Actor attacker, bool isSubstance)
+		void ReportThreatTransition(string role, float before, ActorInfo damaged, ActorInfo attacker, bool isSubstance)
 		{
 			var now = weights[role];
 
 			if (before < Info.ReactThreshold && now >= Info.ReactThreshold)
 				CAAIUtils.BotDebug("{0} threat {1} reached react threshold ({2:0.0}) — hit on {3} by {4} [{5}]",
-					self, role, now, damaged.Info.Name, attacker.Info.Name,
+					self, role, now, damaged.Name, attacker.Name,
 					isSubstance ? "substance" : "combat unit");
 			else if (before < 100f && now >= 100f)
 				CAAIUtils.BotDebug("{0} threat {1} pinned at the cap — hit on {2} by {3} [{4}]",
-					self, role, damaged.Info.Name, attacker.Info.Name,
+					self, role, damaged.Name, attacker.Name,
 					isSubstance ? "substance" : "combat unit");
 		}
 
@@ -396,19 +496,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return isEconomy;
 		}
 
-		float GetValueWeightMultiplier(Actor attacker)
+		float GetValueWeightMultiplier(Actor attacker) => GetValueWeightMultiplier(attacker.Info);
+
+		// M3-b S3d: the same multiplier from the attacker's info (the danger feed keeps no live actor). One cache by name, as before.
+		float GetValueWeightMultiplier(ActorInfo info)
 		{
-			if (attackerValueMultiplierCache.TryGetValue(attacker.Info.Name, out var cached))
+			if (attackerValueMultiplierCache.TryGetValue(info.Name, out var cached))
 				return cached;
 
 			// No ValuedInfo (e.g. a walking husk or a scripted actor) is treated as reference-cost,
 			// i.e. a neutral 1.0 multiplier, rather than falling to the floor.
-			var cost = attacker.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? Info.ValueWeightReference;
+			var cost = info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? Info.ValueWeightReference;
 			var multiplier = Info.ValueWeightReference > 0f
 				? Math.Clamp(cost / Info.ValueWeightReference, Info.MinValueWeightMultiplier, Info.MaxValueWeightMultiplier)
 				: 1f;
 
-			attackerValueMultiplierCache[attacker.Info.Name] = multiplier;
+			attackerValueMultiplierCache[info.Name] = multiplier;
 			return multiplier;
 		}
 
@@ -444,8 +547,44 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return role;
 		}
 
+		// M3-b S3d: the role of ClassifyAttacker, from the attacker's info (the danger feed keeps no live actor). The same target types: the
+		// engine's ITargetableInfo.GetTargetTypes is the BitSet that the live Targetable returns from its Info. One cache by actor name, as before.
+		string ClassifyAttackerInfo(ActorInfo info)
+		{
+			if (attackerRoleCache.TryGetValue(info.Name, out var cachedRole))
+				return cachedRole;
+
+			var isAir = false;
+			var isInfantry = false;
+			var isVehicle = false;
+
+			foreach (var targetable in info.TraitInfos<ITargetableInfo>())
+			{
+				foreach (var targetType in targetable.GetTargetTypes())
+				{
+					var targetTypeString = targetType.ToString();
+					isAir |= Info.AirTargetTypes.Contains(targetTypeString);
+					isInfantry |= Info.InfantryTargetTypes.Contains(targetTypeString);
+					isVehicle |= Info.VehicleTargetTypes.Contains(targetTypeString);
+				}
+			}
+
+			string role = null;
+			if (isAir)
+				role = BotThreatRoles.AntiAir;
+			else if (isInfantry)
+				role = BotThreatRoles.AntiInfantry;
+			else if (isVehicle)
+				role = BotThreatRoles.AntiArmour;
+
+			attackerRoleCache[info.Name] = role;
+			return role;
+		}
+
 		void IBotTick.BotTick(IBot bot)
 		{
+			// M3-b S3d: drained first, before the trait gate and the decay: a disabled trait consumes the hits and applies none.
+			DrainDangerFeed();
 			if (IsTraitDisabled)
 				return;
 			if (--decayTicks > 0)
