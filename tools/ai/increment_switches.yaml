@@ -38,6 +38,7 @@ needs:
   team_visible_enemy_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: the reader takes the list from the board the writer row mounts; with no board the reader keeps its own scan (inert, fail closed)
   team_visible_situation_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4 (S4b): the snapshot reads the team list only when the board exists and observation is fogged; otherwise the old per-owner lists (inert, fail closed)
   team_visible_minelayer_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_minelayer_scan reads the team list only when the board exists (inert, fail closed)
+  team_visible_fog_first: [team_visible_set]  # TEAM-VISIBLE-PERF-01: the fog pre-test lives in the board pass; with no board there is no pass (inert, fail closed)
   team_visible_turret_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_turret_scan reads the team list only when the board exists (inert, fail closed)
   team_visible_air_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_air_scan reads the team list only when the board exists (inert, fail closed)
   team_visible_stalemate_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_stalemate_scan reads the team list only when the board exists (inert, fail closed)
@@ -189,6 +190,7 @@ effect_classes:
   scout_region_cooloff: neutral  # OBSERVATION-GAP P0 (DELTA_02 K3, DELTA_03 N2/N3): a served scout target is left at once and a region left unserved is skipped for the learned cool-off (soonest-ending when all cool); changes which region a scout looks at, holds nothing back
   own_asset_index: neutral  # SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2): own buildings read from the shared own-asset index instead of a world walk; same actors, same order, no decision changes
   team_visible_set: neutral  # BOT-WORLD-MODEL-01 step 4: one visible-enemy scan per team and tick, no reader changes by itself
+  team_visible_fog_first: neutral  # TEAM-VISIBLE-PERF-01: the team pass asks each enemy's default visibility before the full CanBeViewedByPlayer call (pure reads, AND order changed only); identical list and masks, no new order, nothing refused
   team_visible_enemy_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad manager's enemy candidates come from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   team_visible_situation_scan: neutral  # BOT-WORLD-MODEL-01 step 4 (S4b): BotSituation hands BotFogMemory.Observe the enemies the team scan lists for this bot instead of every actor of each enemy; same observed actors, same order, no decision changes
   team_visible_minelayer_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the observed minelayer's enemy cell pick walks the team's one scan (narrowed by this bot's overlay) instead of every actor; same enemies, same predicate, actor-id order, own-visibility as of the pass, no decision changes beyond the random pick's list order
@@ -713,6 +715,9 @@ groups:
   team_visible_set:                  # BOT-WORLD-MODEL-01 step 4. No dependency. Off = the bot joins no board and every reader keeps its own scan.
     BotTeamObservation:
       TeamVisibleSet01: true
+  team_visible_fog_first:            # TEAM-VISIBLE-PERF-01. Needs team_visible_set (no board = no pass). Off = the full visibility call for every (enemy, member) pair (same list, slower).
+    BotTeamObservation:
+      TeamVisibleFogFirst: true
   team_visible_enemy_scan:           # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set and fogged scans. Off = the squad manager scans the world for enemy candidates itself.
     SquadManagerBotModuleCA:
       UseTeamVisibleEnemyScan: true
