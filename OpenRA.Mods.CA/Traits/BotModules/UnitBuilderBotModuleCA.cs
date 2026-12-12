@@ -3491,7 +3491,7 @@ namespace OpenRA.Mods.CA.Traits
 			var items = new List<ActorInfo>();
 			rollExcluded.Clear();
 			rollGated.Clear();
-			foreach (var a in queue.BuildableItems().OrderBy(b => b.Name, StringComparer.Ordinal))
+			foreach (var a in RollBuildableSorted(queue))
 			{
 				if (!table.ContainsKey(a.Name))
 					continue;
@@ -3929,6 +3929,28 @@ namespace OpenRA.Mods.CA.Traits
 				rollExcluded.Add(item + ":cappedout(" + string.Join("+", cappedOut.Select(c => c.GetType().Name)) + ")");
 
 			RollEmptyLog(queueType, "cappedout");
+		}
+
+		// UB-PICK-STATIC-01 (12-13): the sorted buildable list of a queue is the same for every visit in one world tick (buildability changes only in
+		// world processing), so it is built once per tick per queue instead of once per roll. The per-visit filters (skip, delays, caps, cash) stay live.
+		sealed class RollBuildableCache
+		{
+			public int Tick = -1;
+			public ActorInfo[] Sorted;
+		}
+
+		readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProductionQueue, RollBuildableCache> rollBuildableCache = new();
+
+		ActorInfo[] RollBuildableSorted(ProductionQueue q)
+		{
+			var entry = rollBuildableCache.GetValue(q, _ => new RollBuildableCache());
+			if (entry.Sorted == null || entry.Tick != world.WorldTick)
+			{
+				entry.Sorted = q.BuildableItems().OrderBy(b => b.Name, StringComparer.Ordinal).ToArray();
+				entry.Tick = world.WorldTick;
+			}
+
+			return entry.Sorted;
 		}
 
 		int rollPickSeq;
