@@ -126,7 +126,7 @@ namespace OpenRA.Mods.CA.Traits
 		void PickEmpty(ProductionQueue queue, int refused, HashSet<string> queueRoles)
 		{
 			NotePick(queue, "no_buildable", null, 0, refused, false);
-			NoteTerminal(UnitPickTerminal.NoBuildable);
+			NoteTerminal(refused > 0 ? UnitPickTerminal.Rejected : UnitPickTerminal.NoBuildable);
 			PickTraceEmpty(queue, refused, queueRoles);
 		}
 

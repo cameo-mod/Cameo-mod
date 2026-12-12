@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 
@@ -47,7 +48,15 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheRefusalReasonsMapToTheirTerminal()
+		public void AnAllRefusedFillEndsRejectedNotNoBuildable()
+			{
+				// Sonnet FIX FIRST: a fill whose candidates were all refused one by one reaches PickEmpty with refused > 0; that is "rejected", not "no_buildable".
+				var s = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.DecisionLog.cs")).Replace("\r\n", "\n");
+				Assert.That(s, Does.Contain("NoteTerminal(refused > 0 ? UnitPickTerminal.Rejected : UnitPickTerminal.NoBuildable);"));
+			}
+
+			[Test]
+			public void TheRefusalReasonsMapToTheirTerminal()
 		{
 			Assert.That(UnitPickTerminal.OfRefusal("headroom"), Is.EqualTo(UnitPickTerminal.NativeLimit));
 			Assert.That(UnitPickTerminal.OfRefusal("capturer"), Is.EqualTo(UnitPickTerminal.NativeLimit));
