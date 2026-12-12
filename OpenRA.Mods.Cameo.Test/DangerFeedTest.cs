@@ -206,7 +206,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var extra = Between(lanes, "int IBotDefenceLaneBudget.ExtraDefencePermille", "int PickLane(");
 			Assert.That(extra.IndexOf("DrainLaneFeed();", StringComparison.Ordinal), Is.LessThan(extra.IndexOf("RefreshLaneKnobs();", StringComparison.Ordinal)),
 				"the drain runs before the knobs and the decay of the read");
-			Assert.That(lanes, Does.Contain("if (!Info.LaneDefences || !LanesArmed || DangerFeedArmed)"), "the attack response is idle when fed");
+			Assert.That(lanes, Does.Contain("if (!Info.LaneDefences || !LanesArmed || (DangerFeedArmed && !DangerFeedParity.Verify))"), "the attack response is idle when fed");
 			var planner = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.cs");
 			Assert.That(planner, Does.Contain("public readonly bool DangerFeedLanes = false;"), "the switch is in the info, default off");
 		}
@@ -219,7 +219,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(drain, Does.Contain("if (ev.VictimOwner == player)"), "K2: one owner filter per reader");
 			var apply = Between(lanes, "void ApplyLaneHit(BotDangerEvent ev)", "void IBotRespondToAttack.RespondToAttack");
 			Assert.That(apply, Does.Not.Contain("world.WorldTick"), "K3: each hit is applied at its own tick, never at the drain's tick");
-			Assert.That(apply, Does.Contain("lanes.Hit(bucket, ev.Tick, ev.Damage,"));
+			Assert.That(apply, Does.Contain("target.Hit(bucket, ev.Tick, ev.Damage,"));
 		}
 
 		[Test]
@@ -242,7 +242,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(botTick.IndexOf("DrainDangerFeed();", StringComparison.Ordinal), Is.LessThan(botTick.IndexOf("IsTraitDisabled", StringComparison.Ordinal)));
 			Assert.That(Count(src, "DrainDangerFeed();"), Is.EqualTo(1), "one drain site: Recompute is only called from BotTick");
 			var respond = Between(src, "void IBotRespondToAttack.RespondToAttack(", "var plan = Plan;");
-			Assert.That(respond, Does.Contain("if (DangerFeedArmed)\n\t\t\t\treturn;"));
+			Assert.That(respond, Does.Contain("if (DangerFeedArmed && !DangerFeedParity.Verify)\n\t\t\t\treturn;"));
 		}
 
 		[Test]
@@ -251,10 +251,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ArmyStagingBotModule.cs");
 			var drain = Between(src, "void DrainDangerFeed()", "// DEV parity and the drop check");
 			Assert.That(drain, Does.Contain("if (ev.VictimOwner == player && !IsTraitDisabled)"), "K2: one owner filter");
-			var apply = Between(src, "void ApplyAttack(BotDangerEvent ev)", "void IBotRespondToAttack.RespondToAttack(");
+			var apply = Between(src, "void ApplyAttack(BotDangerEvent ev, bool shadow)","void IBotRespondToAttack.RespondToAttack(");
 			Assert.That(apply, Does.Not.Contain("world.WorldTick"), "K3: the event's own tick");
 			Assert.That(apply, Does.Contain("var tick = ev.Tick;"));
-			Assert.That(apply, Does.Contain("events[ev.AttackerId] = known;"));
+			Assert.That(apply, Does.Contain("table[ev.AttackerId] = known;"));
 		}
 
 		[Test]
@@ -265,7 +265,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var botTick = Between(scout, "void IBotTick.BotTick(IBot bot)", "scouts.RemoveAll(");
 			Assert.That(botTick, Does.Contain("DrainDangerFeed();"), "the drain precedes the first membership change of the tick");
 			var respond = Between(scout, "void IBotRespondToAttack.RespondToAttack(", "if (e.Attacker == null");
-			Assert.That(respond, Does.Contain("if (DangerFeedArmed)\n\t\t\t\treturn;"));
+			Assert.That(respond, Does.Contain("if (DangerFeedArmed && !DangerFeedParity.Verify)\n\t\t\t\treturn;"));
 		}
 
 		[Test]
@@ -274,7 +274,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var scout = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs");
 			var drain = Between(scout, "void DrainDangerFeed()", "// DEV parity and the drop check");
 			Assert.That(drain, Does.Contain("if (ev.VictimOwner == player)"), "K2: one owner filter");
-			var apply = Between(scout, "void ApplyAttack(BotDangerEvent ev)", "void IBotRespondToAttack.RespondToAttack(");
+			var apply = Between(scout, "void ApplyAttack(BotDangerEvent ev, bool shadow)","void IBotRespondToAttack.RespondToAttack(");
 			Assert.That(apply, Does.Not.Contain("world.WorldTick"), "K3: the event's own tick");
 			Assert.That(apply, Does.Contain("scouts.Any(u => u.Actor.ActorID == ev.VictimId)"), "the scout gate, on the victim's id");
 			Assert.That(apply, Does.Contain("if (ScoutFogGuardOn && !ev.AttackerVisibleToVictimOwner)"), "the fog rule is the module's own, on the recorded visibility");
@@ -284,12 +284,12 @@ namespace OpenRA.Mods.Cameo.Test
 		public void S3d_CombatAnalysisDrainsAtBotTickAndBeforeEveryWeightOrNemesisRead()
 		{
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/CombatAnalysisBotModule.cs");
-			Assert.That(Count(src, "DrainDangerFeed();"), Is.EqualTo(7), "BotTick, GetThreatWeight, HasActiveThreat, GetHighestThreatRole, GetNemesis, GetNemesisScore, RegisterAllyAttack");
+			Assert.That(Count(src, "DrainDangerFeed();"), Is.EqualTo(8), "BotTick, GetThreatWeight, HasActiveThreat, GetHighestThreatRole, GetNemesis, GetNemesisScore, RegisterAllyAttack, and RecordDealt (its DEV verify drain only)");
 			var botTick = Between(src, "void IBotTick.BotTick(IBot bot)", "if (--decayTicks > 0)");
 			Assert.That(botTick.IndexOf("DrainDangerFeed();", StringComparison.Ordinal), Is.LessThan(botTick.IndexOf("IsTraitDisabled", StringComparison.Ordinal)),
 				"the drain precedes the gate and the decay");
 			var respond = Between(src, "void IBotRespondToAttack.RespondToAttack(", "if (IsTraitDisabled)");
-			Assert.That(respond, Does.Contain("if (DangerFeedArmed)\n\t\t\t\treturn;"));
+			Assert.That(respond, Does.Contain("if (DangerFeedArmed && !DangerFeedParity.Verify)\n\t\t\t\treturn;"));
 		}
 
 		[Test]
@@ -298,7 +298,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/CombatAnalysisBotModule.cs");
 			var drain = Between(src, "void DrainDangerFeed()", "// DEV parity and the drop check");
 			Assert.That(drain, Does.Contain("if (ev.VictimOwner == self && !IsTraitDisabled)"), "K2: one owner filter");
-			var apply = Between(src, "void ApplyAttack(BotDangerEvent ev)", "void IBotRespondToAttack.RespondToAttack(");
+			var apply = Between(src, "void ApplyAttack(BotDangerEvent ev, bool shadow)","void IBotRespondToAttack.RespondToAttack(");
 			Assert.That(apply, Does.Not.Contain("world.WorldTick"), "K3: each hit at its own tick");
 			Assert.That(apply, Does.Contain("if (ev.Tick >= throttleTick)"));
 			Assert.That(apply, Does.Contain("ev.Tick < nextTick"));

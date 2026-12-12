@@ -104,6 +104,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		long insideMilli;
 		readonly Dictionary<uint, AttackEvent> events = new();
 
+		// M3-b parity (DEV verify only): the feed's shadow of the learned state. The recompute's decay and prune are mirrored on it.
+		readonly long[] shadowLearnedMilli = new long[ArmyStagingEval.Sectors];
+		long shadowInsideMilli;
+		readonly Dictionary<uint, AttackEvent> shadowEvents = new();
+		int parityMismatches;
+
 		// M3-b S3a (BWM step 6): with DangerFeedArmy on and the owner's writer armed, the attack events come from the team's danger feed.
 		IBotDangerFeed feed;
 		bool feedResolved;
@@ -180,14 +186,40 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			dangerDropped += dropped;
 			foreach (var ev in dangerBuffer)
 				if (ev.VictimOwner == player && !IsTraitDisabled)
-					ApplyAttack(ev);
+					ApplyAttack(ev, DangerFeedParity.Verify);
+
+			if (DangerFeedParity.Verify)
+				CheckAttackParity();
 		}
+
+		// DEV parity: the live learned state (legacy path) and the shadow (feed path) must hold the same digest after every drain.
+		void CheckAttackParity()
+		{
+			var live = AttackDigest(learnedMilli, insideMilli, events);
+			var shadow = AttackDigest(shadowLearnedMilli, shadowInsideMilli, shadowEvents);
+			if (!DangerFeedParity.Check("army", world.WorldTick, live, shadow))
+				parityMismatches++;
+		}
+
+		static string AttackDigest(long[] learned, long inside, Dictionary<uint, AttackEvent> table)
+		{
+			var text = new System.Text.StringBuilder();
+			text.Append(string.Join(",", learned)).Append('|').Append(inside).Append('|');
+			foreach (var kv in table.OrderBy(kv => kv.Key))
+				text.Append(kv.Key).Append(':').Append(kv.Value.Tick).Append(',').Append(kv.Value.WeightTick).Append(',')
+					.Append(kv.Value.Sector).Append(',').Append(kv.Value.Value).Append(',').Append(kv.Value.Inside).Append(';');
+
+			return text.ToString();
+		}
+
+		// DEV parity: drains whose live and shadow learned state differed (zero is the gate).
+		public int DangerFeedMismatches => parityMismatches;
 
 		// DEV parity and the drop check read this: a non-zero value means the ring overran this module (a parity failure).
 		public int DangerFeedDropped => dangerDropped;
 
 		// The attack response's sector weight, on the recorded facts (K4): the same gates and maths, at the event's own tick.
-		void ApplyAttack(BotDangerEvent ev)
+		void ApplyAttack(BotDangerEvent ev, bool shadow)
 		{
 			var plan = Plan;
 			if (plan == null || ev.VictimDead || ev.AttackerDead || !ev.VictimInWorld || !ev.AttackerInWorld || !ev.AttackerAlive
@@ -212,10 +244,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var tick = ev.Tick;
 			var value = Math.Max(1, ev.AttackerInfo.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? Math.Max(1, ev.Damage));
 
-			if (!events.TryGetValue(ev.AttackerId, out var known))
+			var table = shadow ? shadowEvents : events;
+			if (!table.TryGetValue(ev.AttackerId, out var known))
 			{
 				known = new AttackEvent { WeightTick = int.MinValue / 2 };
-				events[ev.AttackerId] = known;
+				table[ev.AttackerId] = known;
 			}
 
 			known.Tick = tick;
@@ -227,7 +260,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				known.WeightTick = tick;
 				if (inside)
-					insideMilli += value * 1000L;
+				{
+					if (shadow)
+						shadowInsideMilli += value * 1000L;
+					else
+						insideMilli += value * 1000L;
+				}
+				else if (shadow)
+					shadowLearnedMilli[sector] += value * 1000L;
 				else
 					learnedMilli[sector] += value * 1000L;
 			}
@@ -236,7 +276,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
 			// M3-b S3a: with the feed armed the hit is applied by DrainDangerFeed (at BotTick), never here.
-			if (DangerFeedArmed)
+			if (DangerFeedArmed && !DangerFeedParity.Verify)
 				return;
 
 			var plan = Plan;
@@ -336,6 +376,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var keep = Math.Max(Info.LiveAttackTicks, Info.EventDedupeTicks);
 			foreach (var id in events.Where(kv => tick - kv.Value.Tick > keep).Select(kv => kv.Key).ToList())
 				events.Remove(id);
+
+			// DEV parity: the same decay and prune on the shadow, so the shadow ages with the live state.
+			if (DangerFeedParity.Verify)
+			{
+				for (var s = 0; s < shadowLearnedMilli.Length; s++)
+					shadowLearnedMilli[s] = ArmyStagingEval.Decay(shadowLearnedMilli[s], elapsed, Info.WeightHalfLifeTicks);
+
+				shadowInsideMilli = ArmyStagingEval.Decay(shadowInsideMilli, elapsed, Info.WeightHalfLifeTicks);
+				foreach (var id in shadowEvents.Where(kv => tick - kv.Value.Tick > keep).Select(kv => kv.Key).ToList())
+					shadowEvents.Remove(id);
+			}
 
 			// Defence ring per sector, from the own buildings.
 			var sectorArmed = new List<int>[ArmyStagingEval.Sectors];

@@ -159,6 +159,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int dangerDropped;
 		readonly List<BotDangerEvent> dangerBuffer = new();
 
+		// M3-b parity (DEV verify only): the feed's shadow of the danger marks. A live region-cache clear is queued here at the feed position it happened
+		// at, and the shadow applies it before the first hit from that position on, so the two copies clear at the same point in the hit order.
+		readonly Dictionary<int, (int Value, int Tick)> shadowDangerByRegion = new();
+		readonly List<int> shadowClears = new();
+		bool applyingShadow;
+		bool deliveryClear;
+		int parityMismatches;
+
 		// ZG-c: scoutTargets, dangerByRegion and enemySpawnRegions all key Situation.Regions'
 		// index space — grid cells, or zone ids when zone-backed. A zone re-cut or a backing
 		// switch re-shuffles every id, so those caches drop on the (ZoneBacked, Generation)
@@ -750,6 +758,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// since the last check — every id-keyed cache this module holds goes stale at once.
 		bool RegionSpaceChanged(RegionMemory regions)
 		{
+			// DEV parity: the shadow pass never moves the live region index space (it has its own clears, see ShadowClearsDue).
+			if (applyingShadow)
+				return false;
+
 			var zoned = regions.ZoneBacked;
 			var generation = regions.Generation;
 			if (zoned == lastRegionsZoned && generation == lastRegionsGeneration)
@@ -762,6 +774,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void DropRegionCaches()
 		{
+			// DEV parity: queue the same clear for the shadow at the feed position it happens at (deliveryClear: the hit being delivered is not yet applied).
+			if (DangerFeedParity.Verify && DangerFeedArmed)
+				shadowClears.Add(feed.Sequence - (deliveryClear ? 1 : 0));
+
 			dangerByRegion.Clear();
 			enemySpawnRegions = null;
 			scoutTargets.Clear();
@@ -893,17 +909,64 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			dangerBuffer.Clear();
 			dangerCursor = feed.ReadSince(dangerCursor, dangerBuffer, out var dropped);
 			dangerDropped += dropped;
-			foreach (var ev in dangerBuffer)
+			var first = dangerCursor - dangerBuffer.Count;
+			applyingShadow = DangerFeedParity.Verify;
+			for (var i = 0; i < dangerBuffer.Count; i++)
+			{
+				var ev = dangerBuffer[i];
+				if (DangerFeedParity.Verify)
+					ShadowClearsDue(first + i);
+
 				if (ev.VictimOwner == player)
-					ApplyAttack(ev);
+					ApplyAttack(ev, DangerFeedParity.Verify);
+			}
+
+			applyingShadow = false;
+			if (DangerFeedParity.Verify)
+			{
+				ShadowClearsDue(dangerCursor);
+				CheckMarksParity();
+			}
 		}
 
 		// DEV parity and the drop check read this: a non-zero value means the ring overran this module (a parity failure).
 		public int DangerFeedDropped => dangerDropped;
 
-		// The attack response's danger mark, on the recorded facts (K4): the same gates and marks, at the event's own tick.
-		void ApplyAttack(BotDangerEvent ev)
+		// DEV parity: drains whose live and shadow danger marks differed (zero is the gate).
+		public int DangerFeedMismatches => parityMismatches;
+
+		// DEV parity: applies the shadow clears queued at or before this feed position, in the order the live clears happened.
+		void ShadowClearsDue(int position)
 		{
+			while (shadowClears.Count > 0 && shadowClears[0] <= position)
+			{
+				shadowClears.RemoveAt(0);
+				shadowDangerByRegion.Clear();
+			}
+		}
+
+		// DEV parity: the live marks (legacy path) and the shadow marks (feed path) must hold the same digest after every drain.
+		void CheckMarksParity()
+		{
+			if (!DangerFeedParity.Check("scout", world.WorldTick, MarksDigest(dangerByRegion), MarksDigest(shadowDangerByRegion)))
+				parityMismatches++;
+		}
+
+		static string MarksDigest(Dictionary<int, (int Value, int Tick)> marks)
+		{
+			var text = new System.Text.StringBuilder();
+			foreach (var kv in marks.OrderBy(kv => kv.Key))
+				text.Append(kv.Key).Append('=').Append(kv.Value.Value).Append(',').Append(kv.Value.Tick).Append(';');
+
+			return text.ToString();
+		}
+
+		// The attack response's danger mark, on the recorded facts (K4): the same gates and marks, at the event's own tick.
+		void ApplyAttack(BotDangerEvent ev, bool shadow)
+		{
+			// DEV parity: with shadow set, the same body writes the shadow marks (the live name is taken by the local, so the body is unchanged).
+			var dangerByRegion = shadow ? shadowDangerByRegion : this.dangerByRegion;
+
 			if (!ev.AttackerAlive || !ev.AttackerInfo.HasTraitInfo<IOccupySpaceInfo>() || !scouts.Any(u => u.Actor.ActorID == ev.VictimId))
 				return;
 
@@ -940,7 +1003,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
 			// M3-b S3b: with the feed armed the mark is applied by DrainDangerFeed, never here.
-			if (DangerFeedArmed)
+			if (DangerFeedArmed && !DangerFeedParity.Verify)
 				return;
 
 			if (e.Attacker == null || !e.Attacker.Info.HasTraitInfo<IOccupySpaceInfo>() || !scouts.Any(u => u.Actor == self))
@@ -953,7 +1016,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Same index-space guard as the scan loop: a mark written under the new ids must
 			// not sit beside stale ones keyed under the old.
 			if (RegionSpaceChanged(regions))
+			{
+				deliveryClear = DangerFeedParity.Verify;
 				DropRegionCaches();
+				deliveryClear = false;
+			}
 
 			// SCOUT-FOG-FIX-01: an attacker in fog leaks nothing into the marks. Only the scout's own location and loss are marked.
 			if (ScoutFogGuardOn && !e.Attacker.CanBeViewedByPlayer(player))

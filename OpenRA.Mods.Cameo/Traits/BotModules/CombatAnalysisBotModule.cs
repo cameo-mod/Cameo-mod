@@ -126,6 +126,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int nextThreatRecordTick;
 		int nextCombatUnitThreatRecordTick;
 
+		// M3-b parity (DEV verify only): the feed's shadow of the threat state. Every op on the live state that is not a feed op (the dealt side,
+		// the ally register, the tick decay) is mirrored on it, so the two copies differ only by the feed.
+		readonly Dictionary<string, float> shadowWeights = new()
+		{
+			[BotThreatRoles.AntiInfantry] = 0f,
+			[BotThreatRoles.AntiArmour] = 0f,
+			[BotThreatRoles.AntiAir] = 0f,
+		};
+
+		readonly Dictionary<OpenRA.Player, float> shadowNemesisScores = [];
+		readonly Dictionary<OpenRA.Player, float> shadowDealtScores = [];
+		readonly Dictionary<OpenRA.Player, int> shadowNextNemesisRecordTickByAttacker = [];
+		readonly Dictionary<OpenRA.Player, int> shadowNextDealtRecordTickByVictim = [];
+		int shadowNextThreatRecordTick;
+		int shadowNextCombatUnitThreatRecordTick;
+		int parityMismatches;
+
 		// Per attacker, because the score it throttles is per attacker too. One shared tick let whoever
 		// struck first in a frame mute everybody else until the interval expired.
 		readonly Dictionary<OpenRA.Player, int> nextNemesisRecordTickByAttacker = [];
@@ -255,6 +272,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			nemesisScores.TryGetValue(attacker, out var current);
 			nemesisScores[attacker] = Math.Min(100f, current + Info.NemesisAllyWeightPerHit);
+			if (DangerFeedParity.Verify)
+			{
+				shadowNemesisScores.TryGetValue(attacker, out var shadowCurrent);
+				shadowNemesisScores[attacker] = Math.Min(100f, shadowCurrent + Info.NemesisAllyWeightPerHit);
+			}
 		}
 
 		// M3-b S3d: the feed is armed for this owner: the owner's writer is on (DangerFeed01) and this module's switch is on. Resolved once.
@@ -286,15 +308,61 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			dangerDropped += dropped;
 			foreach (var ev in dangerBuffer)
 				if (ev.VictimOwner == self && !IsTraitDisabled)
-					ApplyAttack(ev);
+					ApplyAttack(ev, DangerFeedParity.Verify);
+
+			if (DangerFeedParity.Verify)
+				CheckThreatParity();
 		}
+
+		// DEV parity: the live threat state (legacy path) and the shadow (feed path) must hold the same digest after every drain.
+		void CheckThreatParity()
+		{
+			var live = ThreatDigest(weights, nemesisScores, dealtScores, nextNemesisRecordTickByAttacker, nextDealtRecordTickByVictim,
+				nextThreatRecordTick, nextCombatUnitThreatRecordTick);
+			var shadow = ThreatDigest(shadowWeights, shadowNemesisScores, shadowDealtScores, shadowNextNemesisRecordTickByAttacker,
+				shadowNextDealtRecordTickByVictim, shadowNextThreatRecordTick, shadowNextCombatUnitThreatRecordTick);
+			if (!DangerFeedParity.Check("combat", world.WorldTick, live, shadow))
+				parityMismatches++;
+		}
+
+		// The threat state as one string with every key sorted, so equal states give equal digests.
+		static string ThreatDigest(Dictionary<string, float> weightTable, Dictionary<OpenRA.Player, float> nemesis, Dictionary<OpenRA.Player, float> dealt,
+			Dictionary<OpenRA.Player, int> nemesisNext, Dictionary<OpenRA.Player, int> dealtNext, int threatNext, int combatNext)
+		{
+			var text = new System.Text.StringBuilder();
+			foreach (var kv in weightTable.OrderBy(kv => kv.Key))
+				text.Append(kv.Key).Append('=').Append(Convert.ToString(kv.Value, System.Globalization.CultureInfo.InvariantCulture)).Append(';');
+
+			AppendPlayers(text, nemesis);
+			AppendPlayers(text, dealt);
+			AppendPlayers(text, nemesisNext);
+			AppendPlayers(text, dealtNext);
+			return text.Append('|').Append(threatNext).Append('|').Append(combatNext).ToString();
+		}
+
+		static void AppendPlayers<T>(System.Text.StringBuilder text, Dictionary<OpenRA.Player, T> table)
+		{
+			text.Append('|');
+			foreach (var kv in table.OrderBy(kv => kv.Key.InternalName, StringComparer.Ordinal))
+				text.Append(kv.Key.InternalName).Append('=').Append(Convert.ToString(kv.Value, System.Globalization.CultureInfo.InvariantCulture)).Append(';');
+		}
+
+		// DEV parity: drains whose live and shadow threat state differed (zero is the gate).
+		public int DangerFeedMismatches => parityMismatches;
 
 		// DEV parity and the drop check read this: a non-zero value means the ring overran this module (a parity failure).
 		public int DangerFeedDropped => dangerDropped;
 
 		// The attack response, on the recorded facts (K4): the same gates, throttles, weights and nemesis record, at the event's own tick.
-		void ApplyAttack(BotDangerEvent ev)
+		void ApplyAttack(BotDangerEvent ev, bool shadow)
 		{
+			// DEV parity: with shadow set, the same body runs on the shadow tables. The locals take the live names, so the body is unchanged.
+			var weights = shadow ? shadowWeights : this.weights;
+			var nemesisScores = shadow ? shadowNemesisScores : this.nemesisScores;
+			var nextNemesisRecordTickByAttacker = shadow ? shadowNextNemesisRecordTickByAttacker : this.nextNemesisRecordTickByAttacker;
+			ref var nextThreatRecordTick = ref (shadow ? ref shadowNextThreatRecordTick : ref this.nextThreatRecordTick);
+			ref var nextCombatUnitThreatRecordTick = ref (shadow ? ref shadowNextCombatUnitThreatRecordTick : ref this.nextCombatUnitThreatRecordTick);
+
 			if (!ev.AttackerAlive || ev.AttackerOwner == null)
 				return;
 			if (ev.AttackerOwner.RelationshipWith(ev.VictimOwner) != PlayerRelationship.Enemy)
@@ -335,7 +403,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
 			// M3-b S3d: with the feed armed the hit is applied by DrainDangerFeed (at BotTick or a read), never here.
-			if (DangerFeedArmed)
+			if (DangerFeedArmed && !DangerFeedParity.Verify)
 				return;
 
 			if (IsTraitDisabled)
@@ -430,6 +498,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void RecordDealt(OpenRA.Player victim, int damage, int tick)
 		{
+			// DEV parity: the shadow takes the same dealt op, after the feed hits that came before it (the drain keeps the order).
+			if (DangerFeedParity.Verify)
+			{
+				DrainDangerFeed();
+				RecordDealtInto(true, victim, damage, tick);
+			}
+
+			RecordDealtInto(false, victim, damage, tick);
+		}
+
+		void RecordDealtInto(bool shadow, OpenRA.Player victim, int damage, int tick)
+		{
+			var dealtScores = shadow ? shadowDealtScores : this.dealtScores;
+			var nextDealtRecordTickByVictim = shadow ? shadowNextDealtRecordTickByVictim : this.nextDealtRecordTickByVictim;
 			var hasNext = nextDealtRecordTickByVictim.TryGetValue(victim, out var nextTick);
 			dealtScores.TryGetValue(victim, out var current);
 			var step = DealtStep(current, hasNext ? nextTick : null, tick, damage, Info.MinDamageThreshold, Info.NemesisWeightPerHit, Info.NemesisRecordInterval);
@@ -598,6 +680,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				nemesisScores[key] = Math.Max(0f, nemesisScores[key] * decay);
 			foreach (var key in dealtScores.Keys.ToList())
 				dealtScores[key] = Math.Max(0f, dealtScores[key] * decay);
+
+			// DEV parity: the same decay on the shadow, in the same branch.
+			if (DangerFeedParity.Verify)
+			{
+				foreach (var key in shadowWeights.Keys.ToList())
+					shadowWeights[key] = Math.Max(0f, shadowWeights[key] * decay);
+				foreach (var key in shadowNemesisScores.Keys.ToList())
+					shadowNemesisScores[key] = Math.Max(0f, shadowNemesisScores[key] * decay);
+				foreach (var key in shadowDealtScores.Keys.ToList())
+					shadowDealtScores[key] = Math.Max(0f, shadowDealtScores[key] * decay);
+			}
 		}
 	}
 }

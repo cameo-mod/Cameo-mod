@@ -39,6 +39,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int feedDropped;
 		readonly List<BotDangerEvent> feedBuffer = new();
 
+		// M3-b parity (DEV verify only): the feed's shadow of the lane memory, null outside verify. Every op on the live lanes is mirrored on it.
+		DefenseLanes shadowLanes;
+		int parityMismatches;
+
 		// The learned knobs (def_lanes.*), re-read once per decay interval. No provider or no stored knob = the yaml prior.
 		IBotLearnedKnobs laneKnobs;
 		bool laneKnobsResolved;
@@ -141,10 +145,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var ev in feedBuffer)
 				if (ev.VictimOwner == player)
 					ApplyLaneHit(ev);
+
+			if (DangerFeedParity.Verify)
+				CheckLaneParity();
+		}
+
+		// DEV parity: the live lanes (legacy path) and the shadow (feed path) must hold the same memory after every drain.
+		void CheckLaneParity()
+		{
+			var live = lanes == null ? "none" : SavedLanes.Encode(lanes.Save(laneSplit));
+			var shadow = shadowLanes == null ? "none" : SavedLanes.Encode(shadowLanes.Save(laneSplit));
+			if (!DangerFeedParity.Check("lanes", world.WorldTick, live, shadow))
+				parityMismatches++;
 		}
 
 		// DEV parity and the drop check read this: a non-zero value means the ring overran a reader (a parity failure).
 		public int LaneFeedDropped => feedDropped;
+
+		// DEV parity: the drains whose live and shadow lanes differed (zero is the gate).
+		public int DangerFeedMismatches => parityMismatches;
 
 		// The attack response's lane hit, on the recorded facts (K4): the same gates and maths, at the event's own tick.
 		void ApplyLaneHit(BotDangerEvent ev)
@@ -168,15 +187,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			RefreshLaneKnobs(ev.Tick);
-			EnsureLanes();
-			lanes.Decay(ev.Tick, laneDecay, Info.LaneDecayIntervalTicks);
-			lanes.Hit(bucket, ev.Tick, ev.Damage, laneGainAttack, laneGainStrength, Info.LaneAttackWindowTicks, Info.LaneMaxExtraPermille);
+			DefenseLanes target;
+			if (DangerFeedParity.Verify)
+				target = shadowLanes ??= new DefenseLanes(Info.LaneBuckets);
+			else
+			{
+				EnsureLanes();
+				target = lanes;
+			}
+
+			target.Decay(ev.Tick, laneDecay, Info.LaneDecayIntervalTicks);
+			target.Hit(bucket, ev.Tick, ev.Damage, laneGainAttack, laneGainStrength, Info.LaneAttackWindowTicks, Info.LaneMaxExtraPermille);
 		}
 
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
 			// M3-b S3c: with the feed armed, the hit reaches the lanes through DrainLaneFeed (the writer recorded it); this path stays idle.
-			if (!Info.LaneDefences || !LanesArmed || DangerFeedArmed)
+			if (!Info.LaneDefences || !LanesArmed || (DangerFeedArmed && !DangerFeedParity.Verify))
 				return;
 
 			if (self.Owner != player || !self.IsInWorld || e.Damage.Value <= 0 || !self.Info.HasTraitInfo<BuildingInfo>())
@@ -216,6 +243,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (lanes != null)
 				{
 					lanes.Decay(tick, laneDecay, Info.LaneDecayIntervalTicks);
+					shadowLanes?.Decay(tick, laneDecay, Info.LaneDecayIntervalTicks);
 					ownTotal = lanes.Total();
 				}
 
@@ -256,6 +284,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (lanes != null)
 			{
 				lanes.Decay(tick, laneDecay, Info.LaneDecayIntervalTicks);
+				shadowLanes?.Decay(tick, laneDecay, Info.LaneDecayIntervalTicks);
 				lane = lanes.Heaviest();
 				ownWeight = lane >= 0 ? lanes.Weight(lane) : 0;
 			}
@@ -320,6 +349,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			RefreshLaneKnobs();
 			EnsureLanes();
 			lanes.Restore(state, laneSplit);
+			if (DangerFeedParity.Verify)
+			{
+				shadowLanes ??= new DefenseLanes(Info.LaneBuckets);
+				shadowLanes.Restore(state, laneSplit);
+			}
 		}
 	}
 }
