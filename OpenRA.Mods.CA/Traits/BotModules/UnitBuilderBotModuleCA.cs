@@ -1647,6 +1647,9 @@ namespace OpenRA.Mods.CA.Traits
 				firstTick = false;
 			}
 
+			// IDLE-QUEUE F0 (DEV only, [Conditional]): every visit, also a held one, samples the unit queues for the unit_queue_busy row (UnitBuilderBotModuleCA.IdleQueueF0.cs).
+			F0SampleQueues(false);
+
 			// FIRST-COPY-DUE-01: the due clocks are sampled on every bot visit, also while a queue is busy or production is paused (the roll alone would visit too rarely).
 			if (FirstCopyDueOn)
 				SweepFirstCopyClocks(false);
@@ -1984,6 +1987,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (HarvPaygoOn || McvPaygoOn)
 				PaygoNoteStart(best);
 			AIUtils.BotDebug("AI: {0} decided to build {1}: yard and MCV are gone (mcv_rebuild_first).", player, bestItem.Name);
+			F0McvStarted(best, bestItem.Name); // IDLE-QUEUE F0 (DEV only, [Conditional]): mcv_paygo start
 		}
 
 		// UQ-02 BuildLimit gap: BuildableItems does not check BuildLimit, and ResolveOrder refuses an at-limit start silently (no item queued),
@@ -2390,6 +2394,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Item-aware cap reached: a queue that can build nothing the cap leaves uncounted costs no offer and no scan.
 				if (cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))
 				{
+					F0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout
 					RollCappedLog(queue.Info.Type);
 					continue;
 				}
@@ -2880,6 +2885,7 @@ namespace OpenRA.Mods.CA.Traits
 					if (paygoMcv)
 						mcvStartTick = world.WorldTick; // the same start stamp as the rebuild step and the paygo request step: a second MCV request this visit or the next 30 ticks sees this one as in production
 					AIUtils.BotDebug("AI: {0} decided to build {1} (external request)", queue.Actor.Owner, name);
+					F0McvStarted(queue, name); // IDLE-QUEUE F0 (DEV only, [Conditional]): mcv_paygo start (any other unit is ignored)
 					if (FairService)
 					{
 						batch.Reserve(queue, Cost(queue, actorInfo));
