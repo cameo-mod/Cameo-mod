@@ -23,6 +23,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Test A6 refused a start the waiver did not cover (the caller rate-limits per name).</summary>
 		void BuildingA6Held(Player owner, int tick, string actor, string stage, int bank, int cost);
 
+		/// <summary>M8 B1 shadow (M8-1, DEV only): an S2 or S7 candidate the armed set let through, with the old A6 result. <paramref name="reason"/> is refinery_a6 or s2b_a6.
+		/// The row records the A6 gate, not the start: the duplicate-demand guard or the A7 claim may still refuse the candidate. The caller rate-limits per name.</summary>
+		void BuildingB1Shadow(Player owner, int tick, string actor, string stage, string reason, bool wouldRefuseToday, int bank, int cost) { }
+
 		/// <summary>The wanted-refinery helper returned no refinery; <paramref name="gate"/> names the first gate that held it (the observer rate-limits).</summary>
 		void RefineryHeld(Player owner, int tick, string gate, int refineries, string queue);
 

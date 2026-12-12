@@ -471,7 +471,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("M8 B1 (B1 design 01 section 3, addendum 01): a start at S2 (expansion refinery and the S2b planner wants) or S7 (refinery per field) has no A6 test on the armed path.",
 			"Its other checks (A1-A5, the power-target check, the A7 claim, the duplicate-demand guard) stay as they are. Read through StageAdmissionB1On. Off = today, bit for bit.",
-			"Code default OFF; the arming (ai.yaml, BaseBuilderBotModuleCA@generic) is a separate commit after the independent review, the suite and the USER playtest.")]
+			"Code default OFF; armed in ai.yaml under BaseBuilderBotModuleCA@generic (the arming commit, as B6), so the suite and the first armed DEV game test it.")]
 		public readonly bool StageAdmissionB1 = false;
 
 		[Desc("S8-CASH-HOLD: the longest a cash-only S8 hold lasts, in ticks, counted from the first sweep that saw the type blocked. Learnable (DEV training only).")]

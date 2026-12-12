@@ -631,6 +631,9 @@ namespace OpenRA.Mods.CA.Traits
 		// TECHCHAIN-PAYGO-01, DEV only: last pipeline_a6_hold tick per name. Null until the first row, and always null in a release build (its only writer is compiled out).
 		Dictionary<string, int> techChainHoldLogged;
 
+		// M8 B1 shadow limiter (DEV only): last logged tick per name. Null until the first row; its only writer is compiled out of a release build.
+		Dictionary<string, int> b1ShadowLogged;
+
 		// M8 B1 shadow (M8-1), DEV only: every S2 or S7 start the armed set lets through, with the old A6 result (would_refuse_today). Reason refinery_a6 for a
 		// refinery candidate, s2b_a6 for any other S2 want (a link, a due MCV prerequisite, a front defence). Keyed by the ORIGINAL candidate, before any A5 swap.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
@@ -639,10 +642,17 @@ namespace OpenRA.Mods.CA.Traits
 			if (!CashLedger.Has(paygo, c.Stage) || (c.Stage != BaseBuildStage.S2ExpansionRefinery && c.Stage != BaseBuildStage.S7RefineryPerField))
 				return;
 
+			// Rate limit per name, as pipeline_a6_hold: checked before the row is built, so a refused candidate costs one row per window, not one per sweep.
+			var now = world.WorldTick;
+			b1ShadowLogged ??= new Dictionary<string, int>();
+			if (!TechChainPaygo.HoldLogDue(b1ShadowLogged.TryGetValue(c.Name, out var last) ? last : -1, now))
+				return;
+
+			b1ShadowLogged[c.Name] = now;
 			var wouldRefuse = !CashLedger.AdmitBuilding(bank, cost, reserve).Ok;
 			var reason = baseBuilder.Info.RefineryTypes.Contains(c.Name) ? "refinery_a6" : "s2b_a6";
-			AIUtils.BotDebug("{0} pipeline_b1_shadow name={1} stage={2} reason={3} would_refuse_today={4} bank={5} cost={6} tick={7}",
-				player, c.Name, c.Stage, reason, wouldRefuse, bank, cost, world.WorldTick);
+			foreach (var o in PickObservers)
+				o.BuildingB1Shadow(player, now, c.Name, c.Stage.ToString(), reason, wouldRefuse, bank, cost);
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
