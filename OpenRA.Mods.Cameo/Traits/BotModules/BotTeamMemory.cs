@@ -168,17 +168,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return core.Remembered(Array.IndexOf(enemy.World.Players, enemy));
 		}
 
-		sealed class RegionCache
+		readonly Dictionary<OpenRA.Player, RegionRollupCache> regionCache = new();
+
+#if CAMEO_DEV_LOGGING
+		int RegionRollupsBuilt()
 		{
-			public int Generation = -1;
-			public bool Zoned;
-			public int ZoneGeneration;
-			public int CellCount;
-			public int CellSize;
-			public RegionMemory.Region[] Regions;
+			var n = 0;
+			foreach (var c in regionCache.Values)
+				n += c.Built;
+
+			return n;
 		}
 
-		readonly Dictionary<OpenRA.Player, RegionCache> regionCache = new();
+		int RegionRollupsShared()
+		{
+			var n = 0;
+			foreach (var c in regionCache.Values)
+				n += c.Shared;
+
+			return n;
+		}
+#endif
 
 		// The roll-up of one covered enemy over the team table, as of the last pass. Cached per (pass generation, index space): members that ask for the same pass and space share one roll-up, the
 		// index space is part of the key because a zone re-cut or a backing switch changes it. A region centre counts as seen when ANY living member sees it (the team's forget rule).
@@ -188,21 +198,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return null;
 
 			if (!regionCache.TryGetValue(enemy, out var cache))
-				regionCache[enemy] = cache = new RegionCache();
+				regionCache[enemy] = cache = new RegionRollupCache();
 
-			var zoneGeneration = space.Generation;
-			if (cache.Regions == null || cache.Generation != core.Generation || cache.Zoned != space.ZoneBacked || cache.ZoneGeneration != zoneGeneration
-				|| cache.CellCount != space.CellCount || cache.CellSize != space.CellSize)
-			{
-				cache.Regions = RegionRollup.Build(space, core.Remembered(owner), anyMemberSees, tick);
-				cache.Generation = core.Generation;
-				cache.Zoned = space.ZoneBacked;
-				cache.ZoneGeneration = zoneGeneration;
-				cache.CellCount = space.CellCount;
-				cache.CellSize = space.CellSize;
-			}
-
-			return cache.Regions;
+			return cache.Get(core.Generation, space, () => RegionRollup.Build(space, core.Remembered(owner), anyMemberSees, tick));
 		}
 
 		public bool TryGet(uint actorId, out ObservedActor record) => core.TryGet(actorId, out record);
@@ -469,7 +467,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (tick - lastTotalsLogTick >= 600)
 			{
 				lastTotalsLogTick = tick;
-				Log.Write("debug", $"TEAM-MEMORY totals tick={tick} passes={passes} frozen_walks={frozenWalks} top_ups={topUps} declined={declinedPasses} living={living.Count}");
+				Log.Write("debug", $"TEAM-MEMORY totals tick={tick} passes={passes} frozen_walks={frozenWalks} top_ups={topUps} declined={declinedPasses} living={living.Count} region_rollups_built={RegionRollupsBuilt()} region_rollups_shared={RegionRollupsShared()}");
 			}
 
 			var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;

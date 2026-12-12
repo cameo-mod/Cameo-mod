@@ -100,6 +100,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public bool ZoneBacked => zones != null;
 
+		/// <summary>The zone topology object this memory answers in (null on the grid): part of the key of a shared roll-up, because two bots hold two topology objects with their own counters.</summary>
+		internal object ZoneSource => zones;
+
 		/// <summary>
 		/// The generation of the index space this memory currently answers in: the zone
 		/// topology's adopted generation, constant 0 on the grid. A bridge re-cut bumps it —

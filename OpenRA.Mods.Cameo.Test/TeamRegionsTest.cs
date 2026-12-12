@@ -15,6 +15,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Test.TestFixtures;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
@@ -54,7 +55,8 @@ namespace OpenRA.Mods.Cameo.Test
 			// The bot sees nothing; an ally sees the centre of region 2 (4,12) and of region 0 (4,4).
 			Func<CPos, bool> allySees = c => c == new CPos(4, 12) || c == new CPos(4, 4);
 			var team = RegionRollup.Build(Space(), records, allySees, 200);
-			Assert.That(team[2], Is.Not.Null.And.Property("EverSeen").True, "an empty region an ally sees counts as observed");
+			Assert.That(team[2], Is.Not.Null, "an empty region an ally sees counts as observed");
+			Assert.That(team[2].EverSeen, Is.True);
 			Assert.That(team[2].LastSeenTick, Is.EqualTo(200));
 			Assert.That(team[3], Is.Null, "nobody sees region 3");
 
@@ -109,9 +111,38 @@ namespace OpenRA.Mods.Cameo.Test
 			var board = Source("mods/Cameo/Traits/BotModules/BotTeamMemory.cs");
 			Assert.That(board, Does.Contain("if (enemy == null || core.Tick != tick || !covered.TryGetValue(enemy, out var owner))\n\t\t\t\treturn null;"), "only an enemy the board served this tick");
 			Assert.That(board, Does.Contain("RegionRollup.Build(space, core.Remembered(owner), anyMemberSees, tick)"), "a centre counts as seen when any living member sees it");
-			Assert.That(board, Does.Contain("cache.Generation != core.Generation"), "one roll-up per pass and index space");
+			Assert.That(board, Does.Contain("cache.Get(core.Generation, space, () => RegionRollup.Build(space, core.Remembered(owner), anyMemberSees, tick))"), "one roll-up per pass and index space");
 
 			Assert.That(AblationIds.TeamRegions, Is.EqualTo("bwm_team_regions"));
+		}
+
+		[Test]
+		public void TheSharedRollUpIsKeyedOnThePassGenerationAndTheIndexSpaceTopologyObject()
+		{
+			var cache = new RegionRollupCache();
+			var grid = Space();
+			var builds = 0;
+			RegionMemory.Region[] Build() { builds++; return new RegionMemory.Region[4]; }
+
+			var first = cache.Get(1, grid, Build);
+			Assert.That(cache.Get(1, grid, Build), Is.SameAs(first), "the same pass and the same space share one roll-up");
+			Assert.That(builds, Is.EqualTo(1));
+			Assert.That((cache.Built, cache.Shared), Is.EqualTo((1, 1)));
+
+			Assert.That(cache.Get(2, grid, Build), Is.Not.SameAs(first), "a new pass builds again");
+			Assert.That(builds, Is.EqualTo(2));
+
+			// Two bots, two topology objects with the same counter, cell count and cell size: NOT one index space.
+			var topA = new FakeZoneTopology { Generation = 3 };
+			var topB = new FakeZoneTopology { Generation = 3 };
+			var zonedA = new RegionMemory(new CPos(0, 0), new CPos(15, 15), 8, topA);
+			var zonedB = new RegionMemory(new CPos(0, 0), new CPos(15, 15), 8, topB);
+			var forA = cache.Get(2, zonedA, Build);
+			var forB = cache.Get(2, zonedB, Build);
+			Assert.That(forB, Is.Not.SameAs(forA), "a topology object of its own is its own index space");
+			Assert.That(cache.Get(2, zonedB, Build), Is.SameAs(forB), "the same topology object shares");
+			Assert.That(zonedA.ZoneSource, Is.SameAs(topA));
+			Assert.That(grid.ZoneSource, Is.Null, "the grid has no topology");
 		}
 	}
 }

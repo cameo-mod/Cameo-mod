@@ -95,5 +95,44 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			return diff;
 		}
+
+	/// <summary>
+	/// F1 (Fable review of 13757d86): the cache of one enemy's shared roll-up. It is valid for one pass generation AND one index space: the grid or the very topology OBJECT the memory runs on (by reference,
+	/// since each bot holds its own topology with its own counters), that topology's generation, the cell count and the cell size. Pure.
+	/// </summary>
+	internal sealed class RegionRollupCache
+	{
+		int generation = -1;
+		object zoneSource;
+		int zoneGeneration;
+		int cellCount;
+		int cellSize;
+		RegionMemory.Region[] regions;
+
+		/// <summary>Roll-ups built (a miss) and served from the cache (a hit), for the DEV totals line.</summary>
+		public int Built { get; private set; }
+		public int Shared { get; private set; }
+
+		public RegionMemory.Region[] Get(int passGeneration, RegionMemory space, Func<RegionMemory.Region[]> build)
+		{
+			var source = space.ZoneSource;
+			var zoneGen = space.Generation;
+			if (regions != null && generation == passGeneration && ReferenceEquals(zoneSource, source) && zoneGeneration == zoneGen
+				&& cellCount == space.CellCount && cellSize == space.CellSize)
+			{
+				Shared++;
+				return regions;
+			}
+
+			regions = build();
+			generation = passGeneration;
+			zoneSource = source;
+			zoneGeneration = zoneGen;
+			cellCount = space.CellCount;
+			cellSize = space.CellSize;
+			Built++;
+			return regions;
+		}
+	}
 	}
 }
