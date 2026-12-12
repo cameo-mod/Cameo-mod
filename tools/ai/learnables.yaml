@@ -1714,7 +1714,7 @@ learnables:
         switch: unscheduled
         state: frozen_until_training_gate
     cash.cap_spare_cash:
-        rank: 152
+        rank: 281
         name: Permille multiplier of the unit-cap spend trigger CapSpareCash (opens the S9 need waiver and zeroes the tier reserve at the unit cap)
         owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCA
         knob: cash.cap_spare_cash
