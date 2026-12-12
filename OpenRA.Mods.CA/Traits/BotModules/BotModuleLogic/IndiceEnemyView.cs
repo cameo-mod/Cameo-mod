@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -22,17 +23,17 @@ namespace OpenRA.Mods.CA.Traits
 	/// Two rules of the engine are kept exactly (addendum 01 + 02, engine pin f63eb0d6):
 	/// - the own-indice test is RAW: <see cref="OwnEnemyPresent"/> = enemy base or enemy unit count above 0, no friendly subtraction;
 	/// - the neighbour read sums (enemy - friendly) over the up to 8 neighbours with NO per-indice floor and floors ONCE at 0 on each sum (<see cref="Nearby"/>).
-	/// The engine's neighbour loop is mirrored as it is (offset index = x + dx + (y + dy) * columns, bounds 0..length, own index skipped), edge indices included.
+	/// The neighbour set is the engine's own: the public static <c>ResourceMapBotModule.GetNeighbourIndices</c> of the pin (column and row tested before the flat index is formed, so an edge indice never reads the
+	/// other end of the next row). One owner of the set.
 	/// </summary>
 	public sealed class IndiceEnemyView
 	{
 		readonly int length;
 		readonly int columns;
+		readonly int rows;
 		readonly int radiusSquared;
 		readonly int bucketSize;
 		readonly CPos[] centres;
-		readonly int[] indexX;
-		readonly int[] indexY;
 		readonly Dictionary<long, List<int>> buckets = new();
 
 		// The records themselves, bucketed on the same grid, for CountNear (the avoidance bins and the site-threat host): rebuilt by Reset/Add, lists kept between builds.
@@ -57,17 +58,15 @@ namespace OpenRA.Mods.CA.Traits
 		readonly int[] friendlyUnit;
 
 		/// <param name="centres">The indice centres, by indice number.</param>
-		/// <param name="indexX">The indice grid column of each indice (the engine's IndiceIndex.X).</param>
-		/// <param name="indexY">The indice grid row of each indice (the engine's IndiceIndex.Y).</param>
 		/// <param name="columns">The engine's indice column count (the neighbour index stride).</param>
+		/// <param name="rows">The engine's indice row count.</param>
 		/// <param name="scanRadiusCells">The engine's indice scan radius in cells (the circle a record must fall in).</param>
-		public IndiceEnemyView(CPos[] centres, int[] indexX, int[] indexY, int columns, int scanRadiusCells)
+		public IndiceEnemyView(CPos[] centres, int columns, int rows, int scanRadiusCells)
 		{
 			this.centres = centres;
-			this.indexX = indexX;
-			this.indexY = indexY;
 			length = centres.Length;
 			this.columns = columns;
+			this.rows = rows;
 			var radius = Math.Max(1, scanRadiusCells);
 			radiusSquared = radius * radius;
 			bucketSize = radius;
@@ -141,29 +140,63 @@ namespace OpenRA.Mods.CA.Traits
 		public bool OwnEnemyPresent(int index) => enemyBase[index] > 0 || enemyUnit[index] > 0;
 
 		/// <summary>
-		/// The engine's <c>GetNearbyIndicesThreat</c> on the remembered counts: per neighbour (enemy - friendly) summed with no per-indice floor, then one floor at 0 on each sum.
+		/// The engine's neighbourhood read on the remembered counts: per neighbour (enemy - friendly) summed with no per-indice floor, then one floor at 0 on each sum; also the neighbour count.
 		/// </summary>
-		public void Nearby(int index, out int nearbyEnemyUnit, out int nearbyEnemyBase)
+		public void Nearby(int index, out int neighbourCount, out int nearbyEnemyUnit, out int nearbyEnemyBase)
 		{
-			var x = indexX[index];
-			var y = indexY[index];
+			Span<int> neighbours = stackalloc int[8];
+			neighbourCount = ResourceMapBotModule.GetNeighbourIndices(index, columns, rows, neighbours);
 			var sumBase = 0;
 			var sumUnit = 0;
-			for (var i = -1; i <= 1; i++)
+			for (var n = 0; n < neighbourCount; n++)
 			{
-				for (var j = -1; j <= 1; j++)
-				{
-					var offsetIndex = x + i + (y + j) * columns;
-					if (offsetIndex != index && offsetIndex >= 0 && offsetIndex < length)
-					{
-						sumBase += enemyBase[offsetIndex] - friendlyBase[offsetIndex];
-						sumUnit += enemyUnit[offsetIndex] - friendlyUnit[offsetIndex];
-					}
-				}
+				var neighbour = neighbours[n];
+				sumBase += enemyBase[neighbour] - friendlyBase[neighbour];
+				sumUnit += enemyUnit[neighbour] - friendlyUnit[neighbour];
 			}
 
 			nearbyEnemyUnit = Math.Max(sumUnit, 0);
 			nearbyEnemyBase = Math.Max(sumBase, 0);
+		}
+
+		/// <summary>The same read without the neighbour count (the harvester's tuple).</summary>
+		public void Nearby(int index, out int nearbyEnemyUnit, out int nearbyEnemyBase) => Nearby(index, out _, out nearbyEnemyUnit, out nearbyEnemyBase);
+
+		/// <summary>The five values of the P1-T site seam (<c>KnownSiteThreat</c>): the indice's own remembered unit and base counts (raw), the neighbour count and the two neighbourhood sums.</summary>
+		public void Site(int index, out int ownUnit, out int ownBase, out int neighbourCount, out int nearbyUnit, out int nearbyBase)
+		{
+			ownUnit = enemyUnit[index];
+			ownBase = enemyBase[index];
+			Nearby(index, out neighbourCount, out nearbyUnit, out nearbyBase);
+		}
+
+		/// <summary>Remembered enemy base and unit counts inside the BOX of half-side <paramref name="halfSideCells"/> around <paramref name="centre"/> (the shape the engine's avoidance bins use).</summary>
+		public void CountInBox(CPos centre, int halfSideCells, out int baseCount, out int unitCount)
+		{
+			baseCount = 0;
+			unitCount = 0;
+			var reach = (halfSideCells + bucketSize - 1) / bucketSize;
+			var bx = Floor(centre.X, bucketSize);
+			var by = Floor(centre.Y, bucketSize);
+			for (var dx = -reach; dx <= reach; dx++)
+			{
+				for (var dy = -reach; dy <= reach; dy++)
+				{
+					if (!recordBuckets.TryGetValue(Key(bx + dx, by + dy), out var list))
+						continue;
+
+					foreach (var r in list)
+					{
+						if (Math.Abs(r.X - centre.X) > halfSideCells || Math.Abs(r.Y - centre.Y) > halfSideCells)
+							continue;
+
+						if (r.IsBase)
+							baseCount++;
+						else
+							unitCount++;
+					}
+				}
+			}
 		}
 
 		/// <summary>Remembered enemy base and unit counts within <paramref name="radiusCells"/> cells of <paramref name="centre"/> (a circle on cell distance), over the buckets the records were added to.</summary>

@@ -66,7 +66,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			if (handOver.TakeOverByOwnWalk(enemy))
+			{
 				ReplaceTable(Table(enemy), team.RememberedRaw(enemy));
+				ownTableVersion++;
+			}
 
 			return false;
 		}
@@ -112,14 +115,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return team.RegionsFor(enemy, space, tick);
 		}
 
-		// BWM step 5 slice 5 (row bwm_harvester_counts): the resource-map indice enemy counts from remembered records. One view per bot, rebuilt at most once per world tick and only when a reader asks
-		// (the harvester scans are on their own cooldown). The record source is the door (Remembered): the team table for the enemies the board serves, else the bot's own table, so a declined tick
-		// never flips the harvester back to the live engine counts.
+		// BWM step 5 slice 5 (row bwm_harvester_counts): the resource-map indice enemy counts from remembered records. One view per bot. The RECORD pass (every remembered record of every enemy, placed in the
+		// indices) is keyed on what can change its result: the resource-map grid, which table answered (the team's Generation, the bot's own-table version, whether the board serves) and nothing else; the
+		// tables change once per Observe, not per tick. The friendly counts are read from the engine indices on each asked tick (one array write per indice). The record source is the door (Remembered): the team
+		// table for the enemies the board serves, else the bot's own table, so a declined tick never flips the harvester back to the live engine counts.
 		AblationLatch ablateHarvesterCounts;
 		IndiceEnemyView harvesterView;
 		ResourceMapBotModule harvesterViewMap;
 		int harvesterViewTick = -1;
+		int harvesterViewTeamGeneration = -1;
+		int harvesterViewOwnVersion = -1;
 		bool harvesterViewTeam;
+		int ownTableVersion;
+
+		/// <summary>Raised whenever the bot's own table is written (the own walk of Observe, the hand-over replace): part of the key of the harvester view.</summary>
+		internal void OwnTableChanged() => ownTableVersion++;
 
 		internal bool HarvesterCountsOn => info.HarvesterTeamCounts01 && !ablateHarvesterCounts.Off(viewer, AblationIds.HarvesterCounts);
 
@@ -133,39 +143,53 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (length <= 0)
 				return null;
 
-			var team = TeamServing;
-			if (harvesterView != null && harvesterViewMap == map && harvesterViewTick == tick && harvesterViewTeam == team && harvesterView.Length == length)
+			var serving = TeamServing;
+			var teamGeneration = team?.Generation ?? 0;
+			var sameGrid = harvesterView != null && harvesterViewMap == map && harvesterView.Length == length;
+			if (sameGrid && harvesterViewTick == tick)
 				return harvesterView;
 
-			if (harvesterView == null || harvesterViewMap != map || harvesterView.Length != length)
+			var recordsCurrent = sameGrid && harvesterViewTeam == serving && harvesterViewTeamGeneration == teamGeneration && harvesterViewOwnVersion == ownTableVersion;
+			if (!recordsCurrent)
 			{
-				var centres = new CPos[length];
-				var indexX = new int[length];
-				var indexY = new int[length];
-				for (var i = 0; i < length; i++)
+#if CAMEO_DEV_LOGGING
+				var buildTimer = System.Diagnostics.Stopwatch.StartNew();
+				var recordCount = 0;
+#endif
+				if (!sameGrid)
 				{
-					var indice = map.GetIndice(i);
-					centres[i] = indice.IndiceCenter;
-					indexX[i] = indice.IndiceIndex.X;
-					indexY[i] = indice.IndiceIndex.Y;
+					var centres = new CPos[length];
+					for (var i = 0; i < length; i++)
+						centres[i] = map.GetIndice(i).IndiceCenter;
+
+					harvesterView = new IndiceEnemyView(centres, map.GetIndiceColumnCount(), map.GetIndiceRowCount(), map.GetIndiceScanRadius());
+					harvesterViewMap = map;
 				}
 
-				harvesterView = new IndiceEnemyView(centres, indexX, indexY, map.GetIndiceColumnCount(), map.GetIndiceScanRadius());
-				harvesterViewMap = map;
-			}
+				harvesterView.Reset();
+				var baseTypes = map.Info.EnemyBaseBuildingTypes;
+				foreach (var enemy in viewer.World.Players)
+				{
+					if (enemy == viewer || enemy.NonCombatant || viewer.RelationshipWith(enemy) != PlayerRelationship.Enemy)
+						continue;
 
+					foreach (var record in Remembered(enemy))
+					{
+						harvesterView.Add(record.Location, record.Info != null && baseTypes.Contains(record.Info.Name));
 #if CAMEO_DEV_LOGGING
-			var buildTimer = System.Diagnostics.Stopwatch.StartNew();
+						recordCount++;
 #endif
-			harvesterView.Reset();
-			var baseTypes = map.Info.EnemyBaseBuildingTypes;
-			foreach (var enemy in viewer.World.Players)
-			{
-				if (enemy == viewer || enemy.NonCombatant || viewer.RelationshipWith(enemy) != PlayerRelationship.Enemy)
-					continue;
+					}
+				}
 
-				foreach (var record in Remembered(enemy))
-					harvesterView.Add(record.Location, record.Info != null && baseTypes.Contains(record.Info.Name));
+				harvesterViewTeam = serving;
+				harvesterViewTeamGeneration = teamGeneration;
+				harvesterViewOwnVersion = ownTableVersion;
+#if CAMEO_DEV_LOGGING
+				harvesterBuilds++;
+				harvesterWindowRecords = System.Math.Max(harvesterWindowRecords, recordCount);
+				harvesterWindowMaxMs = System.Math.Max(harvesterWindowMaxMs, buildTimer.Elapsed.TotalMilliseconds);
+#endif
 			}
 
 			// Own and allied actors are always known, so the engine's friendly counts of each indice are an honest read.
@@ -176,60 +200,52 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			harvesterViewTick = tick;
-			harvesterViewTeam = team;
 #if CAMEO_DEV_LOGGING
-			LogHarvesterCounts(map, tick, buildTimer.Elapsed.TotalMilliseconds);
+			LogHarvesterCounts(map, tick);
 #endif
 			return harvesterView;
 		}
 
 #if CAMEO_DEV_LOGGING
-		// DEV only (switch VerifyTeamMemory): the remembered counts next to the engine's live ones, one summary per 600 ticks, and the longest build of the window. A difference is expected both ways:
-		// remembered > live is a record the enemy has left; remembered < live is an enemy nobody on the team has seen. Never used for a decision.
+		// DEV only. Every DEV build writes the window maximum of the record pass (and the pass count and the largest record count) once per 600 ticks; only the live compare is behind VerifyTeamMemory.
+		// A difference in the compare is expected both ways: remembered > live is a record the enemy has left; remembered < live is an enemy nobody on the team has seen. Never used for a decision.
 		int harvesterLogTick = -1;
 		double harvesterWindowMaxMs;
+		int harvesterBuilds;
+		int harvesterWindowRecords;
 
-		void LogHarvesterCounts(ResourceMapBotModule map, int tick, double buildMs)
+		void LogHarvesterCounts(ResourceMapBotModule map, int tick)
 		{
-			harvesterWindowMaxMs = System.Math.Max(harvesterWindowMaxMs, buildMs);
-			if (!info.VerifyTeamMemory || (harvesterLogTick >= 0 && tick - harvesterLogTick < 600))
+			if (harvesterLogTick >= 0 && tick - harvesterLogTick < 600)
 				return;
 
 			harvesterLogTick = tick;
 			int differing = 0, rememberedMore = 0, liveMore = 0;
-			for (var i = 0; i < harvesterView.Length; i++)
+			if (info.VerifyTeamMemory)
 			{
-				harvesterView.Raw(i, out var rememberedBase, out var rememberedUnit);
-				var indice = map.GetIndice(i);
-				var remembered = rememberedBase + rememberedUnit;
-				var live = indice.EnemyBaseCount + indice.EnemyUnitCount;
-				if (remembered == live)
-					continue;
+				for (var i = 0; i < harvesterView.Length; i++)
+				{
+					harvesterView.Raw(i, out var rememberedBase, out var rememberedUnit);
+					var indice = map.GetIndice(i);
+					var remembered = rememberedBase + rememberedUnit;
+					var live = indice.EnemyBaseCount + indice.EnemyUnitCount;
+					if (remembered == live)
+						continue;
 
-				differing++;
-				if (remembered > live)
-					rememberedMore++;
-				else
-					liveMore++;
+					differing++;
+					if (remembered > live)
+						rememberedMore++;
+					else
+						liveMore++;
+				}
 			}
 
-			Log.Write("debug", $"HARV-COUNTS DIFF tick={tick} player={viewer.PlayerName} indices={harvesterView.Length} differing={differing} remembered_more={rememberedMore} live_more={liveMore} team={harvesterViewTeam} build_ms_window_max={harvesterWindowMaxMs:F3}");
+			Log.Write("debug", $"HARV-COUNTS DIFF tick={tick} player={viewer.PlayerName} indices={harvesterView.Length} compare={info.VerifyTeamMemory} differing={differing} remembered_more={rememberedMore} live_more={liveMore} team={harvesterViewTeam} builds={harvesterBuilds} max_records={harvesterWindowRecords} build_ms_window_max={harvesterWindowMaxMs:F3}");
 			harvesterWindowMaxMs = 0;
+			harvesterBuilds = 0;
+			harvesterWindowRecords = 0;
 		}
 #endif
-
-		/// <summary>Remembered enemy base and unit counts within <paramref name="radiusCells"/> of <paramref name="centre"/> (the host of engine option FogHonestSiteThreat), from the same per-tick view. False = row off or ablated.</summary>
-		internal bool EnemyValueNear(ResourceMapBotModule map, CPos centre, int radiusCells, out int baseCount, out int unitCount)
-		{
-			baseCount = 0;
-			unitCount = 0;
-			var view = HarvesterView(map, viewer.World.WorldTick);
-			if (view == null)
-				return false;
-
-			view.CountNear(centre, radiusCells, out baseCount, out unitCount);
-			return true;
-		}
 
 		bool TeamReads(OpenRA.Player enemy) => teamServing && TeamMemoryOn && team.Covers(enemy);
 

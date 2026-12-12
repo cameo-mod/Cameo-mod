@@ -349,6 +349,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (TeamMemoryOn && ObserveByTeam(enemy, out var teamHarvesters))
 				return teamHarvesters;
 
+			ownTableVersion++; // the own walk writes the own table (key of the harvester view)
 			if (!styleObserverResolved)
 			{
 				styleObserver = viewer.PlayerActor.TraitOrDefault<ObservedStyleBotModule>();

@@ -197,12 +197,18 @@ namespace OpenRA.Mods.CA.Traits
 		// BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts): the ONE door for the enemy counts per resource-map indice. When the bot's team memory serves a view (row on) the counts are the
 		// remembered ones (the engine's friendly counts still subtracted); otherwise they are the engine's live counts exactly as before. No other line of this module reads the engine enemy counts.
 		IBotTeamMemory teamMemory;
+		bool teamMemoryResolved;
 		IndiceEnemyView enemyView;
 
 		void RefreshEnemyView()
 		{
 			enemyView = null;
-			teamMemory ??= player.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
+			if (!teamMemoryResolved)
+			{
+				teamMemory = player.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
+				teamMemoryResolved = true;
+			}
+
 			if (teamMemory != null)
 				teamMemory.TryEnemyIndiceView(resourceMapModule, out enemyView);
 		}
@@ -1081,10 +1087,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			static int CalculateAvoidanceCostForBin(World world, int2 bin, int cellRadius, Actor actor, int minCellCost, int cellCostMultipler, IndiceEnemyView view)
 			{
-				// Row bwm_harvester_counts: the enemies in the bin are the remembered ones (a circle of the bin radius around the bin centre), not the live actor map.
+				// Row bwm_harvester_counts: the enemies in the bin are the remembered ones (the box of half-side bin radius around the bin centre, as the engine's), not the live actor map.
 				if (view != null)
 				{
-					view.CountNear(new CPos(bin.X * cellRadius + cellRadius / 2, bin.Y * cellRadius + cellRadius / 2), cellRadius, out var rememberedBase, out var rememberedUnit);
+					view.CountInBox(new CPos(bin.X * cellRadius + cellRadius / 2, bin.Y * cellRadius + cellRadius / 2), cellRadius, out var rememberedBase, out var rememberedUnit);
 					return (rememberedBase + rememberedUnit) * minCellCost * cellCostMultipler;
 				}
 

@@ -40,9 +40,9 @@ namespace OpenRA.Mods.CA.Traits
 		bool TryEnemyIndiceView(ResourceMapBotModule map, out IndiceEnemyView view);
 
 		/// <summary>
-		/// Slice 5 (the host of engine option FogHonestSiteThreat, P1-T): remembered enemy base and unit counts within <paramref name="radiusCells"/> cells of <paramref name="centre"/>,
-		/// same record source and base/unit split as <see cref="TryEnemyIndiceView"/>. False when the row is off or ablated or there is no memory (the caller keeps its own read).
+		/// Slice 5 (the host of engine option FogHonestSiteThreat, P1-T seam <c>IBotSiteThreatSource.TryKnownSiteThreat</c>): the five values of <c>KnownSiteThreat</c> for one indice, from the same remembered view as
+		/// <see cref="TryEnemyIndiceView"/> (own unit and base counts raw, the neighbour count, the two neighbourhood sums). False when the row is off or ablated or there is no memory.
 		/// </summary>
-		bool TryEnemyValueNear(ResourceMapBotModule map, CPos centre, int radiusCells, out int baseCount, out int unitCount);
+		bool TryKnownSiteCounts(ResourceMapBotModule map, int index, out int ownUnit, out int ownBase, out int neighbourCount, out int nearbyUnit, out int nearbyBase);
 	}
 }

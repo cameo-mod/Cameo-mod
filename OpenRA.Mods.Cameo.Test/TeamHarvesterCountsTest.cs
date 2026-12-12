@@ -28,10 +28,50 @@ namespace OpenRA.Mods.Cameo.Test
 		// Three indices in one row, 10 cells apart, scan radius 6, three columns: indice 0 | 1 | 2.
 		static IndiceEnemyView Row() => new(
 			[new CPos(0, 0), new CPos(10, 0), new CPos(20, 0)],
-			[0, 1, 2],
-			[0, 0, 0],
 			3,
+			1,
 			6);
+
+		// A 3 x 2 grid: indices 0 1 2 / 3 4 5, centres 10 cells apart, scan radius 6.
+		static IndiceEnemyView Grid() => new(
+			[new CPos(0, 0), new CPos(10, 0), new CPos(20, 0), new CPos(0, 10), new CPos(10, 10), new CPos(20, 10)],
+			3,
+			2,
+			6);
+
+		[Test]
+		public void AnEdgeIndiceNeverReadsTheOtherEndOfTheNextRow()
+		{
+			var view = Grid();
+			view.Add(new CPos(0, 10), false);
+			view.Nearby(2, out var count, out var unit, out var enemyBase);
+			Assert.That((count, unit, enemyBase), Is.EqualTo((3, 0, 0)), "indice 3 is the first of the next row, not a neighbour of the last indice of row 0: the engine's neighbour set has 3 here");
+			view.Nearby(1, out count, out unit, out _);
+			Assert.That((count, unit), Is.EqualTo((5, 1)), "indice 3 is a neighbour of indice 1 (diagonal)");
+		}
+
+		[Test]
+		public void TheSiteReadReturnsTheFiveValuesOfTheSeam()
+		{
+			var view = Grid();
+			view.Add(new CPos(10, 10), false);
+			view.Add(new CPos(10, 10), true);
+			view.Add(new CPos(0, 10), false);
+			view.SetFriendly(3, 0, 1);
+			view.Site(4, out var ownUnit, out var ownBase, out var neighbourCount, out var nearbyUnit, out var nearbyBase);
+			Assert.That((ownUnit, ownBase, neighbourCount, nearbyUnit, nearbyBase), Is.EqualTo((1, 1, 5, 0, 0)), "own raw 1 unit 1 base; five neighbours; indice 3's one unit is cancelled by its friendly one");
+		}
+
+		[Test]
+		public void CountInBoxKeepsTheCornersACircleWouldDrop()
+		{
+			var view = Grid();
+			view.Add(new CPos(5, 5), false);
+			view.CountInBox(new CPos(0, 0), 5, out var baseCount, out var unitCount);
+			Assert.That((baseCount, unitCount), Is.EqualTo((0, 1)), "a corner of the box: 5,5 is inside the box of half-side 5 though 7.07 cells away");
+			view.CountNear(new CPos(0, 0), 5, out baseCount, out unitCount);
+			Assert.That((baseCount, unitCount), Is.EqualTo((0, 0)), "the circle of radius 5 drops it");
+		}
 
 		[Test]
 		public void ARecordLandsInEveryIndiceWhoseScanCircleHoldsIt()
@@ -108,7 +148,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(harvester, "NearbyEnemyThreat("), Is.EqualTo(4), "the definition and the three sites");
 			Assert.That(harvester, Does.Contain("teamMemory.TryEnemyIndiceView(resourceMapModule, out enemyView);"));
 			Assert.That(harvester, Does.Contain("enemyView != null ? enemyView.OwnEnemyPresent(index) : indice.EnemyBaseCount > 0 || indice.EnemyUnitCount > 0;"));
-			Assert.That(harvester, Does.Contain("view.CountNear(new CPos(bin.X * cellRadius + cellRadius / 2, bin.Y * cellRadius + cellRadius / 2), cellRadius, out var rememberedBase, out var rememberedUnit);"));
+			Assert.That(harvester, Does.Contain("view.CountInBox(new CPos(bin.X * cellRadius + cellRadius / 2, bin.Y * cellRadius + cellRadius / 2), cellRadius, out var rememberedBase, out var rememberedUnit);"));
 			Assert.That(Count(harvester, "RefreshEnemyView();"), Is.EqualTo(3), "once per entry point: the low-effect scan, the pool rebalance and the avoidance bins");
 		}
 
@@ -127,12 +167,14 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheViewIsRebuiltOncePerWorldTickAndReadsTheDoorNotTheLiveMap()
 		{
 			var fog = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Team.cs");
-			Assert.That(fog, Does.Contain("harvesterView != null && harvesterViewMap == map && harvesterViewTick == tick && harvesterViewTeam == team && harvesterView.Length == length"));
+			Assert.That(fog, Does.Contain("var recordsCurrent = sameGrid && harvesterViewTeam == serving && harvesterViewTeamGeneration == teamGeneration && harvesterViewOwnVersion == ownTableVersion;"), "the record pass is keyed on the grid, which table answered and its version, not on the tick");
+			Assert.That(Source("mods/Cameo/Traits/BotModules/BotFogMemory.cs"), Does.Contain("ownTableVersion++; // the own walk writes the own table"));
 			Assert.That(fog, Does.Contain("foreach (var record in Remembered(enemy))"), "records come from the door: team table where served, else the own table");
 			Assert.That(Code(fog), Does.Not.Contain("FindActorsInCircle"));
 			Assert.That(Code(fog), Does.Not.Contain("ActorsInBox"));
 			Assert.That(fog, Does.Contain("HARV-COUNTS DIFF tick={tick}"), "the DEV compare line");
 			Assert.That(fog, Does.Contain("build_ms_window_max={harvesterWindowMaxMs:F3}"), "the DEV timer logs the window maximum, not the last value");
+			Assert.That(fog, Does.Contain("if (info.VerifyTeamMemory)\n\t\t\t{\n\t\t\t\tfor (var i = 0; i < harvesterView.Length; i++)"), "only the live compare is behind the verify switch; the timer line is written in every DEV build");
 		}
 
 		static string Code(string source) => string.Join('\n', source.Split('\n').Select(l => { var i = l.IndexOf("//", StringComparison.Ordinal); return i < 0 ? l : l[..i]; }));
