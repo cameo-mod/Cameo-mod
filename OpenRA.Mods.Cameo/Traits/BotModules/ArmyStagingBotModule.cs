@@ -81,6 +81,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Read the DF-2 threat prediction (IBotThreatPredictionProvider) as an extra live-attack input.")]
 		public readonly bool UsePrediction = true;
 
+		[Desc("M3-b (BWM step 6): take this module's attack events from the team's danger feed (drained at the top of every tick) instead of its own attack response.",
+			"Needs DangerFeed01 on the owner's ModularBot (the writer). False = the attack response path.")]
+		public readonly bool DangerFeedArmy = false;
+
 		public override object Create(ActorInitializer init) { return new ArmyStagingBotModule(init.Self, this); }
 	}
 
@@ -99,6 +103,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly long[] learnedMilli = new long[ArmyStagingEval.Sectors];
 		long insideMilli;
 		readonly Dictionary<uint, AttackEvent> events = new();
+
+		// M3-b S3a (BWM step 6): with DangerFeedArmy on and the owner's writer armed, the attack events come from the team's danger feed.
+		IBotDangerFeed feed;
+		bool feedResolved;
+		int dangerCursor;
+		int dangerDropped;
+		readonly List<BotDangerEvent> dangerBuffer = new();
 
 		List<CPos> enemySpawns;
 		IBotRememberedDefenceProvider[] defenceProviders;
@@ -127,6 +138,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void IBotTick.BotTick(IBot bot)
 		{
+			// M3-b S3a: the drain runs before the trait gate. Recompute is only called from here, so it reads the events after this drain.
+			// A disabled trait consumes the hits it was sent and applies none, as the attack response did.
+			DrainDangerFeed();
 			if (IsTraitDisabled)
 				return;
 
@@ -137,8 +151,94 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Recompute(tick);
 		}
 
+		// M3-b S3a: the feed is armed for this owner: the owner's writer is on (DangerFeed01) and this module's switch is on. Resolved once.
+		bool DangerFeedArmed
+		{
+			get
+			{
+				if (!Info.DangerFeedArmy)
+					return false;
+
+				if (!feedResolved)
+				{
+					feedResolved = true;
+					feed = TeamBrain.For(world, TeamBrain.TeamKey(world, player)).Board<DangerFeedBoard>();
+				}
+
+				return feed.ArmedFor(player);
+			}
+		}
+
+		// K2, K3: applies the hits the team recorded since the last drain, in delivery order, each at its own tick. Own victims only.
+		void DrainDangerFeed()
+		{
+			if (!DangerFeedArmed)
+				return;
+
+			dangerBuffer.Clear();
+			dangerCursor = feed.ReadSince(dangerCursor, dangerBuffer, out var dropped);
+			dangerDropped += dropped;
+			foreach (var ev in dangerBuffer)
+				if (ev.VictimOwner == player && !IsTraitDisabled)
+					ApplyAttack(ev);
+		}
+
+		// DEV parity and the drop check read this: a non-zero value means the ring overran this module (a parity failure).
+		public int DangerFeedDropped => dangerDropped;
+
+		// The attack response's sector weight, on the recorded facts (K4): the same gates and maths, at the event's own tick.
+		void ApplyAttack(BotDangerEvent ev)
+		{
+			var plan = Plan;
+			if (plan == null || ev.VictimDead || ev.AttackerDead || !ev.VictimInWorld || !ev.AttackerInWorld || !ev.AttackerAlive
+				|| !ev.VictimHasPosition || !ev.AttackerHasPosition)
+				return;
+
+			// Own attack events only: an enemy ground unit that just hurt one of our actors near the base. Air raids are the anti-air
+			// defences' job and neither move the army nor weigh a sector.
+			if (ev.AttackerOwner == null || player.RelationshipWith(ev.AttackerOwner) != PlayerRelationship.Enemy || ev.AttackerInfo.HasTraitInfo<AircraftInfo>())
+				return;
+
+			var radius = (long)Info.BaseRadiusCells * Info.BaseRadiusCells;
+			if ((ev.VictimCell - plan.Centre).LengthSquared > radius)
+				return;
+
+			var d = ev.AttackerLocation - plan.Centre;
+			var sector = ArmyStagingEval.SectorOf(d.X, d.Y);
+			var inside = sector < 0 || Exts.ISqrt((int)Math.Min(int.MaxValue, d.LengthSquared)) <= plan.RingRadius[sector];
+			if (sector < 0)
+				sector = 0;
+
+			var tick = ev.Tick;
+			var value = Math.Max(1, ev.AttackerInfo.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? Math.Max(1, ev.Damage));
+
+			if (!events.TryGetValue(ev.AttackerId, out var known))
+			{
+				known = new AttackEvent { WeightTick = int.MinValue / 2 };
+				events[ev.AttackerId] = known;
+			}
+
+			known.Tick = tick;
+			known.Sector = sector;
+			known.Inside = inside;
+			known.Value = value;
+
+			if (tick - known.WeightTick >= Math.Max(1, Info.EventDedupeTicks))
+			{
+				known.WeightTick = tick;
+				if (inside)
+					insideMilli += value * 1000L;
+				else
+					learnedMilli[sector] += value * 1000L;
+			}
+		}
+
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
+			// M3-b S3a: with the feed armed the hit is applied by DrainDangerFeed (at BotTick), never here.
+			if (DangerFeedArmed)
+				return;
+
 			var plan = Plan;
 			var attacker = e.Attacker;
 			if (IsTraitDisabled || plan == null || attacker == null || attacker.IsDead || !attacker.IsInWorld

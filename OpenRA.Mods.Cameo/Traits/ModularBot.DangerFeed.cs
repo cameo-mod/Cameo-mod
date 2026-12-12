@@ -45,9 +45,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			dangerBoard.Record(new BotDangerEvent(
 				world.WorldTick,
-				self.ActorID, self.Owner, self.Info, self.IsInWorld, victimHasPosition, victimHasPosition ? self.Location : CPos.Zero,
+				self.ActorID, self.Owner, self.Info, self.IsInWorld, self.IsDead, victimHasPosition, victimHasPosition ? self.Location : CPos.Zero,
 				attacker != null ? attacker.ActorID : 0u, attackerAlive ? attacker.Owner : null, attackerAlive ? attacker.Info : null,
-				attackerAlive, attackerInWorld, attackerHasPosition,
+				attackerAlive, attacker != null && attacker.IsDead, attackerInWorld, attackerHasPosition,
 				attackerHasPosition ? attacker.Location : CPos.Zero,
 				attackerInWorld && attackerHasPosition ? world.Map.CellContaining(attacker.CenterPosition) : CPos.Zero,
 				attackerInWorld && attacker.CanBeViewedByPlayer(self.Owner),

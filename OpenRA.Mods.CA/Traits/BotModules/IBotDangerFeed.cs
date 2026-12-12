@@ -19,8 +19,8 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public readonly record struct BotDangerEvent(
 		int Tick,
-		uint VictimId, Player VictimOwner, ActorInfo VictimInfo, bool VictimInWorld, bool VictimHasPosition, CPos VictimCell,
-		uint AttackerId, Player AttackerOwner, ActorInfo AttackerInfo, bool AttackerAlive, bool AttackerInWorld, bool AttackerHasPosition,
+		uint VictimId, Player VictimOwner, ActorInfo VictimInfo, bool VictimInWorld, bool VictimDead, bool VictimHasPosition, CPos VictimCell,
+		uint AttackerId, Player AttackerOwner, ActorInfo AttackerInfo, bool AttackerAlive, bool AttackerDead, bool AttackerInWorld, bool AttackerHasPosition,
 		CPos AttackerLocation, CPos AttackerCenterCell, bool AttackerVisibleToVictimOwner, int Damage);
 
 	/// <summary>

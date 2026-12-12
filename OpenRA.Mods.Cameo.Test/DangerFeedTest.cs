@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 	public sealed class DangerFeedTest
 	{
 		static BotDangerEvent Hit(int tick, uint victim, int damage) =>
-			new(tick, victim, null, null, true, true, new CPos(1, 1), 0u, null, null, false, false, false, CPos.Zero, CPos.Zero, false, damage);
+			new(tick, victim, null, null, true, false, true, new CPos(1, 1), 0u, null, null, false, false, false, false, CPos.Zero, CPos.Zero, false, damage);
 
 		[Test]
 		public void Ring_ReturnsAppendedItemsOldestFirstAndAdvancesTheCursor()
@@ -231,6 +231,30 @@ namespace OpenRA.Mods.Cameo.Test
 			var lanes = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs");
 			Assert.That(Count(lanes, "laneBoard.SyncMembers(LaneMemberAdmitted);"), Is.EqualTo(2), "before the ally read in ExtraDefencePermille and in PickLane");
 			Assert.That(lanes, Does.Contain("laneMember.Sync = DrainLaneFeed;"));
+		}
+
+		[Test]
+		public void S3a_ArmyStagingDrainsAtBotTickBeforeTheGateAndItsAttackResponseIsIdleWhenFed()
+		{
+			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ArmyStagingBotModule.cs");
+			var botTick = Between(src, "void IBotTick.BotTick(IBot bot)", "var tick = world.WorldTick;");
+			Assert.That(botTick, Does.Contain("DrainDangerFeed();"), "the drain runs first, before the trait gate");
+			Assert.That(botTick.IndexOf("DrainDangerFeed();", StringComparison.Ordinal), Is.LessThan(botTick.IndexOf("IsTraitDisabled", StringComparison.Ordinal)));
+			Assert.That(Count(src, "DrainDangerFeed();"), Is.EqualTo(1), "one drain site: Recompute is only called from BotTick");
+			var respond = Between(src, "void IBotRespondToAttack.RespondToAttack(", "var plan = Plan;");
+			Assert.That(respond, Does.Contain("if (DangerFeedArmed)\n\t\t\t\treturn;"));
+		}
+
+		[Test]
+		public void S3a_ArmyStagingAppliesOnlyOwnVictimsAtTheEventTick()
+		{
+			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ArmyStagingBotModule.cs");
+			var drain = Between(src, "void DrainDangerFeed()", "// DEV parity and the drop check");
+			Assert.That(drain, Does.Contain("if (ev.VictimOwner == player && !IsTraitDisabled)"), "K2: one owner filter");
+			var apply = Between(src, "void ApplyAttack(BotDangerEvent ev)", "void IBotRespondToAttack.RespondToAttack(");
+			Assert.That(apply, Does.Not.Contain("world.WorldTick"), "K3: the event's own tick");
+			Assert.That(apply, Does.Contain("var tick = ev.Tick;"));
+			Assert.That(apply, Does.Contain("events[ev.AttackerId] = known;"));
 		}
 	}
 }
