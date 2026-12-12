@@ -1893,6 +1893,11 @@ namespace OpenRA.Mods.CA.Traits
 			// FOCUS-FIRE P0 (A): the tp_visit rows (observation only; nothing happens without the decision sink).
 			TpVisitFlush();
 
+			// HARASS-LANES S1 (row raid_lanes_pick; switch ON only): the static raid lane sets are built at the first bot ticks, spread before tick 8
+			// (PERF RULE: no spike after tick 10), before any squad of this tick asks for a lane. Returns at once once built.
+			if ((raidLaneBook == null || !raidLaneBook.Warmed) && RaidLanesOn)
+				RaidLanesWarm();
+
 #if CAMEO_DEV_LOGGING
 			// RAID-HARV-01 P3 (DEV only): the post-release raid watches, once per 25 ticks and only while one is open.
 			RaidLogPass();

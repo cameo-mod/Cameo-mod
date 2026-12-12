@@ -947,21 +947,37 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 								startCell = startActor.Location;
 						}
 
-						var routes = AIUtils.FindDistinctRoutes(owner.World, locomotor, startCell, owner.World.Map.CellContaining(owner.Target.CenterPosition), maxRoutes);
-						if (routes.Count == 0 && startCell != leader.Actor.Location)
-							routes = AIUtils.FindDistinctRoutes(owner.World, locomotor, leader.Actor.Location, owner.World.Map.CellContaining(owner.Target.CenterPosition), maxRoutes);
-
-						if (owner.Type == SquadCAType.Guerrilla || owner.Type == SquadCAType.Harass)
-							routes = routes.Skip(Math.Max(0, routes.Count - 2)).Take(2).ToList();
-						else if (useIndirectRoutes)
-							routes = routes.Skip(1).ToList();
-
-						if (routes.Count > 0)
+						// HARASS-LANES S1 (row raid_lanes_pick; switch ON only): Guerrilla, Harass and InfantryRush squads walk a lane of the static raid lane
+						// set, picked once per squad from the module's own seeded stream (RaidLanes), instead of the two-route coin flip below. Null (no lane
+						// set yet, no public start, no walkable lane) falls through to the old code unchanged. Switch off: the condition is false before any
+						// lane code, RNG draw or allocation, and only the old code in the else branch runs, with its own BotRng draws as before.
+						var raidLane = (owner.Type == SquadCAType.Guerrilla || owner.Type == SquadCAType.Harass) && owner.SquadManager.RaidLanesOn
+							? owner.SquadManager.RaidLaneRoute(owner, leader.Actor, locomotor, startCell, targetCell)
+							: null;
+						if (raidLane != null)
 						{
-							var chosen = routes.Random(BotRng.For(owner.Bot, nameof(GroundUnitsAttackMoveStateCA)));
-							currentRoute = chosen.Skip(1).ToList();
+							currentRoute = raidLane;
 							currentWaypointIndex = 0;
 							lastWaypointUpdateTick = owner.World.WorldTick;
+						}
+						else
+						{
+							var routes = AIUtils.FindDistinctRoutes(owner.World, locomotor, startCell, owner.World.Map.CellContaining(owner.Target.CenterPosition), maxRoutes);
+							if (routes.Count == 0 && startCell != leader.Actor.Location)
+								routes = AIUtils.FindDistinctRoutes(owner.World, locomotor, leader.Actor.Location, owner.World.Map.CellContaining(owner.Target.CenterPosition), maxRoutes);
+
+							if (owner.Type == SquadCAType.Guerrilla || owner.Type == SquadCAType.Harass)
+								routes = routes.Skip(Math.Max(0, routes.Count - 2)).Take(2).ToList();
+							else if (useIndirectRoutes)
+								routes = routes.Skip(1).ToList();
+
+							if (routes.Count > 0)
+							{
+								var chosen = routes.Random(BotRng.For(owner.Bot, nameof(GroundUnitsAttackMoveStateCA)));
+								currentRoute = chosen.Skip(1).ToList();
+								currentWaypointIndex = 0;
+								lastWaypointUpdateTick = owner.World.WorldTick;
+							}
 						}
 					}
 				}

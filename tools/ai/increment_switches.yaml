@@ -75,6 +75,7 @@ effect_classes:
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
   ts_tank_sneak: capability            # TANK-SNEAK-01: one early tank group to the enemy backline; needs pd_director
+  raid_lanes_pick: capability          # HARASS-LANES S1+S2: guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (softmax with an exploration floor); changes the route only, holds nothing back
   pressure_03: capability              # PRESSURE-03: the raid cap never refuses the first raid of a small army; a raid never takes a target inside its own base
   gc_flank_01: capability              # GARRISON-FLANK-01: neutral garrisons ahead of and beside the crawl axis are claimed first; only re-orders and sizes the claim, nothing is refused
   gc_all_01: capability                # GARRISON-ALL: one learned value (flank + middle + tech + coverage) orders the garrison claims and the claim cap is learned; nothing is refused
@@ -598,6 +599,9 @@ groups:
   ts_tank_sneak:                     # TANK-SNEAK-01. Needs pd_director. Off = the play is never started.
     SquadManagerBotModuleCA:
       TankSneak: true
+  raid_lanes_pick:                   # HARASS-LANES S1+S2 (USER playtest 12-12; design 47b71876). Off = the Guerrilla/Harass two-route coin flip and the TankSneak ChooseArc, as before.
+    SquadManagerBotModuleCA:
+      RaidLanesPick: true
   pressure_03:                       # PRESSURE-03 (USER playtest 12-09). Off = the percent cap alone and any tier pick, as before.
     SquadManagerBotModuleCA:
       PressureEarly03: true
