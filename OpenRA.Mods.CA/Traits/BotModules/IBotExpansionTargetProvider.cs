@@ -201,6 +201,11 @@ namespace OpenRA.Mods.CA.Traits
 		{
 		}
 
+		/// <summary>CRAWL FULL COMMIT S1 (design 02 section 7), DEV log only: the building queue just sent the placement order of <paramref name="item"/> at <paramref name="cell"/>. <paramref name="type"/> is the queue's placement type name (Building, Defense, Refinery, Fragile, BaseCrawl). The planner writes the row placement_plan from it; it must change nothing. Called only in a DEV build.</summary>
+		void PlacementPlanDev(string item, CPos cell, string type, bool placeBuilding, bool advisedDefence, bool refineryClaimed)
+		{
+		}
+
 		/// <summary>EX-2: how close (cells) to the target a refinery must stand to claim the field.</summary>
 		int ExpansionTargetClaimRadius { get; }
 

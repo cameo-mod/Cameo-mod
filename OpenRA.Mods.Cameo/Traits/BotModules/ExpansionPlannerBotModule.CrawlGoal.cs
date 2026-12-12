@@ -178,6 +178,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var pick = flapPick.HasValue ? flapPick.Value.Index : itinerary != null && itinerary.Length > 0 ? itinerary[0].Index : -1;
 			SaveReleasedCommit(goalIndex);
 			RecordCrawlGoal("crawl_goal_release", CrawlGoal.ReasonOf(verdict), goalIndex, present ? goal.Hops : -1, challengerIndex, margin, pick);
+			if (verdict == CrawlGoalVerdict.Lost)
+				RecordCrawlGoalLost(goalIndex);
+
 			crawlCommitIndex = -1;
 			return null;
 		}

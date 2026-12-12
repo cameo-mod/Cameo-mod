@@ -667,6 +667,8 @@ namespace OpenRA.Mods.Cameo.Test
 			// PERF-BB-01 Lane B (0c312cf2b, merged in MEGA-A 9cf5a2c39): the resumable placement search repeats the plain loop's legality tests for its
 			// cursor (25 -> 27): `Legal` = the same four PlacementCellAdmitted predicates (CanPlaceBuilding first) and `Rank` = the same advisor
 			// ChooseCell with the same CanPlaceBuilding callback. Read-only probes: no order, RNG draw or production call, so every other count is unchanged.
+			// CRAWL S1-d (2fb254374) adds orderString == "PlaceBuilding" as an argument of the new baseBuilder.NotePlacementPlanDev(...) call in
+			// BaseBuilderQueueManagerCA.cs (27 -> 28). Log only (DEV row placement_plan): no order, RNG draw or production call, so every other count is unchanged.
 			var src = ManagerSource();
 			Assert.That(Count(src, "bot.QueueOrder("), Is.EqualTo(8));
 			Assert.That(Count(src, "Order.StartProduction("), Is.EqualTo(1));
@@ -674,7 +676,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(src, "new Order("), Is.EqualTo(2));
 			Assert.That(Count(src, "BotRng.For("), Is.EqualTo(14));
 			Assert.That(Count(src, ".Next("), Is.EqualTo(7));
-			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(27));
+			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(28));
 		}
 
 		[Test]

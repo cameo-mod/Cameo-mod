@@ -129,7 +129,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (stats == null)
 				return line;
 
-			return line
+			line
 				.Str("outcome", stats.Outcome.ToString())
 				.Int("scanned", stats.Scanned)
 				.Int("budget", BaseBuilderQueueEvalCA.CrawlSearchBudget)
@@ -138,6 +138,9 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("refused_place", stats.RejectedPlace)
 				.Int("refused_far", stats.RejectedFar)
 				.Int("refused_gap", stats.RejectedGap);
+
+			// CRAWL FULL COMMIT S1-b (C6): the refused cells by cause, only when the DEV split ran for this search.
+			return CrawlRefusedCause.Append(line, stats);
 		}
 
 		public static BotDecisionLine PickLine(int seat, int tick, string item, CPos cell, CPos aim, int link, int sinceLastPick,

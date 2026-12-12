@@ -1062,10 +1062,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool FogShowsEnemyAir(OpenRA.Player enemy)
 		{
 			foreach (var seen in fogMemory.Remembered(enemy))
+			{
 				if (seen.Aircraft || seen.ProducesAircraft)
+				{
+					NoteAirIntelLatch(enemy, seen);
 					return true;
+				}
+			}
 
 			return false;
+		}
+
+		// CRAWL FULL COMMIT S1 (design 02 section 7, D8), DEV log only: the row air_intel_latch names the remembered actor that opens the latch. The scan above runs only for an enemy that is
+		// not latched yet and a hit latches it, so this is one row per enemy per match. A release build compiles the call away (Conditional) and the body out (#if).
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void NoteAirIntelLatch(OpenRA.Player enemy, ObservedActor seen)
+		{
+#if CAMEO_DEV_LOGGING
+			var hub = player.World.WorldActor.TraitOrDefault<CameoLogHub>();
+			if (hub == null || !hub.Decisions.Enabled)
+				return;
+
+			hub.Decisions.Commit(AirIntelLatchLog.Line(Array.IndexOf(player.World.Players, player), player.World.WorldTick, enemy.InternalName, seen.Info?.Name, seen.Aircraft,
+				seen.Location, seen.LastSeenTick));
+#endif
 		}
 
 		bool IBotEnemyAirIntelProvider.TryGetEnemyAirIntel(out bool airThreatObserved)
