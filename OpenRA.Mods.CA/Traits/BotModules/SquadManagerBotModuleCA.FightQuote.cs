@@ -1,0 +1,70 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version. For more information, see COPYING.
+ */
+#endregion
+
+namespace OpenRA.Mods.CA.Traits
+{
+	// E4-b: the team order's enemy at the target through BotFightQuote.EnemyAt (design 02 section 2.8, addendum 03). Off in code (FightQuoteOne).
+	public partial class SquadManagerBotModuleCA
+	{
+		IBotRememberedDefenceProvider[] defenceProviders;
+		IBotMobileStaticValues mobileStatic;
+		IBotEnemyStrengthEstimate[] enemyEstimates;
+
+		internal bool FightQuoteOneOn => Info.FightQuoteOne && !IsTraitDisabled;
+
+		// The seen split is made by the caller (defence test per actor); this reads the remembered sides and the unlocated pool.
+		long FightQuoteAt(WPos target, long seenMobile, long seenStatic)
+		{
+			var cell = World.Map.CellContaining(target);
+			var radius = System.Math.Clamp(Info.TeamLeadEngageScanCells, 2, 30);
+			var rememberedMobile = threatProviders == null ? 0 : System.Math.Max(0, threatProviders.MergedArmyThreatAt(cell));
+			var rememberedStatic = RememberedDefenceWithin(cell, radius);
+			var share = TeamLeadRaiderKnob(BotFightQuote.FightUnlocatedKnob, BotFightQuote.FightUnlocatedPrior, BotFightQuote.MinFightUnlocated, BotFightQuote.MaxFightUnlocated);
+			return BotFightQuote.EnemyAt(seenMobile, rememberedMobile, seenStatic, rememberedStatic, UnlocatedAtTarget(target), share);
+		}
+
+		// The remembered defence value (fog-honest records) within the radius of the cell; an empty memory is 0, never a claim of no defences.
+		long RememberedDefenceWithin(CPos cell, int radius)
+		{
+			if (defenceProviders == null)
+				return 0;
+
+			long total = 0;
+			var radiusSquared = radius * radius;
+			foreach (var provider in defenceProviders)
+				foreach (var defence in provider.RememberedDefences())
+				{
+					var dx = defence.Cell.X - cell.X;
+					var dy = defence.Cell.Y - cell.Y;
+					if (dx * dx + dy * dy <= radiusSquared)
+						total += System.Math.Max(0, defence.Value);
+				}
+
+			return total;
+		}
+
+		// The unlocated pool at the target: the largest estimate over the enemy-estimate providers, read at the clamped cell.
+		long UnlocatedAtTarget(WPos target)
+		{
+			if (enemyEstimates == null)
+				return 0;
+
+			var cell = World.Map.Clamp(World.Map.CellContaining(target));
+			long unlocated = 0;
+			foreach (var estimate in enemyEstimates)
+				unlocated = System.Math.Max(unlocated, estimate.UnlocatedAt(cell));
+
+			return unlocated;
+		}
+
+		// The defence test for a seen actor: the info-level twin of the fog memory's Defence flag. No provider = every seen actor is mobile.
+		internal bool SeenIsStaticDefence(ActorInfo info) => mobileStatic != null && mobileStatic.IsStaticDefence(info);
+	}
+}

@@ -330,7 +330,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		long TeamLeadObservedEnemyAt(WPos target)
 		{
-			long seen = 0;
+			long seen = 0, seenMobile = 0, seenStatic = 0;
+			var split = FightQuoteOneOn; // E4-b: the seen sum is split by the defence test only when the switch is on
 			foreach (var a in World.FindActorsInCircle(target, WDist.FromCells(System.Math.Clamp(Info.TeamLeadEngageScanCells, 2, 30))))
 			{
 				// Visibility is tested before anything else of the actor is read (as RaidRequired; Fable review N1).
@@ -338,10 +339,21 @@ namespace OpenRA.Mods.CA.Traits
 					|| !a.Info.HasTraitInfo<AttackBaseInfo>())
 					continue;
 
-				seen += a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+				var cost = a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+				seen += cost;
+				if (split)
+				{
+					if (SeenIsStaticDefence(a.Info))
+						seenStatic += cost;
+					else
+						seenMobile += cost;
+				}
 			}
 
 			var remembered = threatProviders == null ? 0 : System.Math.Max(0, threatProviders.MergedThreatAt(World.Map.CellContaining(target)));
+			if (split)
+				return FightQuoteAt(target, seenMobile, seenStatic);
+
 			return EngageQuote.Enemy(seen, remembered);
 		}
 

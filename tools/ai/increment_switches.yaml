@@ -58,6 +58,7 @@ effect_classes:
   squad_lease_membership: neutral      # UBA-SQUAD-01 S3: squad membership drives the unit lease (one owner per army unit); no new order is issued
   sp_slice: neutral                    # ROW-G G-SP-1: the genericbot support-power scan runs in SupportPowerSliceBotModule (candidates per tick); same targets and orders; the AS blocks are its decision table.
   sp_quota: neutral                    # ROW-G G-SP-1 (PERF-PLAYTEST-01): the slice scan metered in work units; same targets and orders.
+  fight_quote_one: capability           # E4-b ONE FIGHT QUOTE: the team order's enemy at the target adds the learned unlocated share; nothing is refused
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused
   prod_cap_01: capability              # PROD-CAP-01: one more production building while the free bank exceeds what the unit queues can spend; the stage only moves forward, nothing is held
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
@@ -675,6 +676,9 @@ groups:
   outmatch_01:                       # OUTMATCH-01 stage 1 (FIX_PLAN_20261209B F2). Needs UnitRoll (armed in ai.yaml; it has no registry group, so there is no needs entry). Off = the counter strength and the S9/S10 reserve as before.
     UnitBuilderBotModuleCA:
       Outmatch: true
+  fight_quote_one:                   # E4-b ONE FIGHT QUOTE. Needs the team leader (armed in ai.yaml, E4-c). Off = the team enemy is the seen plus remembered threat as before.
+    SquadManagerBotModuleCA:
+      FightQuoteOne: true
   tl_civilian_last:                  # ARMY-BLOB-01 F1a. Needs the team leader (armed in ai.yaml). Off = a garrisoned civilian is picked like any enemy building.
     SquadManagerBotModuleCA:
       TeamLeadCivilianLast: true
