@@ -58,6 +58,21 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheUpgradeGateReadsItsLearnedFloorsOncePerPeriod()
+		{
+			var g = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeGate.cs");
+			Assert.That(g, Does.Contain("const int UpgradeGateKnobsPeriod = 250;"));
+			Assert.That(g, Does.Contain("if (upgradeGateKnobsTick == int.MinValue || now - upgradeGateKnobsTick >= UpgradeGateKnobsPeriod)"));
+			Assert.That(g, Does.Contain("upgradeGateKnobsTick = now;"));
+
+			// the two Resolve calls sit inside the period guard, after it opens
+			var guard = g.IndexOf("if (upgradeGateKnobsTick == int.MinValue", StringComparison.Ordinal);
+			Assert.That(guard, Is.GreaterThan(0));
+			Assert.That(g.IndexOf("RefineryLearn.Resolve(upgradeGateKnobs, \"ub.upg_cash_reserve\"", StringComparison.Ordinal), Is.GreaterThan(guard));
+			Assert.That(g.IndexOf("RefineryLearn.Resolve(upgradeGateKnobs, \"ub.upg_army_floor\"", StringComparison.Ordinal), Is.GreaterThan(guard));
+		}
+
+		[Test]
 		public void EachNoUnitOutcomeIsWrittenOnceAndUnderItsOwnName()
 		{
 			var u = Source(UnitBuilder);

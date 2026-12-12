@@ -25,6 +25,10 @@ namespace OpenRA.Mods.CA.Traits
 		const int UpgradeGateReserveMax = 20000;
 		const int UpgradeGateArmyFloorMax = 50000;
 
+		// A perf budget, not a behaviour number: the two learned floors are read once per this many ticks (the same cadence as the roll knobs, RollKnobsPeriod).
+		const int UpgradeGateKnobsPeriod = 250;
+		int upgradeGateKnobsTick = int.MinValue;
+
 		AblationLatch ablateUpgradeGate;
 		bool UpgradeGateOn => switchesActive && Info.UpgradeGate && !ablateUpgradeGate.Off(player, AblationIds.UpgradeGate);
 
@@ -76,8 +80,13 @@ namespace OpenRA.Mods.CA.Traits
 			upgradeGatePaidInFlight = paidQueued + upgradeGateOutstanding.Count;
 			upgradeGateSpendable = playerResources.GetCashAndResources();
 			upgradeGateCommitments = SpendCommitmentsCA.UnpaidQueued(world, player);
-			upgradeGateReserve = RefineryLearn.Resolve(upgradeGateKnobs, "ub.upg_cash_reserve", Info.UpgradeGateCashReserve, 0, UpgradeGateReserveMax);
-			upgradeGateArmyFloor = RefineryLearn.Resolve(upgradeGateKnobs, "ub.upg_army_floor", Info.UpgradeGateArmyFloor, 0, UpgradeGateArmyFloorMax);
+			// The learned floors are re-read once per UpgradeGateKnobsPeriod ticks; a visit in between keeps the last values (the same numbers while no provider is armed).
+			if (upgradeGateKnobsTick == int.MinValue || now - upgradeGateKnobsTick >= UpgradeGateKnobsPeriod)
+			{
+				upgradeGateKnobsTick = now;
+				upgradeGateReserve = RefineryLearn.Resolve(upgradeGateKnobs, "ub.upg_cash_reserve", Info.UpgradeGateCashReserve, 0, UpgradeGateReserveMax);
+				upgradeGateArmyFloor = RefineryLearn.Resolve(upgradeGateKnobs, "ub.upg_army_floor", Info.UpgradeGateArmyFloor, 0, UpgradeGateArmyFloorMax);
+			}
 
 			// A disabled provider counts as no provider (Fable R_UPGRADE_GATE_01 N2): its snapshot never comes, so "unmeasured" would hold every paid item for good.
 			upgradeGateArmyApplies = upgradeGateArmy != null && upgradeGateArmy.IsTraitEnabled();
