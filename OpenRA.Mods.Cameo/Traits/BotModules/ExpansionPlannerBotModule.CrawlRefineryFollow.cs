@@ -31,6 +31,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// The stop of RecordCrawlLinkStop: the field's slot starts (or restarts), at the centre this plan scored it with.
 		void StartCrawlRefineryFollow(int field, int tick)
 		{
+			// Fable K1 (review 70e76841): the field is reached again before the follow update saw its wait park end. Close the open slot as expired first (its closing row
+			// carries the last blocker it wrote), so the orphan loop shows an end row per round and a growing repeat count.
+			var open = CrawlRefineryFollow.CloseForRestart(crawlRefineryFollow, crawlRefineryFollowRepeats, field);
+			if (open != null && CrawlDecisionLogOn)
+				decisionHub.Decisions.Commit(CrawlRefineryFollow.EndLine(Seat, tick, ModuleId, open, "", "expired", open.LastBlocker ?? "none", ""));
+
 			CPos? center = null;
 			foreach (var f in LastScores)
 			{

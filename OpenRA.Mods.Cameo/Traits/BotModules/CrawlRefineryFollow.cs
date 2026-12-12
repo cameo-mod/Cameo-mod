@@ -142,6 +142,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static void Start(Dictionary<int, Slot> slots, int field, CPos center, int tick, int repeat) =>
 			slots[field] = new Slot(field, center, tick, repeat);
 
+		/// <summary>
+		/// Fable K1 (review 70e76841): a field reached again while its slot is still open (both stop paths run before the follow update in one replan, so the replan in which
+		/// the wait park ended re-reaches the field before the slot could see the end). The open slot is closed as expired: it is removed, the repeat count grows, and the
+		/// slot is returned for its closing row (null = no open slot). Call before <see cref="Start(Dictionary{int, Slot}, int, CPos, int, int)"/>, which then reads the new count.
+		/// </summary>
+		public static Slot CloseForRestart(Dictionary<int, Slot> slots, Dictionary<int, int> repeats, int field)
+		{
+			if (!slots.TryGetValue(field, out var open))
+				return null;
+
+			slots.Remove(field);
+			NoteEnd(repeats, field, "expired");
+			return open;
+		}
+
 		/// <summary>C2: the repeat count after a follow of <paramref name="field"/> ended with <paramref name="state"/>: expired adds one, placed clears it, abandoned keeps it.</summary>
 		public static void NoteEnd(Dictionary<int, int> repeats, int field, string state)
 		{

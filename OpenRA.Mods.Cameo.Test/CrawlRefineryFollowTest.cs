@@ -195,6 +195,35 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ASecondStartOnAFollowedFieldClosesTheOpenSlotAsExpired()
+		{
+			// Fable K1 (review 70e76841): the orphan loop re-reaches the field in the replan its wait park ended in, before the follow update; the open slot closes first.
+			var slots = new Dictionary<int, Follow.Slot>();
+			var repeats = new Dictionary<int, int>();
+			Assert.That(Follow.CloseForRestart(slots, repeats, 8), Is.Null, "no open slot: nothing to close");
+			Follow.Start(slots, 8, new CPos(3, 3), 100, 0);
+			Follow.Advance(slots, slots[8], Waiting(valueCap: true), 350, out _, out _);
+
+			var open = Follow.CloseForRestart(slots, repeats, 8);
+			Assert.That(open, Is.Not.Null);
+			Assert.That(open.LastBlocker, Is.EqualTo("value_cap"), "the closing row carries the last blocker it wrote");
+			Assert.That(slots, Does.Not.ContainKey(8));
+			Assert.That(repeats[8], Is.EqualTo(1));
+
+			Follow.Start(slots, 8, new CPos(3, 3), 3100, repeats[8]);
+			Assert.That(slots[8].Repeat, Is.EqualTo(1), "the new slot has Repeat + 1");
+
+			var follow = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlRefineryFollow.cs");
+			var start = follow.IndexOf("void StartCrawlRefineryFollow(int field, int tick)", StringComparison.Ordinal);
+			var close = follow.IndexOf("var open = CrawlRefineryFollow.CloseForRestart(crawlRefineryFollow, crawlRefineryFollowRepeats, field);", StringComparison.Ordinal);
+			var end = follow.IndexOf("decisionHub.Decisions.Commit(CrawlRefineryFollow.EndLine(Seat, tick, ModuleId, open, \"\", \"expired\", open.LastBlocker ?? \"none\", \"\"));", StringComparison.Ordinal);
+			var restart = follow.IndexOf("CrawlRefineryFollow.Start(crawlRefineryFollow, field, center.Value, tick, crawlRefineryFollowRepeats.TryGetValue(field, out var repeat) ? repeat : 0);", StringComparison.Ordinal);
+			Assert.That(close, Is.GreaterThan(start));
+			Assert.That(end, Is.GreaterThan(close), "one end row for the closed slot");
+			Assert.That(restart, Is.GreaterThan(end), "the new slot reads the grown count");
+		}
+
+		[Test]
 		public void TheClosingRowCarriesEndAgeLastBlockerAndRepeat()
 		{
 			var slot = new Follow.Slot(9, new CPos(1, 2), 400, 2);
