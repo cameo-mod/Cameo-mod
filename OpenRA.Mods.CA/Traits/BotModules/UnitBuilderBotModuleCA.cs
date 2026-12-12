@@ -2646,7 +2646,8 @@ namespace OpenRA.Mods.CA.Traits
 		// fails closed. pi_recovery ablates the term.
 		bool ReserveAdmits(ProducerServiceBatch batch, int cost)
 		{
-			if (ablateRecovery.Off(player, AblationIds.Recovery))
+			// B6 gate 4: the unit reserve line is off on the armed path. Pay-as-you-go spends with no reserve (USER 12-12, no saving).
+			if (B6On || ablateRecovery.Off(player, AblationIds.Recovery))
 				return true;
 
 			// CONSOLIDATE-03 P2 (a): the reserve line and the gate are the cash ledger's unit admission (the same numbers). No bot limits = -1, closed.
