@@ -49,6 +49,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!EstimateOn)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			EstimatePassTimerStart(tick);
+#endif
 			var world = viewer.World;
 			if (estimateBack == null)
 			{
@@ -104,6 +107,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			estimatePassOpen = false;
 			(estimateFront, estimateBack) = (estimateBack, estimateFront);
 			estimatePublished = true;
+#if CAMEO_DEV_LOGGING
+			EstimatePassTimerStop();
+#endif
 		}
 	}
 }

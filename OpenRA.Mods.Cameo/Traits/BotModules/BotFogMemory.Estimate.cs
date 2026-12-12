@@ -79,6 +79,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int CoreSeenTick = -1;
 			public int LastAdvanceTick;
 
+			// E1-c: the tick this state was created (a first pass late in the game = after a load) and what this enemy's last DEV row held.
+			public int CreatedTick;
+			public EstimateRowCadence.Last Row;
+
 			// E1 F3: ids this enemy's table still holds although the unit is another owner's now. Out of the located sum; an entry leaves when the forget step drops the record
 			// (it never becomes Unlocated) or when the unit is sighted under this owner again. Bounded by the table.
 			public readonly HashSet<uint> Moved = new();
@@ -96,7 +100,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				estimateKnobsResolved = true;
 			}
 
-			return RefineryLearn.Resolve(estimateKnobs, key, prior, min, max);
+			var value = RefineryLearn.Resolve(estimateKnobs, key, prior, min, max);
+#if CAMEO_DEV_LOGGING
+			EstimateKnobNote(key, prior, value);
+#endif
+			return value;
 		}
 
 		/// <summary>est.own_window_ticks: the sliding window of the bot's own production figures (read by BotSituation each rebuild).</summary>
@@ -111,6 +119,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int KillBlindTrust() => killBlindTrust >= 0 ? killBlindTrust : RefreshKillBlindTrust();
 
 		int RefreshKillBlindTrust() => killBlindTrust = EstimateKnob(EnemyEstimateKnobs.KillBlindTrust, info.EstKillBlindTrustPermille, 0, 1000);
+
+		// E1-c: the DEV row cadence of this bot, and the duration of the last completed pass in microseconds (-1 = not measured: release build or no pass yet).
+		readonly EstimateRowCadence estimateRows = new();
+		long estimatePassUs = -1;
 
 		// One reused id list for the settle and prune steps of a pass, so the pass allocates nothing in the steady state. Never held across a call.
 		readonly List<uint> estimateScratch = new();
@@ -154,7 +166,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// The learned settings are applied to the core's Settings once per pass in AdvanceEstimate, the only place it reads them.
 			if (!estimates.TryGetValue(enemy, out var state))
-				estimates[enemy] = state = new EstimateState { Core = new EnemyArmyEstimateCore() };
+				estimates[enemy] = state = new EstimateState { Core = new EnemyArmyEstimateCore(), CreatedTick = viewer.World.WorldTick };
 
 			state.SeenNowValue = 0;
 
@@ -510,35 +522,65 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				killed.Remove(id);
 		}
 
+		// E1-c (design section 6): the row is written every EstimateRowCadence.RegularTicks per enemy, and at once on a move of more than a tenth (capped per bot).
+		// `estimate` is what the seam publishes as EnemyArmy. `pass_us` is the last completed pass (DEV timer; -1 before the first one ends). `restart` marks the
+		// first row of a state that began late in the game: the estimate is not saved, so after a load the first pass starts empty (D-4).
+		// `income_prior` says where the two income priors came from: yaml (the derivation from the public rules, N7, is not built yet).
 		void WriteEstimateRow(OpenRA.Player enemy, int tick, EstimateState state, EnemyArmyEstimateCore.Snapshot snapshot, long located)
 		{
 			var sink = viewer.World.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
 			if (sink == null || !sink.Enabled)
 				return;
 
-			var core = state.Core;
-			sink.Commit(BotDecisionLine.Begin("decision", tick, "fog_memory")
-				.Int("seat", Array.IndexOf(viewer.World.Players, viewer))
-				.Str("topic", "enemy_estimate")
-				.Int("enemy_seat", Array.IndexOf(viewer.World.Players, enemy))
-				.Long("located", located)
-				.Long("unlocated", snapshot.Unlocated)
-				.Int("unlocated_count", snapshot.UnlocatedCount)
-				.Long("unseen", snapshot.Unseen)
-				.Long("building_rate_milli", snapshot.BuildingRateMilli)
-				.Long("econ_rate_milli", snapshot.EconRateMilli)
-				.Int("p_buildings", snapshot.ProductionBuildings)
-				.Int("core_stale", snapshot.CoreStale ? 1 : 0)
-				.Long("seen_now", state.SeenNowValue)
-				.Int("age", state.LastCombatSightTick < 0 ? -1 : tick - state.LastCombatSightTick)
-				.Long("unseen_subtracted_beyond_pool", core.UnseenSubtractedBeyondPool)
-				.Int("removed_kill", core.RemovedByKill)
-				.Int("removed_seen_dying", core.RemovedBySeenDying)
-				.Int("removed_age", core.RemovedByAge)
-				.Int("removed_timeout", core.RemovedByTimeout)
-				.Int("owner_changed", core.OwnerChanges)
-				.Int("kill_blind", core.KillBlind)
-				.Int("relocated", core.Relocated));
+#if CAMEO_DEV_LOGGING
+			EstimateRowTimerStart();
+			WriteEstimateKnobsRow(sink, tick);
+#endif
+			var first = !state.Row.Written;
+			var verdict = estimateRows.Decide(ref state.Row, tick, located, snapshot.Unlocated, snapshot.Unseen);
+			if (verdict != EstimateRowCadence.Verdict.None)
+			{
+				var core = state.Core;
+				sink.Commit(BotDecisionLine.Begin("decision", tick, "fog_memory")
+					.Int("seat", Array.IndexOf(viewer.World.Players, viewer))
+					.Str("topic", "enemy_estimate")
+					.Int("enemy_seat", Array.IndexOf(viewer.World.Players, enemy))
+					.Str("why", verdict == EstimateRowCadence.Verdict.Regular ? "regular" : "change")
+					.Long("estimate", EnemyEstimateFrame.SatAdd(located, EnemyEstimateFrame.SatAdd(snapshot.Unlocated, snapshot.Unseen)))
+					.Long("located", located)
+					.Long("unlocated", snapshot.Unlocated)
+					.Int("unlocated_count", snapshot.UnlocatedCount)
+					.Long("unseen", snapshot.Unseen)
+					.Long("building_rate_milli", snapshot.BuildingRateMilli)
+					.Long("econ_rate_milli", snapshot.EconRateMilli)
+					.Int("p_buildings", snapshot.ProductionBuildings)
+					.Int("core_stale", snapshot.CoreStale ? 1 : 0)
+					.Long("seen_now", state.SeenNowValue)
+					.Int("age", state.LastCombatSightTick < 0 ? -1 : tick - state.LastCombatSightTick)
+					.Long("unseen_subtracted_beyond_pool", core.UnseenSubtractedBeyondPool)
+					.Int("removed_kill", core.RemovedByKill)
+					.Int("removed_seen_dying", core.RemovedBySeenDying)
+					.Int("removed_age", core.RemovedByAge)
+					.Int("removed_timeout", core.RemovedByTimeout)
+					.Int("owner_changed", core.OwnerChanges)
+					.Int("kill_blind", core.KillBlind)
+					.Int("relocated", core.Relocated)
+					.Str("income_prior", "yaml")
+					.Str("dist", "line")
+					.Int("restart", first && EstimateRestart.Late(state.CreatedTick, info.SnapshotInterval) ? 1 : 0)
+					.Long("pass_us", estimatePassUs)
+					.Int("rows_capped", estimateRows.RowsCapped));
+			}
+
+#if CAMEO_DEV_LOGGING
+			EstimateRowTimerStop();
+#endif
 		}
+	}
+
+	/// <summary>E1-c: a state whose first pass comes later than two rebuild intervals began after a load (a new game passes every enemy within the first interval).</summary>
+	internal static class EstimateRestart
+	{
+		public static bool Late(int createdTick, int snapshotInterval) => createdTick > 2 * Math.Max(1, snapshotInterval);
 	}
 }
