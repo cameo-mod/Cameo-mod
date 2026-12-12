@@ -49,10 +49,24 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// <summary>Called at the end of Activate: arms the per-module counters only when the log runs for this game.</summary>
 		void RegisterModuleLog(OpenRA.Player p)
 		{
+#if CAMEO_DEV_LOGGING
+			// BOT-DECISION-LOG-01 (DEV): the DEV sink is installed at WorldLoaded, which runs after Activate (the engine creates the players in the
+			// World constructor; WorldLoaded runs later in LoadComplete). Here the hub is still the null sink, so the gate below would drop this bot
+			// for good. Queue the source instead: the hub replays it at install, and DescribeSwitches arms the counters then. No sink, no arming.
+			ArmModuleLogCounters(p);
+			decisionHub?.RegisterDecisionSource(this);
+#else
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
 
 			moduleLogOn = true;
+			ArmModuleLogCounters(p);
+			decisionHub.RegisterDecisionSource(this);
+#endif
+		}
+
+		void ArmModuleLogCounters(OpenRA.Player p)
+		{
 			moduleLogSeat = Array.IndexOf(world.Players, p);
 			moduleLogTicks = new long[tickModules.Length];
 			moduleLogMax = new long[tickModules.Length];
@@ -60,7 +74,6 @@ namespace OpenRA.Mods.Cameo.Traits
 			moduleLogResources = p.PlayerActor.TraitOrDefault<PlayerResources>();
 			moduleLogStats = p.PlayerActor.TraitOrDefault<PlayerStatistics>();
 			moduleWindowFrom = world.WorldTick;
-			decisionHub.RegisterDecisionSource(this);
 		}
 
 		void RecordModuleLog(int index, long ticks)
@@ -95,6 +108,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!IsEnabled || tickModules == null)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			// DEV: only a live sink calls this (the replay at install, then each switch dump), so it is the arming point. Release arms in RegisterModuleLog.
+			moduleLogOn = true;
+#endif
 			ResolveModuleLogSeat();
 			sink.Commit(BotDecisionLine.Begin("switch", tick, "modular_bot")
 				.Int("seat", moduleLogSeat).Str("name", "bot_type").Str("value", info.Type));
