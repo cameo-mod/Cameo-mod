@@ -435,7 +435,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(u, "RollParameters.TechLeanTopPct"), Is.EqualTo(2), "the admission line and RollCashAdmits (ub_affordable_pool keep mask, V08H join)");
 			Assert.That(Count(u, "RollParameters.TechLeanBankPct"), Is.EqualTo(2), "the admission line and RollCashAdmits (ub_affordable_pool keep mask, V08H join)");
 			Assert.That(Count(u, "RollParameters.TechLeanStartTicks"), Is.EqualTo(2), "techlean.start is read on the admission line and in RollCashAdmits (V08H keep mask) only (the ramp of the personality bias stays in the table's BiasPct)");
-			Assert.That(u, Does.Contain("UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct)"));
+			Assert.That(u, Does.Contain("UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct)"));
 			Assert.That(u, Does.Not.Contain("RollParameters.RampTicks"), "the lean no longer reads the ramp directly");
 
 			// the row switches stay on the yaml (a learned 0 cannot switch the row off), and no other read of the six Info values is left

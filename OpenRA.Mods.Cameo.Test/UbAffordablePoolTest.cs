@@ -83,9 +83,9 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(body, Does.Contain($"{array} = AffordablePool.Keep({array}, keep, kept)"), array + " is cut the same way, so the pick log stays aligned");
 
 			// the filter's terms are the gate's terms (P5 admission list: pay-as-you-go first build, tech lean; then bank, reserve, depth cash through the P2 ledger)
-			Assert.That(u, Does.Contain("var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);"));
+			Assert.That(u, Does.Contain("var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));"));
 			Assert.That(body, Does.Contain("rollFirst = !rollOrdered.Contains(pool[pick].Name);"));
-			Assert.That(body, Does.Contain("var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,\n\t\t\t\t\tRollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);"));
+			Assert.That(body, Does.Contain("var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,\n\t\t\t\t\tRollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));"));
 			Assert.That(u, Does.Contain("if ((!B6On && !batch.Affords(cost)) || !ReserveAdmits(batch, cost)\n\t\t\t\t\t\t|| !B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))"));
 			Assert.That(body, Does.Contain("return (B6On || batch.Affords(cost)) && ReserveAdmits(batch, cost)\n\t\t\t\t\t&& !(!B6On && rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));"));
 			Assert.That(u, Does.Contain("rollCash = new RollCash(batch, held, depthQueue, unpaidQueued);\n\t\t\t\t\tUbSubStart(0);"), "the cash state of this very pick");
