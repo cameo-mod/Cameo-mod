@@ -2118,9 +2118,101 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
+#if CAMEO_DEV_LOGGING
+		// M8-0b G3 (addendum 04): payment stall per production item. DEV rows only; the tracker never influences a decision.
+		readonly PayStallTracker payStall = new();
+
+		string[] payStallCategories;
+
+		// N2: one queue walk per tick, shared by the payment-stall and paid-cash samplers. The list is reused and queues are de-duplicated by
+		// reference (a category listed twice). The per-category FindQueues iterator is the only allocation left, and it is DEV-only.
+		readonly List<ProductionQueue> payStallQueues = new();
+		readonly Dictionary<ProductionQueue, Production[]> payStallProducerTraits = new(ReferenceEqualityComparer.Instance);
+		PowerManager payStallPower;
+		bool payStallPowerResolved;
+
+		void CollectTrackedQueues()
+		{
+			payStallQueues.Clear();
+			payStallCategories ??= Info.BuildingQueues.Concat(Info.DefenseQueues).Distinct().ToArray();
+			if (!payStallPowerResolved)
+			{
+				payStallPower = player.PlayerActor.TraitOrDefault<PowerManager>();
+				payStallPowerResolved = true;
+			}
+
+			foreach (var category in payStallCategories)
+				foreach (var queue in AIUtils.FindQueues(player, category))
+					if (!payStallQueues.Contains(queue))
+						payStallQueues.Add(queue);
+		}
+
+		// N3: every production trait of the queue paused (the engine's allProductionPaused, ProductionQueue.cs Tick). Looked up once per queue.
+		bool ProducerPaused(ProductionQueue queue)
+		{
+			if (!payStallProducerTraits.TryGetValue(queue, out var traits))
+			{
+				traits = queue.Actor.TraitsImplementing<Production>().Where(p => p.Info.Produces.Contains(queue.Info.Type)).ToArray();
+				payStallProducerTraits[queue] = traits;
+			}
+
+			foreach (var p in traits)
+				if (!p.IsTraitPaused)
+					return false;
+
+			return true;
+		}
+
+		void SamplePayStall()
+		{
+			payStall.BeginTick(world.WorldTick);
+			var powerNormal = payStallPower == null || payStallPower.PowerState == OpenRA.PowerState.Normal;
+			foreach (var queue in payStallQueues)
+			{
+				var head = queue.CurrentItem();
+				var queueId = QueueIndexOnActor(queue);
+				var producerPaused = ProducerPaused(queue);
+				foreach (var item in queue.AllQueued())
+					payStall.Observe(item, queueId, item.Item, item == head, item.Started, item.Done, item.Paused, powerNormal, item.RemainingTime, producerPaused);
+			}
+
+			payStall.EndTick();
+			foreach (var r in payStall.Drain())
+				Log.Write("debug", $"AI ({player.ClientIndex}): eco_pay_stall queue={r.Queue} item={r.Item} head_ticks={r.HeadTicks} pay_stall_ticks={r.StallTicks} paused_ticks={r.PausedTicks} lowpower_ticks={r.LowPowerTicks} paused_producer_ticks={r.PausedProducerTicks} done={(r.Done ? 1 : 0)} tick={world.WorldTick}");
+		}
+#endif
+
+#if CAMEO_DEV_LOGGING
+		// M8-0b G2 (addendum 03 section 5): paid cash per queue per window, as eco_income rows. DEV rows only; nothing reads it.
+		readonly PaidCashPerQueue paidCash = new(SpendIncomeWindowTicks);
+
+		void SamplePaidCash()
+		{
+			paidCash.BeginTick(world.WorldTick);
+			foreach (var queue in payStallQueues)
+			{
+				var queueId = QueueIndexOnActor(queue);
+				foreach (var item in queue.AllQueued())
+					paidCash.Observe(item, queueId, item.TotalCost - item.RemainingCost, item.Done);
+			}
+
+			// paid = cash AND stored ore: RemainingCost falls with every successful payment, whatever funded it. A departure that cannot be
+			// attributed to a tick marks its window incomplete (left_unfinished counts them); the meter never guesses.
+			var closed = paidCash.Close(world.WorldTick);
+			if (closed != null)
+				foreach (var kv in closed)
+					Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} queue={kv.Key} paid={kv.Value.Paid} left_unfinished={kv.Value.LeftUnfinished} incomplete={(kv.Value.Incomplete ? 1 : 0)} window={SpendIncomeWindowTicks}");
+		}
+#endif
+
 		void IBotTick.BotTick(IBot bot)
 		{
 			SampleSpendIncome();
+#if CAMEO_DEV_LOGGING
+			CollectTrackedQueues();
+			SamplePayStall();
+			SamplePaidCash();
+#endif
 			BotTickBody(bot);
 		}
 
