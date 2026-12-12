@@ -149,7 +149,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(unit.Split(new[] { "UnitPickArbiter.Admit(" }, StringSplitOptions.None).Length - 1, Is.EqualTo(2), "the fill and RollCashAdmits (ub_affordable_pool keep mask, V08H join)");
 
 			var admitAt = unit.IndexOf(Call, StringComparison.Ordinal);
-			var affordAt = unit.IndexOf("if (!batch.Affords(cost) || !ReserveAdmits(batch, cost)", StringComparison.Ordinal);
+			var affordAt = unit.IndexOf("if ((!B6On && !batch.Affords(cost)) || !ReserveAdmits(batch, cost)", StringComparison.Ordinal);
 			var reserveAt = unit.IndexOf("batch.Reserve(queue, fullCost);", StringComparison.Ordinal);
 			var logAt = unit.IndexOf("TechLeanLog(queue.Info.Type, name, fullCost, batch.BankLeft + fullCost, rollPoolMaxCost);", StringComparison.Ordinal);
 			Assert.That(admitAt, Is.GreaterThan(0));

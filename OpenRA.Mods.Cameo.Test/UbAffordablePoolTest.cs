@@ -86,8 +86,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);"));
 			Assert.That(body, Does.Contain("rollFirst = !rollOrdered.Contains(pool[pick].Name);"));
 			Assert.That(body, Does.Contain("var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,\n\t\t\t\t\tRollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);"));
-			Assert.That(u, Does.Contain("if (!batch.Affords(cost) || !ReserveAdmits(batch, cost)\n\t\t\t\t\t\t|| depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))"));
-			Assert.That(body, Does.Contain("return batch.Affords(cost) && ReserveAdmits(batch, cost)\n\t\t\t\t\t&& !(rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));"));
+			Assert.That(u, Does.Contain("if ((!B6On && !batch.Affords(cost)) || !ReserveAdmits(batch, cost)\n\t\t\t\t\t\t|| depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))"));
+			Assert.That(body, Does.Contain("return (B6On || batch.Affords(cost)) && ReserveAdmits(batch, cost)\n\t\t\t\t\t&& !(rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));"));
 			Assert.That(u, Does.Contain("rollCash = new RollCash(batch, held, depthQueue, unpaidQueued);\n\t\t\t\t\tUbSubStart(0);"), "the cash state of this very pick");
 		}
 

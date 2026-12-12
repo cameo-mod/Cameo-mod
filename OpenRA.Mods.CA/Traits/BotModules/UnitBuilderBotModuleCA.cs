@@ -2513,7 +2513,7 @@ namespace OpenRA.Mods.CA.Traits
 					// NW-REGRESS-01 fix 1 (row unit_afford_weight): the price leaves the gates (cost 0); it is a roll weight now (ChooseRollUnit). The order still reserves the full price below.
 					cost = UnitGateCost(cost);
 
-					if (!batch.Affords(cost) || !ReserveAdmits(batch, cost)
+					if ((!B6On && !batch.Affords(cost)) || !ReserveAdmits(batch, cost)
 						|| depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
 					{
 						ObserveUnitCashAdmission(unit, cost, false, !batch.Affords(cost));
@@ -2779,7 +2779,7 @@ namespace OpenRA.Mods.CA.Traits
 						buildableInfo.Queue
 							.SelectMany(pq => AIUtils.FindQueues(player, pq))
 							.Where(q => q.BuildableItems().Any(b => b.Name == name)),
-						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo, batch, ReserveAdmits);
+						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo || B6On, batch, ReserveAdmits); // B6 gate 9: the external request reads pay-as-you-go on the armed path (no afford, no reserve)
 				}
 				else
 				{
@@ -3552,7 +3552,7 @@ namespace OpenRA.Mods.CA.Traits
 				var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,
 					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);
 				var cost = UnitGateCost(admission.GateCost);
-				return batch.Affords(cost) && ReserveAdmits(batch, cost)
+				return (B6On || batch.Affords(cost)) && ReserveAdmits(batch, cost)
 					&& !(rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
 			}
 
