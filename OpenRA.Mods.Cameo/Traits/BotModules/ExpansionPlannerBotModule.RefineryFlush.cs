@@ -30,6 +30,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<CPos> flushChangedCells = new();
 		readonly List<CPos> flushNearScratch = new();
 		readonly HashSet<long> flushStepped = new();
+		int flushPreparesLeft;
 		readonly HashSet<int> flushTouchingParked = new();
 		bool flushChangedAll;
 		bool flushHooked;
@@ -212,6 +213,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			flushChangedAll = false;
 			flushChangedCells.Clear();
 			flushStepped.Clear();
+			flushPreparesLeft = RefineryFlushSites.PreparesPerReplan;
 
 			var budget = RefineryFlushSites.ChecksPerReplan;
 			if (Target is FieldScore target && target.Index >= 0 && target.Index < fields.Count)
@@ -278,7 +280,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (flushNearScratch.Count == 0 && flushSites.Verdict(key, out _) == RefineryFlushVerdict.Pending && !flushSites.NeedsTests(key))
 				return 0;
 
-			flushSites.Prepare(key, cells, RefineryFlushSites.CellsKeyOf(cells), flushNearScratch, RefineryFlushSites.CellsKeyOf(flushNearScratch), flushAdjacent);
+			// G-REF-2 defect (2): a rebuild (zones and candidates) runs at most PreparesPerReplan times per replan; a field past the budget keeps its last verdict and skips this replan.
+			var cellsKey = RefineryFlushSites.CellsKeyOf(cells);
+			var frontierKey = RefineryFlushSites.CellsKeyOf(flushNearScratch);
+			if (flushSites.WouldRebuild(key, cellsKey, frontierKey))
+			{
+				if (flushPreparesLeft <= 0)
+					return 0;
+
+				flushPreparesLeft--;
+			}
+
+			flushSites.Prepare(key, cells, cellsKey, flushNearScratch, frontierKey, flushAdjacent);
 			if (!flushSites.Zones(key, out var zone0, out var zone1))
 				return 0;
 

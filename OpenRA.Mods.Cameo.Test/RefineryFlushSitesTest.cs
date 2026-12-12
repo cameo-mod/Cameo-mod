@@ -408,7 +408,85 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void ThePassRunsBeforeTheClaimOrderIsRebuilt()
+		public void TheDomainMatchesTheBoxDistanceReference()
+			{
+				// G-REF-2 defect (2): Domain reads box distances from a grid of the near tiles; the reference scans every near tile per candidate, as before the change.
+				var field = new List<CPos>();
+				for (var x = 20; x < 32; x++)
+					field.Add(new CPos(x, 20 + x % 3));
+				var zone0 = RefineryFlushSites.Dilate(field);
+				var zone1 = RefineryFlushSites.Dilate(zone0);
+				zone1.ExceptWith(zone0);
+				var near = new List<CPos>();
+				for (var i = 0; i < 40; i++)
+					near.Add(new CPos(15 + i * 7 % 30, 12 + i * 11 % 24));
+				var footprint = new[] { new CVec(0, 0), new CVec(1, 0), new CVec(0, 1), new CVec(1, 1), new CVec(2, 1) };
+				var min = new CVec(0, 0);
+				var max = new CVec(2, 1);
+
+				foreach (var adjacent in new[] { 0, 1, 2, 3 })
+					foreach (var cap in new[] { 192, 5 })
+					{
+						var actual = RefineryFlushSites.Domain(zone0, zone1, footprint, min, max, near, adjacent, cap, out var capped);
+						var expected = ReferenceDomain(zone0, zone1, footprint, min, max, near, adjacent, cap, out var referenceCapped);
+						Assert.That(actual, Is.EqualTo(expected), $"adjacent {adjacent} cap {cap}");
+						Assert.That(capped, Is.EqualTo(referenceCapped), $"adjacent {adjacent} cap {cap}");
+					}
+			}
+
+			static List<CPos> ReferenceDomain(IReadOnlyCollection<CPos> zone0, IReadOnlyCollection<CPos> zone1, CVec[] footprint, CVec min, CVec max,
+				List<CPos> near, int adjacent, int cap, out bool capped)
+			{
+				capped = false;
+				var result = new List<CPos>();
+				if (near.Count == 0 || footprint.Length == 0)
+					return result;
+
+				var seen = new HashSet<CPos>();
+				var scored = new List<(CPos Cell, int Dist)>();
+				void Consider(CPos z)
+				{
+					foreach (var off in footprint)
+					{
+						var tl = z - off;
+						if (!seen.Add(tl))
+							continue;
+
+						var d = RefineryFlushSites.BoxDistance(tl + min, tl + max, near);
+						if (d <= adjacent)
+							scored.Add((tl, d));
+					}
+				}
+
+				foreach (var z in zone0)
+					Consider(z);
+				foreach (var z in zone1)
+					Consider(z);
+
+				scored.Sort((a, b) => a.Dist != b.Dist ? a.Dist.CompareTo(b.Dist) : a.Cell.X != b.Cell.X ? a.Cell.X.CompareTo(b.Cell.X) : a.Cell.Y.CompareTo(b.Cell.Y));
+				var n = Math.Min(cap, scored.Count);
+				capped = scored.Count > cap;
+				for (var i = 0; i < n; i++)
+					result.Add(scored[i].Cell);
+
+				return result;
+			}
+
+			[Test]
+			public void ARebuildBudgetCapsThePreparesPerReplan()
+			{
+				Assert.That(RefineryFlushSites.PreparesPerReplan, Is.EqualTo(1));
+				var flush = Source(Flush);
+				Assert.That(flush, Does.Contain("flushPreparesLeft = RefineryFlushSites.PreparesPerReplan;"));
+				var gate = flush.IndexOf("if (flushSites.WouldRebuild(key, cellsKey, frontierKey))", StringComparison.Ordinal);
+				var prepare = flush.IndexOf("flushSites.Prepare(key, cells, cellsKey, flushNearScratch, frontierKey, flushAdjacent);", StringComparison.Ordinal);
+				Assert.That(gate, Is.GreaterThanOrEqualTo(0));
+				Assert.That(prepare, Is.GreaterThan(gate), "the rebuild is gated before Prepare");
+				Assert.That(flush, Does.Not.Contain("flushSites.Prepare(key, cells, RefineryFlushSites.CellsKeyOf(cells)"));
+			}
+
+			[Test]
+			public void ThePassRunsBeforeTheClaimOrderIsRebuilt()
 		{
 			var update = Section(Source(Planner), "void UpdateAnchorClaim(", "var tick = world.WorldTick;");
 			var pass = update.IndexOf("RefineryFlushReplan(buildingTiles);", StringComparison.Ordinal);
