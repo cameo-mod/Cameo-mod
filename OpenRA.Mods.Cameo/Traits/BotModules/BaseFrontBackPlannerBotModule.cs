@@ -368,7 +368,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return approach;
 		}
 
-		/// <summary>Approach cells a provider at <paramref name="cell"/> would newly cover (overlap with an own circle is waste).</summary>
 		/// <summary>PERF-BB-01 lane E (#2): the in-range and newly covered counts of one cell in ONE pass over the approach. Same counts as the two loops it
 		/// replaces (the in-range loop and NewCoverageCount); the approach was scanned twice per candidate before.</summary>
 		public static (int InRange, int NewCoverage) CoverageCounts(CPos cell, int rangeCells, IReadOnlyCollection<CPos> approach, IReadOnlySet<CPos> covered)
@@ -389,6 +388,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return (inRange, newCov);
 		}
 
+		/// <summary>Approach cells a provider at <paramref name="cell"/> would newly cover (overlap with an own circle is waste).</summary>
 		public static int NewCoverageCount(CPos cell, int rangeCells, IReadOnlyCollection<CPos> approach, IReadOnlySet<CPos> covered)
 		{
 			var n = 0;
