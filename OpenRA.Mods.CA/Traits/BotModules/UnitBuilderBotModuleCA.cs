@@ -794,6 +794,40 @@ namespace OpenRA.Mods.CA.Traits
 				Info.UnitRollFirstBoost, Info.UnitRollFirstRampTicks, Info.UnitRollFirstCap,
 				Info.CoreFocusSharePct, Info.CoreFocusCount, Info.CoreFocusMaxPct, Info.CoreFocusBankPct, Info.TechLeanTopPct, Info.TechLeanBankPct,
 				Info.UnitRollFirstDueTicks, Info.UnitRollFirstDueCash);
+		// ub.roll.* learnables (the table's override seam): a learned value is the yaml prior scaled by the provider's permille (RefineryLearn's rule) and clamped to the knob's bounds.
+		// With no provider, or no value for the knob, the override is cleared and the yaml value stands (behaviour unchanged).
+		IBotLearnedKnobs rollKnobs;
+		bool rollKnobsResolved;
+		int rollKnobsTick = int.MinValue;
+
+		// The floor's fixed hard bound (not learned): min > 0 so production never fully stops, max <= 100.
+		const int RollFloorMin = 1;
+		const int RollFloorMax = 100;
+
+		void ResolveRollKnob(string key, int prior, int min, int max)
+		{
+			if (rollKnobs != null && rollKnobs.TryResolvePermille("ub.roll." + key, out var permille))
+				RollParameters.Override(key, (int)Math.Clamp(((long)prior * Math.Max(0, permille) + 500) / 1000, min, max));
+			else
+				RollParameters.ClearOverride(key);
+		}
+
+		// Once per world tick: every roll of the tick sees the same learned values.
+		void ApplyLearnedRollKnobs()
+		{
+			if (rollKnobsTick == world.WorldTick)
+				return;
+
+			rollKnobsTick = world.WorldTick;
+			if (!rollKnobsResolved)
+			{
+				rollKnobsResolved = true;
+				rollKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			}
+
+			ResolveRollKnob(UnitRollTable.FloorKey, Info.UnitRollFloorPct, RollFloorMin, RollFloorMax);
+		}
+
 		string rollPersonality = "";
 		bool rollFirst;
 
@@ -3393,6 +3427,8 @@ namespace OpenRA.Mods.CA.Traits
 				PickEmpty(queue, skip.Count, new HashSet<string>(StringComparer.Ordinal));
 				return null;
 			}
+
+			ApplyLearnedRollKnobs();
 
 			var items = new List<ActorInfo>();
 			rollExcluded.Clear();

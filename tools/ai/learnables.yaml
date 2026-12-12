@@ -781,6 +781,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ub.roll.floor:
+        rank: 260
+        name: Unit roll floor, percent of the mean weight, so every listed type keeps a chance (UNIT-ALL-01 UnitRollFloorPct; hard bound 1..100)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCA
+        knob: UnitRollFloorPct
+        bounds: min=1,max=100,safety_floor=1,unit=percent
+        prior: 5
+        feature_schema: S.army_value,S.bank,personality
+        credit_metric: unit_roll_composition_residual
+        scope_keys: faction,matchup
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     ub.upg_cash_reserve:
         rank: 55
         name: Protected cash reserve an upgrade start must leave (UPGRADE-GATE-01, ablation row upg_gate)
