@@ -179,5 +179,38 @@ class GateManifestCheckTest(unittest.TestCase):
         self.assertEqual(code, 2, buf.getvalue())
 
 
+    def test_mode_only_difference_is_a_gap(self):
+        self.commit("base.txt", "base\n", "base")
+        self.checkout_new("side", "main")
+        (self.repo / "x.txt").write_text("same\n", encoding="utf-8")
+        git(self.repo, "add", "x.txt")
+        git(self.repo, "update-index", "--chmod=+x", "x.txt")
+        git(self.repo, *IDENT, "commit", "-q", "-m", "reviewed: executable")
+        reviewed = git(self.repo, "rev-parse", "HEAD")
+        self.checkout("main")
+        equivalent = self.commit("x.txt", "same\n", "equivalent: plain mode")
+        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
+        code, out = self.run_main(text, "main", "--verify-equivalence")
+        self.assertEqual(code, 1, out)
+        self.assertIn("mode, type or object", out)
+
+    def test_equivalent_off_tip_is_a_gap_without_verify_too(self):
+        self.commit("base.txt", "base\n", "base")
+        self.checkout_new("side", "main")
+        reviewed = self.commit("x.txt", "same\n", "reviewed change")
+        self.checkout("main")
+        self.checkout_new("other", "main")
+        equivalent = self.commit("x.txt", "same\n", "equivalent off the tip")
+        self.checkout("main")
+        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
+        code, out = self.run_main(text, "main")
+        self.assertEqual(code, 1, out)
+        self.assertIn("not in the tip history", out)
+
+    def test_git_failure_is_raised_not_read_as_not_an_ancestor(self):
+        self.commit("base.txt", "base\n", "base")
+        with self.assertRaises(gm.GateError):
+            gm.is_ancestor(str(self.repo), "not-a-commit-anywhere", "main")
+
 if __name__ == "__main__":
     unittest.main()
