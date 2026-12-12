@@ -223,6 +223,14 @@ class ReceiptWriterTests(unittest.TestCase):
         self.assertEqual(code, 5, message)
         self.assertTrue((self.logs / writer.RECEIPT).exists())
 
+    def test_retire_refuses_a_version_of_true(self):
+        # True == 1 in Python: the fitter's _is_int refuses it, so the writer must refuse it too (Workhorse nit).
+        text = '{"receipt": "learn_all_game", "version": true, "game_id": "%s", "seq": 5}\n' % UID
+        (self.logs / writer.RECEIPT).write_text(text, encoding="utf-8")
+        code, message = writer.retire_receipt(str(self.logs))
+        self.assertEqual(code, 5, message)
+        self.assertTrue((self.logs / writer.RECEIPT).exists())
+
     # Damaged lines (F1): a damaged line poisons only the games next to it; a file fault refuses (exit 5).
 
     def test_damaged_line_next_to_the_key_is_invalid_and_writes_nothing(self):

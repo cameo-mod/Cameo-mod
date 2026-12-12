@@ -131,7 +131,7 @@ def retire_receipt(logs_dir):
         data = json.loads(text)
         if not isinstance(data, dict) or set(data) != FIELDS:
             raise Refused("%s does not hold exactly the four receipt fields" % path)
-        if data["receipt"] != KIND or data["version"] != VERSION:
+        if data["receipt"] != KIND or type(data["version"]) is not int or data["version"] != VERSION:
             raise Refused("%s is not a %s version %d receipt" % (path, KIND, VERSION))
         game_id, seq = data["game_id"], data["seq"]
         if not isinstance(game_id, str) or not GAME_ID.match(game_id):
