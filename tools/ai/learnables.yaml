@@ -1803,6 +1803,96 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_until_fight_quote_armed
+    contest.t1_ticks:
+        rank: 172
+        name: "C1 contest ramp point 1 (design 02 section 3.1): the tick where the contest order's minimum squad is point 1's units (prior 2850; bounds x0.5-x2). Read by SquadManagerBotModuleCA.ContestRamp.cs under ContestOrder only; off = the priors."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ContestRamp.cs:SquadManagerBotModuleCA
+        knob: ContestT1Ticks
+        bounds: min=1425,max=5700,safety_floor=1425,unit=ticks
+        prior: 2850
+        feature_schema: S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: contest_exchange
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_until_contest_order_armed
+    contest.t2_ticks:
+        rank: 173
+        name: "C1 contest ramp point 2 (design 02 section 3.1): the tick where the contest order's minimum squad is point 2's units (prior 4500; bounds x0.5-x2). Read by SquadManagerBotModuleCA.ContestRamp.cs under ContestOrder only; off = the priors."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ContestRamp.cs:SquadManagerBotModuleCA
+        knob: ContestT2Ticks
+        bounds: min=2250,max=9000,safety_floor=2250,unit=ticks
+        prior: 4500
+        feature_schema: S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: contest_exchange
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_until_contest_order_armed
+    contest.t3_ticks:
+        rank: 174
+        name: "C1 contest ramp point 3 (design 02 section 3.1): the tick where the contest order's minimum squad is point 3's units (prior 6750; bounds x0.5-x2). Read by SquadManagerBotModuleCA.ContestRamp.cs under ContestOrder only; off = the priors."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ContestRamp.cs:SquadManagerBotModuleCA
+        knob: ContestT3Ticks
+        bounds: min=3375,max=13500,safety_floor=3375,unit=ticks
+        prior: 6750
+        feature_schema: S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: contest_exchange
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_until_contest_order_armed
+    contest.u1_units:
+        rank: 175
+        name: "C1 contest ramp point 1 units (design 02 section 3.1): the minimum contest squad at point 1 on the Hard line (prior 3; bounds 2-6). Read by SquadManagerBotModuleCA.ContestRamp.cs under ContestOrder only; off = the priors."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ContestRamp.cs:SquadManagerBotModuleCA
+        knob: ContestU1Units
+        bounds: min=2,max=6,safety_floor=2,unit=units
+        prior: 3
+        feature_schema: S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: contest_exchange
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_until_contest_order_armed
+    contest.u2_units:
+        rank: 176
+        name: "C1 contest ramp point 2 units (design 02 section 3.1): the minimum contest squad at point 2 on the Hard line (prior 8; bounds 4-16). Read by SquadManagerBotModuleCA.ContestRamp.cs under ContestOrder only; off = the priors."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ContestRamp.cs:SquadManagerBotModuleCA
+        knob: ContestU2Units
+        bounds: min=4,max=16,safety_floor=4,unit=units
+        prior: 8
+        feature_schema: S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: contest_exchange
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_until_contest_order_armed
+    contest.u3_units:
+        rank: 177
+        name: "C1 contest ramp point 3 units (design 02 section 3.1): the minimum contest squad at point 3 on the Hard line (prior 24; bounds 12-40). Read by SquadManagerBotModuleCA.ContestRamp.cs under ContestOrder only; off = the priors."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ContestRamp.cs:SquadManagerBotModuleCA
+        knob: ContestU3Units
+        bounds: min=12,max=40,safety_floor=12,unit=units
+        prior: 24
+        feature_schema: S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: contest_exchange
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_until_contest_order_armed
     est.unlocated_place_permille:
         rank: 170
         name: "How much of the place term of UnlocatedAt counts: the share of an enemy's unlocated army assumed near a cell (design E1 3.2; 1000 = the plain distance share; no reader until E3)"

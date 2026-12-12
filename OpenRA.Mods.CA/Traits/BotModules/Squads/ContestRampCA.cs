@@ -12,20 +12,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
 	/// <summary>
 	/// C1 contest ramp (design 02 section 3.1). The minimum contest squad grows with game time, piecewise linear through three learned points
-	/// (contest.t1..t3_ticks, contest.u1..u3_units), flat before point 1 and after point 3. The unit points are written at the Hard line
-	/// (<see cref="ReferenceWaveMinUnits"/>) and scale by the tier's WaveMinUnits / 12; the value floor is units x WaveMinValue / WaveMinUnits.
-	/// A tier with bar 0 has no contest order. Pure: integer maths, no RNG, no state; the caller passes the resolved (learned) values.
+	/// (contest.t1..t3_ticks, contest.u1..u3_units), flat before point 1 and after point 3. The unit points are written at the Hard line: the
+	/// tier scales them by its WaveMinUnits over the Hard WaveMinUnits (passed by the caller, so a tier retune cannot silently de-scale the ramp).
+	/// The value floor is units x WaveMinValue / WaveMinUnits. A tier with bar 0 has no contest order. Pure: integer maths, no RNG, no state, and no
+	/// priors of its own: the caller passes the resolved (learned) values, whose priors are the registered ones (learnables.yaml).
 	/// </summary>
 	public static class ContestRampCA
 	{
-		/// <summary>The Hard line the unit points are written at (WaveMinUnits 12).</summary>
-		public const int ReferenceWaveMinUnits = 12;
-
-		/// <summary>The three learned points, as the USER's record gives them (priors; the learned multipliers start at 1000 in every scope).</summary>
-		public readonly record struct Ramp(int T1, int T2, int T3, int U1, int U2, int U3)
-		{
-			public static readonly Ramp Priors = new(2850, 4500, 6750, 3, 8, 24);
-		}
+		/// <summary>The three learned points and the unit points at each of them.</summary>
+		public readonly record struct Ramp(int T1, int T2, int T3, int U1, int U2, int U3);
 
 		/// <summary>The units the ramp asks at this tick, before the tier scale: point 1's units before point 1, point 3's after point 3, linear between.</summary>
 		public static int UnitsAt(Ramp ramp, int now)
@@ -41,13 +36,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				: Lerp(ramp.U2, ramp.U3, now - ramp.T2, ramp.T3 - ramp.T2);
 		}
 
-		/// <summary>The ramp's units scaled to a tier: units x tierWaveMinUnits / 12, rounded half up. A tier with bar 0 (or less) has no contest order: 0.</summary>
-		public static int TierUnits(int units, int tierWaveMinUnits)
+		/// <summary>
+		/// The ramp's units scaled to a tier: units x tierWaveMinUnits / hardWaveMinUnits, rounded half up. A tier with bar 0 (or less), or a Hard bar
+		/// that is not positive, has no contest order: 0.
+		/// </summary>
+		public static int TierUnits(int units, int tierWaveMinUnits, int hardWaveMinUnits)
 		{
-			if (tierWaveMinUnits <= 0)
+			if (tierWaveMinUnits <= 0 || hardWaveMinUnits <= 0)
 				return 0;
 
-			return (int)(((long)System.Math.Max(0, units) * tierWaveMinUnits + ReferenceWaveMinUnits / 2) / ReferenceWaveMinUnits);
+			return (int)(((long)System.Math.Max(0, units) * tierWaveMinUnits + hardWaveMinUnits / 2) / hardWaveMinUnits);
 		}
 
 		/// <summary>The value floor for the tier units: tierUnits x WaveMinValue / WaveMinUnits. A tier with bar 0 has no floor: 0.</summary>
