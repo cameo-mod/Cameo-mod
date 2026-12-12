@@ -350,6 +350,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"and holds the stall clock for at most CrawlMaxPause ticks from the hold start on the committed goal. Needs crawl_goal_commit. Off = the challenger is the best score of all fields and the release returns the itinerary head.")]
 		public readonly bool CrawlGoalFlapGuard = false;
 
+		[Desc("CRAWL FULL COMMIT S2, D4 GOAL HOLD (ablation row crawl_goal_hold; CRAWL_FULL_COMMIT_DESIGN_02, USER 12-12): a committed crawl goal is kept until it is reached, gone or blocked.",
+			"No other field takes it, whatever its score (the learned commit margin is left to the pick). A goal the plan no longer scores ends with its cause: an own refinery that serves it reads as reached,",
+			"a parked goal ends with the reason of its park (blocked_no_path, blocked_no_forward). Needs crawl_goal_commit. Off = the goal is judged as before and a better field may take it (beaten_by_margin).")]
+		public readonly bool CrawlGoalHold = false;
+
 		[Desc("CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4): the queue probes the crawl's forward search before it claims the link.",
 			"A proven exhaustion refuses the claim of the crawl want, so the cash stays and the QUEUE-BUSY rescue starts the next legal item by need (the target parks as CrawlLinkNoAdvance does); when the rescue finds nothing,",
 			"the link starts as on master if it is affordable and a legal base cell exists. A found cell is re-tested and reused at placement (row crawl_link_probe). Only on a queue whose QUEUE-BUSY rescue is on.",
@@ -1510,6 +1515,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			crawlParkedUntil[idx] = tick + Info.CrawlStickyExpiryTicks;
+			crawlParkWhy.Remove(idx);
 			scores.RemoveAt(at);
 			RecordCrawlGoalReleased("stalled_parked");
 			crawlCommitIndex = -1;
@@ -2827,6 +2833,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			crawlParkedUntil[Target.Value.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
+			NoteCrawlParkWhy(Target.Value.Index, CrawlGoalHold.BlockedNoForward);
 			wantedLinkBuilding = null;
 			RecordCrawlRefusal("no_forward_cell", Target);
 #if CAMEO_DEV_LOGGING
@@ -4804,6 +4811,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!FieldPresent(field != null, field?.ResourceCellsCount ?? 0, initialCells.ContainsKey(i)))
 				{
 					NoteCrawlGoalDrop(i, CrawlLostCause.Depleted);
+					HoldCrawlGoalDrop(i, CrawlLostCause.Depleted);
 					continue;
 				}
 
@@ -4829,12 +4837,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					owned += value > 0 ? 1 : 0;
 					NoteCrawlGoalDrop(i, CrawlLostCause.OfTaken(value));
+					HoldCrawlGoalDrop(i, CrawlLostCause.OfTaken(value));
 					continue;
 				}
 
 				if (parkedUntil.TryGetValue(i, out var until) && world.WorldTick < until)
 				{
 					NoteCrawlGoalDrop(i, CrawlLostCause.Parked);
+					HoldCrawlGoalDrop(i, CrawlLostCause.Parked);
 					continue;
 				}
 
@@ -4843,6 +4853,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if ((Info.UseCrawlSafety || CrawlAdvanceOnlyOn) && crawlParkedUntil.TryGetValue(i, out var lossUntil) && world.WorldTick < lossUntil)
 				{
 					NoteCrawlGoalDrop(i, CrawlLostCause.CrawlParked);
+					HoldCrawlGoalDrop(i, CrawlLostCause.CrawlParked);
 					continue;
 				}
 
@@ -4850,6 +4861,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				NoteCrawlGoalAllyYield(i, center, allyClaims);
 				if (YieldToAllyClaim(allyClaims, world.Map.CenterOfCell(center), player.ClientIndex, Info.AllyClaimRadiusCells))
 				{
+					HoldCrawlGoalDrop(i, CrawlLostCause.TakenAlly);
 					TraceAllyDedupe(i, center, allyClaims);
 					continue;
 				}
@@ -5842,6 +5854,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						NoteParityPauseBound(crawlPauseSince);
 #endif
 					crawlParkedUntil[Target.Value.Index] = pauseTick + Info.CrawlPauseParkTicks;
+					crawlParkWhy.Remove(Target.Value.Index);
 					RecordCrawlRefusal("pause_bound_parked", Target);
 					RecordCrawlGoalReleased("pause_bound_parked");
 					crawlCommitIndex = -1;
@@ -6016,6 +6029,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (bound > 0 && worst >= bound)
 				{
 					crawlParkedUntil[Target.Value.Index] = tick + Info.LossParkTicks;
+					crawlParkWhy.Remove(Target.Value.Index);
 #if CAMEO_DEV_LOGGING
 					var parked = string.Format(
 						"AI ({0}): CRAWL-SAFETY parked target field {1} for {2} ticks — {3} links lost near {4} at tick {5}",

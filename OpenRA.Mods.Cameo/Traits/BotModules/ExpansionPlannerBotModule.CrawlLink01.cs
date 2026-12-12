@@ -147,6 +147,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
+			NoteCrawlParkWhy(target.Index, CrawlGoalHold.BlockedNoForward);
 			crawlTargetEdge = null;
 			RecordCrawlRefusal("in_reach_no_link", target);
 #if CAMEO_DEV_LOGGING

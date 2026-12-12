@@ -146,6 +146,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var at = scores.FindIndex(s => s.Index == goalIndex);
 			var present = at >= 0;
 			var goal = present ? scores[at] : default;
+
+			// crawl_goal_hold (CRAWL_FULL_COMMIT S2, D4): no challenger is read; the goal ends only when it is reached, gone or blocked.
+			if (CrawlGoalHoldOn)
+				return KeepHeldGoal(goalIndex, present, goal, yards, teamClaimCenters, itinerary);
+
 			var challenger = double.NaN;
 			var challengerIndex = -1;
 			var challengerAt = -1;
@@ -251,7 +256,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!CrawlGoalCommitOn || crawlCommitIndex < 0 || !CrawlDecisionLogOn)
 				return;
 
-			RecordCrawlGoal("crawl_goal_release", reason, crawlCommitIndex, -1, -1, CrawlCommitMarginLearned);
+			RecordCrawlGoal("crawl_goal_release", HoldReleaseReason(reason), crawlCommitIndex, -1, -1, CrawlCommitMarginLearned);
 		}
 
 		string crawlRefusalKey;
