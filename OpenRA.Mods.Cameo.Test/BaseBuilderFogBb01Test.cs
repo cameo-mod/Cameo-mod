@@ -28,7 +28,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ResourceYardScoringCountsOnlyEnemiesThisPlayerCanSee()
 		{
 			var b = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
-			Assert.That(b, Does.Contain(".Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy && a.CanBeViewedByPlayer(player)) - refs;"));
+			Assert.That(b, Does.Contain(".Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy && (!FogSeenOnly || a.CanBeViewedByPlayer(player))) - refs;"));
 			Assert.That(b, Does.Not.Contain(".Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy) - refs;"), "the unfiltered enemy count is gone");
 		}
 
@@ -36,9 +36,16 @@ namespace OpenRA.Mods.Cameo.Test
 		public void SellDecisionCountsOnlyEnemyUnitsThisPlayerCanSee()
 		{
 			var b = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
-			Assert.That(b, Does.Contain(".Where(a => IsEnemyGroundUnit(a) && a.CanBeViewedByPlayer(player)).ToList();"));
+			Assert.That(b, Does.Contain(".Where(a => IsEnemyGroundUnit(a) && (!FogSeenOnly || a.CanBeViewedByPlayer(player))).ToList();"));
 			Assert.That(b, Does.Not.Contain(".Where(IsEnemyGroundUnit).ToList();"), "the unfiltered enemy list is gone");
 			Assert.That(b, Does.Contain(".Where(IsAllyGroundUnit).ToList();"), "the ally count is unchanged");
+		}
+		[Test]
+		public void TheFogFilterIsGenericbotOnlyAndDefaultsOff()
+		{
+			var b = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
+			Assert.That(b, Does.Contain("public readonly bool FogSeenOnlyEnemies = false;"));
+			Assert.That(b, Does.Contain("public bool FogSeenOnly => Info.FogSeenOnlyEnemies && switchesActive;"));
 		}
 	}
 }
