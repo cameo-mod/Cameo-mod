@@ -47,6 +47,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>TP-2 S2-LEDGER (Fable A3): the serial of this squad's last ledger plan; a shooter's kept reservation must carry it.</summary>
 		public int LedgerPlan;
 
+		/// <summary>FOCUS-FIRE P0 (A, measuring only): this squad's counters since the last tp_visit row (SquadManagerBotModuleCA.TargetPrioMeasure.cs). No decision reads them.</summary>
+		public int WinVisits, WinShooters, WinPlanned, WinFree, WinTargets, WinNoTargetVisits, WinNoVolley, WinNotInBlock, WinReleased;
+
 		// Reused per plan (no allocation after the first visits).
 		public readonly List<Actor> Shooters = new();
 		public readonly List<Actor> Targets = new();
@@ -633,6 +636,11 @@ namespace OpenRA.Mods.CA.Traits
 			var approximate = false;
 			var steps = 0;
 
+			// FOCUS-FIRE P0 (A, measuring only): which free shooters never had a positive volley against any candidate (tp_visit free_no_volley).
+			var measure = DecisionLogOn;
+			if (measure)
+				tpHadVolley.Clear();
+
 			// TP-2 S2-LEDGER (row tp_ledger, default off): shots since the last sample, then this plan replaces the squad's reservations.
 			var ledger = TpLedgerOn;
 			long ledgerWork = 0;
@@ -701,6 +709,9 @@ namespace OpenRA.Mods.CA.Traits
 						if (!modelled || volley <= 0)
 							continue;
 
+						if (measure)
+							tpHadVolley.Add(free[i]);
+
 						var p = TargetPrioAllocator.Pair(i, j);
 						alloc.Volley[p] = volley;
 						alloc.Impact[p] = impact;
@@ -752,6 +763,8 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			st.LastPairs = pairs;
+			if (measure)
+				TpVisitNoVolley(st, free);
 
 			// Fable A5 (row tp_ledger only): the ledger work of this visit is charged to the pair quota; off = no charge, the S2 (f) cost.
 			if (ledger)
@@ -843,7 +856,14 @@ namespace OpenRA.Mods.CA.Traits
 			decisionHub.Decisions.Commit(line);
 		}
 
-		/// <summary>One changed assignment (06 section 8): shooter, target, reason.</summary>
+		/// <summary>FOCUS-FIRE P0 (A): the target's shown health in percent (100 when it has no health trait), for the tp_assign row only.</summary>
+		static int TpHpPct(Actor target)
+		{
+			var health = target.TraitOrDefault<IHealth>();
+			return health == null || health.MaxHP <= 0 ? 100 : (int)(100L * health.HP / health.MaxHP);
+		}
+
+		/// <summary>One changed assignment (06 section 8): shooter, target, reason (P0 A: plus the two types and the target's health percent).</summary>
 		internal void TpLogAssign(Actor member, Actor target, TargetPrioAssignReason reason)
 		{
 			if (!DecisionLogOn)
@@ -859,7 +879,10 @@ namespace OpenRA.Mods.CA.Traits
 					_ => "kill_set"
 				})
 				.Long("shooter", member.ActorID)
-				.Long("target", target.ActorID));
+				.Long("target", target.ActorID)
+				.Str("shooter_type", member.Info.Name)
+				.Str("target_type", target.Info.Name)
+				.Int("target_hp_pct", TpHpPct(target)));
 		}
 	}
 }

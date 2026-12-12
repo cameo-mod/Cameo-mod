@@ -119,6 +119,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var manager = owner.SquadManager;
 			var scanned = owner.World.FindActorsInCircle(centre, radius).Where(manager.IsPreferredObservedEnemyUnit).ToList();
 			var st = manager.TargetPrioPlan(owner, scanned, members, purpose, strike);
+			manager.TpVisitNote(owner, st, members?.Count ?? owner.Units.Count);
 			var handled = new HashSet<Actor>();
 			foreach (var pass in TargetPrioPasses)
 			{

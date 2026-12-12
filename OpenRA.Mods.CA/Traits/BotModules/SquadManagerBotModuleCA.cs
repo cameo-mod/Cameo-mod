@@ -1887,6 +1887,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void BotTickBody(IBot bot)
 		{
+			// FOCUS-FIRE P0 (A): the tp_visit rows (observation only; nothing happens without the decision sink).
+			TpVisitFlush();
+
 #if CAMEO_DEV_LOGGING
 			// RAID-HARV-01 P3 (DEV only): the post-release raid watches, once per 25 ticks and only while one is open.
 			RaidLogPass();
