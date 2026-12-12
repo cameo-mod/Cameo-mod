@@ -96,6 +96,22 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheQuotaBudgetCountsTheAdmissionChargeOnce()
+		{
+			// Terra 03: quota 100, used 90 (holds the admission 80), primary 20. Without the true-up the admission stays and counts once: 10 left, the total ends at 100, not 160.
+			Assert.That(TargetPrioSecondary.Budget(100, 90, 80, 20, false), Is.EqualTo(10));
+
+			// With the true-up the admission is replaced by the primary pairs: 90 - 80 + 20 = 30 charged, 70 left (the total ends at 100).
+			Assert.That(TargetPrioSecondary.Budget(100, 90, 80, 20, true), Is.EqualTo(70));
+
+			// Never negative; huge inputs do not wrap.
+			Assert.That(TargetPrioSecondary.Budget(100, 500, 80, 20, false), Is.EqualTo(0));
+			Assert.That(TargetPrioSecondary.Budget(100, 20, 80, 60, true), Is.EqualTo(100 - (20 - 80 + 60)));
+			Assert.That(TargetPrioSecondary.Budget(int.MaxValue, 0, int.MaxValue, 0, true), Is.EqualTo(int.MaxValue));
+			Assert.That(TargetPrioSecondary.Budget(1, int.MaxValue, 0, int.MaxValue, true), Is.EqualTo(0));
+		}
+
+		[Test]
 		public void LargeValuesDoNotOverflow()
 		{
 			var s = New(2, 1);
@@ -227,7 +243,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(pass, Is.GreaterThan(open).And.LessThan(done), "the pass sits between the last group and the pair count");
 			Assert.That(m, Does.Contain("var secondary = TpSecondaryOn;"));
 			Assert.That(m, Does.Contain("var evaluated = PlanSecondary(st, free, budget, table, ledger, now);"), "the evaluated pairs are charged to the quota");
-			Assert.That(m, Does.Contain("var budget = Math.Max(0, Math.Max(1, Info.TargetPrioPairQuota) - (tpPairsUsed - st.AdmitCost + pairs));"), "the quota is checked before any volley is computed");
+			Assert.That(m, Does.Contain("var budget = TargetPrioSecondary.Budget(Math.Max(1, Info.TargetPrioPairQuota), tpPairsUsed, st.AdmitCost, pairs, TpQuotaFairOn);"), "the quota is checked before any volley is computed");
 			Assert.That(m, Does.Contain("for (var i = 0; i < count && evaluated < budget; i++)"));
 			Assert.That(m, Does.Contain("if (budget <= 0)\n\t\t\t\treturn 0;"), "an exhausted quota ends the pass before the work");
 			Assert.That(m, Does.Contain("if (i < count && sec.Assigned[i] >= 0)"));

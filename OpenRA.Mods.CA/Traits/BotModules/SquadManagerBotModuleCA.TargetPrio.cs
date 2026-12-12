@@ -828,7 +828,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (secondary && free.Count > 0 && secActors.Count > 0)
 			{
 				// The pair quota is checked before any volley is computed: what is left of it after this squad's primary pairs (the admission charge is trued up to them).
-				var budget = Math.Max(0, Math.Max(1, Info.TargetPrioPairQuota) - (tpPairsUsed - st.AdmitCost + pairs));
+				var budget = TargetPrioSecondary.Budget(Math.Max(1, Info.TargetPrioPairQuota), tpPairsUsed, st.AdmitCost, pairs, TpQuotaFairOn);
 				var evaluated = PlanSecondary(st, free, budget, table, ledger, now);
 				pairs += evaluated;
 

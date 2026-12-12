@@ -9,6 +9,8 @@
  */
 #endregion
 
+using System;
+
 namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>
@@ -56,6 +58,17 @@ namespace OpenRA.Mods.CA.Traits
 		readonly int[] order = new int[MaxShooters];
 
 		public static int Pair(int shooter, int target) => shooter * MaxTargets + target;
+
+		/// <summary>
+		/// The pairs the secondary pass may still evaluate. <paramref name="used"/> = the bot's pairs charged this tick (it already holds this squad's admission charge
+		/// <paramref name="admit"/>). With the S2 (f) true-up (<paramref name="fair"/>) the admission charge is replaced by the primary pairs actually evaluated, so those
+		/// replace it in the sum; without it the admission charge stays and counts once. Never negative.
+		/// </summary>
+		public static int Budget(int quota, int used, int admit, int primary, bool fair)
+		{
+			var charged = fair ? (long)used - admit + primary : used;
+			return (int)Math.Max(0, Math.Min(int.MaxValue, (long)quota - charged));
+		}
 
 		public void Reset(int shooters, int targets)
 		{
