@@ -1820,7 +1820,7 @@ namespace OpenRA.Mods.CA.Traits
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
 							// so its bank never drops during the pass and only the reserve-gated item checks stop spending (Sonnet LOW 2).
 							var bankNow = (long)playerResources.Cash + playerResources.Resources;
-							if (ProdBusyCA.StopCategorySweep(AllCategoriesOn, saturated, bankNow,
+							if (!(B6On && AllCategoriesOn) && ProdBusyCA.StopCategorySweep(AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
 								return true;
@@ -2343,7 +2343,13 @@ namespace OpenRA.Mods.CA.Traits
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below
 					// the bar. The reserved bank counts — emitted orders are spent cash.
 					if (saturated && !ProductionSaturationCA.Saturated(batch.BankLeft, BankSaturationThreshold))
-						break;
+					{
+						// B6 gate 17 (C8): saturation ends here; the rest of the fill follows the normal (not saturated) rule. Off = break, today.
+						if (!B6On)
+							break;
+
+						saturated = false;
+					}
 
 					// PR-2: the queue (plus what this pass already ordered into it) covers the gap: stop.
 					var held = queuedItems + batch.PendingOf(queue);
