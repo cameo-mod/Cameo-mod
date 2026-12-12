@@ -260,5 +260,37 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(core.Remembered(0).Select(r => r.ActorID).ToArray(), Is.EqualTo(table.Keys.OrderBy(k => k).ToArray()));
 			Assert.That(table.Count, Is.GreaterThan(0).And.LessThan((int)id - 1), "the fixture forgets some and keeps some");
 		}
+
+		[Test]
+		public void N2_ACaptureMovesTheRecordToTheNewOwnerAtOnce()
+		{
+			var core = NewCore();
+			Pass(core, 10, Live((0, 5, A, true)), NoFrozen, NothingSeen);
+			Pass(core, 20, Live((1, 5, A, true)), NoFrozen, NothingSeen);
+			Assert.That(Ids(core, 0), Is.Empty, "the old owner's record is gone at once");
+			Assert.That(Ids(core, 1), Is.EqualTo(new uint[] { 5 }));
+			Assert.That(core.TryGet(5, out var record), Is.True);
+			Assert.That(record.Last, Is.EqualTo(20), "the reader gets the new owner's record, not a stale one");
+		}
+
+		[Test]
+		public void N2_AStaleFrozenOwnerDoesNotUndoWhatIsInViewThisPass()
+		{
+			var core = NewCore();
+			Pass(core, 10, Live((0, 5, A, true)), NoFrozen, NothingSeen);
+			Pass(core, 20, Live((1, 5, A, true)), new[] { (0, 5u, A) }, NothingSeen);
+			Assert.That(Ids(core, 0), Is.Empty, "a frozen record of the old owner does not displace the live sighting");
+			Assert.That(Ids(core, 1), Is.EqualTo(new uint[] { 5 }));
+		}
+
+		[Test]
+		public void ATopUpGrowsTheGenerationSoACachedViewIsInvalidated()
+		{
+			var core = NewCore();
+			Pass(core, 10, Live((0, 5, A, true)), NoFrozen, NothingSeen);
+			var before = core.Generation;
+			core.Touch();
+			Assert.That(core.Generation, Is.EqualTo(before + 1));
+		}
 	}
 }

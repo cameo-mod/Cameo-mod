@@ -50,7 +50,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			visibleHarvesters = 0;
 			teamServing = team.Serve();
-			if (!teamServing || !team.Covers(enemy))
+			if (!teamServing)
+			{
+				// F2: a declined tick runs the old walk, but the board served this bot's Rebuilds so far and its own table was never written. Seed it from the team table first,
+				// so the walk starts from what the bot remembered and not from an empty (or very old) table. Verify mode keeps the own table as the comparison base.
+#if CAMEO_DEV_LOGGING
+				if (!info.VerifyTeamMemory)
+#endif
+					SeedTable(Table(enemy), team.Remembered(enemy));
+				return false;
+			}
+
+			if (!team.Covers(enemy))
 				return false;
 
 #if CAMEO_DEV_LOGGING
@@ -79,6 +90,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return false;
 
 			return true;
+		}
+
+		/// <summary>F2 (pure): puts the team's records into the bot's own table for the ids it does not hold (its own, newer records win). The records are never mutated after they are built, so the references are shared.</summary>
+		internal static int SeedTable(Dictionary<uint, ObservedActor> table, IEnumerable<ObservedActor> teamRecords)
+		{
+			var seeded = 0;
+			foreach (var record in teamRecords)
+				if (!table.ContainsKey(record.ActorID))
+				{
+					table[record.ActorID] = record;
+					seeded++;
+				}
+
+			return seeded;
 		}
 
 		bool TeamReads(OpenRA.Player enemy) => teamServing && TeamMemoryOn && team.Covers(enemy);

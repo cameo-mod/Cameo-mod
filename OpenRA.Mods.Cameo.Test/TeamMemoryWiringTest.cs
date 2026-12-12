@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -88,7 +89,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var glue = Source(GlueFile);
 			Assert.That(glue, Does.Contain("internal bool TeamMemoryOn => team != null && info.TeamMemory01 && !ablateTeamMemory.Off(viewer, AblationIds.TeamMemory);"), "switch, board and the ablation row");
 			Assert.That(glue, Does.Contain("bool TeamReads(OpenRA.Player enemy) => teamServing && TeamMemoryOn && team.Covers(enemy);"), "an uncovered enemy keeps the per-bot table");
-			Assert.That(glue, Does.Contain("teamServing = team.Serve();\n\t\t\tif (!teamServing || !team.Covers(enemy))\n\t\t\t\treturn false;"), "a declined tick runs the old walk");
+			Assert.That(glue, Does.Contain("teamServing = team.Serve();\n\t\t\tif (!teamServing)\n\t\t\t{"), "a declined tick runs the old walk (after seeding the own table)");
+			Assert.That(glue, Does.Contain("if (!team.Covers(enemy))\n\t\t\t\treturn false;"), "an enemy the board does not cover keeps the old walk");
 
 			// The Rebuild itself did not change: it still calls the one Observe and the one SnapshotFrozen, whose guard lives in the fog memory (the old pins stay).
 			var situation = Source(SituationFile);
@@ -108,23 +110,23 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(TeamMemoryBoard.WithinBudget(long.MaxValue), Is.False, "no overflow");
 
 			var board = Source(BoardFile);
-			Assert.That(board, Does.Contain("if (core.Tick == tick)\n\t\t\t\treturn true;\n\n\t\t\tif (declinedTick == tick)\n\t\t\t\treturn false;"), "a published or a declined tick is not run twice");
+			Assert.That(board, Does.Contain("if (core.Tick == tick)\n\t\t\t{\n\t\t\t\tTopUp(world, tick, asker);\n\t\t\t\treturn true;\n\t\t\t}\n\n\t\t\tif (declinedTick == tick)\n\t\t\t\treturn false;"), "a published or a declined tick is not run twice");
 			Assert.That(board, Does.Contain("var span = SimAgg.Begin();"), "its own SIM-AGG span");
 			Assert.That(Count(board, "SimAgg.End(span, SimPass.BotModule, typeof(TeamMemoryBoard));"), Is.EqualTo(2), "closed on the declined path (Decline) and on the published path");
 
-			var run = board.Substring(board.IndexOf("void Run(World world, int tick)", StringComparison.Ordinal));
+			var run = board.Substring(board.IndexOf("void Run(World world, int tick, Member asker)", StringComparison.Ordinal));
 			var begin = run.IndexOf("core.Begin();", StringComparison.Ordinal);
 			Assert.That(begin, Is.GreaterThan(run.LastIndexOf("Decline(tick, span", StringComparison.Ordinal)), "the table is touched only after the last way to decline");
 			Assert.That(begin, Is.GreaterThan(run.IndexOf("if (!WithinBudget(work))", StringComparison.Ordinal)));
-			Assert.That(run.IndexOf("frozenScratch.Add(", StringComparison.Ordinal), Is.LessThan(begin), "the frozen entries are gathered first");
+			Assert.That(run.IndexOf("GatherFrozen(asker, nextCovered, ref work)", StringComparison.Ordinal), Is.LessThan(begin), "the frozen entries are gathered first");
 			Assert.That(Count(run, "core.Clear();"), Is.EqualTo(1), "only a team with no living member drops the table");
 			Assert.That(run, Does.Contain("var writerAt = TeamMemoryCore<ObservedActor>.WriterOf(alive);"), "the writer is the lowest living member");
 			Assert.That(run, Does.Contain("var writer = members[writerAt];"));
 			Assert.That(run, Does.Contain("if (m.Observation == null || !m.Observation.Armed)"), "every living member must be on the step 4 board");
 			Assert.That(run, Does.Contain("var visible = writer.Observation.VisibleEnemies;"), "live records come from the step 4 list");
 			Assert.That(run, Does.Contain("if (!TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead)"), "an entry that left the world or died since the pass is skipped");
-			Assert.That(run, Does.Contain("if (core.Contains(frozenOwner, fa.ID))\n\t\t\t\t\tcontinue;"), "a frozen entry never replaces a known id (the old walk's rule)");
-			Assert.That(run, Does.Contain("BotFogMemory.FrozenUnrememberable(fa.Hidden, fa.Shrouded, skipFrozen)"), "today's Hidden/Shrouded skip");
+			Assert.That(board, Does.Contain("if (core.Contains(frozenOwner, fa.ID))\n\t\t\t\t\tcontinue;"), "a frozen entry never replaces a known id (the old walk's rule)");
+			Assert.That(board, Does.Contain("BotFogMemory.FrozenUnrememberable(fa.Hidden, fa.Shrouded, skipFrozen)"), "today's Hidden/Shrouded skip");
 			Assert.That(run, Does.Contain("core.End(tick, anyMemberSees, writer.Fog.ObservationTimeoutTicks);"), "a cell counts as seen again when ANY living member sees it");
 			Assert.That(board, Does.Contain("if (m.Player.Shroud.IsVisible(cell))"));
 		}
@@ -144,7 +146,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(board, Does.Not.Contain("in covered)").And.Not.Contain("in nextCovered)").And.Not.Contain("covered.Keys").And.Not.Contain("covered.Values"), "the owner map is looked up, never iterated");
 			Assert.That(board, Does.Not.Contain("ApparentInfo"), "the style hook is the record builders'");
 			Assert.That(Count(board, "writer.Fog.RecordLive("), Is.EqualTo(1));
-			Assert.That(Count(board, "writer.Fog.RecordFrozen("), Is.EqualTo(1));
+			Assert.That(Count(board, "writerFog.RecordFrozen("), Is.EqualTo(1));
 			Assert.That(Count(glue, "ApparentInfo("), Is.EqualTo(2), "once per live record and once per frozen record, in the writer's fog memory");
 			Assert.That(glue, Does.Contain("if (styleObserver?.CollectAppearance == true && !fa.Hidden && !fa.Shrouded && styleObserver.ApparentInfo(fa, enemy) is ActorInfo apparent)"), "the frozen rule of Observe");
 		}
@@ -180,6 +182,55 @@ namespace OpenRA.Mods.Cameo.Test
 			var core = Code(Source("mods/CA/Traits/BotModules/BotModuleLogic/TeamMemoryCore.cs"));
 			Assert.That(core, Does.Not.Contain("World").And.Not.Contain("Actor").And.Not.Contain("Player").And.Not.Contain("Shroud").And.Not.Contain("Random"), "world-free");
 			Assert.That(core, Does.Contain("SortedDictionary<uint, TRecord>"), "records iterate by actor id");
+		}
+
+		// ---- Fable review of d9031be7: F1, F2, F3, N1, N2 ----
+
+		[Test]
+		public void F1_APassWalksTheFrozenLayerOfTheMemberThatAskedAndASecondAskerIsToppedUp()
+		{
+			var board = Code(Source(BoardFile));
+			Assert.That(board, Does.Contain("bool Serve(World world, Member asker)"));
+			Assert.That(Count(board, "GatherFrozen("), Is.EqualTo(3), "the definition, the pass (the asker only) and the top-up (the second asker only)");
+			Assert.That(board, Does.Contain("GatherFrozen(asker, nextCovered, ref work)"), "the pass walks one layer: the asker's");
+			Assert.That(board, Does.Contain("GatherFrozen(asker, covered, ref work)"), "the top-up walks one layer: the second asker's");
+			Assert.That(board, Does.Not.Contain("foreach (var m in living)\n\t\t\t{\n\t\t\t\tvar layer"), "no loop over every living member's layer");
+			Assert.That(board, Does.Contain("asker.FrozenWalkedTick == tick"), "one walk per member per tick");
+			Assert.That(board, Does.Contain("core.Touch();"), "a top-up invalidates cached views");
+			Assert.That(Source(BoardFile), Does.Contain("frozen_walks={frozenWalks}"), "the DEV pass line prints the walk count");
+		}
+
+		[Test]
+		public void F3_ThePassIsDeclinedUnlessEveryLivingMemberIsAlliedWithEveryOther()
+		{
+			var run = Code(Source(BoardFile));
+			run = run.Substring(run.IndexOf("void Run(World world, int tick, Member asker)", StringComparison.Ordinal));
+			Assert.That(run, Does.Contain("!a.Player.IsAlliedWith(b.Player)"));
+			Assert.That(run, Does.Contain("Decline(tick, span, \"not mutually allied\");"));
+			Assert.That(run.IndexOf("not mutually allied", StringComparison.Ordinal), Is.LessThan(run.IndexOf("m.Observation.Armed", StringComparison.Ordinal)), "before any sighting is read");
+		}
+
+		[Test]
+		public void F2_ADeclinedTickSeedsTheBotsOwnTableFromTheTeamTableBeforeTheOldWalk()
+		{
+			var glue = Source(GlueFile);
+			Assert.That(glue, Does.Contain("SeedTable(Table(enemy), team.Remembered(enemy));"));
+			Assert.That(glue.IndexOf("if (!teamServing)", StringComparison.Ordinal), Is.LessThan(glue.IndexOf("SeedTable(Table(enemy)", StringComparison.Ordinal)));
+			Assert.That(glue, Does.Contain("if (!info.VerifyTeamMemory)\n#endif\n\t\t\t\t\tSeedTable("), "verify mode keeps the own table as the comparison base");
+
+			var own = new Dictionary<uint, ObservedActor> { [2] = new ObservedActor { ActorID = 2, LastSeenTick = 90 } };
+			var team = new[] { new ObservedActor { ActorID = 1, LastSeenTick = 10 }, new ObservedActor { ActorID = 2, LastSeenTick = 10 }, new ObservedActor { ActorID = 3, LastSeenTick = 10 } };
+			Assert.That(BotFogMemory.SeedTable(own, team), Is.EqualTo(2));
+			Assert.That(own.Keys.OrderBy(k => k).ToArray(), Is.EqualTo(new uint[] { 1, 2, 3 }), "the remembered units are back");
+			Assert.That(own[2].LastSeenTick, Is.EqualTo(90), "the bot's own newer record wins");
+		}
+
+		[Test]
+		public void N1_TheStepFourScanIsTakenBeforeThePassOpensItsSpan()
+		{
+			var board = Source(BoardFile);
+			Assert.That(board.IndexOf("PrimeObservation();", StringComparison.Ordinal), Is.LessThan(board.IndexOf("Run(world, tick, asker);", StringComparison.Ordinal)));
+			Assert.That(board, Does.Contain("_ = m.Observation?.Armed;"));
 		}
 	}
 }

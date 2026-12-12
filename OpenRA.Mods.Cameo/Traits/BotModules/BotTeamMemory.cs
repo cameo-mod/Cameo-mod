@@ -67,8 +67,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			internal IBotTeamObservation Observation { get; set; }
 
+			/// <summary>The world tick this member's frozen layer was last walked for the board (-1 = never): one walk per member per tick, none for a member that never asks.</summary>
+			internal int FrozenWalkedTick { get; set; } = -1;
+
 			/// <summary>Completes the pass for this world tick (once per tick, whichever member asks first). True = published this tick.</summary>
-			public bool Serve() => board.Serve(Player.World);
+			public bool Serve() => board.Serve(Player.World, this);
 
 			public bool Covers(OpenRA.Player enemy) => board.Covers(enemy);
 
@@ -96,6 +99,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly TeamMemoryCore<ObservedActor> core = new(r => r.Location, r => r.Building, r => r.LastSeenTick, r => r.FirstSeenTick);
 		readonly List<(int Owner, FrozenActor Frozen)> frozenScratch = new();
 		readonly Func<CPos, bool> anyMemberSees;
+		BotFogMemory writerFog;
 
 		// owner -> core table key (the owner's place in world.Players). Looked up, never iterated: KnownDetectors walks world.Players in index order.
 		Dictionary<OpenRA.Player, int> covered = new();
@@ -104,6 +108,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 		int declinedPasses;
+		int frozenWalks, passes, topUps;
 		int lastDeclineLogTick = -250; // not int.MinValue: tick - int.MinValue overflows negative and the first line would never print
 		int lastVerifyLogTick = -250;
 		int verifyCompared, verifyMissingExplained, verifyMissing, verifyExtraLive, verifyExtraFrozen, verifyExtraCarried, verifyExtraUnexplained, verifyLines;
@@ -179,17 +184,106 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return false;
 		}
 
-		bool Serve(World world)
+		// F1 (Fable review of d9031be7): a pass walks the frozen layer of ONE member, the one whose Rebuild asked. The members' Rebuilds are staggered, so a team walks each layer once per interval
+		// (the old per-bot cost) and the table keeps what the other members' layers gave on their own turns. A second member asking in a tick that was already served is topped up with its own layer.
+		bool Serve(World world, Member asker)
 		{
 			var tick = world.WorldTick;
 			if (core.Tick == tick)
+			{
+				TopUp(world, tick, asker);
 				return true;
+			}
 
 			if (declinedTick == tick)
 				return false;
 
-			Run(world, tick);
+			PrimeObservation();
+			Run(world, tick, asker);
 			return core.Tick == tick;
+		}
+
+		// N1: the step 4 scan runs lazily inside the first Armed read of a tick. Take it here, before the pass opens its stopwatch and SIM-AGG span, so the pass time is the pass.
+		void PrimeObservation()
+		{
+			foreach (var m in members)
+			{
+				if (m.Player.WinState != WinState.Undefined)
+					continue;
+
+				m.Observation ??= m.Player.PlayerActor.TraitsImplementing<IBotTeamObservation>().FirstOrDefault();
+				_ = m.Observation?.Armed;
+			}
+		}
+
+		// The frozen entries of ONE member's layer that belong to a covered enemy, gathered into scratch (nothing is stored). False = over the pass budget.
+		bool GatherFrozen(Member m, Dictionary<OpenRA.Player, int> coveredOwners, ref long work)
+		{
+			var layer = m.Player.FrozenActorLayer;
+			if (layer == null)
+				return true;
+
+#if CAMEO_DEV_LOGGING
+			frozenWalks++;
+#endif
+			var skipFrozen = m.Fog.SkipFrozen;
+			foreach (var fa in layer.FrozenActorsInRegion(m.Player.World.Map.AllCells))
+			{
+				work++;
+				if (!WithinBudget(work))
+					return false;
+
+				if (!fa.IsValid || fa.Owner == null || !coveredOwners.TryGetValue(fa.Owner, out var frozenOwner))
+					continue;
+
+				if (BotFogMemory.FrozenUnrememberable(fa.Hidden, fa.Shrouded, skipFrozen))
+					continue;
+
+				frozenScratch.Add((frozenOwner, fa));
+			}
+
+			return true;
+		}
+
+		// The gathered frozen entries, stored for ids the table does not hold yet (a frozen entry never replaces a known id: the old walk's rule).
+		int StoreFrozen(int tick)
+		{
+			var stored = 0;
+			foreach (var (frozenOwner, fa) in frozenScratch)
+			{
+				if (core.Contains(frozenOwner, fa.ID))
+					continue;
+
+				core.Put(frozenOwner, fa.ID, writerFog.RecordFrozen(fa, fa.Owner, tick), false);
+				stored++;
+			}
+
+			frozenScratch.Clear();
+			return stored;
+		}
+
+		// A second asker in an already served tick: its own layer, for ids the table lacks. A record whose cell some living member sees now is skipped (the pass's forget rule would drop it at once).
+		// Over the budget the top-up is skipped, not declined: the published table stays valid, it just lacks this member's layer until its next turn.
+		void TopUp(World world, int tick, Member asker)
+		{
+			if (asker.FrozenWalkedTick == tick || asker.Player.WinState != WinState.Undefined || !living.Contains(asker))
+				return;
+
+			asker.FrozenWalkedTick = tick;
+			frozenScratch.Clear();
+			long work = 0;
+			if (!GatherFrozen(asker, covered, ref work))
+			{
+				frozenScratch.Clear();
+				return;
+			}
+
+			frozenScratch.RemoveAll(e => AnyMemberSees(world.Map.CellContaining(e.Frozen.CenterPosition)));
+			if (StoreFrozen(tick) > 0)
+				core.Touch();
+#if CAMEO_DEV_LOGGING
+			topUps++;
+#endif
 		}
 
 		void Decline(int tick, long span, string why)
@@ -208,11 +302,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		}
 
-		void Run(World world, int tick)
+		void Run(World world, int tick, Member asker)
 		{
 			var span = SimAgg.Begin();
 #if CAMEO_DEV_LOGGING
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			passes++;
 #endif
 			living.Clear();
 			alive.Clear();
@@ -235,6 +330,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var writer = members[writerAt];
+			writerFog = writer.Fog;
+
+			// F3: the team key is "lowest name among me and my allies", which is not a mutual group. A shared sighting is a visibility claim, so the pass runs only when every living member is allied with every other.
+			foreach (var a in living)
+				foreach (var b in living)
+					if (a != b && !a.Player.IsAlliedWith(b.Player))
+					{
+						Decline(tick, span, "not mutually allied");
+						return;
+					}
 
 			// Every living member's sight must be in the step 4 list, or the table would miss what that member sees (and a member the list does not know cannot be asked for its overlay).
 			foreach (var m in living)
@@ -278,32 +383,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			frozenScratch.Clear();
-			var allCells = world.Map.AllCells;
-			foreach (var m in living)
+			asker.FrozenWalkedTick = tick;
+			if (living.Contains(asker) && !GatherFrozen(asker, nextCovered, ref work))
 			{
-				var layer = m.Player.FrozenActorLayer;
-				if (layer == null)
-					continue;
-
-				var skipFrozen = m.Fog.SkipFrozen;
-				foreach (var fa in layer.FrozenActorsInRegion(allCells))
-				{
-					work++;
-					if (!WithinBudget(work))
-					{
-						frozenScratch.Clear();
-						Decline(tick, span, "budget");
-						return;
-					}
-
-					if (!fa.IsValid || fa.Owner == null || !nextCovered.TryGetValue(fa.Owner, out var frozenOwner))
-						continue;
-
-					if (BotFogMemory.FrozenUnrememberable(fa.Hidden, fa.Shrouded, skipFrozen))
-						continue;
-
-					frozenScratch.Add((frozenOwner, fa));
-				}
+				frozenScratch.Clear();
+				Decline(tick, span, "budget");
+				return;
 			}
 
 			// Publication: from here the pass cannot be declined. Live records first (actor-id order, as the step 4 list is), then the frozen ones for ids the table does not hold yet.
@@ -324,22 +409,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							core.AddView(owner, m.Slot);
 			}
 
-			foreach (var (frozenOwner, fa) in frozenScratch)
-			{
-				if (core.Contains(frozenOwner, fa.ID))
-					continue;
-
-				core.Put(frozenOwner, fa.ID, writer.Fog.RecordFrozen(fa, fa.Owner, tick), false);
-			}
-
-			frozenScratch.Clear();
+			StoreFrozen(tick);
 			core.End(tick, anyMemberSees, writer.Fog.ObservationTimeoutTicks);
 			(covered, nextCovered) = (nextCovered, covered);
 			SimAgg.End(span, SimPass.BotModule, typeof(TeamMemoryBoard));
 #if CAMEO_DEV_LOGGING
 			var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 			if (ms >= 1.0)
-				Log.Write("debug", $"TEAM-MEMORY pass tick={tick} members={members.Count} living={living.Count} listed={visible.Count} frozen_work={work - visible.Count} ms={ms:F2}");
+				Log.Write("debug", $"TEAM-MEMORY pass tick={tick} members={members.Count} living={living.Count} listed={visible.Count} frozen_work={work - visible.Count} ms={ms:F2} passes={passes} frozen_walks={frozenWalks} top_ups={topUps}");
 #endif
 		}
 

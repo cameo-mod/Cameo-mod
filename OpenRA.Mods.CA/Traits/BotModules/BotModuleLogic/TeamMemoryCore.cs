@@ -101,10 +101,29 @@ namespace OpenRA.Mods.CA.Traits
 		public void Put(int owner, uint id, TRecord record, bool seenNow)
 		{
 			var table = Of(owner);
+			if (!table.Records.ContainsKey(id))
+			{
+				// N2 (owner change): an id new to this owner is no longer another owner's. A capture drops the old owner's record at once. A remembered (frozen) sighting never displaces
+				// a record another owner's table got from a live sighting this pass: a stale frozen owner must not undo what is in view.
+				for (var other = 0; other < tables.Count; other++)
+				{
+					if (other == owner || !tables[other].Records.ContainsKey(id))
+						continue;
+
+					if (!seenNow && tables[other].Seen.Contains(id))
+						return;
+
+					tables[other].Records.Remove(id);
+				}
+			}
+
 			table.Records[id] = record;
 			if (seenNow)
 				table.Seen.Add(id);
 		}
+
+		/// <summary>The table was changed after a pass ended (a top-up): the generation grows so a cached view is invalidated.</summary>
+		public void Touch() => Generation++;
 
 		/// <summary>Counts one live sighting of a flagged record (a harvester) as viewed by <paramref name="member"/> this pass.</summary>
 		public void AddView(int owner, int member)
@@ -148,7 +167,7 @@ namespace OpenRA.Mods.CA.Traits
 		public IReadOnlyCollection<TRecord> Remembered(int owner) =>
 			owner >= 0 && owner < tables.Count ? tables[owner].Records.Values : None;
 
-		/// <summary>The record of an actor id over every owner table, in owner-key order (an id sits in one table; after a capture, in the lowest key that still holds it).</summary>
+		/// <summary>The record of an actor id over every owner table, in owner-key order (an id sits in one table: <see cref="Put"/> removes it from the others).</summary>
 		public bool TryGet(uint id, out TRecord record)
 		{
 			foreach (var table in tables)
