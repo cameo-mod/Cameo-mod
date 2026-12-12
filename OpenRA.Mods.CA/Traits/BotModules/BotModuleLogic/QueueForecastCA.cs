@@ -19,6 +19,12 @@ namespace OpenRA.Mods.CA.Traits
 	/// A pure static reader: no tick, no order, no state, no decision of its own; the callers keep deciding. ExpansionDefenceRecovery is NOT a reader on purpose: it compares
 	/// the engine's RemainingTime as a progress KEY (equality only), and the key must stay constant for an unstarted item, whereas the real build time moves with modifiers.
 	///
+	/// Progress is not a forecast. A change of any forecast value (the build-time modifiers read through GetBuildTime, the parallel share, low power) moves the numbers without any
+	/// build progress, so no caller may treat it as progress: progress is a change of Started, Done, RemainingCost or ResourcesPaid, read from the engine fields. A parallel queue
+	/// is not read here either: ClassicParallelProductionQueue.RemainingTimeActual indexes its penalty table with the number of running items minus 1, which is -1 when every item is
+	/// paused or done, but this class uses GetBuildTime and the item's own fields only, and that engine path is not reachable in the loaded content (its only use in the rules is
+	/// commented out; StarportBatchProductionQueue overrides RemainingTimeActual), so there is no engine change (R1-PAR classification, Code Monkey).
+	///
 	/// Why it exists. The engine constructs a ProductionItem with RemainingTime = TotalTime = 1 and only sets the real build time on the item's first Tick as the head of its
 	/// queue (engine ProductionQueue.cs, ProductionItem ctor and Tick). Until then the item reads as a one-tick job, and the engine's own cost formula
 	/// (RemainingTime == 1 means "pay everything that is left") does not apply to it: its first Tick draws NOTHING, because the item takes its real time first and the expected
