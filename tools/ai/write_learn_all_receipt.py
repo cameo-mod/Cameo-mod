@@ -1,15 +1,19 @@
-"""Post-game receipt writer for learn_all (LEARN_ALL_GAME_RECEIPT_SCHEMA_02; Orchestrator ruling 2026-11-30).
+"""Post-game receipt writer for learn_all (LEARN_ALL_GAME_RECEIPT_SCHEMA_02; Orchestrator 2026-11-30; spec _02 change 1).
 
-write_receipt(logs_dir, game_key) judges one game with learn_all_game_validity.judge_game first.
+write_receipt(logs_dir, game_key=None) judges ONE game with learn_all_game_validity.judge_game first.
+- game_key = (game_uid, session_start). None = the latest game in the folder: the separable game with the latest session start
+  (the game just played). list_games() orders by uid first appearance, so the latest game is picked by its time, not its position.
+- Other games in the folder are ignored, not refused (the Logs folder is cumulative).
 - INVALID: nothing is written (exit 2).
 - VALID or CENSORED: <logs_dir>/learn_all_receipt.json = {"receipt": "learn_all_game", "version": 1, "game_id": game_uid, "seq": seq}.
-  seq is the game's exposure seq (learn_all_exposure_<uid>.jsonl: every record carries the same non-negative integer) when the
-  game has exposure records; otherwise the unix seconds of the game's end (its last recorded_utc).
-- The receipt path holds ONE receipt: a different receipt already there is refused (exit 5); an identical one is a no-op (exit 0).
+  The receipt holds exactly these four fields (fit_learn_all.py load_receipt refuses any other), so the chosen key is printed,
+  not stored. seq = the exposure seq (learn_all_exposure_<uid>.jsonl: every record carries one same non-negative integer) or else
+  the unix seconds of the game's end (its last recorded_utc).
+- One receipt = one game: a different receipt already at the path is refused (exit 5); an identical one is a no-op (exit 0).
 - The writer never runs the fitter (fit_learn_all.py --receipt). The post-game step makes that one call.
 
-Exit codes: 0 written or already identical, 2 INVALID (nothing written), 5 refused (bad exposure, bad game_id, a different receipt
-present, unreadable files).
+Exit codes: 0 written or already identical; 2 INVALID (nothing written); 5 refused: a missing or inseparable key, unreadable or
+bad exposure, a bad game_id, or a different receipt already present.
 """
 
 import argparse
@@ -31,6 +35,14 @@ EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 class Refused(Exception):
     """The writer will not write: the message says why."""
+
+
+def latest_game_key(matches_path):
+    """The separable game with the latest session start, as a GameKey. Raises MatchesError when there is none."""
+    keys = judge.list_games(matches_path)
+    if not keys:
+        raise judge.MatchesError("no separable game in the matches file")
+    return max(keys, key=lambda key: judge.parse_utc(key.session_start))
 
 
 def _exposure_seq(logs_dir, game_uid):
@@ -64,42 +76,49 @@ def _end_seconds(records):
     return int((last - EPOCH).total_seconds())
 
 
-def write_receipt(logs_dir, game_key):
+def write_receipt(logs_dir, game_key=None):
     """(exit_code, message) for one game. Nothing is written unless the game is VALID or CENSORED."""
     matches = os.path.join(logs_dir, judge.MATCHES_NAME)
-    verdict, reason = judge.judge_game(matches, game_key)
+    chosen = game_key is None
+    try:
+        key = tuple(latest_game_key(matches)) if chosen else tuple(game_key)
+        records = judge.select_game(matches, key)
+    except judge.MatchesError as exc:
+        return 5, "refused: %s" % exc
+    verdict, reason = judge.judge_game(matches, key)
     if verdict == judge.INVALID:
         return 2, "INVALID, nothing written: %s" % reason
-    game_uid = game_key[0]
+    game_uid = key[0]
+    where = "latest game in the folder: game_uid %s session %s" % key if chosen else "game_uid %s session %s" % key
     try:
         if not GAME_ID.match(game_uid):
             raise Refused("game_id %r is not [A-Za-z0-9_.-]+" % (game_uid,))
         seq = _exposure_seq(logs_dir, game_uid)
         if seq is None:
-            seq = _end_seconds(judge.select_game(matches, game_key))
+            seq = _end_seconds(records)
         text = json.dumps({"receipt": KIND, "version": VERSION, "game_id": game_uid, "seq": seq}) + "\n"
         path = os.path.join(logs_dir, RECEIPT)
         if os.path.exists(path):
             with open(path, "r", encoding="utf-8") as handle:
                 if handle.read() == text:
-                    return 0, "%s: identical receipt already present (seq %d)" % (verdict, seq)
-            raise Refused("%s holds a different receipt; not overwritten" % path)
+                    return 0, "%s: identical receipt already present (%s, seq %d)" % (verdict, where, seq)
+            raise Refused("%s holds a different receipt (one receipt = one game); not overwritten" % path)
         temp = path + ".tmp"
         with open(temp, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
         os.replace(temp, path)
     except (Refused, judge.MatchesError, OSError, ValueError) as exc:
         return 5, "refused: %s" % exc
-    return 0, "%s: receipt written %s (seq %d)" % (verdict, path, seq)
+    return 0, "%s: receipt written %s (%s, seq %d)" % (verdict, path, where, seq)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Write the learn_all receipt for one judged game (no fitter run).")
     parser.add_argument("logs_dir", help="the attempt's Logs folder (holds cameo-ai-matches.jsonl)")
-    parser.add_argument("game_uid")
-    parser.add_argument("session_start", help="recorded_utc of the game's first record (list_games gives it)")
+    parser.add_argument("--game-key", nargs=2, metavar=("GAME_UID", "SESSION_START"),
+                        help="the game to judge; omitted = the latest game in the folder")
     args = parser.parse_args(argv)
-    code, message = write_receipt(args.logs_dir, (args.game_uid, args.session_start))
+    code, message = write_receipt(args.logs_dir, tuple(args.game_key) if args.game_key else None)
     print(message)
     return code
 

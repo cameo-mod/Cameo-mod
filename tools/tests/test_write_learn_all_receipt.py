@@ -1,6 +1,5 @@
-"""Offline tests for the learn_all receipt writer (schema _02). Synthetic temp dirs only: no fitter run, no game launched."""
+"""Offline tests for the learn_all receipt writer (schema _02, spec change 1). Synthetic temp dirs only: no fitter run, no game launched."""
 import json
-import os
 import pathlib
 import sys
 import tempfile
@@ -13,19 +12,22 @@ import learn_all_game_validity as judge  # noqa: E402
 import write_learn_all_receipt as writer  # noqa: E402
 
 UID = "33333333-4444-5555-6666-777777777777"
+OTHER = "88888888-9999-aaaa-bbbb-cccccccccccc"
+EARLY = "2026-12-12T09:00:00.0000000Z"
 END = "2026-12-12T10:00:00.1234567Z"
+LATE = "2026-12-12T12:00:00.0000000Z"
 END_SECONDS = int((datetime(2026, 12, 12, 10, 0, 0, tzinfo=timezone.utc)
                    - datetime(1970, 1, 1, tzinfo=timezone.utc)).total_seconds())
 
 
-def record(uid, seat, outcome, opponents=(), mod_version="{DEV_VERSION}"):
+def record(uid, seat, outcome, when=END, opponents=(), mod_version="{DEV_VERSION}"):
     player = {"seat": seat, "faction": "td_nod", "outcome": outcome, "bot_type": "hard"}
     return {
         "record_id": "%s|%s" % (uid, seat),
         "game_uid": uid,
         "schema": 3,
         "mod_version": mod_version,
-        "recorded_utc": END,
+        "recorded_utc": when,
         "duration_ticks": 1000,
         "map_uid": "map",
         "player": player,
@@ -34,12 +36,12 @@ def record(uid, seat, outcome, opponents=(), mod_version="{DEV_VERSION}"):
     }
 
 
-def duel(uid, second="lost", mod_version="{DEV_VERSION}"):
+def duel(uid, when=END, second="lost", mod_version="{DEV_VERSION}"):
     first_entry = {"seat": "seat_1", "faction": "td_nod", "home": "", "outcome": "won", "bot_type": "hard"}
     second_entry = {"seat": "seat_2", "faction": "ts_gdi", "home": "", "outcome": second, "bot_type": "hard"}
     return [
-        record(uid, "seat_1", "won", opponents=[second_entry], mod_version=mod_version),
-        record(uid, "seat_2", second, opponents=[first_entry], mod_version=mod_version),
+        record(uid, "seat_1", "won", when, opponents=[second_entry], mod_version=mod_version),
+        record(uid, "seat_2", second, when, opponents=[first_entry], mod_version=mod_version),
     ]
 
 
@@ -62,8 +64,8 @@ class ReceiptWriterTests(unittest.TestCase):
         with open(self.logs / writer.RECEIPT, "r", encoding="utf-8") as handle:
             return json.loads(handle.read())
 
-    def key(self, uid=UID):
-        return (uid, END)
+    def key(self, uid=UID, when=END):
+        return (uid, when)
 
     def test_valid_game_without_exposure_uses_the_game_end_seconds(self):
         self.write_matches(duel(UID))
@@ -128,6 +130,49 @@ class ReceiptWriterTests(unittest.TestCase):
         code, message = writer.write_receipt(str(self.logs), self.key())
         self.assertEqual(code, 5, message)
         self.assertEqual((self.logs / writer.RECEIPT).read_text(encoding="utf-8"), other)
+
+    # Cumulative folder (spec _02 change 1): other games are ignored, the latest game is the default, one receipt = one game.
+
+    def test_no_key_picks_the_latest_game_and_names_it(self):
+        self.write_matches(duel(UID, when=EARLY) + duel(OTHER, when=END))
+        code, message = writer.write_receipt(str(self.logs))
+        self.assertEqual(code, 0, message)
+        self.assertEqual(self.receipt()["game_id"], OTHER)
+        self.assertIn(OTHER, message)
+        self.assertIn("latest game", message)
+
+    def test_other_games_in_the_folder_are_ignored_not_refused(self):
+        self.write_matches(duel(UID, when=END) + duel(OTHER, when=EARLY))
+        code, message = writer.write_receipt(str(self.logs), self.key(UID, END))
+        self.assertEqual(code, 0, message)
+        self.assertEqual(self.receipt()["game_id"], UID)
+
+    def test_key_missing_from_the_folder_is_refused(self):
+        self.write_matches(duel(UID, when=END))
+        code, message = writer.write_receipt(str(self.logs), self.key(UID, LATE))
+        self.assertEqual(code, 5, message)
+        self.assertFalse((self.logs / writer.RECEIPT).exists())
+
+    def test_inseparable_key_is_refused(self):
+        first = record(UID, "seat_1", "won")
+        self.write_matches([first, dict(first)])
+        code, message = writer.write_receipt(str(self.logs), self.key(UID, END))
+        self.assertEqual(code, 5, message)
+        self.assertIn("overlap", message)
+
+    def test_no_separable_game_and_no_key_is_refused(self):
+        first = record(UID, "seat_1", "won")
+        self.write_matches([first, dict(first)])
+        code, message = writer.write_receipt(str(self.logs))
+        self.assertEqual(code, 5, message)
+        self.assertFalse((self.logs / writer.RECEIPT).exists())
+
+    def test_one_receipt_one_game_a_second_game_is_refused(self):
+        self.write_matches(duel(UID, when=END) + duel(OTHER, when=LATE))
+        first_code, _ = writer.write_receipt(str(self.logs), self.key(UID, END))
+        second_code, message = writer.write_receipt(str(self.logs), self.key(OTHER, LATE))
+        self.assertEqual((first_code, second_code), (0, 5), message)
+        self.assertEqual(self.receipt()["game_id"], UID)
 
 
 if __name__ == "__main__":
