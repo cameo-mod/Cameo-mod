@@ -1885,7 +1885,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// queue sweep's refinery path. Called from the bot module tick, not behind the queue-sweep cooldown.
 		/// </summary>
 		internal void EmitEpisodePlacement(IBot bot, ProductionQueue queue, ProductionItem item, CPos cell,
-			RefineryAnchorClaim? claim, ExpansionDemand demand)
+			RefineryAnchorClaim? claim, ExpansionDemand demand, RefineryPlacedVia placedVia)
 		{
 			var requestRef = demand?.Mcv ?? BaseBuilderQueueEvalCA.FirstRequestedRefinery(baseBuilder.RequestedRefineries);
 			if (requestRef != null && !baseBuilder.RequestedRefineries.ContainsKey(requestRef))
@@ -1896,7 +1896,15 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// N-2 (587A0D62): the helper returns false only for a null site; an episode always passes a cell.
 				if (claim is { } c)
+				{
+#if CAMEO_DEV_LOGGING
+					// G-REF-2 defect (3): the same REF-1 row the queue sweep writes, for every committed episode claim (ReservedHit included).
+					if (BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, cell, demand))
+						NoteEpisodeRefineryClaim(item.Item, cell, c, queue, placedVia);
+#else
 					_ = BaseBuilderQueueEvalCA.CommitRefineryClaimOrPark(law, c, cell, demand);
+#endif
+				}
 				else
 					law.RefinerySiteCommitted(cell);
 			}
@@ -1923,6 +1931,25 @@ namespace OpenRA.Mods.CA.Traits
 			playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
 			NudgeExpansionAfterPlacement(bot, item.Item);
 		}
+
+#if CAMEO_DEV_LOGGING
+		// G-REF-2 defect (3) (M1-b): the episode path writes the REF-1 row the queue sweep writes, so every committed episode claim has its row (ReservedHit and NextBest alike).
+		// The gap is recomputed from the claim zones with the sweep rule; an anchor with no resource cells scores as gap 0, as in the episode search.
+		void NoteEpisodeRefineryClaim(string actorType, CPos cell, RefineryAnchorClaim c, ProductionQueue queue, RefineryPlacedVia placedVia)
+		{
+			var gap = 0;
+			var bi = world.Map.Rules.Actors[actorType].TraitInfoOrDefault<BuildingInfo>();
+			if (bi != null && c.ResourceCells != null && c.ResourceCells.Count > 0)
+			{
+				var zone0 = Dilate(c.ResourceCells);
+				var zone1 = Dilate(zone0);
+				zone1.ExceptWith(zone0);
+				gap = BaseBuilderQueueEvalCA.FootprintGap(bi.Tiles(cell).ToList(), zone0, zone1);
+			}
+
+			Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {cell} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {gap} branch refinery_episode via {placedVia} yard_id {queue.Actor.ActorID} at tick {world.WorldTick}");
+		}
+#endif
 
 		/// <summary>
 		/// REFSCAN sec 4.3 / 3.6: the episode's only cancel authority — the _08 exhaustion certificate, re-verified
