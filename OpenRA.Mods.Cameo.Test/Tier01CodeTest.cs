@@ -79,6 +79,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var neutral = Loaded("\tEvidence@any: 150\n\tRetreatMultPct@any: 100\n\tEngageMarginPct@any: 130\n");
 			foreach (var b in new[] { 0, 50, 100, 130, 999 })
 				Assert.That(neutral.RetreatRatioPct("td_gdi", "td_nod", b), Is.EqualTo(b), "row of 100 returns the base " + b);
+			Assert.That(neutral.RetreatRatioPct("td_gdi", "td_nod", -20), Is.EqualTo(0), "a negative base keeps the retreat floor of 0");
 			Assert.That(neutral.EngageMarginPct("td_gdi", "td_nod", 130), Is.EqualTo(130));
 			Assert.That(neutral.EngageMarginPct("td_gdi", "td_nod", 90), Is.EqualTo(130), "a different learned value still replaces and clamps");
 

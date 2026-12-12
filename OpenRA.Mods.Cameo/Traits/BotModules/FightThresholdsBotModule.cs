@@ -166,7 +166,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var mult = Math.Clamp(multPct, info.MinimumRetreatMultPct, info.MaximumRetreatMultPct);
 			if (mult == 100)
-				return basePct;
+				return Math.Max(basePct, info.MinimumRetreatRatioPct); // no upper cut, but the retreat floor (0) is a safety clamp
 			return Math.Clamp((int)((long)basePct * mult / 100), info.MinimumRetreatRatioPct, info.MaximumRetreatRatioPct);
 		}
 
