@@ -788,6 +788,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return providers;
 		}
 
+#if CAMEO_DEV_LOGGING
+		// PERF lane E (radar measure, Orchestrator 12-12): DEV-only counters for ChooseRadarCell, one summary row per 3000-tick window (observation only).
+		long radarWindowDev = -1;
+		int radarCallsDev, radarCandidatesDev, radarApproachDev, radarPickedDev;
+		double radarMsDev;
+
+		void RadarScanDev(int candidates, int approach, double ms, bool picked)
+		{
+			var window = world.WorldTick / 3000;
+			if (window != radarWindowDev)
+			{
+				if (radarCallsDev > 0)
+					Log.Write("debug", $"CAMEO radar scan window {radarWindowDev}: {radarCallsDev} calls, {radarCandidatesDev} candidates, {radarApproachDev} approach cells, {radarPickedDev} picked, {radarMsDev:F1} ms (client {player.ClientIndex})");
+
+				radarWindowDev = window;
+				radarCallsDev = radarCandidatesDev = radarApproachDev = radarPickedDev = 0;
+				radarMsDev = 0;
+			}
+
+			radarCallsDev++;
+			radarCandidatesDev += candidates;
+			radarApproachDev += approach;
+			radarMsDev += ms;
+			if (picked)
+				radarPickedDev++;
+		}
+#endif
+
 		/// <summary>
 		/// Fronts + radar bookkeeping, at most once per tick: clusters the base, builds the fronts, computes each
 		/// front's approach and the union the live providers already cover, and counts the radar wants
@@ -998,8 +1026,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					: ChooseValuableCell(noLineSafe, target.Centre, lastFronts);
 			}
 
+#if CAMEO_DEV_LOGGING
+			var radarWatch = System.Diagnostics.Stopwatch.StartNew();
+#endif
 			var pick = ChooseRadarCell(candidates, target.Centre, target, lastUnionApproach, lastUnionCovered,
 				RadarRangeCells(building), Info.RadarMinSetbackCells, Info.RadarMaxSetbackCells);
+#if CAMEO_DEV_LOGGING
+			RadarScanDev(candidates.Count(), lastUnionApproach.Count, radarWatch.Elapsed.TotalMilliseconds, pick.Cell != null);
+#endif
 			var inside = frontRadarCount.GetValueOrDefault(target);
 			var required = RequiredNewCoverage(inside, Info.RadarMinNewCoverageCells);
 			if (pick.Cell != null && pick.NewCoverageCells >= required)
