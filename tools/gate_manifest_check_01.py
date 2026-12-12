@@ -9,15 +9,16 @@ Manifest (UTF-8 text):
     <TASK> <reviewed-sha>
     equivalent: <sha> tree-verified by <seat> <ref>      (optional, directly after its task line)
 
-An equivalent commit must be in the tip history, unless --accept-off-tip-equivalent TASK names
-its item (repeatable). --verify-equivalence also checks,
-by tree comparison, that it carries the reviewed change: the same changed paths, and the
-same mode, object type and object at each of them.
+A row passes when its own reviewed SHA is in the stack tip history. Otherwise its equivalent
+line must name a commit that carries that reviewed change: the same changed paths, and the
+same mode, object type and object at each of them. Verification is always on, and no other
+commit on the tip is ever used in place of the named one. A named equivalent that is not in
+the tip history is a gap unless --accept-off-tip-equivalent TASK names its item (repeatable).
 
-Exit codes: 0 every item is in the tip history, or has an equivalent line whose commit is
-in the tip history (and, with --verify-equivalence, matches the reviewed change); 1 gaps,
-listed on stderr; 2 manifest, usage or git-state error. Any git failure other than a plain
-"not found" (rev-parse) or "not an ancestor" (merge-base, rc 1) answer is exit 2.
+Exit codes: 0 every item passes; 1 gaps, listed on stderr; 2 manifest, usage or git-state
+error; 3 invalid UTF-8 in the manifest or in git output. A git failure is never read as a
+negative answer: only rev-parse rc 1 (not found) and merge-base --is-ancestor rc 1 (not an
+ancestor) are; any other git failure is exit 2.
 """
 import argparse
 import re
@@ -27,9 +28,15 @@ import sys
 ENTRY_RE = re.compile(r"^([A-Za-z0-9_.-]+)\s+([0-9a-fA-F]{7,40})$")
 EQUIV_RE = re.compile(r"^equivalent:\s+([0-9a-fA-F]{7,40})\s+tree-verified\s+by\s+(\S+)\s+(\S+)$")
 
+EXIT_OK, EXIT_GAPS, EXIT_ERROR, EXIT_ENCODING = 0, 1, 2, 3
+
 
 class GateError(Exception):
     """A manifest, usage or git-state problem (exit 2), not a gap."""
+
+
+class EncodingError(GateError):
+    """Bytes that are not valid UTF-8, from the manifest or from git output (exit 3)."""
 
 
 class Entry:
@@ -38,6 +45,18 @@ class Entry:
         self.sha = sha
         self.line_no = line_no
         self.equiv = None  # (sha, seat, ref) once an equivalent line follows
+
+
+def decode_utf8(data, source):
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise EncodingError(f"{source} is not valid UTF-8 (at byte {error.start}); refusing") from None
+
+
+def printable(text):
+    """ASCII-safe console text: non-ASCII is escaped, so printing never raises."""
+    return text.encode("ascii", "backslashreplace").decode("ascii")
 
 
 def parse_manifest(text):
@@ -69,9 +88,11 @@ def parse_manifest(text):
 
 
 def git(repo, *args):
-    """Run one read-only git command. Returns (returncode, stdout, stderr)."""
-    proc = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
-    return proc.returncode, proc.stdout, proc.stderr
+    """Run one read-only git command. Returns (returncode, stdout, stderr); stdout must be UTF-8."""
+    proc = subprocess.run(["git", "-C", repo, *args], capture_output=True)
+    out = decode_utf8(proc.stdout, f"git {' '.join(args)} output")
+    err = proc.stderr.decode("utf-8", errors="replace")
+    return proc.returncode, out, err
 
 
 def git_or_fail(repo, *args):
@@ -123,7 +144,9 @@ def tree_entry(repo, commit, path):
 def verify_equivalence(repo, reviewed, equivalent):
     """None when the equivalent commit carries the reviewed change; otherwise the reason.
 
-    The caller has already checked that the equivalent commit is in the tip history."""
+    Compares the named equivalent with the reviewed SHA it claims to match, never with any
+    other commit. The caller has already checked that the equivalent is in the tip history
+    or was accepted by name."""
     if parent_count(repo, reviewed) > 1:
         return f"{reviewed[:9]} is a merge commit; name the reviewed non-merge commit"
     if parent_count(repo, equivalent) > 1:
@@ -137,7 +160,7 @@ def verify_equivalence(repo, reviewed, equivalent):
     return None
 
 
-def check(repo, tip, entries, verify_equiv, accept_off_tip=frozenset()):
+def check(repo, tip, entries, accept_off_tip=frozenset()):
     rc, _, _ = git(repo, "rev-parse", "--git-dir")
     if rc != 0:
         raise GateError(f"not a git repository: {repo}")
@@ -168,16 +191,13 @@ def check(repo, tip, entries, verify_equiv, accept_off_tip=frozenset()):
             gaps.append(f"{entry.task}: equivalent {equiv_sha[:9]} is not in the tip history "
                         f"(accept it only with --accept-off-tip-equivalent {entry.task})")
             continue
-        where = "OFF-TIP, ACCEPTED by flag" if off_tip else "on the tip"
-        if not verify_equiv:
-            notes.append(f"{entry.task}: {sha[:9]} not in tip history; equivalent {equiv_sha[:9]} {where}, "
-                         f"claimed by {entry.equiv[1]} {entry.equiv[2]} (UNVERIFIED: run with --verify-equivalence)")
-            continue
         reason = verify_equivalence(repo, sha, equiv_sha)
-        if reason is None:
-            notes.append(f"{entry.task}: {sha[:9]} equivalent {equiv_sha[:9]} {where}, tree-verified")
-        else:
+        if reason is not None:
             gaps.append(f"{entry.task}: {reason}")
+            continue
+        where = "OFF-TIP, ACCEPTED by flag" if off_tip else "on the tip"
+        notes.append(f"{entry.task}: {sha[:9]} equivalent {equiv_sha[:9]} {where}, "
+                     f"tree-verified against {sha[:9]} (claimed by {entry.equiv[1]} {entry.equiv[2]})")
     return gaps, notes
 
 
@@ -187,27 +207,30 @@ def main(argv=None):
     parser.add_argument("--tip", required=True, help="stack tip: a ref or a SHA")
     parser.add_argument("--repo", default=".", help="git repository to read (default: current directory)")
     parser.add_argument("--verify-equivalence", action="store_true",
-                        help="check each equivalent line by tree comparison instead of only its place on the tip")
+                        help="accepted for compatibility only: equivalence is always verified")
     parser.add_argument("--accept-off-tip-equivalent", action="append", default=[], metavar="TASK",
                         help="accept an equivalent commit that is not in the tip history, for the named item only (repeatable)")
     args = parser.parse_args(argv)
     try:
-        with open(args.manifest, encoding="utf-8") as handle:
-            entries = parse_manifest(handle.read())
-        gaps, notes = check(args.repo, args.tip, entries, args.verify_equivalence,
-                        frozenset(args.accept_off_tip_equivalent))
+        with open(args.manifest, "rb") as handle:
+            text = decode_utf8(handle.read(), f"manifest {args.manifest}")
+        entries = parse_manifest(text)
+        gaps, notes = check(args.repo, args.tip, entries, frozenset(args.accept_off_tip_equivalent))
+    except EncodingError as error:
+        print(printable(f"gate-manifest: {error}"), file=sys.stderr)
+        return EXIT_ENCODING
     except (GateError, OSError) as error:
-        print(f"gate-manifest: {error}", file=sys.stderr)
-        return 2
+        print(printable(f"gate-manifest: {error}"), file=sys.stderr)
+        return EXIT_ERROR
     for note in notes:
-        print(f"ok   {note}")
+        print(printable(f"ok   {note}"))
     for gap in gaps:
-        print(f"GAP  {gap}", file=sys.stderr)
+        print(printable(f"GAP  {gap}"), file=sys.stderr)
     if gaps:
-        print(f"gate-manifest: {len(gaps)} gap(s) at {args.tip}: refuse the combined suite", file=sys.stderr)
-        return 1
-    print(f"gate-manifest: all {len(entries)} item(s) present at {args.tip}")
-    return 0
+        print(printable(f"gate-manifest: {len(gaps)} gap(s) at {args.tip}: refuse the combined suite"), file=sys.stderr)
+        return EXIT_GAPS
+    print(printable(f"gate-manifest: all {len(entries)} item(s) present at {args.tip}"))
+    return EXIT_OK
 
 
 if __name__ == "__main__":
