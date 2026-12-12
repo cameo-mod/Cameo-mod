@@ -59,7 +59,12 @@ namespace OpenRA.Mods.Cameo.Test
 				"a normal build times a module only with the log on");
 
 			var log = Source("mods/Cameo/Traits/ModularBot.DecisionLog.cs");
-			Assert.That(log, Does.Contain("if (decisionHub?.Decisions.Enabled != true)\n\t\t\t\treturn;\n\n\t\t\tmoduleLogOn = true;"));
+			Assert.That(log, Does.Contain("if (decisionHub?.Decisions.Enabled != true)\n\t\t\t\treturn;\n\n\t\t\tmoduleLogOn = true;"), "release keeps the gate");
+			Assert.That(log, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t// BOT-DECISION-LOG-01 (DEV)"), "DEV does not gate on the null sink at Activate");
+			Assert.That(log, Does.Contain("\t\t\tArmModuleLogCounters(p);\n\t\t\tdecisionHub?.RegisterDecisionSource(this);\n#else"),
+				"DEV queues the bot for the install replay");
+			Assert.That(log, Does.Contain("void ArmModuleLogCounters(OpenRA.Player p)"), "the counters are armed in one place");
+			Assert.That(log, Does.Contain("\t\t\tmoduleLogOn = true;\n#endif\n\t\t\tResolveModuleLogSeat();"), "DEV arms at the replay in DescribeSwitches");
 			Assert.That(log, Does.Contain("BotDecisionLine.Begin(\"series\", tick, \"modular_bot\")"));
 			foreach (var field in new[] { "\"cash\"", "\"army_value\"", "\"own_units\"", "\"units_lost\"", "\"buildings_lost\"", "\"deaths_cost\"",
 				"\"enemy_seen_unit_value\"", "\"enemy_seen_building_value\"", "\"module_state\"", "\"orders\"", "\"us_total\"", "\"us_max\"" })
