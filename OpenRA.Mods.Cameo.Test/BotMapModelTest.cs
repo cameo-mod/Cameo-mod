@@ -128,8 +128,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(model, Does.Contain("public class BotMapModelInfo : TraitInfo, NotBefore<IResourceLayerInfo>, NotBefore<SpawnMapActorsInfo>"), "the layer fills its content and SpawnMapActors creates the spreaders in their own WorldLoaded");
 			Assert.That(model, Does.Contain("if (cells.Count == 0)"), "no valuable cell = no table (the planners build their own)");
 			Assert.That(model.IndexOf("if (cells.Count == 0)", StringComparison.Ordinal), Is.LessThan(model.IndexOf("BotResourceFieldTable.Build(valuable, cells,", StringComparison.Ordinal)));
-			Assert.That(model, Does.Contain("neutralTable.Seed();
-			neutralTable.Subscribe();"), "the neutral table seeds and subscribes in one step, so either order with SpawnMapActors is covered");
+			Assert.That(model, Does.Contain("neutralTable.Seed();\n			neutralTable.Subscribe();"), "the neutral table seeds and subscribes in one step, so either order with SpawnMapActors is covered");
 		}
 
 		[Test]
@@ -167,8 +166,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheStalemateBreakerReadsTheNeutralTableAndKeepsTheOldWalk()
 		{
 			var st = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.Stalemate.cs");
-			Assert.That(st, Does.Contain("if (a.IsDead || !a.IsInWorld || a.Owner == null || a.Owner.Playable || a.OccupiesSpace == null
-					|| a.Info.HasTraitInfo<MobileInfo>())"), "the walk's predicate is untouched");
+			Assert.That(st, Does.Contain("if (a.IsDead || !a.IsInWorld || a.Owner == null || a.Owner.Playable || a.OccupiesSpace == null\n					|| a.Info.HasTraitInfo<MobileInfo>())"), "the walk's predicate is untouched");
 			Assert.That(st, Does.Contain("Dictionary<uint, CPos[]> WalkNeutralBlockers()"));
 			Assert.That(st, Does.Contain("stalemateNeutralActors = SharedNeutralBlockers();"));
 			Assert.That(st, Does.Contain("stalemateNeutralActors ??= WalkNeutralBlockers();"), "no table, row off or breaker off = the walk");
@@ -190,14 +188,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ai, Does.Contain("NeutralBlockerTable04: true"));
 			Assert.That(Count(ai, "UseSharedNeutralBlockers: true"), Is.EqualTo(Count(ai, "StalemateBreakerEnabled: true")), "every squad manager that runs the breaker reads the table");
 
-			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
-", "
-");
+			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("\r\n", "\n");
 			Assert.That(spec, Does.Contain("bwm_neutral_blockers: neutral"));
-			Assert.That(spec, Does.Contain("    BotMapModel:
-      NeutralBlockerTable04: true
-    SquadManagerBotModuleCA:
-      UseSharedNeutralBlockers: true"));
+			Assert.That(spec, Does.Contain("    BotMapModel:\n      NeutralBlockerTable04: true\n    SquadManagerBotModuleCA:\n      UseSharedNeutralBlockers: true"));
 		}
 
 		[Test]
@@ -223,11 +216,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(sc, Does.Contain("public bool UsesSharedSpawnCells => UseSharedSpawnCells && EnemySpawnBonus > 0;"));
 			Assert.That(sc, Does.Contain("Info.UsesSharedSpawnCells ? world.WorldActor.TraitsImplementing<IBotMapModel>().FirstOrDefault()?.SpawnPoints : null"));
 			Assert.That(sc, Does.Contain("enemySpawnRegions = OldEnemySpawnRegions(regions, own);"), "no table or the row off = the old read");
-			Assert.That(sc, Does.Contain(".Where(d => d.Value.Value == \"mpspawn\")
-				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)
-				.Select(regions.IndexOf)
-				.Where(i => i >= 0 && i != own)
-				.ToHashSet();"), "the old chain is untouched");
+			Assert.That(sc, Does.Contain(".Where(d => d.Value.Value == \"mpspawn\")\n				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)\n				.Select(regions.IndexOf)\n				.Where(i => i >= 0 && i != own)\n				.ToHashSet();"), "the old chain is untouched");
 			Assert.That(sc, Does.Contain("SPAWN-REGIONS parity"), "DEV: the old read runs beside the table at the first query");
 			Assert.That(sc, Does.Contain("SPAWN-REGIONS MISMATCH"));
 
@@ -241,14 +230,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ai, Does.Contain("SpawnPointTable03: true"));
 			Assert.That(Count(ai, "UseSharedSpawnCells: true"), Is.EqualTo(Count(ai, "EnemySpawnBonus: 20000")), "every scout that uses the spawn bonus reads the table");
 
-			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("
-", "
-");
+			var spec = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools/tests/fixtures/increment_switches.yaml")).Replace("\r\n", "\n");
 			Assert.That(spec, Does.Contain("bwm_spawn_points: neutral"));
-			Assert.That(spec, Does.Contain("    BotMapModel:
-      SpawnPointTable03: true
-    ScoutBotModule:
-      UseSharedSpawnCells: true"));
+			Assert.That(spec, Does.Contain("    BotMapModel:\n      SpawnPointTable03: true\n    ScoutBotModule:\n      UseSharedSpawnCells: true"));
 		}
 	}
 }
