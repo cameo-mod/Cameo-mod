@@ -350,10 +350,10 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			var remembered = threatProviders == null ? 0 : System.Math.Max(0, threatProviders.MergedThreatAt(World.Map.CellContaining(target)));
 			if (split)
 				return FightQuoteAt(target, seenMobile, seenStatic);
 
+			var remembered = threatProviders == null ? 0 : System.Math.Max(0, threatProviders.MergedThreatAt(World.Map.CellContaining(target)));
 			return EngageQuote.Enemy(seen, remembered);
 		}
 

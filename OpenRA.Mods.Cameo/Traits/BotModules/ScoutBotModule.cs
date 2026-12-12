@@ -882,12 +882,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// E4 (addendum 03, Fable point 1): a mark stands for a killer the bot did not see and cannot be split into army and defence, so the army-only read
-			// reports the whole mark (the mobile side of the fight quote). A defence the killer is later remembered as also counts in static until the mark ages out.
-			int IBotRegionThreatProvider.RememberedArmyThreatAt(CPos cell)
-			{
-				var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
-				return IsTraitDisabled || regions == null ? 0 : DangerAt(regions.IndexOf(cell));
-			}
+		// reports the whole mark (the mobile side of the fight quote). A defence the killer is later remembered as also counts in static until the mark ages out.
+		int IBotRegionThreatProvider.RememberedArmyThreatAt(CPos cell)
+		{
+			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
+			return IsTraitDisabled || regions == null ? 0 : DangerAt(regions.IndexOf(cell));
+		}
 
 			// The 6c risk gate reads scout-loss marks through this CA-side interface;
 		// a region that killed a scout counts its attacker's cost as threat.

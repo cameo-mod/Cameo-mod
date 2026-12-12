@@ -16,7 +16,7 @@ namespace OpenRA.Mods.CA.Traits
 	public partial class SquadManagerBotModuleCAInfo
 	{
 		[Desc("E4-b ONE FIGHT QUOTE (design 02 section 2.8): the team order's enemy at the target adds the learned unlocated share (est.fight_unlocated_permille) of the " +
-			"enemy estimate's UnlocatedAt, through BotFightQuote.EnemyAt. The remembered-defence term waits for the Fable ruling (E4 N3). Needs the team leader. Off in code.")]
+			"enemy estimate's UnlocatedAt, through BotFightQuote.EnemyAt. Mobile = the seen army and the region's remembered army; static = the seen and the remembered defences within the radius (design 02 addendum 03). Needs the team leader. Off in code.")]
 		public readonly bool FightQuoteOne = false;
 	}
 }

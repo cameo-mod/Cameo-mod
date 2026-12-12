@@ -8,6 +8,8 @@
  */
 #endregion
 
+using System.Collections.Generic;
+
 namespace OpenRA.Mods.CA.Traits
 {
 	// E4-b: the team order's enemy at the target through BotFightQuote.EnemyAt (design 02 section 2.8, addendum 03). Off in code (FightQuoteOne).
@@ -16,6 +18,10 @@ namespace OpenRA.Mods.CA.Traits
 		IBotRememberedDefenceProvider[] defenceProviders;
 		IBotMobileStaticValues mobileStatic;
 		IBotEnemyStrengthEstimate[] enemyEstimates;
+
+		// The remembered defences of every provider, read once per world tick (N1): the quote is asked once per candidate cell, and each read walks every enemy's table.
+		List<BotRememberedDefence> rememberedDefences;
+		int rememberedDefencesTick = -1;
 
 		internal bool FightQuoteOneOn => Info.FightQuoteOne && !IsTraitDisabled;
 
@@ -38,16 +44,29 @@ namespace OpenRA.Mods.CA.Traits
 
 			long total = 0;
 			var radiusSquared = radius * radius;
-			foreach (var provider in defenceProviders)
-				foreach (var defence in provider.RememberedDefences())
-				{
-					var dx = defence.Cell.X - cell.X;
-					var dy = defence.Cell.Y - cell.Y;
-					if (dx * dx + dy * dy <= radiusSquared)
-						total += System.Math.Max(0, defence.Value);
-				}
+			foreach (var defence in RememberedDefencesThisTick())
+			{
+				var dx = defence.Cell.X - cell.X;
+				var dy = defence.Cell.Y - cell.Y;
+				if (dx * dx + dy * dy <= radiusSquared)
+					total += System.Math.Max(0, defence.Value);
+			}
 
 			return total;
+		}
+
+		// N1: one read of every provider's records per world tick; a second candidate cell in the same tick reuses the list.
+		List<BotRememberedDefence> RememberedDefencesThisTick()
+		{
+			if (rememberedDefences != null && rememberedDefencesTick == World.WorldTick)
+				return rememberedDefences;
+
+			rememberedDefences = new List<BotRememberedDefence>();
+			foreach (var provider in defenceProviders)
+				rememberedDefences.AddRange(provider.RememberedDefences());
+
+			rememberedDefencesTick = World.WorldTick;
+			return rememberedDefences;
 		}
 
 		// The unlocated pool at the target: the largest estimate over the enemy-estimate providers, read at the clamped cell.

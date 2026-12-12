@@ -313,7 +313,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheDefenceClassificationIsTheInfoTwinOfTheSituationOwnersIsDefence()
 		{
 			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
-			Assert.That(situation, Does.Contain("bool IsDefence(Actor a) => BotDefenceTest.IsStaticDefence(IsBuilding(a), a.Info.HasTraitInfo<AttackBaseInfo>(),"));
+			Assert.That(situation, Does.Contain("return BotDefenceTest.IsStaticDefence(building, attack, building && !attack &&"), "the actor clause short-circuits: the target-type read runs only for a building without an attack trait");
 			Assert.That(situation, Does.Contain("a.GetEnabledTargetTypes().Overlaps(Info.DefenceTargetTypes));"));
 			Assert.That(situation, Does.Contain("info != null && info.HasTraitInfo<BuildingInfo>()"));
 			Assert.That(situation, Does.Contain("&& (info.HasTraitInfo<AttackBaseInfo>() || info.TraitInfos<ITargetableInfo>().Any(t => t.GetTargetTypes().Overlaps(Info.DefenceTargetTypes)));"));

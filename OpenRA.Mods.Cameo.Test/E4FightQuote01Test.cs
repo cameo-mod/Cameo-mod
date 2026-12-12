@@ -10,6 +10,7 @@
 
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -116,6 +117,25 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			public int Threat;
 			public int RememberedEnemyThreatAt(CPos cell) => Threat;
+		}
+
+		// N5: the army-only merge has the same edge cases as the existing merge: no providers, a null element, and a disabled provider (it contributes 0).
+		[Test]
+		public void TheArmyOnlyMergeIgnoresNothingButTheDisabledAndTheNull()
+		{
+			Assert.That(System.Array.Empty<IBotRegionThreatProvider>().MergedArmyThreatAt(default), Is.EqualTo(0), "no providers");
+			Assert.That(new IBotRegionThreatProvider[] { null }.MergedArmyThreatAt(default), Is.EqualTo(0), "a null provider contributes 0");
+			Assert.That(new IBotRegionThreatProvider[] { new DisabledArmyStub { Army = 900 } }.MergedArmyThreatAt(default), Is.EqualTo(0), "a disabled provider is ignored");
+			Assert.That(new IBotRegionThreatProvider[] { new DisabledArmyStub { Army = 900 }, new WholeValueStub { Mark = 700 } }.MergedArmyThreatAt(default), Is.EqualTo(700),
+				"the disabled 900 does not win; the enabled 700 does");
+		}
+
+		sealed class DisabledArmyStub : IBotRegionThreatProvider, IDisabledTrait
+		{
+			public int Army;
+			public bool IsTraitDisabled => true;
+			public int RememberedEnemyThreatAt(CPos cell) => Army;
+			public int RememberedArmyThreatAt(CPos cell) => Army;
 		}
 
 		// The learned knob: the name, prior 500 and bounds 0-1000 (design 2.8 and section 4).
