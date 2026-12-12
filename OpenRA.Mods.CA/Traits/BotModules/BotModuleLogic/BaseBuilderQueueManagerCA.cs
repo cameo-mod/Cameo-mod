@@ -4326,7 +4326,10 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 				var placeSplit = baseBuilder.CrawlLog.Active;
 				if (placeSplit)
+				{
 					advanceStats.GapCells = gap;
+					advanceStats.RefusedCauses = new int[CrawlRefusedCause.Kinds]; // S1-b (C6), log only
+				}
 #endif
 
 				var found = BaseBuilderQueueEvalCA.AdvanceSearch(stream, streamPartition, target, frontierSq,
@@ -4342,6 +4345,10 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 						if (placeSplit && refusedBy == 1)
 							BaseBuilderQueueEvalCA.CountPlaceRefusal(advanceStats, cell, CrawlPlaceRefusalClass(cell, actorInfo, bi, producer, distanceToBaseIsImportant));
+
+						// CRAWL FULL COMMIT S1-b (C6), log only: the same refusal, named by who or what holds the cell.
+						if (placeSplit && refusedBy == 1)
+							CrawlRefusedCause.Count(advanceStats, CrawlRefusedCauseOf(cell, actorInfo, bi, producer, distanceToBaseIsImportant));
 #endif
 						return admitted;
 					},
