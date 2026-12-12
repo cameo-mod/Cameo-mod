@@ -358,6 +358,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public IReadOnlyList<CPos> RouteSamples; // ENGDROP: the sampled planned route Trigger A vetted (re-checked against memory)
 			public bool AbortRequested;
 			public List<CPos> Route;
+#if CAMEO_DEV_LOGGING
+			// ENG-FOG-COMPETENCE-01 D0a: the report class of a capture attempt, taken at the order (the target may be gone at the end).
+			public bool DevClassed;
+			public int DevValue;
+			public EngKind DevKind;
+			public EngHalf DevHalf;
+			public bool DevEnemyOwned;
+#endif
 		}
 
 		readonly World world;
@@ -532,6 +540,69 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			dropSummaryTick = tick;
 			dropSummaryLast = line;
 			Log.Write("debug", $"AI ({player.ClientIndex}): ENGDROP summary {line} (tick {tick})");
+		}
+
+		// ENG-FOG-COMPETENCE-01 D0a (DEV only; observer: no RNG draw, no order, no world write, no clock). Per-game capture counters: refusals by
+		// reason and caller, captures by value bucket / kind / half / owner, the first enemy-base and tech capture ticks, and engineer-ticks.
+		// The summary line is cumulative (the last one in the log is the game-end summary); real capture outcomes are their own rows (eng_capture_result).
+		readonly EngineerCaptureLedger captureLedger = new();
+		int captureLedgerSummaryTick = -1;
+		string captureLedgerLast = "";
+		const int CaptureLedgerSummaryTicks = 3000;
+
+		void LogCaptureLedger(int tick, bool force)
+		{
+			if (!force && captureLedgerSummaryTick >= 0 && tick - captureLedgerSummaryTick < CaptureLedgerSummaryTicks)
+				return;
+
+			var line = captureLedger.Summary(tick);
+			if (line == captureLedgerLast)
+				return;
+
+			captureLedgerSummaryTick = tick;
+			captureLedgerLast = line;
+			Log.Write("debug", $"AI ({player.ClientIndex}): eng_capture_summary {line}");
+			foreach (var row in captureLedger.ClassRows())
+				Log.Write("debug", $"AI ({player.ClientIndex}): eng_capture_class {row} tick={tick}");
+		}
+
+		// Report classes only: yard (BaseBuilding), production, refinery, tech site, other. The map half compares the target's distance to the own
+		// start with the nearest enemy start (public map data; never an input).
+		static EngKind KindOf(ActorInfo info) =>
+			info.HasTraitInfo<BaseBuildingInfo>() ? EngKind.Yard
+			: info.HasTraitInfo<ProductionInfo>() ? EngKind.Production
+			: info.HasTraitInfo<RefineryInfo>() ? EngKind.Refinery
+			: IsTechSiteInfo(info) ? EngKind.Tech
+			: EngKind.Other;
+
+		EngHalf HalfOfTarget(Actor target)
+		{
+			long own = (target.Location - player.HomeLocation).LengthSquared;
+			var nearest = long.MaxValue;
+			foreach (var p in world.Players)
+				if (p != player && !p.NonCombatant && !p.Spectating && player.RelationshipWith(p) == PlayerRelationship.Enemy)
+					nearest = Math.Min(nearest, (target.Location - p.HomeLocation).LengthSquared);
+
+			return EngineerCaptureLedger.HalfOf(own, nearest);
+		}
+
+		void ClassifyCaptureAttempt(Assignment assignment, Actor target)
+		{
+			assignment.DevValue = CostOf(target);
+			assignment.DevKind = KindOf(target.Info);
+			assignment.DevHalf = HalfOfTarget(target);
+			assignment.DevEnemyOwned = Read(target, out var owner) && owner != null && player.RelationshipWith(owner) == PlayerRelationship.Enemy;
+			assignment.DevClassed = true;
+			captureLedger.Attempt(world.WorldTick, assignment.DevValue, assignment.DevKind, assignment.DevHalf, assignment.DevEnemyOwned);
+		}
+
+		void RecordCaptureResult(Assignment job, bool success)
+		{
+			if (!job.DevClassed)
+				return;
+
+			captureLedger.Result(world.WorldTick, job.DevValue, job.DevKind, job.DevHalf, job.DevEnemyOwned, success);
+			Log.Write("debug", $"AI ({player.ClientIndex}): eng_capture_result target={job.Target?.Info.Name} value={job.DevValue} kind={job.DevKind} half={job.DevHalf} enemy_owned={(job.DevEnemyOwned ? 1 : 0)} pass={job.Pass ?? "none"} success={(success ? 1 : 0)} ticks_since_order={world.WorldTick - job.OrderedTick} tick={world.WorldTick}");
 		}
 #endif
 
@@ -746,6 +817,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var visitTick = BotVisitClock.Of(bot).VisitTick;
+#if CAMEO_DEV_LOGGING
+			LogCaptureLedger(visitTick, false);
+#endif
 			if (repairCooldown.Ready(visitTick))
 			{
 				repairCooldown.Start(visitTick, Info.AssignRoleDelay);
@@ -1183,7 +1257,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			IReadOnlyList<CPos> waypoints = null, List<CPos> route = null)
 		{
 			if (!BotUnitLeases.TryClaim(leases, engineer, LeaseOwner, PurposeOf(job), Info.LeaseTicks))
+			{
+#if CAMEO_DEV_LOGGING
+				if (job == EngineerJob.Capture)
+					captureLedger.Refuse(EngRefusal.AssignFailed, 3);
+#endif
 				return false;
+			}
 
 			var tick = world.WorldTick;
 			var assignment = new Assignment { Job = job, OrderedTick = tick, SampleTick = tick, SamplePos = engineer.CenterPosition, Target = target, Route = route };
@@ -1200,6 +1280,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (job == EngineerJob.Capture)
 			{
 				StartMission(assignment, engineer);
+#if CAMEO_DEV_LOGGING
+				ClassifyCaptureAttempt(assignment, target);
+#endif
 				if (escort != null && escort.Target == target)
 					escort.Committed = true;
 			}
@@ -1312,6 +1395,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Where(tp => tp.Trait != null)
 				.ToList();
 			var liveCapturers = capturers.Count;
+#if CAMEO_DEV_LOGGING
+			captureLedger.SampleEngineers(world.WorldTick, liveCapturers);
+#endif
 			capturers = capturers.Where(tp => Available(tp.Actor, leases, false)).ToList();
 
 			// FB2: safe targets justify building a specialist even when none is available — without
@@ -1944,6 +2030,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			GuardedSkips++;
 #if CAMEO_DEV_LOGGING
+			captureLedger.Refuse(EngRefusal.Guarded, 3);
 			Log.Write("debug", $"AI ({player.ClientIndex}): ENG stealth target {target.Info.Name} {target.ActorID} guarded by {defenders} > {Info.StealthMaxDefenders} (tick {world.WorldTick}; guarded {GuardedSkips})");
 #endif
 			return true;
@@ -1964,8 +2051,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// C7 slice (b): true = do not route-check this site now. A site with no memo is never held.
-		bool RouteRetryHeld(Actor target, ref int retriesThisPass) =>
-			RouteRetryRules.Held(routeRetry, target.ActorID, RouteRetryOn, world.WorldTick, ref retriesThisPass);
+		bool RouteRetryHeld(Actor target, ref int retriesThisPass)
+		{
+			var held = RouteRetryRules.Held(routeRetry, target.ActorID, RouteRetryOn, world.WorldTick, ref retriesThisPass);
+#if CAMEO_DEV_LOGGING
+			if (held)
+				captureLedger.Refuse(EngRefusal.RetryHeld, 3);
+#endif
+			return held;
+		}
 
 		// ENG-HANDOFF (design 05 section 4.6.3, F5): the in-line transport roll asked the provider for this target in this tick.
 		void NoteRolledForTransport(Actor target)
@@ -2139,6 +2233,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				UnsafeRoutes++;
 #if CAMEO_DEV_LOGGING
+				captureLedger.Refuse(EngRefusal.Exposed, 0);
 				Log.Write("debug", $"AI ({player.ClientIndex}): ENG route to {target.Info.Name} {target.ActorID} too exposed: {exposed} cells under fire > {Info.MaxExposedRouteCells} (tick {world.WorldTick}; unsafe {UnsafeRoutes})");
 #endif
 				return false;
@@ -2217,7 +2312,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var mobile = capturer.TraitOrDefault<Mobile>();
 			if (mobile == null || !mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, capturer.Location, target.Location))
+			{
+#if CAMEO_DEV_LOGGING
+				captureLedger.Refuse(EngRefusal.NoPath, EngineerCaptureLedger.CallerIndex(caller));
+#endif
 				return null;
+			}
 
 			// ENG-ROUTE-01: at most SafeRouteCallsPerTick searches per world tick across the ranking, the recheck and the route gate; a deferred one is unsafe for this visit.
 			var budget = RouteBudgetOn;
@@ -2235,6 +2335,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					RouteCallsDeferred++;
 					RouteRefused = true;
 #if CAMEO_DEV_LOGGING
+					captureLedger.Refuse(EngRefusal.CallCap, EngineerCaptureLedger.CallerIndex(caller));
 					Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} deferred (call cap {routeCallCap}) tick {world.WorldTick}");
 #endif
 					return null;
@@ -2250,6 +2351,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (world.WorldTick < until)
 				{
 					RouteRefused = true;
+#if CAMEO_DEV_LOGGING
+					captureLedger.Refuse(EngRefusal.OverrunMemo, EngineerCaptureLedger.CallerIndex(caller));
+#endif
 					return null;
 				}
 
@@ -2310,17 +2414,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				routeOverrunUntil[pair] = world.WorldTick + RouteOverrunMemoryTicks;
 				RouteRefused = true;
 #if CAMEO_DEV_LOGGING
+				captureLedger.Refuse(EngRefusal.RouteOverrun, EngineerCaptureLedger.CallerIndex(caller));
 				Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} OVERRUN {capturer.Info.Name}->{target.Info.Name} evaluations>{limit} ring={ring.Count} {watch.ElapsedMilliseconds} ms tick {world.WorldTick} (overruns {RouteBudgetOverruns}, deferred {RouteCallsDeferred})");
 #endif
 				return null;
 			}
 
 #if CAMEO_DEV_LOGGING
-			if (watch.ElapsedMilliseconds >= 50)
+			// D0a: a report at 5 ms (the PERF RULE gate), was 50 ms; the work units (evaluations) are in the line. Never an input.
+			if (watch.ElapsedMilliseconds >= 5)
 				Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} SLOW {capturer.Info.Name}->{target.Info.Name} evaluations={evaluations} ring={ring.Count} path={path.Count} {watch.ElapsedMilliseconds} ms tick {world.WorldTick}");
 #endif
 			if (path.Count == 0)
+			{
+#if CAMEO_DEV_LOGGING
+				captureLedger.Refuse(EngRefusal.NoPath, EngineerCaptureLedger.CallerIndex(caller));
+#endif
 				return null;
+			}
 
 			// The engine returns paths goal-first.
 			if ((path[0] - capturer.Location).LengthSquared > (path[^1] - capturer.Location).LengthSquared)
@@ -2657,6 +2768,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (job.Job == EngineerJob.Capture && target != null)
 				foreach (var row in CaptureReceipts.EndRows(job.Pass, state == BotMissionAttemptState.Success, target.CanBeViewedByPlayer(player)))
 					RecordCapture(world.WorldTick, job.Pass, row, reason, target);
+#if CAMEO_DEV_LOGGING
+			if (job.Job == EngineerJob.Capture)
+				RecordCaptureResult(job, state == BotMissionAttemptState.Success);
+#endif
 
 							// A voluntary retreat (RouteRecheckTicks): released, outmatched; it does not feed the dormant shelf.
 							if (pulledBack && state == BotMissionAttemptState.Released && reason == BotMissionReasons.Dropped)
