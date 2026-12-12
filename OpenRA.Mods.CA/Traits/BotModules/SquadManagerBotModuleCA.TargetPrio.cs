@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using OpenRA.GameRules;
@@ -357,7 +358,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (arm.IsTraitDisabled || arm.IsTraitPaused || !arm.Weapon.IsValidAgainst(target, shooter))
 					continue;
 
-				if (dist < arm.Weapon.MinRange.Length)
+				// Armament.CanFire: blocked while the target is inside MinRange (2D, inclusive: Target.IsInRange uses <=).
+				if (arm.Weapon.MinRange != WDist.Zero && dist <= arm.Weapon.MinRange.Length)
 					continue;
 
 				var model = table?.Compute(arm.Info.Weapon);
@@ -445,9 +447,9 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>Armament.UpdateBurst: the delay after the shot that leaves <c>Burst</c> at (Weapon.Burst - firedIndex - 1): one entry for all gaps, else one per gap.</summary>
-		static int TpGapAfter(int[] delays, int firedIndex)
+		static int TpGapAfter(ImmutableArray<int> delays, int firedIndex)
 		{
-			if (delays == null || delays.Length == 0)
+			if (delays.IsDefaultOrEmpty)
 				return 0;
 
 			return delays.Length == 1 ? delays[0] : delays[Math.Clamp(firedIndex, 0, delays.Length - 1)];
