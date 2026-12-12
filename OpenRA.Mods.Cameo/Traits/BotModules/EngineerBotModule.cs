@@ -573,7 +573,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!force && captureLedgerSummaryTick >= 0 && tick - captureLedgerSummaryTick < CaptureLedgerSummaryTicks)
 				return;
 
-			var line = captureLedger.Summary(tick);
+			var line = captureLedger.Summary(tick) + " " + shadowPriority.Summary("shadow_priority");
 			if (line == captureLedgerLast && !captureLedgerFinal)
 				return;
 
@@ -614,6 +614,100 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			assignment.DevFirstTick = world.WorldTick;
 			assignment.DevClassed = true;
 			captureLedger.Attempt(world.WorldTick, assignment.DevValue, assignment.DevKind, assignment.DevHalf, assignment.DevEnemyOwned);
+		}
+
+		// ENG-FOG-COMPETENCE-01 D0b-1 (DEV only; R1-R3: no ConsiderEscort, BlockedByEscort, Danger, SafeRoute, TryRoute and no RNG draw; the omniscient
+		// read is a pure read passed to a pure comparison; nothing here writes a field the live pass reads). PRIORITY PASS ONLY (the random pass is a
+		// separate slice: its live list is a compatibility-filtered, option-windowed, per-engineer ordering a shadow cannot reproduce without routing).
+		// Compared at one named stage: the first target of the priority pass's own ordered list (after the real draw, the live filters and the real escort
+		// filter, before any routing) against the first target the omniscient list would give by the same ordering key (squared distance to the base
+		// centre). Ties break by actor id in the shadow (the real order is enumeration order). The eventual real outcome is its own row (eng_capture_result).
+		// Work is bounded in UNITS: enumerated CaptureManager actors, counted before any filter or secondary work.
+		readonly ShadowTally shadowPriority = new();
+		readonly List<ShadowCand> shadowCands = new();
+		readonly Dictionary<ActorInfo, bool> shadowTypeOk = new();
+		int shadowEvaluations;
+		const int ShadowEveryEvaluations = 8;
+		const int ShadowActorCap = 2000;
+		const int ShadowRowEvery = 8; // equal samples are logged one in this many; every difference is logged
+
+		bool ShadowDue() => shadowEvaluations++ % ShadowEveryEvaluations == 0;
+
+		bool ShadowTypeOk(ActorInfo info)
+		{
+			if (!shadowTypeOk.TryGetValue(info, out var ok))
+			{
+				ok = priorityCapturableTypes.Contains(info.Name.ToLowerInvariant());
+				shadowTypeOk[info] = ok;
+			}
+
+			return ok;
+		}
+
+		bool ShadowEscortHeld(Actor a)
+		{
+			if (!Info.EscortDefendedCaptures || !EscortEligible(a))
+				return false;
+
+			var defence = DefenceValue(a);
+			var matches = escort != null && escort.Target == a;
+			return EngineerAdmissionShadow.EscortHeld(true, true, defence, matches,
+				matches && EscortReady(OwnArmedValueNear(a), defence, escort.InitialDefenceValue, Info.EscortSuperiority, Info.EscortThinnedPercent));
+		}
+
+		// Plain values, no delegates and no closures.
+		void ShadowPick(int shardRank, int shardSize, HashSet<WPos> claimsAhead, WPos baseCenter, Actor fogPick)
+		{
+			shadowCands.Clear();
+			var budget = new EngineerAdmissionShadow.Budget(ShadowActorCap);
+			foreach (var pair in world.ActorsWithTrait<CaptureManager>())
+			{
+				if (!budget.TryVisit())
+				{
+					shadowPriority.AddTruncated();
+					return;
+				}
+
+				var a = pair.Actor;
+				if (!a.IsInWorld || a.IsDead || !ShadowTypeOk(a.Info))
+					continue;
+
+				var omni = Info.CapturableRelationships.HasRelationship(player.RelationshipWith(a.Owner));
+				var admitted = JudgeCore(a, out var judged) && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(judged));
+				if (!omni && !admitted)
+					continue;
+
+				var unseen = !a.CanBeViewedByPlayer(player);
+				shadowCands.Add(new ShadowCand(a.ActorID, CaptureRules.CaptureShardTier(shardRank, shardSize, TeamBlackboard.CaptureShard(a.Location, shardSize)),
+					(a.CenterPosition - baseCenter).LengthSquared, CostOf(a), omni, admitted, unseen,
+					!unseen || FogEngCrateGate.RememberedAlive(player, a), unseen && FogEngCrateGate.RememberedOwner(player, a) != a.Owner,
+					false, false, false, false));
+			}
+
+			var shadow = EngineerAdmissionShadow.First(shadowCands);
+			var why = ShadowWhy.None;
+			ShadowCand s = default;
+			Actor shadowActor = null;
+			if (shadow >= 0)
+			{
+				s = shadowCands[shadow];
+				shadowActor = world.GetActorById(s.Id);
+				var same = fogPick != null && fogPick.ActorID == s.Id;
+				if (!same && shadowActor != null)
+					s = s.WithFlags(Dormant(shadowActor), TargetFull(shadowActor), claimsAhead != null && claimsAhead.Contains(world.Map.CenterOfCell(shadowActor.Location)), ShadowEscortHeld(shadowActor));
+
+				why = EngineerAdmissionShadow.Explain(s, same);
+			}
+
+			shadowPriority.Add(shadow >= 0, fogPick != null, why);
+			var differs = shadow >= 0 ? why != ShadowWhy.None : fogPick != null;
+			if (!differs && shadowPriority.Samples % ShadowRowEvery != 0)
+				return;
+
+			if (shadow < 0 && fogPick == null)
+				return;
+
+			Log.Write("debug", $"AI ({player.ClientIndex}): eng_shadow_pick tick={world.WorldTick} pass=priority fog_id={fogPick?.ActorID ?? 0} fog_type={fogPick?.Info.Name ?? "none"} fog_value={(fogPick != null ? CostOf(fogPick) : 0)} fog_dist_cells2={(fogPick != null ? (fogPick.CenterPosition - baseCenter).LengthSquared >> 20 : -1)} fog_half={(fogPick != null ? HalfOfTarget(fogPick).ToString() : "none")} shadow_id={(shadow >= 0 ? s.Id : 0)} shadow_type={shadowActor?.Info.Name ?? "none"} shadow_value={(shadow >= 0 ? s.Value : 0)} shadow_dist_cells2={(shadow >= 0 ? s.Key >> 20 : -1)} shadow_half={(shadowActor != null ? HalfOfTarget(shadowActor).ToString() : "none")} excluded_by={(shadow >= 0 ? why : ShadowWhy.FogOnly)} candidates={shadowCands.Count}");
 		}
 
 		void RecordCaptureResult(Assignment job, bool success)
@@ -1158,6 +1252,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// actor is also required. Cheap static pre-filters belong in the caller, before this call.
 		bool Judge(Actor a, out OpenRA.Player owner)
 		{
+			var judged = JudgeCore(a, out owner);
+#if CAMEO_DEV_LOGGING
+			if (!judged && FogOn && !a.CanBeViewedByPlayer(player))
+				captureLedger.Refuse(EngRefusal.NoRecord, 3, a.ActorID);
+#endif
+			return judged;
+		}
+
+		// The admission itself, free of any counter: the D0b shadow calls this so it never inflates the refusal ledger.
+		bool JudgeCore(Actor a, out OpenRA.Player owner)
+		{
 			if (!FogOn && Info.CheckCaptureTargetsForVisibility && !a.CanBeViewedByPlayer(player))
 			{
 				owner = null;
@@ -1167,18 +1272,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (FogOn && !RememberOn && !FogEngCrateGate.Admits(player, a))
 			{
 				owner = null;
-#if CAMEO_DEV_LOGGING
-				captureLedger.Refuse(EngRefusal.NoRecord, 3, a.ActorID);
-#endif
 				return false;
 			}
 
-			var judged = Read(a, out owner);
-#if CAMEO_DEV_LOGGING
-			if (!judged && FogOn && !a.CanBeViewedByPlayer(player))
-				captureLedger.Refuse(EngRefusal.NoRecord, 3, a.ActorID);
-#endif
-			return judged;
+			return Read(a, out owner);
 		}
 
 		// FOG-REMEMBER-01 (Sol FIX): capture eligibility of a candidate. CaptureManager.CanTarget(CaptureManager) reads the LIVE owner through the
@@ -1454,6 +1551,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var candidates = priorityTargets.Where(t => !TargetFull(t) && !Dormant(t) && !ClaimedByOutrankingAlly(t)).OrderBy(ShardTier).ThenBy(a => (a.CenterPosition - baseCenter).LengthSquared).ToList();
 				ConsiderEscort(candidates);
 				var ordered = candidates.Where(t => !BlockedByEscort(t)).ToList();
+#if CAMEO_DEV_LOGGING
+				if (ShadowDue())
+					ShadowPick(shardRank, shardSize, claimsAhead, baseCenter, ordered.Count > 0 ? ordered[0] : null);
+#endif
 
 				// As the CA parent: each attempt uses up a target; a capturer is used up only when it is sent.
 				var attempts = PriorityAllOn ? 0 : Math.Min(capturers.Count, ordered.Count);
