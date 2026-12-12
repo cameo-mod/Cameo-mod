@@ -25,6 +25,13 @@ def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
+def inventory_table(rows):
+    """rows: (sha, item, review) tuples, written in the pinned table layout."""
+    lines = ["# Expected inventory (test)", "", "| Group | Item | Reviewed tip SHA | Review |", "|---|---|---|---|"]
+    lines += [f"| g | {item} | {sha} | {review} |" for sha, item, review in rows]
+    return "\n".join(lines) + "\n"
+
+
 class GateManifestCheckTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="gate_manifest_"))
@@ -52,11 +59,22 @@ class GateManifestCheckTest(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
         return str(path)
 
-    def run_main(self, manifest_text, tip, *extra):
+    def run_main(self, manifest_text, tip, *extra, inventory=None):
+        """Run main. With no inventory given, the expected inventory is the manifest's own task rows."""
+        if inventory is None:
+            rows = []
+            for raw in manifest_text.splitlines():
+                match = gm.ENTRY_RE.match(raw.strip())
+                if match:
+                    rows.append((match.group(2), match.group(1), "on record"))
+            inventory = inventory_table(rows)
+        inventory_path = self.tmp / "inventory.md"
+        inventory_path.write_text(inventory, encoding="utf-8")
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
-            code = gm.main(["--manifest", self.manifest_file(manifest_text), "--tip", tip,
-                            "--repo", str(self.repo), *extra])
+            code = gm.main(["--manifest", self.manifest_file(manifest_text),
+                            "--expected-inventory", str(inventory_path),
+                            "--tip", tip, "--repo", str(self.repo), *extra])
         return code, buf.getvalue()
 
     def equivalence_fixture(self, reviewed_text, equivalent_text, path="x.txt"):
@@ -68,7 +86,7 @@ class GateManifestCheckTest(unittest.TestCase):
         equivalent = self.commit(path, equivalent_text, "equivalent change")
         return reviewed, equivalent
 
-    # ---- rule (a): ancestry
+    # ---- row rule (a): ancestry
 
     def test_items_in_tip_history_pass(self):
         self.commit("base.txt", "base\n", "base")
@@ -97,7 +115,7 @@ class GateManifestCheckTest(unittest.TestCase):
         self.assertEqual(len(gaps), 1)
         self.assertIn("does not resolve", gaps[0])
 
-    # ---- rule (b): a named tip-side equivalent with the same patch-id
+    # ---- row rule (b): a named tip-side equivalent with the same patch-id
 
     def test_named_equivalent_on_tip_with_same_patch_passes(self):
         reviewed, equivalent = self.equivalence_fixture("same\n", "same\n")
@@ -204,6 +222,145 @@ class GateManifestCheckTest(unittest.TestCase):
         code, out = self.run_main(text, "work")
         self.assertEqual(code, 0, out)
 
+    # ---- expected inventory (required; the manifest rows must match it exactly)
+
+    def test_expected_inventory_is_required(self):
+        self.commit("a.txt", "a\n", "a")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            with self.assertRaises(SystemExit) as caught:
+                gm.main(["--manifest", self.manifest_file("A abcdef12\n"), "--tip", "main", "--repo", str(self.repo)])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_inventory_match_passes(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        b = self.commit("b.txt", "b\n", "b")
+        inv = inventory_table([(a, "A", "on record"), (b, "B", "on record")])
+        code, out = self.run_main(f"A {a}\nB {b}\n", "main", inventory=inv)
+        self.assertEqual(code, 0, out)
+
+    def test_missing_row_is_a_gap(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        c = self.commit("c.txt", "c\n", "c")
+        inv = inventory_table([(a, "A", "on record"), (c, "C", "on record")])
+        code, out = self.run_main(f"A {a}\n", "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("missing row: C", out)
+
+    def test_extra_row_is_a_gap(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        b = self.commit("b.txt", "b\n", "b")
+        inv = inventory_table([(a, "A", "on record")])
+        code, out = self.run_main(f"A {a}\nB {b}\n", "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("extra row: B", out)
+
+    def test_duplicate_row_is_a_gap(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        inv = inventory_table([(a, "A", "on record")])
+        code, out = self.run_main(f"A {a}\nB {a}\n", "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("duplicate row", out)
+
+    def test_conditional_row_marked_deferred_passes(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        c = self.commit("c.txt", "c\n", "c")
+        inv = inventory_table([(a, "A", "on record"), (c, "C", "CONDITIONAL: only if Sonnet PASS")])
+        code, out = self.run_main(f"A {a}\ndeferred: {c}\n", "main", inventory=inv)
+        self.assertEqual(code, 0, out)
+
+    def test_conditional_row_absent_without_deferred_is_a_gap(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        c = self.commit("c.txt", "c\n", "c")
+        inv = inventory_table([(a, "A", "on record"), (c, "C", "CONDITIONAL: only if Sonnet PASS")])
+        code, out = self.run_main(f"A {a}\n", "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("CONDITIONAL and not marked deferred", out)
+
+    def test_non_conditional_row_cannot_be_deferred(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        b = self.commit("b.txt", "b\n", "b")
+        inv = inventory_table([(a, "A", "on record"), (b, "B", "on record")])
+        code, out = self.run_main(f"A {a}\ndeferred: {b}\n", "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("not CONDITIONAL", out)
+
+    def test_deferred_row_that_is_present_is_a_gap(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        c = self.commit("c.txt", "c\n", "c")
+        inv = inventory_table([(a, "A", "on record"), (c, "C", "CONDITIONAL: only if Sonnet PASS")])
+        code, out = self.run_main(f"A {a}\nC {c}\ndeferred: {c}\n", "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("also a manifest row", out)
+
+    def test_inventory_row_without_sha_is_an_error(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        inv = inventory_table([(a, "A", "on record"),
+                               ("successor TBD", "GATE-MANIFEST-CHECK-01", "CONDITIONAL: Terra PASS")])
+        code, out = self.run_main(f"A {a}\n", "main", inventory=inv)
+        self.assertEqual(code, 2, out)
+        self.assertIn("no reviewed SHA", out)
+
+    def test_inventory_sha_not_in_repo_is_a_gap(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        inv = inventory_table([(a, "A", "on record"), (MISSING_SHA, "X", "on record")])
+        code, out = self.run_main(f"A {a}\n", "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("does not resolve", out)
+
+    # ---- survival (each row's own diff must still reverse-apply on the tip tree)
+
+    def test_fix_reverted_on_tip_is_a_gap(self):
+        self.commit("f.txt", "one\n", "base")
+        fix = self.commit("f.txt", "one\nfix\n", "the fix")
+        self.commit("f.txt", "one\n", "later commit reverts the fix")
+        inv = inventory_table([(fix, "FIX", "on record")])
+        code, out = self.run_main(f"FIX {fix}\n", "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("does not reverse-apply", out)
+
+    def test_overlap_naming_a_row_is_accepted(self):
+        self.commit("f.txt", "one\n", "base")
+        fix = self.commit("f.txt", "one\nfix\n", "the fix")
+        revert = self.commit("f.txt", "one\n", "later commit reverts the fix")
+        inv = inventory_table([(fix, "FIX", "on record"), (revert, "REVERT", "on record")])
+        text = f"FIX {fix}\noverlaps: {revert}\nREVERT {revert}\n"
+        code, out = self.run_main(text, "main", inventory=inv)
+        self.assertEqual(code, 0, out)
+        self.assertIn("overlapped by rows", out)
+
+    def test_overlap_naming_a_non_row_is_a_gap(self):
+        self.commit("f.txt", "one\n", "base")
+        fix = self.commit("f.txt", "one\nfix\n", "the fix")
+        revert = self.commit("f.txt", "one\n", "later commit reverts the fix")
+        inv = inventory_table([(fix, "FIX", "on record")])
+        text = f"FIX {fix}\noverlaps: {revert}\n"
+        code, out = self.run_main(text, "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("is not a row of this manifest", out)
+
+    def test_merge_row_survives_on_the_tip(self):
+        self.commit("base.txt", "base\n", "base")
+        self.checkout_new("work", "main")
+        work = self.commit("c.txt", "c\n", "work: c")
+        self.checkout_new("feat", "main")
+        self.commit("a.txt", "a\n", "feat: a")
+        self.checkout_new("merged", work)
+        git(self.repo, *IDENT, "merge", "-q", "--no-ff", "-m", "merge feat", "feat")
+        merge = git(self.repo, "rev-parse", "HEAD")
+        code, out = self.run_main(f"M {merge}\n", "merged")
+        self.assertEqual(code, 0, out)
+
     # ---- manifest, usage and git errors
 
     def test_malformed_manifests_exit_2(self):
@@ -213,6 +370,8 @@ class GateManifestCheckTest(unittest.TestCase):
             "A not-a-sha\n",                                      # not a SHA
             "# only a comment\n",                                 # no items
             "A abcdef12\nequivalent: nope\n",                     # malformed equivalent line
+            "A abcdef12\noverlaps: nope\n",                       # malformed overlaps line
+            "deferred: nope\n",                                   # malformed deferred line
         ]
         for text in bad:
             code, out = self.run_main(text, "main")
@@ -225,9 +384,12 @@ class GateManifestCheckTest(unittest.TestCase):
         self.assertIn("tip does not resolve", out)
 
     def test_not_a_git_repository_exits_2(self):
+        inventory_path = self.tmp / "inventory.md"
+        inventory_path.write_text(inventory_table([(MISSING_SHA, "A", "on record")]), encoding="utf-8")
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
-            code = gm.main(["--manifest", self.manifest_file(f"A {MISSING_SHA}\n"), "--tip", "main",
+            code = gm.main(["--manifest", self.manifest_file(f"A {MISSING_SHA}\n"),
+                            "--expected-inventory", str(inventory_path), "--tip", "main",
                             "--repo", str(self.tmp / "not-a-repo")])
         self.assertEqual(code, 2, buf.getvalue())
 
@@ -236,10 +398,10 @@ class GateManifestCheckTest(unittest.TestCase):
         text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
         real = gm.git_raw
 
-        def failing_diff(repo, args, stdin=None):
+        def failing_diff(repo, args, stdin=None, index_file=None):
             if args and args[0] in ("diff", "diff-tree"):
                 return 128, b"", "fatal: simulated failure"
-            return real(repo, args, stdin)
+            return real(repo, args, stdin, index_file)
 
         with mock.patch.object(gm, "git_raw", new=failing_diff):
             code, out = self.run_main(text, "main")
@@ -250,9 +412,12 @@ class GateManifestCheckTest(unittest.TestCase):
         self.commit("base.txt", "base\n", "base")
         path = self.tmp / "bad_manifest.txt"
         path.write_bytes(b"A " + b"\xff\xfe" + b"\n")
+        inventory_path = self.tmp / "inventory.md"
+        inventory_path.write_text(inventory_table([(MISSING_SHA, "A", "on record")]), encoding="utf-8")
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
-            code = gm.main(["--manifest", str(path), "--tip", "main", "--repo", str(self.repo)])
+            code = gm.main(["--manifest", str(path), "--expected-inventory", str(inventory_path),
+                            "--tip", "main", "--repo", str(self.repo)])
         self.assertEqual(code, 3, buf.getvalue())
         self.assertIn("not valid UTF-8", buf.getvalue())
         self.assertNotIn("Traceback", buf.getvalue())
@@ -260,7 +425,7 @@ class GateManifestCheckTest(unittest.TestCase):
     def test_invalid_utf8_git_output_exits_3(self):
         self.commit("base.txt", "base\n", "base")
 
-        def garbage(repo, args, stdin=None):
+        def garbage(repo, args, stdin=None, index_file=None):
             return 0, b"\xff\n", ""
 
         with mock.patch.object(gm, "git_raw", new=garbage):
