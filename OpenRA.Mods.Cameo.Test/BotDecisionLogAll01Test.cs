@@ -38,8 +38,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var log = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.DecisionLog.cs");
 			Assert.That(log, Does.Contain("NotePick(queue, \"queued\", name, fullCost, refused, true);"));
 			Assert.That(log, Does.Contain("NotePick(queue, \"refused_\", name, fullCost, refused, true, why);"));
-			Assert.That(log, Does.Contain("NotePick(queue, \"no_candidate\", null, 0, refused, false);"));
-			Assert.That(log, Does.Contain("NotePick(queue, \"empty\", null, 0, refused, false);"));
+			Assert.That(log, Does.Contain("NotePick(queue, \"none_affordable\", null, 0, refused, false);"));
+			Assert.That(log, Does.Contain("NotePick(queue, \"no_buildable\", null, 0, refused, false);"));
+			Assert.That(log, Does.Not.Contain("\"no_candidate\""));
+			Assert.That(log, Does.Not.Contain("\"empty\""));
 			Assert.That(log, Does.Not.Contain("\"refused_\" + why"));
 
 			var body = log[log.IndexOf("void NotePick(", StringComparison.Ordinal)..];

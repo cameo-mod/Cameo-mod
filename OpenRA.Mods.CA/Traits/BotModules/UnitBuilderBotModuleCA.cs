@@ -2375,7 +2375,9 @@ namespace OpenRA.Mods.CA.Traits
 					// UNIT-ALL-01: no candidate left for the roll ends this queue's fill; the composition fallback and the two floor picks below belong to the layers the roll replaces.
 					if (roll && unit == null)
 					{
-						PickNone(queue, skip.Count, held, batch);
+						// no_buildable was logged by PickEmpty inside the roll; none_affordable is logged here, once per visit.
+						if (rollNoneAffordable)
+							PickNone(queue, skip.Count, held, batch);
 						// the composition (now only a bias profile) ends with the fill, as it did when the old pick came up empty
 						// ub_affordable_pool: nothing affordable is not an empty composition (refusing every member one by one, as the row-off path does, leaves skip non-empty too)
 						if (skip.Count == 0 && !rollNoneAffordable && activeComposition != null && CompositionAppliesToCategory(activeComposition, queue.Info.Type))
@@ -3387,7 +3389,10 @@ namespace OpenRA.Mods.CA.Traits
 			PickTraceRollStart();
 			var table = Info.UnitsToBuild;
 			if (table == null || table.Count == 0)
+			{
+				PickEmpty(queue, skip.Count, new HashSet<string>(StringComparer.Ordinal));
 				return null;
+			}
 
 			var items = new List<ActorInfo>();
 			rollExcluded.Clear();
