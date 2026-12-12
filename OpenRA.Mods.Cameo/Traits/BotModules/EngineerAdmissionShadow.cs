@@ -31,6 +31,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Not admitted for another reason (relationship or the row-off visibility gate).</summary>
 		NotAdmitted,
 
+		/// <summary>The fogged pass had a pick and the omniscient list had none (a remembered target now owned by a non-eligible player).</summary>
+		FogOnly,
+
 		Dormant,
 		Full,
 		Claimed,
@@ -47,7 +50,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		public readonly uint Id;
 		public readonly int Tier;
-		public readonly long DistSq;
+		/// <summary>The real ordering key within a tier: lower is first (priority pass: squared distance to the base; random pass: minus the sell value).</summary>
+		public readonly long Key;
 		public readonly int Value;
 		public readonly bool Omni;
 		public readonly bool Admitted;
@@ -64,7 +68,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			Id = id;
 			Tier = tier;
-			DistSq = distSq;
+			Key = distSq;
 			Value = value;
 			Omni = omni;
 			Admitted = admitted;
@@ -76,6 +80,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Claimed = claimed;
 			EscortHeld = escortHeld;
 		}
+
+		/// <summary>The same candidate with the closing flags of the pick filled in (they are computed for the omniscient pick only).</summary>
+		public ShadowCand WithFlags(bool dormant, bool full, bool claimed, bool escortHeld) =>
+			new(Id, Tier, Key, Value, Omni, Admitted, Unseen, HasRecord, OwnerDiffers, dormant, full, claimed, escortHeld);
 
 		/// <summary>The real pass takes a candidate only when it is admitted and open (not dormant, full, claimed or escort-held).</summary>
 		public bool Open => Admitted && !Dormant && !Full && !Claimed && !EscortHeld;
@@ -94,17 +102,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (c != 0)
 				return c;
 
-			c = a.DistSq.CompareTo(b.DistSq);
+			c = a.Key.CompareTo(b.Key);
 			return c != 0 ? c : a.Id.CompareTo(b.Id);
 		}
 
-		/// <summary>Index of the first target by the real ordering, or -1. <paramref name="fogged"/>: among the open admitted ones (the real pass); else among everything the omniscient read would list.</summary>
-		public static int First(IReadOnlyList<ShadowCand> list, bool fogged)
+		/// <summary>Index of the first omniscient candidate by the real ordering (tier, key, id), or -1.</summary>
+		public static int First(IReadOnlyList<ShadowCand> list)
 		{
 			var best = -1;
 			for (var i = 0; i < list.Count; i++)
 			{
-				if (fogged ? !list[i].Open : !list[i].Omni)
+				if (!list[i].Omni)
 					continue;
 
 				if (best < 0 || Compare(list[i], list[best]) < 0)
@@ -113,6 +121,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			return best;
 		}
+
+		/// <summary>
+		/// Copies the matches of <paramref name="source"/> into <paramref name="into"/>, bounding the ENUMERATED items (matches or not) by
+		/// <paramref name="cap"/>. A source longer than the cap is truncated: the caller must not compare a partial search with a full one.
+		/// </summary>
+		public static void Gather<T>(IEnumerable<T> source, int cap, Func<T, bool> match, List<T> into, out bool truncated)
+		{
+			truncated = false;
+			var seen = 0;
+			foreach (var item in source)
+			{
+				if (++seen > cap)
+				{
+					truncated = true;
+					return;
+				}
+
+				if (match(item))
+					into.Add(item);
+			}
+		}
+
+		/// <summary>
+		/// A read-only snapshot of the real escort decision for one target (no plan is opened and none is changed): a defended, eligible target is held
+		/// unless a plan for exactly this target exists and is ready.
+		/// </summary>
+		public static bool EscortHeld(bool escortsOn, bool eligible, int defence, bool planMatches, bool planReady) =>
+			escortsOn && eligible && defence > 0 && !(planMatches && planReady);
 
 		/// <summary>Why the omniscient pick (first of everything, no filter) is not the fogged pick (first of the open admitted ones).</summary>
 		public static ShadowWhy Explain(in ShadowCand shadow, bool sameAsFogPick)
@@ -151,12 +187,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Samples with no omniscient candidate at all.</summary>
 		public long Empty { get; private set; }
 
-		public void Add(bool hadShadowPick, ShadowWhy why)
+		/// <summary>Samples whose enumeration hit the work cap: counted, never compared.</summary>
+		public long Truncated { get; private set; }
+
+		public void AddTruncated()
+		{
+			Samples++;
+			Truncated++;
+		}
+
+		public void Add(bool hadShadowPick, bool hadFogPick, ShadowWhy why)
 		{
 			Samples++;
 			if (!hadShadowPick)
 			{
-				Empty++;
+				if (hadFogPick)
+				{
+					byReason[(int)ShadowWhy.FogOnly]++;
+					Differing++;
+				}
+				else
+					Empty++;
+
 				return;
 			}
 
@@ -167,12 +219,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public long Count(ShadowWhy why) => byReason[(int)why];
 
-		public string Summary()
+		public string Summary(string label)
 		{
 			var sb = new System.Text.StringBuilder();
-			sb.Append("shadow_samples=").Append(Samples).Append(" shadow_differ=").Append(Differing).Append(" shadow_empty=").Append(Empty);
+			sb.Append(label).Append("_samples=").Append(Samples).Append(' ').Append(label).Append("_differ=").Append(Differing).Append(' ').Append(label).Append("_empty=").Append(Empty).Append(' ').Append(label).Append("_truncated=").Append(Truncated);
 			foreach (ShadowWhy w in Enum.GetValues(typeof(ShadowWhy)))
-				sb.Append(' ').Append(w).Append('=').Append(byReason[(int)w]);
+				sb.Append(' ').Append(label).Append('_').Append(w).Append('=').Append(byReason[(int)w]);
 
 			return sb.ToString();
 		}
