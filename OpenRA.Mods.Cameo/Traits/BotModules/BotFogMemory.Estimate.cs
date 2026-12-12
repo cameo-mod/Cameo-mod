@@ -67,6 +67,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int LastCombatSightTick = -1;
 			public int CoreSeenTick = -1;
 			public int LastAdvanceTick;
+
+			// E1 F3: ids this enemy's table still holds although the unit is another owner's now. Out of the located sum; an entry leaves when the forget step drops the record
+			// (it never becomes Unlocated) or when the unit is sighted under this owner again. Bounded by the table.
+			public readonly HashSet<uint> Moved = new();
 		}
 
 		readonly Dictionary<OpenRA.Player, EstimateState> estimates = new();
@@ -117,6 +121,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				removalHookInstalled = true;
 				viewer.World.ActorRemoved += OnActorRemoved;
+				viewer.World.ActorAdded += OnActorAdded;
 			}
 
 			// The learned settings are applied to the core's Settings once per pass in AdvanceEstimate, the only place it reads them.
@@ -150,7 +155,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var state = (EstimateState)host;
-			state.Core.Sighted(record.ActorID, record.Value, knownToTable);
+
+			// E1 F3: a sighting under this owner of a unit that is new to this owner's table (or that had moved away from it) is the evidence of an owner change between
+			// enemies. Every other enemy lets the id go, and the sighting takes nothing out of this enemy's latent pool: the unit was already counted as seen.
+			var back = state.Moved.Count > 0 && state.Moved.Remove(record.ActorID);
+			var fromOther = (!knownToTable || back) && OwnerChangedFromOthers(state, record.ActorID);
+			state.Core.Sighted(record.ActorID, record.Value, knownToTable || fromOther);
 			if (visibleNow)
 			{
 				state.SeenNowValue += record.Value;
@@ -162,6 +172,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// noted its death in the team's view. Dropped by the unit timeout with its cell out of view: the old rule stands, the unit leaves the estimate.
 		void EstimateForgotten(object host, ObservedActor record, bool inView)
 		{
+			var state = (EstimateState)host;
+
+			// E1 F3: the record of a unit that changed owner leaves the table without becoming Unlocated and without a removal count.
+			if (state.Moved.Count > 0 && state.Moved.Remove(record.ActorID))
+			{
+				goneInView.Remove(record.ActorID);
+				return;
+			}
+
 			var seenGone = false;
 			if (goneInView.TryGetValue(record.ActorID, out var note))
 			{
@@ -174,10 +193,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				seenGone = true;
 			}
 
-			if (!EstimateUnit(record) || (!inView && !seenGone))
+			if (!EstimateUnit(record))
 				return;
 
-			((EstimateState)host).Core.LeftSightInView(record.ActorID, record.Value, record.LastSeenTick, seenGone);
+			// E1 N4: dropped by the unit timeout with its cell out of view. The old rule stands (the unit leaves the estimate); the drop is counted now.
+			if (!inView && !seenGone)
+			{
+				state.Core.Removed(record.ActorID, EnemyArmyEstimateCore.RemovalKind.Timeout);
+				return;
+			}
+
+			state.Core.LeftSightInView(record.ActorID, record.Value, record.LastSeenTick, seenGone);
 		}
 
 		// D1 (addendum 01): the single place an enemy actor's death is read, at the tick of the removal. A kill disposes the actor at the end of the frame
@@ -200,13 +226,54 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!actor.IsDead && !actor.WillDispose)
 				return;
 
-			if (InTeamView(actor))
+			if (CellInTeamView(actor.Location))
 				goneInView[id] = (owner, viewer.World.WorldTick, false);
 		}
 
-		bool InTeamView(Actor actor)
+		// E1 F3 (addendum 04): an owner change removes the actor from the world and adds it again under the new owner (Actor.ChangeOwnerSync). The removal above ignores it
+		// (neither flag is set), so this is the one place a capture by the viewer's team is noticed: own-team ownership is the bot's own knowledge. Any actor that is not the
+		// team's returns after the ownership comparison. For a team actor the cost is O(enemies), two lookups each, and every own production spawn takes this path.
+		void OnActorAdded(Actor actor)
 		{
-			var cell = actor.Location;
+			var owner = actor.Owner;
+			if (owner == null || estimates.Count == 0 || !(owner == viewer || owner.IsAlliedWith(viewer)))
+				return;
+
+			OwnerChangedFromOthers(null, actor.ActorID);
+		}
+
+		/// <summary>
+		/// E1 F3: every enemy except <paramref name="current"/> lets the id go. An Unlocated record leaves the core; a record its table still holds is marked Moved, so it is
+		/// out of the located sum and never becomes Unlocated. No removal count, no death-filter entry, the latent pool untouched. True when any enemy held the id.
+		/// </summary>
+		bool OwnerChangedFromOthers(EstimateState current, uint id)
+		{
+			var changed = false;
+			foreach (var pair in estimates)
+			{
+				var other = pair.Value;
+				if (other == current)
+					continue;
+
+				if (other.Core.IsUnlocated(id))
+				{
+					other.Core.OwnerChanged(id);
+					changed = true;
+				}
+				else if (!other.Moved.Contains(id) && tables.TryGetValue(pair.Key, out var table) && table.TryGetValue(id, out var held) && EstimateUnit(held))
+				{
+					other.Moved.Add(id);
+					other.Core.OwnerChanged(id);
+					changed = true;
+				}
+			}
+
+			return changed;
+		}
+
+		/// <summary>A member of the viewer's team (the viewer included) sees this cell right now.</summary>
+		bool CellInTeamView(CPos cell)
+		{
 			foreach (var member in viewer.World.Players)
 				if (!member.NonCombatant && member.Shroud != null && (member == viewer || member.IsAlliedWith(viewer)) && member.Shroud.IsVisible(cell))
 					return true;
@@ -233,13 +300,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						production++;
 					if (record.Refinery)
 						refineries++;
-					if (record.BaseBuilding && viewer.Shroud.IsVisible(record.Location))
+					// E1 (addendum 04): the enemy's base core is seen when any team member sees the cell of a remembered base building. With no remembered base building the core
+					// stays stale (the unscouted assumption stands): an empty start cell in view is no knowledge of the enemy's base.
+					if (record.BaseBuilding && CellInTeamView(record.Location))
 						state.CoreSeenTick = tick;
 				}
 				else if (record.Harvester)
 					harvesters++;
 
 				if (!EstimateUnit(record))
+					continue;
+
+				// E1 F3: a unit that is another owner's now is not this enemy's army.
+				if (state.Moved.Count > 0 && state.Moved.Contains(record.ActorID))
 					continue;
 
 				// F1 (Fable): a death the team saw leaves the located sum at once, even when the viewer does not see the cell at the next pass. It is booked once.
@@ -320,6 +393,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("removed_kill", core.RemovedByKill)
 				.Int("removed_seen_dying", core.RemovedBySeenDying)
 				.Int("removed_age", core.RemovedByAge)
+				.Int("removed_timeout", core.RemovedByTimeout)
+				.Int("owner_changed", core.OwnerChanges)
 				.Int("relocated", core.Relocated));
 		}
 	}

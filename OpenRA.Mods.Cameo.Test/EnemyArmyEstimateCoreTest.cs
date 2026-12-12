@@ -252,5 +252,49 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(b.UnlocatedValue(3000), Is.EqualTo(a.UnlocatedValue(3000)));
 			Assert.That(b.UnseenSubtractedBeyondPool, Is.EqualTo(a.UnseenSubtractedBeyondPool));
 		}
+
+		// E1 N4: a record the host dropped by its unit timeout out of view is counted, and it is not death evidence (the unit counts as new if it is seen again).
+		[Test]
+		public void ATimeoutDropIsCountedAndIsNotDeathEvidence()
+		{
+			var core = new EnemyArmyEstimateCore();
+			core.Advance(100, 1000, Production(1, 1000));
+			core.Removed(7, EnemyArmyEstimateCore.RemovalKind.Timeout);
+
+			Assert.That(core.RemovedByTimeout, Is.EqualTo(1));
+			Assert.That(core.RemovedByAge, Is.EqualTo(0));
+			Assert.That(core.RemovedByKill + core.RemovedBySeenDying, Is.EqualTo(0));
+
+			core.Sighted(7, 400, knownToTable: false);
+			Assert.That(core.Unseen, Is.EqualTo(600), "seen again = a first sight: no death-filter entry");
+		}
+
+		// E1 F3: an owner change takes the id out of the Unlocated set with no removal count, no death-filter entry and the pool untouched.
+		[Test]
+		public void AnOwnerChangeLeavesTheUnlocatedSetWithNoRemovalCountAndThePoolUntouched()
+		{
+			var core = new EnemyArmyEstimateCore();
+			core.Advance(100, 1000, Production(1, 1000));
+			core.LeftSightInView(7, 800, 100, deathEvidence: false);
+			Assert.That(core.UnlocatedValue(100), Is.EqualTo(800));
+
+			core.OwnerChanged(7);
+
+			Assert.That(core.IsUnlocated(7), Is.False);
+			Assert.That(core.UnlocatedValue(100), Is.EqualTo(0));
+			Assert.That(core.OwnerChanges, Is.EqualTo(1));
+			Assert.That(core.RemovedByKill + core.RemovedBySeenDying + core.RemovedByAge + core.RemovedByTimeout, Is.EqualTo(0), "not a removal");
+			Assert.That(core.Unseen, Is.EqualTo(1000), "the latent pool is not touched");
+
+			// The new owner's core: the host reports the sighting as known (the unit was already counted as seen), so nothing leaves that pool either.
+			var next = new EnemyArmyEstimateCore();
+			next.Advance(100, 1000, Production(1, 1000));
+			next.Sighted(7, 800, knownToTable: true);
+			Assert.That(next.Unseen, Is.EqualTo(1000));
+
+			// An owner change of an id the core does not hold as Unlocated (the host's table held it) only counts.
+			core.OwnerChanged(9);
+			Assert.That(core.OwnerChanges, Is.EqualTo(2));
+		}
 	}
 }

@@ -29,6 +29,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Kill,
 			SeenDying,
 			Age,
+
+			/// <summary>E1 N4: a Located record the host dropped by its unit timeout with the cell out of view (the old rule: the unit leaves the estimate).</summary>
+			Timeout,
 		}
 
 		/// <summary>The learned knobs of section 4 that the core reads (priors; integer).</summary>
@@ -130,6 +133,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public int RemovedByKill { get; private set; }
 		public int RemovedBySeenDying { get; private set; }
 		public int RemovedByAge { get; private set; }
+		public int RemovedByTimeout { get; private set; }
+
+		/// <summary>E1 F3: ids that left this enemy because the unit changed owner (sighted under another owner, or now owned by the viewer's team). Not a removal: no death filter, the pool untouched.</summary>
+		public int OwnerChanges { get; private set; }
 
 		/// <summary>Credits a first sighting took out of the pool that the pool did not hold (a unit older than the pool, or beyond the cap): the model error, measurable (design 2.4).</summary>
 		public long UnseenSubtractedBeyondPool { get; private set; }
@@ -206,12 +213,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				case RemovalKind.SeenDying:
 					RemovedBySeenDying++;
 					break;
+				case RemovalKind.Timeout:
+					RemovedByTimeout++;
+					break;
 				default:
 					RemovedByAge++;
 					break;
 			}
 
-			if (kind == RemovalKind.Age)
+			// Age and Timeout are not death evidence: the id stays out of the death filter, so the unit counts as new if it is seen again.
+			if (kind == RemovalKind.Age || kind == RemovalKind.Timeout)
 				return;
 
 			if (removedFilter.Add(id))
@@ -220,6 +231,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				while (removedOrder.Count > Math.Max(1, settings.RemovedFilterCapacity))
 					removedFilter.Remove(removedOrder.Dequeue());
 			}
+		}
+
+		/// <summary>
+		/// E1 F3: the unit is another owner's now. It leaves this enemy's Unlocated set with no removal count and no death-filter entry, and the latent pool is
+		/// not touched (the unit was already counted as seen). The host keeps a Located record of it out of the located sum.
+		/// </summary>
+		public void OwnerChanged(uint id)
+		{
+			unlocated.Remove(id);
+			OwnerChanges++;
 		}
 
 		/// <summary>

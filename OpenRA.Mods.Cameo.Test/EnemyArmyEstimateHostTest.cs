@@ -197,5 +197,41 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(memory, Does.Contain("var estimate = EstimatePassBegin(enemy);"));
 			Assert.That(Regex.Matches(memory, @"if \(estimate != null\)").Count, Is.EqualTo(2), "the two sighting sites, nothing else, run estimate code");
 		}
+
+		// E1-a F3 (design a6f14862 section 2, addendum 04): a unit that changed owner is not the old owner's army and never becomes its phantom Unlocated unit.
+		[Test]
+		public void AUnitThatChangedOwnerLeavesTheOldOwnersSumAndNeverBecomesUnlocated()
+		{
+			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
+
+			// Enemy to enemy: the first sighting under the new owner, which takes nothing out of the new owner's pool.
+			Assert.That(host, Does.Contain("var fromOther = (!knownToTable || back) && OwnerChangedFromOthers(state, record.ActorID);"));
+			Assert.That(host, Does.Contain("state.Core.Sighted(record.ActorID, record.Value, knownToTable || fromOther);"));
+
+			// Captured by the viewer's team: the add event of the owner change (own knowledge); any other actor returns after the ownership comparison.
+			Assert.That(host, Does.Contain("viewer.World.ActorRemoved += OnActorRemoved;\n\t\t\t\tviewer.World.ActorAdded += OnActorAdded;"));
+			Assert.That(host, Does.Contain("if (owner == null || estimates.Count == 0 || !(owner == viewer || owner.IsAlliedWith(viewer)))\n\t\t\t\treturn;\n\n\t\t\tOwnerChangedFromOthers(null, actor.ActorID);"));
+
+			// The old owner: out of the located sum, dropped by the forget step with no Unlocated record and no count; back in when sighted under it again.
+			Assert.That(host, Does.Contain("if (state.Moved.Count > 0 && state.Moved.Contains(record.ActorID))\n\t\t\t\t\tcontinue;"));
+			Assert.That(host, Does.Contain("if (state.Moved.Count > 0 && state.Moved.Remove(record.ActorID))\n\t\t\t{\n\t\t\t\tgoneInView.Remove(record.ActorID);\n\t\t\t\treturn;\n\t\t\t}"));
+			Assert.That(host, Does.Contain("var back = state.Moved.Count > 0 && state.Moved.Remove(record.ActorID);"));
+			Assert.That(Regex.Matches(host, @"\.OwnerChanged\(id\)").Count, Is.EqualTo(2), "the Unlocated record and the table-held record, through the core, never Removed");
+		}
+
+		// E1-a N4 and the team-view core (addendum 04).
+		[Test]
+		public void ATimeoutDropIsCountedAndTheCoreIsSeenOnlyAtARememberedBaseBuildingInTeamView()
+		{
+			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
+			Assert.That(host, Does.Contain("if (!inView && !seenGone)\n\t\t\t{\n\t\t\t\tstate.Core.Removed(record.ActorID, EnemyArmyEstimateCore.RemovalKind.Timeout);\n\t\t\t\treturn;\n\t\t\t}"));
+			Assert.That(host, Does.Contain(".Int(\"removed_timeout\", core.RemovedByTimeout)").And.Contain(".Int(\"owner_changed\", core.OwnerChanges)"));
+
+			// One writer of CoreSeenTick: a remembered base building whose cell a team member sees. No start-cell rule (an empty start cell in view is no base knowledge).
+			Assert.That(host, Does.Contain("if (record.BaseBuilding && CellInTeamView(record.Location))\n\t\t\t\t\t\tstate.CoreSeenTick = tick;"));
+			Assert.That(Regex.Matches(host, @"CoreSeenTick = ").Count, Is.EqualTo(2), "the field initialiser and the one write");
+			Assert.That(host, Does.Not.Contain("viewer.Shroud.IsVisible(record.Location)"), "the viewer's own shroud alone no longer decides it");
+			Assert.That(host, Does.Not.Contain("SpawnPoint").And.Not.Contain("HomeLocation"));
+		}
 	}
 }
