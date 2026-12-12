@@ -373,9 +373,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheMcvCompletionIsTheProductionNotificationNotAWorldEntry()
 		{
 			var f0 = Source(F0File);
-			Assert.That(f0, Does.Contain("public partial class UnitBuilderBotModuleCA : INotifyOtherProduction"));
-			Assert.That(f0, Does.Contain("void INotifyOtherProduction.UnitProducedByOther(Actor self, Actor producer, Actor produced, string productionType, TypeDictionary init)\n\t\t{\n#if CAMEO_DEV_LOGGING\n\t\t\tF0McvProduced(producer, produced);\n#endif\n\t\t}"),
-				"the interface exists in both builds; its body is empty in a release build");
+			Assert.That(f0, Does.Contain("#if CAMEO_DEV_LOGGING\n\t// Sol F1 and the re-review of e9016642"));
+			Assert.That(f0, Does.Contain("\tpublic partial class UnitBuilderBotModuleCA : INotifyOtherProduction\n\t{\n\t\tvoid INotifyOtherProduction.UnitProducedByOther(Actor self, Actor producer, Actor produced, string productionType, TypeDictionary init)\n\t\t{\n\t\t\tF0McvProduced(producer, produced);\n\t\t}\n\t}\n#endif"),
+				"the interface and its callback exist only in a DEV build (Sol re-review of e9016642)");
 			Assert.That(f0, Does.Contain("if (producer == null || produced == null || produced.Owner != player || !DecisionLogOn || !F0IsMcv(produced.Info.Name))"));
 			Assert.That(f0, Does.Contain("IdleQueueF0CA.MatchProduced(f0McvStarts, unit, producer.ActorID, out var index, out var candidates);"));
 
@@ -390,9 +390,12 @@ namespace OpenRA.Mods.Cameo.Test
 			var builtBody = ub.Substring(built, ub.IndexOf("#endif", built, StringComparison.Ordinal) - built);
 			Assert.That(builtBody, Does.Not.Contain("F0"), "the world-entry hook writes ub_unit_built only");
 
-			// release text: the empty interface body only
+			// release text: no production listener at all, so the engine dispatches each production to no new trait (Sol re-review of e9016642)
 			var release = ReleaseText(f0);
-			Assert.That(release, Does.Contain("void INotifyOtherProduction.UnitProducedByOther(Actor self, Actor producer, Actor produced, string productionType, TypeDictionary init)\n\t\t{\n\t\t}"));
+			Assert.That(release, Does.Not.Contain(": INotifyOtherProduction"));
+			Assert.That(release, Does.Not.Contain("UnitProducedByOther"));
+			Assert.That(release, Does.Not.Contain("using OpenRA.Primitives;"));
+			Assert.That(release, Does.Contain("\tpublic partial class UnitBuilderBotModuleCA\n\t{\n"));
 		}
 
 		// Sol F1: cancel A, then a same-type B from another factory completes. B closes B, never A.

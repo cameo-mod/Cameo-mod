@@ -13,14 +13,17 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using OpenRA.Mods.Common.Traits;
+#if CAMEO_DEV_LOGGING
 using OpenRA.Primitives;
+#endif
 
 namespace OpenRA.Mods.CA.Traits
 {
 	// IDLE-QUEUE F0-reduced (IDLE_QUEUE_01_DESIGN_01 section F0, DESIGN_02 N2 and the mcv_paygo row; Orchestrator ruling 12-12). A DEV measurement: decision-log rows only,
 	// no behaviour, no flag, no yaml. Every field and body here exists only with CAMEO_DEV_LOGGING; the hooks are [Conditional], so a release build drops the calls and
 	// their arguments and compiles to the code before this commit. Observation only: nothing here is read by a production decision, nothing orders, nothing draws.
-	// The one release-visible addition is the INotifyOtherProduction interface (Sol F1): its body is empty in a release build.
+	// The INotifyOtherProduction listener (Sol F1) is declared in a DEV-only partial at the end of this file (Sol re-review of e9016642): a release build registers no
+	// production listener, so Production.cs dispatches to nothing new.
 	//   (i)   the pick's no-candidate reason is split (IdleQueueF0CA.NoCandidateReason), see PickNone and F0CappedPick (an empty buildable list is no_buildable, Sol F3);
 	//   (ii)  unit_queue_busy {queue, factory_id, occurrence, type, ticks_empty_buildable, ticks_empty_nothing_buildable, ticks_busy, ticks_disabled, ticks_observed,
 	//         samples, window, gate}, one row per unit queue instance at each state dump (occurrence = the trait-order index among same-type siblings of one actor,
@@ -30,7 +33,7 @@ namespace OpenRA.Mods.CA.Traits
 	//   (iii) mcv_paygo {queue, factory_id, producer_id, unit, order_tick, finish, outcome, candidates}: order_tick = the tick an MCV start was ORDERED in a queue
 	//         (not the tick production began); finish = the tick the production notification named a real producer and the MCV (Sol F1). outcome = matched |
 	//         ambiguous | unmatched | left_queue | left_queue_after_ambiguous (IdleQueueF0CA.MatchProduced); only a matched row carries both ticks.
-	public partial class UnitBuilderBotModuleCA : INotifyOtherProduction
+	public partial class UnitBuilderBotModuleCA
 	{
 #if CAMEO_DEV_LOGGING
 		// The bot visits closer than this are not sampled again (the dump always samples).
@@ -137,14 +140,6 @@ namespace OpenRA.Mods.CA.Traits
 				.Str("outcome", outcome)
 				.Int("candidates", candidates);
 #endif
-
-		// Sol F1: the production notification names the real producer and the produced actor (the TeamExpand pattern). A release build compiles an empty body.
-		void INotifyOtherProduction.UnitProducedByOther(Actor self, Actor producer, Actor produced, string productionType, TypeDictionary init)
-		{
-#if CAMEO_DEV_LOGGING
-			F0McvProduced(producer, produced);
-#endif
-		}
 
 		/// <summary>(ii) One sample of every unit queue of this player, from the per-tick shared queue array (no world scan). O(queues), no allocation for a list-backed queue.</summary>
 		[Conditional("CAMEO_DEV_LOGGING")]
@@ -331,4 +326,16 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 	}
+
+#if CAMEO_DEV_LOGGING
+	// Sol F1 and the re-review of e9016642: the production notification names the real producer and the produced actor (the TeamExpand pattern). The interface is
+	// declared only in a DEV build, so a release build registers no listener and the engine's per-production dispatch is unchanged.
+	public partial class UnitBuilderBotModuleCA : INotifyOtherProduction
+	{
+		void INotifyOtherProduction.UnitProducedByOther(Actor self, Actor producer, Actor produced, string productionType, TypeDictionary init)
+		{
+			F0McvProduced(producer, produced);
+		}
+	}
+#endif
 }
