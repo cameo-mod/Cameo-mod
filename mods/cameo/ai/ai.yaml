@@ -5071,6 +5071,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5337,6 +5339,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5599,6 +5603,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5863,6 +5869,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -6127,6 +6135,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -6388,6 +6398,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true

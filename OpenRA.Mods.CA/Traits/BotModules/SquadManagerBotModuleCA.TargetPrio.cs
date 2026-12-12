@@ -120,6 +120,10 @@ namespace OpenRA.Mods.CA.Traits
 			tpPairsUsed += units;
 		}
 
+		/// <summary>FOCUS-FIRE P0 part B: tp_secondary needs tp_alloc; off = a free shooter keeps the state's own order.</summary>
+		AblationLatch ablateTpSecondary;
+		internal bool TpSecondaryOn => Info.TargetPrioSecondary && TpAllocOn && !ablateTpSecondary.Off(Player, AblationIds.TargetPrioSecondary);
+
 		/// <summary>TP-2 S1c: tp_alloc_subset needs tp_alloc; off = greedy + trim.</summary>
 		internal bool TpAllocSubsetOn => Info.TargetPrioAllocSubset && TpAllocOn && !ablateTpAllocSubset.Off(Player, AblationIds.TargetPrioAllocSubset);
 
@@ -658,6 +662,22 @@ namespace OpenRA.Mods.CA.Traits
 			if (measure)
 				tpHadVolley.Clear();
 
+			// FOCUS-FIRE P0 (B, row tp_secondary, default off): the kept targets of every group with the damage the plan put on them, for the secondary pass.
+			var secondary = TpSecondaryOn;
+			List<Actor> secActors = null;
+			List<int> secGroup = null;
+			List<long> secNeed = null;
+			List<long> secPlanned = null;
+			List<long> secDist = null;
+			if (secondary)
+			{
+				secActors = new List<Actor>(TargetPrioSecondary.MaxTargets);
+				secGroup = new List<int>(TargetPrioSecondary.MaxTargets);
+				secNeed = new List<long>(TargetPrioSecondary.MaxTargets);
+				secPlanned = new List<long>(TargetPrioSecondary.MaxTargets);
+				secDist = new List<long>(TargetPrioSecondary.MaxTargets);
+			}
+
 			// TP-2 S2-LEDGER (row tp_ledger, default off): shots since the last sample, then this plan replaces the squad's reservations.
 			var ledger = TpLedgerOn;
 			long ledgerWork = 0;
@@ -755,6 +775,24 @@ namespace OpenRA.Mods.CA.Traits
 						partial++;
 				}
 
+				if (secondary)
+				{
+					// This group's targets in group order (a held target has need 0 and takes no secondary), then the damage the plan put on each.
+					var first = secActors.Count;
+					for (var j = 0; j < keptActors.Count && secActors.Count < TargetPrioSecondary.MaxTargets; j++)
+					{
+						secActors.Add(keptActors[j]);
+						secGroup.Add(g);
+						secNeed.Add(ledger && tpHeld[j] ? 0 : alloc.Need[j]);
+						secPlanned.Add(0);
+						secDist.Add(alloc.DistSq[j]);
+					}
+
+					for (var i = 0; i < free.Count; i++)
+						if (alloc.Assigned[i] >= 0 && first + alloc.Assigned[i] < secActors.Count)
+							secPlanned[first + alloc.Assigned[i]] += alloc.Volley[TargetPrioAllocator.Pair(i, alloc.Assigned[i])];
+				}
+
 				var next = new List<Actor>(free.Count);
 				for (var i = 0; i < free.Count; i++)
 				{
@@ -779,6 +817,12 @@ namespace OpenRA.Mods.CA.Traits
 				free = next;
 			}
 
+			// FOCUS-FIRE P0 (B): the members the plan left free join the best uncovered target inside the longer secondary horizon.
+			if (secondary && free.Count > 0 && secActors.Count > 0)
+			{
+				pairs += PlanSecondary(st, free, secActors, secGroup, secNeed, secPlanned, secDist, margin, table, ledger, now);
+			}
+
 			st.LastPairs = pairs;
 			if (measure)
 				TpVisitNoVolley(st, free);
@@ -789,6 +833,81 @@ namespace OpenRA.Mods.CA.Traits
 
 			TpLog(owner, st, "alloc", targets, covered, partial, pairs, purpose, steps, approximate, ledger ? held : -1);
 		}
+
+		/// <summary>
+		/// FOCUS-FIRE P0 part B. Puts each free shooter (removed from <paramref name="free"/> when it gets a target) on the best uncovered target it reaches inside
+		/// tp.sec_horizon_ticks, never past the target's need times the margin (TargetPrioSecondary). Returns the pairs it evaluated (charged to the pair quota).
+		/// </summary>
+		int PlanSecondary(TargetPrioSquadState st, List<Actor> free, List<Actor> targets, List<int> group, List<long> need, List<long> planned, List<long> dist,
+			int margin, BotWeaponModelTable table, bool ledger, int now)
+		{
+			var horizon = TpKnob("tp.sec_horizon_ticks", Info.TargetPrioSecondaryHorizonTicks, 10, 300);
+			var count = Math.Min(free.Count, TargetPrioSecondary.MaxShooters);
+			var sec = tpSecondary ??= new TargetPrioSecondary();
+			sec.Reset(count, targets.Count);
+			sec.MarginPermille = margin;
+			var impact = new int[count * targets.Count];
+			for (var j = 0; j < targets.Count; j++)
+			{
+				sec.TargetId[j] = targets[j].ActorID;
+				sec.TargetGroup[j] = group[j];
+				sec.Need[j] = need[j];
+				sec.Planned[j] = planned[j];
+				sec.DistSq[j] = dist[j];
+			}
+
+			var armors = new string[targets.Count];
+			for (var j = 0; j < targets.Count; j++)
+				armors[j] = BotUnitProfiles.Get(World.Map.Rules, targets[j].Info, true).Armor;
+
+			for (var i = 0; i < count; i++)
+			{
+				sec.ShooterId[i] = free[i].ActorID;
+				sec.PreviousTargetId[i] = st.Ordered.TryGetValue(free[i], out var prev) ? prev.ActorID : 0;
+				for (var j = 0; j < targets.Count; j++)
+				{
+					if (sec.Need[j] <= 0)
+						continue;
+
+					var volley = TpVolley(free[i], targets[j], armors[j], horizon, table, out var hit, out _, out var modelled);
+					if (!modelled || volley <= 0)
+						continue;
+
+					sec.Volley[TargetPrioSecondary.Pair(i, j)] = volley;
+					impact[i * targets.Count + j] = hit;
+				}
+			}
+
+			sec.Plan();
+
+			var next = new List<Actor>(free.Count);
+			for (var i = 0; i < free.Count; i++)
+			{
+				if (i < count && sec.Assigned[i] >= 0)
+				{
+					var j = sec.Assigned[i];
+					st.Plan.Add((free[i], targets[j], TargetPrioAssignReason.Secondary));
+					if (ledger)
+					{
+						var volley = sec.Volley[TargetPrioSecondary.Pair(i, j)];
+						tpLedger.Reserve(st.Seq, free[i].ActorID, targets[j].ActorID, volley, now + impact[i * targets.Count + j]);
+						var s = ShooterOf(free[i]);
+						s.ResPlan = st.LedgerPlan;
+						s.ResTarget = targets[j].ActorID;
+						s.ResVolley = volley;
+						s.ResOffset = impact[i * targets.Count + j];
+					}
+				}
+				else
+					next.Add(free[i]);
+			}
+
+			free.Clear();
+			free.AddRange(next);
+			return count * targets.Count;
+		}
+
+		TargetPrioSecondary tpSecondary;
 
 		void PlanKernel(TargetPrioSquadState st, int horizon, BotWeaponModelTable table)
 		{
@@ -893,6 +1012,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					TargetPrioAssignReason.Finisher => "finisher",
 					TargetPrioAssignReason.Partial => "partial",
+					TargetPrioAssignReason.Secondary => "secondary",
 					_ => "kill_set"
 				})
 				.Long("shooter", member.ActorID)

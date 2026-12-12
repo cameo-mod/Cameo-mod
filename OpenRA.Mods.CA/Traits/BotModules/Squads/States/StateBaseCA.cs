@@ -101,7 +101,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return false;
 		}
 
-		static readonly TargetPrioAssignReason[] TargetPrioPasses = [TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial];
+		static readonly TargetPrioAssignReason[] TargetPrioPasses = [TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial, TargetPrioAssignReason.Secondary];
 
 		/// <summary>
 		/// TARGET-PRIO stage 2 S1/S1b: the focus plan of this visit, then its orders, for any squad state. The candidates are the circle scan

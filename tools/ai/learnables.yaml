@@ -1638,3 +1638,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    tp.sec_horizon_ticks:
+        rank: 270
+        name: TARGET-PRIO secondary horizon in ticks, the longest wait (move-in, reload, flight) a free shooter's secondary volley may take (FOCUS-FIRE P0 part B, ablation row tp_secondary)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs:SquadManagerBotModuleCA; BotModuleLogic/TargetPrioSecondary.cs:TargetPrioSecondary
+        knob: TargetPrioSecondaryHorizonTicks
+        bounds: min=10,max=300,safety_floor=10,unit=ticks
+        prior: 100
+        feature_schema: S.squad_shooters,S.targets_seen,S.free_share,E.target_class,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,squad_type,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

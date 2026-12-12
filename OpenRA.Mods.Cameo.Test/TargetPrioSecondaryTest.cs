@@ -1,0 +1,207 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System;
+using System.IO;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// FOCUS-FIRE P0 part B: the secondary focus of the exact-kill allocator (pure class) and its wiring (source pins).
+	[TestFixture]
+	public sealed class TargetPrioSecondaryTest
+	{
+		const string Bots = "mods/CA/Traits/BotModules/";
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static TargetPrioSecondary New(int shooters, int targets)
+		{
+			var s = new TargetPrioSecondary();
+			s.Reset(shooters, targets);
+			for (var i = 0; i < shooters; i++)
+				s.ShooterId[i] = (uint)(100 + i);
+			for (var j = 0; j < targets; j++)
+			{
+				s.TargetId[j] = (uint)(10 + j);
+				s.TargetGroup[j] = 0;
+				s.Need[j] = 1000;
+				s.Planned[j] = 0;
+				s.DistSq[j] = 100 * (j + 1);
+			}
+
+			return s;
+		}
+
+		[Test]
+		public void ATargetNeverTakesMoreThanItsNeedTimesTheMargin()
+		{
+			var s = New(5, 1);
+			s.Need[0] = 500;
+			s.Planned[0] = 100;
+			for (var i = 0; i < 5; i++)
+				s.Volley[TargetPrioSecondary.Pair(i, 0)] = 150;
+			s.Plan();
+
+			var taken = 0;
+			for (var i = 0; i < 5; i++)
+				if (s.Assigned[i] == 0)
+					taken++;
+
+			// 100 planned + 2 x 150 = 400 <= 500; a third volley would reach 550 > 500: it stays free (minimum overkill).
+			Assert.That(taken, Is.EqualTo(2));
+			Assert.That(s.Planned[0], Is.EqualTo(400));
+			Assert.That(s.Assigned[2], Is.EqualTo(-1));
+		}
+
+		[Test]
+		public void TheMarginRaisesTheLimit()
+		{
+			var s = New(3, 1);
+			s.Need[0] = 400;
+			s.MarginPermille = 1500;
+			for (var i = 0; i < 3; i++)
+				s.Volley[TargetPrioSecondary.Pair(i, 0)] = 200;
+			s.Plan();
+
+			// limit 600: three volleys of 200 fit exactly.
+			Assert.That(s.Assigned[0] + s.Assigned[1] + s.Assigned[2], Is.EqualTo(0));
+			Assert.That(s.Planned[0], Is.EqualTo(600));
+		}
+
+		[Test]
+		public void ACoveredOrHeldTargetTakesNothingAndAShooterWithoutAVolleyStaysFree()
+		{
+			var s = New(2, 2);
+			s.Need[0] = 0;
+			s.Volley[TargetPrioSecondary.Pair(0, 0)] = 50;
+			s.Volley[TargetPrioSecondary.Pair(1, 1)] = 0;
+			s.Plan();
+
+			Assert.That(s.Assigned[0], Is.EqualTo(-1));
+			Assert.That(s.Assigned[1], Is.EqualTo(-1));
+		}
+
+		[Test]
+		public void TheShooterKeepsItsPreviousTargetWhenThatOneStillFits()
+		{
+			var s = New(1, 2);
+			s.Volley[TargetPrioSecondary.Pair(0, 0)] = 100;
+			s.Volley[TargetPrioSecondary.Pair(0, 1)] = 100;
+			s.PreviousTargetId[0] = s.TargetId[1];
+			s.Plan();
+
+			Assert.That(s.Assigned[0], Is.EqualTo(1));
+		}
+
+		[Test]
+		public void TheHigherPriorityGroupWinsThenConcentrationThenDistanceThenId()
+		{
+			var s = New(1, 3);
+			s.TargetGroup[0] = 1;
+			s.TargetGroup[1] = 0;
+			s.TargetGroup[2] = 0;
+			for (var j = 0; j < 3; j++)
+				s.Volley[TargetPrioSecondary.Pair(0, j)] = 100;
+
+			// group first: targets 1 and 2 (group 0); equal planned, distance of target 1 is smaller.
+			s.Plan();
+			Assert.That(s.Assigned[0], Is.EqualTo(1));
+
+			// concentration: target 2 already carries planned damage.
+			s = New(1, 3);
+			s.TargetGroup[0] = 1;
+			s.Planned[2] = 300;
+			for (var j = 0; j < 3; j++)
+				s.Volley[TargetPrioSecondary.Pair(0, j)] = 100;
+			s.Plan();
+			Assert.That(s.Assigned[0], Is.EqualTo(2));
+
+			// distance, then the lower target id on a full tie.
+			s = New(1, 2);
+			s.DistSq[0] = 500;
+			s.DistSq[1] = 500;
+			s.Volley[TargetPrioSecondary.Pair(0, 0)] = 100;
+			s.Volley[TargetPrioSecondary.Pair(0, 1)] = 100;
+			s.Plan();
+			Assert.That(s.Assigned[0], Is.EqualTo(0));
+		}
+
+		[Test]
+		public void TheResultDoesNotDependOnTheInputOrderOfTheShooters()
+		{
+			// Shooters are served in ascending actor id; the same set listed in another order gives the same shooter -> target map.
+			var a = New(4, 2);
+			var b = New(4, 2);
+			var ids = new uint[] { 104, 101, 103, 102 };
+			for (var i = 0; i < 4; i++)
+			{
+				a.ShooterId[i] = (uint)(101 + i);
+				b.ShooterId[i] = ids[i];
+				for (var j = 0; j < 2; j++)
+				{
+					a.Volley[TargetPrioSecondary.Pair(i, j)] = 300;
+					b.Volley[TargetPrioSecondary.Pair(i, j)] = 300;
+				}
+			}
+
+			a.Need[0] = 700;
+			a.Need[1] = 700;
+			b.Need[0] = 700;
+			b.Need[1] = 700;
+			a.Plan();
+			b.Plan();
+
+			for (var i = 0; i < 4; i++)
+			{
+				var j = Array.IndexOf(ids, a.ShooterId[i]);
+				Assert.That(b.Assigned[j], Is.EqualTo(a.Assigned[i]), "shooter " + a.ShooterId[i]);
+			}
+		}
+
+		[Test]
+		public void TheSwitchIsOffInCodeAndArmedInTheSixGenericBlocks()
+		{
+			Assert.That(AblationIds.TargetPrioSecondary, Is.EqualTo("tp_secondary"));
+			var info = Source(Bots + "SquadManagerBotModuleCAInfo.TargetPrio.cs");
+			Assert.That(info, Does.Contain("public readonly bool TargetPrioSecondary = false;"));
+			Assert.That(info, Does.Contain("public readonly int TargetPrioSecondaryHorizonTicks = 100;"));
+			var yaml = Source("packaging/ai.yaml");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(yaml, @"\n\t\tTargetPrioSecondary: true\n").Count, Is.EqualTo(6), "armed in the six generic blocks, not in classic");
+
+			var m = Source(Bots + "SquadManagerBotModuleCA.TargetPrio.cs");
+			Assert.That(m, Does.Contain("internal bool TpSecondaryOn => Info.TargetPrioSecondary && TpAllocOn && !ablateTpSecondary.Off(Player, AblationIds.TargetPrioSecondary);"));
+			Assert.That(m, Does.Contain("TpKnob(\"tp.sec_horizon_ticks\", Info.TargetPrioSecondaryHorizonTicks, 10, 300)"));
+			Assert.That(m, Does.Contain("TargetPrioAssignReason.Secondary => \"secondary\","));
+		}
+
+		[Test]
+		public void TheSecondaryPassRunsInsidePlanAllocatorAfterTheLastGroupAndOnlyWithTheRowOn()
+		{
+			var m = Source(Bots + "SquadManagerBotModuleCA.TargetPrio.cs");
+			var open = m.IndexOf("void PlanAllocator(", StringComparison.Ordinal);
+			var pass = m.IndexOf("if (secondary && free.Count > 0 && secActors.Count > 0)", StringComparison.Ordinal);
+			var done = m.IndexOf("st.LastPairs = pairs;", open, StringComparison.Ordinal);
+			Assert.That(open, Is.GreaterThan(0));
+			Assert.That(pass, Is.GreaterThan(open).And.LessThan(done), "the pass sits between the last group and the pair count");
+			Assert.That(m, Does.Contain("var secondary = TpSecondaryOn;"));
+			Assert.That(m, Does.Contain("pairs += PlanSecondary("), "the evaluated pairs are charged to the quota");
+			Assert.That(m, Does.Contain("if (i < count && sec.Assigned[i] >= 0)"));
+
+			var state = Source(Bots + "Squads/States/StateBaseCA.cs");
+			Assert.That(state, Does.Contain("[TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial, TargetPrioAssignReason.Secondary]"), "secondary orders go last under the action budget");
+
+			var pure = Source(Bots + "BotModuleLogic/TargetPrioSecondary.cs");
+			Assert.That(pure, Does.Contain("if (limit <= 0 || Planned[j] + v > limit)"), "the minimum-overkill rule");
+		}
+	}
+}
