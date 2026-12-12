@@ -2142,8 +2142,9 @@ namespace OpenRA.Mods.CA.Traits
 					var refs = world.FindActorsInCircle(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius))
 							.Count(a => a.Owner == player && Info.RefineryTypes.Contains(a.Info.Name));
 
+					// FOG-BB-01: only enemies this player can see now (the enemy-yard scan uses the same test); unseen enemies do not steer the yard choice.
 					var suitable = -world.FindActorsInCircle(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius))
-							.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy) - refs;
+							.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy && a.CanBeViewedByPlayer(player)) - refs;
 
 					if (suitable > best)
 					{
@@ -2473,7 +2474,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (Info.VehiclesFactoryTypes.Contains(self.Info.Name) && AIUtils.CountActorByCommonName(factoryBuildings) <= 1)
 				return false;
 
-			var enemyUnits = self.World.FindActorsInCircle(self.CenterPosition, WDist.FromCells(Info.SellScanRadius)).Where(IsEnemyGroundUnit).ToList();
+			// FOG-BB-01: only enemy units this player can see now; unseen enemies do not drive the sell decision.
+			var enemyUnits = self.World.FindActorsInCircle(self.CenterPosition, WDist.FromCells(Info.SellScanRadius)).Where(a => IsEnemyGroundUnit(a) && a.CanBeViewedByPlayer(player)).ToList();
 
 			if (enemyUnits.Count > 5)
 			{
