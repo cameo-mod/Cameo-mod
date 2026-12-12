@@ -14,9 +14,18 @@ Row facts used (checked against source in the mod worktree; line numbers drift, 
               window_ticks                 so per-module counts are LOWER BOUNDS.
   gap         module, refused_batches,     BotDecisionLogSinkDev.cs (module is "decision_log").
               refused_lines
-  end         refused_batches, refused_lines
+  end         refused_batches, refused_lines   per flush (the last run only). Whole-game
+              refused_batches_total, refused_lines_total, queue_dropped, queue_failed,
+              queue_peak_pending on the same row (BotDecisionLogSinkDev.cs:152-161, master fef4cb229).
   frame       sim_sum_ms, win_ticks       FrameProbeDev.cs (one row per 300 ticks).
-  decision    topic, and keys named expansion_*, crawl_*, refinery_*.
+  crawl       decision / order values starting crawl_: decision rows from CrawlDecisionLog.cs
+              (crawl_pick, crawl_search_yield, crawl_no_forward_cell, crawl_link_probe, crawl_hold,
+              crawl_link_claim_refused, crawl_link_wait) and order rows (crawl_place).
+  expansion   ExpansionPlannerBotModule.DecisionLog.cs state rows (keys refinery_wanted,
+              wanted_prerequisite, anchors); decision rows carry a decision value.
+  refinery    refinery_wanted (expansion state rows), refinery_cap (HarvesterBotModuleCA.cs:518).
+  Keys named expansion_*, crawl_*, refinery_* are also counted generically, but none is written
+  as a key prefix today: the crawl_* names in the source are ablation IDs (AblationIds.*).
 Engineer rows (eng_capture_summary / _class / _result) are not written by this build;
 they are reported as absent. Their field names are unknown, so the tool does not parse
 captures by half, owner or value.
@@ -92,6 +101,21 @@ def scan_text_logs(paths):
     return drops, ends, timeouts
 
 
+END_TOTAL_KEYS = ("refused_batches_total", "refused_lines_total", "queue_dropped", "queue_failed", "queue_peak_pending")
+
+
+def end_summary(row):
+    """The end row: per-flush refusals (last run only) and, when the build writes them, whole-game totals."""
+    if row is None:
+        return None
+    totals = {k: row[k] for k in END_TOTAL_KEYS if isinstance(row.get(k), int)}
+    return {
+        "last_flush_batches": as_int(row.get("refused_batches")),
+        "last_flush_lines": as_int(row.get("refused_lines")),
+        "totals": totals or None,
+    }
+
+
 def summarize(folder, tick_ms=None):
     jsonl = find_files(folder, lambda n: "cameo-bot-decision" in n and n.endswith(".jsonl"))
     text = find_files(folder, lambda n: n.endswith((".log", ".txt")))
@@ -122,16 +146,16 @@ def summarize(folder, tick_ms=None):
 
     # (2) log loss: decision-log gap/end rows, plus LOG-IO lines in text logs
     gap_refused = 0
-    end_rows = []
+    end_row = None
     for r in rows:
         if r.get("kind") == "gap":
             gap_refused += as_int(r.get("refused_batches"))
         elif r.get("kind") == "end":
-            end_rows.append((as_int(r.get("refused_batches")), as_int(r.get("refused_lines"))))
+            end_row = r  # one end row per game; the last one wins
     drops, ends, timeouts = scan_text_logs(text)
     summary["loss"] = {
         "gap_refused_batches": gap_refused,
-        "end_rows": end_rows,
+        "end": end_summary(end_row),
         "drop_by_writer": drops,
         "log_io_end": ends,
         "flush_timeouts": timeouts,
@@ -158,6 +182,20 @@ def summarize(folder, tick_ms=None):
                 if tick is not None and (entry["first_tick"] is None or tick < entry["first_tick"]):
                     entry["first_tick"] = tick
     summary["keys"] = keys
+
+    # (4b) named crawl values (decision / order fields) and expansion state rows
+    crawl = {}
+    for r in rows:
+        tick = r.get("t") if isinstance(r.get("t"), int) else None
+        for field in ("decision", "order"):
+            value = r.get(field)
+            if isinstance(value, str) and value.startswith("crawl_"):
+                entry = crawl.setdefault(value, {"rows": 0, "first_tick": None})
+                entry["rows"] += 1
+                if tick is not None and (entry["first_tick"] is None or tick < entry["first_tick"]):
+                    entry["first_tick"] = tick
+    summary["crawl"] = crawl
+    summary["expansion_state_rows"] = sum(1 for r in rows if "wanted_prerequisite" in r)
 
     # (5) game length and bot share
     ticks = [r["t"] for r in rows if isinstance(r.get("t"), int)]
@@ -194,7 +232,17 @@ def render(s):
             f"cap {x['cap']} small {x['small_cap']} big {x['big_cap']} window {x['window_ticks']}" for x in c["caps"]))
 
     lo = s["loss"]
-    out.append(f"(2) log loss: decision-log gap refused batches {lo['gap_refused_batches']}; end rows {lo['end_rows'] or 'none'}")
+    out.append(f"(2) log loss: gap rows refused batches (sum) {lo['gap_refused_batches']}")
+    end = lo["end"]
+    if end is None:
+        out.append("    end row: not present")
+    elif end["totals"]:
+        t = end["totals"]
+        out.append("    whole game (end row): refused batches {}, refused lines {}, queue dropped {}, queue failed {}, peak pending {}".format(
+            t.get("refused_batches_total", "n/a"), t.get("refused_lines_total", "n/a"),
+            t.get("queue_dropped", "n/a"), t.get("queue_failed", "n/a"), t.get("queue_peak_pending", "n/a")))
+    else:
+        out.append(f"    end row: last flush refused {end['last_flush_batches']} batches / {end['last_flush_lines']} lines; whole-game totals not present in this build")
     if lo["drop_by_writer"]:
         out.append("    LOG-IO-DROP per channel: " + ", ".join(f"{w} {n}" for w, n in sorted(lo["drop_by_writer"].items())))
     else:
@@ -218,6 +266,12 @@ def render(s):
             out.append(f"    {key}: rows {e['rows']}, first tick {e['first_tick']}")
     else:
         out.append("    none present")
+    if s["crawl"]:
+        out.append("    crawl rows: " + ", ".join(
+            f"{v} {e['rows']} (first tick {e['first_tick']})" for v, e in sorted(s["crawl"].items())))
+    else:
+        out.append("    crawl rows: none present")
+    out.append(f"    expansion state rows (wanted_prerequisite): {s['expansion_state_rows']}")
 
     ln = s["length"]
     if ln["last_tick"] is None:

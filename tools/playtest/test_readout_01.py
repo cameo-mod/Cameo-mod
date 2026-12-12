@@ -26,11 +26,17 @@ FIXTURE_ROWS = [
     row(v=1, kind="slow", t=500, module="harvester", us=5000, seat=1),
     row(v=1, kind="slow_cap", t=600, module="modular_bot", cap=32, small_cap=16, big_cap=16, window_ticks=300),
     row(v=1, kind="gap", t=700, module="decision_log", refused_batches=2, refused_lines=9),
-    row(v=1, kind="end", t=900, module="decision_log", refused_batches=1, refused_lines=3),
+    row(v=1, kind="end", t=900, module="decision_log", refused_batches=1, refused_lines=3,
+        refused_batches_total=5, refused_lines_total=20, queue_stats=True,
+        queue_dropped=2, queue_failed=1, queue_peak_pending=7),
     row(v=1, kind="frame", t=600, module="frame_probe", sim_sum_ms=2000, win_ticks=300),
     row(v=1, kind="decision", t=450, module="expansion", topic="crawl", expansion_appetite=3),
     row(v=1, kind="decision", t=520, module="refinery", refinery_lost=1),
     row(v=1, kind="decision", t=880, module="expansion", expansion_appetite=4),
+    row(v=1, kind="state", t=100, module="expansion", wanted_prerequisite="x", refinery_wanted=True, anchors=2),
+    row(v=1, kind="decision", t=460, module="crawl", decision="crawl_pick"),
+    row(v=1, kind="order", t=470, module="crawl", order="crawl_place"),
+    row(v=1, kind="decision", t=480, module="crawl", decision="crawl_pick"),
 ]
 
 FIXTURE_TEXT = "\n".join([
@@ -73,10 +79,30 @@ class ReadoutFixtureTest(unittest.TestCase):
     def test_loss_counts_from_rows_and_text(self):
         lo = ro.summarize(self.folder)["loss"]
         self.assertEqual(lo["gap_refused_batches"], 2)
-        self.assertEqual(lo["end_rows"], [(1, 3)])
+        self.assertEqual(lo["end"]["last_flush_batches"], 1)
+        self.assertEqual(lo["end"]["last_flush_lines"], 3)
+        self.assertEqual(lo["end"]["totals"], {"refused_batches_total": 5, "refused_lines_total": 20,
+                                               "queue_dropped": 2, "queue_failed": 1, "queue_peak_pending": 7})
         self.assertEqual(lo["drop_by_writer"], {"decision_log": 2, "dev_frame": 1})
         self.assertEqual(lo["log_io_end"], [(3, 0)])
         self.assertEqual(lo["flush_timeouts"], [(4, 1)])
+        self.assertIn("whole game (end row): refused batches 5, refused lines 20, queue dropped 2, queue failed 1, peak pending 7",
+                      ro.render(ro.summarize(self.folder)))
+
+    def test_end_row_without_totals_falls_back_to_last_flush(self):
+        end = ro.end_summary({"kind": "end", "refused_batches": 1, "refused_lines": 3})
+        self.assertIsNone(end["totals"])
+        self.assertEqual(end["last_flush_batches"], 1)
+        self.assertIsNone(ro.end_summary(None))
+
+    def test_crawl_values_and_expansion_state_rows(self):
+        s = ro.summarize(self.folder)
+        self.assertEqual(s["crawl"], {"crawl_pick": {"rows": 2, "first_tick": 460},
+                                      "crawl_place": {"rows": 1, "first_tick": 470}})
+        self.assertEqual(s["expansion_state_rows"], 1)
+        text = ro.render(s)
+        self.assertIn("crawl_pick 2 (first tick 460)", text)
+        self.assertIn("expansion state rows (wanted_prerequisite): 1", text)
 
     def test_engineer_rows_absent_in_this_build(self):
         eng = ro.summarize(self.folder)["engineer"]
