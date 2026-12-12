@@ -6861,6 +6861,8 @@ Player:
 		UnitAdmissionB6: true
 		# M8 B1 (StageAdmissionB1, B1 design 01 section 3, addendum 01): an S2 (expansion refinery and the S2b wants) or S7 (refinery per field) start has no A6 test on the armed path. Off = today.
 		StageAdmissionB1: true
+		# M8 B7 (StageAdmissionB7, B7 design 16ec5bdd section 4, addendum 01): an S4 anti-rush start carries no bank filter and no A6 test on the armed path (the defence rank decides). Off = today.
+		StageAdmissionB7: true
 		# REF2-FIRST-01 (rows ref2_before_radar, ref2_before_prod2, ref2_floor, ref2_stall_release, USER BINDING 11-26): at least 2 refineries early; ref2 before the radar (TECH exempt) and before the 2nd production building of a role (RUSH exempt); the hold ends after Ref2StallTicks (750) startable without a refinery starting.
 		Ref2First: true
 		# REF-TIER-01 (rows ref_tier_floor, ref_tier_personality, USER BINDING 11-26): refinery target floor 2 early / 4 after a radar provider / 6 after a tech centre, scaled by personality (expansion x1.25, rush x0.75 before the radar); a demand floor, not a hold.
