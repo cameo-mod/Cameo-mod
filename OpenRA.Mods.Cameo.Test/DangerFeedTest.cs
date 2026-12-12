@@ -197,5 +197,40 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(body, Does.Not.Contain("ToString"), "no string work per hit");
 			Assert.That(body, Does.Contain("attacker.CanBeViewedByPlayer(self.Owner)"), "the visibility fact is computed once, at delivery");
 		}
+
+		[Test]
+		public void S3c_LanesDrainsBeforeEveryReadAndItsAttackResponseIsIdleWhenFed()
+		{
+			var lanes = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs");
+			Assert.That(Count(lanes, "DrainLaneFeed();"), Is.EqualTo(3), "the three reads: ExtraDefencePermille, PickLane, IssueTraitData");
+			var extra = Between(lanes, "int IBotDefenceLaneBudget.ExtraDefencePermille", "int PickLane(");
+			Assert.That(extra.IndexOf("DrainLaneFeed();", StringComparison.Ordinal), Is.LessThan(extra.IndexOf("RefreshLaneKnobs();", StringComparison.Ordinal)),
+				"the drain runs before the knobs and the decay of the read");
+			Assert.That(lanes, Does.Contain("if (!Info.LaneDefences || !LanesArmed || DangerFeedArmed)"), "the attack response is idle when fed");
+			var planner = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.cs");
+			Assert.That(planner, Does.Contain("public readonly bool DangerFeedLanes = false;"), "the switch is in the info, default off");
+		}
+
+		[Test]
+		public void S3c_TheLaneDrainAppliesOnlyOwnVictimsAtTheEventTick()
+		{
+			var lanes = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs");
+			var drain = Between(lanes, "void DrainLaneFeed()", "// DEV parity and the drop check");
+			Assert.That(drain, Does.Contain("if (ev.VictimOwner == player)"), "K2: one owner filter per reader");
+			var apply = Between(lanes, "void ApplyLaneHit(BotDangerEvent ev)", "void IBotRespondToAttack.RespondToAttack");
+			Assert.That(apply, Does.Not.Contain("world.WorldTick"), "K3: each hit is applied at its own tick, never at the drain's tick");
+			Assert.That(apply, Does.Contain("lanes.Hit(bucket, ev.Tick, ev.Damage,"));
+		}
+
+		[Test]
+		public void S3c_TheTeamBoardDrainsEachMemberBeforeItReadsItsLanes()
+		{
+			var brain = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/TeamBrain.cs");
+			var sync = Between(brain, "public void SyncMembers(", "public void Decay(int tick");
+			Assert.That(sync, Does.Contain("m.Sync();"));
+			var lanes = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs");
+			Assert.That(Count(lanes, "laneBoard.SyncMembers(LaneMemberAdmitted);"), Is.EqualTo(2), "before the ally read in ExtraDefencePermille and in PickLane");
+			Assert.That(lanes, Does.Contain("laneMember.Sync = DrainLaneFeed;"));
+		}
 	}
 }

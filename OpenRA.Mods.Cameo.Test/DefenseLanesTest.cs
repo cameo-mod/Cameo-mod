@@ -353,7 +353,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(info.LaneAllySharePercent, Is.EqualTo(0));
 
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs");
-			Assert.That(Count(src, "if (!Info.LaneDefences || !LanesArmed)"), Is.EqualTo(3));
+			Assert.That(Count(src, "if (!Info.LaneDefences || !LanesArmed"), Is.EqualTo(3), "ExtraDefencePermille, PickLane and RespondToAttack (its gate also names DangerFeedArmed, M3-b S3c)");
 			Assert.That(Count(src, "new DefenseLanes("), Is.EqualTo(1));
 			Assert.That(Count(src, "laneBoard.Join("), Is.EqualTo(1));
 			Assert.That(src, Does.Contain("if (lanes == null || !LanesArmed)\n\t\t\t\treturn null;"));
@@ -362,7 +362,7 @@ namespace OpenRA.Mods.Cameo.Test
 			{
 				var at = src.IndexOf(entry, StringComparison.Ordinal);
 				Assert.That(at, Is.GreaterThanOrEqualTo(0), entry);
-				var guard = src.IndexOf("if (!Info.LaneDefences || !LanesArmed)", at, StringComparison.Ordinal);
+				var guard = src.IndexOf("if (!Info.LaneDefences || !LanesArmed", at, StringComparison.Ordinal);
 				var firstState = src.IndexOf("RefreshLaneKnobs();", at, StringComparison.Ordinal);
 				Assert.That(guard, Is.GreaterThan(at).And.LessThan(firstState), entry);
 			}

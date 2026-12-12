@@ -31,6 +31,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		TeamLaneBoard.Member laneMember;
 		bool skipAllyLane;
 
+		// M3-b S3c (BWM step 6): with DangerFeedLanes on and the owner's writer armed, the hits come from the team's danger feed. The reader keeps
+		// its own cursor and applies only its own victims (K2), drained before every read (K3). The attack response then stays idle.
+		IBotDangerFeed feed;
+		bool feedResolved;
+		int feedCursor;
+		int feedDropped;
+		readonly List<BotDangerEvent> feedBuffer = new();
+
 		// The learned knobs (def_lanes.*), re-read once per decay interval. No provider or no stored knob = the yaml prior.
 		IBotLearnedKnobs laneKnobs;
 		bool laneKnobsResolved;
@@ -42,9 +50,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Call RefreshLaneKnobs first: the ally share is a learned knob (prior 0 = own lanes only).
 		bool LaneTeamArmed => laneAllyShare > 0 && !ablateLaneTeam.Off(player, AblationIds.DefLanesTeam);
 
-		void RefreshLaneKnobs()
+		void RefreshLaneKnobs() => RefreshLaneKnobs(world.WorldTick);
+
+		// The tick is the event's own tick when a drained hit refreshes the knobs (M3-b S3c), the world tick at every read.
+		void RefreshLaneKnobs(int tick)
 		{
-			var tick = world.WorldTick;
 			if (laneKnobTick != int.MinValue && tick - laneKnobTick < Info.LaneDecayIntervalTicks)
 				return;
 
@@ -97,11 +107,76 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var home = player.HomeLocation;
 			laneMember = laneBoard.Join(player.InternalName, lanes, home.X, home.Y, laneDecay, Info.LaneDecayIntervalTicks, () => player.WinState == WinState.Lost);
+			laneMember.Sync = DrainLaneFeed;
+		}
+
+		// M3-b S3c: the feed is armed for this owner: the owner's writer is on (DangerFeed01) and this reader's switch is on. Resolved once.
+		bool DangerFeedArmed
+		{
+			get
+			{
+				if (!Info.DangerFeedLanes)
+					return false;
+
+				if (!feedResolved)
+				{
+					feedResolved = true;
+					feed = TeamBrain.For(world, TeamBrain.TeamKey(world, player)).Board<DangerFeedBoard>();
+				}
+
+				return feed.ArmedFor(player);
+			}
+		}
+
+		// K3: applies every hit the team recorded since the last drain, in delivery order, each at its own tick. Idempotent: a drain with
+		// nothing new changes nothing. Called at the top of every read of this reader's lanes, and by the team board before it reads a member.
+		void DrainLaneFeed()
+		{
+			if (!DangerFeedArmed)
+				return;
+
+			feedBuffer.Clear();
+			feedCursor = feed.ReadSince(feedCursor, feedBuffer, out var dropped);
+			feedDropped += dropped;
+			foreach (var ev in feedBuffer)
+				if (ev.VictimOwner == player)
+					ApplyLaneHit(ev);
+		}
+
+		// DEV parity and the drop check read this: a non-zero value means the ring overran a reader (a parity failure).
+		public int LaneFeedDropped => feedDropped;
+
+		// The attack response's lane hit, on the recorded facts (K4): the same gates and maths, at the event's own tick.
+		void ApplyLaneHit(BotDangerEvent ev)
+		{
+			if (!Info.LaneDefences || !LanesArmed)
+				return;
+
+			if (!ev.VictimInWorld || !ev.VictimHasPosition || ev.Damage <= 0 || !ev.VictimInfo.HasTraitInfo<BuildingInfo>())
+				return;
+
+			if (!ev.AttackerAlive || ev.AttackerOwner == null || player.RelationshipWith(ev.AttackerOwner) != PlayerRelationship.Enemy)
+				return;
+
+			// Observed only: the bearing of an attacker the bot can see, else the bearing of the building that was hit.
+			var home = player.HomeLocation;
+			var seen = ev.AttackerInWorld && ev.AttackerVisibleToVictimOwner;
+			var toAttacker = seen ? ev.AttackerCenterCell - home : CVec.Zero;
+			var toBuilding = ev.VictimCell - home;
+			var bucket = DefenseLanes.OriginBucket(seen, toAttacker.X, toAttacker.Y, toBuilding.X, toBuilding.Y, Info.LaneBuckets);
+			if (bucket < 0)
+				return;
+
+			RefreshLaneKnobs(ev.Tick);
+			EnsureLanes();
+			lanes.Decay(ev.Tick, laneDecay, Info.LaneDecayIntervalTicks);
+			lanes.Hit(bucket, ev.Tick, ev.Damage, laneGainAttack, laneGainStrength, Info.LaneAttackWindowTicks, Info.LaneMaxExtraPermille);
 		}
 
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
-			if (!Info.LaneDefences || !LanesArmed)
+			// M3-b S3c: with the feed armed, the hit reaches the lanes through DrainLaneFeed (the writer recorded it); this path stays idle.
+			if (!Info.LaneDefences || !LanesArmed || DangerFeedArmed)
 				return;
 
 			if (self.Owner != player || !self.IsInWorld || e.Damage.Value <= 0 || !self.Info.HasTraitInfo<BuildingInfo>())
@@ -134,6 +209,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!Info.LaneDefences || !LanesArmed)
 					return 0;
 
+				DrainLaneFeed();
 				RefreshLaneKnobs();
 				var tick = world.WorldTick;
 				var ownTotal = 0;
@@ -146,6 +222,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var allyTotal = 0;
 				if (LaneTeamArmed)
 				{
+					laneBoard.SyncMembers(LaneMemberAdmitted);
 					laneBoard.Decay(tick, LaneMemberAdmitted);
 					allyTotal = laneBoard.MaxAllyTotal(player.InternalName, LaneMemberAdmitted);
 				}
@@ -171,6 +248,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.LaneDefences || !LanesArmed)
 				return -1;
 
+			DrainLaneFeed();
 			RefreshLaneKnobs();
 			var tick = world.WorldTick;
 			var lane = -1;
@@ -187,6 +265,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var allyHot = false;
 			if (LaneTeamArmed)
 			{
+				laneBoard.SyncMembers(LaneMemberAdmitted);
 				laneBoard.Decay(tick, LaneMemberAdmitted);
 				if (laneBoard.HeaviestAlly(player.InternalName, laneSpread, out var member, out var allyLane, out var allyWeight, LaneMemberAdmitted))
 				{
@@ -221,6 +300,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Save/load (the TEAM-EXPAND pattern): each bot saves its own memory; the team board is rebuilt as the members restore.
 		List<MiniYamlNode> IGameSaveTraitData.IssueTraitData(Actor self)
 		{
+			DrainLaneFeed();
 			if (lanes == null || !LanesArmed)
 				return null;
 
