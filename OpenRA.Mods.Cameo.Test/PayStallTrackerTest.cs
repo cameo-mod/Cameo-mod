@@ -8,10 +8,11 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class PayStallTrackerTest
 	{
-		static void Step(PayStallTracker t, long tick, object key, bool atHead, bool done, int paid)
+		// One tick for one item: started, power normal, not paused, unless a case says otherwise.
+		static void Step(PayStallTracker t, long tick, object key, bool atHead, bool done, int remaining, bool paused = false, bool powerNormal = true)
 		{
 			t.BeginTick(tick);
-			t.Observe(key, 1, "e1", atHead, done, paid);
+			t.Observe(key, 1, "e1", atHead, true, done, paused, powerNormal, remaining);
 			t.EndTick();
 		}
 
@@ -20,24 +21,36 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var t = new PayStallTracker();
 			var k = new object();
-			Step(t, 0, k, true, false, 0);
+			Step(t, 0, k, true, false, 10);
 			Assert.That(t.Drain(), Is.Empty);
 			Assert.That(t.Live, Is.EqualTo(1));
 		}
 
 		[Test]
-		public void AHeadTickWithNoPaymentMovementIsAStall()
+		public void AHeadTickWhereRemainingTimeDidNotFallIsAStall()
 		{
 			var t = new PayStallTracker();
 			var k = new object();
-			Step(t, 0, k, true, false, 0);
-			Step(t, 1, k, true, false, 0);
-			Step(t, 2, k, true, false, 0);
-			Step(t, 3, k, true, false, 50);
-			Step(t, 4, k, true, true, 50);
+			Step(t, 0, k, true, false, 10);
+			Step(t, 1, k, true, false, 10);
+			Step(t, 2, k, true, false, 9);
+			Step(t, 3, k, true, false, 9);
+			Step(t, 4, k, true, true, 9);
 			var r = t.Drain();
 			Assert.That(r.Count, Is.EqualTo(1));
-			Assert.That(r[0], Is.EqualTo(new PayStallRecord(1, "e1", 3, 2, true)));
+			Assert.That(r[0], Is.EqualTo(new PayStallRecord(1, "e1", 3, 2, 0, 0, true)));
+		}
+
+		[Test]
+		public void PausedAndLowPowerTicksAreCountedApartAndAreNotStalls()
+		{
+			var t = new PayStallTracker();
+			var k = new object();
+			Step(t, 0, k, true, false, 10);
+			Step(t, 1, k, true, false, 10, paused: true);
+			Step(t, 2, k, true, false, 10, powerNormal: false);
+			Step(t, 3, k, true, true, 10);
+			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, 1, 1, true)));
 		}
 
 		[Test]
@@ -45,10 +58,34 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var t = new PayStallTracker();
 			var k = new object();
-			Step(t, 0, k, false, false, 0);
-			Step(t, 1, k, false, false, 0);
-			Step(t, 2, k, false, true, 0);
-			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, true)));
+			Step(t, 0, k, false, false, 10);
+			Step(t, 1, k, false, false, 10);
+			Step(t, 2, k, false, true, 10);
+			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, 0, 0, true)));
+		}
+
+		[Test]
+		public void AnItemThatIsNotStartedCountsNothing()
+		{
+			var t = new PayStallTracker();
+			var k = new object();
+			t.BeginTick(0);
+			t.Observe(k, 1, "e1", true, false, false, false, true, 0);
+			t.EndTick();
+			Step(t, 1, k, true, false, 10);
+			Step(t, 2, k, true, true, 10);
+			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, 0, 0, true)));
+		}
+
+		[Test]
+		public void AFinishedItemIsRecordedOnceEvenIfItStaysQueued()
+		{
+			var t = new PayStallTracker();
+			var k = new object();
+			Step(t, 0, k, true, false, 10);
+			for (var i = 1; i <= 5; i++)
+				Step(t, i, k, true, true, 0);
+			Assert.That(t.Drain().Count, Is.EqualTo(1));
 		}
 
 		[Test]
@@ -56,13 +93,13 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var t = new PayStallTracker();
 			var k = new object();
-			Step(t, 0, k, true, false, 0);
-			Step(t, 1, k, true, false, 0);
+			Step(t, 0, k, true, false, 10);
+			Step(t, 1, k, true, false, 10);
 			t.BeginTick(2);
 			t.EndTick();
 			var r = t.Drain();
 			Assert.That(r.Count, Is.EqualTo(1));
-			Assert.That(r[0], Is.EqualTo(new PayStallRecord(1, "e1", 1, 1, false)));
+			Assert.That(r[0], Is.EqualTo(new PayStallRecord(1, "e1", 1, 1, 0, 0, false)));
 			Assert.That(t.Live, Is.EqualTo(0));
 		}
 
@@ -73,26 +110,26 @@ namespace OpenRA.Mods.Cameo.Test
 			var a = new object();
 			var b = new object();
 			t.BeginTick(0);
-			t.Observe(a, 1, "x", true, false, 0);
-			t.Observe(b, 2, "y", true, false, 0);
+			t.Observe(a, 1, "x", true, true, false, false, true, 10);
+			t.Observe(b, 2, "y", true, true, false, false, true, 10);
 			t.EndTick();
 			t.BeginTick(1);
-			t.Observe(a, 1, "x", true, true, 0);
-			t.Observe(b, 2, "y", true, false, 0);
+			t.Observe(a, 1, "x", true, true, true, false, true, 10);
+			t.Observe(b, 2, "y", true, true, false, false, true, 10);
 			t.EndTick();
 			var r = t.Drain();
 			Assert.That(r.Count, Is.EqualTo(1));
 			Assert.That(r[0].Queue, Is.EqualTo(1));
 			Assert.That(r[0].Item, Is.EqualTo("x"));
-			Assert.That(t.Live, Is.EqualTo(1));
+			Assert.That(t.Live, Is.EqualTo(2), "a done item stays until it leaves its queue");
 		}
 
 		[Test]
-		public void BackwardsTicksAreRefused()
+		public void BackwardsTicksAreIgnoredNotThrown()
 		{
 			var t = new PayStallTracker();
 			t.BeginTick(5);
-			Assert.Throws<ArgumentOutOfRangeException>(() => t.BeginTick(4));
+			Assert.DoesNotThrow(() => t.BeginTick(4));
 		}
 
 		[Test]
@@ -100,7 +137,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var t = new PayStallTracker();
 			t.BeginTick(0);
-			Assert.Throws<ArgumentNullException>(() => t.Observe(null, 1, "x", true, false, 0));
+			Assert.Throws<ArgumentNullException>(() => t.Observe(null, 1, "x", true, true, false, false, true, 0));
 		}
 	}
 }

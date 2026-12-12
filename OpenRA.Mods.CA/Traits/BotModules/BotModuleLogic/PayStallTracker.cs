@@ -14,15 +14,16 @@ using System.Collections.Generic;
 
 namespace OpenRA.Mods.CA.Traits
 {
-	/// <summary>One finished (or cancelled) production item: ticks at the head of its queue and ticks in which its payment did not move.</summary>
-	public readonly record struct PayStallRecord(int Queue, string Item, long HeadTicks, long StallTicks, bool Done);
+	/// <summary>One production item, closed once: ticks at the head of its queue, payment-stall ticks, and paused / low-power ticks counted apart.</summary>
+	public readonly record struct PayStallRecord(int Queue, string Item, long HeadTicks, long StallTicks, long PausedTicks, long LowPowerTicks, bool Done);
 
 	/// <summary>
 	/// M8-0b G3 (addendum 04): measures payment stall per production item. Pure and measurement-only: it never influences a decision.
-	/// Each tick the caller passes every live item of every queue (<see cref="BeginTick"/>, <see cref="Observe"/>, <see cref="EndTick"/>).
-	/// An item is at head while it is the queue's current item and not done. A tick is a payment stall when the item is at head, not done,
-	/// and its paid amount did not rise since the previous observation. The first observation only sets the baseline, so it counts nothing.
-	/// An item that leaves the queue without finishing is recorded with Done = false. Keys are compared by reference.
+	/// The engine's ProductionItem.Tick returns before RemainingTime-- exactly when a cash payment fails, so RemainingTime falls only on a
+	/// tick that progressed. A payment stall is a tick at head, started, not done, not paused, power normal, where RemainingTime did not fall.
+	/// (ResourcesPaid is not used: it counts only the ore-funded share.)
+	/// The first observation after a start only sets the baseline. A done item is recorded once and then only kept until it leaves its queue.
+	/// An item that leaves its queue unfinished is recorded with Done = false. Keys are compared by reference. An older tick is ignored.
 	/// </summary>
 	public sealed class PayStallTracker
 	{
@@ -32,26 +33,29 @@ namespace OpenRA.Mods.CA.Traits
 			public string Item;
 			public long HeadTicks;
 			public long StallTicks;
+			public long PausedTicks;
+			public long LowPowerTicks;
 			public long LastSeen = -1;
-			public long LastPaid;
+			public int LastRemaining;
 			public bool HasBaseline;
+			public bool Closed;
 		}
 
 		readonly Dictionary<object, Entry> entries = new(ReferenceEqualityComparer.Instance);
 		readonly List<PayStallRecord> records = new();
 		long tick = -1;
 
-		/// <summary>Starts a tick. Ticks must not go backwards; an older tick is ignored.</summary>
+		/// <summary>Starts a tick. An older tick is ignored.</summary>
 		public void BeginTick(long worldTick)
 		{
 			if (worldTick < tick)
-				throw new ArgumentOutOfRangeException(nameof(worldTick));
+				return;
 
 			tick = worldTick;
 		}
 
-		/// <summary>One live item this tick. <paramref name="resourcesPaid"/> is its cumulative paid amount.</summary>
-		public void Observe(object key, int queue, string item, bool atHead, bool done, int resourcesPaid)
+		/// <summary>One live item this tick. <paramref name="remainingTime"/> is the item's RemainingTime (ProductionItem.RemainingTime).</summary>
+		public void Observe(object key, int queue, string item, bool atHead, bool started, bool done, bool paused, bool powerNormal, int remainingTime)
 		{
 			if (key == null)
 				throw new ArgumentNullException(nameof(key));
@@ -66,25 +70,50 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			e.LastSeen = tick;
+			if (e.Closed)
+				return;
+
 			if (done)
 			{
-				records.Add(new PayStallRecord(e.Queue, e.Item, e.HeadTicks, e.StallTicks, true));
-				entries.Remove(key);
+				e.Closed = true;
+				records.Add(new PayStallRecord(e.Queue, e.Item, e.HeadTicks, e.StallTicks, e.PausedTicks, e.LowPowerTicks, true));
 				return;
 			}
 
-			if (e.HasBaseline && atHead)
+			if (!started)
+				return;
+
+			if (paused)
+			{
+				e.PausedTicks++;
+				e.LastRemaining = remainingTime;
+				e.HasBaseline = true;
+				return;
+			}
+
+			if (!powerNormal)
+			{
+				e.LowPowerTicks++;
+				e.LastRemaining = remainingTime;
+				e.HasBaseline = true;
+				return;
+			}
+
+			if (atHead && e.HasBaseline)
 			{
 				e.HeadTicks++;
-				if (resourcesPaid <= e.LastPaid)
+				if (remainingTime >= e.LastRemaining)
 					e.StallTicks++;
 			}
 
-			e.LastPaid = resourcesPaid;
+			e.LastRemaining = remainingTime;
 			e.HasBaseline = true;
 		}
 
-		/// <summary>Closes the tick: an item not observed this tick has left its queue unfinished and is recorded with Done = false.</summary>
+		/// <summary>
+		/// Closes the tick. An item not observed this tick has left its queue: if it was never closed, it is recorded with Done = false;
+		/// either way it is forgotten.
+		/// </summary>
 		public void EndTick()
 		{
 			List<object> gone = null;
@@ -103,7 +132,8 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var key in gone)
 			{
 				var e = entries[key];
-				records.Add(new PayStallRecord(e.Queue, e.Item, e.HeadTicks, e.StallTicks, false));
+				if (!e.Closed)
+					records.Add(new PayStallRecord(e.Queue, e.Item, e.HeadTicks, e.StallTicks, e.PausedTicks, e.LowPowerTicks, false));
 				entries.Remove(key);
 			}
 		}
@@ -116,7 +146,7 @@ namespace OpenRA.Mods.CA.Traits
 			return drained;
 		}
 
-		/// <summary>Items currently tracked (live, not yet closed).</summary>
+		/// <summary>Items currently tracked (live, or done and still in the queue).</summary>
 		public int Live => entries.Count;
 	}
 }
