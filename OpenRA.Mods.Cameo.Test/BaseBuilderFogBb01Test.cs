@@ -40,6 +40,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(b, Does.Not.Contain(".Where(IsEnemyGroundUnit).ToList();"), "the unfiltered enemy list is gone");
 			Assert.That(b, Does.Contain(".Where(IsAllyGroundUnit).ToList();"), "the ally count is unchanged");
 		}
+
 		[Test]
 		public void TheFogFilterIsGenericbotOnlyAndDefaultsOff()
 		{
