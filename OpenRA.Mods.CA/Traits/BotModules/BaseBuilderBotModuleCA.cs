@@ -614,6 +614,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PERF-BB-01 Lane A (row perf_bb_sweep_memo): the own-building gap buffer is built once per sweep and gap, and the placement advisor's legal-cell list once per tick and key, instead of on every placement search. Same cells, same picks, less time per READY visit. Gated by SwitchCondition. Off = every search rebuilds both.")]
 		public readonly bool PerfSweepMemo = false;
 
+		[Desc("PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick): at most one PlaceAnywhere step per manager per tick, and none in a tick with a classic placement search of the same queue; a deferred item resumes on its next visit. Off = every failed placement search runs its PlaceAnywhere step in the same tick, as before.")]
+		public readonly bool OneScanPerTick = false;
+
 		[Desc("PLACE-ANYWHERE-02 (ChatGPT S10 review, row place_anywhere_02): the whole-area search of PLACE-ANYWHERE-01 covers the engine's own placement domain. A building with no RequiresBuildableArea is also searched over the whole map; with the lobby ally build option the allied buildable-area buildings in view are searched too; a pass that ended with no cell runs again (at most 3 times) when a provider appeared or left while it ran. Needs PlaceAnywhere. Gated by SwitchCondition. Off = PLACE-ANYWHERE-01 as it was.")]
 		public readonly bool PlaceAnywhereFullDomain = false;
 
@@ -1488,6 +1491,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
 		public bool PerfSweepMemoArmed => Info.PerfSweepMemo && switchesActive;
+		public bool OneScanPerTickArmed => Info.OneScanPerTick && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
 
 		// CRAWL-POWER-01: a power plant that is the planner's active crawl link may start above the power target. Bounded per crawl episode:

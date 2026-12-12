@@ -111,8 +111,11 @@ namespace OpenRA.Mods.Cameo.Test
 			foreach (var line in manager.Replace("\r\n", "\n").Split('\n').Select((text, index) => (text, index))
 				.Where(line => line.text.Contains("= ChooseBuildLocation(currentBuilding.Item", StringComparison.Ordinal)))
 			{
-				var after = manager.Replace("\r\n", "\n").Split('\n').Skip(line.index + 1).Take(2).Select(text => text.Trim());
-				Assert.That(after, Is.EqualTo(new[] { "if (placementYield)", "return false;" }));
+				var after = manager.Replace("\r\n", "\n").Split('\n').Skip(line.index + 1).Take(3).Select(text => text.Trim()).ToArray();
+				// Lane C: NoteClassicScan(queue) records the scan before the yield check, so a yielded scan still counts for the tick.
+				if (after[0] == "NoteClassicScan(queue);")
+					after = after.Skip(1).ToArray();
+				Assert.That(after.Take(2).ToArray(), Is.EqualTo(new[] { "if (placementYield)", "return false;" }));
 			}
 		}
 

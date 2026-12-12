@@ -57,6 +57,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool VisitPlacementQueue(IBot bot, ProductionQueue queue)
 		{
+			// PERF-BB-01 Lane C (K1): a queue with a pending PlaceAnywhere entry resumes it without a classic search.
+			if (TryVisitPendingAnywhere(bot, queue, out var pendingActive))
+				return pendingActive;
+
 			if (pendingPlacements != null && pendingPlacements.TryGetValue(queue, out var search))
 			{
 				if (PlacementStillOwned(queue, search))
@@ -151,6 +155,7 @@ namespace OpenRA.Mods.CA.Traits
 				try
 				{
 					(cell, center, variant) = ChooseBuildLocation(search.Item.Item, search.Inputs.CheckAdjacency, queue.Actor, search.Type);
+					NoteClassicScan(queue);
 				}
 				finally
 				{
@@ -174,6 +179,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (!AdvancePlacement(search, out cell))
 					return false;
+				NoteClassicScan(queue);
 
 				lastFrontBackPick = search.FrontBackPick;
 				baseCenterKeepsFailing = search.Inputs.Center;
