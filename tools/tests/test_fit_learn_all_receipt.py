@@ -12,6 +12,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "ai"))
 import fit_learn_all as fit  # noqa: E402
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _HERE)
+from fitter_receipt import receipt_for  # noqa: E402
 
 KNOB = "raid.start_tick"
 UID = "3f2a9c1e-5b7d-4e0a-9c2f-1d6b8a4e7f30"
@@ -54,6 +57,8 @@ class Workdir:
                 for rec in records:
                     handle.write(json.dumps(rec) + "\n")
             argv += ["--exposures", path]
+            if records and receipt_data is None and receipt_text is None:
+                argv += ["--receipt", receipt_for([path])]  # A04: a real step needs its game receipt
         elif missing_exposure:
             argv += ["--exposures", os.path.join(folder, "learn_all_exposure_none.jsonl")]
         out, err = io.StringIO(), io.StringIO()
@@ -209,15 +214,18 @@ class ReceiptTest(unittest.TestCase):
 
     # ---------------------------------------------------------------- without a receipt: as before
 
-    def test_no_receipt_and_no_records_still_closes_nothing(self):
+    def test_no_receipt_and_no_records_closes_nothing_and_is_refused(self):
+        # A04/A06: an empty exposure file without a receipt is a writer failure (invalid input), never a zero-signal game.
         code, out = self.w.run("a", records=[])
-        self.assertEqual(code, 0, out)
-        self.assertIn("nothing to apply", out)
+        self.assertEqual(code, 5, out)
+        self.assertIn("requires --receipt", out)
         self.assertFalse(os.path.exists(self.w.snapshot))
 
-    def test_no_receipt_and_a_missing_exposure_file_is_still_an_error(self):
-        with self.assertRaises(OSError):
-            self.w.run("a", missing_exposure=True)
+    def test_no_receipt_and_a_missing_exposure_file_is_refused(self):
+        # A06: a missing exposure file without a receipt is a writer failure (exit 5), not an uncaught OSError.
+        code, out = self.w.run("a", missing_exposure=True)
+        self.assertEqual(code, 5, out)
+        self.assertFalse(os.path.exists(self.w.snapshot))
 
     def test_neither_argument_is_a_usage_error(self):
         with self.assertRaises(SystemExit) as ctx, contextlib.redirect_stderr(io.StringIO()):
