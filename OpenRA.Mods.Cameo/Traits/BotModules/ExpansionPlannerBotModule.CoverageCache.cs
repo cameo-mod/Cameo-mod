@@ -42,6 +42,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		Actor[] covRefineries = Array.Empty<Actor>();
 		CPos[] covRefineryCells = Array.Empty<CPos>();
 		DockHost[][] covRefineryDocks = Array.Empty<DockHost[]>();
+
+		// The dock enabled states of the last full build, in the same order as covRefineryDocks flattened. Compared one by one (exact): a folded
+		// value could collide once the dock count is large, and a missed change would break parity.
+		bool[] covDockStates = Array.Empty<bool>();
 		Actor[] covAreas = Array.Empty<Actor>();
 		CPos[] covAreaCells = Array.Empty<CPos>();
 		Actor[] covSpreaders = Array.Empty<Actor>();
@@ -91,14 +95,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>
 		/// The per-visit poll over the cached actors. Returns true when a cached actor is dead, out of the world or moved, or a spreader's kept state
-		/// (alive, in the world, not disabled: the SpreaderCells filter) differs from the build. <paramref name="poll"/> folds every cached dock's
-		/// IsEnabledAndInWorld in trait order, then RefDemandOn (N1). For-loops over arrays only: nothing is allocated.
+		/// (alive, in the world, not disabled: the SpreaderCells filter) differs from the build, or a cached dock's IsEnabledAndInWorld (trait order) differs from the build's state (compared one by one, exact).
+		/// <paramref name="poll"/> folds RefDemandOn (N1). For-loops over arrays only: nothing is allocated.
 		/// </summary>
 		bool CovPoll(out long poll)
 		{
 			poll = 0;
 			var gone = false;
 			var refineries = covRefineries;
+			var k = 0;
 			for (var i = 0; i < refineries.Length; i++)
 			{
 				var a = refineries[i];
@@ -106,9 +111,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					gone = true;
 
 				var docks = covRefineryDocks[i];
-				for (var d = 0; d < docks.Length; d++)
-					poll = CoverageInputEpoch.Fold(poll, docks[d].IsEnabledAndInWorld);
+				for (var d = 0; d < docks.Length; d++, k++)
+					if (k >= covDockStates.Length || covDockStates[k] != docks[d].IsEnabledAndInWorld)
+						gone = true;
 			}
+
+			if (k != covDockStates.Length)
+				gone = true;
 
 			var areas = covAreas;
 			for (var i = 0; i < areas.Length; i++)
@@ -140,6 +149,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			covRefineryCells = new CPos[covRefineries.Length];
 			for (var i = 0; i < covRefineries.Length; i++)
 				covRefineryCells[i] = covRefineries[i].Location;
+
+			var dockStates = new List<bool>();
+			foreach (var docks in covRefineryDocks)
+				foreach (var dock in docks)
+					dockStates.Add(dock.IsEnabledAndInWorld);
+
+			covDockStates = dockStates.ToArray();
 
 			covAreas = covAreaBuf.ToArray();
 			covAreaCells = new CPos[covAreas.Length];

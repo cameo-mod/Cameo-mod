@@ -13,7 +13,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// <summary>
 	/// P1 coverage cache S1 (design 77ced8db, addendum 01 6d7a6559): the pure skip rule of the planner's coverage input step.
 	/// The step is rebuilt only when an input changed since the last full build: the epoch (actor add / remove edges), the poll
-	/// (dock enabled states and RefDemandOn, N1) or any cached actor that is dead, gone or whose spreader state flipped (F2).
+	/// (RefDemandOn, N1) or any cached actor that is dead, gone, moved, whose dock enabled state or whose spreader state flipped (F2; the dock
+	/// states are compared one by one, not folded, so no collision can hide a change).
 	/// No world, no state: a test needs no actors.
 	/// </summary>
 	public static class CoverageInputEpoch
