@@ -221,7 +221,7 @@ namespace OpenRA.Mods.CA.Traits
 			var byId = new SortedDictionary<uint, (Actor, long, SquadCA, bool)>();
 			// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce, Fable C1): the breaker takes from every rank 5-7 holder, never from a defender (own base, ally defence, a guard lend).
 			foreach (var u in unitsHangingAroundTheBase)
-				if (StalemateEligible(u.Actor, leases) && DutyMayTake(DutyTakeSite.Pool, ArmyDuty.Stalemate, false, DutyHold.NoSeq, u.Actor, nameof(StalematePool)))
+				if (StalemateEligible(u.Actor, leases) && PoolLeaseOk(leases, u.Actor) && DutyMayTake(DutyTakeSite.Pool, ArmyDuty.Stalemate, false, DutyHold.NoSeq, u.Actor, nameof(StalematePool)))
 					byId[u.Actor.ActorID] = (u.Actor, UnitValue(u.Actor), null, true);
 
 			foreach (var s in Squads)

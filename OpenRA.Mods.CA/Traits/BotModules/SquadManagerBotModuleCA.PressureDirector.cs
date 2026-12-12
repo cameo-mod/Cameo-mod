@@ -251,7 +251,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					var a = u.Actor;
 					if (a == null || a.IsDead || !a.IsInWorld || !m.PressureMatches(a, category) || m.Info.ExcludeFromSquadsTypes.Contains(a.Info.Name)
-						|| m.IsNavalUnit(a) || BotUnitLeases.IsClaimedByOther(leases, a, SquadManagerBotModuleCA.LeaseOwner))
+						|| m.IsNavalUnit(a) || !m.PoolLeaseOk(leases, a))
 						continue;
 
 					if (maxUnitValue > 0 && m.UnitValue(a) > maxUnitValue)
@@ -325,7 +325,9 @@ namespace OpenRA.Mods.CA.Traits
 
 				var squad = m.pressureSquads[playId];
 				var leases = BotUnitLeases.Of(m.Player);
-				squad.Bot.QueueOrder(new Order("Stop", null, false, groupedActors: members.Select(u => u.Actor).ToArray()));
+				// L5 K1 (release, adopt Idle, THEN order): the gate judges the Stop when it is drained, so each unit is released and adopted by the pool first; the grouped Stop
+				// names the units that stayed ours (a unit another module claimed in the meantime is not ordered here).
+				var stopActors = new List<Actor>(members.Count);
 				foreach (var u in members)
 				{
 					squad.Units.Remove(u);
@@ -334,7 +336,12 @@ namespace OpenRA.Mods.CA.Traits
 						BotMissionLease.EndOwned(leases, u.Actor, SquadManagerBotModuleCA.LeaseOwner, BotLeasePurpose.Squad);
 
 					m.unitsHangingAroundTheBase.Add(u);
+					if (m.PoolLeaseOkWhenOn(u.Actor))
+						stopActors.Add(u.Actor);
 				}
+
+				if (stopActors.Count > 0)
+					squad.Bot.QueueOrder(new Order("Stop", null, false, groupedActors: stopActors.ToArray()));
 
 				// An emptied play squad goes through the ordinary dismissal (telemetry, ledgers); the next claim makes a new one.
 				if (squad.Units.Count == 0)

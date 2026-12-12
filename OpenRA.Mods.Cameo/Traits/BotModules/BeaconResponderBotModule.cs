@@ -43,6 +43,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Covers the order-dispatch latency so a just-tasked unit is not reclaimed mid-handoff.")]
 		public readonly int ReleaseAfterTicks = 50;
 
+		[Desc("M2-e E3 (read only with the registry's MissionCallers on): how many scans a responder that is out of the world keeps its Beacon claim before it is let go. The same scan's release drops an",
+			"out-of-world responder first, so this is the contract's bound, not a long hold.")]
+		public readonly int ResponderDeferredBound = 3;
+
 		public override object Create(ActorInitializer init) { return new BeaconResponderBotModule(init.Self, this); }
 	}
 
@@ -55,6 +59,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly List<UnitWposWrapper> responders = new();
 		readonly Dictionary<Actor, BotCooldown> responderReleaseCooldowns = new();
+
+		// M2-e E3: the token of each responder's Beacon claim (0 = none captured), and the deferred-beat counter of the K3 bound.
+		readonly Dictionary<Actor, long> responderTokens = new();
+		readonly Dictionary<Actor, int> responderDeferred = new();
 
 		IBotRegionThreatProvider[] threatProviders;
 		List<UnitWposWrapper> idlePool = new();
@@ -112,8 +120,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// LC1 heartbeat: renew every responder each scan; one dropped by the release below stops being renewed.
 			var leases = BotUnitLeases.Of(player);
 			if (leases != null)
-				foreach (var r in responders)
-					leases.TryClaim(r.Actor, LeaseOwner, BotLeasePurpose.Beacon, ResponderLeaseTicks);
+				HeartbeatResponders(leases);
 
 			// Release responders that are done (same ownership-release discipline as scouts).
 			if (responders.Count != 0)
@@ -131,6 +138,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					responderReleaseCooldowns.Remove(r.Actor);
 					responders.Remove(r);
+
+					// M2-e E3 (c): the Beacon claim ends exactly, by its captured token, BEFORE the unit enters the pool, so the pool's heartbeat adopts a free unit
+					// instead of dropping it as 'held by another' until the claim expires.
+					EndResponderClaim(leases, r.Actor);
 
 					// Alive and not squad-owned -> hand back to the idle pool; a unit
 					// removed from the pool but only held in activeUnits is stranded
@@ -171,6 +182,70 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		const string LeaseOwner = nameof(BeaconResponderBotModule);
 
+		// E3 (b): with MissionCallers on, a responder's heartbeat settles the lease it holds under its captured token (Settle): Qualified renews exactly that lease, Deferred keeps it, Invalid ends
+		// it. A responder whose lease is no longer ours (another owner took it, e.g. an emergency) is dropped WITHOUT going back to the pool. Row off, or no token captured: the old TryClaim renewal.
+		void HeartbeatResponders(IBotUnitLeases leases)
+		{
+			List<(UnitWposWrapper Unit, bool ToPool)> gone = null;
+			foreach (var r in responders)
+			{
+				if (!leases.MissionCallers || !responderTokens.TryGetValue(r.Actor, out var token) || token == 0)
+				{
+					leases.TryClaim(r.Actor, LeaseOwner, BotLeasePurpose.Beacon, ResponderLeaseTicks);
+					continue;
+				}
+
+				responderDeferred.TryGetValue(r.Actor, out var beats);
+				var verdict = BotMissionLease.BoundDeferred(r.Actor.IsDead ? BotQualify.Invalid : !r.Actor.IsInWorld ? BotQualify.Deferred : BotQualify.Qualified,
+					ref beats, System.Math.Max(0, Info.ResponderDeferredBound));
+				if (beats == 0)
+					responderDeferred.Remove(r.Actor);
+				else
+					responderDeferred[r.Actor] = beats;
+
+				if (!BotMissionLease.Settle(leases, r.Actor, LeaseOwner, token, BotLeasePurpose.Beacon, ResponderLeaseTicks, verdict))
+				{
+					// K1 (review f8123156): a refused renewal has two causes. Another owner holds the unit, or it is dead: drop it, it is not ours to return. Nobody holds it and it is alive
+					// (the claim simply expired: a slot gap, a restore): it goes back to the pool, or it would stay in the squad manager's activeUnits and nothing would take it again.
+					(gone ??= new List<(UnitWposWrapper, bool)>()).Add((r, !r.Actor.IsDead && leases.LeaseOf(r.Actor) == null));
+				}
+			}
+
+			if (gone == null)
+				return;
+
+			foreach (var (r, toPool) in gone)
+			{
+				responders.Remove(r);
+				responderReleaseCooldowns.Remove(r.Actor);
+				responderDeferred.Remove(r.Actor);
+				if (!toPool)
+				{
+					responderTokens.Remove(r.Actor);
+					continue;
+				}
+
+				// The same rule as the release loop: alive, and not already in the pool. A unit nobody holds cannot be squad-owned (a squad member holds a Squad lease).
+				EndResponderClaim(leases, r.Actor);
+				if (!unitCannotBeOrdered(r.Actor) && idlePool != null && idlePool.All(u => u.Actor != r.Actor))
+					idlePool.Add(r);
+			}
+		}
+
+		void EndResponderClaim(IBotUnitLeases leases, Actor actor)
+		{
+			responderTokens.TryGetValue(actor, out var token);
+			responderTokens.Remove(actor);
+			responderDeferred.Remove(actor);
+			if (leases == null || !leases.ExactReleases)
+				return;
+
+			if (token != 0)
+				leases.Release(actor, LeaseOwner, token);
+			else
+				BotMissionLease.EndExact(leases, actor, LeaseOwner, BotLeasePurpose.Beacon);
+		}
+
 		// LC1: three scans — survives the order latency, frees a dropped responder within seconds.
 		int ResponderLeaseTicks => 3 * System.Math.Max(1, Info.ScanInterval);
 
@@ -200,17 +275,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!SquadManagerBotModuleCA.PassesRiskGate(value, threat, margin))
 				return;
 
+			// M2-e E3 (a): claim first, per unit. A unit leaves the pool only after its Beacon claim succeeded (under the pool lease this is the Idle-yields transfer), and only claimed
+			// units are ordered. No registry = every claim succeeds, as before.
+			var claimed = new List<UnitWposWrapper>(candidates.Count);
 			foreach (var u in candidates)
 			{
+				if (!BotUnitLeases.TryClaim(leases, u.Actor, LeaseOwner, BotLeasePurpose.Beacon, ResponderLeaseTicks, out var token))
+					continue;
+
 				idlePool.Remove(u);
 				responders.Add(u);
+				responderTokens[u.Actor] = token;
 				StartResponderReleaseCooldown(u.Actor);
-				BotUnitLeases.TryClaim(leases, u.Actor, LeaseOwner, BotLeasePurpose.Beacon, ResponderLeaseTicks);
+				claimed.Add(u);
 			}
 
+			if (claimed.Count == 0)
+				return;
+
 			bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(world, cell), false,
-				groupedActors: candidates.Select(u => u.Actor).ToArray()));
-			CAAIUtils.BotDebug("AI ({0}): beacon response — {1} units to {2}", player.ClientIndex, candidates.Count, cell);
+				groupedActors: claimed.Select(u => u.Actor).ToArray()));
+			CAAIUtils.BotDebug("AI ({0}): beacon response — {1} units to {2}", player.ClientIndex, claimed.Count, cell);
 		}
 
 		void SupportResponse(IBot bot, CPos cell)
@@ -229,11 +314,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.OrderBy(u => (u.Actor.CenterPosition - world.Map.CenterOfCell(cell)).Length)
 				.FirstOrDefault();
 
-			if (support == null || !BotUnitLeases.TryClaim(leases, support.Actor, LeaseOwner, BotLeasePurpose.Beacon, ResponderLeaseTicks))
+			if (support == null || !BotUnitLeases.TryClaim(leases, support.Actor, LeaseOwner, BotLeasePurpose.Beacon, ResponderLeaseTicks, out var supportToken))
 				return;
 
 			idlePool.Remove(support);
 			responders.Add(support);
+			responderTokens[support.Actor] = supportToken;
 			StartResponderReleaseCooldown(support.Actor);
 			bot.QueueOrder(new Order("Move", support.Actor, Target.FromCell(world, cell), false));
 			CAAIUtils.BotDebug("AI ({0}): beacon support response — {1} to {2}", player.ClientIndex, support.Actor, cell);

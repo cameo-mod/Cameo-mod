@@ -4536,6 +4536,9 @@ Player:
 		ExactReleases: true
 		# UBA-CORE-02 lifecycle (USER 12-09: finish the single-owner rollout): a captured or dead unit loses its lease at once, a unit inside a transport or garrison keeps it, and the registry is saved and restored (ablation row lease_lifecycle).
 		LeaseLifecycle: true
+		# M2-e E2 (USER arm-all rule; no switch-registry row, the code default stays false): the squad manager's idle pool holds an Idle lease per pooled unit. The Idle lease yields to every claim by another owner;
+		# the pool reads go through PoolLeaseOk and the heartbeat adopts and renews (design M2E_LANES_IDLE_TRISTATE_DESIGN_02). Armed in the same block as the other lease flags.
+		IdlePoolLease: true
 		RequiresCondition: genericbot
 	# Reads committed offline priors as a bounded unit-builder weight; default-off, enabled only by BP_effective_unit_value.
 	# Genericbot only — classic, which shares the unit builder, has no provider.
