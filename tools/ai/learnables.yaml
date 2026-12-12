@@ -1,4 +1,4 @@
-﻿# Learnability manifest, sourced from the 40-row fleet LEARN_CATALOG_2026-10-06.md.
+# Learnability manifest, sourced from the 40-row fleet LEARN_CATALOG_2026-10-06.md.
 # Rows are priors: offline-fitted and reviewed. The DEV runtime learner (LearnAllBotModule) adjusts them
 # game by game, and release play uses the last accepted snapshot. Ranges state the
 # accepted parameter domain; safety_floor records the lower invariant the consumer
@@ -833,6 +833,21 @@ learnables:
         knob: UnitRollFloorPct
         bounds: min=1,max=100,safety_floor=1,unit=percent
         prior: 5
+        feature_schema: S.army_value,S.bank,personality
+        credit_metric: unit_roll_composition_residual
+        scope_keys: faction,matchup
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ub.roll.owed_horizon:
+        rank: 264
+        name: Unit roll owed horizon, picks over which a role's owed share saturates at the full boost (R3 (b) UnitRoleOwedHorizon; hard bound 1..1000)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCA
+        knob: UnitRoleOwedHorizon
+        bounds: min=1,max=1000,safety_floor=1,unit=picks
+        prior: 20
         feature_schema: S.army_value,S.bank,personality
         credit_metric: unit_roll_composition_residual
         scope_keys: faction,matchup
