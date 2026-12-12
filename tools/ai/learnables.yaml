@@ -67,7 +67,7 @@ learnables:
         sample_floor: 150 effective engagements per model
         switch: BR_learn_fight
         state: wired
-        activation_note: FightThresholdsBotModule is absent unless BR_learn_fight is armed (genericbot only); the same artifact also carries the calibration and effective-value rows of the engagement fitter, which the EngagementPriors provider remains the sole consumer of.
+        activation_note: FightThresholdsBotModule is absent unless BR_learn_fight is armed (genericbot only); the same artifact also carries the calibration and effective-value rows of the engagement fitter, which the EngagementPriors provider remains the sole consumer of. The retreat value is fitted from fight outcomes (12-12, Fable finding (a)): good/bad labels per engagement, a 1-D cutoff on the start ratio, 5+5 label floor, observed-support censor; the logged start ratio (the runtime decision variable, observation-only inputs) is the cutoff axis; no families, no parent pull, labels pooled across balance fingerprints, no row without 5+5 labels (fit_fight_learning.py docstring). Not yet: the runtime G x own x enemy x style geometric aggregation (provider change).
         artifact:
             path: mods/cameo/ai/learned/fight_learning.yaml
             schema: fight_learning_v1

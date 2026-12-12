@@ -6,6 +6,20 @@ faction__vs__faction to faction, family and any; only cells with the published
 minimum evidence are emitted.  Runtime consumes threshold rows behind BR_learn_fight.
 Calibration/value rows are provenance for the existing tier-1 engagement-prior fit:
 fit_engagement_priors.py remains the sole delivery×armour correction writer.
+
+Retreat/engage threshold (Fable finding (a), Orchestrator-approved 12-12): the value is fitted from fight OUTCOMES, never from the bot's own predicted ratio.
+Each non-defend engagement is labelled good (enemy_killed_value >= own_lost_value) or bad (own lost more AND at least NOISE_LOSS_PCT of the committed value; smaller
+losses are noise and carry no label). The threshold is the 1-D cutoff on the start ratio (percent, 1..100) that classifies most labels (engage at or above, retreat
+below). Censor rule: only ratios actually observed are candidates, because a fight below the old threshold was never taken, so the fit cannot walk below observed
+support. Evidence floor: MIN_LABELS good and MIN_LABELS bad per scope, else the scope gets NO retreat row (the runtime falls through to the next present scope or the
+tier value: no parent pull, no reference substituted). Terra review 01 / Orchestrator 12-12: no faction families, no shrinkage toward a parent, and the labels of every
+balance fingerprint are pooled (a balance change never discards learned evidence; the calibration totals below still use one cohort).
+
+Feature: the cutoff is on the start ratio the engagement row logs (seen.start.predicted_ratio_milli). That is the SAME quantity the runtime compares with the threshold
+(SquadManagerBotModuleCA.PredictedRatio -> BotCombatPredictor.Predict, gate at RetreatRatioPct), computed only from the seen forces; a cutoff in any other unit would
+not mean the same thing at runtime. The outcome labels, not the ratio, drive the fit.
+Orchestrator ruling 12-12: keep it; "observed only" applies to the labels and the censoring (outcomes), and the predictor is fog-honest (seen forces only). Producer: OpenRA.Mods.Cameo/Traits/BotModules/EngagementLogBotModule.cs
+(BuildEngagement: own_lost_value = lost units + lost buildings, enemy_killed_value, skirmish, close_reason, kind via EngagementRecord.KindOf).
 """
 from __future__ import annotations
 
@@ -20,6 +34,13 @@ CALIBRATION_MIN = 200
 EFFECTIVE_VALUE_MIN = 250
 THRESHOLD_MIN = 150
 NEUTRAL = 1000
+# Offline fitter statistics for the retreat threshold (not bot behaviour): the smallest loss share of the committed value that makes a lost fight a 'bad' label,
+# and the number of good and of bad labels a scope needs before it has a local threshold.
+NOISE_LOSS_PCT = 25
+# EngagementRecord.KindOf values that are a choice to fight (defend is forced) and the close reasons of a fight that ended on its own (EngagementLogBotModule.Close).
+ENGAGE_KINDS = ("field", "attack")
+ENDED_REASONS = ("quiet", "side_gone")
+MIN_LABELS = 5
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FINGERPRINT = re.compile(r"[0-9a-fA-F]{8,64}\Z")
 
@@ -58,19 +79,12 @@ def read_records(paths: list[pathlib.Path]):
 
 
 def scope_chain(own: str, enemy: str):
-    family = own.split("_", 1)[0] if "_" in own else ""
+    # No faction families (binding learning rule): exact matchup, own faction, any.
     if own and enemy:
         yield f"{own}__vs__{enemy}"
     if own:
         yield own
-    if family:
-        yield f"family_{family}"
     yield "any"
-
-
-def integer_median(values: list[int]) -> int:
-    values = sorted(values)
-    return values[(len(values) - 1) // 2] if values else 0
 
 
 def canonical_factions() -> set[str]:
@@ -85,6 +99,38 @@ def canonical_factions() -> set[str]:
 
 def integer(value):
     return value if type(value) is int else None
+
+
+def outcome_label(row: dict, own_value: int, killed: int, lost: int) -> int:
+    """+1 = the fight was good (killed at least what was lost), -1 = bad (lost more and a material share of the committed value), 0 = no label.
+
+    Unlabelled: a defend fight (forced, says nothing about the engage choice), an unknown kind, a fight the producer itself calls a skirmish (too little value traded or
+    too few deaths: a stalemate or a poke), and a fight that was cut off rather than ended (close_reason match_end or anything but quiet / side_gone)."""
+    if row.get("kind") not in ENGAGE_KINDS or row.get("close_reason") not in ENDED_REASONS or row.get("skirmish") is not False:
+        return 0
+    killed, lost = max(0, killed), max(0, lost)
+    if killed >= lost:
+        return 1
+    if lost * 100 >= own_value * NOISE_LOSS_PCT:
+        return -1
+    return 0
+
+
+def stump_cutoff(labelled: list[tuple[int, int]]):
+    """The cutoff percent (an observed ratio) that classifies most labels: engage at or above it (good), retreat below it (bad).
+
+    None when either label has fewer than MIN_LABELS. Ties go to the cutoff nearest the reference, then the lower one."""
+    good = sum(1 for _, label in labelled if label > 0)
+    bad = len(labelled) - good
+    if good < MIN_LABELS or bad < MIN_LABELS:
+        return None
+    best = None
+    for cutoff in sorted({pct for pct, _ in labelled}):
+        score = sum(1 for pct, label in labelled if (pct >= cutoff) == (label > 0))
+        key = (-score, abs(cutoff - REFERENCE_RETREAT_PCT), cutoff)
+        if best is None or key < best[0]:
+            best = (key, cutoff)
+    return best[1]
 
 
 def facts(row: dict, allowed_factions: set[str]):
@@ -115,7 +161,7 @@ def facts(row: dict, allowed_factions: set[str]):
         return None
     expected = max(1, enemy_value * (1000 - predicted) // 1000)
     actual = min(enemy_value, max(0, killed))
-    return record_id, fingerprint.lower(), own, enemy, expected, actual, actual - min(own_value, max(0, lost)), own_value, ratio
+    return record_id, fingerprint.lower(), own, enemy, expected, actual, actual - min(own_value, max(0, lost)), own_value, ratio, outcome_label(row, own_value, killed, lost)
 
 
 # TIER-01 D1: the runtime default tier retreat value (SquadManagerBotModuleCA DefaultRetreatRatioPct, BotLimits default).
@@ -124,7 +170,7 @@ REFERENCE_RETREAT_PCT = 50
 
 def fit(records):
     totals = defaultdict(Totals)
-    threshold_observations = defaultdict(list)
+    labelled = defaultdict(list)
     allowed_factions = canonical_factions()
     unique, seen_ids = [], set()
     for row in records:
@@ -139,7 +185,12 @@ def fit(records):
     if not unique:
         return {}
     fingerprint = sorted({item[1] for item in unique}, key=lambda f: (-sum(x[1] == f for x in unique), f))[0]
-    for _, row_fingerprint, own, enemy, expected, actual, trade, own_value, ratio in unique:
+    for _, row_fingerprint, own, enemy, expected, actual, trade, own_value, ratio, label in unique:
+        # The outcome labels of every balance fingerprint count (a rebalance never discards learned evidence).
+        if label:
+            for scope in scope_chain(own, enemy):
+                labelled[scope].append((max(1, min(100, ratio // 10)), label))
+
         if row_fingerprint != fingerprint:
             continue
         for scope in scope_chain(own, enemy):
@@ -151,27 +202,8 @@ def fit(records):
             total.own += own_value
             if trade >= 0:
                 total.wins += 1
-            threshold_observations[scope].append(max(1, min(100, ratio // 10)))
 
     eligible = {scope for scope, total in totals.items() if total.n >= THRESHOLD_MIN}
-
-    def parent(scope):
-        if "__vs__" in scope:
-            return scope.split("__vs__", 1)[0]
-        if scope.startswith("family_"):
-            return "any"
-        if "_" in scope:
-            return "family_" + scope.split("_", 1)[0]
-        return "any" if scope != "any" else None
-
-    def smoothed_retreat(scope):
-        local = max(1, min(100, integer_median(threshold_observations[scope])))
-        ancestor = parent(scope)
-        if ancestor not in eligible:
-            return local
-        # Integer empirical-Bayes shrinkage: exactly-minimum cells borrow 50
-        # pseudo-observations from their parent; large cohorts converge locally.
-        return (local * totals[scope].n + smoothed_retreat(ancestor) * 50) // (totals[scope].n + 50)
 
     rows = {}
     for scope, total in sorted(totals.items()):
@@ -186,9 +218,13 @@ def fit(records):
                      if total.n >= EFFECTIVE_VALUE_MIN else None)
         # TIER-01 D1: the runtime reads the learned retreat as a multiplier of the tier value (percent, 100 = 1.00, 0..200).
         # The fitted absolute percent is expressed against REFERENCE_RETREAT_PCT, the runtime default tier value.
-        retreat = max(0, min(200, smoothed_retreat(scope) * 100 // REFERENCE_RETREAT_PCT))
-        # Preserve hysteresis: the former 150 + (absolute - 50) in multiplier form; a multiplier of 100 gives the default 150.
-        engage = max(100, min(300, 100 + retreat * REFERENCE_RETREAT_PCT // 100))
+        # A scope without enough outcome labels gets no retreat/engage row (None): the runtime falls through.
+        local = stump_cutoff(labelled[scope])
+        retreat = engage = None
+        if local is not None:
+            retreat = max(0, min(200, local * 100 // REFERENCE_RETREAT_PCT))
+            # Preserve hysteresis: the former 150 + (absolute - 50) in multiplier form; a multiplier of 100 gives the default 150.
+            engage = max(100, min(300, 100 + retreat * REFERENCE_RETREAT_PCT // 100))
         rows[scope] = (total.n, calibration, effective, retreat, engage)
     return rows
 
@@ -207,7 +243,8 @@ def render(rows):
         if calibration is not None:
             out.append(f"\tCalibrationMilli@{scope}: {calibration}")
             out.append(f"\tEffectiveValueMilli@{scope}: {effective}")
-        out += [f"\tRetreatMultPct@{scope}: {retreat}", f"\tEngageMarginPct@{scope}: {engage}"]
+        if retreat is not None:
+            out += [f"\tRetreatMultPct@{scope}: {retreat}", f"\tEngageMarginPct@{scope}: {engage}"]
     return "\n".join(out) + "\n"
 
 
