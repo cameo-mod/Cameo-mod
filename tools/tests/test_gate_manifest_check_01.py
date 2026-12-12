@@ -419,7 +419,7 @@ class GateManifestCheckTest(unittest.TestCase):
         code, out = self.run_main(f"FIX {fix}\nLATER {later}\n", "main", inventory=inv)
         self.assertEqual(code, 0, out)
         self.assertIn("declared overlaps: 1", out)
-        self.assertIn(f"overlap declared: {fix[:9]} by {later[:9]}: 0 of 1 hunk(s)", out)
+        self.assertIn(f"UNUSED overlap declaration: {fix[:9]} by {later[:9]}: 0 of 1 hunk(s)", out)
 
     def test_receipt_lists_declared_overlaps_and_verdict(self):
         self.commit("f.txt", "one\n", "base")
@@ -446,6 +446,35 @@ class GateManifestCheckTest(unittest.TestCase):
 
     def test_declared_overlap_is_documented_as_a_reviewed_exception(self):
         self.assertIn("reviewed exception, not proof of survival", gm.__doc__)
+
+    def test_receipt_refuses_an_existing_receipt_file(self):
+        self.commit("f.txt", "one\n", "base")
+        fix = self.commit("f.txt", "one\nfix\n", "the fix")
+        receipt = self.tmp / "receipt.txt"
+        receipt.write_text("PRIOR EVIDENCE\n", encoding="utf-8")
+        code, out = self.run_main(f"FIX {fix}\n", "main", "--receipt", str(receipt))
+        self.assertEqual(code, 2, out)
+        self.assertIn("already exists", out)
+        self.assertEqual(receipt.read_text(encoding="utf-8"), "PRIOR EVIDENCE\n")
+
+    def test_receipt_refuses_the_manifest_path(self):
+        self.commit("f.txt", "one\n", "base")
+        fix = self.commit("f.txt", "one\nfix\n", "the fix")
+        manifest_text = f"FIX {fix}\n"
+        code, out = self.run_main(manifest_text, "main", "--receipt", str(self.tmp / "manifest.txt"))
+        self.assertEqual(code, 2, out)
+        self.assertIn("input file", out)
+        self.assertEqual((self.tmp / "manifest.txt").read_text(encoding="utf-8"), manifest_text)
+
+    def test_receipt_refuses_the_inventory_path(self):
+        self.commit("f.txt", "one\n", "base")
+        fix = self.commit("f.txt", "one\nfix\n", "the fix")
+        inventory = inventory_table([(fix, "FIX", "on record")])
+        code, out = self.run_main(f"FIX {fix}\n", "main",
+                                  "--receipt", str(self.tmp / "inventory.md"), inventory=inventory)
+        self.assertEqual(code, 2, out)
+        self.assertIn("input file", out)
+        self.assertEqual((self.tmp / "inventory.md").read_text(encoding="utf-8"), inventory)
 
     def test_merge_row_survives_on_the_tip(self):
         self.commit("base.txt", "base\n", "base")

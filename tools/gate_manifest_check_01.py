@@ -478,6 +478,11 @@ def check(repo, tip, manifest, declared=frozenset()):
         notes.append(f"declared overlaps: {len(declared)}")
         for r_sha, x_sha in sorted(declared):
             overlapped, total = overlapped_hunks(repo, index_file, r_sha)
+            if overlapped == 0:
+                notes.append(f"UNUSED overlap declaration: {r_sha[:9]} by {x_sha[:9]}: 0 of {total} hunk(s) of "
+                             f"{r_sha[:9]} do not reverse-apply on the tip; the row survives without it, so the "
+                             f"declaration is stale (a reviewed exception, not proof of survival)")
+                continue
             notes.append(f"overlap declared: {r_sha[:9]} by {x_sha[:9]}: {overlapped} of {total} hunk(s) of "
                          f"{r_sha[:9]} do not reverse-apply on the tip (a reviewed exception, not proof of survival)")
     return gaps, notes
@@ -544,10 +549,19 @@ def main(argv=None):
     parser.add_argument("--tip", required=True, help="stack tip: a ref or a SHA")
     parser.add_argument("--repo", default=".", help="git repository to read (default: current directory)")
     parser.add_argument("--receipt", metavar="PATH",
-                        help="also write the report (ok lines, GAP lines, verdict) to PATH; written on exit 0 or 1")
+                        help="also write the report (ok lines, GAP lines, verdict) to PATH; PATH must not exist "
+                             "(it is created exclusively and never overwritten); written on exit 0 or 1")
     parser.add_argument("--verify-equivalence", action="store_true",
                         help="accepted for compatibility only: a named equivalent is always checked by patch-id")
     args = parser.parse_args(argv)
+    if args.receipt:
+        receipt_path = os.path.normcase(os.path.abspath(args.receipt))
+        inputs = {os.path.normcase(os.path.abspath(args.manifest)),
+                  os.path.normcase(os.path.abspath(args.expected_inventory))}
+        if receipt_path in inputs:
+            print(printable(f"gate-manifest: --receipt {args.receipt} is an input file (manifest or expected "
+                            f"inventory); refusing to write over it"), file=sys.stderr)
+            return EXIT_ERROR
     try:
         with open(args.manifest, "rb") as handle:
             manifest = parse_manifest(decode_utf8(handle.read(), f"manifest {args.manifest}"))
@@ -578,8 +592,12 @@ def main(argv=None):
     print(verdict, file=sys.stderr if gaps else sys.stdout)
     if args.receipt:
         try:
-            with open(args.receipt, "w", encoding="utf-8") as handle:
+            with open(args.receipt, "x", encoding="utf-8") as handle:
                 handle.write("\n".join(report + problems + [verdict]) + "\n")
+        except FileExistsError:
+            print(printable(f"gate-manifest: receipt {args.receipt} already exists; refusing to overwrite evidence "
+                            f"(choose a new file name)"), file=sys.stderr)
+            return EXIT_ERROR
         except OSError as error:
             print(printable(f"gate-manifest: cannot write receipt: {error}"), file=sys.stderr)
             return EXIT_ERROR
