@@ -217,6 +217,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (!samples.TryGetValue(player, out var list))
 					samples[player] = list = new List<int[]>();
 
+				// idle_queues (last column): its MEANING CHANGED at IDLE-QUEUE F0-reduced (d06bbbef7): it now counts the building-level factory queues as well as the
+				// player-level queues. Runs before and after that commit are not comparable; ab_campaign aggregates the field across runs, so split reports at it.
 				list.Add(new[]
 				{
 					world.WorldTick, resources?.Earned ?? 0, resources?.Spent ?? 0, stats?.ArmyValue ?? 0,

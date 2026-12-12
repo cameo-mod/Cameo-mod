@@ -1370,7 +1370,6 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_unit_built,{a.Info.Name},,{(Info.UnitsToBuild != null && Info.UnitsToBuild.ContainsKey(a.Info.Name) ? 1 : 0)}");
-			F0McvBuilt(a); // IDLE-QUEUE F0: an MCV closes its mcv_paygo start
 		}
 #endif
 
@@ -2329,7 +2328,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Item-aware cap reached: a queue that can build nothing the cap leaves uncounted costs no offer and no scan.
 				if (cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))
 				{
-					F0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:cappedout
+					F0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout
 					RollCappedLog(queue.Info.Type);
 					continue;
 				}

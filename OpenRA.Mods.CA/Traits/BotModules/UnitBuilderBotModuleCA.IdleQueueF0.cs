@@ -13,58 +13,69 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Primitives;
 
 namespace OpenRA.Mods.CA.Traits
 {
 	// IDLE-QUEUE F0-reduced (IDLE_QUEUE_01_DESIGN_01 section F0, DESIGN_02 N2 and the mcv_paygo row; Orchestrator ruling 12-12). A DEV measurement: decision-log rows only,
 	// no behaviour, no flag, no yaml. Every field and body here exists only with CAMEO_DEV_LOGGING; the hooks are [Conditional], so a release build drops the calls and
 	// their arguments and compiles to the code before this commit. Observation only: nothing here is read by a production decision, nothing orders, nothing draws.
-	//   (i)   the pick's no-candidate reason is split (IdleQueueF0CA.NoCandidateReason), see PickNone and F0CappedPick;
-	//   (ii)  unit_queue_busy {queue, factory_id, type, ticks_empty_buildable, ticks_empty_nothing_buildable, ticks_busy, window, gate}, one row per unit queue at each
-	//         state dump. The ticks are sampled at the bot visits (and at the dump): the ticks since a queue's last sample go to the state it shows now. No cash split
-	//         (USER 12-12: no saving and no reserves). gate = the queue's last non-queued pick reason in the window, "none" when it had none;
-	//   (iii) mcv_paygo {queue, factory_id, unit, start, finish}: the tick an MCV start was ordered in a queue and the tick the MCV entered the world
-	//         (finish -1 = it left the queue without an MCV appearing; start -1 = an MCV appeared with no start seen).
-	public partial class UnitBuilderBotModuleCA
+	// The one release-visible addition is the INotifyOtherProduction interface (Sol F1): its body is empty in a release build.
+	//   (i)   the pick's no-candidate reason is split (IdleQueueF0CA.NoCandidateReason), see PickNone and F0CappedPick (an empty buildable list is no_buildable, Sol F3);
+	//   (ii)  unit_queue_busy {queue, factory_id, occurrence, type, ticks_empty_buildable, ticks_empty_nothing_buildable, ticks_busy, ticks_disabled, ticks_observed,
+	//         samples, window, gate}, one row per unit queue instance at each state dump (occurrence = the trait-order index among same-type siblings of one actor,
+	//         Sol F2). The ticks are sampled at the bot visits (and at the dump): the ticks since a queue's last sample go to the state it shows now, and an interval
+	//         touching a disabled sample goes to ticks_disabled (IdleQueueF0CA.QueueTally). No cash split (USER 12-12: no saving and no reserves).
+	//         gate = the queue's last non-queued pick reason in the window, "none" when it had none;
+	//   (iii) mcv_paygo {queue, factory_id, producer_id, unit, order_tick, finish, outcome, candidates}: order_tick = the tick an MCV start was ORDERED in a queue
+	//         (not the tick production began); finish = the tick the production notification named a real producer and the MCV (Sol F1). outcome = matched |
+	//         ambiguous | unmatched | left_queue | left_queue_after_ambiguous (IdleQueueF0CA.MatchProduced); only a matched row carries both ticks.
+	public partial class UnitBuilderBotModuleCA : INotifyOtherProduction
 	{
 #if CAMEO_DEV_LOGGING
 		// The bot visits closer than this are not sampled again (the dump always samples).
 		const int F0SampleMinTicks = 10;
 
-		sealed class F0QueueTally
+		sealed class F0QueueTally : IdleQueueF0CA.QueueTally
 		{
-			public int LastTick;
-			public int Busy;
-			public int EmptyBuildable;
-			public int EmptyNothingBuildable;
+			public readonly ProductionQueue Queue;
 			public string Gate;
+
+			public F0QueueTally(ProductionQueue queue, int occurrence)
+				: base(queue.Actor.ActorID, queue.Info.Type, occurrence)
+			{
+				Queue = queue;
+			}
 		}
 
-		sealed class F0McvStart
+		sealed class F0McvStart : IdleQueueF0CA.McvStart
 		{
-			public ProductionQueue Queue;
-			public string Unit;
-			public int Start;
-			public bool Missing;
+			public readonly ProductionQueue Queue;
+
+			public F0McvStart(ProductionQueue queue, string unit, bool playerQueue, int orderTick)
+				: base(unit, queue.Actor.ActorID, playerQueue, orderTick)
+			{
+				Queue = queue;
+			}
 		}
 
 		readonly Dictionary<ProductionQueue, F0QueueTally> f0Tallies = new();
-		readonly List<ProductionQueue> f0DumpQueues = [];
+		readonly List<F0QueueTally> f0DumpTallies = [];
 		readonly List<F0McvStart> f0McvStarts = [];
 		int f0WindowStart = -1;
 		int f0LastSample = -1;
 		ISet<string> f0McvTypes;
 
-		static readonly Comparison<ProductionQueue> F0ByFactory = (a, b) =>
-		{
-			var c = a.Actor.ActorID.CompareTo(b.Actor.ActorID);
-			return c != 0 ? c : string.CompareOrdinal(a.Info.Type, b.Info.Type);
-		};
+		// Sol F2: factory id, queue type, then the trait occurrence, so same-actor same-type siblings have distinct keys and a deterministic order.
+		static readonly Comparison<IdleQueueF0CA.QueueTally> F0ByFactory = IdleQueueF0CA.CompareTallies;
 
-		F0QueueTally F0TallyOf(ProductionQueue queue, int now)
+		static readonly Func<ProductionQueue, string> F0QueueType = q => q.Info.Type;
+
+		F0QueueTally F0TallyOf(ProductionQueue queue)
 		{
+			// the occurrence is read once per queue instance, from its actor's trait order (the order the service's sibling key uses)
 			if (!f0Tallies.TryGetValue(queue, out var tally))
-				f0Tallies[queue] = tally = new F0QueueTally { LastTick = now };
+				f0Tallies[queue] = tally = new F0QueueTally(queue, IdleQueueF0CA.Occurrence(queue.Actor.TraitsImplementing<ProductionQueue>(), queue, F0QueueType));
 
 			return tally;
 		}
@@ -114,15 +125,26 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		BotDecisionLine F0McvLine(int tick, ProductionQueue queue, string unit, int start, int finish) =>
+		BotDecisionLine F0McvLine(int tick, ProductionQueue queue, long producerId, string unit, int orderTick, int finish, string outcome, int candidates) =>
 			BotDecisionLine.Begin(IdleQueueF0CA.McvRowKind, tick, ModuleId)
 				.Int("seat", DecisionSeat)
 				.Str("queue", queue?.Info.Type)
 				.Long("factory_id", queue == null ? -1L : queue.Actor.ActorID)
+				.Long("producer_id", producerId)
 				.Str("unit", unit)
-				.Int("start", start)
-				.Int("finish", finish);
+				.Int("order_tick", orderTick)
+				.Int("finish", finish)
+				.Str("outcome", outcome)
+				.Int("candidates", candidates);
 #endif
+
+		// Sol F1: the production notification names the real producer and the produced actor (the TeamExpand pattern). A release build compiles an empty body.
+		void INotifyOtherProduction.UnitProducedByOther(Actor self, Actor producer, Actor produced, string productionType, TypeDictionary init)
+		{
+#if CAMEO_DEV_LOGGING
+			F0McvProduced(producer, produced);
+#endif
+		}
 
 		/// <summary>(ii) One sample of every unit queue of this player, from the per-tick shared queue array (no world scan). O(queues), no allocation for a list-backed queue.</summary>
 		[Conditional("CAMEO_DEV_LOGGING")]
@@ -146,21 +168,12 @@ namespace OpenRA.Mods.CA.Traits
 				if (pair.Actor.Owner != player || Array.IndexOf(Info.UnitQueues, queue.Info.Type) < 0)
 					continue;
 
-				var tally = F0TallyOf(queue, now);
-				var elapsed = now - tally.LastTick;
-				tally.LastTick = now;
-				if (elapsed <= 0)
-					continue;
-
-				// the buildable list is asked only of an empty queue
-				var hasItem = IdleQueueF0CA.HasAny(queue.AllQueued());
-				var state = IdleQueueF0CA.Classify(hasItem, !hasItem && IdleQueueF0CA.HasAny(queue.BuildableItems()));
-				if (state == IdleQueueF0CA.QueueState.Busy)
-					tally.Busy += elapsed;
-				else if (state == IdleQueueF0CA.QueueState.EmptyBuildable)
-					tally.EmptyBuildable += elapsed;
-				else
-					tally.EmptyNothingBuildable += elapsed;
+				// Sol F2: the shared array keeps the disabled queues (FindQueues drops them): a disabled queue is Disabled, never idle; only an enabled empty queue is
+				// asked for its buildable list
+				var enabled = queue.Enabled;
+				var hasItem = enabled && IdleQueueF0CA.HasAny(queue.AllQueued());
+				var state = IdleQueueF0CA.Classify(enabled, hasItem, enabled && !hasItem && IdleQueueF0CA.HasAny(queue.BuildableItems()));
+				F0TallyOf(queue).Sample(now, state);
 			}
 #endif
 		}
@@ -173,21 +186,36 @@ namespace OpenRA.Mods.CA.Traits
 			if (queue == null || reason == "queued")
 				return;
 
-			F0TallyOf(queue, world.WorldTick).Gate = reason;
+			F0TallyOf(queue).Gate = reason;
 #endif
 		}
 
-		/// <summary>(i) A queue the item-aware cap holds as a whole is skipped before any roll: its pick reason is pool_empty:cappedout (change-only, like every no-unit pick).</summary>
+		/// <summary>
+		/// (i) A queue the item-aware cap skips as a whole before any roll. Sol F3: the release skip also fires on an EMPTY buildable list, so the reason is told apart
+		/// by the set: pool_empty:no_buildable (nothing was buildable) or pool_empty:cappedout (every buildable item capped). The skip itself is unchanged.
+		/// </summary>
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void F0CappedPick(ProductionQueue queue)
 		{
 #if CAMEO_DEV_LOGGING
-			if (DecisionLogOn)
-				NotePick(queue, IdleQueueF0CA.PoolEmptyCappedOut, null, 0, 0, false);
+			if (!DecisionLogOn)
+				return;
+
+			var buildable = 0;
+			var capped = 0;
+			foreach (var a in queue.BuildableItems())
+			{
+				buildable++;
+				if (CappedOut(a))
+					capped++;
+			}
+
+			// a mixed set does not reach the skip (CapSkipReason null): the cap reason stays the fallback rather than a guess
+			NotePick(queue, IdleQueueF0CA.CapSkipReason(buildable, capped) ?? IdleQueueF0CA.PoolEmptyCappedOut, null, 0, 0, false);
 #endif
 		}
 
-		/// <summary>(iii) An MCV start was ordered in <paramref name="queue"/> (any of the three MCV start paths). Any other unit is ignored.</summary>
+		/// <summary>(iii) An MCV start was ordered in <paramref name="queue"/> (any of the three MCV start paths): the ORDER tick and the queue's actor are kept. Any other unit is ignored.</summary>
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void F0McvStarted(ProductionQueue queue, string unit)
 		{
@@ -195,36 +223,46 @@ namespace OpenRA.Mods.CA.Traits
 			if (!DecisionLogOn || queue == null || !F0IsMcv(unit))
 				return;
 
-			f0McvStarts.Add(new F0McvStart { Queue = queue, Unit = unit, Start = world.WorldTick });
-#endif
-		}
-
-		/// <summary>(iii) A unit of this player entered the world for the first time (RollUnitBuilt): an MCV closes the oldest open start of its type.</summary>
-		[Conditional("CAMEO_DEV_LOGGING")]
-		void F0McvBuilt(Actor a)
-		{
-#if CAMEO_DEV_LOGGING
-			if (!DecisionLogOn || !F0IsMcv(a.Info.Name))
-				return;
-
-			F0McvStart open = null;
-			for (var i = 0; i < f0McvStarts.Count; i++)
-			{
-				if (f0McvStarts[i].Unit != a.Info.Name)
-					continue;
-
-				open = f0McvStarts[i];
-				f0McvStarts.RemoveAt(i);
-				break;
-			}
-
-			decisionHub.Decisions.Commit(F0McvLine(world.WorldTick, open?.Queue, a.Info.Name, open?.Start ?? -1, world.WorldTick));
+			// a player-level queue produces from a building, never from the player actor: its completions are written ambiguous, not guessed
+			f0McvStarts.Add(new F0McvStart(queue, unit, queue.Actor == player.PlayerActor, world.WorldTick));
 #endif
 		}
 
 		/// <summary>
-		/// (ii) and (iii) at the state dump: one unit_queue_busy row per sampled queue (sorted by factory id, then queue type), the window reset, and every open MCV start
-		/// whose MCV left its queue at two dumps in a row without appearing written with finish -1 (two dumps: an MCV that finishes on a dump tick enters the world later that tick).
+		/// (iii) Sol F1: a production notification of this player's MCV, with the real producer. Exactly one open start of the type at that producer (and no open
+		/// player-level start of the type) is matched and closed; more than one candidate is ambiguous and none is unmatched, both written without a duration.
+		/// A unit entering the world by any other path (a transport, a spawn) closes nothing.
+		/// </summary>
+		[Conditional("CAMEO_DEV_LOGGING")]
+		void F0McvProduced(Actor producer, Actor produced)
+		{
+#if CAMEO_DEV_LOGGING
+			if (producer == null || produced == null || produced.Owner != player || !DecisionLogOn || !F0IsMcv(produced.Info.Name))
+				return;
+
+			var now = world.WorldTick;
+			var unit = produced.Info.Name;
+			var match = IdleQueueF0CA.MatchProduced(f0McvStarts, unit, producer.ActorID, out var index, out var candidates);
+			if (match == IdleQueueF0CA.McvMatch.Matched)
+			{
+				var open = f0McvStarts[index];
+				f0McvStarts.RemoveAt(index);
+				decisionHub.Decisions.Commit(F0McvLine(now, open.Queue, producer.ActorID, unit, open.OrderTick, now, IdleQueueF0CA.McvMatched, 1));
+				return;
+			}
+
+			if (match == IdleQueueF0CA.McvMatch.Ambiguous)
+				IdleQueueF0CA.NoteAmbiguous(f0McvStarts, unit, producer.ActorID);
+
+			var outcome = match == IdleQueueF0CA.McvMatch.Ambiguous ? IdleQueueF0CA.McvAmbiguous : IdleQueueF0CA.McvUnmatched;
+			decisionHub.Decisions.Commit(F0McvLine(now, null, producer.ActorID, unit, -1, now, outcome, candidates));
+#endif
+		}
+
+		/// <summary>
+		/// (ii) and (iii) at the state dump: one unit_queue_busy row per sampled queue instance (sorted by factory id, queue type, then trait occurrence), the window
+		/// reset, and every open MCV start whose MCV left its queue at two dumps in a row with no matched production notification written with finish -1 and outcome
+		/// left_queue (or left_queue_after_ambiguous when an ambiguous completion named it as a candidate). Two dumps: a notification on a dump tick lands later that tick.
 		/// </summary>
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void F0DescribeState(IBotDecisionSink sink, int tick)
@@ -238,28 +276,30 @@ namespace OpenRA.Mods.CA.Traits
 			f0WindowStart = tick;
 			var seat = DecisionSeat;
 
-			f0DumpQueues.Clear();
-			foreach (var queue in f0Tallies.Keys)
-				f0DumpQueues.Add(queue);
+			f0DumpTallies.Clear();
+			foreach (var tally in f0Tallies.Values)
+				f0DumpTallies.Add(tally);
 
-			f0DumpQueues.Sort(F0ByFactory);
-			foreach (var queue in f0DumpQueues)
+			f0DumpTallies.Sort(F0ByFactory);
+			foreach (var t in f0DumpTallies)
 			{
-				var t = f0Tallies[queue];
+				var queue = t.Queue;
 				sink.Commit(BotDecisionLine.Begin(IdleQueueF0CA.BusyRowKind, tick, ModuleId)
 					.Int("seat", seat)
-					.Str("queue", queue.Info.Type)
-					.Long("factory_id", queue.Actor.ActorID)
+					.Str("queue", t.QueueType)
+					.Long("factory_id", t.FactoryId)
+					.Int("occurrence", t.Occurrence)
 					.Str("type", queue.Actor.Info.Name)
 					.Int("ticks_empty_buildable", t.EmptyBuildable)
 					.Int("ticks_empty_nothing_buildable", t.EmptyNothingBuildable)
 					.Int("ticks_busy", t.Busy)
+					.Int("ticks_disabled", t.Disabled)
+					.Int("ticks_observed", t.Observed)
+					.Int("samples", t.Samples)
 					.Int("window", window)
 					.Str("gate", t.Gate ?? IdleQueueF0CA.NoGate));
 
-				t.Busy = 0;
-				t.EmptyBuildable = 0;
-				t.EmptyNothingBuildable = 0;
+				t.ResetWindow();
 				t.Gate = null;
 
 				// a destroyed or captured factory writes its last window once, then leaves
@@ -271,7 +311,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var open = f0McvStarts[i];
 				var gone = open.Queue.Actor.IsDead || open.Queue.Actor.Owner != player || !F0QueueHolds(open.Queue, open.Unit);
-				if (!gone || tick - open.Start <= McvOrderLatencyTicks)
+				if (!gone || tick - open.OrderTick <= McvOrderLatencyTicks)
 				{
 					open.Missing = false;
 					i++;
@@ -285,7 +325,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				}
 
-				sink.Commit(F0McvLine(tick, open.Queue, open.Unit, open.Start, -1));
+				sink.Commit(F0McvLine(tick, open.Queue, -1L, open.Unit, open.OrderTick, -1, IdleQueueF0CA.LeftQueueOutcome(open), 0));
 				f0McvStarts.RemoveAt(i);
 			}
 #endif
