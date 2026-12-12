@@ -27,6 +27,8 @@
     <!-- LAG-PROBE-01 R3: DEV-only pure class, guarded out of the release Cameo assembly, compiled into the test assembly only when the Cameo assembly does not have it. -->
     <Compile Include="../OpenRA.Mods.Cameo/Traits/SlowRowWindow.cs" Link="Dev/SlowRowWindow.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <!-- DEV-only pure class: guarded out of the release Cameo assembly, compiled into the test assembly only when the Cameo assembly does not have it. -->
+    <!-- ENG-FOG-COMPETENCE-01 D0a: DEV-only ledger, guarded out of the release Cameo assembly. -->
+    <Compile Include="../OpenRA.Mods.Cameo/Traits/BotModules/EngineerCaptureLedger.cs" Link="Dev/EngineerCaptureLedger.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <Compile Include="../OpenRA.Mods.Cameo/Traits/DefendReactionTracker.cs" Link="Dev/DefendReactionTracker.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <ProjectReference Include="../OpenRA.Mods.Cameo.Unified/OpenRA.Mods.Cameo.Unified.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Fransbot/OpenRA.Mods.Fransbot.csproj" />

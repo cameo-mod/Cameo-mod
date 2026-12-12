@@ -9,7 +9,10 @@
  */
 #endregion
 
+// DEV only: guarded out of the release mod assembly; the test assembly compiles it when the mod assembly does not have it (see the test csproj).
+#if CAMEO_DEV_LOGGING || CAMEO_DEV_TEST_COMPILE
 using System;
+using System.Collections.Generic;
 using System.Text;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
@@ -40,6 +43,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>The assignment failed (lease claim refused).</summary>
 		AssignFailed,
+
+		/// <summary>A defended target was held back by BlockedByEscort (counted per call; distinct targets apart).</summary>
+		EscortBlocked,
+
+		/// <summary>An unseen candidate was not admitted: no live view and no usable frozen record (or the record says dead).</summary>
+		NoRecord,
 	}
 
 	/// <summary>The kind of a capture target, for the per-game counters. Report-only classes.</summary>
@@ -52,7 +61,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		Other,
 	}
 
-	/// <summary>Which half of the map a target lies in, by distance to the own start and the nearest enemy start. Report-only.</summary>
+	/// <summary>Which half of the map a target lies in. APPROVED PROXY: by squared distance to the own start vs the nearest enemy START location (not to the nearest enemy yard, which may have relocated). Report-only.</summary>
 	public enum EngHalf
 	{
 		Own,
@@ -75,9 +84,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		static readonly int KindCount = Enum.GetValues(typeof(EngKind)).Length;
 		static readonly int HalfCount = Enum.GetValues(typeof(EngHalf)).Length;
 
+		public const int TargetCap = 256;
+
 		readonly long[] refusals = new long[RefusalCount * Callers];
+		readonly HashSet<uint>[] refusedTargets = CreateTargetSets();
 		readonly long[] attempts = new long[ValueBuckets * KindCount * HalfCount * 2];
 		readonly long[] successes = new long[ValueBuckets * KindCount * HalfCount * 2];
+
+		static HashSet<uint>[] CreateTargetSets()
+		{
+			var sets = new HashSet<uint>[RefusalCount];
+			for (var i = 0; i < sets.Length; i++)
+				sets[i] = new HashSet<uint>();
+
+			return sets;
+		}
 
 		long engineerTicks;
 		long lastSampleTick = -1;
@@ -86,7 +107,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The tick of the first assignment, or -1.</summary>
 		public long FirstAttemptTick { get; private set; } = -1;
 
-		/// <summary>The tick of the first successful capture of an enemy-owned yard or production building, or -1.</summary>
+		/// <summary>The tick of the first successful capture of an enemy-owned yard, production building or priority-listed type, or -1.</summary>
 		public long FirstEnemyBaseCaptureTick { get; private set; } = -1;
 
 		/// <summary>The tick of the first successful capture of a tech site, or -1.</summary>
@@ -104,11 +125,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			(((Math.Clamp(bucket, 0, ValueBuckets - 1) * KindCount) + (int)kind) * HalfCount + (int)half) * 2 + (enemyOwned ? 1 : 0);
 
 		/// <summary>Counts one refusal. <paramref name="caller"/> is 0 gate, 1 rank, 2 recheck, 3 other (anything else counts as other).</summary>
-		public void Refuse(EngRefusal reason, int caller)
+		public void Refuse(EngRefusal reason, int caller, uint targetId = 0)
 		{
 			var c = caller < 0 || caller >= Callers ? Callers - 1 : caller;
 			refusals[(int)reason * Callers + c]++;
+
+			// Distinct targets are kept apart from call counts; bounded per reason (a count above the cap is reported as the cap).
+			if (targetId != 0)
+			{
+				var set = refusedTargets[(int)reason];
+				if (set.Count < TargetCap)
+					set.Add(targetId);
+			}
 		}
+
+		/// <summary>Distinct targets refused for this reason (capped at <see cref="TargetCap"/>); 0 for calls that carried no target.</summary>
+		public int RefusedTargets(EngRefusal reason) => refusedTargets[(int)reason].Count;
 
 		/// <summary>The caller index for a SafeRoute caller label.</summary>
 		public static int CallerIndex(string caller) => caller switch
@@ -139,13 +171,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>The end of one capture attempt. Only a success enters <see cref="Successes"/> and the first-capture ticks.</summary>
-		public void Result(long tick, int value, EngKind kind, EngHalf half, bool enemyOwned, bool success)
+		public void Result(long tick, int value, EngKind kind, EngHalf half, bool enemyOwned, bool success, bool priority = false)
 		{
 			if (!success)
 				return;
 
 			successes[Index(ValueBucket(value), kind, half, enemyOwned)]++;
-			if (enemyOwned && (kind == EngKind.Yard || kind == EngKind.Production) && FirstEnemyBaseCaptureTick < 0)
+			if (enemyOwned && (kind == EngKind.Yard || kind == EngKind.Production || priority) && FirstEnemyBaseCaptureTick < 0)
 				FirstEnemyBaseCaptureTick = tick;
 
 			if (kind == EngKind.Tech && FirstTechCaptureTick < 0)
@@ -224,7 +256,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				sb.Append('[');
 				for (var c = 0; c < Callers; c++)
 					sb.Append(c == 0 ? string.Empty : ",").Append(Refusals(r, c));
-				sb.Append(']');
+				sb.Append("]t").Append(RefusedTargets(r));
 			}
 
 			return sb.ToString();
@@ -250,3 +282,4 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 }
+#endif

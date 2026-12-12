@@ -230,7 +230,7 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 
 			Assert.That(uses, Is.GreaterThanOrEqualTo(12), "the hooks exist");
-			foreach (var member in new[] { "ClassifyCaptureAttempt(assignment, target);", "RecordCaptureResult(job, state == BotMissionAttemptState.Success);", "LogCaptureLedger(visitTick, false);" })
+			foreach (var member in new[] { "ClassifyCaptureAttempt(job, target);", "RecordCaptureResult(job, state == BotMissionAttemptState.Success);", "LogCaptureLedger(false);" })
 			{
 				var at = e.IndexOf(member, StringComparison.Ordinal);
 				Assert.That(at, Is.GreaterThan(0), member);
@@ -239,14 +239,76 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheLedgerSourceIsGuardedOutOfTheReleaseAssembly()
+		{
+			var text = Source("mods/Cameo/Traits/BotModules/EngineerCaptureLedger.cs");
+			var open = text.IndexOf("#if CAMEO_DEV_LOGGING || CAMEO_DEV_TEST_COMPILE", StringComparison.Ordinal);
+			var firstType = text.IndexOf("public enum EngRefusal", StringComparison.Ordinal);
+			Assert.That(open, Is.GreaterThanOrEqualTo(0));
+			Assert.That(open, Is.LessThan(firstType), "the guard opens before the first type");
+			Assert.That(text.TrimEnd().EndsWith("#endif", StringComparison.Ordinal), "the guard closes after the last type");
+		}
+
+		[Test]
+		public void ClassificationHappensOnceInStartMissionForBothAssignmentPaths()
+		{
+			var e = Engineer();
+			Assert.That(Count(e, "ClassifyCaptureAttempt(job, target);"), Is.EqualTo(1));
+			var start = e.IndexOf("void StartMission(Assignment job", StringComparison.Ordinal);
+			Assert.That(e.IndexOf("ClassifyCaptureAttempt(job, target);", StringComparison.Ordinal), Is.GreaterThan(start));
+			Assert.That(Count(e, "ClassifyCaptureAttempt(assignment, target)"), Is.EqualTo(0), "the walking-path hook is gone");
+			Assert.That(Count(e, "StartMission(job, passengers[k], \"Transport\");"), Is.EqualTo(1), "the transport path goes through StartMission");
+		}
+
+		[Test]
+		public void TheGameEndFlushesAFinalSummaryAfterTheLastOutcome()
+		{
+			var e = Engineer();
+			Assert.That(e, Does.Contain("captureLedgerFinal = true;"));
+			Assert.That(e, Does.Contain("LogCaptureLedger(true);"));
+			Assert.That(e, Does.Contain("final={(captureLedgerFinal ? 1 : 0)}"));
+		}
+
+		[Test]
+		public void RefusalsKeepCallCountsAndDistinctTargetsApart()
+		{
+			var l = new EngineerCaptureLedger();
+			l.Refuse(EngRefusal.EscortBlocked, 3, 7);
+			l.Refuse(EngRefusal.EscortBlocked, 3, 7);
+			l.Refuse(EngRefusal.EscortBlocked, 3, 8);
+			l.Refuse(EngRefusal.NoRecord, 3);
+			Assert.That(l.Refusals(EngRefusal.EscortBlocked), Is.EqualTo(3));
+			Assert.That(l.RefusedTargets(EngRefusal.EscortBlocked), Is.EqualTo(2));
+			Assert.That(l.RefusedTargets(EngRefusal.NoRecord), Is.EqualTo(0), "a call without a target adds no target");
+			Assert.That(l.Summary(0), Does.Contain("EscortBlocked=3[0,0,0,3]t2"));
+		}
+
+		[Test]
+		public void APriorityListedNonYardCountsAsTheFirstEnemyBaseCapture()
+		{
+			var l = new EngineerCaptureLedger();
+			l.Result(40, 1500, EngKind.Other, EngHalf.Enemy, true, true);
+			Assert.That(l.FirstEnemyBaseCaptureTick, Is.EqualTo(-1), "a plain other building does not");
+			l.Result(50, 1500, EngKind.Other, EngHalf.Enemy, true, true, priority: true);
+			Assert.That(l.FirstEnemyBaseCaptureTick, Is.EqualTo(50));
+		}
+
+		static int Count(string text, string needle)
+		{
+			var n = 0;
+			for (var i = 0; (i = text.IndexOf(needle, i, StringComparison.Ordinal)) >= 0; i += needle.Length)
+				n++;
+
+			return n;
+		}
+
+		[Test]
 		public void TheHooksSitAtTheRefusalAndAttemptSites()
 		{
 			var e = Engineer();
-			foreach (var reason in new[] { "RouteOverrun", "OverrunMemo", "CallCap", "Exposed", "NoPath", "Guarded", "RetryHeld", "AssignFailed" })
+			foreach (var reason in new[] { "RouteOverrun", "OverrunMemo", "CallCap", "Exposed", "NoPath", "Guarded", "RetryHeld", "AssignFailed", "EscortBlocked", "NoRecord" })
 				Assert.That(e, Does.Contain("captureLedger.Refuse(EngRefusal." + reason + ","), reason);
 
-			Assert.That(e.IndexOf("ClassifyCaptureAttempt(assignment, target);", StringComparison.Ordinal),
-				Is.GreaterThan(e.IndexOf("StartMission(assignment, engineer);", StringComparison.Ordinal)), "the attempt is classified after the mission starts");
 			Assert.That(e, Does.Contain("captureLedger.SampleEngineers(world.WorldTick, liveCapturers);"));
 			Assert.That(e, Does.Contain("eng_capture_result target="), "real capture outcomes are their own rows");
 			Assert.That(e, Does.Contain("eng_capture_summary"));
