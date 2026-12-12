@@ -347,9 +347,17 @@ namespace OpenRA.Mods.CA.Traits
 			var dist = (target.CenterPosition - shooter.CenterPosition).HorizontalLength;
 			double total = 0;
 			var latest = -1;
+
+			// ChatGPT round 4 FF01: a pool is shared by its armaments, so its ammunition is budgeted ONCE per call (ammo used so far),
+			// and one shot costs the armament's AmmoUsage (not 1).
+			Span<int> poolUsed = stackalloc int[s.Pools.Length];
 			foreach (var arm in s.Arms)
 			{
-				if (arm.IsTraitDisabled || !arm.Weapon.IsValidAgainst(target, shooter))
+				// FF02: a paused armament cannot fire (Armament.CanFire), and a target inside the minimum range cannot be hit.
+				if (arm.IsTraitDisabled || arm.IsTraitPaused || !arm.Weapon.IsValidAgainst(target, shooter))
+					continue;
+
+				if (dist < arm.Weapon.MinRange.Length)
 					continue;
 
 				var model = table?.Compute(arm.Info.Weapon);
@@ -379,9 +387,11 @@ namespace OpenRA.Mods.CA.Traits
 					shots = arm.FireDelay <= horizon ? weaponBurst : 0;
 				}
 
-				foreach (var pool in s.Pools)
-					if (pool.Info.Armaments.Contains(arm.Info.Name))
-						shots = Math.Min(shots, pool.CurrentAmmoCount);
+				var usage = arm.Info.AmmoUsage;
+				if (usage > 0)
+					for (var i = 0; i < s.Pools.Length; i++)
+						if (s.Pools[i].Info.Armaments.Contains(arm.Info.Name))
+							shots = Math.Min(shots, Math.Max(0, s.Pools[i].CurrentAmmoCount - poolUsed[i]) / usage);
 
 				if (shots <= 0)
 					continue;
@@ -391,16 +401,39 @@ namespace OpenRA.Mods.CA.Traits
 				if (moveIn == int.MaxValue)
 					continue;
 
-				var a = Math.Max(ready, moveIn) + FlightTicks(arm.Weapon.Projectile, dist);
-				if (a > horizon)
-					continue;
-
 				var percent = 100;
 				foreach (var f in s.Firepower)
 					percent = percent * f.GetFirepowerModifier(arm.Info.Name) / 100;
 
-				total += shot * shots * percent / 100;
-				latest = Math.Max(latest, a);
+				// FF02: shot i leaves at ready + the burst gaps before it and lands one flight later; only the shots landing inside
+				// the horizon are credited, and the impact is the last credited landing (not one arrival for the whole burst).
+				var flight = FlightTicks(arm.Weapon.Projectile, dist);
+				var leave = Math.Max(ready, moveIn);
+				var fired = weaponBurst - Math.Max(0, Math.Min(arm.Burst, weaponBurst));
+				if (arm.Burst >= weaponBurst)
+					fired = 0;
+
+				var credited = 0;
+				for (var i = 0; i < shots; i++)
+				{
+					var a = leave + flight;
+					if (a > horizon)
+						break;
+
+					credited++;
+					latest = Math.Max(latest, a);
+					leave += TpGapAfter(arm.Weapon.BurstDelays, fired + i);
+				}
+
+				if (credited <= 0)
+					continue;
+
+				if (usage > 0)
+					for (var i = 0; i < s.Pools.Length; i++)
+						if (s.Pools[i].Info.Armaments.Contains(arm.Info.Name))
+							poolUsed[i] += credited * usage;
+
+				total += shot * credited * percent / 100;
 				cycle = Math.Max(cycle, arm.Weapon.ReloadDelay);
 			}
 
@@ -409,6 +442,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			impact = latest;
 			return (long)Math.Floor(total);
+		}
+
+		/// <summary>Armament.UpdateBurst: the delay after the shot that leaves <c>Burst</c> at (Weapon.Burst - firedIndex - 1): one entry for all gaps, else one per gap.</summary>
+		static int TpGapAfter(int[] delays, int firedIndex)
+		{
+			if (delays == null || delays.Length == 0)
+				return 0;
+
+			return delays.Length == 1 ? delays[0] : delays[Math.Clamp(firedIndex, 0, delays.Length - 1)];
 		}
 
 		/// <summary>07 F1: v(j) = the summed damage per tick the target type deals to the squad's members x 1000 (Combat, Defence), floor 1; cost otherwise. By type only.</summary>
@@ -735,6 +777,8 @@ namespace OpenRA.Mods.CA.Traits
 					var t = keptActors[j];
 					var armor = BotUnitProfiles.Get(World.Map.Rules, t.Info, true).Armor;
 					alloc.TargetId[j] = t.ActorID;
+					// Known bias (ChatGPT round 4 FF03): need is the shown HP; target-side damage modifiers and shields are not read (not
+					// observable without opening the target's traits), so a shielded or damage-reduced target is under-estimated in need.
 					alloc.Need[j] = t.TraitOrDefault<IHealth>()?.HP ?? 0;
 					if (ledger)
 					{
