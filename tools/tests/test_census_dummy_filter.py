@@ -118,8 +118,15 @@ class LoadedRulesTest(unittest.TestCase):
 
     def test_every_loaded_warhead_type_is_classified(self):
         unknown = set()
-        for raw in self._rs.weapons.values():
-            for child in raw.children:
+        # Resolved weapons, not raw nodes: value-less overrides such as "Warhead@Bullet_Light:"
+        # inherit their TYPE from a ^template, so only the resolved tree carries it.
+        for name in self._rs.weapons:
+            if name.startswith("^"):
+                continue
+            resolved = self._rs.resolve_weapon(name)
+            if resolved is None:
+                continue
+            for child in resolved.children:
                 if child.key != "Warhead" and not child.key.startswith("Warhead@"):
                     continue
                 if child.value not in we.WARHEAD_FAMILY:

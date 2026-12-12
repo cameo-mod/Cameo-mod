@@ -42,6 +42,19 @@ namespace OpenRA.Mods.Cameo.Test
 		static MiniYamlMirrorNode Weapon(params MiniYamlMirrorNode[] warheads) =>
 			new MiniYamlMirrorNode("TestWeapon", null, warheads.ToList());
 
+		// Resolved weapons, not raw nodes: value-less overrides such as "Warhead@Bullet_Light:" inherit their TYPE from a ^template.
+		static IEnumerable<MiniYamlMirrorNode> ResolvedWeapons(MiniYamlMirrorRuleset rules)
+		{
+			foreach (var name in rules.Weapons.Keys)
+			{
+				if (name.StartsWith("^", StringComparison.Ordinal))
+					continue;
+				var resolved = rules.ResolveWeapon(name);
+				if (resolved != null)
+					yield return resolved;
+			}
+		}
+
 		static string RepoRoot() => MiniYamlMirror.FindRepoRoot();
 
 		static string ReadRepoFile(string relative) =>
@@ -123,7 +136,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var rules = MiniYamlMirrorRuleset.FromRepo(RepoRoot());
 			var unknown = new SortedSet<string>(StringComparer.Ordinal);
-			foreach (var weapon in rules.Weapons.Values)
+			foreach (var weapon in ResolvedWeapons(rules))
 				foreach (var child in weapon.Children)
 				{
 					if (child.Key != "Warhead" && !child.Key.StartsWith("Warhead@", StringComparison.Ordinal))
@@ -175,7 +188,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var csharpDict = csharp.ToDictionary(p => p.Type, p => p.Family, StringComparer.Ordinal);
 			var pythonDict = pythonPairs.ToDictionary(p => p.Type, p => p.Family, StringComparer.Ordinal);
-			CollectionAssert.AreEquivalent(csharpDict, pythonDict);
+			Assert.That(csharpDict, Is.EquivalentTo(pythonDict));
 		}
 	}
 }

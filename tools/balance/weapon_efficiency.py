@@ -169,7 +169,6 @@ WARHEAD_FAMILY = {
     "DestroyResource": "Effect",
     "CreateResource": "Effect",
     "StealResource": "Effect",
-    "Shockwave": "Effect",
     "ChangeOwner": "Effect",
     "ChangeOwnerToNeutral": "Effect",
     "MindControl": "Effect",
@@ -186,6 +185,7 @@ WARHEAD_FAMILY = {
     "FlashEffect": "Visual",
     "ChronoFlashEffect": "Visual",
     "NuclearFlashEffect": "Visual",
+    "Shockwave": "Visual",
     # Dummy: never counts.
     "Dummy": "Dummy",
 }

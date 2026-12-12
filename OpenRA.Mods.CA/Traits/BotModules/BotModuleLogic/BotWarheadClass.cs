@@ -72,7 +72,6 @@ namespace OpenRA.Mods.CA.Traits
 			{ "DestroyResource", BotWarheadFamily.Effect },
 			{ "CreateResource", BotWarheadFamily.Effect },
 			{ "StealResource", BotWarheadFamily.Effect },
-			{ "Shockwave", BotWarheadFamily.Effect },
 			{ "ChangeOwner", BotWarheadFamily.Effect },
 			{ "ChangeOwnerToNeutral", BotWarheadFamily.Effect },
 			{ "MindControl", BotWarheadFamily.Effect },
@@ -90,6 +89,7 @@ namespace OpenRA.Mods.CA.Traits
 			{ "FlashEffect", BotWarheadFamily.Visual },
 			{ "ChronoFlashEffect", BotWarheadFamily.Visual },
 			{ "NuclearFlashEffect", BotWarheadFamily.Visual },
+			{ "Shockwave", BotWarheadFamily.Visual },
 
 			// Dummy: never counts.
 			{ "Dummy", BotWarheadFamily.Dummy },
