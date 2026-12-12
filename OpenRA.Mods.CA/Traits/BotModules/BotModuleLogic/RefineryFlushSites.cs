@@ -208,7 +208,6 @@ namespace OpenRA.Mods.CA.Traits
 			return true;
 		}
 
-		/// <summary>True when Prepare would rebuild field `key`: no entry yet, or a changed cells or near-frontier key.</summary>
 		/// <summary>A deferred field (its rebuild waits for budget) is still in use: it keeps its entry and its last verdict past the 8-replan drop.</summary>
 		public void Touch(long key)
 		{
@@ -216,6 +215,7 @@ namespace OpenRA.Mods.CA.Traits
 				e.LastSeenReplan = replan;
 		}
 
+		/// <summary>True when Prepare would rebuild field `key`: no entry yet, or a changed cells or near-frontier key.</summary>
 		public bool WouldRebuild(long key, long cellsKey, long frontierKey) =>
 			!entries.TryGetValue(key, out var e) || e.CellsKey != cellsKey || e.FrontierKey != frontierKey;
 
