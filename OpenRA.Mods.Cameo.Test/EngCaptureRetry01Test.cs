@@ -1,0 +1,69 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version. For more information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.IO;
+using NUnit.Framework;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	/// <summary>RCA_02 (engineer capture): the route-retry memo is cleared on a transport topology change, and the DEV-only timers and
+	/// handoff refusal counts add no decision. Source pins; the decision code is unchanged apart from the reset.</summary>
+	[TestFixture]
+	public sealed class EngCaptureRetry01Test
+	{
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+
+		[Test]
+		public void RouteRetryMemoIsClearedOnTopologyGenerationChange()
+		{
+			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
+			Assert.That(engineer, Does.Contain("bool RouteRetryHeld(Actor target, ref int retriesThisPass)\n\t\t{\n\t\t\tSyncRouteRetryTopology();"));
+			Assert.That(engineer, Does.Contain("var generation = HandoffTopology()?.Generation ?? 0;"));
+			Assert.That(engineer, Does.Contain("if (generation == routeRetryTopologyGeneration)"));
+			Assert.That(engineer, Does.Contain("routeRetryTopologyGeneration = generation;\n\t\t\trouteRetry.Clear();"));
+		}
+
+		[Test]
+		public void TimersAreDevOnlyAndWrapTheUnchangedCore()
+		{
+			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
+			// Release path: the wrapper returns the core result directly.
+			Assert.That(engineer, Does.Contain("#else\n\t\t\treturn TryRouteCore(capturer, target, out waypoints, out fullRoute);\n#endif"));
+			// DEV path: the timer wraps only the core call, and the recorder is inside the DEV block.
+			Assert.That(engineer, Does.Contain("var routed = TryRouteCore(capturer, target, out waypoints, out fullRoute);\n\t\t\tRouteCheckDev("));
+			Assert.That(engineer, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\tint routeWindowDev = -1"));
+		}
+
+		[Test]
+		public void HandoffRefusalReasonsAreCountedOnlyInDev()
+		{
+			var engineer = Source("mods/Cameo/Traits/BotModules/EngineerBotModule.cs");
+			foreach (var reason in new[] { "no_transport_owned", "memo_wait", "no_slot", "constraints_unavailable", "other_landmass", "transport_path_refused" })
+			{
+				Assert.That(engineer, Does.Contain("\"" + reason + "\""), reason);
+			}
+
+			// Every count sits inside a DEV block: the refusal reason is never read by a decision.
+			var devStarts = 0;
+			var index = 0;
+			while ((index = engineer.IndexOf("HandoffRefusedDev(", index, StringComparison.Ordinal)) >= 0)
+			{
+				var devBefore = engineer.LastIndexOf("#if CAMEO_DEV_LOGGING", index, StringComparison.Ordinal);
+				var endBefore = engineer.LastIndexOf("#endif", index, StringComparison.Ordinal);
+				Assert.That(devBefore, Is.GreaterThan(endBefore), "HandoffRefusedDev outside a DEV block at " + index);
+				devStarts++;
+				index++;
+			}
+
+			Assert.That(devStarts, Is.GreaterThanOrEqualTo(5));
+		}
+	}
+}

@@ -1964,8 +1964,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// C7 slice (b): true = do not route-check this site now. A site with no memo is never held.
-		bool RouteRetryHeld(Actor target, ref int retriesThisPass) =>
-			RouteRetryRules.Held(routeRetry, target.ActorID, RouteRetryOn, world.WorldTick, ref retriesThisPass);
+		bool RouteRetryHeld(Actor target, ref int retriesThisPass)
+		{
+			SyncRouteRetryTopology();
+			return RouteRetryRules.Held(routeRetry, target.ActorID, RouteRetryOn, world.WorldTick, ref retriesThisPass);
+		}
+
+		// RCA_02 (Orchestrator ruling 12-12): a change of the transport topology generation (a bridge changed) can make a refused site reachable,
+		// so the route-retry memo is cleared and every refused site is checked again at once. Generation bumps only on a bridge change (TacticalMapBotModule).
+		int routeRetryTopologyGeneration = int.MinValue;
+		int routeRetryTopologyTick = -1;
+
+		void SyncRouteRetryTopology()
+		{
+			if (routeRetryTopologyTick == world.WorldTick)
+				return;
+
+			routeRetryTopologyTick = world.WorldTick;
+			var generation = HandoffTopology()?.Generation ?? 0;
+			if (generation == routeRetryTopologyGeneration)
+				return;
+
+			routeRetryTopologyGeneration = generation;
+			routeRetry.Clear();
+		}
 
 		// ENG-HANDOFF (design 05 section 4.6.3, F5): the in-line transport roll asked the provider for this target in this tick.
 		void NoteRolledForTransport(Actor target)
@@ -2012,8 +2034,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool HandoffCore(IBot bot, IBotUnitLeases leases, Actor engineer, Actor target, string pass, bool heldOnly)
 		{
-			if (!HandoffOn || TransportProvider() is not { } provider)
+			if (!HandoffOn)
 				return false;
+
+			if (TransportProvider() is not { } provider)
+			{
+#if CAMEO_DEV_LOGGING
+				HandoffRefusedDev("no_transport_owned");
+#endif
+				return false;
+			}
 
 			var tick = world.WorldTick;
 			if (rolledForTransportTick == tick && rolledForTransport.Contains(target.ActorID))
@@ -2030,11 +2060,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			if (ReachMemoRules.Hit(reachMemo, key, generation, ownerKey, availability, tick))
+			{
+#if CAMEO_DEV_LOGGING
+				HandoffRefusedDev("memo_wait");
+#endif
 				return false;
+			}
 
 			// S1: one provider call per bot per tick across the three passes. A candidate that loses the slot gets no memo entry and is tried on a later pass.
 			if (!ReachMemoRules.TakeCallSlot(ref handoffCallTick, tick))
+			{
+#if CAMEO_DEV_LOGGING
+				HandoffRefusedDev("no_slot");
+#endif
 				return false;
+			}
 
 			SweepReachMemo(tick);
 			var watch = decisionHub?.Decisions.Enabled == true ? System.Diagnostics.Stopwatch.StartNew() : null;
@@ -2044,6 +2084,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var constraints = BuildDropConstraints();
 			var used = constraints == null ? 0 : TryTransportRun(bot, leases, [engineer], target, [target], provider, true, constraints);
 			var queued = used > 0;
+#if CAMEO_DEV_LOGGING
+			if (!queued)
+				HandoffRefusedDev(constraints == null ? "constraints_unavailable" : unreachable ? "other_landmass" : "transport_path_refused");
+#endif
 			if (queued)
 				TagCapturePass(engineer, pass, true);
 
@@ -2123,8 +2167,54 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				job.Pass = pass;
 		}
 
+#if CAMEO_DEV_LOGGING
+		int routeWindowDev = -1, routeChecksDev, routeFailsDev;
+		readonly Dictionary<string, int> handoffReasonDev = new Dictionary<string, int>();
+
+		// RCA_02: one count per handoff refusal, by reason (observation only).
+		void HandoffRefusedDev(string reason) =>
+			handoffReasonDev[reason] = handoffReasonDev.TryGetValue(reason, out var n) ? n + 1 : 1;
+
+		string HandoffReasonsDev() => string.Join(", ", handoffReasonDev.Select(kv => kv.Key + "=" + kv.Value));
+		double routeMsDev;
+
+		void RouteCheckDev(double ms, bool routed)
+		{
+			routeChecksDev++;
+			routeMsDev += ms;
+			if (!routed)
+				routeFailsDev++;
+		}
+#endif
+
 		bool TryRoute(Actor capturer, Actor target, out IReadOnlyList<CPos> waypoints, out List<CPos> fullRoute)
 		{
+#if CAMEO_DEV_LOGGING
+			var routeWatch = System.Diagnostics.Stopwatch.StartNew();
+			var routed = TryRouteCore(capturer, target, out waypoints, out fullRoute);
+			RouteCheckDev(routeWatch.Elapsed.TotalMilliseconds, routed);
+			return routed;
+#else
+			return TryRouteCore(capturer, target, out waypoints, out fullRoute);
+#endif
+		}
+
+		bool TryRouteCore(Actor capturer, Actor target, out IReadOnlyList<CPos> waypoints, out List<CPos> fullRoute)
+		{
+#if CAMEO_DEV_LOGGING
+			// RCA_02: DEV-only counters, one summary row per 3000-tick window (observation only; no decision reads them).
+			var window = world.WorldTick / 3000;
+			if (window != routeWindowDev)
+			{
+				if (routeChecksDev > 0)
+					Log.Write("debug", $"ENG route checks window {routeWindowDev}: {routeChecksDev} calls, {routeFailsDev} refused, {routeMsDev:F1} ms, handoff refusals [{HandoffReasonsDev()}] (client {player.ClientIndex})");
+
+				routeWindowDev = window;
+				routeChecksDev = routeFailsDev = 0;
+				handoffReasonDev.Clear();
+				routeMsDev = 0;
+			}
+#endif
 			waypoints = null;
 			fullRoute = null;
 			if (Info.MaxExposedRouteCells < 0)
