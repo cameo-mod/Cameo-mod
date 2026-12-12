@@ -2073,11 +2073,34 @@ namespace OpenRA.Mods.CA.Traits
 		}
 #endif
 
+#if CAMEO_DEV_LOGGING
+		// M8-0b G2 (addendum 03 section 5): paid cash per queue per window, as eco_income rows. DEV rows only; nothing reads it.
+		readonly PaidCashPerQueue paidCash = new(SpendIncomeWindowTicks);
+
+		void SamplePaidCash()
+		{
+			payStallCategories ??= Info.BuildingQueues.Concat(Info.DefenseQueues).Distinct().ToArray();
+			foreach (var category in payStallCategories)
+				foreach (var queue in AIUtils.FindQueues(player, category).Distinct())
+				{
+					var queueId = QueueIndexOnActor(queue);
+					foreach (var item in queue.AllQueued())
+						paidCash.Observe(item, queueId, item.TotalCost - item.RemainingCost);
+				}
+
+			var closed = paidCash.Close(world.WorldTick);
+			if (closed != null)
+				foreach (var kv in closed)
+					Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} queue={kv.Key} paid={kv.Value} window={SpendIncomeWindowTicks}");
+		}
+#endif
+
 		void IBotTick.BotTick(IBot bot)
 		{
 			SampleSpendIncome();
 #if CAMEO_DEV_LOGGING
 			SamplePayStall();
+			SamplePaidCash();
 #endif
 			BotTickBody(bot);
 		}
