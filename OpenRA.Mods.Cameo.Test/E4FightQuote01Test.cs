@@ -81,6 +81,43 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(BotFightQuote.Quote(ownValue: long.MaxValue / 2000, enemyAt: 1), Is.EqualTo(BotFightQuote.QuoteCap), "a huge quote is capped");
 		}
 
+				// Addendum 03, Fable point 3: one defence clause. A static defence is a building with an attack trait or a defence target type.
+		[Test]
+		public void TheDefenceClauseIsABuildingWithAnAttackOrADefenceTargetType()
+		{
+			Assert.That(BotDefenceTest.IsStaticDefence(isBuilding: false, hasAttackBase: true, targetsDefence: true), Is.False, "a unit is never a static defence");
+			Assert.That(BotDefenceTest.IsStaticDefence(isBuilding: true, hasAttackBase: false, targetsDefence: false), Is.False);
+			Assert.That(BotDefenceTest.IsStaticDefence(isBuilding: true, hasAttackBase: true, targetsDefence: false), Is.True);
+			Assert.That(BotDefenceTest.IsStaticDefence(isBuilding: true, hasAttackBase: false, targetsDefence: true), Is.True);
+		}
+
+		// Addendum 03, Fable point 1: a provider that cannot split its value reports the whole value in the army-only read (a scout mark is the mobile side).
+		[Test]
+		public void AScoutMarkAloneIsTheWholeMobileSide()
+		{
+			Assert.That(new IBotRegionThreatProvider[] { new WholeValueStub { Mark = 700 } }.MergedArmyThreatAt(default), Is.EqualTo(700));
+		}
+
+		// A provider with nothing to say keeps the interface default 0 and stays out of the army-only read.
+		[Test]
+		public void AProviderWithNothingToSayStaysOutOfTheArmyRead()
+		{
+			Assert.That(new IBotRegionThreatProvider[] { new SumOnlyStub { Threat = 500 } }.MergedArmyThreatAt(default), Is.EqualTo(0));
+		}
+
+		sealed class WholeValueStub : IBotRegionThreatProvider
+		{
+			public int Mark;
+			public int RememberedEnemyThreatAt(CPos cell) => Mark;
+			public int RememberedArmyThreatAt(CPos cell) => Mark;
+		}
+
+		sealed class SumOnlyStub : IBotRegionThreatProvider
+		{
+			public int Threat;
+			public int RememberedEnemyThreatAt(CPos cell) => Threat;
+		}
+
 		// The learned knob: the name, prior 500 and bounds 0-1000 (design 2.8 and section 4).
 		[Test]
 		public void TheUnlocatedShareKnobHasItsPriorAndBounds()

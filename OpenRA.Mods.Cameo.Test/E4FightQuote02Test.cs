@@ -19,6 +19,24 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class E4FightQuote02Test
 	{
+		[Test]
+		public void TheFogMemoryAndTheSituationShareOneDefenceClause()
+		{
+			var fog = Source("mods/Cameo/Traits/BotModules/BotFogMemory.cs");
+			Assert.That(fog, Does.Contain("Defence = BotDefenceTest.IsStaticDefence(t.Building, cached.HasAttack, targetTypes.Overlaps(info.DefenceTargetTypes)),"));
+			Assert.That(fog, Does.Contain("Defence = BotDefenceTest.IsStaticDefence(building, hasAttack, targetTypes.Overlaps(info.DefenceTargetTypes)),"));
+			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
+			Assert.That(situation, Does.Contain("bool IBotMobileStaticValues.IsSeenDefence(Actor actor) => actor != null && IsDefence(actor);"), "the seen split reads the same clause as the fog memory");
+		}
+
+		[Test]
+		public void TheScoutReportsItsMarkWholeInTheArmyOnlyRead()
+		{
+			var scout = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
+			Assert.That(scout, Does.Contain("int IBotRegionThreatProvider.RememberedArmyThreatAt(CPos cell)"));
+			Assert.That(scout, Does.Contain("return IsTraitDisabled || regions == null ? 0 : DangerAt(regions.IndexOf(cell));"));
+		}
+
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		[Test]
@@ -33,7 +51,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var blob = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.ArmyBlob.cs");
 			Assert.That(blob, Does.Contain("var split = FightQuoteOneOn;"), "the split is read from the switch");
-			Assert.That(blob, Does.Contain("if (SeenIsStaticDefence(a.Info))"), "the seen split uses the defence test");
+			Assert.That(blob, Does.Contain("if (SeenIsDefence(a))"), "the seen split uses the defence test");
 			Assert.That(blob, Does.Contain("return FightQuoteAt(target, seenMobile, seenStatic);"), "under the switch the quote is the new one");
 			Assert.That(blob, Does.Contain("return EngageQuote.Enemy(seen, remembered);"), "the legacy return stays for the switch-off path");
 		}

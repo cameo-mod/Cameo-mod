@@ -343,7 +343,7 @@ namespace OpenRA.Mods.CA.Traits
 				seen += cost;
 				if (split)
 				{
-					if (SeenIsStaticDefence(a.Info))
+					if (SeenIsDefence(a))
 						seenStatic += cost;
 					else
 						seenMobile += cost;

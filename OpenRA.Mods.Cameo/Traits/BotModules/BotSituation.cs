@@ -3159,7 +3159,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// IMPL01-HOTFIX01: Actor.Location/CenterPosition dereference OccupiesSpace, which is null for actors without an
 		// IOccupySpace trait (the Player actor carries Production). Switch-ON reads skip such actors.
 		internal static bool HasSpace(Actor a) => a != null && a.OccupiesSpace != null;
-		bool IsDefence(Actor a) => IsBuilding(a) && (a.Info.HasTraitInfo<AttackBaseInfo>() ||
+		bool IsDefence(Actor a) => BotDefenceTest.IsStaticDefence(IsBuilding(a), a.Info.HasTraitInfo<AttackBaseInfo>(),
 			a.GetEnabledTargetTypes().Overlaps(Info.DefenceTargetTypes));
 
 		// RATIO-2X-01 (IBotMobileStaticValues): the publish end. The value is the latest snapshot's own combat-army value (Rebuild computes it
@@ -3173,6 +3173,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool IBotMobileStaticValues.IsStaticDefence(ActorInfo info) =>
 			info != null && info.HasTraitInfo<BuildingInfo>()
 			&& (info.HasTraitInfo<AttackBaseInfo>() || info.TraitInfos<ITargetableInfo>().Any(t => t.GetTargetTypes().Overlaps(Info.DefenceTargetTypes)));
+		// E4 (addendum 03, Fable point 3): the actor-level defence test, the same clause the fog memory records a Defence with. The fight quote's seen split reads it.
+		bool IBotMobileStaticValues.IsSeenDefence(Actor actor) => actor != null && IsDefence(actor);
+
 		List<BotThreatTracker.Group> previousThreatGroups = new();
 		List<BotPredictedThreat> predictedThreats = new();
 

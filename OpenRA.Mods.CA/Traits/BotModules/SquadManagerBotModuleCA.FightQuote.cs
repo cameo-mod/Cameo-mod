@@ -64,7 +64,7 @@ namespace OpenRA.Mods.CA.Traits
 			return unlocated;
 		}
 
-		// The defence test for a seen actor: the info-level twin of the fog memory's Defence flag. No provider = every seen actor is mobile.
-		internal bool SeenIsStaticDefence(ActorInfo info) => mobileStatic != null && mobileStatic.IsStaticDefence(info);
+		// The defence test for a seen actor: the same clause the fog memory classifies a record with (IBotMobileStaticValues.IsSeenDefence). No provider = every seen actor is mobile.
+		internal bool SeenIsDefence(Actor actor) => mobileStatic != null && mobileStatic.IsSeenDefence(actor);
 	}
 }
