@@ -2,7 +2,7 @@
 """fit_engagement_priors.py - the tier-1 'measured from logs' fitter (DESIGN 19.13 tier 1,
 TIER1_FITTER_SPEC; AI_ARCHITECTURE 12.30/12.34).
 
-Reads engagement/1 records (Logs/cameo-ai-engagements.jsonl) plus the balance ledger
+Reads engagement/2 records only (Logs/cameo-ai-engagements.jsonl; any other schema is refused), plus the balance ledger
 (docs/balance/*.json raw stat ledgers) and fits ~1000 stat-normalised coefficients:
 
 1. Delivery x armour strength residuals: the resolved ^Warhead_* Versus table is the pipeline
@@ -34,6 +34,7 @@ default-OFF `AP_tier1_priors` increment group.
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import math
@@ -386,6 +387,19 @@ def record_facts(r: dict, profiles: dict, matches_factions: dict) -> dict | None
     }
 
 
+# The only schema the writer emits (OpenRA.Mods.Cameo EngagementRecord.Schema). Any other
+# version, or no schema at all, is refused: it must not be read as if it were this one.
+ENGAGEMENT_SCHEMA = "engagement/2"
+
+
+def check_engagement_schema(records: list) -> None:
+    """Raise ValueError when an engagement record is not engagement/2. Non-engagement rows are ignored, as in fit()."""
+    seen = collections.Counter(r.get("schema") for r in records if r.get("record") == "engagement")
+    bad = {str(k): n for k, n in seen.items() if k != ENGAGEMENT_SCHEMA}
+    if bad:
+        raise ValueError(f"fit_engagement_priors reads {ENGAGEMENT_SCHEMA} only; refusing records of {bad}")
+
+
 def fit(data: dict, profiles: dict, priors: dict, prev: dict | None = None,
         ledger_hash: str | None = None) -> dict:
     matches_factions: dict[str, list[str]] = {}
@@ -396,6 +410,7 @@ def fit(data: dict, profiles: dict, priors: dict, prev: dict | None = None,
 
     prev_prior = (prev or {}).get("cell_prior") or {}
 
+    check_engagement_schema(data.get("engagements", []))
     skipped = {"skirmish": 0, "no_composition": 0, "empty_side": 0, "unmapped": 0,
                "legacy_stats": 0, "own_stats": 0}
     facts = []
@@ -774,7 +789,11 @@ def main() -> int:
             p = logs / name
             if p.is_file() and capture_provenance.gate_ingest(p):
                 data[key] += c.read_jsonl(p)
-    result = fit(data, profiles, priors, prev=prev, ledger_hash=ledger_hash)
+    try:
+        result = fit(data, profiles, priors, prev=prev, ledger_hash=ledger_hash)
+    except ValueError as err:
+        print(f"ERROR: {err}", file=sys.stderr)
+        return 2
     result["meta"] = meta
     result["excluded_tags"] = excluded
     if args.json:
