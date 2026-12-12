@@ -2390,15 +2390,15 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below
 					// the bar. The reserved bank counts — emitted orders are spent cash.
-					if (saturated && !ProductionSaturationCA.Saturated(batch.BankLeft, BankSaturationThreshold))
+					if (TerminalWhen(saturated && !ProductionSaturationCA.Saturated(batch.BankLeft, BankSaturationThreshold), UnitPickTerminal.ReserveHeld))
 						break;
 
 					// PR-2: the queue (plus what this pass already ordered into it) covers the gap: stop.
 					var held = queuedItems + batch.PendingOf(queue);
-					if (firstItemRoundPass && depthQueue && held > 0)
+					if (TerminalWhen(firstItemRoundPass && depthQueue && held > 0, UnitPickTerminal.Deferred))
 						break;
 
-					if (depthQueue && QueueDepthCA.Covered(held, loadedTicks, visitGapTicks))
+					if (TerminalWhen(depthQueue && QueueDepthCA.Covered(held, loadedTicks, visitGapTicks), UnitPickTerminal.Deferred))
 						break;
 
 					// HANS-PROFILE-01 (ub_core_focus): the bank this roll sees, for the core's affordability test (0 while the row is off).
@@ -2607,6 +2607,7 @@ namespace OpenRA.Mods.CA.Traits
 						AddToActiveCompositionProducedValue(unit);
 				}
 
+				EndPickTerminal(queue);
 				PickTraceFillEnd(queue);
 
 				// INFANTRY-REJECT-LOG-01 (DEV only): this queue's pass ended; idle = nothing queued or ordered in it. One aggregated row per period.
