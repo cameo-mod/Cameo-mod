@@ -102,6 +102,38 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CrawlGoalHold.Lapsed(new Claim(7, 4, 0, int.MinValue), int.MaxValue, 1500), Is.True);
 		}
 
+		// Review W1 (binding): a lapse is terminal for the claim's rank, so a field never has two owners and never flips back.
+		[Test]
+		public void ProgressAfterALapseNeverOutranksTheTaker()
+		{
+			var mine = new Claim(7, 2, 900, 1000);
+			Assert.That(CrawlGoalHold.Lapsed(mine, 2500, 1500), Is.True);
+
+			// An ally takes the lapsed field at 2600.
+			var taker = new Claim(7, 4, 2600, 2600);
+			Assert.That(CrawlGoalHold.AllyClaimBlocksPick(mine, 2600, 1500), Is.False, "the taker's pick was free");
+			Assert.That(CrawlGoalHold.AllyClaimEvicts(taker, mine, 2650, 1500), Is.True, "my lapsed claim yields to the ally that holds the field");
+
+			// I make progress at 2700 all the same: my claim is fresh, not the old one.
+			var after = CrawlGoalHold.AfterProgress(mine, 2700, 1500);
+			Assert.That(after.CommitTick, Is.EqualTo(2700));
+			Assert.That(after.LastProgressTick, Is.EqualTo(2700));
+			Assert.That(CrawlGoalHold.AllyClaimEvicts(after, taker, 2700, 1500), Is.False, "my progress after the lapse does not evict the taker");
+			Assert.That(CrawlGoalHold.AllyClaimEvicts(taker, after, 2700, 1500), Is.True, "the taker is the one owner");
+
+			// Progress before the lapse keeps the commit tick.
+			var kept = CrawlGoalHold.AfterProgress(mine, 2499, 1500);
+			Assert.That(kept.CommitTick, Is.EqualTo(900));
+			Assert.That(kept.LastProgressTick, Is.EqualTo(2499));
+			Assert.That(CrawlGoalHold.AllyClaimEvicts(new Claim(7, 4, 1100, 2499), kept, 2499, 1500), Is.False, "C7 (b) with my claim in hand");
+			Assert.That(CrawlGoalHold.AllyClaimEvicts(new Claim(7, 4, 800, 2499), kept, 2499, 1500), Is.True, "C7 (a) with my claim in hand");
+
+			// A served-pending claim is past its crawl: progress does not touch it.
+			var pending = new Claim(7, 2, 900, 1000, servedPendingUntil: 5000);
+			Assert.That(CrawlGoalHold.AfterProgress(pending, 4000, 1500).CommitTick, Is.EqualTo(900));
+			Assert.That(CrawlGoalHold.TeamTaken, Is.EqualTo("team_taken"));
+		}
+
 		// C8 pin.
 		[Test]
 		public void AReachedGoalKeepsItsClaimUntilTheRefineryStandsOrTheWaitEnds()

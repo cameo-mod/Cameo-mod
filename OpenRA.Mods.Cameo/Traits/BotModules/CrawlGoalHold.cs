@@ -157,6 +157,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool AllyClaimEvicts(in Claim ally, int myCommitTick, int mySeat, int tick, int staleTicks) =>
 			Holds(ally, tick, staleTicks) && Outranks(ally.CommitTick, ally.Seat, myCommitTick, mySeat);
 
+		/// <summary>
+		/// Review W1 (binding): a lapse is terminal for the claim's rank. My claim after route progress at <paramref name="tick"/>: when it had not lapsed, the same commit tick with the
+		/// progress noted; when it HAD lapsed, a fresh claim committed at this tick. So progress after a lapse can never bring back the old, older commit tick and outrank an ally
+		/// that took the field in between. A served-pending claim is returned unchanged (it is past its crawl).
+		/// </summary>
+		public static Claim AfterProgress(in Claim mine, int tick, int staleTicks)
+		{
+			if (mine.ServedPendingUntil >= 0)
+				return mine;
+
+			return Lapsed(mine, tick, staleTicks) ? new Claim(mine.Field, mine.Seat, tick, tick) : new Claim(mine.Field, mine.Seat, mine.CommitTick, tick);
+		}
+
+		/// <summary>
+		/// Review W1 (binding), for MY COMMITTED goal with my own claim in hand: an ally's claim that holds the field takes it from me when it outranks my commit, or when my own
+		/// claim has lapsed (I stalled; the ally that took the field is its one owner). This is the form the planner must use; the reason to log is <see cref="TeamTaken"/>.
+		/// </summary>
+		public static bool AllyClaimEvicts(in Claim ally, in Claim mine, int tick, int staleTicks) =>
+			Holds(ally, tick, staleTicks) && (Lapsed(mine, tick, staleTicks) || Outranks(ally.CommitTick, ally.Seat, mine.CommitTick, mine.Seat));
+
+		/// <summary>The release reason when an ally's claim takes my committed goal (not a refinery standing: that is <see cref="TeamServed"/>).</summary>
+		public const string TeamTaken = "team_taken";
+
 		/// <summary>The DEV row on the taker's side is due when I commit a field whose previous owner's claim has lapsed.</summary>
 		public static bool IsTakeAfterLapse(in Claim previous, int tick, int staleTicks) => Lapsed(previous, tick, staleTicks);
 	}
