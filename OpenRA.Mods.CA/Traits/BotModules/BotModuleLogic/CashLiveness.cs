@@ -58,10 +58,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>cl_cap_spend: the unit cap holds and the bank has spare cash.</summary>
 		public static bool CapSpare(bool capHolds, long bank, int spare) => capHolds && bank >= Math.Clamp(spare, SpareMin, SpareMax);
 
-			/// <summary>The row cash.cap_spare_cash (CapSpareCash learnable): the prior times a permille factor, rounded half up as RefineryLearn.Resolve does.
-			/// The factor is clamped to the row's bounds (0..CapSpareMaxPermille); 1000 = the prior.</summary>
+			// The row cash.cap_spare_cash: hard maximum of its permille factor.
 			public const int CapSpareMaxPermille = 5000;
 
+			/// <summary>The row cash.cap_spare_cash (CapSpareCash learnable): the prior times a permille factor, rounded half up as RefineryLearn.Resolve does.
+			/// The factor is clamped to 0..CapSpareMaxPermille; 1000 = the prior.</summary>
 			public static int CapSpareLine(int prior, int permille)
 			{
 				var factor = Math.Clamp(permille, 0, CapSpareMaxPermille);
