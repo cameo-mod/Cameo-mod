@@ -281,6 +281,18 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void S3b_ScoutNotesTheN2DropAndDefersTheCheckAcrossARegionRecut()
+		{
+			var scout = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs");
+			Assert.That(scout, Does.Contain("if (DangerFeedParity.Verify && e.Attacker.Disposed)\n\t\t\t\tn2Noted = true;"),
+				"N2: the feed drops a disposed attacker (AttackerAlive), so the legacy mark for one is the expected difference");
+			var check = Between(scout, "void CheckMarksParity()", "static string MarksDigest(");
+			Assert.That(check, Does.Contain("expectedN2++;"), "N2 is counted, never a mismatch");
+			Assert.That(check, Does.Contain("regions.Generation != lastRegionsGeneration"), "F2: the check defers while the region index space has moved");
+			Assert.That(check, Does.Contain("deferredChecks++;"), "F2 is counted, never a mismatch");
+		}
+
+		[Test]
 		public void S3d_CombatAnalysisDrainsAtBotTickAndBeforeEveryWeightOrNemesisRead()
 		{
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/CombatAnalysisBotModule.cs");

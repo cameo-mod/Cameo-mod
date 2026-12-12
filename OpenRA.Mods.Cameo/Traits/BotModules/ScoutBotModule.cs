@@ -167,6 +167,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool deliveryClear;
 		int parityMismatches;
 
+		// DEV parity: N2 (the legacy path marked a disposed attacker, which the feed drops) and F2 (the check deferred while the region index space
+		// had moved) are reported counters, not mismatches. n2Noted is set by the legacy path and consumed by the next drain.
+		bool n2Noted;
+		int expectedN2;
+		int deferredChecks;
+
 		// ZG-c: scoutTargets, dangerByRegion and enemySpawnRegions all key Situation.Regions'
 		// index space — grid cells, or zone ids when zone-backed. A zone re-cut or a backing
 		// switch re-shuffles every id, so those caches drop on the (ZoneBacked, Generation)
@@ -935,6 +941,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// DEV parity: drains whose live and shadow danger marks differed (zero is the gate).
 		public int DangerFeedMismatches => parityMismatches;
 
+		// DEV parity: drains resynced after an expected N2, and drains deferred for F2. Reported, not mismatches.
+		public int DangerFeedExpectedN2 => expectedN2;
+		public int DangerFeedDeferred => deferredChecks;
+
 		// DEV parity: applies the shadow clears queued at or before this feed position, in the order the live clears happened.
 		void ShadowClearsDue(int position)
 		{
@@ -946,8 +956,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// DEV parity: the live marks (legacy path) and the shadow marks (feed path) must hold the same digest after every drain.
+		// N2 (expected): the legacy path marked a disposed attacker, which the feed drops. The shadow resyncs to live, so the rest of the feed is still compared.
+		// F2: while the region index space has moved since the last scan, the hits pending in the feed are keyed under the new ids and the live marks under
+		// the old ones until the scan clears them. That check is deferred, not counted.
 		void CheckMarksParity()
 		{
+			if (n2Noted)
+			{
+				n2Noted = false;
+				expectedN2++;
+				shadowDangerByRegion.Clear();
+				foreach (var kv in dangerByRegion)
+					shadowDangerByRegion[kv.Key] = kv.Value;
+
+				return;
+			}
+
+			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
+			if (regions != null && (regions.ZoneBacked != lastRegionsZoned || regions.Generation != lastRegionsGeneration))
+			{
+				deferredChecks++;
+				return;
+			}
+
 			if (!DangerFeedParity.Check("scout", world.WorldTick, MarksDigest(dangerByRegion), MarksDigest(shadowDangerByRegion)))
 				parityMismatches++;
 		}
@@ -1015,6 +1046,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// Same index-space guard as the scan loop: a mark written under the new ids must
 			// not sit beside stale ones keyed under the old.
+			// DEV parity (N2): the feed drops a disposed attacker (AttackerAlive is false), so a mark this legacy path writes for one is the expected difference.
+			if (DangerFeedParity.Verify && e.Attacker.Disposed)
+				n2Noted = true;
+
 			if (RegionSpaceChanged(regions))
 			{
 				deliveryClear = DangerFeedParity.Verify;
