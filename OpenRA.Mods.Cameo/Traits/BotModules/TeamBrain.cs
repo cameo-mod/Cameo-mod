@@ -131,7 +131,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			members.RemoveAll(m => string.Equals(m.Key, key, StringComparison.Ordinal));
 		}
 
-		/// <summary>Drops the members that are out of the game, then applies each remaining member's own decay up to <paramref name="tick"/>.</summary>
 		/// <summary>M3-b S3c: drains each admitted member's own danger feed up to now, so the board reads every member's lanes as of this tick.</summary>
 		public void SyncMembers(Func<string, bool> admitted = null)
 		{
@@ -140,6 +139,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					m.Sync();
 		}
 
+		/// <summary>Drops the members that are out of the game, then applies each remaining member's own decay up to <paramref name="tick"/>.</summary>
 		public void Decay(int tick, Func<string, bool> admitted = null)
 		{
 			members.RemoveAll(m => (admitted == null || admitted(m.Key)) && m.Gone != null && m.Gone());
