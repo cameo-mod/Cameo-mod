@@ -1,44 +1,48 @@
 #!/usr/bin/env python3
 """rerecord.py — re-record pinned expectations, with an exact approved diff (FIXTURE-CONSOL-01 S1).
 
-Contract (FIXTURE_CONSOL_01_PLAN_02 section 3):
-- Extraction is delegated to one registered extractor per pin kind. Each extractor
-  reuses the legacy digest or golden function verbatim. S1 ships the engine only;
-  the real extractors arrive with S3-S5. Until then every kind must be registered
-  by the caller, and an unregistered kind is an error, never a guess.
-- Canonical output: UTF-8, LF, sorted keys, sorted pin ids, two-space indent.
-  Duplicate keys are rejected at JSON load. Two --apply runs on the same inputs are
-  byte-identical.
-- --check is strictly read-only. It prints each changed pin with its old value, new
-  value and cause class: yaml-leaf, generator-change, formula-change or unknown.
-  Unknown is reported and never auto-accepted.
-- --apply requires the reviewed exact diff, either as --expect FILE or as
-  --expect-digest SHA256. The live diff must match it exactly, or the write is refused.
-  A ticket and a non-empty diff alone never authorise a write. Provenance stamps
-  (last_reason, tool_version) are written only on changed rows.
-- Atomicity: the whole plan is computed and validated before anything is written.
-  The new manifest goes to a temp file in the same directory, then os.replace. On any
-  error the old file is left untouched.
-- Manifest and leaf files are JSON. YAML leaves are deferred to S3, which needs the
-  repo's MiniYaml reader.
+Contract (FIXTURE_CONSOL_01_PLAN_02 section 3), with the S1 FIX FIRST successor
+(review R_FIXTURE_CONSOL_S1_13A88993_SONNET_01.md):
+- Extraction is delegated to one registered extractor per pin kind. S1 ships the
+  registry only. The real extractors (legacy digest or golden, verbatim) arrive with S3-S5.
+  An unregistered kind is an error, never a guess.
+- A change is any pin whose live value, leaf, generator or formula differs from the
+  record. Each change entry carries every move (value, leaf, generator and formula
+  pairs), so the approved diff and its digest cover everything that gets written.
+- Canonical output: UTF-8, LF, sorted keys, sorted pin ids, two-space indent, trailing
+  LF, NaN and Infinity rejected. Duplicate keys and duplicate pin ids are rejected.
+- --apply refuses a manifest that is not already byte-canonical. Formatting is a
+  separate reviewed step. A write would otherwise change rows outside the approved diff.
+- --check is read-only. It prints each change with its cause class: yaml-leaf,
+  generator-change, formula-change or unknown. Unknown is reported and never auto-accepted.
+- --apply needs the reviewed exact diff, as --expect FILE or --expect-digest SHA256.
+  Any drift from the live diff is refused. The plan is validated before any write, and
+  the written file is re-planned to prove it records exactly what the extractors produce.
+- Atomicity: temp file in the same directory, fsync, copy the old mode, re-check the
+  manifest bytes, then os.replace. On any failure the old file survives.
+- Paths: leaf files are repo-relative. Absolute paths and '..' are refused.
+- Manifest and leaf files are JSON. YAML leaves are deferred to S3 (needs MiniYaml).
 
 Usage:
   python tools/tests/rerecord.py --manifest PIN.json --check
   python tools/tests/rerecord.py --manifest PIN.json --apply --expect DIFF.json
   python tools/tests/rerecord.py --manifest PIN.json --apply --expect-digest SHA256
 
-Exit codes: 0 nothing to change, or applied; 1 changes pending (check) or nothing
-written (apply with no changes); 2 error; 3 refused (drift, unknown cause, digest mismatch).
+Exit codes: 0 nothing to change (check) or applied; 1 changes pending (check) or nothing
+to write (apply); 2 error; 3 refused (drift, unknown cause, non-canonical file, race).
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
+import glob
 import hashlib
 import json
 import math
 import os
 import pathlib
+import shutil
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -61,7 +65,7 @@ class RerecordError(Exception):
 
 
 class RefusedError(Exception):
-    """The live state does not match the approved diff, or a cause is unknown. Exits 3."""
+    """The live state does not match the approved diff, or a rule forbids the write. Exits 3."""
 
 
 @dataclass(frozen=True)
@@ -87,20 +91,32 @@ def _reject_duplicates(pairs):
     return out
 
 
-def load_json(path: pathlib.Path):
+def _reject_constant(name: str):
+    raise RerecordError(f"non-JSON constant {name} is not allowed")
+
+
+def parse_json_text(text: str, label: str):
     try:
-        text = path.read_text(encoding="utf-8")
+        return json.loads(text, object_pairs_hook=_reject_duplicates, parse_constant=_reject_constant)
+    except json.JSONDecodeError as exc:
+        raise RerecordError(f"invalid JSON in {label}: {exc}") from exc
+
+
+def read_raw(path: pathlib.Path) -> str:
+    """The exact bytes as UTF-8 text. No newline translation, so a CRLF file stays visibly non-canonical."""
+    try:
+        return path.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         raise RerecordError(f"cannot read {path}: {exc}") from exc
-    try:
-        return json.loads(text, object_pairs_hook=_reject_duplicates)
-    except json.JSONDecodeError as exc:
-        raise RerecordError(f"invalid JSON in {path}: {exc}") from exc
+
+
+def load_json(path: pathlib.Path):
+    return parse_json_text(read_raw(path), str(path))
 
 
 def canonical_json(obj) -> str:
     """The one serialisation used for writes and for digests: sorted keys, LF, trailing newline."""
-    return json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
+    return json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
 
 
 def render_golden(value: float, decimals: int) -> str:
@@ -112,6 +128,15 @@ def render_golden(value: float, decimals: int) -> str:
     if decimals < 0:
         raise RerecordError("decimals must be >= 0")
     return f"{float(value):.{decimals}f}"
+
+
+def _safe_relative(rel: str) -> None:
+    posix = pathlib.PurePosixPath(rel)
+    windows = pathlib.PureWindowsPath(rel)
+    if posix.is_absolute() or windows.is_absolute() or windows.drive:
+        raise RerecordError(f"leaf file must be repo-relative: {rel!r}")
+    if ".." in posix.parts or ".." in windows.parts:
+        raise RerecordError(f"leaf file must not contain '..': {rel!r}")
 
 
 def validate_manifest(doc) -> list[dict]:
@@ -127,31 +152,41 @@ def validate_manifest(doc) -> list[dict]:
         for field in ("id", "kind", "expected", "generator", "formula"):
             if field not in pin:
                 raise RerecordError(f"pin {pin.get('id', '?')!r} is missing {field!r}")
-        if not isinstance(pin["id"], str) or not pin["id"]:
+        pin_id = pin["id"]
+        if not isinstance(pin_id, str) or not pin_id:
             raise RerecordError("pin id must be a non-empty string")
-        if pin["id"] in seen:
-            raise RerecordError(f"duplicate pin id: {pin['id']!r}")
-        seen.add(pin["id"])
-        if not isinstance(pin["expected"], str):
-            raise RerecordError(f"pin {pin['id']!r}: expected must be a string")
+        if pin_id in seen:
+            raise RerecordError(f"duplicate pin id: {pin_id!r}")
+        seen.add(pin_id)
+        for field in ("kind", "expected", "generator", "formula"):
+            if not isinstance(pin[field], str):
+                raise RerecordError(f"pin {pin_id!r}: {field} must be a string")
+        if "leaf" in pin:
+            leaf = pin["leaf"]
+            if not isinstance(leaf, dict):
+                raise RerecordError(f"pin {pin_id!r}: leaf must be an object")
+            if not isinstance(leaf.get("file"), str):
+                raise RerecordError(f"pin {pin_id!r}: leaf.file must be a string")
+            _safe_relative(leaf["file"])
+            path_keys = leaf.get("path")
+            if not isinstance(path_keys, list) or not all(isinstance(k, str) for k in path_keys):
+                raise RerecordError(f"pin {pin_id!r}: leaf.path must be a list of strings")
+            if "recorded" not in leaf:
+                raise RerecordError(f"pin {pin_id!r}: leaf.recorded is missing")
     return pins
 
 
 def _read_leaf(leaf: dict, root: pathlib.Path):
-    rel = leaf.get("file")
-    path_keys = leaf.get("path")
-    if not isinstance(rel, str) or not isinstance(path_keys, list):
-        raise RerecordError("leaf needs a file string and a path list")
-    node = load_json(root / rel)
-    for key in path_keys:
+    node = load_json(root / leaf["file"])
+    for key in leaf["path"]:
         if not isinstance(node, dict) or key not in node:
-            raise RerecordError(f"leaf path {path_keys!r} not found in {rel}")
+            raise RerecordError(f"leaf path {leaf['path']!r} not found in {leaf['file']}")
         node = node[key]
     return node
 
 
 def plan_changes(pins: list[dict], extractors: dict[str, Extractor], root: pathlib.Path) -> list[dict]:
-    """Compute every changed pin and its cause. Nothing is written here."""
+    """Compute every change and its cause. Nothing is written here."""
     changes = []
     for pin in sorted(pins, key=lambda p: p["id"]):
         extractor = extractors.get(pin["kind"])
@@ -168,17 +203,20 @@ def plan_changes(pins: list[dict], extractors: dict[str, Extractor], root: pathl
         leaf = pin.get("leaf")
         if leaf is not None:
             live_leaf = _read_leaf(leaf, root)
-            if live_leaf != leaf.get("recorded"):
-                leaf_diff = {"before": leaf.get("recorded"), "after": live_leaf}
+            if live_leaf != leaf["recorded"]:
+                leaf_diff = {"before": leaf["recorded"], "after": live_leaf}
 
-        if live == pin["expected"] and leaf_diff is None:
+        value_moved = live != pin["expected"]
+        generator_moved = extractor.generator_version != pin["generator"]
+        formula_moved = extractor.formula_version != pin["formula"]
+        if not (value_moved or leaf_diff is not None or generator_moved or formula_moved):
             continue
 
         if leaf_diff is not None:
             cause = "yaml-leaf"
-        elif extractor.generator_version != pin["generator"]:
+        elif generator_moved:
             cause = "generator-change"
-        elif extractor.formula_version != pin["formula"]:
+        elif formula_moved:
             cause = "formula-change"
         else:
             cause = "unknown"
@@ -186,6 +224,10 @@ def plan_changes(pins: list[dict], extractors: dict[str, Extractor], root: pathl
         entry = {"id": pin["id"], "old": pin["expected"], "new": live, "cause": cause}
         if leaf_diff is not None:
             entry["leaf_diff"] = leaf_diff
+        if generator_moved:
+            entry["generator"] = [pin["generator"], extractor.generator_version]
+        if formula_moved:
+            entry["formula"] = [pin["formula"], extractor.formula_version]
         changes.append(entry)
     return changes
 
@@ -201,15 +243,13 @@ def load_expected(path: pathlib.Path) -> list[dict]:
     return doc["changes"]
 
 
-def apply_changes(doc: dict, pins: list[dict], changes: list[dict], extractors: dict[str, Extractor], root: pathlib.Path) -> dict:
+def apply_changes(doc: dict, changes: list[dict], extractors: dict[str, Extractor]) -> dict:
     """Return a new manifest doc with only the changed rows updated and stamped."""
-    by_id = {p["id"]: p for p in pins}
-    new_doc = json.loads(canonical_json(doc), object_pairs_hook=_reject_duplicates)
-    new_by_id = {p["id"]: p for p in new_doc["pins"]}
+    new_doc = copy.deepcopy(doc)
+    rows = {p["id"]: p for p in new_doc["pins"]}
     for change in changes:
-        pin = by_id[change["id"]]
-        extractor = extractors[pin["kind"]]
-        row = new_by_id[pin["id"]]
+        row = rows[change["id"]]
+        extractor = extractors[row["kind"]]
         row["expected"] = change["new"]
         row["generator"] = extractor.generator_version
         row["formula"] = extractor.formula_version
@@ -221,13 +261,17 @@ def apply_changes(doc: dict, pins: list[dict], changes: list[dict], extractors: 
 
 
 def write_atomic(path: pathlib.Path, text: str) -> None:
-    """Write LF UTF-8 to a temp file in the same directory, then replace. The old file survives any failure."""
+    """Write LF UTF-8 to a temp file in the same directory, keep the old mode, then replace.
+
+    The old file survives any failure. The temp file is removed on any error.
+    """
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
             handle.flush()
             os.fsync(handle.fileno())
+        shutil.copymode(path, tmp)
         os.replace(tmp, path)
     except BaseException:
         try:
@@ -237,9 +281,19 @@ def write_atomic(path: pathlib.Path, text: str) -> None:
         raise
 
 
+def leftover_temp_files(manifest: pathlib.Path) -> list[str]:
+    """Temp files a crashed run may have left. Reported, never deleted here."""
+    return sorted(glob.glob(glob.escape(str(manifest)) + ".*.tmp"))
+
+
 def run_check(manifest: pathlib.Path, extractors: dict[str, Extractor], root: pathlib.Path, out) -> int:
-    doc = load_json(manifest)
+    raw = read_raw(manifest)
+    doc = parse_json_text(raw, str(manifest))
     pins = validate_manifest(doc)
+    if raw != canonical_json(doc):
+        print("FORMAT: manifest is not byte-canonical; --apply will refuse until it is formatted", file=out)
+    for leftover in leftover_temp_files(manifest):
+        print(f"WARNING: leftover temp file from an earlier crash: {leftover}", file=out)
     changes = plan_changes(pins, extractors, root)
     for change in changes:
         line = f"{change['id']}\t{change['old']}\t{change['new']}\t{change['cause']}"
@@ -247,6 +301,10 @@ def run_check(manifest: pathlib.Path, extractors: dict[str, Extractor], root: pa
             line += "\tUNKNOWN (blocked from --apply)"
         if "leaf_diff" in change:
             line += f"\tleaf {change['leaf_diff']['before']!r} -> {change['leaf_diff']['after']!r}"
+        if "generator" in change:
+            line += f"\tgenerator {change['generator'][0]} -> {change['generator'][1]}"
+        if "formula" in change:
+            line += f"\tformula {change['formula'][0]} -> {change['formula'][1]}"
         print(line, file=out)
     print(f"changes: {len(changes)}  digest: {diff_digest(changes)}", file=out)
     return EXIT_PENDING if changes else EXIT_OK
@@ -256,10 +314,13 @@ def run_apply(manifest: pathlib.Path, extractors: dict[str, Extractor], root: pa
               expect: pathlib.Path | None, expect_digest: str | None, out) -> int:
     if (expect is None) == (expect_digest is None):
         raise RerecordError("--apply needs exactly one of --expect FILE or --expect-digest SHA256")
-    doc = load_json(manifest)
+    raw = read_raw(manifest)
+    doc = parse_json_text(raw, str(manifest))
     pins = validate_manifest(doc)
-    changes = plan_changes(pins, extractors, root)
+    if raw != canonical_json(doc):
+        raise RefusedError("manifest is not byte-canonical; format it in a separate reviewed step first")
 
+    changes = plan_changes(pins, extractors, root)
     if any(c["cause"] == "unknown" for c in changes):
         ids = [c["id"] for c in changes if c["cause"] == "unknown"]
         raise RefusedError(f"unknown-cause pins are never auto-accepted: {ids}")
@@ -274,7 +335,14 @@ def run_apply(manifest: pathlib.Path, extractors: dict[str, Extractor], root: pa
         print("no changes; nothing written", file=out)
         return EXIT_PENDING
 
-    new_doc = apply_changes(doc, pins, changes, extractors, root)
+    new_doc = apply_changes(doc, changes, extractors)
+    new_pins = validate_manifest(new_doc)
+    if plan_changes(new_pins, extractors, root):
+        raise RefusedError("re-plan of the new document still shows changes; the write would not match the extractors")
+
+    if read_raw(manifest) != raw:
+        raise RefusedError("manifest changed on disk since it was read; nothing written")
+
     write_atomic(manifest, canonical_json(new_doc))
     print(f"applied {len(changes)} change(s)", file=out)
     return EXIT_OK
@@ -306,6 +374,9 @@ def main(argv: list[str] | None = None, extractors: dict[str, Extractor] | None 
         return EXIT_REFUSED
     except RerecordError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    except OSError as exc:
+        print(f"ERROR: file system: {exc}", file=sys.stderr)
         return EXIT_ERROR
 
 

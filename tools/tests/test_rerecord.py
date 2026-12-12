@@ -1,9 +1,12 @@
-"""FIXTURE-CONSOL-01 S1: isolated tests for tools/tests/rerecord.py.
+"""FIXTURE-CONSOL-01 S1 (FIX FIRST successor): isolated tests for tools/tests/rerecord.py.
 
 Everything runs in a temporary directory. No repo fixture is read or written.
-Covered: a stale value recorded under approval, a wrong value refused, drift refused,
-unknown cause refused, digest mode, read-only check, byte-identical determinism,
-atomic failure, duplicate-key rejection, yaml-leaf classification, golden rendering.
+Covered: stale value under approval, wrong value refused, drift refused, unknown refused,
+digest mode, read-only check, byte-identical repeated applies, sorted LF output, extractor
+failure writes nothing, yaml-leaf classification, duplicate keys and ids, golden rendering,
+and the FIX FIRST cases: non-canonical manifest refused, bad field types, non-object leaf,
+unsafe leaf paths, NaN/Infinity, version moves in each change, write failure exits 2,
+leftover temp files reported.
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -80,15 +84,31 @@ class CheckTest(RerecordBase):
         code, _ = self.run_main(["--check", "--expect-digest", "ab"], _extractors({"a": "1"}))
         self.assertEqual(code, rr.EXIT_ERROR)
 
+    def test_check_flags_a_non_canonical_manifest(self):
+        self.manifest.write_bytes(b'{"schema": 1, "pins": []}')
+        code, out = self.run_main(["--check"], _extractors({}))
+        self.assertIn("FORMAT: manifest is not byte-canonical", out)
+        self.assertEqual(code, rr.EXIT_OK)
+
+    def test_check_reports_leftover_temp_files_without_deleting_them(self):
+        self.write_manifest([self.pin("a", "1")])
+        leftover = self.root / "pins.json.abc123.tmp"
+        leftover.write_text("partial", encoding="utf-8")
+        _, out = self.run_main(["--check"], _extractors({"a": "1"}))
+        self.assertIn("leftover temp file", out)
+        self.assertTrue(leftover.exists())
+
 
 class ApplyTest(RerecordBase):
     def test_stale_value_is_recorded_under_approval(self):
         original = self.write_manifest([self.pin("a", "1", generator="g0"), self.pin("b", "7")])
-        expect = self.write_expect([{"id": "a", "old": "1", "new": "2", "cause": "generator-change"}])
+        expect = self.write_expect([{
+            "id": "a", "old": "1", "new": "2", "cause": "generator-change",
+            "generator": ["g0", "g1"],
+        }])
         code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2", "b": "7"}))
         self.assertEqual(code, rr.EXIT_OK)
-        doc = self.load_manifest()
-        rows = {p["id"]: p for p in doc["pins"]}
+        rows = {p["id"]: p for p in self.load_manifest()["pins"]}
         self.assertEqual(rows["a"]["expected"], "2")
         self.assertEqual(rows["a"]["generator"], "g1")
         self.assertEqual(rows["a"]["provenance"], {"last_reason": "generator-change", "tool_version": rr.TOOL_VERSION})
@@ -98,13 +118,16 @@ class ApplyTest(RerecordBase):
     def test_wrong_value_is_refused_and_file_untouched(self):
         original = self.write_manifest([self.pin("a", "1")])
         expect = self.write_expect([{"id": "a", "old": "1", "new": "3", "cause": "unknown"}])
-        code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2"}, generator="g1"))
+        code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2"}))
         self.assertEqual(code, rr.EXIT_REFUSED)
         self.assertEqual(self.manifest.read_bytes(), original)
 
     def test_drift_is_refused_when_live_has_an_extra_change(self):
         original = self.write_manifest([self.pin("a", "1", generator="g0"), self.pin("b", "5", generator="g0")])
-        expect = self.write_expect([{"id": "a", "old": "1", "new": "2", "cause": "generator-change"}])
+        expect = self.write_expect([{
+            "id": "a", "old": "1", "new": "2", "cause": "generator-change",
+            "generator": ["g0", "g1"],
+        }])
         code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2", "b": "6"}))
         self.assertEqual(code, rr.EXIT_REFUSED)
         self.assertEqual(self.manifest.read_bytes(), original)
@@ -121,6 +144,33 @@ class ApplyTest(RerecordBase):
         code, out = self.run_main(["--check"], _extractors({"a": "2"}))
         self.assertEqual(code, rr.EXIT_PENDING)
         self.assertIn("formula-change", out)
+        self.assertIn("formula f0 -> f1", out)
+
+    def test_version_move_alone_is_a_change_and_is_in_the_diff(self):
+        # Value unchanged, generator moved: the re-stamp must be visible in the approved diff.
+        self.write_manifest([self.pin("a", "1", generator="g0")])
+        code, out = self.run_main(["--check"], _extractors({"a": "1"}))
+        self.assertEqual(code, rr.EXIT_PENDING)
+        self.assertIn("generator-change", out)
+        self.assertIn("generator g0 -> g1", out)
+
+    def test_leaf_and_generator_move_both_show_in_the_diff(self):
+        # F3: the cause is yaml-leaf, but the generator move must still be in the approved entry.
+        (self.root / "data.json").write_text(json.dumps({"x": {"v": 5}}), encoding="utf-8")
+        leaf = {"file": "data.json", "path": ["x", "v"], "recorded": 4}
+        self.write_manifest([self.pin("a", "1", generator="g0", leaf=leaf)])
+        expect_wrong = self.write_expect([{
+            "id": "a", "old": "1", "new": "1", "cause": "yaml-leaf", "leaf_diff": {"before": 4, "after": 5},
+        }])
+        code, _ = self.run_main(["--apply", "--expect", str(expect_wrong)], _extractors({"a": "1"}))
+        self.assertEqual(code, rr.EXIT_REFUSED)
+
+        expect_right = self.write_expect([{
+            "id": "a", "old": "1", "new": "1", "cause": "yaml-leaf",
+            "leaf_diff": {"before": 4, "after": 5}, "generator": ["g0", "g1"],
+        }])
+        code, _ = self.run_main(["--apply", "--expect", str(expect_right)], _extractors({"a": "1"}))
+        self.assertEqual(code, rr.EXIT_OK)
 
     def test_expect_and_digest_together_is_an_error(self):
         self.write_manifest([self.pin("a", "1")])
@@ -130,7 +180,7 @@ class ApplyTest(RerecordBase):
 
     def test_digest_mode_applies_only_the_exact_diff(self):
         self.write_manifest([self.pin("a", "1", generator="g0")])
-        changes = [{"id": "a", "old": "1", "new": "2", "cause": "generator-change"}]
+        changes = [{"id": "a", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"]}]
         digest = rr.diff_digest(changes)
         self.assertEqual(
             self.run_main(["--apply", "--expect-digest", "0" * 64], _extractors({"a": "2"}))[0],
@@ -150,13 +200,34 @@ class ApplyTest(RerecordBase):
         self.assertIn("nothing written", out)
         self.assertEqual(self.manifest.read_bytes(), original)
 
+    def test_non_canonical_manifest_is_refused_and_rows_outside_the_diff_are_untouched(self):
+        # F1: a CRLF manifest must not be rewritten by --apply, even for a valid approved diff.
+        raw = rr.canonical_json({"schema": 1, "pins": [self.pin("a", "1", generator="g0")]}).replace("\n", "\r\n")
+        self.manifest.write_bytes(raw.encode("utf-8"))
+        expect = self.write_expect([{
+            "id": "a", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"],
+        }])
+        code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2"}))
+        self.assertEqual(code, rr.EXIT_REFUSED)
+        self.assertEqual(self.manifest.read_bytes(), raw.encode("utf-8"))
+
+    def test_write_failure_exits_two_and_leaves_the_file(self):
+        original = self.write_manifest([self.pin("a", "1", generator="g0")])
+        expect = self.write_expect([{
+            "id": "a", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"],
+        }])
+        with mock.patch.object(rr, "write_atomic", side_effect=OSError("read-only directory")):
+            code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "2"}))
+        self.assertEqual(code, rr.EXIT_ERROR)
+        self.assertEqual(self.manifest.read_bytes(), original)
+
 
 class DeterminismTest(RerecordBase):
     def test_two_applies_from_the_same_inputs_are_byte_identical(self):
         original = self.write_manifest([self.pin("b", "1", generator="g0"), self.pin("a", "1", generator="g0")])
         expect = self.write_expect([
-            {"id": "a", "old": "1", "new": "2", "cause": "generator-change"},
-            {"id": "b", "old": "1", "new": "3", "cause": "generator-change"},
+            {"id": "a", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"]},
+            {"id": "b", "old": "1", "new": "3", "cause": "generator-change", "generator": ["g0", "g1"]},
         ])
         live = _extractors({"a": "2", "b": "3"})
         self.assertEqual(self.run_main(["--apply", "--expect", str(expect)], live)[0], rr.EXIT_OK)
@@ -167,8 +238,12 @@ class DeterminismTest(RerecordBase):
 
     def test_output_is_lf_utf8_sorted_and_pins_are_sorted_by_id(self):
         self.write_manifest([self.pin("b", "1", generator="g0"), self.pin("a", "1", generator="g0")])
-        expect = self.write_expect([{"id": "b", "old": "1", "new": "2", "cause": "generator-change"}])
-        self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "1", "b": "2"}))
+        expect = self.write_expect([
+            {"id": "a", "old": "1", "new": "1", "cause": "generator-change", "generator": ["g0", "g1"]},
+            {"id": "b", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"]},
+        ])
+        code, _ = self.run_main(["--apply", "--expect", str(expect)], _extractors({"a": "1", "b": "2"}))
+        self.assertEqual(code, rr.EXIT_OK)
         raw = self.manifest.read_bytes()
         self.assertNotIn(b"\r", raw)
         self.assertTrue(raw.endswith(b"\n"))
@@ -181,7 +256,7 @@ class DeterminismTest(RerecordBase):
         reported = out.getvalue().strip().splitlines()[-1].split("digest: ")[1]
         self.assertEqual(
             reported,
-            rr.diff_digest([{"id": "a", "old": "1", "new": "2", "cause": "generator-change"}]),
+            rr.diff_digest([{"id": "a", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"]}]),
         )
 
 
@@ -195,12 +270,13 @@ class FailureModesTest(RerecordBase):
             return "2"
 
         extractors = {"fake": rr.Extractor("fake", "g1", "f1", boom)}
-        expect = self.write_expect([{"id": "a", "old": "1", "new": "2", "cause": "generator-change"}])
+        expect = self.write_expect([{
+            "id": "a", "old": "1", "new": "2", "cause": "generator-change", "generator": ["g0", "g1"],
+        }])
         code, _ = self.run_main(["--apply", "--expect", str(expect)], extractors)
         self.assertEqual(code, rr.EXIT_ERROR)
         self.assertEqual(self.manifest.read_bytes(), original)
-        leftovers = [p for p in self.root.iterdir() if p.name.startswith("pins.json.")]
-        self.assertEqual(leftovers, [])
+        self.assertEqual(rr.leftover_temp_files(self.manifest), [])
 
     def test_unregistered_kind_is_an_error(self):
         self.write_manifest([self.pin("a", "1")])
@@ -218,6 +294,43 @@ class FailureModesTest(RerecordBase):
 
     def test_duplicate_pin_id_is_rejected(self):
         self.write_manifest([self.pin("a", "1"), self.pin("a", "2")])
+        code, _ = self.run_main(["--check"], _extractors({"a": "1"}))
+        self.assertEqual(code, rr.EXIT_ERROR)
+
+    def test_non_string_kind_is_an_error_not_a_traceback(self):
+        # F2: a list kind used to escape as TypeError (exit 1 = "pending").
+        row = self.pin("a", "1")
+        row["kind"] = ["fake"]
+        self.write_manifest([row])
+        code, _ = self.run_main(["--check"], _extractors({"a": "1"}))
+        self.assertEqual(code, rr.EXIT_ERROR)
+
+    def test_non_string_generator_is_an_error(self):
+        row = self.pin("a", "1")
+        row["generator"] = 3
+        self.write_manifest([row])
+        code, _ = self.run_main(["--check"], _extractors({"a": "1"}))
+        self.assertEqual(code, rr.EXIT_ERROR)
+
+    def test_non_object_leaf_is_an_error_not_a_traceback(self):
+        self.write_manifest([self.pin("a", "1", leaf="data.json")])
+        code, _ = self.run_main(["--check"], _extractors({"a": "1"}))
+        self.assertEqual(code, rr.EXIT_ERROR)
+
+    def test_absolute_and_parent_leaf_paths_are_refused(self):
+        for bad in ("../outside.json", "/etc/passwd", "C:/x.json"):
+            with self.subTest(bad=bad):
+                leaf = {"file": bad, "path": ["x"], "recorded": 1}
+                self.write_manifest([self.pin("a", "1", leaf=leaf)])
+                code, _ = self.run_main(["--check"], _extractors({"a": "1"}))
+                self.assertEqual(code, rr.EXIT_ERROR)
+
+    def test_nan_and_infinity_are_rejected(self):
+        self.manifest.write_text(
+            '{"schema": 1, "pins": [{"id": "a", "kind": "fake", "expected": "1", '
+            '"generator": "g1", "formula": "f1", "extra": NaN}]}',
+            encoding="utf-8",
+        )
         code, _ = self.run_main(["--check"], _extractors({"a": "1"}))
         self.assertEqual(code, rr.EXIT_ERROR)
 
