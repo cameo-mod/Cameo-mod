@@ -25,7 +25,11 @@ namespace OpenRA.Mods.Cameo.Dev
 	/// </summary>
 	public static class LearnAllStep
 	{
-		/// <summary>The step size in log space per unit of signal, and the bound on one step. Small by rule: the bot drifts game by game.</summary>
+		/// <summary>
+		/// The step size in log space per unit of signal, and the bound on one step. Small by rule: the bot drifts game by game.
+		/// R6 (LEARNING_MATHS_R6_DESIGN_NOTE_01 section 2): the signal is clipped to [-1, 1], so the largest step is Rate and MaxLogStep never binds while
+		/// Rate is at most MaxLogStep (pinned). MaxLogStep is a safety clamp, not a tuning value.
+		/// </summary>
 		public const double Rate = 0.04;
 		public const double MaxLogStep = 0.08;
 
@@ -102,6 +106,9 @@ namespace OpenRA.Mods.Cameo.Dev
 			return changed;
 		}
 
+		/// <summary>R6: one seat's signal, clipped to the contract range [-1, 1] (mirrors seat_signal in tools/ai/fit_learn_all.py).</summary>
+		public static double SeatSignal(double signal) => Math.Clamp(signal, -1.0, 1.0);
+
 		static long Q(double x) => (long)(Math.Sign(x) * Math.Floor(Math.Abs(x) * Scale + 0.5));
 
 		static void Add(SortedDictionary<string, (long Sum, int N)> map, string key, double contribution)
@@ -135,7 +142,9 @@ namespace OpenRA.Mods.Cameo.Dev
 
 			foreach (var seat in seats)
 			{
-				var s = seat.Signal.Value;
+				// R6 (LEARNING_MATHS_R6_DESIGN_NOTE_01 section 5): each seat's signal is clipped to its contract range before it is quantized, summed or split by the
+				// enemy share, so one out-of-range seat cannot decide the mean (and Q cannot overflow). In-range signals are unchanged.
+				var s = SeatSignal(seat.Signal.Value);
 				globalSum += Q(s);
 				if (seat.OwnFaction != null)
 					Add(ownMap, seat.OwnFaction, s);
