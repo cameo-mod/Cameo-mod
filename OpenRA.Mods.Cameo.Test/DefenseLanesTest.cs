@@ -353,7 +353,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(info.LaneAllySharePercent, Is.EqualTo(0));
 
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs");
-			Assert.That(Count(src, "if (!Info.LaneDefences || !LanesArmed"), Is.EqualTo(3), "ExtraDefencePermille, PickLane and RespondToAttack (its gate also names DangerFeedArmed, M3-b S3c)");
+			// Four guards carry the prefix: ApplyLaneHit (the guard M3-b S3c added, the 4th site), ExtraDefencePermille, PickLane, and RespondToAttack (its gate also names DangerFeedArmed, M3-b S3c; already counted).
+			Assert.That(Count(src, "if (!Info.LaneDefences || !LanesArmed"), Is.EqualTo(4), "ApplyLaneHit (added by M3-b S3c), ExtraDefencePermille, PickLane and RespondToAttack");
 			Assert.That(Count(src, "new DefenseLanes("), Is.EqualTo(1));
 			Assert.That(Count(src, "laneBoard.Join("), Is.EqualTo(1));
 			Assert.That(src, Does.Contain("if (lanes == null || !LanesArmed)\n\t\t\t\treturn null;"));
