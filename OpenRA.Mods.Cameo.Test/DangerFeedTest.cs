@@ -1,0 +1,201 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Traits.BotModules;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// BOT-WORLD-MODEL-01 step 6 (M3-b) S1/S2: the world-free ring (order, cursors, overflow, two readers), the team board, and the source pins for
+	// the writer (K1: the first statement of DeliverAttack's unsynced block; Damaged never writes; one writer call site).
+	[TestFixture]
+	public sealed class DangerFeedTest
+	{
+		static BotDangerEvent Hit(int tick, uint victim, int damage) =>
+			new(tick, victim, null, null, true, true, new CPos(1, 1), 0u, null, null, false, false, false, CPos.Zero, CPos.Zero, false, damage);
+
+		[Test]
+		public void Ring_ReturnsAppendedItemsOldestFirstAndAdvancesTheCursor()
+		{
+			var core = new DangerFeedCore<int>(8);
+			core.Append(1);
+			core.Append(2);
+			core.Append(3);
+
+			var into = new List<int>();
+			var cursor = core.ReadSince(0, into, out var dropped);
+			Assert.That(into, Is.EqualTo(new[] { 1, 2, 3 }));
+			Assert.That(cursor, Is.EqualTo(3));
+			Assert.That(dropped, Is.EqualTo(0));
+
+			core.Append(4);
+			into.Clear();
+			cursor = core.ReadSince(cursor, into, out dropped);
+			Assert.That(into, Is.EqualTo(new[] { 4 }), "a cursor reads only what came after it");
+			Assert.That(cursor, Is.EqualTo(4));
+			Assert.That(dropped, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void Ring_AnEmptyReadKeepsTheCursor()
+		{
+			var core = new DangerFeedCore<int>(4);
+			core.Append(7);
+			var into = new List<int>();
+			var cursor = core.ReadSince(1, into, out var dropped);
+			Assert.That(into, Is.Empty);
+			Assert.That(cursor, Is.EqualTo(1));
+			Assert.That(dropped, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void Ring_OverflowKeepsTheNewestItemsAndCountsTheLoss()
+		{
+			var core = new DangerFeedCore<int>(4);
+			for (var i = 1; i <= 10; i++)
+				core.Append(i);
+
+			var into = new List<int>();
+			var cursor = core.ReadSince(0, into, out var dropped);
+			Assert.That(into, Is.EqualTo(new[] { 7, 8, 9, 10 }), "the ring holds the newest capacity items");
+			Assert.That(dropped, Is.EqualTo(6), "items 1..6 were overwritten before the first read");
+			Assert.That(cursor, Is.EqualTo(10));
+		}
+
+		[Test]
+		public void Ring_TwoReadersWithDifferentCursorsEachGetTheirOwnTail()
+		{
+			var core = new DangerFeedCore<int>(4);
+			core.Append(1);
+			core.Append(2);
+			core.Append(3);
+
+			var a = new List<int>();
+			var cursorA = core.ReadSince(0, a, out _);
+			Assert.That(cursorA, Is.EqualTo(3));
+
+			core.Append(4);
+			core.Append(5);
+
+			var b = new List<int>();
+			var cursorB = core.ReadSince(0, b, out var droppedB);
+			Assert.That(b, Is.EqualTo(new[] { 2, 3, 4, 5 }));
+			Assert.That(droppedB, Is.EqualTo(1), "reader B fell behind by one item");
+			Assert.That(cursorB, Is.EqualTo(5));
+
+			var againA = new List<int>();
+			cursorA = core.ReadSince(cursorA, againA, out var droppedA);
+			Assert.That(againA, Is.EqualTo(new[] { 4, 5 }), "reader A is unaffected by reader B's cursor");
+			Assert.That(droppedA, Is.EqualTo(0));
+			Assert.That(cursorA, Is.EqualTo(5));
+		}
+
+		[Test]
+		public void Ring_RejectsAnEmptyCapacity()
+		{
+			Assert.That(() => new DangerFeedCore<int>(0), Throws.TypeOf<ArgumentOutOfRangeException>());
+		}
+
+		[Test]
+		public void Board_IsArmedPerOwnerAndRecordsInOrder()
+		{
+			var board = new DangerFeedBoard();
+			Assert.That(board.Sequence, Is.EqualTo(0));
+			Assert.That(board.ArmedFor(null), Is.False, "nothing is armed until a writer arms it");
+
+			var ev1 = Hit(10, 1u, 5);
+			var ev2 = Hit(11, 2u, 7);
+			board.Record(ev1);
+			board.Record(ev2);
+			Assert.That(board.Sequence, Is.EqualTo(2));
+
+			var into = new List<BotDangerEvent>();
+			var cursor = board.ReadSince(0, into, out var dropped);
+			Assert.That(into, Is.EqualTo(new[] { ev1, ev2 }));
+			Assert.That(cursor, Is.EqualTo(2));
+			Assert.That(dropped, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void Board_RingCapacityIsTheDocumentedBudget()
+		{
+			Assert.That(DangerFeedBoard.RingCapacity, Is.EqualTo(512), "a fixed perf budget: change it only with a parity re-run");
+		}
+
+		static string RepoFile(string relative)
+		{
+			var dir = new DirectoryInfo(AppContext.BaseDirectory);
+			while (dir != null && !File.Exists(Path.Combine(dir.FullName, "mod.config")))
+				dir = dir.Parent;
+
+			Assert.That(dir, Is.Not.Null, "repository root (mod.config) not found above " + AppContext.BaseDirectory);
+			return File.ReadAllText(Path.Combine(dir.FullName, relative)).Replace("\r\n", "\n");
+		}
+
+		static string Between(string text, string start, string end)
+		{
+			var from = text.IndexOf(start, StringComparison.Ordinal);
+			Assert.That(from, Is.GreaterThanOrEqualTo(0), "start marker: " + start);
+			var to = text.IndexOf(end, from + start.Length, StringComparison.Ordinal);
+			Assert.That(to, Is.GreaterThan(from), "end marker: " + end);
+			return text.Substring(from, to - from);
+		}
+
+		static int Count(string text, string term) => text.Split(new[] { term }, StringSplitOptions.None).Length - 1;
+
+		[Test]
+		public void K1_TheWriterIsTheFirstStatementOfTheUnsyncedBlockOfDeliverAttack()
+		{
+			var bot = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.cs");
+			var deliver = Between(bot, "void DeliverAttack(Actor self, AttackInfo e, bool gatedPath)", "/// <summary>HOTFIX-RR-01 B");
+			var block = Between(deliver, "Sync.RunUnsynced(", "foreach (var t in attackResponseModules)");
+			Assert.That(block, Does.Contain("RecordDangerEvent(self, e);"), "the writer sits in the unsynced block");
+			var before = block.Substring(0, block.IndexOf("RecordDangerEvent(self, e);", StringComparison.Ordinal));
+			Assert.That(before, Does.Not.Contain(";"), "no statement runs before the writer (it is the first statement of the block)");
+			Assert.That(Count(bot, "RecordDangerEvent(self, e);"), Is.EqualTo(1), "one writer call site (DeliverAttack), so one record per delivered notice");
+		}
+
+		[Test]
+		public void K1_DamagedNeverWritesTheFeed()
+		{
+			var bot = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.cs");
+			var damaged = Between(bot, "void INotifyDamage.Damaged(Actor self, AttackInfo e)", "// 6.3: today's Damaged body");
+			Assert.That(damaged, Does.Not.Contain("RecordDangerEvent"), "a writer in Damaged would record notices the readers never receive (queued drops)");
+			Assert.That(damaged, Does.Not.Contain("dangerBoard"));
+		}
+
+		[Test]
+		public void S2_TheWriterIsArmedOnceFromActivateAndOnlyWithTheSwitch()
+		{
+			var bot = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.cs");
+			Assert.That(Count(bot, "ArmDangerFeed(p);"), Is.EqualTo(1), "armed once, from Activate, before any hit");
+			Assert.That(bot, Does.Contain("public readonly bool DangerFeed01 = false;"), "the writer switch is off in code");
+
+			var feed = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.DangerFeed.cs");
+			Assert.That(feed, Does.Contain("if (!info.DangerFeed01)"), "no board and no arming without the switch");
+			Assert.That(feed, Does.Contain("if (dangerBoard == null || !dangerBoard.ArmedFor(self.Owner))"));
+		}
+
+		[Test]
+		public void S2_TheWriterRecordsRawFactsOnly()
+		{
+			var feed = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.DangerFeed.cs");
+			var body = Between(feed, "void RecordDangerEvent(Actor self, AttackInfo e)", "\t}\n}");
+			Assert.That(body, Does.Not.Contain("new List"), "no allocation per hit");
+			Assert.That(body, Does.Not.Contain("ToString"), "no string work per hit");
+			Assert.That(body, Does.Contain("attacker.CanBeViewedByPlayer(self.Owner)"), "the visibility fact is computed once, at delivery");
+		}
+	}
+}
