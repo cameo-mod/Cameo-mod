@@ -1204,7 +1204,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool capSpare;
 
 		// B6 (Orchestrator 12-12, Fable note (b)): the spend trigger CapSpareCash is a registered learnable. The learned value is a permille
-		// multiplier on the code prior (Info.CapSpareCash, 1000 = today's value). No provider, no learned value, or the switch off = the prior.
+		// multiplier on the code prior (Info.CapSpareCash, 1000 = today's value). No provider or no learned value = the prior. Its own learnable: not gated by the B6 switch (Fable F3).
 		public const string CapSpareKnob = "cash.cap_spare_cash";
 		IBotLearnedKnobs capSpareKnobs;
 		bool capSpareKnobsLooked;
@@ -1217,8 +1217,8 @@ namespace OpenRA.Mods.CA.Traits
 				capSpareKnobsLooked = true;
 			}
 
-			var permille = capSpareKnobs != null && capSpareKnobs.TryResolvePermille(CapSpareKnob, out var learned) ? Math.Max(0, learned) : 1000;
-			return (int)Math.Min(int.MaxValue, (long)Info.CapSpareCash * permille / 1000);
+			var permille = capSpareKnobs != null && capSpareKnobs.TryResolvePermille(CapSpareKnob, out var learned) ? learned : 1000;
+			return CashLiveness.CapSpareLine(Info.CapSpareCash, permille);
 		}
 
 		/// <summary>CASH-LIVENESS-01 (cl_cap_spend): this bot is at its unit-count cap with spare cash. Once per tick; false with the row off.</summary>
