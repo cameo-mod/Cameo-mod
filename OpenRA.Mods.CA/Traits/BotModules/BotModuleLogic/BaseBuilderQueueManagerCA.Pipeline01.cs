@@ -453,7 +453,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var startCost = baseBuilder.ProductionCost(queue, start);
 			// CONSOLIDATE-03 P2 (a): A6 is the cash ledger's building admission (the same test, CashLedger.AdmitBuilding).
-			if (!CashLedger.AdmitBuilding(s.Bank, startCost, OutmatchCA.StageReserve(c.Stage, CashLedger.BuildingReserve(c.Stage, s.ProductionCashReserve, s.ReserveLean), s.OutmatchReserve)).Ok)
+			if (!(baseBuilder.UnitAdmissionB6On && c.Stage == BaseBuildStage.S9ExtraDefence) && !CashLedger.AdmitBuilding(s.Bank, startCost, OutmatchCA.StageReserve(c.Stage, CashLedger.BuildingReserve(c.Stage, s.ProductionCashReserve, s.ReserveLean), s.OutmatchReserve)).Ok) // B6 gate 19: the S9 start has no A6 test on the armed path (no tier reserve, no OUTMATCH extra); the need hold and its UnitCapSpare waiver stay upstream
 			{
 				// TECHCHAIN-PAYGO-01 (bb_techchain_paygo): an S3/S5 tech-chain start rides with any bank above 0 while no other tech-chain item is in flight.
 				// Off, or any other start: the full-cost test as before. A held tech-chain start writes the DEV row pipeline_a6_hold.
