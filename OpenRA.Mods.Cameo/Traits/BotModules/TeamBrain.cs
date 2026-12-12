@@ -189,4 +189,171 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return max;
 		}
 	}
+
+	/// <summary>
+	/// M3-d D1: the paged field step of the team threat board, world-free (tested). Each region gets the three steps the per-bot influence
+	/// layer applies (<see cref="BotInfluenceLayers"/>, shared helpers): the EMA toward its remembered value, the staleness blend, and the one-hop
+	/// spread over its neighbours. A cycle is two phases over the regions (blend, then spread), run in pages, and the published values swap in only
+	/// when the whole cycle has run, so readers always see the last complete cycle and never a partial one.
+	/// </summary>
+	public sealed class ThreatFieldCore
+	{
+		public sealed class Input
+		{
+			public int[] Ground, Air, Staleness;
+			public Func<int, IReadOnlyList<int>> Neighbours;
+			public int AlphaPercent, DecayTicks, SpreadPercent;
+		}
+
+		readonly int count;
+		float[] histGround, histAir;   // the EMA history as of the last complete cycle
+		float[] nextGround, nextAir;   // the history this cycle publishes; swapped in at completion
+		int[] blendGround, blendAir;   // phase one: each region's staleness-blended threat
+		int[] pendGround, pendAir;     // phase two: each region's spread value, being written
+		int[] pubGround, pubAir;       // published: the last complete cycle's spread values
+		Input input;
+		float alpha;
+		int decayTicks, spreadPercent;
+		int cursor;
+		bool open;
+
+		public ThreatFieldCore(int regionCount)
+		{
+			count = Math.Max(0, regionCount);
+			histGround = new float[count];
+			histAir = new float[count];
+			nextGround = new float[count];
+			nextAir = new float[count];
+			blendGround = new int[count];
+			blendAir = new int[count];
+			pendGround = new int[count];
+			pendAir = new int[count];
+			pubGround = new int[count];
+			pubAir = new int[count];
+		}
+
+		public int Count => count;
+
+		public bool Open => open;
+
+		/// <summary>
+		/// Starts a cycle over <paramref name="source"/> (each array of length Count). A partial cycle is dropped; the published values are untouched.
+		/// The arrays are read in place across pages, so the caller must not change them until the cycle for that generation completes
+		/// (a new team-memory generation is the only thing that changes them).
+		/// </summary>
+		public void Start(Input source)
+		{
+			if (source.Ground.Length != count || source.Air.Length != count || source.Staleness.Length != count)
+				throw new ArgumentException("every threat and staleness array must hold one entry per region", nameof(source));
+
+			input = source;
+			alpha = Math.Clamp(source.AlphaPercent, 0, 100) / 100f;
+			decayTicks = source.DecayTicks;
+			spreadPercent = Math.Clamp(source.SpreadPercent, 0, 100);
+			cursor = 0;
+			open = true;
+		}
+
+		/// <summary>Runs up to <paramref name="pageSize"/> steps of the open cycle. True when the cycle completed and its values are published.</summary>
+		public bool Step(int pageSize)
+		{
+			if (!open)
+				return false;
+
+			var total = 2 * count;
+			var stop = Math.Min(total, cursor + Math.Max(1, pageSize));
+			for (; cursor < stop; cursor++)
+				if (cursor < count)
+					Blend(cursor);
+				else
+					Spread(cursor - count);
+
+			if (cursor < total)
+				return false;
+
+			(pubGround, pendGround) = (pendGround, pubGround);
+			(pubAir, pendAir) = (pendAir, pubAir);
+			(histGround, nextGround) = (nextGround, histGround);
+			(histAir, nextAir) = (nextAir, histAir);
+			input = null;
+			open = false;
+			return true;
+		}
+
+		/// <summary>The published threat of one region in one domain: zero outside the field or before the first complete cycle.</summary>
+		public int ThreatAt(int index, bool airborne)
+		{
+			if (index < 0 || index >= count)
+				return 0;
+
+			return airborne ? pubAir[index] : pubGround[index];
+		}
+
+		void Blend(int i)
+		{
+			nextGround[i] = BotInfluenceLayers.EmaToward(input.Ground[i], histGround[i], alpha);
+			nextAir[i] = BotInfluenceLayers.EmaToward(input.Air[i], histAir[i], alpha);
+			blendGround[i] = BotInfluenceLayers.BlendWithHistory(input.Ground[i], nextGround[i], input.Staleness[i], decayTicks);
+			blendAir[i] = BotInfluenceLayers.BlendWithHistory(input.Air[i], nextAir[i], input.Staleness[i], decayTicks);
+		}
+
+		void Spread(int i)
+		{
+			// SpreadOne returns the own value unchanged at spreadPercent 0.
+			var (g, a) = BotInfluenceLayers.SpreadOne(blendGround, blendAir, i, input.Neighbours(i), count, spreadPercent);
+			pendGround[i] = g;
+			pendAir[i] = a;
+		}
+	}
+
+	/// <summary>
+	/// M3-d D1: the team's threat board by region index and domain. The writer is the lowest member key (the team key's rule). Only the writer
+	/// works, and only once per team-memory generation: it runs one page of the cycle per call. Every member reads the same published values through
+	/// <see cref="ThreatAt"/>. A writer that leaves hands over: the next lowest member restarts the open cycle from its first page, so the field
+	/// published is the same whichever member wrote it. Inputs are the team memory the writer holds; the board never scans actors.
+	/// </summary>
+	public sealed class TeamThreatBoard
+	{
+		readonly ThreatFieldCore core;
+		int published = int.MinValue;
+		int cycleGeneration = int.MinValue;
+		string cycleWriter;
+
+		public TeamThreatBoard(int regionCount)
+		{
+			core = new ThreatFieldCore(regionCount);
+		}
+
+		/// <summary>The team-memory generation of the published field; int.MinValue before the first complete cycle.</summary>
+		public int Generation => published;
+
+		public int ThreatAt(int index, bool airborne)
+		{
+			return core.ThreatAt(index, airborne);
+		}
+
+		/// <summary>
+		/// One call per tick by each member. A member that is not the writer, or a generation already published, does nothing and returns false.
+		/// Otherwise runs one page of the cycle; true on the call that publishes the field.
+		/// </summary>
+		public bool Publish(string selfKey, IEnumerable<string> memberKeys, int generation, ThreatFieldCore.Input input, int pageSize)
+		{
+			var writer = TeamBrain.TeamKey(memberKeys);
+			if (writer == null || !string.Equals(writer, selfKey, StringComparison.Ordinal) || generation == published)
+				return false;
+
+			if (!core.Open || cycleGeneration != generation || !string.Equals(cycleWriter, writer, StringComparison.Ordinal))
+			{
+				core.Start(input);
+				cycleGeneration = generation;
+				cycleWriter = writer;
+			}
+
+			if (!core.Step(pageSize))
+				return false;
+
+			published = generation;
+			return true;
+		}
+	}
 }
