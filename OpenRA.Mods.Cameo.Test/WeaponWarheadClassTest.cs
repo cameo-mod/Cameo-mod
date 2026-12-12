@@ -164,7 +164,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void SomeLoadedCombatWeaponCounts()
 		{
 			var rules = MiniYamlMirrorRuleset.FromRepo(RepoRoot());
-			Assert.That(rules.Weapons.Values.Any(BotWarheadClass.WeaponCounts), Is.True);
+			Assert.That(ResolvedWeapons(rules).Any(BotWarheadClass.WeaponCounts), Is.True);
 		}
 
 		[Test]
