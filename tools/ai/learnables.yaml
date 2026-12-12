@@ -1788,3 +1788,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    est.unlocated_place_permille:
+        rank: 170
+        name: "How much of the place term of UnlocatedAt counts: the share of an enemy's unlocated army assumed near a cell (design E1 3.2; 1000 = the plain distance share; no reader until E3)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BotFogMemory.Estimate.cs:BotFogMemory
+        knob: EstUnlocatedPlacePermille
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
+        credit_metric: fights_lost_at_a_quote_at_or_above_the_line_near_the_place_wired_in_E3
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

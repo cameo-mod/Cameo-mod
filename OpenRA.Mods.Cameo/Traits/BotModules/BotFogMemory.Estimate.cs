@@ -31,6 +31,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public const string IncomePerHarvester = "est.income_per_harvester_milli";
 		public const string OwnWindow = "est.own_window_ticks";
 		public const string KillBlindTrust = "est.kill_blind_trust_permille";
+		public const string UnlocatedPlace = "est.unlocated_place_permille";
 	}
 
 	/// <summary>
@@ -101,6 +102,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>est.own_window_ticks: the sliding window of the bot's own production figures (read by BotSituation each rebuild).</summary>
 		internal int EstimateOwnWindowTicks() => EstimateKnob(EnemyEstimateKnobs.OwnWindow, info.EstOwnWindowTicks, 750, 9000);
 
+		/// <summary>est.unlocated_place_permille: the share of the place term of UnlocatedAt that counts (read once per pass, at the frame's start).</summary>
+		int EstimatePlacePermille() => EstimateKnob(EnemyEstimateKnobs.UnlocatedPlace, info.EstUnlocatedPlacePermille, 0, 1000);
+
+		// est.kill_blind_trust_permille is resolved once per pass (AdvanceEstimate); the kill note reads the stored value. -1 = no pass yet: the first kill resolves it once.
+		int killBlindTrust = -1;
+
+		int KillBlindTrust() => killBlindTrust >= 0 ? killBlindTrust : RefreshKillBlindTrust();
+
+		int RefreshKillBlindTrust() => killBlindTrust = EstimateKnob(EnemyEstimateKnobs.KillBlindTrust, info.EstKillBlindTrustPermille, 0, 1000);
+
+		// One reused id list for the settle and prune steps of a pass, so the pass allocates nothing in the steady state. Never held across a call.
+		readonly List<uint> estimateScratch = new();
+
 		// Death evidence 2 (design 2.2 / D1): enemy units the team saw leave the world for good, noted by the hook, used by the next pass. Counted = the removal was already
 		// booked (AdvanceEstimate, for a record whose cell the viewer does not see); the note stays while any table holds the id so the forget step does not book it twice.
 		// Bounded by the prune in AdvanceEstimate.
@@ -147,33 +161,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// E1 F2: a kill of a unit the core holds as Unlocated is settled first (same-pass precedence: kill, seen dying, owner change, timeout).
 			if (killed.Count > 0)
 			{
-				List<uint> booked = null;
+				estimateScratch.Clear();
 				foreach (var note in killed)
 					if (note.Value.Owner == enemy && state.Core.IsUnlocated(note.Key))
 					{
 						state.Core.KillNoted(note.Key, note.Value.Leaves);
-						booked ??= new List<uint>();
-						booked.Add(note.Key);
+						estimateScratch.Add(note.Key);
 					}
 
-				if (booked != null)
-					foreach (var done in booked)
-						killed.Remove(done);
+				foreach (var done in estimateScratch)
+					killed.Remove(done);
 			}
 
 			// A death the team saw for a unit the core already holds as Unlocated: the note came after the unit left the table, so only the core can settle it.
-			List<uint> settled = null;
+			estimateScratch.Clear();
 			foreach (var pair in goneInView)
 				if (pair.Value.Owner == enemy && state.Core.IsUnlocated(pair.Key))
 				{
 					state.Core.Removed(pair.Key, EnemyArmyEstimateCore.RemovalKind.SeenDying);
-					settled ??= new List<uint>();
-					settled.Add(pair.Key);
+					estimateScratch.Add(pair.Key);
 				}
 
-			if (settled != null)
-				foreach (var id in settled)
-					goneInView.Remove(id);
+			foreach (var id in estimateScratch)
+				goneInView.Remove(id);
 
 			return state;
 		}
@@ -286,7 +296,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// A kill a team member saw removes the full value. A blind kill removes the learned share (prior 1000 = the plain rule).
 			var seen = victim.OccupiesSpace != null && CellInTeamView(victim.Location);
-			var leaves = seen ? 1000 : EstimateKnob(EnemyEstimateKnobs.KillBlindTrust, info.EstKillBlindTrustPermille, 0, 1000);
+			var leaves = seen ? 1000 : KillBlindTrust();
 			killed[id] = (owner, viewer.World.WorldTick, leaves, false);
 
 			// Kill before seen dying: an older note of the same id is void, and the removal hook below skips a killed id.
@@ -379,6 +389,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			int production = 0, refineries = 0, harvesters = 0;
 			long located = 0;
+
+			// E1-b: the centre of the remembered base buildings is the enemy's base point of the published frame (sums as long).
+			long baseX = 0, baseY = 0;
+			var baseCount = 0;
 			foreach (var record in Table(enemy).Values)
 			{
 				if (record.Building)
@@ -387,6 +401,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						production++;
 					if (record.Refinery)
 						refineries++;
+					if (record.BaseBuilding)
+					{
+						baseX += record.Location.X;
+						baseY += record.Location.Y;
+						baseCount++;
+					}
+
 					// E1 (addendum 04): the enemy's base core is seen when any team member sees the cell of a remembered base building. With no remembered base building the core
 					// stays stale (the unscouted assumption stands): an empty start cell in view is no knowledge of the enemy's base.
 					if (record.BaseBuilding && CellInTeamView(record.Location))
@@ -440,12 +461,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var baseStaleTicks = EstimateKnob(EnemyEstimateKnobs.BaseStale, info.EstBaseStaleTicks, 1500, 12000);
 			var incomePerRefinery = EstimateKnob(EnemyEstimateKnobs.IncomePerRefinery, info.EstIncomePerRefineryMilli, 300, 6000);
 			var incomePerHarvester = EstimateKnob(EnemyEstimateKnobs.IncomePerHarvester, info.EstIncomePerHarvesterMilli, 150, 3000);
+			RefreshKillBlindTrust();
 
 			var coreStale = state.CoreSeenTick < 0 || tick - state.CoreSeenTick > baseStaleTicks;
 			var inputs = new EnemyArmyEstimateCore.Inputs(production, refineries, harvesters, own.ProductionBuildings, own.Refineries, own.Harvesters, coreStale,
 				own.RatePerBuildingMilli, incomePerRefinery, incomePerHarvester, own.ArmySpendSharePermille);
 			var snapshot = state.Core.Advance(tick, Math.Max(0, tick - state.LastAdvanceTick), inputs);
 			state.LastAdvanceTick = tick;
+
+			// E1-b: this enemy's numbers go into the open pass's frame (published whole by EstimateFrameEnd).
+			EstimatePublish(enemy, state, snapshot, located, baseX, baseY, baseCount);
 
 			PruneGone(tick, settings.MemoryTicks);
 			PruneKilled(tick, settings.MemoryTicks);
@@ -457,17 +482,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (goneInView.Count == 0)
 				return;
 
-			List<uint> old = null;
+			estimateScratch.Clear();
 			foreach (var pair in goneInView)
 				if (tick - pair.Value.Tick > memoryTicks && !(tables.TryGetValue(pair.Value.Owner, out var held) && held.ContainsKey(pair.Key)))
 				{
-					old ??= new List<uint>();
-					old.Add(pair.Key);
+					estimateScratch.Add(pair.Key);
 				}
 
-			if (old != null)
-				foreach (var id in old)
-					goneInView.Remove(id);
+			foreach (var id in estimateScratch)
+				goneInView.Remove(id);
 		}
 
 		// E1 F2: a kill note older than the memory time whose id no table holds any more (its enemy was never passed again) is dropped.
@@ -476,17 +499,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (killed.Count == 0)
 				return;
 
-			List<uint> old = null;
+			estimateScratch.Clear();
 			foreach (var note in killed)
 				if (tick - note.Value.Tick > memoryTicks && !(tables.TryGetValue(note.Value.Owner, out var held) && held.ContainsKey(note.Key)))
 				{
-					old ??= new List<uint>();
-					old.Add(note.Key);
+					estimateScratch.Add(note.Key);
 				}
 
-			if (old != null)
-				foreach (var id in old)
-					killed.Remove(id);
+			foreach (var id in estimateScratch)
+				killed.Remove(id);
 		}
 
 		void WriteEstimateRow(OpenRA.Player enemy, int tick, EstimateState state, EnemyArmyEstimateCore.Snapshot snapshot, long located)

@@ -158,6 +158,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public long Unseen => unseenMilli / 1000;
 
+		/// <summary>E1-b: the assumed army production of this enemy per tick, times 1000, as of the last Advance (Rate of design 2.4).</summary>
+		public long RateMilli => rateMilli;
+
 		public bool IsUnlocated(uint id) => unlocated.ContainsKey(id);
 
 		/// <summary>

@@ -136,7 +136,7 @@ namespace OpenRA.Mods.Cameo.Test
 			{
 				EnemyEstimateKnobs.Hold, EnemyEstimateKnobs.Memory, EnemyEstimateKnobs.Mirror, EnemyEstimateKnobs.BaseStale, EnemyEstimateKnobs.UnseenCap,
 				EnemyEstimateKnobs.SpendShareFloor, EnemyEstimateKnobs.IncomePerRefinery, EnemyEstimateKnobs.IncomePerHarvester, EnemyEstimateKnobs.OwnWindow,
-				EnemyEstimateKnobs.KillBlindTrust,
+				EnemyEstimateKnobs.KillBlindTrust, EnemyEstimateKnobs.UnlocatedPlace,
 			};
 
 			foreach (var key in keys)
@@ -262,7 +262,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// Only a unit the estimate holds is noted; nothing is scanned and the latent pool is not touched.
 			Assert.That(host, Does.Contain("var known = state.Core.IsUnlocated(id)\n\t\t\t\t|| (!state.Moved.Contains(id) && tables.TryGetValue(owner, out var table) && table.TryGetValue(id, out var record) && EstimateUnit(record));\n\t\t\tif (!known)\n\t\t\t\treturn;"));
-			Assert.That(host, Does.Contain("var leaves = seen ? 1000 : EstimateKnob(EnemyEstimateKnobs.KillBlindTrust, info.EstKillBlindTrustPermille, 0, 1000);"));
+			Assert.That(host, Does.Contain("var leaves = seen ? 1000 : KillBlindTrust();"));
+			Assert.That(host, Does.Contain("int RefreshKillBlindTrust() => killBlindTrust = EstimateKnob(EnemyEstimateKnobs.KillBlindTrust, info.EstKillBlindTrustPermille, 0, 1000);"), "resolved once per pass, not per kill");
 
 			// Kill before seen dying: the note voids an older seen-dying note and the removal hook skips a killed id, before it reads the actor's death.
 			var hook = host.Substring(host.IndexOf("void OnActorRemoved(Actor actor)", StringComparison.Ordinal));

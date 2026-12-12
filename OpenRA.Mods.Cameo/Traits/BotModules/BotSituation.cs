@@ -327,6 +327,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Estimate: the share per mille of a unit's value that leaves the estimate when the bot's own unit killed it and no team member saw the cell, 0-1000 (est.kill_blind_trust_permille). 1000 = the plain rule.")]
 		public readonly int EstKillBlindTrustPermille = 1000;
 
+		[Desc("Estimate: how much of the place term of UnlocatedAt counts, per mille, 0-1000 (est.unlocated_place_permille). 1000 = the plain distance share.")]
+		public readonly int EstUnlocatedPlacePermille = 1000;
+
 		public readonly int ClusterRadius = 12;
 		public readonly int PressureRadius = 15;
 		public readonly int LossWindowTicks = 750;
@@ -657,7 +660,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider
+	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider
 	{
 		static readonly string[] DefaultPersonalities = { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" };
 		internal static readonly string[] DemandNames = { "antiair", "antiarmour", "antiinfantry", "detector", "artillery" };
@@ -671,6 +674,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!IsTraitDisabled)
 				fogMemory?.NoteKill(victim);
 		}
+
+		// E1-b seam begin. IBotEnemyStrengthEstimate: every getter is a thin read of the published frame (one reference, one slot lookup; nothing walks a table
+		// or the Unlocated set). UnlocatedAt is bounded by enemies x map spawn points. A disabled module is not armed and readers keep their own value.
+		bool IBotEnemyStrengthEstimate.Armed => !IsTraitDisabled && fogMemory.EstimateArmed;
+		int IBotEnemyStrengthEstimate.Tick => fogMemory.EstimateCurrent?.Tick ?? 0;
+		EnemyEstimateFrame IBotEnemyStrengthEstimate.Current => IsTraitDisabled ? null : fogMemory.EstimateCurrent;
+		int IBotEnemyStrengthEstimate.Slot(OpenRA.Player other) => fogMemory.EstimateSlot(other);
+		long IBotEnemyStrengthEstimate.EnemyArmy(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.Army(fogMemory.EstimateSlot(enemy)) ?? 0;
+		long IBotEnemyStrengthEstimate.EnemyArmyTotal => fogMemory.EstimateCurrent?.Total ?? 0;
+		long IBotEnemyStrengthEstimate.UnlocatedArmy(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.Unlocated(fogMemory.EstimateSlot(enemy)) ?? 0;
+		long IBotEnemyStrengthEstimate.UnlocatedAt(CPos cell) => fogMemory.EstimateCurrent?.UnlocatedAt(player.World.Map.Clamp(cell)) ?? 0;
+		long IBotEnemyStrengthEstimate.SeenNow(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.SeenNow(fogMemory.EstimateSlot(enemy)) ?? 0;
+		int IBotEnemyStrengthEstimate.AgeTicks(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.AgeTicks(fogMemory.EstimateSlot(enemy)) ?? int.MaxValue;
+		long IBotEnemyStrengthEstimate.ProductionRateMilli(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.RateMilli(fogMemory.EstimateSlot(enemy)) ?? 0;
+		// E1-b seam end.
 
 		// E1 (lead ruling 2026-10-12): the sticky air-intel latch — enemy InternalNames whose
 		// air capability was fog-fairly seen this match. Deliberately not in MasterAiBotSavedState:
@@ -1336,6 +1354,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// BOT_ARMY_ESTIMATE E0 (shadow): the bot's own production figures, once per rebuild; nothing runs with EnemyEstimate off.
 			var estimateOwn = fogged && fogMemory.EstimateOn ? BuildEstimateOwn(tick, ownBuildings, ownHarvesters, ownRefineries) : default;
+
+			// E1-b: one estimate pass = this rebuild. The candidate start cells are written from the relations of this moment; the frame is published whole after the loop.
+			if (fogged)
+				fogMemory.EstimateFrameBegin(tick);
+
 			foreach (var enemy in enemies)
 			{
 				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : Array.Empty<Actor>();
@@ -1388,6 +1411,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				profile.KnownRegions = regions.KnownRegionCount(enemy);
 				profiles.Add(enemy, profile);
 			}
+
+			// E1-b: the pass is complete; the new frame replaces the old one in one reference swap (nothing happens when no pass was opened).
+			fogMemory.EstimateFrameEnd();
 
 			// §12.14: seen army growth per enemy since the last snapshot; players that left the
 			// enemy list drop out of the remembered table with the rebuild below.
