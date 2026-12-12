@@ -125,6 +125,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal IReadOnlyList<float> ThreatGroundHistory => histGround;
 		internal IReadOnlyList<float> ThreatAirHistory => histAir;
 
+		/// <summary>
+		/// One region's published spread value: its own believed threat plus <paramref name="spreadPercent"/> of each
+		/// in-range neighbour's, one adjacency hop. Each neighbour term is divided by 100 on its own (integer division),
+		/// as the published values always were. Moved unchanged out of the spread loop (BOT-WORLD-MODEL-01 step 8, D1a).
+		/// </summary>
+		internal static (int Ground, int Air) SpreadOne(int[] threatGround, int[] threatAir, int index,
+			IReadOnlyList<int> neighbours, int count, int spreadPercent)
+		{
+			var g = threatGround[index];
+			var a = threatAir[index];
+			if (spreadPercent > 0)
+				foreach (var neighbor in neighbours)
+					if (neighbor >= 0 && neighbor < count)
+					{
+						g += threatGround[neighbor] * spreadPercent / 100;
+						a += threatAir[neighbor] * spreadPercent / 100;
+					}
+
+			return (g, a);
+		}
+
 		/// <summary>The EMA step: hist = α·current + (1-α)·hist, written as the stable one-line form.</summary>
 		internal static float EmaToward(float current, float history, float alpha)
 		{
@@ -247,16 +268,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var spreadPercent = Math.Clamp(info.InfluenceSpreadPercent, 0, 100);
 			for (var i = 0; i < count; i++)
 			{
-				var g = threatGround[i];
-				var a = threatAir[i];
-				if (spreadPercent > 0)
-					foreach (var neighbor in regions.NeighborsOf(i))
-						if (neighbor >= 0 && neighbor < count)
-						{
-							g += threatGround[neighbor] * spreadPercent / 100;
-							a += threatAir[neighbor] * spreadPercent / 100;
-						}
-
+				var (g, a) = spreadPercent > 0
+					? SpreadOne(threatGround, threatAir, i, regions.NeighborsOf(i), count, spreadPercent)
+					: (threatGround[i], threatAir[i]);
 				threatGroundSpread[i] = g;
 				threatAirSpread[i] = a;
 			}
