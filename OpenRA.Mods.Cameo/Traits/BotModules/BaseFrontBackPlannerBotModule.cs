@@ -369,6 +369,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>Approach cells a provider at <paramref name="cell"/> would newly cover (overlap with an own circle is waste).</summary>
+		/// <summary>PERF-BB-01 lane E (#2): the in-range and newly covered counts of one cell in ONE pass over the approach. Same counts as the two loops it
+		/// replaces (the in-range loop and NewCoverageCount); the approach was scanned twice per candidate before.</summary>
+		public static (int InRange, int NewCoverage) CoverageCounts(CPos cell, int rangeCells, IReadOnlyCollection<CPos> approach, IReadOnlySet<CPos> covered)
+		{
+			var inRange = 0;
+			var newCov = 0;
+			var r2 = rangeCells * rangeCells;
+			foreach (var c in approach)
+			{
+				if ((c - cell).LengthSquared > r2)
+					continue;
+
+				inRange++;
+				if (!covered.Contains(c))
+					newCov++;
+			}
+
+			return (inRange, newCov);
+		}
+
 		public static int NewCoverageCount(CPos cell, int rangeCells, IReadOnlyCollection<CPos> approach, IReadOnlySet<CPos> covered)
 		{
 			var n = 0;
@@ -404,13 +424,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (setback < minSetback || setback > maxSetback)
 					continue;
 
-				var inRange = 0;
-				var r2 = rangeCells * rangeCells;
-				foreach (var c in approach)
-					if ((c - cell).LengthSquared <= r2)
-						inRange++;
-
-				var newCov = NewCoverageCount(cell, rangeCells, approach, covered);
+				var (inRange, newCov) = CoverageCounts(cell, rangeCells, approach, covered);
 				var score = newCov * CoverageScore - setback;
 				if (best == null || score > bestScore || (score == bestScore && CompareCell(cell, best.Value) < 0))
 				{
