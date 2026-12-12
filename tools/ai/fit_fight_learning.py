@@ -6,6 +6,13 @@ faction__vs__faction to faction, family and any; only cells with the published
 minimum evidence are emitted.  Runtime consumes threshold rows behind BR_learn_fight.
 Calibration/value rows are provenance for the existing tier-1 engagement-prior fit:
 fit_engagement_priors.py remains the sole delivery×armour correction writer.
+
+Retreat/engage threshold (Fable finding (a), Orchestrator-approved 12-12): the value is fitted from fight OUTCOMES, never from the bot's own predicted ratio.
+Each non-defend engagement is labelled good (enemy_killed_value >= own_lost_value) or bad (own lost more AND at least NOISE_LOSS_PCT of the committed value; smaller
+losses are noise and carry no label). The threshold is the 1-D cutoff on the start ratio (percent, 1..100) that classifies most labels (engage at or above, retreat
+below). Censor rule: only ratios actually observed are candidates, because a fight below the old threshold was never taken, so the fit cannot walk below observed
+support. Evidence floor: MIN_LABELS good and MIN_LABELS bad per scope, else the scope has no local value and takes its parent (or the reference). The statistics are
+offline fitter constants, not bot behaviour.
 """
 from __future__ import annotations
 
@@ -20,6 +27,10 @@ CALIBRATION_MIN = 200
 EFFECTIVE_VALUE_MIN = 250
 THRESHOLD_MIN = 150
 NEUTRAL = 1000
+# Offline fitter statistics for the retreat threshold (not bot behaviour): the smallest loss share of the committed value that makes a lost fight a 'bad' label,
+# and the number of good and of bad labels a scope needs before it has a local threshold.
+NOISE_LOSS_PCT = 25
+MIN_LABELS = 5
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FINGERPRINT = re.compile(r"[0-9a-fA-F]{8,64}\Z")
 
@@ -87,6 +98,37 @@ def integer(value):
     return value if type(value) is int else None
 
 
+def outcome_label(row: dict, own_value: int, killed: int, lost: int) -> int:
+    """+1 = the fight was good (killed at least what was lost), -1 = bad (lost more and a material share of the committed value), 0 = no label.
+
+    A defend fight is forced, so it says nothing about the engage/retreat choice."""
+    if row.get("kind") == "defend":
+        return 0
+    killed, lost = max(0, killed), max(0, lost)
+    if killed >= lost:
+        return 1
+    if lost * 100 >= own_value * NOISE_LOSS_PCT:
+        return -1
+    return 0
+
+
+def stump_cutoff(labelled: list[tuple[int, int]]):
+    """The cutoff percent (an observed ratio) that classifies most labels: engage at or above it (good), retreat below it (bad).
+
+    None when either label has fewer than MIN_LABELS. Ties go to the cutoff nearest the reference, then the lower one."""
+    good = sum(1 for _, label in labelled if label > 0)
+    bad = len(labelled) - good
+    if good < MIN_LABELS or bad < MIN_LABELS:
+        return None
+    best = None
+    for cutoff in sorted({pct for pct, _ in labelled}):
+        score = sum(1 for pct, label in labelled if (pct >= cutoff) == (label > 0))
+        key = (-score, abs(cutoff - REFERENCE_RETREAT_PCT), cutoff)
+        if best is None or key < best[0]:
+            best = (key, cutoff)
+    return best[1]
+
+
 def facts(row: dict, allowed_factions: set[str]):
     seen = row.get("seen") or {}
     start = seen.get("start") or {}
@@ -115,7 +157,7 @@ def facts(row: dict, allowed_factions: set[str]):
         return None
     expected = max(1, enemy_value * (1000 - predicted) // 1000)
     actual = min(enemy_value, max(0, killed))
-    return record_id, fingerprint.lower(), own, enemy, expected, actual, actual - min(own_value, max(0, lost)), own_value, ratio
+    return record_id, fingerprint.lower(), own, enemy, expected, actual, actual - min(own_value, max(0, lost)), own_value, ratio, outcome_label(row, own_value, killed, lost)
 
 
 # TIER-01 D1: the runtime default tier retreat value (SquadManagerBotModuleCA DefaultRetreatRatioPct, BotLimits default).
@@ -124,7 +166,7 @@ REFERENCE_RETREAT_PCT = 50
 
 def fit(records):
     totals = defaultdict(Totals)
-    threshold_observations = defaultdict(list)
+    labelled = defaultdict(list)
     allowed_factions = canonical_factions()
     unique, seen_ids = [], set()
     for row in records:
@@ -139,7 +181,7 @@ def fit(records):
     if not unique:
         return {}
     fingerprint = sorted({item[1] for item in unique}, key=lambda f: (-sum(x[1] == f for x in unique), f))[0]
-    for _, row_fingerprint, own, enemy, expected, actual, trade, own_value, ratio in unique:
+    for _, row_fingerprint, own, enemy, expected, actual, trade, own_value, ratio, label in unique:
         if row_fingerprint != fingerprint:
             continue
         for scope in scope_chain(own, enemy):
@@ -151,7 +193,8 @@ def fit(records):
             total.own += own_value
             if trade >= 0:
                 total.wins += 1
-            threshold_observations[scope].append(max(1, min(100, ratio // 10)))
+            if label:
+                labelled[scope].append((max(1, min(100, ratio // 10)), label))
 
     eligible = {scope for scope, total in totals.items() if total.n >= THRESHOLD_MIN}
 
@@ -165,13 +208,16 @@ def fit(records):
         return "any" if scope != "any" else None
 
     def smoothed_retreat(scope):
-        local = max(1, min(100, integer_median(threshold_observations[scope])))
+        local = stump_cutoff(labelled[scope])
         ancestor = parent(scope)
+        if local is None:
+            # No outcome evidence of its own: the parent's value, else the reference (never the bot's own predicted ratio).
+            return smoothed_retreat(ancestor) if ancestor in eligible else REFERENCE_RETREAT_PCT
         if ancestor not in eligible:
             return local
-        # Integer empirical-Bayes shrinkage: exactly-minimum cells borrow 50
+        # Integer empirical-Bayes shrinkage: cells with the minimum labelled evidence borrow 50
         # pseudo-observations from their parent; large cohorts converge locally.
-        return (local * totals[scope].n + smoothed_retreat(ancestor) * 50) // (totals[scope].n + 50)
+        return (local * len(labelled[scope]) + smoothed_retreat(ancestor) * 50) // (len(labelled[scope]) + 50)
 
     rows = {}
     for scope, total in sorted(totals.items()):
