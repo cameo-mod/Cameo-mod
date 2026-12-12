@@ -368,6 +368,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return approach;
 		}
 
+		/// <summary>PERF-BB-01 lane E (#2): the in-range and newly covered counts of one cell in ONE pass over the approach. Same counts as the two loops it
+		/// replaces (the in-range loop and NewCoverageCount); the approach was scanned twice per candidate before.</summary>
+		public static (int InRange, int NewCoverage) CoverageCounts(CPos cell, int rangeCells, IReadOnlyCollection<CPos> approach, IReadOnlySet<CPos> covered)
+		{
+			var inRange = 0;
+			var newCov = 0;
+			var r2 = rangeCells * rangeCells;
+			foreach (var c in approach)
+			{
+				if ((c - cell).LengthSquared > r2)
+					continue;
+
+				inRange++;
+				if (!covered.Contains(c))
+					newCov++;
+			}
+
+			return (inRange, newCov);
+		}
+
 		/// <summary>Approach cells a provider at <paramref name="cell"/> would newly cover (overlap with an own circle is waste).</summary>
 		public static int NewCoverageCount(CPos cell, int rangeCells, IReadOnlyCollection<CPos> approach, IReadOnlySet<CPos> covered)
 		{
@@ -404,13 +424,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (setback < minSetback || setback > maxSetback)
 					continue;
 
-				var inRange = 0;
-				var r2 = rangeCells * rangeCells;
-				foreach (var c in approach)
-					if ((c - cell).LengthSquared <= r2)
-						inRange++;
-
-				var newCov = NewCoverageCount(cell, rangeCells, approach, covered);
+				var (inRange, newCov) = CoverageCounts(cell, rangeCells, approach, covered);
 				var score = newCov * CoverageScore - setback;
 				if (best == null || score > bestScore || (score == bestScore && CompareCell(cell, best.Value) < 0))
 				{
@@ -774,6 +788,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return providers;
 		}
 
+#if CAMEO_DEV_LOGGING
+		// PERF lane E (radar measure, Orchestrator 12-12): DEV-only counters for ChooseRadarCell, one summary row per 3000-tick window (observation only).
+		long radarWindowDev = -1;
+		int radarCallsDev, radarCandidatesDev, radarApproachDev, radarPickedDev;
+		double radarMsDev;
+
+		void RadarScanDev(int candidates, int approach, double ms, bool picked)
+		{
+			var window = world.WorldTick / 3000;
+			if (window != radarWindowDev)
+			{
+				if (radarCallsDev > 0)
+					Log.Write("debug", $"CAMEO radar scan window {radarWindowDev}: {radarCallsDev} calls, {radarCandidatesDev} candidates, {radarApproachDev} approach cells, {radarPickedDev} picked, {radarMsDev:F1} ms (client {player.ClientIndex})");
+
+				radarWindowDev = window;
+				radarCallsDev = radarCandidatesDev = radarApproachDev = radarPickedDev = 0;
+				radarMsDev = 0;
+			}
+
+			radarCallsDev++;
+			radarCandidatesDev += candidates;
+			radarApproachDev += approach;
+			radarMsDev += ms;
+			if (picked)
+				radarPickedDev++;
+		}
+#endif
+
 		/// <summary>
 		/// Fronts + radar bookkeeping, at most once per tick: clusters the base, builds the fronts, computes each
 		/// front's approach and the union the live providers already cover, and counts the radar wants
@@ -984,8 +1026,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					: ChooseValuableCell(noLineSafe, target.Centre, lastFronts);
 			}
 
+#if CAMEO_DEV_LOGGING
+			var radarWatch = System.Diagnostics.Stopwatch.StartNew();
+#endif
 			var pick = ChooseRadarCell(candidates, target.Centre, target, lastUnionApproach, lastUnionCovered,
 				RadarRangeCells(building), Info.RadarMinSetbackCells, Info.RadarMaxSetbackCells);
+#if CAMEO_DEV_LOGGING
+			RadarScanDev(candidates.Count(), lastUnionApproach.Count, radarWatch.Elapsed.TotalMilliseconds, pick.Cell != null);
+#endif
 			var inside = frontRadarCount.GetValueOrDefault(target);
 			var required = RequiredNewCoverage(inside, Info.RadarMinNewCoverageCells);
 			if (pick.Cell != null && pick.NewCoverageCells >= required)
