@@ -1810,6 +1810,9 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 				if (type == BuildingType.BaseCrawl)
 					CrawlPlacementNote(currentBuilding.Item, location.Value);
+
+				// CRAWL FULL COMMIT S1 (row placement_plan), log only.
+				baseBuilder.NotePlacementPlanDev(currentBuilding.Item, location.Value, type.ToString(), orderString == "PlaceBuilding", advisedDefense || demandAdvisedDefense, refineryClaimed);
 #endif
 				if (type == BuildingType.BaseCrawl && baseBuilder.CrawlLog.Active)
 					baseBuilder.CrawlLog.Placed(queue.Actor.ActorID, currentBuilding.Item, actorInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? [],
@@ -1907,6 +1910,9 @@ namespace OpenRA.Mods.CA.Traits
 			refineryClaimed = true;
 			failCount = 0;
 			NotifyPlacement(item.Item, cell, queue.Actor.ActorID, "PlaceBuilding", BuildingType.Refinery, false, null);
+#if CAMEO_DEV_LOGGING
+			baseBuilder.NotePlacementPlanDev(item.Item, cell, nameof(BuildingType.Refinery), true, false, true); // CRAWL FULL COMMIT S1 (row placement_plan), log only
+#endif
 			baseBuilder.NoteRefineryPlacementOrder(item);
 			NotePendingTerminal(queue, item, item.Item, BotQueueTransitionKind.Placed,
 				BotQueueTransitionReason.None, BotQueueCancellationClass.None, cell);
