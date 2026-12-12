@@ -295,6 +295,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		// bot.QueueOrder like every other crate order. Row off or no path: one Move to the crate cell, as before.
 		void QueueCrateMove(IBot bot, Actor collector, Target target, List<CPos> path)
 		{
+			NoteCrateOrdered(collector);
 			if (SafeRouteOn && path != null && path.Count > 1)
 				foreach (var waypoint in SafeRouteWaypoints(path, Info.SafeRouteWaypointSpacing, MaxSafeRouteWaypoints))
 					bot.QueueOrder(new Order("Move", collector, Target.FromCell(world, waypoint), true));
@@ -551,7 +552,10 @@ namespace OpenRA.Mods.Cameo.Traits
 				var pairs = CrateReserveCA.AssignDistinct(units.Select(u => (u.Location.X, u.Location.Y)).ToList(), cells.Select(c => (c.X, c.Y)).ToList());
 				foreach (var (ui, ti) in pairs)
 					if (BotUnitLeases.TryClaim(leases, units[ui], LeaseOwner, BotLeasePurpose.Crate, LeaseTicks(Info.ReservationTimeoutTicks)))
+					{
+						NoteCrateOrdered(units[ui]);
 						bot.QueueOrder(new Order("Move", units[ui], Target.FromCell(world, cells[ti]), false));
+					}
 			}
 
 			return true;
@@ -559,13 +563,27 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		readonly HashSet<Actor> recordedCollectors = [];
 
+		// Units this module queued a Crate order for, and the tick of the last one: the only units that can hold a record-less Crate lease (L2-C-b reads this, not the world).
+		readonly Dictionary<Actor, int> crateOrdered = [];
+		readonly List<Actor> settledOrdered = [];
+
+		void NoteCrateOrdered(Actor unit) => crateOrdered[unit] = world.WorldTick;
+
 		/// <summary>
-		/// L2-C-b (stateless release): a unit whose Crate lease this module holds and that has no record in <c>reservations</c> or <c>cellReservations</c> is a spare hunter whose mode ended.
-		/// The lease is read first (an EndExact on a purpose the unit does not hold counts as a registry miss); a unit holding another owner's or purpose's lease is left alone.
+		/// L2-C-b: whether the sweep may end a record-less Crate lease. Only once its last order is older than the settle time, so a Move that is still queued (or deferred by the
+		/// action budget) is not left to run after the unit changed hands; the strict gate would refuse it at dispatch (it re-reads the lease, and the order stamps catch a re-claim),
+		/// which only loses the order. Pure.
+		/// </summary>
+		public static bool SweepMayRelease(int now, int lastOrderTick, int settleTicks) => now - lastOrderTick >= settleTicks;
+
+		/// <summary>
+		/// L2-C-b (stateless release): a unit whose Crate lease this module holds and that has no record in <c>reservations</c> or <c>cellReservations</c> is a spare hunter or an escort whose
+		/// mode ended. Only units this module ordered are visited (no world scan, no LINQ), and only after the settle time (two escort scan periods, 4x the 24-tick drain of a full
+		/// queue). The lease is read first (an EndExact on a purpose the unit does not hold counts as a registry miss); another owner's or purpose's lease is left alone.
 		/// </summary>
 		void ReleaseUnrecordedHunters(IBotUnitLeases leases)
 		{
-			if (leases == null)
+			if (leases == null || crateOrdered.Count == 0)
 				return;
 
 			recordedCollectors.Clear();
@@ -575,9 +593,21 @@ namespace OpenRA.Mods.Cameo.Traits
 			foreach (var (collector, _) in cellReservations.Values)
 				recordedCollectors.Add(collector);
 
-			foreach (var unit in EligibleUnits(leases))
-				if (!recordedCollectors.Contains(unit) && leases.LeaseOf(unit) is BotLease held && held.Owner == LeaseOwner && held.Purpose == BotLeasePurpose.Crate)
+			var now = world.WorldTick;
+			var settle = EscortLeaseTicks(Info.ScanForCratesInterval, Info.HuntScanInterval);
+			settledOrdered.Clear();
+			foreach (var (unit, tick) in crateOrdered)
+			{
+				if (!SweepMayRelease(now, tick, settle))
+					continue;
+
+				settledOrdered.Add(unit);
+				if (!unit.IsDead && !recordedCollectors.Contains(unit) && leases.LeaseOf(unit) is BotLease held && held.Owner == LeaseOwner && held.Purpose == BotLeasePurpose.Crate)
 					BotMissionLease.EndExact(leases, unit, LeaseOwner, BotLeasePurpose.Crate);
+			}
+
+			foreach (var unit in settledOrdered)
+				crateOrdered.Remove(unit);
 		}
 
 		IEnumerable<Actor> EligibleUnits(IBotUnitLeases leases) =>
@@ -650,7 +680,10 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (CrateReserveCA.NeedsEscortOrder((unit.Location - mcv.Location).Length, Info.EscortRadiusCells))
 				{
 					if (BotUnitLeases.TryClaim(leases, unit, LeaseOwner, BotLeasePurpose.Crate, EscortLeaseTicks(Info.ScanForCratesInterval, Info.HuntScanInterval)))
+					{
+						NoteCrateOrdered(unit);
 						bot.QueueOrder(new Order("Move", unit, Target.FromCell(world, mcv.Location), false));
+					}
 				}
 				else
 					BotMissionLease.EndExact(leases, unit, LeaseOwner, BotLeasePurpose.Crate);

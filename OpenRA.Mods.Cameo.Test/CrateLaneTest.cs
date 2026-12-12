@@ -59,7 +59,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void Q2_TheHunterMoveIsInsideItsClaim()
 		{
 			var crate = Source(File_);
-			Assert.That(crate, Does.Contain("if (BotUnitLeases.TryClaim(leases, units[ui], LeaseOwner, BotLeasePurpose.Crate, LeaseTicks(Info.ReservationTimeoutTicks)))\n\t\t\t\t\t\tbot.QueueOrder(new Order(\"Move\", units[ui], Target.FromCell(world, cells[ti]), false));"));
+			Assert.That(crate, Does.Contain("if (BotUnitLeases.TryClaim(leases, units[ui], LeaseOwner, BotLeasePurpose.Crate, LeaseTicks(Info.ReservationTimeoutTicks)))\n\t\t\t\t\t{\n\t\t\t\t\t\tNoteCrateOrdered(units[ui]);\n\t\t\t\t\t\tbot.QueueOrder(new Order(\"Move\", units[ui], Target.FromCell(world, cells[ti]), false));"));
 		}
 
 		// Q3: EscortMcv orders only after a successful claim and never ends the lease of a unit it orders (it expires).
@@ -84,14 +84,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(crate, Does.Contain("else\n\t\t\t\t\tBotMissionLease.EndExact(leases, unit, LeaseOwner, BotLeasePurpose.Crate);"));
 		}
 
-		// Q4: every Crate lease length is positive and outlives the order drain (MaxQueuedOrders / MinOrderQuotientPerTick); the helper never lets 0 or a negative reach TryClaim.
+		// Q4: every Crate lease length is positive and outlives the order drain; the helper never lets 0 or a negative reach TryClaim.
+		// The drain: each tick the bot issues ceil(count / MinOrderQuotientPerTick) of the pending orders (ModularBot.DrainOrders), so a full MaxQueuedOrders queue empties in a geometric
+		// number of ticks (24 at the defaults 512 / 5), not 512 / 5 = 102 (a linear reading would only fit a fixed batch). An order the ACTION BUDGET defers waits longer, but it is
+		// re-gated at dispatch (a refused order is lost, never run for another owner), so the lease only has to cover the plain drain.
 		[Test]
 		public void Q4_EveryLeaseLengthIsPositiveAndOutlivesTheOrderDrain()
 		{
 			var bot = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.cs");
 			Assert.That(bot, Does.Contain("public readonly int MinOrderQuotientPerTick = 5;"));
 			Assert.That(bot, Does.Contain("public readonly int MaxQueuedOrders = 512;"));
-			const int drainBound = 512 / 5;
+			Assert.That(bot, Does.Contain("var ordersToIssueThisTick = Math.Min(orders.Count / quotient + (orders.Count % quotient == 0 ? 0 : 1), orders.Count);"), "the per-tick batch is the ceiling of count / quotient");
+			var drainBound = DrainTicks(512, 5);
+			Assert.That(drainBound, Is.EqualTo(24));
 
 			// K1-K3 (yaml carries no override: the code default).
 			var crate = Source(File_);
@@ -106,7 +111,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CratePickupBotModule.DefaultLeaseTicks, Is.GreaterThan(drainBound));
 			Assert.That(Count(crate, "Math.Max(0, Info.ReservationTimeoutTicks)"), Is.Zero);
 
-			// K4: two escort scan periods (defaults 50 and 50), always positive.
+			// K4: two escort scan periods (defaults 50 and 50), always positive, above the drain at the default quotient 5 (24 ticks) and at 2, 3 and 8 (10, 15, 36 ticks).
 			Assert.That(crate, Does.Contain("public readonly int ScanForCratesInterval = 50;"));
 			Assert.That(crate, Does.Contain("public readonly int HuntScanInterval = 50;"));
 			Assert.That(CratePickupBotModule.EscortLeaseTicks(50, 50), Is.EqualTo(100));
@@ -114,6 +119,21 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CratePickupBotModule.EscortLeaseTicks(80, 50), Is.EqualTo(100), "the shorter scan period");
 			Assert.That(CratePickupBotModule.EscortLeaseTicks(0, 0), Is.EqualTo(2));
 			Assert.That(CratePickupBotModule.EscortLeaseTicks(-5, 50), Is.EqualTo(2));
+			foreach (var quotient in new[] { 2, 3, 5, 8 })
+				Assert.That(CratePickupBotModule.EscortLeaseTicks(50, 50), Is.GreaterThan(DrainTicks(512, quotient)), "quotient " + quotient);
+		}
+
+		// Ticks for a queue of `count` to empty when each tick issues ceil(count / quotient) (ModularBot.DrainOrders, no budget deferral).
+		static int DrainTicks(int count, int quotient)
+		{
+			var ticks = 0;
+			while (count > 0)
+			{
+				count -= count / quotient + (count % quotient == 0 ? 0 : 1);
+				ticks++;
+			}
+
+			return ticks;
 		}
 
 		// Q6: the lease rows of the switch registry never name the module; the lane is armed by the yaml list only.
@@ -126,9 +146,10 @@ namespace OpenRA.Mods.Cameo.Test
 					Assert.That(row, Does.Not.Contain("CratePickupBotModule:"), row.Split('\n')[0]);
 		}
 
-		// Q7: the Normal-mode sweep runs only in Normal mode, reads the lease before the release and ends only this module's Crate leases of unrecorded units.
+		// Q7: the Normal-mode sweep runs only in Normal mode, visits only units this module ordered (no world scan), waits for the settle time, reads the lease before the release
+		// and ends only this module's Crate leases of unrecorded units.
 		[Test]
-		public void Q7_TheNormalModeSweepReleasesOnlyOwnUnrecordedCrateLeases()
+		public void Q7_TheNormalModeSweepReleasesOnlyOwnSettledUnrecordedCrateLeases()
 		{
 			var crate = Source(File_);
 			Assert.That(crate, Does.Contain("if (mode == CrateMode.Normal)\n\t\t\t\tReleaseUnrecordedHunters(leases);"));
@@ -137,12 +158,33 @@ namespace OpenRA.Mods.Cameo.Test
 			var body = crate.Substring(start, end - start);
 			Assert.That(body, Does.Contain("foreach (var (collector, _) in reservations.Values)"));
 			Assert.That(body, Does.Contain("foreach (var (collector, _) in cellReservations.Values)"));
+			Assert.That(body, Does.Contain("foreach (var (unit, tick) in crateOrdered)"), "only units this module ordered");
+			Assert.That(body, Does.Not.Contain("EligibleUnits"));
+			Assert.That(body, Does.Not.Contain("ActorsHavingTrait"));
+			Assert.That(body, Does.Not.Contain(".Where("));
+			var settle = body.IndexOf("if (!SweepMayRelease(now, tick, settle))", StringComparison.Ordinal);
 			var read = body.IndexOf("leases.LeaseOf(unit) is BotLease held && held.Owner == LeaseOwner && held.Purpose == BotLeasePurpose.Crate", StringComparison.Ordinal);
 			var end2 = body.IndexOf("BotMissionLease.EndExact(leases, unit, LeaseOwner, BotLeasePurpose.Crate);", StringComparison.Ordinal);
-			Assert.That(read, Is.GreaterThan(0));
+			Assert.That(settle, Is.GreaterThan(0), "a unit ordered less than the settle time ago is skipped");
+			Assert.That(read, Is.GreaterThan(settle));
 			Assert.That(end2, Is.GreaterThan(read), "the lease is read first");
 			Assert.That(body, Does.Contain("!recordedCollectors.Contains(unit)"));
 			Assert.That(Count(body, "EndExact"), Is.EqualTo(1));
+
+			// Every order site notes its unit: QueueCrateMove (K1, K2), the hunter (K3) and the escort (K4).
+			Assert.That(Count(crate, "NoteCrateOrdered("), Is.EqualTo(4), "the helper and its three call sites");
+			Assert.That(crate, Does.Contain("void QueueCrateMove(IBot bot, Actor collector, Target target, List<CPos> path)\n\t\t{\n\t\t\tNoteCrateOrdered(collector);"));
+		}
+
+		// Q9: the settle rule is a pure comparison; the settle time is the escort lease (two scan periods), above the plain drain.
+		[Test]
+		public void Q9_TheSweepWaitsForTheSettleTime()
+		{
+			var settle = CratePickupBotModule.EscortLeaseTicks(50, 50);
+			Assert.That(CratePickupBotModule.SweepMayRelease(1000, 1000, settle), Is.False, "ordered this tick");
+			Assert.That(CratePickupBotModule.SweepMayRelease(1000 + settle - 1, 1000, settle), Is.False);
+			Assert.That(CratePickupBotModule.SweepMayRelease(1000 + settle, 1000, settle), Is.True);
+			Assert.That(CratePickupBotModule.SweepMayRelease(5000, 1000, settle), Is.True);
 		}
 
 		// Q8: the yaml lists the module; the three lane pins are membership tests, so the list order does not matter.
