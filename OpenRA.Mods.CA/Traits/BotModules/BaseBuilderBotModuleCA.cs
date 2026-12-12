@@ -2094,7 +2094,33 @@ namespace OpenRA.Mods.CA.Traits
 			return refineryEverOwned;
 		}
 
+		// M8-0 (BOT_ECONOMY_SPEND_PRIORITY_DESIGN_01 section 6): income meter, shadow only. Nothing reads it yet. Window = the 250-tick log budget (section 8).
+		const int SpendIncomeWindowTicks = 250;
+		readonly SpendIncomeMeter spendIncomeMeter = new(SpendIncomeWindowTicks);
+
+		void SampleSpendIncome()
+		{
+			if (playerResources == null)
+				return;
+			if (spendIncomeMeter.Sample(world.WorldTick, playerResources.Earned, out var income))
+				TraceSpendIncome(income);
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void TraceSpendIncome(long income)
+		{
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} income={income} window={SpendIncomeWindowTicks}");
+#endif
+		}
+
 		void IBotTick.BotTick(IBot bot)
+		{
+			SampleSpendIncome();
+			BotTickBody(bot);
+		}
+
+		void BotTickBody(IBot bot)
 		{
 			costCache.BeginVisit(CostCacheOn);
 			try

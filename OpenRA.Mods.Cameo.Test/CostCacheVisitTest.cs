@@ -77,7 +77,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void BaseBuilderCacheBeginsAndEndsAroundEachModuleVisit()
 		{
 			var baseBuilder = Source(BaseBuilder);
-			Assert.That(baseBuilder, Does.Contain("void IBotTick.BotTick(IBot bot)\n\t\t{\n\t\t\tcostCache.BeginVisit(CostCacheOn);\n\t\t\ttry\n\t\t\t{\n\t\t\t\tBotTickVisit(bot);\n\t\t\t}\n\t\t\tfinally\n\t\t\t{\n\t\t\t\tcostCache.EndVisit();\n\t\t\t}\n\t\t}"));
+			Assert.That(baseBuilder, Does.Contain("void BotTickBody(IBot bot)\n\t\t{\n\t\t\tcostCache.BeginVisit(CostCacheOn);\n\t\t\ttry\n\t\t\t{\n\t\t\t\tBotTickVisit(bot);\n\t\t\t}\n\t\t\tfinally\n\t\t\t{\n\t\t\t\tcostCache.EndVisit();\n\t\t\t}\n\t\t}"));
 			Assert.That(baseBuilder, Does.Not.Contain("costCache.BeginVisit(true)"), "the cache row gates BaseBuilder too");
 			Assert.That(baseBuilder, Does.Contain("internal int ProductionCost(ProductionQueue queue, ActorInfo actorInfo) => costCache.Get(queue, actorInfo);"));
 			Assert.That(baseBuilder, Does.Not.Contain("GetProductionCost("));
