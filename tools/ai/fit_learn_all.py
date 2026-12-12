@@ -73,6 +73,14 @@ VERSION = 1
 DEFAULT_SNAPSHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "mods", "cameo", "ai", "learned", "learn_all.yaml")
 
 
+def same_path(a, b):
+    """True when a and b name one file. realpath + normcase catches spelling and symlink aliases; samefile (when both exist) also catches
+    hardlinks and 8.3 short names, which realpath does not resolve on Windows."""
+    if os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b)):
+        return True
+    return os.path.exists(a) and os.path.exists(b) and os.path.samefile(a, b)
+
+
 def clamp_store(v):
     return max(STORE_MIN, min(STORE_MAX, int(v)))
 
@@ -549,7 +557,7 @@ def check_records(records):
         knobs = r.get("knobs", [])
         names = [k.get("knob") if isinstance(k, dict) else None for k in knobs] if isinstance(knobs, list) else None
         if names is None or any(not isinstance(n, str) or not n for n in names) or len(set(names)) != len(names):
-            return game, None, (5, "refused: game %s seat %s has a missing or malformed knobs list (one entry per knob, each with a knob name, no duplicate knob)" % (game, r.get("seat")))
+            return game, None, (5, "refused: game %s seat %s has a knobs value that is not a list of objects each with a knob name, or repeats a knob (an absent knobs key counts as no knobs)" % (game, r.get("seat")))
         enemies = r.get("enemies", [])
         for e in enemies if isinstance(enemies, list) else [None]:
             w = e.get("weight", 1) if isinstance(e, dict) else None
@@ -743,7 +751,7 @@ def main(argv=None):
 
     if args.snapshot is None:
         ap.error("--snapshot is required: a DEV step writes a working snapshot, never the accepted one (promote_learn_all.py)")
-    if os.path.normcase(os.path.abspath(args.snapshot)) == os.path.normcase(os.path.abspath(DEFAULT_SNAPSHOT)):
+    if same_path(args.snapshot, DEFAULT_SNAPSHOT):
         print("refused: %s is the accepted snapshot; a step never writes it (promote_learn_all.py is the only writer); nothing was read or written" % args.snapshot, file=sys.stderr)
         return 2
 

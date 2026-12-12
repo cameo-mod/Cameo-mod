@@ -91,6 +91,21 @@ class AcceptedPathIsNeverWritten(Base):
         after = sha(f.DEFAULT_SNAPSHOT) if os.path.exists(f.DEFAULT_SNAPSHOT) else None
         self.assertEqual(before, after)
 
+    def test_same_path_catches_spelling_and_hardlink_aliases(self):
+        # A02 nit (Frontrunner, 8580eaba2): a spelling variant or a hardlink of the accepted file is the same file
+        snap = f.DEFAULT_SNAPSHOT
+        self.assertTrue(f.same_path(snap, os.path.join(os.path.dirname(snap), ".", os.path.basename(snap))))
+        target = os.path.join(self.dir.name, "target.yaml")
+        alias = os.path.join(self.dir.name, "alias.yaml")
+        with open(target, "w", encoding="utf-8") as handle:
+            handle.write("x")
+        try:
+            os.link(target, alias)
+        except OSError:
+            self.skipTest("hardlinks are not available on this file system")
+        self.assertTrue(f.same_path(alias, target))
+        self.assertFalse(f.same_path(target, os.path.join(self.dir.name, "other.yaml")))
+
 
 class SeatKnobUniqueness(Base):
     """A03: one knob name appears at most once per seat record."""
