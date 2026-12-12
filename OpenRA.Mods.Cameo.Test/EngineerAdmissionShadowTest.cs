@@ -46,15 +46,25 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheWorkBoundCountsEnumeratedItemsNotMatches()
 		{
-			var into = new List<int>();
-			EngineerAdmissionShadow.Gather(System.Linq.Enumerable.Range(0, 10000), 100, i => i == 9999, into, out var truncated);
-			Assert.That(truncated, Is.True, "a non-matching prefix longer than the cap truncates the search");
-			Assert.That(into, Is.Empty);
+			// A non-matching prefix longer than the cap truncates the search: every enumerated item is visited through the budget, match or not.
+			var budget = new EngineerAdmissionShadow.Budget(100);
+			var visited = 0;
+			for (var i = 0; i < 10000; i++)
+			{
+				if (!budget.TryVisit())
+					break;
 
-			into.Clear();
-			EngineerAdmissionShadow.Gather(System.Linq.Enumerable.Range(0, 100), 100, i => i % 50 == 0, into, out truncated);
-			Assert.That(truncated, Is.False);
-			Assert.That(into, Is.EqualTo(new[] { 0, 50 }));
+				visited++;
+			}
+
+			Assert.That(budget.Truncated, Is.True);
+			Assert.That(visited, Is.EqualTo(100));
+
+			var exact = new EngineerAdmissionShadow.Budget(100);
+			for (var i = 0; i < 100; i++)
+				Assert.That(exact.TryVisit(), Is.True);
+
+			Assert.That(exact.Truncated, Is.False, "exactly the cap is not truncated");
 		}
 
 		[TestCase(true, true, 500, false, false, true)]   // absent plan
@@ -113,21 +123,20 @@ namespace OpenRA.Mods.Cameo.Test
 			var at = e.IndexOf("void ShadowPick(", StringComparison.Ordinal);
 			var end = e.IndexOf("void RecordCaptureResult(", at, StringComparison.Ordinal);
 			var body = e.Substring(at, end - at);
-			foreach (var banned in new[] { "BotRng", ".Random(", "QueueOrder", "QueueActivity", "ConsiderEscort(", "BlockedByEscort(", "Danger(", "SafeRoute(", "TryRoute(", "PathExists", "Judge(", "Stopwatch", "captureLedger.", "escort =", "escort.DefenceValue =", "dormantUntil", "assigned[", "next =", "Func<" })
+			foreach (var banned in new[] { "BotRng", ".Random(", "QueueOrder", "QueueActivity", "ConsiderEscort(", "BlockedByEscort(", "Danger(", "SafeRoute(", "TryRoute(", "PathExists", "Judge(", "Stopwatch", "captureLedger.", "escort =", "escort.DefenceValue =", "dormantUntil", "assigned[", "next =", "Func<", "Gather(" })
 				Assert.That(body, Does.Not.Contain(banned), banned);
 
 			Assert.That(body, Does.Contain("JudgeCore("), "the admission is read through the counter-free core");
 			Assert.That(body, Does.Contain("ShadowActorCap"), "work is bounded in units");
-			Assert.That(body, Does.Contain("EngineerAdmissionShadow.Gather("), "the bound counts enumerated items");
+			Assert.That(body, Does.Contain("EngineerAdmissionShadow.Budget("), "the bound counts enumerated items");
 
-			// Hook sites: inside a DEV guard, after the real choice, nothing else in the guard.
-			var priority = "#if CAMEO_DEV_LOGGING\n				if (ShadowDue(0))\n					ShadowPick(0, shardRank, shardSize, claimsAhead, baseCenter, null, ordered.Count > 0 ? ordered[0] : null);\n#endif\n";
-			var random = "#if CAMEO_DEV_LOGGING\n			if (ShadowDue(1))\n				ShadowPick(1, shardRank, shardSize, claimsAhead, default, randPlayer,\n					targets.FirstOrDefault(t => !TargetFull(t) && !Dormant(t) && !ShadowEscortHeld(t)));\n#endif\n";
+			// Hook site: inside a DEV guard, after the real choice and the real escort filter, nothing else in the guard. Priority pass only.
+			var priority = "#if CAMEO_DEV_LOGGING\n				if (ShadowDue())\n					ShadowPick(shardRank, shardSize, claimsAhead, baseCenter, ordered.Count > 0 ? ordered[0] : null);\n#endif\n";
 			Assert.That(Count(e, priority), Is.EqualTo(1));
-			Assert.That(Count(e, random), Is.EqualTo(1));
+			Assert.That(Count(e, "ShadowPick("), Is.EqualTo(2), "one call, one definition: the random pass is not shadowed");
 			Assert.That(e.IndexOf(priority, StringComparison.Ordinal), Is.GreaterThan(e.IndexOf("var ordered = candidates.Where(t => !BlockedByEscort(t)).ToList();", StringComparison.Ordinal)));
-			Assert.That(e.IndexOf(random, StringComparison.Ordinal), Is.GreaterThan(e.IndexOf("var randPlayer = randPlayers.Random(", StringComparison.Ordinal)), "after the real draw");
-			Assert.That(e.IndexOf(random, StringComparison.Ordinal), Is.GreaterThan(e.IndexOf("var targets = capturable.Where(t => !ClaimedByOutrankingAlly(t)).ToList();", StringComparison.Ordinal)));
+			Assert.That(body, Does.Not.Contain("FirstOrDefault").And.Not.Contain("=>"), "no closure and no secondary scan before the budget");
+			Assert.That(body.IndexOf("budget.TryVisit()", StringComparison.Ordinal), Is.LessThan(body.IndexOf("ShadowTypeOk(", StringComparison.Ordinal)), "the budget counts before any filter");
 			Assert.That(e, Does.Not.Contain("ShadowCapturePick"), "the pre-draw hook is gone");
 			var shadowEscort = e.Substring(e.IndexOf("bool ShadowEscortHeld(", StringComparison.Ordinal), 600);
 			Assert.That(shadowEscort, Does.Not.Contain("ConsiderEscort(").And.Not.Contain("DefenceValue ="), "a read-only snapshot of the escort decision");

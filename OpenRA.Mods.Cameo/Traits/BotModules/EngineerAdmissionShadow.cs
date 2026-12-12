@@ -123,23 +123,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>
-		/// Copies the matches of <paramref name="source"/> into <paramref name="into"/>, bounding the ENUMERATED items (matches or not) by
-		/// <paramref name="cap"/>. A source longer than the cap is truncated: the caller must not compare a partial search with a full one.
+		/// The work budget of one sample, counted in ENUMERATED items (matches or not). <see cref="TryVisit"/> is false once the cap is passed; the
+		/// sample is then truncated and the caller must not compare a partial search with a full one. A plain struct: no closure, no allocation.
 		/// </summary>
-		public static void Gather<T>(IEnumerable<T> source, int cap, Func<T, bool> match, List<T> into, out bool truncated)
+		public struct Budget
 		{
-			truncated = false;
-			var seen = 0;
-			foreach (var item in source)
-			{
-				if (++seen > cap)
-				{
-					truncated = true;
-					return;
-				}
+			readonly int cap;
+			int seen;
 
-				if (match(item))
-					into.Add(item);
+			public Budget(int cap)
+			{
+				this.cap = cap;
+				seen = 0;
+				Truncated = false;
+			}
+
+			public bool Truncated { get; private set; }
+
+			public bool TryVisit()
+			{
+				if (++seen <= cap)
+					return true;
+
+				Truncated = true;
+				return false;
 			}
 		}
 

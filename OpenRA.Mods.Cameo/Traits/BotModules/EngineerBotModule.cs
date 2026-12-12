@@ -573,7 +573,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!force && captureLedgerSummaryTick >= 0 && tick - captureLedgerSummaryTick < CaptureLedgerSummaryTicks)
 				return;
 
-			var line = captureLedger.Summary(tick) + " " + shadowPriority.Summary("shadow_priority") + " " + shadowRandom.Summary("shadow_random");
+			var line = captureLedger.Summary(tick) + " " + shadowPriority.Summary("shadow_priority");
 			if (line == captureLedgerLast && !captureLedgerFinal)
 				return;
 
@@ -616,31 +616,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			captureLedger.Attempt(world.WorldTick, assignment.DevValue, assignment.DevKind, assignment.DevHalf, assignment.DevEnemyOwned);
 		}
 
-		// ENG-FOG-COMPETENCE-01 D0b (DEV only; R1-R3: no ConsiderEscort, BlockedByEscort, Danger, SafeRoute, TryRoute and no RNG draw; the omniscient
-		// read is a pure read passed to a pure comparison; nothing here writes a field the live pass reads). It runs INSIDE the pass that really
-		// ran, AFTER its real draw and ordering, and compares the first pick that pass made with the first pick the omniscient list would give.
-		// Pass 0 = priority (key: squared distance to the base centre), pass 1 = random (the pass's own randPlayer, key: minus the sell value).
-		// Ties break by actor id in the shadow (the real order is enumeration order). Work is bounded in UNITS: enumerated CaptureManager actors.
+		// ENG-FOG-COMPETENCE-01 D0b-1 (DEV only; R1-R3: no ConsiderEscort, BlockedByEscort, Danger, SafeRoute, TryRoute and no RNG draw; the omniscient
+		// read is a pure read passed to a pure comparison; nothing here writes a field the live pass reads). PRIORITY PASS ONLY (the random pass is a
+		// separate slice: its live list is a compatibility-filtered, option-windowed, per-engineer ordering a shadow cannot reproduce without routing).
+		// Compared at one named stage: the first target of the priority pass's own ordered list (after the real draw, the live filters and the real escort
+		// filter, before any routing) against the first target the omniscient list would give by the same ordering key (squared distance to the base
+		// centre). Ties break by actor id in the shadow (the real order is enumeration order). The eventual real outcome is its own row (eng_capture_result).
+		// Work is bounded in UNITS: enumerated CaptureManager actors, counted before any filter or secondary work.
 		readonly ShadowTally shadowPriority = new();
-		readonly ShadowTally shadowRandom = new();
 		readonly List<ShadowCand> shadowCands = new();
-		readonly List<TraitPair<CaptureManager>> shadowActors = new();
-		readonly Dictionary<ActorInfo, bool>[] shadowTypeOk = { new(), new() };
-		readonly int[] shadowEvaluations = new int[2];
+		readonly Dictionary<ActorInfo, bool> shadowTypeOk = new();
+		int shadowEvaluations;
 		const int ShadowEveryEvaluations = 8;
 		const int ShadowActorCap = 2000;
 		const int ShadowRowEvery = 8; // equal samples are logged one in this many; every difference is logged
 
-		bool ShadowDue(int pass) => shadowEvaluations[pass]++ % ShadowEveryEvaluations == 0;
+		bool ShadowDue() => shadowEvaluations++ % ShadowEveryEvaluations == 0;
 
-		bool ShadowTypeOk(int pass, ActorInfo info)
+		bool ShadowTypeOk(ActorInfo info)
 		{
-			var cache = shadowTypeOk[pass];
-			if (!cache.TryGetValue(info, out var ok))
+			if (!shadowTypeOk.TryGetValue(info, out var ok))
 			{
-				var name = info.Name.ToLowerInvariant();
-				ok = pass == 0 ? priorityCapturableTypes.Contains(name) : capturableTypes.Count == 0 || capturableTypes.Contains(name);
-				cache[info] = ok;
+				ok = priorityCapturableTypes.Contains(info.Name.ToLowerInvariant());
+				shadowTypeOk[info] = ok;
 			}
 
 			return ok;
@@ -657,34 +655,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				matches && EscortReady(OwnArmedValueNear(a), defence, escort.InitialDefenceValue, Info.EscortSuperiority, Info.EscortThinnedPercent));
 		}
 
-		// Plain values, no delegates: a captured local converted to a delegate would put a closure allocation on the live path.
-		void ShadowPick(int pass, int shardRank, int shardSize, HashSet<WPos> claimsAhead, WPos baseCenter, OpenRA.Player onlyOwner, Actor fogPick)
+		// Plain values, no delegates and no closures.
+		void ShadowPick(int shardRank, int shardSize, HashSet<WPos> claimsAhead, WPos baseCenter, Actor fogPick)
 		{
-			var tally = pass == 0 ? shadowPriority : shadowRandom;
 			shadowCands.Clear();
-			shadowActors.Clear();
-			EngineerAdmissionShadow.Gather(world.ActorsWithTrait<CaptureManager>(), ShadowActorCap,
-				p => p.Actor.IsInWorld && !p.Actor.IsDead && ShadowTypeOk(pass, p.Actor.Info), shadowActors, out var truncated);
-			if (truncated)
+			var budget = new EngineerAdmissionShadow.Budget(ShadowActorCap);
+			foreach (var pair in world.ActorsWithTrait<CaptureManager>())
 			{
-				tally.AddTruncated();
-				return;
-			}
+				if (!budget.TryVisit())
+				{
+					shadowPriority.AddTruncated();
+					return;
+				}
 
-			foreach (var p in shadowActors)
-			{
-				var a = p.Actor;
-				var omni = pass == 0
-					? Info.CapturableRelationships.HasRelationship(player.RelationshipWith(a.Owner))
-					: a.Owner == onlyOwner;
-				var admitted = JudgeCore(a, out var judged)
-					&& (pass == 0 ? Info.CapturableRelationships.HasRelationship(player.RelationshipWith(judged)) : judged == onlyOwner);
+				var a = pair.Actor;
+				if (!a.IsInWorld || a.IsDead || !ShadowTypeOk(a.Info))
+					continue;
+
+				var omni = Info.CapturableRelationships.HasRelationship(player.RelationshipWith(a.Owner));
+				var admitted = JudgeCore(a, out var judged) && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(judged));
 				if (!omni && !admitted)
 					continue;
 
 				var unseen = !a.CanBeViewedByPlayer(player);
 				shadowCands.Add(new ShadowCand(a.ActorID, CaptureRules.CaptureShardTier(shardRank, shardSize, TeamBlackboard.CaptureShard(a.Location, shardSize)),
-					pass == 0 ? (a.CenterPosition - baseCenter).LengthSquared : -(long)a.GetSellValue(), CostOf(a), omni, admitted, unseen,
+					(a.CenterPosition - baseCenter).LengthSquared, CostOf(a), omni, admitted, unseen,
 					!unseen || FogEngCrateGate.RememberedAlive(player, a), unseen && FogEngCrateGate.RememberedOwner(player, a) != a.Owner,
 					false, false, false, false));
 			}
@@ -704,16 +699,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				why = EngineerAdmissionShadow.Explain(s, same);
 			}
 
-			tally.Add(shadow >= 0, fogPick != null, why);
+			shadowPriority.Add(shadow >= 0, fogPick != null, why);
 			var differs = shadow >= 0 ? why != ShadowWhy.None : fogPick != null;
-			if (!differs && tally.Samples % ShadowRowEvery != 0)
+			if (!differs && shadowPriority.Samples % ShadowRowEvery != 0)
 				return;
 
 			if (shadow < 0 && fogPick == null)
 				return;
 
-			var sType = shadowActor?.Info.Name ?? "none";
-			Log.Write("debug", $"AI ({player.ClientIndex}): eng_shadow_pick tick={world.WorldTick} pass={(pass == 0 ? "priority" : "random")} fog_type={fogPick?.Info.Name ?? "none"} fog_value={(fogPick != null ? CostOf(fogPick) : 0)} fog_half={(fogPick != null ? HalfOfTarget(fogPick).ToString() : "none")} shadow_type={sType} shadow_value={(shadow >= 0 ? s.Value : 0)} shadow_half={(shadowActor != null ? HalfOfTarget(shadowActor).ToString() : "none")} shadow_key={(shadow >= 0 ? s.Key : 0)} excluded_by={(shadow >= 0 ? why : ShadowWhy.FogOnly)} candidates={shadowCands.Count}");
+			Log.Write("debug", $"AI ({player.ClientIndex}): eng_shadow_pick tick={world.WorldTick} pass=priority fog_id={fogPick?.ActorID ?? 0} fog_type={fogPick?.Info.Name ?? "none"} fog_value={(fogPick != null ? CostOf(fogPick) : 0)} fog_dist_cells2={(fogPick != null ? (fogPick.CenterPosition - baseCenter).LengthSquared >> 20 : -1)} fog_half={(fogPick != null ? HalfOfTarget(fogPick).ToString() : "none")} shadow_id={(shadow >= 0 ? s.Id : 0)} shadow_type={shadowActor?.Info.Name ?? "none"} shadow_value={(shadow >= 0 ? s.Value : 0)} shadow_dist_cells2={(shadow >= 0 ? s.Key >> 20 : -1)} shadow_half={(shadowActor != null ? HalfOfTarget(shadowActor).ToString() : "none")} excluded_by={(shadow >= 0 ? why : ShadowWhy.FogOnly)} candidates={shadowCands.Count}");
 		}
 
 		void RecordCaptureResult(Assignment job, bool success)
@@ -1558,8 +1552,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				ConsiderEscort(candidates);
 				var ordered = candidates.Where(t => !BlockedByEscort(t)).ToList();
 #if CAMEO_DEV_LOGGING
-				if (ShadowDue(0))
-					ShadowPick(0, shardRank, shardSize, claimsAhead, baseCenter, null, ordered.Count > 0 ? ordered[0] : null);
+				if (ShadowDue())
+					ShadowPick(shardRank, shardSize, claimsAhead, baseCenter, ordered.Count > 0 ? ordered[0] : null);
 #endif
 
 				// As the CA parent: each attempt uses up a target; a capturer is used up only when it is sent.
@@ -1703,11 +1697,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				capturable = capturable.Where(target => capturableTypes.Contains(target.Info.Name.ToLowerInvariant()));
 
 			var targets = capturable.Where(t => !ClaimedByOutrankingAlly(t)).ToList();
-#if CAMEO_DEV_LOGGING
-			if (ShadowDue(1))
-				ShadowPick(1, shardRank, shardSize, claimsAhead, default, randPlayer,
-					targets.FirstOrDefault(t => !TargetFull(t) && !Dormant(t) && !ShadowEscortHeld(t)));
-#endif
 			if (targets.Count == 0)
 				return;
 
