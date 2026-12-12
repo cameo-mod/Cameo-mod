@@ -303,6 +303,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"A region counts as seen now when any living team member sees its centre. The bot keeps its own failed-siege stamps on a copy. False = every bot rolls up its own table.")]
 		public readonly bool TeamRegions01 = false;
 
+		[Desc("BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts): the harvester's enemy counts per resource-map indice (own indice, the eight neighbours, the route-cell test and the avoidance bins) come from remembered enemy records, the team table where the board serves, else the bot's own table, instead of the engine's live fog-blind counts. " +
+			"The engine's friendly counts are still subtracted (own and allied actors are always known). Needs TeamMemory01. False = the harvester reads the engine counts as before.")]
+		public readonly bool HarvesterTeamCounts01 = false;
+
 		[Desc("FOG-FROZEN-01: BotFogMemory remembers a frozen actor only if it is not Hidden (a visibility modifier hides the backing actor) and not Shrouded (no footprint cell explored yet). Both the per-owner walk and the shared snapshot apply it. False = the old walk, which also remembers those actors.")]
 		public readonly bool SkipHiddenShroudedFrozen = true;
 
@@ -1278,6 +1282,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool IBotTeamMemory.Armed => teamMember != null && !IsTraitDisabled && fogMemory.TeamServing;
 
 		int IBotTeamMemory.Generation => teamMember?.Generation ?? 0;
+
+		bool IBotTeamMemory.TryEnemyIndiceView(ResourceMapBotModule map, out IndiceEnemyView view)
+		{
+			view = IsTraitDisabled || fogMemory == null ? null : fogMemory.HarvesterView(map, player.World.WorldTick);
+			return view != null;
+		}
+
+		bool IBotTeamMemory.TryEnemyValueNear(ResourceMapBotModule map, CPos centre, int radiusCells, out int baseCount, out int unitCount)
+		{
+			baseCount = 0;
+			unitCount = 0;
+			return !IsTraitDisabled && fogMemory != null && fogMemory.EnemyValueNear(map, centre, radiusCells, out baseCount, out unitCount);
+		}
 
 		void IBotTick.BotTick(IBot bot)
 		{

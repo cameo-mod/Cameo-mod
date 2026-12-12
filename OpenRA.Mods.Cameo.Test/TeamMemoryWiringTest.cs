@@ -176,7 +176,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var contract = Source("mods/CA/Traits/BotModules/IBotTeamMemory.cs");
 			Assert.That(contract, Does.Contain("bool Armed { get; }"));
 			Assert.That(contract, Does.Contain("int Generation { get; }"));
-			Assert.That(Code(contract), Does.Not.Contain("ObservedActor").And.Not.Contain("Regions").And.Not.Contain("EnemyValueNear").And.Not.Contain("Contacts"), "the members that need the internal record type or a later slice are not declared yet");
+			Assert.That(Code(contract), Does.Not.Contain("ObservedActor").And.Not.Contain("Regions").And.Not.Contain("Contacts"), "the members that need the internal record type or a later slice are not declared yet");
+			Assert.That(contract, Does.Contain("bool TryEnemyIndiceView(ResourceMapBotModule map, out IndiceEnemyView view);"), "slice 5 declares the harvester view");
+			Assert.That(contract, Does.Contain("bool TryEnemyValueNear(ResourceMapBotModule map, CPos centre, int radiusCells, out int baseCount, out int unitCount);"), "slice 5 declares the site-threat host (P1-T)");
 
 			var core = Code(Source("mods/CA/Traits/BotModules/BotModuleLogic/TeamMemoryCore.cs"));
 			Assert.That(core, Does.Not.Contain("World").And.Not.Contain("Actor").And.Not.Contain("Player").And.Not.Contain("Shroud").And.Not.Contain("Random"), "world-free");

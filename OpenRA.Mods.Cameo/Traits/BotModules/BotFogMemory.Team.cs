@@ -112,6 +112,84 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return team.RegionsFor(enemy, space, tick);
 		}
 
+		// BWM step 5 slice 5 (row bwm_harvester_counts): the resource-map indice enemy counts from remembered records. One view per bot, rebuilt at most once per world tick and only when a reader asks
+		// (the harvester scans are on their own cooldown). The record source is the door (Remembered): the team table for the enemies the board serves, else the bot's own table, so a declined tick
+		// never flips the harvester back to the live engine counts.
+		AblationLatch ablateHarvesterCounts;
+		IndiceEnemyView harvesterView;
+		ResourceMapBotModule harvesterViewMap;
+		int harvesterViewTick = -1;
+		bool harvesterViewTeam;
+
+		internal bool HarvesterCountsOn => info.HarvesterTeamCounts01 && !ablateHarvesterCounts.Off(viewer, AblationIds.HarvesterCounts);
+
+		/// <summary>The remembered enemy counts per indice of <paramref name="map"/> for this world tick, or null (row off or ablated, no map). The view is shared: never mutate it.</summary>
+		internal IndiceEnemyView HarvesterView(ResourceMapBotModule map, int tick)
+		{
+			if (!HarvesterCountsOn || map == null)
+				return null;
+
+			var length = map.GetIndicesLength();
+			if (length <= 0)
+				return null;
+
+			var team = TeamServing;
+			if (harvesterView != null && harvesterViewMap == map && harvesterViewTick == tick && harvesterViewTeam == team && harvesterView.Length == length)
+				return harvesterView;
+
+			if (harvesterView == null || harvesterViewMap != map || harvesterView.Length != length)
+			{
+				var centres = new CPos[length];
+				var indexX = new int[length];
+				var indexY = new int[length];
+				for (var i = 0; i < length; i++)
+				{
+					var indice = map.GetIndice(i);
+					centres[i] = indice.IndiceCenter;
+					indexX[i] = indice.IndiceIndex.X;
+					indexY[i] = indice.IndiceIndex.Y;
+				}
+
+				harvesterView = new IndiceEnemyView(centres, indexX, indexY, map.GetIndiceColumnCount(), map.GetIndiceScanRadius());
+				harvesterViewMap = map;
+			}
+
+			harvesterView.Reset();
+			var baseTypes = map.Info.EnemyBaseBuildingTypes;
+			foreach (var enemy in viewer.World.Players)
+			{
+				if (enemy == viewer || enemy.NonCombatant || viewer.RelationshipWith(enemy) != PlayerRelationship.Enemy)
+					continue;
+
+				foreach (var record in Remembered(enemy))
+					harvesterView.Add(record.Location, record.Info != null && baseTypes.Contains(record.Info.Name));
+			}
+
+			// Own and allied actors are always known, so the engine's friendly counts of each indice are an honest read.
+			for (var i = 0; i < length; i++)
+			{
+				var indice = map.GetIndice(i);
+				harvesterView.SetFriendly(i, indice.FriendlyBaseCount, indice.FriendlyUnitCount);
+			}
+
+			harvesterViewTick = tick;
+			harvesterViewTeam = team;
+			return harvesterView;
+		}
+
+		/// <summary>Remembered enemy base and unit counts within <paramref name="radiusCells"/> of <paramref name="centre"/> (the host of engine option FogHonestSiteThreat), from the same per-tick view. False = row off or ablated.</summary>
+		internal bool EnemyValueNear(ResourceMapBotModule map, CPos centre, int radiusCells, out int baseCount, out int unitCount)
+		{
+			baseCount = 0;
+			unitCount = 0;
+			var view = HarvesterView(map, viewer.World.WorldTick);
+			if (view == null)
+				return false;
+
+			view.CountNear(centre, radiusCells, out baseCount, out unitCount);
+			return true;
+		}
+
 		bool TeamReads(OpenRA.Player enemy) => teamServing && TeamMemoryOn && team.Covers(enemy);
 
 		void ResolveStyleObserver()

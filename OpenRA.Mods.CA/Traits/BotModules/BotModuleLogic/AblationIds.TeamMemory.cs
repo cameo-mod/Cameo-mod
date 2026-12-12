@@ -19,5 +19,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// BWM step 5 slice 2 (neutral; needs bwm_team_memory): off = every bot rolls up its own table into regions; on = the team board's one roll-up (a region centre is seen when any living member sees it).
 		public const string TeamRegions = "bwm_team_regions";
+
+		// BWM step 5 slice 5 (neutral; needs bwm_team_memory): off = the harvester reads the engine's live indice enemy counts (fog blind); on = the counts come from remembered enemy records (the team table, or the bot's own table when the board did not serve).
+		public const string HarvesterCounts = "bwm_harvester_counts";
 	}
 }

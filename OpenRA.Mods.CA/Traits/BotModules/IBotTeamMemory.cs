@@ -9,6 +9,8 @@
  */
 #endregion
 
+using OpenRA.Mods.Common.Traits;
+
 namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>
@@ -29,5 +31,18 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Grows on every completed write pass of the team's board; 0 before the first. A reader that caches a view of the table compares it with this.</summary>
 		int Generation { get; }
+
+		/// <summary>
+		/// Slice 5 (row bwm_harvester_counts): the enemy counts per resource-map indice from REMEMBERED enemy records (the team table where the board serves, else the bot's own table:
+		/// never the live engine counts), shared per world tick. False when the row is off or ablated, or the bot has no memory: the reader keeps the engine counts. The view is shared;
+		/// callers never mutate it.
+		/// </summary>
+		bool TryEnemyIndiceView(ResourceMapBotModule map, out IndiceEnemyView view);
+
+		/// <summary>
+		/// Slice 5 (the host of engine option FogHonestSiteThreat, P1-T): remembered enemy base and unit counts within <paramref name="radiusCells"/> cells of <paramref name="centre"/>,
+		/// same record source and base/unit split as <see cref="TryEnemyIndiceView"/>. False when the row is off or ablated or there is no memory (the caller keeps its own read).
+		/// </summary>
+		bool TryEnemyValueNear(ResourceMapBotModule map, CPos centre, int radiusCells, out int baseCount, out int unitCount);
 	}
 }
