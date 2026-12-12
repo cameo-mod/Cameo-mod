@@ -28,6 +28,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		TeamMemoryBoard.Member team;
 		bool teamServing;
 		AblationLatch ablateTeamMemory;
+		AblationLatch ablateTeamRegions;
 
 		internal void AttachTeam(TeamMemoryBoard.Member member)
 		{
@@ -100,6 +101,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				table[record.ActorID] = record;
 
 			return table.Count;
+		}
+
+		/// <summary>BWM step 5 slice 2 (row bwm_team_regions): the team's roll-up of this enemy in <paramref name="space"/>'s index space, or null (switch off, ablated, the board did not serve this enemy this tick): the caller then rolls up its own table. The array is shared; never mutate its regions.</summary>
+		internal RegionMemory.Region[] TeamRegions(OpenRA.Player enemy, RegionMemory space, int tick)
+		{
+			if (!info.TeamRegions01 || ablateTeamRegions.Off(viewer, AblationIds.TeamRegions) || !TeamReads(enemy))
+				return null;
+
+			return team.RegionsFor(enemy, space, tick);
 		}
 
 		bool TeamReads(OpenRA.Player enemy) => teamServing && TeamMemoryOn && team.Covers(enemy);

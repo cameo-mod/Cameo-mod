@@ -46,6 +46,7 @@ needs:
   team_visible_m13_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_m13_scan reads the team list only when the board exists (inert, fail closed)
   team_visible_seat_armies: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_seat_armies reads the team list only when the board exists (inert, fail closed)
   team_visible_desire_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_desire_scan reads the team list only when the board exists (inert, fail closed)
+  bwm_team_regions: [bwm_team_memory]  # BOT-WORLD-MODEL-01 step 5 slice 2: the roll-up reads the team table; without the team memory (board declined or switch off) every bot rolls up its own table (inert, fail closed)
   bwm_team_memory: [team_visible_set]  # BOT-WORLD-MODEL-01 step 5 slice 1: the team memory is written from the step 4 list; without the board the pass is declined and every bot keeps its own table (inert, fail closed)
   sq_one_issuer: [sq_rank_enforce]  # ARMY-ONE-ISSUER-01 B2: SqOneIssuerOn = SqOneIssuer && SqRankEnforceOn (it judges against B1's duty map); without it the group is inert (fail closed)
   DA_mic_timed: [M_cn3_deploy]  # DEPLOY-ABILITY-01 S2: DeployBotModule is built only for genericbot holders by the cn3 grant (M_cn3_deploy); without it the timed group is inert (fail closed)
@@ -219,6 +220,7 @@ effect_classes:
   team_visible_m13_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the M13 assault candidate target is picked from the team's one scan instead of a walk of every actor; same candidate set, same pick (nearest, then actor id), own-visibility as of the pass, no decision changes
   team_visible_seat_armies: neutral  # BOT-WORLD-MODEL-01 step 4: the AggTeam per-seat visible armed mobile enemy value is summed over the team's one scan instead of a walk of every actor (fogged scans only); same actors, same sums, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   team_visible_desire_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad-desire enemy list comes from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
+  bwm_team_regions: neutral  # BOT-WORLD-MODEL-01 step 5 slice 2: the per-region roll-up of the remembered enemy values is computed once per team pass and index space instead of once per bot rebuild; same roll-up code, a region centre counts as seen when any living member sees it; the bot stamps its own failed sieges on copies, no decision input changes except that ally-seen empty regions count as observed
   bwm_team_memory: neutral  # BOT-WORLD-MODEL-01 step 5 slice 1: one enemy memory per shared-vision team (written once per team and tick from the step 4 list and each member's frozen layer) instead of one table per bot; same record fields, same forget rule (a cell counts as seen when any member sees it), Situation.Remembered reads the team table, no decision rule changes
   ub_visit_census: neutral  # PERF-UB-01 census (design PERF_UB_CENSUS_01_DESIGN_01): the unit builder's own-actor walks read one per-tick census over the own-asset index (Unit + Stowed + Building); same actors, per-site filters kept, no decision changes
   DA_mic_timed: capability              # DEPLOY-ABILITY-01: DeployBotModule's timed groups (the Mobile Iron Curtain) act (TimedAbilityArmed); armed on master in ai.yaml; nothing is held back
@@ -801,6 +803,9 @@ groups:
   team_visible_desire_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the squad-desire list walks the world.
     SquadManagerBotModuleCA:
       UseTeamVisibleDesireScan: true
+  bwm_team_regions:                  # BOT-WORLD-MODEL-01 step 5 slice 2. Needs bwm_team_memory. Off = every bot rolls up its own table into RegionMemory.
+    MasterAiBotModule:
+      TeamRegions01: true
   bwm_team_memory:                   # BOT-WORLD-MODEL-01 step 5 slice 1. Needs team_visible_set. Off = every bot keeps its own BotFogMemory table (the per-bot Observe walk).
     MasterAiBotModule:
       TeamMemory01: true

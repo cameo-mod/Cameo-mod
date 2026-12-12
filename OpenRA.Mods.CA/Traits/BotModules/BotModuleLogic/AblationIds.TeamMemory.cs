@@ -16,5 +16,8 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		// Off = every bot keeps its own BotFogMemory table (the per-bot Observe walk); on = the enemy memory is the one table its shared-vision team keeps (TeamMemoryBoard).
 		public const string TeamMemory = "bwm_team_memory";
+
+		// BWM step 5 slice 2 (neutral; needs bwm_team_memory): off = every bot rolls up its own table into regions; on = the team board's one roll-up (a region centre is seen when any living member sees it).
+		public const string TeamRegions = "bwm_team_regions";
 	}
 }

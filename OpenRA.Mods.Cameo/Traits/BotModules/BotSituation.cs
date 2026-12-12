@@ -299,6 +299,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("BOT-WORLD-MODEL-01 step 5 DEV check (compiled into DEV logging builds only): with TeamMemory01 on, the old per-bot walk also runs and its record ids are compared with the team table, per enemy; a TEAM-MEMORY MISMATCH line per unexplained difference and one summary per 250 ticks. Never used for a decision.")]
 		public readonly bool VerifyTeamMemory = false;
 
+		[Desc("BOT-WORLD-MODEL-01 step 5 slice 2 (row bwm_team_regions): the per-region roll-up of an enemy's remembered values (RegionMemory) comes from the team board instead of being rebuilt from the bot's own table, where the board serves the enemy (needs TeamMemory01). " +
+			"A region counts as seen now when any living team member sees its centre. The bot keeps its own failed-siege stamps on a copy. False = every bot rolls up its own table.")]
+		public readonly bool TeamRegions01 = false;
+
 		[Desc("FOG-FROZEN-01: BotFogMemory remembers a frozen actor only if it is not Hidden (a visibility modifier hides the backing actor) and not Shrouded (no footprint cell explored yet). Both the per-owner walk and the shared snapshot apply it. False = the old walk, which also remembers those actors.")]
 		public readonly bool SkipHiddenShroudedFrozen = true;
 
@@ -1462,6 +1466,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : Array.Empty<Actor>();
 				EnemyProfile profile;
+				var sharedRegions = false;
 				if (fogged)
 				{
 					// BOT-WORLD-MODEL-01 step 4: Observe keeps only the actors this bot views that occupy space, so the team list (already narrowed to what this bot views) gives it the same input.
@@ -1485,7 +1490,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						fogMemory.AdvanceEstimate(enemy, tick, estimateOwn);
 					profile = BuildObservedProfile(enemy, fogMemory.Remembered(enemy), ownBuildings, tick);
 					profile.HarvesterCount = visibleHarvesters;
-					regions.SetRegions(enemy, BuildRegions(regions, fogMemory.Remembered(enemy)));
+					// BWM step 5 slice 2: the team's one roll-up (a shallow copy: the bot stamps its failed sieges on copies of the regions it changes).
+					var teamRegions = fogMemory.TeamRegions(enemy, regions, tick);
+					sharedRegions = teamRegions != null;
+					regions.SetRegions(enemy, sharedRegions ? (RegionMemory.Region[])teamRegions.Clone() : BuildRegions(regions, fogMemory.Remembered(enemy)));
+#if CAMEO_DEV_LOGGING
+					if (sharedRegions && Info.VerifyTeamMemory)
+						VerifyTeamRegions(enemy, regions, teamRegions);
+#endif
 				}
 				else
 				{
@@ -1503,6 +1515,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					foreach (var kv in sieges)
 						if (kv.Key < stampedRegions.Length && stampedRegions[kv.Key] != null)
 						{
+							if (sharedRegions)
+								stampedRegions[kv.Key] = RegionRollup.Clone(stampedRegions[kv.Key]);
+
 							stampedRegions[kv.Key].FailedSiegeCount = kv.Value.Count;
 							stampedRegions[kv.Key].LastFailedSiegeTick = kv.Value.Tick;
 						}
@@ -2486,47 +2501,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return profile;
 		}
 
-		RegionMemory.Region[] BuildRegions(RegionMemory regions, IEnumerable<ObservedActor> observed)
+#if CAMEO_DEV_LOGGING
+		int teamRegionLines;
+
+		// DEV verify (row bwm_team_regions, switch VerifyTeamMemory): the bot's own roll-up of the same table next to the team's. A difference is expected only where a team member sees a region
+		// centre this bot does not (that is the team rule); counted and logged at most 20 lines, never a decision.
+		void VerifyTeamRegions(OpenRA.Player enemy, RegionMemory space, RegionMemory.Region[] team)
 		{
-			var cells = new RegionMemory.Region[regions.CellCount];
-			foreach (var actor in observed.OrderBy(a => a.ActorID))
-			{
-				var index = regions.IndexOf(actor.Location);
-				if (index < 0 || index >= cells.Length)
-					continue;   // zone-backed: a sighting beyond every zone (deep water, off-map) has no memory
-
-				var region = cells[index] ??= new RegionMemory.Region();
-				if (actor.Combat)
-					region.ArmyValue += actor.Value;
-				if (actor.Defence)
-					region.DefenceValue += actor.Value;
-				if (actor.AntiAir)
-					region.AntiAirValue += actor.Value;
-				if (actor.Harvester || actor.Refinery)
-					region.EconomyValue += actor.Value;
-				if (actor.Production || actor.Tech)
-					region.ProductionTechValue += actor.Value;
-				region.EverSeen = true;
-				if (actor.LastSeenTick > region.LastSeenTick)
-					region.LastSeenTick = actor.LastSeenTick;
-			}
-
-			var shroud = player.Shroud;
-			for (var i = 0; i < cells.Length; i++)
-			{
-				if (cells[i] == null)
-				{
-					// A visible region with no observed actors is still an observation —
-					// stamp it so scout staleness ordering doesn't treat it as never-seen.
-					if (shroud.IsVisible(regions.CenterOf(i)))
-						cells[i] = new RegionMemory.Region { EverSeen = true, LastSeenTick = player.World.WorldTick };
-				}
-				else if (!cells[i].EverSeen && shroud.IsVisible(regions.CenterOf(i)))
-					cells[i].EverSeen = true;
-			}
-
-			return cells;
+			var own = BuildRegions(space, fogMemory.Remembered(enemy));
+			var diff = RegionRollup.Differences(own, team);
+			if (diff > 0 && teamRegionLines++ < 20)
+				Log.Write("bot-situation", $"TEAM-REGIONS DIFF seat={player.InternalName} enemy={enemy.InternalName} tick={player.World.WorldTick} regions_differing={diff} of {space.CellCount} (an ally sees a centre this bot does not, or the table differs)");
 		}
+#endif
+
+		RegionMemory.Region[] BuildRegions(RegionMemory regions, IEnumerable<ObservedActor> observed) =>
+			RegionRollup.Build(regions, observed, player.Shroud.IsVisible, player.World.WorldTick);
 
 		int ClusterCount(IEnumerable<CPos> buildingLocations)
 		{

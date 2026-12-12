@@ -85,6 +85,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			public IEnumerable<BotKnownDetector> KnownDetectors(int maxAgeTicks) => board.KnownDetectors(Player.World, maxAgeTicks);
 
+			/// <summary>BWM step 5 slice 2: the team's region roll-up for the enemy in the index space of <paramref name="space"/> (shared array, one per pass and space; null when the board does not serve the enemy this tick).</summary>
+			public RegionMemory.Region[] RegionsFor(OpenRA.Player enemy, RegionMemory space, int tick) => board.RegionsFor(enemy, space, tick);
+
 			public int Generation => board.Generation;
 
 			public bool TryGet(uint actorId, out ObservedActor record) => board.TryGet(actorId, out record);
@@ -163,6 +166,43 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return None;
 
 			return core.Remembered(Array.IndexOf(enemy.World.Players, enemy));
+		}
+
+		sealed class RegionCache
+		{
+			public int Generation = -1;
+			public bool Zoned;
+			public int ZoneGeneration;
+			public int CellCount;
+			public int CellSize;
+			public RegionMemory.Region[] Regions;
+		}
+
+		readonly Dictionary<OpenRA.Player, RegionCache> regionCache = new();
+
+		// The roll-up of one covered enemy over the team table, as of the last pass. Cached per (pass generation, index space): members that ask for the same pass and space share one roll-up, the
+		// index space is part of the key because a zone re-cut or a backing switch changes it. A region centre counts as seen when ANY living member sees it (the team's forget rule).
+		RegionMemory.Region[] RegionsFor(OpenRA.Player enemy, RegionMemory space, int tick)
+		{
+			if (enemy == null || core.Tick != tick || !covered.TryGetValue(enemy, out var owner))
+				return null;
+
+			if (!regionCache.TryGetValue(enemy, out var cache))
+				regionCache[enemy] = cache = new RegionCache();
+
+			var zoneGeneration = space.Generation;
+			if (cache.Regions == null || cache.Generation != core.Generation || cache.Zoned != space.ZoneBacked || cache.ZoneGeneration != zoneGeneration
+				|| cache.CellCount != space.CellCount || cache.CellSize != space.CellSize)
+			{
+				cache.Regions = RegionRollup.Build(space, core.Remembered(owner), anyMemberSees, tick);
+				cache.Generation = core.Generation;
+				cache.Zoned = space.ZoneBacked;
+				cache.ZoneGeneration = zoneGeneration;
+				cache.CellCount = space.CellCount;
+				cache.CellSize = space.CellSize;
+			}
+
+			return cache.Regions;
 		}
 
 		public bool TryGet(uint actorId, out ObservedActor record) => core.TryGet(actorId, out record);
