@@ -4196,7 +4196,7 @@ Player:
 	# (every block) and neutral (1000) while learn_all is off or the snapshot holds no unit_effect knob.
 	UnitEffectKnobCentre:
 		RequiresCondition: genericbot && learn_all
-	# `genericbot && build_order_knobs`: off on master until the increment A/B arms it (switch group AK_build_order_knobs).
+	# `genericbot && build_order_knobs`: armed on master by ARM-ALL-01 (USER 12-08; switch group AK_build_order_knobs).
 	BuildOrderKnobsBotModule:
 		RequiresCondition: genericbot && build_order_knobs
 		KnobMin: 600
@@ -4331,8 +4331,8 @@ Player:
 				expansion: 1300
 	# Tier-3 pooled bandits (fleet orders 2026-10-03): Thompson-samples a personality arm + an attack-plan overlay over
 	# the EL engagement posteriors in ai/learned/plan_bandits.yaml, pooled any -> family -> faction -> matchup, with a
-	# safety floor (an evidenced arm whose LCB is below MinSafetyLcb cannot win). `genericbot && plan_bandits`: off on
-	# master until the increment A/B arms it (switch group AO_tier3_bandits).
+	# safety floor (an evidenced arm whose LCB is below MinSafetyLcb cannot win). `genericbot && plan_bandits`: armed on
+	# master by ARM-ALL-01 (USER 12-08; switch group AO_tier3_bandits).
 	PlanBanditBotModule:
 		RequiresCondition: genericbot && plan_bandits
 		LearnedFile: ai/learned/plan_bandits.yaml
