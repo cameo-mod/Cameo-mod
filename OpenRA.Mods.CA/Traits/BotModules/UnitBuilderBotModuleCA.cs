@@ -754,6 +754,10 @@ namespace OpenRA.Mods.CA.Traits
 		// AFTER the last examined producer instead of always re-walking the head.
 		bool FairService => switchesActive && Info.FairProducerService && !ablateFairProducer.Off(player, AblationIds.FairProducer);
 
+		// B6 (M8 addendum 06/07/09): the unit-pass cash gates are off while this is true. The switch lives on the base builder
+		// (BaseBuilderBotModuleCAInfo.UnitAdmissionB6, armed in BaseBuilderBotModuleCA@generic); no base builder = off = today.
+		bool B6On => baseBuilder != null && baseBuilder.UnitAdmissionB6On;
+
 		// ABLATE-01 hooks (DEV-only provider; absent in release = always on): one cached answer per row.
 		AblationLatch ablateFairProducer, ablateRoleMix, ablateDerivedWeights, ablateQueueDepth, ablateRecovery, ablateUpgradeService, ablateUpgradeBuildingAddons, ablateUpgradeOnce, ablateCapturerStrict, ablateCapturerWorkers, ablateUnitMixCapturer;
 		AblationLatch ablateMcvRebuild, ablateRequestSlot; // MCV-REBUILD-01
