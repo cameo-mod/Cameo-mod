@@ -146,8 +146,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("OwnAliveInWorldCount(name) >= Info.UnitLimits[name])"), ":2953 limit");
 			Assert.That(u, Does.Contain("var myUnits = OwnPositionable()\n\t\t\t\t.Where(a => a.Owner == player)"), ":3063 share pick");
 			Assert.That(u, Does.Contain("var owned = OwnPositionable().Where(a => a.Owner == player)"), ":3252 counter pick");
+			// GATE3-RES-02: R3 (f99abd655) moved the roll-deficit walk inside its once-per-world-tick cache (one level deeper); both shapes are the census walk.
 			var roleWalks = u.Split("foreach (var a in OwnPositionable())\n\t\t\t{\n\t\t\t\tif (a.IsDead || a.Owner != player)\n\t\t\t\t\tcontinue;").Length - 1;
-			Assert.That(roleWalks, Is.EqualTo(2), ":3145 role mix and :3554 roll deficits");
+			var rollWalks = u.Split("foreach (var a in OwnPositionable())\n\t\t\t\t{\n\t\t\t\t\tif (a.IsDead || a.Owner != player)\n\t\t\t\t\t\tcontinue;").Length - 1;
+			Assert.That(roleWalks, Is.EqualTo(1), ":3145 role mix");
+			Assert.That(rollWalks, Is.EqualTo(1), ":3554 roll deficits (inside the R3 per-tick cache)");
 
 			// No own walk is left at a site: the only world walks of these shapes are the fallbacks and the DEV parity check.
 			var release = System.Text.RegularExpressions.Regex.Replace(u, @"\[System\.Diagnostics\.Conditional\(""CAMEO_DEV_LOGGING""\)\]\n\t\tvoid CensusParityLog\(\).*?\n\t\t}\n", "", System.Text.RegularExpressions.RegexOptions.Singleline);

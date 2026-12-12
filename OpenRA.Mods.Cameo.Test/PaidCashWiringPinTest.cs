@@ -51,7 +51,15 @@ namespace OpenRA.Mods.Cameo.Test
 		public void NoPerTickDistinctOrPowerLookupRemains()
 		{
 			var text = BaseBuilder();
-			Assert.That(text, Does.Not.Contain("FindQueues(player, category).Distinct()"));
+			// GATE3-RES-02: the one remaining queue Distinct is the save-time power clock snapshot (ReadyPowerQueueClocksForSave, already on master 26ceb62a7), not a per-tick sampler.
+			Assert.That(text.Split("FindQueues(player, category).Distinct()").Length - 1, Is.EqualTo(1), "no per-tick Distinct: the samplers use CollectTrackedQueues");
+			var save = text.IndexOf("Dictionary<PowerArbiter.ReadyQueueClockKey, int> ReadyPowerQueueClocksForSave()", StringComparison.Ordinal);
+			var distinct = text.IndexOf("FindQueues(player, category).Distinct()", StringComparison.Ordinal);
+			Assert.That(save, Is.GreaterThanOrEqualTo(0));
+			Assert.That(distinct - save, Is.InRange(0, 600), "the remaining Distinct sits in the save-time snapshot");
+			var samplers = text.Substring(text.IndexOf("void CollectTrackedQueues()", StringComparison.Ordinal));
+			samplers = samplers.Substring(0, samplers.IndexOf("void SamplePaidCash()", StringComparison.Ordinal));
+			Assert.That(samplers, Does.Not.Contain(".Distinct())"), "the shared queue walk de-duplicates without Distinct");
 			Assert.That(text, Does.Contain("payStallPowerResolved"), "the PowerManager is resolved once");
 		}
 

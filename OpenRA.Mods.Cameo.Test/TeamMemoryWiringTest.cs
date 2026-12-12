@@ -215,7 +215,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void F2b_OneTableOwnsAnEnemyAtATimeAndTheTeamRecordsReplaceTheOwnTableOnce()
 		{
 			var glue = Source(GlueFile);
-			Assert.That(glue, Does.Contain("if (handOver.TakeOverByOwnWalk(enemy))\n\t\t\t\tReplaceTable(Table(enemy), team.RememberedRaw(enemy));"));
+			// GATE3-RES-02: M3-a slice 5 (358818c70) bumps the own table version on the hand-over, so the record pass keyed on it re-reads once.
+			Assert.That(glue, Does.Contain("if (handOver.TakeOverByOwnWalk(enemy))\n\t\t\t{\n\t\t\t\tReplaceTable(Table(enemy), team.RememberedRaw(enemy));\n\t\t\t\townTableVersion++;\n\t\t\t}"));
 			Assert.That(glue, Does.Contain("handOver.MarkTeamServed(enemy);"));
 			Assert.That(glue.IndexOf("if (info.VerifyTeamMemory)\n\t\t\t\treturn false;", StringComparison.Ordinal), Is.LessThan(glue.IndexOf("handOver.MarkTeamServed(enemy);", StringComparison.Ordinal)), "verify mode never hands over: the own table stays the comparison base");
 			Assert.That(glue, Does.Not.Contain("SeedTable"), "no per-Rebuild seeding");
