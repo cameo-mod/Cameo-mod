@@ -191,10 +191,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	}
 
 	/// <summary>
-	/// M3-d D1: the paged field step of the team threat board, world-free (tested). Each region gets the three steps the per-bot influence
-	/// layer applies (<see cref="BotInfluenceLayers"/>, shared helpers): the EMA toward its remembered value, the staleness blend, and the one-hop
-	/// spread over its neighbours. A cycle is two phases over the regions (blend, then spread), run in pages, and the published values swap in only
-	/// when the whole cycle has run, so readers always see the last complete cycle and never a partial one.
+	/// M3-d D1/D2: the paged field step of the team threat board, world-free (tested). Each region gets the three steps the per-bot influence
+	/// layer applies (<see cref="BotInfluenceLayers"/>, shared helpers): the EMA toward its remembered value, the staleness blend, and the
+	/// one-hop spread over its neighbours. A cycle is two phases over the regions (blend, then spread), run in pages. The input is copied when
+	/// the cycle starts, so the cycle reads a frozen snapshot whatever the caller does with its arrays afterwards. The published values swap in
+	/// only when the whole cycle has run, so readers always see the last complete cycle and never a partial one.
 	/// </summary>
 	public sealed class ThreatFieldCore
 	{
@@ -206,12 +207,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		readonly int count;
-		float[] histGround, histAir;   // the EMA history as of the last complete cycle
-		float[] nextGround, nextAir;   // the history this cycle publishes; swapped in at completion
-		int[] blendGround, blendAir;   // phase one: each region's staleness-blended threat
-		int[] pendGround, pendAir;     // phase two: each region's spread value, being written
-		int[] pubGround, pubAir;       // published: the last complete cycle's spread values
-		Input input;
+		readonly int[] inGround, inAir, inStaleness;   // the open cycle's frozen input
+		float[] histGround, histAir;                   // the EMA history as of the last complete cycle
+		float[] nextGround, nextAir;                   // the history the open cycle publishes; swapped in at completion
+		int[] blendGround, blendAir;                   // phase one: each region's staleness-blended threat
+		int[] pendGround, pendAir;                     // phase two: each region's spread value, being written
+		int[] pubGround, pubAir;                       // published: the last complete cycle's spread values
+		Func<int, IReadOnlyList<int>> neighbours;
 		float alpha;
 		int decayTicks, spreadPercent;
 		int cursor;
@@ -220,6 +222,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public ThreatFieldCore(int regionCount)
 		{
 			count = Math.Max(0, regionCount);
+			inGround = new int[count];
+			inAir = new int[count];
+			inStaleness = new int[count];
 			histGround = new float[count];
 			histAir = new float[count];
 			nextGround = new float[count];
@@ -237,16 +242,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool Open => open;
 
 		/// <summary>
-		/// Starts a cycle over <paramref name="source"/> (each array of length Count). A partial cycle is dropped; the published values are untouched.
-		/// The arrays are read in place across pages, so the caller must not change them until the cycle for that generation completes
-		/// (a new team-memory generation is the only thing that changes them).
+		/// Starts a cycle. The arrays (one entry per region) are copied now, so later changes by the caller do not reach the cycle. The neighbour
+		/// function must give the same answer for as long as the cycle is open (region topology is fixed per region generation).
+		/// A partial cycle is dropped; the published values are untouched.
 		/// </summary>
 		public void Start(Input source)
 		{
 			if (source.Ground.Length != count || source.Air.Length != count || source.Staleness.Length != count)
 				throw new ArgumentException("every threat and staleness array must hold one entry per region", nameof(source));
 
-			input = source;
+			Array.Copy(source.Ground, inGround, count);
+			Array.Copy(source.Air, inAir, count);
+			Array.Copy(source.Staleness, inStaleness, count);
+			neighbours = source.Neighbours;
 			alpha = Math.Clamp(source.AlphaPercent, 0, 100) / 100f;
 			decayTicks = source.DecayTicks;
 			spreadPercent = Math.Clamp(source.SpreadPercent, 0, 100);
@@ -275,7 +283,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			(pubAir, pendAir) = (pendAir, pubAir);
 			(histGround, nextGround) = (nextGround, histGround);
 			(histAir, nextAir) = (nextAir, histAir);
-			input = null;
+			neighbours = null;
 			open = false;
 			return true;
 		}
@@ -291,33 +299,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void Blend(int i)
 		{
-			nextGround[i] = BotInfluenceLayers.EmaToward(input.Ground[i], histGround[i], alpha);
-			nextAir[i] = BotInfluenceLayers.EmaToward(input.Air[i], histAir[i], alpha);
-			blendGround[i] = BotInfluenceLayers.BlendWithHistory(input.Ground[i], nextGround[i], input.Staleness[i], decayTicks);
-			blendAir[i] = BotInfluenceLayers.BlendWithHistory(input.Air[i], nextAir[i], input.Staleness[i], decayTicks);
+			nextGround[i] = BotInfluenceLayers.EmaToward(inGround[i], histGround[i], alpha);
+			nextAir[i] = BotInfluenceLayers.EmaToward(inAir[i], histAir[i], alpha);
+			blendGround[i] = BotInfluenceLayers.BlendWithHistory(inGround[i], nextGround[i], inStaleness[i], decayTicks);
+			blendAir[i] = BotInfluenceLayers.BlendWithHistory(inAir[i], nextAir[i], inStaleness[i], decayTicks);
 		}
 
 		void Spread(int i)
 		{
 			// SpreadOne returns the own value unchanged at spreadPercent 0.
-			var (g, a) = BotInfluenceLayers.SpreadOne(blendGround, blendAir, i, input.Neighbours(i), count, spreadPercent);
+			var (g, a) = BotInfluenceLayers.SpreadOne(blendGround, blendAir, i, neighbours(i), count, spreadPercent);
 			pendGround[i] = g;
 			pendAir[i] = a;
 		}
 	}
 
 	/// <summary>
-	/// M3-d D1: the team's threat board by region index and domain. The writer is the lowest member key (the team key's rule). Only the writer
-	/// works, and only once per team-memory generation: it runs one page of the cycle per call. Every member reads the same published values through
-	/// <see cref="ThreatAt"/>. A writer that leaves hands over: the next lowest member restarts the open cycle from its first page, so the field
-	/// published is the same whichever member wrote it. Inputs are the team memory the writer holds; the board never scans actors.
+	/// M3-d D1/D2: the team's threat board by region index and domain. The writer is the team memory's writer, the lowest living index in the
+	/// team's fixed member order (<c>TeamMemoryCore.WriterOf</c>, the caller passes the answer in). Only the writer works. It runs one page of
+	/// the cycle per call, and a cycle publishes the generation it started with.
+	/// Progress: an open cycle keeps running while its writer stays the same, even if the generation moves on, so a generation that changes every
+	/// tick still publishes. The next cycle starts only after the open one completes and only for a generation not yet published.
+	/// Hand-over: a new writer restarts the open cycle from its own snapshot of the current generation, so the field is the same whichever
+	/// member wrote it.
 	/// </summary>
 	public sealed class TeamThreatBoard
 	{
 		readonly ThreatFieldCore core;
 		int published = int.MinValue;
 		int cycleGeneration = int.MinValue;
-		string cycleWriter;
+		int cycleWriter = -1;
 
 		public TeamThreatBoard(int regionCount)
 		{
@@ -333,26 +344,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>
-		/// One call per tick by each member. A member that is not the writer, or a generation already published, does nothing and returns false.
+		/// One call per tick by each member. <paramref name="selfAt"/> is this member's index in the team's fixed order; <paramref name="writerAt"/>
+		/// is the team-memory writer for this tick (-1 when no member lives). A member that is not the writer does nothing and returns false.
 		/// Otherwise runs one page of the cycle; true on the call that publishes the field.
 		/// </summary>
-		public bool Publish(string selfKey, IEnumerable<string> memberKeys, int generation, ThreatFieldCore.Input input, int pageSize)
+		public bool Publish(int selfAt, int writerAt, int generation, ThreatFieldCore.Input input, int pageSize)
 		{
-			var writer = TeamBrain.TeamKey(memberKeys);
-			if (writer == null || !string.Equals(writer, selfKey, StringComparison.Ordinal) || generation == published)
+			if (writerAt < 0 || selfAt != writerAt)
 				return false;
 
-			if (!core.Open || cycleGeneration != generation || !string.Equals(cycleWriter, writer, StringComparison.Ordinal))
+			if (!core.Open || cycleWriter != writerAt)
 			{
+				if (generation == published)
+					return false;
+
 				core.Start(input);
 				cycleGeneration = generation;
-				cycleWriter = writer;
+				cycleWriter = writerAt;
 			}
 
 			if (!core.Step(pageSize))
 				return false;
 
-			published = generation;
+			published = cycleGeneration;
 			return true;
 		}
 	}

@@ -105,11 +105,19 @@ namespace OpenRA.Mods.Cameo.Test
 			var board = new TeamThreatBoard(1);
 			var field = Field(new[] { 40 });
 
-			Assert.That(board.Publish("b", new[] { "a", "b" }, 1, field, 100), Is.False, "b is not the lowest key");
+			Assert.That(board.Publish(1, 0, 1, field, 100), Is.False, "member 1 is not the writer (member 0 lives)");
 			Assert.That(board.Generation, Is.EqualTo(int.MinValue), "nothing published by a non-writer");
-			Assert.That(board.Publish("a", new[] { "a", "b" }, 1, field, 100), Is.True, "a is the writer");
+			Assert.That(board.Publish(0, 0, 1, field, 100), Is.True, "member 0 is the writer");
 			Assert.That(board.ThreatAt(0, false), Is.EqualTo(40));
 			Assert.That(board.Generation, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void NoLivingWriterMeansNoPublish()
+		{
+			var board = new TeamThreatBoard(1);
+			Assert.That(board.Publish(0, -1, 1, Field(new[] { 40 }), 100), Is.False, "writerAt -1: every member is defeated");
+			Assert.That(board.Generation, Is.EqualTo(int.MinValue));
 		}
 
 		[Test]
@@ -118,39 +126,78 @@ namespace OpenRA.Mods.Cameo.Test
 			var first = Field(new[] { 0, 100, 0, 30 }, alpha: 20, spread: 50);
 			var second = Field(new[] { 80, 0, 60, 10 }, staleness: new[] { 0, 3000, 0, 9000 }, alpha: 20, spread: 50);
 
+			// Member 0 writes; then member 0 is defeated and member 1 (the lowest living index) takes over.
 			var single = new TeamThreatBoard(4);
-			Assert.That(single.Publish("a", new[] { "a" }, 1, first, 100), Is.True);
-			Assert.That(single.Publish("a", new[] { "a" }, 2, second, 100), Is.True);
+			Assert.That(single.Publish(0, 0, 1, first, 100), Is.True);
+			Assert.That(single.Publish(0, 0, 2, second, 100), Is.True);
 
 			var handed = new TeamThreatBoard(4);
-			Assert.That(handed.Publish("a", new[] { "a", "b" }, 1, first, 100), Is.True);
-			Assert.That(handed.Publish("a", new[] { "a", "b" }, 2, second, 1), Is.False, "a runs one step of generation 2");
+			Assert.That(handed.Publish(0, 0, 1, first, 100), Is.True);
+			Assert.That(handed.Publish(0, 0, 2, second, 1), Is.False, "member 0 runs one step of generation 2");
 
-			// a leaves; b is the new writer and restarts the open cycle from its first page.
 			var done = false;
 			for (var k = 0; k < 50 && !done; k++)
-				done = handed.Publish("b", new[] { "b" }, 2, second, 1);
+				done = handed.Publish(1, 1, 2, second, 1);
 
-			Assert.That(done, Is.True, "b completes the cycle");
+			Assert.That(done, Is.True, "member 1 completes the cycle");
 			Assert.That(Values(handed, 4), Is.EqualTo(Values(single, 4)), "same field whichever member wrote it");
+		}
+
+		[Test]
+		public void GenerationChangingEveryTickStillPublishes()
+		{
+			// Regression for the generation lifetime: the team memory moves its generation on every tick. The open cycle must keep its page
+			// progress and publish the generation it started with (2), not restart each tick and never finish.
+			var board = new TeamThreatBoard(3);
+			var atGen2 = Field(new[] { 20, 20, 20 });
+			Assert.That(board.Publish(0, 0, 2, atGen2, 1), Is.False);
+
+			var completed = false;
+			for (var gen = 3; gen < 3 + 10 && !completed; gen++)
+				completed = board.Publish(0, 0, gen, Field(new[] { 90, 90, 90 }), 1);
+
+			Assert.That(completed, Is.True, "the cycle completes although the generation moved on every call");
+			Assert.That(board.Generation, Is.EqualTo(2), "it publishes the generation it started with");
+			Assert.That(board.ThreatAt(1, false), Is.EqualTo(20), "the values are the started cycle's snapshot");
+		}
+
+		[Test]
+		public void StartedInputIsFrozenAgainstCallerChanges()
+		{
+			var board = new TeamThreatBoard(3);
+			var ground = new[] { 10, 10, 10 };
+			var input = Field(ground);
+			Assert.That(board.Publish(0, 0, 1, input, 1), Is.False);
+
+			// The caller reuses its arrays between pages; the cycle must keep the values it copied at start.
+			ground[0] = 99;
+			ground[1] = 99;
+			ground[2] = 99;
+
+			var completed = false;
+			for (var k = 0; k < 10 && !completed; k++)
+				completed = board.Publish(0, 0, 1, input, 1);
+
+			Assert.That(completed, Is.True);
+			Assert.That(Values(board, 3)[0], Is.EqualTo(10), "the copied snapshot, not the mutated array");
 		}
 
 		[Test]
 		public void PagedCycleKeepsReadersOnTheLastCompleteValues()
 		{
 			var board = new TeamThreatBoard(3);
-			Assert.That(board.Publish("a", new[] { "a" }, 1, Field(new[] { 10, 10, 10 }), 100), Is.True);
+			Assert.That(board.Publish(0, 0, 1, Field(new[] { 10, 10, 10 }), 100), Is.True);
 
 			var next = Field(new[] { 50, 50, 50 });
 
 			// Three regions take six steps: five partial calls, then the publishing call.
 			for (var k = 0; k < 5; k++)
 			{
-				Assert.That(board.Publish("a", new[] { "a" }, 2, next, 1), Is.False, "a partial cycle is not published");
+				Assert.That(board.Publish(0, 0, 2, next, 1), Is.False, "a partial cycle is not published");
 				Assert.That(board.ThreatAt(1, false), Is.EqualTo(10), "readers keep the last complete cycle");
 			}
 
-			Assert.That(board.Publish("a", new[] { "a" }, 2, next, 1), Is.True, "the sixth step publishes");
+			Assert.That(board.Publish(0, 0, 2, next, 1), Is.True, "the sixth step publishes");
 			Assert.That(board.ThreatAt(1, false), Is.EqualTo(50));
 		}
 
@@ -158,12 +205,12 @@ namespace OpenRA.Mods.Cameo.Test
 		public void GenerationIsPublishedOnce()
 		{
 			var board = new TeamThreatBoard(1);
-			Assert.That(board.Publish("a", new[] { "a" }, 1, Field(new[] { 10 }), 100), Is.True);
-			Assert.That(board.Publish("a", new[] { "a" }, 1, Field(new[] { 99 }), 100), Is.False,
+			Assert.That(board.Publish(0, 0, 1, Field(new[] { 10 }), 100), Is.True);
+			Assert.That(board.Publish(0, 0, 1, Field(new[] { 99 }), 100), Is.False,
 				"a published generation is not published again");
 			Assert.That(board.ThreatAt(0, false), Is.EqualTo(10));
 
-			Assert.That(board.Publish("a", new[] { "a" }, 2, Field(new[] { 99 }), 100), Is.True, "a new generation publishes");
+			Assert.That(board.Publish(0, 0, 2, Field(new[] { 99 }), 100), Is.True, "a new generation publishes");
 			Assert.That(board.ThreatAt(0, false), Is.EqualTo(99));
 		}
 
