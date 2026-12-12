@@ -136,19 +136,99 @@ def use_ruleset(rs) -> None:
     median_weapon_range.cache_clear()
 
 
+# CENSUS-DUMMY-FILTER-01 (design 03, rules K1-K3). Mirror of
+# OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BotWarheadClass.cs. The parity
+# test (tools/tests/test_census_dummy_filter.py) pins both tables to the same pairs.
+# An UNKNOWN warhead TYPE never counts.
+WARHEAD_FAMILY = {
+    # Damage: counts iff Damage > 0 (an absent Damage is 0).
+    "AreaDamage": "Damage",
+    "AreaDamagePercentage": "Damage",
+    "SpreadDamage": "Damage",
+    "TargetDamage": "Damage",
+    "OpenToppedDamage": "Damage",
+    "DamagesConcrete": "Damage",
+    "AffectsIntegrity": "Damage",
+    "HealthPercentageDamage": "Damage",
+    "WarpDamage": "Damage",
+    # Effect: counts iff ValidRelationships includes Enemy (engine default Ally|Neutral|Enemy).
+    "GrantExternalCondition": "Effect",
+    "ApplyPhysicalState": "Effect",
+    "SpawnActor": "Effect",
+    "SpawnActorInArea": "Effect",
+    "SpawnActorOrWeapon": "Effect",
+    "DetachDelayedWeapon": "Effect",
+    "AttachDelayedWeapon": "Effect",
+    "FireShrapnel": "Effect",
+    "FireFragment": "Effect",
+    "FireCluster": "Effect",
+    "FireRadius": "Effect",
+    "FireReverseRadius": "Effect",
+    "BackFireShrapnel": "Effect",
+    "RevealShroud": "Effect",
+    "DestroyResource": "Effect",
+    "CreateResource": "Effect",
+    "StealResource": "Effect",
+    "Shockwave": "Effect",
+    "ChangeOwner": "Effect",
+    "ChangeOwnerToNeutral": "Effect",
+    "MindControl": "Effect",
+    "TriggerLayerWeapon": "Effect",
+    "CreateTintedCells": "Effect",
+    # Visual: never counts.
+    "CreateEffect": "Visual",
+    "LeaveSmudge": "Visual",
+    "SpawnSmokeParticle": "Visual",
+    "ShakeScreen": "Visual",
+    "GlowImpact": "Visual",
+    "HeatDistortion": "Visual",
+    "FlashTargetsInRadius": "Visual",
+    "FlashEffect": "Visual",
+    "ChronoFlashEffect": "Visual",
+    "NuclearFlashEffect": "Visual",
+    # Dummy: never counts.
+    "Dummy": "Dummy",
+}
+
+
+def warhead_counts(resolved) -> bool:
+    """CENSUS-DUMMY-FILTER-01 K1: True iff one warhead of this weapon can affect an enemy.
+
+    Sub-weapons (Fire*, Detach*, Attach*) are not recursed into. Mirrors
+    BotWarheadClass.WeaponCounts in C#.
+    """
+    for c in resolved.children:
+        if c.key != "Warhead" and not c.key.startswith("Warhead@"):
+            continue
+        family = WARHEAD_FAMILY.get(c.value)
+        if family == "Damage":
+            damage = ed.damage_value(c.get("Damage"))
+            if damage is not None and damage > 0:
+                return True
+        elif family == "Effect":
+            raw = c.get("ValidRelationships")
+            if raw is None or "Enemy" in {t.strip() for t in raw.split(",")}:
+                return True
+    return False
+
+
 @functools.lru_cache(maxsize=1)
 def median_weapon_range() -> float:
-    """Median `Range` over every live weapon — the yardstick for range advantage.
+    """Median `Range` over every COMBAT weapon — the yardstick for range advantage.
 
     Measured, not assumed, so it self-updates as the roster grows (the same rule
     target_model follows). Weapons without a Range are skipped rather than counted
-    as zero, which would drag the median down.
+    as zero, which would drag the median down. CENSUS-DUMMY-FILTER-01: a weapon
+    whose warheads cannot affect an enemy (dummy stop markers, zero-damage
+    TargetDamage, ally-only heals) is skipped too (warhead_counts).
     """
     rs = _INJECTED if _INJECTED is not None else Ruleset(ROOT)
     ranges = []
     for name in rs.weapons:
         resolved = rs.resolve_weapon(name)
         if resolved is None:
+            continue
+        if not warhead_counts(resolved):
             continue
         raw = resolved.get("Range")
         if raw:
