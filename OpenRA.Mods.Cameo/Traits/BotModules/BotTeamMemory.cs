@@ -156,6 +156,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>True when the board records this enemy: every living member is at war with it. Another enemy keeps the old per-bot memory.</summary>
 		public bool Covers(OpenRA.Player enemy) => enemy != null && covered.ContainsKey(enemy);
+		public IEnumerable<OpenRA.Player> CoveredEnemies => covered.Keys;
 
 		public IReadOnlyCollection<ObservedActor> Remembered(OpenRA.Player enemy) =>
 			enemy != null && covered.TryGetValue(enemy, out var owner) ? core.Remembered(owner) : None;

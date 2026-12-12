@@ -468,6 +468,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"consumers read one publisher instead of re-deriving RegionMemory. Off until the",
 			"next increment A/B (same convention as UseZoneTopology; switch group F).")]
 		public readonly bool UseInfluenceLayers = false;
+
+		// M3-d D2: the threat readers (enemy, army-only and route) read the team threat board, fed from the team memory records, when
+		// armed. Off in code; the ai.yaml key arms it.
+		[Desc("M3-d D2: the threat readers read the team threat board (fed from team memory records) when armed.")]
+		public readonly bool UseThreatBoard = false;
 		[Desc("BM_live_combat_model: army/defended combat ratios use the balance pipeline's",
 			"effective-damage model instead of the classic main-warhead DPS. False = classic,",
 			"bit-identical.")]
@@ -932,7 +937,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled || regions == null)
 				return 0;
 
-			return RememberedThreatAtRegion(regions, regions.IndexOf(cell), false);
+			var index = regions.IndexOf(cell);
+			if (ThreatBoardServing)
+			{
+				var board = threatBoard.ThreatAt(index, false);
+#if CAMEO_DEV_LOGGING
+				ThreatParity("enemy", index, RememberedThreatAtRegion(regions, index, false), board);
+#endif
+				return board;
+			}
+
+			return RememberedThreatAtRegion(regions, index, false);
 		}
 
 		// E4 addendum 03: the army-only read for the fight quote's mobile term. The region's ArmyValue summed over the enemies; the defence value is
@@ -943,8 +958,102 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled || regions == null)
 				return 0;
 
-			return RememberedArmyAtRegion(regions, regions.IndexOf(cell));
+			var index = regions.IndexOf(cell);
+			if (ThreatBoardServing)
+			{
+				var board = armyBoard.ThreatAt(index, false);
+#if CAMEO_DEV_LOGGING
+				ThreatParity("army", index, RememberedArmyAtRegion(regions, index), board);
+#endif
+				return board;
+			}
+
+			return RememberedArmyAtRegion(regions, index);
 		}
+
+		// M3-d D2: the team threat boards. The team's writer feeds the field from the team memory records (once per cycle; see
+		// TeamThreatBoard); every member's readers take the published values while the board serves.
+		TeamThreatBoard threatBoard;
+		TeamThreatArmyBoard armyBoard;
+
+		bool ThreatBoardServing => Info.UseThreatBoard && !IsTraitDisabled && threatBoard != null && armyBoard != null
+			&& threatBoard.Generation != int.MinValue && teamMember != null && fogMemory.TeamServing;
+
+		const int ThreatBoardPageSteps = 256;
+
+		void FeedThreatBoards(RegionMemory regions, int tick)
+		{
+			if (IsTraitDisabled || teamMember == null || !teamMember.Serve())
+				return;
+
+			var team = TeamBrain.For(player.World, player);
+			var memory = team.Board<TeamMemoryBoard>();
+			var memberList = memory.Members;
+			var alive = new List<bool>(memberList.Count);
+			var selfAt = -1;
+			for (var i = 0; i < memberList.Count; i++)
+			{
+				alive.Add(memberList[i].Player.WinState == WinState.Undefined);
+				if (memberList[i] == teamMember)
+					selfAt = i;
+			}
+
+			var writerAt = TeamMemoryCore<ObservedActor>.WriterOf(alive);
+			threatBoard ??= team.Board<TeamThreatBoard>();
+			armyBoard ??= team.Board<TeamThreatArmyBoard>();
+			var generation = teamMember.Generation;
+			threatBoard.Publish(selfAt, writerAt, generation, () => ThreatInput(regions, memory, tick, false), ThreatBoardPageSteps);
+			armyBoard.Publish(selfAt, writerAt, generation, () => ThreatInput(regions, memory, tick, true), ThreatBoardPageSteps);
+		}
+
+		ThreatFieldCore.Input ThreatInput(RegionMemory regions, TeamMemoryBoard memory, int tick, bool armyOnly)
+		{
+			var count = regions.CellCount;
+			var tables = new List<RegionMemory.Region[]>();
+			foreach (var enemy in memory.CoveredEnemies)
+			{
+				var table = teamMember.RegionsFor(enemy, regions, tick);
+				if (table != null)
+					tables.Add(table);
+			}
+
+			var ground = new int[count];
+			var air = new int[count];
+			var staleness = new int[count];
+			ThreatFeed.Fill(count, tables, armyOnly, tick, Info.InfluenceStaleAfterTicks, ground, air, staleness);
+			return new ThreatFieldCore.Input
+			{
+				Ground = ground,
+				Air = air,
+				Staleness = staleness,
+				Neighbours = regions.NeighborsOf,
+				AlphaPercent = Info.InfluenceHistoryAlphaPercent,
+				DecayTicks = Info.InfluenceDecayTicks,
+				SpreadPercent = Info.InfluenceSpreadPercent,
+			};
+		}
+
+		// M3-d D2: the route's region threat while the team board serves: the board value, with the legacy value for the DEV parity row.
+		int BoardRoute(int index, bool airborne, int legacy)
+		{
+			var board = threatBoard.ThreatAt(index, airborne);
+#if CAMEO_DEV_LOGGING
+			ThreatParity("route", index, legacy, board);
+#endif
+			return board;
+		}
+
+#if CAMEO_DEV_LOGGING
+		int threatParitySeen;
+
+		void ThreatParity(string reader, int index, int legacy, int board)
+		{
+			if ((++threatParitySeen & 63) != 0)
+				return;
+
+			OpenRA.Support.Log.Write("debug", $"THREAT-BOARD-PARITY reader={reader} index={index} old={legacy} board={board} tick={player.World.WorldTick}");
+		}
+#endif
 
 		// CA-2c (§12.6 rule 5): durable per-(enemy, region) failed-siege memory.
 		// RegionMemory is rebuilt every Rebuild, so the counts live here and are
@@ -1061,9 +1170,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var layered = influence != null && influence.MatchesIndexSpace(regions);
 
 			return RegionRouter.Route(regions, leader.Location, to,
-				i => layered
-					? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i])
-					: RememberedThreatAtRegion(regions, i, airborne),
+				i => ThreatBoardServing
+					? BoardRoute(i, airborne, layered ? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i]) : RememberedThreatAtRegion(regions, i, airborne))
+					: layered ? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i]) : RememberedThreatAtRegion(regions, i, airborne),
 				Info.RiskRoutingThreatWeight, maxWaypoints, reachable);
 		}
 
@@ -1891,6 +2000,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var steamrollerLead = SteamrollerLead(productionPerGameMin, enemyProductionPerGameMin);
 			var rushLead = RushLead(attacksPerGameMin, Info.PersonalityLeadRushAttacksPerGameMinTarget,
 				firstAttackTick, Info.PersonalityLeadRushFirstAttackTargetTick, econDestroyed);
+
+			// M3-d D2: the team threat boards are fed here, armed by UseThreatBoard (one writer per team; see FeedThreatBoards).
+			if (Info.UseThreatBoard)
+				FeedThreatBoards(regions, tick);
 
 			// IM-1 (AI_DEEP_RESEARCH §3.3): the one publisher — refresh the influence layers once
 			// per snapshot, after ByEnemy is complete. Enemy inputs are the fog-gated region tables;

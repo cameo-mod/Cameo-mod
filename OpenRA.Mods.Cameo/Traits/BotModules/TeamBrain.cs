@@ -315,20 +315,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	}
 
 	/// <summary>
-	/// M3-d D1/D2: the team's threat board by region index and domain. The writer is the team memory's writer, the lowest living index in the
-	/// team's fixed member order (<c>TeamMemoryCore.WriterOf</c>, the caller passes the answer in). Only the writer works. It runs one page of
-	/// the cycle per call, and a cycle publishes the generation it started with.
-	/// Progress: an open cycle keeps running while its writer stays the same, even if the generation moves on, so a generation that changes every
-	/// tick still publishes. The next cycle starts only after the open one completes and only for a generation not yet published.
-	/// Hand-over: a new writer restarts the open cycle from its own snapshot of the current generation, so the field is the same whichever
-	/// member wrote it.
+	/// M3-d D1/D2: the team's threat board by region index and domain. The writer is the team memory's writer (the caller passes it in: the lowest
+	/// living index, TeamMemoryCore.WriterOf). Only the writer works, one page of the cycle per call, and a cycle publishes the generation it started with.
+	/// The input is built only when a cycle starts (the source is called once per cycle), so the copy is paid once.
+	/// Progress: an open cycle keeps running while its writer is unchanged, even if the generation moves on, so a generation that changes every tick
+	/// still publishes. The next cycle starts only after the open one completes, and only for a generation not yet published.
+	/// Hand-over: a new writer restarts the open cycle from its own snapshot of the current generation.
+	/// The region count comes from the input; a change of count drops the field (the index space changed).
 	/// </summary>
 	public sealed class TeamThreatBoard
 	{
-		readonly ThreatFieldCore core;
+		ThreatFieldCore core;
 		int published = int.MinValue;
 		int cycleGeneration = int.MinValue;
 		int cycleWriter = -1;
+
+		public TeamThreatBoard()
+		{
+		}
 
 		public TeamThreatBoard(int regionCount)
 		{
@@ -340,23 +344,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public int ThreatAt(int index, bool airborne)
 		{
-			return core.ThreatAt(index, airborne);
+			return core == null ? 0 : core.ThreatAt(index, airborne);
 		}
 
-		/// <summary>
-		/// One call per tick by each member. <paramref name="selfAt"/> is this member's index in the team's fixed order; <paramref name="writerAt"/>
-		/// is the team-memory writer for this tick (-1 when no member lives). A member that is not the writer does nothing and returns false.
-		/// Otherwise runs one page of the cycle; true on the call that publishes the field.
-		/// </summary>
 		public bool Publish(int selfAt, int writerAt, int generation, ThreatFieldCore.Input input, int pageSize)
+		{
+			return Publish(selfAt, writerAt, generation, () => input, pageSize);
+		}
+
+		public bool Publish(int selfAt, int writerAt, int generation, Func<ThreatFieldCore.Input> source, int pageSize)
 		{
 			if (writerAt < 0 || selfAt != writerAt)
 				return false;
 
-			if (!core.Open || cycleWriter != writerAt)
+			if (core == null || !core.Open || cycleWriter != writerAt)
 			{
 				if (generation == published)
 					return false;
+
+				var input = source();
+				if (core == null || core.Count != input.Ground.Length)
+				{
+					core = new ThreatFieldCore(input.Ground.Length);
+					published = int.MinValue;
+				}
 
 				core.Start(input);
 				cycleGeneration = generation;
@@ -368,6 +379,48 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			published = cycleGeneration;
 			return true;
+		}
+	}
+
+	/// <summary>M3-d D2: the army-only board (ground = ArmyValue only). Its own cycle and field; the same rules as TeamThreatBoard.</summary>
+	public sealed class TeamThreatArmyBoard : TeamThreatBoard
+	{
+	}
+
+	/// <summary>
+	/// M3-d D2: the threat feed from the rolled-up team records of the covered enemies. Per region, the same sums the per-bot influence layer
+	/// takes (ArmyValue + DefenceValue on ground, AntiAirValue on air; the army-only feed takes ArmyValue on ground), and the same staleness
+	/// (the stalest table's age; a region a table does not have is never-seen; no table at all is never-seen).
+	/// </summary>
+	public static class ThreatFeed
+	{
+		public static void Fill(int count, IReadOnlyList<RegionMemory.Region[]> tables, bool armyOnly, int tick, int staleAfterTicks,
+			int[] ground, int[] air, int[] staleness)
+		{
+			var neverSeen = tick + Math.Max(0, staleAfterTicks);
+			for (var i = 0; i < count; i++)
+			{
+				var stalest = tables.Count == 0 ? neverSeen : 0;
+				var g = 0;
+				var a = 0;
+				foreach (var table in tables)
+				{
+					var region = table != null && i < table.Length ? table[i] : null;
+					if (region == null)
+					{
+						stalest = Math.Max(stalest, neverSeen);
+						continue;
+					}
+
+					g += armyOnly ? region.ArmyValue : region.ArmyValue + region.DefenceValue;
+					a += armyOnly ? 0 : region.AntiAirValue;
+					stalest = Math.Max(stalest, region.EverSeen ? tick - region.LastSeenTick : neverSeen);
+				}
+
+				ground[i] = g;
+				air[i] = a;
+				staleness[i] = stalest;
+			}
 		}
 	}
 }
