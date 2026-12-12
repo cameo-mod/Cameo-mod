@@ -60,6 +60,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CashLedger.AdmitStage(false, BaseBuildStage.S9ExtraDefence, 900, 1000, 0), Is.False, "off: A6 refuses");
 			Assert.That(CashLedger.AdmitStage(true, BaseBuildStage.S9ExtraDefence, 900, 1000, 0), Is.True, "armed: S9 has no A6 test");
 
+			// With the OUTMATCH extra reserve (1500) on the S9 line: off refuses (2000 - 1000 < 1500), armed starts (no reserve test on the armed S9 path).
+			Assert.That(CashLedger.AdmitStage(false, BaseBuildStage.S9ExtraDefence, 2000, 1000, 1500), Is.False, "off: the reserve holds the S9 start");
+			Assert.That(CashLedger.AdmitStage(true, BaseBuildStage.S9ExtraDefence, 2000, 1000, 1500), Is.True, "armed: the S9 start skips the reserve too");
+
 			// Gate 19 keeps A6 for the other stages while armed (S10 is B5's).
 			Assert.That(CashLedger.AdmitStage(true, BaseBuildStage.S10Fractions, 900, 1000, 0), Is.False, "armed: S10 keeps its A6 test");
 		}

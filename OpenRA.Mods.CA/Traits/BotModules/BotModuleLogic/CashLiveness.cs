@@ -58,17 +58,17 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>cl_cap_spend: the unit cap holds and the bank has spare cash.</summary>
 		public static bool CapSpare(bool capHolds, long bank, int spare) => capHolds && bank >= Math.Clamp(spare, SpareMin, SpareMax);
 
-			// The row cash.cap_spare_cash: hard maximum of its permille factor.
-			public const int CapSpareMaxPermille = 5000;
+		// The row cash.cap_spare_cash: hard maximum of its permille factor.
+		public const int CapSpareMaxPermille = 5000;
 
-			/// <summary>The row cash.cap_spare_cash (CapSpareCash learnable): the prior times a permille factor, rounded half up as RefineryLearn.Resolve does.
-			/// The factor is clamped to 0..CapSpareMaxPermille; 1000 = the prior.</summary>
-			public static int CapSpareLine(int prior, int permille)
-			{
-				var factor = Math.Clamp(permille, 0, CapSpareMaxPermille);
-				var scaled = ((long)prior * factor + 500) / 1000;
-				return (int)Math.Min(int.MaxValue, Math.Max(0, scaled));
-			}
+		/// <summary>The row cash.cap_spare_cash (CapSpareCash learnable): the prior times a permille factor, rounded half up as RefineryLearn.Resolve does.
+		/// The factor is clamped to 0..CapSpareMaxPermille; 1000 = the prior.</summary>
+		public static int CapSpareLine(int prior, int permille)
+		{
+			var factor = Math.Clamp(permille, 0, CapSpareMaxPermille);
+			var scaled = ((long)prior * factor + 500) / 1000;
+			return (int)Math.Min(int.MaxValue, Math.Max(0, scaled));
+		}
 
 		/// <summary>cl_cap_allin: the cap has held for at least <paramref name="ticks"/> (sampled at every call; a sample without it resets the clock).</summary>
 		public static bool Sustained(ref int since, bool holding, int now, int ticks)
