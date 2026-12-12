@@ -64,6 +64,7 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			pickTerminal = null;
 		}
+
 		bool DecisionLogOn => decisionHub?.Decisions.Enabled == true && !IsTraitDisabled;
 
 		int DecisionSeat => Array.IndexOf(world.Players, player);

@@ -2395,7 +2395,8 @@ namespace OpenRA.Mods.CA.Traits
 
 					// PR-2: the queue (plus what this pass already ordered into it) covers the gap: stop.
 					var held = queuedItems + batch.PendingOf(queue);
-					if (TerminalWhen(firstItemRoundPass && depthQueue && held > 0, UnitPickTerminal.Deferred))
+					TerminalWhen(firstItemRoundPass && depthQueue && held > 0, UnitPickTerminal.Deferred);
+					if (firstItemRoundPass && depthQueue && held > 0)
 						break;
 
 					if (TerminalWhen(depthQueue && QueueDepthCA.Covered(held, loadedTicks, visitGapTicks), UnitPickTerminal.Deferred))
