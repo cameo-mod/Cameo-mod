@@ -10,8 +10,10 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Support;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -33,6 +35,12 @@ namespace OpenRA.Mods.Cameo.Test
 		};
 
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		// The shipped ai.yaml (copied to source/packaging by the test csproj): the Player node, then the base builder's switch fields.
+		static MiniYamlNode PlayerNode(string key) =>
+			MiniYaml.FromString(Source("packaging/ai.yaml"), "ai").Single(n => n.Key == "Player").Value.Nodes.Single(n => n.Key == key);
+
+		static string FieldOrNull(MiniYamlNode node, string key) => node.Value.Nodes.SingleOrDefault(n => n.Key == key)?.Value.Value?.Trim();
 
 		// Design pin 1: each of the six stages, armed, starts at zero bank even with a reserve; off, the same start is refused as today.
 		[Test]
@@ -166,6 +174,26 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(pipeline, Does.Contain("var b5Stage = c.Stage == BaseBuildStage.S1Power"));
 			Assert.That(Source(Observer), Does.Contain("void BuildingB5Shadow(Player owner, int tick, string actor, string stage, string reason, bool wouldRefuseToday, int bank, int cost) { }"),
 				"a default method: other observers need no change");
+		}
+
+		// Fable N3: the DEV file carries both shadow rows, and the arm is on the generic base builder only (classic absent).
+		[Test]
+		public void TheShadowRowsAreInTheDevFileAndTheArmIsGenericOnly()
+		{
+			var dev = Source("mods/Cameo.Dev/AiPlayerTelemetryDev.Coverage.cs");
+			Assert.That(dev, Does.Contain("\"bb_b1_shadow\""));
+			Assert.That(dev, Does.Contain("\"bb_b5_shadow\""));
+			Assert.That(FieldOrNull(PlayerNode("BaseBuilderBotModuleCA@generic"), "StageAdmissionB5"), Is.EqualTo("true"));
+			Assert.That(FieldOrNull(PlayerNode("BaseBuilderBotModuleCA@classic"), "StageAdmissionB5"), Is.Null);
+		}
+
+		// Fable N2: the DEV limiter is keyed on the name and the old A6 result, so a pass row never hides a refuse row for the same name.
+		[Test]
+		public void TheShadowLimiterIsKeyedOnNameAndResult()
+		{
+			var pipeline = Source(Pipeline);
+			Assert.That(pipeline, Does.Contain("var shadowKey = c.Name + (wouldRefuse ? \"|old_refuse\" : \"|old_pass\");"));
+			Assert.That(pipeline, Does.Contain("b1ShadowLogged[shadowKey] = now;"));
 		}
 	}
 }

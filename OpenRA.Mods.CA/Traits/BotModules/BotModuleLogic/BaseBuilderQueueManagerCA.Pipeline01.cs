@@ -650,11 +650,13 @@ namespace OpenRA.Mods.CA.Traits
 			// Rate limit per name, as pipeline_a6_hold: checked before the row is built, so a refused candidate costs one row per window, not one per sweep.
 			var now = world.WorldTick;
 			b1ShadowLogged ??= new Dictionary<string, int>();
-			if (!TechChainPaygo.HoldLogDue(b1ShadowLogged.TryGetValue(c.Name, out var last) ? last : -1, now))
+			// Keyed by name and the old A6 result (Fable N2): a row with would_refuse_today=false must not hide a true row for the same name in the window.
+			var wouldRefuse = !CashLedger.AdmitBuilding(bank, cost, reserve).Ok;
+			var shadowKey = c.Name + (wouldRefuse ? "|old_refuse" : "|old_pass");
+			if (!TechChainPaygo.HoldLogDue(b1ShadowLogged.TryGetValue(shadowKey, out var last) ? last : -1, now))
 				return;
 
-			b1ShadowLogged[c.Name] = now;
-			var wouldRefuse = !CashLedger.AdmitBuilding(bank, cost, reserve).Ok;
+			b1ShadowLogged[shadowKey] = now;
 			if (b5Stage)
 			{
 				foreach (var o in PickObservers)
