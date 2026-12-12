@@ -67,8 +67,18 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void ITick.Tick(Actor self) => sink?.Tick(self.World);
 
-		void IGameOver.GameOver(World world) => sink?.Finish(world.WorldTick, "game_over", t => sink.WriteSeats(world, t, "seat_final"));
+		void IGameOver.GameOver(World world) => sink?.Finish(world.WorldTick, "game_over", t => FinalRecords(world, t));
 
-		void INotifyActorDisposing.Disposing(Actor self) => sink?.Finish(self.World.WorldTick, "disposed", t => sink.WriteSeats(self.World, t, "seat_final"));
+		void INotifyActorDisposing.Disposing(Actor self) => sink?.Finish(self.World.WorldTick, "disposed", t => FinalRecords(self.World, t));
+
+		// The sink calls this inside Finish (once: Finish is idempotent), before the end record and the close. The seats first; then, in DEV builds only, the final rows
+		// of the player-actor traits (IBotDecisionFinalRows), in actor-id order.
+		void FinalRecords(World world, int tick)
+		{
+			sink.WriteSeats(world, tick, "seat_final");
+#if CAMEO_DEV_LOGGING
+			BotDecisionFinalRows.Write(world, sink, tick);
+#endif
+		}
 	}
 }

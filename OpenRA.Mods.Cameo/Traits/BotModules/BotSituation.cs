@@ -324,6 +324,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Estimate: window in ticks of the bot's own production figures the unseen pool mirrors.")]
 		public readonly int EstOwnWindowTicks = 3000;
 
+		[Desc("Estimate: the share per mille of a unit's value that leaves the estimate when the bot's own unit killed it and no team member saw the cell, 0-1000 (est.kill_blind_trust_permille). 1000 = the plain rule.")]
+		public readonly int EstKillBlindTrustPermille = 1000;
+
+		[Desc("Estimate: how much of the place term of UnlocatedAt counts, per mille, 0-1000 (est.unlocated_place_permille). 1000 = the plain distance share.")]
+		public readonly int EstUnlocatedPlacePermille = 1000;
+
 		public readonly int ClusterRadius = 12;
 		public readonly int PressureRadius = 15;
 		public readonly int LossWindowTicks = 750;
@@ -654,13 +660,64 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider
+	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows
 	{
 		static readonly string[] DefaultPersonalities = { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" };
 		internal static readonly string[] DemandNames = { "antiair", "antiarmour", "antiinfantry", "detector", "artillery" };
 		readonly OpenRA.Player player;
 		AblationLatch ablateLean; // ABLATE-01 hook pi_lean (DEV provider only; release = on)
 		readonly BotFogMemory fogMemory;
+
+		// E1 F2: a kill by this bot's own unit, from the bot's own damage callback (CombatAnalysisBotModule), goes to the estimate. A disabled module notes nothing.
+		void IBotEnemyKillNote.NoteEnemyKill(Actor victim)
+		{
+			if (!IsTraitDisabled)
+				fogMemory?.NoteKill(victim);
+		}
+
+		// E1-b seam begin. IBotEnemyStrengthEstimate: every getter is a thin read of the published frame (one reference, one slot lookup; nothing walks a table
+		// or the Unlocated set). UnlocatedAt is bounded by enemies x map spawn points. A disabled module is not armed and readers keep their own value.
+		bool IBotEnemyStrengthEstimate.Armed => !IsTraitDisabled && fogMemory.EstimateArmed;
+		int IBotEnemyStrengthEstimate.Tick => fogMemory.EstimateCurrent?.Tick ?? 0;
+		EnemyEstimateFrame IBotEnemyStrengthEstimate.Current => IsTraitDisabled ? null : fogMemory.EstimateCurrent;
+		int IBotEnemyStrengthEstimate.Slot(OpenRA.Player other) => fogMemory.EstimateSlot(other);
+		long IBotEnemyStrengthEstimate.EnemyArmy(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.Army(fogMemory.EstimateSlot(enemy)) ?? 0;
+		long IBotEnemyStrengthEstimate.EnemyArmyTotal => fogMemory.EstimateCurrent?.Total ?? 0;
+		long IBotEnemyStrengthEstimate.UnlocatedArmy(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.Unlocated(fogMemory.EstimateSlot(enemy)) ?? 0;
+		long IBotEnemyStrengthEstimate.UnlocatedAt(CPos cell) => fogMemory.EstimateUnlocatedAt(player.World.Map.Clamp(cell));
+		long IBotEnemyStrengthEstimate.SeenNow(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.SeenNow(fogMemory.EstimateSlot(enemy)) ?? 0;
+		int IBotEnemyStrengthEstimate.AgeTicks(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.AgeTicks(fogMemory.EstimateSlot(enemy)) ?? int.MaxValue;
+		long IBotEnemyStrengthEstimate.ProductionRateMilli(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.RateMilli(fogMemory.EstimateSlot(enemy)) ?? 0;
+		// E1-b seam end.
+
+		// E1-c2c: the estimate's whole-game counters, once more at the end of the log (DEV builds only; nothing is written otherwise).
+		void IBotDecisionFinalRows.WriteFinalRows(IBotDecisionSink sink, int tick)
+		{
+#if CAMEO_DEV_LOGGING
+			fogMemory?.WriteEstimateFinalRow(sink, tick);
+#endif
+		}
+
+#if CAMEO_DEV_LOGGING
+		// E1-c (DEV row estimate_compare): every region threat provider of this bot, as the place readers merge them (MergedThreatAt). The list is every implementer,
+		// taken once; MergedThreatAt skips a disabled provider at each read, exactly as it does for the planner's own list.
+		IBotRegionThreatProvider[] estimateCompareProviders;
+
+		// E1-c (DEV row estimate_compare): the prior of the crawl parity floor, as the planner scales it by difficulty (a yaml read, cached; no planner state).
+		int estimateCompareFloorPrior = -1;
+		int EstimateCompareFloorPrior()
+		{
+			if (estimateCompareFloorPrior < 0)
+			{
+				var planner = player.PlayerActor.Info.TraitInfos<ExpansionPlannerBotModuleInfo>().FirstOrDefault();
+				estimateCompareFloorPrior = planner == null ? 0
+					: Math.Max(0, BotDifficultyLadder.Scale(planner.ArmyParityPctEasy, planner.ArmyParityPctHard, player, planner.ArmyParityPctHard));
+			}
+
+			return estimateCompareFloorPrior;
+		}
+
+#endif
 
 		// E1 (lead ruling 2026-10-12): the sticky air-intel latch — enemy InternalNames whose
 		// air capability was fog-fairly seen this match. Deliberately not in MasterAiBotSavedState:
@@ -1346,6 +1403,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// BOT_ARMY_ESTIMATE E0 (shadow): the bot's own production figures, once per rebuild; nothing runs with EnemyEstimate off.
 			var estimateOwn = fogged && fogMemory.EstimateOn ? BuildEstimateOwn(tick, ownBuildings, ownHarvesters, ownRefineries) : default;
+
+			// E1-b: one estimate pass = this rebuild. The candidate start cells are written from the relations of this moment; the frame is published whole after the loop.
+			if (fogged)
+				fogMemory.EstimateFrameBegin(tick);
+
 			foreach (var enemy in enemies)
 			{
 				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : Array.Empty<Actor>();
@@ -1398,6 +1460,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				profile.KnownRegions = regions.KnownRegionCount(enemy);
 				profiles.Add(enemy, profile);
 			}
+
+			// E1-b: the pass is complete; the new frame replaces the old one in one reference swap (nothing happens when no pass was opened).
+			fogMemory.EstimateFrameEnd();
 
 			// §12.14: seen army growth per enemy since the last snapshot; players that left the
 			// enemy list drop out of the remembered table with the rebuild below.
@@ -1866,6 +1931,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			};
 			Situation = situation;
 			pendingSituations.Add(situation);
+#if CAMEO_DEV_LOGGING
+			// E1-c (DEV only, values only): what the readers use today beside what they would use with the estimate. After the publish, so the region threat reads this rebuild.
+			long estimateCompareBuildings = 0;
+			foreach (var estimateProfile in profiles.Values)
+				estimateCompareBuildings += Math.Max(0, (long)estimateProfile.ProductionBuildings);
+
+			estimateCompareProviders ??= player.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
+			fogMemory?.EstimateCompare(tick, target, teamParity.RatioPct, enemyArmy, EstimateCompareFloorPrior(), this, estimateCompareProviders,
+				estimateCompareBuildings * Info.PersonalityLeadEnemyProductionPerBuildingPerMin, ticksPerGameMin);
+#endif
 			if (pendingSituations.Count > 2000)
 				pendingSituations.RemoveRange(1000, pendingSituations.Count - 2000);
 		}

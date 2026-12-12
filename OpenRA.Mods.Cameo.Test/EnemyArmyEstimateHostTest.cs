@@ -136,6 +136,7 @@ namespace OpenRA.Mods.Cameo.Test
 			{
 				EnemyEstimateKnobs.Hold, EnemyEstimateKnobs.Memory, EnemyEstimateKnobs.Mirror, EnemyEstimateKnobs.BaseStale, EnemyEstimateKnobs.UnseenCap,
 				EnemyEstimateKnobs.SpendShareFloor, EnemyEstimateKnobs.IncomePerRefinery, EnemyEstimateKnobs.IncomePerHarvester, EnemyEstimateKnobs.OwnWindow,
+				EnemyEstimateKnobs.KillBlindTrust, EnemyEstimateKnobs.UnlocatedPlace,
 			};
 
 			foreach (var key in keys)
@@ -196,6 +197,94 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(memory, Does.Contain("estimate == null ? null : (record, inView) => EstimateForgotten(estimate, record, inView)"));
 			Assert.That(memory, Does.Contain("var estimate = EstimatePassBegin(enemy);"));
 			Assert.That(Regex.Matches(memory, @"if \(estimate != null\)").Count, Is.EqualTo(2), "the two sighting sites, nothing else, run estimate code");
+		}
+
+		// E1-a F3 (design a6f14862 section 2, addendum 04): a unit that changed owner is not the old owner's army and never becomes its phantom Unlocated unit.
+		[Test]
+		public void AUnitThatChangedOwnerLeavesTheOldOwnersSumAndNeverBecomesUnlocated()
+		{
+			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
+
+			// Enemy to enemy: the first sighting under the new owner, which takes nothing out of the new owner's pool.
+			Assert.That(host, Does.Contain("var fromOther = (!knownToTable || back) && OwnerChangedFromOthers(state, record.ActorID);"));
+			Assert.That(host, Does.Contain("state.Core.Sighted(record.ActorID, record.Value, knownToTable || fromOther);"));
+
+			// Captured by the viewer's team: the add event of the owner change (own knowledge); any other actor returns after the ownership comparison.
+			Assert.That(host, Does.Contain("viewer.World.ActorRemoved += OnActorRemoved;\n\t\t\t\tviewer.World.ActorAdded += OnActorAdded;"));
+			Assert.That(host, Does.Contain("if (owner == null || estimates.Count == 0 || !(owner == viewer || owner.IsAlliedWith(viewer)))\n\t\t\t\treturn;\n\n\t\t\tOwnerChangedFromOthers(null, actor.ActorID);"));
+
+			// The old owner: out of the located sum, dropped by the forget step with no Unlocated record and no count; back in when sighted under it again.
+			Assert.That(host, Does.Contain("if (state.Moved.Count > 0 && state.Moved.Contains(record.ActorID))\n\t\t\t\t\tcontinue;"));
+			Assert.That(host, Does.Contain("if (state.Moved.Count > 0 && state.Moved.Remove(record.ActorID))\n\t\t\t{\n\t\t\t\tgoneInView.Remove(record.ActorID);\n\t\t\t\treturn;\n\t\t\t}"));
+			Assert.That(host, Does.Contain("var back = state.Moved.Count > 0 && state.Moved.Remove(record.ActorID);"));
+			Assert.That(Regex.Matches(host, @"\.OwnerChanged\(id\)").Count, Is.EqualTo(2), "the Unlocated record and the table-held record, through the core, never Removed");
+		}
+
+		// E1-a N4 and the team-view core (addendum 04).
+		[Test]
+		public void ATimeoutDropIsCountedAndTheCoreIsSeenOnlyAtARememberedBaseBuildingInTeamView()
+		{
+			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
+			Assert.That(host, Does.Contain("if (!inView && !seenGone)\n\t\t\t{\n\t\t\t\tstate.Core.Removed(record.ActorID, EnemyArmyEstimateCore.RemovalKind.Timeout);\n\t\t\t\treturn;\n\t\t\t}"));
+			Assert.That(host, Does.Contain(".Int(\"removed_timeout\", core.RemovedByTimeout)").And.Contain(".Int(\"owner_changed\", core.OwnerChanges)"));
+
+			// One writer of CoreSeenTick: a remembered base building whose cell a team member sees. No start-cell rule (an empty start cell in view is no base knowledge).
+			Assert.That(host, Does.Contain("if (record.BaseBuilding && CellInTeamView(record.Location))\n\t\t\t\t\t\tstate.CoreSeenTick = tick;"));
+			Assert.That(Regex.Matches(host, @"CoreSeenTick = ").Count, Is.EqualTo(2), "the field initialiser and the one write");
+			Assert.That(host, Does.Not.Contain("viewer.Shroud.IsVisible(record.Location)"), "the viewer's own shroud alone no longer decides it");
+			Assert.That(host, Does.Not.Contain("SpawnPoint").And.Not.Contain("HomeLocation"));
+		}
+
+		// E1 F2 (design a6f14862, addenda 02 R1, 03 items 1 and 4): the kill note.
+		[Test]
+		public void AKillByTheBotsOwnUnitIsNotedBeforeTheDamageThresholdAndOnlyForItsOwnAttacker()
+		{
+			var callback = Source("mods/Cameo/Traits/BotModules/CombatAnalysisBotModule.cs");
+			var branch = "if (e.DamageState == DamageState.Dead && e.Attacker != null && e.Attacker.Owner == this.self)\n\t\t\t\tNoteEnemyKill(damaged);";
+			Assert.That(callback, Does.Contain(branch), "a null attacker, an ally's and an enemy's attacker are ignored");
+			var at = callback.IndexOf(branch, StringComparison.Ordinal);
+			var enemyCheck = callback.IndexOf("victim.RelationshipWith(this.self) != PlayerRelationship.Enemy", StringComparison.Ordinal);
+			var threshold = callback.IndexOf("if (e.Damage.Value < Info.MinDamageThreshold)", at, StringComparison.Ordinal);
+			var defer = callback.IndexOf("bot.TryDefer(() => DamageDealtEvent.From(", StringComparison.Ordinal);
+			Assert.That(enemyCheck, Is.GreaterThan(0).And.LessThan(at), "only an enemy victim");
+			Assert.That(threshold, Is.GreaterThan(at), "a killing blow below the damage threshold still notes the kill");
+			Assert.That(defer, Is.GreaterThan(at), "the note is taken at the event, before the stagger deferral");
+			Assert.That(Regex.Matches(callback, @"NoteEnemyKill\(damaged\)").Count, Is.EqualTo(1));
+
+			var master = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
+			Assert.That(master, Does.Contain("void IBotEnemyKillNote.NoteEnemyKill(Actor victim)\n\t\t{\n\t\t\tif (!IsTraitDisabled)\n\t\t\t\tfogMemory?.NoteKill(victim);"));
+		}
+
+		[Test]
+		public void AKillIsBookedOnceBeforeSeenDyingAndLeavesTheLocatedSumAtTheNextPass()
+		{
+			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
+
+			// Only a unit the estimate holds is noted; nothing is scanned and the latent pool is not touched.
+			Assert.That(host, Does.Contain("var known = state.Core.IsUnlocated(id)\n\t\t\t\t|| (!state.Moved.Contains(id) && tables.TryGetValue(owner, out var table) && table.TryGetValue(id, out var record) && EstimateUnit(record));\n\t\t\tif (!known)\n\t\t\t\treturn;"));
+			Assert.That(host, Does.Contain("var leaves = seen ? 1000 : KillBlindTrust();"));
+			Assert.That(host, Does.Contain("int RefreshKillBlindTrust() => killBlindTrust = EstimateKnob(EnemyEstimateKnobs.KillBlindTrust, info.EstKillBlindTrustPermille, 0, 1000);"), "resolved once per pass, not per kill");
+
+			// Kill before seen dying: the note voids an older seen-dying note and the removal hook skips a killed id, before it reads the actor's death.
+			var hook = host.Substring(host.IndexOf("void OnActorRemoved(Actor actor)", StringComparison.Ordinal));
+			var skip = hook.IndexOf("if (killed.ContainsKey(id))\n\t\t\t\treturn;", StringComparison.Ordinal);
+			Assert.That(skip, Is.GreaterThan(0).And.LessThan(hook.IndexOf("WillDispose", StringComparison.Ordinal)));
+
+			// The pass: the kill block stands before the seen-dying block, books once (Counted) and keeps only the untrusted share in the located sum.
+			var pass = host.Substring(host.IndexOf("internal void AdvanceEstimate(", StringComparison.Ordinal));
+			var killBlock = pass.IndexOf("if (killed.Count > 0 && killed.TryGetValue(record.ActorID, out var kill) && kill.Owner == enemy)", StringComparison.Ordinal);
+			Assert.That(killBlock, Is.GreaterThan(0).And.LessThan(pass.IndexOf("if (goneInView.TryGetValue(record.ActorID, out var gone) && gone.Owner == enemy)", StringComparison.Ordinal)));
+			Assert.That(pass, Does.Contain("if (!kill.Counted)\n\t\t\t\t\t{\n\t\t\t\t\t\tstate.Core.KillNoted(record.ActorID, kill.Leaves);\n\t\t\t\t\t\tkilled[record.ActorID] = (kill.Owner, kill.Tick, kill.Leaves, true);"));
+			Assert.That(pass, Does.Contain("located += (long)record.Value * (1000 - kill.Leaves) / 1000;\n\t\t\t\t\tcontinue;"));
+
+			// An Unlocated unit's kill is settled at the start of the pass, before the seen-dying settle.
+			var begin = host.Substring(host.IndexOf("object EstimatePassBegin(", StringComparison.Ordinal));
+			Assert.That(begin.IndexOf("state.Core.KillNoted(note.Key, note.Value.Leaves);", StringComparison.Ordinal),
+				Is.GreaterThan(0).And.LessThan(begin.IndexOf("RemovalKind.SeenDying", StringComparison.Ordinal)));
+
+			// The fog pins of E0 stand: the kill path reads no death flag of an enemy actor.
+			Assert.That(Regex.Matches(host, @"\.IsDead").Count, Is.EqualTo(1));
+			Assert.That(host, Does.Contain(".Int(\"kill_blind\", core.KillBlind)"));
 		}
 	}
 }
