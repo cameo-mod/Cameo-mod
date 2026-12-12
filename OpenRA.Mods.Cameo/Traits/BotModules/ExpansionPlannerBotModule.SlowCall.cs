@@ -56,6 +56,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			parts.Append(" rest_us=").Append((long)((end - last) * 1000000.0 / System.Diagnostics.Stopwatch.Frequency));
+			parts.Append(CovDevFields());
 			Log.Write("debug", $"EXP-PERF-01 player={player.ClientIndex} tick={world.WorldTick} total_us={(long)(total * 1000)} replan={slowReplan}{parts}");
 		}
 #endif
@@ -67,6 +68,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			System.Array.Clear(slowMarks, 0, slowMarks.Length);
 			slowReplan = false;
 			slowStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			CovDevResetCall();
 #endif
 		}
 
@@ -111,7 +113,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					actors++;
 
 			Log.Write("debug", $"EXP-SLOW-01 player={player.ClientIndex} tick={world.WorldTick} ms={total.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} replan={slowReplan}{parts} " +
-				$"scores={LastScores?.Count ?? -1} own_actors={actors}");
+				$"scores={LastScores?.Count ?? -1} own_actors={actors}{CovDevFields()}");
 #endif
 		}
 	}

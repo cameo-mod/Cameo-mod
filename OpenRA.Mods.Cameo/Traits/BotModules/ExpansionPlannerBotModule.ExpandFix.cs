@@ -263,6 +263,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
+			UnhookCoverageEpoch();
 			UnhookRefineryTxn();
 			UnhookRefineryFlush();
 			ReleaseLoadWatch();
