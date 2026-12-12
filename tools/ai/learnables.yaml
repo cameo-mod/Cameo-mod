@@ -841,6 +841,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ub.roll.owed_horizon:
+        rank: 264
+        name: Unit roll owed horizon, picks over which a role's owed share saturates at the full boost (R3 (b) UnitRoleOwedHorizon; hard bound 1..1000)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCA
+        knob: UnitRoleOwedHorizon
+        bounds: min=1,max=1000,safety_floor=1,unit=picks
+        prior: 20
+        feature_schema: S.army_value,S.bank,personality
+        credit_metric: unit_roll_composition_residual
+        scope_keys: faction,matchup
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     ub.upg_cash_reserve:
         rank: 55
         name: Protected cash reserve an upgrade start must leave (UPGRADE-GATE-01, ablation row upg_gate)
