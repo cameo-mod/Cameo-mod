@@ -5799,6 +5799,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var frontier = FrontierAnchor(buildingTiles, crawlTargetEdge);
 			var safetyAdmits = !Info.UseCrawlSafety
 				|| UpdateCrawlSafety(link, defence, frontier, buildingCells, guards, defences);
+			NoteCrawlAdmission(safetyAdmits, mandatoryPower, frontier, guards, defences); // CRAWL FULL COMMIT S1 row crawl_admission, DEV log only
 
 			// crawl_pause_bound (Opus V08G ruling b): a crawl the safety gate keeps refusing for enemy value at the frontier or aim is paused for at most CrawlMaxPauseTicks, then the target
 			// is parked and the commit released. Mandatory power never pauses (the link is wanted anyway); a crawl that is admitted, or refused for another reason, resets the pause.
