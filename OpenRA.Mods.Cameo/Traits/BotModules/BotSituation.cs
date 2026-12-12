@@ -918,7 +918,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return RememberedThreatAtRegion(regions, regions.IndexOf(cell), false);
 		}
 
-		// CA-2c (§12.6 rule 5): durable per-(enemy, region) failed-siege memory.
+		// E4 addendum 03: the army-only read for the fight quote's mobile term. The region's ArmyValue summed over the enemies; the defence value is
+			// left out (the quote counts defences on their own), so a defence is never in both.
+			int IBotRegionThreatProvider.RememberedArmyThreatAt(CPos cell)
+			{
+				var regions = Situation?.Regions;
+				if (IsTraitDisabled || regions == null)
+					return 0;
+
+				return RememberedArmyAtRegion(regions, regions.IndexOf(cell));
+			}
+
+			// CA-2c (§12.6 rule 5): durable per-(enemy, region) failed-siege memory.
 		// RegionMemory is rebuilt every Rebuild, so the counts live here and are
 		// stamped onto the snapshot each pass. Reads apply a staleness window —
 		// a wall that beat us an hour ago no longer steers the plan.
@@ -992,7 +1003,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return threat;
 		}
 
-		// 6e risk routing: coarse waypoints around remembered threat. The squad's
+		// E4 addendum 03: the region's remembered ARMY value summed over the enemies; defences are not in it. index -1 (beyond every zone) is no region.
+			static int RememberedArmyAtRegion(RegionMemory regions, int index)
+			{
+				if (index < 0)
+					return 0;
+
+				var army = 0;
+				foreach (var enemyRegions in regions.ByEnemy.Values)
+					if (index < enemyRegions.Length && enemyRegions[index] != null)
+						army += enemyRegions[index].ArmyValue;
+
+				return army;
+			}
+
+			// 6e risk routing: coarse waypoints around remembered threat. The squad's
 		// locomotor filters out waypoints it cannot reach (region centers can land
 		// on water or cliffs); aircraft overfly every cell, so they skip the
 		// reachability filter and pay remembered anti-air coverage instead

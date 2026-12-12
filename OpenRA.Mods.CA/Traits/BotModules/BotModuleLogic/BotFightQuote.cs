@@ -13,10 +13,10 @@ using System;
 namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>
-	/// E4 ONE FIGHT QUOTE (design 02 section 2.8): the enemy at a cell for a fight, and the quote of own value against it. Pure: the caller
-	/// reads the inputs (the seen armed value, the merged region threat, the remembered defence, the unlocated pool) and passes them in. It
-	/// does not replace EngageQuote's maths; EngageQuote.Enemy stays the seen-or-remembered max, and this adds the remembered defence and the
-	/// unlocated share on top of it. Off the flag (FightQuoteOne) no caller reads it.
+	/// E4 ONE FIGHT QUOTE (design 02 section 2.8, as corrected by addendum 03): the enemy at a cell for a fight, and the quote of own value
+	/// against it. Pure: the caller reads the inputs and passes them in. Every enemy record is a defence or not, so the parts are split:
+	/// mobile (army, defences left out) and static (defences only), each the larger of two views of the same things, plus the unlocated
+	/// share. A defence is therefore never counted twice. Off the flag (FightQuoteOne) no caller reads it.
 	/// </summary>
 	public static class BotFightQuote
 	{
@@ -28,14 +28,17 @@ namespace OpenRA.Mods.CA.Traits
 		public const long QuoteCap = 1000000;
 
 		/// <summary>
-		/// EnemyAt = max(seen now, merged threat) + remembered defence + unlocated x permille / 1000. Negative inputs count as 0 and the
-		/// permille is clamped to 0..1000. Long arithmetic.
+		/// EnemyAt = mobile + static + unlocated x permille / 1000, where
+		/// mobile = max(seen mobile now, remembered army of the region) and static = max(seen defences now, remembered defences within the radius).
+		/// The caller passes the seen sums split by the defence test and the remembered army (defences left out); the radius is the caller's.
+		/// Negative inputs count as 0 and the permille is clamped to 0..1000. Long arithmetic.
 		/// </summary>
-		public static long EnemyAt(long seenNow, long mergedThreat, long rememberedDefence, long unlocated, int unlocatedPermille)
+		public static long EnemyAt(long seenMobile, long rememberedMobile, long seenStatic, long rememberedStatic, long unlocated, int unlocatedPermille)
 		{
-			var threat = Math.Max(Math.Max(0L, seenNow), Math.Max(0L, mergedThreat));
+			var mobile = Math.Max(Math.Max(0L, seenMobile), Math.Max(0L, rememberedMobile));
+			var fixedDefence = Math.Max(Math.Max(0L, seenStatic), Math.Max(0L, rememberedStatic));
 			var share = Math.Clamp(unlocatedPermille, MinFightUnlocated, MaxFightUnlocated);
-			return threat + Math.Max(0L, rememberedDefence) + Math.Max(0L, unlocated) * share / 1000;
+			return mobile + fixedDefence + Math.Max(0L, unlocated) * share / 1000;
 		}
 
 		/// <summary>

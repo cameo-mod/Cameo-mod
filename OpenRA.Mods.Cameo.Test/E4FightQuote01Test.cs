@@ -13,27 +13,62 @@ using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// E4 ONE FIGHT QUOTE (design 02 section 2.8), slice E4-a: the pure maths only. Nothing reads it yet; the flag FightQuoteOne is E4-b.
+	// E4 ONE FIGHT QUOTE (design 02 section 2.8, as corrected by addendum 03): the pure maths only. Nothing reads it yet; the flag FightQuoteOne is E4-b.
 	[TestFixture]
 	public sealed class E4FightQuote01Test
 	{
-		// The enemy is the larger of the seen and merged threat, plus the remembered defence, plus the unlocated share at the learned permille.
+		// Addendum 03, the five cases. The caller splits every record: an army record is mobile, a defence record is static; the remembered army
+		// excludes defences, so a defence is counted once.
 		[Test]
-		public void EnemyAtAddsTheRememberedDefenceAndTheUnlocatedShareOnTopOfTheThreat()
+		public void ADefenceInTheRegionInFogIsCountedOnceAsStatic()
 		{
-			Assert.That(BotFightQuote.EnemyAt(seenNow: 800, mergedThreat: 500, rememberedDefence: 300, unlocated: 1000, unlocatedPermille: 500),
-				Is.EqualTo(800 + 300 + 500), "seen 800 beats merged 500; the unlocated 1000 at 500 per mille adds 500");
-			Assert.That(BotFightQuote.EnemyAt(seenNow: 200, mergedThreat: 900, rememberedDefence: 0, unlocated: 0, unlocatedPermille: 500),
-				Is.EqualTo(900), "the merged threat wins when it is larger");
+			Assert.That(BotFightQuote.EnemyAt(seenMobile: 0, rememberedMobile: 0, seenStatic: 0, rememberedStatic: 400, unlocated: 0, unlocatedPermille: 500),
+				Is.EqualTo(400), "the remembered defence is static only; the region's army value leaves defences out, so mobile adds nothing");
+		}
+
+		[Test]
+		public void TheSameDefenceInViewIsStillCountedOnce()
+		{
+			Assert.That(BotFightQuote.EnemyAt(seenMobile: 0, rememberedMobile: 0, seenStatic: 400, rememberedStatic: 400, unlocated: 0, unlocatedPermille: 500),
+				Is.EqualTo(400), "seen and remembered are the same defence: the larger view, not the sum");
+		}
+
+		[Test]
+		public void ADefenceInTheNextRegionWithinReachIsCountedAsStaticAlongsideTheArmy()
+		{
+			Assert.That(BotFightQuote.EnemyAt(seenMobile: 300, rememberedMobile: 0, seenStatic: 0, rememberedStatic: 400, unlocated: 0, unlocatedPermille: 500),
+				Is.EqualTo(700), "the defence inside the radius counts whatever region it sits in; the army seen now adds to it");
+		}
+
+		[Test]
+		public void AnArmySeenNowAndTheSameArmyRememberedInTheRegionAreCountedOnce()
+		{
+			Assert.That(BotFightQuote.EnemyAt(seenMobile: 300, rememberedMobile: 300, seenStatic: 0, rememberedStatic: 0, unlocated: 0, unlocatedPermille: 500),
+				Is.EqualTo(300), "mobile is the larger of seen now and remembered army, not the sum");
+		}
+
+		[Test]
+		public void ASeenArmyPlusAFoggedDefenceAreBothCounted()
+		{
+			Assert.That(BotFightQuote.EnemyAt(seenMobile: 300, rememberedMobile: 0, seenStatic: 0, rememberedStatic: 400, unlocated: 0, unlocatedPermille: 500),
+				Is.EqualTo(700), "mobile + static: the case the old single max lost");
+		}
+
+		// The unlocated share adds on top at the learned permille.
+		[Test]
+		public void TheUnlocatedShareAddsOnTopAtTheLearnedPermille()
+		{
+			Assert.That(BotFightQuote.EnemyAt(seenMobile: 800, rememberedMobile: 500, seenStatic: 0, rememberedStatic: 300, unlocated: 1000, unlocatedPermille: 500),
+				Is.EqualTo(800 + 300 + 500), "mobile max(800, 500) = 800; static 300; the unlocated 1000 at 500 per mille adds 500");
 		}
 
 		// Negative inputs count as 0; the permille is clamped to 0..1000.
 		[Test]
 		public void NegativeInputsCountAsZeroAndThePermilleIsClamped()
 		{
-			Assert.That(BotFightQuote.EnemyAt(-5, -7, -9, -11, 500), Is.EqualTo(0));
-			Assert.That(BotFightQuote.EnemyAt(0, 0, 0, 1000, 5000), Is.EqualTo(1000), "a permille above 1000 is clamped to the plain share");
-			Assert.That(BotFightQuote.EnemyAt(0, 0, 0, 1000, -3), Is.EqualTo(0), "a permille below 0 is clamped to none");
+			Assert.That(BotFightQuote.EnemyAt(-5, -7, -9, -11, -13, 500), Is.EqualTo(0));
+			Assert.That(BotFightQuote.EnemyAt(0, 0, 0, 0, 1000, 5000), Is.EqualTo(1000), "a permille above 1000 is clamped to the plain share");
+			Assert.That(BotFightQuote.EnemyAt(0, 0, 0, 0, 1000, -3), Is.EqualTo(0), "a permille below 0 is clamped to none");
 		}
 
 		// Quote = own x 1000 / enemy, capped; an empty enemy gives the cap for own value above 0, and 0 for nothing.
