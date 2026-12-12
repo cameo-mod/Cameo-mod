@@ -4761,6 +4761,8 @@ Player:
 		PerfFieldProximity: true
 		# PERF-EXP-ENG-01 item 4 (row perf_exp_load_models): the field and zone models are built in the loading screen, not at the first replan (tick 250, 113 ms); checked and dropped if the map read differently by then.
 		PerfLoadModels: true
+		# P1 COVERAGE CACHE S1 (row p1_coverage_cache; PLANNER_P1_COVERAGE_CACHE_DESIGN_01 77ced8db + addendum 01 6d7a6559): the coverage input step (refinery, buildable-area and spreader scans, the model build) runs only when an input changed since the last full build; same decisions, less time per visit.
+		CoverageInputEpoch: true
 		# MIDDLE-01 (PLAYTEST_20261210_INFORMAL_BEHAV_RCA_01 B1, Orchestrator ruling R-b): the parity floor does not gate a crawl link inside the own defence cover (armed-building value >= FrontCoverMinValue within FrontCoverRadiusCells of the frontier); it applies only beyond cover.
 		CrawlParityCoverExempt: true
 		# CRAWL-FIX-E X2 FLAP GUARD (ablation rows crawl_goal_flap_guard and crawl_parity_clock_hold; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3, Leader GO): the goal's challenger is the itinerary entry that is then picked (249 of 407 releases in the 12-09 E playtest were same-plan flaps that reset the stall clock); a same-plan re-commit keeps the clocks; a parity refusal starts the pause clock and holds the stall clock for at most CrawlMaxPause ticks.
