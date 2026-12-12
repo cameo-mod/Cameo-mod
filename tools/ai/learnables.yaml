@@ -249,7 +249,7 @@ learnables:
         credit_metric: recognition_accuracy_plus_response_efficiency
         method: integer_multinomial_fit
         scope_keys: matchup,map_feature_vector
-        fitter: tools/ai/fit_opponent_signature.py (planned)
+        fitter: tools/ai/fit_opponent_signatures.py (planned)
         sample_floor: 300 effective anonymous seats per model
         switch: unscheduled
         state: planned_requires_phase_0_records
