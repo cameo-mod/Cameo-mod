@@ -4781,7 +4781,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var field = resourceMap.GetIndice(i);
 				if (!FieldPresent(field != null, field?.ResourceCellsCount ?? 0, initialCells.ContainsKey(i)))
+				{
+					NoteCrawlGoalDrop(i, CrawlLostCause.Depleted);
 					continue;
+				}
 
 				// Ruling (c): the field's size at match start is public map data. The first scan of a field
 				// fixes its value; depletion under the fog is never read (EX-1 adds depletion that was seen).
@@ -4804,18 +4807,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						unservedAnchorIndices != null && unservedAnchorIndices.Contains(field)))
 				{
 					owned += value > 0 ? 1 : 0;
+					NoteCrawlGoalDrop(i, CrawlLostCause.OfTaken(value));
 					continue;
 				}
 
 				if (parkedUntil.TryGetValue(i, out var until) && world.WorldTick < until)
+				{
+					NoteCrawlGoalDrop(i, CrawlLostCause.Parked);
 					continue;
+				}
 
 				// CRAWL-SAFETY (S3): a route that kept losing links at the same cells is parked —
 				// another frontier gets the crawl until the farm expires.
 				if ((Info.UseCrawlSafety || CrawlAdvanceOnlyOn) && crawlParkedUntil.TryGetValue(i, out var lossUntil) && world.WorldTick < lossUntil)
+				{
+					NoteCrawlGoalDrop(i, CrawlLostCause.CrawlParked);
 					continue;
+				}
 
 				// TC-2c: an outranking ally already aims at this field — yield instead of stacking.
+				NoteCrawlGoalAllyYield(i, center, allyClaims);
 				if (YieldToAllyClaim(allyClaims, world.Map.CenterOfCell(center), player.ClientIndex, Info.AllyClaimRadiusCells))
 				{
 					TraceAllyDedupe(i, center, allyClaims);
