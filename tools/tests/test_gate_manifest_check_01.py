@@ -212,5 +212,24 @@ class GateManifestCheckTest(unittest.TestCase):
         with self.assertRaises(gm.GateError):
             gm.is_ancestor(str(self.repo), "not-a-commit-anywhere", "main")
 
+    def test_off_tip_equivalent_accepted_only_when_named(self):
+        self.commit("base.txt", "base\n", "base")
+        self.checkout_new("side", "main")
+        reviewed = self.commit("x.txt", "same\n", "reviewed change")
+        self.checkout("main")
+        self.checkout_new("other", "main")
+        equivalent = self.commit("x.txt", "same\n", "equivalent off the tip")
+        self.checkout("main")
+        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
+        code, out = self.run_main(text, "main", "--accept-off-tip-equivalent", "X")
+        self.assertEqual(code, 0, out)
+        self.assertIn("OFF-TIP, ACCEPTED by flag", out)
+        code, out = self.run_main(text, "main", "--accept-off-tip-equivalent", "X", "--verify-equivalence")
+        self.assertEqual(code, 0, out)
+        self.assertIn("tree-verified", out)
+        code, out = self.run_main(text, "main", "--accept-off-tip-equivalent", "Y")
+        self.assertEqual(code, 2, out)
+        self.assertIn("names no manifest item", out)
+
 if __name__ == "__main__":
     unittest.main()

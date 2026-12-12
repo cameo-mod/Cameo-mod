@@ -9,7 +9,8 @@ Manifest (UTF-8 text):
     <TASK> <reviewed-sha>
     equivalent: <sha> tree-verified by <seat> <ref>      (optional, directly after its task line)
 
-An equivalent commit must always be in the tip history. --verify-equivalence also checks,
+An equivalent commit must be in the tip history, unless --accept-off-tip-equivalent TASK names
+its item (repeatable). --verify-equivalence also checks,
 by tree comparison, that it carries the reviewed change: the same changed paths, and the
 same mode, object type and object at each of them.
 
@@ -136,13 +137,16 @@ def verify_equivalence(repo, reviewed, equivalent):
     return None
 
 
-def check(repo, tip, entries, verify_equiv):
+def check(repo, tip, entries, verify_equiv, accept_off_tip=frozenset()):
     rc, _, _ = git(repo, "rev-parse", "--git-dir")
     if rc != 0:
         raise GateError(f"not a git repository: {repo}")
     tip_sha = resolve(repo, tip)
     if tip_sha is None:
         raise GateError(f"tip does not resolve to a commit: {tip}")
+    unknown = sorted(set(accept_off_tip) - {entry.task for entry in entries})
+    if unknown:
+        raise GateError("--accept-off-tip-equivalent names no manifest item: " + ", ".join(unknown))
     gaps, notes = [], []
     for entry in entries:
         sha = resolve(repo, entry.sha)
@@ -159,16 +163,19 @@ def check(repo, tip, entries, verify_equiv):
         if equiv_sha is None:
             gaps.append(f"{entry.task}: equivalent {entry.equiv[0]} does not resolve to a commit")
             continue
-        if not is_ancestor(repo, equiv_sha, tip_sha):
-            gaps.append(f"{entry.task}: equivalent {equiv_sha[:9]} is not in the tip history")
+        off_tip = not is_ancestor(repo, equiv_sha, tip_sha)
+        if off_tip and entry.task not in accept_off_tip:
+            gaps.append(f"{entry.task}: equivalent {equiv_sha[:9]} is not in the tip history "
+                        f"(accept it only with --accept-off-tip-equivalent {entry.task})")
             continue
+        where = "OFF-TIP, ACCEPTED by flag" if off_tip else "on the tip"
         if not verify_equiv:
-            notes.append(f"{entry.task}: {sha[:9]} not in tip history; equivalent {equiv_sha[:9]} is on the tip, "
+            notes.append(f"{entry.task}: {sha[:9]} not in tip history; equivalent {equiv_sha[:9]} {where}, "
                          f"claimed by {entry.equiv[1]} {entry.equiv[2]} (UNVERIFIED: run with --verify-equivalence)")
             continue
         reason = verify_equivalence(repo, sha, equiv_sha)
         if reason is None:
-            notes.append(f"{entry.task}: {sha[:9]} equivalent {equiv_sha[:9]} tree-verified")
+            notes.append(f"{entry.task}: {sha[:9]} equivalent {equiv_sha[:9]} {where}, tree-verified")
         else:
             gaps.append(f"{entry.task}: {reason}")
     return gaps, notes
@@ -181,11 +188,14 @@ def main(argv=None):
     parser.add_argument("--repo", default=".", help="git repository to read (default: current directory)")
     parser.add_argument("--verify-equivalence", action="store_true",
                         help="check each equivalent line by tree comparison instead of only its place on the tip")
+    parser.add_argument("--accept-off-tip-equivalent", action="append", default=[], metavar="TASK",
+                        help="accept an equivalent commit that is not in the tip history, for the named item only (repeatable)")
     args = parser.parse_args(argv)
     try:
         with open(args.manifest, encoding="utf-8") as handle:
             entries = parse_manifest(handle.read())
-        gaps, notes = check(args.repo, args.tip, entries, args.verify_equivalence)
+        gaps, notes = check(args.repo, args.tip, entries, args.verify_equivalence,
+                        frozenset(args.accept_off_tip_equivalent))
     except (GateError, OSError) as error:
         print(f"gate-manifest: {error}", file=sys.stderr)
         return 2
