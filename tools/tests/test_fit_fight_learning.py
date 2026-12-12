@@ -5,25 +5,24 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "ai"))
 import fit_fight_learning as fit
 
 
-def engagement(record_id, *, faction="td_gdi", enemy="td_nod", public=True, fingerprint="deadbeef", killed=60, lost=40, milli=500, kind=None):
+def engagement(record_id, *, faction="td_gdi", enemy="td_nod", public=True, fingerprint="deadbeef", killed=60, lost=40, milli=500, kind="field", close_reason="quiet", skirmish=False, surviving=500):
     row = {
         "schema": "engagement/2", "record": "engagement", "record_id": record_id,
         "faction": faction, "enemy_faction": enemy, "enemy_faction_public": public,
         "balance": {"fingerprint": fingerprint},
         "seen": {"start": {"own_committed_value": 100, "own_defence_value": 0,
-                              "enemy_unit_value": 100, "predicted_enemy_surviving_permille": 500,
+                              "enemy_unit_value": 100, "predicted_enemy_surviving_permille": surviving,
                               "predicted_ratio_milli": milli}},
         "outcome": {"enemy_killed_value": killed, "own_lost_value": lost},
     }
-    if kind is not None:
-        row["kind"] = kind
+    row.update({"kind": kind, "close_reason": close_reason, "skirmish": skirmish})
     return row
 
 
-def labelled_rows(good_milli, bad_milli, *, good=8, bad=8, fill=fit.THRESHOLD_MIN, bad_kind=None, bad_lost=80):
+def labelled_rows(good_milli, bad_milli, *, good=8, bad=8, fill=fit.THRESHOLD_MIN, bad_kind="field", bad_lost=80, bad_close="quiet", bad_skirmish=False):
     """Good fights (killed 60, lost 40) at good_milli, bad fights (killed 10, lost bad_lost of 100 committed) at bad_milli, padded with good rows to the threshold minimum."""
     rows = [engagement(f"g{i}", milli=m, killed=60, lost=40) for i, m in enumerate(good_milli for _ in range(good))]
-    rows += [engagement(f"b{i}", milli=bad_milli, killed=10, lost=bad_lost, kind=bad_kind) for i in range(bad)]
+    rows += [engagement(f"b{i}", milli=bad_milli, killed=10, lost=bad_lost, kind=bad_kind, close_reason=bad_close, skirmish=bad_skirmish) for i in range(bad)]
     rows += [engagement(f"f{i}", milli=good_milli, killed=60, lost=40) for i in range(max(0, fill - len(rows)))]
     return rows
 
@@ -56,7 +55,7 @@ def test_hidden_enemy_is_pooled_above_exact_matchup():
 def test_tier01_retreat_is_a_multiplier_of_the_reference_and_engage_follows():
     # TIER-01 D1: an observed 50% retreat (ratio 500 milli) at the reference tier value 50 is a multiplier of 100,
     # and the engage margin of a 100 multiplier is the runtime default 150.
-    rows = [engagement(f"g|seat_1|{i}") for i in range(fit.THRESHOLD_MIN)]
+    rows = labelled_rows(500, 500)
     n, _, _, retreat, engage = fit.fit(rows)["td_gdi__vs__td_nod"]
     assert fit.REFERENCE_RETREAT_PCT == 50
     assert (retreat, engage) == (100, 150)
@@ -89,22 +88,59 @@ def test_threshold_follows_the_outcomes_not_the_predicted_ratio():
     assert fit.fit(labelled_rows(300, 800))["td_gdi__vs__td_nod"][3] == 60
 
 
-def test_no_loss_signal_means_the_reference_not_the_bots_own_prediction():
-    # Only good fights, however high their predicted ratio: nothing says the old threshold was wrong.
+def test_no_loss_signal_means_no_row_not_the_reference_and_not_a_parent():
+    # Only good fights, however high their ratio: nothing says the old threshold was wrong, and nothing is substituted.
     rows = [engagement(f"g{i}", milli=900) for i in range(fit.THRESHOLD_MIN)]
-    assert fit.fit(rows)["td_gdi__vs__td_nod"][3] == 100
+    fitted = fit.fit(rows)["td_gdi__vs__td_nod"]
+    assert fitted[3] is None and fitted[4] is None
+    assert "RetreatMultPct" not in fit.render({"td_gdi": (fitted[0], None, None, None, None)})
 
 
-def test_evidence_floor_is_five_good_and_five_bad():
-    four_bad = fit.fit(labelled_rows(800, 300, bad=fit.MIN_LABELS - 1))["td_gdi__vs__td_nod"][3]
-    five_bad = fit.fit(labelled_rows(800, 300, bad=fit.MIN_LABELS))["td_gdi__vs__td_nod"][3]
-    assert four_bad == 100 and five_bad == 160
+def test_evidence_floor_is_five_good_and_five_bad_and_a_thin_scope_takes_no_parent_pull():
+    four = fit.fit(labelled_rows(800, 300, bad=fit.MIN_LABELS - 1))
+    five = fit.fit(labelled_rows(800, 300, bad=fit.MIN_LABELS))
+    assert four["td_gdi__vs__td_nod"][3] is None and five["td_gdi__vs__td_nod"][3] == 160
+    # The same evidence in every scope of the chain; no scope borrows another's value.
+    assert all(v[3] is None for v in four.values())
 
 
-def test_defend_fights_and_small_losses_carry_no_label():
-    assert fit.fit(labelled_rows(800, 300, bad_kind="defend"))["td_gdi__vs__td_nod"][3] == 100
+def test_no_faction_family_scope_and_no_shrinkage_between_scopes():
+    fitted = fit.fit(labelled_rows(800, 300))
+    assert set(fitted) == {"td_gdi__vs__td_nod", "td_gdi", "any"}
+    # Each scope is its own full-scale estimate from its own labels.
+    assert {v[3] for v in fitted.values()} == {160}
+
+
+def test_labels_of_every_balance_fingerprint_are_pooled():
+    # Two rebalances: 8 bad + 8 good under each. A single-cohort fit would have 8+8 labels each, still above the floor;
+    # use 3 bad + 8 good per cohort so only the pooled set (6 bad) reaches the floor.
+    rows = (labelled_rows(800, 300, bad=3, good=8, fill=fit.THRESHOLD_MIN, bad_lost=80)
+            + [dict(r, balance={"fingerprint": "cafebabe"}, record_id="c" + r["record_id"]) for r in labelled_rows(800, 300, bad=3, good=8, fill=fit.THRESHOLD_MIN)])
+    assert fit.fit(rows)["td_gdi__vs__td_nod"][3] == 160
+
+
+def test_defend_unknown_kind_skirmish_stalemate_and_cut_off_fights_carry_no_label():
+    for kwargs in ({"bad_kind": "defend"}, {"bad_kind": "mystery"}, {"bad_skirmish": True}, {"bad_close": "match_end"}, {"bad_close": ""}):
+        assert fit.fit(labelled_rows(800, 300, **kwargs))["td_gdi__vs__td_nod"][3] is None, kwargs
     # Lost 20 of 100 committed (< 25 percent) while killing less: noise, no label.
-    assert fit.fit(labelled_rows(800, 300, bad_lost=20))["td_gdi__vs__td_nod"][3] == 100
+    assert fit.fit(labelled_rows(800, 300, bad_lost=20))["td_gdi__vs__td_nod"][3] is None
+    # A no-loss stalemate is a skirmish row from the producer (skirmish true): unlabelled even though kills 0 >= lost 0.
+    stalemate = [engagement(f"s{i}", killed=0, lost=0, skirmish=True) for i in range(fit.THRESHOLD_MIN)]
+    assert fit.fit(stalemate)["td_gdi__vs__td_nod"][3] is None
+    # A row without the producer fields (old shape) is not trusted.
+    legacy = [dict(r) for r in labelled_rows(800, 300)]
+    for r in legacy:
+        r.pop("skirmish")
+    assert fit.fit(legacy)["td_gdi__vs__td_nod"][3] is None
+
+
+def test_the_ratio_is_the_runtime_decision_variable_and_other_prediction_fields_do_not_matter():
+    # Same logged start ratio and outcomes, a different surviving prediction (a different bot opinion of the fight): identical result.
+    a = fit.fit(labelled_rows(800, 300))
+    b = fit.fit([dict(r, seen={"start": dict(r["seen"]["start"], predicted_enemy_surviving_permille=100)}) for r in labelled_rows(800, 300)])
+    assert a == b
+    # The start ratio the runtime thresholds (milli) moves the cutoff.
+    assert fit.fit(labelled_rows(600, 300))["td_gdi__vs__td_nod"][3] == 120
 
 
 def test_ties_go_to_the_cutoff_nearest_the_reference():
