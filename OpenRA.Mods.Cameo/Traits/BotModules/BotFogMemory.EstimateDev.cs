@@ -31,10 +31,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<string, (int Prior, int Value)> estimateKnobLog = new(StringComparer.Ordinal);
 		bool estimateKnobsRowWritten;
 
-		// The pass timer. A pass = EstimateFrameBegin to EstimateFrameEnd: the candidate rewrite, Observe and AdvanceEstimate for every enemy, and the rest of the
-		// situation's enemy loop (the enclosing scope, so the number errs high). The time and bytes of the DEV rows written inside the pass are taken out.
+		// Two timers per pass. pass_us = the estimate's own parts: EstimateFrameBegin, EstimatePassBegin and AdvanceEstimate for every enemy, EstimateFrameEnd. The
+		// per-record calls inside Observe (EstimateSighted, EstimateForgotten) are NOT in it: timing each would cost more than the call. scope_us = EstimateFrameBegin to
+		// EstimateFrameEnd, the whole enemy loop of the situation (Observe, profiles, regions), so it holds those calls and errs high. The time and bytes of the DEV
+		// rows written inside the pass are taken out of both. The 0.5 ms budget and the allocation count read the parts; the 5 ms spike count reads the scope.
 		long estimatePassStamp;
-		long estimatePassAllocStamp;
+		long estimatePartStamp;
+		long estimatePartAllocStamp;
+		long estimatePassPartTicks;
+		long estimatePassPartBytes;
 		long estimatePassRowTicks;
 		long estimatePassRowBytes;
 		long estimateRowStamp;
@@ -44,6 +49,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Uncapped counters for the whole game (addendum 03 item 3, addendum 05): plain fields, so a capped or dropped row cannot hide the worst value.
 		internal long EstimatePassUsMax;
+		internal long EstimateScopeUsMax;
 		internal int EstimatePassOver500;
 		internal int EstimatePassOver1000;
 		internal int EstimateOver5Ms;
@@ -57,24 +63,40 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			estimatePassTick = tick;
 			estimatePassRowTicks = 0;
 			estimatePassRowBytes = 0;
-			estimatePassAllocStamp = GC.GetAllocatedBytesForCurrentThread();
+			estimatePassPartTicks = 0;
+			estimatePassPartBytes = 0;
 			estimatePassStamp = Stopwatch.GetTimestamp();
+		}
+
+		void EstimatePartStart()
+		{
+			estimatePartAllocStamp = GC.GetAllocatedBytesForCurrentThread();
+			estimatePartStamp = Stopwatch.GetTimestamp();
+		}
+
+		void EstimatePartStop()
+		{
+			estimatePassPartTicks += Stopwatch.GetTimestamp() - estimatePartStamp;
+			estimatePassPartBytes += GC.GetAllocatedBytesForCurrentThread() - estimatePartAllocStamp;
 		}
 
 		void EstimatePassTimerStop()
 		{
-			var ticks = Stopwatch.GetTimestamp() - estimatePassStamp - estimatePassRowTicks;
-			var bytes = GC.GetAllocatedBytesForCurrentThread() - estimatePassAllocStamp - estimatePassRowBytes;
-			var us = EstimatePassMath.Microseconds(ticks, Stopwatch.Frequency);
+			var scopeUs = EstimatePassMath.Microseconds(Stopwatch.GetTimestamp() - estimatePassStamp - estimatePassRowTicks, Stopwatch.Frequency);
+			var us = EstimatePassMath.Microseconds(estimatePassPartTicks - estimatePassRowTicks, Stopwatch.Frequency);
+			var bytes = estimatePassPartBytes - estimatePassRowBytes;
 			estimatePassUs = us;
+			estimateScopeUs = scopeUs;
 			estimatePasses++;
 			if (us > EstimatePassUsMax)
 				EstimatePassUsMax = us;
+			if (scopeUs > EstimateScopeUsMax)
+				EstimateScopeUsMax = scopeUs;
 			if (us > 500)
 				EstimatePassOver500++;
 			if (us > 1000)
 				EstimatePassOver1000++;
-			if (us >= 5000 && estimatePassTick > 10)
+			if (scopeUs >= 5000 && estimatePassTick > 10)
 				EstimateOver5Ms++;
 
 			// The first three passes may allocate (first-use paths: the frames, the cores, the tables growing).

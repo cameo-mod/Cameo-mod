@@ -111,6 +111,7 @@ namespace OpenRA.Mods.Cameo.Test
 				".Str(\"dist\", \"line\")",
 				".Int(\"restart\", first && EstimateRestart.Late(state.CreatedTick, info.SnapshotInterval) ? 1 : 0)",
 				".Long(\"pass_us\", estimatePassUs)",
+				".Long(\"scope_us\", estimateScopeUs)",
 				".Int(\"rows_capped\", estimateRows.RowsCapped)",
 			})
 			{
@@ -129,7 +130,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(dev.TrimEnd().EndsWith("}\n#endif", StringComparison.Ordinal), Is.True);
 			Assert.That(Regex.Matches(dev, @"EnemyEstimateKnobs\.\w+").Count, Is.EqualTo(11), "the knobs row lists every registered knob once");
 			Assert.That(dev, Does.Contain("if (estimateKnobsRowWritten || estimateKnobLog.Count < EstimateKnobOrder.Length)\n\t\t\t\treturn;"), "once per game, and only with all values read");
-			Assert.That(dev, Does.Contain("if (us >= 5000 && estimatePassTick > 10)"), "the spike count skips ticks 0 to 10 (PERF rule)");
+			Assert.That(dev, Does.Contain("if (scopeUs >= 5000 && estimatePassTick > 10)"), "the spike count reads the whole scope and skips ticks 0 to 10 (PERF rule)");
+			Assert.That(dev, Does.Contain("var us = EstimatePassMath.Microseconds(estimatePassPartTicks - estimatePassRowTicks, Stopwatch.Frequency);"), "pass_us is the estimate's own parts without the DEV rows");
 			Assert.That(dev, Does.Contain("if (estimatePasses > 3 && bytes > 0)"), "allocation counts after the third pass");
 
 			// Every call into the DEV file sits between #if CAMEO_DEV_LOGGING and #endif.
@@ -144,6 +146,16 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(at, Is.GreaterThan(0), call);
 				Assert.That(text.LastIndexOf("#if CAMEO_DEV_LOGGING", at, StringComparison.Ordinal), Is.GreaterThan(text.LastIndexOf("#endif", at, StringComparison.Ordinal)), call + " is inside a DEV block");
 				Assert.That(text.IndexOf(call, at + 1, StringComparison.Ordinal), Is.EqualTo(-1), call + " is called once");
+			}
+
+			// The part timer: every start has its stop, and every call is inside a DEV block (four parts: frame begin and frame end in the seam, pass begin and advance in the host).
+			foreach (var file in new[] { Host, Seam })
+			{
+				var text = Source(file);
+				Assert.That(Regex.Matches(text, @"EstimatePartStart\(\);").Count, Is.EqualTo(2), file);
+				Assert.That(Regex.Matches(text, @"EstimatePartStop\(\);").Count, Is.EqualTo(2), file);
+				foreach (Match call in Regex.Matches(text, @"EstimatePart(Start|Stop)\(\);"))
+					Assert.That(text.LastIndexOf("#if CAMEO_DEV_LOGGING", call.Index, StringComparison.Ordinal), Is.GreaterThan(text.LastIndexOf("#endif", call.Index, StringComparison.Ordinal)), file);
 			}
 		}
 

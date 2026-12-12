@@ -120,9 +120,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		int RefreshKillBlindTrust() => killBlindTrust = EstimateKnob(EnemyEstimateKnobs.KillBlindTrust, info.EstKillBlindTrustPermille, 0, 1000);
 
-		// E1-c: the DEV row cadence of this bot, and the duration of the last completed pass in microseconds (-1 = not measured: release build or no pass yet).
+		// E1-c: the DEV row cadence of this bot, and the duration of the last completed pass in microseconds: the estimate's own parts, and the whole enemy loop around them (-1 = not measured: release build or no pass yet).
 		readonly EstimateRowCadence estimateRows = new();
 		long estimatePassUs = -1;
+		long estimateScopeUs = -1;
 
 		// One reused id list for the settle and prune steps of a pass, so the pass allocates nothing in the steady state. Never held across a call.
 		readonly List<uint> estimateScratch = new();
@@ -157,6 +158,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!EstimateOn)
 				return null;
 
+#if CAMEO_DEV_LOGGING
+			EstimatePartStart();
+#endif
 			if (!removalHookInstalled)
 			{
 				removalHookInstalled = true;
@@ -197,6 +201,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var id in estimateScratch)
 				goneInView.Remove(id);
 
+#if CAMEO_DEV_LOGGING
+			EstimatePartStop();
+#endif
 			return state;
 		}
 
@@ -399,6 +406,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!EstimateOn || !estimates.TryGetValue(enemy, out var state))
 				return;
 
+#if CAMEO_DEV_LOGGING
+			EstimatePartStart();
+#endif
 			int production = 0, refineries = 0, harvesters = 0;
 			long located = 0;
 
@@ -487,6 +497,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			PruneGone(tick, settings.MemoryTicks);
 			PruneKilled(tick, settings.MemoryTicks);
 			WriteEstimateRow(enemy, tick, state, snapshot, located);
+#if CAMEO_DEV_LOGGING
+			EstimatePartStop();
+#endif
 		}
 
 		void PruneGone(int tick, int memoryTicks)
@@ -523,7 +536,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// E1-c (design section 6): the row is written every EstimateRowCadence.RegularTicks per enemy, and at once on a move of more than a tenth (capped per bot).
-		// `estimate` is what the seam publishes as EnemyArmy. `pass_us` is the last completed pass (DEV timer; -1 before the first one ends). `restart` marks the
+		// `estimate` is what the seam publishes as EnemyArmy. `pass_us` and `scope_us` are the last completed pass (DEV timers; -1 before the first one ends). `restart` marks the
 		// first row of a state that began late in the game: the estimate is not saved, so after a load the first pass starts empty (D-4).
 		// `income_prior` says where the two income priors came from: yaml (the derivation from the public rules, N7, is not built yet).
 		void WriteEstimateRow(OpenRA.Player enemy, int tick, EstimateState state, EnemyArmyEstimateCore.Snapshot snapshot, long located)
@@ -569,6 +582,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					.Str("dist", "line")
 					.Int("restart", first && EstimateRestart.Late(state.CreatedTick, info.SnapshotInterval) ? 1 : 0)
 					.Long("pass_us", estimatePassUs)
+					.Long("scope_us", estimateScopeUs)
 					.Int("rows_capped", estimateRows.RowsCapped));
 			}
 
