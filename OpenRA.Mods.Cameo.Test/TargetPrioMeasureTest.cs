@@ -57,7 +57,10 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var measure = Source(Bots + "SquadManagerBotModuleCA.TargetPrioMeasure.cs");
 			Assert.That(measure, Does.Contain("if (!Player.Shroud.IsVisible(rec.LastCell) || !rec.Target.IsDead)"), "visibility is tested first: a death under fog is never read");
-			Assert.That(measure, Does.Contain(".Bool(\"visible_death\", true)"));
+			Assert.That(measure, Does.Contain(".Bool(\"truth_label\", true)"), "an explicit DEV truth label, no decision reads it");
+			Assert.That(measure, Does.Contain(".Int(\"seen_age_ticks\", seenAge)"));
+			Assert.That(measure, Does.Contain("if (seenAge > TpKillSeenTicks)"), "a target that left sight before it died gets no row");
+			Assert.That(measure, Does.Contain("rec.LastSeenTick = World.WorldTick;"));
 			Assert.That(measure, Does.Contain("const int TpKillTracked = 64;"));
 			Assert.That(measure, Does.Contain("const int TpKillRowsPerVisit = 8;"));
 			Assert.That(measure, Does.Contain("if (rec.Shooters == 0)"), "a target nobody is ordered on any more is retired");
@@ -72,7 +75,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void NoDecisionReadsTheWindowCountersAndTheAssignRowCarriesTheTypes()
 		{
 			var plan = Source(Bots + "SquadManagerBotModuleCA.TargetPrio.cs");
-			foreach (var counter in new[] { "WinVisits", "WinShooters", "WinPlanned", "WinFree", "WinTargets", "WinNoTargetVisits", "WinNoVolley", "WinNotInBlock", "WinReleased", "WinMicroPull", "WinMicroKite", "WinMicroFocus", "WinMicroRefused", "WinKillDropped", "FirstAssign" })
+			foreach (var counter in new[] { "WinVisits", "WinShooters", "WinPlanned", "WinFree", "WinTargets", "WinNoTargetVisits", "WinNoVolley", "WinNotInBlock", "WinReleased", "WinMicroPull", "WinMicroKite", "WinMicroFocus", "WinMicroRefused", "WinKillDropped", "WinKillUnseen", "FirstAssign" })
 				Assert.That(Count(plan, counter), Is.EqualTo(1), counter + " is only declared in the planner file");
 
 			Assert.That(plan, Does.Contain(".Str(\"shooter_type\", member.Info.Name)"));

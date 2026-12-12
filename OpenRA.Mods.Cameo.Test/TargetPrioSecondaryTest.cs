@@ -43,7 +43,7 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void ATargetNeverTakesMoreThanItsNeedTimesTheMargin()
+		public void ATargetNeverTakesMoreThanItsNeed()
 		{
 			var s = New(5, 1);
 			s.Need[0] = 500;
@@ -57,25 +57,57 @@ namespace OpenRA.Mods.Cameo.Test
 				if (s.Assigned[i] == 0)
 					taken++;
 
-			// 100 planned + 2 x 150 = 400 <= 500; a third volley would reach 550 > 500: it stays free (minimum overkill).
+			// 100 planned + 2 x 150 = 400 <= 500 (one more would be 550 > 500): the third shooter stays free (minimum overkill).
 			Assert.That(taken, Is.EqualTo(2));
 			Assert.That(s.Planned[0], Is.EqualTo(400));
 			Assert.That(s.Assigned[2], Is.EqualTo(-1));
 		}
 
 		[Test]
-		public void TheMarginRaisesTheLimit()
+		public void AMarginAbovePrimaryNeverLetsASecondaryPastLethal()
 		{
+			// Terra FIX FIRST: the primary margin (tp.alloc_margin up to 1500) is not read by the secondary; Need is the whole limit.
 			var s = New(3, 1);
 			s.Need[0] = 400;
-			s.MarginPermille = 1500;
 			for (var i = 0; i < 3; i++)
 				s.Volley[TargetPrioSecondary.Pair(i, 0)] = 200;
 			s.Plan();
 
-			// limit 600: three volleys of 200 fit exactly.
-			Assert.That(s.Assigned[0] + s.Assigned[1] + s.Assigned[2], Is.EqualTo(0));
-			Assert.That(s.Planned[0], Is.EqualTo(600));
+			Assert.That(s.Planned[0], Is.EqualTo(400));
+			Assert.That(s.Assigned[0], Is.EqualTo(0));
+			Assert.That(s.Assigned[1], Is.EqualTo(0));
+			Assert.That(s.Assigned[2], Is.EqualTo(-1));
+		}
+
+		[Test]
+		public void PrimaryPlannedBelowEqualAndAboveLethal()
+		{
+			foreach (var (planned, expected) in new[] { (0L, 1), (100L, 1), (300L, 0), (400L, 0), (900L, 0) })
+			{
+				var s = New(1, 1);
+				s.Need[0] = 400;
+				s.Planned[0] = planned;
+				s.Volley[TargetPrioSecondary.Pair(0, 0)] = 300;
+				s.Plan();
+
+				// 0 + 300 <= 400 and 100 + 300 <= 400 fit; 300 + 300, an exactly covered target and an overkilled one take nothing.
+				Assert.That(s.Assigned[0] == 0 ? 1 : 0, Is.EqualTo(expected), "planned " + planned);
+			}
+		}
+
+		[Test]
+		public void LargeValuesDoNotOverflow()
+		{
+			var s = New(2, 1);
+			s.Need[0] = long.MaxValue - 5;
+			s.Planned[0] = long.MaxValue - 10;
+			s.Volley[TargetPrioSecondary.Pair(0, 0)] = 4;
+			s.Volley[TargetPrioSecondary.Pair(1, 0)] = 4;
+			s.Plan();
+
+			// remaining 5: one volley of 4 fits, the second would pass lethal; Planned + v would have wrapped.
+			Assert.That(s.Assigned[0], Is.EqualTo(0));
+			Assert.That(s.Assigned[1], Is.EqualTo(-1));
 		}
 
 		[Test]
@@ -194,14 +226,18 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(open, Is.GreaterThan(0));
 			Assert.That(pass, Is.GreaterThan(open).And.LessThan(done), "the pass sits between the last group and the pair count");
 			Assert.That(m, Does.Contain("var secondary = TpSecondaryOn;"));
-			Assert.That(m, Does.Contain("pairs += PlanSecondary("), "the evaluated pairs are charged to the quota");
+			Assert.That(m, Does.Contain("var evaluated = PlanSecondary(st, free, budget, table, ledger, now);"), "the evaluated pairs are charged to the quota");
+			Assert.That(m, Does.Contain("var budget = Math.Max(0, Math.Max(1, Info.TargetPrioPairQuota) - (tpPairsUsed - st.AdmitCost + pairs));"), "the quota is checked before any volley is computed");
+			Assert.That(m, Does.Contain("for (var i = 0; i < count && evaluated < budget; i++)"));
+			Assert.That(m, Does.Contain("if (budget <= 0)\n\t\t\t\treturn 0;"), "an exhausted quota ends the pass before the work");
 			Assert.That(m, Does.Contain("if (i < count && sec.Assigned[i] >= 0)"));
 
 			var state = Source(Bots + "Squads/States/StateBaseCA.cs");
 			Assert.That(state, Does.Contain("[TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial, TargetPrioAssignReason.Secondary]"), "secondary orders go last under the action budget");
 
 			var pure = Source(Bots + "BotModuleLogic/TargetPrioSecondary.cs");
-			Assert.That(pure, Does.Contain("if (limit <= 0 || Planned[j] + v > limit)"), "the minimum-overkill rule");
+			Assert.That(pure, Does.Contain("if (remaining <= 0 || v > remaining)"), "the minimum-overkill rule");
+			Assert.That(pure, Does.Not.Contain("MarginPermille"), "the primary margin never lifts the secondary past lethal");
 		}
 	}
 }

@@ -53,6 +53,9 @@ namespace OpenRA.Mods.CA.Traits
 		const int TpKillTracked = 64;
 		const int TpKillRowsPerVisit = 8;
 
+		// A logging budget: a death is labelled only when the seat saw the target this recently (ticks); an older sighting is counted in kill_unseen, no row.
+		const int TpKillSeenTicks = 50;
+
 		/// <summary>An Attack order of this squad's plan went to <paramref name="target"/> (a target the seat sees now): remember the tick it was first ordered on and where it stood (read only by tp_kill).</summary>
 		internal void TpFirstAssign(TargetPrioSquadState st, Actor target)
 		{
@@ -65,7 +68,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 			}
 
-			st.FirstAssign[target.ActorID] = new TpKillRecord { Target = target, FirstTick = World.WorldTick, LastCell = target.Location };
+			st.FirstAssign[target.ActorID] = new TpKillRecord { Target = target, FirstTick = World.WorldTick, LastCell = target.Location, LastSeenTick = World.WorldTick };
 		}
 
 		/// <summary>One micro order of the attack state (kind 0 pull-back, 1 kite, 2 focus) and whether the action budget let it through.</summary>
@@ -89,9 +92,10 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// tp_kill, one pass over the ordered members plus one over the tracked targets (both bounded), before the planner prunes. A tracked target that is dead gets a row only
-		/// when the seat sees the cell it last stood on (a death under fog is never read: the record is dropped silently, the row says visible_death). A tracked target nobody is
-		/// ordered on any more (forgotten, unseen, re-planned) is retired, so a reacquired target starts a new record.
+		/// tp_kill, one pass over the ordered members plus one over the tracked targets (both bounded), before the planner prunes. A tracked target that is dead gets a row only when the
+		/// seat saw it within TpKillSeenTicks AND sees the cell of that sighting now. The death itself is read from the actor's flag, so the row is an explicit DEV truth label
+		/// (truth_label, seen_age_ticks) for the offline fit; no decision reads it. A target that left sight before it died is retired and counted in kill_unseen, no row.
+		/// A tracked target nobody is ordered on any more (forgotten, unseen, re-planned) is retired, so a reacquired target starts a new record.
 		/// </summary>
 		void TpKillScan(SquadCA owner, TargetPrioSquadState st, TargetPrioPurpose purpose)
 		{
@@ -123,6 +127,14 @@ namespace OpenRA.Mods.CA.Traits
 
 				retired.Add(kv.Key);
 
+				// The target left the seat's view before it died (it may have moved into fog while its old cell stays visible): no row.
+				var seenAge = World.WorldTick - rec.LastSeenTick;
+				if (seenAge > TpKillSeenTicks)
+				{
+					st.WinKillUnseen++;
+					continue;
+				}
+
 				if (rows >= TpKillRowsPerVisit)
 				{
 					st.WinKillDropped++;
@@ -135,7 +147,8 @@ namespace OpenRA.Mods.CA.Traits
 					.Int("seat", DecisionSeat)
 					.Str("topic", "tp_kill")
 					.Str("reason", purpose.ToString().ToLowerInvariant())
-					.Bool("visible_death", true)
+					.Bool("truth_label", true)
+					.Int("seen_age_ticks", seenAge)
 					.Int("squad", Squads.IndexOf(owner))
 					.Long("target", target.ActorID)
 					.Str("target_type", target.Info.Name)
@@ -157,7 +170,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var t in st.Targets)
 				if (st.FirstAssign.TryGetValue(t.ActorID, out var rec) && rec.Target == t)
+				{
 					rec.LastCell = t.Location;
+					rec.LastSeenTick = World.WorldTick;
+				}
 		}
 
 		/// <summary>Free shooters of the finished plan that had no positive volley against any candidate of any group (no weapon model, wrong target class, out of the horizon).</summary>
@@ -213,14 +229,15 @@ namespace OpenRA.Mods.CA.Traits
 					.Int("micro_kite", st?.WinMicroKite ?? 0)
 					.Int("micro_focus", st?.WinMicroFocus ?? 0)
 					.Int("micro_refused", st?.WinMicroRefused ?? 0)
-					.Int("kill_dropped", st?.WinKillDropped ?? 0);
+					.Int("kill_dropped", st?.WinKillDropped ?? 0)
+					.Int("kill_unseen", st?.WinKillUnseen ?? 0);
 				decisionHub.Decisions.Commit(line);
 
 				if (st != null)
 				{
 					st.WinVisits = st.WinShooters = st.WinPlanned = st.WinFree = st.WinTargets = 0;
 					st.WinNoTargetVisits = st.WinNoVolley = st.WinNotInBlock = st.WinReleased = 0;
-					st.WinMicroPull = st.WinMicroKite = st.WinMicroFocus = st.WinMicroRefused = st.WinKillDropped = 0;
+					st.WinMicroPull = st.WinMicroKite = st.WinMicroFocus = st.WinMicroRefused = st.WinKillDropped = st.WinKillUnseen = 0;
 				}
 			}
 		}

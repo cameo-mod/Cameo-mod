@@ -16,8 +16,9 @@ namespace OpenRA.Mods.CA.Traits
 	/// a shooter the primary plan left free (no volley inside the plan horizon: still on its way, reloading, out of range) is put on the best uncovered target
 	/// it can reach inside the longer secondary horizon, so its fire joins the squad's instead of going to whatever the engine picks. It runs inside
 	/// PlanAllocator after the last group, on the same targets, needs and margin; it is not a second planner.
-	/// Rules: a target takes a secondary shooter only while the damage already planned on it plus this shooter's volley stays within its need (times the learned
-	/// margin), so a secondary never pushes a target past lethal (the minimum-overkill rule); a target with no need left (covered or held) takes none; the
+	/// Rules: a target takes a secondary shooter only while the damage already planned on it plus this shooter's volley stays within its need (the ledger-adjusted health
+	/// still to deal, no margin: the primary margin allows a deliberate overshoot of the exact kill, a secondary never does), so a secondary never pushes a target past lethal
+	/// (the minimum-overkill rule); a target with no need left (covered or held) takes none; the
 	/// order of preference is: the target the shooter already had (stability), then the highest priority group, the target already carrying the most planned damage
 	/// (concentration), the nearest, the lower actor id. Pure and deterministic: integer arithmetic only, shooters in ascending actor id, no allocation after construction.
 	/// </summary>
@@ -47,9 +48,6 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Volley of shooter i on target j inside the secondary horizon, index i * MaxTargets + j; 0 = cannot hit it in time.</summary>
 		public readonly long[] Volley = new long[MaxShooters * MaxTargets];
-
-		/// <summary>tp.alloc_margin in per-mille, as the primary plan reads it.</summary>
-		public int MarginPermille = 1000;
 
 		// ---- output ----
 		/// <summary>Target index per shooter, or -1 (the shooter stays free).</summary>
@@ -100,8 +98,9 @@ namespace OpenRA.Mods.CA.Traits
 					if (v <= 0)
 						continue;
 
-					var limit = Need[j] * MarginPermille / 1000;
-					if (limit <= 0 || Planned[j] + v > limit)
+					// Remaining need; the subtraction cannot overflow (both are >= 0) where Planned + v could.
+					var remaining = Need[j] - Planned[j];
+					if (remaining <= 0 || v > remaining)
 						continue;
 
 					if (best < 0 || Better(i, j, best))

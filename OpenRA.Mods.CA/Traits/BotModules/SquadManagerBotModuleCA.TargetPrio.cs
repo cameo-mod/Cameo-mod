@@ -28,6 +28,9 @@ namespace OpenRA.Mods.CA.Traits
 		public Actor Target;
 		public int FirstTick;
 		public CPos LastCell;
+
+		/// <summary>The last tick the seat saw this target (it was in the planner's observed set).</summary>
+		public int LastSeenTick;
 		public int Shooters;
 	}
 
@@ -56,11 +59,14 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>TP-2 S2-LEDGER (Fable A3): the serial of this squad's last ledger plan; a shooter's kept reservation must carry it.</summary>
 		public int LedgerPlan;
 
+		/// <summary>The pairs the quota charged at admission (shooters x targets seen): the secondary pass budgets against what is left of the quota after the true-up.</summary>
+		public int AdmitCost;
+
 		/// <summary>FOCUS-FIRE P0 (A, measuring only): this squad's counters since the last tp_visit row (SquadManagerBotModuleCA.TargetPrioMeasure.cs). No decision reads them.</summary>
 		public int WinVisits, WinShooters, WinPlanned, WinFree, WinTargets, WinNoTargetVisits, WinNoVolley, WinNotInBlock, WinReleased;
 
 		/// <summary>P0 (A): micro orders in the window (pull-back, kite, focus) and those the action budget refused; the tick each target was first ordered on (for tp_kill).</summary>
-		public int WinMicroPull, WinMicroKite, WinMicroFocus, WinMicroRefused, WinKillDropped;
+		public int WinMicroPull, WinMicroKite, WinMicroFocus, WinMicroRefused, WinKillDropped, WinKillUnseen;
 		public readonly Dictionary<uint, TpKillRecord> FirstAssign = new();
 
 		// Reused per plan (no allocation after the first visits).
@@ -538,6 +544,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			tpPairsUsed += cost;
+			st.AdmitCost = cost;
 
 			// Class and group of every target, for this squad's reach set.
 			tpClasses ??= new TargetPrioClassCache(TpClassify);
@@ -664,18 +671,18 @@ namespace OpenRA.Mods.CA.Traits
 
 			// FOCUS-FIRE P0 (B, row tp_secondary, default off): the kept targets of every group with the damage the plan put on them, for the secondary pass.
 			var secondary = TpSecondaryOn;
-			List<Actor> secActors = null;
-			List<int> secGroup = null;
-			List<long> secNeed = null;
-			List<long> secPlanned = null;
-			List<long> secDist = null;
+			var secActors = tpSecActors;
+			var secGroup = tpSecGroup;
+			var secNeed = tpSecNeed;
+			var secPlanned = tpSecPlanned;
+			var secDist = tpSecDist;
 			if (secondary)
 			{
-				secActors = new List<Actor>(TargetPrioSecondary.MaxTargets);
-				secGroup = new List<int>(TargetPrioSecondary.MaxTargets);
-				secNeed = new List<long>(TargetPrioSecondary.MaxTargets);
-				secPlanned = new List<long>(TargetPrioSecondary.MaxTargets);
-				secDist = new List<long>(TargetPrioSecondary.MaxTargets);
+				secActors.Clear();
+				secGroup.Clear();
+				secNeed.Clear();
+				secPlanned.Clear();
+				secDist.Clear();
 			}
 
 			// TP-2 S2-LEDGER (row tp_ledger, default off): shots since the last sample, then this plan replaces the squad's reservations.
@@ -820,7 +827,14 @@ namespace OpenRA.Mods.CA.Traits
 			// FOCUS-FIRE P0 (B): the members the plan left free join the best uncovered target inside the longer secondary horizon.
 			if (secondary && free.Count > 0 && secActors.Count > 0)
 			{
-				pairs += PlanSecondary(st, free, secActors, secGroup, secNeed, secPlanned, secDist, margin, table, ledger, now);
+				// The pair quota is checked before any volley is computed: what is left of it after this squad's primary pairs (the admission charge is trued up to them).
+				var budget = Math.Max(0, Math.Max(1, Info.TargetPrioPairQuota) - (tpPairsUsed - st.AdmitCost + pairs));
+				var evaluated = PlanSecondary(st, free, budget, table, ledger, now);
+				pairs += evaluated;
+
+				// Without the S2 (f) true-up the admission charge stays as it was, so the secondary pairs are charged here; with it LastPairs carries them.
+				if (!TpQuotaFairOn)
+					tpPairsUsed += evaluated;
 			}
 
 			st.LastPairs = pairs;
@@ -836,51 +850,58 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// FOCUS-FIRE P0 part B. Puts each free shooter (removed from <paramref name="free"/> when it gets a target) on the best uncovered target it reaches inside
-		/// tp.sec_horizon_ticks, never past the target's need times the margin (TargetPrioSecondary). Returns the pairs it evaluated (charged to the pair quota).
+		/// tp.sec_horizon_ticks, never past the target's remaining need (TargetPrioSecondary). At most <paramref name="budget"/> shooter-target pairs get a volley
+		/// computed (stable order: free shooters in list order, targets in group order; the rest stay free). Returns the pairs evaluated; the caller charges them to the quota.
 		/// </summary>
-		int PlanSecondary(TargetPrioSquadState st, List<Actor> free, List<Actor> targets, List<int> group, List<long> need, List<long> planned, List<long> dist,
-			int margin, BotWeaponModelTable table, bool ledger, int now)
+		int PlanSecondary(TargetPrioSquadState st, List<Actor> free, int budget, BotWeaponModelTable table, bool ledger, int now)
 		{
+			// An exhausted quota ends the pass before any volley is computed: the free shooters keep the state's own order.
+			if (budget <= 0)
+				return 0;
+
 			var horizon = TpKnob("tp.sec_horizon_ticks", Info.TargetPrioSecondaryHorizonTicks, 10, 300);
+			var targets = tpSecActors;
 			var count = Math.Min(free.Count, TargetPrioSecondary.MaxShooters);
 			var sec = tpSecondary ??= new TargetPrioSecondary();
 			sec.Reset(count, targets.Count);
-			sec.MarginPermille = margin;
-			var impact = new int[count * targets.Count];
 			for (var j = 0; j < targets.Count; j++)
 			{
 				sec.TargetId[j] = targets[j].ActorID;
-				sec.TargetGroup[j] = group[j];
-				sec.Need[j] = need[j];
-				sec.Planned[j] = planned[j];
-				sec.DistSq[j] = dist[j];
+				sec.TargetGroup[j] = tpSecGroup[j];
+				sec.Need[j] = tpSecNeed[j];
+				sec.Planned[j] = tpSecPlanned[j];
+				sec.DistSq[j] = tpSecDist[j];
+				tpSecArmor[j] = sec.Need[j] > 0 ? BotUnitProfiles.Get(World.Map.Rules, targets[j].Info, true).Armor : null;
 			}
-
-			var armors = new string[targets.Count];
-			for (var j = 0; j < targets.Count; j++)
-				armors[j] = BotUnitProfiles.Get(World.Map.Rules, targets[j].Info, true).Armor;
 
 			for (var i = 0; i < count; i++)
 			{
 				sec.ShooterId[i] = free[i].ActorID;
 				sec.PreviousTargetId[i] = st.Ordered.TryGetValue(free[i], out var prev) ? prev.ActorID : 0;
-				for (var j = 0; j < targets.Count; j++)
+			}
+
+			var evaluated = 0;
+			for (var i = 0; i < count && evaluated < budget; i++)
+			{
+				for (var j = 0; j < targets.Count && evaluated < budget; j++)
 				{
 					if (sec.Need[j] <= 0)
 						continue;
 
-					var volley = TpVolley(free[i], targets[j], armors[j], horizon, table, out var hit, out _, out var modelled);
+					evaluated++;
+					var volley = TpVolley(free[i], targets[j], tpSecArmor[j], horizon, table, out var hit, out _, out var modelled);
 					if (!modelled || volley <= 0)
 						continue;
 
 					sec.Volley[TargetPrioSecondary.Pair(i, j)] = volley;
-					impact[i * targets.Count + j] = hit;
+					tpSecImpact[TargetPrioSecondary.Pair(i, j)] = hit;
 				}
 			}
 
 			sec.Plan();
 
-			var next = new List<Actor>(free.Count);
+			// Compact the free list in place: the members that got a target leave it, the rest keep their order.
+			var keep = 0;
 			for (var i = 0; i < free.Count; i++)
 			{
 				if (i < count && sec.Assigned[i] >= 0)
@@ -890,23 +911,31 @@ namespace OpenRA.Mods.CA.Traits
 					if (ledger)
 					{
 						var volley = sec.Volley[TargetPrioSecondary.Pair(i, j)];
-						tpLedger.Reserve(st.Seq, free[i].ActorID, targets[j].ActorID, volley, now + impact[i * targets.Count + j]);
+						var offset = tpSecImpact[TargetPrioSecondary.Pair(i, j)];
+						tpLedger.Reserve(st.Seq, free[i].ActorID, targets[j].ActorID, volley, now + offset);
 						var s = ShooterOf(free[i]);
 						s.ResPlan = st.LedgerPlan;
 						s.ResTarget = targets[j].ActorID;
 						s.ResVolley = volley;
-						s.ResOffset = impact[i * targets.Count + j];
+						s.ResOffset = offset;
 					}
 				}
 				else
-					next.Add(free[i]);
+					free[keep++] = free[i];
 			}
 
-			free.Clear();
-			free.AddRange(next);
-			return count * targets.Count;
+			free.RemoveRange(keep, free.Count - keep);
+			return evaluated;
 		}
 
+		// Reused by every secondary pass (the planner is not re-entered): no steady-state garbage.
+		readonly List<Actor> tpSecActors = new(TargetPrioSecondary.MaxTargets);
+		readonly List<int> tpSecGroup = new(TargetPrioSecondary.MaxTargets);
+		readonly List<long> tpSecNeed = new(TargetPrioSecondary.MaxTargets);
+		readonly List<long> tpSecPlanned = new(TargetPrioSecondary.MaxTargets);
+		readonly List<long> tpSecDist = new(TargetPrioSecondary.MaxTargets);
+		readonly string[] tpSecArmor = new string[TargetPrioSecondary.MaxTargets];
+		readonly int[] tpSecImpact = new int[TargetPrioSecondary.MaxShooters * TargetPrioSecondary.MaxTargets];
 		TargetPrioSecondary tpSecondary;
 
 		void PlanKernel(TargetPrioSquadState st, int horizon, BotWeaponModelTable table)
