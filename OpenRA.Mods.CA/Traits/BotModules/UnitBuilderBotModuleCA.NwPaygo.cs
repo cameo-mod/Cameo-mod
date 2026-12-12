@@ -306,6 +306,7 @@ namespace OpenRA.Mods.CA.Traits
 			EmitIntentProduction(bot, best.Actor, intent);
 			NotifyStarted(intent.Name, best.Info.Type);
 			PaygoNoteStart(best);
+			F0McvStarted(best, intent.Name); // IDLE-QUEUE F0 (DEV only, [Conditional]): mcv_paygo start (a harvester is ignored)
 			return true;
 		}
 	}

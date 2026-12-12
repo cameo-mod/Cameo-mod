@@ -67,7 +67,13 @@ namespace OpenRA.Mods.CA.Traits
 		// the DEV CSV trace only where it is compiled in.
 		void PickNone(ProductionQueue queue, int refused, int held, ProducerServiceBatch batch)
 		{
+#if CAMEO_DEV_LOGGING
+			// IDLE-QUEUE F0 (DEV only): the reason is split into none_affordable, pool_empty:<all_excluded|none_listed_buildable|cappedout> and all_refused
+			// (UnitBuilderBotModuleCA.IdleQueueF0.cs); with the log off no reason is worked out. A release build keeps the one reason below.
+			NotePick(queue, DecisionLogOn ? F0NoCandidateReason(refused) : "no_candidate", null, 0, refused, false);
+#else
 			NotePick(queue, "no_candidate", null, 0, refused, false);
+#endif
 			PickTraceNone(queue, refused, held, batch);
 		}
 
@@ -101,6 +107,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (why != null)
 				reason += why;
+
+			F0NoteGate(queue, reason); // IDLE-QUEUE F0 (DEV only, [Conditional]): the gate field of the queue's unit_queue_busy row
 
 			var type = queue.Info.Type;
 			if (!pickByQueue.TryGetValue(type, out var tracker))
@@ -204,6 +212,9 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("upgrade_outstanding", upgradeGateOutstanding.Count)
 				.Long("upgrade_ordered_total", upgradeGateOrderedTotal)
 				.Int("bank", DecisionBank)));
+
+			// IDLE-QUEUE F0 (DEV only, [Conditional]): the unit_queue_busy rows and the open mcv_paygo starts (UnitBuilderBotModuleCA.IdleQueueF0.cs).
+			F0DescribeState(sink, tick);
 		}
 	}
 }

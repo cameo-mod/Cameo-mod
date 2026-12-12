@@ -370,15 +370,19 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		internal const string StatsTimelineFields = "tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues";
 
-		// Discipline telemetry (AI_DEEP_RESEARCH.md §13 item 1): player-level production queues that could build
-		// something but have nothing queued. Humans leave factories idle; a strong bot should not. Building-level
-		// queues (per-factory production) are not counted.
+		// Discipline telemetry (AI_DEEP_RESEARCH.md §13 item 1): production queues that could build something but
+		// have nothing queued. Humans leave factories idle; a strong bot should not. IDLE-QUEUE F0 (iii): the gauge
+		// counts the player-level queues AND the building-level (per-factory) queues, read from the per-tick shared
+		// queue array the bot modules already build (no extra world scan). DEV assembly only.
 		static int IdleQueues(OpenRA.Player player)
 		{
 			var idle = 0;
-			foreach (var q in player.PlayerActor.TraitsImplementing<ProductionQueue>())
-				if (q.Enabled && !q.AllQueued().Any() && q.BuildableItems().Any())
+			foreach (var pair in OpenRA.Mods.CA.AIUtils.SharedQueues(player.World))
+			{
+				var q = pair.Trait;
+				if (pair.Actor.Owner == player && q.Enabled && !q.AllQueued().Any() && q.BuildableItems().Any())
 					idle++;
+			}
 
 			return idle;
 		}
