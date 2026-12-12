@@ -81,11 +81,18 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(cadence.RowsCapped, Is.EqualTo(2));
 			Assert.That(enemies[5].Located, Is.EqualTo(1000), "a capped row is not the new reference");
 
+			// Tried again inside the same window: still held, and counted once (Workhorse N1 on 119cef7b).
+			Assert.That(cadence.Decide(ref enemies[5], 200, 2000, 0, 0), Is.EqualTo(EstimateRowCadence.Verdict.None));
+			Assert.That(cadence.Decide(ref enemies[5], 250, 2000, 0, 0), Is.EqualTo(EstimateRowCadence.Verdict.None));
+			Assert.That(cadence.RowsCapped, Is.EqualTo(2), "a held change counts once");
+			Assert.That(enemies[5].Held, Is.True);
+
 			// The next window: the two held back are still a move against their last row, so they are written now.
 			Assert.That(cadence.Decide(ref enemies[4], 300, 2000, 0, 0), Is.EqualTo(EstimateRowCadence.Verdict.Change));
 			Assert.That(cadence.Decide(ref enemies[5], 300, 2000, 0, 0), Is.EqualTo(EstimateRowCadence.Verdict.Change));
 			Assert.That(cadence.Decide(ref enemies[0], 300, 2000, 0, 0), Is.EqualTo(EstimateRowCadence.Verdict.None), "written at 150, not moved since");
 			Assert.That(cadence.RowsCapped, Is.EqualTo(2), "the count is for the whole game");
+			Assert.That(enemies[5].Held, Is.False, "written: no longer held");
 		}
 
 		[Test]
@@ -112,6 +119,7 @@ namespace OpenRA.Mods.Cameo.Test
 				".Int(\"restart\", first && EstimateRestart.Late(state.CreatedTick, info.SnapshotInterval) ? 1 : 0)",
 				".Long(\"pass_us\", estimatePassUs)",
 				".Long(\"scope_us\", estimateScopeUs)",
+				".Int(\"pass_records\", estimatePassRecords)",
 				".Int(\"rows_capped\", estimateRows.RowsCapped)",
 			})
 			{
@@ -147,6 +155,12 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(text.LastIndexOf("#if CAMEO_DEV_LOGGING", at, StringComparison.Ordinal), Is.GreaterThan(text.LastIndexOf("#endif", at, StringComparison.Ordinal)), call + " is inside a DEV block");
 				Assert.That(text.IndexOf(call, at + 1, StringComparison.Ordinal), Is.EqualTo(-1), call + " is called once");
 			}
+
+			// The per-record calls inside Observe are counted, not timed (Workhorse on 119cef7b): one note in each, inside a DEV block.
+			var hostText = Source(Host);
+			Assert.That(Regex.Matches(hostText, @"EstimateRecordNote\(\);").Count, Is.EqualTo(2));
+			foreach (Match note in Regex.Matches(hostText, @"EstimateRecordNote\(\);"))
+				Assert.That(hostText.LastIndexOf("#if CAMEO_DEV_LOGGING", note.Index, StringComparison.Ordinal), Is.GreaterThan(hostText.LastIndexOf("#endif", note.Index, StringComparison.Ordinal)));
 
 			// The part timer: every start has its stop, and every call is inside a DEV block (four parts: frame begin and frame end in the seam, pass begin and advance in the host).
 			foreach (var file in new[] { Host, Seam })

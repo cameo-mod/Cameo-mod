@@ -27,6 +27,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The published pass, whole. A reader that needs several values for one decision takes this reference once and reads them all from it, so it never
 		/// mixes two passes. Null while not armed.</summary>
+		// Never keep this reference across passes: the two frames are reused in place, so a kept one is rewritten by the next pass. Read it, use it, drop it.
 		EnemyEstimateFrame Current { get; }
 
 		/// <summary>The slot of a player in <see cref="Current"/>; -1 for a player the estimate does not know.</summary>
@@ -144,7 +145,7 @@ namespace OpenRA.Mods.CA.Traits
 		public int AgeTicks(int slot) => Known(slot) && sightTick[slot] >= 0 ? System.Math.Max(0, Tick - sightTick[slot]) : int.MaxValue;
 
 		/// <summary>
-		/// Sum over the living enemies of Unlocated x ShareAt(cell) x PlacePermille / 10^6 (design 3.2). The enemy's base point is the centre of its remembered base
+		/// Sum over the living enemies of Unlocated x ShareAt(cell) x PlacePermille / 10^6 (design 3.2). The enemy's base point is the centre (a mean point, possibly empty ground between two bases: never a path target) of its remembered base
 		/// buildings; with none, the nearest candidate start cell; with no candidate either, the share is the neutral 500. Bounded by slots x candidates, no
 		/// allocation. Products and the sum saturate at long.MaxValue, so no input can wrap. The caller clamps the cell to the map.
 		/// </summary>

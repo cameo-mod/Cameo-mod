@@ -38,13 +38,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public long Located;
 			public long Unlocated;
 			public long Unseen;
+
+			/// <summary>A change row of this enemy is held back by the cap and was counted (once, however often it is tried again).</summary>
+			public bool Held;
 		}
 
 		bool windowOpen;
 		int windowStart;
 		int changeRows;
 
-		/// <summary>Change rows the cap held back, for the whole game (written on every row, so a dropped row cannot hide it).</summary>
+		/// <summary>Changes the cap held back, for the whole game: a held change counts once, not once per pass it is tried again. Written on every row, so a dropped row cannot hide it.</summary>
 		public int RowsCapped { get; private set; }
 
 		/// <summary>More than a tenth away from the value of the last row. From 0, any value above 0 is a move.</summary>
@@ -74,13 +77,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					changeRows++;
 					verdict = Verdict.Change;
 				}
-				else
+				else if (!last.Held)
+				{
+					last.Held = true;
 					RowsCapped++;
+				}
 			}
 
 			if (verdict != Verdict.None)
 			{
 				last.Written = true;
+				last.Held = false;
 				last.Tick = tick;
 				last.Located = located;
 				last.Unlocated = unlocated;

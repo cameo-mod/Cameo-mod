@@ -124,6 +124,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly EstimateRowCadence estimateRows = new();
 		long estimatePassUs = -1;
 		long estimateScopeUs = -1;
+		int estimatePassRecords = -1;
 
 		// One reused id list for the settle and prune steps of a pass, so the pass allocates nothing in the steady state. Never held across a call.
 		readonly List<uint> estimateScratch = new();
@@ -211,6 +212,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void EstimateSighted(object host, ObservedActor record, bool knownToTable, bool visibleNow, int tick)
 		{
+#if CAMEO_DEV_LOGGING
+			EstimateRecordNote();
+#endif
 			if (!EstimateUnit(record))
 				return;
 
@@ -232,6 +236,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// noted its death in the team's view. Dropped by the unit timeout with its cell out of view: the old rule stands, the unit leaves the estimate.
 		void EstimateForgotten(object host, ObservedActor record, bool inView)
 		{
+#if CAMEO_DEV_LOGGING
+			EstimateRecordNote();
+#endif
 			var state = (EstimateState)host;
 
 			// E1 F3: the record of a unit that changed owner leaves the table without becoming Unlocated and without a removal count.
@@ -536,8 +543,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// E1-c (design section 6): the row is written every EstimateRowCadence.RegularTicks per enemy, and at once on a move of more than a tenth (capped per bot).
-		// `estimate` is what the seam publishes as EnemyArmy. `pass_us` and `scope_us` are the last completed pass (DEV timers; -1 before the first one ends). `restart` marks the
-		// first row of a state that began late in the game: the estimate is not saved, so after a load the first pass starts empty (D-4).
+		// `estimate` is what the seam publishes as EnemyArmy. `pass_us`, `scope_us` and `pass_records` are the last completed pass, -1 before the first one ends (DEV only). `pass_records` = the
+		// per-record calls inside Observe, whose time is in scope_us and not in pass_us. `restart` marks the first row of a late-started state: after a load (the estimate
+		// is not saved, D-4), for an enemy that appears late through a relation change, or when the first fogged pass comes late.
 		// `income_prior` says where the two income priors came from: yaml (the derivation from the public rules, N7, is not built yet).
 		void WriteEstimateRow(OpenRA.Player enemy, int tick, EstimateState state, EnemyArmyEstimateCore.Snapshot snapshot, long located)
 		{
@@ -583,6 +591,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					.Int("restart", first && EstimateRestart.Late(state.CreatedTick, info.SnapshotInterval) ? 1 : 0)
 					.Long("pass_us", estimatePassUs)
 					.Long("scope_us", estimateScopeUs)
+					.Int("pass_records", estimatePassRecords)
 					.Int("rows_capped", estimateRows.RowsCapped));
 			}
 
@@ -592,7 +601,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	/// <summary>E1-c: a state whose first pass comes later than two rebuild intervals began after a load (a new game passes every enemy within the first interval).</summary>
+	/// <summary>E1-c: a state whose first pass comes later than two rebuild intervals is late-started: a load, an enemy that appeared late, or a late first fogged pass (a new game passes every enemy within the first interval).</summary>
 	internal static class EstimateRestart
 	{
 		public static bool Late(int createdTick, int snapshotInterval) => createdTick > 2 * Math.Max(1, snapshotInterval);

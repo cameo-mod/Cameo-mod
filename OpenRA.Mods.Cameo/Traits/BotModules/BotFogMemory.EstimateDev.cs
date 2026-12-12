@@ -45,6 +45,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		long estimateRowStamp;
 		long estimateRowAllocStamp;
 		int estimatePassTick;
+		int estimatePassRecordCalls;
 		int estimatePasses;
 
 		// Uncapped counters for the whole game (addendum 03 item 3, addendum 05): plain fields, so a capped or dropped row cannot hide the worst value.
@@ -65,8 +66,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			estimatePassRowBytes = 0;
 			estimatePassPartTicks = 0;
 			estimatePassPartBytes = 0;
+			estimatePassRecordCalls = 0;
 			estimatePassStamp = Stopwatch.GetTimestamp();
 		}
+
+		// One per-record call inside Observe (EstimateSighted or EstimateForgotten). Their time is in scope_us only; the count lets a reader judge what pass_us leaves out.
+		void EstimateRecordNote() => estimatePassRecordCalls++;
 
 		void EstimatePartStart()
 		{
@@ -87,6 +92,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var bytes = estimatePassPartBytes - estimatePassRowBytes;
 			estimatePassUs = us;
 			estimateScopeUs = scopeUs;
+			estimatePassRecords = estimatePassRecordCalls;
 			estimatePasses++;
 			if (us > EstimatePassUsMax)
 				EstimatePassUsMax = us;
