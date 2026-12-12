@@ -172,6 +172,70 @@ class PostGameTests(unittest.TestCase):
         self.assertEqual(code, 5)
         self.assertEqual(fake.calls, [])
 
+    def log_lines(self):
+        path = os.path.join(self.logs, post.LOG)
+        if not os.path.exists(path):
+            return []
+        with open(path, encoding="utf-8") as handle:
+            return handle.read().splitlines()
+
+    def test_an_invalid_game_is_logged_as_a_writer_stop(self):
+        fake = FakeRun([2], self.logs)
+        with contextlib.redirect_stdout(io.StringIO()):
+            post.post_game(self.logs, None, fake)
+        self.assertIn("post-game: stopped at writer exit 2 game=latest", self.log_lines())
+
+    def test_a_failed_fit_is_logged_with_the_game(self):
+        fake = FakeRun([0, 1], self.logs)
+        with contextlib.redirect_stdout(io.StringIO()):
+            post.post_game(self.logs, None, fake)
+        self.assertIn("post-game: stopped at fitter exit 1 game=%s" % UID, self.log_lines())
+
+    def test_a_failed_retire_is_logged_with_the_game(self):
+        fake = FakeRun([0, 0, 1], self.logs)
+        with contextlib.redirect_stdout(io.StringIO()):
+            post.post_game(self.logs, None, fake)
+        self.assertIn("post-game: stopped at retire exit 1 game=%s" % UID, self.log_lines())
+
+    def test_a_fitted_game_is_logged_as_done(self):
+        fake = FakeRun([0, 0, 0], self.logs)
+        with contextlib.redirect_stdout(io.StringIO()):
+            post.post_game(self.logs, None, fake)
+        self.assertIn("post-game: done game=%s fitted and retired" % UID, self.log_lines())
+
+    def test_a_dry_run_is_logged_and_not_retired(self):
+        fake = FakeRun([0, 0], self.logs)
+        with contextlib.redirect_stdout(io.StringIO()):
+            post.post_game(self.logs, None, fake, dry_run=True)
+        self.assertIn("post-game: dry-run fitted game=%s, not retired" % UID, self.log_lines())
+
+    def test_a_pending_fit_stop_is_one_line_with_the_game_and_is_logged(self):
+        leave_pending(self.logs)
+        fake = FakeRun([8], self.logs)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            post.post_game(self.logs, None, fake)
+        line = out.getvalue().strip()
+        self.assertEqual(len(line.splitlines()), 1)
+        self.assertIn("post-game: stopped at fitter exit 8 game=%s" % OLD_UID, line)
+        self.assertIn("manual:", line)
+        self.assertIn(line, self.log_lines())
+
+    def test_a_permanent_fitter_code_points_at_the_fitter_log_not_the_manual_command(self):
+        leave_pending(self.logs)
+        fake = FakeRun([5], self.logs)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            post.post_game(self.logs, None, fake)
+        line = out.getvalue().strip()
+        self.assertIn("stopped at fitter exit 5 game=%s" % OLD_UID, line)
+        self.assertIn(os.path.join(self.logs, post.FIT_LOG), line)
+        self.assertNotIn("manual:", line)
+
+    def test_the_exposure_name_is_the_writers(self):
+        writer = (ROOT / "tools/ai/write_learn_all_receipt.py").read_text(encoding="utf-8")
+        self.assertIn(post.EXPOSURE_NAME, writer)
+
 
 if __name__ == "__main__":
     unittest.main()
