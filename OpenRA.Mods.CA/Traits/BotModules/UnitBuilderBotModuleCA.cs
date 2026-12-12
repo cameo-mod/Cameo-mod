@@ -836,6 +836,11 @@ namespace OpenRA.Mods.CA.Traits
 				rollKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
 			}
 
+			// R3 (b): the owed horizon rides this seam (the 250-tick cadence): the prior scaled by the learned ub.roll.owed_horizon, clamped 1..1000; the prior alone with no provider.
+			rollOwedHorizon = Math.Clamp(Info.UnitRoleOwedHorizon, 1, 1000);
+			if (rollKnobs != null && rollKnobs.TryResolvePermille("ub.roll.owed_horizon", out var owedPermille))
+				rollOwedHorizon = (int)Math.Clamp(((long)Info.UnitRoleOwedHorizon * Math.Max(0, owedPermille) + 500) / 1000, 1, 1000);
+
 			ResolveRollKnob(UnitRollTable.FloorKey, Info.UnitRollFloorPct, RollFloorMin, RollFloorMax);
 
 			// The family knobs: each listed type's fraction, each personality bias (early and late) and each mode-profile strength. The priors are the yaml values; the keys are the table's own.
@@ -3733,6 +3738,7 @@ namespace OpenRA.Mods.CA.Traits
 		Dictionary<string, int> rollDeficits = [];
 		// R3 (b): owed fraction per role, priority only, capped at the horizon (never money).
 		readonly Dictionary<string, double> rollOwed = new(StringComparer.Ordinal);
+		int rollOwedHorizon;
 		// R3 (b): the feasible target shares of the last recompute (keyed like rollDeficits), and of the roll being picked.
 		Dictionary<string, double> rollLastShares;
 		Dictionary<string, double> rollPickShares;
@@ -3797,14 +3803,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// R3 (b): the learned horizon of the owed accumulator, in picks. The prior is the yaml value; ub.roll.owed_horizon scales it, clamped to 1..1000.
-		int OwedHorizon()
-		{
-			var prior = Info.UnitRoleOwedHorizon;
-			if (rollKnobs != null && rollKnobs.TryResolvePermille("ub.roll.owed_horizon", out var permille))
-				return (int)Math.Clamp(((long)prior * Math.Max(0, permille) + 500) / 1000, 1, 1000);
-
-			return Math.Clamp(prior, 1, 1000);
-		}
+		int OwedHorizon() => rollOwedHorizon > 0 ? rollOwedHorizon : Math.Clamp(Info.UnitRoleOwedHorizon, 1, 1000);
 
 		// R3 (b): a role's owed boost in percent (0 = nothing owed, 100 = a full horizon owed). It adds to the roledeficit term only; it never gates.
 		int OwedBoostPct(string role, int horizon) =>
