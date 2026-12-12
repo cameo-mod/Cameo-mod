@@ -793,7 +793,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled || building == null || building.IsDead || !building.IsInWorld || building.Owner != player)
 				return false;
 
-			if (building.Info.HasTraitInfo<Mobile>() || !building.Info.HasTraitInfo<Garrisonable>())
+			if (building.Info.HasTraitInfo<MobileInfo>() || !building.Info.HasTraitInfo<GarrisonableInfo>())
 				return false;
 
 			if (building.Info.HasTraitInfo<OpenRA.Mods.AS.Traits.ChangeOwnerOnGarrisonerInfo>())
@@ -802,7 +802,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (building.Trait<Garrisonable>().IsEmpty())
 				return false;
 
-			bot.QueueOrder(new Order("Unload", building, false));
+			// Defense calls this from its own tick, so the order would charge to Defense. The grant is GC's order: charge it to GC's own identity.
+			using (BotIssuer.IssueAs(BotIssuer.Of(this, player.PlayerActor)))
+			{
+				bot.QueueOrder(new Order("Unload", building, false));
+			}
+
 			return true;
 		}
 

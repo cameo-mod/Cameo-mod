@@ -130,7 +130,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var garrisons = world.ActorsHavingTrait<Garrisonable>()
 				.Where(a => a.Owner == player && a.IsInWorld && !a.IsDead
-					&& !a.Info.HasTraitInfo<Mobile>() // R1: Mobile decides; a Garrisonable transport is the LoadCargo lane
+					&& !a.Info.HasTraitInfo<MobileInfo>() // R1: Mobile decides; a Garrisonable transport is the LoadCargo lane
 						&& (Info.GarrisonableBuildingTypes.Count == 0 || Info.GarrisonableBuildingTypes.Contains(a.Info.Name)))
 				.OrderBy(a => a.ActorID)
 				.ToList();

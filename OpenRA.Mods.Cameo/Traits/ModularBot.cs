@@ -459,7 +459,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// evaluate without mutating, check the action budget, revalidate the exact holder and token, commit the lease change,
 		/// dispatch, notify (lease-ended events and LeaseLost callbacks, only after the order is out), record (counters, decision-log lease_conflict, crossed-order note). Judges every unit order at ISSUE time (AR-8).
 		/// </summary>
-		BotModules.BotDispatchResult GateAndDispatch((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps) item) => BotModules.BotOrderDispatch.Run(
+		BotModules.BotDispatchResult GateAndDispatch((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps, int EnqueuedTick) item) => BotModules.BotOrderDispatch.Run(
 			() => GateEvaluate(item.Issuer, item.Emergency, item.Order, item.Stamps),
 			plan => plan.Gated == null,
 			GateHoldersUnchanged,

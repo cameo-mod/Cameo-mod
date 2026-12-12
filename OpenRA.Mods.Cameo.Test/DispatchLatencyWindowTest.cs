@@ -65,6 +65,32 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ACloseWithoutNewSamplesIsEmptyAndDoesNotThrow()
+		{
+			var w = new DispatchLatencyWindow();
+			w.Observe("A", 3);
+			var rows = new List<DispatchLatencyRow>();
+			Assert.That(w.Close(rows), Is.EqualTo(1));
+			Assert.That(w.Close(rows), Is.EqualTo(0), "a second close with no samples appends nothing and does not throw");
+			Assert.That(rows.Count, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void AThenBInSuccessiveWindowsGivesEachItsOwnRow()
+		{
+			var w = new DispatchLatencyWindow();
+			var rows = new List<DispatchLatencyRow>();
+			w.Observe("A", 2);
+			w.Close(rows);
+			w.Observe("B", 9);
+			w.Close(rows);
+			Assert.That(rows.Count, Is.EqualTo(2));
+			Assert.That(rows[0].Issuer, Is.EqualTo("A"));
+			Assert.That(rows[1].Issuer, Is.EqualTo("B"));
+			Assert.That(rows[1].Max, Is.EqualTo(9), "B's window holds only B's sample; A does not reappear");
+		}
+
+		[Test]
 		public void ANegativeLatencyAndANullIssuerAreHandled()
 		{
 			var w = new DispatchLatencyWindow();

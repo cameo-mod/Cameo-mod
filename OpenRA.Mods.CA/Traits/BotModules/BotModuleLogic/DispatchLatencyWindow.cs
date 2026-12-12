@@ -49,14 +49,18 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var kv in samples)
 			{
 				var list = kv.Value;
+				if (list.Count == 0)
+					continue;
+
 				list.Sort();
 				var max = list[list.Count - 1];
 				var rank = (int)Math.Ceiling(0.95 * list.Count) - 1;
 				into.Add(new DispatchLatencyRow(kv.Key, list.Count, max, list[Math.Max(0, rank)]));
 				appended++;
-				list.Clear();
 			}
 
+			// Drop the lists themselves: a retained empty list is what made a second close index an empty window.
+			samples.Clear();
 			return appended;
 		}
 	}
