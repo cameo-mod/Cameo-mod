@@ -699,7 +699,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 #if CAMEO_DEV_LOGGING
-		// E1-c (DEV row estimate_compare): every region threat provider of this bot, as the place readers merge them (MergedThreatAt).
+		// E1-c (DEV row estimate_compare): every region threat provider of this bot, as the place readers merge them (MergedThreatAt). The list is every implementer,
+		// taken once; MergedThreatAt skips a disabled provider at each read, exactly as it does for the planner's own list.
 		IBotRegionThreatProvider[] estimateCompareProviders;
 
 		// E1-c (DEV row estimate_compare): the prior of the crawl parity floor, as the planner scales it by difficulty (a yaml read, cached; no planner state).

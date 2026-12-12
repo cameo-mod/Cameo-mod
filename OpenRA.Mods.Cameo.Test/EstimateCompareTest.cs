@@ -155,6 +155,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(helper, Does.Contain(".OrderBy(a => a.ActorID)"));
 			Assert.That(helper, Does.Contain("if (world == null || sink == null || !sink.Enabled)\n\t\t\t\treturn 0;"));
 			Assert.That(BotDecisionFinalRows.Write(null, null, 0), Is.EqualTo(0));
+
+			// One sink per game, so one final row per file (Workhorse C1 on 7097339d): the release-log sink stays off whenever the DEV sink's argument is set.
+			Assert.That(OpenRA.Mods.Cameo.Traits.BotDecisionLogInstaller.ShouldStart(true, true, WorldType.Regular, false, false, true), Is.False);
+			Assert.That(installer, Does.Contain("if (!ShouldStart(settingOn, CameoDevArgs.IsEnabled(DevSwitchArg), world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))\n\t\t\t\t\treturn;"));
 		}
 
 		[Test]

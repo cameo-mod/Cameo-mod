@@ -43,7 +43,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void NoteEnemyKill(Actor victim);
 	}
 
-	/// <summary>The bot's own numbers for one estimate pass (design 02 section 2.4). The income priors come from the yaml knobs (E1 derives them from the public rules, N7).</summary>
+	/// <summary>The bot's own numbers for one estimate pass (design 02 section 2.4). The income priors are the yaml priors of two learned knobs (the rules derivation N7 was dropped, E1 addendum 02 R2).</summary>
 	internal readonly struct EstimateOwnInputs
 	{
 		public readonly int ProductionBuildings;
@@ -562,7 +562,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// `estimate` is what the seam publishes as EnemyArmy. `pass_us`, `scope_us` and `pass_records` are the last completed pass, -1 before the first one ends (DEV only). `pass_records` = the
 		// per-record calls inside Observe, whose time is in scope_us and not in pass_us. `restart` marks the first row of a late-started state: after a load (the estimate
 		// is not saved, D-4), for an enemy that appears late through a relation change, or when the first fogged pass comes late.
-		// `income_prior` says where the two income priors came from: yaml (the derivation from the public rules, N7, is not built yet).
+		// `income_prior` says where the two income priors came from: always yaml. The derivation from the public rules (N7) was dropped by E1 addendum 02 R2: the travel part of a harvest
+		// cycle is map data, so a nominal cycle would be a hidden fixed number. The two learned income knobs carry it; the field stays so a later source is visible.
 		void WriteEstimateRow(OpenRA.Player enemy, int tick, EstimateState state, EnemyArmyEstimateCore.Snapshot snapshot, long located)
 		{
 			var sink = viewer.World.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
