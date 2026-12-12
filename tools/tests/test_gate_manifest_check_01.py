@@ -5,13 +5,13 @@ working repo. They are NOT run by Code Monkey (static only); the Leader runs the
 """
 import contextlib
 import io
-import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
@@ -60,7 +60,7 @@ class GateManifestCheckTest(unittest.TestCase):
         return code, buf.getvalue()
 
     def equivalence_fixture(self, reviewed_text, equivalent_text, path="x.txt"):
-        """A reviewed commit on side and an equivalent commit on main, both touching `path`."""
+        """A reviewed commit on side and an equivalent commit on main, both adding `path` from the same base."""
         self.commit("base.txt", "base\n", "base")
         self.checkout_new("side", "main")
         reviewed = self.commit(path, reviewed_text, "reviewed change")
@@ -68,7 +68,7 @@ class GateManifestCheckTest(unittest.TestCase):
         equivalent = self.commit(path, equivalent_text, "equivalent change")
         return reviewed, equivalent
 
-    # ---- ancestry
+    # ---- rule (a): ancestry
 
     def test_items_in_tip_history_pass(self):
         self.commit("base.txt", "base\n", "base")
@@ -80,7 +80,7 @@ class GateManifestCheckTest(unittest.TestCase):
         code, text = self.run_main(f"A {a}\nB {b}\n", "main")
         self.assertEqual(code, 0, text)
 
-    def test_missing_item_without_equivalence_is_a_gap(self):
+    def test_missing_item_without_named_equivalent_is_a_gap(self):
         self.commit("base.txt", "base\n", "base")
         self.checkout_new("side", "main")
         s = self.commit("s.txt", "s\n", "side only")
@@ -88,7 +88,7 @@ class GateManifestCheckTest(unittest.TestCase):
         code, text = self.run_main(f"S {s}\n", "main")
         self.assertEqual(code, 1, text)
         self.assertIn("S: ", text)
-        self.assertIn("has no equivalent line", text)
+        self.assertIn("names no equivalent on the tip", text)
         self.assertIn("refuse the combined suite", text)
 
     def test_unknown_reviewed_sha_is_a_gap(self):
@@ -97,18 +97,32 @@ class GateManifestCheckTest(unittest.TestCase):
         self.assertEqual(len(gaps), 1)
         self.assertIn("does not resolve", gaps[0])
 
-    # ---- equivalence (verification is always on)
+    # ---- rule (b): a named tip-side equivalent with the same patch-id
 
-    def test_on_tip_equivalent_with_same_change_passes_by_default(self):
+    def test_named_equivalent_on_tip_with_same_patch_passes(self):
         reviewed, equivalent = self.equivalence_fixture("same\n", "same\n")
         text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
         gaps, notes = gm.check(str(self.repo), "main", gm.parse_manifest(text))
         self.assertEqual(gaps, [])
-        self.assertTrue(any("tree-verified" in note for note in notes), notes)
+        self.assertTrue(any("same patch-id" in note for note in notes), notes)
         code, out = self.run_main(text, "main")
         self.assertEqual(code, 0, out)
 
-    def test_unrelated_on_tip_equivalent_is_a_gap_by_default(self):
+    def test_verify_flag_is_accepted_for_compatibility(self):
+        reviewed, equivalent = self.equivalence_fixture("same\n", "same\n")
+        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
+        code, out = self.run_main(text, "main", "--verify-equivalence")
+        self.assertEqual(code, 0, out)
+
+    def test_patch_id_mismatch_is_a_gap(self):
+        reviewed, equivalent = self.equivalence_fixture("same\n", "other\n")
+        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
+        code, out = self.run_main(text, "main")
+        self.assertEqual(code, 1, out)
+        self.assertIn("patch-id", out)
+        self.assertIn("differs", out)
+
+    def test_unrelated_on_tip_commit_is_a_gap(self):
         self.commit("base.txt", "base\n", "base")
         self.checkout_new("side", "main")
         reviewed = self.commit("x.txt", "same\n", "reviewed change")
@@ -117,109 +131,80 @@ class GateManifestCheckTest(unittest.TestCase):
         text = f"X {reviewed}\nequivalent: {unrelated} tree-verified by Terra ref-1\n"
         code, out = self.run_main(text, "main")
         self.assertEqual(code, 1, out)
-        self.assertIn("changes other paths", out)
+        self.assertIn("patch-id", out)
 
-    def test_equivalence_with_different_content_is_a_gap(self):
-        reviewed, equivalent = self.equivalence_fixture("same\n", "other\n")
+    def test_same_result_from_a_different_parent_is_a_gap(self):
+        # Both commits end with x.txt = "same", but they start from different content:
+        # the diffs (-old1 +same, -old2 +same) differ, so the patch-ids differ.
+        self.commit("x.txt", "old1\n", "base")
+        self.checkout_new("side", "main")
+        reviewed = self.commit("x.txt", "same\n", "reviewed: old1 to same")
+        self.checkout("main")
+        self.commit("x.txt", "old2\n", "tip: x.txt moves to old2")
+        equivalent = self.commit("x.txt", "same\n", "equivalent: old2 to same")
         text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
         code, out = self.run_main(text, "main")
         self.assertEqual(code, 1, out)
-        self.assertIn("differs", out)
-        self.assertIn("x.txt", out)
+        self.assertIn("patch-id", out)
 
-    def test_equivalence_changing_other_paths_is_a_gap(self):
+    def test_named_equivalent_not_on_tip_is_a_gap_even_with_same_patch(self):
+        # Exact fixture from Terra's review: two side branches add the same file and the tip
+        # stays at their common parent. Neither change is on the tip, so the row must fail.
         self.commit("base.txt", "base\n", "base")
-        self.checkout_new("side", "main")
-        (self.repo / "x.txt").write_text("same\n", encoding="utf-8")
-        (self.repo / "z.txt").write_text("z\n", encoding="utf-8")
-        git(self.repo, "add", "x.txt", "z.txt")
-        git(self.repo, *IDENT, "commit", "-q", "-m", "reviewed: two paths")
-        reviewed = git(self.repo, "rev-parse", "HEAD")
+        self.checkout_new("side1", "main")
+        one = self.commit("x.txt", "same\n", "side one adds x.txt")
         self.checkout("main")
-        equivalent = self.commit("x.txt", "same\n", "equivalent: one path")
-        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
-        code, out = self.run_main(text, "main")
-        self.assertEqual(code, 1, out)
-        self.assertIn("changes other paths", out)
-
-    def test_equivalent_outside_tip_history_is_a_gap(self):
-        self.commit("base.txt", "base\n", "base")
-        self.checkout_new("side", "main")
-        reviewed = self.commit("x.txt", "same\n", "reviewed change")
+        self.checkout_new("side2", "main")
+        two = self.commit("x.txt", "same\n", "side two adds x.txt")
         self.checkout("main")
-        self.checkout_new("other", "main")
-        equivalent = self.commit("x.txt", "same\n", "equivalent off the tip")
-        self.checkout("main")
-        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
+        text = f"X {one}\nequivalent: {two} tree-verified by Terra ref-1\n"
         code, out = self.run_main(text, "main")
         self.assertEqual(code, 1, out)
         self.assertIn("not in the tip history", out)
+        self.assertNotIn("present at", out)
 
-    def test_verify_flag_is_accepted_for_compatibility(self):
-        reviewed, equivalent = self.equivalence_fixture("same\n", "same\n")
-        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
-        code, out = self.run_main(text, "main", "--verify-equivalence")
-        self.assertEqual(code, 0, out)
-
-    def test_mode_only_difference_is_a_gap(self):
+    def test_named_equivalent_that_does_not_resolve_is_a_gap(self):
         self.commit("base.txt", "base\n", "base")
         self.checkout_new("side", "main")
-        (self.repo / "x.txt").write_text("same\n", encoding="utf-8")
-        git(self.repo, "add", "x.txt")
-        git(self.repo, "update-index", "--chmod=+x", "x.txt")
-        git(self.repo, *IDENT, "commit", "-q", "-m", "reviewed: executable")
+        reviewed = self.commit("x.txt", "same\n", "reviewed change")
+        self.checkout("main")
+        text = f"X {reviewed}\nequivalent: {MISSING_SHA} tree-verified by Terra ref-1\n"
+        code, out = self.run_main(text, "main")
+        self.assertEqual(code, 1, out)
+        self.assertIn("does not resolve", out)
+
+    def test_empty_diff_is_a_gap(self):
+        self.commit("base.txt", "base\n", "base")
+        self.checkout_new("side", "main")
+        git(self.repo, *IDENT, "commit", "-q", "--allow-empty", "-m", "reviewed: nothing")
         reviewed = git(self.repo, "rev-parse", "HEAD")
         self.checkout("main")
-        equivalent = self.commit("x.txt", "same\n", "equivalent: plain mode")
+        git(self.repo, *IDENT, "commit", "-q", "--allow-empty", "-m", "equivalent: nothing")
+        equivalent = git(self.repo, "rev-parse", "HEAD")
         text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
         code, out = self.run_main(text, "main")
         self.assertEqual(code, 1, out)
-        self.assertIn("mode, type or object", out)
+        self.assertIn("empty diff", out)
 
-    def test_equivalent_off_tip_is_a_gap_by_default(self):
+    def test_merge_row_is_compared_with_its_first_parent(self):
+        # The merge brings in only feat's a.txt relative to its first parent (work), and the
+        # tip commit adds the same a.txt on top of work, so the patch-ids match.
         self.commit("base.txt", "base\n", "base")
-        self.checkout_new("side", "main")
-        reviewed = self.commit("x.txt", "same\n", "reviewed change")
-        self.checkout("main")
-        self.checkout_new("other", "main")
-        equivalent = self.commit("x.txt", "same\n", "equivalent off the tip")
-        self.checkout("main")
-        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
-        code, out = self.run_main(text, "main")
-        self.assertEqual(code, 1, out)
-        self.assertIn("not in the tip history", out)
-
-    def test_off_tip_equivalent_accepted_only_when_named(self):
-        self.commit("base.txt", "base\n", "base")
-        self.checkout_new("side", "main")
-        reviewed = self.commit("x.txt", "same\n", "reviewed change")
-        self.checkout("main")
-        self.checkout_new("other", "main")
-        equivalent = self.commit("x.txt", "same\n", "equivalent off the tip")
-        self.checkout("main")
-        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
-        code, out = self.run_main(text, "main", "--accept-off-tip-equivalent", "X")
+        self.checkout_new("work", "main")
+        work = self.commit("c.txt", "c\n", "work: c")
+        self.checkout_new("feat", "main")
+        self.commit("a.txt", "a\n", "feat: a")
+        self.checkout("work")
+        tip_commit = self.commit("a.txt", "a\n", "tip: the same a on top of work")
+        self.checkout_new("merged", work)
+        git(self.repo, *IDENT, "merge", "-q", "--no-ff", "-m", "merge feat", "feat")
+        merge = git(self.repo, "rev-parse", "HEAD")
+        self.checkout("work")
+        text = f"M {merge}\nequivalent: {tip_commit} tree-verified by Terra ref-1\n"
+        code, out = self.run_main(text, "work")
         self.assertEqual(code, 0, out)
-        self.assertIn("OFF-TIP, ACCEPTED by flag", out)
-        self.assertIn("tree-verified", out)
-        code, out = self.run_main(text, "main", "--accept-off-tip-equivalent", "Y")
-        self.assertEqual(code, 2, out)
-        self.assertIn("names no manifest item", out)
 
-    def test_accepted_off_tip_equivalent_still_has_to_match(self):
-        self.commit("base.txt", "base\n", "base")
-        self.checkout_new("side", "main")
-        reviewed = self.commit("x.txt", "same\n", "reviewed change")
-        self.checkout("main")
-        self.checkout_new("other", "main")
-        equivalent = self.commit("x.txt", "other\n", "different content off the tip")
-        self.checkout("main")
-        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
-        code, out = self.run_main(text, "main", "--accept-off-tip-equivalent", "X")
-        self.assertEqual(code, 1, out)
-        self.assertIn("differs", out)
-
-    # ---- manifest and usage errors
+    # ---- manifest, usage and git errors
 
     def test_malformed_manifests_exit_2(self):
         bad = [
@@ -240,12 +225,26 @@ class GateManifestCheckTest(unittest.TestCase):
         self.assertIn("tip does not resolve", out)
 
     def test_not_a_git_repository_exits_2(self):
-        gm_text = f"A {MISSING_SHA}\n"
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
-            code = gm.main(["--manifest", self.manifest_file(gm_text), "--tip", "main",
+            code = gm.main(["--manifest", self.manifest_file(f"A {MISSING_SHA}\n"), "--tip", "main",
                             "--repo", str(self.tmp / "not-a-repo")])
         self.assertEqual(code, 2, buf.getvalue())
+
+    def test_git_failure_while_reading_patches_exits_2(self):
+        reviewed, equivalent = self.equivalence_fixture("same\n", "same\n")
+        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
+        real = gm.git_raw
+
+        def failing_diff(repo, args, stdin=None):
+            if args and args[0] in ("diff", "diff-tree"):
+                return 128, b"", "fatal: simulated failure"
+            return real(repo, args, stdin)
+
+        with mock.patch.object(gm, "git_raw", new=failing_diff):
+            code, out = self.run_main(text, "main")
+        self.assertEqual(code, 2, out)
+        self.assertIn("simulated failure", out)
 
     def test_invalid_utf8_manifest_exits_3(self):
         self.commit("base.txt", "base\n", "base")
@@ -258,31 +257,25 @@ class GateManifestCheckTest(unittest.TestCase):
         self.assertIn("not valid UTF-8", buf.getvalue())
         self.assertNotIn("Traceback", buf.getvalue())
 
+    def test_invalid_utf8_git_output_exits_3(self):
+        self.commit("base.txt", "base\n", "base")
+
+        def garbage(repo, args, stdin=None):
+            return 0, b"\xff\n", ""
+
+        with mock.patch.object(gm, "git_raw", new=garbage):
+            code, out = self.run_main(f"A {MISSING_SHA}\n", "main")
+        self.assertEqual(code, 3, out)
+        self.assertIn("not valid UTF-8", out)
+        self.assertNotIn("Traceback", out)
+
     def test_decode_utf8_rejects_invalid_bytes(self):
         self.assertEqual(gm.decode_utf8(b"plain", "git output"), "plain")
         with self.assertRaises(gm.EncodingError):
             gm.decode_utf8(b"ok\xff", "git output")
 
-    @unittest.skipIf(sys.platform == "win32", "Windows file names are always UTF-8; an invalid one cannot be made")
-    def test_invalid_utf8_git_output_exits_3(self):
-        self.commit("base.txt", "base\n", "base")
-        self.checkout_new("side", "main")
-        bad_name = os.fsdecode(b"bad\xff.txt")
-        (self.repo / bad_name).write_text("same\n", encoding="utf-8")
-        git(self.repo, "add", bad_name)
-        git(self.repo, *IDENT, "commit", "-q", "-m", "reviewed with a non-UTF-8 path")
-        reviewed = git(self.repo, "rev-parse", "HEAD")
-        self.checkout("main")
-        equivalent = self.commit("x.txt", "same\n", "equivalent")
-        text = f"X {reviewed}\nequivalent: {equivalent} tree-verified by Terra ref-1\n"
-        code, out = self.run_main(text, "main")
-        self.assertEqual(code, 3, out)
-        self.assertIn("not valid UTF-8", out)
-
     def test_printable_escapes_non_ascii(self):
         self.assertEqual(gm.printable("café"), "caf\\xe9")
-
-    # ---- git failures
 
     def test_git_failure_is_raised_not_read_as_not_an_ancestor(self):
         self.commit("base.txt", "base\n", "base")

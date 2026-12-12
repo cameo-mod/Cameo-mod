@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
 """GATE-MANIFEST-CHECK-01: refuse a combined stack that is missing a reviewed item.
 
-Read-only. It runs git read commands only (rev-parse, merge-base --is-ancestor,
-rev-list, diff-tree, ls-tree). No build, no checkout, no writes.
+Read-only. It runs git read commands only (rev-parse, merge-base --is-ancestor, rev-list,
+diff, diff-tree, patch-id). No build, no checkout, no writes.
 
 Manifest (UTF-8 text):
     # comment; blank lines are ignored
     <TASK> <reviewed-sha>
     equivalent: <sha> tree-verified by <seat> <ref>      (optional, directly after its task line)
 
-A row passes when its own reviewed SHA is in the stack tip history. Otherwise its equivalent
-line must name a commit that carries that reviewed change: the same changed paths, and the
-same mode, object type and object at each of them. Verification is always on, and no other
-commit on the tip is ever used in place of the named one. A named equivalent that is not in
-the tip history is a gap unless --accept-off-tip-equivalent TASK names its item (repeatable).
+The word "tree-verified" stays in the manifest syntax; the check itself is by patch-id.
 
-Exit codes: 0 every item passes; 1 gaps, listed on stderr; 2 manifest, usage or git-state
-error; 3 invalid UTF-8 in the manifest or in git output. A git failure is never read as a
-negative answer: only rev-parse rc 1 (not found) and merge-base --is-ancestor rc 1 (not an
-ancestor) are; any other git failure is exit 2.
+One rule. A row PASSES when either
+  (a) its reviewed SHA is an ancestor of the stack tip, or
+  (b) it names an equivalent SHA that is an ancestor of the tip, and `git patch-id --stable`
+      of the full diff of the reviewed commit equals that of the named commit. The full diff
+      is taken against the first parent (against the empty tree for a root commit), so a merge
+      is compared by everything it brings in, computed the same way on both sides.
+Anything else is a gap: no named equivalent, a named equivalent that is not in the tip history,
+a patch-id mismatch, or an empty diff. No inference from trees, and no off-tip exception.
+
+Exit codes: 0 every row passes; 1 gaps, listed on stderr (refuse the combined suite); 2 manifest,
+usage or git-state error, including any git failure; 3 invalid UTF-8 in the manifest or in git output.
 """
 import argparse
 import re
@@ -87,12 +90,16 @@ def parse_manifest(text):
     return entries
 
 
+def git_raw(repo, args, stdin=None):
+    """Run one read-only git command. Returns (returncode, stdout bytes, stderr text)."""
+    proc = subprocess.run(["git", "-C", repo, *args], input=stdin, capture_output=True)
+    return proc.returncode, proc.stdout, proc.stderr.decode("utf-8", errors="replace")
+
+
 def git(repo, *args):
-    """Run one read-only git command. Returns (returncode, stdout, stderr); stdout must be UTF-8."""
-    proc = subprocess.run(["git", "-C", repo, *args], capture_output=True)
-    out = decode_utf8(proc.stdout, f"git {' '.join(args)} output")
-    err = proc.stderr.decode("utf-8", errors="replace")
-    return proc.returncode, out, err
+    """Run one read-only git command whose stdout is text (SHAs, counts). Returns (returncode, stdout, stderr)."""
+    rc, out, err = git_raw(repo, args)
+    return rc, decode_utf8(out, f"git {' '.join(args)} output"), err
 
 
 def git_or_fail(repo, *args):
@@ -122,54 +129,45 @@ def is_ancestor(repo, ancestor, descendant):
     raise GateError(f"merge-base --is-ancestor failed (rc {rc}): {err.strip() or 'no message'}")
 
 
-def parent_count(repo, commit):
-    return len(git_or_fail(repo, "rev-list", "--parents", "-n", "1", commit).split()) - 1
+def first_parent(repo, commit):
+    parts = git_or_fail(repo, "rev-list", "--parents", "-n", "1", commit).split()
+    return parts[1] if len(parts) > 1 else None
 
 
-def changed_paths(repo, commit):
-    out = git_or_fail(repo, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", commit)
-    return sorted(path for path in out.split("\0") if path)
+def full_diff(repo, commit):
+    """The full diff of commit against its first parent (the empty tree for a root commit), as raw bytes."""
+    parent = first_parent(repo, commit)
+    if parent is None:
+        args = ["diff-tree", "-p", "--root", "--no-commit-id", "--no-ext-diff", "--no-textconv", "--no-color", commit]
+    else:
+        args = ["diff", "--no-ext-diff", "--no-textconv", "--no-color", parent, commit]
+    rc, out, err = git_raw(repo, args)
+    if rc != 0:
+        raise GateError(f"git {args[0]} of {commit[:9]} failed (rc {rc}): {err.strip() or 'no message'}")
+    return out
 
 
-def tree_entry(repo, commit, path):
-    """(mode, object type, object) of path at commit, or None when the path is absent there."""
-    out = git_or_fail(repo, "ls-tree", "-z", commit, "--", path)
-    if not out:
+def patch_id(repo, commit):
+    """git patch-id --stable of the full diff of commit, or None when that diff is empty."""
+    diff = full_diff(repo, commit)
+    if not diff.strip():
         return None
-    meta = out.split("\0")[0].split("\t", 1)[0]
-    mode, kind, obj = meta.split(" ")
-    return (mode, kind, obj)
+    rc, out, err = git_raw(repo, ["patch-id", "--stable"], stdin=diff)
+    if rc != 0:
+        raise GateError(f"git patch-id of {commit[:9]} failed (rc {rc}): {err.strip() or 'no message'}")
+    fields = decode_utf8(out, "git patch-id output").split()
+    if not fields:
+        raise GateError(f"git patch-id of {commit[:9]} printed no id")
+    return fields[0]
 
 
-def verify_equivalence(repo, reviewed, equivalent):
-    """None when the equivalent commit carries the reviewed change; otherwise the reason.
-
-    Compares the named equivalent with the reviewed SHA it claims to match, never with any
-    other commit. The caller has already checked that the equivalent is in the tip history
-    or was accepted by name."""
-    if parent_count(repo, reviewed) > 1:
-        return f"{reviewed[:9]} is a merge commit; name the reviewed non-merge commit"
-    if parent_count(repo, equivalent) > 1:
-        return f"equivalent {equivalent[:9]} is a merge commit"
-    reviewed_paths = changed_paths(repo, reviewed)
-    if reviewed_paths != changed_paths(repo, equivalent):
-        return f"equivalent {equivalent[:9]} changes other paths than {reviewed[:9]}"
-    for path in reviewed_paths:
-        if tree_entry(repo, reviewed, path) != tree_entry(repo, equivalent, path):
-            return f"equivalent {equivalent[:9]} differs from {reviewed[:9]} at {path} (mode, type or object)"
-    return None
-
-
-def check(repo, tip, entries, accept_off_tip=frozenset()):
+def check(repo, tip, entries):
     rc, _, _ = git(repo, "rev-parse", "--git-dir")
     if rc != 0:
         raise GateError(f"not a git repository: {repo}")
     tip_sha = resolve(repo, tip)
     if tip_sha is None:
         raise GateError(f"tip does not resolve to a commit: {tip}")
-    unknown = sorted(set(accept_off_tip) - {entry.task for entry in entries})
-    if unknown:
-        raise GateError("--accept-off-tip-equivalent names no manifest item: " + ", ".join(unknown))
     gaps, notes = [], []
     for entry in entries:
         sha = resolve(repo, entry.sha)
@@ -180,24 +178,25 @@ def check(repo, tip, entries, accept_off_tip=frozenset()):
             notes.append(f"{entry.task}: {sha[:9]} is in the tip history")
             continue
         if entry.equiv is None:
-            gaps.append(f"{entry.task}: {sha[:9]} is not in the tip history and has no equivalent line")
+            gaps.append(f"{entry.task}: {sha[:9]} is not in the tip history and names no equivalent on the tip")
             continue
         equiv_sha = resolve(repo, entry.equiv[0])
         if equiv_sha is None:
-            gaps.append(f"{entry.task}: equivalent {entry.equiv[0]} does not resolve to a commit")
+            gaps.append(f"{entry.task}: named equivalent {entry.equiv[0]} does not resolve to a commit")
             continue
-        off_tip = not is_ancestor(repo, equiv_sha, tip_sha)
-        if off_tip and entry.task not in accept_off_tip:
-            gaps.append(f"{entry.task}: equivalent {equiv_sha[:9]} is not in the tip history "
-                        f"(accept it only with --accept-off-tip-equivalent {entry.task})")
+        if not is_ancestor(repo, equiv_sha, tip_sha):
+            gaps.append(f"{entry.task}: named equivalent {equiv_sha[:9]} is not in the tip history")
             continue
-        reason = verify_equivalence(repo, sha, equiv_sha)
-        if reason is not None:
-            gaps.append(f"{entry.task}: {reason}")
+        mine = patch_id(repo, sha)
+        theirs = patch_id(repo, equiv_sha)
+        if mine is None or theirs is None:
+            gaps.append(f"{entry.task}: empty diff; nothing to compare {sha[:9]} with {equiv_sha[:9]}")
             continue
-        where = "OFF-TIP, ACCEPTED by flag" if off_tip else "on the tip"
-        notes.append(f"{entry.task}: {sha[:9]} equivalent {equiv_sha[:9]} {where}, "
-                     f"tree-verified against {sha[:9]} (claimed by {entry.equiv[1]} {entry.equiv[2]})")
+        if mine != theirs:
+            gaps.append(f"{entry.task}: patch-id of {equiv_sha[:9]} ({theirs[:12]}) differs from "
+                        f"{sha[:9]} ({mine[:12]})")
+            continue
+        notes.append(f"{entry.task}: {sha[:9]} equivalent {equiv_sha[:9]} on the tip, same patch-id {mine[:12]}")
     return gaps, notes
 
 
@@ -207,15 +206,13 @@ def main(argv=None):
     parser.add_argument("--tip", required=True, help="stack tip: a ref or a SHA")
     parser.add_argument("--repo", default=".", help="git repository to read (default: current directory)")
     parser.add_argument("--verify-equivalence", action="store_true",
-                        help="accepted for compatibility only: equivalence is always verified")
-    parser.add_argument("--accept-off-tip-equivalent", action="append", default=[], metavar="TASK",
-                        help="accept an equivalent commit that is not in the tip history, for the named item only (repeatable)")
+                        help="accepted for compatibility only: a named equivalent is always checked by patch-id")
     args = parser.parse_args(argv)
     try:
         with open(args.manifest, "rb") as handle:
             text = decode_utf8(handle.read(), f"manifest {args.manifest}")
         entries = parse_manifest(text)
-        gaps, notes = check(args.repo, args.tip, entries, frozenset(args.accept_off_tip_equivalent))
+        gaps, notes = check(args.repo, args.tip, entries)
     except EncodingError as error:
         print(printable(f"gate-manifest: {error}"), file=sys.stderr)
         return EXIT_ENCODING
