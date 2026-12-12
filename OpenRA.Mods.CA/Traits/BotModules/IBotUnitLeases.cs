@@ -194,6 +194,15 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>M2-e E2 (row idle_pool_lease): true when the squad manager's idle pool holds a lease for each pooled unit (purpose Idle, yields to every claim). False (the default) = the pool is unleased as before.</summary>
 		bool IdlePoolLeaseOn => false;
+
+		/// <summary>
+		/// M2-d (registry switch McvSingleIssuer, default off): only the MCV expansion manager may order an MCV. The order gate and the expansion planner read
+		/// this one member. False (the default, and every implementer without the switch) = today's behaviour.
+		/// </summary>
+		bool McvSingleIssuerOn => false;
+
+		/// <summary>M2-d: true when `info` is an MCV type of this player's expansion manager(s). False by default (no registry, a test double).</summary>
+		bool IsMcvType(ActorInfo info) => false;
 	}
 
 	/// <summary>
