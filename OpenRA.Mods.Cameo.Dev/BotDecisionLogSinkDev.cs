@@ -48,6 +48,10 @@ namespace OpenRA.Mods.Cameo.Dev
 		int refusedBatches;
 		int refusedLines;
 		int refusedGapRecords;
+		// M0-c: refusedBatches/refusedLines restart at 0 after every accepted batch (they describe the gap row in flight), so the end row
+		// read 0 after a refusal streak had ended. These two run for the whole game and never reset.
+		long refusedBatchesTotal;
+		long refusedLinesTotal;
 		long nextGapSeq;
 		bool headerWritten;
 		bool finished;
@@ -143,9 +147,21 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (finished)
 				return;
 
+			// M0-c: the end row carries the whole-game totals of this sink and the shared queue's counters (all writers), so a read of the end
+			// row alone shows whether the log lost anything. The old two fields are kept as they were.
+			var hasQueueStats = AiLogWriteQueue.TryGetSharedStats(out var queueStats);
 			Commit(BotDecisionLine.Begin("end", tick, "decision_log")
 				.Int("refused_batches", refusedBatches)
-				.Int("refused_lines", refusedLines));
+				.Int("refused_lines", refusedLines)
+				.Long("refused_batches_total", refusedBatchesTotal)
+				.Long("refused_lines_total", refusedLinesTotal)
+				.Bool("queue_stats", hasQueueStats)
+				.Long("queue_dropped", queueStats.Dropped)
+				.Long("queue_failed", queueStats.Failed)
+				.Long("queue_peak_pending", queueStats.PeakPending)
+				.Long("queue_peak_pending_chars", queueStats.PeakPendingChars)
+				.Long("queue_sink_calls", queueStats.SinkCalls)
+				.Long("queue_merged", queueStats.Merged));
 			finished = true;
 			Flush(tick, finalRecord: true);
 		}
@@ -301,6 +317,8 @@ namespace OpenRA.Mods.Cameo.Dev
 
 				refusedBatches++;
 				refusedLines += pendingLines;
+				refusedBatchesTotal++;
+				refusedLinesTotal += pendingLines;
 				// Reserve the prefix number before the next batch can commit any lines.
 				nextGapSeq = ++lineSeq;
 			}
