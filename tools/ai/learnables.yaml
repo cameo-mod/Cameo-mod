@@ -1638,3 +1638,153 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    raid.lost_recon:
+        rank: 300
+        name: "Raid harvest signal raid.lost_recon (reacquire time after a lost raid target (budget used up = -200)); prior 400 ticks, bounds 100..1200 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/RaidHarvKeys.cs:RaidHarvKeys
+        knob: raid.lost_recon
+        bounds: min=100,max=1200,safety_floor=100,unit=ticks
+        prior: 400
+        feature_schema: R.raid_harv_signal
+        credit_metric: reacquire_latency_vs_median_and_budget_exhaustion
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    raid.move_refresh:
+        rank: 301
+        name: "Raid harvest signal raid.move_refresh (move refresh drift threshold for an eligible refresh); prior 125 ticks, bounds 25..300 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/RaidHarvKeys.cs:RaidHarvKeys
+        knob: raid.move_refresh
+        bounds: min=25,max=300,safety_floor=25,unit=ticks
+        prior: 125
+        feature_schema: R.raid_harv_signal
+        credit_metric: late_vs_wasted_refresh_share
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    raid.req_margin:
+        rank: 302
+        name: "Raid harvest signal raid.req_margin (raid force requirement margin); prior 150 percent, bounds 100..300 percent; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/RaidHarvKeys.cs:RaidHarvKeys
+        knob: raid.req_margin
+        bounds: min=100,max=300,safety_floor=100,unit=percent
+        prior: 150
+        feature_schema: R.raid_harv_signal
+        credit_metric: resolved_raid_package_loss_permille
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    raid.recon_radius:
+        rank: 303
+        name: "Raid harvest signal raid.recon_radius (reconnaissance radius around the target); prior 8 cells, bounds 3..16 cells; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/RaidHarvKeys.cs:RaidHarvKeys
+        knob: raid.recon_radius
+        bounds: min=3,max=16,safety_floor=3,unit=cells
+        prior: 8
+        feature_schema: R.raid_harv_signal
+        credit_metric: reacquire_distance_vs_median_and_far_sighting
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    raid.incident_loss:
+        rank: 304
+        name: "Raid harvest signal raid.incident_loss (incident loss share that triggers a retreat); prior 25 percent, bounds 10..60 percent; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/RaidHarvKeys.cs:RaidHarvKeys
+        knob: raid.incident_loss
+        bounds: min=10,max=60,safety_floor=10,unit=percent
+        prior: 25
+        feature_schema: R.raid_harv_signal
+        credit_metric: lost_half_vs_clean_restrike
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    raid.incident_window:
+        rank: 305
+        name: "Raid harvest signal raid.incident_window (span from the first loss of a lost raid to the trigger); prior 300 ticks, bounds 100..900 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/RaidHarvKeys.cs:RaidHarvKeys
+        knob: raid.incident_window
+        bounds: min=100,max=900,safety_floor=100,unit=ticks
+        prior: 300
+        feature_schema: R.raid_harv_signal
+        credit_metric: lost_raid_span_vs_median
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    raid.incident_decay:
+        rank: 306
+        name: "Raid harvest signal raid.incident_decay (incident cell decay time); prior 3000 ticks, bounds 600..9000 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/RaidHarvKeys.cs:RaidHarvKeys
+        knob: raid.incident_decay
+        bounds: min=600,max=9000,safety_floor=600,unit=ticks
+        prior: 3000
+        feature_schema: R.raid_harv_signal
+        credit_metric: reincident_vs_clean_decay
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    raid.waypoint_spacing:
+        rank: 307
+        name: "Raid harvest signal raid.waypoint_spacing (waypoint spacing along the explored lane); prior 8 cells, bounds 4..16 cells; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/RaidHarvKeys.cs:RaidHarvKeys
+        knob: raid.waypoint_spacing
+        bounds: min=4,max=16,safety_floor=4,unit=cells
+        prior: 8
+        feature_schema: R.raid_harv_signal
+        credit_metric: legs_left_explored_lane
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    raid.defence_radius:
+        rank: 308
+        name: "Raid harvest signal raid.defence_radius (defence radius a raid must stay outside); prior 6 cells, bounds 3..12 cells; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/RaidHarvKeys.cs:RaidHarvKeys
+        knob: raid.defence_radius
+        bounds: min=3,max=12,safety_floor=3,unit=cells
+        prior: 6
+        feature_schema: R.raid_harv_signal
+        credit_metric: armed_defence_outside_radius_took_part
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    unit_effect.type:
+        rank: 309
+        name: "Unit effect centre per own unit type (knob unit_effect.<type>); prior 1000 permille, clamped 500..2000; DEV learn_all producer tools/ai/unit_effect_exposure.py, live directional, neutral without a provider"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/UnitEffectKnobCentre.cs:UnitEffectKnobCentre
+        knob: unit_effect.<type>
+        bounds: min=500,max=2000,safety_floor=500,unit=permille
+        prior: 1000
+        feature_schema: U.unit_effect_total
+        credit_metric: trade_per_credit_ratio_vs_seat_average
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
