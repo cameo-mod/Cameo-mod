@@ -1792,7 +1792,7 @@ learnables:
         rank: 171
         name: "E4 BotFightQuote (design 02 section 2.8): the share of UnlocatedAt that counts in a fight quote at a cell, per mille (prior 500, bounds 0-1000). Read by BotFightQuote.EnemyAt under FightQuoteOne only; off = EngageQuote as today."
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BotFightQuote.cs:BotFightQuote
-        knob: FightUnlockedPermille
+        knob: FightUnlocatedPermille
         bounds: min=0,max=1000,safety_floor=0,unit=permille
         prior: 500
         feature_schema: S.army_value,E.seen_army_value,M.pressure_outcome,personality

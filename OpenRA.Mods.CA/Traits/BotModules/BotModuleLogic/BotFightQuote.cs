@@ -21,8 +21,8 @@ namespace OpenRA.Mods.CA.Traits
 	public static class BotFightQuote
 	{
 		/// <summary>The learned unlocated share (row est.fight_unlocated_permille, rank 171; prior 500, bounds 0-1000).</summary>
-		public const string FightUnlockedKnob = "est.fight_unlocated_permille";
-		public const int FightUnlockedPrior = 500, MinFightUnlocked = 0, MaxFightUnlocked = 1000;
+		public const string FightUnlocatedKnob = "est.fight_unlocated_permille";
+		public const int FightUnlocatedPrior = 500, MinFightUnlocated = 0, MaxFightUnlocated = 1000;
 
 		/// <summary>The cap of a quote, in permille (the quote never exceeds this; an empty enemy gives the cap for any own value).</summary>
 		public const long QuoteCap = 1000000;
@@ -31,10 +31,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// EnemyAt = max(seen now, merged threat) + remembered defence + unlocated x permille / 1000. Negative inputs count as 0 and the
 		/// permille is clamped to 0..1000. Long arithmetic.
 		/// </summary>
-		public static long EnemyAt(long seenNow, long mergedThreat, long rememberedDefence, long unlocated, int unlockedPermille)
+		public static long EnemyAt(long seenNow, long mergedThreat, long rememberedDefence, long unlocated, int unlocatedPermille)
 		{
 			var threat = Math.Max(Math.Max(0L, seenNow), Math.Max(0L, mergedThreat));
-			var share = Math.Clamp(unlockedPermille, MinFightUnlocked, MaxFightUnlocked);
+			var share = Math.Clamp(unlocatedPermille, MinFightUnlocated, MaxFightUnlocated);
 			return threat + Math.Max(0L, rememberedDefence) + Math.Max(0L, unlocated) * share / 1000;
 		}
 

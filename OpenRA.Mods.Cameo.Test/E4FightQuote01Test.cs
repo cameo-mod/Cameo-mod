@@ -19,11 +19,11 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		// The enemy is the larger of the seen and merged threat, plus the remembered defence, plus the unlocated share at the learned permille.
 		[Test]
-		public void EnemyAtAddsTheRememberedDefenceAndTheUnlockedShareOnTopOfTheThreat()
+		public void EnemyAtAddsTheRememberedDefenceAndTheUnlocatedShareOnTopOfTheThreat()
 		{
-			Assert.That(BotFightQuote.EnemyAt(seenNow: 800, mergedThreat: 500, rememberedDefence: 300, unlocated: 1000, unlockedPermille: 500),
+			Assert.That(BotFightQuote.EnemyAt(seenNow: 800, mergedThreat: 500, rememberedDefence: 300, unlocated: 1000, unlocatedPermille: 500),
 				Is.EqualTo(800 + 300 + 500), "seen 800 beats merged 500; the unlocated 1000 at 500 per mille adds 500");
-			Assert.That(BotFightQuote.EnemyAt(seenNow: 200, mergedThreat: 900, rememberedDefence: 0, unlocated: 0, unlockedPermille: 500),
+			Assert.That(BotFightQuote.EnemyAt(seenNow: 200, mergedThreat: 900, rememberedDefence: 0, unlocated: 0, unlocatedPermille: 500),
 				Is.EqualTo(900), "the merged threat wins when it is larger");
 		}
 
@@ -48,12 +48,12 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// The learned knob: the name, prior 500 and bounds 0-1000 (design 2.8 and section 4).
 		[Test]
-		public void TheUnlockedShareKnobHasItsPriorAndBounds()
+		public void TheUnlocatedShareKnobHasItsPriorAndBounds()
 		{
-			Assert.That(BotFightQuote.FightUnlockedKnob, Is.EqualTo("est.fight_unlocated_permille"));
-			Assert.That(BotFightQuote.FightUnlockedPrior, Is.EqualTo(500));
-			Assert.That(BotFightQuote.MinFightUnlocked, Is.EqualTo(0));
-			Assert.That(BotFightQuote.MaxFightUnlocked, Is.EqualTo(1000));
+			Assert.That(BotFightQuote.FightUnlocatedKnob, Is.EqualTo("est.fight_unlocated_permille"));
+			Assert.That(BotFightQuote.FightUnlocatedPrior, Is.EqualTo(500));
+			Assert.That(BotFightQuote.MinFightUnlocated, Is.EqualTo(0));
+			Assert.That(BotFightQuote.MaxFightUnlocated, Is.EqualTo(1000));
 		}
 	}
 }
