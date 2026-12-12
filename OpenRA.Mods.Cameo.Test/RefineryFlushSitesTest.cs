@@ -483,6 +483,7 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(gate, Is.GreaterThanOrEqualTo(0));
 				Assert.That(prepare, Is.GreaterThan(gate), "the rebuild is gated before Prepare");
 				Assert.That(flush, Does.Not.Contain("flushSites.Prepare(key, cells, RefineryFlushSites.CellsKeyOf(cells)"));
+				Assert.That(flush, Does.Contain("flushSites.Touch(key);"), "a deferred field keeps its entry past the 8-replan drop");
 			}
 
 			[Test]

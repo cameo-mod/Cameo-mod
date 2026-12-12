@@ -295,7 +295,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (flushSites.WouldRebuild(key, cellsKey, frontierKey))
 			{
 				if (flushPreparesLeft <= 0)
+				{
+					flushSites.Touch(key);
 					return 0;
+				}
 
 				flushPreparesLeft--;
 			}
