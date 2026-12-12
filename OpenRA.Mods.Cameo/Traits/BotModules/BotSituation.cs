@@ -324,6 +324,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Estimate: window in ticks of the bot's own production figures the unseen pool mirrors.")]
 		public readonly int EstOwnWindowTicks = 3000;
 
+		[Desc("Estimate: the share per mille of a unit's value that leaves the estimate when the bot's own unit killed it and no team member saw the cell, 0-1000 (est.kill_blind_trust_permille). 1000 = the plain rule.")]
+		public readonly int EstKillBlindTrustPermille = 1000;
+
 		public readonly int ClusterRadius = 12;
 		public readonly int PressureRadius = 15;
 		public readonly int LossWindowTicks = 750;
@@ -654,13 +657,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider
+	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider
 	{
 		static readonly string[] DefaultPersonalities = { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" };
 		internal static readonly string[] DemandNames = { "antiair", "antiarmour", "antiinfantry", "detector", "artillery" };
 		readonly OpenRA.Player player;
 		AblationLatch ablateLean; // ABLATE-01 hook pi_lean (DEV provider only; release = on)
 		readonly BotFogMemory fogMemory;
+
+		// E1 F2: a kill by this bot's own unit, from the bot's own damage callback (CombatAnalysisBotModule), goes to the estimate. A disabled module notes nothing.
+		void IBotEnemyKillNote.NoteEnemyKill(Actor victim)
+		{
+			if (!IsTraitDisabled)
+				fogMemory?.NoteKill(victim);
+		}
 
 		// E1 (lead ruling 2026-10-12): the sticky air-intel latch — enemy InternalNames whose
 		// air capability was fog-fairly seen this match. Deliberately not in MasterAiBotSavedState:

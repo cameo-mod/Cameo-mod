@@ -30,6 +30,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public const string IncomePerRefinery = "est.income_per_refinery_milli";
 		public const string IncomePerHarvester = "est.income_per_harvester_milli";
 		public const string OwnWindow = "est.own_window_ticks";
+		public const string KillBlindTrust = "est.kill_blind_trust_permille";
+	}
+
+	/// <summary>
+	/// E1 F2 (D-3): the seam through which a kill by the bot's own unit reaches the estimate. The caller is the bot's own damage callback (CombatAnalysisBotModule); a kill
+	/// is the bot's own knowledge, so no fog rule is involved. It moves to the M3-b kill event when that is on master.
+	/// </summary>
+	public interface IBotEnemyKillNote
+	{
+		void NoteEnemyKill(Actor victim);
 	}
 
 	/// <summary>The bot's own numbers for one estimate pass (design 02 section 2.4). The income priors come from the yaml knobs (E1 derives them from the public rules, N7).</summary>
@@ -95,6 +105,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// booked (AdvanceEstimate, for a record whose cell the viewer does not see); the note stays while any table holds the id so the forget step does not book it twice.
 		// Bounded by the prune in AdvanceEstimate.
 		readonly Dictionary<uint, (OpenRA.Player Owner, int Tick, bool Counted)> goneInView = new();
+
+		// Death evidence 1 (E1 F2): enemy units this bot's own units killed. Leaves = the share per mille of the value that leaves the estimate (1000 when a team member saw
+		// the cell, the learned blind trust otherwise). Counted = already booked in the core. A note stays while a table holds the id; bounded by the prune.
+		readonly Dictionary<uint, (OpenRA.Player Owner, int Tick, int Leaves, bool Counted)> killed = new();
 		bool removalHookInstalled;
 
 		// F4 (Fable, review 3eeb4a33): with no reader the estimate is a DEV measuring tool. A release build installs no hook and creates no core; E1 removes this gate with the first reader.
@@ -129,6 +143,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				estimates[enemy] = state = new EstimateState { Core = new EnemyArmyEstimateCore() };
 
 			state.SeenNowValue = 0;
+
+			// E1 F2: a kill of a unit the core holds as Unlocated is settled first (same-pass precedence: kill, seen dying, owner change, timeout).
+			if (killed.Count > 0)
+			{
+				List<uint> booked = null;
+				foreach (var note in killed)
+					if (note.Value.Owner == enemy && state.Core.IsUnlocated(note.Key))
+					{
+						state.Core.KillNoted(note.Key, note.Value.Leaves);
+						booked ??= new List<uint>();
+						booked.Add(note.Key);
+					}
+
+				if (booked != null)
+					foreach (var done in booked)
+						killed.Remove(done);
+			}
 
 			// A death the team saw for a unit the core already holds as Unlocated: the note came after the unit left the table, so only the core can settle it.
 			List<uint> settled = null;
@@ -181,6 +212,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
+			// E1 F2: the record of a unit the bot killed leaves the table. The kill is booked once (here, unless a pass booked it already). A full kill ends here; a blind
+			// kill below full trust goes on by the normal rules with the rest of its value.
+			var value = record.Value;
+			if (killed.Count > 0 && killed.TryGetValue(record.ActorID, out var kill))
+			{
+				killed.Remove(record.ActorID);
+				goneInView.Remove(record.ActorID);
+				if (!EstimateUnit(record))
+					return;
+
+				if (!kill.Counted)
+					state.Core.KillNoted(record.ActorID, kill.Leaves);
+
+				if (kill.Leaves >= 1000)
+					return;
+
+				value = (int)((long)value * (1000 - kill.Leaves) / 1000);
+			}
+
 			var seenGone = false;
 			if (goneInView.TryGetValue(record.ActorID, out var note))
 			{
@@ -203,7 +253,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
-			state.Core.LeftSightInView(record.ActorID, record.Value, record.LastSeenTick, seenGone);
+			state.Core.LeftSightInView(record.ActorID, value, record.LastSeenTick, seenGone);
 		}
 
 		// D1 (addendum 01): the single place an enemy actor's death is read, at the tick of the removal. A kill disposes the actor at the end of the frame
@@ -211,6 +261,38 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// neither flag, and a unit entering a transport or garrison is removed with neither flag too. Only the first two are death evidence, and only when a team
 		// member's shroud shows the cell at this tick (not CanBeViewedByPlayer: the actor is already out of the world). The other two leave the record to the
 		// normal forget step (the old cell is seen empty, so the unit becomes Unlocated at once).
+		/// <summary>
+		/// E1 F2: this bot's own unit killed <paramref name="victim"/> (the caller checked the attacker's owner and the dead state on its own damage event). Only a unit the
+		/// estimate holds for the victim's owner is noted (Located in the table, or Unlocated); a kill of anything else changes nothing (addendum 02 N5). One learned-knob
+		/// read and no allocation beyond the note; nothing here scans the world.
+		/// </summary>
+		internal void NoteKill(Actor victim)
+		{
+			if (!EstimateOn || victim == null)
+				return;
+
+			var owner = victim.Owner;
+			if (owner == null || !estimates.TryGetValue(owner, out var state))
+				return;
+
+			var id = victim.ActorID;
+			if (killed.ContainsKey(id))
+				return;
+
+			var known = state.Core.IsUnlocated(id)
+				|| (!state.Moved.Contains(id) && tables.TryGetValue(owner, out var table) && table.TryGetValue(id, out var record) && EstimateUnit(record));
+			if (!known)
+				return;
+
+			// A kill a team member saw removes the full value. A blind kill removes the learned share (prior 1000 = the plain rule).
+			var seen = victim.OccupiesSpace != null && CellInTeamView(victim.Location);
+			var leaves = seen ? 1000 : EstimateKnob(EnemyEstimateKnobs.KillBlindTrust, info.EstKillBlindTrustPermille, 0, 1000);
+			killed[id] = (owner, viewer.World.WorldTick, leaves, false);
+
+			// Kill before seen dying: an older note of the same id is void, and the removal hook below skips a killed id.
+			goneInView.Remove(id);
+		}
+
 		void OnActorRemoved(Actor actor)
 		{
 			var owner = actor.Owner;
@@ -218,6 +300,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var id = actor.ActorID;
+
+			// E1 F2: the kill note already holds this id (the removal follows the kill at the end of the same frame). It is booked once, as a kill.
+			if (killed.ContainsKey(id))
+				return;
+
 			var known = (table.TryGetValue(id, out var record) && EstimateUnit(record))
 				|| (estimates.TryGetValue(owner, out var state) && state.Core.IsUnlocated(id));
 			if (!known)
@@ -315,6 +402,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (state.Moved.Count > 0 && state.Moved.Contains(record.ActorID))
 					continue;
 
+				// E1 F2: a kill by the bot's own unit leaves the located sum at the next pass, with the cell in view or not. It is booked once; a blind kill below full
+				// trust keeps the rest of the value until the record is forgotten.
+				if (killed.Count > 0 && killed.TryGetValue(record.ActorID, out var kill) && kill.Owner == enemy)
+				{
+					if (!kill.Counted)
+					{
+						state.Core.KillNoted(record.ActorID, kill.Leaves);
+						killed[record.ActorID] = (kill.Owner, kill.Tick, kill.Leaves, true);
+					}
+
+					located += (long)record.Value * (1000 - kill.Leaves) / 1000;
+					continue;
+				}
+
 				// F1 (Fable): a death the team saw leaves the located sum at once, even when the viewer does not see the cell at the next pass. It is booked once.
 				if (goneInView.TryGetValue(record.ActorID, out var gone) && gone.Owner == enemy)
 				{
@@ -347,6 +448,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			state.LastAdvanceTick = tick;
 
 			PruneGone(tick, settings.MemoryTicks);
+			PruneKilled(tick, settings.MemoryTicks);
 			WriteEstimateRow(enemy, tick, state, snapshot, located);
 		}
 
@@ -366,6 +468,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (old != null)
 				foreach (var id in old)
 					goneInView.Remove(id);
+		}
+
+		// E1 F2: a kill note older than the memory time whose id no table holds any more (its enemy was never passed again) is dropped.
+		void PruneKilled(int tick, int memoryTicks)
+		{
+			if (killed.Count == 0)
+				return;
+
+			List<uint> old = null;
+			foreach (var note in killed)
+				if (tick - note.Value.Tick > memoryTicks && !(tables.TryGetValue(note.Value.Owner, out var held) && held.ContainsKey(note.Key)))
+				{
+					old ??= new List<uint>();
+					old.Add(note.Key);
+				}
+
+			if (old != null)
+				foreach (var id in old)
+					killed.Remove(id);
 		}
 
 		void WriteEstimateRow(OpenRA.Player enemy, int tick, EstimateState state, EnemyArmyEstimateCore.Snapshot snapshot, long located)
@@ -395,6 +516,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("removed_age", core.RemovedByAge)
 				.Int("removed_timeout", core.RemovedByTimeout)
 				.Int("owner_changed", core.OwnerChanges)
+				.Int("kill_blind", core.KillBlind)
 				.Int("relocated", core.Relocated));
 		}
 	}

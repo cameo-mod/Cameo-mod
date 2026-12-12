@@ -138,6 +138,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>E1 F3: ids that left this enemy because the unit changed owner (sighted under another owner, or now owned by the viewer's team). Not a removal: no death filter, the pool untouched.</summary>
 		public int OwnerChanges { get; private set; }
 
+		/// <summary>E1 F2: kills by the bot's own units that no team member saw and that the learned trust did not take out in full (est.kill_blind_trust_permille below 1000).</summary>
+		public int KillBlind { get; private set; }
+
 		/// <summary>Credits a first sighting took out of the pool that the pool did not hold (a unit older than the pool, or beyond the cap): the model error, measurable (design 2.4).</summary>
 		public long UnseenSubtractedBeyondPool { get; private set; }
 
@@ -241,6 +244,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			unlocated.Remove(id);
 			OwnerChanges++;
+		}
+
+		/// <summary>
+		/// E1 F2: the bot's own unit killed this unit. <paramref name="leavesPermille"/> is the share of its value that leaves the estimate: 1000 for a kill a team member
+		/// saw, the learned est.kill_blind_trust_permille for a blind one. At 1000 this is the plain kill removal (counted, death filter). Below 1000 the kill is counted as
+		/// blind, an Unlocated record keeps the rest of its value and ages out by the memory rules, and no death-filter entry is made. A kill of an id this core does not
+		/// hold changes only the counters; the latent pool is never touched (addendum 02 N5).
+		/// </summary>
+		public void KillNoted(uint id, int leavesPermille)
+		{
+			if (leavesPermille >= 1000)
+			{
+				Removed(id, RemovalKind.Kill);
+				return;
+			}
+
+			KillBlind++;
+			if (leavesPermille > 0 && unlocated.TryGetValue(id, out var lost))
+				lost.Value = (int)((long)lost.Value * (1000 - leavesPermille) / 1000);
 		}
 
 		/// <summary>

@@ -296,5 +296,41 @@ namespace OpenRA.Mods.Cameo.Test
 			core.OwnerChanged(9);
 			Assert.That(core.OwnerChanges, Is.EqualTo(2));
 		}
+
+		// E1 F2: the kill note in the core.
+		[Test]
+		public void AFullKillRemovesTheUnlocatedValueOnceAndABlindKillKeepsTheUntrustedShare()
+		{
+			var core = new EnemyArmyEstimateCore();
+			core.LeftSightInView(1, 1000, 0, false);
+			core.LeftSightInView(2, 1000, 0, false);
+			core.LeftSightInView(3, 1000, 0, false);
+
+			// Full trust: the plain kill removal, counted once; a second note of the same id finds nothing to remove.
+			core.KillNoted(1, 1000);
+			Assert.That(core.IsUnlocated(1), Is.False);
+			Assert.That(core.RemovedByKill, Is.EqualTo(1));
+			Assert.That(core.KillBlind, Is.EqualTo(0));
+
+			// A blind kill at 400 per mille: 600 of 1000 stays, the unit is still Unlocated, no kill removal is counted.
+			core.KillNoted(2, 400);
+			Assert.That(core.IsUnlocated(2), Is.True);
+			Assert.That(core.RemovedByKill, Is.EqualTo(1));
+			Assert.That(core.KillBlind, Is.EqualTo(1));
+
+			// Trust 0 leaves the value in.
+			core.KillNoted(3, 0);
+			Assert.That(core.IsUnlocated(3), Is.True);
+			Assert.That(core.KillBlind, Is.EqualTo(2));
+
+			var snapshot = core.Advance(1, 1, NoProduction());
+			Assert.That(snapshot.Unlocated, Is.EqualTo(1600), "600 of the blind kill and the whole of the untrusted one");
+
+			// A kill of an id the core does not hold changes only the counter (addendum 02 N5): the pool is untouched.
+			var pool = snapshot.Unseen;
+			core.KillNoted(99, 1000);
+			Assert.That(core.RemovedByKill, Is.EqualTo(2));
+			Assert.That(core.Advance(1, 0, NoProduction()).Unseen, Is.EqualTo(pool));
+		}
 	}
 }

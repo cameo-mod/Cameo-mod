@@ -302,6 +302,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var victim = damaged.Owner;
 			if (victim == null || victim.RelationshipWith(this.self) != PlayerRelationship.Enemy)
 				return;
+
+			// E1 F2 (design a6f14862, addenda 02 R1 and 03 item 1): a kill by this bot's own unit is the bot's own knowledge and goes to the enemy-army estimate. It stands
+			// before the damage threshold (a killing blow can be small) and before the stagger deferral (the note is taken at the event). The engine delivers this callback
+			// only for a living attacker of this player (Health.cs); the owner is checked here all the same. One branch; no lookup unless the victim died.
+			if (e.DamageState == DamageState.Dead && e.Attacker != null && e.Attacker.Owner == this.self)
+				NoteEnemyKill(damaged);
+
 			if (e.Damage.Value < Info.MinDamageThreshold)
 				return;
 
@@ -316,6 +323,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			RecordDealt(victim, e.Damage.Value, tick);
+		}
+
+		// E1 F2: the estimate's kill seam on this player's actor, resolved at the first kill.
+		IBotEnemyKillNote[] enemyKillNotes;
+
+		void NoteEnemyKill(Actor victim)
+		{
+			enemyKillNotes ??= this.self.PlayerActor.TraitsImplementing<IBotEnemyKillNote>().ToArray();
+			foreach (var note in enemyKillNotes)
+				note.NoteEnemyKill(victim);
 		}
 
 		void IBotEventReceiver.ReceiveBotEvent(BotEvent ev)
