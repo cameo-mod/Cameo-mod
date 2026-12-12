@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 
@@ -97,6 +98,20 @@ namespace OpenRA.Mods.Cameo.Traits
 		long peakPendingChars;
 		long sinkCalls;
 		long merged;
+		readonly System.Collections.Concurrent.ConcurrentDictionary<string, ChannelCounts> channels = new();
+		readonly long evictedAtStart = Interlocked.Read(ref evictedRows); // the evidence counts evictions since this queue began, not the process total
+		string lastEvidenceKey;
+
+		// 2c: per writer (channel) counts for the evidence report. produced = every TryEnqueue call, accepted = entered the queue, written = the worker
+		// wrote it, failed = the worker gave up on it, dropped = refused at enqueue. produced = accepted + dropped; accepted = written + failed + pending.
+		sealed class ChannelCounts
+		{
+			public long Produced;
+			public long Accepted;
+			public long Written;
+			public long Failed;
+			public long Dropped;
+		}
 
 		// maxMerge 1 (the default for direct construction) writes one sink call per batch, exactly as before M0-c.
 		public AiLogWriteQueue(int capacity, long maxPendingChars, AiLogWriteSink sink, Action<string> log, int maxMerge = 1)
@@ -175,6 +190,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		// writer, the size and the reason. Final records skip the text budget; the queue count bound still applies.
 		public bool TryEnqueue(AiLogWriteRequest request)
 		{
+			var counts = Channel(request.Writer);
+			Interlocked.Increment(ref counts.Produced);
 			var chars = request.Text.Length;
 			// A tracker is single-producer, and may be sealed only after the
 			// last submission returns. Reserve before publication to the worker.
@@ -193,6 +210,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				NotePeak(ref peakPending, pendingNow);
 				NotePeak(ref peakPendingChars, charsNow);
+				Interlocked.Increment(ref counts.Accepted);
 				request.Receipt?.Accepted(chars);
 				return true;
 			}
@@ -206,7 +224,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool Refuse(AiLogWriteRequest request, string reason)
 		{
 			Interlocked.Increment(ref dropped);
-			log?.Invoke("[LOG-IO-DROP] writer=" + request.Writer + " chars=" + request.Text.Length + " reason=" + reason);
+			Interlocked.Increment(ref Channel(request.Writer).Dropped);
+			// 2c: the tick and the queue depth at the refusal are appended at the END of the line.
+			log?.Invoke("[LOG-IO-DROP] writer=" + request.Writer + " chars=" + request.Text.Length + " reason=" + reason
+				+ " tick=" + request.Tick + " pending=" + Interlocked.Read(ref pending) + " pending_chars=" + Interlocked.Read(ref pendingChars));
 			return false;
 		}
 
@@ -238,6 +259,46 @@ namespace OpenRA.Mods.Cameo.Traits
 			return ok;
 		}
 
+		static long evictedRows;
+
+		// Rows a writer evicted from its own bounded pending list before they reached this queue (ContextLogWriter, 64 per player): process-wide, never silent.
+		public static long EvictedRows => Interlocked.Read(ref evictedRows);
+
+		public static void CountEvictedRow() => Interlocked.Increment(ref evictedRows);
+
+		ChannelCounts Channel(string writer) => channels.GetOrAdd(writer ?? "unknown", _ => new ChannelCounts());
+
+		// 2c final-flush evidence check (DEV only): one line per channel and one verdict line, written once per distinct state (the writers' game-over
+		// calls reach it with the same counts). complete=true only when the flush finished, nothing was dropped or failed, no writer evicted a row and
+		// nothing is left unwritten, i.e. every record a writer produced is in its file. An analysis of a run reads this flag first. Never feeds a decision.
+		public void ReportEvidence(bool flushOk, long remaining)
+		{
+			var lines = new List<string>();
+			foreach (var kv in channels.OrderBy(k => k.Key, StringComparer.Ordinal))
+			{
+				var c = kv.Value;
+				lines.Add("[LOG-IO-CHANNEL] writer=" + kv.Key + " produced=" + Interlocked.Read(ref c.Produced) + " accepted=" + Interlocked.Read(ref c.Accepted)
+					+ " written=" + Interlocked.Read(ref c.Written) + " failed=" + Interlocked.Read(ref c.Failed) + " dropped=" + Interlocked.Read(ref c.Dropped));
+			}
+
+			var evicted = EvictedRows - evictedAtStart;
+			var complete = flushOk && remaining == 0 && Dropped == 0 && Failed == 0 && evicted == 0;
+			lines.Add("[LOG-IO-EVIDENCE] complete=" + (complete ? "true" : "false") + " dropped=" + Dropped + " failed=" + Failed
+				+ " unwritten=" + remaining + " flush_timeouts=" + FlushTimeouts + " evicted_rows=" + evicted);
+
+			var key = string.Join("|", lines);
+			lock (channels)
+			{
+				if (key == lastEvidenceKey)
+					return;
+
+				lastEvidenceKey = key;
+			}
+
+			foreach (var line in lines)
+				log?.Invoke(line);
+		}
+
 		// Process exit (ProcessExit of the shared queue only). Same bound and report as the game-end flush, so
 		// lines from producers without their own game-end flush (Engagement, Context) are written before exit.
 		public bool DrainForProcessExit() => FlushAndReport(GameEndFlushTimeout);
@@ -250,7 +311,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			lock (SharedLock)
 				existing = shared;
 
-			existing?.FlushAndReport(GameEndFlushTimeout);
+			if (existing == null)
+				return;
+
+			var ok = existing.FlushAndReport(GameEndFlushTimeout);
+			existing.ReportEvidence(ok, existing.Pending);
 		}
 
 		static void OnProcessExit(object sender, EventArgs e)
@@ -259,7 +324,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			lock (SharedLock)
 				existing = shared;
 
-			existing?.DrainForProcessExit();
+			if (existing == null)
+				return;
+
+			var ok = existing.DrainForProcessExit();
+			existing.ReportEvidence(ok, existing.Pending);
 		}
 
 		void Run()
@@ -349,6 +418,12 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				foreach (var member in group)
 				{
+					var counts = Channel(member.Writer);
+					if (written)
+						Interlocked.Increment(ref counts.Written);
+					else
+						Interlocked.Increment(ref counts.Failed);
+
 					member.Receipt?.Finished(member.Text.Length, written);
 					Interlocked.Add(ref pendingChars, -member.Text.Length);
 					Interlocked.Decrement(ref pending);

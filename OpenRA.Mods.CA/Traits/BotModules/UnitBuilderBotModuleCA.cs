@@ -1573,6 +1573,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (hub == null || !hub.Sink.Enabled)
 				return;
 
+			// 2c (c): the cost of this walk itself (parity_us, at the end of the row), so the walk is a known number, not a guess.
+			var parityStart = System.Diagnostics.Stopwatch.GetTimestamp();
 			var walkInWorld = new HashSet<uint>();
 			var walkByName = new Dictionary<string, int>(StringComparer.Ordinal);
 			foreach (var a in world.Actors)
@@ -1610,8 +1612,9 @@ namespace OpenRA.Mods.CA.Traits
 			var censusPositionable = new HashSet<uint>(unitCensus.Positionable.Where(a => !a.IsDead).Select(a => a.ActorID));
 			var positionableWrong = walkPositionable.Count(id => !censusPositionable.Contains(id)) + censusPositionable.Count(id => !walkPositionable.Contains(id));
 
+			var parityUs = (System.Diagnostics.Stopwatch.GetTimestamp() - parityStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 			hub.Sink.InfantryRejectRow(Array.IndexOf(world.Players, player), "unit_roll.csv",
-				$"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_census_parity,,,inworld={inWorldWrong};byname={byNameWrong};positionable={positionableWrong};stowed_gap={stowedGap};stowed={stowedIds.Count};stowed_dead={unitCensus.StowedDeadSkipped}",
+				$"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_census_parity,,,inworld={inWorldWrong};byname={byNameWrong};positionable={positionableWrong};stowed_gap={stowedGap};stowed={stowedIds.Count};stowed_dead={unitCensus.StowedDeadSkipped};parity_us={parityUs}",
 				world.WorldTick);
 		}
 

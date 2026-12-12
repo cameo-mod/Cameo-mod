@@ -98,7 +98,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var bot = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.cs");
 			Assert.That(bot, Does.Contain("public readonly int ModuleSpikeLogMs = 50;"));
-			Assert.That(bot, Does.Contain("RecordModuleCall(t, Stopwatch.GetTimestamp() - started, gcStart);"), "every module call, every AI, not only AI 0");
+			Assert.That(bot, Does.Contain("RecordModuleCall(t, Stopwatch.GetTimestamp() - started, gcStart, allocThread, allocProc);"), "every module call, every AI, not only AI 0");
 			Assert.That(bot, Does.Contain("[BOT-MODULE-SPIKE][WT {0}] seat={1}#{2} module={3} = {4:F1} ms {5}"));
 			Assert.That(bot, Does.Contain("[BOT-TICK-SPIKE][WT {0}] seat={1}#{2} mode={3} total={4:F1} ms modules={5:F1} drain={6:F1} other={7:F1} worst: {8} {9}"), "the part of the tick that no module timer saw");
 			Assert.That(bot, Does.Contain("ReportTickSpike(tickEnd - tickStart, tickEnd - drainStart, tickGcStart);"));

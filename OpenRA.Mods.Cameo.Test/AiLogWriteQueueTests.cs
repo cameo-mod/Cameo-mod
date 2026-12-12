@@ -380,7 +380,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(queue.TryEnqueue(new AiLogWriteRequest("unused.log", "unused-mutex", big, 3, "AiSituationLogWriterDev", false)), Is.False);
 			Assert.That(queue.Dropped, Is.EqualTo(1));
-			Assert.That(logs.ToArray(), Is.EqualTo(new[] { "[LOG-IO-DROP] writer=AiSituationLogWriterDev chars=41 reason=budget" }));
+			Assert.That(logs.ToArray(), Is.EqualTo(new[] { "[LOG-IO-DROP] writer=AiSituationLogWriterDev chars=41 reason=budget tick=3 pending=0 pending_chars=0" }));
 		}
 
 		// (n) _05 (Opus, Sonnet): every end-of-game writer's final record bypasses the text budget, and the same
@@ -410,7 +410,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(logs.Count, Is.EqualTo(0));
 
 			Assert.That(queue.TryEnqueue(new AiLogWriteRequest("unused.log", "unused-mutex", big, 6, writer, false)), Is.False);
-			Assert.That(logs.ToArray(), Is.EqualTo(new[] { "[LOG-IO-DROP] writer=" + writer + " chars=41 reason=budget" }));
+			Assert.That(logs.ToArray(), Is.EqualTo(new[] { "[LOG-IO-DROP] writer=" + writer + " chars=41 reason=budget tick=6 pending=0 pending_chars=0" }));
 		}
 
 		// (n) The end-of-game call sites: the writers need a World that the test project cannot build, so each
