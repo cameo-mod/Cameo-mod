@@ -785,6 +785,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				raidReservations[mission.MissionId] = world.WorldTick + Info.MissionReservationTicks;
 		}
 
+		// M2-c step 2 (proof 04 R1, R3): the building lane is GarrisonContest's. GarrisonDefense requests a building Unload here and this module
+		// dispatches it on a grant; a refusal queues nothing. A ChangeOwnerOnGarrisoner building is refused (the interim guard, kept until the
+		// dispatch-safe parting design is implemented and its strict on/off tests pass). A Mobile actor is the transport lane (LoadCargo), not ours.
+		public bool TryGrantBuildingUnload(IBot bot, Actor building)
+		{
+			if (IsTraitDisabled || building == null || building.IsDead || !building.IsInWorld || building.Owner != player)
+				return false;
+
+			if (building.Info.HasTraitInfo<Mobile>() || !building.Info.HasTraitInfo<Garrisonable>())
+				return false;
+
+			if (building.Info.HasTraitInfo<OpenRA.Mods.AS.Traits.ChangeOwnerOnGarrisonerInfo>())
+				return false;
+
+			if (building.Trait<Garrisonable>().IsEmpty())
+				return false;
+
+			bot.QueueOrder(new Order("Unload", building, false));
+			return true;
+		}
+
 		int LeaseHeartbeatTicks() => Math.Max(200, Info.ScanInterval * 4);
 	}
 }

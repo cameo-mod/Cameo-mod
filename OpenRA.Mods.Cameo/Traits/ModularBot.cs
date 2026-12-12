@@ -129,7 +129,14 @@ namespace OpenRA.Mods.Cameo.Traits
 		// AR-8: a queued order carries the context it was emitted under — the instanced issuer
 		// (`Type@ordinal`, or a provider's ambient IssueAs name) and the attack-response flag.
 		// The gate judges at ISSUE time, so the context travels with the order.
-		readonly LinkedList<(Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps)> orders = [];
+		readonly LinkedList<(Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps, int EnqueuedTick)> orders = [];
+
+		// M2-c step 2 (proof 04 R5): enqueue-to-dispatch latency per issuer, DEV only. Read by the DEV log, never by a decision.
+#if CAMEO_DEV_LOGGING
+		readonly DispatchLatencyWindow dispatchLatency = new();
+		readonly List<DispatchLatencyRow> dispatchRows = new();
+		long dispatchWindow = -1;
+#endif
 
 		OpenRA.Player player;
 		IBotActionBudget actionBudget;
@@ -355,7 +362,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			// (BotIssuer.IssueAs), otherwise the module ticking now is the issuer. `emergency` rides along —
 			// it describes the emission context, not the world state at issue.
 			var by = BotIssuer.Current ?? issuer;
-			Enqueue((Order: order, Issuer: by, Emergency: emergency, Stamps: CaptureStamps(by, order)));
+			Enqueue((Order: order, Issuer: by, Emergency: emergency, Stamps: CaptureStamps(by, order), EnqueuedTick: world.WorldTick));
 		}
 
 		// U2: identical routing to QueueOrder plus a disposition registration bound to the
@@ -368,11 +375,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				return false;
 
 			var by = BotIssuer.Current ?? issuer;
-			Enqueue((Order: order, Issuer: by, Emergency: emergency, Stamps: CaptureStamps(by, order)));
+			Enqueue((Order: order, Issuer: by, Emergency: emergency, Stamps: CaptureStamps(by, order), EnqueuedTick: world.WorldTick));
 			return true;
 		}
 
-		void Enqueue((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps) item)
+		void Enqueue((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps, int EnqueuedTick) item)
 		{
 			while (orders.Count >= info.MaxQueuedOrders)
 			{
@@ -781,6 +788,23 @@ namespace OpenRA.Mods.Cameo.Traits
 		void DrainOrders()
 		{
 			ReconcileLeaseConflicts();
+			#if CAMEO_DEV_LOGGING
+			// R5: one dispatch_latency row per issuer per 250-tick window, logged when the window index changes.
+			var latencyWindow = world.WorldTick / 250;
+			if (latencyWindow != dispatchWindow)
+			{
+				if (dispatchWindow >= 0)
+				{
+					dispatchLatency.Close(dispatchRows);
+					foreach (var row in dispatchRows)
+						Log.Write("debug", $"AI {player.InternalName}: dispatch_latency window_end={world.WorldTick} issuer={row.Issuer} n={row.Count} max={row.Max} p95={row.P95} window=250");
+					dispatchRows.Clear();
+				}
+
+				dispatchWindow = latencyWindow;
+			}
+#endif
+
 			// Ceiling of count / quotient without the (count + quotient - 1) sum, which can overflow.
 			var quotient = info.MinOrderQuotientPerTick;
 			var ordersToIssueThisTick = Math.Min(orders.Count / quotient + (orders.Count % quotient == 0 ? 0 : 1), orders.Count);
@@ -812,6 +836,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				// Routing released it — terminal for tracking. NOT engine acceptance,
 				// queue insertion or production completion (Sol 0CB8EF18 §1).
 				NotifyDisposition(true, item.Order, BotOrderOutcome.IssuedToWorld);
+#if CAMEO_DEV_LOGGING
+				dispatchLatency.Observe(item.Issuer, world.WorldTick - item.EnqueuedTick);
+#endif
 			}
 		}
 
