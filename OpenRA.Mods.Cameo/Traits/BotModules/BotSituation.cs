@@ -975,19 +975,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// TeamThreatBoard); every member's readers take the published values while the board serves.
 		TeamThreatBoard threatBoard;
 		TeamThreatArmyBoard armyBoard;
+		bool threatCoversAll; // fail closed: false unless the team board covers every enemy this bot's tables know
 
 		bool ThreatBoardServing => Info.UseThreatBoard && !IsTraitDisabled && threatBoard != null && armyBoard != null
-			&& threatBoard.Generation != int.MinValue && teamMember != null && fogMemory.TeamServing;
+			&& threatBoard.Generation != int.MinValue && threatCoversAll && teamMember != null && fogMemory.TeamServing;
 
 		const int ThreatBoardPageSteps = 256;
 
 		void FeedThreatBoards(RegionMemory regions, int tick)
 		{
+			threatCoversAll = false;
 			if (IsTraitDisabled || teamMember == null || !teamMember.Serve())
 				return;
 
 			var team = TeamBrain.For(player.World, player);
 			var memory = team.Board<TeamMemoryBoard>();
+			threatCoversAll = ThreatFeed.CoversEveryEnemy(memory.CoveredEnemies, regions.ByEnemy.Keys);
 			var memberList = memory.Members;
 			var alive = new List<bool>(memberList.Count);
 			var selfAt = -1;

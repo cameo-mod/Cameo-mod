@@ -394,6 +394,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// </summary>
 	public static class ThreatFeed
 	{
+		/// <summary>True when the team board covers every enemy the bot's own tables know. Otherwise the board is not a view of all of them, and the readers keep the per-bot path.</summary>
+		public static bool CoversEveryEnemy<T>(IEnumerable<T> covered, IEnumerable<T> known)
+		{
+			var set = new HashSet<T>(covered);
+			foreach (var enemy in known)
+				if (!set.Contains(enemy))
+					return false;
+
+			return true;
+		}
+
 		public static void Fill(int count, IReadOnlyList<RegionMemory.Region[]> tables, bool armyOnly, int tick, int staleAfterTicks,
 			int[] ground, int[] air, int[] staleness)
 		{
