@@ -100,9 +100,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>
 		/// Rung 2: from the existing scores, the fields that are not parked, not reserved for another MCV, outside every visible threat zone and reachable
-		/// for the MCV's locomotor; the McvLadderCA.FieldRouteTries nearest by straight line are routed (the McvSafe route, requireSafe, when MCV-SAFE is on)
-		/// and the shortest path whose thinned Via has at most BotMcvPlan.MaxPlanVia points (K1, never truncated) and whose deploy annulus holds a legal
-		/// cell is handed out. Needs DriveMcvSite and scored fields.
+		/// for the MCV's locomotor. M2-d 3c (Fable 3b review F1): with MCV-SAFE on they run in two tiers, the own side first (fields not in the enemy half,
+		/// the same half test as rung 1) and the enemy half only when the own-side tier handed out nothing (McvLadderCA.SelectByTier); with MCV-SAFE off
+		/// there is one tier, as before. Per tier the McvLadderCA.FieldRouteTries nearest by straight line are routed (the McvSafe route, requireSafe, when
+		/// MCV-SAFE is on) and the shortest path whose thinned Via has at most BotMcvPlan.MaxPlanVia points (K1, never truncated) and whose deploy annulus
+		/// holds a legal cell is handed out. N1: a field an ally's yard or refinery takes (ExpandFixPolicy.AllyExcluded) is not dropped but ordered behind
+		/// the others of its tier, for the straight-line picks and for the hand-out. Needs DriveMcvSite and scored fields.
 		/// </summary>
 		bool McvLadderField(Actor mcv, int now, out CPos site, out ImmutableArray<CPos> via)
 		{
@@ -115,10 +118,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var zones = McvLadderZones(now);
 			var reserved = McvReservationCenters(mcv.ActorID);
 			var radius = McvReservationRadius();
+			var safe = McvSafeBegin();
+			var expand = ExpandContext();
 			var tries = McvLadderCA.FieldRouteTries;
-			var picks = new FieldScore[tries];
-			var dists = new long[tries];
-			var n = 0;
+			var fields = new List<FieldScore>();
+			var candidates = new List<McvLadderCandidate>();
 			foreach (var f in LastScores)
 			{
 				if (parkedUntil.TryGetValue(f.Index, out var until) && now < until)
@@ -130,63 +134,62 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (pathFinder != null && locomotor != null && !pathFinder.PathMightExistForLocomotorBlockedByImmovable(locomotor, mcv.Location, f.Center))
 					continue;
 
-				// Keep the `tries` nearest, in order (a tie keeps the earlier field).
-				long d = (f.Center - mcv.Location).LengthSquared;
-				var at = n;
-				while (at > 0 && dists[at - 1] > d)
-					at--;
-
-				if (at >= tries)
-					continue;
-
-				for (var k = Math.Min(n, tries - 1); k > at; k--)
-				{
-					picks[k] = picks[k - 1];
-					dists[k] = dists[k - 1];
-				}
-
-				picks[at] = f;
-				dists[at] = d;
-				if (n < tries)
-					n++;
+				// F1: the enemy half is the lower tier (MCV-SAFE on only; McvSafeSiteInEnemyHalf's test, called on the bare cell with index -1 so rung 2 writes
+				// no MS-6 "refused" once-log: here the field is ordered later, not refused). N1: an ally's yard or refinery orders the field behind the others.
+				var enemyHalf = safe != null && McvSafeCellInEnemyHalf(safe, f.Center, -1);
+				var allyExcluded = expand is { AllyExclusion: true }
+					&& ExpandFixPolicy.AllyExcluded(f.Center, expand.AllyYards, expand.AllyRefineries, expand.ReservationRadius, Info.ClaimRadiusCells);
+				fields.Add(f);
+				candidates.Add(new McvLadderCandidate((f.Center - mcv.Location).LengthSquared, enemyHalf, allyExcluded));
 			}
 
-			if (n == 0)
+			if (fields.Count == 0)
 				return false;
 
-			var safe = McvSafeBegin();
-			var ok = new bool[n];
-			var cells = new int[n];
-			var routes = new List<CPos>[n];
-			var vias = new ImmutableArray<CPos>[n];
-			for (var i = 0; i < n; i++)
-			{
-				vias[i] = ImmutableArray<CPos>.Empty;
-				var center = picks[i].Center;
-				ok[i] = McvLadderRoute(safe, mcv, center, out routes[i], out cells[i])
-					&& (safe == null || McvPlanVia(safe, mcv, center, routes[i], out vias[i]))
-					&& ScalingDeployCellExists(mcv, center);
-			}
+			var handedVia = ImmutableArray<CPos>.Empty;
 
-			// The shortest path first; a field the hand-out refuses (parked by the streak, an ally's claim) gives way to the next.
-			while (true)
+			// One tier's picks (candidate indices, best first): route each, then hand out by McvLadderCA.NextHandOut (no ally exclusion first, then the
+			// shortest path); a field the hand-out refuses (parked by the streak, an ally's claim) gives way to the next. Returns the candidate index or -1.
+			int HandOutTier(int[] picks, int n)
 			{
-				var best = -1;
+				var ok = new bool[n];
+				var ally = new bool[n];
+				var cells = new int[n];
+				var routes = new List<CPos>[n];
+				var vias = new ImmutableArray<CPos>[n];
 				for (var i = 0; i < n; i++)
-					if (ok[i] && (best < 0 || cells[i] < cells[best]))
-						best = i;
+				{
+					vias[i] = ImmutableArray<CPos>.Empty;
+					ally[i] = candidates[picks[i]].AllyExcluded;
+					var center = fields[picks[i]].Center;
+					ok[i] = McvLadderRoute(safe, mcv, center, out routes[i], out cells[i])
+						&& (safe == null || McvPlanVia(safe, mcv, center, routes[i], out vias[i]))
+						&& ScalingDeployCellExists(mcv, center);
+				}
 
-				if (best < 0)
-					return false;
+				while (true)
+				{
+					var best = McvLadderCA.NextHandOut(ok, ally, cells, n);
+					if (best < 0)
+						return -1;
 
-				ok[best] = false;
-				if (!McvLadderHandOut(mcv, picks[best], safe, routes[best], vias[best], now))
-					continue;
+					ok[best] = false;
+					if (!McvLadderHandOut(mcv, fields[picks[best]], safe, routes[best], vias[best], now))
+						continue;
 
-				site = picks[best].Center;
-				via = vias[best];
-				return true;
+					handedVia = vias[best];
+					return picks[best];
+				}
 			}
+
+			// F1: the own-side tier first; the enemy-half tier only when it handed out nothing (one tier with MCV-SAFE off).
+			var handed = McvLadderCA.SelectByTier(candidates, safe != null, tries, HandOutTier);
+			if (handed < 0)
+				return false;
+
+			site = fields[handed].Center;
+			via = handedVia;
+			return true;
 		}
 
 		/// <summary>
@@ -230,6 +233,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		bool McvLadderHandOut(Actor mcv, FieldScore s, McvSafeContext safe, List<CPos> route, ImmutableArray<CPos> via, int tick)
 		{
+			// M2-d 3c (Fable 3b review N5): the same order as rung 1's planned-site loop (McvExpansionSite): RecordMcvSiteCandidate, then TrackMcvHandout (the
+			// streak advances and may park the field), then TryPublishLeaseClaim, which can still refuse. A refused claim therefore leaves the streak
+			// advanced, exactly as in rung 1, so both rungs park a field after the same number of hand-outs.
 			RecordMcvSiteCandidate(mcv, s, tick);
 			(mcvHandout, var park) = TrackMcvHandout(mcvHandout, s.Index, Info.McvMaxSiteHandouts);
 			if (park)
@@ -404,7 +410,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!mcv.IsInWorld)
 					continue;
 
-				if (track.StartWanted)
+				// N3 (Fable 3b review): after a full search found no cell, the re-scan waits one full scan time (ceil(cells / budget) planner ticks).
+				if (track.StartWanted && track.MayBegin(now, Info.McvLadderCellBudget))
 				{
 					var all = world.Map.AllCells;
 					track.Begin(mcv.Location, McvLadderCA.SpiralCells(McvLadderCA.CoverRadius(mcv.Location, all.TopLeft, all.BottomRight)));
@@ -423,7 +430,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					mcvLadderNow = now;
 					budget -= track.Spiral.Step(budget, mcvLadderOnMap, mcvLadderCellTest);
 					mcvLadderSubject = null;
-					track.AfterStep();
+					track.AfterStep(now);
 				}
 
 #if CAMEO_DEV_LOGGING

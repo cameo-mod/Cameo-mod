@@ -11,10 +11,29 @@
 // M2-d commit 3b (M2D_MCV_SINGLE_ISSUER_COMMIT_PLAN_01 section 3b, DESIGN_02 section 1): the never-wander ladder's pure decisions. No world, no RNG.
 // The world side (field routes, cell legality, visible threats) lives in ExpansionPlannerBotModule.McvLadder.cs (Cameo assembly).
 using System;
+using System.Collections.Generic;
 using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
+	/// <summary>
+	/// M2-d 3c: one rung-2 candidate for the pure tier selection (<see cref="McvLadderCA.SelectByTier"/>): its squared straight-line distance from the MCV,
+	/// whether it lies in the enemy half (F1; MCV-SAFE on only), whether an ally's yard or refinery takes it (N1).
+	/// </summary>
+	public readonly struct McvLadderCandidate
+	{
+		public readonly long Distance;
+		public readonly bool EnemyHalf;
+		public readonly bool AllyExcluded;
+
+		public McvLadderCandidate(long distance, bool enemyHalf, bool allyExcluded)
+		{
+			Distance = distance;
+			EnemyHalf = enemyHalf;
+			AllyExcluded = allyExcluded;
+		}
+	}
+
 	/// <summary>The ladder's answer for an MCV whose planned site (rung 1) failed. Retreat is not a rung (DESIGN_02 section 1): rungs 3 and 4 deploy.</summary>
 	public enum McvLadderRung
 	{
@@ -65,10 +84,107 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public const int NoOrderTicks = 600;
 
 		/// <summary>
-		/// Compute budget for rung 2: at most this many pathfinder routes per ask (the nearest fields by straight line, then the shortest path among
-		/// them), the same count as the planned-site loop's attempts, so the ask costs what today's ask costs.
+		/// Compute budget for rung 2: at most this many pathfinder routes per tier and ask (the nearest fields by straight line, then the shortest path among
+		/// them), the same count as the planned-site loop's attempts, so the ask costs what today's ask costs. M2-d 3c (Fable 3b review F1): with MCV-SAFE on,
+		/// rung 2 runs in two tiers (own side, then the enemy half), so an ask whose whole own-side tier handed out nothing routes at most this many more.
 		/// </summary>
 		public const int FieldRouteTries = 3;
+
+		/// <summary>
+		/// M2-d 3c (F1): rung 2's tiers with MCV-SAFE on. Tier 0 = the own side, tier 1 = the enemy half, offered only when tier 0 handed out nothing (the USER
+		/// rule: the enemy half is a lower tier, never a ban). With MCV-SAFE off there is no half test, so every field is tier 0 and there is one tier.
+		/// </summary>
+		public const int FieldTiers = 2;
+
+		/// <summary>F1: the rung-2 tier of a field: 1 = the enemy half while MCV-SAFE is on, else 0.</summary>
+		public static int FieldTier(bool safeOn, bool enemyHalf) => safeOn && enemyHalf ? 1 : 0;
+
+		/// <summary>F1: how many rung-2 tiers run: two with MCV-SAFE on, one with it off.</summary>
+		public static int TierCount(bool safeOn) => safeOn ? FieldTiers : 1;
+
+		/// <summary>
+		/// M2-d 3c (Fable 3b review N1): the order inside one tier. A field no ally excludes (ExpandFixPolicy.AllyExcluded: an ally's yard or refinery) comes
+		/// before one an ally excludes; then the smaller key (distance or path length). True only when <paramref name="a"/> is strictly before
+		/// <paramref name="b"/>, so a tie keeps the earlier field.
+		/// </summary>
+		public static bool FieldBefore(bool allyA, long a, bool allyB, long b) => allyA != allyB ? allyB : a < b;
+
+		/// <summary>
+		/// F1 + N1: the candidates of tier <paramref name="tier"/>, the best <c>picks.Length</c> by <see cref="FieldBefore"/> on the straight-line distance, in
+		/// order, as candidate indices written into <paramref name="picks"/>. Returns how many were written. A tie keeps the earlier candidate.
+		/// </summary>
+		public static int TierPicks(IReadOnlyList<McvLadderCandidate> candidates, bool safeOn, int tier, int[] picks)
+		{
+			var n = 0;
+			for (var i = 0; i < candidates.Count; i++)
+			{
+				var c = candidates[i];
+				if (FieldTier(safeOn, c.EnemyHalf) != tier)
+					continue;
+
+				var at = n;
+				while (at > 0 && FieldBefore(c.AllyExcluded, c.Distance, candidates[picks[at - 1]].AllyExcluded, candidates[picks[at - 1]].Distance))
+					at--;
+
+				if (at >= picks.Length)
+					continue;
+
+				for (var k = Math.Min(n, picks.Length - 1); k > at; k--)
+					picks[k] = picks[k - 1];
+
+				picks[at] = i;
+				if (n < picks.Length)
+					n++;
+			}
+
+			return n;
+		}
+
+		/// <summary>
+		/// N1: among the routed picks still open (<paramref name="ok"/>), the next to hand out: a field no ally excludes before one an ally excludes, then the
+		/// shortest path; a tie keeps the earlier pick. -1 = none left.
+		/// </summary>
+		public static int NextHandOut(bool[] ok, bool[] ally, int[] pathCells, int n)
+		{
+			var best = -1;
+			for (var i = 0; i < n; i++)
+				if (ok[i] && (best < 0 || FieldBefore(ally[i], pathCells[i], ally[best], pathCells[best])))
+					best = i;
+
+			return best;
+		}
+
+		/// <summary>
+		/// M2-d 3c (Fable 3b review F1): rung 2's selection by tier. The tiers run in order (<see cref="TierCount"/>); each takes its best
+		/// <paramref name="tries"/> candidates (<see cref="TierPicks"/>) and hands them to <paramref name="tryTier"/>(picks, count), which routes and hands out
+		/// and returns the handed-out candidate index or -1. The enemy-half tier is reached only when the own-side tier handed out nothing (no candidate, or
+		/// none routed and accepted). Returns the handed-out candidate index, or -1 when no tier handed one out. Pure: the world side is the callback.
+		/// </summary>
+		public static int SelectByTier(IReadOnlyList<McvLadderCandidate> candidates, bool safeOn, int tries, Func<int[], int, int> tryTier)
+		{
+			var picks = new int[Math.Max(1, tries)];
+			var tiers = TierCount(safeOn);
+			for (var tier = 0; tier < tiers; tier++)
+			{
+				var n = TierPicks(candidates, safeOn, tier, picks);
+				if (n == 0)
+					continue;
+
+				var handed = tryTier(picks, n);
+				if (handed >= 0)
+					return handed;
+			}
+
+			return -1;
+		}
+
+		/// <summary>
+		/// M2-d 3c (Fable 3b review N3): after a full search found no cell, a new full search may begin no sooner than one full scan time after the last one
+		/// ended. Full scan time = <see cref="Steps"/>(cells, budget) = ceil(cells / McvLadderCellBudget) planner ticks (the planner ticks every world tick),
+		/// derived from the existing budget: no new constant. <paramref name="endedAt"/> &lt; 0 = no search has ended: due.
+		/// </summary>
+		public static bool RescanDue(int endedAt, long cells, int cellBudget, int now) =>
+			endedAt < 0 || (long)now - endedAt >= Steps(cells, cellBudget);
 
 		/// <summary>The cause the DEV line gives for the ladder's only Deferred (BotMcvPlan carries no cause field).</summary>
 		public const string CauseCellBudget = "cell_budget";
@@ -236,6 +352,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>The last full search found no cell. It stays set during a re-scan, so the answer stays NoLegalSite until a cell is found.</summary>
 		public bool Exhausted { get; private set; }
 
+		/// <summary>N3: the planner tick the current search ended (-1 = it has not ended, or none began). Read only to space the re-scans of an exhausted search.</summary>
+		public int ScanEndedAt { get; private set; } = -1;
+
 		/// <summary>The tick the fail clock runs from (-1 = not running).</summary>
 		public int WaitSince { get; private set; } = -1;
 
@@ -263,7 +382,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			}
 		}
 
-		/// <summary>The danger trigger or a failed site: a search is wanted unless one runs or has a cell. An exhausted search is wanted again (a re-scan).</summary>
+		/// <summary>
+		/// The danger trigger or a failed site: a search is wanted unless one runs or has a cell. An exhausted search is wanted again (a re-scan), which the
+		/// planner's tick begins only once <see cref="MayBegin"/> allows it (N3).
+		/// </summary>
 		public void Want()
 		{
 			if (Spiral == null || (Spiral.Done && !Spiral.Found.HasValue))
@@ -275,13 +397,26 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			Spiral = new McvSpiralCursor(origin, total);
 			StartWanted = false;
+			ScanEndedAt = -1;
 		}
 
-		/// <summary>After a step: a finished search with no cell is the end of the ladder; one with a cell clears it.</summary>
-		public void AfterStep()
+		/// <summary>
+		/// M2-d 3c (Fable 3b review N3): may the wanted search begin at <paramref name="now"/>? Always, unless the last full search found no cell: then only
+		/// one full scan time (<see cref="McvLadderCA.RescanDue"/>, ceil(that search's cells / budget) planner ticks) after it ended. Until then the answer
+		/// stays NoLegalSite (rung 3 is still judged on every ask) and the wish waits.
+		/// </summary>
+		public bool MayBegin(int now, int cellBudget) =>
+			!Exhausted || Spiral == null || McvLadderCA.RescanDue(ScanEndedAt, Spiral.Total, cellBudget, now);
+
+		/// <summary>After a step at planner tick <paramref name="now"/>: a finished search with no cell is the end of the ladder; one with a cell clears it. The end tick is kept (N3).</summary>
+		public void AfterStep(int now)
 		{
 			if (Spiral != null && Spiral.Done)
+			{
 				Exhausted = !Spiral.Found.HasValue;
+				if (ScanEndedAt < 0)
+					ScanEndedAt = now;
+			}
 		}
 
 		/// <summary>The found cell is no longer legal or safe at the ask (one cell judged, never a search): the next planner tick searches again.</summary>

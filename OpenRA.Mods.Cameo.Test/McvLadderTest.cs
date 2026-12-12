@@ -94,7 +94,7 @@ namespace OpenRA.Mods.Cameo.Test
 			t.Begin(C(10, 10), McvLadderCA.SpiralCells(2));
 			Assert.That(t.StartWanted, Is.False);
 			t.Spiral.Step(400, OnMap, c => c == C(11, 11));
-			t.AfterStep();
+			t.AfterStep(0);
 			Assert.That(t.FoundCell, Is.EqualTo(C(11, 11)));
 			Assert.That(t.Ask(false, false), Is.EqualTo(McvLadderRung.SpiralCell));
 			Assert.That(t.Ask(false, true), Is.EqualTo(McvLadderRung.OwnCell), "the own cell still beats the spiral cell");
@@ -222,7 +222,7 @@ namespace OpenRA.Mods.Cameo.Test
 			{
 				Assert.That(t.Ask(false, false), Is.EqualTo(McvLadderRung.CellBudget), "an ask before the search ends: the compute bound");
 				t.Spiral.Step(10, c => c.X >= 0 && c.Y >= 0 && c.X <= 7 && c.Y <= 7, Never);
-				t.AfterStep();
+				t.AfterStep(ticks);
 				ticks++;
 			}
 
@@ -238,7 +238,7 @@ namespace OpenRA.Mods.Cameo.Test
 			t.Begin(C(3, 3), 64);
 			Assert.That(t.Ask(false, false), Is.EqualTo(McvLadderRung.NoCellAnywhere), "still NoLegalSite while the re-scan runs");
 			RunToEnd(t.Spiral, 400, OnMap, Never);
-			t.AfterStep();
+			t.AfterStep(1000);
 			Assert.That(t.Ask(false, false), Is.EqualTo(McvLadderRung.NoCellAnywhere));
 			Assert.That(t.TakeNoCellRow(), Is.False, "once per MCV");
 
@@ -246,7 +246,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(t.Ask(false, true), Is.EqualTo(McvLadderRung.OwnCell));
 			t.Begin(C(3, 3), 64);
 			RunToEnd(t.Spiral, 400, OnMap, c => c == C(4, 4));
-			t.AfterStep();
+			t.AfterStep(2000);
 			Assert.That(t.Exhausted, Is.False);
 			Assert.That(t.Ask(false, false), Is.EqualTo(McvLadderRung.SpiralCell));
 
@@ -276,8 +276,9 @@ namespace OpenRA.Mods.Cameo.Test
 			// The wiring: rung 2 thins through McvPlanVia (the same K1 + W1 leg test as rung 1); a false result drops that field, and with none left the
 			// ask goes on to rung 3.
 			var field = Section(Ladder(), "bool McvLadderField(Actor mcv,", "bool McvLadderRoute(");
-			Assert.That(field, Does.Contain("ok[i] = McvLadderRoute(safe, mcv, center, out routes[i], out cells[i])\n\t\t\t\t\t&& (safe == null || McvPlanVia(safe, mcv, center, routes[i], out vias[i]))\n"
-				+ "\t\t\t\t\t&& ScalingDeployCellExists(mcv, center);"));
+			// M2-d 3c: the routing sits in the per-tier local function HandOutTier (F1), one level deeper.
+			Assert.That(field, Does.Contain("ok[i] = McvLadderRoute(safe, mcv, center, out routes[i], out cells[i])\n\t\t\t\t\t\t&& (safe == null || McvPlanVia(safe, mcv, center, routes[i], out vias[i]))\n"
+				+ "\t\t\t\t\t\t&& ScalingDeployCellExists(mcv, center);"));
 			Assert.That(field, Does.Not.Contain("Take(").And.Not.Contain("RemoveRange(").And.Not.Contain("Slice("), "never cut short");
 			var tries = field.IndexOf("var tries = McvLadderCA.FieldRouteTries;", StringComparison.Ordinal);
 			Assert.That(tries, Is.GreaterThan(0), "at most FieldRouteTries routes per ask");
@@ -345,6 +346,170 @@ namespace OpenRA.Mods.Cameo.Test
 			var issuer = Bots("ExpansionPlannerBotModule.McvIssuer.cs");
 			Assert.That(issuer, Does.Contain("var passable = McvLegPassable(mcv);"));
 			Assert.That(issuer, Does.Contain("return cell => locomotor.MovementCostForCell(cell) != OpenRA.Mods.Common.Pathfinder.PathGraph.MovementCostForUnreachableCell;"));
+		}
+
+		// ---- 3c F1: rung 2 keeps the enemy-half tier (pure + pin) --------------------------------------------------------------------------------------
+
+		static McvLadderCandidate Cand(long distance, bool enemyHalf = false, bool ally = false) => new(distance, enemyHalf, ally);
+
+		[Test]
+		public void F1_RungTwoOffersTheEnemyHalfOnlyWhenTheOwnSideHandsOutNothing()
+		{
+			// 0: own side, far. 1: enemy half, near. 2: enemy half, nearer still.
+			var candidates = new List<McvLadderCandidate> { Cand(400), Cand(25, true), Cand(9, true) };
+			var tried = new List<int[]>();
+			int AcceptAll(int[] picks, int n)
+			{
+				tried.Add(picks.AsSpan(0, n).ToArray());
+				return picks[0];
+			}
+
+			Assert.That(McvLadderCA.SelectByTier(candidates, true, 3, AcceptAll), Is.EqualTo(0), "the farther own-side field beats the nearer enemy-half fields");
+			Assert.That(tried, Has.Count.EqualTo(1), "the enemy-half tier is not even routed");
+			Assert.That(tried[0], Is.EqualTo(new[] { 0 }));
+
+			// The own-side tier hands out nothing (no route, park, claim refused): the enemy half is offered, nearest first.
+			tried.Clear();
+			int RefuseOwnSide(int[] picks, int n)
+			{
+				tried.Add(picks.AsSpan(0, n).ToArray());
+				return candidates[picks[0]].EnemyHalf ? picks[0] : -1;
+			}
+
+			Assert.That(McvLadderCA.SelectByTier(candidates, true, 3, RefuseOwnSide), Is.EqualTo(2));
+			Assert.That(tried, Has.Count.EqualTo(2));
+			Assert.That(tried[0], Is.EqualTo(new[] { 0 }), "tier 0 first");
+			Assert.That(tried[1], Is.EqualTo(new[] { 2, 1 }), "then tier 1, nearest first");
+
+			// No own-side candidate at all: the enemy half is used.
+			Assert.That(McvLadderCA.SelectByTier(new List<McvLadderCandidate> { Cand(25, true) }, true, 3, AcceptAll), Is.EqualTo(0));
+
+			// Nothing handed out in either tier: no field (the ask goes on to rung 3).
+			Assert.That(McvLadderCA.SelectByTier(candidates, true, 3, (p, n) => -1), Is.EqualTo(-1));
+
+			// MCV-SAFE off: no half test today, one tier, nearest first, as before 3c.
+			tried.Clear();
+			Assert.That(McvLadderCA.SelectByTier(candidates, false, 3, AcceptAll), Is.EqualTo(2));
+			Assert.That(tried, Has.Count.EqualTo(1));
+			Assert.That(tried[0], Is.EqualTo(new[] { 2, 1, 0 }));
+			Assert.That(McvLadderCA.TierCount(false), Is.EqualTo(1));
+			Assert.That(McvLadderCA.TierCount(true), Is.EqualTo(McvLadderCA.FieldTiers));
+			Assert.That(McvLadderCA.FieldTier(false, true), Is.Zero);
+			Assert.That(McvLadderCA.FieldTier(true, true), Is.EqualTo(1));
+
+			// At most FieldRouteTries picks per tier, the nearest; a tie keeps the earlier candidate.
+			var many = new List<McvLadderCandidate> { Cand(50), Cand(10), Cand(40), Cand(10), Cand(30) };
+			var top = new int[3];
+			Assert.That(McvLadderCA.TierPicks(many, true, 0, top), Is.EqualTo(3));
+			Assert.That(top, Is.EqualTo(new[] { 1, 3, 4 }));
+
+			// The wiring: rung 2 builds the candidates with rung 1's half test and runs the tiers through SelectByTier.
+			var field = Section(Ladder(), "bool McvLadderField(Actor mcv,", "bool McvLadderRoute(");
+			Assert.That(field, Does.Contain("var enemyHalf = safe != null && McvSafeCellInEnemyHalf(safe, f.Center, -1);"));
+			Assert.That(field, Does.Contain("candidates.Add(new McvLadderCandidate((f.Center - mcv.Location).LengthSquared, enemyHalf, allyExcluded));"));
+			Assert.That(field, Does.Contain("var handed = McvLadderCA.SelectByTier(candidates, safe != null, tries, HandOutTier);"));
+			Assert.That(field.IndexOf("McvLadderCA.SelectByTier(", StringComparison.Ordinal), Is.GreaterThan(field.IndexOf("int HandOutTier(int[] picks, int n)", StringComparison.Ordinal)));
+			Assert.That(Count(field, "McvLadderHandOut("), Is.EqualTo(1), "every hand-out goes through the tiers");
+			Assert.That(Bots("ExpansionPlannerBotModule.McvSafe.cs"), Does.Contain("bool McvSafeSiteInEnemyHalf(McvSafeContext ctx, FieldScore f) => McvSafeCellInEnemyHalf(ctx, f.Center, f.Index);"),
+				"rung 2's test is rung 1's predicate on the bare cell");
+		}
+
+		// ---- 3c N1: an ally-excluded field is ordered behind the others of its tier (pure + pin) ---------------------------------------------------------
+
+		[Test]
+		public void N1_AnAllyExcludedFieldComesLastInItsTier()
+		{
+			Assert.That(McvLadderCA.FieldBefore(false, 100, true, 1), Is.True, "no ally exclusion first, whatever the distance");
+			Assert.That(McvLadderCA.FieldBefore(true, 1, false, 100), Is.False);
+			Assert.That(McvLadderCA.FieldBefore(true, 1, true, 2), Is.True, "then the distance");
+			Assert.That(McvLadderCA.FieldBefore(false, 5, false, 5), Is.False, "a tie keeps the earlier field");
+
+			// The straight-line picks: the ally-excluded nearest field is not dropped but goes behind.
+			var candidates = new List<McvLadderCandidate> { Cand(4, ally: true), Cand(100), Cand(49) };
+			var picks = new int[3];
+			Assert.That(McvLadderCA.TierPicks(candidates, true, 0, picks), Is.EqualTo(3));
+			Assert.That(picks, Is.EqualTo(new[] { 2, 1, 0 }));
+
+			// Only ally-excluded fields in the tier: they are still offered (not a ban).
+			Assert.That(McvLadderCA.SelectByTier(new List<McvLadderCandidate> { Cand(4, ally: true) }, true, 3, (p, n) => p[0]), Is.EqualTo(0));
+
+			// The hand-out order after routing: no ally exclusion first, then the shortest path; a refused pick gives way to the next.
+			var ok = new[] { true, true, true };
+			var ally = new[] { true, false, false };
+			var cells = new[] { 5, 40, 30 };
+			Assert.That(McvLadderCA.NextHandOut(ok, ally, cells, 3), Is.EqualTo(2));
+			ok[2] = false;
+			Assert.That(McvLadderCA.NextHandOut(ok, ally, cells, 3), Is.EqualTo(1));
+			ok[1] = false;
+			Assert.That(McvLadderCA.NextHandOut(ok, ally, cells, 3), Is.EqualTo(0), "the ally-excluded field last, not dropped");
+			ok[0] = false;
+			Assert.That(McvLadderCA.NextHandOut(ok, ally, cells, 3), Is.EqualTo(-1));
+
+			// The wiring: rung 2 reads the ally exclusion the field gate reads (ExpandFixPolicy.AllyExcluded) and hands out through NextHandOut.
+			var field = Section(Ladder(), "bool McvLadderField(Actor mcv,", "bool McvLadderRoute(");
+			Assert.That(field, Does.Contain("var allyExcluded = expand is { AllyExclusion: true }\n\t\t\t\t\t&& ExpandFixPolicy.AllyExcluded(f.Center, expand.AllyYards, expand.AllyRefineries, expand.ReservationRadius, Info.ClaimRadiusCells);"));
+			Assert.That(field, Does.Contain("var best = McvLadderCA.NextHandOut(ok, ally, cells, n);"));
+		}
+
+		// ---- 3c N3: no endless re-scan after NoCellAnywhere (pure + pin) --------------------------------------------------------------------------------
+
+		[Test]
+		public void N3_AReScanWaitsOneFullScanTime()
+		{
+			Assert.That(McvLadderCA.RescanDue(-1, 64, 10, 0), Is.True, "no search ended: due");
+			Assert.That(McvLadderCA.RescanDue(100, 64, 10, 106), Is.False, "ceil(64 / 10) = 7 ticks");
+			Assert.That(McvLadderCA.RescanDue(100, 64, 10, 107), Is.True);
+			Assert.That(McvLadderCA.RescanDue(100, 16641, 400, 100 + 42), Is.True, "ceil(16641 / 400) = 42");
+			Assert.That(McvLadderCA.RescanDue(100, 16641, 400, 100 + 41), Is.False);
+
+			var t = new McvLadderTrack();
+			Assert.That(t.MayBegin(0, 10), Is.True, "nothing exhausted: a search begins at once");
+			t.Ask(false, false);
+			t.Begin(C(3, 3), 64);
+			RunToEnd(t.Spiral, 10, OnMap, Never);
+			t.AfterStep(500);
+			Assert.That(t.Exhausted, Is.True);
+			Assert.That(t.ScanEndedAt, Is.EqualTo(500));
+
+			// The next ask wants a re-scan; the tick may begin it only one full scan time (7 ticks at budget 10) after the end.
+			Assert.That(t.Ask(false, false), Is.EqualTo(McvLadderRung.NoCellAnywhere));
+			Assert.That(t.StartWanted, Is.True);
+			Assert.That(t.MayBegin(506, 10), Is.False);
+			Assert.That(t.Ask(false, false), Is.EqualTo(McvLadderRung.NoCellAnywhere), "the answer stays NoLegalSite while the re-scan waits");
+			Assert.That(t.Ask(false, true), Is.EqualTo(McvLadderRung.OwnCell), "rung 3 is still judged on every ask");
+			Assert.That(t.MayBegin(507, 10), Is.True);
+			t.Begin(C(3, 3), 64);
+			Assert.That(t.ScanEndedAt, Is.EqualTo(-1), "a new search has not ended");
+
+			// A search that found a cell, or a reset, never waits.
+			var f = new McvLadderTrack();
+			f.Begin(C(3, 3), 64);
+			RunToEnd(f.Spiral, 10, OnMap, c => c == C(4, 4));
+			f.AfterStep(10);
+			f.FoundStale();
+			Assert.That(f.MayBegin(11, 10), Is.True);
+
+			// The wiring: the planner's tick begins a wanted search only when MayBegin allows it, and the step records its end tick.
+			var tick = Section(Ladder(), "void McvLadderTick()", "#if CAMEO_DEV_LOGGING");
+			Assert.That(tick, Does.Contain("if (track.StartWanted && track.MayBegin(now, Info.McvLadderCellBudget))"));
+			Assert.That(tick, Does.Contain("track.AfterStep(now);"));
+		}
+
+		// ---- 3c N5: rung 2's hand-out keeps rung 1's order (pin) ---------------------------------------------------------------------------------------
+
+		[Test]
+		public void N5_RungTwoAdvancesTheStreakBeforeTheClaimLikeRungOne()
+		{
+			var handOut = Section(Ladder(), "bool McvLadderHandOut(Actor mcv,", "bool McvLadderCellOk(Actor mcv,");
+			var planner = Bots("ExpansionPlannerBotModule.cs");
+			var rungOne = Section(planner, "RecordMcvSiteCandidate(mcv, s, tick);", "LastMcvSite = s.Center;");
+			foreach (var (name, part) in new[] { ("rung 1", rungOne), ("rung 2", handOut) })
+			{
+				var streak = part.IndexOf("(mcvHandout, var park) = TrackMcvHandout(mcvHandout, s.Index, Info.McvMaxSiteHandouts);", StringComparison.Ordinal);
+				var claim = part.IndexOf("if (!TryPublishLeaseClaim(mcv, s.Center))", StringComparison.Ordinal);
+				Assert.That(streak, Is.GreaterThanOrEqualTo(0), name);
+				Assert.That(claim, Is.GreaterThan(streak), name + ": the streak advances, then the claim may refuse");
+			}
 		}
 
 		// ---- M4 and the 600-tick fail check (pure) -----------------------------------------------------------------------------------------------------

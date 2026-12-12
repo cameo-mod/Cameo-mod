@@ -306,6 +306,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			AppendNumber(builder, "conflicts", g.Conflicts);
 			AppendNumber(builder, "crossed", g.Crossed);
 			AppendNumber(builder, "unattributed", g.Unattributed);
+
+			// M2-d 3c (Fable commit-2 review A2, switch McvSingleIssuer): MCV orders a foreign issuer gave (refused at the gate) and MCV orders with no issuer.
+			// The DEV check requires both 0; a non-zero mcv_foreign_refused is a selector that still picks MCVs (fix it there). Both stay 0 with the switch off.
+			AppendNumber(builder, "mcv_foreign_refused", g.McvForeignRefused);
+			AppendNumber(builder, "mcv_unattributed", g.McvUnattributed);
 			AppendNumber(builder, "dropped_full_queue", bot.DroppedOrders);
 			AppendArrayPropertyStart(builder, "pairs");
 			var i = 0;
