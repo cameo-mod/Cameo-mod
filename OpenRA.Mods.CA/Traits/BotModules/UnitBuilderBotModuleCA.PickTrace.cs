@@ -108,7 +108,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!Info.UnitPickTrace)
 				return;
 
-			PickTraceFillRow(queue, refused, UnitPickArbiter.ResultNone, UnitPickArbiter.RuleNoPick, "no_candidate", null, held, -1, -1, batch, 0);
+			PickTraceFillRow(queue, refused, UnitPickArbiter.ResultNone, UnitPickArbiter.RuleNoPick, "none_affordable", null, held, -1, -1, batch, 0);
 		}
 
 		// A post-draw refusal: the gate that said no (ShouldBuildReject, headroom, capturer, aircraft, afford_cash); gateCost / fullCost are -1 before the cost is known.
