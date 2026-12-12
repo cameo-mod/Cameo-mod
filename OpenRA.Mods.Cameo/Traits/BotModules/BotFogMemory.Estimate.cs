@@ -165,8 +165,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!removalHookInstalled)
 			{
 				removalHookInstalled = true;
+#if CAMEO_DEV_LOGGING
+				viewer.World.ActorRemoved += OnActorRemovedTimed;
+				viewer.World.ActorAdded += OnActorAddedTimed;
+#else
 				viewer.World.ActorRemoved += OnActorRemoved;
 				viewer.World.ActorAdded += OnActorAdded;
+#endif
 			}
 
 			// The learned settings are applied to the core's Settings once per pass in AdvanceEstimate, the only place it reads them.
@@ -303,6 +308,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// read and no allocation beyond the note; nothing here scans the world.
 		/// </summary>
 		internal void NoteKill(Actor victim)
+		{
+#if CAMEO_DEV_LOGGING
+			EstimateKillNoteStart();
+			NoteKillBody(victim);
+			EstimateKillNoteStop();
+#else
+			NoteKillBody(victim);
+#endif
+		}
+
+		void NoteKillBody(Actor victim)
 		{
 			if (!EstimateOn || victim == null)
 				return;

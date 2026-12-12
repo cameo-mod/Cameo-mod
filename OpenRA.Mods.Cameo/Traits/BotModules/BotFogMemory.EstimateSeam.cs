@@ -30,7 +30,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool estimatePublished;
 
 		/// <summary>The published pass; null until the first full pass was swapped in (and again after a load, until the first pass).</summary>
-		internal EnemyEstimateFrame EstimateCurrent => estimatePublished ? estimateFront : null;
+		internal EnemyEstimateFrame EstimateCurrent
+		{
+			get
+			{
+
+#if CAMEO_DEV_LOGGING
+				EstimateSeamReads++;
+#endif
+				return estimatePublished ? estimateFront : null;
+			}
+		}
+
+		/// <summary>The place query of the seam on the published frame; 0 while not armed. The caller clamps the cell to the map. DEV builds time and count it.</summary>
+		internal long EstimateUnlocatedAt(CPos cell)
+		{
+			var frame = EstimateCurrent;
+			if (frame == null)
+				return 0;
+
+
+#if CAMEO_DEV_LOGGING
+			return EstimateUnlocatedAtTimed(frame, cell);
+#else
+			return frame.UnlocatedAt(cell);
+#endif
+		}
 
 		/// <summary>The estimate runs and a full pass is published.</summary>
 		internal bool EstimateArmed => EstimateOn && estimatePublished;

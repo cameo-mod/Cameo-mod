@@ -684,11 +684,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		long IBotEnemyStrengthEstimate.EnemyArmy(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.Army(fogMemory.EstimateSlot(enemy)) ?? 0;
 		long IBotEnemyStrengthEstimate.EnemyArmyTotal => fogMemory.EstimateCurrent?.Total ?? 0;
 		long IBotEnemyStrengthEstimate.UnlocatedArmy(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.Unlocated(fogMemory.EstimateSlot(enemy)) ?? 0;
-		long IBotEnemyStrengthEstimate.UnlocatedAt(CPos cell) => fogMemory.EstimateCurrent?.UnlocatedAt(player.World.Map.Clamp(cell)) ?? 0;
+		long IBotEnemyStrengthEstimate.UnlocatedAt(CPos cell) => fogMemory.EstimateUnlocatedAt(player.World.Map.Clamp(cell));
 		long IBotEnemyStrengthEstimate.SeenNow(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.SeenNow(fogMemory.EstimateSlot(enemy)) ?? 0;
 		int IBotEnemyStrengthEstimate.AgeTicks(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.AgeTicks(fogMemory.EstimateSlot(enemy)) ?? int.MaxValue;
 		long IBotEnemyStrengthEstimate.ProductionRateMilli(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.RateMilli(fogMemory.EstimateSlot(enemy)) ?? 0;
 		// E1-b seam end.
+
+#if CAMEO_DEV_LOGGING
+		// E1-c (DEV row estimate_compare): the prior of the crawl parity floor, as the planner scales it by difficulty (a yaml read, cached; no planner state).
+		int estimateCompareFloorPrior = -1;
+		int EstimateCompareFloorPrior()
+		{
+			if (estimateCompareFloorPrior < 0)
+			{
+				var planner = player.PlayerActor.Info.TraitInfos<ExpansionPlannerBotModuleInfo>().FirstOrDefault();
+				estimateCompareFloorPrior = planner == null ? 0
+					: Math.Max(0, BotDifficultyLadder.Scale(planner.ArmyParityPctEasy, planner.ArmyParityPctHard, player, planner.ArmyParityPctHard));
+			}
+
+			return estimateCompareFloorPrior;
+		}
+
+#endif
 
 		// E1 (lead ruling 2026-10-12): the sticky air-intel latch — enemy InternalNames whose
 		// air capability was fog-fairly seen this match. Deliberately not in MasterAiBotSavedState:
@@ -1882,6 +1899,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			};
 			Situation = situation;
 			pendingSituations.Add(situation);
+#if CAMEO_DEV_LOGGING
+			// E1-c (DEV only, values only): what the readers use today beside what they would use with the estimate. After the publish, so the region threat reads this rebuild.
+			long estimateCompareBuildings = 0;
+			foreach (var estimateProfile in profiles.Values)
+				estimateCompareBuildings += Math.Max(0, (long)estimateProfile.ProductionBuildings);
+
+			fogMemory?.EstimateCompare(tick, target, teamParity.RatioPct, enemyArmy, EstimateCompareFloorPrior(), this,
+				estimateCompareBuildings * Info.PersonalityLeadEnemyProductionPerBuildingPerMin, ticksPerGameMin);
+#endif
 			if (pendingSituations.Count > 2000)
 				pendingSituations.RemoveRange(1000, pendingSituations.Count - 2000);
 		}

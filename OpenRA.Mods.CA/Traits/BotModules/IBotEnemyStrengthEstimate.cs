@@ -138,6 +138,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool Known(int slot) => slot >= 0 && slot < enemy.Length && enemy[slot];
 
+		/// <summary>The enemy's base point of this pass (the mean cell of its remembered base buildings; never a path target). False when the slot is no living enemy or no base building is remembered.</summary>
+		public bool TryBasePoint(int slot, out CPos cell)
+		{
+			var known = Known(slot) && hasBase[slot];
+			cell = known ? basePoint[slot] : default;
+			return known;
+		}
+
 		public long Army(int slot) => Known(slot) ? army[slot] : 0;
 		public long Unlocated(int slot) => Known(slot) ? unlocated[slot] : 0;
 		public long SeenNow(int slot) => Known(slot) ? seenNow[slot] : 0;
