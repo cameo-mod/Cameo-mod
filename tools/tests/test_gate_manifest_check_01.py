@@ -86,6 +86,13 @@ class GateManifestCheckTest(unittest.TestCase):
         equivalent = self.commit(path, equivalent_text, "equivalent change")
         return reviewed, equivalent
 
+    def revert_fixture(self):
+        """f.txt: base, then fix (adds a line), then revert (removes it again). Returns (fix, revert)."""
+        self.commit("f.txt", "one\n", "base")
+        fix = self.commit("f.txt", "one\nfix\n", "the fix")
+        revert = self.commit("f.txt", "one\n", "later commit reverts the fix")
+        return fix, revert
+
     # ---- row rule (a): ancestry
 
     def test_items_in_tip_history_pass(self):
@@ -222,7 +229,7 @@ class GateManifestCheckTest(unittest.TestCase):
         code, out = self.run_main(text, "work")
         self.assertEqual(code, 0, out)
 
-    # ---- expected inventory (required; the manifest rows must match it exactly)
+    # ---- expected inventory (required; one target table; the manifest rows must match it exactly)
 
     def test_expected_inventory_is_required(self):
         self.commit("a.txt", "a\n", "a")
@@ -318,36 +325,86 @@ class GateManifestCheckTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("does not resolve", out)
 
-    # ---- survival (each row's own diff must still reverse-apply on the tip tree)
+    def test_inventory_without_the_target_header_is_an_error(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        code, out = self.run_main(f"A {a}\n", "main", inventory="# Expected inventory with no table\n")
+        self.assertEqual(code, 2, out)
+        self.assertIn("no table with the header", out)
+
+    def test_unrelated_table_fails(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        c = self.commit("c.txt", "c\n", "c")
+        inv = inventory_table([(a, "A", "on record")]) + f"\n| Name | SHA |\n|---|---|\n| C | {c} |\n"
+        code, out = self.run_main(f"A {a}\n", "main", inventory=inv)
+        self.assertEqual(code, 2, out)
+        self.assertIn("unrelated table", out)
+
+    def test_second_target_table_is_an_error(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        inv = inventory_table([(a, "A", "on record")]) + "\n" + inventory_table([(a, "A", "on record")])
+        code, out = self.run_main(f"A {a}\n", "main", inventory=inv)
+        self.assertEqual(code, 2, out)
+        self.assertIn("second target table", out)
+
+    def test_target_row_with_wrong_cell_count_is_an_error(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        inv = ("| Group | Item | Reviewed tip SHA | Review |\n|---|---|---|---|\n"
+               f"| g | A | {a} |\n")
+        code, out = self.run_main(f"A {a}\n", "main", inventory=inv)
+        self.assertEqual(code, 2, out)
+        self.assertIn("needs 4 cells", out)
+
+    def test_malformed_overlap_declaration_is_an_error(self):
+        self.commit("base.txt", "base\n", "base")
+        a = self.commit("a.txt", "a\n", "a")
+        inv = inventory_table([(a, "A", "on record")]) + "overlap: nope\n"
+        code, out = self.run_main(f"A {a}\n", "main", inventory=inv)
+        self.assertEqual(code, 2, out)
+        self.assertIn("malformed overlap line", out)
+
+    # ---- survival and overlaps (a legitimate overlap needs all of: declared in the inventory,
+    #      named in the manifest, descends from the row, not a revert, and the chain check)
 
     def test_fix_reverted_on_tip_is_a_gap(self):
-        self.commit("f.txt", "one\n", "base")
-        fix = self.commit("f.txt", "one\nfix\n", "the fix")
-        self.commit("f.txt", "one\n", "later commit reverts the fix")
+        fix, _ = self.revert_fixture()
         inv = inventory_table([(fix, "FIX", "on record")])
         code, out = self.run_main(f"FIX {fix}\n", "main", inventory=inv)
         self.assertEqual(code, 1, out)
         self.assertIn("does not reverse-apply", out)
 
-    def test_overlap_naming_a_row_is_accepted(self):
-        self.commit("f.txt", "one\n", "base")
-        fix = self.commit("f.txt", "one\nfix\n", "the fix")
-        revert = self.commit("f.txt", "one\n", "later commit reverts the fix")
+    def test_declared_full_revert_is_rejected(self):
+        fix, revert = self.revert_fixture()
+        inv = inventory_table([(fix, "FIX", "on record"), (revert, "REVERT", "on record")])
+        inv += f"overlap: {fix} by {revert}\n"
+        text = f"FIX {fix}\noverlaps: {revert}\nREVERT {revert}\n"
+        code, out = self.run_main(text, "main", inventory=inv)
+        self.assertEqual(code, 1, out)
+        self.assertIn("is a revert of", out)
+
+    def test_undeclared_overlap_is_rejected(self):
+        fix, revert = self.revert_fixture()
         inv = inventory_table([(fix, "FIX", "on record"), (revert, "REVERT", "on record")])
         text = f"FIX {fix}\noverlaps: {revert}\nREVERT {revert}\n"
         code, out = self.run_main(text, "main", inventory=inv)
-        self.assertEqual(code, 0, out)
-        self.assertIn("overlapped by rows", out)
+        self.assertEqual(code, 1, out)
+        self.assertIn("undeclared overlap", out)
 
-    def test_overlap_naming_a_non_row_is_a_gap(self):
+    def test_declared_fix_forward_overlap_is_accepted(self):
+        # A later commit appends to the fix. The fix's own diff no longer reverse-applies at the
+        # end of the tip, but undoing the later commit first and then the fix does apply.
         self.commit("f.txt", "one\n", "base")
         fix = self.commit("f.txt", "one\nfix\n", "the fix")
-        revert = self.commit("f.txt", "one\n", "later commit reverts the fix")
-        inv = inventory_table([(fix, "FIX", "on record")])
-        text = f"FIX {fix}\noverlaps: {revert}\n"
+        later = self.commit("f.txt", "one\nfix\nmore\n", "later commit appends to the fix")
+        inv = inventory_table([(fix, "FIX", "on record"), (later, "LATER", "on record")])
+        inv += f"overlap: {fix} by {later}\n"
+        text = f"FIX {fix}\noverlaps: {later}\nLATER {later}\n"
         code, out = self.run_main(text, "main", inventory=inv)
-        self.assertEqual(code, 1, out)
-        self.assertIn("is not a row of this manifest", out)
+        self.assertEqual(code, 0, out)
+        self.assertIn("chain checked", out)
 
     def test_merge_row_survives_on_the_tip(self):
         self.commit("base.txt", "base\n", "base")

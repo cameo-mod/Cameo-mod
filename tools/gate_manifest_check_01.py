@@ -2,8 +2,8 @@
 """GATE-MANIFEST-CHECK-01: refuse a combined stack that is missing a reviewed item.
 
 Read-only in the repository: it runs git read commands only (rev-parse, merge-base --is-ancestor,
-rev-list, diff, diff-tree, patch-id, and apply --check against an index). It writes one temporary
-index file in the system temp directory, never in the repository.
+rev-list, diff, diff-tree, patch-id, and apply against an index). It writes temporary index files in
+the system temp directory, never in the repository.
 
 Manifest (UTF-8 text):
     # comment; blank lines are ignored
@@ -12,11 +12,13 @@ Manifest (UTF-8 text):
     overlaps: <sha> [<sha> ...]                         (optional, directly after its task line)
     deferred: <sha>                                     (standalone; a CONDITIONAL inventory row left out)
 
-Expected inventory (--expected-inventory, required): the pinned markdown table with the columns
-Group | Item | Reviewed tip SHA | Review. Every SHA token in the Reviewed tip SHA column is one
-expected row. A row whose Review starts with CONDITIONAL may be absent from the manifest only when
-the manifest marks it deferred. The manifest rows must match the inventory exactly: a missing,
-extra or duplicate row fails. An inventory row with no SHA is an error.
+Expected inventory (--expected-inventory, required). It must contain exactly one table, whose header
+is exactly | Group | Item | Reviewed tip SHA | Review |. A file without it fails (no table), a second
+such table fails, and any other table fails as unrelated. Every SHA token in that table's Reviewed tip
+SHA column is one expected row. A row whose Review starts with CONDITIONAL may be absent from the
+manifest only when the manifest marks it deferred. The manifest rows must match the inventory exactly:
+a missing, extra or duplicate row fails. An inventory row with no SHA is an error.
+Standalone lines in the inventory of the form "overlap: <R> by <X>" declare an overlap (see below).
 
 Row rule. A row PASSES when either
   (a) its reviewed SHA is an ancestor of the stack tip, or
@@ -25,11 +27,19 @@ Row rule. A row PASSES when either
 The full diff is taken against the first parent (against the empty tree for a root commit).
 
 Survival. A passing row's own diff (against its first parent) must still reverse-apply cleanly on
-the tip tree. If it does not, the row fails unless `overlaps:` names the SHA(s) of rows of this
-manifest that overlap it.
+the tip tree. If it does not, the row fails unless every overlap is legitimate. A legitimate overlap
+of row R by row X needs all of:
+  (a) the inventory declares "overlap: R by X" and the manifest row R names X in its overlaps line;
+  (b) X descends from R (merge-base --is-ancestor R X);
+  (c) X is a row of this manifest, and X is not a revert of R (patch-id of X differs from the
+      patch-id of R's reversed diff);
+  (d) chain: on a scratch index holding the tip tree, X's diff reverse-applies, and then R's diff
+      reverse-applies to that result.
+Anything else fails (fail closed).
 
 Anything else is a gap: no named equivalent, a named equivalent that is not in the tip history, a
-patch-id mismatch, an empty diff, a survival failure without a valid overlap, or an inventory mismatch.
+patch-id mismatch, an empty diff, a survival failure without a legitimate overlap, or an inventory
+mismatch.
 
 Exit codes: 0 every row passes and the inventory matches; 1 gaps, listed on stderr (refuse the
 combined suite); 2 manifest, inventory, usage or git-state error, including any git failure; 3 invalid
@@ -46,7 +56,9 @@ ENTRY_RE = re.compile(r"^([A-Za-z0-9_.-]+)\s+([0-9a-fA-F]{7,40})$")
 EQUIV_RE = re.compile(r"^equivalent:\s+([0-9a-fA-F]{7,40})\s+tree-verified\s+by\s+(\S+)\s+(\S+)$")
 OVERLAPS_RE = re.compile(r"^overlaps:\s+([0-9a-fA-F]{7,40}(?:\s+[0-9a-fA-F]{7,40})*)$")
 DEFERRED_RE = re.compile(r"^deferred:\s+([0-9a-fA-F]{7,40})$")
+OVERLAP_DECL_RE = re.compile(r"^overlap:\s+([0-9a-fA-F]{7,40})\s+by\s+([0-9a-fA-F]{7,40})$")
 SHA_TOKEN_RE = re.compile(r"\b[0-9a-fA-F]{7,40}\b")
+TARGET_HEADER = ["Group", "Item", "Reviewed tip SHA", "Review"]
 
 EXIT_OK, EXIT_GAPS, EXIT_ERROR, EXIT_ENCODING = 0, 1, 2, 3
 
@@ -144,16 +156,44 @@ def parse_manifest(text):
 
 
 def parse_inventory(text):
-    rows = []
+    """(rows, overlap declarations). Exactly one table, the target table; any other table fails."""
+    rows, overlap_lines = [], []
+    targets = 0
+    in_table = False
+    expect_separator = False
     for line_no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line.startswith("|"):
+            in_table, expect_separator = False, False  # a markdown table ends at its first non-table line
+            if line.startswith("overlap:"):
+                match = OVERLAP_DECL_RE.match(line)
+                if match is None:
+                    raise GateError(f"expected inventory line {line_no}: malformed overlap line "
+                                    f"(expected 'overlap: <R> by <X>')")
+                overlap_lines.append((match.group(1), match.group(2), line_no))
             continue
         cells = [cell.strip() for cell in line.strip("|").split("|")]
-        if len(cells) < 4:
+        if not in_table:
+            if cells != TARGET_HEADER:
+                raise GateError(f"expected inventory line {line_no}: unrelated table (header "
+                                f"{' | '.join(cells)}); only the Group | Item | Reviewed tip SHA | Review table is allowed")
+            targets += 1
+            if targets > 1:
+                raise GateError(f"expected inventory line {line_no}: a second target table; "
+                                f"the inventory must have exactly one")
+            in_table, expect_separator = True, True
             continue
-        if all(set(cell) <= set("-: ") for cell in cells) or cells[2] == "Reviewed tip SHA":
-            continue  # separator or header row
+        if expect_separator:
+            expect_separator = False
+            if not all(set(cell) <= set("-: ") for cell in cells):
+                raise GateError(f"expected inventory line {line_no}: the target table needs a separator row "
+                                f"after its header")
+            continue
+        if cells == TARGET_HEADER:
+            raise GateError(f"expected inventory line {line_no}: a second target table; "
+                            f"the inventory must have exactly one")
+        if len(cells) != 4:
+            raise GateError(f"expected inventory line {line_no}: a target row needs 4 cells, found {len(cells)}")
         item, sha_cell, review = cells[1], cells[2], cells[3]
         tokens = [token for token in SHA_TOKEN_RE.findall(sha_cell) if any(ch.isdigit() for ch in token)]
         if not tokens:
@@ -161,9 +201,25 @@ def parse_inventory(text):
         conditional = review.upper().startswith("CONDITIONAL")
         for token in tokens:
             rows.append(InventoryRow(token, item, conditional, line_no))
+    if targets == 0:
+        raise GateError("expected inventory has no table with the header | Group | Item | Reviewed tip SHA | Review |")
     if not rows:
         raise GateError("expected inventory has no rows")
-    return rows
+    return rows, overlap_lines
+
+
+def resolve_declarations(repo, overlap_lines):
+    """The declared overlaps as a set of (R, X) full SHAs. A declaration that does not resolve is exit 2."""
+    declared = set()
+    for r_text, x_text, line_no in overlap_lines:
+        r_sha = resolve(repo, r_text)
+        x_sha = resolve(repo, x_text)
+        if r_sha is None or x_sha is None:
+            raise GateError(f"expected inventory line {line_no}: overlap {r_text} by {x_text} does not resolve")
+        if r_sha == x_sha:
+            raise GateError(f"expected inventory line {line_no}: a row cannot overlap itself")
+        declared.add((r_sha, x_sha))
+    return declared
 
 
 def git_raw(repo, args, stdin=None, index_file=None):
@@ -229,18 +285,36 @@ def full_diff(repo, commit, binary=False):
     return out
 
 
-def patch_id(repo, commit):
-    """git patch-id --stable of the full diff of commit, or None when that diff is empty."""
-    diff = full_diff(repo, commit)
+def patch_id_of(repo, diff, label):
+    """git patch-id --stable of diff bytes, or None when the diff is empty."""
     if not diff.strip():
         return None
     rc, out, err = git_raw(repo, ["patch-id", "--stable"], stdin=diff)
     if rc != 0:
-        raise GateError(f"git patch-id of {commit[:9]} failed (rc {rc}): {err.strip() or 'no message'}")
+        raise GateError(f"git patch-id of {label} failed (rc {rc}): {err.strip() or 'no message'}")
     fields = decode_utf8(out, "git patch-id output").split()
     if not fields:
-        raise GateError(f"git patch-id of {commit[:9]} printed no id")
+        raise GateError(f"git patch-id of {label} printed no id")
     return fields[0]
+
+
+def patch_id(repo, commit):
+    """git patch-id --stable of the full diff of commit, or None when that diff is empty."""
+    return patch_id_of(repo, full_diff(repo, commit), commit[:9])
+
+
+def reverse_patch_id(repo, commit):
+    """patch-id of the reversed full diff of commit (the change undone), or None when that diff is empty."""
+    parent = first_parent(repo, commit)
+    common = ["--no-ext-diff", "--no-textconv", "--no-color"]
+    if parent is None:
+        args = ["diff-tree", "-R", "-p", "--root", "--no-commit-id", *common, commit]
+    else:
+        args = ["diff", "-R", *common, parent, commit]
+    rc, out, err = git_raw(repo, args)
+    if rc != 0:
+        raise GateError(f"git {args[0]} -R of {commit[:9]} failed (rc {rc}): {err.strip() or 'no message'}")
+    return patch_id_of(repo, out, f"reverse of {commit[:9]}")
 
 
 def read_tip_index(repo, tip_sha, index_file):
@@ -264,7 +338,30 @@ def survives_on_tip(repo, index_file, commit):
     raise GateError(f"git apply --reverse --check of {commit[:9]} failed (rc {rc}): {err.strip() or 'no message'}")
 
 
-def check_row(repo, tip_sha, entry, rows, index_file):
+def overlap_chain_reason(repo, tip_sha, overlap, row):
+    """None when the chain holds: on a scratch index of the tip, reverse-apply the overlap's diff,
+    then the row's diff on that result. Otherwise the reason."""
+    patch_x = full_diff(repo, overlap, binary=True)
+    patch_r = full_diff(repo, row, binary=True)
+    if not patch_x.strip() or not patch_r.strip():
+        return "an empty diff in the chain"
+    with tempfile.TemporaryDirectory(prefix="gate_manifest_chain_") as scratch:
+        index_file = os.path.join(scratch, "index")
+        read_tip_index(repo, tip_sha, index_file)
+        rc, _, err = git_raw(repo, ["apply", "--cached", "--reverse"], stdin=patch_x, index_file=index_file)
+        if rc == 1:
+            return f"{overlap[:9]} does not reverse-apply on the tip"
+        if rc != 0:
+            raise GateError(f"git apply --reverse of {overlap[:9]} failed (rc {rc}): {err.strip() or 'no message'}")
+        rc, _, err = git_raw(repo, ["apply", "--cached", "--reverse", "--check"], stdin=patch_r, index_file=index_file)
+        if rc == 0:
+            return None
+        if rc == 1:
+            return f"{row[:9]} does not reverse-apply after {overlap[:9]} is reversed"
+        raise GateError(f"git apply --reverse --check of {row[:9]} failed (rc {rc}): {err.strip() or 'no message'}")
+
+
+def check_row(repo, tip_sha, entry, rows, index_file, declared):
     """(True, note) when the row passes, else (False, gap). rows maps full SHA -> task for the manifest rows."""
     if entry.full is None:
         return False, f"{entry.task}: {entry.sha} does not resolve to a commit in this repo"
@@ -291,15 +388,31 @@ def check_row(repo, tip_sha, entry, rows, index_file):
     if reason is None:
         return True, f"{entry.task}: {sha[:9]} {proof}; survives on the tip"
     if entry.overlaps is None:
-        return False, f"{entry.task}: {reason}; name the overlapping row(s) with an overlaps: line"
+        return False, f"{entry.task}: {reason}; no overlap named"
     for text in entry.overlaps:
         other = resolve(repo, text)
-        if other is None or other == sha or other not in rows:
-            return False, f"{entry.task}: overlapping {text} is not a row of this manifest"
-    return True, f"{entry.task}: {sha[:9]} {proof}; survival overlapped by rows {', '.join(entry.overlaps)}"
+        if other is None:
+            return False, f"{entry.task}: overlap {text} does not resolve to a commit"
+        if (sha, other) not in declared:
+            return False, (f"{entry.task}: undeclared overlap {other[:9]} (the inventory must say "
+                           f"'overlap: {sha[:9]} by {other[:9]}')")
+        if other == sha or other not in rows:
+            return False, f"{entry.task}: overlap {other[:9]} is not a row of this manifest"
+        if not is_ancestor(repo, sha, other):
+            return False, f"{entry.task}: overlap {other[:9]} does not descend from {sha[:9]}"
+        mine = patch_id(repo, other)
+        undone = reverse_patch_id(repo, sha)
+        if mine is None or undone is None:
+            return False, f"{entry.task}: empty diff in the overlap of {other[:9]}"
+        if mine == undone:
+            return False, f"{entry.task}: overlap {other[:9]} is a revert of {sha[:9]}; refused"
+        chain = overlap_chain_reason(repo, tip_sha, other, sha)
+        if chain is not None:
+            return False, f"{entry.task}: overlap {other[:9]} fails the chain check: {chain}"
+    return True, f"{entry.task}: {sha[:9]} {proof}; survival via overlap chain checked for {', '.join(entry.overlaps)}"
 
 
-def check(repo, tip, manifest):
+def check(repo, tip, manifest, declared=frozenset()):
     rc, _, _ = git(repo, "rev-parse", "--git-dir")
     if rc != 0:
         raise GateError(f"not a git repository: {repo}")
@@ -314,12 +427,12 @@ def check(repo, tip, manifest):
         index_file = os.path.join(scratch, "index")
         read_tip_index(repo, tip_sha, index_file)
         for entry in manifest.entries:
-            ok, text = check_row(repo, tip_sha, entry, rows, index_file)
+            ok, text = check_row(repo, tip_sha, entry, rows, index_file, declared)
             (notes if ok else gaps).append(text)
     return gaps, notes
 
 
-def check_inventory(repo, manifest, inventory):
+def check_inventory(repo, manifest, inventory, declared):
     gaps, notes = [], []
     expected = {}  # full SHA -> InventoryRow
     for row in inventory:
@@ -330,6 +443,9 @@ def check_inventory(repo, manifest, inventory):
         if full in expected:
             raise GateError(f"expected inventory names {full[:9]} twice ({expected[full].item}, {row.item})")
         expected[full] = row
+    for r_sha, x_sha in sorted(declared):
+        if r_sha not in expected or x_sha not in expected:
+            gaps.append(f"overlap declaration {r_sha[:9]} by {x_sha[:9]} names a SHA that is not an inventory row")
     present = {}  # full SHA -> task
     for entry in manifest.entries:
         if entry.full is None:
@@ -361,7 +477,8 @@ def check_inventory(repo, manifest, inventory):
             gaps.append(f"missing row: {row.item} {full[:9]} is CONDITIONAL and not marked deferred")
         else:
             gaps.append(f"missing row: {row.item} {full[:9]}")
-    notes.append(f"inventory: {len(expected)} expected, {len(present)} present, {len(deferred)} deferred")
+    notes.append(f"inventory: {len(expected)} expected, {len(present)} present, {len(deferred)} deferred, "
+                 f"{len(declared)} overlap declaration(s)")
     return gaps, notes
 
 
@@ -379,9 +496,11 @@ def main(argv=None):
         with open(args.manifest, "rb") as handle:
             manifest = parse_manifest(decode_utf8(handle.read(), f"manifest {args.manifest}"))
         with open(args.expected_inventory, "rb") as handle:
-            inventory = parse_inventory(decode_utf8(handle.read(), f"expected inventory {args.expected_inventory}"))
-        gaps, notes = check(args.repo, args.tip, manifest)
-        inv_gaps, inv_notes = check_inventory(args.repo, manifest, inventory)
+            inventory, overlap_lines = parse_inventory(
+                decode_utf8(handle.read(), f"expected inventory {args.expected_inventory}"))
+        declared = resolve_declarations(args.repo, overlap_lines)
+        gaps, notes = check(args.repo, args.tip, manifest, declared)
+        inv_gaps, inv_notes = check_inventory(args.repo, manifest, inventory, declared)
     except EncodingError as error:
         print(printable(f"gate-manifest: {error}"), file=sys.stderr)
         return EXIT_ENCODING
