@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using OpenRA.Mods.CA.Traits;
 using BotCallPeriod = OpenRA.Mods.CA.BotCallPeriod;
@@ -4239,6 +4240,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					enemyHalfAllowed = true;
 			}
 
+			// M2-d: true only inside an armed ask (the capture flag of McvArmedAnswer); off, nothing below changes.
+			var capture = mcvPlanCapture == mcv;
+
 			// At most one park per request: a parked field falls out and the next best is offered (CG: a field with no safe route is refused for this MCV and the next is tried).
 			for (var attempt = 0; attempt < (safe != null ? 3 : 2); attempt++)
 			{
@@ -4260,6 +4264,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					rejected.Add(s.Index);
 #if CAMEO_DEV_LOGGING
 					Log.Write("debug", $"AI ({player.ClientIndex}): MS-0 field {s.Index} at {s.Center} has no route around the enemy zones for {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}, tick {tick}");
+#endif
+					continue;
+				}
+
+				// M2-d K1 (armed ask only): the plan's Via is the thinned safe route. More than BotMcvPlan.MaxPlanVia waypoints left means this field is
+				// not reachable on this ask (the route is never cut short), so it is refused like a field without a safe route and the next is tried.
+				var planVia = ImmutableArray<CPos>.Empty;
+				if (capture && safe != null && !McvPlanVia(safe, mcv, s.Center, safeRoute, out planVia))
+				{
+					rejected.Add(s.Index);
+#if CAMEO_DEV_LOGGING
+					Log.Write("debug", $"AI ({player.ClientIndex}): M2D field {s.Index} at {s.Center}: more than {BotMcvPlan.MaxPlanVia} waypoints after thinning for {mcv.Info.Name} {mcv.ActorID}, not reachable on this ask, tick {tick}");
 #endif
 					continue;
 				}
@@ -4290,6 +4306,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				if (safe != null)
 					McvSafeIssue(mcv, s.Index, safeRoute);
+
+				// M2-d P1: the armed ask hands the thinned waypoints to the manager as the plan's Via; McvSafeIssue ordered none.
+				if (capture)
+					mcvIssuer.SetVia(mcv.ActorID, planVia);
 
 #if CAMEO_DEV_LOGGING
 				Log.Write("debug", $"AI ({player.ClientIndex}): EX-3 MCV {mcv.Info.Name} at {mcv.Location} sent to field {s.Index} at {s.Center}: value {s.Value}, hops {s.Hops}, safety {s.Safety:F2}, hand-out {mcvHandout.Count}{(safe != null ? McvSafeZoneNote(safe, mcv, s) : string.Empty)} at tick {tick}");
@@ -4474,6 +4494,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// MCV-SAFE-01 (CG only): en-route guard and loss memory for the expansion MCVs.
 			McvSafeTick(bot);
+
+			// M2-d M1/C1: the armed planner's per-MCV state follows the MCVs and their leases (nothing while the switch is off).
+			McvIssuerSweep();
 			SlowCallMark(SlowMarkMcvSafe);
 
 			income.Enqueue((world.WorldTick, resources.Earned));

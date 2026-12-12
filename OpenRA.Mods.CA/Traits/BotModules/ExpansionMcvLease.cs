@@ -87,5 +87,26 @@ namespace OpenRA.Mods.CA.Traits
 				&& (lease.Owner == IssuerOwner || lease.Owner == DemandOwner) && lease.Token == capturedToken)
 				leases.Release(mcv, lease.Owner, capturedToken);
 		}
+
+		/// <summary>
+		/// M2-d (Fable condition C4, the Engineer PartingLease precedent): ends the issuer's lease the caller holds (`capturedToken`) by cutting it to
+		/// `partingTicks`, so an order already queued under it still drains while the MCV is held, and then the lease expires by itself. Token and revision
+		/// stay (a renewal), so such an order is not stale. Nothing happens when that exact lease is not the issuer's any more. A refused renewal releases by
+		/// the token. True = the parting lease is set.
+		/// </summary>
+		public static bool Part(IBotUnitLeases leases, Actor mcv, long capturedToken, int partingTicks)
+		{
+			if (leases == null || capturedToken == 0 || !(leases.LeaseOf(mcv) is BotLease lease)
+				|| lease.Owner != IssuerOwner || lease.Purpose != BotLeasePurpose.McvExpansion || lease.Token != capturedToken)
+				return false;
+
+			var parted = leases.MissionCallers
+				? leases.TryRenewExpected(mcv, IssuerOwner, capturedToken, BotLeasePurpose.McvExpansion, partingTicks)
+				: leases.TryClaim(mcv, IssuerOwner, BotLeasePurpose.McvExpansion, partingTicks);
+			if (!parted)
+				Release(leases, mcv, capturedToken);
+
+			return parted;
+		}
 	}
 }

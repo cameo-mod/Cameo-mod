@@ -403,7 +403,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(all.Split("mcvLeases.Release(").Length - 1, Is.EqualTo(0), "no direct release outside the helper");
 			Assert.That(all.Split("ReleaseMcvLease(").Length - 1, Is.EqualTo(4), "invalidation, abort, holder gone, stall");
 			var fix = Fix();
-			Assert.That(fix, Does.Contain("void ReleaseMcvLease(uint actorId)\n\t\t{\n\t\t\tmcvLeases.Release(actorId);\n\t\t\tReleaseLeaseClaim(actorId);\n\t\t}"));
+			// M2-d 3a (Fable C1): the helper also ends the armed planner's unit lease in the same call; the book and the claim still go first.
+			Assert.That(fix, Does.Contain("void ReleaseMcvLease(uint actorId)\n\t\t{\n\t\t\tmcvLeases.Release(actorId);\n\t\t\tReleaseLeaseClaim(actorId);\n\n"
+				+ "\t\t\t// M2-d C1: the MCV's unit lease ends in the same call (a parting lease, C4), except inside that MCV's own armed ask, which holds it. Off = no entry.\n"
+				+ "\t\t\tif (mcvIssuer.Count > 0 && mcvPlanCapture?.ActorID != actorId)\n\t\t\t\tEndMcvIssuerLease(actorId);\n\t\t}"));
 		}
 
 		// The lease claim is derived state (the claim is not saved; the lease it follows is, and a load publishes the claim again: see the save/load tests below).

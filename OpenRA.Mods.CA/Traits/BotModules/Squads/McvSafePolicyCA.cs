@@ -123,6 +123,47 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		}
 
 		/// <summary>
+		/// M2-d K1: the straight leg between two cells is clear. Every cell of the line (Bresenham, both ends included) is outside each live zone and
+		/// farther than threatCells from each visible armed enemy in <paramref name="threats"/> (null = no threat test). The leg test of the waypoint
+		/// thinning (McvViaThin): a leg that would cross a zone or pass a visible threat keeps the waypoint that bends around it.
+		/// </summary>
+		public static bool SegmentClear(CPos from, CPos to, IReadOnlyList<McvThreatZone> zones, int now, IReadOnlyList<CPos> threats, int threatCells)
+		{
+			int x = from.X, y = from.Y;
+			int dx = Math.Abs(to.X - x), dy = -Math.Abs(to.Y - y);
+			int sx = x < to.X ? 1 : -1, sy = y < to.Y ? 1 : -1;
+			var err = dx + dy;
+			long r = Math.Max(0, threatCells);
+			while (true)
+			{
+				var cell = new CPos(x, y);
+				if (InZone(cell, zones, now))
+					return false;
+
+				if (threats != null)
+					foreach (var t in threats)
+						if (DistanceSquared(cell, t) <= r * r)
+							return false;
+
+				if (x == to.X && y == to.Y)
+					return true;
+
+				var e2 = 2 * err;
+				if (e2 >= dy)
+				{
+					err += dy;
+					x += sx;
+				}
+
+				if (e2 <= dx)
+				{
+					err += dx;
+					y += sy;
+				}
+			}
+		}
+
+		/// <summary>
 		/// The zones that count for the abort of a trip that began at startCell: a zone that already contained the start (grown by the abort margin) is
 		/// left out, so an MCV that sets off from inside a zone (a loss zone at the base, a close producer, an unexplored start, the base fallback) is not
 		/// stopped on every trip. Only entering a zone from outside aborts (review M2).

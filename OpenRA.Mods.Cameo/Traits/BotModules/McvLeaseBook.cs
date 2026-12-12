@@ -27,6 +27,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>The saved site became short-range, active-crawl, parked or otherwise ineligible.</summary>
 		SiteInvalidated = 4,
+
+		/// <summary>M2-d (switch McvSingleIssuer, Fable condition C1): another owner or purpose took the live MCV's unit lease, so its field reservation ends too.</summary>
+		LeaseLost = 5,
 	}
 
 	/// <summary>
