@@ -38,7 +38,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Step(t, 4, k, true, true, 9);
 			var r = t.Drain();
 			Assert.That(r.Count, Is.EqualTo(1));
-			Assert.That(r[0], Is.EqualTo(new PayStallRecord(1, "e1", 3, 2, 0, 0, true)));
+			Assert.That(r[0], Is.EqualTo(new PayStallRecord(1, "e1", 3, 2, 0, 0, 0, true)));
 		}
 
 		[Test]
@@ -50,7 +50,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Step(t, 1, k, true, false, 10, paused: true);
 			Step(t, 2, k, true, false, 10, powerNormal: false);
 			Step(t, 3, k, true, true, 10);
-			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, 1, 1, true)));
+			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, 1, 1, 0, true)));
 		}
 
 		[Test]
@@ -61,7 +61,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Step(t, 0, k, false, false, 10);
 			Step(t, 1, k, false, false, 10);
 			Step(t, 2, k, false, true, 10);
-			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, 0, 0, true)));
+			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, 0, 0, 0, true)));
 		}
 
 		[Test]
@@ -74,7 +74,7 @@ namespace OpenRA.Mods.Cameo.Test
 			t.EndTick();
 			Step(t, 1, k, true, false, 10);
 			Step(t, 2, k, true, true, 10);
-			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, 0, 0, true)));
+			Assert.That(t.Drain()[0], Is.EqualTo(new PayStallRecord(1, "e1", 0, 0, 0, 0, 0, true)));
 		}
 
 		[Test]
@@ -99,7 +99,7 @@ namespace OpenRA.Mods.Cameo.Test
 			t.EndTick();
 			var r = t.Drain();
 			Assert.That(r.Count, Is.EqualTo(1));
-			Assert.That(r[0], Is.EqualTo(new PayStallRecord(1, "e1", 1, 1, 0, 0, false)));
+			Assert.That(r[0], Is.EqualTo(new PayStallRecord(1, "e1", 1, 1, 0, 0, 0, false)));
 			Assert.That(t.Live, Is.EqualTo(0));
 		}
 

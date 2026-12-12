@@ -14,16 +14,18 @@ using System.Collections.Generic;
 
 namespace OpenRA.Mods.CA.Traits
 {
-	/// <summary>One production item, closed once: ticks at the head of its queue, payment-stall ticks, and paused / low-power ticks counted apart.</summary>
-	public readonly record struct PayStallRecord(int Queue, string Item, long HeadTicks, long StallTicks, long PausedTicks, long LowPowerTicks, bool Done);
+	/// <summary>One production item, closed once: ticks at the head of its queue, payment-stall ticks, and paused, producer-paused and low-power ticks counted apart.</summary>
+	public readonly record struct PayStallRecord(int Queue, string Item, long HeadTicks, long StallTicks, long PausedTicks, long LowPowerTicks, long PausedProducerTicks, bool Done);
 
 	/// <summary>
 	/// M8-0b G3 (addendum 04): measures payment stall per production item. Pure and measurement-only: it never influences a decision.
 	/// The engine's ProductionItem.Tick returns before RemainingTime-- exactly when a cash payment fails, so RemainingTime falls only on a
-	/// tick that progressed. A payment stall is a tick at head, started, not done, not paused, power normal, where RemainingTime did not fall.
-	/// (ResourcesPaid is not used: it counts only the ore-funded share.)
+	/// tick that progressed. A payment stall is a tick at head, started, not done, not paused, producer not paused, power normal, where
+	/// RemainingTime did not fall. (ResourcesPaid is not used: it counts only the ore-funded share.)
+	/// Producer-paused ticks (every production trait of the queue paused, so the engine skips the head) are a bucket of their own, never a stall.
 	/// The first observation after a start only sets the baseline. A done item is recorded once and then only kept until it leaves its queue.
-	/// An item that leaves its queue unfinished is recorded with Done = false. Keys are compared by reference. An older tick is ignored.
+	/// An item that leaves its queue unfinished is recorded with Done = false. A disabled queue is not in the walk (FindQueues returns enabled
+	/// queues only), so an item whose queue was just disabled shows as left unfinished. Keys are compared by reference. An older tick is ignored.
 	/// </summary>
 	public sealed class PayStallTracker
 	{
@@ -35,6 +37,7 @@ namespace OpenRA.Mods.CA.Traits
 			public long StallTicks;
 			public long PausedTicks;
 			public long LowPowerTicks;
+			public long PausedProducerTicks;
 			public long LastSeen = -1;
 			public int LastRemaining;
 			public bool HasBaseline;
@@ -54,8 +57,11 @@ namespace OpenRA.Mods.CA.Traits
 			tick = worldTick;
 		}
 
-		/// <summary>One live item this tick. <paramref name="remainingTime"/> is the item's RemainingTime (ProductionItem.RemainingTime).</summary>
-		public void Observe(object key, int queue, string item, bool atHead, bool started, bool done, bool paused, bool powerNormal, int remainingTime)
+		/// <summary>
+		/// One live item this tick. <paramref name="remainingTime"/> is the item's RemainingTime (ProductionItem.RemainingTime).
+		/// <paramref name="producerPaused"/> is true when every production trait of the item's queue is paused (the engine skips the head).
+		/// </summary>
+		public void Observe(object key, int queue, string item, bool atHead, bool started, bool done, bool paused, bool powerNormal, int remainingTime, bool producerPaused = false)
 		{
 			if (key == null)
 				throw new ArgumentNullException(nameof(key));
@@ -76,7 +82,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (done)
 			{
 				e.Closed = true;
-				records.Add(new PayStallRecord(e.Queue, e.Item, e.HeadTicks, e.StallTicks, e.PausedTicks, e.LowPowerTicks, true));
+				records.Add(new PayStallRecord(e.Queue, e.Item, e.HeadTicks, e.StallTicks, e.PausedTicks, e.LowPowerTicks, e.PausedProducerTicks, true));
 				return;
 			}
 
@@ -86,6 +92,14 @@ namespace OpenRA.Mods.CA.Traits
 			if (paused)
 			{
 				e.PausedTicks++;
+				e.LastRemaining = remainingTime;
+				e.HasBaseline = true;
+				return;
+			}
+
+			if (producerPaused)
+			{
+				e.PausedProducerTicks++;
 				e.LastRemaining = remainingTime;
 				e.HasBaseline = true;
 				return;
@@ -133,7 +147,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var e = entries[key];
 				if (!e.Closed)
-					records.Add(new PayStallRecord(e.Queue, e.Item, e.HeadTicks, e.StallTicks, e.PausedTicks, e.LowPowerTicks, false));
+					records.Add(new PayStallRecord(e.Queue, e.Item, e.HeadTicks, e.StallTicks, e.PausedTicks, e.LowPowerTicks, e.PausedProducerTicks, false));
 				entries.Remove(key);
 			}
 		}

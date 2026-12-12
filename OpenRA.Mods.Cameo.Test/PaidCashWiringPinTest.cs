@@ -1,4 +1,4 @@
-// M8-0b G2 wiring pins: the paid-cash sampling is DEV-only, reads TotalCost - RemainingCost, and runs once per bot tick, before the body.
+// M8-0b G2 / N2 wiring pins: the paid-cash and pay-stall samplers are DEV-only, share one queue walk per tick, and run before the body.
 using System;
 using System.IO;
 using NUnit.Framework;
@@ -19,9 +19,9 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void PaidCashReadsCumulativePaidFromTotalMinusRemaining()
+		public void PaidCashReadsCumulativePaidFromTotalMinusRemainingAndTheDoneFlag()
 		{
-			Assert.That(BaseBuilder(), Does.Contain("paidCash.Observe(item, queueId, item.TotalCost - item.RemainingCost);"));
+			Assert.That(BaseBuilder(), Does.Contain("paidCash.Observe(item, queueId, item.TotalCost - item.RemainingCost, item.Done);"));
 		}
 
 		[Test]
@@ -36,9 +36,29 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void PaidCashRowIsAnEcoIncomeRowPerQueue()
+		public void PaidCashRowCarriesPaidLeftUnfinishedAndIncomplete()
 		{
-			Assert.That(BaseBuilder(), Does.Contain("eco_income window_end={world.WorldTick} queue={kv.Key} paid={kv.Value}"));
+			Assert.That(BaseBuilder(), Does.Contain("eco_income window_end={world.WorldTick} queue={kv.Key} paid={kv.Value.Paid} left_unfinished={kv.Value.LeftUnfinished} incomplete={(kv.Value.Incomplete ? 1 : 0)}"));
+		}
+
+		[Test]
+		public void OneQueueWalkIsSharedByBothSamplersAndRunsFirstOnce()
+		{
+			Assert.That(BaseBuilder(), Does.Contain("CollectTrackedQueues();\n\t\t\tSamplePayStall();\n\t\t\tSamplePaidCash();"));
+		}
+
+		[Test]
+		public void NoPerTickDistinctOrPowerLookupRemains()
+		{
+			var text = BaseBuilder();
+			Assert.That(text, Does.Not.Contain("FindQueues(player, category).Distinct()"));
+			Assert.That(text, Does.Contain("payStallPowerResolved"), "the PowerManager is resolved once");
+		}
+
+		[Test]
+		public void ProducerPausedIsLookedUpOncePerQueue()
+		{
+			Assert.That(BaseBuilder(), Does.Contain("payStallProducerTraits.TryGetValue(queue, out var traits)"));
 		}
 	}
 }

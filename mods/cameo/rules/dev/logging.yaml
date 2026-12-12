@@ -20,8 +20,6 @@ World:
 		Enabled: true
 	FrameProbeDev:
 Player:
-	# M8-0b G1 (DEV only): one per-refinery income measure on the player actor, not on each refinery (Refinery.cs:85-90 calls every owned trait per delivery).
-	PerRefineryIncomeDev:
 	AiEconomyHealthRecorderDev:
 	# DEV-only economy knob (STAGGER_EVAL_PLAN_03 option B); inert unless launched with Cameo.DevCashBonus=Multi0:10,..
 	DevCashBonus:
