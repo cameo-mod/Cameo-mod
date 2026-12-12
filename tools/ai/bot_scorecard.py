@@ -35,19 +35,25 @@ Sources (C# writers at master fef4cb229; all read line by line, read-only):
            (BotPassiveDiagnosticWriterCA.cs:566, CameoLogEvents.cs:359).
   cameo-ai-economy-health.jsonl  player = InternalName; BUILDING_QUEUE_IDLE via economy_invariants.analyze.
   learn_all_exposure_<uid>.jsonl  seat "seat_<index>" (0-based), knobs[].signal (LearnAllExposure.cs:25-37).
-  debug.log  "AI (<client>): ENGDROP summary A= B= aborts= scans= ..." (EngineerBotModule.cs:526-534).
+  debug.log  "AI (<client>): ENGDROP summary A= B= aborts= scans= ..." (EngineerBotModule.cs:526-534). scans counts bot
+           visits that ran Trigger A's scan (EngineerBotModule.cs:807-809), i.e. passes, not targets.
   perf.log  "BotModuleTiming ... seat=<InternalName> scope=game module= total_ms= calls= max_ms= ge10ms=" (ModularBot.cs:961-967),
            used only for NO_DECISION_LOG games (perf only; max_ms there includes ticks 0-10).
+NO_DECISION_LOG games (a matches record but no decision log; cameo-ai-matches.jsonl is cumulative, so most are old games)
+are scored only with --include-no-dlog, and are never stored in a baseline, with or without that flag.
 Seats: the decision log, matches, engagements and situations use the world.Players index. InternalName streams
 (botpassive, economy-health, perf.log) are joined by natural-sort rank of the names against the sorted bot seats
 (lobby slot order), checked against factions where known; a mismatch leaves those metrics at "no data".
 debug.log holds every game of a session: ENGDROP lines are split into games where the world tick drops and used only
-when there is one segment per decision log (ordered by file mtime); otherwise note ENGDROP_UNATTRIBUTED.
+when there is one segment per decision log (ordered by file mtime); otherwise note ENGDROP_UNATTRIBUTED. The ENGDROP
+index is a client index; it maps to seats only when the game has exactly one index per bot seat. Otherwise (a shared
+host index in a team game, or any other count) note ENGDROP_SHARED_INDEX: the game-level scans feed only "targets
+seen", and capture attempts come from each seat's own capture rows, so ZERO_ACTIVITY still works per seat.
 Baselines (design section 4): <baseline dir>/<map_tag>.json, written only with --write-baseline, keep per-module
 medians/MAD/n plus every bot-game's raw values, so a changed scorecard.yaml re-scores them instead of going stale.
 
 Usage: python tools/ai/bot_scorecard.py <match dirs or Logs dirs...> [--map-tag X] [--baseline DIR] [--write-baseline]
-           [--sha SHA] [--json] [--config PATH]
+           [--sha SHA] [--json] [--config PATH] [--include-no-dlog]
 Never run while a game is open (playtest rule: no heavy parsing during play).
 """
 from __future__ import annotations
@@ -491,9 +497,12 @@ def m_launches_first_15min(x, p):
 
 
 def engineer_view(x):
-    cap = x["acc"]["capture"]
-    attempts = max(cap.get("assigned", 0) + cap.get("sent", 0) + cap.get("handoff_queued", 0), x["engdrop"]["ab"])
-    seen = sum(cap.values()) > 0 or x["engdrop"]["scans"] > 0
+    """(attempts, seen). A shared ENGDROP index (not 1:1 with seats) gives only game-level scans: they may mark "seen",
+    but attempts then come from the seat's own capture rows alone, never from another bot's drops."""
+    cap, eng = x["acc"]["capture"], x["engdrop"]
+    own = cap.get("assigned", 0) + cap.get("sent", 0) + cap.get("handoff_queued", 0)
+    attempts = own if eng.get("shared") else max(own, eng.get("ab", 0))
+    seen = sum(cap.values()) > 0 or eng.get("scans", 0) > 0
     return attempts, seen
 
 
@@ -574,13 +583,17 @@ def merge_perf(*ps: dict) -> dict:
 
 
 def engdrop_for(g: dict, ext: dict, segment_of: dict) -> dict:
-    """ENGDROP counters per seat. Client indexes map to seats only 1:1 by rank; a shared index (every AI of one host
-    may print the same one, SPIKE-FRANS-01) gives every seat the game-level counters."""
+    """ENGDROP counters per seat. Client indexes map to seats only 1:1 by rank (today's behaviour: the seat gets its own
+    A + B and scans). Otherwise (a shared index - every AI of one host may print the same one, SPIKE-FRANS-01 - or any
+    other count) every seat gets only the game-level scans, marked shared: no A + B, so one bot's drops never count as
+    another seat's attempts (Fable F2)."""
     seg = segment_of.get(g["uid"]) or {}
     bots = sorted(g["bots"])
     if len(seg) == len(bots) and seg:
         return {seat: seg[ci] for ci, seat in zip(sorted(seg), bots)}
-    game = {"ab": max((s["ab"] for s in seg.values()), default=0), "scans": max((s["scans"] for s in seg.values()), default=0)}
+    if seg:
+        g["notes"].add("ENGDROP_SHARED_INDEX")
+    game = {"ab": 0, "scans": max((s["scans"] for s in seg.values()), default=0), "shared": True}
     return {seat: game for seat in bots}
 
 
@@ -597,7 +610,7 @@ def bot_records(g: dict, ext: dict, cfg: dict, segment_of: dict) -> list[dict]:
         else:  # NO_DECISION_LOG: perf.log rows, already keyed by module (or by an unmapped label)
             labels = set(g["perf_log"].get(seat, {}))
         bot_total = sum(g["perf"][(seat, lab)]["total"] for lab in labels) if g["dlog"] else None
-        rec = {"game": g["uid"], "seat": seat, "team": g["team"], "modules": {}}
+        rec = {"game": g["uid"], "seat": seat, "team": g["team"], "dlog": g["dlog"], "modules": {}}
         x = {"game": g, "seat": seat, "seat_key": f"seat_{seat + 1}", "acc": g["acc"][seat], "ext": ext,
              "match": ext["matches"].get((g["uid"], f"seat_{seat + 1}")), "passive": ext["passive"].get((g["uid"], names.get(seat)), []),
              "econ": ext["econ"].get((g["uid"], names.get(seat)), []), "engdrop": eng.get(seat, {"ab": 0, "scans": 0})}
@@ -724,7 +737,16 @@ def compare(new: dict, base: dict | None) -> tuple[str, list[str]]:
 
 
 # ── baselines ───────────────────────────────────────────────────────────────────────────────────────────────────────
+def no_dlog_record(r: dict) -> bool:
+    """A bot-game scored without a decision log (perf.log only)."""
+    return r.get("dlog") is False or any("NO_DECISION_LOG" in (m.get("flags") or []) for m in (r.get("modules") or {}).values())
+
+
 def baseline_payload(tag: str, records: list[dict], agg: dict, cfg: dict, sha: str) -> dict:
+    """Baselines come only from games with the decision log on: a NO_DECISION_LOG record is never stored (Fable F1)."""
+    kept = [r for r in records if not no_dlog_record(r)]
+    if len(kept) != len(records):
+        records, agg = kept, aggregate(kept)
     return {"map_tag": tag, "git_sha": sha, "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "config_hash": config_hash(cfg), "modules": agg,
             "games": [{"game": r["game"], "seat": r["seat"], "team": r["team"], "modules": r["modules"]} for r in records]}
@@ -784,7 +806,9 @@ def no_dlog_games(ext: dict, known: set, label_to_mod: dict) -> list[dict]:
     return list(games.values())
 
 
-def collect(dirs: list[pathlib.Path], cfg: dict) -> tuple[list[dict], list[dict]]:
+def collect(dirs: list[pathlib.Path], cfg: dict, include_no_dlog: bool = False) -> tuple[list[dict], list[dict]]:
+    """Games with a decision log; matches-only (NO_DECISION_LOG) games too only when include_no_dlog is set (Fable F1:
+    cameo-ai-matches.jsonl is cumulative, so by default they would be every old game of the folder)."""
     skip = int(cfg.get("skip_ticks", 10))
     games, records, seen = [], [], set()
     label_to_mod = {lab: name for name, m in cfg.get("modules", {}).items() for lab in (m.get("labels") or [])}
@@ -801,7 +825,8 @@ def collect(dirs: list[pathlib.Path], cfg: dict) -> tuple[list[dict], list[dict]
         elif ext["engdrop"]:
             for g in dir_games:
                 g["notes"].add("ENGDROP_UNATTRIBUTED")
-        for g in dir_games + no_dlog_games(ext, seen | {g["uid"] for g in dir_games}, label_to_mod):
+        extra = no_dlog_games(ext, seen | {g["uid"] for g in dir_games}, label_to_mod) if include_no_dlog else []
+        for g in dir_games + extra:
             seen.add(g["uid"])
             games.append(g)
             records += bot_records(g, ext, cfg, segment_of)
@@ -838,12 +863,15 @@ def main(argv=None) -> int:
     ap.add_argument("--sha", default="unknown", help="git SHA of the scored build, stored in a written baseline")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--config", type=pathlib.Path, default=DEFAULT_CONFIG)
+    ap.add_argument("--include-no-dlog", action="store_true",
+                    help="also score matches-only games (no decision log, perf only); they are never stored in a baseline")
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config)
-    games, records = collect(args.dirs, cfg)
+    games, records = collect(args.dirs, cfg, args.include_no_dlog)
     if not records:
-        print("no bot games found (no decision log and no matches record)", file=sys.stderr)
+        print("no bot games found (no decision log" + ("" if args.include_no_dlog else "; --include-no-dlog adds matches-only games")
+              + ")", file=sys.stderr)
         return 1
     score_records(records, cfg)
     tag_of = {g["uid"]: args.map_tag or map_tag_of(g["map"]) for g in games}
@@ -852,13 +880,20 @@ def main(argv=None) -> int:
         recs = [r for r in records if tag_of[r["game"]] == tag]
         agg = aggregate(recs)
         path = args.baseline / f"{tag}.json"
+        written = False
         if args.write_baseline:
-            write_baseline(path, baseline_payload(tag, recs, agg, cfg, args.sha))
-            base, base_note = None, f"WRITTEN {path}"
+            base_recs = [r for r in recs if not no_dlog_record(r)]  # NO_DECISION_LOG never enters a baseline (F1)
+            if base_recs:
+                write_baseline(path, baseline_payload(tag, base_recs, aggregate(base_recs), cfg, args.sha))
+                written, base_note = True, f"WRITTEN {path} ({len(base_recs)} bot-games with a decision log)"
+            else:
+                base_note = "NOT WRITTEN (no game with a decision log; NO_DECISION_LOG games are never stored)"
+            base = None
         else:
             base, base_note = load_baseline(path, cfg)
         for name, a in agg.items():
-            a["flag"], a["movers"] = ("BASELINE_WRITTEN", []) if args.write_baseline else compare(a, (base or {}).get(name))
+            a["flag"], a["movers"] = (("BASELINE_WRITTEN" if written else "NO_BASELINE"), []) if args.write_baseline \
+                else compare(a, (base or {}).get(name))
         report["maps"][tag] = {"games": sorted({r["game"] for r in recs}), "bot_games": len(recs), "baseline": base_note,
                                "modules": agg, "game_notes": {g["uid"]: sorted(g["notes"]) for g in games
                                                               if tag_of[g["uid"]] == tag and g["notes"]},

@@ -88,7 +88,9 @@ modules:
         start_mcv_max_tick: 750
         grace_ticks: 600
         band: [0.5, 1.0]
-        w: 2
+        # Informational (w 0, Fable N1): an MCV whose rows stop early reads as deployed, so a killed MCV counts as deployed.
+        # Give it weight again once the extractor reads exp_site_state / conyard_deployed instead.
+        w: 0
       deploy_fail_per_mcv:
         source: mcv_expansion mcv_deploy_fail + safety_abort rows per MCV id
         band: [1.0, 0.0]
@@ -140,7 +142,7 @@ modules:
     floor: zero_activity
     metrics:
       capture_attempts:
-        source: engineer capture rows assigned + sent (or ENGDROP A + B), only when targets were seen
+        source: engineer capture rows assigned + sent (or ENGDROP A + B when its index is 1 to 1 with seats), only when targets were seen
         band: [0, 2]
         w: 2
       capture_success_share:

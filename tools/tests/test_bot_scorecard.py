@@ -1,5 +1,6 @@
 """bot_scorecard (SC-1 BOT MODULE SCORECARD) tests: band maths, partial rule, min(S_out, S_perf), perf tick skip,
-regression flags, baseline re-score on a config change, silent modules, engineer ZERO_ACTIVITY, NO_DECISION_LOG.
+regression flags, baseline re-score on a config change, silent modules, engineer ZERO_ACTIVITY, NO_DECISION_LOG (only
+with --include-no-dlog, never in a baseline), ENGDROP per-seat attempts with a shared client index.
 Tiny synthetic fixtures written to a temp dir; no game, no real logs."""
 import contextlib
 import io
@@ -17,6 +18,16 @@ CFG = bs.load_config(bs.DEFAULT_CONFIG)
 
 def _write_jsonl(path: pathlib.Path, rows: list[dict]):
     path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def _write_no_dlog_game(logs: pathlib.Path):
+    """An old game in the cumulative matches file (uid g2, two bots, no decision log) plus its perf.log block."""
+    _write_jsonl(logs / "cameo-ai-matches.jsonl", [
+        {"game_uid": "g2", "map_title": "Other Map", "duration_ticks": 9000, "player": {"seat": f"seat_{n}", "bot_type": "hard"}}
+        for n in (2, 3)])
+    (logs / "perf.log").write_text("".join(
+        f"BotModuleTiming player=0 tick=9000 mode=n1 seat=Multi{i} scope=game module=UnitBuilderBotModuleCA@0 "
+        f"total_ms=10.0 calls=10 max_ms={mx} ge10ms=0\n" for i, mx in ((0, "3.50"), (1, "1.00"))), encoding="utf-8")
 
 
 def _decision_rows(uid="g1", end=30000) -> list[dict]:
@@ -148,13 +159,8 @@ class Records(unittest.TestCase):
     def test_no_decision_log_scores_perf_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             logs = pathlib.Path(tmp)
-            _write_jsonl(logs / "cameo-ai-matches.jsonl", [
-                {"game_uid": "g2", "map_title": "Other Map", "duration_ticks": 9000, "player": {"seat": f"seat_{n}", "bot_type": "hard"}}
-                for n in (2, 3)])
-            (logs / "perf.log").write_text("".join(
-                f"BotModuleTiming player=0 tick=9000 mode=n1 seat=Multi{i} scope=game module=UnitBuilderBotModuleCA@0 "
-                f"total_ms=10.0 calls=10 max_ms={mx} ge10ms=0\n" for i, mx in ((0, "3.50"), (1, "1.00"))), encoding="utf-8")
-            games, records = bs.collect([logs], CFG)
+            _write_no_dlog_game(logs)
+            games, records = bs.collect([logs], CFG, include_no_dlog=True)
         self.assertEqual([g["uid"] for g in games], ["g2"])
         rec = {r["seat"]: r for r in bs.score_records(records, CFG)}[1]
         s = rec["scores"]["unit_builder"]
@@ -164,6 +170,64 @@ class Records(unittest.TestCase):
         self.assertEqual(s["S_perf"], 50.0)
         self.assertTrue(s["perf_partial"])
         self.assertEqual(s["S"], 50.0)
+
+    def test_no_decision_log_games_are_skipped_by_default(self):
+        # F1: cameo-ai-matches.jsonl is cumulative; without the flag a matches-only game is not scored at all.
+        with tempfile.TemporaryDirectory() as tmp:
+            logs = pathlib.Path(tmp)
+            _write_no_dlog_game(logs)
+            _write_jsonl(logs / "cameo-bot-decision-x.jsonl", _decision_rows())
+            games, records = bs.collect([logs], CFG)
+        self.assertEqual([g["uid"] for g in games], ["g1"])
+        self.assertEqual({r["game"] for r in records}, {"g1"})
+        self.assertTrue(all(r["dlog"] for r in records))
+
+
+class EngdropSeats(unittest.TestCase):
+    """F2: the ENGDROP index is a client index; in a team game one host index may cover every bot."""
+
+    @staticmethod
+    def _team_game(tmp):
+        def row(kind, t, module="", **kw):
+            return {"v": 1, "kind": kind, "t": t, "module": module, **kw}
+
+        rows = [row("header", 0, game_uid="t1", map_title="Team Map", seat_count=4),
+                row("seat", 0, index=0, name="Neutral", faction="allies", non_combatant=True)]
+        rows += [row("seat", 0, index=i, name=f"Bot {i}", faction="allies", non_combatant=False) for i in (1, 2, 3)]
+        rows += [row("series", 300, "modular_bot", seat=i, cash=500, resources=0, us=100) for i in (1, 2, 3)]
+        rows += [row("decision", 700, "engineer", seat=1, topic="capture", decision="assigned"),  # seat 1 tried
+                 row("decision", 700, "engineer", seat=2, topic="capture", decision="refused", reason="route_refused"),
+                 row("end", 30000, "decision_log")]  # seat 3: no capture row at all
+        path = pathlib.Path(tmp) / "cameo-bot-decision-t.jsonl"
+        _write_jsonl(path, rows)
+        return bs.read_decision_log(path, 10)
+
+    def _records(self, segment):
+        with tempfile.TemporaryDirectory() as tmp:
+            g = self._team_game(tmp)
+            records = bs.bot_records(g, bs.read_logs_dir(pathlib.Path(tmp)), CFG, {"t1": segment})
+        return g, {r["seat"]: r for r in bs.score_records(records, CFG)}
+
+    def test_shared_index_uses_own_attempts_per_seat(self):
+        # One index for three bots: A + B = 1 belongs to some bot of the host, not to every seat.
+        g, recs = self._records({2: {"ab": 1, "scans": 30, "last": 29000}})
+        self.assertTrue(g["team"])
+        self.assertIn("ENGDROP_SHARED_INDEX", g["notes"])
+        self.assertNotIn("ZERO_ACTIVITY", recs[1]["modules"]["engineer"]["flags"])
+        self.assertEqual(recs[1]["modules"]["engineer"]["raw"]["capture_attempts"], 1)
+        for seat in (2, 3):  # seat 3 is "seen" only through the game-level scans
+            self.assertIn("ZERO_ACTIVITY", recs[seat]["modules"]["engineer"]["flags"], seat)
+            self.assertEqual(recs[seat]["modules"]["engineer"]["raw"]["capture_attempts"], 0)
+            self.assertEqual(recs[seat]["scores"]["engineer"]["S_out"], 0.0)
+
+    def test_one_to_one_index_keeps_the_seat_counters(self):
+        # Three indexes for three bots: each seat keeps its own A + B (unchanged behaviour).
+        g, recs = self._records({1: {"ab": 0, "scans": 30, "last": 29000}, 2: {"ab": 0, "scans": 30, "last": 29000},
+                                 3: {"ab": 2, "scans": 30, "last": 29000}})
+        self.assertNotIn("ENGDROP_SHARED_INDEX", g["notes"])
+        self.assertIn("ZERO_ACTIVITY", recs[2]["modules"]["engineer"]["flags"])
+        self.assertNotIn("ZERO_ACTIVITY", recs[3]["modules"]["engineer"]["flags"])
+        self.assertEqual(recs[3]["modules"]["engineer"]["raw"]["capture_attempts"], 2)
 
 
 class Regression(unittest.TestCase):
@@ -227,6 +291,35 @@ class Baseline(unittest.TestCase):
         report = json.loads(out.getvalue())["maps"]["Test_Map"]
         self.assertEqual(report["modules"]["unit_builder"]["flag"], "BASELINE_THIN")
         self.assertEqual(report["modules"]["scout"]["flag"], "NO_DATA")
+
+    def test_no_decision_log_games_never_enter_a_baseline(self):
+        # F1: even with --include-no-dlog, a written baseline holds only decision-log games, and an old map tag with
+        # only matches-only games gets no baseline file.
+        with tempfile.TemporaryDirectory() as tmp:
+            logs, bdir = pathlib.Path(tmp) / "Logs", pathlib.Path(tmp) / "baselines"
+            logs.mkdir()
+            _write_jsonl(logs / "cameo-bot-decision-x.jsonl", _decision_rows())
+            _write_no_dlog_game(logs)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(bs.main([tmp, "--baseline", str(bdir), "--write-baseline"]), 0)
+                self.assertFalse((bdir / "Other_Map.json").exists())  # default: the old game is not even scored
+                self.assertEqual(bs.main([tmp, "--baseline", str(bdir), "--write-baseline", "--include-no-dlog"]), 0)
+            self.assertTrue((bdir / "Test_Map.json").is_file())
+            self.assertFalse((bdir / "Other_Map.json").exists())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(bs.main([tmp, "--baseline", str(bdir), "--write-baseline", "--include-no-dlog",
+                                          "--map-tag", "Mixed", "--json"]), 0)
+            stored = json.loads((bdir / "Mixed.json").read_text(encoding="utf-8"))
+            default = io.StringIO()
+            with contextlib.redirect_stdout(default):
+                self.assertEqual(bs.main([tmp, "--baseline", str(bdir), "--json"]), 0)
+        mixed = json.loads(out.getvalue())["maps"]["Mixed"]
+        self.assertEqual(mixed["games"], ["g1", "g2"])  # scored with the flag ...
+        self.assertEqual({g["game"] for g in stored["games"]}, {"g1"})  # ... but never stored
+        self.assertFalse(any("NO_DECISION_LOG" in m["flags"] for g in stored["games"] for m in g["modules"].values()))
+        self.assertEqual(stored["modules"]["unit_builder"]["n_games"], 1)
+        self.assertEqual(list(json.loads(default.getvalue())["maps"]), ["Test_Map"])
 
 
 class Config(unittest.TestCase):
