@@ -4652,6 +4652,8 @@ Player:
 		RequiresCondition: genericbot
 		# Maintainer 2026-09-28: scout constantly; keep checking the enemy's probable base (public mpspawn data).
 		EnemySpawnBonus: 20000
+		# BOT-WORLD-MODEL-01 step 7 table 3 (row bwm_spawn_points): the spawn cells come from the world table.
+		UseSharedSpawnCells: true
 		# PL-2 (§12.14): while the guerrilla lead trails, the effective MaxScouts grows by up to
 		# this many, scaled by the deficit. Armed on every tier with UsePersonalityLeads.
 		GuerrillaLeadExtraScouts: 2
@@ -4766,6 +4768,8 @@ Player:
 		CoverageInputEpoch: true
 		# MIDDLE-01 (PLAYTEST_20261210_INFORMAL_BEHAV_RCA_01 B1, Orchestrator ruling R-b): the parity floor does not gate a crawl link inside the own defence cover (armed-building value >= FrontCoverMinValue within FrontCoverRadiusCells of the frontier); it applies only beyond cover.
 		CrawlParityCoverExempt: true
+		# BOT-WORLD-MODEL-01 step 7 table 1 (row bwm_resource_field_table; needs perf_exp_load_models): the field model comes from the world's one resource-field table (World: BotMapModel) instead of this bot's own map scan at load.
+		UseSharedFieldTable: true
 		# CRAWL-FIX-E X2 FLAP GUARD (ablation rows crawl_goal_flap_guard and crawl_parity_clock_hold; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3, Leader GO): the goal's challenger is the itinerary entry that is then picked (249 of 407 releases in the 12-09 E playtest were same-plan flaps that reset the stall clock); a same-plan re-commit keeps the clocks; a parity refusal starts the pause clock and holds the stall clock for at most CrawlMaxPause ticks.
 		CrawlGoalFlapGuard: true
 		# CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4, Leader GO with K1): the queue probes the crawl's forward search before it claims the link; a proven exhaustion keeps the cash and the QUEUE-BUSY rescue starts the next item (the target parks), and when the rescue finds nothing the link starts as on master if it is affordable with a legal base cell (62 of 128 crawl links in the 12-09 E playtest were paid and then put at a base cell). A found cell is reused at placement.
@@ -5036,6 +5040,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 10
 		UseProtectionRequests: true
@@ -5306,6 +5312,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 40
 		# Turtle must still win: a max-strength push (no reserve) at this own combat value or from this tick on.
@@ -5573,6 +5581,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 25
 		UseProtectionRequests: true
@@ -5839,6 +5849,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 25
 		UseProtectionRequests: true
@@ -6104,6 +6116,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 15
 		StalemateSteamrollerProfile: true
@@ -6368,6 +6382,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 10
 		UseProtectionRequests: true
@@ -7756,6 +7772,15 @@ World:
 		TransportTopology01: true
 		GroundProbeActorType: td_gdi_battletank
 		NavalProbeActorType: ra1_allies_gunboat
+	# BOT-WORLD-MODEL-01 step 7 (layer L0, ablation row bwm_resource_field_table; BWM_STEP7_L0_AT_LOAD_BRIEF_01): the static tables of the map, built once in the loading screen and shared by every bot. Table 1: the resource fields and
+	# the neutral spreader cells, built only when a bot's expansion planner reads them (UseSharedFieldTable). Off (ResourceFieldTable01 false) = nothing is built and each planner builds its own model, as before.
+	# Pinned in BotMapModelTest.
+	BotMapModel:
+		ResourceFieldTable01: true
+		# Table 3 (row bwm_spawn_points): the map's mpspawn cells, read once at load, taken by the scout's enemy-spawn bonus (UseSharedSpawnCells).
+		SpawnPointTable03: true
+		# Table 4 (row bwm_neutral_blockers): the stalemate breaker's neutral blockers (load snapshot + add/remove events), read by the six personality squad managers (UseSharedNeutralBlockers).
+		NeutralBlockerTable04: true
 	UnitCompositionsBotModule:
 		Composition@TDGDIArmorPush:
 			UnitQueues: Vehicle, RAVehicle
