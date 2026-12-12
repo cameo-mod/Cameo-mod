@@ -56,6 +56,8 @@
           Link="source/mods/Cameo.Dev/LearnAllExposureWriterDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/FrameProbeDev.cs"
           Link="source/mods/Cameo.Dev/FrameProbeDev.cs" CopyToOutputDirectory="Always" />
+    <None Include="../OpenRA.Mods.Cameo.Dev/CameoDevLogSinkInstaller.cs"
+          Link="source/mods/Cameo.Dev/CameoDevLogSinkInstaller.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/rules/dev/logging.yaml" Link="source/packaging/dev-logging.yaml" CopyToOutputDirectory="Always" />
     <None Include="MissionBuildLineOracle.cs" Link="source/MissionBuildLineOracle.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/mod.yaml" Link="source/packaging/cameo-mod.yaml" CopyToOutputDirectory="Always" />

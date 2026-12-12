@@ -660,7 +660,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider
+	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows
 	{
 		static readonly string[] DefaultPersonalities = { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" };
 		internal static readonly string[] DemandNames = { "antiair", "antiarmour", "antiinfantry", "detector", "artillery" };
@@ -690,7 +690,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		long IBotEnemyStrengthEstimate.ProductionRateMilli(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.RateMilli(fogMemory.EstimateSlot(enemy)) ?? 0;
 		// E1-b seam end.
 
+		// E1-c2c: the estimate's whole-game counters, once more at the end of the log (DEV builds only; nothing is written otherwise).
+		void IBotDecisionFinalRows.WriteFinalRows(IBotDecisionSink sink, int tick)
+		{
 #if CAMEO_DEV_LOGGING
+			fogMemory?.WriteEstimateFinalRow(sink, tick);
+#endif
+		}
+
+#if CAMEO_DEV_LOGGING
+		// E1-c (DEV row estimate_compare): every region threat provider of this bot, as the place readers merge them (MergedThreatAt).
+		IBotRegionThreatProvider[] estimateCompareProviders;
+
 		// E1-c (DEV row estimate_compare): the prior of the crawl parity floor, as the planner scales it by difficulty (a yaml read, cached; no planner state).
 		int estimateCompareFloorPrior = -1;
 		int EstimateCompareFloorPrior()
@@ -1905,7 +1916,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var estimateProfile in profiles.Values)
 				estimateCompareBuildings += Math.Max(0, (long)estimateProfile.ProductionBuildings);
 
-			fogMemory?.EstimateCompare(tick, target, teamParity.RatioPct, enemyArmy, EstimateCompareFloorPrior(), this,
+			estimateCompareProviders ??= player.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
+			fogMemory?.EstimateCompare(tick, target, teamParity.RatioPct, enemyArmy, EstimateCompareFloorPrior(), this, estimateCompareProviders,
 				estimateCompareBuildings * Info.PersonalityLeadEnemyProductionPerBuildingPerMin, ticksPerGameMin);
 #endif
 			if (pendingSituations.Count > 2000)

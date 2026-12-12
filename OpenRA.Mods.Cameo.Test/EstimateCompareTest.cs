@@ -102,7 +102,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var master = Source(Master);
 
 			// The situation calls it once, after the publish, inside a DEV block; the floor prior helper is DEV only too.
-			var call = master.IndexOf("fogMemory?.EstimateCompare(tick, target, teamParity.RatioPct, enemyArmy, EstimateCompareFloorPrior(), this,", StringComparison.Ordinal);
+			var call = master.IndexOf("fogMemory?.EstimateCompare(tick, target, teamParity.RatioPct, enemyArmy, EstimateCompareFloorPrior(), this, estimateCompareProviders,", StringComparison.Ordinal);
 			Assert.That(call, Is.GreaterThan(master.IndexOf("\t\t\tSituation = situation;\n", StringComparison.Ordinal)));
 			Assert.That(InDevBlock(master, call), Is.True);
 			Assert.That(InDevBlock(master, master.IndexOf("int EstimateCompareFloorPrior()", StringComparison.Ordinal)), Is.True);
@@ -111,19 +111,50 @@ namespace OpenRA.Mods.Cameo.Test
 			// Values only: every block is there, no reader switch is live, and the host reads the frame directly (not a counted seam read).
 			foreach (var field in new[]
 			{
-				"\"parity.old\"", "\"parity.new\"", "\"parity.floor\"", "\"parity.flip\"", ".Int(\"parity.live\", 0)", "\"place_home.old\"", "\"place_home.new\"",
+				"\"parity.old\"", "\"parity.new\"", "\"parity.floor\"", "\"parity.flip\"", ".Int(\"parity.live\", 0)", "\"place_home.own\"", "\"place_home.old\"", "\"place_home.new\"", "\"place_mid.own\"", "\"place_target.own\"",
 				"\"place_mid.old\"", "\"place_mid.new\"", "\"place_target.old\"", "\"place_target.new\"", "\"prod_rate.old\"", "\"prod_rate.new\"",
 			})
 				Assert.That(dev, Does.Contain(field), field);
 
 			Assert.That(dev, Does.Contain("var frame = estimateFront;"));
+			Assert.That(dev, Does.Contain("var homeOld = merged.MergedThreatAt(home);"), "old = what the place readers use: every provider merged (Workhorse R1)");
+			Assert.That(dev, Does.Contain("PlaceNew(homeOld, frame.UnlocatedAt(home))"));
 			Assert.That(dev, Does.Contain("if (regular)\n\t\t\t\tline = EstimateCounters(line);"), "the whole-game counters ride on every regular row");
 			foreach (var counter in new[]
 			{
 				"pass_us_max", "pass_over_500", "pass_over_1000", "hook_us_max", "hook_alloc_bytes_max", "kill_note_us_max", "kill_note_alloc_bytes_max", "unlocated_at_us_max",
-				"unlocated_at_reads_max_per_tick", "seam_reads", "unlocated_at_reads", "pass_alloc_bytes_max", "pass_alloc_passes", "over_5ms",
+				"unlocated_at_reads_max_per_tick", "seam_reads", "unlocated_at_reads", "pass_alloc_bytes_max", "pass_alloc_passes", "over_5ms", "nested_calls",
 			})
 				Assert.That(dev, Does.Contain("(\"" + counter + "\", "), counter);
+		}
+
+		[Test]
+		public void TheFinalRowGoesThroughTheSinkFinishStepInDevBuildsOnly()
+		{
+			var dev = Source(Dev);
+			var master = Source(Master);
+			var installer = Source("mods/Cameo/Traits/BotDecisionLogInstaller.cs");
+			var devInstaller = Source("mods/Cameo.Dev/CameoDevLogSinkInstaller.cs");
+			var helper = Source("mods/CA/Traits/BotModules/IBotDecisionFinalRows.cs");
+
+			// The estimate's row: the same counters as a regular compare row, written while the sink still takes rows.
+			Assert.That(dev, Does.Contain("if (!EstimateOn || sink == null || !sink.Enabled)\n\t\t\t\treturn;\n\n\t\t\tsink.Commit(EstimateCounters(BotDecisionLine.Begin(\"decision\", tick, \"fog_memory\")"));
+			Assert.That(dev, Does.Contain(".Str(\"topic\", \"estimate_final\")"));
+
+			// The master module implements the interface in every build and writes only in DEV builds.
+			Assert.That(master, Does.Contain("void IBotDecisionFinalRows.WriteFinalRows(IBotDecisionSink sink, int tick)\n\t\t{\n#if CAMEO_DEV_LOGGING\n\t\t\tfogMemory?.WriteEstimateFinalRow(sink, tick);\n#endif\n\t\t}"));
+
+			// The release-log installer: inside the sink's finalRecords callback (so before the end record and the close), after the seats, DEV only.
+			Assert.That(installer, Does.Contain("sink.WriteSeats(world, tick, \"seat_final\");\n#if CAMEO_DEV_LOGGING\n\t\t\tBotDecisionFinalRows.Write(world, sink, tick);\n#endif"));
+			Assert.That(Regex.Matches(installer, "FinalRecords\\(").Count, Is.EqualTo(3), "game over, disposed, and the method");
+
+			// The DEV sink: right before its Finish, which writes the end record.
+			Assert.That(devInstaller, Does.Contain("BotDecisionFinalRows.Write(world, decisions, world.WorldTick);\n\n\t\t\tdecisions?.Finish(world.WorldTick);"));
+
+			// The order is fixed: player actors by actor id, and a closed or missing sink takes nothing.
+			Assert.That(helper, Does.Contain(".OrderBy(a => a.ActorID)"));
+			Assert.That(helper, Does.Contain("if (world == null || sink == null || !sink.Enabled)\n\t\t\t\treturn 0;"));
+			Assert.That(BotDecisionFinalRows.Write(null, null, 0), Is.EqualTo(0));
 		}
 
 		[Test]

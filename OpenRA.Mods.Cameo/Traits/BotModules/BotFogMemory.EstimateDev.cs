@@ -58,8 +58,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal int EstimatePassAllocPasses;
 
 		// E1-c2b: the calls outside the pass (addendum 03 item 3, addendum 05). hook = the two world events (every actor added or removed in the world goes through
-		// them); kill_note = NoteKill; unlocated_at = the place query of the seam. seam_reads = reads of the published frame through EstimateCurrent (the place query
-		// is one of them); the host's own rows read the frame directly and are not counted. over_5ms also counts any of these calls of 5 ms or more after tick 10.
+		// them); kill_note = NoteKill; unlocated_at = the place query of the seam. seam_reads = reads of the published frame through EstimateCurrent (every place query
+		// is one of them, so seam_reads >= unlocated_at_reads); the host's own rows read the frame directly and are not counted. nested_calls = a timed call that began
+		// while another was open or while a pass was open (wanted: 0; such a call is not timed). over_5ms also counts any of these calls of 5 ms or more after tick 10.
 		internal long EstimateHookUsMax;
 		internal long EstimateHookAllocBytesMax;
 		internal long EstimateKillNoteUsMax;
@@ -68,6 +69,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal int EstimateUnlocatedAtReadsMaxPerTick;
 		internal long EstimateSeamReads;
 		internal long EstimateUnlocatedAtReads;
+		internal int EstimateNestedCalls;
+		int estimateCallDepth;
 		long estimateCallStamp;
 		long estimateCallAllocStamp;
 		int estimateReadTick = -1;
@@ -96,15 +99,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void EstimateKillNoteStop() => EstimateCallStop(ref EstimateKillNoteUsMax, ref EstimateKillNoteAllocBytesMax);
 
-		// None of these calls runs inside another one or inside the pass, so one pair of stamps serves all of them.
+		// None of these calls should run inside another one or inside the pass, so one pair of stamps serves all of them. The depth count checks that claim: a
+		// nested call is counted and left untimed, and the outer call's stamps stay whole.
 		void EstimateCallStart()
 		{
+			if (estimateCallDepth++ > 0 || estimatePassOpen)
+			{
+				EstimateNestedCalls++;
+				if (estimateCallDepth > 1)
+					return;
+			}
+
 			estimateCallAllocStamp = GC.GetAllocatedBytesForCurrentThread();
 			estimateCallStamp = Stopwatch.GetTimestamp();
 		}
 
 		void EstimateCallStop(ref long usMax, ref long bytesMax)
 		{
+			if (--estimateCallDepth > 0)
+				return;
+
 			var us = EstimatePassMath.Microseconds(Stopwatch.GetTimestamp() - estimateCallStamp, Stopwatch.Frequency);
 			var bytes = GC.GetAllocatedBytesForCurrentThread() - estimateCallAllocStamp;
 			if (us > usMax)
@@ -146,12 +160,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// after each rebuild; written every 750 ticks and when the parity verdict changes. A regular row also carries the whole-game counters, so the last row that
 		/// reached the file is a lower bound of every one of them.
 		/// parity: old = the situation's team ratio; new = old x remembered / estimate; the floor is the learned crawl floor on the prior the situation passes in
-		/// (the planner's cover exemption is planner state and is not applied here). place_*: old = this bot's remembered region threat at the cell, new =
-		/// max(old, UnlocatedAt). The target cell is the main target's base point of this frame (a mean point); without one, place_mid and place_target read -1.
+		/// (the planner's cover exemption is planner state and is not applied here). place_*: old = the merged region threat of all this bot's providers at the cell (what the place readers use, MergedThreatAt), new =
+		/// max(old, UnlocatedAt), and own = this bot's own provider alone (Workhorse R1: the readers merge every provider). The target cell is the main target's base point of this frame (a mean point); without one, place_mid and place_target read -1.
 		/// prod_rate: old = the fixed per-building term of EnemyProductionPerGameMin, new = the sum of the enemies' assumed rates, both per game minute.
 		/// </summary>
-		internal void EstimateCompare(int tick, OpenRA.Player target, int parityOldPct, long remembered, int floorPriorPct, IBotRegionThreatProvider threat,
-			long prodOldPerGameMin, long ticksPerGameMin)
+		internal void EstimateCompare(int tick, OpenRA.Player target, int parityOldPct, long remembered, int floorPriorPct, IBotRegionThreatProvider own,
+			IBotRegionThreatProvider[] merged, long prodOldPerGameMin, long ticksPerGameMin)
 		{
 			if (!EstimateOn || !estimatePublished)
 				return;
@@ -173,15 +187,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			estimateCompareFlip = flip;
 
 			var home = viewer.HomeLocation;
-			var homeOld = threat?.RememberedEnemyThreatAt(home) ?? 0;
+			var homeOwn = own?.RememberedEnemyThreatAt(home) ?? 0;
+			var homeOld = merged.MergedThreatAt(home);
 			var hasTarget = frame.TryBasePoint(EstimateSlot(target), out var targetCell);
 			var midCell = EstimateCompareMath.Mid(home, targetCell);
-			long midOld = -1, midNew = -1, targetOld = -1, targetNew = -1;
+			long midOwn = -1, midOld = -1, midNew = -1, targetOwn = -1, targetOld = -1, targetNew = -1;
 			if (hasTarget)
 			{
-				midOld = threat?.RememberedEnemyThreatAt(midCell) ?? 0;
+				midOwn = own?.RememberedEnemyThreatAt(midCell) ?? 0;
+				midOld = merged.MergedThreatAt(midCell);
 				midNew = EstimateCompareMath.PlaceNew(midOld, frame.UnlocatedAt(midCell));
-				targetOld = threat?.RememberedEnemyThreatAt(targetCell) ?? 0;
+				targetOwn = own?.RememberedEnemyThreatAt(targetCell) ?? 0;
+				targetOld = merged.MergedThreatAt(targetCell);
 				targetNew = EstimateCompareMath.PlaceNew(targetOld, frame.UnlocatedAt(targetCell));
 			}
 
@@ -201,11 +218,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Long("parity.estimate", frame.Total)
 				.Int("parity.flip", flip ? 1 : 0)
 				.Int("parity.live", 0)
+				.Long("place_home.own", homeOwn)
 				.Long("place_home.old", homeOld)
 				.Long("place_home.new", EstimateCompareMath.PlaceNew(homeOld, frame.UnlocatedAt(home)))
 				.Int("place_target.known", hasTarget ? 1 : 0)
+				.Long("place_mid.own", midOwn)
 				.Long("place_mid.old", midOld)
 				.Long("place_mid.new", midNew)
+				.Long("place_target.own", targetOwn)
 				.Long("place_target.old", targetOld)
 				.Long("place_target.new", targetNew)
 				.Long("prod_rate.old", prodOldPerGameMin)
@@ -216,7 +236,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			sink.Commit(line);
 		}
 
-		// The whole-game counters (plain fields: a capped or dropped row cannot hide the worst value). Also the game-end row's content (E1-c2c).
+		/// <summary>
+		/// E1-c2c: the whole-game counters once more at the end of the log (addendum 05: a read-out without this row, or with any dropped batch, is INCONCLUSIVE).
+		/// Called through IBotDecisionFinalRows from inside the sink's finish step. Written whenever the estimate is on, also for a bot that never published a pass
+		/// (`passes` 0 says so).
+		/// </summary>
+		internal void WriteEstimateFinalRow(IBotDecisionSink sink, int tick)
+		{
+			if (!EstimateOn || sink == null || !sink.Enabled)
+				return;
+
+			sink.Commit(EstimateCounters(BotDecisionLine.Begin("decision", tick, "fog_memory")
+				.Int("seat", Array.IndexOf(viewer.World.Players, viewer))
+				.Str("topic", "estimate_final")
+				.Int("passes", estimatePasses)
+				.Int("published", estimatePublished ? 1 : 0)));
+		}
+
+		// The whole-game counters (plain fields: a capped or dropped row cannot hide the worst value). On every regular compare row and on the final row.
 		BotDecisionLine EstimateCounters(BotDecisionLine line) => line
 			.Long("pass_us_max", EstimatePassUsMax)
 			.Long("scope_us_max", EstimateScopeUsMax)
@@ -233,6 +270,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			.Long("seam_reads", EstimateSeamReads)
 			.Long("unlocated_at_reads", EstimateUnlocatedAtReads)
 			.Int("over_5ms", EstimateOver5Ms)
+			.Int("nested_calls", EstimateNestedCalls)
 			.Int("rows_capped", estimateRows.RowsCapped);
 
 
