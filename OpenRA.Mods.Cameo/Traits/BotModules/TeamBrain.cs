@@ -94,6 +94,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			/// <summary>True once the member is out of the game (defeated). Null = never. The board drops such a member on its next decay.</summary>
 			public Func<bool> Gone;
+
+			/// <summary>M3-b S3c: drains this member's own danger feed up to now (null = the member reads no feed). Called before the board reads its lanes.</summary>
+			public Action Sync;
 		}
 
 		readonly List<Member> members = new();
@@ -126,6 +129,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public void Leave(string key)
 		{
 			members.RemoveAll(m => string.Equals(m.Key, key, StringComparison.Ordinal));
+		}
+
+		/// <summary>M3-b S3c: drains each admitted member's own danger feed up to now, so the board reads every member's lanes as of this tick.</summary>
+		public void SyncMembers(Func<string, bool> admitted = null)
+		{
+			foreach (var m in members)
+				if ((admitted == null || admitted(m.Key)) && m.Sync != null)
+					m.Sync();
 		}
 
 		/// <summary>Drops the members that are out of the game, then applies each remaining member's own decay up to <paramref name="tick"/>.</summary>
