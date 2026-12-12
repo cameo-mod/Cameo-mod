@@ -256,5 +256,28 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(apply, Does.Contain("var tick = ev.Tick;"));
 			Assert.That(apply, Does.Contain("events[ev.AttackerId] = known;"));
 		}
+
+		[Test]
+		public void S3b_ScoutDrainsBeforeEveryReadAndBeforeItsMembershipChanges()
+		{
+			var scout = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs");
+			Assert.That(Count(scout, "DrainDangerFeed();"), Is.EqualTo(4), "BotTick (after the scan gate), TryPickScoutCell, RememberedEnemyThreatAt, DangerByRegion");
+			var botTick = Between(scout, "void IBotTick.BotTick(IBot bot)", "scouts.RemoveAll(");
+			Assert.That(botTick, Does.Contain("DrainDangerFeed();"), "the drain precedes the first membership change of the tick");
+			var respond = Between(scout, "void IBotRespondToAttack.RespondToAttack(", "if (e.Attacker == null");
+			Assert.That(respond, Does.Contain("if (DangerFeedArmed)\n\t\t\t\treturn;"));
+		}
+
+		[Test]
+		public void S3b_ScoutAppliesOwnVictimsAtTheEventTickAndKeepsTheScoutGate()
+		{
+			var scout = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs");
+			var drain = Between(scout, "void DrainDangerFeed()", "// DEV parity and the drop check");
+			Assert.That(drain, Does.Contain("if (ev.VictimOwner == player)"), "K2: one owner filter");
+			var apply = Between(scout, "void ApplyAttack(BotDangerEvent ev)", "void IBotRespondToAttack.RespondToAttack(");
+			Assert.That(apply, Does.Not.Contain("world.WorldTick"), "K3: the event's own tick");
+			Assert.That(apply, Does.Contain("scouts.Any(u => u.Actor.ActorID == ev.VictimId)"), "the scout gate, on the victim's id");
+			Assert.That(apply, Does.Contain("if (ScoutFogGuardOn && !ev.AttackerVisibleToVictimOwner)"), "the fog rule is the module's own, on the recorded visibility");
+		}
 	}
 }

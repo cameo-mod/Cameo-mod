@@ -82,6 +82,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"attacker is visible to the bot. In fog it marks only the scout's own location and loss. Off = the original mark, bit-identical.")]
 		public readonly bool ScoutFogGuardEnabled = false;
 
+		[Desc("M3-b (BWM step 6): take this scout's danger marks from the team's danger feed (drained before every read and membership change) instead of its own attack response.",
+			"Needs DangerFeed01 on the owner's ModularBot (the writer). False = the attack response path.")]
+		public readonly bool DangerFeedScout = false;
+
 		[Desc("RM-01: permille of the reach gain added to a region's base value.")]
 		public readonly int FrontierWeightPermille = 500;
 
@@ -148,6 +152,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Exposed read-only for the 6c risk gate; keys are RegionMemory region indices.
 		readonly Dictionary<int, (int Value, int Tick)> dangerByRegion = new();
 
+		// M3-b S3b (BWM step 6): with DangerFeedScout on and the owner's writer armed, the marks come from the team's danger feed (K2, K3).
+		IBotDangerFeed feed;
+		bool feedResolved;
+		int dangerCursor;
+		int dangerDropped;
+		readonly List<BotDangerEvent> dangerBuffer = new();
+
 		// ZG-c: scoutTargets, dangerByRegion and enemySpawnRegions all key Situation.Regions'
 		// index space — grid cells, or zone ids when zone-backed. A zone re-cut or a backing
 		// switch re-shuffles every id, so those caches drop on the (ZoneBacked, Generation)
@@ -173,7 +184,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			unitCannotBeOrdered = a => a == null || a.IsDead || !a.IsInWorld || a.Owner != player;
 		}
 
-		public IReadOnlyDictionary<int, (int Value, int Tick)> DangerByRegion => dangerByRegion;
+		public IReadOnlyDictionary<int, (int Value, int Tick)> DangerByRegion
+		{
+			get
+			{
+				DrainDangerFeed();
+				return dangerByRegion;
+			}
+		}
 
 		protected override void TraitEnabled(Actor self)
 		{
@@ -197,6 +215,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!scanTicks.TryFire(BotVisitClock.Of(bot)))
 				return;
 
+			// M3-b S3b: the drain sits before every membership change and region reset of this tick (K3).
+			DrainDangerFeed();
 			scouts.RemoveAll(u => unitCannotBeOrdered(u.Actor));
 			foreach (var dead in scoutTargets.Keys.Where(a => unitCannotBeOrdered(a)).ToArray())
 				scoutTargets.Remove(dead);
@@ -634,6 +654,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// (staleness, interest, danger, distance); only the bot's own region memory is read. The caller decides which centre it can walk to.
 		bool IBotScoutCellProvider.TryPickScoutCell(CPos from, int maxChecks, Func<CPos, bool> acceptable, out CPos cell, out int checks, out bool exhausted)
 		{
+			DrainDangerFeed();
 			cell = default;
 			checks = 0;
 			exhausted = false;
@@ -844,8 +865,84 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return (regions.CenterOf(index) - from).Length / 64;
 		}
 
+		// M3-b S3b: the feed is armed for this owner: the owner's writer is on (DangerFeed01) and this module's switch is on. Resolved once.
+		bool DangerFeedArmed
+		{
+			get
+			{
+				if (!Info.DangerFeedScout)
+					return false;
+
+				if (!feedResolved)
+				{
+					feedResolved = true;
+					feed = TeamBrain.For(world, TeamBrain.TeamKey(world, player)).Board<DangerFeedBoard>();
+				}
+
+				return feed.ArmedFor(player);
+			}
+		}
+
+		// K2, K3: applies the hits the team recorded since the last drain, in delivery order. Called before every read of the marks and before every
+		// membership change or region reset in this module, so a hit is judged against the scout list and region index it had when it happened.
+		void DrainDangerFeed()
+		{
+			if (!DangerFeedArmed)
+				return;
+
+			dangerBuffer.Clear();
+			dangerCursor = feed.ReadSince(dangerCursor, dangerBuffer, out var dropped);
+			dangerDropped += dropped;
+			foreach (var ev in dangerBuffer)
+				if (ev.VictimOwner == player)
+					ApplyAttack(ev);
+		}
+
+		// DEV parity and the drop check read this: a non-zero value means the ring overran this module (a parity failure).
+		public int DangerFeedDropped => dangerDropped;
+
+		// The attack response's danger mark, on the recorded facts (K4): the same gates and marks, at the event's own tick.
+		void ApplyAttack(BotDangerEvent ev)
+		{
+			if (!ev.AttackerAlive || !ev.AttackerInfo.HasTraitInfo<IOccupySpaceInfo>() || !scouts.Any(u => u.Actor.ActorID == ev.VictimId))
+				return;
+
+			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
+			if (regions == null)
+				return;
+
+			// Same index-space guard as the scan loop: a mark written under the new ids must not sit beside stale ones keyed under the old.
+			if (RegionSpaceChanged(regions))
+				DropRegionCaches();
+
+			// SCOUT-FOG-FIX-01: an attacker in fog leaks nothing into the marks. Only the scout's own location and loss are marked.
+			if (ScoutFogGuardOn && !ev.AttackerVisibleToVictimOwner)
+			{
+				if (!ev.VictimHasPosition)
+					return;
+
+				var ownValue = ev.VictimInfo.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+				var ownIndex = regions.IndexOf(ev.VictimCell);
+				dangerByRegion.TryGetValue(ownIndex, out var ownExisting);
+				dangerByRegion[ownIndex] = (ownExisting.Value + Math.Max(1, ownValue), ev.Tick);
+				return;
+			}
+
+			if (!ev.AttackerHasPosition)
+				return;
+
+			var value = ev.AttackerInfo.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+			var index = regions.IndexOf(ev.AttackerLocation);
+			dangerByRegion.TryGetValue(index, out var existing);
+			dangerByRegion[index] = (existing.Value + Math.Max(1, value), ev.Tick);
+		}
+
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
+			// M3-b S3b: with the feed armed the mark is applied by DrainDangerFeed, never here.
+			if (DangerFeedArmed)
+				return;
+
 			if (e.Attacker == null || !e.Attacker.Info.HasTraitInfo<IOccupySpaceInfo>() || !scouts.Any(u => u.Actor == self))
 				return;
 
@@ -885,6 +982,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// a region that killed a scout counts its attacker's cost as threat.
 		int IBotRegionThreatProvider.RememberedEnemyThreatAt(CPos cell)
 		{
+			DrainDangerFeed();
 			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
 			return IsTraitDisabled || regions == null ? 0 : DangerAt(regions.IndexOf(cell));
 		}
