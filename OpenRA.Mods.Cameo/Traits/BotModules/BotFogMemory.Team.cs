@@ -154,6 +154,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				harvesterViewMap = map;
 			}
 
+#if CAMEO_DEV_LOGGING
+			var buildTimer = System.Diagnostics.Stopwatch.StartNew();
+#endif
 			harvesterView.Reset();
 			var baseTypes = map.Info.EnemyBaseBuildingTypes;
 			foreach (var enemy in viewer.World.Players)
@@ -174,8 +177,46 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			harvesterViewTick = tick;
 			harvesterViewTeam = team;
+#if CAMEO_DEV_LOGGING
+			LogHarvesterCounts(map, tick, buildTimer.Elapsed.TotalMilliseconds);
+#endif
 			return harvesterView;
 		}
+
+#if CAMEO_DEV_LOGGING
+		// DEV only (switch VerifyTeamMemory): the remembered counts next to the engine's live ones, one summary per 600 ticks, and the longest build of the window. A difference is expected both ways:
+		// remembered > live is a record the enemy has left; remembered < live is an enemy nobody on the team has seen. Never used for a decision.
+		int harvesterLogTick = -1;
+		double harvesterWindowMaxMs;
+
+		void LogHarvesterCounts(ResourceMapBotModule map, int tick, double buildMs)
+		{
+			harvesterWindowMaxMs = System.Math.Max(harvesterWindowMaxMs, buildMs);
+			if (!info.VerifyTeamMemory || (harvesterLogTick >= 0 && tick - harvesterLogTick < 600))
+				return;
+
+			harvesterLogTick = tick;
+			int differing = 0, rememberedMore = 0, liveMore = 0;
+			for (var i = 0; i < harvesterView.Length; i++)
+			{
+				harvesterView.Raw(i, out var rememberedBase, out var rememberedUnit);
+				var indice = map.GetIndice(i);
+				var remembered = rememberedBase + rememberedUnit;
+				var live = indice.EnemyBaseCount + indice.EnemyUnitCount;
+				if (remembered == live)
+					continue;
+
+				differing++;
+				if (remembered > live)
+					rememberedMore++;
+				else
+					liveMore++;
+			}
+
+			Log.Write("debug", $"HARV-COUNTS DIFF tick={tick} player={viewer.PlayerName} indices={harvesterView.Length} differing={differing} remembered_more={rememberedMore} live_more={liveMore} team={harvesterViewTeam} build_ms_window_max={harvesterWindowMaxMs:F3}");
+			harvesterWindowMaxMs = 0;
+		}
+#endif
 
 		/// <summary>Remembered enemy base and unit counts within <paramref name="radiusCells"/> of <paramref name="centre"/> (the host of engine option FogHonestSiteThreat), from the same per-tick view. False = row off or ablated.</summary>
 		internal bool EnemyValueNear(ResourceMapBotModule map, CPos centre, int radiusCells, out int baseCount, out int unitCount)

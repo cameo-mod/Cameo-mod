@@ -131,6 +131,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(fog, Does.Contain("foreach (var record in Remembered(enemy))"), "records come from the door: team table where served, else the own table");
 			Assert.That(Code(fog), Does.Not.Contain("FindActorsInCircle"));
 			Assert.That(Code(fog), Does.Not.Contain("ActorsInBox"));
+			Assert.That(fog, Does.Contain("HARV-COUNTS DIFF tick={tick}"), "the DEV compare line");
+			Assert.That(fog, Does.Contain("build_ms_window_max={harvesterWindowMaxMs:F3}"), "the DEV timer logs the window maximum, not the last value");
 		}
 
 		static string Code(string source) => string.Join('\n', source.Split('\n').Select(l => { var i = l.IndexOf("//", StringComparison.Ordinal); return i < 0 ? l : l[..i]; }));
