@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -85,6 +86,14 @@ namespace OpenRA.Mods.CA.Traits
 		bool limitBuildRadius = false;
 
 		WaterCheck waterState = WaterCheck.NotChecked;
+
+		// PERF-BB-01 lane D (#9): IsAreaAvailable answers are memoised per (trait, radius, terrain set) and recomputed only when the owner's cells of the trait change.
+		readonly AreaAvailabilityMemo<(Type Trait, int Radius, FrozenSet<string> Terrain)> areaMemo = new AreaAvailabilityMemo<(Type Trait, int Radius, FrozenSet<string> Terrain)>();
+
+		bool AreaAvailable<T>(int radius, FrozenSet<string> terrainTypes) =>
+			areaMemo.Resolve((typeof(T), radius, terrainTypes), AIUtils.OwnedAreaCells<T>(world, player),
+				() => AIUtils.IsAreaAvailable<T>(world, player, world.Map, radius, terrainTypes));
+
 		readonly Dictionary<string, int> activeBuildingIntervals = new Dictionary<string, int>();
 
 		BotLimits botLimits;
@@ -953,7 +962,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (waterState == WaterCheck.NotChecked)
 			{
-				if (AIUtils.IsAreaAvailable<BaseProvider>(world, player, world.Map, baseBuilder.Info.MaxBaseRadius, baseBuilder.Info.WaterTerrainTypes))
+				if (AreaAvailable<BaseProvider>(baseBuilder.Info.MaxBaseRadius, baseBuilder.Info.WaterTerrainTypes))
 					waterState = WaterCheck.EnoughWater;
 				else
 				{
@@ -2425,7 +2434,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var candidates = OverflowProductionCandidates(buildableThings, power);
 			if (waterState == WaterCheck.EnoughWater
-				&& AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
+				&& AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
 			{
 				var naval = GetProducibleBuilding(baseBuilder.Info.NavalProductionTypes, buildableThings);
 				if (naval != null)
@@ -2789,7 +2798,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>A naval production structure while the base has no water to place it on (same test as the fraction roll); never essential, never picked.</summary>
 		bool NavalNeedsWater(ActorInfo info) =>
 			BaseBuilderQueueEvalCA.NavalBlocked(baseBuilder.Info.NavalProductionTypes.Contains(info.Name), waterState == WaterCheck.NotEnoughWater,
-				() => AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes));
+				() => AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes));
 
 		/// <summary>ESSENTIAL-PASS-01: the structure kinds whose first copy is essential: UnlistedOnceKind's classification without the fraction-row test. Cached per name.</summary>
 		bool FirstCopyKind(ActorInfo info)
@@ -3552,7 +3561,7 @@ namespace OpenRA.Mods.CA.Traits
 			// Only consider building this if there is enough water inside the base perimeter and there are close enough adjacent buildings
 			if (waterState == WaterCheck.EnoughWater && NewProductionCashThreshold > 0
 				&& playerResources.Resources > NewProductionCashThreshold
-				&& AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
+				&& AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
 			{
 				var navalproduction = GetProducibleBuilding(baseBuilder.Info.NavalProductionTypes, buildableThings);
 				var navalPick = BaseBuilderQueueEvalCA.PickOrPower(navalproduction, power, HasSufficientPowerForActor);
@@ -3678,7 +3687,7 @@ namespace OpenRA.Mods.CA.Traits
 				// TODO: Extend this check to cover any naval structure, not just production.
 				if (BaseBuilderQueueEvalCA.NavalBlocked(baseBuilder.Info.NavalProductionTypes.Contains(name),
 						waterState == WaterCheck.NotEnoughWater,
-						() => AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes)))
+						() => AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes)))
 					continue;
 
 				// Will this put us into low power?

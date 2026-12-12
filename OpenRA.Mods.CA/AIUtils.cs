@@ -37,6 +37,20 @@ namespace OpenRA.Mods.CA
 							.Any(availableCells => availableCells > 0);
 		}
 
+		/// <summary>
+		/// The owner's cells of T in the order IsAreaAvailable reads them: the key of AreaAvailabilityMemo (PERF-BB-01 lane D, #9).
+		/// Kept beside IsAreaAvailable so the two always walk the same actors.
+		/// </summary>
+		public static List<(uint Id, CPos Cell)> OwnedAreaCells<T>(World world, Player player)
+		{
+			var cells = new List<(uint Id, CPos Cell)>();
+			foreach (var a in world.ActorsHavingTrait<T>())
+				if (a.Owner == player)
+					cells.Add((a.ActorID, a.Location));
+
+			return cells;
+		}
+
 		// PERF: FindQueues was doing a whole-world player.World.ActorsWithTrait<ProductionQueue>()
 		// scan (every player's queues) on every call — ~tens of times per tick across all bots, each
 		// allocating a LINQ chain. Cache the global production-queue list once per WorldTick (the

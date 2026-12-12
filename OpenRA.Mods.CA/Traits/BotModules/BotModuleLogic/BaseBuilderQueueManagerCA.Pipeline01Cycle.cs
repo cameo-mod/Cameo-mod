@@ -53,7 +53,7 @@ namespace OpenRA.Mods.CA.Traits
 		ActorInfo PipelineNavalCycleCandidate(List<ActorInfo> buildable)
 		{
 			if (waterState != WaterCheck.EnoughWater
-				|| !AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
+				|| !AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
 				return null;
 
 			var naval = GetProducibleBuilding(baseBuilder.Info.NavalProductionTypes, buildable);
