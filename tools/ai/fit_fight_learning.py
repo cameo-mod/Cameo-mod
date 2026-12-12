@@ -17,7 +17,8 @@ balance fingerprint are pooled (a balance change never discards learned evidence
 
 Feature: the cutoff is on the start ratio the engagement row logs (seen.start.predicted_ratio_milli). That is the SAME quantity the runtime compares with the threshold
 (SquadManagerBotModuleCA.PredictedRatio -> BotCombatPredictor.Predict, gate at RetreatRatioPct), computed only from the seen forces; a cutoff in any other unit would
-not mean the same thing at runtime. The outcome labels, not the ratio, drive the fit. Producer: OpenRA.Mods.Cameo/Traits/BotModules/EngagementLogBotModule.cs
+not mean the same thing at runtime. The outcome labels, not the ratio, drive the fit.
+Orchestrator ruling 12-12: keep it; "observed only" applies to the labels and the censoring (outcomes), and the predictor is fog-honest (seen forces only). Producer: OpenRA.Mods.Cameo/Traits/BotModules/EngagementLogBotModule.cs
 (BuildEngagement: own_lost_value = lost units + lost buildings, enemy_killed_value, skirmish, close_reason, kind via EngagementRecord.KindOf).
 """
 from __future__ import annotations
