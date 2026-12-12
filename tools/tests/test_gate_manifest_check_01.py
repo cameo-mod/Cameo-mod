@@ -405,6 +405,47 @@ class GateManifestCheckTest(unittest.TestCase):
         code, out = self.run_main(text, "main", inventory=inv)
         self.assertEqual(code, 0, out)
         self.assertIn("chain checked", out)
+        self.assertIn("declared overlaps: 1", out)
+        self.assertIn(f"overlap declared: {fix[:9]} by {later[:9]}: 1 of 1 hunk(s)", out)
+
+    def test_unused_declaration_is_printed_and_passes(self):
+        # Nothing touches fix's line on the tip, so the declared overlap is unused. It is still
+        # printed, with 0 overlapping hunks, and it is not a gap.
+        self.commit("f.txt", "one\n", "base")
+        fix = self.commit("f.txt", "one\nfix\n", "the fix")
+        later = self.commit("g.txt", "g\n", "later commit touches another file")
+        inv = inventory_table([(fix, "FIX", "on record"), (later, "LATER", "on record")])
+        inv += f"overlap: {fix} by {later}\n"
+        code, out = self.run_main(f"FIX {fix}\nLATER {later}\n", "main", inventory=inv)
+        self.assertEqual(code, 0, out)
+        self.assertIn("declared overlaps: 1", out)
+        self.assertIn(f"overlap declared: {fix[:9]} by {later[:9]}: 0 of 1 hunk(s)", out)
+
+    def test_receipt_lists_declared_overlaps_and_verdict(self):
+        self.commit("f.txt", "one\n", "base")
+        fix = self.commit("f.txt", "one\nfix\n", "the fix")
+        later = self.commit("f.txt", "one\nfix\nmore\n", "later commit appends to the fix")
+        inv = inventory_table([(fix, "FIX", "on record"), (later, "LATER", "on record")])
+        inv += f"overlap: {fix} by {later}\n"
+        receipt = self.tmp / "receipt.txt"
+        code, out = self.run_main(f"FIX {fix}\noverlaps: {later}\nLATER {later}\n", "main",
+                                  "--receipt", str(receipt), inventory=inv)
+        self.assertEqual(code, 0, out)
+        written = receipt.read_text(encoding="utf-8")
+        self.assertIn("overlap declared: ", written)
+        self.assertIn("1 of 1 hunk(s)", written)
+        self.assertIn("gate-manifest: all 2 item(s) present", written)
+
+    def test_two_far_apart_edits_are_two_hunk_units(self):
+        self.commit("f.txt", "".join(f"line{i}\n" for i in range(1, 21)), "base")
+        edited = self.commit("f.txt", "".join(
+            f"changed{i}\n" if i in (2, 19) else f"line{i}\n" for i in range(1, 21)), "two edits")
+        units = gm.hunk_units(gm.full_diff(str(self.repo), edited))
+        self.assertEqual(len(units), 2)
+        self.assertTrue(all(unit.startswith(b"diff --git ") for unit in units))
+
+    def test_declared_overlap_is_documented_as_a_reviewed_exception(self):
+        self.assertIn("reviewed exception, not proof of survival", gm.__doc__)
 
     def test_merge_row_survives_on_the_tip(self):
         self.commit("base.txt", "base\n", "base")

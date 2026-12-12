@@ -3,7 +3,7 @@
 
 Read-only in the repository: it runs git read commands only (rev-parse, merge-base --is-ancestor,
 rev-list, diff, diff-tree, patch-id, and apply against an index). It writes temporary index files in
-the system temp directory, never in the repository.
+the system temp directory, never in the repository. --receipt writes one report file where asked.
 
 Manifest (UTF-8 text):
     # comment; blank lines are ignored
@@ -18,7 +18,7 @@ such table fails, and any other table fails as unrelated. Every SHA token in tha
 SHA column is one expected row. A row whose Review starts with CONDITIONAL may be absent from the
 manifest only when the manifest marks it deferred. The manifest rows must match the inventory exactly:
 a missing, extra or duplicate row fails. An inventory row with no SHA is an error.
-Standalone lines in the inventory of the form "overlap: <R> by <X>" declare an overlap (see below).
+A standalone inventory line "overlap: <R> by <X>" declares an overlap (see below).
 
 Row rule. A row PASSES when either
   (a) its reviewed SHA is an ancestor of the stack tip, or
@@ -29,13 +29,17 @@ The full diff is taken against the first parent (against the empty tree for a ro
 Survival. A passing row's own diff (against its first parent) must still reverse-apply cleanly on
 the tip tree. If it does not, the row fails unless every overlap is legitimate. A legitimate overlap
 of row R by row X needs all of:
-  (a) the inventory declares "overlap: R by X" and the manifest row R names X in its overlaps line;
+  (a) the inventory declares "overlap: R by X" and the manifest row R also names X in its overlaps line;
   (b) X descends from R (merge-base --is-ancestor R X);
   (c) X is a row of this manifest, and X is not a revert of R (patch-id of X differs from the
       patch-id of R's reversed diff);
   (d) chain: on a scratch index holding the tip tree, X's diff reverse-applies, and then R's diff
       reverse-applies to that result.
 Anything else fails (fail closed).
+
+A declared overlap is a reviewed exception, not proof of survival. The control is that it is declared
+in the independent inventory and X is itself a reviewed row. The tool prints every declared overlap with
+the number of R's hunks that do not reverse-apply on the tip, in the output and in the --receipt file.
 
 Anything else is a gap: no named equivalent, a named equivalent that is not in the tip history, a
 patch-id mismatch, an empty diff, a survival failure without a legitimate overlap, or an inventory
@@ -338,6 +342,48 @@ def survives_on_tip(repo, index_file, commit):
     raise GateError(f"git apply --reverse --check of {commit[:9]} failed (rc {rc}): {err.strip() or 'no message'}")
 
 
+def hunk_units(diff):
+    """Split a git diff into units: one per hunk, each carrying its file header. A file section with no
+    hunks (binary, mode-only, rename-only) is one unit."""
+    sections = []  # [header lines, [hunk line lists]]
+    for line in diff.splitlines(keepends=True):
+        if line.startswith(b"diff --git "):
+            sections.append([[line], []])
+            continue
+        if not sections:
+            sections.append([[], []])
+        header, hunks = sections[-1]
+        if line.startswith(b"@@"):
+            hunks.append([line])
+        elif hunks:
+            hunks[-1].append(line)
+        else:
+            header.append(line)
+    units = []
+    for header, hunks in sections:
+        if hunks:
+            units.extend(b"".join(header + hunk) for hunk in hunks)
+        else:
+            units.append(b"".join(header))
+    return units
+
+
+def overlapped_hunks(repo, index_file, row):
+    """(overlapped, total): the hunks of row's own diff that do not reverse-apply on the tip index."""
+    units = hunk_units(full_diff(repo, row, binary=True))
+    overlapped = 0
+    for unit in units:
+        rc, _, err = git_raw(repo, ["apply", "--cached", "--reverse", "--check"], stdin=unit, index_file=index_file)
+        if rc == 0:
+            continue
+        if rc == 1:
+            overlapped += 1
+            continue
+        raise GateError(f"git apply --reverse --check of a hunk of {row[:9]} failed (rc {rc}): "
+                        f"{err.strip() or 'no message'}")
+    return overlapped, len(units)
+
+
 def overlap_chain_reason(repo, tip_sha, overlap, row):
     """None when the chain holds: on a scratch index of the tip, reverse-apply the overlap's diff,
     then the row's diff on that result. Otherwise the reason."""
@@ -429,6 +475,11 @@ def check(repo, tip, manifest, declared=frozenset()):
         for entry in manifest.entries:
             ok, text = check_row(repo, tip_sha, entry, rows, index_file, declared)
             (notes if ok else gaps).append(text)
+        notes.append(f"declared overlaps: {len(declared)}")
+        for r_sha, x_sha in sorted(declared):
+            overlapped, total = overlapped_hunks(repo, index_file, r_sha)
+            notes.append(f"overlap declared: {r_sha[:9]} by {x_sha[:9]}: {overlapped} of {total} hunk(s) of "
+                         f"{r_sha[:9]} do not reverse-apply on the tip (a reviewed exception, not proof of survival)")
     return gaps, notes
 
 
@@ -483,12 +534,17 @@ def check_inventory(repo, manifest, inventory, declared):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Check that a gate manifest matches the expected inventory and that every row is in the stack tip.")
+    parser = argparse.ArgumentParser(
+        description=("Check that a gate manifest matches the expected inventory and that every row is in the stack tip. "
+                     "A declared overlap (inventory line 'overlap: R by X') is a reviewed exception, "
+                     "not proof of survival; every declared overlap is printed with its overlapping hunks."))
     parser.add_argument("--manifest", required=True, help="manifest file (see the module docstring)")
     parser.add_argument("--expected-inventory", required=True,
                         help="the pinned expected inventory (markdown table); the manifest rows must match it exactly")
     parser.add_argument("--tip", required=True, help="stack tip: a ref or a SHA")
     parser.add_argument("--repo", default=".", help="git repository to read (default: current directory)")
+    parser.add_argument("--receipt", metavar="PATH",
+                        help="also write the report (ok lines, GAP lines, verdict) to PATH; written on exit 0 or 1")
     parser.add_argument("--verify-equivalence", action="store_true",
                         help="accepted for compatibility only: a named equivalent is always checked by patch-id")
     args = parser.parse_args(argv)
@@ -509,15 +565,25 @@ def main(argv=None):
         return EXIT_ERROR
     gaps += inv_gaps
     notes += inv_notes
-    for note in notes:
-        print(printable(f"ok   {note}"))
-    for gap in gaps:
-        print(printable(f"GAP  {gap}"), file=sys.stderr)
+    report = [printable(f"ok   {note}") for note in notes]
+    problems = [printable(f"GAP  {gap}") for gap in gaps]
     if gaps:
-        print(printable(f"gate-manifest: {len(gaps)} gap(s) at {args.tip}: refuse the combined suite"), file=sys.stderr)
-        return EXIT_GAPS
-    print(printable(f"gate-manifest: all {len(manifest.entries)} item(s) present at {args.tip}"))
-    return EXIT_OK
+        verdict = printable(f"gate-manifest: {len(gaps)} gap(s) at {args.tip}: refuse the combined suite")
+    else:
+        verdict = printable(f"gate-manifest: all {len(manifest.entries)} item(s) present at {args.tip}")
+    for line in report:
+        print(line)
+    for line in problems:
+        print(line, file=sys.stderr)
+    print(verdict, file=sys.stderr if gaps else sys.stdout)
+    if args.receipt:
+        try:
+            with open(args.receipt, "w", encoding="utf-8") as handle:
+                handle.write("\n".join(report + problems + [verdict]) + "\n")
+        except OSError as error:
+            print(printable(f"gate-manifest: cannot write receipt: {error}"), file=sys.stderr)
+            return EXIT_ERROR
+    return EXIT_GAPS if gaps else EXIT_OK
 
 
 if __name__ == "__main__":
