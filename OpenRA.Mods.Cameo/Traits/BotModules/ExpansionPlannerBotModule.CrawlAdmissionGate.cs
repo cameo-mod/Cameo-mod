@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
@@ -29,8 +30,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	//   - crawl_admission_each_link (D5 "one link per admission"): each plan that publishes the link want opens one admission; the queue's StartProduction order of the wanted link
 	//     uses it, and a further optional link is refused until the next plan publishes the want again (a fresh pass of the safety gate). NW 1v1: one admission per plan, but two
 	//     links per admission, because the queue that held the claim could order again between plans. Exit: the next plan; a mandatory-power link is never refused.
-	//     No slowdown (Orchestrator ruling): when the ordered link leaves its producer's queue the planner plans at once (CrawlEarlyReplanDue, at most once per ordered link),
-	//     so the next link has its fresh safety pass without waiting for the regular plan.
+	//     No slowdown (Orchestrator ruling): when the ordered link leaves its producer's queue the planner plans early (CrawlEarlyReplanDue, at most once per ordered link),
+	//     so the next link has its fresh safety pass without waiting for the regular plan. Review notes on that (R_CRAWL_S3G_ED54FAEF_ORCH_01): N3, the early plan runs on
+	//     the bot's next stagger slot (CrawlEarlyReplanSlot, at most CrawlAdmissionRule.EarlySlotTicks - 1 ticks later), so the early plans of two bots never share a tick;
+	//     N2, only an order that came through the crawl claim (same producer, same building) uses the admission and arms the watch; N4, the watch drops its queues when it ends.
+	// Learned knobs of the gate (refreshed at most every 250 ticks): crawl.pause_bound_ticks (the longest pause of crawl_pause_bound) and crawl.front_cover_radius_cells.
 	// Not in this part (later S3-c parts): the check at each placement, the enemy estimate in the parity gate, and the pick-time check.
 	public partial class ExpansionPlannerBotModule
 	{
@@ -49,8 +53,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int crawlAdmissionId = -1;
 		int crawlPaidAdmission = -1;
 
+		// Review note N2: the producer and building of the last crawl claim the planner accepted. An order uses the admission only when it matches; a plan that publishes
+		// the want again drops an unused tag, so a tag never outlives one plan interval.
+		object crawlClaimOwner;
+		string crawlClaimItem;
+
+		/// <summary>The crawl claim path accepted this producer's claim of the wanted link.</summary>
+		void TagCrawlClaim(object owner, string item)
+		{
+			crawlClaimOwner = owner;
+			crawlClaimItem = item;
+		}
+
 		/// <summary>A plan published the link want: a new admission (ids stay non-negative).</summary>
-		void OpenCrawlAdmission() => crawlAdmissionId = CrawlAdmissionRule.NextAdmission(crawlAdmissionId);
+		void OpenCrawlAdmission()
+		{
+			crawlAdmissionId = CrawlAdmissionRule.NextAdmission(crawlAdmissionId);
+			crawlClaimOwner = null;
+			crawlClaimItem = null;
+		}
 
 		/// <summary>The optional link's admission is already used by an ordered link (row on). The next plan that publishes the want opens a new one.</summary>
 		bool CrawlAdmissionSpent(bool mandatory) =>
@@ -61,6 +82,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!LawActive || !Info.DriveBaseCrawl || item != wantedLinkBuilding)
 				return;
 
+			// Review note N2: an order of the same building that did not come through the crawl claim is not the crawl link.
+			if (!CrawlAdmissionRule.OrderFromClaim(ReferenceEquals(crawlClaimOwner, owner), crawlClaimItem == item))
+				return;
+
+			crawlClaimOwner = null;
+			crawlClaimItem = null;
 			crawlPaidAdmission = crawlAdmissionId;
 
 			// The watch for the early re-plan: this order, its producer and its queues (resolved once per order).
@@ -111,6 +138,60 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Log.Write("debug", $"AI ({player.ClientIndex}): crawl link {crawlOrderItem} left production at tick {world.WorldTick}: early re-plan (one link per admission)");
 #endif
 			return fire;
+		}
+
+		// Review note N3: the tick of the bot's stagger slot the fired early plan waits for (-1 = none pending). Not saved: after a load the regular plan handles it.
+		int crawlEarlyDueTick = -1;
+
+		/// <summary>
+		/// Called once per BotTick call, after CrawlEarlyReplanDue and ReplanDue. True on the one call the early plan runs: the bot's next slot of
+		/// CrawlAdmissionRule.EarlySlotTicks after the watch fired (the firing tick itself for a bot without a stagger phase). A regular plan in between uses it up.
+		/// </summary>
+		bool CrawlEarlyReplanSlot(IBot bot, bool fired, bool regularPlan)
+		{
+			var phase = 0;
+			var phased = fired && BotSlotPhases.TryResolve(bot, CrawlAdmissionRule.EarlySlotTicks, out phase);
+			crawlEarlyDueTick = CrawlAdmissionRule.StepEarlySlot(crawlEarlyDueTick, fired, regularPlan, world.WorldTick, phased, phase, CrawlAdmissionRule.EarlySlotTicks, out var plan);
+			return plan;
+		}
+
+		int crawlGateKnobsTick = int.MinValue;
+		int crawlPauseBoundLearned;
+		int crawlFrontCoverRadiusLearned;
+
+		// The two learned knobs of the gate, read through the learned-knob seam at most every 250 ticks. Without a provider each is its clamped prior, so nothing changes.
+		void RefreshCrawlGateKnobs()
+		{
+			var tick = world.WorldTick;
+			if (crawlGateKnobsTick != int.MinValue && tick >= crawlGateKnobsTick && tick - crawlGateKnobsTick < CorridorNodesRefreshTicks)
+				return;
+
+			crawlGateKnobsTick = tick;
+			var pausePrior = BotDifficultyLadder.Scale(Info.CrawlMaxPauseEasiest, Info.CrawlMaxPauseHardest, player, Info.CrawlMaxPauseUnranked);
+			crawlPauseBoundLearned = pausePrior <= 0 ? 0 : RefineryLearn.Resolve(RefineryKnobs, CrawlAdmissionRule.PauseBoundKnob, CrawlAdmissionRule.ClampPauseBoundTicks(pausePrior),
+				CrawlAdmissionRule.MinPauseBoundTicks, CrawlAdmissionRule.MaxPauseBoundTicks);
+			crawlFrontCoverRadiusLearned = RefineryLearn.Resolve(RefineryKnobs, CrawlAdmissionRule.FrontCoverRadiusKnob, CrawlAdmissionRule.ClampFrontCoverRadius(Info.FrontCoverRadiusCells),
+				CrawlAdmissionRule.MinFrontCoverRadius, CrawlAdmissionRule.MaxFrontCoverRadius);
+		}
+
+		/// <summary>The longest pause of crawl_pause_bound (knob crawl.pause_bound_ticks, bounds 250..4500, prior = the difficulty-scaled CrawlMaxPause; a prior of 0 stays 0).</summary>
+		int CrawlPauseBoundTicksLearned
+		{
+			get
+			{
+				RefreshCrawlGateKnobs();
+				return crawlPauseBoundLearned;
+			}
+		}
+
+		/// <summary>The cover radius of the safety gate (knob crawl.front_cover_radius_cells, bounds 4..20, prior Info.FrontCoverRadiusCells).</summary>
+		int FrontCoverRadiusLearned
+		{
+			get
+			{
+				RefreshCrawlGateKnobs();
+				return crawlFrontCoverRadiusLearned;
+			}
 		}
 
 		const int CorridorNodesRefreshTicks = 250;

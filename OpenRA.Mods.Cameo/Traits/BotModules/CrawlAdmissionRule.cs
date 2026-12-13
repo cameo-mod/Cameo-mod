@@ -15,8 +15,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// <summary>
 	/// CRAWL_FULL_COMMIT_DESIGN_02 slice S3, part a: the pure rules of D5 (contested-front admission). The NW 1v1 showed every gate admitting on a narrow input: the threat at two
 	/// points, the cover at the frontier (a tower at the crawl's own head lifted the parity gate), the enemy army as last seen. D5 feeds the same gates honest inputs: the highest
-	/// remembered threat along the route, the cover at the aim, and the enemy's recent peak. Nothing reads this class yet; the planner is wired to it behind the rows
-	/// crawl_admission_corridor, crawl_cover_aim, crawl_admission_each_link and crawl_enemy_peak. Pure and world-free, integer maths, no random draw.
+	/// remembered threat along the route, the cover at the aim, and the enemy's recent peak. The planner reads it behind the rows crawl_admission_corridor, crawl_cover_aim
+	/// and crawl_admission_each_link (ExpansionPlannerBotModule.CrawlAdmissionGate). Pure and world-free, integer maths, no random draw.
 	/// </summary>
 	public static class CrawlAdmissionRule
 	{
@@ -42,6 +42,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public const int MaxMemoryTicks = 7500;
 
 		public static int ClampMemoryTicks(int ticks) => Math.Clamp(ticks, MinMemoryTicks, MaxMemoryTicks);
+
+		// The longest pause of crawl_pause_bound (prior = the difficulty-scaled CrawlMaxPause, 750..2250). The bounds are safety clamps: at least one plan, and never so long
+		// that a refused goal is held instead of parked. A prior of 0 or less (the bound switched off in yaml) stays 0 and is not learned.
+		public const string PauseBoundKnob = "crawl.pause_bound_ticks";
+		public const int MinPauseBoundTicks = 250;
+		public const int MaxPauseBoundTicks = 4500;
+
+		public static int ClampPauseBoundTicks(int ticks) => Math.Clamp(ticks, MinPauseBoundTicks, MaxPauseBoundTicks);
+
+		// The radius of the own defence cover the crawl's safety gate reads at the frontier and at the aim (prior FrontCoverRadiusCells).
+		public const string FrontCoverRadiusKnob = "crawl.front_cover_radius_cells";
+		public const int MinFrontCoverRadius = 4;
+		public const int MaxFrontCoverRadius = 20;
+
+		public static int ClampFrontCoverRadius(int cells) => Math.Clamp(cells, MinFrontCoverRadius, MaxFrontCoverRadius);
 
 		// ---- ruling B1 (a): what decided the contested-front step (DEV row crawl_admission, field decided_by) ----
 
@@ -201,6 +216,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			fire = true;
 			return OrderNone;
 		}
+
+		/// <summary>
+		/// The slot period of the early plan (a perf budget, not a behaviour value): the early plan waits for the bot's own slot of this period, so two bots of one stagger
+		/// family never run an early plan on the same tick (their slot phases differ while the family has at most this many seats). The wait is at most this many ticks less one.
+		/// </summary>
+		public const int EarlySlotTicks = 25;
+
+		/// <summary>
+		/// Review note N3 on the early plan: a fired watch is not planned at once but on the bot's next stagger slot. <paramref name="dueTick"/> is the pending slot tick
+		/// (-1 = none) and the return value replaces it. A regular plan on this call uses the pending early plan up. A bot without a stagger phase plans on the firing tick.
+		/// </summary>
+		public static int StepEarlySlot(int dueTick, bool fired, bool regularPlan, int tick, bool phased, int phase, int period, out bool plan)
+		{
+			plan = false;
+			if (regularPlan)
+				return -1;
+
+			if (fired)
+				dueTick = phased && period > 1 ? tick + ((phase - tick % period) % period + period) % period : tick;
+
+			if (dueTick < 0 || tick < dueTick)
+				return dueTick;
+
+			plan = true;
+			return -1;
+		}
+
+		/// <summary>Review note N2: an order uses the admission only when it came through the crawl claim, by the same producer and for the same building.</summary>
+		public static bool OrderFromClaim(bool sameOwner, bool sameItem) => sameOwner && sameItem;
 
 		/// <summary>At the pick: a field whose corridor is contested now is not committed; the next candidate is.</summary>
 		public static bool PickAdmits(in Inputs i) => Admits(i);

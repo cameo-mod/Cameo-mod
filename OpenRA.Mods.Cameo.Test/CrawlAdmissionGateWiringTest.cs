@@ -93,7 +93,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(spent, Is.GreaterThanOrEqualTo(0));
 			Assert.That(allowance, Is.GreaterThan(spent), "a used admission claims nothing on the allowance");
 			Assert.That(Gate(), Does.Contain("CrawlAdmissionEachLinkOn && !mandatory && !CrawlAdmissionRule.AdmissionOpen(crawlAdmissionId, crawlPaidAdmission);"), "mandatory power is never refused");
-			Assert.That(Gate(), Does.Contain("if (!LawActive || !Info.DriveBaseCrawl || item != wantedLinkBuilding)\n\t\t\t\treturn;\n\n\t\t\tcrawlPaidAdmission = crawlAdmissionId;"));
+			Assert.That(Gate(), Does.Contain("if (!LawActive || !Info.DriveBaseCrawl || item != wantedLinkBuilding)\n\t\t\t\treturn;\n"));
+			Assert.That(Gate(), Does.Contain("crawlClaimItem = null;\n\t\t\tcrawlPaidAdmission = crawlAdmissionId;"), "only after the claim tag matched");
 			const string Report = "baseBuilder.RefineryLawProvider()?.NoteCrawlLinkOrdered(queue.Actor, item.Name);";
 			Assert.That(Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs"), Does.Contain(Report));
 			Assert.That(Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain(Report));
@@ -130,12 +131,114 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That((state, fire), Is.EqualTo((CrawlAdmissionRule.OrderNone, false)), "an order that never arrived ends the watch without a plan");
 
 			// The wiring: the watch is stepped once per BotTick call before the cadence test, and the cadence call stays unconditional.
-			Assert.That(Planner(), Does.Contain("var crawlEarlyReplan = CrawlEarlyReplanDue();\n\t\t\tif (!ReplanDue(bot) && !crawlEarlyReplan)\n\t\t\t\treturn;\n\n\t\t\tReplan(bot);"));
-			var due = Section(Gate(), "bool CrawlEarlyReplanDue()", "const int CorridorNodesRefreshTicks");
+			Assert.That(Planner(), Does.Contain(
+				"var crawlEarlyReplan = CrawlEarlyReplanDue();\n\t\t\tvar regularReplan = ReplanDue(bot);\n\t\t\tif (!CrawlEarlyReplanSlot(bot, crawlEarlyReplan, regularReplan) && !regularReplan)\n\t\t\t\treturn;\n\n\t\t\tReplan(bot);"));
+			var due = Section(Gate(), "bool CrawlEarlyReplanDue()", "int crawlEarlyDueTick = -1;");
 			Assert.That(due, Does.Contain("if (crawlOrderState == CrawlAdmissionRule.OrderNone)\n\t\t\t\treturn false;"), "no order: no queue read");
 			Assert.That(due, Does.Contain("if (crawlOrderQueues == null || !CrawlAdmissionEachLinkOn)"), "row off: the watch ends");
 			Assert.That(due, Does.Contain("CrawlAdmissionRule.StepOrder(crawlOrderState, inProduction, world.WorldTick - crawlOrderTick, Info.ReplanTicks, out var fire);"));
 			Assert.That(due, Does.Not.Contain("world.Actors").And.Not.Contain("FindActorsInCircle"), "one producer's queues only");
+		}
+
+		// Review note N3 (R_CRAWL_S3G_ED54FAEF_ORCH_01): the early plan runs on the bot's next stagger slot, so the early plans of two bots never share a tick.
+		[Test]
+		public void TheEarlyPlanWaitsForTheBotsStaggerSlot()
+		{
+			var period = CrawlAdmissionRule.EarlySlotTicks;
+			Assert.That(period, Is.EqualTo(25));
+
+			// No stagger phase (one bot): the firing tick.
+			var due = CrawlAdmissionRule.StepEarlySlot(-1, true, false, 1003, false, 0, period, out var plan);
+			Assert.That((due, plan), Is.EqualTo((-1, true)));
+
+			// Phase 7: fired at 1003 (1003 % 25 = 3), so the slot is tick 1007; nothing before it, one plan on it, nothing after.
+			due = CrawlAdmissionRule.StepEarlySlot(-1, true, false, 1003, true, 7, period, out plan);
+			Assert.That((due, plan), Is.EqualTo((1007, false)));
+			due = CrawlAdmissionRule.StepEarlySlot(due, false, false, 1006, true, 0, period, out plan);
+			Assert.That((due, plan), Is.EqualTo((1007, false)));
+			due = CrawlAdmissionRule.StepEarlySlot(due, false, false, 1007, false, 0, period, out plan);
+			Assert.That((due, plan), Is.EqualTo((-1, true)));
+			due = CrawlAdmissionRule.StepEarlySlot(due, false, false, 1008, false, 0, period, out plan);
+			Assert.That((due, plan), Is.EqualTo((-1, false)), "at most one early plan per fire");
+
+			// A slot already passed in this period: the next period's slot. A fire on the slot itself plans on it.
+			due = CrawlAdmissionRule.StepEarlySlot(-1, true, false, 1010, true, 7, period, out plan);
+			Assert.That((due, plan), Is.EqualTo((1032, false)));
+			due = CrawlAdmissionRule.StepEarlySlot(-1, true, false, 1032, true, 7, period, out plan);
+			Assert.That((due, plan), Is.EqualTo((-1, true)));
+
+			// A visit that skipped the slot tick still plans (the first call at or after it).
+			due = CrawlAdmissionRule.StepEarlySlot(1007, false, false, 1011, false, 0, period, out plan);
+			Assert.That((due, plan), Is.EqualTo((-1, true)));
+
+			// A regular plan uses the pending early plan up, and a fire on a regular plan's call is used up too.
+			due = CrawlAdmissionRule.StepEarlySlot(1007, false, true, 1005, false, 0, period, out plan);
+			Assert.That((due, plan), Is.EqualTo((-1, false)));
+			due = CrawlAdmissionRule.StepEarlySlot(-1, true, true, 1005, true, 7, period, out plan);
+			Assert.That((due, plan), Is.EqualTo((-1, false)));
+
+			// Two bots of one family, phases 0 and 2, fired on the same tick: different slot ticks.
+			var a = CrawlAdmissionRule.StepEarlySlot(-1, true, false, 1001, true, 0, period, out _);
+			var b = CrawlAdmissionRule.StepEarlySlot(-1, true, false, 1001, true, 2, period, out _);
+			Assert.That((a, b), Is.EqualTo((1025, 1002)));
+
+			var slot = Section(Gate(), "bool CrawlEarlyReplanSlot(IBot bot, bool fired, bool regularPlan)", "int crawlGateKnobsTick");
+			Assert.That(slot, Does.Contain("var phased = fired && BotSlotPhases.TryResolve(bot, CrawlAdmissionRule.EarlySlotTicks, out phase);"), "the phase is read only on a fire");
+			Assert.That(slot, Does.Contain("CrawlAdmissionRule.StepEarlySlot(crawlEarlyDueTick, fired, regularPlan, world.WorldTick, phased, phase, CrawlAdmissionRule.EarlySlotTicks, out var plan);"));
+		}
+
+		// Review notes N2 and N4.
+		[Test]
+		public void OnlyAnOrderFromTheCrawlClaimUsesTheAdmissionAndTheWatchDropsItsQueues()
+		{
+			Assert.That(CrawlAdmissionRule.OrderFromClaim(true, true), Is.True);
+			Assert.That(CrawlAdmissionRule.OrderFromClaim(false, true), Is.False, "another producer's order of the same building");
+			Assert.That(CrawlAdmissionRule.OrderFromClaim(true, false), Is.False);
+
+			Assert.That(Gate(), Does.Contain("if (!CrawlAdmissionRule.OrderFromClaim(ReferenceEquals(crawlClaimOwner, owner), crawlClaimItem == item))\n\t\t\t\treturn;"));
+			var planner = Planner();
+			var claim = Section(planner, "bool IBotExpansionTargetProvider.TryClaimCrawlLink(object owner, string item, int cost)", "string IBotExpansionTargetProvider.WantedFrontDefence");
+			Assert.That(claim, Does.Contain("if (currentCrawlIntent)\n\t\t\t\t\tTagCrawlClaim(owner, item);"), "the unbounded path tags an accepted crawl claim");
+			Assert.That(claim, Does.Contain("else\n\t\t\t\tTagCrawlClaim(owner, item);"), "the allowance path tags only an accepted claim");
+			var spent = claim.IndexOf("CrawlAdmissionSpent(mandatoryAdmission)", StringComparison.Ordinal);
+			Assert.That(spent, Is.GreaterThan(0));
+			Assert.That(claim.IndexOf("TagCrawlClaim(owner, item);", StringComparison.Ordinal), Is.GreaterThan(spent), "a refused claim is never tagged");
+			Assert.That(Gate(), Does.Contain("crawlAdmissionId = CrawlAdmissionRule.NextAdmission(crawlAdmissionId);\n\t\t\tcrawlClaimOwner = null;\n\t\t\tcrawlClaimItem = null;"),
+				"the next plan drops an unused tag");
+
+			var due = Section(Gate(), "bool CrawlEarlyReplanDue()", "int crawlEarlyDueTick = -1;");
+			Assert.That(due, Does.Contain("if (crawlOrderState == CrawlAdmissionRule.OrderNone)\n\t\t\t\tcrawlOrderQueues = null;"), "N4: the ended watch keeps no queue");
+		}
+
+		[Test]
+		public void ThePauseBoundAndTheCoverRadiusAreLearnedKnobs()
+		{
+			Assert.That(CrawlAdmissionRule.PauseBoundKnob, Is.EqualTo("crawl.pause_bound_ticks"));
+			Assert.That(CrawlAdmissionRule.ClampPauseBoundTicks(0), Is.EqualTo(250));
+			Assert.That(CrawlAdmissionRule.ClampPauseBoundTicks(1500), Is.EqualTo(1500));
+			Assert.That(CrawlAdmissionRule.ClampPauseBoundTicks(99999), Is.EqualTo(4500), "a learned pause can never hold a refused goal for good");
+			Assert.That(CrawlAdmissionRule.FrontCoverRadiusKnob, Is.EqualTo("crawl.front_cover_radius_cells"));
+			Assert.That(CrawlAdmissionRule.ClampFrontCoverRadius(1), Is.EqualTo(4));
+			Assert.That(CrawlAdmissionRule.ClampFrontCoverRadius(10), Is.EqualTo(10));
+			Assert.That(CrawlAdmissionRule.ClampFrontCoverRadius(99), Is.EqualTo(20));
+
+			Assert.That(Planner(), Does.Contain("int CrawlMaxPauseTicks() => CrawlPauseBoundTicksLearned;"));
+			Assert.That(Planner(), Does.Contain("var coverRadius = FrontCoverRadiusLearned;"));
+			var knobs = Section(Gate(), "void RefreshCrawlGateKnobs()", "int CrawlPauseBoundTicksLearned");
+			Assert.That(knobs, Does.Contain("var pausePrior = BotDifficultyLadder.Scale(Info.CrawlMaxPauseEasiest, Info.CrawlMaxPauseHardest, player, Info.CrawlMaxPauseUnranked);"));
+			Assert.That(knobs, Does.Contain("crawlPauseBoundLearned = pausePrior <= 0 ? 0 : RefineryLearn.Resolve(RefineryKnobs, CrawlAdmissionRule.PauseBoundKnob, CrawlAdmissionRule.ClampPauseBoundTicks(pausePrior),"));
+			Assert.That(knobs, Does.Contain("RefineryLearn.Resolve(RefineryKnobs, CrawlAdmissionRule.FrontCoverRadiusKnob, CrawlAdmissionRule.ClampFrontCoverRadius(Info.FrontCoverRadiusCells),"));
+
+			var registry = Source("packaging/learnables.yaml");
+			var pause = Section(registry, "\n    crawl.pause_bound_ticks:", "\n    crawl.front_cover_radius_cells:");
+			Assert.That(pause, Does.Contain("        rank: 311\n"));
+			Assert.That(pause, Does.Contain("        bounds: min=250,max=4500,safety_floor=250,unit=ticks\n"));
+			Assert.That(pause, Does.Contain("        prior: 1500\n"));
+			var radius = Section(registry, "\n    crawl.front_cover_radius_cells:", "\n    crawl.contest_line_permille:");
+			Assert.That(radius, Does.Contain("        rank: 312\n"));
+			Assert.That(radius, Does.Contain("        knob: FrontCoverRadiusCells\n"));
+			Assert.That(radius, Does.Contain("        bounds: min=4,max=20,safety_floor=4,unit=cells\n"));
+			Assert.That(radius, Does.Contain("        prior: 10\n"));
 		}
 
 		[Test]
@@ -226,7 +329,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CrawlAdmissionRule.ClampMemoryTicks(30000), Is.EqualTo(7500));
 
 			var registry = Source("packaging/learnables.yaml");
-			var row = Section(registry, "\n    crawl.corridor_memory_ticks:", "\n    crawl.contest_line_permille:");
+			var row = Section(registry, "\n    crawl.corridor_memory_ticks:", "\n    crawl.pause_bound_ticks:");
 			Assert.That(row, Does.Contain("        rank: 310\n"));
 			Assert.That(row, Does.Contain("        knob: CrawlCorridorMemoryTicks\n"));
 			Assert.That(row, Does.Contain("        bounds: min=250,max=7500,safety_floor=250,unit=ticks\n"));

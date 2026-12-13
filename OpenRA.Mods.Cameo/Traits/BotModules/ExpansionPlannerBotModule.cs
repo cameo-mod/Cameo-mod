@@ -160,7 +160,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Mandatory power never pauses. Needs UseCrawlSafety. False = the safety refusals as before, unbounded.")]
 		public readonly bool CrawlPauseBound = false;
 
-		[Desc("crawl_pause_bound: the longest pause at the easiest / hardest tier (equal steps; noob one step below easiest) and for an owner off the ladder.")]
+		[Desc("crawl_pause_bound: the longest pause at the easiest / hardest tier (equal steps; noob one step below easiest) and for an owner off the ladder.",
+			"The scaled value is the prior of the learned knob crawl.pause_bound_ticks (clamped to 250..4500); 0 or less = no bound and nothing learned.")]
 		public readonly int CrawlMaxPauseEasiest = 900;
 
 		public readonly int CrawlMaxPauseHardest = 2250;
@@ -191,7 +192,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly int FrontCoverMinValue = 600;
 
 		[Desc("CS: radius (cells) around the frontier anchor inside which own armed buildings count as",
-			"front cover.")]
+			"front cover. The crawl's safety gate reads it as the prior of the learned knob crawl.front_cover_radius_cells (clamped to 4..20).")]
 		public readonly int FrontCoverRadiusCells = 10;
 
 		[Desc("CS: ticks a published escort request stays live between re-plans (re-emitted each plan).")]
@@ -1474,7 +1475,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int crawlPauseField = -1;
 		bool safetyThreatRefused;
 
-		int CrawlMaxPauseTicks() => BotDifficultyLadder.Scale(Info.CrawlMaxPauseEasiest, Info.CrawlMaxPauseHardest, player, Info.CrawlMaxPauseUnranked);
+		// CRAWL FULL COMMIT S3: learned (knob crawl.pause_bound_ticks); the prior is BotDifficultyLadder.Scale(CrawlMaxPauseEasiest, CrawlMaxPauseHardest, player, CrawlMaxPauseUnranked).
+		int CrawlMaxPauseTicks() => CrawlPauseBoundTicksLearned;
 		int CrawlEscortValue() => BotDifficultyLadder.Scale(Info.CrawlEscortValueEasiest, Info.CrawlEscortValueHardest, player, Info.CrawlEscortValueUnranked);
 
 		/// <summary>crawl_sticky_expiry: the frontier got strictly closer to the aim than ever since the commit. Pure, for the tests.</summary>
@@ -2908,13 +2910,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			if (!currentCrawlIntent || !Info.BoundCrawlLinkSupply)
+			{
+				if (currentCrawlIntent)
+					TagCrawlClaim(owner, item); // review note N2: the order that follows is the crawl link's
+
 				return AcceptedByOwnQueue(currentCrawlIntent);
+			}
 
 			// The TF-1 allowance refusing the link is a BUDGET refusal (the stall clock runs, crawlRefusalRunsClock); it is not the own queue holding.
 			var allowanceAccepts = crawlAllowance.TryClaim(owner, item, cost, mandatoryAdmission,
 				Info.OptionalLinkCostAllowance, Info.OptionalLinkCountAllowance);
 			if (!allowanceAccepts)
 				crawlRefusalRunsClock = true;
+			else
+				TagCrawlClaim(owner, item); // review note N2
 
 			return allowanceAccepts ? AcceptedByOwnQueue(true) : false;
 		}
@@ -4534,10 +4543,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				CoverageTick();
 			SlowCallMark(SlowMarkCoverage);
 
-			// CRAWL FULL COMMIT S3 (row crawl_admission_each_link): the ordered crawl link left production, so plan now (at most once per ordered link). ReplanDue is still called
-			// exactly once per BotTick call; the regular cadence is not touched. A fire on a regular plan's tick is used up by that plan.
+			// CRAWL FULL COMMIT S3 (row crawl_admission_each_link): the ordered crawl link left production, so plan early (at most once per ordered link), on the bot's next
+			// stagger slot (review note N3). ReplanDue is still called exactly once per BotTick call; the regular cadence is not touched. A regular plan uses a pending early plan up.
 			var crawlEarlyReplan = CrawlEarlyReplanDue();
-			if (!ReplanDue(bot) && !crawlEarlyReplan)
+			var regularReplan = ReplanDue(bot);
+			if (!CrawlEarlyReplanSlot(bot, crawlEarlyReplan, regularReplan) && !regularReplan)
 				return;
 
 			Replan(bot);
@@ -6183,7 +6193,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>CS: the own armed-building value within FrontCoverRadiusCells of the frontier. One reading for the contested-front gate (b) and the parity cover exemption (MIDDLE-01).</summary>
 		int FrontCoverValue(CPos frontier, List<(CPos Cell, int Value)> defences)
 		{
-			var coverRadiusSq = (long)Info.FrontCoverRadiusCells * Info.FrontCoverRadiusCells;
+			var coverRadius = FrontCoverRadiusLearned; // knob crawl.front_cover_radius_cells, prior Info.FrontCoverRadiusCells
+			var coverRadiusSq = (long)coverRadius * coverRadius;
 			return defences.Where(d => (d.Cell - frontier).LengthSquared <= coverRadiusSq).Sum(d => d.Value);
 		}
 
