@@ -60,7 +60,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			cashLedgerRowTick = now;
-			long bank = playerResources.GetCashAndResources();
+			long bank = CashLedger.Bank(playerResources);
 			var all = SpendCommitmentsCA.UnpaidQueued(world, player);
 			var withoutUpgrades = SpendCommitmentsCA.UnpaidQueued(world, player, t => Array.IndexOf(Info.UpgradeServiceQueues, t) >= 0);
 			var withoutBase = baseBuilder != null

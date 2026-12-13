@@ -119,6 +119,10 @@ namespace OpenRA.Mods.Cameo.Test
 			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.CashLiveness.cs",
 			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.DecisionLog.cs",
 			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.FirstCopyDue.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.CashLedgerRow.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.HarvesterTarget.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeGate.cs",
+			"OpenRA.Mods.Cameo/Traits/BotModules/ArmyFirstBotModule.cs",
 		];
 
 		[TestCaseSource(nameof(ReadThroughFiles))]

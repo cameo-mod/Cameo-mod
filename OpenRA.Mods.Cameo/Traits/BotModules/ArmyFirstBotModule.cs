@@ -270,13 +270,13 @@ namespace OpenRA.Mods.Cameo.Traits
 				}
 			}
 
-			var armyHolds = ArmyFirstEval.ArmyCountHolds(hasUnitProducer, playerResources.GetCashAndResources(), armyUnits,
+			var armyHolds = ArmyFirstEval.ArmyCountHolds(hasUnitProducer, CashLedger.Bank(playerResources), armyUnits,
 				info.MinArmyUnitsBeforeBuildings, info.ArmyFirstMinCash);
 			var holds = ArmyFirstEval.Holds(essential, paused, armyHolds)
 				|| !ablateArmyRatio.Off(player, AblationIds.ArmyRatio)
 					&& ArmyFirstEval.ShareHolds(essential, admission, share, cost, ShareTarget)
 				|| !ablateRecovery.Off(player, AblationIds.Recovery)
-					&& ArmyFirstEval.ReserveHolds(essential, admission, playerResources.GetCashAndResources(), Committed(), cost,
+					&& ArmyFirstEval.ReserveHolds(essential, admission, CashLedger.Bank(playerResources), Committed(), cost,
 						ReserveLine());
 #if CAMEO_DEV_LOGGING
 			if (holds)
@@ -309,7 +309,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			shareHolds[key] = ++n;
 			if (n <= 8 || n % 25 == 0)
 				Log.Write("debug", $"AI ({player.ClientIndex}): SHARE-HOLD share_hold class={admission} item={building.Name} n={n} cost={cost}"
-					+ $" A={share.Army} B={share.Buildings} target={ShareTarget} bank={playerResources.GetCashAndResources()} tick={tick}");
+					+ $" A={share.Army} B={share.Buildings} target={ShareTarget} bank={CashLedger.Bank(playerResources)} tick={tick}");
 		}
 #endif
 
@@ -598,7 +598,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			armyUnits = world.ActorsHavingTrait<AttackBase>()
 				.Count(a => a.Owner == bot.Player && !a.IsDead && !a.Info.HasTraitInfo<BuildingInfo>());
 
-			paused = ArmyFirstEval.NextPaused(paused, hasUnitProducer, playerResources.GetCashAndResources(), info.ArmyReserveLowCash, info.ArmyReserveHighCash);
+			paused = ArmyFirstEval.NextPaused(paused, hasUnitProducer, CashLedger.Bank(playerResources), info.ArmyReserveLowCash, info.ArmyReserveHighCash);
 		}
 	}
 }

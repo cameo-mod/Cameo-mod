@@ -78,7 +78,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			upgradeGatePaidInFlight = paidQueued + upgradeGateOutstanding.Count;
-			upgradeGateSpendable = playerResources.GetCashAndResources();
+			upgradeGateSpendable = CashLedger.Bank(playerResources);
 			upgradeGateCommitments = SpendCommitmentsCA.UnpaidQueued(world, player);
 			// The learned floors are re-read once per UpgradeGateKnobsPeriod ticks; a visit in between keeps the last values (the same numbers while no provider is armed).
 			if (upgradeGateKnobsTick == int.MinValue || now - upgradeGateKnobsTick >= UpgradeGateKnobsPeriod)
