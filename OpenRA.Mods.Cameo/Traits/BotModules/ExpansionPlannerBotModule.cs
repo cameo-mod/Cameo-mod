@@ -2907,7 +2907,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// CRAWL FULL COMMIT S3 (row crawl_admission_each_link, D5): the admission of this plan is already used by an ordered link. Not an own-queue hold and not a budget
 			// refusal: no clock flag changes, and the next plan that publishes the want opens a new admission.
 			if (currentCrawlIntent && CrawlAdmissionSpent(mandatoryAdmission))
-				return false;
+				return RefusedBySpentAdmission();
 
 			if (!currentCrawlIntent || !Info.BoundCrawlLinkSupply)
 			{

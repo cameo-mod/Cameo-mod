@@ -78,6 +78,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool CrawlAdmissionSpent(bool mandatory) =>
 			CrawlAdmissionEachLinkOn && !mandatory && !CrawlAdmissionRule.AdmissionOpen(crawlAdmissionId, crawlPaidAdmission);
 
+		/// <summary>
+		/// The claim's refusal for a spent admission, named like the other refusals of TryClaimCrawlLink (CRAWL-LEARN-01 L1: no refusal there is a bare `return false`,
+		/// each one states what it does to the stall clock). This one changes neither mark on purpose. The admission is spent only after this plan's claim was ACCEPTED and
+		/// its link ordered, so the marks are the ones that accepted claim left (own queue not refusing), and the next plan clears both and opens a new admission. Marking it
+		/// as an own-queue refusal would charge the own-queue hold budget for a wait the plan itself asked for; marking it as a budget refusal would be false.
+		/// </summary>
+		static bool RefusedBySpentAdmission() => false;
+
 		void IBotExpansionTargetProvider.NoteCrawlLinkOrdered(object owner, string item)
 		{
 			if (!LawActive || !Info.DriveBaseCrawl || item != wantedLinkBuilding)

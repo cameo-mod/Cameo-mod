@@ -88,7 +88,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var planner = Planner();
 			Assert.That(planner, Does.Contain("wantWasMandatory = crawlWantBypassedRefineryGate && mandatoryPower;\n\t\t\t\t\tOpenCrawlAdmission();"));
 			Assert.That(planner, Does.Contain("wantWasMandatory = mandatoryPower;\n\t\t\tOpenCrawlAdmission();"));
-			var spent = planner.IndexOf("if (currentCrawlIntent && CrawlAdmissionSpent(mandatoryAdmission))\n\t\t\t\treturn false;", StringComparison.Ordinal);
+			var spent = planner.IndexOf("if (currentCrawlIntent && CrawlAdmissionSpent(mandatoryAdmission))\n\t\t\t\treturn RefusedBySpentAdmission();", StringComparison.Ordinal);
 			var allowance = planner.IndexOf("var allowanceAccepts = crawlAllowance.TryClaim(owner, item, cost, mandatoryAdmission,", StringComparison.Ordinal);
 			Assert.That(spent, Is.GreaterThanOrEqualTo(0));
 			Assert.That(allowance, Is.GreaterThan(spent), "a used admission claims nothing on the allowance");
