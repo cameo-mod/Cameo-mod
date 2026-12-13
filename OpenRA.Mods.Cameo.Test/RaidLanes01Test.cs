@@ -327,5 +327,18 @@ namespace OpenRA.Mods.Cameo.Test
 			// DEV rows only under CAMEO_DEV_LOGGING.
 			Assert.That(Regex.Matches(world, Regex.Escape("[Conditional(\"CAMEO_DEV_LOGGING\")]")).Count, Is.EqualTo(2));
 		}
+
+		[Test]
+		public void TheSneakEdgeCutIsAPriorAndALateWarmBuildsOnePairPerTick()
+		{
+			// Fable F1 (R_RAIDLANES_270B0E09_FABLE_01): the TankSneak lane filter reads a prior, not a fixed 0.5.
+			Assert.That(new SquadManagerBotModuleCAInfo().RaidLaneSneakEdgeMinPct, Is.EqualTo(50));
+			var world = RepoFile(Bots + "SquadManagerBotModuleCA.RaidLanes.cs");
+			Assert.That(world, Does.Contain("if (lane.Arc || lane.Edge * 100 < Math.Clamp(Info.RaidLaneSneakEdgeMinPct, 0, 100))"));
+			Assert.That(world, Does.Not.Contain("lane.Edge < 0.5"));
+
+			// Fable F2 (PERF RULE): a first tick at or after the warm window builds at most one start pair per bot tick, never the rest in one burst.
+			Assert.That(world, Does.Contain("var budget = now >= RaidLaneWarmLastTick ? Math.Min(1, remaining) :"));
+		}
 	}
 }

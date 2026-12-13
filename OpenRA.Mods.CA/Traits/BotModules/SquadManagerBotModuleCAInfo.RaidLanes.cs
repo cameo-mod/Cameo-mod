@@ -34,6 +34,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("HARASS-LANES: PRIOR of theta_edge in hundredths (score weight of the fraction of the lane near the map edge; clamped to |5|).")]
 		public readonly int RaidLaneThetaEdge = 50;
 
+		[Desc("HARASS-LANES S2: PRIOR of the smallest edge fraction (percent of the lane near the map edge) a static lane needs to join the TankSneak arc candidates (clamp 0-100; 0 = every lane, theta_edge alone decides).")]
+		public readonly int RaidLaneSneakEdgeMinPct = 50;
+
 		[Desc("HARASS-LANES: PRIOR of theta_exposure in hundredths (score weight of the remembered threat along the lane; clamped to |5|).")]
 		public readonly int RaidLaneThetaExposure = -150;
 

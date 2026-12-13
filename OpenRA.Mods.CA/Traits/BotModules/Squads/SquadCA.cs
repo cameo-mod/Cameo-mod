@@ -103,6 +103,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		internal CPos RaidLaneEnemyStart;
 		internal int RaidLaneIndex = -1;
 
+		// RL_launch_gate (set only while SquadManagerBotModuleCA.RaidLaunchGateOn is true; otherwise it stays null): the lanes of RaidGateEnemyStart's set the
+		// launch gate found safe for this squad (index = lane index). Null = no mask. Read and cleared by the next RaidLanes pick. Transient: not serialized.
+		internal bool[] RaidGateSafe;
+		internal CPos RaidGateEnemyStart;
+
 		SquadDesireController<Actor> desireController;
 
 		// internal CPos BaseLocation;

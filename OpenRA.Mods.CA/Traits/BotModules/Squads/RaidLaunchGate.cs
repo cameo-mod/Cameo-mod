@@ -18,23 +18,21 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	/// units into a flee/die). The pure rules of the guerrilla launch safety gate: integers only, no draw, no world read. The world half is
 	/// SquadManagerBotModuleCA.RaidLaunchGate.cs.
 	/// <list type="bullet">
-	/// <item>Launch only if squadValue >= laneMargin x laneThreat AND squadValue >= armyShare x armyThreat (both in permille).</item>
-	/// <item>Unknown passes: a threat of 0 (nothing remembered) never holds its term (the USER wants early pressure).</item>
-	/// <item>The margin, the share and the re-form cooldown are learned priors; only the clamps below are fixed safety values.</item>
+	/// <item>LOCAL test only (Orchestrator ruling on Fable N1, 12-13): a lane is safe when squadValue >= laneMargin x the remembered threat on and near that
+	/// lane (permille). A raid is never measured against the enemy's whole army. The world half launches when at least one lane is safe, steers the pick to
+	/// the safe lanes, and holds only when every lane is unsafe.</item>
+	/// <item>Unknown passes: a threat of 0 (nothing remembered) never holds (the USER wants early pressure).</item>
+	/// <item>The margin and the re-form cooldown are learned priors; only the clamps below are fixed safety values.</item>
 	/// </list>
 	/// </summary>
 	public static class RaidLaunchGate
 	{
 		public const int MinLaneMarginPermille = 250;
 		public const int MaxLaneMarginPermille = 4000;
-		public const int MinArmySharePermille = 0;
-		public const int MaxArmySharePermille = 2000;
 		public const int MinCooldownTicks = 150;
 		public const int MaxCooldownTicks = 3000;
 
 		public static int ClampLaneMargin(int permille) => Math.Clamp(permille, MinLaneMarginPermille, MaxLaneMarginPermille);
-
-		public static int ClampArmyShare(int permille) => Math.Clamp(permille, MinArmySharePermille, MaxArmySharePermille);
 
 		public static int ClampCooldown(int ticks) => Math.Clamp(ticks, MinCooldownTicks, MaxCooldownTicks);
 
@@ -47,12 +45,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return Math.Max(0, squadValue) * 1000 >= threat * Math.Max(0, permille);
 		}
 
-		/// <summary>The decision: true = launch, false = hold. Both thresholds are clamped here, so an out-of-range learned value can never widen the gate.</summary>
-		public static bool Launch(long squadValue, long laneThreat, long armyThreat, int laneMarginPermille, int armySharePermille)
-		{
-			return Covers(squadValue, laneThreat, ClampLaneMargin(laneMarginPermille))
-				&& Covers(squadValue, armyThreat, ClampArmyShare(armySharePermille));
-		}
+		/// <summary>One lane (or the straight corridor): true = safe for this squad. The margin is clamped here, so an out-of-range learned value can never
+		/// widen the gate.</summary>
+		public static bool Safe(long squadValue, long laneThreat, int laneMarginPermille) =>
+			Covers(squadValue, laneThreat, ClampLaneMargin(laneMarginPermille));
 
 		/// <summary>
 		/// The strongest remembered threat on a densified path, read at every step-th cell and at the last one (the target end). Value-scaled (the largest

@@ -42,32 +42,21 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void UnknownThreatPasses()
 		{
-			Assert.That(RaidLaunchGate.Launch(1500, 0, 0, 1000, 500), Is.True, "nothing remembered = launch (early pressure)");
-			Assert.That(RaidLaunchGate.Launch(0, 0, 0, 4000, 2000), Is.True);
-			Assert.That(RaidLaunchGate.Launch(100, 0, -5, 1000, 500), Is.True, "a negative reading is unknown, never a threat");
+			Assert.That(RaidLaunchGate.Safe(1500, 0, 1000), Is.True, "nothing remembered = launch (early pressure)");
+			Assert.That(RaidLaunchGate.Safe(0, 0, 4000), Is.True);
+			Assert.That(RaidLaunchGate.Safe(100, -5, 1000), Is.True, "a negative reading is unknown, never a threat");
 			Assert.That(RaidLaunchGate.Covers(0, 0, 1000), Is.True);
 		}
 
 		[Test]
-		public void BelowTheLaneMarginOrTheArmyShareHolds()
+		public void BelowTheLaneMarginTheLaneIsUnsafe()
 		{
-			// Lane margin 1000 permille: the squad must at least equal the remembered lane + target threat.
-			Assert.That(RaidLaunchGate.Launch(1000, 1000, 0, 1000, 500), Is.True);
-			Assert.That(RaidLaunchGate.Launch(999, 1000, 0, 1000, 500), Is.False);
+			// Lane margin 1000 permille: the squad must at least equal the remembered threat on and near the lane.
+			Assert.That(RaidLaunchGate.Safe(1000, 1000, 1000), Is.True);
+			Assert.That(RaidLaunchGate.Safe(999, 1000, 1000), Is.False);
 
-			// Army share 500 permille: the squad must at least equal half the remembered enemy army.
-			Assert.That(RaidLaunchGate.Launch(1000, 0, 2000, 1000, 500), Is.True);
-			Assert.That(RaidLaunchGate.Launch(1000, 0, 2001, 1000, 500), Is.False);
-
-			// Both terms must pass.
-			Assert.That(RaidLaunchGate.Launch(1500, 1000, 4000, 1000, 500), Is.False, "lane passes, army holds");
-			Assert.That(RaidLaunchGate.Launch(1500, 2000, 1000, 1000, 500), Is.False, "army passes, lane holds");
-
-			// RCA G1: 7 guerrillas worth about 1500 against a remembered army of 4700 in the middle hold at the priors.
-			Assert.That(RaidLaunchGate.Launch(1500, 4700, 4700, 1000, 500), Is.False);
-
-			// Share 0 = the army term never holds.
-			Assert.That(RaidLaunchGate.Launch(1, 0, 1_000_000, 1000, 0), Is.True);
+			// RCA G1: 7 guerrillas worth about 1500 against a remembered army of 4700 ON the lane: that lane is unsafe at the prior.
+			Assert.That(RaidLaunchGate.Safe(1500, 4700, 1000), Is.False);
 		}
 
 		[Test]
@@ -76,17 +65,13 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(RaidLaunchGate.ClampLaneMargin(0), Is.EqualTo(250));
 			Assert.That(RaidLaunchGate.ClampLaneMargin(10000), Is.EqualTo(4000));
 			Assert.That(RaidLaunchGate.ClampLaneMargin(1000), Is.EqualTo(1000));
-			Assert.That(RaidLaunchGate.ClampArmyShare(-5), Is.EqualTo(0));
-			Assert.That(RaidLaunchGate.ClampArmyShare(9999), Is.EqualTo(2000));
 			Assert.That(RaidLaunchGate.ClampCooldown(10), Is.EqualTo(150));
 			Assert.That(RaidLaunchGate.ClampCooldown(99999), Is.EqualTo(3000));
 
 			// The decision clamps by itself: a margin of 0 still asks for a quarter, one of 100000 asks for no more than four times.
-			Assert.That(RaidLaunchGate.Launch(249, 1000, 0, 0, 500), Is.False);
-			Assert.That(RaidLaunchGate.Launch(250, 1000, 0, 0, 500), Is.True);
-			Assert.That(RaidLaunchGate.Launch(4000, 1000, 0, 100000, 500), Is.True);
-			Assert.That(RaidLaunchGate.Launch(1000, 0, 501, 1000, 99999), Is.False, "share clamped to 2000 permille");
-			Assert.That(RaidLaunchGate.Launch(1002, 0, 501, 1000, 99999), Is.True);
+			Assert.That(RaidLaunchGate.Safe(249, 1000, 0), Is.False);
+			Assert.That(RaidLaunchGate.Safe(250, 1000, 0), Is.True);
+			Assert.That(RaidLaunchGate.Safe(4000, 1000, 100000), Is.True);
 		}
 
 		[Test]
@@ -109,7 +94,6 @@ namespace OpenRA.Mods.Cameo.Test
 			var info = new SquadManagerBotModuleCAInfo();
 			Assert.That(info.RaidLaunchGate, Is.False);
 			Assert.That(info.RaidGateLaneMarginPermille, Is.EqualTo(1000));
-			Assert.That(info.RaidGateArmySharePermille, Is.EqualTo(500));
 			Assert.That(info.RaidGateReformCooldownTicks, Is.EqualTo(750));
 			Assert.That(AblationIds.RaidLaunchGate, Is.EqualTo("raid_launch_gate"));
 
@@ -121,12 +105,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(switches, Does.Contain("    SquadManagerBotModuleCA:\n      RaidLaunchGate: true\n"));
 
 			var learnables = RepoFile("tools/ai/learnables.yaml");
-			foreach (var key in new[] { "rl.gate_lane_margin_permille", "rl.gate_army_share_permille", "rl.gate_reform_cooldown_ticks" })
+			foreach (var key in new[] { "rl.gate_lane_margin_permille", "rl.gate_reform_cooldown_ticks" })
 				Assert.That(learnables, Does.Contain("\n    " + key + ":\n"), key);
 
-			Assert.That(Count(learnables, "        switch: RL_launch_gate\n"), Is.EqualTo(3));
+			Assert.That(Count(learnables, "        switch: RL_launch_gate\n"), Is.EqualTo(2));
+			Assert.That(learnables, Does.Not.Contain("rl.gate_army_share_permille"), "Orchestrator 12-13: the whole-army share is dropped (local test only)");
 			Assert.That(learnables, Does.Contain("        bounds: min=250,max=4000,safety_floor=250,unit=permille\n        prior: 1000\n"));
-			Assert.That(learnables, Does.Contain("        bounds: min=0,max=2000,safety_floor=0,unit=permille\n        prior: 500\n"));
 			Assert.That(learnables, Does.Contain("        bounds: min=150,max=3000,safety_floor=150,unit=ticks\n        prior: 750\n"));
 		}
 
@@ -169,10 +153,18 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(text, Does.Not.Contain("LocalRandom"));
 			}
 
-			// Fog-honest reads only: the merged remembered threat grid and the enemy army estimate seam.
+			// Fog-honest, LOCAL reads only: the merged remembered threat grid on and near the lanes; never the enemy army estimate (Orchestrator 12-13).
 			Assert.That(world, Does.Contain("long RaidGateThreatAt(int x, int y) => TankSneakExposure(new CPos(x, y));"));
-			Assert.That(world, Does.Contain("var frame = estimate.Current;"));
-			Assert.That(world, Does.Contain("frame.AgeTicks(slot) != int.MaxValue"), "an enemy army never seen is unknown");
+			Assert.That(world, Does.Not.Contain("enemyEstimates"));
+			Assert.That(world, Does.Not.Contain("estimate.Current"));
+
+			// Hold only when every route is unsafe; the safe lanes go to the pick, and an unsafe kept lane is dropped.
+			Assert.That(world, Does.Contain("return safeLanes > 0;"));
+			Assert.That(world, Does.Contain("owner.RaidGateSafe = mask;"));
+			Assert.That(world, Does.Contain("&& !mask[owner.RaidLaneIndex])\n\t\t\t\t\t\t\towner.RaidLaneIndex = -1;"));
+			var lanes = RepoFile(Bots + "SquadManagerBotModuleCA.RaidLanes.cs");
+			Assert.That(lanes, Does.Contain("for (var pass = safe != null ? 0 : 1; pass < 2 && candidates.Count == 0; pass++)"), "safe lanes first, every walkable lane as the fallback");
+			Assert.That(lanes, Does.Contain("if (pass == 0 && !safe[i])\n\t\t\t\t\t\tcontinue;"));
 
 			// The learned priors go through the learned-knob seam.
 			Assert.That(Count(world, "RefineryLearn.Resolve(raidGateKnobs, key, prior, min, max)"), Is.EqualTo(1));

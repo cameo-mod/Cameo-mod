@@ -120,7 +120,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// Called from BotTickBody while the switch is on: builds the lane sets of this seat's start pairs, spread over the ticks before RaidLaneWarmLastTick
-		/// (the rest at once on a later first tick). A pair another instance of this seat already built (a personality switch) is reused, not rebuilt.
+		/// (Fable F2: on a later first tick, one pair per bot tick, never a burst; a pair not built yet gives a null set and the caller runs the old route code).
+		/// A pair another instance of this seat already built (a personality switch) is reused, not rebuilt.
 		/// </summary>
 		void RaidLanesWarm()
 		{
@@ -137,7 +138,7 @@ namespace OpenRA.Mods.CA.Traits
 			var starts = InfantryRushStarts();
 			var now = World.WorldTick;
 			var remaining = starts.Count - raidLaneBook.NextStart;
-			var budget = now >= RaidLaneWarmLastTick ? remaining : (remaining + (RaidLaneWarmLastTick - now) - 1) / (RaidLaneWarmLastTick - now);
+			var budget = now >= RaidLaneWarmLastTick ? Math.Min(1, remaining) : (remaining + (RaidLaneWarmLastTick - now) - 1) / (RaidLaneWarmLastTick - now);
 			var sets = RaidLaneSets.GetValue(World, _ => new Dictionary<RaidLaneSetKey, RaidLaneSet>());
 			for (var n = 0; n < budget && raidLaneBook.NextStart < starts.Count; n++)
 			{
@@ -391,20 +392,35 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var kept = RaidLaneWalk(set.Lanes[owner.RaidLaneIndex], locomotor, startCell, targetCell, out var keptBlocked);
 				if (!keptBlocked)
+				{
+					owner.RaidGateSafe = null;
 					return kept;
+				}
 			}
+
+			// RL_launch_gate (Orchestrator ruling 12-13): an unsafe lane is not picked; the softmax runs over the lanes the launch gate found safe. The mask is
+			// used once (this pick) and only for the same enemy start; if no safe lane is walkable from here, the pick falls back to every walkable lane.
+			// Gate off: the mask is never written, so the loop below is the old one.
+			var safe = owner.RaidGateSafe != null && owner.RaidGateEnemyStart == enemyStart && owner.RaidGateSafe.Length == set.Lanes.Count ? owner.RaidGateSafe : null;
+			owner.RaidGateSafe = null;
 
 			var now = World.WorldTick;
 			var candidates = new List<int>(set.Lanes.Count);
 			var walks = new List<List<CPos>>(set.Lanes.Count);
-			for (var i = 0; i < set.Lanes.Count; i++)
+			for (var pass = safe != null ? 0 : 1; pass < 2 && candidates.Count == 0; pass++)
 			{
-				var walk = RaidLaneWalk(set.Lanes[i], locomotor, startCell, targetCell, out var blocked);
-				if (blocked)
-					continue;
+				for (var i = 0; i < set.Lanes.Count; i++)
+				{
+					if (pass == 0 && !safe[i])
+						continue;
 
-				candidates.Add(i);
-				walks.Add(walk);
+					var walk = RaidLaneWalk(set.Lanes[i], locomotor, startCell, targetCell, out var blocked);
+					if (blocked)
+						continue;
+
+					candidates.Add(i);
+					walks.Add(walk);
+				}
 			}
 
 			if (candidates.Count == 0)
@@ -449,7 +465,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// HARASS-LANES S2: the TankSneak arc through the lane pick (the caller checks the switch). Candidates: the play's two ring arcs (forward, backward)
-		/// and the static lanes toward the destination's enemy start whose edge fraction is at least one half and that do not repeat either arc. Null = the
+		/// and the static lanes toward the destination's enemy start whose edge fraction is at least the RaidLaneSneakEdgeMinPct prior and that do not repeat either arc. Null = the
 		/// caller keeps the old ChooseArc. Replaces ChooseArc's tie rule (zero exposure on both arcs: the shorter, then forward, every game).
 		/// </summary>
 		internal List<TankSneak.Pt> RaidLanesSneakArc(IReadOnlyList<TankSneak.Pt> ring, int from, int to, CPos leaderCell, CPos dest)
@@ -484,7 +500,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					foreach (var lane in set.Lanes)
 					{
-						if (lane.Arc || lane.Edge < 0.5)
+						if (lane.Arc || lane.Edge * 100 < Math.Clamp(Info.RaidLaneSneakEdgeMinPct, 0, 100))
 							continue;
 
 						var (start, end) = RaidLanes.Window(lane.Points, leaderCell.X, leaderCell.Y, dest.X, dest.Y);

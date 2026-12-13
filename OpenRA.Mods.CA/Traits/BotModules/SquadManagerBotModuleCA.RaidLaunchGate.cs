@@ -24,18 +24,19 @@ namespace OpenRA.Mods.CA.Traits
 	/// <list type="bullet">
 	/// <item>Asked by GroundUnitsIdleStateCA right before a Guerrilla squad leaves Idle (the L09 launches and the L10 aggression launch), so before
 	/// RaidLanes commits it to a lane. Harass, Rush and every other squad type are never asked.</item>
-	/// <item>Fog honest: laneThreat is the seat's merged remembered threat grid (the same TankSneakExposure read the RaidLanes exposure uses) along the lane
-	/// window and at the target cell; armyThreat is the fog-honest enemy army estimate (IBotEnemyStrengthEstimate, BOT_ARMY_ESTIMATE E1-b) of the enemy that
-	/// owns the target, counted only once that enemy's army was ever seen. Nothing about an enemy's internal state or Player fields is read.</item>
-	/// <item>Held: no launch; the squad is dissolved through DismissSquad (its units go to the pool the team wave draws from) and no Guerrilla squad forms or
-	/// grows for the learned cooldown (OpenGuerrillaSquad answers null).</item>
+	/// <item>LOCAL test only (Orchestrator ruling 12-13 on Fable N1): each walkable lane is safe when the squad value covers the learned margin x the strongest
+	/// remembered threat on that lane window and at the target cell. The whole enemy army is never read. At least one safe lane = launch, and the next RaidLanes
+	/// pick keeps to the safe lanes (SquadCA.RaidGateSafe); a kept lane that turned unsafe is dropped so the pick chooses again.</item>
+	/// <item>Fog honest: the threat is the seat's merged remembered threat grid (the same TankSneakExposure read the RaidLanes exposure uses). Nothing about an
+	/// enemy's internal state or Player fields is read.</item>
+	/// <item>Held (every lane unsafe, or the straight corridor unsafe when no lane set exists): no launch; the squad is dissolved through DismissSquad (its units
+	/// go to the pool the team wave draws from) and no Guerrilla squad forms or grows for the learned cooldown (OpenGuerrillaSquad answers null).</item>
 	/// <item>No draw ever (deterministic); runs only at a launch decision, O(lanes x lane length). Row off: every entry returns before reading anything.</item>
 	/// </list>
 	/// </summary>
 	public partial class SquadManagerBotModuleCA
 	{
 		const string RaidGateLaneMarginKnob = "rl.gate_lane_margin_permille";
-		const string RaidGateArmyShareKnob = "rl.gate_army_share_permille";
 		const string RaidGateCooldownKnob = "rl.gate_reform_cooldown_ticks";
 
 		AblationLatch ablateRaidLaunchGate;
@@ -65,7 +66,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// RL_launch_gate: true = the Guerrilla squad must not launch; it has been dissolved into the pool and the re-form cooldown is set (the caller returns).
-		/// False = launch as before (row off, not a gated squad, or the squad covers both thresholds; unknown threat passes).
+		/// False = launch as before (row off, not a gated squad, or at least one safe route; unknown threat passes).
 		/// </summary>
 		internal bool RaidLaunchGateHolds(SquadCA owner, Actor leader)
 		{
@@ -77,44 +78,42 @@ namespace OpenRA.Mods.CA.Traits
 			var to = World.Map.CellContaining(owner.Target.CenterPosition);
 
 			var squadValue = SquadValueOf(owner);
-			var laneThreat = RaidGateLaneThreat(owner, source, from, to);
-			var armyThreat = RaidGateArmyThreat(owner);
 			var margin = RaidGateKnob(RaidGateLaneMarginKnob, Info.RaidGateLaneMarginPermille, RaidLaunchGate.MinLaneMarginPermille, RaidLaunchGate.MaxLaneMarginPermille);
-			var share = RaidGateKnob(RaidGateArmyShareKnob, Info.RaidGateArmySharePermille, RaidLaunchGate.MinArmySharePermille, RaidLaunchGate.MaxArmySharePermille);
-
-			if (RaidLaunchGate.Launch(squadValue, laneThreat, armyThreat, margin, share))
+			if (RaidGateAnySafe(owner, source, from, to, squadValue, margin, out var lanes, out var safeLanes, out var lowestThreat))
 			{
-				RaidGateRow("launch", owner, source.ActorID, squadValue, laneThreat, armyThreat, margin, share, 0);
+				RaidGateRow("launch", owner, source.ActorID, squadValue, lowestThreat, lanes, safeLanes, margin, 0);
 				return false;
 			}
 
 			var cooldown = RaidGateKnob(RaidGateCooldownKnob, Info.RaidGateReformCooldownTicks, RaidLaunchGate.MinCooldownTicks, RaidLaunchGate.MaxCooldownTicks);
 			raidGateReformUntilTick = World.WorldTick + cooldown;
-			RaidGateRow("hold", owner, source.ActorID, squadValue, laneThreat, armyThreat, margin, share, cooldown);
+			RaidGateRow("hold", owner, source.ActorID, squadValue, lowestThreat, lanes, safeLanes, margin, cooldown);
 			DismissSquad(owner);
 			return true;
 		}
 
 		/// <summary>
-		/// laneThreat: the strongest remembered threat at the target cell and along the lane the squad will walk. RaidLanes on with a lane set: the lane the
-		/// squad already keeps, else the safest lane its locomotor can walk (the pick has not happened yet and draws nothing here). Otherwise the straight
-		/// corridor from the squad to the target.
+		/// True = at least one safe route. RaidLanes on with a lane set for the target's enemy start: every lane the squad's locomotor can walk is tested (the
+		/// strongest remembered threat on its window and at the target cell); the safe ones go to owner.RaidGateSafe for the next pick, and a kept lane that is
+		/// unsafe is dropped. Otherwise the straight corridor from the squad to the target is the one route. lowestThreat = the threat of the safest route.
 		/// </summary>
-		long RaidGateLaneThreat(SquadCA owner, Actor source, CPos from, CPos to)
+		bool RaidGateAnySafe(SquadCA owner, Actor source, CPos from, CPos to, long squadValue, int margin, out int lanes, out int safeLanes, out long lowestThreat)
 		{
+			owner.RaidGateSafe = null;
+			lanes = 0;
+			safeLanes = 0;
 			var target = (long)TankSneakExposure(to);
 			if (RaidLanesOn && RaidLaneEnemyStartNear(to, out var enemyStart))
 			{
 				var set = RaidLaneSetFor(enemyStart);
 				if (set != null && set.Lanes.Count > 0)
 				{
-					if (owner.RaidLaneIndex >= 0 && owner.RaidLaneEnemyStart == enemyStart && owner.RaidLaneIndex < set.Lanes.Count)
-						return Math.Max(target, RaidGateLaneMax(set.Lanes[owner.RaidLaneIndex], from, to));
-
 					var locomotor = source.TraitOrDefault<Mobile>()?.Locomotor;
-					var best = long.MaxValue;
-					foreach (var lane in set.Lanes)
+					var mask = new bool[set.Lanes.Count];
+					lowestThreat = long.MaxValue;
+					for (var i = 0; i < set.Lanes.Count; i++)
 					{
+						var lane = set.Lanes[i];
 						if (locomotor != null)
 						{
 							_ = RaidLaneWalk(lane, locomotor, from, to, out var blocked);
@@ -122,16 +121,31 @@ namespace OpenRA.Mods.CA.Traits
 								continue;
 						}
 
-						best = Math.Min(best, RaidGateLaneMax(lane, from, to));
+						lanes++;
+						var threat = Math.Max(target, RaidGateLaneMax(lane, from, to));
+						lowestThreat = Math.Min(lowestThreat, threat);
+						if (RaidLaunchGate.Safe(squadValue, threat, margin))
+						{
+							mask[i] = true;
+							safeLanes++;
+						}
 					}
 
-					if (best != long.MaxValue)
-						return Math.Max(target, best);
+					if (lanes > 0)
+					{
+						owner.RaidGateSafe = mask;
+						owner.RaidGateEnemyStart = enemyStart;
+						if (owner.RaidLaneIndex >= 0 && owner.RaidLaneEnemyStart == enemyStart && owner.RaidLaneIndex < mask.Length && !mask[owner.RaidLaneIndex])
+							owner.RaidLaneIndex = -1;
+
+						return safeLanes > 0;
+					}
 				}
 			}
 
 			var corridor = RaidLanes.Densify(new[] { (from.X, from.Y), (to.X, to.Y) });
-			return Math.Max(target, RaidLaunchGate.MaxAlong(corridor, RaidLaneSampleStep, RaidGateThreatAt));
+			lowestThreat = Math.Max(target, RaidLaunchGate.MaxAlong(corridor, RaidLaneSampleStep, RaidGateThreatAt));
+			return RaidLaunchGate.Safe(squadValue, lowestThreat, margin);
 		}
 
 		/// <summary>The strongest remembered threat on one lane between the waypoint nearest the squad and the one nearest the target (the RaidLanes walk window).</summary>
@@ -149,59 +163,18 @@ namespace OpenRA.Mods.CA.Traits
 
 		long RaidGateThreatAt(int x, int y) => TankSneakExposure(new CPos(x, y));
 
-		/// <summary>
-		/// armyThreat: the fog-honest estimate of the army of the enemy that owns the target (an enemy whose army was never seen is unknown = 0). A target with
-		/// no owner (a cell) takes the largest estimate among the enemies whose army was seen. No estimate provider armed = 0 (unknown passes).
-		/// </summary>
-		long RaidGateArmyThreat(SquadCA owner)
-		{
-			if (enemyEstimates == null)
-				return 0;
-
-			var target = owner.Target;
-			var targetOwner = target.Type == TargetType.Actor ? target.Actor?.Owner
-				: target.Type == TargetType.FrozenActor ? target.FrozenActor?.Owner
-				: null;
-
-			long army = 0;
-			foreach (var estimate in enemyEstimates)
-			{
-				if (estimate == null || !estimate.Armed)
-					continue;
-
-				// One frame reference per decision (the seam's rule: never mix two passes).
-				var frame = estimate.Current;
-				if (frame == null)
-					continue;
-
-				if (targetOwner != null)
-				{
-					var slot = estimate.Slot(targetOwner);
-					if (slot >= 0 && frame.AgeTicks(slot) != int.MaxValue)
-						army = Math.Max(army, frame.Army(slot));
-
-					continue;
-				}
-
-				for (var slot = 0; slot < frame.Slots; slot++)
-					if (frame.AgeTicks(slot) != int.MaxValue)
-						army = Math.Max(army, frame.Army(slot));
-			}
-
-			return army;
-		}
-
-		/// <summary>DEV only: one row per gate decision (launch or hold) with the squad value, both threats, both thresholds and the cooldown of a hold.</summary>
+		/// <summary>DEV only: one row per gate decision (reason launch or hold) with the squad value, the threat of the safest route, the walkable and safe lane
+		/// counts (0 lanes = the straight corridor was tested), the margin and the cooldown of a hold.</summary>
 		[Conditional("CAMEO_DEV_LOGGING")]
-		void RaidGateRow(string decision, SquadCA owner, uint leaderId, long squadValue, long laneThreat, long armyThreat, int marginPermille, int sharePermille, int cooldown)
+		void RaidGateRow(string decision, SquadCA owner, uint leaderId, long squadValue, long lowestThreat, int lanes, int safeLanes, int marginPermille, int cooldown)
 		{
 			var line = PressureLine("raid_gate", decision, null, true);
 			if (line == null)
 				return;
 
-			CommitPressure(line.Str("decision", decision).Str("source", RaidLaneSource(owner)).Long("leader", leaderId).Int("units", owner.Units.Count)
-				.Long("squad_value", squadValue).Long("lane_threat", laneThreat).Long("army_threat", armyThreat)
-				.Int("lane_margin_permille", marginPermille).Int("army_share_permille", sharePermille).Int("cooldown", cooldown));
+			CommitPressure(line.Str("source", RaidLaneSource(owner)).Long("leader", leaderId).Int("units", owner.Units.Count)
+				.Long("squad_value", squadValue).Long("lane_threat", lowestThreat).Int("lanes", lanes).Int("safe_lanes", safeLanes)
+				.Int("lane_margin_permille", marginPermille).Int("cooldown", cooldown));
 		}
 	}
 }
