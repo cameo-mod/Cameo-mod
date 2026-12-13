@@ -172,7 +172,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
 			Assert.That(u, Does.Contain("public readonly bool TechByRequirement = false;"));
 			Assert.That(u, Does.Contain("public readonly int TechTopTiers = 2;"));
-			Assert.That(u, Does.Contain("BuildRoleMap(rules, TechByRequirement, TechTopTiers)"));
+			Assert.That(u, Does.Contain("BuildRoleMap(rules, byRequirement, TechTopTiers)"));
 			Assert.That(u, Does.Contain("Collect(a, rules, infantryArmors, vehicleArmors, FrozenSet<string>.Empty, false, false)"));
 		}
 
@@ -279,6 +279,26 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(BotUnitRoles.TechTier(false, true, false), Is.False, "a top-tier building that grants nothing required is not tech");
 			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
 			Assert.That(u, Does.Contain("TechTier(grants, topTier, a.HasTraitInfo<ProductionInfo>())"));
+		}
+
+		// TEMPLATE-ROLES-01 arm-all: with the switch off, the name map is the map this trait always built. The 4-tier fixture's tech bit under the name test is
+		// exactly the one building whose granted name carries "tech".
+		[Test]
+		public void WithTheSwitchOffTheNameMapTagsOnlyTheTechNamedBuilding()
+		{
+			var none = FrozenSet<string>.Empty;
+			var grants = DummyGrants();
+			var tagged = DummyBuildings.Where(b => BotUnitRoles.GrantsTech(grants[b][0], none, false)).ToArray();
+			Assert.That(tagged, Is.EquivalentTo(new[] { "techcenter" }));
+		}
+
+		[Test]
+		public void TheTechArmIsOnOneInstanceWithTheAblationAsItsOffPath()
+		{
+			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
+			Assert.That(u, Does.Contain("ByRequirement = TechByRequirement ? MapSet(rules, info, true) : ByName;"));
+			Assert.That(u, Does.Contain("ablateTechRequirement.Off(owner, AblationIds.TechByRequirement)"));
+			Assert.That(u, Does.Contain("var statistics = BotUnitRoles.BuildRoleMap(rules, byRequirement, TechTopTiers);"));
 		}
 
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");

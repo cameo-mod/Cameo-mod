@@ -48,10 +48,51 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public IReadOnlyDictionary<string, HashSet<string>> ActorRoles { get; private set; } =
 			new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
+		// TEMPLATE-ROLES-01 arm-all (row tech_by_requirement): both tech maps are built at load through one merge. ByName is the name test: with the switch off it is
+		// the map this trait always built. ByRequirement is the height test, built only when the switch is armed. The provider reads ByRequirement unless the
+		// tr_tech_req ablation is on for its owner (the off path is ByName).
+		public sealed class RoleMapSet
+		{
+			public RoleMapSet(IReadOnlyDictionary<string, HashSet<string>> actorRoles, IReadOnlyDictionary<string, HashSet<string>> roleMembers)
+			{
+				ActorRoles = actorRoles;
+				RoleMembers = roleMembers;
+			}
+
+			public IReadOnlyDictionary<string, HashSet<string>> ActorRoles { get; }
+			public IReadOnlyDictionary<string, HashSet<string>> RoleMembers { get; }
+		}
+
+		public RoleMapSet ByName { get; private set; }
+		public RoleMapSet ByRequirement { get; private set; }
+
 		public override void RulesetLoaded(Ruleset rules, ActorInfo info)
 		{
 			base.RulesetLoaded(rules, info);
 
+			ByName = MapSet(rules, info, false);
+			ByRequirement = TechByRequirement ? MapSet(rules, info, true) : ByName;
+			var active = TechByRequirement ? ByRequirement : ByName;
+			ActorRoles = active.ActorRoles;
+			RoleMembers = active.RoleMembers;
+
+			if (!BotRoleLog.Enabled)
+				return;
+
+			Log.AddChannel("bot-roles", "bot-roles.log");
+			foreach (var role in RoleMembers.Keys.OrderBy(r => r, StringComparer.Ordinal))
+				Log.Write("bot-roles",
+					$"{info.Name} BotUnitRoles role `{role}`: {RoleMembers[role].Count} members: {string.Join(", ", RoleMembers[role].OrderBy(m => m, StringComparer.Ordinal))}");
+		}
+
+		RoleMapSet MapSet(Ruleset rules, ActorInfo info, bool byRequirement)
+		{
+			var actorRoles = MergeActorRoles(rules, info, byRequirement);
+			return new RoleMapSet(actorRoles, MembersOf(actorRoles));
+		}
+
+		Dictionary<string, HashSet<string>> MergeActorRoles(Ruleset rules, ActorInfo info, bool byRequirement)
+		{
 			var actorRoles = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 			void Add(string name, string role)
 			{
@@ -81,7 +122,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Statistics fill gaps: the classifier only claims actors the yaml system left
 			// unroled — a declared `firesupport`/`guerrilla` stays authoritative over a
 			// statistical `frontline` (yaml first, statistics fill gaps).
-			var statistics = BotUnitRoles.BuildRoleMap(rules, TechByRequirement, TechTopTiers);
+			var statistics = BotUnitRoles.BuildRoleMap(rules, byRequirement, TechTopTiers);
 			foreach (var kv in statistics)
 			{
 				if (kv.Value.Count == 0)
@@ -91,6 +132,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					actorRoles[kv.Key] = kv.Value;
 			}
 
+			return actorRoles;
+		}
+
+		static Dictionary<string, HashSet<string>> MembersOf(IReadOnlyDictionary<string, HashSet<string>> actorRoles)
+		{
 			var members = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 			foreach (var kv in actorRoles)
 				foreach (var role in kv.Value)
@@ -99,17 +145,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						members[role] = set = new HashSet<string>(StringComparer.Ordinal);
 					set.Add(kv.Key);
 				}
-
-			ActorRoles = actorRoles;
-			RoleMembers = members;
-
-			if (!BotRoleLog.Enabled)
-				return;
-
-			Log.AddChannel("bot-roles", "bot-roles.log");
-			foreach (var role in members.Keys.OrderBy(r => r, StringComparer.Ordinal))
-				Log.Write("bot-roles",
-					$"{info.Name} BotUnitRoles role `{role}`: {members[role].Count} members: {string.Join(", ", members[role].OrderBy(m => m, StringComparer.Ordinal))}");
+			return members;
 		}
 	}
 
@@ -127,8 +163,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public BotUnitRoles(BotUnitRolesInfo info) : base(info) { }
 
-		public IReadOnlyDictionary<string, HashSet<string>> RoleMembers => Info.RoleMembers;
-		public IReadOnlyDictionary<string, HashSet<string>> ActorRoles => Info.ActorRoles;
+		// TEMPLATE-ROLES-01 arm-all: the tech tag reads the height map when the switch is armed on this instance, unless the tr_tech_req ablation is on
+		// for this owner. Before the owner is known (not yet Created) the switch alone decides.
+		AblationLatch ablateTechRequirement;
+		Player owner;
+
+		protected override void Created(Actor self)
+		{
+			base.Created(self);
+			owner = self.Owner;
+		}
+
+		bool TechOn => Info.TechByRequirement && (owner == null || !ablateTechRequirement.Off(owner, AblationIds.TechByRequirement));
+
+		public IReadOnlyDictionary<string, HashSet<string>> RoleMembers => (TechOn ? Info.ByRequirement : Info.ByName).RoleMembers;
+		public IReadOnlyDictionary<string, HashSet<string>> ActorRoles => (TechOn ? Info.ByRequirement : Info.ByName).ActorRoles;
 
 		public string PrimaryRoleOf(string actorName) =>
 			ActorRoles.TryGetValue(actorName, out var roles) ? PrimaryRole(roles) : null;
