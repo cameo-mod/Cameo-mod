@@ -136,7 +136,7 @@ namespace OpenRA.Mods.CA.Traits
 			"weight, then cheapest, then name. Delays, intervals, limits, the capturer cap, the aircraft cap, the cash and reserve gates all still apply.",
 			"Gated by SwitchCondition; row pb_idle_queue_floor.")]
 		public readonly bool IdleQueueFloor = false;
-		[Desc("LANE-IDLE-01 (row pb_lane_idle): one idle definition (CashLedger.LaneIsIdle) for the floors, the opening defence, the legacy pick and the DEV reject row. "
+		[Desc("LANE-IDLE-01 (row pb_lane_idle): one idle definition (CashLedger.LaneIsIdle) for the floors, the opening defence, the legacy pick and the DEV reject row. ",
 			"A parallel-slot queue is idle while it has a free slot; a serial queue while it holds nothing. Off = the per-site definitions as before (held == 0; no queued item).",
 			"Gated by SwitchCondition; row pb_lane_idle.")]
 		public readonly bool LaneIdleOne = false;
