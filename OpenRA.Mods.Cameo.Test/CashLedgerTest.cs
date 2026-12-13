@@ -172,5 +172,28 @@ namespace OpenRA.Mods.Cameo.Test
 			var ledger = Source(Dir + "BotModuleLogic/CashLedger.cs");
 			Assert.That(ledger, Does.Not.Contain("GetCashAndResources"), "the ledger snapshots nothing: the caller passes the live bank (Sonnet condition 1)");
 		}
+
+		// LANE-IDLE-01 (Orchestrator 12-13): one idle definition. The truth table is the ruling; the call sites are pinned by source text.
+		[Test]
+		public void TheOneIdleDefinitionAndItsSites()
+		{
+			Assert.That(CashLedger.LaneIsIdle(parallelSlots: true, heldItems: 2, freeSlots: 1), Is.True, "a parallel lane with a free slot is idle");
+			Assert.That(CashLedger.LaneIsIdle(parallelSlots: true, heldItems: 3, freeSlots: 0), Is.False, "a full parallel lane is not");
+			Assert.That(CashLedger.LaneIsIdle(parallelSlots: false, heldItems: 0, freeSlots: 1), Is.True, "an empty serial lane is idle");
+			Assert.That(CashLedger.LaneIsIdle(parallelSlots: false, heldItems: 1, freeSlots: 1), Is.False, "a serial lane holding an item is not");
+
+			var u = Source(Dir + "UnitBuilderBotModuleCA.cs");
+			Assert.That(u, Does.Contain("bool IsIdleLane(ProductionQueue queue, int held, ProducerServiceBatch batch) =>"));
+			Assert.That(u, Does.Contain("CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue));"));
+			Assert.That(u, Does.Contain("if (!IsIdleQueue(queue))"));
+			Assert.That(u, Does.Contain("if (unit == null && IsIdleLane(queue, held, batch) && IdleQueueFloorOn"));
+			Assert.That(u, Does.Contain("if (unit == null && IsIdleLane(queue, held, batch) && UnitMixOn"));
+			Assert.That(u, Does.Contain("rejectLog.Pass(queue.Info.Type, IsIdleLane(queue, queue.AllQueued().Count() + batch.PendingOf(queue), batch));"));
+			Assert.That(u, Does.Contain("FirstOrDefault(q => IsIdleQueue(q))"));
+			Assert.That(u, Does.Not.Contain("held == 0 && IdleQueueFloorOn"));
+			Assert.That(u, Does.Not.Contain("held == 0 && UnitMixOn"));
+			Assert.That(u, Does.Not.Contain("if (queue.AllQueued().Any())"));
+			Assert.That(u, Does.Not.Contain("FirstOrDefault(q => !q.AllQueued().Any())"));
+		}
 	}
 }

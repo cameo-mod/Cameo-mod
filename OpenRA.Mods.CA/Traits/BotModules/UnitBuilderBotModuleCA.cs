@@ -2161,7 +2161,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var queue in Info.UnitQueues.SelectMany(category => AIUtils.FindQueues(player, category)).Distinct())
 			{
-				if (queue.AllQueued().Any())
+				if (!IsIdleQueue(queue))
 					continue;
 
 				var unit = queue.BuildableItems()
@@ -2530,7 +2530,7 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					// INFANTRY-IDLE-01: an empty queue that the normal pick left idle takes the best buildable unit instead; the admission gates below still apply.
-					if (unit == null && held == 0 && IdleQueueFloorOn && Array.IndexOf(Info.IdleQueueFloorQueues, queue.Info.Type) >= 0)
+					if (unit == null && IsIdleLane(queue, held, batch) && IdleQueueFloorOn && Array.IndexOf(Info.IdleQueueFloorQueues, queue.Info.Type) >= 0)
 					{
 						unit = ChooseIdleFloorUnit(queue, shares, skip);
 						fromIdleFloor = unit != null;
@@ -2539,7 +2539,7 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					// UNIT-MIX-01: the same floor pick for a category below its value floor (infantry or aircraft), still behind every admission gate below.
-					if (unit == null && held == 0 && UnitMixOn && UnitMixDeficitQueues().Contains(queue.Info.Type))
+					if (unit == null && IsIdleLane(queue, held, batch) && UnitMixOn && UnitMixDeficitQueues().Contains(queue.Info.Type))
 					{
 						unit = ChooseIdleFloorUnit(queue, shares, skip);
 						fromIdleFloor = unit != null;
@@ -2689,7 +2689,7 @@ namespace OpenRA.Mods.CA.Traits
 				// INFANTRY-REJECT-LOG-01 (DEV only): this queue's pass ended; idle = nothing queued or ordered in it. One aggregated row per period.
 				if (logThis)
 				{
-					rejectLog.Pass(queue.Info.Type, !queue.AllQueued().Any() && batch.PendingOf(queue) == 0);
+					rejectLog.Pass(queue.Info.Type, IsIdleLane(queue, queue.AllQueued().Count() + batch.PendingOf(queue), batch));
 					if (rejectLog.TryFlush(queue.Info.Type, world.WorldTick, out var line))
 						world.WorldActor.TraitOrDefault<CameoLogHub>()?.Sink.InfantryRejectRow(Array.IndexOf(world.Players, player), "infantry_reject.csv", line, world.WorldTick);
 				}
@@ -2698,6 +2698,15 @@ namespace OpenRA.Mods.CA.Traits
 
 		static int LiveFreeSlots(ProductionQueue queue) =>
 			queue is IHasParallelQueueSlots p ? p.AvailableSlots : (queue.AllQueued().Any() ? 0 : 1);
+
+		// LANE-IDLE-01 (Orchestrator 12-13): the one idle test. A parallel-slot queue is idle while it has a free slot; a serial queue while it holds nothing.
+		// held = the queue plus the orders this pass already put in; SlotsFree nets those orders against the live free slots.
+		bool IsIdleLane(ProductionQueue queue, int held, ProducerServiceBatch batch) =>
+			CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, held, batch.SlotsFree(queue, LiveFreeSlots(queue)));
+
+		// The batch-less form: the live queue only (no orders pending in this pass).
+		bool IsIdleQueue(ProductionQueue queue) =>
+			CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue));
 
 		// PR-2: build time still loaded in a queue. An item that has not started keeps the placeholder
 		// RemainingTime of 1 until it reaches the head, so it counts its full build time instead.
@@ -2903,7 +2912,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					foreach (var pq in buildableInfo.Queue)
 					{
-						queue = AIUtils.FindQueues(player, pq).FirstOrDefault(q => !q.AllQueued().Any());
+						queue = AIUtils.FindQueues(player, pq).FirstOrDefault(q => IsIdleQueue(q));
 						if (queue != null)
 							break;
 					}

@@ -112,6 +112,10 @@ namespace OpenRA.Mods.CA.Traits
 		// ---- CASH-ONE-01 S0 (design pending/CASH_ONE_01_DESIGN_SONNET.md, Orchestrator PASS ec592ea2): the READ side of the one owner ----
 		// Every member returns exactly what the raw read it replaces returns; nothing here changes a decision. The callers move over in S1a-c.
 
+		/// <summary>LANE-IDLE-01 (Orchestrator 12-13): the one idle test used at every call site. A parallel-slot queue is idle while it has a free slot; a serial queue is idle while it holds nothing.</summary>
+		public static bool LaneIsIdle(bool parallelSlots, int heldItems, int freeSlots) =>
+			parallelSlots ? freeSlots > 0 : heldItems == 0;
+
 		/// <summary>The bank: cash plus stored resources, as the engine's PlayerResources cash-and-resources total returns it (same int sum).</summary>
 		public static int Bank(int cash, int resources) => cash + resources;
 
