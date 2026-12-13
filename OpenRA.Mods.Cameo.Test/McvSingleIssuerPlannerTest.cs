@@ -309,7 +309,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// A yard (no Mobile) gets NoOpinion: the site core returns null for it, and the lease and the receipts skip it.
 			Assert.That(site, Does.Contain("if (IsTraitDisabled || mcv == null || !mcv.Info.HasTraitInfo<MobileInfo>())\n\t\t\t\treturn null;"));
-			Assert.That(issuer, Does.Contain("if (mcv == null || mcv.IsDead || !mcv.Info.HasTraitInfo<MobileInfo>())\n\t\t\t\treturn;"));
+			Assert.That(issuer, Does.Contain("if (mcv == null || mcv.IsDead || !mcv.Info.HasTraitInfo<MobileInfo>())\n\t\t\t\treturn true;"));
 			Assert.That(issuer, Does.Contain("if (mcv == null || !mcv.Info.HasTraitInfo<MobileInfo>() || !McvSingleIssuerArmed)\n\t\t\t\treturn;"));
 		}
 
