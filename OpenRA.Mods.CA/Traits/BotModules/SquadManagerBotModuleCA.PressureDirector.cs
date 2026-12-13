@@ -165,7 +165,7 @@ namespace OpenRA.Mods.CA.Traits
 			pressureSplit = split;
 
 			pressureResources ??= Player.PlayerActor.TraitOrDefault<PlayerResources>();
-			var credits = pressureResources?.GetCashAndResources() ?? 0;
+			var credits = pressureResources == null ? 0 : CashLedger.Bank(pressureResources);
 			var view = new PressureView(now, credits, PressureIncomeNow(now), army, pressureLedger.Free, PressureAirThreat());
 			if (DecisionLogOn)
 				PressureScanRow(army, split, credits, pressureLedger.Free, pressurePlays.Count);

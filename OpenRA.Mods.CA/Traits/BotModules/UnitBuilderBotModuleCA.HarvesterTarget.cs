@@ -150,7 +150,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// NW-REGRESS-01 fix 1 (row harv_paygo): a harvester below the target is always due, whatever the bank (the engine pays progressively); HarvesterTargetMinCash is the row-off bar.
 			// Recover the last harvester even below the reserve. Further replacements still obey the configured cash floor.
-			var due = HarvesterPlan.TargetDue(harvestersLive, harvestersQueued, harvesterTarget, playerResources.GetCashAndResources(),
+			var due = HarvesterPlan.TargetDue(harvestersLive, harvestersQueued, harvesterTarget, CashLedger.Bank(playerResources),
 				HarvPaygoOn ? 0 : Info.HarvesterTargetMinCash, recoverLastHarvester: true);
 			HarvesterObserved(HarvesterPlan.SiteTarget, harvesterTarget, HarvesterPlan.TargetVerdict(due));
 			if (!due)

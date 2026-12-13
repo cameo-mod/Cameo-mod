@@ -109,7 +109,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// R1: the cash the engine's NEXT Tick draws. RemainingTime == 1 is not "unstarted" (the old test made the first frame of an unstarted pay-as-you-go plant cost its WHOLE
 			// price, a cash gate against the no-saving rule): an unstarted item first takes its real build time and draws nothing. One reading for every reader: QueueForecastCA.
-			return QueueForecastCA.CanAdvance(queue, item, resources.GetCashAndResources());
+			return QueueForecastCA.CanAdvance(queue, item, CashLedger.Bank(resources));
 		}
 
 		/// <summary>How much an eligible accepted plant can cover an immediate deficit; an unplaceable READY item expires after a bounded grace period.</summary>

@@ -233,7 +233,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(stages, Does.Contain("PlannerWantsCA.Order(law.WantedMcvPrerequisite, law.WantedFrontDefence, law.WantedLinkBuilding)"));
 			Assert.That(stages, Does.Contain("if (!PassiveIncomeOn)"));
 			Assert.That(stages, Does.Contain("PassiveIncomeCA.Order(tricklers)"));
-			Assert.That(stages, Does.Contain("RefineryLawSilo.Wanted(law != null, playerResources.Resources, playerResources.ResourceCapacity, siloInProduction)"));
+			Assert.That(stages, Does.Contain("RefineryLawSilo.Wanted(law != null, CashLedger.Stored(playerResources), CashLedger.StoredCapacity(playerResources), siloInProduction)"));
 			Assert.That(stages, Does.Contain("var refinery = ChooseWantedRefinery(queue, buildable, power);"), "S2 and S7 share the existing wanted-refinery helper");
 
 			Assert.That(Source(PipelineFile), Does.Contain("s.StageSource = stage => PipelineStageNames(stage, queue, buildable, power, law, s);"));

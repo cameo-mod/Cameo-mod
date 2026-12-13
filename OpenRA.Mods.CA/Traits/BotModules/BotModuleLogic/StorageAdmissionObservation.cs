@@ -164,8 +164,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (candCap <= 0)
 				return null;
 
-			var c = resources.ResourceCapacity;
-			var s = resources.Resources;
+			var c = CashLedger.StoredCapacity(resources);
+			var s = CashLedger.Stored(resources);
 			var pQueued = QueuedCapacity(world);
 			var committed = c + pQueued + pendingCapacity + candCap;
 			var target = ResolveTarget(info.StorageAdmissionTarget, info.StorageAdmissionCeiling, s, info.StorageAdmissionHysteresis);

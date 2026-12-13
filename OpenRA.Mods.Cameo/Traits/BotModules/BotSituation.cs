@@ -2144,7 +2144,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				TeamAnyClimax = team.AnyClimax ? 1 : 0,
 				CoalitionPhase = (int)coalition.Phase,
 				CoalitionMainTarget = coalition.MainTarget?.InternalName ?? "",
-				BankedCash = cachedResources == null ? 0 : cachedResources.Cash + cachedResources.Resources,
+				BankedCash = cachedResources == null ? 0 : CashLedger.Bank(cachedResources),
 				BrownoutTicks = brownoutTicks,
 				IdleProductionTicks = idleProductionTicks,
 				ProductionQueues = productionQueueCount,

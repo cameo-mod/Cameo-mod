@@ -631,6 +631,7 @@
 		RequiresCondition: bank_overflow
 
 Player:
+	CashBook:
 	# AI_ARCHITECTURE.md 2.8 (ruled 2026-09-27: roles on actors). Fills the modules' actor lists from ROLES
 	# derived from traits or declared per actor (BotRoles) in its own ContentPack, so no faction ids live here.
 	# REPORT ONLY until a role is listed under Apply: see bot-roles.log for what each role would add.
