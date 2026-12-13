@@ -137,14 +137,19 @@ class ReadoutFixtureTest(unittest.TestCase):
 
 
 
-# ---- M6 verdict (addendum 57c4367c rules 2, 2b, 3; section 4 goals). Static fixtures; no game, no build.
+# ---- M6 verdict tests (static fixtures; run only with the Leader's slot word) -----------------------
 
 from unittest import mock
 
+FULL_PORT = "1234abcd" * 5
+FULL_MOD = "abcdef1234567890abcdef1234567890abcdef12"
+GOOD_BUILD = {"dev": True, "repo": "C:/x", "port_sha": FULL_PORT, "build_mod_commit": FULL_MOD,
+              "alloc_b1_present": True}
 
-def timing(seat, module, after10=0, go=0, scope="game", dup_of=None):
+
+def timing(seat, module, after10=0, go=0, scope="game", max_ms=1):
     return (f"BotModuleTiming player=P tick=1 mode=x seat={seat} scope={scope} module={module} total_ms=1 "
-            f"calls=1 max_ms=1 ge10ms=0 ge5ms=0 ge5ms_after10={after10} alloc_kb=0 alloc_max_kb=0 "
+            f"calls=1 max_ms={max_ms} ge10ms=0 ge5ms=0 ge5ms_after10={after10} alloc_kb=0 alloc_max_kb=0 "
             f"alloc_proc_kb=0 go_calls={go} go_ms=0 go_alloc_kb=0")
 
 
@@ -152,58 +157,264 @@ def spike(wt, seat, module, ms, sid=7):
     return f"[BOT-MODULE-SPIKE][WT {wt}] seat={seat}#{sid} module={module} = {ms} ms"
 
 
-def window(n, mean, ticks=300, tick_from=101, actors=800, gen2=0, pause=0.5, bot=None):
+def window(n, mean, ticks=300, tick_from=101, actors=800, gen2=0, pause=0.5, bot=None, gc=True,
+           players=2, map_cells=100):
     lines = [f"window n={n} tick_from={tick_from} tick_to={tick_from + ticks - 1} world_ticks={ticks} "
-             f"wall_ms=900 world_tick_total_ms=1 world_tick_mean_ms={mean} world_tick_max_ms=20.0",
-             f"gc gen0=1 gen1=0 gen2={gen2} pause_ms={pause}",
-             f"scale actors={actors} structures=10"]
+             f"wall_ms=900 world_tick_total_ms=1 world_tick_mean_ms={mean} world_tick_max_ms=20.0"]
+    if gc:
+        lines.append(f"gc gen0=1 gen1=0 gen2={gen2} pause_ms={pause}")
+    lines.append(f"scale actors={actors} structures=10 players={players} map_cells={map_cells}")
     if bot is not None:
-        lines.append(f"bot_tick_agg ticks=10 overflow_ticks=0 max_us=900 p50_us_le={bot[0]} p95_us_le={bot[1]} p99_us_le={bot[2]}")
+        lines.append(f"bot_tick_agg ticks=10 overflow_ticks=0 max_us=900 p50_us_le={bot[0]} "
+                     f"p95_us_le={bot[1]} p99_us_le={bot[2]}")
     return lines
 
 
-GOOD_BUILD = {"dev": True, "mod_sha": "abcdef12", "port_sha": "1234abcd", "repo": "C:/x",
-              "alloc_b1_present": True, "build_mod_commit": "abcdef1234567890abcdef1234567890abcdef12"}
-
-
 def verdict(perf=(), debug=(), sim=None, build=GOOD_BUILD, drops=0, **kw):
+    """Runs m6_verdict with the git ancestry check stubbed out (it is tested on its own below)."""
     if sim is None:
         sim = window(2, 10.0) + window(3, 11.0, tick_from=401)
-    with mock.patch.object(ro, "m6_port", return_value=(True, "stub: port is an ancestor")), \
-            mock.patch.object(ro, "m6_batch1", return_value=(True, "stub: batch 1 is an ancestor")):
+    with mock.patch.object(ro, "m6_check_required", return_value=[]):
         return ro.m6_verdict(list(perf), list(debug), list(sim), build, drops, **kw)
 
 
-class M6Batch1Test(unittest.TestCase):
-    def test_recorded_true_without_repo_passes(self):
-        ok, note = ro.m6_batch1({"alloc_b1_present": True, "build_mod_commit": "abcdef1234567"})
-        self.assertTrue(ok)
-        self.assertIn("9088041a", note)
+def write_file(folder, name, lines):
+    path = os.path.join(folder, name)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines) + "\n")
+    return path
 
-    def test_recorded_false_fails(self):
-        ok, _ = ro.m6_batch1({"alloc_b1_present": False, "build_mod_commit": "abcdef1234567"})
-        self.assertFalse(ok)
 
-    def test_missing_bool_fails(self):
-        ok, _ = ro.m6_batch1({"build_mod_commit": "abcdef1234567"})
-        self.assertFalse(ok)
+class M6RequiredTest(unittest.TestCase):
+    def test_required_list_is_the_single_source(self):
+        self.assertEqual(ro.m6_required(GOOD_BUILD),
+                         [("gap31_port", FULL_PORT), ("alloc_batch1", ro.M6_BATCH1_SHA)])
+        self.assertEqual(len(ro.M6_BATCH1_SHA), 40)
+        self.assertTrue(ro.FULL_SHA_RE.fullmatch(ro.M6_BATCH1_SHA))
 
-    def test_bool_must_be_true_not_truthy(self):
-        ok, _ = ro.m6_batch1({"alloc_b1_present": "yes", "build_mod_commit": "abcdef1234567"})
-        self.assertFalse(ok)
+    def test_missing_repo_is_a_problem(self):
+        problems = ro.m6_check_required(dict(GOOD_BUILD, repo=None))
+        self.assertTrue(any("repo" in p for p in problems))
 
-    def test_missing_build_commit_fails_as_not_reproducible(self):
-        ok, note = ro.m6_batch1({"alloc_b1_present": True})
-        self.assertFalse(ok)
-        self.assertIn("build_mod_commit", note)
+    def test_short_build_commit_is_a_problem(self):
+        problems = ro.m6_check_required(dict(GOOD_BUILD, build_mod_commit="abcdef12"))
+        self.assertTrue(any("40-hex" in p for p in problems))
 
-    def test_verdict_is_invalid_without_batch1(self):
+    def test_short_port_sha_is_a_problem(self):
+        with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=0, stderr="")) as run:
+            problems = ro.m6_check_required(dict(GOOD_BUILD, port_sha="1234abcd"))
+        self.assertTrue(any("gap31_port" in p for p in problems))
+        self.assertEqual(run.call_count, 1)  # only the batch 1 ancestry runs; the short port never reaches git
+
+    def test_alloc_flag_missing_is_a_problem(self):
         build = dict(GOOD_BUILD)
         build.pop("alloc_b1_present")
-        with mock.patch.object(ro, "m6_port", return_value=(True, "stub")):
-            r = ro.m6_verdict([timing("SeatA", "base_builder")], [], window(2, 10.0), build, 0)
+        with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=0, stderr="")):
+            problems = ro.m6_check_required(build)
+        self.assertEqual(problems, ["alloc_b1_present is not recorded as true"])
+
+    def test_alloc_flag_false_is_a_problem(self):
+        with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=0, stderr="")):
+            problems = ro.m6_check_required(dict(GOOD_BUILD, alloc_b1_present=False))
+        self.assertEqual(len(problems), 1)
+
+    def test_ancestry_runs_with_timeout_and_no_console(self):
+        with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=0, stderr="")) as run:
+            problems = ro.m6_check_required(GOOD_BUILD)
+        self.assertEqual(problems, [])
+        self.assertEqual(run.call_count, 2)
+        for call in run.call_args_list:
+            self.assertEqual(call.kwargs["timeout"], 60)
+            self.assertIn("creationflags", call.kwargs)
+
+    def test_not_an_ancestor_is_a_problem_for_each_commit(self):
+        with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=1, stderr="")):
+            problems = ro.m6_check_required(GOOD_BUILD)
+        self.assertEqual(len(problems), 2)
+
+    def test_git_error_is_a_problem(self):
+        with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=128, stderr="fatal")):
+            problems = ro.m6_check_required(GOOD_BUILD)
+        self.assertTrue(all("git merge-base failed" in p for p in problems))
+
+    def test_git_timeout_is_a_problem_not_a_crash(self):
+        with mock.patch.object(ro.subprocess, "run", side_effect=ro.subprocess.TimeoutExpired("git", 60)):
+            problems = ro.m6_check_required(GOOD_BUILD)
+        self.assertTrue(all("git could not run" in p for p in problems))
+
+    def test_verdict_is_invalid_when_the_required_check_fails(self):
+        with mock.patch.object(ro, "m6_check_required", return_value=["gap31_port: no full 40-hex commit"]):
+            r = ro.m6_verdict([timing("SeatA", "base_builder")], [], window(2, 10.0), GOOD_BUILD, 0)
         self.assertEqual(r["rc"], 2)
-        self.assertTrue(any("batch 1" in p for p in r["preconditions"]))
+        self.assertTrue(any("gap31_port" in p for p in r["preconditions"]))
+
+
+class M6SegmentTest(unittest.TestCase):
+    START = "start window_ticks=600 top_rows=40 timestamp_frequency=10000000"
+
+    def two_game_log(self):
+        game1 = [self.START] + window(1, 9.0, tick_from=1, actors=800) + window(2, 10.0, actors=800)
+        game2 = [self.START] + window(1, 20.0, tick_from=1, actors=1290) + window(2, 30.0, actors=1290,
+                                                                                tick_from=401)
+        return game1 + game2
+
+    def test_two_game_log_splits_at_start_lines(self):
+        segs = ro.m6_segments(self.two_game_log())
+        self.assertEqual(len(segs), 2)
+        self.assertTrue(segs[1][0].startswith("start window_ticks="))
+        self.assertEqual(len(ro.m6_blocks(segs[1])), 2)
+
+    def test_one_start_line_or_none_is_one_segment(self):
+        self.assertEqual(len(ro.m6_segments([self.START] + window(2, 10.0))), 1)
+        self.assertEqual(len(ro.m6_segments(window(2, 10.0))), 1)
+
+    def test_two_games_without_a_selector_is_an_error(self):
+        segs = ro.m6_segments(self.two_game_log())
+        seg, err = ro.m6_pick(segs, None)
+        self.assertIsNone(seg)
+        self.assertIn("--game", err)
+
+    def test_selector_out_of_range_is_an_error(self):
+        segs = ro.m6_segments(self.two_game_log())
+        seg, err = ro.m6_pick(segs, 3)
+        self.assertIsNone(seg)
+        self.assertIn("out of range", err)
+
+    def test_selector_picks_the_named_game(self):
+        segs = ro.m6_segments(self.two_game_log())
+        seg, err = ro.m6_pick(segs, 2)
+        self.assertIsNone(err)
+        self.assertIs(seg, segs[1])
+
+    def test_single_game_needs_no_selector(self):
+        segs = ro.m6_segments([self.START] + window(2, 10.0))
+        seg, err = ro.m6_pick(segs, None)
+        self.assertIsNone(err)
+        self.assertIs(seg, segs[0])
+
+    def test_game_info_reports_players_cells_and_max_actors(self):
+        seg = [self.START] + window(2, 10.0, actors=910, players=5, map_cells=7344) + \
+            window(3, 10.0, actors=700, players=5, map_cells=7344, tick_from=401)
+        info = ro.m6_segment_info(seg)
+        self.assertEqual(info, {"players": 5, "map_cells": 7344, "max_actors": 910})
+
+    def test_buckets_never_mix_games(self):
+        segs = ro.m6_segments(self.two_game_log())
+        buckets = ro.m6_buckets(ro.m6_blocks(segs[1]))
+        self.assertEqual(list(buckets), ["1200"])
+        self.assertAlmostEqual(buckets["1200"]["mean_ms"], 25.0)
+
+    def test_perf_rows_split_into_runs_on_a_repeated_key(self):
+        lines = [timing("SeatA", "base_builder"), timing("SeatB", "harvester"),
+                 timing("SeatA", "base_builder"), timing("SeatB", "harvester")]
+        runs = ro.m6_perf_runs(lines)
+        self.assertEqual(len(runs), 2)
+        self.assertEqual(len(runs[0]), 2)
+        self.assertEqual(len(runs[1]), 2)
+
+    def test_run_count_must_match_game_count(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], structure=(1, 2))
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("one game per launch" in p for p in r["preconditions"]))
+
+    def test_multi_game_debug_log_is_marked_not_split(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], structure=(2, 2))
+        self.assertFalse(r["cross_check"]["debug_log_split"])
+        self.assertIn("superset", r["cross_check"]["note"])
+
+
+class M6Gen2Test(unittest.TestCase):
+    def gc2(self, pause1=0, pause2=0):
+        return {"kind": "gc2", "gc_kind": "gen2", "gc_idx": 1, "gc_gen": 2, "gc_pause1_us": pause1,
+                "gc_pause2_us": pause2}
+
+    def test_gc2_rows_drive_the_goal_not_the_window_total(self):
+        # the window says 50 ms total pause, but the gc2 row says the gen2 pause was 12 ms
+        r = verdict(perf=[timing("SeatA", "base_builder")],
+                    sim=window(2, 10.0, gen2=1, pause=50.0) + window(3, 10.0, tick_from=401),
+                    gc2_rows=[self.gc2(pause1=12000, pause2=3000)])
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertEqual(goal["source"], "gc2 rows")
+        self.assertAlmostEqual(goal["value"], 12.0)
+        self.assertIs(goal["met"], True)
+
+    def test_gc2_pause_at_or_over_forty_is_missed(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], gc2_rows=[self.gc2(pause2=41000)])
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertIs(goal["met"], False)
+
+    def test_unmatched_gc2_rows_are_not_a_clean_met(self):
+        rows = [{"kind": "gc2", "gc_kind": "unmatched", "missing": 2, "lag_ticks": 5, "run_ms": 3}]
+        r = verdict(perf=[timing("SeatA", "base_builder")], gc2_rows=rows)
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertIsNone(goal["value"])
+        self.assertIsNone(goal["met"])
+        self.assertEqual(goal["unmatched"], 2)
+
+    def test_empty_gc2_list_falls_back_to_the_windows(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, gen2=1, pause=50.0),
+                    gc2_rows=[])
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertEqual(goal["source"], "window fallback")
+        self.assertIs(goal["met"], False)
+
+    def test_window_pause_with_no_gen2_is_not_a_pause(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, gen2=0, pause=50.0))
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertEqual(goal["value"], 0.0)
+        self.assertIs(goal["met"], True)
+
+    def test_no_gc_lines_at_all_is_not_measurable(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, gc=False))
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertIsNone(goal["value"])
+        self.assertIsNone(goal["met"])
+
+
+class M6MainTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.sim = write_file(self.dir, "sim.log", window(2, 10.0))
+        self.debug = write_file(self.dir, "debug.log", [])
+        self.perf = write_file(self.dir, "perf.log", [timing("SeatA", "base_builder")])
+        self.build = write_file(self.dir, "build.json", [json.dumps(GOOD_BUILD)])
+
+    def test_verdict_missing_build_json_is_rc2(self):
+        rc = ro.main(["--verdict", "--sim-agg", self.sim, "--debug-log", self.debug, "--perf-log", self.perf,
+                      "--expected-bots", "1", "--min-actors", "0"])
+        self.assertEqual(rc, 2)
+
+    def test_verdict_missing_expected_bots_is_rc2(self):
+        rc = ro.main(["--verdict", "--sim-agg", self.sim, "--debug-log", self.debug, "--perf-log", self.perf,
+                      "--build-json", self.build, "--min-actors", "0"])
+        self.assertEqual(rc, 2)
+
+    def test_verdict_missing_min_actors_is_rc2(self):
+        rc = ro.main(["--verdict", "--sim-agg", self.sim, "--debug-log", self.debug, "--perf-log", self.perf,
+                      "--build-json", self.build, "--expected-bots", "1"])
+        self.assertEqual(rc, 2)
+
+    def test_verdict_missing_debug_log_is_rc2(self):
+        rc = ro.main(["--verdict", "--sim-agg", self.sim, "--perf-log", self.perf,
+                      "--build-json", self.build, "--expected-bots", "1", "--min-actors", "0"])
+        self.assertEqual(rc, 2)
+
+    def test_before_from_missing_perf_log_is_rc2(self):
+        rc = ro.main(["--before-from", "--sim-agg", self.sim, "--debug-log", self.debug])
+        self.assertEqual(rc, 2)
+
+    def test_two_games_without_game_flag_is_rc2(self):
+        two = write_file(self.dir, "two.log", ["start window_ticks=600 top_rows=40 timestamp_frequency=10000000"]
+                         + window(2, 10.0) + ["start window_ticks=600 top_rows=40 timestamp_frequency=10000000"]
+                         + window(2, 10.0))
+        rc = ro.main(["--verdict", "--sim-agg", two, "--debug-log", self.debug, "--perf-log", self.perf,
+                      "--build-json", self.build, "--expected-bots", "1", "--min-actors", "0"])
+        self.assertEqual(rc, 2)
+
+    def test_game_flag_out_of_range_is_rc2(self):
+        rc = ro.main(["--verdict", "--sim-agg", self.sim, "--debug-log", self.debug, "--perf-log", self.perf,
+                      "--build-json", self.build, "--expected-bots", "1", "--min-actors", "0", "--game", "2"])
+        self.assertEqual(rc, 2)
 
 
 class M6VerdictTest(unittest.TestCase):
@@ -213,10 +424,20 @@ class M6VerdictTest(unittest.TestCase):
         self.assertEqual(r["gate"]["ge5ms_after10_total"], 0)
 
     def test_any_call_after_tick_ten_fails_the_gate(self):
-        r = verdict(perf=[timing("SeatA", "base_builder", after10=2), timing("SeatB", "harvester")])
+        r = verdict(perf=[timing("SeatA", "base_builder", after10=2, max_ms=7), timing("SeatB", "harvester")])
         self.assertEqual(r["rc"], 1)
         self.assertEqual(r["gate"]["ge5ms_after10_total"], 2)
-        self.assertEqual(r["gate"]["nonzero_rows"], [{"seat": "SeatA", "module": "base_builder", "ge5ms_after10": 2}])
+        self.assertEqual(r["gate"]["nonzero_rows"],
+                         [{"seat": "SeatA", "module": "base_builder", "ge5ms_after10": 2, "max_ms": 7.0}])
+
+    def test_markdown_shows_max_ms_on_gate_rows(self):
+        r = verdict(perf=[timing("SeatA", "base_builder", after10=2, max_ms=7)])
+        self.assertIn("(max_ms 7.00)", ro.m6_markdown(r))
+
+    def test_game_line_in_markdown_when_info_given(self):
+        info = {"players": 5, "map_cells": 7344, "max_actors": 910, "game": 1, "of": 2}
+        md = ro.m6_markdown(verdict(perf=[timing("SeatA", "base_builder")], info=info))
+        self.assertIn("Game 1 of 2: players 5, map_cells 7344, max actors 910", md)
 
     def test_spikes_at_or_before_tick_ten_are_not_cross_checked(self):
         r = verdict(perf=[timing("SeatA", "base_builder")],
@@ -234,7 +455,8 @@ class M6VerdictTest(unittest.TestCase):
         r = verdict(perf=[timing("SeatA", "base_builder", after10=0)],
                     debug=[spike(50, "SeatA", "base_builder", 6.0), spike(60, "SeatA", "base_builder", 6.2)])
         self.assertEqual(r["rc"], 2)
-        self.assertEqual(r["cross_check"]["mismatches"], [{"seat": "SeatA", "module": "base_builder", "spike_lines": 2, "allowed": 0}])
+        self.assertEqual(r["cross_check"]["mismatches"],
+                         [{"seat": "SeatA", "module": "base_builder", "spike_lines": 2, "allowed": 0}])
 
     def test_rounding_band_below_five_point_one_is_left_out(self):
         r = verdict(perf=[timing("SeatA", "base_builder")], debug=[spike(50, "SeatA", "base_builder", 5.05)])
@@ -270,14 +492,7 @@ class M6VerdictTest(unittest.TestCase):
         r = verdict(perf=[timing("SeatA", "base_builder")], build=dict(GOOD_BUILD, dev=False))
         self.assertEqual(r["rc"], 2)
 
-    def test_missing_port_is_invalid_and_bot_percentiles_read_na(self):
-        with mock.patch.object(ro, "m6_port", return_value=(False, "port not an ancestor")), \
-                mock.patch.object(ro, "m6_batch1", return_value=(True, "stub")):
-            r = ro.m6_verdict([timing("SeatA", "base_builder")], [], window(2, 10.0), GOOD_BUILD, 0)
-        self.assertEqual(r["rc"], 2)
-        self.assertIn("N/A (GAP 3.1)", r["bot_tick"])
-
-    def test_bot_percentiles_are_upper_bounds_when_port_present(self):
+    def test_bot_percentiles_are_upper_bounds(self):
         r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, bot=(64, 256, 512)))
         self.assertIn("p95 256", r["bot_tick"])
         self.assertIn("p99 512", r["bot_tick"])
@@ -295,12 +510,6 @@ class M6VerdictTest(unittest.TestCase):
     def test_mean_goal_missed_is_reported_as_missed(self):
         r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 25.0))
         goal = next(g for g in r["goals"] if g["goal"].startswith("mean world tick"))
-        self.assertIs(goal["met"], False)
-
-    def test_pause_goal_at_or_over_forty_is_missed_not_na(self):
-        # regression: the first version returned None (n/a) for a pause at or above 40 ms
-        r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, pause=50.0))
-        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
         self.assertIs(goal["met"], False)
 
     def test_growth_goal_fails_above_fifteen_percent(self):
@@ -322,13 +531,12 @@ class M6VerdictTest(unittest.TestCase):
         r = verdict(perf=[timing("SeatA", "base_builder")], before=before)
         entry = r["buckets"]["800"]
         self.assertIsNone(entry["delta_ms"])
-        md = ro.m6_markdown(r)
-        self.assertIn("| 800-899 |", md)
+        self.assertIn("| 800-899 |", ro.m6_markdown(r))
 
     def test_before_delta_is_the_mean_minus_the_baseline(self):
         before = {"buckets": {"800": 9.0}}
         r = verdict(perf=[timing("SeatA", "base_builder")], before=before)
-        # default sim: two windows of 10.0 and 11.0 ms, 300 ticks each, both in bucket 800 -> weighted mean 10.5
+        # two windows of 10.0 and 11.0 ms, 300 ticks each, both in bucket 800 -> weighted mean 10.5
         self.assertAlmostEqual(r["buckets"]["800"]["mean_ms"], 10.5)
         self.assertAlmostEqual(r["buckets"]["800"]["delta_ms"], 1.5)
 
@@ -339,7 +547,8 @@ class M6VerdictTest(unittest.TestCase):
         self.assertAlmostEqual(before["buckets"]["800"], 10.0)
 
     def test_markdown_header_names_the_result(self):
-        self.assertTrue(ro.m6_markdown(verdict(perf=[timing("SeatA", "base_builder")])).startswith("# M6 verdict: rc 0 (PASS)"))
+        self.assertTrue(ro.m6_markdown(verdict(perf=[timing("SeatA", "base_builder")]))
+                        .startswith("# M6 verdict: rc 0 (PASS)"))
         self.assertIn("rc 2 (INVALID)", ro.m6_markdown(verdict(perf=[])))
 
 

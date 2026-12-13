@@ -304,8 +304,14 @@ M6_BUCKET_LO, M6_BUCKET_HI = 400, 1300
 M6_GOAL_MEAN_MS = 20.0
 M6_GOAL_PAUSE_MS = 40.0
 M6_GOAL_GROWTH = 1.15
+M6_GIT_TIMEOUT_S = 60
+# ALLOC-GC batch 1 (sonnet/alloc-gc-01 tip). Gate 6 merges it as a merge commit, so the full SHA stays an ancestor.
+M6_BATCH1_SHA = "9088041a57d92132ad16ce09b08b859e051734f6"
+FULL_SHA_RE = re.compile(r"[0-9a-f]{40}")
+SEGMENT_START = "start window_ticks="
 
 TIMING_RE = re.compile(r"BotModuleTiming .*? seat=(\S+) scope=game module=(\S+) .*?ge5ms_after10=(\d+) .*?go_calls=(\d+)")
+MAX_MS_RE = re.compile(r"\bmax_ms=([0-9.]+)")
 SPIKE_RE = re.compile(r"\[BOT-MODULE-SPIKE\]\[WT (\d+)\] seat=([^#\s]+)#\S* module=(\S+) = ([0-9.]+) ms")
 WINDOW_RE = re.compile(r"^window n=(\d+) tick_from=(\d+) tick_to=(\d+) world_ticks=(\d+) wall_ms=\S+ "
                        r"world_tick_total_ms=\S+ world_tick_mean_ms=([0-9.]+) world_tick_max_ms=([0-9.]+)")
@@ -318,8 +324,65 @@ def m6_lines(path):
         return handle.read().splitlines()
 
 
+def m6_segments(lines):
+    """One segment per game in a sim_agg.log. Each game opens with a `start window_ticks=` line
+    (SimAggregator, world load). A log with no start line counts as one segment."""
+    starts = [i for i, line in enumerate(lines) if line.startswith(SEGMENT_START)]
+    if not starts:
+        return [lines]
+    ends = starts[1:] + [len(lines)]
+    return [lines[s:e] for s, e in zip(starts, ends)]
+
+
+def m6_segment_info(seg):
+    """Players, map cells and the largest actor count of one segment, from its scale lines."""
+    info = {"players": None, "map_cells": None, "max_actors": None}
+    for line in seg:
+        if not line.startswith("scale "):
+            continue
+        fields = {k: int(v) for k, v in re.findall(r"(\w+)=(-?\d+)", line)}
+        if info["players"] is None and "players" in fields:
+            info["players"] = fields["players"]
+        if info["map_cells"] is None and "map_cells" in fields:
+            info["map_cells"] = fields["map_cells"]
+        if "actors" in fields:
+            info["max_actors"] = max(info["max_actors"] or 0, fields["actors"])
+    return info
+
+
+def m6_pick(segments, game):
+    """(segment, error). More than one game needs --game K (1-based). A bad K is an error, never a silent pick."""
+    if game is None:
+        if len(segments) > 1:
+            return None, f"sim_agg.log has {len(segments)} games; pass --game K (1-{len(segments)})"
+        return segments[0], None
+    if not 1 <= game <= len(segments):
+        return None, f"--game {game} is out of range (the log has {len(segments)} game(s))"
+    return segments[game - 1], None
+
+
+def m6_perf_runs(lines):
+    """Runs of scope=game rows. A run ends when a (seat, module) key repeats, since each game flushes every bot once."""
+    runs, cur, keys = [], [], set()
+    for line in lines:
+        if "BotModuleTiming" not in line or " scope=game " not in line:
+            continue
+        m = TIMING_RE.search(line)
+        if m is None:
+            continue
+        key = (m.group(1), m.group(2))
+        if key in keys:
+            runs.append(cur)
+            cur, keys = [], set()
+        cur.append(line)
+        keys.add(key)
+    if cur:
+        runs.append(cur)
+    return runs
+
+
 def m6_timing(lines):
-    """(seat, module) -> {after10, go} from the scope=game rows; and the number of duplicate rows."""
+    """(seat, module) -> {after10, go, max_ms} from the scope=game rows; and the number of duplicate rows."""
     rows, dups = {}, 0
     for line in lines:
         if "BotModuleTiming" not in line or " scope=game " not in line:
@@ -331,7 +394,9 @@ def m6_timing(lines):
         if key in rows:
             dups += 1
             continue
-        rows[key] = {"after10": int(m.group(3)), "go": int(m.group(4))}
+        mx = MAX_MS_RE.search(line)
+        rows[key] = {"after10": int(m.group(3)), "go": int(m.group(4)),
+                     "max_ms": float(mx.group(1)) if mx else 0.0}
     return rows, dups
 
 
@@ -350,20 +415,22 @@ def m6_spikes(lines):
 
 
 def m6_blocks(lines):
-    """One dict per sim_agg window: its tick count and mean/max world tick, its gc line, its scale actors and its bot_tick_agg."""
+    """One dict per sim_agg window: tick count, mean/max world tick, whether a gc line came with it,
+    gen2 count and pause, scale actors and bot_tick_agg."""
     blocks, cur = [], None
     for line in lines:
         m = WINDOW_RE.match(line)
         if m:
             cur = {"n": int(m.group(1)), "ticks": int(m.group(4)), "mean": float(m.group(5)),
-                   "max": float(m.group(6)), "gen2": 0, "pause_ms": 0.0, "actors": None, "bot": None}
+                   "max": float(m.group(6)), "gc": False, "gen2": 0, "pause_ms": 0.0,
+                   "actors": None, "bot": None}
             blocks.append(cur)
             continue
         if cur is None:
             continue
         g = GC_RE.match(line)
         if g:
-            cur["gen2"], cur["pause_ms"] = int(g.group(3)), float(g.group(4))
+            cur["gc"], cur["gen2"], cur["pause_ms"] = True, int(g.group(3)), float(g.group(4))
         elif line.startswith("scale "):
             fields = {k: int(v) for k, v in re.findall(r"(\w+)=(-?\d+)", line)}
             cur["actors"] = fields.get("actors")
@@ -400,54 +467,89 @@ def m6_buckets(kept, before=None):
     return out
 
 
-def m6_port(build):
-    """(ok, note): the GAP 3.1 port commit is an ancestor of the build's mod commit (read-only git)."""
-    repo, port, mod = build.get("repo"), build.get("port_sha"), build.get("mod_sha")
-    if not (repo and port and mod):
-        return False, "build record lacks repo, port_sha or mod_sha"
-    proc = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", port, mod],
-                          capture_output=True, text=True)
-    if proc.returncode == 0:
-        return True, f"port {port[:9]} is an ancestor of build {mod[:9]}"
-    if proc.returncode == 1:
-        return False, f"port {port[:9]} is not an ancestor of build {mod[:9]}"
-    return False, f"git merge-base failed (exit {proc.returncode}): {proc.stderr.strip()}"
+def m6_required(build):
+    """The one list of commits a valid M6 build must contain. Every entry is a full SHA checked by ancestry."""
+    return [("gap31_port", (build or {}).get("port_sha")), ("alloc_batch1", M6_BATCH1_SHA)]
 
 
-M6_BATCH1_COMMIT = "9088041a"  # ALLOC-GC batch 1 (ruling, prelaunch field alloc_b1_present)
-
-
-def m6_batch1(build):
-    """(ok, note): the prelaunch field alloc_b1_present must be true. It records
-    `git merge-base --is-ancestor 9088041a <build_mod_commit>`. When the record names the repo, the
-    ancestry is checked live too (read-only git), so a wrong recorded bool cannot pass."""
-    if not build or build.get("alloc_b1_present") is not True:
-        return False, "alloc_b1_present is not true"
-    commit = build.get("build_mod_commit")
-    if not commit:
-        return False, "build record lacks build_mod_commit (needed to reproduce alloc_b1_present)"
-    repo = build.get("repo")
+def m6_check_required(build):
+    """Problems with the build record (empty list = the record proves every required commit).
+    Needs the repo for read-only git ancestry and a full 40-hex build_mod_commit."""
+    if not build:
+        return ["no build record"]
+    problems = []
+    if build.get("alloc_b1_present") is not True:
+        problems.append("alloc_b1_present is not recorded as true")
+    repo, mod = build.get("repo"), build.get("build_mod_commit")
     if not repo:
-        return True, f"{M6_BATCH1_COMMIT} recorded as an ancestor of build {commit[:9]} (no repo to re-check)"
-    proc = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", M6_BATCH1_COMMIT, commit],
-                          capture_output=True, text=True)
-    if proc.returncode == 0:
-        return True, f"{M6_BATCH1_COMMIT} is an ancestor of build {commit[:9]}"
-    if proc.returncode == 1:
-        return False, f"{M6_BATCH1_COMMIT} is not an ancestor of build {commit[:9]}, but alloc_b1_present is true"
-    return False, f"git merge-base failed (exit {proc.returncode}): {proc.stderr.strip()}"
+        problems.append("build record lacks repo (read-only git cannot check the required commits)")
+        return problems
+    if not mod or not FULL_SHA_RE.fullmatch(mod):
+        problems.append("build record lacks a full 40-hex build_mod_commit")
+        return problems
+    for name, sha in m6_required(build):
+        if not sha or not FULL_SHA_RE.fullmatch(sha):
+            problems.append(f"{name}: no full 40-hex commit in the build record")
+            continue
+        try:
+            proc = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", sha, mod],
+                                  capture_output=True, text=True, timeout=M6_GIT_TIMEOUT_S,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except (OSError, subprocess.SubprocessError) as exc:
+            problems.append(f"{name}: git could not run ({exc})")
+            continue
+        if proc.returncode == 1:
+            problems.append(f"{name}: {sha[:9]} is not an ancestor of build {mod[:9]}")
+        elif proc.returncode != 0:
+            problems.append(f"{name}: git merge-base failed (exit {proc.returncode}): {proc.stderr.strip()}")
+    return problems
 
 
-def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None, expected_bots=None, before=None):
+def m6_gen2_goal(gc2_rows, kept):
+    """The gen2 pause goal.
+    gc2_rows = batch 0 gc2 rows from --decision-jsonl (None or [] = none given). A matched row has gc_kind
+    (not 'unmatched') and gc_pause1_us / gc_pause2_us. An unmatched row has `missing`, the gen2 count the
+    record lost. With no gc2 rows the window fallback is used: pause_ms in sim_agg is the total of ALL
+    generations, so only windows with gen2 > 0 count, and the value is an upper bound."""
+    goal = "gen2 pause < 40 ms"
+    if gc2_rows:
+        matched = [r for r in gc2_rows if r.get("gc_kind") != "unmatched"]
+        unmatched = sum(as_int(r.get("missing"), 0) for r in gc2_rows if r.get("gc_kind") == "unmatched")
+        pauses = [max(as_int(r.get("gc_pause1_us"), 0), as_int(r.get("gc_pause2_us"), 0)) for r in matched]
+        value = (max(pauses) / 1000.0) if pauses else None
+        if value is not None and value >= M6_GOAL_PAUSE_MS:
+            met = False
+        elif unmatched or value is None:
+            met = None
+        else:
+            met = True
+        note = f"batch 0 gc2 rows: {len(matched)} matched, {unmatched} unmatched gen2"
+        if unmatched:
+            note += "; unmatched gen2 present, so no clean met"
+        return {"goal": goal, "value": value, "met": met, "source": "gc2 rows", "unmatched": unmatched, "note": note}
+    if not any(b["gc"] for b in kept):
+        return {"goal": goal, "value": None, "met": None, "source": "none", "unmatched": 0,
+                "note": "no gc2 rows and no gc lines in the windows: not measurable"}
+    gen2_windows = [b for b in kept if b["gen2"] > 0]
+    if not gen2_windows:
+        return {"goal": goal, "value": 0.0, "met": True, "source": "window fallback", "unmatched": 0,
+                "note": "no gen2 collection in any window (no gc2 rows given)"}
+    value = max(b["pause_ms"] for b in gen2_windows)
+    return {"goal": goal, "value": value, "met": value < M6_GOAL_PAUSE_MS, "source": "window fallback",
+            "unmatched": 0, "note": "window upper bound: max pause_ms over windows with gen2 > 0 "
+                                    "(pause_ms counts all generations; no gc2 rows)"}
+
+
+def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None, expected_bots=None,
+               before=None, gc2_rows=None, structure=None, info=None):
+    """structure = (scope=game runs in perf.log, games in sim_agg.log). The one-game-per-launch precondition."""
     pre = []
     if not build or build.get("dev") is not True:
         pre.append("build record missing, or dev is not true (a DEV build is required)")
-    port_ok, port_note = m6_port(build) if build else (False, "no build record")
-    if not port_ok:
-        pre.append("GAP 3.1 port not in the build: " + port_note)
-    b1_ok, b1_note = m6_batch1(build)
-    if not b1_ok:
-        pre.append("batch 1 (ALLOC-GC, 9088041a) not in the build: " + b1_note)
+    pre += m6_check_required(build)
+    if structure is not None and structure[0] != structure[1]:
+        pre.append(f"perf.log has {structure[0]} scope=game run(s) but sim_agg.log has {structure[1]} game(s): "
+                   "one game per launch")
     rows, dups = m6_timing(perf_lines)
     seats = {seat for seat, _ in rows}
     if dups:
@@ -470,7 +572,7 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
 
     # Rule 2: the gate. Log drops do not touch it (addendum rule 3.4).
     total = sum(v["after10"] for v in rows.values())
-    nonzero = [{"seat": s, "module": m, "ge5ms_after10": v["after10"]}
+    nonzero = [{"seat": s, "module": m, "ge5ms_after10": v["after10"], "max_ms": v["max_ms"]}
                for (s, m), v in sorted(rows.items()) if v["after10"]]
 
     # Rule 2b: the one-sided cross-check. A spike line must have a timing row to explain it.
@@ -486,8 +588,7 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
     growth = None
     if "800" in buckets and "900" in buckets and buckets["800"]["mean_ms"]:
         growth = buckets["900"]["mean_ms"] / buckets["800"]["mean_ms"]
-    worst_pause = max((b["pause_ms"] for b in kept), default=None)
-    gen2_in_play = sum(b["gen2"] for b in kept)
+    gen2 = m6_gen2_goal(gc2_rows, kept)
     goals = [
         {"goal": "mean world tick < 20 ms", "value": mean_ms,
          "met": None if mean_ms is None else mean_ms < M6_GOAL_MEAN_MS, "note": "sim_agg windows, window 1 dropped"},
@@ -495,18 +596,13 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
          "note": "N/A: sim_agg has no per-tick world distribution (bot_tick_agg is the bot tick, GAP 3.1)"},
         {"goal": "p99 world tick < 40 ms", "value": None, "met": None,
          "note": "N/A: sim_agg has no per-tick world distribution (bot_tick_agg is the bot tick, GAP 3.1)"},
-        {"goal": "gen2 pause < 40 ms", "value": worst_pause,
-         "met": None if worst_pause is None else worst_pause < M6_GOAL_PAUSE_MS,
-         "note": f"window pause_ms is an upper bound on any single gen2 pause; gen2 in play {gen2_in_play}"},
+        gen2,
         {"goal": "tick growth 900 vs 800 <= +15%", "value": growth,
          "met": None if growth is None else growth <= M6_GOAL_GROWTH, "note": "bucket means"},
     ]
-    if port_ok:
-        bot = [b["bot"] for b in kept if b["bot"]]
-        bot_note = ("bot_tick_agg p95/p99 upper bounds (us, log2 buckets): max p95 %d, max p99 %d"
-                    % (max(x[1] for x in bot), max(x[2] for x in bot))) if bot else "bot_tick_agg absent"
-    else:
-        bot_note = "N/A (GAP 3.1): the port commit is not in the build"
+    bot = [b["bot"] for b in kept if b["bot"]]
+    bot_note = ("bot_tick_agg p95/p99 upper bounds (us, log2 buckets): max p95 %d, max p99 %d"
+                % (max(x[1] for x in bot), max(x[2] for x in bot))) if bot else "bot_tick_agg absent"
 
     if pre or mismatches:
         rc = 2
@@ -514,12 +610,18 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
         rc = 1
     else:
         rc = 0
+    multi = structure is not None and structure[1] > 1
     return {
         "rc": rc,
+        "game": info,
         "preconditions": pre,
-        "gate": {"ge5ms_after10_total": total, "nonzero_rows": nonzero, "scope": "scope=game rows, ticks 0-10 excluded by the game-over and tick rules"},
+        "gate": {"ge5ms_after10_total": total, "nonzero_rows": nonzero,
+                 "scope": "scope=game rows; ticks 0-10 excluded by the game-over and tick rules"},
         "cross_check": {"threshold_ms": M6_CROSS_CHECK_MS, "spike_lines": sum(spikes.values()),
-                        "mismatches": mismatches, "log_drops": drops, "delivered_only": drops > 0},
+                        "mismatches": mismatches, "log_drops": drops, "delivered_only": drops > 0,
+                        "debug_log_split": not multi,
+                        "note": ("debug.log is not split per game; with more than one game the spike counts are a "
+                                 "superset, so the check can only fail, never falsely pass") if multi else ""},
         "goals": goals,
         "buckets": buckets,
         "bot_tick": bot_note,
@@ -528,22 +630,28 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
     }
 
 
-def m6_before_from(sim_lines, drops, source):
+def m6_before_from(sim_lines, drops, source, info=None):
     kept = [b for b in m6_blocks(sim_lines) if b["n"] != 1]
     buckets = m6_buckets(kept)
     return {
         "source": source,
+        "game": info,
         "window_1_dropped": True,
         "buckets": {k: v["mean_ms"] for k, v in buckets.items()},
         "ticks": {k: v["ticks"] for k, v in buckets.items()},
         "log_drops": drops,
         "floor": drops > 0,
-        "note": "per-bucket mean world tick; with log_drops > 0 the window values are floors of the delivered lines only",
+        "note": "per-bucket mean world tick of the chosen game; with log_drops > 0 the window values are floors of the delivered lines only",
     }
 
 
 def m6_markdown(result):
-    out = [f"# M6 verdict: rc {result['rc']} ({'PASS' if result['rc'] == 0 else 'FAIL' if result['rc'] == 1 else 'INVALID'})", ""]
+    verdict_word = {0: "PASS", 1: "FAIL", 2: "INVALID"}[result["rc"]]
+    out = [f"# M6 verdict: rc {result['rc']} ({verdict_word})", ""]
+    gi = result.get("game")
+    if gi:
+        out += [f"Game {gi['game']} of {gi['of']}: players {gi['players']}, map_cells {gi['map_cells']}, "
+                f"max actors {gi['max_actors']}", ""]
     if result["preconditions"]:
         out.append("Preconditions (rc 2):")
         out += [f"- {p}" for p in result["preconditions"]]
@@ -551,11 +659,13 @@ def m6_markdown(result):
     g = result["gate"]
     out.append(f"Gate (rule 2): sum ge5ms_after10 = {g['ge5ms_after10_total']}")
     for r in g["nonzero_rows"]:
-        out.append(f"- {r['seat']} {r['module']}: {r['ge5ms_after10']}")
+        out.append(f"- {r['seat']} {r['module']}: {r['ge5ms_after10']} (max_ms {r['max_ms']:.2f})")
     cc = result["cross_check"]
     out.append(f"Cross-check (rule 2b, spike lines >= {cc['threshold_ms']} ms after tick 10): {cc['spike_lines']} lines, "
                f"{len(cc['mismatches'])} mismatch(es); log drops {cc['log_drops']}"
                + (" (consistent as far as delivered)" if cc["delivered_only"] else ""))
+    if cc.get("note"):
+        out.append(f"Note: {cc['note']}")
     for x in cc["mismatches"]:
         out.append(f"- MISMATCH {x['seat']} {x['module']}: spike lines {x['spike_lines']} > allowed {x['allowed']}")
     out += ["", "| goal | value | met | note |", "|---|---|---|---|"]
@@ -563,7 +673,8 @@ def m6_markdown(result):
         v = "not measurable" if gl["value"] is None else f"{gl['value']:.2f}"
         met = {True: "met", False: "missed", None: "n/a"}[gl["met"]]
         out.append(f"| {gl['goal']} | {v} | {met} | {gl['note']} |")
-    out += ["", f"Bot percentiles: {result['bot_tick']}", "", "| actors bucket | mean ms | ticks | BEFORE ms | delta ms |", "|---|---|---|---|---|"]
+    out += ["", f"Bot percentiles: {result['bot_tick']}", "",
+            "| actors bucket | mean ms | ticks | BEFORE ms | delta ms |", "|---|---|---|---|---|"]
     for key, e in result["buckets"].items():
         mean = "n/a" if e["mean_ms"] is None else f"{e['mean_ms']:.2f}"
         before = f"{e['before_ms']:.2f}" if e.get("before_ms") is not None else "-"
@@ -573,36 +684,57 @@ def m6_markdown(result):
 
 
 def m6_main(args):
-    need = ["sim_agg", "debug_log"] + ([] if args.before_from else ["perf_log"])
-    missing = [n for n in need if getattr(args, n) is None]
+    """The verdict or the BEFORE JSON. A required input that is missing is an error (rc 2), never a skipped rule."""
+    need = {"sim_agg": args.sim_agg, "debug_log": args.debug_log, "perf_log": args.perf_log}
+    if not args.before_from:
+        need.update({"build_json": args.build_json, "expected_bots": args.expected_bots,
+                     "min_actors": args.min_actors})
+    missing = [k for k, v in need.items() if v is None]
     if missing:
-        print("missing inputs: " + ", ".join("--" + n.replace("_", "-") for n in missing), file=sys.stderr)
+        print("missing required inputs: " + ", ".join("--" + k.replace("_", "-") for k in missing), file=sys.stderr)
         return 2
-    for n in need:
-        if not os.path.isfile(getattr(args, n)):
-            print(f"not a file: {getattr(args, n)}", file=sys.stderr)
+    for path in [args.sim_agg, args.debug_log, args.perf_log, args.build_json, args.before,
+                 *(args.decision_jsonl or [])]:
+        if path is not None and not os.path.isfile(path):
+            print(f"not a file: {path}", file=sys.stderr)
             return 2
     if args.json_out and os.path.exists(args.json_out):
         print(f"refusing to overwrite {args.json_out}", file=sys.stderr)
         return 2
-    paths = [args.debug_log] + ([] if args.before_from else [args.perf_log])
-    drops_by_writer, _ends, _timeouts = scan_text_logs(paths)
+
+    segments = m6_segments(m6_lines(args.sim_agg))
+    seg, err = m6_pick(segments, args.game)
+    if err:
+        print(err, file=sys.stderr)
+        return 2
+    game_no = args.game if args.game is not None else 1
+    seg_info = m6_segment_info(seg)
+    info = dict(seg_info, game=game_no, of=len(segments))
+    drops_by_writer, _ends, _timeouts = scan_text_logs([args.debug_log, args.perf_log])
     drops = sum(drops_by_writer.values())
-    sim = m6_lines(args.sim_agg)
+
     if args.before_from:
-        out = m6_before_from(sim, drops, args.sim_agg)
+        out = m6_before_from(seg, drops, args.sim_agg, info)
         rc = 0
     else:
-        build = None
-        if args.build_json:
+        runs = m6_perf_runs(m6_lines(args.perf_log))
+        perf_sel = runs[game_no - 1] if game_no <= len(runs) else []
+        gc2_rows = None
+        if args.decision_jsonl:
+            rows, _bad = read_rows(args.decision_jsonl)
+            gc2_rows = [r for r in rows if r.get("kind") == "gc2"]
+        try:
             with open(args.build_json, encoding="utf-8") as handle:
                 build = json.load(handle)
-        before = None
-        if args.before:
-            with open(args.before, encoding="utf-8") as handle:
-                before = json.load(handle)
-        out = m6_verdict(m6_lines(args.perf_log), m6_lines(args.debug_log), sim, build, drops,
-                         args.min_actors, args.expected_bots, before)
+            before = None
+            if args.before:
+                with open(args.before, encoding="utf-8") as handle:
+                    before = json.load(handle)
+        except ValueError as exc:
+            print(f"invalid JSON input: {exc}", file=sys.stderr)
+            return 2
+        out = m6_verdict(perf_sel, m6_lines(args.debug_log), seg, build, drops, args.min_actors,
+                         args.expected_bots, before, gc2_rows, (len(runs), len(segments)), info)
         rc = out["rc"]
         print(m6_markdown(out))
     if args.json_out:
@@ -617,15 +749,24 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Read-only summary of one DEV playtest log folder, or the M6 verdict.")
     parser.add_argument("folder", nargs="?")
     parser.add_argument("--tick-ms", type=int, default=None, help="ms per world tick, for the minutes line")
-    parser.add_argument("--verdict", action="store_true", help="the M6 gate verdict from log files (rc 0 PASS, 1 FAIL, 2 invalid)")
+    parser.add_argument("--verdict", action="store_true",
+                        help="the M6 gate verdict from log files (rc 0 PASS, 1 FAIL, 2 invalid)")
     parser.add_argument("--before-from", action="store_true", help="write the per-bucket BEFORE JSON from --sim-agg")
+    parser.add_argument("--game", type=int, default=None,
+                        help="1-based game in sim_agg.log; required when the log has more than one game")
     parser.add_argument("--perf-log", help="perf.log (BotModuleTiming scope=game rows)")
     parser.add_argument("--debug-log", help="debug.log ([BOT-MODULE-SPIKE] lines, LOG-IO drops)")
     parser.add_argument("--sim-agg", help="sim_agg.log (window, gc, scale, bot_tick_agg lines)")
-    parser.add_argument("--build-json", help="prelaunch record: {\"dev\": true, \"mod_sha\": ..., \"port_sha\": ..., \"repo\": ...}")
+    parser.add_argument("--decision-jsonl", nargs="+", default=None,
+                        help="the chosen game's bot decision jsonl file(s): batch 0 gc2 rows for the gen2 pause goal")
+    parser.add_argument("--build-json", help="prelaunch record: {\"dev\": true, \"repo\": ..., "
+                                             "\"build_mod_commit\": <40-hex>, \"port_sha\": <40-hex>, "
+                                             "\"alloc_b1_present\": true}")
     parser.add_argument("--before", help="BEFORE JSON from --before-from")
-    parser.add_argument("--min-actors", type=int, default=None, help="M6-ID minimum actor count (e.g. 1290); below it the run is void")
-    parser.add_argument("--expected-bots", type=int, default=None, help="bot seats that must have a scope=game block")
+    parser.add_argument("--min-actors", type=int, default=None,
+                        help="M6-ID minimum actor count (1290); required for --verdict (NW: 0)")
+    parser.add_argument("--expected-bots", type=int, default=None,
+                        help="bot seats that must have a scope=game block; required for --verdict")
     parser.add_argument("--json-out", help="write the verdict or BEFORE JSON here (refused if it exists)")
     args = parser.parse_args(argv)
     if args.verdict or args.before_from:
