@@ -136,6 +136,10 @@ namespace OpenRA.Mods.CA.Traits
 			"weight, then cheapest, then name. Delays, intervals, limits, the capturer cap, the aircraft cap, the cash and reserve gates all still apply.",
 			"Gated by SwitchCondition; row pb_idle_queue_floor.")]
 		public readonly bool IdleQueueFloor = false;
+		[Desc("LANE-IDLE-01 (row pb_lane_idle): one idle definition (CashLedger.LaneIsIdle) for the floors, the opening defence, the legacy pick and the DEV reject row. "
+			"A parallel-slot queue is idle while it has a free slot; a serial queue while it holds nothing. Off = the per-site definitions as before (held == 0; no queued item).",
+			"Gated by SwitchCondition; row pb_lane_idle.")]
+		public readonly bool LaneIdleOne = false;
 
 		[Desc("PROD-FIX-01 F-A (AUDIT_PRODUCTION_01): the K5 reserve gate of a unit order leaves the unpaid cost of the UpgradeServiceQueues types",
 			"(upgrades, research, add-ons, promotions) out of the spent bank and does not apply the production reserve P, so units keep being",
@@ -778,7 +782,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// PROD-BUSY-01: one switch and one ablation row each. With both on, every queue is served every pass, so the PR-2 depth horizon
 		// (visitGapTicks = the gap to this bot's next pass) is also the gap to that queue's next service.
-		AblationLatch ablateIdleCap, ablateIdleCapTiered, ablateIdleQueueFloor, ablateUnitMix, ablateFirstRound;
+		AblationLatch ablateIdleCap, ablateIdleCapTiered, ablateIdleQueueFloor, ablateUnitMix, ablateFirstRound, ablateLaneIdle;
 
 		// PROD-FIX-01: one switch and one ablation row each.
 		AblationLatch ablateUnitReserve, ablateRotateStart, ablateSatBatch, ablateIntervalElapsed, ablateNoUnitFloor;
@@ -789,6 +793,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool NoUnitFloorOn => switchesActive && Info.NoUnitFloor && !ablateNoUnitFloor.Off(player, AblationIds.ProdFixNoUnitFloor);
 		int lastIntervalTick = -1;
 		bool IdleQueueFloorOn => switchesActive && Info.IdleQueueFloor && !ablateIdleQueueFloor.Off(player, AblationIds.ProdBusyIdleQueueFloor);
+		bool LaneIdleOn => switchesActive && Info.LaneIdleOne && !ablateLaneIdle.Off(player, AblationIds.ProdBusyLaneIdle);
 
 		// UNIT-MIX-01 (um_category_floor): the army keeps a minimum VALUE share in infantry (and aircraft once an airfield exists). The queue types of a category below its floor
 		// are served first on every pass and their idle queue takes the best buildable unit (fair-service pick below). One census per world tick.
@@ -2702,11 +2707,11 @@ namespace OpenRA.Mods.CA.Traits
 		// LANE-IDLE-01 (Orchestrator 12-13): the one idle test. A parallel-slot queue is idle while it has a free slot; a serial queue while it holds nothing.
 		// held = the queue plus the orders this pass already put in; SlotsFree nets those orders against the live free slots.
 		bool IsIdleLane(ProductionQueue queue, int held, ProducerServiceBatch batch) =>
-			CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, held, batch.SlotsFree(queue, LiveFreeSlots(queue)));
+			LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, held, batch.SlotsFree(queue, LiveFreeSlots(queue))) : held == 0;
 
 		// The batch-less form: the live queue only (no orders pending in this pass).
 		bool IsIdleQueue(ProductionQueue queue) =>
-			CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue));
+			LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue)) : !queue.AllQueued().Any();
 
 		// PR-2: build time still loaded in a queue. An item that has not started keeps the placeholder
 		// RemainingTime of 1 until it reaches the head, so it counts its full build time instead.

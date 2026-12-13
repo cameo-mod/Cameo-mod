@@ -65,6 +65,7 @@ needs:
   danger_feed_combat: [danger_feed_01]   # M3-b S3d: CombatAnalysis drains the feed; without the writer it keeps RespondToAttack (fail closed)
 
 effect_classes:
+  pb_lane_idle: capability  # LANE-IDLE-01: a parallel-slot queue with a free slot counts as idle (starts a unit); off = the per-site definitions
   perf_bb_lane_b: restraint  # Bounded READY scans can defer the placement order.
   crawl_field_lookahead: restraint
   lease_mission_callers: neutral       # UBA-LEASE-MIGRATE slice 1 (row added with CONSOLIDATE-FINISH R1; the switch has been armed in ai.yaml since its own merge): MCV retarget, harvester reassign and squad move use BeginMission / TryRenewExpected; no new order is issued
@@ -255,6 +256,9 @@ effect_classes:
   mcv_single_issuer: restraint       # M2-d (M2D_MCV_SINGLE_ISSUER_COMMIT_PLAN_01 section 4): the order gate refuses an MCV order from any issuer but McvExpansionManagerBotModule (before the lease verdict, emergency included) and repair/beacon/scout skip MCVs; the planner's never-wander ladder (rungs 2-4) only answers the manager's ask. Refuses orders modules used to give (sq_one_issuer / uba_harv_crate_exclude precedent)
 
 groups:
+  pb_lane_idle:  # LANE-IDLE-01 (row pb_lane_idle): sets LaneIdleOne to the value armed in ai.yaml
+    UnitBuilderBotModuleCA:
+      LaneIdleOne: true
   BV_m13_liveness:
     SquadManagerBotModuleCA:
       AttackLivenessEnabled: true

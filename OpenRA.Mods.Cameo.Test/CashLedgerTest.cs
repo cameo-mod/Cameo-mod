@@ -180,11 +180,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CashLedger.LaneIsIdle(parallelSlots: true, heldItems: 2, freeSlots: 1), Is.True, "a parallel lane with a free slot is idle");
 			Assert.That(CashLedger.LaneIsIdle(parallelSlots: true, heldItems: 3, freeSlots: 0), Is.False, "a full parallel lane is not");
 			Assert.That(CashLedger.LaneIsIdle(parallelSlots: false, heldItems: 0, freeSlots: 1), Is.True, "an empty serial lane is idle");
-			Assert.That(CashLedger.LaneIsIdle(parallelSlots: false, heldItems: 1, freeSlots: 1), Is.False, "a serial lane holding an item is not");
+			Assert.That(CashLedger.LaneIsIdle(parallelSlots: false, heldItems: 1, freeSlots: 1), Is.False, "a serial lane holding an item is not; a serial item on hold for lack of cash (payment-stalled) is busy");
 
 			var u = Source(Dir + "UnitBuilderBotModuleCA.cs");
+			var ledger = Source(Dir + "BotModuleLogic/CashLedger.cs");
+			Assert.That(ledger, Does.Contain("payment-stalled"), "the LaneIsIdle doc names the payment-stalled case as busy");
 			Assert.That(u, Does.Contain("bool IsIdleLane(ProductionQueue queue, int held, ProducerServiceBatch batch) =>"));
-			Assert.That(u, Does.Contain("CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue));"));
+			Assert.That(u, Does.Contain("LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue)) : !queue.AllQueued().Any();"));
+			Assert.That(u, Does.Contain("bool LaneIdleOn => switchesActive && Info.LaneIdleOne && !ablateLaneIdle.Off(player, AblationIds.ProdBusyLaneIdle);"));
+			Assert.That(u, Does.Contain("public readonly bool LaneIdleOne = false;"));
+			Assert.That(Source(Dir + "BotModuleLogic/AblationIds.ProdBusy.cs"), Does.Contain("ProdBusyLaneIdle = \"pb_lane_idle\""));
 			Assert.That(u, Does.Contain("if (!IsIdleQueue(queue))"));
 			Assert.That(u, Does.Contain("if (unit == null && IsIdleLane(queue, held, batch) && IdleQueueFloorOn"));
 			Assert.That(u, Does.Contain("if (unit == null && IsIdleLane(queue, held, batch) && UnitMixOn"));

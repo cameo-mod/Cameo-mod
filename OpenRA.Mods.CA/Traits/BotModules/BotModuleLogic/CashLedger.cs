@@ -112,7 +112,13 @@ namespace OpenRA.Mods.CA.Traits
 		// ---- CASH-ONE-01 S0 (design pending/CASH_ONE_01_DESIGN_SONNET.md, Orchestrator PASS ec592ea2): the READ side of the one owner ----
 		// Every member returns exactly what the raw read it replaces returns; nothing here changes a decision. The callers move over in S1a-c.
 
-		/// <summary>LANE-IDLE-01 (Orchestrator 12-13): the one idle test used at every call site. A parallel-slot queue is idle while it has a free slot; a serial queue is idle while it holds nothing.</summary>
+		/// <summary>LANE-IDLE-01 (Orchestrator 12-13): the one idle test used at every call site. Idle means the lane can take a new order now.</summary>
+		/// <remarks>
+		/// Idle states: a parallel-slot queue (IHasParallelQueueSlots) is idle while it has a free slot, so queued items alone do not make it busy.
+		/// A serial queue is idle only while it holds nothing (heldItems is the caller's count of queued and pending items).
+		/// Busy, not idle: a serial queue whose item is on hold for lack of cash (payment-stalled) still holds that item, so it is busy.
+		/// Known gap: the counts cannot see a payment-stalled item in a parallel queue; while a slot is free that queue still counts idle. Open for the Orchestrator.
+		/// </remarks>
 		public static bool LaneIsIdle(bool parallelSlots, int heldItems, int freeSlots) =>
 			parallelSlots ? freeSlots > 0 : heldItems == 0;
 
