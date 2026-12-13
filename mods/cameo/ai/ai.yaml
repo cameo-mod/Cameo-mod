@@ -4373,6 +4373,7 @@ Player:
 	# candidates (bases grow outward instead of packing) is off until switch group AD arms RerankCandidates.
 	# Refineries and defenses keep their own placement owners (EX-2 field claims / DEF-3 coverage).
 	SpacingAdvisorBotModule:
+		RerankCandidates: true # ARM-DORMANT-01: switch group AD
 		RequiresCondition: genericbot
 	# AF-1 + DAWN army-first (AI_ARCHITECTURE §12.20), ONE owner (maintainer 2026-10-02). The base builder's queues hold new
 	# non-essential buildings while cash sits under ArmyReserveLowCash (resumes above ArmyReserveHighCash) OR while owned
@@ -4610,7 +4611,7 @@ Player:
 		# CA-6 (AI_ARCHITECTURE 12.9): stale intel loses target score -- the penalty
 		# grows toward the never-seen maximum as sightings age past IntelStaleTicks.
 		# Switch group N_ca6_target_intel sets the weight; 0 = pre-CA-6 scoring.
-		WeightIntelAge: 0
+		WeightIntelAge: 120 # ARM-DORMANT-01: switch group N_ca6_target_intel
 		# AI_ARCHITECTURE §12.12: an enemy-held civilian house is priced by its garrison, not its own (missing) cost,
 		# so the risk gate stops feeding infantry into it. 250 = half the median cost (500) of the 323 buildable
 		# garrisoning infantry, per slot of MaxWeight: the observer cannot see how full it is.
@@ -4660,6 +4661,8 @@ Player:
 		EmergencyKeepsPersonality: true
 		EmergencyLossArmyPct: 25
 	ScoutBotModule:
+		RegionCooloffEnabled: true # ARM-DORMANT-01: switch group scout_region_cooloff
+		LookUnitEnabled: true # ARM-DORMANT-01: switch group scout_look_unit
 		RequiresCondition: genericbot
 		# Maintainer 2026-09-28: scout constantly; keep checking the enemy's probable base (public mpspawn data).
 		EnemySpawnBonus: 20000
@@ -4670,7 +4673,7 @@ Player:
 		GuerrillaLeadExtraScouts: 2
 		# CA-6 (AI_ARCHITECTURE 12.9): scouts refresh the current main target's footprint first --
 		# the intel that target choice and raid bidding consume. Switch group N_ca6_target_intel.
-		UseTargetIntelBias: false
+		UseTargetIntelBias: true # ARM-DORMANT-01: switch group N_ca6_target_intel
 		# AI_ARCHITECTURE §12.11-12.12: unrationed replacements built ~72 Humvees and ~5 tanks per match for `hard`.
 		ScoutRebuildCooldownTicks: 3000
 		# SCOUT-FOG-FIX-01 (ablation row scout_fog_guard): a scout-loss mark names the attacker only while it is visible to the bot.
@@ -4901,7 +4904,7 @@ Player:
 		# DEF-3: cluster own buildings into fronts; the defence annulus centres on the most
 		# uncovered front instead of the randomly-picked yard — towers follow expansions.
 		# Switch group Z_def3_remote_outpost_coverage; off on master until the increment A/B.
-		CoverRemoteOutposts: false
+		CoverRemoteOutposts: true # ARM-DORMANT-01: switch group Z_def3_remote_outpost_coverage
 	# BP-1 (DESIGN 19.15, BP-SPEC rev 2): the front/back placement owner. One radar per defended front,
 	# strictly behind that front's defence line and spread for NEW approach coverage (union scoring, overlap
 	# is waste); ground/naval production at the front (air-only producers exempt); tech/superweapon/passive-
@@ -5049,6 +5052,8 @@ Player:
 		RequiresCondition: genericbot && personality-rush
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -5223,7 +5228,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -5321,6 +5326,8 @@ Player:
 		RequiresCondition: genericbot && personality-turtle
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -5493,7 +5500,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -5590,6 +5597,8 @@ Player:
 		RequiresCondition: genericbot && personality-tech
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -5759,7 +5768,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -5858,6 +5867,8 @@ Player:
 		RequiresCondition: genericbot && personality-expansion
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -6027,7 +6038,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -6125,6 +6136,8 @@ Player:
 		RequiresCondition: genericbot && personality-steamroller
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -6295,7 +6308,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -6391,6 +6404,8 @@ Player:
 		RequiresCondition: genericbot && personality-guerrilla
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -6561,7 +6576,7 @@ Player:
 		HarassCapPercent: 25
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
