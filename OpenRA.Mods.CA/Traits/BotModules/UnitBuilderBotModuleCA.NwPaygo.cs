@@ -30,10 +30,13 @@ namespace OpenRA.Mods.CA.Traits
 	// integration commit) they are the yaml priors, clamped.
 	public partial class UnitBuilderBotModuleCA
 	{
-		AblationLatch ablateUnitAfford, ablateHarvPaygo, ablateMcvPaygo;
+		AblationLatch ablateUnitAfford, ablateHarvPaygo, ablateMcvPaygo, ablateMcvNoCash;
 		bool UnitAffordOn => switchesActive && Info.UnitAffordWeight && !ablateUnitAfford.Off(player, AblationIds.UnitAffordWeight);
 		bool HarvPaygoOn => switchesActive && Info.HarvPaygo && !ablateHarvPaygo.Off(player, AblationIds.HarvPaygo);
 		bool McvPaygoOn => switchesActive && Info.McvPaygo && !ablateMcvPaygo.Off(player, AblationIds.McvPaygo);
+
+		// MCV-PAYGO-CASH-01: true = the expansion admission drops the cash term (mcv_paygo_no_cash). Off in code; armed in the generic block.
+		bool McvNoCashOn => switchesActive && Info.McvPaygoNoCash && !ablateMcvNoCash.Off(player, AblationIds.McvPaygoNoCash);
 
 		// TODO(LA02, knobs ub.afford_mult / ub.mcv_expand_cash): read through IBotLearnedKnobs with the yaml prior as the fallback once the seam lands.
 		int AffordPercentNow() => McvPaygoCA.ClampAffordPercent(Info.UnitAffordWeightPercent);
@@ -191,7 +194,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var hasLongMcvOpportunity = !hasYard
 				|| player.PlayerActor.TraitsImplementing<IBotMcvExpansionOpportunityProvider>().Any(p => p.HasLongMcvOpportunity());
-			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity);
+			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity, !McvNoCashOn);
 		}
 
 		/// <summary>MCV-DELAY-01: the one yard test. True when no construction yard type is configured, or when a live one of the player's exists. Admission and the paygo MCV delay both read it.</summary>

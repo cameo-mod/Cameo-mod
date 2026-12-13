@@ -7368,6 +7368,8 @@ Player:
 		HarvPaygo: true
 		McvPaygo: true
 		McvExpansionCash: 1000
+		# MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live long-range opportunity only, no cash term. Off in code; armed here (genericbot only).
+		McvPaygoNoCash: true
 		# PROD-BUSY-01 (USER P0: every queue busy while cash > reserve): every factory of every category served on every pass.
 		# Rows pb_all_factories / pb_all_categories; genericbot only (SwitchCondition above).
 		ServeAllFactories: true

@@ -34,9 +34,13 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The clamp of the learned affordable multiplier in percent: never below neutral, never above x5.</summary>
 		public const int AffordPercentMin = 100, AffordPercentMax = 500;
 
-		/// <summary>Expansion starts require a live long-range opportunity and sufficient cash; rebuilds remain unconditional.</summary>
-		public static bool McvAdmits(bool mcvType, bool hasYard, int mcvInQueues, int cash, int expansionCash, bool hasLongMcvOpportunity) =>
-			mcvType && mcvInQueues <= 0 && (!hasYard || hasLongMcvOpportunity && cash >= Math.Max(0, expansionCash));
+		/// <summary>
+		/// Expansion starts require a live long-range opportunity; rebuilds remain unconditional. <paramref name="cashGate"/> = the expansion cash term (McvExpansionCash).
+		/// False under mcv_paygo_no_cash (MCV-PAYGO-CASH-01, USER 12-12 pay-as-you-go, PROD-R06-01): an expansion then needs only the opportunity.
+		/// The delay, the opportunity and the single-MCV checks always apply.
+		/// </summary>
+		public static bool McvAdmits(bool mcvType, bool hasYard, int mcvInQueues, int cash, int expansionCash, bool hasLongMcvOpportunity, bool cashGate = true) =>
+			mcvType && mcvInQueues <= 0 && (!hasYard || hasLongMcvOpportunity && (!cashGate || cash >= Math.Max(0, expansionCash)));
 
 		/// <summary>
 		/// MCVs in production as the admission counts them: the ones in a queue plus one for an MCV order of the last <paramref name="latencyTicks"/> ticks that has not reached the queue scan yet.
