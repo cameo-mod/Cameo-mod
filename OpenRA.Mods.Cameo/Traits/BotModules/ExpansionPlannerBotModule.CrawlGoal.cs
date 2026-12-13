@@ -240,6 +240,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (CrawlParityHoldsClock())
 			{
 				crawlProgressTick = crawlParityHold.Freeze(crawlProgressTick, world.WorldTick, CrawlMaxPauseTicks());
+				crawlStarveClock.NotHeld(); // review N4: ticks the parity hold froze are never charged to the own-queue budget as well
 				return true;
 			}
 

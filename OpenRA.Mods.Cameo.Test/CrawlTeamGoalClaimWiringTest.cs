@@ -76,7 +76,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Planner().Split(new[] { "SyncCrawlTeamGoalClaim();" }, StringSplitOptions.None).Length - 1, Is.EqualTo(1), "one call, in the plan; nothing per tick");
 
 			var sync = Section(Team(), "void SyncCrawlTeamGoalClaim()", "// DEV rows of design D7");
-			Assert.That(sync, Does.Contain("mine = new CrawlGoalHold.Claim(goalIndex, Seat, tick, tick);"), "a new goal is committed now");
+			Assert.That(sync, Does.Contain("mine = new CrawlGoalHold.Claim(goalIndex, Seat, tick, tick, -1, stale);"), "a new goal is committed now, with the owner's stale value (review N1)");
 			Assert.That(sync, Does.Contain("else if (dist < teamGoalBestDist)\n\t\t\t{\n\t\t\t\tteamGoalBestDist = dist;\n\t\t\t\tmine = CrawlGoalHold.AfterProgress(mine, tick, stale);"),
 				"route progress = the frontier came nearer to the goal; a pause, a refusal or a clock hold refreshes nothing");
 			Assert.That(sync, Does.Not.Contain("crawlProgressTick"), "the stall clock is reset by holds and pauses, so it is not the progress input");
@@ -147,10 +147,59 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void N1TheLapseOfAClaimIsJudgedWithItsOwnersStaleValue()
+		{
+			// The owner published 2500; a reader whose own learned value is 1000 must not see the claim as lapsed at 1500 ticks without progress.
+			var owners = new Claim(7, 2, 1000, 1000, -1, 2500);
+			Assert.That(CrawlGoalHold.StaleOf(owners, 1000), Is.EqualTo(2500));
+			Assert.That(CrawlGoalHold.Lapsed(owners, 2500, 1000), Is.False);
+			Assert.That(CrawlGoalHold.AllyClaimBlocksPick(owners, 2500, 1000), Is.True);
+			Assert.That(CrawlGoalHold.Lapsed(owners, 3500, 1000), Is.True, "it lapses at the owner's value for every reader");
+			Assert.That(CrawlGoalHold.Lapsed(owners, 3500, 3000), Is.True);
+
+			// No value published (an old claim): the reader's own value, clamped as before.
+			var plain = new Claim(7, 2, 1000, 1000);
+			Assert.That(CrawlGoalHold.StaleOf(plain, Stale), Is.EqualTo(Stale));
+			Assert.That(CrawlGoalHold.StaleOf(new Claim(7, 2, 1000, 1000, -1, 99999), Stale), Is.EqualTo(CrawlGoalHold.MaxStaleTicks), "a published value is clamped too");
+
+			// Progress keeps the published value, before and after a lapse.
+			Assert.That(CrawlGoalHold.AfterProgress(owners, 2000, 1000).StaleTicks, Is.EqualTo(2500));
+			Assert.That(CrawlGoalHold.AfterProgress(owners, 9000, 1000).StaleTicks, Is.EqualTo(2500));
+			Assert.That(CrawlGoalHold.AfterProgress(owners, 9000, 1000).CommitTick, Is.EqualTo(9000), "W1: a lapse stays terminal for the rank");
+
+			Assert.That(Team(), Does.Contain(": new CrawlGoalHold.Claim(goalIndex, Seat, tick, tick, -1, TeamClaimStaleLearned);"), "my unpublished claim carries my value too");
+		}
+
+		[Test]
+		public void ReviewNotesN2N4N7()
+		{
+			// N2: the filtered centres are cached per tick, field, input list and registry size.
+			var centers = Section(Team(), "IReadOnlyList<CPos> GoalClaimCenters(", "int heldReachedField");
+			Assert.That(centers, Does.Contain("if (goalCentersTick == tick && goalCentersField == field && goalCentersCount == registry.Claims.Count && ReferenceEquals(goalCentersIn, teamClaimCenters))\n\t\t\t\treturn goalCentersOut;"));
+
+			// N4: the parity hold ends the own-queue run, so its frozen ticks are not charged twice.
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlGoal.cs"),
+				Does.Contain("crawlProgressTick = crawlParityHold.Freeze(crawlProgressTick, world.WorldTick, CrawlMaxPauseTicks());\n\t\t\t\tcrawlStarveClock.NotHeld();"));
+
+			// N7: a claim names its field by the resource-map index, which is one grid only while ai.yaml defines ONE ResourceMapBotModule.
+			var yaml = Source("packaging/ai.yaml");
+			Assert.That(yaml.Split(new[] { "\n\tResourceMapBotModule:" }, StringSplitOptions.None).Length - 1, Is.EqualTo(1), "a second definition would give bots different field indexes");
+		}
+
+		[Test]
 		public void C8AReachedGoalKeepsItsClaimUntilTheRefineryStandsOrTheWaitEnds()
 		{
 			var sync = Section(Team(), "void SyncCrawlTeamGoalClaim()", "// DEV rows of design D7");
-			Assert.That(sync, Does.Contain("registry.ServedGoalClaims[player] = new CrawlGoalHold.Claim(mine.Field, mine.Seat, mine.CommitTick, mine.LastProgressTick, until);"));
+			Assert.That(Team(), Does.Contain("registry.ServedGoalClaims[player] = new CrawlGoalHold.Claim(ended.Field, ended.Seat, ended.CommitTick, ended.LastProgressTick, until, ended.StaleTicks);"));
+
+			// Review B1 (R_CRAWL_S2CD): the plan that reaches a goal usually commits the next one. The served-pending move comes BEFORE the new claim replaces the old one.
+			var move = sync.IndexOf("if (had)\n\t\t\t\t\tKeepReachedClaimServedPending(registry, mine, tick);", StringComparison.Ordinal);
+			var giveBack = sync.IndexOf("RecordCrawlGoalReleased(CrawlGoalHold.TeamTaken);", StringComparison.Ordinal);
+			var replace = sync.IndexOf("mine = new CrawlGoalHold.Claim(goalIndex, Seat, tick, tick, -1, stale);", StringComparison.Ordinal);
+			Assert.That(move, Is.GreaterThanOrEqualTo(0), "a new commit in the same plan keeps the reached goal's claim");
+			Assert.That(move, Is.LessThan(giveBack), "also when the new commit is given back");
+			Assert.That(move, Is.LessThan(replace), "before the new claim is built");
+			Assert.That(sync, Does.Contain("KeepReachedClaimServedPending(registry, mine, tick);\n\t\t\t\tregistry.GoalClaims.Remove(player);\n\t\t\t\treturn;"), "and when nothing new is committed");
 			Assert.That(sync, Does.Contain("(!CrawlGoalHold.ServedPending(served, tick) || resourceMap.GetIndice(served.Field)?.PlayerRefineryCount > 0))\n\t\t\t\tregistry.ServedGoalClaims.Remove(player);"),
 				"it drops at the refinery or at the end of the window");
 			Assert.That(Team(), Does.Contain("if (crawlRefineryParkedUntil.TryGetValue(field, out var until) && tick < until)\n\t\t\t\treturn until;"), "the window is the refinery-wait park (G-REF-2)");

@@ -126,13 +126,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// <summary>C8: the owner reached the field and released the goal, and its refinery does not stand yet. -1 = not in that window; else the tick the window ends (the refinery-wait park).</summary>
 			public readonly int ServedPendingUntil;
 
-			public Claim(int field, int seat, int commitTick, int lastProgressTick, int servedPendingUntil = -1)
+			/// <summary>Review N1 (R_CRAWL_S2CD): the OWNER's stale lapse at publish time, so every reader judges the lapse of this claim with the same value (a learned value can differ
+			/// between allies of different factions). 0 = not given: the reader's own value is used.</summary>
+			public readonly int StaleTicks;
+
+			public Claim(int field, int seat, int commitTick, int lastProgressTick, int servedPendingUntil = -1, int staleTicks = 0)
 			{
 				Field = field;
 				Seat = seat;
 				CommitTick = commitTick;
 				LastProgressTick = lastProgressTick;
 				ServedPendingUntil = servedPendingUntil;
+				StaleTicks = staleTicks;
 			}
 		}
 
@@ -145,7 +150,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>The claim has lapsed: no route progress for <paramref name="staleTicks"/>. A served-pending claim does not lapse before its window ends.</summary>
 		public static bool Lapsed(in Claim claim, int tick, int staleTicks) =>
-			!ServedPending(claim, tick) && (long)tick - claim.LastProgressTick >= ClampStaleTicks(staleTicks);
+			!ServedPending(claim, tick) && (long)tick - claim.LastProgressTick >= StaleOf(claim, staleTicks);
+
+		/// <summary>Review N1: the stale lapse a claim is judged with: the owner's published value when the claim carries one, else the reader's. Clamped either way.</summary>
+		public static int StaleOf(in Claim claim, int readerStaleTicks) => ClampStaleTicks(claim.StaleTicks > 0 ? claim.StaleTicks : readerStaleTicks);
 
 		/// <summary>An ally's claim that still holds its field: not lapsed, or served-pending.</summary>
 		public static bool Holds(in Claim claim, int tick, int staleTicks) => !Lapsed(claim, tick, staleTicks);
@@ -170,7 +178,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (mine.ServedPendingUntil >= 0)
 				return mine;
 
-			return Lapsed(mine, tick, staleTicks) ? new Claim(mine.Field, mine.Seat, tick, tick) : new Claim(mine.Field, mine.Seat, mine.CommitTick, tick);
+			return Lapsed(mine, tick, staleTicks)
+				? new Claim(mine.Field, mine.Seat, tick, tick, -1, mine.StaleTicks)
+				: new Claim(mine.Field, mine.Seat, mine.CommitTick, tick, -1, mine.StaleTicks);
 		}
 
 		/// <summary>

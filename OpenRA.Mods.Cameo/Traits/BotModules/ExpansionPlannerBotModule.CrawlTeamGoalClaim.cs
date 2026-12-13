@@ -20,6 +20,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	//     claim that appeared after my commit no longer makes my goal ineligible (the sites that existed at my commit still do).
 	//   - REACHED (C8): my claim stays published, served-pending, until my refinery stands at the field or the refinery-wait window ends, so no ally picks the field in between.
 	//   - An ally's refinery already standing at my goal ends it as team_served.
+	// Review N7: a claim names its field by the resource-map indice index. That is the same field for every bot only because all bots share ONE ResourceMapBotModule definition in
+	// ai.yaml (the same grid). A per-personality or per-difficulty ResourceMapBotModule would break D7; CrawlTeamGoalClaimWiringTest pins the single definition.
 	// Registry state is sim state on the bot host, read at each plan; integer ticks only, no random draw. Work per plan: one pass over the (at most team-size) claims and one frontier
 	// distance for the committed goal; nothing per tick.
 	public partial class ExpansionPlannerBotModule
@@ -133,7 +135,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		CrawlGoalHold.Claim MyGoalClaim(ExpansionRegistry registry, int goalIndex, int tick) =>
 			registry.GoalClaims.TryGetValue(player, out var mine) && mine.Field == goalIndex
 				? mine
-				: new CrawlGoalHold.Claim(goalIndex, Seat, tick, tick);
+				: new CrawlGoalHold.Claim(goalIndex, Seat, tick, tick, -1, TeamClaimStaleLearned);
 
 		/// <summary>C7, for my committed goal: an ally's claim that holds the field and outranks my commit, or that holds it while my own claim has lapsed, takes it (reason team_taken).</summary>
 		bool TeamGoalTaken(int goalIndex)
@@ -195,7 +197,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (field < 0 || field != crawlCommitIndex || teamGoalOlderAllySites == null || !CrawlTeamGoalClaimOn)
 				return teamClaimCenters;
 
+			// Review N2: one answer per tick, input list and registry size (the MCV long-site gate asks per field). A claim added and another removed inside one tick would be seen
+			// one tick late; the plan snapshot has the same age.
 			var registry = ExpansionClaims;
+			var tick = world.WorldTick;
+			if (goalCentersTick == tick && goalCentersField == field && goalCentersCount == registry.Claims.Count && ReferenceEquals(goalCentersIn, teamClaimCenters))
+				return goalCentersOut;
+
+			goalCentersTick = tick;
+			goalCentersField = field;
+			goalCentersCount = registry.Claims.Count;
+			goalCentersIn = teamClaimCenters;
+			goalCentersOut = FilterGoalClaimCenters(registry, teamClaimCenters);
+			return goalCentersOut;
+		}
+
+		int goalCentersTick = int.MinValue;
+		int goalCentersField = -1;
+		int goalCentersCount = -1;
+		IReadOnlyList<CPos> goalCentersIn;
+		IReadOnlyList<CPos> goalCentersOut;
+
+		IReadOnlyList<CPos> FilterGoalClaimCenters(ExpansionRegistry registry, IReadOnlyList<CPos> teamClaimCenters)
+		{
 			HashSet<CPos> newer = null;
 			foreach (var key in registry.Claims.Keys)
 				if (key.Owner != player && key.Owner.IsAlliedWith(player) && !teamGoalOlderAllySites.Contains(key.Site) && !registry.Claims.ContainsKey((player, key.Site)))
@@ -230,6 +254,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return until;
 
 			return heldReachedField == field && heldReachedTick == tick ? tick + System.Math.Max(1, Info.CrawlNoAdvanceParkTicks) : -1;
+		}
+
+		// C8: a claim whose goal was reached at this plan moves to the served-pending slot (one per bot; a second reached field inside the window replaces the first). A goal that
+		// ended for another reason has no window (ServedPendingEnd answers -1) and nothing is kept.
+		void KeepReachedClaimServedPending(ExpansionRegistry registry, in CrawlGoalHold.Claim ended, int tick)
+		{
+			var until = ServedPendingEnd(ended.Field, tick);
+			if (until > tick)
+				registry.ServedGoalClaims[player] = new CrawlGoalHold.Claim(ended.Field, ended.Seat, ended.CommitTick, ended.LastProgressTick, until, ended.StaleTicks);
 		}
 
 		/// <summary>
@@ -270,11 +303,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!had)
 					return;
 
-				// The goal ended at this plan. Reached: the claim moves to the served-pending slot (one per bot; a second reached field inside the window replaces the first).
-				var until = ServedPendingEnd(mine.Field, tick);
-				if (until > tick)
-					registry.ServedGoalClaims[player] = new CrawlGoalHold.Claim(mine.Field, mine.Seat, mine.CommitTick, mine.LastProgressTick, until);
-
+				// The goal ended at this plan and nothing new is committed.
+				KeepReachedClaimServedPending(registry, mine, tick);
 				registry.GoalClaims.Remove(player);
 				return;
 			}
@@ -282,6 +312,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var dist = Target is FieldScore target && target.Index == goalIndex ? CrawlDistanceTo(target.Center) : int.MaxValue;
 			if (!had || mine.Field != goalIndex)
 			{
+				// Review B1 (R_CRAWL_S2CD): the plan that reaches a goal usually commits the next one at once. The reached goal keeps its claim served-pending BEFORE the new claim
+				// replaces it, or an ally would take the field before my refinery lands.
+				if (had)
+					KeepReachedClaimServedPending(registry, mine, tick);
+
 				// A commit made outside the filtered candidates (a fallback target, or two bots in the same tick) on a field an ally holds with a better rank is given back at once:
 				// the first committer keeps the field, the same tick goes to the lower seat.
 				if (TryAllyGoalHolder(registry, goalIndex, tick, stale, out var holder) && CrawlGoalHold.Outranks(holder.CommitTick, holder.Seat, tick, Seat))
@@ -296,7 +331,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (TryAllyLapsedClaim(registry, goalIndex, tick, stale, out var lapsed))
 					RecordTeamClaimTake(goalIndex, lapsed, tick);
 
-				mine = new CrawlGoalHold.Claim(goalIndex, Seat, tick, tick);
+				mine = new CrawlGoalHold.Claim(goalIndex, Seat, tick, tick, -1, stale);
 				teamGoalBestDist = dist;
 				teamGoalLapseNoted = false;
 				teamGoalOlderAllySites = AllySiteClaims(registry);
