@@ -49,7 +49,12 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 			SettingsUtils.BindCheckboxPref(panel, "NAT_DISCOVERY", serverSettings, "DiscoverNatDevices");
 			SettingsUtils.BindCheckboxPref(panel, "PERFTEXT_CHECKBOX", debugSettings, "PerfText");
 			SettingsUtils.BindCheckboxPref(panel, "PERFGRAPH_CHECKBOX", debugSettings, "PerfGraph");
+#if CAMEO_DEV_LOGGING
 			SettingsUtils.BindCheckboxPref(panel, "BOTDECISIONLOG_CHECKBOX", cameoDebugSettings, "BotDecisionLog");
+#else
+			// USER rule (11-14): no decision-log control in an official release. The shipped chrome carries the row, so the row is hidden here.
+			panel.Get("BOTDECISIONLOG_CHECKBOX_CONTAINER").Parent.Visible = false;
+#endif
 			SettingsUtils.BindCheckboxPref(panel, "FETCH_NEWS_CHECKBOX", gameSettings, "FetchNews");
 			SettingsUtils.BindCheckboxPref(panel, "SENDSYSINFO_CHECKBOX", debugSettings, "SendSystemInformation");
 			SettingsUtils.BindCheckboxPref(panel, "CHECK_VERSION_CHECKBOX", debugSettings, "CheckVersion");
