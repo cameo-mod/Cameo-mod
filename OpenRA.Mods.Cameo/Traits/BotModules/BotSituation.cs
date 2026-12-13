@@ -120,6 +120,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public IBotInfluenceMap Influence;
 		internal int OwnArmyValue, OwnDefenceValue, OwnBuildings, OwnHarvesters;
 		internal Actor[] OwnBuildingSnapshot;
+		// ALLOC-GC-01 batch 1: the log keeps a snapshot for the whole game; an Actor reference would keep a dead building and all its traits alive. Every
+		// other field is a value, a name or a table the snapshot already shares with the live one. Only the copy loses the actor array.
+		internal BotSituation CopyWithoutActorRefs()
+		{
+			var copy = (BotSituation)MemberwiseClone();
+			copy.OwnBuildingSnapshot = null;
+			return copy;
+		}
 		internal int OwnKillsCostWindow, OwnDeathsCostWindow;
 		internal int SquadCount, SquadUnitCount;
 
@@ -758,7 +766,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		ProductionQueue[] cachedQueues;
 		long brownoutTicks, idleProductionTicks;
 		int productionQueueCount;
+		// ALLOC-GC-01 batch 1: DEV-only. Release keeps nothing (the only reader is the DEV log writer); DEV keeps copies without Actor references.
 		readonly List<BotSituation> pendingSituations = [];
+		readonly BotActorBuckets actorBuckets = new();
 		readonly Queue<(int Tick, int Delta)> lossSamples = new();
 		readonly Queue<(int Tick, int Delta)> killSamples = new();
 		readonly Queue<int> productionLossTicks = new();
@@ -1566,9 +1576,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		//             fogged mode routes enemy intel through fogMemory instead.
 		void Rebuild(int tick, IBot bot)
 		{
-			var actors = player.World.Actors.Where(a => a.IsInWorld && !a.IsDead).ToArray();
-			var actorsByOwner = actors.GroupBy(a => a.Owner).ToDictionary(g => g.Key, g => g.ToArray());
-			var ownActors = actorsByOwner.TryGetValue(player, out var ownedActors) ? ownedActors : Array.Empty<Actor>();
+			// ALLOC-GC-01 batch 1: the same live list and owner lists, refilled in place (same order); released at the end of this method.
+			actorBuckets.Rebuild(player.World.Actors);
+			var actors = actorBuckets.Live;
+			var actorsByOwner = actorBuckets.ByOwner;
+			var ownActors = actorsByOwner.TryGetValue(player, out var ownedActors) ? ownedActors : BotActorBuckets.None;
 			var ownBuildings = ownActors.Where(IsBuilding).ToArray();
 			var ownArmy = ownActors.Where(IsCombatUnit).Sum(Value);
 			emergencyOwnArmy = ownArmy;
@@ -1624,7 +1636,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			foreach (var enemy in enemies)
 			{
-				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : Array.Empty<Actor>();
+				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : BotActorBuckets.None;
 				EnemyProfile profile;
 				var sharedRegions = false;
 				if (fogged)
@@ -2159,8 +2171,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				FrontBackRadarApproachCells = frontBackAdvisor?.RadarApproachCells ?? 0
 			};
 			Situation = situation;
-			pendingSituations.Add(situation);
 #if CAMEO_DEV_LOGGING
+			// ALLOC-GC-01 batch 1: the DEV log writer is the only reader; a release build keeps no history. The copy holds no Actor reference.
+			pendingSituations.Add(situation.CopyWithoutActorRefs());
 			// E1-c (DEV only, values only): what the readers use today beside what they would use with the estimate. After the publish, so the region threat reads this rebuild.
 			long estimateCompareBuildings = 0;
 			foreach (var estimateProfile in profiles.Values)
@@ -2169,9 +2182,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			estimateCompareProviders ??= player.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
 			fogMemory?.EstimateCompare(tick, target, teamParity.RatioPct, enemyArmy, EstimateCompareFloorPrior(), this, estimateCompareProviders,
 				estimateCompareBuildings * Info.PersonalityLeadEnemyProductionPerBuildingPerMin, ticksPerGameMin);
-#endif
 			if (pendingSituations.Count > 2000)
 				pendingSituations.RemoveRange(1000, pendingSituations.Count - 2000);
+#endif
+			actorBuckets.Release();
 		}
 
 		string CurrentPersonality()
@@ -2269,7 +2283,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// BOTPASSIVE F3/F4 Urgency' at a snapshot (switch ON). HomeThreat = a combat unit seen this snapshot within its
 		// radius (20 cells, or its weapon range + 2) of an anchor (own CYs and production, else the start cell).
 		// The latch observes it on the 150-tick snapshot grid. Mutual live allies join the army ratio (design _07 L2).
-		BotUrgency StalemateUrgency(int tick, OpenRA.Player[] enemies, Dictionary<OpenRA.Player, Actor[]> actorsByOwner,
+		BotUrgency StalemateUrgency(int tick, OpenRA.Player[] enemies, Dictionary<OpenRA.Player, List<Actor>> actorsByOwner,
 			Actor[] ownBuildings, bool fogged, Dictionary<OpenRA.Player, EnemyProfile> profiles, int enemyArmy, int ownArmy)
 		{
 			var anchors = StalemateUrgencyState.Anchors(ownBuildings
@@ -2512,14 +2526,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return tick >= reservedTick && tick - reservedTick <= Math.Max(0, reservationTicks);
 		}
 
-		EnemyProfile BuildProfile(OpenRA.Player enemy, Actor[] enemyActors, Actor[] ownBuildings, int tick)
+		EnemyProfile BuildProfile(OpenRA.Player enemy, List<Actor> enemyActors, Actor[] ownBuildings, int tick)
 		{
 			var profile = new EnemyProfile
 			{
 				Player = enemy,
 				Name = enemy.InternalName,
 				FactionName = BotFactionView.PublicFactionOf(enemy),
-				Alive = enemy.WinState == WinState.Undefined && enemyActors.Length > 0,
+				Alive = enemy.WinState == WinState.Undefined && enemyActors.Count > 0,
 				NearestCells = -1,
 				LastSeenTick = tick,
 				BuildingCount = enemyActors.Count(IsBuilding)
@@ -3394,7 +3408,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// DF step 1: enemy combat units SEEN this snapshot (fogged: remembered entries refreshed at this tick),
 		// grouped, tracked against the previous snapshot, and extrapolated to the own building they head for.
 		List<(BotThreatTracker.Group, BotThreatTracker.Prediction?)> TrackThreats(int tick, OpenRA.Player[] enemies,
-			Dictionary<OpenRA.Player, Actor[]> actorsByOwner, Actor[] ownBuildings, bool fogged)
+			Dictionary<OpenRA.Player, List<Actor>> actorsByOwner, Actor[] ownBuildings, bool fogged)
 		{
 			var seen = new List<BotThreatTracker.Unit>();
 			foreach (var enemy in enemies)
@@ -3465,7 +3479,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// CRAWL-FIX-E X1 (shared with the stalemate allied sum, design _01 TEAM-WAVE-01 note): the allied combat units of this bot's team, by the one ally rule
 		// (CrawlParityTeam.CountsAsTeamAlly: mutual Ally, undecided, eligible). viewableOnly = the crawl's fog-honest filter (allies are visible by engine default, so a mod that
 		// changes that cannot leak); the stalemate sum passes false and keeps its exact behaviour. Appends to the caller's pooled list.
-		void FriendlyCombat(Dictionary<OpenRA.Player, Actor[]> actorsByOwner, bool viewableOnly, List<Actor> into)
+		void FriendlyCombat(Dictionary<OpenRA.Player, List<Actor>> actorsByOwner, bool viewableOnly, List<Actor> into)
 		{
 			foreach (var ally in player.World.Players)
 			{
@@ -3499,7 +3513,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// CRAWL-FIX-E X1: own plus allied combat units against exactly the legacy remembered enemy army (fog memory only; a live-only enemy is never counted).
 		// One pass over the allied actors and one Predict, pooled lists; the credits are the row's own / ally / enemy.
-		CrawlParityTeam.Parity TeamCombatParity(Actor[] ownActors, Dictionary<OpenRA.Player, Actor[]> actorsByOwner,
+		CrawlParityTeam.Parity TeamCombatParity(List<Actor> ownActors, Dictionary<OpenRA.Player, List<Actor>> actorsByOwner,
 			List<(BotUnitProfile, int)> ownProfiles, List<(BotUnitProfile, int)> enemyArmyProfiles, Dictionary<ActorInfo, int> enemyArmyCounts)
 		{
 			var rules = player.World.Map.Rules;
