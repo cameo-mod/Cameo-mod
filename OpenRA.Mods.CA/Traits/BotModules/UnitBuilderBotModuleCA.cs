@@ -492,14 +492,8 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("MCV-REBUILD-01: failed sweeps after which a waiting external request is dropped when RequestSlotFastDrop is armed.")]
 		public readonly int RequestDropFailedSweepsFast = 25;
 
-		AblationLatch ablateDerivedQueues;
-		QueueCategoryCA.QueueSets derivedQueues;
-		bool DerivedQueuesOn => Info.DerivedQueues && !ablateDerivedQueues.Off(player, AblationIds.DerivedQueues);
+		internal QueueCategoryCA.QueueSets DerivedQueueSets { get; private set; }
 
-		public string[] QueuesUnit => DerivedQueuesOn ? derivedQueues.UnitQueues : Info.UnitQueues;
-		public string[] QueuesIdleFloor => DerivedQueuesOn ? derivedQueues.IdleQueueFloorQueues : Info.IdleQueueFloorQueues;
-		public string[] QueuesAircraft => DerivedQueuesOn ? derivedQueues.UnitMixAircraftQueues : Info.UnitMixAircraftQueues;
-		public string[] QueuesUpgrade => DerivedQueuesOn ? derivedQueues.UpgradeServiceQueues : Info.UpgradeServiceQueues;
 
 		// QUEUE-CAT-01: the engine adapter lives in QueueMembershipsCA (shared with the bot-roles.log lines).
 		static IEnumerable<(string Queue, QueueCategoryCA.BuildableFacts Facts)> QueueMemberships(Ruleset rules) => QueueMembershipsCA.From(rules);
@@ -508,7 +502,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			base.RulesetLoaded(rules, ai);
 
-			derivedQueues = QueueCategoryCA.Derive(QueueMemberships(rules), Info.UnitQueues, Info.IdleQueueFloorQueues, Info.UnitMixAircraftQueues, Info.UpgradeServiceQueues);
+			DerivedQueueSets = QueueCategoryCA.Derive(QueueMemberships(rules), UnitQueues, IdleQueueFloorQueues, UnitMixAircraftQueues, UpgradeServiceQueues);
 
 			if (MinCompositionSelectInterval < 0)
 				throw new YamlException("MinCompositionSelectInterval must not be negative.");
@@ -673,6 +667,14 @@ namespace OpenRA.Mods.CA.Traits
 
 	public partial class UnitBuilderBotModuleCA : ConditionalTrait<UnitBuilderBotModuleCAInfo>, IBotTick, IBotNotifyIdleBaseUnits, IBotRequestUnitProduction, IGameSaveTraitData, IBotAircraftBuilder, INotifyActorDisposing, IBotUnitProductionGateInfo, IBotMobileSpendReserve, IBotOrderDisposition, IBotHarvesterCounts
 	{
+		AblationLatch ablateDerivedQueues;
+		bool DerivedQueuesOn => Info.DerivedQueues && !ablateDerivedQueues.Off(player, AblationIds.DerivedQueues);
+
+		public string[] QueuesUnit => DerivedQueuesOn ? Info.DerivedQueueSets.UnitQueues : Info.UnitQueues;
+		public string[] QueuesIdleFloor => DerivedQueuesOn ? Info.DerivedQueueSets.IdleQueueFloorQueues : Info.IdleQueueFloorQueues;
+		public string[] QueuesAircraft => DerivedQueuesOn ? Info.DerivedQueueSets.UnitMixAircraftQueues : Info.UnitMixAircraftQueues;
+		public string[] QueuesUpgrade => DerivedQueuesOn ? Info.DerivedQueueSets.UpgradeServiceQueues : Info.UpgradeServiceQueues;
+
 		public const int FeedbackTime = 30; // ticks; = a bit over 1s. must be >= netlag.
 
 		// U1 review F2: failed service visits after which a Waiting external request drops.
