@@ -476,6 +476,8 @@ WSHEEPSTATUE:
 WHQ:
 	Inherits: ^WormsBuilding
 	Inherits@IDISABLE: ^DisabledOverlay
+	BotRoles:
+		Roles: tech
 	HitShape:
 		TargetableOffsets: 0,0,0, 0,512,0, 420,-598,256
 		Type: Rectangle
