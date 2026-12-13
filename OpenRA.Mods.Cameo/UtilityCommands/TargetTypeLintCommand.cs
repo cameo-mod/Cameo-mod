@@ -112,10 +112,10 @@ namespace OpenRA.Mods.Cameo.UtilityCommands
 			}
 
 			// Deterministic output: the header first, then the rows in ordinal order (file and set enumeration order is not stable).
-			var lines = new List<string> { rows[0] };
-			lines.AddRange(rows.Skip(1).OrderBy(r => r, StringComparer.Ordinal));
-			File.WriteAllText(outPath, string.Join("\n", lines) + "\n", new UTF8Encoding(false));
-			Console.WriteLine($"target-type lint: {declared.Count} declared, {lines.Count - 1} problem rows -> {outPath}");
+			var sorted = new List<string> { rows[0] };
+			sorted.AddRange(rows.Skip(1).OrderBy(r => r, StringComparer.Ordinal));
+			File.WriteAllText(outPath, string.Join("\n", sorted) + "\n", new UTF8Encoding(false));
+			Console.WriteLine($"target-type lint: {declared.Count} declared, {sorted.Count - 1} problem rows -> {outPath}");
 		}
 
 		static string Classify(string token, HashSet<string> declared, string kind)
