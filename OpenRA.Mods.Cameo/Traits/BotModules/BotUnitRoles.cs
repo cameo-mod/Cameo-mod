@@ -2,7 +2,7 @@
 /*
  * Copyright (c) The OpenRA Developers and Contributors
  * This file is part of OpenRA, which is free software. It is made
- * available to you under the terms of the GNU General Public License
+ * available to you under the terms of the GNU General Public License,
  * as published by the Free Software Foundation, either version 3 of
  * the License, or (at your option) any later version. For more
  * information, see COPYING.
@@ -30,13 +30,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		"consumer stays inert, which is how `classic` keeps upstream behaviour verbatim.")]
 	public class BotUnitRolesInfo : ConditionalTraitInfo
 	{
-		[Desc("TEMPLATE-ROLES-01 item 1 (switch tech_by_requirement, default off): the tech role is trait data, a building that grants a prerequisite some buildable requires. "
-			"Off = the old name test: the granted prerequisite's name carries \"tech\".")]
+		[Desc("TEMPLATE-ROLES-01 item 1 (switch tech_by_requirement, default off): the tech role is the TECH-DEF-01 definition (a research host that a non-building buildable requires), "
+			+ "or a declared BotRoles: tech. Off = the old name test: the granted prerequisite's name carries \"tech\".")]
 		public readonly bool TechByRequirement = false;
-
-		[Desc("TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13): how many top depth tiers of a building tree count as tech, with tech_by_requirement on. "
-			"Not a learnable yet (no learnables row); clamped 1..4.")]
-		public readonly int TechTopTiers = 2;
 
 		public override object Create(ActorInitializer init) { return new BotUnitRoles(this); }
 
@@ -49,7 +45,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
 		// TEMPLATE-ROLES-01 arm-all (row tech_by_requirement): both tech maps are built at load through one merge. ByName is the name test: with the switch off it is
-		// the map this trait always built. ByRequirement is the height test, built only when the switch is armed. The provider reads ByRequirement unless the
+		// the map this trait always built. ByRequirement is the TECH-DEF-01 host test, built only when the switch is armed. The provider reads ByRequirement unless the
 		// tr_tech_req ablation is on for its owner (the off path is ByName).
 		public sealed class RoleMapSet
 		{
@@ -114,8 +110,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// Statistics fill gaps: the classifier only claims actors the yaml system left
 			// unroled — a declared `firesupport`/`guerrilla` stays authoritative over a
-			// statistical `frontline` (yaml first, statistics fill gaps).
-			var statistics = BotUnitRoles.BuildRoleMap(rules, byRequirement, TechTopTiers);
+			// statistical `frontline` (yaml first, statistics fill gaps). A declared `tech` stays too.
+			var statistics = BotUnitRoles.BuildRoleMap(rules, byRequirement);
 			foreach (var kv in statistics)
 			{
 				if (kv.Value.Count == 0)
@@ -156,7 +152,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public BotUnitRoles(BotUnitRolesInfo info) : base(info) { }
 
-		// TEMPLATE-ROLES-01 arm-all: the tech tag reads the height map when the switch is armed on this instance, unless the tr_tech_req ablation is on
+		// TEMPLATE-ROLES-01 arm-all: the tech tag reads the host map when the switch is armed on this instance, unless the tr_tech_req ablation is on
 		// for this owner. Before the owner is known (not yet Created) the switch alone decides.
 		AblationLatch ablateTechRequirement;
 		Player owner;
@@ -294,7 +290,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return set;
 		}
 
-		public static IReadOnlyDictionary<string, HashSet<string>> BuildRoleMap(Ruleset rules, bool techByRequirement = false, int techTopTiers = 2)
+		public static IReadOnlyDictionary<string, HashSet<string>> BuildRoleMap(Ruleset rules, bool techByRequirement = false)
 		{
 			var actors = rules.Actors.Values
 				.Where(a => !a.Name.StartsWith('^'))
@@ -305,16 +301,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var infantryArmors = ArmorsOfQueue(actors, "Infantry");
 			var vehicleArmors = ArmorsOfQueue(actors, "Vehicle");
 
-			IReadOnlyDictionary<string, bool> topTier = FrozenDictionary<string, bool>.Empty;
-			var required = FrozenSet<string>.Empty;
-			if (techByRequirement)
-			{
-				var requires = actors.ToDictionary(a => a.Name, a => RequiredPrerequisiteNames(a.TraitInfos<BuildableInfo>().SelectMany(x => x.Prerequisites)).ToArray(), StringComparer.Ordinal);
-				var grants = actors.ToDictionary(a => a.Name, a => a.TraitInfos<ProvidesPrerequisiteInfo>().Select(p => p.Prerequisite ?? a.Name).ToArray(), StringComparer.Ordinal);
-				required = requires.Values.SelectMany(x => x).ToFrozenSet(StringComparer.Ordinal);
-				topTier = TopTierBuildings(requires, grants, actors.Where(a => a.HasTraitInfo<BuildingInfo>()).Select(a => a.Name), techTopTiers);
-			}
-			var facts = actors.ToDictionary(a => a.Name, a => Collect(a, rules, infantryArmors, vehicleArmors, required, techByRequirement, topTier.GetValueOrDefault(a.Name)), StringComparer.Ordinal);
+			// TECH-DEF-01: the tech hosts of this ruleset. By requirement: the host definition (TechGateCounts). By name: the name test, unchanged.
+			var techHosts = techByRequirement
+				? TechGateCounts(rules).Keys.ToFrozenSet(StringComparer.Ordinal)
+				: actors.Where(a => a.TraitInfos<ProvidesPrerequisiteInfo>().Any(p => GrantsTech(p.Prerequisite ?? a.Name))).Select(a => a.Name).ToFrozenSet(StringComparer.Ordinal);
+			var facts = actors.ToDictionary(a => a.Name, a => Collect(a, rules, infantryArmors, vehicleArmors, techHosts.Contains(a.Name)), StringComparer.Ordinal);
 
 			// Faction-independent percentile bands over the mobile combat pool.
 			var mobileCombat = facts.Values.Where(f => f.Mobile && f.Attacks && !f.Aircraft && !f.Building).ToList();
@@ -342,7 +333,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var result = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 			foreach (var a in actors.Where(a => a.HasTraitInfo<BuildingInfo>() && a.HasTraitInfo<AttackBaseInfo>()))
 			{
-				var f = Collect(a, rules, infantryArmors, vehicleArmors, FrozenSet<string>.Empty, false, false);
+				var f = Collect(a, rules, infantryArmors, vehicleArmors, false);
 				f.Building = false;
 				f.Mobile = true;
 				var roles = ClassifyRoles(f, int.MaxValue, int.MaxValue, 0);
@@ -370,9 +361,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return set;
 		}
 
-		// A building earns the `tech` target tag when it provides a prerequisite that is tech. TEMPLATE-ROLES-01 item 1: with the switch on, the
-		// prerequisite is tech when some buildable requires it and the building sits in the top tiers of its tree (PrereqHeights, TopTierBuildings); with it off, the name test as before.
-		// An unset Prerequisite defaults to the actor's own name, like the trait does.
+		// A building earns the `tech` target tag when it is a tech host (TECH-DEF-01, TechGateCounts; the declared BotRoles: tech path is merged separately).
+		// With tech_by_requirement off, the name test as before: a granted prerequisite whose name carries "tech". An unset Prerequisite defaults to the
+		// actor's own name, like the trait does.
 		// The prerequisites a buildable requires, as plain names. A '!' entry is a condition, not a requirement, so it is dropped. A '~' entry is hidden
 		// but STILL required (Orchestrator 12-13), so its name is kept without the marker.
 		public static FrozenSet<string> RequiredPrerequisiteNames(IEnumerable<string> prerequisites) =>
@@ -381,110 +372,66 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Where(p => p.Length > 0)
 				.ToFrozenSet(StringComparer.Ordinal);
 
-		// The tech test for one granted prerequisite name. Pure, so the switch and its off path are tested without a ruleset.
-		public static bool GrantsTech(string grantedName, IReadOnlySet<string> required, bool techByRequirement) =>
-			techByRequirement ? required.Contains(grantedName) : grantedName.IndexOf("tech", StringComparison.OrdinalIgnoreCase) >= 0;
+		// The name test for one granted prerequisite (tech_by_requirement off). Pure.
+		public static bool GrantsTech(string grantedName) =>
+			grantedName.IndexOf("tech", StringComparison.OrdinalIgnoreCase) >= 0;
 
-		// TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13, F3): height over the prerequisite condensation. A cycle (soviet nuclearreactor <-> battlelab) first
-		// collapses to one component (Tarjan), so its members share one height and the height recursion sees a DAG. height(c) = the longest chain of components
-		// that transitively require what c grants; 0 when none. Only buildings form the chain; units set a requirement, never a height.
-		public static Dictionary<string, int> PrereqHeights(IReadOnlyDictionary<string, string[]> requires, IReadOnlyDictionary<string, string[]> grants,
-			IEnumerable<string> buildings)
+		// TECH-DEF-01 (Fable design 01, Orchestrator 12-13): a tech host is a building that (H) hosts research and (G) is required by a non-building buildable
+		// through a prerequisite it grants. H: it has a Production trait and EVERY queue type it produces is category Upgrade (QueueCategoryCA). A host with no
+		// produced queue fails H (fail closed), and so does a queue that no buildable lists (it has no category). G: at least one non-building buildable
+		// requires a name it grants. Direct edges only: no height, no component pass, so cycles and load order cannot change the answer. A building that
+		// declares the tech role is tech through the BotRoles merge, not here. Pure over plain data, so the fixtures need no ruleset.
+		//   buildings: every building name.   grants: building -> the prerequisite names it grants.
+		//   producedQueues: building -> the queue types it produces (only a building with a Production trait has an entry).
+		//   unitRequirements: non-building buildable -> the prerequisite names it requires.   categories: queue type -> QueueCategoryCA category.
+		// Returns the gate count for each tech host: the number of distinct non-building buildables that require one of its granted names. A within-faction
+		// weight (battle lab above radar). Never compare it across factions, and no tier cut is applied to it.
+		public static IReadOnlyDictionary<string, int> TechGateCounts(IEnumerable<string> buildings,
+			IReadOnlyDictionary<string, string[]> grants, IReadOnlyDictionary<string, string[]> producedQueues,
+			IReadOnlyDictionary<string, string[]> unitRequirements, IReadOnlyDictionary<string, QueueCategoryCA.Category> categories)
 		{
-			var providers = ProvidersOf(grants);
-			var isBuilding = new HashSet<string>(buildings, StringComparer.Ordinal);
-			var dependsOn = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-			var requirers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-			foreach (var kv in requires)
+			var requirersByName = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+			foreach (var kv in unitRequirements)
+				foreach (var name in kv.Value)
+					AddTo(requirersByName, name, kv.Key);
+
+			var gates = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (var building in buildings)
 			{
-				if (!isBuilding.Contains(kv.Key))
+				if (!producedQueues.TryGetValue(building, out var queues) || !IsResearchHost(queues, categories))
 					continue;
-				foreach (var p in kv.Value)
-					if (providers.TryGetValue(p, out var list))
-						foreach (var q in list)
-							if (q != kv.Key && isBuilding.Contains(q))
-							{
-								AddTo(dependsOn, kv.Key, q);
-								AddTo(requirers, q, kv.Key);
-							}
+
+				var requirers = new HashSet<string>(StringComparer.Ordinal);
+				if (grants.TryGetValue(building, out var granted))
+					foreach (var name in granted)
+						if (requirersByName.TryGetValue(name, out var list))
+							requirers.UnionWith(list);
+
+				if (requirers.Count > 0)
+					gates[building] = requirers.Count;
 			}
 
-			var index = new Dictionary<string, int>(StringComparer.Ordinal);
-			var low = new Dictionary<string, int>(StringComparer.Ordinal);
-			var onStack = new HashSet<string>(StringComparer.Ordinal);
-			var stack = new Stack<string>();
-			var component = new Dictionary<string, int>(StringComparer.Ordinal);
-			var nextIndex = 0;
-			var componentCount = 0;
+			return gates;
+		}
 
-			void Strong(string v)
-			{
-				index[v] = low[v] = nextIndex++;
-				stack.Push(v);
-				onStack.Add(v);
-				if (dependsOn.TryGetValue(v, out var outs))
-					foreach (var w in outs)
-					{
-						if (!index.ContainsKey(w))
-						{
-							Strong(w);
-							low[v] = Math.Min(low[v], low[w]);
-						}
-						else if (onStack.Contains(w))
-							low[v] = Math.Min(low[v], index[w]);
-					}
+		// H: the produced-queue list is non-empty and every queue in it is a research (Upgrade) queue. Fail closed on an empty list or an unknown queue.
+		public static bool IsResearchHost(string[] queues, IReadOnlyDictionary<string, QueueCategoryCA.Category> categories) =>
+			queues != null && queues.Length > 0
+				&& queues.All(q => categories.TryGetValue(q, out var category) && category == QueueCategoryCA.Category.Upgrade);
 
-				if (low[v] == index[v])
-				{
-					string member;
-					do
-					{
-						member = stack.Pop();
-						onStack.Remove(member);
-						component[member] = componentCount;
-					}
-					while (member != v);
-					componentCount++;
-				}
-			}
-
-			foreach (var b in isBuilding)
-				if (!index.ContainsKey(b))
-					Strong(b);
-
-			var componentRequirers = new Dictionary<int, HashSet<int>>();
-			foreach (var kv in requirers)
-				foreach (var r in kv.Value)
-					if (component[r] != component[kv.Key])
-					{
-						if (!componentRequirers.TryGetValue(component[kv.Key], out var above))
-							componentRequirers[component[kv.Key]] = above = new HashSet<int>();
-						above.Add(component[r]);
-					}
-
-			var componentHeight = new Dictionary<int, int>();
-			var visiting = new HashSet<int>();
-
-			int HeightOf(int c)
-			{
-				if (componentHeight.TryGetValue(c, out var known))
-					return known;
-				if (!visiting.Add(c))
-					return 0;
-
-				var h = 0;
-				if (componentRequirers.TryGetValue(c, out var higher))
-					foreach (var r in higher)
-						h = Math.Max(h, 1 + HeightOf(r));
-
-				visiting.Remove(c);
-				return componentHeight[c] = h;
-			}
-
-			var height = new Dictionary<string, int>(StringComparer.Ordinal);
-			foreach (var building in isBuilding)
-				height[building] = HeightOf(component[building]);
-			return height;
+		// TECH-DEF-01: the tech gate counts of this ruleset (see TechGateCounts), read from the actors. The queue categories come from QueueCategoryCA over
+		// QueueMembershipsCA.From, the same derivation the unit builder uses.
+		public static IReadOnlyDictionary<string, int> TechGateCounts(Ruleset rules)
+		{
+			var actors = rules.Actors.Values.Where(a => !a.Name.StartsWith('^')).ToList();
+			var buildings = actors.Where(a => a.HasTraitInfo<BuildingInfo>()).ToList();
+			var categories = QueueCategoryCA.ClassifyQueues(QueueMembershipsCA.From(rules));
+			return TechGateCounts(
+				buildings.Select(a => a.Name),
+				buildings.ToDictionary(a => a.Name, a => a.TraitInfos<ProvidesPrerequisiteInfo>().Select(p => p.Prerequisite ?? a.Name).ToArray(), StringComparer.Ordinal),
+				buildings.Where(a => a.HasTraitInfo<ProductionInfo>()).ToDictionary(a => a.Name, a => a.TraitInfos<ProductionInfo>().SelectMany(p => p.Produces).ToArray(), StringComparer.Ordinal),
+				actors.Where(a => !a.HasTraitInfo<BuildingInfo>()).ToDictionary(a => a.Name, a => RequiredPrerequisiteNames(a.TraitInfos<BuildableInfo>().SelectMany(x => x.Prerequisites)).ToArray(), StringComparer.Ordinal),
+				categories);
 		}
 
 		static void AddTo(Dictionary<string, List<string>> map, string key, string value)
@@ -494,40 +441,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			list.Add(value);
 		}
 
-		static Dictionary<string, List<string>> ProvidersOf(IReadOnlyDictionary<string, string[]> grants)
-		{
-			var providers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-			foreach (var kv in grants)
-				foreach (var granted in kv.Value)
-				{
-					if (!providers.TryGetValue(granted, out var list))
-						providers[granted] = list = new List<string>();
-					list.Add(kv.Key);
-				}
-			return providers;
-		}
-
-		// A building is in a top tier when its height is within topTiers - 1 (height 0 = nothing requires it above). Tiers clamped 1..4.
-		public static IReadOnlyDictionary<string, bool> TopTierBuildings(IReadOnlyDictionary<string, string[]> requires, IReadOnlyDictionary<string, string[]> grants,
-			IEnumerable<string> buildings, int topTiers)
-		{
-			var tiers = Math.Clamp(topTiers, 1, 4);
-			return PrereqHeights(requires, grants, buildings).ToDictionary(kv => kv.Key, kv => kv.Value <= tiers - 1, StringComparer.Ordinal);
-		}
-
-		// Tech for one building: the tech name test off; with the switch on, a granted prerequisite some buildable requires, in a top tier.
-		// TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13): with the switch on, tech = grants a required prerequisite AND a top tier AND no Production trait.
-		// Production buildings keep their own role, so a leaf naval yard or airfield that grants a unit prerequisite is not tech.
-		public static bool TechTier(bool grantsRequired, bool topTier, bool producesUnits) => grantsRequired && topTier && !producesUnits;
-
-		static bool GivesTechPrerequisite(ActorInfo a, IReadOnlySet<string> required, bool techByRequirement, bool topTier)
-		{
-			var grants = a.TraitInfos<ProvidesPrerequisiteInfo>().Any(p => GrantsTech(p.Prerequisite ?? a.Name, required, techByRequirement));
-			return techByRequirement ? TechTier(grants, topTier, a.HasTraitInfo<ProductionInfo>()) : grants;
-		}
-
-		static RoleFacts Collect(ActorInfo a, Ruleset rules, HashSet<string> infantryArmors, HashSet<string> vehicleArmors,
-			IReadOnlySet<string> requiredPrereqs, bool techByRequirement, bool topTier)
+		static RoleFacts Collect(ActorInfo a, Ruleset rules, HashSet<string> infantryArmors, HashSet<string> vehicleArmors, bool givesTech)
 		{
 			var f = new RoleFacts
 			{
@@ -543,7 +457,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Speed = a.TraitInfos<MobileInfo>().Select(m => m.Speed).DefaultIfEmpty().Max(),
 				Cost = a.TraitInfos<ValuedInfo>().Select(v => v.Cost).DefaultIfEmpty().Min(),
 				PowerAmount = a.TraitInfos<PowerInfo>().Sum(p => p.Amount),
-				GivesTech = GivesTechPrerequisite(a, requiredPrereqs, techByRequirement, topTier)
+				GivesTech = givesTech
 			};
 
 			// Same evaluation as BotRoleSets.WeaponTargets: EnabledByDefault is not

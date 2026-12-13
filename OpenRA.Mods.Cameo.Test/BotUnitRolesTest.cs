@@ -2,7 +2,7 @@
 /*
  * Copyright (c) The OpenRA Developers and Contributors
  * This file is part of OpenRA, which is free software. It is made
- * available to you under the terms of the GNU General Public License
+ * available to you under the terms of the GNU General Public License,
  * as published by the Free Software Foundation, either version 3 of
  * the License, or (at your option) any later version. For more
  * information, see COPYING.
@@ -147,16 +147,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(BotUnitRoles.PrimaryRole(new HashSet<string> { "harvester" }), Is.Null);
 		}
 
-		// TEMPLATE-ROLES-01 item 1: the tech role is trait-derived behind tech_by_requirement. Off = the name test, unchanged.
+		// TEMPLATE-ROLES-01 item 1: the tech role is behind tech_by_requirement. Off = the name test, unchanged.
 		[Test]
-		public void TechByNameIsTheOldTestAndByRequirementIsTheTraitRule()
+		public void TechByNameIsTheOldTestAndTheHostRuleIsBehindTheSwitch()
 		{
-			var none = FrozenSet<string>.Empty;
-			var radar = new[] { "radar" }.ToFrozenSet();
-			Assert.That(BotUnitRoles.GrantsTech("tech_center", none, false), Is.True, "off: a tech-named prerequisite is tech");
-			Assert.That(BotUnitRoles.GrantsTech("radar", none, false), Is.False, "off: a name without the marker is not tech");
-			Assert.That(BotUnitRoles.GrantsTech("radar", radar, true), Is.True, "on: a prerequisite some buildable requires");
-			Assert.That(BotUnitRoles.GrantsTech("tech_center", none, true), Is.False, "on: a tech-named prerequisite nothing requires is not tech");
+			Assert.That(BotUnitRoles.GrantsTech("tech_center"), Is.True, "off: a tech-named prerequisite is tech");
+			Assert.That(BotUnitRoles.GrantsTech("radar"), Is.False, "off: a name without the marker is not tech");
 		}
 
 		[Test]
@@ -166,170 +162,205 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(names, Is.EquivalentTo(new[] { "radar", "hidden" }), "a '~' entry is hidden but still required; a '!' entry is a condition");
 		}
 
+		// TECH-DEF-01 fixtures run on the real queue categories: QueueCategoryCA.ClassifyQueues over the buildable facts. Research and Upgrades are upgrade
+		// queues; Vehicle, Aircraft, Infantry and Defence are unit or building queues.
+		static readonly QueueCategoryCA.BuildableFacts LabFacts = new(false, false, false, false);
+		static readonly QueueCategoryCA.BuildableFacts VehicleFacts = new(true, false, false, false);
+		static readonly QueueCategoryCA.BuildableFacts PlaneFacts = new(false, true, false, false);
+		static readonly QueueCategoryCA.BuildableFacts FootFacts = new(true, false, false, true);
+		static readonly QueueCategoryCA.BuildableFacts WallFacts = new(false, false, true, false);
+
+		static readonly IReadOnlyDictionary<string, QueueCategoryCA.Category> Categories = QueueCategoryCA.ClassifyQueues(new (string Queue, QueueCategoryCA.BuildableFacts Facts)[]
+		{
+			("Research", LabFacts), ("Upgrades", LabFacts), ("Vehicle", VehicleFacts), ("Aircraft", PlaneFacts), ("RAAircraft", PlaneFacts),
+			("Infantry", FootFacts), ("Defence", WallFacts),
+		});
+
+		static IReadOnlyDictionary<string, int> Gates(string[] buildings, IReadOnlyDictionary<string, string[]> grants,
+			IReadOnlyDictionary<string, string[]> produced, IReadOnlyDictionary<string, string[]> requires) =>
+			BotUnitRoles.TechGateCounts(buildings, grants, produced, requires, Categories);
+
+		// TECH-DEF-01 fixture 1 (RA2 Allies, Fable design table): the battle lab hosts Research and gates a unit, so it is tech. The air force HQ hosts Aircraft as well
+		// as Upgrades, so it fails H. The service depot and the chronosphere host no queue, so they fail H whatever requires them (the F2 case).
+		[Test]
+		public void RA2AlliesBattleLabIsTechAndTheMixedAndQueuelessBuildingsAreNot()
+		{
+			var buildings = new[] { "battlelab", "airforcecommandhq", "servicedepot", "chronosphere" };
+			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["battlelab"] = new[] { "battlelab" },
+				["airforcecommandhq"] = new[] { "airforcecommandhq" },
+				["servicedepot"] = new[] { "servicedepot" },
+				["chronosphere"] = new[] { "chronosphere" },
+			};
+			var produced = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["battlelab"] = new[] { "Research" },
+				["airforcecommandhq"] = new[] { "Aircraft", "RAAircraft", "Upgrades" },
+			};
+			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["ally_tank"] = new[] { "battlelab" },
+				["ally_jet"] = new[] { "airforcecommandhq" },
+				["chrono_tank"] = new[] { "chronosphere" },
+				["dogfighter"] = new[] { "servicedepot" },
+			};
+			var gates = Gates(buildings, grants, produced, requires);
+			Assert.That(gates.Keys, Is.EquivalentTo(new[] { "battlelab" }));
+			Assert.That(gates["battlelab"], Is.EqualTo(1));
+		}
+
+		// TECH-DEF-01 fixture 2 (RA2 Soviets): the battle lab (Research), the radar (Upgrades) and the industrial plant (Research) are tech. The reactor hosts no
+		// queue and fails H; the war factory hosts Vehicle and fails H even though a unit requires it. The gate count orders the lab above the radar.
+		[Test]
+		public void SovietsResearchHostsAndRadarAreTechAndAUnitFactoryIsNot()
+		{
+			var buildings = new[] { "battlelab", "radar", "industrialplant", "nuclearreactor", "warfactory", "servicedepot" };
+			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["battlelab"] = new[] { "battlelab" },
+				["radar"] = new[] { "radar" },
+				["industrialplant"] = new[] { "industrialplant" },
+				["nuclearreactor"] = new[] { "nuclearreactor" },
+				["warfactory"] = new[] { "warfactory" },
+				["servicedepot"] = new[] { "servicedepot" },
+			};
+			var produced = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["battlelab"] = new[] { "Research" },
+				["radar"] = new[] { "Upgrades" },
+				["industrialplant"] = new[] { "Research" },
+				["warfactory"] = new[] { "Vehicle" },
+			};
+			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["tesla_tank"] = new[] { "battlelab" },
+				["soviet_tank"] = new[] { "battlelab" },
+				["terror_drone"] = new[] { "radar" },
+				["conscript"] = new[] { "industrialplant" },
+				["rhino"] = new[] { "warfactory" },
+				["superweapon"] = new[] { "nuclearreactor" },
+			};
+			var gates = Gates(buildings, grants, produced, requires);
+			Assert.That(gates.Keys, Is.EquivalentTo(new[] { "battlelab", "radar", "industrialplant" }));
+			Assert.That(gates["battlelab"], Is.EqualTo(2), "two tanks require the lab");
+			Assert.That(gates["battlelab"], Is.GreaterThan(gates["radar"]), "within-faction order: the lab above the radar; no tier cut");
+			Assert.That(gates.ContainsKey("warfactory"), Is.False, "a unit factory hosts Vehicle, so it fails H");
+			Assert.That(gates.ContainsKey("nuclearreactor"), Is.False, "no Production, so it fails H although a unit requires what it grants");
+		}
+
+		// TECH-DEF-01 fixture 3: two factions share a power plant. Each research host is judged by its own requirers; the shared plant (no Production) is not tech,
+		// and the requirers of the plant do not make it a host.
+		[Test]
+		public void TwoFactionsAreEachJudgedByTheirOwnRequirers()
+		{
+			var buildings = new[] { "powerplant", "a_techcenter", "b_techcenter" };
+			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["powerplant"] = new[] { "anypower" },
+				["a_techcenter"] = new[] { "a_tc" },
+				["b_techcenter"] = new[] { "b_tc" },
+			};
+			var produced = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["a_techcenter"] = new[] { "Research" },
+				["b_techcenter"] = new[] { "Research" },
+			};
+			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["a_tank"] = new[] { "a_tc" },
+				["b_tank"] = new[] { "b_tc" },
+				["a_barracks"] = new[] { "anypower" },
+				["b_barracks"] = new[] { "anypower" },
+			};
+			var gates = Gates(buildings, grants, produced, requires);
+			Assert.That(gates.Keys, Is.EquivalentTo(new[] { "a_techcenter", "b_techcenter" }));
+			Assert.That(gates["a_techcenter"], Is.EqualTo(1));
+			Assert.That(gates["b_techcenter"], Is.EqualTo(1));
+		}
+
+		// TECH-DEF-01 F3 (Orchestrator 12-13): the answer is direct edges only, so the visit order cannot change it.
+		[Test]
+		public void TheHostAnswerDoesNotDependOnTheVisitOrder()
+		{
+			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["battlelab"] = new[] { "battlelab" },
+				["radar"] = new[] { "radar" },
+				["industrialplant"] = new[] { "industrialplant" },
+			};
+			var produced = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["battlelab"] = new[] { "Research" },
+				["radar"] = new[] { "Upgrades" },
+				["industrialplant"] = new[] { "Research" },
+			};
+			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["tesla_tank"] = new[] { "battlelab" },
+				["terror_drone"] = new[] { "radar" },
+				["conscript"] = new[] { "industrialplant" },
+			};
+			var forward = Gates(new[] { "battlelab", "radar", "industrialplant" }, grants, produced, requires);
+			var reverse = Gates(new[] { "industrialplant", "radar", "battlelab" }, grants, produced, requires);
+			Assert.That(reverse, Is.EquivalentTo(forward));
+		}
+
+		// TECH-DEF-01 fail closed: a host with no produced queue, or with a queue no buildable lists, is not a research host.
+		[Test]
+		public void AHostWithNoQueueOrAnUnknownQueueFailsClosed()
+		{
+			Assert.That(BotUnitRoles.IsResearchHost(Array.Empty<string>(), Categories), Is.False, "no produced queue");
+			Assert.That(BotUnitRoles.IsResearchHost(new[] { "Research", "NoSuchQueue" }, Categories), Is.False, "a queue no buildable lists fails H");
+			Assert.That(BotUnitRoles.IsResearchHost(new[] { "Research", "Upgrades" }, Categories), Is.True, "every queue is an upgrade queue");
+			Assert.That(BotUnitRoles.IsResearchHost(new[] { "Research", "Vehicle" }, Categories), Is.False, "one unit queue fails H");
+		}
+
+		[Test]
+		public void TheLogShowsTheMapTheOwnerReads()
+		{
+			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
+			Assert.That(u, Does.Contain("var active = TechOn ? Info.ByRequirement : Info.ByName;"));
+		}
+
 		[Test]
 		public void TheTechSwitchIsReadAndOffByDefault()
 		{
 			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
 			Assert.That(u, Does.Contain("public readonly bool TechByRequirement = false;"));
-			Assert.That(u, Does.Contain("public readonly int TechTopTiers = 2;"));
-			Assert.That(u, Does.Contain("BuildRoleMap(rules, byRequirement, TechTopTiers)"));
-			Assert.That(u, Does.Contain("Collect(a, rules, infantryArmors, vehicleArmors, FrozenSet<string>.Empty, false, false)"));
+			Assert.That(u, Does.Contain("BuildRoleMap(rules, byRequirement)"));
+			Assert.That(u, Does.Contain("Collect(a, rules, infantryArmors, vehicleArmors, techHosts.Contains(a.Name))"));
 		}
 
-		// TEMPLATE-ROLES-01 item 1: a 4-tier dummy faction. The tech center and the tier-2 radar grant a required prerequisite in the top two tiers;
-		// the power plant and barracks (tier 1) are not tech. The tank is a unit: it sets a requirement, never a building tier.
-		static Dictionary<string, string[]> DummyRequires() => new(StringComparer.Ordinal)
-		{
-			["conyard"] = Array.Empty<string>(),
-			["power"] = new[] { "conyard" },
-			["barracks"] = new[] { "conyard" },
-			["radar"] = new[] { "power", "barracks" },
-			["techcenter"] = new[] { "radar" },
-			["tank"] = new[] { "techcenter" },
-		};
-
-		static Dictionary<string, string[]> DummyGrants() => new(StringComparer.Ordinal)
-		{
-			["conyard"] = new[] { "conyard" },
-			["power"] = new[] { "power" },
-			["barracks"] = new[] { "barracks" },
-			["radar"] = new[] { "radar" },
-			["techcenter"] = new[] { "techcenter" },
-			["tank"] = Array.Empty<string>(),
-		};
-
-		static readonly string[] DummyBuildings = { "conyard", "power", "barracks", "radar", "techcenter" };
-
+		// TECH-DEF-01 deletes the dead height code: PrereqHeights and its Tarjan pass, TopTierBuildings, TechTier, ProvidersOf and TechTopTiers.
 		[Test]
-		public void DummyFourTierHeightsCountTheChainAboveEachBuilding()
+		public void TheDeadHeightAndTopTierCodeIsGone()
 		{
-			var height = BotUnitRoles.PrereqHeights(DummyRequires(), DummyGrants(), DummyBuildings);
-			Assert.That(height["techcenter"], Is.EqualTo(0));
-			Assert.That(height["radar"], Is.EqualTo(1));
-			Assert.That(height["power"], Is.EqualTo(2));
-			Assert.That(height["barracks"], Is.EqualTo(2));
-			Assert.That(height["conyard"], Is.EqualTo(3));
-		}
-
-		[Test]
-		public void TechIsTheTopTwoTiersThatGrantARequiredPrerequisite()
-		{
-			var requires = DummyRequires();
-			var grants = DummyGrants();
-			var required = requires.Values.SelectMany(x => x).ToFrozenSet(StringComparer.Ordinal);
-			var top = BotUnitRoles.TopTierBuildings(requires, grants, DummyBuildings, 2);
-			var tech = DummyBuildings.Where(b => top[b] && grants[b].Any(g => BotUnitRoles.GrantsTech(g, required, true))).ToArray();
-			Assert.That(tech, Is.EquivalentTo(new[] { "radar", "techcenter" }));
-			Assert.That(top["power"], Is.False, "tier 1 is not a top tier");
-			Assert.That(top["barracks"], Is.False, "tier 1 is not a top tier");
-		}
-
-		[Test]
-		public void OneTopTierIsOnlyTheTechCenter()
-		{
-			var top = BotUnitRoles.TopTierBuildings(DummyRequires(), DummyGrants(), DummyBuildings, 1);
-			Assert.That(DummyBuildings.Where(b => top[b]), Is.EquivalentTo(new[] { "techcenter" }));
-		}
-
-		// Two factions share powerplant (anypower): A is 3 deep, B is 5 deep. Each techcenter is tech; the shared power plant is not. A component pass would
-		// judge A by B's depth and lose A's techcenter; local height does not.
-		[Test]
-		public void TwoFactionsSharingPowerAreEachJudgedByTheirOwnTree()
-		{
-			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
-			{
-				["powerplant"] = Array.Empty<string>(),
-				["a_barracks"] = new[] { "anypower" },
-				["a_techcenter"] = new[] { "a_barracks" },
-				["a_tank"] = new[] { "a_tc" },
-				["b1"] = new[] { "anypower" },
-				["b2"] = new[] { "b1" },
-				["b3"] = new[] { "b2" },
-				["b_techcenter"] = new[] { "b3" },
-				["b_tank"] = new[] { "b_tc" },
-			};
-			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
-			{
-				["powerplant"] = new[] { "anypower" },
-				["a_barracks"] = new[] { "a_barracks" },
-				["a_techcenter"] = new[] { "a_tc" },
-				["a_tank"] = Array.Empty<string>(),
-				["b1"] = new[] { "b1" },
-				["b2"] = new[] { "b2" },
-				["b3"] = new[] { "b3" },
-				["b_techcenter"] = new[] { "b_tc" },
-				["b_tank"] = Array.Empty<string>(),
-			};
-			var buildings = new[] { "powerplant", "a_barracks", "a_techcenter", "b1", "b2", "b3", "b_techcenter" };
-			var required = requires.Values.SelectMany(x => x).ToFrozenSet(StringComparer.Ordinal);
-			var top = BotUnitRoles.TopTierBuildings(requires, grants, buildings, 2);
-			var tech = buildings.Where(b => top[b] && grants[b].Any(g => BotUnitRoles.GrantsTech(g, required, true))).ToArray();
-			Assert.That(tech, Does.Contain("a_techcenter"), "A's techcenter is tech even though B is deeper");
-			Assert.That(tech, Does.Contain("b_techcenter"));
-			Assert.That(tech, Does.Not.Contain("powerplant"), "the shared power plant is not tech");
-			Assert.That(tech, Does.Not.Contain("b1"), "B's first tier is not tech");
-		}
-
-		// TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13): a leaf naval yard with Production is not tech; a leaf battlelab without Production is.
-		[Test]
-		public void ALeafNavalYardWithProductionIsNotTechAndALeafBattlelabWithoutItIs()
-		{
-			Assert.That(BotUnitRoles.TechTier(true, true, true), Is.False, "a leaf naval yard (Production) is not tech");
-			Assert.That(BotUnitRoles.TechTier(true, true, false), Is.True, "a leaf battlelab without Production is tech");
-			Assert.That(BotUnitRoles.TechTier(false, true, false), Is.False, "a top-tier building that grants nothing required is not tech");
 			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
-			Assert.That(u, Does.Contain("TechTier(grants, topTier, a.HasTraitInfo<ProductionInfo>())"));
+			Assert.That(u, Does.Not.Contain("TechTopTiers"));
+			Assert.That(u, Does.Not.Contain("PrereqHeights"));
+			Assert.That(u, Does.Not.Contain("TopTierBuildings"));
+			Assert.That(u, Does.Not.Contain("TechTier("));
+			Assert.That(u, Does.Not.Contain("ProvidersOf"));
 		}
 
-		// TEMPLATE-ROLES-01 arm-all: with the switch off, the name map is the map this trait always built. The 4-tier fixture's tech bit under the name test is
-		// exactly the one building whose granted name carries "tech".
+		// A declared tech role stays authoritative: the host map only fills actors the declared roles left unroled.
 		[Test]
-		public void WithTheSwitchOffTheNameMapTagsOnlyTheTechNamedBuilding()
+		public void ADeclaredTechRoleStaysAuthoritativeAndTheHostMapOnlyFillsGaps()
 		{
-			var none = FrozenSet<string>.Empty;
-			var grants = DummyGrants();
-			var tagged = DummyBuildings.Where(b => BotUnitRoles.GrantsTech(grants[b][0], none, false)).ToArray();
-			Assert.That(tagged, Is.EquivalentTo(new[] { "techcenter" }));
+			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
+			Assert.That(u, Does.Contain("if (!actorRoles.TryGetValue(kv.Key, out var existing) || existing.Count == 0)"));
+			Assert.That(u, Does.Contain("TechGateCounts(rules).Keys.ToFrozenSet(StringComparer.Ordinal)"));
 		}
 
+		// TEMPLATE-ROLES-01 arm-all: the switch is armed on one instance; the ablation is its off path.
 		[Test]
 		public void TheTechArmIsOnOneInstanceWithTheAblationAsItsOffPath()
 		{
 			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
 			Assert.That(u, Does.Contain("ByRequirement = TechByRequirement ? MapSet(rules, info, true) : ByName;"));
 			Assert.That(u, Does.Contain("ablateTechRequirement.Off(owner, AblationIds.TechByRequirement)"));
-			Assert.That(u, Does.Contain("var statistics = BotUnitRoles.BuildRoleMap(rules, byRequirement, TechTopTiers);"));
-		}
-
-		// TEMPLATE-ROLES-01 F3 (Orchestrator 12-13): a prerequisite cycle (soviet nuclearreactor <-> battlelab) collapses to one component: both get one height,
-		// finite. The superweapon requires the cycle, so the cycle sits one above it.
-		[Test]
-		public void APrerequisiteCycleCollapsesToOneHeight()
-		{
-			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
-			{
-				["nuclearreactor"] = new[] { "battlelab_granted" },
-				["battlelab"] = new[] { "reactor_granted" },
-				["superweapon"] = new[] { "battlelab_granted" },
-			};
-			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
-			{
-				["nuclearreactor"] = new[] { "reactor_granted" },
-				["battlelab"] = new[] { "battlelab_granted" },
-				["superweapon"] = Array.Empty<string>(),
-			};
-			var height = BotUnitRoles.PrereqHeights(requires, grants, new[] { "nuclearreactor", "battlelab", "superweapon" });
-			Assert.That(height["nuclearreactor"], Is.EqualTo(height["battlelab"]), "the cycle is one component");
-			Assert.That(height["battlelab"], Is.EqualTo(1), "the superweapon requires the cycle, so the cycle sits one above it");
-			Assert.That(height["superweapon"], Is.EqualTo(0));
-		}
-
-		[Test]
-		public void TheLogShowsTheMapTheOwnerReadsAndTheTechValueIsNotALearnable()
-		{
-			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
-			Assert.That(u, Does.Contain("var active = TechOn ? Info.ByRequirement : Info.ByName;"));
-			Assert.That(u, Does.Contain("Not a learnable yet (no learnables row); clamped 1..4."));
+			Assert.That(u, Does.Contain("var statistics = BotUnitRoles.BuildRoleMap(rules, byRequirement);"));
 		}
 
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
