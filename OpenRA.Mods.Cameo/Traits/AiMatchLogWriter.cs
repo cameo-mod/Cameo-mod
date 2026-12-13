@@ -48,6 +48,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		BotTakeoverTracker takeover;
 		readonly Dictionary<OpenRA.Player, BotModules.BotFogMemory> signatureMemory = new();
 		readonly BotModules.MasterAiBotModuleInfo signatureInfo = new();
+#if CAMEO_DEV_LOGGING
+
+		// ALLOC-GC-01 batch 0 (e), DEV only: time and bytes of UpdateSeenMemory per window. This is a world trait, so the per-module alloc_kb
+		// of BotModuleTiming cannot see it. Read by nothing but the perf line.
+		readonly DevSpanWindow seenMemoryWindow = new("SEEN-MEMORY");
+#endif
 
 		internal sealed class SignatureSample
 		{
@@ -88,6 +94,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (SeenMemoryWanted(eligibleAtWorldLoad, seenConsumer) && IsLogOwner())
 				UpdateSeenMemory(world);
 			written = true;
+#if CAMEO_DEV_LOGGING
+			if (seenMemoryWindow.Calls > 0)
+				Log.Write("perf", seenMemoryWindow.TakeLine(world.WorldTick, true, System.Diagnostics.Stopwatch.Frequency));
+#endif
 		}
 		// Log ownership in a takeover-enabled match belongs to the elected controller from
 		// match start (boss_review T4 rev-2): a bound client re-elected on every synced
@@ -322,6 +332,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		// Preserve the fog-honest source, independent of development logging.
 		void UpdateSeenMemory(World world)
 		{
+#if CAMEO_DEV_LOGGING
+			var seenStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			var seenBytes = GC.GetAllocatedBytesForCurrentThread();
+#endif
 			var players = world.Players.Where(IsEligiblePlayer).ToArray();
 			var byOwner = world.Actors.Where(a => a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<IOccupySpaceInfo>())
 				.GroupBy(a => a.Owner).ToDictionary(g => g.Key, g => g.ToArray());
@@ -334,6 +348,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				foreach (var enemy in players.Where(p => p != observer && !p.AlliedPlayersMask.Overlaps(observer.PlayerMask)))
 					memory.Observe(enemy, byOwner.GetValueOrDefault(enemy, Array.Empty<Actor>()), world.WorldTick);
 			}
+#if CAMEO_DEV_LOGGING
+			seenMemoryWindow.Add(world.WorldTick, System.Diagnostics.Stopwatch.GetTimestamp() - seenStart, GC.GetAllocatedBytesForCurrentThread() - seenBytes);
+			if (seenMemoryWindow.Due(world.WorldTick))
+				Log.Write("perf", seenMemoryWindow.TakeLine(world.WorldTick, false, System.Diagnostics.Stopwatch.Frequency));
+#endif
 		}
 		internal static bool SignatureChanged(BotModules.EnemyProfile a, BotModules.EnemyProfile b) =>
 			a.FactionName != b.FactionName || a.ArmyValue != b.ArmyValue || a.InfantryValue != b.InfantryValue ||
