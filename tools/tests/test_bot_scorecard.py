@@ -184,10 +184,17 @@ class Records(unittest.TestCase):
 
 
 class EngdropSeats(unittest.TestCase):
-    """F2: the ENGDROP index is a client index; in a team game one host index may cover every bot."""
+    """F2/F3/N3: the ENGDROP index is a client index, not in seat order and possibly shared by a host's bots; it maps to a
+    seat only through the debug.log seat lines. "Seen" = own capture rows or tries, never scans."""
 
     @staticmethod
-    def _team_game(tmp):
+    def _team_game(tmp, passive=False):
+        if passive:  # InternalName -> seat by rank: Multi0 -> 1, Multi1 -> 2, Multi2 -> 3 (file suffixes deliberately unrelated)
+            for i, suffix in ((0, 8), (1, 3), (2, 5)):
+                _write_jsonl(pathlib.Path(tmp) / f"cameo-ai-botpassive-t1-Multi{i}-{suffix}.jsonl", [
+                    {"record": "health", "game_uid": "t1", "seat": f"Multi{i}", "tick": 100, "combat_units": 0,
+                     "idle_combat_units": 0, "stuck_squads": 0}])
+
         def row(kind, t, module="", **kw):
             return {"v": 1, "kind": kind, "t": t, "module": module, **kw}
 
@@ -202,32 +209,76 @@ class EngdropSeats(unittest.TestCase):
         _write_jsonl(path, rows)
         return bs.read_decision_log(path, 10)
 
-    def _records(self, segment):
+    def _records(self, segment, passive=False):
         with tempfile.TemporaryDirectory() as tmp:
-            g = self._team_game(tmp)
+            g = self._team_game(tmp, passive)
             records = bs.bot_records(g, bs.read_logs_dir(pathlib.Path(tmp)), CFG, {"t1": segment})
         return g, {r["seat"]: r for r in bs.score_records(records, CFG)}
 
+    @staticmethod
+    def _eng(recs, seat):
+        return recs[seat]["modules"]["engineer"]
+
     def test_shared_index_uses_own_attempts_per_seat(self):
         # One index for three bots: A + B = 1 belongs to some bot of the host, not to every seat.
-        g, recs = self._records({2: {"ab": 1, "scans": 30, "last": 29000}})
+        g, recs = self._records({2: {"ab": 1, "tries": 3, "last": 29000, "names": {"Multi0"}}}, passive=True)
         self.assertTrue(g["team"])
         self.assertIn("ENGDROP_SHARED_INDEX", g["notes"])
-        self.assertNotIn("ZERO_ACTIVITY", recs[1]["modules"]["engineer"]["flags"])
-        self.assertEqual(recs[1]["modules"]["engineer"]["raw"]["capture_attempts"], 1)
-        for seat in (2, 3):  # seat 3 is "seen" only through the game-level scans
-            self.assertIn("ZERO_ACTIVITY", recs[seat]["modules"]["engineer"]["flags"], seat)
-            self.assertEqual(recs[seat]["modules"]["engineer"]["raw"]["capture_attempts"], 0)
+        self.assertNotIn("ZERO_ACTIVITY", self._eng(recs, 1)["flags"])
+        self.assertEqual(self._eng(recs, 1)["raw"]["capture_attempts"], 1)
+        for seat in (2, 3):  # seat 3 is "seen" only through the game-level tries
+            self.assertIn("ZERO_ACTIVITY", self._eng(recs, seat)["flags"], seat)
+            self.assertEqual(self._eng(recs, seat)["raw"]["capture_attempts"], 0)
             self.assertEqual(recs[seat]["scores"]["engineer"]["S_out"], 0.0)
 
-    def test_one_to_one_index_keeps_the_seat_counters(self):
-        # Three indexes for three bots: each seat keeps its own A + B (unchanged behaviour).
-        g, recs = self._records({1: {"ab": 0, "scans": 30, "last": 29000}, 2: {"ab": 0, "scans": 30, "last": 29000},
-                                 3: {"ab": 2, "scans": 30, "last": 29000}})
+    def test_scans_alone_are_not_targets_seen(self):
+        # N3: scans counts passes; with no tries and no own capture row the seat has seen no target.
+        for tries in (0, None):  # None = an older log line with no tries fields
+            g, recs = self._records({2: {"ab": 0, "tries": tries, "scans": 30, "last": 29000}})
+            self.assertNotIn("ZERO_ACTIVITY", self._eng(recs, 3)["flags"])
+            self.assertIsNone(self._eng(recs, 3)["raw"]["capture_attempts"])
+            self.assertIn("ZERO_ACTIVITY", self._eng(recs, 2)["flags"])  # its own refused row names a target
+
+    def test_index_order_differs_from_seat_order(self):
+        # F3 (12-12 6v6 shape): AI 1 = Multi1, AI 2 = Multi0. Rank pairing would hand AI 1's drops to seat 1.
+        g, recs = self._records({1: {"ab": 2, "tries": 2, "last": 29000, "names": {"Multi1"}},
+                                 2: {"ab": 0, "tries": 0, "last": 29000, "names": {"Multi0"}},
+                                 3: {"ab": 0, "tries": 4, "last": 29000, "names": {"Multi2"}}}, passive=True)
         self.assertNotIn("ENGDROP_SHARED_INDEX", g["notes"])
-        self.assertIn("ZERO_ACTIVITY", recs[2]["modules"]["engineer"]["flags"])
-        self.assertNotIn("ZERO_ACTIVITY", recs[3]["modules"]["engineer"]["flags"])
-        self.assertEqual(recs[3]["modules"]["engineer"]["raw"]["capture_attempts"], 2)
+        self.assertEqual(self._eng(recs, 2)["raw"]["capture_attempts"], 2)  # seat 2 = Multi1 = AI 1
+        self.assertNotIn("ZERO_ACTIVITY", self._eng(recs, 2)["flags"])
+        self.assertEqual(self._eng(recs, 1)["raw"]["capture_attempts"], 1)  # its own assigned row, AI 2 has no drops
+        self.assertIn("ZERO_ACTIVITY", self._eng(recs, 3)["flags"])  # tried 4 targets, never attempted
+        self.assertEqual(self._eng(recs, 3)["raw"]["capture_attempts"], 0)
+
+    def test_index_without_seat_line_falls_back_to_shared(self):
+        g, recs = self._records({1: {"ab": 2, "tries": 2, "last": 29000, "names": {"Multi1"}},
+                                 2: {"ab": 0, "tries": 0, "last": 29000, "names": {"Multi0"}},
+                                 3: {"ab": 0, "tries": 0, "last": 29000, "names": set()}}, passive=True)
+        self.assertIn("ENGDROP_SHARED_INDEX", g["notes"])
+        self.assertIn("ZERO_ACTIVITY", self._eng(recs, 2)["flags"])  # AI 1's drops are not given to any seat
+        self.assertEqual(self._eng(recs, 2)["raw"]["capture_attempts"], 0)
+
+    def test_debug_log_seat_lines_per_segment(self):
+        lines = ["AI (2): ENGDROP summary A=0 B=0 aborts=0 scans=0 tries_A=0 tries_B=0 (tick 1)",
+                 "AI (1): ENGDROP summary A=0 B=0 aborts=0 scans=0 tries_A=0 tries_B=0 (tick 1)",
+                 "AI (1): seat=Multi1 CRAWL-SWITCHES law on, tick 26",
+                 "AI (2): seat=Multi0 G-REF-2 flush_pass 9967us at tick 250",
+                 "AI (2): ENGDROP summary A=0 B=1 aborts=0 scans=30 tries_A=1 tries_B=2 (tick 751)",
+                 "AI (1): ENGDROP summary A=0 B=0 aborts=0 scans=30 tries_A=0 tries_B=0 (tick 751)",
+                 "AI (3): ENGDROP summary A=0 B=0 aborts=0 scans=5 (tick 760)",
+                 "AI (1): seat=Multi0 between two games: ambiguous, dropped",
+                 "AI (1): ENGDROP summary A=0 B=0 aborts=0 scans=0 tries_A=0 tries_B=0 (tick 1)",
+                 "AI (1): seat=Multi0 EX-1 BaseCrawl at tick 5",
+                 "AI (1): ENGDROP summary A=0 B=0 aborts=0 scans=30 tries_A=0 tries_B=0 (tick 751)"]
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "debug.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
+            segs = bs.read_logs_dir(pathlib.Path(tmp))["engdrop"]
+        self.assertEqual(len(segs), 2)
+        self.assertEqual((segs[0][1]["names"], segs[0][2]["names"], segs[0][3]["names"]), ({"Multi1"}, {"Multi0"}, set()))
+        self.assertEqual((segs[0][2]["ab"], segs[0][2]["tries"]), (1, 3))
+        self.assertIsNone(segs[0][3]["tries"])
+        self.assertEqual(segs[1][1]["names"], {"Multi0"})
 
 
 class Regression(unittest.TestCase):

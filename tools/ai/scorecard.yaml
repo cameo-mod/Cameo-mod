@@ -10,7 +10,7 @@
 # source:             where the raw value comes from (documentation; the extractor is picked by the metric name).
 #                     "no source on master" = no log writes it yet; the metric reads "no data" until one does.
 # labels:             ModularBot module labels (trait type, "@N" stripped) whose timing rows feed S_perf.
-# floor: zero_activity  engineer only: targets seen but no capture attempt -> S_out 0 and flag ZERO_ACTIVITY.
+# floor: zero_activity  engineer only: targets seen (own capture rows or ENGDROP tries) but no capture attempt -> S_out 0 and flag ZERO_ACTIVITY.
 # Changing anything here changes the config hash; stored baselines then re-score from their raw values.
 # Keep this file in the fixed subset bot_scorecard.parse_yaml reads: 2-space nesting, scalars, [a, b] lists, no '#' inside values.
 
@@ -142,7 +142,7 @@ modules:
     floor: zero_activity
     metrics:
       capture_attempts:
-        source: engineer capture rows assigned + sent (or ENGDROP A + B when its index is 1 to 1 with seats), only when targets were seen
+        source: engineer capture rows assigned + sent (or ENGDROP A + B when its index maps to the seat), only when targets were seen (own capture rows or ENGDROP tries_A + tries_B, not scans)
         band: [0, 2]
         w: 2
       capture_success_share:

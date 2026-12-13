@@ -35,8 +35,10 @@ Sources (C# writers at master fef4cb229; all read line by line, read-only):
            (BotPassiveDiagnosticWriterCA.cs:566, CameoLogEvents.cs:359).
   cameo-ai-economy-health.jsonl  player = InternalName; BUILDING_QUEUE_IDLE via economy_invariants.analyze.
   learn_all_exposure_<uid>.jsonl  seat "seat_<index>" (0-based), knobs[].signal (LearnAllExposure.cs:25-37).
-  debug.log  "AI (<client>): ENGDROP summary A= B= aborts= scans= ..." (EngineerBotModule.cs:526-534). scans counts bot
-           visits that ran Trigger A's scan (EngineerBotModule.cs:807-809), i.e. passes, not targets.
+  debug.log  "AI (<client>): ENGDROP summary A= B= aborts= scans= tries_A= tries_B= (tick T)" (EngineerBotModule.cs:526-534)
+           and "AI (<client>): seat=<InternalName> ..." lines (the client index -> InternalName pairing of a game).
+           tries_A/tries_B count targets a drop trigger tried (EngineerBotModule.cs:1758-1763); scans counts visits that
+           ran Trigger A's scan (EngineerBotModule.cs:807-809), i.e. passes, not targets, so it is not read.
   perf.log  "BotModuleTiming ... seat=<InternalName> scope=game module= total_ms= calls= max_ms= ge10ms=" (ModularBot.cs:961-967),
            used only for NO_DECISION_LOG games (perf only; max_ms there includes ticks 0-10).
 NO_DECISION_LOG games (a matches record but no decision log; cameo-ai-matches.jsonl is cumulative, so most are old games)
@@ -46,9 +48,12 @@ Seats: the decision log, matches, engagements and situations use the world.Playe
 (lobby slot order), checked against factions where known; a mismatch leaves those metrics at "no data".
 debug.log holds every game of a session: ENGDROP lines are split into games where the world tick drops and used only
 when there is one segment per decision log (ordered by file mtime); otherwise note ENGDROP_UNATTRIBUTED. The ENGDROP
-index is a client index; it maps to seats only when the game has exactly one index per bot seat. Otherwise (a shared
-host index in a team game, or any other count) note ENGDROP_SHARED_INDEX: the game-level scans feed only "targets
-seen", and capture attempts come from each seat's own capture rows, so ZERO_ACTIVITY still works per seat.
+index is a client index and NOT in seat order: each index maps to a seat through the seat lines of its own segment
+(index -> InternalName) and the InternalName -> seat map above (a lone bot with one index needs no lookup). When that
+fails (an index with no or several names, a shared host index, any other count) note ENGDROP_SHARED_INDEX: the
+game-level tries feed only "targets seen", and capture attempts come from each seat's own capture rows, so
+ZERO_ACTIVITY still works per seat. Engineer "targets seen" = any own capture row or tries_A + tries_B > 0 (not scans;
+departs from design line 79 because scans counts passes).
 Baselines (design section 4): <baseline dir>/<map_tag>.json, written only with --write-baseline, keep per-module
 medians/MAD/n plus every bot-game's raw values, so a changed scorecard.yaml re-scores them instead of going stale.
 
@@ -83,7 +88,9 @@ DEFAULT_BASELINES = HERE / "scorecard_baselines"
 SLOW_US = 2000  # ModularBot.SlowRowMinUs
 TPM = 60000 / c.DEFAULT_TIMESTEP_MS  # nominal ticks per game minute
 NA = "N/A (no signal)"
-ENGDROP = re.compile(r"AI \((\d+)\): ENGDROP summary A=(\d+) B=(\d+) aborts=(\d+) scans=(\d+).*\(tick (\d+)\)")
+ENGDROP = re.compile(r"AI \((\d+)\): ENGDROP summary A=(\d+) B=(\d+) aborts=\d+ scans=\d+(?: tries_A=(\d+) tries_B=(\d+))?"
+                     r".*\(tick (\d+)\)")
+SEATLINE = re.compile(r"AI \((\d+)\): seat=(\S+)")
 PERFLINE = re.compile(r"BotModuleTiming player=\S+ tick=(\d+) .*?seat=(\S+) scope=game module=(\S+) "
                       r"total_ms=([\d.]+) calls=\d+ max_ms=([\d.]+)")
 
@@ -320,18 +327,35 @@ def read_logs_dir(logs: pathlib.Path) -> dict:
     for path in sorted(logs.glob("learn_all_exposure_*.jsonl")):
         for r in iter_jsonl(path):
             ext["learn"].setdefault(r.get("game_id"), {})[r.get("seat")] = r
-    segment, last_tick = None, None
-    for line in iter_lines(logs / "debug.log", "ENGDROP summary"):
+    # ENGDROP segments plus, per segment, client index -> InternalName from the "AI (<n>): seat=<name> ..." lines (Fable
+    # F3: index order is not seat order). Only seat lines between two ENGDROP lines of the same segment are kept; lines
+    # between the last ENGDROP line of one game and the first of the next are ambiguous and dropped.
+    segment, last_tick, pending, seg_names = None, None, [], []
+    for line in iter_lines(logs / "debug.log", "AI ("):
+        m = SEATLINE.search(line)
+        if m:
+            pending.append((int(m.group(1)), m.group(2)))
+            continue
         m = ENGDROP.search(line)
         if not m:
             continue
-        ci, a, b, aborts, scans, tick = (int(x) for x in m.groups())
+        ci, a, b, tries_a, tries_b, tick = (None if x is None else int(x) for x in m.groups())
         if segment is None or tick < last_tick:  # a new game restarts the world tick
             segment = {}
             ext["engdrop"].append(segment)
+            seg_names.append(collections.defaultdict(set))
+        else:
+            for pci, name in pending:
+                seg_names[-1][pci].add(name)
+        pending = []
         last_tick = tick
-        s = segment.setdefault(ci, {"ab": 0, "scans": 0, "last": 0})
-        s["ab"], s["scans"], s["last"] = max(s["ab"], a + b), max(s["scans"], scans), tick
+        s = segment.setdefault(ci, {"ab": 0, "tries": None, "last": 0})
+        s["ab"], s["last"] = max(s["ab"], a + b), tick
+        if tries_a is not None:  # older logs have no tries fields: "seen" then comes from the seat's own rows only
+            s["tries"] = max(s["tries"] or 0, tries_a + tries_b)
+    for seg, names in zip(ext["engdrop"], seg_names):
+        for ci, s in seg.items():
+            s["names"] = set(names.get(ci, ()))
     for line in iter_lines(logs / "perf.log", "scope=game"):
         m = PERFLINE.search(line)
         if m:
@@ -497,12 +521,15 @@ def m_launches_first_15min(x, p):
 
 
 def engineer_view(x):
-    """(attempts, seen). A shared ENGDROP index (not 1:1 with seats) gives only game-level scans: they may mark "seen",
-    but attempts then come from the seat's own capture rows alone, never from another bot's drops."""
+    """(attempts, seen). seen = the seat has any capture row of its own (every one names a target) or ENGDROP tries_A +
+    tries_B > 0 (targets a drop trigger actually tried). Not scans: scans counts visits that ran the Trigger A scan
+    (EngineerBotModule.cs:807-809), so it is > 0 in almost every game (Fable N3; departs from design line 79).
+    A shared ENGDROP index (not mapped to seats) gives only game-level tries: they may mark "seen", but attempts then
+    come from the seat's own capture rows alone, never from another bot's drops."""
     cap, eng = x["acc"]["capture"], x["engdrop"]
     own = cap.get("assigned", 0) + cap.get("sent", 0) + cap.get("handoff_queued", 0)
     attempts = own if eng.get("shared") else max(own, eng.get("ab", 0))
-    seen = sum(cap.values()) > 0 or eng.get("scans", 0) > 0
+    seen = sum(cap.values()) > 0 or (eng.get("tries") or 0) > 0
     return attempts, seen
 
 
@@ -582,26 +609,41 @@ def merge_perf(*ps: dict) -> dict:
     return out
 
 
-def engdrop_for(g: dict, ext: dict, segment_of: dict) -> dict:
-    """ENGDROP counters per seat. Client indexes map to seats only 1:1 by rank (today's behaviour: the seat gets its own
-    A + B and scans). Otherwise (a shared index - every AI of one host may print the same one, SPIKE-FRANS-01 - or any
-    other count) every seat gets only the game-level scans, marked shared: no A + B, so one bot's drops never count as
-    another seat's attempts (Fable F2)."""
+def engdrop_for(g: dict, segment_of: dict, name_to_seat: dict) -> dict:
+    """ENGDROP counters per seat. A client index is NOT in seat order (Fable F3: in the 12-12 6v6 AI 1 = Multi1 and
+    AI 2 = Multi0), so each index goes to a seat through its own debug.log seat lines (index -> InternalName) and the
+    InternalName -> seat map; never through the botpassive file-name suffix. One bot with one index needs no lookup.
+    When any index has no single name, or the names do not cover every bot seat once (a shared host index,
+    SPIKE-FRANS-01, or any other count), every seat gets only the game-level tries, marked shared: no A + B, so one
+    bot's drops never count as another seat's attempts (Fable F2)."""
     seg = segment_of.get(g["uid"]) or {}
     bots = sorted(g["bots"])
-    if len(seg) == len(bots) and seg:
-        return {seat: seg[ci] for ci, seat in zip(sorted(seg), bots)}
+    if seg and len(seg) == len(bots):
+        if len(bots) == 1:
+            return {bots[0]: next(iter(seg.values()))}
+        by_seat = {}
+        for s in seg.values():
+            names = s.get("names") or set()
+            seat = name_to_seat.get(next(iter(names))) if len(names) == 1 else None
+            if seat is None or seat in by_seat:
+                break
+            by_seat[seat] = s
+        else:
+            if set(by_seat) == set(bots):
+                return by_seat
     if seg:
         g["notes"].add("ENGDROP_SHARED_INDEX")
-    game = {"ab": 0, "scans": max((s["scans"] for s in seg.values()), default=0), "shared": True}
+    tries = [s["tries"] for s in seg.values() if s.get("tries") is not None]
+    game = {"ab": 0, "tries": max(tries) if tries else None, "shared": True}
     return {seat: game for seat in bots}
 
 
 def bot_records(g: dict, ext: dict, cfg: dict, segment_of: dict) -> list[dict]:
     skip, mods = int(cfg.get("skip_ticks", 10)), cfg.get("modules", {})
     label_to_mod = {lab: name for name, m in mods.items() for lab in (m.get("labels") or [])}
-    names = {seat: name for name, seat in seat_name_map(g, ext).items()} if g["dlog"] else {}
-    eng = engdrop_for(g, ext, segment_of)
+    name_to_seat = seat_name_map(g, ext) if g["dlog"] else {}
+    names = {seat: name for name, seat in name_to_seat.items()}
+    eng = engdrop_for(g, segment_of, name_to_seat)
     ticks_after = max(1, g["end"] - skip)
     out = []
     for seat in sorted(g["bots"]):
@@ -613,7 +655,7 @@ def bot_records(g: dict, ext: dict, cfg: dict, segment_of: dict) -> list[dict]:
         rec = {"game": g["uid"], "seat": seat, "team": g["team"], "dlog": g["dlog"], "modules": {}}
         x = {"game": g, "seat": seat, "seat_key": f"seat_{seat + 1}", "acc": g["acc"][seat], "ext": ext,
              "match": ext["matches"].get((g["uid"], f"seat_{seat + 1}")), "passive": ext["passive"].get((g["uid"], names.get(seat)), []),
-             "econ": ext["econ"].get((g["uid"], names.get(seat)), []), "engdrop": eng.get(seat, {"ab": 0, "scans": 0})}
+             "econ": ext["econ"].get((g["uid"], names.get(seat)), []), "engdrop": eng.get(seat, {"ab": 0, "tries": None})}
         for name in list(mods) + sorted(lab for lab in labels if lab not in label_to_mod and lab not in mods):
             mcfg, flags = mods.get(name, {}), []
             if not g["dlog"]:
