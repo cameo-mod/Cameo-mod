@@ -126,6 +126,12 @@ namespace OpenRA.Mods.Cameo.Test
 			"OpenRA.Mods.Cameo/Traits/BotModules/SupportPowerSliceBotModule.cs",
 			"OpenRA.Mods.Cameo/Traits/BotModules/SupportPowerSliceBotModule.Quota.cs",
 			"OpenRA.Mods.Cameo/Traits/BotModules/SupportPowerSliceBotModule.DecisionLog.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/PowerArbiter.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/StorageAdmissionObservation.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.PressureDirector.cs",
+			"OpenRA.Mods.Cameo/Traits/BotModules/BotSituation.cs",
+			"OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlRefineryFollow.cs",
+			"OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs",
 		];
 
 		[TestCaseSource(nameof(ReadThroughFiles))]
@@ -140,6 +146,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(text, Does.Not.Contain("playerResources.Spent"), file);
 			Assert.That(text, Does.Not.Contain("resources.GetCashAndResources"), file);
 			Assert.That(text, Does.Not.Contain(".GiveCash("), file);
+			Assert.That(text, Does.Not.Contain("resources.GetCashAndResources"), file);
+			Assert.That(text, Does.Not.Contain("resources.Cash + "), file);
+			Assert.That(text, Does.Not.Contain("resources.Earned"), file);
 			Assert.That(text, Does.Not.Contain("playerResource.Cash"), file);
 			Assert.That(text, Does.Not.Contain("playerResources.Cash +"), file);
 		}

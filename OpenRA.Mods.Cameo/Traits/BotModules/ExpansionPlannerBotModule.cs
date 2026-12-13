@@ -3942,9 +3942,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Windowed income per tick from the rolling sample queue (0 before the first sample).</summary>
 		double CurrentIncomePerTick()
 		{
-			var first = income.Count > 0 ? income.Peek() : (Tick: world.WorldTick, Earned: resources.Earned);
+			var first = income.Count > 0 ? income.Peek() : (Tick: world.WorldTick, Earned: CashLedger.Earned(resources));
 			var span = Math.Max(1, world.WorldTick - first.Tick);
-			return (resources.Earned - first.Earned) / (double)span;
+			return (CashLedger.Earned(resources) - first.Earned) / (double)span;
 		}
 
 		void RequestMcv(IBot bot)
@@ -4087,7 +4087,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Log.Write("debug", $"AI ({player.ClientIndex}): RM-03 ramp floor {rampFloor} vs target {preRampTarget} / cover {coverFloor}: "
 					+ (YardRamp.Material(rampFloor, preRampTarget, coverFloor) ? "material" : "immaterial") + $" at tick {world.WorldTick}");
 
-			var line = $"AI ({player.ClientIndex}): greedy MCV request {mcvType}: {active} active yards/MCVs, {queued} queued, cash {resources.GetCashAndResources()}, at tick {world.WorldTick}";
+			var line = $"AI ({player.ClientIndex}): greedy MCV request {mcvType}: {active} active yards/MCVs, {queued} queued, cash {CashLedger.Bank(resources)}, at tick {world.WorldTick}";
 			Log.Write("debug", line);
 			OpenRA.Mods.CA.AIUtils.BotDebug(line);
 #endif
@@ -4476,7 +4476,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			McvSafeTick(bot);
 			SlowCallMark(SlowMarkMcvSafe);
 
-			income.Enqueue((world.WorldTick, resources.Earned));
+			income.Enqueue((world.WorldTick, CashLedger.Earned(resources)));
 			while (income.Count > 1 && world.WorldTick - income.Peek().Tick > Info.IncomeWindowTicks)
 				income.Dequeue();
 
