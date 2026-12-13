@@ -79,6 +79,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// Whether the head of a queue can progress on its next Tick: the queue is enabled, the item is the head, not paused, not finished, and the bank covers what the Tick draws
 		/// (pay-up-front queues: a started item has paid; an unstarted one needs the full remaining cost).
+		/// Individual eligibility, not simultaneous: each item of a parallel queue is asked on its own against the same bank.
 		/// </summary>
 		public static bool CanAdvance(bool queueEnabled, bool isHead, bool paused, bool done, bool payUpFront, bool started, int remainingCost, long frameCost, long bank)
 		{
