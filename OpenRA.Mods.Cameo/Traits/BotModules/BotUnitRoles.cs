@@ -35,7 +35,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly bool TechByRequirement = false;
 
 		[Desc("TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13): how many top depth tiers of a building tree count as tech, with tech_by_requirement on. "
-			"Learnable (DEV training only); clamped 1..4.")]
+			"Not a learnable yet (no learnables row); clamped 1..4.")]
 		public readonly int TechTopTiers = 2;
 
 		public override object Create(ActorInitializer init) { return new BotUnitRoles(this); }
@@ -76,13 +76,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			ActorRoles = active.ActorRoles;
 			RoleMembers = active.RoleMembers;
 
-			if (!BotRoleLog.Enabled)
-				return;
-
-			Log.AddChannel("bot-roles", "bot-roles.log");
-			foreach (var role in RoleMembers.Keys.OrderBy(r => r, StringComparer.Ordinal))
-				Log.Write("bot-roles",
-					$"{info.Name} BotUnitRoles role `{role}`: {RoleMembers[role].Count} members: {string.Join(", ", RoleMembers[role].OrderBy(m => m, StringComparer.Ordinal))}");
 		}
 
 		RoleMapSet MapSet(Ruleset rules, ActorInfo info, bool byRequirement)
@@ -172,6 +165,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			base.Created(self);
 			owner = self.Owner;
+
+			// F5: the log shows the map this owner actually reads (the ablation decides), not the armed flag alone.
+			if (!BotRoleLog.Enabled)
+				return;
+
+			var active = TechOn ? Info.ByRequirement : Info.ByName;
+			Log.AddChannel("bot-roles", "bot-roles.log");
+			foreach (var role in active.RoleMembers.Keys.OrderBy(r => r, StringComparer.Ordinal))
+				Log.Write("bot-roles",
+					$"{self.Owner.InternalName} BotUnitRoles role `{role}` (tech map: {(TechOn ? "by-requirement" : "by-name")}): {active.RoleMembers[role].Count} members: {string.Join(", ", active.RoleMembers[role].OrderBy(m => m, StringComparer.Ordinal))}");
 		}
 
 		bool TechOn => Info.TechByRequirement && (owner == null || !ablateTechRequirement.Off(owner, AblationIds.TechByRequirement));
@@ -377,14 +380,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool GrantsTech(string grantedName, IReadOnlySet<string> required, bool techByRequirement) =>
 			techByRequirement ? required.Contains(grantedName) : grantedName.IndexOf("tech", StringComparison.OrdinalIgnoreCase) >= 0;
 
-		// TEMPLATE-ROLES-01 item 1 FIX FIRST (Orchestrator 12-13): local height, not a component depth. height(b) = the longest chain of buildings that
-		// (transitively) require something b grants; 0 when no building requires it. A shared prerequisite (power) links factions, so there is no component pass.
-		// A loop counts 0, so a broken graph cannot hang the load. Only buildings form the chain: a unit sets a requirement, never a height.
+		// TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13, F3): height over the prerequisite condensation. A cycle (soviet nuclearreactor <-> battlelab) first
+		// collapses to one component (Tarjan), so its members share one height and the height recursion sees a DAG. height(c) = the longest chain of components
+		// that transitively require what c grants; 0 when none. Only buildings form the chain; units set a requirement, never a height.
 		public static Dictionary<string, int> PrereqHeights(IReadOnlyDictionary<string, string[]> requires, IReadOnlyDictionary<string, string[]> grants,
 			IEnumerable<string> buildings)
 		{
 			var providers = ProvidersOf(grants);
 			var isBuilding = new HashSet<string>(buildings, StringComparer.Ordinal);
+			var dependsOn = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 			var requirers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 			foreach (var kv in requires)
 			{
@@ -395,34 +399,94 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						foreach (var q in list)
 							if (q != kv.Key && isBuilding.Contains(q))
 							{
-								if (!requirers.TryGetValue(q, out var bucket))
-									requirers[q] = bucket = new List<string>();
-								bucket.Add(kv.Key);
+								AddTo(dependsOn, kv.Key, q);
+								AddTo(requirers, q, kv.Key);
 							}
 			}
 
-			var height = new Dictionary<string, int>(StringComparer.Ordinal);
-			var visiting = new HashSet<string>(StringComparer.Ordinal);
+			var index = new Dictionary<string, int>(StringComparer.Ordinal);
+			var low = new Dictionary<string, int>(StringComparer.Ordinal);
+			var onStack = new HashSet<string>(StringComparer.Ordinal);
+			var stack = new Stack<string>();
+			var component = new Dictionary<string, int>(StringComparer.Ordinal);
+			var nextIndex = 0;
+			var componentCount = 0;
 
-			int HeightOf(string name)
+			void Strong(string v)
 			{
-				if (height.TryGetValue(name, out var known))
+				index[v] = low[v] = nextIndex++;
+				stack.Push(v);
+				onStack.Add(v);
+				if (dependsOn.TryGetValue(v, out var outs))
+					foreach (var w in outs)
+					{
+						if (!index.ContainsKey(w))
+						{
+							Strong(w);
+							low[v] = Math.Min(low[v], low[w]);
+						}
+						else if (onStack.Contains(w))
+							low[v] = Math.Min(low[v], index[w]);
+					}
+
+				if (low[v] == index[v])
+				{
+					string member;
+					do
+					{
+						member = stack.Pop();
+						onStack.Remove(member);
+						component[member] = componentCount;
+					}
+					while (member != v);
+					componentCount++;
+				}
+			}
+
+			foreach (var b in isBuilding)
+				if (!index.ContainsKey(b))
+					Strong(b);
+
+			var componentRequirers = new Dictionary<int, HashSet<int>>();
+			foreach (var kv in requirers)
+				foreach (var r in kv.Value)
+					if (component[r] != component[kv.Key])
+					{
+						if (!componentRequirers.TryGetValue(component[kv.Key], out var above))
+							componentRequirers[component[kv.Key]] = above = new HashSet<int>();
+						above.Add(component[r]);
+					}
+
+			var componentHeight = new Dictionary<int, int>();
+			var visiting = new HashSet<int>();
+
+			int HeightOf(int c)
+			{
+				if (componentHeight.TryGetValue(c, out var known))
 					return known;
-				if (!visiting.Add(name))
+				if (!visiting.Add(c))
 					return 0;
 
 				var h = 0;
-				if (requirers.TryGetValue(name, out var above))
-					foreach (var r in above)
+				if (componentRequirers.TryGetValue(c, out var higher))
+					foreach (var r in higher)
 						h = Math.Max(h, 1 + HeightOf(r));
 
-				visiting.Remove(name);
-				return height[name] = h;
+				visiting.Remove(c);
+				return componentHeight[c] = h;
 			}
 
+			var height = new Dictionary<string, int>(StringComparer.Ordinal);
 			foreach (var building in isBuilding)
-				HeightOf(building);
+				height[building] = HeightOf(component[building]);
 			return height;
+		}
+
+		static void AddTo(Dictionary<string, List<string>> map, string key, string value)
+		{
+			if (!map.TryGetValue(key, out var list))
+				map[key] = list = new List<string>();
+			list.Add(value);
 		}
 
 		static Dictionary<string, List<string>> ProvidersOf(IReadOnlyDictionary<string, string[]> grants)

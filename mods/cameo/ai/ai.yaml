@@ -717,8 +717,8 @@ Player:
 	# no provider on purpose.
 	BotUnitRoles:
 		RequiresCondition: genericbot
-		# TEMPLATE-ROLES-01 arm-all: armed once on this single instance (no personality instance exists); the tr_tech_req ablation is the off path.
-		TechByRequirement: true
+		# TEMPLATE-ROLES-01: un-armed until the TECH-DEF-01 definition passes (Orchestrator); the row and the tr_tech_req ablation stay.
+		TechByRequirement: false
 	Inherits@aidifficulties: ^AIDifficulties
 	ModularBot@NoobAI:
 		Name: bot_ai.noob

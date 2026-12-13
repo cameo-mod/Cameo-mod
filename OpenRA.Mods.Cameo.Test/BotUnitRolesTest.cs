@@ -301,6 +301,37 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("var statistics = BotUnitRoles.BuildRoleMap(rules, byRequirement, TechTopTiers);"));
 		}
 
+		// TEMPLATE-ROLES-01 F3 (Orchestrator 12-13): a prerequisite cycle (soviet nuclearreactor <-> battlelab) collapses to one component: both get one height,
+		// finite. The superweapon requires the cycle, so the cycle sits one above it.
+		[Test]
+		public void APrerequisiteCycleCollapsesToOneHeight()
+		{
+			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["nuclearreactor"] = new[] { "battlelab_granted" },
+				["battlelab"] = new[] { "reactor_granted" },
+				["superweapon"] = new[] { "battlelab_granted" },
+			};
+			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["nuclearreactor"] = new[] { "reactor_granted" },
+				["battlelab"] = new[] { "battlelab_granted" },
+				["superweapon"] = Array.Empty<string>(),
+			};
+			var height = BotUnitRoles.PrereqHeights(requires, grants, new[] { "nuclearreactor", "battlelab", "superweapon" });
+			Assert.That(height["nuclearreactor"], Is.EqualTo(height["battlelab"]), "the cycle is one component");
+			Assert.That(height["battlelab"], Is.EqualTo(1), "the superweapon requires the cycle, so the cycle sits one above it");
+			Assert.That(height["superweapon"], Is.EqualTo(0));
+		}
+
+		[Test]
+		public void TheLogShowsTheMapTheOwnerReadsAndTheTechValueIsNotALearnable()
+		{
+			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
+			Assert.That(u, Does.Contain("var active = TechOn ? Info.ByRequirement : Info.ByName;"));
+			Assert.That(u, Does.Contain("Not a learnable yet (no learnables row); clamped 1..4."));
+		}
+
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 	}
 }
