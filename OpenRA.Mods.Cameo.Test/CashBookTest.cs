@@ -114,6 +114,11 @@ namespace OpenRA.Mods.Cameo.Test
 			"OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderOpeningLogCA.cs",
 			"OpenRA.Mods.Cameo/Traits/BotModules/BaseRepairBotModule.cs",
 			"OpenRA.Mods.Cameo/Traits/DynamicBotInsurance.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.NwPaygo.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.CashLiveness.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.DecisionLog.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.FirstCopyDue.cs",
 		];
 
 		[TestCaseSource(nameof(ReadThroughFiles))]
@@ -128,6 +133,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(text, Does.Not.Contain("playerResources.Spent"), file);
 			Assert.That(text, Does.Not.Contain("resources.GetCashAndResources"), file);
 			Assert.That(text, Does.Not.Contain(".GiveCash("), file);
+			Assert.That(text, Does.Not.Contain("playerResources.Cash +"), file);
 		}
 	}
 }

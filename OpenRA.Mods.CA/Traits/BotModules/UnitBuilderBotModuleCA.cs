@@ -1752,7 +1752,7 @@ namespace OpenRA.Mods.CA.Traits
 				// request scan and every category visit this pass — no call site can
 				// oversubscribe a slot, cash or headroom another site already claimed.
 				// Discarded when the pass ends; nothing durable. Flag off never allocates.
-				var batch = FairService ? new ProducerServiceBatch(playerResources.GetCashAndResources()) : null;
+				var batch = FairService ? new ProducerServiceBatch(CashLedger.Bank(playerResources)) : null;
 				SeedBatchWithPaygoStarts(batch); // CR-009: the recovery / paygo starts of this visit already hold their slots
 				CashLedgerRow(); // CONSOLIDATE-03 P2 (b), DEV only
 
@@ -1811,7 +1811,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Don't produce if we don't have enough cash
 				// PROD-FIX-01 F-F: pb_no_unit_floor lets an affordable unit through whatever the bank (the batch still gates the spend).
 				var noUnitFloor = NoUnitFloorOn;
-				if (!noUnitFloor && playerResources.Cash + playerResources.Resources < BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean))
+				if (!noUnitFloor && CashLedger.Bank(playerResources) < BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean))
 				{
 					NoteProductionGate("cash_floor", BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean));
 					return;
@@ -1827,7 +1827,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (UnitMixOn)
 					foreach (var queueType in UnitMixDeficitQueues().ToList())
 						BuildUnit(bot, queueType, idleUnitCount < IdleUnitsLimit, false,
-							ProductionSaturationCA.Saturated(playerResources.Cash + playerResources.Resources, BankSaturationThreshold), batch);
+							ProductionSaturationCA.Saturated(CashLedger.Bank(playerResources), BankSaturationThreshold), batch);
 
 				// CONSOLIDATE-01 C8: with ub_first_item_round the category loop runs twice. Round 1 gives every queue its FIRST item (a 4-deep tank queue can no longer take
 				// four items before infantry has one); round 2 is today's loop and fills the depth. Round 1 restores the rotation cursors, so the pass rotates exactly once.
@@ -1881,7 +1881,7 @@ namespace OpenRA.Mods.CA.Traits
 							// while the bank stays at/above the tier bar the MaximiseProductionCash break is skipped.
 							// B6 (addendum 07:23): the saturation verdict reads live cash on the armed path, never the virtual bank.
 							var saturated = ProductionSaturationCA.Saturated(
-								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, (long)playerResources.Cash + playerResources.Resources, batch?.BankLeft), BankSaturationThreshold);
+								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, CashLedger.BankLong(playerResources), batch?.BankLeft), BankSaturationThreshold);
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
@@ -1889,7 +1889,7 @@ namespace OpenRA.Mods.CA.Traits
 
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
 							// so its bank never drops during the pass and only the reserve-gated item checks stop spending (Sonnet LOW 2).
-							var bankNow = (long)playerResources.Cash + playerResources.Resources;
+							var bankNow = CashLedger.BankLong(playerResources);
 							if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
@@ -2131,7 +2131,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var cost = Cost(queue, unit);
-				if (playerResources.GetCashAndResources() < cost || !baseBuilder.TryCommitOpeningDefenseCost(cost))
+				if (CashLedger.Bank(playerResources) < cost || !baseBuilder.TryCommitOpeningDefenseCost(cost))
 					return;
 
 				SetUnitInterval(unit.Name);
@@ -2286,7 +2286,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below the bar.
 					if (saturated && !ProductionSaturationCA.Saturated(
-						playerResources.Cash + playerResources.Resources, BankSaturationThreshold))
+						CashLedger.Bank(playerResources), BankSaturationThreshold))
 						break;
 
 					var unit = buildRandom ?
@@ -2414,7 +2414,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below
 					// the bar. The reserved bank counts — emitted orders are spent cash.
-					if (saturated && !ProductionSaturationCA.Saturated(B6On ? playerResources.Cash + playerResources.Resources : batch.BankLeft, BankSaturationThreshold))
+					if (saturated && !ProductionSaturationCA.Saturated(B6On ? CashLedger.Bank(playerResources) : batch.BankLeft, BankSaturationThreshold))
 					{
 						// B6 gate 17 (C8): saturation ends here; the rest of the fill follows the normal (not saturated) rule. Off = break, today, with
 						// UNIT-PICK's ReserveHeld terminal exactly as before B6 (gate 3 resolution).
@@ -3014,7 +3014,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			mobileReserve.SetStanding(feasible, capacity, poolNeedsReplenish,
-				Info.ReserveMobileProductionShare, playerResources.GetCashAndResources());
+				Info.ReserveMobileProductionShare, CashLedger.Bank(playerResources));
 
 			// TF-2 F1: feed a LIST — same-name queued units must count per instance, a
 			// name-keyed dict would collapse them. F2: after the sweep, producers this
@@ -3052,7 +3052,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		int IBotMobileSpendReserve.MobileSpendFloor =>
 			Info.ReserveMobileProductionShare > 0 && playerResources != null
-				? mobileReserve.Floor(playerResources.GetCashAndResources()) : 0;
+				? mobileReserve.Floor(CashLedger.Bank(playerResources)) : 0;
 
 		int IBotMobileSpendReserve.PaidUnitSharePct => mobileReserve.PaidSharePct();
 

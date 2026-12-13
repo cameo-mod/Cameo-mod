@@ -46,7 +46,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			rollDueSweepTick = now;
-			var alive = FirstCopyDue.Alive(playerResources.GetCashAndResources(), RollParameters.FirstDueCash, FirstDueHasIncome());
+			var alive = FirstCopyDue.Alive(CashLedger.Bank(playerResources), RollParameters.FirstDueCash, FirstDueHasIncome());
 			rollDueNames.Clear();
 			rollDueNames.AddRange(rollDueAt.Keys);
 			foreach (var name in rollDueNames)

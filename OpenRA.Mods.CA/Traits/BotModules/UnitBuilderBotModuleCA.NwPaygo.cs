@@ -191,7 +191,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var hasLongMcvOpportunity = !hasYard
 				|| player.PlayerActor.TraitsImplementing<IBotMcvExpansionOpportunityProvider>().Any(p => p.HasLongMcvOpportunity());
-			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow(), hasLongMcvOpportunity);
+			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity);
 		}
 
 		/// <summary>MCV-DELAY-01: the one yard test. True when no construction yard type is configured, or when a live one of the player's exists. Admission and the paygo MCV delay both read it.</summary>
@@ -297,7 +297,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var best = queues[index];
 #if CAMEO_DEV_LOGGING
-			var cash = playerResources.GetCashAndResources();
+			var cash = CashLedger.Bank(playerResources);
 			if (cash < costs[index])
 				Log.Write("debug", $"AI ({player.ClientIndex}): PAYGO admitted {intent.Name} in {best.Info.Type} at cash {cash} < price {costs[index]}, tick {world.WorldTick}");
 #endif
