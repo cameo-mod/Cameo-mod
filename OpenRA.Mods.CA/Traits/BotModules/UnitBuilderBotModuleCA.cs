@@ -4233,48 +4233,23 @@ namespace OpenRA.Mods.CA.Traits
 			var currentCount = 0;
 			var isAirToAir = Info.AirToAirUnits.Contains(actorInfo.Name);
 
-			// One pass over our own and allied aircraft (own/allied actors are always visible: not a fog read). UB-PICK-FU-01 (b): plain loops over the
-			// cached list, no per-candidate lists and no LINQ. ownAircraft = own aircraft with a Buildable trait; numAirToAirUnits = own air-to-air aircraft.
-			var alliedAircraft = AlliedAircraftNow(live);
-			var ownAircraft = 0;
-			var numAirToAirUnits = 0;
-			foreach (var a in alliedAircraft)
-			{
-				if (a.Owner != player)
-					continue;
-
-				if (FactsOf(a.Info).IsBuildable)
-					ownAircraft++;
-
-				// N1 (Sonnet review of 0218435a4): the air-to-air count is read only under MaintainAirSuperiority.
-				if (Info.MaintainAirSuperiority && Info.AirToAirUnits.Contains(a.Info.Name))
-					numAirToAirUnits++;
-			}
-
-			// CA F2p2 (71754fc06): aircraft already in a production queue count towards the limit.
-			var queued = CountQueued ? QueuedAircraftNow(!Info.MaintainAirSuperiority || !isAirToAir, live) : null;
+			// PERF-HOT-01 (U:3518,4153-4192): the fleet counts are read once per world tick (AircraftFleetTally), not once per candidate. A live entry recounts.
+			var fleet = live ? FleetTally(true) : fleetTallyCache.Get(world.WorldTick, fleetTallyFn ??= new Func<AircraftFleetTally>(() => FleetTally(false)));
+			var ownAircraft = fleet.OwnBuildable;
+			var numAirToAirUnits = fleet.OwnAirToAir;
 
 			if (Info.MaintainAirSuperiority)
 			{
 				if (isAirToAir)
 				{
 					currentCount = numAirToAirUnits;
-					var numFriendlyAirToAirUnits = 0;
-					foreach (var a in alliedAircraft)
-						if (a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && Info.AirToAirUnits.Contains(a.Info.Name))
-							numFriendlyAirToAirUnits++;
-
+					var numFriendlyAirToAirUnits = fleet.FriendlyAirToAir;
 					var numEnemyAirThreatUnits = EnemyAirThreatCountNow(live);
 
 					if (CountQueued)
 					{
 						// Upstream: friendly (allied) A2A plus everything queued by the team is the current count.
-						var queuedAirToAir = 0;
-						foreach (var n in queued)
-							if (Info.AirToAirUnits.Contains(n))
-								queuedAirToAir++;
-
-						currentCount = numFriendlyAirToAirUnits + queuedAirToAir;
+						currentCount = numFriendlyAirToAirUnits + fleet.QueuedAllAirToAir;
 					}
 
 					limit = AirLimits.AirSuperiorityLimit(limit, numEnemyAirThreatUnits, numFriendlyAirToAirUnits, CountQueued, maxAirSuperiority);
@@ -4283,16 +4258,14 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					currentCount = ownAircraft - numAirToAirUnits;
 					if (CountQueued)
-						foreach (var n in queued)
-							if (!Info.AirToAirUnits.Contains(n))
-								currentCount++;
+						currentCount += fleet.QueuedOwnTotal - fleet.QueuedOwnAirToAir;
 				}
 			}
 			else
 			{
 				currentCount = ownAircraft;
 				if (CountQueued)
-					currentCount += queued.Count;
+					currentCount += fleet.QueuedOwnTotal;
 			}
 
 			return currentCount + pendingDelta < limit;
@@ -4333,6 +4306,57 @@ namespace OpenRA.Mods.CA.Traits
 			queuedOwnAircraftCache.Reset();
 			queuedAllAircraftCache.Reset();
 			enemyAirThreatCache.Reset();
+			fleetTallyCache.Reset();
+		}
+
+		// PERF-HOT-01: the fleet counts of one read (live, or the tick caches). Each loop is the one CanBuildMoreOfAircraft ran per candidate before this change.
+		sealed class AircraftFleetTally
+		{
+			public int OwnBuildable;
+			public int OwnAirToAir;
+			public int FriendlyAirToAir;
+			public int QueuedOwnTotal;
+			public int QueuedOwnAirToAir;
+			public int QueuedAllAirToAir;
+		}
+
+		Func<AircraftFleetTally> fleetTallyFn;
+		readonly TickCacheCA<AircraftFleetTally> fleetTallyCache = new();
+
+		AircraftFleetTally FleetTally(bool live)
+		{
+			var t = new AircraftFleetTally();
+			foreach (var a in AlliedAircraftNow(live))
+			{
+				if (a.Owner == player)
+				{
+					if (FactsOf(a.Info).IsBuildable)
+						t.OwnBuildable++;
+
+					// N1 (Sonnet review of 0218435a4): the air-to-air count is read only under MaintainAirSuperiority.
+					if (Info.MaintainAirSuperiority && Info.AirToAirUnits.Contains(a.Info.Name))
+						t.OwnAirToAir++;
+				}
+
+				if (Info.MaintainAirSuperiority && a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && Info.AirToAirUnits.Contains(a.Info.Name))
+					t.FriendlyAirToAir++;
+			}
+
+			if (CountQueued)
+			{
+				foreach (var n in QueuedAircraftNow(true, live))
+				{
+					t.QueuedOwnTotal++;
+					if (Info.AirToAirUnits.Contains(n))
+						t.QueuedOwnAirToAir++;
+				}
+				if (Info.MaintainAirSuperiority)
+					foreach (var n in QueuedAircraftNow(false, live))
+						if (Info.AirToAirUnits.Contains(n))
+							t.QueuedAllAirToAir++;
+			}
+
+			return t;
 		}
 
 		List<Actor> WalkAlliedAircraft() => AIUtils.GetActorsWithTrait<Aircraft>(player.World)

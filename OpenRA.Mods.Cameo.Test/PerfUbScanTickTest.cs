@@ -48,8 +48,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void CanBuildMoreOfAircraftReadsTheTickCachesNotTheWorld()
 		{
 			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
-			Assert.That(u, Does.Contain("var alliedAircraft = AlliedAircraftNow(live);"));
-			Assert.That(u, Does.Contain("var queued = CountQueued ? QueuedAircraftNow(!Info.MaintainAirSuperiority || !isAirToAir, live) : null;"));
+			Assert.That(u, Does.Contain("foreach (var a in AlliedAircraftNow(live))"));
+			Assert.That(u, Does.Contain("foreach (var n in QueuedAircraftNow(true, live))"));
 			Assert.That(u, Does.Contain("var numEnemyAirThreatUnits = EnemyAirThreatCountNow(live);"));
 			Assert.That(u, Does.Not.Contain("var alliedAircraft = AIUtils.GetActorsWithTrait<Aircraft>(player.World)"));
 		}
@@ -79,7 +79,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(tick.IndexOf("ResetAircraftTickCaches();", StringComparison.Ordinal),
 				Is.LessThan(tick.IndexOf("UbVisitBegin();", StringComparison.Ordinal)), "the reset comes before the visit");
 			var reset = Section(u, "void ResetAircraftTickCaches()", "List<Actor> WalkAlliedAircraft()");
-			foreach (var cache in new[] { "alliedAircraftCache", "queuedOwnAircraftCache", "queuedAllAircraftCache", "enemyAirThreatCache" })
+			foreach (var cache in new[] { "alliedAircraftCache", "queuedOwnAircraftCache", "queuedAllAircraftCache", "enemyAirThreatCache", "fleetTallyCache" })
 				Assert.That(reset, Does.Contain(cache + ".Reset();"), cache);
 		}
 
@@ -97,16 +97,47 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void CanBuildMoreOfAircraftCountsWithPlainLoopsAndTypeFacts()
 		{
-			// UB-PICK-FU-01 (b, c): the per-candidate count is loops over the cached list, and the Buildable fact comes from the per-type table.
+			// UB-PICK-FU-01 (b, c) with PERF-HOT-01: the candidate body reads one fleet tally; the loops and the Buildable fact live in FleetTally.
 			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
 			var body = Section(u, "bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta, bool live = false)", "// Names of aircraft sitting in production queues");
 			Assert.That(body, Does.Not.Contain(".Where("), "no per-candidate LINQ");
 			Assert.That(body, Does.Not.Contain(".ToList()"));
 			Assert.That(body, Does.Not.Contain(".Count("), "the counts are loops");
+			Assert.That(body, Does.Not.Contain("foreach"), "the candidate body walks no list; the tally does");
 			Assert.That(body, Does.Not.Contain("HasTraitInfo<BuildableInfo>()"), "the Buildable fact comes from the type table");
-			Assert.That(body, Does.Contain("foreach (var a in alliedAircraft)"));
-			Assert.That(body, Does.Contain("FactsOf(a.Info).IsBuildable"));
+			Assert.That(body, Does.Contain("var fleet = live ? FleetTally(true) : fleetTallyCache.Get(world.WorldTick, fleetTallyFn ??= new Func<AircraftFleetTally>(() => FleetTally(false)));"));
 			Assert.That(body, Does.Contain("FactsOf(actorInfo).IsAircraft"));
+
+			var fleet = Section(u, "AircraftFleetTally FleetTally(bool live)", "List<Actor> WalkAlliedAircraft()");
+			Assert.That(fleet, Does.Not.Contain(".Where("), "no LINQ in the tally");
+			Assert.That(fleet, Does.Not.Contain(".Count("), "the tally counts are loops");
+			Assert.That(fleet, Does.Contain("foreach (var a in AlliedAircraftNow(live))"));
+			Assert.That(fleet, Does.Contain("FactsOf(a.Info).IsBuildable"));
+			Assert.That(fleet, Does.Contain("foreach (var n in QueuedAircraftNow(true, live))"));
+		}
+
+		// PERF-HOT-01 equivalence (source pin): the candidate formulas read the tally fields with the arithmetic the per-candidate walk used.
+		[Test]
+		public void FleetTallyFeedsTheSameCountsAsThePerCandidateWalk()
+		{
+			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
+			var body = Section(u, "bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta, bool live = false)", "// Names of aircraft sitting in production queues");
+			// Air superiority, air-to-air candidate: friendly A2A plus all queued A2A (allied queues included).
+			Assert.That(body, Does.Contain("currentCount = numFriendlyAirToAirUnits + fleet.QueuedAllAirToAir;"));
+			Assert.That(body, Does.Contain("var numFriendlyAirToAirUnits = fleet.FriendlyAirToAir;"));
+			// Air superiority, other candidate: own aircraft less own A2A, plus own queued non-A2A.
+			Assert.That(body, Does.Contain("currentCount = ownAircraft - numAirToAirUnits;"));
+			Assert.That(body, Does.Contain("currentCount += fleet.QueuedOwnTotal - fleet.QueuedOwnAirToAir;"));
+			// No air superiority: own aircraft plus own queued.
+			Assert.That(body, Does.Contain("currentCount = ownAircraft;"));
+			Assert.That(body, Does.Contain("currentCount += fleet.QueuedOwnTotal;"));
+
+			var fleet = Section(u, "AircraftFleetTally FleetTally(bool live)", "List<Actor> WalkAlliedAircraft()");
+			// The allied queues are read for the air-to-air pool only under MaintainAirSuperiority, and the A2A own count too (N1).
+			Assert.That(fleet, Does.Contain("if (Info.MaintainAirSuperiority)\n"));
+			Assert.That(fleet, Does.Contain("foreach (var n in QueuedAircraftNow(false, live))"));
+			Assert.That(fleet, Does.Contain("if (Info.MaintainAirSuperiority && Info.AirToAirUnits.Contains(a.Info.Name))"));
+			Assert.That(fleet, Does.Contain("if (CountQueued)"));
 		}
 
 		[Test]
