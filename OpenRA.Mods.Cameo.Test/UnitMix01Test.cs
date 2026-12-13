@@ -123,6 +123,23 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("cashBook.Configure(Info.UpgradeServiceQueues, baseBuilder?.Info.BuildingQueues, baseBuilder?.Info.DefenseQueues);"));
 			Assert.That(u, Does.Contain(": (exclBase ? CashScope.ExclBase : CashScope.All);"), "the legacy figure (scope All) stays when both floors are off");
 
+			// F2 (CASH-ONE S2): the scope rules live in CashBook now. The three exclusion lines and the ORDER of the four scans entries are the rule: the index is the CashScope
+			// value, so swapping scans[1] and scans[2] would feed the unit figure the upgrade-only exclusion and let building and defence queues back in.
+			var b = Source("mods/CA/Traits/BotModules/BotModuleLogic/CashBook.cs");
+			Assert.That(b, Does.Contain("excludesUpgrades = t => Array.IndexOf(upgradeQueues, t) >= 0;"));
+			Assert.That(b, Does.Contain("excludesBase = t => buildingQueues.Contains(t) || defenceQueues.Contains(t);"));
+			Assert.That(b, Does.Contain("excludesBoth = t => excludesUpgrades(t) || excludesBase(t);"));
+			var order = new[]
+			{
+				"() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner),",
+				"() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, excludesUpgrades),",
+				"() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, excludesBase),",
+				"() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, excludesBoth),",
+			}.Select(l => b.IndexOf(l, StringComparison.Ordinal)).ToArray();
+			Assert.That(order, Has.All.GreaterThanOrEqualTo(0), "all four scans entries exist");
+			Assert.That(order, Is.Ordered, "scans[0..3] = All, ExclUpgrades, ExclBase, ExclUpgradesAndBase (the CashScope values)");
+			Assert.That(b, Does.Contain("public enum CashScope { All = 0, ExclUpgrades = 1, ExclBase = 2, ExclUpgradesAndBase = 3 }"));
+
 			var s = Source("mods/CA/Traits/BotModules/BotModuleLogic/SpendCommitmentsCA.cs");
 			Assert.That(s, Does.Contain("public static long UnpaidQueued(World world, Player player) => UnpaidQueued(world, player, null);"));
 			Assert.That(s, Does.Contain("if (exclude != null && exclude(pair.Trait.Info.Type))"));

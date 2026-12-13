@@ -101,7 +101,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void OrdersNotedInATickLeaveWithTheTick()
 		{
-			var core = new CashBookCore();
+			var core = new CashBookCore(1);
 			Assert.That(core.OrderedIn(5), Is.EqualTo(0));
 			core.NoteOrdered(5, 300);
 			core.NoteOrdered(5, 150);
