@@ -4246,7 +4246,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (FactsOf(a.Info).IsBuildable)
 					ownAircraft++;
 
-				if (Info.AirToAirUnits.Contains(a.Info.Name))
+				// N1 (Sonnet review of 0218435a4): the air-to-air count is read only under MaintainAirSuperiority.
+				if (Info.MaintainAirSuperiority && Info.AirToAirUnits.Contains(a.Info.Name))
 					numAirToAirUnits++;
 			}
 
