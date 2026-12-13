@@ -376,6 +376,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Prior of the learned knob crawl.corridor_sample_nodes (bounds 4..16): how many route nodes the corridor threat reading samples.")]
 		public readonly int CrawlCorridorSampleNodes = 8;
 
+		[Desc("CRAWL FULL COMMIT S3 (review ruling B1 b): prior of the learned knob crawl.corridor_memory_ticks, the oldest memory (ticks since the region's newest sighting) the route",
+			"reading of CrawlAdmissionCorridor counts. Older memory counts as unknown, so an old sighting decays out of the reading. Clamped to 250..7500.")]
+		public readonly int CrawlCorridorMemoryTicks = 1500;
+
 		[Desc("CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4): the queue probes the crawl's forward search before it claims the link.",
 			"A proven exhaustion refuses the claim of the crawl want, so the cash stays and the QUEUE-BUSY rescue starts the next legal item by need (the target parks as CrawlLinkNoAdvance does); when the rescue finds nothing,",
 			"the link starts as on master if it is affordable and a legal base cell exists. A found cell is re-tested and reused at placement (row crawl_link_probe). Only on a queue whose QUEUE-BUSY rescue is on.",
@@ -6032,6 +6036,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			safetyRefusal = null;
 			safetyThreatRefused = false;
 			safetyParityRefused = false;
+			NoteCrawlAdmissionSource(CrawlAdmissionRule.SourceNone, 0);
 
 			// (d) the corridor watch — own buildable-area cells near the frontier->aim segment whose
 			// disappearance since the last re-plan is a lost link; a farmed cell parks this target's
@@ -6118,13 +6123,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (crawlTargetEdge.HasValue)
 					threat = Math.Max(threat, threatProviders.MergedThreatAt(crawlTargetEdge.Value));
 
-				// CRAWL FULL COMMIT S3 (row crawl_admission_corridor, D5 ii): the highest remembered threat on the route nodes to the goal counts, not only the two ends.
+				// CRAWL FULL COMMIT S3 (row crawl_admission_corridor, D5 ii; review ruling B1 a): only the threat at these two ends can hold the link. The route reading is taken
+				// after they admit it and only ever asks for an escort.
 				var corridorOn = CrawlAdmissionCorridorOn;
-				if (corridorOn)
-					threat = Math.Max(threat, CrawlCorridorThreat());
-
 				if (threat > 0)
 				{
+					NoteCrawlAdmissionSource(CrawlAdmissionRule.SourceEnds, 0);
 					var cover = FrontCoverValue(frontier.Value, defences);
 					if (Info.FrontCoverMinValue > 0 && cover < Info.FrontCoverMinValue && defence.Info != null)
 					{
@@ -6136,7 +6140,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 					// D5 (ii): a link that lands inside existing cover is not held by the guard test (row crawl_cover_aim reads the cover at the aim).
 					if (corridorOn && CrawlCorridorCoverLifts(threat, defences))
+					{
+						NoteCrawlAdmissionSource(CrawlAdmissionRule.SourceAimCover, 0);
 						return true;
+					}
 
 					var guardRadiusSq = (long)Info.GuardRadiusCells * Info.GuardRadiusCells;
 					var guard = guards.Where(g => (g.Cell - frontier.Value).LengthSquared <= guardRadiusSq).Sum(g => g.Value);
@@ -6148,6 +6155,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						return RefuseSafety($"front contested (guard {guard} vs {threat})");
 					}
 				}
+
+				// D5 (ii), ruling B1 (a): recent remembered threat on the route beyond the two ends asks for an escort. It never refuses, demands a tower or starts the pause clock.
+				if (corridorOn)
+					RequestCrawlCorridorEscort(frontier.Value, threat, link.Cost, guards, tick);
 			}
 
 			return true;

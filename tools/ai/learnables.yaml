@@ -1442,6 +1442,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.corridor_memory_ticks:
+        rank: 300
+        name: Oldest memory (ticks since the region's newest sighting) the crawl's route reading counts as threat; older memory is unknown (CRAWL FULL COMMIT S3 D5 ii, review ruling B1 b, ablation row crawl_admission_corridor)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlAdmissionGate.cs:ExpansionPlannerBotModule; CrawlAdmissionRule.cs:CrawlAdmissionRule
+        knob: CrawlCorridorMemoryTicks
+        bounds: min=250,max=7500,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.crawl_admission_rows,S.corridor_max_threat,S.crawl_links_lost,E.outcome,personality
+        credit_metric: crawl_links_kept_per_link_placed_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     crawl.contest_line_permille:
         rank: 89
         name: Engage line, per mille of the observed enemy strength at an enemy-settled field the own army must reach for the crawl to contest the field instead of yielding it (CRAWL-LEARN-01 F6d, ablation row crawl_contest; prior = the OUTMATCH engagement commit 1100 + 20 (r + 1) with r the difficulty rank)

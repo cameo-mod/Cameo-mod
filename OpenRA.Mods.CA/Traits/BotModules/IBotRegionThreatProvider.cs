@@ -30,6 +30,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// defence answers 0 and stays out of the army-only read. <see cref="RememberedEnemyThreatAt"/> is unchanged.
 		/// </summary>
 		int RememberedArmyThreatAt(CPos cell) => 0;
+
+		/// <summary>
+		/// The same reading, counting only memory whose newest sighting is at most <paramref name="maxAgeTicks"/> old. A provider that keeps no sighting age answers with the plain
+		/// reading, so a consumer of this member must never let it hold a decision for good on its own.
+		/// </summary>
+		int RememberedEnemyThreatAt(CPos cell, int maxAgeTicks) => RememberedEnemyThreatAt(cell);
 	}
 
 	/// <summary>
@@ -66,6 +72,23 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var provider in providers)
 				if (provider != null && provider.IsTraitEnabled())
 					threat = Math.Max(threat, provider.RememberedArmyThreatAt(cell));
+
+			return threat;
+		}
+
+		/// <summary>The same merge over the recency-bounded reading: memory older than <paramref name="maxAgeTicks"/> counts as unknown (0).</summary>
+		public static int MergedRecentThreatAt(this IBotRegionThreatProvider[] providers, CPos cell, int maxAgeTicks)
+		{
+			var threat = 0;
+			if (providers == null)
+				return threat;
+
+			for (var i = 0; i < providers.Length; i++)
+			{
+				var provider = providers[i];
+				if (provider != null && provider.IsTraitEnabled())
+					threat = Math.Max(threat, provider.RememberedEnemyThreatAt(cell, maxAgeTicks));
+			}
 
 			return threat;
 		}

@@ -35,6 +35,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static int ClampPeakHoldTicks(int ticks) => Math.Clamp(ticks, MinPeakHoldTicks, MaxPeakHoldTicks);
 		public static int ClampSampleNodes(int nodes) => Math.Clamp(nodes, MinSampleNodes, MaxSampleNodes);
 
+		// Ruling B1 (b): the route reading counts only memory this recent. The bounds are safety clamps: at least one planner knob refresh, at most the scout danger decay.
+		public const string MemoryTicksKnob = "crawl.corridor_memory_ticks";
+		public const int MemoryTicksPrior = 1500;
+		public const int MinMemoryTicks = 250;
+		public const int MaxMemoryTicks = 7500;
+
+		public static int ClampMemoryTicks(int ticks) => Math.Clamp(ticks, MinMemoryTicks, MaxMemoryTicks);
+
+		// ---- ruling B1 (a): what decided the contested-front step (DEV row crawl_admission, field decided_by) ----
+
+		public const string SourceNone = "none";
+		public const string SourceEnds = "ends";
+		public const string SourceAimCover = "aim_cover";
+		public const string SourceCorridorGuarded = "corridor_guarded";
+		public const string SourceCorridorEscort = "corridor_escort";
+
+		/// <summary>
+		/// Ruling B1 (a): the route reading matters only where it exceeds the threat at the two ends (the ends already had their own test). It never holds the link: the caller
+		/// asks for an escort when the guard does not outweigh it, and the link goes on.
+		/// </summary>
+		public static bool CorridorBeyondEnds(int endsThreat, int corridorThreat) => corridorThreat > Math.Max(0, endsThreat);
+
+		/// <summary>The decided-by value of a route reading that exceeds the ends: an escort is asked for when the guard does not outweigh it.</summary>
+		public static string CorridorSource(int guard, int corridorThreat, int guardPercent) =>
+			ExpansionPlannerBotModule.FrontGuardAdmits(guard, corridorThreat, guardPercent) ? SourceCorridorGuarded : SourceCorridorEscort;
+
 		// ---- D5 (i), interim until the enemy estimate is live: the enemy's remembered army, held at its recent peak ----
 
 		/// <summary>The held peak of one enemy's remembered army value. Default = nothing seen yet.</summary>

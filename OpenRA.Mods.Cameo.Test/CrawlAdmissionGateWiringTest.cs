@@ -90,20 +90,36 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheContestedFrontReadsTheRouteNodesOnlyWithTheRowOn()
+		public void TheRouteReadingNeverHoldsItOnlyAsksForAnEscort()
 		{
 			var safety = Safety();
 			var ends = safety.IndexOf("threat = Math.Max(threat, threatProviders.MergedThreatAt(crawlTargetEdge.Value));", StringComparison.Ordinal);
-			var corridor = safety.IndexOf("var corridorOn = CrawlAdmissionCorridorOn;\n\t\t\t\tif (corridorOn)\n\t\t\t\t\tthreat = Math.Max(threat, CrawlCorridorThreat());", StringComparison.Ordinal);
-			var test = safety.IndexOf("if (threat > 0)", StringComparison.Ordinal);
+			var test = safety.IndexOf("var corridorOn = CrawlAdmissionCorridorOn;\n\t\t\t\tif (threat > 0)", StringComparison.Ordinal);
+			var contested = safety.IndexOf("return RefuseSafety($\"front contested (guard {guard} vs {threat})\");", StringComparison.Ordinal);
+			var escort = safety.IndexOf("if (corridorOn)\n\t\t\t\t\tRequestCrawlCorridorEscort(frontier.Value, threat, link.Cost, guards, tick);", StringComparison.Ordinal);
 			Assert.That(ends, Is.GreaterThanOrEqualTo(0));
-			Assert.That(corridor, Is.GreaterThan(ends), "the corridor only ever raises the threat the two ends gave");
-			Assert.That(test, Is.GreaterThan(corridor));
+			Assert.That(test, Is.GreaterThan(ends), "review ruling B1 (a): the tests that can hold read the threat at the two ends only");
+			Assert.That(contested, Is.GreaterThan(test));
+			Assert.That(escort, Is.GreaterThan(contested), "the route reading comes after the two ends admitted the link");
+			Assert.That(safety, Does.Not.Contain("threat = Math.Max(threat, CrawlCorridorThreat());"), "the route threat is never mixed into the threat that can refuse");
 
-			var read = Section(Gate(), "int CrawlCorridorThreat()", "bool CrawlCorridorCoverLifts(");
+			// The escort request: no refusal, no tower demand, no pause clock.
+			var request = Section(Gate(), "void RequestCrawlCorridorEscort(", "bool CrawlCorridorCoverLifts(");
+			Assert.That(request, Does.Contain("if (!CrawlAdmissionRule.CorridorBeyondEnds(endsThreat, corridor))\n\t\t\t\treturn;"));
+			Assert.That(request, Does.Contain("if (source == CrawlAdmissionRule.SourceCorridorEscort)\n\t\t\t\tprotectionRequests.Add(new BotProtectionRequest(frontier,"));
+			Assert.That(request, Does.Contain("NoteCrawlAdmissionSource(source, corridor);"), "logged: the DEV row crawl_admission shows decided_by");
+			Assert.That(request, Does.Not.Contain("RefuseSafety").And.Not.Contain("safetyThreatRefused").And.Not.Contain("wantedFrontDefence").And.Not.Contain("frontDefenceCell"));
+
+			Assert.That(CrawlAdmissionRule.CorridorBeyondEnds(0, 900), Is.True, "threat on the route only");
+			Assert.That(CrawlAdmissionRule.CorridorBeyondEnds(900, 900), Is.False, "the ends already tested this much");
+			Assert.That(CrawlAdmissionRule.CorridorBeyondEnds(0, 0), Is.False);
+			Assert.That(CrawlAdmissionRule.CorridorSource(0, 900, 110), Is.EqualTo(CrawlAdmissionRule.SourceCorridorEscort));
+			Assert.That(CrawlAdmissionRule.CorridorSource(990, 900, 110), Is.EqualTo(CrawlAdmissionRule.SourceCorridorGuarded));
+
+			var read = Section(Gate(), "int CrawlCorridorThreat()", "void RequestCrawlCorridorEscort(");
 			Assert.That(read, Does.Contain("if (Target == null || crawlRouteSearch == null || crawlRouteGoal != Target.Value.Index)\n\t\t\t\treturn 0;"), "no route for this target: nothing added");
 			Assert.That(read, Does.Contain("var index = CrawlAdmission.SampleIndex(crawlRouteBestAttached, path.Count, nodes, k);"), "the same nodes the DEV row crawl_admission samples");
-			Assert.That(read, Does.Contain("max = Math.Max(max, threatProviders.MergedThreatAt(path[index]));"), "the fog-honest merged threat grid");
+			Assert.That(read, Does.Contain("max = Math.Max(max, threatProviders.MergedRecentThreatAt(path[index], memory));"), "the fog-honest merged threat grid, recent memory only");
 			Assert.That(read, Does.Not.Contain("world.Actors").And.Not.Contain("FindActorsInCircle"), "no world scan");
 		}
 
@@ -112,7 +128,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var safety = Safety();
 			var uncovered = safety.IndexOf("return RefuseSafety($\"front uncovered ({cover}<{Info.FrontCoverMinValue})\");", StringComparison.Ordinal);
-			var lift = safety.IndexOf("if (corridorOn && CrawlCorridorCoverLifts(threat, defences))\n\t\t\t\t\t\treturn true;", StringComparison.Ordinal);
+			var lift = safety.IndexOf("if (corridorOn && CrawlCorridorCoverLifts(threat, defences))\n\t\t\t\t\t{\n\t\t\t\t\t\tNoteCrawlAdmissionSource(CrawlAdmissionRule.SourceAimCover, 0);\n\t\t\t\t\t\treturn true;", StringComparison.Ordinal);
 			var guard = safety.IndexOf("if (!FrontGuardAdmits(guard, threat, Info.FrontGuardPercent))", StringComparison.Ordinal);
 			Assert.That(uncovered, Is.GreaterThanOrEqualTo(0));
 			Assert.That(lift, Is.GreaterThan(uncovered), "the front-defence demand of an uncovered frontier still comes first");
@@ -130,6 +146,52 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheRouteReadingCountsOnlyRecentMemory()
+		{
+			// Review ruling B1 (b): a learned recency window, so one old sighting decays out of the reading.
+			Assert.That(Planner(), Does.Contain("public readonly int CrawlCorridorMemoryTicks = 1500;"));
+			Assert.That(Gate(), Does.Contain(
+				"corridorMemoryTicks = RefineryLearn.Resolve(RefineryKnobs, CrawlAdmissionRule.MemoryTicksKnob, CrawlAdmissionRule.ClampMemoryTicks(Info.CrawlCorridorMemoryTicks),\n\t\t\t\t\t\tCrawlAdmissionRule.MinMemoryTicks, CrawlAdmissionRule.MaxMemoryTicks);"));
+			Assert.That(CrawlAdmissionRule.MemoryTicksKnob, Is.EqualTo("crawl.corridor_memory_ticks"));
+			Assert.That(CrawlAdmissionRule.ClampMemoryTicks(0), Is.EqualTo(250));
+			Assert.That(CrawlAdmissionRule.ClampMemoryTicks(30000), Is.EqualTo(7500));
+
+			var registry = Source("packaging/learnables.yaml");
+			var row = Section(registry, "\n    crawl.corridor_memory_ticks:", "\n    crawl.contest_line_permille:");
+			Assert.That(row, Does.Contain("        rank: 300\n"));
+			Assert.That(row, Does.Contain("        knob: CrawlCorridorMemoryTicks\n"));
+			Assert.That(row, Does.Contain("        bounds: min=250,max=7500,safety_floor=250,unit=ticks\n"));
+			Assert.That(row, Does.Contain("        prior: 1500\n"));
+
+			// The providers: region memory by the region's newest sighting, scout danger marks by the mark's age. A provider without an age answers with the plain reading.
+			var seam = Source("mods/CA/Traits/BotModules/IBotRegionThreatProvider.cs");
+			Assert.That(seam, Does.Contain("int RememberedEnemyThreatAt(CPos cell, int maxAgeTicks) => RememberedEnemyThreatAt(cell);"));
+			Assert.That(seam, Does.Contain("threat = Math.Max(threat, provider.RememberedEnemyThreatAt(cell, maxAgeTicks));"));
+			var master = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
+			Assert.That(master, Does.Contain("if (index < enemyRegions.Length && RecentRegion(enemyRegions[index], tick, maxAgeTicks))"));
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs"), Does.Contain(
+				"return dangerByRegion.TryGetValue(index, out var mark) && world.WorldTick - mark.Tick <= maxAgeTicks ? DangerAt(index) : 0;"));
+
+			var old = new RegionMemory.Region { ArmyValue = 900, LastSeenTick = 1000 };
+			Assert.That(MasterAiBotModule.RecentRegion(old, 2500, 1500), Is.True, "exactly at the window");
+			Assert.That(MasterAiBotModule.RecentRegion(old, 2501, 1500), Is.False, "one tick past it: unknown, the old sighting has decayed out");
+			Assert.That(MasterAiBotModule.RecentRegion(null, 0, 1500), Is.False);
+		}
+
+		[Test]
+		public void TheDevRowNamesWhatDecided()
+		{
+			// Review N1/N4: decided_by (none, ends, aim_cover = the loosening, corridor_guarded, corridor_escort) is part of the row key, so each change writes a row.
+			var row = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlAdmission.cs");
+			Assert.That(row, Does.Contain("var key = field + \"|\" + verdict + \"|\" + deciding + \"|\" + crawlAdmissionSource;"));
+			Assert.That(row, Does.Contain(".Str(\"decided_by\", crawlAdmissionSource)"));
+			Assert.That(row, Does.Contain(".Int(\"corridor_recent\", crawlAdmissionCorridorRecent)"));
+			Assert.That(row, Does.Contain(".Int(\"corridor_memory_ticks\", corridorMemoryTicks)"));
+			Assert.That(Safety(), Does.Contain("safetyParityRefused = false;\n\t\t\tNoteCrawlAdmissionSource(CrawlAdmissionRule.SourceNone, 0);"), "reset at each gate pass");
+			Assert.That(Safety(), Does.Contain("NoteCrawlAdmissionSource(CrawlAdmissionRule.SourceEnds, 0);"));
+		}
+
+		[Test]
 		public void TheSampleCountIsALearnedKnobWithARegistryRow()
 		{
 			Assert.That(Planner(), Does.Contain("public readonly int CrawlCorridorSampleNodes = 8;"));
@@ -138,7 +200,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(CrawlAdmissionRule.SampleNodesKnob, Is.EqualTo("crawl.corridor_sample_nodes"));
 
 			var registry = Source("packaging/learnables.yaml");
-			var row = Section(registry, "\n    crawl.corridor_sample_nodes:", "\n    crawl.contest_line_permille:");
+			var row = Section(registry, "\n    crawl.corridor_sample_nodes:", "\n    crawl.corridor_memory_ticks:");
 			Assert.That(row, Does.Contain("        knob: CrawlCorridorSampleNodes\n"));
 			Assert.That(row, Does.Contain("        bounds: min=4,max=16,safety_floor=4,unit=nodes\n"));
 			Assert.That(row, Does.Contain("        prior: 8\n"));

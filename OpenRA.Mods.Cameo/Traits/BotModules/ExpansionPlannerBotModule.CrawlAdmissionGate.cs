@@ -17,10 +17,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	// CRAWL_FULL_COMMIT_DESIGN_02 slice S3 part b: the safety gate (UpdateCrawlSafety) reads two honest inputs of design D5 behind two rows. The pure rules are CrawlAdmissionRule.
 	//   - crawl_cover_aim (D5 iv): the MIDDLE-01 parity exemption reads the own defence cover at the AIM, the cell the next link lands on, not at the frontier. A tower the crawl
 	//     placed at its own head no longer exempts the next link beyond it; a link that lands inside existing cover stays exempt. No aim = no exemption.
-	//   - crawl_admission_corridor (D5 ii): the contested-front gate reads the highest remembered threat on the route nodes from the farthest attached node to the goal (the same
-	//     CrawlRoute path the DEV row crawl_admission already samples), not only the frontier and the aim. With crawl_cover_aim on too, a link that lands inside cover passes the
-	//     guard test ("corridor threat above the guard with no cover" is what contests the front).
-	// Both read the fog-honest merged threat grid and own buildings only. Cost per plan: at most crawl.corridor_sample_nodes (4..16) grid reads; nothing per tick, no allocation.
+	//   - crawl_admission_corridor (D5 ii): the contested-front step also reads the highest RECENT remembered threat on the route nodes from the farthest attached node to the goal
+	//     (the same CrawlRoute path the DEV row crawl_admission samples). Review ruling B1 (R_CRAWL_S3B_8DBF92B5_ORCH_01): that reading NEVER holds a link, demands a tower or
+	//     starts the pause clock; where it exceeds the threat at the two ends and the guard does not outweigh it, it publishes an escort request and the link goes on. Only the
+	//     threat at the frontier or the aim can hold. It counts only memory at most crawl.corridor_memory_ticks old, so an old sighting decays out of it. With crawl_cover_aim on
+	//     too, a link that lands inside cover is not held by the guard test of the two ends (a loosening; the DEV row shows it as decided_by aim_cover).
+	// Both read the fog-honest merged threat grid and own buildings only. Cost per plan: at most crawl.corridor_sample_nodes (4..16) grid reads and one pass over the guards;
+	// nothing per tick.
 	// Not in this part (S3-c): the check at each placement, one link per admission, the enemy estimate in the parity gate, and the pick-time check.
 	public partial class ExpansionPlannerBotModule
 	{
@@ -34,8 +37,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const int CorridorNodesRefreshTicks = 250;
 		int corridorNodesTick = int.MinValue;
 		int corridorNodes;
+		int corridorMemoryTicks = CrawlAdmissionRule.MemoryTicksPrior;
 
 		// The learned number of route nodes the corridor reading samples (knob crawl.corridor_sample_nodes, bounds 4..16, prior Info.CrawlCorridorSampleNodes): refreshed at most every 250 ticks.
+		// The same refresh resolves corridorMemoryTicks (knob crawl.corridor_memory_ticks, bounds 250..7500, prior Info.CrawlCorridorMemoryTicks).
 		int CorridorSampleNodesLearned
 		{
 			get
@@ -46,6 +51,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					corridorNodesTick = tick;
 					corridorNodes = RefineryLearn.Resolve(RefineryKnobs, CrawlAdmissionRule.SampleNodesKnob, CrawlAdmissionRule.ClampSampleNodes(Info.CrawlCorridorSampleNodes),
 						CrawlAdmissionRule.MinSampleNodes, CrawlAdmissionRule.MaxSampleNodes);
+					corridorMemoryTicks = RefineryLearn.Resolve(RefineryKnobs, CrawlAdmissionRule.MemoryTicksKnob, CrawlAdmissionRule.ClampMemoryTicks(Info.CrawlCorridorMemoryTicks),
+						CrawlAdmissionRule.MinMemoryTicks, CrawlAdmissionRule.MaxMemoryTicks);
 				}
 
 				return corridorNodes;
@@ -59,7 +66,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, aim.HasValue, aim.HasValue ? FrontCoverValue(aim.Value, defences) : 0, Info.FrontCoverMinValue);
 		}
 
-		/// <summary>D5 (ii): the highest remembered threat on the sampled route nodes of the current target, from the farthest attached node to the goal. 0 = no route for this target yet.</summary>
+		/// <summary>D5 (ii): the highest recent remembered threat on the sampled route nodes of the current target, from the farthest attached node to the goal. 0 = no route for this target yet.</summary>
 		int CrawlCorridorThreat()
 		{
 			if (Target == null || crawlRouteSearch == null || crawlRouteGoal != Target.Value.Index)
@@ -67,6 +74,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var path = crawlRouteSearch.Path;
 			var nodes = CorridorSampleNodesLearned;
+			var memory = corridorMemoryTicks;
 			var max = 0;
 			for (var k = 0; k < nodes; k++)
 			{
@@ -74,13 +82,38 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (index < 0)
 					break;
 
-				max = Math.Max(max, threatProviders.MergedThreatAt(path[index]));
+				max = Math.Max(max, threatProviders.MergedRecentThreatAt(path[index], memory));
 			}
 
 			return max;
 		}
 
-		/// <summary>D5 (ii) with (iv): the next link lands inside existing cover, so the corridor's guard test does not hold it. Only with the cover read at the aim (crawl_cover_aim).</summary>
+		/// <summary>
+		/// Ruling B1 (a): the route reading asks for an escort and never holds. Called only after the two ends admitted the link. Where the recent route threat exceeds the threat at
+		/// the ends and the guard at the frontier does not outweigh it, one escort request is published at the frontier (the same request the guard test publishes). No refusal, no
+		/// front-defence demand, no pause clock.
+		/// </summary>
+		void RequestCrawlCorridorEscort(CPos frontier, int endsThreat, int linkCost, List<(CPos Cell, int Value)> guards, int tick)
+		{
+			var corridor = CrawlCorridorThreat();
+			if (!CrawlAdmissionRule.CorridorBeyondEnds(endsThreat, corridor))
+				return;
+
+			var guardRadiusSq = (long)Info.GuardRadiusCells * Info.GuardRadiusCells;
+			var guard = 0;
+			for (var i = 0; i < guards.Count; i++)
+				if ((guards[i].Cell - frontier).LengthSquared <= guardRadiusSq)
+					guard += guards[i].Value;
+
+			var source = CrawlAdmissionRule.CorridorSource(guard, corridor, Info.FrontGuardPercent);
+			if (source == CrawlAdmissionRule.SourceCorridorEscort)
+				protectionRequests.Add(new BotProtectionRequest(frontier,
+					EscortRequestValue(CrawlPauseBoundOn, corridor, linkCost, CrawlPauseBoundOn ? CrawlEscortValue() : 0), tick + Info.EscortRequestTicks));
+
+			NoteCrawlAdmissionSource(source, corridor);
+		}
+
+		/// <summary>D5 (ii) with (iv): the next link lands inside existing cover, so the guard test of the two ends does not hold it. Only with the cover read at the aim (crawl_cover_aim).</summary>
 		bool CrawlCorridorCoverLifts(int threat, List<(CPos Cell, int Value)> defences)
 		{
 			if (!CrawlCoverAimOn || !crawlTargetEdge.HasValue)
