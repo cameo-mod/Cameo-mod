@@ -2193,3 +2193,48 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    rl.gate_lane_margin_permille:
+        rank: 282
+        name: Guerrilla launch gate lane margin in permille, a Guerrilla squad leaves Idle only if its value is at least this share of the remembered threat along its lane and at its target (RL_launch_gate, RCA_NO_WAVE 1674ae9a item 3; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunchGate.cs:SquadManagerBotModuleCA; Squads/RaidLaunchGate.cs:RaidLaunchGate
+        knob: RaidGateLaneMarginPermille
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.squad_value,S.lane_threat,E.seen_army_value,M.raid_outcome,personality
+        credit_metric: raid_value_traded_less_raider_loss_and_wave_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: RL_launch_gate
+        state: wired_inert_without_provider
+    rl.gate_army_share_permille:
+        rank: 283
+        name: Guerrilla launch gate army share in permille, a Guerrilla squad leaves Idle only if its value is at least this share of the fog-honest army estimate of the enemy it raids, 0 = the army term never holds (RL_launch_gate; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunchGate.cs:SquadManagerBotModuleCA; Squads/RaidLaunchGate.cs:RaidLaunchGate
+        knob: RaidGateArmySharePermille
+        bounds: min=0,max=2000,safety_floor=0,unit=permille
+        prior: 500
+        feature_schema: S.squad_value,E.seen_army_value,E.estimate_error,M.raid_outcome,personality
+        credit_metric: raid_value_traded_less_raider_loss_and_wave_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: RL_launch_gate
+        state: wired_inert_without_provider
+    rl.gate_reform_cooldown_ticks:
+        rank: 284
+        name: Ticks no Guerrilla squad forms or grows after the launch gate held and dissolved one (RL_launch_gate; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunchGate.cs:SquadManagerBotModuleCA; Squads/RaidLaunchGate.cs:RaidLaunchGate
+        knob: RaidGateReformCooldownTicks
+        bounds: min=150,max=3000,safety_floor=150,unit=ticks
+        prior: 750
+        feature_schema: S.raider_units,S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: raid_value_traded_less_raider_loss_and_wave_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: RL_launch_gate
+        state: wired_inert_without_provider

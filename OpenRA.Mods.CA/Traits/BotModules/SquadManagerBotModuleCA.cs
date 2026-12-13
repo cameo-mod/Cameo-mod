@@ -3798,6 +3798,12 @@ namespace OpenRA.Mods.CA.Traits
 		// The smallest guerrilla squad with room, or a new one while fewer than MaxGuerrillaSquads exist; null when all are full.
 		SquadCA OpenGuerrillaSquad(IBot bot)
 		{
+			// RL_launch_gate (row raid_launch_gate; switch ON only): after a held launch no Guerrilla squad forms or grows for the learned cooldown, so the
+			// dissolved units are not re-formed and re-gated every tick; the caller's next branch takes the unit (the pool for a plain combat unit). Off: the
+			// cooldown tick is never written and this is false before the switch is read.
+			if (RaidLaunchGateCoolingDown)
+				return null;
+
 			var guerrillas = Squads.Where(s => s.Type == SquadCAType.Guerrilla && !s.PressureHeld).ToList();
 			var openSquads = guerrillas.Where(s => s.Units.Count < Info.MaxGuerrillaSize);
 			// HARASS-CAP-01 (tl_harass_min): fill the biggest open squad first so a raid reaches its minimum sooner (off = the smallest first, as before).

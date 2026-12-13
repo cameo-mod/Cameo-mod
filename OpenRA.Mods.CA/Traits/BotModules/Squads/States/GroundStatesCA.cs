@@ -187,6 +187,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				// visible nearby doesn't mean nothing is there.
 				if (owner.Target.Type == TargetType.FrozenActor || owner.IsHunting)
 				{
+					// RL_launch_gate (row raid_launch_gate; switch ON only): an outmatched Guerrilla squad does not launch; it is dissolved into the pool.
+					// Off: RaidLaunchGateHolds returns false before reading anything, so the launch below runs as before. No draw either way.
+					if (owner.Type == SquadCAType.Guerrilla && owner.SquadManager.RaidLaunchGateHolds(owner, leader))
+						return;
+
 					owner.SquadManager.LaunchSourceRecord(owner, "L09", owner.Type.ToString(), owner.Units.Count);
 					owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackMoveStateCA(), false);
 				}
@@ -224,6 +229,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				}
 				else
 				{
+					// RL_launch_gate (row raid_launch_gate; switch ON only): as above, before the L09 launch of a Guerrilla squad.
+					if (owner.Type == SquadCAType.Guerrilla && owner.SquadManager.RaidLaunchGateHolds(owner, leader))
+						return;
+
 					owner.SquadManager.LaunchSourceRecord(owner, "L09", owner.Type.ToString(), owner.Units.Count);
 					owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackMoveStateCA(), false);
 				}
@@ -292,6 +301,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (decision == AggressionBandCA.Attack)
 			{
 				regroupSinceTick = -1;
+
+				// RL_launch_gate (row raid_launch_gate; switch ON only): the L10 launch of a Guerrilla squad is gated as the L09 ones are, before the commit.
+				// Off: RaidLaunchGateHolds returns false before reading anything; the commit and launch below run as before.
+				if (owner.Type == SquadCAType.Guerrilla && manager.RaidLaunchGateHolds(owner, leader))
+					return;
+
 				manager.AggressionCommit(owner);
 				if (owner.Type == SquadCAType.Rush && info.StageBeforeAssault)
 				{
