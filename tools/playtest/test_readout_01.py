@@ -147,8 +147,8 @@ GOOD_BUILD = {"dev": True, "repo": "C:/x", "port_sha": FULL_PORT, "build_mod_com
               "alloc_b1_present": True}
 
 
-def timing(seat, module, after10=0, go=0, scope="game", max_ms=1):
-    return (f"BotModuleTiming player=P tick=1 mode=x seat={seat} scope={scope} module={module} total_ms=1 "
+def timing(seat, module, after10=0, go=0, scope="game", max_ms=1, tick=1):
+    return (f"BotModuleTiming player=P tick={tick} mode=x seat={seat} scope={scope} module={module} total_ms=1 "
             f"calls=1 max_ms={max_ms} ge10ms=0 ge5ms=0 ge5ms_after10={after10} alloc_kb=0 alloc_max_kb=0 "
             f"alloc_proc_kb=0 go_calls={go} go_ms=0 go_alloc_kb=0")
 
@@ -201,7 +201,7 @@ class M6GateGc2Test(unittest.TestCase):
         r = self.gate()
         self.assertEqual(r["rc"], 2)
         self.assertFalse(r["gc2_rows_present"])
-        self.assertTrue(any("gc2" in p for p in r["preconditions"]))
+        self.assertTrue(any("gc_config" in p for p in r["preconditions"]))
 
     def test_empty_gc2_list_is_absent_on_the_gate(self):
         r = self.gate(gc2_rows=[])
@@ -209,7 +209,7 @@ class M6GateGc2Test(unittest.TestCase):
         self.assertFalse(r["gc2_rows_present"])
 
     def test_gate_with_gc2_rows_passes_and_flags_present(self):
-        r = self.gate(gc2_rows=[self.gc2_row()])
+        r = self.gate(gc2_rows=[self.gc2_row()], writer_proof=True)
         self.assertEqual(r["rc"], 0)
         self.assertTrue(r["gc2_rows_present"])
         self.assertEqual(r["gen2_source"], "gc2 rows")
@@ -220,6 +220,33 @@ class M6GateGc2Test(unittest.TestCase):
         self.assertEqual(goal["source"], "window fallback")
         self.assertFalse(r["gc2_rows_present"])
         self.assertEqual(r["rc"], 0)
+
+    def test_writer_proof_with_zero_gen2_is_valid(self):
+        r = self.gate(writer_proof=True)
+        self.assertEqual(r["rc"], 0)
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertEqual(goal["value"], 0.0)
+        self.assertIs(goal["met"], True)
+        self.assertEqual(goal["source"], "gc_config proof")
+
+    def test_non_gate_header_says_non_gate_never_pass(self):
+        md = ro.m6_markdown(self.gate(allow_window_gen2=True))
+        self.assertTrue(md.startswith("# NON-GATE"))
+        self.assertNotIn("PASS", md)
+
+    def test_main_gate_with_writer_proof_and_zero_gen2_passes(self):
+        d = tempfile.mkdtemp()
+        sim = write_file(d, "sim.log", ["start window_ticks=600 top_rows=40 timestamp_frequency=10000000"]
+                         + window(2, 10.0))
+        debug = write_file(d, "debug.log", [])
+        perf = write_file(d, "perf.log", [timing("SeatA", "base_builder")])
+        build = write_file(d, "build.json", [json.dumps(GOOD_BUILD)])
+        dec = write_file(d, "dec.jsonl", [json.dumps({"kind": "gc_config"})])
+        with mock.patch.object(ro, "m6_check_required", return_value=[]):
+            rc = ro.main(["--verdict", "--sim-agg", sim, "--debug-log", debug, "--perf-log", perf,
+                          "--build-json", build, "--expected-bots", "1", "--min-actors", "0",
+                          "--decision-jsonl", dec])
+        self.assertEqual(rc, 0)
 
     def test_main_gate_without_decision_jsonl_is_rc2(self):
         d = tempfile.mkdtemp()
@@ -359,6 +386,17 @@ class M6SegmentTest(unittest.TestCase):
         self.assertEqual(len(runs), 2)
         self.assertEqual(len(runs[0]), 2)
         self.assertEqual(len(runs[1]), 2)
+
+    def test_tick_reset_splits_perf_runs_without_a_repeated_key(self):
+        lines = [timing("SeatA", "base_builder", tick=900), timing("SeatB", "harvester", tick=900),
+                 timing("SeatA", "harvester", tick=10), timing("SeatB", "base_builder", tick=10)]
+        self.assertEqual(len(ro.m6_perf_runs(lines)), 2)
+
+    def test_gate_refuses_a_segment_without_a_start_line(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], allow_window_gen2=False, writer_proof=True,
+                    segment_started=False)
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("start line" in p for p in r["preconditions"]))
 
     def test_run_count_must_match_game_count(self):
         r = verdict(perf=[timing("SeatA", "base_builder")], structure=(1, 2))
@@ -595,9 +633,10 @@ class M6VerdictTest(unittest.TestCase):
         self.assertAlmostEqual(before["buckets"]["800"], 10.0)
 
     def test_markdown_header_names_the_result(self):
-        self.assertTrue(ro.m6_markdown(verdict(perf=[timing("SeatA", "base_builder")]))
+        gate = dict(allow_window_gen2=False, writer_proof=True)
+        self.assertTrue(ro.m6_markdown(verdict(perf=[timing("SeatA", "base_builder")], **gate))
                         .startswith("# M6 verdict: rc 0 (PASS)"))
-        self.assertIn("rc 2 (INVALID)", ro.m6_markdown(verdict(perf=[])))
+        self.assertIn("rc 2 (INVALID)", ro.m6_markdown(verdict(perf=[], **gate)))
 
 
 if __name__ == "__main__":

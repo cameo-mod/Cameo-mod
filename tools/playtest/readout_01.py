@@ -312,6 +312,7 @@ SEGMENT_START = "start window_ticks="
 
 TIMING_RE = re.compile(r"BotModuleTiming .*? seat=(\S+) scope=game module=(\S+) .*?ge5ms_after10=(\d+) .*?go_calls=(\d+)")
 MAX_MS_RE = re.compile(r"\bmax_ms=([0-9.]+)")
+TICK_RE = re.compile(r"\btick=(\d+)")
 SPIKE_RE = re.compile(r"\[BOT-MODULE-SPIKE\]\[WT (\d+)\] seat=([^#\s]+)#\S* module=(\S+) = ([0-9.]+) ms")
 WINDOW_RE = re.compile(r"^window n=(\d+) tick_from=(\d+) tick_to=(\d+) world_ticks=(\d+) wall_ms=\S+ "
                        r"world_tick_total_ms=\S+ world_tick_mean_ms=([0-9.]+) world_tick_max_ms=([0-9.]+)")
@@ -362,8 +363,10 @@ def m6_pick(segments, game):
 
 
 def m6_perf_runs(lines):
-    """Runs of scope=game rows. A run ends when a (seat, module) key repeats, since each game flushes every bot once."""
-    runs, cur, keys = [], [], set()
+    """Runs of scope=game rows. A new run starts when a (seat, module) key repeats, or when the tick goes
+    backwards (a game reset). Rows are sorted heaviest-first per seat, so order alone is not a game boundary.
+    A false split only raises the run count, which fails the one-game-per-launch precondition (rc 2)."""
+    runs, cur, keys, last_tick = [], [], set(), None
     for line in lines:
         if "BotModuleTiming" not in line or " scope=game " not in line:
             continue
@@ -371,11 +374,16 @@ def m6_perf_runs(lines):
         if m is None:
             continue
         key = (m.group(1), m.group(2))
-        if key in keys:
+        t = TICK_RE.search(line)
+        tick = int(t.group(1)) if t else None
+        reset = tick is not None and last_tick is not None and tick < last_tick
+        if key in keys or reset:
             runs.append(cur)
             cur, keys = [], set()
         cur.append(line)
         keys.add(key)
+        if tick is not None:
+            last_tick = tick
     if cur:
         runs.append(cur)
     return runs
@@ -505,7 +513,7 @@ def m6_check_required(build):
     return problems
 
 
-def m6_gen2_goal(gc2_rows, kept):
+def m6_gen2_goal(gc2_rows, kept, writer_proof=False):
     """The gen2 pause goal.
     gc2_rows = batch 0 gc2 rows from --decision-jsonl (None or [] = none given). A matched row has gc_kind
     (not 'unmatched') and gc_pause1_us / gc_pause2_us. An unmatched row has `missing`, the gen2 count the
@@ -527,6 +535,10 @@ def m6_gen2_goal(gc2_rows, kept):
         if unmatched:
             note += "; unmatched gen2 present, so no clean met"
         return {"goal": goal, "value": value, "met": met, "source": "gc2 rows", "unmatched": unmatched, "note": note}
+    if writer_proof:
+        # batch 0 writer ran (gc_config row present) and no gc2 row exists: zero gen2 collections in this game
+        return {"goal": goal, "value": 0.0, "met": True, "source": "gc_config proof", "unmatched": 0,
+                "note": "batch 0 writer proven by gc_config; zero gen2 collections in the game"}
     if not any(b["gc"] for b in kept):
         return {"goal": goal, "value": None, "met": None, "source": "none", "unmatched": 0,
                 "note": "no gc2 rows and no gc lines in the windows: not measurable"}
@@ -541,7 +553,8 @@ def m6_gen2_goal(gc2_rows, kept):
 
 
 def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None, expected_bots=None,
-               before=None, gc2_rows=None, structure=None, info=None, allow_window_gen2=False):
+               before=None, gc2_rows=None, structure=None, info=None, allow_window_gen2=False,
+               writer_proof=False, segment_started=True):
     """structure = (scope=game runs in perf.log, games in sim_agg.log). The one-game-per-launch precondition.
     The gate needs batch 0 gc2 rows: without them the run is invalid (rc 2). The window fallback is for
     non-gate reads only (allow_window_gen2 = --allow-window-gen2)."""
@@ -550,9 +563,12 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
         pre.append("build record missing, or dev is not true (a DEV build is required)")
     pre += m6_check_required(build)
     gc2_present = bool(gc2_rows)
-    if not gc2_present and not allow_window_gen2:
-        pre.append("no batch 0 gc2 rows in --decision-jsonl: the gen2 pause goal needs the gc2 writer "
-                   "(batch 0); this build cannot be gated")
+    if not allow_window_gen2:
+        if not writer_proof:
+            pre.append("no gc_config row in --decision-jsonl (batch 0 writer proof): the gen2 pause goal cannot be "
+                       "read; this build cannot be gated")
+        if not segment_started:
+            pre.append("chosen game has no start line in sim_agg.log: the game segment boundary is not proven")
     if structure is not None and structure[0] != structure[1]:
         pre.append(f"perf.log has {structure[0]} scope=game run(s) but sim_agg.log has {structure[1]} game(s): "
                    "one game per launch")
@@ -594,7 +610,7 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
     growth = None
     if "800" in buckets and "900" in buckets and buckets["800"]["mean_ms"]:
         growth = buckets["900"]["mean_ms"] / buckets["800"]["mean_ms"]
-    gen2 = m6_gen2_goal(gc2_rows, kept)
+    gen2 = m6_gen2_goal(gc2_rows, kept, writer_proof)
     goals = [
         {"goal": "mean world tick < 20 ms", "value": mean_ms,
          "met": None if mean_ms is None else mean_ms < M6_GOAL_MEAN_MS, "note": "sim_agg windows, window 1 dropped"},
@@ -620,8 +636,10 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
     return {
         "rc": rc,
         "game": info,
+        "non_gate": bool(allow_window_gen2),
+        "writer_proof": writer_proof,
         "gc2_rows_present": gc2_present,
-        "gen2_source": "gc2 rows" if gc2_present else "window fallback (non-gate read)",
+        "gen2_source": gen2["source"],
         "preconditions": pre,
         "gate": {"ge5ms_after10_total": total, "nonzero_rows": nonzero,
                  "scope": "scope=game rows; ticks 0-10 excluded by the game-over and tick rules"},
@@ -654,8 +672,12 @@ def m6_before_from(sim_lines, drops, source, info=None):
 
 
 def m6_markdown(result):
-    verdict_word = {0: "PASS", 1: "FAIL", 2: "INVALID"}[result["rc"]]
-    out = [f"# M6 verdict: rc {result['rc']} ({verdict_word})", ""]
+    if result.get("non_gate"):
+        # a window-fallback read is never a gate verdict: no PASS/FAIL wording
+        out = [f"# NON-GATE read, not an M6 verdict (window gen2 fallback): rc {result['rc']}", ""]
+    else:
+        verdict_word = {0: "PASS", 1: "FAIL", 2: "INVALID"}[result["rc"]]
+        out = [f"# M6 verdict: rc {result['rc']} ({verdict_word})", ""]
     gi = result.get("game")
     if gi:
         out += [f"Game {gi['game']} of {gi['of']}: players {gi['players']}, map_cells {gi['map_cells']}, "
@@ -727,10 +749,11 @@ def m6_main(args):
     else:
         runs = m6_perf_runs(m6_lines(args.perf_log))
         perf_sel = runs[game_no - 1] if game_no <= len(runs) else []
-        gc2_rows = None
+        gc2_rows, writer_proof = None, False
         if args.decision_jsonl:
             rows, _bad = read_rows(args.decision_jsonl)
             gc2_rows = [r for r in rows if r.get("kind") == "gc2"]
+            writer_proof = any(r.get("kind") == "gc_config" for r in rows)
         try:
             with open(args.build_json, encoding="utf-8") as handle:
                 build = json.load(handle)
@@ -743,7 +766,8 @@ def m6_main(args):
             return 2
         out = m6_verdict(perf_sel, m6_lines(args.debug_log), seg, build, drops, args.min_actors,
                          args.expected_bots, before, gc2_rows, (len(runs), len(segments)), info,
-                         allow_window_gen2=args.allow_window_gen2)
+                         allow_window_gen2=args.allow_window_gen2, writer_proof=writer_proof,
+                         segment_started=bool(seg) and seg[0].startswith(SEGMENT_START))
         rc = out["rc"]
         print(m6_markdown(out))
     if args.json_out:
@@ -767,7 +791,7 @@ def main(argv=None):
     parser.add_argument("--debug-log", help="debug.log ([BOT-MODULE-SPIKE] lines, LOG-IO drops)")
     parser.add_argument("--sim-agg", help="sim_agg.log (window, gc, scale, bot_tick_agg lines)")
     parser.add_argument("--decision-jsonl", nargs="+", default=None,
-                        help="the chosen game's bot decision jsonl file(s): batch 0 gc2 rows for the gen2 pause goal")
+                        help="ONLY the chosen game's bot decision jsonl (never a multi-game set): gc_config writer proof and batch 0 gc2 rows")
     parser.add_argument("--build-json", help="prelaunch record: {\"dev\": true, \"repo\": ..., "
                                              "\"build_mod_commit\": <40-hex>, \"port_sha\": <40-hex>, "
                                              "\"alloc_b1_present\": true}")
