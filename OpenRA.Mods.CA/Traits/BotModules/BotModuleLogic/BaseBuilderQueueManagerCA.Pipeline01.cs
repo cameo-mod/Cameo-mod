@@ -186,7 +186,7 @@ namespace OpenRA.Mods.CA.Traits
 				Paygo = baseBuilder.PaygoArmed,
 				ReserveLean = baseBuilder.CashOneReserveArmed ? baseBuilder.ReserveLean() : 1.0,
 				TierLine = TierLine,
-				LowCashCut = EssentialsOn,
+				LowCashCut = EssentialsOn && !PaygoDefenceQueueOn,
 				SustainedActive = SustainedActive,
 				DefenceThreatSeen = DefenceThreatSeen(),
 				HasArmyValues = armyValues,
@@ -209,7 +209,7 @@ namespace OpenRA.Mods.CA.Traits
 				S8RejectedFallthrough = baseBuilder.S8RejectedFallthroughArmed,
 				S5CaptureReason = baseBuilder.S5CaptureReasonArmed,
 				CaptureUnlockOf = captureUnlockOf ??= name => captureUnlockOffered.Contains(name), // CONSOLIDATE-03 P1: names the S5 reason; bb_s5_capture_reason filters by it
-				S8CashHold = baseBuilder.S8CashHoldArmed,
+				S8CashHold = baseBuilder.S8CashHoldArmed && !baseBuilder.StageAdmissionB5On,
 				S8HoldMaxTicks = b.S8HoldMaxTicks,
 				S8HoldMinBankPercent = b.S8HoldMinBankPercent,
 				S8HoldName = s8HoldName,

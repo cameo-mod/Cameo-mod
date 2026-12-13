@@ -451,6 +451,21 @@ namespace OpenRA.Mods.CA.Traits
 			"HarvesterOverCap stays. Needs HvHarvesterTarget for the counts and the cap. Gated by SwitchCondition; row harv_paygo.")]
 		public readonly bool HarvPaygo = false;
 
+		[Desc("M8-CASHGATE-01 (USER 12-12, pay-as-you-go; row paygo_upgrade): the upgrade gate never holds a paid upgrade for its full cost or for a cash reserve. " +
+			"One paid upgrade at a time and the army floor stay. Needs UpgradeGate. Off = today, bit for bit.")]
+		public readonly bool PaygoUpgrade = false;
+
+		[Desc("M8-CASHGATE-01 (row paygo_opening_defence): the opening defence unit starts without its full cost banked, and the starting-cash budget is not asked. " +
+			"The cap is OpeningDefenceNeedUnits. Off = today, bit for bit.")]
+		public readonly bool PaygoOpeningDefence = false;
+
+		[Desc("M8-CASHGATE-01: PRIOR of the learned number of opening defence units (knob ub.opening_defence_need, clamped 0 - 12). A quantity, never a cash amount.")]
+		public readonly int OpeningDefenceNeedUnits = 3;
+
+		[Desc("M8-CASHGATE-01 (row paygo_stale_release): a stale unit hold is released by its age alone (StaleHoldMaxTicks); StaleHoldSpareCash is not asked. " +
+			"Needs CashLivenessStaleRelease. Off = today, bit for bit.")]
+		public readonly bool PaygoStaleRelease = false;
+
 		[Desc("NW-REGRESS-01 fix 1 (USER 11-28): a construction-MCV request starts before the pause votes. A rebuild (no construction yard) always; an expansion MCV only with McvExpansionCash in hand at that moment; then it builds",
 			"pay-as-you-go. At most one MCV in production. Gated by SwitchCondition; row mcv_paygo.")]
 		public readonly bool McvPaygo = false;
@@ -2173,7 +2188,15 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var cost = Cost(queue, unit);
-				if (CashLedger.Bank(playerResources) < cost || !baseBuilder.TryCommitOpeningDefenseCost(cost))
+				// M8-CASHGATE-01 row paygo_opening_defence: no full-cost test and no cash budget; the cap is a learned number of units.
+				if (PaygoOpeningDefenceOn)
+				{
+					if (!OpeningDefenceWanted(openingDefenceStarted, OpeningDefenceNeed()))
+						return;
+
+					openingDefenceStarted++;
+				}
+				else if (CashLedger.Bank(playerResources) < cost || !baseBuilder.TryCommitOpeningDefenseCost(cost))
 					return;
 
 				SetUnitInterval(unit.Name);

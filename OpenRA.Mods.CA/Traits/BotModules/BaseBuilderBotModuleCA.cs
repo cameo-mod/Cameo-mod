@@ -668,6 +668,10 @@ namespace OpenRA.Mods.CA.Traits
 			"Off = the cycle keeps its place behind the one-off buildings and refineries.")]
 		public readonly bool ProdCap = false;
 
+		[Desc("M8-CASHGATE-01 (USER 12-12, pay-as-you-go; row paygo_defence_queue): cash never closes the defence queue. Below the tier line S9 and S10 stay open, " +
+			"and a defence the mobile/static ratio would hold only for a low bank is admitted. Stage order and the essentials weights are unchanged. Off = today, bit for bit.")]
+		public readonly bool PaygoDefenceQueue = false;
+
 		[Desc("PROD-CAP-01: PRIOR of the learned spend horizon in ticks (knob prod_cap.horizon_ticks, bounds 250-1500).")]
 		public readonly int ProdCapHorizonTicks = 750;
 
@@ -1598,6 +1602,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
+		public bool PaygoDefenceQueueArmed => Info.PaygoDefenceQueue && switchesActive;
 		public bool McvStartArmed => Info.McvStart && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
 		public bool RefineryEconomyGateArmed => Info.RefineryEconomyGate && switchesActive;
