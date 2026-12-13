@@ -24,7 +24,7 @@ PRIORS = {
 
 
 def _rec(kind="attack", skirmish=False, composition=True, **kw):
-    r = {"record": "engagement", "kind": kind, "skirmish": skirmish,
+    r = {"record": "engagement", "schema": "engagement/2", "kind": kind, "skirmish": skirmish,
          "faction": "td_gdi", "enemy_faction": "td_nod", "enemy_faction_public": True,
          "game_uid": "g1", "start_tick": 12000,
          # Tier4's PRIORS-CARRY log field: the record's own resolved stats. The fixtures
@@ -61,6 +61,24 @@ def _rec3x():
 
 def _fit(recs):
     return fp.fit({"engagements": recs, "matches": []}, PROFILES, PRIORS)
+
+
+def test_engagement_1_records_are_refused():
+    rec = dict(_rec(), schema="engagement/1")
+    with pytest.raises(ValueError, match="engagement/2"):
+        fp.fit({"engagements": [rec], "matches": []}, PROFILES, PRIORS)
+
+
+def test_records_without_a_schema_are_refused():
+    rec = _rec()
+    del rec["schema"]
+    with pytest.raises(ValueError, match="refusing"):
+        fp.fit({"engagements": [rec], "matches": []}, PROFILES, PRIORS)
+
+
+def test_a_mixed_batch_is_refused_not_partly_read():
+    with pytest.raises(ValueError):
+        fp.fit({"engagements": [_rec(), dict(_rec(), schema="engagement/1")], "matches": []}, PROFILES, PRIORS)
 
 
 def test_cell_moves_toward_measured_overperformance():

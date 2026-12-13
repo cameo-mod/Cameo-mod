@@ -35,5 +35,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// Conditions are not evaluated (an info has none): a conditionally targetable defence type counts as a defence.
 		/// </summary>
 		bool IsStaticDefence(ActorInfo info);
+
+		/// <summary>
+		/// E4 (addendum 03): the actor-level defence test, the same clause the fog memory classifies a record with (<see cref="BotDefenceTest"/>), read on the
+		/// seen actor's enabled target types. The fight quote's seen split reads it, so a seen defence and a remembered one are judged by one rule.
+		/// </summary>
+		bool IsSeenDefence(Actor actor);
 	}
 }

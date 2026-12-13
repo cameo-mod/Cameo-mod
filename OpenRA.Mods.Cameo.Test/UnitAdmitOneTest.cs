@@ -93,13 +93,13 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// the fill: ONE Admit call (a4) and then the three gate terms
 			Assert.That(Count(unit, "UnitPickArbiter.Admit("), Is.EqualTo(2), "the fill and RollCashAdmits (ub_affordable_pool keep mask, V08H join)");
-			Assert.That(unit, Does.Contain("if (!batch.Affords(cost) || !ReserveAdmits(batch, cost)\n\t\t\t\t\t\t|| depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))"));
+			Assert.That(unit, Does.Contain("if (!CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) || !ReserveAdmits(batch, cost)\n\t\t\t\t\t\t|| !B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))"));
 
 			// the forecast: the same pure function (a settled pick is a roll and never the first build) and the same three terms, with the same inputs
 			Assert.That(Count(part, "UnitPickArbiter.Admit("), Is.EqualTo(1));
-			Assert.That(part, Does.Contain("UnitPickArbiter.Admit(true, false, s.Batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, s.Held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct)"));
-			Assert.That(part, Does.Contain("s.Batch.Affords(admission.GateCost) && ReserveAdmits(s.Batch, admission.GateCost)"));
-			Assert.That(part, Does.Contain("&& !(s.DepthQueue && s.Held > 0 && !QueueDepthCA.CashAdmits(s.Batch.BankLeft, s.Unpaid, admission.GateCost));"));
+			Assert.That(part, Does.Contain("UnitPickArbiter.Admit(true, false, s.Batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, s.Held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct)"));
+			Assert.That(part, Does.Contain("CashLedger.UnitPassAffords(B6On, s.Batch.BankLeft, admission.GateCost) && ReserveAdmits(s.Batch, admission.GateCost)"));
+			Assert.That(part, Does.Contain("&& !(!B6On && s.DepthQueue && s.Held > 0 && !QueueDepthCA.CashAdmits(s.Batch.BankLeft, s.Unpaid, admission.GateCost));"));
 			Assert.That(part, Does.Contain("if (rollAdmit is not { } s)\n\t\t\t\treturn true;"), "no inputs = admitted: the core keeps its own bank bar alone");
 		}
 
@@ -118,7 +118,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheCoreNarrowsTheEligibleSetAfterTheOldBankBarAndNeverAddsToIt()
 		{
 			var core = RepoFile(Bots + "UnitBuilderBotModuleCA.CoreFocus.cs");
-			var old = core.IndexOf("eligible[i] = settled[i] && CoreFocus.Affordable(price[i], rollBankLeft, RollParameters.CoreFocusBankPct);", StringComparison.Ordinal);
+			var old = core.IndexOf("eligible[i] = settled[i] && (B6On || CoreFocus.Affordable(price[i], rollBankLeft, RollParameters.CoreFocusBankPct));", StringComparison.Ordinal);
 			var narrow = core.IndexOf("if (rollAdmit != null && eligible[i] && !R4Forecast(price[i]))", StringComparison.Ordinal);
 			var pick = core.IndexOf("var picked = CoreFocus.Core(price, eligible, RollParameters.CoreFocusCount);", StringComparison.Ordinal);
 			Assert.That(old, Is.GreaterThan(0));

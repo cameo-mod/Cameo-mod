@@ -28,6 +28,10 @@ namespace OpenRA.Mods.CA.Traits
 		public static int SweepBank(bool allProducers, int cashAndResources, int orderedThisSweep) =>
 			allProducers ? cashAndResources - orderedThisSweep : cashAndResources;
 
+		// B6 gate 18 (M8 addendum 07): on the armed path the all-categories cash stop never ends the sweep; the admission gates decide each start.
+		public static bool SweepStops(bool b6On, bool allCategories, bool saturated, long cashAndResources, int maximiseCash, long bankLeft, int cashFloor) =>
+			!(b6On && allCategories) && StopCategorySweep(allCategories, saturated, cashAndResources, maximiseCash, bankLeft, cashFloor);
+
 		// Whether an earlier start in this base-builder sweep holds the next producer of the same category.
 		public static bool QueuedThisSweepBlocks(bool allProducers, bool queuedThisSweep) => queuedThisSweep && !allProducers;
 

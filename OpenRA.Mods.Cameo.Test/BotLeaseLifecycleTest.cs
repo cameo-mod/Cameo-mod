@@ -460,6 +460,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(laneIds, Does.Contain("HarvesterBotModuleCA"), "the harvester lane is strict (CONSOLIDATE-FINISH L1)");
 			Assert.That(laneIds, Does.Contain("EngineerBotModule"), "the Engineer lane is strict (UBA-SPEC-01 L3-E)");
 			Assert.That(laneIds, Does.Contain("ScoutBotModule"), "the Scout lane is strict (CONSOLIDATE-FINISH L2-S)");
+			Assert.That(laneIds, Does.Contain("CratePickupBotModule"), "the Crate lane is strict (CONSOLIDATE-FINISH L2-C, M2-b)");
 		}
 
 		[Test]

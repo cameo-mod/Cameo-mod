@@ -23,7 +23,8 @@ WHOLE step (never split by enemy weight); `main_target_style` null = unseen = no
 geomean(the aggregate of all enemy players, counted per player, the main target faction). A style seeds from the pre-step team enemy value (per-seat enemy
 factions + the main target). A 1v1 game behaves exactly as before.
 
-Pipeline use (post-game plan step, after EVERY DEV game): python tools/ai/fit_learn_all.py --exposures <game_dir>/learn_all_exposure.jsonl
+Pipeline use (post-game plan step, after EVERY DEV game): python tools/ai/fit_learn_all.py --snapshot <work>/learn_all.yaml --receipt <game_dir>/Logs/learn_all_receipt.json --exposures <game_dir>/learn_all_exposure.jsonl
+  (--snapshot is required and never the accepted file; a real step needs --receipt; an exposure-only run is --dry-run)
   (ONE run per game: every exposure file of that game, e.g. learn_all_exposure.jsonl AND unit_effect_exposure.jsonl, goes in the same --exposures list; a later run for the same game with a new knob is refused, exit 7)
 Guards (exit codes): 3 = records of more than one game (no manual batch); 5 = invalid records (a missing, non-integer or mixed `seq`, a bad or missing
 game_id, a duplicate or missing `seat`, a game already applied under another seq, a malformed main_target_style or enemy weight); 4 = `seq` not above the
@@ -70,6 +71,14 @@ ANY = "any"
 ROOT = "BotLearnAll"
 VERSION = 1
 DEFAULT_SNAPSHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "mods", "cameo", "ai", "learned", "learn_all.yaml")
+
+
+def same_path(a, b):
+    """True when a and b name one file. realpath + normcase catches spelling and symlink aliases; samefile (when both exist) also catches
+    hardlinks and 8.3 short names, which realpath does not resolve on Windows."""
+    if os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b)):
+        return True
+    return os.path.exists(a) and os.path.exists(b) and os.path.samefile(a, b)
 
 
 def clamp_store(v):
@@ -186,6 +195,17 @@ def _q(x):
     return sign * int(math.floor(abs(x) * SCALE + 0.5))
 
 
+def seat_signal(signal):
+    """R6 (LEARNING_MATHS_R6_DESIGN_NOTE_01 section 5): one seat's signal, clipped to the contract range [-1, 1] before it is quantized, summed or split
+    by the enemy share (mirrors LearnAllTrainer.SeatSignal). In-range signals are unchanged."""
+    return max(-1.0, min(1.0, float(signal)))
+
+
+def out_of_range(seats):
+    """The number of seats whose finite signal lies outside [-1, 1]: a producer bug, reported by apply_records (the step clips it)."""
+    return sum(1 for s in seats if _finite(s.signal) and abs(float(s.signal)) > 1.0)
+
+
 def _finite(signal):
     return isinstance(signal, (int, float)) and not isinstance(signal, bool) and not math.isnan(signal) and not math.isinf(signal)
 
@@ -237,7 +257,7 @@ def _step_table(table, personality, knob, seats):
     global_sum = 0
     own_map, enemy_map, style_map, style_seeds = {}, {}, {}, {}
     for seat in seats:
-        s = float(seat.signal)
+        s = seat_signal(seat.signal)
         global_sum += _q(s)
         if seat.own_faction is not None:
             _add(own_map, seat.own_faction, s)
@@ -545,6 +565,10 @@ def check_records(records):
     if any(not isinstance(x, str) or not x for x in seats) or len(set(seats)) != len(seats):
         return game, None, (5, "refused: game %s has a missing or duplicate seat id" % game)
     for r in records:
+        knobs = r.get("knobs", [])
+        names = [k.get("knob") if isinstance(k, dict) else None for k in knobs] if isinstance(knobs, list) else None
+        if names is None or any(not isinstance(n, str) or not n for n in names) or len(set(names)) != len(names):
+            return game, None, (5, "refused: game %s seat %s has a knobs value that is not a list of objects each with a knob name, or repeats a knob (an absent knobs key counts as no knobs)" % (game, r.get("seat")))
         enemies = r.get("enemies", [])
         for e in enemies if isinstance(enemies, list) else [None]:
             w = e.get("weight", 1) if isinstance(e, dict) else None
@@ -638,6 +662,9 @@ def apply_records(table, game, records):
     grouped = seats_by_knob(records)
     for knob in sorted(grouped):
         before = len(table.applied)
+        bad = out_of_range(grouped[knob])
+        if bad:
+            print("warning: game %s knob %s: %d seat signal(s) outside [-1, 1] were clipped (a producer bug)" % (game, knob, bad), file=sys.stderr)
         if apply_game(table, game, knob, grouped[knob]):
             steps += len(table.applied) - before
     return steps
@@ -732,12 +759,26 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--exposures", nargs="*", default=[], help="exposure JSONL of ONE game (the post-game step passes that game's files); required unless --receipt is given")
     ap.add_argument("--receipt", help="the game receipt of ONE valid game (learn_all_receipt.json); with it a game without any exposure record is closed as zero-signal")
-    ap.add_argument("--snapshot", default=DEFAULT_SNAPSHOT)
+    ap.add_argument("--snapshot", default=None, help="the WORKING snapshot of this DEV run (required); the accepted file is never a target, promote_learn_all.py is its only writer")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
+    if args.snapshot is None:
+        ap.error("--snapshot is required: a DEV step writes a working snapshot, never the accepted one (promote_learn_all.py)")
+    if same_path(args.snapshot, DEFAULT_SNAPSHOT):
+        print("refused: %s is the accepted snapshot; a step never writes it (promote_learn_all.py is the only writer); nothing was read or written" % args.snapshot, file=sys.stderr)
+        return 2
+
     if not args.exposures and not args.receipt:
         ap.error("--exposures is required unless --receipt is given")
+    if not args.dry_run and not args.receipt:
+        print("refused: a real step requires --receipt (the game receipt of ONE valid game); exposure-only runs are --dry-run; nothing was read or written", file=sys.stderr)
+        return 5
+    if not args.receipt:
+        missing = [p for p in args.exposures if not os.path.exists(p)]
+        if missing:
+            print("refused: exposure file %s is missing; a missing file is a writer failure (invalid input), not zero evidence; nothing was read or written" % missing[0], file=sys.stderr)
+            return 5
 
     # With a receipt an exposure file may be absent (a game in which no bot wrote a line has no file at all). Without one a missing file is an error, as before.
     exposures = [p for p in args.exposures if os.path.exists(p)] if args.receipt else args.exposures
@@ -749,8 +790,8 @@ def main(argv=None):
             print(error[1], file=sys.stderr)
             return error[0]
     elif not records:
-        print("no exposure records: nothing to apply", file=sys.stderr)
-        return 0
+        print("refused: the exposure files hold no records; an empty writer output is invalid input, not zero evidence (a valid zero-signal game is closed by its receipt); nothing was read or written", file=sys.stderr)
+        return 5
 
     if records:
         game, seq, error = check_records(records)

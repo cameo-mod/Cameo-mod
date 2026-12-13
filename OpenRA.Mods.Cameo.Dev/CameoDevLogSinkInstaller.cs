@@ -244,6 +244,10 @@ namespace OpenRA.Mods.Cameo.Dev
 		void IGameOver.GameOver(World world)
 		{
 			// BOT-DECISION-LOG-01 WP1: the decision end record must be enqueued before the shared game-end flush.
+			// E1-c2c: the final rows of the player-actor traits, before the end record. Game over comes once per world, and the sink refuses nothing before Finish.
+			if (decisions != null)
+				BotDecisionFinalRows.Write(world, decisions, world.WorldTick);
+
 			decisions?.Finish(world.WorldTick);
 			sink.EndFlight(world.WorldTick, "game_over");
 		}

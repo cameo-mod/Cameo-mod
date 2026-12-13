@@ -100,6 +100,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public bool ZoneBacked => zones != null;
 
+		/// <summary>The zone topology object this memory answers in (null on the grid): part of the key of a shared roll-up, because two bots hold two topology objects with their own counters.</summary>
+		internal object ZoneSource => zones;
+
 		/// <summary>
 		/// The generation of the index space this memory currently answers in: the zone
 		/// topology's adopted generation, constant 0 on the grid. A bridge re-cut bumps it —
@@ -305,7 +308,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// engine's FrozenActorLayer which already remembers fogged buildings).
 	/// Unsynced; read and written only from IBotTick.
 	/// </summary>
-	internal sealed class BotFogMemory
+	internal sealed partial class BotFogMemory
 	{
 		static readonly BitSet<TargetableType> AirTargetTypes = new("Air");
 
@@ -343,6 +346,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public int Observe(OpenRA.Player enemy, IEnumerable<Actor> enemyActors, int tick, FrozenSnapshot frozenSnapshot = null)
 		{
+			if (TeamMemoryOn && ObserveByTeam(enemy, out var teamHarvesters))
+				return teamHarvesters;
+
+			ownTableVersion++; // the own walk writes the own table (key of the harvester view)
 			if (!styleObserverResolved)
 			{
 				styleObserver = viewer.PlayerActor.TraitOrDefault<ObservedStyleBotModule>();
@@ -352,6 +359,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var table = Table(enemy);
 			var visibleIds = new HashSet<uint>();
 			var visibleHarvesters = 0;
+			var estimate = EstimatePassBegin(enemy);
 			foreach (var actor in enemyActors)
 			{
 				if (!actor.Info.HasTraitInfo<IOccupySpaceInfo>() || !actor.CanBeViewedByPlayer(viewer))
@@ -369,6 +377,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 				}
 				record.FirstSeenTick = CarriedFirstSeenTick(table, actor.ActorID, tick);
+				if (estimate != null)
+					EstimateSighted(estimate, record, table.ContainsKey(actor.ActorID), true, tick);
 				table[actor.ActorID] = record;
 				if (record.Harvester)
 					visibleHarvesters++;
@@ -396,37 +406,57 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						record.StyleAppearance = StyleAppearance(apparent, fa.ID, record.Location, tick);
 					// R_OBS_GAP_01 N1: the loop skips ids already in the table, so a frozen record is always a first sight.
 					record.FirstSeenTick = tick;
+					if (estimate != null)
+						EstimateSighted(estimate, record, false, false, tick);
 					table[fa.ID] = record;
 				}
 			}
 
-			ForgetUnseen(table, visibleIds, viewer.Shroud.IsVisible, tick, info.ObservationTimeoutTicks);
+			ForgetUnseen(table, visibleIds, viewer.Shroud.IsVisible, tick, info.ObservationTimeoutTicks,
+				estimate == null ? null : (record, inView) => EstimateForgotten(estimate, record, inView));
+#if CAMEO_DEV_LOGGING
+			VerifyAgainstTeam(enemy);
+#endif
 			return visibleHarvesters;
 		}
 
 		/// <summary>The forget step of Observe, pure over the table (R_OBS_GAP_01 C4): a record not in view this pass is dropped when its cell is in the
 		/// viewer's sight (it is not there any more) or, for a non-building, when it was last seen more than <paramref name="timeoutTicks"/> ago. A forgotten
 		/// id seen again is a new record (CarriedFirstSeenTick starts it at that tick).</summary>
-		internal static void ForgetUnseen(Dictionary<uint, ObservedActor> table, HashSet<uint> visibleIds, Func<CPos, bool> cellVisible, int tick, int timeoutTicks)
+		internal static void ForgetUnseen(Dictionary<uint, ObservedActor> table, HashSet<uint> visibleIds, Func<CPos, bool> cellVisible, int tick, int timeoutTicks) =>
+			ForgetUnseen(table, visibleIds, cellVisible, tick, timeoutTicks, null);
+
+		/// <summary>The same forget step, reporting each dropped record to <paramref name="onForgotten"/> (record, its cell was in view) just before it leaves the table; the callback must not touch the table.
+		/// BOT_ARMY_ESTIMATE E0 (shadow): the estimate learns here that a unit's old cell was seen empty. A null callback is exactly the step above.</summary>
+		internal static void ForgetUnseen(Dictionary<uint, ObservedActor> table, HashSet<uint> visibleIds, Func<CPos, bool> cellVisible, int tick, int timeoutTicks,
+			Action<ObservedActor, bool> onForgotten)
 		{
-			List<uint> forgotten = null;
+			List<(uint Id, bool InView)> forgotten = null;
 			foreach (var pair in table)
 			{
 				if (visibleIds.Contains(pair.Key))
 					continue;
 
 				var record = pair.Value;
-				if (cellVisible(record.Location) ||
+				var inView = cellVisible(record.Location);
+				if (inView ||
 					(!record.Building && tick - record.LastSeenTick > timeoutTicks))
 				{
-					forgotten ??= new List<uint>();
-					forgotten.Add(pair.Key);
+					forgotten ??= new List<(uint Id, bool InView)>();
+					forgotten.Add((pair.Key, inView));
 				}
 			}
 
-			if (forgotten != null)
-				foreach (var id in forgotten)
-					table.Remove(id);
+			if (forgotten == null)
+				return;
+
+			foreach (var (id, inView) in forgotten)
+			{
+				if (onForgotten != null && table.TryGetValue(id, out var record))
+					onForgotten(record, inView);
+
+				table.Remove(id);
+			}
 		}
 
 		/// <summary>FOG-FROZEN-01 (pure): true when a frozen actor must not be remembered. Hidden (a visibility modifier hides the
@@ -466,6 +496,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// the viewer has no layer, so Observe falls back to its own walk.</summary>
 		public FrozenSnapshot SnapshotFrozen(ICollection<OpenRA.Player> enemies)
 		{
+			if (TeamServes(enemies))
+				return null;
+
 			// One walk per enemy is the old cost: the snapshot only pays off from two enemies up (1v1 keeps the single walk).
 			var frozen = viewer.FrozenActorLayer;
 			if (frozen == null || enemies == null || enemies.Count < 2 || !info.UseSharedFrozenSnapshot
@@ -514,6 +547,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public IReadOnlyCollection<ObservedActor> Remembered(OpenRA.Player enemy)
 		{
+			if (TeamReads(enemy))
+				return team.Remembered(enemy);
+
 			return Table(enemy).Values;
 		}
 
@@ -526,9 +562,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var tick = viewer.World.WorldTick;
 			foreach (var (enemy, table) in tables)
+			{
+				// An enemy the team board covers is read from the team table below (one source per enemy, never both).
+				if (TeamReads(enemy))
+					continue;
+
 				foreach (var seen in table.Values)
 					if (seen.Detector && seen.DetectorRangeCells > 0 && tick - seen.LastSeenTick <= maxAgeTicks)
 						yield return new BotKnownDetector(seen.Location, seen.DetectorRangeCells, seen.LastSeenTick, enemy);
+			}
+
+			if (teamServing && TeamMemoryOn)
+				foreach (var detector in team.KnownDetectors(maxAgeTicks))
+					yield return detector;
 		}
 
 		Dictionary<uint, ObservedActor> Table(OpenRA.Player enemy)
@@ -585,7 +631,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Building = t.Building,
 				BaseBuilding = t.BaseBuilding,
 				Combat = t.Combat,
-				Defence = t.Building && (cached.HasAttack || targetTypes.Overlaps(info.DefenceTargetTypes)),
+				Defence = BotDefenceTest.IsStaticDefence(t.Building, cached.HasAttack, targetTypes.Overlaps(info.DefenceTargetTypes)),
 				Tech = t.Tech,
 				Production = t.Production,
 				Refinery = t.Refinery,
@@ -626,7 +672,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Building = building,
 				BaseBuilding = building && actorInfo.HasTraitInfo<BaseBuildingInfo>(),
 				Combat = hasAttack && !building && !actorInfo.HasTraitInfo<HarvesterInfo>(),
-				Defence = building && (hasAttack || targetTypes.Overlaps(info.DefenceTargetTypes)),
+				Defence = BotDefenceTest.IsStaticDefence(building, hasAttack, targetTypes.Overlaps(info.DefenceTargetTypes)),
 				Tech = building && actorInfo.HasTraitInfo<ProvidesPrerequisiteInfo>(),
 				Production = building && actorInfo.HasTraitInfo<ProductionInfo>(),
 				Refinery = building && actorInfo.HasTraitInfo<RefineryInfo>(),

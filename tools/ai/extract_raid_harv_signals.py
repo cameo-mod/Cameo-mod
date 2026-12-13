@@ -71,7 +71,7 @@ Output (the fitter's exposure format at LA02 8d7fa6f4, one JSON line per seat):
 
 Pipeline use (post-game step, after EVERY DEV game, in game order, with the same --seq as the wave-role exposure of that game):
   python tools/ai/extract_raid_harv_signals.py --rows <game_dir>/<dev log>.jsonl --seq <n> --out <game_dir>/raid_harv_exposure.jsonl
-  python tools/ai/fit_learn_all.py --exposures <game_dir>/learn_all_exposure.jsonl <game_dir>/raid_harv_exposure.jsonl
+  python tools/ai/fit_learn_all.py --snapshot <work>/learn_all.yaml --receipt <game_dir>/Logs/learn_all_receipt.json --exposures <game_dir>/learn_all_exposure.jsonl <game_dir>/raid_harv_exposure.jsonl
 Exit codes (the same numbers as the fitter): 3 = rows of more than one game (pass --game-id or split the file); 5 = invalid rows. An empty output file is written when the game has
 no raid evidence (the fitter then prints "no exposure records" and applies nothing).
 """

@@ -373,7 +373,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("micro ? (member, target) => TryIssueMicroOrder(owner, member, target, null) : null"), "pull-back and kite stay, against the planned target");
 			Assert.That(src, Does.Contain("if (planned != null && planned.Contains(a.Actor))"));
 			var issue = Source(StateBase);
-			Assert.That(issue, Does.Contain("[TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial]"), "finishers first under the budget");
+			Assert.That(issue, Does.Contain("[TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial, TargetPrioAssignReason.Secondary]"), "finishers first under the budget");
 			Assert.That(issue, Does.Contain("if (!manager.TryConsumeMicroActions())"), "every Attack order spends the action budget");
 			Assert.That(issue, Does.Contain("owner.OrderMemory.Remove(member);"), "a planned or freed member gets the state's next group order (no stale dedup)");
 		}

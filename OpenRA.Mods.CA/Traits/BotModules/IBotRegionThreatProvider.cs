@@ -23,6 +23,13 @@ namespace OpenRA.Mods.CA.Traits
 	public interface IBotRegionThreatProvider
 	{
 		int RememberedEnemyThreatAt(CPos cell);
+
+		/// <summary>
+		/// E4 addendum 03: the army-only form of the same read (the region's remembered army value, defences left out), for the fight quote's mobile
+		/// term; the defences are counted on their own. The default 0 is "unknown, never penalised": a provider that cannot split its threat into army and
+		/// defence answers 0 and stays out of the army-only read. <see cref="RememberedEnemyThreatAt"/> is unchanged.
+		/// </summary>
+		int RememberedArmyThreatAt(CPos cell) => 0;
 	}
 
 	/// <summary>
@@ -45,6 +52,20 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var provider in providers)
 				if (provider != null && provider.IsTraitEnabled())
 					threat = Math.Max(threat, provider.RememberedEnemyThreatAt(cell));
+
+			return threat;
+		}
+
+		/// <summary>E4 addendum 03: the army-only merge (largest across ENABLED providers, as <see cref="MergedThreatAt"/>). The existing merge is unchanged.</summary>
+		public static int MergedArmyThreatAt(this IEnumerable<IBotRegionThreatProvider> providers, CPos cell)
+		{
+			var threat = 0;
+			if (providers == null)
+				return threat;
+
+			foreach (var provider in providers)
+				if (provider != null && provider.IsTraitEnabled())
+					threat = Math.Max(threat, provider.RememberedArmyThreatAt(cell));
 
 			return threat;
 		}

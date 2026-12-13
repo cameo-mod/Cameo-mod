@@ -101,7 +101,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return false;
 		}
 
-		static readonly TargetPrioAssignReason[] TargetPrioPasses = [TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial];
+		static readonly TargetPrioAssignReason[] TargetPrioPasses = [TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial, TargetPrioAssignReason.Secondary];
 
 		/// <summary>
 		/// TARGET-PRIO stage 2 S1/S1b: the focus plan of this visit, then its orders, for any squad state. The candidates are the circle scan
@@ -119,6 +119,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var manager = owner.SquadManager;
 			var scanned = owner.World.FindActorsInCircle(centre, radius).Where(manager.IsPreferredObservedEnemyUnit).ToList();
 			var st = manager.TargetPrioPlan(owner, scanned, members, purpose, strike);
+			manager.TpVisitNote(owner, st, members?.Count ?? owner.Units.Count);
 			var handled = new HashSet<Actor>();
 			foreach (var pass in TargetPrioPasses)
 			{
@@ -151,6 +152,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						manager.TpLogAssign(member, target, reason);
 
 					st.Ordered[member] = target;
+					manager.TpFirstAssign(st, target);
 					handled.Add(member);
 				}
 			}

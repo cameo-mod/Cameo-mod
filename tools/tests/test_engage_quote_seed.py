@@ -13,6 +13,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "ai"))
 import fit_learn_all as f  # noqa: E402
+import sys as _sys
+_sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from fitter_receipt import receipt_for  # noqa: E402
 
 REGISTRY = os.path.join(HERE, "..", "ai", "learnables.yaml")
 NEW, OLD, CRAWL = "army.engage_line_permille", "tl.engage_line_permille", "crawl.contest_line_permille"
@@ -142,7 +145,7 @@ class Pipeline(unittest.TestCase):
                   "enemies": [{"faction": "nod", "weight": 1}], "knobs": [{"knob": "wave_role.frontline", "signal": 1.0}]}
         path = os.path.join(self.dir.name, "exp.jsonl")
         open(path, "w", encoding="utf-8").write(json.dumps(record) + "\n")
-        self.assertEqual(f.main(["--exposures", path, "--snapshot", self.snap]), 0)
+        self.assertEqual(f.main(["--exposures", path, "--snapshot", self.snap, "--receipt", receipt_for([path])]), 0)
         t = f.parse_text(open(self.snap, encoding="utf-8").read())
         old, new = t.personalities["any"][OLD], t.personalities["any"][NEW]
         self.assertEqual((new.global_, new.own, new.enemy, new.style), (1180, {"gdi": 1240}, {"nod": 990}, {"boom": 1050}))

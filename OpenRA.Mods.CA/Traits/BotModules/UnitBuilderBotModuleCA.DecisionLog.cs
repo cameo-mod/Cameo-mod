@@ -28,7 +28,42 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, BotDecisionReasonTracker> pickByQueue = new();
 		readonly BotDecisionReasonTracker upgradeGateLog = new("upgrade_gate");
 
+		// R3 (c): the terminal result of the fill in hand (UnitPickTerminal.Merge: an emitted order wins, otherwise the latest). Observation only.
+		string pickTerminal;
+#if CAMEO_DEV_LOGGING
+		int terminalTick = int.MinValue;
+		int terminalOrdinal;
+#endif
+
 		public string ModuleId => "unit_builder";
+
+		void NoteTerminal(string result) => pickTerminal = UnitPickTerminal.Merge(pickTerminal, result);
+
+		// The fill's hold test and its terminal in one: returns the test, and notes the result when it holds.
+		bool TerminalWhen(bool holds, string result)
+		{
+			if (holds)
+				NoteTerminal(result);
+
+			return holds;
+		}
+
+		// R3 (c): the queue's fill ended: one row per fill (the opportunity). The opportunity ordinal counts the fills of one tick, so two fills of one queue in one tick are two opportunities.
+		// A fill with no pick, refusal or hold reads no_demand. The row names the seat, tick, queue type and queue actor id.
+		void EndPickTerminal(ProductionQueue queue)
+		{
+#if CAMEO_DEV_LOGGING
+			if (world.WorldTick != terminalTick)
+			{
+				terminalTick = world.WorldTick;
+				terminalOrdinal = 0;
+			}
+
+			Log.Write("debug", $"AI ({player.ClientIndex}): R3 pick_terminal seat {DecisionSeat} tick {terminalTick} queue {queue.Info.Type} actor {queue.Actor.ActorID} opportunity {terminalOrdinal} result {pickTerminal ?? UnitPickTerminal.NoDemand}");
+			terminalOrdinal++;
+#endif
+			pickTerminal = null;
+		}
 
 		bool DecisionLogOn => decisionHub?.Decisions.Enabled == true && !IsTraitDisabled;
 
@@ -68,19 +103,28 @@ namespace OpenRA.Mods.CA.Traits
 		// A roll found no member that passes the cash, reserve and depth terms (ub_affordable_pool): the fill ends for the visit. "no_buildable" (nothing listed is buildable) is PickEmpty's row.
 		void PickNone(ProductionQueue queue, int refused, int held, ProducerServiceBatch batch)
 		{
+#if CAMEO_DEV_LOGGING
+			// IDLE-QUEUE F0 (DEV only): the reason is split under the UNIT-PICK name (gate 3 ruling): none_affordable, none_affordable.pool_empty:<all_excluded|none_listed_buildable|cappedout>
+			// and none_affordable.all_refused (UnitBuilderBotModuleCA.IdleQueueF0.cs); with the log off no reason is worked out. A release build keeps the one reason below.
+			NotePick(queue, DecisionLogOn ? IdleQueueF0CA.UnderNoneAffordable(F0NoCandidateReason(refused)) : "none_affordable", null, 0, refused, false);
+#else
 			NotePick(queue, "none_affordable", null, 0, refused, false);
+#endif
+			NoteTerminal(UnitPickTerminal.NoneAffordable);
 			PickTraceNone(queue, refused, held, batch);
 		}
 
 		void PickRefuse(ProductionQueue queue, int refused, string why, string name, int held, int gateCost, int fullCost, ProducerServiceBatch batch)
 		{
 			NotePick(queue, "refused_", name, fullCost, refused, true, why);
+			NoteTerminal(UnitPickTerminal.OfRefusal(why));
 			PickTraceRefuse(queue, refused, why, name, held, gateCost, fullCost, batch);
 		}
 
 		void PickAccept(ProductionQueue queue, int refused, string name, int held, int gateCost, int fullCost, bool paygo, bool leaned, ProducerServiceBatch batch)
 		{
 			NotePick(queue, "queued", name, fullCost, refused, true);
+			NoteTerminal(UnitPickTerminal.Emitted);
 			PickTraceAccept(queue, refused, name, held, gateCost, fullCost, paygo, leaned, batch);
 		}
 
@@ -88,6 +132,7 @@ namespace OpenRA.Mods.CA.Traits
 		void PickEmpty(ProductionQueue queue, int refused, HashSet<string> queueRoles)
 		{
 			NotePick(queue, "no_buildable", null, 0, refused, false);
+			NoteTerminal(refused > 0 ? UnitPickTerminal.Rejected : UnitPickTerminal.NoBuildable);
 			PickTraceEmpty(queue, refused, queueRoles);
 		}
 
@@ -103,6 +148,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (why != null)
 				reason += why;
+
+			F0NoteGate(queue, reason); // IDLE-QUEUE F0 (DEV only, [Conditional]): the gate field of the queue's unit_queue_busy row
 
 			var type = queue.Info.Type;
 			if (!pickByQueue.TryGetValue(type, out var tracker))
@@ -206,6 +253,9 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("upgrade_outstanding", upgradeGateOutstanding.Count)
 				.Long("upgrade_ordered_total", upgradeGateOrderedTotal)
 				.Int("bank", DecisionBank)));
+
+			// IDLE-QUEUE F0 (DEV only, [Conditional]): the unit_queue_busy rows and the open mcv_paygo starts (UnitBuilderBotModuleCA.IdleQueueF0.cs).
+			F0DescribeState(sink, tick);
 		}
 	}
 }

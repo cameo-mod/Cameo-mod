@@ -288,7 +288,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// Builds the zones once: every field's cells plus the spreaders that belong to it (the FE-1 field assignment), then the spreaders of no
 		/// field. Field id order, then zone order. True when at least one zone exists.
 		/// </summary>
-		bool EnsureZoneModel(List<CPos> spreaders)
+		bool EnsureZoneModel(IReadOnlyList<CPos> spreaders)
 		{
 			if (zoneAnchors != null)
 				return zoneAnchors.Count > 0;

@@ -108,7 +108,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(body, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tvar watch = System.Diagnostics.Stopwatch.StartNew();\n#endif"));
 			Assert.That(body, Does.Contain("evaluations={evaluations}"), "the expansion counter is logged");
 			Assert.That(body, Does.Contain("caller={caller}"), "with the caller name");
-			Assert.That(body, Does.Contain("watch.ElapsedMilliseconds >= 50"));
+			Assert.That(body, Does.Contain("watch.ElapsedMilliseconds >= 5)"), "ENG-FOG-COMPETENCE-01 D0a: the DEV report fires at 5 ms (the PERF RULE gate), was 50");
 		}
 
 		[Test]

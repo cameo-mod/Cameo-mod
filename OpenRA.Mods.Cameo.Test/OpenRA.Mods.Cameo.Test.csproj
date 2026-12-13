@@ -27,6 +27,9 @@
     <!-- LAG-PROBE-01 R3: DEV-only pure class, guarded out of the release Cameo assembly, compiled into the test assembly only when the Cameo assembly does not have it. -->
     <Compile Include="../OpenRA.Mods.Cameo/Traits/SlowRowWindow.cs" Link="Dev/SlowRowWindow.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <!-- DEV-only pure class: guarded out of the release Cameo assembly, compiled into the test assembly only when the Cameo assembly does not have it. -->
+    <!-- ENG-FOG-COMPETENCE-01 D0a: DEV-only ledger, guarded out of the release Cameo assembly. -->
+    <Compile Include="../OpenRA.Mods.Cameo/Traits/BotModules/EngineerAdmissionShadow.cs" Link="Dev/EngineerAdmissionShadow.cs" Condition="'$(CameoDevLogging)' != 'true'" />
+    <Compile Include="../OpenRA.Mods.Cameo/Traits/BotModules/EngineerCaptureLedger.cs" Link="Dev/EngineerCaptureLedger.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <Compile Include="../OpenRA.Mods.Cameo/Traits/DefendReactionTracker.cs" Link="Dev/DefendReactionTracker.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <ProjectReference Include="../OpenRA.Mods.Cameo.Unified/OpenRA.Mods.Cameo.Unified.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Fransbot/OpenRA.Mods.Fransbot.csproj" />
@@ -48,6 +51,9 @@
     <!-- Every mod project's code, for the repo-wide "who queues a MoveToDock" audit pin. -->
     <None Include="../OpenRA.Mods.Cameo/**/*.cs" Exclude="../OpenRA.Mods.Cameo/obj/**;../OpenRA.Mods.Cameo/bin/**"
           Link="source/mods/Cameo/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- GATE3-RES-02: PerRefineryIncomeBookTest (M8-0b 233220bca) reads the DEV recorder source; the item added no link. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/AiEconomyHealthRecorderDev.cs"
+          Link="source/mods/Cameo.Dev/AiEconomyHealthRecorderDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/AiPlayerTelemetryDev.cs"
           Link="source/mods/Cameo.Dev/AiPlayerTelemetryDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/AiPlayerTelemetryDev.Coverage.cs"
@@ -61,6 +67,8 @@
           Link="source/mods/Cameo.Dev/AiLogWriteQueue.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/BotDecisionLogSinkDev.cs"
           Link="source/mods/Cameo.Dev/BotDecisionLogSinkDev.cs" CopyToOutputDirectory="Always" />
+    <None Include="../OpenRA.Mods.Cameo.Dev/CameoDevLogSinkInstaller.cs"
+          Link="source/mods/Cameo.Dev/CameoDevLogSinkInstaller.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/rules/dev/logging.yaml" Link="source/packaging/dev-logging.yaml" CopyToOutputDirectory="Always" />
     <None Include="MissionBuildLineOracle.cs" Link="source/MissionBuildLineOracle.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/mod.yaml" Link="source/packaging/cameo-mod.yaml" CopyToOutputDirectory="Always" />

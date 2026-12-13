@@ -39,9 +39,14 @@ def history_loss(old, new):
     if missing:
         return "applied key %s is missing" % missing[0]
     for personality, knobs in old.personalities.items():
-        for knob in knobs:
-            if knob not in new.personalities.get(personality, {}):
+        for knob, old_axes in knobs.items():
+            new_axes = new.personalities.get(personality, {}).get(knob)
+            if new_axes is None:
                 return "knob %s of %s is missing" % (knob, personality)
+            for label, old_map, new_map in (("Own", old_axes.own, new_axes.own), ("Enemy", old_axes.enemy, new_axes.enemy), ("Style", old_axes.style, new_axes.style)):
+                for key in old_map:
+                    if key not in new_map:
+                        return "scope entry %s@%s of %s %s is missing" % (label, key, personality, knob)
     return None
 
 

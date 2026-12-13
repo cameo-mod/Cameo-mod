@@ -79,7 +79,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var installer = Source("mods/Cameo/Traits/BotDecisionLogInstaller.cs");
 			Assert.That(installer, Does.Contain("Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog ?? false"));
 			Assert.That(installer, Does.Contain("void INotifyCreated.Created(Actor self)"), "installed before any player actor exists, so no registration is lost");
-			Assert.That(installer, Does.Not.Contain("#if CAMEO_DEV_LOGGING"));
+			// GATE3-RES-02: E1-c2c (7097339dd, E1 chain) adds ONE DEV-only block inside FinalRecords for the estimate's game-end rows; the installer itself stays release code.
+			Assert.That(installer.Split("#if CAMEO_DEV_LOGGING").Length - 1, Is.EqualTo(1), "only the FinalRecords block is DEV-only");
+			Assert.That(installer, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tBotDecisionFinalRows.Write(world, sink, tick);\n#endif"));
+			Assert.That(installer.IndexOf("#if CAMEO_DEV_LOGGING", StringComparison.Ordinal), Is.GreaterThan(installer.IndexOf("void FinalRecords(World world, int tick)", StringComparison.Ordinal)), "nothing before FinalRecords is guarded");
 		}
 
 		[Test]

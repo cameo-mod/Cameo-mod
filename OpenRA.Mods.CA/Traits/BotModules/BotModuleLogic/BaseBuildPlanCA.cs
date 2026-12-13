@@ -89,6 +89,9 @@ namespace OpenRA.Mods.CA.Traits
 		public int Bank;
 		public int ProductionCashReserve = -1;
 
+		// M8 B1 (design 01 section 2): the stages whose starts carry no A6 test on the armed path (B6 S9, B1 S2 and S7). Built from the switches once per sweep.
+		public CashLedger.PaygoStages Paygo = CashLedger.PaygoStages.None;
+
 		// CONSOLIDATE-03 P2 (b) cl_one_reserve: the personality lean applied to the S8-S10 reserve (1.0 = the unscaled tier line, row off).
 		public double ReserveLean = 1.0;
 

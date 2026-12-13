@@ -338,6 +338,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Cover = own armed-building value within FrontCoverRadiusCells of the frontier of at least FrontCoverMinValue (the same reading the contested-front gate uses). Beyond cover, or with FrontCoverMinValue 0, the gate applies as before.",
 			"Needs UseCrawlSafety. Off = the parity gate reads every optional link.")]
 		public readonly bool CrawlParityCoverExempt = false;
+		[Desc("BOT-WORLD-MODEL-01 step 7 table 1 (row bwm_resource_field_table; needs perf_exp_load_models): the field model built in the loading screen is taken from the world's one resource-field table (BotMapModel) instead of scanned again by this bot.",
+			"The validity rule is unchanged (a valuable cell entering or leaving the model, or a different spreader list, drops it at first use). No table, not ready or another valuable set = this bot builds its own, as with the row off.")]
+		public readonly bool UseSharedFieldTable = false;
+
+		/// <summary>True when this planner would build the field model at load and may take it from the world table.</summary>
+		public bool UsesSharedFieldTable => UseSharedFieldTable && PerfLoadModels && FieldCoverage && DriveRefineries;
 
 		[Desc("CRAWL-FIX-E X2 FLAP GUARD (ablation row crawl_goal_flap_guard; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3): the committed crawl goal's challenger is the first fitting entry of the itinerary the plan built, and after a beaten release",
 			"that challenger is the pick; a same-plan re-commit of the released field keeps its clocks (row crawl_goal_recommit). With the sub-row crawl_parity_clock_hold a parity refusal starts the pause clock (pause_bound_parked ends it)",
@@ -689,6 +695,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"the walk resumes across refreshes until the field is exhausted, so an Unserved verdict only",
 			"ever follows a fully-examined candidate set; each cell and each leg consumes budget.")]
 		public readonly int CoveragePatchCellSample = 4;
+
+		[Desc("P1 coverage cache: the coverage input step (refinery, buildable-area and spreader scans, the model build) runs only when an input",
+			"changed since the last full build (actor add/remove edges, dock enabled states, RefDemand state, a cached actor gone). Decisions are unchanged;",
+			"false restores the per-visit rebuild. Off in code, armed in ai.yaml (row p1_coverage_cache).")]
+		public readonly bool CoverageInputEpoch = false;
+
+		[Desc("P1 coverage cache (DEV builds only): on a skipped visit, gather the inputs the old way and log COVERAGE-CACHE MISMATCH when they differ from the last full build.")]
+		public readonly bool VerifyCoverageCache = false;
 
 		[Desc("REF-2 P1a (retained-refinery fallback): cell-units a widened-site episode may consume per",
 			"queue sweep — frontier cells enumerated, provider-disk cells materialized, rank evaluations",
@@ -1791,7 +1805,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// refreshes under the same model version, so "unserved" is only ever declared after the whole
 		// candidate set was examined (budget- or window-deferred pairs stay UNKNOWN).
 		readonly Dictionary<(int Anchor, int Refinery), (int Version, int Index)> patchProbeProgress = new();
-		readonly Dictionary<int, (int Version, CPos Anchor, CPos[] Ordered)> patchCellsCache = new();
+		// P1 D2: keyed on the inputs PatchCells reads (anchor, field id, the field's cell list by reference), not on the model version: a blocker-only change leaves the ordering as it was.
+		readonly Dictionary<int, (int FieldId, IReadOnlyCollection<CPos> Cells, CPos Anchor, CPos[] Ordered)> patchCellsCache = new();
 		readonly HashSet<(int Anchor, int Refinery)> evaluatedSites = new();
 		int coverageVersion;
 		int coverageCursor;
@@ -6221,7 +6236,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// scanned once (public map data: the initial geometry, never re-read for depletion — DESIGN §19.1b).
 		/// </summary>
 		// The enabled seed-spreading resource actors' cells (neutral map actors placed by the map author: public map data). One site, shared by the anchor model and the load check.
-		List<CPos> SpreaderCells()
+		List<CPos> SpreaderCells() => SpreaderCellsOf(world);
+
+		internal static List<CPos> SpreaderCellsOf(World world)
 		{
 			var spreaders = new List<CPos>();
 			foreach (var tp in world.ActorsWithTrait<ISeedableResource>())
@@ -6257,7 +6274,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			fields = ResourceFields(cells).Select((component, i) => new RefineryField(i, component)).ToList();
 		}
 
-		static List<CPos> ValuableCells(IResourceLayer layer, System.Collections.Frozen.FrozenSet<string> valuable, Map map)
+		internal static List<CPos> ValuableCells(IResourceLayer layer, System.Collections.Frozen.FrozenSet<string> valuable, Map map)
 		{
 			var cells = new List<CPos>();
 			foreach (var cell in map.AllCells)
@@ -6424,7 +6441,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				anchorCoverageVerdict = new byte[anchors.Count];
 				coverageRanks.Clear();
 				patchProbeProgress.Clear();
-				patchCellsCache.Clear();
+				// P1 D2: patchCellsCache stays - PatchCells is keyed on the anchor and its field cells, not on the blockers.
 				evaluatedSites.Clear();
 				coverageCursor = 0;
 				coveragePendingAnchors = anchors.Count;
@@ -6432,6 +6449,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				coverageFirstBudgetDeferred = -1;
 				coverageBudget = new RefineryProbeBudget(Info.CoverageSiteLimit, Info.CoverageProbeLimit, Info.CoverageProbesPerTick);
 
+				CovDevReopened();
+				CovDevStart(CovSlotReopen);
 				if (changed != null && routeWitnesses.Count > 0)
 				{
 					foreach (var kv in routeWitnesses.ToList())
@@ -6474,9 +6493,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						if (!liveDocks.Contains(kv.Key.Dock) || !routeWitnesses.ContainsKey(kv.Key))
 							routeWitnessPaths.Remove(kv.Key);
 				}
+
+				CovDevStop(CovSlotReopen);
 			}
 
+			CovDevStart(CovSlotAssign);
 			lastAssigned = AssignRefineries(anchors, refineryCells, serve, RouteRank);
+			CovDevStop(CovSlotAssign);
 		}
 
 		/// <summary>REPAIR-B3: the route-verified pair rank for <see cref="AssignRefineries"/> — null while
@@ -6554,16 +6577,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		IReadOnlyList<CPos> PatchCells(int a)
 		{
 			var anchor = anchors[a];
-			if (patchCellsCache.TryGetValue(a, out var cached)
-				&& cached.Version == coverageVersion && cached.Anchor == anchor)
-				return cached.Ordered;
-
 			var fieldId = a < anchorFieldIds.Length ? anchorFieldIds[a] : -1;
 			var cells = fieldId >= 0 && fieldId < fieldCellsById.Count ? fieldCellsById[fieldId] : null;
+			if (patchCellsCache.TryGetValue(a, out var cached)
+				&& cached.Anchor == anchor && cached.FieldId == fieldId && ReferenceEquals(cached.Cells, cells))
+				return cached.Ordered;
+
 			var ordered = cells == null || cells.Count == 0
 				? new[] { anchor }
 				: cells.OrderBy(c => (c - anchor).LengthSquared).ThenBy(c => c.X).ThenBy(c => c.Y).ToArray();
-			patchCellsCache[a] = (coverageVersion, anchor, ordered);
+			patchCellsCache[a] = (fieldId, cells, anchor, ordered);
 			return ordered;
 		}
 
@@ -6610,6 +6633,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		void CoverageTick()
 		{
+			var epochOn = Info.CoverageInputEpoch;
+			CovDevVisit();
+			CovDevStart(CovSlotInputs);
+			if (epochOn)
+			{
+				CovHook();
+
+				// P1 D1: nothing the model reads has changed since the last full build, so the rebuild below would produce the same model.
+				var anyGone = CovPoll(out var poll);
+				if (CoverageInputEpoch.CanSkip(covBuilt, coverageInputEpoch, covLastEpoch, poll, covLastPoll, anyGone))
+				{
+					// F1: the replan and UpdateAnchorClaim call EnsureAnchorModel later in this visit; they stay no-ops only because the model counts as built this tick.
+					anchorModelTick = world.WorldTick;
+					CovDevStop(CovSlotInputs);
+					CovDevSkipped(true);
+					CovDevVerify();
+					CoverageEvaluate();
+					return;
+				}
+			}
+
+			CovDevSkipped(false);
+			var willBuild = anchorModelTick != world.WorldTick;
+			covRefineryBuf.Clear();
+			covDockBuf.Clear();
+			covAreaBuf.Clear();
 			var refineryCells = new List<CPos>();
 			var refineryTiles = new List<IReadOnlyCollection<CPos>>();
 			var refineryDocks = new List<(CPos[] Cells, BitSet<DockType>[] Types, bool[] Enabled)>();
@@ -6623,6 +6672,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				refineryCells.Add(a.Location);
 				refineryTiles.Add(a.Info.TraitInfos<BuildingInfo>().FirstOrDefault()?.Tiles(a.Location).ToList());
 				refineryDocks.Add(RefineryDockGeometry(a));
+				if (epochOn)
+				{
+					covRefineryBuf.Add(a);
+					covDockBuf.Add(a.TraitsImplementing<DockHost>().ToArray());
+				}
 			}
 
 			foreach (var tp in world.ActorsWithTrait<GivesBuildableArea>())
@@ -6634,10 +6688,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var bi = a.Info.TraitInfos<BuildingInfo>().FirstOrDefault();
 				if (bi != null)
 					buildingTiles.AddRange(bi.Tiles(a.Location));
+
+				if (epochOn)
+					covAreaBuf.Add(a);
 			}
 
+			CovDevStop(CovSlotInputs);
+			CovDevStart(CovSlotModel);
 			EnsureAnchorModel(refineryCells, refineryTiles, buildingTiles, refineryDocks);
+			CovDevStop(CovSlotModel);
+			if (epochOn)
+				CovCommit(willBuild);
+
+			CoverageEvaluate();
+		}
+
+		// P1 D0: the evaluation step with its DEV timing and probe counts (the stamps and counters vanish from a release build).
+		void CoverageEvaluate()
+		{
+			CovDevEvalBegin();
+			CovDevStart(CovSlotEval);
 			EvaluateCoverageTick();
+			CovDevStop(CovSlotEval);
+			CovDevEvalEnd();
 		}
 
 		/// <summary>
@@ -6656,10 +6729,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		void EvaluateCoverageTick()
 		{
+			var verdictsReset = false;
 			if (anchorCoverageVerdict.Length != anchors.Count)
 			{
 				// Defensive: the signature block normally reallocates verdicts and clears ranks
 				// together; a stray length mismatch clears all index-keyed state.
+				verdictsReset = true;
 				anchorCoverageVerdict = new byte[anchors.Count];
 				coverageRanks.Clear();
 				patchProbeProgress.Clear();
@@ -6670,6 +6745,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (anchors.Count == 0)
 			{
 				coveragePendingAnchors = 0;
+				return;
+			}
+
+			// P1 D2: nothing pending and no deferred pair. Today's walk then visits every anchor, skips each known verdict, spends nothing,
+			// re-arms nothing (no first-deferred anchor) and ends with the same assignment, so the cursor and the scan count move by exactly n.
+			// A zero per-tick limit never enters the walk, so it keeps the full path.
+			if (!verdictsReset && coveragePendingAnchors == 0 && coverageFirstBudgetDeferred < 0 && coverageBudget.TickProbeLimit > 0)
+			{
+				coverageBudget.NewTick();
+				coverageCursor += anchors.Count;
+				coverageSweepScanned += anchors.Count;
 				return;
 			}
 
@@ -6849,6 +6935,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// never folded into Unserved).
 			if (coveragePendingAnchors == 0 && hadPending > 0)
 			{
+				CovDevSweepDone();
 #if CAMEO_DEV_LOGGING
 				var line = $"AI ({player.ClientIndex}): REPAIR-B3 coverage refresh complete at tick {world.WorldTick}: {anchors.Count} anchors, {coverageSweepScanned} anchor-scans, {coverageBudget.SitesEvaluated} sites, {coverageBudget.ProbesUsed} probes, {coverageBudget.DeferredCandidates} deferred candidates, {coverageBudget.CacheHits} witness cache hits";
 				Log.Write("debug", line);
@@ -6874,7 +6961,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Verified pairs may have moved the assignment since the model build — recompute so served
 			// and the pending-commit clears read the live verdict, not this morning's.
 			var serveR = Info.AnchorServeRadiusCells > 0 ? Info.AnchorServeRadiusCells : Info.ClaimRadiusCells;
+			CovDevStart(CovSlotAssign);
 			lastAssigned = AssignRefineries(anchors, lastRefineryCells, serveR, RouteRank);
+			CovDevStop(CovSlotAssign);
 		}
 
 		/// <summary>
