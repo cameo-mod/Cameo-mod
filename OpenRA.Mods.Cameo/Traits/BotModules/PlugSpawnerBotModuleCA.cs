@@ -48,6 +48,8 @@ namespace OpenRA.Mods.Cameo.Traits
 	{
 		readonly World world;
 		readonly PlugOrderGate orderGate; // ZERG-SPAM-01: one outstanding order per plug, backoff after a silent refusal
+		// ALLOC-GC-01 batch 1: the item names held by the owner's queues, filled once per visit and read by every plug kind (was one closure walk per kind).
+		readonly HashSet<string> queuedItems = new(StringComparer.Ordinal);
 		TechTree techTree;
 		AblationLatch ablateAddonService; // UPGRADE-QUEUE-02 ABLATE hook (DEV-only provider; absent in release = always on)
 
@@ -105,6 +107,13 @@ namespace OpenRA.Mods.Cameo.Traits
 			List<Actor> owned = null;
 			var queues = player.PlayerActor.TraitsImplementing<ProductionQueue>(); // UPGRADE-QUEUE-02 (Sonnet LOW): lazy, no per-visit array
 
+			// ALLOC-GC-01 batch 1: no plug kind, nothing to read. The queues cannot change inside this loop (orders are queued, not applied), so one
+			// read of their items serves every plug kind and the order gate sees the same pending flag as the per-kind walk gave it.
+			if (plugs.Count == 0)
+				return;
+
+			CollectQueuedItems(queues, queuedItems);
+
 			foreach (var (plugActor, plug) in plugs)
 			{
 				// PERF CP23 (Orchestrator 11-30): the four tests below are pure reads and an order needs all four, so their order
@@ -125,15 +134,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				// rejected order here is correct behaviour, not an error.
 				// ZERG-SPAM-01: the gate also covers a silently refused order (the engine drops StartProduction without
 				// queueing when the queue is not enabled), so a refused plug backs off instead of re-ordering every tick.
-				if (!orderGate.MayIssue(plugActor, world.WorldTick, ItemPending(queues, plugActor)))
+				if (!orderGate.MayIssue(plugActor, world.WorldTick, queuedItems.Contains(plugActor)))
 					continue;
 
 				owned ??= CollectOwnedActors(world.ActorsHavingTrait<Pluggable>(), player);
-				var hasEligibleHost = owned
-					.Where(x => plug.Hosts.Contains(x.Info.Name))
-					.Any(x => x.TraitsImplementing<Pluggable>().Any(p => p.AcceptsPlug(plug.Type)));
-
-				if (!hasEligibleHost)
+				if (!HasEligibleHost(owned, plug.Hosts, plug.Type))
 					continue;
 
 				// Plugs without a production queue (e.g. the dormant droppod uplink, whose
@@ -160,11 +165,36 @@ namespace OpenRA.Mods.Cameo.Traits
 			return queues.FirstOrDefault(q => q.CanBuild(actorInfo));
 		}
 
-		// True while any of the owner's queues already holds the plug item (in progress or
-		// Done-held). Pure seam so the pending dedup is unit-testable without a World.
-		internal static bool ItemPending(IEnumerable<ProductionQueue> queues, string itemName)
+		// The item names every owner queue holds (in progress or Done-held): a plug kind is pending while its name is in the set.
+		// Same answer as asking every queue for each plug kind in turn, in one pass and with no closure.
+		internal static void CollectQueuedItems(IEnumerable<ProductionQueue> queues, HashSet<string> into)
 		{
-			return queues.Any(q => q.AllQueued().Any(i => i.Item == itemName));
+			into.Clear();
+			foreach (var q in queues)
+				AddItemNames(q.AllQueued(), into);
+		}
+
+		// Seam: one queue's items into the set (a boxed list enumerator per queue, nothing per item).
+		internal static void AddItemNames(IEnumerable<ProductionItem> items, HashSet<string> into)
+		{
+			foreach (var i in items)
+				into.Add(i.Item);
+		}
+
+		// True when an owned host of the plug is in the world and accepts the plug type. Same walk and same order as the former Where/Any chain.
+		internal static bool HasEligibleHost(List<Actor> owned, HashSet<string> hosts, string plugType)
+		{
+			foreach (var x in owned)
+			{
+				if (!hosts.Contains(x.Info.Name))
+					continue;
+
+				foreach (var p in x.TraitsImplementing<Pluggable>())
+					if (p.AcceptsPlug(plugType))
+						return true;
+			}
+
+			return false;
 		}
 
 		// AR-4: the interval scan collects the bot's live own actors once for all plug kinds.

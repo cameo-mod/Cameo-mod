@@ -2356,20 +2356,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					1, a.ActorID, (a.Owner.ClientIndex << 8) | (int)a.Owner.RelationshipWith(player),
 					(a.IsInWorld ? 1 : 0) | (a.IsDead ? 2 : 0), null);
 
+				// ALLOC-GC-01 batch 1: an actor whose info has no such trait has no such trait instance (each trait is created only by its own info), so the
+				// lookup would yield nothing; the info test costs no allocation, the lookup costs 72 bytes. The atom sequence is unchanged.
 				var t = 0;
-				foreach (var gba in a.TraitsImplementing<GivesBuildableArea>())
-					yield return new RefineryFallbackScan.CoherenceAtom(
-						2, a.ActorID, t++, gba.IsTraitDisabled ? 1 : 0, gba.AreaTypes);
+				if (a.Info.HasTraitInfo<GivesBuildableAreaInfo>())
+					foreach (var gba in a.TraitsImplementing<GivesBuildableArea>())
+						yield return new RefineryFallbackScan.CoherenceAtom(
+							2, a.ActorID, t++, gba.IsTraitDisabled ? 1 : 0, gba.AreaTypes);
 
 				t = 0;
-				foreach (var bp in a.TraitsImplementing<BaseProvider>())
-					yield return new RefineryFallbackScan.CoherenceAtom(
-						3, a.ActorID, t++, bp.Ready() ? 1 : 0, null);
+				if (a.Info.HasTraitInfo<BaseProviderInfo>())
+					foreach (var bp in a.TraitsImplementing<BaseProvider>())
+						yield return new RefineryFallbackScan.CoherenceAtom(
+							3, a.ActorID, t++, bp.Ready() ? 1 : 0, null);
 
 				t = 0;
-				foreach (var rep in a.TraitsImplementing<Replaceable>())
-					yield return new RefineryFallbackScan.CoherenceAtom(
-						4, a.ActorID, t++, rep.IsTraitDisabled ? 1 : 0, rep.Info.Types);
+				if (a.Info.HasTraitInfo<ReplaceableInfo>())
+					foreach (var rep in a.TraitsImplementing<Replaceable>())
+						yield return new RefineryFallbackScan.CoherenceAtom(
+							4, a.ActorID, t++, rep.IsTraitDisabled ? 1 : 0, rep.Info.Types);
 			}
 
 			// Rank atoms: the declared rank set's exact content, in FallbackRankCellSource order.

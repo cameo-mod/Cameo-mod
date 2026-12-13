@@ -61,9 +61,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var m = Module;
 			var loop = m.IndexOf("foreach (var (plugActor, plug) in plugs)", StringComparison.Ordinal);
 			// RC1 overlap (CP23 x plug step 1): step 1 wraps the pending read in the order gate
-			// (`if (!orderGate.MayIssue(plugActor, world.WorldTick, ItemPending(queues, plugActor)))`). The pin matches the pending read in both forms.
-			var pending = m.IndexOf("ItemPending(queues, plugActor))", loop, StringComparison.Ordinal);
-			var host = m.IndexOf("if (!hasEligibleHost)", loop, StringComparison.Ordinal);
+			// (`if (!orderGate.MayIssue(plugActor, world.WorldTick, queuedItems.Contains(plugActor)))`; ALLOC-GC-01 batch 1 reads the set the visit filled once).
+			var pending = m.IndexOf("queuedItems.Contains(plugActor))", loop, StringComparison.Ordinal);
+			var host = m.IndexOf("if (!HasEligibleHost(owned, plug.Hosts, plug.Type))", loop, StringComparison.Ordinal);
 			var queue = m.IndexOf("if (queue == null)", loop, StringComparison.Ordinal);
 			var tech = m.IndexOf("if (!PrerequisitesMet(plug.Prerequisites))", loop, StringComparison.Ordinal);
 			var order = m.IndexOf("bot.QueueOrder(Order.StartProduction(queue.Actor, plugActor, 1));", loop, StringComparison.Ordinal);
@@ -75,7 +75,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// The pending test is the first test of the loop: nothing skips a plug kind before it. With plug step 1 it carries the order
 			// gate, which keeps state and must see every plug kind on every visit (PlugOrderGate.MayIssue: "call once per bot tick per plug").
 			Assert.That(m.Substring(loop, pending - loop), Does.Not.Contain("continue;"), "no skip before the pending test");
-			Assert.That(m.Split("ItemPending(queues, plugActor)").Length - 1, Is.EqualTo(1), "the pending test is asked in one place");
+			Assert.That(m.Split("queuedItems.Contains(plugActor)").Length - 1, Is.EqualTo(1), "the pending test is asked in one place");
 			Assert.That(m.Split("PrerequisitesMet(plug.Prerequisites)").Length - 1, Is.EqualTo(1), "the tech tree is asked in one place");
 			Assert.That(m.Split("bot.QueueOrder(").Length - 1, Is.EqualTo(1), "one order site, after all four tests");
 		}
@@ -86,9 +86,9 @@ namespace OpenRA.Mods.Cameo.Test
 			// The reorder is exact only while none of the four tests changes state. Their bodies, as they are today:
 			var m = Module;
 			Assert.That(m, Does.Contain("return prereqs.Length == 0 || techTree == null || techTree.HasPrerequisites(prereqs);"));
-			Assert.That(m, Does.Contain("return queues.Any(q => q.AllQueued().Any(i => i.Item == itemName));"));
+			Assert.That(m, Does.Contain("foreach (var q in queues)\n\t\t\t\tAddItemNames(q.AllQueued(), into);"));
 			Assert.That(m, Does.Contain("return queues.FirstOrDefault(q => q.CanBuild(actorInfo));"));
-			Assert.That(m, Does.Contain(".Any(x => x.TraitsImplementing<Pluggable>().Any(p => p.AcceptsPlug(plug.Type)));"));
+			Assert.That(m, Does.Contain("foreach (var p in x.TraitsImplementing<Pluggable>())\n\t\t\t\t\tif (p.AcceptsPlug(plugType))\n\t\t\t\t\t\treturn true;"));
 
 			// No random draw in the module: the reorder cannot move a draw.
 			Assert.That(m, Does.Not.Contain("BotRng").And.Not.Contain("SharedRandom").And.Not.Contain("random.Next"));
