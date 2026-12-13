@@ -2,7 +2,7 @@
 /*
  * Copyright (c) The OpenRA Developers and Contributors
  * This file is part of OpenRA, which is free software. It is made
- * available to you under the terms of the GNU General Public License,
+ * available to you under the terms of the GNU General Public License
  * as published by the Free Software Foundation, either version 3 of
  * the License, or (at your option) any later version. For more
  * information, see COPYING.
@@ -383,20 +383,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// declares the tech role is tech through the BotRoles merge, not here. Pure over plain data, so the fixtures need no ruleset.
 		//   buildings: every building name.   grants: building -> the prerequisite names it grants.
 		//   producedQueues: building -> the queue types it produces (only a building with a Production trait has an entry).
-		//   unitRequirements: non-building buildable -> the prerequisite names it requires.   categories: queue type -> QueueCategoryCA category.
+		//   unitRequirements: every buildable -> the prerequisite names it requires (buildings are filtered out in the body).   categories: queue type -> QueueCategoryCA category.
 		// Returns the gate count for each tech host: the number of distinct non-building buildables that require one of its granted names. A within-faction
 		// weight (battle lab above radar). Never compare it across factions, and no tier cut is applied to it.
 		public static IReadOnlyDictionary<string, int> TechGateCounts(IEnumerable<string> buildings,
 			IReadOnlyDictionary<string, string[]> grants, IReadOnlyDictionary<string, string[]> producedQueues,
 			IReadOnlyDictionary<string, string[]> unitRequirements, IReadOnlyDictionary<string, QueueCategoryCA.Category> categories)
 		{
+			// The non-building filter lives here: a building that requires a granted name is not a requirer, so the caller may pass every buildable's requirements.
+			var buildingNames = new HashSet<string>(buildings, StringComparer.Ordinal);
 			var requirersByName = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 			foreach (var kv in unitRequirements)
-				foreach (var name in kv.Value)
-					AddTo(requirersByName, name, kv.Key);
+				if (!buildingNames.Contains(kv.Key))
+					foreach (var name in kv.Value)
+						AddTo(requirersByName, name, kv.Key);
 
 			var gates = new Dictionary<string, int>(StringComparer.Ordinal);
-			foreach (var building in buildings)
+			foreach (var building in buildingNames)
 			{
 				if (!producedQueues.TryGetValue(building, out var queues) || !IsResearchHost(queues, categories))
 					continue;
@@ -430,7 +433,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				buildings.Select(a => a.Name),
 				buildings.ToDictionary(a => a.Name, a => a.TraitInfos<ProvidesPrerequisiteInfo>().Select(p => p.Prerequisite ?? a.Name).ToArray(), StringComparer.Ordinal),
 				buildings.Where(a => a.HasTraitInfo<ProductionInfo>()).ToDictionary(a => a.Name, a => a.TraitInfos<ProductionInfo>().SelectMany(p => p.Produces).ToArray(), StringComparer.Ordinal),
-				actors.Where(a => !a.HasTraitInfo<BuildingInfo>()).ToDictionary(a => a.Name, a => RequiredPrerequisiteNames(a.TraitInfos<BuildableInfo>().SelectMany(x => x.Prerequisites)).ToArray(), StringComparer.Ordinal),
+				actors.ToDictionary(a => a.Name, a => RequiredPrerequisiteNames(a.TraitInfos<BuildableInfo>().SelectMany(x => x.Prerequisites)).ToArray(), StringComparer.Ordinal),
 				categories);
 		}
 

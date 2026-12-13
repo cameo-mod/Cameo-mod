@@ -185,18 +185,20 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void RA2AlliesBattleLabIsTechAndTheMixedAndQueuelessBuildingsAreNot()
 		{
-			var buildings = new[] { "battlelab", "airforcecommandhq", "servicedepot", "chronosphere" };
+			var buildings = new[] { "battlelab", "airforcecommandhq", "servicedepot", "chronosphere", "spysatelliteuplink" };
 			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
 			{
 				["battlelab"] = new[] { "battlelab" },
 				["airforcecommandhq"] = new[] { "airforcecommandhq" },
 				["servicedepot"] = new[] { "servicedepot" },
 				["chronosphere"] = new[] { "chronosphere" },
+				["spysatelliteuplink"] = new[] { "spysatelliteuplink" },
 			};
 			var produced = new Dictionary<string, string[]>(StringComparer.Ordinal)
 			{
 				["battlelab"] = new[] { "Research" },
 				["airforcecommandhq"] = new[] { "Aircraft", "RAAircraft", "Upgrades" },
+				["spysatelliteuplink"] = new[] { "Research" },
 			};
 			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
 			{
@@ -208,6 +210,30 @@ namespace OpenRA.Mods.Cameo.Test
 			var gates = Gates(buildings, grants, produced, requires);
 			Assert.That(gates.Keys, Is.EquivalentTo(new[] { "battlelab" }));
 			Assert.That(gates["battlelab"], Is.EqualTo(1));
+			Assert.That(gates.ContainsKey("spysatelliteuplink"), Is.False, "a research host that gates nothing is not tech (T1: kills a requirers.Count > 0 mutation)");
+		}
+
+		// TECH-DEF-01 T2 (Fable 84acb54f): the non-building filter. A building that requires a granted name is not a gate requirer; only non-building buildables count.
+		[Test]
+		public void ABuildingThatRequiresAGrantedNameIsNotAGateRequirer()
+		{
+			var buildings = new[] { "battlelab", "warfactory" };
+			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["battlelab"] = new[] { "battlelab" },
+				["warfactory"] = new[] { "warfactory" },
+			};
+			var produced = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["battlelab"] = new[] { "Research" },
+			};
+			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["ally_tank"] = new[] { "battlelab" },
+				["warfactory"] = new[] { "battlelab" },
+			};
+			var gates = Gates(buildings, grants, produced, requires);
+			Assert.That(gates["battlelab"], Is.EqualTo(1), "the building warfactory requires the lab, but only the non-building tank counts");
 		}
 
 		// TECH-DEF-01 fixture 2 (RA2 Soviets): the battle lab (Research), the radar (Upgrades) and the industrial plant (Research) are tech. The reactor hosts no
