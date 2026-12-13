@@ -62,7 +62,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var support = Section(text, "void SupportResponse(IBot bot, CPos cell)", "CAAIUtils.BotDebug(\"AI ({0}): beacon support response");
 			Assert.That(support, Does.Contain("&& !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner)"), "a unit another module holds is not a candidate");
 
-			var claim = support.IndexOf("!BotUnitLeases.TryClaim(leases, support.Actor, LeaseOwner, BotLeasePurpose.Beacon, ResponderLeaseTicks))\n\t\t\t\treturn;", StringComparison.Ordinal);
+			var claim = support.IndexOf("!BotUnitLeases.TryClaim(leases, support.Actor, LeaseOwner, BotLeasePurpose.Beacon, ResponderLeaseTicks, out var supportToken))\n\t\t\t\treturn;", StringComparison.Ordinal);
 			var pool = support.IndexOf("idlePool.Remove(support);", StringComparison.Ordinal);
 			var order = support.IndexOf("bot.QueueOrder(new Order(\"Move\", support.Actor", StringComparison.Ordinal);
 			Assert.That(claim, Is.GreaterThan(0), "the pick is claimed, and a refused claim takes nothing");

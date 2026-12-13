@@ -289,7 +289,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheParkDecision()
 		{
-			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.Placeable, false, 30), Is.EqualTo(RefineryFlushPark.ParkPlaceable), "no link needed: the claim places it");
+			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.Placeable, false, 30), Is.EqualTo(RefineryFlushPark.ParkPlaceable), "no link needed: the field is reached (G_REF_2_PARK_ORPHAN_RCA_01 F1)");
 			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.None, false, 2), Is.EqualTo(RefineryFlushPark.ParkTouching), "D2: a link cannot make a flush cell");
 			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.None, false, 1), Is.EqualTo(RefineryFlushPark.ParkTouching));
 			Assert.That(RefineryFlushSites.ParkDecision(RefineryFlushVerdict.None, false, 5), Is.EqualTo(RefineryFlushPark.Continue), "a gap: the route and the link go on");
@@ -298,11 +298,48 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var parks = Section(Source(Link01), "bool CrawlLinkInReachParks(List<CPos> buildingTiles)", "\n\t\t}\n");
 			var reach = parks.IndexOf("if (!CrawlLink01.EdgeInReach(frontierSq, Info.ReachCells))", StringComparison.Ordinal);
-			var owner = parks.IndexOf("if (RefineryFlushOn && !FlushInReachParks(target, frontierSq))\n\t\t\t\treturn false;", StringComparison.Ordinal);
+			var owner = parks.IndexOf("if (RefineryFlushOn)\n\t\t\t{\n\t\t\t\tvar decision = FlushInReachDecision(target, frontierSq);\n\t\t\t\tif (decision == RefineryFlushPark.Continue)\n\t\t\t\t\treturn false;", StringComparison.Ordinal);
 			var park = parks.IndexOf("crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;", StringComparison.Ordinal);
 			Assert.That(reach, Is.GreaterThanOrEqualTo(0));
 			Assert.That(owner, Is.GreaterThan(reach), "only a target already in the claim reach asks the owner");
 			Assert.That(park, Is.GreaterThan(owner), "switch off = the old park, unchanged");
+		}
+
+		[Test]
+		public void APlaceableParkTakesTheSharedReachedStep()
+		{
+			// G_REF_2_PARK_ORPHAN_RCA_01 F1 (Fable PASS 88936e03): Placeable = the field is reached. Refinery-wait park, reached release under the commit guard and the follow,
+			// via the ONE helper the hops <= 0 path also calls; never the no-advance park nor the in_reach_no_link refusal (those stay for ParkTouching and the switch-off path).
+			var parks = Section(Source(Link01), "bool CrawlLinkInReachParks(List<CPos> buildingTiles)", "\n\t\t}\n");
+			var owner = parks.IndexOf("var decision = FlushInReachDecision(target, frontierSq);", StringComparison.Ordinal);
+			var placeable = parks.IndexOf("if (decision == RefineryFlushPark.ParkPlaceable)", StringComparison.Ordinal);
+			var oldPark = parks.IndexOf("crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;", StringComparison.Ordinal);
+			Assert.That(placeable, Is.GreaterThan(owner));
+			Assert.That(oldPark, Is.GreaterThan(placeable), "the old park follows the Placeable branch: ParkTouching and switch off reach it unchanged");
+
+			var block = Section(parks, "if (decision == RefineryFlushPark.ParkPlaceable)", "\n\t\t\t\t}\n");
+			Assert.That(block, Does.Contain("crawlTargetEdge = null;"));
+			Assert.That(block, Does.Contain("RecordCrawlLinkStop(target.Index, tick, \"in_reach_placeable\");"), "the stop row with its detail starts the follow");
+			Assert.That(block, Does.Contain("CrawlFieldReached(target.Index, tick);"));
+			Assert.That(block, Does.Contain("return true;"));
+			Assert.That(block, Does.Not.Contain("in_reach_no_link"));
+			Assert.That(block, Does.Not.Contain("crawlParkedUntil"));
+
+			// One owner of "field reached": the refinery-wait park is written in the helper only, and both paths call it.
+			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
+			Assert.That(planner.Split("crawlRefineryParkedUntil[").Length - 1, Is.EqualTo(1), "one write, in CrawlFieldReached");
+			Assert.That(planner, Does.Contain("CrawlFieldReached(reached, tick);"));
+			var step = Section(planner, "void CrawlFieldReached(int field, int tick)", "bool CrawlRefineryWaitParked(int field)");
+			Assert.That(step, Does.Contain("crawlRefineryParkedUntil[field] = tick + Math.Max(1, Info.CrawlNoAdvanceParkTicks);"));
+			Assert.That(step, Does.Contain("if (!CrawlGoalCommitOn || crawlCommitIndex == field)"), "Fable C1: a stop on the way leaves a farther commit standing");
+
+			// Fable N2: no new saved field; the refinery-wait park is already in the saved crawl state.
+			Assert.That(planner, Does.Contain("crawlItinerary, crawlRefineryParkedUntil, crawlRefineryWait.Snapshot, CrawlGridCenter));"));
+
+			// The stop row keeps its schema for the F7 stop (no detail) and adds the detail only when given.
+			var log = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.DecisionLog.cs");
+			Assert.That(log, Does.Contain("void RecordCrawlLinkStop(int field, int tick, string detail = null)"));
+			Assert.That(log, Does.Contain("if (detail != null)\n\t\t\t\tline = line.Str(\"detail\", detail);"));
 		}
 
 		[Test]
@@ -408,7 +445,101 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void ThePassRunsBeforeTheClaimOrderIsRebuilt()
+		public void TheDomainMatchesTheBoxDistanceReference()
+			{
+				// G-REF-2 defect (2): Domain reads box distances from a grid of the near tiles; the reference scans every near tile per candidate, as before the change.
+				var field = new List<CPos>();
+				for (var x = 20; x < 32; x++)
+					field.Add(new CPos(x, 20 + x % 3));
+				var zone0 = RefineryFlushSites.Dilate(field);
+				var zone1 = RefineryFlushSites.Dilate(zone0);
+				zone1.ExceptWith(zone0);
+				var near = new List<CPos>();
+				for (var i = 0; i < 40; i++)
+					near.Add(new CPos(15 + i * 7 % 30, 12 + i * 11 % 24));
+				var footprint = new[] { new CVec(0, 0), new CVec(1, 0), new CVec(0, 1), new CVec(1, 1), new CVec(2, 1) };
+				var min = new CVec(0, 0);
+				var max = new CVec(2, 1);
+
+				foreach (var adjacent in new[] { 0, 1, 2, 3 })
+					foreach (var cap in new[] { 192, 5 })
+					{
+						var actual = RefineryFlushSites.Domain(zone0, zone1, footprint, min, max, near, adjacent, cap, out var capped);
+						var expected = ReferenceDomain(zone0, zone1, footprint, min, max, near, adjacent, cap, out var referenceCapped);
+						Assert.That(actual, Is.EqualTo(expected), $"adjacent {adjacent} cap {cap}");
+						Assert.That(capped, Is.EqualTo(referenceCapped), $"adjacent {adjacent} cap {cap}");
+					}
+			}
+
+			static List<CPos> ReferenceDomain(IReadOnlyCollection<CPos> zone0, IReadOnlyCollection<CPos> zone1, CVec[] footprint, CVec min, CVec max,
+				List<CPos> near, int adjacent, int cap, out bool capped)
+			{
+				capped = false;
+				var result = new List<CPos>();
+				if (near.Count == 0 || footprint.Length == 0)
+					return result;
+
+				var seen = new HashSet<CPos>();
+				var scored = new List<(CPos Cell, int Dist)>();
+				void Consider(CPos z)
+				{
+					foreach (var off in footprint)
+					{
+						var tl = z - off;
+						if (!seen.Add(tl))
+							continue;
+
+						var d = RefineryFlushSites.BoxDistance(tl + min, tl + max, near);
+						if (d <= adjacent)
+							scored.Add((tl, d));
+					}
+				}
+
+				foreach (var z in zone0)
+					Consider(z);
+				foreach (var z in zone1)
+					Consider(z);
+
+				scored.Sort((a, b) => a.Dist != b.Dist ? a.Dist.CompareTo(b.Dist) : a.Cell.X != b.Cell.X ? a.Cell.X.CompareTo(b.Cell.X) : a.Cell.Y.CompareTo(b.Cell.Y));
+				var n = Math.Min(cap, scored.Count);
+				capped = scored.Count > cap;
+				for (var i = 0; i < n; i++)
+					result.Add(scored[i].Cell);
+
+				return result;
+			}
+
+			[Test]
+			public void ARebuildBudgetCapsThePreparesPerReplan()
+			{
+				Assert.That(RefineryFlushSites.PreparesPerReplan, Is.EqualTo(1));
+				var flush = Source(Flush);
+				Assert.That(flush, Does.Contain("flushPreparesLeft = RefineryFlushSites.PreparesPerReplan;"));
+				var gate = flush.IndexOf("if (flushSites.WouldRebuild(key, cellsKey, frontierKey))", StringComparison.Ordinal);
+				var prepare = flush.IndexOf("flushSites.Prepare(key, cells, cellsKey, flushNearScratch, frontierKey, flushAdjacent);", StringComparison.Ordinal);
+				Assert.That(gate, Is.GreaterThanOrEqualTo(0));
+				Assert.That(prepare, Is.GreaterThan(gate), "the rebuild is gated before Prepare");
+				Assert.That(flush, Does.Not.Contain("flushSites.Prepare(key, cells, RefineryFlushSites.CellsKeyOf(cells)"));
+				Assert.That(flush, Does.Contain("flushSites.Touch(key);"), "a deferred field keeps its entry past the 8-replan drop");
+			}
+
+			[Test]
+			public void TheFlushPassRowSplitsPrepareFromStepDevOnly()
+			{
+				// G-REF-2 defect (2) DEV telemetry: the flush_pass row carries prepare_us and step_us; the timers and accumulators exist only under CAMEO_DEV_LOGGING.
+				var flush = Source(Flush);
+				Assert.That(flush, Does.Contain("G-REF-2 flush_pass {micros}us prepare_us {prepareUs} step_us {stepUs} tests {used}"));
+				Assert.That(flush, Does.Contain("flushPrepareTicks += System.Diagnostics.Stopwatch.GetTimestamp() - prepStart;"));
+				Assert.That(flush, Does.Contain("flushStepTicks += System.Diagnostics.Stopwatch.GetTimestamp() - stepStart;"));
+				var accumulate = flush.IndexOf("flushPrepareTicks += ", StringComparison.Ordinal);
+				var open = flush.LastIndexOf("#if CAMEO_DEV_LOGGING", accumulate, StringComparison.Ordinal);
+				var close = flush.IndexOf("#endif", accumulate, StringComparison.Ordinal);
+				Assert.That(open, Is.GreaterThanOrEqualTo(0));
+				Assert.That(close, Is.GreaterThan(accumulate));
+			}
+
+			[Test]
+			public void ThePassRunsBeforeTheClaimOrderIsRebuilt()
 		{
 			var update = Section(Source(Planner), "void UpdateAnchorClaim(", "var tick = world.WorldTick;");
 			var pass = update.IndexOf("RefineryFlushReplan(buildingTiles);", StringComparison.Ordinal);

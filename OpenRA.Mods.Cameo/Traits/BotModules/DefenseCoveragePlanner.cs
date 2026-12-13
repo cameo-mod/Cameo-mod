@@ -56,6 +56,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"with that memory and put the extra defences at the base edge on the heaviest lane. False = no memory, no budget, no lane placement.")]
 		public readonly bool LaneDefences = false;
 
+		[Desc("M3-b (BWM step 6): take this bot's lane hits from the team's danger feed, drained before every read, instead of its own attack response.",
+			"Needs DangerFeed01 on the owner's ModularBot (the writer). False = the attack response path.")]
+		public readonly bool DangerFeedLanes = false;
+
 		[Desc("DEF-LANES-01: bearing buckets around the base.")]
 		public readonly int LaneBuckets = 8;
 

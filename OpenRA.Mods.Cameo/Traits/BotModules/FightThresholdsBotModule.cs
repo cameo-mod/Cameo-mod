@@ -89,7 +89,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!string.IsNullOrEmpty(own) && HasEvidence(own) && source.TryGetValue(own, out value))
 				return true;
 
-			var family = own.IndexOf('_') is var separator && separator > 0 ? "family_" + own[..separator] : null;
+			// FIGHT-NEUTRAL-01: a null/empty own faction never reaches the family step (it used to throw).
+			var family = !string.IsNullOrEmpty(own) && own.IndexOf('_') is var separator && separator > 0 ? "family_" + own[..separator] : null;
 			if (family != null && HasEvidence(family) && source.TryGetValue(family, out value))
 				return true;
 			return HasEvidence("any") && source.TryGetValue("any", out value);
@@ -160,16 +161,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return EffectiveRetreatPct(fallback, value, Info);
 		}
 
-		/// <summary>TIER-01 D1: base x clamp(mult, 0..200) / 100, clamped to the retreat range (0..100).</summary>
-		internal static int EffectiveRetreatPct(int basePct, int multPct, FightThresholdsBotModuleInfo info) =>
-			Math.Clamp((int)((long)basePct * Math.Clamp(multPct, info.MinimumRetreatMultPct, info.MaximumRetreatMultPct) / 100),
-				info.MinimumRetreatRatioPct, info.MaximumRetreatRatioPct);
+		/// <summary>FIGHT-NEUTRAL-01: a clamped multiplier of exactly 100 returns the base for any base (a base above the range used to be cut to it); any other multiplier scales and clamps to the range.</summary>
+		internal static int EffectiveRetreatPct(int basePct, int multPct, FightThresholdsBotModuleInfo info)
+		{
+			var mult = Math.Clamp(multPct, info.MinimumRetreatMultPct, info.MaximumRetreatMultPct);
+			if (mult == 100)
+				return Math.Max(basePct, info.MinimumRetreatRatioPct); // no upper cut, but the retreat floor (0) is a safety clamp
+			return Math.Clamp((int)((long)basePct * mult / 100), info.MinimumRetreatRatioPct, info.MaximumRetreatRatioPct);
+		}
 
 		int IBotFightThresholds.EngageMarginPct(string own, string enemy, int fallback)
 		{
 			if (IsTraitDisabled || !loaded || !thresholds.TryEngageMarginPct(own, enemy, out var value))
 				return fallback;
-			return Math.Clamp(value, Info.MinimumEngageMarginPct, Info.MaximumEngageMarginPct);
+			// FIGHT-NEUTRAL-01: a learned value equal to the caller's base is neutral, even when the base lies outside the clamp range.
+			return value == fallback ? fallback : Math.Clamp(value, Info.MinimumEngageMarginPct, Info.MaximumEngageMarginPct);
 		}
 	}
 }

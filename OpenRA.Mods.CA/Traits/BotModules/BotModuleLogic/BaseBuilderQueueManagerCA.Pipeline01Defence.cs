@@ -30,7 +30,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool ExtraDefenceOn => baseBuilder.ExtraDefenceArmed;
 
-		// S4 (R3): while fewer than the tier's N ground defences are owned or queued and a production building stands, the ground defences the bank can pay now,
+		// S4 (R3): while fewer than the tier's N ground defences are owned or queued and a production building stands, the ground defences the bank can pay now (with StageAdmissionB7 armed: every ground defence, the rank decides, the bank does not cut),
 		// the type with the fewest copies first, then the cheapest (AntiRushCA.Order). Reserve 0 (stage S4 < S8), no need gate, no seen-threat rule, no RATIO-2X (D1).
 		// Walls, limits and the no-space ban are filtered here as in ChooseAntiRushBase; A1-A6 test the rest and the planner falls through to the next type.
 		IEnumerable<string> PipelineAntiRushStage(ProductionQueue queue, List<ActorInfo> buildable)
@@ -45,8 +45,16 @@ namespace OpenRA.Mods.CA.Traits
 			var candidates = new List<(string Name, int Cost, int OwnedOrQueued)>();
 			foreach (var info in buildable)
 			{
-				if (!IsGroundDefence(info) || NoSpaceBanned(info.Name) || baseBuilder.ProductionCost(queue, info) > bank)
+				if (!IsGroundDefence(info) || NoSpaceBanned(info.Name))
 					continue;
+
+				// M8 B7 (design 16ec5bdd section 4, site 1): armed, the bank does not cut a candidate; the rank decides. s4_filter (DEV) records the defence the bank term would have cut.
+				if (baseBuilder.ProductionCost(queue, info) > bank)
+				{
+					S4FilterShadowRecord(info, bank, baseBuilder.ProductionCost(queue, info));
+					if (!baseBuilder.StageAdmissionB7On)
+						continue;
+				}
 
 				var count = OwnedOrQueuedCount([info.Name]);
 				if (baseBuilder.TryGetBuildingLimit(info.Name, out var limit) && BaseBuilderQueueEvalCA.LimitReached(count, limit))
@@ -61,6 +69,26 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var name in AntiRushCA.Order(candidates, AntiRushStageMaxCandidates))
 				yield return name;
+		}
+
+		// M8 B7 shadow (s4_filter), DEV only: an S4 ground defence the old bank term cuts (its cost is above the bank). Armed, the start is admitted and the rank decides;
+		// the row shows which defence started below its cost. Rate limited per name, as the other shadow rows, and written through the B1 shadow observer row (reason s4_filter).
+		Dictionary<string, int> s4FilterLogged;
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void S4FilterShadowRecord(ActorInfo info, int bank, int cost)
+		{
+			if (!baseBuilder.StageAdmissionB7On)
+				return;
+
+			var now = world.WorldTick;
+			s4FilterLogged ??= new Dictionary<string, int>();
+			if (!TechChainPaygo.HoldLogDue(s4FilterLogged.TryGetValue(info.Name, out var last) ? last : -1, now))
+				return;
+
+			s4FilterLogged[info.Name] = now;
+			foreach (var o in PickObservers)
+				o.BuildingB1Shadow(player, now, info.Name, BaseBuildStage.S4AntiRush.ToString(), "s4_filter", true, bank, cost);
 		}
 
 		// CONSOLIDATE-03 P1 (a): the ONE early-defence test (EarlyDefencePlan), read by S4 above and by the MODE-BIAS antirush profile (AntiRushWantedNow). The ground

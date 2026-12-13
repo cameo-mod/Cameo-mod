@@ -85,7 +85,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("unit = ChooseIdleFloorUnit(queue, shares, skip);"));
 
 			// the pass-level cash floor and the per-unit afford/reserve checks stay in front of / behind it
-			Assert.That(u, Does.Contain("if (!batch.Affords(cost) || !ReserveAdmits(batch, cost)"));
+			Assert.That(u, Does.Contain("if (!CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) || !ReserveAdmits(batch, cost)"));
 			Assert.That(u.IndexOf("UnitMixDeficitQueues().ToList())", StringComparison.Ordinal),
 				Is.GreaterThan(u.IndexOf("Don't produce if we don't have enough cash", StringComparison.Ordinal)));
 		}

@@ -141,7 +141,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(sink, Does.Contain(".Int(\"difficulty_rank\", BotDifficultyLadder.RankOf(p))"));
 			Assert.That(sink, Does.Contain(".Str(\"learned_hash\", hash.Length > 16 ? hash[..16] : hash));"));
 			var installer = Source("mods/Cameo/Traits/BotDecisionLogInstaller.cs");
-			Assert.That(installer, Does.Contain("t => sink.WriteSeats(world, t, \"seat_final\")"));
+			Assert.That(installer, Does.Contain("t => FinalRecords(world, t)"));
+			Assert.That(installer, Does.Contain("sink.WriteSeats(world, tick, \"seat_final\");"));
 		}
 	}
 }

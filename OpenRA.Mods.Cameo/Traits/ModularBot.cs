@@ -72,6 +72,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			"Requires RoundRobinFamily. False keeps the every-tick behaviour (the A/B control).")]
 		public readonly bool RoundRobin = false;
 
+		[Desc("Cameo-only (BWM step 6, M3-b): this owner's delivered attack notices are written to its team's danger feed (TeamBrain board).",
+			"Off = no feed: the danger readers keep their own IBotRespondToAttack path. Readers switch on per module (DangerFeed*).")]
+		public readonly bool DangerFeed01 = false;
+
 		string IBotInfo.Type => Type;
 
 		string IBotInfo.Name => Name;
@@ -325,6 +329,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			IsEnabled = true;
 			player = p;
+			ArmDangerFeed(p);
 #if CAMEO_DEV_LOGGING
 			defendReactions = new DefendReactionTracker(p.InternalName, line => Log.Write("perf", line));
 #endif
@@ -1045,6 +1050,13 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// Called from the scheduler's GameOver, so only registered (round-robin family) bots flush; a classic bot's open triggers are
 		/// not written. Accepted (Opus): the evaluation uses family bots only.</summary>
 		public void FlushDefendReactions() => defendReactions?.Flush(world.WorldTick);
+
+		/// <summary>Game end (ENG-FOG-COMPETENCE-01): every module that reports at game over flushes, without needing another bot visit. Idempotent per module.</summary>
+		public void FlushGameOverModules()
+		{
+			foreach (var m in player.PlayerActor.TraitsImplementing<BotModules.IBotGameOverFlush>())
+				m.FlushGameOver();
+		}
 #endif
 
 		void INotifyDamage.Damaged(Actor self, AttackInfo e)
@@ -1099,6 +1111,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				Sync.RunUnsynced(Game.Settings.Debug.SyncCheckBotModuleCode, world, () =>
 				{
+					// M3-b K1: the danger feed writer is the first statement of the unsynced block, before any module runs.
+					RecordDangerEvent(self, e);
 					var previousIssuer = issuer;
 					var previousEmergency = emergency;
 					emergency = true;

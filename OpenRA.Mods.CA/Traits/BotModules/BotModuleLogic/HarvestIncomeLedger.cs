@@ -178,6 +178,28 @@ namespace OpenRA.Mods.CA.Traits
 			return new HorizonTotals(delivered, weighted, harvesterTicks, queueTicks, measured, windows, measuredWindows >= MaxWindows);
 		}
 
+		/// <summary>
+		/// The credited value delivered over the retained windows at <paramref name="tick"/>. No weight skip: a window with deliveries of weight 0
+		/// (the engine notification has no capacity) still counts. <see cref="Horizon"/> is unchanged for its readers.
+		/// </summary>
+		public long DeliveredTotal(long tick)
+		{
+			var cur = Math.Max(newest, tick / windowTicks);
+			long delivered = 0;
+			for (var i = 0; i < MaxWindows; i++)
+			{
+				var index = cur - i;
+				if (index < 0)
+					break;
+
+				var w = ring[(int)(index % MaxWindows)];
+				if (w.Index == index)
+					delivered += w.Delivered;
+			}
+
+			return delivered;
+		}
+
 		/// <summary>The ticks one harvester needs for a whole cycle (load, travel, queue, unload, return): harvester-ticks per weighted delivery. 0 = unknown.</summary>
 		public static long CycleTicks(in HorizonTotals h) => h.WeightedMilli > 0 ? h.HarvesterTicks * 1000 / h.WeightedMilli : 0;
 

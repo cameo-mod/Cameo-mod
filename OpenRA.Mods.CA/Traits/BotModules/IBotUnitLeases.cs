@@ -15,7 +15,16 @@ using OpenRA.Traits;
 namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>Why a module holds a unit (LC1, AI_MASTER_PLAN §3). Logged, and read by the ownership watchdog (LC5).</summary>
-	public enum BotLeasePurpose { Squad, Scout, Beacon, Capture, Engineer, Crate, McvExpansion, Mission, Emergency, Repair, Garrison, Harvest }
+	/// <remarks>`Idle` (M2-e E2) is the squad manager's pool holder: it yields to ANY claim by another owner (BotLeaseTable.TryClaim) and is never a claim against anyone else (IsClaimedByOther). It is appended last so every existing value keeps its number.</remarks>
+	public enum BotLeasePurpose { Squad, Scout, Beacon, Capture, Engineer, Crate, McvExpansion, Mission, Emergency, Repair, Garrison, Harvest, Idle }
+
+	/// <summary>
+	/// M2-e E1 (M2E_LANES_IDLE_TRISTATE_DESIGN_01 section 1; UBA_IMPL_PLAN_14 :84): a heartbeat's eligibility verdict for a unit a module already holds.
+	/// Qualified = still eligible: renew. Deferred = cannot be read now (out of the world, an invisible target): keep a valid claim, never release it and never fall
+	/// back to the legacy path. Invalid = no longer eligible: end the lease exactly with the captured token. This is the verdict, not the order outcome
+	/// (BotLeaseOutcome and BotOrderOutcome keep their names).
+	/// </summary>
+	public enum BotQualify { Qualified, Deferred, Invalid }
 
 	/// <summary>One module's claim on one unit. `ExpiresTick` is the failsafe: a holder that stops renewing loses it.</summary>
 	/// <summary>
@@ -38,7 +47,7 @@ namespace OpenRA.Mods.CA.Traits
 	}
 
 	/// <summary>How a lease ended (one outcome per lease token).</summary>
-	public enum BotLeaseEndReason { Released, Expired, Gone, Preempted, Transferred }
+	public enum BotLeaseEndReason { Released, Expired, Gone, Preempted, Transferred, Taken }
 
 	/// <summary>UBA-CORE-01: the one terminal record of a lease, attributed to its owner and token. Observation only.</summary>
 	public readonly record struct BotLeaseEnd<TKey>(TKey Key, string Owner, long Generation, BotLeaseEndReason Reason, int Tick);
@@ -182,6 +191,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// UBA-SPEC-01 L3-P: the registry switch PartingOrderHelper (default off; the registry overrides it).
 		bool PartingOrderHelperOn => false;
+
+		/// <summary>M2-e E2 (row idle_pool_lease): true when the squad manager's idle pool holds a lease for each pooled unit (purpose Idle, yields to every claim). False (the default) = the pool is unleased as before.</summary>
+		bool IdlePoolLeaseOn => false;
 	}
 
 	/// <summary>

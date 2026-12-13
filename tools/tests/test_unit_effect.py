@@ -9,6 +9,10 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "ai"))
 import fit_learn_all as la  # noqa: E402
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from fitter_receipt import receipt_for  # noqa: E402
 import unit_effect_exposure as ue  # noqa: E402
 
 SIM = pathlib.Path(__file__).resolve().parents[1] / "ai" / "unit_effect_sim.py"
@@ -58,14 +62,14 @@ def test_one_game_steps_the_learn_all_knobs_once_and_never_twice(tmp_path):
     roll.write_text("\n".join(lines) + "\n", encoding="utf-8")
     assert ue.main(["--unit-roll", str(roll), "--game-id", "g1", "--seq", "1", "--out", str(exp)]) == 0
     snap = tmp_path / "learn_all.yaml"
-    assert la.main(["--exposures", str(exp), "--snapshot", str(snap)]) == 0
+    assert la.main(["--exposures", str(exp), "--snapshot", str(snap), "--receipt", receipt_for([str(exp)])]) == 0
     table = la.parse_text(snap.read_text(encoding="utf-8"))
     v2 = table.find("tech", "unit_effect.v2")
     up = la.step_next(1000, math.log2(min(2.0, (10 / 5.5))))
     assert v2.global_ == up and v2.own == {"soviet": up} and v2.enemy == {"allies": up}, "G, F_own and E step from the global value; S_obs (no style) takes none"
     assert table.find("any", "unit_effect.e1").global_ < 1000 < up
     first = snap.read_text(encoding="utf-8")
-    assert la.main(["--exposures", str(exp), "--snapshot", str(snap)]) == 0
+    assert la.main(["--exposures", str(exp), "--snapshot", str(snap), "--receipt", receipt_for([str(exp)])]) == 0
     assert snap.read_text(encoding="utf-8") == first, "the same game is never stepped twice"
 
 
@@ -90,16 +94,16 @@ def test_one_fit_run_per_game_takes_every_knob_of_the_game_through_merge(tmp_pat
     base.write_text(json.dumps(_wave("seat_2")) + "\n", encoding="utf-8")
     ours, merged, snap = tmp_path / "ue.jsonl", tmp_path / "merged.jsonl", tmp_path / "learn_all.yaml"
     assert ue.main(["--unit-roll", str(roll), "--game-id", "g1", "--seq", "1", "--out", str(ours)]) == 0
-    assert la.main(["--exposures", str(base), str(ours), "--snapshot", str(snap)]) == 5, "the same seat in two files of one run is refused: hence --merge"
+    assert la.main(["--exposures", str(base), str(ours), "--snapshot", str(snap), "--receipt", receipt_for([str(base)])]) == 5, "the same seat in two files of one run is refused: hence --merge"
     assert ue.main(["--unit-roll", str(roll), "--game-id", "g1", "--seq", "1", "--out", str(merged), "--merge", str(base)]) == 0
     recs = [json.loads(x) for x in merged.read_text(encoding="utf-8").splitlines()]
     assert len(recs) == 1 and [k["knob"] for k in recs[0]["knobs"]] == ["wave_role.frontline", "unit_effect.e1", "unit_effect.v2"]
-    assert la.main(["--exposures", str(merged), "--snapshot", str(snap)]) == 0
+    assert la.main(["--exposures", str(merged), "--snapshot", str(snap), "--receipt", receipt_for([str(merged)])]) == 0
     table = la.parse_text(snap.read_text(encoding="utf-8"))
     assert table.find("tech", "wave_role.frontline") is not None and table.find("tech", "unit_effect.v2") is not None, "both knobs of the game in ONE fit run"
     late = tmp_path / "late.jsonl"
     late.write_text(json.dumps(dict(_wave("seat_2"), knobs=[{"knob": "wave_role.support", "signal": 0.5}])) + "\n", encoding="utf-8")
-    assert la.main(["--exposures", str(late), "--snapshot", str(snap)]) == 7, "a later run that adds a knob to a closed game is refused"
+    assert la.main(["--exposures", str(late), "--snapshot", str(snap), "--receipt", receipt_for([str(late)])]) == 7, "a later run that adds a knob to a closed game is refused"
 
 
 def test_merge_refuses_a_key_mismatch(tmp_path):

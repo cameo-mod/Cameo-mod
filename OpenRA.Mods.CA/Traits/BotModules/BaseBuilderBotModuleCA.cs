@@ -48,6 +48,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("POWER-OVERBUILD-01: prevents every base-builder path from ordering power beyond the projected supply target. Gated by SwitchCondition; row power_target_guard.")]
 		public readonly bool PowerTargetGuard = false;
 
+		[Desc("FOG-BB-01: the resource-yard enemy count and the sell decision count only enemies this player can see now. Gated by FogSeenOnly (SwitchCondition genericbot, row fog_bb_seen_only); classic keeps the omniscient counts.")]
+		public readonly bool FogSeenOnlyEnemies = false;
+
 		[Desc("POWER-OVERBUILD-01: learned prior supply-to-demand ratio in per mille; runtime clamp is at least 1000 (1.0).")]
 		public readonly int PowerTargetFactorPermille = 1250;
 
@@ -464,6 +467,25 @@ namespace OpenRA.Mods.CA.Traits
 			"building queue for at most S8HoldMaxTicks (reason s8_cash_hold in the DEV rows). S9 defence, units and upgrades are never held. Gated by SwitchCondition; row bb_s8_cash_hold (off = no hold).")]
 		public readonly bool BbS8CashHold = false;
 
+		[Desc("B6 (M8 addendum 06, 07, 09): the unit-pass cash gates are off on the armed path (gates 4, 9, 14 to 18 and N4), and the S9 extra-defence reserve (gate 19) is removed for S9 only.",
+			"Pay-as-you-go: no afford, reserve or depth-cash refusal, no sweep cash stop, no bank-share core or lean test. The need hold and its UnitCapSpare waiver, air admission, ratio, votes and caps stay.",
+			"Read through UnitAdmissionB6On (switches active and this flag). Armed in BaseBuilderBotModuleCA@generic only; classic is out. Off = today, bit for bit.")]
+		public readonly bool UnitAdmissionB6 = false;
+
+		[Desc("M8 B1 (B1 design 01 section 3, addendum 01): a start at S2 (expansion refinery and the S2b planner wants) or S7 (refinery per field) has no A6 test on the armed path.",
+			"Its other checks (A1-A5, the power-target check, the A7 claim, the duplicate-demand guard) stay as they are. Read through StageAdmissionB1On. Off = today, bit for bit.",
+			"Code default OFF; armed in ai.yaml under BaseBuilderBotModuleCA@generic (the arming commit, as B6), so the suite and the first armed DEV game test it.")]
+		public readonly bool StageAdmissionB1 = false;
+
+		[Desc("M8 B7 (B7 design 16ec5bdd section 4, addendum 01 N1): the S4 anti-rush starts are no longer cut by the bank. Site 1 (the candidate filter) keeps the ground defences the bank cannot pay yet; site 2 (the A6 line) has no test for S4 on the armed path.",
+			"The rank (AntiRushCA.Order, ValuedCost) decides the pick, so a slow defence can be chosen under a rush. A time-to-finish term is an order input (addendum N1), never a bank filter.",
+			"Code default OFF (the C# default stays false). Armed on BaseBuilderBotModuleCA@generic in ai.yaml (catalogue row B7_stage_admission). Off = today, bit for bit.")]
+		public readonly bool StageAdmissionB7 = false;
+		[Desc("M8 B5 (B5 design 01 section 5, addendum 01 K1): a start at S1 (power), S3 (opening), S5 (core once), S6 (passive income), S8 (production cycle) or S10 (fractions)",
+			"has no A6 test on the armed path, and the two waivers (TechChainPaygo, BuildAllListed) and the S8 cash hold are never asked. Read through StageAdmissionB5On. Off = today, bit for bit.",
+			"Code default OFF; armed in ai.yaml under BaseBuilderBotModuleCA@generic in its own commit, before the gate, so the suite and the first armed DEV game test it.")]
+		public readonly bool StageAdmissionB5 = false;
+
 		[Desc("S8-CASH-HOLD: the longest a cash-only S8 hold lasts, in ticks, counted from the first sweep that saw the type blocked. Learnable (DEV training only).")]
 		public readonly int S8HoldMaxTicks = 750;
 
@@ -613,6 +635,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("PERF-BB-01 Lane A (row perf_bb_sweep_memo): the own-building gap buffer is built once per sweep and gap, and the placement advisor's legal-cell list once per tick and key, instead of on every placement search. Same cells, same picks, less time per READY visit. Gated by SwitchCondition. Off = every search rebuilds both.")]
 		public readonly bool PerfSweepMemo = false;
+
+		[Desc("PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick): at most one PlaceAnywhere step per manager per tick, and none in a tick with a classic placement search of the same queue; a deferred item resumes on its next visit. Off = every failed placement search runs its PlaceAnywhere step in the same tick, as before.")]
+		public readonly bool OneScanPerTick = false;
 
 		[Desc("PLACE-ANYWHERE-02 (ChatGPT S10 review, row place_anywhere_02): the whole-area search of PLACE-ANYWHERE-01 covers the engine's own placement domain. A building with no RequiresBuildableArea is also searched over the whole map; with the lobby ally build option the allied buildable-area buildings in view are searched too; a pass that ended with no cell runs again (at most 3 times) when a provider appeared or left while it ran. Needs PlaceAnywhere. Gated by SwitchCondition. Off = PLACE-ANYWHERE-01 as it was.")]
 		public readonly bool PlaceAnywhereFullDomain = false;
@@ -1075,6 +1100,7 @@ namespace OpenRA.Mods.CA.Traits
 		// BZ_production_scaling: same switch-gate as ExpansionPrebuildEnabled — the shared @generic
 		// instance serves classic too, so the arm is inert there (bit-identical A/B reference).
 		public bool ProductionScalingEnabled => Info.UseProductionScaling && switchesActive;
+		public bool FogSeenOnly => Info.FogSeenOnlyEnemies && switchesActive;
 
 		// PROD-BUSY-01: switch-gated like the arms above (the shared @generic instance serves classic too).
 		public bool AllBuildingProducersArmed => Info.ServeAllBuildingProducers && switchesActive;
@@ -1201,11 +1227,44 @@ namespace OpenRA.Mods.CA.Traits
 		public bool S8RejectedFallthroughArmed => Info.BbS8RejectedFallthrough && switchesActive && !ablateS8RejectedFallthrough.Off(player, AblationIds.BbS8RejectedFallthrough);
 		AblationLatch ablateS8CashHold; // S8-CASH-HOLD
 		public bool S8CashHoldArmed => Info.BbS8CashHold && S8RejectedFallthroughArmed && !ablateS8CashHold.Off(player, AblationIds.BbS8CashHold);
+
+		/// <summary>B6 (M8 addendum 06/07/09): the unit-pass cash gates and the S9 reserve gate read this. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool UnitAdmissionB6On => switchesActive && Info.UnitAdmissionB6;
+
+		/// <summary>M8 B1: the S2 and S7 starts skip the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool StageAdmissionB1On => switchesActive && Info.StageAdmissionB1;
+
+		/// <summary>M8 B7: the S4 anti-rush starts skip the bank filter and the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool StageAdmissionB7On => switchesActive && Info.StageAdmissionB7;
+
+		/// <summary>M8 B5: the six stages S1, S3, S5, S6, S8, S10 skip the A6 test. Off when switches are inactive (classic) or the flag is off.</summary>
+		public bool StageAdmissionB5On => switchesActive && Info.StageAdmissionB5;
+
+		/// <summary>The armed admission set the sweep carries on its snapshot (B6 S9, B1 S2 and S7, B7 S4, B5 S1 S3 S5 S6 S8 S10). None = today.</summary>
+		public CashLedger.PaygoStages PaygoArmed => CashLedger.PaygoFor(UnitAdmissionB6On, StageAdmissionB1On, StageAdmissionB7On, StageAdmissionB5On);
 		AblationLatch ablateCapSpend; // CASH-LIVENESS-01
 		public bool CapSpendArmed => Info.CashLivenessCapSpend && switchesActive && !ablateCapSpend.Off(player, AblationIds.ClCapSpend);
 		IBotRequestPauseUnitProduction[] unitCapVotes;
 		int capSpareTick = -1;
 		bool capSpare;
+
+		// B6 (Orchestrator 12-12, Fable note (b)): the spend trigger CapSpareCash is a registered learnable. The learned value is a permille
+		// multiplier on the code prior (Info.CapSpareCash, 1000 = today's value). No provider or no learned value = the prior. Its own learnable: not gated by the B6 switch (Fable F3).
+		public const string CapSpareKnob = "cash.cap_spare_cash";
+		IBotLearnedKnobs capSpareKnobs;
+		bool capSpareKnobsLooked;
+
+		int CapSpareCashNow()
+		{
+			if (!capSpareKnobsLooked)
+			{
+				capSpareKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				capSpareKnobsLooked = true;
+			}
+
+			var permille = capSpareKnobs != null && capSpareKnobs.TryResolvePermille(CapSpareKnob, out var learned) ? learned : 1000;
+			return CashLiveness.CapSpareLine(Info.CapSpareCash, permille);
+		}
 
 		/// <summary>CASH-LIVENESS-01 (cl_cap_spend): this bot is at its unit-count cap with spare cash. Once per tick; false with the row off.</summary>
 		public bool UnitCapSpare()
@@ -1227,7 +1286,7 @@ namespace OpenRA.Mods.CA.Traits
 					break;
 				}
 
-			return capSpare = CashLiveness.CapSpare(holds, playerResources.GetCashAndResources(), Info.CapSpareCash);
+			return capSpare = CashLiveness.CapSpare(holds, playerResources.GetCashAndResources(), CapSpareCashNow());
 		}
 
 		AblationLatch ablatePwInflightEmergency, ablatePwInflightAdmit; // CONSOLIDATE-03 P4
@@ -1488,6 +1547,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
 		public bool PerfSweepMemoArmed => Info.PerfSweepMemo && switchesActive;
+		public bool OneScanPerTickArmed => Info.OneScanPerTick && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
 
 		// CRAWL-POWER-01: a power plant that is the planner's active crawl link may start above the power target. Bounded per crawl episode:
@@ -2038,7 +2098,125 @@ namespace OpenRA.Mods.CA.Traits
 			return refineryEverOwned;
 		}
 
+		// M8-0 (BOT_ECONOMY_SPEND_PRIORITY_DESIGN_01 section 6): income meter, shadow only. Nothing reads it yet. Window = the 250-tick log budget (section 8).
+		const int SpendIncomeWindowTicks = 250;
+		readonly SpendIncomeMeter spendIncomeMeter = new(SpendIncomeWindowTicks);
+
+		void SampleSpendIncome()
+		{
+			if (playerResources == null)
+				return;
+			if (spendIncomeMeter.Sample(world.WorldTick, playerResources.Earned, out var income))
+				TraceSpendIncome(income);
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void TraceSpendIncome(long income)
+		{
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} income={income} window={SpendIncomeWindowTicks}");
+#endif
+		}
+
+#if CAMEO_DEV_LOGGING
+		// M8-0b G3 (addendum 04): payment stall per production item. DEV rows only; the tracker never influences a decision.
+		readonly PayStallTracker payStall = new();
+
+		string[] payStallCategories;
+
+		// N2: one queue walk per tick, shared by the payment-stall and paid-cash samplers. The list is reused and queues are de-duplicated by
+		// reference (a category listed twice). The per-category FindQueues iterator is the only allocation left, and it is DEV-only.
+		readonly List<ProductionQueue> payStallQueues = new();
+		readonly Dictionary<ProductionQueue, Production[]> payStallProducerTraits = new(ReferenceEqualityComparer.Instance);
+		PowerManager payStallPower;
+		bool payStallPowerResolved;
+
+		void CollectTrackedQueues()
+		{
+			payStallQueues.Clear();
+			payStallCategories ??= Info.BuildingQueues.Concat(Info.DefenseQueues).Distinct().ToArray();
+			if (!payStallPowerResolved)
+			{
+				payStallPower = player.PlayerActor.TraitOrDefault<PowerManager>();
+				payStallPowerResolved = true;
+			}
+
+			foreach (var category in payStallCategories)
+				foreach (var queue in AIUtils.FindQueues(player, category))
+					if (!payStallQueues.Contains(queue))
+						payStallQueues.Add(queue);
+		}
+
+		// N3: every production trait of the queue paused (the engine's allProductionPaused, ProductionQueue.cs Tick). Looked up once per queue.
+		bool ProducerPaused(ProductionQueue queue)
+		{
+			if (!payStallProducerTraits.TryGetValue(queue, out var traits))
+			{
+				traits = queue.Actor.TraitsImplementing<Production>().Where(p => p.Info.Produces.Contains(queue.Info.Type)).ToArray();
+				payStallProducerTraits[queue] = traits;
+			}
+
+			foreach (var p in traits)
+				if (!p.IsTraitPaused)
+					return false;
+
+			return true;
+		}
+
+		void SamplePayStall()
+		{
+			payStall.BeginTick(world.WorldTick);
+			var powerNormal = payStallPower == null || payStallPower.PowerState == OpenRA.PowerState.Normal;
+			foreach (var queue in payStallQueues)
+			{
+				var head = queue.CurrentItem();
+				var queueId = QueueIndexOnActor(queue);
+				var producerPaused = ProducerPaused(queue);
+				foreach (var item in queue.AllQueued())
+					payStall.Observe(item, queueId, item.Item, item == head, item.Started, item.Done, item.Paused, powerNormal, item.RemainingTime, producerPaused);
+			}
+
+			payStall.EndTick();
+			foreach (var r in payStall.Drain())
+				Log.Write("debug", $"AI ({player.ClientIndex}): eco_pay_stall queue={r.Queue} item={r.Item} head_ticks={r.HeadTicks} pay_stall_ticks={r.StallTicks} paused_ticks={r.PausedTicks} lowpower_ticks={r.LowPowerTicks} paused_producer_ticks={r.PausedProducerTicks} done={(r.Done ? 1 : 0)} tick={world.WorldTick}");
+		}
+#endif
+
+#if CAMEO_DEV_LOGGING
+		// M8-0b G2 (addendum 03 section 5): paid cash per queue per window, as eco_income rows. DEV rows only; nothing reads it.
+		readonly PaidCashPerQueue paidCash = new(SpendIncomeWindowTicks);
+
+		void SamplePaidCash()
+		{
+			paidCash.BeginTick(world.WorldTick);
+			foreach (var queue in payStallQueues)
+			{
+				var queueId = QueueIndexOnActor(queue);
+				foreach (var item in queue.AllQueued())
+					paidCash.Observe(item, queueId, item.TotalCost - item.RemainingCost, item.Done);
+			}
+
+			// paid = cash AND stored ore: RemainingCost falls with every successful payment, whatever funded it. A departure that cannot be
+			// attributed to a tick marks its window incomplete (left_unfinished counts them); the meter never guesses.
+			var closed = paidCash.Close(world.WorldTick);
+			if (closed != null)
+				foreach (var kv in closed)
+					Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} queue={kv.Key} paid={kv.Value.Paid} left_unfinished={kv.Value.LeftUnfinished} incomplete={(kv.Value.Incomplete ? 1 : 0)} window={SpendIncomeWindowTicks}");
+		}
+#endif
+
 		void IBotTick.BotTick(IBot bot)
+		{
+			SampleSpendIncome();
+#if CAMEO_DEV_LOGGING
+			CollectTrackedQueues();
+			SamplePayStall();
+			SamplePaidCash();
+#endif
+			BotTickBody(bot);
+		}
+
+		void BotTickBody(IBot bot)
 		{
 			costCache.BeginVisit(CostCacheOn);
 			try
@@ -2154,8 +2332,9 @@ namespace OpenRA.Mods.CA.Traits
 					var refs = world.FindActorsInCircle(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius))
 							.Count(a => a.Owner == player && Info.RefineryTypes.Contains(a.Info.Name));
 
+					// FOG-BB-01: with FogSeenOnly (genericbot, row fog_bb_seen_only) only enemies this player can see now (the enemy-yard scan uses the same test); unseen enemies do not steer the yard choice.
 					var suitable = -world.FindActorsInCircle(conyard.CenterPosition, WDist.FromCells(Info.MaxBaseRadius))
-							.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy) - refs;
+							.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy && (!FogSeenOnly || a.CanBeViewedByPlayer(player))) - refs;
 
 					if (suitable > best)
 					{
@@ -2485,7 +2664,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (Info.VehiclesFactoryTypes.Contains(self.Info.Name) && AIUtils.CountActorByCommonName(factoryBuildings) <= 1)
 				return false;
 
-			var enemyUnits = self.World.FindActorsInCircle(self.CenterPosition, WDist.FromCells(Info.SellScanRadius)).Where(IsEnemyGroundUnit).ToList();
+			// FOG-BB-01: with FogSeenOnly (genericbot, row fog_bb_seen_only) only enemy units this player can see now; unseen enemies do not drive the sell decision.
+			var enemyUnits = self.World.FindActorsInCircle(self.CenterPosition, WDist.FromCells(Info.SellScanRadius)).Where(a => IsEnemyGroundUnit(a) && (!FogSeenOnly || a.CanBeViewedByPlayer(player))).ToList();
 
 			if (enemyUnits.Count > 5)
 			{

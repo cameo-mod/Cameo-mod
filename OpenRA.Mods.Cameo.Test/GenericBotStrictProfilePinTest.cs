@@ -16,7 +16,7 @@ using NUnit.Framework;
 namespace OpenRA.Mods.Cameo.Test
 {
 	// M2-c step 2, R2 (Orchestrator ruling 3e26a375): the genericbot profile is the strict lane. Its BotUnitLeaseRegistry
-	// block must enforce at the order gate, migrate the three lane modules and carry the parting, stale-order, exact-release
+	// block must enforce at the order gate, migrate the four lane modules and carry the parting, stale-order, exact-release
 	// and lifecycle switches. Classic has no registry block at all, so an absent registry is only legal on classic.
 	// Pins the profile text only; the live-registry contention is in GarrisonLaneContentionTest.
 	[TestFixture]
@@ -49,8 +49,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var block = RegistryBlock();
 			Assert.That(block, Does.Contain("\t\tEnforceAtOrderGate: true\n"), "strict = the order gate refuses unleased orders");
-			Assert.That(block, Does.Contain("\t\tMigratedModules: HarvesterBotModuleCA, EngineerBotModule, ScoutBotModule\n"),
-				"the three lane modules are migrated onto the strict gate");
+			Assert.That(block, Does.Contain("\t\tMigratedModules: HarvesterBotModuleCA, EngineerBotModule, ScoutBotModule, CratePickupBotModule\n"),
+				"the four lane modules are migrated onto the strict gate");
 		}
 
 		[Test]

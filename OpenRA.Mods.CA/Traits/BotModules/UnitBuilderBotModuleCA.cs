@@ -193,6 +193,15 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("UNIT-ALL-01: the epsilon of the roll: a candidate's weight is at least this percent of the mean candidate weight.")]
 		public readonly int UnitRollFloorPct = 5;
 
+		[Desc("R3 (a): renormalise the role-mix deficit targets over the roles this queue can build now (largest remainder, exactly 100), so a role with no buildable member holds no deficit. Off = the RoleMix targets as they are.")]
+		public readonly bool UnitRoleShareFeasible = false;
+
+		[Desc("R3 (b): accumulate each role's owed share over the roll picks (priority only, never money). A feasible role owes its target share per pick and pays one when picked; the owed boost adds to the roledeficit term. Off = no accumulation.")]
+		public readonly bool UnitRoleOwed = false;
+
+		[Desc("R3 (b) prior, learned (ub.roll.owed_horizon): the picks over which an owed share saturates at the full boost. Range 1-1000.")]
+		public readonly int UnitRoleOwedHorizon = 20;
+
 		[Desc("UNIT-ALL-01 mode bias profiles: profile name -> strength percent (0 or absent = off). A profile is a folded layer that multiplies the roll weight only while its existing trigger holds; it never gates.",
 			"composition: units of the active composition, +strength x share/best share. counter: up to +strength for the best answer to the OBSERVED enemy army (the fog memory only).",
 			"wavemix: +strength for units of a wave role the idle pool lacks. roledeficit: the personality RoleMix deficit term, scaled by strength/100.",
@@ -754,6 +763,10 @@ namespace OpenRA.Mods.CA.Traits
 		// AFTER the last examined producer instead of always re-walking the head.
 		bool FairService => switchesActive && Info.FairProducerService && !ablateFairProducer.Off(player, AblationIds.FairProducer);
 
+		// B6 (M8 addendum 06/07/09): the unit-pass cash gates are off while this is true. The switch lives on the base builder
+		// (BaseBuilderBotModuleCAInfo.UnitAdmissionB6, armed in BaseBuilderBotModuleCA@generic); no base builder = off = today.
+		bool B6On => baseBuilder != null && baseBuilder.UnitAdmissionB6On;
+
 		// ABLATE-01 hooks (DEV-only provider; absent in release = always on): one cached answer per row.
 		AblationLatch ablateFairProducer, ablateRoleMix, ablateDerivedWeights, ablateQueueDepth, ablateRecovery, ablateUpgradeService, ablateUpgradeBuildingAddons, ablateUpgradeOnce, ablateCapturerStrict, ablateCapturerWorkers, ablateUnitMixCapturer;
 		AblationLatch ablateMcvRebuild, ablateRequestSlot; // MCV-REBUILD-01
@@ -826,6 +839,11 @@ namespace OpenRA.Mods.CA.Traits
 				rollKnobsResolved = true;
 				rollKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
 			}
+
+			// R3 (b): the owed horizon rides this seam (the 250-tick cadence): the prior scaled by the learned ub.roll.owed_horizon, clamped 1..1000; the prior alone with no provider.
+			rollOwedHorizon = Math.Clamp(Info.UnitRoleOwedHorizon, 1, 1000);
+			if (rollKnobs != null && rollKnobs.TryResolvePermille("ub.roll.owed_horizon", out var owedPermille))
+				rollOwedHorizon = (int)Math.Clamp(((long)Info.UnitRoleOwedHorizon * Math.Max(0, owedPermille) + 500) / 1000, 1, 1000);
 
 			ResolveRollKnob(UnitRollTable.FloorKey, Info.UnitRollFloorPct, RollFloorMin, RollFloorMax);
 
@@ -1633,6 +1651,9 @@ namespace OpenRA.Mods.CA.Traits
 				firstTick = false;
 			}
 
+			// IDLE-QUEUE F0 (DEV only, [Conditional]): every visit, also a held one, samples the unit queues for the unit_queue_busy row (UnitBuilderBotModuleCA.IdleQueueF0.cs).
+			F0SampleQueues(false);
+
 			// FIRST-COPY-DUE-01: the due clocks are sampled on every bot visit, also while a queue is busy or production is paused (the roll alone would visit too rarely).
 			if (FirstCopyDueOn)
 				SweepFirstCopyClocks(false);
@@ -1858,8 +1879,9 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							// BV_m13_liveness: re-evaluated per category with the same cash accounting —
 							// while the bank stays at/above the tier bar the MaximiseProductionCash break is skipped.
+							// B6 (addendum 07:23): the saturation verdict reads live cash on the armed path, never the virtual bank.
 							var saturated = ProductionSaturationCA.Saturated(
-								ProdBusyCA.SaturationBank(SatBatchOn, (long)playerResources.Cash + playerResources.Resources, batch?.BankLeft), BankSaturationThreshold);
+								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, (long)playerResources.Cash + playerResources.Resources, batch?.BankLeft), BankSaturationThreshold);
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
@@ -1868,7 +1890,7 @@ namespace OpenRA.Mods.CA.Traits
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
 							// so its bank never drops during the pass and only the reserve-gated item checks stop spending (Sonnet LOW 2).
 							var bankNow = (long)playerResources.Cash + playerResources.Resources;
-							if (ProdBusyCA.StopCategorySweep(AllCategoriesOn, saturated, bankNow,
+							if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
 								return true;
@@ -1970,6 +1992,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (HarvPaygoOn || McvPaygoOn)
 				PaygoNoteStart(best);
 			AIUtils.BotDebug("AI: {0} decided to build {1}: yard and MCV are gone (mcv_rebuild_first).", player, bestItem.Name);
+			F0McvStarted(best, bestItem.Name); // IDLE-QUEUE F0 (DEV only, [Conditional]): mcv_paygo start
 		}
 
 		// UQ-02 BuildLimit gap: BuildableItems does not check BuildLimit, and ResolveOrder refuses an at-limit start silently (no item queued),
@@ -2376,6 +2399,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Item-aware cap reached: a queue that can build nothing the cap leaves uncounted costs no offer and no scan.
 				if (cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))
 				{
+					F0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout
 					RollCappedLog(queue.Info.Type);
 					continue;
 				}
@@ -2390,15 +2414,26 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below
 					// the bar. The reserved bank counts — emitted orders are spent cash.
-					if (saturated && !ProductionSaturationCA.Saturated(batch.BankLeft, BankSaturationThreshold))
-						break;
+					if (saturated && !ProductionSaturationCA.Saturated(B6On ? playerResources.Cash + playerResources.Resources : batch.BankLeft, BankSaturationThreshold))
+					{
+						// B6 gate 17 (C8): saturation ends here; the rest of the fill follows the normal (not saturated) rule. Off = break, today, with
+						// UNIT-PICK's ReserveHeld terminal exactly as before B6 (gate 3 resolution).
+						if (!B6On)
+						{
+							NoteTerminal(UnitPickTerminal.ReserveHeld);
+							break;
+						}
+
+						saturated = false;
+					}
 
 					// PR-2: the queue (plus what this pass already ordered into it) covers the gap: stop.
 					var held = queuedItems + batch.PendingOf(queue);
+					TerminalWhen(firstItemRoundPass && depthQueue && held > 0, UnitPickTerminal.Deferred);
 					if (firstItemRoundPass && depthQueue && held > 0)
 						break;
 
-					if (depthQueue && QueueDepthCA.Covered(held, loadedTicks, visitGapTicks))
+					if (TerminalWhen(depthQueue && QueueDepthCA.Covered(held, loadedTicks, visitGapTicks), UnitPickTerminal.Deferred))
 						break;
 
 					// HANS-PROFILE-01 (ub_core_focus): the bank this roll sees, for the core's affordability test (0 while the row is off).
@@ -2556,15 +2591,15 @@ namespace OpenRA.Mods.CA.Traits
 					// depth-cash gates below are evaluated at cost 0 for it, so a bank of 0 or the tier reserve can still hold it; Everything else keeps the full gates.
 					// TIER-MIX-01 (row ub_tech_lean): a late pick from the top of this queue's pool, on an empty queue with a share of its price already in the bank, is pay-as-you-go too; the order
 					// still reserves its full price below, so the rest of the pass sees the whole commitment.
-					var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);
+					var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));
 					var paygo = admission.Paygo;
 					var leaned = admission.Leaned;
 					var cost = admission.GateCost;
 					// NW-REGRESS-01 fix 1 (row unit_afford_weight): the price leaves the gates (cost 0); it is a roll weight now (ChooseRollUnit). The order still reserves the full price below.
 					cost = UnitGateCost(cost);
 
-					if (!batch.Affords(cost) || !ReserveAdmits(batch, cost)
-						|| depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
+					if (!CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) || !ReserveAdmits(batch, cost)
+						|| !B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
 					{
 						ObserveUnitCashAdmission(unit, cost, false, !batch.Affords(cost));
 						if (logThis)
@@ -2582,6 +2617,8 @@ namespace OpenRA.Mods.CA.Traits
 
 					ObserveUnitCashAdmission(unit, cost, true, false);
 					PickAccept(queue, skip.Count, name, held, cost, fullCost, paygo, leaned, batch);
+					if (roll)
+						RollOwedAccept(name);
 					SetUnitInterval(name);
 					bot.QueueOrder(Order.StartProduction(queue.Actor, name, 1));
 					NotifyStarted(name, queue.Info.Type);
@@ -2607,6 +2644,7 @@ namespace OpenRA.Mods.CA.Traits
 						AddToActiveCompositionProducedValue(unit);
 				}
 
+				EndPickTerminal(queue);
 				PickTraceFillEnd(queue);
 
 				// INFANTRY-REJECT-LOG-01 (DEV only): this queue's pass ended; idle = nothing queued or ordered in it. One aggregated row per period.
@@ -2696,7 +2734,8 @@ namespace OpenRA.Mods.CA.Traits
 		// fails closed. pi_recovery ablates the term.
 		bool ReserveAdmits(ProducerServiceBatch batch, int cost)
 		{
-			if (ablateRecovery.Off(player, AblationIds.Recovery))
+			// B6 gate 4: the unit reserve line is off on the armed path. Pay-as-you-go spends with no reserve (USER 12-12, no saving).
+			if (B6On || ablateRecovery.Off(player, AblationIds.Recovery))
 				return true;
 
 			// CONSOLIDATE-03 P2 (a): the reserve line and the gate are the cash ledger's unit admission (the same numbers). No bot limits = -1, closed.
@@ -2828,7 +2867,7 @@ namespace OpenRA.Mods.CA.Traits
 						buildableInfo.Queue
 							.SelectMany(pq => AIUtils.FindQueues(player, pq))
 							.Where(q => q.BuildableItems().Any(b => b.Name == name)),
-						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo, batch, ReserveAdmits);
+						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo || B6On, batch, ReserveAdmits); // B6 gate 9: the external request reads pay-as-you-go on the armed path (no afford, no reserve)
 				}
 				else
 				{
@@ -2862,6 +2901,7 @@ namespace OpenRA.Mods.CA.Traits
 					if (paygoMcv)
 						mcvStartTick = world.WorldTick; // the same start stamp as the rebuild step and the paygo request step: a second MCV request this visit or the next 30 ticks sees this one as in production
 					AIUtils.BotDebug("AI: {0} decided to build {1} (external request)", queue.Actor.Owner, name);
+					F0McvStarted(queue, name); // IDLE-QUEUE F0 (DEV only, [Conditional]): mcv_paygo start (any other unit is ignored)
 					if (FairService)
 					{
 						batch.Reserve(queue, Cost(queue, actorInfo));
@@ -3536,7 +3576,8 @@ namespace OpenRA.Mods.CA.Traits
 			// OUTMATCH-01 (row outmatch_01): behind the outmatch target = the counter to the seen enemy army weighs more. Row off = the strength as is.
 			strength[UnitRoll.Counter] = OutmatchCounterStrength(strength[UnitRoll.Counter]);
 
-			var deficits = strength[UnitRoll.RoleDeficit] > 0 ? RollRoleDeficits(roles) : null;
+			var deficits = strength[UnitRoll.RoleDeficit] > 0 ? RollRoleDeficits(roles, FeasibleRolesOf(pool, roles)) : null;
+			rollPickShares = deficits != null ? rollLastShares : null;
 			var providers = strength[UnitRoll.Learned] > 0 ? ActiveProductionWeights() : null;
 			// PERF-BOTTICK-01: the same scores in pool order, and their maximum (the pool is not empty here), into a reused list instead of a new one per roll.
 			List<long> scores = null;
@@ -3562,6 +3603,7 @@ namespace OpenRA.Mods.CA.Traits
 			var fractions = new int[pool.Count];
 			var biases = new int[pool.Count];
 			var counterPcts = new int[pool.Count];
+			var owedHorizon = Info.UnitRoleOwed ? OwedHorizon() : 1;
 			var boosts = new double[pool.Count];
 
 			// UNIT-EFFECT-01 (row ub_unit_effect, default off): a scored type's fraction x its centre x its in-match factor; an unscored type's fraction stays exactly the yaml value.
@@ -3575,7 +3617,7 @@ namespace OpenRA.Mods.CA.Traits
 				// the profile terms (a null term = the profile does not apply to this candidate); UnitPickArbiter.ComposeBias multiplies them in the fixed R2 order
 				int? deficitTerm = null, learnedTerm = null, waveMixTerm = null, compositionTerm = null, openingTerm = null;
 				if (deficits != null && role != null && deficits.TryGetValue(role, out var deficit))
-					deficitTerm = UnitRoll.Scaled(deficit, strength[UnitRoll.RoleDeficit]);
+					deficitTerm = UnitRoll.Scaled(deficit + OwedBoostPct(role, owedHorizon), strength[UnitRoll.RoleDeficit]);
 
 				if (providers != null && providers.Count > 0)
 					learnedTerm = UnitRoll.Scaled(LearnedWeightPercent(pool[i], providers), strength[UnitRoll.Learned]);
@@ -3604,10 +3646,10 @@ namespace OpenRA.Mods.CA.Traits
 				var batch = rollCash.Batch;
 				var fullCost = Math.Max(0, Cost(queue, a));
 				var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,
-					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct);
+					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));
 				var cost = UnitGateCost(admission.GateCost);
-				return batch.Affords(cost) && ReserveAdmits(batch, cost)
-					&& !(rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
+				return CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) && ReserveAdmits(batch, cost)
+					&& !(!B6On && rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
 			}
 
 			// HANS-PROFILE-01 (ub_core_focus): the dearest affordable types built once get a weight multiplier (a bias; every other weight stays as the roll made it); the arbiter applies it as the last step on the weights.
@@ -3712,41 +3754,114 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// The role-mix deficit per role in percent (100 neutral): the personality RoleMix target against the live army, one census per world tick.
+		// R3 (a): with UnitRoleShareFeasible the targets are renormalised over the roles this queue can build now (feasible), so the cache key is that set. The census is shared by every key of a tick.
 		int rollDeficitTick = -1;
+		string rollDeficitKey = null;
 		Dictionary<string, int> rollDeficits = [];
+		// R3 (b): owed fraction per role, priority only, capped at the horizon (never money).
+		readonly Dictionary<string, double> rollOwed = new(StringComparer.Ordinal);
+		int rollOwedHorizon;
+		// R3 (b): the feasible target shares of the last recompute (keyed like rollDeficits), and of the roll being picked.
+		Dictionary<string, double> rollLastShares;
+		Dictionary<string, double> rollPickShares;
+		Dictionary<string, int> rollCounts = [];
+		int rollTotal;
 
-		Dictionary<string, int> RollRoleDeficits(IBotUnitRoles roles)
+		Dictionary<string, int> RollRoleDeficits(IBotUnitRoles roles, HashSet<string> feasible)
 		{
-			if (rollDeficitTick == world.WorldTick)
+			var feasibleKey = feasible != null ? string.Join(",", feasible.OrderBy(r => r, StringComparer.Ordinal)) : null;
+			if (rollDeficitTick == world.WorldTick && rollDeficitKey == feasibleKey)
 				return rollDeficits;
 
-			rollDeficitTick = world.WorldTick;
+			rollDeficitKey = feasibleKey;
 			rollDeficits = [];
+			rollLastShares = null;
 			var manager = player.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>().FirstEnabledTraitOrDefault();
 			var mix = manager?.Info.UseRoleMix == true && !ablateRoleMix.Off(player, AblationIds.RoleMix) ? manager.Info.RoleMix : null;
 			if (roles == null || mix == null || mix.Count == 0)
-				return rollDeficits;
-
-			var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-			var total = 0;
-			foreach (var a in OwnPositionable())
 			{
-				if (a.IsDead || a.Owner != player)
-					continue;
-
-				var primary = roles.PrimaryRoleOf(a.Info.Name);
-				if (primary == null)
-					continue;
-
-				counts[primary] = counts.GetValueOrDefault(primary) + 1;
-				total++;
+				rollDeficitTick = world.WorldTick;
+				return rollDeficits;
 			}
 
-			foreach (var share in DerivedUnitWeights.RoleShares(mix, RoleMixUnnamedPct, roles, Info.UnitsToBuild.ContainsKey))
+			if (rollDeficitTick != world.WorldTick)
+			{
+				rollDeficitTick = world.WorldTick;
+				rollCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+				rollTotal = 0;
+				foreach (var a in OwnPositionable())
+				{
+					if (a.IsDead || a.Owner != player)
+						continue;
+
+					var primary = roles.PrimaryRoleOf(a.Info.Name);
+					if (primary == null)
+						continue;
+
+					rollCounts[primary] = rollCounts.GetValueOrDefault(primary) + 1;
+					rollTotal++;
+				}
+			}
+
+			var roleShares = DerivedUnitWeights.RoleShares(mix, RoleMixUnnamedPct, roles, Info.UnitsToBuild.ContainsKey);
+			if (feasible != null)
+			{
+				var feasibleShares = DerivedUnitWeights.FeasibleShares(roleShares, feasible.Contains);
+				rollLastShares = feasibleShares;
+				if (Info.UnitRoleShareFeasible)
+					roleShares = feasibleShares;
+			}
+
+#if CAMEO_DEV_LOGGING
+			if (feasible != null)
+				Log.Write("debug", $"AI ({player.ClientIndex}): R3 role_share tick {world.WorldTick} feasible {feasibleKey} roles {roleShares.Count}");
+#endif
+
+			foreach (var share in roleShares)
 				if (share.Value > 0)
-					rollDeficits[share.Key] = UnitRoll.DeficitPct((int)Math.Round(share.Value), (int)(100L * counts.GetValueOrDefault(share.Key) / Math.Max(1, total)));
+					rollDeficits[share.Key] = UnitRoll.DeficitPct((int)Math.Round(share.Value), (int)(100L * rollCounts.GetValueOrDefault(share.Key) / Math.Max(1, rollTotal)));
 
 			return rollDeficits;
+		}
+
+		// R3 (b): the learned horizon of the owed accumulator, in picks. The prior is the yaml value; ub.roll.owed_horizon scales it, clamped to 1..1000.
+		int OwedHorizon() => rollOwedHorizon > 0 ? rollOwedHorizon : Math.Clamp(Info.UnitRoleOwedHorizon, 1, 1000);
+
+		// R3 (b): a role's owed boost in percent (0 = nothing owed, 100 = a full horizon owed). It adds to the roledeficit term only; it never gates.
+		int OwedBoostPct(string role, int horizon) =>
+			Info.UnitRoleOwed && role != null && rollOwed.TryGetValue(role, out var owed) ? RoleOwed.BoostPct(owed, horizon) : 0;
+
+		// R3 (b): after a roll pick is queued, each feasible role of that roll owes its target share of one pick and the picked role pays one. Priority only; never money.
+		void RollOwedAccept(string name)
+		{
+			if (!Info.UnitRoleOwed || rollPickShares == null)
+				return;
+
+			var role = unitRoles?.PrimaryRoleOf(name);
+			var horizon = OwedHorizon();
+			foreach (var share in rollPickShares)
+				rollOwed[share.Key] = RoleOwed.Step(rollOwed.GetValueOrDefault(share.Key), share.Value / 100.0, share.Key == role, horizon);
+
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"AI ({player.ClientIndex}): R3 owed tick {world.WorldTick} picked {role} horizon {horizon} owed {rollOwed.GetValueOrDefault(role ?? "")}");
+#endif
+		}
+
+		// R3 (a): the roles with a buildable member in this queue's pool now (the pool before the affordability filter). Null while UnitRoleShareFeasible is off.
+		HashSet<string> FeasibleRolesOf(IEnumerable<ActorInfo> pool, IBotUnitRoles roles)
+		{
+			if (!(Info.UnitRoleShareFeasible || Info.UnitRoleOwed) || roles == null)
+				return null;
+
+			var feasible = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var a in pool)
+			{
+				var role = roles.PrimaryRoleOf(a.Name);
+				if (role != null)
+					feasible.Add(role);
+			}
+
+			return feasible;
 		}
 
 		// UNIT-ALL-01 DEV log (unit_roll.csv, no header row: all seats append to one file; columns tick,seat,event,type,queue,detail; compiled out of release: [Conditional] drops the calls and their arguments). Rows: "unit_pick" = the roll's candidates and weights, at most

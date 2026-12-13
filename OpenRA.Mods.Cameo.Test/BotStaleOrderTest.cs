@@ -322,8 +322,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var bot = Source("mods/Cameo/Traits/ModularBot.cs");
 
-			// the queue entry has a fourth member and both queue paths fill it
-			Assert.That(bot, Does.Contain("LinkedList<(Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps)> orders"));
+			// the queue entry has a fifth member (EnqueuedTick) and both queue paths fill it
+			Assert.That(bot, Does.Contain("LinkedList<(Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps, int EnqueuedTick)> orders"));
 			Assert.That(bot.Split("Stamps: CaptureStamps(by, order)").Length - 1, Is.EqualTo(2), "QueueOrder and QueueOrderTracked");
 
 			// capture reads nothing when the row is off or there is no registry (classic)

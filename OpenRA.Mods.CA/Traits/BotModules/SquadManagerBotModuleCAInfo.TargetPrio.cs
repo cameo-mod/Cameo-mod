@@ -45,6 +45,13 @@ namespace OpenRA.Mods.CA.Traits
 			"on it (actual shots only, on the target this module ordered) and minus other squads' reservations; a target that takes no damage from due shots twice is held. Off = the shown health.")]
 		public readonly bool TargetPrioShotLedger = false;
 
+		[Desc("TARGET-PRIO P0 part B (DEV row tp_secondary; needs TargetPrioAllocator). On: a shooter the exact-kill plan leaves free (no volley inside the plan horizon) is put on the best uncovered target it can reach inside " +
+			"TargetPrioSecondaryHorizonTicks, without pushing that target past lethal (planned damage plus its volley within the target's remaining need, no margin), and only while the pair quota has room. Off = it keeps the state's own order.")]
+		public readonly bool TargetPrioSecondary = false;
+
+		[Desc("TARGET-PRIO P0 part B prior, learned (tp.sec_horizon_ticks): the longest wait in ticks (move-in, reload and flight) a free shooter's secondary volley may take. Clamped 10..300.")]
+		public readonly int TargetPrioSecondaryHorizonTicks = 100;
+
 		[Desc("TARGET-PRIO S1b (DEV row tp_focus_guerrilla). On: focus fire for Guerrilla squads in their hit state and in the harvester raid's strike, inside their own raid order " +
 			"(harvesters and the squad's priority tags first, no combat-first filter). Off = their attack-move.")]
 		public readonly bool TargetPrioFocusGuerrilla = false;

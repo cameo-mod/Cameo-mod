@@ -303,5 +303,44 @@ namespace OpenRA.Mods.Cameo.Test
 			layers.Refresh(regions, Array.Empty<OpenRA.Actor>(), topology, null, 200);
 			Assert.That(layers.MatchesIndexSpace(regions), Is.True, "both re-derived under the new generation");
 		}
+
+		// D1a: SpreadOne is the spread step of Update, moved out unchanged. Each neighbour term is divided by 100 on
+		// its own: 3 and 3 at 50 percent add 1 + 1 = 2, not 6 * 50 / 100 = 3.
+		[Test]
+		public void SpreadOneDividesEachNeighbourTermSeparately()
+		{
+			var ground = new[] { 0, 3, 3 };
+			var air = new[] { 0, 0, 0 };
+			var (g, a) = BotInfluenceLayers.SpreadOne(ground, air, 0, new[] { 1, 2 }, 3, 50);
+			Assert.That(g, Is.EqualTo(2));
+			Assert.That(a, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void SpreadOneKeepsOwnValueAndAddsBothChannels()
+		{
+			var ground = new[] { 7, 13, 0 };
+			var air = new[] { 4, 0, 9 };
+
+			// Ground: own 7 + 13 * 50 / 100 (6) + 0 = 13. Air: own 4 + 0 + 9 * 50 / 100 (4) = 8.
+			var (g, a) = BotInfluenceLayers.SpreadOne(ground, air, 0, new[] { 1, 2 }, 3, 50);
+			Assert.That(g, Is.EqualTo(13));
+			Assert.That(a, Is.EqualTo(8));
+		}
+
+		[Test]
+		public void SpreadOneIgnoresOutOfRangeNeighboursAndZeroPercent()
+		{
+			var ground = new[] { 10, 90 };
+			var air = new[] { 0, 0 };
+
+			// -1 and 2 are outside the 0..1 range: no term. Index 1 is in range: 90 * 50 / 100 = 45.
+			var (g, _) = BotInfluenceLayers.SpreadOne(ground, air, 0, new[] { -1, 1, 2 }, 2, 50);
+			Assert.That(g, Is.EqualTo(10 + 45));
+
+			// Zero percent: no spread at all, even with an in-range neighbour.
+			var (zero, _) = BotInfluenceLayers.SpreadOne(ground, air, 0, new[] { 1 }, 2, 0);
+			Assert.That(zero, Is.EqualTo(10));
+		}
 	}
 }

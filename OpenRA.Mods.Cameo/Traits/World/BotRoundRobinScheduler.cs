@@ -254,6 +254,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				((SeatBinding)seat.Bot).Bot.FlushModuleTiming();
 				((SeatBinding)seat.Bot).Bot.FlushDefendReactions();
+				((SeatBinding)seat.Bot).Bot.FlushGameOverModules();
 			}
 #endif
 		}

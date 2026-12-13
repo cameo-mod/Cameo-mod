@@ -80,6 +80,7 @@ namespace OpenRA.Mods.CA.Traits
 		(CPos? Cell, bool Complete) PlaceAnywhereSearch(string item, ActorInfo actorInfo, Actor producer)
 		{
 			placeAnywhereRan = true;
+			NotePlaceAnywhereStep();
 			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
 			if (bi == null)
 			{

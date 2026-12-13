@@ -11,6 +11,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "ai"))
 import fit_learn_all as fit  # noqa: E402
+import sys as _sys
+_sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from fitter_receipt import receipt_for  # noqa: E402
 
 KNOB = "raid.start_tick"
 
@@ -31,8 +34,11 @@ class Workdir:
             for rec in records:
                 handle.write(json.dumps(rec) + "\n")
         out, err = io.StringIO(), io.StringIO()
+        argv = ["--exposures", path, "--snapshot", self.snapshot]
+        if records:
+            argv += ["--receipt", receipt_for([path])]
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = fit.main(["--exposures", path, "--snapshot", self.snapshot])
+            code = fit.main(argv)
         return code, out.getvalue() + err.getvalue()
 
     def text(self):
@@ -193,8 +199,8 @@ class NoSignalTest(unittest.TestCase):
 
     def test_an_invocation_without_records_closes_nothing(self):
         code, out = self.w.run([])
-        self.assertEqual(code, 0)
-        self.assertIn("no exposure records", out)
+        self.assertEqual(code, 5, out)
+        self.assertIn("exposure", out)
         self.assertFalse(os.path.exists(self.w.snapshot), "no game id, so no game can be closed")
 
 

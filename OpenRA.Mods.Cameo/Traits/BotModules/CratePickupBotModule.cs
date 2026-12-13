@@ -250,7 +250,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					continue;
 
 				if (!BotUnitLeases.TryClaim(leases, crateCollector, LeaseOwner, BotLeasePurpose.Crate,
-					Math.Max(0, Info.ReservationTimeoutTicks)))
+					LeaseTicks(Info.ReservationTimeoutTicks)))
 					continue;
 
 				var cell = world.Map.CellContaining(target.CenterPosition);
@@ -295,6 +295,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		// bot.QueueOrder like every other crate order. Row off or no path: one Move to the crate cell, as before.
 		void QueueCrateMove(IBot bot, Actor collector, Target target, List<CPos> path)
 		{
+			NoteCrateOrdered(collector);
 			if (SafeRouteOn && path != null && path.Count > 1)
 				foreach (var waypoint in SafeRouteWaypoints(path, Info.SafeRouteWaypointSpacing, MaxSafeRouteWaypoints))
 					bot.QueueOrder(new Order("Move", collector, Target.FromCell(world, waypoint), true));
@@ -352,6 +353,18 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		const string LeaseOwner = nameof(CratePickupBotModule);
+
+		/// <summary>
+		/// CONSOLIDATE-FINISH L2-C-a (Fable DELTA_01 G2): the registry reads a duration <= 0 as "until released", so a non-positive ReservationTimeoutTicks (-1 = "never released"
+		/// for the reservation timer) would make an immortal lease on a hunter. Every Crate lease length goes through this: positive, never the raw yaml value.
+		/// </summary>
+		public static int LeaseTicks(int reservationTimeoutTicks) => reservationTimeoutTicks > 0 ? reservationTimeoutTicks : DefaultLeaseTicks;
+
+		/// <summary>Safety fallback of <see cref="LeaseTicks"/> (the code default of ReservationTimeoutTicks).</summary>
+		public const int DefaultLeaseTicks = 1500;
+
+		/// <summary>The escort order's lease: two escort scan periods (computed), so a stagger-late scan does not flap the unit between Crate and Squad. Always positive.</summary>
+		public static int EscortLeaseTicks(int scanForCratesInterval, int huntScanInterval) => 2 * Math.Max(1, Math.Min(scanForCratesInterval, huntScanInterval));
 
 		// CRATE-RESERVE-01: the crate memory. A crate is remembered when the bot player sees it (shared allied vision is part of the player's shroud) and forgotten when its cell is seen
 		// again without a crate (picked up by anyone) or after CrateMemoryTicks. Every mode of the reserve rule works from this set only: the bot plays fair: only crates it can see enter the memory, a hidden or fogged crate is never used.
@@ -436,6 +449,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			ReleaseStaleCellReservations();
 			reservedCrateCells.Clear();
 			var leases = BotUnitLeases.Of(player);
+
+			// L2-C-b: with a yard standing the hunt is over; a spare hunter's lease (it has no reservation record) would hold the unit for up to 1500 ticks and the squad door refuses it.
+			if (mode == CrateMode.Normal)
+				ReleaseUnrecordedHunters(leases);
 
 			// The moment an MCV exists the hunt stops: every unit falls back and escorts it until it deploys.
 			if (mode == CrateMode.Escort)
@@ -534,11 +551,63 @@ namespace OpenRA.Mods.Cameo.Traits
 				var cells = SearchCells(units.Count);
 				var pairs = CrateReserveCA.AssignDistinct(units.Select(u => (u.Location.X, u.Location.Y)).ToList(), cells.Select(c => (c.X, c.Y)).ToList());
 				foreach (var (ui, ti) in pairs)
-					if (BotUnitLeases.TryClaim(leases, units[ui], LeaseOwner, BotLeasePurpose.Crate, Math.Max(0, Info.ReservationTimeoutTicks)))
+					if (BotUnitLeases.TryClaim(leases, units[ui], LeaseOwner, BotLeasePurpose.Crate, LeaseTicks(Info.ReservationTimeoutTicks)))
+					{
+						NoteCrateOrdered(units[ui]);
 						bot.QueueOrder(new Order("Move", units[ui], Target.FromCell(world, cells[ti]), false));
+					}
 			}
 
 			return true;
+		}
+
+		readonly HashSet<Actor> recordedCollectors = [];
+
+		// Units this module queued a Crate order for, and the tick of the last one: the only units that can hold a record-less Crate lease (L2-C-b reads this, not the world).
+		readonly Dictionary<Actor, int> crateOrdered = [];
+		readonly List<Actor> settledOrdered = [];
+
+		void NoteCrateOrdered(Actor unit) => crateOrdered[unit] = world.WorldTick;
+
+		/// <summary>
+		/// L2-C-b: whether the sweep may end a record-less Crate lease. Only once its last order is older than the settle time, so a Move that is still queued (or deferred by the
+		/// action budget) is not left to run after the unit changed hands; the strict gate would refuse it at dispatch (it re-reads the lease, and the order stamps catch a re-claim),
+		/// which only loses the order. Pure.
+		/// </summary>
+		public static bool SweepMayRelease(int now, int lastOrderTick, int settleTicks) => now - lastOrderTick >= settleTicks;
+
+		/// <summary>
+		/// L2-C-b (stateless release): a unit whose Crate lease this module holds and that has no record in <c>reservations</c> or <c>cellReservations</c> is a spare hunter or an escort whose
+		/// mode ended. Only units this module ordered are visited (no world scan, no LINQ), and only after the settle time (two escort scan periods, 4x the 24-tick drain of a full
+		/// queue). The lease is read first (an EndExact on a purpose the unit does not hold counts as a registry miss); another owner's or purpose's lease is left alone.
+		/// </summary>
+		void ReleaseUnrecordedHunters(IBotUnitLeases leases)
+		{
+			if (leases == null || crateOrdered.Count == 0)
+				return;
+
+			recordedCollectors.Clear();
+			foreach (var (collector, _) in reservations.Values)
+				recordedCollectors.Add(collector);
+
+			foreach (var (collector, _) in cellReservations.Values)
+				recordedCollectors.Add(collector);
+
+			var now = world.WorldTick;
+			var settle = EscortLeaseTicks(Info.ScanForCratesInterval, Info.HuntScanInterval);
+			settledOrdered.Clear();
+			foreach (var (unit, tick) in crateOrdered)
+			{
+				if (!SweepMayRelease(now, tick, settle))
+					continue;
+
+				settledOrdered.Add(unit);
+				if (!unit.IsDead && !recordedCollectors.Contains(unit) && leases.LeaseOf(unit) is BotLease held && held.Owner == LeaseOwner && held.Purpose == BotLeasePurpose.Crate)
+					BotMissionLease.EndExact(leases, unit, LeaseOwner, BotLeasePurpose.Crate);
+			}
+
+			foreach (var unit in settledOrdered)
+				crateOrdered.Remove(unit);
 		}
 
 		IEnumerable<Actor> EligibleUnits(IBotUnitLeases leases) =>
@@ -560,7 +629,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (target.Type == TargetType.Invalid)
 				return false;
 
-			if (!BotUnitLeases.TryClaim(leases, collector, LeaseOwner, BotLeasePurpose.Crate, Math.Max(0, Info.ReservationTimeoutTicks)))
+			if (!BotUnitLeases.TryClaim(leases, collector, LeaseOwner, BotLeasePurpose.Crate, LeaseTicks(Info.ReservationTimeoutTicks)))
 				return false;
 
 			OpenRA.Mods.CA.AIUtils.BotDebug($"{bot.Player}: Ordering {collector} to remembered crate {cell} (reserve rule).");
@@ -607,9 +676,17 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			foreach (var unit in EligibleUnits(leases).Where(a => a != mcv && !mcvTypes.Contains(a.Info.Name)))
 			{
-				BotMissionLease.EndExact(leases, unit, LeaseOwner, BotLeasePurpose.Crate);
+				// L2-C-a: a unit that needs the order claims a short lease and is ordered only on success; the lease is NOT ended here, it expires. A unit that needs none is released.
 				if (CrateReserveCA.NeedsEscortOrder((unit.Location - mcv.Location).Length, Info.EscortRadiusCells))
-					bot.QueueOrder(new Order("Move", unit, Target.FromCell(world, mcv.Location), false));
+				{
+					if (BotUnitLeases.TryClaim(leases, unit, LeaseOwner, BotLeasePurpose.Crate, EscortLeaseTicks(Info.ScanForCratesInterval, Info.HuntScanInterval)))
+					{
+						NoteCrateOrdered(unit);
+						bot.QueueOrder(new Order("Move", unit, Target.FromCell(world, mcv.Location), false));
+					}
+				}
+				else
+					BotMissionLease.EndExact(leases, unit, LeaseOwner, BotLeasePurpose.Crate);
 			}
 		}
 

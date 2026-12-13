@@ -291,8 +291,60 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("BOT-WORLD-MODEL-01 step 4 DEV check (compiled into DEV logging builds only): each rebuild compares the team list with the old list, per enemy, and logs a TEAM-VISIBLE MISMATCH line on a difference. Costs the old scan.")]
 		public readonly bool VerifyTeamVisibleSituationScan = false;
 
+		[Desc("BOT-WORLD-MODEL-01 step 5 slice 1 (row bwm_team_memory): the enemy memory of this bot is the one table its shared-vision team keeps (BotTeamMemory.cs), written once per team and tick from the team's visible set and each member's frozen layer, instead of one table per bot. " +
+			"The per-bot Observe walk is skipped for the enemies the board covers; Situation.Remembered and every reader behind it read the team table. A declined tick (work budget, a member not on the step 4 board) or an uncovered enemy keeps the old per-bot path. " +
+			"Needs the team visible-enemy set (BotTeamObservation, armed) and fogged observation. False = every bot keeps its own table.")]
+		public readonly bool TeamMemory01 = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 5 DEV check (compiled into DEV logging builds only): with TeamMemory01 on, the old per-bot walk also runs and its record ids are compared with the team table, per enemy; a TEAM-MEMORY MISMATCH line per unexplained difference and one summary per 250 ticks. Never used for a decision.")]
+		public readonly bool VerifyTeamMemory = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 5 slice 2 (row bwm_team_regions): the per-region roll-up of an enemy's remembered values (RegionMemory) comes from the team board instead of being rebuilt from the bot's own table, where the board serves the enemy (needs TeamMemory01). " +
+			"A region counts as seen now when any living team member sees its centre. The bot keeps its own failed-siege stamps on a copy. False = every bot rolls up its own table.")]
+		public readonly bool TeamRegions01 = false;
+
+		[Desc("BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts): the harvester's enemy counts per resource-map indice (own indice, the eight neighbours, the route-cell test and the avoidance bins) come from remembered enemy records, the team table where the board serves, else the bot's own table, instead of the engine's live fog-blind counts. " +
+			"The engine's friendly counts are still subtracted (own and allied actors are always known). Decision input changes: an enemy nobody on the team has seen no longer counts, and a remembered one counts until the fog memory forgets it. With TeamMemory01 the team table serves; without it the bot's own table does. False = the harvester reads the engine counts as before.")]
+		public readonly bool HarvesterTeamCounts01 = false;
+
 		[Desc("FOG-FROZEN-01: BotFogMemory remembers a frozen actor only if it is not Hidden (a visibility modifier hides the backing actor) and not Shrouded (no footprint cell explored yet). Both the per-owner walk and the shared snapshot apply it. False = the old walk, which also remembers those actors.")]
 		public readonly bool SkipHiddenShroudedFrozen = true;
+
+		[Desc("BOT_ARMY_ESTIMATE E0 (design 02, shadow): BotFogMemory runs one enemy-army estimate core per enemy beside Observe (Unlocated units, the latent unseen-production pool, death evidence from a removal hook) and writes the DEV enemy_estimate row. Nothing reads it: Remembered(), every table and every reader behave exactly as with the switch off. False = no estimate code runs.")]
+		public readonly bool EnemyEstimate = false;
+
+		[Desc("Estimate: ticks an Unlocated unit keeps its full value after the last sighting (est.hold_ticks).")]
+		public readonly int EstHoldTicks = 3000;
+
+		[Desc("Estimate: ticks after which an Unlocated unit is dropped, the value falling linearly from the hold time (est.memory_ticks).")]
+		public readonly int EstMemoryTicks = 12000;
+
+		[Desc("Estimate: the unseen-production pool never exceeds its per-tick rate times this many ticks (est.unseen_cap_ticks).")]
+		public readonly int EstUnseenCapTicks = 4500;
+
+		[Desc("Estimate: the enemy base core counts as stale when no cell of a remembered construction yard was in view within this many ticks (est.base_stale_ticks).")]
+		public readonly int EstBaseStaleTicks = 4500;
+
+		[Desc("Estimate: how much more or less than the bot's own production the unseen enemy is assumed to make, per mille, 400-3000 (est.enemy_prod_mirror_permille).")]
+		public readonly int EstEnemyProdMirrorPermille = 1000;
+
+		[Desc("Estimate: the army share of the bot's own spend never falls below this per mille when the economy term is computed, 300-900 (est.army_spend_share_floor_permille; N7).")]
+		public readonly int EstArmySpendShareFloorPermille = 500;
+
+		[Desc("Estimate E0 prior: income of one refinery per tick times 1000. E1 replaces it with a figure derived from the public rules (N7).")]
+		public readonly int EstIncomePerRefineryMilli = 1200;
+
+		[Desc("Estimate E0 prior: income of one harvester per tick times 1000. E1 replaces it with a figure derived from the public rules (N7).")]
+		public readonly int EstIncomePerHarvesterMilli = 600;
+
+		[Desc("Estimate: window in ticks of the bot's own production figures the unseen pool mirrors.")]
+		public readonly int EstOwnWindowTicks = 3000;
+
+		[Desc("Estimate: the share per mille of a unit's value that leaves the estimate when the bot's own unit killed it and no team member saw the cell, 0-1000 (est.kill_blind_trust_permille). 1000 = the plain rule.")]
+		public readonly int EstKillBlindTrustPermille = 1000;
+
+		[Desc("Estimate: how much of the place term of UnlocatedAt counts, per mille, 0-1000 (est.unlocated_place_permille). 1000 = the plain distance share.")]
+		public readonly int EstUnlocatedPlacePermille = 1000;
 
 		public readonly int ClusterRadius = 12;
 		public readonly int PressureRadius = 15;
@@ -624,13 +676,65 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider
+	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows, IBotTeamMemory, IWorldLoaded
 	{
 		static readonly string[] DefaultPersonalities = { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" };
 		internal static readonly string[] DemandNames = { "antiair", "antiarmour", "antiinfantry", "detector", "artillery" };
 		readonly OpenRA.Player player;
 		AblationLatch ablateLean; // ABLATE-01 hook pi_lean (DEV provider only; release = on)
 		readonly BotFogMemory fogMemory;
+		TeamMemoryBoard.Member teamMember; // BWM step 5 slice 1: this bot's handle on its team's memory board; null = switch off, human, or disabled at load
+
+		// E1 F2: a kill by this bot's own unit, from the bot's own damage callback (CombatAnalysisBotModule), goes to the estimate. A disabled module notes nothing.
+		void IBotEnemyKillNote.NoteEnemyKill(Actor victim)
+		{
+			if (!IsTraitDisabled)
+				fogMemory?.NoteKill(victim);
+		}
+
+		// E1-b seam begin. IBotEnemyStrengthEstimate: every getter is a thin read of the published frame (one reference, one slot lookup; nothing walks a table
+		// or the Unlocated set). UnlocatedAt is bounded by enemies x map spawn points. A disabled module is not armed and readers keep their own value.
+		bool IBotEnemyStrengthEstimate.Armed => !IsTraitDisabled && fogMemory.EstimateArmed;
+		int IBotEnemyStrengthEstimate.Tick => fogMemory.EstimateCurrent?.Tick ?? 0;
+		EnemyEstimateFrame IBotEnemyStrengthEstimate.Current => IsTraitDisabled ? null : fogMemory.EstimateCurrent;
+		int IBotEnemyStrengthEstimate.Slot(OpenRA.Player other) => fogMemory.EstimateSlot(other);
+		long IBotEnemyStrengthEstimate.EnemyArmy(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.Army(fogMemory.EstimateSlot(enemy)) ?? 0;
+		long IBotEnemyStrengthEstimate.EnemyArmyTotal => fogMemory.EstimateCurrent?.Total ?? 0;
+		long IBotEnemyStrengthEstimate.UnlocatedArmy(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.Unlocated(fogMemory.EstimateSlot(enemy)) ?? 0;
+		long IBotEnemyStrengthEstimate.UnlocatedAt(CPos cell) => fogMemory.EstimateUnlocatedAt(player.World.Map.Clamp(cell));
+		long IBotEnemyStrengthEstimate.SeenNow(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.SeenNow(fogMemory.EstimateSlot(enemy)) ?? 0;
+		int IBotEnemyStrengthEstimate.AgeTicks(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.AgeTicks(fogMemory.EstimateSlot(enemy)) ?? int.MaxValue;
+		long IBotEnemyStrengthEstimate.ProductionRateMilli(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.RateMilli(fogMemory.EstimateSlot(enemy)) ?? 0;
+		// E1-b seam end.
+
+		// E1-c2c: the estimate's whole-game counters, once more at the end of the log (DEV builds only; nothing is written otherwise).
+		void IBotDecisionFinalRows.WriteFinalRows(IBotDecisionSink sink, int tick)
+		{
+#if CAMEO_DEV_LOGGING
+			fogMemory?.WriteEstimateFinalRow(sink, tick);
+#endif
+		}
+
+#if CAMEO_DEV_LOGGING
+		// E1-c (DEV row estimate_compare): every region threat provider of this bot, as the place readers merge them (MergedThreatAt). The list is every implementer,
+		// taken once; MergedThreatAt skips a disabled provider at each read, exactly as it does for the planner's own list.
+		IBotRegionThreatProvider[] estimateCompareProviders;
+
+		// E1-c (DEV row estimate_compare): the prior of the crawl parity floor, as the planner scales it by difficulty (a yaml read, cached; no planner state).
+		int estimateCompareFloorPrior = -1;
+		int EstimateCompareFloorPrior()
+		{
+			if (estimateCompareFloorPrior < 0)
+			{
+				var planner = player.PlayerActor.Info.TraitInfos<ExpansionPlannerBotModuleInfo>().FirstOrDefault();
+				estimateCompareFloorPrior = planner == null ? 0
+					: Math.Max(0, BotDifficultyLadder.Scale(planner.ArmyParityPctEasy, planner.ArmyParityPctHard, player, planner.ArmyParityPctHard));
+			}
+
+			return estimateCompareFloorPrior;
+		}
+
+#endif
 
 		// E1 (lead ruling 2026-10-12): the sticky air-intel latch — enemy InternalNames whose
 		// air capability was fog-fairly seen this match. Deliberately not in MasterAiBotSavedState:
@@ -831,6 +935,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return RememberedThreatAtRegion(regions, regions.IndexOf(cell), false);
 		}
 
+		// E4 addendum 03: the army-only read for the fight quote's mobile term. The region's ArmyValue summed over the enemies; the defence value is
+		// left out (the quote counts defences on their own), so a defence is never in both.
+		int IBotRegionThreatProvider.RememberedArmyThreatAt(CPos cell)
+		{
+			var regions = Situation?.Regions;
+			if (IsTraitDisabled || regions == null)
+				return 0;
+
+			return RememberedArmyAtRegion(regions, regions.IndexOf(cell));
+		}
+
 		// CA-2c (§12.6 rule 5): durable per-(enemy, region) failed-siege memory.
 		// RegionMemory is rebuilt every Rebuild, so the counts live here and are
 		// stamped onto the snapshot each pass. Reads apply a staleness window —
@@ -903,6 +1018,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					threat += RememberedThreatAtRegion(enemyRegions[index], airborne);
 
 			return threat;
+		}
+
+		// E4 addendum 03: the region's remembered ARMY value summed over the enemies; defences are not in it. index -1 (beyond every zone) is no region.
+		static int RememberedArmyAtRegion(RegionMemory regions, int index)
+		{
+			if (index < 0)
+				return 0;
+
+			var army = 0;
+			foreach (var enemyRegions in regions.ByEnemy.Values)
+				if (index < enemyRegions.Length && enemyRegions[index] != null)
+					army += enemyRegions[index].ArmyValue;
+
+			return army;
 		}
 
 		// 6e risk routing: coarse waypoints around remembered threat. The squad's
@@ -1138,6 +1267,39 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				stalemate = new StalemateUrgencyState();
 		}
 
+		// BOT-WORLD-MODEL-01 step 5 slice 1 (row bwm_team_memory): join the team's memory board at load, like the step 4 board. A human player, a bot whose condition leaves the module
+		// disabled at load (the classic bot) or a switch left off never joins; the fog memory then keeps its own table.
+		void IWorldLoaded.WorldLoaded(World w, OpenRA.Graphics.WorldRenderer wr)
+		{
+			if (!Info.TeamMemory01 || !player.IsBot || IsTraitDisabled)
+				return;
+
+			teamMember = TeamBrain.For(w, player).Board<TeamMemoryBoard>().Join(player, fogMemory);
+			fogMemory.AttachTeam(teamMember);
+		}
+
+		// Armed is also "served the last observation": a tick the board declined leaves this bot on its own table (the door follows fogMemory.TeamServing).
+		bool IBotTeamMemory.Armed => teamMember != null && !IsTraitDisabled && fogMemory.TeamServing;
+
+		int IBotTeamMemory.Generation => teamMember?.Generation ?? 0;
+
+		bool IBotTeamMemory.TryEnemyIndiceView(ResourceMapBotModule map, out IndiceEnemyView view)
+		{
+			view = IsTraitDisabled || fogMemory == null ? null : fogMemory.HarvesterView(map, player.World.WorldTick);
+			return view != null;
+		}
+
+		bool IBotTeamMemory.TryKnownSiteCounts(ResourceMapBotModule map, int index, out int ownUnit, out int ownBase, out int neighbourCount, out int nearbyUnit, out int nearbyBase)
+		{
+			ownUnit = ownBase = neighbourCount = nearbyUnit = nearbyBase = 0;
+			var view = IsTraitDisabled || fogMemory == null ? null : fogMemory.HarvesterView(map, player.World.WorldTick);
+			if (view == null || index < 0 || index >= view.Length)
+				return false;
+
+			view.Site(index, out ownUnit, out ownBase, out neighbourCount, out nearbyUnit, out nearbyBase);
+			return true;
+		}
+
 		void IBotTick.BotTick(IBot bot)
 		{
 			if (IsTraitDisabled || bot.Player != player)
@@ -1313,10 +1475,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var profiles = new Dictionary<OpenRA.Player, EnemyProfile>();
 			var frozenSnapshot = fogged ? fogMemory.SnapshotFrozen(enemies) : null;
 			var teamVisible = fogged ? TeamVisibleByOwner() : null;
+
+			// BOT_ARMY_ESTIMATE E0 (shadow): the bot's own production figures, once per rebuild; nothing runs with EnemyEstimate off.
+			var estimateOwn = fogged && fogMemory.EstimateOn ? BuildEstimateOwn(tick, ownBuildings, ownHarvesters, ownRefineries) : default;
+
+			// E1-b: one estimate pass = this rebuild. The candidate start cells are written from the relations of this moment; the frame is published whole after the loop.
+			if (fogged)
+				fogMemory.EstimateFrameBegin(tick);
+
 			foreach (var enemy in enemies)
 			{
 				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : Array.Empty<Actor>();
 				EnemyProfile profile;
+				var sharedRegions = false;
 				if (fogged)
 				{
 					// BOT-WORLD-MODEL-01 step 4: Observe keeps only the actors this bot views that occupy space, so the team list (already narrowed to what this bot views) gives it the same input.
@@ -1336,9 +1507,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 
 					var visibleHarvesters = fogMemory.Observe(enemy, observed, tick, frozenSnapshot);
+					if (fogMemory.EstimateOn)
+						fogMemory.AdvanceEstimate(enemy, tick, estimateOwn);
 					profile = BuildObservedProfile(enemy, fogMemory.Remembered(enemy), ownBuildings, tick);
 					profile.HarvesterCount = visibleHarvesters;
-					regions.SetRegions(enemy, BuildRegions(regions, fogMemory.Remembered(enemy)));
+					// BWM step 5 slice 2: the team's one roll-up (a shallow copy: the bot stamps its failed sieges on copies of the regions it changes).
+					var teamRegions = fogMemory.TeamRegions(enemy, regions, tick);
+					sharedRegions = teamRegions != null;
+					regions.SetRegions(enemy, sharedRegions ? (RegionMemory.Region[])teamRegions.Clone() : BuildRegions(regions, fogMemory.Remembered(enemy)));
+#if CAMEO_DEV_LOGGING
+					if (sharedRegions && Info.VerifyTeamMemory)
+						VerifyTeamRegions(enemy, regions, teamRegions);
+#endif
 				}
 				else
 				{
@@ -1356,6 +1536,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					foreach (var kv in sieges)
 						if (kv.Key < stampedRegions.Length && stampedRegions[kv.Key] != null)
 						{
+							if (sharedRegions)
+								stampedRegions[kv.Key] = RegionRollup.Clone(stampedRegions[kv.Key]);
+
 							stampedRegions[kv.Key].FailedSiegeCount = kv.Value.Count;
 							stampedRegions[kv.Key].LastFailedSiegeTick = kv.Value.Tick;
 						}
@@ -1363,6 +1546,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				profile.KnownRegions = regions.KnownRegionCount(enemy);
 				profiles.Add(enemy, profile);
 			}
+
+			// E1-b: the pass is complete; the new frame replaces the old one in one reference swap (nothing happens when no pass was opened).
+			fogMemory.EstimateFrameEnd();
 
 			// §12.14: seen army growth per enemy since the last snapshot; players that left the
 			// enemy list drop out of the remembered table with the rebuild below.
@@ -1831,6 +2017,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			};
 			Situation = situation;
 			pendingSituations.Add(situation);
+#if CAMEO_DEV_LOGGING
+			// E1-c (DEV only, values only): what the readers use today beside what they would use with the estimate. After the publish, so the region threat reads this rebuild.
+			long estimateCompareBuildings = 0;
+			foreach (var estimateProfile in profiles.Values)
+				estimateCompareBuildings += Math.Max(0, (long)estimateProfile.ProductionBuildings);
+
+			estimateCompareProviders ??= player.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
+			fogMemory?.EstimateCompare(tick, target, teamParity.RatioPct, enemyArmy, EstimateCompareFloorPrior(), this, estimateCompareProviders,
+				estimateCompareBuildings * Info.PersonalityLeadEnemyProductionPerBuildingPerMin, ticksPerGameMin);
+#endif
 			if (pendingSituations.Count > 2000)
 				pendingSituations.RemoveRange(1000, pendingSituations.Count - 2000);
 		}
@@ -2326,47 +2522,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return profile;
 		}
 
-		RegionMemory.Region[] BuildRegions(RegionMemory regions, IEnumerable<ObservedActor> observed)
+#if CAMEO_DEV_LOGGING
+		int teamRegionLines;
+
+		// DEV verify (row bwm_team_regions, switch VerifyTeamMemory): the bot's own roll-up of the same table next to the team's. A difference is expected only where a team member sees a region
+		// centre this bot does not (that is the team rule); counted and logged at most 20 lines, never a decision.
+		void VerifyTeamRegions(OpenRA.Player enemy, RegionMemory space, RegionMemory.Region[] team)
 		{
-			var cells = new RegionMemory.Region[regions.CellCount];
-			foreach (var actor in observed.OrderBy(a => a.ActorID))
-			{
-				var index = regions.IndexOf(actor.Location);
-				if (index < 0 || index >= cells.Length)
-					continue;   // zone-backed: a sighting beyond every zone (deep water, off-map) has no memory
-
-				var region = cells[index] ??= new RegionMemory.Region();
-				if (actor.Combat)
-					region.ArmyValue += actor.Value;
-				if (actor.Defence)
-					region.DefenceValue += actor.Value;
-				if (actor.AntiAir)
-					region.AntiAirValue += actor.Value;
-				if (actor.Harvester || actor.Refinery)
-					region.EconomyValue += actor.Value;
-				if (actor.Production || actor.Tech)
-					region.ProductionTechValue += actor.Value;
-				region.EverSeen = true;
-				if (actor.LastSeenTick > region.LastSeenTick)
-					region.LastSeenTick = actor.LastSeenTick;
-			}
-
-			var shroud = player.Shroud;
-			for (var i = 0; i < cells.Length; i++)
-			{
-				if (cells[i] == null)
-				{
-					// A visible region with no observed actors is still an observation —
-					// stamp it so scout staleness ordering doesn't treat it as never-seen.
-					if (shroud.IsVisible(regions.CenterOf(i)))
-						cells[i] = new RegionMemory.Region { EverSeen = true, LastSeenTick = player.World.WorldTick };
-				}
-				else if (!cells[i].EverSeen && shroud.IsVisible(regions.CenterOf(i)))
-					cells[i].EverSeen = true;
-			}
-
-			return cells;
+			var own = BuildRegions(space, fogMemory.Remembered(enemy));
+			var diff = RegionRollup.Differences(own, team);
+			if (diff > 0 && teamRegionLines++ < 20)
+				Log.Write("bot-situation", $"TEAM-REGIONS DIFF seat={player.InternalName} enemy={enemy.InternalName} tick={player.World.WorldTick} regions_differing={diff} of {space.CellCount} (an ally sees a centre this bot does not, or the table differs)");
 		}
+#endif
+
+		RegionMemory.Region[] BuildRegions(RegionMemory regions, IEnumerable<ObservedActor> observed) =>
+			RegionRollup.Build(regions, observed, player.Shroud.IsVisible, player.World.WorldTick);
 
 		int ClusterCount(IEnumerable<CPos> buildingLocations)
 		{
@@ -2865,7 +3036,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// harness's two duelists. `Playable` alone made the master AI blind to them: in every Nuclear Winter
 		// A/B match (2026-09-28) the fog-honest bot saw NO enemy for the whole game (0 of 253 snapshots; 246 of
 		// 246 after). A declared-NonCombatant slot stays out, as in #594's match writer.
-		static bool IsEligible(OpenRA.Player p) => !p.NonCombatant && !p.PlayerReference.NonCombatant && (p.Playable || p.IsBot);
+		internal static bool IsEligible(OpenRA.Player p) => !p.NonCombatant && !p.PlayerReference.NonCombatant && (p.Playable || p.IsBot);
 		static int EconProxy(EnemyProfile profile) => profile.Harvesters + profile.Refineries * 2;
 
 		// §12.14 PL telemetry reads: cumulative produced cost, and cumulative destroyed value of
@@ -2879,6 +3050,46 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var (type, entry) in ledger.ByType)
 				total += (long)entry.Created * LedgerTypeCost(type);
 			return total;
+		}
+
+		// BOT_ARMY_ESTIMATE E0: own production over the window from the arsenal ledger (units created x their rules cost). An army type is what IsCombatUnit calls
+		// one (armed, not a building, not a harvester); the same Classify flags the enemy side uses decide the remembered enemy counts, so the mirror compares like with like.
+		EnemyEstimateOwnWindow estimateWindow;
+		readonly Dictionary<string, bool> ledgerTypeArmy = new(StringComparer.Ordinal);
+
+		EstimateOwnInputs BuildEstimateOwn(int tick, Actor[] ownBuildings, int ownHarvesters, int ownRefineries)
+		{
+			var production = ownBuildings.Count(b => b.Info.HasTraitInfo<ProductionInfo>());
+			var ledger = player.PlayerActor.TraitOrDefault<BotArsenalLedger>();
+			if (ledger != null)
+			{
+				long army = 0, total = 0;
+				foreach (var (type, entry) in ledger.ByType)
+				{
+					var produced = (long)entry.Created * LedgerTypeCost(type);
+					total += produced;
+					if (LedgerTypeIsArmy(type))
+						army += produced;
+				}
+
+				estimateWindow ??= new EnemyEstimateOwnWindow();
+				estimateWindow.Add(tick, army, total, fogMemory.EstimateOwnWindowTicks());
+			}
+
+			return new EstimateOwnInputs(production, ownRefineries, ownHarvesters,
+				estimateWindow?.RatePerBuildingMilli(production) ?? 0, estimateWindow?.SharePermille() ?? 0);
+		}
+
+		bool LedgerTypeIsArmy(string name)
+		{
+			if (!ledgerTypeArmy.TryGetValue(name, out var army))
+			{
+				army = player.World.Map.Rules.Actors.TryGetValue(name, out var info)
+					&& info.HasTraitInfo<AttackBaseInfo>() && !info.HasTraitInfo<BuildingInfo>() && !info.HasTraitInfo<HarvesterInfo>();
+				ledgerTypeArmy[name] = army;
+			}
+
+			return army;
 		}
 
 		int LedgerTypeCost(string name)
@@ -3004,11 +3215,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// IMPL01-HOTFIX01: Actor.Location/CenterPosition dereference OccupiesSpace, which is null for actors without an
 		// IOccupySpace trait (the Player actor carries Production). Switch-ON reads skip such actors.
 		internal static bool HasSpace(Actor a) => a != null && a.OccupiesSpace != null;
-		bool IsDefence(Actor a) => IsBuilding(a) && (a.Info.HasTraitInfo<AttackBaseInfo>() ||
+		bool IsDefence(Actor a)
+		{
+			// Lazy on purpose (Sonnet F1): the target-type read runs only for a building without an attack trait; a unit or an armed building never pays it.
+			var building = IsBuilding(a);
+			var attack = a.Info.HasTraitInfo<AttackBaseInfo>();
+			return BotDefenceTest.IsStaticDefence(building, attack, building && !attack &&
 			a.GetEnabledTargetTypes().Overlaps(Info.DefenceTargetTypes));
+		}
 
 		// RATIO-2X-01 (IBotMobileStaticValues): the publish end. The value is the latest snapshot's own combat-army value (Rebuild computes it
-		// every SnapshotInterval ticks; no new scan). IsStaticDefence is the info-level twin of IsDefence above: the same two clauses.
+		// every SnapshotInterval ticks; no new scan). Two forms of one clause on purpose: IsDefence (actor) reads the enabled target types of the seen actor, IsStaticDefence (info) reads the declared ones of a type to be built. The pin holds both texts side by side.
 		bool IBotMobileStaticValues.HasSnapshot => !IsTraitDisabled && Situation != null;
 
 		int IBotMobileStaticValues.SnapshotTick => Situation?.Tick ?? 0;
@@ -3018,6 +3235,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool IBotMobileStaticValues.IsStaticDefence(ActorInfo info) =>
 			info != null && info.HasTraitInfo<BuildingInfo>()
 			&& (info.HasTraitInfo<AttackBaseInfo>() || info.TraitInfos<ITargetableInfo>().Any(t => t.GetTargetTypes().Overlaps(Info.DefenceTargetTypes)));
+		// E4 (addendum 03, Fable point 3): the actor-level defence test, the same clause the fog memory records a Defence with. The fight quote's seen split reads it.
+		bool IBotMobileStaticValues.IsSeenDefence(Actor actor) => actor != null && IsDefence(actor);
+
 		List<BotThreatTracker.Group> previousThreatGroups = new();
 		List<BotPredictedThreat> predictedThreats = new();
 

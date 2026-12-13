@@ -276,6 +276,39 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(table.AppliedGames, Is.EquivalentTo(new[] { "g1|any|k", "g1|rush|k", "g1|turtle|k" }));
 		}
 
+		// R6 (LEARNING_MATHS_R6_DESIGN_NOTE_01 section 5): a seat's signal is clipped before the seats are combined, so one out-of-range seat cannot decide the mean.
+		[Test]
+		public void AnOutOfRangeSeatIsClippedBeforeTheSeatsAreCombined()
+		{
+			SeatObservation[] Game(double first) =>
+			[
+				Seat("rush", "gdi", "nod", "boom", "nod", first), Seat("rush", "gdi", "nod", "boom", "nod", -1.0), Seat("rush", "allies", "nod", "boom", "nod", -1.0),
+				Seat("rush", "allies", "nod", "boom", "nod", -1.0), Seat("rush", "soviet", "nod", "boom", "nod", -1.0), Seat("rush", "soviet", "nod", "boom", "nod", -1.0)
+			];
+
+			var wild = new LearnTable();
+			LearnAllTrainer.ApplyGame(wild, "g1", "k", Game(50.0));
+			var clipped = new LearnTable();
+			LearnAllTrainer.ApplyGame(clipped, "g1", "k", Game(1.0));
+			Assert.That(LearnAllSnapshotWriter.Write(wild), Is.EqualTo(LearnAllSnapshotWriter.Write(clipped)), "+50 counts as +1");
+			Assert.That(wild.Find("any", "k").Global, Is.EqualTo(974), "mean(+1, five times -1) = -2/3: 1000 x exp(-0.04 x 2/3); unclipped it was mean 7.5 = a full step UP (1041)");
+			Assert.That(wild.Find("any", "k").Own("gdi"), Is.EqualTo(1000), "own gdi: mean(+1, -1) = 0");
+
+			var huge = new LearnTable();
+			LearnAllTrainer.ApplyGame(huge, "g1", "k", Game(1e300));
+			Assert.That(LearnAllSnapshotWriter.Write(huge), Is.EqualTo(LearnAllSnapshotWriter.Write(clipped)), "no overflow in the integer sum");
+			Assert.That(LearnAllTrainer.SeatSignal(0.3), Is.EqualTo(0.3), "in range: unchanged");
+			Assert.That(LearnAllTrainer.SeatSignal(-7.0), Is.EqualTo(-1.0));
+		}
+
+		// R6 section 2: the largest step is Rate (the signal is clipped to 1), so MaxLogStep is a safety clamp that never binds. A Rate above it would be cut silently.
+		[Test]
+		public void TheStepCapIsASafetyClampThatNeverBinds()
+		{
+			Assert.That(LearnAllStep.Rate, Is.GreaterThan(0.0).And.LessThanOrEqualTo(LearnAllStep.MaxLogStep));
+			Assert.That(LearnAllStep.Next(1000, 1.0), Is.EqualTo((int)Math.Round(1000 * Math.Exp(LearnAllStep.Rate), MidpointRounding.AwayFromZero)), "a full signal moves by Rate, not by the cap");
+		}
+
 		[Test]
 		public void TheSeatOrderAndANoEvidenceSeatDoNotChangeTheResult()
 		{

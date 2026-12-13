@@ -70,7 +70,7 @@ namespace OpenRA.Mods.CA.Traits
 			var pool = rollLiftPool;
 			var queue = rollLiftQueue;
 			var batch = rollCash.Batch;
-			if (pool == null || queue == null || batch == null || lifted.Length != pool.Count)
+			if (B6On || pool == null || queue == null || batch == null || lifted.Length != pool.Count) // B6 (addendum 07:23): no affordable multiplier on the armed path; the virtual bank never reaches a weight
 				return lifted;
 
 			var percent = AffordPercentNow();
@@ -306,6 +306,7 @@ namespace OpenRA.Mods.CA.Traits
 			EmitIntentProduction(bot, best.Actor, intent);
 			NotifyStarted(intent.Name, best.Info.Type);
 			PaygoNoteStart(best);
+			F0McvStarted(best, intent.Name); // IDLE-QUEUE F0 (DEV only, [Conditional]): mcv_paygo start (a harvester is ignored)
 			return true;
 		}
 	}

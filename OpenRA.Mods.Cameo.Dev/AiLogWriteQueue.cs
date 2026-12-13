@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -57,13 +58,24 @@ namespace OpenRA.Mods.Cameo.Traits
 		public double TotalMs;
 	}
 
+	// M0-c: the shared queue's cumulative counters, for the writers' end rows (see AiLogWriteQueue.TryGetSharedStats).
+	internal readonly record struct AiLogQueueStats(long Dropped, long Failed, long PeakPending, long PeakPendingChars, long SinkCalls, long Merged);
+
 	internal delegate AiLogAppendResult AiLogWriteSink(AiLogWriteRequest request, out AiLogWriteTiming timing);
 
 	internal sealed class AiLogWriteQueue
 	{
-		// Bounds: 256 batches, and 16 Mi UTF-16 chars of pending text (about 32 MB).
-		public const int DefaultCapacity = 256;
+		// Bounds: 262144 batches, and 16 Mi UTF-16 chars of pending text (about 32 MB).
+		// M0-c (12-bot read, 14,024 + 37 refused batches at the old 256): the text budget is the real memory bound; the batch count is
+		// only a backstop for a pathological flood of tiny batches. Both are log budgets, not behaviour numbers.
+		public const int DefaultCapacity = 1 << 18;
 		public const int DefaultMaxPendingChars = 16 * 1024 * 1024;
+
+		// M0-c: after the worker takes a batch it also takes the batches already queued behind it, up to this many, and writes the batches of
+		// one file in ONE sink call (one mutex, one open, one write, one close). 12 bots write many tiny batches to about twenty files; a sink
+		// call per batch was slower than the producers. The caps are per worker cycle; the char cap is soft (checked after each take).
+		public const int DefaultMaxMerge = 512;
+		public const int MaxMergeChars = 1 << 20;
 		public const int MaxAttempts = 8;
 		public static readonly TimeSpan StallThreshold = TimeSpan.FromMilliseconds(50);
 		public static readonly TimeSpan GameEndFlushTimeout = TimeSpan.FromSeconds(5);
@@ -75,17 +87,24 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly AiLogWriteSink sink;
 		readonly Action<string> log;
 		readonly long maxPendingChars;
+		readonly int maxMerge;
 		long pending;
 		long pendingChars;
 		long dropped;
 		long failed;
 		long flushTimeouts;
+		long peakPending;
+		long peakPendingChars;
+		long sinkCalls;
+		long merged;
 
-		public AiLogWriteQueue(int capacity, long maxPendingChars, AiLogWriteSink sink, Action<string> log)
+		// maxMerge 1 (the default for direct construction) writes one sink call per batch, exactly as before M0-c.
+		public AiLogWriteQueue(int capacity, long maxPendingChars, AiLogWriteSink sink, Action<string> log, int maxMerge = 1)
 		{
 			this.sink = sink;
 			this.log = log;
 			this.maxPendingChars = maxPendingChars;
+			this.maxMerge = Math.Max(1, maxMerge);
 			queue = new BlockingCollection<AiLogWriteRequest>(new ConcurrentQueue<AiLogWriteRequest>(), capacity);
 			var worker = new Thread(Run) { IsBackground = true, Name = "CameoAiLogWriter" };
 			worker.Start();
@@ -102,7 +121,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					if (shared == null)
 					{
 						shared = new AiLogWriteQueue(DefaultCapacity, DefaultMaxPendingChars, FileSink,
-							msg => Log.Write("debug", msg));
+							msg => Log.Write("debug", msg), DefaultMaxMerge);
 						AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
 					}
 
@@ -122,6 +141,36 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		public long Pending => Interlocked.Read(ref pending);
 
+		// M0-c counters, cumulative for the process, read by the writers' end rows: the largest number of batches and of chars that were waiting
+		// at once, the sink calls the worker made (retries included) and the batches that shared a sink call with an earlier batch of the same file.
+		public long PeakPending => Interlocked.Read(ref peakPending);
+		public long PeakPendingChars => Interlocked.Read(ref peakPendingChars);
+		public long SinkCalls => Interlocked.Read(ref sinkCalls);
+		public long Merged => Interlocked.Read(ref merged);
+
+		public AiLogQueueStats Stats => new AiLogQueueStats(Dropped, Failed, PeakPending, PeakPendingChars, SinkCalls, Merged);
+
+		// Reads the shared queue if it exists; never creates it (a run with logging off starts no writer thread).
+		public static bool TryGetSharedStats(out AiLogQueueStats stats)
+		{
+			AiLogWriteQueue existing;
+			lock (SharedLock)
+				existing = shared;
+
+			stats = existing == null ? default : existing.Stats;
+			return existing != null;
+		}
+
+		static void NotePeak(ref long peak, long value)
+		{
+			while (true)
+			{
+				var seen = Interlocked.Read(ref peak);
+				if (value <= seen || Interlocked.CompareExchange(ref peak, value, seen) == seen)
+					return;
+			}
+		}
+
 		// Never blocks. False means the batch was refused and counted as dropped, and a [LOG-IO-DROP] line names the
 		// writer, the size and the reason. Final records skip the text budget; the queue count bound still applies.
 		public bool TryEnqueue(AiLogWriteRequest request)
@@ -131,16 +180,19 @@ namespace OpenRA.Mods.Cameo.Traits
 			// last submission returns. Reserve before publication to the worker.
 			if (request.Receipt != null && !request.Receipt.TryBegin(chars))
 				return Refuse(request, "receipt-sealed");
-			if (Interlocked.Add(ref pendingChars, chars) > maxPendingChars && !request.FinalRecord)
+			var charsNow = Interlocked.Add(ref pendingChars, chars);
+			if (charsNow > maxPendingChars && !request.FinalRecord)
 			{
 				Interlocked.Add(ref pendingChars, -chars);
 				request.Receipt?.Refused(chars);
 				return Refuse(request, "budget");
 			}
 
-			Interlocked.Increment(ref pending);
+			var pendingNow = Interlocked.Increment(ref pending);
 			if (queue.TryAdd(request))
 			{
+				NotePeak(ref peakPending, pendingNow);
+				NotePeak(ref peakPendingChars, charsNow);
 				request.Receipt?.Accepted(chars);
 				return true;
 			}
@@ -212,36 +264,107 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void Run()
 		{
-			foreach (var request in queue.GetConsumingEnumerable())
+			// M0-c: one worker cycle = the batch that was waited for, plus the batches already queued behind it (up to maxMerge, or about
+			// MaxMergeChars chars). With maxMerge 1 a cycle is exactly one batch and one sink call, as before.
+			var cycle = new List<AiLogWriteRequest>(maxMerge);
+			foreach (var first in queue.GetConsumingEnumerable())
 			{
-				var written = false;
-				try
+				cycle.Clear();
+				cycle.Add(first);
+				var chars = first.Text.Length;
+				while (cycle.Count < maxMerge && chars < MaxMergeChars && queue.TryTake(out var next))
 				{
-					written = Write(request);
+					cycle.Add(next);
+					chars += next.Text.Length;
 				}
-				catch (Exception e)
+
+				WriteCycle(cycle);
+			}
+		}
+
+		// Groups the cycle's batches by file (and mutex name), in first-seen order. Inside a group the batches stay in enqueue order, so the
+		// record order per file equals the enqueue order; there is no order between files and there never was.
+		void WriteCycle(List<AiLogWriteRequest> cycle)
+		{
+			if (cycle.Count == 1)
+			{
+				WriteGroup(cycle);
+				return;
+			}
+
+			var groups = new List<List<AiLogWriteRequest>>();
+			var byFile = new Dictionary<(string File, string Mutex), List<AiLogWriteRequest>>();
+			foreach (var request in cycle)
+			{
+				var key = (request.FilePath ?? string.Empty, request.MutexName ?? string.Empty);
+				if (!byFile.TryGetValue(key, out var group))
 				{
-					Interlocked.Increment(ref failed);
-					log?.Invoke("[LOG-IO-FAIL] file=" + Path.GetFileName(request.FilePath) + " tick=" + request.Tick
-						+ " exception=" + e.GetType().Name);
+					group = new List<AiLogWriteRequest>();
+					byFile[key] = group;
+					groups.Add(group);
 				}
-				finally
+
+				group.Add(request);
+			}
+
+			foreach (var group in groups)
+				WriteGroup(group);
+		}
+
+		// One sink call for the whole group. Every batch of the group is settled exactly as a single batch was: its receipt, the pending
+		// counters and the failed counter (one per batch) are updated in the finally block, whatever the sink did.
+		void WriteGroup(List<AiLogWriteRequest> group)
+		{
+			var request = group[0];
+			if (group.Count > 1)
+			{
+				var total = 0;
+				var finalRecord = false;
+				foreach (var member in group)
 				{
-					request.Receipt?.Finished(request.Text.Length, written);
-					Interlocked.Add(ref pendingChars, -request.Text.Length);
+					total += member.Text.Length;
+					finalRecord |= member.FinalRecord;
+				}
+
+				var text = new StringBuilder(total);
+				foreach (var member in group)
+					text.Append(member.Text);
+
+				request = new AiLogWriteRequest(request.FilePath, request.MutexName, text.ToString(), request.Tick, request.Writer, finalRecord);
+				Interlocked.Add(ref merged, group.Count - 1);
+			}
+
+			var written = false;
+			try
+			{
+				written = Write(request, group.Count);
+			}
+			catch (Exception e)
+			{
+				Interlocked.Add(ref failed, group.Count);
+				log?.Invoke("[LOG-IO-FAIL] file=" + Path.GetFileName(request.FilePath) + " tick=" + request.Tick
+					+ " exception=" + e.GetType().Name);
+			}
+			finally
+			{
+				foreach (var member in group)
+				{
+					member.Receipt?.Finished(member.Text.Length, written);
+					Interlocked.Add(ref pendingChars, -member.Text.Length);
 					Interlocked.Decrement(ref pending);
 				}
 			}
 		}
 
-		bool Write(AiLogWriteRequest request)
+		bool Write(AiLogWriteRequest request, int batches)
 		{
 			var result = AiLogAppendResult.Failed;
 			for (var attempt = 1; attempt <= MaxAttempts; attempt++)
 			{
+				Interlocked.Increment(ref sinkCalls);
 				result = sink(request, out var timing);
 				if (timing.TotalMs > StallThreshold.TotalMilliseconds)
-					log?.Invoke(StallLine(request, timing));
+					log?.Invoke(StallLine(request, timing, batches));
 
 				if (result != AiLogAppendResult.RetryableFailure || attempt == MaxAttempts)
 					break;
@@ -252,15 +375,15 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			if (result != AiLogAppendResult.Appended)
 			{
-				Interlocked.Increment(ref failed);
+				Interlocked.Add(ref failed, batches);
 				log?.Invoke("[LOG-IO-FAIL] file=" + Path.GetFileName(request.FilePath) + " tick=" + request.Tick
-					+ " result=" + result);
+					+ " result=" + result + (batches > 1 ? " batches=" + batches : string.Empty));
 			}
 
 			return result == AiLogAppendResult.Appended;
 		}
 
-		static string StallLine(AiLogWriteRequest r, AiLogWriteTiming t)
+		static string StallLine(AiLogWriteRequest r, AiLogWriteTiming t, int batches)
 		{
 			return "[LOG-IO-STALL] file=" + Path.GetFileName(r.FilePath)
 				+ " bytes=" + Encoding.UTF8.GetByteCount(r.Text)
@@ -270,7 +393,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				+ " create_dir_ms=" + Ms(t.CreateDirMs)
 				+ " open_ms=" + Ms(t.OpenMs)
 				+ " write_ms=" + Ms(t.WriteMs)
-				+ " close_ms=" + Ms(t.CloseMs);
+				+ " close_ms=" + Ms(t.CloseMs)
+				+ (batches > 1 ? " batches=" + batches : string.Empty);
 		}
 
 		static string Ms(double ms) => ms.ToString("F1", CultureInfo.InvariantCulture);

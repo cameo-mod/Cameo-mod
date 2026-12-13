@@ -4196,7 +4196,7 @@ Player:
 	# (every block) and neutral (1000) while learn_all is off or the snapshot holds no unit_effect knob.
 	UnitEffectKnobCentre:
 		RequiresCondition: genericbot && learn_all
-	# `genericbot && build_order_knobs`: off on master until the increment A/B arms it (switch group AK_build_order_knobs).
+	# `genericbot && build_order_knobs`: armed on master by ARM-ALL-01 (USER 12-08; switch group AK_build_order_knobs).
 	BuildOrderKnobsBotModule:
 		RequiresCondition: genericbot && build_order_knobs
 		KnobMin: 600
@@ -4331,8 +4331,8 @@ Player:
 				expansion: 1300
 	# Tier-3 pooled bandits (fleet orders 2026-10-03): Thompson-samples a personality arm + an attack-plan overlay over
 	# the EL engagement posteriors in ai/learned/plan_bandits.yaml, pooled any -> family -> faction -> matchup, with a
-	# safety floor (an evidenced arm whose LCB is below MinSafetyLcb cannot win). `genericbot && plan_bandits`: off on
-	# master until the increment A/B arms it (switch group AO_tier3_bandits).
+	# safety floor (an evidenced arm whose LCB is below MinSafetyLcb cannot win). `genericbot && plan_bandits`: armed on
+	# master by ARM-ALL-01 (USER 12-08; switch group AO_tier3_bandits).
 	PlanBanditBotModule:
 		RequiresCondition: genericbot && plan_bandits
 		LearnedFile: ai/learned/plan_bandits.yaml
@@ -4524,7 +4524,7 @@ Player:
 		# CONSOLIDATE-FINISH L1: the first strict lane. The order gate refuses any order HarvesterBotModuleCA issues for a unit that holds no live lease (every one of its
 		# order sites claims the Harvest lease first). The value is the module TYPE name; an instance name such as HarvesterBotModuleCA@generic matches no issuer.
 		# Needs HarvesterSingleOwner: true on the same bot (pinned by HarvesterLaneTest).
-		MigratedModules: HarvesterBotModuleCA, EngineerBotModule, ScoutBotModule
+		MigratedModules: HarvesterBotModuleCA, EngineerBotModule, ScoutBotModule, CratePickupBotModule
 		# UBA-SPEC-01 L3-E: EngineerBotModule is strict only together with its switch (engineer_parting_lease). Ablate both or neither: switch off + migrated = a refused CaptureActor order after delivery.
 		# UBA-SPEC-01 L3-P (switch PartingOrderHelper): the six parting sites order, then release, through BotMissionLease.OrderThenRelease.
 		PartingOrderHelper: true
@@ -4536,6 +4536,9 @@ Player:
 		ExactReleases: true
 		# UBA-CORE-02 lifecycle (USER 12-09: finish the single-owner rollout): a captured or dead unit loses its lease at once, a unit inside a transport or garrison keeps it, and the registry is saved and restored (ablation row lease_lifecycle).
 		LeaseLifecycle: true
+		# M2-e E2 (USER arm-all rule; no switch-registry row, the code default stays false): the squad manager's idle pool holds an Idle lease per pooled unit. The Idle lease yields to every claim by another owner;
+		# the pool reads go through PoolLeaseOk and the heartbeat adopts and renews (design M2E_LANES_IDLE_TRISTATE_DESIGN_02). Armed in the same block as the other lease flags.
+		IdlePoolLease: true
 		RequiresCondition: genericbot
 	# Reads committed offline priors as a bounded unit-builder weight; default-off, enabled only by BP_effective_unit_value.
 	# Genericbot only — classic, which shares the unit builder, has no provider.
@@ -4579,6 +4582,13 @@ Player:
 		RequiresCondition: genericbot
 	MasterAiBotModule:
 		UseTeamVisibleSituationScan: true
+		EnemyEstimate: true # BOT_ARMY_ESTIMATE E0 (shadow only: the DEV enemy_estimate rows, no reader)
+		# BOT-WORLD-MODEL-01 step 5 slice 1 (row bwm_team_memory, neutral; needs the step 4 team visible set above): one enemy memory per shared-vision team instead of one per bot. Off = every bot keeps its own table. Pinned in TeamMemoryWiringTest.
+		TeamMemory01: true
+		# BOT-WORLD-MODEL-01 step 5 slice 2 (row bwm_team_regions, neutral; needs bwm_team_memory): the per-region roll-up comes from the team board where it serves the enemy. Off = every bot rolls up its own table. Pinned in TeamMemoryWiringTest.
+		TeamRegions01: true
+		# BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts, neutral; co-armed with bwm_team_memory): the harvester's enemy counts per resource-map indice come from remembered enemy records (the team table, else the bot's own table) instead of the live engine counts; an enemy nobody on the team has seen no longer counts. Off = the engine counts. Pinned in TeamHarvesterCountsTest.
+		HarvesterTeamCounts01: true
 		StalemateUrgencyEnabled: true
 		RaidFailuresBeforeDormant: 2
 		RequiresCondition: genericbot
@@ -4648,6 +4658,8 @@ Player:
 		RequiresCondition: genericbot
 		# Maintainer 2026-09-28: scout constantly; keep checking the enemy's probable base (public mpspawn data).
 		EnemySpawnBonus: 20000
+		# BOT-WORLD-MODEL-01 step 7 table 3 (row bwm_spawn_points): the spawn cells come from the world table.
+		UseSharedSpawnCells: true
 		# PL-2 (§12.14): while the guerrilla lead trails, the effective MaxScouts grows by up to
 		# this many, scaled by the deficit. Armed on every tier with UsePersonalityLeads.
 		GuerrillaLeadExtraScouts: 2
@@ -4758,8 +4770,12 @@ Player:
 		PerfFieldProximity: true
 		# PERF-EXP-ENG-01 item 4 (row perf_exp_load_models): the field and zone models are built in the loading screen, not at the first replan (tick 250, 113 ms); checked and dropped if the map read differently by then.
 		PerfLoadModels: true
+		# P1 COVERAGE CACHE S1 (row p1_coverage_cache; PLANNER_P1_COVERAGE_CACHE_DESIGN_01 77ced8db + addendum 01 6d7a6559): the coverage input step (refinery, buildable-area and spreader scans, the model build) runs only when an input changed since the last full build; same decisions, less time per visit.
+		CoverageInputEpoch: true
 		# MIDDLE-01 (PLAYTEST_20261210_INFORMAL_BEHAV_RCA_01 B1, Orchestrator ruling R-b): the parity floor does not gate a crawl link inside the own defence cover (armed-building value >= FrontCoverMinValue within FrontCoverRadiusCells of the frontier); it applies only beyond cover.
 		CrawlParityCoverExempt: true
+		# BOT-WORLD-MODEL-01 step 7 table 1 (row bwm_resource_field_table; needs perf_exp_load_models): the field model comes from the world's one resource-field table (World: BotMapModel) instead of this bot's own map scan at load.
+		UseSharedFieldTable: true
 		# CRAWL-FIX-E X2 FLAP GUARD (ablation rows crawl_goal_flap_guard and crawl_parity_clock_hold; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3, Leader GO): the goal's challenger is the itinerary entry that is then picked (249 of 407 releases in the 12-09 E playtest were same-plan flaps that reset the stall clock); a same-plan re-commit keeps the clocks; a parity refusal starts the pause clock and holds the stall clock for at most CrawlMaxPause ticks.
 		CrawlGoalFlapGuard: true
 		# CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4, Leader GO with K1): the queue probes the crawl's forward search before it claims the link; a proven exhaustion keeps the cash and the QUEUE-BUSY rescue starts the next item (the target parks), and when the rescue finds nothing the link starts as on master if it is affordable with a legal base cell (62 of 128 crawl links in the 12-09 E playtest were paid and then put at a base cell). A found cell is reused at placement.
@@ -5030,6 +5046,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 10
 		UseProtectionRequests: true
@@ -5073,6 +5091,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5298,6 +5318,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 40
 		# Turtle must still win: a max-strength push (no reserve) at this own combat value or from this tick on.
@@ -5339,6 +5361,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5563,6 +5587,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 25
 		UseProtectionRequests: true
@@ -5601,6 +5627,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -5827,6 +5855,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 25
 		UseProtectionRequests: true
@@ -5865,6 +5895,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -6090,6 +6122,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 15
 		StalemateSteamrollerProfile: true
@@ -6129,6 +6163,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -6352,6 +6388,8 @@ Player:
 		AggressionEnabled: true
 		StalemateDiagnosticsEnabled: true
 		StalemateBreakerEnabled: true
+		UseSharedNeutralBlockers: true
+		VerifySharedNeutralBlockers: true
 		# IMPL02-AGG-TEAM (A5): home-reserve cap for this personality; inert while AggTeamEnabled is false (switch CG_agg_team).
 		AggTeamReserveSharePercent: 10
 		UseProtectionRequests: true
@@ -6390,6 +6428,8 @@ Player:
 		TargetPrioQuotaFair: true
 		# TP-2 S2-LEDGER (F8): need net of own shots in flight and other squads' reservations; actual shots only (ablation row tp_ledger).
 		TargetPrioShotLedger: true
+		# FOCUS-FIRE P0 part B (USER 12-12): a shooter the plan leaves free joins the best uncovered target inside the learned secondary horizon, never past lethal (ablation row tp_secondary).
+		TargetPrioSecondary: true
 		# TARGET-PRIO S1b (USER 2026-12-08: focus fire for every squad; rows tp_focus_guerrilla, tp_focus_harass, tp_focus_stealth, tp_focus_protection).
 		TargetPrioFocusGuerrilla: true
 		TargetPrioFocusHarass: true
@@ -6740,6 +6780,8 @@ Player:
 	BaseBuilderBotModuleCA@generic:
 		RequiresCondition: genericbot
 		SwitchCondition: genericbot
+		# FOG-BB-01: genericbot only (SwitchCondition above); row fog_bb_seen_only. @classic keeps the omniscient reference counts.
+		FogSeenOnlyEnemies: true
 		CostCacheVisit: true
 		# TECH-ALL-01 (Opus 11-24): ONE central tech-chain list for every faction (radar + tech centre). MiniYaml is last-writer-wins on a scalar, so the per-faction pack lines overwrote each other and only one faction kept the tech-chain exemption.
 		TechChainTypes: atreides_outpost, atreides_ixresearchcenter, corrino_outpost, corrino_ixresearchcenter, harkonnen_outpost, harkonnen_ixresearchcenter, ixian_outpost, ixian_ixresearchcenter, ordos_outpost, ordos_ixresearchcenter, ra1_allies_radardome, ra1_allies_techcenter, japan_japaneseradararray, japan_japanesetechcenter, ra1_soviets_radardome, ra1_soviets_techcenter, ra2_allies_airforcecommandhq, ra2_allies_battlelab, ra2_soviets_radar, ra2_soviets_battlelab, yuri_psychicsensor, yuri_battlelab, asianalliance_radar, asianalliance_battlelab, steelconsortium_consortiumradar, steelconsortium_consortiumbattlelab, futuretech_transmissioncenter, futuretech_battlelab, naxis_radar, naxis_techcenter, schwarzermond_radar, schwarzermond_techcenter, latinsyndicate_latinempradar, latinsyndicate_spycenter, tkm_observationvan, tkm_techcenter, protoss_cyberneticscore, protoss_templararchives, terran_starport, terran_sciencefacility, td_gdi_communicationscenter, td_gdi_advancedcommunicationscenter, td_nod_communicationscenter, td_nod_templeofnod, cabal_radar, cabal_techcenter, forgotten_radar, forgotten_church, ts_gdi_radar, ts_gdi_techcenter, ts_nod_radar, ts_nod_techcenter
@@ -6814,6 +6856,8 @@ Player:
 		CrawlPowerExempt: true
 		# PERF-BB-01 Lane A (row perf_bb_sweep_memo): the gap buffer and the advisor's legal cells are built once per sweep and reused; same cells and picks, less time per READY visit.
 		PerfSweepMemo: true
+		# PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick): one PlaceAnywhere step per manager per tick; a deferred item resumes on its next visit; the placements are unchanged.
+		OneScanPerTick: true
 		# QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (MCV prerequisite first); a latch or another item's hold never stops it; BuildingDelays and BuildingLimits stand; row queue_busy_01.
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.
@@ -6859,6 +6903,14 @@ Player:
 		# QUEUE-SPLIT-01 + REF-S2-01 (Opus 11-25): defence stages stay on the defence queue; unmet refinery zone demand is served at S2 (rows bb_queue_split, bb_refinery_s2).
 		BbQueueSplit: true
 		BbRefineryAtS2: true
+		# M8 B6 (UnitAdmissionB6, Fable F2 PASS 3ae8fca1): the unit admission cash gates pay as the live cash allows on the armed path (gates 4, 9, 14-19). Off = today, bit for bit.
+		UnitAdmissionB6: true
+		# M8 B1 (StageAdmissionB1, B1 design 01 section 3, addendum 01): an S2 (expansion refinery and the S2b wants) or S7 (refinery per field) start has no A6 test on the armed path. Off = today.
+		StageAdmissionB1: true
+		# M8 B7 (StageAdmissionB7, B7 design 16ec5bdd section 4, addendum 01): an S4 anti-rush start carries no bank filter and no A6 test on the armed path (the defence rank decides). Off = today.
+		StageAdmissionB7: true
+		# M8 B5 (StageAdmissionB5, B5 design 01 section 5, addendum 01): S1, S3, S5, S6, S8 and S10 starts carry no A6 test on the armed path; the two waivers and the S8 cash hold are never asked there. Off = today.
+		StageAdmissionB5: true
 		# REF2-FIRST-01 (rows ref2_before_radar, ref2_before_prod2, ref2_floor, ref2_stall_release, USER BINDING 11-26): at least 2 refineries early; ref2 before the radar (TECH exempt) and before the 2nd production building of a role (RUSH exempt); the hold ends after Ref2StallTicks (750) startable without a refinery starting.
 		Ref2First: true
 		# REF-TIER-01 (rows ref_tier_floor, ref_tier_personality, USER BINDING 11-26): refinery target floor 2 early / 4 after a radar provider / 6 after a tech centre, scaled by personality (expansion x1.25, rush x0.75 before the radar); a demand floor, not a hold.
@@ -7331,6 +7383,9 @@ Player:
 		# PERF-BOTTICK-01 ARM (W3/wave M, 11-28): the unit roll draws only among members that pass the same cash and afford terms the fill meets after the pick (generic bots only; classic untouched; needs UnitRoll above). Off = ablation row ub_affordable_pool.
 		AffordablePool: true
 		UnitRollFloorPct: 5
+		UnitRoleShareFeasible: true
+		UnitRoleOwed: true
+		UnitRoleOwedHorizon: 20
 		# Mode bias profiles = the folded layers (compositions, counter, wave-mix role, role deficit, opening-defence units, learned priors): each multiplies the weight only while its existing trigger holds, never gates.
 		# Value = strength percent (0 = off); every profile has its own ablation row ub_roll_<name>. Learnable later (MODE-LEARN-01): a profile that does not help goes to 0.
 		UnitRollProfiles:
@@ -7725,6 +7780,15 @@ World:
 		TransportTopology01: true
 		GroundProbeActorType: td_gdi_battletank
 		NavalProbeActorType: ra1_allies_gunboat
+	# BOT-WORLD-MODEL-01 step 7 (layer L0, ablation row bwm_resource_field_table; BWM_STEP7_L0_AT_LOAD_BRIEF_01): the static tables of the map, built once in the loading screen and shared by every bot. Table 1: the resource fields and
+	# the neutral spreader cells, built only when a bot's expansion planner reads them (UseSharedFieldTable). Off (ResourceFieldTable01 false) = nothing is built and each planner builds its own model, as before.
+	# Pinned in BotMapModelTest.
+	BotMapModel:
+		ResourceFieldTable01: true
+		# Table 3 (row bwm_spawn_points): the map's mpspawn cells, read once at load, taken by the scout's enemy-spawn bonus (UseSharedSpawnCells).
+		SpawnPointTable03: true
+		# Table 4 (row bwm_neutral_blockers): the stalemate breaker's neutral blockers (load snapshot + add/remove events), read by the six personality squad managers (UseSharedNeutralBlockers).
+		NeutralBlockerTable04: true
 	UnitCompositionsBotModule:
 		Composition@TDGDIArmorPush:
 			UnitQueues: Vehicle, RAVehicle

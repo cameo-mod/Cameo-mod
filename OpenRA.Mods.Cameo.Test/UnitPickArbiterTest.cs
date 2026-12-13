@@ -210,7 +210,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(fillStart, Is.LessThan(u.IndexOf("var unit = roll ? ChooseRollUnit(queue, skip)", StringComparison.Ordinal)));
 			Assert.That(Count(u, "PickRefuse(queue, skip.Count, "), Is.EqualTo(5), "ShouldBuildReject, headroom, capturer, aircraft, afford_cash");
 			Assert.That(Count(u, "PickNone(queue, skip.Count, held, batch);"), Is.EqualTo(1));
-			Assert.That(u, Does.Contain("PickAccept(queue, skip.Count, name, held, cost, fullCost, paygo, leaned, batch);\n\t\t\t\t\tSetUnitInterval(name);\n\t\t\t\t\tbot.QueueOrder(Order.StartProduction(queue.Actor, name, 1));"));
+			// GATE3-RES-02: R3 (45ab05e19, item f99abd655) books the roll owed on accept, between the accept row and the interval; the accept row still precedes the interval and the order.
+			Assert.That(u, Does.Contain("PickAccept(queue, skip.Count, name, held, cost, fullCost, paygo, leaned, batch);\n\t\t\t\t\tif (roll)\n\t\t\t\t\t\tRollOwedAccept(name);\n\t\t\t\t\tSetUnitInterval(name);\n\t\t\t\t\tbot.QueueOrder(Order.StartProduction(queue.Actor, name, 1));"));
 			Assert.That(u.IndexOf("PickTraceFillEnd(queue);", StringComparison.Ordinal), Is.GreaterThan(u.IndexOf("PickAccept(", StringComparison.Ordinal)));
 			Assert.That(u.IndexOf("PickTraceFillEnd(queue);", StringComparison.Ordinal), Is.LessThan(u.IndexOf("INFANTRY-REJECT-LOG-01 (DEV only): this queue's pass ended", StringComparison.Ordinal)));
 		}
@@ -435,7 +436,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(u, "RollParameters.TechLeanTopPct"), Is.EqualTo(2), "the admission line and RollCashAdmits (ub_affordable_pool keep mask, V08H join)");
 			Assert.That(Count(u, "RollParameters.TechLeanBankPct"), Is.EqualTo(2), "the admission line and RollCashAdmits (ub_affordable_pool keep mask, V08H join)");
 			Assert.That(Count(u, "RollParameters.TechLeanStartTicks"), Is.EqualTo(2), "techlean.start is read on the admission line and in RollCashAdmits (V08H keep mask) only (the ramp of the personality bias stays in the table's BiasPct)");
-			Assert.That(u, Does.Contain("UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, RollParameters.TechLeanBankPct)"));
+			Assert.That(u, Does.Contain("UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct)"));
 			Assert.That(u, Does.Not.Contain("RollParameters.RampTicks"), "the lean no longer reads the ramp directly");
 
 			// the row switches stay on the yaml (a learned 0 cannot switch the row off), and no other read of the six Info values is left

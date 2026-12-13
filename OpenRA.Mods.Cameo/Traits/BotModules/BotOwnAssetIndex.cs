@@ -78,6 +78,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.OwnAssetIndex01 || !player.IsBot || IsTraitDisabled)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			var loadStart = LoadCacheSpanDev.Begin();
+#endif
 			hooked = true;
 			world.ActorAdded += Added;
 			world.ActorRemoved += Removed;
@@ -93,6 +96,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					core.Add(a.ActorID, OwnAssetClass.Stowed, a);
 
 			seeded = true;
+#if CAMEO_DEV_LOGGING
+			LoadCacheSpanDev.End(w, "own_asset_index", loadStart);
+#endif
 		}
 
 		void INotifyActorDisposing.Disposing(Actor self)

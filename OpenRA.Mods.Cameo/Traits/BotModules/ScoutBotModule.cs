@@ -61,6 +61,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"1-18% of the enemy army without it (AI_DEEP_RESEARCH.md §2.3). 0 disables it.")]
 		public readonly int EnemySpawnBonus = 0;
 
+		[Desc("BOT-WORLD-MODEL-01 step 7 table 3 (row bwm_spawn_points): take the map's spawn cells from the world table (read once at load) instead of reading the map's actor definitions at the first interest query. The region mapping stays per bot. Off, no table or EnemySpawnBonus 0 = the old read.")]
+		public readonly bool UseSharedSpawnCells = false;
+
+		/// <summary>True when this scout reads the spawn cells at all (the bonus is on) and may take the world table.</summary>
+		public bool UsesSharedSpawnCells => UseSharedSpawnCells && EnemySpawnBonus > 0;
+
 		[Desc("CA-6: keep fresh eyes on the current main target's remembered footprint. Regions where the target",
 			"enemy was last seen gain this much interest, so scouting refreshes the intel that target choice and",
 			"raid bidding consume (AI_ARCHITECTURE §12.9) instead of wandering stale regions uniformly.")]
@@ -81,6 +87,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("SCOUT-FOG-FIX-01 (ablation row scout_fog_guard): a scout-loss mark names the attacker's region and value only while the",
 			"attacker is visible to the bot. In fog it marks only the scout's own location and loss. Off = the original mark, bit-identical.")]
 		public readonly bool ScoutFogGuardEnabled = false;
+
+		[Desc("M3-b (BWM step 6): take this scout's danger marks from the team's danger feed (drained before every read and membership change) instead of its own attack response.",
+			"Needs DangerFeed01 on the owner's ModularBot (the writer). False = the attack response path.")]
+		public readonly bool DangerFeedScout = false;
 
 		[Desc("RM-01: permille of the reach gain added to a region's base value.")]
 		public readonly int FrontierWeightPermille = 500;
@@ -148,6 +158,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Exposed read-only for the 6c risk gate; keys are RegionMemory region indices.
 		readonly Dictionary<int, (int Value, int Tick)> dangerByRegion = new();
 
+		// M3-b S3b (BWM step 6): with DangerFeedScout on and the owner's writer armed, the marks come from the team's danger feed (K2, K3).
+		IBotDangerFeed feed;
+		bool feedResolved;
+		int dangerCursor;
+		int dangerDropped;
+		readonly List<BotDangerEvent> dangerBuffer = new();
+
+		// M3-b parity (DEV verify only): the feed's shadow of the danger marks. A live region-cache clear is queued here at the feed position it happened
+		// at, and the shadow applies it before the first hit from that position on, so the two copies clear at the same point in the hit order.
+		readonly Dictionary<int, (int Value, int Tick)> shadowDangerByRegion = new();
+		readonly List<int> shadowClears = new();
+		bool applyingShadow;
+		bool deliveryClear;
+		int parityMismatches;
+
+		// DEV parity: N2 (the legacy path marked a disposed attacker, which the feed drops) and F2 (the check deferred while the region index space
+		// had moved) are reported counters, not mismatches. n2Noted is set by the legacy path and consumed by the next drain.
+		bool n2Noted;
+		int expectedN2;
+		int deferredChecks;
+
 		// ZG-c: scoutTargets, dangerByRegion and enemySpawnRegions all key Situation.Regions'
 		// index space — grid cells, or zone ids when zone-backed. A zone re-cut or a backing
 		// switch re-shuffles every id, so those caches drop on the (ZoneBacked, Generation)
@@ -173,7 +204,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			unitCannotBeOrdered = a => a == null || a.IsDead || !a.IsInWorld || a.Owner != player;
 		}
 
-		public IReadOnlyDictionary<int, (int Value, int Tick)> DangerByRegion => dangerByRegion;
+		public IReadOnlyDictionary<int, (int Value, int Tick)> DangerByRegion
+		{
+			get
+			{
+				DrainDangerFeed();
+				return dangerByRegion;
+			}
+		}
 
 		protected override void TraitEnabled(Actor self)
 		{
@@ -197,6 +235,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!scanTicks.TryFire(BotVisitClock.Of(bot)))
 				return;
 
+			// M3-b S3b: the drain sits before every membership change and region reset of this tick (K3).
+			DrainDangerFeed();
 			scouts.RemoveAll(u => unitCannotBeOrdered(u.Actor));
 			foreach (var dead in scoutTargets.Keys.Where(a => unitCannotBeOrdered(a)).ToArray())
 				scoutTargets.Remove(dead);
@@ -634,6 +674,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// (staleness, interest, danger, distance); only the bot's own region memory is read. The caller decides which centre it can walk to.
 		bool IBotScoutCellProvider.TryPickScoutCell(CPos from, int maxChecks, Func<CPos, bool> acceptable, out CPos cell, out int checks, out bool exhausted)
 		{
+			DrainDangerFeed();
 			cell = default;
 			checks = 0;
 			exhausted = false;
@@ -729,6 +770,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// since the last check — every id-keyed cache this module holds goes stale at once.
 		bool RegionSpaceChanged(RegionMemory regions)
 		{
+			// DEV parity: the shadow pass never moves the live region index space (it has its own clears, see ShadowClearsDue).
+			if (applyingShadow)
+				return false;
+
 			var zoned = regions.ZoneBacked;
 			var generation = regions.Generation;
 			if (zoned == lastRegionsZoned && generation == lastRegionsGeneration)
@@ -741,6 +786,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void DropRegionCaches()
 		{
+			// DEV parity: queue the same clear for the shadow at the feed position it happens at (deliveryClear: the hit being delivered is not yet applied).
+			if (DangerFeedParity.Verify && DangerFeedArmed)
+				shadowClears.Add(feed.Sequence - (deliveryClear ? 1 : 0));
+
 			dangerByRegion.Clear();
 			enemySpawnRegions = null;
 			scoutTargets.Clear();
@@ -777,13 +826,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return enemySpawnRegions;
 
 			var own = regions.IndexOf(player.HomeLocation);
-			enemySpawnRegions = world.Map.ActorDefinitions
+
+			// BOT-WORLD-MODEL-01 step 7 table 3 (row bwm_spawn_points): the cells come from the world table; the region mapping is this bot's own. No table = the read below.
+			var shared = Info.UsesSharedSpawnCells ? world.WorldActor.TraitsImplementing<IBotMapModel>().FirstOrDefault()?.SpawnPoints : null;
+			if (shared != null && shared.Ready)
+			{
+				enemySpawnRegions = SpawnRegionRules.RegionsOf(shared.Cells, regions.IndexOf, own);
+#if CAMEO_DEV_LOGGING
+				var old = OldEnemySpawnRegions(regions, own);
+				if (!old.SetEquals(enemySpawnRegions))
+					Log.Write("debug", $"SPAWN-REGIONS MISMATCH player={player.PlayerName} table=[{string.Join(",", enemySpawnRegions.OrderBy(i => i))}] walk=[{string.Join(",", old.OrderBy(i => i))}]");
+				else
+					Log.Write("debug", $"SPAWN-REGIONS parity player={player.PlayerName} regions={old.Count} cells={shared.Cells.Count}");
+#endif
+				return enemySpawnRegions;
+			}
+
+			enemySpawnRegions = OldEnemySpawnRegions(regions, own);
+			return enemySpawnRegions;
+		}
+
+		// The per-bot read of the map's actor definitions (the code that ran before the table).
+		HashSet<int> OldEnemySpawnRegions(RegionMemory regions, int own)
+		{
+			return world.Map.ActorDefinitions
 				.Where(d => d.Value.Value == "mpspawn")
 				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)
 				.Select(regions.IndexOf)
 				.Where(i => i >= 0 && i != own)
 				.ToHashSet();
-			return enemySpawnRegions;
 		}
 
 		int Interest(RegionMemory regions, int index)
@@ -844,8 +915,156 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return (regions.CenterOf(index) - from).Length / 64;
 		}
 
+		// M3-b S3b: the feed is armed for this owner: the owner's writer is on (DangerFeed01) and this module's switch is on. Resolved once.
+		bool DangerFeedArmed
+		{
+			get
+			{
+				if (!Info.DangerFeedScout)
+					return false;
+
+				if (!feedResolved)
+				{
+					feedResolved = true;
+					feed = TeamBrain.For(world, TeamBrain.TeamKey(world, player)).Board<DangerFeedBoard>();
+				}
+
+				return feed.ArmedFor(player);
+			}
+		}
+
+		// K2, K3: applies the hits the team recorded since the last drain, in delivery order. Called before every read of the marks and before every
+		// membership change or region reset in this module, so a hit is judged against the scout list and region index it had when it happened.
+		void DrainDangerFeed()
+		{
+			if (!DangerFeedArmed)
+				return;
+
+			dangerBuffer.Clear();
+			dangerCursor = feed.ReadSince(dangerCursor, dangerBuffer, out var dropped);
+			dangerDropped += dropped;
+			var first = dangerCursor - dangerBuffer.Count;
+			applyingShadow = DangerFeedParity.Verify;
+			for (var i = 0; i < dangerBuffer.Count; i++)
+			{
+				var ev = dangerBuffer[i];
+				if (DangerFeedParity.Verify)
+					ShadowClearsDue(first + i);
+
+				if (ev.VictimOwner == player)
+					ApplyAttack(ev, DangerFeedParity.Verify);
+			}
+
+			applyingShadow = false;
+			if (DangerFeedParity.Verify)
+			{
+				ShadowClearsDue(dangerCursor);
+				CheckMarksParity();
+			}
+		}
+
+		// DEV parity and the drop check read this: a non-zero value means the ring overran this module (a parity failure).
+		public int DangerFeedDropped => dangerDropped;
+
+		// DEV parity: drains whose live and shadow danger marks differed (zero is the gate).
+		public int DangerFeedMismatches => parityMismatches;
+
+		// DEV parity: drains resynced after an expected N2, and drains deferred for F2. Reported, not mismatches.
+		public int DangerFeedExpectedN2 => expectedN2;
+		public int DangerFeedDeferred => deferredChecks;
+
+		// DEV parity: applies the shadow clears queued at or before this feed position, in the order the live clears happened.
+		void ShadowClearsDue(int position)
+		{
+			while (shadowClears.Count > 0 && shadowClears[0] <= position)
+			{
+				shadowClears.RemoveAt(0);
+				shadowDangerByRegion.Clear();
+			}
+		}
+
+		// DEV parity: the live marks (legacy path) and the shadow marks (feed path) must hold the same digest after every drain.
+		// N2 (expected): the legacy path marked a disposed attacker, which the feed drops. The shadow resyncs to live, so the rest of the feed is still compared.
+		// F2: while the region index space has moved since the last scan, the hits pending in the feed are keyed under the new ids and the live marks under
+		// the old ones until the scan clears them. That check is deferred, not counted.
+		void CheckMarksParity()
+		{
+			if (n2Noted)
+			{
+				n2Noted = false;
+				expectedN2++;
+				shadowDangerByRegion.Clear();
+				foreach (var kv in dangerByRegion)
+					shadowDangerByRegion[kv.Key] = kv.Value;
+
+				return;
+			}
+
+			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
+			if (regions != null && (regions.ZoneBacked != lastRegionsZoned || regions.Generation != lastRegionsGeneration))
+			{
+				deferredChecks++;
+				return;
+			}
+
+			if (!DangerFeedParity.Check("scout", world.WorldTick, MarksDigest(dangerByRegion), MarksDigest(shadowDangerByRegion)))
+				parityMismatches++;
+		}
+
+		static string MarksDigest(Dictionary<int, (int Value, int Tick)> marks)
+		{
+			var text = new System.Text.StringBuilder();
+			foreach (var kv in marks.OrderBy(kv => kv.Key))
+				text.Append(kv.Key).Append('=').Append(kv.Value.Value).Append(',').Append(kv.Value.Tick).Append(';');
+
+			return text.ToString();
+		}
+
+		// The attack response's danger mark, on the recorded facts (K4): the same gates and marks, at the event's own tick.
+		void ApplyAttack(BotDangerEvent ev, bool shadow)
+		{
+			// DEV parity: with shadow set, the same body writes the shadow marks (the live name is taken by the local, so the body is unchanged).
+			var dangerByRegion = shadow ? shadowDangerByRegion : this.dangerByRegion;
+
+			if (!ev.AttackerAlive || !ev.AttackerInfo.HasTraitInfo<IOccupySpaceInfo>() || !scouts.Any(u => u.Actor.ActorID == ev.VictimId))
+				return;
+
+			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
+			if (regions == null)
+				return;
+
+			// Same index-space guard as the scan loop: a mark written under the new ids must not sit beside stale ones keyed under the old.
+			if (RegionSpaceChanged(regions))
+				DropRegionCaches();
+
+			// SCOUT-FOG-FIX-01: an attacker in fog leaks nothing into the marks. Only the scout's own location and loss are marked.
+			if (ScoutFogGuardOn && !ev.AttackerVisibleToVictimOwner)
+			{
+				if (!ev.VictimHasPosition)
+					return;
+
+				var ownValue = ev.VictimInfo.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+				var ownIndex = regions.IndexOf(ev.VictimCell);
+				dangerByRegion.TryGetValue(ownIndex, out var ownExisting);
+				dangerByRegion[ownIndex] = (ownExisting.Value + Math.Max(1, ownValue), ev.Tick);
+				return;
+			}
+
+			if (!ev.AttackerHasPosition)
+				return;
+
+			var value = ev.AttackerInfo.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+			var index = regions.IndexOf(ev.AttackerLocation);
+			dangerByRegion.TryGetValue(index, out var existing);
+			dangerByRegion[index] = (existing.Value + Math.Max(1, value), ev.Tick);
+		}
+
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
+			// M3-b S3b: with the feed armed the mark is applied by DrainDangerFeed, never here.
+			if (DangerFeedArmed && !DangerFeedParity.Verify)
+				return;
+
 			if (e.Attacker == null || !e.Attacker.Info.HasTraitInfo<IOccupySpaceInfo>() || !scouts.Any(u => u.Actor == self))
 				return;
 
@@ -855,8 +1074,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// Same index-space guard as the scan loop: a mark written under the new ids must
 			// not sit beside stale ones keyed under the old.
+			// DEV parity (N2): the feed drops a disposed attacker (AttackerAlive is false), so a mark this legacy path writes for one is the expected difference.
+			if (DangerFeedParity.Verify && e.Attacker.Disposed)
+				n2Noted = true;
+
 			if (RegionSpaceChanged(regions))
+			{
+				deliveryClear = DangerFeedParity.Verify;
 				DropRegionCaches();
+				deliveryClear = false;
+			}
 
 			// SCOUT-FOG-FIX-01: an attacker in fog leaks nothing into the marks. Only the scout's own location and loss are marked.
 			if (ScoutFogGuardOn && !e.Attacker.CanBeViewedByPlayer(player))
@@ -881,10 +1108,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			dangerByRegion[index] = (existing.Value + Math.Max(1, value), world.WorldTick);
 		}
 
+		// E4 (addendum 03, Fable point 1): a mark stands for a killer the bot did not see and cannot be split into army and defence, so the army-only read
+		// reports the whole mark (the mobile side of the fight quote). A defence the killer is later remembered as also counts in static until the mark ages out.
+		int IBotRegionThreatProvider.RememberedArmyThreatAt(CPos cell)
+		{
+			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
+			return IsTraitDisabled || regions == null ? 0 : DangerAt(regions.IndexOf(cell));
+		}
+
 		// The 6c risk gate reads scout-loss marks through this CA-side interface;
 		// a region that killed a scout counts its attacker's cost as threat.
 		int IBotRegionThreatProvider.RememberedEnemyThreatAt(CPos cell)
 		{
+			DrainDangerFeed();
 			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
 			return IsTraitDisabled || regions == null ? 0 : DangerAt(regions.IndexOf(cell));
 		}

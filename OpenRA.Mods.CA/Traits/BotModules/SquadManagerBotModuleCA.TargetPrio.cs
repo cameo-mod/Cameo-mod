@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using OpenRA.GameRules;
@@ -22,6 +23,18 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
+	/// <summary>P0 (A) tp_kill telemetry: one target this squad has members on. Reference and counters only; no decision reads it.</summary>
+	internal sealed class TpKillRecord
+	{
+		public Actor Target;
+		public int FirstTick;
+		public CPos LastCell;
+
+		/// <summary>The last tick the seat saw this target (it was in the planner's observed set).</summary>
+		public int LastSeenTick;
+		public int Shooters;
+	}
+
 	/// <summary>TARGET-PRIO S1: one squad's plan state. Own state only; the targets are actors the seat sees now.</summary>
 	internal sealed class TargetPrioSquadState
 	{
@@ -46,6 +59,16 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>TP-2 S2-LEDGER (Fable A3): the serial of this squad's last ledger plan; a shooter's kept reservation must carry it.</summary>
 		public int LedgerPlan;
+
+		/// <summary>The pairs the quota charged at admission (shooters x targets seen): the secondary pass budgets against what is left of the quota after the true-up.</summary>
+		public int AdmitCost;
+
+		/// <summary>FOCUS-FIRE P0 (A, measuring only): this squad's counters since the last tp_visit row (SquadManagerBotModuleCA.TargetPrioMeasure.cs). No decision reads them.</summary>
+		public int WinVisits, WinShooters, WinPlanned, WinFree, WinTargets, WinNoTargetVisits, WinNoVolley, WinNotInBlock, WinReleased;
+
+		/// <summary>P0 (A): micro orders in the window (pull-back, kite, focus) and those the action budget refused; the tick each target was first ordered on (for tp_kill).</summary>
+		public int WinMicroPull, WinMicroKite, WinMicroFocus, WinMicroRefused, WinKillDropped, WinKillUnseen;
+		public readonly Dictionary<uint, TpKillRecord> FirstAssign = new();
 
 		// Reused per plan (no allocation after the first visits).
 		public readonly List<Actor> Shooters = new();
@@ -103,6 +126,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			tpPairsUsed += units;
 		}
+
+		/// <summary>FOCUS-FIRE P0 part B: tp_secondary needs tp_alloc; off = a free shooter keeps the state's own order.</summary>
+		AblationLatch ablateTpSecondary;
+		internal bool TpSecondaryOn => Info.TargetPrioSecondary && TpAllocOn && !ablateTpSecondary.Off(Player, AblationIds.TargetPrioSecondary);
 
 		/// <summary>TP-2 S1c: tp_alloc_subset needs tp_alloc; off = greedy + trim.</summary>
 		internal bool TpAllocSubsetOn => Info.TargetPrioAllocSubset && TpAllocOn && !ablateTpAllocSubset.Off(Player, AblationIds.TargetPrioAllocSubset);
@@ -321,9 +348,18 @@ namespace OpenRA.Mods.CA.Traits
 			var dist = (target.CenterPosition - shooter.CenterPosition).HorizontalLength;
 			double total = 0;
 			var latest = -1;
+
+			// ChatGPT round 4 FF01: a pool is shared by its armaments, so its ammunition is budgeted ONCE per call (ammo used so far),
+			// and one shot costs the armament's AmmoUsage (not 1).
+			Span<int> poolUsed = stackalloc int[s.Pools.Length];
 			foreach (var arm in s.Arms)
 			{
-				if (arm.IsTraitDisabled || !arm.Weapon.IsValidAgainst(target, shooter))
+				// FF02: a paused armament cannot fire (Armament.CanFire), and a target inside the minimum range cannot be hit.
+				if (arm.IsTraitDisabled || arm.IsTraitPaused || !arm.Weapon.IsValidAgainst(target, shooter))
+					continue;
+
+				// Armament.CanFire: blocked while the target is inside MinRange (2D, inclusive: Target.IsInRange uses <=).
+				if (arm.Weapon.MinRange != WDist.Zero && dist <= arm.Weapon.MinRange.Length)
 					continue;
 
 				var model = table?.Compute(arm.Info.Weapon);
@@ -353,9 +389,11 @@ namespace OpenRA.Mods.CA.Traits
 					shots = arm.FireDelay <= horizon ? weaponBurst : 0;
 				}
 
-				foreach (var pool in s.Pools)
-					if (pool.Info.Armaments.Contains(arm.Info.Name))
-						shots = Math.Min(shots, pool.CurrentAmmoCount);
+				var usage = arm.Info.AmmoUsage;
+				if (usage > 0)
+					for (var i = 0; i < s.Pools.Length; i++)
+						if (s.Pools[i].Info.Armaments.Contains(arm.Info.Name))
+							shots = Math.Min(shots, Math.Max(0, s.Pools[i].CurrentAmmoCount - poolUsed[i]) / usage);
 
 				if (shots <= 0)
 					continue;
@@ -365,16 +403,39 @@ namespace OpenRA.Mods.CA.Traits
 				if (moveIn == int.MaxValue)
 					continue;
 
-				var a = Math.Max(ready, moveIn) + FlightTicks(arm.Weapon.Projectile, dist);
-				if (a > horizon)
-					continue;
-
 				var percent = 100;
 				foreach (var f in s.Firepower)
 					percent = percent * f.GetFirepowerModifier(arm.Info.Name) / 100;
 
-				total += shot * shots * percent / 100;
-				latest = Math.Max(latest, a);
+				// FF02: shot i leaves at ready + the burst gaps before it and lands one flight later; only the shots landing inside
+				// the horizon are credited, and the impact is the last credited landing (not one arrival for the whole burst).
+				var flight = FlightTicks(arm.Weapon.Projectile, dist);
+				var leave = Math.Max(ready, moveIn);
+				var fired = weaponBurst - Math.Max(0, Math.Min(arm.Burst, weaponBurst));
+				if (arm.Burst >= weaponBurst)
+					fired = 0;
+
+				var credited = 0;
+				for (var i = 0; i < shots; i++)
+				{
+					var a = leave + flight;
+					if (a > horizon)
+						break;
+
+					credited++;
+					latest = Math.Max(latest, a);
+					leave += TpGapAfter(arm.Weapon.BurstDelays, fired + i);
+				}
+
+				if (credited <= 0)
+					continue;
+
+				if (usage > 0)
+					for (var i = 0; i < s.Pools.Length; i++)
+						if (s.Pools[i].Info.Armaments.Contains(arm.Info.Name))
+							poolUsed[i] += credited * usage;
+
+				total += shot * credited * percent / 100;
 				cycle = Math.Max(cycle, arm.Weapon.ReloadDelay);
 			}
 
@@ -383,6 +444,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			impact = latest;
 			return (long)Math.Floor(total);
+		}
+
+		/// <summary>Armament.UpdateBurst: the delay after the shot that leaves <c>Burst</c> at (Weapon.Burst - firedIndex - 1): one entry for all gaps, else one per gap.</summary>
+		static int TpGapAfter(ImmutableArray<int> delays, int firedIndex)
+		{
+			if (delays.IsDefaultOrEmpty)
+				return 0;
+
+			return delays.Length == 1 ? delays[0] : delays[Math.Clamp(firedIndex, 0, delays.Length - 1)];
 		}
 
 		/// <summary>07 F1: v(j) = the summed damage per tick the target type deals to the squad's members x 1000 (Combat, Defence), floor 1; cost otherwise. By type only.</summary>
@@ -429,6 +499,10 @@ namespace OpenRA.Mods.CA.Traits
 				st.Seq = ++tpSquadSeq;
 			st.Plan.Clear();
 			st.Released.Clear();
+
+			// FOCUS-FIRE P0 (A, measuring only): a target this squad had members on died since the last visit.
+			if (DecisionLogOn)
+				TpKillScan(owner, st, purpose);
 
 			// Drop records of dead members and dead or unseen targets.
 			st.Pruned.Clear();
@@ -514,6 +588,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			tpPairsUsed += cost;
+			st.AdmitCost = cost;
 
 			// Class and group of every target, for this squad's reach set.
 			tpClasses ??= new TargetPrioClassCache(TpClassify);
@@ -633,6 +708,27 @@ namespace OpenRA.Mods.CA.Traits
 			var approximate = false;
 			var steps = 0;
 
+			// FOCUS-FIRE P0 (A, measuring only): which free shooters never had a positive volley against any candidate (tp_visit free_no_volley).
+			var measure = DecisionLogOn;
+			if (measure)
+				tpHadVolley.Clear();
+
+			// FOCUS-FIRE P0 (B, row tp_secondary, default off): the kept targets of every group with the damage the plan put on them, for the secondary pass.
+			var secondary = TpSecondaryOn;
+			var secActors = tpSecActors;
+			var secGroup = tpSecGroup;
+			var secNeed = tpSecNeed;
+			var secPlanned = tpSecPlanned;
+			var secDist = tpSecDist;
+			if (secondary)
+			{
+				secActors.Clear();
+				secGroup.Clear();
+				secNeed.Clear();
+				secPlanned.Clear();
+				secDist.Clear();
+			}
+
 			// TP-2 S2-LEDGER (row tp_ledger, default off): shots since the last sample, then this plan replaces the squad's reservations.
 			var ledger = TpLedgerOn;
 			long ledgerWork = 0;
@@ -683,6 +779,8 @@ namespace OpenRA.Mods.CA.Traits
 					var t = keptActors[j];
 					var armor = BotUnitProfiles.Get(World.Map.Rules, t.Info, true).Armor;
 					alloc.TargetId[j] = t.ActorID;
+					// Known bias (ChatGPT round 4 FF03): need is the shown HP; target-side damage modifiers and shields are not read (not
+					// observable without opening the target's traits), so a shielded or damage-reduced target is under-estimated in need.
 					alloc.Need[j] = t.TraitOrDefault<IHealth>()?.HP ?? 0;
 					if (ledger)
 					{
@@ -700,6 +798,9 @@ namespace OpenRA.Mods.CA.Traits
 						var volley = TpVolley(free[i], t, armor, horizon, table, out var impact, out var cycle, out var modelled);
 						if (!modelled || volley <= 0)
 							continue;
+
+						if (measure)
+							tpHadVolley.Add(free[i]);
 
 						var p = TargetPrioAllocator.Pair(i, j);
 						alloc.Volley[p] = volley;
@@ -727,6 +828,24 @@ namespace OpenRA.Mods.CA.Traits
 						partial++;
 				}
 
+				if (secondary)
+				{
+					// This group's targets in group order (a held target has need 0 and takes no secondary), then the damage the plan put on each.
+					var first = secActors.Count;
+					for (var j = 0; j < keptActors.Count && secActors.Count < TargetPrioSecondary.MaxTargets; j++)
+					{
+						secActors.Add(keptActors[j]);
+						secGroup.Add(g);
+						secNeed.Add(ledger && tpHeld[j] ? 0 : alloc.Need[j]);
+						secPlanned.Add(0);
+						secDist.Add(alloc.DistSq[j]);
+					}
+
+					for (var i = 0; i < free.Count; i++)
+						if (alloc.Assigned[i] >= 0 && first + alloc.Assigned[i] < secActors.Count)
+							secPlanned[first + alloc.Assigned[i]] += alloc.Volley[TargetPrioAllocator.Pair(i, alloc.Assigned[i])];
+				}
+
 				var next = new List<Actor>(free.Count);
 				for (var i = 0; i < free.Count; i++)
 				{
@@ -751,7 +870,22 @@ namespace OpenRA.Mods.CA.Traits
 				free = next;
 			}
 
+			// FOCUS-FIRE P0 (B): the members the plan left free join the best uncovered target inside the longer secondary horizon.
+			if (secondary && free.Count > 0 && secActors.Count > 0)
+			{
+				// The pair quota is checked before any volley is computed: what is left of it after this squad's primary pairs (the admission charge is trued up to them).
+				var budget = TargetPrioSecondary.Budget(Math.Max(1, Info.TargetPrioPairQuota), tpPairsUsed, st.AdmitCost, pairs, TpQuotaFairOn);
+				var evaluated = PlanSecondary(st, free, budget, table, ledger, now);
+				pairs += evaluated;
+
+				// Without the S2 (f) true-up the admission charge stays as it was, so the secondary pairs are charged here; with it LastPairs carries them.
+				if (!TpQuotaFairOn)
+					tpPairsUsed += evaluated;
+			}
+
 			st.LastPairs = pairs;
+			if (measure)
+				TpVisitNoVolley(st, free);
 
 			// Fable A5 (row tp_ledger only): the ledger work of this visit is charged to the pair quota; off = no charge, the S2 (f) cost.
 			if (ledger)
@@ -759,6 +893,96 @@ namespace OpenRA.Mods.CA.Traits
 
 			TpLog(owner, st, "alloc", targets, covered, partial, pairs, purpose, steps, approximate, ledger ? held : -1);
 		}
+
+		/// <summary>
+		/// FOCUS-FIRE P0 part B. Puts each free shooter (removed from <paramref name="free"/> when it gets a target) on the best uncovered target it reaches inside
+		/// tp.sec_horizon_ticks, never past the target's remaining need (TargetPrioSecondary). At most <paramref name="budget"/> shooter-target pairs get a volley
+		/// computed (stable order: free shooters in list order, targets in group order; the rest stay free). Returns the pairs evaluated; the caller charges them to the quota.
+		/// </summary>
+		int PlanSecondary(TargetPrioSquadState st, List<Actor> free, int budget, BotWeaponModelTable table, bool ledger, int now)
+		{
+			// An exhausted quota ends the pass before any volley is computed: the free shooters keep the state's own order.
+			if (budget <= 0)
+				return 0;
+
+			var horizon = TpKnob("tp.sec_horizon_ticks", Info.TargetPrioSecondaryHorizonTicks, 10, 300);
+			var targets = tpSecActors;
+			var count = Math.Min(free.Count, TargetPrioSecondary.MaxShooters);
+			var sec = tpSecondary ??= new TargetPrioSecondary();
+			sec.Reset(count, targets.Count);
+			for (var j = 0; j < targets.Count; j++)
+			{
+				sec.TargetId[j] = targets[j].ActorID;
+				sec.TargetGroup[j] = tpSecGroup[j];
+				sec.Need[j] = tpSecNeed[j];
+				sec.Planned[j] = tpSecPlanned[j];
+				sec.DistSq[j] = tpSecDist[j];
+				tpSecArmor[j] = sec.Need[j] > 0 ? BotUnitProfiles.Get(World.Map.Rules, targets[j].Info, true).Armor : null;
+			}
+
+			for (var i = 0; i < count; i++)
+			{
+				sec.ShooterId[i] = free[i].ActorID;
+				sec.PreviousTargetId[i] = st.Ordered.TryGetValue(free[i], out var prev) ? prev.ActorID : 0;
+			}
+
+			var evaluated = 0;
+			for (var i = 0; i < count && evaluated < budget; i++)
+			{
+				for (var j = 0; j < targets.Count && evaluated < budget; j++)
+				{
+					if (sec.Need[j] <= 0)
+						continue;
+
+					evaluated++;
+					var volley = TpVolley(free[i], targets[j], tpSecArmor[j], horizon, table, out var hit, out _, out var modelled);
+					if (!modelled || volley <= 0)
+						continue;
+
+					sec.Volley[TargetPrioSecondary.Pair(i, j)] = volley;
+					tpSecImpact[TargetPrioSecondary.Pair(i, j)] = hit;
+				}
+			}
+
+			sec.Plan();
+
+			// Compact the free list in place: the members that got a target leave it, the rest keep their order.
+			var keep = 0;
+			for (var i = 0; i < free.Count; i++)
+			{
+				if (i < count && sec.Assigned[i] >= 0)
+				{
+					var j = sec.Assigned[i];
+					st.Plan.Add((free[i], targets[j], TargetPrioAssignReason.Secondary));
+					if (ledger)
+					{
+						var volley = sec.Volley[TargetPrioSecondary.Pair(i, j)];
+						var offset = tpSecImpact[TargetPrioSecondary.Pair(i, j)];
+						tpLedger.Reserve(st.Seq, free[i].ActorID, targets[j].ActorID, volley, now + offset);
+						var s = ShooterOf(free[i]);
+						s.ResPlan = st.LedgerPlan;
+						s.ResTarget = targets[j].ActorID;
+						s.ResVolley = volley;
+						s.ResOffset = offset;
+					}
+				}
+				else
+					free[keep++] = free[i];
+			}
+
+			free.RemoveRange(keep, free.Count - keep);
+			return evaluated;
+		}
+
+		// Reused by every secondary pass (the planner is not re-entered): no steady-state garbage.
+		readonly List<Actor> tpSecActors = new(TargetPrioSecondary.MaxTargets);
+		readonly List<int> tpSecGroup = new(TargetPrioSecondary.MaxTargets);
+		readonly List<long> tpSecNeed = new(TargetPrioSecondary.MaxTargets);
+		readonly List<long> tpSecPlanned = new(TargetPrioSecondary.MaxTargets);
+		readonly List<long> tpSecDist = new(TargetPrioSecondary.MaxTargets);
+		readonly string[] tpSecArmor = new string[TargetPrioSecondary.MaxTargets];
+		readonly int[] tpSecImpact = new int[TargetPrioSecondary.MaxShooters * TargetPrioSecondary.MaxTargets];
+		TargetPrioSecondary tpSecondary;
 
 		void PlanKernel(TargetPrioSquadState st, int horizon, BotWeaponModelTable table)
 		{
@@ -843,7 +1067,14 @@ namespace OpenRA.Mods.CA.Traits
 			decisionHub.Decisions.Commit(line);
 		}
 
-		/// <summary>One changed assignment (06 section 8): shooter, target, reason.</summary>
+		/// <summary>FOCUS-FIRE P0 (A): the target's shown health in percent (100 when it has no health trait), for the tp_assign row only.</summary>
+		static int TpHpPct(Actor target)
+		{
+			var health = target.TraitOrDefault<IHealth>();
+			return health == null || health.MaxHP <= 0 ? 100 : (int)(100L * health.HP / health.MaxHP);
+		}
+
+		/// <summary>One changed assignment (06 section 8): shooter, target, reason (P0 A: plus the two types and the target's health percent).</summary>
 		internal void TpLogAssign(Actor member, Actor target, TargetPrioAssignReason reason)
 		{
 			if (!DecisionLogOn)
@@ -856,10 +1087,14 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					TargetPrioAssignReason.Finisher => "finisher",
 					TargetPrioAssignReason.Partial => "partial",
+					TargetPrioAssignReason.Secondary => "secondary",
 					_ => "kill_set"
 				})
 				.Long("shooter", member.ActorID)
-				.Long("target", target.ActorID));
+				.Long("target", target.ActorID)
+				.Str("shooter_type", member.Info.Name)
+				.Str("target_type", target.Info.Name)
+				.Int("target_hp_pct", TpHpPct(target)));
 		}
 	}
 }

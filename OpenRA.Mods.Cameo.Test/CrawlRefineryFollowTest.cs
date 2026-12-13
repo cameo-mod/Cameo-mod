@@ -72,7 +72,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(source.IndexOf("#if CAMEO_DEV_LOGGING", StringComparison.Ordinal), Is.LessThan(source.IndexOf("public partial class ExpansionPlannerBotModule", StringComparison.Ordinal)), "DEV only");
 
 			var log = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.DecisionLog.cs");
-			Assert.That(log, Does.Contain(".Str(\"reason\", \"refinery_reachable\")\n\t\t\t\t.Int(\"field\", field));\n#if CAMEO_DEV_LOGGING\n"), "a slot starts only at a logged crawl_stop");
+			// G-REF-2 F1: the crawl_stop row may carry a detail field, so the line is built first and committed once, right before the DEV block.
+			Assert.That(log, Does.Contain(".Str(\"reason\", \"refinery_reachable\")\n\t\t\t\t.Int(\"field\", field);\n\t\t\tif (detail != null)\n\t\t\t\tline = line.Str(\"detail\", detail);\n\n\t\t\tdecisionHub.Decisions.Commit(line);\n#if CAMEO_DEV_LOGGING\n"), "a slot starts only at a logged crawl_stop");
 			Assert.That(log, Does.Contain("StartCrawlRefineryFollow(field, tick);"));
 
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
@@ -125,6 +126,124 @@ namespace OpenRA.Mods.Cameo.Test
 			var producing = new Follow.Observation(true, false, false, true, true, false, false, null, null, true);
 			Assert.That(Follow.StateOf(queued), Is.EqualTo("queued"));
 			Assert.That(Follow.StateOf(producing), Is.EqualTo("producing"));
+		}
+
+		// ---- G_REF_2_PARK_ORPHAN_RCA_01 C2 + F2 (Fable PASS 88936e03) ----
+
+		[Test]
+		public void TheOldObservationHasNoWaitEndAndNoClaimBlocker()
+		{
+			var o = Waiting();
+			Assert.That(o.WaitOver, Is.False);
+			Assert.That(o.ClaimDetail, Is.Null);
+			Assert.That(Follow.BlockerOf(o), Is.EqualTo("none"));
+		}
+
+		[Test]
+		public void AnEndedWaitParkClosesTheFollowAsExpiredButAPlacedRefineryWins()
+		{
+			var expired = new Follow.Observation(true, false, false, true, true, false, true, null, null, true, true, null);
+			Assert.That(Follow.StateOf(expired), Is.EqualTo("expired"), "the wait park ran out: even a refinery in production does not count");
+			Assert.That(Follow.Ends("expired"), Is.True);
+
+			var placed = new Follow.Observation(true, false, true, false, false, false, false, null, null, true, true, null);
+			Assert.That(Follow.StateOf(placed), Is.EqualTo("placed"));
+			var gone = new Follow.Observation(false, false, false, false, false, false, false, null, null, true, true, null);
+			Assert.That(Follow.StateOf(gone), Is.EqualTo("abandoned"));
+
+			var slots = new Dictionary<int, Follow.Slot>();
+			Follow.Start(slots, 4, new CPos(10, 10), 0);
+			Assert.That(Follow.Advance(slots, slots[4], expired, 3000, out var state, out var blocker), Is.True, "the end is always written");
+			Assert.That(state, Is.EqualTo("expired"));
+			Assert.That(blocker, Is.EqualTo("value_cap"), "the blocker at the end is what held the refinery");
+			Assert.That(slots, Does.Not.ContainKey(4));
+		}
+
+		[Test]
+		public void TheClaimDetailIsServedThenBlockedThenNoDemand()
+		{
+			Assert.That(Follow.ClaimServed, Is.EqualTo("served"));
+			Assert.That(Follow.ClaimBlocked, Is.EqualTo("blocked"));
+			Assert.That(Follow.ClaimNoDemand, Is.EqualTo("no_demand"));
+
+			Assert.That(Follow.ClaimDetailOf(true, true, true), Is.Null, "an unblocked anchor in the claim order: the claim holds the field");
+			Assert.That(Follow.ClaimDetailOf(false, true, true), Is.EqualTo("served"));
+			Assert.That(Follow.ClaimDetailOf(false, false, true), Is.EqualTo("blocked"));
+			Assert.That(Follow.ClaimDetailOf(false, false, false), Is.EqualTo("no_demand"));
+
+			var o = new Follow.Observation(true, false, false, false, false, true, true, "nuke", "S1Power", false, false, "served");
+			Assert.That(Follow.BlockerOf(o), Is.EqualTo("not_in_claim_order"), "first: the claim does not hold the field, so cash and lanes do not matter yet");
+			Assert.That(Follow.DetailOf(o, "not_in_claim_order"), Is.EqualTo("served"));
+		}
+
+		[Test]
+		public void ARepeatCountsExpiredFollowsOfOneField()
+		{
+			var repeats = new Dictionary<int, int>();
+			Follow.NoteEnd(repeats, 6, "expired");
+			Follow.NoteEnd(repeats, 6, "expired");
+			Follow.NoteEnd(repeats, 6, "abandoned");
+			Assert.That(repeats[6], Is.EqualTo(2), "abandoned keeps the count");
+
+			var slots = new Dictionary<int, Follow.Slot>();
+			Follow.Start(slots, 6, new CPos(0, 0), 100, repeats[6]);
+			Assert.That(slots[6].Repeat, Is.EqualTo(2));
+
+			Follow.NoteEnd(repeats, 6, "placed");
+			Assert.That(repeats, Does.Not.ContainKey(6), "a placed refinery clears it");
+			Follow.Start(slots, 7, new CPos(0, 0), 100);
+			Assert.That(slots[7].Repeat, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void ASecondStartOnAFollowedFieldClosesTheOpenSlotAsExpired()
+		{
+			// Fable K1 (review 70e76841): the orphan loop re-reaches the field in the replan its wait park ended in, before the follow update; the open slot closes first.
+			var slots = new Dictionary<int, Follow.Slot>();
+			var repeats = new Dictionary<int, int>();
+			Assert.That(Follow.CloseForRestart(slots, repeats, 8), Is.Null, "no open slot: nothing to close");
+			Follow.Start(slots, 8, new CPos(3, 3), 100, 0);
+			Follow.Advance(slots, slots[8], Waiting(valueCap: true), 350, out _, out _);
+
+			var open = Follow.CloseForRestart(slots, repeats, 8);
+			Assert.That(open, Is.Not.Null);
+			Assert.That(open.LastBlocker, Is.EqualTo("value_cap"), "the closing row carries the last blocker it wrote");
+			Assert.That(slots, Does.Not.ContainKey(8));
+			Assert.That(repeats[8], Is.EqualTo(1));
+
+			Follow.Start(slots, 8, new CPos(3, 3), 3100, repeats[8]);
+			Assert.That(slots[8].Repeat, Is.EqualTo(1), "the new slot has Repeat + 1");
+
+			var follow = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlRefineryFollow.cs");
+			var start = follow.IndexOf("void StartCrawlRefineryFollow(int field, int tick)", StringComparison.Ordinal);
+			var close = follow.IndexOf("var open = CrawlRefineryFollow.CloseForRestart(crawlRefineryFollow, crawlRefineryFollowRepeats, field);", StringComparison.Ordinal);
+			var end = follow.IndexOf("decisionHub.Decisions.Commit(CrawlRefineryFollow.EndLine(Seat, tick, ModuleId, open, \"\", \"expired\", open.LastBlocker ?? \"none\", \"\"));", StringComparison.Ordinal);
+			var restart = follow.IndexOf("CrawlRefineryFollow.Start(crawlRefineryFollow, field, center.Value, tick, crawlRefineryFollowRepeats.TryGetValue(field, out var repeat) ? repeat : 0);", StringComparison.Ordinal);
+			Assert.That(close, Is.GreaterThan(start));
+			Assert.That(end, Is.GreaterThan(close), "one end row for the closed slot");
+			Assert.That(restart, Is.GreaterThan(end), "the new slot reads the grown count");
+		}
+
+		[Test]
+		public void TheClosingRowCarriesEndAgeLastBlockerAndRepeat()
+		{
+			var slot = new Follow.Slot(9, new CPos(1, 2), 400, 2);
+			var line = Follow.EndLine(3, 3400, "mcv_expansion", slot, "proc", "expired", "value_cap", "").Build();
+			Assert.That(line, Does.Contain("\"decision\":\"crawl_refinery_follow_end\""));
+			Assert.That(line, Does.Contain("\"field\":9,\"refinery\":\"proc\",\"age\":3000,\"end\":\"expired\",\"last_blocker\":\"value_cap\",\"detail\":\"\",\"repeat\":2"));
+		}
+
+		[Test]
+		public void TheFollowWiresTheWaitEndTheClaimDetailAndTheClosingRow()
+		{
+			var follow = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlRefineryFollow.cs");
+			Assert.That(follow, Does.Contain("var waitOver = !CrawlRefineryWaitParked(slot.Field);"));
+			Assert.That(follow, Does.Contain("earlierStage, wantsRefinery, waitOver, FollowClaimDetail(slot.Field, tick));"));
+			Assert.That(follow, Does.Contain("if (CrawlRefineryFollow.Ends(state))\n\t\t\t\t{\n\t\t\t\t\tdecisionHub.Decisions.Commit(CrawlRefineryFollow.EndLine("));
+			Assert.That(follow, Does.Contain("CrawlRefineryFollow.NoteEnd(crawlRefineryFollowRepeats, slot.Field, state);"));
+			Assert.That(follow, Does.Contain("CrawlRefineryFollow.Start(crawlRefineryFollow, field, center.Value, tick, crawlRefineryFollowRepeats.TryGetValue(field, out var repeat) ? repeat : 0);"));
+			Assert.That(follow, Does.Contain("if (i < anchors.Count && ResourceFieldIdForAnchor(i) == field && !AnchorBlockedForClaims(i, tick))"), "the claim's own blocked test on the kept order");
+			Assert.That(follow, Does.Contain("#if CAMEO_DEV_LOGGING"), "DEV only");
 		}
 
 		[Test]

@@ -44,6 +44,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool finished;
 		readonly EconomyAcceptedTick accepted = new();
 
+		// M8-0b G1: per-refinery income is a roll-up this recorder feeds from OnResourceAccepted (the ONE observer of the engine notification).
+		// One row per refinery per closed window, through the log, never through the raw stream the pinned consumer reads.
+		const int IncomeWindowTicks = 250;
+		readonly PerRefineryIncomeBook<uint> incomeBook = new(IncomeWindowTicks);
+		readonly List<PerRefineryWindow<uint>> incomeRows = new();
+
 		// SPEND-LEDGER-01 Step 1: record-only production attribution, one pass per Observe.
 		readonly AiEconomySpendLedger spend = new();
 		readonly List<ProductionItem> spendItems = new();
@@ -67,6 +73,12 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// DEV only: no orders, no RNG, no gameplay state; reads queue heads and writes this recorder's own dictionary.
 		void ITick.Tick(Actor actor)
+		{
+			EmitIncomeWindows(self.World.WorldTick);
+			TickBody(actor);
+		}
+
+		void TickBody(Actor actor)
 		{
 			if (state == null || finished)
 				return;
@@ -223,6 +235,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				state.MarkIncomplete();
 		}
 
+		void EmitIncomeWindows(long tick)
+		{
+			incomeBook.CloseWindows(tick, incomeRows);
+			foreach (var row in incomeRows)
+				Log.Write("debug", $"AI ({self.Owner.ClientIndex}): eco_income_refinery window={IncomeWindowTicks} window_index={row.WindowIndex} refinery={row.Refinery} deliveries={row.Deliveries} value={row.Value} zero_callbacks={row.ZeroCallbacks} weight=0 tick={tick}");
+			incomeRows.Clear();
+		}
+
 		void FlushAccepted(int tick, bool terminal = false)
 		{
 			if (accepted.TryTakeBefore(tick, terminal, out var acceptedTick, out var evidence))
@@ -321,6 +341,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 			var tick = self.World.WorldTick;
 			FlushAccepted(tick);
+			incomeBook.AddDelivery(refinery.ActorID, tick, value, count);
 			if (!accepted.Add(tick, refinery.ActorID, resourceType, count, value))
 				state.MarkIncomplete();
 		}
