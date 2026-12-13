@@ -153,11 +153,11 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheFoldSitesReadTheLedger()
 		{
 			var p = Source(Dir + "BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs");
-			Assert.That(p, Does.Contain("Bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep),"));
+			Assert.That(p, Does.Contain("Bank = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep),"));
 			Assert.That(p, Does.Contain("if (!CashLedger.AdmitStage(s.Paygo, c.Stage, s.Bank, startCost, a6Reserve))"));
 
 			var d = Source(Dir + "BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01Defence.cs");
-			Assert.That(d, Does.Contain("var bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep);"));
+			Assert.That(d, Does.Contain("var bank = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep);"));
 
 			var u = Source(Dir + "UnitBuilderBotModuleCA.cs");
 			Assert.That(u, Does.Contain("? CashLedger.UnitReserve(botLimits.Info.ProductionCashReserve, BotPersonalityLeads.Lean(leadProviders, \"steamroller\"), UnitReserveExclOn)\n\t\t\t\t: -1;"));

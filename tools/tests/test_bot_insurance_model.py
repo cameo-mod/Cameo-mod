@@ -117,7 +117,7 @@ def test_the_bar_tracks_both_ways_and_the_csharp_says_so():
 def test_the_csharp_uses_total_liquid_funds_and_bounds_every_payout():
     """Stored resources are spendable, and purifier bursts cannot jump over the cap."""
     src = csharp_source()
-    assert "var liquidity = playerResources.GetCashAndResources();" in src
+    assert "var liquidity = CashLedger.Bank(playerResources);" in src
     assert "Record(liquidity);" in src
     assert "if (ShouldStartDelay(liquidity, threshold))" in src
     assert "if (ShouldStopPaying(liquidity, info.MaxThreshold))" in src

@@ -68,7 +68,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(McvPaygoCA.McvAdmits(false, false, 0, 9999, 1000, false), Is.False, "not an MCV type");
 
 			var p = Source(Paygo);
-			Assert.That(p, Does.Contain("McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow(), hasLongMcvOpportunity)"));
+			Assert.That(p, Does.Contain("McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity)"));
 			Assert.That(p, Does.Contain("inQueues = McvPaygoCA.McvInProduction(inQueues, world.WorldTick - mcvStartTick, McvOrderLatencyTicks);"), "an order of the last ticks counts as in production");
 			Assert.That(p, Does.Contain("break; // at most one MCV in production"));
 			Assert.That(Source(UnitBuilder), Does.Contain("mcvStartTick = now;"), "the rebuild start counts too");
@@ -212,7 +212,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var u = Source(UnitBuilder);
 			var rebuild = u.IndexOf("if (McvRebuildOn)\n\t\t\t\tTryRebuildMcv(bot);", StringComparison.Ordinal);
 			var requests = u.IndexOf("TryServePaygoRequests(bot);", StringComparison.Ordinal);
-			var create = u.IndexOf("var batch = FairService ? new ProducerServiceBatch(playerResources.GetCashAndResources()) : null;\n\t\t\t\tSeedBatchWithPaygoStarts(batch);", StringComparison.Ordinal);
+			var create = u.IndexOf("var batch = FairService ? new ProducerServiceBatch(CashLedger.Bank(playerResources)) : null;\n\t\t\t\tSeedBatchWithPaygoStarts(batch);", StringComparison.Ordinal);
 			var firstConsumer = u.IndexOf("if (BuildUnit(bot, intent, batch))", StringComparison.Ordinal);
 			Assert.That(rebuild, Is.GreaterThan(0));
 			Assert.That(create, Is.GreaterThan(requests), "seeded after the rebuild, the target and the paygo request steps");
@@ -608,7 +608,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var body = p.Substring(start, p.IndexOf("/// <summary>mcv_paygo ADMISSION", start, StringComparison.Ordinal) - start);
 			Assert.That(body, Does.Contain("if (!McvPaygoOn)\n\t\t\t\treturn false;"), "row off: no identity, so every name keeps the original route");
 			Assert.That(body, Does.Contain("return types != null && types.Contains(name);"));
-			foreach (var read in new[] { "GetCashAndResources", "AllQueued", "ActorsWithTrait", "ActorsHavingTrait", "mcvStartTick" })
+			foreach (var read in new[] { "GetCashAndResources", "CashLedger.Bank", "AllQueued", "ActorsWithTrait", "ActorsHavingTrait", "mcvStartTick" })
 				Assert.That(body, Does.Not.Contain(read), $"identity is not admission: it never reads {read}");
 
 			Assert.That(p, Does.Contain("if (!IsPaygoMcvRequest(name))\n\t\t\t\treturn false;"), "admission starts from the identity");

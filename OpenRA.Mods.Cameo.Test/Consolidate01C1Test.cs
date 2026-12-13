@@ -63,7 +63,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var bb = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
 			// POWER-OVERBUILD-01 hoists the gate into one local, so the projection scan can visit every queue while the legacy recount and its power stay under the same gate.
-			Assert.That(bb, Does.Contain("var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, playerResources.GetCashAndResources(), Info.BuildingProductionMinCashRequirement);"));
+			Assert.That(bb, Does.Contain("var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, CashLedger.Bank(playerResources), Info.BuildingProductionMinCashRequirement);"));
 			Assert.That(bb, Does.Not.Contain("if (playerResources.GetCashAndResources() >= Info.BuildingProductionMinCashRequirement)"));
 			var gate = bb.IndexOf("if (!recountInFlight)\n\t\t\t\t\t\t\tcontinue;", StringComparison.Ordinal);
 			Assert.That(gate, Is.GreaterThan(0), "a closed gate skips the legacy recount for the queue");

@@ -397,7 +397,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// VotesAdmit still carries both: the pause votes and the mobile spend floor.
 			var votes = Between(qm, "bool VotesAdmit(", "bool EssentialsHolds(");
 			Assert.That(votes, Does.Contain("p.PausesBuilding(item, essential, admission, cost)"));
-			Assert.That(votes, Does.Contain("BaseBuilderQueueEvalCA.MobileSpendBlocks(playerResources.GetCashAndResources(), cost, mobileReserve?.MobileSpendFloor ?? 0, essential)"));
+			Assert.That(votes, Does.Contain("BaseBuilderQueueEvalCA.MobileSpendBlocks(CashLedger.Bank(playerResources), cost, mobileReserve?.MobileSpendFloor ?? 0, essential)"));
 
 			// S4 stays exempt (D1: reserve 0, no vote), as the old anti-rush pick was floor-exempt.
 			Assert.That(Between(d, "IEnumerable<string> PipelineAntiRushStage(", "IEnumerable<string> PipelineExtraDefenceStage("), Does.Not.Contain("VotesAdmit"));

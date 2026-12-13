@@ -112,7 +112,7 @@ namespace OpenRA.Mods.CA.Traits
 		// ---- CASH-ONE-01 S0 (design pending/CASH_ONE_01_DESIGN_SONNET.md, Orchestrator PASS ec592ea2): the READ side of the one owner ----
 		// Every member returns exactly what the raw read it replaces returns; nothing here changes a decision. The callers move over in S1a-c.
 
-		/// <summary>The bank: cash plus stored resources, as PlayerResources.GetCashAndResources() returns it (same int sum).</summary>
+		/// <summary>The bank: cash plus stored resources, as the engine's PlayerResources cash-and-resources total returns it (same int sum).</summary>
 		public static int Bank(int cash, int resources) => cash + resources;
 
 		/// <summary>The bank of one player (see <see cref="Bank(int,int)"/>).</summary>
