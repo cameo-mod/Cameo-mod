@@ -277,10 +277,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Seeded at load, once: every later actor arrives through the add event.
 		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr)
 		{
+#if CAMEO_DEV_LOGGING
+			var loadStart = LoadCacheSpanDev.Begin();
+#endif
 			if (assetIndexHooked)
 				SeedAssetIndex();
 
 			WarmModelsAtLoad();
+#if CAMEO_DEV_LOGGING
+			LoadCacheSpanDev.End(w, "expansion_warm_models", loadStart);
+#endif
 		}
 
 		HashSet<OpenRA.Player> ComputeAllyPlayers()
