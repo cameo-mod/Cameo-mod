@@ -489,6 +489,18 @@ class M6Gen2Test(unittest.TestCase):
         self.assertIsNone(goal["met"])
         self.assertIsNone(goal["value"])
 
+    def test_unmatched_row_with_nan_missing_is_a_named_rc2_on_the_gate(self):
+        r = self.gate_with_gc2('{"kind":"gc2","gc_kind":"unmatched","missing":NaN,"lag_ticks":5,"run_ms":3}')
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("unreadable" in p for p in r["preconditions"]))
+
+    def test_unmatched_row_with_zero_missing_counts_as_one_lost_gen2(self):
+        row = json.loads('{"kind":"gc2","gc_kind":"unmatched","missing":0,"lag_ticks":5,"run_ms":3}')
+        r = verdict(perf=[timing("SeatA", "base_builder")], gc2_rows=[row])
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertEqual(goal["unmatched"], 1)
+        self.assertIsNone(goal["met"])
+
     def test_no_gc_lines_at_all_is_not_measurable(self):
         r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, gc=False))
         goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
