@@ -135,5 +135,178 @@ class ReadoutFixtureTest(unittest.TestCase):
             self.assertIn("bot share: n/a", text)
 
 
+
+
+# ---- M6 verdict (addendum 57c4367c rules 2, 2b, 3; section 4 goals). Static fixtures; no game, no build.
+
+from unittest import mock
+
+
+def timing(seat, module, after10=0, go=0, scope="game", dup_of=None):
+    return (f"BotModuleTiming player=P tick=1 mode=x seat={seat} scope={scope} module={module} total_ms=1 "
+            f"calls=1 max_ms=1 ge10ms=0 ge5ms=0 ge5ms_after10={after10} alloc_kb=0 alloc_max_kb=0 "
+            f"alloc_proc_kb=0 go_calls={go} go_ms=0 go_alloc_kb=0")
+
+
+def spike(wt, seat, module, ms, sid=7):
+    return f"[BOT-MODULE-SPIKE][WT {wt}] seat={seat}#{sid} module={module} = {ms} ms"
+
+
+def window(n, mean, ticks=300, tick_from=101, actors=800, gen2=0, pause=0.5, bot=None):
+    lines = [f"window n={n} tick_from={tick_from} tick_to={tick_from + ticks - 1} world_ticks={ticks} "
+             f"wall_ms=900 world_tick_total_ms=1 world_tick_mean_ms={mean} world_tick_max_ms=20.0",
+             f"gc gen0=1 gen1=0 gen2={gen2} pause_ms={pause}",
+             f"scale actors={actors} structures=10"]
+    if bot is not None:
+        lines.append(f"bot_tick_agg ticks=10 overflow_ticks=0 max_us=900 p50_us_le={bot[0]} p95_us_le={bot[1]} p99_us_le={bot[2]}")
+    return lines
+
+
+GOOD_BUILD = {"dev": True, "mod_sha": "abcdef12", "port_sha": "1234abcd", "repo": "C:/x"}
+
+
+def verdict(perf=(), debug=(), sim=None, build=GOOD_BUILD, drops=0, **kw):
+    if sim is None:
+        sim = window(2, 10.0) + window(3, 11.0, tick_from=401)
+    with mock.patch.object(ro, "m6_port", return_value=(True, "stub: port is an ancestor")):
+        return ro.m6_verdict(list(perf), list(debug), list(sim), build, drops, **kw)
+
+
+class M6VerdictTest(unittest.TestCase):
+    def test_clean_run_passes(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")])
+        self.assertEqual(r["rc"], 0)
+        self.assertEqual(r["gate"]["ge5ms_after10_total"], 0)
+
+    def test_any_call_after_tick_ten_fails_the_gate(self):
+        r = verdict(perf=[timing("SeatA", "base_builder", after10=2), timing("SeatB", "harvester")])
+        self.assertEqual(r["rc"], 1)
+        self.assertEqual(r["gate"]["ge5ms_after10_total"], 2)
+        self.assertEqual(r["gate"]["nonzero_rows"], [{"seat": "SeatA", "module": "base_builder", "ge5ms_after10": 2}])
+
+    def test_spikes_at_or_before_tick_ten_are_not_cross_checked(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")],
+                    debug=[spike(10, "SeatA", "base_builder", 9.0), spike(5, "SeatA", "base_builder", 7.0)])
+        self.assertEqual(r["rc"], 0)
+        self.assertEqual(r["cross_check"]["spike_lines"], 0)
+
+    def test_consistent_spike_with_a_row_is_not_a_mismatch(self):
+        r = verdict(perf=[timing("SeatA", "base_builder", after10=1)],
+                    debug=[spike(50, "SeatA", "base_builder", 6.0)])
+        self.assertEqual(r["cross_check"]["mismatches"], [])
+        self.assertEqual(r["rc"], 1)  # the gate still fails on the row
+
+    def test_spike_with_no_row_is_an_invalid_run(self):
+        r = verdict(perf=[timing("SeatA", "base_builder", after10=0)],
+                    debug=[spike(50, "SeatA", "base_builder", 6.0), spike(60, "SeatA", "base_builder", 6.2)])
+        self.assertEqual(r["rc"], 2)
+        self.assertEqual(r["cross_check"]["mismatches"], [{"seat": "SeatA", "module": "base_builder", "spike_lines": 2, "allowed": 0}])
+
+    def test_rounding_band_below_five_point_one_is_left_out(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], debug=[spike(50, "SeatA", "base_builder", 5.05)])
+        self.assertEqual(r["cross_check"]["spike_lines"], 0)
+        self.assertEqual(r["rc"], 0)
+
+    def test_game_over_spike_is_covered_by_go_calls(self):
+        r = verdict(perf=[timing("SeatA", "base_builder", after10=0, go=1)],
+                    debug=[spike(500, "SeatA", "base_builder", 8.0)])
+        self.assertEqual(r["cross_check"]["mismatches"], [])
+        self.assertEqual(r["rc"], 0)
+
+    def test_no_scope_game_rows_is_invalid(self):
+        r = verdict(perf=[timing("SeatA", "base_builder", scope="final")])
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("no scope=game" in p for p in r["preconditions"]))
+
+    def test_duplicate_timing_row_is_invalid(self):
+        r = verdict(perf=[timing("SeatA", "base_builder"), timing("SeatA", "base_builder")])
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("duplicate" in p for p in r["preconditions"]))
+
+    def test_missing_seat_block_is_invalid_when_expected(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], expected_bots=2)
+        self.assertEqual(r["rc"], 2)
+
+    def test_spike_for_unknown_seat_is_invalid(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], debug=[spike(50, "SeatZ", "base_builder", 6.0)])
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("SeatZ" in p for p in r["preconditions"]))
+
+    def test_non_dev_build_is_invalid(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], build=dict(GOOD_BUILD, dev=False))
+        self.assertEqual(r["rc"], 2)
+
+    def test_missing_port_is_invalid_and_bot_percentiles_read_na(self):
+        with mock.patch.object(ro, "m6_port", return_value=(False, "port not an ancestor")):
+            r = ro.m6_verdict([timing("SeatA", "base_builder")], [], window(2, 10.0), GOOD_BUILD, 0)
+        self.assertEqual(r["rc"], 2)
+        self.assertIn("N/A (GAP 3.1)", r["bot_tick"])
+
+    def test_bot_percentiles_are_upper_bounds_when_port_present(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, bot=(64, 256, 512)))
+        self.assertIn("p95 256", r["bot_tick"])
+        self.assertIn("p99 512", r["bot_tick"])
+
+    def test_actor_floor_voids_the_run(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, actors=500), min_actors=1290)
+        self.assertEqual(r["rc"], 2)
+
+    def test_window_one_is_dropped_from_every_goal(self):
+        sim = window(1, 999.0, tick_from=1) + window(2, 10.0)
+        r = verdict(perf=[timing("SeatA", "base_builder")], sim=sim)
+        self.assertEqual(r["windows_used"], 1)
+        self.assertAlmostEqual(r["mean_ms"], 10.0)
+
+    def test_mean_goal_missed_is_reported_as_missed(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 25.0))
+        goal = next(g for g in r["goals"] if g["goal"].startswith("mean world tick"))
+        self.assertIs(goal["met"], False)
+
+    def test_pause_goal_at_or_over_forty_is_missed_not_na(self):
+        # regression: the first version returned None (n/a) for a pause at or above 40 ms
+        r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, pause=50.0))
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertIs(goal["met"], False)
+
+    def test_growth_goal_fails_above_fifteen_percent(self):
+        sim = window(2, 10.0, actors=800) + window(3, 12.0, actors=900, tick_from=401)
+        r = verdict(perf=[timing("SeatA", "base_builder")], sim=sim)
+        goal = next(g for g in r["goals"] if g["goal"].startswith("tick growth"))
+        self.assertAlmostEqual(goal["value"], 1.2)
+        self.assertIs(goal["met"], False)
+
+    def test_p95_p99_are_not_measurable_from_sim_agg(self):
+        r = verdict(perf=[timing("SeatA", "base_builder")])
+        for g in r["goals"]:
+            if g["goal"].startswith(("p95", "p99")):
+                self.assertIsNone(g["value"])
+                self.assertIsNone(g["met"])
+
+    def test_before_with_none_baseline_does_not_crash_the_markdown(self):
+        before = {"buckets": {"800": None}}
+        r = verdict(perf=[timing("SeatA", "base_builder")], before=before)
+        entry = r["buckets"]["800"]
+        self.assertIsNone(entry["delta_ms"])
+        md = ro.m6_markdown(r)
+        self.assertIn("| 800-899 |", md)
+
+    def test_before_delta_is_the_mean_minus_the_baseline(self):
+        before = {"buckets": {"800": 9.0}}
+        r = verdict(perf=[timing("SeatA", "base_builder")], before=before)
+        # default sim: two windows of 10.0 and 11.0 ms, 300 ticks each, both in bucket 800 -> weighted mean 10.5
+        self.assertAlmostEqual(r["buckets"]["800"]["mean_ms"], 10.5)
+        self.assertAlmostEqual(r["buckets"]["800"]["delta_ms"], 1.5)
+
+    def test_before_from_marks_floor_when_logs_dropped(self):
+        before = ro.m6_before_from(window(2, 10.0, actors=800), drops=3, source="sim.log")
+        self.assertTrue(before["floor"])
+        self.assertTrue(before["window_1_dropped"])
+        self.assertAlmostEqual(before["buckets"]["800"], 10.0)
+
+    def test_markdown_header_names_the_result(self):
+        self.assertTrue(ro.m6_markdown(verdict(perf=[timing("SeatA", "base_builder")])).startswith("# M6 verdict: rc 0 (PASS)"))
+        self.assertIn("rc 2 (INVALID)", ro.m6_markdown(verdict(perf=[])))
+
+
 if __name__ == "__main__":
     unittest.main()
