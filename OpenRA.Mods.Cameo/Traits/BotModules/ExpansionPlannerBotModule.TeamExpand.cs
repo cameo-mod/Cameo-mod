@@ -235,6 +235,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public ExpansionSite[] Atlas;
 			public readonly Dictionary<(OpenRA.Player Owner, CPos Site), ExpansionClaim> Claims = new();
 			public readonly Dictionary<OpenRA.Player, ExpansionBid> Bids = new();
+
+			// CRAWL FULL COMMIT S2 (D7, row crawl_team_goal_claim): the crawl goal each bot is committed to, and the goal it reached whose refinery does not stand yet (C8). Separate from
+			// the MCV site claims above: a goal claim reserves no site and is never saved (the owner publishes it again at its next plan).
+			public readonly Dictionary<OpenRA.Player, CrawlGoalHold.Claim> GoalClaims = new();
+			public readonly Dictionary<OpenRA.Player, CrawlGoalHold.Claim> ServedGoalClaims = new();
 			// EXPAND-FIX-01 (Workhorse HOLD B1): each bidder is judged by its OWN planner fresh gate, registered by that planner on its first read of the shared registry.
 			public readonly Dictionary<OpenRA.Player, Func<CPos, bool>> Admitters = new();
 			public int Epoch = -1;

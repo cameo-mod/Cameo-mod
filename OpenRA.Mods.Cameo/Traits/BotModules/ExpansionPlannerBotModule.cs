@@ -355,6 +355,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"a parked goal ends with the reason of its park (blocked_no_path, blocked_no_forward). Needs crawl_goal_commit. Off = the goal is judged as before and a better field may take it (beaten_by_margin).")]
 		public readonly bool CrawlGoalHold = false;
 
+		[Desc("CRAWL FULL COMMIT S2, D7 ONE OWNER PER GOAL (ablation row crawl_team_goal_claim; CRAWL_FULL_COMMIT_DESIGN_02, checklist 02 C7 and C8): a committed crawl goal is published on the team registry",
+			"with its commit tick. An ally's pick skips a field such a claim holds; the first committer keeps the field (same tick: lower seat); a claim with no route progress for the learned",
+			"crawl.team_claim_stale_ticks lapses and allies may take the field; a reached goal keeps its claim until its refinery stands or the refinery wait ends; an ally's refinery at my goal ends it",
+			"as team_served. Needs crawl_goal_hold. Off = goals are not published and two allies may crawl to the same field.")]
+		public readonly bool CrawlTeamGoalClaim = false;
+
+		[Desc("Prior of the learned knob crawl.team_claim_stale_ticks (bounds 750..3000): ticks without route progress after which a published crawl goal claim lapses for allies.")]
+		public readonly int CrawlTeamClaimStaleTicks = 1500;
+
 		[Desc("CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4): the queue probes the crawl's forward search before it claims the link.",
 			"A proven exhaustion refuses the claim of the crawl want, so the cash stays and the QUEUE-BUSY rescue starts the next legal item by need (the target parks as CrawlLinkNoAdvance does); when the rescue finds nothing,",
 			"the link starts as on master if it is affordable and a legal base cell exists. A found cell is re-tested and reused at placement (row crawl_link_probe). Only on a queue whose QUEUE-BUSY rescue is on.",
@@ -1675,6 +1684,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var teamClaimCenters = LiveExpansionClaimCenters();
 				SeedCrawlGoalContext(yards, teamClaimCenters);
 				var crawlCandidates = scores.Where(f => CrawlLookaheadEligible(f, yards, teamClaimCenters)).ToArray();
+
+				// crawl_team_goal_claim (D7): a field an ally's goal claim holds is not a candidate (my own committed goal stays; C7 judges it).
+				crawlCandidates = WithoutAllyGoals(crawlCandidates);
 				var itinerary = CrawlFieldLookahead.Replan(crawlCandidates, crawlItinerary, Info.ReachCells, Info.LinkStepCells);
 				itinerary = CrawlWindowOrder(crawlCandidates, itinerary);
 				var reached = itinerary.Length > 0 && itinerary[0].Hops <= 0 ? itinerary[0].Index : -1;
@@ -4908,6 +4920,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlOwnCells = buildingCells;
 			Target = ChooseTarget(scores);
 			CommitCrawlGoalAtPick();
+			SyncCrawlTeamGoalClaim();
 #if CAMEO_DEV_LOGGING
 			var flight = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight;
 			if (flight?.FlightEnabled == true)

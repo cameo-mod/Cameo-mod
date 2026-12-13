@@ -1412,6 +1412,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.team_claim_stale_ticks:
+        rank: 264
+        name: Ticks without crawl route progress after which a bot's published crawl goal claim lapses, so an ally may pick and commit the field (CRAWL FULL COMMIT S2 D7, ablation row crawl_team_goal_claim)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlTeamGoalClaim.cs:ExpansionPlannerBotModule; CrawlGoalHold.cs:CrawlGoalHold
+        knob: CrawlTeamClaimStaleTicks
+        bounds: min=750,max=3000,safety_floor=750,unit=ticks
+        prior: 1500
+        feature_schema: S.team_claim_lapse_rows,S.team_claim_take_rows,S.crawl_links_placed,E.outcome,personality
+        credit_metric: claimed_field_value_per_minute_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     crawl.contest_line_permille:
         rank: 89
         name: Engage line, per mille of the observed enemy strength at an enemy-settled field the own army must reach for the crawl to contest the field instead of yielding it (CRAWL-LEARN-01 F6d, ablation row crawl_contest; prior = the OUTMATCH engagement commit 1100 + 20 (r + 1) with r the difficulty rank)

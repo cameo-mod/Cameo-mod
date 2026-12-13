@@ -16,5 +16,9 @@ namespace OpenRA.Mods.CA.Traits
 	public static partial class AblationIds
 	{
 		public const string CrawlGoalHold = "crawl_goal_hold";
+
+		// D7 ONE OWNER PER GOAL. CrawlTeamGoalClaim off = crawl goals are not published on the team registry: two allies may commit the same field, and an ally's later MCV site claim near
+		// my goal makes it ineligible, as on master.
+		public const string CrawlTeamGoalClaim = "crawl_team_goal_claim";
 	}
 }

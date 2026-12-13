@@ -50,10 +50,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			|| (parkedUntil.TryGetValue(index, out var fieldUntil) && world.WorldTick < fieldUntil);
 
 		// A goal may be crawled toward when it is not parked, not taken by an MCV or an ally claim, and (while it still needs links) inside the crawl cap of a yard. The start hop window is NOT a term.
-		bool CrawlGoalEligible(FieldScore field, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters) =>
-			!CrawlFieldParkedNow(field.Index)
-			&& !CrawlDestinationReserved(field.Center, teamClaimCenters)
-			&& (field.Hops <= 0 || !CrawlBeyondCap(field.Center, yards ?? CrawlAnchorCells(), CrawlMaxDistanceCells()));
+		// crawl_team_goal_claim (C7): for my committed goal the claim centres leave out the sites an ally claimed after my commit (GoalClaimCenters; every other field and the row off: the list as given).
+		bool CrawlGoalEligible(FieldScore field, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> claimCenters)
+		{
+			var teamClaimCenters = GoalClaimCenters(field.Index, claimCenters);
+			return !CrawlFieldParkedNow(field.Index)
+				&& !CrawlDestinationReserved(field.Center, teamClaimCenters)
+				&& (field.Hops <= 0 || !CrawlBeyondCap(field.Center, yards ?? CrawlAnchorCells(), CrawlMaxDistanceCells()));
+		}
 
 		// The yard list and the live claim centres are read once per tick for the admission checks that run outside the replan's own snapshot (the start gate, the active crawl); the spend check takes a fresh read
 		// (fresh = true), as the lookahead's own revalidation does, so a claim that arrived this tick still refuses the link.

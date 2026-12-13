@@ -70,11 +70,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		FieldScore? KeepHeldGoal(int goalIndex, bool present, FieldScore goal, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters, FieldScore[] itinerary)
 		{
+			// crawl_team_goal_claim (D7, C7): an ally that committed the field first, or that took it after my claim lapsed, is its one owner.
+			if (TeamGoalTaken(goalIndex))
+			{
+				ReleaseTeamTakenGoal(goalIndex, present, goal, itinerary);
+				return null;
+			}
+
 			var facts = new CrawlGoalHold.Facts(
 				present,
 				present ? null : HoldLostCause(goalIndex),
 				present && HoldReached(goal),
-				allyRefineryFlush: false,
+				allyRefineryFlush: present && CrawlTeamGoalClaimOn && AllyRefineryServes(goal.Center),
 				crawlable: present && CrawlGoalEligible(goal, yards, teamClaimCenters),
 				noForwardProven: false,
 				noBuildablePath: false,
@@ -83,6 +90,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var reason = CrawlGoalHold.Release(facts);
 			if (reason == null)
 				return goal;
+
+			// C8: a goal the judge ends as reached keeps its team claim for the refinery-wait window (SyncCrawlTeamGoalClaim).
+			if (reason == CrawlGoalHold.Reached)
+				NoteHeldGoalReached(goalIndex);
 
 			var pick = itinerary != null && itinerary.Length > 0 ? itinerary[0].Index : -1;
 			SaveReleasedCommit(goalIndex);
