@@ -12,6 +12,7 @@ using System;
 using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Dev;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 using Claim = OpenRA.Mods.Cameo.Traits.BotModules.CrawlGoalHold.Claim;
 using Facts = OpenRA.Mods.Cameo.Traits.BotModules.CrawlGoalHold.Facts;

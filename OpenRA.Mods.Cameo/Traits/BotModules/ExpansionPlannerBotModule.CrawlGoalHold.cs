@@ -98,7 +98,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var pick = itinerary != null && itinerary.Length > 0 ? itinerary[0].Index : -1;
 			SaveReleasedCommit(goalIndex);
 			RecordCrawlGoal("crawl_goal_release", reason, goalIndex, present ? goal.Hops : -1, -1, CrawlCommitMarginLearned, pick);
-			if (!present)
+			RecordCrawlOwnStall(goalIndex);
+
+			// Review N3: a goal an own refinery serves was reached, not lost.
+			if (!present && !CrawlGoalHold.IsServed(reason))
 				RecordCrawlGoalLost(goalIndex);
 
 			crawlCommitIndex = -1;
@@ -106,7 +109,46 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// The release reasons of the paths outside the judge, in the words of design section 7 (row on): the pause bound is the contested park.
-		string HoldReleaseReason(string reason) =>
-			CrawlGoalHoldOn && reason == "pause_bound_parked" ? CrawlGoalHold.ContestedParked : reason;
+		string HoldReleaseReason(string reason)
+		{
+			if (!CrawlGoalHoldOn)
+				return reason;
+
+			if (reason == "pause_bound_parked")
+				return CrawlGoalHold.ContestedParked;
+
+			// S2-d: a stall park after the own-queue budget was used is starvation (audit item 14).
+			return reason == "stalled_parked" && crawlStarveClock.Starved(crawlCommitIndex, CrawlMaxPauseTicks()) ? CrawlStarveClock.StarvedParked : reason;
+		}
+
+		// S2-d (audit triage item 14, review N4): the own-stall account of the committed goal. See CrawlStarveClock.
+		readonly CrawlStarveClock crawlStarveClock = new();
+
+		// Row on, a link is wanted and our own queue refused it for a reason that is not the allowance: the stall clock is frozen within the goal's budget instead of restarted.
+		// True = the caller lets the stall expiry go on (progress is still read; the clock runs once the budget is used).
+		bool CrawlOwnQueueRefusalBounded()
+		{
+			if (!CrawlGoalHoldOn || wantedLinkBuilding == null || !crawlOwnQueueRefused || crawlRefusalRunsClock)
+				return false;
+
+			crawlProgressTick = crawlStarveClock.Freeze(crawlCommitIndex, crawlProgressTick, world.WorldTick, CrawlMaxPauseTicks());
+			return true;
+		}
+
+		// DEV read (review N4): how long the released goal was held by the bot's own stalls. One row per release, only with held ticks and the decision log on.
+		void RecordCrawlOwnStall(int goalIndex)
+		{
+			if (!CrawlGoalHoldOn || !CrawlDecisionLogOn || goalIndex < 0 || crawlStarveClock.Goal != goalIndex
+				|| (crawlStarveClock.Used == 0 && crawlStarveClock.OwnWorkHeld == 0))
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "crawl_goal_own_stall")
+				.Int("field", goalIndex)
+				.Int("own_queue_held", crawlStarveClock.Used)
+				.Int("own_work_held", crawlStarveClock.OwnWorkHeld)
+				.Int("budget", CrawlMaxPauseTicks()));
+		}
 	}
 }

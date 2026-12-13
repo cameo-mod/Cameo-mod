@@ -12,6 +12,7 @@ using System;
 using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Dev;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 using Facts = OpenRA.Mods.Cameo.Traits.BotModules.CrawlGoalHold.Facts;
 
@@ -78,7 +79,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void RowOffNothingChanges()
 		{
 			// The only reads of the new state are behind CrawlGoalHoldOn: the judge branch and the reason words.
-			Assert.That(Hold(), Does.Contain("CrawlGoalHoldOn && reason == \"pause_bound_parked\" ? CrawlGoalHold.ContestedParked : reason;"));
+			Assert.That(Hold(), Does.Contain("if (reason == \"pause_bound_parked\")\n\t\t\t\treturn CrawlGoalHold.ContestedParked;"));
 			var goal = Goal();
 			Assert.That(goal.Split(new[] { "CrawlGoalHoldOn" }, StringSplitOptions.None).Length - 1, Is.EqualTo(1), "one read in the goal file: the judge branch");
 			Assert.That(Planner(), Does.Not.Contain("CrawlGoalHoldOn"), "the planner file only notes causes; it decides nothing with the row");
@@ -107,7 +108,13 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Planner(),
 				Does.Contain("crawlParkedUntil[Target.Value.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;\n\t\t\tNoteCrawlParkWhy(Target.Value.Index, CrawlGoalHold.BlockedNoForward);"));
 			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlLink01.cs"),
-				Does.Contain("crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;\n\t\t\tNoteCrawlParkWhy(target.Index, CrawlGoalHold.BlockedNoForward);"));
+				Does.Contain("crawlParkedUntil[target.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;\n\t\t\tNoteCrawlParkWhy(target.Index, CrawlGoalHold.InReachParked);"),
+				"review N2: the in-reach park is not a no-forward block");
+			Assert.That(CrawlGoalHold.InReachParked, Is.EqualTo("in_reach_parked"));
+			Assert.That(CrawlGoalHold.Release(new Facts(false, CrawlGoalHold.InReachParked, false, false, false, false, false, false)), Is.EqualTo("in_reach_parked"));
+
+			// Review N3: a goal an own refinery serves is released as reached and writes no crawl_goal_lost row.
+			Assert.That(Hold(), Does.Contain("if (!present && !CrawlGoalHold.IsServed(reason))\n\t\t\t\tRecordCrawlGoalLost(goalIndex);"));
 
 			// A park for another reason (stall, pause bound, lost links) clears the note, so an old reason is never reused.
 			Assert.That(Planner(), Does.Contain("crawlParkedUntil[idx] = tick + Info.CrawlStickyExpiryTicks;\n\t\t\tcrawlParkWhy.Remove(idx);"));

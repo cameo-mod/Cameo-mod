@@ -26,6 +26,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public const string ContestedParked = "contested_parked";
 		public const string BlockedNoForward = "blocked_no_forward";
 		public const string BlockedNoPath = "blocked_no_path";
+
+		/// <summary>The park of a goal whose edge is in the claim reach while no link can be placed (in_reach_no_link). Not a block: the acceptance read counts it apart (review N2).</summary>
+		public const string InReachParked = "in_reach_parked";
 		public const string Unreachable = "unreachable";
 
 		/// <summary>What the plan knows about the committed goal. Every member is a fact the planner already holds; none is hidden enemy state.</summary>

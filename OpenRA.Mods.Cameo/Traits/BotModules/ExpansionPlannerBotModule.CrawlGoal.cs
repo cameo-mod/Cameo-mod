@@ -243,9 +243,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return true;
 			}
 
-			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock, crawlOwnQueueRefused))
+			// S2-d (audit item 14): with crawl_goal_hold on, a repeated own-queue refusal freezes the clock within a budget per goal; it no longer restarts it for ever.
+			if (CrawlOwnQueueRefusalBounded())
 				return false;
 
+			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock, crawlOwnQueueRefused))
+			{
+				crawlStarveClock.NotHeld();
+				return false;
+			}
+
+			crawlStarveClock.NoteOwnWork(crawlCommitIndex, world.WorldTick);
 			crawlProgressTick = world.WorldTick;
 			return true;
 		}
@@ -259,6 +267,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (!CrawlGoalCommitOn || crawlCommitIndex < 0 || !CrawlDecisionLogOn)
 				return;
+
+			RecordCrawlOwnStall(crawlCommitIndex);
 
 			RecordCrawlGoal("crawl_goal_release", HoldReleaseReason(reason), crawlCommitIndex, -1, -1, CrawlCommitMarginLearned);
 		}

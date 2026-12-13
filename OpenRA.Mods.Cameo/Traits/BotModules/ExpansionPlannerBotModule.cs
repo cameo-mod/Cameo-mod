@@ -1517,6 +1517,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				crawlProgressDist = dist;
 				crawlProgressTick = tick;
 				crawlParityHold.OnProgress(tick); // R4: only progress gives the parity hold its budget back
+				crawlStarveClock.OnProgress(); // S2-d: and the own-queue budget
 				return;
 			}
 
