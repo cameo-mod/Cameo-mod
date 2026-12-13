@@ -5052,6 +5052,7 @@ Player:
 		RequiresCondition: genericbot && personality-rush
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
@@ -5325,6 +5326,7 @@ Player:
 		RequiresCondition: genericbot && personality-turtle
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
@@ -5595,6 +5597,7 @@ Player:
 		RequiresCondition: genericbot && personality-tech
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
@@ -5864,6 +5867,7 @@ Player:
 		RequiresCondition: genericbot && personality-expansion
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
@@ -6132,6 +6136,7 @@ Player:
 		RequiresCondition: genericbot && personality-steamroller
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
@@ -6399,6 +6404,7 @@ Player:
 		RequiresCondition: genericbot && personality-guerrilla
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
