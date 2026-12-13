@@ -50,8 +50,8 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void EngineTextDropsTheFirstNumber()
 		{
-			// Documents the cause: the engine's plural selector prints "Hard AI" for 1; the override above fixes it.
-			Assert.That(Enumerated(EngineText, 1), Is.EqualTo("Hard AI"));
+			// Documents the cause: the engine's plural selector prints "Hard AI " (the trailing space is the empty [zero] branch) for 1; the override above fixes it.
+			Assert.That(Enumerated(EngineText, 1), Is.EqualTo("Hard AI "));
 		}
 	}
 }
