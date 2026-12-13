@@ -269,8 +269,13 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var planner = Planner();
 			var gate = Section(planner, "var parityFloor = BotDifficultyLadder.Scale(", "// (a) the aim must be explored ground");
-			var exempt = gate.IndexOf("parityCoverExempt = !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue);\n\t\t\tif (parityCoverExempt)\n\t\t\t\tparityFloor = 0;", StringComparison.Ordinal);
+			var exempt = gate.IndexOf("parityCoverExempt = !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue);", StringComparison.Ordinal);
 			Assert.That(exempt, Is.GreaterThan(0));
+
+			// CRAWL FULL COMMIT S3 (row crawl_cover_aim) may replace the reading with the one at the aim; the floor is zeroed after that, still before both parity paths.
+			var zeroed = gate.IndexOf("if (parityCoverExempt)\n\t\t\t\tparityFloor = 0;", StringComparison.Ordinal);
+			Assert.That(zeroed, Is.GreaterThan(exempt));
+			Assert.That(gate.IndexOf("if (CrawlParityTeamOn)", StringComparison.Ordinal), Is.GreaterThan(zeroed));
 			Assert.That(gate.IndexOf("var parityCover = frontier.HasValue ? FrontCoverValue(frontier.Value, defences) : 0;", StringComparison.Ordinal), Is.InRange(1, exempt));
 			Assert.That(gate.IndexOf("if (CrawlParityTeamOn)", StringComparison.Ordinal), Is.GreaterThan(exempt), "the floor is zeroed before the team path and the legacy path read it");
 

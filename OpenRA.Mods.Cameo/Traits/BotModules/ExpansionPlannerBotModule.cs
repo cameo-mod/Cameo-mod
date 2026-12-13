@@ -364,6 +364,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Prior of the learned knob crawl.team_claim_stale_ticks (bounds 750..3000): ticks without route progress after which a published crawl goal claim lapses for allies.")]
 		public readonly int CrawlTeamClaimStaleTicks = 1500;
 
+		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_cover_aim; CRAWL_FULL_COMMIT_DESIGN_02 D5 iv): the MIDDLE-01 parity exemption reads the own defence cover at the aim (the cell the next",
+			"crawl link lands on), not at the frontier. A tower at the crawl's own head no longer exempts the next link beyond it. Needs UseCrawlSafety. Off = the cover is read at the frontier.")]
+		public readonly bool CrawlCoverAim = false;
+
+		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_admission_corridor; D5 ii): the contested-front gate reads the highest remembered threat on the crawl route nodes from the farthest",
+			"attached node to the goal, not only at the frontier and the aim. With CrawlCoverAim a link that lands inside own cover passes the guard test. Needs UseCrawlSafety.",
+			"Off = the threat is read at the frontier and the aim.")]
+		public readonly bool CrawlAdmissionCorridor = false;
+
+		[Desc("Prior of the learned knob crawl.corridor_sample_nodes (bounds 4..16): how many route nodes the corridor threat reading samples.")]
+		public readonly int CrawlCorridorSampleNodes = 8;
+
 		[Desc("CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4): the queue probes the crawl's forward search before it claims the link.",
 			"A proven exhaustion refuses the claim of the crawl want, so the cash stays and the QUEUE-BUSY rescue starts the next legal item by need (the target parks as CrawlLinkNoAdvance does); when the rescue finds nothing,",
 			"the link starts as on master if it is affordable and a legal base cell exists. A found cell is re-tested and reused at placement (row crawl_link_probe). Only on a queue whose QUEUE-BUSY rescue is on.",
@@ -6066,6 +6078,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// MIDDLE-01: inside the own defence cover the parity gate does not apply (floor 0 never blocks, on both paths below); the contested-front gates (b)+(c) still run.
 			var parityCover = frontier.HasValue ? FrontCoverValue(frontier.Value, defences) : 0;
 			parityCoverExempt = !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue);
+
+			// CRAWL FULL COMMIT S3 (row crawl_cover_aim, D5 iv): the exemption is read at the aim; a tower at the crawl's own head does not exempt the next link beyond it.
+			if (CrawlCoverAimOn)
+				parityCoverExempt = ParityCoverExemptAtAim(defences);
+
 			if (parityCoverExempt)
 				parityFloor = 0;
 
@@ -6101,6 +6118,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (crawlTargetEdge.HasValue)
 					threat = Math.Max(threat, threatProviders.MergedThreatAt(crawlTargetEdge.Value));
 
+				// CRAWL FULL COMMIT S3 (row crawl_admission_corridor, D5 ii): the highest remembered threat on the route nodes to the goal counts, not only the two ends.
+				var corridorOn = CrawlAdmissionCorridorOn;
+				if (corridorOn)
+					threat = Math.Max(threat, CrawlCorridorThreat());
+
 				if (threat > 0)
 				{
 					var cover = FrontCoverValue(frontier.Value, defences);
@@ -6111,6 +6133,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						safetyThreatRefused = true;
 						return RefuseSafety($"front uncovered ({cover}<{Info.FrontCoverMinValue})");
 					}
+
+					// D5 (ii): a link that lands inside existing cover is not held by the guard test (row crawl_cover_aim reads the cover at the aim).
+					if (corridorOn && CrawlCorridorCoverLifts(threat, defences))
+						return true;
 
 					var guardRadiusSq = (long)Info.GuardRadiusCells * Info.GuardRadiusCells;
 					var guard = guards.Where(g => (g.Cell - frontier.Value).LengthSquared <= guardRadiusSq).Sum(g => g.Value);
