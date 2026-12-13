@@ -321,7 +321,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("public readonly bool UnitAffordWeight = false;"));
 			Assert.That(u, Does.Contain("public readonly bool HarvPaygo = false;"));
 			Assert.That(u, Does.Contain("public readonly bool McvPaygo = false;"));
-				Assert.That(u, Does.Contain("public readonly bool McvPaygoNoCash = false;"));
+			Assert.That(u, Does.Contain("public readonly bool McvPaygoNoCash = false;"));
 			Assert.That(u, Does.Contain("public readonly int UnitAffordWeightPercent = 200;"));
 			Assert.That(u, Does.Contain("public readonly int McvExpansionCash = 1000;"));
 
@@ -329,7 +329,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(p, Does.Contain("bool UnitAffordOn => switchesActive && Info.UnitAffordWeight && !ablateUnitAfford.Off(player, AblationIds.UnitAffordWeight);"));
 			Assert.That(p, Does.Contain("bool HarvPaygoOn => switchesActive && Info.HarvPaygo && !ablateHarvPaygo.Off(player, AblationIds.HarvPaygo);"));
 			Assert.That(p, Does.Contain("bool McvPaygoOn => switchesActive && Info.McvPaygo && !ablateMcvPaygo.Off(player, AblationIds.McvPaygo);"));
-				Assert.That(p, Does.Contain("bool McvNoCashOn => switchesActive && Info.McvPaygoNoCash && !ablateMcvNoCash.Off(player, AblationIds.McvPaygoNoCash);"));
+			Assert.That(p, Does.Contain("bool McvNoCashOn => switchesActive && Info.McvPaygoNoCash && !ablateMcvNoCash.Off(player, AblationIds.McvPaygoNoCash);"));
 		}
 
 		[Test]

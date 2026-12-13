@@ -455,7 +455,7 @@ namespace OpenRA.Mods.CA.Traits
 			"pay-as-you-go. At most one MCV in production. Gated by SwitchCondition; row mcv_paygo.")]
 		public readonly bool McvPaygo = false;
 
-		[Desc("NW-REGRESS-01 fix 1: the PRIOR of the learned cash an expansion MCV counts as and needs to start (knob ub.mcv_expand_cash). 1000 (USER 11-28).")]
+		[Desc("NW-REGRESS-01 fix 1: the PRIOR of the learned cash an expansion MCV counts as and needs to start (knob ub.mcv_expand_cash). 1000 (USER 11-28). Not read while mcv_paygo_no_cash is armed (MCV-PAYGO-CASH-01).")]
 		public readonly int McvExpansionCash = 1000;
 
 		[Desc("MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs only the live long-range opportunity, not the expansion cash. The delay, the opportunity and the single-MCV checks stay. Gated by SwitchCondition; row mcv_paygo_no_cash.")]

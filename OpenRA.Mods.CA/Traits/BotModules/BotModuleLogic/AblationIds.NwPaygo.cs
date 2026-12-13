@@ -20,7 +20,7 @@ namespace OpenRA.Mods.CA.Traits
 		// Harvesters are always built: no bank minimum on the target path, and a waiting harvester request skips the full price, the pause votes and the reserve (the over-cap guard stays).
 		public const string HarvPaygo = "harv_paygo";
 
-		// Construction MCVs: a rebuild (no yard) always starts; an expansion MCV counts as 1000 credits and starts only with that much cash; then it builds pay-as-you-go. At most one MCV in production.
+		// Construction MCVs: a rebuild (no yard) always starts; an expansion MCV counts as 1000 credits and starts only with that much cash (the cash term is dropped under mcv_paygo_no_cash); then it builds pay-as-you-go. At most one MCV in production.
 		public const string McvPaygo = "mcv_paygo";
 
 		// MCV-PAYGO-CASH-01 (PROD-R06-01, USER 12-12 pay-as-you-go): an expansion MCV needs the live long-range opportunity only, not the expansion cash. Off in code; armed in the generic block of ai.yaml.
