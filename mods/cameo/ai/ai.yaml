@@ -5052,8 +5052,6 @@ Player:
 		RequiresCondition: genericbot && personality-rush
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
-		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
-		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -5326,8 +5324,6 @@ Player:
 		RequiresCondition: genericbot && personality-turtle
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
-		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
-		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -5597,8 +5593,6 @@ Player:
 		RequiresCondition: genericbot && personality-tech
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
-		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
-		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -5867,8 +5861,6 @@ Player:
 		RequiresCondition: genericbot && personality-expansion
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
-		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
-		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -6136,8 +6128,6 @@ Player:
 		RequiresCondition: genericbot && personality-steamroller
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
-		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
-		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -6404,8 +6394,6 @@ Player:
 		RequiresCondition: genericbot && personality-guerrilla
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
-		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
-		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
