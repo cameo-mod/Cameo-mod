@@ -14,8 +14,8 @@ using NUnit.Framework;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// Orchestrator 12-13 (per-candidate scans): BuildLimitCountFor and CanBuildMoreOfAircraft run once per candidate; their world
-	// walks are read once per world tick instead. Source pins only: the admit/reject equivalence on a fixture is not compiled here.
+	// Orchestrator 12-13 (per-candidate scans): BuildLimitCountFor and CanBuildMoreOfAircraft run once per candidate. Their world walks
+	// are read once per world tick through BuildLimitTallyCA and TickCacheCA. The admit/reject equivalence is in ScanTickEquivalenceTest.
 	[TestFixture]
 	public sealed class PerfUbScanTickTest
 	{
@@ -28,6 +28,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var count = Section(u, "int BuildLimitCountFor(ActorInfo item)", "Dictionary<string, int> BuildLimitTallyNow()");
 			Assert.That(count, Does.Not.Contain("world."), "no world walk per candidate");
 			Assert.That(count, Does.Contain("BuildLimitTallyNow()"));
+			Assert.That(count, Does.Contain("BuildLimitTallyCA.CountFor(tally, item.Name, reserved)"));
 		}
 
 		[Test]
@@ -37,7 +38,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var tally = Section(u, "Dictionary<string, int> BuildLimitTallyNow()", "void ServeUpgradeQueues(IBot bot)");
 			Assert.That(tally, Does.Contain("if (buildLimitTallyTick == world.WorldTick)"));
 			Assert.That(tally, Does.Contain("foreach (var a in world.ActorsHavingTrait<Buildable>())"));
+			Assert.That(tally, Does.Contain("BuildLimitTallyCA.CountOwned(buildLimitTally, a.Info.Name);"));
 			Assert.That(tally, Does.Contain("foreach (var pair in AIUtils.SharedQueues(world))"));
+			Assert.That(tally, Does.Contain("BuildLimitTallyCA.CountOwned(buildLimitTally, queued.Item);"));
 			Assert.That(tally, Does.Contain("world.ActorsWithTrait<IBuildLimitReservations>()"));
 		}
 
@@ -52,12 +55,16 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheAircraftCachesRollOncePerWorldTick()
+		public void TheAircraftReadsGoThroughTheTickCaches()
 		{
 			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
-			var roll = Section(u, "void AircraftScanTickRoll()", "List<Actor> AlliedAircraftNow()");
-			Assert.That(roll, Does.Contain("if (aircraftScanTick == world.WorldTick)"));
-			Assert.That(roll, Does.Contain("queuedAircraftNow.Clear();"));
+			Assert.That(u, Does.Contain("readonly TickCacheCA<List<Actor>> alliedAircraftCache = new();"));
+			var allied = Section(u, "List<Actor> AlliedAircraftNow()", "List<string> QueuedAircraftNow(bool ownOnly)");
+			Assert.That(allied, Does.Contain("alliedAircraftCache.Get(world.WorldTick"));
+			var queued = Section(u, "List<string> QueuedAircraftNow(bool ownOnly)", "int EnemyAirThreatCountNow()");
+			Assert.That(queued, Does.Contain("(ownOnly ? queuedOwnAircraftCache : queuedAllAircraftCache).Get(world.WorldTick"));
+			Assert.That(u, Does.Contain("int EnemyAirThreatCountNow() => enemyAirThreatCache.Get(world.WorldTick, EnemyAirThreatCount);"));
+			Assert.That(u, Does.Not.Contain("AircraftScanTickRoll"), "the hand-rolled tick fields are gone");
 		}
 
 		static string Section(string text, string from, string to)

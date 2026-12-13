@@ -2011,7 +2011,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var r in buildLimitReservers)
 				reserved += r.ReservedCount(item);
 
-			return tally.GetValueOrDefault(item.Name) + reserved;
+			return BuildLimitTallyCA.CountFor(tally, item.Name, reserved);
 		}
 
 		// The engine's ProductionQueue.BuildLimitCount terms for every name, read once per world tick: owned Buildable actors (the owned
@@ -2031,12 +2031,12 @@ namespace OpenRA.Mods.CA.Traits
 			buildLimitReservers.Clear();
 			foreach (var a in world.ActorsHavingTrait<Buildable>())
 				if (a.Owner == player)
-					buildLimitTally[a.Info.Name] = buildLimitTally.GetValueOrDefault(a.Info.Name) + 1;
+					BuildLimitTallyCA.CountOwned(buildLimitTally, a.Info.Name);
 
 			foreach (var pair in AIUtils.SharedQueues(world))
 				if (pair.Actor.Owner == player)
 					foreach (var queued in pair.Trait.AllQueued())
-						buildLimitTally[queued.Item] = buildLimitTally.GetValueOrDefault(queued.Item) + 1;
+						BuildLimitTallyCA.CountOwned(buildLimitTally, queued.Item);
 
 			foreach (var r in world.ActorsWithTrait<IBuildLimitReservations>())
 				if (r.Actor.Owner == player)
@@ -4287,49 +4287,24 @@ namespace OpenRA.Mods.CA.Traits
 			return result;
 		}
 
-		// Orchestrator 12-13 (per-candidate scans): CanBuildMoreOfAircraft runs once per candidate, so the allied aircraft list, the queued
-		// names per owner scope and the enemy air-threat count are read once per world tick. A bot order shows in no queue until the next tick,
-		// and in-batch emissions are counted by pendingDelta, so within a tick these are the figures each candidate's walk read.
-		int aircraftScanTick = int.MinValue;
-		List<Actor> alliedAircraftNow;
-		readonly Dictionary<bool, List<string>> queuedAircraftNow = new();
-		int? enemyAirThreatNow;
+		// Orchestrator 12-13 (per-candidate scans): CanBuildMoreOfAircraft runs once per candidate, so the allied aircraft, the queued names
+		// per owner scope and the enemy air-threat count are each read once per world tick (TickCacheCA). A bot order shows in no queue
+		// until the next tick, and in-batch emissions are counted by pendingDelta, so within a tick these are the figures each candidate's
+		// walk read.
+		readonly TickCacheCA<List<Actor>> alliedAircraftCache = new();
+		readonly TickCacheCA<List<string>> queuedOwnAircraftCache = new();
+		readonly TickCacheCA<List<string>> queuedAllAircraftCache = new();
+		readonly TickCacheCA<int> enemyAirThreatCache = new();
 
-		void AircraftScanTickRoll()
-		{
-			if (aircraftScanTick == world.WorldTick)
-				return;
+		List<Actor> AlliedAircraftNow() =>
+			alliedAircraftCache.Get(world.WorldTick, () => AIUtils.GetActorsWithTrait<Aircraft>(player.World)
+				.Where(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally || a.Owner == player).ToList());
 
-			aircraftScanTick = world.WorldTick;
-			alliedAircraftNow = null;
-			queuedAircraftNow.Clear();
-			enemyAirThreatNow = null;
-		}
+		// Names of aircraft in production queues, in the same ownOnly scope QueuedAircraft takes.
+		List<string> QueuedAircraftNow(bool ownOnly) =>
+			(ownOnly ? queuedOwnAircraftCache : queuedAllAircraftCache).Get(world.WorldTick, () => QueuedAircraft(ownOnly));
 
-		List<Actor> AlliedAircraftNow()
-		{
-			AircraftScanTickRoll();
-			return alliedAircraftNow ??= AIUtils.GetActorsWithTrait<Aircraft>(player.World)
-				.Where(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally || a.Owner == player).ToList();
-		}
-
-		List<string> QueuedAircraftNow(bool ownOnly)
-		{
-			AircraftScanTickRoll();
-			if (!queuedAircraftNow.TryGetValue(ownOnly, out var names))
-				queuedAircraftNow[ownOnly] = names = QueuedAircraft(ownOnly);
-
-			return names;
-		}
-
-		int EnemyAirThreatCountNow()
-		{
-			AircraftScanTickRoll();
-			if (!enemyAirThreatNow.HasValue)
-				enemyAirThreatNow = EnemyAirThreatCount();
-
-			return enemyAirThreatNow.Value;
-		}
+		int EnemyAirThreatCountNow() => enemyAirThreatCache.Get(world.WorldTick, EnemyAirThreatCount);
 
 		// CA F2p2 / DESIGN 19.5 + FOG-AIR-01 (Opus): with ObservedAirThreats the enemy air threats come from the OBSERVED enemy composition
 		// (fog memory) and from nothing else: no provider, or a provider with nothing seen yet, is 0 - never the omniscient world count.
