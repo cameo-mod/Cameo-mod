@@ -21,6 +21,38 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	/// </summary>
 	public static class RaidRoute
 	{
+		/// <summary>
+		/// RAID-PATH-THREAT-01 PERF-06: the deterministic per-tick count of engine path searches the raid squads of one seat may start. A search asks <see cref="Take"/>; at the cap the caller defers to the next tick (no hold, no incident).
+		/// Free of world state so it can be tested.
+		/// </summary>
+		public sealed class SearchBudget
+		{
+			int tick = -1;
+			int used;
+
+			/// <summary>The searches started in <paramref name="now"/> (0 for any other tick).</summary>
+			public int Used(int now) => tick == now ? used : 0;
+
+			/// <summary>True when a search may start in <paramref name="now"/> (does not count it).</summary>
+			public bool Left(int now, int cap) => Used(now) < Math.Max(0, cap);
+
+			/// <summary>Counts one search in <paramref name="now"/> and returns true, or returns false at the cap.</summary>
+			public bool Take(int now, int cap)
+			{
+				if (tick != now)
+				{
+					tick = now;
+					used = 0;
+				}
+
+				if (used >= Math.Max(0, cap))
+					return false;
+
+				used++;
+				return true;
+			}
+		}
+
 		/// <summary>The length of one orthogonal and one diagonal step in world distance units (1024 per cell).</summary>
 		public const int OrthogonalStep = 1024;
 		public const int DiagonalStep = 1448;

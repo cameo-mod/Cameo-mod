@@ -182,25 +182,51 @@ namespace OpenRA.Mods.CA.Traits
 
 			var plans = new List<(SquadCA Squad, RaidRoutePlan Plan, int Value)>();
 			RaidRoutePlan firstHold = null;
+			var deferred = 0;
+			var searchesBefore = raidSearchBudget.Used(now);
+			if (raidPlanMemo.Count > 0)
+				foreach (var stale in raidPlanMemo.Where(kv => now - kv.Value.Tick > RaidPlanMemoTicks).Select(kv => kv.Key).ToList())
+					raidPlanMemo.Remove(stale);
+
 			foreach (var s in squads)
 			{
 				var movers = RaidMovers(s);
 				if (movers.Count == 0)
 					continue;
 
-				var plan = RaidPlanRoute(movers, cand.Cell, ceiling);
+				// PERF-06: a plan an earlier evaluation of this tick window already made for the same cell and ceiling is reused; a squad the search budget turned away waits for the next tick (no hold, no incident).
+				RaidRoutePlan plan;
+				if (RaidPathThreatOn && raidPlanMemo.TryGetValue(s, out var memo) && memo.Cell == cand.Cell && memo.Ceiling == ceiling && now - memo.Tick <= RaidPlanMemoTicks)
+					plan = memo.Plan;
+				else
+				{
+					plan = RaidPlanRoute(movers, cand.Cell, ceiling);
+					if (plan.Deferred)
+					{
+						deferred++;
+						continue;
+					}
+
+					if (RaidPathThreatOn && plan.Ok)
+						raidPlanMemo[s] = (now, cand.Cell, ceiling, plan);
+				}
+
 				if (plan.Ok)
 					plans.Add((s, plan, SquadValueOf(s)));
 				else
 					firstHold ??= plan;
 			}
 
+			if (deferred > 0)
+				raidNextEvalTick = now + 1;
+
 			if (plans.Count == 0)
 			{
 				if (firstHold != null)
 				{
 					RaidAskScout(firstHold.ScoutAim, now);
-					raidNextEvalTick = now + RaidValue(RaidKey.MoveRefresh);
+					if (deferred == 0)
+						raidNextEvalTick = now + RaidValue(RaidKey.MoveRefresh);
 					RaidRow(picker, "raid_harv_route", "hold: " + firstHold.Hold + " target=" + cand.TargetId + " aim=" + firstHold.ScoutAim.Count);
 				}
 
@@ -271,13 +297,14 @@ namespace OpenRA.Mods.CA.Traits
 					RaidProposeTarget(team, cand.TargetId, (int)Math.Min(req, int.MaxValue), cand.Cell, now, now);
 			}
 
-			RaidRow(picker, "raid_harv_pick", decision + " target=" + cand.TargetId + " req=" + req + " squads=" + members.Count + "/" + squads.Count + " allies=" + allies);
+			RaidRow(picker, "raid_harv_pick", decision + " target=" + cand.TargetId + " req=" + req + " squads=" + members.Count + "/" + squads.Count + " allies=" + allies + " searches=" + (raidSearchBudget.Used(now) - searchesBefore) + " deferred=" + deferred);
 			if (decision is not (RaidLaunch.Solo or RaidLaunch.Join))
 				return false;
 
 			// The package value is the gate's value: every waypoint of every member must pass with it.
 			var packageValue = members.Sum(m => m.Value);
-			if (members.Any(m => m.Plan.GateCells.Any(wp => !PassesRiskGate(wp, packageValue))))
+			Func<CPos, bool> packagePasses = c => PassesRiskGate(c, packageValue);
+			if (members.Any(m => RaidRoute.FirstFailing(m.Plan.GateCells, packagePasses) >= 0))
 			{
 				RaidRow(picker, "raid_harv_route", "hold: package risk target=" + cand.TargetId);
 				return false;
@@ -583,6 +610,10 @@ namespace OpenRA.Mods.CA.Traits
 				RaidRow(squad, "raid_harv_route", "replan: new risk on the remaining route target=" + run.TargetId);
 			}
 
+			// PERF-06: the search budget of this tick is spent; the order is still due next tick (no hold, no incident).
+			if (RaidPathThreatOn && !raidSearchBudget.Left(now, RaidSearchesPerTick))
+				return;
+
 			var plan = RaidPlanRoute(movers, dest, run.PackageValue);
 			if (!plan.Ok)
 			{
@@ -626,6 +657,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			var probe = run.Probes[run.ProbeIndex % run.Probes.Count];
 			if (run.LastOrderTick >= 0 && RaidCheb(leadCell, probe) > 2 && !lead.IsIdle)
+				return;
+
+			// PERF-06: no search budget left this tick; nothing below has been changed yet, so the probe is planned on the next tick.
+			if (RaidPathThreatOn && !raidSearchBudget.Left(now, RaidSearchesPerTick))
 				return;
 
 			if (run.LastOrderTick >= 0)

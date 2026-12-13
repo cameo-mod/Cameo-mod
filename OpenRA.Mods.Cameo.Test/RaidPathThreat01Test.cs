@@ -159,6 +159,33 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void NCandidatesOverTheCapInOneTickProduceExactlyCapSearches()
+		{
+			var budget = new RaidRoute.SearchBudget();
+			var granted = Enumerable.Range(0, 10).Count(_ => budget.Take(500, 3));
+			Assert.That(granted, Is.EqualTo(3), "exactly the cap");
+			Assert.That(budget.Used(500), Is.EqualTo(3));
+			Assert.That(budget.Left(500, 3), Is.False, "the peek agrees: nothing left, and peeking does not count");
+			Assert.That(budget.Used(500), Is.EqualTo(3));
+			Assert.That(budget.Used(501), Is.EqualTo(0), "another tick reads 0");
+			Assert.That(Enumerable.Range(0, 10).Count(_ => budget.Take(501, 3)), Is.EqualTo(3), "a new tick starts again from 0: the deferred ones go on");
+			Assert.That(new RaidRoute.SearchBudget().Take(1, 0), Is.False, "a cap of 0 grants nothing");
+		}
+
+		[Test]
+		public void ADeferredSearchIsNeitherAHoldNorAnIncidentAndPlansAreReused()
+		{
+			var plan = RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarv.cs");
+			Assert.That(plan, Does.Contain("if (threatAware && !raidSearchBudget.Take(World.WorldTick, RaidSearchesPerTick))"));
+			Assert.That(plan, Does.Contain("plan.Deferred = true;"));
+			var run = RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarvRun.cs");
+			Assert.That(run, Does.Contain("if (plan.Deferred)\n\t\t\t\t\t{\n\t\t\t\t\t\tdeferred++;\n\t\t\t\t\t\tcontinue;"), "skipped, never a firstHold");
+			Assert.That(run, Does.Contain("if (RaidPathThreatOn && !raidSearchBudget.Left(now, RaidSearchesPerTick))\n\t\t\t\treturn;"), "the travel step and the recon step return before any state change or incident");
+			Assert.That(run, Does.Contain("\" searches=\" + (raidSearchBudget.Used(now) - searchesBefore) + \" deferred=\" + deferred"), "the per-call search count is on the pick line");
+			Assert.That(run, Does.Contain("Func<CPos, bool> packagePasses = c => PassesRiskGate(c, packageValue);"), "one delegate for the package re-gate");
+		}
+
+		[Test]
 		public void TheRowIsOffInCodeAndKeepsTheOldRouteBehindTheLatch()
 		{
 			var info = RepoFile(Bots + "SquadManagerBotModuleCAInfo.RaidPathThreat.cs");

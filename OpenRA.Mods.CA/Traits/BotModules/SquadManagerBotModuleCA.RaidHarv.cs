@@ -29,6 +29,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The cells the risk gate reads for this plan: the waypoints, and with raid_path_threat on also the 4-cell samples of the whole route (RaidHarvRun re-gates the package on these).</summary>
 		public List<CPos> GateCells = new();
+
+		/// <summary>RAID-PATH-THREAT-01 PERF-06: the per-tick search budget was spent; no search ran, so this is neither a hold nor an incident. The caller retries on the next tick.</summary>
+		public bool Deferred;
 #if CAMEO_DEV_LOGGING
 		/// <summary>DEV only (raid.waypoint_spacing): the whole explored lane the waypoints were cut from, start first (every waypoint is a cell of it).</summary>
 		public List<CPos> Lane = new();
@@ -67,6 +70,13 @@ namespace OpenRA.Mods.CA.Traits
 		int raidThreatBlocksTick = -1;
 		public const string RaidPathThreatKnob = "raid.path_threat_k";
 		const int RaidThreatBlockShift = 2;
+
+		// PERF-06 (a fixed perf budget, not behaviour): at most this many engine path searches per tick across all raid squads of a seat. The plans of an evaluation that ran into the cap
+		// are kept for RaidPlanMemoTicks so the next tick only searches the squads that were deferred.
+		const int RaidSearchesPerTick = 3;
+		const int RaidPlanMemoTicks = 16;
+		readonly RaidRoute.SearchBudget raidSearchBudget = new();
+		readonly Dictionary<SquadCA, (int Tick, CPos Cell, int Ceiling, RaidRoutePlan Plan)> raidPlanMemo = new();
 		List<CPos> raidScoutCells = new();
 		int raidScoutTick = -1;
 
@@ -286,6 +296,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			raidPathFinder ??= World.WorldActor.Trait<IPathFinder>();
 			var threatAware = RaidPathThreatOn;
+			if (threatAware && !raidSearchBudget.Take(World.WorldTick, RaidSearchesPerTick))
+			{
+				plan.Deferred = true;
+				plan.Hold = "search budget";
+				return plan;
+			}
+
 			var nowTick = World.WorldTick;
 			Func<CPos, int> searchCost;
 			if (threatAware)
