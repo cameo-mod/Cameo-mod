@@ -108,8 +108,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// M14 bandit same-arm: three allied bots collapsed onto one stream because
 		// the pre-spawn salt (ClientIndex) is shared by every host-owned/map player —
-		// engine sets it to the admin's index. The salt is now the World.Players slot
-		// index, which is distinct per player and exists before any PlayerActor spawns,
+		// engine sets it to the admin's index. The production salt is now the FNV-1a hash of the
+		// player's InternalName (BOTRNG-SALT-01): distinct per player, and it exists before any PlayerActor spawns,
 		// so a first call that happens pre-spawn can never memoize a colliding seed.
 		[Test]
 		public void AlliedBotsGetDistinctStreamsForSameModuleKey()

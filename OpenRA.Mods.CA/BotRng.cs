@@ -36,13 +36,16 @@ namespace OpenRA.Mods.CA
 	/// runtime-derived or machine-dependent string, or cross-client seeds would diverge.
 	/// </para>
 	/// <para>
-	/// The per-player salt is the player's position in <c>World.Players</c>: unique per
-	/// player, fixed at world creation, identical on every client, and — critically —
-	/// independent of spawn timing. Neither <c>PlayerActor.ActorID</c> nor
-	/// <c>ClientIndex</c> is safe: <c>PlayerActor</c> is null until first spawn (so a
-	/// first-call fallback would be memoized forever), and engine map/host-owned players
-	/// all report the admin's <c>ClientIndex</c> ("Owned by the host"), which is exactly
-	/// what collapsed allied bots onto one seed in the M14 bandit same-arm finding.
+	/// The per-player salt is the FNV-1a hash of the player's <c>InternalName</c> (its
+	/// PlayerReference name). It is set in the <c>Player</c> constructor, identical on every
+	/// client, unique per world (the engine keys <c>PlayerMask</c> on it), and available before
+	/// <c>World.SetPlayers</c>. The old salt, the player's index in <c>World.Players</c>, was -1
+	/// for a Player constructed before <c>SetPlayers</c> (GarrisonDefenseBotModule's constructor
+	/// draws from BotRng), so every bot got index 0 and one memoized seed: all bots shared one
+	/// stream (BOTRNG-SALT-01). <c>PlayerActor.ActorID</c> is null until first spawn, so a
+	/// first-call fallback would be memoized forever. <c>ClientIndex</c> is not safe either: engine
+	/// map/host-owned players all report the admin's index, the collapse behind the M14 bandit
+	/// same-arm finding.
 	/// </para>
 	/// <para>
 	/// Synced world state must still use <c>World.SharedRandom</c> (mirrored on all clients).
@@ -91,7 +94,20 @@ namespace OpenRA.Mods.CA
 		static int PlayerSeed(Player p)
 		{
 			var lobbySeed = p.World.LobbyInfo.GlobalSettings.RandomSeed;
-			return PlayerSeed(lobbySeed, Array.IndexOf(p.World.Players, p) + 1);
+			return PlayerSeed(lobbySeed, PlayerSalt(p.InternalName));
+		}
+
+		/// <summary>
+		/// The per-player salt: FNV-1a of the player's InternalName (the PlayerReference name).
+		/// Stable across clients and available at construction, before World.SetPlayers.
+		/// An empty name has no stable salt: it fails loud rather than memoizing a shared seed.
+		/// </summary>
+		public static int PlayerSalt(string internalName)
+		{
+			if (string.IsNullOrEmpty(internalName))
+				throw new InvalidOperationException("BotRng: the bot player has no InternalName, so it has no stable seed salt.");
+
+			return unchecked((int)Fnv1a(internalName));
 		}
 
 		/// <summary>
