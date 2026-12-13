@@ -3968,8 +3968,8 @@ Player:
 		GarrisonAllScout: true
 		# GARRISON-ALL slice 3 (row gc_demand_01): the garrison infantry request covers all open houses (at most the claim cap), capped by the learned ga.request_cap.
 		GarrisonAllDemand: true
-		# GARRISON-FIT-01 (row gc_garrison_fit): fill each garrison with the nearest walker that fits, not stop at the nearest one that does not. Off until the Orchestrator arms it.
-		GarrisonFitNearest: false
+		# GARRISON-FIT-01 (row gc_garrison_fit): ARMED by Orchestrator ruling. Fill each garrison with the nearest walker that fits, not stop at the nearest one that does not. Off = the old fill (ablate row gc_garrison_fit).
+		GarrisonFitNearest: true
 	# The line-of-death fix (AI_ARCHITECTURE 12.7a, CV concave unified with ATK-1): a Rush squad that
 	# meets the enemy deploys into a range-matched concave arc (ConcaveEvalCA: per-member radius =
 	# enemy front depth + own range + margin, wider for bigger armies) and commits with staggered

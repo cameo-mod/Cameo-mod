@@ -11,6 +11,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Dev;
@@ -20,12 +21,23 @@ namespace OpenRA.Mods.Cameo.Test
 {
 	/// <summary>
 	/// GARRISON-FIT-01: the garrison fill takes the nearest walker that fits the capacity left, instead of stopping at the nearest walker when that one does not fit.
-	/// The switch is off in code and armed later by the Orchestrator; the ablation row is gc_garrison_fit. Static pins only: the fill runs inside the bot tick.
+	/// The switch is off in code, armed in ai.yaml (Orchestrator ruling), and has its spec row gc_garrison_fit in tools/ai/increment_switches.yaml; the ablation row is gc_garrison_fit.
+	/// Static pins only: the fill runs inside the bot tick.
 	/// </summary>
 	[TestFixture]
 	public sealed class GarrisonFit01Test
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		static string RepoFile(string relative)
+		{
+			var dir = new DirectoryInfo(AppContext.BaseDirectory);
+			while (dir != null && !File.Exists(Path.Combine(dir.FullName, "mod.config")))
+				dir = dir.Parent;
+
+			Assert.That(dir, Is.Not.Null, "repository root (mod.config) not found above " + AppContext.BaseDirectory);
+			return File.ReadAllText(Path.Combine(dir.FullName, relative)).Replace("\r\n", "\n");
+		}
 
 		[Test]
 		public void TheSwitchIsOffInCode()
@@ -58,14 +70,13 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheSwitchRowIsInTheGarrisonContestBlockAndStaysOff()
+		public void TheSwitchIsArmedInAiYamlAndHasItsSpecRow()
 		{
-			var yaml = Source("packaging/ai.yaml").Split('\n');
-			var start = Array.FindIndex(yaml, l => l == "\tGarrisonContestBotModule:");
-			Assert.That(start, Is.GreaterThanOrEqualTo(0), "the GarrisonContestBotModule block");
-			var end = Array.FindIndex(yaml, start + 1, l => !l.StartsWith("\t\t") && l.Length > 0 && !l.StartsWith("\t#"));
-			var block = yaml.Skip(start).Take(end - start).ToArray();
-			Assert.That(block, Does.Contain("\t\tGarrisonFitNearest: false"));
+			// Exactly one armed row: the key is unique to the GarrisonContestBotModule block.
+			Assert.That(Regex.Matches(RepoFile("mods/cameo/ai/ai.yaml"), @"(?m)^\t\tGarrisonFitNearest: true$").Count, Is.EqualTo(1));
+			var inc = RepoFile("tools/ai/increment_switches.yaml");
+			Assert.That(inc, Does.Contain("gc_garrison_fit: capability"));
+			Assert.That(inc, Does.Contain("GarrisonFitNearest: true"));
 		}
 	}
 }
