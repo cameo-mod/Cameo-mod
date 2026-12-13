@@ -857,8 +857,8 @@ learnables:
         switch: unscheduled
         state: wired_inert_without_provider
     ub.opening_defence_need:
-        rank: 313
-        name: Number of opening defence units started while the refinery hold is on (M8-CASHGATE-01, ablation row paygo_opening_defence; a quantity cap that replaces the starting-cash budget)
+        rank: 322
+        name: Number of opening defence units started while the refinery hold is on (M8-CASHGATE-01, ablation row paygo_opening_defence; a quantity cap that replaces the starting-cash budget; the prior of 3 units is a design prior, not measured)
         owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.M8CashGate.cs:UnitBuilderBotModuleCA
         knob: OpeningDefenceNeedUnits
         bounds: min=0,max=12,safety_floor=0,unit=units
