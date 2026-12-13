@@ -1,40 +1,62 @@
 #!/usr/bin/env python3
 """DET-LINT-01 stage 1: a determinism lint for the mod's C# sources (stdlib only, text-based).
 
-Design: pending/DET_LINT_01_DESIGN_HAIKU.md (review PASS; scope and expiry answers applied).
+Design: pending/DET_LINT_01_DESIGN_HAIKU.md. Review: R_HAIKU_SIMAGG_DETLINT_ORCHSUB_01 (4a84185a, FIX FIRST);
+this revision fixes its B1-B4 and B9-B10 items.
 
 Rules:
-  DL1  mutable static state in bot code: a non-const static field that is not readonly, and any static
-       readonly collection or array. Scope: bot decision code (see BOT_SCOPE_*).
+  DL1  mutable static state in bot code: a non-const static field that is not readonly, and a static readonly
+       collection, Random or concurrent collection. Scope: bot decision code (see BOT_SCOPE_*).
   DL2  a World.Players read inside a constructor body. Scope: every Traits/ file.
   DL3  Stopwatch, DateTime, DateTimeOffset or Environment.* (except NewLine) outside CAMEO_DEV_LOGGING. All files.
   DL4  float, double or a float literal in bot decision code, outside CAMEO_DEV_LOGGING. Scope: bot code.
-  DL5  OrderBy or OrderByDescending that feeds First, Last, Take(1) or [0] with no ThenBy. Scope: Traits/ files.
-  DL6  every GetHashCode() call (the reviewer decides seed or key). All files.
+       Files listed in tools/det_lint_float_holders.json are exempt until their expiry date.
+  DL5  OrderBy or OrderByDescending that feeds First, Last, Take(1) or [0] with no ThenBy in the same statement.
+       OrderBy is a stable sort: ties keep the input order, so the hazard is a non-deterministic input order.
+       Scope: Traits/ files.
+  DL6  every GetHashCode() call, including one inside an interpolation hole (the reviewer decides seed or key).
+       All files.
+
+Text handling: comments are removed and string contents are blanked. The code inside the {...} holes of
+interpolated strings ($"...", $@"...", @$"...") is kept, so a call in a hole is seen. A format specifier after a
+top-level ':' in a hole is blanked.
 
 No-new rule: a run fails only on a finding whose key is not in the baseline, on an accepted exemption whose
 expiry date has passed (the finding then counts as new), on an accepted exemption without owner, reason or a
-valid expiry, and on a malformed inline exemption. Unaudited and fix entries are reported and do not fail.
+valid expiry, on a malformed inline exemption, and on a malformed float-holder entry. Unaudited and fix entries
+are reported and do not fail.
 
 Keys: rule | repo-relative path | sha1 prefix of the whitespace-normalised line (without any det-lint comment)
-| ordinal of that text within the file. Line numbers are not part of the key.
+| ordinal of that text within the file. Line numbers are not part of the key. Effects: an identical line inserted
+above an existing one shifts the ordinal, so the old line is reported as new (the count is right, the line is
+not); renaming a file makes every key new. Both are reviewed by hand at each baseline diff.
 
 Exemptions:
-  Baseline entry: status "accepted", with owner, reason and expires (YYYY-MM-DD).
+  Baseline entry: status "accepted", with owner, reason and expires (YYYY-MM-DD, at most MAX_EXPIRY).
   Inline, on the finding's line or the line above:
       // det-lint: allow DL3 owner=<name> reason="<one sentence>" expires=YYYY-MM-DD
+  Float holders: tools/det_lint_float_holders.json has one entry per repo-relative file. It exempts DL4 in
+  that file only, with owner, reason and expires. The exemption is per file, so a new float line in a listed
+  file is not reported until the entry expires.
 
 Modes (run only with the Leader's or Orchestrator's slot word; never during a gate):
   python -I tools/det_lint.py --check
   python -I tools/det_lint.py --write-baseline
   python -I tools/det_lint.py --report
 Options: --root <dir> (default: the parent of this file's folder), --baseline <file> (relative to root),
---today YYYY-MM-DD (for expiry tests).
+--today YYYY-MM-DD (for expiry tests). --check and --report never write a file.
 
-Known limits (stage 1): no parser. Static fields whose initializer contains a parenthesis are not seen by DL1.
-DL2 reads constructor bodies only, not field initializers. DL5 sees a chain only when the First/Last/Take(1)/[0]
-is in the same statement. "#if" is recognised only as exactly "CAMEO_DEV_LOGGING"; "#elif" and "#else" count as
-non-DEV; a file named under OpenRA.Mods.Cameo.Dev/ is wholly DEV.
+Known limits (stage 1, no parser):
+  - properties with accessors are not static fields and are skipped by DL1; a static readonly property with an
+    initializer is skipped too;
+  - DL2 reads constructor bodies only, not field initialisers;
+  - DL5 sees a chain only when First, Last, Take(1) or [0] is in the same statement (within 12 lines); any ThenBy
+    in that span suppresses it;
+  - "#if" counts only when the condition is exactly CAMEO_DEV_LOGGING; "#elif" and "#else" count as non-DEV; a
+    file under OpenRA.Mods.Cameo.Dev/ is wholly DEV;
+  - an inline exemption covers its own line and the line below, for the same rule; an orphan exemption that
+    matches nothing is not reported;
+  - a regular (non-verbatim) string is closed at the end of its line, so an unterminated string hides only that line.
 """
 
 import argparse
@@ -48,7 +70,11 @@ import sys
 RULES = ("DL1", "DL2", "DL3", "DL4", "DL5", "DL6")
 FAIL_STATUSES = ("new", "expired", "expired-inline", "invalid")
 BASELINE_RELPATH = os.path.join("tools", "det_lint_baseline.json")
+FLOAT_HOLDERS_RELPATH = os.path.join("tools", "det_lint_float_holders.json")
 BASELINE_VERSION = 1
+# Ceiling for every exemption expiry (ruling 2026-12-13): the first baseline expires on this date.
+MAX_EXPIRY = datetime.date(2027, 1, 31)
+DATE_FORMAT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 SKIP_DIRS = frozenset(("artifacts", "bin", "obj", ".git", "engine", "TestResults", "node_modules", "fixtures"))
 DEV_WHOLLY_PREFIXES = ("OpenRA.Mods.Cameo.Dev/",)
 BOT_SCOPE_PREFIXES = (
@@ -64,9 +90,14 @@ BOT_SCOPE_FILE_PREFIXES = (
     "OpenRA.Mods.CA/Traits/Player/Bot",
 )
 
-STATIC_PREFIX = re.compile(r"^\s*(?:(?:public|private|protected|internal)\s+)?static\s+(.*)$")
+# DL4 float holders: repo-relative path -> {owner, reason, expires}. main() fills it from FLOAT_HOLDERS_RELPATH.
+DL4_FLOAT_HOLDERS = {}
+
+STATIC_PREFIX = re.compile(r"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|private|protected|internal)\s+)*static\s+(.*)$")
 COLLECTION_TYPE = re.compile(
-    r"\b(ConditionalWeakTable|Dictionary|HashSet|List|Queue|Stack|SortedDictionary|SortedSet|LinkedList)\b|\[\]")
+    r"\b(?:ConditionalWeakTable|Dictionary|HashSet|List|Queue|Stack|SortedDictionary|SortedSet|LinkedList"
+    r"|Random|Concurrent\w*|IDictionary|IList|ISet|ICollection)\b|\[\]")
+TUPLE_FIELD = re.compile(r"^\s*\(.*\)\s+\w+\s*$")
 CLASS_DECL = re.compile(r"\b(?:class|struct)\s+(\w+)")
 CTOR_START = re.compile(r"^\s*(?:(?:public|private|protected|internal)\s+)?([A-Za-z_]\w*)\s*\(")
 PLAYERS_READ = re.compile(r"\.Players\b")
@@ -83,10 +114,12 @@ ATTR = re.compile(r'(owner|reason|expires)=(?:"([^"]*)"|(\S+))')
 
 
 def parse_date(text):
-    """Return the date for a YYYY-MM-DD string, or None."""
+    """Return the date for a strict YYYY-MM-DD string, or None."""
+    if not isinstance(text, str) or DATE_FORMAT.fullmatch(text) is None:
+        return None
     try:
         return datetime.date.fromisoformat(text)
-    except (TypeError, ValueError):
+    except ValueError:
         return None
 
 
@@ -98,10 +131,13 @@ def parse_attrs(text):
 
 
 def valid_exemption(attrs):
-    """An exemption needs a non-empty owner and reason and a parseable expiry date."""
-    if not attrs:
+    """An exemption needs a non-empty owner and reason, and an expiry that is a strict date on or before MAX_EXPIRY."""
+    if not isinstance(attrs, dict) or not attrs:
         return False
-    return bool(attrs.get("owner")) and bool(attrs.get("reason")) and parse_date(attrs.get("expires", "")) is not None
+    expires = parse_date(attrs.get("expires", ""))
+    if expires is None or expires > MAX_EXPIRY:
+        return False
+    return bool(attrs.get("owner")) and bool(attrs.get("reason"))
 
 
 def in_bot_scope(rel):
@@ -118,69 +154,108 @@ def in_traits(rel):
 
 
 def _blank_literals_and_comments(text):
-    """One string per source line: comments removed, string and char literal contents blanked.
+    """One string per source line: comments removed, string contents blanked, and the code inside interpolation
+    holes kept. The line count matches text.split("\\n") so indexes line up with the raw lines.
 
-    The line count matches text.split("\\n"), so indexes line up with the raw lines.
+    Frames on the stack: ["str", interp, verbatim] for a string literal, and ["hole", braces, parens, in_format]
+    for an interpolation hole. Each character is handled once, by the innermost frame.
     """
     out = []
     cur = []
-    state = None  # None, "block", "str", "chr", "verbatim"
-    i = 0
     n = len(text)
+    i = 0
+    block = False  # inside /* ... */
+    stack = []
     while i < n:
         c = text[i]
         if c == "\n":
             out.append("".join(cur))
             cur = []
-            if state in ("str", "chr"):
-                state = None
+            if stack and stack[-1][0] == "str" and not stack[-1][2]:
+                stack.pop()  # a regular string cannot span lines
             i += 1
             continue
-        if state is None:
-            if c == "/" and text.startswith("//", i):
-                end = text.find("\n", i)
-                i = n if end < 0 else end
-                continue
-            if c == "/" and text.startswith("/*", i):
-                state = "block"
-                i += 2
-                continue
-            if c == '"':
-                state = "verbatim" if i > 0 and text[i - 1] == "@" else "str"
-                cur.append('"')
-                i += 1
-                continue
-            if c == "'":
-                state = "chr"
-                cur.append("'")
-                i += 1
-                continue
-            cur.append(c)
-            i += 1
-            continue
-        if state == "block":
+        if block:
             if text.startswith("*/", i):
-                state = None
+                block = False
                 i += 2
             else:
                 i += 1
             continue
-        if state == "verbatim":
+        top = stack[-1] if stack else None
+        if top is not None and top[0] == "str":
+            if c == "\\" and not top[2]:
+                i += 2 if (i + 1 < n and text[i + 1] != "\n") else 1
+                continue
             if c == '"':
-                if i + 1 < n and text[i + 1] == '"':
+                if top[2] and text.startswith('""', i):
                     i += 2
                     continue
-                state = None
+                stack.pop()
                 cur.append('"')
+                i += 1
+                continue
+            if top[1] and c == "{":
+                if text.startswith("{{", i):
+                    i += 2
+                    continue
+                stack.append(["hole", 0, 0, False])
+                cur.append("{")
+                i += 1
+                continue
+            if top[1] and text.startswith("}}", i):
+                i += 2
+                continue
             i += 1
             continue
-        # state is "str" or "chr"
-        if c == "\\" and i + 1 < n and text[i + 1] != "\n":
+        if top is not None and top[0] == "hole" and top[3]:
+            # Format specifier after a top-level ':' in a hole: blanked up to the hole's closing brace.
+            if c == "}":
+                stack.pop()
+                cur.append("}")
+            i += 1
+            continue
+        if c == "/" and text.startswith("//", i):
+            end = text.find("\n", i)
+            i = n if end < 0 else end
+            continue
+        if c == "/" and text.startswith("/*", i):
+            block = True
             i += 2
             continue
-        if (state == "str" and c == '"') or (state == "chr" and c == "'"):
-            state = None
-            cur.append(c)
+        if c == "'":
+            j = i + 1
+            while j < n and text[j] not in "'\n":
+                j += 2 if (text[j] == "\\" and j + 1 < n and text[j + 1] != "\n") else 1
+            i = j + 1 if (j < n and text[j] == "'") else j
+            cur.append("''")
+            continue
+        if c == '"':
+            prev1 = text[i - 1] if i > 0 else ""
+            prev2 = text[i - 2] if i > 1 else ""
+            interp = prev1 == "$" or (prev1 == "@" and prev2 == "$")
+            verbatim = prev1 == "@" or (prev1 == "$" and prev2 == "@")
+            stack.append(["str", interp, verbatim])
+            cur.append('"')
+            i += 1
+            continue
+        if top is not None and top[0] == "hole":
+            if c == "(":
+                top[2] += 1
+            elif c == ")":
+                top[2] -= 1
+            elif c == "{":
+                top[1] += 1
+            elif c == "}":
+                if top[1] == 0:
+                    stack.pop()
+                    cur.append("}")
+                    i += 1
+                    continue
+                top[1] -= 1
+            elif c == ":" and top[1] == 0 and top[2] == 0:
+                top[3] = True
+        cur.append(c)
         i += 1
     out.append("".join(cur))
     return out
@@ -216,15 +291,18 @@ def preprocess(text):
 
 
 def static_field_kind(rest):
-    """For the text after 'static ', return ('const'|'readonly'|'mutable', type_text) for a field, else None."""
+    """For the text after 'static ', return (kind, type_text) for a field, kind 'readonly' or 'mutable'.
+    Const fields, methods, properties, events and types return None."""
     if "=>" in rest:
         return None
     head = re.split(r"[=;]", rest, 1)[0]
-    if "(" in head or ")" in head:
-        return None
-    words = head.replace("{", " ").split()
-    if len(words) < 2 or words[0] in ("class", "struct", "event", "partial", "enum", "interface", "delegate",
-                                      "extern", "unsafe", "implicit", "explicit", "const"):
+    if "{" in head:
+        return None  # a property with accessors
+    if ("(" in head or ")" in head) and not TUPLE_FIELD.match(head):
+        return None  # a method
+    words = head.split()
+    if len(words) < 2 or words[0] in ("const", "class", "struct", "event", "partial", "enum", "interface",
+                                      "delegate", "extern", "unsafe", "implicit", "explicit"):
         return None
     if words[0] == "readonly":
         return ("readonly", " ".join(words[1:-1]))
@@ -241,7 +319,7 @@ def dl1_message(code):
     kind, type_text = field
     if kind == "readonly" and not COLLECTION_TYPE.search(type_text):
         return None
-    return "mutable static state (%s): %s" % (kind, type_text)
+    return "static state (%s): %s" % (kind, type_text)
 
 
 def _ctor_body_range(codes, start):
@@ -296,8 +374,8 @@ def scan_file(rel, text):
         m = INLINE.search(raw)
         attrs = parse_attrs(m.group(2)) if m else None
         if m is None or not valid_exemption(attrs):
-            errors.append("%s:%d: malformed det-lint exemption (needs owner, reason and expires=YYYY-MM-DD)"
-                          % (rel, k + 1))
+            errors.append("%s:%d: malformed det-lint exemption (needs owner, reason and expires=YYYY-MM-DD, at most %s)"
+                          % (rel, k + 1, MAX_EXPIRY.isoformat()))
             continue
         exemptions[k] = (m.group(1), attrs)
 
@@ -324,7 +402,8 @@ def scan_file(rel, text):
         if GET_HASH.search(code):
             hits.append((i, "DL6", "GetHashCode() call: check it is not a seed or a key"))
         if traits and ORDER_BY.search(code) and chain_feeds_first_without_then(codes, i):
-            hits.append((i, "DL5", "OrderBy feeds First, Last, Take(1) or [0] with no ThenBy tie-break"))
+            hits.append((i, "DL5", "OrderBy feeds First, Last, Take(1) or [0] with no ThenBy; ties keep the input "
+                                   "order, so check that the input order is deterministic"))
 
     if traits:
         for i, code in enumerate(codes):
@@ -377,12 +456,39 @@ def scan_tree(root):
     errors = []
     for full in iter_cs_files(root):
         rel = os.path.relpath(full, root).replace(os.sep, "/")
-        with open(full, encoding="utf-8", errors="replace") as fh:
+        # utf-8-sig: a BOM-first "#if CAMEO_DEV_LOGGING" must still be seen as a directive.
+        with open(full, encoding="utf-8-sig", errors="replace") as fh:
             text = fh.read()
         file_findings, file_errors = scan_file(rel, text)
         findings.extend(file_findings)
         errors.extend(file_errors)
     return findings, errors
+
+
+def load_float_holders(path):
+    """Return (holders, errors) from the float-holder file. A missing file means no holders."""
+    if not os.path.exists(path):
+        return {}, []
+    try:
+        with open(path, encoding="utf-8-sig") as fh:
+            data = json.load(fh)
+        if not isinstance(data, dict) or not isinstance(data.get("holders"), dict):
+            raise ValueError("top level must be an object with a holders object")
+        raw = data["holders"]
+    except (OSError, ValueError) as e:
+        return {}, ["float holders file unreadable: %s" % e]
+    holders = {}
+    errors = []
+    for rel, entry in raw.items():
+        holders[rel] = entry
+        if not valid_exemption(entry):
+            errors.append("%s: malformed float holder (needs owner, reason and expires, at most %s)"
+                          % (rel, MAX_EXPIRY.isoformat()))
+    return holders, errors
+
+
+def is_float_holder(finding):
+    return finding.get("rule") == "DL4" and finding.get("path") in DL4_FLOAT_HOLDERS
 
 
 def load_baseline(path):
@@ -394,10 +500,15 @@ def load_baseline(path):
 
 
 def classify(finding, entries, today):
-    ex = finding["inline"]
+    ex = finding.get("inline")
     if ex is not None:
         expires = parse_date(ex.get("expires", ""))
         return "inline" if expires is not None and expires >= today else "expired-inline"
+    if is_float_holder(finding):
+        holder = DL4_FLOAT_HOLDERS[finding["path"]]
+        if not valid_exemption(holder):
+            return "invalid"
+        return "expired" if parse_date(holder["expires"]) < today else "accepted"
     entry = entries.get(finding["key"])
     if entry is None:
         return "new"
@@ -414,7 +525,7 @@ def classify(finding, entries, today):
 def write_baseline(path, findings, old):
     entries = {}
     for f in findings:
-        if f["inline"] is not None or f["key"] in entries:
+        if f["inline"] is not None or is_float_holder(f) or f["key"] in entries:
             continue
         prev = old.get(f["key"], {})
         entries[f["key"]] = {
@@ -450,6 +561,8 @@ def run_check(findings, errors, entries, today, out):
         if status in FAIL_STATUSES:
             failed.append((f, status))
     stale = [k for k in entries if k not in {f["key"] for f in findings}]
+    flagged_dl4 = {f["path"] for f in findings if f["rule"] == "DL4"}
+    stale_holders = sorted(p for p in DL4_FLOAT_HOLDERS if p not in flagged_dl4)
     for f, status in failed:
         out.write("%s:%d: %s %s [%s]\n" % (f["path"], f["line"], f["rule"], f["message"], status))
     for e in errors:
@@ -458,6 +571,7 @@ def run_check(findings, errors, entries, today, out):
         row = counts.get(rule, {})
         out.write("%s: %s\n" % (rule, ", ".join("%s=%d" % (k, row[k]) for k in sorted(row)) or "none"))
     out.write("stale baseline entries (fixed or moved): %d\n" % len(stale))
+    out.write("stale float holders (no DL4 finding; remove them): %d\n" % len(stale_holders))
     return 1 if failed or errors else 0
 
 
@@ -488,11 +602,20 @@ def main(argv=None, out=None):
     baseline_path = os.path.join(root, args.baseline or BASELINE_RELPATH)
     today = parse_date(args.today) if args.today else datetime.date.today()
     if today is None:
-        out.write("bad --today value\n")
+        out.write("bad --today value (want YYYY-MM-DD)\n")
         return 2
 
+    holders, holder_errors = load_float_holders(os.path.join(root, FLOAT_HOLDERS_RELPATH))
+    DL4_FLOAT_HOLDERS.clear()
+    DL4_FLOAT_HOLDERS.update(holders)
     findings, errors = scan_tree(root)
+    errors = holder_errors + errors
     if args.write_baseline:
+        if errors:
+            for e in errors:
+                out.write(e + "\n")
+            out.write("baseline not written: fix the errors above first\n")
+            return 1
         old = load_baseline(baseline_path)
         count, dropped = write_baseline(baseline_path, findings, old)
         out.write("baseline entries: %d (dropped %d stale)\n" % (count, len(dropped)))

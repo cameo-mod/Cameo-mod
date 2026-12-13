@@ -24,6 +24,8 @@ namespace Fixture
 			var ratio = 0.5;
 			var best = world.Players.OrderBy(p => p.Score).First();
 			var seed = name.GetHashCode();
+			var cardKey = $"{started}:{seed.GetHashCode()}";
+			var stamp = $"{DateTime.Now}";
 		}
 
 #if CAMEO_DEV_LOGGING
