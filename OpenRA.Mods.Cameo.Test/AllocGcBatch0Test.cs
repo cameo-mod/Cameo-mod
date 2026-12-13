@@ -116,6 +116,8 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(src.Split("void EmitGen2(")[1], Does.Contain($".Long(\"{field}\"").Or.Contain($".Bool(\"{field}\""), field);
 			Assert.That(src, Does.Contain(".Str(\"gc_kind\", \"unmatched\")"), "a gen2 the record no longer shows is counted, not dropped");
 			Assert.That(src, Does.Contain("if ((tick - gen2PendingSince) % GcLookTicks == 0)"), "the record is read only while a gen2 is pending, every GcLookTicks");
+			Assert.That(src.Split("void IGameOver.GameOver(")[1].Split("EmitWindow(")[0], Does.Contain("LookForGen2(world.WorldTick, gen2Final, true);"),
+				"a gen2 still pending at game over is rowed or counted as unmatched before the last window");
 			Assert.That(src.Split("DateTimeOffset.UtcNow").Length - 1, Is.EqualTo(2), "the new rows read no UTC clock (FrameProbeTest pins the two existing reads)");
 			Assert.That(src, Does.Not.Contain("GCSettings.LatencyMode ="), "observation only: the probe never sets a GC mode");
 			Assert.That(src, Does.Not.Contain("GC.Collect("), "observation only: the probe never forces a collection");

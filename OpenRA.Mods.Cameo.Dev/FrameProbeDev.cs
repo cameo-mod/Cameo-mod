@@ -119,7 +119,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					gen2PendingSince = tick;
 
 				if ((tick - gen2PendingSince) % GcLookTicks == 0)
-					LookForGen2(tick, gen2);
+					LookForGen2(tick, gen2, false);
 			}
 
 			if (lastStamp == 0)
@@ -166,6 +166,16 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			if (!logOn)
 				return;
+
+			// A gen2 still pending at game over gets its rows now (Fable N2): one last look, and whatever it cannot match is one "unmatched" row.
+			var gen2Final = GC.CollectionCount(2);
+			if (gcConfigWritten && gen2Final > gen2Matched)
+			{
+				if (gen2PendingSince < 0)
+					gen2PendingSince = world.WorldTick;
+
+				LookForGen2(world.WorldTick, gen2Final, true);
+			}
 
 			// The last, partial window.
 			EmitWindow(world.WorldTick, GC.GetTotalPauseDuration().Ticks, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
@@ -302,8 +312,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		// ALLOC-GC-01 batch 0 (b): one look at the runtime's record of the last full-blocking and the last background GC. Each index not yet rowed
-		// becomes one gc2 row. When rows match the gen2 count the look ends; after GcGiveUpTicks the rest is one "unmatched" row.
-		void LookForGen2(int tick, int gen2)
+		// becomes one gc2 row. When rows match the gen2 count the look ends; after GcGiveUpTicks (or at game over) the rest is one "unmatched" row.
+		// lag_ticks counts from when the look opened, so a second gen2 that starts while one is pending shows an overstated lag (Fable N1);
+		// gc_idx and run_ms place each collection exactly.
+		void LookForGen2(int tick, int gen2, bool final)
 		{
 			var blocking = GC.GetGCMemoryInfo(GCKind.FullBlocking);
 			if (blocking.Index > blockingIndexWritten)
@@ -326,7 +338,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 			}
 
-			if (tick - gen2PendingSince < GcGiveUpTicks)
+			if (!final && tick - gen2PendingSince < GcGiveUpTicks)
 				return;
 
 			hub.Decisions.Commit(BotDecisionLine.Begin("gc2", tick, "frame_probe")
