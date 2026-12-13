@@ -172,5 +172,61 @@ namespace OpenRA.Mods.Cameo.Test
 			var ledger = Source(Dir + "BotModuleLogic/CashLedger.cs");
 			Assert.That(ledger, Does.Not.Contain("GetCashAndResources"), "the ledger snapshots nothing: the caller passes the live bank (Sonnet condition 1)");
 		}
+
+		// LANE-IDLE-02 (Orchestrator ruling): a parallel queue is busy when every started item is payment-stalled, even with a free slot.
+		[Test]
+		public void APayStalledLaneIsBusyAndAProgressingOneIsIdle()
+		{
+			Assert.That(CashLedger.LaneIsIdle(true, 1, 1, new PayStallCount(1, 1)), Is.False, "a parallel queue with a free slot and one stalled item is busy");
+			Assert.That(CashLedger.LaneIsIdle(true, 1, 1, new PayStallCount(1, 0)), Is.True, "one progressing item plus a free slot is idle");
+			Assert.That(CashLedger.LaneIsIdle(true, 2, 1, new PayStallCount(2, 1)), Is.True, "one progressing item among two started ones is idle");
+			Assert.That(CashLedger.LaneIsIdle(true, 0, 0, new PayStallCount(0, 0)), Is.False, "no free slot is busy");
+			Assert.That(QueueForecastCA.FrameCost(true, 100, 100, 10, 5, 0), Is.EqualTo(50));
+			Assert.That(QueueForecastCA.FrameCost(true, 100, 100, 10, 1, 0), Is.EqualTo(100), "the last tick pays what is left");
+			Assert.That(QueueForecastCA.FrameCost(true, 100, 7, 10, 1, 0), Is.EqualTo(7));
+			Assert.That(QueueForecastCA.PaymentStalled(false, true, 50, 49), Is.True, "a bank of 49 cannot pay the frame draw of 50");
+			Assert.That(QueueForecastCA.PaymentStalled(false, true, 50, 50), Is.False);
+			Assert.That(QueueForecastCA.PaymentStalled(false, true, 0, 0), Is.False, "a zero draw is payable");
+			Assert.That(QueueForecastCA.PaymentStalled(true, true, 50, 0), Is.False, "a pay-up-front queue drew at the start");
+			Assert.That(QueueForecastCA.PaymentStalled(false, false, 50, 0), Is.False, "an unstarted item is not counted here");
+
+			var u = Source(Dir + "UnitBuilderBotModuleCA.cs");
+			var forecast = Source(Dir + "BotModuleLogic/QueueForecastCA.cs");
+			var ledgerSrc = Source(Dir + "BotModuleLogic/CashLedger.cs");
+			Assert.That(forecast, Does.Contain("public static PayStallCount PayStall(ProductionQueue queue, long bank)"));
+			Assert.That(forecast, Does.Contain("if (queue.Info.PayUpFront)"));
+			Assert.That(forecast, Does.Contain("if (!item.Started || item.Done || item.Paused)"));
+			Assert.That(u, Does.Not.Contain("PayStall(ProductionQueue queue)"), "the local reader is gone: one forecast reader");
+			Assert.That(ledgerSrc, Does.Not.Contain("InstallmentStalled"));
+			Assert.That(u, Does.Contain("LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, held, batch.SlotsFree(queue, LiveFreeSlots(queue)), QueueForecastCA.PayStall(queue, CashLedger.BankLong(playerResources))) : held == 0;"));
+		}
+
+		// LANE-IDLE-01 (Orchestrator 12-13): one idle definition. The truth table is the ruling; the call sites are pinned by source text.
+		[Test]
+		public void TheOneIdleDefinitionAndItsSites()
+		{
+			Assert.That(CashLedger.LaneIsIdle(parallelSlots: true, heldItems: 2, freeSlots: 1), Is.True, "a parallel lane with a free slot is idle");
+			Assert.That(CashLedger.LaneIsIdle(parallelSlots: true, heldItems: 3, freeSlots: 0), Is.False, "a full parallel lane is not");
+			Assert.That(CashLedger.LaneIsIdle(parallelSlots: false, heldItems: 0, freeSlots: 1), Is.True, "an empty serial lane is idle");
+			Assert.That(CashLedger.LaneIsIdle(parallelSlots: false, heldItems: 1, freeSlots: 1), Is.False, "a serial lane holding an item is not; a serial item on hold for lack of cash (payment-stalled) is busy");
+
+			var u = Source(Dir + "UnitBuilderBotModuleCA.cs");
+			var ledger = Source(Dir + "BotModuleLogic/CashLedger.cs");
+			Assert.That(ledger, Does.Contain("payment-stalled"), "the LaneIsIdle doc names the payment-stalled case as busy");
+			Assert.That(u, Does.Contain("bool IsIdleLane(ProductionQueue queue, int held, ProducerServiceBatch batch) =>"));
+			Assert.That(u, Does.Contain("LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue), QueueForecastCA.PayStall(queue, CashLedger.BankLong(playerResources))) : !queue.AllQueued().Any();"));
+			Assert.That(u, Does.Contain("bool LaneIdleOn => switchesActive && Info.LaneIdleOne && !ablateLaneIdle.Off(player, AblationIds.ProdBusyLaneIdle);"));
+			Assert.That(u, Does.Contain("public readonly bool LaneIdleOne = false;"));
+			Assert.That(Source(Dir + "BotModuleLogic/AblationIds.ProdBusy.cs"), Does.Contain("ProdBusyLaneIdle = \"pb_lane_idle\""));
+			Assert.That(u, Does.Contain("if (!IsIdleQueue(queue))"));
+			Assert.That(u, Does.Contain("if (unit == null && IsIdleLane(queue, held, batch) && IdleQueueFloorOn"));
+			Assert.That(u, Does.Contain("if (unit == null && IsIdleLane(queue, held, batch) && UnitMixOn"));
+			Assert.That(u, Does.Contain("rejectLog.Pass(queue.Info.Type, IsIdleLane(queue, queue.AllQueued().Count() + batch.PendingOf(queue), batch));"));
+			Assert.That(u, Does.Contain("FirstOrDefault(q => IsIdleQueue(q))"));
+			Assert.That(u, Does.Not.Contain("held == 0 && IdleQueueFloorOn"));
+			Assert.That(u, Does.Not.Contain("held == 0 && UnitMixOn"));
+			Assert.That(u, Does.Not.Contain("if (queue.AllQueued().Any())"));
+			Assert.That(u, Does.Not.Contain("FirstOrDefault(q => !q.AllQueued().Any())"));
+		}
 	}
 }

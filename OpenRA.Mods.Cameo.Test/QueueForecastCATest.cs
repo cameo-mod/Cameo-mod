@@ -99,5 +99,59 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(new QueueForecastCA.Forecast(Phase.PaymentStalled, 300, 100, 3).CanAdvance, Is.False);
 			Assert.That(new QueueForecastCA.Forecast(Phase.Ready, 300, 0, 0).CanAdvance, Is.False);
 		}
+
+		// ChatGPT follow-up 02 item 1: the forecast states as pure facts. CanAdvance is individual eligibility, not simultaneous.
+		[Test]
+		public void SerialHeadThatIsStartedAndFundedRuns()
+		{
+			Assert.That(QueueForecastCA.CanAdvance(true, true, false, false, false, true, 500, 50, 1000), Is.True);
+			Assert.That(QueueForecastCA.Classify(true, true, true, false, false, false, true), Is.EqualTo(Phase.Running));
+		}
+
+		[Test]
+		public void SerialWaitingItemWaits()
+		{
+			Assert.That(QueueForecastCA.CanAdvance(true, false, false, false, false, true, 500, 50, 1000), Is.False);
+			Assert.That(QueueForecastCA.Classify(true, false, true, false, false, false, false), Is.EqualTo(Phase.Waiting));
+		}
+
+		[Test]
+		public void ParallelQueueHeadWithTwoRunningItemsRuns()
+		{
+			// ClassicParallelProductionQueue: both items are started and draw their own installments; the head is the one CurrentItem() names.
+			Assert.That(QueueForecastCA.Classify(true, true, true, false, false, false, true), Is.EqualTo(Phase.Running));
+		}
+
+		[Test]
+		[Ignore("KNOWN MISCLASSIFICATION (ChatGPT follow-up 02 item 1): Read asks CurrentItem()==item, so a started non-head item of a parallel queue is Waiting. Separate change; not fixed here.")]
+		public void ParallelQueueSecondRunningItemRuns()
+		{
+			Assert.That(QueueForecastCA.Classify(true, false, true, false, false, false, true), Is.EqualTo(Phase.Running));
+		}
+
+		[Test]
+		public void PausedItemIsPausedWhetherItIsTheHeadOrNot()
+		{
+			Assert.That(QueueForecastCA.Classify(true, true, true, true, false, false, false), Is.EqualTo(Phase.Paused));
+			Assert.That(QueueForecastCA.Classify(true, false, true, true, false, false, false), Is.EqualTo(Phase.Paused));
+			Assert.That(QueueForecastCA.CanAdvance(true, true, true, false, false, true, 500, 50, 1000), Is.False);
+		}
+
+		[Test]
+		public void PayUpFrontItemAlreadyPaidAdvancesWithAnEmptyBank()
+		{
+			// Pay-up-front: the cost was drawn at the start, so a started head needs nothing from the bank.
+			Assert.That(QueueForecastCA.CanAdvance(true, true, false, false, true, true, 300, 0, 0), Is.True);
+			Assert.That(QueueForecastCA.Classify(true, true, true, false, false, false, true), Is.EqualTo(Phase.Running));
+			Assert.That(QueueForecastCA.PaymentStalled(true, true, 0, 0), Is.False);
+		}
+
+		[Test]
+		public void DoneItemIsReadyOrDeliveryBlockedAndNeverAdvances()
+		{
+			Assert.That(QueueForecastCA.Classify(true, true, true, false, true, false, false), Is.EqualTo(Phase.Ready));
+			Assert.That(QueueForecastCA.Classify(true, true, true, false, true, true, false), Is.EqualTo(Phase.DeliveryBlocked));
+			Assert.That(QueueForecastCA.CanAdvance(true, true, false, true, false, true, 0, 0, 1000), Is.False);
+		}
 	}
 }
