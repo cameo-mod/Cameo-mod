@@ -116,7 +116,7 @@ namespace OpenRA.Mods.CA.Traits
 			var builtOrQueued = baseBuilder.HasBuiltOrQueuedBarracks();
 			var chooser = BaseBuilderOpeningLogCA.ChooserName(visitChooser, visitReason, pick != null);
 			var powerPlantDone = baseBuilder.HasCompletedPowerPlant();
-			var cash = playerResources.GetCashAndResources();
+			var cash = CashLedger.Bank(playerResources);
 			var excess = playerPower?.ExcessPower ?? 0;
 			var pickName = pick?.Name ?? "";
 
