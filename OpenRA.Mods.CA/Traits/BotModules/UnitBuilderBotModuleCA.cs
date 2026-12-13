@@ -2005,14 +2005,44 @@ namespace OpenRA.Mods.CA.Traits
 
 		int BuildLimitCountFor(ActorInfo item)
 		{
-			var owned = world.ActorsHavingTrait<Buildable>().Count(a => a.Info.Name == item.Name && a.Owner == player);
-			var queued = AIUtils.SharedQueues(world)
-				.Where(q => q.Actor.Owner == player)
-				.Sum(q => q.Trait.AllQueued().Count(i => i.Item == item.Name));
-			var reserved = world.ActorsWithTrait<IBuildLimitReservations>()
-				.Where(r => r.Actor.Owner == player)
-				.Sum(r => r.Trait.ReservedCount(item));
-			return owned + queued + reserved;
+			// Orchestrator 12-13 (per-candidate scans): the owned, queued and reserved terms come from the per-tick tally below, not a world walk per candidate.
+			var tally = BuildLimitTallyNow();
+			var reserved = 0;
+			foreach (var r in buildLimitReservers)
+				reserved += r.ReservedCount(item);
+
+			return tally.GetValueOrDefault(item.Name) + reserved;
+		}
+
+		// The engine's ProductionQueue.BuildLimitCount terms for every name, read once per world tick: owned Buildable actors (the owned
+		// count) plus the items of every owned shared queue (the queued count). The reservation traits are listed once per tick and read
+		// live per name. A bot order shows in no queue until the next tick, so within a tick this is the figure the per-candidate walk read.
+		readonly Dictionary<string, int> buildLimitTally = new(StringComparer.Ordinal);
+		readonly List<IBuildLimitReservations> buildLimitReservers = new();
+		int buildLimitTallyTick = int.MinValue;
+
+		Dictionary<string, int> BuildLimitTallyNow()
+		{
+			if (buildLimitTallyTick == world.WorldTick)
+				return buildLimitTally;
+
+			buildLimitTallyTick = world.WorldTick;
+			buildLimitTally.Clear();
+			buildLimitReservers.Clear();
+			foreach (var a in world.ActorsHavingTrait<Buildable>())
+				if (a.Owner == player)
+					buildLimitTally[a.Info.Name] = buildLimitTally.GetValueOrDefault(a.Info.Name) + 1;
+
+			foreach (var pair in AIUtils.SharedQueues(world))
+				if (pair.Actor.Owner == player)
+					foreach (var queued in pair.Trait.AllQueued())
+						buildLimitTally[queued.Item] = buildLimitTally.GetValueOrDefault(queued.Item) + 1;
+
+			foreach (var r in world.ActorsWithTrait<IBuildLimitReservations>())
+				if (r.Actor.Owner == player)
+					buildLimitReservers.Add(r.Trait);
+
+			return buildLimitTally;
 		}
 
 		void ServeUpgradeQueues(IBot bot)
@@ -4195,13 +4225,12 @@ namespace OpenRA.Mods.CA.Traits
 			var isAirToAir = Info.AirToAirUnits.Contains(actorInfo.Name);
 
 			// One enumeration of our own and allied aircraft (own/allied actors are always visible: not a fog read).
-			var alliedAircraft = AIUtils.GetActorsWithTrait<Aircraft>(player.World)
-				.Where(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally || a.Owner == player).ToList();
+			var alliedAircraft = AlliedAircraftNow();
 			var ownAllAircraft = alliedAircraft.Where(a => a.Owner == player).ToList();
 			var ownAircraft = ownAllAircraft.Where(a => a.Info.HasTraitInfo<BuildableInfo>()).ToList();
 
 			// CA F2p2 (71754fc06): aircraft already in a production queue count towards the limit.
-			var queued = CountQueued ? QueuedAircraft(!Info.MaintainAirSuperiority || !isAirToAir) : null;
+			var queued = CountQueued ? QueuedAircraftNow(!Info.MaintainAirSuperiority || !isAirToAir) : null;
 
 			if (Info.MaintainAirSuperiority)
 			{
@@ -4211,7 +4240,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					currentCount = numAirToAirUnits;
 					var numFriendlyAirToAirUnits = alliedAircraft.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && Info.AirToAirUnits.Contains(a.Info.Name));
-					var numEnemyAirThreatUnits = EnemyAirThreatCount();
+					var numEnemyAirThreatUnits = EnemyAirThreatCountNow();
 
 					if (CountQueued)
 					{
@@ -4256,6 +4285,50 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			return result;
+		}
+
+		// Orchestrator 12-13 (per-candidate scans): CanBuildMoreOfAircraft runs once per candidate, so the allied aircraft list, the queued
+		// names per owner scope and the enemy air-threat count are read once per world tick. A bot order shows in no queue until the next tick,
+		// and in-batch emissions are counted by pendingDelta, so within a tick these are the figures each candidate's walk read.
+		int aircraftScanTick = int.MinValue;
+		List<Actor> alliedAircraftNow;
+		readonly Dictionary<bool, List<string>> queuedAircraftNow = new();
+		int? enemyAirThreatNow;
+
+		void AircraftScanTickRoll()
+		{
+			if (aircraftScanTick == world.WorldTick)
+				return;
+
+			aircraftScanTick = world.WorldTick;
+			alliedAircraftNow = null;
+			queuedAircraftNow.Clear();
+			enemyAirThreatNow = null;
+		}
+
+		List<Actor> AlliedAircraftNow()
+		{
+			AircraftScanTickRoll();
+			return alliedAircraftNow ??= AIUtils.GetActorsWithTrait<Aircraft>(player.World)
+				.Where(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally || a.Owner == player).ToList();
+		}
+
+		List<string> QueuedAircraftNow(bool ownOnly)
+		{
+			AircraftScanTickRoll();
+			if (!queuedAircraftNow.TryGetValue(ownOnly, out var names))
+				queuedAircraftNow[ownOnly] = names = QueuedAircraft(ownOnly);
+
+			return names;
+		}
+
+		int EnemyAirThreatCountNow()
+		{
+			AircraftScanTickRoll();
+			if (!enemyAirThreatNow.HasValue)
+				enemyAirThreatNow = EnemyAirThreatCount();
+
+			return enemyAirThreatNow.Value;
 		}
 
 		// CA F2p2 / DESIGN 19.5 + FOG-AIR-01 (Opus): with ObservedAirThreats the enemy air threats come from the OBSERVED enemy composition
