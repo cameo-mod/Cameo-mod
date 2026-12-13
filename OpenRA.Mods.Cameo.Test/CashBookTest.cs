@@ -1,0 +1,105 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System;
+using System.IO;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	/// <summary>CASH-ONE-01 S0: the read side of the one cash owner (CashLedger) and the pure core of the per-tick unpaid book. Nothing here changes a decision.</summary>
+	[TestFixture]
+	public class CashBookTest
+	{
+		static string RepoFile(string relative)
+		{
+			var dir = new DirectoryInfo(AppContext.BaseDirectory);
+			while (dir != null && !File.Exists(Path.Combine(dir.FullName, "mod.config")))
+				dir = dir.Parent;
+
+			Assert.That(dir, Is.Not.Null, "repository root (mod.config) not found above " + AppContext.BaseDirectory);
+			return File.ReadAllText(Path.Combine(dir.FullName, relative)).Replace("\r\n", "\n");
+		}
+
+		[TestCase(0, 0, 0)]
+		[TestCase(500, 0, 500)]
+		[TestCase(0, 700, 700)]
+		[TestCase(1200, 300, 1500)]
+		public void BankIsCashPlusResourcesLikeGetCashAndResources(int cash, int resources, int expected)
+		{
+			// PlayerResources.GetCashAndResources() is `return Cash + Resources;` (engine PlayerResources.cs): the ledger must give the same int.
+			Assert.That(CashLedger.Bank(cash, resources), Is.EqualTo(expected));
+		}
+
+		[TestCase(0, 0, true)]
+		[TestCase(0, 100, true)]
+		[TestCase(99, 100, false)]
+		[TestCase(100, 100, true)]
+		[TestCase(101, 100, true)]
+		public void CanPayNowIsTheSupportPowerTest(int bank, int cost, bool expected)
+		{
+			// The slice wrote `cost == 0 || bank >= cost` (and its negation `cost != 0 && bank < cost`) by hand.
+			Assert.That(CashLedger.CanPayNow(bank, cost), Is.EqualTo(expected));
+			Assert.That(!(cost != 0 && bank < cost), Is.EqualTo(CashLedger.CanPayNow(bank, cost)));
+		}
+
+		[Test]
+		public void NetIsTheBankLessUnpaidNeverNegative()
+		{
+			Assert.That(CashLedger.Net(1000, 300), Is.EqualTo(700));
+			Assert.That(CashLedger.Net(100, 300), Is.EqualTo(0));
+			Assert.That(CashLedger.Net(long.MaxValue, 0), Is.EqualTo(int.MaxValue));
+		}
+
+		[Test]
+		public void TheScanRunsOncePerKeyPerTick()
+		{
+			var core = new CashBookCore();
+			var calls = 0;
+			long Scan() { calls++; return 42 + calls; }
+
+			Assert.That(core.Unpaid(10, "all", Scan), Is.EqualTo(43));
+			Assert.That(core.Unpaid(10, "all", Scan), Is.EqualTo(43), "same tick, same key: the cached figure");
+			Assert.That(calls, Is.EqualTo(1));
+			Assert.That(core.Unpaid(10, "units", Scan), Is.EqualTo(44), "another key scans on its own");
+			Assert.That(core.Unpaid(11, "all", Scan), Is.EqualTo(45), "a new tick scans again");
+			Assert.That(calls, Is.EqualTo(3));
+		}
+
+		[Test]
+		public void OrdersNotedInATickLeaveWithTheTick()
+		{
+			var core = new CashBookCore();
+			Assert.That(core.OrderedIn(5), Is.EqualTo(0));
+			core.NoteOrdered(5, 300);
+			core.NoteOrdered(5, 150);
+			Assert.That(core.OrderedIn(5), Is.EqualTo(450));
+			Assert.That(core.OrderedIn(6), Is.EqualTo(0), "they enter a queue, and so the scan, from the next tick");
+			core.NoteOrdered(6, 70);
+			Assert.That(core.OrderedIn(6), Is.EqualTo(70), "the first note of a new tick starts from zero");
+			Assert.That(core.OrderedIn(5), Is.EqualTo(0));
+		}
+
+		[Test]
+		public void TheBookIsInstanceStateOnly()
+		{
+			// Orchestrator ruling (CASH-ONE-01 Q1): no statics, and nothing read from the player or the player index at construction (BotRng had that bug).
+			var text = RepoFile("OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/CashBook.cs");
+			Assert.That(text, Does.Not.Contain("static readonly"));
+			Assert.That(text, Does.Not.Contain("static Dictionary"));
+			Assert.That(text, Does.Not.Contain("ClientIndex"));
+			Assert.That(text, Does.Not.Contain("PlayerIndex"));
+			Assert.That(text, Does.Contain("public CashBook(Actor self)"));
+			Assert.That(RepoFile("mods/cameo/ai/ai.yaml"), Does.Contain("\nPlayer:\n\tCashBook:\n"));
+		}
+	}
+}
