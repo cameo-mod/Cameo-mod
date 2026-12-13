@@ -6018,7 +6018,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var item = expansionDefenceClaim.Item;
 				var operational = refineries != null && refineries.Any(r => r.Id == id && r.Approach == site && r.Operational);
 				var covered = operational && defences != null && ExpansionRefineryDefence.Covered(site,
-					Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences);
+					FrontCoverRadiusLearned, Info.FrontCoverMinValue, defences);
 				var wait = (int)Math.Min(int.MaxValue, Math.Max(1L, (long)Info.ReplanTicks * 2));
 				var result = expansionDefenceClaim.Reconcile(world.WorldTick, wait, operational, covered, ExpansionDefenceQueueVerdict(item).SuppressCurrent);
 				if (result == ExpansionDefenceClaim.Result.Hold)
@@ -6035,7 +6035,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!ExpansionRefineryDefenceOn || refineries == null || defences == null)
 				return;
 			var pick = expansionRefineryDefence.Select(refineries, world.WorldTick, Info.CrawlNoAdvanceParkTicks,
-				Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences,
+				FrontCoverRadiusLearned, Info.FrontCoverMinValue, defences,
 				c => txnDefenceYardCells != null && txnDefenceYardCells.Contains(c) ? Math.Max(1, threatProviders.MergedThreatAt(c)) : threatProviders.MergedThreatAt(c));
 			if (wantedFrontDefence != null || frontDefenceClaim != null || defence.Info == null || pick == null)
 				return;
@@ -6193,7 +6193,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>CS: the own armed-building value within FrontCoverRadiusCells of the frontier. One reading for the contested-front gate (b) and the parity cover exemption (MIDDLE-01).</summary>
 		int FrontCoverValue(CPos frontier, List<(CPos Cell, int Value)> defences)
 		{
-			var coverRadius = FrontCoverRadiusLearned; // knob crawl.front_cover_radius_cells, prior Info.FrontCoverRadiusCells
+			var coverRadius = FrontCoverRadiusLearned; // knob crawl.front_cover_radius_cells; the one cover radius every reader of this module uses
 			var coverRadiusSq = (long)coverRadius * coverRadius;
 			return defences.Where(d => (d.Cell - frontier).LengthSquared <= coverRadiusSq).Sum(d => d.Value);
 		}

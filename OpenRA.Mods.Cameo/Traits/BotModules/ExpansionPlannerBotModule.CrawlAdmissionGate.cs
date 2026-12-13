@@ -54,7 +54,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int crawlPaidAdmission = -1;
 
 		// Review note N2: the producer and building of the last crawl claim the planner accepted. An order uses the admission only when it matches; a plan that publishes
-		// the want again drops an unused tag, so a tag never outlives one plan interval.
+		// the want again drops an unused tag, so a tag never outlives one plan interval. One slot on purpose (review F3): a later accepted claim replaces the tag, and an
+		// order that then finds no matching tag is not counted. That fails soft: the admission stays open and the watch is not armed (the behaviour before the row), nothing is refused.
 		object crawlClaimOwner;
 		string crawlClaimItem;
 
@@ -184,7 +185,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
-		/// <summary>The cover radius of the safety gate (knob crawl.front_cover_radius_cells, bounds 4..20, prior Info.FrontCoverRadiusCells).</summary>
+		/// <summary>
+		/// The cover radius (knob crawl.front_cover_radius_cells, bounds 4..20, prior Info.FrontCoverRadiusCells). Review F2 (R_CRAWL_S3H_7592B43F_SONNETSUB_01): the ONE accessor.
+		/// The safety gate, the expansion refinery defence (claim and pick) and the DEV placement row all read it, so they cannot disagree once a provider exists.
+		/// </summary>
 		int FrontCoverRadiusLearned
 		{
 			get

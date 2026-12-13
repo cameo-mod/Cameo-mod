@@ -224,6 +224,9 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(Planner(), Does.Contain("int CrawlMaxPauseTicks() => CrawlPauseBoundTicksLearned;"));
 			Assert.That(Planner(), Does.Contain("var coverRadius = FrontCoverRadiusLearned;"));
+			Assert.That(Planner(), Does.Contain("FrontCoverRadiusLearned, Info.FrontCoverMinValue, defences);"), "the expansion refinery defence claim reads the same radius");
+			Assert.That(Planner(), Does.Contain("FrontCoverRadiusLearned, Info.FrontCoverMinValue, defences,"), "and so does its pick");
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlPlacementPlan.cs"), Does.Not.Contain("Info.FrontCoverRadiusCells"));
 			var knobs = Section(Gate(), "void RefreshCrawlGateKnobs()", "int CrawlPauseBoundTicksLearned");
 			Assert.That(knobs, Does.Contain("var pausePrior = BotDifficultyLadder.Scale(Info.CrawlMaxPauseEasiest, Info.CrawlMaxPauseHardest, player, Info.CrawlMaxPauseUnranked);"));
 			Assert.That(knobs, Does.Contain("crawlPauseBoundLearned = pausePrior <= 0 ? 0 : RefineryLearn.Resolve(RefineryKnobs, CrawlAdmissionRule.PauseBoundKnob, CrawlAdmissionRule.ClampPauseBoundTicks(pausePrior),"));

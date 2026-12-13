@@ -25,7 +25,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var fragile = item != null && world.Map.Rules.Actors.TryGetValue(item, out var info) && BotFragileRule.IsFragile(info);
-			var coverRadiusSq = (long)Info.FrontCoverRadiusCells * Info.FrontCoverRadiusCells;
+			var coverRadius = FrontCoverRadiusLearned;
+			var coverRadiusSq = (long)coverRadius * coverRadius;
 			var atFront = frontDefenceCell is CPos front && (cell - front).LengthSquared <= coverRadiusSq;
 			var plan = CrawlPlacementPlan.Of(type, placeBuilding, advisedDefence, refineryClaimed, fragile, crawlCommitIndex >= 0, atFront);
 			var aimDistance = crawlTargetEdge is CPos aim ? (cell - aim).Length : -1;

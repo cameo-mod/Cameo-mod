@@ -281,7 +281,9 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// One cover reading: the contested-front gate (b) and the exemption call the same helper.
 			Assert.That(Regex.Matches(planner, @"FrontCoverValue\(frontier\.Value, defences\)").Count, Is.EqualTo(2));
-			Assert.That(Regex.Matches(planner, @"Info.FrontCoverRadiusCells \* Info.FrontCoverRadiusCells").Count, Is.EqualTo(1));
+			// CRAWL FULL COMMIT S3: the radius is the learned knob crawl.front_cover_radius_cells behind ONE accessor; no reader of the planner file takes the yaml value directly.
+			Assert.That(Regex.Matches(planner, @"Info\.FrontCoverRadiusCells").Count, Is.EqualTo(0));
+			Assert.That(Regex.Matches(planner, @"FrontCoverRadiusLearned").Count, Is.EqualTo(3), "the gate reading and the two expansion refinery defence readings");
 			Assert.That(planner, Does.Contain("public readonly bool CrawlParityCoverExempt = false;"), "off in code");
 
 			// Sonnet F1: an exempt pass does not stamp the parity pass tick, so a later corridor loss credits nothing to crawl.parity_floor_pct; the hold still ends (OnAdmit).
