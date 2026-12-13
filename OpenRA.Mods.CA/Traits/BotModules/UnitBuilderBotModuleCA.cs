@@ -1255,6 +1255,10 @@ namespace OpenRA.Mods.CA.Traits
 			itemAwareCaps = self.TraitsImplementing<IBotItemAwareUnitCap>().ToArray();
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
+
+			// UB-PICK-FU-01 (c): the aircraft and Buildable facts of every actor type are read once here, at load; the ruleset is fixed for a game.
+			foreach (var info in self.World.Map.Rules.Actors.Values)
+				aircraftTypeFacts[info] = new AircraftTypeFacts(info.TraitInfoOrDefault<AircraftInfo>() != null, info.HasTraitInfo<BuildableInfo>());
 			compositionProvider = self.TraitsImplementing<IBotEnemyCompositionProvider>().FirstOrDefault();
 			leadProviders = self.TraitsImplementing<IBotPersonalityLeadProvider>().ToArray();
 			compositionsModule = Info.UseCompositions ? self.World.WorldActor.TraitOrDefault<UnitCompositionsBotModule>() : null;
@@ -4210,8 +4214,7 @@ namespace OpenRA.Mods.CA.Traits
 		// live: the outside entry's read (no tick cache); UB's own calls read the tick caches.
 		bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta, bool live = false)
 		{
-			var attackAircraftInfo = actorInfo.TraitInfoOrDefault<AircraftInfo>();
-			if (attackAircraftInfo == null)
+			if (!FactsOf(actorInfo).IsAircraft)
 				return true;
 
 			// Scale targets (DESIGN 19.10): an enabled provider's aircraft target replaces MaxAircraft, and scales
@@ -4230,42 +4233,63 @@ namespace OpenRA.Mods.CA.Traits
 			var currentCount = 0;
 			var isAirToAir = Info.AirToAirUnits.Contains(actorInfo.Name);
 
-			// One enumeration of our own and allied aircraft (own/allied actors are always visible: not a fog read).
+			// One pass over our own and allied aircraft (own/allied actors are always visible: not a fog read). UB-PICK-FU-01 (b): plain loops over the
+			// cached list, no per-candidate lists and no LINQ. ownAircraft = own aircraft with a Buildable trait; numAirToAirUnits = own air-to-air aircraft.
 			var alliedAircraft = AlliedAircraftNow(live);
-			var ownAllAircraft = alliedAircraft.Where(a => a.Owner == player).ToList();
-			var ownAircraft = ownAllAircraft.Where(a => a.Info.HasTraitInfo<BuildableInfo>()).ToList();
+			var ownAircraft = 0;
+			var numAirToAirUnits = 0;
+			foreach (var a in alliedAircraft)
+			{
+				if (a.Owner != player)
+					continue;
+
+				if (FactsOf(a.Info).IsBuildable)
+					ownAircraft++;
+
+				if (Info.AirToAirUnits.Contains(a.Info.Name))
+					numAirToAirUnits++;
+			}
 
 			// CA F2p2 (71754fc06): aircraft already in a production queue count towards the limit.
 			var queued = CountQueued ? QueuedAircraftNow(!Info.MaintainAirSuperiority || !isAirToAir, live) : null;
 
 			if (Info.MaintainAirSuperiority)
 			{
-				var numAirToAirUnits = ownAllAircraft.Count(a => Info.AirToAirUnits.Contains(a.Info.Name));
-
 				if (isAirToAir)
 				{
 					currentCount = numAirToAirUnits;
-					var numFriendlyAirToAirUnits = alliedAircraft.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && Info.AirToAirUnits.Contains(a.Info.Name));
+					var numFriendlyAirToAirUnits = 0;
+					foreach (var a in alliedAircraft)
+						if (a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && Info.AirToAirUnits.Contains(a.Info.Name))
+							numFriendlyAirToAirUnits++;
+
 					var numEnemyAirThreatUnits = EnemyAirThreatCountNow(live);
 
 					if (CountQueued)
 					{
 						// Upstream: friendly (allied) A2A plus everything queued by the team is the current count.
-						currentCount = numFriendlyAirToAirUnits + queued.Count(n => Info.AirToAirUnits.Contains(n));
+						var queuedAirToAir = 0;
+						foreach (var n in queued)
+							if (Info.AirToAirUnits.Contains(n))
+								queuedAirToAir++;
+
+						currentCount = numFriendlyAirToAirUnits + queuedAirToAir;
 					}
 
 					limit = AirLimits.AirSuperiorityLimit(limit, numEnemyAirThreatUnits, numFriendlyAirToAirUnits, CountQueued, maxAirSuperiority);
 				}
 				else
 				{
-					currentCount = ownAircraft.Count - numAirToAirUnits;
+					currentCount = ownAircraft - numAirToAirUnits;
 					if (CountQueued)
-						currentCount += queued.Count(n => !Info.AirToAirUnits.Contains(n));
+						foreach (var n in queued)
+							if (!Info.AirToAirUnits.Contains(n))
+								currentCount++;
 				}
 			}
 			else
 			{
-				currentCount = ownAircraft.Count;
+				currentCount = ownAircraft;
 				if (CountQueued)
 					currentCount += queued.Count;
 			}
@@ -4313,14 +4337,31 @@ namespace OpenRA.Mods.CA.Traits
 		List<Actor> WalkAlliedAircraft() => AIUtils.GetActorsWithTrait<Aircraft>(player.World)
 			.Where(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally || a.Owner == player).ToList();
 
+		// UB-PICK-FU-01 (a, Orchestrator 252c1ca0 review N1): the compute delegates of the cached reads are created once, in these fields, not per read.
+		Func<List<Actor>> walkAlliedAircraftFn;
+		Func<List<string>> queuedOwnAircraftFn;
+		Func<List<string>> queuedAllAircraftFn;
+		Func<int> enemyAirThreatFn;
+
 		List<Actor> AlliedAircraftNow(bool live) =>
-			live ? WalkAlliedAircraft() : alliedAircraftCache.Get(world.WorldTick, WalkAlliedAircraft);
+			live ? WalkAlliedAircraft() : alliedAircraftCache.Get(world.WorldTick, walkAlliedAircraftFn ??= new Func<List<Actor>>(WalkAlliedAircraft));
 
 		// Names of aircraft in production queues, in the same ownOnly scope QueuedAircraft takes.
 		List<string> QueuedAircraftNow(bool ownOnly, bool live) => live ? QueuedAircraft(ownOnly) :
-			(ownOnly ? queuedOwnAircraftCache : queuedAllAircraftCache).Get(world.WorldTick, () => QueuedAircraft(ownOnly));
+			ownOnly
+				? queuedOwnAircraftCache.Get(world.WorldTick, queuedOwnAircraftFn ??= new Func<List<string>>(() => QueuedAircraft(true)))
+				: queuedAllAircraftCache.Get(world.WorldTick, queuedAllAircraftFn ??= new Func<List<string>>(() => QueuedAircraft(false)));
 
-		int EnemyAirThreatCountNow(bool live) => live ? EnemyAirThreatCount() : enemyAirThreatCache.Get(world.WorldTick, EnemyAirThreatCount);
+		int EnemyAirThreatCountNow(bool live) => live ? EnemyAirThreatCount() : enemyAirThreatCache.Get(world.WorldTick, enemyAirThreatFn ??= new Func<int>(EnemyAirThreatCount));
+
+		// UB-PICK-FU-01 (c, Orchestrator 252c1ca0 review N5): the aircraft and Buildable facts of each actor type, read once per type at Created (see the Created hook).
+		// A type missing from the table reads its traits live, as before.
+		readonly record struct AircraftTypeFacts(bool IsAircraft, bool IsBuildable);
+		readonly Dictionary<ActorInfo, AircraftTypeFacts> aircraftTypeFacts = new();
+
+		AircraftTypeFacts FactsOf(ActorInfo info) =>
+			aircraftTypeFacts.TryGetValue(info, out var facts) ? facts
+				: new AircraftTypeFacts(info.TraitInfoOrDefault<AircraftInfo>() != null, info.HasTraitInfo<BuildableInfo>());
 
 		// CA F2p2 / DESIGN 19.5 + FOG-AIR-01 (Opus): with ObservedAirThreats the enemy air threats come from the OBSERVED enemy composition
 		// (fog memory) and from nothing else: no provider, or a provider with nothing seen yet, is 0 - never the omniscient world count.

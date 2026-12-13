@@ -60,11 +60,12 @@ namespace OpenRA.Mods.Cameo.Test
 			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
 			Assert.That(u, Does.Contain("readonly TickCacheCA<List<Actor>> alliedAircraftCache = new();"));
 			var allied = Section(u, "List<Actor> AlliedAircraftNow(bool live)", "List<string> QueuedAircraftNow(bool ownOnly, bool live)");
-			Assert.That(allied, Does.Contain("live ? WalkAlliedAircraft() : alliedAircraftCache.Get(world.WorldTick, WalkAlliedAircraft);"));
+			Assert.That(allied, Does.Contain("live ? WalkAlliedAircraft() : alliedAircraftCache.Get(world.WorldTick, walkAlliedAircraftFn ??= new Func<List<Actor>>(WalkAlliedAircraft));"));
 			var queued = Section(u, "List<string> QueuedAircraftNow(bool ownOnly, bool live)", "int EnemyAirThreatCountNow(bool live)");
 			Assert.That(queued, Does.Contain("live ? QueuedAircraft(ownOnly) :"));
-			Assert.That(queued, Does.Contain("(ownOnly ? queuedOwnAircraftCache : queuedAllAircraftCache).Get(world.WorldTick"));
-			Assert.That(u, Does.Contain("int EnemyAirThreatCountNow(bool live) => live ? EnemyAirThreatCount() : enemyAirThreatCache.Get(world.WorldTick, EnemyAirThreatCount);"));
+			Assert.That(queued, Does.Contain("queuedOwnAircraftCache.Get(world.WorldTick, queuedOwnAircraftFn ??= new Func<List<string>>(() => QueuedAircraft(true)))"));
+			Assert.That(queued, Does.Contain("queuedAllAircraftCache.Get(world.WorldTick, queuedAllAircraftFn ??= new Func<List<string>>(() => QueuedAircraft(false)))"));
+			Assert.That(u, Does.Contain("int EnemyAirThreatCountNow(bool live) => live ? EnemyAirThreatCount() : enemyAirThreatCache.Get(world.WorldTick, enemyAirThreatFn ??= new Func<int>(EnemyAirThreatCount));"));
 			Assert.That(u, Does.Not.Contain("AircraftScanTickRoll"), "the hand-rolled tick fields are gone");
 		}
 
@@ -91,6 +92,41 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(entry, Does.Contain("return CanBuildMoreOfAircraft(actorInfo, 0, live: true);"));
 			Assert.That(entry, Does.Not.Contain("Cache"));
 			Assert.That(u, Does.Contain("bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta, bool live = false)"));
+		}
+
+		[Test]
+		public void CanBuildMoreOfAircraftCountsWithPlainLoopsAndTypeFacts()
+		{
+			// UB-PICK-FU-01 (b, c): the per-candidate count is loops over the cached list, and the Buildable fact comes from the per-type table.
+			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
+			var body = Section(u, "bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta, bool live = false)", "// Names of aircraft sitting in production queues");
+			Assert.That(body, Does.Not.Contain(".Where("), "no per-candidate LINQ");
+			Assert.That(body, Does.Not.Contain(".ToList()"));
+			Assert.That(body, Does.Not.Contain(".Count("), "the counts are loops");
+			Assert.That(body, Does.Not.Contain("HasTraitInfo<BuildableInfo>()"), "the Buildable fact comes from the type table");
+			Assert.That(body, Does.Contain("foreach (var a in alliedAircraft)"));
+			Assert.That(body, Does.Contain("FactsOf(a.Info).IsBuildable"));
+			Assert.That(body, Does.Contain("FactsOf(actorInfo).IsAircraft"));
+		}
+
+		[Test]
+		public void TheAircraftTypeFactsAreReadOncePerTypeAtLoad()
+		{
+			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
+			var created = Section(u, "protected override void Created(Actor self)", "protected override void TraitEnabled(Actor self)");
+			Assert.That(created, Does.Contain("foreach (var info in self.World.Map.Rules.Actors.Values)"));
+			Assert.That(created, Does.Contain("aircraftTypeFacts[info] = new AircraftTypeFacts("));
+			var facts = Section(u, "AircraftTypeFacts FactsOf(ActorInfo info) =>", "int EnemyAirThreatCount()");
+			Assert.That(facts, Does.Contain("aircraftTypeFacts.TryGetValue(info, out var facts)"));
+		}
+
+		[Test]
+		public void TheCachedAircraftReadsKeepTheirDelegatesInFields()
+		{
+			// UB-PICK-FU-01 (a): the compute delegates are fields, created on first use, not a method group or closure per read.
+			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
+			foreach (var field in new[] { "Func<List<Actor>> walkAlliedAircraftFn;", "Func<List<string>> queuedOwnAircraftFn;", "Func<List<string>> queuedAllAircraftFn;", "Func<int> enemyAirThreatFn;" })
+				Assert.That(u, Does.Contain(field), field);
 		}
 
 		static string Section(string text, string from, string to)
