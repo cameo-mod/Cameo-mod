@@ -188,13 +188,20 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var stale in raidPlanMemo.Where(kv => now - kv.Value.Tick > RaidPlanMemoTicks).Select(kv => kv.Key).ToList())
 					raidPlanMemo.Remove(stale);
 
-			foreach (var s in squads)
+			// PERF-06: the squads are visited from a rotating start (the first squad a previous evaluation turned away), so the search budget cannot always go to the same squads; the plans
+			// themselves are collected by squad index and used in the original squad order, so a complete set decides exactly as before.
+			var results = new RaidRoutePlan[squads.Count];
+			var start = squads.Count == 0 ? 0 : raidSquadCursor % squads.Count;
+			var firstDeferred = -1;
+			for (var k = 0; k < squads.Count; k++)
 			{
+				var idx = (start + k) % squads.Count;
+				var s = squads[idx];
 				var movers = RaidMovers(s);
 				if (movers.Count == 0)
 					continue;
 
-				// PERF-06: a plan an earlier evaluation of this tick window already made for the same cell and ceiling is reused; a squad the search budget turned away waits for the next tick (no hold, no incident).
+				// a plan an earlier evaluation of this tick window already made for the same cell and ceiling is reused; a squad the search budget turned away waits for the next tick (no hold, no incident)
 				RaidRoutePlan plan;
 				if (RaidPathThreatOn && raidPlanMemo.TryGetValue(s, out var memo) && memo.Cell == cand.Cell && memo.Ceiling == ceiling && now - memo.Tick <= RaidPlanMemoTicks)
 					plan = memo.Plan;
@@ -204,29 +211,48 @@ namespace OpenRA.Mods.CA.Traits
 					if (plan.Deferred)
 					{
 						deferred++;
+						if (firstDeferred < 0)
+							firstDeferred = idx;
+
 						continue;
 					}
 
-					if (RaidPathThreatOn && plan.Ok)
+					// held plans are memoised too: a squad whose plan is a hold must not take the budget again next tick and starve the squads behind it
+					if (RaidPathThreatOn)
 						raidPlanMemo[s] = (now, cand.Cell, ceiling, plan);
 				}
 
+				results[idx] = plan;
+			}
+
+			// PERF-06: a squad was turned away by the search budget. The decision is made only on the complete set: the plans so far are memoised, the next tick
+			// starts at the first turned-away squad and searches only the squads still missing, so the budget never changes which package launches.
+			if (deferred > 0)
+			{
+				raidSquadCursor = firstDeferred;
+				raidNextEvalTick = now + 1;
+				return false;
+			}
+
+			raidSquadCursor = 0;
+			for (var i = 0; i < squads.Count; i++)
+			{
+				var plan = results[i];
+				if (plan == null)
+					continue;
+
 				if (plan.Ok)
-					plans.Add((s, plan, SquadValueOf(s)));
+					plans.Add((squads[i], plan, SquadValueOf(squads[i])));
 				else
 					firstHold ??= plan;
 			}
-
-			if (deferred > 0)
-				raidNextEvalTick = now + 1;
 
 			if (plans.Count == 0)
 			{
 				if (firstHold != null)
 				{
 					RaidAskScout(firstHold.ScoutAim, now);
-					if (deferred == 0)
-						raidNextEvalTick = now + RaidValue(RaidKey.MoveRefresh);
+					raidNextEvalTick = now + RaidValue(RaidKey.MoveRefresh);
 					RaidRow(picker, "raid_harv_route", "hold: " + firstHold.Hold + " target=" + cand.TargetId + " aim=" + firstHold.ScoutAim.Count);
 				}
 

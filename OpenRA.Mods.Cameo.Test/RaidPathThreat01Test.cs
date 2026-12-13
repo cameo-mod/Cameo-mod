@@ -173,6 +173,31 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ThreeHoldersAheadDoNotStarveTheFourthSquad()
+		{
+			// the evaluation's rule in miniature: every squad that got a plan (Ok or hold) is memoised and never searches again inside the memo window; a turned-away squad is retried first next tick
+			var budget = new RaidRoute.SearchBudget();
+			var memo = new HashSet<int>();
+			var plannedAt = new Dictionary<int, int>();
+			for (var tick = 1; tick <= 3; tick++)
+				for (var squad = 0; squad < 4; squad++)
+				{
+					if (memo.Contains(squad))
+						continue;
+
+					if (!budget.Take(tick, 3))
+						continue;
+
+					memo.Add(squad);
+					plannedAt[squad] = tick;
+				}
+
+			Assert.That(plannedAt[0], Is.EqualTo(1));
+			Assert.That(plannedAt[2], Is.EqualTo(1));
+			Assert.That(plannedAt[3], Is.EqualTo(2), "the fourth squad is planned on tick 2, not never");
+		}
+
+		[Test]
 		public void ADeferredSearchIsNeitherAHoldNorAnIncidentAndPlansAreReused()
 		{
 			var plan = RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarv.cs");
@@ -181,6 +206,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var run = RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarvRun.cs");
 			Assert.That(run, Does.Contain("if (plan.Deferred)\n\t\t\t\t\t{\n\t\t\t\t\t\tdeferred++;\n\t\t\t\t\t\tcontinue;"), "skipped, never a firstHold");
 			Assert.That(run, Does.Contain("if (RaidPathThreatOn && !raidSearchBudget.Left(now, RaidSearchesPerTick))\n\t\t\t\treturn;"), "the travel step and the recon step return before any state change or incident");
+			Assert.That(run, Does.Contain("if (deferred > 0)\n\t\t\t{\n\t\t\t\traidSquadCursor = firstDeferred;\n\t\t\t\traidNextEvalTick = now + 1;\n\t\t\t\treturn false;\n\t\t\t}"), "no decision on a partial set; the next tick starts at the first turned-away squad");
+			Assert.That(run, Does.Contain("if (RaidPathThreatOn)\n\t\t\t\t\t\traidPlanMemo[s] = (now, cand.Cell, ceiling, plan);"), "held plans are memoised too");
 			Assert.That(run, Does.Contain("\" searches=\" + (raidSearchBudget.Used(now) - searchesBefore) + \" deferred=\" + deferred"), "the per-call search count is on the pick line");
 			Assert.That(run, Does.Contain("Func<CPos, bool> packagePasses = c => PassesRiskGate(c, packageValue);"), "one delegate for the package re-gate");
 		}

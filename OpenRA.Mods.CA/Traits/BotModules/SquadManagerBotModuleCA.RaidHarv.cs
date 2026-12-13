@@ -77,6 +77,7 @@ namespace OpenRA.Mods.CA.Traits
 		const int RaidPlanMemoTicks = 16;
 		readonly RaidRoute.SearchBudget raidSearchBudget = new();
 		readonly Dictionary<SquadCA, (int Tick, CPos Cell, int Ceiling, RaidRoutePlan Plan)> raidPlanMemo = new();
+		int raidSquadCursor;
 		List<CPos> raidScoutCells = new();
 		int raidScoutTick = -1;
 
