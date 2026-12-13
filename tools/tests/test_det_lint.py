@@ -240,7 +240,7 @@ class DetLintTest(unittest.TestCase):
 
     def test_bom_first_dev_directive_is_still_recognised(self):
         root = self._tree()
-        self._write(root, BOT, "﻿#if CAMEO_DEV_LOGGING\nvar t = Stopwatch.GetTimestamp();\n#endif\n")
+        self._write(root, BOT, "\ufeff#if CAMEO_DEV_LOGGING\nvar t = Stopwatch.GetTimestamp();\n#endif\n")
         findings, errors = det_lint.scan_tree(root)
         self.assertEqual(errors, [])
         self.assertEqual([f for f in findings if f["rule"] == "DL3"], [])
@@ -271,6 +271,40 @@ class DetLintTest(unittest.TestCase):
         holders, errors = det_lint.load_float_holders(path)
         self.assertEqual(holders, {})
         self.assertEqual(len(errors), 1)
+
+    def _write_holders(self, root, holders):
+        path = os.path.join(root, det_lint.FLOAT_HOLDERS_RELPATH)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"version": 1, "holders": holders}, fh)
+
+    def test_the_committed_float_holders_file_is_valid(self):
+        # Pinned at the 20 learnables.yaml owners that carry a float or double keyword (see generated_by).
+        holders, errors = det_lint.load_float_holders(os.path.join(TOOLS, "det_lint_float_holders.json"))
+        self.assertEqual(errors, [])
+        self.assertEqual(len(holders), 20)
+        root = os.path.abspath(os.path.join(TOOLS, ".."))
+        for rel, entry in holders.items():
+            self.assertTrue(det_lint.valid_exemption(entry), rel)
+            self.assertLessEqual(entry["expires"], det_lint.MAX_EXPIRY.isoformat(), rel)
+            self.assertTrue(os.path.exists(os.path.join(root, rel)), rel)
+
+    def test_main_with_an_expired_float_holder_fails_check(self):
+        root = self._tree()
+        self._write(root, BOT, "class C\n{\n\tdouble r = 0.5;\n}\n")
+        self._write_holders(root, {BOT: {"owner": "haiku", "reason": "r", "expires": EARLIER}})
+        out = io.StringIO()
+        self.assertEqual(det_lint.main(["--check", "--root", root, "--baseline", "none.json"] + ARGS_TODAY, out), 1,
+                         out.getvalue())
+        self.assertIn("[expired]", out.getvalue())
+
+    def test_main_with_a_current_float_holder_passes_check(self):
+        root = self._tree()
+        self._write(root, BOT, "class C\n{\n\tdouble r = 0.5;\n}\n")
+        self._write_holders(root, {BOT: {"owner": "haiku", "reason": "r", "expires": CEILING}})
+        out = io.StringIO()
+        self.assertEqual(det_lint.main(["--check", "--root", root, "--baseline", "none.json"] + ARGS_TODAY, out), 0,
+                         out.getvalue())
 
 
 if __name__ == "__main__":

@@ -56,7 +56,11 @@ Known limits (stage 1, no parser):
     file under OpenRA.Mods.Cameo.Dev/ is wholly DEV;
   - an inline exemption covers its own line and the line below, for the same rule; an orphan exemption that
     matches nothing is not reported;
-  - a regular (non-verbatim) string is closed at the end of its line, so an unterminated string hides only that line.
+  - a regular (non-verbatim) string is closed at the end of its line, so an unterminated string hides only that line;
+  - DL4 needs the word float or double, or a float literal, on the line: a double that comes only from a Math.* call
+    (for example var r = Math.Sqrt(x);) is not seen;
+  - C# 11 raw string literals (triple-quoted) are not understood; the repo has none at 77b1ab25 (a triple-quote grep
+    hits only a verbatim string with escaped quotes, in WeaponWarheadClassTest.cs).
 """
 
 import argparse
