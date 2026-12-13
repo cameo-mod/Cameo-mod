@@ -460,6 +460,35 @@ class M6Gen2Test(unittest.TestCase):
         self.assertEqual(goal["value"], 0.0)
         self.assertIs(goal["met"], True)
 
+    def gate_with_gc2(self, text):
+        """A gc2 row written as JSON text (so NaN is parsed the way the reader really sees it)."""
+        row = json.loads(text)
+        return verdict(perf=[timing("SeatA", "base_builder")], allow_window_gen2=False, writer_proof=True,
+                       gc2_rows=[row])
+
+    def test_nan_pause_is_a_named_rc2_on_the_gate(self):
+        r = self.gate_with_gc2('{"kind":"gc2","gc_kind":"gen2","gc_pause1_us":NaN,"gc_pause2_us":0}')
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("gc_pause1_us" in p for p in r["preconditions"]))
+
+    def test_string_pause_is_a_named_rc2_on_the_gate(self):
+        r = self.gate_with_gc2('{"kind":"gc2","gc_kind":"gen2","gc_pause1_us":"12000","gc_pause2_us":0}')
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("gc_pause1_us" in p for p in r["preconditions"]))
+
+    def test_missing_pause2_is_a_named_rc2_on_the_gate(self):
+        # the writer always emits both pauses, so a missing one is a broken row, not a zero
+        r = self.gate_with_gc2('{"kind":"gc2","gc_kind":"gen2","gc_pause1_us":5000}')
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("gc_pause1_us / gc_pause2_us" in p for p in r["preconditions"]))
+
+    def test_bad_pause_is_not_a_met_on_a_non_gate_read(self):
+        row = json.loads('{"kind":"gc2","gc_kind":"gen2","gc_pause1_us":NaN,"gc_pause2_us":0}')
+        r = verdict(perf=[timing("SeatA", "base_builder")], gc2_rows=[row])
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertIsNone(goal["met"])
+        self.assertIsNone(goal["value"])
+
     def test_no_gc_lines_at_all_is_not_measurable(self):
         r = verdict(perf=[timing("SeatA", "base_builder")], sim=window(2, 10.0, gc=False))
         goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))

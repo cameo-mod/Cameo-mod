@@ -514,6 +514,15 @@ def m6_check_required(build):
     return problems
 
 
+def gc_pause_us(row, key):
+    """An int pause in microseconds, or None. A float (NaN, Infinity, 1.5), a bool, a string and a missing key are all None,
+    so a bad row can never read as 0 ms."""
+    value = row.get(key)
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
 def m6_gen2_goal(gc2_rows, kept, writer_proof=False):
     """The gen2 pause goal.
     gc2_rows = batch 0 gc2 rows from --decision-jsonl (None or [] = none given). A matched row has gc_kind
@@ -524,18 +533,24 @@ def m6_gen2_goal(gc2_rows, kept, writer_proof=False):
     if gc2_rows:
         matched = [r for r in gc2_rows if r.get("gc_kind") != "unmatched"]
         unmatched = sum(as_int(r.get("missing"), 0) for r in gc2_rows if r.get("gc_kind") == "unmatched")
-        pauses = [max(as_int(r.get("gc_pause1_us"), 0), as_int(r.get("gc_pause2_us"), 0)) for r in matched]
+        # The writer always emits both pauses as ints (FrameProbeDev.cs:234-235, 0 when absent). A matched row without
+        # two int pauses is unreadable: counted in bad_rows, never read as 0 ms.
+        good = [r for r in matched if gc_pause_us(r, "gc_pause1_us") is not None
+                and gc_pause_us(r, "gc_pause2_us") is not None]
+        bad = len(matched) - len(good)
+        pauses = [max(gc_pause_us(r, "gc_pause1_us"), gc_pause_us(r, "gc_pause2_us")) for r in good]
         value = (max(pauses) / 1000.0) if pauses else None
         if value is not None and value >= M6_GOAL_PAUSE_MS:
             met = False
-        elif unmatched or value is None:
+        elif unmatched or bad or value is None:
             met = None
         else:
             met = True
-        note = f"batch 0 gc2 rows: {len(matched)} matched, {unmatched} unmatched gen2"
+        note = f"batch 0 gc2 rows: {len(matched)} matched, {unmatched} unmatched gen2, {bad} unreadable"
         if unmatched:
             note += "; unmatched gen2 present, so no clean met"
-        return {"goal": goal, "value": value, "met": met, "source": "gc2 rows", "unmatched": unmatched, "note": note}
+        return {"goal": goal, "value": value, "met": met, "source": "gc2 rows", "unmatched": unmatched,
+                "bad_rows": bad, "note": note}
     if writer_proof:
         # batch 0 writer ran (gc_config row present) and no gc2 row exists: zero gen2 collections in this game
         return {"goal": goal, "value": 0.0, "met": True, "source": "gc_config proof", "unmatched": 0,
@@ -612,6 +627,9 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
     if "800" in buckets and "900" in buckets and buckets["800"]["mean_ms"]:
         growth = buckets["900"]["mean_ms"] / buckets["800"]["mean_ms"]
     gen2 = m6_gen2_goal(gc2_rows, kept, writer_proof)
+    if not allow_window_gen2 and gen2.get("bad_rows"):
+        pre.append(f"{gen2['bad_rows']} matched gc2 row(s) without two int gc_pause1_us / gc_pause2_us: "
+                   "the gen2 pause cannot be read (rc 2)")
     goals = [
         {"goal": "mean world tick < 20 ms", "value": mean_ms,
          "met": None if mean_ms is None else mean_ms < M6_GOAL_MEAN_MS, "note": "sim_agg windows, window 1 dropped"},
