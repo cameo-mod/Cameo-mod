@@ -9,6 +9,7 @@
 #endregion
 
 using System.Collections.Generic;
+using System.Linq;
 using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
@@ -27,6 +28,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	public partial class ExpansionPlannerBotModule
 	{
 		AblationLatch ablateCrawlTeamGoalClaim;
+		AblationLatch ablateCrawlAllyRefineryReach; // CRAWL-ALLYREF-01 row crawl_allyref_01 (DEV provider only; release = on)
 		bool CrawlTeamGoalClaimOn => Info.CrawlTeamGoalClaim && CrawlGoalHoldOn && !ablateCrawlTeamGoalClaim.Off(player, AblationIds.CrawlTeamGoalClaim);
 
 		const int TeamClaimStaleRefreshTicks = 250;
@@ -163,6 +165,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// An ally's refinery already stands at the goal (within the claim radius of its centre): the field is served for the team. Reads the per-tick context of the MCV gate (visible allied refineries).
+		// CRAWL-ALLYREF-01 (switch CrawlAllyRefineryReach, row crawl_allyref_01): the radial test also needs a harvester to reach the refinery from the field within the
+		// path bound (prior AllyRefineryPathBound, resolved through RefineryKnobs). No harvester locomotor resolves = the radial test alone, as before.
 		bool AllyRefineryServes(CPos center)
 		{
 			var allied = ExpandContext()?.AllyRefineries;
@@ -170,9 +174,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			var radiusSq = Info.ClaimRadiusCells * Info.ClaimRadiusCells;
+			var locomotor = Info.CrawlAllyRefineryReach && !ablateCrawlAllyRefineryReach.Off(player, AblationIds.CrawlAllyRefineryReach)
+				? HarvesterSpecs().FirstOrDefault(s => s.Locomotor != null).Locomotor
+				: null;
+			var bound = RefineryLearn.Resolve(RefineryKnobs, AllyRefineryReach.PathBoundKnob, Info.AllyRefineryPathBound, 1, 64);
 			foreach (var cell in allied)
-				if ((cell - center).LengthSquared <= radiusSq)
+			{
+				if ((cell - center).LengthSquared > radiusSq)
+					continue;
+
+				if (locomotor == null || AllyRefineryReach.Reaches(center, cell, bound,
+					c => world.Map.Contains(c) && locomotor.MovementCostForCell(c) != OpenRA.Mods.Common.Pathfinder.PathGraph.MovementCostForUnreachableCell))
 					return true;
+			}
 
 			return false;
 		}

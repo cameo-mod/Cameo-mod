@@ -4788,6 +4788,8 @@ Player:
 		CrawlGoalHold: true
 		# CRAWL FULL COMMIT S2, D7 ONE OWNER PER GOAL (ablation row crawl_team_goal_claim; checklist 02 C7/C8): committed crawl goals are published on the team registry; the first committer keeps a field, a stale claim lapses (learned crawl.team_claim_stale_ticks, prior 1500), a reached goal keeps its claim until its refinery stands. Needs CrawlGoalHold.
 		CrawlTeamGoalClaim: true
+		# CRAWL-ALLYREF-01 (ablation row crawl_allyref_01): an allied refinery serves a crawl field only when a harvester can reach it from the field within the path bound (prior 8 cells, RefineryKnobs key crawl.allyref_path_bound). Off = the radial test alone.
+		CrawlAllyRefineryReach: true
 		# CRAWL FULL COMMIT S3, D5 CONTESTED-FRONT ADMISSION (ablation rows crawl_cover_aim, crawl_admission_corridor): the parity exemption reads the defence cover at the aim (a tower at the crawl's own head no longer exempts the next link), and the contested-front step asks for an escort (it never holds the link) for a recent remembered threat (learned crawl.corridor_memory_ticks, prior 1500) along the route to the goal; earlier wording:
 		CrawlCoverAim: true
 		CrawlAdmissionCorridor: true

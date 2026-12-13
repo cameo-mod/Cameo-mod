@@ -121,6 +121,7 @@ effect_classes:
   crawl_goal_flap_guard: restraint  # CRAWL-FIX-E X2: a stalled goal can no longer hide behind a same-plan re-commit, so the sticky expiry and the pause bound park it; a parity pause ends at the pause bound
   crawl_parity_clock_hold: restraint  # CRAWL-FIX-E X2 change 4: a parity refusal starts the pause clock (pause_bound_parked ends the goal) and holds the stall clock within one total budget per goal (R4); no order is added
   crawl_goal_hold: restraint  # CRAWL FULL COMMIT S2 (D4): the bot gives up the switch to a better-scored field; a committed goal ends only when reached, gone or blocked
+  crawl_allyref_01: capability         # CRAWL-ALLYREF-01: an allied refinery serves a crawl field only when a harvester can reach it within the path bound; more fields stay open to the crawl, nothing is refused
   crawl_team_goal_claim: restraint  # CRAWL FULL COMMIT S2 (D7): a bot skips a field an ally is committed to and gives up a goal an ally committed first
   crawl_cover_aim: restraint  # CRAWL FULL COMMIT S3 (D5 iv): the bot gives up the parity exemption a tower at the crawl's own head gave the next link; only a link that lands inside cover stays exempt
   crawl_admission_corridor: restraint  # CRAWL FULL COMMIT S3 (D5 ii, review ruling B1): the bot asks for an escort at the frontier for a recent remembered threat on the route to the goal (it never holds the link for it); with crawl_cover_aim a link inside cover skips the guard test
@@ -714,6 +715,9 @@ groups:
   crawl_team_goal_claim:             # CRAWL FULL COMMIT S2 (D7, checklist 02 C7/C8). Needs crawl_goal_hold. Off = crawl goals are not published on the team registry; two allies may crawl to the same field.
     ExpansionPlannerBotModule:
       CrawlTeamGoalClaim: true
+  crawl_allyref_01:                  # CRAWL-ALLYREF-01. Off = AllyRefineryServes is the radial claim-radius test alone, as before.
+    ExpansionPlannerBotModule:
+      CrawlAllyRefineryReach: true
   crawl_cover_aim:                   # CRAWL FULL COMMIT S3 (D5 iv). Needs BY_crawl_safety. Off = the MIDDLE-01 parity exemption reads the cover at the frontier.
     ExpansionPlannerBotModule:
       CrawlCoverAim: true
