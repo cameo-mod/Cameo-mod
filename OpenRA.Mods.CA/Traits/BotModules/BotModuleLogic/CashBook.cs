@@ -10,17 +10,19 @@
 #endregion
 
 using System;
-using System.Collections.Generic;
+using System.Collections.Frozen;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>
-	/// CASH-ONE-01 S0: the per-tick unpaid-commitment book, one per player (a player-actor trait; instance state only, no statics, and nothing read from the
-	/// player or the player index at construction). Today three modules each scan the player's queues for the same figure (UnitBuilder's unpaid scan, its upgrade
-	/// gate, ArmyFirst's Committed); S2 moves them onto <see cref="CashBookCore"/>. S0 adds no caller.
+	/// CASH-ONE-01 S2: which queues' unpaid commitments a figure counts. A fixed set (Orchestrator N1): each scope maps to exactly one exclusion, so two callers of the
+	/// same scope can never read different figures. All = every queue; ExclUpgrades = without the upgrade service queues (PROD-FIX-01 F-A); ExclBase = without the
+	/// building and defence queues (UNIT-MIX-01 X5); ExclUpgradesAndBase = both.
 	/// </summary>
+	public enum CashScope { All = 0, ExclUpgrades = 1, ExclBase = 2, ExclUpgradesAndBase = 3 }
+
 	[TraitLocation(SystemActors.Player)]
 	[Desc("The per-tick book of unpaid queue commitments of one player (CASH-ONE-01). No behaviour of its own.")]
 	public class CashBookInfo : TraitInfo
@@ -28,19 +30,62 @@ namespace OpenRA.Mods.CA.Traits
 		public override object Create(ActorInitializer init) { return new CashBook(init.Self); }
 	}
 
+	/// <summary>
+	/// CASH-ONE-01: the per-tick unpaid-commitment book, one per player (a player-actor trait; instance state only, no statics, and nothing read from the player or the
+	/// player index at construction). One scan per scope per world tick, shared by every module that asks (UnitBuilder's unit figure and upgrade gate, ArmyFirst's
+	/// Committed). The scan delegates are built once (no allocation per ask, hit or miss; Orchestrator N2).
+	/// </summary>
 	public class CashBook
 	{
 		readonly Actor self;
-		readonly CashBookCore core = new();
+		readonly CashBookCore core = new(4);
+		readonly Func<string, bool> excludesUpgrades;
+		readonly Func<string, bool> excludesBase;
+		readonly Func<string, bool> excludesBoth;
+		readonly Func<long>[] scans;
+
+		string[] upgradeQueues = Array.Empty<string>();
+		FrozenSet<string> buildingQueues = FrozenSet<string>.Empty;
+		FrozenSet<string> defenceQueues = FrozenSet<string>.Empty;
 
 		public CashBook(Actor self)
 		{
 			this.self = self;
+			excludesUpgrades = t => Array.IndexOf(upgradeQueues, t) >= 0;
+			excludesBase = t => buildingQueues.Contains(t) || defenceQueues.Contains(t);
+			excludesBoth = t => excludesUpgrades(t) || excludesBase(t);
+			scans =
+			[
+				() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner),
+				() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, excludesUpgrades),
+				() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, excludesBase),
+				() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, excludesBoth),
+			];
 		}
 
-		/// <summary>Cash the player's queued items have not paid yet, for the scope <paramref name="key"/> (the caller's exclusion predicate; one key always carries one predicate). One scan per key per world tick.</summary>
-		public long Unpaid(string key, Func<string, bool> exclude) =>
-			core.Unpaid(self.World.WorldTick, key, () => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, exclude));
+		/// <summary>
+		/// The queue types the exclusions name: the upgrade service queues and the base builder's building and defence queues (from the unit builder's and base builder's Info; they are
+		/// per-bot constants). Re-passing the same references costs nothing; a change drops the cached figures.
+		/// </summary>
+		public void Configure(string[] upgradeServiceQueues, FrozenSet<string> buildingQueueTypes, FrozenSet<string> defenceQueueTypes)
+		{
+			upgradeServiceQueues ??= Array.Empty<string>();
+			buildingQueueTypes ??= FrozenSet<string>.Empty;
+			defenceQueueTypes ??= FrozenSet<string>.Empty;
+			if (ReferenceEquals(upgradeQueues, upgradeServiceQueues) && ReferenceEquals(buildingQueues, buildingQueueTypes) && ReferenceEquals(defenceQueues, defenceQueueTypes))
+				return;
+
+			upgradeQueues = upgradeServiceQueues;
+			buildingQueues = buildingQueueTypes;
+			defenceQueues = defenceQueueTypes;
+			core.Reset();
+		}
+
+		/// <summary>Cash the player's queued items have not paid yet, for <paramref name="scope"/>. One scan per scope per world tick.</summary>
+		public long Unpaid(CashScope scope) => core.Unpaid(self.World.WorldTick, (int)scope, scans[(int)scope]);
+
+		/// <summary>The same figure scanned now, uncached (the DEV cash ledger row's cache check).</summary>
+		public long UnpaidFresh(CashScope scope) => scans[(int)scope]();
 
 		/// <summary>Orders any module admitted in this tick; they enter a queue (and so <see cref="Unpaid"/>) from the next tick.</summary>
 		public void NoteOrdered(long cost) => core.NoteOrdered(self.World.WorldTick, cost);
@@ -49,21 +94,33 @@ namespace OpenRA.Mods.CA.Traits
 		public long OrderedThisTick => core.OrderedIn(self.World.WorldTick);
 	}
 
-	/// <summary>The pure core of <see cref="CashBook"/>: a tick-keyed cache of scan results and the orders noted in the current tick. No engine state, no RNG.</summary>
+	/// <summary>The pure core of <see cref="CashBook"/>: a tick-keyed cache of scan results by slot and the orders noted in the current tick. No engine state, no RNG, no allocation per ask.</summary>
 	public sealed class CashBookCore
 	{
-		readonly Dictionary<string, (int Tick, long Value)> scans = new();
+		readonly int[] scanTicks;
+		readonly long[] scanValues;
 		int orderedTick = int.MinValue;
 		long ordered;
 
-		/// <summary>The scan result for <paramref name="key"/> at <paramref name="tick"/>: the scan runs once per key per tick, later asks in the same tick read the cached figure.</summary>
-		public long Unpaid(int tick, string key, Func<long> scan)
+		public CashBookCore(int slots)
 		{
-			if (scans.TryGetValue(key, out var hit) && hit.Tick == tick)
-				return hit.Value;
+			scanTicks = new int[slots];
+			scanValues = new long[slots];
+			Reset();
+		}
+
+		/// <summary>Drops every cached figure.</summary>
+		public void Reset() => Array.Fill(scanTicks, int.MinValue);
+
+		/// <summary>The figure of <paramref name="slot"/> at <paramref name="tick"/>: the scan runs once per slot per tick, later asks in the same tick read the cached figure. The scan delegate is built by the caller once; a hit never touches it.</summary>
+		public long Unpaid(int tick, int slot, Func<long> scan)
+		{
+			if (scanTicks[slot] == tick)
+				return scanValues[slot];
 
 			var value = scan();
-			scans[key] = (tick, value);
+			scanTicks[slot] = tick;
+			scanValues[slot] = value;
 			return value;
 		}
 

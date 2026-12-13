@@ -713,6 +713,7 @@ namespace OpenRA.Mods.CA.Traits
 		int idleUnitCount;
 		int currentQueueIndex = 0;
 		PlayerResources playerResources;
+		CashBook cashBook;
 		BotLimits botLimits;
 		BaseBuilderBotModuleCA baseBuilder;
 
@@ -1254,6 +1255,7 @@ namespace OpenRA.Mods.CA.Traits
 			requestPause = self.TraitsImplementing<IBotRequestPauseUnitProduction>().ToArray();
 			itemAwareCaps = self.TraitsImplementing<IBotItemAwareUnitCap>().ToArray();
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();
+			cashBook = self.Owner.PlayerActor.Trait<CashBook>();
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
 			compositionProvider = self.TraitsImplementing<IBotEnemyCompositionProvider>().FirstOrDefault();
 			leadProviders = self.TraitsImplementing<IBotPersonalityLeadProvider>().ToArray();
@@ -2680,32 +2682,23 @@ namespace OpenRA.Mods.CA.Traits
 		// scan reads are the same for all modules in a tick; what it cannot see are the orders ANOTHER module (the base
 		// builder, via the K6 vote) issued earlier in the same tick, i.e. at most the cost of that module's orders of
 		// this one tick. The owner's per-tick commitment ledger closes it (G1b, PLAN_03 section 2.4).
-		long UnpaidQueuedCost()
-		{
-			if (cachedUnpaidTick != world.WorldTick)
-			{
-				cachedUnpaidTick = world.WorldTick;
-				cachedUnpaid = UnitUnpaidScan();
-			}
+		long UnpaidQueuedCost() => cashBook.Unpaid(UnitUnpaidScope());
 
-			return cachedUnpaid;
-		}
+		// The same figure scanned now, uncached (CONSOLIDATE-03 P2: also read by the DEV cash_ledger row's unpaid_cache_diff).
+		long UnitUnpaidScan() => cashBook.UnpaidFresh(UnitUnpaidScope());
 
-		// The scan behind the per-tick figure (CONSOLIDATE-03 P2: one body, also read uncached by the DEV cash_ledger row's unpaid_cache_diff).
-		long UnitUnpaidScan()
+		// CASH-ONE-01 S2: the unit figure is one scope of the player's CashBook (one scan per scope per tick, shared with the upgrade gate and ArmyFirst).
+		// PROD-FIX-01 F-A (pb_unit_reserve_excl_upgrades): upgrade-service queue commitments leave the unit figure.
+		// UNIT-MIX-01 (X5): with the floor on, building and defence queue commitments are the base builder's own budget and leave it too.
+		CashScope UnitUnpaidScope()
 		{
-			// PROD-FIX-01 F-A (pb_unit_reserve_excl_upgrades): upgrade-service queue commitments leave the unit figure.
-			// UNIT-MIX-01 (X5): with the floor on, building and defence queue commitments are the base builder's own budget and leave it too.
 			var exclUpgrades = UnitReserveExclOn;
 			var exclBase = UnitMixOn && baseBuilder != null;
-			return exclUpgrades || exclBase
-				? SpendCommitmentsCA.UnpaidQueued(world, player, t => (exclUpgrades && System.Array.IndexOf(Info.UpgradeServiceQueues, t) >= 0)
-					|| (exclBase && (baseBuilder.Info.BuildingQueues.Contains(t) || baseBuilder.Info.DefenseQueues.Contains(t))))
-				: SpendCommitmentsCA.UnpaidQueued(world, player);
+			cashBook.Configure(Info.UpgradeServiceQueues, baseBuilder?.Info.BuildingQueues, baseBuilder?.Info.DefenseQueues);
+			return exclUpgrades
+				? (exclBase ? CashScope.ExclUpgradesAndBase : CashScope.ExclUpgrades)
+				: (exclBase ? CashScope.ExclBase : CashScope.All);
 		}
-
-		int cachedUnpaidTick = -1;
-		long cachedUnpaid;
 
 		// The item-aware caps that are pausing right now (empty almost always). Votes are throttled by their owner.
 		IBotItemAwareUnitCap[] ItemAwareCapsReached()

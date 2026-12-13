@@ -61,18 +61,41 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheScanRunsOncePerKeyPerTick()
+		public void TheScanRunsOncePerSlotPerTick()
 		{
-			var core = new CashBookCore();
+			var core = new CashBookCore(4);
 			var calls = 0;
 			long Scan() { calls++; return 42 + calls; }
+			Func<long> scan = Scan;
 
-			Assert.That(core.Unpaid(10, "all", Scan), Is.EqualTo(43));
-			Assert.That(core.Unpaid(10, "all", Scan), Is.EqualTo(43), "same tick, same key: the cached figure");
+			Assert.That(core.Unpaid(10, 0, scan), Is.EqualTo(43));
+			Assert.That(core.Unpaid(10, 0, scan), Is.EqualTo(43), "same tick, same slot: the cached figure");
 			Assert.That(calls, Is.EqualTo(1));
-			Assert.That(core.Unpaid(10, "units", Scan), Is.EqualTo(44), "another key scans on its own");
-			Assert.That(core.Unpaid(11, "all", Scan), Is.EqualTo(45), "a new tick scans again");
+			Assert.That(core.Unpaid(10, 1, scan), Is.EqualTo(44), "another slot scans on its own");
+			Assert.That(core.Unpaid(11, 0, scan), Is.EqualTo(45), "a new tick scans again");
 			Assert.That(calls, Is.EqualTo(3));
+			core.Reset();
+			Assert.That(core.Unpaid(11, 0, scan), Is.EqualTo(46), "Reset drops the cached figures, even for the same tick");
+		}
+
+		[Test]
+		public void TickZeroIsNotAFalseHit()
+		{
+			var core = new CashBookCore(1);
+			var calls = 0;
+			Func<long> scan = () => ++calls;
+			Assert.That(core.Unpaid(0, 0, scan), Is.EqualTo(1), "a fresh core has cached nothing, tick 0 included");
+			Assert.That(core.Unpaid(0, 0, scan), Is.EqualTo(1));
+		}
+
+		[Test]
+		public void EachScopeMapsToOneExclusion()
+		{
+			var text = RepoFile("OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/CashBook.cs");
+			Assert.That(text, Does.Contain("public enum CashScope { All = 0, ExclUpgrades = 1, ExclBase = 2, ExclUpgradesAndBase = 3 }"));
+			Assert.That(text, Does.Contain("public long Unpaid(CashScope scope) => core.Unpaid(self.World.WorldTick, (int)scope, scans[(int)scope]);"));
+			Assert.That(text, Does.Not.Contain("string key"), "no free key: the scope is the only cache key (Orchestrator N1)");
+			Assert.That(text, Does.Not.Contain("Func<string, bool> exclude)"), "no caller-supplied predicate (Orchestrator N1)");
 		}
 
 		[Test]
@@ -151,6 +174,35 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(text, Does.Not.Contain("resources.Earned"), file);
 			Assert.That(text, Does.Not.Contain("playerResource.Cash"), file);
 			Assert.That(text, Does.Not.Contain("playerResources.Cash +"), file);
+		}
+
+		// CASH-ONE-01 S2: the unpaid-commitment scans of the unit builder, its upgrade gate, its DEV row and ArmyFirst all go through the player's CashBook.
+		static readonly string[] BookFiles =
+		[
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeGate.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.CashLedgerRow.cs",
+			"OpenRA.Mods.Cameo/Traits/BotModules/ArmyFirstBotModule.cs",
+		];
+
+		[TestCaseSource(nameof(BookFiles))]
+		public void NoPrivateUnpaidScanIsLeft(string file)
+		{
+			var text = RepoFile(file);
+			Assert.That(text, Does.Not.Contain("SpendCommitmentsCA.UnpaidQueued("), file);
+			Assert.That(text, Does.Contain("cashBook."), file);
+		}
+
+		[Test]
+		public void ArmyFirstKeepsNoCommitmentCacheOfItsOwn()
+		{
+			var text = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ArmyFirstBotModule.cs");
+			Assert.That(text, Does.Not.Contain("committedQueued"));
+			Assert.That(text, Does.Not.Contain("recordedThisTick"));
+			Assert.That(text, Does.Contain("long Committed() => cashBook.Unpaid(CashScope.All) + cashBook.OrderedThisTick;"));
+			Assert.That(text, Does.Contain("cashBook.NoteOrdered(cost);"));
+			var unit = RepoFile("OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
+			Assert.That(unit, Does.Not.Contain("cachedUnpaid"), "the unit figure's own cache fields are gone");
 		}
 	}
 }

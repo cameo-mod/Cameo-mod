@@ -61,10 +61,11 @@ namespace OpenRA.Mods.CA.Traits
 
 			cashLedgerRowTick = now;
 			long bank = CashLedger.Bank(playerResources);
-			var all = SpendCommitmentsCA.UnpaidQueued(world, player);
-			var withoutUpgrades = SpendCommitmentsCA.UnpaidQueued(world, player, t => Array.IndexOf(Info.UpgradeServiceQueues, t) >= 0);
+			UnitUnpaidScope(); // configures the book's queue sets
+			var all = cashBook.UnpaidFresh(CashScope.All);
+			var withoutUpgrades = cashBook.UnpaidFresh(CashScope.ExclUpgrades);
 			var withoutBase = baseBuilder != null
-				? SpendCommitmentsCA.UnpaidQueued(world, player, t => baseBuilder.Info.BuildingQueues.Contains(t) || baseBuilder.Info.DefenseQueues.Contains(t))
+				? cashBook.UnpaidFresh(CashScope.ExclBase)
 				: all;
 			var unpaidUpgrade = all - withoutUpgrades;
 			var unpaidBase = all - withoutBase;

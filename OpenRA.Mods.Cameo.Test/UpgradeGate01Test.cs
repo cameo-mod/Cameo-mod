@@ -119,7 +119,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var g = Glue();
 			Assert.That(g, Does.Contain("upgradeGateSpendable = CashLedger.Bank(playerResources);"));
-			Assert.That(g, Does.Contain("upgradeGateCommitments = SpendCommitmentsCA.UnpaidQueued(world, player);"), "every queue's unpaid cost, upgrades included");
+			Assert.That(g, Does.Contain("upgradeGateCommitments = cashBook.Unpaid(CashScope.All);"), "every queue's unpaid cost, upgrades included");
 			Assert.That(g, Does.Contain("RefineryLearn.Resolve(upgradeGateKnobs, \"ub.upg_cash_reserve\", Info.UpgradeGateCashReserve, 0, UpgradeGateReserveMax)"));
 			Assert.That(g, Does.Contain("RefineryLearn.Resolve(upgradeGateKnobs, \"ub.upg_army_floor\", Info.UpgradeGateArmyFloor, 0, UpgradeGateArmyFloorMax)"));
 			Assert.That(g, Does.Contain("MobileStaticRatioCA.MeasureUsable(upgradeGateArmy.HasSnapshot, upgradeGateArmy.SnapshotTick, now)"));
