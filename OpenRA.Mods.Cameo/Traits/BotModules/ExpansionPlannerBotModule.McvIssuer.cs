@@ -55,7 +55,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return s.HasValue ? BotMcvPlan.FieldSite(s.Value) : default;
 			}
 
-			EnsureMcvLease(mcv);
+			// MCV-LEASE-DEFER-01 (report 04 section 2.3): another owner holds the MCV, so the manager's orders would only be refused at the gate.
+			// Deferred is the engine's silent kind: no order, no receipt, no other provider asked, no ladder clock; the token-0 entry stays for the sweep.
+			if (!EnsureMcvLease(mcv))
+				return BotMcvPlan.Deferred();
+
 			return McvArmedAnswer(mcv);
 		}
 
@@ -132,19 +136,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// C1/C3: the MCV's unit lease, held under the manager's name (ExpansionMcvLease.IssuerOwner) so the manager's orders get Allow from the ordinary
 		/// verdict. Taken or renewed on every armed ask; a renewal keeps token and revision, so an order already queued is not stale. Tokens are not saved:
 		/// after a load the first armed ask takes the lease back. A refused claim (another owner holds the MCV) keeps the entry with token 0 for the sweep.
+		/// False only for that refused claim; a yard, a dead actor or a missing registry has nothing to hold and answers true (MCV-LEASE-DEFER-01).
 		/// </summary>
-		void EnsureMcvLease(Actor mcv)
+		bool EnsureMcvLease(Actor mcv)
 		{
 			if (mcv == null || mcv.IsDead || !mcv.Info.HasTraitInfo<MobileInfo>())
-				return;
+				return true;
 
 			var leases = BotUnitLeases.Of(player);
 			if (leases == null)
-				return;
+				return true;
 
 			var id = mcv.ActorID;
 			var held = ExpansionMcvLease.Acquire(leases, mcv, McvIssuerLeaseTicks(), mcvIssuer.Token(id), out var token);
 			mcvIssuer.Hold(id, held ? token : 0);
+			return held;
 		}
 
 		/// <summary>C1/C4: ends the lease the planner holds for this MCV, by its token, as a parting lease (the last queued order still drains under it).</summary>

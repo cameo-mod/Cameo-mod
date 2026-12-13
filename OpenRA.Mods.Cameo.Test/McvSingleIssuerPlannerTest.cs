@@ -226,7 +226,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(McvIssuerLease.Differs(null, BotMcvPlan.FieldSite(C(40, 40))), Is.True, "an unknown open plan counts as different");
 
 			// The wiring: the flag is read once, the lease is taken before a true answer (C4), and the next answer is compared with the open plan.
-			var revoked = Section(Bots("ExpansionPlannerBotModule.McvIssuer.cs"), "bool IBotMcvExpansionSiteProvider.McvPlanRevoked(Actor mcv)", "void EnsureMcvLease(Actor mcv)");
+			var revoked = Section(Bots("ExpansionPlannerBotModule.McvIssuer.cs"), "bool IBotMcvExpansionSiteProvider.McvPlanRevoked(Actor mcv)", "bool EnsureMcvLease(Actor mcv)");
 			var take = revoked.IndexOf("!mcvIssuer.TakeRevoke(mcv.ActorID)", StringComparison.Ordinal);
 			var lease = revoked.IndexOf("EnsureMcvLease(mcv);", StringComparison.Ordinal);
 			var next = revoked.IndexOf("var next = McvArmedAnswer(mcv);", StringComparison.Ordinal);
@@ -282,8 +282,14 @@ namespace OpenRA.Mods.Cameo.Test
 			var issuer = Bots("ExpansionPlannerBotModule.McvIssuer.cs");
 			var plan = Section(issuer, "BotMcvPlan IBotMcvExpansionSiteProvider.McvExpansionPlan(Actor mcv)", "BotMcvPlan McvArmedAnswer(Actor mcv)");
 			Assert.That(plan, Does.Contain("if (IsTraitDisabled || !McvSingleIssuerArmed)\n\t\t\t{\n\t\t\t\tvar s = ((IBotMcvExpansionSiteProvider)this).McvExpansionSite(mcv);\n"
-				+ "\t\t\t\treturn s.HasValue ? BotMcvPlan.FieldSite(s.Value) : default;\n\t\t\t}\n\n\t\t\tEnsureMcvLease(mcv);\n\t\t\treturn McvArmedAnswer(mcv);"),
-				"off: the engine's default adapter, byte for byte; on: EnsureMcvLease is the first statement");
+				+ "\t\t\t\treturn s.HasValue ? BotMcvPlan.FieldSite(s.Value) : default;\n\t\t\t}\n\n"),
+				"off: the engine's default adapter, byte for byte");
+			// MCV-LEASE-DEFER-01: on, EnsureMcvLease is the first statement, and a refused claim answers the engine's silent Deferred before the armed answer runs.
+			Assert.That(plan, Does.Contain("\t\t\tif (!EnsureMcvLease(mcv))\n\t\t\t\treturn BotMcvPlan.Deferred();\n\n\t\t\treturn McvArmedAnswer(mcv);"),
+				"a refused lease plans nothing: no order, no receipt, no ladder clock");
+			var ensure = Section(issuer, "bool EnsureMcvLease(Actor mcv)", "void EndMcvIssuerLease(uint id, Actor mcv = null)");
+			Assert.That(Count(ensure, "return true;"), Is.EqualTo(2), "a yard, a dead actor or no registry has nothing to hold");
+			Assert.That(ensure, Does.Contain("mcvIssuer.Hold(id, held ? token : 0);\n\t\t\treturn held;"), "false only for a refused claim, after the token-0 entry is kept for the sweep");
 			Assert.That(issuer, Does.Contain("bool McvSingleIssuerArmed => BotUnitLeases.Of(player)?.McvSingleIssuerOn == true;"), "resolved at every use, never cached");
 
 			// The capture flag is set only around the site core of the armed answer.
