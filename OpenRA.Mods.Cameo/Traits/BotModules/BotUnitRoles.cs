@@ -34,6 +34,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Off = the old name test: the granted prerequisite's name carries \"tech\".")]
 		public readonly bool TechByRequirement = false;
 
+		[Desc("TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13): how many top depth tiers of a building tree count as tech, with tech_by_requirement on. "
+			"Learnable (DEV training only); clamped 1..4.")]
+		public readonly int TechTopTiers = 2;
+
 		public override object Create(ActorInitializer init) { return new BotUnitRoles(this); }
 
 		// role -> member actor names (resolved once per ruleset).
@@ -77,7 +81,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Statistics fill gaps: the classifier only claims actors the yaml system left
 			// unroled — a declared `firesupport`/`guerrilla` stays authoritative over a
 			// statistical `frontline` (yaml first, statistics fill gaps).
-			var statistics = BotUnitRoles.BuildRoleMap(rules, TechByRequirement);
+			var statistics = BotUnitRoles.BuildRoleMap(rules, TechByRequirement, TechTopTiers);
 			foreach (var kv in statistics)
 			{
 				if (kv.Value.Count == 0)
@@ -233,7 +237,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return set;
 		}
 
-		public static IReadOnlyDictionary<string, HashSet<string>> BuildRoleMap(Ruleset rules, bool techByRequirement = false)
+		public static IReadOnlyDictionary<string, HashSet<string>> BuildRoleMap(Ruleset rules, bool techByRequirement = false, int techTopTiers = 2)
 		{
 			var actors = rules.Actors.Values
 				.Where(a => !a.Name.StartsWith('^'))
@@ -244,10 +248,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var infantryArmors = ArmorsOfQueue(actors, "Infantry");
 			var vehicleArmors = ArmorsOfQueue(actors, "Vehicle");
 
-			var required = techByRequirement
-				? RequiredPrerequisiteNames(actors.SelectMany(a => a.TraitInfos<BuildableInfo>()).SelectMany(x => x.Prerequisites))
-				: FrozenSet<string>.Empty;
-			var facts = actors.ToDictionary(a => a.Name, a => Collect(a, rules, infantryArmors, vehicleArmors, required, techByRequirement), StringComparer.Ordinal);
+			IReadOnlyDictionary<string, bool> topTier = FrozenDictionary<string, bool>.Empty;
+			var required = FrozenSet<string>.Empty;
+			if (techByRequirement)
+			{
+				var requires = actors.ToDictionary(a => a.Name, a => RequiredPrerequisiteNames(a.TraitInfos<BuildableInfo>().SelectMany(x => x.Prerequisites)).ToArray(), StringComparer.Ordinal);
+				var grants = actors.ToDictionary(a => a.Name, a => a.TraitInfos<ProvidesPrerequisiteInfo>().Select(p => p.Prerequisite ?? a.Name).ToArray(), StringComparer.Ordinal);
+				required = requires.Values.SelectMany(x => x).ToFrozenSet(StringComparer.Ordinal);
+				topTier = TopTierBuildings(requires, grants, actors.Where(a => a.HasTraitInfo<BuildingInfo>()).Select(a => a.Name), techTopTiers);
+			}
+			var facts = actors.ToDictionary(a => a.Name, a => Collect(a, rules, infantryArmors, vehicleArmors, required, techByRequirement, topTier.GetValueOrDefault(a.Name)), StringComparer.Ordinal);
 
 			// Faction-independent percentile bands over the mobile combat pool.
 			var mobileCombat = facts.Values.Where(f => f.Mobile && f.Attacks && !f.Aircraft && !f.Building).ToList();
@@ -275,7 +285,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var result = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 			foreach (var a in actors.Where(a => a.HasTraitInfo<BuildingInfo>() && a.HasTraitInfo<AttackBaseInfo>()))
 			{
-				var f = Collect(a, rules, infantryArmors, vehicleArmors, FrozenSet<string>.Empty, false);
+				var f = Collect(a, rules, infantryArmors, vehicleArmors, FrozenSet<string>.Empty, false, false);
 				f.Building = false;
 				f.Mobile = true;
 				var roles = ClassifyRoles(f, int.MaxValue, int.MaxValue, 0);
@@ -304,7 +314,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// A building earns the `tech` target tag when it provides a prerequisite that is tech. TEMPLATE-ROLES-01 item 1: with the switch on, the
-		// prerequisite is tech when some buildable requires it (trait data, faction-agnostic); with it off, the name test as before (the marker in the name).
+		// prerequisite is tech when some buildable requires it and the building sits in the top tiers of its tree (PrereqDepths, TopTierBuildings); with it off, the name test as before.
 		// An unset Prerequisite defaults to the actor's own name, like the trait does.
 		// The prerequisites a buildable requires, as plain names: '!' and '~' prefixed entries are conditions, not requirements.
 		public static FrozenSet<string> RequiredPrerequisiteNames(IEnumerable<string> prerequisites) =>
@@ -314,11 +324,125 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool GrantsTech(string grantedName, IReadOnlySet<string> required, bool techByRequirement) =>
 			techByRequirement ? required.Contains(grantedName) : grantedName.IndexOf("tech", StringComparison.OrdinalIgnoreCase) >= 0;
 
-		static bool GivesTechPrerequisite(ActorInfo a, IReadOnlySet<string> required, bool techByRequirement) =>
-			a.TraitInfos<ProvidesPrerequisiteInfo>().Any(p => GrantsTech(p.Prerequisite ?? a.Name, required, techByRequirement));
+		// TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13): depth of each building in the prerequisite graph. 0 when it has no buildable prerequisite;
+		// else 1 + the deepest provider of any of its prerequisites. A path that loops back counts as 0, so a broken graph cannot hang the load.
+		public static Dictionary<string, int> PrereqDepths(IReadOnlyDictionary<string, string[]> requires, IReadOnlyDictionary<string, string[]> grants)
+		{
+			var providers = ProvidersOf(grants);
+			var depth = new Dictionary<string, int>(StringComparer.Ordinal);
+			var visiting = new HashSet<string>(StringComparer.Ordinal);
+
+			int DepthOf(string name)
+			{
+				if (depth.TryGetValue(name, out var known))
+					return known;
+				if (!visiting.Add(name))
+					return 0;
+
+				var deepest = -1;
+				if (requires.TryGetValue(name, out var reqs) && reqs.Length > 0)
+				{
+					deepest = 0;
+					foreach (var p in reqs)
+						if (providers.TryGetValue(p, out var list))
+							foreach (var q in list)
+								if (q != name)
+									deepest = Math.Max(deepest, DepthOf(q));
+				}
+
+				visiting.Remove(name);
+				return depth[name] = deepest < 0 ? 0 : 1 + deepest;
+			}
+
+			foreach (var key in requires.Keys)
+				DepthOf(key);
+			return depth;
+		}
+
+		static Dictionary<string, List<string>> ProvidersOf(IReadOnlyDictionary<string, string[]> grants)
+		{
+			var providers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+			foreach (var kv in grants)
+				foreach (var granted in kv.Value)
+				{
+					if (!providers.TryGetValue(granted, out var list))
+						providers[granted] = list = new List<string>();
+					list.Add(kv.Key);
+				}
+			return providers;
+		}
+
+		// The top tiers of each tree: a building is top tier when its depth is within topTiers of the deepest building in its connected component.
+		// A component is the set of buildings linked through prerequisites (one faction's tree, as far as the graph shows it).
+		public static IReadOnlyDictionary<string, bool> TopTierBuildings(IReadOnlyDictionary<string, string[]> requires, IReadOnlyDictionary<string, string[]> grants,
+			IEnumerable<string> buildings, int topTiers)
+		{
+			var providers = ProvidersOf(grants);
+			var depth = PrereqDepths(requires, grants);
+			var edges = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+			void Link(string from, string to)
+			{
+				if (!edges.TryGetValue(from, out var bucket))
+					edges[from] = bucket = new List<string>();
+				bucket.Add(to);
+			}
+
+			foreach (var kv in requires)
+				foreach (var p in kv.Value)
+					if (providers.TryGetValue(p, out var list))
+						foreach (var q in list)
+							if (q != kv.Key)
+							{
+								Link(kv.Key, q);
+								Link(q, kv.Key);
+							}
+
+			var names = buildings.Distinct(StringComparer.Ordinal).ToList();
+			var component = new Dictionary<string, int>(StringComparer.Ordinal);
+			var next = 0;
+			foreach (var start in names)
+			{
+				if (component.ContainsKey(start))
+					continue;
+				var id = next++;
+				component[start] = id;
+				var frontier = new Queue<string>();
+				frontier.Enqueue(start);
+				while (frontier.Count > 0)
+				{
+					var n = frontier.Dequeue();
+					if (!edges.TryGetValue(n, out var neighbours))
+						continue;
+					foreach (var m in neighbours)
+						if (!component.ContainsKey(m))
+						{
+							component[m] = id;
+							frontier.Enqueue(m);
+						}
+				}
+			}
+
+			var deepest = new Dictionary<int, int>();
+			foreach (var b in names)
+			{
+				var c = component[b];
+				var d = depth.GetValueOrDefault(b);
+				deepest[c] = deepest.TryGetValue(c, out var seen) ? Math.Max(seen, d) : d;
+			}
+
+			var tiers = Math.Clamp(topTiers, 1, 4);
+			var result = new Dictionary<string, bool>(StringComparer.Ordinal);
+			foreach (var b in names)
+				result[b] = depth.GetValueOrDefault(b) >= deepest[component[b]] - (tiers - 1);
+			return result;
+		}
+
+		// Tech for one building: the tech name test off; with the switch on, a granted prerequisite some buildable requires, in a top tier.
+		static bool GivesTechPrerequisite(ActorInfo a, IReadOnlySet<string> required, bool techByRequirement, bool topTier) =>
+			a.TraitInfos<ProvidesPrerequisiteInfo>().Any(p => GrantsTech(p.Prerequisite ?? a.Name, required, techByRequirement)) && (!techByRequirement || topTier);
 
 		static RoleFacts Collect(ActorInfo a, Ruleset rules, HashSet<string> infantryArmors, HashSet<string> vehicleArmors,
-			IReadOnlySet<string> requiredPrereqs, bool techByRequirement)
+			IReadOnlySet<string> requiredPrereqs, bool techByRequirement, bool topTier)
 		{
 			var f = new RoleFacts
 			{
@@ -334,7 +458,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Speed = a.TraitInfos<MobileInfo>().Select(m => m.Speed).DefaultIfEmpty().Max(),
 				Cost = a.TraitInfos<ValuedInfo>().Select(v => v.Cost).DefaultIfEmpty().Min(),
 				PowerAmount = a.TraitInfos<PowerInfo>().Sum(p => p.Amount),
-				GivesTech = GivesTechPrerequisite(a, requiredPrereqs, techByRequirement)
+				GivesTech = GivesTechPrerequisite(a, requiredPrereqs, techByRequirement, topTier)
 			};
 
 			// Same evaluation as BotRoleSets.WeaponTargets: EnabledByDefault is not

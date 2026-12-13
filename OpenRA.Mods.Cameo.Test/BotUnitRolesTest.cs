@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
@@ -170,8 +171,65 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
 			Assert.That(u, Does.Contain("public readonly bool TechByRequirement = false;"));
-			Assert.That(u, Does.Contain("BuildRoleMap(rules, TechByRequirement)"));
-			Assert.That(u, Does.Contain("Collect(a, rules, infantryArmors, vehicleArmors, FrozenSet<string>.Empty, false)"));
+			Assert.That(u, Does.Contain("public readonly int TechTopTiers = 2;"));
+			Assert.That(u, Does.Contain("BuildRoleMap(rules, TechByRequirement, TechTopTiers)"));
+			Assert.That(u, Does.Contain("Collect(a, rules, infantryArmors, vehicleArmors, FrozenSet<string>.Empty, false, false)"));
+		}
+
+		// TEMPLATE-ROLES-01 item 1: a 4-tier dummy faction. The tech center and the tier-2 radar grant a required prerequisite in the top two tiers;
+		// the power plant and barracks (tier 1) are not tech. The tank is a unit: it sets a requirement, never a building tier.
+		static Dictionary<string, string[]> DummyRequires() => new(StringComparer.Ordinal)
+		{
+			["conyard"] = Array.Empty<string>(),
+			["power"] = new[] { "conyard" },
+			["barracks"] = new[] { "conyard" },
+			["radar"] = new[] { "power", "barracks" },
+			["techcenter"] = new[] { "radar" },
+			["tank"] = new[] { "techcenter" },
+		};
+
+		static Dictionary<string, string[]> DummyGrants() => new(StringComparer.Ordinal)
+		{
+			["conyard"] = new[] { "conyard" },
+			["power"] = new[] { "power" },
+			["barracks"] = new[] { "barracks" },
+			["radar"] = new[] { "radar" },
+			["techcenter"] = new[] { "techcenter" },
+			["tank"] = Array.Empty<string>(),
+		};
+
+		static readonly string[] DummyBuildings = { "conyard", "power", "barracks", "radar", "techcenter" };
+
+		[Test]
+		public void DummyFourTierDepthsCountTheProvidersOfEachPrerequisite()
+		{
+			var depth = BotUnitRoles.PrereqDepths(DummyRequires(), DummyGrants());
+			Assert.That(depth["conyard"], Is.EqualTo(0));
+			Assert.That(depth["power"], Is.EqualTo(1));
+			Assert.That(depth["barracks"], Is.EqualTo(1));
+			Assert.That(depth["radar"], Is.EqualTo(2));
+			Assert.That(depth["techcenter"], Is.EqualTo(3));
+			Assert.That(depth["tank"], Is.EqualTo(4));
+		}
+
+		[Test]
+		public void TechIsTheTopTwoTiersThatGrantARequiredPrerequisite()
+		{
+			var requires = DummyRequires();
+			var grants = DummyGrants();
+			var required = requires.Values.SelectMany(x => x).ToFrozenSet(StringComparer.Ordinal);
+			var top = BotUnitRoles.TopTierBuildings(requires, grants, DummyBuildings, 2);
+			var tech = DummyBuildings.Where(b => top[b] && grants[b].Any(g => BotUnitRoles.GrantsTech(g, required, true))).ToArray();
+			Assert.That(tech, Is.EquivalentTo(new[] { "radar", "techcenter" }));
+			Assert.That(top["power"], Is.False, "tier 1 is not a top tier");
+			Assert.That(top["barracks"], Is.False, "tier 1 is not a top tier");
+		}
+
+		[Test]
+		public void OneTopTierIsOnlyTheTechCenter()
+		{
+			var top = BotUnitRoles.TopTierBuildings(DummyRequires(), DummyGrants(), DummyBuildings, 1);
+			Assert.That(DummyBuildings.Where(b => top[b]), Is.EquivalentTo(new[] { "techcenter" }));
 		}
 
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
