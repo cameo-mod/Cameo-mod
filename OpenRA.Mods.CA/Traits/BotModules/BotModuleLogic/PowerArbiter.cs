@@ -112,6 +112,9 @@ namespace OpenRA.Mods.CA.Traits
 			return QueueForecastCA.CanAdvance(queue, item, CashLedger.Bank(resources));
 		}
 
+		/// <summary>POWER-QUEUED-SVC-01 (row power_queued_svc_01): a queued plant adds to the projected supply only while its queue can progress: enabled, with a live producer, and its head not on hold. A stuck queued plant does not block a new plant. Off = every queued plant counts, as before.</summary>
+		public static bool QueuedPlantCountsTowardProjection(bool queueEnabled, bool producerAlive, bool headOnHold) => queueEnabled && producerAlive && !headOnHold;
+
 		/// <summary>How much an eligible accepted plant can cover an immediate deficit; an unplaceable READY item expires after a bounded grace period.</summary>
 		public static int EligibleRescueCoverage(int amount, bool ready, int readyAgeTicks, bool startableHead, int readyGraceTicks) => amount > 0
 			&& (startableHead || (ready && readyAgeTicks >= 0 && readyAgeTicks <= readyGraceTicks)) ? amount : 0;

@@ -6913,6 +6913,8 @@ Player:
 		PwInflightEmergency: true
 		PwInflightAdmit: true
 		PowerTargetGuard: true
+		# POWER-QUEUED-SVC-01 (ablation row power_queued_svc_01): a queued plant counts toward the projected supply only while its queue can progress (enabled, live producer, head not on hold). Needs PowerTargetGuard.
+		PowerQueuedService: true
 		# BUILD-ALL-B (row bb_no_foundation, user ruling 11-25): no concrete (terrain foundation) on any base-builder path; CONCRETE-PLAN-01 after the playtest.
 		BbNoFoundation: true
 		# QUEUE-SPLIT-01 + REF-S2-01 (Opus 11-25): defence stages stay on the defence queue; unmet refinery zone demand is served at S2 (rows bb_queue_split, bb_refinery_s2).

@@ -48,6 +48,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("POWER-OVERBUILD-01: prevents every base-builder path from ordering power beyond the projected supply target. Gated by SwitchCondition; row power_target_guard.")]
 		public readonly bool PowerTargetGuard = false;
 
+		[Desc("POWER-QUEUED-SVC-01: a queued plant counts toward the projected supply only while its queue can progress (enabled, with a live producer, head not on hold). Needs PowerTargetGuard; gated by SwitchCondition; row power_queued_svc_01. Off = every queued plant counts, as before.")]
+		public readonly bool PowerQueuedService = false;
+
 		[Desc("FOG-BB-01: the resource-yard enemy count and the sell decision count only enemies this player can see now. Gated by FogSeenOnly (SwitchCondition genericbot, row fog_bb_seen_only); classic keeps the omniscient counts.")]
 		public readonly bool FogSeenOnlyEnemies = false;
 
@@ -1294,6 +1297,8 @@ namespace OpenRA.Mods.CA.Traits
 		public bool PwInflightAdmitArmed => Info.PwInflightAdmit && switchesActive && !ablatePwInflightAdmit.Off(player, AblationIds.PwInflightAdmit);
 		AblationLatch ablatePowerTarget;
 		public bool PowerTargetArmed => Info.PowerTargetGuard && switchesActive && !ablatePowerTarget.Off(player, AblationIds.PowerTargetGuard);
+		AblationLatch ablatePowerQueuedSvc;
+		public bool PowerQueuedServiceOn => Info.PowerQueuedService && switchesActive && !ablatePowerQueuedSvc.Off(player, AblationIds.PowerQueuedSvc);
 		public int ProjectedPowerTarget => PowerAssessment.TargetSupply;
 		public PowerArbiter.Assessment PowerAssessment { get; private set; }
 		bool powerTargetPlantIssuedThisBotTick;
@@ -2400,6 +2405,8 @@ namespace OpenRA.Mods.CA.Traits
 							var current = queue.CurrentItem();
 							var currentCanProgress = PowerArbiter.QueueHeadCanProgress(queue, current, playerResources);
 							var queueIndex = QueueIndexOnActor(queue);
+							// POWER-QUEUED-SVC-01: a queued plant adds supply only while its queue can progress (row power_queued_svc_01; Off = every queued plant counts).
+							var queueCountsSupply = !PowerQueuedServiceOn || PowerArbiter.QueuedPlantCountsTowardProjection(queue.Enabled, queue.Actor != null && !queue.Actor.IsDead, current != null && current.Paused);
 							var queuedIndex = 0;
 
 							foreach (var queued in queue.AllQueued())
@@ -2414,7 +2421,7 @@ namespace OpenRA.Mods.CA.Traits
 
 										if (power.Amount < 0)
 											projectedDemand -= (long)power.Amount;
-										else if (power.Amount > 0)
+										else if (power.Amount > 0 && queueCountsSupply)
 											projectedSupply += power.Amount;
 
 										// A queued item only affects the immediate shortage while the current queue head can
