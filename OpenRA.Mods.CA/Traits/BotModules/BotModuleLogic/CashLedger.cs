@@ -121,6 +121,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// A serial queue is idle only while it holds nothing (heldItems is the caller's count of queued and pending items).
 		/// Busy, not idle: a serial queue whose item is on hold for lack of cash (payment-stalled) still holds that item, so it is busy.
 		/// Parallel queue (LANE-IDLE-02): idle while it has a free slot AND not every started item is payment-stalled. A queue with no started item is never stalled.
+		/// Limit (LANE-IDLE-02, Orchestrator nit): each started item is checked against the full bank on its own, so two started items that together exceed the bank both read not stalled. The error leans toward idle.
 		/// </remarks>
 		public static bool LaneIsIdle(bool parallelSlots, int heldItems, int freeSlots, PayStallCount pay = default) =>
 			parallelSlots ? freeSlots > 0 && !(pay.Started > 0 && pay.Stalled == pay.Started) : heldItems == 0;
