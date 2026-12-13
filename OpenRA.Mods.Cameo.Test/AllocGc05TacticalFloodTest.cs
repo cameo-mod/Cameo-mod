@@ -455,20 +455,26 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// ---- The pool ----
 
+		// Distinct cells for any i below 4096 * 4096: x and y each stay inside CPos's 12 bits.
+		static CPos DistinctCell(int i) => new CPos(i % 4096, i / 4096);
+
 		[Test]
 		public void Scratch_PoolIsBoundedAndNeverSharedBetweenLiveFloods()
 		{
 			var small = new TacticalFloodScratch();
 			Assert.That(small.ShouldRetain(), Is.True);
 
-			small.Claimed.UnionWith(Enumerable.Range(0, TacticalFloodScratch.RetainCells).Select(i => new CPos(i, 0)));
+			// CPos packs x and y into 12 bits each (engine CPos.cs), so cells must stay inside 0..4095 to be distinct.
+			small.Claimed.UnionWith(Enumerable.Range(0, TacticalFloodScratch.RetainCells).Select(DistinctCell));
+			Assert.That(small.Claimed.Count, Is.EqualTo(TacticalFloodScratch.RetainCells), "the generated cells are distinct");
 			Assert.That(small.ShouldRetain(), Is.True, "exactly at the bound is kept");
 
 			small.Claimed.Add(new CPos(-1, -1));
 			Assert.That(small.ShouldRetain(), Is.False, "past the bound it is dropped, so no oversize buffer stays");
 
 			var visited = new TacticalFloodScratch();
-			visited.Visited.UnionWith(Enumerable.Range(0, TacticalFloodScratch.RetainCells + 1).Select(i => new CPos(i, 1)));
+			visited.Visited.UnionWith(Enumerable.Range(0, TacticalFloodScratch.RetainCells + 1).Select(DistinctCell));
+			Assert.That(visited.Visited.Count, Is.EqualTo(TacticalFloodScratch.RetainCells + 1), "the generated cells are distinct");
 			Assert.That(visited.ShouldRetain(), Is.False);
 
 			// A flood reached from inside another one gets its own instance.
