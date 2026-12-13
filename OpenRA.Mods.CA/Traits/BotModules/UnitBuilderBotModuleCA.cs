@@ -2707,34 +2707,11 @@ namespace OpenRA.Mods.CA.Traits
 		// LANE-IDLE-01 (Orchestrator 12-13): the one idle test. A parallel-slot queue is idle while it has a free slot; a serial queue while it holds nothing.
 		// held = the queue plus the orders this pass already put in; SlotsFree nets those orders against the live free slots.
 		bool IsIdleLane(ProductionQueue queue, int held, ProducerServiceBatch batch) =>
-			LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, held, batch.SlotsFree(queue, LiveFreeSlots(queue)), PayStall(queue)) : held == 0;
+			LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, held, batch.SlotsFree(queue, LiveFreeSlots(queue)), QueueForecastCA.PayStall(queue, CashLedger.BankLong(playerResources))) : held == 0;
 
 		// The batch-less form: the live queue only (no orders pending in this pass).
 		bool IsIdleQueue(ProductionQueue queue) =>
-			LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue), PayStall(queue)) : !queue.AllQueued().Any();
-
-		// LANE-IDLE-02 (Orchestrator ruling): a started item is payment-stalled when its next per-tick installment is not payable from the bank. Pay-up-front
-		// queues pay at the start, so they have no per-tick stall. Read from the item's fields now: no state across ticks.
-		PayStallCount PayStall(ProductionQueue queue)
-		{
-			if (queue.Info.PayUpFront)
-				return default;
-
-			var bank = CashLedger.BankLong(playerResources);
-			var started = 0;
-			var stalled = 0;
-			foreach (var item in queue.AllQueued())
-			{
-				if (!item.Started || item.Done || item.Paused)
-					continue;
-
-				started++;
-				if (CashLedger.InstallmentStalled(bank, item.TotalCost, item.RemainingCost, item.RemainingTime, item.TotalTime))
-					stalled++;
-			}
-
-			return new PayStallCount(started, stalled);
-		}
+			LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue), QueueForecastCA.PayStall(queue, CashLedger.BankLong(playerResources))) : !queue.AllQueued().Any();
 
 		// PR-2: build time still loaded in a queue. An item that has not started keeps the placeholder
 		// RemainingTime of 1 until it reaches the head, so it counts its full build time instead.

@@ -153,14 +153,6 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>An instant, one-shot purchase (a support power): a price of 0 is always payable, otherwise the bank must cover it. The same test the support power slice wrote by hand.</summary>
 		public static bool CanPayNow(long bank, long cost) => cost == 0 || bank >= cost;
 
-		/// <summary>LANE-IDLE-02: the next per-tick installment of a pay-as-you-go item, split as ProductionItem.Tick splits it: the cost still owed less the share the remaining time expects. The last tick pays what is left.</summary>
-		public static int NextInstallment(int totalCost, int remainingCost, int remainingTime, int totalTime) =>
-			remainingCost - (remainingTime == 1 ? 0 : totalCost * remainingTime / System.Math.Max(1, totalTime));
-
-		/// <summary>LANE-IDLE-02: a started item is payment-stalled when its next installment is not payable from the bank (the CanPayNow test). Read from the item's fields now: no state across ticks.</summary>
-		public static bool InstallmentStalled(long bank, int totalCost, int remainingCost, int remainingTime, int totalTime) =>
-			!CanPayNow(bank, NextInstallment(totalCost, remainingCost, remainingTime, totalTime));
-
 		/// <summary>The bank net of the unpaid commitments, never negative (SpendCommitmentsCA.Available): the one place that figure is formed.</summary>
 		public static int Net(long bank, long unpaid) => SpendCommitmentsCA.Available(bank, unpaid);
 
