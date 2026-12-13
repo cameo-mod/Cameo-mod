@@ -110,6 +110,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// owner -> core table key (the owner's place in world.Players). Looked up, never iterated: KnownDetectors walks world.Players in index order.
 		Dictionary<OpenRA.Player, int> covered = new();
 		Dictionary<OpenRA.Player, int> nextCovered = new();
+		// The same enemies in player-list order, built by the writer in its index loop. CoveredEnemies reads this list, so the map above is never enumerated.
+		List<OpenRA.Player> coveredList = new();
+		List<OpenRA.Player> nextCoveredList = new();
 		int declinedTick = -1;
 
 #if CAMEO_DEV_LOGGING
@@ -156,7 +159,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>True when the board records this enemy: every living member is at war with it. Another enemy keeps the old per-bot memory.</summary>
 		public bool Covers(OpenRA.Player enemy) => enemy != null && covered.ContainsKey(enemy);
-		public IEnumerable<OpenRA.Player> CoveredEnemies => covered.Keys;
+		public IEnumerable<OpenRA.Player> CoveredEnemies => coveredList;
 
 		public IReadOnlyCollection<ObservedActor> Remembered(OpenRA.Player enemy) =>
 			enemy != null && covered.TryGetValue(enemy, out var owner) ? core.Remembered(owner) : None;
@@ -405,6 +408,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// The enemies the board records: eligible players every living member is at war with. Others keep the per-bot memory of the bots that see them as enemies.
 			nextCovered.Clear();
+			nextCoveredList.Clear();
 			var players = world.Players;
 			for (var i = 0; i < players.Length; i++)
 			{
@@ -421,7 +425,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 
 				if (enemyOfAll)
+				{
 					nextCovered[p] = i;
+					nextCoveredList.Add(p);
+				}
 			}
 
 			// The work is known before anything is stored: the step 4 list, then the frozen entries of each living member in member order (gathered into scratch, so a pass over budget stores nothing).
@@ -463,6 +470,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			StoreFrozen(tick);
 			core.End(tick, anyMemberSees, writer.Fog.ObservationTimeoutTicks);
 			(covered, nextCovered) = (nextCovered, covered);
+			(coveredList, nextCoveredList) = (nextCoveredList, coveredList);
 			SimAgg.End(span, SimPass.BotModule, typeof(TeamMemoryBoard));
 #if CAMEO_DEV_LOGGING
 			if (tick - lastTotalsLogTick >= 600)

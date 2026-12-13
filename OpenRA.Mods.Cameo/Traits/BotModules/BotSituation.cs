@@ -1046,7 +1046,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void ThreatParity(string reader, int index, int legacy, int board)
 		{
-			OpenRA.Support.Log.Write("debug", $"THREAT-BOARD-PARITY reader={reader} index={index} old={legacy} board={board} tick={player.World.WorldTick}");
+			Log.Write("debug", $"THREAT-BOARD-PARITY reader={reader} index={index} old={legacy} board={board} tick={player.World.WorldTick}");
 		}
 #endif
 

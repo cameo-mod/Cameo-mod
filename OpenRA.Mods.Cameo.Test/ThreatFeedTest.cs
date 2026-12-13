@@ -31,6 +31,8 @@ namespace OpenRA.Mods.Cameo.Test
 				Air = new int[3],
 				Staleness = new int[3],
 				Neighbours = i => new List<int>(),
+				// A positive horizon: a fresh sighting (staleness 0) publishes its own value. DecayTicks 0 means fully stale at once, which publishes the history (0).
+				DecayTicks = 7500,
 			};
 		}
 
