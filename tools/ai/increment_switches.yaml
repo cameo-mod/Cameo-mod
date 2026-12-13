@@ -79,7 +79,7 @@ effect_classes:
   prod_cap_01: capability              # PROD-CAP-01: one more production building while the free bank exceeds what the unit queues can spend; the stage only moves forward, nothing is held
   paygo_defence_queue: capability      # M8-CASHGATE-01: cash never closes the defence queue (S9/S10 below the tier line, the ratio's low-bank hold); removes a hold, adds none
   paygo_upgrade: capability            # M8-CASHGATE-01: no cash reserve and no full-cost test on a paid upgrade; removes a hold, adds none
-  paygo_opening_defence: capability    # M8-CASHGATE-01: the opening defence unit starts without its full cost; the cap is a learned unit count
+  paygo_opening_defence: restraint     # M8-CASHGATE-01: the opening defence unit starts without its full cost, but the learned unit cap (prior 3) can refuse units the old starting-cash budget admitted with a large starting cash (M13; Workhorse review 506bcf78 F1)
   paygo_stale_release: capability      # M8-CASHGATE-01: a stale unit hold is released by age alone, whatever the bank
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
