@@ -373,6 +373,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Off = the threat is read at the frontier and the aim.")]
 		public readonly bool CrawlAdmissionCorridor = false;
 
+		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_admission_each_link; D5 one link per admission): each plan that publishes the crawl link want opens one admission and the",
+			"queue's order of that link uses it; a further optional link waits for the next plan (a fresh pass of the safety gate). Mandatory power is never refused. Needs UseCrawlSafety.",
+			"Off = the queue that holds the claim may order again under the same admission.")]
+		public readonly bool CrawlAdmissionEachLink = false;
+
 		[Desc("Prior of the learned knob crawl.corridor_sample_nodes (bounds 4..16): how many route nodes the corridor threat reading samples.")]
 		public readonly int CrawlCorridorSampleNodes = 8;
 
@@ -2895,6 +2900,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!CrawlBypassAdmissionAllowed(wantWasMandatory, mandatoryAdmission, HasRefineryWorkOrOption))
 					return RefusedByOwnQueue(currentCrawlIntent);
 			}
+
+			// CRAWL FULL COMMIT S3 (row crawl_admission_each_link, D5): the admission of this plan is already used by an ordered link. Not an own-queue hold and not a budget
+			// refusal: no clock flag changes, and the next plan that publishes the want opens a new admission.
+			if (currentCrawlIntent && CrawlAdmissionSpent(mandatoryAdmission))
+				return false;
 
 			if (!currentCrawlIntent || !Info.BoundCrawlLinkSupply)
 				return AcceptedByOwnQueue(currentCrawlIntent);
@@ -5906,6 +5916,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					wantedLinkBuilding = link.Info.Name;
 					wantWasMandatory = crawlWantBypassedRefineryGate && mandatoryPower;
+					OpenCrawlAdmission();
 				}
 				else
 				{
@@ -5970,6 +5981,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			lastCrawlRefusal = null;
 			wantedLinkBuilding = link.Info.Name;
 			wantWasMandatory = mandatoryPower;
+			OpenCrawlAdmission();
 			crawlFrontierAnchor = FrontierAnchor(buildingTiles, crawlTargetEdge);
 #if CAMEO_DEV_LOGGING
 			var admitted = string.Format(

@@ -24,15 +24,39 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	//     too, a link that lands inside cover is not held by the guard test of the two ends (a loosening; the DEV row shows it as decided_by aim_cover).
 	// Both read the fog-honest merged threat grid and own buildings only. Cost per plan: at most crawl.corridor_sample_nodes (4..16) grid reads and one pass over the guards;
 	// nothing per tick.
-	// Not in this part (S3-c): the check at each placement, one link per admission, the enemy estimate in the parity gate, and the pick-time check.
+	//   - crawl_admission_each_link (D5 "one link per admission"): each plan that publishes the link want opens one admission; the queue's StartProduction order of the wanted link
+	//     uses it, and a further optional link is refused until the next plan publishes the want again (a fresh pass of the safety gate). NW 1v1: one admission per plan, but two
+	//     links per admission, because the queue that held the claim could order again between plans. Exit: the next plan; a mandatory-power link is never refused.
+	// Not in this part (later S3-c parts): the check at each placement, the enemy estimate in the parity gate, and the pick-time check.
 	public partial class ExpansionPlannerBotModule
 	{
 		AblationLatch ablateCrawlCoverAim;
 		AblationLatch ablateCrawlAdmissionCorridor;
+		AblationLatch ablateCrawlAdmissionEachLink;
 
 		bool CrawlCoverAimOn => Info.CrawlCoverAim && Info.UseCrawlSafety && !ablateCrawlCoverAim.Off(player, AblationIds.CrawlCoverAim);
 
 		bool CrawlAdmissionCorridorOn => Info.CrawlAdmissionCorridor && Info.UseCrawlSafety && !ablateCrawlAdmissionCorridor.Off(player, AblationIds.CrawlAdmissionCorridor);
+
+		bool CrawlAdmissionEachLinkOn => Info.CrawlAdmissionEachLink && Info.UseCrawlSafety && !ablateCrawlAdmissionEachLink.Off(player, AblationIds.CrawlAdmissionEachLink);
+
+		// D5, one link per admission: the id of the admission the published want rides on (-1 = none yet) and the id the last ordered link used (-1 = none). Not saved: after a
+		// load the next plan opens a new admission.
+		int crawlAdmissionId = -1;
+		int crawlPaidAdmission = -1;
+
+		/// <summary>A plan published the link want: a new admission (ids stay non-negative).</summary>
+		void OpenCrawlAdmission() => crawlAdmissionId = CrawlAdmissionRule.NextAdmission(crawlAdmissionId);
+
+		/// <summary>The optional link's admission is already used by an ordered link (row on). The next plan that publishes the want opens a new one.</summary>
+		bool CrawlAdmissionSpent(bool mandatory) =>
+			CrawlAdmissionEachLinkOn && !mandatory && !CrawlAdmissionRule.AdmissionOpen(crawlAdmissionId, crawlPaidAdmission);
+
+		void IBotExpansionTargetProvider.NoteCrawlLinkOrdered(object owner, string item)
+		{
+			if (LawActive && Info.DriveBaseCrawl && item == wantedLinkBuilding)
+				crawlPaidAdmission = crawlAdmissionId;
+		}
 
 		const int CorridorNodesRefreshTicks = 250;
 		int corridorNodesTick = int.MinValue;

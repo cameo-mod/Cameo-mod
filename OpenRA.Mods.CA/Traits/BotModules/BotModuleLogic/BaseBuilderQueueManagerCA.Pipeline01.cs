@@ -760,6 +760,7 @@ namespace OpenRA.Mods.CA.Traits
 				baseBuilder.StorageObservation.NoteEmitted(storageReservation, world.WorldTick);
 
 			queuedAt[queue.Actor.ActorID] = (item.Name, world.WorldTick);
+			baseBuilder.RefineryLawProvider()?.NoteCrawlLinkOrdered(queue.Actor, item.Name); // D5: the order uses the planner's admission (one link per admission)
 
 			if (ratioDefence)
 				baseBuilder.StaticRatio.Record(world.WorldTick, item.Name, ValuedCost(item));

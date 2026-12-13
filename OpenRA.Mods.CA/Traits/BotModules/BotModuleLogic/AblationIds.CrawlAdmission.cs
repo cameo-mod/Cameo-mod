@@ -19,5 +19,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// D5 (ii). CrawlAdmissionCorridor off = the contested-front gate reads the remembered threat at the frontier and at the aim only, as on master.
 		public const string CrawlAdmissionCorridor = "crawl_admission_corridor";
+
+		// D5 "one link per admission". CrawlAdmissionEachLink off = a queue that holds the claim may order a second link under the same plan's admission, as on master.
+		public const string CrawlAdmissionEachLink = "crawl_admission_each_link";
 	}
 }

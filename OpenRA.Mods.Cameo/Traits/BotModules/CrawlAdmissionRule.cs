@@ -175,6 +175,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>One link per admission: an admission that already paid for a link wants no second one. <paramref name="paidAdmission"/> = the id of the admission the last link was bought under (-1 = none).</summary>
 		public static bool AdmissionOpen(int admission, int paidAdmission) => admission >= 0 && admission != paidAdmission;
 
+		/// <summary>The id of the next admission: 0 after none, then counting up; it wraps to 0 and never goes negative.</summary>
+		public static int NextAdmission(int admission) => admission < 0 || admission == int.MaxValue ? 0 : admission + 1;
+
 		/// <summary>At the pick: a field whose corridor is contested now is not committed; the next candidate is.</summary>
 		public static bool PickAdmits(in Inputs i) => Admits(i);
 	}

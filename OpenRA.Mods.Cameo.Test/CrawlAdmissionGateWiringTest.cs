@@ -70,6 +70,47 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void OneLinkPerAdmission()
+		{
+			// The row: off in code, armed in the generic yaml, registered.
+			Assert.That(AblationIds.CrawlAdmissionEachLink, Is.EqualTo("crawl_admission_each_link"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain("crawl_admission_each_link"));
+			Assert.That(Planner(), Does.Contain("public readonly bool CrawlAdmissionEachLink = false;"));
+			Assert.That(Gate(), Does.Contain(
+				"bool CrawlAdmissionEachLinkOn => Info.CrawlAdmissionEachLink && Info.UseCrawlSafety && !ablateCrawlAdmissionEachLink.Off(player, AblationIds.CrawlAdmissionEachLink);"));
+			Assert.That(Source("packaging/ai.yaml").Replace("\r\n", "\n"), Does.Contain("\t\tCrawlAdmissionEachLink: true\n"));
+			var switches = Fixture("increment_switches.yaml");
+			Assert.That(switches, Does.Contain("\n  crawl_admission_each_link: [BY_crawl_safety]"));
+			Assert.That(switches, Does.Contain("\n  crawl_admission_each_link: restraint"));
+			Assert.That(switches, Does.Contain("      CrawlAdmissionEachLink: true"));
+
+			// The wiring: both published wants open an admission; the claim tests it before the allowance; the queue reports the order at both StartProduction sites.
+			var planner = Planner();
+			Assert.That(planner, Does.Contain("wantWasMandatory = crawlWantBypassedRefineryGate && mandatoryPower;\n\t\t\t\t\tOpenCrawlAdmission();"));
+			Assert.That(planner, Does.Contain("wantWasMandatory = mandatoryPower;\n\t\t\tOpenCrawlAdmission();"));
+			var spent = planner.IndexOf("if (currentCrawlIntent && CrawlAdmissionSpent(mandatoryAdmission))\n\t\t\t\treturn false;", StringComparison.Ordinal);
+			var allowance = planner.IndexOf("var allowanceAccepts = crawlAllowance.TryClaim(owner, item, cost, mandatoryAdmission,", StringComparison.Ordinal);
+			Assert.That(spent, Is.GreaterThanOrEqualTo(0));
+			Assert.That(allowance, Is.GreaterThan(spent), "a used admission claims nothing on the allowance");
+			Assert.That(Gate(), Does.Contain("CrawlAdmissionEachLinkOn && !mandatory && !CrawlAdmissionRule.AdmissionOpen(crawlAdmissionId, crawlPaidAdmission);"), "mandatory power is never refused");
+			Assert.That(Gate(), Does.Contain("if (LawActive && Info.DriveBaseCrawl && item == wantedLinkBuilding)\n\t\t\t\tcrawlPaidAdmission = crawlAdmissionId;"));
+			const string Report = "baseBuilder.RefineryLawProvider()?.NoteCrawlLinkOrdered(queue.Actor, item.Name);";
+			Assert.That(Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs"), Does.Contain(Report));
+			Assert.That(Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain(Report));
+			Assert.That(Source("mods/CA/Traits/BotModules/IBotExpansionTargetProvider.cs"), Does.Contain("void NoteCrawlLinkOrdered(object owner, string item) { }"), "default: nothing");
+
+			// The rule: nothing admitted yet = closed; a new admission is open until a link used it; the next plan opens the next one (the exit).
+			Assert.That(CrawlAdmissionRule.AdmissionOpen(-1, -1), Is.False);
+			var first = CrawlAdmissionRule.NextAdmission(-1);
+			Assert.That(first, Is.EqualTo(0));
+			Assert.That(CrawlAdmissionRule.AdmissionOpen(first, -1), Is.True);
+			Assert.That(CrawlAdmissionRule.AdmissionOpen(first, first), Is.False, "the ordered link used it");
+			var second = CrawlAdmissionRule.NextAdmission(first);
+			Assert.That(CrawlAdmissionRule.AdmissionOpen(second, first), Is.True, "the next plan's admission");
+			Assert.That(CrawlAdmissionRule.NextAdmission(int.MaxValue), Is.EqualTo(0), "never negative");
+		}
+
+		[Test]
 		public void TheParityExemptionIsReadAtTheAimOnlyWithTheRowOn()
 		{
 			var safety = Safety();
