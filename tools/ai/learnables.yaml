@@ -1413,7 +1413,7 @@ learnables:
         switch: unscheduled
         state: wired_inert_without_provider
     crawl.team_claim_stale_ticks:
-        rank: 264
+        rank: 298
         name: Ticks without crawl route progress after which a bot's published crawl goal claim lapses, so an ally may pick and commit the field (CRAWL FULL COMMIT S2 D7, ablation row crawl_team_goal_claim)
         owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlTeamGoalClaim.cs:ExpansionPlannerBotModule; CrawlGoalHold.cs:CrawlGoalHold
         knob: CrawlTeamClaimStaleTicks
