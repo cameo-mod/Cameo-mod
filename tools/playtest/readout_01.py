@@ -307,6 +307,8 @@ M6_GOAL_GROWTH = 1.15
 M6_GIT_TIMEOUT_S = 60
 # ALLOC-GC batch 1 (sonnet/alloc-gc-01 tip). Gate 6 merges it as a merge commit, so the full SHA stays an ancestor.
 M6_BATCH1_SHA = "9088041a57d92132ad16ce09b08b859e051734f6"
+# ALLOC-GC batch 0 tip (workhorse/alloc-b0-01): the gc2 writer. A gate merge keeps it as an ancestor of the build.
+M6_BATCH0_SHA = "6d23282be11ce0a9bdb48dd37013daf79c1b6783"
 FULL_SHA_RE = re.compile(r"[0-9a-f]{40}")
 SEGMENT_START = "start window_ticks="
 
@@ -478,7 +480,8 @@ def m6_buckets(kept, before=None):
 
 def m6_required(build):
     """The one list of commits a valid M6 build must contain. Every entry is a full SHA checked by ancestry."""
-    return [("gap31_port", (build or {}).get("port_sha")), ("alloc_batch1", M6_BATCH1_SHA)]
+    return [("gap31_port", (build or {}).get("port_sha")), ("alloc_batch0", M6_BATCH0_SHA),
+            ("alloc_batch1", M6_BATCH1_SHA)]
 
 
 def m6_check_required(build):

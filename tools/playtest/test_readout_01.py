@@ -263,7 +263,10 @@ class M6GateGc2Test(unittest.TestCase):
 class M6RequiredTest(unittest.TestCase):
     def test_required_list_is_the_single_source(self):
         self.assertEqual(ro.m6_required(GOOD_BUILD),
-                         [("gap31_port", FULL_PORT), ("alloc_batch1", ro.M6_BATCH1_SHA)])
+                         [("gap31_port", FULL_PORT), ("alloc_batch0", ro.M6_BATCH0_SHA),
+                          ("alloc_batch1", ro.M6_BATCH1_SHA)])
+        self.assertEqual(ro.M6_BATCH0_SHA, "6d23282be11ce0a9bdb48dd37013daf79c1b6783")
+        self.assertTrue(ro.FULL_SHA_RE.fullmatch(ro.M6_BATCH0_SHA))
         self.assertEqual(len(ro.M6_BATCH1_SHA), 40)
         self.assertTrue(ro.FULL_SHA_RE.fullmatch(ro.M6_BATCH1_SHA))
 
@@ -279,7 +282,7 @@ class M6RequiredTest(unittest.TestCase):
         with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=0, stderr="")) as run:
             problems = ro.m6_check_required(dict(GOOD_BUILD, port_sha="1234abcd"))
         self.assertTrue(any("gap31_port" in p for p in problems))
-        self.assertEqual(run.call_count, 1)  # only the batch 1 ancestry runs; the short port never reaches git
+        self.assertEqual(run.call_count, 2)  # batch 0 and batch 1 ancestry run; the short port never reaches git
 
     def test_alloc_flag_missing_is_a_problem(self):
         build = dict(GOOD_BUILD)
@@ -297,7 +300,7 @@ class M6RequiredTest(unittest.TestCase):
         with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=0, stderr="")) as run:
             problems = ro.m6_check_required(GOOD_BUILD)
         self.assertEqual(problems, [])
-        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_count, 3)  # gap31_port, alloc_batch0, alloc_batch1
         for call in run.call_args_list:
             self.assertEqual(call.kwargs["timeout"], 60)
             self.assertIn("creationflags", call.kwargs)
@@ -305,7 +308,7 @@ class M6RequiredTest(unittest.TestCase):
     def test_not_an_ancestor_is_a_problem_for_each_commit(self):
         with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=1, stderr="")):
             problems = ro.m6_check_required(GOOD_BUILD)
-        self.assertEqual(len(problems), 2)
+        self.assertEqual(len(problems), 3)
 
     def test_git_error_is_a_problem(self):
         with mock.patch.object(ro.subprocess, "run", return_value=mock.Mock(returncode=128, stderr="fatal")):
