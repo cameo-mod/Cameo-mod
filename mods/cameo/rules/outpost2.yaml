@@ -600,6 +600,8 @@ op2_commonore_beacon_3bar:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^2x2Shape
 	Inherits@STATUS: ^OP2Building
+	BotRoles:
+		Roles: tech
 	Selectable:
 		Bounds: 3072,3072
 	Valued:

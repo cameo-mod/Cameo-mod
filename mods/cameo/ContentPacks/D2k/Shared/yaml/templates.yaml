@@ -832,6 +832,8 @@
 	Inherits@CPQ: ^CPQCondition
 	Inherits@shape: ^3x3Shape
 	Inherits@tech: ^IsTechnoBuilding
+	BotRoles:
+		Roles: tech
 	Buildable:
 		Description: Unlocks advanced units and upgrades.
 		IconPalette: d2kunit
