@@ -148,7 +148,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					if (!unlimited && budget <= 0)
 						continue;
 
-					if (sp.Info.Cost != 0 && playerResource.Cash + playerResource.Resources < sp.Info.Cost)
+					if (!CashLedger.CanPayNow(CashLedger.Bank(playerResource), sp.Info.Cost))
 					{
 						nextScanTick[sp] = now + decision.GetNextScanTime(random);
 						NoteSupportPower(sp, "no_cash", null, decision);
@@ -226,7 +226,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		// and the place it was scored at must still reach the minimum. None of this can change inside one tick, so the one-tick scan skips it.
 		bool StillWorthIt(SupportPowerInstance sp, Running run, SupportPowerDecisionAS decision) =>
 			Legal(run.Scan.Best, decision) &&
-			(sp.Info.Cost == 0 || playerResource.Cash + playerResource.Resources >= sp.Info.Cost) &&
+			CashLedger.CanPayNow(CashLedger.Bank(playerResource), sp.Info.Cost) &&
 			decision.GetAttractiveness(run.BestPos, player) >= decision.MinimumAttractiveness;
 
 		// The engine module's candidate rule (FindAttackLocationToSupportPower), unchanged: nothing is a candidate here that is not one there.

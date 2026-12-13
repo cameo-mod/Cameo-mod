@@ -123,6 +123,9 @@ namespace OpenRA.Mods.Cameo.Test
 			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.HarvesterTarget.cs",
 			"OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeGate.cs",
 			"OpenRA.Mods.Cameo/Traits/BotModules/ArmyFirstBotModule.cs",
+			"OpenRA.Mods.Cameo/Traits/BotModules/SupportPowerSliceBotModule.cs",
+			"OpenRA.Mods.Cameo/Traits/BotModules/SupportPowerSliceBotModule.Quota.cs",
+			"OpenRA.Mods.Cameo/Traits/BotModules/SupportPowerSliceBotModule.DecisionLog.cs",
 		];
 
 		[TestCaseSource(nameof(ReadThroughFiles))]
@@ -137,6 +140,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(text, Does.Not.Contain("playerResources.Spent"), file);
 			Assert.That(text, Does.Not.Contain("resources.GetCashAndResources"), file);
 			Assert.That(text, Does.Not.Contain(".GiveCash("), file);
+			Assert.That(text, Does.Not.Contain("playerResource.Cash"), file);
 			Assert.That(text, Does.Not.Contain("playerResources.Cash +"), file);
 		}
 	}
