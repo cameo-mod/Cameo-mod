@@ -130,6 +130,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly BotModules.LeaseConflictLimiter<Actor> leaseConflicts = new();
 		int? leaseConflictSeat;
 
+#if CAMEO_DEV_LOGGING
+		// M2-d 3c (Fable commit-2 review A3): the DEV lines "ORDERGATE MCV refused / unattributed" are capped like the lease_conflict anomaly: the first line
+		// of each (kind, issuer, order string) and every LeaseConflictLimiter.Every-th after it, with the running count. Keys = issuers x order strings (small).
+		readonly Dictionary<(bool Refused, string Issuer, string OrderString), int> mcvGateLines = new();
+#endif
+
 		// AR-8: a queued order carries the context it was emitted under — the instanced issuer
 		// (`Type@ordinal`, or a provider's ambient IssueAs name) and the attack-response flag.
 		// The gate judges at ISSUE time, so the context travels with the order.
@@ -434,7 +440,11 @@ namespace OpenRA.Mods.Cameo.Traits
 		public int StaleOrders { get; private set; }
 
 		/// <summary>One judged member of an order: its holder, token and mission revision as read when the order was evaluated (UBA-CORE-01b, UBA-CORE-02-STALE).</summary>
-		sealed record GateMember(Actor Unit, Order Order, string Holder, long HolderToken, BotModules.BotOrderVerdict Verdict, int HolderRevision = 0);
+		sealed record GateMember(Actor Unit, Order Order, string Holder, long HolderToken, BotModules.BotOrderVerdict Verdict, int HolderRevision = 0)
+		{
+			/// <summary>M2-d: the unit is an MCV and the switch McvSingleIssuer is on (false whenever the switch is off).</summary>
+			public bool Mcv { get; init; }
+		}
 
 		/// <summary>The result of evaluating an order against the leases, with NOTHING changed yet: the order to issue (null = it dies at the gate) and every judged member.</summary>
 		sealed record GatePlan(string Issuer, bool Emergency, Order Gated, List<GateMember> Members)
@@ -538,8 +548,18 @@ namespace OpenRA.Mods.Cameo.Traits
 					return false;
 				}
 
+				// M2-d (switch McvSingleIssuer): while on, only the MCV expansion manager may order an MCV. A foreign issuer is refused here, before the lease
+				// verdict, so neither a lease it holds nor an emergency lets it through. A null issuer passes on (RECORD counts it as McvUnattributed). Off = no set read.
+				var mcvArmed = registry.McvSingleIssuerOn;
+				var mcv = mcvArmed && registry.IsMcvType(unit.Info);
+				if (BotModules.BotOrderGate<Actor>.McvForeignIssuer(mcvArmed, mcv, issuer))
+				{
+					members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, BotModules.BotOrderVerdict.Refuse, lease?.Revision ?? 0) { Mcv = true });
+					return false;
+				}
+
 				var verdict = BotModules.BotOrderGate<Actor>.Decide(issuer, lease?.Owner, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules, registry.IsMigratedLane(issuer));
-				members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, verdict, lease?.Revision ?? 0));
+				members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, verdict, lease?.Revision ?? 0) { Mcv = mcv });
 				return verdict != BotModules.BotOrderVerdict.Refuse;
 			}
 
@@ -649,7 +669,26 @@ namespace OpenRA.Mods.Cameo.Traits
 					continue;
 				}
 
-				var (verdict, first) = gate.Judge(plan.Issuer, m.Holder, ri.EnforceAtOrderGate, plan.Emergency, ri.EmergencyModules, registry.IsMigratedLane(plan.Issuer));
+				// M2-d: the same MCV rule the evaluation applied (m.Mcv is false whenever the switch is off), counted as McvForeignRefused or McvUnattributed.
+				var mcvArmed = registry.McvSingleIssuerOn;
+				var (verdict, first) = gate.Judge(plan.Issuer, m.Holder, ri.EnforceAtOrderGate, plan.Emergency, ri.EmergencyModules, registry.IsMigratedLane(plan.Issuer), mcvArmed, m.Mcv);
+#if CAMEO_DEV_LOGGING
+				// A3: capped per (kind, issuer, order string): line 1, then every LeaseConflictLimiter.Every-th, with the running count (the counters stay exact).
+				var mcvRefusedLine = BotModules.BotOrderGate<Actor>.McvForeignIssuer(mcvArmed, m.Mcv, plan.Issuer);
+				if (mcvRefusedLine || (mcvArmed && m.Mcv && plan.Issuer == null))
+				{
+					var mcvLineKey = (mcvRefusedLine, plan.Issuer, m.Order.OrderString);
+					var mcvLines = mcvGateLines.GetValueOrDefault(mcvLineKey) + 1;
+					mcvGateLines[mcvLineKey] = mcvLines;
+					if (mcvLines == 1 || mcvLines % BotModules.LeaseConflictLimiter<Actor>.Every == 0)
+					{
+						if (mcvRefusedLine)
+							Log.Write("debug", $"AI {player.InternalName}: ORDERGATE MCV refused {plan.Issuer} {m.Order.OrderString} {m.Unit.Info.Name} {m.Unit.ActorID} (tick {world.WorldTick}; held by {m.Holder ?? "none"}; line {mcvLines} of this kind, issuer and order)");
+						else
+							Log.Write("debug", $"AI {player.InternalName}: ORDERGATE MCV unattributed {m.Order.OrderString} {m.Unit.Info.Name} {m.Unit.ActorID} (tick {world.WorldTick}; held by {m.Holder ?? "none"}; line {mcvLines} of this kind, issuer and order)");
+					}
+				}
+#endif
 				if (m.Holder == null && leaseConflicts.Tracked > 0)
 					leaseConflicts.Forget((long)m.Unit.ActorID); // the lease ended: its conflict tally ends with it
 				if (verdict != BotModules.BotOrderVerdict.Allow)

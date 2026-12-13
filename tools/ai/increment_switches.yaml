@@ -240,6 +240,8 @@ effect_classes:
   danger_feed_combat: neutral  # M3-b S3d: CombatAnalysis takes each hit from the feed instead of RespondToAttack; same throttles and weights; no order or hold changes
   fog_bb_seen_only: capability  # FOG-BB-01 (bug tier, genericbot only): resource-yard and sell enemy counts see only enemies this player can see now; classic is the omniscient reference and is unchanged.
 
+  mcv_single_issuer: restraint       # M2-d (M2D_MCV_SINGLE_ISSUER_COMMIT_PLAN_01 section 4): the order gate refuses an MCV order from any issuer but McvExpansionManagerBotModule (before the lease verdict, emergency included) and repair/beacon/scout skip MCVs; the planner's never-wander ladder (rungs 2-4) only answers the manager's ask. Refuses orders modules used to give (sq_one_issuer / uba_harv_crate_exclude precedent)
+
 groups:
   BV_m13_liveness:
     SquadManagerBotModuleCA:
@@ -871,3 +873,7 @@ groups:
     BaseBuilderBotModuleCA:
       SwitchCondition: genericbot
       FogSeenOnlyEnemies: true
+
+  mcv_single_issuer:                 # M2-d (plan 01 section 4; Fable reviews of commits 2, 3a, 3b, 3c). Armed in mods/cameo/ai/ai.yaml (BotUnitLeaseRegistry, RequiresCondition genericbot) by the arming commit. No switch dependency (needs the G-G engine pin: BotMcvPlan.Via, Revoked). Off = every module may order an MCV as before and the planner answers FieldSite or NoOpinion.
+    BotUnitLeaseRegistry:
+      McvSingleIssuer: true

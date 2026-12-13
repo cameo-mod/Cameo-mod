@@ -258,7 +258,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var candidates = idlePool
 				.Where(u => !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<ArmamentInfo>()
 					&& responders.All(r => r.Actor != u.Actor)
-					&& !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner))
+					&& !BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner)
+					&& !(leases?.McvSingleIssuerOn == true && leases.IsMcvType(u.Actor.Info))) // M2-d (switch McvSingleIssuer): never an MCV
 				.OrderBy(u => (u.Actor.CenterPosition - world.Map.CenterOfCell(cell)).Length)
 				.Take(Info.MaxResponseUnits)
 				.ToList();

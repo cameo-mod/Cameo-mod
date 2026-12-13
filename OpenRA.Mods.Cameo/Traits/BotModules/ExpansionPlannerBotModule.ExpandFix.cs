@@ -622,6 +622,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			mcvLeases.Release(actorId);
 			ReleaseLeaseClaim(actorId);
+
+			// M2-d C1: the MCV's unit lease ends in the same call (a parting lease, C4), except inside that MCV's own armed ask, which holds it. Off = no entry.
+			if (mcvIssuer.Count > 0 && mcvPlanCapture?.ActorID != actorId)
+				EndMcvIssuerLease(actorId);
 		}
 
 		// TEAMCLAIM-HALF-01: an aborted MCV trip releases its team claim too. ReleaseLeaseClaim only removes lease claims, so a plain team claim

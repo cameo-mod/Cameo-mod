@@ -174,6 +174,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (BotUnitLeases.IsClaimedByOther(leases, actor, LeaseOwner))
 					continue;
 
+				// M2-d (switch McvSingleIssuer): only the MCV expansion manager orders an MCV, so repair never picks one. Off = no check.
+				if (leases?.McvSingleIssuerOn == true && leases.IsMcvType(actor.Info))
+					continue;
+
 				var health = actor.TraitOrDefault<IHealth>();
 				if (health == null || health.DamageState < Info.MinimumDamageState || health.DamageState >= DamageState.Dead)
 					continue;

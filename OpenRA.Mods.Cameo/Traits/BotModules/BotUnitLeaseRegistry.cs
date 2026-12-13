@@ -643,6 +643,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Off = the pool is unleased as before.")]
 		public readonly bool IdlePoolLease = false;
 
+		[Desc("M2-d (MCV single issuer): only the MCV expansion manager may order an MCV. The order gate refuses an MCV order from any other module (an emergency included;",
+			"an order with no issuer passes and is counted), and the repair, beacon and scout look-unit selectors skip MCVs. The expansion planner reads the same switch.",
+			"Off = identical to before.")]
+		public readonly bool McvSingleIssuer = false;
+
 		[Desc("Modules whose orders from an attack response (an emergency) take a claimed unit over instead of being",
 			"refused; the old holder is told (IBotUnitLeaseLost).")]
 		public readonly HashSet<string> EmergencyModules = ["SquadManagerBotModuleCA"];
@@ -1064,6 +1069,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public bool PartingOrderHelperOn => Info.PartingOrderHelper;
 		public bool IdlePoolLeaseOn => Info.IdlePoolLease;
+
+		/// <summary>M2-d (switch McvSingleIssuer): only the MCV expansion manager may order an MCV. One flag for the order gate and the planner.</summary>
+		public bool McvSingleIssuerOn => Info.McvSingleIssuer;
+
+		// M2-d: the MCV types, the union of McvTypes over every expansion manager on this player (the manager's own list is the one source).
+		// Filled once, at first use; asked only while McvSingleIssuer is on.
+		HashSet<string> mcvTypes;
+
+		/// <summary>M2-d: true when `info` is one of this player's MCV types (the expansion managers' McvTypes).</summary>
+		public bool IsMcvType(ActorInfo info)
+		{
+			if (info == null)
+				return false;
+
+			if (mcvTypes == null)
+			{
+				mcvTypes = [];
+				foreach (var manager in player.PlayerActor.TraitsImplementing<McvExpansionManagerBotModule>())
+					mcvTypes.UnionWith(manager.Info.McvTypes);
+			}
+
+			return mcvTypes.Contains(info.Name);
+		}
 
 		/// <summary>The rule, world-free: an issuer is migrated when the set names its instance or its module type. An empty set is a cheap no.</summary>
 		public static bool IsMigrated(ICollection<string> migrated, string issuer) =>
