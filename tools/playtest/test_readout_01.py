@@ -174,6 +174,7 @@ def verdict(perf=(), debug=(), sim=None, build=GOOD_BUILD, drops=0, **kw):
     """Runs m6_verdict with the git ancestry check stubbed out (it is tested on its own below)."""
     if sim is None:
         sim = window(2, 10.0) + window(3, 11.0, tick_from=401)
+    kw.setdefault("allow_window_gen2", True)  # the gate path is tested in M6GateGc2Test
     with mock.patch.object(ro, "m6_check_required", return_value=[]):
         return ro.m6_verdict(list(perf), list(debug), list(sim), build, drops, **kw)
 
@@ -183,6 +184,53 @@ def write_file(folder, name, lines):
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
     return path
+
+
+class M6GateGc2Test(unittest.TestCase):
+    """The gate needs batch 0 gc2 rows. Without them the run is invalid; the window fallback is non-gate only."""
+
+    def gc2_row(self):
+        return {"kind": "gc2", "gc_kind": "gen2", "gc_pause1_us": 1000, "gc_pause2_us": 0}
+
+    def gate(self, **kw):
+        with mock.patch.object(ro, "m6_check_required", return_value=[]):
+            return ro.m6_verdict([timing("SeatA", "base_builder")], [], window(2, 10.0) + window(3, 11.0, tick_from=401),
+                                 GOOD_BUILD, 0, **kw)
+
+    def test_gate_without_gc2_rows_is_invalid(self):
+        r = self.gate()
+        self.assertEqual(r["rc"], 2)
+        self.assertFalse(r["gc2_rows_present"])
+        self.assertTrue(any("gc2" in p for p in r["preconditions"]))
+
+    def test_empty_gc2_list_is_absent_on_the_gate(self):
+        r = self.gate(gc2_rows=[])
+        self.assertEqual(r["rc"], 2)
+        self.assertFalse(r["gc2_rows_present"])
+
+    def test_gate_with_gc2_rows_passes_and_flags_present(self):
+        r = self.gate(gc2_rows=[self.gc2_row()])
+        self.assertEqual(r["rc"], 0)
+        self.assertTrue(r["gc2_rows_present"])
+        self.assertEqual(r["gen2_source"], "gc2 rows")
+
+    def test_window_fallback_only_with_the_non_gate_flag(self):
+        r = self.gate(allow_window_gen2=True)
+        goal = next(g for g in r["goals"] if g["goal"].startswith("gen2 pause"))
+        self.assertEqual(goal["source"], "window fallback")
+        self.assertFalse(r["gc2_rows_present"])
+        self.assertEqual(r["rc"], 0)
+
+    def test_main_gate_without_decision_jsonl_is_rc2(self):
+        d = tempfile.mkdtemp()
+        sim = write_file(d, "sim.log", window(2, 10.0))
+        debug = write_file(d, "debug.log", [])
+        perf = write_file(d, "perf.log", [timing("SeatA", "base_builder")])
+        build = write_file(d, "build.json", [json.dumps(GOOD_BUILD)])
+        with mock.patch.object(ro, "m6_check_required", return_value=[]):
+            rc = ro.main(["--verdict", "--sim-agg", sim, "--debug-log", debug, "--perf-log", perf,
+                          "--build-json", build, "--expected-bots", "1", "--min-actors", "0"])
+        self.assertEqual(rc, 2)
 
 
 class M6RequiredTest(unittest.TestCase):

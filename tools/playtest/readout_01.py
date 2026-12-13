@@ -541,12 +541,18 @@ def m6_gen2_goal(gc2_rows, kept):
 
 
 def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None, expected_bots=None,
-               before=None, gc2_rows=None, structure=None, info=None):
-    """structure = (scope=game runs in perf.log, games in sim_agg.log). The one-game-per-launch precondition."""
+               before=None, gc2_rows=None, structure=None, info=None, allow_window_gen2=False):
+    """structure = (scope=game runs in perf.log, games in sim_agg.log). The one-game-per-launch precondition.
+    The gate needs batch 0 gc2 rows: without them the run is invalid (rc 2). The window fallback is for
+    non-gate reads only (allow_window_gen2 = --allow-window-gen2)."""
     pre = []
     if not build or build.get("dev") is not True:
         pre.append("build record missing, or dev is not true (a DEV build is required)")
     pre += m6_check_required(build)
+    gc2_present = bool(gc2_rows)
+    if not gc2_present and not allow_window_gen2:
+        pre.append("no batch 0 gc2 rows in --decision-jsonl: the gen2 pause goal needs the gc2 writer "
+                   "(batch 0); this build cannot be gated")
     if structure is not None and structure[0] != structure[1]:
         pre.append(f"perf.log has {structure[0]} scope=game run(s) but sim_agg.log has {structure[1]} game(s): "
                    "one game per launch")
@@ -614,6 +620,8 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
     return {
         "rc": rc,
         "game": info,
+        "gc2_rows_present": gc2_present,
+        "gen2_source": "gc2 rows" if gc2_present else "window fallback (non-gate read)",
         "preconditions": pre,
         "gate": {"ge5ms_after10_total": total, "nonzero_rows": nonzero,
                  "scope": "scope=game rows; ticks 0-10 excluded by the game-over and tick rules"},
@@ -734,7 +742,8 @@ def m6_main(args):
             print(f"invalid JSON input: {exc}", file=sys.stderr)
             return 2
         out = m6_verdict(perf_sel, m6_lines(args.debug_log), seg, build, drops, args.min_actors,
-                         args.expected_bots, before, gc2_rows, (len(runs), len(segments)), info)
+                         args.expected_bots, before, gc2_rows, (len(runs), len(segments)), info,
+                         allow_window_gen2=args.allow_window_gen2)
         rc = out["rc"]
         print(m6_markdown(out))
     if args.json_out:
@@ -767,6 +776,8 @@ def main(argv=None):
                         help="M6-ID minimum actor count (1290); required for --verdict (NW: 0)")
     parser.add_argument("--expected-bots", type=int, default=None,
                         help="bot seats that must have a scope=game block; required for --verdict")
+    parser.add_argument("--allow-window-gen2", action="store_true",
+                        help="non-gate reads only: allow the window gen2 fallback when no gc2 rows are given")
     parser.add_argument("--json-out", help="write the verdict or BEFORE JSON here (refused if it exists)")
     args = parser.parse_args(argv)
     if args.verdict or args.before_from:
