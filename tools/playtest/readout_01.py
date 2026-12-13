@@ -414,6 +414,30 @@ def m6_port(build):
     return False, f"git merge-base failed (exit {proc.returncode}): {proc.stderr.strip()}"
 
 
+M6_BATCH1_COMMIT = "9088041a"  # ALLOC-GC batch 1 (ruling, prelaunch field alloc_b1_present)
+
+
+def m6_batch1(build):
+    """(ok, note): the prelaunch field alloc_b1_present must be true. It records
+    `git merge-base --is-ancestor 9088041a <build_mod_commit>`. When the record names the repo, the
+    ancestry is checked live too (read-only git), so a wrong recorded bool cannot pass."""
+    if not build or build.get("alloc_b1_present") is not True:
+        return False, "alloc_b1_present is not true"
+    commit = build.get("build_mod_commit")
+    if not commit:
+        return False, "build record lacks build_mod_commit (needed to reproduce alloc_b1_present)"
+    repo = build.get("repo")
+    if not repo:
+        return True, f"{M6_BATCH1_COMMIT} recorded as an ancestor of build {commit[:9]} (no repo to re-check)"
+    proc = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", M6_BATCH1_COMMIT, commit],
+                          capture_output=True, text=True)
+    if proc.returncode == 0:
+        return True, f"{M6_BATCH1_COMMIT} is an ancestor of build {commit[:9]}"
+    if proc.returncode == 1:
+        return False, f"{M6_BATCH1_COMMIT} is not an ancestor of build {commit[:9]}, but alloc_b1_present is true"
+    return False, f"git merge-base failed (exit {proc.returncode}): {proc.stderr.strip()}"
+
+
 def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None, expected_bots=None, before=None):
     pre = []
     if not build or build.get("dev") is not True:
@@ -421,6 +445,9 @@ def m6_verdict(perf_lines, debug_lines, sim_lines, build, drops, min_actors=None
     port_ok, port_note = m6_port(build) if build else (False, "no build record")
     if not port_ok:
         pre.append("GAP 3.1 port not in the build: " + port_note)
+    b1_ok, b1_note = m6_batch1(build)
+    if not b1_ok:
+        pre.append("batch 1 (ALLOC-GC, 9088041a) not in the build: " + b1_note)
     rows, dups = m6_timing(perf_lines)
     seats = {seat for seat, _ in rows}
     if dups:

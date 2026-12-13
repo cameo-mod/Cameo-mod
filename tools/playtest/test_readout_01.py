@@ -162,14 +162,48 @@ def window(n, mean, ticks=300, tick_from=101, actors=800, gen2=0, pause=0.5, bot
     return lines
 
 
-GOOD_BUILD = {"dev": True, "mod_sha": "abcdef12", "port_sha": "1234abcd", "repo": "C:/x"}
+GOOD_BUILD = {"dev": True, "mod_sha": "abcdef12", "port_sha": "1234abcd", "repo": "C:/x",
+              "alloc_b1_present": True, "build_mod_commit": "abcdef1234567890abcdef1234567890abcdef12"}
 
 
 def verdict(perf=(), debug=(), sim=None, build=GOOD_BUILD, drops=0, **kw):
     if sim is None:
         sim = window(2, 10.0) + window(3, 11.0, tick_from=401)
-    with mock.patch.object(ro, "m6_port", return_value=(True, "stub: port is an ancestor")):
+    with mock.patch.object(ro, "m6_port", return_value=(True, "stub: port is an ancestor")), \
+            mock.patch.object(ro, "m6_batch1", return_value=(True, "stub: batch 1 is an ancestor")):
         return ro.m6_verdict(list(perf), list(debug), list(sim), build, drops, **kw)
+
+
+class M6Batch1Test(unittest.TestCase):
+    def test_recorded_true_without_repo_passes(self):
+        ok, note = ro.m6_batch1({"alloc_b1_present": True, "build_mod_commit": "abcdef1234567"})
+        self.assertTrue(ok)
+        self.assertIn("9088041a", note)
+
+    def test_recorded_false_fails(self):
+        ok, _ = ro.m6_batch1({"alloc_b1_present": False, "build_mod_commit": "abcdef1234567"})
+        self.assertFalse(ok)
+
+    def test_missing_bool_fails(self):
+        ok, _ = ro.m6_batch1({"build_mod_commit": "abcdef1234567"})
+        self.assertFalse(ok)
+
+    def test_bool_must_be_true_not_truthy(self):
+        ok, _ = ro.m6_batch1({"alloc_b1_present": "yes", "build_mod_commit": "abcdef1234567"})
+        self.assertFalse(ok)
+
+    def test_missing_build_commit_fails_as_not_reproducible(self):
+        ok, note = ro.m6_batch1({"alloc_b1_present": True})
+        self.assertFalse(ok)
+        self.assertIn("build_mod_commit", note)
+
+    def test_verdict_is_invalid_without_batch1(self):
+        build = dict(GOOD_BUILD)
+        build.pop("alloc_b1_present")
+        with mock.patch.object(ro, "m6_port", return_value=(True, "stub")):
+            r = ro.m6_verdict([timing("SeatA", "base_builder")], [], window(2, 10.0), build, 0)
+        self.assertEqual(r["rc"], 2)
+        self.assertTrue(any("batch 1" in p for p in r["preconditions"]))
 
 
 class M6VerdictTest(unittest.TestCase):
@@ -237,7 +271,8 @@ class M6VerdictTest(unittest.TestCase):
         self.assertEqual(r["rc"], 2)
 
     def test_missing_port_is_invalid_and_bot_percentiles_read_na(self):
-        with mock.patch.object(ro, "m6_port", return_value=(False, "port not an ancestor")):
+        with mock.patch.object(ro, "m6_port", return_value=(False, "port not an ancestor")), \
+                mock.patch.object(ro, "m6_batch1", return_value=(True, "stub")):
             r = ro.m6_verdict([timing("SeatA", "base_builder")], [], window(2, 10.0), GOOD_BUILD, 0)
         self.assertEqual(r["rc"], 2)
         self.assertIn("N/A (GAP 3.1)", r["bot_tick"])
