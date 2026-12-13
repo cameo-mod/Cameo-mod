@@ -270,6 +270,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(tech, Does.Not.Contain("b1"), "B's first tier is not tech");
 		}
 
+		// TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13): a leaf naval yard with Production is not tech; a leaf battlelab without Production is.
+		[Test]
+		public void ALeafNavalYardWithProductionIsNotTechAndALeafBattlelabWithoutItIs()
+		{
+			Assert.That(BotUnitRoles.TechTier(true, true, true), Is.False, "a leaf naval yard (Production) is not tech");
+			Assert.That(BotUnitRoles.TechTier(true, true, false), Is.True, "a leaf battlelab without Production is tech");
+			Assert.That(BotUnitRoles.TechTier(false, true, false), Is.False, "a top-tier building that grants nothing required is not tech");
+			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
+			Assert.That(u, Does.Contain("TechTier(grants, topTier, a.HasTraitInfo<ProductionInfo>())"));
+		}
+
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 	}
 }

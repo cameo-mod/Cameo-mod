@@ -398,8 +398,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// Tech for one building: the tech name test off; with the switch on, a granted prerequisite some buildable requires, in a top tier.
-		static bool GivesTechPrerequisite(ActorInfo a, IReadOnlySet<string> required, bool techByRequirement, bool topTier) =>
-			a.TraitInfos<ProvidesPrerequisiteInfo>().Any(p => GrantsTech(p.Prerequisite ?? a.Name, required, techByRequirement)) && (!techByRequirement || topTier);
+		// TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13): with the switch on, tech = grants a required prerequisite AND a top tier AND no Production trait.
+		// Production buildings keep their own role, so a leaf naval yard or airfield that grants a unit prerequisite is not tech.
+		public static bool TechTier(bool grantsRequired, bool topTier, bool producesUnits) => grantsRequired && topTier && !producesUnits;
+
+		static bool GivesTechPrerequisite(ActorInfo a, IReadOnlySet<string> required, bool techByRequirement, bool topTier)
+		{
+			var grants = a.TraitInfos<ProvidesPrerequisiteInfo>().Any(p => GrantsTech(p.Prerequisite ?? a.Name, required, techByRequirement));
+			return techByRequirement ? TechTier(grants, topTier, a.HasTraitInfo<ProductionInfo>()) : grants;
+		}
 
 		static RoleFacts Collect(ActorInfo a, Ruleset rules, HashSet<string> infantryArmors, HashSet<string> vehicleArmors,
 			IReadOnlySet<string> requiredPrereqs, bool techByRequirement, bool topTier)
