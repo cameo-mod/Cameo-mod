@@ -120,7 +120,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// X5: a 4-deep tank queue plus a building in flight made available < 0 and refused every infantry item.
 			var u = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
 			Assert.That(u, Does.Contain("var exclBase = UnitMixOn && baseBuilder != null;")); // V07 merge with PROD-FIX-01 F-A (Workhorse): both exclusions in one predicate
-			Assert.That(u, Does.Contain("cashBook.Configure(Info.UpgradeServiceQueues, baseBuilder?.Info.BuildingQueues, baseBuilder?.Info.DefenseQueues);"));
+			Assert.That(u, Does.Contain("cashBook.Configure(QueuesUpgrade, baseBuilder?.Info.BuildingQueues, baseBuilder?.Info.DefenseQueues);"));
 			Assert.That(u, Does.Contain(": (exclBase ? CashScope.ExclBase : CashScope.All);"), "the legacy figure (scope All) stays when both floors are off");
 
 			// F2 (CASH-ONE S2): the scope rules live in CashBook now. The three exclusion lines and the ORDER of the four scans entries are the rule: the index is the CashScope

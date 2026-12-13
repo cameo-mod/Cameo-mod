@@ -494,7 +494,6 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal QueueCategoryCA.QueueSets DerivedQueueSets { get; private set; }
 
-
 		// QUEUE-CAT-01: the engine adapter lives in QueueMembershipsCA (shared with the bot-roles.log lines).
 		static IEnumerable<(string Queue, QueueCategoryCA.BuildableFacts Facts)> QueueMemberships(Ruleset rules) => QueueMembershipsCA.From(rules);
 

@@ -100,7 +100,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var unitBuilder = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs")).Replace("\r\n", "\n");
 			Assert.That(unitBuilder, Does.Contain("public readonly bool DerivedQueues = false;"));
 			Assert.That(unitBuilder, Does.Contain("bool DerivedQueuesOn => Info.DerivedQueues && !ablateDerivedQueues.Off(player, AblationIds.DerivedQueues);"));
-			Assert.That(unitBuilder, Does.Contain("derivedQueues = QueueCategoryCA.Derive(QueueMemberships(rules), Info.UnitQueues, Info.IdleQueueFloorQueues, Info.UnitMixAircraftQueues, Info.UpgradeServiceQueues);"));
+			Assert.That(unitBuilder, Does.Contain("DerivedQueueSets = QueueCategoryCA.Derive(QueueMemberships(rules), UnitQueues, IdleQueueFloorQueues, UnitMixAircraftQueues, UpgradeServiceQueues);"));
 			var ablation = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/CA/Traits/BotModules/BotModuleLogic/AblationIds.DerivedQueues.cs"));
 			Assert.That(ablation, Does.Contain("public const string DerivedQueues = \"derived_queues\";"));
 		}

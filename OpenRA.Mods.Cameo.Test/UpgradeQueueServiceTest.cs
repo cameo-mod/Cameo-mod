@@ -119,7 +119,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(service, Is.GreaterThan(tick));
 			Assert.That(service, Is.LessThan(pause));
 			Assert.That(pause, Is.LessThan(floor));
-			Assert.That(src, Does.Contain("if (UpgradeServiceOn && Array.IndexOf(Info.UpgradeServiceQueues, Info.UnitQueues[currentQueueIndex]) >= 0)"));
+			Assert.That(src, Does.Contain("if (UpgradeServiceOn && Array.IndexOf(QueuesUpgrade, QueuesUnit[currentQueueIndex]) >= 0)"));
 		}
 
 		[Test]
