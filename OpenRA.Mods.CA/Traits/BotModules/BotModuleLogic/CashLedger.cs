@@ -121,6 +121,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The bank as a long, for the call sites that widen before they add ((long)Cash + Resources).</summary>
 		public static long BankLong(PlayerResources resources) => (long)resources.Cash + resources.Resources;
 
+		/// <summary>The cash half of the bank (a DEV log line prints cash and stored resources separately).</summary>
+		public static int Cash(PlayerResources resources) => resources.Cash;
+
 		/// <summary>Stored resources (silo and floating decisions are about storage, not cash).</summary>
 		public static int Stored(PlayerResources resources) => resources.Resources;
 

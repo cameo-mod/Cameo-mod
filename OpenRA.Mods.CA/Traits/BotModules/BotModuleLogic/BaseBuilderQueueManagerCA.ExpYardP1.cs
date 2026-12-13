@@ -158,7 +158,7 @@ namespace OpenRA.Mods.CA.Traits
 			// The refinery's ETA: the queue's build time, or the time income needs to cover the cost the bank does not hold (pay as you go).
 			var bi = BuildableInfo.GetTraitForQueue(refinery, queue.Info.Type);
 			var buildTicks = bi != null ? queue.GetBuildTime(refinery, bi) : 0;
-			var bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep);
+			var bank = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep);
 			var buildEta = ExpYardP1RefineryCA.RefineryEtaTicks(buildTicks, baseBuilder.ProductionCost(queue, refinery), bank, baseBuilder.ProjectedIncomePerTick);
 
 			p1ThreatProviders ??= player.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
@@ -271,7 +271,7 @@ namespace OpenRA.Mods.CA.Traits
 			// S20-R1: an unstarted item's RemainingTime is the engine placeholder 1; read every item through QueueTimeCA. Paused, waiting for placement or
 			// cash-short = unknown (never timely), and in a serial queue everything behind it is unknown too.
 			var lowPower = QueueTimeCA.LowPower(player);
-			var bank = playerResources.GetCashAndResources();
+			var bank = CashLedger.Bank(playerResources);
 			foreach (var category in baseBuilder.Info.BuildingQueues.Concat(baseBuilder.Info.DefenseQueues).Distinct())
 			{
 				foreach (var q in AIUtils.FindQueues(player, category))
@@ -326,7 +326,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var line = expRefQueuedLog.Note(world.WorldTick, "base_builder", Array.IndexOf(world.Players, player), "queued", true);
 			sink.Commit(line.Str("decision", "exp_ref_queued").Long("yard_id", yardId).Long("producer_id", queue.Actor.ActorID).Str("queue", Category)
-				.Str("item", refinery.Name).Int("bank", playerResources.GetCashAndResources()).Int("queued_items", queue.AllQueued().Count())
+				.Str("item", refinery.Name).Int("bank", CashLedger.Bank(playerResources)).Int("queued_items", queue.AllQueued().Count())
 				.Str("safety", verdict.Reason).Int("enemy", verdict.Enemy).Int("friendly", verdict.Friendly).Int("eta", verdict.Eta).Int("build_eta", verdict.BuildEta)
 				.Int("memory_threat", verdict.Memory));
 #endif

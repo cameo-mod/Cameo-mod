@@ -101,5 +101,25 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(text, Does.Contain("public CashBook(Actor self)"));
 			Assert.That(RepoFile("mods/cameo/ai/ai.yaml"), Does.Contain("\nPlayer:\n\tCashBook:\n"));
 		}
+
+		// CASH-ONE-01 S1: the raw reads of the bot's bank have moved onto the ledger in these files. Each step adds its files here.
+		static readonly string[] ReadThroughFiles =
+		[
+			"OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ExpYardP1.cs",
+			"OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs",
+		];
+
+		[TestCaseSource(nameof(ReadThroughFiles))]
+		public void NoRawBankReadIsLeftInAMovedFile(string file)
+		{
+			var text = RepoFile(file);
+			Assert.That(text, Does.Not.Contain(".GetCashAndResources()"), file);
+			Assert.That(text, Does.Not.Contain("playerResources.Cash"), file);
+			Assert.That(text, Does.Not.Contain("playerResources.Resources"), file);
+			Assert.That(text, Does.Not.Contain("playerResources.ResourceCapacity"), file);
+			Assert.That(text, Does.Not.Contain("playerResources.Earned"), file);
+			Assert.That(text, Does.Not.Contain("playerResources.Spent"), file);
+		}
 	}
 }
