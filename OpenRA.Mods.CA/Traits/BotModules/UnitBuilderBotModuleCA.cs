@@ -32,7 +32,7 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Production queues AI uses for producing units.")]
 		public readonly string[] UnitQueues = { "VehicleSQ", "InfantrySQ", "AircraftSQ", "ShipSQ", "VehicleMQ", "InfantryMQ", "AircraftMQ", "ShipMQ" };
 
-		[Desc("QUEUE-CAT-01 (switch derived_queues, Orchestrator 12-13): the four queue sets (UnitQueues, IdleQueueFloorQueues, UnitMixAircraftQueues, UpgradeServiceQueues) "
+		[Desc("QUEUE-CAT-01 (switch derived_queues, Orchestrator 12-13): the four queue sets (UnitQueues, IdleQueueFloorQueues, UnitMixAircraftQueues, UpgradeServiceQueues) " +
 			"come from the buildables that list each queue, at load. Off = the literal arrays.")]
 		public readonly bool DerivedQueues = false;
 
