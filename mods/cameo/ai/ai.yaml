@@ -717,6 +717,7 @@ Player:
 	# no provider on purpose.
 	BotUnitRoles:
 		RequiresCondition: genericbot
+		TechByRequirement: false
 	Inherits@aidifficulties: ^AIDifficulties
 	ModularBot@NoobAI:
 		Name: bot_ai.noob

@@ -30,6 +30,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		"consumer stays inert, which is how `classic` keeps upstream behaviour verbatim.")]
 	public class BotUnitRolesInfo : ConditionalTraitInfo
 	{
+		[Desc("TEMPLATE-ROLES-01 item 1 (switch tech_by_requirement, default off): the tech role is trait data, a building that grants a prerequisite some buildable requires. "
+			"Off = the old name test: the granted prerequisite's name carries \"tech\".")]
+		public readonly bool TechByRequirement = false;
+
 		public override object Create(ActorInitializer init) { return new BotUnitRoles(this); }
 
 		// role -> member actor names (resolved once per ruleset).
@@ -73,7 +77,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Statistics fill gaps: the classifier only claims actors the yaml system left
 			// unroled — a declared `firesupport`/`guerrilla` stays authoritative over a
 			// statistical `frontline` (yaml first, statistics fill gaps).
-			var statistics = BotUnitRoles.BuildRoleMap(rules);
+			var statistics = BotUnitRoles.BuildRoleMap(rules, TechByRequirement);
 			foreach (var kv in statistics)
 			{
 				if (kv.Value.Count == 0)
@@ -229,7 +233,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return set;
 		}
 
-		public static IReadOnlyDictionary<string, HashSet<string>> BuildRoleMap(Ruleset rules)
+		public static IReadOnlyDictionary<string, HashSet<string>> BuildRoleMap(Ruleset rules, bool techByRequirement = false)
 		{
 			var actors = rules.Actors.Values
 				.Where(a => !a.Name.StartsWith('^'))
@@ -240,7 +244,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var infantryArmors = ArmorsOfQueue(actors, "Infantry");
 			var vehicleArmors = ArmorsOfQueue(actors, "Vehicle");
 
-			var facts = actors.ToDictionary(a => a.Name, a => Collect(a, rules, infantryArmors, vehicleArmors), StringComparer.Ordinal);
+			var required = techByRequirement
+				? RequiredPrerequisiteNames(actors.SelectMany(a => a.TraitInfos<BuildableInfo>()).SelectMany(x => x.Prerequisites))
+				: FrozenSet<string>.Empty;
+			var facts = actors.ToDictionary(a => a.Name, a => Collect(a, rules, infantryArmors, vehicleArmors, required, techByRequirement), StringComparer.Ordinal);
 
 			// Faction-independent percentile bands over the mobile combat pool.
 			var mobileCombat = facts.Values.Where(f => f.Mobile && f.Attacks && !f.Aircraft && !f.Building).ToList();
@@ -268,7 +275,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var result = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 			foreach (var a in actors.Where(a => a.HasTraitInfo<BuildingInfo>() && a.HasTraitInfo<AttackBaseInfo>()))
 			{
-				var f = Collect(a, rules, infantryArmors, vehicleArmors);
+				var f = Collect(a, rules, infantryArmors, vehicleArmors, FrozenSet<string>.Empty, false);
 				f.Building = false;
 				f.Mobile = true;
 				var roles = ClassifyRoles(f, int.MaxValue, int.MaxValue, 0);
@@ -296,16 +303,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return set;
 		}
 
-		// A building earns the `tech` target tag when it provides a prerequisite whose
-		// name carries the tech marker — faction-agnostic across every ContentPack.
+		// A building earns the `tech` target tag when it provides a prerequisite that is tech. TEMPLATE-ROLES-01 item 1: with the switch on, the
+		// prerequisite is tech when some buildable requires it (trait data, faction-agnostic); with it off, the name test as before (the marker in the name).
 		// An unset Prerequisite defaults to the actor's own name, like the trait does.
-		static bool GivesTechPrerequisite(ActorInfo a)
-		{
-			return a.TraitInfos<ProvidesPrerequisiteInfo>().Any(p =>
-				(p.Prerequisite ?? a.Name).IndexOf("tech", StringComparison.OrdinalIgnoreCase) >= 0);
-		}
+		// The prerequisites a buildable requires, as plain names: '!' and '~' prefixed entries are conditions, not requirements.
+		public static FrozenSet<string> RequiredPrerequisiteNames(IEnumerable<string> prerequisites) =>
+			prerequisites.Where(p => !string.IsNullOrEmpty(p) && p[0] != '!' && p[0] != '~').ToFrozenSet(StringComparer.Ordinal);
 
-		static RoleFacts Collect(ActorInfo a, Ruleset rules, HashSet<string> infantryArmors, HashSet<string> vehicleArmors)
+		// The tech test for one granted prerequisite name. Pure, so the switch and its off path are tested without a ruleset.
+		public static bool GrantsTech(string grantedName, IReadOnlySet<string> required, bool techByRequirement) =>
+			techByRequirement ? required.Contains(grantedName) : grantedName.IndexOf("tech", StringComparison.OrdinalIgnoreCase) >= 0;
+
+		static bool GivesTechPrerequisite(ActorInfo a, IReadOnlySet<string> required, bool techByRequirement) =>
+			a.TraitInfos<ProvidesPrerequisiteInfo>().Any(p => GrantsTech(p.Prerequisite ?? a.Name, required, techByRequirement));
+
+		static RoleFacts Collect(ActorInfo a, Ruleset rules, HashSet<string> infantryArmors, HashSet<string> vehicleArmors,
+			IReadOnlySet<string> requiredPrereqs, bool techByRequirement)
 		{
 			var f = new RoleFacts
 			{
@@ -321,7 +334,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Speed = a.TraitInfos<MobileInfo>().Select(m => m.Speed).DefaultIfEmpty().Max(),
 				Cost = a.TraitInfos<ValuedInfo>().Select(v => v.Cost).DefaultIfEmpty().Min(),
 				PowerAmount = a.TraitInfos<PowerInfo>().Sum(p => p.Amount),
-				GivesTech = GivesTechPrerequisite(a)
+				GivesTech = GivesTechPrerequisite(a, requiredPrereqs, techByRequirement)
 			};
 
 			// Same evaluation as BotRoleSets.WeaponTargets: EnabledByDefault is not

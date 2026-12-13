@@ -9,7 +9,10 @@
  */
 #endregion
 
+using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Traits.BotModules;
@@ -142,5 +145,35 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(BotUnitRoles.PrimaryRole(null), Is.Null);
 			Assert.That(BotUnitRoles.PrimaryRole(new HashSet<string> { "harvester" }), Is.Null);
 		}
+
+		// TEMPLATE-ROLES-01 item 1: the tech role is trait-derived behind tech_by_requirement. Off = the name test, unchanged.
+		[Test]
+		public void TechByNameIsTheOldTestAndByRequirementIsTheTraitRule()
+		{
+			var none = FrozenSet<string>.Empty;
+			var radar = new[] { "radar" }.ToFrozenSet();
+			Assert.That(BotUnitRoles.GrantsTech("tech_center", none, false), Is.True, "off: a tech-named prerequisite is tech");
+			Assert.That(BotUnitRoles.GrantsTech("radar", none, false), Is.False, "off: a name without the marker is not tech");
+			Assert.That(BotUnitRoles.GrantsTech("radar", radar, true), Is.True, "on: a prerequisite some buildable requires");
+			Assert.That(BotUnitRoles.GrantsTech("tech_center", none, true), Is.False, "on: a tech-named prerequisite nothing requires is not tech");
+		}
+
+		[Test]
+		public void RequiredNamesAreTheRequirementsNotTheConditions()
+		{
+			var names = BotUnitRoles.RequiredPrerequisiteNames(new[] { "radar", "!tech_center", "~hidden", "" });
+			Assert.That(names, Is.EquivalentTo(new[] { "radar" }));
+		}
+
+		[Test]
+		public void TheTechSwitchIsReadAndOffByDefault()
+		{
+			var u = Source("mods/Cameo/Traits/BotModules/BotUnitRoles.cs");
+			Assert.That(u, Does.Contain("public readonly bool TechByRequirement = false;"));
+			Assert.That(u, Does.Contain("BuildRoleMap(rules, TechByRequirement)"));
+			Assert.That(u, Does.Contain("Collect(a, rules, infantryArmors, vehicleArmors, FrozenSet<string>.Empty, false)"));
+		}
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 	}
 }
