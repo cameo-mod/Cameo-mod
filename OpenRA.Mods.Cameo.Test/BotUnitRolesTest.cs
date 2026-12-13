@@ -201,15 +201,14 @@ namespace OpenRA.Mods.Cameo.Test
 		static readonly string[] DummyBuildings = { "conyard", "power", "barracks", "radar", "techcenter" };
 
 		[Test]
-		public void DummyFourTierDepthsCountTheProvidersOfEachPrerequisite()
+		public void DummyFourTierHeightsCountTheChainAboveEachBuilding()
 		{
-			var depth = BotUnitRoles.PrereqDepths(DummyRequires(), DummyGrants());
-			Assert.That(depth["conyard"], Is.EqualTo(0));
-			Assert.That(depth["power"], Is.EqualTo(1));
-			Assert.That(depth["barracks"], Is.EqualTo(1));
-			Assert.That(depth["radar"], Is.EqualTo(2));
-			Assert.That(depth["techcenter"], Is.EqualTo(3));
-			Assert.That(depth["tank"], Is.EqualTo(4));
+			var height = BotUnitRoles.PrereqHeights(DummyRequires(), DummyGrants(), DummyBuildings);
+			Assert.That(height["techcenter"], Is.EqualTo(0));
+			Assert.That(height["radar"], Is.EqualTo(1));
+			Assert.That(height["power"], Is.EqualTo(2));
+			Assert.That(height["barracks"], Is.EqualTo(2));
+			Assert.That(height["conyard"], Is.EqualTo(3));
 		}
 
 		[Test]
@@ -230,6 +229,45 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var top = BotUnitRoles.TopTierBuildings(DummyRequires(), DummyGrants(), DummyBuildings, 1);
 			Assert.That(DummyBuildings.Where(b => top[b]), Is.EquivalentTo(new[] { "techcenter" }));
+		}
+
+		// Two factions share powerplant (anypower): A is 3 deep, B is 5 deep. Each techcenter is tech; the shared power plant is not. A component pass would
+		// judge A by B's depth and lose A's techcenter; local height does not.
+		[Test]
+		public void TwoFactionsSharingPowerAreEachJudgedByTheirOwnTree()
+		{
+			var requires = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["powerplant"] = Array.Empty<string>(),
+				["a_barracks"] = new[] { "anypower" },
+				["a_techcenter"] = new[] { "a_barracks" },
+				["a_tank"] = new[] { "a_tc" },
+				["b1"] = new[] { "anypower" },
+				["b2"] = new[] { "b1" },
+				["b3"] = new[] { "b2" },
+				["b_techcenter"] = new[] { "b3" },
+				["b_tank"] = new[] { "b_tc" },
+			};
+			var grants = new Dictionary<string, string[]>(StringComparer.Ordinal)
+			{
+				["powerplant"] = new[] { "anypower" },
+				["a_barracks"] = new[] { "a_barracks" },
+				["a_techcenter"] = new[] { "a_tc" },
+				["a_tank"] = Array.Empty<string>(),
+				["b1"] = new[] { "b1" },
+				["b2"] = new[] { "b2" },
+				["b3"] = new[] { "b3" },
+				["b_techcenter"] = new[] { "b_tc" },
+				["b_tank"] = Array.Empty<string>(),
+			};
+			var buildings = new[] { "powerplant", "a_barracks", "a_techcenter", "b1", "b2", "b3", "b_techcenter" };
+			var required = requires.Values.SelectMany(x => x).ToFrozenSet(StringComparer.Ordinal);
+			var top = BotUnitRoles.TopTierBuildings(requires, grants, buildings, 2);
+			var tech = buildings.Where(b => top[b] && grants[b].Any(g => BotUnitRoles.GrantsTech(g, required, true))).ToArray();
+			Assert.That(tech, Does.Contain("a_techcenter"), "A's techcenter is tech even though B is deeper");
+			Assert.That(tech, Does.Contain("b_techcenter"));
+			Assert.That(tech, Does.Not.Contain("powerplant"), "the shared power plant is not tech");
+			Assert.That(tech, Does.Not.Contain("b1"), "B's first tier is not tech");
 		}
 
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");

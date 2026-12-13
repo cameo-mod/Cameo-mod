@@ -314,7 +314,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// A building earns the `tech` target tag when it provides a prerequisite that is tech. TEMPLATE-ROLES-01 item 1: with the switch on, the
-		// prerequisite is tech when some buildable requires it and the building sits in the top tiers of its tree (PrereqDepths, TopTierBuildings); with it off, the name test as before.
+		// prerequisite is tech when some buildable requires it and the building sits in the top tiers of its tree (PrereqHeights, TopTierBuildings); with it off, the name test as before.
 		// An unset Prerequisite defaults to the actor's own name, like the trait does.
 		// The prerequisites a buildable requires, as plain names: '!' and '~' prefixed entries are conditions, not requirements.
 		public static FrozenSet<string> RequiredPrerequisiteNames(IEnumerable<string> prerequisites) =>
@@ -324,39 +324,52 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool GrantsTech(string grantedName, IReadOnlySet<string> required, bool techByRequirement) =>
 			techByRequirement ? required.Contains(grantedName) : grantedName.IndexOf("tech", StringComparison.OrdinalIgnoreCase) >= 0;
 
-		// TEMPLATE-ROLES-01 item 1 (Orchestrator 12-13): depth of each building in the prerequisite graph. 0 when it has no buildable prerequisite;
-		// else 1 + the deepest provider of any of its prerequisites. A path that loops back counts as 0, so a broken graph cannot hang the load.
-		public static Dictionary<string, int> PrereqDepths(IReadOnlyDictionary<string, string[]> requires, IReadOnlyDictionary<string, string[]> grants)
+		// TEMPLATE-ROLES-01 item 1 FIX FIRST (Orchestrator 12-13): local height, not a component depth. height(b) = the longest chain of buildings that
+		// (transitively) require something b grants; 0 when no building requires it. A shared prerequisite (power) links factions, so there is no component pass.
+		// A loop counts 0, so a broken graph cannot hang the load. Only buildings form the chain: a unit sets a requirement, never a height.
+		public static Dictionary<string, int> PrereqHeights(IReadOnlyDictionary<string, string[]> requires, IReadOnlyDictionary<string, string[]> grants,
+			IEnumerable<string> buildings)
 		{
 			var providers = ProvidersOf(grants);
-			var depth = new Dictionary<string, int>(StringComparer.Ordinal);
+			var isBuilding = new HashSet<string>(buildings, StringComparer.Ordinal);
+			var requirers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+			foreach (var kv in requires)
+			{
+				if (!isBuilding.Contains(kv.Key))
+					continue;
+				foreach (var p in kv.Value)
+					if (providers.TryGetValue(p, out var list))
+						foreach (var q in list)
+							if (q != kv.Key && isBuilding.Contains(q))
+							{
+								if (!requirers.TryGetValue(q, out var bucket))
+									requirers[q] = bucket = new List<string>();
+								bucket.Add(kv.Key);
+							}
+			}
+
+			var height = new Dictionary<string, int>(StringComparer.Ordinal);
 			var visiting = new HashSet<string>(StringComparer.Ordinal);
 
-			int DepthOf(string name)
+			int HeightOf(string name)
 			{
-				if (depth.TryGetValue(name, out var known))
+				if (height.TryGetValue(name, out var known))
 					return known;
 				if (!visiting.Add(name))
 					return 0;
 
-				var deepest = -1;
-				if (requires.TryGetValue(name, out var reqs) && reqs.Length > 0)
-				{
-					deepest = 0;
-					foreach (var p in reqs)
-						if (providers.TryGetValue(p, out var list))
-							foreach (var q in list)
-								if (q != name)
-									deepest = Math.Max(deepest, DepthOf(q));
-				}
+				var h = 0;
+				if (requirers.TryGetValue(name, out var above))
+					foreach (var r in above)
+						h = Math.Max(h, 1 + HeightOf(r));
 
 				visiting.Remove(name);
-				return depth[name] = deepest < 0 ? 0 : 1 + deepest;
+				return height[name] = h;
 			}
 
-			foreach (var key in requires.Keys)
-				DepthOf(key);
-			return depth;
+			foreach (var building in isBuilding)
+				HeightOf(building);
+			return height;
 		}
 
 		static Dictionary<string, List<string>> ProvidersOf(IReadOnlyDictionary<string, string[]> grants)
@@ -372,69 +385,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return providers;
 		}
 
-		// The top tiers of each tree: a building is top tier when its depth is within topTiers of the deepest building in its connected component.
-		// A component is the set of buildings linked through prerequisites (one faction's tree, as far as the graph shows it).
+		// A building is in a top tier when its height is within topTiers - 1 (height 0 = nothing requires it above). Tiers clamped 1..4.
 		public static IReadOnlyDictionary<string, bool> TopTierBuildings(IReadOnlyDictionary<string, string[]> requires, IReadOnlyDictionary<string, string[]> grants,
 			IEnumerable<string> buildings, int topTiers)
 		{
-			var providers = ProvidersOf(grants);
-			var depth = PrereqDepths(requires, grants);
-			var edges = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-			void Link(string from, string to)
-			{
-				if (!edges.TryGetValue(from, out var bucket))
-					edges[from] = bucket = new List<string>();
-				bucket.Add(to);
-			}
-
-			foreach (var kv in requires)
-				foreach (var p in kv.Value)
-					if (providers.TryGetValue(p, out var list))
-						foreach (var q in list)
-							if (q != kv.Key)
-							{
-								Link(kv.Key, q);
-								Link(q, kv.Key);
-							}
-
-			var names = buildings.Distinct(StringComparer.Ordinal).ToList();
-			var component = new Dictionary<string, int>(StringComparer.Ordinal);
-			var next = 0;
-			foreach (var start in names)
-			{
-				if (component.ContainsKey(start))
-					continue;
-				var id = next++;
-				component[start] = id;
-				var frontier = new Queue<string>();
-				frontier.Enqueue(start);
-				while (frontier.Count > 0)
-				{
-					var n = frontier.Dequeue();
-					if (!edges.TryGetValue(n, out var neighbours))
-						continue;
-					foreach (var m in neighbours)
-						if (!component.ContainsKey(m))
-						{
-							component[m] = id;
-							frontier.Enqueue(m);
-						}
-				}
-			}
-
-			var deepest = new Dictionary<int, int>();
-			foreach (var b in names)
-			{
-				var c = component[b];
-				var d = depth.GetValueOrDefault(b);
-				deepest[c] = deepest.TryGetValue(c, out var seen) ? Math.Max(seen, d) : d;
-			}
-
 			var tiers = Math.Clamp(topTiers, 1, 4);
-			var result = new Dictionary<string, bool>(StringComparer.Ordinal);
-			foreach (var b in names)
-				result[b] = depth.GetValueOrDefault(b) >= deepest[component[b]] - (tiers - 1);
-			return result;
+			return PrereqHeights(requires, grants, buildings).ToDictionary(kv => kv.Key, kv => kv.Value <= tiers - 1, StringComparer.Ordinal);
 		}
 
 		// Tech for one building: the tech name test off; with the switch on, a granted prerequisite some buildable requires, in a top tier.
