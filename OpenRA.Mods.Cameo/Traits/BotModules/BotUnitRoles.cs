@@ -316,9 +316,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// A building earns the `tech` target tag when it provides a prerequisite that is tech. TEMPLATE-ROLES-01 item 1: with the switch on, the
 		// prerequisite is tech when some buildable requires it and the building sits in the top tiers of its tree (PrereqHeights, TopTierBuildings); with it off, the name test as before.
 		// An unset Prerequisite defaults to the actor's own name, like the trait does.
-		// The prerequisites a buildable requires, as plain names: '!' and '~' prefixed entries are conditions, not requirements.
+		// The prerequisites a buildable requires, as plain names. A '!' entry is a condition, not a requirement, so it is dropped. A '~' entry is hidden
+		// but STILL required (Orchestrator 12-13), so its name is kept without the marker.
 		public static FrozenSet<string> RequiredPrerequisiteNames(IEnumerable<string> prerequisites) =>
-			prerequisites.Where(p => !string.IsNullOrEmpty(p) && p[0] != '!' && p[0] != '~').ToFrozenSet(StringComparer.Ordinal);
+			prerequisites.Where(p => !string.IsNullOrEmpty(p) && p[0] != '!')
+				.Select(p => p[0] == '~' ? p[1..] : p)
+				.Where(p => p.Length > 0)
+				.ToFrozenSet(StringComparer.Ordinal);
 
 		// The tech test for one granted prerequisite name. Pure, so the switch and its off path are tested without a ruleset.
 		public static bool GrantsTech(string grantedName, IReadOnlySet<string> required, bool techByRequirement) =>

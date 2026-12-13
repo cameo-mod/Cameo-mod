@@ -163,7 +163,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void RequiredNamesAreTheRequirementsNotTheConditions()
 		{
 			var names = BotUnitRoles.RequiredPrerequisiteNames(new[] { "radar", "!tech_center", "~hidden", "" });
-			Assert.That(names, Is.EquivalentTo(new[] { "radar" }));
+			Assert.That(names, Is.EquivalentTo(new[] { "radar", "hidden" }), "a '~' entry is hidden but still required; a '!' entry is a condition");
 		}
 
 		[Test]
