@@ -173,6 +173,27 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ledger, Does.Not.Contain("GetCashAndResources"), "the ledger snapshots nothing: the caller passes the live bank (Sonnet condition 1)");
 		}
 
+		// LANE-IDLE-02 (Orchestrator ruling): a parallel queue is busy when every started item is payment-stalled, even with a free slot.
+		[Test]
+		public void APayStalledLaneIsBusyAndAProgressingOneIsIdle()
+		{
+			Assert.That(CashLedger.LaneIsIdle(true, 1, 1, new PayStallCount(1, 1)), Is.False, "a parallel queue with a free slot and one stalled item is busy");
+			Assert.That(CashLedger.LaneIsIdle(true, 1, 1, new PayStallCount(1, 0)), Is.True, "one progressing item plus a free slot is idle");
+			Assert.That(CashLedger.LaneIsIdle(true, 2, 1, new PayStallCount(2, 1)), Is.True, "one progressing item among two started ones is idle");
+			Assert.That(CashLedger.LaneIsIdle(true, 0, 0, new PayStallCount(0, 0)), Is.False, "no free slot is busy");
+			Assert.That(CashLedger.NextInstallment(100, 100, 5, 10), Is.EqualTo(50));
+			Assert.That(CashLedger.NextInstallment(100, 100, 1, 10), Is.EqualTo(100), "the last tick pays what is left");
+			Assert.That(CashLedger.NextInstallment(100, 7, 1, 10), Is.EqualTo(7));
+			Assert.That(CashLedger.InstallmentStalled(49, 100, 100, 5, 10), Is.True, "a bank of 49 cannot pay the installment of 50");
+			Assert.That(CashLedger.InstallmentStalled(50, 100, 100, 5, 10), Is.False);
+			Assert.That(CashLedger.InstallmentStalled(0, 100, 100, 10, 10), Is.False, "a zero installment is payable");
+
+			var u = Source(Dir + "UnitBuilderBotModuleCA.cs");
+			Assert.That(u, Does.Contain("PayStallCount PayStall(ProductionQueue queue)"));
+			Assert.That(u, Does.Contain("if (queue.Info.PayUpFront)"));
+			Assert.That(u, Does.Contain("LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, held, batch.SlotsFree(queue, LiveFreeSlots(queue)), PayStall(queue)) : held == 0;"));
+		}
+
 		// LANE-IDLE-01 (Orchestrator 12-13): one idle definition. The truth table is the ruling; the call sites are pinned by source text.
 		[Test]
 		public void TheOneIdleDefinitionAndItsSites()
@@ -186,7 +207,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var ledger = Source(Dir + "BotModuleLogic/CashLedger.cs");
 			Assert.That(ledger, Does.Contain("payment-stalled"), "the LaneIsIdle doc names the payment-stalled case as busy");
 			Assert.That(u, Does.Contain("bool IsIdleLane(ProductionQueue queue, int held, ProducerServiceBatch batch) =>"));
-			Assert.That(u, Does.Contain("LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue)) : !queue.AllQueued().Any();"));
+			Assert.That(u, Does.Contain("LaneIdleOn ? CashLedger.LaneIsIdle(queue is IHasParallelQueueSlots, queue.AllQueued().Count(), LiveFreeSlots(queue), PayStall(queue)) : !queue.AllQueued().Any();"));
 			Assert.That(u, Does.Contain("bool LaneIdleOn => switchesActive && Info.LaneIdleOne && !ablateLaneIdle.Off(player, AblationIds.ProdBusyLaneIdle);"));
 			Assert.That(u, Does.Contain("public readonly bool LaneIdleOne = false;"));
 			Assert.That(Source(Dir + "BotModuleLogic/AblationIds.ProdBusy.cs"), Does.Contain("ProdBusyLaneIdle = \"pb_lane_idle\""));

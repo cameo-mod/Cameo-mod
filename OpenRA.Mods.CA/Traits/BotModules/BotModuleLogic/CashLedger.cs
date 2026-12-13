@@ -21,6 +21,9 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>A cash admission: the verdict, its reason, the bank the gate read and the reserve it kept.</summary>
 	public readonly record struct CashAdmission(bool Ok, CashReason Why, long Bank, int Reserve);
 
+	/// <summary>LANE-IDLE-02: the started items of one queue, and how many of them are payment-stalled this tick.</summary>
+	public readonly record struct PayStallCount(int Started, int Stalled);
+
 	// CONSOLIDATE-03 P2 (a) (CONSOLIDATE_03_P2_DESIGN_02.md, Sol item 5): the ONE owner of the bot's cash figures and reserve lines, for buildings, defences and units.
 	// ACCOUNTING ONLY. No class ever waits for another class's commitments (designer-separate-queues-independent-2026-11-25: "a design that looks shared,
 	// the cash pool, is not a reason to add a gate"). Each gate keeps counting its own class exactly as before.
@@ -117,10 +120,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// Idle states: a parallel-slot queue (IHasParallelQueueSlots) is idle while it has a free slot, so queued items alone do not make it busy.
 		/// A serial queue is idle only while it holds nothing (heldItems is the caller's count of queued and pending items).
 		/// Busy, not idle: a serial queue whose item is on hold for lack of cash (payment-stalled) still holds that item, so it is busy.
-		/// Known gap: the counts cannot see a payment-stalled item in a parallel queue; while a slot is free that queue still counts idle. Open for the Orchestrator.
+		/// Parallel queue (LANE-IDLE-02): idle while it has a free slot AND not every started item is payment-stalled. A queue with no started item is never stalled.
 		/// </remarks>
-		public static bool LaneIsIdle(bool parallelSlots, int heldItems, int freeSlots) =>
-			parallelSlots ? freeSlots > 0 : heldItems == 0;
+		public static bool LaneIsIdle(bool parallelSlots, int heldItems, int freeSlots, PayStallCount pay = default) =>
+			parallelSlots ? freeSlots > 0 && !(pay.Started > 0 && pay.Stalled == pay.Started) : heldItems == 0;
 
 		/// <summary>The bank: cash plus stored resources, as the engine's PlayerResources cash-and-resources total returns it (same int sum).</summary>
 		public static int Bank(int cash, int resources) => cash + resources;
@@ -148,6 +151,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>An instant, one-shot purchase (a support power): a price of 0 is always payable, otherwise the bank must cover it. The same test the support power slice wrote by hand.</summary>
 		public static bool CanPayNow(long bank, long cost) => cost == 0 || bank >= cost;
+
+		/// <summary>LANE-IDLE-02: the next per-tick installment of a pay-as-you-go item, split as ProductionItem.Tick splits it: the cost still owed less the share the remaining time expects. The last tick pays what is left.</summary>
+		public static int NextInstallment(int totalCost, int remainingCost, int remainingTime, int totalTime) =>
+			remainingCost - (remainingTime == 1 ? 0 : totalCost * remainingTime / System.Math.Max(1, totalTime));
+
+		/// <summary>LANE-IDLE-02: a started item is payment-stalled when its next installment is not payable from the bank (the CanPayNow test). Read from the item's fields now: no state across ticks.</summary>
+		public static bool InstallmentStalled(long bank, int totalCost, int remainingCost, int remainingTime, int totalTime) =>
+			!CanPayNow(bank, NextInstallment(totalCost, remainingCost, remainingTime, totalTime));
 
 		/// <summary>The bank net of the unpaid commitments, never negative (SpendCommitmentsCA.Available): the one place that figure is formed.</summary>
 		public static int Net(long bank, long unpaid) => SpendCommitmentsCA.Available(bank, unpaid);
