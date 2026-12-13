@@ -83,7 +83,7 @@ namespace OpenRA.Mods.Cameo.UtilityCommands
 					var dir = Path.Combine(sourceRoot, sub);
 					if (!Directory.Exists(dir))
 						continue;
-					foreach (var file in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories))
+					foreach (var file in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
 					{
 						var lines = File.ReadAllLines(file);
 						for (var i = 0; i < lines.Length; i++)
@@ -111,26 +111,29 @@ namespace OpenRA.Mods.Cameo.UtilityCommands
 				}
 			}
 
-			File.WriteAllText(outPath, string.Join("\n", rows) + "\n", new UTF8Encoding(false));
-			Console.WriteLine($"target-type lint: {declared.Count} declared, {rows.Count - 1} problem rows -> {outPath}");
+			// Deterministic output: the header first, then the rows in ordinal order (file and set enumeration order is not stable).
+			var lines = new List<string> { rows[0] };
+			lines.AddRange(rows.Skip(1).OrderBy(r => r, StringComparer.Ordinal));
+			File.WriteAllText(outPath, string.Join("\n", lines) + "\n", new UTF8Encoding(false));
+			Console.WriteLine($"target-type lint: {declared.Count} declared, {lines.Count - 1} problem rows -> {outPath}");
 		}
 
 		static string Classify(string token, HashSet<string> declared, string kind)
 		{
 			if (declared.Contains(token))
 				return "resolves";
-			var cased = declared.FirstOrDefault(d => string.Equals(d, token, StringComparison.OrdinalIgnoreCase));
+			var cased = declared.OrderBy(d => d, StringComparer.Ordinal).FirstOrDefault(d => string.Equals(d, token, StringComparison.OrdinalIgnoreCase));
 			return cased != null ? "CASE-MISMATCH/" + kind : "UNDECLARED/" + kind;
 		}
 
 		static string NearestDeclared(string token, HashSet<string> declared)
 		{
-			var cased = declared.FirstOrDefault(d => string.Equals(d, token, StringComparison.OrdinalIgnoreCase));
+			var cased = declared.OrderBy(d => d, StringComparer.Ordinal).FirstOrDefault(d => string.Equals(d, token, StringComparison.OrdinalIgnoreCase));
 			if (cased != null)
 				return cased;
 			var best = "";
 			var bestDistance = int.MaxValue;
-			foreach (var d in declared)
+			foreach (var d in declared.OrderBy(x => x, StringComparer.Ordinal))
 			{
 				var dist = Levenshtein(token, d);
 				if (dist < bestDistance)
