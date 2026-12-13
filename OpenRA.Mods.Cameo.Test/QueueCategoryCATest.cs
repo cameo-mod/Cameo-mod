@@ -139,5 +139,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(gate, Is.GreaterThan(0));
 			Assert.That(roles.IndexOf("QueueMembershipsCA.LogLines(self.World.Map.Rules)", StringComparison.Ordinal), Is.GreaterThan(gate));
 		}
+
+		// F1 (Sonnet review of d64b85c2): the adapter resolves the locomotor by name, not through MobileInfo's locomotor object, which is assigned only in MobileInfo.RulesetLoaded and can still be unset when this derivation runs.
+		// Load order matters: the Player actor's RulesetLoaded runs inside the same ruleset actor loop. No unit fixture reaches this path (tests feed BuildableFacts directly), so this source pin is the guard; the DEV bot-roles.log queue lines are the runtime check.
+		[Test]
+		public void TheAdapterResolvesTheLocomotorByNameNotThroughMobileInfo()
+		{
+			var adapter = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/CA/Traits/BotModules/BotModuleLogic/QueueMembershipsCA.cs")).Replace("\r\n", "\n");
+			Assert.That(adapter, Does.Not.Contain(".LocomotorInfo"));
+			Assert.That(adapter, Does.Contain("rules.Actors[SystemActors.World].TraitInfos<LocomotorInfo>()"));
+			Assert.That(adapter, Does.Contain("mobile?.Locomotor != null && sharesCell.TryGetValue(mobile.Locomotor, out var shares) && shares"));
+		}
 	}
 }
