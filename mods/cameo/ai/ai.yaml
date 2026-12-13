@@ -7311,6 +7311,9 @@ Player:
 		MaxUnitsPerBot: 200
 	UnitBuilderBotModuleCA@generic:
 		RequiresCondition: genericbot
+		# QUEUE-CAT-01 (switch derived_queues): the queue sets come from the buildables that list each queue. @generic is the one non-classic instance
+		# that every genericbot personality shares; @classic is its own instance and stays unarmed.
+		DerivedQueues: true
 		# HARV-01 (row hv_harvester_target, Opus/user 11-25): 2 harvesters per refinery first, at most 3 (V08: 0 on 1 refinery for 12000 ticks; 21 on 1).
 		HvHarvesterTarget: true
 		# CONSOLIDATE-03 P9 (b) (row hv_module_counts_queued): the harvester module counts a harvester already in the factory as present (no repeat request behind it).

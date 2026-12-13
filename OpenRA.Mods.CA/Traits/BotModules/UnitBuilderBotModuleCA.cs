@@ -32,6 +32,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Production queues AI uses for producing units.")]
 		public readonly string[] UnitQueues = { "VehicleSQ", "InfantrySQ", "AircraftSQ", "ShipSQ", "VehicleMQ", "InfantryMQ", "AircraftMQ", "ShipMQ" };
 
+		[Desc("QUEUE-CAT-01 (switch derived_queues, Orchestrator 12-13): the four queue sets (UnitQueues, IdleQueueFloorQueues, UnitMixAircraftQueues, UpgradeServiceQueues) "
+			"come from the buildables that list each queue, at load. Off = the literal arrays.")]
+		public readonly bool DerivedQueues = false;
+
 		[Desc("Basic combat units that may be produced from the starting-cash surplus while the opening refinery is unfinished.")]
 		public readonly HashSet<string> OpeningDefenseUnitTypes = new HashSet<string>();
 
@@ -488,9 +492,23 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("MCV-REBUILD-01: failed sweeps after which a waiting external request is dropped when RequestSlotFastDrop is armed.")]
 		public readonly int RequestDropFailedSweepsFast = 25;
 
+		AblationLatch ablateDerivedQueues;
+		QueueCategoryCA.QueueSets derivedQueues;
+		bool DerivedQueuesOn => Info.DerivedQueues && !ablateDerivedQueues.Off(player, AblationIds.DerivedQueues);
+
+		public string[] QueuesUnit => DerivedQueuesOn ? derivedQueues.UnitQueues : Info.UnitQueues;
+		public string[] QueuesIdleFloor => DerivedQueuesOn ? derivedQueues.IdleQueueFloorQueues : Info.IdleQueueFloorQueues;
+		public string[] QueuesAircraft => DerivedQueuesOn ? derivedQueues.UnitMixAircraftQueues : Info.UnitMixAircraftQueues;
+		public string[] QueuesUpgrade => DerivedQueuesOn ? derivedQueues.UpgradeServiceQueues : Info.UpgradeServiceQueues;
+
+		// QUEUE-CAT-01: the engine adapter lives in QueueMembershipsCA (shared with the bot-roles.log lines).
+		static IEnumerable<(string Queue, QueueCategoryCA.BuildableFacts Facts)> QueueMemberships(Ruleset rules) => QueueMembershipsCA.From(rules);
+
 		public override void RulesetLoaded(Ruleset rules, ActorInfo ai)
 		{
 			base.RulesetLoaded(rules, ai);
+
+			derivedQueues = QueueCategoryCA.Derive(QueueMemberships(rules), Info.UnitQueues, Info.IdleQueueFloorQueues, Info.UnitMixAircraftQueues, Info.UpgradeServiceQueues);
 
 			if (MinCompositionSelectInterval < 0)
 				throw new YamlException("MinCompositionSelectInterval must not be negative.");
@@ -922,8 +940,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			unitMixTick = world.WorldTick;
 			unitMixDeficitQueues = [];
-			var infantryQueues = Info.IdleQueueFloorQueues.Where(t => AIUtils.FindQueues(player, t).Any()).ToList();
-			var aircraftQueues = Info.UnitMixAircraftQueues.Where(t => AIUtils.FindQueues(player, t).Any()).ToList();
+			var infantryQueues = QueuesIdleFloor.Where(t => AIUtils.FindQueues(player, t).Any()).ToList();
+			var aircraftQueues = QueuesAircraft.Where(t => AIUtils.FindQueues(player, t).Any()).ToList();
 			if (infantryQueues.Count == 0 && aircraftQueues.Count == 0)
 				return unitMixDeficitQueues;
 
@@ -1322,7 +1340,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		bool ServedByUpgradeService(ActorInfo a) =>
-			a.TraitInfos<BuildableInfo>().Any(bi => bi.Queue.Any(q => Array.IndexOf(Info.UpgradeServiceQueues, q) >= 0));
+			a.TraitInfos<BuildableInfo>().Any(bi => bi.Queue.Any(q => Array.IndexOf(QueuesUpgrade, q) >= 0));
 
 		void UpgradeScanOnce()
 		{
@@ -1368,7 +1386,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (queueKey == null)
 				return false;
 
-			foreach (var category in Info.UpgradeServiceQueues)
+			foreach (var category in QueuesUpgrade)
 				foreach (var queue in AIUtils.FindQueues(player, category))
 					if (UpgradeQueueKey(queue) == queueKey)
 						return queue.Enabled && !queue.Actor.IsDead && queue.Actor.IsInWorld && queue.Actor.Owner == player;
@@ -1397,7 +1415,7 @@ namespace OpenRA.Mods.CA.Traits
 		HashSet<string> OfferedUpgradeNames()
 		{
 			var offered = new HashSet<string>(StringComparer.Ordinal);
-			foreach (var category in Info.UpgradeServiceQueues)
+			foreach (var category in QueuesUpgrade)
 				foreach (var queue in AIUtils.FindQueues(player, category))
 					foreach (var item in queue.BuildableItems())
 						offered.Add(item.Name);
@@ -1821,7 +1839,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				// PROD-FIX-01 F-B: pb_rotate_start moves the sweep start on every pass.
 				if (RotateStartOn)
-					currentQueueIndex = ProdBusyCA.RotateStart(currentQueueIndex, Info.UnitQueues.Length);
+					currentQueueIndex = ProdBusyCA.RotateStart(currentQueueIndex, QueuesUnit.Length);
 
 				// UNIT-MIX-01: a category below its value floor is served first this pass (same batch, same cash and unit rules); the rotation below goes on after it.
 				if (UnitMixOn)
@@ -1867,15 +1885,15 @@ namespace OpenRA.Mods.CA.Traits
 				// Returns true when StopCategorySweep ended the sweep (the cash bar), false when every category was served.
 				bool ServeCategories()
 				{
-					for (var i = 0; i < Info.UnitQueues.Length; i++)
+					for (var i = 0; i < QueuesUnit.Length; i++)
 					{
-						if (++currentQueueIndex >= Info.UnitQueues.Length)
+						if (++currentQueueIndex >= QueuesUnit.Length)
 							currentQueueIndex = 0;
 
-						if (UpgradeServiceOn && Array.IndexOf(Info.UpgradeServiceQueues, Info.UnitQueues[currentQueueIndex]) >= 0)
+						if (UpgradeServiceOn && Array.IndexOf(QueuesUpgrade, QueuesUnit[currentQueueIndex]) >= 0)
 							continue;
 
-						if (AIUtils.FindQueues(player, Info.UnitQueues[currentQueueIndex]).Any())
+						if (AIUtils.FindQueues(player, QueuesUnit[currentQueueIndex]).Any())
 						{
 							// BV_m13_liveness: re-evaluated per category with the same cash accounting —
 							// while the bank stays at/above the tier bar the MaximiseProductionCash break is skipped.
@@ -1885,7 +1903,7 @@ namespace OpenRA.Mods.CA.Traits
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
-							BuildUnit(bot, Info.UnitQueues[currentQueueIndex], idleUnitCount < IdleUnitsLimit, false, saturated, batch);
+							BuildUnit(bot, QueuesUnit[currentQueueIndex], idleUnitCount < IdleUnitsLimit, false, saturated, batch);
 
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
 							// so its bank never drops during the pass and only the reserve-gated item checks stop spending (Sonnet LOW 2).
@@ -2021,7 +2039,7 @@ namespace OpenRA.Mods.CA.Traits
 			var queuedIn = new Dictionary<string, string>(StringComparer.Ordinal); // item name -> key of the exact queue instance holding it
 			UbSubStart(3);
 			var paidQueued = 0; // UPGRADE-GATE-01: queued upgrade-like items that still draw cash
-			foreach (var category in Info.UpgradeServiceQueues)
+			foreach (var category in QueuesUpgrade)
 				foreach (var queue in AIUtils.FindQueues(player, category))
 					foreach (var queued in queue.AllQueued())
 					{
@@ -2050,7 +2068,7 @@ namespace OpenRA.Mods.CA.Traits
 					inProduction.Add(pendingName);
 
 			var paused = requestPause.Any(rp => rp.IsTraitEnabled() && rp.PauseUnitProduction && rp is not IBotItemAwareUnitCap);
-			foreach (var category in Info.UpgradeServiceQueues)
+			foreach (var category in QueuesUpgrade)
 			{
 				if (!UpgradeQueueServed(category))
 					continue;
@@ -2120,7 +2138,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (baseBuilder == null || !baseBuilder.CanTrainOpeningDefense || Info.OpeningDefenseUnitTypes.Count == 0)
 				return;
 
-			foreach (var queue in Info.UnitQueues.SelectMany(category => AIUtils.FindQueues(player, category)).Distinct())
+			foreach (var queue in QueuesUnit.SelectMany(category => AIUtils.FindQueues(player, category)).Distinct())
 			{
 				if (queue.AllQueued().Any())
 					continue;
@@ -2379,7 +2397,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var index = (start + k) % queues.Count;
 				var queue = queues[index];
-				var logThis = rejectLog != null && Array.IndexOf(Info.IdleQueueFloorQueues, queue.Info.Type) >= 0;
+				var logThis = rejectLog != null && Array.IndexOf(QueuesIdleFloor, queue.Info.Type) >= 0;
 
 				// The cursor tracks every examined producer — successful or not — but never
 				// a producer the budget stopped us from reaching; that one stays in rotation.
@@ -2491,7 +2509,7 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					// INFANTRY-IDLE-01: an empty queue that the normal pick left idle takes the best buildable unit instead; the admission gates below still apply.
-					if (unit == null && held == 0 && IdleQueueFloorOn && Array.IndexOf(Info.IdleQueueFloorQueues, queue.Info.Type) >= 0)
+					if (unit == null && held == 0 && IdleQueueFloorOn && Array.IndexOf(QueuesIdleFloor, queue.Info.Type) >= 0)
 					{
 						unit = ChooseIdleFloorUnit(queue, shares, skip);
 						fromIdleFloor = unit != null;
@@ -2699,7 +2717,7 @@ namespace OpenRA.Mods.CA.Traits
 			var exclUpgrades = UnitReserveExclOn;
 			var exclBase = UnitMixOn && baseBuilder != null;
 			return exclUpgrades || exclBase
-				? SpendCommitmentsCA.UnpaidQueued(world, player, t => (exclUpgrades && System.Array.IndexOf(Info.UpgradeServiceQueues, t) >= 0)
+				? SpendCommitmentsCA.UnpaidQueued(world, player, t => (exclUpgrades && System.Array.IndexOf(QueuesUpgrade, t) >= 0)
 					|| (exclBase && (baseBuilder.Info.BuildingQueues.Contains(t) || baseBuilder.Info.DefenseQueues.Contains(t))))
 				: SpendCommitmentsCA.UnpaidQueued(world, player);
 		}
@@ -2942,7 +2960,7 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 
 			return !actorInfo.TraitInfos<BuildableInfo>().Any(b =>
-				b.Queue != null && b.Queue.Any(pq => Info.UnitQueues.Contains(pq)));
+				b.Queue != null && b.Queue.Any(pq => QueuesUnit.Contains(pq)));
 		}
 
 		// U2 (Sol EB513352): BuildIntentTracking=OFF takes the legacy boundary —
@@ -3005,7 +3023,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (Info.ReserveMobileProductionShare <= 0)
 				return;
 
-			var queues = Info.UnitQueues.SelectMany(c => AIUtils.FindQueues(player, c)).Distinct().ToList();
+			var queues = QueuesUnit.SelectMany(c => AIUtils.FindQueues(player, c)).Distinct().ToList();
 			var feasible = queues.Any(q => q.Enabled);
 			var capacity = queues.Any(q => q is IHasParallelQueueSlots p ? p.AvailableSlots > 0 : !q.AllQueued().Any());
 			if (BotPeriod.CarryDue(ref nextPoolCheckTick, world.WorldTick, FeedbackTime))
@@ -3079,7 +3097,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool ComputeUnitSideSaturated()
 		{
-			var queues = Info.UnitQueues.SelectMany(c => AIUtils.FindQueues(player, c)).Distinct().ToList();
+			var queues = QueuesUnit.SelectMany(c => AIUtils.FindQueues(player, c)).Distinct().ToList();
 
 			// No unit queue at all: units cannot absorb money (O3).
 			if (queues.Count == 0)

@@ -59,6 +59,7 @@ needs:
   danger_feed_combat: [danger_feed_01]   # M3-b S3d: CombatAnalysis drains the feed; without the writer it keeps RespondToAttack (fail closed)
 
 effect_classes:
+  derived_queues: capability  # QUEUE-CAT-01: the unit builder's queue sets come from the buildables that list each queue. Off = the literal arrays.
   tech_by_requirement: capability  # TEMPLATE-ROLES-01 item 1: the tech role is trait-derived (a prerequisite some buildable requires) when on; off = the name test.
   perf_bb_lane_b: restraint  # Bounded READY scans can defer the placement order.
   crawl_field_lookahead: restraint
@@ -242,6 +243,9 @@ effect_classes:
   fog_bb_seen_only: capability  # FOG-BB-01 (bug tier, genericbot only): resource-yard and sell enemy counts see only enemies this player can see now; classic is the omniscient reference and is unchanged.
 
 groups:
+  derived_queues:               # QUEUE-CAT-01: the unit builder's queue sets derive at load. Off = the literal arrays.
+    UnitBuilderBotModuleCA@generic:
+      DerivedQueues: true
   tech_by_requirement:               # TEMPLATE-ROLES-01 item 1: the BotUnitRoles tech role reads prerequisites that buildables require. Off = the name test.
     BotUnitRoles:
       TechByRequirement: true

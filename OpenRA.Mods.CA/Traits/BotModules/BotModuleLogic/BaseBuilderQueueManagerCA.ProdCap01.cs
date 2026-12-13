@@ -68,7 +68,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				prodCapKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
 				prodCapUnitBuilder = player.PlayerActor.TraitsImplementing<UnitBuilderBotModuleCA>().FirstEnabledTraitOrDefault();
-				prodCapUnitQueues = prodCapUnitBuilder?.Info.UnitQueues;
+				prodCapUnitQueues = prodCapUnitBuilder?.QueuesUnit;
 				prodCapKnobsResolved = true;
 			}
 

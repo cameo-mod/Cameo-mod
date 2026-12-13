@@ -160,7 +160,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var pair in AIUtils.SharedQueues(world))
 			{
 				var queue = pair.Trait;
-				if (pair.Actor.Owner != player || Array.IndexOf(Info.UnitQueues, queue.Info.Type) < 0)
+				if (pair.Actor.Owner != player || Array.IndexOf(QueuesUnit, queue.Info.Type) < 0)
 					continue;
 
 				// Sol F2: the shared array keeps the disabled queues (FindQueues drops them): a disabled queue is Disabled, never idle; only an enabled empty queue is

@@ -175,6 +175,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var role in active.RoleMembers.Keys.OrderBy(r => r, StringComparer.Ordinal))
 				Log.Write("bot-roles",
 					$"{self.Owner.InternalName} BotUnitRoles role `{role}` (tech map: {(TechOn ? "by-requirement" : "by-name")}): {active.RoleMembers[role].Count} members: {string.Join(", ", active.RoleMembers[role].OrderBy(m => m, StringComparer.Ordinal))}");
+
+			// QUEUE-CAT-01 (TEMPLATE-ROLES item 2): the queue categories the unit builder derives; a tied queue is written with its counts. Reached only
+			// when BotRoleLog.Enabled (the early return above). Moved from RulesetLoaded so it is written from the owner's Created.
+			foreach (var line in QueueMembershipsCA.LogLines(self.World.Map.Rules))
+				Log.Write("bot-roles", line);
 		}
 
 		bool TechOn => Info.TechByRequirement && (owner == null || !ablateTechRequirement.Off(owner, AblationIds.TechByRequirement));
