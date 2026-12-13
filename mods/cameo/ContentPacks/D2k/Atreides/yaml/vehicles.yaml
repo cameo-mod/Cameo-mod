@@ -351,12 +351,12 @@ atreides_trike:
 		Queue: Vehicle, RAVehicle, Starport
 		BuildPaletteOrder: 10
 		Prerequisites: ~atreides_vehicle_production, ~atreides_light_vehicle_production
-		Description: actor_atreides_sandbike.description
+		Description: actor_atreides_trike.description
 		IconPalette: d2kunit
 	Valued:
 		Cost: 300
 	Tooltip:
-		Name: Atreides Trike
+		Name: actor_atreides_trike.name
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:

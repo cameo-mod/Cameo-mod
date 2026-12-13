@@ -256,7 +256,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var afterReserve = b.IndexOf("// RATIO-2X-01 (ARMY_FIRST_02_DESIGN_04/05): a static-defence start must keep", StringComparison.Ordinal);
 			var firstClaim = b.IndexOf("lawWants.TryClaimCrawlLink(queue.Actor, item.Name", StringComparison.Ordinal);
 			var refReservation = b.IndexOf("BaseBuilderQueueEvalCA.RefineryReservationAdmits(", StringComparison.Ordinal);
-			var mobileBlock = b.IndexOf("BaseBuilderQueueEvalCA.MobileSpendBlocks(playerResources.GetCashAndResources()", StringComparison.Ordinal);
+			var mobileBlock = b.IndexOf("BaseBuilderQueueEvalCA.MobileSpendBlocks(CashLedger.Bank(playerResources)", StringComparison.Ordinal);
 			var emitted = b.IndexOf("queuedAt[queue.Actor.ActorID] = (item.Name, world.WorldTick);", StringComparison.Ordinal);
 			var record = b.IndexOf("baseBuilder.StaticRatio.Record(world.WorldTick, item.Name, ValuedCost(item));", StringComparison.Ordinal);
 

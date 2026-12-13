@@ -3156,7 +3156,7 @@
      "src": "inherited",
      "v": "100"
     },
-    "name": "Atreides Trike",
+    "name": "actor_atreides_trike.name",
     "prerequisites": [
      "~atreides_vehicle_production",
      "~atreides_light_vehicle_production"

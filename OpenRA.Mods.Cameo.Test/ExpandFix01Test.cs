@@ -399,11 +399,16 @@ namespace OpenRA.Mods.Cameo.Test
 		public void EveryLeaseReleaseAlsoReleasesTheTeamClaim()
 		{
 			// One release path: the lease and its published claim go together (invalidation, abort, stall, holder gone).
-			var all = Planner() + Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvSafe.cs");
+			// M2-d 3b, Fable N2: the armed planner's McvIssuer partial holds the fifth site (the lease-lost sweep); the ladder partial holds none.
+			var all = Planner() + Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvSafe.cs")
+				+ Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvIssuer.cs") + Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvLadder.cs");
 			Assert.That(all.Split("mcvLeases.Release(").Length - 1, Is.EqualTo(0), "no direct release outside the helper");
-			Assert.That(all.Split("ReleaseMcvLease(").Length - 1, Is.EqualTo(4), "invalidation, abort, holder gone, stall");
+			Assert.That(all.Split("ReleaseMcvLease(").Length - 1, Is.EqualTo(5), "invalidation, abort, holder gone, stall, lease lost (McvIssuerSweep)");
 			var fix = Fix();
-			Assert.That(fix, Does.Contain("void ReleaseMcvLease(uint actorId)\n\t\t{\n\t\t\tmcvLeases.Release(actorId);\n\t\t\tReleaseLeaseClaim(actorId);\n\t\t}"));
+			// M2-d 3a (Fable C1): the helper also ends the armed planner's unit lease in the same call; the book and the claim still go first.
+			Assert.That(fix, Does.Contain("void ReleaseMcvLease(uint actorId)\n\t\t{\n\t\t\tmcvLeases.Release(actorId);\n\t\t\tReleaseLeaseClaim(actorId);\n\n"
+				+ "\t\t\t// M2-d C1: the MCV's unit lease ends in the same call (a parting lease, C4), except inside that MCV's own armed ask, which holds it. Off = no entry.\n"
+				+ "\t\t\tif (mcvIssuer.Count > 0 && mcvPlanCapture?.ActorID != actorId)\n\t\t\t\tEndMcvIssuerLease(actorId);\n\t\t}"));
 		}
 
 		// The lease claim is derived state (the claim is not saved; the lease it follows is, and a load publishes the claim again: see the save/load tests below).
@@ -668,7 +673,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var site = planner.Substring(planner.IndexOf("if (mcvLeases.TryGet(mcv.ActorID, out var savedLease))", StringComparison.Ordinal));
 			site = site.Substring(0, site.IndexOf("if (ExpansionClaimOn && RoleOf(mcv.Info) == McvRole.Expansion)", StringComparison.Ordinal));
 			var step = site.IndexOf("ExpandFixPolicy.LeaseSiteStepFor(scoresBuilt, scoresBuilt && LastScores.Any(", StringComparison.Ordinal);
-			var hold = site.IndexOf("if (siteStep == LeaseSiteStep.HoldSavedSite)\n\t\t\t\t\treturn savedLease.Center;", StringComparison.Ordinal);
+			// M2-d 3b, Fable N3: the hold sets the armed ask's Via empty explicitly, then returns the saved site (FieldSite(site, empty Via)).
+			var hold = site.IndexOf("if (siteStep == LeaseSiteStep.HoldSavedSite)\n\t\t\t\t{", StringComparison.Ordinal);
+			Assert.That(site, Does.Contain("\t\t\t\t\tif (mcvPlanCapture == mcv)\n\t\t\t\t\t\tmcvIssuer.SetVia(mcv.ActorID, ImmutableArray<CPos>.Empty);\n\n\t\t\t\t\treturn savedLease.Center;\n\t\t\t\t}"));
 			var release = site.IndexOf("ReleaseMcvLease(mcv.ActorID);", StringComparison.Ordinal);
 			Assert.That(step, Is.GreaterThan(0), "the eligibility scan only runs once scores exist");
 			Assert.That(hold, Is.GreaterThan(step));

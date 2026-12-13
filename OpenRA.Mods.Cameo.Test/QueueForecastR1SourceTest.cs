@@ -30,7 +30,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// power plants (USER 12-12: no saving, pay as you go). The engine's first Tick of an unstarted item draws nothing; the arbiter now mirrors that.
 			var arbiter = Source("mods/CA/Traits/BotModules/BotModuleLogic/PowerArbiter.cs");
 			Assert.That(arbiter, Does.Not.Contain("item.RemainingTime == 1 ? 0"));
-			Assert.That(arbiter, Does.Contain("QueueForecastCA.CanAdvance(queue, item, resources.GetCashAndResources())"));
+			Assert.That(arbiter, Does.Contain("QueueForecastCA.CanAdvance(queue, item, CashLedger.Bank(resources))"));
 		}
 
 		[Test]

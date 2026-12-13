@@ -64,7 +64,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			line.Str("power", name)
 				.Int("cost", sp.Info.Cost)
-				.Int("bank", playerResource == null ? 0 : playerResource.Cash + playerResource.Resources)
+				.Int("bank", playerResource == null ? 0 : CashLedger.Bank(playerResource))
 				.Int("minimum", decision.MinimumAttractiveness);
 			if (hasScan)
 			{

@@ -277,10 +277,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Seeded at load, once: every later actor arrives through the add event.
 		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr)
 		{
+#if CAMEO_DEV_LOGGING
+			var loadStart = LoadCacheSpanDev.Begin();
+#endif
 			if (assetIndexHooked)
 				SeedAssetIndex();
 
 			WarmModelsAtLoad();
+#if CAMEO_DEV_LOGGING
+			LoadCacheSpanDev.End(w, "expansion_warm_models", loadStart);
+#endif
 		}
 
 		HashSet<OpenRA.Player> ComputeAllyPlayers()
@@ -616,6 +622,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			mcvLeases.Release(actorId);
 			ReleaseLeaseClaim(actorId);
+
+			// M2-d C1: the MCV's unit lease ends in the same call (a parting lease, C4), except inside that MCV's own armed ask, which holds it. Off = no entry.
+			if (mcvIssuer.Count > 0 && mcvPlanCapture?.ActorID != actorId)
+				EndMcvIssuerLease(actorId);
 		}
 
 		// TEAMCLAIM-HALF-01: an aborted MCV trip releases its team claim too. ReleaseLeaseClaim only removes lease claims, so a plain team claim

@@ -1286,7 +1286,7 @@ namespace OpenRA.Mods.CA.Traits
 					break;
 				}
 
-			return capSpare = CashLiveness.CapSpare(holds, playerResources.GetCashAndResources(), CapSpareCashNow());
+			return capSpare = CashLiveness.CapSpare(holds, CashLedger.Bank(playerResources), CapSpareCashNow());
 		}
 
 		AblationLatch ablatePwInflightEmergency, ablatePwInflightAdmit; // CONSOLIDATE-03 P4
@@ -2106,7 +2106,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (playerResources == null)
 				return;
-			if (spendIncomeMeter.Sample(world.WorldTick, playerResources.Earned, out var income))
+			if (spendIncomeMeter.Sample(world.WorldTick, CashLedger.Earned(playerResources), out var income))
 				TraceSpendIncome(income);
 		}
 
@@ -2258,7 +2258,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (SustainedCashArmed)
 			{
 				var sustainedLine = botLimits != null && botLimits.Info.MaximiseProductionCashRequirement >= 0 ? botLimits.Info.MaximiseProductionCashRequirement : 0;
-				SustainedCash.Observe(lastBotTick, sustainedLine > 0 && playerResources.GetCashAndResources() > sustainedLine);
+				SustainedCash.Observe(lastBotTick, sustainedLine > 0 && CashLedger.Bank(playerResources) > sustainedLine);
 			}
 
 			if (firstTick)
@@ -2267,7 +2267,7 @@ namespace OpenRA.Mods.CA.Traits
 				RefreshBotLimits();
 				if (!openingStartingCashCaptured)
 				{
-					openingStartingCash = playerResources.GetCashAndResources();
+					openingStartingCash = CashLedger.Bank(playerResources);
 					openingStartingCashCaptured = true;
 				}
 
@@ -2391,7 +2391,7 @@ namespace OpenRA.Mods.CA.Traits
 						findQueue = true;
 					}
 
-					var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, playerResources.GetCashAndResources(), Info.BuildingProductionMinCashRequirement);
+					var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, CashLedger.Bank(playerResources), Info.BuildingProductionMinCashRequirement);
 					foreach (var queue in queues)
 					{
 						// Every queued building contributes to projection, independent of start caller or the cash-gated legacy recount.
@@ -3771,7 +3771,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Own cash + resources plus the measured income rate out to the ETA — integers only.</summary>
 		int ProjectedCash(int atTick)
 		{
-			var projected = playerResources.GetCashAndResources() + (long)projectedIncomePerTick * (atTick - world.WorldTick);
+			var projected = CashLedger.Bank(playerResources) + (long)projectedIncomePerTick * (atTick - world.WorldTick);
 			return (int)Math.Min(int.MaxValue, Math.Max(0, projected));
 		}
 
@@ -3781,8 +3781,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (incomeWindowStartTick < 0)
 			{
 				incomeWindowStartTick = now;
-				incomeWindowStartEarned = playerResources.Earned;
-				incomeWindowStartSpent = playerResources.Spent;
+				incomeWindowStartEarned = CashLedger.Earned(playerResources);
+				incomeWindowStartSpent = CashLedger.Spent(playerResources);
 				return;
 			}
 
@@ -3790,18 +3790,18 @@ namespace OpenRA.Mods.CA.Traits
 			if (elapsed < Info.ExpansionIncomeWindowTicks)
 				return;
 
-			projectedIncomePerTick = Math.Max(0, (playerResources.Earned - incomeWindowStartEarned) / elapsed);
-			projectedSpentPerTick = Math.Max(0, (playerResources.Spent - incomeWindowStartSpent) / elapsed);
+			projectedIncomePerTick = Math.Max(0, (CashLedger.Earned(playerResources) - incomeWindowStartEarned) / elapsed);
+			projectedSpentPerTick = Math.Max(0, (CashLedger.Spent(playerResources) - incomeWindowStartSpent) / elapsed);
 			incomeWindowStartTick = now;
-			incomeWindowStartEarned = playerResources.Earned;
-			incomeWindowStartSpent = playerResources.Spent;
+			incomeWindowStartEarned = CashLedger.Earned(playerResources);
+			incomeWindowStartSpent = CashLedger.Spent(playerResources);
 		}
 
 		/// <summary>BZ_production_scaling: the banked-cash persistence counter — an uninterrupted
 		/// run above the difficulty-line bar; any dip below resets it. Ticks only under the arm.</summary>
 		void UpdateProductionScaling()
 		{
-			if (playerResources.GetCashAndResources() > ScalingCashBar)
+			if (CashLedger.Bank(playerResources) > ScalingCashBar)
 				scalingCashHeldTicks++;
 			else
 				scalingCashHeldTicks = 0;

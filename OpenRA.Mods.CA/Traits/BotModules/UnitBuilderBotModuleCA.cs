@@ -731,6 +731,7 @@ namespace OpenRA.Mods.CA.Traits
 		int idleUnitCount;
 		int currentQueueIndex = 0;
 		PlayerResources playerResources;
+		CashBook cashBook;
 		BotLimits botLimits;
 		BaseBuilderBotModuleCA baseBuilder;
 
@@ -1272,7 +1273,12 @@ namespace OpenRA.Mods.CA.Traits
 			requestPause = self.TraitsImplementing<IBotRequestPauseUnitProduction>().ToArray();
 			itemAwareCaps = self.TraitsImplementing<IBotItemAwareUnitCap>().ToArray();
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();
+			cashBook = self.Owner.PlayerActor.Trait<CashBook>();
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
+
+			// UB-PICK-FU-01 (c): the aircraft and Buildable facts of every actor type are read once here, at load; the ruleset is fixed for a game.
+			foreach (var info in self.World.Map.Rules.Actors.Values)
+				aircraftTypeFacts[info] = new AircraftTypeFacts(info.TraitInfoOrDefault<AircraftInfo>() != null, info.HasTraitInfo<BuildableInfo>());
 			compositionProvider = self.TraitsImplementing<IBotEnemyCompositionProvider>().FirstOrDefault();
 			leadProviders = self.TraitsImplementing<IBotPersonalityLeadProvider>().ToArray();
 			compositionsModule = Info.UseCompositions ? self.World.WorldActor.TraitOrDefault<UnitCompositionsBotModule>() : null;
@@ -1609,6 +1615,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (hub == null || !hub.Sink.Enabled)
 				return;
 
+			// 2c (c): the cost of this walk itself (parity_us, at the end of the row), so the walk is a known number, not a guess.
+			var parityStart = System.Diagnostics.Stopwatch.GetTimestamp();
 			var walkInWorld = new HashSet<uint>();
 			var walkByName = new Dictionary<string, int>(StringComparer.Ordinal);
 			foreach (var a in world.Actors)
@@ -1646,13 +1654,17 @@ namespace OpenRA.Mods.CA.Traits
 			var censusPositionable = new HashSet<uint>(unitCensus.Positionable.Where(a => !a.IsDead).Select(a => a.ActorID));
 			var positionableWrong = walkPositionable.Count(id => !censusPositionable.Contains(id)) + censusPositionable.Count(id => !walkPositionable.Contains(id));
 
+			var parityUs = (System.Diagnostics.Stopwatch.GetTimestamp() - parityStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 			hub.Sink.InfantryRejectRow(Array.IndexOf(world.Players, player), "unit_roll.csv",
-				$"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_census_parity,,,inworld={inWorldWrong};byname={byNameWrong};positionable={positionableWrong};stowed_gap={stowedGap};stowed={stowedIds.Count};stowed_dead={unitCensus.StowedDeadSkipped}",
+				$"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_census_parity,,,inworld={inWorldWrong};byname={byNameWrong};positionable={positionableWrong};stowed_gap={stowedGap};stowed={stowedIds.Count};stowed_dead={unitCensus.StowedDeadSkipped};parity_us={parityUs}",
 				world.WorldTick);
 		}
 
 		void IBotTick.BotTick(IBot bot)
 		{
+			// B1 (Orchestrator 12-13): UB's own tick starts with the aircraft tick caches dropped, so a value read earlier in this world tick
+			// (an outside caller, before MasterAi's fog refresh) never stands in for this tick's reads.
+			ResetAircraftTickCaches();
 			UbVisitBegin();
 			costCache.BeginVisit(CostCacheOn);
 			BotTickVisit(bot);
@@ -1770,7 +1782,7 @@ namespace OpenRA.Mods.CA.Traits
 				// request scan and every category visit this pass — no call site can
 				// oversubscribe a slot, cash or headroom another site already claimed.
 				// Discarded when the pass ends; nothing durable. Flag off never allocates.
-				var batch = FairService ? new ProducerServiceBatch(playerResources.GetCashAndResources()) : null;
+				var batch = FairService ? new ProducerServiceBatch(CashLedger.Bank(playerResources)) : null;
 				SeedBatchWithPaygoStarts(batch); // CR-009: the recovery / paygo starts of this visit already hold their slots
 				CashLedgerRow(); // CONSOLIDATE-03 P2 (b), DEV only
 
@@ -1829,7 +1841,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Don't produce if we don't have enough cash
 				// PROD-FIX-01 F-F: pb_no_unit_floor lets an affordable unit through whatever the bank (the batch still gates the spend).
 				var noUnitFloor = NoUnitFloorOn;
-				if (!noUnitFloor && playerResources.Cash + playerResources.Resources < BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean))
+				if (!noUnitFloor && CashLedger.Bank(playerResources) < BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean))
 				{
 					NoteProductionGate("cash_floor", BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean));
 					return;
@@ -1845,7 +1857,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (UnitMixOn)
 					foreach (var queueType in UnitMixDeficitQueues().ToList())
 						BuildUnit(bot, queueType, idleUnitCount < IdleUnitsLimit, false,
-							ProductionSaturationCA.Saturated(playerResources.Cash + playerResources.Resources, BankSaturationThreshold), batch);
+							ProductionSaturationCA.Saturated(CashLedger.Bank(playerResources), BankSaturationThreshold), batch);
 
 				// CONSOLIDATE-01 C8: with ub_first_item_round the category loop runs twice. Round 1 gives every queue its FIRST item (a 4-deep tank queue can no longer take
 				// four items before infantry has one); round 2 is today's loop and fills the depth. Round 1 restores the rotation cursors, so the pass rotates exactly once.
@@ -1899,7 +1911,7 @@ namespace OpenRA.Mods.CA.Traits
 							// while the bank stays at/above the tier bar the MaximiseProductionCash break is skipped.
 							// B6 (addendum 07:23): the saturation verdict reads live cash on the armed path, never the virtual bank.
 							var saturated = ProductionSaturationCA.Saturated(
-								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, (long)playerResources.Cash + playerResources.Resources, batch?.BankLeft), BankSaturationThreshold);
+								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, CashLedger.BankLong(playerResources), batch?.BankLeft), BankSaturationThreshold);
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
@@ -1907,7 +1919,7 @@ namespace OpenRA.Mods.CA.Traits
 
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
 							// so its bank never drops during the pass and only the reserve-gated item checks stop spending (Sonnet LOW 2).
-							var bankNow = (long)playerResources.Cash + playerResources.Resources;
+							var bankNow = CashLedger.BankLong(playerResources);
 							if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
@@ -2023,14 +2035,44 @@ namespace OpenRA.Mods.CA.Traits
 
 		int BuildLimitCountFor(ActorInfo item)
 		{
-			var owned = world.ActorsHavingTrait<Buildable>().Count(a => a.Info.Name == item.Name && a.Owner == player);
-			var queued = AIUtils.SharedQueues(world)
-				.Where(q => q.Actor.Owner == player)
-				.Sum(q => q.Trait.AllQueued().Count(i => i.Item == item.Name));
-			var reserved = world.ActorsWithTrait<IBuildLimitReservations>()
-				.Where(r => r.Actor.Owner == player)
-				.Sum(r => r.Trait.ReservedCount(item));
-			return owned + queued + reserved;
+			// Orchestrator 12-13 (per-candidate scans): the owned, queued and reserved terms come from the per-tick tally below, not a world walk per candidate.
+			var tally = BuildLimitTallyNow();
+			var reserved = 0;
+			foreach (var r in buildLimitReservers)
+				reserved += r.ReservedCount(item);
+
+			return BuildLimitTallyCA.CountFor(tally, item.Name, reserved);
+		}
+
+		// The engine's ProductionQueue.BuildLimitCount terms for every name, read once per world tick: owned Buildable actors (the owned
+		// count) plus the items of every owned shared queue (the queued count). The reservation traits are listed once per tick and read
+		// live per name. A bot order shows in no queue until the next tick, so within a tick this is the figure the per-candidate walk read.
+		readonly Dictionary<string, int> buildLimitTally = new(StringComparer.Ordinal);
+		readonly List<IBuildLimitReservations> buildLimitReservers = new();
+		int buildLimitTallyTick = int.MinValue;
+
+		Dictionary<string, int> BuildLimitTallyNow()
+		{
+			if (buildLimitTallyTick == world.WorldTick)
+				return buildLimitTally;
+
+			buildLimitTallyTick = world.WorldTick;
+			buildLimitTally.Clear();
+			buildLimitReservers.Clear();
+			foreach (var a in world.ActorsHavingTrait<Buildable>())
+				if (a.Owner == player)
+					BuildLimitTallyCA.CountOwned(buildLimitTally, a.Info.Name);
+
+			foreach (var pair in AIUtils.SharedQueues(world))
+				if (pair.Actor.Owner == player)
+					foreach (var queued in pair.Trait.AllQueued())
+						BuildLimitTallyCA.CountOwned(buildLimitTally, queued.Item);
+
+			foreach (var r in world.ActorsWithTrait<IBuildLimitReservations>())
+				if (r.Actor.Owner == player)
+					buildLimitReservers.Add(r.Trait);
+
+			return buildLimitTally;
 		}
 
 		void ServeUpgradeQueues(IBot bot)
@@ -2149,7 +2191,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var cost = Cost(queue, unit);
-				if (playerResources.GetCashAndResources() < cost || !baseBuilder.TryCommitOpeningDefenseCost(cost))
+				if (CashLedger.Bank(playerResources) < cost || !baseBuilder.TryCommitOpeningDefenseCost(cost))
 					return;
 
 				SetUnitInterval(unit.Name);
@@ -2304,7 +2346,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below the bar.
 					if (saturated && !ProductionSaturationCA.Saturated(
-						playerResources.Cash + playerResources.Resources, BankSaturationThreshold))
+						CashLedger.Bank(playerResources), BankSaturationThreshold))
 						break;
 
 					var unit = buildRandom ?
@@ -2432,7 +2474,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below
 					// the bar. The reserved bank counts — emitted orders are spent cash.
-					if (saturated && !ProductionSaturationCA.Saturated(B6On ? playerResources.Cash + playerResources.Resources : batch.BankLeft, BankSaturationThreshold))
+					if (saturated && !ProductionSaturationCA.Saturated(B6On ? CashLedger.Bank(playerResources) : batch.BankLeft, BankSaturationThreshold))
 					{
 						// B6 gate 17 (C8): saturation ends here; the rest of the fill follows the normal (not saturated) rule. Off = break, today, with
 						// UNIT-PICK's ReserveHeld terminal exactly as before B6 (gate 3 resolution).
@@ -2698,32 +2740,23 @@ namespace OpenRA.Mods.CA.Traits
 		// scan reads are the same for all modules in a tick; what it cannot see are the orders ANOTHER module (the base
 		// builder, via the K6 vote) issued earlier in the same tick, i.e. at most the cost of that module's orders of
 		// this one tick. The owner's per-tick commitment ledger closes it (G1b, PLAN_03 section 2.4).
-		long UnpaidQueuedCost()
-		{
-			if (cachedUnpaidTick != world.WorldTick)
-			{
-				cachedUnpaidTick = world.WorldTick;
-				cachedUnpaid = UnitUnpaidScan();
-			}
+		long UnpaidQueuedCost() => cashBook.Unpaid(UnitUnpaidScope());
 
-			return cachedUnpaid;
-		}
+		// The same figure scanned now, uncached (CONSOLIDATE-03 P2: also read by the DEV cash_ledger row's unpaid_cache_diff).
+		long UnitUnpaidScan() => cashBook.UnpaidFresh(UnitUnpaidScope());
 
-		// The scan behind the per-tick figure (CONSOLIDATE-03 P2: one body, also read uncached by the DEV cash_ledger row's unpaid_cache_diff).
-		long UnitUnpaidScan()
+		// CASH-ONE-01 S2: the unit figure is one scope of the player's CashBook (one scan per scope per tick, shared with the upgrade gate and ArmyFirst).
+		// PROD-FIX-01 F-A (pb_unit_reserve_excl_upgrades): upgrade-service queue commitments leave the unit figure.
+		// UNIT-MIX-01 (X5): with the floor on, building and defence queue commitments are the base builder's own budget and leave it too.
+		CashScope UnitUnpaidScope()
 		{
-			// PROD-FIX-01 F-A (pb_unit_reserve_excl_upgrades): upgrade-service queue commitments leave the unit figure.
-			// UNIT-MIX-01 (X5): with the floor on, building and defence queue commitments are the base builder's own budget and leave it too.
 			var exclUpgrades = UnitReserveExclOn;
 			var exclBase = UnitMixOn && baseBuilder != null;
-			return exclUpgrades || exclBase
-				? SpendCommitmentsCA.UnpaidQueued(world, player, t => (exclUpgrades && System.Array.IndexOf(QueuesUpgrade, t) >= 0)
-					|| (exclBase && (baseBuilder.Info.BuildingQueues.Contains(t) || baseBuilder.Info.DefenseQueues.Contains(t))))
-				: SpendCommitmentsCA.UnpaidQueued(world, player);
+			cashBook.Configure(QueuesUpgrade, baseBuilder?.Info.BuildingQueues, baseBuilder?.Info.DefenseQueues);
+			return exclUpgrades
+				? (exclBase ? CashScope.ExclUpgradesAndBase : CashScope.ExclUpgrades)
+				: (exclBase ? CashScope.ExclBase : CashScope.All);
 		}
-
-		int cachedUnpaidTick = -1;
-		long cachedUnpaid;
 
 		// The item-aware caps that are pausing right now (empty almost always). Votes are throttled by their owner.
 		IBotItemAwareUnitCap[] ItemAwareCapsReached()
@@ -3032,7 +3065,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			mobileReserve.SetStanding(feasible, capacity, poolNeedsReplenish,
-				Info.ReserveMobileProductionShare, playerResources.GetCashAndResources());
+				Info.ReserveMobileProductionShare, CashLedger.Bank(playerResources));
 
 			// TF-2 F1: feed a LIST — same-name queued units must count per instance, a
 			// name-keyed dict would collapse them. F2: after the sweep, producers this
@@ -3070,7 +3103,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		int IBotMobileSpendReserve.MobileSpendFloor =>
 			Info.ReserveMobileProductionShare > 0 && playerResources != null
-				? mobileReserve.Floor(playerResources.GetCashAndResources()) : 0;
+				? mobileReserve.Floor(CashLedger.Bank(playerResources)) : 0;
 
 		int IBotMobileSpendReserve.PaidUnitSharePct => mobileReserve.PaidSharePct();
 
@@ -3509,7 +3542,7 @@ namespace OpenRA.Mods.CA.Traits
 			var items = new List<ActorInfo>();
 			rollExcluded.Clear();
 			rollGated.Clear();
-			foreach (var a in queue.BuildableItems().OrderBy(b => b.Name, StringComparer.Ordinal))
+			foreach (var a in RollBuildableSorted(queue))
 			{
 				if (!table.ContainsKey(a.Name))
 					continue;
@@ -3949,6 +3982,28 @@ namespace OpenRA.Mods.CA.Traits
 			RollEmptyLog(queueType, "cappedout");
 		}
 
+		// UB-PICK-STATIC-01 (12-13): the sorted buildable list of a queue is the same for every visit in one world tick (buildability changes only in
+		// world processing), so it is built once per tick per queue instead of once per roll. The per-visit filters (skip, delays, caps, cash) stay live.
+		sealed class RollBuildableCache
+		{
+			public int Tick = -1;
+			public ActorInfo[] Sorted;
+		}
+
+		readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProductionQueue, RollBuildableCache> rollBuildableCache = new();
+
+		ActorInfo[] RollBuildableSorted(ProductionQueue q)
+		{
+			var entry = rollBuildableCache.GetValue(q, _ => new RollBuildableCache());
+			if (entry.Sorted == null || entry.Tick != world.WorldTick)
+			{
+				entry.Sorted = q.BuildableItems().OrderBy(b => b.Name, StringComparer.Ordinal).ToArray();
+				entry.Tick = world.WorldTick;
+			}
+
+			return entry.Sorted;
+		}
+
 		int rollPickSeq;
 		readonly Dictionary<string, int> rollPickIds = new(StringComparer.Ordinal);
 
@@ -4159,19 +4214,21 @@ namespace OpenRA.Mods.CA.Traits
 			activeCompositionProducedValue += unitCost;
 		}
 
+		// B1 (Orchestrator 12-13): the outside entry (SquadManager, AirStatesCA) reads live and never through the tick caches, so a read made
+		// before MasterAi's fog refresh cannot change the air-to-air limit of UB's own tick.
 		bool IBotAircraftBuilder.CanBuildMoreOfAircraft(ActorInfo actorInfo)
 		{
-			return CanBuildMoreOfAircraft(actorInfo);
+			return CanBuildMoreOfAircraft(actorInfo, 0, live: true);
 		}
 
 		bool CanBuildMoreOfAircraft(ActorInfo actorInfo) => CanBuildMoreOfAircraft(actorInfo, 0);
 
 		// U1: pendingDelta = same-class aircraft emitted earlier in this decision batch —
 		// an issued StartProduction has not reached AllQueued yet, so it counts here.
-		bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta)
+		// live: the outside entry's read (no tick cache); UB's own calls read the tick caches.
+		bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta, bool live = false)
 		{
-			var attackAircraftInfo = actorInfo.TraitInfoOrDefault<AircraftInfo>();
-			if (attackAircraftInfo == null)
+			if (!FactsOf(actorInfo).IsAircraft)
 				return true;
 
 			// Scale targets (DESIGN 19.10): an enabled provider's aircraft target replaces MaxAircraft, and scales
@@ -4190,45 +4247,39 @@ namespace OpenRA.Mods.CA.Traits
 			var currentCount = 0;
 			var isAirToAir = Info.AirToAirUnits.Contains(actorInfo.Name);
 
-			// One enumeration of our own and allied aircraft (own/allied actors are always visible: not a fog read).
-			var alliedAircraft = AIUtils.GetActorsWithTrait<Aircraft>(player.World)
-				.Where(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally || a.Owner == player).ToList();
-			var ownAllAircraft = alliedAircraft.Where(a => a.Owner == player).ToList();
-			var ownAircraft = ownAllAircraft.Where(a => a.Info.HasTraitInfo<BuildableInfo>()).ToList();
-
-			// CA F2p2 (71754fc06): aircraft already in a production queue count towards the limit.
-			var queued = CountQueued ? QueuedAircraft(!Info.MaintainAirSuperiority || !isAirToAir) : null;
+			// PERF-HOT-01 (U:3518,4153-4192): the fleet counts are read once per world tick (AircraftFleetTally), not once per candidate. A live entry recounts.
+			var fleet = live ? FleetTally(true) : fleetTallyCache.Get(world.WorldTick, fleetTallyFn ??= new Func<AircraftFleetTally>(() => FleetTally(false)));
+			var ownAircraft = fleet.OwnBuildable;
+			var numAirToAirUnits = fleet.OwnAirToAir;
 
 			if (Info.MaintainAirSuperiority)
 			{
-				var numAirToAirUnits = ownAllAircraft.Count(a => Info.AirToAirUnits.Contains(a.Info.Name));
-
 				if (isAirToAir)
 				{
 					currentCount = numAirToAirUnits;
-					var numFriendlyAirToAirUnits = alliedAircraft.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && Info.AirToAirUnits.Contains(a.Info.Name));
-					var numEnemyAirThreatUnits = EnemyAirThreatCount();
+					var numFriendlyAirToAirUnits = fleet.FriendlyAirToAir;
+					var numEnemyAirThreatUnits = EnemyAirThreatCountNow(live);
 
 					if (CountQueued)
 					{
 						// Upstream: friendly (allied) A2A plus everything queued by the team is the current count.
-						currentCount = numFriendlyAirToAirUnits + queued.Count(n => Info.AirToAirUnits.Contains(n));
+						currentCount = numFriendlyAirToAirUnits + fleet.QueuedAllAirToAir;
 					}
 
 					limit = AirLimits.AirSuperiorityLimit(limit, numEnemyAirThreatUnits, numFriendlyAirToAirUnits, CountQueued, maxAirSuperiority);
 				}
 				else
 				{
-					currentCount = ownAircraft.Count - numAirToAirUnits;
+					currentCount = ownAircraft - numAirToAirUnits;
 					if (CountQueued)
-						currentCount += queued.Count(n => !Info.AirToAirUnits.Contains(n));
+						currentCount += fleet.QueuedOwnTotal - fleet.QueuedOwnAirToAir;
 				}
 			}
 			else
 			{
-				currentCount = ownAircraft.Count;
+				currentCount = ownAircraft;
 				if (CountQueued)
-					currentCount += queued.Count;
+					currentCount += fleet.QueuedOwnTotal;
 			}
 
 			return currentCount + pendingDelta < limit;
@@ -4253,6 +4304,103 @@ namespace OpenRA.Mods.CA.Traits
 
 			return result;
 		}
+
+		// Orchestrator 12-13 (per-candidate scans): CanBuildMoreOfAircraft runs once per candidate, so the allied aircraft, the queued names
+		// per owner scope and the enemy air-threat count are each read once per world tick (TickCacheCA). A bot order shows in no queue
+		// until the next tick, and in-batch emissions are counted by pendingDelta, so within a tick these are the figures each candidate's
+		// walk read. B1: ResetAircraftTickCaches drops them at the start of UB's own tick, and the outside entry (live) bypasses them.
+		readonly TickCacheCA<List<Actor>> alliedAircraftCache = new();
+		readonly TickCacheCA<List<string>> queuedOwnAircraftCache = new();
+		readonly TickCacheCA<List<string>> queuedAllAircraftCache = new();
+		readonly TickCacheCA<int> enemyAirThreatCache = new();
+
+		void ResetAircraftTickCaches()
+		{
+			alliedAircraftCache.Reset();
+			queuedOwnAircraftCache.Reset();
+			queuedAllAircraftCache.Reset();
+			enemyAirThreatCache.Reset();
+			fleetTallyCache.Reset();
+		}
+
+		// PERF-HOT-01: the fleet counts of one read (live, or the tick caches). Each loop is the one CanBuildMoreOfAircraft ran per candidate before this change.
+		sealed class AircraftFleetTally
+		{
+			public int OwnBuildable;
+			public int OwnAirToAir;
+			public int FriendlyAirToAir;
+			public int QueuedOwnTotal;
+			public int QueuedOwnAirToAir;
+			public int QueuedAllAirToAir;
+		}
+
+		Func<AircraftFleetTally> fleetTallyFn;
+		readonly TickCacheCA<AircraftFleetTally> fleetTallyCache = new();
+
+		AircraftFleetTally FleetTally(bool live)
+		{
+			var t = new AircraftFleetTally();
+			foreach (var a in AlliedAircraftNow(live))
+			{
+				if (a.Owner == player)
+				{
+					if (FactsOf(a.Info).IsBuildable)
+						t.OwnBuildable++;
+
+					// N1 (Sonnet review of 0218435a4): the air-to-air count is read only under MaintainAirSuperiority.
+					if (Info.MaintainAirSuperiority && Info.AirToAirUnits.Contains(a.Info.Name))
+						t.OwnAirToAir++;
+				}
+
+				if (Info.MaintainAirSuperiority && a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && Info.AirToAirUnits.Contains(a.Info.Name))
+					t.FriendlyAirToAir++;
+			}
+
+			if (CountQueued)
+			{
+				foreach (var n in QueuedAircraftNow(true, live))
+				{
+					t.QueuedOwnTotal++;
+					if (Info.AirToAirUnits.Contains(n))
+						t.QueuedOwnAirToAir++;
+				}
+				if (Info.MaintainAirSuperiority)
+					foreach (var n in QueuedAircraftNow(false, live))
+						if (Info.AirToAirUnits.Contains(n))
+							t.QueuedAllAirToAir++;
+			}
+
+			return t;
+		}
+
+		List<Actor> WalkAlliedAircraft() => AIUtils.GetActorsWithTrait<Aircraft>(player.World)
+			.Where(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally || a.Owner == player).ToList();
+
+		// UB-PICK-FU-01 (a, Orchestrator 252c1ca0 review N1): the compute delegates of the cached reads are created once, in these fields, not per read.
+		Func<List<Actor>> walkAlliedAircraftFn;
+		Func<List<string>> queuedOwnAircraftFn;
+		Func<List<string>> queuedAllAircraftFn;
+		Func<int> enemyAirThreatFn;
+
+		List<Actor> AlliedAircraftNow(bool live) =>
+			live ? WalkAlliedAircraft() : alliedAircraftCache.Get(world.WorldTick, walkAlliedAircraftFn ??= new Func<List<Actor>>(WalkAlliedAircraft));
+
+		// Names of aircraft in production queues, in the same ownOnly scope QueuedAircraft takes.
+		List<string> QueuedAircraftNow(bool ownOnly, bool live) => live ? QueuedAircraft(ownOnly) :
+			ownOnly
+				? queuedOwnAircraftCache.Get(world.WorldTick, queuedOwnAircraftFn ??= new Func<List<string>>(() => QueuedAircraft(true)))
+				: queuedAllAircraftCache.Get(world.WorldTick, queuedAllAircraftFn ??= new Func<List<string>>(() => QueuedAircraft(false)));
+
+		int EnemyAirThreatCountNow(bool live) => live ? EnemyAirThreatCount() : enemyAirThreatCache.Get(world.WorldTick, enemyAirThreatFn ??= new Func<int>(EnemyAirThreatCount));
+
+		// UB-PICK-FU-01 (c, Orchestrator 252c1ca0 review N5): the aircraft and Buildable facts of each actor type, read once per type at Created (see the Created hook).
+		// A type missing from the table reads its traits live, as before.
+		readonly record struct AircraftTypeFacts(bool IsAircraft, bool IsBuildable);
+		readonly Dictionary<ActorInfo, AircraftTypeFacts> aircraftTypeFacts = new();
+
+		AircraftTypeFacts FactsOf(ActorInfo info) =>
+			aircraftTypeFacts.TryGetValue(info, out var facts) ? facts
+				: new AircraftTypeFacts(info.TraitInfoOrDefault<AircraftInfo>() != null, info.HasTraitInfo<BuildableInfo>());
 
 		// CA F2p2 / DESIGN 19.5 + FOG-AIR-01 (Opus): with ObservedAirThreats the enemy air threats come from the OBSERVED enemy composition
 		// (fog memory) and from nothing else: no provider, or a provider with nothing seen yet, is 0 - never the omniscient world count.

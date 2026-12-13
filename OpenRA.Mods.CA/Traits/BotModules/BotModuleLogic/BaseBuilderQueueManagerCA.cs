@@ -1150,7 +1150,7 @@ namespace OpenRA.Mods.CA.Traits
 				pauseBuilding ??= player.PlayerActor.TraitsImplementing<IBotRequestPauseBuildingProduction>().ToArray();
 				mobileReserve ??= player.PlayerActor.TraitsImplementing<IBotMobileSpendReserve>().FirstEnabledTraitOrDefault();
 				var reserveFloor = mobileReserve?.MobileSpendFloor ?? 0;
-				var cashNow = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep);
+				var cashNow = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep);
 				var isRefinery = baseBuilder.Info.RefineryTypes.Contains(item.Name);
 				var itemEssential = IsArmyFirstEssential(item);
 				var antiRushPick = antiRushPickName != null && item.Name == antiRushPickName; // EARLY-DEF-01
@@ -1200,7 +1200,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					// TF-2: the reservation — optional spend (optional defences, crawl links) may
 					// not push cash below the reserved mobile share; essentials keep the old floor.
-					if (BaseBuilderQueueEvalCA.MobileSpendBlocks(playerResources.GetCashAndResources(),
+					if (BaseBuilderQueueEvalCA.MobileSpendBlocks(CashLedger.Bank(playerResources),
 							baseBuilder.ProductionCost(queue, item), reserveFloor, essential || antiRushPick))
 					{
 						pendingDemandPick = default;
@@ -1285,6 +1285,7 @@ namespace OpenRA.Mods.CA.Traits
 					baseBuilder.StorageObservation.NoteEmitted(storageReservation, world.WorldTick);
 
 				queuedAt[queue.Actor.ActorID] = (item.Name, world.WorldTick);
+				baseBuilder.RefineryLawProvider()?.NoteCrawlLinkOrdered(queue.Actor, item.Name); // D5: the order uses the planner's admission (one link per admission)
 
 				// RATIO-2X-01: the admitted defence start is recorded for the next few ticks (the order is not an actor or a queue
 				// item yet) and for the first-copy ledger; exempt starts are counted for the DEV log only.
@@ -1894,7 +1895,7 @@ namespace OpenRA.Mods.CA.Traits
 				var numTech = playerBuildings.Count(a => baseBuilder.IsFragileType(a.Info.Name))
 					+ (baseBuilder.IsFragileType(item) ? 1 : 0);
 
-				var tolerateOnCash = playerResources.GetCashAndResources() / Math.Max(baseBuilder.Info.PerExpansionTolerateOnCash, 1);
+				var tolerateOnCash = CashLedger.Bank(playerResources) / Math.Max(baseBuilder.Info.PerExpansionTolerateOnCash, 1);
 
 				// REF-1 B4 (§12.24 v2): under the refinery law the raw refinery total is replaced by
 				// coverage — nudge an expansion when every anchor in reach is served and unserved anchors
@@ -2536,7 +2537,7 @@ namespace OpenRA.Mods.CA.Traits
 			var essential = IsArmyFirstEssential(item);
 			var cost = baseBuilder.ProductionCost(queue, item);
 			var admitted = !pauseBuilding.Any(p => p.PausesBuilding(item, essential, admission, cost))
-				&& !BaseBuilderQueueEvalCA.MobileSpendBlocks(playerResources.GetCashAndResources(), cost, mobileReserve?.MobileSpendFloor ?? 0, essential);
+				&& !BaseBuilderQueueEvalCA.MobileSpendBlocks(CashLedger.Bank(playerResources), cost, mobileReserve?.MobileSpendFloor ?? 0, essential);
 			if (!admitted)
 				TechReject(item.Name, "vote");
 
@@ -2647,7 +2648,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool OpeningAdmits(ProductionQueue queue, ActorInfo item) =>
 			VotesAdmit(queue, item, RecoverySpendPolicyCA.Admission.General)
-			&& !(EssentialsOn && EssentialsHolds(item, false, false, CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep)));
+			&& !(EssentialsOn && EssentialsHolds(item, false, false, CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep)));
 
 		// The cheapest building of <types> the faction can build now: within its limits, its production-type limit and its delay; first copies only when asked.
 		ActorInfo OpeningCheapest(ProductionQueue queue, IEnumerable<ActorInfo> buildable, Func<ActorInfo, bool> inRole, bool firstCopyOnly)
@@ -2971,7 +2972,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		string EconTraceState() =>
-			$"tick {world.WorldTick} bank {playerResources.GetCashAndResources()} threshold {NewProductionCashThreshold}"
+			$"tick {world.WorldTick} bank {CashLedger.Bank(playerResources)} threshold {NewProductionCashThreshold}"
 			+ $" excess {playerPower?.ExcessPower} minExcess {minimumExcessPower} buildings {playerBuildings.Count()}"
 			+ $" plants {playerBuildings.Count(a => baseBuilder.Info.PowerTypes.Contains(a.Info.Name))}"
 			+ $" production {playerBuildings.Count(a => baseBuilder.Info.ProductionTypes.Contains(a.Info.Name))}";
@@ -3010,7 +3011,7 @@ namespace OpenRA.Mods.CA.Traits
 		// The bank is over the threshold yet an earlier priority took the queue: name the pre-emptor.
 		void TraceThresholdShadow(ProductionQueue queue, ActorInfo item)
 		{
-			if (NewProductionCashThreshold <= 0 || playerResources.GetCashAndResources() <= NewProductionCashThreshold
+			if (NewProductionCashThreshold <= 0 || CashLedger.Bank(playerResources) <= NewProductionCashThreshold
 				|| baseBuilder.Info.ProductionTypes.Contains(item.Name))
 				return;
 
@@ -3075,8 +3076,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			mobileReserve ??= player.PlayerActor.TraitsImplementing<IBotMobileSpendReserve>().FirstEnabledTraitOrDefault();
 			return MobileStaticRatioCA.IsFloating(
-				MobileStaticRatioCA.StorageFloating(playerResources.Resources, playerResources.ResourceCapacity),
-				MobileStaticRatioCA.BankOverBar(playerResources.GetCashAndResources(), botLimits?.Info.BankSaturationCash ?? 0),
+				MobileStaticRatioCA.StorageFloating(CashLedger.Stored(playerResources), CashLedger.StoredCapacity(playerResources)),
+				MobileStaticRatioCA.BankOverBar(CashLedger.Bank(playerResources), botLimits?.Info.BankSaturationCash ?? 0),
 				mobileReserve);
 		}
 
@@ -3119,7 +3120,7 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			if (verdict != RatioVerdict.Admit && EconTraceDue("ratio-" + verdict + "-" + item.Name))
-				Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-{verdict} item {item.Name} cost {cost} M {mobile} S {staticTotal} cash {playerResources.Cash} resources {playerResources.Resources} capacity {playerResources.ResourceCapacity} bankBar {botLimits?.Info.BankSaturationCash ?? 0} tick {now}");
+				Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-{verdict} item {item.Name} cost {cost} M {mobile} S {staticTotal} cash {CashLedger.Cash(playerResources)} resources {CashLedger.Stored(playerResources)} capacity {CashLedger.StoredCapacity(playerResources)} bankBar {botLimits?.Info.BankSaturationCash ?? 0} tick {now}");
 #endif
 			return verdict;
 		}
@@ -3330,7 +3331,7 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var prereqType in TechLogCA.PrereqMissing(queue.AllItems().Select(i => i.Name), baseBuilder.Info.TechChainTypes.Contains, techBuildable))
 					TechReject(prereqType, "prereq");
 			}
-			var availableCash = playerResources.GetCashAndResources();
+			var availableCash = CashLedger.Bank(playerResources);
 
 			// This gets used quite a bit, so let's cache it here
 			var power = GetProducibleBuilding(baseBuilder.Info.PowerTypes, buildableThings,
@@ -3592,7 +3593,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// Make sure that we can spend as fast as we are earning
-			if (NewProductionCashThreshold > 0 && playerResources.GetCashAndResources() > NewProductionCashThreshold)
+			if (NewProductionCashThreshold > 0 && CashLedger.Bank(playerResources) > NewProductionCashThreshold)
 			{
 				var production = GetProducibleBuilding(baseBuilder.Info.ProductionTypes, buildableThings);
 
@@ -3613,7 +3614,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Only consider building this if there is enough water inside the base perimeter and there are close enough adjacent buildings
 			if (waterState == WaterCheck.EnoughWater && NewProductionCashThreshold > 0
-				&& playerResources.Resources > NewProductionCashThreshold
+				&& CashLedger.Stored(playerResources) > NewProductionCashThreshold
 				&& AreaAvailable<GivesBuildableArea>(baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes))
 			{
 				var navalproduction = GetProducibleBuilding(baseBuilder.Info.NavalProductionTypes, buildableThings);
@@ -3631,7 +3632,7 @@ namespace OpenRA.Mods.CA.Traits
 			// economy keeps storage above 80% permanently, so the override won every pick. Silos stay
 			// wanted only when storage is nearly full and no silo is already in production; otherwise
 			// the queue spends on production/defence instead.
-			var wantSilo = RefineryLawSilo.Wanted(law != null, playerResources.Resources, playerResources.ResourceCapacity,
+			var wantSilo = RefineryLawSilo.Wanted(law != null, CashLedger.Stored(playerResources), CashLedger.StoredCapacity(playerResources),
 				baseBuilder.BuildingsBeingProduced?.Keys.Any(baseBuilder.Info.SiloTypes.Contains) ?? false);
 
 			if (wantSilo)

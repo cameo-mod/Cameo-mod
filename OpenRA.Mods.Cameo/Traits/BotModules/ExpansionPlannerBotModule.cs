@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using OpenRA.Mods.CA.Traits;
 using BotCallPeriod = OpenRA.Mods.CA.BotCallPeriod;
@@ -160,7 +161,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Mandatory power never pauses. Needs UseCrawlSafety. False = the safety refusals as before, unbounded.")]
 		public readonly bool CrawlPauseBound = false;
 
-		[Desc("crawl_pause_bound: the longest pause at the easiest / hardest tier (equal steps; noob one step below easiest) and for an owner off the ladder.")]
+		[Desc("crawl_pause_bound: the longest pause at the easiest / hardest tier (equal steps; noob one step below easiest) and for an owner off the ladder.",
+			"The scaled value is the prior of the learned knob crawl.pause_bound_ticks (clamped to 250..4500); 0 or less = no bound and nothing learned.")]
 		public readonly int CrawlMaxPauseEasiest = 900;
 
 		public readonly int CrawlMaxPauseHardest = 2250;
@@ -191,7 +193,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly int FrontCoverMinValue = 600;
 
 		[Desc("CS: radius (cells) around the frontier anchor inside which own armed buildings count as",
-			"front cover.")]
+			"front cover. The crawl's safety gate reads it as the prior of the learned knob crawl.front_cover_radius_cells (clamped to 4..20).")]
 		public readonly int FrontCoverRadiusCells = 10;
 
 		[Desc("CS: ticks a published escort request stays live between re-plans (re-emitted each plan).")]
@@ -225,6 +227,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"cell, blocked, or rejected); the module records its own checkspot, not ours, so without this the field comes",
 			"back forever. 0 disables.")]
 		public readonly int McvMaxSiteHandouts = 3;
+
+		[Desc("M2-d 3b (registry switch McvSingleIssuer): the never-wander ladder's rung-4 search tests at most this many spiral cells per planner tick, across all MCVs,",
+			"resuming where it stopped; it never runs inside the manager's ask. A perf budget, not a behaviour value: it bounds the work per tick and never decides where",
+			"or whether an MCV goes (worst case ceil(cells / budget) planner ticks). Values below 1 count as 1.")]
+		public readonly int McvLadderCellBudget = 400;
 
 		[Desc("MCV-DEPLOY-FAIL-01 switch (ablation row mcv_deploy_fail_park): a field handed to an idle MCV whose deploy silently",
 			"failed is parked for DeployFailParkTicks, and the per-MCV failed-handout breaker runs. Needs MCV-SAFE armed (the handouts are recorded by its guard pass); without it nothing is recorded and nothing changes. Off = the pre-fix handout rules.")]
@@ -349,6 +356,42 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"that challenger is the pick; a same-plan re-commit of the released field keeps its clocks (row crawl_goal_recommit). With the sub-row crawl_parity_clock_hold a parity refusal starts the pause clock (pause_bound_parked ends it)",
 			"and holds the stall clock for at most CrawlMaxPause ticks from the hold start on the committed goal. Needs crawl_goal_commit. Off = the challenger is the best score of all fields and the release returns the itinerary head.")]
 		public readonly bool CrawlGoalFlapGuard = false;
+
+		[Desc("CRAWL FULL COMMIT S2, D4 GOAL HOLD (ablation row crawl_goal_hold; CRAWL_FULL_COMMIT_DESIGN_02, USER 12-12): a committed crawl goal is kept until it is reached, gone or blocked.",
+			"No other field takes it, whatever its score (the learned commit margin is left to the pick). A goal the plan no longer scores ends with its cause: an own refinery that serves it reads as reached,",
+			"a parked goal ends with the reason of its park (blocked_no_path, blocked_no_forward). Needs crawl_goal_commit. Off = the goal is judged as before and a better field may take it (beaten_by_margin).")]
+		public readonly bool CrawlGoalHold = false;
+
+		[Desc("CRAWL FULL COMMIT S2, D7 ONE OWNER PER GOAL (ablation row crawl_team_goal_claim; CRAWL_FULL_COMMIT_DESIGN_02, checklist 02 C7 and C8): a committed crawl goal is published on the team registry",
+			"with its commit tick. An ally's pick skips a field such a claim holds; the first committer keeps the field (same tick: lower seat); a claim with no route progress for the learned",
+			"crawl.team_claim_stale_ticks lapses and allies may take the field; a reached goal keeps its claim until its refinery stands or the refinery wait ends; an ally's refinery at my goal ends it",
+			"as team_served. Needs crawl_goal_hold. Off = goals are not published and two allies may crawl to the same field.")]
+		public readonly bool CrawlTeamGoalClaim = false;
+
+		[Desc("Prior of the learned knob crawl.team_claim_stale_ticks (bounds 750..3000): ticks without route progress after which a published crawl goal claim lapses for allies.")]
+		public readonly int CrawlTeamClaimStaleTicks = 1500;
+
+		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_cover_aim; CRAWL_FULL_COMMIT_DESIGN_02 D5 iv): the MIDDLE-01 parity exemption reads the own defence cover at the aim (the cell the next",
+			"crawl link lands on), not at the frontier. A tower at the crawl's own head no longer exempts the next link beyond it. Needs UseCrawlSafety. Off = the cover is read at the frontier.")]
+		public readonly bool CrawlCoverAim = false;
+
+		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_admission_corridor; D5 ii): the contested-front gate reads the highest remembered threat on the crawl route nodes from the farthest",
+			"attached node to the goal, not only at the frontier and the aim. With CrawlCoverAim a link that lands inside own cover passes the guard test. Needs UseCrawlSafety.",
+			"Off = the threat is read at the frontier and the aim.",
+			"Review ruling B1: the route reading never holds a link; beyond the threat at the two ends it only publishes an escort request, and it counts only recent memory (CrawlCorridorMemoryTicks).")]
+		public readonly bool CrawlAdmissionCorridor = false;
+
+		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_admission_each_link; D5 one link per admission): each plan that publishes the crawl link want opens one admission and the",
+			"queue's order of that link uses it; a further optional link waits for the next plan (a fresh pass of the safety gate). Mandatory power is never refused. Needs UseCrawlSafety.",
+			"Off = the queue that holds the claim may order again under the same admission.")]
+		public readonly bool CrawlAdmissionEachLink = false;
+
+		[Desc("Prior of the learned knob crawl.corridor_sample_nodes (bounds 4..16): how many route nodes the corridor threat reading samples.")]
+		public readonly int CrawlCorridorSampleNodes = 8;
+
+		[Desc("CRAWL FULL COMMIT S3 (review ruling B1 b): prior of the learned knob crawl.corridor_memory_ticks, the oldest memory (ticks since the region's newest sighting) the route",
+			"reading of CrawlAdmissionCorridor counts. Older memory counts as unknown, so an old sighting decays out of the reading. Clamped to 250..7500.")]
+		public readonly int CrawlCorridorMemoryTicks = 1500;
 
 		[Desc("CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4): the queue probes the crawl's forward search before it claims the link.",
 			"A proven exhaustion refuses the claim of the crawl want, so the cash stays and the QUEUE-BUSY rescue starts the next legal item by need (the target parks as CrawlLinkNoAdvance does); when the rescue finds nothing,",
@@ -1438,7 +1481,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int crawlPauseField = -1;
 		bool safetyThreatRefused;
 
-		int CrawlMaxPauseTicks() => BotDifficultyLadder.Scale(Info.CrawlMaxPauseEasiest, Info.CrawlMaxPauseHardest, player, Info.CrawlMaxPauseUnranked);
+		// CRAWL FULL COMMIT S3: learned (knob crawl.pause_bound_ticks); the prior is BotDifficultyLadder.Scale(CrawlMaxPauseEasiest, CrawlMaxPauseHardest, player, CrawlMaxPauseUnranked).
+		int CrawlMaxPauseTicks() => CrawlPauseBoundTicksLearned;
 		int CrawlEscortValue() => BotDifficultyLadder.Scale(Info.CrawlEscortValueEasiest, Info.CrawlEscortValueHardest, player, Info.CrawlEscortValueUnranked);
 
 		/// <summary>crawl_sticky_expiry: the frontier got strictly closer to the aim than ever since the commit. Pure, for the tests.</summary>
@@ -1503,6 +1547,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				crawlProgressDist = dist;
 				crawlProgressTick = tick;
 				crawlParityHold.OnProgress(tick); // R4: only progress gives the parity hold its budget back
+				crawlStarveClock.OnProgress(); // S2-d: and the own-queue budget
 				return;
 			}
 
@@ -1510,6 +1555,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			crawlParkedUntil[idx] = tick + Info.CrawlStickyExpiryTicks;
+			crawlParkWhy.Remove(idx);
 			scores.RemoveAt(at);
 			RecordCrawlGoalReleased("stalled_parked");
 			crawlCommitIndex = -1;
@@ -1669,6 +1715,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var teamClaimCenters = LiveExpansionClaimCenters();
 				SeedCrawlGoalContext(yards, teamClaimCenters);
 				var crawlCandidates = scores.Where(f => CrawlLookaheadEligible(f, yards, teamClaimCenters)).ToArray();
+
+				// crawl_team_goal_claim (D7): a field an ally's goal claim holds is not a candidate (my own committed goal stays; C7 judges it).
+				crawlCandidates = WithoutAllyGoals(crawlCandidates);
 				var itinerary = CrawlFieldLookahead.Replan(crawlCandidates, crawlItinerary, Info.ReachCells, Info.LinkStepCells);
 				itinerary = CrawlWindowOrder(crawlCandidates, itinerary);
 				var reached = itinerary.Length > 0 && itinerary[0].Hops <= 0 ? itinerary[0].Index : -1;
@@ -2307,20 +2356,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					1, a.ActorID, (a.Owner.ClientIndex << 8) | (int)a.Owner.RelationshipWith(player),
 					(a.IsInWorld ? 1 : 0) | (a.IsDead ? 2 : 0), null);
 
+				// ALLOC-GC-01 batch 1: an actor whose info has no such trait has no such trait instance (each trait is created only by its own info), so the
+				// lookup would yield nothing; the info test costs no allocation, the lookup costs 72 bytes. The atom sequence is unchanged.
 				var t = 0;
-				foreach (var gba in a.TraitsImplementing<GivesBuildableArea>())
-					yield return new RefineryFallbackScan.CoherenceAtom(
-						2, a.ActorID, t++, gba.IsTraitDisabled ? 1 : 0, gba.AreaTypes);
+				if (a.Info.HasTraitInfo<GivesBuildableAreaInfo>())
+					foreach (var gba in a.TraitsImplementing<GivesBuildableArea>())
+						yield return new RefineryFallbackScan.CoherenceAtom(
+							2, a.ActorID, t++, gba.IsTraitDisabled ? 1 : 0, gba.AreaTypes);
 
 				t = 0;
-				foreach (var bp in a.TraitsImplementing<BaseProvider>())
-					yield return new RefineryFallbackScan.CoherenceAtom(
-						3, a.ActorID, t++, bp.Ready() ? 1 : 0, null);
+				if (a.Info.HasTraitInfo<BaseProviderInfo>())
+					foreach (var bp in a.TraitsImplementing<BaseProvider>())
+						yield return new RefineryFallbackScan.CoherenceAtom(
+							3, a.ActorID, t++, bp.Ready() ? 1 : 0, null);
 
 				t = 0;
-				foreach (var rep in a.TraitsImplementing<Replaceable>())
-					yield return new RefineryFallbackScan.CoherenceAtom(
-						4, a.ActorID, t++, rep.IsTraitDisabled ? 1 : 0, rep.Info.Types);
+				if (a.Info.HasTraitInfo<ReplaceableInfo>())
+					foreach (var rep in a.TraitsImplementing<Replaceable>())
+						yield return new RefineryFallbackScan.CoherenceAtom(
+							4, a.ActorID, t++, rep.IsTraitDisabled ? 1 : 0, rep.Info.Types);
 			}
 
 			// Rank atoms: the declared rank set's exact content, in FallbackRankCellSource order.
@@ -2827,6 +2881,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			crawlParkedUntil[Target.Value.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
+			NoteCrawlParkWhy(Target.Value.Index, CrawlGoalHold.BlockedNoForward);
 			wantedLinkBuilding = null;
 			RecordCrawlRefusal("no_forward_cell", Target);
 #if CAMEO_DEV_LOGGING
@@ -2860,14 +2915,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return RefusedByOwnQueue(currentCrawlIntent);
 			}
 
+			// CRAWL FULL COMMIT S3 (row crawl_admission_each_link, D5): the admission of this plan is already used by an ordered link. Not an own-queue hold and not a budget
+			// refusal: no clock flag changes, and the next plan that publishes the want opens a new admission.
+			if (currentCrawlIntent && CrawlAdmissionSpent(mandatoryAdmission))
+				return RefusedBySpentAdmission();
+
 			if (!currentCrawlIntent || !Info.BoundCrawlLinkSupply)
+			{
+				if (currentCrawlIntent)
+					TagCrawlClaim(owner, item); // review note N2: the order that follows is the crawl link's
+
 				return AcceptedByOwnQueue(currentCrawlIntent);
+			}
 
 			// The TF-1 allowance refusing the link is a BUDGET refusal (the stall clock runs, crawlRefusalRunsClock); it is not the own queue holding.
 			var allowanceAccepts = crawlAllowance.TryClaim(owner, item, cost, mandatoryAdmission,
 				Info.OptionalLinkCostAllowance, Info.OptionalLinkCountAllowance);
 			if (!allowanceAccepts)
 				crawlRefusalRunsClock = true;
+			else
+				TagCrawlClaim(owner, item); // review note N2
 
 			return allowanceAccepts ? AcceptedByOwnQueue(true) : false;
 		}
@@ -3942,9 +4009,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Windowed income per tick from the rolling sample queue (0 before the first sample).</summary>
 		double CurrentIncomePerTick()
 		{
-			var first = income.Count > 0 ? income.Peek() : (Tick: world.WorldTick, Earned: resources.Earned);
+			var first = income.Count > 0 ? income.Peek() : (Tick: world.WorldTick, Earned: CashLedger.Earned(resources));
 			var span = Math.Max(1, world.WorldTick - first.Tick);
-			return (resources.Earned - first.Earned) / (double)span;
+			return (CashLedger.Earned(resources) - first.Earned) / (double)span;
 		}
 
 		void RequestMcv(IBot bot)
@@ -4087,7 +4154,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Log.Write("debug", $"AI ({player.ClientIndex}): RM-03 ramp floor {rampFloor} vs target {preRampTarget} / cover {coverFloor}: "
 					+ (YardRamp.Material(rampFloor, preRampTarget, coverFloor) ? "material" : "immaterial") + $" at tick {world.WorldTick}");
 
-			var line = $"AI ({player.ClientIndex}): greedy MCV request {mcvType}: {active} active yards/MCVs, {queued} queued, cash {resources.GetCashAndResources()}, at tick {world.WorldTick}";
+			var line = $"AI ({player.ClientIndex}): greedy MCV request {mcvType}: {active} active yards/MCVs, {queued} queued, cash {CashLedger.Bank(resources)}, at tick {world.WorldTick}";
 			Log.Write("debug", line);
 			OpenRA.Mods.CA.AIUtils.BotDebug(line);
 #endif
@@ -4117,7 +4184,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// (the MCV keeps its destination, the claim stays published) and the check below runs on the first scored call.
 				var siteStep = ExpandFixPolicy.LeaseSiteStepFor(scoresBuilt, scoresBuilt && LastScores.Any(f => f.Center == savedLease.Center && LongMcvFieldEligible(f, mcv.ActorID)));
 				if (siteStep == LeaseSiteStep.HoldSavedSite)
+				{
+					// M2-d N3 (Fable, 3a review): after a load the held site has no route yet, so an armed ask answers FieldSite(saved site, empty Via) on purpose:
+					// the Via is set empty here explicitly (not left to the ClearVia at the top of McvArmedAnswer), and the manager drives its own path there.
+					if (mcvPlanCapture == mcv)
+						mcvIssuer.SetVia(mcv.ActorID, ImmutableArray<CPos>.Empty);
+
 					return savedLease.Center;
+				}
 
 				if (siteStep == LeaseSiteStep.Release)
 				{
@@ -4239,6 +4313,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					enemyHalfAllowed = true;
 			}
 
+			// M2-d: true only inside an armed ask (the capture flag of McvArmedAnswer); off, nothing below changes.
+			var capture = mcvPlanCapture == mcv;
+
 			// At most one park per request: a parked field falls out and the next best is offered (CG: a field with no safe route is refused for this MCV and the next is tried).
 			for (var attempt = 0; attempt < (safe != null ? 3 : 2); attempt++)
 			{
@@ -4260,6 +4337,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					rejected.Add(s.Index);
 #if CAMEO_DEV_LOGGING
 					Log.Write("debug", $"AI ({player.ClientIndex}): MS-0 field {s.Index} at {s.Center} has no route around the enemy zones for {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}, tick {tick}");
+#endif
+					continue;
+				}
+
+				// M2-d K1 (armed ask only): the plan's Via is the thinned safe route. More than BotMcvPlan.MaxPlanVia waypoints left means this field is
+				// not reachable on this ask (the route is never cut short), so it is refused like a field without a safe route and the next is tried.
+				var planVia = ImmutableArray<CPos>.Empty;
+				if (capture && safe != null && !McvPlanVia(safe, mcv, s.Center, safeRoute, out planVia))
+				{
+					rejected.Add(s.Index);
+#if CAMEO_DEV_LOGGING
+					Log.Write("debug", $"AI ({player.ClientIndex}): M2D field {s.Index} at {s.Center}: more than {BotMcvPlan.MaxPlanVia} waypoints after thinning for {mcv.Info.Name} {mcv.ActorID}, not reachable on this ask, tick {tick}");
 #endif
 					continue;
 				}
@@ -4290,6 +4379,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				if (safe != null)
 					McvSafeIssue(mcv, s.Index, safeRoute);
+
+				// M2-d P1: the armed ask hands the thinned waypoints to the manager as the plan's Via; McvSafeIssue ordered none.
+				if (capture)
+					mcvIssuer.SetVia(mcv.ActorID, planVia);
 
 #if CAMEO_DEV_LOGGING
 				Log.Write("debug", $"AI ({player.ClientIndex}): EX-3 MCV {mcv.Info.Name} at {mcv.Location} sent to field {s.Index} at {s.Center}: value {s.Value}, hops {s.Hops}, safety {s.Safety:F2}, hand-out {mcvHandout.Count}{(safe != null ? McvSafeZoneNote(safe, mcv, s) : string.Empty)} at tick {tick}");
@@ -4474,9 +4567,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// MCV-SAFE-01 (CG only): en-route guard and loss memory for the expansion MCVs.
 			McvSafeTick(bot);
+
+			// M2-d M1/C1: the armed planner's per-MCV state follows the MCVs and their leases (nothing while the switch is off).
+			McvIssuerSweep();
+
+			// M2-d 3b: the never-wander ladder's rung-4 spiral (at most McvLadderCellBudget cells a tick, never inside the ask) and its DEV rows (nothing while the switch is off).
+			McvLadderTick();
 			SlowCallMark(SlowMarkMcvSafe);
 
-			income.Enqueue((world.WorldTick, resources.Earned));
+			income.Enqueue((world.WorldTick, CashLedger.Earned(resources)));
 			while (income.Count > 1 && world.WorldTick - income.Peek().Tick > Info.IncomeWindowTicks)
 				income.Dequeue();
 
@@ -4487,7 +4586,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				CoverageTick();
 			SlowCallMark(SlowMarkCoverage);
 
-			if (!ReplanDue(bot))
+			// CRAWL FULL COMMIT S3 (row crawl_admission_each_link): the ordered crawl link left production, so plan early (at most once per ordered link), on the bot's next
+			// stagger slot (review note N3). ReplanDue is still called exactly once per BotTick call; the regular cadence is not touched. A regular plan uses a pending early plan up.
+			var crawlEarlyReplan = CrawlEarlyReplanDue();
+			var regularReplan = ReplanDue(bot);
+			if (!CrawlEarlyReplanSlot(bot, crawlEarlyReplan, regularReplan) && !regularReplan)
 				return;
 
 			Replan(bot);
@@ -4804,6 +4907,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!FieldPresent(field != null, field?.ResourceCellsCount ?? 0, initialCells.ContainsKey(i)))
 				{
 					NoteCrawlGoalDrop(i, CrawlLostCause.Depleted);
+					HoldCrawlGoalDrop(i, CrawlLostCause.Depleted);
 					continue;
 				}
 
@@ -4829,12 +4933,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					owned += value > 0 ? 1 : 0;
 					NoteCrawlGoalDrop(i, CrawlLostCause.OfTaken(value));
+					HoldCrawlGoalDrop(i, CrawlLostCause.OfTaken(value));
 					continue;
 				}
 
 				if (parkedUntil.TryGetValue(i, out var until) && world.WorldTick < until)
 				{
 					NoteCrawlGoalDrop(i, CrawlLostCause.Parked);
+					HoldCrawlGoalDrop(i, CrawlLostCause.Parked);
 					continue;
 				}
 
@@ -4843,6 +4949,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if ((Info.UseCrawlSafety || CrawlAdvanceOnlyOn) && crawlParkedUntil.TryGetValue(i, out var lossUntil) && world.WorldTick < lossUntil)
 				{
 					NoteCrawlGoalDrop(i, CrawlLostCause.CrawlParked);
+					HoldCrawlGoalDrop(i, CrawlLostCause.CrawlParked);
 					continue;
 				}
 
@@ -4850,6 +4957,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				NoteCrawlGoalAllyYield(i, center, allyClaims);
 				if (YieldToAllyClaim(allyClaims, world.Map.CenterOfCell(center), player.ClientIndex, Info.AllyClaimRadiusCells))
 				{
+					HoldCrawlGoalDrop(i, CrawlLostCause.TakenAlly);
 					TraceAllyDedupe(i, center, allyClaims);
 					continue;
 				}
@@ -4896,6 +5004,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlOwnCells = buildingCells;
 			Target = ChooseTarget(scores);
 			CommitCrawlGoalAtPick();
+			SyncCrawlTeamGoalClaim();
 #if CAMEO_DEV_LOGGING
 			var flight = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight;
 			if (flight?.FlightEnabled == true)
@@ -5842,6 +5951,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						NoteParityPauseBound(crawlPauseSince);
 #endif
 					crawlParkedUntil[Target.Value.Index] = pauseTick + Info.CrawlPauseParkTicks;
+					crawlParkWhy.Remove(Target.Value.Index);
 					RecordCrawlRefusal("pause_bound_parked", Target);
 					RecordCrawlGoalReleased("pause_bound_parked");
 					crawlCommitIndex = -1;
@@ -5863,6 +5973,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					wantedLinkBuilding = link.Info.Name;
 					wantWasMandatory = crawlWantBypassedRefineryGate && mandatoryPower;
+					OpenCrawlAdmission();
 				}
 				else
 				{
@@ -5927,6 +6038,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			lastCrawlRefusal = null;
 			wantedLinkBuilding = link.Info.Name;
 			wantWasMandatory = mandatoryPower;
+			OpenCrawlAdmission();
 			crawlFrontierAnchor = FrontierAnchor(buildingTiles, crawlTargetEdge);
 #if CAMEO_DEV_LOGGING
 			var admitted = string.Format(
@@ -5949,7 +6061,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var item = expansionDefenceClaim.Item;
 				var operational = refineries != null && refineries.Any(r => r.Id == id && r.Approach == site && r.Operational);
 				var covered = operational && defences != null && ExpansionRefineryDefence.Covered(site,
-					Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences);
+					FrontCoverRadiusLearned, Info.FrontCoverMinValue, defences);
 				var wait = (int)Math.Min(int.MaxValue, Math.Max(1L, (long)Info.ReplanTicks * 2));
 				var result = expansionDefenceClaim.Reconcile(world.WorldTick, wait, operational, covered, ExpansionDefenceQueueVerdict(item).SuppressCurrent);
 				if (result == ExpansionDefenceClaim.Result.Hold)
@@ -5966,7 +6078,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!ExpansionRefineryDefenceOn || refineries == null || defences == null)
 				return;
 			var pick = expansionRefineryDefence.Select(refineries, world.WorldTick, Info.CrawlNoAdvanceParkTicks,
-				Info.FrontCoverRadiusCells, Info.FrontCoverMinValue, defences,
+				FrontCoverRadiusLearned, Info.FrontCoverMinValue, defences,
 				c => txnDefenceYardCells != null && txnDefenceYardCells.Contains(c) ? Math.Max(1, threatProviders.MergedThreatAt(c)) : threatProviders.MergedThreatAt(c));
 			if (wantedFrontDefence != null || frontDefenceClaim != null || defence.Info == null || pick == null)
 				return;
@@ -5993,6 +6105,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			safetyRefusal = null;
 			safetyThreatRefused = false;
 			safetyParityRefused = false;
+			NoteCrawlAdmissionSource(CrawlAdmissionRule.SourceNone, 0);
 
 			// (d) the corridor watch — own buildable-area cells near the frontier->aim segment whose
 			// disappearance since the last re-plan is a lost link; a farmed cell parks this target's
@@ -6016,6 +6129,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (bound > 0 && worst >= bound)
 				{
 					crawlParkedUntil[Target.Value.Index] = tick + Info.LossParkTicks;
+					crawlParkWhy.Remove(Target.Value.Index);
 #if CAMEO_DEV_LOGGING
 					var parked = string.Format(
 						"AI ({0}): CRAWL-SAFETY parked target field {1} for {2} ticks — {3} links lost near {4} at tick {5}",
@@ -6038,6 +6152,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// MIDDLE-01: inside the own defence cover the parity gate does not apply (floor 0 never blocks, on both paths below); the contested-front gates (b)+(c) still run.
 			var parityCover = frontier.HasValue ? FrontCoverValue(frontier.Value, defences) : 0;
 			parityCoverExempt = !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue);
+
+			// CRAWL FULL COMMIT S3 (row crawl_cover_aim, D5 iv): the exemption is read at the aim; a tower at the crawl's own head does not exempt the next link beyond it.
+			if (CrawlCoverAimOn)
+				parityCoverExempt = ParityCoverExemptAtAim(defences);
+
 			if (parityCoverExempt)
 				parityFloor = 0;
 
@@ -6073,8 +6192,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (crawlTargetEdge.HasValue)
 					threat = Math.Max(threat, threatProviders.MergedThreatAt(crawlTargetEdge.Value));
 
+				// CRAWL FULL COMMIT S3 (row crawl_admission_corridor, D5 ii; review ruling B1 a): only the threat at these two ends can hold the link. The route reading is taken
+				// after they admit it and only ever asks for an escort.
+				var corridorOn = CrawlAdmissionCorridorOn;
 				if (threat > 0)
 				{
+					NoteCrawlAdmissionSource(CrawlAdmissionRule.SourceEnds, 0);
 					var cover = FrontCoverValue(frontier.Value, defences);
 					if (Info.FrontCoverMinValue > 0 && cover < Info.FrontCoverMinValue && defence.Info != null)
 					{
@@ -6082,6 +6205,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						frontDefenceCell = frontier.Value;
 						safetyThreatRefused = true;
 						return RefuseSafety($"front uncovered ({cover}<{Info.FrontCoverMinValue})");
+					}
+
+					// D5 (ii): a link that lands inside existing cover is not held by the guard test (row crawl_cover_aim reads the cover at the aim).
+					if (corridorOn && CrawlCorridorCoverLifts(threat, defences))
+					{
+						NoteCrawlAdmissionSource(CrawlAdmissionRule.SourceAimCover, 0);
+						return true;
 					}
 
 					var guardRadiusSq = (long)Info.GuardRadiusCells * Info.GuardRadiusCells;
@@ -6094,6 +6224,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						return RefuseSafety($"front contested (guard {guard} vs {threat})");
 					}
 				}
+
+				// D5 (ii), ruling B1 (a): recent remembered threat on the route beyond the two ends asks for an escort. It never refuses, demands a tower or starts the pause clock.
+				if (corridorOn)
+					RequestCrawlCorridorEscort(frontier.Value, threat, link.Cost, guards, tick);
 			}
 
 			return true;
@@ -6102,7 +6236,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>CS: the own armed-building value within FrontCoverRadiusCells of the frontier. One reading for the contested-front gate (b) and the parity cover exemption (MIDDLE-01).</summary>
 		int FrontCoverValue(CPos frontier, List<(CPos Cell, int Value)> defences)
 		{
-			var coverRadiusSq = (long)Info.FrontCoverRadiusCells * Info.FrontCoverRadiusCells;
+			var coverRadius = FrontCoverRadiusLearned; // knob crawl.front_cover_radius_cells; the one cover radius every reader of this module uses
+			var coverRadiusSq = (long)coverRadius * coverRadius;
 			return defences.Where(d => (d.Cell - frontier).LengthSquared <= coverRadiusSq).Sum(d => d.Value);
 		}
 

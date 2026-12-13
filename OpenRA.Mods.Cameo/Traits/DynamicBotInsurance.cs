@@ -354,7 +354,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// <summary>Cash, resources, and everything the owner holds.</summary>
 		int NetWorth()
 		{
-			var worth = playerResources.GetCashAndResources();
+			var worth = CashLedger.Bank(playerResources);
 			if (stats != null)
 				worth += stats.AssetsValue + (stats.ArmyValue * info.ArmyValueWeight) / 100;
 
@@ -584,7 +584,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			// Stored resources are immediately spendable (PlayerResources.TakeCash spends them
 			// before cash), so the rescue must use the same total liquid funds for history,
 			// triggering, recovery, exit, and payout depth.
-			var liquidity = playerResources.GetCashAndResources();
+			var liquidity = CashLedger.Bank(playerResources);
 			Record(liquidity);
 
 			// ⭐ TWO-FACTOR. Liquid funds decide WHETHER the insurance arms and fires, while NET
@@ -672,10 +672,10 @@ namespace OpenRA.Mods.Cameo.Traits
 					var cappedGrant = payout.Grant;
 					if (cappedGrant > 0)
 					{
-						var before = (long)playerResources.Cash + playerResources.Resources;
-						playerResources.GiveCash(cappedGrant);
+						var before = CashLedger.BankLong(playerResources);
+						CashLedger.Credit(playerResources, cappedGrant);
 						InsuranceTelemetry.Payout(self, "dynamic_rescue", cappedGrant, before,
-							(long)playerResources.Cash + playerResources.Resources);
+							CashLedger.BankLong(playerResources));
 					}
 
 					// The purifier bonus rides the same depth signal, as the stacked purifiers did.
@@ -687,10 +687,10 @@ namespace OpenRA.Mods.Cameo.Traits
 							depth, liquidity, cappedGrant, info.MaxThreshold);
 						if (cappedBonus > 0)
 						{
-							var before = (long)playerResources.Cash + playerResources.Resources;
-							playerResources.GiveCash(cappedBonus);
+							var before = CashLedger.BankLong(playerResources);
+							CashLedger.Credit(playerResources, cappedBonus);
 							InsuranceTelemetry.Payout(self, "dynamic_purifier_bonus", cappedBonus, before,
-								(long)playerResources.Cash + playerResources.Resources);
+								CashLedger.BankLong(playerResources));
 						}
 						amtAwaitingPurification = 0;
 					}

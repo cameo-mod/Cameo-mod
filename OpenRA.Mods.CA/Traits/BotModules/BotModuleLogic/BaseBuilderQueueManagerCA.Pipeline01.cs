@@ -181,7 +181,7 @@ namespace OpenRA.Mods.CA.Traits
 				WorldTick = now,
 				DefenceQueue = b.DefenseQueues.Contains(Category),
 				QueueSplit = baseBuilder.QueueSplitArmed && ThisQueueKind != QueueKind.Shared && SeparateDefenceQueue(),
-				Bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep),
+				Bank = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep),
 				ProductionCashReserve = botLimits != null ? botLimits.Info.ProductionCashReserve : -1,
 				Paygo = baseBuilder.PaygoArmed,
 				ReserveLean = baseBuilder.CashOneReserveArmed ? baseBuilder.ReserveLean() : 1.0,
@@ -760,6 +760,7 @@ namespace OpenRA.Mods.CA.Traits
 				baseBuilder.StorageObservation.NoteEmitted(storageReservation, world.WorldTick);
 
 			queuedAt[queue.Actor.ActorID] = (item.Name, world.WorldTick);
+			baseBuilder.RefineryLawProvider()?.NoteCrawlLinkOrdered(queue.Actor, item.Name); // D5: the order uses the planner's admission (one link per admission)
 
 			if (ratioDefence)
 				baseBuilder.StaticRatio.Record(world.WorldTick, item.Name, ValuedCost(item));

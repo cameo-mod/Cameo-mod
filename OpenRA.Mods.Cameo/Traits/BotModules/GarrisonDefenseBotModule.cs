@@ -130,7 +130,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var garrisons = world.ActorsHavingTrait<Garrisonable>()
 				.Where(a => a.Owner == player && a.IsInWorld && !a.IsDead
-					&& (Info.GarrisonableBuildingTypes.Count == 0 || Info.GarrisonableBuildingTypes.Contains(a.Info.Name)))
+					&& !a.Info.HasTraitInfo<MobileInfo>() // R1: Mobile decides; a Garrisonable transport is the LoadCargo lane
+						&& (Info.GarrisonableBuildingTypes.Count == 0 || Info.GarrisonableBuildingTypes.Contains(a.Info.Name)))
 				.OrderBy(a => a.ActorID)
 				.ToList();
 
@@ -252,7 +253,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					pool.Remove(pick);
 					// M2-c step 1 (C-1): claim the picked unit BEFORE the order, and order only on a successful claim.
 					if (leases != null && !leases.TryClaim(pick, LeaseOwner, BotLeasePurpose.Garrison, LeaseHeartbeatTicks()))
+					{
+						pendingWeight--; // step 1 N1: a refused claim does not spend an earmark slot
 						continue;
+					}
 					bot.QueueOrder(new Order("EnterGarrison", pick, Target.FromActor(garrison), false));
 					if (leases != null)
 						heldUnits.Add(pick);
@@ -301,11 +305,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// later - so it cannot be relied on to catch the position on the way down.
 				// M2-c step 1 (G9, Workhorse W1): a ChangeOwnerOnGarrisoner building is never unloaded here. Its owner
 				// flips to the garrisoner's owner and reverts on the last exit; a Defense unload would hand a GC-captured
-				// building back to neutral for GC to re-contest. Retired in M2-c step 2 (Defense becomes a requester).
-				if (!garrisonable.HasSpace(1) && FindFreeSpecialist(player, leases, wanted) != null
-						&& !garrison.Info.HasTraitInfo<OpenRA.Mods.AS.Traits.ChangeOwnerOnGarrisonerInfo>())
-					bot.QueueOrder(new Order("Unload", garrison, false));
+				// building back to neutral for GC to re-contest. Kept (proof 04 R3): not retired at step 2; GarrisonContest's grant path keeps the same guard.
+				if (!garrisonable.HasSpace(1) && !garrison.Info.HasTraitInfo<OpenRA.Mods.AS.Traits.ChangeOwnerOnGarrisonerInfo>()
+						&& FindFreeSpecialist(player, leases, wanted) != null)
+					RequestBuildingUnload(bot, player, garrison); // M2-c step 2: a requester; GarrisonContest dispatches on a grant, a refusal queues nothing
 			}
+		}
+
+		// M2-c step 2 (proof 04 R1): Defense is a requester for the building lane, never its owner. GarrisonContest dispatches the Unload on a
+		// grant. No GarrisonContest on the player (or it is disabled) is a refusal: the order is suppressed, never issued here.
+		static bool RequestBuildingUnload(IBot bot, OpenRA.Player player, Actor garrison)
+		{
+			var contest = player.PlayerActor.TraitOrDefault<GarrisonContestBotModule>();
+			return contest != null && contest.TryGrantBuildingUnload(bot, garrison);
 		}
 
 		int LeaseHeartbeatTicks() => Math.Max(200, Info.ScanInterval * 4);

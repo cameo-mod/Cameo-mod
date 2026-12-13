@@ -25,7 +25,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 		string crawlAdmissionRowKey;
 		int crawlAdmissionRowTick = int.MinValue / 2;
+		string crawlAdmissionSource = CrawlAdmissionRule.SourceNone;
+		int crawlAdmissionCorridorRecent;
 #endif
+
+		// Review N1/N4: what decided the contested-front step of this plan (none, ends, aim_cover = the loosening, corridor_guarded, corridor_escort = an escort request was
+		// published for the route) and the recent route threat it read. DEV only; the row logs it as decided_by and corridor_recent.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void NoteCrawlAdmissionSource(string source, int corridorRecent)
+		{
+#if CAMEO_DEV_LOGGING
+			crawlAdmissionSource = source;
+			crawlAdmissionCorridorRecent = corridorRecent;
+#endif
+		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void NoteCrawlAdmission(bool gateAdmits, bool mandatoryPower, CPos? frontier, List<(CPos Cell, int Value)> guards, List<(CPos Cell, int Value)> defences)
@@ -40,7 +53,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var verdict = CrawlAdmission.Verdict(gateOn, gateAdmits, mandatoryPower);
 			var refusal = gateOn && !gateAdmits ? safetyRefusal : null;
 			var deciding = CrawlAdmission.Deciding(refusal);
-			var key = field + "|" + verdict + "|" + deciding;
+			var key = field + "|" + verdict + "|" + deciding + "|" + crawlAdmissionSource;
 			if (!CrawlAdmission.RowDue(crawlAdmissionRowKey, crawlAdmissionRowTick, key, tick))
 				return;
 
@@ -111,6 +124,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("corridor_x", corridorCell?.X ?? -1)
 				.Int("corridor_y", corridorCell?.Y ?? -1)
 				.Int("corridor_nodes", nodes)
+				.Str("decided_by", crawlAdmissionSource)
+				.Int("corridor_recent", crawlAdmissionCorridorRecent)
+				.Int("corridor_memory_ticks", corridorMemoryTicks)
 				.Int("guard", guard)
 				.Int("guard_percent", Info.FrontGuardPercent)
 				.Int("cover_frontier", coverFrontier)

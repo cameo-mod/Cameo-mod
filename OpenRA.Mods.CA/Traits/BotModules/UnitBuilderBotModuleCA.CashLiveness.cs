@@ -41,7 +41,7 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 			return CashLiveness.Released(ref voteHoldSince, held && !capInHold, world.WorldTick, Info.StaleHoldMaxTicks,
-				playerResources.GetCashAndResources(), Info.StaleHoldSpareCash);
+				CashLedger.Bank(playerResources), Info.StaleHoldSpareCash);
 		}
 
 		/// <summary>The base builder's refinery pause: released when stale (a bot that banks StaleHoldSpareCash for StaleHoldMaxTicks and still has no
@@ -52,7 +52,7 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			return CashLiveness.Released(ref refineryHoldSince, held, world.WorldTick, Info.StaleHoldMaxTicks,
-				playerResources.GetCashAndResources(), Info.StaleHoldSpareCash);
+				CashLedger.Bank(playerResources), Info.StaleHoldSpareCash);
 		}
 	}
 }

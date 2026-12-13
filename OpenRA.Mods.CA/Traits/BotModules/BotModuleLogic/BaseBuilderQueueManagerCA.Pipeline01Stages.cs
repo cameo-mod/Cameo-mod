@@ -235,7 +235,7 @@ namespace OpenRA.Mods.CA.Traits
 				yield return name;
 
 			var siloInProduction = baseBuilder.BuildingsBeingProduced?.Keys.Any(baseBuilder.Info.SiloTypes.Contains) ?? false;
-			if (!RefineryLawSilo.Wanted(law != null, playerResources.Resources, playerResources.ResourceCapacity, siloInProduction))
+			if (!RefineryLawSilo.Wanted(law != null, CashLedger.Stored(playerResources), CashLedger.StoredCapacity(playerResources), siloInProduction))
 				yield break;
 
 			var silo = GetProducibleBuilding(baseBuilder.Info.SiloTypes, buildable);

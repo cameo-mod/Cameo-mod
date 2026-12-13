@@ -59,6 +59,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Regex.Matches(claim, @"return RefusedByOwnQueue\(currentCrawlIntent\);").Count, Is.EqualTo(4),
 				"the admission policy, the two bypass guards and the bypass admission each refuse through the own-queue mark");
 			Assert.That(claim, Does.Not.Contain("return false;"), "no refusal bypasses the mark");
+			// CRAWL FULL COMMIT S3 (gate 4 fix-forward): the spent-admission refusal is named too. It changes no mark, and says why (it follows an ACCEPTED claim of the same plan).
+			Assert.That(Regex.Matches(claim, @"return RefusedBySpentAdmission\(\);").Count, Is.EqualTo(1));
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlAdmissionGate.cs"), Does.Contain("static bool RefusedBySpentAdmission() => false;"));
 			Assert.That(claim, Does.Contain("return AcceptedByOwnQueue(currentCrawlIntent);"));
 			Assert.That(claim, Does.Contain("if (!allowanceAccepts)\n\t\t\t\tcrawlRefusalRunsClock = true;"), "the TF-1 allowance saying no is a budget refusal, not the own queue holding");
 			Assert.That(claim, Does.Contain("allowanceAccepts ? AcceptedByOwnQueue(true) : false"));

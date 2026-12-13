@@ -58,6 +58,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 		int declinedPasses;
 		int lastDeclineLogTick = -250; // not int.MinValue: tick - int.MinValue overflows negative and the first line would never print
+
+		// 2c (b): bytes this board's passes allocated on the calling thread (GC.GetAllocatedBytesForCurrentThread), one summary line per 600 ticks.
+		// The engine SimAgg span (SimPass.BotModule / TeamVisibleBoard) has no allocation field, so the pass reports it here instead.
+		long allocWindowBytes;
+		long allocWindowMaxBytes;
+		int allocWindowPasses;
+		int allocWindowStartTick;
 #endif
 
 		/// <summary>
@@ -169,6 +176,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var span = SimAgg.Begin();
 #if CAMEO_DEV_LOGGING
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			var allocStart = System.GC.GetAllocatedBytesForCurrentThread();
 #endif
 			enemyOwners.Clear();
 			foreach (var p in world.Players)
@@ -260,9 +268,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			// S1 (Fable review): the pass is (all enemy-owned actors) x (living members) visibility calls inside one bot's tick. A pass of 1 ms or more is logged so the cost shows in a 6v6.
 			var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+			var allocBytes = System.GC.GetAllocatedBytesForCurrentThread() - allocStart;
+			allocWindowBytes += allocBytes;
+			allocWindowPasses++;
+			if (allocBytes > allocWindowMaxBytes)
+				allocWindowMaxBytes = allocBytes;
+
 			if (ms >= 1.0)
 				Log.Write("debug", $"TEAM-VISIBLE pass tick={tick} members={members.Count} kept={core.Items.Count} ms={ms:F2}"
-					+ $" candidates={candidateCount} walk_us={walkUs} full_calls={fullCalls} fog_skipped={fogSkipped} fog_first={(fogFirst ? 1 : 0)}");
+					+ $" candidates={candidateCount} walk_us={walkUs} full_calls={fullCalls} fog_skipped={fogSkipped} fog_first={(fogFirst ? 1 : 0)} alloc_kb={allocBytes / 1024}");
+
+			if (tick - allocWindowStartTick >= 600)
+			{
+				Log.Write("debug", $"TEAM-VISIBLE alloc tick={tick} window_ticks={tick - allocWindowStartTick} passes={allocWindowPasses} alloc_kb={allocWindowBytes / 1024} max_pass_kb={allocWindowMaxBytes / 1024}");
+				allocWindowStartTick = tick;
+				allocWindowBytes = 0;
+				allocWindowMaxBytes = 0;
+				allocWindowPasses = 0;
+			}
 #endif
 		}
 	}
