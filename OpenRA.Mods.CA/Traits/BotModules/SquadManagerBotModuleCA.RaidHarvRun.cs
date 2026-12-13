@@ -35,6 +35,9 @@ namespace OpenRA.Mods.CA.Traits
 		public Actor LastActor;
 
 		public List<CPos> Waypoints = new();
+
+		/// <summary>RAID-PATH-THREAT-01: the cells the risk gate read for the current route, in travel order (waypoints and the 4-cell samples); the due pass re-checks the ones still ahead.</summary>
+		public List<CPos> GateCells = new();
 		public List<CPos> Trail = new();
 		public int WaypointIndex;
 		public int PackageValue;
@@ -274,7 +277,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// The package value is the gate's value: every waypoint of every member must pass with it.
 			var packageValue = members.Sum(m => m.Value);
-			if (members.Any(m => m.Plan.Waypoints.Any(wp => !PassesRiskGate(wp, packageValue))))
+			if (members.Any(m => m.Plan.GateCells.Any(wp => !PassesRiskGate(wp, packageValue))))
 			{
 				RaidRow(picker, "raid_harv_route", "hold: package risk target=" + cand.TargetId);
 				return false;
@@ -298,6 +301,7 @@ namespace OpenRA.Mods.CA.Traits
 				LastSeenTick = now,
 				LastActor = target,
 				Waypoints = plan.Waypoints,
+				GateCells = plan.GateCells,
 				PackageValue = packageValue,
 				StartTick = now,
 				PhaseTick = now,
@@ -533,6 +537,24 @@ namespace OpenRA.Mods.CA.Traits
 				RaidPublishRoute(team, run.TargetId, value, units, eta, now);
 		}
 
+		/// <summary>
+		/// RAID-PATH-THREAT-01: with the row on, true when a gate cell still ahead of the lead (the route's waypoints and 4-cell samples, in travel order, from the one nearest the lead) now fails the risk gate at the package value or lies near a
+		/// recent incident. Row off, or no gate cells = false (the old early return).
+		/// </summary>
+		bool RaidRemainingRouteRisky(RaidRun run, CPos leadCell, int now)
+		{
+			if (!RaidPathThreatOn || run.GateCells == null || run.GateCells.Count == 0)
+				return false;
+
+			var from = RaidRoute.NearestIndex(run.GateCells, leadCell);
+			var decay = RaidValue(RaidKey.IncidentDecay);
+			for (var i = from; i < run.GateCells.Count; i++)
+				if (!PassesRiskGate(run.GateCells[i], run.PackageValue) || raidIncidents.Near(run.GateCells[i], now, decay, 2))
+					return true;
+
+			return false;
+		}
+
 		bool RaidOrderDue(RaidRun run, int now) => run.LastOrderTick < 0 || now - run.LastOrderTick >= RaidValue(RaidKey.MoveRefresh);
 
 		/// <summary>Travel: walks the explored waypoints; at the learned refresh the route is planned again from where the lead is (the target may have moved, the explored area may have grown) and the next waypoints must still pass the risk gate.</summary>
@@ -550,8 +572,15 @@ namespace OpenRA.Mods.CA.Traits
 			var dest = run.LastSeenCell;
 			if (run.LastOrderTick >= 0 && RaidCheb(dest, run.LastOrderCell) < 2 && !movers[0].IsIdle)
 			{
-				run.LastOrderTick = now;
-				return;
+				// RAID-PATH-THREAT-01 (R07-RAID-02): a still target no longer skips the check of the corridor ahead. A threat that appeared on the remaining route falls
+				// through to the replan below (a clear route is re-issued, none holds the raid); otherwise the early return only skips a redundant re-order.
+				if (!RaidRemainingRouteRisky(run, leadCell, now))
+				{
+					run.LastOrderTick = now;
+					return;
+				}
+
+				RaidRow(squad, "raid_harv_route", "replan: new risk on the remaining route target=" + run.TargetId);
 			}
 
 			var plan = RaidPlanRoute(movers, dest, run.PackageValue);
@@ -563,6 +592,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			run.Waypoints = plan.Waypoints;
+			run.GateCells = plan.GateCells;
 			run.WaypointIndex = 0;
 			run.EtaTicks = plan.EtaTicks;
 			RaidIssueMoves(squad, plan.Waypoints, false);

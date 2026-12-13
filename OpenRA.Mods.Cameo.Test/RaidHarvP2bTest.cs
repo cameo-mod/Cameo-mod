@@ -322,7 +322,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(run, Does.Contain("RaidHarvPackage.TrySelect(offers, req, Info.HarassMinUnits, out var package)"));
 			Assert.That(Flat(run), Does.Contain("if (!RaidHarvOn || now < raidNextEvalTick || !RaidSquadQuiet(squad) || TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen) return false;"));
 			Assert.That(Flat(run), Does.Contain("var actor = RaidTargetResolve(cand.TargetId); if (!RaidIsEconomyTarget(actor)) return false;"));
-			Assert.That(Flat(run), Does.Contain("if (members.Any(m => m.Plan.Waypoints.Any(wp => !PassesRiskGate(wp, packageValue))))"), "every waypoint of every member passes the gate with the PACKAGE value");
+			Assert.That(Flat(run), Does.Contain("if (members.Any(m => m.Plan.GateCells.Any(wp => !PassesRiskGate(wp, packageValue))))"), "every gate cell (the waypoints, and with raid_path_threat on the 4-cell samples) of every member passes the gate with the PACKAGE value");
 
 			// The shared target comes from the resolver, never from a direct id read.
 			Assert.That(Flat(run), Does.Contain("var actor = RaidTargetResolve(team.HarassTargetId); if (!RaidIsEconomyTarget(actor)) return null;"));

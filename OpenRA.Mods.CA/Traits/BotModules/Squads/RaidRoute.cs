@@ -28,6 +28,72 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>The path-search cost that makes the engine search exclude a cell: 0 for an explored cell, the engine's invalid-cost value (passed in, so this class has no engine reference) for an unexplored one.</summary>
 		public static Func<CPos, int> ExploredOnlyCost(Func<CPos, bool> explored, int invalidCost) => c => explored(c) ? 0 : invalidCost;
 
+		/// <summary>The largest extra cost one cell can add to the search (a safety clamp, so a sum along a long route stays inside an int).</summary>
+		public const int MaxThreatCellCost = 1 << 16;
+
+		/// <summary>
+		/// RAID-PATH-THREAT-01: the threat-aware search cost. An unexplored cell stays invalid. An explored cell costs k x (the remembered threat at the cell + the package value x the fading weight of a recent raid incident near it),
+		/// k in thousandths, rounded down, at most <see cref="MaxThreatCellCost"/>; k = 0 is the old explored-only cost (0 everywhere). Free of world state so it can be tested.
+		/// </summary>
+		public static Func<CPos, int> ThreatAwareCost(Func<CPos, bool> explored, int invalidCost, Func<CPos, int> threatAt, Func<CPos, int> incidentMilliAt, int packageValue, int kMilli) => c =>
+		{
+			if (!explored(c))
+				return invalidCost;
+
+			if (kMilli <= 0)
+				return 0;
+
+			long danger = Math.Max(0, threatAt(c));
+			var incident = incidentMilliAt(c);
+			if (incident > 0)
+				danger += (long)Math.Max(0, packageValue) * Math.Min(1000, incident) / 1000;
+
+			return (int)Math.Min(MaxThreatCellCost, danger * kMilli / 1000);
+		};
+
+		/// <summary>The cells the post-search risk gate samples: every <paramref name="step"/>-th cell of the travel list from its first, and always the last (the RaidLanes sampler, step 4).</summary>
+		public static List<CPos> SampleCells(IReadOnlyList<CPos> travel, int step)
+		{
+			var result = new List<CPos>();
+			if (travel == null || travel.Count == 0)
+				return result;
+
+			var stride = Math.Max(1, step);
+			for (var i = 0; i < travel.Count - 1; i += stride)
+				result.Add(travel[i]);
+
+			result.Add(travel[travel.Count - 1]);
+			return result;
+		}
+
+		/// <summary>The index of the cell nearest the lead by Chebyshev distance (the first on a tie; 0 for an empty list): the route cells from there on are the ones still ahead.</summary>
+		public static int NearestIndex(IReadOnlyList<CPos> cells, CPos lead)
+		{
+			var best = 0;
+			var bestD = int.MaxValue;
+			for (var i = 0; i < cells.Count; i++)
+			{
+				var d = Math.Max(Math.Abs(cells[i].X - lead.X), Math.Abs(cells[i].Y - lead.Y));
+				if (d < bestD)
+				{
+					bestD = d;
+					best = i;
+				}
+			}
+
+			return best;
+		}
+
+		/// <summary>The index of the first cell that fails the gate, or -1 when every cell passes.</summary>
+		public static int FirstFailing(IReadOnlyList<CPos> cells, Func<CPos, bool> passes)
+		{
+			for (var i = 0; i < cells.Count; i++)
+				if (!passes(cells[i]))
+					return i;
+
+			return -1;
+		}
+
 		/// <summary>The index of the first unexplored cell of a path, or -1 when every cell is explored.</summary>
 		public static int FirstUnexplored(IReadOnlyList<CPos> path, Func<CPos, bool> explored)
 		{

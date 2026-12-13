@@ -1773,6 +1773,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    raid.path_threat_k:
+        rank: 321
+        name: "Raid route threat weight: path cost per unit of remembered threat (and per package value of a recent incident) on the explored-only raid route search, in thousandths (RAID-PATH-THREAT-01, ablation row raid_path_threat). 0 = the threat does not steer the search."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.RaidPathThreat.cs:SquadManagerBotModuleCAInfo
+        knob: RaidPathThreatKMilli
+        bounds: min=0,max=4000,safety_floor=0,unit=milli
+        prior: 100
+        feature_schema: R.raid_harv_signal
+        credit_metric: resolved_raid_package_loss_permille
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_path_threat
+        state: wired_awaiting_artifact
     raid.lost_recon:
         rank: 271
         name: "Raid harvest signal raid.lost_recon (reacquire time after a lost raid target (budget used up = -200)); prior 400 ticks, bounds 100..1200 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
