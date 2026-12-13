@@ -8,7 +8,9 @@
  */
 #endregion
 
+using System;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OpenRA;
@@ -20,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Test
 {
 	/// <summary>
 	/// CRAWL-ALLYREF-01: an allied refinery serves a crawl field only when a harvester can reach it within the path bound (row crawl_allyref_01).
-	/// The walk is pure, so the cliff and bound cases are pinned without a world; the rest are static pins.
+	/// The walk is pure, so the cliff, the bound and the probe cap are pinned without a world; the cache and wiring are static pins.
 	/// </summary>
 	[TestFixture]
 	public sealed class CrawlAllyRef01Test
@@ -37,6 +39,15 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static bool Open(CPos c) => true;
 
+		// A finite pocket: x in -3..3, y in -3..3, with a wall across column x = 2.
+		static bool WalledPocket(CPos c) => Math.Abs(c.X) <= 3 && Math.Abs(c.Y) <= 3 && c.X != 2;
+
+		static AllyReachVerdict Walk(CPos from, CPos refinery, int bound, Func<CPos, bool> passable, int probes = AllyRefineryReach.ProbeCap)
+		{
+			var left = probes;
+			return AllyRefineryReach.Reaches(from, refinery, bound, passable, ref left);
+		}
+
 		[Test]
 		public void TheSwitchIsOffInCodeAndArmedInAiYaml()
 		{
@@ -47,29 +58,66 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AnOpenFieldWithTheRefineryInsideTheBoundIsReached()
 		{
-			Assert.That(AllyRefineryReach.Reaches(new CPos(0, 0), new CPos(3, 0), 8, Open), Is.True);
+			Assert.That(Walk(new CPos(0, 0), new CPos(3, 0), 8, Open), Is.EqualTo(AllyReachVerdict.Reached));
 		}
 
 		[Test]
 		public void ACliffBetweenTheFieldAndTheRefineryLeavesTheFieldUnserved()
 		{
-			// A wall across the whole column x = 2. The refinery at x = 4 is inside the claim radius, but no harvester crosses the wall.
-			Assert.That(AllyRefineryReach.Reaches(new CPos(0, 0), new CPos(4, 0), 20, c => c.X != 2), Is.False);
+			// The refinery at x = 4 is inside the claim radius, but the wall at x = 2 leaves the field's side of the pocket with no harvester path to it.
+			Assert.That(Walk(new CPos(0, 0), new CPos(4, 0), 20, WalledPocket), Is.EqualTo(AllyReachVerdict.Unreached));
 		}
 
 		[Test]
 		public void ARefineryBeyondThePathBoundIsNotReached()
 		{
 			// The goal ring starts at x = 10, ten steps from the field: outside a bound of 8, inside a bound of 10.
-			Assert.That(AllyRefineryReach.Reaches(new CPos(0, 0), new CPos(12, 0), 8, Open), Is.False);
-			Assert.That(AllyRefineryReach.Reaches(new CPos(0, 0), new CPos(12, 0), 10, Open), Is.True);
+			Assert.That(Walk(new CPos(0, 0), new CPos(12, 0), 8, Open), Is.EqualTo(AllyReachVerdict.Unreached));
+			Assert.That(Walk(new CPos(0, 0), new CPos(12, 0), 10, Open), Is.EqualTo(AllyReachVerdict.Reached));
 		}
 
 		[Test]
-		public void TheAblationRowIsCrawlAllyRefineryReachAndIsInTheRegistry()
+		public void AWalkThatRunsOutOfProbesIsOutOfBudgetAndNeverReached()
 		{
-			Assert.That(AblationIds.CrawlAllyRefineryReach, Is.EqualTo("crawl_allyref_01"));
-			Assert.That(AblationSpec.RegistryIds().Contains("crawl_allyref_01"), Is.True);
+			// The open field reaches a refinery 3 cells away after 8 probes; five probes end the walk first. That verdict must not read as served.
+			var left = 5;
+			var verdict = AllyRefineryReach.Reaches(new CPos(0, 0), new CPos(3, 0), 8, Open, ref left);
+			Assert.That(verdict, Is.EqualTo(AllyReachVerdict.OutOfBudget));
+			Assert.That(left, Is.EqualTo(0));
+			Assert.That(verdict == AllyReachVerdict.Reached, Is.False);
+		}
+
+		[Test]
+		public void TheProbeCapIsAFixedCountAndEachCallSpendsItsOwn()
+		{
+			Assert.That(AllyRefineryReach.ProbeCap, Is.EqualTo(512));
+			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlTeamGoalClaim.cs");
+			Assert.That(src, Does.Contain("var probesLeft = AllyRefineryReach.ProbeCap;"));
+			Assert.That(src, Does.Contain("if (verdict == AllyReachVerdict.OutOfBudget)"));
+			Assert.That(src, Does.Contain("continue; // not cached: the next pass walks again with a fresh budget"));
+		}
+
+		[Test]
+		public void TheVerdictCacheIsKeyedByFieldAndRefineryAndDroppedWhenTheRefineryChanges()
+		{
+			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlTeamGoalClaim.cs");
+			Assert.That(src, Does.Contain("readonly Dictionary<(CPos Field, uint Refinery), (int Bound, bool Reached)> allyRefineryReachCache = new();"));
+			Assert.That(src, Does.Contain("var key = (center, refinery.ActorID);"));
+			Assert.That(src, Does.Contain("allyRefineryReachCache.TryGetValue(key, out var known) && known.Bound == bound"));
+			Assert.That(src, Does.Contain("allyRefineryReachCache[key] = (bound, verdict == AllyReachVerdict.Reached);"));
+			Assert.That(src, Does.Contain("if (!allyRefineryReachIds.Contains(id))"));
+			Assert.That(src, Does.Contain("if (!current.Contains(id))"));
+			Assert.That(src, Does.Contain("ForgetAllyRefineryVerdicts(id);"));
+		}
+
+		[Test]
+		public void TheBoundHasItsLearnablesRowAtRank313()
+		{
+			var text = RepoFile("tools/ai/learnables.yaml");
+			Assert.That(Regex.IsMatch(text, @"\n    crawl\.allyref_path_bound:\n        rank: 313\n(        [^\n]*\n)*?        knob: AllyRefineryPathBound\n"), Is.True);
+			Assert.That(Regex.IsMatch(text, @"\n    crawl\.allyref_path_bound:\n(        [^\n]*\n)*?        bounds: min=1,max=64,safety_floor=1,unit=cells\n"), Is.True);
+			Assert.That(Regex.IsMatch(text, @"\n    crawl\.allyref_path_bound:\n(        [^\n]*\n)*?        prior: 8\n"), Is.True);
+			Assert.That(Regex.Matches(text, @"\n        rank: 313\n").Count, Is.EqualTo(1));
 		}
 
 		[Test]
@@ -77,8 +125,16 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var src = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlTeamGoalClaim.cs");
 			Assert.That(src, Does.Contain("Info.CrawlAllyRefineryReach && !ablateCrawlAllyRefineryReach.Off(player, AblationIds.CrawlAllyRefineryReach)"));
-			Assert.That(src, Does.Contain("AllyRefineryReach.Reaches(center, cell, bound,"));
-			Assert.That(src, Does.Contain("if ((cell - center).LengthSquared > radiusSq)"));
+			Assert.That(src, Does.Contain("AllyRefineryReach.Reaches(center, refinery.Location, bound, passable, ref probesLeft)"));
+			Assert.That(src, Does.Contain("if (locomotor == null)"));
+			Assert.That(src, Does.Contain("if ((cell - center).LengthSquared <= radiusSq)"));
+		}
+
+		[Test]
+		public void TheAblationRowIsCrawlAllyRefineryReachAndIsInTheRegistry()
+		{
+			Assert.That(AblationIds.CrawlAllyRefineryReach, Is.EqualTo("crawl_allyref_01"));
+			Assert.That(AblationSpec.RegistryIds().Contains("crawl_allyref_01"), Is.True);
 		}
 
 		[Test]

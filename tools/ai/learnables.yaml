@@ -2268,3 +2268,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.allyref_path_bound:
+        rank: 313
+        name: "Harvester path bound in cells for an allied refinery to serve a crawl field (CRAWL-ALLYREF-01, ablation row crawl_allyref_01; prior 8: a harvester walk from the field must reach the refinery dock approach within this many 8-neighbour steps over harvester-passable terrain; the probe budget per call is a fixed count, not learned)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlTeamGoalClaim.cs:ExpansionPlannerBotModule; AllyRefineryReach.cs:AllyRefineryReach
+        knob: AllyRefineryPathBound
+        bounds: min=1,max=64,safety_floor=1,unit=cells
+        prior: 8
+        feature_schema: S.crawl_presence_rows,E.seen_refinery,E.outcome,personality
+        credit_metric: crawl_fields_served_by_a_reachable_refinery_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

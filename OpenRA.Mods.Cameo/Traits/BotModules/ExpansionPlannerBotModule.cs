@@ -375,7 +375,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Off = the radial claim-radius test alone, as before. A cliff between the field and the refinery leaves the field unserved.")]
 		public readonly bool CrawlAllyRefineryReach = false;
 
-		[Desc("CRAWL-ALLYREF-01: prior for the harvester path bound in cells, resolved through RefineryKnobs key crawl.allyref_path_bound (no learnables row yet).")]
+		[Desc("CRAWL-ALLYREF-01: prior for the harvester path bound in cells, resolved through RefineryKnobs key crawl.allyref_path_bound (learnables.yaml rank 313).")]
 		public readonly int AllyRefineryPathBound = 8;
 
 		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_cover_aim; CRAWL_FULL_COMMIT_DESIGN_02 D5 iv): the MIDDLE-01 parity exemption reads the own defence cover at the aim (the cell the next",
