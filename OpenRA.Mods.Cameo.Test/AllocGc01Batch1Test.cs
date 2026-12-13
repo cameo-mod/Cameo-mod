@@ -35,6 +35,13 @@ namespace OpenRA.Mods.Cameo.Test
 		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "<Disposed>k__BackingField")]
 		static extern ref bool DisposedField(OpenRA.Actor actor);
 
+		// Actor.Equals compares ActorID, and an uninitialized actor has ID 0, so every fake would equal every other. Each fake gets its own ID, and the
+		// list checks below compare by reference as well.
+		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "ActorID")]
+		static extern ref uint ActorIdField(OpenRA.Actor actor);
+
+		static uint nextActorId;
+
 		static OpenRA.Player FakePlayer() => (OpenRA.Player)RuntimeHelpers.GetUninitializedObject(typeof(OpenRA.Player));
 
 		static OpenRA.Actor FakeActor(OpenRA.Player owner, bool inWorld = true, bool dead = false)
@@ -43,6 +50,7 @@ namespace OpenRA.Mods.Cameo.Test
 			OwnerField(actor) = owner;
 			IsInWorldField(actor) = inWorld;
 			DisposedField(actor) = dead;
+			ActorIdField(actor) = ++nextActorId;
 			return actor;
 		}
 
@@ -56,14 +64,25 @@ namespace OpenRA.Mods.Cameo.Test
 			return (actors, actors.GroupBy(a => a.Owner).ToDictionary(g => g.Key, g => g.ToArray()));
 		}
 
+		static void AssertSameRefs(IReadOnlyList<OpenRA.Actor> actual, IReadOnlyList<OpenRA.Actor> expected, string message)
+		{
+			Assert.That(actual, Has.Count.EqualTo(expected.Count), message);
+			for (var i = 0; i < expected.Count; i++)
+				Assert.That(ReferenceEquals(actual[i], expected[i]), Is.True, $"{message}: position {i}");
+		}
+
 		static void AssertSameAsOld(BotActorBuckets buckets, IEnumerable<OpenRA.Actor> world)
 		{
 			var (live, byOwner) = Old(world);
 			buckets.Rebuild(world);
-			Assert.That(buckets.Live, Is.EqualTo(live), "the live list: same actors, same World.Actors order");
-			Assert.That(buckets.ByOwner.Keys.ToArray(), Is.EqualTo(byOwner.Keys.ToArray()), "owners enter in the order their first live actor appears");
+			AssertSameRefs(buckets.Live, live, "the live list: same actors, same World.Actors order");
+			Assert.That(buckets.ByOwner.Keys.Count, Is.EqualTo(byOwner.Count));
+			var ownerOrder = buckets.ByOwner.Keys.ToArray();
+			var expectedOrder = byOwner.Keys.ToArray();
+			for (var i = 0; i < expectedOrder.Length; i++)
+				Assert.That(ReferenceEquals(ownerOrder[i], expectedOrder[i]), Is.True, "owners enter in the order their first live actor appears");
 			foreach (var kv in byOwner)
-				Assert.That(buckets.ByOwner[kv.Key], Is.EqualTo(kv.Value), "each owner list keeps World.Actors order");
+				AssertSameRefs(buckets.ByOwner[kv.Key], kv.Value, "each owner list keeps World.Actors order");
 		}
 
 		[Test]
