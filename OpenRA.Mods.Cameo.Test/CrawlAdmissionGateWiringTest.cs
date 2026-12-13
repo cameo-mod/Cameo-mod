@@ -158,7 +158,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var registry = Source("packaging/learnables.yaml");
 			var row = Section(registry, "\n    crawl.corridor_memory_ticks:", "\n    crawl.contest_line_permille:");
-			Assert.That(row, Does.Contain("        rank: 300\n"));
+			Assert.That(row, Does.Contain("        rank: 310\n"));
 			Assert.That(row, Does.Contain("        knob: CrawlCorridorMemoryTicks\n"));
 			Assert.That(row, Does.Contain("        bounds: min=250,max=7500,safety_floor=250,unit=ticks\n"));
 			Assert.That(row, Does.Contain("        prior: 1500\n"));

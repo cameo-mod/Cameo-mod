@@ -1443,7 +1443,7 @@ learnables:
         switch: unscheduled
         state: wired_inert_without_provider
     crawl.corridor_memory_ticks:
-        rank: 300
+        rank: 310
         name: Oldest memory (ticks since the region's newest sighting) the crawl's route reading counts as threat; older memory is unknown (CRAWL FULL COMMIT S3 D5 ii, review ruling B1 b, ablation row crawl_admission_corridor)
         owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlAdmissionGate.cs:ExpansionPlannerBotModule; CrawlAdmissionRule.cs:CrawlAdmissionRule
         knob: CrawlCorridorMemoryTicks
