@@ -163,6 +163,20 @@ namespace OpenRA.Mods.Cameo.Traits
 			public long Calls;
 			public long MaxTicks;
 			public long Over10Ms;
+
+			// 2c (a): uncapped 5 ms counts; the after-10 count skips the first 10 world ticks (PERF RULE: a start spike is excluded).
+			public long Over5Ms;
+			public long Over5MsAfter10;
+
+			// 2c (b): bytes allocated inside the BotTick call. Thread = GC.GetAllocatedBytesForCurrentThread (exclusive per module: the
+			// call spans never nest, so a parent never counts a child). Process = GC.GetTotalAllocatedBytes, which also sees the log
+			// worker and other threads, so it is only a cross-check. Calls made after the game ended go to the Go* fields only.
+			public long AllocBytes;
+			public long AllocMaxBytes;
+			public long AllocProcBytes;
+			public long GoCalls;
+			public long GoTicks;
+			public long GoAllocBytes;
 		}
 
 		readonly Dictionary<IBotTick, ModuleStat> moduleWindow = [];
@@ -172,6 +186,17 @@ namespace OpenRA.Mods.Cameo.Traits
 		// SPIKE-FRANS-01: the cost of the bot tick now running, so a spike line can split it into modules, order drain and the rest.
 		long tickModuleTicks;
 		readonly List<(string Name, long Ticks)> tickModuleCalls = [];
+
+		// 2c (d): the bot's own overhead per visit = whole visit - modules - order drain (queue delivery, scheduler visit, probes, PerfSample).
+		// No module timer sees it. Window and game totals; the game-over share is kept apart like the module allocation.
+		long overheadWindowTicks;
+		long overheadWindowVisits;
+		long overheadWindowMaxTicks;
+		long overheadTotalTicks;
+		long overheadTotalVisits;
+		long overheadTotalMaxTicks;
+		long overheadGoTicks;
+		long overheadGoWindowTicks;
 
 		// A snapshot of the GC counters: a spike line says whether a collection ran inside the timed span (every AI shares the one process).
 		readonly struct GcStamp
@@ -919,10 +944,14 @@ namespace OpenRA.Mods.Cameo.Traits
 					for (var i = 0; i < calls; i++)
 					{
 						var gcStart = GcStamp.Now();
+						var allocThreadStart = GC.GetAllocatedBytesForCurrentThread();
+						var allocProcStart = GC.GetTotalAllocatedBytes(false);
 						var started = Stopwatch.GetTimestamp();
 						t.BotTick(this);
 						var took = Stopwatch.GetTimestamp() - started;
-						RecordModuleCall(t, Stopwatch.GetTimestamp() - started, gcStart);
+						var allocThread = GC.GetAllocatedBytesForCurrentThread() - allocThreadStart;
+						var allocProc = GC.GetTotalAllocatedBytes(false) - allocProcStart;
+						RecordModuleCall(t, took, gcStart, allocThread, allocProc);
 						if (moduleLogOn)
 						{
 							RecordModuleLog(m, took);
@@ -961,11 +990,17 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		string ModuleLabel(IBotTick t) => issuerOf.TryGetValue(t, out var n) ? n : t.GetType().Name;
 
-		void RecordModuleCall(IBotTick t, long ticks, GcStamp gcStart)
+		void RecordModuleCall(IBotTick t, long ticks, GcStamp gcStart, long allocThread, long allocProc)
 		{
 			var over10 = ticks * 1000 >= 10 * Stopwatch.Frequency ? 1 : 0;
-			Bump(moduleWindow, t, ticks, over10);
-			Bump(moduleTotal, t, ticks, over10);
+			var over5 = ticks * 1000 >= 5 * Stopwatch.Frequency;
+
+			// 2c: the game-over ticks (world.IsGameOver) are a bucket of their own: the post-game cleanup must not read as play-time cost.
+			// The first 10 world ticks are a start spike (PERF RULE) and stay out of the after-10 count.
+			var over = world.IsGameOver;
+			var after10 = !over && world.WorldTick > 10;
+			Bump(moduleWindow, t, ticks, over10, over5, after10, allocThread, allocProc, over);
+			Bump(moduleTotal, t, ticks, over10, over5, after10, allocThread, allocProc, over);
 
 			// SPIKE-FRANS-01: every AI shares one client index and prints the same player name, so the seat is its internal name and actor id.
 			tickModuleTicks += ticks;
@@ -981,6 +1016,25 @@ namespace OpenRA.Mods.Cameo.Traits
 		// probes) that the per-module timers never saw, with the three costliest module calls and the GC delta.
 		void ReportTickSpike(long totalTicks, long drainTicks, GcStamp gcStart)
 		{
+			// 2c (d): the overhead no module timer sees. Accumulated for every bot tick (not only spikes).
+			var overhead = Math.Max(0, totalTicks - tickModuleTicks - drainTicks);
+			if (world.IsGameOver)
+			{
+				overheadGoTicks += overhead;
+				overheadGoWindowTicks += overhead;
+			}
+			else
+			{
+				overheadWindowTicks += overhead;
+				overheadWindowVisits++;
+				overheadTotalTicks += overhead;
+				overheadTotalVisits++;
+				if (overhead > overheadWindowMaxTicks)
+					overheadWindowMaxTicks = overhead;
+				if (overhead > overheadTotalMaxTicks)
+					overheadTotalMaxTicks = overhead;
+			}
+
 			if (info.ModuleSpikeLogMs > 0 && totalTicks * 1000 >= info.ModuleSpikeLogMs * Stopwatch.Frequency)
 			{
 				var worst = string.Join(", ", tickModuleCalls.OrderByDescending(c => c.Ticks).Take(3)
@@ -995,17 +1049,39 @@ namespace OpenRA.Mods.Cameo.Traits
 			tickModuleCalls.Clear();
 		}
 
-		static void Bump(Dictionary<IBotTick, ModuleStat> map, IBotTick t, long ticks, int over10)
+		static void Bump(Dictionary<IBotTick, ModuleStat> map, IBotTick t, long ticks, int over10, bool over5, bool after10,
+			long allocThread, long allocProc, bool gameOver)
 		{
 			if (!map.TryGetValue(t, out var s))
 				map[t] = s = new ModuleStat();
+
+			// Game-over calls (world.IsGameOver) go ONLY to the go_* bucket: total_ms, calls, max_ms, ge10ms, ge5ms, ge5ms_after10 and alloc_* are play time alone.
+			if (gameOver)
+			{
+				s.GoCalls++;
+				s.GoTicks += ticks;
+				s.GoAllocBytes += allocThread;
+				return;
+			}
 
 			s.Ticks += ticks;
 			s.Calls++;
 			s.Over10Ms += over10;
 			if (ticks > s.MaxTicks)
 				s.MaxTicks = ticks;
+
+			if (over5)
+				s.Over5Ms++;
+			if (over5 && after10)
+				s.Over5MsAfter10++;
+
+			s.AllocBytes += allocThread;
+			s.AllocProcBytes += allocProc;
+			if (allocThread > s.AllocMaxBytes)
+				s.AllocMaxBytes = allocThread;
 		}
+
+		static double Kb(long bytes) => bytes / 1024.0;
 
 		// Into the existing perf log (Logs/perf.log) and, for the window line, the debug log. DEV builds only.
 		// Window (every ModulePerfReportIntervalTicks): one line with the top ModulePerfReportTop modules.
@@ -1031,18 +1107,36 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				foreach (var m in rows)
 					Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
-						"{0} scope=game module={1} total_ms={2:F1} calls={3} max_ms={4:F2} ge10ms={5}",
-						head, m.Name, Ms(m.Stat.Ticks), m.Stat.Calls, Ms(m.Stat.MaxTicks), m.Stat.Over10Ms));
+						"{0} scope=game module={1} total_ms={2:F1} calls={3} max_ms={4:F2} ge10ms={5}"
+						+ " ge5ms={6} ge5ms_after10={7} alloc_kb={8:F0} alloc_max_kb={9:F0} alloc_proc_kb={10:F0} go_calls={11} go_ms={12:F1} go_alloc_kb={13:F0}",
+						head, m.Name, Ms(m.Stat.Ticks), m.Stat.Calls, Ms(m.Stat.MaxTicks), m.Stat.Over10Ms,
+						m.Stat.Over5Ms, m.Stat.Over5MsAfter10, Kb(m.Stat.AllocBytes), Kb(m.Stat.AllocMaxBytes), Kb(m.Stat.AllocProcBytes),
+						m.Stat.GoCalls, Ms(m.Stat.GoTicks), Kb(m.Stat.GoAllocBytes)));
+
+				// One row for the time no module timer sees (2c d): whole bot tick - modules - order drain.
+				Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
+					"{0} scope=game module=ModularBot.overhead total_ms={1:F1} calls={2} max_ms={3:F2} go_ms={4:F1}",
+					head, Ms(overheadTotalTicks), overheadTotalVisits, Ms(overheadTotalMaxTicks), Ms(overheadGoTicks)));
 			}
 			else
 			{
 				var top = string.Join(", ", rows.Take(info.ModulePerfReportTop).Select(m => string.Format(
-					System.Globalization.CultureInfo.InvariantCulture, "{0}={1:F1}ms/{2}c/max{3:F2}/ge10:{4}",
-					m.Name, Ms(m.Stat.Ticks), m.Stat.Calls, Ms(m.Stat.MaxTicks), m.Stat.Over10Ms)));
+					System.Globalization.CultureInfo.InvariantCulture, "{0}={1:F1}ms/{2}c/max{3:F2}/ge10:{4}/ge5:{5}/ge5a10:{6}/akb:{7:F0}/akmax:{8:F0}/go:{9}c,{10:F0}kb",
+					m.Name, Ms(m.Stat.Ticks), m.Stat.Calls, Ms(m.Stat.MaxTicks), m.Stat.Over10Ms,
+					m.Stat.Over5Ms, m.Stat.Over5MsAfter10, Kb(m.Stat.AllocBytes), Kb(m.Stat.AllocMaxBytes), m.Stat.GoCalls, Kb(m.Stat.GoAllocBytes))));
 				var line = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} scope=window total_ms={1:F1} calls={2} top: {3}",
 					head, rows.Sum(m => Ms(m.Stat.Ticks)), rows.Sum(m => m.Stat.Calls), top);
 				Log.Write("perf", line);
 				Log.Write("debug", line);
+
+				// 2c (d): the overhead of the window as its own row, so the top list and its format stay as they were.
+				Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
+					"{0} scope=window_overhead overhead_ms={1:F1} ticks={2} max_ms={3:F2} go_ms={4:F1}",
+					head, Ms(overheadWindowTicks), overheadWindowVisits, Ms(overheadWindowMaxTicks), Ms(overheadGoWindowTicks)));
+				overheadGoWindowTicks = 0;
+				overheadWindowTicks = 0;
+				overheadWindowVisits = 0;
+				overheadWindowMaxTicks = 0;
 				moduleWindow.Clear();
 			}
 		}
