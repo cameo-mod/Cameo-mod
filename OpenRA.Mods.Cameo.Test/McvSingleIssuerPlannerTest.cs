@@ -228,7 +228,8 @@ namespace OpenRA.Mods.Cameo.Test
 			// The wiring: the flag is read once, the lease is taken before a true answer (C4), and the next answer is compared with the open plan.
 			var revoked = Section(Bots("ExpansionPlannerBotModule.McvIssuer.cs"), "bool IBotMcvExpansionSiteProvider.McvPlanRevoked(Actor mcv)", "bool EnsureMcvLease(Actor mcv)");
 			var take = revoked.IndexOf("!mcvIssuer.TakeRevoke(mcv.ActorID)", StringComparison.Ordinal);
-			var lease = revoked.IndexOf("EnsureMcvLease(mcv);", StringComparison.Ordinal);
+			// MCV-LEASE-DEFER-01: a refused claim returns false before the armed answer (no ladder clock, no hand-out, no gate-refused Stop).
+			var lease = revoked.IndexOf("if (!EnsureMcvLease(mcv))\n\t\t\t\treturn false;", StringComparison.Ordinal);
 			var next = revoked.IndexOf("var next = McvArmedAnswer(mcv);", StringComparison.Ordinal);
 			var differs = revoked.IndexOf("var revoke = McvIssuerLease.Differs(open, next);", StringComparison.Ordinal);
 			Assert.That(take, Is.GreaterThan(0));

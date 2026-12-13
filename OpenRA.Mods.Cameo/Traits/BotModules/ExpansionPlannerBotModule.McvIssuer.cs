@@ -118,7 +118,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			// C4: the manager's Stop that follows a true answer drains under the lease, so take it first (the abort ended the book entry and parted it).
-			EnsureMcvLease(mcv);
+			// MCV-LEASE-DEFER-01 (Sonnet F1): a refused claim does not revoke. Another owner holds the MCV, so a Stop would only be refused at the gate,
+			// and the armed answer below would count a ladder clock and a hand-out for a plan nobody can run; the manager's plan closes as Abandoned later.
+			if (!EnsureMcvLease(mcv))
+				return false;
 
 			// M2: revoke only when the next answer differs from the open plan; the same plan would only stop and restart the MCV.
 			// Fable 3a review point (a), known and kept: this runs a full armed answer, so TrackMcvHandout counts one extra hand-out per abort (rung 1, and
