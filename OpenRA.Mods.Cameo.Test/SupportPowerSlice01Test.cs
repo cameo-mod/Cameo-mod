@@ -153,7 +153,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// a scan that ran over several ticks is checked once more at its end; a one-tick scan is not (it is the engine's loop)
 			Assert.That(m, Does.Contain("var found = run.Scan.HasBest && (run.Scan.StartTick == now || StillWorthIt(sp, run, decision));"));
-			Assert.That(m, Does.Contain("Legal(run.Scan.Best, decision) &&\n\t\t\t(sp.Info.Cost == 0 || playerResource.Cash + playerResource.Resources >= sp.Info.Cost) &&\n\t\t\tdecision.GetAttractiveness(run.BestPos, player) >= decision.MinimumAttractiveness;"),
+			Assert.That(m, Does.Contain("Legal(run.Scan.Best, decision) &&\n\t\t\tCashLedger.CanPayNow(CashLedger.Bank(playerResource), sp.Info.Cost) &&\n\t\t\tdecision.GetAttractiveness(run.BestPos, player) >= decision.MinimumAttractiveness;"),
 				"still a legal candidate, still affordable, still attractive");
 			Assert.That(Source("mods/Cameo/Traits/ModularBot.cs"), Does.Not.Contain("\"SupportPowerSliceBotModule\""), "world-tick waits: never in the EngineReplay list");
 

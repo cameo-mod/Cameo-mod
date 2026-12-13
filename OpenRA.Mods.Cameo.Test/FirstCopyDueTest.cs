@@ -135,7 +135,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var half = RepoFile(Bots + "UnitBuilderBotModuleCA.FirstCopyDue.cs");
 			Assert.That(half, Does.Contain("bool FirstDueHasIncome() => !RefreshHarvesterCounts() || harvestersLive > 0;"), "income = a live harvester; no harvester module = assumed");
-			Assert.That(half, Does.Contain("FirstCopyDue.Alive(playerResources.GetCashAndResources(), RollParameters.FirstDueCash, FirstDueHasIncome())"));
+			Assert.That(half, Does.Contain("FirstCopyDue.Alive(CashLedger.Bank(playerResources), RollParameters.FirstDueCash, FirstDueHasIncome())"));
 			Assert.That(half, Does.Not.Contain("Random").And.Not.Contain("BotRng"), "no random number in the due service");
 			Assert.That(half, Does.Contain("const int FirstCopySweepTicks = 25;").And.Contain("FirstCopyDue.Step(rollDueAt[name], now, alive)"), "a sweep credits the time since the last advance");
 		}

@@ -140,7 +140,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(row, Does.Not.Contain("BotRng"), "no random draw");
 
 			var u = Source(Dir + "UnitBuilderBotModuleCA.cs");
-			Assert.That(u, Does.Contain("cachedUnpaid = UnitUnpaidScan();"), "one scan body, cached per world tick as before");
+			Assert.That(u, Does.Contain("long UnpaidQueuedCost() => cashBook.Unpaid(UnitUnpaidScope());"), "one figure, cached per world tick in the player's CashBook (CASH-ONE-01 S2)");
 			Assert.That(u, Does.Contain("CashLedgerRow(); // CONSOLIDATE-03 P2 (b), DEV only"));
 			Assert.That(u, Does.Contain("CashRefused(batch, cost, depthQueue && held > 0, unpaidQueued); // CONSOLIDATE-03 P2 (b), DEV only"));
 
@@ -153,11 +153,11 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheFoldSitesReadTheLedger()
 		{
 			var p = Source(Dir + "BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs");
-			Assert.That(p, Does.Contain("Bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep),"));
+			Assert.That(p, Does.Contain("Bank = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep),"));
 			Assert.That(p, Does.Contain("if (!CashLedger.AdmitStage(s.Paygo, c.Stage, s.Bank, startCost, a6Reserve))"));
 
 			var d = Source(Dir + "BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01Defence.cs");
-			Assert.That(d, Does.Contain("var bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep);"));
+			Assert.That(d, Does.Contain("var bank = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep);"));
 
 			var u = Source(Dir + "UnitBuilderBotModuleCA.cs");
 			Assert.That(u, Does.Contain("? CashLedger.UnitReserve(botLimits.Info.ProductionCashReserve, BotPersonalityLeads.Lean(leadProviders, \"steamroller\"), UnitReserveExclOn)\n\t\t\t\t: -1;"));

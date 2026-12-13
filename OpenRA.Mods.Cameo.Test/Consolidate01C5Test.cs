@@ -249,7 +249,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(s4, Does.Contain("if (!EarlyDefenceWanted())\n\t\t\t\tyield break;"));
 			Assert.That(s4, Does.Contain("EarlyDefencePlan.Count(botLimits != null ? botLimits.Info.ArmyShareTargetPermille : -1, b.AntiRushBaseMin, b.AntiRushBaseMax)"));
 			Assert.That(s4, Does.Contain("EarlyDefencePlan.Wanted(hasProduction, EarlyDefenceHave(), EarlyDefenceCount())"));
-			Assert.That(s4, Does.Contain("var bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep);"), "CONSOLIDATE-03 P2 (a): the ledger bank = SweepBank");
+			Assert.That(s4, Does.Contain("var bank = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep);"), "CONSOLIDATE-03 P2 (a): the ledger bank = SweepBank");
 			Assert.That(s4, Does.Contain("baseBuilder.ProductionCost(queue, info) > bank"), "only a set member the bank pays now: the K bound is not spent on unaffordable types");
 			Assert.That(s4, Does.Contain("AntiRushCA.Order(candidates, AntiRushStageMaxCandidates)"));
 			Assert.That(d, Does.Contain("const int AntiRushStageMaxCandidates = 3;"));
