@@ -213,5 +213,57 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(enemy.Get(4, () => 9), Is.EqualTo(3));
 			Assert.That(enemy.Get(5, () => 9), Is.EqualTo(9));
 		}
+
+		// B1: a reset drops the value, so the same tick computes again (UB's own tick starts with a reset).
+		[Test]
+		public void AResetDropsTheTickValueSoTheSameTickComputesAgain()
+		{
+			var cache = new TickCacheCA<int>();
+			Assert.That(cache.Get(7, () => 2), Is.EqualTo(2));
+			cache.Reset();
+			Assert.That(cache.Get(7, () => 5), Is.EqualTo(5), "a reset makes the same tick read again");
+		}
+
+		// B2 (Orchestrator 12-13): the tally helper against the old count formula on seeded random inputs. The old formula counted, per name,
+		// the owned actors, the queued items and the reservations; the tally holds the first two per name and the reservations are summed live.
+		[Test]
+		public void TheTallyHelperEqualsTheOldFormulaOnRandomInputs()
+		{
+			var random = new Random(20261213);
+			var checkedNames = Names.Concat(new[] { "absent" }).ToArray();
+			for (var round = 0; round < 2000; round++)
+			{
+				var owned = new List<string>();
+				for (var i = random.Next(0, 12); i > 0; i--)
+					owned.Add(Names[random.Next(Names.Length)]);
+
+				var queued = new List<string>();
+				for (var i = random.Next(0, 8); i > 0; i--)
+					queued.Add(Names[random.Next(Names.Length)]);
+
+				// two reservers, each with a random count per name
+				var reservers = new Dictionary<string, int>[2];
+				for (var j = 0; j < reservers.Length; j++)
+				{
+					reservers[j] = new Dictionary<string, int>(StringComparer.Ordinal);
+					foreach (var name in checkedNames)
+						reservers[j][name] = random.Next(0, 4);
+				}
+
+				var tally = new Dictionary<string, int>(StringComparer.Ordinal);
+				foreach (var item in owned)
+					BuildLimitTallyCA.CountOwned(tally, item);
+
+				foreach (var item in queued)
+					BuildLimitTallyCA.CountOwned(tally, item);
+
+				foreach (var name in checkedNames)
+				{
+					var reserved = reservers.Sum(r => r[name]);
+					var oldFormula = owned.Count(n => n == name) + queued.Count(n => n == name) + reserved;
+					Assert.That(BuildLimitTallyCA.CountFor(tally, name, reserved), Is.EqualTo(oldFormula), "round " + round + " name " + name);
+				}
+			}
+		}
 	}
 }

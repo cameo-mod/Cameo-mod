@@ -32,5 +32,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			return value;
 		}
+
+		// B1 (Orchestrator 12-13): drops the value, so the next read computes again whatever the tick. UB's own tick calls this first (BotTick).
+		public void Reset() => filled = false;
 	}
 }

@@ -48,9 +48,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void CanBuildMoreOfAircraftReadsTheTickCachesNotTheWorld()
 		{
 			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
-			Assert.That(u, Does.Contain("var alliedAircraft = AlliedAircraftNow();"));
-			Assert.That(u, Does.Contain("var queued = CountQueued ? QueuedAircraftNow(!Info.MaintainAirSuperiority || !isAirToAir) : null;"));
-			Assert.That(u, Does.Contain("var numEnemyAirThreatUnits = EnemyAirThreatCountNow();"));
+			Assert.That(u, Does.Contain("var alliedAircraft = AlliedAircraftNow(live);"));
+			Assert.That(u, Does.Contain("var queued = CountQueued ? QueuedAircraftNow(!Info.MaintainAirSuperiority || !isAirToAir, live) : null;"));
+			Assert.That(u, Does.Contain("var numEnemyAirThreatUnits = EnemyAirThreatCountNow(live);"));
 			Assert.That(u, Does.Not.Contain("var alliedAircraft = AIUtils.GetActorsWithTrait<Aircraft>(player.World)"));
 		}
 
@@ -59,12 +59,38 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
 			Assert.That(u, Does.Contain("readonly TickCacheCA<List<Actor>> alliedAircraftCache = new();"));
-			var allied = Section(u, "List<Actor> AlliedAircraftNow()", "List<string> QueuedAircraftNow(bool ownOnly)");
-			Assert.That(allied, Does.Contain("alliedAircraftCache.Get(world.WorldTick"));
-			var queued = Section(u, "List<string> QueuedAircraftNow(bool ownOnly)", "int EnemyAirThreatCountNow()");
+			var allied = Section(u, "List<Actor> AlliedAircraftNow(bool live)", "List<string> QueuedAircraftNow(bool ownOnly, bool live)");
+			Assert.That(allied, Does.Contain("live ? WalkAlliedAircraft() : alliedAircraftCache.Get(world.WorldTick, WalkAlliedAircraft);"));
+			var queued = Section(u, "List<string> QueuedAircraftNow(bool ownOnly, bool live)", "int EnemyAirThreatCountNow(bool live)");
+			Assert.That(queued, Does.Contain("live ? QueuedAircraft(ownOnly) :"));
 			Assert.That(queued, Does.Contain("(ownOnly ? queuedOwnAircraftCache : queuedAllAircraftCache).Get(world.WorldTick"));
-			Assert.That(u, Does.Contain("int EnemyAirThreatCountNow() => enemyAirThreatCache.Get(world.WorldTick, EnemyAirThreatCount);"));
+			Assert.That(u, Does.Contain("int EnemyAirThreatCountNow(bool live) => live ? EnemyAirThreatCount() : enemyAirThreatCache.Get(world.WorldTick, EnemyAirThreatCount);"));
 			Assert.That(u, Does.Not.Contain("AircraftScanTickRoll"), "the hand-rolled tick fields are gone");
+		}
+
+		// B1 (Orchestrator 12-13): the caches are dropped at the start of UB's own tick, so a read made earlier in the world tick cannot stand in.
+		[Test]
+		public void UbsOwnTickDropsTheAircraftCachesBeforeItsPass()
+		{
+			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
+			var tick = Section(u, "void IBotTick.BotTick(IBot bot)", "void BotTickVisit(IBot bot)");
+			Assert.That(tick, Does.Contain("ResetAircraftTickCaches();"));
+			Assert.That(tick.IndexOf("ResetAircraftTickCaches();", StringComparison.Ordinal),
+				Is.LessThan(tick.IndexOf("UbVisitBegin();", StringComparison.Ordinal)), "the reset comes before the visit");
+			var reset = Section(u, "void ResetAircraftTickCaches()", "List<Actor> WalkAlliedAircraft()");
+			foreach (var cache in new[] { "alliedAircraftCache", "queuedOwnAircraftCache", "queuedAllAircraftCache", "enemyAirThreatCache" })
+				Assert.That(reset, Does.Contain(cache + ".Reset();"), cache);
+		}
+
+		// B1: the outside entry (SquadManager, AirStatesCA) reads live; only UB's own calls (live: false) use the tick caches.
+		[Test]
+		public void TheOutsideAircraftEntryReadsLiveNotThroughTheTickCaches()
+		{
+			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
+			var entry = Section(u, "bool IBotAircraftBuilder.CanBuildMoreOfAircraft(ActorInfo actorInfo)", "bool CanBuildMoreOfAircraft(ActorInfo actorInfo) =>");
+			Assert.That(entry, Does.Contain("return CanBuildMoreOfAircraft(actorInfo, 0, live: true);"));
+			Assert.That(entry, Does.Not.Contain("Cache"));
+			Assert.That(u, Does.Contain("bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta, bool live = false)"));
 		}
 
 		static string Section(string text, string from, string to)

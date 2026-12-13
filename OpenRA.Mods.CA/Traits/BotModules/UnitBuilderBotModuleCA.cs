@@ -1635,6 +1635,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void IBotTick.BotTick(IBot bot)
 		{
+			// B1 (Orchestrator 12-13): UB's own tick starts with the aircraft tick caches dropped, so a value read earlier in this world tick
+			// (an outside caller, before MasterAi's fog refresh) never stands in for this tick's reads.
+			ResetAircraftTickCaches();
 			UbVisitBegin();
 			costCache.BeginVisit(CostCacheOn);
 			BotTickVisit(bot);
@@ -4193,16 +4196,19 @@ namespace OpenRA.Mods.CA.Traits
 			activeCompositionProducedValue += unitCost;
 		}
 
+		// B1 (Orchestrator 12-13): the outside entry (SquadManager, AirStatesCA) reads live and never through the tick caches, so a read made
+		// before MasterAi's fog refresh cannot change the air-to-air limit of UB's own tick.
 		bool IBotAircraftBuilder.CanBuildMoreOfAircraft(ActorInfo actorInfo)
 		{
-			return CanBuildMoreOfAircraft(actorInfo);
+			return CanBuildMoreOfAircraft(actorInfo, 0, live: true);
 		}
 
 		bool CanBuildMoreOfAircraft(ActorInfo actorInfo) => CanBuildMoreOfAircraft(actorInfo, 0);
 
 		// U1: pendingDelta = same-class aircraft emitted earlier in this decision batch —
 		// an issued StartProduction has not reached AllQueued yet, so it counts here.
-		bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta)
+		// live: the outside entry's read (no tick cache); UB's own calls read the tick caches.
+		bool CanBuildMoreOfAircraft(ActorInfo actorInfo, int pendingDelta, bool live = false)
 		{
 			var attackAircraftInfo = actorInfo.TraitInfoOrDefault<AircraftInfo>();
 			if (attackAircraftInfo == null)
@@ -4225,12 +4231,12 @@ namespace OpenRA.Mods.CA.Traits
 			var isAirToAir = Info.AirToAirUnits.Contains(actorInfo.Name);
 
 			// One enumeration of our own and allied aircraft (own/allied actors are always visible: not a fog read).
-			var alliedAircraft = AlliedAircraftNow();
+			var alliedAircraft = AlliedAircraftNow(live);
 			var ownAllAircraft = alliedAircraft.Where(a => a.Owner == player).ToList();
 			var ownAircraft = ownAllAircraft.Where(a => a.Info.HasTraitInfo<BuildableInfo>()).ToList();
 
 			// CA F2p2 (71754fc06): aircraft already in a production queue count towards the limit.
-			var queued = CountQueued ? QueuedAircraftNow(!Info.MaintainAirSuperiority || !isAirToAir) : null;
+			var queued = CountQueued ? QueuedAircraftNow(!Info.MaintainAirSuperiority || !isAirToAir, live) : null;
 
 			if (Info.MaintainAirSuperiority)
 			{
@@ -4240,7 +4246,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					currentCount = numAirToAirUnits;
 					var numFriendlyAirToAirUnits = alliedAircraft.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && Info.AirToAirUnits.Contains(a.Info.Name));
-					var numEnemyAirThreatUnits = EnemyAirThreatCountNow();
+					var numEnemyAirThreatUnits = EnemyAirThreatCountNow(live);
 
 					if (CountQueued)
 					{
@@ -4290,21 +4296,31 @@ namespace OpenRA.Mods.CA.Traits
 		// Orchestrator 12-13 (per-candidate scans): CanBuildMoreOfAircraft runs once per candidate, so the allied aircraft, the queued names
 		// per owner scope and the enemy air-threat count are each read once per world tick (TickCacheCA). A bot order shows in no queue
 		// until the next tick, and in-batch emissions are counted by pendingDelta, so within a tick these are the figures each candidate's
-		// walk read.
+		// walk read. B1: ResetAircraftTickCaches drops them at the start of UB's own tick, and the outside entry (live) bypasses them.
 		readonly TickCacheCA<List<Actor>> alliedAircraftCache = new();
 		readonly TickCacheCA<List<string>> queuedOwnAircraftCache = new();
 		readonly TickCacheCA<List<string>> queuedAllAircraftCache = new();
 		readonly TickCacheCA<int> enemyAirThreatCache = new();
 
-		List<Actor> AlliedAircraftNow() =>
-			alliedAircraftCache.Get(world.WorldTick, () => AIUtils.GetActorsWithTrait<Aircraft>(player.World)
-				.Where(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally || a.Owner == player).ToList());
+		void ResetAircraftTickCaches()
+		{
+			alliedAircraftCache.Reset();
+			queuedOwnAircraftCache.Reset();
+			queuedAllAircraftCache.Reset();
+			enemyAirThreatCache.Reset();
+		}
+
+		List<Actor> WalkAlliedAircraft() => AIUtils.GetActorsWithTrait<Aircraft>(player.World)
+			.Where(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally || a.Owner == player).ToList();
+
+		List<Actor> AlliedAircraftNow(bool live) =>
+			live ? WalkAlliedAircraft() : alliedAircraftCache.Get(world.WorldTick, WalkAlliedAircraft);
 
 		// Names of aircraft in production queues, in the same ownOnly scope QueuedAircraft takes.
-		List<string> QueuedAircraftNow(bool ownOnly) =>
+		List<string> QueuedAircraftNow(bool ownOnly, bool live) => live ? QueuedAircraft(ownOnly) :
 			(ownOnly ? queuedOwnAircraftCache : queuedAllAircraftCache).Get(world.WorldTick, () => QueuedAircraft(ownOnly));
 
-		int EnemyAirThreatCountNow() => enemyAirThreatCache.Get(world.WorldTick, EnemyAirThreatCount);
+		int EnemyAirThreatCountNow(bool live) => live ? EnemyAirThreatCount() : enemyAirThreatCache.Get(world.WorldTick, EnemyAirThreatCount);
 
 		// CA F2p2 / DESIGN 19.5 + FOG-AIR-01 (Opus): with ObservedAirThreats the enemy air threats come from the OBSERVED enemy composition
 		// (fog memory) and from nothing else: no provider, or a provider with nothing seen yet, is 0 - never the omniscient world count.
