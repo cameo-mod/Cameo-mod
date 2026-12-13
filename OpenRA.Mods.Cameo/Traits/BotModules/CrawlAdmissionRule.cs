@@ -178,6 +178,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The id of the next admission: 0 after none, then counting up; it wraps to 0 and never goes negative.</summary>
 		public static int NextAdmission(int admission) => admission < 0 || admission == int.MaxValue ? 0 : admission + 1;
 
+		// ---- the early re-plan of one link per admission (Orchestrator ruling on S3-f: no slowdown) ----
+
+		public const int OrderNone = 0;
+		public const int OrderIssued = 1;
+		public const int OrderInProduction = 2;
+
+		/// <summary>
+		/// The watch on the one ordered link. Issued: the order is not in the queue yet. InProduction: it was seen there. The watch fires once, when a link that was seen in
+		/// production is no longer in the queue (placed or cancelled); the planner then plans at once, so the next link gets its fresh safety pass without waiting for the
+		/// regular plan. An order never seen within <paramref name="giveUpTicks"/> ends the watch without firing (the regular plan handles it). At most one fire per order.
+		/// </summary>
+		public static int StepOrder(int state, bool inProduction, int ticksSinceOrder, int giveUpTicks, out bool fire)
+		{
+			fire = false;
+			if (state == OrderIssued)
+				return inProduction ? OrderInProduction : ticksSinceOrder > giveUpTicks ? OrderNone : OrderIssued;
+
+			if (state != OrderInProduction || inProduction)
+				return state == OrderInProduction ? OrderInProduction : OrderNone;
+
+			fire = true;
+			return OrderNone;
+		}
+
 		/// <summary>At the pick: a field whose corridor is contested now is not committed; the next candidate is.</summary>
 		public static bool PickAdmits(in Inputs i) => Admits(i);
 	}

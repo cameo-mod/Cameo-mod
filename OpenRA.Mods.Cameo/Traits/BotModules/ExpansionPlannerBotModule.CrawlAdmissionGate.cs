@@ -10,7 +10,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
@@ -27,6 +29,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	//   - crawl_admission_each_link (D5 "one link per admission"): each plan that publishes the link want opens one admission; the queue's StartProduction order of the wanted link
 	//     uses it, and a further optional link is refused until the next plan publishes the want again (a fresh pass of the safety gate). NW 1v1: one admission per plan, but two
 	//     links per admission, because the queue that held the claim could order again between plans. Exit: the next plan; a mandatory-power link is never refused.
+	//     No slowdown (Orchestrator ruling): when the ordered link leaves its producer's queue the planner plans at once (CrawlEarlyReplanDue, at most once per ordered link),
+	//     so the next link has its fresh safety pass without waiting for the regular plan.
 	// Not in this part (later S3-c parts): the check at each placement, the enemy estimate in the parity gate, and the pick-time check.
 	public partial class ExpansionPlannerBotModule
 	{
@@ -54,8 +58,59 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void IBotExpansionTargetProvider.NoteCrawlLinkOrdered(object owner, string item)
 		{
-			if (LawActive && Info.DriveBaseCrawl && item == wantedLinkBuilding)
-				crawlPaidAdmission = crawlAdmissionId;
+			if (!LawActive || !Info.DriveBaseCrawl || item != wantedLinkBuilding)
+				return;
+
+			crawlPaidAdmission = crawlAdmissionId;
+
+			// The watch for the early re-plan: this order, its producer and its queues (resolved once per order).
+			crawlOrderState = CrawlAdmissionRule.OrderIssued;
+			crawlOrderItem = item;
+			crawlOrderTick = world.WorldTick;
+			crawlOrderQueues = owner is Actor producer && !producer.IsDead ? producer.TraitsImplementing<ProductionQueue>().ToArray() : null;
+		}
+
+		int crawlOrderState = CrawlAdmissionRule.OrderNone;
+		string crawlOrderItem;
+		int crawlOrderTick;
+		ProductionQueue[] crawlOrderQueues;
+
+		/// <summary>
+		/// One link per admission without a slowdown (Orchestrator ruling on S3-f): true on the one tick the ordered link is found gone from its producer's queue after it was
+		/// seen there. The caller plans at once. At most once per ordered link; nothing is watched with the row off or with no order. Cost per tick while an order is watched:
+		/// the queued items of one producer. The regular plan cadence is not touched.
+		/// </summary>
+		bool CrawlEarlyReplanDue()
+		{
+			if (crawlOrderState == CrawlAdmissionRule.OrderNone)
+				return false;
+
+			if (crawlOrderQueues == null || !CrawlAdmissionEachLinkOn)
+			{
+				crawlOrderState = CrawlAdmissionRule.OrderNone;
+				crawlOrderQueues = null;
+				return false;
+			}
+
+			var inProduction = false;
+			for (var i = 0; i < crawlOrderQueues.Length && !inProduction; i++)
+				if (!crawlOrderQueues[i].Actor.IsDead)
+					foreach (var queued in crawlOrderQueues[i].AllQueued())
+						if (queued.Item == crawlOrderItem)
+						{
+							inProduction = true;
+							break;
+						}
+
+			crawlOrderState = CrawlAdmissionRule.StepOrder(crawlOrderState, inProduction, world.WorldTick - crawlOrderTick, Info.ReplanTicks, out var fire);
+			if (crawlOrderState == CrawlAdmissionRule.OrderNone)
+				crawlOrderQueues = null;
+
+#if CAMEO_DEV_LOGGING
+			if (fire)
+				Log.Write("debug", $"AI ({player.ClientIndex}): crawl link {crawlOrderItem} left production at tick {world.WorldTick}: early re-plan (one link per admission)");
+#endif
+			return fire;
 		}
 
 		const int CorridorNodesRefreshTicks = 250;

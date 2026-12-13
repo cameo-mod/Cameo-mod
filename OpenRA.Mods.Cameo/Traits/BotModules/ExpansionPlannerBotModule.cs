@@ -370,7 +370,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_admission_corridor; D5 ii): the contested-front gate reads the highest remembered threat on the crawl route nodes from the farthest",
 			"attached node to the goal, not only at the frontier and the aim. With CrawlCoverAim a link that lands inside own cover passes the guard test. Needs UseCrawlSafety.",
-			"Off = the threat is read at the frontier and the aim.")]
+			"Off = the threat is read at the frontier and the aim.",
+			"Review ruling B1: the route reading never holds a link; beyond the threat at the two ends it only publishes an escort request, and it counts only recent memory (CrawlCorridorMemoryTicks).")]
 		public readonly bool CrawlAdmissionCorridor = false;
 
 		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_admission_each_link; D5 one link per admission): each plan that publishes the crawl link want opens one admission and the",
@@ -4533,7 +4534,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				CoverageTick();
 			SlowCallMark(SlowMarkCoverage);
 
-			if (!ReplanDue(bot))
+			// CRAWL FULL COMMIT S3 (row crawl_admission_each_link): the ordered crawl link left production, so plan now (at most once per ordered link). ReplanDue is still called
+			// exactly once per BotTick call; the regular cadence is not touched. A fire on a regular plan's tick is used up by that plan.
+			var crawlEarlyReplan = CrawlEarlyReplanDue();
+			if (!ReplanDue(bot) && !crawlEarlyReplan)
 				return;
 
 			Replan(bot);

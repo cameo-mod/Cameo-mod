@@ -93,7 +93,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(spent, Is.GreaterThanOrEqualTo(0));
 			Assert.That(allowance, Is.GreaterThan(spent), "a used admission claims nothing on the allowance");
 			Assert.That(Gate(), Does.Contain("CrawlAdmissionEachLinkOn && !mandatory && !CrawlAdmissionRule.AdmissionOpen(crawlAdmissionId, crawlPaidAdmission);"), "mandatory power is never refused");
-			Assert.That(Gate(), Does.Contain("if (LawActive && Info.DriveBaseCrawl && item == wantedLinkBuilding)\n\t\t\t\tcrawlPaidAdmission = crawlAdmissionId;"));
+			Assert.That(Gate(), Does.Contain("if (!LawActive || !Info.DriveBaseCrawl || item != wantedLinkBuilding)\n\t\t\t\treturn;\n\n\t\t\tcrawlPaidAdmission = crawlAdmissionId;"));
 			const string Report = "baseBuilder.RefineryLawProvider()?.NoteCrawlLinkOrdered(queue.Actor, item.Name);";
 			Assert.That(Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs"), Does.Contain(Report));
 			Assert.That(Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain(Report));
@@ -108,6 +108,34 @@ namespace OpenRA.Mods.Cameo.Test
 			var second = CrawlAdmissionRule.NextAdmission(first);
 			Assert.That(CrawlAdmissionRule.AdmissionOpen(second, first), Is.True, "the next plan's admission");
 			Assert.That(CrawlAdmissionRule.NextAdmission(int.MaxValue), Is.EqualTo(0), "never negative");
+		}
+
+		[Test]
+		public void TheOrderedLinkLeavingProductionPlansAtOnceAndOnlyOnce()
+		{
+			// Orchestrator ruling on S3-f: no slowdown. The rule fires once, when a link that was seen in production is gone from the queue.
+			var state = CrawlAdmissionRule.StepOrder(CrawlAdmissionRule.OrderNone, false, 0, 250, out var fire);
+			Assert.That((state, fire), Is.EqualTo((CrawlAdmissionRule.OrderNone, false)), "nothing ordered: nothing watched");
+			state = CrawlAdmissionRule.StepOrder(CrawlAdmissionRule.OrderIssued, false, 3, 250, out fire);
+			Assert.That((state, fire), Is.EqualTo((CrawlAdmissionRule.OrderIssued, false)), "the order is not in the queue yet");
+			state = CrawlAdmissionRule.StepOrder(state, true, 4, 250, out fire);
+			Assert.That((state, fire), Is.EqualTo((CrawlAdmissionRule.OrderInProduction, false)));
+			state = CrawlAdmissionRule.StepOrder(state, true, 900, 250, out fire);
+			Assert.That((state, fire), Is.EqualTo((CrawlAdmissionRule.OrderInProduction, false)), "a slow build is still watched");
+			state = CrawlAdmissionRule.StepOrder(state, false, 901, 250, out fire);
+			Assert.That((state, fire), Is.EqualTo((CrawlAdmissionRule.OrderNone, true)), "left production: plan now");
+			state = CrawlAdmissionRule.StepOrder(state, false, 902, 250, out fire);
+			Assert.That((state, fire), Is.EqualTo((CrawlAdmissionRule.OrderNone, false)), "at most once per ordered link");
+			state = CrawlAdmissionRule.StepOrder(CrawlAdmissionRule.OrderIssued, false, 251, 250, out fire);
+			Assert.That((state, fire), Is.EqualTo((CrawlAdmissionRule.OrderNone, false)), "an order that never arrived ends the watch without a plan");
+
+			// The wiring: the watch is stepped once per BotTick call before the cadence test, and the cadence call stays unconditional.
+			Assert.That(Planner(), Does.Contain("var crawlEarlyReplan = CrawlEarlyReplanDue();\n\t\t\tif (!ReplanDue(bot) && !crawlEarlyReplan)\n\t\t\t\treturn;\n\n\t\t\tReplan(bot);"));
+			var due = Section(Gate(), "bool CrawlEarlyReplanDue()", "const int CorridorNodesRefreshTicks");
+			Assert.That(due, Does.Contain("if (crawlOrderState == CrawlAdmissionRule.OrderNone)\n\t\t\t\treturn false;"), "no order: no queue read");
+			Assert.That(due, Does.Contain("if (crawlOrderQueues == null || !CrawlAdmissionEachLinkOn)"), "row off: the watch ends");
+			Assert.That(due, Does.Contain("CrawlAdmissionRule.StepOrder(crawlOrderState, inProduction, world.WorldTick - crawlOrderTick, Info.ReplanTicks, out var fire);"));
+			Assert.That(due, Does.Not.Contain("world.Actors").And.Not.Contain("FindActorsInCircle"), "one producer's queues only");
 		}
 
 		[Test]
