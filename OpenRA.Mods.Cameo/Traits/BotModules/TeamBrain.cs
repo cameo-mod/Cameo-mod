@@ -339,7 +339,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			core = new ThreatFieldCore(regionCount);
 		}
 
-		/// <summary>The team-memory generation of the published field; int.MinValue before the first complete cycle.</summary>
+		/// <summary>
+		/// The START generation of the last complete cycle (the memory generation the published field was built from); int.MinValue before the
+		/// first complete cycle. With a memory generation that moves every tick it lags by at least one cycle, so a reader must not compare it for
+		/// equality with the memory generation: the gate is "a cycle has published" (M3-d D2 step 1, N1).
+		/// </summary>
 		public int Generation => published;
 
 		public int ThreatAt(int index, bool airborne)

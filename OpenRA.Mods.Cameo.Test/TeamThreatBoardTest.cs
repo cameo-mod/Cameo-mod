@@ -9,7 +9,9 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
@@ -64,6 +66,16 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 
 			return values;
+		}
+
+		static string RepoText(string relative)
+		{
+			var dir = new DirectoryInfo(AppContext.BaseDirectory);
+			while (dir != null && !File.Exists(Path.Combine(dir.FullName, "mod.config")))
+				dir = dir.Parent;
+
+			Assert.That(dir, Is.Not.Null, "repository root (mod.config) not found");
+			return File.ReadAllText(Path.Combine(dir.FullName, relative)).Replace("\r\n", "\n");
 		}
 
 		[Test]
@@ -159,6 +171,51 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(completed, Is.True, "the cycle completes although the generation moved on every call");
 			Assert.That(board.Generation, Is.EqualTo(2), "it publishes the generation it started with");
 			Assert.That(board.ThreatAt(1, false), Is.EqualTo(20), "the values are the started cycle's snapshot");
+		}
+
+		// N3 (Frontrunner, M3-d D2 step 1): a hand-over while the generation moves, with the new writer running the cycle. The hand-over restarts
+		// the open cycle at the new writer's generation; later calls move the generation, and the cycle keeps its start generation to the end.
+		[Test]
+		public void HandOverWhileTheGenerationMovesPublishesTheNewWritersStartGeneration()
+		{
+			var first = Field(new[] { 0, 100, 0, 30 }, alpha: 20, spread: 50);
+			var newWriter = Field(new[] { 80, 0, 60, 10 }, staleness: new[] { 0, 3000, 0, 9000 }, alpha: 20, spread: 50);
+
+			var board = new TeamThreatBoard(4);
+			Assert.That(board.Publish(0, 0, 2, first, 1), Is.False, "member 0 opens generation 2 and takes one step");
+
+			// Member 0 is defeated; member 1 is the lowest living index. Its first call restarts the open cycle at generation 3.
+			Assert.That(board.Publish(1, 1, 3, newWriter, 1), Is.False, "the restarted cycle takes one step");
+			Assert.That(board.Generation, Is.EqualTo(int.MinValue), "a partial restarted cycle is not published");
+
+			// The generation moves on every later call of the new writer.
+			var completed = false;
+			var generation = 4;
+			for (var k = 0; k < 50 && !completed; k++, generation++)
+				completed = board.Publish(1, 1, generation, newWriter, 1);
+
+			Assert.That(completed, Is.True, "the cycle completes although the generation moved on every call");
+			Assert.That(generation, Is.GreaterThan(5), "the generation moved on several of the new writer's calls");
+			Assert.That(board.Generation, Is.EqualTo(3), "it publishes the generation the hand-over restarted it at");
+			Assert.That(board.Publish(0, 1, generation, newWriter, 1), Is.False, "the defeated member 0 cannot publish");
+
+			var single = new TeamThreatBoard(4);
+			var singleDone = false;
+			for (var k = 0; k < 50 && !singleDone; k++)
+				singleDone = single.Publish(0, 0, 3, newWriter, 1);
+
+			Assert.That(singleDone, Is.True);
+			Assert.That(Values(board, 4), Is.EqualTo(Values(single, 4)), "the new writer's snapshot, as a single writer at generation 3 publishes it");
+		}
+
+		// N1 (Frontrunner, M3-d D2 step 1): the reader gets Generation as the start generation of the last complete cycle, which lags the
+		// memory generation. Its gate is "a cycle has published", never equality with the memory generation.
+		[Test]
+		public void TheReaderGatesOnAPublishedCycleNotOnGenerationEquality()
+		{
+			var situation = RepoText("OpenRA.Mods.Cameo/Traits/BotModules/BotSituation.cs");
+			Assert.That(situation, Does.Contain("threatBoard.Generation != int.MinValue"));
+			Assert.That(situation, Does.Not.Contain("threatBoard.Generation =="));
 		}
 
 		[Test]

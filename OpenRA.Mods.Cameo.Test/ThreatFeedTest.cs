@@ -108,6 +108,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(calls, Is.EqualTo(1), "the input is built once per cycle, not per page");
 			Assert.That(board.ThreatAt(1, false), Is.EqualTo(10));
 		}
+
 		[Test]
 		public void BoardServesOnlyWhenItCoversEveryKnownEnemy()
 		{
@@ -115,6 +116,5 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ThreatFeed.CoversEveryEnemy(new[] { "a" }, new[] { "a", "b" }), Is.False, "an uncovered enemy: fail closed");
 			Assert.That(ThreatFeed.CoversEveryEnemy(new string[0], new string[0]), Is.True, "no enemies: nothing to fall back for");
 		}
-
 	}
 }
