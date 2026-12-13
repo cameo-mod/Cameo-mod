@@ -41,7 +41,7 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[TestCase(0, 0, true)]
-		[TestCase(0, 100, true)]
+		[TestCase(0, 100, false)] // pay-as-you-go: an empty bank cannot pay a price of 100 now (only a price of 0 is free)
 		[TestCase(99, 100, false)]
 		[TestCase(100, 100, true)]
 		[TestCase(101, 100, true)]
