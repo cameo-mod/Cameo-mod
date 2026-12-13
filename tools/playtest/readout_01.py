@@ -363,8 +363,9 @@ def m6_pick(segments, game):
 
 
 def m6_perf_runs(lines):
-    """Runs of scope=game rows. A new run starts when a (seat, module) key repeats, or when the tick goes
-    backwards (a game reset). Rows are sorted heaviest-first per seat, so order alone is not a game boundary.
+    """Runs of scope=game rows. A new run starts when a (seat, module) key repeats, or when the tick changes.
+    All seats of one game flush in one GameOver loop at one WorldTick, so a tick change marks the next game
+    (the next game can end later as well as earlier). Rows are sorted heaviest-first per seat, not by game.
     A false split only raises the run count, which fails the one-game-per-launch precondition (rc 2)."""
     runs, cur, keys, last_tick = [], [], set(), None
     for line in lines:
@@ -376,7 +377,7 @@ def m6_perf_runs(lines):
         key = (m.group(1), m.group(2))
         t = TICK_RE.search(line)
         tick = int(t.group(1)) if t else None
-        reset = tick is not None and last_tick is not None and tick < last_tick
+        reset = tick is not None and last_tick is not None and tick != last_tick
         if key in keys or reset:
             runs.append(cur)
             cur, keys = [], set()
@@ -748,7 +749,11 @@ def m6_main(args):
         rc = 0
     else:
         runs = m6_perf_runs(m6_lines(args.perf_log))
-        perf_sel = runs[game_no - 1] if game_no <= len(runs) else []
+        if game_no > len(runs):
+            print(f"chosen game {game_no} has no perf.log segment (perf.log has {len(runs)} run(s)): rc 2",
+                  file=sys.stderr)
+            return 2
+        perf_sel = runs[game_no - 1]
         gc2_rows, writer_proof = None, False
         if args.decision_jsonl:
             rows, _bad = read_rows(args.decision_jsonl)

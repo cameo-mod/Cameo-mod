@@ -392,6 +392,16 @@ class M6SegmentTest(unittest.TestCase):
                  timing("SeatA", "harvester", tick=10), timing("SeatB", "base_builder", tick=10)]
         self.assertEqual(len(ro.m6_perf_runs(lines)), 2)
 
+    def test_later_tick_starts_a_new_run_even_when_the_first_key_is_new(self):
+        # game 1 ends at tick 900; game 2 ends LATER at 1500, its first key (SeatC) is new, and its heavy row
+        # (after10=3) would land in run 1 under the old backwards-only split
+        lines = [timing("SeatA", "base_builder", tick=900), timing("SeatB", "harvester", tick=900),
+                 timing("SeatC", "base_builder", after10=3, tick=1500), timing("SeatD", "harvester", tick=1500)]
+        runs = ro.m6_perf_runs(lines)
+        self.assertEqual(len(runs), 2)
+        self.assertTrue(any("ge5ms_after10=3" in line for line in runs[1]))
+        self.assertFalse(any("ge5ms_after10=3" in line for line in runs[0]))
+
     def test_gate_refuses_a_segment_without_a_start_line(self):
         r = verdict(perf=[timing("SeatA", "base_builder")], allow_window_gen2=False, writer_proof=True,
                     segment_started=False)
