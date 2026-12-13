@@ -50,10 +50,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			|| (parkedUntil.TryGetValue(index, out var fieldUntil) && world.WorldTick < fieldUntil);
 
 		// A goal may be crawled toward when it is not parked, not taken by an MCV or an ally claim, and (while it still needs links) inside the crawl cap of a yard. The start hop window is NOT a term.
-		bool CrawlGoalEligible(FieldScore field, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> teamClaimCenters) =>
-			!CrawlFieldParkedNow(field.Index)
-			&& !CrawlDestinationReserved(field.Center, teamClaimCenters)
-			&& (field.Hops <= 0 || !CrawlBeyondCap(field.Center, yards ?? CrawlAnchorCells(), CrawlMaxDistanceCells()));
+		// crawl_team_goal_claim (C7): for my committed goal the claim centres leave out the sites an ally claimed after my commit (GoalClaimCenters; every other field and the row off: the list as given).
+		bool CrawlGoalEligible(FieldScore field, IReadOnlyList<CPos> yards, IReadOnlyList<CPos> claimCenters)
+		{
+			var teamClaimCenters = GoalClaimCenters(field.Index, claimCenters);
+			return !CrawlFieldParkedNow(field.Index)
+				&& !CrawlDestinationReserved(field.Center, teamClaimCenters)
+				&& (field.Hops <= 0 || !CrawlBeyondCap(field.Center, yards ?? CrawlAnchorCells(), CrawlMaxDistanceCells()));
+		}
 
 		// The yard list and the live claim centres are read once per tick for the admission checks that run outside the replan's own snapshot (the start gate, the active crawl); the spend check takes a fresh read
 		// (fresh = true), as the lookahead's own revalidation does, so a claim that arrived this tick still refuses the link.
@@ -146,6 +150,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var at = scores.FindIndex(s => s.Index == goalIndex);
 			var present = at >= 0;
 			var goal = present ? scores[at] : default;
+
+			// crawl_goal_hold (CRAWL_FULL_COMMIT S2, D4): no challenger is read; the goal ends only when it is reached, gone or blocked.
+			if (CrawlGoalHoldOn)
+				return KeepHeldGoal(goalIndex, present, goal, yards, teamClaimCenters, itinerary);
+
 			var challenger = double.NaN;
 			var challengerIndex = -1;
 			var challengerAt = -1;
@@ -231,12 +240,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (CrawlParityHoldsClock())
 			{
 				crawlProgressTick = crawlParityHold.Freeze(crawlProgressTick, world.WorldTick, CrawlMaxPauseTicks());
+				crawlStarveClock.NotHeld(); // review N4: ticks the parity hold froze are never charged to the own-queue budget as well
 				return true;
 			}
 
-			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock, crawlOwnQueueRefused))
+			// S2-d (audit item 14): with crawl_goal_hold on, a repeated own-queue refusal freezes the clock within a budget per goal; it no longer restarts it for ever.
+			if (CrawlOwnQueueRefusalBounded())
 				return false;
 
+			if (!CrawlGoalCommitOn || CrawlGoal.StallClockRuns(wantedLinkBuilding != null, crawlRefusalRunsClock, crawlOwnQueueRefused))
+			{
+				crawlStarveClock.NotHeld();
+				return false;
+			}
+
+			crawlStarveClock.NoteOwnWork(crawlCommitIndex, world.WorldTick);
 			crawlProgressTick = world.WorldTick;
 			return true;
 		}
@@ -251,7 +269,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!CrawlGoalCommitOn || crawlCommitIndex < 0 || !CrawlDecisionLogOn)
 				return;
 
-			RecordCrawlGoal("crawl_goal_release", reason, crawlCommitIndex, -1, -1, CrawlCommitMarginLearned);
+			RecordCrawlOwnStall(crawlCommitIndex);
+
+			RecordCrawlGoal("crawl_goal_release", HoldReleaseReason(reason), crawlCommitIndex, -1, -1, CrawlCommitMarginLearned);
 		}
 
 		string crawlRefusalKey;

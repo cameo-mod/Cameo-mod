@@ -4783,6 +4783,15 @@ Player:
 		UseSharedFieldTable: true
 		# CRAWL-FIX-E X2 FLAP GUARD (ablation rows crawl_goal_flap_guard and crawl_parity_clock_hold; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3, Leader GO): the goal's challenger is the itinerary entry that is then picked (249 of 407 releases in the 12-09 E playtest were same-plan flaps that reset the stall clock); a same-plan re-commit keeps the clocks; a parity refusal starts the pause clock and holds the stall clock for at most CrawlMaxPause ticks.
 		CrawlGoalFlapGuard: true
+		# CRAWL FULL COMMIT S2, D4 GOAL HOLD (ablation row crawl_goal_hold; CRAWL_FULL_COMMIT_DESIGN_02, USER 12-12 "keep the goal until reached or truly blocked"): no other field takes a committed crawl goal; it ends when reached, gone or blocked. Needs CrawlGoalCommit.
+		CrawlGoalHold: true
+		# CRAWL FULL COMMIT S2, D7 ONE OWNER PER GOAL (ablation row crawl_team_goal_claim; checklist 02 C7/C8): committed crawl goals are published on the team registry; the first committer keeps a field, a stale claim lapses (learned crawl.team_claim_stale_ticks, prior 1500), a reached goal keeps its claim until its refinery stands. Needs CrawlGoalHold.
+		CrawlTeamGoalClaim: true
+		# CRAWL FULL COMMIT S3, D5 CONTESTED-FRONT ADMISSION (ablation rows crawl_cover_aim, crawl_admission_corridor): the parity exemption reads the defence cover at the aim (a tower at the crawl's own head no longer exempts the next link), and the contested-front step asks for an escort (it never holds the link) for a recent remembered threat (learned crawl.corridor_memory_ticks, prior 1500) along the route to the goal; earlier wording:
+		CrawlCoverAim: true
+		CrawlAdmissionCorridor: true
+		# CRAWL FULL COMMIT S3, D5 ONE LINK PER ADMISSION (ablation row crawl_admission_each_link): each plan that publishes the crawl link want admits one ordered link; a further optional link waits for the next plan (NW 1v1: two links per admission).
+		CrawlAdmissionEachLink: true
 		# CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4, Leader GO with K1): the queue probes the crawl's forward search before it claims the link; a proven exhaustion keeps the cash and the QUEUE-BUSY rescue starts the next item (the target parks), and when the rescue finds nothing the link starts as on master if it is affordable with a legal base cell (62 of 128 crawl links in the 12-09 E playtest were paid and then put at a base cell). A found cell is reused at placement.
 		CrawlExhaustedKeepCash: true
 		# CRAWL-LINK-01 F1 PROBE VETO (ablation row crawl_link_probe_veto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): a crawl link the probe proved exhausted is never bought (K1 no longer starts it) and the target parks at the claim. Needs CrawlExhaustedKeepCash.

@@ -261,7 +261,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void S3b_ScoutDrainsBeforeEveryReadAndBeforeItsMembershipChanges()
 		{
 			var scout = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs");
-			Assert.That(Count(scout, "DrainDangerFeed();"), Is.EqualTo(4), "BotTick (after the scan gate), TryPickScoutCell, RememberedEnemyThreatAt, DangerByRegion");
+			Assert.That(Count(scout, "DrainDangerFeed();"), Is.EqualTo(5),
+				"BotTick (after the scan gate), TryPickScoutCell, RememberedEnemyThreatAt, its recent-only overload (CRAWL FULL COMMIT S3-d 98467b650: a new read, so it drains too), DangerByRegion");
 			var botTick = Between(scout, "void IBotTick.BotTick(IBot bot)", "scouts.RemoveAll(");
 			Assert.That(botTick, Does.Contain("DrainDangerFeed();"), "the drain precedes the first membership change of the tick");
 			var respond = Between(scout, "void IBotRespondToAttack.RespondToAttack(", "if (e.Attacker == null");

@@ -477,6 +477,12 @@ namespace OpenRA.Mods.CA.Traits
 		bool TryClaimCrawlLink(object owner, string item, int cost) => true;
 
 		/// <summary>
+		/// CRAWL FULL COMMIT S3 (D5, one link per admission): the queue reports that it issued the StartProduction order of <paramref name="item"/>. The planner marks its
+		/// current admission as used when the item is the published <see cref="WantedLinkBuilding"/>. Default: nothing (classic / switch-off providers).
+		/// </summary>
+		void NoteCrawlLinkOrdered(object owner, string item) { }
+
+		/// <summary>
 		/// CRAWL-SAFETY (FINDINGS_2026-10-12 S3): the name of the armed building the planner wants at the
 		/// crawl frontier before the next link — published while a contested front has no defence cover.
 		/// Null = none (classic, switch off, or the front is covered).

@@ -1050,6 +1050,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 #endif
 
+		// CRAWL FULL COMMIT S3 (ruling B1 b): the same read, counting only regions whose newest sighting is at most maxAgeTicks old. The age is per region (RegionMemory keeps
+		// one LastSeenTick per enemy and region), so a fresh sighting in a region counts everything remembered there; a region nobody looked at for longer counts as unknown.
+		int IBotRegionThreatProvider.RememberedEnemyThreatAt(CPos cell, int maxAgeTicks)
+		{
+			var regions = Situation?.Regions;
+			if (IsTraitDisabled || regions == null)
+				return 0;
+
+			var index = regions.IndexOf(cell);
+			if (index < 0)
+				return 0;
+
+			var tick = player.World.WorldTick;
+			var threat = 0;
+			foreach (var enemyRegions in regions.ByEnemy.Values)
+				if (index < enemyRegions.Length && RecentRegion(enemyRegions[index], tick, maxAgeTicks))
+					threat += RememberedThreatAtRegion(enemyRegions[index], false);
+
+			return threat;
+		}
+
+		internal static bool RecentRegion(RegionMemory.Region region, int tick, int maxAgeTicks) =>
+			region != null && (long)tick - region.LastSeenTick <= maxAgeTicks;
+
 		// CA-2c (§12.6 rule 5): durable per-(enemy, region) failed-siege memory.
 		// RegionMemory is rebuilt every Rebuild, so the counts live here and are
 		// stamped onto the snapshot each pass. Reads apply a staleness window —

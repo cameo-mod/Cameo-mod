@@ -66,10 +66,10 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			var loop = Section(planner, "for (var i = 0; i < resourceMap.GetIndicesLength(); i++)", "SlowCallMark(SlowMarkFields);");
-			Assert.That(loop, Does.Contain("if (!FieldPresent(field != null, field?.ResourceCellsCount ?? 0, initialCells.ContainsKey(i)))\n\t\t\t\t{\n\t\t\t\t\tNoteCrawlGoalDrop(i, CrawlLostCause.Depleted);\n\t\t\t\t\tcontinue;"));
-			Assert.That(loop, Does.Contain("owned += value > 0 ? 1 : 0;\n\t\t\t\t\tNoteCrawlGoalDrop(i, CrawlLostCause.OfTaken(value));\n\t\t\t\t\tcontinue;"));
-			Assert.That(loop, Does.Contain("world.WorldTick < until)\n\t\t\t\t{\n\t\t\t\t\tNoteCrawlGoalDrop(i, CrawlLostCause.Parked);\n\t\t\t\t\tcontinue;"));
-			Assert.That(loop, Does.Contain("world.WorldTick < lossUntil)\n\t\t\t\t{\n\t\t\t\t\tNoteCrawlGoalDrop(i, CrawlLostCause.CrawlParked);\n\t\t\t\t\tcontinue;"));
+			Assert.That(loop, Does.Contain("if (!FieldPresent(field != null, field?.ResourceCellsCount ?? 0, initialCells.ContainsKey(i)))\n\t\t\t\t{\n\t\t\t\t\tNoteCrawlGoalDrop(i, CrawlLostCause.Depleted);\n\t\t\t\t\tHoldCrawlGoalDrop(i, CrawlLostCause.Depleted);\n\t\t\t\t\tcontinue;"));
+			Assert.That(loop, Does.Contain("owned += value > 0 ? 1 : 0;\n\t\t\t\t\tNoteCrawlGoalDrop(i, CrawlLostCause.OfTaken(value));\n\t\t\t\t\tHoldCrawlGoalDrop(i, CrawlLostCause.OfTaken(value));\n\t\t\t\t\tcontinue;"));
+			Assert.That(loop, Does.Contain("world.WorldTick < until)\n\t\t\t\t{\n\t\t\t\t\tNoteCrawlGoalDrop(i, CrawlLostCause.Parked);\n\t\t\t\t\tHoldCrawlGoalDrop(i, CrawlLostCause.Parked);\n\t\t\t\t\tcontinue;"));
+			Assert.That(loop, Does.Contain("world.WorldTick < lossUntil)\n\t\t\t\t{\n\t\t\t\t\tNoteCrawlGoalDrop(i, CrawlLostCause.CrawlParked);\n\t\t\t\t\tHoldCrawlGoalDrop(i, CrawlLostCause.CrawlParked);\n\t\t\t\t\tcontinue;"));
 			Assert.That(loop, Does.Contain("NoteCrawlGoalAllyYield(i, center, allyClaims);\n\t\t\t\tif (YieldToAllyClaim(allyClaims, world.Map.CenterOfCell(center), player.ClientIndex, Info.AllyClaimRadiusCells))"),
 				"the ally note sits in front of the yield it mirrors");
 

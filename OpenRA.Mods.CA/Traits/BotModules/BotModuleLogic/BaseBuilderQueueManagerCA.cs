@@ -1285,6 +1285,7 @@ namespace OpenRA.Mods.CA.Traits
 					baseBuilder.StorageObservation.NoteEmitted(storageReservation, world.WorldTick);
 
 				queuedAt[queue.Actor.ActorID] = (item.Name, world.WorldTick);
+				baseBuilder.RefineryLawProvider()?.NoteCrawlLinkOrdered(queue.Actor, item.Name); // D5: the order uses the planner's admission (one link per admission)
 
 				// RATIO-2X-01: the admitted defence start is recorded for the next few ticks (the order is not an actor or a queue
 				// item yet) and for the first-copy ledger; exempt starts are counted for the DEV log only.
