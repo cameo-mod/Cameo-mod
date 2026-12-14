@@ -261,6 +261,8 @@ effect_classes:
 
   mcv_single_issuer: restraint       # M2-d (M2D_MCV_SINGLE_ISSUER_COMMIT_PLAN_01 section 4): the order gate refuses an MCV order from any issuer but McvExpansionManagerBotModule (before the lease verdict, emergency included) and repair/beacon/scout skip MCVs; the planner's never-wander ladder (rungs 2-4) only answers the manager's ask. Refuses orders modules used to give (sq_one_issuer / uba_harv_crate_exclude precedent)
 
+  mcv_paygo_no_cash: capability  # MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live opportunity only, not the expansion cash. The delay, the opportunity and the single-MCV checks stay.
+
 groups:
   pb_lane_idle:  # LANE-IDLE-01 (row pb_lane_idle): sets LaneIdleOne to the value armed in ai.yaml
     UnitBuilderBotModuleCA:
@@ -935,3 +937,7 @@ groups:
   econ_state_01:                     # PROD-FIX-01 (PT1213_PROD_AUDIT_01 a9f42804, USER 12-14). Needs Pipeline01 (armed in ai.yaml, no group); without it the row is inert. Off = S8, S10 and the QUEUE-BUSY rescue start new production and tech as before.
     BaseBuilderBotModuleCA:
       EconState: true
+
+  mcv_paygo_no_cash:  # MCV-PAYGO-CASH-01: the switch row for the genericbot expansion admission without the cash term. Armed in mods/cameo/ai/ai.yaml (genericbot block) by the arming commit; off = the cash term stays.
+    UnitBuilderBotModuleCA@generic:
+      McvPaygoNoCash: true

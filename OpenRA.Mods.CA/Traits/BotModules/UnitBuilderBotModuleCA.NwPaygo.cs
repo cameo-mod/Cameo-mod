@@ -24,18 +24,21 @@ namespace OpenRA.Mods.CA.Traits
 	//     instead a candidate whose price is at most the bank left this pass gets its roll weight times the affordable multiplier, as the LAST step on the weights.
 	//   harv_paygo: a harvester is always built (no bank minimum on the HARV-01 target path; a waiting harvester request starts before the pause votes, with no price, reserve or share test).
 	//     HarvesterOverCap stays (the Orchestrator's ruling).
-	//   mcv_paygo: a construction-MCV request starts before the pause votes: a REBUILD (no yard) always, an EXPANSION only with the expansion cash (counted as 1000 credits) in hand at that moment;
+	//   mcv_paygo: a construction-MCV request starts before the pause votes: a REBUILD (no yard) always, an EXPANSION only with the expansion cash (counted as 1000 credits) in hand at that moment (MCV-PAYGO-CASH-01: unless mcv_paygo_no_cash is armed, then the opportunity only);
 	//     afterwards it builds pay-as-you-go. At most one MCV in production per bot. A harvester takes a shared free slot before the MCV.
 	// The two numbers are PRIORS of learned values (4-value rule; knobs ub.afford_mult and ub.mcv_expand_cash); until the learnables registry and the IBotLearnedKnobs seam land (the LA02
 	// integration commit) they are the yaml priors, clamped.
 	public partial class UnitBuilderBotModuleCA
 	{
-		AblationLatch ablateUnitAfford, ablateHarvPaygo, ablateMcvPaygo;
+		AblationLatch ablateUnitAfford, ablateHarvPaygo, ablateMcvPaygo, ablateMcvNoCash;
 		bool UnitAffordOn => switchesActive && Info.UnitAffordWeight && !ablateUnitAfford.Off(player, AblationIds.UnitAffordWeight);
 		bool HarvPaygoOn => switchesActive && Info.HarvPaygo && !ablateHarvPaygo.Off(player, AblationIds.HarvPaygo);
 		bool McvPaygoOn => switchesActive && Info.McvPaygo && !ablateMcvPaygo.Off(player, AblationIds.McvPaygo);
 
-		// TODO(LA02, knobs ub.afford_mult / ub.mcv_expand_cash): read through IBotLearnedKnobs with the yaml prior as the fallback once the seam lands.
+		// MCV-PAYGO-CASH-01: true = the expansion admission drops the cash term (mcv_paygo_no_cash). Off in code; armed in the generic block.
+		bool McvNoCashOn => switchesActive && Info.McvPaygoNoCash && !ablateMcvNoCash.Off(player, AblationIds.McvPaygoNoCash);
+
+		// TODO(LA02, knobs ub.afford_mult / ub.mcv_expand_cash): read through IBotLearnedKnobs with the yaml prior as the fallback once the seam lands. ub.mcv_expand_cash is read only while mcv_paygo_no_cash is off (MCV-PAYGO-CASH-01).
 		int AffordPercentNow() => McvPaygoCA.ClampAffordPercent(Info.UnitAffordWeightPercent);
 		int McvExpansionCashNow() => Math.Max(0, Info.McvExpansionCash);
 
@@ -191,7 +194,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var hasLongMcvOpportunity = !hasYard
 				|| player.PlayerActor.TraitsImplementing<IBotMcvExpansionOpportunityProvider>().Any(p => p.HasLongMcvOpportunity());
-			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity);
+			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity, !McvNoCashOn);
 		}
 
 		/// <summary>MCV-DELAY-01: the one yard test. True when no construction yard type is configured, or when a live one of the player's exists. Admission and the paygo MCV delay both read it.</summary>

@@ -7384,13 +7384,15 @@ Player:
 		# NW-REGRESS-01 fix 1 (USER 11-28; Nuclear Winter: 12 Hard seats asked for an expansion MCV 13-33 times each, one was ever queued; the full-price admission starved it and the expensive units).
 		# unit_afford_weight: no unit is excluded for its price (afford/reserve/depth read cost 0); a candidate whose price is at most the bank left gets its roll weight x UnitAffordWeightPercent (prior of the learned multiplier).
 		# harv_paygo: harvesters always built (no bank minimum, waiting requests start before the pause votes); HarvesterOverCap stays.
-		# mcv_paygo: a rebuild (no yard) always, an expansion MCV only with McvExpansionCash (prior of the learned value, counted as 1000) in hand, at most one MCV in production, then pay-as-you-go. genericbot only.
+		# mcv_paygo: a rebuild (no yard) always, an expansion MCV only with McvExpansionCash (prior of the learned value, counted as 1000) in hand, at most one MCV in production, then pay-as-you-go. genericbot only. MCV-PAYGO-CASH-01: with mcv_paygo_no_cash armed (below) the cash term is dropped and an expansion needs only the opportunity.
 		# RC1 (Leader ruling 12-01, R05 rule 3): the three rows ship OFF. They are armed only after a duel PASS in session 2 (a one-line flip each); the value fields stay.
 		UnitAffordWeight: true
 		UnitAffordWeightPercent: 200
 		HarvPaygo: true
 		McvPaygo: true
 		McvExpansionCash: 1000
+		# MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live long-range opportunity only, no cash term. Off in code; armed here (genericbot only).
+		McvPaygoNoCash: true
 		# PROD-BUSY-01 (USER P0: every queue busy while cash > reserve): every factory of every category served on every pass.
 		# Rows pb_all_factories / pb_all_categories; genericbot only (SwitchCondition above).
 		ServeAllFactories: true
