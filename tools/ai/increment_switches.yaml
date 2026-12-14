@@ -85,6 +85,7 @@ effect_classes:
   paygo_upgrade: capability            # M8-CASHGATE-01: no cash reserve and no full-cost test on a paid upgrade; removes a hold, adds none
   paygo_opening_defence: restraint     # M8-CASHGATE-01: the opening defence unit starts without its full cost, but the learned unit cap (prior 3) can refuse units the old starting-cash budget admitted with a large starting cash (M13; Workhorse review 506bcf78 F1)
   paygo_stale_release: capability      # M8-CASHGATE-01: a stale unit hold is released by age alone, whatever the bank
+  ub_capturer_rearm: capability        # ENG-REARM-01 (PT1214-ENG): a consumed capturer type counts as a first copy of the unit roll again (FirstBoost weight) while none is alive or queued and a capturable target is known; it adds a pick, removes none; the capturer cap and interval still apply
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
@@ -948,6 +949,9 @@ groups:
   paygo_stale_release:               # M8-CASHGATE-01 (census section 3). Needs CashLivenessStaleRelease (armed in ai.yaml, no group); without it the row is inert. Off = the release also needs StaleHoldSpareCash banked.
     UnitBuilderBotModuleCA:
       PaygoStaleRelease: true
+  ub_capturer_rearm:                 # ENG-REARM-01 (PT1214-ENG). Needs UnitRoll (armed in ai.yaml, no group); without it the row is inert. Off = the first-copy flag of a capturer type stays a lifetime flag (one engineer, never replaced).
+    UnitBuilderBotModuleCA:
+      CapturerRearm: true
   econ_state_01:                     # PROD-FIX-01 (PT1213_PROD_AUDIT_01 a9f42804, USER 12-14). Needs Pipeline01 (armed in ai.yaml, no group); without it the row is inert. Off = S8, S10 and the QUEUE-BUSY rescue start new production and tech as before.
     BaseBuilderBotModuleCA:
       EconState: true
