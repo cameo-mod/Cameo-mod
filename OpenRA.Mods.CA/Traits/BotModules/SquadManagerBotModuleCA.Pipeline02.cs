@@ -29,6 +29,8 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablateSqJoinWaveMin;
 		AblationLatch ablateSqRepoolClose;
 		AblationLatch ablateArmyRemnant;
+		AblationLatch ablateTlArrivedExact;
+		AblationLatch ablateTlTimeoutEngage;
 		int armyPlanNextTick;
 		ArmyPlan armyPlan = ArmyPlan.Empty;
 		readonly List<ArmyPlanSquad> armyPlanSquads = new();
@@ -431,6 +433,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>TRICKLE-FIX-01 part 3 (row army_remnant): a pushed order's remnant advances only when its own strength passes the WAVE-MIN bars.</summary>
 		internal bool ArmyRemnantWaveMinOn => ArmyOrderEngagedOn && Info.TeamRemnantWaveMinEnabled && !ablateArmyRemnant.Off(Player, AblationIds.ArmyRemnant);
 
+		/// <summary>TRICKLE-FIX-01 R16-01 (row tl_arrived_exact): a squad's arrived value is the value of the units standing at the rally, not pro rata by count.</summary>
+		internal bool TeamLeadArrivedExactOn => Info.TeamArrivedExact && !ablateTlArrivedExact.Off(Player, AblationIds.TlArrivedExact);
+
+		/// <summary>TRICKLE-FIX-01 R16-02 (row tl_timeout_engage): the bar-timeout push also waits for the engage line; a blob still below it regroups.</summary>
+		internal bool TeamTimeoutEngageOn => Info.TeamTimeoutEngage && !ablateTlTimeoutEngage.Off(Player, AblationIds.TlTimeoutEngage);
+
 		/// <summary>The live pushed persistent order this squad was pushed with, or null (none, or the order is done).</summary>
 		TeamLeadOrder ArmyEngagedOrderOf(SquadCA s)
 		{
@@ -548,7 +556,8 @@ namespace OpenRA.Mods.CA.Traits
 			// TRICKLE-FIX-01 F1: the team's idle army is the pool plus what the order already holds (gathered or on the way), the same count TeamLeadPushHeld uses.
 			var pool = teamLeadTeam.Pool(World.WorldTick, Info.TeamLeadPoolMaxAgeTicks);
 			var (committedUnits, committedValue) = order.CommittedTotals();
-			return ArmyWaveMinGroup(System.Math.Max(unitsHangingAroundTheBase.Count, pool.Units + committedUnits), System.Math.Max(value, pool.Value + committedValue));
+			var (joinUnits, joinValue) = TeamLeadCA.JoinPoolTotals(pool.Units, pool.Value, committedUnits, committedValue);
+			return ArmyWaveMinGroup(System.Math.Max(unitsHangingAroundTheBase.Count, joinUnits), System.Math.Max(value, joinValue));
 		}
 
 		/// <summary>

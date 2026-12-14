@@ -5173,6 +5173,8 @@ Player:
 		TeamJoinWaveMinEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -5449,6 +5451,8 @@ Player:
 		TeamJoinWaveMinEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -5721,6 +5725,8 @@ Player:
 		TeamJoinWaveMinEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -5995,6 +6001,8 @@ Player:
 		TeamJoinWaveMinEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -6269,6 +6277,8 @@ Player:
 		TeamJoinWaveMinEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -6540,6 +6550,8 @@ Player:
 		TeamJoinWaveMinEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true

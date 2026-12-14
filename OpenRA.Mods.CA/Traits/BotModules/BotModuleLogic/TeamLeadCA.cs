@@ -543,7 +543,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>TEAM-BLOB-01: the elected leader changed while the order lived: the new leader takes the order over (it is not cancelled).</summary>
 		public void HandOver(string newLeaderKey) => LeaderKey = newLeaderKey;
 
-		readonly Dictionary<object, (long Value, bool Arrived, int Units, int ArrivedUnits)> reports = new();
+		readonly Dictionary<object, (long Value, bool Arrived, int Units, int ArrivedUnits, long ArrivedExact)> reports = new();
 
 		public TeamLeadOrder(int seq, string leaderKey, WPos rally, WPos target, uint targetActorId, int issueTick)
 		{
@@ -644,10 +644,16 @@ namespace OpenRA.Mods.CA.Traits
 		public int LastReportTick = -1;
 
 		/// <param name="arrivedUnits">TEAM-GATHER-02 c2 (tl_join_merge): the units of the squad that stand at the rally; with it (>= 0) arrival is counted per unit (value pro rata), so units merged in at home do not undo the arrival of the rest. -1 = the squad is arrived as a whole (<paramref name="arrived"/>).</param>
-		public void Report(object squad, long value, bool arrived, int units = 0, int arrivedUnits = -1) => reports[squad] = (value, arrived, units, arrivedUnits);
+		/// <param name="arrivedExact">TRICKLE-FIX-01 R16-01 (tl_arrived_exact): the value of the units standing at the rally; -1 = not measured (pro rata by count).</param>
+		public void Report(object squad, long value, bool arrived, int units = 0, int arrivedUnits = -1, long arrivedExact = -1) => reports[squad] = (value, arrived, units, arrivedUnits, arrivedExact);
 
-		static long ArrivedValue(long value, bool arrived, int units, int arrivedUnits) =>
-			arrivedUnits < 0 ? (arrived ? value : 0) : units > 0 ? value * Math.Min(arrivedUnits, units) / units : 0;
+		/// <summary>TRICKLE-FIX-01 F1: the team's idle army for the join gate = the pool plus the units the open order already holds (gathered or on the way).</summary>
+		public static (int Units, long Value) JoinPoolTotals(int poolUnits, long poolValue, int committedUnits, long committedValue) =>
+			(poolUnits + committedUnits, poolValue + committedValue);
+
+		/// <summary>TRICKLE-FIX-01 R16-01: an exact arrived value (when measured) replaces the pro rata share by unit count.</summary>
+		static long ArrivedValue(long value, bool arrived, int units, int arrivedUnits, long arrivedExact) =>
+			arrivedExact >= 0 ? arrivedExact : arrivedUnits < 0 ? (arrived ? value : 0) : units > 0 ? value * Math.Min(arrivedUnits, units) / units : 0;
 
 		// PRESSURE-01 (row pr_gather_stall): since when the order holds no committed unit (-1 = it has units), the best arrived value seen and the tick it was reached.
 		public int EmptySince { get; private set; } = -1;
@@ -684,7 +690,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				units += n;
-				value += ArrivedValue(r.Value, r.Arrived, r.Units, r.ArrivedUnits);
+				value += ArrivedValue(r.Value, r.Arrived, r.Units, r.ArrivedUnits, r.ArrivedExact);
 			}
 
 			return (units, value);
@@ -821,7 +827,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				committed += r.Value;
-				arrived += ArrivedValue(r.Value, r.Arrived, r.Units, r.ArrivedUnits);
+				arrived += ArrivedValue(r.Value, r.Arrived, r.Units, r.ArrivedUnits, r.ArrivedExact);
 			}
 
 			return (committed, arrived);
@@ -850,7 +856,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var n = r.ArrivedUnits < 0 ? (r.Arrived ? r.Units : 0) : Math.Min(r.ArrivedUnits, r.Units);
 				if (n > 0)
-					list.Add((squad, n, ArrivedValue(r.Value, r.Arrived, r.Units, r.ArrivedUnits)));
+					list.Add((squad, n, ArrivedValue(r.Value, r.Arrived, r.Units, r.ArrivedUnits, r.ArrivedExact)));
 			}
 
 			return list;
@@ -915,7 +921,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var r in reports.Values)
 			{
 				committed += r.Value;
-				arrived += ArrivedValue(r.Value, r.Arrived, r.Units, r.ArrivedUnits);
+				arrived += ArrivedValue(r.Value, r.Arrived, r.Units, r.ArrivedUnits, r.ArrivedExact);
 			}
 
 			return (committed, arrived);

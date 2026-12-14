@@ -42,6 +42,10 @@ namespace OpenRA.Mods.CA.Traits
 		// TRICKLE-FIX-01 part 3 (R15-02): a pushed order's remnant advances only with the WAVE-MIN strength; its decisions are the DEV rows army_remnant.
 		public const string ArmyRemnant = "army_remnant";
 
+		// TRICKLE-FIX-01 R16-01 / R16-02 (tl_arrived_exact, tl_timeout_engage).
+		public const string TlArrivedExact = "tl_arrived_exact";
+		public const string TlTimeoutEngage = "tl_timeout_engage";
+
 		// Q6 Step 3: one target order per purpose (MAIN, HARASS, DEFENCE, LOCAL); the squads' own pick, the leader's pick, DF-4 and the defence squads' target follow it.
 		public const string SqTargetPick = "sq_target_pick";
 

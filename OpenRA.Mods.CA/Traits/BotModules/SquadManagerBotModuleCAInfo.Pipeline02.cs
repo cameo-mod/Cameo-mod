@@ -29,6 +29,14 @@ namespace OpenRA.Mods.CA.Traits
 			"where it is. Off = a remnant resumes the attack at any size, as before.")]
 		public readonly bool TeamRemnantWaveMinEnabled = false;
 
+		[Desc("TRICKLE-FIX-01 R16-01 (row tl_arrived_exact; needs the one launcher and TeamLeadJoinMerge): a squad's arrived value at the rally is the value of the units that stand there, " +
+			"not pro rata by count. Off = pro rata, as before.")]
+		public readonly bool TeamArrivedExact = false;
+
+		[Desc("TRICKLE-FIX-01 R16-02 (row tl_timeout_engage; needs the one launcher): the bar-timeout push also waits for the engage line; a blob still below it regroups instead of " +
+			"attacking. Off = the timeout pushes on the bars alone.")]
+		public readonly bool TeamTimeoutEngage = false;
+
 		[Desc("CONSOLIDATE-02: the army plan runs at most once per this many ticks per bot (Step 1 roles).")]
 		public readonly int ArmyPlanTicks = 100;
 
