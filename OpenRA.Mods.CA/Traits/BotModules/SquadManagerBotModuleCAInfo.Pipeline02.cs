@@ -17,6 +17,14 @@ namespace OpenRA.Mods.CA.Traits
 			"with the order phases Gather, Push, Engaged, Done). Off = the old squad code, unchanged.")]
 		public readonly bool SquadPipeline02Enabled = false;
 
+		[Desc("TRICKLE-FIX-01 (row sq_join_wave_min; needs SquadPipeline02Enabled): a follower's pre-push join wave forms only when the whole team's idle pool passes the tier " +
+			"WAVE-MIN bars (units AND value). Off = the seat's own pool at the join floor, as before.")]
+		public readonly bool TeamJoinWaveMinEnabled = false;
+
+		[Desc("TRICKLE-FIX-01 (row sq_repool_close; needs SquadPipeline02Enabled): when a pushed order closes Done (done_spent or done_max_age), its Rush squads hand their units " +
+			"back to the idle pool at once instead of attacking on alone. Off = the squads run out their own fight.")]
+		public readonly bool TeamRepoolOnCloseEnabled = false;
+
 		[Desc("CONSOLIDATE-02: the army plan runs at most once per this many ticks per bot (Step 1 roles).")]
 		public readonly int ArmyPlanTicks = 100;
 

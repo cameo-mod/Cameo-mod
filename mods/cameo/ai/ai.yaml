@@ -5169,6 +5169,9 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -5441,6 +5444,9 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -5709,6 +5715,9 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -5979,6 +5988,9 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -6249,6 +6261,9 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -6516,6 +6531,9 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true

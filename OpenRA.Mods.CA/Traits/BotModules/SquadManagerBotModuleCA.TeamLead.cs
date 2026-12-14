@@ -651,7 +651,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (!rallyFloor)
 					ArmyLivePublishWhy(ready ? "cadence_wait"
-						: readyBlob.Units < System.Math.Max(System.Math.Max(1, Info.TeamLeadJoinMinUnits), barUnits) ? "below_bars_units" : "below_bars_value",
+						: readyBlob.Units <= 0 ? "pool_empty" : readyBlob.Units < System.Math.Max(System.Math.Max(1, Info.TeamLeadJoinMinUnits), barUnits) ? "below_bars_units" : "below_bars_value",
 						now, readyBlob.Units, readyBlob.Value, barUnits, barValue);
 				return;
 			}

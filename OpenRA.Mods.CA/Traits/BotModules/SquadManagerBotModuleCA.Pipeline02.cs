@@ -26,6 +26,8 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablateSqLaunchArbiter;
 		AblationLatch ablateSqOrderEngaged;
 		AblationLatch ablateSqGroupedJoin;
+		AblationLatch ablateSqJoinWaveMin;
+		AblationLatch ablateSqRepoolClose;
 		int armyPlanNextTick;
 		ArmyPlan armyPlan = ArmyPlan.Empty;
 		readonly List<ArmyPlanSquad> armyPlanSquads = new();
@@ -419,6 +421,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		internal bool ArmyGroupedJoinOn => ArmyLaunchArbiterOn && !ablateSqGroupedJoin.Off(Player, AblationIds.SqGroupedJoin);
 
+		/// <summary>TRICKLE-FIX-01 (row sq_join_wave_min): a follower's pre-push join wave also needs the whole team's idle pool to pass the tier WAVE-MIN bars.</summary>
+		internal bool ArmyJoinWaveMinOn => ArmyLaunchArbiterOn && Info.TeamJoinWaveMinEnabled && !ablateSqJoinWaveMin.Off(Player, AblationIds.SqJoinWaveMin);
+
+		/// <summary>TRICKLE-FIX-01 (row sq_repool_close): a pushed order closed Done hands its Rush squads' units back to the idle pool at once.</summary>
+		internal bool ArmyRepoolCloseOn => ArmyLaunchArbiterOn && Info.TeamRepoolOnCloseEnabled && !ablateSqRepoolClose.Off(Player, AblationIds.SqRepoolClose);
+
 		/// <summary>The live pushed persistent order this squad was pushed with, or null (none, or the order is done).</summary>
 		TeamLeadOrder ArmyEngagedOrderOf(SquadCA s)
 		{
@@ -513,7 +521,28 @@ namespace OpenRA.Mods.CA.Traits
 
 			var min = AllInCA.JoinMinUnits(order.AllIn, teamLeadIsLeader && !order.GatherOnly && !order.Extending ? Info.TeamLeadLeaderMinUnits : Info.TeamLeadJoinMinUnits,
 				Info.TeamLeadAllInJoinMinUnits);
-			return unitsHangingAroundTheBase.Count(TeamLeadJoinable) >= min;
+			if (unitsHangingAroundTheBase.Count(TeamLeadJoinable) < min)
+				return false;
+
+			// TRICKLE-FIX-01 (sq_join_wave_min): the seat's own join floor is not enough on its own. The team's idle pool must pass the tier WAVE-MIN bars, so a follower's
+			// group does not leave home before the blob is ready (the per-seat waves of PT-1214 launched at 3 to 6 units, far below the 12-unit tier bar).
+			return !ArmyJoinWaveMinOn || ArmyTeamPoolWaveMin();
+		}
+
+		/// <summary>
+		/// TRICKLE-FIX-01: the team's idle pool (never below the seat's own pool) passes the tier WAVE-MIN bars. A solo bot, or WAVE-MIN off, is true (the old rule).
+		/// </summary>
+		bool ArmyTeamPoolWaveMin()
+		{
+			if (!WaveMinActive || teamLeadTeam == null)
+				return true;
+
+			long value = 0;
+			foreach (var u in unitsHangingAroundTheBase)
+				value += UnitValue(u.Actor);
+
+			var pool = teamLeadTeam.Pool(World.WorldTick, Info.TeamLeadPoolMaxAgeTicks);
+			return ArmyWaveMinGroup(System.Math.Max(unitsHangingAroundTheBase.Count, pool.Units), System.Math.Max(value, pool.Value));
 		}
 
 		/// <summary>
@@ -618,6 +647,22 @@ namespace OpenRA.Mods.CA.Traits
 			order.Close(reason);
 			DiagnosticTeamEvent("team_done", "seq=" + order.Seq + " why=" + reason + " pushed_for=" + (now - order.PushTick) + " engaged=" + (order.EngagedTick >= 0 ? 1 : 0)
 				+ " retargets=" + order.TargetSeq);
+			if (ArmyRepoolCloseOn && (reason == "done_spent" || reason == "done_max_age"))
+				ArmyRepoolPushed(order);
+		}
+
+		/// <summary>TRICKLE-FIX-01 (sq_repool_close): this seat's Rush squads of the closed pushed order give their units back to the idle pool now, instead of attacking on alone.</summary>
+		void ArmyRepoolPushed(TeamLeadOrder order)
+		{
+			foreach (var s in GetSquadsOfType(SquadCAType.Rush).ToList())
+			{
+				if (!s.IsValid || s.TeamPushSeq != order.Seq)
+					continue;
+
+				s.TeamPushSeq = 0;
+				DiagnosticSquadEvent(s, "team_repool", reason: "seq=" + order.Seq);
+				DismissSquad(s);
+			}
 		}
 
 		/// <summary>
