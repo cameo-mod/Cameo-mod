@@ -54,6 +54,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public int Crossed { get; private set; }
 		public int Unattributed { get; private set; }
 
+		/// <summary>M2-d (switch McvSingleIssuer): MCV orders refused because the issuer is not the MCV expansion manager.</summary>
+		public int McvForeignRefused { get; private set; }
+
+		/// <summary>M2-d: MCV orders with no issuer (queued outside a module call) while the switch is on. Allowed, and the DEV check expects 0.</summary>
+		public int McvUnattributed { get; private set; }
+
 		/// <summary>(issuer, holder, verdict) → orders, for the match log.</summary>
 		public IReadOnlyDictionary<(string Issuer, string Holder, BotOrderVerdict Verdict), int> Pairs => pairs;
 
@@ -84,14 +90,33 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					? BotOrderVerdict.Preempt : BotOrderVerdict.Refuse;
 		}
 
-		/// <summary>Decide, count, and return the verdict plus whether this (issuer, holder, verdict) pair is new (log it once).</summary>
+		/// <summary>
+		/// M2-d (switch McvSingleIssuer): true when an MCV order must be refused because its issuer is not the MCV expansion manager. Judged BEFORE
+		/// <see cref="Decide"/>, so neither a lease the issuer holds nor an emergency lets it through. A null issuer (an order queued outside a module call)
+		/// is allowed: a blind refusal could freeze an MCV, so it is counted instead (McvUnattributed). Off, or not an MCV = false.
+		/// </summary>
+		public static bool McvForeignIssuer(bool armed, bool subjectIsMcv, string issuer) =>
+			armed && subjectIsMcv && issuer != null && BotIssuer.TypeOf(issuer) != ExpansionMcvLease.IssuerOwner;
+
+		/// <summary>
+		/// Decide, count, and return the verdict plus whether this (issuer, holder, verdict) pair is new (log it once). `mcvArmed` and `subjectIsMcv`
+		/// (M2-d) apply <see cref="McvForeignIssuer"/> first, the same rule the evaluation applied; both false = exactly as before.
+		/// </summary>
 		public (BotOrderVerdict Verdict, bool FirstOfPair) Judge(string issuer, string holder, bool enforce, bool emergency,
-			ICollection<string> emergencyModules, bool strict = false)
+			ICollection<string> emergencyModules, bool strict = false, bool mcvArmed = false, bool subjectIsMcv = false)
 		{
 			if (issuer == null)
+			{
 				Unattributed++;
+				if (mcvArmed && subjectIsMcv)
+					McvUnattributed++;
+			}
 
-			var verdict = Decide(issuer, holder, enforce, emergency, emergencyModules, strict);
+			var mcvForeign = McvForeignIssuer(mcvArmed, subjectIsMcv, issuer);
+			if (mcvForeign)
+				McvForeignRefused++;
+
+			var verdict = mcvForeign ? BotOrderVerdict.Refuse : Decide(issuer, holder, enforce, emergency, emergencyModules, strict);
 			switch (verdict)
 			{
 				case BotOrderVerdict.Allow: return (verdict, false);

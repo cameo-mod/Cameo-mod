@@ -81,7 +81,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(first, Is.LessThan(u.IndexOf("for (var i = 0; i < Info.UnitQueues.Length; i++)", StringComparison.Ordinal)), "served first on the same batch, before the rotation");
 
 			// an empty deficit queue the normal pick left without a pick takes the best buildable unit (the same idle-floor pick: delays, limits, caps, cash and reserve still apply)
-			Assert.That(u, Does.Contain("if (unit == null && held == 0 && UnitMixOn && UnitMixDeficitQueues().Contains(queue.Info.Type))"));
+			Assert.That(u, Does.Contain("if (unit == null && IsIdleLane(queue, held, batch) && UnitMixOn && UnitMixDeficitQueues().Contains(queue.Info.Type))"));
 			Assert.That(u, Does.Contain("unit = ChooseIdleFloorUnit(queue, shares, skip);"));
 
 			// the pass-level cash floor and the per-unit afford/reserve checks stay in front of / behind it
@@ -120,8 +120,25 @@ namespace OpenRA.Mods.Cameo.Test
 			// X5: a 4-deep tank queue plus a building in flight made available < 0 and refused every infantry item.
 			var u = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
 			Assert.That(u, Does.Contain("var exclBase = UnitMixOn && baseBuilder != null;")); // V07 merge with PROD-FIX-01 F-A (Workhorse): both exclusions in one predicate
-			Assert.That(u, Does.Contain("baseBuilder.Info.BuildingQueues.Contains(t) || baseBuilder.Info.DefenseQueues.Contains(t)"));
-			Assert.That(u, Does.Contain(": SpendCommitmentsCA.UnpaidQueued(world, player);"), "the legacy figure stays when the floor is off");
+			Assert.That(u, Does.Contain("cashBook.Configure(Info.UpgradeServiceQueues, baseBuilder?.Info.BuildingQueues, baseBuilder?.Info.DefenseQueues);"));
+			Assert.That(u, Does.Contain(": (exclBase ? CashScope.ExclBase : CashScope.All);"), "the legacy figure (scope All) stays when both floors are off");
+
+			// F2 (CASH-ONE S2): the scope rules live in CashBook now. The three exclusion lines and the ORDER of the four scans entries are the rule: the index is the CashScope
+			// value, so swapping scans[1] and scans[2] would feed the unit figure the upgrade-only exclusion and let building and defence queues back in.
+			var b = Source("mods/CA/Traits/BotModules/BotModuleLogic/CashBook.cs");
+			Assert.That(b, Does.Contain("excludesUpgrades = t => Array.IndexOf(upgradeQueues, t) >= 0;"));
+			Assert.That(b, Does.Contain("excludesBase = t => buildingQueues.Contains(t) || defenceQueues.Contains(t);"));
+			Assert.That(b, Does.Contain("excludesBoth = t => excludesUpgrades(t) || excludesBase(t);"));
+			var order = new[]
+			{
+				"() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner),",
+				"() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, excludesUpgrades),",
+				"() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, excludesBase),",
+				"() => SpendCommitmentsCA.UnpaidQueued(self.World, self.Owner, excludesBoth),",
+			}.Select(l => b.IndexOf(l, StringComparison.Ordinal)).ToArray();
+			Assert.That(order, Has.All.GreaterThanOrEqualTo(0), "all four scans entries exist");
+			Assert.That(order, Is.Ordered, "scans[0..3] = All, ExclUpgrades, ExclBase, ExclUpgradesAndBase (the CashScope values)");
+			Assert.That(b, Does.Contain("public enum CashScope { All = 0, ExclUpgrades = 1, ExclBase = 2, ExclUpgradesAndBase = 3 }"));
 
 			var s = Source("mods/CA/Traits/BotModules/BotModuleLogic/SpendCommitmentsCA.cs");
 			Assert.That(s, Does.Contain("public static long UnpaidQueued(World world, Player player) => UnpaidQueued(world, player, null);"));

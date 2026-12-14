@@ -104,7 +104,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var src = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
 			Assert.That(src, Does.Contain("readonly SpendIncomeMeter spendIncomeMeter = new(SpendIncomeWindowTicks);"));
 			Assert.That(src, Does.Contain("void IBotTick.BotTick(IBot bot)\n\t\t{\n\t\t\tSampleSpendIncome();"));
-			Assert.That(src, Does.Contain("playerResources.Earned, out var income))"));
+			Assert.That(src, Does.Contain("CashLedger.Earned(playerResources), out var income))"));
 			Assert.That(src, Does.Contain("void TraceSpendIncome(long income)"));
 			Assert.That(src, Does.Contain("eco_income window_end="));
 			Assert.That(src, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid TraceSpendIncome"));

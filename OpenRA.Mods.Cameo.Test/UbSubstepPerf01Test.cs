@@ -38,14 +38,22 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid UbSubStop(int slot)\n\t\t{\n#if CAMEO_DEV_LOGGING\n\t\t\tubSubAcc[slot] += System.Diagnostics.Stopwatch.GetTimestamp() - ubSubStart[slot];\n#endif\n\t\t}"));
 			Assert.That(u, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid UbVisitBegin()\n\t\t{\n#if CAMEO_DEV_LOGGING"));
 			Assert.That(u, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid UbVisitEnd()\n\t\t{\n#if CAMEO_DEV_LOGGING\n\t\t\tUbSubStop(4);"));
-			Assert.That(CountOf(u, "System.Diagnostics.Stopwatch"), Is.EqualTo(3), "two GetTimestamp reads and one Frequency read, all inside the helpers");
+			// 2c adds the DEV-only parity_us timer inside the [Conditional] CensusParityLog helper: 3 sub-step reads (two GetTimestamp, one Frequency) + 3 parity reads (two GetTimestamp, one Frequency).
+			Assert.That(CountOf(u, "System.Diagnostics.Stopwatch"), Is.EqualTo(6), "the sub-step helpers and the 2c parity helper hold every clock read");
+			var parityAt = u.IndexOf("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid CensusParityLog()\n", StringComparison.Ordinal);
+			Assert.That(parityAt, Is.GreaterThan(0), "the 2c parity timer lives in a [Conditional] helper");
+			var parityEnd = u.IndexOf("void IBotTick.BotTick(IBot bot)", parityAt, StringComparison.Ordinal);
+			Assert.That(parityEnd, Is.GreaterThan(parityAt), "the parity helper ends before BotTick");
+			Assert.That(CountOf(u[parityAt..parityEnd], "System.Diagnostics.Stopwatch"), Is.EqualTo(3), "the three extra clock reads are all inside the parity helper");
 		}
 
 		[Test]
 		public void TheVisitRowIsOncePerBotTickAndOnlyAtFiveMilliseconds()
 		{
 			var u = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
-			Assert.That(u, Does.Contain("void IBotTick.BotTick(IBot bot)\n\t\t{\n\t\t\tUbVisitBegin();\n\t\t\tcostCache.BeginVisit(CostCacheOn);\n\t\t\tBotTickVisit(bot);\n\t\t\tcostCache.EndVisit();\n\t\t\tUbVisitEnd();\n\t\t}"), "one visit = one BotTick call, the body moved unchanged to BotTickVisit");
+			// PERF-HOT-01 (13bbe0037, B1) added ResetAircraftTickCaches() ahead of the visit clock, so the reset is not timed and a value read earlier in the world tick never stands in for this tick.
+			Assert.That(u, Does.Contain("void IBotTick.BotTick(IBot bot)"), "BotTick is still the entry point");
+			Assert.That(u, Does.Contain("ResetAircraftTickCaches();\n\t\t\tUbVisitBegin();\n\t\t\tcostCache.BeginVisit(CostCacheOn);\n\t\t\tBotTickVisit(bot);\n\t\t\tcostCache.EndVisit();\n\t\t\tUbVisitEnd();\n\t\t}"), "one visit = one BotTick call, the body moved unchanged to BotTickVisit; the B1 reset sits just before the visit");
 			Assert.That(u, Does.Contain("if (total < 5000.0)\n\t\t\t\treturn;"), "a visit under 5 ms writes no row");
 			Assert.That(u, Does.Contain("ub_perf,,,total_us={total:0};pick_us={Us(0):0};reject_us={Us(1):0};coverage_us={Us(2):0};refresh_us={Us(3):0}"), "the row carries the four sub-steps");
 		}

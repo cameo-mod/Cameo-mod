@@ -1124,5 +1124,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
 			return IsTraitDisabled || regions == null ? 0 : DangerAt(regions.IndexOf(cell));
 		}
+
+		// CRAWL FULL COMMIT S3 (ruling B1 b): a danger mark older than maxAgeTicks counts as unknown (the mark's own decay still applies).
+		int IBotRegionThreatProvider.RememberedEnemyThreatAt(CPos cell, int maxAgeTicks)
+		{
+			DrainDangerFeed();
+			var regions = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Regions;
+			if (IsTraitDisabled || regions == null)
+				return 0;
+
+			var index = regions.IndexOf(cell);
+			return dangerByRegion.TryGetValue(index, out var mark) && world.WorldTick - mark.Tick <= maxAgeTicks ? DangerAt(index) : 0;
+		}
 	}
 }

@@ -67,6 +67,7 @@ namespace OpenRA.Mods.CA.Traits
 			var pickName = pick.Name;
 			var pickStage = pick.Stage;
 			var pickCandidate = pick.Candidate;
+			var rescued = false; // PROD-FIX-01: a non-power rescue start spends the Surplus token
 			if (pick.IsNone)
 			{
 				// QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): the queue is empty here (TickQueue only plans for an empty queue). The rescue pick runs on this
@@ -78,6 +79,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				var rescue = QueueBusyRescue(queue, buildable, power, snapshot, law);
+				rescued = rescue != null && rescue.Value.Stage != BaseBuildStage.S2ExpansionRefinery && rescue.Value.Stage != BaseBuildStage.S5CoreOnce; // PROD-FIX-01: the MCV prerequisite want (S2) and a first copy (S5) are not growth
 
 				// CRAWL-FIX-E X6 K1 (row crawl_exhausted_keep_cash): the probe refused the crawl link and the rescue found nothing feasible: the link is admitted as master admits it when it is
 				// affordable with a legal base cell. Without a refusal on this sweep this returns null at once.
@@ -110,6 +112,8 @@ namespace OpenRA.Mods.CA.Traits
 			// c6: only the admitted S8 candidate moves the cycle (the stage source is a query); the production type tried, also when A5 built the power plant instead.
 			if (pickStage == BaseBuildStage.S8ProductionCycle)
 				lastCycledProduction = pickCandidate;
+
+			EconGrowthStarted(item, pickStage, rescued); // PROD-FIX-01: one growth start per Surplus, then Balanced
 
 			prodCapAccepted = item.Name; prodCapAcceptedTick = world.WorldTick; // A' (DESIGN_02 §3): last accepted start and its tick, carried on the prod_cap line. Observation only.
 			return true;
@@ -181,12 +185,12 @@ namespace OpenRA.Mods.CA.Traits
 				WorldTick = now,
 				DefenceQueue = b.DefenseQueues.Contains(Category),
 				QueueSplit = baseBuilder.QueueSplitArmed && ThisQueueKind != QueueKind.Shared && SeparateDefenceQueue(),
-				Bank = CashLedger.BuildingBank(AllProducersOn, playerResources.GetCashAndResources(), orderedCostThisSweep),
+				Bank = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep),
 				ProductionCashReserve = botLimits != null ? botLimits.Info.ProductionCashReserve : -1,
 				Paygo = baseBuilder.PaygoArmed,
 				ReserveLean = baseBuilder.CashOneReserveArmed ? baseBuilder.ReserveLean() : 1.0,
 				TierLine = TierLine,
-				LowCashCut = EssentialsOn,
+				LowCashCut = EssentialsOn && !PaygoDefenceQueueOn,
 				SustainedActive = SustainedActive,
 				DefenceThreatSeen = DefenceThreatSeen(),
 				HasArmyValues = armyValues,
@@ -209,11 +213,12 @@ namespace OpenRA.Mods.CA.Traits
 				S8RejectedFallthrough = baseBuilder.S8RejectedFallthroughArmed,
 				S5CaptureReason = baseBuilder.S5CaptureReasonArmed,
 				CaptureUnlockOf = captureUnlockOf ??= name => captureUnlockOffered.Contains(name), // CONSOLIDATE-03 P1: names the S5 reason; bb_s5_capture_reason filters by it
-				S8CashHold = baseBuilder.S8CashHoldArmed,
+				S8CashHold = baseBuilder.S8CashHoldArmed && !baseBuilder.StageAdmissionB5On,
 				S8HoldMaxTicks = b.S8HoldMaxTicks,
 				S8HoldMinBankPercent = b.S8HoldMinBankPercent,
 				S8HoldName = s8HoldName,
 				S8HoldStart = s8HoldStart,
+				EconGrowthOpen = EconGrowthOpen(), // PROD-FIX-01 (row econ_state_01): S8/S10 only in Surplus; true with the row off
 			};
 
 			// PROD-CAP-01 (row prod_cap_01): production capacity short = the cycle is walked right behind the opening and is open without the tier line.
@@ -760,6 +765,7 @@ namespace OpenRA.Mods.CA.Traits
 				baseBuilder.StorageObservation.NoteEmitted(storageReservation, world.WorldTick);
 
 			queuedAt[queue.Actor.ActorID] = (item.Name, world.WorldTick);
+			baseBuilder.RefineryLawProvider()?.NoteCrawlLinkOrdered(queue.Actor, item.Name); // D5: the order uses the planner's admission (one link per admission)
 
 			if (ratioDefence)
 				baseBuilder.StaticRatio.Record(world.WorldTick, item.Name, ValuedCost(item));

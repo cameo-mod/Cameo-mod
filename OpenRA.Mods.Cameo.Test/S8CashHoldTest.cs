@@ -177,7 +177,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(plan, Does.Contain("cashHold ? \"s8_cash_hold\""), "the reason is recorded in the DEV row");
 
 			var qm = Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs");
-			Assert.That(qm, Does.Contain("S8CashHold = baseBuilder.S8CashHoldArmed,"));
+			Assert.That(qm, Does.Contain("S8CashHold = baseBuilder.S8CashHoldArmed && !baseBuilder.StageAdmissionB5On,"));
 			Assert.That(qm, Does.Contain("S8HoldUpdate(snapshot, pick);"));
 			Assert.That(qm, Does.Contain("cashCost = startCost;\n\t\t\t\t\treturn false;"), "only the A6 cash failure reports a cost");
 			Assert.That(qm, Does.Contain("reason s8_cash_hold"));

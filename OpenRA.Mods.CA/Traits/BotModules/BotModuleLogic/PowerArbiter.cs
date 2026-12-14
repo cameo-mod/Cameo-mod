@@ -109,8 +109,11 @@ namespace OpenRA.Mods.CA.Traits
 
 			// R1: the cash the engine's NEXT Tick draws. RemainingTime == 1 is not "unstarted" (the old test made the first frame of an unstarted pay-as-you-go plant cost its WHOLE
 			// price, a cash gate against the no-saving rule): an unstarted item first takes its real build time and draws nothing. One reading for every reader: QueueForecastCA.
-			return QueueForecastCA.CanAdvance(queue, item, resources.GetCashAndResources());
+			return QueueForecastCA.CanAdvance(queue, item, CashLedger.Bank(resources));
 		}
+
+		/// <summary>POWER-QUEUED-SVC-01 (row power_queued_svc_01): a queued plant adds to the projected supply only while its queue can progress: enabled, with a live producer, and its head not on hold. A stuck queued plant does not block a new plant. Off = every queued plant counts, as before.</summary>
+		public static bool QueuedPlantCountsTowardProjection(bool queueEnabled, bool producerAlive, bool headOnHold) => queueEnabled && producerAlive && !headOnHold;
 
 		/// <summary>How much an eligible accepted plant can cover an immediate deficit; an unplaceable READY item expires after a bounded grace period.</summary>
 		public static int EligibleRescueCoverage(int amount, bool ready, int readyAgeTicks, bool startableHead, int readyGraceTicks) => amount > 0

@@ -189,7 +189,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ai, Does.Contain("\tBotTeamObservation:\n\t\tRequiresCondition: genericbot\n\t\tTeamVisibleSet01: true\n"));
 			Assert.That(Count(ai, "\tBotTeamObservation:"), Is.EqualTo(1));
 			foreach (var personality in new[] { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" })
-				Assert.That(ai, Does.Contain($"\tSquadManagerBotModuleCA@{personality}:\n\t\tUseTeamVisibleEnemyScan: true\n"), personality);
+				Assert.That(ai, Does.Contain($"\tSquadManagerBotModuleCA@{personality}:\n\t\tUseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN\n\t\tUseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL\n\t\tUseTeamVisibleEnemyScan: true\n"), personality);
 
 			Assert.That(ai, Does.Not.Contain("SquadManagerBotModuleCA@classic:\n\t\tUseTeamVisibleEnemyScan"), "the classic reference keeps the per-bot scan");
 		}
@@ -237,7 +237,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(situation, Does.Contain("fogMemory.Observe(enemy, observed, tick, frozenSnapshot)"));
 			Assert.That(situation, Does.Contain("if (!TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) || !teamObservation.IsVisibleTo(a, player))"), "the list is narrowed to what this bot itself views (and, F1, to entries still in the world)");
 			Assert.That(situation, Does.Contain("TEAM-VISIBLE MISMATCH"), "the DEV verify");
-			Assert.That(Count(situation, "player.World.Actors.Where(a => a.IsInWorld && !a.IsDead).ToArray()"), Is.EqualTo(1), "own and allied readers keep the one walk (steps 5 and 8 move them)");
+			Assert.That(Count(situation, "actorBuckets.Rebuild(player.World.Actors);"), Is.EqualTo(1), "own and allied readers keep the one walk (steps 5 and 8 move them; ALLOC-GC-01 batch 1 refills the lists in place)");
 
 			var ai = Source("packaging/ai.yaml");
 			Assert.That(ai, Does.Contain("\tMasterAiBotModule:\n\t\tUseTeamVisibleSituationScan: true\n"));

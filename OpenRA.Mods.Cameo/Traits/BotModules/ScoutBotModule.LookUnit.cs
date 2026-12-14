@@ -161,6 +161,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (actor == null)
 				return false;
 
+			// M2-d (switch McvSingleIssuer): defence in depth; ExcludeFromSquadsTypes already keeps MCVs out. Off = no check.
+			if (leases?.McvSingleIssuerOn == true && leases.IsMcvType(actor.Info))
+				return false;
+
 			var gone = unitCannotBeOrdered(actor);
 			var info = actor.Info;
 			var excluded = false;

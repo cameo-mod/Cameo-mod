@@ -204,7 +204,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(plan, Does.Contain("if (threatAware && !raidSearchBudget.Take(World.WorldTick, RaidSearchesPerTick))"));
 			Assert.That(plan, Does.Contain("plan.Deferred = true;"));
 			var run = RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarvRun.cs");
-			Assert.That(run, Does.Contain("if (plan.Deferred)\n\t\t\t\t\t{\n\t\t\t\t\t\tdeferred++;\n\t\t\t\t\t\tcontinue;"), "skipped, never a firstHold");
+			Assert.That(run, Does.Contain("if (plan.Deferred)\n\t\t\t\t\t{\n\t\t\t\t\t\tdeferred++;\n\t\t\t\t\t\tif (firstDeferred < 0)\n\t\t\t\t\t\t\tfirstDeferred = idx;\n\n\t\t\t\t\t\tcontinue;"), "skipped, never a firstHold");
 			Assert.That(run, Does.Contain("if (RaidPathThreatOn && !raidSearchBudget.Left(now, RaidSearchesPerTick))\n\t\t\t\treturn;"), "the travel step and the recon step return before any state change or incident");
 			Assert.That(run, Does.Contain("if (deferred > 0)\n\t\t\t{\n\t\t\t\traidSquadCursor = firstDeferred;\n\t\t\t\traidNextEvalTick = now + 1;\n\t\t\t\treturn false;\n\t\t\t}"), "no decision on a partial set; the next tick starts at the first turned-away squad");
 			Assert.That(run, Does.Contain("if (RaidPathThreatOn)\n\t\t\t\t\t\traidPlanMemo[s] = (now, cand.Cell, ceiling, plan);"), "held plans are memoised too");

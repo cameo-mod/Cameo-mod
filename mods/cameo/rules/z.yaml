@@ -1437,6 +1437,8 @@ zhq:
 	Inherits@shape: ^3x2Shape
 	Inherits@IDISABLE: ^DisabledOverlay
 	Inherits@spy: ^InfiltrateForSupportPowerReset
+	BotRoles:
+		Roles: tech
 	Valued:
 		Cost: 1000
 	Tooltip:

@@ -372,7 +372,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				w.AddFrameEndTask(_ =>
 				{
 					if (!IsTraitDisabled)
+					{
+#if CAMEO_DEV_LOGGING
+						var loadStart = LoadCacheSpanDev.Begin();
+#endif
 						EnsureBuilt();
+#if CAMEO_DEV_LOGGING
+						LoadCacheSpanDev.End(w, "tactical_map_topology", loadStart);
+#endif
+					}
 				});
 		}
 

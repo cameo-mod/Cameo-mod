@@ -79,7 +79,19 @@ namespace OpenRA.Mods.Cameo.Test
 			var installer = Source("mods/Cameo/Traits/BotDecisionLogInstaller.cs");
 			Assert.That(installer, Does.Contain("Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog ?? false"));
 			Assert.That(installer, Does.Contain("void INotifyCreated.Created(Actor self)"), "installed before any player actor exists, so no registration is lost");
-			Assert.That(installer, Does.Not.Contain("#if CAMEO_DEV_LOGGING"));
+			// The installer has two DEV-only blocks: the settings read in Created (Release installs no sink) and the FinalRecords rows (GATE3-RES-02).
+			Assert.That(installer.Split("#if CAMEO_DEV_LOGGING").Length - 1, Is.EqualTo(2), "two DEV-only blocks: the settings read and the FinalRecords rows");
+			Assert.That(installer, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tBotDecisionFinalRows.Write(world, sink, tick);\n#endif"));
+			Assert.That(installer, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\tvar settingOn = Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog ?? false;\n#else\n\t\t\t\t// USER rule"), "Release reads no box and installs no sink");
+			Assert.That(installer.IndexOf("#if CAMEO_DEV_LOGGING", StringComparison.Ordinal), Is.GreaterThan(installer.IndexOf("void INotifyCreated.Created(Actor self)", StringComparison.Ordinal)), "the settings guard is inside Created");
+		}
+
+		[Test]
+		public void ReleaseHasNoDecisionLogControlOrSink()
+		{
+			var widget = Source("mods/Cameo/Widgets/Logic/CameoAdvancedSettingsLogic.cs");
+			Assert.That(widget, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tSettingsUtils.BindCheckboxPref(panel, \"BOTDECISIONLOG_CHECKBOX\", cameoDebugSettings, \"BotDecisionLog\");\n#else"), "the box is bound in DEV only");
+			Assert.That(widget, Does.Contain("panel.Get(\"BOTDECISIONLOG_CHECKBOX_CONTAINER\").Parent.Visible = false;\n#endif"), "Release hides the row");
 		}
 
 		[Test]

@@ -51,6 +51,9 @@
     <!-- Every mod project's code, for the repo-wide "who queues a MoveToDock" audit pin. -->
     <None Include="../OpenRA.Mods.Cameo/**/*.cs" Exclude="../OpenRA.Mods.Cameo/obj/**;../OpenRA.Mods.Cameo/bin/**"
           Link="source/mods/Cameo/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- GATE3-RES-02: PerRefineryIncomeBookTest (M8-0b 233220bca) reads the DEV recorder source; the item added no link. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/AiEconomyHealthRecorderDev.cs"
+          Link="source/mods/Cameo.Dev/AiEconomyHealthRecorderDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/AiPlayerTelemetryDev.cs"
           Link="source/mods/Cameo.Dev/AiPlayerTelemetryDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/AiPlayerTelemetryDev.Coverage.cs"

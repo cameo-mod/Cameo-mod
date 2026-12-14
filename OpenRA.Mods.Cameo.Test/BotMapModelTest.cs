@@ -139,7 +139,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(model, Does.Contain("if (!info.ResourceFieldTable01)"));
 			Assert.That(model, Does.Contain("if (planner == null || !planner.UsesSharedFieldTable)"));
 			Assert.That(model, Does.Contain("if (!p.IsBot)"));
-			Assert.That(model, Does.Not.Contain("ActorsWithTrait").And.Not.Contain("world.Actors"), "the spreader read stays the one site in ExpansionPlannerBotModule.cs (fog audit count)");
+			Assert.That(model, Does.Not.Contain("ActorsWithTrait"), "the spreader read stays the one site in ExpansionPlannerBotModule.cs (fog audit count)");
+			// GATE3-RES-02: BWM-STEP7 slice 4 (24564402d, M3-c b84fc5bda) seeds the neutral blocker table once at load from the world (map actors); that is the one world walk here.
+			Assert.That(model.Split("world.Actors").Length - 1, Is.EqualTo(1), "only the neutral blocker table's load seed walks the world");
+			Assert.That(model, Does.Contain("public void Seed()\n\t\t{\n\t\t\tforeach (var a in world.Actors)\n\t\t\t\tConsider(a);\n\t\t}"));
 
 			var ai = Source("packaging/ai.yaml");
 			Assert.That(ai, Does.Contain("\tBotMapModel:\n\t\tResourceFieldTable01: true"));

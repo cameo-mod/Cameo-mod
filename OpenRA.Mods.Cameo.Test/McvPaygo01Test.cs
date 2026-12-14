@@ -57,7 +57,18 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var unitBuilder = Source(Paygo);
 			Assert.That(unitBuilder, Does.Contain("var hasLongMcvOpportunity = !hasYard\n\t\t\t\t|| player.PlayerActor.TraitsImplementing<IBotMcvExpansionOpportunityProvider>().Any(p => p.HasLongMcvOpportunity());"));
-			Assert.That(unitBuilder, Does.Contain("McvExpansionCashNow(), hasLongMcvOpportunity)"));
+			Assert.That(unitBuilder, Does.Contain("McvExpansionCashNow(), hasLongMcvOpportunity, !McvNoCashOn)"));
+		}
+
+		[Test]
+		public void McvPaygoNoCashDropsTheCashTermOnlyForAnExpansion()
+		{
+			// MCV-PAYGO-CASH-01 (PROD-R06-01): under mcv_paygo_no_cash the expansion MCV needs the live opportunity, not the cash; the other checks stay.
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 0, 1000, true, cashGate: false), Is.True, "an expansion with the opportunity starts at 0 cash");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 0, 1000, false, cashGate: false), Is.False, "the opportunity is still required");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 1, 0, 1000, true, cashGate: false), Is.False, "one MCV in production still refuses");
+			Assert.That(McvPaygoCA.McvAdmits(true, false, 0, 0, 1000, false, cashGate: false), Is.True, "a rebuild is unchanged");
+			Assert.That(McvPaygoCA.McvAdmits(true, true, 0, 999, 1000, true), Is.False, "the default (switch off in code) keeps the cash term");
 		}
 
 		[Test]
@@ -68,7 +79,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(McvPaygoCA.McvAdmits(false, false, 0, 9999, 1000, false), Is.False, "not an MCV type");
 
 			var p = Source(Paygo);
-			Assert.That(p, Does.Contain("McvPaygoCA.McvAdmits(true, hasYard, inQueues, playerResources.GetCashAndResources(), McvExpansionCashNow(), hasLongMcvOpportunity)"));
+			Assert.That(p, Does.Contain("McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity, !McvNoCashOn)"));
 			Assert.That(p, Does.Contain("inQueues = McvPaygoCA.McvInProduction(inQueues, world.WorldTick - mcvStartTick, McvOrderLatencyTicks);"), "an order of the last ticks counts as in production");
 			Assert.That(p, Does.Contain("break; // at most one MCV in production"));
 			Assert.That(Source(UnitBuilder), Does.Contain("mcvStartTick = now;"), "the rebuild start counts too");
@@ -212,7 +223,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var u = Source(UnitBuilder);
 			var rebuild = u.IndexOf("if (McvRebuildOn)\n\t\t\t\tTryRebuildMcv(bot);", StringComparison.Ordinal);
 			var requests = u.IndexOf("TryServePaygoRequests(bot);", StringComparison.Ordinal);
-			var create = u.IndexOf("var batch = FairService ? new ProducerServiceBatch(playerResources.GetCashAndResources()) : null;\n\t\t\t\tSeedBatchWithPaygoStarts(batch);", StringComparison.Ordinal);
+			var create = u.IndexOf("var batch = FairService ? new ProducerServiceBatch(CashLedger.Bank(playerResources)) : null;\n\t\t\t\tSeedBatchWithPaygoStarts(batch);", StringComparison.Ordinal);
 			var firstConsumer = u.IndexOf("if (BuildUnit(bot, intent, batch))", StringComparison.Ordinal);
 			Assert.That(rebuild, Is.GreaterThan(0));
 			Assert.That(create, Is.GreaterThan(requests), "seeded after the rebuild, the target and the paygo request steps");
@@ -300,7 +311,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheRowsAreRegisteredAndOffInCode()
 		{
 			var ids = Source("mods/CA/Traits/BotModules/BotModuleLogic/AblationIds.NwPaygo.cs");
-			foreach (var id in new[] { "unit_afford_weight", "harv_paygo", "mcv_paygo" })
+			foreach (var id in new[] { "unit_afford_weight", "harv_paygo", "mcv_paygo", "mcv_paygo_no_cash" })
 			{
 				Assert.That(ids, Does.Contain($"\"{id}\""));
 				Assert.That(System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-z][a-z0-9]*(_[a-z0-9]+)+$"), Is.True);
@@ -310,6 +321,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("public readonly bool UnitAffordWeight = false;"));
 			Assert.That(u, Does.Contain("public readonly bool HarvPaygo = false;"));
 			Assert.That(u, Does.Contain("public readonly bool McvPaygo = false;"));
+			Assert.That(u, Does.Contain("public readonly bool McvPaygoNoCash = false;"));
 			Assert.That(u, Does.Contain("public readonly int UnitAffordWeightPercent = 200;"));
 			Assert.That(u, Does.Contain("public readonly int McvExpansionCash = 1000;"));
 
@@ -317,6 +329,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(p, Does.Contain("bool UnitAffordOn => switchesActive && Info.UnitAffordWeight && !ablateUnitAfford.Off(player, AblationIds.UnitAffordWeight);"));
 			Assert.That(p, Does.Contain("bool HarvPaygoOn => switchesActive && Info.HarvPaygo && !ablateHarvPaygo.Off(player, AblationIds.HarvPaygo);"));
 			Assert.That(p, Does.Contain("bool McvPaygoOn => switchesActive && Info.McvPaygo && !ablateMcvPaygo.Off(player, AblationIds.McvPaygo);"));
+			Assert.That(p, Does.Contain("bool McvNoCashOn => switchesActive && Info.McvPaygoNoCash && !ablateMcvNoCash.Off(player, AblationIds.McvPaygoNoCash);"));
 		}
 
 		[Test]
@@ -325,7 +338,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// The maintainer's 12-04 playtest baseline (master 9bde7e494) arms the three rows in the generic block only; they were listed false before (RC1, Leader ruling 12-01).
 			var player = MiniYaml.FromString(Source("packaging/ai.yaml"), "ai").Single(n => n.Key == "Player").Value.Nodes;
 			var blocks = player.Where(n => n.Key.StartsWith("UnitBuilderBotModuleCA@", StringComparison.Ordinal)).ToArray();
-			foreach (var key in new[] { "UnitAffordWeight", "HarvPaygo", "McvPaygo" })
+			foreach (var key in new[] { "UnitAffordWeight", "HarvPaygo", "McvPaygo", "McvPaygoNoCash" })
 			{
 				var listed = blocks.Where(b => b.Value.Nodes.Any(x => x.Key == key)).ToArray();
 				Assert.That(listed.Length, Is.EqualTo(1), $"{key} is listed in exactly one block");
@@ -340,7 +353,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(generic.Single(x => x.Key == "McvExpansionCash").Value.Value, Is.EqualTo("1000"));
 
 			var classic = blocks.Single(b => b.Key == "UnitBuilderBotModuleCA@classic").Value.Nodes;
-			foreach (var key in new[] { "UnitAffordWeight", "UnitAffordWeightPercent", "HarvPaygo", "McvPaygo", "McvExpansionCash" })
+			foreach (var key in new[] { "UnitAffordWeight", "UnitAffordWeightPercent", "HarvPaygo", "McvPaygo", "McvExpansionCash", "McvPaygoNoCash" })
 				Assert.That(classic.Any(x => x.Key == key), Is.False, $"classic carries no {key}");
 		}
 
@@ -608,7 +621,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var body = p.Substring(start, p.IndexOf("/// <summary>mcv_paygo ADMISSION", start, StringComparison.Ordinal) - start);
 			Assert.That(body, Does.Contain("if (!McvPaygoOn)\n\t\t\t\treturn false;"), "row off: no identity, so every name keeps the original route");
 			Assert.That(body, Does.Contain("return types != null && types.Contains(name);"));
-			foreach (var read in new[] { "GetCashAndResources", "AllQueued", "ActorsWithTrait", "ActorsHavingTrait", "mcvStartTick" })
+			foreach (var read in new[] { "GetCashAndResources", "CashLedger.Bank", "AllQueued", "ActorsWithTrait", "ActorsHavingTrait", "mcvStartTick" })
 				Assert.That(body, Does.Not.Contain(read), $"identity is not admission: it never reads {read}");
 
 			Assert.That(p, Does.Contain("if (!IsPaygoMcvRequest(name))\n\t\t\t\treturn false;"), "admission starts from the identity");

@@ -48,7 +48,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			public bool Legal(Actor candidate) => module.Legal(candidate, decision);
 
 			public bool Affordable() =>
-				power.Info.Cost == 0 || module.playerResource.Cash + module.playerResource.Resources >= power.Info.Cost;
+				CashLedger.CanPayNow(CashLedger.Bank(module.playerResource), power.Info.Cost);
 
 			public WPos PositionOf(Actor candidate) => candidate.CenterPosition;
 
@@ -254,7 +254,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				if (!quotaRuns.TryGetValue(sp, out var scan))
 				{
-					if (sp.Info.Cost != 0 && playerResource.Cash + playerResource.Resources < sp.Info.Cost)
+					if (!CashLedger.CanPayNow(CashLedger.Bank(playerResource), sp.Info.Cost))
 					{
 						nextScanTick[sp] = now + decision.GetNextScanTime(random);
 						NoteSupportPower(sp, "no_cash", false, 0, false, 0, 0, WPos.Zero, decision);

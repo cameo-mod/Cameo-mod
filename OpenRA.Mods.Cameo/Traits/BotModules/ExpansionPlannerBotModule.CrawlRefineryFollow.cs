@@ -131,7 +131,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var lanesFull = lanes > 0 && fullLanes == lanes;
-			var bank = resources == null ? 0 : resources.Cash + resources.Resources;
+			var bank = resources == null ? 0 : CashLedger.Bank(resources);
 			var noCash = refinery.Info != null && bank < refinery.Cost && CurrentIncomePerTick() <= 0;
 			var valueCap = false;
 			foreach (var h in player.PlayerActor.TraitsImplementing<HarvesterBotModuleCA>())

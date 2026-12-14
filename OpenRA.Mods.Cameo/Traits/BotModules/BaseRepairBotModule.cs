@@ -249,7 +249,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool BelowFloor() => Info.RepairMinCash > 0 && resources != null
 			&& !ablateRepairCash.Off(player, AblationIds.Af2RepairCash)
-			&& BelowRepairFloor(Info.RepairMinCash, resources.GetCashAndResources());
+			&& BelowRepairFloor(Info.RepairMinCash, CashLedger.Bank(resources));
 
 		// One switch-off toggle for a repair the bot runs, recorded in flight like an order, so the next sweep cannot send a
 		// second toggle (which would switch it back on) before the first one resolved.
@@ -265,7 +265,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			CashSuspends++;
 			RecordDecision("repair_suspend", "below_cash_floor", building, null, tick, "sweep");
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): AF2 repair_off {building.Info.Name} {building.ActorID} cash={resources.GetCashAndResources()} floor={Info.RepairMinCash} tick {tick}");
+			Log.Write("debug", $"AI ({player.ClientIndex}): AF2 repair_off {building.Info.Name} {building.ActorID} cash={CashLedger.Bank(resources)} floor={Info.RepairMinCash} tick {tick}");
 #endif
 		}
 

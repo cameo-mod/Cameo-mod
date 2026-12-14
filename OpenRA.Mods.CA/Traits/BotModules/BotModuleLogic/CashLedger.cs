@@ -8,6 +8,8 @@
  */
 #endregion
 
+using OpenRA.Mods.Common.Traits;
+
 namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>The spending class a cash read belongs to. Each class is its own budget (designer-separate-queues-independent-2026-11-25).</summary>
@@ -18,6 +20,9 @@ namespace OpenRA.Mods.CA.Traits
 
 	/// <summary>A cash admission: the verdict, its reason, the bank the gate read and the reserve it kept.</summary>
 	public readonly record struct CashAdmission(bool Ok, CashReason Why, long Bank, int Reserve);
+
+	/// <summary>LANE-IDLE-02: the started items of one queue, and how many of them are payment-stalled this tick.</summary>
+	public readonly record struct PayStallCount(int Started, int Stalled);
 
 	// CONSOLIDATE-03 P2 (a) (CONSOLIDATE_03_P2_DESIGN_02.md, Sol item 5): the ONE owner of the bot's cash figures and reserve lines, for buildings, defences and units.
 	// ACCOUNTING ONLY. No class ever waits for another class's commitments (designer-separate-queues-independent-2026-11-25: "a design that looks shared,
@@ -106,5 +111,52 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>PR-2 depth: an extra item on a queue that already holds one is paid from spare cash only (the unpaid figure latched once per pass).</summary>
 		public static bool UnitDepthAdmits(long bankLeft, long unpaidLatched, long cost) =>
 			QueueDepthCA.CashAdmits(bankLeft, unpaidLatched, cost);
+
+		// ---- CASH-ONE-01 S0 (design pending/CASH_ONE_01_DESIGN_SONNET.md, Orchestrator PASS ec592ea2): the READ side of the one owner ----
+		// Every member returns exactly what the raw read it replaces returns; nothing here changes a decision. The callers move over in S1a-c.
+
+		/// <summary>LANE-IDLE-01 (Orchestrator 12-13): the one idle test used at every call site. Idle means the lane can take a new order now.</summary>
+		/// <remarks>
+		/// Idle states: a parallel-slot queue (IHasParallelQueueSlots) is idle while it has a free slot, so queued items alone do not make it busy.
+		/// A serial queue is idle only while it holds nothing (heldItems is the caller's count of queued and pending items).
+		/// Busy, not idle: a serial queue whose item is on hold for lack of cash (payment-stalled) still holds that item, so it is busy.
+		/// Parallel queue (LANE-IDLE-02): idle while it has a free slot AND not every started item is payment-stalled. A queue with no started item is never stalled.
+		/// Limit (LANE-IDLE-02, Orchestrator nit): each started item is checked against the full bank on its own, so two started items that together exceed the bank both read not stalled. The error leans toward idle.
+		/// </remarks>
+		public static bool LaneIsIdle(bool parallelSlots, int heldItems, int freeSlots, PayStallCount pay = default) =>
+			parallelSlots ? freeSlots > 0 && !(pay.Started > 0 && pay.Stalled == pay.Started) : heldItems == 0;
+
+		/// <summary>The bank: cash plus stored resources, as the engine's PlayerResources cash-and-resources total returns it (same int sum).</summary>
+		public static int Bank(int cash, int resources) => cash + resources;
+
+		/// <summary>The bank of one player (see <see cref="Bank(int,int)"/>).</summary>
+		public static int Bank(PlayerResources resources) => Bank(resources.Cash, resources.Resources);
+
+		/// <summary>The bank as a long, for the call sites that widen before they add ((long)Cash + Resources).</summary>
+		public static long BankLong(PlayerResources resources) => (long)resources.Cash + resources.Resources;
+
+		/// <summary>The cash half of the bank (a DEV log line prints cash and stored resources separately).</summary>
+		public static int Cash(PlayerResources resources) => resources.Cash;
+
+		/// <summary>Stored resources (silo and floating decisions are about storage, not cash).</summary>
+		public static int Stored(PlayerResources resources) => resources.Resources;
+
+		/// <summary>The storage capacity matching <see cref="Stored"/>.</summary>
+		public static int StoredCapacity(PlayerResources resources) => resources.ResourceCapacity;
+
+		/// <summary>Credits earned so far (the income meters' input).</summary>
+		public static int Earned(PlayerResources resources) => resources.Earned;
+
+		/// <summary>Credits spent so far (the income meters' input).</summary>
+		public static int Spent(PlayerResources resources) => resources.Spent;
+
+		/// <summary>An instant, one-shot purchase (a support power): a price of 0 is always payable, otherwise the bank must cover it. The same test the support power slice wrote by hand.</summary>
+		public static bool CanPayNow(long bank, long cost) => cost == 0 || bank >= cost;
+
+		/// <summary>The bank net of the unpaid commitments, never negative (SpendCommitmentsCA.Available): the one place that figure is formed.</summary>
+		public static int Net(long bank, long unpaid) => SpendCommitmentsCA.Available(bank, unpaid);
+
+		/// <summary>The one door for a cash credit by a bot rescue (DynamicBotInsurance): the same GiveCash it called itself.</summary>
+		public static void Credit(PlayerResources resources, int amount) => resources.GiveCash(amount);
 	}
 }

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "generated_by": "tools/ai/learnables.yaml owner files that carry a float or double keyword (bot scope, at cbadbd5b). Holds only learned or tuning float holders; every other float line is a per-line baseline entry (unaudited). Owner Haiku is a placeholder for the lint; the code owner per file is in learnables.yaml. The 20 are not every learnable owner: a learnables.yaml owner with float math and no float or double word (DefenseLanes.cs) is not listed, so its float lines are per-line baseline entries (unaudited).",
+  "holders": {
+    "OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/SquadMicroEvalCA.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.CA/Traits/BotModules/SiegeEvaluatorBotModule.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TargetPrio.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.CA/Traits/BotModules/Squads/PressureDirector.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/ArmyFirstBotModule.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/BaseFrontBackPlannerBotModule.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/BotSituation.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/CrawlGoal.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/CrawlWindow.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/EngagementPriorsBotModule.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlGoal.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlWindow.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/PlanBanditBotModule.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/RegionRouter.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"},
+    "OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs": {"owner": "Haiku", "reason": "holds learned or tuning values listed in tools/ai/learnables.yaml; fixed-point conversion is the follow-up (Q2)", "expires": "2027-01-31"}
+  }
+}

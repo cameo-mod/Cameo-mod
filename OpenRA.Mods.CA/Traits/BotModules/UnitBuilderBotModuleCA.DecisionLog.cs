@@ -69,7 +69,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		int DecisionSeat => Array.IndexOf(world.Players, player);
 
-		int DecisionBank => playerResources == null ? 0 : playerResources.Cash + playerResources.Resources;
+		int DecisionBank => playerResources == null ? 0 : CashLedger.Bank(playerResources);
 
 		void RegisterDecisionLog()
 		{

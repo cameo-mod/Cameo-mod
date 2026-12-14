@@ -48,6 +48,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("POWER-OVERBUILD-01: prevents every base-builder path from ordering power beyond the projected supply target. Gated by SwitchCondition; row power_target_guard.")]
 		public readonly bool PowerTargetGuard = false;
 
+		[Desc("POWER-QUEUED-SVC-01: a queued plant counts toward the projected supply only while its queue can progress (enabled, with a live producer, head not on hold). Needs PowerTargetGuard; gated by SwitchCondition; row power_queued_svc_01. Off = every queued plant counts, as before.")]
+		public readonly bool PowerQueuedService = false;
+
 		[Desc("FOG-BB-01: the resource-yard enemy count and the sell decision count only enemies this player can see now. Gated by FogSeenOnly (SwitchCondition genericbot, row fog_bb_seen_only); classic keeps the omniscient counts.")]
 		public readonly bool FogSeenOnlyEnemies = false;
 
@@ -168,6 +171,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("Resume READY placement scans using a deterministic candidate budget. Gated by SwitchCondition and ablation row perf_bb_lane_b.")]
 		public readonly bool PerfBbLaneB = false;
+
+		[Desc("PLACE-ANYWHERE-GAP-01 (PT1213-PLACE, USER 12-14, row place_gap_01): the 1-cell gap between buildings is placement legality, against a building of any owner (walls and gates exempt), in every placement search including PLACE-ANYWHERE.",
+			"Non-fragile buildings always keep the gap and widen toward the enemy; a fragile building stays in the rear and may skip the gap only there. A whole-area pass with no legal cell is the existing 'no legal space' failure (cancel and refund), also after a READY watchdog hand-off. Gated by SwitchCondition. Off = the legality as before.")]
+		public readonly bool PlaceGap = false;
 
 		[Desc("Delay (in ticks) until rechecking for new BaseProviders.")]
 		public readonly int CheckForNewBasesDelay = 1500;
@@ -668,11 +675,45 @@ namespace OpenRA.Mods.CA.Traits
 			"Off = the cycle keeps its place behind the one-off buildings and refineries.")]
 		public readonly bool ProdCap = false;
 
+		[Desc("M8-CASHGATE-01 (USER 12-12, pay-as-you-go; row paygo_defence_queue): cash never closes the defence queue. Below the tier line S9 and S10 stay open, " +
+			"and a defence the mobile/static ratio would hold only for a low bank is admitted. Stage order and the essentials weights are unchanged. Off = today, bit for bit.")]
+		public readonly bool PaygoDefenceQueue = false;
+
 		[Desc("PROD-CAP-01: PRIOR of the learned spend horizon in ticks (knob prod_cap.horizon_ticks, bounds 250-1500).")]
 		public readonly int ProdCapHorizonTicks = 750;
 
 		[Desc("PROD-CAP-01: PRIOR of the learned surplus factor, per mille of one horizon of unit spending the free bank must exceed (knob prod_cap.surplus_permille, bounds 500-3000).")]
 		public readonly int ProdCapSurplusPermille = 1000;
+
+		[Desc("PROD-FIX-01 (PT1213_PROD_AUDIT_01, USER 12-14; row econ_state_01): one economy state machine per bot (EconStateCA: Balanced, Starved, Surplus) decides when a NEW production or tech building may start. ",
+			"S8 and S10, and the QUEUE-BUSY rescue's non-power picks, start only in Surplus (every eligible unit queue busy AND the bank rising over the learned window), ONE start per Surplus, ",
+			"then the state falls back to Balanced. No reserve and no full-cost test. Off = today, bit for bit.")]
+		public readonly bool EconState = false;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned window in ticks over which the bank rise and the income are read (knob bb.econ_window_ticks, bounds 250-3000).")]
+		public readonly int EconWindowTicks = 750;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned minimum dwell in ticks between two state changes (knob bb.econ_dwell_ticks, bounds 0-3000; hysteresis).")]
+		public readonly int EconDwellTicks = 250;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned opening grace in ticks before the first state change (knob bb.econ_grace_ticks, bounds 0-9000).")]
+		public readonly int EconGraceTicks = 1500;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned bank rise per window (credits) that enters Surplus with every eligible unit queue busy (knob bb.econ_surplus_enter_rise, bounds 0-20000; a rise above 0 is always needed).")]
+		public readonly int EconSurplusEnterRise = 250;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned bank drop per window (credits) that leaves Surplus (knob bb.econ_surplus_exit_drop, bounds 0-20000).")]
+		public readonly int EconSurplusExitDrop = 250;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned income per window (credits) below which the bot enters Starved (knob bb.econ_starve_enter_income, bounds 0-20000).")]
+		public readonly int EconStarveEnterIncome = 300;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned income per window (credits) at which Starved is left (knob bb.econ_starve_exit_income, bounds 0-20000; never below the enter value).")]
+		public readonly int EconStarveExitIncome = 900;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned longest time (ticks) growth may stay closed: after it ONE new production or tech start is admitted whatever the reading says,",
+			"and the timer restarts (knob bb.econ_growth_max_closed, bounds 750-18000; the decay-or-exit rule).")]
+		public readonly int EconGrowthMaxClosedTicks = 4500;
 
 		[Desc("BASE-12: the expansion-refinery safety test iterates every wanting claim (the first safe one wins) and also gates the fraction roll's refinery. Needs ExpansionRefinerySafety.",
 			"Gated by SwitchCondition; row pb_refinery_safety_all_claims.")]
@@ -1286,7 +1327,7 @@ namespace OpenRA.Mods.CA.Traits
 					break;
 				}
 
-			return capSpare = CashLiveness.CapSpare(holds, playerResources.GetCashAndResources(), CapSpareCashNow());
+			return capSpare = CashLiveness.CapSpare(holds, CashLedger.Bank(playerResources), CapSpareCashNow());
 		}
 
 		AblationLatch ablatePwInflightEmergency, ablatePwInflightAdmit; // CONSOLIDATE-03 P4
@@ -1294,6 +1335,8 @@ namespace OpenRA.Mods.CA.Traits
 		public bool PwInflightAdmitArmed => Info.PwInflightAdmit && switchesActive && !ablatePwInflightAdmit.Off(player, AblationIds.PwInflightAdmit);
 		AblationLatch ablatePowerTarget;
 		public bool PowerTargetArmed => Info.PowerTargetGuard && switchesActive && !ablatePowerTarget.Off(player, AblationIds.PowerTargetGuard);
+		AblationLatch ablatePowerQueuedSvc;
+		public bool PowerQueuedServiceOn => Info.PowerQueuedService && switchesActive && !ablatePowerQueuedSvc.Off(player, AblationIds.PowerQueuedSvc);
 		public int ProjectedPowerTarget => PowerAssessment.TargetSupply;
 		public PowerArbiter.Assessment PowerAssessment { get; private set; }
 		bool powerTargetPlantIssuedThisBotTick;
@@ -1546,6 +1589,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool PerfBbLaneBArmed => Info.PerfBbLaneB && switchesActive;
 
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
+		public bool PlaceGapArmed => Info.PlaceGap && switchesActive;
 		public bool PerfSweepMemoArmed => Info.PerfSweepMemo && switchesActive;
 		public bool OneScanPerTickArmed => Info.OneScanPerTick && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
@@ -1598,6 +1642,11 @@ namespace OpenRA.Mods.CA.Traits
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
+		public bool EconStateArmed => Info.EconState && switchesActive;
+
+		/// <summary>PROD-FIX-01: the one economy state machine of this bot, shared by its queue managers (BaseBuilderQueueManagerCA.EconState01.cs). Not saved.</summary>
+		public readonly EconStateMachine EconMachine = new();
+		public bool PaygoDefenceQueueArmed => Info.PaygoDefenceQueue && switchesActive;
 		public bool McvStartArmed => Info.McvStart && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
 		public bool RefineryEconomyGateArmed => Info.RefineryEconomyGate && switchesActive;
@@ -2106,7 +2155,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (playerResources == null)
 				return;
-			if (spendIncomeMeter.Sample(world.WorldTick, playerResources.Earned, out var income))
+			if (spendIncomeMeter.Sample(world.WorldTick, CashLedger.Earned(playerResources), out var income))
 				TraceSpendIncome(income);
 		}
 
@@ -2258,7 +2307,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (SustainedCashArmed)
 			{
 				var sustainedLine = botLimits != null && botLimits.Info.MaximiseProductionCashRequirement >= 0 ? botLimits.Info.MaximiseProductionCashRequirement : 0;
-				SustainedCash.Observe(lastBotTick, sustainedLine > 0 && playerResources.GetCashAndResources() > sustainedLine);
+				SustainedCash.Observe(lastBotTick, sustainedLine > 0 && CashLedger.Bank(playerResources) > sustainedLine);
 			}
 
 			if (firstTick)
@@ -2267,7 +2316,7 @@ namespace OpenRA.Mods.CA.Traits
 				RefreshBotLimits();
 				if (!openingStartingCashCaptured)
 				{
-					openingStartingCash = playerResources.GetCashAndResources();
+					openingStartingCash = CashLedger.Bank(playerResources);
 					openingStartingCashCaptured = true;
 				}
 
@@ -2391,7 +2440,7 @@ namespace OpenRA.Mods.CA.Traits
 						findQueue = true;
 					}
 
-					var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, playerResources.GetCashAndResources(), Info.BuildingProductionMinCashRequirement);
+					var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, CashLedger.Bank(playerResources), Info.BuildingProductionMinCashRequirement);
 					foreach (var queue in queues)
 					{
 						// Every queued building contributes to projection, independent of start caller or the cash-gated legacy recount.
@@ -2400,6 +2449,8 @@ namespace OpenRA.Mods.CA.Traits
 							var current = queue.CurrentItem();
 							var currentCanProgress = PowerArbiter.QueueHeadCanProgress(queue, current, playerResources);
 							var queueIndex = QueueIndexOnActor(queue);
+							// POWER-QUEUED-SVC-01: a queued plant adds supply only while its queue can progress (row power_queued_svc_01; Off = every queued plant counts).
+							var queueCountsSupply = !PowerQueuedServiceOn || PowerArbiter.QueuedPlantCountsTowardProjection(queue.Enabled, queue.Actor != null && !queue.Actor.IsDead, current != null && current.Paused);
 							var queuedIndex = 0;
 
 							foreach (var queued in queue.AllQueued())
@@ -2414,7 +2465,7 @@ namespace OpenRA.Mods.CA.Traits
 
 										if (power.Amount < 0)
 											projectedDemand -= (long)power.Amount;
-										else if (power.Amount > 0)
+										else if (power.Amount > 0 && queueCountsSupply)
 											projectedSupply += power.Amount;
 
 										// A queued item only affects the immediate shortage while the current queue head can
@@ -3771,7 +3822,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Own cash + resources plus the measured income rate out to the ETA — integers only.</summary>
 		int ProjectedCash(int atTick)
 		{
-			var projected = playerResources.GetCashAndResources() + (long)projectedIncomePerTick * (atTick - world.WorldTick);
+			var projected = CashLedger.Bank(playerResources) + (long)projectedIncomePerTick * (atTick - world.WorldTick);
 			return (int)Math.Min(int.MaxValue, Math.Max(0, projected));
 		}
 
@@ -3781,8 +3832,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (incomeWindowStartTick < 0)
 			{
 				incomeWindowStartTick = now;
-				incomeWindowStartEarned = playerResources.Earned;
-				incomeWindowStartSpent = playerResources.Spent;
+				incomeWindowStartEarned = CashLedger.Earned(playerResources);
+				incomeWindowStartSpent = CashLedger.Spent(playerResources);
 				return;
 			}
 
@@ -3790,18 +3841,18 @@ namespace OpenRA.Mods.CA.Traits
 			if (elapsed < Info.ExpansionIncomeWindowTicks)
 				return;
 
-			projectedIncomePerTick = Math.Max(0, (playerResources.Earned - incomeWindowStartEarned) / elapsed);
-			projectedSpentPerTick = Math.Max(0, (playerResources.Spent - incomeWindowStartSpent) / elapsed);
+			projectedIncomePerTick = Math.Max(0, (CashLedger.Earned(playerResources) - incomeWindowStartEarned) / elapsed);
+			projectedSpentPerTick = Math.Max(0, (CashLedger.Spent(playerResources) - incomeWindowStartSpent) / elapsed);
 			incomeWindowStartTick = now;
-			incomeWindowStartEarned = playerResources.Earned;
-			incomeWindowStartSpent = playerResources.Spent;
+			incomeWindowStartEarned = CashLedger.Earned(playerResources);
+			incomeWindowStartSpent = CashLedger.Spent(playerResources);
 		}
 
 		/// <summary>BZ_production_scaling: the banked-cash persistence counter — an uninterrupted
 		/// run above the difficulty-line bar; any dip below resets it. Ticks only under the arm.</summary>
 		void UpdateProductionScaling()
 		{
-			if (playerResources.GetCashAndResources() > ScalingCashBar)
+			if (CashLedger.Bank(playerResources) > ScalingCashBar)
 				scalingCashHeldTicks++;
 			else
 				scalingCashHeldTicks = 0;

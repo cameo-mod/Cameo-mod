@@ -631,6 +631,7 @@
 		RequiresCondition: bank_overflow
 
 Player:
+	CashBook:
 	# AI_ARCHITECTURE.md 2.8 (ruled 2026-09-27: roles on actors). Fills the modules' actor lists from ROLES
 	# derived from traits or declared per actor (BotRoles) in its own ContentPack, so no faction ids live here.
 	# REPORT ONLY until a role is listed under Apply: see bot-roles.log for what each role would add.
@@ -3967,6 +3968,8 @@ Player:
 		GarrisonAllScout: true
 		# GARRISON-ALL slice 3 (row gc_demand_01): the garrison infantry request covers all open houses (at most the claim cap), capped by the learned ga.request_cap.
 		GarrisonAllDemand: true
+		# GARRISON-FIT-01 (row gc_garrison_fit): ARMED by Orchestrator ruling. Fill each garrison with the nearest walker that fits, not stop at the nearest one that does not. Off = the old fill (ablate row gc_garrison_fit).
+		GarrisonFitNearest: true
 	# The line-of-death fix (AI_ARCHITECTURE 12.7a, CV concave unified with ATK-1): a Rush squad that
 	# meets the enemy deploys into a range-matched concave arc (ConcaveEvalCA: per-member radius =
 	# enemy front depth + own range + margin, wider for bigger armies) and commits with staggered
@@ -4370,9 +4373,10 @@ Player:
 	# SP-1 + DAWN building gap (AI_ARCHITECTURE §12.20), ONE owner of base spacing (maintainer 2026-10-02). Loaded for
 	# genericbot: the HARD gap findPos applies (MinBuildingGapCells 2 / MinBuildingGapDefensesCells 1) is LIVE. classicbot
 	# has no advisor, hence no gap - it places edge-to-edge as before 10-02. The re-ranking of findPos' first placeable
-	# candidates (bases grow outward instead of packing) is off until switch group AD arms RerankCandidates.
+	# candidates (bases grow outward instead of packing) is armed by switch group AD (RerankCandidates, ARM-DORMANT-01 12-13).
 	# Refineries and defenses keep their own placement owners (EX-2 field claims / DEF-3 coverage).
 	SpacingAdvisorBotModule:
+		RerankCandidates: true # ARM-DORMANT-01: switch group AD
 		RequiresCondition: genericbot
 	# AF-1 + DAWN army-first (AI_ARCHITECTURE §12.20), ONE owner (maintainer 2026-10-02). The base builder's queues hold new
 	# non-essential buildings while cash sits under ArmyReserveLowCash (resumes above ArmyReserveHighCash) OR while owned
@@ -4539,6 +4543,10 @@ Player:
 		# M2-e E2 (USER arm-all rule; no switch-registry row, the code default stays false): the squad manager's idle pool holds an Idle lease per pooled unit. The Idle lease yields to every claim by another owner;
 		# the pool reads go through PoolLeaseOk and the heartbeat adopts and renews (design M2E_LANES_IDLE_TRISTATE_DESIGN_02). Armed in the same block as the other lease flags.
 		IdlePoolLease: true
+
+		# M2-d (USER rule "arm all, USER tests"; switch row mcv_single_issuer): only McvExpansionManagerBotModule orders an MCV; the gate refuses any other
+		# issuer, repair/beacon/scout skip MCVs, and the planner answers the manager's ask with the never-wander ladder. Genericbot only (this block); classic has no registry.
+		McvSingleIssuer: true
 		RequiresCondition: genericbot
 	# Reads committed offline priors as a bounded unit-builder weight; default-off, enabled only by BP_effective_unit_value.
 	# Genericbot only — classic, which shares the unit builder, has no provider.
@@ -4598,6 +4606,7 @@ Player:
 		UseZoneTopology: false # ZG-c merged default-on without an A/B (#718); switch group D re-arms it for the next increment A/B
 		# IM-1 (AI_DEEP_RESEARCH §3.3): publish per-region influence layers on the situation snapshot; scouts are the first consumer.
 		UseInfluenceLayers: false # off until the next increment A/B (same convention as group D); switch group H re-arms it
+		UseThreatBoard: false # M3-d D2 disarmed (D2-DISARM-01, ChatGPT report 04 section 2.1): the threat readers use the raw per-bot sums again (pre-D2). Re-arm only through the team_threat_board row after D2-RAW-01.
 		# CA-6 (AI_ARCHITECTURE 12.9): remembered defences join the beatability
 		# check -- weak measures ownArmy vs ArmyValue+DefenceValue. Own A/B
 		# variable -- flip on the candidate worktree only.
@@ -4605,7 +4614,7 @@ Player:
 		# CA-6 (AI_ARCHITECTURE 12.9): stale intel loses target score -- the penalty
 		# grows toward the never-seen maximum as sightings age past IntelStaleTicks.
 		# Switch group N_ca6_target_intel sets the weight; 0 = pre-CA-6 scoring.
-		WeightIntelAge: 0
+		WeightIntelAge: 120 # ARM-DORMANT-01: switch group N_ca6_target_intel
 		# AI_ARCHITECTURE §12.12: an enemy-held civilian house is priced by its garrison, not its own (missing) cost,
 		# so the risk gate stops feeding infantry into it. 250 = half the median cost (500) of the 323 buildable
 		# garrisoning infantry, per slot of MaxWeight: the observer cannot see how full it is.
@@ -4655,6 +4664,8 @@ Player:
 		EmergencyKeepsPersonality: true
 		EmergencyLossArmyPct: 25
 	ScoutBotModule:
+		RegionCooloffEnabled: true # ARM-DORMANT-01: switch group scout_region_cooloff
+		LookUnitEnabled: true # ARM-DORMANT-01: switch group scout_look_unit
 		RequiresCondition: genericbot
 		# Maintainer 2026-09-28: scout constantly; keep checking the enemy's probable base (public mpspawn data).
 		EnemySpawnBonus: 20000
@@ -4665,7 +4676,7 @@ Player:
 		GuerrillaLeadExtraScouts: 2
 		# CA-6 (AI_ARCHITECTURE 12.9): scouts refresh the current main target's footprint first --
 		# the intel that target choice and raid bidding consume. Switch group N_ca6_target_intel.
-		UseTargetIntelBias: false
+		UseTargetIntelBias: true # ARM-DORMANT-01: switch group N_ca6_target_intel
 		# AI_ARCHITECTURE §12.11-12.12: unrationed replacements built ~72 Humvees and ~5 tanks per match for `hard`.
 		ScoutRebuildCooldownTicks: 3000
 		# SCOUT-FOG-FIX-01 (ablation row scout_fog_guard): a scout-loss mark names the attacker only while it is visible to the bot.
@@ -4778,6 +4789,17 @@ Player:
 		UseSharedFieldTable: true
 		# CRAWL-FIX-E X2 FLAP GUARD (ablation rows crawl_goal_flap_guard and crawl_parity_clock_hold; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_02 C3, Leader GO): the goal's challenger is the itinerary entry that is then picked (249 of 407 releases in the 12-09 E playtest were same-plan flaps that reset the stall clock); a same-plan re-commit keeps the clocks; a parity refusal starts the pause clock and holds the stall clock for at most CrawlMaxPause ticks.
 		CrawlGoalFlapGuard: true
+		# CRAWL FULL COMMIT S2, D4 GOAL HOLD (ablation row crawl_goal_hold; CRAWL_FULL_COMMIT_DESIGN_02, USER 12-12 "keep the goal until reached or truly blocked"): no other field takes a committed crawl goal; it ends when reached, gone or blocked. Needs CrawlGoalCommit.
+		CrawlGoalHold: true
+		# CRAWL FULL COMMIT S2, D7 ONE OWNER PER GOAL (ablation row crawl_team_goal_claim; checklist 02 C7/C8): committed crawl goals are published on the team registry; the first committer keeps a field, a stale claim lapses (learned crawl.team_claim_stale_ticks, prior 1500), a reached goal keeps its claim until its refinery stands. Needs CrawlGoalHold.
+		CrawlTeamGoalClaim: true
+		# CRAWL-ALLYREF-01 (ablation row crawl_allyref_01): an allied refinery serves a crawl field only when a harvester can reach it from the field within the path bound (prior 8 cells, RefineryKnobs key crawl.allyref_path_bound). Off = the radial test alone.
+		CrawlAllyRefineryReach: true
+		# CRAWL FULL COMMIT S3, D5 CONTESTED-FRONT ADMISSION (ablation rows crawl_cover_aim, crawl_admission_corridor): the parity exemption reads the defence cover at the aim (a tower at the crawl's own head no longer exempts the next link), and the contested-front step asks for an escort (it never holds the link) for a recent remembered threat (learned crawl.corridor_memory_ticks, prior 1500) along the route to the goal; earlier wording:
+		CrawlCoverAim: true
+		CrawlAdmissionCorridor: true
+		# CRAWL FULL COMMIT S3, D5 ONE LINK PER ADMISSION (ablation row crawl_admission_each_link): each plan that publishes the crawl link want admits one ordered link; a further optional link waits for the next plan (NW 1v1: two links per admission).
+		CrawlAdmissionEachLink: true
 		# CRAWL-FIX-E X6 KEEP CASH (row crawl_exhausted_keep_cash, ablation crawl_link_probe; PLAYTEST_20261209E_CRAWL_FIX_DESIGN_03 C4, Leader GO with K1): the queue probes the crawl's forward search before it claims the link; a proven exhaustion keeps the cash and the QUEUE-BUSY rescue starts the next item (the target parks), and when the rescue finds nothing the link starts as on master if it is affordable with a legal base cell (62 of 128 crawl links in the 12-09 E playtest were paid and then put at a base cell). A found cell is reused at placement.
 		CrawlExhaustedKeepCash: true
 		# CRAWL-LINK-01 F1 PROBE VETO (ablation row crawl_link_probe_veto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): a crawl link the probe proved exhausted is never bought (K1 no longer starts it) and the target parks at the claim. Needs CrawlExhaustedKeepCash.
@@ -4886,8 +4908,8 @@ Player:
 		LaneSpreadPermille: 500
 		# DEF-3: cluster own buildings into fronts; the defence annulus centres on the most
 		# uncovered front instead of the randomly-picked yard — towers follow expansions.
-		# Switch group Z_def3_remote_outpost_coverage; off on master until the increment A/B.
-		CoverRemoteOutposts: false
+		# Switch group Z_def3_remote_outpost_coverage; armed by ARM-DORMANT-01 (12-13).
+		CoverRemoteOutposts: true # ARM-DORMANT-01: switch group Z_def3_remote_outpost_coverage
 	# BP-1 (DESIGN 19.15, BP-SPEC rev 2): the front/back placement owner. One radar per defended front,
 	# strictly behind that front's defence line and spread for NEW approach coverage (union scoring, overlap
 	# is waste); ground/naval production at the front (air-only producers exempt); tech/superweapon/passive-
@@ -5035,6 +5057,8 @@ Player:
 		RequiresCondition: genericbot && personality-rush
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -5215,7 +5239,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -5313,6 +5337,8 @@ Player:
 		RequiresCondition: genericbot && personality-turtle
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -5491,7 +5517,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -5588,6 +5614,8 @@ Player:
 		RequiresCondition: genericbot && personality-tech
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -5763,7 +5791,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -5862,6 +5890,8 @@ Player:
 		RequiresCondition: genericbot && personality-expansion
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -6037,7 +6067,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -6135,6 +6165,8 @@ Player:
 		RequiresCondition: genericbot && personality-steamroller
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -6311,7 +6343,7 @@ Player:
 		ArmyDutyTrace: true
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -6407,6 +6439,8 @@ Player:
 		RequiresCondition: genericbot && personality-guerrilla
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
+		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
+		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
@@ -6583,7 +6617,7 @@ Player:
 		HarassCapPercent: 25
 		HarassMinEnabled: true
 		TeamLeadRaiderRecallEnabled: true
-		UseSquadOrderDedup: false
+		UseSquadOrderDedup: true # ARM-DORMANT-01: switch group BK
 		FormationMovement: true
 		# AR-S (switch group BJ_squad_hysteresis): dead-band formation holds, transition-only
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
@@ -6831,6 +6865,8 @@ Player:
 		BuildingIdleSweepActive: true
 		# ESSENTIALS-01: below the tier MaximiseProductionCash line only essentials start (row pb_essentials_low_cash); genericbot only.
 		EssentialsOnlyBelowTierLine: true
+		# M8-CASHGATE-01 (USER 12-12 pay-as-you-go, row paygo_defence_queue): cash never closes the defence queue (S9/S10 stay open below the tier line; the ratio's low-bank hold is admitted); genericbot only.
+		PaygoDefenceQueue: true
 		# UPGRADE-PRODUCERS-01: every structure type with no BuildingFractions row is built once (upgrade/research producers, radar, tech centres); row af2_unlisted_once; genericbot only.
 		UnlistedBuildingsOnce: true
 		# ESSENTIAL-PASS-01: first copies of every building type and cash tricklers pass the army-first and mobile-spend votes; row af2_essential_pass; genericbot only.
@@ -6884,6 +6920,8 @@ Player:
 		LatchScope: true
 		# PERF-BB Lane B: carry the preferred annulus scan to the next visit (perf_bb_lane_b).
 		PerfBbLaneB: true
+		# PLACE-ANYWHERE-GAP-01 (PT1213-PLACE, USER 12-14, row place_gap_01): at least 1 free cell between buildings of any owner is placement legality in every search incl. PLACE-ANYWHERE; non-fragile buildings keep it and widen toward the enemy, a fragile building may skip it only in the rear; no legal space = the existing cancel and refund; genericbot only.
+		PlaceGap: true
 		# PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): a READY building is always placed when any legal cell exists in our buildable area; front/back never vetoes; the saturation cancel needs a whole-area search with no legal cell; row place_anywhere_01.
 		PlaceAnywhere: true
 		# PLACE-ANYWHERE-02 (row place_anywhere_02): the whole-area search covers the engine's own domain (whole map for a building with no buildable-area requirement, allied areas in view with the ally build option) and a finished pass is rerun when the provider set changed under it.
@@ -6898,6 +6936,10 @@ Player:
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.
 		QueueBusyNeedRank: true
+		# PROD-FIX-01 (PT1213_PROD_AUDIT_01, USER 12-14; row econ_state_01): one economy state machine per bot (Balanced, Starved, Surplus). A NEW production or tech building
+		# (S8, S10, a non-power rescue pick) starts only in Surplus = every eligible unit queue busy AND the bank rising over the learned window; one start, then Balanced.
+		# No reserve and no full-cost test; the windows and thresholds are the priors of the learned knobs bb.econ_* (code defaults). @generic only.
+		EconState: true
 		# MCV-START-01 (playtest 12-09 NW, F5; row mcv_start_01): the due MCV prerequisite is the first S2 candidate, so it takes the next Building-queue slot on the tick its delay ends (its delays and limits still apply); genericbot with the pipeline only.
 		McvStart: true
 		# PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve exceeds what the busy unit queues spend in the learned horizon, the next production building is walked right behind the opening.
@@ -6934,6 +6976,8 @@ Player:
 		PwInflightEmergency: true
 		PwInflightAdmit: true
 		PowerTargetGuard: true
+		# POWER-QUEUED-SVC-01 (ablation row power_queued_svc_01): a queued plant counts toward the projected supply only while its queue can progress (enabled, live producer, head not on hold). Needs PowerTargetGuard.
+		PowerQueuedService: true
 		# BUILD-ALL-B (row bb_no_foundation, user ruling 11-25): no concrete (terrain foundation) on any base-builder path; CONCRETE-PLAN-01 after the playtest.
 		BbNoFoundation: true
 		# QUEUE-SPLIT-01 + REF-S2-01 (Opus 11-25): defence stages stay on the defence queue; unmet refinery zone demand is served at S2 (rows bb_queue_split, bb_refinery_s2).
@@ -7382,13 +7426,15 @@ Player:
 		# NW-REGRESS-01 fix 1 (USER 11-28; Nuclear Winter: 12 Hard seats asked for an expansion MCV 13-33 times each, one was ever queued; the full-price admission starved it and the expensive units).
 		# unit_afford_weight: no unit is excluded for its price (afford/reserve/depth read cost 0); a candidate whose price is at most the bank left gets its roll weight x UnitAffordWeightPercent (prior of the learned multiplier).
 		# harv_paygo: harvesters always built (no bank minimum, waiting requests start before the pause votes); HarvesterOverCap stays.
-		# mcv_paygo: a rebuild (no yard) always, an expansion MCV only with McvExpansionCash (prior of the learned value, counted as 1000) in hand, at most one MCV in production, then pay-as-you-go. genericbot only.
+		# mcv_paygo: a rebuild (no yard) always, an expansion MCV only with McvExpansionCash (prior of the learned value, counted as 1000) in hand, at most one MCV in production, then pay-as-you-go. genericbot only. MCV-PAYGO-CASH-01: with mcv_paygo_no_cash armed (below) the cash term is dropped and an expansion needs only the opportunity.
 		# RC1 (Leader ruling 12-01, R05 rule 3): the three rows ship OFF. They are armed only after a duel PASS in session 2 (a one-line flip each); the value fields stay.
 		UnitAffordWeight: true
 		UnitAffordWeightPercent: 200
 		HarvPaygo: true
 		McvPaygo: true
 		McvExpansionCash: 1000
+		# MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live long-range opportunity only, no cash term. Off in code; armed here (genericbot only).
+		McvPaygoNoCash: true
 		# PROD-BUSY-01 (USER P0: every queue busy while cash > reserve): every factory of every category served on every pass.
 		# Rows pb_all_factories / pb_all_categories; genericbot only (SwitchCondition above).
 		ServeAllFactories: true
@@ -7397,6 +7443,8 @@ Player:
 		TieredIdleCap: true
 		# INFANTRY-IDLE-01: an idle infantry queue the role mix / share table left without a pick builds the best buildable unit (row pb_idle_queue_floor).
 		IdleQueueFloor: true
+		# LANE-IDLE-01 (row pb_lane_idle): one idle definition for the queues (CashLedger.LaneIsIdle); off in code = the per-site definitions.
+		LaneIdleOne: true
 		# PROD-FIX-01 (AUDIT_PRODUCTION_01): unit production gates; genericbot only (SwitchCondition above).
 		# Rows pb_unit_reserve_excl_upgrades / pb_rotate_start / pb_sat_batch_consistent / pb_interval_elapsed / pb_no_unit_floor.
 		UnitReserveExclUpgrades: true
@@ -7416,6 +7464,8 @@ Player:
 		Outmatch: true
 		# FIRST-COPY-DUE-01 ARM (playtest B1, 11-27): every listed unit type gets a first-copy deadline (generic bots only; classic untouched); thresholds stay at their code priors (3000 ticks, cash floor 0).
 		FirstCopyDue: true
+		# ENG-REARM-01 (PT1214-ENG, USER 12-12 "no engineers = a regression"; row ub_capturer_rearm): a consumed capturer type (an engineer) is a first copy of the roll again while none is alive or queued and the engineer owner knows a capturable target (generic bots only; classic untouched).
+		CapturerRearm: true
 		# PERF-BOTTICK-01 ARM (W3/wave M, 11-28): the unit roll draws only among members that pass the same cash and afford terms the fill meets after the pick (generic bots only; classic untouched; needs UnitRoll above). Off = ablation row ub_affordable_pool.
 		AffordablePool: true
 		UnitRollFloorPct: 5
@@ -7487,6 +7537,12 @@ Player:
 		UnitGatesUp: true
 		# CASH-LIVENESS-01 (row cl_stale_release, B2 ARM 11-27): a non-cap unit pause vote held 750 ticks with 3000 banked is released.
 		CashLivenessStaleRelease: true
+		# M8-CASHGATE-01 (USER 12-12 pay-as-you-go; rows paygo_stale_release, paygo_upgrade, paygo_opening_defence): no bank floor on the stale release, no reserve or full-cost test on upgrades,
+		# no full-cost test or cash budget on the opening defence (its cap is the learned unit count, prior OpeningDefenceNeedUnits). @generic only.
+		PaygoStaleRelease: true
+		PaygoUpgrade: true
+		PaygoOpeningDefence: true
+		OpeningDefenceNeedUnits: 3
 		# CONSOLIDATE-03 P5 (a): DEV-only unit pick equivalence trace (unit_pick_trace.csv); compiled out of release, record only. @generic only.
 		UnitPickTrace: true
 		# CONSOLIDATE-01 C9 (X13): paid Promotions also start while a unit-production pause vote is up (pq_upgrade_service); free items always did.

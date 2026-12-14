@@ -80,7 +80,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			Assert.That(planner, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid TraceAllyDedupe("));
 			Assert.That(planner, Does.Contain("CRAWL-ALLY-DEDUPE seat {player.ClientIndex} ally seat {ally} cell {center} field {fieldIndex} tick {tick}"));
-			Assert.That(planner, Does.Contain("{\n\t\t\t\t\tTraceAllyDedupe(i, center, allyClaims);\n\t\t\t\t\tcontinue;\n\t\t\t\t}"), "the yield still continues exactly as before");
+			Assert.That(planner, Does.Contain("{\n\t\t\t\t\tHoldCrawlGoalDrop(i, CrawlLostCause.TakenAlly);\n\t\t\t\t\tTraceAllyDedupe(i, center, allyClaims);\n\t\t\t\t\tcontinue;\n\t\t\t\t}"), "the yield still continues exactly as before");
 		}
 
 		[Test]

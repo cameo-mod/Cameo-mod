@@ -269,14 +269,21 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var planner = Planner();
 			var gate = Section(planner, "var parityFloor = BotDifficultyLadder.Scale(", "// (a) the aim must be explored ground");
-			var exempt = gate.IndexOf("parityCoverExempt = !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue);\n\t\t\tif (parityCoverExempt)\n\t\t\t\tparityFloor = 0;", StringComparison.Ordinal);
+			var exempt = gate.IndexOf("parityCoverExempt = !CrawlParityTeam.GateApplies(Info.CrawlParityCoverExempt, frontier.HasValue, parityCover, Info.FrontCoverMinValue);", StringComparison.Ordinal);
 			Assert.That(exempt, Is.GreaterThan(0));
+
+			// CRAWL FULL COMMIT S3 (row crawl_cover_aim) may replace the reading with the one at the aim; the floor is zeroed after that, still before both parity paths.
+			var zeroed = gate.IndexOf("if (parityCoverExempt)\n\t\t\t\tparityFloor = 0;", StringComparison.Ordinal);
+			Assert.That(zeroed, Is.GreaterThan(exempt));
+			Assert.That(gate.IndexOf("if (CrawlParityTeamOn)", StringComparison.Ordinal), Is.GreaterThan(zeroed));
 			Assert.That(gate.IndexOf("var parityCover = frontier.HasValue ? FrontCoverValue(frontier.Value, defences) : 0;", StringComparison.Ordinal), Is.InRange(1, exempt));
 			Assert.That(gate.IndexOf("if (CrawlParityTeamOn)", StringComparison.Ordinal), Is.GreaterThan(exempt), "the floor is zeroed before the team path and the legacy path read it");
 
 			// One cover reading: the contested-front gate (b) and the exemption call the same helper.
 			Assert.That(Regex.Matches(planner, @"FrontCoverValue\(frontier\.Value, defences\)").Count, Is.EqualTo(2));
-			Assert.That(Regex.Matches(planner, @"Info.FrontCoverRadiusCells \* Info.FrontCoverRadiusCells").Count, Is.EqualTo(1));
+			// CRAWL FULL COMMIT S3: the radius is the learned knob crawl.front_cover_radius_cells behind ONE accessor; no reader of the planner file takes the yaml value directly.
+			Assert.That(Regex.Matches(planner, @"Info\.FrontCoverRadiusCells").Count, Is.EqualTo(0));
+			Assert.That(Regex.Matches(planner, @"FrontCoverRadiusLearned").Count, Is.EqualTo(3), "the gate reading and the two expansion refinery defence readings");
 			Assert.That(planner, Does.Contain("public readonly bool CrawlParityCoverExempt = false;"), "off in code");
 
 			// Sonnet F1: an exempt pass does not stamp the parity pass tick, so a later corridor loss credits nothing to crawl.parity_floor_pct; the hold still ends (OnAdmit).

@@ -8,43 +8,19 @@
  */
 #endregion
 
-using System;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using OpenRA.Traits;
-
 namespace OpenRA.Mods.CA
 {
 	/// <summary>Presentation only. Bot seats can share a client index or a raw lobby name.</summary>
 	public static class BotDisplayName
 	{
-		static readonly ConditionalWeakTable<Player, string> Names = new();
-
 		public static string For(Player player)
 		{
 			if (!player.IsBot || string.IsNullOrEmpty(player.BotType))
 				return player.PlayerName;
 
-			if (Names.TryGetValue(player, out var name))
-				return name;
-
-			var index = Array.IndexOf(player.World.Players, player);
-			return index < 0 ? player.InternalName : Names.GetValue(player, p => Resolve(p, index));
-		}
-
-		static string Resolve(Player player, int index)
-		{
-			var number = 1;
-			for (var i = 0; i < index; i++)
-				if (player.World.Players[i].BotType == player.BotType)
-					number++;
-
-			var info = player.World.Map.Rules.Actors[SystemActors.Player].TraitInfos<IBotInfo>()
-				.FirstOrDefault(b => b.Type == player.BotType);
-			var type = info != null && FluentProvider.TryGetMessage(info.Name, out var translated)
-				? translated
-				: $"{char.ToUpperInvariant(player.BotType[0])}{player.BotType[1..]} AI";
-			return $"{type} {number}";
+			// One source of truth: the engine name that tooltips and objectives also show.
+			// The engine only caches a settled bot number, so this cannot freeze at "... 0".
+			return player.ResolvedPlayerName;
 		}
 	}
 }

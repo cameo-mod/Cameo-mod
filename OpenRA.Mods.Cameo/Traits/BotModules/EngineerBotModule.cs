@@ -396,6 +396,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// ENGINEER-CAPTURE-01 F-1: the routes found in this world tick, so the gate of a visit reuses the route its ranking searched (one search per pair and tick).
 		bool RouteReuseOn => Info.RouteReuse && !ablateRouteReuse.Off(player, AblationIds.EngRouteReuse);
 		readonly EngineerRouteMemo routeMemo = new();
+		// PERF-UB-ENG-02: the terrain-only existence answer per (locomotor, source, target), remembered for the tick.
+		readonly EngineerPathExistsMemo<Locomotor> pathExists = new();
 
 		// ENGINEER-CAPTURE-01 F-2: the final approach carries no danger cost in the search, as in ExposedCells.
 		bool RouteApproachFreeOn => Info.RouteApproachFree && !ablateRouteApproachFree.Off(player, AblationIds.EngRouteApproachFree);
@@ -2536,6 +2538,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return dangerCache[loc] = (int)Math.Min(sum, 1 << 20);
 		}
 
+		// PERF-UB-ENG-02: PathExistsForLocomotor reads terrain only, and a refused ranking and its route gate ask the same
+		// pair in one tick. The first answer for the tick is reused, and a NoPath is remembered as well.
+		bool PathExistsCached(Mobile mobile, CPos from, CPos to)
+		{
+			var now = world.WorldTick;
+			if (pathExists.TryGet(now, mobile.Locomotor, from, to, out var known))
+				return known;
+
+			var exists = mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, from, to);
+			pathExists.Store(now, mobile.Locomotor, from, to, exists);
+			return exists;
+		}
+
 		/// <summary>The least-exposed path from the engineer to a cell next to the target, source first; null when none (or, with ENG-ROUTE-01 on, when the search was deferred or over budget: unsafe for this visit).</summary>
 		List<CPos> SafeRoute(Actor capturer, Actor target, string caller = "")
 		{
@@ -2547,7 +2562,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return memo;
 
 			var mobile = capturer.TraitOrDefault<Mobile>();
-			if (mobile == null || !mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, capturer.Location, target.Location))
+			if (mobile == null || !PathExistsCached(mobile, capturer.Location, target.Location))
 			{
 #if CAMEO_DEV_LOGGING
 				captureLedger.Refuse(EngRefusal.NoPath, EngineerCaptureLedger.CallerIndex(caller), target.ActorID);

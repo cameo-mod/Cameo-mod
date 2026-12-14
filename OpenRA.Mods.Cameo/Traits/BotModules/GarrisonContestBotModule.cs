@@ -108,6 +108,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CIVIL-GARRISON-01: most infantry one pass may ask for (a safety bound).")]
 		public readonly int GarrisonDemandCap = 4;
 
+		[Desc("GARRISON-FIT-01: fill each garrison with the nearest walker that fits the capacity left, instead of stopping at the nearest walker when that one does not fit.",
+			"Off = the old fill (a walker that does not fit ends the fill for that garrison). Row gc_garrison_fit ablates it (DEV).")]
+		public readonly bool GarrisonFitNearest = false;
+
 		public override object Create(ActorInitializer init) { return new GarrisonContestBotModule(init.Self, this); }
 	}
 
@@ -122,6 +126,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateGarrisonContest; // CIVIL-GARRISON-01 row gc_garrison_contest (DEV provider only; release = on)
 		AblationLatch ablateTeamCaptureClaims; // TEAM-HIVEMIND-01 slice 5 hook bf_team_capture_claims (DEV provider only; release = on)
 		AblationLatch ablateTeamCaptureShard; // TEAM-HIVEMIND-01 slice 5 hook bf_capture_shard (DEV provider only; release = on)
+		AblationLatch ablateGarrisonFit; // GARRISON-FIT-01 row gc_garrison_fit (DEV provider only; release = on)
 
 		// Building ActorID -> walkers en route. Released on arrival, death, or the building leaving neutral hands.
 		readonly Dictionary<uint, List<Actor>> claimWalkers = new();
@@ -533,14 +538,43 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				bool Fits(int used, int extra) => garrisonable != null
 					? garrisonable.HasSpace(used + extra)
 					: GarrisonContestRules.RememberedFits(maxWeight, used, extra);
+				// GARRISON-FIT-01 (switch GarrisonFitNearest, row gc_garrison_fit): the pool is sorted once per garrison (distance, then ActorID) and the nearest
+				// walker that fits the capacity left is taken. A walker that does not fit is skipped, so a smaller unit further away still goes in. Off = the old fill below.
+				var fitNearest = Info.GarrisonFitNearest && !ablateGarrisonFit.Off(player, AblationIds.GarrisonFit);
+				var byDistance = fitNearest
+					? pool.OrderBy(p => (p.CenterPosition - garrison.Center).HorizontalLengthSquared).ThenBy(p => p.ActorID).ToList()
+					: null;
 				for (var weight = 0; GarrisonContestRules.FitsOneMore(weight, desired, pool.Count, leased, Info.MaxLeasedWalkers, Fits(weight, 1));)
 				{
-					var pick = pool
-						.OrderBy(p => (p.CenterPosition - garrison.Center).HorizontalLengthSquared)
-						.First();
-					var w = pick.Info.TraitInfoOrDefault<GarrisonerInfo>().Weight;
-					if (!Fits(weight, w))
-						break;
+					Actor pick = null;
+					var w = 0;
+					if (fitNearest)
+					{
+						foreach (var candidate in byDistance)
+						{
+							var candidateWeight = candidate.Info.TraitInfoOrDefault<GarrisonerInfo>().Weight;
+							if (Fits(weight, candidateWeight))
+							{
+								pick = candidate;
+								w = candidateWeight;
+								break;
+							}
+						}
+
+						if (pick == null)
+							break;
+
+						byDistance.Remove(pick);
+					}
+					else
+					{
+						pick = pool
+							.OrderBy(p => (p.CenterPosition - garrison.Center).HorizontalLengthSquared)
+							.First();
+						w = pick.Info.TraitInfoOrDefault<GarrisonerInfo>().Weight;
+						if (!Fits(weight, w))
+							break;
+					}
 
 					pool.Remove(pick);
 					weight += w;
@@ -783,6 +817,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			if (mission?.MissionId != null)
 				raidReservations[mission.MissionId] = world.WorldTick + Info.MissionReservationTicks;
+		}
+
+		// M2-c step 2 (proof 04 R1, R3): the building lane is GarrisonContest's. GarrisonDefense requests a building Unload here and this module
+		// dispatches it on a grant; a refusal queues nothing. A ChangeOwnerOnGarrisoner building is refused (the interim guard, kept until the
+		// dispatch-safe parting design is implemented and its strict on/off tests pass). A Mobile actor is the transport lane (LoadCargo), not ours.
+		public bool TryGrantBuildingUnload(IBot bot, Actor building)
+		{
+			if (IsTraitDisabled || building == null || building.IsDead || !building.IsInWorld || building.Owner != player)
+				return false;
+
+			if (building.Info.HasTraitInfo<MobileInfo>() || !building.Info.HasTraitInfo<GarrisonableInfo>())
+				return false;
+
+			if (building.Info.HasTraitInfo<OpenRA.Mods.AS.Traits.ChangeOwnerOnGarrisonerInfo>())
+				return false;
+
+			if (building.Trait<Garrisonable>().IsEmpty())
+				return false;
+
+			// Defense calls this from its own tick, so the order would charge to Defense. The grant is GC's order: charge it to GC's own identity.
+			using (BotIssuer.IssueAs(BotIssuer.Of(this, player.PlayerActor)))
+			{
+				bot.QueueOrder(new Order("Unload", building, false));
+			}
+
+			return true;
 		}
 
 		int LeaseHeartbeatTicks() => Math.Max(200, Info.ScanInterval * 4);

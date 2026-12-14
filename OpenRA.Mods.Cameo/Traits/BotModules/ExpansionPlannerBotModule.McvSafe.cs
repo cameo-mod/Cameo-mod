@@ -319,11 +319,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (mcvSafeBot == null || waypoints == null || waypoints.Count == 0)
 				return;
 
-			var queued = false;
-			foreach (var wp in waypoints)
+			// M2-d P1: with McvSingleIssuer on the planner queues no MCV order; the manager drives the thinned waypoints as the plan's Via. The bookkeeping stays.
+			if (!McvSingleIssuerArmed)
 			{
-				mcvSafeBot.QueueOrder(new Order("Move", mcv, OpenRA.Traits.Target.FromCell(world, wp), queued));
-				queued = true;
+				var queued = false;
+				foreach (var wp in waypoints)
+				{
+					mcvSafeBot.QueueOrder(new Order("Move", mcv, OpenRA.Traits.Target.FromCell(world, wp), queued));
+					queued = true;
+				}
 			}
 
 			RecordMcvRouteStart(mcv, fieldIndex, waypoints.Count, waypoints[^1], world.WorldTick);
@@ -338,6 +342,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		CPos? McvSafeFallback(McvSafeContext ctx, Actor mcv)
 		{
+			// M2-d P2 (review A1): no base deploy with McvSingleIssuer on; no site goes to the never-wander ladder (3b) instead.
+			if (McvSingleIssuerArmed)
+				return null;
+
 			if (ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvFallbackToBase)) == 0 || !baseCenter.HasValue || RoleOf(mcv.Info) != McvRole.Expansion)
 				return null;
 
@@ -424,7 +432,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				RecordMcvSafetyAbort(mcv, track.Field, threat, now);
 				track.AbortCooldown.Start(now, policy.McvSafeParam(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvAbortCooldownTicks)));
-				if (!McvSafeAbortHome(bot, policy, zones, now, mcv))
+
+				// M2-d P2: with McvSingleIssuer on the abort orders nothing; the manager stops the MCV when McvPlanRevoked takes its plan back (true once, M2).
+				if (McvSingleIssuerArmed)
+					mcvIssuer.Flag(mcv.ActorID);
+				else if (!McvSafeAbortHome(bot, policy, zones, now, mcv))
 					bot.QueueOrder(new Order("Stop", mcv, false));
 
 				if (track.Field >= 0)

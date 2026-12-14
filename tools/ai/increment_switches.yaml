@@ -32,6 +32,11 @@ needs:
   crawl_parity_cover_exempt: [BY_crawl_safety]  # MIDDLE-01: the exemption changes the safety gate (e) only; without UseCrawlSafety the gate does not run
   crawl_goal_flap_guard: [crawl_goal_commit]  # CRAWL-FIX-E X2: CrawlGoalFlapGuardOn = CrawlGoalFlapGuard && CrawlGoalCommitOn (it guards the committed goal); without the commit the group is inert (fail closed)
   crawl_parity_clock_hold: [crawl_goal_flap_guard, BY_crawl_safety]  # CRAWL-FIX-E X2 change 4 (review R5): CrawlParityClockHoldOn = CrawlGoalFlapGuardOn && not ablated; only a parity refusal of the safety gates (e) starts a hold, and it applies only with the pause bound (armed in ai.yaml, no group); without them the group is inert (fail closed)
+  crawl_goal_hold: [crawl_goal_commit]  # CRAWL FULL COMMIT S2 (D4): CrawlGoalHoldOn = CrawlGoalHold && CrawlGoalCommitOn (it replaces the judge of the committed goal); without the commit the group is inert (fail closed)
+  crawl_team_goal_claim: [crawl_goal_hold]  # CRAWL FULL COMMIT S2 (D7): CrawlTeamGoalClaimOn = CrawlTeamGoalClaim && CrawlGoalHoldOn (the claim rules are read by the hold judge); without the hold the group is inert (fail closed)
+  crawl_cover_aim: [BY_crawl_safety]  # CRAWL FULL COMMIT S3 (D5 iv): CrawlCoverAimOn = CrawlCoverAim && UseCrawlSafety (it changes where the safety gate reads the parity cover exemption)
+  crawl_admission_corridor: [BY_crawl_safety]  # CRAWL FULL COMMIT S3 (D5 ii): CrawlAdmissionCorridorOn = CrawlAdmissionCorridor && UseCrawlSafety (it adds the recent route threat to the contested-front step, as an escort request only)
+  crawl_admission_each_link: [BY_crawl_safety]  # CRAWL FULL COMMIT S3 (D5 one link per admission): CrawlAdmissionEachLinkOn = CrawlAdmissionEachLink && UseCrawlSafety (each link rides on a fresh pass of the safety gate)
   crawl_link_probe: [crawl_advance_search]  # CRAWL-FIX-E X6 (review R3): CrawlExhaustedKeepCashOn = CrawlExhaustedKeepCash && CrawlAdvanceSearchOn (the probe IS the advance search); per queue it also needs queue_busy_01 (armed in ai.yaml, no group); without them the group is inert (fail closed)
   crawl_link_probe_veto: [crawl_link_probe]  # CRAWL-LINK-01 F1: CrawlLinkProbeVetoOn = CrawlLinkProbeVeto && CrawlExhaustedKeepCashOn (the veto acts on the probe's refusal); without the probe the group is inert (fail closed)
   crawl_link_route_progress: [crawl_route]  # CRAWL-LINK-01 F5: CrawlLinkRouteProgressOn = CrawlLinkRouteProgress && CrawlRouteOn (the progress is read on the route's path); without it the group is inert (fail closed)
@@ -49,6 +54,7 @@ needs:
   bwm_harvester_counts: [bwm_team_memory]  # BOT-WORLD-MODEL-01 step 5 slice 5: the harvester counts remembered enemies; without the team memory the bot's own table is the source, so the row is inert-safe (fails closed to the live engine counts when off)
   bwm_team_regions: [bwm_team_memory]  # BOT-WORLD-MODEL-01 step 5 slice 2: the roll-up reads the team table; without the team memory (board declined or switch off) every bot rolls up its own table (inert, fail closed)
   bwm_team_memory: [team_visible_set]  # BOT-WORLD-MODEL-01 step 5 slice 1: the team memory is written from the step 4 list; without the board the pass is declined and every bot keeps its own table (inert, fail closed)
+  team_threat_board: [bwm_team_memory]  # M3-d D2: the board is written by the team memory's writer; without the team memory the board never serves and the readers keep the per-bot path (inert, fail closed)
   sq_one_issuer: [sq_rank_enforce]  # ARMY-ONE-ISSUER-01 B2: SqOneIssuerOn = SqOneIssuer && SqRankEnforceOn (it judges against B1's duty map); without it the group is inert (fail closed)
   DA_mic_timed: [M_cn3_deploy]  # DEPLOY-ABILITY-01 S2: DeployBotModule is built only for genericbot holders by the cn3 grant (M_cn3_deploy); without it the timed group is inert (fail closed)
   DA_irontrooper_timed: [M_cn3_deploy]  # RA2-IRON-TROOPER-01: the Iron Trooper timed group (DeployBotModule, irontrooper) is built only with the cn3 grant (M_cn3_deploy); without it the group is inert (fail closed)
@@ -59,7 +65,9 @@ needs:
   danger_feed_combat: [danger_feed_01]   # M3-b S3d: CombatAnalysis drains the feed; without the writer it keeps RespondToAttack (fail closed)
 
 effect_classes:
+  pb_lane_idle: capability  # LANE-IDLE-01: a parallel-slot queue with a free slot counts as idle (starts a unit); off = the per-site definitions
   perf_bb_lane_b: restraint  # Bounded READY scans can defer the placement order.
+  place_gap_01: restraint  # PLACE-ANYWHERE-GAP-01: a footprint touching a building of any owner is not legal (min 1 free cell, walls and gates exempt); non-fragile items keep it and widen toward the enemy, a fragile item may skip it only in the rear (USER 12-14); no legal cell ends in the existing cancel and refund
   crawl_field_lookahead: restraint
   lease_mission_callers: neutral       # UBA-LEASE-MIGRATE slice 1 (row added with CONSOLIDATE-FINISH R1; the switch has been armed in ai.yaml since its own merge): MCV retarget, harvester reassign and squad move use BeginMission / TryRenewExpected; no new order is issued
   lease_exact_releases: neutral        # CONSOLIDATE-FINISH slice R: module lease releases go by the current token (BotMissionLease.EndExact / EndHeld); it refuses nothing, it only narrows what a release removes
@@ -71,6 +79,12 @@ effect_classes:
   fight_quote_one: capability           # E4-b ONE FIGHT QUOTE: the team order's enemy at the target adds the learned unlocated share; nothing is refused
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused
   prod_cap_01: capability              # PROD-CAP-01: one more production building while the free bank exceeds what the unit queues can spend; the stage only moves forward, nothing is held
+  paygo_defence_queue: capability      # M8-CASHGATE-01: cash never closes the defence queue (S9/S10 below the tier line, the ratio's low-bank hold); removes a hold, adds none
+  paygo_upgrade: capability            # M8-CASHGATE-01: no cash reserve and no full-cost test on a paid upgrade; removes a hold, adds none
+  paygo_opening_defence: restraint     # M8-CASHGATE-01: the opening defence unit starts without its full cost, but the learned unit cap (prior 3) can refuse units the old starting-cash budget admitted with a large starting cash (M13; Workhorse review 506bcf78 F1)
+  paygo_stale_release: capability      # M8-CASHGATE-01: a stale unit hold is released by age alone, whatever the bank
+  ub_capturer_rearm: capability        # ENG-REARM-01 (PT1214-ENG): a consumed capturer type counts as a first copy of the unit roll again (FirstBoost weight) while none is alive or queued and a capturable target is known; it adds a pick, removes none; the capturer cap and interval still apply
+  econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
@@ -83,6 +97,7 @@ effect_classes:
   gc_all_01: capability                # GARRISON-ALL: one learned value (flank + middle + tech + coverage) orders the garrison claims and the claim cap is learned; nothing is refused
   gc_scout_01: capability              # GARRISON-ALL slice 2: publishes unexplored probe cells (crawl corridor, middle) to the scout; the scout decides, no order is refused
   gc_demand_01: capability             # GARRISON-ALL slice 3: the garrison infantry request is sized by all open houses, capped (learned); asks the unit builder, refuses nothing
+  gc_garrison_fit: capability          # GARRISON-FIT-01: the garrison fill takes the nearest walker that fits (sorted once per garrison, ActorID tiebreak) instead of stopping at the nearest one that does not; refuses no garrison, sizes the claim only
   tp_alloc_subset: capability          # TP-2 S1c: the chosen target's kill set is refined to the least overkill; frees shooters for other targets, holds nothing back
   tp_ledger: capability                # TP-2 S2-LEDGER: need net of own shots in flight and other squads' reservations; frees shooters, holds back only a target that takes no damage
   tp_secondary: capability             # FOCUS-FIRE P0 part B: a shooter the exact-kill plan leaves free is put on the best uncovered target inside the secondary horizon (never past lethal)
@@ -117,6 +132,12 @@ effect_classes:
   crawl_parity_cover_exempt: capability  # MIDDLE-01: a crawl link inside the own defence cover is no longer refused by the army-parity floor
   crawl_goal_flap_guard: restraint  # CRAWL-FIX-E X2: a stalled goal can no longer hide behind a same-plan re-commit, so the sticky expiry and the pause bound park it; a parity pause ends at the pause bound
   crawl_parity_clock_hold: restraint  # CRAWL-FIX-E X2 change 4: a parity refusal starts the pause clock (pause_bound_parked ends the goal) and holds the stall clock within one total budget per goal (R4); no order is added
+  crawl_goal_hold: restraint  # CRAWL FULL COMMIT S2 (D4): the bot gives up the switch to a better-scored field; a committed goal ends only when reached, gone or blocked
+  crawl_allyref_01: capability         # CRAWL-ALLYREF-01: an allied refinery serves a crawl field only when a harvester can reach it within the path bound; more fields stay open to the crawl, nothing is refused
+  crawl_team_goal_claim: restraint  # CRAWL FULL COMMIT S2 (D7): a bot skips a field an ally is committed to and gives up a goal an ally committed first
+  crawl_cover_aim: restraint  # CRAWL FULL COMMIT S3 (D5 iv): the bot gives up the parity exemption a tower at the crawl's own head gave the next link; only a link that lands inside cover stays exempt
+  crawl_admission_corridor: restraint  # CRAWL FULL COMMIT S3 (D5 ii, review ruling B1): the bot asks for an escort at the frontier for a recent remembered threat on the route to the goal (it never holds the link for it); with crawl_cover_aim a link inside cover skips the guard test
+  crawl_admission_each_link: restraint  # CRAWL FULL COMMIT S3 (D5): the bot orders at most one optional crawl link per plan admission; a second waits for the next plan (mandatory power aside)
   crawl_advance_search: capability  # CR-013 (group added with CRAWL-FIX-E review R3, already armed in ai.yaml): the crawl search walks past a legal cell that does not advance, so one non-advancing cell no longer parks the field
   crawl_link_probe: restraint  # CRAWL-FIX-E X6: a crawl link whose forward search is proven exhausted is not started (the cash stays, the QUEUE-BUSY rescue takes the lane, the target parks); with nothing else feasible the link starts as before
   crawl_link_probe_veto: restraint  # CRAWL-LINK-01 F1: a crawl link the probe proved exhausted is never started, also when nothing else is feasible (K1 off); the target parks at the claim
@@ -226,12 +247,14 @@ effect_classes:
   team_visible_desire_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad-desire enemy list comes from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   bwm_harvester_counts: neutral  # BOT-WORLD-MODEL-01 step 5 slice 5: the harvester's enemy counts per indice come from remembered enemy records (team table, else own table) instead of the live fog-blind engine counts; same arithmetic (own raw test, the engine's neighbour set, neighbour sum floored once, friendly subtracted, bins keep the box); the decision input changes: an enemy nobody on the team has seen no longer counts and a remembered one counts until forgotten; no new order and no new number
   bwm_team_regions: neutral  # BOT-WORLD-MODEL-01 step 5 slice 2: the per-region roll-up of the remembered enemy values is computed once per team pass and index space instead of once per bot rebuild; same roll-up code, a region centre counts as seen when any living member sees it; the bot stamps its own failed sieges on copies, no decision input changes except that ally-seen empty regions count as observed
+  team_threat_board: neutral  # M3-d D2: the threat readers read the team board when armed; off = the per-bot raw sums; fails closed without bwm_team_memory
   bwm_team_memory: neutral  # BOT-WORLD-MODEL-01 step 5 slice 1: one enemy memory per shared-vision team (written once per team and tick from the step 4 list and each member's frozen layer) instead of one table per bot; same record fields, same forget rule (a cell counts as seen when any member sees it), Situation.Remembered reads the team table, no decision rule changes
   ub_visit_census: neutral  # PERF-UB-01 census (design PERF_UB_CENSUS_01_DESIGN_01): the unit builder's own-actor walks read one per-tick census over the own-asset index (Unit + Stowed + Building); same actors, per-site filters kept, no decision changes
   DA_mic_timed: capability              # DEPLOY-ABILITY-01: DeployBotModule's timed groups (the Mobile Iron Curtain) act (TimedAbilityArmed); armed on master in ai.yaml; nothing is held back
   DA_mic_self_ability: capability       # DEPLOY-ABILITY-01: the gate's self-ability pass also takes the timed order (GrantTimedConditionOnDeploy) for a squad-held unit, self-target, once per gap; nothing is held back
   DA_irontrooper_timed: capability  # RA2-IRON-TROOPER-01: DeployBotModule's timed group for the Iron Trooper burst acts (same TimedAbilityArmed as DA_mic_timed)
   scout_look_unit: capability  # OBSERVATION-GAP P0 D2(e) (DELTA_03 N1 option (b)): with no scout held, one cheap idle combat unit takes a single look at a published unseen interest cell under a Scout lease; the squad manager re-adopts it after the lease ends; nothing is held back
+  power_queued_svc_01: capability  # POWER-QUEUED-SVC-01: a queued plant counts toward the projected supply only while its queue can progress; a stuck queued plant no longer blocks a new one
   power_target_guard: restraint  # POWER-OVERBUILD-01: withholds a power plant start once the projected supply (live plus every queued building) meets the target; an immediate shortage is still rescued. Class set at the rebase review (Fable F1, 12-10): the author commit 60b02785a registered the group with no class row.
   crawl_power_exempt: capability  # CRAWL-POWER-01: the planner's active crawl link may start above the power target, at most 5 per crawl episode and one queued at a time. Off = the power target vetoes every plant start.
   transport_topology: capability  # BOT-WORLD-MODEL-01 step 3 (S3a): the shared world transport topology lets a bot without the Frans strategic map plan ground and landing-craft capture runs (before: air only); it adds transport options and holds nothing back
@@ -243,7 +266,14 @@ effect_classes:
   danger_feed_combat: neutral  # M3-b S3d: CombatAnalysis takes each hit from the feed instead of RespondToAttack; same throttles and weights; no order or hold changes
   fog_bb_seen_only: capability  # FOG-BB-01 (bug tier, genericbot only): resource-yard and sell enemy counts see only enemies this player can see now; classic is the omniscient reference and is unchanged.
 
+  mcv_single_issuer: restraint       # M2-d (M2D_MCV_SINGLE_ISSUER_COMMIT_PLAN_01 section 4): the order gate refuses an MCV order from any issuer but McvExpansionManagerBotModule (before the lease verdict, emergency included) and repair/beacon/scout skip MCVs; the planner's never-wander ladder (rungs 2-4) only answers the manager's ask. Refuses orders modules used to give (sq_one_issuer / uba_harv_crate_exclude precedent)
+
+  mcv_paygo_no_cash: capability  # MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live opportunity only, not the expansion cash. The delay, the opportunity and the single-MCV checks stay.
+
 groups:
+  pb_lane_idle:  # LANE-IDLE-01 (row pb_lane_idle): sets LaneIdleOne to the value armed in ai.yaml
+    UnitBuilderBotModuleCA:
+      LaneIdleOne: true
   BV_m13_liveness:
     SquadManagerBotModuleCA:
       AttackLivenessEnabled: true
@@ -625,6 +655,9 @@ groups:
   gc_demand_01:                      # GARRISON-ALL slice 3. Independent of gc_all_01 (uses the same claim cap read). Off = the request is the best house alone, capped by GarrisonDemandCap.
     GarrisonContestBotModule:
       GarrisonAllDemand: true
+  gc_garrison_fit:                   # GARRISON-FIT-01. Off = the garrison fill stops at the nearest walker when it does not fit, as before.
+    GarrisonContestBotModule:
+      GarrisonFitNearest: true
   tp_alloc_subset:                   # TP-2 S1c (Fable N3, 40fdbc46). Needs TargetPrioAllocator (armed in ai.yaml). Off = greedy + trim kill sets.
     SquadManagerBotModuleCA:
       TargetPrioAllocSubset: true
@@ -706,6 +739,24 @@ groups:
   crawl_parity_clock_hold:           # CRAWL-FIX-E X2 change 4 (review R5; sub-row of crawl_goal_flap_guard, armed by its switch). Needs crawl_goal_flap_guard and BY_crawl_safety. Off (ablated) = a parity refusal runs the stall clock and starts no pause, as on master.
     ExpansionPlannerBotModule:
       CrawlGoalFlapGuard: true
+  crawl_goal_hold:                   # CRAWL FULL COMMIT S2 (D4, USER 12-12). Needs crawl_goal_commit. Off = the committed goal is judged as before: a better-scored field may take it (beaten_by_margin).
+    ExpansionPlannerBotModule:
+      CrawlGoalHold: true
+  crawl_team_goal_claim:             # CRAWL FULL COMMIT S2 (D7, checklist 02 C7/C8). Needs crawl_goal_hold. Off = crawl goals are not published on the team registry; two allies may crawl to the same field.
+    ExpansionPlannerBotModule:
+      CrawlTeamGoalClaim: true
+  crawl_allyref_01:                  # CRAWL-ALLYREF-01. Off = AllyRefineryServes is the radial claim-radius test alone, as before.
+    ExpansionPlannerBotModule:
+      CrawlAllyRefineryReach: true
+  crawl_cover_aim:                   # CRAWL FULL COMMIT S3 (D5 iv). Needs BY_crawl_safety. Off = the MIDDLE-01 parity exemption reads the cover at the frontier.
+    ExpansionPlannerBotModule:
+      CrawlCoverAim: true
+  crawl_admission_corridor:          # CRAWL FULL COMMIT S3 (D5 ii). Needs BY_crawl_safety. Off = the contested-front step reads the threat at the frontier and the aim only (no route escort request, no cover lift).
+    ExpansionPlannerBotModule:
+      CrawlAdmissionCorridor: true
+  crawl_admission_each_link:         # CRAWL FULL COMMIT S3 (D5 one link per admission). Needs BY_crawl_safety. Off = the claim holder may order a second link under the same admission.
+    ExpansionPlannerBotModule:
+      CrawlAdmissionEachLink: true
   crawl_advance_search:              # CR-013 (group added with CRAWL-FIX-E review R3 so crawl_link_probe can name it; armed in ai.yaml, applying it changes nothing). Off = only the first legal cell is tested.
     ExpansionPlannerBotModule:
       CrawlAdvanceOnly: true
@@ -823,6 +874,9 @@ groups:
   bwm_team_regions:                  # BOT-WORLD-MODEL-01 step 5 slice 2. Needs bwm_team_memory. Off = every bot rolls up its own table into RegionMemory.
     MasterAiBotModule:
       TeamRegions01: true
+  team_threat_board:                 # M3-d D2 (Orchestrator ruling on c87881cb). Needs bwm_team_memory. Off = readers use the per-bot raw sums
+    MasterAiBotModule:
+      UseThreatBoard: true
   bwm_team_memory:                   # BOT-WORLD-MODEL-01 step 5 slice 1. Needs team_visible_set. Off = every bot keeps its own BotFogMemory table (the per-bot Observe walk).
     MasterAiBotModule:
       TeamMemory01: true
@@ -846,12 +900,18 @@ groups:
   power_target_guard:                # POWER-OVERBUILD-01: every own queued/live building's power is projected independent of its start caller. Off = the previous plant picks.
     BaseBuilderBotModuleCA:
       PowerTargetGuard: true
+  power_queued_svc_01:               # POWER-QUEUED-SVC-01: a queued plant counts toward the projected supply only while its queue can progress. Needs power_target_guard. Off = every queued plant counts, as before.
+    BaseBuilderBotModuleCA:
+      PowerQueuedService: true
   crawl_power_exempt:                # CRAWL-POWER-01: the planner's active crawl link is exempt from the power target, bounded per crawl episode. Off = the power target vetoes it too.
     BaseBuilderBotModuleCA:
       CrawlPowerExempt: true
   perf_bb_lane_b:                    # PERF-BB Lane B. Off = synchronous preferred annulus placement.
     BaseBuilderBotModuleCA@generic:
       PerfBbLaneB: true
+  place_gap_01:                      # PLACE-ANYWHERE-GAP-01 (PT1213-PLACE). Off = the placement legality as before (own-building gap on the preferred path only).
+    BaseBuilderBotModuleCA@generic:
+      PlaceGap: true
   danger_feed_01:                    # M3-b S2 (BWM step 6, design 02 K1-K4). Writer only: DeliverAttack records each delivered hit into the team board. Off = no board, every reader keeps its old path.
     ModularBot:
       DangerFeed01: true
@@ -883,3 +943,29 @@ groups:
     BaseBuilderBotModuleCA:
       SwitchCondition: genericbot
       FogSeenOnlyEnemies: true
+
+  mcv_single_issuer:                 # M2-d (plan 01 section 4; Fable reviews of commits 2, 3a, 3b, 3c). Armed in mods/cameo/ai/ai.yaml (BotUnitLeaseRegistry, RequiresCondition genericbot) by the arming commit. No switch dependency (needs the G-G engine pin: BotMcvPlan.Via, Revoked). Off = every module may order an MCV as before and the planner answers FieldSite or NoOpinion.
+    BotUnitLeaseRegistry:
+      McvSingleIssuer: true
+  paygo_defence_queue:               # M8-CASHGATE-01 (census M8_CASHGATE_CENSUS_FABLE_01 4dcfe7e9, G1 + G4). Armed in mods/cameo/ai/ai.yaml. Off = S9/S10 close below the tier line and a ratio-held defence needs a floating bank.
+    BaseBuilderBotModuleCA:
+      PaygoDefenceQueue: true
+  paygo_upgrade:                     # M8-CASHGATE-01 (G2). Needs UpgradeGate (armed in ai.yaml, no group); without it the row is inert. Off = a paid upgrade waits for bank - unpaid - reserve >= full cost.
+    UnitBuilderBotModuleCA:
+      PaygoUpgrade: true
+  paygo_opening_defence:             # M8-CASHGATE-01 (G3). Off = the opening defence unit needs its full cost banked and the starting-cash budget.
+    UnitBuilderBotModuleCA:
+      PaygoOpeningDefence: true
+  paygo_stale_release:               # M8-CASHGATE-01 (census section 3). Needs CashLivenessStaleRelease (armed in ai.yaml, no group); without it the row is inert. Off = the release also needs StaleHoldSpareCash banked.
+    UnitBuilderBotModuleCA:
+      PaygoStaleRelease: true
+  ub_capturer_rearm:                 # ENG-REARM-01 (PT1214-ENG). Needs UnitRoll (armed in ai.yaml, no group); without it the row is inert. Off = the first-copy flag of a capturer type stays a lifetime flag (one engineer, never replaced).
+    UnitBuilderBotModuleCA:
+      CapturerRearm: true
+  econ_state_01:                     # PROD-FIX-01 (PT1213_PROD_AUDIT_01 a9f42804, USER 12-14). Needs Pipeline01 (armed in ai.yaml, no group); without it the row is inert. Off = S8, S10 and the QUEUE-BUSY rescue start new production and tech as before.
+    BaseBuilderBotModuleCA:
+      EconState: true
+
+  mcv_paygo_no_cash:  # MCV-PAYGO-CASH-01: the switch row for the genericbot expansion admission without the cash term. Armed in mods/cameo/ai/ai.yaml (genericbot block) by the arming commit; off = the cash term stays.
+    UnitBuilderBotModuleCA@generic:
+      McvPaygoNoCash: true

@@ -234,11 +234,13 @@ namespace OpenRA.Mods.Cameo.Graphics
 
 					foreach (var f in reservations)
 					{
+						// SPRITE-POOL-KEY-01: the mask is another file, so its cache key is its source identity, never its bare name
+						// (two maps can ship different mask files under one name).
 						var useHd = remasterEnabled && hasRemasteredSprite;
 						var token = cache.ReserveSprites(f.Filename, f.LoadFrames, f.Location,
 							useHd ? maskAdjust : remapAdjust,
 							useHd && premultiplied,
-							useHd ? (object)remasteredMaskFilename : remapCacheKey);
+							useHd ? cache.SourceIdOf(remasteredMaskFilename) : remapCacheKey);
 
 						spritesToLoad.Add(new SpriteReservation
 						{
@@ -265,7 +267,7 @@ namespace OpenRA.Mods.Cameo.Graphics
 					var token = cache.ReserveSprites(f.Filename, f.LoadFrames, f.Location,
 						useHd ? maskAdjust : remapAdjust,
 						useHd && premultiplied,
-						useHd ? (object)remasteredMaskFilename : remapCacheKey);
+						useHd ? cache.SourceIdOf(remasteredMaskFilename) : remapCacheKey);
 
 					spritesToLoad.Add(new SpriteReservation
 					{

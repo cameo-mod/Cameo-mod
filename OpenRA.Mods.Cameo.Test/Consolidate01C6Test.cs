@@ -397,7 +397,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// VotesAdmit still carries both: the pause votes and the mobile spend floor.
 			var votes = Between(qm, "bool VotesAdmit(", "bool EssentialsHolds(");
 			Assert.That(votes, Does.Contain("p.PausesBuilding(item, essential, admission, cost)"));
-			Assert.That(votes, Does.Contain("BaseBuilderQueueEvalCA.MobileSpendBlocks(playerResources.GetCashAndResources(), cost, mobileReserve?.MobileSpendFloor ?? 0, essential)"));
+			Assert.That(votes, Does.Contain("BaseBuilderQueueEvalCA.MobileSpendBlocks(CashLedger.Bank(playerResources), cost, mobileReserve?.MobileSpendFloor ?? 0, essential)"));
 
 			// S4 stays exempt (D1: reserve 0, no vote), as the old anti-rush pick was floor-exempt.
 			Assert.That(Between(d, "IEnumerable<string> PipelineAntiRushStage(", "IEnumerable<string> PipelineExtraDefenceStage("), Does.Not.Contain("VotesAdmit"));
@@ -432,7 +432,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Source(StagesFile), Does.Contain("case BaseBuildStage.S8ProductionCycle: return PipelineProductionCycleStage(buildable);"));
 
 			var p = Source(PipelineFile);
-			Assert.That(p, Does.Contain("TierLine = TierLine,\n\t\t\t\tLowCashCut = EssentialsOn,\n\t\t\t\tSustainedActive = SustainedActive,"));
+			Assert.That(p, Does.Contain("TierLine = TierLine,\n\t\t\t\tLowCashCut = EssentialsOn && !PaygoDefenceQueueOn,\n\t\t\t\tSustainedActive = SustainedActive,"));
 			Assert.That(p, Does.Contain("CashLedger.BuildingReserve(c.Stage, s.ProductionCashReserve, s.ReserveLean)"), "A6: reserve 0 for S1-S7, the tier reserve for S8-S10 (P2 (a): the ledger line = ReserveFor)");
 			Assert.That(p, Does.Contain("ProductionCashReserve = botLimits != null ? botLimits.Info.ProductionCashReserve : -1,"));
 		}

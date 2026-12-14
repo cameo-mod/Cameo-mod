@@ -105,3 +105,8 @@ actor_atreides_spiceharvester =
    .name = Atreides Spice Harvester
    .description = Collects spice and returns it for credits.
       Unarmed
+
+actor_atreides_trike =
+   .name = Atreides Trike
+   .description = Light wheeled scout with a machine gun.
+      Strong vs Infantry

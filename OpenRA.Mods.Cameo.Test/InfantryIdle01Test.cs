@@ -47,7 +47,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheFairLoopFloorRunsOnlyForAnEmptyQueueAfterTheNormalPickAndBeforeTheAdmissionGates()
 		{
 			var s = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
-			var pick = s.IndexOf("unit == null && held == 0 && IdleQueueFloorOn", StringComparison.Ordinal);
+			var pick = s.IndexOf("unit == null && IsIdleLane(queue, held, batch) && IdleQueueFloorOn", StringComparison.Ordinal);
 			var normal = s.IndexOf(": ChooseUnitToBuild(queue, excludeLimited, saturated, shares, skip));", StringComparison.Ordinal);
 			var nullBreak = s.IndexOf("RevertToBaselineComposition();", pick, StringComparison.Ordinal);
 			var gate = s.IndexOf("ShouldBuildReject(name, baselineTried || fromIdleFloor, queue.Info.Type)", StringComparison.Ordinal);

@@ -290,6 +290,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				reason = "no_buildable_path";
 				crawlParkedUntil[goal.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
+				NoteCrawlParkWhy(goal.Index, CrawlGoalHold.BlockedNoPath);
 				ForgetCrawlRoute();
 			}
 

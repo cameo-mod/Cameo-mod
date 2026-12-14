@@ -199,9 +199,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		OpenRA.Player player;
 		AblationLatch ablateArmyRatio; // ABLATE-01 hook pi_army_ratio (DEV provider only; release = on)
 		AblationLatch ablateRecovery; // ABLATE-01 hook pi_recovery: the production-reserve term of the General gate
-		int committedTick = -1;
-		long committedQueued;
-		long recordedThisTick;
+		CashBook cashBook;
 		BotLimits botLimits;
 		IBotPersonalityLeadProvider[] leadProviders;
 		bool paused;
@@ -270,13 +268,13 @@ namespace OpenRA.Mods.Cameo.Traits
 				}
 			}
 
-			var armyHolds = ArmyFirstEval.ArmyCountHolds(hasUnitProducer, playerResources.GetCashAndResources(), armyUnits,
+			var armyHolds = ArmyFirstEval.ArmyCountHolds(hasUnitProducer, CashLedger.Bank(playerResources), armyUnits,
 				info.MinArmyUnitsBeforeBuildings, info.ArmyFirstMinCash);
 			var holds = ArmyFirstEval.Holds(essential, paused, armyHolds)
 				|| !ablateArmyRatio.Off(player, AblationIds.ArmyRatio)
 					&& ArmyFirstEval.ShareHolds(essential, admission, share, cost, ShareTarget)
 				|| !ablateRecovery.Off(player, AblationIds.Recovery)
-					&& ArmyFirstEval.ReserveHolds(essential, admission, playerResources.GetCashAndResources(), Committed(), cost,
+					&& ArmyFirstEval.ReserveHolds(essential, admission, CashLedger.Bank(playerResources), Committed(), cost,
 						ReserveLine());
 #if CAMEO_DEV_LOGGING
 			if (holds)
@@ -309,7 +307,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			shareHolds[key] = ++n;
 			if (n <= 8 || n % 25 == 0)
 				Log.Write("debug", $"AI ({player.ClientIndex}): SHARE-HOLD share_hold class={admission} item={building.Name} n={n} cost={cost}"
-					+ $" A={share.Army} B={share.Buildings} target={ShareTarget} bank={playerResources.GetCashAndResources()} tick={tick}");
+					+ $" A={share.Army} B={share.Buildings} target={ShareTarget} bank={CashLedger.Bank(playerResources)} tick={tick}");
 		}
 #endif
 
@@ -319,7 +317,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			share.Record(ArmyShareSide.Building, cost);
-			recordedThisTick += cost;
+			cashBook.NoteOrdered(cost);
 
 			// ARMY-FIRST-02: the admitted order is in flight until a later scan sees it queued; count it meanwhile.
 			if (!info.FirstCopyPasses && info.DefenceCapBase < 0)
@@ -392,18 +390,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		// current tick (they enter a queue, and so the first term, from the next tick). One queue scan per tick.
 		// Orders another module issued earlier in the same tick are not visible here: that gap closes with the recovery
 		// owner's commitment ledger (PLAN_03 section 2.4).
-		long Committed()
-		{
-			var tick = player.World.WorldTick;
-			if (committedTick != tick)
-			{
-				committedTick = tick;
-				committedQueued = SpendCommitmentsCA.UnpaidQueued(player.World, player);
-				recordedThisTick = 0;
-			}
-
-			return committedQueued + recordedThisTick;
-		}
+		long Committed() => cashBook.Unpaid(CashScope.All) + cashBook.OrderedThisTick;
 
 		// SHARED-INDEX-02 slice 2: the own buildings from the shared own-asset index when it is armed (same actors, same id order), else every Building of the
 		// world as before. The callers keep their own owner and life tests, so both sources give the same result.
@@ -479,6 +466,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			player = self.Owner;
 			leadProviders = self.TraitsImplementing<IBotPersonalityLeadProvider>().ToArray();
 			playerResources = self.Owner.PlayerActor.TraitOrDefault<PlayerResources>();
+			cashBook = self.Owner.PlayerActor.Trait<CashBook>();
 			base.Created(self);
 		}
 
@@ -598,7 +586,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			armyUnits = world.ActorsHavingTrait<AttackBase>()
 				.Count(a => a.Owner == bot.Player && !a.IsDead && !a.Info.HasTraitInfo<BuildingInfo>());
 
-			paused = ArmyFirstEval.NextPaused(paused, hasUnitProducer, playerResources.GetCashAndResources(), info.ArmyReserveLowCash, info.ArmyReserveHighCash);
+			paused = ArmyFirstEval.NextPaused(paused, hasUnitProducer, CashLedger.Bank(playerResources), info.ArmyReserveLowCash, info.ArmyReserveHighCash);
 		}
 	}
 }

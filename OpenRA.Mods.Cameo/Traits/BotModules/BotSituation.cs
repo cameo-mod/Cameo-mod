@@ -120,6 +120,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public IBotInfluenceMap Influence;
 		internal int OwnArmyValue, OwnDefenceValue, OwnBuildings, OwnHarvesters;
 		internal Actor[] OwnBuildingSnapshot;
+		// ALLOC-GC-01 batch 1: the log keeps a snapshot for the whole game; an Actor reference would keep a dead building and all its traits alive. Every
+		// other field is a value, a name or a table the snapshot already shares with the live one. Only the copy loses the actor array.
+		internal BotSituation CopyWithoutActorRefs()
+		{
+			var copy = (BotSituation)MemberwiseClone();
+			copy.OwnBuildingSnapshot = null;
+			return copy;
+		}
 		internal int OwnKillsCostWindow, OwnDeathsCostWindow;
 		internal int SquadCount, SquadUnitCount;
 
@@ -468,6 +476,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"consumers read one publisher instead of re-deriving RegionMemory. Off until the",
 			"next increment A/B (same convention as UseZoneTopology; switch group F).")]
 		public readonly bool UseInfluenceLayers = false;
+
+		// M3-d D2: the threat readers (enemy, army-only and route) read the team threat board, fed from the team memory records, when
+		// armed. Off in code; the ai.yaml key arms it.
+		[Desc("M3-d D2: the threat readers read the team threat board (fed from team memory records) when armed.")]
+		public readonly bool UseThreatBoard = false;
 		[Desc("BM_live_combat_model: army/defended combat ratios use the balance pipeline's",
 			"effective-damage model instead of the classic main-warhead DPS. False = classic,",
 			"bit-identical.")]
@@ -753,7 +766,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		ProductionQueue[] cachedQueues;
 		long brownoutTicks, idleProductionTicks;
 		int productionQueueCount;
+		// ALLOC-GC-01 batch 1: DEV-only. Release keeps nothing (the only reader is the DEV log writer); DEV keeps copies without Actor references.
 		readonly List<BotSituation> pendingSituations = [];
+		readonly BotActorBuckets actorBuckets = new();
 		readonly Queue<(int Tick, int Delta)> lossSamples = new();
 		readonly Queue<(int Tick, int Delta)> killSamples = new();
 		readonly Queue<int> productionLossTicks = new();
@@ -932,7 +947,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled || regions == null)
 				return 0;
 
-			return RememberedThreatAtRegion(regions, regions.IndexOf(cell), false);
+			var index = regions.IndexOf(cell);
+			if (ThreatBoardServing)
+			{
+				var board = threatBoard.ThreatAt(index, false);
+#if CAMEO_DEV_LOGGING
+				if (ThreatParitySampled())
+					ThreatParity("enemy", index, RememberedThreatAtRegion(regions, index, false), board);
+#endif
+				return board;
+			}
+
+			return RememberedThreatAtRegion(regions, index, false);
 		}
 
 		// E4 addendum 03: the army-only read for the fight quote's mobile term. The region's ArmyValue summed over the enemies; the defence value is
@@ -943,8 +969,120 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled || regions == null)
 				return 0;
 
-			return RememberedArmyAtRegion(regions, regions.IndexOf(cell));
+			var index = regions.IndexOf(cell);
+			if (ThreatBoardServing)
+			{
+				var board = armyBoard.ThreatAt(index, false);
+#if CAMEO_DEV_LOGGING
+				if (ThreatParitySampled())
+					ThreatParity("army", index, RememberedArmyAtRegion(regions, index), board);
+#endif
+				return board;
+			}
+
+			return RememberedArmyAtRegion(regions, index);
 		}
+
+		// M3-d D2: the team threat boards. The team's writer feeds the field from the team memory records (once per cycle; see
+		// TeamThreatBoard); every member's readers take the published values while the board serves.
+		TeamThreatBoard threatBoard;
+		TeamThreatArmyBoard armyBoard;
+		bool threatCoversAll; // fail closed: false unless the team board covers every enemy this bot's tables know
+
+		bool ThreatBoardServing => Info.UseThreatBoard && !IsTraitDisabled && threatBoard != null && armyBoard != null
+			&& threatBoard.Generation != int.MinValue && threatCoversAll && teamMember != null && fogMemory.TeamServing;
+
+		const int ThreatBoardPageSteps = 256;
+
+		void FeedThreatBoards(RegionMemory regions, int tick)
+		{
+			threatCoversAll = false;
+			if (IsTraitDisabled || teamMember == null || !teamMember.Serve())
+				return;
+
+			var team = TeamBrain.For(player.World, player);
+			var memory = team.Board<TeamMemoryBoard>();
+			threatCoversAll = ThreatFeed.CoversEveryEnemy(memory.CoveredEnemies, regions.ByEnemy.Keys);
+			var memberList = memory.Members;
+			var alive = new List<bool>(memberList.Count);
+			var selfAt = -1;
+			for (var i = 0; i < memberList.Count; i++)
+			{
+				alive.Add(memberList[i].Player.WinState == WinState.Undefined);
+				if (memberList[i] == teamMember)
+					selfAt = i;
+			}
+
+			var writerAt = TeamMemoryCore<ObservedActor>.WriterOf(alive);
+			threatBoard ??= team.Board<TeamThreatBoard>();
+			armyBoard ??= team.Board<TeamThreatArmyBoard>();
+			var generation = teamMember.Generation;
+			threatBoard.Publish(selfAt, writerAt, generation, () => ThreatInput(regions, memory, tick, false), ThreatBoardPageSteps);
+			armyBoard.Publish(selfAt, writerAt, generation, () => ThreatInput(regions, memory, tick, true), ThreatBoardPageSteps);
+		}
+
+		ThreatFieldCore.Input ThreatInput(RegionMemory regions, TeamMemoryBoard memory, int tick, bool armyOnly)
+		{
+			var count = regions.CellCount;
+			var tables = new List<RegionMemory.Region[]>();
+			foreach (var enemy in memory.CoveredEnemies)
+			{
+				var table = teamMember.RegionsFor(enemy, regions, tick);
+				if (table != null)
+					tables.Add(table);
+			}
+
+			var ground = new int[count];
+			var air = new int[count];
+			var staleness = new int[count];
+			ThreatFeed.Fill(count, tables, armyOnly, tick, Info.InfluenceStaleAfterTicks, ground, air, staleness);
+			return new ThreatFieldCore.Input
+			{
+				Ground = ground,
+				Air = air,
+				Staleness = staleness,
+				Neighbours = regions.NeighborsOf,
+				AlphaPercent = Info.InfluenceHistoryAlphaPercent,
+				DecayTicks = Info.InfluenceDecayTicks,
+				SpreadPercent = Info.InfluenceSpreadPercent,
+			};
+		}
+
+#if CAMEO_DEV_LOGGING
+		int threatParitySeen;
+
+		// DEV: one parity row in 64. A reader asks first, so its legacy value is computed only for a sampled row.
+		bool ThreatParitySampled() => (++threatParitySeen & 63) == 0;
+
+		void ThreatParity(string reader, int index, int legacy, int board)
+		{
+			Log.Write("debug", $"THREAT-BOARD-PARITY reader={reader} index={index} old={legacy} board={board} tick={player.World.WorldTick}");
+		}
+#endif
+
+		// CRAWL FULL COMMIT S3 (ruling B1 b): the same read, counting only regions whose newest sighting is at most maxAgeTicks old. The age is per region (RegionMemory keeps
+		// one LastSeenTick per enemy and region), so a fresh sighting in a region counts everything remembered there; a region nobody looked at for longer counts as unknown.
+		int IBotRegionThreatProvider.RememberedEnemyThreatAt(CPos cell, int maxAgeTicks)
+		{
+			var regions = Situation?.Regions;
+			if (IsTraitDisabled || regions == null)
+				return 0;
+
+			var index = regions.IndexOf(cell);
+			if (index < 0)
+				return 0;
+
+			var tick = player.World.WorldTick;
+			var threat = 0;
+			foreach (var enemyRegions in regions.ByEnemy.Values)
+				if (index < enemyRegions.Length && RecentRegion(enemyRegions[index], tick, maxAgeTicks))
+					threat += RememberedThreatAtRegion(enemyRegions[index], false);
+
+			return threat;
+		}
+
+		internal static bool RecentRegion(RegionMemory.Region region, int tick, int maxAgeTicks) =>
+			region != null && (long)tick - region.LastSeenTick <= maxAgeTicks;
 
 		// CA-2c (§12.6 rule 5): durable per-(enemy, region) failed-siege memory.
 		// RegionMemory is rebuilt every Rebuild, so the counts live here and are
@@ -1061,9 +1199,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var layered = influence != null && influence.MatchesIndexSpace(regions);
 
 			return RegionRouter.Route(regions, leader.Location, to,
-				i => layered
-					? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i])
-					: RememberedThreatAtRegion(regions, i, airborne),
+				i =>
+				{
+					if (ThreatBoardServing)
+					{
+						var board = threatBoard.ThreatAt(i, airborne);
+#if CAMEO_DEV_LOGGING
+						if (ThreatParitySampled())
+							ThreatParity("route", i, layered ? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i]) : RememberedThreatAtRegion(regions, i, airborne), board);
+#endif
+						return board;
+					}
+
+					return layered ? (airborne ? influence.ThreatAir[i] : influence.ThreatGround[i]) : RememberedThreatAtRegion(regions, i, airborne);
+				},
 				Info.RiskRoutingThreatWeight, maxWaypoints, reachable);
 		}
 
@@ -1427,9 +1576,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		//             fogged mode routes enemy intel through fogMemory instead.
 		void Rebuild(int tick, IBot bot)
 		{
-			var actors = player.World.Actors.Where(a => a.IsInWorld && !a.IsDead).ToArray();
-			var actorsByOwner = actors.GroupBy(a => a.Owner).ToDictionary(g => g.Key, g => g.ToArray());
-			var ownActors = actorsByOwner.TryGetValue(player, out var ownedActors) ? ownedActors : Array.Empty<Actor>();
+			// ALLOC-GC-01 batch 1: the same live list and owner lists, refilled in place (same order); released at the end of this method.
+			actorBuckets.Rebuild(player.World.Actors);
+			var actors = actorBuckets.Live;
+			var actorsByOwner = actorBuckets.ByOwner;
+			var ownActors = actorsByOwner.TryGetValue(player, out var ownedActors) ? ownedActors : BotActorBuckets.None;
 			var ownBuildings = ownActors.Where(IsBuilding).ToArray();
 			var ownArmy = ownActors.Where(IsCombatUnit).Sum(Value);
 			emergencyOwnArmy = ownArmy;
@@ -1485,7 +1636,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			foreach (var enemy in enemies)
 			{
-				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : Array.Empty<Actor>();
+				var enemyActors = actorsByOwner.TryGetValue(enemy, out var ownedEnemyActors) ? ownedEnemyActors : BotActorBuckets.None;
 				EnemyProfile profile;
 				var sharedRegions = false;
 				if (fogged)
@@ -1892,6 +2043,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var rushLead = RushLead(attacksPerGameMin, Info.PersonalityLeadRushAttacksPerGameMinTarget,
 				firstAttackTick, Info.PersonalityLeadRushFirstAttackTargetTick, econDestroyed);
 
+			// M3-d D2: the team threat boards are fed here, armed by UseThreatBoard (one writer per team; see FeedThreatBoards).
+			if (Info.UseThreatBoard)
+				FeedThreatBoards(regions, tick);
+
 			// IM-1 (AI_DEEP_RESEARCH §3.3): the one publisher — refresh the influence layers once
 			// per snapshot, after ByEnemy is complete. Enemy inputs are the fog-gated region tables;
 			// own strength is real data. Zone resource cells come from the topology when the memory
@@ -2001,7 +2156,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				TeamAnyClimax = team.AnyClimax ? 1 : 0,
 				CoalitionPhase = (int)coalition.Phase,
 				CoalitionMainTarget = coalition.MainTarget?.InternalName ?? "",
-				BankedCash = cachedResources == null ? 0 : cachedResources.Cash + cachedResources.Resources,
+				BankedCash = cachedResources == null ? 0 : CashLedger.Bank(cachedResources),
 				BrownoutTicks = brownoutTicks,
 				IdleProductionTicks = idleProductionTicks,
 				ProductionQueues = productionQueueCount,
@@ -2016,8 +2171,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				FrontBackRadarApproachCells = frontBackAdvisor?.RadarApproachCells ?? 0
 			};
 			Situation = situation;
-			pendingSituations.Add(situation);
 #if CAMEO_DEV_LOGGING
+			// ALLOC-GC-01 batch 1: the DEV log writer is the only reader; a release build keeps no history. The copy holds no Actor reference.
+			pendingSituations.Add(situation.CopyWithoutActorRefs());
 			// E1-c (DEV only, values only): what the readers use today beside what they would use with the estimate. After the publish, so the region threat reads this rebuild.
 			long estimateCompareBuildings = 0;
 			foreach (var estimateProfile in profiles.Values)
@@ -2026,9 +2182,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			estimateCompareProviders ??= player.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
 			fogMemory?.EstimateCompare(tick, target, teamParity.RatioPct, enemyArmy, EstimateCompareFloorPrior(), this, estimateCompareProviders,
 				estimateCompareBuildings * Info.PersonalityLeadEnemyProductionPerBuildingPerMin, ticksPerGameMin);
-#endif
 			if (pendingSituations.Count > 2000)
 				pendingSituations.RemoveRange(1000, pendingSituations.Count - 2000);
+#endif
+			actorBuckets.Release();
 		}
 
 		string CurrentPersonality()
@@ -2126,7 +2283,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// BOTPASSIVE F3/F4 Urgency' at a snapshot (switch ON). HomeThreat = a combat unit seen this snapshot within its
 		// radius (20 cells, or its weapon range + 2) of an anchor (own CYs and production, else the start cell).
 		// The latch observes it on the 150-tick snapshot grid. Mutual live allies join the army ratio (design _07 L2).
-		BotUrgency StalemateUrgency(int tick, OpenRA.Player[] enemies, Dictionary<OpenRA.Player, Actor[]> actorsByOwner,
+		BotUrgency StalemateUrgency(int tick, OpenRA.Player[] enemies, Dictionary<OpenRA.Player, List<Actor>> actorsByOwner,
 			Actor[] ownBuildings, bool fogged, Dictionary<OpenRA.Player, EnemyProfile> profiles, int enemyArmy, int ownArmy)
 		{
 			var anchors = StalemateUrgencyState.Anchors(ownBuildings
@@ -2369,14 +2526,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return tick >= reservedTick && tick - reservedTick <= Math.Max(0, reservationTicks);
 		}
 
-		EnemyProfile BuildProfile(OpenRA.Player enemy, Actor[] enemyActors, Actor[] ownBuildings, int tick)
+		EnemyProfile BuildProfile(OpenRA.Player enemy, List<Actor> enemyActors, Actor[] ownBuildings, int tick)
 		{
 			var profile = new EnemyProfile
 			{
 				Player = enemy,
 				Name = enemy.InternalName,
 				FactionName = BotFactionView.PublicFactionOf(enemy),
-				Alive = enemy.WinState == WinState.Undefined && enemyActors.Length > 0,
+				Alive = enemy.WinState == WinState.Undefined && enemyActors.Count > 0,
 				NearestCells = -1,
 				LastSeenTick = tick,
 				BuildingCount = enemyActors.Count(IsBuilding)
@@ -3251,7 +3408,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// DF step 1: enemy combat units SEEN this snapshot (fogged: remembered entries refreshed at this tick),
 		// grouped, tracked against the previous snapshot, and extrapolated to the own building they head for.
 		List<(BotThreatTracker.Group, BotThreatTracker.Prediction?)> TrackThreats(int tick, OpenRA.Player[] enemies,
-			Dictionary<OpenRA.Player, Actor[]> actorsByOwner, Actor[] ownBuildings, bool fogged)
+			Dictionary<OpenRA.Player, List<Actor>> actorsByOwner, Actor[] ownBuildings, bool fogged)
 		{
 			var seen = new List<BotThreatTracker.Unit>();
 			foreach (var enemy in enemies)
@@ -3322,7 +3479,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// CRAWL-FIX-E X1 (shared with the stalemate allied sum, design _01 TEAM-WAVE-01 note): the allied combat units of this bot's team, by the one ally rule
 		// (CrawlParityTeam.CountsAsTeamAlly: mutual Ally, undecided, eligible). viewableOnly = the crawl's fog-honest filter (allies are visible by engine default, so a mod that
 		// changes that cannot leak); the stalemate sum passes false and keeps its exact behaviour. Appends to the caller's pooled list.
-		void FriendlyCombat(Dictionary<OpenRA.Player, Actor[]> actorsByOwner, bool viewableOnly, List<Actor> into)
+		void FriendlyCombat(Dictionary<OpenRA.Player, List<Actor>> actorsByOwner, bool viewableOnly, List<Actor> into)
 		{
 			foreach (var ally in player.World.Players)
 			{
@@ -3356,7 +3513,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// CRAWL-FIX-E X1: own plus allied combat units against exactly the legacy remembered enemy army (fog memory only; a live-only enemy is never counted).
 		// One pass over the allied actors and one Predict, pooled lists; the credits are the row's own / ally / enemy.
-		CrawlParityTeam.Parity TeamCombatParity(Actor[] ownActors, Dictionary<OpenRA.Player, Actor[]> actorsByOwner,
+		CrawlParityTeam.Parity TeamCombatParity(List<Actor> ownActors, Dictionary<OpenRA.Player, List<Actor>> actorsByOwner,
 			List<(BotUnitProfile, int)> ownProfiles, List<(BotUnitProfile, int)> enemyArmyProfiles, Dictionary<ActorInfo, int> enemyArmyCounts)
 		{
 			var rules = player.World.Map.Rules;
