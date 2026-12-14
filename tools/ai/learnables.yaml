@@ -856,6 +856,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ub.opening_defence_need:
+        rank: 322
+        name: Number of opening defence units started while the refinery hold is on (M8-CASHGATE-01, ablation row paygo_opening_defence; a quantity cap that replaces the starting-cash budget; the prior of 3 units is a design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.M8CashGate.cs:UnitBuilderBotModuleCA
+        knob: OpeningDefenceNeedUnits
+        bounds: min=0,max=12,safety_floor=0,unit=units
+        prior: 3
+        feature_schema: S.opening_defence_started,S.early_losses,E.first_contact_tick,E.outcome,personality
+        credit_metric: early_loss_value_vs_opening_defence_spend
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     ub.upg_cash_reserve:
         rank: 55
         name: Protected cash reserve an upgrade start must leave (UPGRADE-GATE-01, ablation row upg_gate)
@@ -2262,6 +2277,126 @@ learnables:
         prior: 1000
         feature_schema: S.own_army_value,E.seen_army_value,E.estimate_error,E.outcome,personality
         credit_metric: fights_lost_at_a_quote_at_or_above_the_line_near_the_place_wired_in_E3
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.econ_window_ticks:
+        rank: 323
+        name: Window in ticks over which the economy state machine reads the bank rise and the income (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconWindowTicks
+        bounds: min=250,max=3000,safety_floor=250,unit=ticks
+        prior: 750
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.econ_dwell_ticks:
+        rank: 324
+        name: Minimum ticks between two economy state changes (hysteresis dwell) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconDwellTicks
+        bounds: min=0,max=3000,safety_floor=0,unit=ticks
+        prior: 250
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.econ_grace_ticks:
+        rank: 325
+        name: Opening grace in ticks before the first economy state change (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconGraceTicks
+        bounds: min=0,max=9000,safety_floor=0,unit=ticks
+        prior: 1500
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.econ_surplus_enter_rise:
+        rank: 326
+        name: Bank rise per window that enters Surplus while every eligible unit queue is busy (a rise above 0 is always needed) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconSurplusEnterRise
+        bounds: min=0,max=20000,safety_floor=0,unit=credits
+        prior: 250
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.econ_surplus_exit_drop:
+        rank: 327
+        name: Bank drop per window that leaves Surplus (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconSurplusExitDrop
+        bounds: min=0,max=20000,safety_floor=0,unit=credits
+        prior: 250
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.econ_starve_enter_income:
+        rank: 328
+        name: Income per window below which the bot enters Starved (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconStarveEnterIncome
+        bounds: min=0,max=20000,safety_floor=0,unit=credits
+        prior: 300
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.econ_starve_exit_income:
+        rank: 329
+        name: Income per window at which Starved is left (never below the enter value) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconStarveExitIncome
+        bounds: min=0,max=20000,safety_floor=0,unit=credits
+        prior: 900
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.econ_growth_max_closed:
+        rank: 330
+        name: Longest time in ticks growth (new production or tech) may stay closed before the economy state machine admits ONE growth start and restarts the timer (decay-or-exit rule; Sonnet a94933f4 F1) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconGrowthMaxClosedTicks
+        bounds: min=750,max=18000,safety_floor=750,unit=ticks
+        prior: 4500
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
         scope_keys: faction,matchup,doctrine
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py

@@ -3079,6 +3079,10 @@ namespace OpenRA.Mods.CA.Traits
 		// answer read only when the bank leg holds (MobileStaticRatioCA.IsFloating short-circuits).
 		bool IsFloating()
 		{
+			// M8-CASHGATE-01 row paygo_defence_queue: the bank never decides whether a defence starts.
+			if (PaygoDefenceQueueOn)
+				return true;
+
 			mobileReserve ??= player.PlayerActor.TraitsImplementing<IBotMobileSpendReserve>().FirstEnabledTraitOrDefault();
 			return MobileStaticRatioCA.IsFloating(
 				MobileStaticRatioCA.StorageFloating(CashLedger.Stored(playerResources), CashLedger.StoredCapacity(playerResources)),

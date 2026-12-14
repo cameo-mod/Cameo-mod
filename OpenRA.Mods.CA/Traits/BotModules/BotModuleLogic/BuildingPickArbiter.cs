@@ -76,6 +76,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The K feasibility tests are spent: the walk stops with no pick.
 		TestCap,
+
+		// PROD-FIX-01 (row econ_state_01), a closed stage: S8 or S10 while the economy state is not Surplus (appended last so the earlier values keep their numbers).
+		EconHold,
 	}
 
 	/// <summary>One refusal: the candidate (null for a closed stage or the K stop), the stage, why, and the named rule of that stage.</summary>
@@ -141,6 +144,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (stage == BaseBuildStage.S10Fractions && BaseBuildPlanCA.S8CashHoldActive(s))
 			{
 				refusals.Add(new BuildingRefusal(null, stage, BuildingReason.S8CashHold, RuleOf(stage, s, null)));
+				return;
+			}
+
+			if (BaseBuildPlanCA.EconHolds(stage, s))
+			{
+				refusals.Add(new BuildingRefusal(null, stage, BuildingReason.EconHold, RuleOf(stage, s, null)));
 				return;
 			}
 

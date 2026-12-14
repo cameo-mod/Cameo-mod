@@ -95,6 +95,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			upgradeGateAffordable = UpgradeGateCA.Affordable(upgradeGateSpendable, upgradeGateCommitments, upgradeGateReserve);
 
+			// M8-CASHGATE-01 row paygo_upgrade: the cash leg of the verdict always passes (no reserve, no full-cost test).
+			if (PaygoUpgradeOn)
+				upgradeGateAffordable = long.MaxValue;
+
 			upgradeGateHeldReason = null;
 			upgradeGateHeldItem = null;
 			upgradeGateHeldCost = 0;

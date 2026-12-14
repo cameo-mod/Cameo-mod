@@ -6825,6 +6825,8 @@ Player:
 		BuildingIdleSweepActive: true
 		# ESSENTIALS-01: below the tier MaximiseProductionCash line only essentials start (row pb_essentials_low_cash); genericbot only.
 		EssentialsOnlyBelowTierLine: true
+		# M8-CASHGATE-01 (USER 12-12 pay-as-you-go, row paygo_defence_queue): cash never closes the defence queue (S9/S10 stay open below the tier line; the ratio's low-bank hold is admitted); genericbot only.
+		PaygoDefenceQueue: true
 		# UPGRADE-PRODUCERS-01: every structure type with no BuildingFractions row is built once (upgrade/research producers, radar, tech centres); row af2_unlisted_once; genericbot only.
 		UnlistedBuildingsOnce: true
 		# ESSENTIAL-PASS-01: first copies of every building type and cash tricklers pass the army-first and mobile-spend votes; row af2_essential_pass; genericbot only.
@@ -6894,6 +6896,10 @@ Player:
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.
 		QueueBusyNeedRank: true
+		# PROD-FIX-01 (PT1213_PROD_AUDIT_01, USER 12-14; row econ_state_01): one economy state machine per bot (Balanced, Starved, Surplus). A NEW production or tech building
+		# (S8, S10, a non-power rescue pick) starts only in Surplus = every eligible unit queue busy AND the bank rising over the learned window; one start, then Balanced.
+		# No reserve and no full-cost test; the windows and thresholds are the priors of the learned knobs bb.econ_* (code defaults). @generic only.
+		EconState: true
 		# MCV-START-01 (playtest 12-09 NW, F5; row mcv_start_01): the due MCV prerequisite is the first S2 candidate, so it takes the next Building-queue slot on the tick its delay ends (its delays and limits still apply); genericbot with the pipeline only.
 		McvStart: true
 		# PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve exceeds what the busy unit queues spend in the learned horizon, the next production building is walked right behind the opening.
@@ -7485,6 +7491,12 @@ Player:
 		UnitGatesUp: true
 		# CASH-LIVENESS-01 (row cl_stale_release, B2 ARM 11-27): a non-cap unit pause vote held 750 ticks with 3000 banked is released.
 		CashLivenessStaleRelease: true
+		# M8-CASHGATE-01 (USER 12-12 pay-as-you-go; rows paygo_stale_release, paygo_upgrade, paygo_opening_defence): no bank floor on the stale release, no reserve or full-cost test on upgrades,
+		# no full-cost test or cash budget on the opening defence (its cap is the learned unit count, prior OpeningDefenceNeedUnits). @generic only.
+		PaygoStaleRelease: true
+		PaygoUpgrade: true
+		PaygoOpeningDefence: true
+		OpeningDefenceNeedUnits: 3
 		# CONSOLIDATE-03 P5 (a): DEV-only unit pick equivalence trace (unit_pick_trace.csv); compiled out of release, record only. @generic only.
 		UnitPickTrace: true
 		# CONSOLIDATE-01 C9 (X13): paid Promotions also start while a unit-production pause vote is up (pq_upgrade_service); free items always did.

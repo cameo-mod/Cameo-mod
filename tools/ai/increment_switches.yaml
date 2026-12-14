@@ -79,6 +79,11 @@ effect_classes:
   fight_quote_one: capability           # E4-b ONE FIGHT QUOTE: the team order's enemy at the target adds the learned unlocated share; nothing is refused
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused
   prod_cap_01: capability              # PROD-CAP-01: one more production building while the free bank exceeds what the unit queues can spend; the stage only moves forward, nothing is held
+  paygo_defence_queue: capability      # M8-CASHGATE-01: cash never closes the defence queue (S9/S10 below the tier line, the ratio's low-bank hold); removes a hold, adds none
+  paygo_upgrade: capability            # M8-CASHGATE-01: no cash reserve and no full-cost test on a paid upgrade; removes a hold, adds none
+  paygo_opening_defence: restraint     # M8-CASHGATE-01: the opening defence unit starts without its full cost, but the learned unit cap (prior 3) can refuse units the old starting-cash budget admitted with a large starting cash (M13; Workhorse review 506bcf78 F1)
+  paygo_stale_release: capability      # M8-CASHGATE-01: a stale unit hold is released by age alone, whatever the bank
+  econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
@@ -915,3 +920,18 @@ groups:
   mcv_single_issuer:                 # M2-d (plan 01 section 4; Fable reviews of commits 2, 3a, 3b, 3c). Armed in mods/cameo/ai/ai.yaml (BotUnitLeaseRegistry, RequiresCondition genericbot) by the arming commit. No switch dependency (needs the G-G engine pin: BotMcvPlan.Via, Revoked). Off = every module may order an MCV as before and the planner answers FieldSite or NoOpinion.
     BotUnitLeaseRegistry:
       McvSingleIssuer: true
+  paygo_defence_queue:               # M8-CASHGATE-01 (census M8_CASHGATE_CENSUS_FABLE_01 4dcfe7e9, G1 + G4). Armed in mods/cameo/ai/ai.yaml. Off = S9/S10 close below the tier line and a ratio-held defence needs a floating bank.
+    BaseBuilderBotModuleCA:
+      PaygoDefenceQueue: true
+  paygo_upgrade:                     # M8-CASHGATE-01 (G2). Needs UpgradeGate (armed in ai.yaml, no group); without it the row is inert. Off = a paid upgrade waits for bank - unpaid - reserve >= full cost.
+    UnitBuilderBotModuleCA:
+      PaygoUpgrade: true
+  paygo_opening_defence:             # M8-CASHGATE-01 (G3). Off = the opening defence unit needs its full cost banked and the starting-cash budget.
+    UnitBuilderBotModuleCA:
+      PaygoOpeningDefence: true
+  paygo_stale_release:               # M8-CASHGATE-01 (census section 3). Needs CashLivenessStaleRelease (armed in ai.yaml, no group); without it the row is inert. Off = the release also needs StaleHoldSpareCash banked.
+    UnitBuilderBotModuleCA:
+      PaygoStaleRelease: true
+  econ_state_01:                     # PROD-FIX-01 (PT1213_PROD_AUDIT_01 a9f42804, USER 12-14). Needs Pipeline01 (armed in ai.yaml, no group); without it the row is inert. Off = S8, S10 and the QUEUE-BUSY rescue start new production and tech as before.
+    BaseBuilderBotModuleCA:
+      EconState: true
