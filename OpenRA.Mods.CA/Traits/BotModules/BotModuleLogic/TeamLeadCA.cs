@@ -925,6 +925,9 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>The shared state of one team of bots: the election, the open order and what each seat published. Host-side, unsynced (bots run on the host).</summary>
 	public sealed class TeamLeadTeam
 	{
+		/// <summary>TRICKLE-FIX-01 part 2: the Seq of the last pushed order that closed Done; its quiet Rush squads re-pool on their own seat's pass (F2).</summary>
+		public int RepoolSeq;
+
 		public TeamLeadCA.Election Election = TeamLeadCA.Election.None;
 		public int NextEvalTick;
 		public TeamLeadOrder Order;

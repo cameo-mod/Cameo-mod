@@ -68,6 +68,7 @@ effect_classes:
   pb_lane_idle: capability  # LANE-IDLE-01: a parallel-slot queue with a free slot counts as idle (starts a unit); off = the per-site definitions
   sq_join_wave_min: restraint  # TRICKLE-FIX-01: a follower's pre-push join waits until the team pool passes the tier WAVE-MIN bars, so the seat's units stay home (M13: a hold part = restraint)
   sq_repool_close: restraint  # TRICKLE-FIX-01: a closed Done order dismisses its Rush squads to the pool, so their own attacks stop (M13: a hold part = restraint)
+  army_remnant: restraint  # TRICKLE-FIX-01 part 3 (R15-02): a pushed order's remnant holds below the WAVE-MIN strength instead of resuming the attack alone (M13: a hold part = restraint)
   perf_bb_lane_b: restraint  # Bounded READY scans can defer the placement order.
   place_gap_01: restraint  # PLACE-ANYWHERE-GAP-01: a footprint touching a building of any owner is not legal (min 1 free cell, walls and gates exempt); non-fragile items keep it and widen toward the enemy, a fragile item may skip it only in the rear (USER 12-14); no legal cell ends in the existing cancel and refund
   crawl_field_lookahead: restraint
@@ -965,3 +966,6 @@ groups:
   sq_repool_close:  # TRICKLE-FIX-01 (row sq_repool_close). Needs the one launcher; inert without it. Off = a closed Done order leaves its Rush squads to attack on alone.
     SquadManagerBotModuleCA:
       TeamRepoolOnCloseEnabled: true
+  army_remnant:  # TRICKLE-FIX-01 part 3 (row army_remnant). Needs the one launcher (SquadPipeline02Enabled, armed in ai.yaml); inert without it. Off = a remnant resumes the attack at any size.
+    SquadManagerBotModuleCA:
+      TeamRemnantWaveMinEnabled: true

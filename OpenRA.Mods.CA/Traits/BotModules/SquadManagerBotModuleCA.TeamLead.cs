@@ -1335,6 +1335,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (s.PressureHeld)
 				return true;
 
+			// TRICKLE-FIX-01 part 2 (sq_repool_close): a quiet squad of the last closed Done order re-pools on its own seat's pass (F2).
+			if (ArmyRepoolIfClosed(s))
+				return true;
+
 			// CONSOLIDATE-02 Q4 (sq_order_engaged): a squad of the pushed order reports what it holds (the order's Done test) and follows the leader's retarget.
 			if (ArmyOrderEngagedOn)
 				ArmyEngagedStep(s);

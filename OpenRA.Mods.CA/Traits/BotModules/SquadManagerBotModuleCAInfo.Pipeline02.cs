@@ -25,6 +25,10 @@ namespace OpenRA.Mods.CA.Traits
 			"back to the idle pool at once instead of attacking on alone. Off = the squads run out their own fight.")]
 		public readonly bool TeamRepoolOnCloseEnabled = false;
 
+		[Desc("TRICKLE-FIX-01 part 3 (row army_remnant; needs SquadPipeline02Enabled): a remnant of a pushed order advances only when its own strength passes the WAVE-MIN bars; below them it holds " +
+			"where it is. Off = a remnant resumes the attack at any size, as before.")]
+		public readonly bool TeamRemnantWaveMinEnabled = false;
+
 		[Desc("CONSOLIDATE-02: the army plan runs at most once per this many ticks per bot (Step 1 roles).")]
 		public readonly int ArmyPlanTicks = 100;
 
