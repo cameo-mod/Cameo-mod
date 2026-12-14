@@ -16,7 +16,7 @@ namespace OpenRA.Mods.CA.Traits
 {
 	// PLACE-ANYWHERE-GAP-01 (PT1213-PLACE, Orchestrator ruling 12-14): the 1-cell gap between buildings is part of placement LEGALITY, whoever owns the neighbour.
 	// Min gap 1 is a safety clamp, never learned and never relaxed; a wider spread (the advisor's own gap of 2 on the preferred path, the re-ranking) stays what it was.
-	// Walls and gates are exempt on both sides. Pure rules, so the ring walk and the no-space dominance can be pinned without a world.
+	// Walls and gates are exempt on both sides. Pure rules, so the ring walk and the rear test can be pinned without a world.
 	public static class PlaceGapCA
 	{
 		public const int MinGapCells = 1;
@@ -27,29 +27,45 @@ namespace OpenRA.Mods.CA.Traits
 			if (gap <= 0)
 				return true;
 
-			var own = new HashSet<CPos>(footprint);
-			var seen = new HashSet<CPos>();
-			foreach (var tile in own)
-				for (var dx = -gap; dx <= gap; dx++)
-					for (var dy = -gap; dy <= gap; dy++)
-					{
-						var cell = new CPos(tile.X + dx, tile.Y + dy);
-						if (own.Contains(cell) || !seen.Add(cell))
-							continue;
+			// No sets: the footprint is a handful of tiles, so a linear scan per ring cell beats hashing. Each cell of the box is asked at most once.
+			var tiles = footprint as CPos[] ?? System.Linq.Enumerable.ToArray(footprint);
+			if (tiles.Length == 0)
+				return true;
 
-						if (blocksGap(cell))
-							return false;
+			int minX = tiles[0].X, maxX = tiles[0].X, minY = tiles[0].Y, maxY = tiles[0].Y;
+			foreach (var t in tiles)
+			{
+				minX = Math.Min(minX, t.X);
+				maxX = Math.Max(maxX, t.X);
+				minY = Math.Min(minY, t.Y);
+				maxY = Math.Max(maxY, t.Y);
+			}
+
+			for (var x = minX - gap; x <= maxX + gap; x++)
+				for (var y = minY - gap; y <= maxY + gap; y++)
+				{
+					var own = false;
+					var near = false;
+					foreach (var t in tiles)
+					{
+						var dx = Math.Abs(t.X - x);
+						var dy = Math.Abs(t.Y - y);
+						if (dx == 0 && dy == 0)
+						{
+							own = true;
+							break;
+						}
+
+						if (dx <= gap && dy <= gap)
+							near = true;
 					}
+
+					if (!own && near && blocksGap(new CPos(x, y)))
+						return false;
+				}
 
 			return true;
 		}
-
-		/// <summary>
-		/// The no-space precheck: a building whose footprint is a full rectangle at least as large as a rectangle that just had no gap-legal cell anywhere cannot have one either
-		/// (same buildable-area rule and terrain). A footprint with empty tiles is never judged by its bounding box.
-		/// </summary>
-		public static bool NoSpaceDominates(int failedW, int failedH, int w, int h, bool bothFullRectangles, bool sameLegalityClass) =>
-			bothFullRectangles && sameLegalityClass && w >= failedW && h >= failedH;
 
 		/// <summary>
 		/// The protected rear: a cell no nearer to the known enemy than the base centre is. No known enemy anchor = every cell is rear. A classification, not a number: the fragile

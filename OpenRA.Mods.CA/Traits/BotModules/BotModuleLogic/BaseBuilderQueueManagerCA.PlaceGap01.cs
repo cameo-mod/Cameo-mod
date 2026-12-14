@@ -10,8 +10,6 @@
 #endregion
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -28,8 +26,9 @@ namespace OpenRA.Mods.CA.Traits
 	//    gap_kept, forward_widened, fragile_gap_skipped.
 	// 2. A whole-area pass that ends with no legal cell is "really no legal space": it falls into the existing failure path (failure budget, cancel and refund, no-space ban),
 	//    also when the pass was started by the READY watchdog (before: that case returned and held the item READY for ever).
-	// 3. PRECHECK: that verdict is also remembered per footprint size. A building with a full-rectangle footprint at least as large, with the same buildable-area rule and
-	//    terrain, is not picked or queued until the ban window (NoSpaceBanTicks, or a new base provider) ends. No search: it reads the verdict that was just computed.
+	//    The gap counts real structures of any owner (a Building with a selection trait: civilian, tech, allied, enemy). Trees, rocks and decorations are terrain: no gap.
+	// (A per-footprint "no space" memo was part 3 of 390a45c7; Fable's review R_PLACE_ANYWHERE_GAP_01_390A45C7_FABLE_01 F1/F2 removed it. The existing per-item no-space ban stands.
+	//  A fragile item with no rear cell is cancelled by the existing failure path and logged as fragile_no_rear: USER 12-14 "never crawled forward" beats the 12-09 "cancel only when no cell anywhere".)
 	// Row off = placement legality as before, bit for bit.
 	partial class BaseBuilderQueueManagerCA
 	{
@@ -42,13 +41,18 @@ namespace OpenRA.Mods.CA.Traits
 		static bool GapExempt(ActorInfo info) =>
 			info.HasTraitInfo<LineBuildInfo>() || info.HasTraitInfo<LineBuildNodeInfo>() || info.HasTraitInfo<GateInfo>();
 
+		// A real structure: a Building that is selectable (walls and the other exempt ones aside). Trees, rocks and their husks carry Building for their footprint but no
+		// selection trait: they are terrain to the gap, like cliffs (Orchestrator ruling 12-14, F3). Traits only, no type list.
+		static bool IsGapStructure(ActorInfo info) =>
+			info.HasTraitInfo<BuildingInfo>() && info.HasTraitInfo<ISelectableInfo>() && !GapExempt(info);
+
 		bool GapBlockedAt(CPos cell)
 		{
 			if (!world.Map.Contains(cell) || !world.ActorMap.AnyActorsAt(cell))
 				return false;
 
 			foreach (var a in world.ActorMap.GetActorsAt(cell))
-				if (!a.IsDead && a.IsInWorld && a.Info.HasTraitInfo<BuildingInfo>() && !GapExempt(a.Info))
+				if (!a.IsDead && a.IsInWorld && IsGapStructure(a.Info))
 					return true;
 
 			return false;
@@ -90,74 +94,6 @@ namespace OpenRA.Mods.CA.Traits
 				return "fragile_gap_skipped";
 
 			return !PlaceGapCA.IsRear(cell, placeGapBase, placeGapAnchor) ? "forward_widened" : "gap_kept";
-		}
-
-		// PRECHECK memo: (rectangle w, h, legality class, ban end tick, base providers when it was set).
-		readonly List<(int W, int H, string Class, int Until, int Providers)> noGapSpace = new();
-
-		static bool FullRectangle(BuildingInfo bi, out int w, out int h)
-		{
-			w = bi.Dimensions.X;
-			h = bi.Dimensions.Y;
-			return w > 0 && h > 0 && bi.Tiles(new CPos(0, 0)).Count() == w * h;
-		}
-
-		// The legality class: the same buildable-area adjacency and the same terrain rule. Two footprints of one class need the same kind of cell.
-		// A fragile building's verdict (no rear cell, with or without the gap) is not a non-fragile one (no cell anywhere with the gap): the classes never share a memo.
-		string LegalityClass(ActorInfo info, BuildingInfo bi)
-		{
-			var area = info.TraitInfoOrDefault<RequiresBuildableAreaInfo>();
-			return (baseBuilder.IsFragileType(info.Name) ? "F|" : "N|") + (area == null ? "-" : "A" + area.Adjacent) + "|" + string.Join(",", bi.TerrainTypes.OrderBy(t => t, StringComparer.Ordinal));
-		}
-
-		/// <summary>The whole-area pass of this visit ended with no legal cell: remember the footprint size (row place_gap_01 only).</summary>
-		void NoteNoGapSpace(ActorInfo actorInfo)
-		{
-			if (!PlaceGapOn)
-				return;
-
-			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
-			if (bi == null || !FullRectangle(bi, out var w, out var h))
-				return;
-
-			var klass = LegalityClass(actorInfo, bi);
-			noGapSpace.RemoveAll(e => e.W == w && e.H == h && e.Class == klass);
-			noGapSpace.Add((w, h, klass, world.WorldTick + baseBuilder.Info.NoSpaceBanTicks, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player)));
-		}
-
-		/// <summary>True while a footprint no larger than this one had no legal cell anywhere (and no new base provider has appeared since).</summary>
-		bool NoGapSpaceFor(string name)
-		{
-			if (!PlaceGapOn || noGapSpace.Count == 0 || !world.Map.Rules.Actors.TryGetValue(name, out var info))
-				return false;
-
-			var bi = info.TraitInfoOrDefault<BuildingInfo>();
-			if (bi == null || bi.AllowInvalidPlacement || GapExempt(info))
-				return false;
-
-			var full = FullRectangle(bi, out var w, out var h);
-			var klass = LegalityClass(info, bi);
-			var providers = -1;
-			for (var i = noGapSpace.Count - 1; i >= 0; i--)
-			{
-				var e = noGapSpace[i];
-				if (world.WorldTick >= e.Until)
-				{
-					noGapSpace.RemoveAt(i);
-					continue;
-				}
-
-				if (!PlaceGapCA.NoSpaceDominates(e.W, e.H, w, h, full, klass == e.Class))
-					continue;
-
-				if (providers < 0)
-					providers = world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player);
-
-				if (BaseFix02CA.BanActive(true, world.WorldTick, e.Until, providers, e.Providers))
-					return true;
-			}
-
-			return false;
 		}
 
 		// The READY watchdog's hand-off left the preferred scan incomplete, so a failed hand-off was never a verdict. With the row on, a whole-area pass that ended with no legal cell IS one.

@@ -92,17 +92,6 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void ANoSpaceVerdictCoversOnlyAtLeastAsLargeFullRectangles()
-		{
-			Assert.That(PlaceGapCA.NoSpaceDominates(2, 2, 3, 3, true, true), Is.True);
-			Assert.That(PlaceGapCA.NoSpaceDominates(2, 2, 2, 2, true, true), Is.True, "the same size");
-			Assert.That(PlaceGapCA.NoSpaceDominates(3, 3, 2, 2, true, true), Is.False, "a smaller building may still fit");
-			Assert.That(PlaceGapCA.NoSpaceDominates(2, 3, 3, 2, true, true), Is.False, "one side smaller");
-			Assert.That(PlaceGapCA.NoSpaceDominates(2, 2, 3, 3, false, true), Is.False, "a footprint with empty tiles is never judged by its box");
-			Assert.That(PlaceGapCA.NoSpaceDominates(2, 2, 3, 3, true, false), Is.False, "another buildable-area or terrain rule");
-		}
-
-		[Test]
 		public void TheRearIsNotNearerTheEnemyThanTheBaseCentre()
 		{
 			var baseCenter = new CPos(10, 10);
@@ -146,7 +135,6 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var g = Source(Logic + "BaseBuilderQueueManagerCA.PlaceGap01.cs");
 			Assert.That(g, Does.Contain("world.ActorMap.GetActorsAt(cell)"), "any owner: the world's actors, not the own list");
-			Assert.That(g, Does.Contain("a.Info.HasTraitInfo<BuildingInfo>() && !GapExempt(a.Info)"));
 			Assert.That(g, Does.Contain("info.HasTraitInfo<LineBuildInfo>() || info.HasTraitInfo<LineBuildNodeInfo>() || info.HasTraitInfo<GateInfo>()"));
 			Assert.That(g, Does.Contain("if (!PlaceGapOn || bi.AllowInvalidPlacement || GapExempt(actorInfo))"));
 			Assert.That(g, Does.Contain("PlaceGapCA.RingFree(bi.Tiles(cell), PlaceGapCA.MinGapCells, gapBlockedAt)"), "the clamp is a constant, never a knob");
@@ -176,17 +164,40 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void ANoSpaceVerdictFallsIntoTheExistingFailurePathAndFeedsThePrecheck()
+		public void ANoSpaceVerdictFallsIntoTheExistingFailurePath()
 		{
 			var q = Source(Logic + "BaseBuilderQueueManagerCA.cs");
 			Assert.That(q, Does.Contain("if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)\n\t\t\t\treturn false;"));
-			Assert.That(q, Does.Contain("NoteNoGapSpace(actorInfo);"));
-			Assert.That(q, Does.Contain("if (NoGapSpaceFor(name))\n\t\t\t{\n\t\t\t\tTechReject(name, \"nospace\");\n\t\t\t\treturn true;"));
+			Assert.That(q, Does.Contain("PlaceGapOn && placeGapFragile ? \"fragile_no_rear\" : \"no_legal_cell\""));
+			Assert.That(q, Does.Not.Contain("NoGapSpaceFor"), "no per-footprint no-space memo (Fable F1/F2)");
+			Assert.That(q, Does.Not.Contain("NoteNoGapSpace"));
+			Assert.That(Source(Logic + "BaseBuilderQueueManagerCA.PlaceGap01.cs"), Does.Contain("PlaceGapOn && placeAnywhereRan && placeAnywhereComplete && !placeAnywhereFound"));
+		}
 
+		[Test]
+		public void OnlyRealStructuresCountAsNeighbours()
+		{
 			var g = Source(Logic + "BaseBuilderQueueManagerCA.PlaceGap01.cs");
-			Assert.That(g, Does.Contain("PlaceGapOn && placeAnywhereRan && placeAnywhereComplete && !placeAnywhereFound"));
-			Assert.That(g, Does.Contain("BaseFix02CA.BanActive(true, world.WorldTick, e.Until, providers, e.Providers)"), "the same ban window and the same new-provider release as BASE-07");
-			Assert.That(g, Does.Contain("(baseBuilder.IsFragileType(info.Name) ? \"F|\" : \"N|\")"), "a fragile verdict never bans a non-fragile item, nor the reverse");
+			Assert.That(g, Does.Contain("info.HasTraitInfo<BuildingInfo>() && info.HasTraitInfo<ISelectableInfo>() && !GapExempt(info)"), "trees, rocks and husks have Building but no selection trait: terrain");
+			Assert.That(g, Does.Contain("if (!world.Map.Contains(cell) || !world.ActorMap.AnyActorsAt(cell))"));
+			Assert.That(g, Does.Contain("IsGapStructure(a.Info)"));
+		}
+
+		[Test]
+		public void ARingCellFarFromEveryTileOfAnLShapeIsNotAsked()
+		{
+			// L footprint: (0,0) (1,0) (0,1) (0,2).
+			var asked = new List<CPos>();
+			PlaceGapCA.RingFree(new[] { new CPos(0, 0), new CPos(1, 0), new CPos(0, 1), new CPos(0, 2) }, 1, c =>
+			{
+				asked.Add(c);
+				return false;
+			});
+
+			Assert.That(asked, Does.Not.Contain(new CPos(3, 2)), "farther than 1 from every tile");
+			Assert.That(asked, Does.Not.Contain(new CPos(0, 0)), "a footprint tile");
+			Assert.That(asked, Does.Contain(new CPos(1, 1)), "inside the bounding box, beside the L: a ring cell");
+			Assert.That(asked.Count, Is.EqualTo(asked.Distinct().Count()));
 		}
 
 		[Test]

@@ -178,12 +178,6 @@ namespace OpenRA.Mods.CA.Traits
 		bool NoSpaceBanned(string name)
 		{
 			// PLACE-ANYWHERE-GAP-01: a footprint no larger than one that had no gap-legal cell anywhere is not picked (row place_gap_01).
-			if (NoGapSpaceFor(name))
-			{
-				TechReject(name, "nospace");
-				return true;
-			}
-
 			// LATCH-SCOPE-01: a scoped latch ban holds this item only, until its tick.
 			if (LatchScopeOn && latchScopeBan.TryGetValue(name, out var scoped) && BaseFix02CA.BanActive(true, world.WorldTick, scoped.Until, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player), scoped.Providers))
 			{
@@ -1711,8 +1705,8 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else
 				{
-					PlaceAnywhereLog("no_legal_cell", currentBuilding.Item, null, false);
-					NoteNoGapSpace(actorInfo); // PLACE-ANYWHERE-GAP-01: the precheck remembers this footprint size (row place_gap_01 only)
+					// PLACE-ANYWHERE-GAP-01: a fragile item with no rear cell (gap-legal or not) ends here; the reason says so for the playtest read.
+					PlaceAnywhereLog(PlaceGapOn && placeGapFragile ? "fragile_no_rear" : "no_legal_cell", currentBuilding.Item, null, false);
 				}
 			}
 
