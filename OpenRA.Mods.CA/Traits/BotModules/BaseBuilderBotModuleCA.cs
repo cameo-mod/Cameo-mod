@@ -170,7 +170,7 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly bool PerfBbLaneB = false;
 
 		[Desc("PLACE-ANYWHERE-GAP-01 (PT1213-PLACE, USER 12-14, row place_gap_01): the 1-cell gap between buildings is placement legality, against a building of any owner (walls and gates exempt), in every placement search including PLACE-ANYWHERE.",
-			"A whole-area pass with no legal cell is the existing 'no legal space' failure (cancel and refund), also after a READY watchdog hand-off, and a no-space footprint is not picked again until the ban window ends. Gated by SwitchCondition. Off = the legality as before.")]
+			"Non-fragile buildings always keep the gap and widen toward the enemy; a fragile building stays in the rear and may skip the gap only there. A whole-area pass with no legal cell is the existing 'no legal space' failure (cancel and refund), also after a READY watchdog hand-off. Gated by SwitchCondition. Off = the legality as before.")]
 		public readonly bool PlaceGap = false;
 
 		[Desc("Delay (in ticks) until rechecking for new BaseProviders.")]

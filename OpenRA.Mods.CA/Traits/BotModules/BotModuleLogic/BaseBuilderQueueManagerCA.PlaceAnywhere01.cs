@@ -152,6 +152,7 @@ namespace OpenRA.Mods.CA.Traits
 				placeAnywhereRects = null;
 				placeAnywhereFound = false;
 				placeAnywhereComplete = false;
+				placeGapPhase = 0; // PLACE-ANYWHERE-GAP-01: the rerun over the new providers starts with the gap again
 				return (null, false);
 			}
 

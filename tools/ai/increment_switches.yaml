@@ -67,7 +67,7 @@ needs:
 effect_classes:
   pb_lane_idle: capability  # LANE-IDLE-01: a parallel-slot queue with a free slot counts as idle (starts a unit); off = the per-site definitions
   perf_bb_lane_b: restraint  # Bounded READY scans can defer the placement order.
-  place_gap_01: restraint  # PLACE-ANYWHERE-GAP-01: a footprint touching a building of any owner is not legal (min 1 free cell, walls and gates exempt); non-fragile items keep it and widen toward the enemy, a fragile item may skip it only in the rear (USER 12-14); no legal cell ends in the existing cancel and refund; a no-space footprint is not picked again until the ban ends
+  place_gap_01: restraint  # PLACE-ANYWHERE-GAP-01: a footprint touching a building of any owner is not legal (min 1 free cell, walls and gates exempt); non-fragile items keep it and widen toward the enemy, a fragile item may skip it only in the rear (USER 12-14); no legal cell ends in the existing cancel and refund
   crawl_field_lookahead: restraint
   lease_mission_callers: neutral       # UBA-LEASE-MIGRATE slice 1 (row added with CONSOLIDATE-FINISH R1; the switch has been armed in ai.yaml since its own merge): MCV retarget, harvester reassign and squad move use BeginMission / TryRenewExpected; no new order is issued
   lease_exact_releases: neutral        # CONSOLIDATE-FINISH slice R: module lease releases go by the current token (BotMissionLease.EndExact / EndHeld); it refuses nothing, it only narrows what a release removes

@@ -6878,7 +6878,7 @@ Player:
 		LatchScope: true
 		# PERF-BB Lane B: carry the preferred annulus scan to the next visit (perf_bb_lane_b).
 		PerfBbLaneB: true
-		# PLACE-ANYWHERE-GAP-01 (PT1213-PLACE, USER 12-14, row place_gap_01): at least 1 free cell between buildings of any owner is placement legality in every search incl. PLACE-ANYWHERE; no legal space = the existing cancel and refund; a no-space footprint is not picked again until the ban ends; genericbot only.
+		# PLACE-ANYWHERE-GAP-01 (PT1213-PLACE, USER 12-14, row place_gap_01): at least 1 free cell between buildings of any owner is placement legality in every search incl. PLACE-ANYWHERE; non-fragile buildings keep it and widen toward the enemy, a fragile building may skip it only in the rear; no legal space = the existing cancel and refund; genericbot only.
 		PlaceGap: true
 		# PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): a READY building is always placed when any legal cell exists in our buildable area; front/back never vetoes; the saturation cancel needs a whole-area search with no legal cell; row place_anywhere_01.
 		PlaceAnywhere: true

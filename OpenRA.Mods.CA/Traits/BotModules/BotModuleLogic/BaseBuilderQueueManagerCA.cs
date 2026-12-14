@@ -177,7 +177,6 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool NoSpaceBanned(string name)
 		{
-			// PLACE-ANYWHERE-GAP-01: a footprint no larger than one that had no gap-legal cell anywhere is not picked (row place_gap_01).
 			// LATCH-SCOPE-01: a scoped latch ban holds this item only, until its tick.
 			if (LatchScopeOn && latchScopeBan.TryGetValue(name, out var scoped) && BaseFix02CA.BanActive(true, world.WorldTick, scoped.Until, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player), scoped.Providers))
 			{
