@@ -9,6 +9,7 @@
 #endregion
 
 using System.Collections.Generic;
+using System.Linq;
 using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
@@ -27,6 +28,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	public partial class ExpansionPlannerBotModule
 	{
 		AblationLatch ablateCrawlTeamGoalClaim;
+		AblationLatch ablateCrawlAllyRefineryReach; // CRAWL-ALLYREF-01 row crawl_allyref_01 (DEV provider only; release = on)
+
+		// CRAWL-ALLYREF-01 verdict cache: (field, allied refinery actor) -> the walk's verdict and the bound it was computed for. Entries are dropped per refinery when that refinery leaves or arrives.
+		readonly Dictionary<(CPos Field, uint Refinery), (int Bound, bool Reached)> allyRefineryReachCache = new();
+		readonly HashSet<uint> allyRefineryReachIds = new();
+		int allyRefineryReachTick = int.MinValue;
 		bool CrawlTeamGoalClaimOn => Info.CrawlTeamGoalClaim && CrawlGoalHoldOn && !ablateCrawlTeamGoalClaim.Off(player, AblationIds.CrawlTeamGoalClaim);
 
 		const int TeamClaimStaleRefreshTicks = 250;
@@ -163,6 +170,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// An ally's refinery already stands at the goal (within the claim radius of its centre): the field is served for the team. Reads the per-tick context of the MCV gate (visible allied refineries).
+		// CRAWL-ALLYREF-01 (switch CrawlAllyRefineryReach, row crawl_allyref_01): with a harvester locomotor the refinery must also be reached by a harvester walk from the field within the learned
+		// path bound (AllyRefineryReach). Verdicts are cached per (field, refinery actor). A walk that runs out of the fixed probe budget of this call counts that refinery as not
+		// serving this pass and is not cached. No locomotor = the radial test alone, as before.
 		bool AllyRefineryServes(CPos center)
 		{
 			var allied = ExpandContext()?.AllyRefineries;
@@ -170,11 +180,77 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			var radiusSq = Info.ClaimRadiusCells * Info.ClaimRadiusCells;
-			foreach (var cell in allied)
-				if ((cell - center).LengthSquared <= radiusSq)
+			var locomotor = Info.CrawlAllyRefineryReach && !ablateCrawlAllyRefineryReach.Off(player, AblationIds.CrawlAllyRefineryReach)
+				? HarvesterSpecs().FirstOrDefault(s => s.Locomotor != null).Locomotor
+				: null;
+			if (locomotor == null)
+			{
+				foreach (var cell in allied)
+					if ((cell - center).LengthSquared <= radiusSq)
+						return true;
+
+				return false;
+			}
+
+			var bound = RefineryLearn.Resolve(RefineryKnobs, AllyRefineryReach.PathBoundKnob, Info.AllyRefineryPathBound, 1, 64);
+			RefreshAllyRefineryReachIds();
+			var probesLeft = AllyRefineryReach.ProbeCap;
+			System.Func<CPos, bool> passable = c => world.Map.Contains(c) && locomotor.MovementCostForCell(c) != OpenRA.Mods.Common.Pathfinder.PathGraph.MovementCostForUnreachableCell;
+			foreach (var refinery in snapshot.AllyRefineries)
+			{
+				if (!IsVisibleAlly(refinery) || (refinery.Location - center).LengthSquared > radiusSq)
+					continue;
+
+				var key = (center, refinery.ActorID);
+				if (allyRefineryReachCache.TryGetValue(key, out var known) && known.Bound == bound)
+				{
+					if (known.Reached)
+						return true;
+
+					continue;
+				}
+
+				var verdict = AllyRefineryReach.Reaches(center, refinery.Location, bound, passable, ref probesLeft);
+				if (verdict == AllyReachVerdict.OutOfBudget)
+					continue; // not cached: the next pass walks again with a fresh budget
+
+				allyRefineryReachCache[key] = (bound, verdict == AllyReachVerdict.Reached);
+				if (verdict == AllyReachVerdict.Reached)
 					return true;
+			}
 
 			return false;
+		}
+
+		// The allied refineries this tick sees, compared with the last tick's: a refinery that left or arrived drops every verdict about it. Once per tick, not per field.
+		void RefreshAllyRefineryReachIds()
+		{
+			var now = world.WorldTick;
+			if (allyRefineryReachTick == now)
+				return;
+
+			allyRefineryReachTick = now;
+			var current = new HashSet<uint>();
+			foreach (var a in snapshot.AllyRefineries)
+				if (IsVisibleAlly(a))
+					current.Add(a.ActorID);
+
+			foreach (var id in allyRefineryReachIds)
+				if (!current.Contains(id))
+					ForgetAllyRefineryVerdicts(id);
+
+			foreach (var id in current)
+				if (!allyRefineryReachIds.Contains(id))
+					ForgetAllyRefineryVerdicts(id);
+
+			allyRefineryReachIds.Clear();
+			allyRefineryReachIds.UnionWith(current);
+		}
+
+		void ForgetAllyRefineryVerdicts(uint refinery)
+		{
+			foreach (var key in allyRefineryReachCache.Keys.Where(k => k.Refinery == refinery).ToList())
+				allyRefineryReachCache.Remove(key);
 		}
 
 		// The allied MCV site claims on the registry right now (C7 snapshot at my commit).

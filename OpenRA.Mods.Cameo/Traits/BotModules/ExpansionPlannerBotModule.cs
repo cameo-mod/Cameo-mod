@@ -371,6 +371,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Prior of the learned knob crawl.team_claim_stale_ticks (bounds 750..3000): ticks without route progress after which a published crawl goal claim lapses for allies.")]
 		public readonly int CrawlTeamClaimStaleTicks = 1500;
 
+		[Desc("CRAWL-ALLYREF-01 (ablation row crawl_allyref_01): an allied refinery serves a crawl field only when a harvester can reach it from the field within AllyRefineryPathBound cells (8-neighbour steps over harvester-passable terrain).",
+			"Off = the radial claim-radius test alone, as before. A cliff between the field and the refinery leaves the field unserved.")]
+		public readonly bool CrawlAllyRefineryReach = false;
+
+		[Desc("CRAWL-ALLYREF-01: prior for the harvester path bound in cells, resolved through RefineryKnobs key crawl.allyref_path_bound (learnables.yaml rank 313).")]
+		public readonly int AllyRefineryPathBound = 8;
+
 		[Desc("CRAWL FULL COMMIT S3 (ablation row crawl_cover_aim; CRAWL_FULL_COMMIT_DESIGN_02 D5 iv): the MIDDLE-01 parity exemption reads the own defence cover at the aim (the cell the next",
 			"crawl link lands on), not at the frontier. A tower at the crawl's own head no longer exempts the next link beyond it. Needs UseCrawlSafety. Off = the cover is read at the frontier.")]
 		public readonly bool CrawlCoverAim = false;
