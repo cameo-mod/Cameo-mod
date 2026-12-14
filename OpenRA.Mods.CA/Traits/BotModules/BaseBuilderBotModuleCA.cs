@@ -687,6 +687,11 @@ namespace OpenRA.Mods.CA.Traits
 			"then the state falls back to Balanced. No reserve and no full-cost test. Off = today, bit for bit.")]
 		public readonly bool EconState = false;
 
+		[Desc("PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4; row defence_queue_first_copies_01): a split defence queue also walks S5 and builds there, once each, its ",
+			"listed BuildingFractions first copies that are no armed defence (superweapon hosts, gap and stealth generators). The kind comes from traits only. S4 and S9 keep ",
+			"the armed defences. Off = the split defence queue walks S4, S9 and S10 as before.")]
+		public readonly bool DefenceQueueFirstCopies = false;
+
 		[Desc("PROD-FIX-01: PRIOR of the learned window in ticks over which the bank rise and the income are read (knob bb.econ_window_ticks, bounds 250-3000).")]
 		public readonly int EconWindowTicks = 750;
 
@@ -1640,6 +1645,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
 		public bool EconStateArmed => Info.EconState && switchesActive;
+		public bool DefenceQueueFirstCopiesArmed => Info.DefenceQueueFirstCopies && switchesActive;
 
 		/// <summary>PROD-FIX-01: the one economy state machine of this bot, shared by its queue managers (BaseBuilderQueueManagerCA.EconState01.cs). Not saved.</summary>
 		public readonly EconStateMachine EconMachine = new();

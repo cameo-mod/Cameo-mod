@@ -153,6 +153,12 @@ namespace OpenRA.Mods.CA.Traits
 		// False = every stage, as before.
 		public bool QueueSplit;
 
+		// PROD-FIX-02 B (row defence_queue_first_copies_01): a split defence queue also walks S5 and offers its listed first copies for which
+		// DefenceQueueFirstCopyKind is true (traits: a building that is no armed defence, wall, fake, yard, refinery, power plant or silo). False/null = S5 offers
+		// nothing on the defence queue, as before.
+		public bool DefenceFirstCopies;
+		public Func<string, bool> DefenceQueueFirstCopyKind;
+
 		// bb_skip, DEV only: the types this walk actually offered (a candidate that reached the stage's admission or feasibility tests) and rejected, with the
 		// offering stage and the reject reason. Null = not collected; only the DEV-only recorder in the queue manager ever sets it.
 		public Dictionary<string, (BaseBuildStage Stage, string Reason)> Offered;
@@ -246,7 +252,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (refusals != null)
 					BuildingPickArbiter.NoteClosed(refusals, stage, snapshot, cycleOffered);
 
-				if (!QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue))
+				if (!QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue, snapshot.DefenceFirstCopies))
 					continue;
 
 				if (stage == BaseBuildStage.S10Fractions && S8CashHoldActive(snapshot))
@@ -486,11 +492,21 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// S5 (every listed building once): the original roll on first copies with a positive weight, then the depth fallback (StageSource) for the
-		// types the roll cannot offer (not with CoreOnceListedOnly). Nothing on the defence queue (S4 and S9 own it).
+		// types the roll cannot offer (not with CoreOnceListedOnly). On the defence queue (S4 and S9 own the armed defences) nothing, or with PROD-FIX-02 B
+		// only the roll's listed first copies of the defence-queue first-copy kind, never the fallback.
 		static IEnumerable<BaseBuildCandidate> CoreOnceCandidates(BaseBuildSnapshot s, MersenneTwister rng)
 		{
 			if (s.DefenceQueue)
+			{
+				if (!s.DefenceFirstCopies || s.DefenceQueueFirstCopyKind == null)
+					yield break;
+
+				foreach (var c in RollCandidates(s, rng, BaseBuildStage.S5CoreOnce))
+					if (s.DefenceQueueFirstCopyKind(c.Name))
+						yield return c;
+
 				yield break;
+			}
 
 			foreach (var c in RollCandidates(s, rng, BaseBuildStage.S5CoreOnce))
 				yield return c;
