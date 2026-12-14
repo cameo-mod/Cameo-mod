@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common.Traits;
 
@@ -26,6 +27,7 @@ namespace OpenRA.Mods.CA.Traits
 		UnitBuilderBotModuleCA econUnitBuilder;
 		string[] econUnitQueues;
 		bool econResolved;
+		readonly List<EconStateCA.QueueRead> econQueueReads = new();
 		readonly BotDecisionReasonTracker econStateLog = new("econ_state");
 
 		bool EconStateOn => baseBuilder.EconStateArmed && PipelineOn && !ablateEconState.Off(player, AblationIds.EconState01);
@@ -47,6 +49,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (!machine.SampleDue(now) || playerResources == null)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			var econWatch = System.Diagnostics.Stopwatch.StartNew();
+#endif
 			if (!econResolved)
 			{
 				econKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
@@ -63,19 +68,26 @@ namespace OpenRA.Mods.CA.Traits
 				RefineryLearn.Resolve(econKnobs, EconStateCA.SurplusEnterKnob, b.EconSurplusEnterRise, 0, EconStateCA.MaxCredits),
 				RefineryLearn.Resolve(econKnobs, EconStateCA.SurplusExitKnob, b.EconSurplusExitDrop, 0, EconStateCA.MaxCredits),
 				RefineryLearn.Resolve(econKnobs, EconStateCA.StarveEnterKnob, b.EconStarveEnterIncome, 0, EconStateCA.MaxCredits),
-				RefineryLearn.Resolve(econKnobs, EconStateCA.StarveExitKnob, b.EconStarveExitIncome, 0, EconStateCA.MaxCredits)).Clamped();
+				RefineryLearn.Resolve(econKnobs, EconStateCA.StarveExitKnob, b.EconStarveExitIncome, 0, EconStateCA.MaxCredits),
+				RefineryLearn.Resolve(econKnobs, EconStateCA.GrowthMaxClosedKnob, b.EconGrowthMaxClosedTicks, EconStateCA.MinGrowthMaxClosed, EconStateCA.MaxGrowthMaxClosed)).Clamped();
 
-			var reading = machine.Sample(now, CashLedger.Bank(playerResources), CashLedger.Earned(playerResources), EconUnitQueuesBusy(), policy.WindowTicks);
+			var busy = EconUnitQueuesBusy(machine, now, policy.WindowTicks);
+			var reading = machine.Sample(now, CashLedger.Bank(playerResources), CashLedger.Earned(playerResources), busy, policy.WindowTicks);
 			var before = machine.Current;
-			if (machine.Step(policy, reading, now))
+			var changed = machine.Step(policy, reading, now);
+#if CAMEO_DEV_LOGGING
+			EconSampleCostLog(econWatch.Elapsed.TotalMilliseconds);
+#endif
+			if (changed)
 				EconStateLog(before, machine.Current, reading);
 		}
 
 		/// <summary>
-		/// Every eligible unit queue is busy: at least one of the player's own enabled unit queues (the unit builder's UnitQueues) holds an item and none is
-		/// empty while it has something buildable. At the unit builder's idle limit the queues count as busy (they cannot spend by design). Own queues only.
+		/// Every unit queue the unit builder actually serves is busy (EconStateMachine.ServedQueuesBusy): a queue type that held no item within the window, or has
+		/// nothing buildable, is idle by design and does not count. At the unit builder's idle limit the queues count as busy (they cannot spend by design).
+		/// Own enabled queues of the unit builder's UnitQueues only. BuildableItems is asked only for an empty queue.
 		/// </summary>
-		bool EconUnitQueuesBusy()
+		bool EconUnitQueuesBusy(EconStateMachine machine, int now, int windowTicks)
 		{
 			if (econUnitQueues == null || econUnitQueues.Length == 0)
 				return false;
@@ -83,19 +95,17 @@ namespace OpenRA.Mods.CA.Traits
 			if (econUnitBuilder != null && econUnitBuilder.IdleAtLimit)
 				return true;
 
-			int busy = 0, idle = 0;
+			econQueueReads.Clear();
 			foreach (var q in AIUtils.SharedQueues(world))
 			{
 				if (q.Actor.Owner != player || !q.Trait.Enabled || Array.IndexOf(econUnitQueues, q.Trait.Info.Type) < 0)
 					continue;
 
-				if (q.Trait.AllQueued().Any())
-					busy++;
-				else if (q.Trait.BuildableItems().Any())
-					idle++;
+				var queued = q.Trait.AllQueued().Any();
+				econQueueReads.Add(new EconStateCA.QueueRead(q.Trait.Info.Type, queued, !queued && q.Trait.BuildableItems().Any()));
 			}
 
-			return busy > 0 && idle == 0;
+			return machine.ServedQueuesBusy(now, windowTicks, econQueueReads);
 		}
 
 		/// <summary>A start was ordered: when it is a growth start (S8 or S10, or a non-power rescue pick) the Surplus token is spent (no burst).</summary>
@@ -125,7 +135,39 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			sink.Commit(line.Str("reason", after.Reason ?? "").Str("started", started ?? "").Long("bank_rise", reading.BankRise).Long("income", reading.Income)
-				.Bool("queues_busy", reading.AllQueuesBusy).Bool("full_window", reading.FullWindow).Int("bank", CashLedger.Bank(playerResources)));
+				.Bool("queues_busy", reading.AllQueuesBusy).Bool("full_window", reading.FullWindow).Int("span", reading.SpanTicks)
+				.Int("closed_since", after.ClosedSinceTick).Int("bank", CashLedger.Bank(playerResources)));
 		}
+
+#if CAMEO_DEV_LOGGING
+		int econSamples;
+		long econSampleUsTotal;
+		int econSampleUsMax;
+
+		// DEV only (F4 of Sonnet a94933f4): the cost of one due sample (knob resolve, queue read, ring, step), in microseconds. Budget: under 5 ms per call after
+		// tick 10 (PERF RULE 11-30). One row per new per-bot maximum and one summary row every EconSampleSummaryEvery samples, so the log stays small.
+		const int EconSampleSummaryEvery = 120;
+
+		void EconSampleCostLog(double milliseconds)
+		{
+			var us = (int)Math.Min(int.MaxValue, Math.Round(milliseconds * 1000));
+			econSamples++;
+			econSampleUsTotal += us;
+			var newMax = us > econSampleUsMax;
+			if (newMax)
+				econSampleUsMax = us;
+
+			if (!newMax && econSamples % EconSampleSummaryEvery != 0)
+				return;
+
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink?.Enabled != true)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("econ_state_perf", world.WorldTick, "base_builder")
+				.Int("seat", Array.IndexOf(world.Players, player)).Int("us", us).Int("max_us", econSampleUsMax)
+				.Int("samples", econSamples).Long("total_us", econSampleUsTotal).Bool("new_max", newMax));
+		}
+#endif
 	}
 }

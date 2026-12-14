@@ -2285,7 +2285,7 @@ learnables:
         state: wired_inert_without_provider
     bb.econ_window_ticks:
         rank: 323
-        name: Window in ticks over which the economy state machine reads the bank rise and the income (PROD-FIX-01, ablation row econ_state_01; provisional rank; design prior, not measured)
+        name: Window in ticks over which the economy state machine reads the bank rise and the income (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
         knob: EconWindowTicks
         bounds: min=250,max=3000,safety_floor=250,unit=ticks
@@ -2300,7 +2300,7 @@ learnables:
         state: wired_inert_without_provider
     bb.econ_dwell_ticks:
         rank: 324
-        name: Minimum ticks between two economy state changes (hysteresis dwell) (PROD-FIX-01, ablation row econ_state_01; provisional rank; design prior, not measured)
+        name: Minimum ticks between two economy state changes (hysteresis dwell) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
         knob: EconDwellTicks
         bounds: min=0,max=3000,safety_floor=0,unit=ticks
@@ -2315,7 +2315,7 @@ learnables:
         state: wired_inert_without_provider
     bb.econ_grace_ticks:
         rank: 325
-        name: Opening grace in ticks before the first economy state change (PROD-FIX-01, ablation row econ_state_01; provisional rank; design prior, not measured)
+        name: Opening grace in ticks before the first economy state change (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
         knob: EconGraceTicks
         bounds: min=0,max=9000,safety_floor=0,unit=ticks
@@ -2330,7 +2330,7 @@ learnables:
         state: wired_inert_without_provider
     bb.econ_surplus_enter_rise:
         rank: 326
-        name: Bank rise per window that enters Surplus while every eligible unit queue is busy (a rise above 0 is always needed) (PROD-FIX-01, ablation row econ_state_01; provisional rank; design prior, not measured)
+        name: Bank rise per window that enters Surplus while every eligible unit queue is busy (a rise above 0 is always needed) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
         knob: EconSurplusEnterRise
         bounds: min=0,max=20000,safety_floor=0,unit=credits
@@ -2345,7 +2345,7 @@ learnables:
         state: wired_inert_without_provider
     bb.econ_surplus_exit_drop:
         rank: 327
-        name: Bank drop per window that leaves Surplus (PROD-FIX-01, ablation row econ_state_01; provisional rank; design prior, not measured)
+        name: Bank drop per window that leaves Surplus (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
         knob: EconSurplusExitDrop
         bounds: min=0,max=20000,safety_floor=0,unit=credits
@@ -2360,7 +2360,7 @@ learnables:
         state: wired_inert_without_provider
     bb.econ_starve_enter_income:
         rank: 328
-        name: Income per window below which the bot enters Starved (PROD-FIX-01, ablation row econ_state_01; provisional rank; design prior, not measured)
+        name: Income per window below which the bot enters Starved (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
         knob: EconStarveEnterIncome
         bounds: min=0,max=20000,safety_floor=0,unit=credits
@@ -2375,11 +2375,26 @@ learnables:
         state: wired_inert_without_provider
     bb.econ_starve_exit_income:
         rank: 329
-        name: Income per window at which Starved is left (never below the enter value) (PROD-FIX-01, ablation row econ_state_01; provisional rank; design prior, not measured)
+        name: Income per window at which Starved is left (never below the enter value) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
         knob: EconStarveExitIncome
         bounds: min=0,max=20000,safety_floor=0,unit=credits
         prior: 900
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.econ_growth_max_closed:
+        rank: 330
+        name: Longest time in ticks growth (new production or tech) may stay closed before the economy state machine admits ONE growth start and restarts the timer (decay-or-exit rule; Sonnet a94933f4 F1) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconGrowthMaxClosedTicks
+        bounds: min=750,max=18000,safety_floor=750,unit=ticks
+        prior: 4500
         feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
         credit_metric: idle_cash_and_unit_output_per_production_building_residual
         scope_keys: faction,matchup,doctrine

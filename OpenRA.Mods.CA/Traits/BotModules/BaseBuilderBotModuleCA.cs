@@ -704,6 +704,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PROD-FIX-01: PRIOR of the learned income per window (credits) at which Starved is left (knob bb.econ_starve_exit_income, bounds 0-20000; never below the enter value).")]
 		public readonly int EconStarveExitIncome = 900;
 
+		[Desc("PROD-FIX-01: PRIOR of the learned longest time (ticks) growth may stay closed: after it ONE new production or tech start is admitted whatever the reading says,",
+			"and the timer restarts (knob bb.econ_growth_max_closed, bounds 750-18000; the decay-or-exit rule).")]
+		public readonly int EconGrowthMaxClosedTicks = 4500;
+
 		[Desc("BASE-12: the expansion-refinery safety test iterates every wanting claim (the first safe one wins) and also gates the fraction roll's refinery. Needs ExpansionRefinerySafety.",
 			"Gated by SwitchCondition; row pb_refinery_safety_all_claims.")]
 		public readonly bool RefinerySafetyAllClaims = false;

@@ -306,11 +306,11 @@ namespace OpenRA.Mods.CA.Traits
 			return new BaseBuildPick(null, BaseBuildStage.None, null, tests);
 		}
 
-		/// <summary>S8-CASH-HOLD: a cash-blocked S8 factory was seen this walk and its hold (counted from the first sweep that saw this type blocked) is younger than S8HoldMaxTicks.</summary>
 		/// <summary>PROD-FIX-01 (row econ_state_01): S8 (production cycle) and S10 (fractions: production, tech, superweapon) start only in the Surplus economy state.</summary>
 		public static bool EconHolds(BaseBuildStage stage, BaseBuildSnapshot s) =>
 			!s.EconGrowthOpen && (stage == BaseBuildStage.S8ProductionCycle || stage == BaseBuildStage.S10Fractions);
 
+		/// <summary>S8-CASH-HOLD: a cash-blocked S8 factory was seen this walk and its hold (counted from the first sweep that saw this type blocked) is younger than S8HoldMaxTicks.</summary>
 		public static bool S8CashHoldActive(BaseBuildSnapshot s) =>
 			s.S8CashHold && s.S8CashBlocked != null && !s.DefenceQueue
 			&& (s.S8HoldName != s.S8CashBlocked || s.S8HoldStart < 0 || s.WorldTick - s.S8HoldStart < s.S8HoldMaxTicks);

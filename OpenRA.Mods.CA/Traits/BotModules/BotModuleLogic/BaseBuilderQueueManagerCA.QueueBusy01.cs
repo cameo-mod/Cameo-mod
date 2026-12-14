@@ -51,11 +51,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			// QUEUE-BUSY-02 (row queue_busy_02): a first copy rides as the planner's own first copies do (S5, reserve 0); the further copies are ranked by need, not by price.
 			var needRank = QueueBusy02On;
-			var firstCopies = needRank ? new HashSet<string>(candidates.Where(c => c.FirstCopy).Select(c => c.Name), StringComparer.Ordinal) : null;
+			var firstCopyNames = new HashSet<string>(candidates.Where(c => c.FirstCopy).Select(c => c.Name), StringComparer.Ordinal);
+			var firstCopies = needRank ? firstCopyNames : null;
 			Func<string, bool> feasible = n =>
 			{
-				// PROD-FIX-01 (row econ_state_01): outside Surplus the rescue starts no new production or tech (only a power plant or the MCV prerequisite want).
-				if (EconRescueHolds(n, want, snapshot))
+				// PROD-FIX-01 (row econ_state_01): outside Surplus the rescue starts no new production or tech: only a first copy (S5 stays open in every state, as on
+				// the planned path), a power plant or the MCV prerequisite want.
+				if (EconRescueHolds(n, want, snapshot, firstCopyNames.Contains(n)))
 					return false;
 
 				var s = n == want ? BaseBuildStage.S2ExpansionRefinery : QueueBusyCA.RescueStage(needRank, needRank && firstCopies.Contains(n));
@@ -74,9 +76,10 @@ namespace OpenRA.Mods.CA.Traits
 			return name == null ? null : (admitted, stage, name);
 		}
 
-		// PROD-FIX-01 (row econ_state_01): a rescue candidate the economy state holds: not the MCV prerequisite want, not a power plant, and the state is not Surplus.
-		bool EconRescueHolds(string name, string want, BaseBuildSnapshot snapshot) =>
-			!snapshot.EconGrowthOpen && name != want && !baseBuilder.Info.PowerTypes.Contains(name);
+		// PROD-FIX-01 (row econ_state_01): a rescue candidate the economy state holds: not a first copy (Sonnet a94933f4 F2: S5 is open in every state), not the MCV
+		// prerequisite want, not a power plant, and the state is not Surplus.
+		bool EconRescueHolds(string name, string want, BaseBuildSnapshot snapshot, bool firstCopy) =>
+			!snapshot.EconGrowthOpen && !firstCopy && name != want && !baseBuilder.Info.PowerTypes.Contains(name);
 
 		// QUEUE-BUSY-02 (row queue_busy_02; ChatGPT S10 triage row 7, R_CHATGPT_S10_FABLE_01 A3). Row off = QUEUE-BUSY-01 exactly (cheapest first, S10 reserve for every rescue).
 		AblationLatch ablateQueueBusy02;
@@ -145,7 +148,7 @@ namespace OpenRA.Mods.CA.Traits
 					other++;
 					otherGate ??= "ref2_holds";
 				}
-				else if (EconRescueHolds(info.Name, null, snapshot))
+				else if (EconRescueHolds(info.Name, null, snapshot, !OwnedOrQueued(info)))
 				{
 					other++;
 					otherGate ??= "econ_hold"; // PROD-FIX-01: the economy state is not Surplus

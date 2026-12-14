@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -51,6 +52,8 @@ namespace OpenRA.Mods.CA.Traits
 		public const int MinGrace = 0;
 		public const int MaxGrace = 9000;
 		public const int MaxCredits = 20000;
+		public const int MinGrowthMaxClosed = 750;
+		public const int MaxGrowthMaxClosed = 18000;
 
 		public const string WindowKnob = "bb.econ_window_ticks";
 		public const string DwellKnob = "bb.econ_dwell_ticks";
@@ -59,9 +62,14 @@ namespace OpenRA.Mods.CA.Traits
 		public const string SurplusExitKnob = "bb.econ_surplus_exit_drop";
 		public const string StarveEnterKnob = "bb.econ_starve_enter_income";
 		public const string StarveExitKnob = "bb.econ_starve_exit_income";
+		public const string GrowthMaxClosedKnob = "bb.econ_growth_max_closed";
 
-		/// <summary>The resolved thresholds of one evaluation. Credits are per window; Window and Dwell and Grace are world ticks.</summary>
-		public readonly record struct Policy(int WindowTicks, int DwellTicks, int GraceTicks, int SurplusEnterRise, int SurplusExitDrop, int StarveEnterIncome, int StarveExitIncome)
+		/// <summary>
+		/// The resolved thresholds of one evaluation. Credits are per window (the reading is normalised to the window, see <see cref="EconStateMachine.Sample"/>);
+		/// Window, Dwell, Grace and GrowthMaxClosed are world ticks.
+		/// </summary>
+		public readonly record struct Policy(int WindowTicks, int DwellTicks, int GraceTicks, int SurplusEnterRise, int SurplusExitDrop, int StarveEnterIncome, int StarveExitIncome,
+			int GrowthMaxClosedTicks)
 		{
 			/// <summary>The clamps every caller applies (the learned value can never leave them). The exit income is at least the enter income (hysteresis).</summary>
 			public Policy Clamped() => new(
@@ -71,23 +79,38 @@ namespace OpenRA.Mods.CA.Traits
 				Math.Clamp(SurplusEnterRise, 0, MaxCredits),
 				Math.Clamp(SurplusExitDrop, 0, MaxCredits),
 				Math.Clamp(StarveEnterIncome, 0, MaxCredits),
-				Math.Clamp(Math.Max(StarveExitIncome, StarveEnterIncome), 0, MaxCredits));
+				Math.Clamp(Math.Max(StarveExitIncome, StarveEnterIncome), 0, MaxCredits),
+				Math.Clamp(GrowthMaxClosedTicks, MinGrowthMaxClosed, MaxGrowthMaxClosed));
 		}
 
-		/// <summary>What one window says: whether it is a full window yet, the bank rise and the income over it, and whether every eligible unit queue is busy.</summary>
-		public readonly record struct Reading(bool FullWindow, long BankRise, long Income, bool AllQueuesBusy);
-
-		/// <summary>The state and why it changed last (null = no change since the start).</summary>
-		public readonly record struct Result(EconState State, int SinceTick, string Reason);
+		/// <summary>
+		/// What one window says: whether it is a full window yet, the bank rise and the income over it (both normalised to the window: credits per window, from
+		/// the actual span between the two samples), whether every served unit queue is busy, and the actual span in ticks (0 = not a full window).
+		/// </summary>
+		public readonly record struct Reading(bool FullWindow, long BankRise, long Income, bool AllQueuesBusy, int SpanTicks = 0);
 
 		/// <summary>
-		/// One evaluation. Priority: Starved (income too low), else Surplus (every eligible unit queue busy AND the bank rising), else Balanced.
-		/// A change other than the spend waits the dwell; before the grace tick and before a full window the state stays as it is.
+		/// The state, the tick of its last change (-1 = none yet), why it changed last (null = no change since the start), and the tick since which growth has been
+		/// closed (the last time the state left Surplus; 0 at the start). The time exit (decay-or-exit rule) reads <see cref="ClosedSinceTick"/>.
+		/// </summary>
+		public readonly record struct Result(EconState State, int SinceTick, string Reason, int ClosedSinceTick = 0);
+
+		/// <summary>
+		/// One evaluation. First the time exit: growth closed for <see cref="Policy.GrowthMaxClosedTicks"/> or longer opens ONE growth start (Surplus) whatever the
+		/// reading says, with no dwell and no full window needed (Orchestrator decay-or-exit rule: a gate needs decay or an exit). Then the reading: Starved (income too
+		/// low), else Surplus (every served unit queue busy AND the bank rising), else Balanced. A reading change waits the dwell; before the grace tick nothing changes,
+		/// and before a full window only the time exit can.
 		/// </summary>
 		public static Result Step(Result current, Policy policy, Reading reading, int now)
 		{
 			var p = policy.Clamped();
-			if (!reading.FullWindow || now < p.GraceTicks)
+			if (now < p.GraceTicks)
+				return current;
+
+			if (current.State != EconState.Surplus && now - current.ClosedSinceTick >= p.GrowthMaxClosedTicks)
+				return current with { State = EconState.Surplus, SinceTick = now, Reason = "growth_closed_too_long" };
+
+			if (!reading.FullWindow)
 				return current;
 
 			if (current.SinceTick >= 0 && now - current.SinceTick < p.DwellTicks)
@@ -97,36 +120,42 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				case EconState.Starved:
 					if (reading.Income >= p.StarveExitIncome)
-						return new Result(EconState.Balanced, now, "income_recovered");
+						return current with { State = EconState.Balanced, SinceTick = now, Reason = "income_recovered" };
 
 					return current;
 
 				case EconState.Surplus:
 					if (reading.Income < p.StarveEnterIncome)
-						return new Result(EconState.Starved, now, "income_low");
+						return new Result(EconState.Starved, now, "income_low", now);
 
 					if (!reading.AllQueuesBusy)
-						return new Result(EconState.Balanced, now, "queue_idle");
+						return new Result(EconState.Balanced, now, "queue_idle", now);
 
 					if (reading.BankRise < -(long)p.SurplusExitDrop)
-						return new Result(EconState.Balanced, now, "bank_draining");
+						return new Result(EconState.Balanced, now, "bank_draining", now);
 
 					return current;
 
 				default:
 					if (reading.Income < p.StarveEnterIncome)
-						return new Result(EconState.Starved, now, "income_low");
+						return current with { State = EconState.Starved, SinceTick = now, Reason = "income_low" };
 
 					if (reading.AllQueuesBusy && reading.BankRise >= p.SurplusEnterRise && reading.BankRise > 0)
-						return new Result(EconState.Surplus, now, "bank_rising_queues_busy");
+						return current with { State = EconState.Surplus, SinceTick = now, Reason = "bank_rising_queues_busy" };
 
 					return current;
 			}
 		}
 
-		/// <summary>The one admitted growth start was ordered: back to Balanced at once (no burst); the next Surplus needs a new evaluation after the dwell.</summary>
+		/// <summary>
+		/// The one admitted growth start was ordered: back to Balanced at once (no burst) and the closed timer restarts (the time exit counts again from here);
+		/// the next Surplus needs a new evaluation after the dwell.
+		/// </summary>
 		public static Result Spent(Result current, int now) =>
-			current.State == EconState.Surplus ? new Result(EconState.Balanced, now, "growth_started") : current;
+			current.State == EconState.Surplus ? new Result(EconState.Balanced, now, "growth_started", now) : current;
+
+		/// <summary>One unit queue as the sample sees it: its type, whether it holds an item, and whether it has anything buildable now.</summary>
+		public readonly record struct QueueRead(string Type, bool Busy, bool Buildable);
 
 		/// <summary>Whether a new production or tech building may start now (only in Surplus).</summary>
 		public static bool GrowthOpen(EconState state) => state == EconState.Surplus;
@@ -143,6 +172,10 @@ namespace OpenRA.Mods.CA.Traits
 		readonly long[] earned = new long[EconStateCA.RingSize];
 		int count;
 		int head = -1;
+
+		// The last sample tick at which each unit queue type held an item (bounded by the unit builder's queue types).
+		readonly Dictionary<string, int> lastBusy = new(StringComparer.Ordinal);
+		readonly Dictionary<string, (bool Busy, bool Buildable)> typeRead = new(StringComparer.Ordinal);
 
 		public EconStateCA.Result Current { get; private set; } = new(EconState.Balanced, -1, null);
 
@@ -178,7 +211,42 @@ namespace OpenRA.Mods.CA.Traits
 			if (found < 0)
 				return new EconStateCA.Reading(false, 0, 0, allQueuesBusy);
 
-			return new EconStateCA.Reading(true, bank - banks[found], earnedTotal - earned[found], allQueuesBusy);
+			// Normalised by the actual span (samples are taken only when a sweep asks, so the span can be far above the window): credits per window.
+			var span = now - ticks[found];
+			return new EconStateCA.Reading(true, Normalise(bank - banks[found], span, window), Normalise(earnedTotal - earned[found], span, window), allQueuesBusy, span);
+		}
+
+		/// <summary>A delta over <paramref name="span"/> ticks scaled to <paramref name="window"/> ticks (the per-tick rate times the window), truncated toward zero.</summary>
+		public static long Normalise(long delta, int span, int window) => span <= 0 ? delta : delta * window / span;
+
+		/// <summary>
+		/// Every unit queue the unit builder actually serves is busy. A type counts as served when one of its queues held an item at a sample within the last
+		/// <paramref name="windowTicks"/>; a type idle for longer (the unit builder does not use it) or with nothing buildable is idle by design and does not count.
+		/// True = at least one served type and every served type holds an item now. Updates the last-busy record.
+		/// </summary>
+		public bool ServedQueuesBusy(int now, int windowTicks, IReadOnlyList<EconStateCA.QueueRead> queues)
+		{
+			typeRead.Clear();
+			foreach (var q in queues)
+			{
+				typeRead.TryGetValue(q.Type, out var r);
+				typeRead[q.Type] = (r.Busy || q.Busy, r.Buildable || q.Buildable);
+			}
+
+			var window = Math.Clamp(windowTicks, EconStateCA.MinWindow, EconStateCA.MaxWindow);
+			int busy = 0, idle = 0;
+			foreach (var kv in typeRead)
+			{
+				if (kv.Value.Busy)
+				{
+					lastBusy[kv.Key] = now;
+					busy++;
+				}
+				else if (kv.Value.Buildable && lastBusy.TryGetValue(kv.Key, out var last) && now - last <= window)
+					idle++;
+			}
+
+			return busy > 0 && idle == 0;
 		}
 
 		/// <summary>Runs one evaluation; returns true when the state changed (the caller logs the transition).</summary>

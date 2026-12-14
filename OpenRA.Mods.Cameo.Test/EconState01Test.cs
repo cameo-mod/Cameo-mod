@@ -25,8 +25,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 		const string Logic = "mods/CA/Traits/BotModules/BotModuleLogic/";
 
-		// window 750, dwell 250, grace 1500, surplus enter +250 / exit -250, starve enter 300 / exit 900
-		static readonly EconStateCA.Policy P = new(750, 250, 1500, 250, 250, 300, 900);
+		// window 750, dwell 250, grace 1500, surplus enter +250 / exit -250, starve enter 300 / exit 900, growth closed at most 4500
+		static readonly EconStateCA.Policy P = new(750, 250, 1500, 250, 250, 300, 900, 4500);
 
 		static EconStateCA.Result Start => new(EconState.Balanced, -1, null);
 
@@ -108,6 +108,73 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void GrowthClosedTooLongOpensOneStartAndTheTimerRestarts()
+		{
+			// Sonnet a94933f4 F1 (b), the decay-or-exit rule: no reading and no dwell can keep growth closed past GrowthMaxClosedTicks.
+			Assert.That(EconStateCA.Step(Start, P, R(0, 5000, false, full: false), 4499).State, Is.EqualTo(EconState.Balanced));
+			var forced = EconStateCA.Step(Start, P, R(0, 5000, false, full: false), 4500);
+			Assert.That(forced.State, Is.EqualTo(EconState.Surplus), "no full window needed");
+			Assert.That(forced.Reason, Is.EqualTo("growth_closed_too_long"));
+			Assert.That(EconStateCA.GrowthOpen(forced.State), Is.True);
+
+			// not blocked by the dwell, and Starved has the same exit
+			var starved = new EconStateCA.Result(EconState.Starved, 5400, "income_low", 1000);
+			Assert.That(EconStateCA.Step(starved, P, R(0, 0, false), 5550).State, Is.EqualTo(EconState.Surplus), "4550 ticks closed, 150 ticks into the dwell");
+
+			// the grace still comes first
+			Assert.That(EconStateCA.Step(Start, P with { GraceTicks = 6000 }, R(0, 5000, false), 5000).State, Is.EqualTo(EconState.Balanced));
+
+			// the spend restarts the timer
+			var spent = EconStateCA.Spent(forced, 4600);
+			Assert.That(spent.ClosedSinceTick, Is.EqualTo(4600));
+			Assert.That(EconStateCA.Step(spent, P, R(0, 5000, false, full: false), 9099).State, Is.EqualTo(EconState.Balanced));
+			Assert.That(EconStateCA.Step(spent, P, R(0, 5000, false, full: false), 9100).State, Is.EqualTo(EconState.Surplus));
+
+			// leaving Surplus on the reading restarts it too; Balanced <-> Starved does not
+			var left = EconStateCA.Step(forced, P, R(0, 2000, false), 4800);
+			Assert.That(left.Reason, Is.EqualTo("queue_idle"));
+			Assert.That(left.ClosedSinceTick, Is.EqualTo(4800));
+			var low = EconStateCA.Step(left, P, R(0, 100, true), 5100);
+			Assert.That(low.State, Is.EqualTo(EconState.Starved));
+			Assert.That(low.ClosedSinceTick, Is.EqualTo(4800));
+
+			Assert.That((P with { GrowthMaxClosedTicks = 1 }).Clamped().GrowthMaxClosedTicks, Is.EqualTo(EconStateCA.MinGrowthMaxClosed));
+			Assert.That((P with { GrowthMaxClosedTicks = int.MaxValue }).Clamped().GrowthMaxClosedTicks, Is.EqualTo(EconStateCA.MaxGrowthMaxClosed));
+		}
+
+		[Test]
+		public void TheReadingIsNormalisedByTheActualSpan()
+		{
+			// Sonnet a94933f4 F3: a sparse ring (samples only when a sweep asks) spans more than the window; the thresholds are per window.
+			var m = new EconStateMachine();
+			m.Sample(0, 0, 0, true, 750);
+			var r = m.Sample(2250, 3000, 6000, true, 750);
+			Assert.That(r.FullWindow, Is.True);
+			Assert.That(r.SpanTicks, Is.EqualTo(2250));
+			Assert.That(r.BankRise, Is.EqualTo(1000));
+			Assert.That(r.Income, Is.EqualTo(2000));
+
+			Assert.That(EconStateMachine.Normalise(-3000, 2250, 750), Is.EqualTo(-1000));
+			Assert.That(EconStateMachine.Normalise(500, 750, 750), Is.EqualTo(500));
+			Assert.That(EconStateMachine.Normalise(500, 0, 750), Is.EqualTo(500));
+		}
+
+		[Test]
+		public void OnlyTheQueuesTheUnitBuilderServesCountForBusy()
+		{
+			// Sonnet a94933f4 F1 (a): a queue type idle for longer than the window, or with nothing buildable, is idle by design.
+			static EconStateCA.QueueRead Q(string type, bool busy, bool buildable = true) => new(type, busy, !busy && buildable);
+			var m = new EconStateMachine();
+			Assert.That(m.ServedQueuesBusy(0, 750, new[] { Q("VehicleSQ", true), Q("InfantrySQ", true), Q("AircraftSQ", false) }), Is.True, "aircraft never served");
+			Assert.That(m.ServedQueuesBusy(100, 750, new[] { Q("VehicleSQ", true), Q("InfantrySQ", false) }), Is.False, "infantry was served inside the window");
+			Assert.That(m.ServedQueuesBusy(851, 750, new[] { Q("VehicleSQ", true), Q("InfantrySQ", false) }), Is.True, "infantry idle for longer than the window");
+			Assert.That(m.ServedQueuesBusy(900, 750, new[] { Q("VehicleSQ", true), Q("InfantrySQ", false, buildable: false) }), Is.True, "nothing buildable");
+			Assert.That(m.ServedQueuesBusy(925, 750, new[] { Q("VehicleSQ", false), Q("VehicleSQ", true) }), Is.True, "a type is busy when one of its queues is");
+			Assert.That(m.ServedQueuesBusy(950, 750, new[] { Q("VehicleSQ", false) }), Is.False, "no served queue holds an item");
+			Assert.That(m.ServedQueuesBusy(975, 750, Array.Empty<EconStateCA.QueueRead>()), Is.False);
+		}
+
+		[Test]
 		public void OnlySurplusOpensGrowthAndOnlyS8AndS10AreHeld()
 		{
 			Assert.That(EconStateCA.GrowthOpen(EconState.Surplus), Is.True);
@@ -173,21 +240,33 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var pipeline = Source(Logic + "BaseBuilderQueueManagerCA.Pipeline01.cs");
 			Assert.That(pipeline, Does.Contain("EconGrowthOpen = EconGrowthOpen(),"));
-			Assert.That(pipeline, Does.Contain("rescued = rescue != null && rescue.Value.Stage != BaseBuildStage.S2ExpansionRefinery;"));
+			Assert.That(pipeline, Does.Contain("rescued = rescue != null && rescue.Value.Stage != BaseBuildStage.S2ExpansionRefinery && rescue.Value.Stage != BaseBuildStage.S5CoreOnce;"),
+				"neither the MCV prerequisite want nor a first copy spends the token");
 			var admitted = pipeline.IndexOf("if (!AdmitPlanned(bot, queue, item))", StringComparison.Ordinal);
 			var spent = pipeline.IndexOf("EconGrowthStarted(item, pickStage, rescued);", StringComparison.Ordinal);
 			Assert.That(spent, Is.GreaterThan(admitted), "the token is spent only after the order went out (the planner's tests stay side-effect free)");
 
 			var busy = Source(Logic + "BaseBuilderQueueManagerCA.QueueBusy01.cs");
-			Assert.That(busy, Does.Contain("if (EconRescueHolds(n, want, snapshot))\n\t\t\t\t\treturn false;"));
-			Assert.That(busy, Does.Contain("!snapshot.EconGrowthOpen && name != want && !baseBuilder.Info.PowerTypes.Contains(name);"), "outside Surplus only a power plant or the MCV prerequisite");
+			Assert.That(busy, Does.Contain("if (EconRescueHolds(n, want, snapshot, firstCopyNames.Contains(n)))\n\t\t\t\t\treturn false;"));
+			Assert.That(busy, Does.Contain("!snapshot.EconGrowthOpen && !firstCopy && name != want && !baseBuilder.Info.PowerTypes.Contains(name);"),
+				"outside Surplus only a first copy (S5 open in every state), a power plant or the MCV prerequisite");
+			Assert.That(busy, Does.Contain("else if (EconRescueHolds(info.Name, null, snapshot, !OwnedOrQueued(info)))"), "the empty-sweep row classifies the same way");
 			Assert.That(busy, Does.Contain("otherGate ??= \"econ_hold\";"));
 
 			var glue = Source(Logic + "BaseBuilderQueueManagerCA.EconState01.cs");
 			Assert.That(glue, Does.Contain("if (!machine.SampleDue(now) || playerResources == null)\n\t\t\t\treturn;"), "one sample per SampleTicks, not per sweep");
 			Assert.That(glue, Does.Contain("if (!EconStateOn || baseBuilder.Info.PowerTypes.Contains(started.Name))"), "a power plant never spends the token");
-			foreach (var banned in new[] { "Random", "Stopwatch", "QueueOrder", "ProductionCashReserve", "BuildingReserve" })
+			foreach (var banned in new[] { "Random", "QueueOrder", "ProductionCashReserve", "BuildingReserve" })
 				Assert.That(glue, Does.Not.Contain(banned), banned);
+
+			// Sonnet a94933f4 F4: the sample timer exists in the DEV build only (every Stopwatch sits inside #if CAMEO_DEV_LOGGING ... #endif).
+			Assert.That(glue, Does.Contain("EconSampleCostLog(econWatch.Elapsed.TotalMilliseconds);"));
+			for (var at = glue.IndexOf("Stopwatch", StringComparison.Ordinal); at >= 0; at = glue.IndexOf("Stopwatch", at + 1, StringComparison.Ordinal))
+			{
+				var open = glue.LastIndexOf("#if CAMEO_DEV_LOGGING", at, StringComparison.Ordinal);
+				var close = glue.LastIndexOf("#endif", at, StringComparison.Ordinal);
+				Assert.That(open, Is.GreaterThan(close), "Stopwatch at " + at + " outside a DEV block");
+			}
 		}
 
 		[Test]
@@ -218,10 +297,13 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var registry = Source("packaging/learnables.yaml");
 			foreach (var knob in new[] { EconStateCA.WindowKnob, EconStateCA.DwellKnob, EconStateCA.GraceKnob, EconStateCA.SurplusEnterKnob,
-				EconStateCA.SurplusExitKnob, EconStateCA.StarveEnterKnob, EconStateCA.StarveExitKnob })
+				EconStateCA.SurplusExitKnob, EconStateCA.StarveEnterKnob, EconStateCA.StarveExitKnob, EconStateCA.GrowthMaxClosedKnob })
 				Assert.That(registry, Does.Contain("    " + knob + ":\n"), knob);
 
 			Assert.That(registry, Does.Contain("bounds: min=250,max=3000,safety_floor=250,unit=ticks\n        prior: 750"), "the window bounds are the code clamps");
+			Assert.That(registry, Does.Contain("    bb.econ_growth_max_closed:\n        rank: 330\n"), "rank 330 (Orchestrator, FINAL)");
+			Assert.That(registry, Does.Contain("bounds: min=750,max=18000,safety_floor=750,unit=ticks\n        prior: 4500"), "the time-exit bounds are the code clamps");
+			Assert.That(bb, Does.Contain("public readonly int EconGrowthMaxClosedTicks = 4500;"));
 		}
 	}
 }

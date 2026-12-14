@@ -79,7 +79,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				var rescue = QueueBusyRescue(queue, buildable, power, snapshot, law);
-				rescued = rescue != null && rescue.Value.Stage != BaseBuildStage.S2ExpansionRefinery; // PROD-FIX-01: the MCV prerequisite want rides as S2 and is not growth
+				rescued = rescue != null && rescue.Value.Stage != BaseBuildStage.S2ExpansionRefinery && rescue.Value.Stage != BaseBuildStage.S5CoreOnce; // PROD-FIX-01: the MCV prerequisite want (S2) and a first copy (S5) are not growth
 
 				// CRAWL-FIX-E X6 K1 (row crawl_exhausted_keep_cash): the probe refused the crawl link and the rescue found nothing feasible: the link is admitted as master admits it when it is
 				// affordable with a legal base cell. Without a refusal on this sweep this returns null at once.
