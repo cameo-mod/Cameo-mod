@@ -121,7 +121,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var end = unit.IndexOf("bool PermanentlyInvalidBuildRequest(", build, StringComparison.Ordinal);
 			var body = unit[build..end];
 			Assert.That(body, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tstring requestFail = \"no_buildable_queue\";"));
-			Assert.That(body, Does.Contain("RequestFailLog(intent, \"should_build:\" + (ShouldBuildReject(name, true, null) ?? \"paygo_delay\"), actorInfo, batch);"));
+			Assert.That(body, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\t\tRequestFailLog(intent, \"should_build:\" + (ShouldBuildReject(name, true, null) ?? \"paygo_delay\"), actorInfo, batch);\n#endif"));
 			Assert.That(body, Does.Contain("requestFail = queue == null ? \"no_free_slot\" : admit ? requestFail : \"queue_cannot_build\";"));
 			Assert.That(body, Does.Contain("\"headroom\" : !CapturerCapAdmitsWithPending(actorInfo, batch) ? \"capturer_pending\" : \"aircraft\";"));
 			Assert.That(body, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tRequestFailLog(intent, requestFail, actorInfo, batch);\n#endif\n\t\t\tforeach (var observer in UnitObservers)\n\t\t\t\tobserver.UnitProductionSkipped(player, world.WorldTick, name, \"no_queue\");"));

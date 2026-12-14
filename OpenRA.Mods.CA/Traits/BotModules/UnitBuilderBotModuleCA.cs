@@ -2931,7 +2931,9 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (!RequestShouldBuild(name, paygoHarvester, paygoMcv))
 				{
+#if CAMEO_DEV_LOGGING
 					RequestFailLog(intent, "should_build:" + (ShouldBuildReject(name, true, null) ?? "paygo_delay"), actorInfo, batch);
+#endif
 					foreach (var observer in UnitObservers)
 						observer.UnitProductionSkipped(player, world.WorldTick, name, "should_build");
 					return false;
