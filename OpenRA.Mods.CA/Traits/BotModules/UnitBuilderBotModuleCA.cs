@@ -245,6 +245,11 @@ namespace OpenRA.Mods.CA.Traits
 			"with no cash (bank at or below UnitRollFirstDueCash) AND no income. OFF by default (the weight-only first-copy boost stays); the yaml arms it.")]
 		public readonly bool FirstCopyDue = false;
 
+		[Desc("ENG-REARM-01 (row ub_capturer_rearm; needs UnitRoll; PT1214-ENG, USER 12-12 \"no engineers = a regression\"): a capturer type (an engineer) counts as a first copy of the roll AGAIN while the bot has no capturer alive, queued or just started",
+			"and the engineer owner reports a capturable target. The first-copy weight, the pay-as-you-go first-copy admission and the first-copy deadline are the existing ones; the capturer cap, the completion interval and one capturer in production",
+			"at a time still apply. OFF by default (the first-copy flag stays a lifetime flag); the yaml arms it.")]
+		public readonly bool CapturerRearm = false;
+
 		[Desc("FIRST-COPY-DUE-01: credited ticks until a never-ordered type is due. Prior 3000 = about two minutes. Lives in the learnable parameter table (UnitRollTable key firstdue).")]
 		public readonly int UnitRollFirstDueTicks = 3000;
 
@@ -2236,6 +2241,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (switchesActive && Info.UnitRoll)
 				rollOrdered.Add(name); // also while the row is ablated, so a mid-game flip does not re-pick built types
 
+			RearmNoteStarted(name); // ENG-REARM-01: the order puts a lifted first-copy flag back and blocks a second rearm in this tick
+
 			if (HarvesterTargetOn)
 				HarvesterStarted(name); // HARV-01: every start path ends here, so the cached queued count stays exact between refreshes
 
@@ -2925,6 +2932,9 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var paygoMcv = route == McvPaygoCA.RequestRoute.PaygoMcv;
+#if CAMEO_DEV_LOGGING
+			string requestFail = "no_buildable_queue"; // PT1214-ENG trace: the last gate that refused this request (DEV only)
+#endif
 
 			// Upstream iterates every Buildable trait — an actor with several (alternate
 			// queue sets) would otherwise have requests routed only through the first.
@@ -2932,6 +2942,9 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (!RequestShouldBuild(name, paygoHarvester, paygoMcv))
 				{
+#if CAMEO_DEV_LOGGING
+					RequestFailLog(intent, "should_build:" + (ShouldBuildReject(name, true, null) ?? "paygo_delay"), actorInfo, batch);
+#endif
 					foreach (var observer in UnitObservers)
 						observer.UnitProductionSkipped(player, world.WorldTick, name, "should_build");
 					return false;
@@ -2964,6 +2977,9 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				var admit = queue != null && queue.BuildableItems().Any(b => b.Name == name);
+#if CAMEO_DEV_LOGGING
+				requestFail = queue == null ? "no_free_slot" : admit ? requestFail : "queue_cannot_build";
+#endif
 				if (admit && FairService)
 				{
 					// Sol ECAFF220: the external request must pass the SAME ordinary
@@ -2975,6 +2991,10 @@ namespace OpenRA.Mods.CA.Traits
 						&& CanBuildMoreOfAircraft(actorInfo, UnitProducerServiceCA.PendingAircraftDelta(
 							actorInfo.HasTraitInfo<AircraftInfo>(), Info.AirToAirUnits.Contains(name),
 							Info.MaintainAirSuperiority, batch));
+#if CAMEO_DEV_LOGGING
+					if (!admit)
+						requestFail = !LimitHeadroomAdmits(batch, name) ? "headroom" : !CapturerCapAdmitsWithPending(actorInfo, batch) ? "capturer_pending" : "aircraft";
+#endif
 				}
 
 				if (admit)
@@ -3006,6 +3026,9 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
+#if CAMEO_DEV_LOGGING
+			RequestFailLog(intent, requestFail, actorInfo, batch);
+#endif
 			foreach (var observer in UnitObservers)
 				observer.UnitProductionSkipped(player, world.WorldTick, name, "no_queue");
 			return false;
@@ -3579,6 +3602,9 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (!table.ContainsKey(a.Name))
 					continue;
+
+				// ENG-REARM-01 (row ub_capturer_rearm): a consumed capturer type is a first copy again while a target is known (before every gate and the weights read the flag).
+				RearmCapturerType(a);
 
 				if (skip.Contains(a.Name))
 				{
