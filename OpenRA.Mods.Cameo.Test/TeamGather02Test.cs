@@ -84,7 +84,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(order.ArrivedTotals().Units, Is.EqualTo(15), "never more than the squad units");
 
 			var wiring = RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
-			Assert.That(wiring, Does.Contain("squad.Units.Count, TeamLeadJoinMergeOn ? near : -1);"));
+			Assert.That(wiring, Does.Contain("squad.Units.Count, TeamLeadJoinMergeOn ? near : -1, arrivedExact);"));
 		}
 
 		[Test]

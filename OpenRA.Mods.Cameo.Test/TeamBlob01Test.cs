@@ -283,7 +283,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(wiring, Does.Contain("TeamLeadCA.BlobReady(units, value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(minUnits, minValue), minUnits, minValue)"), "the same bars as the ready path");
 			Assert.That(wiring, Does.Contain("order.Promote(now, target, targetId);"));
 			Assert.That(wiring, Does.Contain("DiagnosticTeamEvent(\"team_promote\""));
-			Assert.That(wiring, Does.Contain("order.Report(squad, SquadValueOf(squad), near * 100 >= squad.Units.Count * Info.TeamLeadArrivePercent, squad.Units.Count, TeamLeadJoinMergeOn ? near : -1);"));
+			Assert.That(wiring, Does.Contain("order.Report(squad, SquadValueOf(squad), near * 100 >= squad.Units.Count * Info.TeamLeadArrivePercent, squad.Units.Count, TeamLeadJoinMergeOn ? near : -1, arrivedExact);"));
 		}
 
 		// ---- the push bar: a due push waits while the squads at the rally are below the bar; the hold has a hard cap ----
