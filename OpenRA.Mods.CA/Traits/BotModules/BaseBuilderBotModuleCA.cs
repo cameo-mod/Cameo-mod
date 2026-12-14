@@ -678,6 +678,32 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PROD-CAP-01: PRIOR of the learned surplus factor, per mille of one horizon of unit spending the free bank must exceed (knob prod_cap.surplus_permille, bounds 500-3000).")]
 		public readonly int ProdCapSurplusPermille = 1000;
 
+		[Desc("PROD-FIX-01 (PT1213_PROD_AUDIT_01, USER 12-14; row econ_state_01): one economy state machine per bot (EconStateCA: Balanced, Starved, Surplus) decides when a NEW production or tech building may start. ",
+			"S8 and S10, and the QUEUE-BUSY rescue's non-power picks, start only in Surplus (every eligible unit queue busy AND the bank rising over the learned window), ONE start per Surplus, ",
+			"then the state falls back to Balanced. No reserve and no full-cost test. Off = today, bit for bit.")]
+		public readonly bool EconState = false;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned window in ticks over which the bank rise and the income are read (knob bb.econ_window_ticks, bounds 250-3000).")]
+		public readonly int EconWindowTicks = 750;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned minimum dwell in ticks between two state changes (knob bb.econ_dwell_ticks, bounds 0-3000; hysteresis).")]
+		public readonly int EconDwellTicks = 250;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned opening grace in ticks before the first state change (knob bb.econ_grace_ticks, bounds 0-9000).")]
+		public readonly int EconGraceTicks = 1500;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned bank rise per window (credits) that enters Surplus with every eligible unit queue busy (knob bb.econ_surplus_enter_rise, bounds 0-20000; a rise above 0 is always needed).")]
+		public readonly int EconSurplusEnterRise = 250;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned bank drop per window (credits) that leaves Surplus (knob bb.econ_surplus_exit_drop, bounds 0-20000).")]
+		public readonly int EconSurplusExitDrop = 250;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned income per window (credits) below which the bot enters Starved (knob bb.econ_starve_enter_income, bounds 0-20000).")]
+		public readonly int EconStarveEnterIncome = 300;
+
+		[Desc("PROD-FIX-01: PRIOR of the learned income per window (credits) at which Starved is left (knob bb.econ_starve_exit_income, bounds 0-20000; never below the enter value).")]
+		public readonly int EconStarveExitIncome = 900;
+
 		[Desc("BASE-12: the expansion-refinery safety test iterates every wanting claim (the first safe one wins) and also gates the fraction roll's refinery. Needs ExpansionRefinerySafety.",
 			"Gated by SwitchCondition; row pb_refinery_safety_all_claims.")]
 		public readonly bool RefinerySafetyAllClaims = false;
@@ -1602,6 +1628,10 @@ namespace OpenRA.Mods.CA.Traits
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
+		public bool EconStateArmed => Info.EconState && switchesActive;
+
+		/// <summary>PROD-FIX-01: the one economy state machine of this bot, shared by its queue managers (BaseBuilderQueueManagerCA.EconState01.cs). Not saved.</summary>
+		public readonly EconStateMachine EconMachine = new();
 		public bool PaygoDefenceQueueArmed => Info.PaygoDefenceQueue && switchesActive;
 		public bool McvStartArmed => Info.McvStart && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;

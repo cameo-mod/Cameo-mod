@@ -6894,6 +6894,10 @@ Player:
 		QueueBusy: true
 		# QUEUE-BUSY-02 (row queue_busy_02): the rescue pick ranks further copies by need (power only when the margin is short, production by idle cash) instead of cheapest first; a first copy keeps no reserve, as in the planner.
 		QueueBusyNeedRank: true
+		# PROD-FIX-01 (PT1213_PROD_AUDIT_01, USER 12-14; row econ_state_01): one economy state machine per bot (Balanced, Starved, Surplus). A NEW production or tech building
+		# (S8, S10, a non-power rescue pick) starts only in Surplus = every eligible unit queue busy AND the bank rising over the learned window; one start, then Balanced.
+		# No reserve and no full-cost test; the windows and thresholds are the priors of the learned knobs bb.econ_* (code defaults). @generic only.
+		EconState: true
 		# MCV-START-01 (playtest 12-09 NW, F5; row mcv_start_01): the due MCV prerequisite is the first S2 candidate, so it takes the next Building-queue slot on the tick its delay ends (its delays and limits still apply); genericbot with the pipeline only.
 		McvStart: true
 		# PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve exceeds what the busy unit queues spend in the learned horizon, the next production building is walked right behind the opening.

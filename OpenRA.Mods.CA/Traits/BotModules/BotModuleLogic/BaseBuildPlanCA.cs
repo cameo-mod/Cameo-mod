@@ -92,6 +92,10 @@ namespace OpenRA.Mods.CA.Traits
 		// M8 B1 (design 01 section 2): the stages whose starts carry no A6 test on the armed path (B6 S9, B1 S2 and S7). Built from the switches once per sweep.
 		public CashLedger.PaygoStages Paygo = CashLedger.PaygoStages.None;
 
+		// PROD-FIX-01 (row econ_state_01): false = the bot's economy state (EconStateCA) is not Surplus, so S8 and S10 (new production and tech) are closed this sweep.
+		// True = open (the row off, today).
+		public bool EconGrowthOpen = true;
+
 		// CONSOLIDATE-03 P2 (b) cl_one_reserve: the personality lean applied to the S8-S10 reserve (1.0 = the unscaled tier line, row off).
 		public double ReserveLean = 1.0;
 
@@ -248,6 +252,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (stage == BaseBuildStage.S10Fractions && S8CashHoldActive(snapshot))
 					continue;
 
+				if (EconHolds(stage, snapshot))
+					continue;
+
 				if (!BaseBuildTiersCA.Open(stage, snapshot.TierLine, snapshot.Bank, snapshot.LowCashCut, snapshot.SustainedActive, snapshot.DefenceThreatSeen, BaseBuildTiersCA.CycleHolds(cycleOffered, snapshot.S8RejectedFallthrough), snapshot.ProdCapShort))
 					continue;
 
@@ -300,6 +307,10 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>S8-CASH-HOLD: a cash-blocked S8 factory was seen this walk and its hold (counted from the first sweep that saw this type blocked) is younger than S8HoldMaxTicks.</summary>
+		/// <summary>PROD-FIX-01 (row econ_state_01): S8 (production cycle) and S10 (fractions: production, tech, superweapon) start only in the Surplus economy state.</summary>
+		public static bool EconHolds(BaseBuildStage stage, BaseBuildSnapshot s) =>
+			!s.EconGrowthOpen && (stage == BaseBuildStage.S8ProductionCycle || stage == BaseBuildStage.S10Fractions);
+
 		public static bool S8CashHoldActive(BaseBuildSnapshot s) =>
 			s.S8CashHold && s.S8CashBlocked != null && !s.DefenceQueue
 			&& (s.S8HoldName != s.S8CashBlocked || s.S8HoldStart < 0 || s.WorldTick - s.S8HoldStart < s.S8HoldMaxTicks);

@@ -54,6 +54,10 @@ namespace OpenRA.Mods.CA.Traits
 			var firstCopies = needRank ? new HashSet<string>(candidates.Where(c => c.FirstCopy).Select(c => c.Name), StringComparer.Ordinal) : null;
 			Func<string, bool> feasible = n =>
 			{
+				// PROD-FIX-01 (row econ_state_01): outside Surplus the rescue starts no new production or tech (only a power plant or the MCV prerequisite want).
+				if (EconRescueHolds(n, want, snapshot))
+					return false;
+
 				var s = n == want ? BaseBuildStage.S2ExpansionRefinery : QueueBusyCA.RescueStage(needRank, needRank && firstCopies.Contains(n));
 				if (!PipelineFeasible(queue, names, power, snapshot, new BaseBuildCandidate(n, s), out var a) || !PipelineTryClaim(queue, law, a))
 					return false;
@@ -69,6 +73,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			return name == null ? null : (admitted, stage, name);
 		}
+
+		// PROD-FIX-01 (row econ_state_01): a rescue candidate the economy state holds: not the MCV prerequisite want, not a power plant, and the state is not Surplus.
+		bool EconRescueHolds(string name, string want, BaseBuildSnapshot snapshot) =>
+			!snapshot.EconGrowthOpen && name != want && !baseBuilder.Info.PowerTypes.Contains(name);
 
 		// QUEUE-BUSY-02 (row queue_busy_02; ChatGPT S10 triage row 7, R_CHATGPT_S10_FABLE_01 A3). Row off = QUEUE-BUSY-01 exactly (cheapest first, S10 reserve for every rescue).
 		AblationLatch ablateQueueBusy02;
@@ -136,6 +144,11 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					other++;
 					otherGate ??= "ref2_holds";
+				}
+				else if (EconRescueHolds(info.Name, null, snapshot))
+				{
+					other++;
+					otherGate ??= "econ_hold"; // PROD-FIX-01: the economy state is not Surplus
 				}
 				// M8 B5 (design 01 section 5.4): the verdict reads the stage the start would be admitted under; an armed stage has no cash test, so it is never 'cash'.
 				else if (!CashLedger.AdmitStage(snapshot.Paygo, OwnedOrQueued(info) ? BaseBuildStage.S10Fractions : QueueBusyCA.RescueStage(QueueBusy02On, true),
