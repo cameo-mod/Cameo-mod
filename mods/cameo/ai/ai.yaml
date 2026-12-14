@@ -7532,6 +7532,9 @@ Player:
 		# ub_unitmix_capturer: the unit-mix census uses the same capturer rule (garrison-only Captures infantry were classed None). @generic only.
 		UnitMixCapturerClass: true
 		UpgradeServiceThroughPause: Upgrades, Research, Addons, Promotions
+		# PROD-FIX-02 C (research 13 R13-02, row upg_pause_parity_01): pause parity by capability, not by queue label: a paid served item waits for a unit-production
+		# pause vote only when it produces a mobile unit, so BuildingAddons plugs advance like Upgrades items. The label list above is then not read. @generic only.
+		UpgradePauseParity: true
 		IdleBaseUnitsMaximum: 25
 		ProductionMinCashRequirement: 1000
 		MaximiseProductionCashRequirement: 5000

@@ -337,6 +337,11 @@ namespace OpenRA.Mods.CA.Traits
 			"Empty = every pause vote holds paid upgrade-service items (the UPGRADE-QUEUE-01 rule).")]
 		public readonly string[] UpgradeServiceThroughPause = { "Upgrades", "Research", "Addons" };
 
+		[Desc("PROD-FIX-02 C (research 13 R13-02; row upg_pause_parity_01): pause parity by capability, not by queue label. UpgradeServiceThroughPause is not read;",
+			"a paid served item is held by a unit-production pause vote only when it produces a mobile unit (Mobile or Aircraft), so a paid BuildingAddons plug and",
+			"the same paid item on the Upgrades queue get the same verdict. Off = the label list as before.")]
+		public readonly bool UpgradePauseParity = false;
+
 		[Desc("Only queue construction of a new unit when above this requirement.",
 			"BotLimits.MaximiseProductionCashRequirement overrides this per difficulty (DESIGN §19.1).")]
 		public readonly int MaximiseProductionCashRequirement = 10000;
@@ -2120,7 +2125,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (!UpgradeQueueServed(category))
 					continue;
 
-				var heldByPause = UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));
+				// PROD-FIX-02 C (row upg_pause_parity_01): with parity the pause is judged per item below (capability), never by the queue label.
+				var parityOn = UpgradePauseParityOn;
+				var heldByPause = !parityOn && UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));
 				foreach (var queue in AIUtils.FindQueues(player, category))
 				{
 					var slots = LiveFreeSlots(queue);
@@ -2144,6 +2151,10 @@ namespace OpenRA.Mods.CA.Traits
 								continue;
 
 							var itemCost = Cost(queue, item);
+
+							// PROD-FIX-02 C: a paid mobile unit waits for the pause vote like any unit; every other served item advances (pay-as-you-go).
+							if (parityOn && UpgradePauseParityCA.HeldByPause(paused, itemCost, ProducesMobileUnit(item)))
+								continue;
 
 							// UPGRADE-GATE-01: a paid item the gate holds is not offered (one at a time, army floor, affordability); free items always pass.
 							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost))

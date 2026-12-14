@@ -84,6 +84,7 @@ effect_classes:
   paygo_opening_defence: restraint     # M8-CASHGATE-01: the opening defence unit starts without its full cost, but the learned unit cap (prior 3) can refuse units the old starting-cash budget admitted with a large starting cash (M13; Workhorse review 506bcf78 F1)
   paygo_stale_release: capability      # M8-CASHGATE-01: a stale unit hold is released by age alone, whatever the bank
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
+  upg_pause_parity_01: capability     # PROD-FIX-02 C: a pause vote holds a paid served item only when it produces a mobile unit (capability, not queue label); BuildingAddons plugs advance like Upgrades; holds nothing new
   defence_queue_first_copies_01: capability  # PROD-FIX-02 B: the split defence queue also walks S5 for its listed non-armed first copies (superweapon hosts, generators); adds starts, holds nothing
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
@@ -954,6 +955,10 @@ groups:
   defence_queue_first_copies_01:     # PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4, design note 625d139c). Needs Pipeline01 and the queue split (armed in ai.yaml, no group); without them the row is inert. Off = the split defence queue walks S4, S9 and S10 as before.
     BaseBuilderBotModuleCA:
       DefenceQueueFirstCopies: true
+
+  upg_pause_parity_01:               # PROD-FIX-02 C (research 13 R13-02, Orchestrator 12-14). Needs UpgradeService (armed in ai.yaml, no group). Off = UpgradeServiceThroughPause labels decide, as before (BuildingAddons held by every pause vote).
+    UnitBuilderBotModuleCA:
+      UpgradePauseParity: true
 
   mcv_paygo_no_cash:  # MCV-PAYGO-CASH-01: the switch row for the genericbot expansion admission without the cash term. Armed in mods/cameo/ai/ai.yaml (genericbot block) by the arming commit; off = the cash term stays.
     UnitBuilderBotModuleCA@generic:
