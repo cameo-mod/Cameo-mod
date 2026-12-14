@@ -168,7 +168,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var q = Source(Logic + "BaseBuilderQueueManagerCA.cs");
 			Assert.That(q, Does.Contain("if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)\n\t\t\t\treturn false;"));
-			Assert.That(q, Does.Contain("PlaceGapOn && placeGapFragile ? \"fragile_no_rear\" : \"no_legal_cell\""));
+			Assert.That(q, Does.Contain("PlaceAnywhereLog(PlaceGapNoCellReason(), currentBuilding.Item, null, false);"));
+			Assert.That(Source(Logic + "BaseBuilderQueueManagerCA.PlaceGap01.cs"), Does.Contain("PlaceGapOn && placeGapFragile ? \"fragile_no_rear\" : \"no_legal_cell\""));
 			Assert.That(q, Does.Not.Contain("NoGapSpaceFor"), "no per-footprint no-space memo (Fable F1/F2)");
 			Assert.That(q, Does.Not.Contain("NoteNoGapSpace"));
 			Assert.That(Source(Logic + "BaseBuilderQueueManagerCA.PlaceGap01.cs"), Does.Contain("PlaceGapOn && placeAnywhereRan && placeAnywhereComplete && !placeAnywhereFound"));

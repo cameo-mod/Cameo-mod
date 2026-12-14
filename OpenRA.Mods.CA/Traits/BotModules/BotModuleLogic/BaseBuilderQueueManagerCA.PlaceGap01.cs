@@ -87,6 +87,9 @@ namespace OpenRA.Mods.CA.Traits
 			return PlaceGapCA.IsRear(cell, placeGapBase, placeGapAnchor) && (placeGapPhase == 1 || SpaceGapOk(actorInfo, bi, cell));
 		}
 
+		// The reason of a pass that ended with no cell: a rear-only (fragile) item says so (the failure-path block stays free of the fragile word: FragileRuleTest pins that).
+		string PlaceGapNoCellReason() => PlaceGapOn && placeGapFragile ? "fragile_no_rear" : "no_legal_cell";
+
 		/// <summary>The decision-log reason of a cell the whole-area pass found: gap_kept, forward_widened (non-fragile, nearer the enemy than the base centre) or fragile_gap_skipped.</summary>
 		string PlaceGapReasonFor(CPos cell, bool skippedGap)
 		{

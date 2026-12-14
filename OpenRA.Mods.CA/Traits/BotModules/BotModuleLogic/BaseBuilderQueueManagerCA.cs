@@ -1704,8 +1704,8 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else
 				{
-					// PLACE-ANYWHERE-GAP-01: a fragile item with no rear cell (gap-legal or not) ends here; the reason says so for the playtest read.
-					PlaceAnywhereLog(PlaceGapOn && placeGapFragile ? "fragile_no_rear" : "no_legal_cell", currentBuilding.Item, null, false);
+					// PLACE-ANYWHERE-GAP-01: the reason names the rear-only case for the playtest read.
+					PlaceAnywhereLog(PlaceGapNoCellReason(), currentBuilding.Item, null, false);
 				}
 			}
 
