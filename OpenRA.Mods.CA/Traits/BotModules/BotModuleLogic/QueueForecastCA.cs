@@ -79,6 +79,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// Whether the head of a queue can progress on its next Tick: the queue is enabled, the item is the head, not paused, not finished, and the bank covers what the Tick draws
 		/// (pay-up-front queues: a started item has paid; an unstarted one needs the full remaining cost).
+		/// Individual eligibility, not simultaneous: each item of a parallel queue is asked on its own against the same bank.
 		/// </summary>
 		public static bool CanAdvance(bool queueEnabled, bool isHead, bool paused, bool done, bool payUpFront, bool started, int remainingCost, long frameCost, long bank)
 		{
@@ -87,6 +88,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			return payUpFront ? started || remainingCost <= bank : frameCost <= bank;
 		}
+
+		/// <summary>
+		/// LANE-IDLE-03: a started pay-as-you-go item is payment-stalled when this frame's draw is not in the bank (the CanPayNow test the engine's Tick faces).
+		/// Pay-up-front queues drew at the start, so nothing is stalled there. Head-independent on purpose: each started slot of a parallel queue draws its own installment.
+		/// </summary>
+		public static bool PaymentStalled(bool payUpFront, bool started, long frameCost, long bank) =>
+			!payUpFront && started && !CashLedger.CanPayNow(bank, frameCost);
 
 		/// <summary>The phase of an item from the facts above. A finished item is Ready (or DeliveryBlocked when the caller knows it cannot be delivered), whatever else holds.</summary>
 		public static QueuePhase Classify(bool queueEnabled, bool isHead, bool started, bool paused, bool done, bool deliveryBlocked, bool canAdvance)
@@ -119,6 +127,32 @@ namespace OpenRA.Mods.CA.Traits
 			var payUpFront = queue.Info.PayUpFront;
 			var frameCost = payUpFront ? 0L : FrameCost(item.Started, item.TotalCost, item.RemainingCost, item.TotalTime, item.RemainingTime, BuildTimeOf(queue, item));
 			return CanAdvance(queue.Enabled, queue.CurrentItem() == item, item.Paused, item.Done, payUpFront, item.Started, item.RemainingCost, frameCost, bank);
+		}
+
+		/// <summary>
+		/// LANE-IDLE-03 (the one parallel-aware reader for the lane-idle test; replaces UnitBuilderBotModuleCA.PayStall and the CashLedger installment helpers).
+		/// Counts every started item that is neither done nor paused, head or not, and stalls each one whose frame draw is not in the bank. Pay-up-front queues count nothing.
+		/// Read from the item's fields now: no state across ticks.
+		/// </summary>
+		public static PayStallCount PayStall(ProductionQueue queue, long bank)
+		{
+			if (queue.Info.PayUpFront)
+				return default;
+
+			var started = 0;
+			var stalled = 0;
+			foreach (var item in queue.AllQueued())
+			{
+				if (!item.Started || item.Done || item.Paused)
+					continue;
+
+				started++;
+				var frameCost = FrameCost(true, item.TotalCost, item.RemainingCost, item.TotalTime, item.RemainingTime, BuildTimeOf(queue, item));
+				if (PaymentStalled(false, true, frameCost, bank))
+					stalled++;
+			}
+
+			return new PayStallCount(started, stalled);
 		}
 
 		/// <summary>The whole reading of one item (M8 and the diagnostics); the three readers above use the narrow adapters.</summary>

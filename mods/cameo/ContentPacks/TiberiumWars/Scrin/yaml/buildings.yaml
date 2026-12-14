@@ -477,6 +477,8 @@ scrin_stasis_chamber:
 
 scrin_technology_assembler:
 	Inherits: ^ScrinBuilding
+	BotRoles:
+		Roles: tech
 	Health:
 		HP: 400000
 	Voiced:

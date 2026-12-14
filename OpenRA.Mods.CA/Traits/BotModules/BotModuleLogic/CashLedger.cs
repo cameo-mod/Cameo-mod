@@ -21,6 +21,9 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>A cash admission: the verdict, its reason, the bank the gate read and the reserve it kept.</summary>
 	public readonly record struct CashAdmission(bool Ok, CashReason Why, long Bank, int Reserve);
 
+	/// <summary>LANE-IDLE-02: the started items of one queue, and how many of them are payment-stalled this tick.</summary>
+	public readonly record struct PayStallCount(int Started, int Stalled);
+
 	// CONSOLIDATE-03 P2 (a) (CONSOLIDATE_03_P2_DESIGN_02.md, Sol item 5): the ONE owner of the bot's cash figures and reserve lines, for buildings, defences and units.
 	// ACCOUNTING ONLY. No class ever waits for another class's commitments (designer-separate-queues-independent-2026-11-25: "a design that looks shared,
 	// the cash pool, is not a reason to add a gate"). Each gate keeps counting its own class exactly as before.
@@ -111,6 +114,17 @@ namespace OpenRA.Mods.CA.Traits
 
 		// ---- CASH-ONE-01 S0 (design pending/CASH_ONE_01_DESIGN_SONNET.md, Orchestrator PASS ec592ea2): the READ side of the one owner ----
 		// Every member returns exactly what the raw read it replaces returns; nothing here changes a decision. The callers move over in S1a-c.
+
+		/// <summary>LANE-IDLE-01 (Orchestrator 12-13): the one idle test used at every call site. Idle means the lane can take a new order now.</summary>
+		/// <remarks>
+		/// Idle states: a parallel-slot queue (IHasParallelQueueSlots) is idle while it has a free slot, so queued items alone do not make it busy.
+		/// A serial queue is idle only while it holds nothing (heldItems is the caller's count of queued and pending items).
+		/// Busy, not idle: a serial queue whose item is on hold for lack of cash (payment-stalled) still holds that item, so it is busy.
+		/// Parallel queue (LANE-IDLE-02): idle while it has a free slot AND not every started item is payment-stalled. A queue with no started item is never stalled.
+		/// Limit (LANE-IDLE-02, Orchestrator nit): each started item is checked against the full bank on its own, so two started items that together exceed the bank both read not stalled. The error leans toward idle.
+		/// </remarks>
+		public static bool LaneIsIdle(bool parallelSlots, int heldItems, int freeSlots, PayStallCount pay = default) =>
+			parallelSlots ? freeSlots > 0 && !(pay.Started > 0 && pay.Stalled == pay.Started) : heldItems == 0;
 
 		/// <summary>The bank: cash plus stored resources, as the engine's PlayerResources cash-and-resources total returns it (same int sum).</summary>
 		public static int Bank(int cash, int resources) => cash + resources;

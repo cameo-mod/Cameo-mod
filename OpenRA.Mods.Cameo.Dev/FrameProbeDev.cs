@@ -10,7 +10,11 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
+using System.Runtime;
+using System.Text;
 using OpenRA.Graphics;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Support;
@@ -24,10 +28,16 @@ namespace OpenRA.Mods.Cameo.Traits
 	// It writes two row kinds into the bot decision log (Logs/cameo-bot-decision-*.jsonl):
 	//   frame  one row per 300 ticks: period mean/max, time over what the pacing expects, hitch counts, sim/render/flip maxima, GC deltas, scale and EMA range.
 	//   hitch  one row per tick whose period is 20 ms or more above the expected one, at most 16 per window (a rolling cap, never used up for good).
+	// ALLOC-GC-01 batch 0 (b, c) adds two more row kinds:
+	//   gc_config  one row when the log comes on: server GC, latency mode and the runtime's GC configuration variables (keys in ordinal order).
+	//   gc2        one row per gen2 collection, from the runtime's record of the last full-blocking and the last background GC: index, generation,
+	//              compacted, concurrent, both pause durations, promoted bytes, memory load and its high-load threshold. A gen2 the record no longer
+	//              shows (two of one kind between two looks) is counted in a gc2 row of kind "unmatched", never dropped silently.
 	// Observation only: it reads clocks and counters, writes rows, and changes nothing in the game (no order, no RNG, no trait state). The official build has
-	// no Dev assembly, so no trait, no row and no cost. Cost when on: one Stopwatch read, 3 GC counter reads and 3 dictionary lookups per tick.
+	// no Dev assembly, so no trait, no row and no cost. Cost when on: one Stopwatch read, 3 GC counter reads and 3 dictionary lookups per tick; while a gen2
+	// is unmatched, two GC.GetGCMemoryInfo reads every GcLookTicks ticks.
 	[TraitLocation(SystemActors.World)]
-	[Desc("Development-only frame probe (LAG-PROBE-01): frame and hitch rows in the bot decision log. Observation only.")]
+	[Desc("Development-only frame probe (LAG-PROBE-01, ALLOC-GC-01 batch 0): frame, hitch, gc_config and gc2 rows in the bot decision log. Observation only.")]
 	public sealed class FrameProbeDevInfo : TraitInfo
 	{
 		public override object Create(ActorInitializer init) => new FrameProbeDev();
@@ -54,6 +64,17 @@ namespace OpenRA.Mods.Cameo.Traits
 		int gen1Win;
 		int gen2Win;
 		long allocWin;
+
+		// ALLOC-GC-01 batch 0 (b): the gen2 rows. A background gen2 is counted by GC.CollectionCount(2) when it starts and shows in
+		// GC.GetGCMemoryInfo(GCKind.Background) only when it ends, so a count change opens a pending look that repeats every GcLookTicks ticks
+		// until rows match the count, or GcGiveUpTicks pass (then one "unmatched" row carries the difference).
+		internal const int GcLookTicks = 5;
+		internal const int GcGiveUpTicks = 600;
+		bool gcConfigWritten;
+		int gen2Matched;
+		int gen2PendingSince = -1;
+		long blockingIndexWritten;
+		long backgroundIndexWritten;
 
 		static long Us(double ms) => (long)Math.Round(ms * 1000.0);
 
@@ -89,6 +110,17 @@ namespace OpenRA.Mods.Cameo.Traits
 			var gen2 = GC.CollectionCount(2);
 			var tick = world.WorldTick;
 			var id = tick / FrameProbeWindow.WindowTicks;
+
+			if (!gcConfigWritten)
+				EmitGcConfig(tick, gen2);
+			else if (gen2 > gen2Matched)
+			{
+				if (gen2PendingSince < 0)
+					gen2PendingSince = tick;
+
+				if ((tick - gen2PendingSince) % GcLookTicks == 0)
+					LookForGen2(tick, gen2, false);
+			}
 
 			if (lastStamp == 0)
 			{
@@ -134,6 +166,16 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			if (!logOn)
 				return;
+
+			// A gen2 still pending at game over gets its rows now (Fable N2): one last look, and whatever it cannot match is one "unmatched" row.
+			var gen2Final = GC.CollectionCount(2);
+			if (gcConfigWritten && gen2Final > gen2Matched)
+			{
+				if (gen2PendingSince < 0)
+					gen2PendingSince = world.WorldTick;
+
+				LookForGen2(world.WorldTick, gen2Final, true);
+			}
 
 			// The last, partial window.
 			EmitWindow(world.WorldTick, GC.GetTotalPauseDuration().Ticks, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
@@ -236,6 +278,97 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Bool("adapt", adaptiveSeen)
 				.Long("run_ms", Game.RunTime)
 				.Long("utc_ms", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+		}
+
+		// ALLOC-GC-01 batch 0 (c): the GC settings the game runs with, once, when the log comes on. The gen2 count and the last full-blocking and
+		// background indices at that moment are the baseline of the gc2 rows (the load-time collections are before it and are not rowed).
+		void EmitGcConfig(int tick, int gen2)
+		{
+			gcConfigWritten = true;
+			gen2Matched = gen2;
+			blockingIndexWritten = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index;
+			backgroundIndexWritten = GC.GetGCMemoryInfo(GCKind.Background).Index;
+
+			var variables = GC.GetConfigurationVariables();
+			var keys = new List<string>(variables.Keys);
+			keys.Sort(StringComparer.Ordinal);
+			var text = new StringBuilder();
+			foreach (var key in keys)
+			{
+				if (text.Length > 0)
+					text.Append(';');
+
+				text.Append(key).Append('=').Append(Convert.ToString(variables[key], CultureInfo.InvariantCulture));
+			}
+
+			hub.Decisions.Commit(BotDecisionLine.Begin("gc_config", tick, "frame_probe")
+				.Bool("server_gc", GCSettings.IsServerGC)
+				.Str("latency", GCSettings.LatencyMode.ToString())
+				.Str("vars", text.ToString())
+				.Int("gen2_at_start", gen2)
+				.Long("blocking_idx_at_start", blockingIndexWritten)
+				.Long("background_idx_at_start", backgroundIndexWritten)
+				.Long("run_ms", Game.RunTime));
+		}
+
+		// ALLOC-GC-01 batch 0 (b): one look at the runtime's record of the last full-blocking and the last background GC. Each index not yet rowed
+		// becomes one gc2 row. When rows match the gen2 count the look ends; after GcGiveUpTicks (or at game over) the rest is one "unmatched" row.
+		// lag_ticks counts from when the look opened, so a second gen2 that starts while one is pending shows an overstated lag (Fable N1);
+		// gc_idx and run_ms place each collection exactly.
+		void LookForGen2(int tick, int gen2, bool final)
+		{
+			var blocking = GC.GetGCMemoryInfo(GCKind.FullBlocking);
+			if (blocking.Index > blockingIndexWritten)
+			{
+				blockingIndexWritten = blocking.Index;
+				EmitGen2(tick, "blocking", blocking);
+			}
+
+			var background = GC.GetGCMemoryInfo(GCKind.Background);
+			if (background.Index > backgroundIndexWritten)
+			{
+				backgroundIndexWritten = background.Index;
+				EmitGen2(tick, "background", background);
+			}
+
+			if (gen2Matched >= gen2)
+			{
+				gen2Matched = gen2;
+				gen2PendingSince = -1;
+				return;
+			}
+
+			if (!final && tick - gen2PendingSince < GcGiveUpTicks)
+				return;
+
+			hub.Decisions.Commit(BotDecisionLine.Begin("gc2", tick, "frame_probe")
+				.Str("gc_kind", "unmatched")
+				.Int("missing", gen2 - gen2Matched)
+				.Int("lag_ticks", tick - gen2PendingSince)
+				.Long("run_ms", Game.RunTime));
+			gen2Matched = gen2;
+			gen2PendingSince = -1;
+		}
+
+		void EmitGen2(int tick, string kind, GCMemoryInfo info)
+		{
+			gen2Matched++;
+			var pauses = info.PauseDurations;
+			hub.Decisions.Commit(BotDecisionLine.Begin("gc2", tick, "frame_probe")
+				.Str("gc_kind", kind)
+				.Long("gc_idx", info.Index)
+				.Int("gc_gen", info.Generation)
+				.Bool("gc_compacted", info.Compacted)
+				.Bool("gc_conc", info.Concurrent)
+				.Long("gc_pause1_us", pauses.Length > 0 ? pauses[0].Ticks / 10 : 0)
+				.Long("gc_pause2_us", pauses.Length > 1 ? pauses[1].Ticks / 10 : 0)
+				.Long("promoted_kb", info.PromotedBytes >> 10)
+				.Long("mem_load_mb", info.MemoryLoadBytes >> 20)
+				.Long("high_load_mb", info.HighMemoryLoadThresholdBytes >> 20)
+				.Long("total_avail_mb", info.TotalAvailableMemoryBytes >> 20)
+				.Long("gc_heap_mb", info.HeapSizeBytes >> 20)
+				.Int("lag_ticks", tick - gen2PendingSince)
+				.Long("run_ms", Game.RunTime));
 		}
 	}
 }

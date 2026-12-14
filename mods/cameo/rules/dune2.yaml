@@ -1761,6 +1761,8 @@ duneixhouse:
 	Inherits: ^BaseBuilding
 	Inherits@IDISABLE: ^DisabledOverlay
 	Inherits@sell: ^TDSpawnActorsOnSell
+	BotRoles:
+		Roles: tech
 	HitShape:
 		TargetableOffsets: 0,0,0, 0,512,0, 420,-598,256
 		Type: Rectangle

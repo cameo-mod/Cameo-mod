@@ -135,8 +135,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("var unit = roll ? ChooseRollUnit(queue, skip) : fromFloor ?? (buildRandom"));
 			var rollPick = u.IndexOf("var unit = roll ? ChooseRollUnit(queue, skip)", StringComparison.Ordinal);
 			var noCandidate = u.IndexOf("if (roll && unit == null)\n\t\t\t\t\t{", rollPick, StringComparison.Ordinal);
-			var idleFloor = u.IndexOf("if (unit == null && held == 0 && IdleQueueFloorOn", rollPick, StringComparison.Ordinal);
-			var mixFloor = u.IndexOf("if (unit == null && held == 0 && UnitMixOn", rollPick, StringComparison.Ordinal);
+			var idleFloor = u.IndexOf("if (unit == null && IsIdleLane(queue, held, batch) && IdleQueueFloorOn", rollPick, StringComparison.Ordinal);
+			var mixFloor = u.IndexOf("if (unit == null && IsIdleLane(queue, held, batch) && UnitMixOn", rollPick, StringComparison.Ordinal);
 			Assert.That(noCandidate, Is.GreaterThan(rollPick), "an empty roll ends the queue's fill");
 			Assert.That(idleFloor, Is.GreaterThan(noCandidate), "...before the idle floor");
 			Assert.That(mixFloor, Is.GreaterThan(noCandidate), "...and before the category floor");

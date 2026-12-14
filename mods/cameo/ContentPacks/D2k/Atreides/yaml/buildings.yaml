@@ -232,6 +232,8 @@ atreides_ixresearchcenter:
 	BotFragile:
 	Inherits: ^D2KBuilding
 	Inherits@D2KSprite: ^D2KPaletteRender
+	BotRoles:
+		Roles: tech
 	-WithDeathAnimation:
 	Inherits@shape: ^2x2Shape
 	Buildable:

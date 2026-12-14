@@ -45,7 +45,12 @@ namespace OpenRA.Mods.Cameo.Traits
 			BotDecisionLogFileWriter writer = null;
 			try
 			{
+#if CAMEO_DEV_LOGGING
 				var settingOn = Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog ?? false;
+#else
+				// USER rule (11-14): an official release has no training and no dev logging. Release reads no box and installs no sink.
+				var settingOn = false;
+#endif
 				if (!ShouldStart(settingOn, CameoDevArgs.IsEnabled(DevSwitchArg), world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))
 					return;
 

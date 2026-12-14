@@ -81,7 +81,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(first, Is.LessThan(u.IndexOf("for (var i = 0; i < Info.UnitQueues.Length; i++)", StringComparison.Ordinal)), "served first on the same batch, before the rotation");
 
 			// an empty deficit queue the normal pick left without a pick takes the best buildable unit (the same idle-floor pick: delays, limits, caps, cash and reserve still apply)
-			Assert.That(u, Does.Contain("if (unit == null && held == 0 && UnitMixOn && UnitMixDeficitQueues().Contains(queue.Info.Type))"));
+			Assert.That(u, Does.Contain("if (unit == null && IsIdleLane(queue, held, batch) && UnitMixOn && UnitMixDeficitQueues().Contains(queue.Info.Type))"));
 			Assert.That(u, Does.Contain("unit = ChooseIdleFloorUnit(queue, shares, skip);"));
 
 			// the pass-level cash floor and the per-unit afford/reserve checks stay in front of / behind it
