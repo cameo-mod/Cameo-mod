@@ -94,6 +94,8 @@ namespace OpenRA.Mods.CA.Traits
 				// PLACE-ANYWHERE-02: the restart count belongs to one item's run of visits; another item, or the same one after a long gap, starts at 0.
 				if (placeAnywhereItem != item || world.WorldTick - placeAnywhereLastTick > 600)
 					placeAnywhereRestarts = 0;
+				if (placeAnywhereItem != item || world.WorldTick - placeAnywhereLastTick > 600)
+					placeGapPhase = 0;
 
 				placeAnywhereItem = item;
 				placeAnywhereCursor = default;
@@ -102,6 +104,11 @@ namespace OpenRA.Mods.CA.Traits
 				var rba = actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>();
 				var adjacent = rba?.Adjacent ?? 2;
 				var baseCenter = baseBuilder.GetBaseCenterForActor(actorInfo);
+
+				// PLACE-ANYWHERE-GAP-01: the pass's fragile class, base centre and enemy anchor (the rear is read from them). The phase is the pass's, not the restart's.
+				placeGapFragile = PlaceGapOn && baseBuilder.IsFragileType(item);
+				placeGapBase = baseCenter;
+				placeGapAnchor = PlaceGapOn ? ClosestEnemyBuildingCell(baseCenter) : null;
 
 				// Providers nearest the base centre first, ActorID breaking ties: the cells next to the base are tried before the outposts.
 				var providers = PlaceAnywhereProviders();
@@ -130,7 +137,8 @@ namespace OpenRA.Mods.CA.Traits
 				cell => world.Map.Contains(cell)
 					&& world.CanPlaceBuilding(cell, actorInfo, bi, null)
 					&& bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell)
-					&& !baseBuilder.PlacementMasked(item, cell));
+					&& !baseBuilder.PlacementMasked(item, cell)
+					&& PlaceAnywhereGapOk(actorInfo, bi, cell));
 
 			placeAnywhereCursor = step.Next;
 			placeAnywhereTested += step.Tested;
@@ -147,12 +155,26 @@ namespace OpenRA.Mods.CA.Traits
 				return (null, false);
 			}
 
+			// PLACE-ANYWHERE-GAP-01 (USER 12-14): a fragile item whose gap-legal rear pass found nothing runs once more in the rear without the gap. Never forward.
+			if (step.Complete && step.Found == null && placeGapFragile && placeGapPhase == 0)
+			{
+				placeGapPhase = 1;
+				placeAnywhereRects = null;
+				placeAnywhereFound = false;
+				placeAnywhereComplete = false;
+				return (null, false);
+			}
+
 			placeAnywhereFound = step.Found != null;
 			placeAnywhereComplete = step.Complete || step.Found != null;
+			placeGapReason = PlaceGapOn && step.Found != null ? PlaceGapReasonFor(step.Found.Value, placeGapFragile && placeGapPhase == 1) : null;
 
 			// A found cell or a finished pass ends the pass; the next READY item starts a fresh one.
 			if (step.Found != null || step.Complete)
+			{
 				placeAnywhereRects = null;
+				placeGapPhase = 0;
+			}
 
 			return (step.Found, step.Complete);
 		}

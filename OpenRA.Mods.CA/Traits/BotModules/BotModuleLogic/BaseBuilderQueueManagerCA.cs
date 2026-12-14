@@ -177,6 +177,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool NoSpaceBanned(string name)
 		{
+			// PLACE-ANYWHERE-GAP-01: a footprint no larger than one that had no gap-legal cell anywhere is not picked (row place_gap_01).
+			if (NoGapSpaceFor(name))
+			{
+				TechReject(name, "nospace");
+				return true;
+			}
+
 			// LATCH-SCOPE-01: a scoped latch ban holds this item only, until its tick.
 			if (LatchScopeOn && latchScopeBan.TryGetValue(name, out var scoped) && BaseFix02CA.BanActive(true, world.WorldTick, scoped.Until, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player), scoped.Providers))
 			{
@@ -1693,6 +1700,8 @@ namespace OpenRA.Mods.CA.Traits
 					location = anywhere.Cell;
 					actorVariant = 0;
 					PlaceAnywhereLog("placed_anywhere", currentBuilding.Item, location, true);
+					if (placeGapReason != null)
+						PlaceAnywhereLog(placeGapReason, currentBuilding.Item, location, true); // PLACE-ANYWHERE-GAP-01: gap_kept / forward_widened / fragile_gap_skipped
 				}
 				else if (!anywhere.Complete)
 				{
@@ -1701,10 +1710,13 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 				}
 				else
+				{
 					PlaceAnywhereLog("no_legal_cell", currentBuilding.Item, null, false);
+					NoteNoGapSpace(actorInfo); // PLACE-ANYWHERE-GAP-01: the precheck remembers this footprint size (row place_gap_01 only)
+				}
 			}
 
-			if (preferredIncomplete && location == null)
+			if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)
 				return false;
 
 			if (location == null)
@@ -4232,7 +4244,7 @@ namespace OpenRA.Mods.CA.Traits
 					() => world.CanPlaceBuilding(cell, actorInfo, bi, null),
 					() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell),
 					() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
-					() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains));
+					() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell));
 
 				search.Variant = actorVariant;
 				search.Cursor = new PlacementSearchCursor(cells, ranks ? Math.Max(1, baseBuilder.Info.PlacementAdvisorCandidates) : 1);
@@ -4264,7 +4276,7 @@ namespace OpenRA.Mods.CA.Traits
 							() => world.CanPlaceBuilding(cell, actorInfo, bi, null),
 							() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell),
 							() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
-							() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)))
+							() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell)))
 						continue;
 
 					candidates.Add(cell);
@@ -4404,7 +4416,7 @@ namespace OpenRA.Mods.CA.Traits
 							() => world.CanPlaceBuilding(cell, actorInfo, bi, null) || Missed(ref advanceStats.RejectedPlace, 1),
 							() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell) || Missed(ref advanceStats.RejectedFar, 2),
 							() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
-							() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains) || Missed(ref advanceStats.RejectedGap, 3));
+							() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell) || Missed(ref advanceStats.RejectedGap, 3));
 #if CAMEO_DEV_LOGGING
 						if (placeSplit && refusedBy == 1)
 							BaseBuilderQueueEvalCA.CountPlaceRefusal(advanceStats, cell, CrawlPlaceRefusalClass(cell, actorInfo, bi, producer, distanceToBaseIsImportant));
@@ -4442,7 +4454,7 @@ namespace OpenRA.Mods.CA.Traits
 							() => world.CanPlaceBuilding(cell, actorInfo, bi, null),
 							() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell),
 							() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
-							() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)))
+							() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell)))
 						continue;
 
 					return (cell, center, actorVariant);
@@ -4580,7 +4592,7 @@ namespace OpenRA.Mods.CA.Traits
 			return advisor.ChooseDefenseCell(actorInfo, baseBuilder.Info.AntiAirTypes.Contains(actorInfo.Name), baseCenter,
 				cell => world.CanPlaceBuilding(cell, actorInfo, bi, null)
 					&& (!distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell))
-					&& (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)));
+					&& ((ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell)));
 		}
 
 		// BP-2 (§19.15): every cell in the base annulus that already passes the checks findPos applies —
@@ -4619,7 +4631,7 @@ namespace OpenRA.Mods.CA.Traits
 						() => world.CanPlaceBuilding(cell, actorInfo, bi, null),
 						() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell),
 						() => true,
-						() => ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)))
+						() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell)))
 					continue;
 
 				legal.Add(cell);

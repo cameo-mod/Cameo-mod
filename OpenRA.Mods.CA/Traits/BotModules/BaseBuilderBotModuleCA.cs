@@ -169,6 +169,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Resume READY placement scans using a deterministic candidate budget. Gated by SwitchCondition and ablation row perf_bb_lane_b.")]
 		public readonly bool PerfBbLaneB = false;
 
+		[Desc("PLACE-ANYWHERE-GAP-01 (PT1213-PLACE, USER 12-14, row place_gap_01): the 1-cell gap between buildings is placement legality, against a building of any owner (walls and gates exempt), in every placement search including PLACE-ANYWHERE.",
+			"A whole-area pass with no legal cell is the existing 'no legal space' failure (cancel and refund), also after a READY watchdog hand-off, and a no-space footprint is not picked again until the ban window ends. Gated by SwitchCondition. Off = the legality as before.")]
+		public readonly bool PlaceGap = false;
+
 		[Desc("Delay (in ticks) until rechecking for new BaseProviders.")]
 		public readonly int CheckForNewBasesDelay = 1500;
 
@@ -1546,6 +1550,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool PerfBbLaneBArmed => Info.PerfBbLaneB && switchesActive;
 
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
+		public bool PlaceGapArmed => Info.PlaceGap && switchesActive;
 		public bool PerfSweepMemoArmed => Info.PerfSweepMemo && switchesActive;
 		public bool OneScanPerTickArmed => Info.OneScanPerTick && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
