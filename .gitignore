@@ -81,3 +81,6 @@ report_td_ra1.html
 # and Office lockfiles (~$*.xlsx) left by an open workbook.
 /mods/cameo/*.dll
 ~$*
+
+# Local DEV build output (CameoDev.proj): never commit (96e20128 swept it in once)
+/artifacts/dev-bin/
