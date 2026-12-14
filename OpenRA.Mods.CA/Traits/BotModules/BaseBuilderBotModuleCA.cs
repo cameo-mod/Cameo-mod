@@ -90,9 +90,6 @@ namespace OpenRA.Mods.CA.Traits
 		[ActorReference]
 		public readonly FrozenSet<string> SemanticTechCentreTypes = FrozenSet<string>.Empty;
 
-		[ActorReference]
-		public readonly FrozenSet<string> SemanticSuperweaponTypes = FrozenSet<string>.Empty;
-
 		[Desc("Tells the AI what building types are considered silos (resource storage).")]
 		public readonly FrozenSet<string> SiloTypes = FrozenSet<string>.Empty;
 

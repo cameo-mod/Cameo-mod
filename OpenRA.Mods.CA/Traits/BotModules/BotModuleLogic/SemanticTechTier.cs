@@ -21,7 +21,8 @@ namespace OpenRA.Mods.CA.Traits
 				return default;
 
 			var name = actor.Name;
-			var strategic = info.SemanticSuperweaponTypes.Contains(name);
+			// PROD-FIX-02 A: the superweapon flag comes from the rules template marker, not a list.
+			var strategic = actor.HasTraitInfo<BotSuperweaponInfo>();
 			if (info.SemanticTechCentreTypes.Contains(name))
 				return new SemanticTechRole(3, strategic);
 
