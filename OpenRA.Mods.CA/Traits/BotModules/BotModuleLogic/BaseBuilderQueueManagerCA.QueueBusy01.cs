@@ -125,7 +125,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (CrawlProbeCA.EmptyRowWaits(crawlProbeWalking, name => buildable.Any(a => a.Name == name)))
 				return;
 
-			int feasible = 0, cash = 0, space = 0, limited = 0, delayed = 0, other = 0;
+			int feasible = 0, cash = 0, space = 0, limited = 0, delayed = 0, other = 0, econHeld = 0;
 			string otherGate = null;
 			var names = new HashSet<string>(buildable.Select(a => a.Name), StringComparer.Ordinal);
 			var reserve = CashLedger.BuildingReserve(BaseBuildStage.S10Fractions, snapshot.ProductionCashReserve, snapshot.ReserveLean);
@@ -149,10 +149,7 @@ namespace OpenRA.Mods.CA.Traits
 					otherGate ??= "ref2_holds";
 				}
 				else if (EconRescueHolds(info.Name, null, snapshot, !OwnedOrQueued(info)))
-				{
-					other++;
-					otherGate ??= "econ_hold"; // PROD-FIX-01: the economy state is not Surplus
-				}
+					econHeld++; // PROD-FIX-01: the economy state is not Surplus; PROD-FIX-02 E: econ_hold_no_justified_item, not a bug
 				// M8 B5 (design 01 section 5.4): the verdict reads the stage the start would be admitted under; an armed stage has no cash test, so it is never 'cash'.
 				else if (!CashLedger.AdmitStage(snapshot.Paygo, OwnedOrQueued(info) ? BaseBuildStage.S10Fractions : QueueBusyCA.RescueStage(QueueBusy02On, true),
 					snapshot.Bank, baseBuilder.ProductionCost(queue, info), OwnedOrQueued(info) ? reserve : firstReserve))
@@ -166,14 +163,14 @@ namespace OpenRA.Mods.CA.Traits
 					feasible++;
 			}
 
-			var (reason, gate) = QueueBusyCA.Classify(new QueueBusyCA.Counts(feasible, cash, space, limited, delayed, other, otherGate));
+			var (reason, gate) = QueueBusyCA.Classify(new QueueBusyCA.Counts(feasible, cash, space, limited, delayed, other, otherGate, econHeld));
 			var key = gate == null ? reason : reason + ":" + gate;
 			var line = queueEmptyLog.Note(world.WorldTick, "base_builder", Array.IndexOf(world.Players, player), key);
 			if (line == null)
 				return;
 
 			sink.Commit(line.Str("queue", Category).Int("bank", snapshot.Bank).Int("cash_blocked", cash).Int("space_blocked", space)
-				.Int("limit_blocked", limited).Int("delayed", delayed).Int("other", other).Int("fail_count", failCount));
+				.Int("limit_blocked", limited).Int("delayed", delayed).Int("other", other).Int("econ_held", econHeld).Int("fail_count", failCount));
 		}
 	}
 }
