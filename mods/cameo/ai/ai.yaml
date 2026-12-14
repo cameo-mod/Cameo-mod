@@ -7428,6 +7428,8 @@ Player:
 		Outmatch: true
 		# FIRST-COPY-DUE-01 ARM (playtest B1, 11-27): every listed unit type gets a first-copy deadline (generic bots only; classic untouched); thresholds stay at their code priors (3000 ticks, cash floor 0).
 		FirstCopyDue: true
+		# ENG-REARM-01 (PT1214-ENG, USER 12-12 "no engineers = a regression"; row ub_capturer_rearm): a consumed capturer type (an engineer) is a first copy of the roll again while none is alive or queued and the engineer owner knows a capturable target (generic bots only; classic untouched).
+		CapturerRearm: true
 		# PERF-BOTTICK-01 ARM (W3/wave M, 11-28): the unit roll draws only among members that pass the same cash and afford terms the fill meets after the pick (generic bots only; classic untouched; needs UnitRoll above). Off = ablation row ub_affordable_pool.
 		AffordablePool: true
 		UnitRollFloorPct: 5
