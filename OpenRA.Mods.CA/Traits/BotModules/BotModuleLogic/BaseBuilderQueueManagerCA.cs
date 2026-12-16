@@ -1413,7 +1413,8 @@ namespace OpenRA.Mods.CA.Traits
 				// REFSCAN D-5 (sec 2, 3.5): an item a site-search episode owns is placed by the episode from the
 				// bot module tick (BaseBuilderBotModuleCA.BotTick), never here — no claim ladder, no park and no
 				// fallback poll on its behalf, and nothing on its path waits on the queue-sweep cooldown.
-				if (baseBuilder.RefinerySearchOwns(currentBuilding))
+				// A shared queue can revisit a completed item before the host executes its order.
+				if (baseBuilder.RefPlacementMarkLive(currentBuilding) || baseBuilder.RefinerySearchOwns(currentBuilding))
 					return false;
 
 				// Check if Building is a plug for other Building

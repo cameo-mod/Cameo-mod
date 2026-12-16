@@ -248,7 +248,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					foreach (var item in queue.AllQueued())
 					{
-						if (!baseBuilder.Info.RefineryTypes.Contains(item.Item) || byItem.ContainsKey(item)
+						if (!baseBuilder.Info.RefineryTypes.Contains(item.Item) || byItem.ContainsKey(item) || baseBuilder.RefPlacementMarkLive(item)
 							|| law.RefineryHandoffField(ServedYardOf(law, queue.Actor.ActorID)).HasValue
 							|| item.Item == link || item.Item == front)
 							continue;

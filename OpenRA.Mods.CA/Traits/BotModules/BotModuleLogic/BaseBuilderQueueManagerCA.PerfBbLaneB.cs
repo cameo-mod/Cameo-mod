@@ -86,7 +86,7 @@ namespace OpenRA.Mods.CA.Traits
 			baseBuilder.PerfBbLaneBArmed && !ablatePlacementVisits.Off(player, AblationIds.PerfBbLaneB)
 			&& placementOwnAssets.Armed && queue.Actor != baseBuilder.RelocationHoldConyard
 			&& ReferenceEquals(queue.AllQueued().FirstOrDefault(), search.Item) && search.Item.Done
-			&& !baseBuilder.RefinerySearchOwns(search.Item)
+			&& !baseBuilder.RefPlacementMarkLive(search.Item) && !baseBuilder.RefinerySearchOwns(search.Item)
 			&& (!baseBuilder.ExpansionPrebuildEnabled || baseBuilder.DemandForQueuedItem(search.Item.Item, queue.Actor) == null)
 			&& (!baseBuilder.TryGetBuildingLimit(search.Item.Item, out var limit)
 				|| !BaseBuilderQueueEvalCA.LimitReached(AIUtils.CountBuildingByCommonName(new HashSet<string> { search.Item.Item }, player), limit));
