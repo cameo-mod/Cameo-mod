@@ -127,6 +127,18 @@ namespace OpenRA.Mods.CA.Traits
 		internal static bool RefreshForAnchor(CPos? preferred, CPos? cached, CPos? previous, bool firstReady = false) =>
 			preferred.HasValue ? preferred != cached && (firstReady || preferred != previous) : previous.HasValue;
 
+		// A contested anchor remains unheld by this episode so a later visit can retry.
+		internal static void UpdateAnchor(Dictionary<CPos, long> owners, long episode, ref CPos? held, CPos? wanted)
+		{
+			if (held == wanted)
+				return;
+
+			if (held is { } previous && owners.TryGetValue(previous, out var owner) && owner == episode)
+				owners.Remove(previous);
+
+			held = wanted is { } next && owners.TryAdd(next, episode) ? next : null;
+		}
+
 		// Chebyshev distance between footprint and resource tiles, allowing one empty cell.
 		internal static bool AdmitSample(int gap) => gap >= 0 && gap <= 2;
 

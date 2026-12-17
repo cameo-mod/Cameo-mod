@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System.Collections.Generic;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 
@@ -17,6 +18,29 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class PlaytestRefineryTest
 	{
+		[Test]
+		public void SameFootprintCanChangeClaimWithoutStealingAnotherSearchesField()
+		{
+			var owners = new Dictionary<CPos, long>();
+			var home = new CPos(5, 6);
+			var expansion = new CPos(8, 6);
+			CPos? first = null;
+			CPos? second = null;
+			RefinerySiteSearchLogic.UpdateAnchor(owners, 1, ref first, home);
+			RefinerySiteSearchLogic.UpdateAnchor(owners, 1, ref first, expansion);
+			Assert.That(owners.ContainsKey(home), Is.False);
+			Assert.That(owners[expansion], Is.EqualTo(1));
+
+			RefinerySiteSearchLogic.UpdateAnchor(owners, 2, ref second, expansion);
+			Assert.That(second, Is.Null);
+			Assert.That(owners[expansion], Is.EqualTo(1));
+			RefinerySiteSearchLogic.UpdateAnchor(owners, 1, ref first, null);
+			RefinerySiteSearchLogic.UpdateAnchor(owners, 2, ref second, expansion);
+			Assert.That(owners[expansion], Is.EqualTo(2));
+			RefinerySiteSearchLogic.UpdateAnchor(owners, 2, ref second, null);
+			Assert.That(owners, Is.Empty);
+		}
+
 #if CAMEO_DEV_LOGGING
 		[Test]
 		public void RejectionCountsKeepRepeatedChecksSeparateFromSuccessfulSites()

@@ -89,6 +89,7 @@ namespace OpenRA.Mods.CA.Traits
 			public readonly List<Candidate> Best = new();
 			public int Rotate;
 			public CPos? MaskCell;
+			public CPos? HeldAnchor;
 
 			// Candidate stream state.
 			public bool InO3R;
@@ -896,11 +897,11 @@ namespace OpenRA.Mods.CA.Traits
 		void UpdateMask(Episode e)
 		{
 			var site = e.Outstanding ?? (e.Best.Count > 0 ? e.Best[0] : null);
-			if (site?.Cell == e.MaskCell && site != null)
-				return;
 
-			foreach (var a in anchorHeldBy.Where(kv => kv.Value == e.Key).Select(kv => kv.Key).ToList())
-				anchorHeldBy.Remove(a);
+			// A better score can replace the claim without moving the footprint.
+			RefinerySiteSearchLogic.UpdateAnchor(anchorHeldBy, e.Key, ref e.HeldAnchor, site?.Claim?.Anchor);
+			if (site?.Cell == e.MaskCell)
+				return;
 
 			if (site == null)
 			{
@@ -914,8 +915,6 @@ namespace OpenRA.Mods.CA.Traits
 
 			mask.Set(e.Key, cells);
 			e.MaskCell = site.Cell;
-			if (site.Claim is { } claim && !anchorHeldBy.ContainsKey(claim.Anchor))
-				anchorHeldBy[claim.Anchor] = e.Key;
 		}
 
 		void End(Episode e, RefineryEpisodeEnd end)
@@ -941,8 +940,7 @@ namespace OpenRA.Mods.CA.Traits
 				+ $"hold={(e.DemandHold ? 1 : 0)} rej={e.Rejections} units={e.Units} draws={e.Draws}");
 
 			mask.Release(e.Key);
-			foreach (var a in anchorHeldBy.Where(kv => kv.Value == e.Key).Select(kv => kv.Key).ToList())
-				anchorHeldBy.Remove(a);
+			RefinerySiteSearchLogic.UpdateAnchor(anchorHeldBy, e.Key, ref e.HeldAnchor, null);
 
 			byItem.Remove(e.Item);
 			episodes.Remove(e);
