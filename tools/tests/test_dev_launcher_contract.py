@@ -1,4 +1,4 @@
-"""DEV-ASM-01 contract: the DEV launcher, the C1/C2 checks and the release side. Text-level only (no build, no launch)."""
+"""DEV-ASM-01 contract: the DEV launcher, the C1/C2 checks and the release side. Isolated launcher checks (no build, no launch)."""
 import os
 import re
 import subprocess
@@ -14,6 +14,23 @@ def text(relative):
 
 
 class DevLauncherContractTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "requires Windows PowerShell")
+    def test_decision_log_defaults_on_and_respects_override(self):
+        launcher = text("tools/dev/launch_dev.ps1")
+        fragment = launcher[launcher.index("$launchArgs = @("):launcher.index("$proc = Start-Process")]
+        self.assertNotIn("Start-Process", fragment)
+        for flag in ("", "Cameo.BotDecisionLog=False", "cameo.botdecisionlog=0", "Cameo.BotDecisionLog=1"):
+            with self.subTest(flag=flag):
+                args = ["Test.Other=True"] + ([flag] if flag else [])
+                script = "$bin='test'; $SupportDir=''; $GameArgs=@(" + ",".join(map(repr, args)) + ")\n"
+                result = subprocess.run(
+                    ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script + fragment + "\n$launchArgs"],
+                    capture_output=True, check=True, text=True, timeout=10)
+                lines = result.stdout.splitlines()
+                self.assertIn("Test.Other=True", lines)
+                self.assertEqual([x for x in lines if x.lower().startswith("cameo.botdecisionlog=")],
+                                 [flag or "Cameo.BotDecisionLog=True"])
+
     @unittest.skipUnless(os.name == "nt", "requires cmd.exe")
     def test_standard_notice_handles_quoted_config_and_overrides(self):
         launcher = text("launch-game.cmd")
