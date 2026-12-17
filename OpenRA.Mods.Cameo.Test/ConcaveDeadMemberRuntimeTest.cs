@@ -310,6 +310,21 @@ namespace OpenRA.Mods.Cameo.Test
 		// Both distant members must advance together. The unslotted joiner
 		// is closer, so it waits with the near member instead of racing ahead.
 		[Test]
+		public void RecoveryUsesSurvivorsAndExcludesTheNewGuide()
+		{
+			var f = new Fixture(50);
+			var oldGuide = f.AddMember(Anchor);
+			var newGuide = f.AddMember(Anchor + new WVec(1024, 0, 0));
+			var peer = f.AddMember(Anchor + new WVec(2048, 0, 0));
+
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, newGuide), Is.EqualTo(new[] { oldGuide, peer }));
+			f.Squad.Units.RemoveAll(u => u.Actor == oldGuide);
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, newGuide), Is.EqualTo(new[] { peer }));
+			f.Squad.Units.RemoveAll(u => u.Actor == peer);
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, newGuide), Is.Empty);
+		}
+
+		[Test]
 		public void TransferredLeaderCannotKeepDirectingTheOldSquad()
 		{
 			var f = new Fixture(50);
@@ -345,9 +360,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var orders = (IDictionary)Get(march, "formationOrders");
 			orders.Add(peer, Activator.CreateInstance(orders.GetType().GetGenericArguments()[1]));
 
-			march.FinishRecovery(f.Squad, guide);
+			var stop = march.RecoveryStop(guide);
 
-			Assert.That(f.Bot.Orders.Single().OrderString, Is.EqualTo("Stop"));
+			Assert.That(stop.OrderString, Is.EqualTo("Stop"));
+			Assert.That(stop.Subject, Is.SameAs(guide));
 			Assert.That(Get(march, "leaderOrderActor"), Is.Null);
 			Assert.That(Get(march, "leaderOrderCell"), Is.Null);
 			Assert.That(Get(march, "leaderWaiting"), Is.False);
