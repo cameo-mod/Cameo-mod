@@ -933,15 +933,23 @@ namespace OpenRA.Mods.CA.Traits
 			return result;
 		}
 
+#if CAMEO_DEV_LOGGING
+		internal static bool TakeHoldSample(int now, int? readyTick, bool cancelled, bool outstanding, ref int nextTick)
+		{
+			if (cancelled || !readyTick.HasValue || outstanding || now < nextTick)
+				return false;
+
+			nextTick = now + 250;
+			return true;
+		}
+#endif
+
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void LogHold(Episode e, int now, string reason)
 		{
 #if CAMEO_DEV_LOGGING
-			if (e.SelfCancelled || !e.ReadyTick.HasValue || e.Outstanding != null || now < e.NextHoldLogTick)
-				return;
-
-			e.NextHoldLogTick = now + 250;
-			Dev(e, now, reason, "");
+			if (TakeHoldSample(now, e.ReadyTick, e.SelfCancelled, e.Outstanding != null, ref e.NextHoldLogTick))
+				Dev(e, now, reason, "");
 #endif
 		}
 

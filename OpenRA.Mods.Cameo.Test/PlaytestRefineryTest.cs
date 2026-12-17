@@ -17,6 +17,30 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class PlaytestRefineryTest
 	{
+#if CAMEO_DEV_LOGGING
+		[TestCase(null, false, false)]
+		[TestCase(1097, true, false)]
+		[TestCase(1097, false, true)]
+		public void NonHoldsDoNotConsumeSample(int? ready, bool cancelled, bool outstanding)
+		{
+			var next = 0;
+			Assert.That(RefinerySiteSearch.TakeHoldSample(1097, ready, cancelled, outstanding, ref next), Is.False);
+			Assert.That(next, Is.Zero);
+		}
+
+		[Test]
+		public void ReadyHoldsSampleImmediatelyAndIndependentlyPerSearch()
+		{
+			var next = 0;
+			var other = 0;
+			Assert.That(RefinerySiteSearch.TakeHoldSample(1097, 1097, false, false, ref next), Is.True);
+			Assert.That(RefinerySiteSearch.TakeHoldSample(1098, 1098, false, false, ref other), Is.True);
+			Assert.That(RefinerySiteSearch.TakeHoldSample(1346, 1097, false, false, ref next), Is.False);
+			Assert.That(RefinerySiteSearch.TakeHoldSample(1347, 1097, false, false, ref next), Is.True);
+			Assert.That(RefinerySiteSearch.TakeHoldSample(1347, 1098, false, false, ref other), Is.False);
+		}
+#endif
+
 		[Test]
 		public void NewFieldDisplacesHomeAndUnclaimedPrefetch()
 		{
