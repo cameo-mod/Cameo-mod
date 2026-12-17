@@ -142,6 +142,10 @@ namespace OpenRA.Mods.CA.Traits
 		// Chebyshev distance between footprint and resource tiles, allowing one empty cell.
 		internal static bool AdmitSample(int gap) => gap >= 0 && gap <= 2;
 
+		// Class 0 stores an anchor-zone score, not a resource distance.
+		internal static bool NeedsGapCheck(RefinerySiteScore score, int foundTick, int now) =>
+			foundTick < now && score.Class == 1 && AdmitSample(score.Gap);
+
 		/// <summary>K, the size of the best-so-far list (sec 3.4).</summary>
 		public const int K = 4;
 

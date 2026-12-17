@@ -460,6 +460,18 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				}
 
+				// A prefetched site may still be buildable after its nearby field
+				// disappears. Let the ordered scan decide whether to reuse it as
+				// a distant fallback instead of spending the old near-field rank.
+				if (RefinerySiteSearchLogic.NeedsGapCheck(c.Score, c.FoundTick, now)
+					&& !RefinerySiteSearchLogic.AdmitSample(law.RefineryResourceGap(e.ItemName, c.Cell)))
+				{
+					Dev(e, now, "lost_nearby_field", $"cell={c.Cell} old_gap={c.Score.Gap}");
+					e.Best.RemoveAt(0);
+					watchStale = true;
+					continue;
+				}
+
 				var qm = baseBuilder.ManagerFor(e.Queue.Info.Type);
 				if (qm == null)
 					return false;

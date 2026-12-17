@@ -93,6 +93,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(null, home, null), Is.False);
 		}
 
+		[TestCase(1, 2, 349, true)]
+		[TestCase(1, 2, 1097, false)]
+		[TestCase(0, 1, 349, false)]
+		[TestCase(1, 3, 349, false)]
+		[TestCase(1, int.MaxValue, 349, false)]
+		public void OnlyCachedNearFieldRanksNeedRechecking(int siteClass, int gap, int foundTick, bool expected)
+		{
+			var score = new RefinerySiteScore(siteClass, 0, gap, 0, 15, 43);
+			Assert.That(RefinerySiteSearchLogic.NeedsGapCheck(score, foundTick, 1097), Is.EqualTo(expected));
+		}
+
 		[Test]
 		public void RandomSitesRequireNearbyResources()
 		{
