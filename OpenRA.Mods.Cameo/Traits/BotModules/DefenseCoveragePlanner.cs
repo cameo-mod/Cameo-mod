@@ -242,33 +242,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return fronts;
 		}
 
-		/// <summary>
-		/// DEF-3: the centroid of the front whose cells still lack the most coverage — the next
-		/// defence defends what is actually naked, which is how remote outposts earn a tower
-		/// instead of queueing behind the (already covered) main base. Ties go to the front with
-		/// more cells total, then to the lowest centroid coordinates — deterministic both ways.
-		/// Returns the picked cluster's centroid; null when every front is fully covered.
-		/// </summary>
+		// Covered crawl links must not join distant outposts to a protected core.
 		public static CPos? PickFrontCenter(IReadOnlyCollection<CPos> baseCells,
-			IEnumerable<(CPos Center, int Range)> defences, int linkRadius)
+			IEnumerable<(CPos Center, int Range)> defences, int linkRadius) =>
+			UncoveredCenter(baseCells.Where(c => !Covered(c, defences)).ToArray(), linkRadius);
+
+		static CPos? UncoveredCenter(IReadOnlyCollection<CPos> cells, int linkRadius)
 		{
-			var fronts = ClusterFronts(baseCells, linkRadius);
-			List<CPos> bestFront = null;
-			var bestUncovered = 0;
-			foreach (var front in fronts)
+			CPos? best = null;
+			var size = 0;
+			foreach (var front in ClusterFronts(cells, linkRadius))
 			{
-				var uncovered = front.Count(c => !Covered(c, defences));
-				if (uncovered > bestUncovered ||
-					(uncovered == bestUncovered && uncovered > 0 && bestFront != null &&
-						(front.Count > bestFront.Count ||
-							(front.Count == bestFront.Count && CompareCell(Centroid(front), Centroid(bestFront)) < 0))))
+				if (front.Count < size)
+					continue;
+
+				var center = Centroid(front);
+				if (front.Count > size || !best.HasValue || CompareCell(center, best.Value) < 0)
 				{
-					bestUncovered = uncovered;
-					bestFront = front;
+					size = front.Count;
+					best = center;
 				}
 			}
 
-			return bestFront == null ? (CPos?)null : Centroid(bestFront);
+			return best;
 		}
 
 		static int CompareCell(CPos a, CPos b)
@@ -356,7 +352,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.CoverRemoteOutposts)
 			{
 				// DEF-3 (Z_def3_remote_outpost_coverage): advise the defence at the front with the most uncovered cells.
-				var frontCenter = PickFrontCenter(baseCells, roleDefences, Info.FrontLinkRadius);
+				// A turret of another role cannot protect this front against this threat.
+				var gaps = uncovered.Values.SelectMany(cells => cells).ToHashSet();
+				var frontCenter = UncoveredCenter(gaps, Info.FrontLinkRadius);
 				if (frontCenter is CPos picked)
 					baseCenter = picked;
 			}

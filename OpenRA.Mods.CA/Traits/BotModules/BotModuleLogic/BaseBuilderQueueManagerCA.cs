@@ -1514,7 +1514,14 @@ namespace OpenRA.Mods.CA.Traits
 							// so it consumes no randoms on the law path.
 							else
 							{
-								organicCrawlRoll = !limitBuildRadius && valueInfo != null && valueInfo.Cost < baseBuilder.Info.BaseCrawlCostThreshold
+								// Already-paid production buildings can replace a dedicated link.
+								// The ladder above excludes fragile, refinery and defensive actors.
+								// Require an active forward search so a blocked footprint falls back safely.
+								var productionLink = law != null && law.CrawlAdvanceOnly && law.CrawlAdvanceSearch
+									&& law.WantedLinkBuilding != null && law.CrawlTargetEdge.HasValue
+									&& actorInfo.HasTraitInfo<ProductionInfo>() && RefineryLawCrawlRoll.LegalLink(true, actorInfo)
+									&& baseBuilder.ExpansionTarget().HasValue;
+								organicCrawlRoll = productionLink || !limitBuildRadius && valueInfo != null && valueInfo.Cost < baseBuilder.Info.BaseCrawlCostThreshold
 									&& RefineryLawCrawlRoll.LegalLink(law != null, actorInfo)
 									&& BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(100) < baseBuilder.Info.BaseCrawlChance;
 							}
