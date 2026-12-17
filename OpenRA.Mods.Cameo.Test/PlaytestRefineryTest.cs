@@ -22,13 +22,27 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void MobileRefinerySuppliesItsOwnExpansionButConstructionVehicleDoesNot()
 		{
-			var miner = new ActorInfo("miner", new TransformsInfo());
-			var refinery = new ActorInfo("refinery", new BuildingInfo(), new RefineryInfo());
-			var mcv = new ActorInfo("mcv", new TransformsInfo());
-			var yard = new ActorInfo("yard", new BuildingInfo(), new TransformsInfo());
-			Assert.That(BaseBuilderBotModuleCA.DeploysAsRefinery(miner, refinery), Is.True);
-			Assert.That(BaseBuilderBotModuleCA.DeploysAsRefinery(mcv, yard), Is.False);
-			Assert.That(BaseBuilderBotModuleCA.DeploysAsRefinery(yard, mcv), Is.False);
+			static TransformsInfo Into(string target)
+			{
+				var info = new TransformsInfo();
+				typeof(TransformsInfo).GetField(nameof(TransformsInfo.IntoActor)).SetValue(info, target);
+				return info;
+			}
+
+			var actors = new Dictionary<string, ActorInfo>
+			{
+				["refinery"] = new ActorInfo("refinery", new BuildingInfo(), new RefineryInfo()),
+				["yard"] = new ActorInfo("yard", new BuildingInfo(), Into("refinery"))
+			};
+
+			bool SuppliesRefinery(ActorInfo actor) => BaseBuilderBotModuleCA.DeploysAsRefinery(actor, actors);
+
+			Assert.That(SuppliesRefinery(new ActorInfo("miner", Into("refinery"))), Is.True);
+			Assert.That(SuppliesRefinery(new ActorInfo("mcv", Into("yard"))), Is.False);
+			Assert.That(SuppliesRefinery(actors["yard"]), Is.False);
+			Assert.That(SuppliesRefinery(new ActorInfo("mixed", Into("refinery"), Into("yard"))), Is.False);
+			Assert.That(SuppliesRefinery(new ActorInfo("unknown", Into("missing"))), Is.False);
+			Assert.That(SuppliesRefinery(new ActorInfo("plain", new MobileInfo())), Is.False);
 		}
 
 		[Test]
