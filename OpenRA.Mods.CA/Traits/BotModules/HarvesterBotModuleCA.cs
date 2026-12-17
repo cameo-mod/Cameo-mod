@@ -529,12 +529,48 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				lastHarvesterVerdict = null;
 				RecordHarvesterDecision("harvester_request", "count_below_need", numHarvesters, limit);
+#if CAMEO_DEV_LOGGING
+				RecordHarvesterRequestDetail(item);
+#endif
 				return true;
 			}
 
 			RecordHarvesterChange("harvester_request_skipped", "already_requested", numHarvesters, limit);
 			return false;
 		}
+
+#if CAMEO_DEV_LOGGING
+		void RecordHarvesterRequestDetail(string item)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			var mobile = 0;
+			var deployed = 0;
+			foreach (var actor in world.ActorsHavingTrait<Transforms>())
+			{
+				if (actor.Owner != player || actor.IsDead || !actor.IsInWorld)
+					continue;
+
+				if (actor.Info.Name == "yuri_slaveminer")
+					mobile++;
+				else if (actor.Info.Name == "yuri_slaveminer_deployed")
+					deployed++;
+			}
+
+			var workers = world.ActorsHavingTrait<Harvester>()
+				.Count(a => a.Owner == player && !a.IsDead && a.IsInWorld && a.Info.Name == "yrslav");
+			var candidates = world.ActorsWithTrait<ProductionQueue>()
+				.Where(a => a.Actor.Owner == player && a.Trait.Enabled)
+				.SelectMany(a => a.Trait.BuildableItems())
+				.Where(a => Info.HarvesterTypes.Contains(a.Name))
+				.Select(a => a.Name).Distinct().OrderBy(a => a, StringComparer.Ordinal);
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat).Str("decision", "harvester_request_detail")
+				.Str("selected", item).Str("candidates", string.Join(",", candidates))
+				.Int("yuri_mobile", mobile).Int("yuri_deployed", deployed).Int("yuri_workers", workers));
+		}
+#endif
 
 		void RecordHarvesterDecision(string decision, string reason, int live, int limit)
 		{
