@@ -18,6 +18,19 @@ namespace OpenRA.Mods.Cameo.Test
 	public class PlaytestRefineryTest
 	{
 #if CAMEO_DEV_LOGGING
+		[Test]
+		public void RejectionCountsKeepRepeatedChecksSeparateFromSuccessfulSites()
+		{
+			var counts = new RefinerySiteSearch.RejectionCounts();
+			counts.Count(BaseBuilderQueueEvalCA.SiteVerdict.Legal);
+			counts.Count(BaseBuilderQueueEvalCA.SiteVerdict.Range);
+			counts.Count(BaseBuilderQueueEvalCA.SiteVerdict.Range);
+			counts.Count(BaseBuilderQueueEvalCA.SiteVerdict.Dock);
+			counts.Count(BaseBuilderQueueEvalCA.SiteVerdict.Reserved);
+			var json = counts.Append(BotDecisionLine.Begin("decision", 1097)).Build();
+			Assert.That(json, Does.Contain("\"reject_footprint\":0,\"reject_range\":2,\"reject_dock\":1,\"reject_reserved\":1"));
+		}
+
 		[TestCase(null, false, false)]
 		[TestCase(1097, true, false)]
 		[TestCase(1097, false, true)]

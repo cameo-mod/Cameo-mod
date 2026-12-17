@@ -1155,17 +1155,27 @@ namespace OpenRA.Mods.CA.Traits
 			BuildingInfo bi, Actor producer, bool distanceToBaseIsImportant, IReadOnlyList<WVec> dockOffsets,
 			IReadOnlySet<string> valuable, CPos topLeft)
 		{
+			return CheckRefinerySite(world, player, resourceLayer, actorInfo, bi, producer, distanceToBaseIsImportant,
+				dockOffsets, valuable, topLeft) == SiteVerdict.Legal;
+		}
+
+		internal enum SiteVerdict { Legal, Footprint, Range, Dock, Reserved }
+
+		internal static SiteVerdict CheckRefinerySite(World world, Player player, IResourceLayer resourceLayer, ActorInfo actorInfo,
+			BuildingInfo bi, Actor producer, bool distanceToBaseIsImportant, IReadOnlyList<WVec> dockOffsets,
+			IReadOnlySet<string> valuable, CPos topLeft)
+		{
 			if (!world.CanPlaceBuilding(topLeft, actorInfo, bi, null))
-				return false;
+				return SiteVerdict.Footprint;
 
 			if (distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, producer, topLeft))
-				return false;
+				return SiteVerdict.Range;
 
 			foreach (var off in dockOffsets)
 				if (CheckDockAccess(world, resourceLayer, actorInfo, bi, topLeft, off, valuable) == DockAccess.Clear)
-					return true;
+					return SiteVerdict.Legal;
 
-			return false;
+			return SiteVerdict.Dock;
 		}
 
 		/// <summary>

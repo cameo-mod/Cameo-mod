@@ -52,6 +52,28 @@ namespace OpenRA.Mods.CA.Traits
 			public bool SpacingFallback;
 		}
 
+#if CAMEO_DEV_LOGGING
+		// Counts include repeated candidate checks and revalidation, not unique cells.
+		internal sealed class RejectionCounts
+		{
+			int footprint, range, dock, reserved;
+
+			public void Count(BaseBuilderQueueEvalCA.SiteVerdict verdict)
+			{
+				switch (verdict)
+				{
+					case BaseBuilderQueueEvalCA.SiteVerdict.Footprint: footprint++; break;
+					case BaseBuilderQueueEvalCA.SiteVerdict.Range: range++; break;
+					case BaseBuilderQueueEvalCA.SiteVerdict.Dock: dock++; break;
+					case BaseBuilderQueueEvalCA.SiteVerdict.Reserved: reserved++; break;
+				}
+			}
+
+			public BotDecisionLine Append(BotDecisionLine line) => line.Int("reject_footprint", footprint)
+				.Int("reject_range", range).Int("reject_dock", dock).Int("reject_reserved", reserved);
+		}
+#endif
+
 		sealed class Episode
 		{
 			public long Key;
@@ -89,6 +111,7 @@ namespace OpenRA.Mods.CA.Traits
 			public int? ReadyTick;
 #if CAMEO_DEV_LOGGING
 			public int NextHoldLogTick;
+			public readonly RejectionCounts SiteRejections = new();
 #endif
 			public int? ReadyPrime;
 			public CPos? LastPreferred;
@@ -529,13 +552,17 @@ namespace OpenRA.Mods.CA.Traits
 			if (!world.Map.Contains(cell))
 				return false;
 
-			if (!BaseBuilderQueueEvalCA.RefinerySiteLegal(world, player, resourceLayer, e.ActorInfo, e.Bi, e.Producer, true,
-					e.DockOffsets, baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes, cell))
-				return false;
+			var verdict = BaseBuilderQueueEvalCA.CheckRefinerySite(world, player, resourceLayer, e.ActorInfo, e.Bi, e.Producer, true,
+				e.DockOffsets, baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes, cell);
 
-			// FIX-1 (587A0D62): the candidate's dock cells are checked too, so a site whose dock falls on another
-			// episode's reserved footprint or dock is refused before that episode's building exists.
-			return mask.IsEmpty || !mask.BlocksSite(e.Bi.Tiles(cell), DockCells(e, cell), e.Key);
+			// Check both footprint and dock against reservations from other episodes.
+			if (verdict == BaseBuilderQueueEvalCA.SiteVerdict.Legal && !mask.IsEmpty && mask.BlocksSite(e.Bi.Tiles(cell), DockCells(e, cell), e.Key))
+				verdict = BaseBuilderQueueEvalCA.SiteVerdict.Reserved;
+
+#if CAMEO_DEV_LOGGING
+			e.SiteRejections.Count(verdict);
+#endif
+			return verdict == BaseBuilderQueueEvalCA.SiteVerdict.Legal;
 		}
 
 		// The dock cells of a site at this top-left cell: the same cells UpdateMask reserves and LegalCell checks.
@@ -960,12 +987,12 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
 			if (sink?.Enabled == true)
-				sink.Commit(BotDecisionLine.Begin("decision", now, "base_builder")
+				sink.Commit(e.SiteRejections.Append(BotDecisionLine.Begin("decision", now, "base_builder")
 					.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_search")
 					.Long("search_id", e.Key).Long("producer", e.Producer.ActorID).Str("item", e.ItemName)
 					.Str("reason", evt).Int("ready_age", e.ReadyTick.HasValue ? now - e.ReadyTick.Value : -1)
 					.Int("candidates", e.Best.Count).Int("relaxed", e.Relaxed.Count).Bool("strict_done", e.StrictDone)
-					.Bool("fallback_exhausted", e.FallbackExhausted).Str("detail", fields));
+					.Bool("fallback_exhausted", e.FallbackExhausted).Str("detail", fields)));
 
 			Log.Write("debug", $"AI ({player.ClientIndex}): REFSCAN ep={e.Key} {evt} item={e.ItemName} producer={e.Producer.ActorID} tick={now} {fields}");
 #endif
