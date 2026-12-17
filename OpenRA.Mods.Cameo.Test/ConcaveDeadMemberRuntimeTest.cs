@@ -171,7 +171,7 @@ namespace OpenRA.Mods.Cameo.Test
 					("Range", new WDist(4 * 1024)),
 					("Warheads", ImmutableArray.Create<IWarhead>(warhead)));
 				var memberInfo = new ActorInfo("member",
-					Info<MobileInfo>(("Locomotor", "walk")),
+					Info<MobileInfo>(("Locomotor", "walk"), ("Speed", 100)),
 					Info<AttackOmniInfo>(),
 					Info<ArmamentInfo>(("Weapon", "mgun")));
 
@@ -259,8 +259,6 @@ namespace OpenRA.Mods.Cameo.Test
 			{
 				var p = Activator.CreateInstance(PlacedType, true);
 				Set(p, "Actor", actor);
-				Set(p, "Range", 512);
-				Set(p, "Speed", 10);
 				Set(p, "Slot", slot);
 				Set(p, "Orders", 0);
 				Set(p, "LastHp", 0);
@@ -309,9 +307,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(f.Bot.Orders, Has.Count.EqualTo(0));
 		}
 
-		// Once the plan is committed the members the prune kept still deploy: the
-		// unplaced joiner and the far member push at once, the near member waits on
-		// its staggered delay, and no order is issued to the dead member.
+		// Both distant members must advance together. The unslotted joiner
+		// is closer, so it waits with the near member instead of racing ahead.
 		[Test]
 		public void SurvivorsCommitWithStaggeredDelays()
 		{
@@ -319,19 +316,21 @@ namespace OpenRA.Mods.Cameo.Test
 			var joiner = f.AddMember(Anchor + new WVec(20000, 0, 0));
 			var near = f.AddMember(Anchor + new WVec(256, 0, 0));
 			var far = f.AddMember(Anchor + new WVec(30000, 0, 0));
+			var peer = f.AddMember(Anchor + new WVec(30000, 0, 0));
 			var dead = f.MakeDead();
 			f.SeedPlaced(
 				f.MakePlaced(dead, Anchor),
 				f.MakePlaced(near, near.CenterPosition),
-				f.MakePlaced(far, far.CenterPosition));
+				f.MakePlaced(far, far.CenterPosition),
+				f.MakePlaced(peer, peer.CenterPosition));
 
 			Assert.That(() => f.Tick(), Throws.Nothing);
-			Assert.That(f.PlacedList, Has.Count.EqualTo(2));
-			Assert.That(f.Bot.Orders, Has.Count.EqualTo(2));
-			Assert.That(f.Bot.Orders.All(o => o.OrderString == "AttackMove"), Is.True);
-			Assert.That(f.Bot.Orders.Select(o => o.Subject).ToHashSet().SetEquals(new[] { joiner, far }), Is.True);
-			Assert.That(f.Pending, Has.Count.EqualTo(1));
-			Assert.That(Get(f.Pending[0], "Actor"), Is.SameAs(near));
+			Assert.That(f.PlacedList, Has.Count.EqualTo(3));
+			Assert.That(f.Bot.Orders, Has.Count.EqualTo(1));
+			var order = f.Bot.Orders.Single();
+			Assert.That(order.OrderString, Is.EqualTo("AttackMove"));
+			Assert.That(order.GroupedActors, Is.EquivalentTo(new[] { far, peer }));
+			Assert.That(f.Pending.Cast<object>().Select(p => Get(p, "Actor")), Is.EquivalentTo(new[] { joiner, near }));
 		}
 	}
 }

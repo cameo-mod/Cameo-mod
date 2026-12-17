@@ -60,10 +60,23 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			public int LastHp;
 		}
 
+		// Once fighting starts the release survives a lost contact or a denied action.
+		internal sealed class CommitClock
+		{
+			bool released;
+
+			public void Observe(bool contact, bool damage) => released |= contact || damage;
+
+			public bool Due(int tick, int dueTick) => released || tick >= dueTick;
+		}
+
+		readonly CommitClock clock = new();
+
 		sealed class Pending
 		{
 			public Actor Actor;
 			public int DueTick;
+			public int LastHp;
 		}
 
 		List<Placed> placed;
@@ -215,7 +228,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var tick = owner.World.WorldTick;
 			if (committed)
 			{
-				TickCommit(owner, tick);
+				TickCommit(owner, tick, true);
 				return;
 			}
 
@@ -504,10 +517,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			var delays = ConcaveEvalCA.CommitDelays(distances, speeds, underFire, CommitRetryTicks);
 			for (var i = 0; i < members.Count; i++)
-				pending.Add(new Pending { Actor = members[i], DueTick = tick + delays[i] });
+				pending.Add(new Pending { Actor = members[i], DueTick = tick + delays[i], LastHp = HpOf(members[i]) });
 		}
 
-		void TickCommit(SquadCA owner, int tick)
+		void TickCommit(SquadCA owner, int tick, bool recheck = false)
 		{
 			// One order for the due cohort. Keep the per-member action charge and retry
 			// budget-denied members without resetting their original deadlines.
@@ -516,6 +529,25 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			foreach (var unit in owner.Units)
 				if (unit.Actor != null)
 					plannedIds.Add(unit.Actor.ActorID);
+
+			// Entry already checked contact. On later visits a fast unit may have
+			// opened combat while the rest were still waiting for firing range.
+			if (recheck && pending.Any(p => !clock.Due(tick, p.DueTick)))
+			{
+				var damaged = false;
+				foreach (var p in pending)
+				{
+					if (owner.SquadManager.unitCannotBeOrdered(p.Actor) || !plannedIds.Contains(p.Actor.ActorID))
+						continue;
+
+					var hp = HpOf(p.Actor);
+					damaged |= hp < p.LastHp;
+					p.LastHp = hp;
+				}
+
+				var scan = WDist.FromCells(owner.SquadManager.Info.AttackScanRadius);
+				clock.Observe(GroundUnitsAttackMoveStateCA.NearestEngagedEnemy(owner, scan) != null, damaged);
+			}
 
 			List<Actor> due = null;
 			for (var i = pending.Count - 1; i >= 0; i--)
@@ -528,7 +560,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					continue;
 				}
 
-				if (tick < p.DueTick || !owner.SquadManager.TryConsumeMicroActions())
+				if (!clock.Due(tick, p.DueTick) || !owner.SquadManager.TryConsumeMicroActions())
 					continue;
 
 				(due ??= []).Add(p.Actor);

@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.CA.Traits.BotModules.Squads;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -202,6 +203,20 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(arrival.Max() - arrival.Min(), Is.LessThanOrEqualTo(1));
 			Assert.That(delays[0], Is.EqualTo(0), "slowest to range starts at once");
 			Assert.That(delays.All(d => d >= 0), Is.True);
+		}
+
+		[TestCase(true, false)]
+		[TestCase(false, true)]
+		public void ContactDuringDelayedCommitReleasesWaitingUnitsEvenAfterBudgetRetry(bool contact, bool damage)
+		{
+			var clock = new GroundUnitsConcaveStateCA.CommitClock();
+			clock.Observe(false, false);
+			Assert.That(clock.Due(10, 10), Is.True);
+			Assert.That(clock.Due(10, 60), Is.False);
+			clock.Observe(contact, damage);
+			Assert.That(clock.Due(20, 60), Is.True);
+			clock.Observe(false, false);
+			Assert.That(clock.Due(30, 60), Is.True);
 		}
 
 		[Test]
