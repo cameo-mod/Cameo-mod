@@ -160,13 +160,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>
 		/// The rear-stall tracker: same position ticks the stall up (and watches HP for
 		/// under-fire — a stalled rear losing HP is taking fire in the chokepoint);
-		/// movement resets it. prevHp -1 is the unprimed sentinel: the first observed
+		/// movement or a different rear unit resets it. prevHp -1 is the unprimed sentinel: the first observed
 		/// tick can never flag under-fire.
 		/// </summary>
 		public static (int StallTicks, int PrevHp, bool UnderFire) RearStallNext(
-			bool samePosition, int stallTicks, bool hasHealth, int hp, int prevHp)
+			bool sameActor, bool samePosition, int stallTicks, bool hasHealth, int hp, int prevHp)
 		{
-			if (!samePosition)
+			if (!sameActor || !samePosition)
 				return (0, -1, false);
 
 			var ticks = stallTicks + 1;

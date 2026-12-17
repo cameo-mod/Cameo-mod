@@ -527,6 +527,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		UnitWposWrapper leader = new(null);
 
 		// 12.7 formation: rear-frontline stall tracking (fransbot chokepoint rule)
+		Actor formationRearActor;
 		WPos formationRearPos;
 		int formationRearStallTicks;
 		int formationRearHp = -1;
@@ -556,6 +557,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		void ForgetMarchOrders()
 		{
 			formationOrders.Clear();
+			formationRearActor = null;
 			leaderWaiting = false;
 			leaderOrderActor = null;
 			leaderOrderCell = null;
@@ -1234,8 +1236,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				var sameRearPos = rear.Actor.CenterPosition == formationRearPos;
 				var rearHealth = sameRearPos ? rear.Actor.TraitOrDefault<IHealth>() : null;
-				var (stallTicks, prevHp, underFire) = MarchEvalCA.RearStallNext(sameRearPos,
+				var (stallTicks, prevHp, underFire) = MarchEvalCA.RearStallNext(rear.Actor == formationRearActor, sameRearPos,
 					formationRearStallTicks, rearHealth != null, rearHealth?.HP ?? 0, formationRearHp);
+				formationRearActor = rear.Actor;
 				formationRearStallTicks = stallTicks;
 				formationRearHp = prevHp;
 				stalledRearUnderFire = underFire;

@@ -53,6 +53,16 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(MarchEvalCA.NeedsEscort(type, enabled, 40L * 1024 * 1024, 6, 2, false, nearestSq), Is.False);
 		}
 
+		[Test]
+		public void NewRearAtSamePositionDoesNotInheritDamageOrStall()
+		{
+			var replacement = MarchEvalCA.RearStallNext(false, true, 30, true, 200, 800);
+			Assert.That(replacement, Is.EqualTo((0, -1, false)));
+			var baseline = MarchEvalCA.RearStallNext(true, true, replacement.StallTicks, true, 200, replacement.PrevHp);
+			Assert.That(baseline, Is.EqualTo((1, 200, false)));
+			Assert.That(MarchEvalCA.RearStallNext(true, true, baseline.StallTicks, true, 190, baseline.PrevHp).UnderFire, Is.True);
+		}
+
 		// Hotspot #2 (2026-10-04): GroundUnitsAttackMoveStateCA's decisions — the stuck
 		// detector truth table, the make-way-before-kick escalation, the leader-wait
 		// latch, route params (incl. the laziness contract on the random draw),
@@ -152,16 +162,16 @@ namespace OpenRA.Mods.Cameo.Test
 		public void RearStallTracksPositionAndHp()
 		{
 			// Movement resets and unprimes the HP watch.
-			Assert.That(MarchEvalCA.RearStallNext(false, 20, true, 500, 800), Is.EqualTo((0, -1, false)));
+			Assert.That(MarchEvalCA.RearStallNext(true, false, 20, true, 500, 800), Is.EqualTo((0, -1, false)));
 
 			// Same position ticks up; first primed tick can't flag under-fire (prevHp -1).
-			Assert.That(MarchEvalCA.RearStallNext(true, 0, true, 500, -1), Is.EqualTo((1, 500, false)));
+			Assert.That(MarchEvalCA.RearStallNext(true, true, 0, true, 500, -1), Is.EqualTo((1, 500, false)));
 
 			// HP drop while stalled → under fire (the pull-back trigger).
-			Assert.That(MarchEvalCA.RearStallNext(true, 30, true, 450, 500), Is.EqualTo((31, 450, true)));
+			Assert.That(MarchEvalCA.RearStallNext(true, true, 30, true, 450, 500), Is.EqualTo((31, 450, true)));
 
 			// No health → ticks but HP watch untouched.
-			Assert.That(MarchEvalCA.RearStallNext(true, 5, false, 0, -1), Is.EqualTo((6, -1, false)));
+			Assert.That(MarchEvalCA.RearStallNext(true, true, 5, false, 0, -1), Is.EqualTo((6, -1, false)));
 		}
 
 		[Test]
