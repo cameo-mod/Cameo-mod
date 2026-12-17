@@ -309,10 +309,33 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// Both distant members must advance together. The unslotted joiner
 		// is closer, so it waits with the near member instead of racing ahead.
-		[Test]
-		public void SurvivorsCommitWithStaggeredDelays()
+		sealed class OrderBudget(int limit) : IBotActionBudget
+		{
+			public int Attempts { get; private set; }
+			public int ActionsThisTick { get; private set; }
+			public int ActionsInWindow => ActionsThisTick;
+			public int AttentionInUse => 0;
+			public bool TryConsumeAttention(object decisionPoint) => true;
+
+			public bool TryConsumeActions(int count = 1)
+			{
+				Attempts++;
+				if (ActionsThisTick + count > limit)
+					return false;
+
+				ActionsThisTick += count;
+				return true;
+			}
+		}
+
+		[TestCase(0)]
+		[TestCase(1)]
+		[TestCase(10)]
+		public void SurvivorsCommitWithStaggeredDelays(int limit)
 		{
 			var f = new Fixture(50);
+			var budget = new OrderBudget(limit);
+			Set(f.Manager, "actionBudget", budget);
 			var joiner = f.AddMember(Anchor + new WVec(20000, 0, 0));
 			var near = f.AddMember(Anchor + new WVec(256, 0, 0));
 			var far = f.AddMember(Anchor + new WVec(30000, 0, 0));
@@ -326,6 +349,15 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(() => f.Tick(), Throws.Nothing);
 			Assert.That(f.PlacedList, Has.Count.EqualTo(3));
+			Assert.That(budget.Attempts, Is.EqualTo(1));
+			if (limit == 0)
+			{
+				Assert.That(f.Bot.Orders, Is.Empty);
+				Assert.That(f.Pending.Cast<object>().Select(p => Get(p, "Actor")), Is.EquivalentTo(new[] { far, peer, joiner, near }));
+				return;
+			}
+
+			Assert.That(budget.ActionsThisTick, Is.EqualTo(1));
 			Assert.That(f.Bot.Orders, Has.Count.EqualTo(1));
 			var order = f.Bot.Orders.Single();
 			Assert.That(order.OrderString, Is.EqualTo("AttackMove"));

@@ -522,8 +522,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		void TickCommit(SquadCA owner, int tick, bool recheck = false)
 		{
-			// One order for the due cohort. Keep the per-member action charge and retry
-			// budget-denied members without resetting their original deadlines.
+			// Charge the grouped AttackMove once. Denial defers the whole due
+			// cohort while dead and transferred members still get pruned.
 			// The plan is final. Reuse its ID set to discard units transferred to another squad.
 			plannedIds.Clear();
 			foreach (var unit in owner.Units)
@@ -549,6 +549,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				clock.Observe(GroundUnitsAttackMoveStateCA.NearestEngagedEnemy(owner, scan) != null, damaged);
 			}
 
+			bool? admitted = null;
 			List<Actor> due = null;
 			for (var i = pending.Count - 1; i >= 0; i--)
 			{
@@ -560,7 +561,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					continue;
 				}
 
-				if (!clock.Due(tick, p.DueTick) || !owner.SquadManager.TryConsumeMicroActions())
+				if (!clock.Due(tick, p.DueTick))
+					continue;
+
+				admitted ??= owner.SquadManager.TryConsumeMicroActions();
+				if (!admitted.Value)
 					continue;
 
 				(due ??= []).Add(p.Actor);
