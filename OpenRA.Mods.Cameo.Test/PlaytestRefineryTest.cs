@@ -22,10 +22,14 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var home = new CPos(82, 24);
 			var field = new CPos(57, 22);
-			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(field, home), Is.True);
-			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(field, null), Is.True);
-			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(field, field), Is.False);
-			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(null, home), Is.False);
+			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(field, home, null), Is.True);
+			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(field, null, null), Is.True);
+			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(field, field, null), Is.False);
+			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(field, home, home), Is.True);
+			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(null, field, field), Is.True);
+			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(field, home, field, true), Is.True);
+			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(field, home, field), Is.False);
+			Assert.That(RefinerySiteSearchLogic.RefreshForAnchor(null, home, null), Is.False);
 		}
 
 		[Test]

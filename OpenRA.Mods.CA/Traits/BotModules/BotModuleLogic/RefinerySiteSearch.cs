@@ -88,6 +88,7 @@ namespace OpenRA.Mods.CA.Traits
 			// READY timeline (sec 4).
 			public int? ReadyTick;
 			public int? ReadyPrime;
+			public CPos? LastPreferred;
 			public bool DemandHold;
 			public bool HandoffDone;
 			public CPos? HandoffBest0;
@@ -323,20 +324,6 @@ namespace OpenRA.Mods.CA.Traits
 					e.ReadyPrime = now;
 					Dev(e, now, "ready", $"tR={e.ReadyTick} hold={(e.DemandHold ? 1 : 0)}");
 					ExpirePrefetchedRelaxed(e, now);
-					// Construction can finish after a new crawl link has brought a field
-					// into reach. Do not spend the ready item on a stale home-base site
-					// before the new anchor has had its first legal placement pass.
-					var preferred = PreferredAnchor(law, demand);
-					if (RefinerySiteSearchLogic.RefreshForAnchor(preferred, e.Best.Count == 0 ? null : e.Best[0].Claim?.Anchor))
-					{
-						e.Best.Clear();
-						e.Relaxed.Clear();
-						e.InO3R = false;
-						e.Anchors = null;
-						e.StrictDone = false;
-						UpdateMask(e);
-						watchStale = true;
-					}
 				}
 			}
 
@@ -351,6 +338,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (!ready)
 			{
+				e.LastPreferred = PreferredAnchor(law, demand);
 				if (e.Best.Count < RefinerySiteSearchLogic.K || e.FullListSearchCooldown.Ready(now))
 				{
 					e.FullListSearchCooldown.Start(now, FullListSearchIntervalTicks);
@@ -381,6 +369,22 @@ namespace OpenRA.Mods.CA.Traits
 			// Sec 4.2 step 4: the duplicate guard — no re-issue before t_order + L_o*.
 			if (e.Outstanding == null)
 			{
+				// A crawl can reach a field before or after READY. Refresh only on
+				// transitions so a stable target cannot keep restarting a paged scan.
+				var preferred = PreferredAnchor(law, demand);
+				var cached = e.Best.Count == 0 ? null : e.Best[0].Claim?.Anchor;
+				if (RefinerySiteSearchLogic.RefreshForAnchor(preferred, cached, e.LastPreferred, handoffVisit))
+				{
+					e.Best.Clear();
+					e.Relaxed.Clear();
+					e.InO3R = false;
+					e.Anchors = null;
+					e.StrictDone = false;
+					UpdateMask(e);
+					watchStale = true;
+				}
+
+				e.LastPreferred = preferred;
 				if (!TryPlace(bot, law, settings, e, demand, now, handoffVisit ? null : RefineryPlacedVia.DeadlinePhase))
 				{
 					// Sec 4.3: the deadline phase — the search runs on at the deadline cap; a find places at once.
