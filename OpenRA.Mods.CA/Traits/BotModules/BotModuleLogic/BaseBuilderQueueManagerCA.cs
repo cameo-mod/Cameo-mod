@@ -1349,6 +1349,7 @@ namespace OpenRA.Mods.CA.Traits
 						sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
 							.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_sweep")
 							.Str("reason", "first_ready_visit").Str("item", currentBuilding.Item)
+							.Str("queue", queue.Info.Group ?? Category)
 							.Long("producer", queue.Actor.ActorID).Long("episode", queueEpisodes.EpisodeOf(currentBuilding)));
 				}
 #endif

@@ -999,6 +999,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (sink?.Enabled == true)
 				sink.Commit(e.SiteRejections.Append(BotDecisionLine.Begin("decision", now, "base_builder")
 					.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_search")
+					.Str("queue", e.Queue.Info.Group ?? e.Queue.Info.Type)
 					.Long("search_id", e.Key).Long("producer", e.Producer.ActorID).Str("item", e.ItemName)
 					.Str("reason", evt).Int("ready_age", e.ReadyTick.HasValue ? now - e.ReadyTick.Value : -1)
 					.Int("candidates", e.Best.Count).Int("relaxed", e.Relaxed.Count).Bool("strict_done", e.StrictDone)
