@@ -310,6 +310,29 @@ namespace OpenRA.Mods.Cameo.Test
 		// Both distant members must advance together. The unslotted joiner
 		// is closer, so it waits with the near member instead of racing ahead.
 		[Test]
+		public void TransferredLeaderCannotKeepDirectingTheOldSquad()
+		{
+			var f = new Fixture(50);
+			var guide = f.AddMember(Anchor);
+			var peer = f.AddMember(Anchor + new WVec(1024, 0, 0));
+			var march = new GroundUnitsAttackMoveStateCA();
+			Set(march, "leader", new UnitWposWrapper(guide));
+			Set(march, "leaderWaiting", true);
+			Set(march, "kickStuck", 2);
+
+			march.EnsureMarchLeader(f.Squad);
+			Assert.That(Get(march, "leaderWaiting"), Is.True);
+			Assert.That(Get(march, "kickStuck"), Is.EqualTo(2));
+
+			f.Squad.Units.RemoveAll(u => u.Actor == guide);
+			march.EnsureMarchLeader(f.Squad);
+			Assert.That(((UnitWposWrapper)Get(march, "leader")).Actor, Is.SameAs(peer));
+			Assert.That(Get(march, "leaderWaiting"), Is.False);
+			Assert.That(Get(march, "kickStuck"), Is.Zero);
+			Assert.That(f.Bot.Orders, Is.Empty);
+		}
+
+		[Test]
 		public void RecoveryStopInvalidatesLeaderAndFollowerOrders()
 		{
 			var f = new Fixture(50);

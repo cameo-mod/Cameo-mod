@@ -561,6 +561,25 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			leaderOrderCell = null;
 		}
 
+		internal void EnsureMarchLeader(SquadCA owner)
+		{
+			// The pathfinder can return a fresh wrapper. Compare actors so that
+			// transfers are detected even when the previous guide is still alive.
+			if (!owner.SquadManager.unitCannotBeOrdered(leader.Actor))
+				foreach (var member in owner.Units)
+					if (member.Actor == leader.Actor)
+						return;
+
+			if (leader.Actor != null)
+			{
+				ForgetMarchOrders();
+				makeWay = kickStuck = 0;
+				shouldMakeWayPossibility = shouldKickStuckPossibility = 0;
+			}
+
+			leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor);
+		}
+
 		internal void FinishRecovery(SquadCA owner, Actor guide)
 		{
 			ForgetMarchOrders();
@@ -623,9 +642,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!owner.IsValid)
 				return;
 
-			// Initialize leader. Optimize pathfinding by using a leader with specific locomotor.
-			if (owner.SquadManager.unitCannotBeOrdered(leader.Actor))
-				leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor);
+			EnsureMarchLeader(owner);
 
 			// STALEMATE-01 finish mode: a hunt cell reached with nothing found - take the next target (visible, remembered, or the next cell).
 			if (owner.IsHunting && leader.Actor != null && Stalemate01CA.Arrived(
