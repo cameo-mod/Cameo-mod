@@ -549,14 +549,22 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		int lastWaypointUpdateTick;
 		Target lastRoutingTarget;
 
-		public void Activate(SquadCA owner)
+		public void Activate(SquadCA owner) => ForgetMarchOrders();
+
+		// Stop, Scatter and stand-off moves replace the current activity. The old
+		// destination must be eligible again even when its cell has not changed.
+		void ForgetMarchOrders()
 		{
-			// A fresh march carries no formation memory: every member re-orders once on
-			// entry, then transitions only on real class/target changes.
 			formationOrders.Clear();
 			leaderWaiting = false;
 			leaderOrderActor = null;
 			leaderOrderCell = null;
+		}
+
+		internal void FinishRecovery(SquadCA owner, Actor guide)
+		{
+			ForgetMarchOrders();
+			owner.Bot.QueueOrder(new Order("Stop", guide, false));
 		}
 
 		// "The fight is on" — ONE definition shared by contact-first all-in (this state) and the
@@ -747,8 +755,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				{
 					// Re-order only when the leader drifts off the hold line.
 					if ((owner.World.Map.CellContaining(leader.Actor.CenterPosition) - standOffCell).LengthSquared > 4)
+					{
+						ForgetMarchOrders();
 						foreach (var u in owner.Units)
 							owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(owner.World, standOffCell), false));
+					}
 					return;
 				}
 
@@ -850,7 +861,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor);
 
 					// The end of "kickStuck": stop the leader for position record next tick
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					FinishRecovery(owner, leader.Actor);
 					kickStuck = 0;
 				}
 
@@ -874,7 +885,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					// The end of "makeWay": stop the leader for position record next tick
 					// set "makeWay" to -1 to inform that squad just make way for leader
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					FinishRecovery(owner, leader.Actor);
 					makeWay = -1;
 				}
 

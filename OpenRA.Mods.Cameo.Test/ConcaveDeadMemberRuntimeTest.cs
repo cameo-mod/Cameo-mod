@@ -309,6 +309,28 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// Both distant members must advance together. The unslotted joiner
 		// is closer, so it waits with the near member instead of racing ahead.
+		[Test]
+		public void RecoveryStopInvalidatesLeaderAndFollowerOrders()
+		{
+			var f = new Fixture(50);
+			var guide = f.AddMember(Anchor);
+			var peer = f.AddMember(Anchor + new WVec(1024, 0, 0));
+			var march = new GroundUnitsAttackMoveStateCA();
+			Set(march, "leaderOrderActor", guide);
+			Set(march, "leaderOrderCell", new CPos(5, 6));
+			Set(march, "leaderWaiting", true);
+			var orders = (IDictionary)Get(march, "formationOrders");
+			orders.Add(peer, Activator.CreateInstance(orders.GetType().GetGenericArguments()[1]));
+
+			march.FinishRecovery(f.Squad, guide);
+
+			Assert.That(f.Bot.Orders.Single().OrderString, Is.EqualTo("Stop"));
+			Assert.That(Get(march, "leaderOrderActor"), Is.Null);
+			Assert.That(Get(march, "leaderOrderCell"), Is.Null);
+			Assert.That(Get(march, "leaderWaiting"), Is.False);
+			Assert.That(orders.Count, Is.Zero);
+		}
+
 		sealed class OrderBudget(int limit) : IBotActionBudget
 		{
 			public int Attempts { get; private set; }
