@@ -583,12 +583,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// Choose followers after removals and leader selection. A former
 		// follower may now be the guide and must keep its forward order.
 		internal static Actor[] RecoveryFollowers(SquadCA owner, Actor guide) =>
-			owner.Units.Where(u => u.Actor != guide).Select(u => u.Actor).ToArray();
+			owner.Units.Where(u => u.Actor != guide && CanRecover(u.Actor)).Select(u => u.Actor).ToArray();
+
+		internal static bool CanRecover(Actor actor) => actor.CurrentActivity?.ActivityType != OpenRA.Activities.ActivityType.Attack
+			|| !IsAttackingAndTryAttack(actor).IsFiring;
 
 		internal Order RecoveryStop(Actor guide)
 		{
 			ForgetMarchOrders();
-			return new Order("Stop", guide, false);
+			return CanRecover(guide) ? new Order("Stop", guide, false) : null;
 		}
 
 		// "The fight is on" — ONE definition shared by contact-first all-in (this state) and the
@@ -820,7 +823,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				var stopUnits = new List<Actor>();
 
 				// Check if it is the leader stuck
-				if (leader.Actor.CenterPosition == leader.WPos && !IsAttackingAndTryAttack(leader.Actor).IsFiring)
+				if (leader.Actor.CenterPosition == leader.WPos && CanRecover(leader.Actor))
 				{
 					stopUnits.Add(leader.Actor);
 
@@ -841,9 +844,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						if (u.Actor == leader.Actor)
 							continue;
 
-						// If unit that is not in valid distance from leader nor firing at enemy,
-						// we will check if it can reach the leader, or stuck due to unknow reason
+						// A stationary gunner may be holding range rather than stuck.
 						if ((u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared >= 5 * occupiedArea
+							&& CanRecover(u.Actor)
 							&& (u.Actor.CenterPosition == u.WPos
 							|| !AIUtils.PathExist(u.Actor, leader.Actor.Location, leader.Actor)))
 						{
@@ -869,7 +872,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				{
 					leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor);
 					leader.WPos = leader.Actor.CenterPosition;
-					owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+					if (CanRecover(leader.Actor))
+						owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
 					if (stopUnits.Count > 0)
 						owner.Bot.QueueOrder(new Order("Stop", null, false, groupedActors: stopUnits.ToArray()));
 
@@ -885,7 +889,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor);
 
 					// The end of "kickStuck": stop the leader for position record next tick
-					owner.Bot.QueueOrder(RecoveryStop(leader.Actor));
+					if (RecoveryStop(leader.Actor) is { } stop)
+						owner.Bot.QueueOrder(stop);
 					kickStuck = 0;
 				}
 
@@ -900,7 +905,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					var others = RecoveryFollowers(owner, leader.Actor);
 					if (others.Length > 0)
 						owner.Bot.QueueOrder(new Order("Scatter", null, false, groupedActors: others));
-					owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+					if (CanRecover(leader.Actor))
+						owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
 					makeWay--;
 				}
 				else if (makeWay == 1)
@@ -910,7 +916,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					// The end of "makeWay": stop the leader for position record next tick
 					// set "makeWay" to -1 to inform that squad just make way for leader
-					owner.Bot.QueueOrder(RecoveryStop(leader.Actor));
+					if (RecoveryStop(leader.Actor) is { } stop)
+						owner.Bot.QueueOrder(stop);
 					makeWay = -1;
 				}
 

@@ -309,6 +309,28 @@ namespace OpenRA.Mods.Cameo.Test
 
 		// Both distant members must advance together. The unslotted joiner
 		// is closer, so it waits with the near member instead of racing ahead.
+		sealed class FiringActivity : OpenRA.Activities.Activity
+		{
+			public FiringActivity() => ActivityType = OpenRA.Activities.ActivityType.Attack;
+		}
+
+		[Test]
+		public void RecoveryLeavesGunnersInPlaceUntilFiringEnds()
+		{
+			var f = new Fixture(50);
+			var guide = f.AddMember(Anchor);
+			var gunner = f.AddMember(Anchor + new WVec(20000, 0, 0));
+			var march = new GroundUnitsAttackMoveStateCA();
+			SetProp(gunner, "CurrentActivity", new FiringActivity());
+			Assert.That(GroundUnitsAttackMoveStateCA.CanRecover(gunner), Is.False);
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, guide), Is.Empty);
+			Assert.That(march.RecoveryStop(gunner), Is.Null);
+
+			SetProp(gunner, "CurrentActivity", null);
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, guide), Is.EqualTo(new[] { gunner }));
+			Assert.That(march.RecoveryStop(gunner).Subject, Is.SameAs(gunner));
+		}
+
 		[Test]
 		public void RecoveryUsesSurvivorsAndExcludesTheNewGuide()
 		{
