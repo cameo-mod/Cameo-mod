@@ -96,6 +96,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return distanceSquaredToWaypoint < 16 || tick > lastWaypointUpdateTick + 625;
 		}
 
+		// The leader is excluded from frontline orders. A solo unit has no escort to wait for.
+		public static bool NeedsEscort(SquadCAType type, bool formationEnabled, long occupiedArea,
+			int leadCells, int bandCells, bool waiting, long nearestSq)
+		{
+			return type == SquadCAType.Rush && formationEnabled && nearestSq != long.MaxValue
+				&& nearestSq > EscortRadiusSquared(occupiedArea, leadCells, bandCells, waiting);
+		}
+
 		// Never stop inside the fallback catch-up radius: without a frontline,
 		// units closer than that receive no order to approach the leader.
 		public static long EscortRadiusSquared(long occupiedArea, int leadCells, int bandCells, bool waiting)

@@ -30,6 +30,29 @@ namespace OpenRA.Mods.Cameo.Test
 				Is.EqualTo(cellsSquared * cellSquared));
 		}
 
+		[Test]
+		public void IsolatedRushLeaderWaitsUntilEscortClosesOrKickOverrides()
+		{
+			const long cellSquared = 1024L * 1024;
+			bool NeedsEscort(int cells, bool waiting) => MarchEvalCA.NeedsEscort(
+				SquadCAType.Rush, true, 40 * cellSquared, 6, 2, waiting, cells * cells * cellSquared);
+
+			Assert.That(MarchEvalCA.LeaderWaitLatches(NeedsEscort(12, false), false), Is.True);
+			Assert.That(MarchEvalCA.LeaderWaitHolds(NeedsEscort(10, true), false), Is.True);
+			Assert.That(MarchEvalCA.LeaderWaitHolds(NeedsEscort(8, true), false), Is.False);
+			Assert.That(MarchEvalCA.LeaderWaitLatches(NeedsEscort(10, false), false), Is.False);
+			Assert.That(MarchEvalCA.LeaderWaitHolds(NeedsEscort(12, true), true), Is.False);
+		}
+
+		[TestCase(SquadCAType.Rush, true, long.MaxValue)]
+		[TestCase(SquadCAType.Rush, false, 144L * 1024 * 1024)]
+		[TestCase(SquadCAType.Guerrilla, true, 144L * 1024 * 1024)]
+		[TestCase(SquadCAType.Harass, true, 144L * 1024 * 1024)]
+		public void EscortCheckIgnoresSoloDisabledAndRaidingUnits(SquadCAType type, bool enabled, long nearestSq)
+		{
+			Assert.That(MarchEvalCA.NeedsEscort(type, enabled, 40L * 1024 * 1024, 6, 2, false, nearestSq), Is.False);
+		}
+
 		// Hotspot #2 (2026-10-04): GroundUnitsAttackMoveStateCA's decisions — the stuck
 		// detector truth table, the make-way-before-kick escalation, the leader-wait
 		// latch, route params (incl. the laziness contract on the random draw),
