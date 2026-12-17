@@ -323,6 +323,20 @@ namespace OpenRA.Mods.CA.Traits
 					e.ReadyPrime = now;
 					Dev(e, now, "ready", $"tR={e.ReadyTick} hold={(e.DemandHold ? 1 : 0)}");
 					ExpirePrefetchedRelaxed(e, now);
+					// Construction can finish after a new crawl link has brought a field
+					// into reach. Do not spend the ready item on a stale home-base site
+					// before the new anchor has had its first legal placement pass.
+					var preferred = PreferredAnchor(law, demand);
+					if (RefinerySiteSearchLogic.RefreshForAnchor(preferred, e.Best.Count == 0 ? null : e.Best[0].Claim?.Anchor))
+					{
+						e.Best.Clear();
+						e.Relaxed.Clear();
+						e.InO3R = false;
+						e.Anchors = null;
+						e.StrictDone = false;
+						UpdateMask(e);
+						watchStale = true;
+					}
 				}
 			}
 
@@ -634,6 +648,14 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		CPos? PreferredAnchor(IBotExpansionTargetProvider law, ExpansionDemand demand)
+		{
+			if (demand?.ReservedClaim is { } reserved && law.RefineryAnchorReserved(reserved.Anchor, demand))
+				return reserved.Anchor;
+
+			return demand == null && baseBuilder.RequestedRefineries.Count == 0 && law.WantsRefineryAtExpansionTarget ? law.RefineryClaimTarget : null;
+		}
+
 		// O-1 + O-2: one charged step (an anchor's preparation, or one annulus cell). False = the pass is done.
 		bool StepClaims(IBotExpansionTargetProvider law, Episode e, ExpansionDemand demand, int now, ref int units)
 		{
@@ -653,9 +675,19 @@ namespace OpenRA.Mods.CA.Traits
 				var requestRef = demand?.Mcv ?? BaseBuilderQueueEvalCA.FirstRequestedRefinery(baseBuilder.RequestedRefineries);
 				CPos? near = requestRef != null && baseBuilder.RequestedRefineries.TryGetValue(requestRef, out var request)
 					? request.ConyardLoc : null;
+				// Only promote a claim the planner still offers. An MCV reservation
+				// or an explicit yard request always keeps its own priority.
+				var priority = o1 == null && near == null ? PreferredAnchor(law, demand) : null;
 				foreach (var claim in law.PeekRefineryClaims(near))
-					if (claim.Anchor != o1)
+				{
+					if (claim.Anchor == o1)
+						continue;
+
+					if (claim.Anchor == priority)
+						e.Anchors.Insert(0, claim);
+					else
 						e.Anchors.Add(claim);
+				}
 
 				e.AnchorIndex = 0;
 				e.Annulus = null;
@@ -813,7 +845,11 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				}
 
-				Offer(e, cell, new RefinerySiteScore(1, 0, law.RefineryResourceGap(e.ItemName, cell), 0, cell.X, cell.Y), null, now);
+				// Random provider samples have no field reservation. Leave wider sites
+				// to the ordered fallback scan instead of accepting arbitrary base cells.
+				var gap = law.RefineryResourceGap(e.ItemName, cell);
+				if (RefinerySiteSearchLogic.AdmitSample(gap))
+					Offer(e, cell, new RefinerySiteScore(1, 0, gap, 0, cell.X, cell.Y), null, now);
 			}
 		}
 

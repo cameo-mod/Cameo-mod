@@ -124,6 +124,11 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public static class RefinerySiteSearchLogic
 	{
+		internal static bool RefreshForAnchor(CPos? preferred, CPos? cached) => preferred.HasValue && cached != preferred;
+
+		// Chebyshev distance between footprint and resource tiles, allowing one empty cell.
+		internal static bool AdmitSample(int gap) => gap >= 0 && gap <= 2;
+
 		/// <summary>K, the size of the best-so-far list (sec 3.4).</summary>
 		public const int K = 4;
 
