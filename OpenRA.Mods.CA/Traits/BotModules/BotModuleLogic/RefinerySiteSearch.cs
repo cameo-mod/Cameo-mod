@@ -22,8 +22,8 @@ namespace OpenRA.Mods.CA.Traits
 	/// REFSCAN D-5 (design _12 3be85dba + ERRATUM_01 9c33a59b + IMPL_DOC_NOTES_01 ac106581; TREATMENT arm only):
 	/// the site-first anytime refinery search. One episode per law refinery item in a building queue: it
 	/// searches while the item is in production under a per-visit unit cap, keeps the K best legal sites and
-	/// reserves the best one (mask + anchor), and at READY places from the bot module tick — live recheck,
-	/// next-best, then the deadline phase — so nothing on the READY-to-placed path waits on WaitTicks, a park,
+	/// reserves the best one (mask + anchor), and at READY places from the bot module tick â€” live recheck,
+	/// next-best, then the deadline phase â€” so nothing on the READY-to-placed path waits on WaitTicks, a park,
 	/// the force or a relist. Synced bot code: integer ticks and units, ActorID / (d2, X, Y) / score orders and
 	/// one keyed RNG stream with counted draws. Owned by <see cref="BaseBuilderBotModuleCA"/>, pumped from its
 	/// BotTick before the queue managers run. Inert (no episode, empty mask) unless the law provider publishes
@@ -87,6 +87,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// READY timeline (sec 4).
 			public int? ReadyTick;
+#if CAMEO_DEV_LOGGING
+			public int NextHoldLogTick;
+#endif
 			public int? ReadyPrime;
 			public CPos? LastPreferred;
 			public bool DemandHold;
@@ -127,7 +130,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool watchStale;
 		MersenneTwister rng;
 
-		// REF-DEMAND-01: the law of the running Pump — the spacing source of every legality check made in it.
+		// REF-DEMAND-01: the law of the running Pump â€” the spacing source of every legality check made in it.
 		IBotExpansionTargetProvider pumpLaw;
 
 		public RefinerySiteSearch(BaseBuilderBotModuleCA baseBuilder, World world, Player player, IResourceLayer resourceLayer)
@@ -141,7 +144,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Open episodes (tests and DEV records).</summary>
 		public int OpenEpisodes => episodes.Count;
 
-		/// <summary>True iff an open episode owns this queue item — the queue sweep must not place it.</summary>
+		/// <summary>True iff an open episode owns this queue item â€” the queue sweep must not place it.</summary>
 		public bool Owns(ProductionItem item) => item != null && byItem.ContainsKey(item);
 
 		/// <summary>
@@ -345,6 +348,8 @@ namespace OpenRA.Mods.CA.Traits
 					Search(law, settings, e, demand, now, ref units, false);
 				}
 
+				LogHold(e, now, "await_deployment");
+
 				UpdateMask(e);
 				return;
 			}
@@ -366,7 +371,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 			}
 
-			// Sec 4.2 step 4: the duplicate guard — no re-issue before t_order + L_o*.
+			// Sec 4.2 step 4: the duplicate guard â€” no re-issue before t_order + L_o*.
 			if (e.Outstanding == null)
 			{
 				// A crawl can reach a field before or after READY. Refresh only on
@@ -387,7 +392,7 @@ namespace OpenRA.Mods.CA.Traits
 				e.LastPreferred = preferred;
 				if (!TryPlace(bot, law, settings, e, demand, now, handoffVisit ? null : RefineryPlacedVia.DeadlinePhase))
 				{
-					// Sec 4.3: the deadline phase — the search runs on at the deadline cap; a find places at once.
+					// Sec 4.3: the deadline phase â€” the search runs on at the deadline cap; a find places at once.
 					units = Math.Max(units, settings.DeadlineVisitUnits);
 					Search(law, settings, e, demand, now, ref units, true);
 					if (!TryPlace(bot, law, settings, e, demand, now, RefineryPlacedVia.DeadlinePhase)
@@ -403,6 +408,8 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			e.HandoffDone = true;
+
+			LogHold(e, now, e.FallbackExhausted ? "fallback_exhausted" : "search_pending");
 
 			// Sec 4.3 / E-2: v_last is the last visit with v + L_o* <= t_R' + 75, from the real visit schedule;
 			// "held a reserved site at v_last" = an order outstanding when that visit ends.
@@ -449,7 +456,7 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		// Sec 3.4 / N-b: Best[0], then dirty members, then one rotated member — each one unit.
+		// Sec 3.4 / N-b: Best[0], then dirty members, then one rotated member â€” each one unit.
 		void Revalidate(IBotExpansionTargetProvider law, Episode e, int now, ref int units)
 		{
 			if (e.Best.Count == 0)
@@ -612,7 +619,7 @@ namespace OpenRA.Mods.CA.Traits
 			e.Relaxed.Clear();
 		}
 
-		// Sec 3.3: the cyclic candidate stream — the O-1 + O-2 pass (anchors re-peeked at pass start, each
+		// Sec 3.3: the cyclic candidate stream â€” the O-1 + O-2 pass (anchors re-peeked at pass start, each
 		// annulus in (d2, X, Y) order), then O-3 : R at 1 : 1 for a bounded number of visits, then again.
 		void Search(IBotExpansionTargetProvider law, RefinerySiteSearchSettings settings, Episode e, ExpansionDemand demand,
 			int now, ref int units, bool deadline)
@@ -822,7 +829,7 @@ namespace OpenRA.Mods.CA.Traits
 				PromoteRelaxed(e, now);
 		}
 
-		// R: seeded samples — a provider uniformly from the ActorID-ordered list, then a cell uniformly in its
+		// R: seeded samples â€” a provider uniformly from the ActorID-ordered list, then a cell uniformly in its
 		// reach square. Every draw is counted; the provider list is an S-class snapshot taken per chunk.
 		void StepSamples(IBotExpansionTargetProvider law, Episode e, int now, int chunk)
 		{
@@ -857,8 +864,8 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
-		// Sec 3.4: the mask covers the reserved site (the outstanding order's cell, else Best[0]) — its footprint
-		// and dock cells — and its class-0 anchor is held against every other episode.
+		// Sec 3.4: the mask covers the reserved site (the outstanding order's cell, else Best[0]) â€” its footprint
+		// and dock cells â€” and its class-0 anchor is held against every other episode.
 		void UpdateMask(Episode e)
 		{
 			var site = e.Outstanding ?? (e.Best.Count > 0 ? e.Best[0] : null);
@@ -926,11 +933,32 @@ namespace OpenRA.Mods.CA.Traits
 			return result;
 		}
 
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void LogHold(Episode e, int now, string reason)
+		{
+#if CAMEO_DEV_LOGGING
+			if (e.SelfCancelled || !e.ReadyTick.HasValue || e.Outstanding != null || now < e.NextHoldLogTick)
+				return;
+
+			e.NextHoldLogTick = now + 250;
+			Dev(e, now, reason, "");
+#endif
+		}
+
 		// Sec 8: the per-event DEV record (DEV build only; the official build carries no dev logging).
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void Dev(Episode e, int now, string evt, string fields)
 		{
 #if CAMEO_DEV_LOGGING
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink?.Enabled == true)
+				sink.Commit(BotDecisionLine.Begin("decision", now, "base_builder")
+					.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_search")
+					.Long("search_id", e.Key).Long("producer", e.Producer.ActorID).Str("item", e.ItemName)
+					.Str("reason", evt).Int("ready_age", e.ReadyTick.HasValue ? now - e.ReadyTick.Value : -1)
+					.Int("candidates", e.Best.Count).Int("relaxed", e.Relaxed.Count).Bool("strict_done", e.StrictDone)
+					.Bool("fallback_exhausted", e.FallbackExhausted).Str("detail", fields));
+
 			Log.Write("debug", $"AI ({player.ClientIndex}): REFSCAN ep={e.Key} {evt} item={e.ItemName} producer={e.Producer.ActorID} tick={now} {fields}");
 #endif
 		}
