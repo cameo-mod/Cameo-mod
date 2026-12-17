@@ -14,7 +14,7 @@ if "!ENGINE_DIRECTORY!" == "" goto badconfig
 set TEMPLATE_DIR=%CD%
 if not exist %ENGINE_DIRECTORY%\bin\OpenRA.exe goto noengine
 >nul find %ENGINE_VERSION% %ENGINE_DIRECTORY%\VERSION || goto noengine
-if /I "!MOD_ID!"=="cameo" if exist "%~dp0launch-dev.cmd" echo [Cameo] Standard launch. For AI decision logs use launch-dev.cmd and host a live DEV game.
+if /I "%MOD_ID:"=%"=="cameo" if exist "%~dp0launch-dev.cmd" echo [Cameo] Standard build cannot record AI decision logs, even with the checkbox enabled. Use launch-dev.cmd and host a new live game.
 cd %ENGINE_DIRECTORY%
 
 bin\OpenRA.exe Game.Mod=%MOD_ID% Engine.EngineDir=".." Engine.LaunchPath="%TEMPLATE_LAUNCHER%" Engine.ModSearchPaths="%MOD_SEARCH_PATHS%"  "%*"

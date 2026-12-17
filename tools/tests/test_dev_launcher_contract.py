@@ -1,5 +1,8 @@
 """DEV-ASM-01 contract: the DEV launcher, the C1/C2 checks and the release side. Text-level only (no build, no launch)."""
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,6 +14,33 @@ def text(relative):
 
 
 class DevLauncherContractTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "requires cmd.exe")
+    def test_standard_notice_handles_quoted_config_and_overrides(self):
+        launcher = text("launch-game.cmd")
+        # Run only config parsing and the notice, never the engine command.
+        prefix = launcher.split("set TEMPLATE_LAUNCHER=", 1)[0]
+        notice = next(line for line in launcher.splitlines() if "echo [Cameo]" in line)
+        self.assertNotIn("OpenRA.exe", prefix + notice)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "notice.cmd").write_text(prefix + notice + "\nexit /b 0\n", encoding="ascii")
+            (root / "mod.config").write_text('MOD_ID="cameo"\n', encoding="ascii")
+            dev = root / "launch-dev.cmd"
+            dev.touch()
+            for override, available, expected in [(None, True, True), ("CAMEO", True, True),
+                                                   ('"cameo-dev"', True, False), ("cameo", False, False)]:
+                with self.subTest(override=override, available=available):
+                    if override:
+                        (root / "user.config").write_text(f"MOD_ID={override}\n", encoding="ascii")
+                    if not available:
+                        dev.unlink()
+                    result = subprocess.run(["cmd.exe", "/d", "/c", "notice.cmd"], cwd=root,
+                                            capture_output=True, text=True, timeout=5)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual("cannot record AI decision logs" in result.stdout, expected)
+                    if expected:
+                        self.assertIn("launch-dev.cmd", result.stdout)
+
     def test_launcher_builds_the_dev_entry_point_and_starts_the_dev_mod(self):
         cmd = text("launch-dev.cmd")
         self.assertIn("tools\\dev\\launch_dev.ps1", cmd)
