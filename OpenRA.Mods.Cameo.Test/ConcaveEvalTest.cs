@@ -205,6 +205,15 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void SlowOutlierCannotHoldTheWaveIndefinitely()
+		{
+			long[] distances = [8000, 1000, 0];
+			int[] speeds = [40, 100, 100];
+			Assert.That(ConcaveEvalCA.CommitDelays(distances, speeds, false, 60), Is.EqualTo(new[] { 0, 60, 60 }));
+			Assert.That(ConcaveEvalCA.CommitDelays(distances, speeds, true, 60), Is.EqualTo(new[] { 0, 0, 0 }));
+		}
+
+		[Test]
 		public void UnderFireCommitsEveryoneWithoutDelay()
 		{
 			var delays = ConcaveEvalCA.CommitDelays(new long[] { 8000, 3000, 0 }, new[] { 40, 71, 71 }, true);
