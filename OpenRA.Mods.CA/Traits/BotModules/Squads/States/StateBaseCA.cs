@@ -170,12 +170,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		protected static (bool IsFiring, bool TryAttacking) IsAttackingAndTryAttack(Actor a)
 		{
-			if (a.IsIdle)
+			return AttackStatus(a, a.CurrentActivity);
+		}
+
+		protected static (bool IsFiring, bool TryAttacking) AttackStatus(Actor a, Activity activity)
+		{
+			if (activity == null)
 				return (false, false);
 
 			var isFiring = false;
 			var tryAttacking = false;
-			var activity = a.CurrentActivity;
 			var type = activity.ActivityType;
 
 			var arms = a.TraitsImplementing<Armament>();

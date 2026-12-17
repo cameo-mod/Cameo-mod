@@ -585,8 +585,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		internal static Actor[] RecoveryFollowers(SquadCA owner, Actor guide) =>
 			owner.Units.Where(u => u.Actor != guide && CanRecover(u.Actor)).Select(u => u.Actor).ToArray();
 
-		internal static bool CanRecover(Actor actor) => actor.CurrentActivity?.ActivityType != OpenRA.Activities.ActivityType.Attack
-			|| !IsAttackingAndTryAttack(actor).IsFiring;
+		internal static bool CanRecover(Actor actor)
+		{
+			// AttackMove itself is Move. Only the active child can be firing;
+			// a queued attack behind a move must not prevent recovery.
+			var activity = actor.CurrentActivity;
+			if (activity is OpenRA.Mods.Common.Activities.AttackMoveActivity)
+				activity = activity.ChildActivity;
+
+			return activity?.ActivityType != OpenRA.Activities.ActivityType.Attack || !AttackStatus(actor, activity).IsFiring;
+		}
 
 		internal Order RecoveryStop(Actor guide)
 		{

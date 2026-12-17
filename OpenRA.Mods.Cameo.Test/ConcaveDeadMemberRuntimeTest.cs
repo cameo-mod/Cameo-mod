@@ -315,6 +315,23 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void RecoveryChecksCurrentAttackMoveChildAndAllowsPursuit()
+		{
+			var f = new Fixture(50);
+			var gunner = f.AddMember(Anchor);
+			var march = new AttackMoveActivity(gunner, () => null);
+			SetProp(gunner, "CurrentActivity", march);
+			Assert.That(GroundUnitsAttackMoveStateCA.CanRecover(gunner), Is.True);
+
+			var attack = new FiringActivity();
+			march.QueueChild(attack);
+			Assert.That(GroundUnitsAttackMoveStateCA.CanRecover(gunner), Is.False);
+
+			attack.QueueChild(new AttackMoveActivity(gunner, () => null));
+			Assert.That(GroundUnitsAttackMoveStateCA.CanRecover(gunner), Is.True);
+		}
+
+		[Test]
 		public void RecoveryLeavesGunnersInPlaceUntilFiringEnds()
 		{
 			var f = new Fixture(50);
