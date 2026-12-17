@@ -4115,8 +4115,18 @@ namespace OpenRA.Mods.CA.Traits
 			barracksBuildings.Dispose();
 		}
 
+		internal static bool DeploysAsRefinery(ActorInfo source, ActorInfo destination) =>
+			!source.HasTraitInfo<BuildingInfo>() && destination.HasTraitInfo<RefineryInfo>();
+
 		void IBotSuggestRefineryProduction.RequestLocation(CPos refineryLocation, CPos conyardLocation, Actor expandActor)
 		{
+			// Mobile refineries (including Yuri's Slave Miner) share the expansion
+			// manager with construction vehicles. Their deployment supplies the refinery.
+			if (expandActor.Info.TraitInfoOrDefault<TransformsInfo>()?.IntoActor is string target
+				&& world.Map.Rules.Actors.TryGetValue(target, out var destination)
+				&& DeploysAsRefinery(expandActor.Info, destination))
+				return;
+
 			if (ResourceMapModule == null)
 			{
 				RequestedRefineries[expandActor] = (conyardLocation, refineryLocation);

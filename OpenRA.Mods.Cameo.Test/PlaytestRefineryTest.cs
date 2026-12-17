@@ -12,12 +12,25 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
 	[TestFixture]
 	public class PlaytestRefineryTest
 	{
+		[Test]
+		public void MobileRefinerySuppliesItsOwnExpansionButConstructionVehicleDoesNot()
+		{
+			var miner = new ActorInfo("miner", new TransformsInfo());
+			var refinery = new ActorInfo("refinery", new BuildingInfo(), new RefineryInfo());
+			var mcv = new ActorInfo("mcv", new TransformsInfo());
+			var yard = new ActorInfo("yard", new BuildingInfo(), new TransformsInfo());
+			Assert.That(BaseBuilderBotModuleCA.DeploysAsRefinery(miner, refinery), Is.True);
+			Assert.That(BaseBuilderBotModuleCA.DeploysAsRefinery(mcv, yard), Is.False);
+			Assert.That(BaseBuilderBotModuleCA.DeploysAsRefinery(yard, mcv), Is.False);
+		}
+
 		[Test]
 		public void SameFootprintCanChangeClaimWithoutStealingAnotherSearchesField()
 		{
