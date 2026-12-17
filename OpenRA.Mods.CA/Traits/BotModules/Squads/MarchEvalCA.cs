@@ -96,6 +96,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return distanceSquaredToWaypoint < 16 || tick > lastWaypointUpdateTick + 625;
 		}
 
+		// Never stop inside the fallback catch-up radius: without a frontline,
+		// units closer than that receive no order to approach the leader.
+		public static long EscortRadiusSquared(long occupiedArea, int leadCells, int bandCells, bool waiting)
+		{
+			var radius = 1024L * (leadCells + (waiting ? 0 : bandCells));
+			// Keep a distinct latch radius even when the squad-size floor dominates.
+			return Math.Max((waiting ? 2 : 3) * occupiedArea, radius * radius);
+		}
+
 		/// <summary>The leader-wait latch's arm half (AR-S hysteresis): a member
 		/// trailing beyond the wait radius stops the leader, unless a kick episode is
 		/// driving it.</summary>

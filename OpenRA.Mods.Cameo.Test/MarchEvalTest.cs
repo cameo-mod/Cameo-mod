@@ -18,6 +18,18 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class MarchEvalTest
 	{
+		[TestCase(20, false, 64)]
+		[TestCase(20, true, 40)]
+		[TestCase(40, false, 120)]
+		[TestCase(40, true, 80)]
+		[TestCase(10, true, 36)]
+		public void EscortRadiusRespectsCatchUpFloor(int count, bool waiting, int cellsSquared)
+		{
+			const long cellSquared = 1024L * 1024;
+			Assert.That(MarchEvalCA.EscortRadiusSquared(count * cellSquared, 6, 2, waiting),
+				Is.EqualTo(cellsSquared * cellSquared));
+		}
+
 		// Hotspot #2 (2026-10-04): GroundUnitsAttackMoveStateCA's decisions — the stuck
 		// detector truth table, the make-way-before-kick escalation, the leader-wait
 		// latch, route params (incl. the laziness contract on the random draw),

@@ -936,6 +936,20 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// "leaderWaitCheck" to see if leader should wait squad members that left behind.
 			var leaderStopCheck = leader.Actor.CenterPosition == leader.WPos;
 			var leaderWaitCheck = owner.Units.Any(u => (u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared > occupiedArea * 5);
+			// The leader is excluded from frontline formation orders. Avoid sending it
+			// into contact alone while the rest of a large assault is still marching.
+			var marchInfo = owner.SquadManager.Info;
+			var isolatedLeader = false;
+			if (!leaderWaitCheck && owner.Units.Count > 1 && marchInfo.UseFormationHysteresis
+				&& marchInfo.FormationMovement && owner.Type == SquadCAType.Rush)
+			{
+				var escortRadiusSq = MarchEvalCA.EscortRadiusSquared(occupiedArea, marchInfo.FormationMaxLeadCells,
+					marchInfo.FormationHoldHysteresisCells, leaderWaiting);
+				isolatedLeader = escortRadiusSq < occupiedArea * 5 && !owner.Units.Any(u => u.Actor != leader.Actor
+					&& (u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared <= escortRadiusSq)
+					&& !IsAttackingAndTryAttack(leader.Actor).IsFiring;
+				leaderWaitCheck |= isolatedLeader;
+			}
 
 			// To find out the stuck problem of the squad and deal with it.
 			// 1. If leader cannot move and leader should wait, there may be squad members stuck.
@@ -1055,7 +1069,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
 				}
 				else if (leaderWaiting && !MarchEvalCA.LeaderWaitHolds(
-					owner.Units.Any(u => (u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared > occupiedArea * 3),
+					isolatedLeader || owner.Units.Any(u => (u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared > occupiedArea * 3),
 					kickStuck > 0))
 				{
 					leaderWaiting = false;
