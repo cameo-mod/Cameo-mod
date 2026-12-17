@@ -2117,6 +2117,11 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		readonly Dictionary<object, uint> episodes = [];
 		readonly HashSet<object> readyAnnounced = [];
+#if CAMEO_DEV_LOGGING
+		readonly HashSet<object> refinerySweeps = [];
+
+		public bool FirstRefinerySweep(object item) => episodes.ContainsKey(item) && refinerySweeps.Add(item);
+#endif
 		readonly Dictionary<uint, (object ItemRef, string Item, BotQueueTransitionKind Kind, BotQueueTransitionReason Reason)> last = [];
 		uint nextEpisode = 1;
 
@@ -2134,6 +2139,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			episodes.Remove(item);
 			readyAnnounced.Remove(item);
+#if CAMEO_DEV_LOGGING
+			refinerySweeps.Remove(item);
+#endif
 		}
 
 		/// <summary>True the first time a Done head item is announced — once per item instance.</summary>

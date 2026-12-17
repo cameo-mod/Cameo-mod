@@ -1338,6 +1338,21 @@ namespace OpenRA.Mods.CA.Traits
 				// REPLAY-HEALTH-LOGGER (F3): Ready also comes from the probe — the exact tick
 				// the head item flips Done, not this cooldown-gated sweep.
 
+#if CAMEO_DEV_LOGGING
+				// The Ready probe runs before cooldown and latch gates. Record when
+				// the ordinary sweep actually reaches this head, before demand holds.
+				if (queueEpisodes != null && QueueCategoryOf(currentBuilding.Item) == BuildingType.Refinery
+					&& queueEpisodes.FirstRefinerySweep(currentBuilding))
+				{
+					var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+					if (sink?.Enabled == true)
+						sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
+							.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_sweep")
+							.Str("reason", "first_ready_visit").Str("item", currentBuilding.Item)
+							.Long("producer", queue.Actor.ActorID).Long("episode", queueEpisodes.EpisodeOf(currentBuilding)));
+				}
+#endif
+
 				// ECON-A (§4 Ready-hold): a bound demand item sits at Queue[0] until its MCV deploys —
 				// returning false holds it without spending failure budget (the same mechanic the REF-1
 				// crawl hold and the BP-2 front/back hold use below). One held item per queue is the

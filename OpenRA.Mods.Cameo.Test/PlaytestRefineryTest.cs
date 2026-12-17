@@ -19,6 +19,24 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class PlaytestRefineryTest
 	{
+#if !CAMEO_DEV_TEST_COMPILE
+		[Test]
+		public void FirstSweepIsIndependentOfReadyAndBoundedToObservedEpisode()
+		{
+			var tracker = new BotQueueEpisodeTracker();
+			var item = new object();
+			Assert.That(tracker.FirstRefinerySweep(item), Is.False);
+			tracker.BeginEpisode(item);
+			Assert.That(tracker.AnnounceReady(item), Is.True);
+			Assert.That(tracker.FirstRefinerySweep(item), Is.True);
+			Assert.That(tracker.FirstRefinerySweep(item), Is.False);
+			tracker.EndEpisode(item);
+			Assert.That(tracker.FirstRefinerySweep(item), Is.False);
+			tracker.BeginEpisode(item);
+			Assert.That(tracker.FirstRefinerySweep(item), Is.True);
+		}
+#endif
+
 		[Test]
 		public void MobileRefinerySuppliesItsOwnExpansionButConstructionVehicleDoesNot()
 		{
