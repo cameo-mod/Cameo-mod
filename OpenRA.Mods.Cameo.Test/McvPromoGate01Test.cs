@@ -93,6 +93,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var paygo = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.NwPaygo.cs");
 			Assert.That(paygo, Does.Contain("return admits && (!hasYard || !McvPromoGateOn || McvGateAdmits(name));"), "only expansion MCVs; the no-yard rebuild is never held");
+			Assert.That(paygo, Does.Contain("if (!admits)\n\t\t\t\tmcvGateHeldSince = -1;"), "F1: a consult the other legs refuse ends the hold clock");
 
 			var module = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
 			Assert.That(module, Does.Contain("slots = Math.Min(slots, PromoBudget(spender));"), "a point queue's free slots are capped by the free points");
@@ -103,6 +104,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var glue = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.McvPromoGate01.cs");
 			Assert.That(glue, Does.Contain("promoBudget = McvPromoGateCA.PointBudget(spender.Points, promoCommittedNames.Count);"));
 			Assert.That(glue, Does.Contain("upgradeDone.IsUnseen(name)"), "an order the queue has not shown yet holds its point");
+			Assert.That(glue, Does.Contain("if (!promoHeldThisVisit)\n\t\t\t\tpromoHeldSince = -1;"), "F2: a visit that held nothing ends the promo hold clock");
+			Assert.That(module, Does.Contain("if (promoOn)\n\t\t\t\tPromoVisitEnd();"));
 
 			var seam = Source("mods/Cameo/Traits/UsePointsOnProduction.cs");
 			Assert.That(seam, Does.Contain("int IBotProductionPoints.Points => playerPromotions?.Points ?? 0;"));

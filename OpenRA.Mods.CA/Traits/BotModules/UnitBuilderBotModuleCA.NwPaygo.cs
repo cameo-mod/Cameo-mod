@@ -197,6 +197,10 @@ namespace OpenRA.Mods.CA.Traits
 			var admits = McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity, !McvNoCashOn);
 
 			// MCV-PROMO-GATE-01 (row mcv_promo_gate_01): an expansion MCV (a yard stands) also needs the army floor and a spare factory, or the max hold; a rebuild never waits.
+			// The hold clock counts only consults where the other legs admit: a gap without an opportunity ends it (Sonnet F1, 5c2a3c23).
+			if (!admits)
+				mcvGateHeldSince = -1;
+
 			return admits && (!hasYard || !McvPromoGateOn || McvGateAdmits(name));
 		}
 

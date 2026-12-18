@@ -2252,6 +2252,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (gateOn)
 				UpgradeGateEnd();
+
+			if (promoOn)
+				PromoVisitEnd();
 		}
 
 		void TryBuildOpeningDefense(IBot bot)

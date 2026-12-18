@@ -89,6 +89,7 @@ namespace OpenRA.Mods.CA.Traits
 		Dictionary<string, Dictionary<string, int>> promoMixThisVisit;
 		int promoBudget = -1; // per visit: -1 = not read yet
 		int promoHeldSince = -1;
+		bool promoHeldThisVisit;
 #if CAMEO_DEV_LOGGING
 		(int Points, int Committed, int Held, int Admitted, bool Exit) promoLast = (-1, -1, -1, -1, false);
 #endif
@@ -143,6 +144,17 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			promoBudget = -1;
 			promoMixThisVisit = null;
+			promoHeldThisVisit = false;
+		}
+
+		/// <summary>
+		/// End of a service visit (Sonnet F2, 5c2a3c23): the hold clock counts only visits in which a point item was held. A visit that held nothing (the held
+		/// unlock vanished, a producer came up, no free point) ends it, so a stale clock never exits a later hold at once. Per visit, not per queue (no oscillation).
+		/// </summary>
+		void PromoVisitEnd()
+		{
+			if (!promoHeldThisVisit)
+				promoHeldSince = -1;
 		}
 
 		/// <summary>
@@ -257,6 +269,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>End of one point queue's pass: a held item with nothing started starts the hold clock (a start already reset it).</summary>
 		void PromoQueueEnd(int points, int held, int admitted, bool exitUsed)
 		{
+			promoHeldThisVisit |= held > 0;
 			if (held > 0 && admitted == 0 && promoHeldSince < 0)
 				promoHeldSince = world.WorldTick;
 
