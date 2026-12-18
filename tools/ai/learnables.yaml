@@ -1622,6 +1622,66 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.lead_cells:
+        rank: 371
+        name: Lead of the crawl head over the held index, in route cells, before a new link waits (CRAWL-FRONT-01 F3, ablation row crawl_front_pace; prior 12; the lead then grows one cell per crawl.lead_decay_ticks of waiting; credit from the DEV crawl_front_pace rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFront.cs:ExpansionPlannerBotModule; CrawlFront.cs:CrawlFront
+        knob: CrawlLeadCells
+        bounds: min=2,max=40,safety_floor=2,unit=cells
+        prior: 12
+        feature_schema: S.crawl_front_gap,S.own_cover_on_route,E.outcome,personality
+        credit_metric: buildings_lost_at_head_per_link
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    crawl.lead_decay_ticks:
+        rank: 372
+        name: Ticks of waiting per extra lead cell, the exit of the crawl pace gate (CRAWL-FRONT-01 F3, ablation row crawl_front_pace; prior 150; credit from the DEV crawl_front_pace rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFront.cs:ExpansionPlannerBotModule; CrawlFront.cs:CrawlFront
+        knob: CrawlLeadDecayTicks
+        bounds: min=30,max=1500,safety_floor=30,unit=ticks
+        prior: 150
+        feature_schema: S.crawl_front_gap,S.own_cover_on_route,E.outcome,personality
+        credit_metric: buildings_lost_at_head_per_link
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    crawl.held_cover_value:
+        rank: 373
+        name: Own cover value (army plus defences near the node) a route node needs to count as held (CRAWL-FRONT-01 F3, ablation row crawl_front_pace; prior 600; credit from the DEV crawl_front_pace rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFront.cs:ExpansionPlannerBotModule; CrawlFront.cs:CrawlFront
+        knob: CrawlHeldCoverValue
+        bounds: min=100,max=6000,safety_floor=100,unit=credits
+        prior: 600
+        feature_schema: S.crawl_front_gap,S.own_cover_on_route,E.outcome,personality
+        credit_metric: buildings_lost_at_head_per_link
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    crawl.held_guard_pct:
+        rank: 374
+        name: Percent of the remembered enemy threat the own cover must reach at a route node to count as held (CRAWL-FRONT-01 F3, ablation row crawl_front_pace; prior 110; credit from the DEV crawl_front_pace rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFront.cs:ExpansionPlannerBotModule; CrawlFront.cs:CrawlFront
+        knob: CrawlHeldGuardPct
+        bounds: min=50,max=300,safety_floor=50,unit=percent
+        prior: 110
+        feature_schema: S.crawl_front_gap,S.own_cover_on_route,E.outcome,personality
+        credit_metric: buildings_lost_at_head_per_link
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     engineer.route_retry_backoff:
         rank: 118
         name: "Engineer route retry backoff: the first wait after a capture route is refused (C7 slice (b)); it doubles with each refusal up to the cap, and the cap is a bound. NOT LEARNED: no module emits a learn signal for this knob, so it cannot move; the prior is the value in play."

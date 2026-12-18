@@ -429,6 +429,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CRAWL-FRONT-01 F1: PRIOR of the learned weight of production value (queues added) in the link score, per mille (knob crawl.link_prod_weight, bounds 0-5000, learnables.yaml rank 370).")]
 		public readonly int CrawlLinkProdWeight = 1000;
 
+		[Desc("CRAWL-FRONT-01 F3 (ablation row crawl_front_pace; design CRAWL_FRONT_01_DESIGN_FABLE_02): the crawl's pace. A new link at the head waits while the head is farther ahead of the held index (the farthest sampled route node,",
+			"from the base with no gap, where the own army plus defence cover reaches CrawlHeldCoverValue and CrawlHeldGuardPct percent of the remembered enemy threat) than lead cells; the lead grows by one cell per CrawlLeadDecayTicks",
+			"of waiting, so the crawl never stops for good. It decides WHEN, never where or what. Needs UseCrawlSafety and CrawlRoute. Off = no pace gate.")]
+		public readonly bool CrawlFrontPace = false;
+
+		[Desc("CRAWL-FRONT-01 F3: PRIOR of the lead in route cells (knob crawl.lead_cells, bounds 2-40, learnables.yaml rank 371).")]
+		public readonly int CrawlLeadCells = 12;
+
+		[Desc("CRAWL-FRONT-01 F3: PRIOR of the ticks per extra lead cell, the exit of the gate (knob crawl.lead_decay_ticks, bounds 30-1500, learnables.yaml rank 372).")]
+		public readonly int CrawlLeadDecayTicks = 150;
+
+		[Desc("CRAWL-FRONT-01 F3: PRIOR of the own cover value a route node needs to count as held (knob crawl.held_cover_value, bounds 100-6000, learnables.yaml rank 373).")]
+		public readonly int CrawlHeldCoverValue = 600;
+
+		[Desc("CRAWL-FRONT-01 F3: PRIOR of the percent of the remembered enemy threat the own cover must reach at a node (knob crawl.held_guard_pct, bounds 50-300, learnables.yaml rank 374).")]
+		public readonly int CrawlHeldGuardPct = 110;
+
 		[Desc("CRAWL-LINK-01 F2: the prior of the learned commitment allowance, in credits of paid-but-unsettled link spend (clamped to 0..20000; 0 = one outstanding link at a time).")]
 		public readonly int CrawlLinkCommitAllowance = 2000;
 
@@ -6003,7 +6020,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				else
 				{
 					// A refusal of the safety gate or the route budget is not a hold on something else the bot is building: the stall clock runs (crawl_goal_commit).
-					crawlRefusalRunsClock = true;
+					// F3: a pure pace wait is a deliberate wait that decays on its own (the lead grows): the clock holds.
+					crawlRefusalRunsClock = !crawlFrontPaceRefused;
 					RecordCrawlRefusal(safetyRefusal ?? "optional_link_refused", Target);
 				}
 
@@ -6041,7 +6059,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					: crawlAllowance.AwaitingProgress > 0 ? "awaiting frontier progress"
 					: "allowance spent";
 				// The TF-1 allowance, the route park and the safety gate are budget refusals: the stall clock runs (crawl_goal_commit), so a spent allowance ends in a logged park of the goal, never in a dead crawl.
-				crawlRefusalRunsClock = true;
+				// F3: a refusal that is only the pace (allowance and commitment admit) is a deliberate wait that decays on its own: the clock holds.
+				crawlRefusalRunsClock = !(crawlFrontPaceRefused && allowanceAdmits && commitAdmits);
 				RecordCrawlRefusal(reason ?? "safety_refused", Target);
 				if (lastCrawlRefusal != reason)
 				{
@@ -6130,6 +6149,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			safetyRefusal = null;
 			safetyThreatRefused = false;
 			safetyParityRefused = false;
+			crawlFrontPaceRefused = false;
 			NoteCrawlAdmissionSource(CrawlAdmissionRule.SourceNone, 0);
 
 			// (d) the corridor watch — own buildable-area cells near the frontier->aim segment whose
@@ -6254,6 +6274,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (corridorOn)
 					RequestCrawlCorridorEscort(frontier.Value, threat, link.Cost, guards, tick);
 			}
+
+			// CRAWL-FRONT-01 F3 (row crawl_front_pace): the last input. Only WHEN; the lead grows while it waits, so it is its own exit and starts no pause clock.
+			if (!CrawlFrontPaceAdmits(guards, defences, out var paceReason))
+				return RefuseSafety(paceReason);
 
 			return true;
 		}

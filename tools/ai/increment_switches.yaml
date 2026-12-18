@@ -161,6 +161,7 @@ effect_classes:
   crawl_advance_search: capability  # CR-013 (group added with CRAWL-FIX-E review R3, already armed in ai.yaml): the crawl search walks past a legal cell that does not advance, so one non-advancing cell no longer parks the field
   crawl_link_probe: restraint  # CRAWL-FIX-E X6: a crawl link whose forward search is proven exhausted is not started (the cash stays, the QUEUE-BUSY rescue takes the lane, the target parks); with nothing else feasible the link starts as before
   crawl_link_probe_veto: restraint  # CRAWL-LINK-01 F1: a crawl link the probe proved exhausted is never started, also when nothing else is feasible (K1 off); the target parks at the claim
+  crawl_front_pace: restraint  # CRAWL-FRONT-01 F3 (design 02): a new crawl link waits while the head is more than a learned lead of cells ahead of the held index (own army + defence cover on the route); the lead grows with the wait, so it is its own exit; it only delays links the old code wanted at once, it adds nothing
   crawl_link_need: restraint  # CRAWL-FRONT-01 F1 (USER 12-18): a legal link ready or in production IS the next crawl link; otherwise one filler by a scored rule (reach per cost + production queues), power only when the target admits it; crawl_power_exempt stands down
   crawl_link_commitment: restraint  # CRAWL-LINK-01 F2 (S21 ruling 6, no hard cap): a per-bot ledger of paid links not settled by progress, kept across field switches; nothing outstanding always admits, more only within the learned allowance halved per write-off; a refused link is a TF-1 budget refusal
   crawl_link_route_progress: capability  # CRAWL-LINK-01 F5: a link that attaches a later cell of the same buildable path is progress on a detour too, so TF-1 claims and the F2 ledger settle and the crawl goes on around a cliff
@@ -788,6 +789,9 @@ groups:
   crawl_link_probe_veto:             # CRAWL-LINK-01 F1 (switch CrawlLinkProbeVeto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A). Needs crawl_link_probe. Off = K1: with nothing else feasible the exhausted link starts and lands at a base cell.
     ExpansionPlannerBotModule:
       CrawlLinkProbeVeto: true
+  crawl_front_pace:                  # CRAWL-FRONT-01 F3 (switch CrawlFrontPace). Needs UseCrawlSafety and CrawlRoute (armed in ai.yaml). Off = no pace gate.
+    ExpansionPlannerBotModule:
+      CrawlFrontPace: true
   crawl_link_need:                   # CRAWL-FRONT-01 F1 (switch CrawlLinkNeed). Needs CrawlAdvanceOnly (armed in ai.yaml). Off = cheapest power plant first, else the cheapest other legal link.
     ExpansionPlannerBotModule:
       CrawlLinkNeed: true

@@ -4819,6 +4819,12 @@ Player:
 		CrawlLinkNeed: true
 		CrawlLinkReachWeight: 1000
 		CrawlLinkProdWeight: 1000
+		# CRAWL-FRONT-01 F3 (ablation row crawl_front_pace; design CRAWL_FRONT_01_DESIGN_FABLE_02): the crawl's pace. A new link waits while the head is more than lead cells ahead of the held index (own army + defence cover at a route node, from the base with no gap); the lead grows one cell per CrawlLeadDecayTicks (the exit). WHEN only. Needs UseCrawlSafety and CrawlRoute.
+		CrawlFrontPace: true
+		CrawlLeadCells: 12
+		CrawlLeadDecayTicks: 150
+		CrawlHeldCoverValue: 600
+		CrawlHeldGuardPct: 110
 		CrawlLinkCommitAllowance: 2000
 		# CRAWL-LINK-01 F3 IN REACH (ablation row crawl_link_in_reach; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): no crawl link is wanted while the own frontier has the target field's edge within ReachCells; the target parks (in_reach_no_link). Needs CrawlAdvanceOnly.
 		CrawlLinkInReach: true

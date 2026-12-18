@@ -15,5 +15,8 @@ namespace OpenRA.Mods.CA.Traits
 	public static partial class AblationIds
 	{
 		public const string CrawlLinkNeed = "crawl_link_need";
+
+		// CRAWL-FRONT-01 F3. Off = no pace gate: the crawl runs at the speed the other gates allow.
+		public const string CrawlFrontPace = "crawl_front_pace";
 	}
 }
