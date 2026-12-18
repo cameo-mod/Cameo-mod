@@ -242,11 +242,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			var target = FindBomberTarget(owner);
 
-			// AIR-ROLES-01: bombers take no opportunity target (the generic fallback is gone). With no strategic target the team
-			// returns to base once and re-pools; it never hovers on the front, and it never sits idle on a stale target.
+			// AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): with the row on, bombers take no opportunity target (the generic
+			// fallback is gone), and with no strategic target the team returns to base once; it never hovers on the front or sits idle on
+			// a stale target. Row off = the old generic opportunity fallback, unchanged.
+			var noOpportunity = owner.SquadManager.BomberNoOpportunityOn;
+			if (!noOpportunity && target == null && owner.Units.Count >= owner.SquadManager.Info.BomberSquadMaxSize)
+				target = FindDefenselessTarget(owner);
+
 			if (target == null)
 			{
-				if (!returnedToPool)
+				if (noOpportunity && !returnedToPool)
 				{
 					returnedToPool = true;
 					Retreat(owner, flee: false, rearm: true, repair: true);
