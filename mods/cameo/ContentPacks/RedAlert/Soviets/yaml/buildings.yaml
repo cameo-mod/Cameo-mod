@@ -69,6 +69,8 @@ ra1_soviets_orerefinery:
 		Upgrades: ra1_soviets_doctrine_industrialefficiency, ra1_soviets_upgrade_wareconomy
 
 ra1_soviets_warfactory:
+	ReplacedInQueue:
+		Actors: ra1_soviets_largefactory
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x2Shape
 	Inherits@sell: ^RASovietSpawnActorsOnSell
@@ -159,6 +161,8 @@ ra1_soviets_radardome:
 		ProductionType: Upgrades
 
 ra1_soviets_airfield:
+	ReplacedInQueue:
+		Actors: ra1_soviets_largesovietairfield
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x2Shape
 	Inherits@sell: ^RASovietSpawnActorsOnSell

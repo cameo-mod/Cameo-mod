@@ -1,4 +1,6 @@
 ra1_soviets_katyusha:
+	ReplacedInQueue:
+		Actors: ra1_soviets_grad
 	Inherits: ^Tank
 	Inherits@Template: ^ArtilleryTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -148,6 +150,8 @@ ra1_soviets_grad:
 		Upgrades: ra1_soviets_doctrine_inferno, ra1_soviets_doctrine_heavyarmor, ra1_soviets_upgrade_thermobaricrockets, ra1_soviets_upgrade_scorchedearth, ra1_soviets_upgrade_stalinium
 
 ra1_soviets_v2rocketlauncher:
+	ReplacedInQueue:
+		Actors: ra1_soviets_nuclearv2launcher
 	Inherits: ^Vehicle
 	Inherits@Template: ^ArtilleryTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -663,6 +667,8 @@ ra1_soviets_kotinnucleartank:
 		Upgrades: ra1_soviets_doctrine_nuclearwar, ra1_soviets_upgrade_unstableisotopes, ra1_soviets_upgrade_nucleartankshells, ra1_soviets_upgrade_stalinium
 
 ra1_soviets_mammothtank:
+	ReplacedInQueue:
+		Actors: ra1_soviets_siegemammothtank
 	Inherits: ^Tank
 	Inherits@Template: ^HighTechTankTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -945,6 +951,8 @@ ra1_soviets_siegemammothtank:
 		Upgrades: ra1_soviets_promotion_mammothtanktargetingcomputer, ra1_soviets_upgrade_autoloaders, ra1_soviets_upgrade_thermobaricrockets, ra1_soviets_upgrade_nucleartankshells, ra1_soviets_upgrade_stalinium
 
 ra1_soviets_oretruck:
+	ReplacedInQueue:
+		Actors: ra1_soviets_heavyindustrialminer
 	Inherits: ^RAHARV
 	Inherits@HeavyArmorDoctrineRA1: ^HeavyArmorDoctrineRA1
 	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
@@ -1028,6 +1036,8 @@ ra1_soviets_mobileconstructionvehicle:
 	Valued:
 		Cost: 4650
 ra1_soviets_teslatank:
+	ReplacedInQueue:
+		Actors: ra1_soviets_heatraytank
 	Inherits: ^Tank
 	Inherits@Template: ^FireSupportTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -1046,7 +1056,7 @@ ra1_soviets_teslatank:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 170
-		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome, ~!ra1_soviets_doctrine_nuclearwar
 		Description: actor_ttnk.description
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
