@@ -961,18 +961,18 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// RUSH-ESCORT-HOLD (row rush_escort_hold, Fable F1/F5): the escort hold is time-bounded.
 			// It holds only while the escort trails, for at most the learned max hold; the timer
 			// restarts when the need clears (decay), so a wait -> kick -> wait loop cannot form.
+			// The learned knobs are read once per tick here, not once per use.
+			var escortMaxHold = owner.SquadManager.RushEscortHoldMaxTicks;
+			var escortWaitingPermille = owner.SquadManager.RushEscortWaitingPermille;
+			var escortMovingPermille = owner.SquadManager.RushEscortMovingPermille;
 			var escortNeeded = !leaderWaitCheck && owner.SquadManager.RushEscortHoldOn && MarchEvalCA.NeedsEscort(owner.Type,
 				marchInfo.UseFormationHysteresis && marchInfo.FormationMovement, occupiedArea,
 				marchInfo.FormationMaxLeadCells, marchInfo.FormationHoldHysteresisCells, leaderWaiting, nearestSq,
-				owner.SquadManager.RushEscortWaitingPermille, owner.SquadManager.RushEscortMovingPermille)
+				escortWaitingPermille, escortMovingPermille)
 				&& !IsAttackingAndTryAttack(leader.Actor).IsFiring;
-			var escortTick = owner.World.WorldTick;
-			if (!escortNeeded)
-				escortHoldSince = -1;
-			else if (escortHoldSince < 0)
-				escortHoldSince = escortTick;
-
-			var isolatedLeader = escortNeeded && escortTick - escortHoldSince <= owner.SquadManager.RushEscortHoldMaxTicks;
+			var escort = MarchEvalCA.EscortHoldNext(escortNeeded, escortHoldSince, owner.World.WorldTick, escortMaxHold);
+			escortHoldSince = escort.Since;
+			var isolatedLeader = escort.Holds;
 			leaderWaitCheck |= isolatedLeader;
 
 			// To find out the stuck problem of the squad and deal with it.

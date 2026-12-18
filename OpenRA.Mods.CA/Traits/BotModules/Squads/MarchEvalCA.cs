@@ -117,6 +117,18 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return Math.Max(permille * occupiedArea / 1000, radius * radius);
 		}
 
+		// RUSH-ESCORT-HOLD time exit (Fable F5): the hold timer starts when an escort need begins and
+		// restarts once the need clears, so a hold expires once per need and cannot re-arm while the need stays.
+		// Returns the timer for the next tick and whether the leader still holds for the escort.
+		public static (int Since, bool Holds) EscortHoldNext(bool needed, int since, int now, int maxHold)
+		{
+			if (!needed)
+				return (-1, false);
+
+			var start = since < 0 ? now : since;
+			return (start, now - start <= maxHold);
+		}
+
 		/// <summary>The leader-wait latch's arm half (AR-S hysteresis): a member
 		/// trailing beyond the wait radius stops the leader, unless a kick episode is
 		/// driving it.</summary>

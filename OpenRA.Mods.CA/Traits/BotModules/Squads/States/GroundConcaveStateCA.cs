@@ -556,11 +556,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			bool? admitted = null;
 			List<Actor> due = null;
+			var retryTicks = owner.SquadManager.ConcaveCommitRetryTicks;
 			for (var i = pending.Count - 1; i >= 0; i--)
 			{
 				var p = pending[i];
 				if (owner.SquadManager.unitCannotBeOrdered(p.Actor) || !plannedIds.Contains(p.Actor.ActorID)
-					|| tick > p.DueTick + owner.SquadManager.ConcaveCommitRetryTicks)
+					|| tick > p.DueTick + retryTicks)
 				{
 					pending.RemoveAt(i);
 					continue;
