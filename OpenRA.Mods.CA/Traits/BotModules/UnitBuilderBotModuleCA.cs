@@ -485,6 +485,14 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs only the live long-range opportunity, not the expansion cash. The delay, the opportunity and the single-MCV checks stay. Gated by SwitchCondition; row mcv_paygo_no_cash.")]
 		public readonly bool McvPaygoNoCash = false;
 
+		[Desc("MCV-PROMO-GATE-01 (PT1217_USER_VS_BOT_01 row 7; row mcv_promo_gate_01): an EXPANSION MCV (a construction yard stands) starts only with the mobile army at the ",
+			"learned floor ub.upg_army_floor and a spare factory (a second producer, or the only one idle); after the learned max hold one may start. The no-yard rebuild is ",
+			"never held. Gated by SwitchCondition. Off = as before.")]
+		public readonly bool McvPromoGate = false;
+
+		[Desc("MCV-PROMO-GATE-01: the prior of the learned knob ub.mcv_gate_max_hold (ticks an expansion MCV may be held before one starts).")]
+		public readonly int McvGateMaxHoldTicks = 4500;
+
 		[Desc("HARV-01: harvesters per refinery in both directions (HarvesterTarget). Below the target (HarvesterTargetPerRefinery, 2 by the binding rule,",
 			"per refinery) with the bank at HarvesterTargetMinCash, a harvester starts first, before the pause votes, cash floor and army mix. At the cap (target +",
 			"HarvesterCapSlackPerRefinery per refinery) no harvester type is built on any path. Gated by SwitchCondition; row hv_harvester_target.")]

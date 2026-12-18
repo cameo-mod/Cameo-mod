@@ -194,7 +194,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			var hasLongMcvOpportunity = !hasYard
 				|| player.PlayerActor.TraitsImplementing<IBotMcvExpansionOpportunityProvider>().Any(p => p.HasLongMcvOpportunity());
-			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity, !McvNoCashOn);
+			var admits = McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity, !McvNoCashOn);
+
+			// MCV-PROMO-GATE-01 (row mcv_promo_gate_01): an expansion MCV (a yard stands) also needs the army floor and a spare factory, or the max hold; a rebuild never waits.
+			return admits && (!hasYard || !McvPromoGateOn || McvGateAdmits(name));
 		}
 
 		/// <summary>MCV-DELAY-01: the one yard test. True when no construction yard type is configured, or when a live one of the player's exists. Admission and the paygo MCV delay both read it.</summary>
