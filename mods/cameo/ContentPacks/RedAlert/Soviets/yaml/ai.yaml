@@ -102,6 +102,7 @@ Player:
 			ra1_soviets_teslacoil: 15
 			ra1_soviets_samsite: 10
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			ra1_soviets_mobileconstructionvehicle: 5000
 			ra1_soviets_nukedemotruck: 7500

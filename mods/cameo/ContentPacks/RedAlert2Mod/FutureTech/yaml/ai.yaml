@@ -60,6 +60,7 @@ Player:
 			futuretech_frostbiteturret: 20
 			futuretech_multiturretsystem: 40
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			futuretech_mobileconstructionvehicle: 5000
 		UnitIntervals:

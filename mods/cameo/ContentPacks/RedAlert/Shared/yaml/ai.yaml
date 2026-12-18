@@ -13,6 +13,7 @@ Player:
 	# Engineers (maintainer 2026-09-30: bots must build them again). Share 1, as the RA2 and D2k packs already do; the
 	# engineer owner (CaptureManagerBotModuleCA / EngineerBotModule) sends them to capture and to repair bridge huts.
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitsToBuild:
 			ra1_engineer: 1
 			japan_japanesespeedboat: 10

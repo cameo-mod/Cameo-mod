@@ -20,6 +20,7 @@ Player:
 			ra2nayard: 1
 			yrygyard: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitsToBuild:
 			ra2dlph: 5
 			ra2dest: 10

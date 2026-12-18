@@ -445,6 +445,10 @@ namespace OpenRA.Mods.CA.Traits
 			"recovery. Gated by SwitchCondition.")]
 		public readonly bool BuildIntentTracking = false;
 
+		[Desc("PROD-TRANSFER-01: a planned unit type that cannot be built hands its share to its mapped replacement (a ReplacedInQueue",
+			"declaration or the single token candidate) when that replacement is buildable in the queue. Off = the old selection.")]
+		public readonly bool ProdTransfer = false;
+
 		[Desc("MCV-REBUILD-01: no construction yard, no MCV and none queued starts an MCV at once in any queue that can build one, bypassing share, idle cap, cash floor,",
 			"UnitIntervals and UnitDelays. Gated by SwitchCondition; row mcv_rebuild_first.")]
 		public readonly bool McvRebuildFirst = false;
@@ -721,6 +725,7 @@ namespace OpenRA.Mods.CA.Traits
 		// intentBindings ties an emitted Order instance to its intent until the
 		// local routing disposition arrives — only ever populated while armed.
 		readonly BuildIntentLedger buildIntents = new BuildIntentLedger();
+		ReplacementMapCA replacementMap;
 
 		// T7: the shared production census (resolved once; null = none installed, then nothing is recorded).
 		IBotProductionCensus productionCensus;
@@ -1275,6 +1280,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		protected override void Created(Actor self)
 		{
+			if (Info.ProdTransfer)
+				replacementMap = ReplacementMapCA.Build(ReplacementMapCA.FactsFrom(self.World.Map.Rules.Actors.Values));
+
 			// Special case handling is required for the Player actor.
 			// Created is called before Player.PlayerActor is assigned,
 			// so we must query player traits from self, which refers
@@ -3280,10 +3288,19 @@ namespace OpenRA.Mods.CA.Traits
 			return null;
 		}
 
+		// PROD-TRANSFER-01: the planned shares, with a not-buildable planned type handed to its replacement (ReplacementMapCA). Off = unchanged.
+		Dictionary<string, int> TransferShares(ProductionQueue queue, Dictionary<string, int> shares)
+		{
+			if (shares == null || replacementMap == null)
+				return shares;
+
+			return replacementMap.HandOver(shares, queue.BuildableItems().Select(b => b.Name).ToHashSet(StringComparer.Ordinal));
+		}
+
 		ActorInfo ChooseRandomUnitToBuild(ProductionQueue queue, bool excludeLimited,
 			Dictionary<string, int> shares = null, HashSet<string> retrySkip = null)
 		{
-			var unitsToBuildShares = shares ?? GetUnitsToBuildForCategory(queue.Info.Type);
+			var unitsToBuildShares = TransferShares(queue, shares ?? GetUnitsToBuildForCategory(queue.Info.Type));
 			if (unitsToBuildShares == null || unitsToBuildShares.Count == 0)
 				return null;
 
@@ -3351,7 +3368,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!buildableThings.Any())
 				return null;
 
-			var unitsToBuildShares = shares ?? GetUnitsToBuildForCategory(queue.Info.Type);
+			var unitsToBuildShares = TransferShares(queue, shares ?? GetUnitsToBuildForCategory(queue.Info.Type));
 			if (unitsToBuildShares == null || unitsToBuildShares.Count == 0)
 				return null;
 
