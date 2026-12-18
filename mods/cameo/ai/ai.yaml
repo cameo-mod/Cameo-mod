@@ -4823,6 +4823,8 @@ Player:
 		CrawlFrontPace: true
 		# CRAWL-REACH-03 (ablation row crawl_parity_production_exempt, PT1218 finding 4): the army-parity gate does not hold back a crawl link that adds production (by trait); the other gates still judge it. Needs UseCrawlSafety.
 		CrawlParityProductionExempt: true
+		# CRAWL-PERF-01 (PT1218 finding 5, EXP-PERF-01 rows): the coverage refresh spent 8 pathfinder probes a tick at about 1.2 ms each (up to 35 ms a call; 179 of 207 planner calls of 5 ms or more, 1.76 s of 2.3 s). One probe a tick keeps the call near the 5 ms rule; the refresh ceilings (32 sites, 64 probes) and the epoch skip are unchanged, so a refresh spans more ticks and resumes where it stopped.
+		CoverageProbesPerTick: 1
 		CrawlLeadCells: 12
 		CrawlLeadDecayTicks: 150
 		CrawlHeldCoverValue: 600

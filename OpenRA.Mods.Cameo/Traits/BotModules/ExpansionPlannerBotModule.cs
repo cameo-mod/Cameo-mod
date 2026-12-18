@@ -5070,7 +5070,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.FieldCoverage && Info.DriveRefineries)
 			{
 				UpdateAnchorClaim(refineryCells, refineryTiles, buildingTiles, refineryDocks);
+				SlowCallMark(SlowMarkAnchorClaim);
 				UpdateCrawlWant(crawlLink, defence, buildingTiles, buildingCells, guards, defences);
+				SlowCallMark(SlowMarkCrawlWant);
 				UpdateLinkCarry();
 				txnDefenceYardCells = RefineryTxnDefenceObjectives(expansionRefineries);
 				UpdateExpansionRefineryDefence(expansionRefineries, defence, objectiveDefences);
