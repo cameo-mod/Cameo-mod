@@ -14,7 +14,7 @@ namespace OpenRA.Mods.CA.Traits
 {
 	public partial class SquadManagerBotModuleCA
 	{
-		// AIR-TACTICAL-JUMP-01 (ranks 354, 355): the learned far-target distance (cells) and the share of the squad's value that must be able to
+		// AIR-TACTICAL-JUMP-01 (ranks 375, 376): the learned far-target distance (cells) and the share of the squad's value that must be able to
 		// jump. Read through RefineryLearn.Resolve; with no provider, or no learned value yet, the Info prior is used.
 		public const string TacticalJumpDistanceKnob = "air.tactical_jump_distance_cells";
 		public const string TacticalJumpShareKnob = "air.tactical_jump_share_permille";

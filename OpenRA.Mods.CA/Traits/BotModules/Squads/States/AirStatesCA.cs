@@ -354,8 +354,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		bool routedCurrentTarget;
 
 		// AIR-TACTICAL-JUMP-01 (switch row tactical_jump): the squad's chrono jump on a far target. Every member whose chrono can teleport jumps to the
-		// same landing in the same tick; nobody jumps below the learned share of the squad's value (rank 355), and a lone leader never jumps. The
-		// landing is a point along the leader-to-target line, at the shortest jumper MaxDistance. Gates: the target is far (learned rank 354), the
+		// same landing in the same tick; nobody jumps below the learned share of the squad's value (rank 376), and a lone leader never jumps. The
+		// landing is a point along the leader-to-target line, at the shortest jumper MaxDistance. Gates: the target is far (learned rank 375), the
 		// landing is on the map, threat-free and near-safe, and the jumped group passes the engage line (army.engage_line_permille) against the
 		// enemy observed at the target. Returns true when the jump orders were queued.
 		bool TryJump(SquadCA owner, Actor target)

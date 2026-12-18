@@ -16,7 +16,7 @@ namespace OpenRA.Mods.Cameo.Test
 {
 	// AIR-TACTICAL-JUMP-01 (ROLES item 2, Orchestrator rulings): with the tactical_jump switch on, a far strike target is reached by a group
 	// chrono jump: every member whose chrono is ready jumps to the same landing in the same tick; nobody jumps below the learned share of the
-	// squad's value (rank 355); the landing must be threat-free and near-safe; the jumped group must pass the engage line (rank 354 is the
+	// squad's value (rank 376); the landing must be threat-free and near-safe; the jumped group must pass the engage line (rank 375 is the
 	// far-target distance). No lone-leader jump. Row off = no jump.
 	[TestFixture]
 	public sealed class AirTacticalJump01Test
@@ -71,7 +71,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(body, Does.Contain("total += owner.SquadManager.JumpUnitValue(a)"), "the squad value is the unit value sum");
 			Assert.That(body, Does.Contain("ready += owner.SquadManager.JumpUnitValue(j.Actor)"), "the ready value is the jumpers' value sum");
-			Assert.That(body, Does.Contain("ready * 1000L < total * owner.SquadManager.TacticalJumpSharePermille"), "below the learned share (rank 355), nobody jumps");
+			Assert.That(body, Does.Contain("ready * 1000L < total * owner.SquadManager.TacticalJumpSharePermille"), "below the learned share (rank 376), nobody jumps");
 		}
 
 		[Test]
@@ -79,7 +79,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var body = TryJumpBody();
 
-			Assert.That(body, Does.Contain("if (distance < owner.SquadManager.TacticalJumpDistanceCells)"), "the far-target gate, learned distance (rank 354)");
+			Assert.That(body, Does.Contain("if (distance < owner.SquadManager.TacticalJumpDistanceCells)"), "the far-target gate, learned distance (rank 375)");
 			Assert.That(body, Does.Contain("var step = jumpers.Min(j => j.Chrono.MaxDistance);"), "the landing is at the shortest jumper's range");
 			Assert.That(body, Does.Contain("if (!map.Contains(landing) || owner.SquadManager.JumpLandingThreatAt(landing) != 0"), "the landing is on the map and threat-free");
 			Assert.That(body, Does.Contain("|| !NearToPosSafely(owner, map.CenterOfCell(landing)))"), "the landing is near-safe");
@@ -99,8 +99,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(info, Does.Contain("public readonly bool TacticalJumpOn = false;"), "off by default until armed in ai.yaml");
 			Assert.That(info, Does.Contain("public readonly int TacticalJumpDistanceCells = 24;"), "prior 24 cells");
 			Assert.That(info, Does.Contain("public readonly int TacticalJumpSharePermille = 800;"), "prior 800 permille");
-			Assert.That(part, Does.Contain("public const string TacticalJumpDistanceKnob = \"air.tactical_jump_distance_cells\";"), "rank 354 key");
-			Assert.That(part, Does.Contain("public const string TacticalJumpShareKnob = \"air.tactical_jump_share_permille\";"), "rank 355 key");
+			Assert.That(part, Does.Contain("public const string TacticalJumpDistanceKnob = \"air.tactical_jump_distance_cells\";"), "rank 375 key");
+			Assert.That(part, Does.Contain("public const string TacticalJumpShareKnob = \"air.tactical_jump_share_permille\";"), "rank 376 key");
 			Assert.That(part, Does.Contain("ResolveTacticalJumpKnob(TacticalJumpDistanceKnob, Info.TacticalJumpDistanceCells, 4, 60)"));
 			Assert.That(part, Does.Contain("internal bool TacticalJumpOn => Info.TacticalJumpOn && !ablateTacticalJump.Off(Player, AblationIds.TacticalJump);"));
 			Assert.That(ids, Does.Contain("public const string TacticalJump = \"tactical_jump\";"));

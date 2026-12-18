@@ -2509,8 +2509,8 @@ learnables:
         switch: bomber_damage_targets
         state: wired_inert_without_provider
     air.tactical_jump_distance_cells:
-        rank: 354
-        name: "Cells: the far strike-target distance that makes a group chrono jump worth trying (AIR-TACTICAL-JUMP-01, rank 354; design prior, not measured)"
+        rank: 375
+        name: "Cells: the far strike-target distance that makes a group chrono jump worth trying (AIR-TACTICAL-JUMP-01, rank 375; design prior, not measured)"
         owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TacticalJump.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TacticalJump.cs:SquadManagerBotModuleCAInfo
         knob: TacticalJumpDistanceCells
         bounds: min=4,max=60,safety_floor=4,unit=cells
@@ -2524,8 +2524,8 @@ learnables:
         switch: tactical_jump
         state: wired_inert_without_provider
     air.tactical_jump_share_permille:
-        rank: 355
-        name: "Permille: the share of the squad's value that must be able to jump, else nobody jumps (AIR-TACTICAL-JUMP-01, rank 355; design prior, not measured)"
+        rank: 376
+        name: "Permille: the share of the squad's value that must be able to jump, else nobody jumps (AIR-TACTICAL-JUMP-01, rank 376; design prior, not measured)"
         owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TacticalJump.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TacticalJump.cs:SquadManagerBotModuleCAInfo
         knob: TacticalJumpSharePermille
         bounds: min=0,max=1000,safety_floor=0,unit=permille
