@@ -74,6 +74,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<(SquadCA Squad, string Kind), CachedVerdict> cache = new();
 		readonly Dictionary<string, int> lastCard = new();
 
+		// MEM-LEAK-03 (MEM_GROWTH_RCA_01 item 3): both maps gained one entry per squad (and kind) for good: a dead squad and
+		// its actors stayed reachable for the rest of the game. An expired entry already acts as absent (cache: older than
+		// VetoCacheTicks is recomputed; card: older than VetoCardTicks writes a new card), so dropping it is behaviour-neutral.
+		// The prune runs at most once per VetoCacheTicks; the scratch lists are cleared after each use.
+		int nextPruneTick;
+		readonly List<(SquadCA Squad, string Kind)> staleVerdicts = new();
+		readonly List<string> staleCards = new();
+
 		IBotEngagementPriors[] priors;
 		IBotFightThresholds[] fightThresholds;
 		IBotRememberedDefenceProvider[] defenceProviders;
@@ -92,6 +100,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled)
 				return false;
 
+			PruneExpired();
 			var key = (squad, "engage");
 			if (cache.TryGetValue(key, out var cached) && world.WorldTick - cached.Tick < Info.VetoCacheTicks)
 			{
@@ -157,6 +166,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled)
 				return false;
 
+			PruneExpired();
 			var key = (squad, "flee");
 			if (cache.TryGetValue(key, out var cached) && world.WorldTick - cached.Tick < Info.VetoCacheTicks)
 			{
@@ -250,6 +260,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			return n == 0 ? CPos.Zero : new CPos((int)(x / n), (int)(y / n));
+		}
+
+		void PruneExpired()
+		{
+			var now = world.WorldTick;
+			if (now < nextPruneTick)
+				return;
+
+			nextPruneTick = now + System.Math.Max(1, Info.VetoCacheTicks);
+			foreach (var kv in cache)
+				if (now - kv.Value.Tick >= Info.VetoCacheTicks)
+					staleVerdicts.Add(kv.Key);
+
+			foreach (var k in staleVerdicts)
+				cache.Remove(k);
+
+			staleVerdicts.Clear();
+			foreach (var kv in lastCard)
+				if (now - kv.Value >= Info.VetoCardTicks)
+					staleCards.Add(kv.Key);
+
+			foreach (var k in staleCards)
+				lastCard.Remove(k);
+
+			staleCards.Clear();
 		}
 
 		/// <summary>Rate-limited veto card: one per squad+kind per VetoCardTicks; every veto is a Denied event
