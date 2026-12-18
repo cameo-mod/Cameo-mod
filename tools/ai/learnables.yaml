@@ -2686,7 +2686,7 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
-        switch: air_scout
+        switch: unscheduled
         state: wired_inert_without_provider
     tac.air_edge_bonus_permille:
         rank: 388
@@ -2701,7 +2701,7 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
-        switch: tac_air_edge
+        switch: unscheduled
         state: wired_inert_without_provider
     air.bomber_value_weight_permille:
         rank: 352
@@ -2716,7 +2716,7 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
-        switch: bomber_damage_targets
+        switch: unscheduled
         state: wired_inert_without_provider
     air.bomber_aa_risk_weight_permille:
         rank: 353
@@ -2731,5 +2731,5 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
-        switch: bomber_damage_targets
+        switch: unscheduled
         state: wired_inert_without_provider
