@@ -124,9 +124,13 @@ namespace OpenRA.Mods.CA.Traits
 			s.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA, World.WorldTick, s.FormedTick, Info.TeamLeadFreshSquadTicks);
 
 		// A pool unit that can join a ground wave: live, armed, ground (Mobile), neither artillery nor fire support (those never enter the Rush squad).
-		bool TeamLeadJoinable(UnitWposWrapper u) => !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
-			&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name)
-			&& PoolLeaseOkWhenOn(u.Actor);
+		bool TeamLeadJoinable(UnitWposWrapper u) => TeamLeadJoinableShape(u) && PoolLeaseOkWhenOn(u.Actor);
+
+		// The same unit test for a COUNTING-ONLY read (no order and no draft follows): the lease check never takes a claim (PT1218 review, TRICKLE-FIX-01 join gate).
+		bool TeamLeadJoinableCount(UnitWposWrapper u) => TeamLeadJoinableShape(u) && PoolLeaseFreeWhenOn(u.Actor);
+
+		bool TeamLeadJoinableShape(UnitWposWrapper u) => !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
+			&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name);
 
 		// This seat's Rush squad that gathers for the open order (the biggest one): new joinable units merge into it.
 		SquadCA TeamLeadGatheringSquad()

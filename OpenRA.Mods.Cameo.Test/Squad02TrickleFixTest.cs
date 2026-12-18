@@ -43,7 +43,11 @@ namespace OpenRA.Mods.Cameo.Test
 			var pipe = RepoFile(Bots + "SquadManagerBotModuleCA.Pipeline02.cs");
 
 			// The seat's own join floor still comes first; the team pool check follows it, skips an all-in order (F4), and applies only while the row is on.
-			Assert.That(pipe, Does.Contain("if (unitsHangingAroundTheBase.Count(TeamLeadJoinable) < min)\n\t\t\t\treturn false;"));
+			Assert.That(pipe, Does.Contain("if (unitsHangingAroundTheBase.Count(TeamLeadJoinableCount) < min)\n\t\t\t\treturn false;"));
+			// PT1218 review: this gate only COUNTS, so it uses the non-claiming joinable test (no Idle lease is taken by a count).
+			var teamLeadSrc = RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
+			Assert.That(teamLeadSrc, Does.Contain("bool TeamLeadJoinableCount(UnitWposWrapper u) => TeamLeadJoinableShape(u) && PoolLeaseFreeWhenOn(u.Actor);"));
+			Assert.That(teamLeadSrc, Does.Contain("bool TeamLeadJoinable(UnitWposWrapper u) => TeamLeadJoinableShape(u) && PoolLeaseOkWhenOn(u.Actor);"));
 			Assert.That(pipe, Does.Contain("return !ArmyJoinWaveMinOn || order.AllIn || ArmyTeamPoolWaveMin(order);"));
 			Assert.That(pipe, Does.Contain("internal bool ArmyJoinWaveMinOn => ArmyLaunchArbiterOn && Info.TeamJoinWaveMinEnabled && !ablateSqJoinWaveMin.Off(Player, AblationIds.SqJoinWaveMin);"));
 		}
