@@ -446,7 +446,7 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly bool BuildIntentTracking = false;
 
 		[Desc("PROD-TRANSFER-01: a planned unit type that cannot be built hands its share to its mapped replacement (a ReplacedInQueue",
-			"declaration or the single token candidate) when that replacement is buildable in the queue. Off = the old selection.")]
+			"declaration or the single token candidate) when that replacement is buildable in the queue; the share table, or the unit roll's fraction (ub_unit_roll). Off = the old selection.")]
 		public readonly bool ProdTransfer = false;
 
 		[Desc("MCV-REBUILD-01: no construction yard, no MCV and none queued starts an MCV at once in any queue that can build one, bypassing share, idle cap, cash floor,",
@@ -3297,6 +3297,29 @@ namespace OpenRA.Mods.CA.Traits
 			return replacementMap.HandOver(shares, queue.BuildableItems().Select(b => b.Name).ToHashSet(StringComparer.Ordinal));
 		}
 
+		// PROD-TRANSFER-01 (review F1): the unit roll has no share table to hand over into, so the hand-over enters the roll as a fraction. Returns each buildable
+		// replacement of a planned type that is not buildable now, with the largest planned fraction handed to it. Map off = null: the roll is unchanged.
+		Dictionary<string, int> RollHandOver(ProductionQueue queue, Dictionary<string, int> table)
+		{
+			if (replacementMap == null)
+				return null;
+
+			var buildable = queue.BuildableItems().Select(b => b.Name).ToHashSet(StringComparer.Ordinal);
+			Dictionary<string, int> handed = null;
+			foreach (var planned in table.Keys)
+			{
+				var target = replacementMap.FirstBuildableReplacement(planned, buildable);
+				if (target == null)
+					continue;
+
+				handed ??= new Dictionary<string, int>(StringComparer.Ordinal);
+				var share = RollParameters.Fraction(planned);
+				handed[target] = Math.Max(handed.TryGetValue(target, out var seen) ? seen : 0, share);
+			}
+
+			return handed;
+		}
+
 		ActorInfo ChooseRandomUnitToBuild(ProductionQueue queue, bool excludeLimited,
 			Dictionary<string, int> shares = null, HashSet<string> retrySkip = null)
 		{
@@ -3601,12 +3624,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			ApplyLearnedRollKnobs();
 
+			// PROD-TRANSFER-01 (review F1): a planned type that is not buildable now hands its fraction to its replacement; the replacement joins the pool below.
+			var handed = RollHandOver(queue, table);
+
 			var items = new List<ActorInfo>();
 			rollExcluded.Clear();
 			rollGated.Clear();
 			foreach (var a in RollBuildableSorted(queue))
 			{
-				if (!table.ContainsKey(a.Name))
+				if (!table.ContainsKey(a.Name) && (handed == null || !handed.ContainsKey(a.Name)))
 					continue;
 
 				// ENG-REARM-01 (row ub_capturer_rearm): a consumed capturer type is a first copy again while a target is known (before every gate and the weights read the flag).
@@ -3748,6 +3774,8 @@ namespace OpenRA.Mods.CA.Traits
 					openingTerm = UnitRoll.Boost(Info.OpeningDefenseUnitTypes.Contains(name), strength[UnitRoll.Opening]);
 
 				fractions[i] = RollParameters.Fraction(name);
+				if (handed != null && handed.TryGetValue(name, out var handOverShare))
+					fractions[i] = Math.Max(fractions[i], handOverShare);
 				if (unitEffectOn)
 					fractions[i] = UnitEffectFraction(name, fractions[i]);
 
