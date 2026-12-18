@@ -428,6 +428,43 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 		}
 
+		[Test]
+		public void ExhaustedBudgetExpiresEachCohortAfterItsOwnRetryWindow()
+		{
+			var f = new Fixture(50);
+			var budget = new OrderBudget(0);
+			Set(f.Manager, "actionBudget", budget);
+			var near = f.AddMember(Anchor + new WVec(256, 0, 0));
+			var far = f.AddMember(Anchor + new WVec(30000, 0, 0));
+			f.SeedPlaced(f.MakePlaced(near, near.CenterPosition), f.MakePlaced(far, far.CenterPosition));
+			var machine = new StateMachineCA();
+			Set(machine, "currentState", f.State);
+			f.Squad.FuzzyStateMachine = machine;
+			machine.Update(f.Squad);
+
+			var deadlines = f.Pending.Cast<object>().ToDictionary(p => (Actor)Get(p, "Actor"), p => (int)Get(p, "DueTick"));
+			Assert.That(deadlines[near], Is.GreaterThan(deadlines[far]));
+			const int retryTicks = 60;
+			void Visit(int tick)
+			{
+				Set(f.World, "WorldTick", tick);
+				machine.Update(f.Squad);
+			}
+
+			Visit(deadlines[far] + retryTicks);
+			Assert.That(f.Pending, Has.Count.EqualTo(2));
+			Visit(deadlines[far] + retryTicks + 1);
+			Assert.That(Get(f.Pending.Cast<object>().Single(), "Actor"), Is.SameAs(near));
+			Visit(deadlines[near] + retryTicks);
+			Assert.That(machine.CurrentState, Is.SameAs(f.State));
+			var attempts = budget.Attempts;
+			Visit(deadlines[near] + retryTicks + 1);
+			Assert.That(budget.Attempts, Is.EqualTo(attempts));
+			Assert.That(f.Bot.Orders, Is.Empty);
+			Assert.That(f.Pending, Is.Empty);
+			Assert.That(machine.CurrentState, Is.TypeOf<GroundUnitsAttackState>());
+		}
+
 		[TestCase(0, 0)]
 		[TestCase(1, 0)]
 		[TestCase(1, 1)]
