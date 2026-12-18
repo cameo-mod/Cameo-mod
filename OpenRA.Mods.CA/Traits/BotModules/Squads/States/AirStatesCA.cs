@@ -353,15 +353,20 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// picked one), where newTarget never fires but routing still applies.
 		bool routedCurrentTarget;
 
+		// AIR-TACTICAL-JUMP-01 fix-forward: a jump owes the route again. JumpHoldTicks is an order debounce (a perf budget, not a
+		// behaviour value): while the teleport is in flight nobody is ordered; then every member is re-routed from the new position.
+		const int JumpHoldTicks = 25;
+		int jumpUntilTick;
+
 		// AIR-TACTICAL-JUMP-01 (switch row tactical_jump): the squad's chrono jump on a far target. Every member whose chrono can teleport jumps to the
-		// same landing in the same tick; nobody jumps below the learned share of the squad's value (rank 376), and a lone leader never jumps. The
+		// same landing in the same tick; nobody jumps below the learned share of the squad's value (rank 376). The
 		// landing is a point along the leader-to-target line, at the shortest jumper MaxDistance. Gates: the target is far (learned rank 375), the
 		// landing is on the map, threat-free and near-safe, and the jumped group passes the engage line (army.engage_line_permille) against the
-		// enemy observed at the target. Returns true when the jump orders were queued.
-		bool TryJump(SquadCA owner, Actor target)
+		// enemy observed at the target. Returns the jumping members when the orders were queued, else null.
+		HashSet<Actor> TryJump(SquadCA owner, Actor target)
 		{
 			if (target == null || owner.Units.Count == 0)
-				return false;
+				return null;
 
 			var map = owner.World.Map;
 			var leader = owner.Units.FirstOrDefault().Actor;
@@ -371,7 +376,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var dy = targetCell.Y - leaderCell.Y;
 			var distance = System.Math.Sqrt((double)dx * dx + (double)dy * dy);
 			if (distance < owner.SquadManager.TacticalJumpDistanceCells)
-				return false;
+				return null;
 
 			var members = owner.Units.Select(u => u.Actor).ToList();
 			var jumpers = members
@@ -379,7 +384,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				.Where(j => j.Chrono != null && j.Chrono.CanTeleport)
 				.ToList();
 			if (jumpers.Count == 0)
-				return false;
+				return null;
 
 			long total = 0;
 			foreach (var a in members)
@@ -390,36 +395,39 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				ready += owner.SquadManager.JumpUnitValue(j.Actor);
 
 			if (total <= 0 || ready * 1000L < total * owner.SquadManager.TacticalJumpSharePermille)
-				return false;
+				return null;
 
 			var step = jumpers.Min(j => j.Chrono.MaxDistance);
 			if (step <= 0 || step >= distance)
-				return false;
+				return null;
 
 			var landing = new CPos(
 				leaderCell.X + (int)System.Math.Round(dx * step / distance),
 				leaderCell.Y + (int)System.Math.Round(dy * step / distance));
 			if (!map.Contains(landing) || owner.SquadManager.JumpLandingThreatAt(landing) != 0
 				|| !NearToPosSafely(owner, map.CenterOfCell(landing)))
-				return false;
+				return null;
 
 			var line = owner.SquadManager.JumpEngageLinePermille();
 			if (line <= 0)
-				return false;
+				return null;
 
 			var reach = EngageQuote.Reach(members
 				.Select(a => (Value: (long)owner.SquadManager.JumpUnitValue(a), CanReach: jumpers.Any(j => j.Actor == a)))
 				.ToList());
 			var enemy = owner.SquadManager.JumpObservedEnemyAt(target.CenterPosition);
 			if (!EngageQuote.Engage(reach, enemy, line))
-				return false;
+				return null;
 
+			var jumped = new HashSet<Actor>();
 			foreach (var j in jumpers)
+			{
 				owner.Bot.QueueOrder(new Order("PortableChronoTeleport", j.Actor, Target.FromCell(owner.World, landing), false));
+				jumped.Add(j.Actor);
+			}
 
-			return true;
+			return jumped;
 		}
-
 
 		public void Activate(SquadCA owner) { }
 
@@ -472,17 +480,23 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// beelining. The router picks the threat read by leader domain —
 			// aircraft pay remembered AntiAir, ground pays Army+Defence.
 			var needRoute = newTarget || !routedCurrentTarget;
-			if (needRoute && owner.SquadManager.TacticalJumpOn && TryJump(owner, owner.TargetActor))
-			{
-				routedCurrentTarget = true;
+			// AIR-TACTICAL-JUMP-01 fix-forward: while the teleport is in flight nobody gets a route or attack order.
+			if (owner.World.WorldTick < jumpUntilTick)
 				return;
-			}
+
+			var jumped = needRoute && owner.SquadManager.TacticalJumpOn ? TryJump(owner, owner.TargetActor) : null;
+			if (jumped != null)
+				jumpUntilTick = owner.World.WorldTick + JumpHoldTicks;
 			var strikeRoute = needRoute && leader != null
 				? owner.SquadManager.RouteAroundThreat(leader, owner.World.Map.CellContaining(owner.TargetActor.CenterPosition))
 				: null;
 
 			if (needRoute)
 				routedCurrentTarget = true;
+
+			// A jump does not count as routed: the first pass after the hold re-routes everyone from the new position.
+			if (jumped != null)
+				routedCurrentTarget = false;
 
 			// CA F2p2 (71754fc06): evaluated lazily - the limit check is only needed when the squad would otherwise keep waiting.
 			System.Func<bool> canBuildMoreOfAircraft = () => leader != null && !limitOne && owner.SquadManager.CanBuildMoreOfAircraft(leader.Info);
@@ -501,6 +515,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			foreach (var a in owner.Units)
 			{
+				// a jumper's teleport order stands; the other members get their route below
+				if (jumped != null && jumped.Contains(a.Actor))
+					continue;
+
 				var currentActivity = a.Actor.CurrentActivity;
 				if (currentActivity == null) continue;
 				var activityType = currentActivity.GetType();

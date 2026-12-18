@@ -17,7 +17,7 @@ namespace OpenRA.Mods.Cameo.Test
 	// AIR-TACTICAL-JUMP-01 (ROLES item 2, Orchestrator rulings): with the tactical_jump switch on, a far strike target is reached by a group
 	// chrono jump: every member whose chrono is ready jumps to the same landing in the same tick; nobody jumps below the learned share of the
 	// squad's value (rank 376); the landing must be threat-free and near-safe; the jumped group must pass the engage line (rank 375 is the
-	// far-target distance). No lone-leader jump. Row off = no jump.
+	// far-target distance). Row off = no jump.
 	[TestFixture]
 	public sealed class AirTacticalJump01Test
 	{
@@ -35,7 +35,7 @@ namespace OpenRA.Mods.Cameo.Test
 		static string TryJumpBody()
 		{
 			var doc = Source(States);
-			var start = doc.IndexOf("bool TryJump(SquadCA owner, Actor target)", StringComparison.Ordinal);
+			var start = doc.IndexOf("HashSet<Actor> TryJump(SquadCA owner, Actor target)", StringComparison.Ordinal);
 			var end = doc.IndexOf("public void Activate(SquadCA owner)", start, StringComparison.Ordinal);
 
 			Assert.That(start, Is.GreaterThan(0));
@@ -48,7 +48,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var doc = Source(States);
 
-			Assert.That(doc, Does.Contain("if (needRoute && owner.SquadManager.TacticalJumpOn && TryJump(owner, owner.TargetActor))"), "the jump is tried on a fresh route need, behind the switch");
+			Assert.That(doc, Does.Contain("var jumped = needRoute && owner.SquadManager.TacticalJumpOn ? TryJump(owner, owner.TargetActor) : null;"), "the jump is tried on a fresh route need, behind the switch");
 			Assert.That(doc, Does.Contain("var needRoute = newTarget || !routedCurrentTarget;"));
 		}
 
@@ -112,6 +112,29 @@ namespace OpenRA.Mods.Cameo.Test
 			var ai = Fixture("mcv_deploy_ai.yaml");
 
 			Assert.That(Count(ai, "TacticalJumpOn: true"), Is.EqualTo(6), "the tactical_jump row arms the six generic personality blocks");
+		}
+
+		[Test]
+		public void JumpOwesTheRouteAndHoldsTheTeleport()
+		{
+			var doc = Source(States);
+
+			// A jump does not count as routed: the route is owed again once the hold has run out.
+			Assert.That(doc, Does.Contain("const int JumpHoldTicks = 25;"), "the order debounce, a perf budget");
+			Assert.That(doc, Does.Contain("if (owner.World.WorldTick < jumpUntilTick)"), "no route or attack order while the teleport is in flight");
+			Assert.That(doc, Does.Contain("jumpUntilTick = owner.World.WorldTick + JumpHoldTicks;"), "the hold starts on the jump tick");
+			Assert.That(doc, Does.Contain("if (jumped != null)\n\t\t\t\troutedCurrentTarget = false;"), "a jump leaves the route owed");
+		}
+
+		[Test]
+		public void TheJumpersAreSkippedInTheMoveLoopAndTheJumpReturnsThemAll()
+		{
+			var doc = Source(States);
+			var body = TryJumpBody();
+
+			Assert.That(doc, Does.Contain("if (jumped != null && jumped.Contains(a.Actor))"), "the jumpers' teleport orders stand");
+			Assert.That(body, Does.Contain("jumped.Add(j.Actor);").And.Contain("return jumped;"), "the jumpers come back to the caller");
+			Assert.That(body, Does.Not.Contain("return true;"), "the old bool return is gone");
 		}
 	}
 }
