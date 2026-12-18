@@ -28,5 +28,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// waypoints to its locomotor.
 		/// </summary>
 		List<CPos> RouteAroundThreat(Actor leader, CPos to, int maxWaypoints);
+
+		/// <summary>
+		/// TACTICS-01 T5: the remembered anti-air cost of an air route through
+		/// <paramref name="cells"/>, each region counted once: the same per-region
+		/// read the air router pays. 0 when the router is disabled.
+		/// </summary>
+		int RememberedAirCost(IReadOnlyList<CPos> cells);
 	}
 }

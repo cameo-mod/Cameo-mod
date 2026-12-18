@@ -5263,6 +5263,7 @@ Player:
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-rush
@@ -5552,6 +5553,7 @@ Player:
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-turtle
@@ -5837,6 +5839,7 @@ Player:
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-tech
@@ -6124,6 +6127,7 @@ Player:
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-expansion
@@ -6411,6 +6415,7 @@ Player:
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-steamroller
@@ -6696,6 +6701,7 @@ Player:
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-guerrilla

@@ -470,6 +470,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				? owner.SquadManager.RouteAroundThreat(leader, owner.World.Map.CellContaining(owner.TargetActor.CenterPosition))
 				: null;
 
+			// TACTICS-01 T5 (tac_air_edge): an edge arc round the map competes with the threat route; the cheaper remembered anti-air cost wins.
+			if (needRoute && leader != null && strikeRoute != null && strikeRoute.Count > 0 && owner.SquadManager.AirEdgeOn)
+				strikeRoute = owner.SquadManager.PreferAirEdge(owner.World.Map.CellContaining(leader.CenterPosition), owner.World.Map.CellContaining(owner.TargetActor.CenterPosition), strikeRoute);
+
 			if (needRoute)
 			{
 				routeOutcome = strikeRoute != null && strikeRoute.Count > 0 ? RouteOutcome.Routed : RouteOutcome.Direct;

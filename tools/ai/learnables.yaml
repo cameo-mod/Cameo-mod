@@ -2688,6 +2688,21 @@ learnables:
         sample_floor: 1 game
         switch: air_scout
         state: wired_inert_without_provider
+    tac.air_edge_bonus_permille:
+        rank: 388
+        name: "Permille discount on the edge arc's remembered anti-air cost in an air strike (TACTICS-01 T5, rank 388; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.AirEdge.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.AirEdge.cs:SquadManagerBotModuleCAInfo
+        knob: AirEdgeBonusPermille
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 200
+        feature_schema: S.tac_air_edge_rows,E.outcome,personality
+        credit_metric: tac_air_edge_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: tac_air_edge
+        state: wired_inert_without_provider
     air.bomber_value_weight_permille:
         rank: 352
         name: "Permille weight of the target value in the bomber damage score (AIR-BOMBER-DAMAGE-01, rank 352; design prior, not measured)"
