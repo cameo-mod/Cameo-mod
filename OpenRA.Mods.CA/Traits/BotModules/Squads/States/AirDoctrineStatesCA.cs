@@ -145,7 +145,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				// No frontline yet: hunt like the generic air wing.
 				var fallback = FindDefenselessTarget(owner);
 				if (fallback == null)
+				{
+					// AIR-SCOUT-01 (switch row air_scout): no frontline and no target - the helicopters scout the enemy base instead of idling.
+					// Off = the squad idles as before.
+					if (owner.SquadManager.AirScoutOn)
+						owner.FuzzyStateMachine.ChangeState(owner, new AirScoutStateCA(), true);
+
 					return;
+				}
 
 				owner.TargetActor = fallback;
 				owner.FuzzyStateMachine.ChangeState(owner, new AirAttackStateCA(), true);

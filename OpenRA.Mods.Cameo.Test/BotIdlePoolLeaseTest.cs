@@ -291,6 +291,7 @@ namespace OpenRA.Mods.Cameo.Test
 				["SquadDesireOrders.cs"] = 4,
 				["States/AggTeamStatesCA.cs"] = 1,
 				["States/AirDoctrineStatesCA.cs"] = 1,
+				["States/AirScoutStatesCA.cs"] = 1,
 				["States/AirStatesCA.cs"] = 9,
 				["States/GroundConcaveStateCA.cs"] = 2,
 				["States/GroundStatesCA.cs"] = 42,

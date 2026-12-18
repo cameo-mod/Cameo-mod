@@ -5262,6 +5262,7 @@ Player:
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		RequiresCondition: genericbot && personality-rush
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -5548,6 +5549,7 @@ Player:
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		RequiresCondition: genericbot && personality-turtle
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -5830,6 +5832,7 @@ Player:
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		RequiresCondition: genericbot && personality-tech
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6114,6 +6117,7 @@ Player:
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		RequiresCondition: genericbot && personality-expansion
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6398,6 +6402,7 @@ Player:
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		RequiresCondition: genericbot && personality-steamroller
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6680,6 +6685,7 @@ Player:
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		RequiresCondition: genericbot && personality-guerrilla
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
