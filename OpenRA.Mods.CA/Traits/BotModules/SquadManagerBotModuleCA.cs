@@ -3872,6 +3872,50 @@ namespace OpenRA.Mods.CA.Traits
 		public static int EffectiveJoinGuerrilla(int basePct, double lean) =>
 			basePct <= 0 ? 0 : basePct + (int)Math.Round((1 - Math.Clamp(lean, 0.0, 1.0)) * (100 - basePct));
 
+		// BOT_ARMY_ESTIMATE E1-d (FOG-PREDICT, PT1218 finding 2): the predictor priced the foe side from the units in view only. Armed through the switch, the
+		// foe side is scaled to the estimated enemy army over the army in view. The seam is read here; with it not armed the visible-only value stands.
+		IBotEnemyStrengthEstimate enemyEstimate;
+		bool enemyEstimateResolved;
+
+		IBotEnemyStrengthEstimate EnemyEstimateSeam
+		{
+			get
+			{
+				if (!enemyEstimateResolved)
+				{
+					enemyEstimate = Player.PlayerActor.TraitsImplementing<IBotEnemyStrengthEstimate>().FirstOrDefault();
+					enemyEstimateResolved = true;
+				}
+
+				return enemyEstimate;
+			}
+		}
+
+		internal double FogAdjustedRatio(double ratio, IReadOnlyList<Actor> enemyList)
+		{
+			var frame = EnemyEstimateSeam?.Current;
+			if (frame == null)
+				return ratio;
+
+			long seen = 0;
+			foreach (var e in enemyList)
+				if (e.Info.HasTraitInfo<AttackBaseInfo>())
+					seen += e.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+
+			return ScaleForUnseen(ratio, seen, frame.Total);
+		}
+
+		// Square law: a force's strength grows with the square of its size, so an estimate above the army in view scales the foe side by (total / seen)^2.
+		// Nothing is scaled when no army is in view or the estimate does not exceed it: the visible-only value stands.
+		internal static double ScaleForUnseen(double ratio, long seen, long total)
+		{
+			if (seen <= 0 || total <= seen)
+				return ratio;
+
+			var k = (double)total / seen;
+			return ratio / (k * k);
+		}
+
 		// CP (AI_DEEP_RESEARCH.md §2.3): the square-law ratio of this squad against the enemies it can see that can fight.
 		internal double PredictedRatio(SquadCA squad, IEnumerable<Actor> enemies)
 		{
@@ -3890,7 +3934,8 @@ namespace OpenRA.Mods.CA.Traits
 					? g.Select(e => (BotUnitProfiles.Get(e, Player, true), 1))
 					: new[] { (BotUnitProfiles.Get(rules, g.Key, false), g.Count()) })
 				.ToList();
-			return BotCombatPredictor.Predict(own, foes, eff).Ratio;
+			var ratio = BotCombatPredictor.Predict(own, foes, eff).Ratio;
+			return Info.EnemyEstimatePredict ? FogAdjustedRatio(ratio, enemyList) : ratio;
 		}
 
 		// This shared CA assembly cannot determine a lobby-public faction without
