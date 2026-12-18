@@ -204,6 +204,9 @@ namespace OpenRA.Mods.Cameo.Test
 				Set(Manager, "World", World);
 				Set(Manager, "Player", Player);
 				Set(Manager, "Info", new SquadManagerBotModuleCAInfo());
+				// RUSH-ESCORT-HOLD resolves its learned knobs lazily through Player.PlayerActor, which this shell
+				// Player does not have; mark them resolved (no provider = the Info priors, as before the row).
+				Set(Manager, "rushLearnedKnobsResolved", true);
 				Set(Manager, "unitCannotBeOrdered", (Predicate<Actor>)(a =>
 					a == null || a.Owner != Player || a.IsDead || !a.IsInWorld || a.CurrentActivity is Enter));
 				Set(Manager, "unitRoles", new NoRoles());

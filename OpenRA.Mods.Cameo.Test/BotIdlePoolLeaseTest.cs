@@ -89,7 +89,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var expected = new Dictionary<string, int>
 			{
 				["AggTeam"] = 11, ["DecisionLog"] = 1, ["DefendAlly"] = 3, ["DefendTwo"] = 2, ["DutyLedger"] = 1, ["GuardLend"] = 2, ["HarassCap"] = 1, ["IdlePool"] = 4,
-				["LatePush"] = 4, ["LatePushBars"] = 2, ["LatePushP2"] = 15, ["Pipeline02"] = 11, ["PressureDirector"] = 4, ["RankEnforce"] = 9, ["Stalemate"] = 4,
+				["LatePush"] = 4, ["LatePushBars"] = 2, ["LatePushP2"] = 15, ["Pipeline02"] = 13, ["PressureDirector"] = 4, ["RankEnforce"] = 9, ["Stalemate"] = 4,
 				["Stalemate01"] = 1, ["TargetPick"] = 4, ["TeamDecisionLog"] = 2, ["TeamLead"] = 23, ["V07"] = 1, ["V07Defend"] = 2, ["WaveBar"] = 1, ["WaveMin"] = 5, ["WaveMix"] = 1,
 				[""] = 53,
 			};
@@ -313,7 +313,7 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 
 			Assert.That(files.Count(f => expected.ContainsKey(f)), Is.EqualTo(expected.Count), "every listed file still exists");
-			Assert.That(expected.Values.Sum(), Is.EqualTo(77));
+			Assert.That(expected.Values.Sum(), Is.EqualTo(78));
 		}
 
 		[Test]
