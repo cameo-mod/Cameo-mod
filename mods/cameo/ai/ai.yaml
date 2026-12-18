@@ -7527,6 +7527,9 @@ Player:
 		UpgradeGate: true
 		UpgradeGateCashReserve: 1500
 		UpgradeGateArmyFloor: 3000
+		# PROD-FIX-02 D (research 13 A7, row upg_army_floor_exit_01): the army floor has a time exit (learned ub.upg_army_floor_max_hold, rank 331, prior 4500
+		# ticks: then ONE paid start past the floor, the timer restarts) and never holds an item that unlocks a unit, building or support power (rules, at load). @generic only.
+		UpgradeArmyFloorExit: true
 		# ub_capturer_strict (Opus 11-25, V08E): only a unit that can capture a building class counts as a capturer for the cap; garrison and driver-kill captures never do. @generic only.
 		CapturerStrict: true
 		# ub_capturer_workers (Opus 11-25, MILITIA-CAP-01): the Harvester-trait peasant and militia carry a building Captures trait and no longer count under the capturer cap or in its armed-infantry denominator. @generic only.

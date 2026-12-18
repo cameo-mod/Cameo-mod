@@ -97,6 +97,14 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("UPGRADE-GATE-01: the own mobile army value (credits) below which no paid upgrade starts. Prior of the learned knob ub.upg_army_floor.")]
 		public readonly int UpgradeGateArmyFloor = 3000;
 
+		[Desc("PROD-FIX-02 D (research 13 A7; row upg_army_floor_exit_01): the army floor gets a time exit and an unlock exemption. A paid item held by the floor for",
+			"longer than the learned ub.upg_army_floor_max_hold gets ONE paid start past the floor, then the timer restarts; an item that provides a prerequisite some",
+			"unit, building or support power needs (rules, at load) is never held by the floor. The one-at-a-time, unmeasured-army and cash rules stay. Off = today.")]
+		public readonly bool UpgradeArmyFloorExit = false;
+
+		[Desc("PROD-FIX-02 D: PRIOR of the learned knob ub.upg_army_floor_max_hold (ticks, bounds 750-18000): the longest the army floor may hold a paid item.")]
+		public readonly int UpgradeArmyFloorMaxHoldTicks = 4500;
+
 		[Desc("CONSOLIDATE-03 P6 (b), row pst_settle_authoritative: the upgrade settle reads the owned prerequisites from the player's own TechTree (the engine's owner-only check). False = the bot's own scan (today's behaviour). @generic false.")]
 		public readonly bool PstSettleAuthoritative = false;
 
