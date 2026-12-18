@@ -471,6 +471,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			return result;
 		}
+
+		/// <summary>TRICKLE-FIX-01 F1: the team's idle army for the join gate = the pool plus the units the open order already holds (gathered or on the way).</summary>
+		public static (int Units, long Value) JoinPoolTotals(int poolUnits, long poolValue, int committedUnits, long committedValue) =>
+			(poolUnits + committedUnits, poolValue + committedValue);
 	}
 
 	/// <summary>CONSOLIDATE-02 Q4: the life of a persistent order. Gather (at the rally) -> Push (released) -> Engaged (a pushed squad is in contact) -> Done (closed).</summary>
@@ -646,10 +650,6 @@ namespace OpenRA.Mods.CA.Traits
 		/// <param name="arrivedUnits">TEAM-GATHER-02 c2 (tl_join_merge): the units of the squad that stand at the rally; with it (>= 0) arrival is counted per unit (value pro rata), so units merged in at home do not undo the arrival of the rest. -1 = the squad is arrived as a whole (<paramref name="arrived"/>).</param>
 		/// <param name="arrivedExact">TRICKLE-FIX-01 R16-01 (tl_arrived_exact): the value of the units standing at the rally; -1 = not measured (pro rata by count).</param>
 		public void Report(object squad, long value, bool arrived, int units = 0, int arrivedUnits = -1, long arrivedExact = -1) => reports[squad] = (value, arrived, units, arrivedUnits, arrivedExact);
-
-		/// <summary>TRICKLE-FIX-01 F1: the team's idle army for the join gate = the pool plus the units the open order already holds (gathered or on the way).</summary>
-		public static (int Units, long Value) JoinPoolTotals(int poolUnits, long poolValue, int committedUnits, long committedValue) =>
-			(poolUnits + committedUnits, poolValue + committedValue);
 
 		/// <summary>TRICKLE-FIX-01 R16-01: an exact arrived value (when measured) replaces the pro rata share by unit count.</summary>
 		static long ArrivedValue(long value, bool arrived, int units, int arrivedUnits, long arrivedExact) =>
