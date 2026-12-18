@@ -14,8 +14,8 @@ using NUnit.Framework;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// TACTICS-01 T5 (tac_air_edge): an air strike may take an edge arc round the map when its remembered anti-air cost beats the threat route,
-	// after the learned discount. Row off = the threat route only. Source pins; the air cost read is the router's (RegionRouterTest covers it).
+	// TACTICS-01 T5 (tac_air_edge): an air strike may take an edge arc round the map when the whole path's remembered anti-air cost beats the
+	// threat route, after the learned discount. Row off = the threat route only. Source pins; the air cost read is the router's (RegionRouterTest covers it).
 	[TestFixture]
 	public sealed class AirEdge01Test
 	{
@@ -42,14 +42,54 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheKnobIsLearnedAndBoundedAndTheWaypointBudgetIsFixed()
+		public void TheWholePathIsPricedNotOnlyTheWaypoints()
 		{
 			var part = Source(Part);
 
-			Assert.That(part, Does.Contain("public const string AirEdgeBonusKnob = \"tac.air_edge_bonus_permille\";"), "rank 388 key");
-			Assert.That(part, Does.Contain("RefineryLearn.Resolve(airEdgeKnobs, AirEdgeBonusKnob, Info.AirEdgeBonusPermille, 0, 1000)"), "learned through RefineryLearn, clamped 0-1000");
+			// F1: each candidate, and the threat route, is priced over leader -> waypoints -> target, every leg sampled.
+			Assert.That(part, Does.Contain("long PathCost(CPos from, IReadOnlyList<CPos> waypoints, CPos to)"), "one path price for every candidate");
+			Assert.That(part, Does.Contain("var threatCost = PathCost(from, threatRoute, to);"), "the threat route is priced over its whole path");
+			Assert.That(part, Does.Contain("var cost = PathCost(from, waypoints, to) * discount / 1000L;"), "each edge arc is priced over its whole path");
+			Assert.That(part, Does.Contain("public const int AirEdgeLegSamples = 8;"), "perf budget: samples per leg");
+		}
+
+		[Test]
+		public void TheExitIsChosenByCostAndTiesGoToTheShorterThenForwardArc()
+		{
+			var part = Source(Part);
+
+			// F2: the exit is chosen among AirEdgeExitCandidates by cost; a tie goes to the shorter arc, then to the forward one.
+			Assert.That(part, Does.Contain("public const int AirEdgeExitCandidates = 8;"), "perf budget: exits tried per route call");
+			Assert.That(part, Does.Contain("var exit = (int)((long)k * ring.Count / AirEdgeExitCandidates);"));
+			Assert.That(part, Does.Contain("(cost == edgeCost && (arc.Count < edgeLength || (arc.Count == edgeLength && forward && !edgeForward)))"), "shorter, then forward");
+			Assert.That(part, Does.Contain("edge = edgeRoute != null && edgeCost < threatCost;"), "a tie keeps the threat route");
+		}
+
+		[Test]
+		public void TheRingIsCachedOnceAndTheWaypointBudgetIsFixed()
+		{
+			var part = Source(Part);
+
+			// N1: the ring is built once per game, not per route call.
+			Assert.That(part, Does.Contain("if (airEdgeRing == null)"), "the ring is cached (N1)");
+			Assert.That(part, Does.Contain("airEdgeRing = TankSneak.Ring("));
 			Assert.That(part, Does.Contain("public const int AirEdgeWaypoints = 4;"), "order budget");
 			Assert.That(part, Does.Not.Contain("QueueOrder("), "the candidate adds no order site (lease pin unchanged)");
+		}
+
+		[Test]
+		public void TheKnobIsLearnedAndBoundedAndTheDevRowIsWired()
+		{
+			var part = Source(Part);
+			var doc = Source(States);
+
+			Assert.That(part, Does.Contain("public const string AirEdgeBonusKnob = \"tac.air_edge_bonus_permille\";"), "rank 388 key");
+			Assert.That(part, Does.Contain("RefineryLearn.Resolve(airEdgeKnobs, AirEdgeBonusKnob, Info.AirEdgeBonusPermille, 0, 1000)"), "learned through RefineryLearn, clamped 0-1000");
+
+			// F3: the DEV-only row is the update source for the learned discount; it is compiled out of an official build.
+			Assert.That(doc, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tprotected static void AirEdgeLog(SquadCA owner, AirEdgeChoice choice)"));
+			Assert.That(doc, Does.Contain(".Str(\"topic\", \"air_edge\")"), "the row carries threat cost, both arc costs, discount, choice and arc length");
+			Assert.That(doc, Does.Contain("AirEdgeLog(owner, choice);"));
 		}
 
 		[Test]

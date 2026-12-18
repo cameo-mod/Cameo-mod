@@ -15,16 +15,30 @@ using OpenRA.Mods.CA.Traits.BotModules.Squads;
 
 namespace OpenRA.Mods.CA.Traits
 {
+	// TACTICS-01 T5: the choice made for one air strike. Edge = the edge arc was taken. ForwardCost and BackwardCost are the best discounted
+	// path cost per arc direction (-1 when that direction had no usable exit). ArcLength is the chosen arc's anchor count (0 for the threat route).
+	public readonly record struct AirEdgeChoice(bool Edge, List<CPos> Route, long ThreatCost, long EdgeCost, long ForwardCost, long BackwardCost, long Discount, int ArcLength);
+
 	public partial class SquadManagerBotModuleCA
 	{
-		// TACTICS-01 T5 (tac_air_edge, rank 388): an air strike may take an edge arc round the map (the TankSneak ring) when the arc's remembered
-		// anti-air cost, after the learned discount, is below the threat route's. The discount is learned as tac.air_edge_bonus_permille (prior 200).
-		// The arc is sampled to AirEdgeWaypoints anchors: an order budget, the same cap as RouteAroundThreat's default.
+		// TACTICS-01 T5 (tac_air_edge, rank 388): an air strike may take an edge arc round the map (the TankSneak ring) when the whole path's
+		// remembered anti-air cost, after the learned discount, is below the threat route's. The discount is learned as tac.air_edge_bonus_permille.
 		public const string AirEdgeBonusKnob = "tac.air_edge_bonus_permille";
+
+		// Order budget: the arc is sampled to this many anchors, the same cap as RouteAroundThreat's default.
 		public const int AirEdgeWaypoints = 4;
+
+		// Perf budget: exit anchors tried per route call (evenly spaced round the ring, both arc directions each).
+		public const int AirEdgeExitCandidates = 8;
+
+		// Perf budget: samples per leg of the path cost.
+		public const int AirEdgeLegSamples = 8;
 
 		IBotLearnedKnobs airEdgeKnobs;
 		bool airEdgeKnobsResolved;
+
+		// The map-edge ring, built once (N1): it depends only on the map bounds and the ring knobs.
+		List<TankSneak.Pt> airEdgeRing;
 
 		// The switch row tac_air_edge: the Info flag, armed in ai.yaml. Off = an air strike takes only the threat route, as before.
 		AblationLatch ablateAirEdge;
@@ -45,6 +59,20 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		List<TankSneak.Pt> AirEdgeRing
+		{
+			get
+			{
+				if (airEdgeRing == null)
+				{
+					var b = World.Map.Bounds;
+					airEdgeRing = TankSneak.Ring(b.Left, b.Top, b.Right - 1, b.Bottom - 1, Math.Max(1, Info.TankSneakRingInset), Math.Max(2, Info.TankSneakRingStep));
+				}
+
+				return airEdgeRing;
+			}
+		}
+
 		// The remembered anti-air cost of an air route through these cells, each region counted once: the router's own air read.
 		internal int RememberedAirCost(IReadOnlyList<CPos> cells)
 		{
@@ -54,36 +82,83 @@ namespace OpenRA.Mods.CA.Traits
 			return routeRouters[0].RememberedAirCost(cells);
 		}
 
-		// Returns the cheaper of the threat route and the two edge arcs (one each way round the ring), the arc's cost discounted by the learned bonus.
-		// Ties keep the threat route. The arcs run from the ring anchor nearest the leader to the one nearest the target.
-		internal List<CPos> PreferAirEdge(CPos from, CPos to, List<CPos> threatRoute)
+		// The remembered anti-air cost of the whole path from -> waypoints -> to. Each leg is sampled at AirEdgeLegSamples cells, so a long
+		// straight leg is measured, not only its ends; the router counts each region once across the path.
+		long PathCost(CPos from, IReadOnlyList<CPos> waypoints, CPos to)
 		{
-			var map = World.Map;
-			var b = map.Bounds;
-			var ring = TankSneak.Ring(b.Left, b.Top, b.Right - 1, b.Bottom - 1, Math.Max(1, Info.TankSneakRingInset), Math.Max(2, Info.TankSneakRingStep));
-			if (ring.Count < 4)
-				return threatRoute;
-
-			var ringFrom = TankSneak.Nearest(ring, from.X, from.Y);
-			var ringTo = TankSneak.Nearest(ring, to.X, to.Y);
-			var discount = 1000L - AirEdgeBonusPermille;
-			var best = threatRoute;
-			var bestCost = (long)RememberedAirCost(threatRoute);
-			for (var direction = 0; direction < 2; direction++)
+			var cells = new List<CPos>();
+			var prev = from;
+			for (var i = 0; i <= waypoints.Count; i++)
 			{
-				var arc = AirEdgeSample(TankSneak.Arc(ring, ringFrom, ringTo, direction == 0), map);
-				if (arc.Count == 0)
-					continue;
+				var next = i < waypoints.Count ? waypoints[i] : to;
+				for (var s = 1; s <= AirEdgeLegSamples; s++)
+					cells.Add(new CPos(prev.X + (next.X - prev.X) * s / AirEdgeLegSamples, prev.Y + (next.Y - prev.Y) * s / AirEdgeLegSamples));
 
-				var cost = (long)RememberedAirCost(arc) * discount / 1000L;
-				if (cost < bestCost)
+				prev = next;
+			}
+
+			return RememberedAirCost(cells);
+		}
+
+		// Chooses the cheaper of the threat route and the best edge arc. An edge arc runs from the ring anchor nearest the leader, round the ring
+		// (both directions), to one of AirEdgeExitCandidates exits. Each candidate is priced over its whole path, discounted by the learned bonus.
+		// Among the edge candidates the lowest cost wins; a tie goes to the shorter arc, then to the forward one. The edge arc is taken only when
+		// strictly cheaper than the threat route, so a tie keeps the threat route.
+		internal AirEdgeChoice PreferAirEdge(CPos from, CPos to, List<CPos> threatRoute)
+		{
+			var threatCost = PathCost(from, threatRoute, to);
+			var discount = 1000L - AirEdgeBonusPermille;
+			var ring = AirEdgeRing;
+			var map = World.Map;
+			var dirCost = new long[] { -1, -1 };
+			List<CPos> edgeRoute = null;
+			long edgeCost = 0;
+			var edgeLength = 0;
+			var edgeForward = false;
+
+			if (ring.Count >= 4)
+			{
+				var entry = TankSneak.Nearest(ring, from.X, from.Y);
+				for (var k = 0; k < AirEdgeExitCandidates; k++)
 				{
-					best = arc;
-					bestCost = cost;
+					var exit = (int)((long)k * ring.Count / AirEdgeExitCandidates);
+					for (var dir = 0; dir < 2; dir++)
+					{
+						var forward = dir == 0;
+						var arc = TankSneak.Arc(ring, entry, exit, forward);
+						if (arc.Count < 2)
+							continue;
+
+						var waypoints = AirEdgeSample(arc, map);
+						if (waypoints.Count == 0)
+							continue;
+
+						var cost = PathCost(from, waypoints, to) * discount / 1000L;
+						if (dirCost[dir] < 0 || cost < dirCost[dir])
+							dirCost[dir] = cost;
+
+						if (edgeRoute == null || cost < edgeCost
+							|| (cost == edgeCost && (arc.Count < edgeLength || (arc.Count == edgeLength && forward && !edgeForward))))
+						{
+							edgeRoute = waypoints;
+							edgeCost = cost;
+							edgeLength = arc.Count;
+							edgeForward = forward;
+						}
+					}
 				}
 			}
 
-			return best;
+			var edge = edgeRoute != null && edgeCost < threatCost;
+			return new AirEdgeChoice(
+				edge,
+				edge ? edgeRoute : threatRoute,
+				threatCost,
+				edgeRoute != null ? edgeCost : -1,
+				dirCost[0],
+				dirCost[1],
+				discount,
+				edge ? edgeLength : 0);
 		}
 
 		// At most AirEdgeWaypoints evenly spaced anchors of the arc, inside the map.
