@@ -138,6 +138,24 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AThrowingRuleIsNoEvidenceAndNeverEscapes()
+		{
+			var set = new LearnSignalSet();
+			set.DeclareRule("a.before", () => true, end => 0.5);
+			set.DeclareRule("a.throws", () => true, end => throw new InvalidOperationException("rule fault"));
+			set.Declare("a.armedthrows", 1, () => throw new InvalidOperationException("armed fault")).Raise();
+			set.DeclareRule("a.after", () => true, end => -0.5);
+
+			var s = Collected(set);
+			Assert.That(set.RuleFaults, Is.EqualTo(2));
+			Assert.That(s.Count, Is.EqualTo(4), "a fault does not drop the other knobs");
+			Assert.That(s[0].Value, Is.EqualTo(0.5));
+			Assert.That(s[1].Value, Is.Null, "a rule fault is no evidence");
+			Assert.That(s[2].Value, Is.Null);
+			Assert.That(s[3].Value, Is.EqualTo(-0.5));
+		}
+
+		[Test]
 		public void TheSetIsBoundedAndRefusesBadDeclarationsWithoutCrashing()
 		{
 			var set = new LearnSignalSet();

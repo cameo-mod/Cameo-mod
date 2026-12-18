@@ -142,6 +142,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Declarations refused (an invalid knob id or a full set): a programming error, visible to tests and logs, never a crash.</summary>
 		public int Refused { get; private set; }
 
+		/// <summary>Review R1: custom rules (or armed tests) that threw at collect; each counts as no evidence for that knob and never escapes the game-over hook.</summary>
+		public int RuleFaults { get; private set; }
+
 		public int Count => knobs.Count;
 #endif
 
@@ -187,13 +190,29 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
-		/// <summary>One <see cref="LearnSignal"/> per armed knob, in declaration order. DEV only; no I/O, no world access.</summary>
+		/// <summary>One <see cref="LearnSignal"/> per armed knob, in declaration order. DEV only; no I/O, no world access. A rule or armed test that throws gives a null signal, never an exception.</summary>
 		public void Collect(in LearnGameEnd end, ICollection<LearnSignal> into)
 		{
 #if CAMEO_DEV_LOGGING
 			foreach (var k in knobs)
-				if (k.IsArmed)
-					into.Add(new LearnSignal(k.Name, k.Evaluate(end)));
+			{
+				double? value;
+				try
+				{
+					if (!k.IsArmed)
+						continue;
+
+					value = k.Evaluate(end);
+				}
+				catch (Exception)
+				{
+					// A module's rule is foreign code in the game-over hook: a fault is no evidence for that knob (null), counted, and the other knobs still hand over theirs.
+					RuleFaults++;
+					value = null;
+				}
+
+				into.Add(new LearnSignal(k.Name, value));
+			}
 #endif
 		}
 	}
