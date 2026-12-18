@@ -223,6 +223,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// AIR-ROLES-01: the team returns to base once per no-target episode, not every tick.
 		bool returnedToPool;
 
+		// AIR-BOMBER-DAMAGE-01 (Fable F2): the damage pick is re-made at most every BomberRepickTicks ticks, or when the cached target is gone.
+		// Both are perf budgets, not behaviour values. BomberThreatScale is the unit scale of the threat share (a normaliser, not a tuned value).
+		const int BomberRepickTicks = 25;
+		const double BomberThreatScale = 1000.0;
+		int nextRepickTick;
+		Actor pickedTarget;
+
 		public void Activate(SquadCA owner) { }
 
 		public void Tick(SquadCA owner)
@@ -241,7 +248,21 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 
 			// AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): the damage-profile pick when the row is on; the tag-priority pick when off.
-			var target = owner.SquadManager.BomberDamageTargetsOn ? FindBomberTargetByDamage(owner) : FindBomberTarget(owner);
+			// Fable F2: the pick is re-made at most every BomberRepickTicks ticks, or when the cached target dies. Fable F4: a null damage pick falls back to the tag pick.
+			Actor target;
+			if (owner.SquadManager.BomberDamageTargetsOn)
+			{
+				var now = owner.World.WorldTick;
+				if (now >= nextRepickTick || (pickedTarget != null && (pickedTarget.IsDead || !pickedTarget.IsInWorld)))
+				{
+					pickedTarget = FindBomberTargetByDamage(owner) ?? FindBomberTarget(owner);
+					nextRepickTick = now + BomberRepickTicks;
+				}
+
+				target = pickedTarget;
+			}
+			else
+				target = FindBomberTarget(owner);
 
 			// AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): with the row on, bombers take no opportunity target (the generic
 			// fallback is gone), and with no strategic target the team returns to base once; it never hovers on the front or sits idle on
@@ -266,10 +287,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			owner.FuzzyStateMachine.ChangeState(owner, new AirAttackStateCA(), true);
 		}
 
-		// AIR-BOMBER-DAMAGE-01: the strike target the bomber's weapons hurt most. The score is the weapon damage against the target's armour
-		// (the Versus row the combat predictor reads, DamagePerTick times Versus/100 per weapon) times the target's value (learned weight 352),
-		// over the route risk (the remembered threat on the target cell, learned weight 353). Ties keep the nearer target. Only targets the
-		// squad may see, can target and reach safely are scored (the same gates as the tag pick). Row off = FindBomberTarget.
+		// AIR-BOMBER-DAMAGE-01: the strike target the bomber's weapons hurt most. Score = the damage the bomber does to the target
+		// (DamagePerTickAgainst, the call TargetPrio uses) x the target's value^w352 / (1 + w353 x threat share). w352 is the learned value
+		// exponent, a real value-vs-damage trade-off that can change the winner. The threat share is the remembered threat on the target
+		// cell, saturating (threat / (threat + BomberThreatScale)), so the learned w353 scales a bounded term. The cheap terms run for every
+		// candidate; the AA veto (NearToPosSafelyAircraft) runs only in descending score order until one target passes. Returns null when
+		// none passes (the caller falls back to the tag pick). Ties keep the nearer target.
 		static Actor FindBomberTargetByDamage(SquadCA owner)
 		{
 			var squadManager = owner.SquadManager;
@@ -277,45 +300,38 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var pos = leader.CenterPosition;
 			var ruleset = owner.World.Map.Rules;
 			var bomber = BotUnitProfiles.Get(ruleset, leader.Info, true);
-			var valueWeight = squadManager.BomberValueWeightPermille / 1000.0;
+			var valueExponent = squadManager.BomberValueWeightPermille / 1000.0;
 			var riskWeight = squadManager.BomberAaRiskWeightPermille / 1000.0;
 
-			Actor best = null;
-			var bestScore = 0.0;
-			var bestDistance = long.MaxValue;
+			var scored = new List<(Actor Target, double Score, long Distance)>();
 			foreach (var c in owner.World.Actors)
 			{
 				if (!squadManager.IsPreferredObservedEnemyUnit(c) || !squadManager.IsNotHiddenUnit(c)
 					|| !squadManager.IsAirSquadTargetType(c, owner) || !c.IsTargetableBy(leader))
 					continue;
 
-				if (!NearToPosSafelyAircraft(owner, c.CenterPosition))
-					continue;
-
-				var armour = BotUnitProfiles.Get(ruleset, c.Info, true).Armor;
-				var damage = 0.0;
-				foreach (var w in bomber.Weapons)
-					damage += w.DamagePerTick * (armour == null ? 100 : w.Versus.GetValueOrDefault(armour, 100)) / 100.0;
-
+				var damage = bomber.DamagePerTickAgainst(BotUnitProfiles.Get(ruleset, c.Info, true), true);
 				if (damage <= 0)
 					continue;
 
-				var value = squadManager.BomberTargetValue(c) * valueWeight;
-				var risk = squadManager.BomberRouteThreatAt(owner.World.Map.CellContaining(c.CenterPosition)) * riskWeight;
-				var score = damage * value / (1.0 + risk);
-				var distance = (c.CenterPosition - pos).LengthSquared;
-				if (best == null || score > bestScore || (score == bestScore && distance < bestDistance))
-				{
-					best = c;
-					bestScore = score;
-					bestDistance = distance;
-				}
+				var value = System.Math.Max(1, squadManager.BomberTargetValue(c));
+				var threat = System.Math.Max(0, squadManager.BomberRouteThreatAt(owner.World.Map.CellContaining(c.CenterPosition)));
+				var threatShare = threat / (threat + BomberThreatScale);
+				var score = damage * System.Math.Pow(value, valueExponent) / (1.0 + riskWeight * threatShare);
+				scored.Add((c, score, (c.CenterPosition - pos).LengthSquared));
 			}
 
-			if (best != null)
-				squadManager.CanaryObserved(best, "bomber-target-damage");
+			scored.Sort((a, b) => a.Score != b.Score ? b.Score.CompareTo(a.Score) : a.Distance.CompareTo(b.Distance));
+			foreach (var s in scored)
+			{
+				if (!NearToPosSafelyAircraft(owner, s.Target.CenterPosition))
+					continue;
 
-			return best;
+				squadManager.CanaryObserved(s.Target, "bomber-target-damage");
+				return s.Target;
+			}
+
+			return null;
 		}
 
 		// Tag-priority targets (12.8's strike list: superweapon, conyard,

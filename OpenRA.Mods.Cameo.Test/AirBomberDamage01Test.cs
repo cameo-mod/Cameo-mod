@@ -14,9 +14,10 @@ using NUnit.Framework;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// AIR-BOMBER-DAMAGE-01 (ROLES item 1): with the bomber_damage_targets switch on, the strike target is the damage-profile pick:
-	// weapon damage against the target's armour, times its value (learned rank 352), over the route risk (learned rank 353). No type
-	// names and no tag list in the scoring. Row off = the tag-priority pick.
+	// AIR-BOMBER-DAMAGE-01 (ROLES item 1, rework for Fable F1-F4): with the bomber_damage_targets switch on, the strike target is the
+	// damage-profile pick: the combat predictor's DamagePerTickAgainst (F1), times the target's value to the learned exponent (rank 352,
+	// F3), over a saturating threat share scaled by the learned weight (rank 353, F3). Repicks are throttled and cached (F2). A null
+	// damage pick falls back to the tag pick (F4). No type names and no tag list in the scoring. Row off = the tag-priority pick.
 	[TestFixture]
 	public sealed class AirBomberDamage01Test
 	{
@@ -47,20 +48,47 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var doc = Source(Doctrine);
 
-			Assert.That(doc, Does.Contain("var target = owner.SquadManager.BomberDamageTargetsOn ? FindBomberTargetByDamage(owner) : FindBomberTarget(owner);"), "the switch picks the scorer; off = the tag pick");
+			Assert.That(doc, Does.Contain("if (owner.SquadManager.BomberDamageTargetsOn)"), "the switch picks the damage pick; off = the tag pick");
+			Assert.That(doc, Does.Contain("target = FindBomberTarget(owner);"), "row off = the tag-priority pick, unchanged");
 		}
 
 		[Test]
-		public void TheScoreIsWeaponDamageAgainstArmourTimesValueOverRouteRisk()
+		public void TheRepickIsThrottledAndCachedAndFallsBackToTheTagPick()
+		{
+			var doc = Source(Doctrine);
+
+			Assert.That(doc, Does.Contain("const int BomberRepickTicks = 25;"), "F2: a perf budget constant for the repick interval");
+			Assert.That(doc, Does.Contain("if (now >= nextRepickTick || (pickedTarget != null && (pickedTarget.IsDead || !pickedTarget.IsInWorld)))"), "F2: re-pick on the interval, or early only when the cached target dies or leaves the world");
+			Assert.That(doc, Does.Contain("pickedTarget = FindBomberTargetByDamage(owner) ?? FindBomberTarget(owner);"), "F4: a null damage pick falls back to the tag pick");
+			Assert.That(doc, Does.Contain("nextRepickTick = now + BomberRepickTicks;"));
+		}
+
+		[Test]
+		public void TheScoreIsTheCombatPredictorDamageTimesValueOverThreatShare()
+		{
+			var doc = Source(Doctrine);
+			var body = DamageBody();
+
+			Assert.That(body, Does.Contain("var bomber = BotUnitProfiles.Get(ruleset, leader.Info, true);"), "the bomber's cached profile");
+			Assert.That(body, Does.Contain("bomber.DamagePerTickAgainst(BotUnitProfiles.Get(ruleset, c.Info, true), true)"), "F1: the same call TargetPrio uses, not a copied Versus loop");
+			Assert.That(body, Does.Not.Contain("GetValueOrDefault(armour"), "F1: no hand-copied Versus loop");
+			Assert.That(body, Does.Contain("var valueExponent = squadManager.BomberValueWeightPermille / 1000.0;"), "F3: the learned rank 352 is the value exponent");
+			Assert.That(body, Does.Contain("System.Math.Pow(value, valueExponent)"), "F3: the value weight changes the winner (not a constant factor)");
+			Assert.That(body, Does.Contain("var threatShare = threat / (threat + BomberThreatScale);"), "F3: the threat share is saturating");
+			Assert.That(doc, Does.Contain("const double BomberThreatScale = 1000.0;"), "F3: the saturating normaliser is a declared constant in the class");
+			Assert.That(body, Does.Contain("var score = damage * System.Math.Pow(value, valueExponent) / (1.0 + riskWeight * threatShare);"), "F3: damage x value^w352 over (1 + w353 x threat share)");
+			Assert.That(body, Does.Contain("squadManager.BomberRouteThreatAt(owner.World.Map.CellContaining(c.CenterPosition))"), "route risk from the threat map at the target cell");
+		}
+
+		[Test]
+		public void TheCheapTermsRunForEveryCandidateAndTheAaVetoRunsInScoreOrder()
 		{
 			var body = DamageBody();
 
-			Assert.That(body, Does.Contain("BotUnitProfiles.Get(ruleset, leader.Info, true)"), "the bomber's weapons from the cached profile");
-			Assert.That(body, Does.Contain("BotUnitProfiles.Get(ruleset, c.Info, true).Armor"), "the target's armour from its profile");
-			Assert.That(body, Does.Contain("damage += w.DamagePerTick * (armour == null ? 100 : w.Versus.GetValueOrDefault(armour, 100)) / 100.0;"), "the Versus row, as the combat predictor reads it");
-			Assert.That(body, Does.Contain("var value = squadManager.BomberTargetValue(c) * valueWeight;"), "value times the learned weight 352");
-			Assert.That(body, Does.Contain("var score = damage * value / (1.0 + risk);"), "damage x value over route risk");
-			Assert.That(body, Does.Contain("squadManager.BomberRouteThreatAt(owner.World.Map.CellContaining(c.CenterPosition)) * riskWeight"), "route risk from the threat map at the target cell, times the learned weight 353");
+			Assert.That(body, Does.Contain("scored.Sort("), "F2: candidates sorted by score, descending");
+			Assert.That(body, Does.Contain("b.Score.CompareTo(a.Score)"), "F2: descending score order");
+			Assert.That(body, Does.Contain("if (!NearToPosSafelyAircraft(owner, s.Target.CenterPosition))"), "F2: the AA veto runs in score order, until one passes");
+			Assert.That(body, Does.Not.Contain("if (!NearToPosSafelyAircraft(owner, c.CenterPosition))"), "F2: the per-candidate circle scan is gone");
 		}
 
 		[Test]
@@ -71,7 +99,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(body, Does.Not.Contain("TagsOf"), "no tag list in the damage pick");
 			Assert.That(body, Does.Not.Contain("PriorityTags"));
 			Assert.That(body, Does.Not.Contain("\"Conyard\"").And.Not.Contain("\"Refinery\"").And.Not.Contain("\"Powr\""), "no type names");
-			Assert.That(body, Does.Contain("NearToPosSafelyAircraft(owner, c.CenterPosition)"), "the AA veto is kept");
+			Assert.That(body, Does.Contain("NearToPosSafelyAircraft(owner, s.Target.CenterPosition)"), "the AA veto is kept");
 			Assert.That(body, Does.Contain("!squadManager.IsAirSquadTargetType(c, owner) || !c.IsTargetableBy(leader)"), "the target gates are kept");
 		}
 
