@@ -6822,7 +6822,6 @@ Player:
 		SemanticTechTiers: true
 		SemanticRadarTypes: atreides_outpost, corrino_outpost, harkonnen_outpost, ixian_outpost, ordos_outpost, ra1_allies_radardome, japan_japaneseradararray, ra1_soviets_radardome, ra2_allies_airforcecommandhq, ra2_soviets_radar, yuri_psychicsensor, asianalliance_radar, steelconsortium_consortiumradar, futuretech_transmissioncenter, naxis_radar, schwarzermond_radar, latinsyndicate_latinempradar, tkm_observationvan, protoss_cyberneticscore, terran_starport, td_gdi_communicationscenter, td_nod_communicationscenter, cabal_radar, forgotten_radar, ts_gdi_radar, ts_nod_radar, zerg_lair, wc2_humans_keep, wc2_orcs_stronghold
 		SemanticTechCentreTypes: atreides_ixresearchcenter, corrino_ixresearchcenter, harkonnen_ixresearchcenter, ixian_ixresearchcenter, ordos_ixresearchcenter, ra1_allies_techcenter, japan_japanesetechcenter, ra1_soviets_techcenter, ra2_allies_battlelab, ra2_soviets_battlelab, yuri_battlelab, asianalliance_battlelab, steelconsortium_consortiumbattlelab, futuretech_battlelab, naxis_techcenter, schwarzermond_techcenter, latinsyndicate_spycenter, tkm_techcenter, protoss_templararchives, terran_sciencefacility, td_gdi_advancedcommunicationscenter, td_nod_templeofnod, cabal_techcenter, forgotten_church, ts_gdi_techcenter, ts_nod_techcenter, zerg_hive, wc2_humans_castle, wc2_orcs_fortress
-		SemanticSuperweaponTypes: asianalliance_chaosstorminductor, cabal_core, ixian_supercomputer, latinsyndicate_topolsilo, naxis_naxirocketsilo, ordos_palace, ra1_allies_chronosphere, ra1_soviets_ironcurtain, ra1_soviets_missilesilo, ra2_allies_chronosphere, ra2_allies_weathercontrolcenter, ra2_soviets_ironcurtain, ra2_soviets_nuclearmissilesilo, schwarzermond_meteortractionray, steelconsortium_bfg10000, steelconsortium_orbitalcannonactivator, td_gdi_advancedcommunicationscenter, td_nod_templeofnod, terran_missilesilo, ts_gdi_empulsecannon, ts_nod_missilesilo, yuri_geneticmutator, yuri_psychicdominator
 		# PROD-BUSY-01: every building/defence producer may start in the same sweep; an idle sweep re-checks after the short delay.
 		# Rows pb_all_building_producers / pb_building_idle_sweep; genericbot only (SwitchCondition above).
 		ServeAllBuildingProducers: true
@@ -6904,6 +6903,9 @@ Player:
 		# (S8, S10, a non-power rescue pick) starts only in Surplus = every eligible unit queue busy AND the bank rising over the learned window; one start, then Balanced.
 		# No reserve and no full-cost test; the windows and thresholds are the priors of the learned knobs bb.econ_* (code defaults). @generic only.
 		EconState: true
+		# PROD-FIX-02 B (PT1213_PROD_AUDIT_01, row defence_queue_first_copies_01): a split defence queue also walks S5 for its listed first copies that are no armed
+		# defence (superweapon hosts, gap and stealth generators), kind from traits only; S4 and S9 keep the armed defences. @generic only.
+		DefenceQueueFirstCopies: true
 		# MCV-START-01 (playtest 12-09 NW, F5; row mcv_start_01): the due MCV prerequisite is the first S2 candidate, so it takes the next Building-queue slot on the tick its delay ends (its delays and limits still apply); genericbot with the pipeline only.
 		McvStart: true
 		# PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve exceeds what the busy unit queues spend in the learned horizon, the next production building is walked right behind the opening.
@@ -7525,6 +7527,9 @@ Player:
 		UpgradeGate: true
 		UpgradeGateCashReserve: 1500
 		UpgradeGateArmyFloor: 3000
+		# PROD-FIX-02 D (research 13 A7, row upg_army_floor_exit_01): the army floor has a time exit (learned ub.upg_army_floor_max_hold, rank 331, prior 4500
+		# ticks: then ONE paid start past the floor, the timer restarts) and never holds an item that unlocks a unit, building or support power (rules, at load). @generic only.
+		UpgradeArmyFloorExit: true
 		# ub_capturer_strict (Opus 11-25, V08E): only a unit that can capture a building class counts as a capturer for the cap; garrison and driver-kill captures never do. @generic only.
 		CapturerStrict: true
 		# ub_capturer_workers (Opus 11-25, MILITIA-CAP-01): the Harvester-trait peasant and militia carry a building Captures trait and no longer count under the capturer cap or in its armed-infantry denominator. @generic only.
@@ -7532,6 +7537,9 @@ Player:
 		# ub_unitmix_capturer: the unit-mix census uses the same capturer rule (garrison-only Captures infantry were classed None). @generic only.
 		UnitMixCapturerClass: true
 		UpgradeServiceThroughPause: Upgrades, Research, Addons, Promotions
+		# PROD-FIX-02 C (research 13 R13-02, row upg_pause_parity_01): pause parity by capability, not by queue label: a paid served item waits for a unit-production
+		# pause vote only when it produces a mobile unit, so BuildingAddons plugs advance like Upgrades items. The label list above is then not read. @generic only.
+		UpgradePauseParity: true
 		IdleBaseUnitsMaximum: 25
 		ProductionMinCashRequirement: 1000
 		MaximiseProductionCashRequirement: 5000

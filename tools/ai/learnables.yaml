@@ -901,6 +901,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ub.upg_army_floor_max_hold:
+        rank: 331
+        name: Longest time in ticks the upgrade army floor may hold a paid item before ONE paid start passes the floor and the timer restarts (decay-or-exit rule; research 13 A7) (PROD-FIX-02 D, ablation row upg_army_floor_exit_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeArmyFloorExit.cs:UnitBuilderBotModuleCA; UnitBuilderBotModuleCA.UpgradeGate.cs:UnitBuilderBotModuleCA
+        knob: UpgradeArmyFloorMaxHoldTicks
+        bounds: min=750,max=18000,safety_floor=750,unit=ticks
+        prior: 4500
+        feature_schema: S.army_value,S.bank,S.upgrade_ordered_total,E.seen_threat,personality
+        credit_metric: army_value_during_cash_drought_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
 
     harv.value_per_refinery:
         rank: 54

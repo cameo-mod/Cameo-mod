@@ -221,6 +221,13 @@ namespace OpenRA.Mods.CA.Traits
 				EconGrowthOpen = EconGrowthOpen(), // PROD-FIX-01 (row econ_state_01): S8/S10 only in Surplus; true with the row off
 			};
 
+			// PROD-FIX-02 B (row defence_queue_first_copies_01): only a split defence queue walks S5 for its listed non-armed first copies; a Shared queue keeps today's walk.
+			if (s.QueueSplit && s.DefenceQueue && DefenceQueueFirstCopiesOn)
+			{
+				s.DefenceFirstCopies = true;
+				s.DefenceQueueFirstCopyKind = defenceQueueFirstCopyKind ??= DefenceQueueFirstCopyKindOf;
+			}
+
 			// PROD-CAP-01 (row prod_cap_01): production capacity short = the cycle is walked right behind the opening and is open without the tier line.
 			s.ProdCapShort = ProdCapShort(s);
 

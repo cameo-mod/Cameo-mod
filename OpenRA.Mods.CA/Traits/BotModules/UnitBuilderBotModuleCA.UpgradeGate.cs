@@ -103,6 +103,9 @@ namespace OpenRA.Mods.CA.Traits
 			upgradeGateHeldItem = null;
 			upgradeGateHeldCost = 0;
 			upgradeGateBoughtThisVisit = false;
+
+			// PROD-FIX-02 D (row upg_army_floor_exit_01): the hold timer and the learned limit (UnitBuilderBotModuleCA.UpgradeArmyFloorExit.cs).
+			UpgradeArmyFloorExitBegin(upgradeGateKnobsTick == now);
 		}
 
 		/// <summary>True when the item may be offered to the chooser. A held paid item is remembered (first one per visit) for the decision log.</summary>
@@ -110,6 +113,9 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var verdict = UpgradeGateCA.Verdict(cost, upgradeGatePaidInFlight, upgradeGateArmyApplies, upgradeGateArmyMeasured, upgradeGateArmyValue,
 				upgradeGateArmyFloor, upgradeGateAffordable);
+
+			// PROD-FIX-02 D: an unlock, or a floor hold older than the learned limit, passes the army floor (row off = the verdict as is).
+			verdict = UpgradeArmyFloorExit(verdict, name, cost);
 			if (verdict == UpgradeGateCA.Open)
 				return true;
 
@@ -135,6 +141,11 @@ namespace OpenRA.Mods.CA.Traits
 			upgradeGateOrderedTotal += cost;
 			upgradeGateBoughtThisVisit = true;
 			NoteUpgradeGate("buy", name, cost);
+
+			// PROD-FIX-02 D: the start restarts the floor hold timer; a start the exit let past the floor is also noted with its reason (waive_<reason>).
+			var waiver = UpgradeArmyFloorExitStarted(name);
+			if (waiver != null)
+				NoteUpgradeGate("waive_", name, cost, waiver);
 		}
 
 		/// <summary>End of the visit: a held paid item with no paid start in the same visit is logged as a hold (change-only).</summary>
