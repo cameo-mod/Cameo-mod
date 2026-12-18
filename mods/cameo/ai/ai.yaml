@@ -3906,6 +3906,9 @@ Player:
 		# YURI-HARV-COUNT-01 (YURI_ECON_RCA_01, row yuri_harv_count_01): harvesters are counted by trait; a spawner refinery (deployed miner) fills its refinery
 		# slot and full harvester quota, its slaves are free (USER 12-18); a request names only a listed harvester an own queue can build. Derived at load.
 		HarvesterCountByTrait: true
+		# HARV-VALUE-02 (row harv_income_edge_01; USER 12-14 income edge, USER 12-18 miners): slightly more harvester income than the OBSERVED enemy (learned margin
+		# harv.income_edge_margin_permille, prior 1200, floor 1000); spawner economies get one more miner past a met refinery want, bounded by free seen reachable fields.
+		HarvIncomeEdge: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24

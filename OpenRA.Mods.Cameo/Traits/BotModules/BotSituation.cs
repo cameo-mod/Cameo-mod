@@ -1275,7 +1275,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					if (seen.Harvester && !seen.Building)
 					{
-						yield return new BotObservedEnemy(seen.ActorID, seen.Location, seen.LastSeenTick, true, false, enemy);
+						// HARV-VALUE-02: the harvester's observed value (as the defences above: the observed type's cost when the record has none).
+						var harvValue = seen.Value > 0 ? seen.Value : seen.Info?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+						yield return new BotObservedEnemy(seen.ActorID, seen.Location, seen.LastSeenTick, true, false, enemy, harvValue);
 						continue;
 					}
 

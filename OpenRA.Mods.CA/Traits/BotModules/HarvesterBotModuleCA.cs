@@ -151,6 +151,16 @@ namespace OpenRA.Mods.CA.Traits
 			"Derived from traits at load. Off = HarvesterTypes counts and the old request, as before.")]
 		public readonly bool HarvesterCountByTrait = false;
 
+		[Desc("HARV-VALUE-02 (HARV_VALUE_02_INCOME_EDGE_SIZING_01; row harv_income_edge_01; USER 12-14 income edge, USER 12-18 miner rule): the bot aims for slightly more ",
+			"harvester income than the enemy it has OBSERVED. Normal factions: the unit builder's count target = margin x max(base target, observed enemy harvester value / ",
+			"own value per harvester), capped by the count cap. Spawner economies (every own refinery spawning): one more spawner refinery is offered while own miners < ",
+			"min(free seen reachable fields + own refineries, ceil(margin x max(planned refineries, enemy value / value per miner))). Needs HarvesterCountByTrait for the ",
+			"spawner path. Off = the old target and refinery want.")]
+		public readonly bool HarvIncomeEdge = false;
+
+		[Desc("HARV-VALUE-02: the prior of the learned knob harv.income_edge_margin_permille (1000 = parity, the floor; 1200 = 20% more).")]
+		public readonly int HarvIncomeEdgeMarginPermille = 1200;
+
 		[Desc("UBA-HARV-01: ticks a Harvest lease lasts without renewal; a harvester is re-claimed on each order.")]
 		public readonly int HarvestLeaseTicks = 750;
 
@@ -258,6 +268,7 @@ namespace OpenRA.Mods.CA.Traits
 			refineries = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(world, info.RefineryTypes, player);
 			harvestersIndex = new ActorIndex.OwnerAndNamesAndTrait<HarvesterInfo>(world, info.HarvesterTypes, player);
 			YuriHarvCountInit(info); // YURI-HARV-COUNT-01: the producer set, derived once per ruleset at load
+			IncomeEdgeInit(info); // HARV-VALUE-02: the per-type values (after YuriHarvCountInit: it reads the spawner refinery set)
 			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
 			decisionHub?.RegisterDecisionSource(this, player);
 		}
@@ -304,6 +315,8 @@ namespace OpenRA.Mods.CA.Traits
 
 				resourceLayer.CellChanged += ResourceCellChanged;
 			}
+
+			IncomeEdgeWorldLoaded(w); // HARV-VALUE-02: the fields and the miner locomotor, at load
 		}
 
 		void ResourceCellChanged(CPos cell, string resourceType)
@@ -421,6 +434,7 @@ namespace OpenRA.Mods.CA.Traits
 			WriteSwitch(sink, tick, "UseHarvesterLogistics", Info.UseHarvesterLogistics ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvesterRefineryValueCap", HarvRefineryCapOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvesterCountByTrait", HarvCountByTraitOn ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvIncomeEdge", IncomeEdgeOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvestersPerRefinery", Info.HarvestersPerRefinery.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "MaxHarvesters", Info.MaxHarvesters.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "AdditionalHarvesters", Info.AdditionalHarvesters.ToString(CultureInfo.InvariantCulture));
