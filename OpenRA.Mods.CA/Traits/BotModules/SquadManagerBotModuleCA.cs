@@ -1559,12 +1559,12 @@ namespace OpenRA.Mods.CA.Traits
 		// siege asset); a shortfall is pushed to production like the AA coverage.
 		void RequestSiegeArtillery(IBot bot, SquadCA attackForce, List<UnitWposWrapper> freshArtillery)
 		{
-			var requester = unitRequesters.FirstOrDefault();
-			if (requester == null)
-				return;
-
 			var candidate = PickArtilleryUnit();
 			if (candidate == null)
+				return;
+
+			var requester = UnitBuilderPick.First(unitRequesters, candidate);
+			if (requester == null)
 				return;
 
 			var fieldedCount = freshArtillery.Count;
@@ -1601,12 +1601,12 @@ namespace OpenRA.Mods.CA.Traits
 		// produced AA joins the pool and rides the next assault or protection draft.
 		void RequestAntiAirCoverage(IBot bot, SquadCA attackForce)
 		{
-			var requester = unitRequesters.FirstOrDefault();
-			if (requester == null)
-				return;
-
 			var candidate = PickAntiAirUnit();
 			if (candidate == null)
+				return;
+
+			var requester = UnitBuilderPick.First(unitRequesters, candidate);
+			if (requester == null)
 				return;
 
 			var aaCount = 0;

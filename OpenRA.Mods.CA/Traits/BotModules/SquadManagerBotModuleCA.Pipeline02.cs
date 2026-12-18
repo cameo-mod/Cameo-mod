@@ -464,12 +464,28 @@ namespace OpenRA.Mods.CA.Traits
 			if (id == 0)
 				return false;
 
-			var actor = World.GetActorById(id);
-			if (actor != null)
-				return actor.IsDead || !actor.IsInWorld || actor.Owner == null || !TeamLeadFocusEnemy(actor.Owner);
+			return TargetKnowledgeRules.OrderTargetGone(ArmyOrderTargetKnowledge(id));
+		}
 
-			var frozen = Player.FrozenActorLayer?.FromID(id);
-			return frozen == null || !frozen.IsValid;
+		/// <summary>
+		/// R16-04 (fog-honest): the three-state read of an order target. The live actor is dereferenced for IsDead / IsInWorld / Owner only while the bot can view it
+		/// now; out of sight the bot's own FrozenActorLayer answers, so a building destroyed, sold or captured in the fog does not retarget the order until the bot sees it.
+		/// </summary>
+		TargetKnowledge ArmyOrderTargetKnowledge(uint id)
+		{
+			var actor = World.GetActorById(id);
+			var seenNow = actor != null && actor.CanBeViewedByPlayer(Player);
+			var liveGone = seenNow && (actor.IsDead || !actor.IsInWorld || actor.Owner == null || !TeamLeadFocusEnemy(actor.Owner));
+
+			var frozen = FrozenKnowledge.None;
+			if (!seenNow)
+			{
+				var fa = Player.FrozenActorLayer?.FromID(id);
+				if (fa != null)
+					frozen = !fa.IsValid ? FrozenKnowledge.Invalid : TeamLeadFocusEnemy(fa.Owner) ? FrozenKnowledge.ValidEnemy : FrozenKnowledge.ValidNotEnemy;
+			}
+
+			return TargetKnowledgeRules.Classify(seenNow, liveGone, frozen);
 		}
 
 		/// <summary>A pushed squad takes the order's current target. False = the order target is gone, or it is the one this squad froze on (the stuck skip is active).</summary>

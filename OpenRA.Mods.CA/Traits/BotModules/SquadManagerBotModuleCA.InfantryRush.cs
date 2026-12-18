@@ -110,7 +110,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var pick = PickRushInfantry();
-			var requester = unitRequesters?.FirstOrDefault();
+			var requester = UnitBuilderPick.First(unitRequesters, pick);
 			if (pick == null || requester == null)
 				return;
 

@@ -612,6 +612,9 @@ namespace OpenRA.Mods.CA.Traits
 		// keep counting once so off-mode never re-requests an in-flight commitment.
 		public int Count(string name) { return intents.Count(i => i.Name == name); }
 
+		/// <summary>Requests of this name not yet emitted. Under BuildIntentTracking=ON an emitted request stays counted by <see cref="Count"/> while the production census counts it too.</summary>
+		public int WaitingCount(string name) { return intents.Count(i => i.Name == name && i.State == BuildIntentState.Waiting); }
+
 		// The production-used off/on selection (Sol EB513352). retainCoverage=false
 		// is the legacy boundary: a successful emission consumes the request —
 		// the intent leaves the ledger and the count drops so callers may
@@ -2347,6 +2350,9 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			return buildIntents.Count(requestedActor);
 		}
+
+		/// <summary>R16-13: requests of this name still waiting to be emitted; an emitted one is the production census's to count.</summary>
+		public int WaitingRequestCount(string requestedActor) => buildIntents.WaitingCount(requestedActor);
 
 		void BuildUnit(IBot bot, string category, bool buildRandom, bool excludeLimited, bool saturated = false,
 			ProducerServiceBatch batch = null)

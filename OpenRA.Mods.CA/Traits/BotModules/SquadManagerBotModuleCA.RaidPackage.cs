@@ -68,7 +68,7 @@ namespace OpenRA.Mods.CA.Traits
 			var cheapest = pick?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 			var minRaid = HarassMinOn ? Info.HarassMinUnits : 0;
 
-			var requester = bot != null ? unitRequesters?.FirstOrDefault() : null;
+			var requester = bot != null ? UnitBuilderPick.First(unitRequesters, pick) : null;
 			var demand = 0;
 			if (requester != null && pick != null)
 			{
