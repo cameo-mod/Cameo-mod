@@ -98,7 +98,7 @@ CLEANUP_NAMES = set(SELECTED) | {
     "TSChem120mmx", "facedancer_grenade", "TS120mmx",
     "SteelVulcan", "SandmarineTuskFire", "ra1_soviets_grad_rocket",
     "Future_Cryocopter_Rocket", "GLBarrelExplode", "GuardianShoot",
-    "Tentacle", "ra1_soviets_v1rockettruck_v1rockets", "TSAegisMissile", "RA2Terrorist",
+    "Tentacle", "ra1_soviets_katyusha_v1rockets", "TSAegisMissile", "RA2Terrorist",
 }
 
 

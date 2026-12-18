@@ -1266,8 +1266,8 @@ actors:
 	tkmtrenchdepcannon: tkmtrenchtankdeployed_bullet
 	tkmturretcannon: tkm_tankturretbunker_bullet
 	tkmtwinrocketstechnicaltank: tkm_technicaltank_missile
-	v1rockets: ra1_soviets_v1rockettruck_bullet
-	v1rocketsThermobaric: ra1_soviets_v1rockettruck_bullet_2
+	v1rockets: ra1_soviets_katyusha_bullet
+	v1rocketsThermobaric: ra1_soviets_katyusha_bullet_2
 	wc2_dwarf_Rifle: humans_dwarvenrifleman_bullet
 	wc2axeFirespear: orcs_trollheadhunter_missile
 	wc2ballistaFire: humans_ballista_bullet

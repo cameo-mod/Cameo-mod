@@ -1,4 +1,4 @@
-ra1_soviets_v1rockettruck:
+ra1_soviets_katyusha:
 	Inherits: ^Tank
 	Inherits@Template: ^ArtilleryTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -33,12 +33,12 @@ ra1_soviets_v1rockettruck:
 		#Offset: -128,0,128
 		RealignDelay: 0
 	Armament:
-		Weapon: ra1_soviets_v1rockettruck_v1rockets
+		Weapon: ra1_soviets_katyusha_v1rockets
 		LocalOffset: -512,256,256, -512,128,256, -512,-128,256, -512,-256,256
 		MuzzleSequence: muzzle
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
 	Armament@Upgrade:
-		Weapon: ra1_soviets_v1rockettruck_v1rocketsthermobaric
+		Weapon: ra1_soviets_katyusha_v1rocketsthermobaric
 		LocalOffset: -512,256,256, -512,128,256, -512,-128,256, -512,-256,256
 		MuzzleSequence: muzzle
 		RequiresCondition: ra1_soviets_upgrade_scorchedearth
@@ -64,10 +64,10 @@ ra1_soviets_v1rockettruck:
 		RequiresCondition: !ammo
 		Sequence: turret0
 	FireWarheadsOnDeath:
-		Weapon: ra1_soviets_v1rockettruck_v1rockets
+		Weapon: ra1_soviets_katyusha_v1rockets
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
 	FireWarheadsOnDeath@Upgrade:
-		Weapon: ra1_soviets_v1rockettruck_v1rocketsthermobaric
+		Weapon: ra1_soviets_katyusha_v1rocketsthermobaric
 		RequiresCondition: ra1_soviets_upgrade_scorchedearth
 	ReloadAmmoPool:
 		Delay: 25
