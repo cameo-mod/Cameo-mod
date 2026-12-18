@@ -103,7 +103,9 @@ namespace OpenRA.Mods.Cameo.Traits
 					continue;
 
 				var module = p.PlayerActor.TraitsImplementing<LearnAllBotModule>().FirstOrDefault();
-				var seat = AiMatchLogWriter.SeatKey(world, p);
+
+				// Join keys of the exposure record (Sonnet R1): game_id = the same uid, seat = LearnAllExposure.SeatId (0-based player index).
+				var seat = LearnAllExposure.SeatId(Array.IndexOf(world.Players, p));
 				if (module == null)
 				{
 					writer.TryWrite(SeatRow(world, phase, seat, null, 0, 0));
@@ -203,7 +205,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			AiMatchLogWriter.AppendNumber(b, "version", 1);
 			AiMatchLogWriter.AppendString(b, "kind", kind);
 			AiMatchLogWriter.AppendString(b, "phase", phase);
-			AiMatchLogWriter.AppendString(b, "game_uid", uid);
+			AiMatchLogWriter.AppendString(b, "game_id", uid);
 			AiMatchLogWriter.AppendNumber(b, "tick", world.WorldTick);
 			AiMatchLogWriter.AppendString(b, "seat", seat);
 			return b;

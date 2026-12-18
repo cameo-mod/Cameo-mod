@@ -101,6 +101,9 @@ namespace OpenRA.Mods.Cameo.Test
 				"\"scope_global\"", "\"scope_own\"", "\"scope_enemy_eff\"", "\"scope_style\"", "\"snapshot_status\"", "\"snapshot_hash\"" })
 				Assert.That(writer, Does.Contain(field), field);
 
+			Assert.That(writer, Does.Contain("var seat = LearnAllExposure.SeatId(Array.IndexOf(world.Players, p));"), "the exposure record's seat key (0-based)");
+			Assert.That(writer, Does.Contain("AiMatchLogWriter.AppendString(b, \"game_id\", uid);"), "the exposure record's game key");
+			Assert.That(writer, Does.Not.Contain("SeatKey(").And.Not.Contain("\"game_uid\""), "no second key scheme");
 			Assert.That(Source("packaging/dev-logging.yaml"), Does.Contain("\tLearnReadProofWriterDev:"));
 			Assert.That(Source("packaging/world.yaml"), Does.Not.Contain("LearnReadProofWriterDev"));
 		}
