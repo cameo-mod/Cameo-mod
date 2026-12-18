@@ -84,6 +84,7 @@ effect_classes:
   paygo_opening_defence: restraint     # M8-CASHGATE-01: the opening defence unit starts without its full cost, but the learned unit cap (prior 3) can refuse units the old starting-cash budget admitted with a large starting cash (M13; Workhorse review 506bcf78 F1)
   paygo_stale_release: capability      # M8-CASHGATE-01: a stale unit hold is released by age alone, whatever the bank
   ub_capturer_rearm: capability        # ENG-REARM-01 (PT1214-ENG): a consumed capturer type counts as a first copy of the unit roll again (FirstBoost weight) while none is alive or queued and a capturable target is known; it adds a pick, removes none; the capturer cap and interval still apply
+  harv_income_edge_01: capability     # HARV-VALUE-02: the income edge (USER 12-14) - the count target = margin x max(base, observed enemy harvester value / own value per harvester) within the cap; a spawner economy is offered one more miner past a met refinery want, bounded by free seen reachable fields (USER 12-18, miners); only raises a target or opens a met want, never holds (M13 capability)
   yuri_harv_count_01: restraint       # YURI-HARV-COUNT-01: harvesters counted by trait; a spawner refinery (deployed miner) fills its refinery slot and full harvester quota, its slaves are free (USER 12-18); no foreign-faction request; restraint under M13: a higher live count can hold a harvester the old list count would have requested
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
@@ -958,6 +959,10 @@ groups:
   yuri_harv_count_01:                # YURI-HARV-COUNT-01 (YURI_ECON_RCA_01 7b821e45, Orchestrator ruling 12-18, bug tier). The unit builder reads it through the harvester module (HvHarvesterTarget, armed). Off = HarvesterTypes counts and the old request.
     HarvesterBotModuleCA@generic:
       HarvesterCountByTrait: true
+
+  harv_income_edge_01:               # HARV-VALUE-02 (HARV_VALUE_02_INCOME_EDGE_SIZING_01 6b02081d; Orchestrator rulings Q1-Q4 + spawner ruling A; USER 12-18 miner rule). Read by the unit builder's count target (HvHarvesterTarget, armed) and the base builder's refinery stage; the spawner path needs yuri_harv_count_01. Off = the old target and refinery want.
+    HarvesterBotModuleCA@generic:
+      HarvIncomeEdge: true
 
   mcv_paygo_no_cash:  # MCV-PAYGO-CASH-01: the switch row for the genericbot expansion admission without the cash term. Armed in mods/cameo/ai/ai.yaml (genericbot block) by the arming commit; off = the cash term stays.
     UnitBuilderBotModuleCA@generic:

@@ -3147,6 +3147,42 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
+		HarvesterBotModuleCA edgeHarvesterModule;
+		int edgeHarvesterLookTick = -1;
+
+		// HARV-VALUE-02: the producible spawner refinery when the harvester module (the sizing owner) wants one more miner; else null. The module is
+		// looked up again at most every 25 ticks while none is enabled.
+		ActorInfo SpawnerMinerPick(IEnumerable<ActorInfo> buildableThings)
+		{
+			var now = world.WorldTick;
+			if (edgeHarvesterModule == null || !edgeHarvesterModule.IsTraitEnabled())
+			{
+				if (edgeHarvesterLookTick >= 0 && now - edgeHarvesterLookTick < 25)
+					return null;
+
+				edgeHarvesterLookTick = now;
+				edgeHarvesterModule = player.PlayerActor.TraitsImplementing<HarvesterBotModuleCA>().FirstEnabledTraitOrDefault();
+				if (edgeHarvesterModule == null)
+					return null;
+			}
+
+			var m = edgeHarvesterModule;
+			if (!m.IncomeEdgeOn || m.SpawnerRefineryTypes.Count == 0)
+				return null;
+
+			var pick = GetProducibleBuilding(m.SpawnerRefineryTypes, buildableThings);
+			if (pick == null)
+				return null;
+
+			var queued = 0;
+			if (baseBuilder.BuildingsBeingProduced != null)
+				foreach (var kv in baseBuilder.BuildingsBeingProduced)
+					if (m.SpawnerRefineryTypes.Contains(kv.Key))
+						queued += kv.Value;
+
+			return m.SpawnerMinerWanted(pick.Name, baseBuilder.PlannedRefineryCount(), queued) ? pick : null;
+		}
+
 		ActorInfo ChooseWantedRefinery(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, ActorInfo power)
 		{
 			// CONSOLIDATE-03 P3: the chain below is the one refinery-want verdict (RefineryWant / RefineryGate); every exit records the gate that held through RefineryHeld.
@@ -3163,6 +3199,13 @@ namespace OpenRA.Mods.CA.Traits
 				&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)) // one refinery per yard: none while its own is in production or waiting to be placed
 				&& !YardHasPrebuiltRefinery(txnYardId); // nor while an expansion demand already paid for this yard's refinery at another producer (S5 fix round)
 			refineryHeldYard = handoffWanted ? txnYardId : null; // RefineryHeld reports the gate to the planner for this yard
+
+			// HARV-VALUE-02 (row harv_income_edge_01; USER 12-18 miner rule): a met want does not hold a spawner economy whose miner edge wants one more
+			// miner; the spawner refinery (the deployed miner) is the item, and every gate below still stands. Off, or not a spawner economy = null.
+			var minerPick = adequacy == RefineryAdequacy.Met && !handoffWanted ? SpawnerMinerPick(buildableThings) : null;
+			if (minerPick != null)
+				adequacy = RefineryAdequacy.Inadequate;
+
 			if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))
 				return RefineryHeld(RefineryWant.ToGate(adequacy));
 
@@ -3206,7 +3249,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			var refinery = GetProducibleBuilding(baseBuilder.Info.RefineryTypes, buildableThings);
+			var refinery = minerPick ?? GetProducibleBuilding(baseBuilder.Info.RefineryTypes, buildableThings);
 			if (refinery == null)
 				return RefineryHeld(RefineryGate.NotBuildable);
 

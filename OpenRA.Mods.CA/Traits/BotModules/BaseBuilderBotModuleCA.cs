@@ -3154,6 +3154,9 @@ namespace OpenRA.Mods.CA.Traits
 			return AIUtils.CountActorByCommonName(ConstructionYardBuildings) == 0 ? RefineryAdequacy.NoYard : RefineryAdequacy.Inadequate;
 		}
 
+		/// <summary>HARV-VALUE-02: the refinery count the base plan wants (the optimal count), the base of the spawner miner edge.</summary>
+		public int PlannedRefineryCount() => OptimalRefineryCount();
+
 		int OptimalRefineryCount() =>
 			AIUtils.CountActorByCommonName(ProductionBuildings) > 0
 			? Info.InititalMinimumRefineryCount + Info.AdditionalMinimumRefineryCount + (AIUtils.CountActorByCommonName(ConstructionYardBuildings) - 1) * Info.RefineriesPerBase
