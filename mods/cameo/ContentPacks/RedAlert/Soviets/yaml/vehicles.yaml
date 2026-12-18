@@ -362,6 +362,8 @@ ra1_soviets_heavytank:
 		Upgrades: ra1_soviets_doctrine_heavyarmor, ra1_soviets_doctrine_nuclearwar, ra1_soviets_upgrade_autoloaders, ra1_soviets_upgrade_unstableisotopes, ra1_soviets_upgrade_nucleartankshells
 
 ra1_soviets_hammertank:
+	ReplacedInQueue:
+		Actors: ra1_soviets_heavyteslatank, ra1_soviets_kotinnucleartank
 	Inherits: ^Tank
 	Inherits@Template: ^MainBattleTankTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -979,6 +981,7 @@ ra1_soviets_oretruck:
 		Cost: 1560
 ra1_soviets_heavyindustrialminer:
 	Inherits: ra1_soviets_oretruck
+	-ReplacedInQueue:
 	Tooltip:
 		Name: Soviet Heavy Industrial Miner
 	Buildable:

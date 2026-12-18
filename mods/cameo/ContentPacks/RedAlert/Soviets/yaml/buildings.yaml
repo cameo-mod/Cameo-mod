@@ -104,6 +104,7 @@ ra1_soviets_warfactory:
 ra1_soviets_largefactory:
 	Inherits: ra1_soviets_warfactory
 	Inherits@shape: ^4x3Shape
+	-ReplacedInQueue:
 	Buildable:
 		Prerequisites: ~ra1_soviets_constructionyard, ra1_soviets_orerefinery, ~ra1_soviets_doctrine_industrialefficiency
 		BuildDuration: 750
@@ -559,6 +560,7 @@ ra1_soviets_airfield:
 ra1_soviets_largesovietairfield:
 	Inherits: ra1_soviets_airfield
 	Inherits@shape: ^4x3Shape
+	-ReplacedInQueue:
 	Tooltip:
 		Name: Large Soviet Airfield
 	Valued:

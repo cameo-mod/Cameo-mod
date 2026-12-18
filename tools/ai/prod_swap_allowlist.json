@@ -2,24 +2,11 @@
  "scope": "unit and building queues; Research, Upgrades and Promotions are out of scope (not checked)",
  "min_rows": 163,
  "unmapped": {
-  "cabal_cyborginfantry": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: cabal_promotion_devout enables 2 (cabal_devout, cabal_enlighted)",
   "light_inf": "false positive: faction-barracks negation (design section 3)",
-  "naxis_grille": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: naxis_promotion_generationiitanks enables 4 (naxis_assault, naxis_brummbar, naxis_jagdpanzer, naxis_kingtigerheavytank)",
-  "naxis_hetzer": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: naxis_promotion_generationiitanks enables 4 (naxis_assault, naxis_brummbar, naxis_jagdpanzer, naxis_kingtigerheavytank)",
-  "naxis_tiger": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: naxis_promotion_generationiitanks enables 4 (naxis_assault, naxis_brummbar, naxis_jagdpanzer, naxis_kingtigerheavytank)",
-  "ra1_soviets_hammertank": "upgrade variants, no 1:1 replacement",
-  "ra1_soviets_yakscoutplane": "upgrade variants, no 1:1 replacement",
-  "tkm_rifleman": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: tkm_upgrade_natoarsenalupgrade enables 2 (tkm_marine, tkm_thermonaut); tkm_upgrade_titanarsenalupgrade enables 2 (tkm_spetsnaz, tkm_trooper)",
-  "trooper": "false positive: faction-barracks negation (design section 3)",
-  "wc2_humans_alleria": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: wc2_humans_upgrade_highelvenarcher enables 2 (wc2_humans_alleria_elite, wc2_humans_highelvenarcher)",
-  "wc2_humans_danath": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: wc2_humans_upgrade_warcraft3footman enables 2 (wc2_humans_danath_elite, wc2_humans_warcraft3footman)",
-  "wc2_humans_elvenarcher": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: wc2_humans_upgrade_highelvenarcher enables 2 (wc2_humans_alleria_elite, wc2_humans_highelvenarcher); wc2_humans_upgrade_ranger enables 2 (wc2_humans_alleria, wc2_humans_elvenranger)",
-  "wc2_humans_footman": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: wc2_humans_upgrade_warcraft3footman enables 2 (wc2_humans_danath_elite, wc2_humans_warcraft3footman)",
-  "wc2_orcs_grunt": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: wc2_orcs_upgrade_warcraft3grunt enables 2 (wc2_orcs_hellscream_elite, wc2_orcs_warcraft3grunt)",
-  "wc2_orcs_hellscream": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: wc2_orcs_upgrade_warcraft3grunt enables 2 (wc2_orcs_hellscream_elite, wc2_orcs_warcraft3grunt)",
-  "wc2_orcs_trollaxethrower": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: wc2_orcs_upgrade_berserker enables 2 (wc2_orcs_trollberserker, wc2_orcs_zuljin)",
-  "wc2_orcs_trollberserker": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: wc2_orcs_upgrade_trollheadhunter enables 2 (wc2_orcs_trollheadhunter, wc2_orcs_zuljin_elite)",
-  "wc2_orcs_zuljin": "PROD-TRANSFER-02: no 1:1 pair, every disabling token enables 2 or more actors: wc2_orcs_upgrade_trollheadhunter enables 2 (wc2_orcs_trollheadhunter, wc2_orcs_zuljin_elite)"
+  "naxis_grille": "PROD-TRANSFER-02 (R-A, 12-18 correction): four candidates share this actor's BuildPaletteOrder (60): naxis_assault, naxis_brummbar, naxis_jagdpanzer, naxis_kingtigerheavytank; no unique same-palette candidate, so no declaration. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md.",
+  "naxis_hetzer": "PROD-TRANSFER-02 (R-A, 12-18 correction): four candidates share this actor's BuildPaletteOrder (60): naxis_assault, naxis_brummbar, naxis_jagdpanzer, naxis_kingtigerheavytank; no unique same-palette candidate, so no declaration. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md.",
+  "naxis_tiger": "PROD-TRANSFER-02 (R-A, 12-18 correction): four candidates share this actor's BuildPaletteOrder (60): naxis_assault, naxis_brummbar, naxis_jagdpanzer, naxis_kingtigerheavytank; no unique same-palette candidate, so no declaration. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md.",
+  "trooper": "false positive: faction-barracks negation (design section 3)"
  },
  "exclusive_pairs": [
   [
@@ -27,5 +14,39 @@
    "ra1_soviets_firerocketsoldier",
    "mutually exclusive by the first doctrines: upgrades.yaml:7 (conscription !ra_soviet_doctrine_1, granted at :15-16) and :43 (inferno !ra_soviet_doctrine_1, granted at :51-52); each disables the other once researched; the Dragunov needs ra1_soviets_doctrine_conscription (infantry.yaml:411), the firerocket soldier needs ra1_soviets_doctrine_inferno (infantry.yaml:458)"
   ]
+ ],
+ "buildable_together": [
+  {
+   "owner": "ra1_soviets_hammertank",
+   "pair": [
+    "ra1_soviets_heavyteslatank",
+    "ra1_soviets_kotinnucleartank"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A): heavyteslatank and kotinnucleartank have no ! disable between them (~ tokens only), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md item 4."
+  },
+  {
+   "owner": "ra1_soviets_yakscoutplane",
+   "pair": [
+    "ra1_soviets_armoredyak",
+    "ra1_soviets_nuclearyak"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A): the three yak upgrades share no ! disable (each prerequisite is ~ tokens only), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md item 4."
+  },
+  {
+   "owner": "ra1_soviets_yakscoutplane",
+   "pair": [
+    "ra1_soviets_armoredyak",
+    "ra1_soviets_teslayak"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A): the three yak upgrades share no ! disable (each prerequisite is ~ tokens only), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md item 4."
+  },
+  {
+   "owner": "ra1_soviets_yakscoutplane",
+   "pair": [
+    "ra1_soviets_nuclearyak",
+    "ra1_soviets_teslayak"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A): the three yak upgrades share no ! disable (each prerequisite is ~ tokens only), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md item 4."
+  }
  ]
 }

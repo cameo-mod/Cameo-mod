@@ -57,6 +57,7 @@ class CatalogueTest(unittest.TestCase):
 
     def test_declared_pairs_are_mutually_exclusive_or_listed(self):
         allowed = {frozenset((a, b)) for a, b, _ in self.allow["exclusive_pairs"]}
+        allowed |= {frozenset(e["pair"]) for e in self.allow.get("buildable_together", [])}
         bad = [p for p in cat.analyse_pairs(self.rs) if frozenset((p[1], p[2])) not in allowed]
         self.assertEqual(bad, [], "declared replacements that can be buildable together")
 

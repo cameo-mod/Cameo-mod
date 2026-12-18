@@ -75,6 +75,8 @@ cabal_engineer:
 		Voice: Move
 
 cabal_cyborginfantry:
+	ReplacedInQueue:
+		Actors: cabal_devout
 	Inherits: ^Soldier
 	Inherits@Template: ^HeavyInfantryTemplate
 	Inherits@Cyborg: ^TSCyborgs
