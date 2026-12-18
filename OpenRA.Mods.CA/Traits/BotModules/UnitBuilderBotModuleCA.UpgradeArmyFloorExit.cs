@@ -66,7 +66,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, bool> upgradeUnlocks = new(StringComparer.Ordinal);
 
 		/// <summary>The required tokens: every Buildable prerequisite of an actor that the upgrade service does not serve (a unit or a building, not the next upgrade
-		/// of a chain), and every support-power prerequisite. Built once from the rules.</summary>
+		/// of a chain), and every support-power prerequisite. Built once from the rules, at module creation (Created; the lazy path is only a fallback).</summary>
 		HashSet<string> UpgradeUnlockRequired()
 		{
 			if (upgradeUnlockRequired != null)

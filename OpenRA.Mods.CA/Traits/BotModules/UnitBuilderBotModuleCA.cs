@@ -1299,6 +1299,10 @@ namespace OpenRA.Mods.CA.Traits
 			cashBook = self.Owner.PlayerActor.Trait<CashBook>();
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
 
+			// PROD-FIX-02 D (Fable 237873a4 N4, Orchestrator GO; USER perf rule: static work at load): the unlock set is a rules scan, built here, never mid-game.
+			if (Info.UpgradeArmyFloorExit)
+				UpgradeUnlockRequired();
+
 			// UB-PICK-FU-01 (c): the aircraft and Buildable facts of every actor type are read once here, at load; the ruleset is fixed for a game.
 			foreach (var info in self.World.Map.Rules.Actors.Values)
 				aircraftTypeFacts[info] = new AircraftTypeFacts(info.TraitInfoOrDefault<AircraftInfo>() != null, info.HasTraitInfo<BuildableInfo>());
