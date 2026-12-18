@@ -6981,6 +6981,8 @@ Player:
 		# (S8, S10, a non-power rescue pick) starts only in Surplus = every eligible unit queue busy AND the bank rising over the learned window; one start, then Balanced.
 		# No reserve and no full-cost test; the windows and thresholds are the priors of the learned knobs bb.econ_* (code defaults). @generic only.
 		EconState: true
+		# PROD-OPENER-01 (USER 12-18, Orchestrator design GO; row econ_headroom_01): production headroom = income plus the spendable bank share (prod_cap horizon) against what the busy unit queues spend, with a production building in flight counted once. While every served unit queue is busy and the supply is at least the learned multiple (bb.prod_headroom_*), ONE growth start (a production or tech building) is admitted in Balanced too (then the dwell). No reserve; the bank is a signal. EconState decides, ProdCap only orders the walk.
+		EconHeadroom: true
 		# PROD-FIX-02 B (PT1213_PROD_AUDIT_01, row defence_queue_first_copies_01): a split defence queue also walks S5 for its listed first copies that are no armed
 		# defence (superweapon hosts, gap and stealth generators), kind from traits only; S4 and S9 keep the armed defences. @generic only.
 		DefenceQueueFirstCopies: true

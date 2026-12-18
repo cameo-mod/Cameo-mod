@@ -2553,3 +2553,63 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    bb.prod_headroom_enter_permille:
+        rank: 341
+        name: "Supply-to-capacity ratio in permille at which the production headroom opens Surplus: income plus the spendable bank share per window against what the busy unit queues spend plus the pending production buildings (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomEnterPermille
+        bounds: min=1000,max=4000,safety_floor=1000,unit=permille
+        prior: 1250
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.prod_headroom_exit_permille:
+        rank: 342
+        name: "Ratio in permille below which a Surplus opened by the production headroom ends (never above the enter value) (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomExitPermille
+        bounds: min=500,max=4000,safety_floor=500,unit=permille
+        prior: 1000
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.prod_headroom_pending_weight_permille:
+        rank: 343
+        name: "Weight in permille with which a production building in flight counts as one more average queue of spend capacity, so a building that is not up yet does not invite a second (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomPendingWeightPermille
+        bounds: min=0,max=2000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.prod_headroom_grace_ticks:
+        rank: 344
+        name: "Earliest tick at which the production headroom may open Surplus (the first full window still applies); the opening gets its next production building from here (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomGraceTicks
+        bounds: min=0,max=3000,safety_floor=0,unit=ticks
+        prior: 0
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
