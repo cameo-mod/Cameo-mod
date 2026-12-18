@@ -540,6 +540,10 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 #if CAMEO_DEV_LOGGING
+		// TODO(N1, review follow-up): the counts below hard-code the Yuri actor names
+		// (yuri_slaveminer, yuri_slaveminer_deployed, yrslav). Replace them with a trait-based
+		// classification (Harvester/Mobile/Transforms) in a follow-up row; the field names
+		// stay as they are so the diagnostics test keeps pinning the same output.
 		void RecordHarvesterRequestDetail(string item)
 		{
 			if (decisionHub?.Decisions.Enabled != true)
