@@ -2658,3 +2658,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    air.garrison_assumed_aa_permille:
+        rank: 350
+        name: "Permille of one visible AA unit that an enemy-owned garrisoned building counts for in the air anti-air gates (AIR-GARRISON-AA-01, rank 350; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.GarrisonAA.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.GarrisonAA.cs:SquadManagerBotModuleCAInfo
+        knob: GarrisonAssumedAaPermille
+        bounds: min=0,max=4000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.garrison_aa_rows,E.outcome,personality
+        credit_metric: air_garrison_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
