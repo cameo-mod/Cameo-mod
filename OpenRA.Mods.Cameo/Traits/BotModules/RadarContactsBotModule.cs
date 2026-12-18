@@ -52,6 +52,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Everything else is the renderer's own predicate, so the contact set equals the drawn dot set. Off = classic.")]
 		public readonly bool FogSafeAdmission = false;
 
+		[Desc("BOT-WORLD-MODEL-01 step 5 slice 4 (row bwm_team_radar_tracks, neutral, telemetry only): the team keeps ONE radar frame and ONE track table on its brain (TeamRadarBoard).",
+			"The provider walk runs once per refresh interval for the whole team and every member's drift is read from the shared table; each member still applies the dot predicate for itself,",
+			"so its contacts are exactly the dots it would see. False = every bot walks the providers and keeps its own tracks (the old path).")]
+		public readonly bool TeamTracks01 = false;
+
 		public override object Create(ActorInitializer init) { return new RadarContactsBotModule(init.Self, this); }
 	}
 
@@ -74,6 +79,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int nextRefreshTick;
 		bool phaseSeeded;
 		AblationLatch ablateFogSafe; // ARCH-018 row radar_fog_safe
+		AblationLatch ablateTeamTracks; // ABLATE-01 hook bwm_team_radar_tracks
+		readonly List<Actor> scratch = new(); // the old path's candidate list, cleared after every refresh
+		TeamRadarBoard teamBoard; // resolved at the first refresh with the row on; null = the old per-bot path
+		TeamRadarBoard activeBoard; // the board of the refresh in progress (null outside Refresh and on the old path)
 
 		// Fog-safe portrait term on: the row is armed in the yaml and not ablated for this owner.
 		bool FogSafeOn => Info.FogSafeAdmission && !ablateFogSafe.Off(player, AblationIds.RadarFogSafe);
@@ -85,7 +94,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+			_ = ablateTeamTracks.Off(player, AblationIds.TeamRadarTracks); // LATCH-LOAD-01: resolved at creation, never first from the refresh
 		}
+
+		bool TeamTracksOn => Info.TeamTracks01 && !ablateTeamTracks.Off(player, AblationIds.TeamRadarTracks);
 
 		IReadOnlyList<BotRadarContact> IBotRadarContacts.Contacts => published;
 
@@ -141,53 +153,85 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Refresh(tick);
 		}
 
+		// The provider walk: the actors in range of this player's and its allies' enabled cameo providers, each once, in walk order.
+		int WalkProviders(List<Actor> into)
+		{
+			var providerCount = 0;
+			var seen = new HashSet<uint>();
+			foreach (var p in world.Players)
+			{
+				if (p != player && !player.IsAlliedWith(p))
+					continue;
+
+				var allied = p.PlayerActor?.TraitOrDefault<RangedGpsWatcher>();
+				if (allied == null)
+					continue;
+
+				foreach (var provider in allied.Providers)
+				{
+					// Only cameo providers expose their proximity list; engine
+					// providers (none in cameo rules) cannot be enumerated and
+					// are skipped rather than scanned for.
+					if (provider is not CameoRangedGpsProvider cp)
+						continue;
+
+					var self = cp.Self;
+					if (self.IsDead || !self.IsInWorld || cp.IsTraitDisabled)
+						continue;
+
+					providerCount++;
+					foreach (var a in cp.ActorsInRange)
+						if (a.IsInWorld && !a.IsDead && seen.Add(a.ActorID))
+							into.Add(a);
+				}
+			}
+
+			return providerCount;
+		}
+
 		void Refresh(int tick)
 		{
+			// BWM step 5 slice 4 (row bwm_team_radar_tracks): the team's brain holds the frame and the track table when the row is on.
+			TeamRadarBoard board = null;
+			if (TeamTracksOn)
+				board = teamBoard ??= TeamBrain.For(world, player).Board<TeamRadarBoard>();
+
+			activeBoard = board;
+
 			// Age out tracks whose dot has been dark too long (blinking keeps the
-			// drift across TrackGraceTicks; a re-entering contact starts fresh).
-			List<uint> stale = null;
-			foreach (var (id, t) in tracks)
-				if (tick - t.Tick > Info.TrackGraceTicks)
-					(stale ??= new List<uint>()).Add(id);
-			if (stale != null)
-				foreach (var id in stale)
-					tracks.Remove(id);
+			// drift across TrackGraceTicks; a re-entering contact starts fresh). On the team path the frame owner ages the shared table below.
+			if (board == null)
+				AgeTracks(tracks, tick, Info.TrackGraceTicks);
 
 			contacts.Clear();
 			var watcher = player.PlayerActor?.TraitOrDefault<RangedGpsWatcher>();
 			var anyWatcherGranted = watcher != null && (watcher.Granted || watcher.GrantedAllies);
 			var providerCount = 0;
 
-			if (anyWatcherGranted)
+			if (board != null)
 			{
-				var seen = new HashSet<uint>();
-				foreach (var p in world.Players)
+				// The first member to refresh in an interval walks the providers for the whole team (whatever its own gate says, so a member without a granted watcher never leaves
+				// an empty frame for the others); the rest read the frame. The admission test below stays per member.
+				if (board.TryBeginFrame(tick, Info.ContactsIntervalTicks))
 				{
-					if (p != player && !player.IsAlliedWith(p))
-						continue;
-
-					var allied = p.PlayerActor?.TraitOrDefault<RangedGpsWatcher>();
-					if (allied == null)
-						continue;
-
-					foreach (var provider in allied.Providers)
-					{
-						// Only cameo providers expose their proximity list; engine
-						// providers (none in cameo rules) cannot be enumerated and
-						// are skipped rather than scanned for.
-						if (provider is not CameoRangedGpsProvider cp)
-							continue;
-
-						var self = cp.Self;
-						if (self.IsDead || !self.IsInWorld || cp.IsTraitDisabled)
-							continue;
-
-						providerCount++;
-						foreach (var a in cp.ActorsInRange)
-							if (a.IsInWorld && !a.IsDead && seen.Add(a.ActorID))
-								AddContact(a, tick);
-					}
+					board.AgeTracks(tick, Info.TrackGraceTicks);
+					board.FrameProviders = WalkProviders(board.Candidates);
 				}
+
+				if (anyWatcherGranted)
+				{
+					providerCount = board.FrameProviders;
+					foreach (var a in board.Candidates)
+						if (a.IsInWorld && !a.IsDead)
+							AddContact(a, tick);
+				}
+			}
+			else if (anyWatcherGranted)
+			{
+				providerCount = WalkProviders(scratch);
+				foreach (var a in scratch)
+					AddContact(a, tick);
+				scratch.Clear();
 			}
 
 			contacts.Sort(static (x, y) =>
@@ -203,6 +247,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			published = contacts.ToArray();
 			Snapshot = new RadarContactsSnapshot { Tick = tick, Providers = providerCount, Contacts = (BotRadarContact[])published };
+			activeBoard = null;
+		}
+
+		// Drops the tracks whose dot has been dark longer than the grace (the old per-bot path; the board has its own).
+		static void AgeTracks(Dictionary<uint, Track> table, int tick, int graceTicks)
+		{
+			List<uint> stale = null;
+			foreach (var (id, t) in table)
+				if (tick - t.Tick > graceTicks)
+					(stale ??= new List<uint>()).Add(id);
+			if (stale != null)
+				foreach (var id in stale)
+					table.Remove(id);
 		}
 
 		void AddContact(Actor a, int tick)
@@ -243,7 +300,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Shared drift and contact bookkeeping. The track is keyed by ActorID, which never leaves this type.
 		void Emit(uint id, CPos cell, string sequence, OpenRA.Player owner, int tick)
 		{
-			if (!tracks.TryGetValue(id, out var track))
+			Track track;
+			if (activeBoard != null)
+				track = activeBoard.Sample(id, cell, tick, Info.ContactsIntervalTicks); // null = the shared table is full: zero drift
+			else if (!tracks.TryGetValue(id, out track))
 				tracks[id] = track = new Track { Cell = cell, Tick = tick };
 			else
 				UpdateTrack(track, cell, tick);
@@ -252,8 +312,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				Cell = cell,
 				Tick = tick,
-				VXPerKilotick = track.VXPerKilotick,
-				VYPerKilotick = track.VYPerKilotick,
+				VXPerKilotick = track?.VXPerKilotick ?? 0,
+				VYPerKilotick = track?.VYPerKilotick ?? 0,
 				Class = sequence,
 				Owner = owner
 			});

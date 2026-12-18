@@ -4189,6 +4189,8 @@ Player:
 		RequiresCondition: genericbot && radar_contacts
 		ContactsIntervalTicks: 25
 		TrackGraceTicks: 250
+		# BOT-WORLD-MODEL-01 step 5 slice 4 (row bwm_team_radar_tracks, neutral, telemetry only): one provider walk and one track table per team on the brain; each bot still applies the dot test for itself. Off = every bot walks and tracks alone.
+		TeamTracks01: true
 	# CONTEXT-PROVIDERS (task 01a11190): anonymous map/opponent feature vectors — telemetry only,
 	# own JSONL channel, writer-election append. The opponent half reads the fog-honest seen
 	# buffer via the IAiSeenProfileSource seam on AiMatchLogWriter (seam ACK
