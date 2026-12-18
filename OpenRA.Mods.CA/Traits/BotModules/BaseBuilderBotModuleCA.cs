@@ -370,6 +370,10 @@ namespace OpenRA.Mods.CA.Traits
 			"Off = the old scan over every enemy building in the world (classic keeps it). Gated by SwitchCondition.")]
 		public readonly bool FogObservedDefenceTarget = false;
 
+		[Desc("BWM step 5 slice 6 S6-4 (row fog_defence_centre, Orchestrator ruling 2026-12-19): a hit own building sets the defence centre at its own position; the attacker's position is used only when the attacker is visible now (DefenceCentreCA).",
+			"Off = the attacker's position, seen or not (classic keeps it). Gated by SwitchCondition.")]
+		public readonly bool FogHonestDefenceCentre = false;
+
 		[Desc("REF-YARD-01 (row ref_yard_fix, RCA-R03): the refinery economy rung's yard bypass and pipeline stage S2 honour only an EXPANSION yard (every yard but the first one seen), plus any yard while no own",
 			"refinery stands. A main yard whose refineries stand beyond RefineryYardRadiusCells no longer skips ref1, war factory, ref2, the interval and the first-copy yield. Off = the old rule for every yard",
 			"(a yard with no own refinery within the radius). Gated by SwitchCondition.")]
@@ -1255,6 +1259,8 @@ namespace OpenRA.Mods.CA.Traits
 		public bool TeamTurretSupportArmed => Info.TeamTurretSupport && switchesActive;
 		public bool TurretNoHoldArmed => Info.TurretNoHold && switchesActive;
 		public bool FogObservedDefenceTargetArmed => Info.FogObservedDefenceTarget && switchesActive;
+		AblationLatch ablateFogDefenceCentre; // ABLATE-01 hook fog_defence_centre
+		bool FogDefenceCentreOn => Info.FogHonestDefenceCentre && switchesActive && !ablateFogDefenceCentre.Off(player, AblationIds.FogDefenceCentre);
 
 		AblationLatch ablateRefYardFix; // REF-YARD-01
 		public bool RefYardFixArmed => Info.RefYardMainOnly && switchesActive && !ablateRefYardFix.Off(player, AblationIds.RefYardFix);
@@ -2726,8 +2732,10 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// Protect buildings not suitable for selling
-			foreach (var n in positionsUpdatedModules)
-				n.UpdatedDefenseCenter(e.Attacker.Location);
+			// S6-4 (row fog_defence_centre): the hit building's position unless the attacker is visible now; off = the attacker's position.
+			if (DefenceCentreCA.CentreFor(FogDefenceCentreOn, self, e.Attacker, player) is { } centre)
+				foreach (var n in positionsUpdatedModules)
+					n.UpdatedDefenseCenter(centre);
 		}
 
 		bool ShouldSell(Actor self, AttackInfo e)

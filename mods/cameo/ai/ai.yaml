@@ -5079,6 +5079,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -5370,6 +5371,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -5658,6 +5660,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -5945,6 +5948,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -6231,6 +6235,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -6516,6 +6521,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -6986,7 +6992,10 @@ Player:
 		# TURRET-NOHOLD-01 (row turret_no_hold, OFF until the A/B arms it): a READY ground turret is never held; no in-range support cell = the attacked building's legal cluster, then the own base; genericbot only.
 		TurretNoHold: true
 		# FOG-DEFENCE-TARGET-01 (row fog_defence_target, Leader order, R03-10 side): the defence placement's closest-enemy-structure anchor (BuildingType.Defense fallback + crawl base-cell fallback) comes from enemy buildings in sight or remembered (frozen ghosts) only; nothing known = the base centre. Off = the old world scan. genericbot only; classic keeps the world scan.
-		FogObservedDefenceTarget: false
+		# S6-1 (BWM step 5 slice 6, Orchestrator ruling 2026-12-19, USER: fog-honest everywhere): armed. The Leader's RC1 ruling (b) that switched it off was for that release candidate only. classic keeps the world scan.
+		FogObservedDefenceTarget: true
+		# S6-4 (BWM step 5 slice 6, row fog_defence_centre): a hit own building sets the defence centre at its own position; the attacker's position only while visible. genericbot only.
+		FogHonestDefenceCentre: true
 		# CONSOLIDATE-01 C9 (X6, row ub_refinery_pause_opening): the no-refinery unit-production pause applies only until the first refinery has stood; a bot that loses its refineries keeps building units.
 		RefineryPauseOpeningOnly: true
 		# BASE-FIX-02 (AUDIT_BASE_01): ready_watchdog_all (75 ticks), pb_nospace_ban (3000 ticks), pb_refinery_safety_all_claims; genericbot only.
