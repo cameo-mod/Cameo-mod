@@ -2012,6 +2012,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>DEFENCE-READY-01 slice 1: a READY defence waits for a forecast arrival, on the READY watchdog's clock.</summary>
 		DefenceReadyHold,
+
+		/// <summary>REF-LOSS-CANCEL-01: the building in production was cancelled because the last refinery is lost (the refinery goes next).</summary>
+		RefineryLost,
 	}
 
 	public enum BotQueueCancellationClass

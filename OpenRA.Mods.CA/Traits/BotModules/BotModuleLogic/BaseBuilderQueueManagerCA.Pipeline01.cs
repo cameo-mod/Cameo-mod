@@ -219,6 +219,7 @@ namespace OpenRA.Mods.CA.Traits
 				S8HoldName = s8HoldName,
 				S8HoldStart = s8HoldStart,
 				EconGrowthOpen = EconGrowthOpen(), // PROD-FIX-01 (row econ_state_01): S8/S10 only in Surplus; true with the row off
+				RefineryLostFirst = RefineryLost(queue), // REF-LOSS-CANCEL-01: S1 offers no power plant while the last refinery is lost; false with the row off
 			};
 
 			// PROD-CAP-01 (row prod_cap_01): production capacity short = the cycle is walked right behind the opening and is open without the tier line.
@@ -443,8 +444,10 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var start = info;
+			// REF-LOSS-CANCEL-01: the refinery that replaces the lost last one is never swapped for a power plant (A5 exemption).
 			if (!HasSufficientPowerForActor(info) && power != null && power != info
-				&& power.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount) > 0)
+				&& power.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount) > 0
+				&& !RefLossRefineryFirst(queue, info))
 			{
 				if (!PipelineBasicFeasible(buildableNames, s, power))
 					return false;

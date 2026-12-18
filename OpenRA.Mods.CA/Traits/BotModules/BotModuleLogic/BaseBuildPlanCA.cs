@@ -153,6 +153,10 @@ namespace OpenRA.Mods.CA.Traits
 		// False = every stage, as before.
 		public bool QueueSplit;
 
+		// REF-LOSS-CANCEL-01 (row ref_loss_cancel_01): the last refinery is lost (none standing or in flight, a yard lives, one can be placed), so S1 (power first)
+		// offers nothing and S2's refinery takes the start. False = S1 as before.
+		public bool RefineryLostFirst;
+
 		// bb_skip, DEV only: the types this walk actually offered (a candidate that reached the stage's admission or feasibility tests) and rejected, with the
 		// offering stage and the reject reason. Null = not collected; only the DEV-only recorder in the queue manager ever sets it.
 		public Dictionary<string, (BaseBuildStage Stage, string Reason)> Offered;
@@ -416,7 +420,7 @@ namespace OpenRA.Mods.CA.Traits
 		// S1 (power when short). "Would be short" is A5's swap on every candidate.
 		static IEnumerable<BaseBuildCandidate> PowerCandidates(BaseBuildSnapshot s)
 		{
-			if (PowerShort(s))
+			if (PowerShort(s) && !s.RefineryLostFirst)
 				yield return new BaseBuildCandidate(s.PowerType, BaseBuildStage.S1Power);
 		}
 
