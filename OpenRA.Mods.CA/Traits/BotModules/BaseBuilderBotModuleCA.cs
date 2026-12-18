@@ -90,9 +90,6 @@ namespace OpenRA.Mods.CA.Traits
 		[ActorReference]
 		public readonly FrozenSet<string> SemanticTechCentreTypes = FrozenSet<string>.Empty;
 
-		[ActorReference]
-		public readonly FrozenSet<string> SemanticSuperweaponTypes = FrozenSet<string>.Empty;
-
 		[Desc("Tells the AI what building types are considered silos (resource storage).")]
 		public readonly FrozenSet<string> SiloTypes = FrozenSet<string>.Empty;
 
@@ -689,6 +686,16 @@ namespace OpenRA.Mods.CA.Traits
 			"S8 and S10, and the QUEUE-BUSY rescue's non-power picks, start only in Surplus (every eligible unit queue busy AND the bank rising over the learned window), ONE start per Surplus, ",
 			"then the state falls back to Balanced. No reserve and no full-cost test. Off = today, bit for bit.")]
 		public readonly bool EconState = false;
+
+		[Desc("PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4; row defence_queue_first_copies_01): a split defence queue also walks S5 and builds there, once each, its ",
+			"listed BuildingFractions first copies that are no armed defence (superweapon hosts, gap and stealth generators). The kind comes from traits only. S4 and S9 keep ",
+			"the armed defences. Off = the split defence queue walks S4, S9 and S10 as before.")]
+		public readonly bool DefenceQueueFirstCopies = false;
+
+		[Desc("REF-LOSS-CANCEL-01 (USER 12-14; row ref_loss_cancel_01): with no refinery standing and none queued or ready, a living yard and a placeable refinery, the ",
+			"building queue cancels the building in production (one provable entry; never a refinery, defence or yard) so the refinery goes next, and that refinery skips ",
+			"the A5 power swap and S1. The only NO-CANCEL-01 exception. Needs BbPipeline01. Off = today.")]
+		public readonly bool RefLossCancel = false;
 
 		[Desc("PROD-FIX-01: PRIOR of the learned window in ticks over which the bank rise and the income are read (knob bb.econ_window_ticks, bounds 250-3000).")]
 		public readonly int EconWindowTicks = 750;
@@ -1643,6 +1650,8 @@ namespace OpenRA.Mods.CA.Traits
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
 		public bool EconStateArmed => Info.EconState && switchesActive;
+		public bool DefenceQueueFirstCopiesArmed => Info.DefenceQueueFirstCopies && switchesActive;
+		public bool RefLossCancelArmed => Info.RefLossCancel && switchesActive;
 
 		/// <summary>PROD-FIX-01: the one economy state machine of this bot, shared by its queue managers (BaseBuilderQueueManagerCA.EconState01.cs). Not saved.</summary>
 		public readonly EconStateMachine EconMachine = new();

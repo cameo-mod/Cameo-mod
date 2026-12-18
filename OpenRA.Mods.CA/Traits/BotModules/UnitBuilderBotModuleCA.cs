@@ -97,6 +97,14 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("UPGRADE-GATE-01: the own mobile army value (credits) below which no paid upgrade starts. Prior of the learned knob ub.upg_army_floor.")]
 		public readonly int UpgradeGateArmyFloor = 3000;
 
+		[Desc("PROD-FIX-02 D (research 13 A7; row upg_army_floor_exit_01): the army floor gets a time exit and an unlock exemption. A paid item held by the floor for",
+			"longer than the learned ub.upg_army_floor_max_hold gets ONE paid start past the floor, then the timer restarts; an item that provides a prerequisite some",
+			"unit, building or support power needs (rules, at load) is never held by the floor. The one-at-a-time, unmeasured-army and cash rules stay. Off = today.")]
+		public readonly bool UpgradeArmyFloorExit = false;
+
+		[Desc("PROD-FIX-02 D: PRIOR of the learned knob ub.upg_army_floor_max_hold (ticks, bounds 750-18000): the longest the army floor may hold a paid item.")]
+		public readonly int UpgradeArmyFloorMaxHoldTicks = 4500;
+
 		[Desc("CONSOLIDATE-03 P6 (b), row pst_settle_authoritative: the upgrade settle reads the owned prerequisites from the player's own TechTree (the engine's owner-only check). False = the bot's own scan (today's behaviour). @generic false.")]
 		public readonly bool PstSettleAuthoritative = false;
 
@@ -341,6 +349,11 @@ namespace OpenRA.Mods.CA.Traits
 			"they are not listed. Each type has its own ablation row (pb_research_through_pause, pb_upgrade_through_pause, pb_addon_through_pause).",
 			"Empty = every pause vote holds paid upgrade-service items (the UPGRADE-QUEUE-01 rule).")]
 		public readonly string[] UpgradeServiceThroughPause = { "Upgrades", "Research", "Addons" };
+
+		[Desc("PROD-FIX-02 C (research 13 R13-02; row upg_pause_parity_01): pause parity by capability, not by queue label. UpgradeServiceThroughPause is not read;",
+			"a paid served item is held by a unit-production pause vote only when it produces a mobile unit (Mobile or Aircraft), so a paid BuildingAddons plug and",
+			"the same paid item on the Upgrades queue get the same verdict. Off = the label list as before.")]
+		public readonly bool UpgradePauseParity = false;
 
 		[Desc("Only queue construction of a new unit when above this requirement.",
 			"BotLimits.MaximiseProductionCashRequirement overrides this per difficulty (DESIGN §19.1).")]
@@ -1286,6 +1299,10 @@ namespace OpenRA.Mods.CA.Traits
 			cashBook = self.Owner.PlayerActor.Trait<CashBook>();
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
 
+			// PROD-FIX-02 D (Fable 237873a4 N4, Orchestrator GO; USER perf rule: static work at load): the unlock set is a rules scan, built here, never mid-game.
+			if (Info.UpgradeArmyFloorExit)
+				UpgradeUnlockRequired();
+
 			// UB-PICK-FU-01 (c): the aircraft and Buildable facts of every actor type are read once here, at load; the ruleset is fixed for a game.
 			foreach (var info in self.World.Map.Rules.Actors.Values)
 				aircraftTypeFacts[info] = new AircraftTypeFacts(info.TraitInfoOrDefault<AircraftInfo>() != null, info.HasTraitInfo<BuildableInfo>());
@@ -2125,7 +2142,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (!UpgradeQueueServed(category))
 					continue;
 
-				var heldByPause = UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));
+				// PROD-FIX-02 C (row upg_pause_parity_01): with parity the pause is judged per item below (capability), never by the queue label.
+				var parityOn = UpgradePauseParityOn;
+				var heldByPause = !parityOn && UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));
 				foreach (var queue in AIUtils.FindQueues(player, category))
 				{
 					var slots = LiveFreeSlots(queue);
@@ -2149,6 +2168,10 @@ namespace OpenRA.Mods.CA.Traits
 								continue;
 
 							var itemCost = Cost(queue, item);
+
+							// PROD-FIX-02 C: a paid mobile unit waits for the pause vote like any unit; every other served item advances (pay-as-you-go).
+							if (parityOn && UpgradePauseParityCA.HeldByPause(paused, itemCost, ProducesMobileUnit(item)))
+								continue;
 
 							// UPGRADE-GATE-01: a paid item the gate holds is not offered (one at a time, army floor, affordability); free items always pass.
 							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost))

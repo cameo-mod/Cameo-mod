@@ -1088,6 +1088,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			var currentBuilding = queue.AllQueued().FirstOrDefault();
 
+			// REF-LOSS-CANCEL-01 (row ref_loss_cancel_01): with the last refinery lost, the building in production is cancelled so the refinery goes next.
+			if (RefLossCancel(bot, queue, currentBuilding))
+				return true;
+
 			// A busy producer (item queued/ready) or a placement-latched one takes no new item this sweep.
 			if (currentBuilding != null || QueueBusyCA.LatchStopsPick(QueueBusyOn, failCount, baseBuilder.Info.MaximumFailedPlacementAttempts))
 				cashClock.Reset(queue.Actor.ActorID);

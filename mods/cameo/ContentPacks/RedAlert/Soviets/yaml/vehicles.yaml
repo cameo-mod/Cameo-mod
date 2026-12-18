@@ -1108,7 +1108,7 @@ ra1_soviets_heatraytank:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 170
-		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_upgrade_heatraytank
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome, ~ra1_soviets_upgrade_heatraytank
 		Description: actor_ttnk.description
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
@@ -1417,20 +1417,20 @@ ra1_soviets_madtank:
 		BuildLimit: 1
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 190
-		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_techcenter
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_techcenter, ~ra1_soviets_promotion_madtank
 		Description: actor_qtnk.description
 	Valued:
 		Cost: 3000
 	Tooltip:
-		Name: MAD Tank
+		Name: M.A.D. Tank
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 300000
+		HP: 3000000
 	Repairable:
-		HpPerStep: 15000
+		HpPerStep: 150000
 	ChangesHealth@SelfHealing:
-		Step: 120
+		Step: 1200
 	Mobile:
 		RequiresCondition: !deployed
 		Speed: 60

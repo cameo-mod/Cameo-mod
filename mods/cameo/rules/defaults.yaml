@@ -8682,6 +8682,7 @@ CPQDEBUGDUMMY:
 		RequiresCondition: !(powerdown || infiltrated)
 
 ^Superweapon:
+	BotSuperweapon:
 	BotFragile:
 	Inherits@IDISABLE: ^DisableOnLowPowerOrPowerDown
 	Inherits@FS: ^AIForceShield
