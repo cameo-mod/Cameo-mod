@@ -227,6 +227,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>TEAM-GATHER-02 c5: the tick of this pushed squad last next-enemy pick from TeamLeadPrepare (throttle).</summary>
 		public int TeamGoOnTick;
 
+		/// <summary>PROTECT-LEASH-01 (row protect_leash): the protected point (the damaged own asset or its attacker) that raised this own-base Protection squad; the leash is measured from it. Null = no leash (ally and team defence, every other squad).</summary>
+		public CPos? ProtectAnchor;
+
 		public bool IsValid => Units.Count > 0;
 
 		/// <summary>PRESSURE-02 R5: a pressure play holds this squad; the director context is its ONLY authority (every other selector and state change skips it).</summary>

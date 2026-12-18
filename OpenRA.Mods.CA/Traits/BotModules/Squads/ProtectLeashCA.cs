@@ -84,6 +84,35 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return (int)Exts.ISqrt(best);
 		}
 
+		/// <summary>The index of the cluster member nearest to (x, y) (the first on a tie); -1 when the cluster is empty.</summary>
+		public static int NearestIndex(int x, int y, ReadOnlySpan<int> xs, ReadOnlySpan<int> ys)
+		{
+			var n = Math.Min(xs.Length, ys.Length);
+			var index = -1;
+			var best = long.MaxValue;
+			for (var i = 0; i < n; i++)
+			{
+				long dx = xs[i] - x;
+				long dy = ys[i] - y;
+				var d = dx * dx + dy * dy;
+				if (d < best)
+				{
+					best = d;
+					index = i;
+				}
+			}
+
+			return index;
+		}
+
+		/// <summary>The distance in cells between two cells (integer square root of the squared distance).</summary>
+		public static int DistanceCells(int ax, int ay, int bx, int by)
+		{
+			long dx = ax - bx;
+			long dy = ay - by;
+			return (int)Exts.ISqrt(dx * dx + dy * dy);
+		}
+
 		/// <summary>
 		/// The leash in cells: the core radius times the learned leash permille (clamped to 1000-4000), never inside the core (core + 1) and never beyond <paramref name="mapCells"/>
 		/// (the larger map side, a safety clamp). With a core of 0 the leash is 1 cell: a one-building base chases nothing past it, which is the safe side.

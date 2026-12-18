@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits.BotModules.Squads;
 
@@ -43,6 +44,18 @@ namespace OpenRA.Mods.Cameo.Test
 			var ys = new[] { 10, 10, 18, 40 };
 			Assert.That(ProtectLeashCA.NearestCells(58, 40, xs, ys), Is.EqualTo(2));
 			Assert.That(ProtectLeashCA.NearestCells(58, 40, Xs, Ys), Is.GreaterThan(30));
+		}
+
+		[Test]
+		public void NearestIndexAndDistanceAreIntegerAndTotal()
+		{
+			Assert.That(ProtectLeashCA.NearestIndex(20, 14, Xs, Ys), Is.EqualTo(1), "(20,10) is nearest");
+			Assert.That(ProtectLeashCA.NearestIndex(0, 0, Array.Empty<int>(), Array.Empty<int>()), Is.EqualTo(-1));
+			Assert.That(ProtectLeashCA.NearestIndex(15, 10, new[] { 10, 20 }, new[] { 10, 10 }), Is.EqualTo(0), "a tie takes the first");
+			Assert.That(ProtectLeashCA.DistanceCells(0, 0, 3, 4), Is.EqualTo(5));
+			Assert.That(ProtectLeashCA.DistanceCells(3, 4, 0, 0), Is.EqualTo(5));
+			Assert.That(ProtectLeashCA.DistanceCells(7, 7, 7, 7), Is.EqualTo(0));
+			Assert.That(ProtectLeashCA.DistanceCells(0, 0, 1, 1), Is.EqualTo(1), "floor of 1.41");
 		}
 
 		[Test]
@@ -138,6 +151,94 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ProtectLeashCA.EngagePrior, Is.InRange(ProtectLeashCA.MinEngage, ProtectLeashCA.MaxEngage));
 			Assert.That(ProtectLeashCA.CommitPrior, Is.InRange(ProtectLeashCA.MinCommit, ProtectLeashCA.MaxCommit));
 			Assert.That(ProtectLeashCA.KeepPrior, Is.InRange(ProtectLeashCA.MinKeep, ProtectLeashCA.MaxKeep));
+		}
+	}
+
+	/// <summary>
+	/// PROTECT-LEASH-01 slice 1 (row protect_leash), the wiring half: source-shape pins in the Squad02 pattern. The live behaviour is checked by the alone compile and the playtest.
+	/// </summary>
+	[TestFixture]
+	public class ProtectLeash01SourceTest
+	{
+		const string Bots = "OpenRA.Mods.CA/Traits/BotModules/";
+
+		static string RepoFile(string relative)
+		{
+			var dir = new DirectoryInfo(AppContext.BaseDirectory);
+			while (dir != null && !File.Exists(Path.Combine(dir.FullName, "mod.config")))
+				dir = dir.Parent;
+
+			Assert.That(dir, Is.Not.Null, "repository root (mod.config) not found above " + AppContext.BaseDirectory);
+			return File.ReadAllText(Path.Combine(dir.FullName, relative)).Replace("\r\n", "\n");
+		}
+
+		static string Between(string text, string from, string to)
+		{
+			var a = text.IndexOf(from, StringComparison.Ordinal);
+			Assert.That(a, Is.GreaterThanOrEqualTo(0), "missing: " + from);
+			var b = text.IndexOf(to, a, StringComparison.Ordinal);
+			Assert.That(b, Is.GreaterThan(a), "missing after it: " + to);
+			return text.Substring(a, b - a);
+		}
+
+		[Test]
+		public void LeashGuardRunsBeforeTheQuietBranchAndOnlyWhenTheRowApplies()
+		{
+			var states = RepoFile(Bots + "Squads/States/ProtectionStatesCA.cs");
+			var guard = states.IndexOf("if (owner.SquadManager.ProtectLeashApplies(owner) && LeashGuard(owner, leader, ref closestEnemy))\n\t\t\t\treturn;", StringComparison.Ordinal);
+			var quiet = states.IndexOf("if (closestEnemy == null && (!owner.IsTargetValid || !owner.IsTargetVisible))", StringComparison.Ordinal);
+			Assert.That(guard, Is.GreaterThan(0), "the guard call is gated by ProtectLeashApplies");
+			Assert.That(quiet, Is.GreaterThan(guard), "a target dropped by the leash must reach the quiet branch below the guard");
+		}
+
+		[Test]
+		public void LeashGuardAddsNoDirectOrderSiteAndDropsTargetsBeyondTheLeash()
+		{
+			var states = RepoFile(Bots + "Squads/States/ProtectionStatesCA.cs");
+			var body = Between(states, "bool LeashGuard(", "// AR-S: the latch wins");
+			Assert.That(body, Does.Not.Contain("QueueOrder("), "the return walk goes through QueueDeduped like every other squad order");
+			Assert.That(body, Does.Contain("QueueDeduped(owner, \"Move\""));
+			Assert.That(body, Does.Contain("closestEnemy = null;"));
+			Assert.That(body, Does.Contain("owner.TargetActor = null;"));
+			Assert.That(body, Does.Contain("leashEpisode.Eval(beyond, sm.Info.ProtectionLureEnterConfirmTicks, sm.Info.ProtectionLureAbortConfirmTicks)"));
+		}
+
+		[Test]
+		public void LeashAppliesOnlyToAnOwnBaseRaiseThatIsNotServingAnAlly()
+		{
+			var world = RepoFile(Bots + "SquadManagerBotModuleCA.ProtectLeash.cs");
+			Assert.That(world, Does.Contain("squad.ProtectAnchor.HasValue && allyDefendOpen == null && allyAssistOpen == null && ProtectLeashOn;"));
+			Assert.That(world, Does.Contain("Info.ProtectLeashEnabled && !IsTraitDisabled && !ablateProtectLeash.Off(Player, AblationIds.ProtectLeash)"));
+		}
+
+		[Test]
+		public void TheAnchorIsSetOnlyByProtectOwnAndClearedWithTheSquad()
+		{
+			var main = RepoFile(Bots + "SquadManagerBotModuleCA.cs");
+			var protectOwn = Between(main, "void ProtectOwn(Actor attacker)", "if (DefendArbiterOn)");
+			Assert.That(protectOwn, Does.Contain("if (ProtectLeashOn)\n\t\t\t\tprotectSq.ProtectAnchor = ProtectAnchorCell(victim, attacker);"));
+			Assert.That(main, Does.Contain("protectSq.Units.Clear();\n\t\t\tprotectSq.ProtectAnchor = null;\n"));
+
+			// One writer of the anchor outside the release: ProtectOwn. Every other raiser leaves it as it is.
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(main, @"ProtectAnchor = ProtectAnchorCell\(").Count, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void TheRowIsOffByDefaultAndArmedInEveryGenericBlock()
+		{
+			var info = RepoFile(Bots + "SquadManagerBotModuleCAInfo.ProtectLeash.cs");
+			Assert.That(info, Does.Contain("public readonly bool ProtectLeashEnabled = false;"));
+
+			var yaml = RepoFile("mods/cameo/ai/ai.yaml");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(yaml, @"(?m)^\t\tProtectLeashEnabled: true$").Count, Is.EqualTo(6));
+		}
+
+		[Test]
+		public void TheLeashFloorIsTheSquadsOwnScanRadiusAndNoCoreRadiusIsFixed()
+		{
+			var world = RepoFile(Bots + "SquadManagerBotModuleCA.ProtectLeash.cs");
+			Assert.That(world, Does.Contain("Math.Max(protectHomeCore, Info.ProtectionScanRadius)"));
+			Assert.That(world, Does.Contain("TeamLeadRaiderKnob(ProtectLeashCA.LeashKnob, ProtectLeashCA.LeashPrior, ProtectLeashCA.MinLeash, ProtectLeashCA.MaxLeash)"));
 		}
 	}
 }
