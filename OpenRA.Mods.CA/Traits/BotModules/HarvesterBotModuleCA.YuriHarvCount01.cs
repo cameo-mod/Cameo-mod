@@ -63,16 +63,20 @@ namespace OpenRA.Mods.CA.Traits
 				}
 		}
 
-		/// <summary>The own standing spawner refineries (row on only).</summary>
+		/// <summary>The own standing spawner refineries whose spawner is spawning now (row on only; a paused master, as on the TKM refinery before its plug, is a plain refinery).</summary>
 		public int OwnSpawnerRefineries()
 		{
 			var n = 0;
 			foreach (var a in refineries.Actors)
-				if (!a.IsDead && a.IsInWorld && spawnerRefineryYield.ContainsKey(a.Info.Name))
+				if (SpawningRefinery(a))
 					n++;
 
 			return n;
 		}
+
+		bool SpawningRefinery(Actor a) =>
+			!a.IsDead && a.IsInWorld && spawnerRefineryYield.ContainsKey(a.Info.Name)
+				&& HarvesterProducersCA.SpawnerActive(a.TraitsImplementing<BaseSpawnerMaster>().Select(m => (m.IsTraitDisabled, m.IsTraitPaused)));
 
 		/// <summary>
 		/// F1 (row on only): the live harvesters = every own Harvester-trait actor that is no spawned slave, plus <paramref name="quotaPerRefinery"/> for each
@@ -80,12 +84,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public int CountOwnHarvesters(int quotaPerRefinery)
 		{
-			var own = new List<ActorInfo>();
+			var bought = 0;
 			foreach (var a in world.ActorsHavingTrait<Harvester>())
-				if (a.Owner == player && !a.IsDead && a.IsInWorld)
-					own.Add(a.Info);
+				if (a.Owner == player && !a.IsDead && a.IsInWorld && HarvesterProducersCA.CountsAsHarvester(a.Info))
+					bought++;
 
-			return HarvesterProducersCA.Live(own, OwnSpawnerRefineries(), quotaPerRefinery);
+			return HarvesterProducersCA.Live(bought, OwnSpawnerRefineries(), quotaPerRefinery);
 		}
 
 		/// <summary>F3 (row on): the listed harvester an own enabled queue can build now (cheapest, then by name); null = none, no request.</summary>
@@ -133,7 +137,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			int spawnerRefineries = 0, capacity = 0;
 			foreach (var a in refineries.Actors)
-				if (!a.IsDead && a.IsInWorld && spawnerRefineryYield.TryGetValue(a.Info.Name, out var spawned))
+				if (SpawningRefinery(a) && spawnerRefineryYield.TryGetValue(a.Info.Name, out var spawned))
 				{
 					spawnerRefineries++;
 					capacity += spawned;

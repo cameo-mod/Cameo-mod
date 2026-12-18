@@ -100,10 +100,30 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var live = 0;
 			foreach (var info in ownHarvesters)
-				if (info.HasTraitInfo<HarvesterInfo>() && !info.HasTraitInfo<BaseSpawnerSlaveInfo>())
+				if (CountsAsHarvester(info))
 					live++;
 
-			return live + Math.Max(0, spawnerRefineries) * Math.Max(0, quotaPerRefinery);
+			return Live(live, spawnerRefineries, quotaPerRefinery);
+		}
+
+		/// <summary>F1: the same sum from counts (the glue counts in its own loop, no list).</summary>
+		public static int Live(int boughtHarvesters, int spawnerRefineries, int quotaPerRefinery) =>
+			Math.Max(0, boughtHarvesters) + Math.Max(0, spawnerRefineries) * Math.Max(0, quotaPerRefinery);
+
+		/// <summary>F1: a Harvester-trait actor that is no spawned slave.</summary>
+		public static bool CountsAsHarvester(ActorInfo info) => info.HasTraitInfo<HarvesterInfo>() && !info.HasTraitInfo<BaseSpawnerSlaveInfo>();
+
+		/// <summary>
+		/// Sonnet F1 on 96d79e13: a spawner refinery fills its quota only while one of its spawner masters is spawning (enabled and not paused). The TKM refinery's
+		/// master is paused until its Support Labor plug, so before it the refinery is a plain refinery that needs bought harvesters.
+		/// </summary>
+		public static bool SpawnerActive(IEnumerable<(bool Disabled, bool Paused)> masters)
+		{
+			foreach (var (disabled, paused) in masters)
+				if (!disabled && !paused)
+					return true;
+
+			return false;
 		}
 
 		/// <summary>F3: the item a harvester request may name: only one an own queue can build now (the cheapest per harvester, then by name); none = null.</summary>

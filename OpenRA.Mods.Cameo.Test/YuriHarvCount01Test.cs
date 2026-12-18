@@ -103,6 +103,20 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void APausedSpawnerIsAPlainRefinery()
+		{
+			Assert.That(HarvesterProducersCA.SpawnerActive(new[] { (false, false) }), Is.True, "Yuri deployed miner, Naxis refinery: no pause");
+			Assert.That(HarvesterProducersCA.SpawnerActive(new[] { (false, true) }), Is.False, "TKM refinery before its Support Labor plug: paused (Sonnet F1)");
+			Assert.That(HarvesterProducersCA.SpawnerActive(new[] { (true, false) }), Is.False, "disabled");
+			Assert.That(HarvesterProducersCA.SpawnerActive(new[] { (false, true), (false, false) }), Is.True, "any spawning master");
+			Assert.That(HarvesterProducersCA.SpawnerActive(Array.Empty<(bool, bool)>()), Is.False);
+
+			var glue = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.YuriHarvCount01.cs");
+			Assert.That(glue, Does.Contain("HarvesterProducersCA.SpawnerActive(a.TraitsImplementing<BaseSpawnerMaster>().Select(m => (m.IsTraitDisabled, m.IsTraitPaused)))"));
+			Assert.That(glue, Does.Contain("if (SpawningRefinery(a))"), "the quota counts only a spawning refinery");
+		}
+
+		[Test]
 		public void TheRequestPicksOnlyABuildableItemCheapestPerHarvester()
 		{
 			Assert.That(HarvesterProducersCA.PickBuildable(Array.Empty<(string, int, int)>()), Is.Null, "nothing buildable: no request (no foreign fallback)");
