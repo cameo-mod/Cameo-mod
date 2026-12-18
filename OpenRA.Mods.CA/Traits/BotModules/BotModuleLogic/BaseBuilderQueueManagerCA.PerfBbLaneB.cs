@@ -134,6 +134,9 @@ namespace OpenRA.Mods.CA.Traits
 				lastFrontBackPick = search.FrontBackPick;
 				demandAdvisedDefense = false;
 				PlaceAnywhereReset();
+				if (IsRefineryItem(search.Item.Item))
+					return RefineryWatchdogHandoff(bot, queue, search, info);
+
 				return FinishReadyPlacement(bot, queue, search.Item, info, null, search.Type, null,
 					0, "PlaceBuilding", false, false, 0, false, preferredIncomplete: true);
 			}

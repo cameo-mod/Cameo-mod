@@ -620,6 +620,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("BASE-06: ticks a READY building may be held before it is placed at a base cell.")]
 		public readonly int ReadyWatchdogTicks = 75;
 
+		[Desc("PROTOSS-STALL-FIX-01: ready-watchdog handoffs a READY refinery gets before its whole-area search runs. Each handoff keeps it READY with a visible hold; after the retries a complete whole-area pass with no legal cell cancels and refunds it. Design prior, rank pending (learnable not yet issued). Range 1-6.")]
+		public readonly int RefineryHandoffRetries = 3;
+
 		[Desc("DEFENCE-READY-01 slice 1 (USER D1, DEFENCE_READY_DESIGN_03 5b; row def_ready): a READY defence may wait for a forecast arrival on its lane, only on the",
 			"READY watchdog's clock (never longer than ReadyWatchdogTicks) and never while the watchdog is off. Inert without an IBotDefenceReadiness provider. Gated by SwitchCondition.")]
 		public readonly bool DefenceReadyHold = false;
