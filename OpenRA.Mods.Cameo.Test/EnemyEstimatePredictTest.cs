@@ -16,9 +16,9 @@ using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// BOT_ARMY_ESTIMATE E1-d (FOG-PREDICT, PT1218 finding 2; Fable F1-F6): the loss predictor prices the foe side at the enemy strength AT THE PLACE of the squad
-	// (BotFightQuote.EnemyAt, the same owner the team quote reads). A restraint: the ratio only falls. Armed in the six generic blocks of ai.yaml; the ablation
-	// enemy_estimate_predict is the off-path.
+	// BOT_ARMY_ESTIMATE E1-d (FOG-PREDICT, PT1218 finding 2; Fable F1-F6, R1, R2, N1, N2): the loss predictor prices the foe side at the enemy strength AT THE
+	// PLACE of the visible foes (BotFightQuote.EnemyAt through FightQuoteAt, at their centre), scaled on the uncapped ratio. A restraint: the ratio only falls.
+	// Armed in the six generic blocks of ai.yaml; the ablation enemy_estimate_predict is the off-path.
 	[TestFixture]
 	public sealed class EnemyEstimatePredictTest
 	{
@@ -32,11 +32,15 @@ namespace OpenRA.Mods.Cameo.Test
 			return dir.FullName;
 		}
 
+		// The YAML and Python switch files are not linked into the test project; the .cs files are read through the linked source tree.
 		static string RepoFile(string relative) => File.ReadAllText(Path.Combine(RepoRoot(), relative)).Replace("\r\n", "\n");
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		static int Count(string text, string needle) => Regex.Matches(text, Regex.Escape(needle)).Count;
 
 		const string PredictorPath = "OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs";
+		const string PredictorCorePath = "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BotCombatPredictor.cs";
 
 		[Test]
 		public void SquareLawScalesTheRatioByTheSquareOfThePlaceOverTheSeen()
@@ -70,41 +74,68 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(BotFightQuote.ScaleAtPlace(2.0, 100, atPlace), Is.EqualTo(2.0 / 36).Within(1e-12));
 		}
 
+		// Fable R1: the scale must act on the uncapped ratio. A 30,000 army against one scout (100) with the place quoted at 1,350 is a clear win: the capped
+		// value (100) divided by 13.5 squared reads a loss, so the cap must come after the scale.
 		[Test]
-		public void TheReaderPricesThePlaceAndNotTheWholeMapEstimate()
+		public void TheCapComesAfterTheScaleSoABigWinStaysAWin()
 		{
-			var src = RepoFile(PredictorPath);
-
-			Assert.That(src, Does.Contain("return BotFightQuote.ScaleAtPlace(ratio, seen, FightQuoteAt(squad.CenterPosition, seenMobile, seenStatic));"));
-			Assert.That(src, Does.Contain("if (SeenIsDefence(e))\n\t\t\t\t\tseenStatic += value;"), "F5: armed buildings are the seen static side");
-			Assert.That(src, Does.Not.Contain("frame.Total"), "no whole-map total reaches the ratio");
-			Assert.That(src, Does.Not.Contain("EnemyEstimateSeam"), "the reader does not go through the frame");
+			Assert.That(BotFightQuote.ScaleAtPlace(BotCombatPredictor.MaxRatio, 100, 1350), Is.LessThan(1), "the wrong order: the capped value reads a loss");
+			Assert.That(Math.Min(BotCombatPredictor.MaxRatio, BotFightQuote.ScaleAtPlace(1e6, 100, 1350)), Is.GreaterThan(1), "the right order: the uncapped ratio scaled, then capped");
 		}
 
 		[Test]
-		public void TheRowIsAnAblatableFlagWithADevOnlyLog()
+		public void TheReaderPricesThePlaceOnTheUncappedRatioAndNotTheWholeMapEstimate()
 		{
-			var src = RepoFile(PredictorPath);
+			var src = Source(PredictorPath);
+
+			Assert.That(src, Does.Contain("return Math.Min(BotCombatPredictor.MaxRatio, BotFightQuote.ScaleAtPlace(uncapped, seen, atPlace));"));
+			Assert.That(src, Does.Contain("var centre = new WPos((int)(sumX / count), (int)(sumY / count), (int)(sumZ / count));"), "R2: the place is the centre of the visible foes");
+			Assert.That(src, Does.Contain("atPlace = FightQuoteAt(centre, seenMobile, seenStatic);"));
+			Assert.That(src, Does.Not.Contain("FightQuoteAt(squad.CenterPosition"), "R2: not where the squad stands");
+			Assert.That(src, Does.Contain("if (SeenIsDefence(e))\n\t\t\t\t\tseenStatic += value;"), "F5: armed buildings are the seen static side");
+			Assert.That(src, Does.Not.Contain("frame.Total"), "no whole-map total reaches the ratio");
+			Assert.That(src, Does.Not.Contain("EnemyEstimateSeam"), "the reader does not go through the frame");
+			Assert.That(src, Does.Contain("var uncapped = BotCombatPredictor.UncappedRatio(own, foes, eff);"));
+			Assert.That(src, Does.Contain("return EnemyEstimatePredictOn ? FogAdjustedRatio(uncapped, ratio, squad, enemyList) : ratio;"));
+		}
+
+		[Test]
+		public void TheUncappedRatioIsASiblingOfPredictWithTheSameZeroCases()
+		{
+			var core = Source(PredictorCorePath);
+
+			Assert.That(core, Does.Contain("public static double UncappedRatio("), "R1: the uncapped value the scale needs");
+			Assert.That(core, Does.Contain("if (ownStrength <= 0 && enemyStrength <= 0)\n\t\t\t\treturn 1;"));
+			Assert.That(core, Does.Contain("if (enemyStrength <= 0)\n\t\t\t\treturn double.PositiveInfinity;"));
+			Assert.That(core, Does.Contain("if (ownStrength <= 0)\n\t\t\t\treturn 0;"));
+		}
+
+		[Test]
+		public void TheRowIsAnAblatableFlagWithADevOnlyLogThatNamesItsInputs()
+		{
+			var src = Source(PredictorPath);
 
 			Assert.That(src, Does.Contain("AblationLatch ablateEnemyEstimatePredict;"));
 			Assert.That(src, Does.Contain("internal bool EnemyEstimatePredictOn => Info.EnemyEstimatePredict && !ablateEnemyEstimatePredict.Off(Player, AblationIds.EnemyEstimatePredict);"));
-			Assert.That(src, Does.Contain("return EnemyEstimatePredictOn ? FogAdjustedRatio(ratio, squad, enemyList) : ratio;"));
-			Assert.That(src, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tEnemyEstimatePredictRow(squad, ratio, enemyList);\n#endif\n\t\t\treturn EnemyEstimatePredictOn"), "the DEV row is written before the returned value");
+			Assert.That(src, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tEnemyEstimatePredictRow(squad, uncapped, ratio, enemyList);\n#endif\n\t\t\treturn EnemyEstimatePredictOn"), "the DEV row is written before the returned value");
 			Assert.That(src, Does.Contain("if ((++enemyEstimateRowsSeen & 63) != 0 || enemyEstimateRowsWritten >= 2000)"), "one row in 64, at most 2000 a game");
 			Assert.That(src, Does.Contain("Log.Write(\"debug\", $\"ESTIMATE-PREDICT tick="), "the row text");
+			Assert.That(src, Does.Contain("seat={Array.IndexOf(World.Players, Player)}"), "N2: the seat");
+			Assert.That(src, Does.Contain("place={atPlace} own={own}"), "N2: the place and the own value");
+			Assert.That(src, Does.Contain("us={us}"), "N2: the reader's microseconds");
 		}
 
 		[Test]
 		public void TheInfoFlagIsOffInCodeAndArmedInTheSixGenericBlocks()
 		{
-			Assert.That(RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.EnemyEstimatePredict.cs"), Does.Contain("public readonly bool EnemyEstimatePredict = false;"));
+			Assert.That(Source("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.EnemyEstimatePredict.cs"), Does.Contain("public readonly bool EnemyEstimatePredict = false;"));
 			Assert.That(Count(RepoFile("mods/cameo/ai/ai.yaml"), "EnemyEstimatePredict: true"), Is.EqualTo(6), "six generic blocks, one arm each");
 		}
 
 		[Test]
 		public void TheAblationIdIsTheSwitchRowName()
 		{
-			var ids = RepoFile("OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/AblationIds.EnemyEstimatePredict.cs");
+			var ids = Source("OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/AblationIds.EnemyEstimatePredict.cs");
 			Assert.That(ids, Does.Contain("public const string EnemyEstimatePredict = \"enemy_estimate_predict\";"));
 		}
 

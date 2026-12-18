@@ -552,6 +552,25 @@ namespace OpenRA.Mods.CA.Traits
 				: new Prediction(ratio, 0, Math.Sqrt(1 - ratio));
 		}
 
+		/// <summary>E1-d (R1): the square-law ratio before MaxRatio, from the same two lists and zero cases as Predict. Predict's ratio is
+		/// Math.Min(MaxRatio, UncappedRatio(...)). A caller that scales the foe side scales this value: a capped value has lost what the scale needs.</summary>
+		public static double UncappedRatio(IReadOnlyList<(BotUnitProfile Unit, int Count)> own, IReadOnlyList<(BotUnitProfile Unit, int Count)> enemy,
+			bool useEffective = false)
+		{
+			var ownHp = own.Sum(u => (double)u.Unit.Hp * u.Count);
+			var enemyHp = enemy.Sum(u => (double)u.Unit.Hp * u.Count);
+			var ownStrength = DamagePerTick(own, enemy, enemyHp, useEffective) * ownHp;
+			var enemyStrength = DamagePerTick(enemy, own, ownHp, useEffective) * enemyHp;
+			if (ownStrength <= 0 && enemyStrength <= 0)
+				return 1;
+			if (enemyStrength <= 0)
+				return double.PositiveInfinity;
+			if (ownStrength <= 0)
+				return 0;
+
+			return ownStrength / enemyStrength;
+		}
+
 		/// <summary>Two forces given as (profile, count); damage is spread over the other side by HP share.
 		/// <paramref name="useEffective"/> (BM_live_combat_model) swaps the per-weapon term for the
 		/// balance pipeline's modelled value; profiles must have been fetched with the same flag.</summary>

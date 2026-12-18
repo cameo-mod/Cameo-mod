@@ -3872,18 +3872,24 @@ namespace OpenRA.Mods.CA.Traits
 		public static int EffectiveJoinGuerrilla(int basePct, double lean) =>
 			basePct <= 0 ? 0 : basePct + (int)Math.Round((1 - Math.Clamp(lean, 0.0, 1.0)) * (100 - basePct));
 
-		// E1-d (FOG-PREDICT, PT1218 finding 2; Fable F1): the foe side is priced at the enemy strength AT THE PLACE of the squad (BotFightQuote.EnemyAt, the same
-		// quote the team order reads), not at a whole-map estimate. The visible foes are the seen part. The place can only hold more, so the ratio can only fall (a restraint).
+		// E1-d (FOG-PREDICT, PT1218 finding 2; Fable F1, R1, R2): the foe side is priced at the enemy strength AT THE PLACE of the visible foes (BotFightQuote.EnemyAt
+		// through FightQuoteAt, at their centre: where the fight is). The scale is applied to the uncapped ratio (R1), so a large place strength still reads as a win.
+		// The place can only hold more than the seen, so the ratio can only fall: a restraint. The reader has its own ablation.
 		AblationLatch ablateEnemyEstimatePredict;
 
 		internal bool EnemyEstimatePredictOn => Info.EnemyEstimatePredict && !ablateEnemyEstimatePredict.Off(Player, AblationIds.EnemyEstimatePredict);
 
-		internal double FogAdjustedRatio(double ratio, SquadCA squad, IReadOnlyList<Actor> enemyList)
+		// The seen value (armed buildings in the static part, the rest in the mobile part) and the enemy strength at the centre of the seen foes.
+		// False when no foe that can fight is in view.
+		bool SeenAndPlace(SquadCA squad, IReadOnlyList<Actor> enemyList, out long seen, out long atPlace)
 		{
+			seen = 0;
+			atPlace = 0;
 			if (!squad.Units.Any())
-				return ratio;
+				return false;
 
-			long seenMobile = 0, seenStatic = 0;
+			long seenMobile = 0, seenStatic = 0, sumX = 0, sumY = 0, sumZ = 0;
+			var count = 0;
 			foreach (var e in enemyList)
 			{
 				if (!e.Info.HasTraitInfo<AttackBaseInfo>())
@@ -3894,13 +3900,29 @@ namespace OpenRA.Mods.CA.Traits
 					seenStatic += value;
 				else
 					seenMobile += value;
+
+				var p = e.CenterPosition;
+				sumX += p.X;
+				sumY += p.Y;
+				sumZ += p.Z;
+				count++;
 			}
 
-			var seen = seenMobile + seenStatic;
+			seen = seenMobile + seenStatic;
 			if (seen <= 0)
-				return ratio;
+				return false;
 
-			return BotFightQuote.ScaleAtPlace(ratio, seen, FightQuoteAt(squad.CenterPosition, seenMobile, seenStatic));
+			var centre = new WPos((int)(sumX / count), (int)(sumY / count), (int)(sumZ / count));
+			atPlace = FightQuoteAt(centre, seenMobile, seenStatic);
+			return true;
+		}
+
+		internal double FogAdjustedRatio(double uncapped, double capped, SquadCA squad, IReadOnlyList<Actor> enemyList)
+		{
+			if (!SeenAndPlace(squad, enemyList, out var seen, out var atPlace) || atPlace <= seen)
+				return capped;
+
+			return Math.Min(BotCombatPredictor.MaxRatio, BotFightQuote.ScaleAtPlace(uncapped, seen, atPlace));
 		}
 
 #if CAMEO_DEV_LOGGING
@@ -3908,14 +3930,19 @@ namespace OpenRA.Mods.CA.Traits
 		int enemyEstimateRowsWritten;
 
 		// E1-d (DEV only, never a decision input): one row in 64 predictor calls, at most 2000 a game. Written whether or not the reader is on.
-		void EnemyEstimatePredictRow(SquadCA squad, double ratio, IReadOnlyList<Actor> enemyList)
+		// N2: seat, seen, place, own value, the reader's own microseconds.
+		void EnemyEstimatePredictRow(SquadCA squad, double uncapped, double capped, IReadOnlyList<Actor> enemyList)
 		{
 			if ((++enemyEstimateRowsSeen & 63) != 0 || enemyEstimateRowsWritten >= 2000)
 				return;
 
 			enemyEstimateRowsWritten++;
-			var atPlace = FogAdjustedRatio(ratio, squad, enemyList);
-			Log.Write("debug", $"ESTIMATE-PREDICT tick={World.WorldTick} foes={enemyList.Count} ratio_visible={ratio:F4} ratio_place={atPlace:F4} on={(EnemyEstimatePredictOn ? 1 : 0)}");
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			var scaled = FogAdjustedRatio(uncapped, capped, squad, enemyList);
+			var us = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000000L / System.Diagnostics.Stopwatch.Frequency;
+			SeenAndPlace(squad, enemyList, out var seen, out var atPlace);
+			var own = squad.Units.Sum(u => u.Actor.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
+			Log.Write("debug", $"ESTIMATE-PREDICT tick={World.WorldTick} seat={Array.IndexOf(World.Players, Player)} seen={seen} place={atPlace} own={own} foes={enemyList.Count} ratio_visible={capped:F4} ratio_place={scaled:F4} us={us} on={(EnemyEstimatePredictOn ? 1 : 0)}");
 		}
 #endif
 
@@ -3937,11 +3964,12 @@ namespace OpenRA.Mods.CA.Traits
 					? g.Select(e => (BotUnitProfiles.Get(e, Player, true), 1))
 					: new[] { (BotUnitProfiles.Get(rules, g.Key, false), g.Count()) })
 				.ToList();
-			var ratio = BotCombatPredictor.Predict(own, foes, eff).Ratio;
+			var uncapped = BotCombatPredictor.UncappedRatio(own, foes, eff);
+			var ratio = Math.Min(BotCombatPredictor.MaxRatio, uncapped);
 #if CAMEO_DEV_LOGGING
-			EnemyEstimatePredictRow(squad, ratio, enemyList);
+			EnemyEstimatePredictRow(squad, uncapped, ratio, enemyList);
 #endif
-			return EnemyEstimatePredictOn ? FogAdjustedRatio(ratio, squad, enemyList) : ratio;
+			return EnemyEstimatePredictOn ? FogAdjustedRatio(uncapped, ratio, squad, enemyList) : ratio;
 		}
 
 		// This shared CA assembly cannot determine a lobby-public faction without
