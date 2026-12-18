@@ -62,6 +62,9 @@
           Link="source/mods/Cameo.Dev/LearnAllExposureWriterDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/FrameProbeDev.cs"
           Link="source/mods/Cameo.Dev/FrameProbeDev.cs" CopyToOutputDirectory="Always" />
+    <!-- MEM-LEAK-03 (b): MemLeak03Test reads the DEV memory telemetry source. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/AiMemoryTelemetryDev.cs"
+          Link="source/mods/Cameo.Dev/AiMemoryTelemetryDev.cs" CopyToOutputDirectory="Always" />
     <!-- M0-c source pins: the shared queue's merge wiring and the decision log's end row. -->
     <None Include="../OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs"
           Link="source/mods/Cameo.Dev/AiLogWriteQueue.cs" CopyToOutputDirectory="Always" />

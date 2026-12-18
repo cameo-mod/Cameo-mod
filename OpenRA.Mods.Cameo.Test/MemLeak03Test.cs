@@ -30,5 +30,33 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("if (now - kv.Value >= Info.VetoCardTicks)"), "an expired card acts as absent anyway");
 			Assert.That(src, Does.Contain("nextPruneTick = now + System.Math.Max(1, Info.VetoCacheTicks);"), "at most one prune per cache window");
 		}
+
+		[Test]
+		public void TheMenuWorldIsSampledWithinBounds()
+		{
+			var src = Source("mods/Cameo.Dev/AiMemoryTelemetryDev.cs");
+			Assert.That(src, Does.Contain("var menu = world.Type == WorldType.Shellmap;"));
+			Assert.That(src, Does.Contain("if (menuWorlds >= MenuWorldFileCap)\n\t\t\t\t\treturn;"), "menu files per process are capped");
+			Assert.That(src, Does.Contain("new AiQueuedJsonlWriter($\"cameo-ai-memory-menu-{key}.jsonl\", \"memory\", MenuByteCap, MenuRecordCap)"), "each menu file is row- and byte-capped");
+			Assert.That(src, Does.Contain("if (!AiMatchLogWriter.Eligible(world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))\n\t\t\t\t\treturn;"), "games keep the old gate");
+			Assert.That(src, Does.Contain("AiMatchLogWriter.AppendString(b, \"world_kind\", worldKind);"));
+		}
+
+		[Test]
+		public void TheWorldRingIsWeakAndFixed()
+		{
+			var src = Source("mods/Cameo.Dev/AiMemoryTelemetryDev.cs");
+			Assert.That(src, Does.Contain("static readonly WeakReference<World>[] WorldRing = new WeakReference<World>[WorldRingSize];"), "weak, so the probe never retains a world");
+			Assert.That(src, Does.Contain("worldRingNext = (worldRingNext + 1) % WorldRingSize;"), "fixed ring, overwritten in order");
+			Assert.That(src, Does.Contain("if (w.Disposing)\n\t\t\t\t\tworldsDisposedAlive++;"));
+		}
+
+		[Test]
+		public void MenuKeysAreUniquePerProcessAndSequence()
+		{
+			// The test project does not reference the DEV assembly, so this is a source pin.
+			var src = Source("mods/Cameo.Dev/AiMemoryTelemetryDev.cs");
+			Assert.That(src, Does.Contain("uid = MenuUid(process.Id, process.StartTime.ToUniversalTime().Ticks, ++menuWorlds);"), "pid + start time + sequence: an exclusive create never collides");
+		}
 	}
 }
