@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 
@@ -94,6 +95,26 @@ namespace OpenRA.Mods.Cameo.Test
 			var input = new Dictionary<string, int> { ["rifle"] = 5, ["ak47"] = 1 };
 			Sample().HandOver(input, new HashSet<string> { "ak47" });
 			Assert.That(input["ak47"], Is.EqualTo(1));
+		}
+
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
+
+		[Test]
+		public void AFirstBuildableReplacementIsTheMappedTargetOnly()
+		{
+			var map = Sample();
+			Assert.That(map.FirstBuildableReplacement("tesla", new HashSet<string> { "heatray" }), Is.EqualTo("heatray"));
+			Assert.That(map.FirstBuildableReplacement("tesla", new HashSet<string> { "tesla", "heatray" }), Is.Null, "a buildable type is not handed over");
+			Assert.That(map.FirstBuildableReplacement("tesla", new HashSet<string>()), Is.Null, "no buildable replacement");
+			Assert.That(map.FirstBuildableReplacement("ambiguous", new HashSet<string> { "a1", "a2" }), Is.Null, "an unmapped type has no replacement");
+		}
+
+		[Test]
+		public void TheUnitRollTakesTheHandOverAsAFraction()
+		{
+			var text = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
+			Assert.That(text, Does.Contain("var handed = RollHandOver(queue, table);"));
+			Assert.That(text, Does.Contain("fractions[i] = Math.Max(fractions[i], handOverShare);"));
 		}
 	}
 }

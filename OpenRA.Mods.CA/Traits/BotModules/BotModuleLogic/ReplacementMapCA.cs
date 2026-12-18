@@ -13,7 +13,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common.Traits;
-using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -96,9 +95,21 @@ namespace OpenRA.Mods.CA.Traits
 						enables.Add(bare);
 				}
 
-				var declared = a.TraitInfoOrDefault<ReplacedInQueueInfo>()?.Actors.ToArray() ?? Array.Empty<string>();
+				var declared = a.TraitInfoOrDefault<ReplacedInQueueInfo>()?.Actors.Select(d => d.ToLowerInvariant()).ToArray() ?? Array.Empty<string>();
 				yield return new Fact(a.Name, new HashSet<string>(buildable.Queue, StringComparer.Ordinal), enables, disables, declared);
 			}
+		}
+
+		/// <summary>
+		/// The first buildable replacement of a planned type that is not buildable now (the target HandOver hands its share to), or null.
+		/// The unit roll reads this view: it has no share table to hand over into, so it takes the hand-over as a fraction.
+		/// </summary>
+		public string FirstBuildableReplacement(string name, HashSet<string> buildable)
+		{
+			if (buildable.Contains(name) || !replacements.TryGetValue(name, out var targets))
+				return null;
+
+			return targets.FirstOrDefault(buildable.Contains);
 		}
 
 		/// <summary>
@@ -110,10 +121,7 @@ namespace OpenRA.Mods.CA.Traits
 			var result = shares.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
 			foreach (var kv in shares.OrderBy(k => k.Key, StringComparer.Ordinal))
 			{
-				if (buildable.Contains(kv.Key) || !replacements.TryGetValue(kv.Key, out var targets))
-					continue;
-
-				var target = targets.FirstOrDefault(buildable.Contains);
+				var target = FirstBuildableReplacement(kv.Key, buildable);
 				if (target == null)
 					continue;
 

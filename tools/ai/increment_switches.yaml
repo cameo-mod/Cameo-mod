@@ -1014,3 +1014,9 @@ groups:
   tl_timeout_engage:  # TRICKLE-FIX-01 (row tl_timeout_engage). Needs the one launcher; inert without it. Off = the bar timeout pushes on the bars alone.
     SquadManagerBotModuleCA:
       TeamTimeoutEngage: true
+
+  prod_transfer:                     # PROD-TRANSFER-01 step 3 (review F1/F2): a planned unit type that is not buildable now hands its share (ub_unit_roll: its fraction) to its
+    # replacement. Armed in the 34 faction ContentPack ai.yaml files (ProdTransfer: true, merged into UnitBuilderBotModuleCA@generic), not in mods/cameo/ai/ai.yaml: a pack owns its AI rows.
+    # Off = no replacement map, no hand-over.
+    UnitBuilderBotModuleCA@generic:
+      ProdTransfer: true
