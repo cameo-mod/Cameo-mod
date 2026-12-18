@@ -361,6 +361,9 @@ namespace OpenRA.Mods.Cameo.Traits
 						Cancel(player, kv.Value[i].Queue, kv.Value[i].Item);
 				}
 			}
+
+			// Fable N1: drop the queue and item references now, not at the next sweep.
+			swScratch.Clear();
 		}
 
 		// Cash share of a cancelled item's refund, matching

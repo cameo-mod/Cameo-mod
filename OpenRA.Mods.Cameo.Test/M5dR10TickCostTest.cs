@@ -41,6 +41,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(reconcile, Does.Not.Contain("OrderBy("), "one sort of the SW items only, never of every queue per player");
 			Assert.That(reconcile, Does.Not.Contain("new[] {"), "no per-tick array allocation");
 			Assert.That(reconcile, Does.Contain("swScratch.Clear();"), "the scratch list is bounded: cleared every sweep");
+			Assert.That(reconcile.Split("swScratch.Clear();").Length - 1, Is.EqualTo(2), "cleared at the start and at the end of a sweep (Fable N1: no references kept to the next tick)");
 		}
 	}
 }
