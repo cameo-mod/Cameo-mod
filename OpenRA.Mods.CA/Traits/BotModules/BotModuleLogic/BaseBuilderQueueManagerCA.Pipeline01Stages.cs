@@ -86,6 +86,8 @@ namespace OpenRA.Mods.CA.Traits
 			var wants = McvStartOn
 				? PlannerWantsCA.Order(null, law.WantedFrontDefence, law.WantedLinkBuilding)
 				: PlannerWantsCA.Order(law.WantedMcvPrerequisite, law.WantedFrontDefence, law.WantedLinkBuilding);
+			// BQ-ORDER-01: the crawl link waits behind a wanted production building (the MCV prerequisite and the front defence keep their place).
+			wants = BqOrderWants(wants, law);
 			foreach (var want in wants)
 			{
 				var pick = PipelinePlannerWant(want, buildable, power);

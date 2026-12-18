@@ -6905,6 +6905,8 @@ Player:
 		EconState: true
 		# PROD-OPENER-01 (USER 12-18, Orchestrator design GO; row econ_headroom_01): production headroom = income plus the spendable bank share (prod_cap horizon) against what the busy unit queues spend, with a production building in flight counted once. While every served unit queue is busy and the supply is at least the learned multiple (bb.prod_headroom_*), ONE growth start (a production or tech building) is admitted in Balanced too (then the dwell). No reserve; the bank is a signal. EconState decides, ProdCap only orders the walk.
 		EconHeadroom: true
+		# BQ-ORDER-01 (USER 12-18, Orchestrator; row bq_order_01): a wanted production building (the opening's first barracks, or Surplus with none in flight) keeps the crawl link out of the Building queue until it is in flight or the learned window (bb.bq_order_window_ticks, prior 1200) ends; link type and place stay the crawl planner's. @generic only.
+		BqOrder: true
 		# PROD-FIX-02 B (PT1213_PROD_AUDIT_01, row defence_queue_first_copies_01): a split defence queue also walks S5 for its listed first copies that are no armed
 		# defence (superweapon hosts, gap and stealth generators), kind from traits only; S4 and S9 keep the armed defences. @generic only.
 		DefenceQueueFirstCopies: true

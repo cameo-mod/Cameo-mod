@@ -708,6 +708,13 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PROD-OPENER-01: PRIOR of the ratio in permille below which a headroom Surplus ends (knob bb.prod_headroom_exit_permille, bounds 500-4000, never above the enter value).")]
 		public readonly int EconHeadroomExitPermille = 1000;
 
+		[Desc("BQ-ORDER-01 (USER 12-18; row bq_order_01): while a production building is wanted (the opening's first barracks is missing, or the economy state is Surplus and none is in flight) the crawl link ",
+			"waits behind it in the Building queue; the link type and place stay the crawl planner's, power keeps its own target. The hold decays after the learned window. Needs Pipeline01. Off = the planner order as it was.")]
+		public readonly bool BqOrder = false;
+
+		[Desc("BQ-ORDER-01: PRIOR of the window in ticks after which a production want that cannot start no longer holds the crawl link (knob bb.bq_order_window_ticks, bounds 300-3000).")]
+		public readonly int BqOrderWindowTicks = 1200;
+
 		[Desc("PROD-OPENER-01: PRIOR of the weight in permille with which a production building in flight counts as one more average queue of capacity (knob bb.prod_headroom_pending_weight_permille, bounds 0-2000).")]
 		public readonly int EconHeadroomPendingWeightPermille = 1000;
 
@@ -1668,11 +1675,15 @@ namespace OpenRA.Mods.CA.Traits
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
 		public bool EconStateArmed => Info.EconState && switchesActive;
 		public bool EconHeadroomArmed => Info.EconHeadroom && switchesActive;
+		public bool BqOrderArmed => Info.BqOrder && switchesActive;
 		public bool DefenceQueueFirstCopiesArmed => Info.DefenceQueueFirstCopies && switchesActive;
 		public bool RefLossCancelArmed => Info.RefLossCancel && switchesActive;
 
 		/// <summary>PROD-FIX-01: the one economy state machine of this bot, shared by its queue managers (BaseBuilderQueueManagerCA.EconState01.cs). Not saved.</summary>
 		public readonly EconStateMachine EconMachine = new();
+
+		/// <summary>BQ-ORDER-01: the crawl-link hold of this bot (BaseBuilderQueueManagerCA.BqOrder01.cs). Not saved.</summary>
+		public readonly BqOrderMachine BqOrderMachine = new();
 		public bool PaygoDefenceQueueArmed => Info.PaygoDefenceQueue && switchesActive;
 		public bool McvStartArmed => Info.McvStart && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
