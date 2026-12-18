@@ -4749,6 +4749,8 @@ Player:
 		UseCrawlSafety: true
 		# BWM step 5 slice 7 (ablation row bwm_team_claims, neutral): the planner joins the team keyed claim board. No consumer yet.
 		UseTeamClaimBoard: true
+		# CRAWL D7 on the team claim board (ablation row crawl_goal_claim_board, neutral): the one owner per crawl goal is the board key crawlplan:<fieldId>; expiry = the stale lapse. Needs CrawlTeamGoalClaim and UseTeamClaimBoard. Off = the registry path.
+		UseCrawlGoalClaimBoard: true
 		# A newly operational, threatened remote refinery may request bounded defence at its dock.
 		ExpansionRefineryDefence: true
 		# EX-2: every field in reach gets a refinery, beyond the base builder's fixed optimum.

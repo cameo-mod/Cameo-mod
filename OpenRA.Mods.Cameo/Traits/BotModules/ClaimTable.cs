@@ -98,6 +98,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
+		/// <summary>
+		/// Removes a claim whose owner the caller judges gone (a defeated player), so a dead owner never keeps a key until its expiry. Only a claim of ANOTHER owner than <paramref name="except"/>
+		/// is removed. True = removed. Reads one key; no enumeration.
+		/// </summary>
+		public bool ReleaseWhere(string key, TOwner except, Predicate<TOwner> gone)
+		{
+			if (string.IsNullOrEmpty(key) || gone == null || !claims.TryGetValue(key, out var held) || ReferenceEquals(held.Owner, except) || !gone(held.Owner))
+				return false;
+
+			claims.Remove(key);
+			return true;
+		}
+
 		/// <summary>The owner of a live claim on the key, else null.</summary>
 		public TOwner Holder(string key, int now) =>
 			!string.IsNullOrEmpty(key) && claims.TryGetValue(key, out var held) && held.Until > now ? held.Owner : null;

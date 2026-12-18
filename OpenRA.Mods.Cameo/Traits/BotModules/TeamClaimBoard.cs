@@ -23,7 +23,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly ClaimTable<OpenRA.Player> table = new();
 		readonly List<OpenRA.Player> armed = new();
 
-		/// <summary>Called once per member from its module's load when the switch is on, before any claim or read.</summary>
+		/// <summary>Called once per member when the switch is on (the planner arms at its first use of the board), before any claim or read.</summary>
 		public void Arm(OpenRA.Player owner)
 		{
 			if (owner != null && !armed.Contains(owner))
@@ -36,6 +36,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			ArmedFor(owner) ? table.TryClaim(key, owner, now, untilTick) : ClaimOutcome.NotArmed;
 
 		public bool Release(OpenRA.Player owner, string key) => ArmedFor(owner) && table.Release(key, owner);
+
+		static readonly System.Predicate<OpenRA.Player> Defeated = p => p.WinState != WinState.Undefined;
+
+		/// <summary>D7 (review N1 of slice 7): a claim a defeated member left behind is removed at once, so it does not keep the key until its expiry. True = removed.</summary>
+		public bool ReleaseDefeatedHolder(OpenRA.Player reader, string key) => ArmedFor(reader) && table.ReleaseWhere(key, reader, Defeated);
 
 		/// <summary>The holder of a live claim on the key, for an armed reader; null for a free key or an unarmed reader.</summary>
 		public OpenRA.Player Holder(OpenRA.Player reader, string key, int now) => ArmedFor(reader) ? table.Holder(key, now) : null;

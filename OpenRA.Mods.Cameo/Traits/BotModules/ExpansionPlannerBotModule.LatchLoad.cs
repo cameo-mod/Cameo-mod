@@ -35,6 +35,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			_ = ablateExpYardDefence.Off(player, AblationIds.ExpYardDefence);
 			_ = ablateExpSiteLadder.Off(player, AblationIds.ExpSiteLadder);
 			_ = ablateTeamClaims.Off(player, AblationIds.BwmTeamClaims);
+			_ = ablateCrawlGoalBoard.Off(player, AblationIds.CrawlGoalClaimBoard);
 			allyBuildEnabled ??= world.WorldActor.TraitOrDefault<MapBuildRadius>()?.AllyBuildRadiusEnabled ?? false;
 		}
 	}
