@@ -45,6 +45,42 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(next.Reason, Is.EqualTo("production_headroom"));
 		}
 
+		// Fable F1 on 0ac041a2: a window that meets both entries keeps the PROD-FIX-01 label, so its bank_draining exit and not headroom_lost applies.
+		[Test]
+		public void AWindowThatMeetsBothEntriesTakesTheClassicLabelFirst()
+		{
+			var both = R(6000, 1500, rise: 400);
+			Assert.That(EconStateCA.Step(Start, Off, both, 2000).Reason, Is.EqualTo("bank_rising_queues_busy"), "row off: the classic entry");
+			var next = EconStateCA.Step(Start, On, both, 2000);
+			Assert.That(next.State, Is.EqualTo(EconState.Surplus));
+			Assert.That(next.Reason, Is.EqualTo("bank_rising_queues_busy"), "row on: the same label, the headroom adds only openings");
+			Assert.That(EconStateCA.Step(next, On, R(1400, 1500, rise: 400), 2500).State, Is.EqualTo(EconState.Surplus), "no headroom_lost for a bank-opened Surplus while the bank rises");
+			Assert.That(EconStateCA.Step(Start, On, R(6000, 1500, rise: 100), 2000).Reason, Is.EqualTo("production_headroom"), "a rise under the entry value: the headroom opens");
+
+			var econ = Source(Logic + "EconStateCA.cs");
+			Assert.That(econ.IndexOf("Reason = \"bank_rising_queues_busy\" };", StringComparison.Ordinal), Is.LessThan(econ.IndexOf("Reason = HeadroomReason };", econ.IndexOf("default:", StringComparison.Ordinal), StringComparison.Ordinal)),
+				"the classic entry is tested before the headroom in the Balanced case");
+		}
+
+		[Test]
+		public void TheLogRowAndItsStateAreDevOnly()
+		{
+			var glue = Source(Logic + "BaseBuilderQueueManagerCA.EconHeadroom01.cs");
+			foreach (var dev in new[] { "readonly BotDecisionReasonTracker econHeadroomLog", "econHeadroomTypeRates[q.Trait.Info.Type] =", "void EconHeadroomLogRow(" })
+			{
+				var at = glue.IndexOf(dev, StringComparison.Ordinal);
+				Assert.That(at, Is.GreaterThan(0), dev);
+				var open = glue.LastIndexOf("#if CAMEO_DEV_LOGGING", at, StringComparison.Ordinal);
+				Assert.That(open, Is.GreaterThanOrEqualTo(0), dev);
+				Assert.That(glue.IndexOf("#endif", open, StringComparison.Ordinal), Is.GreaterThan(at), dev + " sits inside the DEV block");
+			}
+
+			var econ = Source(Logic + "BaseBuilderQueueManagerCA.EconState01.cs");
+			var call = econ.IndexOf("EconHeadroomLogRow(policy, reading, now);", StringComparison.Ordinal);
+			var callOpen = econ.LastIndexOf("#if CAMEO_DEV_LOGGING", call, StringComparison.Ordinal);
+			Assert.That(econ.IndexOf("#endif", callOpen, StringComparison.Ordinal), Is.GreaterThan(call), "the call sits inside the DEV block");
+		}
+
 		[Test]
 		public void TheRatioDecidesAtTheEnterValue()
 		{

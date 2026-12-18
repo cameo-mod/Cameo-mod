@@ -21,11 +21,13 @@ namespace OpenRA.Mods.CA.Traits
 	partial class BaseBuilderQueueManagerCA
 	{
 		AblationLatch ablateEconHeadroom;
+#if CAMEO_DEV_LOGGING
 		readonly BotDecisionReasonTracker econHeadroomLog = new("production_headroom");
 		readonly Dictionary<string, long> econHeadroomTypeRates = new(StringComparer.Ordinal);
 		long econHeadroomRateMilli;
 		int econHeadroomBusy;
 		int econHeadroomPending;
+#endif
 
 		bool EconHeadroomOn => EconStateOn && baseBuilder.EconHeadroomArmed && !ablateEconHeadroom.Off(player, AblationIds.EconHeadroom01);
 
@@ -35,13 +37,17 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		EconStateCA.HeadroomInput EconHeadroomRead(EconStateCA.Policy policy)
 		{
+#if CAMEO_DEV_LOGGING
 			econHeadroomTypeRates.Clear();
 			econHeadroomRateMilli = 0;
 			econHeadroomBusy = 0;
 			econHeadroomPending = 0;
+#endif
 			if (!EconHeadroomOn || econUnitQueues == null || econUnitQueues.Length == 0)
 				return default;
 
+			long rateMilli = 0;
+			var busy = 0;
 			foreach (var q in AIUtils.SharedQueues(world))
 			{
 				if (q.Actor.Owner != player || !q.Trait.Enabled || Array.IndexOf(econUnitQueues, q.Trait.Info.Type) < 0)
@@ -52,17 +58,25 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var rate = ProdCapCA.RateMilli(item.TotalCost, QueueForecastCA.TotalTicks(q.Trait, item));
-				econHeadroomRateMilli += rate;
-				econHeadroomBusy++;
+				rateMilli += rate;
+				busy++;
+#if CAMEO_DEV_LOGGING
 				econHeadroomTypeRates[q.Trait.Info.Type] = (econHeadroomTypeRates.TryGetValue(q.Trait.Info.Type, out var have) ? have : 0) + rate;
+#endif
 			}
 
-			econHeadroomPending = PendingProducers();
+			var pending = PendingProducers();
+#if CAMEO_DEV_LOGGING
+			econHeadroomRateMilli = rateMilli;
+			econHeadroomBusy = busy;
+			econHeadroomPending = pending;
+#endif
 			var horizon = RefineryLearn.Resolve(econKnobs, ProdCapCA.HorizonKnob, Math.Clamp(baseBuilder.Info.ProdCapHorizonTicks, ProdCapCA.MinHorizon, ProdCapCA.MaxHorizon),
 				ProdCapCA.MinHorizon, ProdCapCA.MaxHorizon);
-			return new EconStateCA.HeadroomInput(econHeadroomRateMilli, econHeadroomBusy, econHeadroomPending, horizon, policy.HeadroomPendingWeightPermille);
+			return new EconStateCA.HeadroomInput(rateMilli, busy, pending, horizon, policy.HeadroomPendingWeightPermille);
 		}
 
+#if CAMEO_DEV_LOGGING
 		// DEV only (the decision sink is off in a release build): the headroom verdict of each full window, written on a change and once per 300 ticks while it holds.
 		void EconHeadroomLogRow(EconStateCA.Policy policy, EconStateCA.Reading reading, int now)
 		{
@@ -84,5 +98,6 @@ namespace OpenRA.Mods.CA.Traits
 				.Str("type_rates", string.Join(";", econHeadroomTypeRates.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key + "=" + kv.Value)))
 				.Str("state", baseBuilder.EconMachine.Current.State.ToString()));
 		}
+#endif
 	}
 }

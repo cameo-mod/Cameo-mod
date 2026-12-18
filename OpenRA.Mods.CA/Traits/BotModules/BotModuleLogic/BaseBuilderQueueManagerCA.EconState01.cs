@@ -79,8 +79,8 @@ namespace OpenRA.Mods.CA.Traits
 			var reading = machine.Sample(now, CashLedger.Bank(playerResources), CashLedger.Earned(playerResources), busy, policy.WindowTicks, EconHeadroomRead(policy));
 			var before = machine.Current;
 			var changed = machine.Step(policy, reading, now);
-			EconHeadroomLogRow(policy, reading, now); // PROD-OPENER-01, DEV only
 #if CAMEO_DEV_LOGGING
+			EconHeadroomLogRow(policy, reading, now); // PROD-OPENER-01, DEV only
 			EconSampleCostLog(econWatch.Elapsed.TotalMilliseconds);
 #endif
 			if (changed)

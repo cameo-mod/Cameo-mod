@@ -202,11 +202,12 @@ namespace OpenRA.Mods.CA.Traits
 					if (reading.Income < p.StarveEnterIncome)
 						return current with { State = EconState.Starved, SinceTick = now, Reason = "income_low" };
 
-					if (HeadroomOpens(p, reading, now))
-						return current with { State = EconState.Surplus, SinceTick = now, Reason = HeadroomReason };
-
+					// The classic entry first (Fable F1 on 0ac041a2): a window that meets both keeps the PROD-FIX-01 label and its bank_draining exit, so the headroom only adds openings.
 					if (reading.AllQueuesBusy && reading.BankRise >= p.SurplusEnterRise && reading.BankRise > 0)
 						return current with { State = EconState.Surplus, SinceTick = now, Reason = "bank_rising_queues_busy" };
+
+					if (HeadroomOpens(p, reading, now))
+						return current with { State = EconState.Surplus, SinceTick = now, Reason = HeadroomReason };
 
 					return current;
 			}
