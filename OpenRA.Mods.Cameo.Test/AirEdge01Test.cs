@@ -87,9 +87,27 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(part, Does.Contain("RefineryLearn.Resolve(airEdgeKnobs, AirEdgeBonusKnob, Info.AirEdgeBonusPermille, 0, 1000)"), "learned through RefineryLearn, clamped 0-1000");
 
 			// F3: the DEV-only row is the update source for the learned discount; it is compiled out of an official build.
-			Assert.That(doc, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tprotected static void AirEdgeLog(SquadCA owner, AirEdgeChoice choice)"));
+			Assert.That(doc, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tprotected static void AirEdgeLog(SquadCA owner, AirEdgeChoice choice, double routeMs)"));
 			Assert.That(doc, Does.Contain(".Str(\"topic\", \"air_edge\")"), "the row carries threat cost, both arc costs, discount, choice and arc length");
-			Assert.That(doc, Does.Contain("AirEdgeLog(owner, choice);"));
+			Assert.That(doc, Does.Contain("AirEdgeLog(owner, choice, clock.Elapsed.TotalMilliseconds);"));
+		}
+
+		[Test]
+		public void TheDevTimingRowReadsMsPerCallAndTheLookupCount()
+		{
+			var part = Source(Part);
+			var doc = Source(States);
+
+			// Worst case for one call: the threat route (4 waypoints) plus 8 exits x 2 directions (4 waypoints each), 8 samples per leg:
+			// (4 + 1) * 8 + 16 * (4 + 1) * 8 = 680 region lookups. The row records the count and the time, so the 5 ms gate reads both.
+			Assert.That(part, Does.Contain("static int PathCellCount(int waypointCount) => (waypointCount + 1) * AirEdgeLegSamples;"));
+			Assert.That(part, Does.Contain("var lookups = PathCellCount(threatRoute.Count);"), "the threat route's cells are counted");
+			Assert.That(part, Does.Contain("lookups += PathCellCount(waypoints.Count);"), "every candidate's cells are counted");
+			Assert.That(part, Does.Contain("edge ? edgeLength : 0,\n\t\t\t\tlookups);"), "the lookup count rides on the choice");
+
+			Assert.That(doc, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\tvar clock = System.Diagnostics.Stopwatch.StartNew();\n#endif"), "the timer exists in DEV builds only");
+			Assert.That(doc, Does.Contain(".Int(\"route_us\", (int)(routeMs * 1000))"), "ms per call, in microseconds, on the row");
+			Assert.That(doc, Does.Contain(".Int(\"lookups\", choice.Lookups)"), "the lookup count on the row");
 		}
 
 		[Test]

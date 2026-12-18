@@ -17,7 +17,7 @@ namespace OpenRA.Mods.CA.Traits
 {
 	// TACTICS-01 T5: the choice made for one air strike. Edge = the edge arc was taken. ForwardCost and BackwardCost are the best discounted
 	// path cost per arc direction (-1 when that direction had no usable exit). ArcLength is the chosen arc's anchor count (0 for the threat route).
-	public readonly record struct AirEdgeChoice(bool Edge, List<CPos> Route, long ThreatCost, long EdgeCost, long ForwardCost, long BackwardCost, long Discount, int ArcLength);
+	public readonly record struct AirEdgeChoice(bool Edge, List<CPos> Route, long ThreatCost, long EdgeCost, long ForwardCost, long BackwardCost, long Discount, int ArcLength, int Lookups);
 
 	public partial class SquadManagerBotModuleCA
 	{
@@ -107,6 +107,7 @@ namespace OpenRA.Mods.CA.Traits
 		internal AirEdgeChoice PreferAirEdge(CPos from, CPos to, List<CPos> threatRoute)
 		{
 			var threatCost = PathCost(from, threatRoute, to);
+			var lookups = PathCellCount(threatRoute.Count);
 			var discount = 1000L - AirEdgeBonusPermille;
 			var ring = AirEdgeRing;
 			var map = World.Map;
@@ -134,6 +135,7 @@ namespace OpenRA.Mods.CA.Traits
 							continue;
 
 						var cost = PathCost(from, waypoints, to) * discount / 1000L;
+						lookups += PathCellCount(waypoints.Count);
 						if (dirCost[dir] < 0 || cost < dirCost[dir])
 							dirCost[dir] = cost;
 
@@ -158,8 +160,12 @@ namespace OpenRA.Mods.CA.Traits
 				dirCost[0],
 				dirCost[1],
 				discount,
-				edge ? edgeLength : 0);
+				edge ? edgeLength : 0,
+				lookups);
 		}
+
+		// The cells PathCost prices for a path of this many waypoints (the DEV timing row reads the count).
+		static int PathCellCount(int waypointCount) => (waypointCount + 1) * AirEdgeLegSamples;
 
 		// At most AirEdgeWaypoints evenly spaced anchors of the arc, inside the map.
 		static List<CPos> AirEdgeSample(List<TankSneak.Pt> arc, Map map)
