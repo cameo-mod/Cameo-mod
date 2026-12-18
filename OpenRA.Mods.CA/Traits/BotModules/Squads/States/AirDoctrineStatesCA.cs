@@ -224,9 +224,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		bool returnedToPool;
 
 		// AIR-BOMBER-DAMAGE-01 (Fable F2): the damage pick is re-made at most every BomberRepickTicks ticks, or when the cached target is gone.
-		// Both are perf budgets, not behaviour values. BomberThreatScale is the unit scale of the threat share (a normaliser, not a tuned value).
+		// BomberRepickTicks is a perf budget (allowed). No scale constant: the AA risk is divided by the group's own value.
 		const int BomberRepickTicks = 25;
-		const double BomberThreatScale = 1000.0;
 		int nextRepickTick;
 		Actor pickedTarget;
 
@@ -290,7 +289,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// AIR-BOMBER-DAMAGE-01: the strike target the bomber's weapons hurt most. Score = the damage the bomber does to the target
 		// (DamagePerTickAgainst, the call TargetPrio uses) x the target's value^w352 / (1 + w353 x threat share). w352 is the learned value
 		// exponent, a real value-vs-damage trade-off that can change the winner. The threat share is the remembered threat on the target
-		// cell, saturating (threat / (threat + BomberThreatScale)), so the learned w353 scales a bounded term. The cheap terms run for every
+		// cell, divided by the bomber group's own value (threat-map value units, no fixed scale), so the learned w353 scales that share. The cheap terms run for every
 		// candidate; the AA veto (NearToPosSafelyAircraft) runs only in descending score order until one target passes. Returns null when
 		// none passes (the caller falls back to the tag pick). Ties keep the nearer target.
 		static Actor FindBomberTargetByDamage(SquadCA owner)
@@ -302,6 +301,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var bomber = BotUnitProfiles.Get(ruleset, leader.Info, true);
 			var valueExponent = squadManager.BomberValueWeightPermille / 1000.0;
 			var riskWeight = squadManager.BomberAaRiskWeightPermille / 1000.0;
+			var groupValue = System.Math.Max(1, owner.Units.Sum(u => squadManager.BomberTargetValue(u.Actor)));
 
 			var scored = new List<(Actor Target, double Score, long Distance)>();
 			foreach (var c in owner.World.Actors)
@@ -316,7 +316,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				var value = System.Math.Max(1, squadManager.BomberTargetValue(c));
 				var threat = System.Math.Max(0, squadManager.BomberRouteThreatAt(owner.World.Map.CellContaining(c.CenterPosition)));
-				var threatShare = threat / (threat + BomberThreatScale);
+				var threatShare = threat / (double)groupValue;
 				var score = damage * System.Math.Pow(value, valueExponent) / (1.0 + riskWeight * threatShare);
 				scored.Add((c, score, (c.CenterPosition - pos).LengthSquared));
 			}

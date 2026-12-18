@@ -74,8 +74,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(body, Does.Not.Contain("GetValueOrDefault(armour"), "F1: no hand-copied Versus loop");
 			Assert.That(body, Does.Contain("var valueExponent = squadManager.BomberValueWeightPermille / 1000.0;"), "F3: the learned rank 352 is the value exponent");
 			Assert.That(body, Does.Contain("System.Math.Pow(value, valueExponent)"), "F3: the value weight changes the winner (not a constant factor)");
-			Assert.That(body, Does.Contain("var threatShare = threat / (threat + BomberThreatScale);"), "F3: the threat share is saturating");
-			Assert.That(doc, Does.Contain("const double BomberThreatScale = 1000.0;"), "F3: the saturating normaliser is a declared constant in the class");
+			Assert.That(body, Does.Contain("var threatShare = threat / (double)groupValue;"), "F3: the AA share is the threat over the group own value (no fixed scale)");
+			Assert.That(body, Does.Contain("var groupValue = System.Math.Max(1, owner.Units.Sum(u => squadManager.BomberTargetValue(u.Actor)));"), "the group own value, in unit value units");
+			Assert.That(doc, Does.Not.Contain("BomberThreatScale"), "no fixed scale constant: the AA risk is normalised by the group own value");
 			Assert.That(body, Does.Contain("var score = damage * System.Math.Pow(value, valueExponent) / (1.0 + riskWeight * threatShare);"), "F3: damage x value^w352 over (1 + w353 x threat share)");
 			Assert.That(body, Does.Contain("squadManager.BomberRouteThreatAt(owner.World.Map.CellContaining(c.CenterPosition))"), "route risk from the threat map at the target cell");
 		}
