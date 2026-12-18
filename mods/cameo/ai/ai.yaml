@@ -3903,6 +3903,9 @@ Player:
 		HarvesterSingleOwner: true
 		# HARV-CAP-01: harvester cap = 4000 credits of harvester value per STANDING refinery (learned knob harv.value_per_refinery). Ablation row harv_refinery_value_cap.
 		HarvesterRefineryValueCap: true
+		# YURI-HARV-COUNT-01 (YURI_ECON_RCA_01, row yuri_harv_count_01): harvesters are counted by trait (spawned slaves count), spawner producers join the build
+		# set at the harvesters they bring, and a request names only an item an own queue can build (no foreign-faction fallback). Derived from traits at load.
+		HarvesterCountByTrait: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24

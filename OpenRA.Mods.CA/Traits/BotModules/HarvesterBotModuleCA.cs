@@ -145,13 +145,19 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("HARV-CAP-01: the prior of the learned knob harv.value_per_refinery, in credits of harvester value per standing refinery.")]
 		public readonly int HarvesterValuePerRefinery = 4000;
 
+		[Desc("YURI-HARV-COUNT-01 (YURI_ECON_RCA_01; row yuri_harv_count_01): live harvesters are every own actor with the Harvester trait, whatever its buildability ",
+			"(spawned slaves count); the build set also holds the spawner producers (a buildable unit whose spawner master, directly or through Transforms, spawns ",
+			"Harvester actors), each worth the harvesters it brings; a harvester request names only an item an own queue can build now (no foreign-faction fallback). ",
+			"Derived from traits at load. Off = HarvesterTypes counts and the old request, as before.")]
+		public readonly bool HarvesterCountByTrait = false;
+
 		[Desc("UBA-HARV-01: ticks a Harvest lease lasts without renewal; a harvester is re-claimed on each order.")]
 		public readonly int HarvestLeaseTicks = 750;
 
 		public override object Create(ActorInitializer init) { return new HarvesterBotModuleCA(init.Self, this); }
 	}
 
-	public class HarvesterBotModuleCA : ConditionalTrait<HarvesterBotModuleCAInfo>, IBotTick, INotifyActorDisposing, IWorldLoaded, IBotRespondToAttack, IBotUnitLeaseLost, IBotDecisionSource
+	public partial class HarvesterBotModuleCA : ConditionalTrait<HarvesterBotModuleCAInfo>, IBotTick, INotifyActorDisposing, IWorldLoaded, IBotRespondToAttack, IBotUnitLeaseLost, IBotDecisionSource
 	{
 		class HarvesterTraitWrapper
 		{
@@ -251,6 +257,7 @@ namespace OpenRA.Mods.CA.Traits
 			unitCannotBeOrdered = a => a.Owner != self.Owner || a.IsDead || !a.IsInWorld || a.Info.HasTraitInfo<BaseSpawnerSlaveInfo>();
 			refineries = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(world, info.RefineryTypes, player);
 			harvestersIndex = new ActorIndex.OwnerAndNamesAndTrait<HarvesterInfo>(world, info.HarvesterTypes, player);
+			YuriHarvCountInit(info); // YURI-HARV-COUNT-01: the producer set, derived once per ruleset at load
 			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
 			decisionHub?.RegisterDecisionSource(this, player);
 		}
@@ -336,6 +343,10 @@ namespace OpenRA.Mods.CA.Traits
 				firstTick = false;
 			}
 
+#if CAMEO_DEV_LOGGING
+			SpawnerEconomyRow(world.WorldTick); // YURI-HARV-COUNT-01, DEV only
+#endif
+
 			// Find idle harvesters and give them orders:
 			// PERF: FindNextResource is expensive, so only perform one search per tick.
 			var searchedForResources = false;
@@ -409,6 +420,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			WriteSwitch(sink, tick, "UseHarvesterLogistics", Info.UseHarvesterLogistics ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvesterRefineryValueCap", HarvRefineryCapOn ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvesterCountByTrait", HarvCountByTraitOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvestersPerRefinery", Info.HarvestersPerRefinery.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "MaxHarvesters", Info.MaxHarvesters.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "AdditionalHarvesters", Info.AdditionalHarvesters.ToString(CultureInfo.InvariantCulture));
@@ -477,7 +489,11 @@ namespace OpenRA.Mods.CA.Traits
 				liveValue += a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 			}
 
-			var nextCost = AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player)?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+			var nextInfo = HarvCountByTraitOn ? BuildableHarvesterProduct() : AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player); // YURI-HARV-COUNT-01 F3
+			var nextCost = nextInfo?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+
+			// YURI-HARV-COUNT-01: queued is counted in harvesters, so a queued producer that brings several is valued at its cost per harvester (row off: yield 1, as before).
+			var nextYield = HarvCountByTraitOn && nextInfo != null ? Math.Max(1, HarvesterYield(nextInfo.Name)) : 1;
 			// Queued harvesters count when the unit builder reports them (row hv_module_counts_queued); no answer = 0.
 			var queued = 0;
 			foreach (var counts in harvesterCounts)
@@ -491,11 +507,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			harvCapEvaluated = true;
 			harvCapLast = cap;
-			harvCapValueLast = liveValue + queued * nextCost;
+			var queuedValue = (int)Math.Min(int.MaxValue, (long)queued * nextCost / nextYield);
+			harvCapValueLast = liveValue + queuedValue;
 			harvCapStandingLast = standing;
 			harvCapPerRefineryLast = perRefinery;
 
-			var verdict = HarvesterRefineryCap.Verdict(live, queued, cap, liveValue, queued * nextCost, nextCost);
+			var verdict = HarvesterRefineryCap.Verdict(live, queued, cap, liveValue, queuedValue, nextCost);
 			if (HarvesterRefineryCap.Admits(verdict))
 				return true;
 
@@ -575,6 +592,11 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var numHarvesters = AIUtils.CountActorByCommonName(harvestersIndex);
 
+				// YURI-HARV-COUNT-01 F1: every own Harvester-trait actor counts, spawned slaves included (the list holds buildable harvesters only).
+				var countByTrait = HarvCountByTraitOn;
+				if (countByTrait)
+					CountOwnHarvesters(out numHarvesters, out _);
+
 				// Scale targets (DESIGN 19.10): an enabled provider's harvester target replaces BotLimits.HarvesterLimit and
 				// the module's fixed MaxHarvesters; without one both apply unchanged.
 				var limit = harvesterLimit;
@@ -639,8 +661,11 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (harvCountTooLow)
 				{
-					var harvInfo = AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player);
-					if (harvInfo != null && RequestNeeded(unitBuilder, bot, harvInfo.Name, numHarvesters, limit))
+					// YURI-HARV-COUNT-01 F3: with the row on only an item an own queue can build now (a harvester or a spawner producer); none = no request.
+					var harvInfo = countByTrait ? BuildableHarvesterProduct() : AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player);
+					if (harvInfo == null && countByTrait)
+						RecordHarvesterChange("harvester_request_skipped", "no_buildable_harvester", numHarvesters, limit);
+					else if (harvInfo != null && RequestNeeded(unitBuilder, bot, harvInfo.Name, numHarvesters, limit))
 						unitBuilder.RequestUnitProduction(bot, harvInfo.Name);
 				}
 			}
@@ -1135,6 +1160,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			refineries.Dispose();
 			harvestersIndex.Dispose();
+			producerIndex?.Dispose();
 
 			if (resourceLayer != null)
 				resourceLayer.CellChanged -= ResourceCellChanged;
