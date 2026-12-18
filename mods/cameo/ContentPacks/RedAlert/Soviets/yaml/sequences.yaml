@@ -1611,7 +1611,7 @@ ra1_soviets_monstertank:
 		Filename: gunfire2.shp
 		Length: *
 	icon:
-		Filename: ra1_soviets_icons|ra1_soviets_promotion_monstertank_icon.png
+		Filename: ra1_soviets_icons|ra1_soviets_monstertank_icon.png
 
 ra1_soviets_stalinfist:
 	Defaults:
@@ -1637,16 +1637,16 @@ ra1_soviets_gorynychtank:
 		Facings: 64
 		Start: 0
 		Length: 1
-		Scale: 0.5		
+		Scale: 0.5
 	turret:
 		Filename: ra1_soviets_sprites|ra1_soviets_gorynychtank.png
 		Facings: 64
 		Start: 64
 		Length: 1
-		Scale: 0.5		
+		Scale: 0.5
 	icon:
 		Filename: ra1_soviets_icons|ra1_soviets_gorynychtank_icon.png
-		
+
 
 ra1_soviets_doctrine_conscriptiondoctrine:
 	icon:
