@@ -1800,6 +1800,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				visitGapTicks = lastPassTick < 0 ? 0 : world.WorldTick - lastPassTick;
 				lastPassTick = world.WorldTick;
+				CatPass(visitGapTicks); // INF-STARVE-01, DEV only
 
 				// UNIT-ALL-01: compositions are a mode bias profile under the roll: one is selected (and expires) only while the composition profile is on; they never replace the table.
 				if (!UnitRollOn || RollProfileOn(UnitRoll.Composition))
@@ -1930,7 +1931,10 @@ namespace OpenRA.Mods.CA.Traits
 							currentQueueIndex = 0;
 
 						if (UpgradeServiceOn && Array.IndexOf(Info.UpgradeServiceQueues, Info.UnitQueues[currentQueueIndex]) >= 0)
+						{
+							CatSkip(Info.UnitQueues[currentQueueIndex], "upgrade_service"); // INF-STARVE-01, DEV only
 							continue;
+						}
 
 						if (AIUtils.FindQueues(player, Info.UnitQueues[currentQueueIndex]).Any())
 						{
@@ -1942,6 +1946,7 @@ namespace OpenRA.Mods.CA.Traits
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
+							CatSkip(Info.UnitQueues[currentQueueIndex], firstItemRoundPass ? "visited_round1" : "visited"); // INF-STARVE-01, DEV only
 							BuildUnit(bot, Info.UnitQueues[currentQueueIndex], idleUnitCount < IdleUnitsLimit, false, saturated, batch);
 
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
@@ -1950,7 +1955,10 @@ namespace OpenRA.Mods.CA.Traits
 							if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
+							{
+								CatSkip(Info.UnitQueues[currentQueueIndex], "sweep_stop"); // INF-STARVE-01, DEV only: the categories after this one were not visited
 								return true;
+							}
 						}
 					}
 
@@ -2474,6 +2482,7 @@ namespace OpenRA.Mods.CA.Traits
 				CapturerArmyCounts(out _, out armedInfantryAlive);
 
 			// INFANTRY-REJECT-LOG-01: null unless the DEV sink is on; then only the infantry queues are counted.
+			var offerBudget = offers; // INF-STARVE-01, DEV only (read by CatSkip after the loop)
 			var rejectLog = InfantryRejectLogOn ? infantryRejectLog : null;
 			if (firstItemRoundPass)
 				rejectLog = null; // C8: round 2 revisits every queue, so DEV rows are written once per queue per pass
@@ -2493,21 +2502,29 @@ namespace OpenRA.Mods.CA.Traits
 				var loadedTicks = depthQueue ? LoadedBuildTicks(queue) : 0L;
 				var freeSlots = depthQueue ? QueueDepthCA.FreeSlots(queuedItems, loadedTicks, visitGapTicks) : LiveFreeSlots(queue);
 				if (freeSlots <= 0)
+				{
+					CatSkip(category, queuedItems > 0 ? "queue_covered" : "no_free_slot"); // INF-STARVE-01, DEV only
 					continue;
+				}
 
 				// C8 first-item round: a single-slot queue that already holds an item waits for the depth round and costs no offer.
 				if (firstItemRoundPass && depthQueue && queuedItems > 0)
+				{
+					CatSkip(category, "first_round_deferred"); // INF-STARVE-01, DEV only
 					continue;
+				}
 
 				// Item-aware cap reached: a queue that can build nothing the cap leaves uncounted costs no offer and no scan.
 				if (cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))
 				{
 					F0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout
 					RollCappedLog(queue.Info.Type);
+					CatSkip(category, "capped_out"); // INF-STARVE-01, DEV only
 					continue;
 				}
 
 				offers--;
+				var pendingBefore = batch.PendingOf(queue); // INF-STARVE-01, DEV only (read by CatSkip below)
 				var skip = new HashSet<string>(StringComparer.Ordinal);
 				var shares = GetUnitsToBuildForCategory(queue.Info.Type);
 				var baselineTried = false;
@@ -2568,6 +2585,7 @@ namespace OpenRA.Mods.CA.Traits
 						// no_buildable was logged by PickEmpty inside the roll; none_affordable is logged here, once per visit.
 						if (rollNoneAffordable)
 							PickNone(queue, skip.Count, held, batch);
+						CatSkip(category, rollNoneAffordable ? "roll_none_affordable" : "roll_empty"); // INF-STARVE-01, DEV only: the roll path writes no infantry_reject row
 						// the composition (now only a bias profile) ends with the fill, as it did when the old pick came up empty
 						// ub_affordable_pool: nothing affordable is not an empty composition (refusing every member one by one, as the row-off path does, leaves skip non-empty too)
 						if (skip.Count == 0 && !rollNoneAffordable && activeComposition != null && CompositionAppliesToCategory(activeComposition, queue.Info.Type))
@@ -2747,6 +2765,7 @@ namespace OpenRA.Mods.CA.Traits
 						AddToActiveCompositionProducedValue(unit);
 				}
 
+				CatSkip(category, batch.PendingOf(queue) > pendingBefore ? "ordered" : "no_order"); // INF-STARVE-01, DEV only
 				EndPickTerminal(queue);
 				PickTraceFillEnd(queue);
 
@@ -2758,6 +2777,8 @@ namespace OpenRA.Mods.CA.Traits
 						world.WorldActor.TraitOrDefault<CameoLogHub>()?.Sink.InfantryRejectRow(Array.IndexOf(world.Players, player), "infantry_reject.csv", line, world.WorldTick);
 				}
 			}
+
+			CatSkip(category, offers <= 0 && offerBudget < queues.Count ? "budget_stopped" : "budget_ok"); // INF-STARVE-01, DEV only: queues after the offer budget were not reached
 		}
 
 		static int LiveFreeSlots(ProductionQueue queue) =>
