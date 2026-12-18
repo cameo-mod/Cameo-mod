@@ -132,10 +132,10 @@
 	# ParallelProductionBotModule is removed (unchanged by the DEFENCE-ZERO-FIX revert).
 	# The line-of-death fix (unified concave, AI_ARCHITECTURE 12.7a): Rush squads deploy a range-matched
 	# concave arc before the commit, so the wave fires together. The arm flips this to the
-	# genericbot tier list in the increment A/B; default fransbot-only - inert on master.
+	# genericbot tier list in the increment A/B. Local trial includes Hard.
 	GrantConditionOnBotOwner@assaultfanout:
 		Condition: assault_fanout
-		Bots: fransbot
+		Bots: fransbot, hard
 	# Scale targets (DESIGN 19.10, AI_ARCHITECTURE 12.22): base and army size grow with the seen enemy, the unscouted map,
 	# difficulty, personality and game time. The arm flips this to the genericbot tier list (switch group ST_scale_targets);
 	# default fransbot-only - inert on master.
@@ -5251,6 +5251,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-rush
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -5535,6 +5536,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-turtle
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -5815,6 +5817,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-tech
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6097,6 +6100,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-expansion
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6379,6 +6383,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-steamroller
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6659,6 +6664,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-guerrilla
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true

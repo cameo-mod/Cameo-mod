@@ -1155,17 +1155,27 @@ namespace OpenRA.Mods.CA.Traits
 			BuildingInfo bi, Actor producer, bool distanceToBaseIsImportant, IReadOnlyList<WVec> dockOffsets,
 			IReadOnlySet<string> valuable, CPos topLeft)
 		{
+			return CheckRefinerySite(world, player, resourceLayer, actorInfo, bi, producer, distanceToBaseIsImportant,
+				dockOffsets, valuable, topLeft) == SiteVerdict.Legal;
+		}
+
+		internal enum SiteVerdict { Legal, Footprint, Range, Dock, Reserved }
+
+		internal static SiteVerdict CheckRefinerySite(World world, Player player, IResourceLayer resourceLayer, ActorInfo actorInfo,
+			BuildingInfo bi, Actor producer, bool distanceToBaseIsImportant, IReadOnlyList<WVec> dockOffsets,
+			IReadOnlySet<string> valuable, CPos topLeft)
+		{
 			if (!world.CanPlaceBuilding(topLeft, actorInfo, bi, null))
-				return false;
+				return SiteVerdict.Footprint;
 
 			if (distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, producer, topLeft))
-				return false;
+				return SiteVerdict.Range;
 
 			foreach (var off in dockOffsets)
 				if (CheckDockAccess(world, resourceLayer, actorInfo, bi, topLeft, off, valuable) == DockAccess.Clear)
-					return true;
+					return SiteVerdict.Legal;
 
-			return false;
+			return SiteVerdict.Dock;
 		}
 
 		/// <summary>
@@ -2110,6 +2120,11 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		readonly Dictionary<object, uint> episodes = [];
 		readonly HashSet<object> readyAnnounced = [];
+#if CAMEO_DEV_LOGGING
+		readonly HashSet<object> refinerySweeps = [];
+
+		public bool FirstRefinerySweep(object item) => episodes.ContainsKey(item) && refinerySweeps.Add(item);
+#endif
 		readonly Dictionary<uint, (object ItemRef, string Item, BotQueueTransitionKind Kind, BotQueueTransitionReason Reason)> last = [];
 		uint nextEpisode = 1;
 
@@ -2127,6 +2142,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			episodes.Remove(item);
 			readyAnnounced.Remove(item);
+#if CAMEO_DEV_LOGGING
+			refinerySweeps.Remove(item);
+#endif
 		}
 
 		/// <summary>True the first time a Done head item is announced — once per item instance.</summary>

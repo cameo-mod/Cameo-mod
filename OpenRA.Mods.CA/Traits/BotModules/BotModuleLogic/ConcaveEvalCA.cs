@@ -370,7 +370,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// delay 0 and does not set the pace. Under fire every delay is 0:
 		/// holding units idle while they are shot is wrong.
 		/// </summary>
-		public static int[] CommitDelays(IReadOnlyList<long> distanceToRange, IReadOnlyList<int> speed, bool underFire = false)
+		public static int[] CommitDelays(IReadOnlyList<long> distanceToRange, IReadOnlyList<int> speed, bool underFire = false, int maxDelay = int.MaxValue)
 		{
 			var n = distanceToRange.Count;
 			if (underFire)
@@ -389,7 +389,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var delays = new int[n];
 			for (var i = 0; i < n; i++)
-				delays[i] = speed[i] <= 0 ? 0 : (int)(slowest - time[i]);
+				delays[i] = speed[i] <= 0 ? 0 : (int)Math.Min(Math.Max(0, maxDelay), slowest - time[i]);
 
 			return delays;
 		}

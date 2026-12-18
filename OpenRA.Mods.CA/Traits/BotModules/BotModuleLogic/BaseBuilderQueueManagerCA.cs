@@ -1342,6 +1342,22 @@ namespace OpenRA.Mods.CA.Traits
 				// REPLAY-HEALTH-LOGGER (F3): Ready also comes from the probe — the exact tick
 				// the head item flips Done, not this cooldown-gated sweep.
 
+#if CAMEO_DEV_LOGGING
+				// The Ready probe runs before cooldown and latch gates. Record when
+				// the ordinary sweep actually reaches this head, before demand holds.
+				if (queueEpisodes != null && QueueCategoryOf(currentBuilding.Item) == BuildingType.Refinery
+					&& queueEpisodes.FirstRefinerySweep(currentBuilding))
+				{
+					var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+					if (sink?.Enabled == true)
+						sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
+							.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_sweep")
+							.Str("reason", "first_ready_visit").Str("item", currentBuilding.Item)
+							.Str("queue", queue.Info.Group ?? Category)
+							.Long("producer", queue.Actor.ActorID).Long("episode", queueEpisodes.EpisodeOf(currentBuilding)));
+				}
+#endif
+
 				// ECON-A (§4 Ready-hold): a bound demand item sits at Queue[0] until its MCV deploys —
 				// returning false holds it without spending failure budget (the same mechanic the REF-1
 				// crawl hold and the BP-2 front/back hold use below). One held item per queue is the
@@ -1417,7 +1433,8 @@ namespace OpenRA.Mods.CA.Traits
 				// REFSCAN D-5 (sec 2, 3.5): an item a site-search episode owns is placed by the episode from the
 				// bot module tick (BaseBuilderBotModuleCA.BotTick), never here — no claim ladder, no park and no
 				// fallback poll on its behalf, and nothing on its path waits on the queue-sweep cooldown.
-				if (baseBuilder.RefinerySearchOwns(currentBuilding))
+				// A shared queue can revisit a completed item before the host executes its order.
+				if (baseBuilder.RefPlacementMarkLive(currentBuilding) || baseBuilder.RefinerySearchOwns(currentBuilding))
 					return false;
 
 				// Check if Building is a plug for other Building
@@ -1517,7 +1534,14 @@ namespace OpenRA.Mods.CA.Traits
 							// so it consumes no randoms on the law path.
 							else
 							{
-								organicCrawlRoll = !limitBuildRadius && valueInfo != null && valueInfo.Cost < baseBuilder.Info.BaseCrawlCostThreshold
+								// Already-paid production buildings can replace a dedicated link.
+								// The ladder above excludes fragile, refinery and defensive actors.
+								// Require an active forward search so a blocked footprint falls back safely.
+								var productionLink = law != null && law.CrawlAdvanceOnly && law.CrawlAdvanceSearch
+									&& law.WantedLinkBuilding != null && law.CrawlTargetEdge.HasValue
+									&& actorInfo.HasTraitInfo<ProductionInfo>() && RefineryLawCrawlRoll.LegalLink(true, actorInfo)
+									&& baseBuilder.ExpansionTarget().HasValue;
+								organicCrawlRoll = productionLink || !limitBuildRadius && valueInfo != null && valueInfo.Cost < baseBuilder.Info.BaseCrawlCostThreshold
 									&& RefineryLawCrawlRoll.LegalLink(law != null, actorInfo)
 									&& BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(100) < baseBuilder.Info.BaseCrawlChance;
 							}

@@ -95,7 +95,7 @@ namespace OpenRA.Mods.CA.Traits
 			PerfBbLaneCRules.OwnsAnywhere(OneScanOn, PlaceAnywhereOn,
 				!queue.Actor.IsDead && queue.Actor != baseBuilder.RelocationHoldConyard
 				&& ReferenceEquals(queue.AllQueued().FirstOrDefault(), entry.Item) && entry.Item.Done
-				&& !baseBuilder.RefinerySearchOwns(entry.Item)
+				&& !baseBuilder.RefPlacementMarkLive(entry.Item) && !baseBuilder.RefinerySearchOwns(entry.Item)
 				&& (!baseBuilder.ExpansionPrebuildEnabled || baseBuilder.DemandForQueuedItem(entry.ItemName, queue.Actor) == null)
 				&& (!baseBuilder.TryGetBuildingLimit(entry.ItemName, out var limit)
 					|| !BaseBuilderQueueEvalCA.LimitReached(AIUtils.CountBuildingByCommonName(new HashSet<string> { entry.ItemName }, player), limit)));
