@@ -58,7 +58,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(EconStateCA.Step(Start, On, R(6000, 1500, rise: 100), 2000).Reason, Is.EqualTo("production_headroom"), "a rise under the entry value: the headroom opens");
 
 			var econ = Source(Logic + "EconStateCA.cs");
-			Assert.That(econ.IndexOf("Reason = \"bank_rising_queues_busy\" };", StringComparison.Ordinal), Is.LessThan(econ.IndexOf("Reason = HeadroomReason };", econ.IndexOf("default:", StringComparison.Ordinal), StringComparison.Ordinal)),
+			Assert.That(econ.IndexOf("Reason = \"bank_rising_queues_busy\" };", StringComparison.Ordinal), Is.LessThan(econ.IndexOf("Reason = HeadroomReason };", econ.IndexOf("\t\t\t\tdefault:\n", StringComparison.Ordinal), StringComparison.Ordinal)),
 				"the classic entry is tested before the headroom in the Balanced case");
 		}
 
