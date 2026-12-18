@@ -428,10 +428,12 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 		}
 
-		[TestCase(0)]
-		[TestCase(1)]
-		[TestCase(10)]
-		public void SurvivorsCommitWithStaggeredDelays(int limit)
+		[TestCase(0, 0)]
+		[TestCase(1, 0)]
+		[TestCase(1, 1)]
+		[TestCase(1, 2)]
+		[TestCase(10, 0)]
+		public void SurvivorsCommitWithStaggeredDelays(int limit, int transferred)
 		{
 			var f = new Fixture(50);
 			var budget = new OrderBudget(limit);
@@ -477,20 +479,30 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(budget.Attempts, Is.EqualTo(3), "release must survive denial without another hit");
 				Assert.That(f.Bot.Orders, Has.Count.EqualTo(1));
 
-				// Restore one action before the original deadlines. Only the waiting
-				// pair should receive it, then control passes to the attack state.
+				// A reassignment during denial must not let this squad order the
+				// transferred actors or spend an action on an empty group.
+				var waiting = new[] { joiner, near };
+				foreach (var actor in waiting.Take(transferred))
+					f.Squad.Units.RemoveAll(u => u.Actor == actor);
+
 				var restored = new OrderBudget(1);
 				Set(f.Manager, "actionBudget", restored);
 				var machine = new StateMachineCA();
 				Set(machine, "currentState", f.State);
 				f.Squad.FuzzyStateMachine = machine;
 				machine.Update(f.Squad);
-				Assert.That(restored.Attempts, Is.EqualTo(1));
-				Assert.That(restored.ActionsThisTick, Is.EqualTo(1));
-				Assert.That(f.Bot.Orders, Has.Count.EqualTo(2));
-				var retry = f.Bot.Orders.Last();
-				Assert.That(retry.OrderString, Is.EqualTo("AttackMove"));
-				Assert.That(retry.GroupedActors, Is.EquivalentTo(new[] { joiner, near }));
+				var expected = waiting.Skip(transferred).ToArray();
+				var actions = expected.Length == 0 ? 0 : 1;
+				Assert.That(restored.Attempts, Is.EqualTo(actions));
+				Assert.That(restored.ActionsThisTick, Is.EqualTo(actions));
+				Assert.That(f.Bot.Orders, Has.Count.EqualTo(1 + actions));
+				if (actions != 0)
+				{
+					var retry = f.Bot.Orders.Last();
+					Assert.That(retry.OrderString, Is.EqualTo("AttackMove"));
+					Assert.That(retry.GroupedActors, Is.EquivalentTo(expected));
+				}
+
 				Assert.That(f.Pending, Is.Empty);
 				Assert.That(machine.CurrentState, Is.TypeOf<GroundUnitsAttackState>());
 			}
