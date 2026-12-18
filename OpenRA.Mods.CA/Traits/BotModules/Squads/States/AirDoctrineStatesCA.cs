@@ -227,6 +227,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 	class BomberIdleStateCA : AirStateBaseCA, IState
 	{
+		// AIR-ROLES-01: the team returns to base once per no-target episode, not every tick.
+		bool returnedToPool;
+
 		public void Activate(SquadCA owner) { }
 
 		public void Tick(SquadCA owner)
@@ -246,14 +249,25 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			var target = FindBomberTarget(owner);
 
-			// A full team does not wait on a tagged target - take an opportunity
-			// target like the generic air wing would.
-			if (target == null && owner.Units.Count >= owner.SquadManager.Info.BomberSquadMaxSize)
+			// AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): with the row on, bombers take no opportunity target (the generic
+			// fallback is gone), and with no strategic target the team returns to base once; it never hovers on the front or sits idle on
+			// a stale target. Row off = the old generic opportunity fallback, unchanged.
+			var noOpportunity = owner.SquadManager.BomberNoOpportunityOn;
+			if (!noOpportunity && target == null && owner.Units.Count >= owner.SquadManager.Info.BomberSquadMaxSize)
 				target = FindDefenselessTarget(owner);
 
 			if (target == null)
-				return;
+			{
+				if (noOpportunity && !returnedToPool)
+				{
+					returnedToPool = true;
+					Retreat(owner, flee: false, rearm: true, repair: true);
+				}
 
+				return;
+			}
+
+			returnedToPool = false;
 			owner.TargetActor = target;
 			owner.FuzzyStateMachine.ChangeState(owner, new AirAttackStateCA(), true);
 		}
