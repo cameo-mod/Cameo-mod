@@ -132,10 +132,10 @@
 	# ParallelProductionBotModule is removed (unchanged by the DEFENCE-ZERO-FIX revert).
 	# The line-of-death fix (unified concave, AI_ARCHITECTURE 12.7a): Rush squads deploy a range-matched
 	# concave arc before the commit, so the wave fires together. The arm flips this to the
-	# genericbot tier list in the increment A/B; default fransbot-only - inert on master.
+	# genericbot tier list in the increment A/B. Local trial includes Hard.
 	GrantConditionOnBotOwner@assaultfanout:
 		Condition: assault_fanout
-		Bots: fransbot
+		Bots: fransbot, hard
 	# Scale targets (DESIGN 19.10, AI_ARCHITECTURE 12.22): base and army size grow with the seen enemy, the unscouted map,
 	# difficulty, personality and game time. The arm flips this to the genericbot tier list (switch group ST_scale_targets);
 	# default fransbot-only - inert on master.
