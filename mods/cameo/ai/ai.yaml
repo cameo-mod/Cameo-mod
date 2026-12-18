@@ -6906,6 +6906,9 @@ Player:
 		# PROD-FIX-02 B (PT1213_PROD_AUDIT_01, row defence_queue_first_copies_01): a split defence queue also walks S5 for its listed first copies that are no armed
 		# defence (superweapon hosts, gap and stealth generators), kind from traits only; S4 and S9 keep the armed defences. @generic only.
 		DefenceQueueFirstCopies: true
+		# REF-LOSS-CANCEL-01 (USER 12-14, row ref_loss_cancel_01): no refinery standing or in flight, a yard alive and a placeable refinery = the building in production
+		# is cancelled (never a refinery, defence or yard) and the refinery goes next, past A5 and S1. The only NO-CANCEL-01 exception. @generic only.
+		RefLossCancel: true
 		# MCV-START-01 (playtest 12-09 NW, F5; row mcv_start_01): the due MCV prerequisite is the first S2 candidate, so it takes the next Building-queue slot on the tick its delay ends (its delays and limits still apply); genericbot with the pipeline only.
 		McvStart: true
 		# PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve exceeds what the busy unit queues spend in the learned horizon, the next production building is walked right behind the opening.

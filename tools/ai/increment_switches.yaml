@@ -84,6 +84,7 @@ effect_classes:
   paygo_opening_defence: restraint     # M8-CASHGATE-01: the opening defence unit starts without its full cost, but the learned unit cap (prior 3) can refuse units the old starting-cash budget admitted with a large starting cash (M13; Workhorse review 506bcf78 F1)
   paygo_stale_release: capability      # M8-CASHGATE-01: a stale unit hold is released by age alone, whatever the bank
   ub_capturer_rearm: capability        # ENG-REARM-01 (PT1214-ENG): a consumed capturer type counts as a first copy of the unit roll again (FirstBoost weight) while none is alive or queued and a capturable target is known; it adds a pick, removes none; the capturer cap and interval still apply
+  ref_loss_cancel_01: restraint       # REF-LOSS-CANCEL-01: with the last refinery lost the building in production is cancelled and the refinery goes next (A5/S1 exempt); restraint under M13 (Fable F2): refuses the S1 power start and cancels a building the old code finished, as paygo_opening_defence
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
   upg_army_floor_exit_01: capability  # PROD-FIX-02 D: the upgrade army floor gets a learned time exit (one paid start, then the timer restarts) and never holds an unlocking item; releases a hold, adds none
   upg_pause_parity_01: capability     # PROD-FIX-02 C: a pause vote holds a paid served item only when it produces a mobile unit (capability, not queue label); BuildingAddons plugs advance like Upgrades; holds nothing new
@@ -968,6 +969,10 @@ groups:
   upg_pause_parity_01:               # PROD-FIX-02 C (research 13 R13-02, Orchestrator 12-14). Needs UpgradeService (armed in ai.yaml, no group). Off = UpgradeServiceThroughPause labels decide, as before (BuildingAddons held by every pause vote).
     UnitBuilderBotModuleCA:
       UpgradePauseParity: true
+
+  ref_loss_cancel_01:                # REF-LOSS-CANCEL-01 (USER 12-14, Orchestrator ruling on ECON-STATE-02 item 3). Needs Pipeline01 (armed in ai.yaml, no group). Off = no cancel; A5 and S1 as before.
+    BaseBuilderBotModuleCA:
+      RefLossCancel: true
 
   mcv_paygo_no_cash:  # MCV-PAYGO-CASH-01: the switch row for the genericbot expansion admission without the cash term. Armed in mods/cameo/ai/ai.yaml (genericbot block) by the arming commit; off = the cash term stays.
     UnitBuilderBotModuleCA@generic:
