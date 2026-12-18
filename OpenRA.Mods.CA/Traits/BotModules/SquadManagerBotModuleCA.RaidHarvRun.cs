@@ -35,6 +35,9 @@ namespace OpenRA.Mods.CA.Traits
 		public Actor LastActor;
 
 		public List<CPos> Waypoints = new();
+
+		/// <summary>RAID-PATH-THREAT-01: the cells the risk gate read for the current route, in travel order (waypoints and the 4-cell samples); the due pass re-checks the ones still ahead.</summary>
+		public List<CPos> GateCells = new();
 		public List<CPos> Trail = new();
 		public int WaypointIndex;
 		public int PackageValue;
@@ -179,15 +182,67 @@ namespace OpenRA.Mods.CA.Traits
 
 			var plans = new List<(SquadCA Squad, RaidRoutePlan Plan, int Value)>();
 			RaidRoutePlan firstHold = null;
-			foreach (var s in squads)
+			var deferred = 0;
+			var searchesBefore = raidSearchBudget.Used(now);
+			if (raidPlanMemo.Count > 0)
+				foreach (var stale in raidPlanMemo.Where(kv => now - kv.Value.Tick > RaidPlanMemoTicks).Select(kv => kv.Key).ToList())
+					raidPlanMemo.Remove(stale);
+
+			// PERF-06: the squads are visited from a rotating start (the first squad a previous evaluation turned away), so the search budget cannot always go to the same squads; the plans
+			// themselves are collected by squad index and used in the original squad order, so a complete set decides exactly as before.
+			var results = new RaidRoutePlan[squads.Count];
+			var start = squads.Count == 0 ? 0 : raidSquadCursor % squads.Count;
+			var firstDeferred = -1;
+			for (var k = 0; k < squads.Count; k++)
 			{
+				var idx = (start + k) % squads.Count;
+				var s = squads[idx];
 				var movers = RaidMovers(s);
 				if (movers.Count == 0)
 					continue;
 
-				var plan = RaidPlanRoute(movers, cand.Cell, ceiling);
+				// a plan an earlier evaluation of this tick window already made for the same cell and ceiling is reused; a squad the search budget turned away waits for the next tick (no hold, no incident)
+				RaidRoutePlan plan;
+				if (RaidPathThreatOn && raidPlanMemo.TryGetValue(s, out var memo) && memo.Cell == cand.Cell && memo.Ceiling == ceiling && now - memo.Tick <= RaidPlanMemoTicks)
+					plan = memo.Plan;
+				else
+				{
+					plan = RaidPlanRoute(movers, cand.Cell, ceiling);
+					if (plan.Deferred)
+					{
+						deferred++;
+						if (firstDeferred < 0)
+							firstDeferred = idx;
+
+						continue;
+					}
+
+					// held plans are memoised too: a squad whose plan is a hold must not take the budget again next tick and starve the squads behind it
+					if (RaidPathThreatOn)
+						raidPlanMemo[s] = (now, cand.Cell, ceiling, plan);
+				}
+
+				results[idx] = plan;
+			}
+
+			// PERF-06: a squad was turned away by the search budget. The decision is made only on the complete set: the plans so far are memoised, the next tick
+			// starts at the first turned-away squad and searches only the squads still missing, so the budget never changes which package launches.
+			if (deferred > 0)
+			{
+				raidSquadCursor = firstDeferred;
+				raidNextEvalTick = now + 1;
+				return false;
+			}
+
+			raidSquadCursor = 0;
+			for (var i = 0; i < squads.Count; i++)
+			{
+				var plan = results[i];
+				if (plan == null)
+					continue;
+
 				if (plan.Ok)
-					plans.Add((s, plan, SquadValueOf(s)));
+					plans.Add((squads[i], plan, SquadValueOf(squads[i])));
 				else
 					firstHold ??= plan;
 			}
@@ -268,13 +323,14 @@ namespace OpenRA.Mods.CA.Traits
 					RaidProposeTarget(team, cand.TargetId, (int)Math.Min(req, int.MaxValue), cand.Cell, now, now);
 			}
 
-			RaidRow(picker, "raid_harv_pick", decision + " target=" + cand.TargetId + " req=" + req + " squads=" + members.Count + "/" + squads.Count + " allies=" + allies);
+			RaidRow(picker, "raid_harv_pick", decision + " target=" + cand.TargetId + " req=" + req + " squads=" + members.Count + "/" + squads.Count + " allies=" + allies + " searches=" + (raidSearchBudget.Used(now) - searchesBefore) + " deferred=" + deferred);
 			if (decision is not (RaidLaunch.Solo or RaidLaunch.Join))
 				return false;
 
 			// The package value is the gate's value: every waypoint of every member must pass with it.
 			var packageValue = members.Sum(m => m.Value);
-			if (members.Any(m => m.Plan.Waypoints.Any(wp => !PassesRiskGate(wp, packageValue))))
+			Func<CPos, bool> packagePasses = c => PassesRiskGate(c, packageValue);
+			if (members.Any(m => RaidRoute.FirstFailing(m.Plan.GateCells, packagePasses) >= 0))
 			{
 				RaidRow(picker, "raid_harv_route", "hold: package risk target=" + cand.TargetId);
 				return false;
@@ -298,6 +354,7 @@ namespace OpenRA.Mods.CA.Traits
 				LastSeenTick = now,
 				LastActor = target,
 				Waypoints = plan.Waypoints,
+				GateCells = plan.GateCells,
 				PackageValue = packageValue,
 				StartTick = now,
 				PhaseTick = now,
@@ -533,6 +590,24 @@ namespace OpenRA.Mods.CA.Traits
 				RaidPublishRoute(team, run.TargetId, value, units, eta, now);
 		}
 
+		/// <summary>
+		/// RAID-PATH-THREAT-01: with the row on, true when a gate cell still ahead of the lead (the route's waypoints and 4-cell samples, in travel order, from the one nearest the lead) now fails the risk gate at the package value or lies near a
+		/// recent incident. Row off, or no gate cells = false (the old early return).
+		/// </summary>
+		bool RaidRemainingRouteRisky(RaidRun run, CPos leadCell, int now)
+		{
+			if (!RaidPathThreatOn || run.GateCells == null || run.GateCells.Count == 0)
+				return false;
+
+			var from = RaidRoute.NearestIndex(run.GateCells, leadCell);
+			var decay = RaidValue(RaidKey.IncidentDecay);
+			for (var i = from; i < run.GateCells.Count; i++)
+				if (!PassesRiskGate(run.GateCells[i], run.PackageValue) || raidIncidents.Near(run.GateCells[i], now, decay, 2))
+					return true;
+
+			return false;
+		}
+
 		bool RaidOrderDue(RaidRun run, int now) => run.LastOrderTick < 0 || now - run.LastOrderTick >= RaidValue(RaidKey.MoveRefresh);
 
 		/// <summary>Travel: walks the explored waypoints; at the learned refresh the route is planned again from where the lead is (the target may have moved, the explored area may have grown) and the next waypoints must still pass the risk gate.</summary>
@@ -550,9 +625,20 @@ namespace OpenRA.Mods.CA.Traits
 			var dest = run.LastSeenCell;
 			if (run.LastOrderTick >= 0 && RaidCheb(dest, run.LastOrderCell) < 2 && !movers[0].IsIdle)
 			{
-				run.LastOrderTick = now;
-				return;
+				// RAID-PATH-THREAT-01 (R07-RAID-02): a still target no longer skips the check of the corridor ahead. A threat that appeared on the remaining route falls
+				// through to the replan below (a clear route is re-issued, none holds the raid); otherwise the early return only skips a redundant re-order.
+				if (!RaidRemainingRouteRisky(run, leadCell, now))
+				{
+					run.LastOrderTick = now;
+					return;
+				}
+
+				RaidRow(squad, "raid_harv_route", "replan: new risk on the remaining route target=" + run.TargetId);
 			}
+
+			// PERF-06: the search budget of this tick is spent; the order is still due next tick (no hold, no incident).
+			if (RaidPathThreatOn && !raidSearchBudget.Left(now, RaidSearchesPerTick))
+				return;
 
 			var plan = RaidPlanRoute(movers, dest, run.PackageValue);
 			if (!plan.Ok)
@@ -563,6 +649,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			run.Waypoints = plan.Waypoints;
+			run.GateCells = plan.GateCells;
 			run.WaypointIndex = 0;
 			run.EtaTicks = plan.EtaTicks;
 			RaidIssueMoves(squad, plan.Waypoints, false);
@@ -596,6 +683,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			var probe = run.Probes[run.ProbeIndex % run.Probes.Count];
 			if (run.LastOrderTick >= 0 && RaidCheb(leadCell, probe) > 2 && !lead.IsIdle)
+				return;
+
+			// PERF-06: no search budget left this tick; nothing below has been changed yet, so the probe is planned on the next tick.
+			if (RaidPathThreatOn && !raidSearchBudget.Left(now, RaidSearchesPerTick))
 				return;
 
 			if (run.LastOrderTick >= 0)

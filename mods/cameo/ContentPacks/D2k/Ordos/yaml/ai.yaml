@@ -63,6 +63,7 @@ Player:
 			ordos_chemturret: 10
 			ordos_palace: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitsToBuild:
 			ordos_upgrade_lightfactory: 1
 			ordos_spiceharvester: 10

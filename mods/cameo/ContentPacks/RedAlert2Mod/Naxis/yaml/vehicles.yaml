@@ -286,6 +286,8 @@ naxis_tiger:
 	Inherits@vo: ^AttackTurretedVoice
 	Inherits@EMP: ^TurretEMP
 	Inherits@TankArsenalRenovation: ^TankArsenalRenovation
+	ReplacedInQueue:
+		Actors: naxis_kingtigerheavytank
 	BotRoles:
 		Roles: guerrilla
 	Valued:
@@ -554,6 +556,8 @@ naxis_grille:
 	Inherits@EMP: ^FrontalEMP
 	Inherits@TankArsenalRenovation: ^TankArsenalRenovation
 	Inherits@MassOpticsIntegration: ^MassOpticsIntegration
+	ReplacedInQueue:
+		Actors: naxis_brummbar
 	Valued:
 		Cost: 800
 	Tooltip:
@@ -702,6 +706,8 @@ naxis_hetzer:
 	Inherits@EMP: ^FrontalEMP
 	Inherits@TankArsenalRenovation: ^TankArsenalRenovation
 	Inherits@MassOpticsIntegration: ^MassOpticsIntegration
+	ReplacedInQueue:
+		Actors: naxis_jagdpanzer
 	Valued:
 		Cost: 1300
 	Tooltip:

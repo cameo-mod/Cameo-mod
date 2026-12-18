@@ -12537,7 +12537,7 @@
      "v": "16"
     }
    },
-   "ra1_soviets_v1rockettruck": {
+   "ra1_soviets_katyusha": {
     "armaments": [
      {
       "burst": "4",
@@ -12567,7 +12567,7 @@
       "warheads": [
        "^Warhead_Demolition_Light"
       ],
-      "weapon": "ra1_soviets_v1rockettruck_v1rockets",
+      "weapon": "ra1_soviets_katyusha_v1rockets",
       "weapon_class_source": "template"
      },
      {
@@ -12619,7 +12619,7 @@
       "warheads": [
        "^Warhead_Thermobaric_Heavy"
       ],
-      "weapon": "ra1_soviets_v1rockettruck_v1rocketsthermobaric",
+      "weapon": "ra1_soviets_katyusha_v1rocketsthermobaric",
       "weapon_class_source": "template"
      }
     ],

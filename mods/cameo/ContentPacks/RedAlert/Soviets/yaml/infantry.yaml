@@ -101,6 +101,8 @@ ra1_soviets_dog:
 			QuestionMutate: 1
 
 ra1_soviets_rifleinfantry:
+	ReplacedInQueue:
+		Actors: ra1_soviets_ak47conscript
 	Inherits: ^RA1AlliesRifleInfantry
 	Inherits@IncendiaryBulletsUpgradeRA1: ^IncendiaryBulletsUpgradeRA1
 	Inherits@SuperOpticsPromotionRA1: ^SuperOpticsPromotionRA1
@@ -219,6 +221,8 @@ ra1_soviets_ak47conscript:
 		Upgrades: ra1_soviets_promotion_infantrysuperoptics, ra1_soviets_doctrine_conscription, ra1_soviets_upgrade_vengeance, ra1_soviets_upgrade_menofsteel
 
 ra1_soviets_grenadier:
+	ReplacedInQueue:
+		Actors: ra1_soviets_ak47conscript
 	Inherits: ^Soldier
 	Inherits@anim: ^TDRAInfantry
 	Inherits@Template: ^GrenadierInfantryTemplate
@@ -360,6 +364,8 @@ ra1_soviets_mortarsoldier:
 		Upgrades: ra1_soviets_promotion_infantrysuperoptics, ra1_soviets_doctrine_conscription, ra1_soviets_doctrine_inferno, ra1_soviets_upgrade_scorchedearth, ra1_soviets_upgrade_menofsteel
 
 ra1_soviets_rocketsoldier:
+	ReplacedInQueue:
+		Actors: ra1_soviets_dragunovantimaterialsniper, ra1_soviets_firerocketsoldier
 	Inherits: ^RA1AlliesAlliedRocketSoldier
 	Inherits@SuperOpticsPromotionRA1: ^SuperOpticsPromotionRA1
 	Tooltip:

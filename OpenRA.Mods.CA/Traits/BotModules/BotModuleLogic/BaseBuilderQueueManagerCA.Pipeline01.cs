@@ -219,7 +219,15 @@ namespace OpenRA.Mods.CA.Traits
 				S8HoldName = s8HoldName,
 				S8HoldStart = s8HoldStart,
 				EconGrowthOpen = EconGrowthOpen(), // PROD-FIX-01 (row econ_state_01): S8/S10 only in Surplus; true with the row off
+				RefineryLostFirst = RefineryLost(queue), // REF-LOSS-CANCEL-01: S1 offers no power plant while the last refinery is lost; false with the row off
 			};
+
+			// PROD-FIX-02 B (row defence_queue_first_copies_01): only a split defence queue walks S5 for its listed non-armed first copies; a Shared queue keeps today's walk.
+			if (s.QueueSplit && s.DefenceQueue && DefenceQueueFirstCopiesOn)
+			{
+				s.DefenceFirstCopies = true;
+				s.DefenceQueueFirstCopyKind = defenceQueueFirstCopyKind ??= DefenceQueueFirstCopyKindOf;
+			}
 
 			// PROD-CAP-01 (row prod_cap_01): production capacity short = the cycle is walked right behind the opening and is open without the tier line.
 			s.ProdCapShort = ProdCapShort(s);
@@ -245,6 +253,9 @@ namespace OpenRA.Mods.CA.Traits
 				s.OpeningStuck = PipelineOpeningStuck;
 				s.OpeningSatisfied = (role, required) => openingStepSince.Remove((role, required));
 			}
+
+			// BQ-ORDER-01 (row bq_order_01): a wanted production building keeps the crawl link out of S2b (and, in Surplus, lifts S8); read after the opening and the capacity read above.
+			BqOrderUpdate(s, buildable, law);
 
 			// MODE-BIAS-01: null (the old uniform roll) unless an armed profile's trigger holds this tick.
 			s.BiasMilli = ModeBiasFor(buildable, s);
@@ -443,8 +454,10 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var start = info;
+			// REF-LOSS-CANCEL-01: the refinery that replaces the lost last one is never swapped for a power plant (A5 exemption).
 			if (!HasSufficientPowerForActor(info) && power != null && power != info
-				&& power.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount) > 0)
+				&& power.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount) > 0
+				&& !RefLossRefineryFirst(queue, info))
 			{
 				if (!PipelineBasicFeasible(buildableNames, s, power))
 					return false;

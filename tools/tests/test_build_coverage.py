@@ -94,7 +94,6 @@ Player:
 	BaseBuilderBotModuleCA:
 		SemanticRadarTypes: td_gdi_radardome, ra1_allies_radardome
 		SemanticTechCentreTypes: td_gdi_advancedcommunicationscenter
-		SemanticSuperweaponTypes: ra1_soviets_missilesilo
 ^BaseBuilding:
 	Buildable:
 		Queue: Building
@@ -102,6 +101,7 @@ Player:
 	Buildable:
 		Queue: Defence
 ^SuperTemplate:
+	BotSuperweapon:
 	Buildable:
 		Queue: Defence
 td_gdi_barracks:
@@ -111,6 +111,7 @@ td_gdi_radardome:
 td_gdi_advancedcommunicationscenter:
 	Inherits: ^BaseBuilding
 	Inherits@SW: ^SuperTemplate
+	-BotSuperweapon:
 td_gdi_guardtower:
 	Inherits: ^DefenceBase
 td_gdi_concretewall:
@@ -152,6 +153,13 @@ class RulesTests(unittest.TestCase):
                                      "td_gdi_advancedcommunicationscenter", "ra1_allies_barracks",
                                      "ra1_allies_radardome", "ra1_soviets_barracks",
                                      "ra1_soviets_missilesilo", "ra1_oresilo"})
+
+    def test_superweapon_role_follows_the_inherited_marker_trait(self):
+        # PROD-FIX-02 A: the marker comes through the template; "-BotSuperweapon:" removes it again.
+        info = {}
+        bc.load_rules(self.tmp.name, info)
+        self.assertEqual(info["semantic_superweapon_types"], ["ra1_soviets_missilesilo"])
+        self.assertEqual(info["semantic_tech_centre_types"], ["td_gdi_advancedcommunicationscenter"])
 
     def test_superweapon_silo_and_comm_center_are_buildings_not_defences(self):
         defences, buildings = bc.load_rules(self.tmp.name)

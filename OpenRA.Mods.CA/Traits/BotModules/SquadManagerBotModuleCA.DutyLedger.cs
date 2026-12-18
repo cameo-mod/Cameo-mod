@@ -227,7 +227,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var seat = Array.IndexOf(World.Players, Player);
-			hub.Sink.InfantryRejectRow(seat, "army_duty_trace.csv", $"{World.WorldTick},{seat},{ev},{duty},{caller},{detail}", World.WorldTick);
+			hub.Sink.InfantryRejectRow(seat, "army_duty_trace.csv", $"{World.WorldTick},{seat},{ev},{duty},{caller},{detail};game_uid={World.LobbyInfo?.GlobalSettings?.GameUid}", World.WorldTick);
 		}
 	}
 }

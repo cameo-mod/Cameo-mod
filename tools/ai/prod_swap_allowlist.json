@@ -1,0 +1,64 @@
+{
+ "scope": "unit and building queues; Research, Upgrades and Promotions are out of scope (not checked)",
+ "min_rows": 163,
+ "unmapped": {
+  "light_inf": "false positive: faction-barracks negation (design section 3)",
+  "trooper": "false positive: faction-barracks negation (design section 3)"
+ },
+ "exclusive_pairs": [
+  [
+   "ra1_soviets_dragunovantimaterialsniper",
+   "ra1_soviets_firerocketsoldier",
+   "mutually exclusive by the first doctrines: upgrades.yaml:7 (conscription !ra_soviet_doctrine_1, granted at :15-16) and :43 (inferno !ra_soviet_doctrine_1, granted at :51-52); each disables the other once researched; the Dragunov needs ra1_soviets_doctrine_conscription (infantry.yaml:411), the firerocket soldier needs ra1_soviets_doctrine_inferno (infantry.yaml:458)"
+  ]
+ ],
+ "buildable_together": [
+  {
+   "owner": "ra1_soviets_hammertank",
+   "pair": [
+    "ra1_soviets_heavyteslatank",
+    "ra1_soviets_kotinnucleartank"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A): heavyteslatank and kotinnucleartank have no ! disable between them (~ tokens only), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md item 4."
+  },
+  {
+   "owner": "ra1_soviets_yakscoutplane",
+   "pair": [
+    "ra1_soviets_armoredyak",
+    "ra1_soviets_nuclearyak"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A): the three yak upgrades share no ! disable (each prerequisite is ~ tokens only), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md item 4."
+  },
+  {
+   "owner": "ra1_soviets_yakscoutplane",
+   "pair": [
+    "ra1_soviets_armoredyak",
+    "ra1_soviets_teslayak"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A): the three yak upgrades share no ! disable (each prerequisite is ~ tokens only), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md item 4."
+  },
+  {
+   "owner": "ra1_soviets_yakscoutplane",
+   "pair": [
+    "ra1_soviets_nuclearyak",
+    "ra1_soviets_teslayak"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A): the three yak upgrades share no ! disable (each prerequisite is ~ tokens only), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md item 4."
+  },
+  {
+   "owner": "wc2_humans_elvenarcher",
+   "pair": [
+    "wc2_humans_elvenranger",
+    "wc2_humans_highelvenarcher"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A item 3, role-template tiebreak 12-18): the ranger and high-elven-archer upgrades each enable one of the two (~ tokens only, no ! between them), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_02.md item 4."
+  }
+ ],
+ "token_gaps": [
+  {
+   "actor": "tkm_rifleman",
+   "token": "tkm_upgrade_titanarsenalupgrade",
+   "reason": "PROD-TRANSFER-02 (R-A item 2): no candidate has the rifleman BuildPaletteOrder (10); spetsnaz is 120 and trooper is 1, so the tiebreak gives no answer. Open question on pending/PROD_TRANSFER_USER_CONTENT_LIST_02.md item 2."
+  }
+ ]
+}

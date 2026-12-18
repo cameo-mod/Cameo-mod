@@ -205,6 +205,30 @@ namespace OpenRA.Mods.CA.Traits
 				&& VotesAdmit(queue, info, RecoverySpendPolicyCA.Admission.General);
 		}
 
+		// PROD-FIX-02 B (row defence_queue_first_copies_01): only on a split defence queue; the snapshot flag also opens S5 there (QueueStageSplit.Allowed).
+		AblationLatch ablateDefenceQueueFirstCopies;
+		Func<string, bool> defenceQueueFirstCopyKind;
+		readonly Dictionary<string, bool> defenceQueueFirstCopyKinds = new(StringComparer.Ordinal);
+
+		bool DefenceQueueFirstCopiesOn => baseBuilder.DefenceQueueFirstCopiesArmed && baseBuilder.Info.DefenseQueues.Contains(Category)
+			&& !ablateDefenceQueueFirstCopies.Off(player, AblationIds.DefenceQueueFirstCopies01);
+
+		/// <summary>The defence-queue first-copy kind of a type, from its traits (DefenceQueueFirstCopyCA.Kind), cached per name. Unknown type = false.</summary>
+		bool DefenceQueueFirstCopyKindOf(string name)
+		{
+			if (defenceQueueFirstCopyKinds.TryGetValue(name, out var kind))
+				return kind;
+
+			kind = world.Map.Rules.Actors.TryGetValue(name, out var info) && DefenceQueueFirstCopyCA.Kind(
+				isBuilding: info.HasTraitInfo<BuildingInfo>(),
+				armedDefence: IsArmedDefenceInfo(info),
+				wallOrFake: info.HasTraitInfo<LineBuildInfo>() || info.TraitInfos<GivesBuildableAreaInfo>().Any(g => g.AreaTypes.Contains("fake")),
+				ownStage: info.HasTraitInfo<BaseBuildingInfo>() || info.HasTraitInfo<RefineryInfo>() || info.HasTraitInfo<StoresPlayerResourcesInfo>()
+					|| info.TraitInfos<PowerInfo>().Where(p => p.EnabledByDefault).Sum(p => p.Amount) > 0);
+			defenceQueueFirstCopyKinds[name] = kind;
+			return kind;
+		}
+
 		static bool IsArmedDefenceInfo(ActorInfo info) => DefenceCapCA.IsArmedDefence(info.HasTraitInfo<BuildingInfo>(), info.HasTraitInfo<AttackBaseInfo>());
 
 		// The armed defences owned (standing) or in flight (queued, C1 recount; an admitted start counts at once with every producer served): what the cap counts,

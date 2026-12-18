@@ -64,12 +64,26 @@ namespace OpenRA.Mods.CA.Traits
 		public const string StarveExitKnob = "bb.econ_starve_exit_income";
 		public const string GrowthMaxClosedKnob = "bb.econ_growth_max_closed";
 
+		// PROD-OPENER-01 (row econ_headroom_01): the production headroom entry into Surplus. Enter 0 = off.
+		public const string HeadroomEnterKnob = "bb.prod_headroom_enter_permille";
+		public const string HeadroomExitKnob = "bb.prod_headroom_exit_permille";
+		public const string HeadroomPendingWeightKnob = "bb.prod_headroom_pending_weight_permille";
+		public const string HeadroomGraceKnob = "bb.prod_headroom_grace_ticks";
+		public const int MinHeadroomEnter = 1000;
+		public const int MaxHeadroomEnter = 4000;
+		public const int MinHeadroomExit = 500;
+		public const int MaxHeadroomPendingWeight = 2000;
+		public const int MaxHeadroomGrace = 3000;
+
+		/// <summary>The reason of a Surplus entered by the production headroom (the Surplus exit tests read it).</summary>
+		public const string HeadroomReason = "production_headroom";
+
 		/// <summary>
 		/// The resolved thresholds of one evaluation. Credits are per window (the reading is normalised to the window, see <see cref="EconStateMachine.Sample"/>);
 		/// Window, Dwell, Grace and GrowthMaxClosed are world ticks.
 		/// </summary>
 		public readonly record struct Policy(int WindowTicks, int DwellTicks, int GraceTicks, int SurplusEnterRise, int SurplusExitDrop, int StarveEnterIncome, int StarveExitIncome,
-			int GrowthMaxClosedTicks)
+			int GrowthMaxClosedTicks, int HeadroomEnterPermille = 0, int HeadroomExitPermille = 0, int HeadroomPendingWeightPermille = 1000, int HeadroomGraceTicks = 0)
 		{
 			/// <summary>The clamps every caller applies (the learned value can never leave them). The exit income is at least the enter income (hysteresis).</summary>
 			public Policy Clamped() => new(
@@ -80,14 +94,51 @@ namespace OpenRA.Mods.CA.Traits
 				Math.Clamp(SurplusExitDrop, 0, MaxCredits),
 				Math.Clamp(StarveEnterIncome, 0, MaxCredits),
 				Math.Clamp(Math.Max(StarveExitIncome, StarveEnterIncome), 0, MaxCredits),
-				Math.Clamp(GrowthMaxClosedTicks, MinGrowthMaxClosed, MaxGrowthMaxClosed));
+				Math.Clamp(GrowthMaxClosedTicks, MinGrowthMaxClosed, MaxGrowthMaxClosed),
+				HeadroomEnterPermille <= 0 ? 0 : Math.Clamp(HeadroomEnterPermille, MinHeadroomEnter, MaxHeadroomEnter),
+				HeadroomEnterPermille <= 0 ? 0 : Math.Clamp(HeadroomExitPermille, MinHeadroomExit, Math.Clamp(HeadroomEnterPermille, MinHeadroomEnter, MaxHeadroomEnter)),
+				Math.Clamp(HeadroomPendingWeightPermille, 0, MaxHeadroomPendingWeight),
+				Math.Clamp(HeadroomGraceTicks, 0, MaxHeadroomGrace));
 		}
 
 		/// <summary>
 		/// What one window says: whether it is a full window yet, the bank rise and the income over it (both normalised to the window: credits per window, from
 		/// the actual span between the two samples), whether every served unit queue is busy, and the actual span in ticks (0 = not a full window).
 		/// </summary>
-		public readonly record struct Reading(bool FullWindow, long BankRise, long Income, bool AllQueuesBusy, int SpanTicks = 0);
+		public readonly record struct Reading(bool FullWindow, long BankRise, long Income, bool AllQueuesBusy, int SpanTicks = 0, long HeadroomSupply = 0, long HeadroomCapacity = 0);
+
+		/// <summary>
+		/// PROD-OPENER-01: what the production side can spend. <paramref name="RateMilli"/> = the cash the busy unit queues spend per 1000 ticks on their current items
+		/// (ProdCapCA.RateMilli summed, pay-as-you-go), <paramref name="BusyQueues"/> how many are busy, <paramref name="PendingProducers"/> the production buildings started
+		/// and not yet standing, <paramref name="HorizonTicks"/> the bank horizon (the prod_cap.horizon_ticks knob; 0 = no headroom reading).
+		/// </summary>
+		public readonly record struct HeadroomInput(long RateMilli, int BusyQueues, int PendingProducers, int HorizonTicks, int PendingWeightPermille);
+
+		/// <summary>
+		/// The headroom reading of one window, in credits per window: the supply (income plus the share of the bank that the horizon says may be spent) and the expected
+		/// capacity (what the busy queues spend, plus the average queue rate once per pending producer, weighted). A producer in flight is counted once, so a
+		/// building that is not up yet does not invite a second.
+		/// </summary>
+		public static (long Supply, long Capacity) Headroom(long income, long bank, int windowTicks, HeadroomInput input)
+		{
+			if (input.HorizonTicks <= 0)
+				return (0, 0);
+
+			var capacity = Math.Max(0, input.RateMilli) * windowTicks / 1000;
+			var perQueue = input.BusyQueues > 0 ? capacity / input.BusyQueues : 0;
+			var expected = capacity + perQueue * Math.Max(0, input.PendingProducers) * Math.Max(0, input.PendingWeightPermille) / 1000;
+			var supply = Math.Max(0, income) + Math.Max(0, bank) * windowTicks / input.HorizonTicks;
+			return (supply, expected);
+		}
+
+		/// <summary>Headroom entry: a full window, every served queue busy (an idle queue is the unit builder's to fill first), income not starved, supply at least enter/1000 of the expected capacity.</summary>
+		public static bool HeadroomOpens(Policy p, Reading r, int now) =>
+			p.HeadroomEnterPermille > 0 && r.FullWindow && r.AllQueuesBusy && now >= p.HeadroomGraceTicks && r.HeadroomCapacity > 0
+			&& r.Income >= p.StarveEnterIncome && r.HeadroomSupply * 1000 >= r.HeadroomCapacity * p.HeadroomEnterPermille;
+
+		/// <summary>Headroom hold (hysteresis): supply stays at least exit/1000 of the expected capacity.</summary>
+		public static bool HeadroomHolds(Policy p, Reading r) =>
+			p.HeadroomEnterPermille > 0 && r.HeadroomCapacity > 0 && r.HeadroomSupply * 1000 >= r.HeadroomCapacity * p.HeadroomExitPermille;
 
 		/// <summary>
 		/// The state, the tick of its last change (-1 = none yet), why it changed last (null = no change since the start), and the tick since which growth has been
@@ -105,7 +156,13 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var p = policy.Clamped();
 			if (now < p.GraceTicks)
+			{
+				// PROD-OPENER-01: the headroom has its own (earlier) grace, so the opening can add its next production building before the general grace ends.
+				if (current.State == EconState.Balanced && HeadroomOpens(p, reading, now) && !(current.SinceTick >= 0 && now - current.SinceTick < p.DwellTicks))
+					return current with { State = EconState.Surplus, SinceTick = now, Reason = HeadroomReason };
+
 				return current;
+			}
 
 			if (current.State != EconState.Surplus && now - current.ClosedSinceTick >= p.GrowthMaxClosedTicks)
 				return current with { State = EconState.Surplus, SinceTick = now, Reason = "growth_closed_too_long" };
@@ -131,7 +188,12 @@ namespace OpenRA.Mods.CA.Traits
 					if (!reading.AllQueuesBusy)
 						return new Result(EconState.Balanced, now, "queue_idle", now);
 
-					if (reading.BankRise < -(long)p.SurplusExitDrop)
+					// PROD-OPENER-01: a Surplus the headroom opened stays while the headroom holds (the bank falls because of the spending it asked for) and ends with "headroom_lost".
+					var headroomSurplus = current.Reason == HeadroomReason && p.HeadroomEnterPermille > 0;
+					if (headroomSurplus && !HeadroomHolds(p, reading))
+						return new Result(EconState.Balanced, now, "headroom_lost", now);
+
+					if (!headroomSurplus && reading.BankRise < -(long)p.SurplusExitDrop)
 						return new Result(EconState.Balanced, now, "bank_draining", now);
 
 					return current;
@@ -140,8 +202,12 @@ namespace OpenRA.Mods.CA.Traits
 					if (reading.Income < p.StarveEnterIncome)
 						return current with { State = EconState.Starved, SinceTick = now, Reason = "income_low" };
 
+					// The classic entry first (Fable F1 on 0ac041a2): a window that meets both keeps the PROD-FIX-01 label and its bank_draining exit, so the headroom only adds openings.
 					if (reading.AllQueuesBusy && reading.BankRise >= p.SurplusEnterRise && reading.BankRise > 0)
 						return current with { State = EconState.Surplus, SinceTick = now, Reason = "bank_rising_queues_busy" };
+
+					if (HeadroomOpens(p, reading, now))
+						return current with { State = EconState.Surplus, SinceTick = now, Reason = HeadroomReason };
 
 					return current;
 			}
@@ -186,7 +252,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool SampleDue(int now) => head < 0 || now - ticks[head] >= EconStateCA.SampleTicks;
 
 		/// <summary>Adds a sample and returns the reading over the window that ends at it.</summary>
-		public EconStateCA.Reading Sample(int now, long bank, long earnedTotal, bool allQueuesBusy, int windowTicks)
+		public EconStateCA.Reading Sample(int now, long bank, long earnedTotal, bool allQueuesBusy, int windowTicks, EconStateCA.HeadroomInput headroom = default)
 		{
 			head = (head + 1) % EconStateCA.RingSize;
 			ticks[head] = now;
@@ -213,7 +279,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Normalised by the actual span (samples are taken only when a sweep asks, so the span can be far above the window): credits per window.
 			var span = now - ticks[found];
-			return new EconStateCA.Reading(true, Normalise(bank - banks[found], span, window), Normalise(earnedTotal - earned[found], span, window), allQueuesBusy, span);
+			var income = Normalise(earnedTotal - earned[found], span, window);
+			var (supply, capacity) = EconStateCA.Headroom(income, bank, window, headroom);
+			return new EconStateCA.Reading(true, Normalise(bank - banks[found], span, window), income, allQueuesBusy, span, supply, capacity);
 		}
 
 		/// <summary>A delta over <paramref name="span"/> ticks scaled to <paramref name="window"/> ticks (the per-tick rate times the window), truncated toward zero.</summary>

@@ -54,6 +54,7 @@ Player:
 			zerg_sunkencolony: 1
 			zerg_sporecolony_defense: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			zerg_hatcherydrone: 2500
 		UnitIntervals:

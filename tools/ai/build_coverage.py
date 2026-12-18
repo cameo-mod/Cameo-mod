@@ -363,11 +363,13 @@ def load_rules(rules_root, info=None):
     inherits = collections.defaultdict(set)  # key -> template names
     semantic_radars = set()
     semantic_centres = set()
-    strategic = set()
+    # PROD-FIX-02 A: superweapons are the actors that carry the BotSuperweapon marker trait, directly or
+    # through an inherited template (^Superweapon). A "-BotSuperweapon:" line removes it again.
+    sw_marked = set()
+    sw_removed = set()
     role_fields = {
         "SemanticRadarTypes": semantic_radars,
         "SemanticTechCentreTypes": semantic_centres,
-        "SemanticSuperweaponTypes": strategic,
     }
     for path in files:
         with open(path, encoding="utf-8", errors="replace") as f:
@@ -377,6 +379,10 @@ def load_rules(rules_root, info=None):
                 field, _, value = line.strip().partition(":")
                 if field in role_fields:
                     role_fields[field].update(n.strip() for n in value.split("#", 1)[0].split(",") if n.strip())
+                if field == "BotSuperweapon":
+                    sw_marked.add(name)
+                elif field == "-BotSuperweapon":
+                    sw_removed.add(name)
                 q = _QUEUE.match(line)
                 if q:
                     queues[name].add(q.group(1).strip().lower())
@@ -396,6 +402,19 @@ def load_rules(rules_root, info=None):
             result |= effective(parent, stack + (name,))
         memo[name] = result
         return result
+
+    sw_memo = {}
+
+    def superweapon(name, stack=()):
+        if name in sw_memo:
+            return sw_memo[name]
+        if name in stack or name in sw_removed:
+            return False
+        result = name in sw_marked or any(superweapon(p, stack + (name,)) for p in inherits.get(name, ()))
+        sw_memo[name] = result
+        return result
+
+    strategic = {n for n in sw_marked | inherits.keys() if not n.startswith("^") and superweapon(n)}
 
     defences = set()
     buildings = set()

@@ -643,6 +643,7 @@ steelconsortium_quantumcannon:
 steelconsortium_bfg10000:
 	Inherits: ^Defense
 	Inherits@Template: ^AdvancedDefenseTemplate
+	BotSuperweapon:
 	-WithTurretSearchlight:
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAll

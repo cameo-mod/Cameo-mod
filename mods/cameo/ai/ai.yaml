@@ -3903,6 +3903,15 @@ Player:
 		HarvesterSingleOwner: true
 		# HARV-CAP-01: harvester cap = 4000 credits of harvester value per STANDING refinery (learned knob harv.value_per_refinery). Ablation row harv_refinery_value_cap.
 		HarvesterRefineryValueCap: true
+		# YURI-HARV-COUNT-01 (YURI_ECON_RCA_01, row yuri_harv_count_01): harvesters are counted by trait; a spawner refinery (deployed miner) fills its refinery
+		# slot and full harvester quota, its slaves are free (USER 12-18); a request names only a listed harvester an own queue can build. Derived at load.
+		HarvesterCountByTrait: true
+		# HARV-VALUE-02 (row harv_income_edge_01; USER 12-14 income edge, USER 12-18 miners): slightly more harvester income than the OBSERVED enemy (learned margin
+		# harv.income_edge_margin_permille, prior 1200, floor 1000); spawner economies get one more miner past a met refinery want, bounded by free seen reachable fields.
+		HarvIncomeEdge: true
+		# HARV-SAFE-01 (PT1217 row 6, row harv_safe_01): harvesters avoid fields under threat (attacked in the danger window, remembered threat, decayed rebuild
+		# losses), retreat per harvester when attacked, and an attack evacuates the field once. Learned window harv.safe_danger_ticks (prior 1500).
+		HarvesterSafety: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24
@@ -5173,6 +5182,12 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
+		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -5231,6 +5246,12 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
+		RaidLanesPick: true
+		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
+		RaidPathThreat: true
+		# RL_launch_gate (RCA_NO_WAVE 1674ae9a item 3: the first 7-8 units were spent in an early guerrilla launch that fled or died): an outmatched Guerrilla squad does not leave Idle; it returns to the pool for the wave (row raid_launch_gate).
+		RaidLaunchGate: true
 		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
 		PressureEarly03: true
 		PressureGatherStall: true
@@ -5244,6 +5265,10 @@ Player:
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
+		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
+		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-rush
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -5446,6 +5471,12 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
+		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -5504,6 +5535,12 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
+		RaidLanesPick: true
+		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
+		RaidPathThreat: true
+		# RL_launch_gate (RCA_NO_WAVE 1674ae9a item 3: the first 7-8 units were spent in an early guerrilla launch that fled or died): an outmatched Guerrilla squad does not leave Idle; it returns to the pool for the wave (row raid_launch_gate).
+		RaidLaunchGate: true
 		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
 		PressureEarly03: true
 		PressureGatherStall: true
@@ -5517,6 +5554,10 @@ Player:
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
+		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
+		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-turtle
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -5715,6 +5756,12 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
+		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -5773,6 +5820,12 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
+		RaidLanesPick: true
+		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
+		RaidPathThreat: true
+		# RL_launch_gate (RCA_NO_WAVE 1674ae9a item 3: the first 7-8 units were spent in an early guerrilla launch that fled or died): an outmatched Guerrilla squad does not leave Idle; it returns to the pool for the wave (row raid_launch_gate).
+		RaidLaunchGate: true
 		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
 		PressureEarly03: true
 		PressureGatherStall: true
@@ -5786,6 +5839,10 @@ Player:
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
+		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
+		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-tech
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -5986,6 +6043,12 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
+		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -6044,6 +6107,12 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
+		RaidLanesPick: true
+		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
+		RaidPathThreat: true
+		# RL_launch_gate (RCA_NO_WAVE 1674ae9a item 3: the first 7-8 units were spent in an early guerrilla launch that fled or died): an outmatched Guerrilla squad does not leave Idle; it returns to the pool for the wave (row raid_launch_gate).
+		RaidLaunchGate: true
 		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
 		PressureEarly03: true
 		PressureGatherStall: true
@@ -6057,6 +6126,10 @@ Player:
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
+		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
+		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-expansion
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6257,6 +6330,12 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
+		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -6315,6 +6394,12 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
+		RaidLanesPick: true
+		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
+		RaidPathThreat: true
+		# RL_launch_gate (RCA_NO_WAVE 1674ae9a item 3: the first 7-8 units were spent in an early guerrilla launch that fled or died): an outmatched Guerrilla squad does not leave Idle; it returns to the pool for the wave (row raid_launch_gate).
+		RaidLaunchGate: true
 		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
 		PressureEarly03: true
 		PressureGatherStall: true
@@ -6328,6 +6413,10 @@ Player:
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
+		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
+		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-steamroller
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6525,6 +6614,12 @@ Player:
 		TeamLeadGraceRallyEnabled: true
 		TeamLeadBarArrivedOnlyEnabled: true
 		SquadPipeline02Enabled: true
+		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
+		TeamJoinWaveMinEnabled: true
+		TeamRepoolOnCloseEnabled: true
+		TeamRemnantWaveMinEnabled: true
+		TeamArrivedExact: true
+		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
 		TeamLeadGatherRangeEnabled: true
@@ -6583,6 +6678,12 @@ Player:
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
 		TankSneak: true
+		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
+		RaidLanesPick: true
+		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
+		RaidPathThreat: true
+		# RL_launch_gate (RCA_NO_WAVE 1674ae9a item 3: the first 7-8 units were spent in an early guerrilla launch that fled or died): an outmatched Guerrilla squad does not leave Idle; it returns to the pool for the wave (row raid_launch_gate).
+		RaidLaunchGate: true
 		# PRESSURE-03 (USER playtest 12-09: no early pressure): the raid cap never falls below the first raid; a raid never takes a target inside its own base (row pressure_03).
 		PressureEarly03: true
 		PressureGatherStall: true
@@ -6597,6 +6698,10 @@ Player:
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
 		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
+		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
+		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
+		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
+		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-guerrilla
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6777,7 +6882,7 @@ Player:
 	LoadCargoBotModule@TankBunker:
 		RequiresCondition: classicbot
 		TransportTypesAndLoadRequirement:
-		PassengerTypes: td_nod_reconbike, td_nod_lighttank, td_gdi_battletank, td_gdi_mammothtank, td_nod_artillery, td_gdi_mlrs, td_gdi_archerartillery, td_nod_ssmlauncher, td_gdi_predatortank, td_gdi_mammothtankmkiii, td_nod_chemicalattackbike, td_nod_lighttankmkii, ra1_allies_lighttank, ra1_allies_mediumtank, ra1_soviets_heavytank, ra1_soviets_mammothtank, ra1_allies_artillery, ra1_allies_sheridanassaulttank, modtnkd2, ra1_allies_tigerheavytank, ra1_soviets_v1rockettruck, ra1_soviets_v2rocketlauncher, ra1_soviets_gatlingtank, ra1_soviets_teslatank, ra1_soviets_heavyteslatank, ra1_soviets_siegemammothtank, ra1_soviets_kotinnucleartank, ra1_soviets_nuclearv2launcher, japan_igomediumtank, japan_nanodronebuggy, japan_armoredcar, japan_chihaheavytank, japan_hovercraftflametank,  japan_grenadebuggy, japan_waveforcetank, japan_waveforceartillery, ra2_allies_grizzlytank, ra2_allies_miragetank, ra2_allies_prismtank, ra2_allies_ifv, ra2_allies_tankdestroyer, yrrobo, ra2_soviets_flaktrack, ra2_soviets_rhinoheavytank, ra2_soviets_apocalypsetank, ra2_soviets_teslatank, ra2_soviets_v3rocketlauncher, yuri_lashertank, yuri_gatlingtank, yuri_magnetron, asianalliance_quasar, asianalliance_lynxtank, asianalliance_pulverizer, asianalliance_ptnk, asianalliance_howitzer, asianalliance_viper, asianalliance_pulverizermecha, asianalliance_railguntank, asianalliance_heavyrailguntank, siege_tank, ixian_ixcombatsiege, ixian_duelist_tank, ixian_kodatank, ixian_ixmissiletank, steel_qutnk, terran_vulture, terran_siegetank, terran_goliath, terran_matador, terran_goliathmk2
+		PassengerTypes: td_nod_reconbike, td_nod_lighttank, td_gdi_battletank, td_gdi_mammothtank, td_nod_artillery, td_gdi_mlrs, td_gdi_archerartillery, td_nod_ssmlauncher, td_gdi_predatortank, td_gdi_mammothtankmkiii, td_nod_chemicalattackbike, td_nod_lighttankmkii, ra1_allies_lighttank, ra1_allies_mediumtank, ra1_soviets_heavytank, ra1_soviets_mammothtank, ra1_allies_artillery, ra1_allies_sheridanassaulttank, modtnkd2, ra1_allies_tigerheavytank, ra1_soviets_katyusha, ra1_soviets_v2rocketlauncher, ra1_soviets_gatlingtank, ra1_soviets_teslatank, ra1_soviets_heavyteslatank, ra1_soviets_siegemammothtank, ra1_soviets_kotinnucleartank, ra1_soviets_nuclearv2launcher, japan_igomediumtank, japan_nanodronebuggy, japan_armoredcar, japan_chihaheavytank, japan_hovercraftflametank,  japan_grenadebuggy, japan_waveforcetank, japan_waveforceartillery, ra2_allies_grizzlytank, ra2_allies_miragetank, ra2_allies_prismtank, ra2_allies_ifv, ra2_allies_tankdestroyer, yrrobo, ra2_soviets_flaktrack, ra2_soviets_rhinoheavytank, ra2_soviets_apocalypsetank, ra2_soviets_teslatank, ra2_soviets_v3rocketlauncher, yuri_lashertank, yuri_gatlingtank, yuri_magnetron, asianalliance_quasar, asianalliance_lynxtank, asianalliance_pulverizer, asianalliance_ptnk, asianalliance_howitzer, asianalliance_viper, asianalliance_pulverizermecha, asianalliance_railguntank, asianalliance_heavyrailguntank, siege_tank, ixian_ixcombatsiege, ixian_duelist_tank, ixian_kodatank, ixian_ixmissiletank, steel_qutnk, terran_vulture, terran_siegetank, terran_goliath, terran_matador, terran_goliathmk2
 		ValidTransportOwner: AlliedBot
 	LoadCargoBotModuleAS@TankBunker:
 		RequiresCondition: genericbot
@@ -6832,7 +6937,6 @@ Player:
 		SemanticTechTiers: true
 		SemanticRadarTypes: atreides_outpost, corrino_outpost, harkonnen_outpost, ixian_outpost, ordos_outpost, ra1_allies_radardome, japan_japaneseradararray, ra1_soviets_radardome, ra2_allies_airforcecommandhq, ra2_soviets_radar, yuri_psychicsensor, asianalliance_radar, steelconsortium_consortiumradar, futuretech_transmissioncenter, naxis_radar, schwarzermond_radar, latinsyndicate_latinempradar, tkm_observationvan, protoss_cyberneticscore, terran_starport, td_gdi_communicationscenter, td_nod_communicationscenter, cabal_radar, forgotten_radar, ts_gdi_radar, ts_nod_radar, zerg_lair, wc2_humans_keep, wc2_orcs_stronghold
 		SemanticTechCentreTypes: atreides_ixresearchcenter, corrino_ixresearchcenter, harkonnen_ixresearchcenter, ixian_ixresearchcenter, ordos_ixresearchcenter, ra1_allies_techcenter, japan_japanesetechcenter, ra1_soviets_techcenter, ra2_allies_battlelab, ra2_soviets_battlelab, yuri_battlelab, asianalliance_battlelab, steelconsortium_consortiumbattlelab, futuretech_battlelab, naxis_techcenter, schwarzermond_techcenter, latinsyndicate_spycenter, tkm_techcenter, protoss_templararchives, terran_sciencefacility, td_gdi_advancedcommunicationscenter, td_nod_templeofnod, cabal_techcenter, forgotten_church, ts_gdi_techcenter, ts_nod_techcenter, zerg_hive, wc2_humans_castle, wc2_orcs_fortress
-		SemanticSuperweaponTypes: asianalliance_chaosstorminductor, cabal_core, ixian_supercomputer, latinsyndicate_topolsilo, naxis_naxirocketsilo, ordos_palace, ra1_allies_chronosphere, ra1_soviets_ironcurtain, ra1_soviets_missilesilo, ra2_allies_chronosphere, ra2_allies_weathercontrolcenter, ra2_soviets_ironcurtain, ra2_soviets_nuclearmissilesilo, schwarzermond_meteortractionray, steelconsortium_bfg10000, steelconsortium_orbitalcannonactivator, td_gdi_advancedcommunicationscenter, td_nod_templeofnod, terran_missilesilo, ts_gdi_empulsecannon, ts_nod_missilesilo, yuri_geneticmutator, yuri_psychicdominator
 		# PROD-BUSY-01: every building/defence producer may start in the same sweep; an idle sweep re-checks after the short delay.
 		# Rows pb_all_building_producers / pb_building_idle_sweep; genericbot only (SwitchCondition above).
 		ServeAllBuildingProducers: true
@@ -6914,6 +7018,16 @@ Player:
 		# (S8, S10, a non-power rescue pick) starts only in Surplus = every eligible unit queue busy AND the bank rising over the learned window; one start, then Balanced.
 		# No reserve and no full-cost test; the windows and thresholds are the priors of the learned knobs bb.econ_* (code defaults). @generic only.
 		EconState: true
+		# PROD-OPENER-01 (USER 12-18, Orchestrator design GO; row econ_headroom_01): production headroom = income plus the spendable bank share (prod_cap horizon) against what the busy unit queues spend, with a production building in flight counted once. While every served unit queue is busy and the supply is at least the learned multiple (bb.prod_headroom_*), ONE growth start (a production or tech building) is admitted in Balanced too (then the dwell). No reserve; the bank is a signal. EconState decides, ProdCap only orders the walk.
+		EconHeadroom: true
+		# BQ-ORDER-01 (USER 12-18, Orchestrator; row bq_order_01): a wanted production building (the opening's first barracks, or Surplus with none in flight) keeps the crawl link out of the Building queue until it is in flight or the learned window (bb.bq_order_window_ticks, prior 1200) ends; link type and place stay the crawl planner's. @generic only.
+		BqOrder: true
+		# PROD-FIX-02 B (PT1213_PROD_AUDIT_01, row defence_queue_first_copies_01): a split defence queue also walks S5 for its listed first copies that are no armed
+		# defence (superweapon hosts, gap and stealth generators), kind from traits only; S4 and S9 keep the armed defences. @generic only.
+		DefenceQueueFirstCopies: true
+		# REF-LOSS-CANCEL-01 (USER 12-14, row ref_loss_cancel_01): no refinery standing or in flight, a yard alive and a placeable refinery = the building in production
+		# is cancelled (never a refinery, defence or yard) and the refinery goes next, past A5 and S1. The only NO-CANCEL-01 exception. @generic only.
+		RefLossCancel: true
 		# MCV-START-01 (playtest 12-09 NW, F5; row mcv_start_01): the due MCV prerequisite is the first S2 candidate, so it takes the next Building-queue slot on the tick its delay ends (its delays and limits still apply); genericbot with the pipeline only.
 		McvStart: true
 		# PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve exceeds what the busy unit queues spend in the learned horizon, the next production building is walked right behind the opening.
@@ -7535,6 +7649,9 @@ Player:
 		UpgradeGate: true
 		UpgradeGateCashReserve: 1500
 		UpgradeGateArmyFloor: 3000
+		# PROD-FIX-02 D (research 13 A7, row upg_army_floor_exit_01): the army floor has a time exit (learned ub.upg_army_floor_max_hold, rank 331, prior 4500
+		# ticks: then ONE paid start past the floor, the timer restarts) and never holds an item that unlocks a unit, building or support power (rules, at load). @generic only.
+		UpgradeArmyFloorExit: true
 		# ub_capturer_strict (Opus 11-25, V08E): only a unit that can capture a building class counts as a capturer for the cap; garrison and driver-kill captures never do. @generic only.
 		CapturerStrict: true
 		# ub_capturer_workers (Opus 11-25, MILITIA-CAP-01): the Harvester-trait peasant and militia carry a building Captures trait and no longer count under the capturer cap or in its armed-infantry denominator. @generic only.
@@ -7542,6 +7659,9 @@ Player:
 		# ub_unitmix_capturer: the unit-mix census uses the same capturer rule (garrison-only Captures infantry were classed None). @generic only.
 		UnitMixCapturerClass: true
 		UpgradeServiceThroughPause: Upgrades, Research, Addons, Promotions
+		# PROD-FIX-02 C (research 13 R13-02, row upg_pause_parity_01): pause parity by capability, not by queue label: a paid served item waits for a unit-production
+		# pause vote only when it produces a mobile unit, so BuildingAddons plugs advance like Upgrades items. The label list above is then not read. @generic only.
+		UpgradePauseParity: true
 		IdleBaseUnitsMaximum: 25
 		ProductionMinCashRequirement: 1000
 		MaximiseProductionCashRequirement: 5000

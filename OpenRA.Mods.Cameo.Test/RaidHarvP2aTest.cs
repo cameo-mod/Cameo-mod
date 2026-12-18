@@ -154,7 +154,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var text = RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarv.cs");
 			Assert.That(Count(text, "FindPathToTargetCells("), Is.EqualTo(1), "one route search");
-			Assert.That(Flat(text), Does.Contain("new[] { target }, BlockedByActor.None, RaidRoute.ExploredOnlyCost(Explored, PathGraph.PathCostForInvalidPath));"));
+			// RAID-PATH-THREAT-01: the cost handed to the one search is the explored-only cost (row off) or the threat-aware cost (row on); both exclude every unexplored cell.
+			Assert.That(Flat(text), Does.Contain("new[] { target }, BlockedByActor.None, searchCost);"));
+			Assert.That(Flat(text), Does.Contain("searchCost = RaidRoute.ExploredOnlyCost(Explored, PathGraph.PathCostForInvalidPath);"));
 			foreach (var banned in new[] { "BlockedByActor.Stationary", "BlockedByActor.Immovable", "BlockedByActor.All", "FindPathToTargetCell(", "FindPathToTargetCellByPredicate", "PathExistsForLocomotor" })
 				Assert.That(text, Does.Not.Contain(banned), banned);
 

@@ -187,6 +187,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				// visible nearby doesn't mean nothing is there.
 				if (owner.Target.Type == TargetType.FrozenActor || owner.IsHunting)
 				{
+					// RL_launch_gate (row raid_launch_gate; switch ON only): an outmatched Guerrilla squad does not launch; it is dissolved into the pool.
+					// Off: RaidLaunchGateHolds returns false before reading anything, so the launch below runs as before. No draw either way.
+					if (owner.Type == SquadCAType.Guerrilla && owner.SquadManager.RaidLaunchGateHolds(owner, leader))
+						return;
+
 					owner.SquadManager.LaunchSourceRecord(owner, "L09", owner.Type.ToString(), owner.Units.Count);
 					owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackMoveStateCA(), false);
 				}
@@ -224,6 +229,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				}
 				else
 				{
+					// RL_launch_gate (row raid_launch_gate; switch ON only): as above, before the L09 launch of a Guerrilla squad.
+					if (owner.Type == SquadCAType.Guerrilla && owner.SquadManager.RaidLaunchGateHolds(owner, leader))
+						return;
+
 					owner.SquadManager.LaunchSourceRecord(owner, "L09", owner.Type.ToString(), owner.Units.Count);
 					owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackMoveStateCA(), false);
 				}
@@ -292,6 +301,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (decision == AggressionBandCA.Attack)
 			{
 				regroupSinceTick = -1;
+
+				// RL_launch_gate (row raid_launch_gate; switch ON only): the L10 launch of a Guerrilla squad is gated as the L09 ones are, before the commit.
+				// Off: RaidLaunchGateHolds returns false before reading anything; the commit and launch below run as before.
+				if (owner.Type == SquadCAType.Guerrilla && manager.RaidLaunchGateHolds(owner, leader))
+					return;
+
 				manager.AggressionCommit(owner);
 				if (owner.Type == SquadCAType.Rush && info.StageBeforeAssault)
 				{
@@ -1036,21 +1051,37 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 								startCell = startActor.Location;
 						}
 
-						var routes = AIUtils.FindDistinctRoutes(owner.World, locomotor, startCell, owner.World.Map.CellContaining(owner.Target.CenterPosition), maxRoutes);
-						if (routes.Count == 0 && startCell != leader.Actor.Location)
-							routes = AIUtils.FindDistinctRoutes(owner.World, locomotor, leader.Actor.Location, owner.World.Map.CellContaining(owner.Target.CenterPosition), maxRoutes);
-
-						if (owner.Type == SquadCAType.Guerrilla || owner.Type == SquadCAType.Harass)
-							routes = routes.Skip(Math.Max(0, routes.Count - 2)).Take(2).ToList();
-						else if (useIndirectRoutes)
-							routes = routes.Skip(1).ToList();
-
-						if (routes.Count > 0)
+						// HARASS-LANES S1 (row raid_lanes_pick; switch ON only): Guerrilla, Harass and InfantryRush squads walk a lane of the static raid lane
+						// set, picked once per squad from the module's own seeded stream (RaidLanes), instead of the two-route coin flip below. Null (no lane
+						// set yet, no public start, no walkable lane) falls through to the old code unchanged. Switch off: the condition is false before any
+						// lane code, RNG draw or allocation, and only the old code in the else branch runs, with its own BotRng draws as before.
+						var raidLane = (owner.Type == SquadCAType.Guerrilla || owner.Type == SquadCAType.Harass) && owner.SquadManager.RaidLanesOn
+							? owner.SquadManager.RaidLaneRoute(owner, leader.Actor, locomotor, startCell, targetCell)
+							: null;
+						if (raidLane != null)
 						{
-							var chosen = routes.Random(BotRng.For(owner.Bot, nameof(GroundUnitsAttackMoveStateCA)));
-							currentRoute = chosen.Skip(1).ToList();
+							currentRoute = raidLane;
 							currentWaypointIndex = 0;
 							lastWaypointUpdateTick = owner.World.WorldTick;
+						}
+						else
+						{
+							var routes = AIUtils.FindDistinctRoutes(owner.World, locomotor, startCell, owner.World.Map.CellContaining(owner.Target.CenterPosition), maxRoutes);
+							if (routes.Count == 0 && startCell != leader.Actor.Location)
+								routes = AIUtils.FindDistinctRoutes(owner.World, locomotor, leader.Actor.Location, owner.World.Map.CellContaining(owner.Target.CenterPosition), maxRoutes);
+
+							if (owner.Type == SquadCAType.Guerrilla || owner.Type == SquadCAType.Harass)
+								routes = routes.Skip(Math.Max(0, routes.Count - 2)).Take(2).ToList();
+							else if (useIndirectRoutes)
+								routes = routes.Skip(1).ToList();
+
+							if (routes.Count > 0)
+							{
+								var chosen = routes.Random(BotRng.For(owner.Bot, nameof(GroundUnitsAttackMoveStateCA)));
+								currentRoute = chosen.Skip(1).ToList();
+								currentWaypointIndex = 0;
+								lastWaypointUpdateTick = owner.World.WorldTick;
+							}
 						}
 					}
 				}

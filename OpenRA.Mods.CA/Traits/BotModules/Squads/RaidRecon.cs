@@ -135,6 +135,18 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>Drops every incident whose decay has passed.</summary>
 		public void Prune(int now, int decayTicks) => list.RemoveAll(i => !RaidRecon.IncidentActive(i.Tick, now, decayTicks));
 
+		/// <summary>RAID-PATH-THREAT-01: the weight in thousandths (0..1000) of the strongest active incident within <paramref name="radiusCells"/> (Chebyshev) of the cell: 1000 when it just happened, fading linearly to 0 at the decay. 0 = none.</summary>
+		public int WeightMilli(CPos cell, int now, int decayTicks, int radiusCells)
+		{
+			var best = 0;
+			var decay = Math.Max(1, decayTicks);
+			foreach (var (c, t) in list)
+				if (RaidRecon.IncidentActive(t, now, decayTicks) && Math.Max(Math.Abs(c.X - cell.X), Math.Abs(c.Y - cell.Y)) <= radiusCells)
+					best = Math.Max(best, (int)((long)(decay - (now - t)) * 1000 / decay));
+
+			return best;
+		}
+
 		/// <summary>True when an active incident lies within <paramref name="radiusCells"/> (Chebyshev) of the cell.</summary>
 		public bool Near(CPos cell, int now, int decayTicks, int radiusCells)
 		{

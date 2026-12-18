@@ -340,7 +340,7 @@ ra1_soviets_upgrade_heatraytank:
 		Name: Unlock Heatray Tank
 	Buildable:
 		Description: Unlocks the Heatray Tank
-		Prerequisites: ~ra1_soviets_techcenter, ~ra1_soviets_radardome, ~ra1_soviets_doctrine_nuclearwar, !ra1_soviets_upgrade_heatraytank
+		Prerequisites: ~ra1_soviets_techcenter, ~ra1_soviets_doctrine_nuclearwar, !ra1_soviets_upgrade_heatraytank
 	RenderSprites:
 		Image: ra1_soviets_heatraytank
 

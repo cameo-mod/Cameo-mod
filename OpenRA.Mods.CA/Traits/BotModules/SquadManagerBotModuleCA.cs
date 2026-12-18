@@ -1559,12 +1559,12 @@ namespace OpenRA.Mods.CA.Traits
 		// siege asset); a shortfall is pushed to production like the AA coverage.
 		void RequestSiegeArtillery(IBot bot, SquadCA attackForce, List<UnitWposWrapper> freshArtillery)
 		{
-			var requester = unitRequesters.FirstOrDefault();
-			if (requester == null)
-				return;
-
 			var candidate = PickArtilleryUnit();
 			if (candidate == null)
+				return;
+
+			var requester = UnitBuilderPick.First(unitRequesters, candidate);
+			if (requester == null)
 				return;
 
 			var fieldedCount = freshArtillery.Count;
@@ -1601,12 +1601,12 @@ namespace OpenRA.Mods.CA.Traits
 		// produced AA joins the pool and rides the next assault or protection draft.
 		void RequestAntiAirCoverage(IBot bot, SquadCA attackForce)
 		{
-			var requester = unitRequesters.FirstOrDefault();
-			if (requester == null)
-				return;
-
 			var candidate = PickAntiAirUnit();
 			if (candidate == null)
+				return;
+
+			var requester = UnitBuilderPick.First(unitRequesters, candidate);
+			if (requester == null)
 				return;
 
 			var aaCount = 0;
@@ -1808,7 +1808,7 @@ namespace OpenRA.Mods.CA.Traits
 			actionBudget = self.Owner.PlayerActor.TraitsImplementing<IBotActionBudget>().FirstEnabledTraitOrDefault();
 
 			// INFANTRY-RUSH-01: the public starts are read at load, never at the first target pick (PERF RULE: no first-use spike after tick 10).
-			if (Info.InfantryRush)
+			if (Info.InfantryRush || Info.AirScoutOn)
 				InfantryRushStarts();
 
 			// TANK-SNEAK-01: the play registers with the pressure director (only with its own switch).
@@ -1892,6 +1892,11 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			// FOCUS-FIRE P0 (A): the tp_visit rows (observation only; nothing happens without the decision sink).
 			TpVisitFlush();
+
+			// HARASS-LANES S1 (row raid_lanes_pick; switch ON only): the static raid lane sets are built at the first bot ticks, spread before tick 8
+			// (PERF RULE: no spike after tick 10), before any squad of this tick asks for a lane. Returns at once once built.
+			if ((raidLaneBook == null || !raidLaneBook.Warmed) && RaidLanesOn)
+				RaidLanesWarm();
 
 #if CAMEO_DEV_LOGGING
 			// RAID-HARV-01 P3 (DEV only): the post-release raid watches, once per 25 ticks and only while one is open.
@@ -3793,6 +3798,12 @@ namespace OpenRA.Mods.CA.Traits
 		// The smallest guerrilla squad with room, or a new one while fewer than MaxGuerrillaSquads exist; null when all are full.
 		SquadCA OpenGuerrillaSquad(IBot bot)
 		{
+			// RL_launch_gate (row raid_launch_gate; switch ON only): after a held launch no Guerrilla squad forms or grows for the learned cooldown, so the
+			// dissolved units are not re-formed and re-gated every tick; the caller's next branch takes the unit (the pool for a plain combat unit). Off: the
+			// cooldown tick is never written and this is false before the switch is read.
+			if (RaidLaunchGateCoolingDown)
+				return null;
+
 			var guerrillas = Squads.Where(s => s.Type == SquadCAType.Guerrilla && !s.PressureHeld).ToList();
 			var openSquads = guerrillas.Where(s => s.Units.Count < Info.MaxGuerrillaSize);
 			// HARASS-CAP-01 (tl_harass_min): fill the biggest open squad first so a raid reaches its minimum sooner (off = the smallest first, as before).

@@ -220,6 +220,70 @@ namespace OpenRA.Mods.CA
 			return routes;
 		}
 
+		/// <summary>
+		/// HARASS-LANES S1 (row raid_lanes_pick): the wide-exclusion variant of <see cref="FindDistinctRoutes"/> for the raid lane set. After each route,
+		/// every one of its abstract nodes is excluded from the later searches except those within <paramref name="endRadius"/> abstract steps of either
+		/// end (FindDistinctRoutes keeps the first two and the next-to-last node, so its routes leave and arrive the same way). Terrain only by default
+		/// (BlockedByActor.None). Stops early when a route excludes nothing new (the next search would only repeat it). FindDistinctRoutes is unchanged.
+		/// </summary>
+		public static List<List<CPos>> FindDistinctRoutesWide(
+			World world,
+			Locomotor locomotor,
+			CPos source,
+			CPos target,
+			int maxRoutes,
+			int endRadius,
+			BlockedByActor check = BlockedByActor.None)
+		{
+			var routes = new List<List<CPos>>();
+
+			var pathFinder = world.WorldActor.TraitOrDefault<PathFinder>();
+			if (pathFinder == null || locomotor == null)
+				return routes;
+
+			var (abstractGraph, abstractDomains) = pathFinder.GetOverlayDataForLocomotor(locomotor, check);
+			if (abstractGraph == null || abstractDomains == null)
+				return routes;
+
+			var sourceAbstract = FindAbstractNodeForCell(source, abstractGraph, abstractDomains);
+			var targetAbstract = FindAbstractNodeForCell(target, abstractGraph, abstractDomains);
+
+			if (sourceAbstract == null || targetAbstract == null)
+				return routes;
+
+			if (!abstractDomains.TryGetValue(sourceAbstract.Value, out var sourceDomain) ||
+				!abstractDomains.TryGetValue(targetAbstract.Value, out var targetDomain) ||
+				sourceDomain != targetDomain)
+				return routes;
+
+			var radius = Math.Max(0, endRadius);
+			var excludedNodes = new HashSet<CPos>();
+
+			for (var i = 0; i < maxRoutes; i++)
+			{
+				var route = FindAbstractPath(sourceAbstract.Value, targetAbstract.Value, abstractGraph, excludedNodes);
+				if (route == null || route.Count == 0)
+					break;
+
+				routes.Add(route);
+
+				var added = 0;
+				for (var n = 0; n < route.Count; n++)
+				{
+					if (n <= radius || n >= route.Count - 1 - radius)
+						continue;
+
+					if (excludedNodes.Add(route[n]))
+						added++;
+				}
+
+				if (added == 0)
+					break;
+			}
+
+			return routes;
+		}
+
 		static CPos? FindAbstractNodeForCell(
 			CPos cell,
 			IReadOnlyDictionary<CPos, List<GraphConnection>> abstractGraph,
