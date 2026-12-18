@@ -240,7 +240,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (owner.Units.Count < owner.SquadManager.Info.BomberSquadMinSize)
 				return;
 
-			var target = FindBomberTarget(owner);
+			// AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): the damage-profile pick when the row is on; the tag-priority pick when off.
+			var target = owner.SquadManager.BomberDamageTargetsOn ? FindBomberTargetByDamage(owner) : FindBomberTarget(owner);
 
 			// AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): with the row on, bombers take no opportunity target (the generic
 			// fallback is gone), and with no strategic target the team returns to base once; it never hovers on the front or sits idle on
@@ -263,6 +264,58 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			returnedToPool = false;
 			owner.TargetActor = target;
 			owner.FuzzyStateMachine.ChangeState(owner, new AirAttackStateCA(), true);
+		}
+
+		// AIR-BOMBER-DAMAGE-01: the strike target the bomber's weapons hurt most. The score is the weapon damage against the target's armour
+		// (the Versus row the combat predictor reads, DamagePerTick times Versus/100 per weapon) times the target's value (learned weight 352),
+		// over the route risk (the remembered threat on the target cell, learned weight 353). Ties keep the nearer target. Only targets the
+		// squad may see, can target and reach safely are scored (the same gates as the tag pick). Row off = FindBomberTarget.
+		static Actor FindBomberTargetByDamage(SquadCA owner)
+		{
+			var squadManager = owner.SquadManager;
+			var leader = owner.Units[0].Actor;
+			var pos = leader.CenterPosition;
+			var ruleset = owner.World.Map.Rules;
+			var bomber = BotUnitProfiles.Get(ruleset, leader.Info, true);
+			var valueWeight = squadManager.BomberValueWeightPermille / 1000.0;
+			var riskWeight = squadManager.BomberAaRiskWeightPermille / 1000.0;
+
+			Actor best = null;
+			var bestScore = 0.0;
+			var bestDistance = long.MaxValue;
+			foreach (var c in owner.World.Actors)
+			{
+				if (!squadManager.IsPreferredObservedEnemyUnit(c) || !squadManager.IsNotHiddenUnit(c)
+					|| !squadManager.IsAirSquadTargetType(c, owner) || !c.IsTargetableBy(leader))
+					continue;
+
+				if (!NearToPosSafelyAircraft(owner, c.CenterPosition))
+					continue;
+
+				var armour = BotUnitProfiles.Get(ruleset, c.Info, true).Armor;
+				var damage = 0.0;
+				foreach (var w in bomber.Weapons)
+					damage += w.DamagePerTick * (armour == null ? 100 : w.Versus.GetValueOrDefault(armour, 100)) / 100.0;
+
+				if (damage <= 0)
+					continue;
+
+				var value = squadManager.BomberTargetValue(c) * valueWeight;
+				var risk = squadManager.BomberRouteThreatAt(owner.World.Map.CellContaining(c.CenterPosition)) * riskWeight;
+				var score = damage * value / (1.0 + risk);
+				var distance = (c.CenterPosition - pos).LengthSquared;
+				if (best == null || score > bestScore || (score == bestScore && distance < bestDistance))
+				{
+					best = c;
+					bestScore = score;
+					bestDistance = distance;
+				}
+			}
+
+			if (best != null)
+				squadManager.CanaryObserved(best, "bomber-target-damage");
+
+			return best;
 		}
 
 		// Tag-priority targets (12.8's strike list: superweapon, conyard,
