@@ -1808,7 +1808,7 @@ namespace OpenRA.Mods.CA.Traits
 			actionBudget = self.Owner.PlayerActor.TraitsImplementing<IBotActionBudget>().FirstEnabledTraitOrDefault();
 
 			// INFANTRY-RUSH-01: the public starts are read at load, never at the first target pick (PERF RULE: no first-use spike after tick 10).
-			if (Info.InfantryRush)
+			if (Info.InfantryRush || Info.AirScoutOn)
 				InfantryRushStarts();
 
 			// TANK-SNEAK-01: the play registers with the pressure director (only with its own switch).

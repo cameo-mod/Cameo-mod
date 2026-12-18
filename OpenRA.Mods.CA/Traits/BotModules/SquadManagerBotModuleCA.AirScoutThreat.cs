@@ -24,7 +24,9 @@ namespace OpenRA.Mods.CA.Traits
 		bool scoutAimKnobsResolved;
 
 		// The switch row air_scout: the Info flag, armed in ai.yaml. Off = a helicopter with no frontline or target idles as before.
-		internal bool AirScoutOn => Info.AirScoutOn;
+		AblationLatch ablateAirScout;
+
+		internal bool AirScoutOn => Info.AirScoutOn && !ablateAirScout.Off(Player, AblationIds.AirScout);
 
 		internal int ScoutAimTicks
 		{

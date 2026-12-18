@@ -42,6 +42,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		bool returnedToPool;
 		List<CPos> path = new();
 		List<CPos> frontierCache;
+		bool frontierExhausted;
 
 		public void Activate(SquadCA owner) { }
 
@@ -106,6 +107,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
+			// N1: every successful pick also spaces the next pick, so an aim that ends at once cannot re-pick every tick.
+			nextPickTick = now + ReissueTicks;
 			returnedToPool = false;
 			aimTick = now;
 			IssuePath(owner, false);
@@ -172,12 +175,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			// 2 and 3. The frontier, nearest the visible enemy building that steers the scout, else nearest the squad. The cache is
 			// built once per state and pruned on each pick, so a pick reads it and does not scan the map again unless it is empty.
-			if (!chosen.HasValue)
+			// N2: an empty frontier is rebuilt once; if it is still empty the flag stops every later pick from rescanning the map.
+			if (!chosen.HasValue && !frontierExhausted)
 			{
 				frontierCache ??= BuildFrontier(owner);
 				frontierCache.RemoveAll(c => !map.Contains(c) || shroud.IsExplored(c));
 				if (frontierCache.Count == 0)
+				{
 					frontierCache = BuildFrontier(owner);
+					frontierExhausted = frontierCache.Count == 0;
+				}
 
 				var steer = VisibleEnemyBuildingCell(owner, leaderCell) ?? leaderCell;
 				foreach (var c in frontierCache)
@@ -191,7 +198,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (grid == null || grid.Length == 0)
 					return null;
 
-				chosen = grid[BotRng.For(owner.Bot, nameof(AirScoutStateCA)).Next(0, grid.Length)];
+				// N1: a grid cell is taken only if it is usable now (an explored cell would end the aim at once).
+				var cell = grid[BotRng.For(owner.Bot, nameof(AirScoutStateCA)).Next(0, grid.Length)];
+				if (!Usable(cell))
+					return null;
+
+				chosen = cell;
 			}
 
 			var route = owner.SquadManager.RouteAroundThreat(leader, chosen.Value);
