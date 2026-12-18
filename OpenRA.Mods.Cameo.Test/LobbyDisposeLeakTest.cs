@@ -1,3 +1,14 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
 // MEM-LEAK-01 suspect 1: every Game.LobbyInfoChanged handler the lobby subscribes must be removed in Dispose.
 // A handler left subscribed keeps the lobby alive through the static event, and the lobby holds its OrderManager.
 using System;
@@ -13,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
-		static string Lobby() => Source("OpenRA.Mods.Cameo/Widgets/Logic/LobbyLogic.cs");
+		static string Lobby() => Source("mods/Cameo/Widgets/Logic/LobbyLogic.cs");
 
 		static string DisposeBody(string text)
 		{
