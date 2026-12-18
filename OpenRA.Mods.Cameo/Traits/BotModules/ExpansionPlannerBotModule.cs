@@ -434,6 +434,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"of waiting, so the crawl never stops for good. It decides WHEN, never where or what. Needs UseCrawlSafety and CrawlRoute. Off = no pace gate.")]
 		public readonly bool CrawlFrontPace = false;
 
+		[Desc("CRAWL-REACH-03 (ablation row crawl_parity_production_exempt, capability; PT1218 finding 4): the army-parity gate (e) does not apply to a crawl link that adds production (a building with a Production trait):",
+			"a production link is the cure for a small army, so a small army must not keep it from going forward. The other gates (farmed route, unscouted aim, contested front, the pace) still judge it.",
+			"Needs UseCrawlSafety. Off = the parity floor gates every optional link.")]
+		public readonly bool CrawlParityProductionExempt = false;
+
 		[Desc("CRAWL-FRONT-01 F3: PRIOR of the lead in route cells (knob crawl.lead_cells, bounds 2-40, learnables.yaml rank 371).")]
 		public readonly int CrawlLeadCells = 12;
 
@@ -6204,6 +6209,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (parityCoverExempt)
 				parityFloor = 0;
+
+			// CRAWL-REACH-03 (row crawl_parity_production_exempt): a link that adds production is not held by gate (e). Flagged like the cover exemption: the floor is not credited with a pass it did not decide.
+			parityClassExempt = false;
+			if (!parityCoverExempt && ParityExemptsLink(CrawlParityProductionExemptOn, LinkAddsProduction(link.Info)))
+			{
+				parityClassExempt = true;
+				parityCoverExempt = true;
+				parityFloor = 0;
+			}
 
 			// CRAWL-FIX-E X1 (row crawl_parity_team): the team ratio against the learned floor; off = the master gate below, unchanged.
 			if (CrawlParityTeamOn)

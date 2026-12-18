@@ -4821,6 +4821,8 @@ Player:
 		CrawlLinkProdWeight: 1000
 		# CRAWL-FRONT-01 F3 (ablation row crawl_front_pace; design CRAWL_FRONT_01_DESIGN_FABLE_02): the crawl's pace. A new link waits while the head is more than lead cells ahead of the held index (own army + defence cover at a route node, from the base with no gap); the lead grows one cell per CrawlLeadDecayTicks (the exit). WHEN only. Needs UseCrawlSafety and CrawlRoute.
 		CrawlFrontPace: true
+		# CRAWL-REACH-03 (ablation row crawl_parity_production_exempt, PT1218 finding 4): the army-parity gate does not hold back a crawl link that adds production (by trait); the other gates still judge it. Needs UseCrawlSafety.
+		CrawlParityProductionExempt: true
 		CrawlLeadCells: 12
 		CrawlLeadDecayTicks: 150
 		CrawlHeldCoverValue: 600

@@ -29,6 +29,7 @@ needs:
   crawl_window: [crawl_route, crawl_goal_commit]  # CRAWL-LEARN-01 L2b: CrawlWindowOn = CrawlWindow && CrawlRouteOn (it measures its legs with the route search and picks the head the commit keeps); without them the group is inert (fail closed)
   bwm_resource_field_table: [perf_exp_load_models]  # BOT-WORLD-MODEL-01 step 7 table 1: UsesSharedFieldTable = UseSharedFieldTable && PerfLoadModels (the table feeds the load model, which is the row's own path); without it the group is inert (fail closed)
   crawl_parity_team: [BY_crawl_safety]  # CRAWL-FIX-E X1: CrawlParityTeamOn = CrawlParityTeam && UseCrawlSafety (it changes the safety gate (e)); without the safety gates the group is inert (fail closed)
+  crawl_parity_production_exempt: [BY_crawl_safety]  # CRAWL-REACH-03: the exemption acts inside the safety gate (e) only; without UseCrawlSafety the gate does not run
   crawl_parity_cover_exempt: [BY_crawl_safety]  # MIDDLE-01: the exemption changes the safety gate (e) only; without UseCrawlSafety the gate does not run
   crawl_goal_flap_guard: [crawl_goal_commit]  # CRAWL-FIX-E X2: CrawlGoalFlapGuardOn = CrawlGoalFlapGuard && CrawlGoalCommitOn (it guards the committed goal); without the commit the group is inert (fail closed)
   crawl_parity_clock_hold: [crawl_goal_flap_guard, BY_crawl_safety]  # CRAWL-FIX-E X2 change 4 (review R5): CrawlParityClockHoldOn = CrawlGoalFlapGuardOn && not ablated; only a parity refusal of the safety gates (e) starts a hold, and it applies only with the pause bound (armed in ai.yaml, no group); without them the group is inert (fail closed)
@@ -149,6 +150,7 @@ effect_classes:
   bwm_resource_field_table: neutral  # BOT-WORLD-MODEL-01 step 7 table 1: the field model the planners build in the loading screen is one world table taken by every planner instead of a map scan per bot; same fields, same ids, same spreader list, same validity rule (cell watch + spreader re-read), dropped for a bot exactly as before, so the result is the same
   perf_exp_load_models: neutral  # PERF-EXP-ENG-01 item 4: the planner's field and zone models are built in the loading screen instead of at the first replan; read again and compared at first use, dropped when the map read differently, so the result is the same
   p1_coverage_cache: neutral  # P1 COVERAGE CACHE S1 (design 77ced8db + addendum 01 6d7a6559): the planner's coverage input step is skipped when no input changed since the last full build (actor add/remove edges, dock states, RefDemand, a cached actor gone); identical inputs and verdicts, no new order, nothing refused
+  crawl_parity_production_exempt: capability  # CRAWL-REACH-03: a crawl link that adds production (by trait) is no longer refused by the army-parity floor; more links go forward, nothing is refused that was admitted
   crawl_parity_cover_exempt: capability  # MIDDLE-01: a crawl link inside the own defence cover is no longer refused by the army-parity floor
   crawl_goal_flap_guard: restraint  # CRAWL-FIX-E X2: a stalled goal can no longer hide behind a same-plan re-commit, so the sticky expiry and the pause bound park it; a parity pause ends at the pause bound
   crawl_parity_clock_hold: restraint  # CRAWL-FIX-E X2 change 4: a parity refusal starts the pause clock (pause_bound_parked ends the goal) and holds the stall clock within one total budget per goal (R4); no order is added
@@ -789,6 +791,9 @@ groups:
   crawl_link_probe_veto:             # CRAWL-LINK-01 F1 (switch CrawlLinkProbeVeto; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A). Needs crawl_link_probe. Off = K1: with nothing else feasible the exhausted link starts and lands at a base cell.
     ExpansionPlannerBotModule:
       CrawlLinkProbeVeto: true
+  crawl_parity_production_exempt:    # CRAWL-REACH-03 (switch CrawlParityProductionExempt). Needs UseCrawlSafety. Off = the parity floor gates every optional link.
+    ExpansionPlannerBotModule:
+      CrawlParityProductionExempt: true
   crawl_front_pace:                  # CRAWL-FRONT-01 F3 (switch CrawlFrontPace). Needs UseCrawlSafety and CrawlRoute (armed in ai.yaml). Off = no pace gate.
     ExpansionPlannerBotModule:
       CrawlFrontPace: true
