@@ -242,7 +242,16 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			b.Append(']');
 			b.Append('}');
-			writer.TryWrite(b.ToString()); writer.Flush(world.WorldTick); // PERF-SPK-01: one non-blocking hand-off per sample
+			// MEM-LEAK-03 (Fable N2): a refused row (cap reached or stream failed) ends the channel, so no further rows are built.
+			if (!writer.TryWrite(b.ToString()))
+			{
+				ended = true;
+				writer.Close(world.WorldTick);
+				writer = null;
+				return;
+			}
+
+			writer.Flush(world.WorldTick); // PERF-SPK-01: one non-blocking hand-off per sample
 		}
 
 		void IGameOver.GameOver(World world)

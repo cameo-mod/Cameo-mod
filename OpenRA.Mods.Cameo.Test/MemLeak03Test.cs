@@ -40,6 +40,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("new AiQueuedJsonlWriter($\"cameo-ai-memory-menu-{key}.jsonl\", \"memory\", MenuByteCap, MenuRecordCap)"), "each menu file is row- and byte-capped");
 			Assert.That(src, Does.Contain("if (!AiMatchLogWriter.Eligible(world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))\n\t\t\t\t\treturn;"), "games keep the old gate");
 			Assert.That(src, Does.Contain("AiMatchLogWriter.AppendString(b, \"world_kind\", worldKind);"));
+			Assert.That(src, Does.Contain("if (!writer.TryWrite(b.ToString()))\n\t\t\t{\n\t\t\t\tended = true;"), "a capped file stops building rows (Fable N2)");
 		}
 
 		[Test]
