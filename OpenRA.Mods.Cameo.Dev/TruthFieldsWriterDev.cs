@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
@@ -123,6 +124,11 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool done;
 		bool anchorsSeeded;
 
+		// L9 review R1 (Fable): the 5 ms claim is measured here (a World trait is not timed by the bot-module spike gate). One truth_cost row at game over.
+		const long OverMicros = 5000;
+		long sampleMaxUs, contactMaxUs;
+		int sampleCalls, sampleOver, contactCalls, contactOver;
+
 		public TruthFieldsWriterDev(TruthFieldsWriterDevInfo info)
 		{
 			this.info = info;
@@ -185,11 +191,17 @@ namespace OpenRA.Mods.Cameo.Traits
 			try
 			{
 				if (tick % info.ContactIntervalTicks == 0)
+				{
+					var started = Stopwatch.GetTimestamp();
 					ContactCheck(tick);
+					Note(started, ref contactMaxUs, ref contactCalls, ref contactOver);
+				}
 
 				if (tick % info.SampleIntervalTicks == 0)
 				{
+					var started = Stopwatch.GetTimestamp();
 					Sample(tick);
+					Note(started, ref sampleMaxUs, ref sampleCalls, ref sampleOver);
 					writer.Flush(tick);
 				}
 			}
@@ -213,8 +225,13 @@ namespace OpenRA.Mods.Cameo.Traits
 			try
 			{
 				if (world.WorldTick > 0 && world.WorldTick % info.SampleIntervalTicks != 0)
+				{
+					var started = Stopwatch.GetTimestamp();
 					Sample(world.WorldTick);
+					Note(started, ref sampleMaxUs, ref sampleCalls, ref sampleOver);
+				}
 
+				WriteCost(world.WorldTick);
 				writer.Flush(world.WorldTick);
 				Log.Write("debug", "Truth fields: records=" + writer.Records + ", failed=" + writer.Failed);
 			}
@@ -269,7 +286,33 @@ namespace OpenRA.Mods.Cameo.Traits
 			return c;
 		}
 
+		static void Note(long startedTimestamp, ref long maxUs, ref int calls, ref int over)
+		{
+			var us = (Stopwatch.GetTimestamp() - startedTimestamp) * 1000000 / Stopwatch.Frequency;
+			calls++;
+			if (us > maxUs)
+				maxUs = us;
+			if (us >= OverMicros)
+				over++;
+		}
+
+		// One row at game over: the largest time and the number of calls at or over 5 ms for the two world-trait passes (the per-sample and the per-contact pass).
+		void WriteCost(int tick)
+		{
+			var b = Start("truth_cost", tick, "");
+			AiMatchLogWriter.AppendNumber(b, "sample_calls", sampleCalls);
+			AiMatchLogWriter.AppendNumber(b, "sample_max_us", (int)Math.Min(sampleMaxUs, int.MaxValue));
+			AiMatchLogWriter.AppendNumber(b, "sample_over_5ms", sampleOver);
+			AiMatchLogWriter.AppendNumber(b, "contact_calls", contactCalls);
+			AiMatchLogWriter.AppendNumber(b, "contact_max_us", (int)Math.Min(contactMaxUs, int.MaxValue));
+			AiMatchLogWriter.AppendNumber(b, "contact_over_5ms", contactOver);
+			b.Append('}');
+			writer.TryWrite(b.ToString());
+		}
+
 		// The index space the truth is written in: the first bot seat's published region memory. Null when no bot seat has one yet.
+		// Accepted in review (Fable, e10bbc2c): every RegionMemory accessor (SetRegions included) syncs the zone generation first and the generation only counts up, so this DEV read
+		// only moves the bot's own next sync earlier; it writes nothing the bot would not have written itself.
 		(RegionMemory Space, SeatTruth Seat) ReferenceSpace()
 		{
 			foreach (var s in seats)

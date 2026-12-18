@@ -85,12 +85,23 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheRowKindsTheScorerReads()
 		{
 			var writer = Writer();
-			foreach (var kind in new[] { "\"region_truth\"", "\"region_memory\"", "\"army_centre\"", "\"garrison\"", "\"enemy_contact\"" })
+			foreach (var kind in new[] { "\"region_truth\"", "\"region_memory\"", "\"army_centre\"", "\"garrison\"", "\"enemy_contact\"", "\"truth_cost\"" })
 				Assert.That(writer, Does.Contain("Start(" + kind), kind);
 
 			Assert.That(writer, Does.Contain("internal const string Schema = \"cameo-truth\";"));
 			Assert.That(writer, Does.Contain("AiMatchLogWriter.AppendString(b, \"game_uid\", uid);"), "the join key of the match, situation and player logs");
 			Assert.That(writer, Does.Contain("AiMatchLogWriter.SeatKey(world, p)"), "the match-log seat key (seat_<index+1>), one mapping for the scorer");
+		}
+
+		[Test]
+		public void TheFiveMillisecondClaimIsMeasuredAndWrittenOnce()
+		{
+			var writer = Writer();
+			Assert.That(writer, Does.Contain("Note(started, ref sampleMaxUs, ref sampleCalls, ref sampleOver);"), "the sample pass is timed");
+			Assert.That(writer, Does.Contain("Note(started, ref contactMaxUs, ref contactCalls, ref contactOver);"), "the contact pass is timed");
+			Assert.That(writer, Does.Contain("const long OverMicros = 5000;"));
+			Assert.That(writer, Does.Contain("WriteCost(world.WorldTick);"), "one truth_cost row at game over");
+			Assert.That(writer, Does.Contain("\"sample_over_5ms\"").And.Contain("\"contact_over_5ms\""));
 		}
 
 		[Test]
