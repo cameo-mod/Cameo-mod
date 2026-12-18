@@ -697,6 +697,23 @@ namespace OpenRA.Mods.CA.Traits
 			"the A5 power swap and S1. The only NO-CANCEL-01 exception. Needs BbPipeline01. Off = today.")]
 		public readonly bool RefLossCancel = false;
 
+		[Desc("PROD-OPENER-01 (USER 12-18; row econ_headroom_01): production headroom opens the economy state's Surplus. Supply per window = income + the bank's share over the prod_cap horizon; ",
+			"capacity = what the busy unit queues spend on their current items (cost over build time) plus the average queue rate once per production building in flight. While every served unit ",
+			"queue is busy and supply is at least the learned multiple of the capacity, ONE new production building is admitted (then Balanced, the dwell applies). No reserve; the bank is a signal. Needs EconState. Off = PROD-FIX-01 as is.")]
+		public readonly bool EconHeadroom = false;
+
+		[Desc("PROD-OPENER-01: PRIOR of the supply-to-capacity ratio in permille that opens the headroom (knob bb.prod_headroom_enter_permille, bounds 1000-4000).")]
+		public readonly int EconHeadroomEnterPermille = 1250;
+
+		[Desc("PROD-OPENER-01: PRIOR of the ratio in permille below which a headroom Surplus ends (knob bb.prod_headroom_exit_permille, bounds 500-4000, never above the enter value).")]
+		public readonly int EconHeadroomExitPermille = 1000;
+
+		[Desc("PROD-OPENER-01: PRIOR of the weight in permille with which a production building in flight counts as one more average queue of capacity (knob bb.prod_headroom_pending_weight_permille, bounds 0-2000).")]
+		public readonly int EconHeadroomPendingWeightPermille = 1000;
+
+		[Desc("PROD-OPENER-01: PRIOR of the earliest tick at which the headroom may open (knob bb.prod_headroom_grace_ticks, bounds 0-3000; the first full window still applies).")]
+		public readonly int EconHeadroomGraceTicks = 0;
+
 		[Desc("PROD-FIX-01: PRIOR of the learned window in ticks over which the bank rise and the income are read (knob bb.econ_window_ticks, bounds 250-3000).")]
 		public readonly int EconWindowTicks = 750;
 
@@ -1650,6 +1667,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
 		public bool EconStateArmed => Info.EconState && switchesActive;
+		public bool EconHeadroomArmed => Info.EconHeadroom && switchesActive;
 		public bool DefenceQueueFirstCopiesArmed => Info.DefenceQueueFirstCopies && switchesActive;
 		public bool RefLossCancelArmed => Info.RefLossCancel && switchesActive;
 
