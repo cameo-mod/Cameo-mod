@@ -1,0 +1,212 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using OpenRA.Graphics;
+using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Dev;
+using OpenRA.Mods.Cameo.Traits.BotModules;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.Cameo.Traits
+{
+	[TraitLocation(SystemActors.World)]
+	[Desc("L3 read proof (DEV only; LEARN_READINESS_02_PLAN, gate step 4): one queued JSONL file per game, learn_read_proof_<uid>.jsonl. At load: per bot seat, the snapshot",
+		"status and hash and every knob the snapshot holds with its four scope values. At game end: every knob the seat read through the learned seam, in the LEARN_COUNCIL",
+		"step-3 shape (read, value, value_changed, clamp_hit) plus the prior, the value as played and value != prior. Record-only: no order, no synced state, no decision input.")]
+	public sealed class LearnReadProofWriterDevInfo : TraitInfo
+	{
+		public override object Create(ActorInitializer init) { return new LearnReadProofWriterDev(); }
+	}
+
+	public sealed class LearnReadProofWriterDev : IWorldLoaded, IGameOver, INotifyActorDisposing
+	{
+		internal const string Schema = "cameo-learn-read";
+
+		AiQueuedJsonlWriter writer;
+		string uid;
+		bool done;
+
+		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
+		{
+			if (!world.WorldActor.Trait<CameoLogHub>().Sink.Enabled)
+				return;
+
+			if (!AiMatchLogWriter.Eligible(world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))
+				return;
+
+			uid = world.LobbyInfo.GlobalSettings.GameUid;
+			if (!LearnAllExposure.ValidName(uid))
+				return;
+
+			try
+			{
+				writer = new AiQueuedJsonlWriter("learn_read_proof_" + uid + ".jsonl", "learn_read_proof");
+				WritePhase(world, "load");
+				writer.Flush(world.WorldTick);
+			}
+
+			// Fail closed: any fault loses the proof, never the world load.
+			catch (Exception e)
+			{
+				writer?.Close(world.WorldTick);
+				writer = null;
+				Log.Write("debug", "Learn read proof unavailable: " + e.GetType().Name);
+			}
+		}
+
+		void IGameOver.GameOver(World world)
+		{
+			if (writer == null || done)
+				return;
+
+			done = true;
+			try
+			{
+				WritePhase(world, "end");
+				writer.Flush(world.WorldTick);
+				Log.Write("debug", "Learn read proof: records=" + writer.Records + ", failed=" + writer.Failed);
+			}
+			catch (Exception e)
+			{
+				Log.Write("debug", "Learn read proof terminated: " + e.GetType().Name);
+			}
+
+			writer.Close(world.WorldTick);
+			writer = null;
+			AiLogWriteQueue.FlushSharedForGameEnd(); // bounded drain, as the sibling DEV writers do
+		}
+
+		void INotifyActorDisposing.Disposing(Actor self)
+		{
+			done = true;
+			writer?.Close(self.World.WorldTick); // hand-off only, never a drain
+			writer = null;
+		}
+
+		void WritePhase(World world, string phase)
+		{
+			foreach (var p in world.Players)
+			{
+				if (!(p.IsBot && !p.NonCombatant && !p.Spectating))
+					continue;
+
+				var module = p.PlayerActor.TraitsImplementing<LearnAllBotModule>().FirstOrDefault();
+				var seat = AiMatchLogWriter.SeatKey(world, p);
+				if (module == null)
+				{
+					writer.TryWrite(SeatRow(world, phase, seat, null, 0, 0));
+					continue;
+				}
+
+				// Load: the knobs the snapshot holds (what a read WOULD return). End: the knobs the seat actually read.
+				var knobs = phase == "load" ? module.SnapshotKnobs() : module.ReadNotes.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList();
+				var nonPrior = 0;
+				var rows = new List<string>(knobs.Count);
+				foreach (var key in knobs)
+				{
+					module.ReadNotes.TryGetValue(key, out var note);
+					rows.Add(KnobRow(world, phase, seat, module, key, note, out var differs));
+					if (differs)
+						nonPrior++;
+				}
+
+				writer.TryWrite(SeatRow(world, phase, seat, module, knobs.Count, nonPrior));
+				foreach (var row in rows)
+					writer.TryWrite(row);
+			}
+		}
+
+		string SeatRow(World world, string phase, string seat, LearnAllBotModule module, int knobs, int nonPrior)
+		{
+			var b = Start(world, "seat", phase, seat);
+			AiMatchLogWriter.AppendBoolean(b, "module", module != null);
+			if (module != null)
+			{
+				AiMatchLogWriter.AppendBoolean(b, "enabled", !module.IsTraitDisabled);
+				AiMatchLogWriter.AppendString(b, "personality", module.ReadProofPersonality);
+				AiMatchLogWriter.AppendString(b, "snapshot_status", module.LoadStatus);
+				AiMatchLogWriter.AppendString(b, "snapshot_hash", module.PolicyHash);
+				AiMatchLogWriter.AppendNumber(b, "knobs", knobs);
+				AiMatchLogWriter.AppendNumber(b, "value_differs_from_prior", nonPrior);
+				AiMatchLogWriter.AppendNumber(b, "read_knobs", module.ReadNotes.Count);
+				AiMatchLogWriter.AppendNumber(b, "read_overflow", module.ReadNoteOverflow);
+			}
+
+			b.Append('}');
+			return b.ToString();
+		}
+
+		// One knob. value_differs_from_prior: the value as played differs from the clamped prior (Resolve readers), or the learned permille is not neutral (direct readers).
+		string KnobRow(World world, string phase, string seat, LearnAllBotModule module, string key, LearnAllBotModule.LearnReadNote note, out bool differs)
+		{
+			var b = Start(world, "knob", phase, seat);
+			AiMatchLogWriter.AppendString(b, "key", key);
+			var inSnapshot = module.TryReadScopes(key, out var g, out var own, out var enemyEff, out var style, out var scoped);
+			AiMatchLogWriter.AppendBoolean(b, "in_snapshot", inSnapshot);
+			AiMatchLogWriter.AppendNumber(b, "scope_global", g);
+			AiMatchLogWriter.AppendNumber(b, "scope_own", own);
+			AiMatchLogWriter.AppendNumber(b, "scope_enemy_eff", enemyEff);
+			AiMatchLogWriter.AppendNumber(b, "scope_style", style);
+			AiMatchLogWriter.AppendNumber(b, "scope_value", scoped);
+
+			AiMatchLogWriter.AppendBoolean(b, "read", note != null);
+			if (note == null)
+			{
+				differs = scoped != LearnAllMath.One;
+				AiMatchLogWriter.AppendBoolean(b, "value_differs_from_prior", differs);
+				b.Append('}');
+				return b.ToString();
+			}
+
+			differs = note.HasResolved ? note.Resolved != Math.Clamp(note.Prior, note.Min, Math.Max(note.Min, note.Max)) : note.Permille != LearnAllMath.One;
+			AiMatchLogWriter.AppendNumber(b, "reads", note.Reads);
+			AiMatchLogWriter.AppendBoolean(b, "in_table", note.InTable);
+			AiMatchLogWriter.AppendNumber(b, "value", note.Permille);
+			AiMatchLogWriter.AppendNumber(b, "value_first", note.FirstPermille);
+			AiMatchLogWriter.AppendBoolean(b, "value_changed", note.ValueChanged);
+			AiMatchLogWriter.AppendBoolean(b, "clamp_hit", note.ClampHits > 0);
+			AiMatchLogWriter.AppendNumber(b, "clamp_hits", note.ClampHits);
+			AiMatchLogWriter.AppendBoolean(b, "resolved_by_seam", note.HasResolved);
+			if (note.HasResolved)
+			{
+				AiMatchLogWriter.AppendNumber(b, "prior", note.Prior);
+				AiMatchLogWriter.AppendNumber(b, "min", note.Min);
+				AiMatchLogWriter.AppendNumber(b, "max", note.Max);
+				AiMatchLogWriter.AppendNumber(b, "resolved", note.Resolved);
+				AiMatchLogWriter.AppendBoolean(b, "resolved_changed", note.ResolvedChanged);
+			}
+
+			AiMatchLogWriter.AppendBoolean(b, "value_differs_from_prior", differs);
+			AiMatchLogWriter.AppendNumber(b, "first_tick", note.FirstTick);
+			AiMatchLogWriter.AppendNumber(b, "last_tick", note.LastTick);
+			b.Append('}');
+			return b.ToString();
+		}
+
+		StringBuilder Start(World world, string kind, string phase, string seat)
+		{
+			var b = new StringBuilder(512);
+			AiMatchLogWriter.AppendObjectStart(b);
+			AiMatchLogWriter.AppendString(b, "schema", Schema, true);
+			AiMatchLogWriter.AppendNumber(b, "version", 1);
+			AiMatchLogWriter.AppendString(b, "kind", kind);
+			AiMatchLogWriter.AppendString(b, "phase", phase);
+			AiMatchLogWriter.AppendString(b, "game_uid", uid);
+			AiMatchLogWriter.AppendNumber(b, "tick", world.WorldTick);
+			AiMatchLogWriter.AppendString(b, "seat", seat);
+			return b;
+		}
+	}
+}
