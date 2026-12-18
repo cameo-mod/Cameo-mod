@@ -18,6 +18,11 @@ namespace OpenRA.Mods.CA.Traits
 		// RefineryLearn.Resolve; with no provider, or no learned value yet, the Info prior is used.
 		public const string GarrisonAssumedAaKnob = "air.garrison_assumed_aa_permille";
 
+		AblationLatch ablateGarrisonAa;
+
+		// Switch row garrison_aa (Fable F1): the Info flag, armed in ai.yaml, and the ablation. Off = the old anti-air counts.
+		internal bool GarrisonAaOn => Info.GarrisonAaOn && !ablateGarrisonAa.Off(Player, AblationIds.GarrisonAa);
+
 		IBotLearnedKnobs garrisonAaKnobs;
 		bool garrisonAaKnobsResolved;
 

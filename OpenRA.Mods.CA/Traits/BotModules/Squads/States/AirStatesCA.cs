@@ -48,7 +48,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					continue;
 				}
 
-				if (IsGarrisonedEnemyBuilding(unit, owner))
+				if (owner.SquadManager.GarrisonAaOn && IsGarrisonedEnemyBuilding(unit, owner))
 				{
 					owner.SquadManager.CanaryObserved(unit, "aa-gate");
 					missileUnitsCount += owner.SquadManager.GarrisonAssumedAaPermille;
@@ -105,11 +105,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (unit == null || unit.IsDead)
 					continue;
 
-				var range = AntiAirRange(unit);
-				if (range == WDist.Zero)
+				// AIR-GARRISON-AA-01 (Fable 386db810 F2): the garrison is judged before its weapons, so occupants never set its range.
+				// Static AA types keep their own weight.
+				if (owner.SquadManager.GarrisonAaOn && !owner.SquadManager.Info.StaticAntiAirTypes.Contains(unit.Info.Name) && IsGarrisonedEnemyBuilding(unit, owner))
 				{
-					// AIR-GARRISON-AA-01: an enemy garrison within DangerScanRadius is assumed anti-air (the owner is read, never the occupants).
-					if (IsGarrisonedEnemyBuilding(unit, owner) && (unit.CenterPosition - loc).HorizontalLength <= WDist.FromCells(owner.SquadManager.Info.DangerScanRadius).Length)
+					if ((unit.CenterPosition - loc).HorizontalLength <= WDist.FromCells(owner.SquadManager.Info.DangerScanRadius).Length)
 					{
 						owner.SquadManager.CanaryObserved(unit, "aa-gate");
 						missileUnitsCount += owner.SquadManager.GarrisonAssumedAaPermille;
@@ -118,7 +118,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					continue;
 				}
 
-				if ((unit.CenterPosition - loc).HorizontalLength > range.Length)
+				var range = AntiAirRange(unit);
+				if (range == WDist.Zero || (unit.CenterPosition - loc).HorizontalLength > range.Length)
 					continue;
 
 				// LC6: a unit counted toward the gate IS consumed by the decision -

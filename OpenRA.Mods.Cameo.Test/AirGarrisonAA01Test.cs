@@ -52,7 +52,36 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var src = Source(States);
 
-			Assert.That(src, Does.Contain("if (IsGarrisonedEnemyBuilding(unit, owner) && (unit.CenterPosition - loc).HorizontalLength <= WDist.FromCells(owner.SquadManager.Info.DangerScanRadius).Length)"));
+			Assert.That(src, Does.Contain("if ((unit.CenterPosition - loc).HorizontalLength <= WDist.FromCells(owner.SquadManager.Info.DangerScanRadius).Length)"));
+		}
+
+		// Fable 386db810 F2: the garrison is judged before AntiAirRange, so occupants' weapons never set the garrison's range.
+		[Test]
+		public void TheGarrisonIsJudgedBeforeItsWeaponRange()
+		{
+			var src = Source(States);
+
+			var gate = src.IndexOf("owner.SquadManager.GarrisonAaOn && !owner.SquadManager.Info.StaticAntiAirTypes.Contains(unit.Info.Name) && IsGarrisonedEnemyBuilding(unit, owner)", StringComparison.Ordinal);
+			var range = src.IndexOf("var range = AntiAirRange(unit);", StringComparison.Ordinal);
+			Assert.That(gate, Is.GreaterThan(0), "the garrison gate exists in the range counter");
+			Assert.That(range, Is.GreaterThan(gate), "AntiAirRange is read only after the garrison gate");
+		}
+
+		// Fable 386db810 F1: the switch row garrison_aa. Off = the old anti-air counts; the Info flag is false and the gate is ablatable.
+		[Test]
+		public void TheGarrisonSwitchIsAnAblatableFlagArmedInTheSixGenericBlocks()
+		{
+			var info = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCAInfo.GarrisonAA.cs");
+			Assert.That(info, Does.Contain("public readonly bool GarrisonAaOn = false;"));
+
+			var part = Source("mods/CA/Traits/BotModules/SquadManagerBotModuleCA.GarrisonAA.cs");
+			Assert.That(part, Does.Contain("internal bool GarrisonAaOn => Info.GarrisonAaOn && !ablateGarrisonAa.Off(Player, AblationIds.GarrisonAa);"));
+
+			var ids = Source("mods/CA/Traits/BotModules/BotModuleLogic/AblationIds.GarrisonAa.cs");
+			Assert.That(ids, Does.Contain("public const string GarrisonAa = \"garrison_aa\";"));
+
+			var states = Source(States);
+			Assert.That(Count(states, "owner.SquadManager.GarrisonAaOn && IsGarrisonedEnemyBuilding(unit, owner)"), Is.EqualTo(1), "the count gate in CountAntiAirUnits");
 		}
 
 		[Test]
