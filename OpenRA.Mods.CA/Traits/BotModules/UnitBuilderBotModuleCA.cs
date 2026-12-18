@@ -1960,6 +1960,8 @@ namespace OpenRA.Mods.CA.Traits
 								return true;
 							}
 						}
+						else
+							CatSkip(Info.UnitQueues[currentQueueIndex], "no_queue"); // INF-STARVE-01, DEV only: the category has no production queue, so no row in the others means not reached
 					}
 
 					return false;

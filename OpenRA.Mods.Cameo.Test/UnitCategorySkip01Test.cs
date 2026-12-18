@@ -42,7 +42,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void EveryCategorySkipReasonIsRecordedAtItsCut()
 		{
 			var ub = Source(Dir + "UnitBuilderBotModuleCA.cs");
-			foreach (var reason in new[] { "upgrade_service", "sweep_stop", "queue_covered", "no_free_slot", "first_round_deferred", "capped_out", "roll_empty", "roll_none_affordable", "ordered", "no_order", "budget_stopped", "budget_ok" })
+			foreach (var reason in new[] { "upgrade_service", "no_queue", "sweep_stop", "queue_covered", "no_free_slot", "first_round_deferred", "capped_out", "roll_empty", "roll_none_affordable", "ordered", "no_order", "budget_stopped", "budget_ok" })
 				Assert.That(ub, Does.Contain("\"" + reason + "\""), reason);
 
 			Assert.That(ub, Does.Contain("CatPass(visitGapTicks);"));

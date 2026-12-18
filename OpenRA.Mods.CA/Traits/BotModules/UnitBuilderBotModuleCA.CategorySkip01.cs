@@ -18,9 +18,11 @@ namespace OpenRA.Mods.CA.Traits
 {
 	// INF-STARVE-01 (PT1217_USER_VS_BOT_01 section 7; Orchestrator 12-18), DEV row ub_category_skip: why a production category was or was not served on a unit-builder pass.
 	// PT1217 (c03a278f, GDI seat 3): six barracks made 24 infantry and infantry_reject.csv held 0 rejects, so nothing REJECTED infantry; the category was not reached. The row is a
-	// cumulative counter per category (reason = visited | visited_round1 | upgrade_service | sweep_stop | queue_covered | no_free_slot | first_round_deferred | capped_out |
+	// cumulative counter per category (reason = visited | visited_round1 | no_queue | upgrade_service | sweep_stop | queue_covered | no_free_slot | first_round_deferred | capped_out |
 	// budget_stopped | budget_ok | roll_empty | roll_none_affordable | ordered | no_order) plus the pass cadence (passes, the largest and the summed gap between passes), written
-	// as a state row at each state dump: no per-event write, no cost on the pass. Observation only: nothing here is read by a decision. Every body exists only with
+	// as a state row at each state dump: no per-event write, no cost on the pass. no_queue = the category has no production queue (ServeCategories), so a missing row means "not reached".
+	// Only the fair-service path (FairProducerService, armed on generic) records the per-queue reasons; the legacy BuildUnit path records visited only.
+	// Observation only: nothing here is read by a decision. Every body exists only with
 	// CAMEO_DEV_LOGGING; the calls are [Conditional], so a release build drops them and their arguments.
 	public partial class UnitBuilderBotModuleCA
 	{

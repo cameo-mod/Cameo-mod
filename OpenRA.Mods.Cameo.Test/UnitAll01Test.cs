@@ -796,7 +796,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("RollExclude(a.Name, rejectedBy);"), "the reject reason of each excluded type");
 			Assert.That(u, Does.Contain("RollEmptyLog(queue.Info.Type, rollExcluded.Count > 0 ? \"all_excluded\" : \"none_listed_buildable\");"));
 			// IDLE-QUEUE F0: the DEV-only [Conditional] pick-reason note (pool_empty:no_buildable or pool_empty:cappedout, Sol F3) rides in the same block, before the row
-			Assert.That(u, Does.Contain("cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))\n\t\t\t\t{\n\t\t\t\t\tF0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout\n\t\t\t\t\tRollCappedLog(queue.Info.Type);\n\t\t\t\t\tcontinue;\n\t\t\t\t}"), "the cap skip keeps its continue");
+			Assert.That(u, Does.Contain("cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))\n\t\t\t\t{\n\t\t\t\t\tF0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout\n\t\t\t\t\tRollCappedLog(queue.Info.Type);\n\t\t\t\t\tCatSkip(category, \"capped_out\"); // INF-STARVE-01, DEV only\n\t\t\t\t\tcontinue;\n\t\t\t\t}"), "the cap skip keeps its continue");
 		}
 
 		[Test]
