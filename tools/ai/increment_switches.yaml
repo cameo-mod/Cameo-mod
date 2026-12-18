@@ -103,6 +103,7 @@ effect_classes:
   tl_blob_all: neutral                 # ARMY-BLOB-01 F1c: the quiet guard (above its floor) and guerrilla squads with no job (learned share) join the gathering blob; changes who joins, holds nothing back
   tl_engage_line: restraint            # ARMY-BLOB-01 F1d: a due team push waits (inside the push bar, bounded by its timeout) while the blob is below the learned engage line over the observed enemy at the target; all-in never waits
   rush_escort_hold: restraint          # RUSH-ESCORT-HOLD F1 (Fable review 12-18): a rush leader waits for a trailing escort at most the learned max hold; the timer restarts when the need clears. Off = no escort hold
+  air_scout: capability   # AIR-SCOUT-01: a helicopter with no frontline or target scouts the enemy base (fog-honest) instead of idling. Off = it idles as before.
   sq_rank_enforce: restraint           # ARMY-ONE-ISSUER-01 B1: refuses three takes (site 7 from an ally defender unless the core falls, the breaker from a defender, a guard-lent unit by anything but its order or a defender); holds those units where they are
   sq_one_issuer: restraint             # ARMY-ONE-ISSUER-01 B2: the order gate drops a listed issuer's (SendUnitToAttack) order for a unit a squad-manager duty holds; the unit stays with its duty
   ER_route_retry: restraint            # FIX-C7 (b): a refused capture site is not route-checked again until its learned wait ends; one retry per pass; nothing is ordered or refused
@@ -800,6 +801,9 @@ groups:
   rush_escort_hold:                  # RUSH-ESCORT-HOLD (Fable review F1, 12-18). Armed in ai.yaml (six generic blocks). Off = a rush leader never holds for an escort; the hold is bounded by the learned max hold and restarts when the need clears (F5).
     SquadManagerBotModuleCA:
       RushEscortHold: true
+  air_scout:                         # AIR-SCOUT-01 (USER 12-14). Armed in ai.yaml (six generic blocks). Off = a helicopter with no frontline or target idles as before.
+    SquadManagerBotModuleCA:
+      AirScoutOn: true
   sq_rank_enforce:                   # ARMY-ONE-ISSUER-01 B1 (design 02 705f1711, Fable C1/N1-N3). No code dependency (the lend rule acts only while a team order is open). Off = every take as before, no duty map.
     SquadManagerBotModuleCA:
       SqRankEnforce: true

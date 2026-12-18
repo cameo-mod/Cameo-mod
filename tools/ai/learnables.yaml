@@ -2478,3 +2478,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    air.scout_aim_ticks:
+        rank: 351
+        name: "Ticks a helicopter scout aim is kept before the squad re-aims (AIR-SCOUT-01, rank 351; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.AirScoutThreat.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.AirScout.cs:SquadManagerBotModuleCAInfo
+        knob: ScoutAimTicks
+        bounds: min=300,max=3000,safety_floor=300,unit=ticks
+        prior: 900
+        feature_schema: S.air_scout_rows,E.outcome,personality
+        credit_metric: air_scout_exit_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: air_scout
+        state: wired_inert_without_provider

@@ -12,22 +12,36 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Traits;
-using OpenRA.Primitives;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
-	// AIR-SCOUT-01 (USER 12-14: helicopters scout the enemy base, fog-honest, never idle before or after the scout). A helicopter
-	// squad with no frontline and no target scouts instead of idling. The aim is an unexplored frontier cell (a cell the bot's own
-	// shroud has not explored, next to one it has): the frontier nearest an enemy building the bot can see now, else the frontier
-	// farthest from the squad. No hidden enemy is read.
-	// Threat (Orchestrator, USER rule: threat map everywhere, garrisons count as AA): an aim cell must carry no remembered threat and no
-	// visible anti-air, and its route must be a threat-routed path or a clean direct line. A scout that flies into known AA is a loss.
-	// After the aim is reached a new one is picked, so the squad never sits.
+	// AIR-SCOUT-01 (USER 12-14: helicopters scout the enemy base, fog-honest, and never sit idle before or after the scout).
+	// A helicopter squad with no frontline and no target scouts instead of idling (switch row air_scout; off = idle as before).
+	// The aim, in order:
+	//   1. an unexplored public start (the start cells the tank sneak infers; read once at load),
+	//   2. the frontier cell nearest a visible enemy building (IsNotHiddenUnit only),
+	//   3. the frontier cell nearest the squad.
+	// The frontier is unexplored in-bounds cells that border an explored cell, cached per state and pruned as cells are seen.
+	// An aim with remembered threat, or with visible AA over it, is never picked; its path is threat-routed or a clean direct line.
+	// One route search per re-aim, never per candidate. An aim is done once its cell is explored (seen) or its learned time runs out;
+	// the aim just left is skipped. With no safe aim the squad goes home once and waits a hold before the next pick, and a frontline
+	// (a CAS anchor squad) hands the squad back to the Gunship state.
 	class AirScoutStateCA : AirStateBaseCA, IState
 	{
+		// Perf budgets, not behaviour values: a no-aim pick waits this many ticks before it tries again, and a stuck unit is sent
+		// its path again at most this often.
+		const int NoAimRetryTicks = 150;
+		const int ReissueTicks = 25;
+
 		CPos? aim;
+		CPos? abandoned;
+		int aimTick;
+		int nextPickTick;
+		int lastIssueTick;
+		bool returnedToPool;
 		List<CPos> path = new();
+		List<CPos> frontierCache;
 
 		public void Activate(SquadCA owner) { }
 
@@ -42,8 +56,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
-			// A target found on the way is taken like the generic air wing would take it.
-			var target = FindDefenselessTarget(owner);
+			// A frontline exists: the Gunship state attaches the squad to it, as before.
+			if (FrontlineAnchor(owner) != null)
+			{
+				owner.FuzzyStateMachine.ChangeState(owner, new GunshipCASStateCA(), true);
+				return;
+			}
+
+			// Enemy aircraft on the way are taken as the generic air wing takes them (air-to-air, visible only).
+			var target = FindAirTarget(owner);
 			if (target != null)
 			{
 				owner.TargetActor = target;
@@ -51,33 +72,75 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
-			var map = owner.World.Map;
-			var radius = WDist.FromCells(owner.SquadManager.Info.DangerScanRadius).Length;
-
-			if (aim == null || owner.Units.All(a => a.Actor.IsDead || (a.Actor.CenterPosition - map.CenterOfCell(aim.Value)).HorizontalLength <= radius))
+			var now = owner.World.WorldTick;
+			if (aim != null)
 			{
-				if (!PickAim(owner))
-					return;
+				var explored = owner.SquadManager.Player.Shroud.IsExplored(aim.Value);
+				var timedOut = now - aimTick >= owner.SquadManager.ScoutAimTicks;
+				if (!explored && !timedOut)
+				{
+					// Still on the way: units that stopped short are sent the path again, throttled.
+					if (now - lastIssueTick >= ReissueTicks)
+						IssuePath(owner, true);
 
-				IssuePath(owner);
+					return;
+				}
+
+				abandoned = aim;
+				aim = null;
+			}
+
+			if (now < nextPickTick)
+				return;
+
+			if (!PickAim(owner))
+			{
+				// No safe aim: home once, then a hold before the next pick, so the squad is never left without an order.
+				nextPickTick = now + NoAimRetryTicks;
+				if (!returnedToPool)
+				{
+					returnedToPool = true;
+					Retreat(owner, flee: false, rearm: true, repair: true);
+				}
+
 				return;
 			}
 
-			// Still on the way: a unit that stopped short gets the path again, the aim is kept.
-			var aimPos = map.CenterOfCell(aim.Value);
-			if (owner.Units.Any(a => !a.Actor.IsDead && a.Actor.CurrentActivity == null && (a.Actor.CenterPosition - aimPos).HorizontalLength > radius))
-				IssuePath(owner);
+			returnedToPool = false;
+			aimTick = now;
+			IssuePath(owner, false);
 		}
 
-		// Threat-routed path for the whole squad: the route waypoints (if the squad has one), then the aim.
-		void IssuePath(SquadCA owner)
+		// Queues the path: the first waypoint replaces the current order, the rest and the aim are appended. With stoppedOnly, only
+		// units with no activity that are still short of the aim are sent again.
+		void IssuePath(SquadCA owner, bool stoppedOnly)
 		{
+			lastIssueTick = owner.World.WorldTick;
+			var aimPos = owner.World.Map.CenterOfCell(aim.Value);
+			var radius = (long)WDist.FromCells(owner.SquadManager.Info.DangerScanRadius).Length;
+			var radiusSq = radius * radius;
 			foreach (var a in owner.Units)
+			{
+				if (stoppedOnly && (a.Actor.IsDead || a.Actor.CurrentActivity != null || (a.Actor.CenterPosition - aimPos).HorizontalLengthSquared <= radiusSq))
+					continue;
+
 				for (var i = 0; i < path.Count; i++)
 					owner.Bot.QueueOrder(new Order("Move", a.Actor, Target.FromCell(owner.World, path[i]), i != 0));
+			}
 		}
 
-		// Picks the aim and its path. False when no safe aim exists this tick (the squad keeps its current aim).
+		// The frontline the Gunship state would attach to: the largest ground-combat squad, as in GunshipCASStateCA.
+		static SquadCA FrontlineAnchor(SquadCA owner)
+		{
+			return owner.SquadManager.Squads
+				.Where(s => s.IsValid && s != owner &&
+					(s.Type == SquadCAType.Rush || s.Type == SquadCAType.Protection ||
+					 s.Type == SquadCAType.FireSupport || s.Type == SquadCAType.Guerrilla ||
+					 s.Type == SquadCAType.Artillery))
+				.MaxByOrDefault(s => s.Units.Count);
+		}
+
+		// Picks the aim and its path. False when no safe aim exists this pick.
 		bool PickAim(SquadCA owner)
 		{
 			var picked = ScoutAim(owner);
@@ -89,14 +152,78 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return true;
 		}
 
-		// The scout aim and its path. Remembered threat and visible AA both veto a cell; the route must be threat-routed or the direct line
-		// must be clean. With no frontier left the squad takes a random strike-grid cell, so it still moves.
+		// The aim by priority, then one route check for the chosen cell only.
 		(CPos Cell, List<CPos> Path)? ScoutAim(SquadCA owner)
 		{
 			var map = owner.World.Map;
 			var shroud = owner.SquadManager.Player.Shroud;
 			var leader = owner.Units[0].Actor;
 			var leaderCell = map.CellContaining(leader.CenterPosition);
+			var skip = abandoned;
+
+			bool Usable(CPos c) => map.Contains(c) && !shroud.IsExplored(c) && (!skip.HasValue || skip.Value != c) && owner.SquadManager.RememberedThreatAt(c) == 0;
+
+			CPos? chosen = null;
+
+			// 1. An unexplored public start, nearest first.
+			foreach (var s in owner.SquadManager.PublicStartCells())
+				if (Usable(s) && (!chosen.HasValue || (s - leaderCell).LengthSquared < (chosen.Value - leaderCell).LengthSquared))
+					chosen = s;
+
+			// 2 and 3. The frontier, nearest the visible enemy building that steers the scout, else nearest the squad. The cache is
+			// built once per state and pruned on each pick, so a pick reads it and does not scan the map again unless it is empty.
+			if (!chosen.HasValue)
+			{
+				frontierCache ??= BuildFrontier(owner);
+				frontierCache.RemoveAll(c => !map.Contains(c) || shroud.IsExplored(c));
+				if (frontierCache.Count == 0)
+					frontierCache = BuildFrontier(owner);
+
+				var steer = VisibleEnemyBuildingCell(owner, leaderCell) ?? leaderCell;
+				foreach (var c in frontierCache)
+					if (Usable(c) && (!chosen.HasValue || (c - steer).LengthSquared < (chosen.Value - steer).LengthSquared))
+						chosen = c;
+			}
+
+			if (!chosen.HasValue)
+			{
+				var grid = owner.SquadManager.airStrikeGrid;
+				if (grid == null || grid.Length == 0)
+					return null;
+
+				chosen = grid[BotRng.For(owner.Bot, nameof(AirScoutStateCA)).Next(0, grid.Length)];
+			}
+
+			var route = owner.SquadManager.RouteAroundThreat(leader, chosen.Value);
+			if (!SafeAim(owner, chosen.Value, route))
+				return null;
+
+			return (chosen.Value, RoutedPath(route, chosen.Value));
+		}
+
+		// The cell of the visible enemy building nearest the squad, or null when none is visible.
+		static CPos? VisibleEnemyBuildingCell(SquadCA owner, CPos from)
+		{
+			var map = owner.World.Map;
+			CPos? nearest = null;
+			foreach (var a in owner.World.Actors)
+			{
+				if (a.IsDead || !a.Info.HasTraitInfo<BuildingInfo>() || owner.SquadManager.Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !owner.SquadManager.IsNotHiddenUnit(a))
+					continue;
+
+				var c = map.CellContaining(a.CenterPosition);
+				if (!nearest.HasValue || (c - from).LengthSquared < (nearest.Value - from).LengthSquared)
+					nearest = c;
+			}
+
+			return nearest;
+		}
+
+		// The unexplored in-bounds cells that border an explored cell: the frontier the squad can scout.
+		static List<CPos> BuildFrontier(SquadCA owner)
+		{
+			var map = owner.World.Map;
+			var shroud = owner.SquadManager.Player.Shroud;
 
 			bool NeighbourExplored(CPos c)
 			{
@@ -108,48 +235,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return false;
 			}
 
-			var frontier = map.AllCells
-				.Where(c => !shroud.IsExplored(c) && NeighbourExplored(c) && owner.SquadManager.RememberedThreatAt(c) == 0)
-				.ToList();
-
-			if (frontier.Count == 0)
-			{
-				var grid = owner.SquadManager.airStrikeGrid;
-				if (grid == null || grid.Length == 0)
-					return null;
-
-				var cell = grid.Random(owner.Random);
-				var gridRoute = owner.SquadManager.RouteAroundThreat(leader, cell);
-				if (!SafeAim(owner, cell, gridRoute))
-					return null;
-
-				return (cell, RoutedPath(gridRoute, cell));
-			}
-
-			var visibleEnemyCells = owner.World.Actors
-				.Where(a => !a.IsDead && a.Info.HasTraitInfo<BuildingInfo>() && owner.SquadManager.Player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && owner.SquadManager.IsNotHiddenUnit(a))
-				.Select(a => map.CellContaining(a.CenterPosition))
-				.ToList();
-
-			// Nearest-first order of the candidates; the first one that passes the threat checks wins.
-			var ordered = frontier.OrderByDescending(c => (c - leaderCell).LengthSquared).AsEnumerable();
-			if (visibleEnemyCells.Count > 0)
-			{
-				var nearestEnemy = visibleEnemyCells.MinBy(e => (e - leaderCell).LengthSquared);
-				ordered = frontier.OrderBy(c => (c - nearestEnemy).LengthSquared);
-			}
-
-			foreach (var cell in ordered)
-			{
-				var route = owner.SquadManager.RouteAroundThreat(leader, cell);
-				if (SafeAim(owner, cell, route))
-					return (cell, RoutedPath(route, cell));
-			}
-
-			return null;
+			return map.AllCells.Where(c => map.Contains(c) && !shroud.IsExplored(c) && NeighbourExplored(c)).ToList();
 		}
 
-		// An aim is safe when no visible AA covers it and the path is threat-routed or a clean direct line.
+		// An aim is safe when no visible AA covers it and its path is threat-routed or a clean direct line.
 		bool SafeAim(SquadCA owner, CPos cell, List<CPos> route)
 		{
 			var map = owner.World.Map;
