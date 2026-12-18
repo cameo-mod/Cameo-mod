@@ -2834,7 +2834,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "18000",
+        "damage": "8000",
         "falloff": "100, 82, 61, 38, 0",
         "spread": "55",
         "tag": "BulletChem_Light",
@@ -2861,7 +2861,7 @@
       "armament_name": "garrisoned",
       "damage_warheads": [
        {
-        "damage": "18000",
+        "damage": "8000",
         "falloff": "100, 82, 61, 38, 0",
         "spread": "55",
         "tag": "BulletChem_Light",

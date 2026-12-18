@@ -4212,7 +4212,7 @@
       "burstdelays": "2",
       "damage_warheads": [
        {
-        "damage": "560",
+        "damage": "4000",
         "falloff": "100, 0",
         "percentage_denominator": "10000",
         "spread": "100",
@@ -4243,7 +4243,7 @@
       "burstdelays": "2",
       "damage_warheads": [
        {
-        "damage": "560",
+        "damage": "4000",
         "falloff": "100, 0",
         "percentage_denominator": "10000",
         "spread": "100",
@@ -4651,14 +4651,14 @@
      {
       "damage_warheads": [
        {
-        "damage": "207030",
+        "damage": "40000",
         "falloff": "100, 0",
         "spread": "1",
         "tag": "CannonAP_Heavy",
         "type": "AreaDamage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -4666,7 +4666,7 @@
         "type": "AreaDamagePercentage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -4674,7 +4674,7 @@
         "type": "AreaDamagePercentage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -4682,7 +4682,7 @@
         "type": "AreaDamagePercentage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -4690,7 +4690,7 @@
         "type": "AreaDamagePercentage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -4717,14 +4717,14 @@
       "armament_name": "garrisoned",
       "damage_warheads": [
        {
-        "damage": "207030",
+        "damage": "40000",
         "falloff": "100, 0",
         "spread": "1",
         "tag": "CannonAP_Heavy",
         "type": "AreaDamage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -4732,7 +4732,7 @@
         "type": "AreaDamagePercentage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -4740,7 +4740,7 @@
         "type": "AreaDamagePercentage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -4748,7 +4748,7 @@
         "type": "AreaDamagePercentage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -4756,7 +4756,7 @@
         "type": "AreaDamagePercentage"
        },
        {
-        "damage": "103",
+        "damage": "20",
         "falloff": "100, 0",
         "percentage_denominator": "2500",
         "spread": "1",
@@ -7266,6 +7266,30 @@
      "Promotions"
     ]
    },
+   "ra1_soviets_promotion_madtank": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "PromotionUpgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "Unlock M.A.D. Tank",
+    "prerequisites": [
+     "~ra1_soviets_constructionyard",
+     "!ra1_soviets_promotion_madtank",
+     "ra1_soviets_promotion_mammothtanktargetingcomputer",
+     "rank1"
+    ],
+    "queue": [
+     "Promotions"
+    ]
+   },
    "ra1_soviets_promotion_mammothtanktargetingcomputer": {
     "build_limit": {
      "src": "inherited",
@@ -7284,30 +7308,6 @@
      "~ra1_soviets_constructionyard",
      "!ra1_soviets_promotion_mammothtanktargetingcomputer",
      "ra1_soviets_promotion_superspyplane",
-     "rank1"
-    ],
-    "queue": [
-     "Promotions"
-    ]
-   },
-   "ra1_soviets_promotion_monstertank": {
-    "build_limit": {
-     "src": "inherited",
-     "v": "1"
-    },
-    "buildable": true,
-    "design": {
-     "class_anchor": null,
-     "special": null,
-     "subtype": "PromotionUpgrade",
-     "tech_tier": null,
-     "unit_class": null
-    },
-    "name": "Unlock Monster Tank",
-    "prerequisites": [
-     "~ra1_soviets_constructionyard",
-     "!ra1_soviets_promotion_monstertank",
-     "ra1_soviets_promotion_mammothtanktargetingcomputer",
      "rank1"
     ],
     "queue": [
@@ -7798,7 +7798,6 @@
     "name": "Unlock Heatray Tank",
     "prerequisites": [
      "~ra1_soviets_techcenter",
-     "~ra1_soviets_radardome",
      "~ra1_soviets_doctrine_nuclearwar",
      "!ra1_soviets_upgrade_heatraytank"
     ],
@@ -9699,7 +9698,8 @@
     "name": "Heatray Tank",
     "prerequisites": [
      "~ra1_soviets_warfactory",
-     "ra1_soviets_upgrade_heatraytank"
+     "ra1_soviets_radardome",
+     "~ra1_soviets_upgrade_heatraytank"
     ],
     "queue": [
      "Vehicle",
@@ -10146,6 +10146,168 @@
      "v": "12"
     }
    },
+   "ra1_soviets_katyusha": {
+    "armaments": [
+     {
+      "burst": "4",
+      "burstdelays": "5",
+      "damage_warheads": [
+       {
+        "damage": "24000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "150",
+        "tag": "MissileHE_Medium_Flat",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "minrange": "1920",
+      "pricing": true,
+      "range": "9595",
+      "reloaddelay": "115",
+      "requires": "!ra1_soviets_upgrade_scorchedearth",
+      "slot": "Armament",
+      "versus_templates": [
+       "^Warhead_Demolition_Light",
+       "^Projectile_Grenade_Light",
+       "^Effect_Demolition_Light"
+      ],
+      "warheads": [
+       "^Warhead_Demolition_Light"
+      ],
+      "weapon": "ra1_soviets_katyusha_v1rockets",
+      "weapon_class_source": "template"
+     },
+     {
+      "burst": "4",
+      "burstdelays": "5",
+      "damage_warheads": [
+       {
+        "damage": "24000",
+        "falloff": "100, 76, 57, 43, 31, 17, 0",
+        "spread": "338",
+        "tag": "Thermobaric_Heavy",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4",
+        "falloff": null,
+        "spread": "200",
+        "tag": "MediumMissilePercentage",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "4",
+        "falloff": "100, 50, 33, 25, 20",
+        "spread": "200",
+        "tag": "GrenadePercentage",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "4",
+        "falloff": "111, 33, 11, 3",
+        "spread": "500",
+        "tag": "HeavyFlameWeaponPercentage",
+        "type": "AreaDamagePercentage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
+      "design_weapon_class": 1.25,
+      "minrange": "1920",
+      "pricing": true,
+      "range": "9595",
+      "reloaddelay": "115",
+      "requires": "ra1_soviets_upgrade_scorchedearth",
+      "slot": "Armament@Upgrade",
+      "versus_templates": [
+       "^Warhead_Thermobaric_Heavy",
+       "^Effect_AlliedTigerCannon",
+       "^Effect_Flame_Heavy"
+      ],
+      "warheads": [
+       "^Warhead_Thermobaric_Heavy"
+      ],
+      "weapon": "ra1_soviets_katyusha_v1rocketsthermobaric",
+      "weapon_class_source": "template"
+     }
+    ],
+    "armor": {
+     "src": "inherited",
+     "v": "Light"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Valued.Cost",
+     "v": "850"
+    },
+    "design": {
+     "category": "Vehicles",
+     "class_anchor": "artillery",
+     "special": 1.0,
+     "subtype": "Artillery",
+     "tech_tier": 1.0,
+     "unit_class": 0.5
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Health.HP",
+     "v": "25000"
+    },
+    "integrity_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "name": "Katyusha",
+    "prerequisites": [
+     "~ra1_soviets_warfactory",
+     "ra1_soviets_radardome",
+     "~!ra1_soviets_doctrine_heavyarmor"
+    ],
+    "queue": [
+     "Vehicle",
+     "RAVehicle"
+    ],
+    "repairable_hp_per_step": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "1250"
+    },
+    "resolved_firepower_modifiers": [
+     {
+      "modifier": 50,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@GlobalBuffs",
+      "types": []
+     }
+    ],
+    "self_heal_step": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "10"
+    },
+    "shield_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_init_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "sight": {
+     "src": "inherited",
+     "v": "9000"
+    },
+    "speed": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Mobile.Speed",
+     "v": "100"
+    },
+    "turn_speed": {
+     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Mobile.TurnSpeed",
+     "v": "20"
+    }
+   },
    "ra1_soviets_kotinnucleartank": {
     "armaments": [
      {
@@ -10324,16 +10486,17 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Health.HP",
-     "v": "300000"
+     "v": "3000000"
     },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
     },
-    "name": "MAD Tank",
+    "name": "M.A.D. Tank",
     "prerequisites": [
      "~ra1_soviets_warfactory",
-     "ra1_soviets_techcenter"
+     "ra1_soviets_techcenter",
+     "~ra1_soviets_promotion_madtank"
     ],
     "queue": [
      "Vehicle",
@@ -10341,7 +10504,7 @@
     ],
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "15000"
+     "v": "150000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -10353,7 +10516,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "120"
+     "v": "1200"
     },
     "shield_flat": {
      "src": "inherited",
@@ -12490,7 +12653,8 @@
     "name": "Tesla Tank",
     "prerequisites": [
      "~ra1_soviets_warfactory",
-     "ra1_soviets_radardome"
+     "ra1_soviets_radardome",
+     "~!ra1_soviets_upgrade_heatraytank"
     ],
     "queue": [
      "Vehicle",
@@ -12535,168 +12699,6 @@
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Mobile.TurnSpeed",
      "v": "16"
-    }
-   },
-   "ra1_soviets_katyusha": {
-    "armaments": [
-     {
-      "burst": "4",
-      "burstdelays": "5",
-      "damage_warheads": [
-       {
-        "damage": "24000",
-        "falloff": "100, 45, 15, 0",
-        "spread": "150",
-        "tag": "MissileHE_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "minrange": "1920",
-      "pricing": true,
-      "range": "9595",
-      "reloaddelay": "115",
-      "requires": "!ra1_soviets_upgrade_scorchedearth",
-      "slot": "Armament",
-      "versus_templates": [
-       "^Warhead_Demolition_Light",
-       "^Projectile_Grenade_Light",
-       "^Effect_Demolition_Light"
-      ],
-      "warheads": [
-       "^Warhead_Demolition_Light"
-      ],
-      "weapon": "ra1_soviets_katyusha_v1rockets",
-      "weapon_class_source": "template"
-     },
-     {
-      "burst": "4",
-      "burstdelays": "5",
-      "damage_warheads": [
-       {
-        "damage": "24000",
-        "falloff": "100, 76, 57, 43, 31, 17, 0",
-        "spread": "338",
-        "tag": "Thermobaric_Heavy",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "4",
-        "falloff": null,
-        "spread": "200",
-        "tag": "MediumMissilePercentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "4",
-        "falloff": "100, 50, 33, 25, 20",
-        "spread": "200",
-        "tag": "GrenadePercentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "4",
-        "falloff": "111, 33, 11, 3",
-        "spread": "500",
-        "tag": "HeavyFlameWeaponPercentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
-      "design_weapon_class": 1.25,
-      "minrange": "1920",
-      "pricing": true,
-      "range": "9595",
-      "reloaddelay": "115",
-      "requires": "ra1_soviets_upgrade_scorchedearth",
-      "slot": "Armament@Upgrade",
-      "versus_templates": [
-       "^Warhead_Thermobaric_Heavy",
-       "^Effect_AlliedTigerCannon",
-       "^Effect_Flame_Heavy"
-      ],
-      "warheads": [
-       "^Warhead_Thermobaric_Heavy"
-      ],
-      "weapon": "ra1_soviets_katyusha_v1rocketsthermobaric",
-      "weapon_class_source": "template"
-     }
-    ],
-    "armor": {
-     "src": "inherited",
-     "v": "Light"
-    },
-    "buildable": true,
-    "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Valued.Cost",
-     "v": "850"
-    },
-    "design": {
-     "category": "Vehicles",
-     "class_anchor": "artillery",
-     "special": 1.0,
-     "subtype": "Artillery",
-     "tech_tier": 1.0,
-     "unit_class": 0.5
-    },
-    "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Health.HP",
-     "v": "25000"
-    },
-    "integrity_pct": {
-     "src": "inherited",
-     "v": "100"
-    },
-    "name": "Katyusha",
-    "prerequisites": [
-     "~ra1_soviets_warfactory",
-     "ra1_soviets_radardome",
-     "~!ra1_soviets_doctrine_heavyarmor"
-    ],
-    "queue": [
-     "Vehicle",
-     "RAVehicle"
-    ],
-    "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "1250"
-    },
-    "resolved_firepower_modifiers": [
-     {
-      "modifier": 50,
-      "src": "inherited",
-      "trait": "FirepowerMultiplier@GlobalBuffs",
-      "types": []
-     }
-    ],
-    "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "10"
-    },
-    "shield_flat": {
-     "src": "inherited",
-     "v": "0"
-    },
-    "shield_init_flat": {
-     "src": "inherited",
-     "v": "0"
-    },
-    "shield_pct": {
-     "src": "inherited",
-     "v": "100"
-    },
-    "sight": {
-     "src": "inherited",
-     "v": "9000"
-    },
-    "speed": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Mobile.Speed",
-     "v": "100"
-    },
-    "turn_speed": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Mobile.TurnSpeed",
-     "v": "20"
     }
    },
    "ra1_soviets_v2rocketlauncher": {
