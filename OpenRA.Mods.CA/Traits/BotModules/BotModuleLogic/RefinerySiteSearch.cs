@@ -129,6 +129,9 @@ namespace OpenRA.Mods.CA.Traits
 			public bool McvOverlap;
 			public int? FirstFind;
 			public bool SelfCancelled;
+
+			// REF-SITELESS-01: the held refinery has no legal cell yet (the need-field-reach signal of the crawl planner).
+			public bool NeedsFieldReach;
 			public readonly Dictionary<CPos, int> LastIllegal = new();
 
 			public int Units;
@@ -157,6 +160,9 @@ namespace OpenRA.Mods.CA.Traits
 		// REF-DEMAND-01: the law of the running Pump — the spacing source of every legality check made in it.
 		IBotExpansionTargetProvider pumpLaw;
 
+		// REF-SITELESS-01: the learned knobs of this player (the hold window), read once.
+		IBotLearnedKnobs siteKnobs;
+
 		public RefinerySiteSearch(BaseBuilderBotModuleCA baseBuilder, World world, Player player, IResourceLayer resourceLayer)
 		{
 			this.baseBuilder = baseBuilder;
@@ -164,6 +170,21 @@ namespace OpenRA.Mods.CA.Traits
 			this.player = player;
 			this.resourceLayer = resourceLayer;
 		}
+
+		// REF-SITELESS-01 (ruling A): a finished refinery holds the Building queue for the learned window only (prior 250 ticks; USER: the queue never stays
+		// empty, holds are never a stop reason). The learned value is RefinerySitelessHoldTicks in the registry (ref.siteless_hold_ticks).
+		public const string SitelessHoldKnob = "RefinerySitelessHoldTicks";
+		public const int SitelessHoldPrior = 250, MinSitelessHold = 60, MaxSitelessHold = 2000;
+
+		int SitelessHoldWindow()
+		{
+			siteKnobs ??= player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			return RefineryLearn.Resolve(siteKnobs, SitelessHoldKnob, SitelessHoldPrior, MinSitelessHold, MaxSitelessHold);
+		}
+
+		/// <summary>REF-SITELESS-01: true while a held refinery has no legal cell. The crawl planner reads it (CRAWL-REACH: reach the valuable fields);
+		/// it clears on the first candidate or the placement.</summary>
+		public bool NeedsFieldReach => episodes.Any(x => x.NeedsFieldReach);
 
 		/// <summary>Open episodes (tests and DEV records).</summary>
 		public int OpenEpisodes => episodes.Count;
@@ -324,6 +345,20 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (e.SelfCancelled)
 				return;
+
+			// REF-SITELESS-01: after the learned window the READY refinery stops blocking the Building queue (Item.Hold); the search keeps running and a found
+			// cell is placed as before. The cancel still waits for the sec 3.6 certificate. A held refinery with no candidate raises the need-field-reach flag.
+			if (e.ReadyTick is { } readySince && !e.Item.Held)
+			{
+				var window = SitelessHoldWindow();
+				if (now - readySince >= window)
+				{
+					e.Item.Hold(true);
+					Dev(e, now, "hold", $"ready_age={now - readySince} window={window} candidates={e.Best.Count} outstanding={(e.Outstanding != null ? 1 : 0)}");
+				}
+			}
+
+			e.NeedsFieldReach = e.Item.Held && e.Best.Count == 0 && e.Outstanding == null;
 
 			// Once an observed MCV-to-yard binding exists, the normal queue path owns the first
 			// refinery so it can enforce the exact leased field and its bounded retry policy.
