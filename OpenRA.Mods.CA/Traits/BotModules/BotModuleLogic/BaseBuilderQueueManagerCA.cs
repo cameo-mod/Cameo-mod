@@ -1703,6 +1703,8 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					KeepPendingAnywhere(queue, currentBuilding, type);
 					PlaceAnywhereLog("search_deferred", currentBuilding.Item, null, false);
+					if (IsRefineryItem(currentBuilding.Item))
+						RefineryExitLog("anywhere_deferred", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "");
 					return false;
 				}
 
@@ -1728,6 +1730,8 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					KeepPendingAnywhere(queue, currentBuilding, type);
 					PlaceAnywhereLog("search_continues", currentBuilding.Item, null, false);
+					if (IsRefineryItem(currentBuilding.Item))
+						RefineryExitLog("anywhere_continues", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "");
 					return false;
 				}
 				else
@@ -1738,7 +1742,28 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)
+			{
+				if (IsRefineryItem(currentBuilding.Item))
+					RefineryExitLog("preferred_incomplete", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "");
 				return false;
+			}
+
+			// PROTOSS-STALL-FIX-01: a handed-off READY refinery whose retries are spent, and whose whole-area pass ran to
+			// its end with no legal cell, is cancelled and refunded so the queue moves on. The proof is that pass, not a budget.
+			if (location == null && !refineryDefers && plugInfo == null && PlaceAnywhereOn && IsRefineryItem(currentBuilding.Item)
+				&& RefineryWholeAreaCancel(queue, currentBuilding))
+			{
+				if (NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))
+				{
+					RefineryExitLog("whole_area_cancel", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "no_legal_cell");
+					RefineryCancelRefund(bot, queue, currentBuilding);
+					return false;
+				}
+
+				RefineryExitLog("whole_area_cancel_withheld", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "no_legal_cell");
+				RefineryHold(queue, currentBuilding, type);
+				return false;
+			}
 
 			if (location == null)
 			{
@@ -2118,6 +2143,10 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// Are we able to build this?
 				if (!actors.Contains(actor.Name))
+					return false;
+
+				// PROTOSS-STALL-FIX-01 F1: a refinery cancelled for no legal cell stays out of the pick until its ban ends.
+				if (baseBuilder.Info.RefineryTypes.Contains(actor.Name) && NoSpaceBanned(actor.Name))
 					return false;
 
 				if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(actor.Name)
