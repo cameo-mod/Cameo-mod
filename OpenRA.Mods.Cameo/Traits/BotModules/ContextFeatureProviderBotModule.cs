@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using OpenRA.Graphics;
 using OpenRA.Mods.CA;
 using OpenRA.Mods.CA.Traits.BotModules;
@@ -83,8 +84,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		BotTakeoverTracker takeover;
 		bool eligibleAtWorldLoad;
+#if CAMEO_DEV_LOGGING
 		IAiSeenProfileSource seenSource;
+#endif
 		ContextFeatureVector mapFeatures;
+#if CAMEO_DEV_LOGGING
+		bool mapFailureRowWritten;
+#endif
 		int regionCount;
 
 		public ContextFeatureProviderBotModule(Actor self, ContextFeatureProviderBotModuleInfo info)
@@ -118,8 +124,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return;
 
 				takeover = w.WorldActor.TraitOrDefault<BotTakeoverTracker>();
+#if CAMEO_DEV_LOGGING
+				// MAPFEAT-LOG-01: the seen memory has no release consumer, so it is enabled only in DEV (a release game never samples it).
 				seenSource = w.WorldActor.TraitOrDefault<IAiSeenProfileSource>();
 				seenSource?.EnableSeenMemory();
+#endif
 
 				var ground = LocomotorFor(w, Info.GroundLocomotors, IsGroundCapable);
 				var naval = LocomotorFor(w, Info.NavalLocomotors, IsNavalCapable);
@@ -135,10 +144,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			});
 		}
 
+#if CAMEO_DEV_LOGGING
 		int featurePhase = -1;
+#endif
 
 		void IBotTick.BotTick(IBot bot)
 		{
+#if !CAMEO_DEV_LOGGING
+			// MAPFEAT-LOG-01: the opponent sampling feeds only the DEV context rows (IBotOpponentFeatures has no release consumer), so a release game pays no per-tick cost for it.
+			return;
+#else
 			if (!eligibleAtWorldLoad || IsTraitDisabled)
 				return;
 			var clock = BotVisitClock.Of(bot);
@@ -160,6 +175,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			DrainPending(tick);
+#endif
 		}
 
 		void IGameOver.GameOver(World w)
@@ -346,12 +362,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					eligible.Length > 0 ? eligible.Length : null, teamCount > 0 ? teamCount : null,
 					spreaders, pois); // corridors + defence arc stay null => those fields honestly missing.
 			}
-			catch
+			catch (Exception e)
 			{
+				// The all-missing vector is the safe fallback. In DEV the failure is named once per seat, so an all-missing vector is never silent (MAPFEAT-LOG-01).
 				mapFeatures = null;
+#if CAMEO_DEV_LOGGING
+				if (!mapFailureRowWritten)
+				{
+					mapFailureRowWritten = true;
+					EnqueueRow(JsonSerializer.Serialize(new { row = "map_features_failed", exception = e.GetType().Name, message = Truncate(e.Message, 200) }));
+				}
+#endif
 			}
 		}
 
+#if CAMEO_DEV_LOGGING
 		void SampleCensuses(int tick)
 		{
 			var sampleGridTick = tick - tick % OpponentFeatureWindow.SampleInterval;
@@ -422,6 +447,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+#endif
 		OpenRA.Mods.CA.Traits.ICameoLogSink LogSink =>
 			world.WorldActor.TraitOrDefault<OpenRA.Mods.CA.Traits.CameoLogHub>()?.Sink;
 
@@ -438,6 +464,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (sink?.Enabled == true)
 				sink.FlushContext(Array.IndexOf(world.Players, player), tick);
 		}
+#if CAMEO_DEV_LOGGING
+		static string Truncate(string text, int max) => text == null ? "" : text.Length <= max ? text : text.Substring(0, max);
+#endif
 		static int Clamp(long value) => value > int.MaxValue ? int.MaxValue : (int)value;
 
 		static string SafeSerialize(ContextFeatureVector vector)
