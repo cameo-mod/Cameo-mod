@@ -41,19 +41,33 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<int2, bool> harvUnsafeCache = new();
 		int harvUnsafeCacheTick = -1;
 
+		// HARV-LOSS-01 (row harv_rebuy_hold_01): the rebuy hold's end tick; the hold state memo (per world tick); the any-safe-field memo (per 25 ticks);
+		// the trucks already given their dock-side move in this hold.
+		AblationLatch ablateHarvRebuyHold;
+		int harvRebuyHoldUntil = -1;
+		int harvHoldTick = -1;
+		bool harvHoldOn;
+		int harvAnySafeTick = int.MinValue / 2;
+		bool harvAnySafe;
+		readonly HashSet<uint> harvHoldMoved = new();
+
 		// Load time: the mean value of a resource cell (density x the player's value of its type).
 		int meanCellValue;
 
 		bool HarvSafeOn => Info.HarvesterSafety && resourceMapModule != null && resourceMapModule.IsReady && !ablateHarvSafe.Off(player, AblationIds.HarvSafe01);
 
-		int HarvDangerTicks()
+		void ResolveHarvSafeKnobs()
 		{
 			if (!harvSafeKnobsResolved)
 			{
 				harvSafeKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
 				harvSafeKnobsResolved = true;
 			}
+		}
 
+		int HarvDangerTicks()
+		{
+			ResolveHarvSafeKnobs();
 			return RefineryLearn.Resolve(harvSafeKnobs, HarvSafeCA.DangerKnob, Info.HarvSafeDangerTicks, HarvSafeCA.MinDangerTicks, HarvSafeCA.MaxDangerTicks);
 		}
 
@@ -114,7 +128,11 @@ namespace OpenRA.Mods.CA.Traits
 		IEnumerable<CPos> HarvSafeTargets(IEnumerable<CPos> targets)
 		{
 			var safe = targets.Where(c => !IndiceUnsafe(resourceMapModule.FindClosestIndiceFromCPos(c))).ToList();
-			return safe.Count > 0 ? safe : targets;
+			if (safe.Count > 0)
+				return safe;
+
+			// HARV-LOSS-01: during a rebuy hold no field is safe, and the trucks hold at the dock instead of entering an unsafe field (no target).
+			return RebuyHoldOn() ? Array.Empty<CPos>() : targets;
 		}
 
 		// The attack response with the row on (replaces the old one; the old body is RetreatToDock).
@@ -141,12 +159,19 @@ namespace OpenRA.Mods.CA.Traits
 				harvLoss[key] = (DecayedLossAt(key, now, HarvDangerTicks()) + cost, now);
 				harvRetreatTick.Remove(self.ActorID);
 				HarvSafeRow("harvester_lost", key, cost, 0);
+
+				// HARV-LOSS-01: a lost truck opens the rebuy hold for its learned window.
+				if (HarvRebuyHoldRowOn)
+					harvRebuyHoldUntil = now + HarvRebuyHoldTicks();
 			}
 			else
 				HarvSafeRetreat(bot, self, now);
 
 			if (!fresh)
 				return;
+
+			// HARV-LOSS-01: the field threat flag (defence and protection read it through FieldThreatenedAt).
+			HarvSafeRow("field_threatened", key, 0, 0);
 
 			// A new stamp: every other own harvester working this field leaves it once (full ones dock, empty ones go to a safe field).
 			var evacuated = 0;
@@ -165,15 +190,30 @@ namespace OpenRA.Mods.CA.Traits
 
 			// §B4: while another module holds the unit, the order is its own.
 			if (Info.UseHarvesterLogistics && BotUnitLeases.IsClaimedByOther(BotUnitLeases.Of(player), self, nameof(HarvesterBotModuleCA)))
+			{
+				HarvSafeRefusal(self, "claimed");
 				return false;
+			}
 
 			var parach = self.TraitOrDefault<Parachutable>();
 			if (parach != null && parach.IsInAir)
+			{
+				HarvSafeRefusal(self, "air");
 				return false;
+			}
 
 			var dockClientManager = self.TraitOrDefault<DockClientManager>();
-			if (dockClientManager == null || dockClientManager.ReservedHostActor != null)
+			if (dockClientManager == null)
+			{
+				HarvSafeRefusal(self, "no_dock");
 				return false;
+			}
+
+			if (dockClientManager.ReservedHostActor != null)
+			{
+				HarvSafeRefusal(self, "dock_reserved");
+				return false;
+			}
 
 			harvRetreatTick[self.ActorID] = now;
 			if (harvRetreatTick.Count > 512)
@@ -182,6 +222,147 @@ namespace OpenRA.Mods.CA.Traits
 
 			RetreatToDock(bot, self, dockClientManager);
 			return true;
+		}
+
+		// HARV-LOSS-01 (row harv_rebuy_hold_01): the row is on with the safety row and the ablation latch open.
+		bool HarvRebuyHoldRowOn => Info.HarvRebuyHold01 && HarvSafeOn && !ablateHarvRebuyHold.Off(player, AblationIds.HarvRebuyHold01);
+
+		int HarvRebuyHoldTicks()
+		{
+			ResolveHarvSafeKnobs();
+			return RefineryLearn.Resolve(harvSafeKnobs, HarvSafeCA.RebuyKnob, HarvSafeCA.RebuyPrior, HarvSafeCA.MinRebuyHold, HarvSafeCA.MaxRebuyHold);
+		}
+
+		int LiveTruckCount() => harvestersIndex.Actors.Count(a => !a.IsDead && a.IsInWorld);
+
+		// Whether any resource cell of the map is in a safe field. Memoised for 25 ticks (the hold's scan cadence; the verdict changes slowly).
+		bool AnySafeFieldCached()
+		{
+			var now = world.WorldTick;
+			if (now - harvAnySafeTick < 25)
+				return harvAnySafe;
+
+			harvAnySafeTick = now;
+			harvAnySafe = resourceTypesByCell.Keys.Any(c => !IndiceUnsafe(resourceMapModule.FindClosestIndiceFromCPos(c)));
+			return harvAnySafe;
+		}
+
+		// The rebuy hold, memoised per world tick. Its start opens a new move set (harvHoldMoved); its end hands the moved trucks back to the order path.
+		public bool RebuyHoldOn()
+		{
+			var now = world.WorldTick;
+			if (harvHoldTick == now)
+				return harvHoldOn;
+
+			harvHoldTick = now;
+			var on = HarvRebuyHoldRowOn && HarvSafeCA.RebuyHoldActive(harvRebuyHoldUntil, now, LiveTruckCount(), now < harvRebuyHoldUntil && AnySafeFieldCached());
+			if (on && !harvHoldOn)
+			{
+				harvHoldMoved.Clear();
+				HarvRebuyRow("on", LiveTruckCount());
+			}
+			else if (!on && harvHoldOn)
+			{
+				ReleaseHeldTrucks();
+				HarvRebuyRow("off", LiveTruckCount());
+			}
+
+			harvHoldOn = on;
+			return on;
+		}
+
+		// Each own truck gets one dock-side move per hold (the same cell RetreatToDock clears to), so a truck that is not working stays off the fields.
+		void HarvRebuyHoldTick(IBot bot)
+		{
+			if (!RebuyHoldOn())
+				return;
+
+			foreach (var a in harvestersIndex.Actors.ToList())
+				if (harvHoldMoved.Add(a.ActorID))
+					HarvRebuyHoldMove(bot, a);
+		}
+
+		void HarvRebuyHoldMove(IBot bot, Actor self)
+		{
+			if (self.IsDead || !self.IsInWorld || self.Info.HasTraitInfo<BaseSpawnerSlaveInfo>())
+				return;
+
+			var mobile = self.TraitOrDefault<Mobile>();
+			var harvester = self.TraitOrDefault<Harvester>();
+			var dockClientManager = self.TraitOrDefault<DockClientManager>();
+			if (mobile == null || harvester == null || dockClientManager == null)
+				return;
+
+			var dock = dockClientManager.ClosestDock(null, forceEnter: true, ignoreOccupancy: true);
+			if (dock == null)
+				return;
+
+			// The retreat cell beside the refinery: the same predicate RetreatToDock uses (never the dock cell itself).
+			var deliveryLoc = world.Map.CellContaining(dock.Value.Trait.DockPosition);
+			var preferredLoc = deliveryLoc + harvester.Info.UnblockCell;
+			bool IsValidLoc(CPos loc) =>
+				loc != deliveryLoc
+				&& mobile.CanEnterCell(loc, check: BlockedByActor.Immovable)
+				&& mobile.CanStayInCell(loc)
+				&& mobile.PathFinder.PathMightExistForLocomotorBlockedByImmovable(mobile.Locomotor, self.Location, loc);
+
+			var loc = mobile.NearestCell(preferredLoc, IsValidLoc, 1, 5);
+			if (!IsValidLoc(loc))
+				return;
+
+			if (HarvestOrderMayIssue(self))
+				bot.QueueOrder(new Order("Move", self, Target.FromCell(world, loc), false));
+		}
+
+		// The hold ended: the moved trucks go back through the order path (HarvestIfAble: an idle truck gets its Harvest order or waits).
+		void ReleaseHeldTrucks()
+		{
+			foreach (var a in harvestersIndex.Actors.Where(a => harvHoldMoved.Contains(a.ActorID)).ToList())
+			{
+				var wrapper = harvesters.TryGetValue(a, out var existing) ? existing : new HarvesterTraitWrapper(a);
+				harvestersNeedingOrders.Push(wrapper);
+			}
+
+			harvHoldMoved.Clear();
+		}
+
+		// HARV-LOSS-01: the field threat flag, read by defence and protection: the field at this cell was stamped within the danger window.
+		public bool FieldThreatenedAt(CPos cell)
+		{
+			var indice = resourceMapModule?.FindClosestIndiceFromCPos(cell);
+			return indice != null && harvDangerUntil.TryGetValue(indice.IndiceIndex, out var until) && until > world.WorldTick;
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void HarvSafeRefusal(Actor self, string reason)
+		{
+#if CAMEO_DEV_LOGGING
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "harv_safe")
+				.Str("event", "retreat_refused")
+				.Str("reason", reason)
+				.Str("actor", self.Info.Name));
+#endif
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void HarvRebuyRow(string what, int live)
+		{
+#if CAMEO_DEV_LOGGING
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "harv_rebuy_hold")
+				.Str("event", what)
+				.Int("live", live)
+				.Int("until", harvRebuyHoldUntil));
+#endif
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]

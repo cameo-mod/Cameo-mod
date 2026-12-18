@@ -947,6 +947,19 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    harv.rebuy_hold_ticks:
+        rank: 406
+        name: Truck rebuy hold window in ticks (HARV-LOSS-01, ablation row harv_rebuy_hold_01; after a truck loss, no replacement truck beyond the live count while no field is safe, and the trucks hold beside their refinery; design prior 900, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs:HarvesterBotModuleCA; BotModuleLogic/HarvSafe01.cs:HarvSafeCA
+        knob: HarvRebuyHoldTicks
+        bounds: min=60,max=4000,safety_floor=60,unit=ticks
+        prior: 900
+        feature_schema: S.own.harvesters,harvesters_lost,E.seen_threat,personality
+        credit_metric: net_income_after_harvester_losses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
     harv.safe_danger_ticks:
         rank: 363
         name: Harvester danger window in ticks (HARV-SAFE-01, ablation row harv_safe_01; PT1217_USER_VS_BOT_01 row 6; an attacked field is avoided this long, the threat map is read no older than this, and the rebuild value lost on a field halves once per window; rank issued by the Orchestrator 12-18; design prior, not measured)
