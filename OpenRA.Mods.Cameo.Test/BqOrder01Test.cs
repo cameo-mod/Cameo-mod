@@ -121,6 +121,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(glue, Does.Contain("bool BqOrderOn => baseBuilder.BqOrderArmed && PipelineOn && !ablateBqOrder.Off(player, AblationIds.BqOrder01);"));
 			Assert.That(glue, Does.Contain("if (!BqOrderOn || s.DefenceQueue)"), "no hold on a defence queue or with the row off");
 			Assert.That(glue, Does.Contain("BqOrderCA.WindowKnob"));
+			Assert.That(glue, Does.Contain("surplus = pending == 0 && !(econUnitBuilder != null && econUnitBuilder.IdleAtLimit) && EconGrowthOpen()"), "no Surplus want, so no lift, at the unit cap (PROD-CAP capBlocks)");
 			foreach (var banned in new[] { "ProductionCashReserve", "BuildingReserve", "Random", "PowerTypes" })
 				Assert.That(glue, Does.Not.Contain(banned), banned);
 

@@ -46,7 +46,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (!barracksBuildable && EconStateOn)
 			{
 				pending = PendingProducers();
-				surplus = pending == 0 && EconGrowthOpen() && buildable.Any(a => a.HasTraitInfo<ProductionInfo>());
+				// At the unit cap more production is no want (PROD-CAP's own guard, ProdCap01 capBlocks: the lift must not override it).
+				surplus = pending == 0 && !(econUnitBuilder != null && econUnitBuilder.IdleAtLimit) && EconGrowthOpen() && buildable.Any(a => a.HasTraitInfo<ProductionInfo>());
 			}
 
 			var wanted = BqOrderCA.ProductionWanted(opening, barracks, barracksBuildable, surplus, pending);
@@ -59,6 +60,7 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			bqOrderHold = machine.Step(s.WorldTick, wanted, window);
 
+			// The window counts the time between held reads (a gap over MaxStepTicks counts MaxStepTicks), not game ticks. The lift below also applies with prod_cap_01 off.
 			// Surplus only: S8 right behind the opening and open without the tier line (the PROD-CAP order). The opening case needs no lift, S3 builds the barracks once the link is out of S2.
 			if (bqOrderHold && surplus)
 			{

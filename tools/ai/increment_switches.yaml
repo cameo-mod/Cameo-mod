@@ -964,7 +964,7 @@ groups:
     BaseBuilderBotModuleCA:
       EconHeadroom: true
 
-  bq_order_01:                       # BQ-ORDER-01 (USER 12-18; Orchestrator). Needs Pipeline01 (armed in ai.yaml, no group); Surplus lift needs EconState. Off = the planner order as it was (crawl link in S2b ahead of the opening and S8).
+  bq_order_01:                       # BQ-ORDER-01 (USER 12-18; Orchestrator). Needs Pipeline01 (armed in ai.yaml, no group); Surplus lift needs EconState and applies with prod_cap_01 off too (it sets the PROD-CAP order itself; never at the unit cap). Off = the planner order as it was (crawl link in S2b ahead of the opening and S8).
     BaseBuilderBotModuleCA:
       BqOrder: true
 
