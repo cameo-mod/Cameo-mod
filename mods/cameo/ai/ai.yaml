@@ -3903,6 +3903,9 @@ Player:
 		HarvesterSingleOwner: true
 		# HARV-CAP-01: harvester cap = 4000 credits of harvester value per STANDING refinery (learned knob harv.value_per_refinery). Ablation row harv_refinery_value_cap.
 		HarvesterRefineryValueCap: true
+		# HARV-SAFE-01 (PT1217 row 6, row harv_safe_01): harvesters avoid fields under threat (attacked in the danger window, remembered threat, decayed rebuild
+		# losses), retreat per harvester when attacked, and an attack evacuates the field once. Learned window harv.safe_danger_ticks (prior 1500).
+		HarvesterSafety: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24
