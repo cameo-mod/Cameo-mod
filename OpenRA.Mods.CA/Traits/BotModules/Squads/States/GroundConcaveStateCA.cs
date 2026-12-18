@@ -82,6 +82,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		List<Placed> placed;
 		readonly HashSet<uint> plannedIds = [];
 		readonly List<Pending> pending = [];
+		// The first units to move can take damage outside the engagement scan.
+		// Keep their HP samples until the last delayed cohort is released.
+		Pending[] commitMembers = [];
 		readonly DeployShape shape;
 		AssaultFormationSettings settings;
 		IBotAssaultFormation provider;
@@ -518,6 +521,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var delays = ConcaveEvalCA.CommitDelays(distances, speeds, underFire, CommitRetryTicks);
 			for (var i = 0; i < members.Count; i++)
 				pending.Add(new Pending { Actor = members[i], DueTick = tick + delays[i], LastHp = HpOf(members[i]) });
+
+			if (delays.Any(delay => delay > 0))
+				commitMembers = pending.ToArray();
 		}
 
 		void TickCommit(SquadCA owner, int tick, bool recheck = false)
@@ -535,7 +541,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (recheck && pending.Any(p => !clock.Due(tick, p.DueTick)))
 			{
 				var damaged = false;
-				foreach (var p in pending)
+				foreach (var p in commitMembers)
 				{
 					if (owner.SquadManager.unitCannotBeOrdered(p.Actor) || !plannedIds.Contains(p.Actor.ActorID))
 						continue;
@@ -546,7 +552,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				}
 
 				var scan = WDist.FromCells(owner.SquadManager.Info.AttackScanRadius);
-				clock.Observe(GroundUnitsAttackMoveStateCA.NearestEngagedEnemy(owner, scan) != null, damaged);
+				clock.Observe(!damaged && GroundUnitsAttackMoveStateCA.NearestEngagedEnemy(owner, scan) != null, damaged);
 			}
 
 			bool? admitted = null;

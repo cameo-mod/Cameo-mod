@@ -463,6 +463,20 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(order.OrderString, Is.EqualTo("AttackMove"));
 			Assert.That(order.GroupedActors, Is.EquivalentTo(new[] { far, peer }));
 			Assert.That(f.Pending.Cast<object>().Select(p => Get(p, "Actor")), Is.EquivalentTo(new[] { joiner, near }));
+
+			if (limit == 1)
+			{
+				// Simulate a drop to the fixture's zero HP on an already dispatched actor.
+				var samples = (IList)Get(f.State, "commitMembers");
+				Set(samples.Cast<object>().Single(p => Get(p, "Actor") == far), "LastHp", 1);
+				f.Tick();
+				Assert.That(budget.Attempts, Is.EqualTo(2), "damage should release the delayed group immediately");
+				Assert.That(f.Bot.Orders, Has.Count.EqualTo(1), "exhausted budget must defer the group");
+				Assert.That(f.Pending, Has.Count.EqualTo(2));
+				f.Tick();
+				Assert.That(budget.Attempts, Is.EqualTo(3), "release must survive denial without another hit");
+				Assert.That(f.Bot.Orders, Has.Count.EqualTo(1));
+			}
 		}
 	}
 }
