@@ -80,6 +80,7 @@ effect_classes:
   squad_lease_membership: neutral      # UBA-SQUAD-01 S3: squad membership drives the unit lease (one owner per army unit); no new order is issued
   sp_slice: neutral                    # ROW-G G-SP-1: the genericbot support-power scan runs in SupportPowerSliceBotModule (candidates per tick); same targets and orders; the AS blocks are its decision table.
   sp_quota: neutral                    # ROW-G G-SP-1 (PERF-PLAYTEST-01): the slice scan metered in work units; same targets and orders.
+  prod_transfer: capability  # PROD-TRANSFER-01 step 3: a planned unit type hands its share to its replacement when it is buildable; off in code, armed in the faction ai.yaml (ProdTransfer)
   contest_order: capability            # C1 slice 2 CONTEST ORDER: the contest ramp reads its learned rows; no order is issued until slice 3 (off in code)
   fight_quote_one: capability           # E4-b ONE FIGHT QUOTE: the team order's enemy at the target adds the learned unlocated share; nothing is refused
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused

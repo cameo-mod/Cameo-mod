@@ -80,6 +80,7 @@ Player:
 			terran_sentinel: 15
 			terran_bunker: 15
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			terran_mobilecommandcenter: 5000
 		UnitIntervals:

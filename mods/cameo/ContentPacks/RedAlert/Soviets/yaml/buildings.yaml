@@ -69,6 +69,8 @@ ra1_soviets_orerefinery:
 		Upgrades: ra1_soviets_doctrine_industrialefficiency, ra1_soviets_upgrade_wareconomy
 
 ra1_soviets_warfactory:
+	ReplacedInQueue:
+		Actors: ra1_soviets_largefactory
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x2Shape
 	Inherits@sell: ^RASovietSpawnActorsOnSell
@@ -102,6 +104,7 @@ ra1_soviets_warfactory:
 ra1_soviets_largefactory:
 	Inherits: ra1_soviets_warfactory
 	Inherits@shape: ^4x3Shape
+	-ReplacedInQueue:
 	Buildable:
 		Prerequisites: ~ra1_soviets_constructionyard, ra1_soviets_orerefinery, ~ra1_soviets_doctrine_industrialefficiency
 		BuildDuration: 750
@@ -159,6 +162,8 @@ ra1_soviets_radardome:
 		ProductionType: Upgrades
 
 ra1_soviets_airfield:
+	ReplacedInQueue:
+		Actors: ra1_soviets_largesovietairfield
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x2Shape
 	Inherits@sell: ^RASovietSpawnActorsOnSell
@@ -555,6 +560,7 @@ ra1_soviets_airfield:
 ra1_soviets_largesovietairfield:
 	Inherits: ra1_soviets_airfield
 	Inherits@shape: ^4x3Shape
+	-ReplacedInQueue:
 	Tooltip:
 		Name: Large Soviet Airfield
 	Valued:

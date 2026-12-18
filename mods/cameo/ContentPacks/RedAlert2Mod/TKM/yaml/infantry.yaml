@@ -1,4 +1,6 @@
 tkm_rifleman:
+	ReplacedInQueue:
+		Actors: tkm_thermonaut
 	Inherits: ^Soldier
 	Inherits@Template: ^ScoutInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2

@@ -1,11 +1,13 @@
 """The Katyusha identity (Aedis DM 2026-09-09, under Blackrobe's overnight authority).
 
 The V1 Rocket Truck maps to Combined Arms' `KATY` and is renamed Katyusha for players, while
-everything internal — actor id, assets, weapons, AI, maps — was renamed by RENAME-KATYUSHA-01 (USER 12-18): the actor id is ra1_soviets_katyusha, and its assets, weapons, AI and maps follow it; the 2026-09-09 unchanged-id rule is superseded. These tests
+everything internal — actor id, assets, weapons, AI, maps — was renamed by RENAME-KATYUSHA-01 (USER 12-18):
+the actor id is ra1_soviets_katyusha, and its assets, weapons, AI and maps follow it; the 2026-09-09
+unchanged-id rule is superseded. These tests
 pin the three things that could silently regress:
 
   1. the RESOLVED player-facing name on the live actor;
-  2. the internal id, unchanged;
+  2. the internal id: ra1_soviets_katyusha (renamed from ra1_soviets_v1rockettruck by RENAME-KATYUSHA-01, USER 12-18);
   3. the maintainer override: its source, its peer id, and the routing that admits it — plus the
      guarantee that it displaced nobody (no other actor holds CA KATY).
 

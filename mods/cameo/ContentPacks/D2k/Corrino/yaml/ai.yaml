@@ -61,6 +61,7 @@ Player:
 			corrino_rocketturret: 15
 			corrino_palace: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			corrino_mobileconstructionvehicle: 5000
 		UnitIntervals:

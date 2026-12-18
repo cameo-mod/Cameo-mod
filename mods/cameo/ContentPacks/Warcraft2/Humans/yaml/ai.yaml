@@ -63,6 +63,7 @@ Player:
 			wc2_humans_cannontower_plug: 1
 			wc2_humans_humangoldmine_bot: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			wc2_humans_mobileconstructionvehiclehuman: 5000
 		UnitIntervals:

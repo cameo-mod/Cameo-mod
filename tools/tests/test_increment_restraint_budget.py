@@ -18,7 +18,11 @@ class RestraintBudgetTests(unittest.TestCase):
     def test_reviewed_catalogue_covers_every_group(self):
         _, groups, _ = switches.load_spec(switches.SPEC)
         classes = switches.load_effect_classes(switches.SPEC, groups)
+<<<<<<< HEAD
         self.assertEqual(Counter(classes.values()), {"restraint": 74, "capability": 79, "neutral": 59})
+=======
+        self.assertEqual(Counter(classes.values()), {"restraint": 66, "capability": 75, "neutral": 59})
+>>>>>>> 868a72b6e549cbb214ebda637d9b9bbabb189b96
         self.assertEqual(classes["power_target_guard"], "restraint")
         self.assertEqual(classes["ref_learn"], "restraint")
         self.assertEqual(classes["TF4_turtle_fallback_expiry"], "restraint")
