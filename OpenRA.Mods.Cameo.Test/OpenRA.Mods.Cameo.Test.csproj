@@ -62,6 +62,9 @@
           Link="source/mods/Cameo.Dev/LearnAllExposureWriterDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/FrameProbeDev.cs"
           Link="source/mods/Cameo.Dev/FrameProbeDev.cs" CopyToOutputDirectory="Always" />
+    <!-- L9: TruthFieldsL9Test reads the DEV truth writer source. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/TruthFieldsWriterDev.cs"
+          Link="source/mods/Cameo.Dev/TruthFieldsWriterDev.cs" CopyToOutputDirectory="Always" />
     <!-- M0-c source pins: the shared queue's merge wiring and the decision log's end row. -->
     <None Include="../OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs"
           Link="source/mods/Cameo.Dev/AiLogWriteQueue.cs" CopyToOutputDirectory="Always" />
