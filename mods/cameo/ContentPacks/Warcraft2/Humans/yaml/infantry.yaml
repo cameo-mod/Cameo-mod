@@ -153,7 +153,7 @@ wc2_humans_warcraft3footman:
 
 wc2_humans_elvenarcher:
 	ReplacedInQueue:
-		Actors: wc2_humans_elvenranger
+		Actors: wc2_humans_elvenranger, wc2_humans_highelvenarcher
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@Template: ^AntiTankAntiAirInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD

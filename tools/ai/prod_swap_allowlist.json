@@ -3,9 +3,6 @@
  "min_rows": 163,
  "unmapped": {
   "light_inf": "false positive: faction-barracks negation (design section 3)",
-  "naxis_grille": "PROD-TRANSFER-02 (R-A, 12-18 correction): four candidates share this actor's BuildPaletteOrder (60): naxis_assault, naxis_brummbar, naxis_jagdpanzer, naxis_kingtigerheavytank; no unique same-palette candidate, so no declaration. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md.",
-  "naxis_hetzer": "PROD-TRANSFER-02 (R-A, 12-18 correction): four candidates share this actor's BuildPaletteOrder (60): naxis_assault, naxis_brummbar, naxis_jagdpanzer, naxis_kingtigerheavytank; no unique same-palette candidate, so no declaration. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md.",
-  "naxis_tiger": "PROD-TRANSFER-02 (R-A, 12-18 correction): four candidates share this actor's BuildPaletteOrder (60): naxis_assault, naxis_brummbar, naxis_jagdpanzer, naxis_kingtigerheavytank; no unique same-palette candidate, so no declaration. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md.",
   "trooper": "false positive: faction-barracks negation (design section 3)"
  },
  "exclusive_pairs": [
@@ -47,6 +44,21 @@
     "ra1_soviets_teslayak"
    ],
    "reason": "PROD-TRANSFER-02 (R-A): the three yak upgrades share no ! disable (each prerequisite is ~ tokens only), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_01.md item 4."
+  },
+  {
+   "owner": "wc2_humans_elvenarcher",
+   "pair": [
+    "wc2_humans_elvenranger",
+    "wc2_humans_highelvenarcher"
+   ],
+   "reason": "PROD-TRANSFER-02 (R-A item 3, role-template tiebreak 12-18): the ranger and high-elven-archer upgrades each enable one of the two (~ tokens only, no ! between them), so both can be buildable once both are researched; the engine takes the first buildable declared actor. On pending/PROD_TRANSFER_USER_CONTENT_LIST_02.md item 4."
+  }
+ ],
+ "token_gaps": [
+  {
+   "actor": "tkm_rifleman",
+   "token": "tkm_upgrade_titanarsenalupgrade",
+   "reason": "PROD-TRANSFER-02 (R-A item 2): no candidate has the rifleman BuildPaletteOrder (10); spetsnaz is 120 and trooper is 1, so the tiebreak gives no answer. Open question on pending/PROD_TRANSFER_USER_CONTENT_LIST_02.md item 2."
   }
  ]
 }
