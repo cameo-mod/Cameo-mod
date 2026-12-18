@@ -115,6 +115,19 @@ class ReaderParseRule(unittest.TestCase):
         self.assertEqual(t.extra_count(), 0)
         self.assertEqual(f.write_text(t), V1)
 
+    def test_the_first_version_line_decides_as_in_the_csharp_reader(self):
+        # Fable N1 (R_LEARN_COUNCIL_PARSE_539869D4_FABLE_01): a repeated Version is read from its FIRST line, valid or not.
+        later_bad = V1.replace("\tVersion: 1\n", "\tVersion: 1\n\tVersion: three\n")
+        self.assertEqual(f.write_text(f.parse_text(later_bad)), V1)
+        first_bad = V1.replace("\tVersion: 1\n", "\tVersion: three\n\tVersion: 1\n")
+        t = f.parse_text(first_bad)
+        self.assertEqual((t.personalities, t.extra, t.applied), ({}, {}, set()))
+
+    def test_a_v1_knob_reads_only_its_depth_two_children(self):
+        # Fable N2: a deeper line below a knob field is never a knob field (the C# reader sees only the knob node's own children).
+        deep = V1.replace("\t\tOwn@gdi: 900\n", "\t\tOwn@gdi: 900\n\t\t\tGlobal: 5000\n\t\t\tOwn@nod: 4000\n")
+        self.assertEqual(f.write_text(f.parse_text(deep)), V1)
+
     def test_an_opaque_entry_never_moves_to_another_entry(self):
         # A new personality table starts from the "any" axes only, and a renamed knob seeds from the old axes only: opaque children stay with the entry they were read with.
         t = f.parse_text(V3)

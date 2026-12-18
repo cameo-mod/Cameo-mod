@@ -429,10 +429,12 @@ def parse_text(text):
     version = None
     for head, _children, _raw in entries:
         if head.startswith("Version:"):
+            # The FIRST Version entry decides, as in the C# reader (Fable N1, R_LEARN_COUNCIL_PARSE_539869D4_FABLE_01).
             try:
                 version = int(head.split(":", 1)[1].strip())
             except ValueError:
                 version = None
+            break
     if version is None or version < 1:
         return Table()
     newer = version > VERSION
@@ -460,8 +462,10 @@ def parse_text(text):
                 continue
             axes = table.personalities.setdefault(key[:split], {}).setdefault(key[split + 2:], Axes())
             if not newer:
-                for c in children:
-                    _read_knob_field(axes, c)
+                # Only the knob's depth-2 children, as the C# reader sees them; a deeper line is never a knob field (Fable N2).
+                for group in _child_groups(raw[1:]):
+                    if _depth(group[0]) == 2:
+                        _read_knob_field(axes, group[0].strip())
                 continue
             # A newer version: each depth-2 child with the deeper lines below it is one MiniYaml node (as the C# reader sees it). A known child is read from
             # its own line; an unknown one is kept opaque with its knob (the first of a repeated key wins).
