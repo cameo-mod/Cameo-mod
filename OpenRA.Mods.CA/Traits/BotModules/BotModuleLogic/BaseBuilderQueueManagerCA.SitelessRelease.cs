@@ -23,10 +23,10 @@ namespace OpenRA.Mods.CA.Traits
 		// Refinery type -> the tick until which the queue does not ask for it again after a release.
 		readonly Dictionary<string, int> sitelessReleaseUntil = new();
 
-		// Cancels the READY refinery as a release. False when the NO-CANCEL gate refuses (nothing is cancelled).
-		internal bool EpisodeSitelessRelease(IBot bot, ProductionQueue queue, ProductionItem item, int window)
+		// Cancels the READY refinery for the siteless reason. False when the live state has a candidate or the NO-CANCEL gate refuses (nothing is cancelled).
+		internal bool EpisodeSitelessRelease(IBot bot, ProductionQueue queue, ProductionItem item, int window, bool noCandidatesAfterHold)
 		{
-			if (!NoCancelGatesCA.MayCancel(NoCancelRowOn, item.Done, true))
+			if (!NoCancelGatesCA.MayRelease(NoCancelRowOn, item.Done, noCandidatesAfterHold))
 				return false;
 
 			baseBuilder.TraceNoCancel(NoCancelRowOn, "CANCEL-UNPLACEABLE", 8, item.Item, queue.Actor);
