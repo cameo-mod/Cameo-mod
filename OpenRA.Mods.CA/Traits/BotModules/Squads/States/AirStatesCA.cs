@@ -10,6 +10,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Mods.AS.Traits;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Traits;
@@ -24,6 +25,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		protected const int StaticAntiAirMultiplier = 3;
 
+		// AIR-GARRISON-AA-01: an enemy-owned Garrisonable building is assumed anti-air. Only the owner is read (public, and an
+		// empty garrison stays neutral); the occupants are never read, so the rule is fog-honest.
+		static bool IsGarrisonedEnemyBuilding(Actor unit, SquadCA owner) =>
+			unit.Info.HasTraitInfo<GarrisonableInfo>() && owner.SquadManager.Player.RelationshipWith(unit.Owner) == PlayerRelationship.Enemy;
+
+		// Counts are permille of one visible AA unit: a plain AA unit 1000, a static AA type 3000, a garrison the learned weight.
 		protected static int CountAntiAirUnits(IEnumerable<Actor> units, SquadCA owner)
 		{
 			if (!units.Any())
@@ -37,7 +44,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				if (owner.SquadManager.Info.StaticAntiAirTypes.Contains(unit.Info.Name))
 				{
-					missileUnitsCount += StaticAntiAirMultiplier;
+					missileUnitsCount += StaticAntiAirMultiplier * 1000;
+					continue;
+				}
+
+				if (IsGarrisonedEnemyBuilding(unit, owner))
+				{
+					owner.SquadManager.CanaryObserved(unit, "aa-gate");
+					missileUnitsCount += owner.SquadManager.GarrisonAssumedAaPermille;
 					continue;
 				}
 
@@ -50,14 +64,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					{
 						if (a.Weapon.IsValidTarget(AirTargetTypes))
 						{
-							missileUnitsCount++;
+							missileUnitsCount += 1000;
 							break;
 						}
 					}
 				}
 			}
 
-			return missileUnitsCount / StaticAntiAirMultiplier;
+			return missileUnitsCount / (StaticAntiAirMultiplier * 1000);
 		}
 
 		// CA-5: the farthest this unit's air-valid weapons reach. Zero = not AA.
@@ -92,7 +106,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					continue;
 
 				var range = AntiAirRange(unit);
-				if (range == WDist.Zero || (unit.CenterPosition - loc).HorizontalLength > range.Length)
+				if (range == WDist.Zero)
+				{
+					// AIR-GARRISON-AA-01: an enemy garrison within DangerScanRadius is assumed anti-air (the owner is read, never the occupants).
+					if (IsGarrisonedEnemyBuilding(unit, owner) && (unit.CenterPosition - loc).HorizontalLength <= WDist.FromCells(owner.SquadManager.Info.DangerScanRadius).Length)
+					{
+						owner.SquadManager.CanaryObserved(unit, "aa-gate");
+						missileUnitsCount += owner.SquadManager.GarrisonAssumedAaPermille;
+					}
+
+					continue;
+				}
+
+				if ((unit.CenterPosition - loc).HorizontalLength > range.Length)
 					continue;
 
 				// LC6: a unit counted toward the gate IS consumed by the decision -
@@ -100,11 +126,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				owner.SquadManager.CanaryObserved(unit, "aa-gate");
 
 				missileUnitsCount += owner.SquadManager.Info.StaticAntiAirTypes.Contains(unit.Info.Name)
-					? StaticAntiAirMultiplier
-					: 1;
+					? StaticAntiAirMultiplier * 1000
+					: 1000;
 			}
 
-			return missileUnitsCount / StaticAntiAirMultiplier;
+			return missileUnitsCount / (StaticAntiAirMultiplier * 1000);
 		}
 
 		// CA-5: NearToPosSafely with per-unit AA ranges for the doctrine states.
