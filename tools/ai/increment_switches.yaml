@@ -124,6 +124,7 @@ effect_classes:
   garrison_aa: restraint  # AIR-GARRISON-AA-01 (Fable F1): an enemy garrison counts as assumed anti-air at the learned weight; off = the old anti-air counts.
   air_scout: capability   # AIR-SCOUT-01: a helicopter with no frontline or target scouts the enemy base (fog-honest) instead of idling. Off = it idles as before.
   bomber_no_opportunity: restraint   # AIR-ROLES-01 (Fable F1): bombers take no opportunity target; with no strategic target the team returns to base once. Off = the old generic opportunity fallback.
+  bomber_damage_targets: capability   # AIR-BOMBER-DAMAGE-01: the bomber strike target is the damage-profile pick (weapon damage vs armour x value over route risk). Off = the tag-priority pick.
   sq_rank_enforce: restraint           # ARMY-ONE-ISSUER-01 B1: refuses three takes (site 7 from an ally defender unless the core falls, the breaker from a defender, a guard-lent unit by anything but its order or a defender); holds those units where they are
   sq_one_issuer: restraint             # ARMY-ONE-ISSUER-01 B2: the order gate drops a listed issuer's (SendUnitToAttack) order for a unit a squad-manager duty holds; the unit stays with its duty
   ER_route_retry: restraint            # FIX-C7 (b): a refused capture site is not route-checked again until its learned wait ends; one retry per pass; nothing is ordered or refused
@@ -839,6 +840,9 @@ groups:
   bomber_no_opportunity:             # AIR-ROLES-01 (Fable F1). Armed in ai.yaml (six generic blocks). On = bombers take no opportunity target and return to base once with no strategic target. Off = the old generic opportunity fallback.
     SquadManagerBotModuleCA:
       BomberNoOpportunityOn: true
+  bomber_damage_targets:             # AIR-BOMBER-DAMAGE-01. Armed in ai.yaml (six generic blocks). On = the bomber strike target is the damage-profile pick (weapon damage vs armour x value over route risk). Off = the tag-priority pick.
+    SquadManagerBotModuleCA:
+      BomberDamageTargetsOn: true
   sq_rank_enforce:                   # ARMY-ONE-ISSUER-01 B1 (design 02 705f1711, Fable C1/N1-N3). No code dependency (the lend rule acts only while a team order is open). Off = every take as before, no duty map.
     SquadManagerBotModuleCA:
       SqRankEnforce: true
