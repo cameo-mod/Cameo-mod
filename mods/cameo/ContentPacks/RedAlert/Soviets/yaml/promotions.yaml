@@ -96,19 +96,19 @@ ra1_soviets_promotion_mammothtanktargetingcomputer:
 	ProvidesPrerequisite:
 		Prerequisite: ra1_soviets_promotion_mammothtanktargetingcomputer
 
-ra1_soviets_promotion_monstertank:
+ra1_soviets_promotion_madtank:
 	Inherits: ^PromotionUpgradeTemplate
 	Tooltip:
-		Name: Unlock Monster Tank
+		Name: Unlock M.A.D. Tank
 	Buildable:
 		BuildPaletteOrder: 47
 		Queue: Promotions
-		Description: Allows construction of the Monster Tank.
-		Prerequisites: ~ra1_soviets_constructionyard, !ra1_soviets_promotion_monstertank, ra1_soviets_promotion_mammothtanktargetingcomputer, rank1
+		Description: Allows construction of the M.A.D. Tank.
+		Prerequisites: ~ra1_soviets_constructionyard, !ra1_soviets_promotion_madtank, ra1_soviets_promotion_mammothtanktargetingcomputer, rank1
 	RenderSprites:
-		Image: ra1_soviets_monstertank
+		Image: ra1_soviets_madtank
 	ProvidesPrerequisite:
-		Prerequisite: ra1_soviets_promotion_monstertank
+		Prerequisite: ra1_soviets_promotion_madtank
 
 ra1_soviets_promotion_parabombslevel2:
 	Inherits: ^PromotionUpgradeTemplate
