@@ -51,18 +51,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Classify(true, "chinook"), Is.EqualTo(SquadCAType.Air));
 		}
 
-		// §12.8 ordering rule (PR #663 review): a WRITTEN GuerrillaTypes listing
+		// §12.8 ordering rule (PR #663 review): a guerrilla raider (derived Skirmisher, see IsGuerrillaRaider)
 		// outranks a derived air role - but only with the doctrine on. Flag off
-		// keeps master's air-first order so @classic's overlap actors
-		// (ixian_airdrone, ra2_allies_harrier) keep routing to Air as written.
+		// keeps master's air-first order; with the doctrine off the air-first path is unchanged.
 		[Test]
-		public void WrittenGuerrillaOutranksDerivedAirRole()
+		public void RaiderOutranksDerivedAirRole()
 		{
-			var guerrilla = new HashSet<string> { "raider_jet" };
+			var raider = new HashSet<string> { "raider_jet" };
 
-			Assert.That(SquadManagerBotModuleCA.GuerrillaOutranksAir(true, "raider_jet", guerrilla), Is.True);
-			Assert.That(SquadManagerBotModuleCA.GuerrillaOutranksAir(false, "raider_jet", guerrilla), Is.False);
-			Assert.That(SquadManagerBotModuleCA.GuerrillaOutranksAir(true, "mig", guerrilla), Is.False);
+			Assert.That(SquadManagerBotModuleCA.GuerrillaOutranksAir(true, raider.Contains("raider_jet")), Is.True);
+			Assert.That(SquadManagerBotModuleCA.GuerrillaOutranksAir(false, raider.Contains("raider_jet")), Is.False);
+			Assert.That(SquadManagerBotModuleCA.GuerrillaOutranksAir(true, raider.Contains("mig")), Is.False);
 		}
 
 		// LC6 semantic fog canary: a violation is exactly "fog is binding AND the

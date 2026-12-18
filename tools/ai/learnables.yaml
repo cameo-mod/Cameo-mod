@@ -2718,3 +2718,18 @@ learnables:
         sample_floor: 1 game
         switch: bomber_damage_targets
         state: wired_inert_without_provider
+    raid.guerrilla_cost_ceiling_permille:
+        rank: 389
+        name: "Permille of the median buildable mobile ground unit cost that a guerrilla raider or harasser may cost (RAIDER-ELIG-01, rank 389; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaiderEligibility.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.RaiderEligibility.cs:SquadManagerBotModuleCAInfo
+        knob: RaiderCostCeilingPermille
+        bounds: min=1000,max=10000,safety_floor=1000,unit=permille
+        prior: 3000
+        feature_schema: S.raid_pick_rows,E.outcome,personality
+        credit_metric: raid_pick_cost_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raider_ceiling
+        state: wired_inert_without_provider
