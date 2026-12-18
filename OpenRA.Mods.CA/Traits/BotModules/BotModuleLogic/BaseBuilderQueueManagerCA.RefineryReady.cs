@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -23,6 +24,22 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		// Per queue: the READY item the watchdog handed off and how many handoffs it has had.
 		readonly Dictionary<ProductionQueue, (ProductionItem Item, int Handoffs)> refineryHandoffs = new();
+
+		// ref.handoff_retries (learnable, rank 338): the retries before the whole-area pass. Prior = RefineryHandoffRetries.
+		public const string RefineryHandoffKnob = "ref.handoff_retries";
+		IBotLearnedKnobs refineryHandoffKnobs;
+		bool refineryHandoffKnobsResolved;
+
+		int RefineryHandoffRetriesLearned()
+		{
+			if (!refineryHandoffKnobsResolved)
+			{
+				refineryHandoffKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				refineryHandoffKnobsResolved = true;
+			}
+
+			return RefineryLearn.Resolve(refineryHandoffKnobs, RefineryHandoffKnob, baseBuilder.Info.RefineryHandoffRetries, 1, 6);
+		}
 
 		bool IsRefineryItem(string item) => baseBuilder.Info.RefineryTypes.Contains(item);
 
@@ -39,7 +56,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// A handed-off refinery whose retries are spent and whose whole-area pass ran to its end with no cell.
 		bool RefineryWholeAreaCancel(ProductionQueue queue, ProductionItem item) =>
-			RefineryHandoffsOf(queue, item) > Math.Max(0, baseBuilder.Info.RefineryHandoffRetries)
+			RefineryHandoffsOf(queue, item) > RefineryHandoffRetriesLearned()
 			&& RefineryReadyPolicy.OnWholeAreaResult(false, placeAnywhereComplete) == RefineryReadyAction.CancelRefund;
 
 		// The watchdog's handoff for a READY refinery. The item stays in the queue: retries are visible holds, and the
@@ -49,7 +66,7 @@ namespace OpenRA.Mods.CA.Traits
 			var handoffs = NoteRefineryHandoff(queue, search.Item);
 			// The whole-area pass resumes across sweeps only through the pending entry (OneScanPerTick). Without that row
 			// the search would stop silently, so the handoff degrades to a visible hold.
-			var action = RefineryReadyPolicy.OnWatchdogHandoff(handoffs, Math.Max(0, baseBuilder.Info.RefineryHandoffRetries),
+			var action = RefineryReadyPolicy.OnWatchdogHandoff(handoffs, RefineryHandoffRetriesLearned(),
 				PlaceAnywhereOn && OneScanOn);
 			RefineryExitLog("watchdog_handoff", search.Item.Item, handoffs, action.ToString());
 
