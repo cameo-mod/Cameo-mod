@@ -57,26 +57,45 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheGateWaitsThenExitsAndRestartsWhenTheHeldIndexMoves()
+		public void TheGateWaitsThenExitsAndAMovedHeldIndexNeverRestartsIt()
 		{
-			var clockHeld = int.MinValue;
 			var clockSince = -1;
 
 			// head 40 cells, held 10: gap 30 against the base lead 12.
-			Assert.That(CrawlFront.Admit(40, 10, ref clockHeld, ref clockSince, 1000, 12, 150, out var lead, out var gap), Is.False, "first refusal starts the clock");
+			Assert.That(CrawlFront.Admit(40, 10, ref clockSince, 1000, 12, 150, out var lead, out var gap), Is.False, "the first refusal starts the clock");
 			Assert.That((gap, lead, clockSince), Is.EqualTo((30, 12, 1000)));
 
-			Assert.That(CrawlFront.Admit(40, 10, ref clockHeld, ref clockSince, 1000 + 150 * 17, 12, 150, out lead, out _), Is.False, "17 waits: lead 29 < 30");
+			Assert.That(CrawlFront.Admit(40, 10, ref clockSince, 1000 + 150 * 17, 12, 150, out lead, out _), Is.False, "17 waits: lead 29 < 30");
 			Assert.That(lead, Is.EqualTo(29));
-			Assert.That(CrawlFront.Admit(40, 10, ref clockHeld, ref clockSince, 1000 + 150 * 18, 12, 150, out lead, out _), Is.True, "the exit: lead 30 reaches the gap");
+			Assert.That(CrawlFront.Admit(40, 10, ref clockSince, 1000 + 150 * 18, 12, 150, out lead, out _), Is.True, "the exit: lead 30 reaches the gap");
 
-			// the army arrives and the held index moves to 20: the clock restarts, gap 20 > 12.
-			Assert.That(CrawlFront.Admit(40, 20, ref clockHeld, ref clockSince, 5000, 12, 150, out lead, out gap), Is.False);
-			Assert.That((gap, lead, clockSince), Is.EqualTo((20, 12, 5000)), "a moved held index restarts the clock");
+			// cover arrives and the held index moves forward to 20 (gap 20): the grown lead (38) still admits, the clock is kept.
+			Assert.That(CrawlFront.Admit(40, 20, ref clockSince, 5000, 12, 150, out lead, out gap), Is.True, "arriving cover never turns an admit into a refusal");
+			Assert.That((gap, lead, clockSince), Is.EqualTo((20, 12 + (5000 - 1000) / 150, 1000)));
 
-			// within the base lead nothing waits and the clock is cleared.
-			Assert.That(CrawlFront.Admit(30, 20, ref clockHeld, ref clockSince, 5100, 12, 150, out lead, out gap), Is.True);
+			// within the base lead nothing waits and the wait ends; the next refusal starts a new clock.
+			Assert.That(CrawlFront.Admit(30, 20, ref clockSince, 5100, 12, 150, out lead, out gap), Is.True);
 			Assert.That((gap, clockSince), Is.EqualTo((10, -1)));
+			Assert.That(CrawlFront.Admit(50, 20, ref clockSince, 6000, 12, 150, out lead, out gap), Is.False);
+			Assert.That((gap, lead, clockSince), Is.EqualTo((30, 12, 6000)), "a new wait, a new clock");
+		}
+
+		[Test]
+		public void AFlickeringHeldIndexExitsNoLaterThanAStillOne()
+		{
+			// held alternates 10 / 11 every plan (gap 30 / 29): the exit is at the same total wait or earlier, never later.
+			static int FirstAdmitStep(bool flicker)
+			{
+				var since = -1;
+				for (var k = 0; k < 100; k++)
+					if (CrawlFront.Admit(40, flicker && k % 2 == 1 ? 11 : 10, ref since, 1000 + 150 * k, 12, 150, out _, out _))
+						return k;
+
+				return -1;
+			}
+
+			Assert.That(FirstAdmitStep(false), Is.EqualTo(18), "lead 12 + 18 = 30 reaches gap 30");
+			Assert.That(FirstAdmitStep(true), Is.EqualTo(17), "odd step 17: lead 29 reaches gap 29");
 		}
 
 		[Test]
@@ -84,7 +103,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(CrawlFront.MaxSamples, Is.EqualTo(CrawlAdmissionRule.MaxSampleNodes));
 			Assert.That(CrawlFront.ClampLeadCells(0), Is.EqualTo(2));
-			Assert.That(CrawlFront.ClampLeadDecay(99999), Is.EqualTo(1500));
+			Assert.That(CrawlFront.ClampLeadDecay(99999), Is.EqualTo(600));
 			Assert.That(CrawlFront.ClampHeldCover(1), Is.EqualTo(100));
 			Assert.That(CrawlFront.ClampHeldGuardPct(999), Is.EqualTo(300));
 		}

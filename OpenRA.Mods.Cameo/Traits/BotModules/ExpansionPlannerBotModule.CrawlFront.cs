@@ -22,9 +22,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool CrawlFrontPaceOn => Info.CrawlFrontPace && Info.UseCrawlSafety && !ablateCrawlFrontPace.Off(player, AblationIds.CrawlFrontPace);
 
-		// The gate's clock: the target field it belongs to, the held index of its epoch and the tick of its first refusal. Bounded: three ints.
+		// The gate's clock: the target field it belongs to and the tick of the first refusal of the current wait. Bounded: two ints.
 		int crawlPaceTarget = -1;
-		int crawlPaceHeld = int.MinValue;
 		int crawlPaceSince = -1;
 
 		// True when the last safety plan refused ONLY for the pace: the refusal is a deliberate wait that decays (the lead grows), not a stall, so the stall clock holds (see UpdateCrawlWant).
@@ -62,7 +61,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void ResetCrawlFrontPace()
 		{
 			crawlPaceTarget = -1;
-			crawlPaceHeld = int.MinValue;
 			crawlPaceSince = -1;
 		}
 
@@ -117,7 +115,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Route nodes are crawlRouteStride cells apart: the gate counts cells (a held index of -1 sits one node behind the first).
 			var stride = Math.Max(1, crawlRouteStride);
 			var held = CrawlFront.HeldIndex(paceRoute, paceCover, paceThreat, count, paceMinCover, paceGuardPct);
-			var admits = CrawlFront.Admit(head * stride, held < 0 ? -stride : held * stride, ref crawlPaceHeld, ref crawlPaceSince, world.WorldTick, paceLeadCells, paceDecayTicks, out var lead, out var gap);
+			var admits = CrawlFront.Admit(head * stride, held < 0 ? -stride : held * stride, ref crawlPaceSince, world.WorldTick, paceLeadCells, paceDecayTicks, out var lead, out var gap);
 			CrawlFrontPaceLog(admits, head, held, lead, gap);
 			if (admits)
 				return true;

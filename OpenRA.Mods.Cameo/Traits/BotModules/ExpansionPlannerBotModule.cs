@@ -437,7 +437,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("CRAWL-FRONT-01 F3: PRIOR of the lead in route cells (knob crawl.lead_cells, bounds 2-40, learnables.yaml rank 371).")]
 		public readonly int CrawlLeadCells = 12;
 
-		[Desc("CRAWL-FRONT-01 F3: PRIOR of the ticks per extra lead cell, the exit of the gate (knob crawl.lead_decay_ticks, bounds 30-1500, learnables.yaml rank 372).")]
+		[Desc("CRAWL-FRONT-01 F3: PRIOR of the ticks per extra lead cell, the exit of the gate (knob crawl.lead_decay_ticks, bounds 30-600, learnables.yaml rank 372).")]
 		public readonly int CrawlLeadDecayTicks = 150;
 
 		[Desc("CRAWL-FRONT-01 F3: PRIOR of the own cover value a route node needs to count as held (knob crawl.held_cover_value, bounds 100-6000, learnables.yaml rank 373).")]

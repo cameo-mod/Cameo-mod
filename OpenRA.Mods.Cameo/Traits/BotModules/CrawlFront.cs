@@ -16,8 +16,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// <summary>
 	/// CRAWL-FRONT-01 F3 (row crawl_front_pace, restraint; design CRAWL_FRONT_01_DESIGN_FABLE_02 section 2): the crawl's PACE, never its place or type. The held index A is the farthest sampled route node,
 	/// counted from the base with no gap, where the own cover (army value near the node plus defence value near it) reaches the learned minimum AND the learned percent of the remembered enemy threat there.
-	/// A new link at the head is admitted only while head - A is at most lead(t) = crawl.lead_cells + t / crawl.lead_decay_ticks; t = ticks since the first refusal at this A. The growing lead is the exit:
-	/// with no army the crawl still goes on, at about one cell per lead_decay_ticks; when the army or a defence arrives, A moves and the clock restarts with a free lead. Integer maths, no random draw, no world.
+	/// A new link at the head is admitted only while head - A is at most lead(t) = crawl.lead_cells + t / crawl.lead_decay_ticks; t = ticks since the first refusal of the current wait. The growing lead is the exit:
+	/// with no army the crawl still goes on, at about one cell per lead_decay_ticks. The clock belongs to the WAIT, not to A: A comes from live unit positions and flickers, so a moved A never restarts it
+	/// (an arriving army shrinks the gap and the grown lead admits at once); only a gap within the base lead ends the wait. Integer maths, no random draw, no world.
 	/// </summary>
 	public static class CrawlFront
 	{
@@ -29,7 +30,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public const int MinLeadCells = 2;
 		public const int MaxLeadCells = 40;
 		public const int MinLeadDecay = 30;
-		public const int MaxLeadDecay = 1500;
+		public const int MaxLeadDecay = 600;
 		public const int MinHeldCover = 100;
 		public const int MaxHeldCover = 6000;
 		public const int MinHeldGuardPct = 50;
@@ -73,18 +74,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			(int)Math.Min(MaxLead, ClampLeadCells(leadCells) + Math.Max(0, refusedTicks) / (long)ClampLeadDecay(decayTicks));
 
 		/// <summary>
-		/// One plan of the pace gate. <paramref name="clockHeld"/> / <paramref name="clockSince"/> are the gate's state: the held index the clock belongs to and the tick of its first refusal (-1 = none).
-		/// A moved held index restarts the clock; a gap within the base lead needs no wait and clears it. True = the next link may be wanted.
+		/// One plan of the pace gate. <paramref name="clockSince"/> is the gate's state: the tick of the first refusal of the current wait (-1 = not waiting). It starts at the first refusal and is cleared
+		/// only when the gap is within the base lead (no wait needed), never by a change of the held index. True = the next link may be wanted.
 		/// </summary>
-		public static bool Admit(int head, int held, ref int clockHeld, ref int clockSince, int now, int leadCells, int decayTicks, out int lead, out int gap)
+		public static bool Admit(int head, int held, ref int clockSince, int now, int leadCells, int decayTicks, out int lead, out int gap)
 		{
 			gap = head - held;
-			if (clockHeld != held)
-			{
-				clockHeld = held;
-				clockSince = -1;
-			}
-
 			var baseLead = ClampLeadCells(leadCells);
 			if (gap <= baseLead)
 			{

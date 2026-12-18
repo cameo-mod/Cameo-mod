@@ -1642,7 +1642,7 @@ learnables:
         name: Ticks of waiting per extra lead cell, the exit of the crawl pace gate (CRAWL-FRONT-01 F3, ablation row crawl_front_pace; prior 150; credit from the DEV crawl_front_pace rows)
         owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFront.cs:ExpansionPlannerBotModule; CrawlFront.cs:CrawlFront
         knob: CrawlLeadDecayTicks
-        bounds: min=30,max=1500,safety_floor=30,unit=ticks
+        bounds: min=30,max=600,safety_floor=30,unit=ticks
         prior: 150
         feature_schema: S.crawl_front_gap,S.own_cover_on_route,E.outcome,personality
         credit_metric: buildings_lost_at_head_per_link
