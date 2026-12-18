@@ -17,7 +17,7 @@ using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// LEARN-ALL-02 P1b: the accepted snapshot (deterministic text, damaged = neutral), the provider switch (off by default, inert on master)
+	// LEARN-ALL-02 P1b: the accepted snapshot (deterministic text, damaged = neutral), the provider switch (armed on master for every genericbot tier; the committed snapshot is empty)
 	// and the ablation row. The consumer code is untouched: only a new IBotMixLearning provider exists.
 	[TestFixture]
 	public sealed class LearnAllSnapshotTest

@@ -4197,7 +4197,7 @@ Player:
 	# `genericbot && context_features`: off on master until the increment A/B arms it (switch group BX_context_providers).
 	ContextFeatureProviderBotModule:
 		RequiresCondition: genericbot && context_features
-	# `genericbot && learn_all`: off on master until the increment A/B arms it. Reads ai/learned/learn_all.yaml once at match start; never fits or writes.
+	# `genericbot && learn_all`: armed on master (GrantConditionOnBotOwner@learnall lists every genericbot tier). Reads ai/learned/learn_all.yaml once at match start; never fits or writes; the committed snapshot is empty, so every estimate is neutral.
 	LearnAllBotModule:
 		RequiresCondition: genericbot && learn_all
 		LearnedFile: ai/learned/learn_all.yaml
