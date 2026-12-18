@@ -149,8 +149,9 @@
 		Condition: build_order_knobs
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
 	# LEARN-ALL-02 P1b: the accepted learned snapshot (global x own faction x enemy faction x observed style, per own personality) feeds the
-	# IBotMixLearning provider. The own switch of the genericbot types: the arm sets Bots (switch group AK_learn_all, added with the arm); empty by
-	# default - inert on master. No fransbot grant (the fransbot type is being pruned).
+	# IBotMixLearning provider. The own switch of the genericbot types: Bots lists every genericbot tier and the exploit_* types, so the grant is
+	# armed on master. The committed learn_all snapshot is empty, so every learned estimate reads neutral (1000) until DEV fits and accepts one.
+	# No fransbot grant (the fransbot type is being pruned).
 	GrantConditionOnBotOwner@learnall:
 		Condition: learn_all
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
