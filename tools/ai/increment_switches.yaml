@@ -268,6 +268,7 @@ effect_classes:
   bwm_harvester_counts: neutral  # BOT-WORLD-MODEL-01 step 5 slice 5: the harvester's enemy counts per indice come from remembered enemy records (team table, else own table) instead of the live fog-blind engine counts; same arithmetic (own raw test, the engine's neighbour set, neighbour sum floored once, friendly subtracted, bins keep the box); the decision input changes: an enemy nobody on the team has seen no longer counts and a remembered one counts until forgotten; no new order and no new number
   bwm_team_regions: neutral  # BOT-WORLD-MODEL-01 step 5 slice 2: the per-region roll-up of the remembered enemy values is computed once per team pass and index space instead of once per bot rebuild; same roll-up code, a region centre counts as seen when any living member sees it; the bot stamps its own failed sieges on copies, no decision input changes except that ally-seen empty regions count as observed
   team_threat_board: neutral  # M3-d D2: the threat readers read the team board when armed; off = the per-bot raw sums; fails closed without bwm_team_memory
+  bwm_team_claims: neutral  # BOT-WORLD-MODEL-01 step 5 slice 7: the team's keyed claim board (TryClaim / Release / Holder, expiry by tick, bounded); no consumer moves in this slice, so no order, queue item or placement changes
   bwm_team_memory: neutral  # BOT-WORLD-MODEL-01 step 5 slice 1: one enemy memory per shared-vision team (written once per team and tick from the step 4 list and each member's frozen layer) instead of one table per bot; same record fields, same forget rule (a cell counts as seen when any member sees it), Situation.Remembered reads the team table, no decision rule changes
   ub_visit_census: neutral  # PERF-UB-01 census (design PERF_UB_CENSUS_01_DESIGN_01): the unit builder's own-actor walks read one per-tick census over the own-asset index (Unit + Stowed + Building); same actors, per-site filters kept, no decision changes
   DA_mic_timed: capability              # DEPLOY-ABILITY-01: DeployBotModule's timed groups (the Mobile Iron Curtain) act (TimedAbilityArmed); armed on master in ai.yaml; nothing is held back
@@ -912,6 +913,9 @@ groups:
   team_threat_board:                 # M3-d D2 (Orchestrator ruling on c87881cb). Needs bwm_team_memory. Off = readers use the per-bot raw sums
     MasterAiBotModule:
       UseThreatBoard: true
+  bwm_team_claims:                   # BOT-WORLD-MODEL-01 step 5 slice 7. No prerequisite. Off = TeamClaims() answers null and no member is armed.
+    ExpansionPlannerBotModule:
+      UseTeamClaimBoard: true
   bwm_team_memory:                   # BOT-WORLD-MODEL-01 step 5 slice 1. Needs team_visible_set. Off = every bot keeps its own BotFogMemory table (the per-bot Observe walk).
     MasterAiBotModule:
       TeamMemory01: true

@@ -4747,6 +4747,8 @@ Player:
 		CrawlPauseBound: true
 		# Enabled for the maintainer's 2026-10-15 combined playtest (BY).
 		UseCrawlSafety: true
+		# BWM step 5 slice 7 (ablation row bwm_team_claims, neutral): the planner joins the team keyed claim board. No consumer yet.
+		UseTeamClaimBoard: true
 		# A newly operational, threatened remote refinery may request bounded defence at its dock.
 		ExpansionRefineryDefence: true
 		# EX-2: every field in reach gets a refinery, beyond the base builder's fixed optimum.
