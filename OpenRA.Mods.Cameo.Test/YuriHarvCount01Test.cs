@@ -12,13 +12,15 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
+using OpenRA.Mods.AS.Traits;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Traits;
 using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// YURI-HARV-COUNT-01 (YURI_ECON_RCA_01 7b821e45, Orchestrator ruling 12-18; row yuri_harv_count_01). A Yuri-shaped ruleset built from traits: slaves
+	// YURI-HARV-COUNT-01 (YURI_ECON_RCA_01 7b821e45, Orchestrator ruling 12-18, USER ruling 12-18: a miner is a refinery AND its harvesters, its slaves are
+	// free; row yuri_harv_count_01). A Yuri-shaped ruleset built from traits: slaves
 	// (Harvester, Buildable without a Queue), a mobile slave miner (spawner of 4 slaves, transforms into the deployed miner), the deployed miner (a building
 	// spawner), a plain harvester truck, a deploy-only miner (no own spawner, transforms into the deployed one) and a drone carrier (spawns no harvester).
 	[TestFixture]
@@ -52,7 +54,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var list = new[]
 			{
-				new ActorInfo("yrslav", Buildable(null), new HarvesterInfo()),
+				new ActorInfo("yrslav", Buildable(null), new HarvesterInfo(), new BaseSpawnerSlaveInfo()),
 				new ActorInfo("tank", Buildable("Vehicle")),
 				new ActorInfo("miner", Buildable("Vehicle"), Spawner("YRSLAV, yrslav, yrslav, yrslav"), Into("miner_deployed")),
 				new ActorInfo("miner_deployed", Buildable("Building"), new BuildingInfo(), Spawner("yrslav, yrslav, yrslav, yrslav"), Into("miner")),
@@ -84,25 +86,28 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var producers = HarvesterProducersCA.Derive(Rules());
 			Assert.That(producers, Is.EquivalentTo(new Dictionary<string, int> { ["miner"] = 4, ["deployer"] = 4 }),
-				"no slave (no queue, and a harvester), no truck (a listed harvester), no deployed miner (a building: the base builder's refinery), no carrier");
+				"no slave (no queue, and a harvester), no truck (a listed harvester), no deployed miner (a building: the base builder's refinery), no carrier; "
+				+ "the producers are sized in miners by HARV-VALUE-02, never bought as harvesters");
 		}
 
 		[Test]
-		public void YuriLiveCountIsAboveZeroWithDeployedAndMobileMiners()
+		public void ADeployedMinerFillsItsRefineryQuotaAndALostSlaveIsNoShortfall()
 		{
 			var r = Rules();
-			var producers = HarvesterProducersCA.Derive(r);
-			var own = new[] { r["miner_deployed"], r["yrslav"], r["yrslav"], r["yrslav"], r["yrslav"], r["miner"], r["tank"] };
-			var (live, pending) = HarvesterProducersCA.Count(own, producers);
-			Assert.That(live, Is.EqualTo(4), "the four slaves of the deployed miner count (the old list count read 0)");
-			Assert.That(pending, Is.EqualTo(4), "the mobile miner brings four once it deploys");
+			var slaves = new[] { r["yrslav"], r["yrslav"], r["yrslav"], r["yrslav"] };
+			Assert.That(HarvesterProducersCA.Live(slaves, 1, 4), Is.EqualTo(4), "one deployed miner = its refinery's full quota (the old list count read 0)");
+			Assert.That(HarvesterProducersCA.Live(new[] { r["yrslav"] }, 1, 4), Is.EqualTo(4), "three slaves lost: still the full quota, no harvester demand");
+			Assert.That(HarvesterProducersCA.Live(Array.Empty<ActorInfo>(), 2, 4), Is.EqualTo(8), "slaves are never counted one by one");
+			Assert.That(HarvesterProducersCA.Live(new[] { r["truck"], r["truck"], r["yrslav"] }, 1, 4), Is.EqualTo(6), "bought harvesters count as before, plus the miner's quota");
+			Assert.That(HarvesterProducersCA.Live(new[] { r["truck"] }, 0, 4), Is.EqualTo(1), "no spawner refinery: the plain count");
 		}
 
 		[Test]
 		public void TheRequestPicksOnlyABuildableItemCheapestPerHarvester()
 		{
 			Assert.That(HarvesterProducersCA.PickBuildable(Array.Empty<(string, int, int)>()), Is.Null, "nothing buildable: no request (no foreign fallback)");
-			Assert.That(HarvesterProducersCA.PickBuildable(new[] { ("truck", 1400, 1), ("miner", 2500, 4) }), Is.EqualTo("miner"), "625 per harvester beats 1400");
+			Assert.That(HarvesterProducersCA.PickBuildable(new[] { ("truck", 1400, 1), ("truck2", 1100, 1) }), Is.EqualTo("truck2"), "the cheapest");
+			Assert.That(HarvesterProducersCA.PickBuildable(new[] { ("truck", 1400, 1), ("miner", 2500, 4) }), Is.EqualTo("miner"), "per harvester, if ever given a yield");
 			Assert.That(HarvesterProducersCA.PickBuildable(new[] { ("b", 1000, 1), ("a", 1000, 1) }), Is.EqualTo("a"), "tie by name");
 			Assert.That(HarvesterProducersCA.PickBuildable(new[] { ("zero", 10, 0) }), Is.Null, "a yield of 0 is no harvester product");
 		}
@@ -119,14 +124,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(module, Does.Contain("YuriHarvCountInit(info);"), "derived in the constructor (load time)");
 			Assert.That(module, Does.Contain("var harvInfo = countByTrait ? BuildableHarvesterProduct() : AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player);"));
 			Assert.That(module, Does.Contain("RecordHarvesterChange(\"harvester_request_skipped\", \"no_buildable_harvester\", numHarvesters, limit);"));
-			Assert.That(module, Does.Contain("CountOwnHarvesters(out numHarvesters, out _);"));
+			Assert.That(module, Does.Contain("numHarvesters = CountOwnHarvesters(Info.HarvestersPerRefinery);"));
+			Assert.That(module, Does.Contain("(countByTrait && a.Info.HasTraitInfo<BaseSpawnerSlaveInfo>())"), "the value cap skips the free slaves");
+			Assert.That(module, Does.Contain("liveValue = (int)Math.Min(int.MaxValue, liveValue + (long)spawnerRefineries * perRefinery);"), "a miner fills its slot's value");
+			Assert.That(glue, Does.Contain("if (Info.HarvesterTypes.Contains(item.Name) && seen.Add(item.Name))"), "a miner is never bought as a harvester");
 
 			var target = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.HarvesterTarget.cs");
-			Assert.That(target, Does.Contain("harvesterModule.CountOwnHarvesters(out harvestersLive, out pending);"));
-			Assert.That(target, Does.Contain("harvestersQueued += effective * harvesterModule.HarvesterYield(type);"));
-			Assert.That(target, Does.Contain("harvestersQueued += pending;"));
-			Assert.That(target, Does.Contain("queue.BuildableItems().Where(b => harvesterModule.IsHarvesterProduct(b.Name))"));
-			Assert.That(target, Does.Contain("!harvesterModule.IsHarvesterProduct(name)"), "the cap covers the producers too");
+			Assert.That(target, Does.Contain("harvestersLive = harvesterModule.CountOwnHarvesters(Math.Max(2, Info.HarvesterTargetPerRefinery));"), "the quota is the target per refinery");
+			Assert.That(target, Does.Contain("h.HarvesterTypes.Contains(a.Info.Name)"), "row off: the old count");
 
 			Assert.That(AblationIds.YuriHarvCount01, Is.EqualTo("yuri_harv_count_01"));
 			Assert.That(new HarvesterBotModuleCAInfo().HarvesterCountByTrait, Is.False, "off in code");

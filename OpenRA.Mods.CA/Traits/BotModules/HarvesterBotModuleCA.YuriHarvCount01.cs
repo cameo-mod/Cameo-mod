@@ -19,27 +19,30 @@ using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
-	// YURI-HARV-COUNT-01 (row yuri_harv_count_01): the glue of HarvesterProducersCA. The harvester module is the one owner of the harvester sets: the unit
-	// builder asks it (IsHarvesterProduct, HarvesterYield, CountOwnHarvesters) instead of reading HarvesterTypes itself. The producer set is derived once per
-	// ruleset while the player actor is built (load time, no work after tick 10).
+	// YURI-HARV-COUNT-01 (row yuri_harv_count_01): the glue of HarvesterProducersCA. The harvester module is the one owner of the harvester counts: the unit
+	// builder asks it (CountOwnHarvesters) instead of filtering HarvesterTypes itself. The spawner sets are derived once per ruleset while the player actor
+	// is built (load time, no work after tick 10). USER 12-18: a spawner refinery is a refinery AND its full harvester quota; its slaves are never a buy demand.
 	public partial class HarvesterBotModuleCA
 	{
 		static readonly ConditionalWeakTable<IReadOnlyDictionary<string, ActorInfo>, Dictionary<string, int>> ProducersByRules = new();
 		static readonly Dictionary<string, int> NoProducers = new(StringComparer.Ordinal);
 
 		AblationLatch ablateHarvCountByTrait;
+
+		// The spawner producer units of the ruleset, name -> the harvesters each brings (HARV-VALUE-02 sizes them in miners; here the DEV row only).
 		Dictionary<string, int> harvesterProducers = NoProducers;
 
-		// The own producer units (alive, not spawned yet); null with the switch off.
+		// The own producer units (alive, not deployed yet); null with the switch off.
 		ActorIndex.OwnerAndNames producerIndex;
 
-#if CAMEO_DEV_LOGGING
-		// The refinery types that spawn their own harvesters (a deployed slave miner), name -> harvesters it spawns. DEV row only.
+		// The refinery types that spawn their own harvesters (a deployed Yuri miner, the Naxis refinery), name -> harvesters it spawns.
 		Dictionary<string, int> spawnerRefineryYield = NoProducers;
-#endif
 
-		/// <summary>The row is on: harvesters are counted by trait and the spawner producers are part of the build set.</summary>
+		/// <summary>The row is on: harvesters are counted by trait and a spawner refinery fills its own harvester quota.</summary>
 		public bool HarvCountByTraitOn => producerIndex != null && !ablateHarvCountByTrait.Off(player, AblationIds.YuriHarvCount01);
+
+		/// <summary>The spawner producer units of the ruleset with their yield (empty with the switch off). Shared: never modify.</summary>
+		public IReadOnlyDictionary<string, int> HarvesterProducers => harvesterProducers;
 
 		void YuriHarvCountInit(HarvesterBotModuleCAInfo info)
 		{
@@ -50,7 +53,6 @@ namespace OpenRA.Mods.CA.Traits
 			harvesterProducers = ProducersByRules.GetValue(rules, r => HarvesterProducersCA.Derive(r));
 			producerIndex = new ActorIndex.OwnerAndNames(world, harvesterProducers.Keys, player);
 
-#if CAMEO_DEV_LOGGING
 			spawnerRefineryYield = new Dictionary<string, int>(StringComparer.Ordinal);
 			foreach (var name in info.RefineryTypes)
 				if (rules.TryGetValue(name, out var refinery))
@@ -59,38 +61,34 @@ namespace OpenRA.Mods.CA.Traits
 					if (spawned > 0)
 						spawnerRefineryYield[name] = spawned;
 				}
-#endif
 		}
 
-		/// <summary>A type the harvester rules build: a listed harvester, or (row on) a spawner producer.</summary>
-		public bool IsHarvesterProduct(string name) =>
-			Info.HarvesterTypes.Contains(name) || (HarvCountByTraitOn && harvesterProducers.ContainsKey(name));
-
-		/// <summary>The harvesters one <paramref name="name"/> brings: 1 for a listed harvester, the spawn count for a producer (row on), else 0.</summary>
-		public int HarvesterYield(string name)
+		/// <summary>The own standing spawner refineries (row on only).</summary>
+		public int OwnSpawnerRefineries()
 		{
-			if (Info.HarvesterTypes.Contains(name))
-				return 1;
+			var n = 0;
+			foreach (var a in refineries.Actors)
+				if (!a.IsDead && a.IsInWorld && spawnerRefineryYield.ContainsKey(a.Info.Name))
+					n++;
 
-			return HarvCountByTraitOn && harvesterProducers.TryGetValue(name, out var yield) ? yield : 0;
+			return n;
 		}
 
-		/// <summary>F1 + F2 (row on only): live = own actors with the Harvester trait, any buildability; pending = the yield of own producers still alive.</summary>
-		public void CountOwnHarvesters(out int live, out int pending)
+		/// <summary>
+		/// F1 (row on only): the live harvesters = every own Harvester-trait actor that is no spawned slave, plus <paramref name="quotaPerRefinery"/> for each
+		/// standing spawner refinery (the miner fills its own refinery's quota; a lost slave is no shortfall).
+		/// </summary>
+		public int CountOwnHarvesters(int quotaPerRefinery)
 		{
 			var own = new List<ActorInfo>();
 			foreach (var a in world.ActorsHavingTrait<Harvester>())
 				if (a.Owner == player && !a.IsDead && a.IsInWorld)
 					own.Add(a.Info);
 
-			foreach (var a in producerIndex.Actors)
-				if (!a.IsDead && a.IsInWorld)
-					own.Add(a.Info);
-
-			(live, pending) = HarvesterProducersCA.Count(own, harvesterProducers);
+			return HarvesterProducersCA.Live(own, OwnSpawnerRefineries(), quotaPerRefinery);
 		}
 
-		/// <summary>F3 (row on): the harvester product an own enabled queue can build now (cheapest per harvester, then by name); null = none, no request.</summary>
+		/// <summary>F3 (row on): the listed harvester an own enabled queue can build now (cheapest, then by name); null = none, no request.</summary>
 		ActorInfo BuildableHarvesterProduct()
 		{
 			var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -102,9 +100,9 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				foreach (var item in q.Trait.BuildableItems())
-					if (IsHarvesterProduct(item.Name) && seen.Add(item.Name))
+					if (Info.HarvesterTypes.Contains(item.Name) && seen.Add(item.Name))
 					{
-						candidates.Add((item.Name, item.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0, HarvesterYield(item.Name)));
+						candidates.Add((item.Name, item.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0, 1));
 						infos[item.Name] = item;
 					}
 			}

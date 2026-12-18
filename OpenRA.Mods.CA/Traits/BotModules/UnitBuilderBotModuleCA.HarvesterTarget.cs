@@ -74,11 +74,10 @@ namespace OpenRA.Mods.CA.Traits
 			harvesterCountTick = now;
 			var h = harvesterModule.Info;
 
-			// YURI-HARV-COUNT-01 (row yuri_harv_count_01, owned by the harvester module): live = every own Harvester-trait actor (spawned slaves count) and the
-			// producers still alive count as pending harvesters. Off = the HarvesterTypes count, as before.
-			var pending = 0;
+			// YURI-HARV-COUNT-01 (row yuri_harv_count_01, owned by the harvester module; USER 12-18): every own Harvester-trait actor counts except spawned slaves,
+			// and a standing spawner refinery fills its own quota (a miner is a refinery and its harvesters in one unit). Off = the HarvesterTypes count, as before.
 			if (harvesterModule.HarvCountByTraitOn)
-				harvesterModule.CountOwnHarvesters(out harvestersLive, out pending);
+				harvestersLive = harvesterModule.CountOwnHarvesters(Math.Max(2, Info.HarvesterTargetPerRefinery));
 			else
 				harvestersLive = world.ActorsHavingTrait<Harvester>().Count(a => a.Owner == player && !a.IsDead && a.IsInWorld && h.HarvesterTypes.Contains(a.Info.Name));
 			var refineries = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player && !a.IsDead && a.IsInWorld && h.RefineryTypes.Contains(a.Info.Name));
@@ -87,7 +86,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var q in AIUtils.SharedQueues(world))
 				if (q.Actor.Owner == player)
 					foreach (var i in q.Trait.AllQueued())
-						if (harvesterModule.IsHarvesterProduct(i.Item)) // row off = HarvesterTypes.Contains
+						if (h.HarvesterTypes.Contains(i.Item))
 							inQueue[i.Item] = inQueue.GetValueOrDefault(i.Item) + 1;
 
 			harvestersQueued = 0;
@@ -96,10 +95,8 @@ namespace OpenRA.Mods.CA.Traits
 				var effective = HarvesterTarget.EffectiveQueued(inQueue.GetValueOrDefault(type), harvesterQueuedByType.GetValueOrDefault(type),
 					now - harvesterStartTick.GetValueOrDefault(type, int.MinValue / 2), Info.HarvesterOrderLatencyTicks);
 				harvesterQueuedByType[type] = effective;
-				harvestersQueued += effective * harvesterModule.HarvesterYield(type); // a producer brings its spawn count; a listed harvester 1
+				harvestersQueued += effective;
 			}
-
-			harvestersQueued += pending;
 
 			// the target is the yaml per-refinery number (2 by the binding rule), not the harvester module's own HarvestersPerRefinery (3 on generic): target 2 / cap 3 per refinery
 #if CAMEO_DEV_LOGGING
@@ -112,9 +109,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void HarvesterStarted(string name)
 		{
-			if (harvesterModule != null && harvesterCountTick >= 0 && harvesterModule.IsHarvesterProduct(name))
+			if (harvesterModule != null && harvesterCountTick >= 0 && harvesterModule.Info.HarvesterTypes.Contains(name))
 			{
-				harvestersQueued += harvesterModule.HarvesterYield(name);
+				harvestersQueued++;
 				harvesterQueuedByType[name] = harvesterQueuedByType.GetValueOrDefault(name) + 1;
 				harvesterStartTick[name] = world.WorldTick;
 			}
@@ -123,7 +120,7 @@ namespace OpenRA.Mods.CA.Traits
 		// ShouldBuildReject: a harvester type at or above the cap. Not a harvester type, or no harvester module = no opinion.
 		bool HarvesterOverCap(string name)
 		{
-			if (!RefreshHarvesterCounts() || !harvesterModule.IsHarvesterProduct(name))
+			if (!RefreshHarvesterCounts() || !harvesterModule.Info.HarvesterTypes.Contains(name))
 				return false;
 
 			var over = HarvesterPlan.OverCap(harvestersLive, harvestersQueued, harvesterCap);
@@ -165,8 +162,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!due)
 				return;
 
-			// YURI-HARV-COUNT-01: the build set includes the spawner producers (row on), compared by cost per harvester (row off: yield 1 = by cost, as before).
-			long PerHarvester(ProductionQueue q, ActorInfo b) => (long)Cost(q, b) * 1000 / Math.Max(1, harvesterModule.HarvesterYield(b.Name));
+			var types = harvesterModule.Info.HarvesterTypes;
 			ProductionQueue best = null;
 			ActorInfo bestItem = null;
 			foreach (var pair in AIUtils.SharedQueues(world))
@@ -175,9 +171,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (pair.Actor.Owner != player || !queue.Enabled || PaygoFreeSlots(queue) <= 0) // CR-009: a slot an earlier start of this visit took is not free (= the live slots with both rows off)
 					continue;
 
-				var item = queue.BuildableItems().Where(b => harvesterModule.IsHarvesterProduct(b.Name))
-					.OrderBy(b => PerHarvester(queue, b)).ThenBy(b => b.Name, StringComparer.Ordinal).FirstOrDefault();
-				if (item != null && (best == null || PerHarvester(queue, item) < PerHarvester(best, bestItem)))
+				var item = queue.BuildableItems().Where(b => types.Contains(b.Name))
+					.OrderBy(b => Cost(queue, b)).ThenBy(b => b.Name, StringComparer.Ordinal).FirstOrDefault();
+				if (item != null && (best == null || Cost(queue, item) < Cost(best, bestItem)))
 				{
 					best = queue;
 					bestItem = item;

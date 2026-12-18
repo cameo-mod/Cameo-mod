@@ -146,8 +146,8 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly int HarvesterValuePerRefinery = 4000;
 
 		[Desc("YURI-HARV-COUNT-01 (YURI_ECON_RCA_01; row yuri_harv_count_01): live harvesters are every own actor with the Harvester trait, whatever its buildability ",
-			"(spawned slaves count); the build set also holds the spawner producers (a buildable unit whose spawner master, directly or through Transforms, spawns ",
-			"Harvester actors), each worth the harvesters it brings; a harvester request names only an item an own queue can build now (no foreign-faction fallback). ",
+			"except spawned slaves (free, never a buy demand: USER 12-18); a standing spawner refinery (a deployed miner) fills its refinery slot AND that refinery's ",
+			"full harvester quota; a harvester request names only a listed harvester an own queue can build now (no foreign-faction fallback). ",
 			"Derived from traits at load. Off = HarvesterTypes counts and the old request, as before.")]
 		public readonly bool HarvesterCountByTrait = false;
 
@@ -478,22 +478,30 @@ namespace OpenRA.Mods.CA.Traits
 			// Every own actor with the Harvester trait counts, whatever its name, at its build cost.
 			// ActorsHavingTrait walks the Harvester trait list only (all players), not the world, and this runs once per ProduceHarvesters interval; no own-and-trait
 			// index exists (ActorIndex is name-keyed), so the read stays as it is (Haiku nit on 6ede287e, noted).
+			// YURI-HARV-COUNT-01 (USER 12-18): with the row on a spawned slave is free (never counted), and a standing spawner refinery fills its own slot at
+			// the full value per refinery, so only the other refineries leave room for bought harvesters.
+			var countByTrait = HarvCountByTraitOn;
 			var live = 0;
 			var liveValue = 0;
 			foreach (var a in world.ActorsHavingTrait<Harvester>())
 			{
-				if (a.Owner != player || a.IsDead)
+				if (a.Owner != player || a.IsDead || (countByTrait && a.Info.HasTraitInfo<BaseSpawnerSlaveInfo>()))
 					continue;
 
 				live++;
 				liveValue += a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 			}
 
-			var nextInfo = HarvCountByTraitOn ? BuildableHarvesterProduct() : AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player); // YURI-HARV-COUNT-01 F3
+			if (countByTrait)
+			{
+				var spawnerRefineries = OwnSpawnerRefineries();
+				live += spawnerRefineries;
+				liveValue = (int)Math.Min(int.MaxValue, liveValue + (long)spawnerRefineries * perRefinery);
+			}
+
+			var nextInfo = countByTrait ? BuildableHarvesterProduct() : AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player); // YURI-HARV-COUNT-01 F3
 			var nextCost = nextInfo?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 
-			// YURI-HARV-COUNT-01: queued is counted in harvesters, so a queued producer that brings several is valued at its cost per harvester (row off: yield 1, as before).
-			var nextYield = HarvCountByTraitOn && nextInfo != null ? Math.Max(1, HarvesterYield(nextInfo.Name)) : 1;
 			// Queued harvesters count when the unit builder reports them (row hv_module_counts_queued); no answer = 0.
 			var queued = 0;
 			foreach (var counts in harvesterCounts)
@@ -507,12 +515,11 @@ namespace OpenRA.Mods.CA.Traits
 
 			harvCapEvaluated = true;
 			harvCapLast = cap;
-			var queuedValue = (int)Math.Min(int.MaxValue, (long)queued * nextCost / nextYield);
-			harvCapValueLast = liveValue + queuedValue;
+			harvCapValueLast = liveValue + queued * nextCost;
 			harvCapStandingLast = standing;
 			harvCapPerRefineryLast = perRefinery;
 
-			var verdict = HarvesterRefineryCap.Verdict(live, queued, cap, liveValue, queuedValue, nextCost);
+			var verdict = HarvesterRefineryCap.Verdict(live, queued, cap, liveValue, queued * nextCost, nextCost);
 			if (HarvesterRefineryCap.Admits(verdict))
 				return true;
 
@@ -592,10 +599,11 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var numHarvesters = AIUtils.CountActorByCommonName(harvestersIndex);
 
-				// YURI-HARV-COUNT-01 F1: every own Harvester-trait actor counts, spawned slaves included (the list holds buildable harvesters only).
+				// YURI-HARV-COUNT-01 F1 (USER 12-18): every own Harvester-trait actor counts whatever its buildability, except spawned slaves; a standing spawner
+				// refinery fills its own quota (a miner is a refinery and its harvesters in one unit; a lost slave is no shortfall).
 				var countByTrait = HarvCountByTraitOn;
 				if (countByTrait)
-					CountOwnHarvesters(out numHarvesters, out _);
+					numHarvesters = CountOwnHarvesters(Info.HarvestersPerRefinery);
 
 				// Scale targets (DESIGN 19.10): an enabled provider's harvester target replaces BotLimits.HarvesterLimit and
 				// the module's fixed MaxHarvesters; without one both apply unchanged.
@@ -661,7 +669,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (harvCountTooLow)
 				{
-					// YURI-HARV-COUNT-01 F3: with the row on only an item an own queue can build now (a harvester or a spawner producer); none = no request.
+					// YURI-HARV-COUNT-01 F3: with the row on only a listed harvester an own queue can build now; none = no request (a miner is never bought here).
 					var harvInfo = countByTrait ? BuildableHarvesterProduct() : AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player);
 					if (harvInfo == null && countByTrait)
 						RecordHarvesterChange("harvester_request_skipped", "no_buildable_harvester", numHarvesters, limit);

@@ -18,10 +18,13 @@ namespace OpenRA.Mods.CA.Traits
 {
 	// YURI-HARV-COUNT-01 (YURI_ECON_RCA_01 7b821e45, Orchestrator ruling 12-18; row yuri_harv_count_01). The derived harvester role keeps only actors a queue
 	// can build (BotRoleSets.DeriveOnlyBuildable), so spawned harvesters such as the Yuri slaves (YRSLAV, no Queue) are in no harvester list: the bot counted
-	// 0 harvesters on 5 refineries all game and asked for a random foreign-faction harvester. With the row on:
-	// F1 live harvesters = every own actor with the Harvester trait, whatever its buildability;
-	// F2 the build set also holds the spawner producers: a buildable unit whose spawner master (directly, or through Transforms.IntoActor) spawns Harvester
-	//    actors, each worth the harvesters it brings (its yield); a producer that is alive but has not spawned yet counts as pending harvesters;
+	// 0 harvesters on 5 refineries all game and asked for a random foreign-faction harvester. USER ruling 12-18 (binding): a spawner miner is BOTH a refinery
+	// and that refinery's harvester; its slaves are free and never a buy demand. With the row on:
+	// F1 a standing spawner refinery (its spawner master spawns Harvester actors: a deployed Yuri miner, the Naxis refinery) fills its refinery slot AND that
+	//    refinery's full harvester quota; spawned slaves (BaseSpawnerSlave) are not counted one by one, so a lost slave is never a harvester shortfall; every
+	//    other own Harvester-trait actor counts, whatever its buildability;
+	// F2 the spawner producers (a buildable unit whose spawner master, directly or through Transforms.IntoActor, spawns Harvester actors) are derived with
+	//    their yield. They are never bought to fill a harvester quota: HARV-VALUE-02 sizes them in MINERS. Here they feed only the DEV row;
 	// F3 a harvester request names only an item an own queue can build now, never the mod-wide random fallback.
 	// Everything is derived from traits at load; no type list. Row off = today, bit for bit.
 	public static partial class AblationIds
@@ -89,19 +92,18 @@ namespace OpenRA.Mods.CA.Traits
 			return producers;
 		}
 
-		/// <summary>F1 and F2: live = own actors with the Harvester trait; pending = the yield of own producers that are alive (not spawned yet).</summary>
-		public static (int Live, int Pending) Count(IEnumerable<ActorInfo> ownActors, IReadOnlyDictionary<string, int> producers)
+		/// <summary>
+		/// F1 (USER 12-18): the live harvesters = every own Harvester-trait actor that is no spawned slave, plus the full quota of every standing spawner
+		/// refinery (a miner is a refinery and its harvesters in one unit; its slaves are free).
+		/// </summary>
+		public static int Live(IEnumerable<ActorInfo> ownHarvesters, int spawnerRefineries, int quotaPerRefinery)
 		{
-			int live = 0, pending = 0;
-			foreach (var info in ownActors)
-			{
-				if (info.HasTraitInfo<HarvesterInfo>())
+			var live = 0;
+			foreach (var info in ownHarvesters)
+				if (info.HasTraitInfo<HarvesterInfo>() && !info.HasTraitInfo<BaseSpawnerSlaveInfo>())
 					live++;
-				else if (producers.TryGetValue(info.Name, out var yield))
-					pending += yield;
-			}
 
-			return (live, pending);
+			return live + Math.Max(0, spawnerRefineries) * Math.Max(0, quotaPerRefinery);
 		}
 
 		/// <summary>F3: the item a harvester request may name: only one an own queue can build now (the cheapest per harvester, then by name); none = null.</summary>
