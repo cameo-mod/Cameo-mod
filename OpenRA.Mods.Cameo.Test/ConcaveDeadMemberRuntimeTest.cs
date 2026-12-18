@@ -476,6 +476,23 @@ namespace OpenRA.Mods.Cameo.Test
 				f.Tick();
 				Assert.That(budget.Attempts, Is.EqualTo(3), "release must survive denial without another hit");
 				Assert.That(f.Bot.Orders, Has.Count.EqualTo(1));
+
+				// Restore one action before the original deadlines. Only the waiting
+				// pair should receive it, then control passes to the attack state.
+				var restored = new OrderBudget(1);
+				Set(f.Manager, "actionBudget", restored);
+				var machine = new StateMachineCA();
+				Set(machine, "currentState", f.State);
+				f.Squad.FuzzyStateMachine = machine;
+				machine.Update(f.Squad);
+				Assert.That(restored.Attempts, Is.EqualTo(1));
+				Assert.That(restored.ActionsThisTick, Is.EqualTo(1));
+				Assert.That(f.Bot.Orders, Has.Count.EqualTo(2));
+				var retry = f.Bot.Orders.Last();
+				Assert.That(retry.OrderString, Is.EqualTo("AttackMove"));
+				Assert.That(retry.GroupedActors, Is.EquivalentTo(new[] { joiner, near }));
+				Assert.That(f.Pending, Is.Empty);
+				Assert.That(machine.CurrentState, Is.TypeOf<GroundUnitsAttackState>());
 			}
 		}
 	}
