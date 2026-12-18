@@ -985,6 +985,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// Only update once per second or so.
+			baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrPre);
 			if (!BaseBuilderQueueEvalCA.QueueSweepDue(WaitCooldown, world.WorldTick))
 			{
 				ResumePlacementSearches(bot);
@@ -1014,12 +1015,16 @@ namespace OpenRA.Mods.CA.Traits
 			orderedCostThisSweep = 0;
 			var active = false;
 			sweptProducers.Clear();
+			baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrHead);
 			foreach (var queue in AIUtils.FindQueues(player, Category))
 			{
 				sweptProducers.Add(queue.Actor.ActorID);
+				baseBuilder.BbPerfVisit();
 				if (VisitPlacementQueue(bot, queue))
 					active = true;
 			}
+
+			baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrQueues);
 
 			// A producer that left FindQueues (disabled or destroyed) must not keep a stale starvation run.
 			cashClock.Retain(sweptProducers);
@@ -1056,6 +1061,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			BaseBuilderQueueEvalCA.StartQueueSweepCooldown(ref WaitCooldown, world.WorldTick, waitTicks);
 			WaitCooldownStarted = true;
+			baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrTail);
 		}
 
 		bool TickQueue(IBot bot, ProductionQueue queue)

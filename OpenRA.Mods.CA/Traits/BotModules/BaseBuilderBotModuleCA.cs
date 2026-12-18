@@ -947,7 +947,7 @@ namespace OpenRA.Mods.CA.Traits
 		public override object Create(ActorInitializer init) { return new BaseBuilderBotModuleCA(init.Self, this); }
 	}
 
-	public class BaseBuilderBotModuleCA : ConditionalTrait<BaseBuilderBotModuleCAInfo>, IGameSaveTraitData,
+	public partial class BaseBuilderBotModuleCA : ConditionalTrait<BaseBuilderBotModuleCAInfo>, IGameSaveTraitData,
 		IBotTick, IBotPositionsUpdated, IBotRespondToAttack, IBotRequestPauseUnitProduction, IBotSuggestRefineryProduction, INotifyActorDisposing,
 		IBotPlacementVeto, IBotRef2First, IBotRefTier, IBotPowerAssessment
 	{
@@ -2303,12 +2303,15 @@ namespace OpenRA.Mods.CA.Traits
 		void IBotTick.BotTick(IBot bot)
 		{
 			SampleSpendIncome();
+			BbPerfBegin(); // BB-PERF-01: the call is timed from here (the spend meter sample before it is a few counters)
 #if CAMEO_DEV_LOGGING
 			CollectTrackedQueues();
 			SamplePayStall();
 			SamplePaidCash();
 #endif
+			BbPerfMark(BbPerfPre);
 			BotTickBody(bot);
+			BbPerfEnd();
 		}
 
 		void BotTickBody(IBot bot)
@@ -2441,6 +2444,7 @@ namespace OpenRA.Mods.CA.Traits
 				ResourceConyardCenter = bestconyard?.Location;
 			}
 
+			BbPerfMark(BbPerfHead);
 			BuildingsBeingProduced.Clear();
 
 			// PERF: We tick only one type of valid queue at a time
@@ -2598,6 +2602,7 @@ namespace OpenRA.Mods.CA.Traits
 			PowerAssessment = PowerArbiter.Assess(ProjectedPowerSupply, ProjectedPowerDemand, powerTargetFactorPermille, powerTargetMargin,
 				(int)Math.Clamp(immediateSupply, 0L, int.MaxValue), (int)Math.Clamp(immediateDemand, 0L, int.MaxValue));
 
+			BbPerfMark(BbPerfPower);
 			if (ExpansionPrebuildEnabled)
 			{
 				// ECON-A: refresh the income window and sweep demand liveness/ETAs before the queue tick
@@ -2641,6 +2646,7 @@ namespace OpenRA.Mods.CA.Traits
 			// REF-TIER-01 (DEV only): one record per change of the tier state.
 			RefTierObserveDev();
 
+			BbPerfMark(BbPerfEcon);
 			builders[currentBuilderIndex].Tick(bot);
 
 			if (Info.SellRefineryInterval >= 0 && sellRefinery.TryFire(BotVisitClock.Of(bot)))
