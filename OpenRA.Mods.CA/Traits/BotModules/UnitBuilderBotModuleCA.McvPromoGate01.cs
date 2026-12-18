@@ -82,7 +82,8 @@ namespace OpenRA.Mods.CA.Traits
 		// Null while the row is off in the rules (nothing is read then).
 		Dictionary<string, List<ActorInfo>> promoUnlockIndex;
 		readonly Dictionary<string, ActorInfo[]> promoUnlocked = new(StringComparer.Ordinal);
-		readonly Dictionary<uint, IBotProductionPoints> promoSpenders = new();
+		readonly Dictionary<Actor, IBotProductionPoints> promoSpenders = new(); // bounded: pruned of dead producers above PromoSpenderCacheBound (Orchestrator 12-18 memory rule)
+		const int PromoSpenderCacheBound = 32;
 		readonly HashSet<string> promoCommittedNames = new(StringComparer.Ordinal);
 		readonly HashSet<string> promoPointQueueTypes = new(StringComparer.Ordinal);
 		Dictionary<string, Dictionary<string, int>> promoMixThisVisit;
@@ -121,9 +122,19 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The point read seam of the queue's producer actor, or null when its items spend no points (cached per actor; rules are static).</summary>
 		IBotProductionPoints PromoSpender(ProductionQueue queue)
 		{
-			if (!promoSpenders.TryGetValue(queue.Actor.ActorID, out var spender))
-				promoSpenders[queue.Actor.ActorID] = spender = queue.Actor.TraitsImplementing<IBotProductionPoints>().FirstOrDefault();
+			if (promoSpenders.TryGetValue(queue.Actor, out var spender))
+				return spender;
 
+			if (promoSpenders.Count >= PromoSpenderCacheBound)
+			{
+				foreach (var gone in promoSpenders.Keys.Where(a => a.IsDead || a.Disposed || a.Owner != player).ToList())
+					promoSpenders.Remove(gone);
+
+				if (promoSpenders.Count >= PromoSpenderCacheBound)
+					promoSpenders.Clear(); // still full of live producers: start over (a re-read is one trait lookup per queue)
+			}
+
+			promoSpenders[queue.Actor] = spender = queue.Actor.TraitsImplementing<IBotProductionPoints>().FirstOrDefault();
 			return spender;
 		}
 
