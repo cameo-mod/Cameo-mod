@@ -134,7 +134,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var board = Source("mods/Cameo/Traits/BotModules/TeamRadarBoard.cs");
 			Assert.That(board, Does.Contain("[Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tinternal void ReportFullDev(int tick)"));
-			Assert.That(Source(ModulePath), Does.Contain("activeBoard?.ReportFullDev(tick);"));
+			Assert.That(Source(ModulePath), Does.Contain("activeBoard.ReportFullDev(tick);"));
 		}
 
 		[Test]
