@@ -268,6 +268,7 @@ effect_classes:
   team_visible_desire_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad-desire enemy list comes from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   bwm_harvester_counts: neutral  # BOT-WORLD-MODEL-01 step 5 slice 5: the harvester's enemy counts per indice come from remembered enemy records (team table, else own table) instead of the live fog-blind engine counts; same arithmetic (own raw test, the engine's neighbour set, neighbour sum floored once, friendly subtracted, bins keep the box); the decision input changes: an enemy nobody on the team has seen no longer counts and a remembered one counts until forgotten; no new order and no new number
   fog_defence_centre: capability  # BWM step 5 slice 6 S6-4: a hit own building sets the defence centre at its own position and the attacker's only while visible; the protection squad chases only a visible attacker; moves where defences go, holds nothing back
+  fog_engagement_attacker: capability  # BWM step 5 slice 6: a hit on an own actor names its attacker in the engagement log only while the attacker is visible (else unknown; the damage still counts); narrows what the log and InMatchAdapt know, holds nothing back
   bwm_team_radar_tracks: neutral  # BOT-WORLD-MODEL-01 step 5 slice 4: one ranged-GPS provider walk and one radar track table per team instead of one per bot; each bot's contacts still pass its own dot test; no decision reads radar contacts
   bwm_team_log_memory: neutral  # BOT-WORLD-MODEL-01 step 5 slice 3: the world log writer's seen memory (context feature provider, telemetry only) is the bot's own memory instead of a second per-observer memory and walk; no decision reads it
   bwm_team_regions: neutral  # BOT-WORLD-MODEL-01 step 5 slice 2: the per-region roll-up of the remembered enemy values is computed once per team pass and index space instead of once per bot rebuild; same roll-up code, a region centre counts as seen when any living member sees it; the bot stamps its own failed sieges on copies, no decision input changes except that ally-seen empty regions count as observed
@@ -917,6 +918,9 @@ groups:
       FogHonestDefenceCentre: true
     BaseBuilderBotModuleCA:
       FogHonestDefenceCentre: true
+  fog_engagement_attacker:           # BWM step 5 slice 6 (Orchestrator GO 2026-12-19). No prerequisite row. Off = the attacker is named whether or not it is visible. The module block has no RequiresCondition (every bot logs); InMatchAdapt, the only reader, is generic-only.
+    EngagementLogBotModule:
+      FogEngagementAttacker: true
   bwm_team_radar_tracks:             # BOT-WORLD-MODEL-01 step 5 slice 4. No prerequisite row (the radar module has its own condition). Off = every bot walks the providers and keeps its own tracks.
     RadarContactsBotModule:
       TeamTracks01: true
