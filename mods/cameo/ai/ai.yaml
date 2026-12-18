@@ -5239,6 +5239,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-rush
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -5511,6 +5512,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-turtle
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -5779,6 +5781,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-tech
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6049,6 +6052,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-expansion
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6319,6 +6323,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-steamroller
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true
@@ -6587,6 +6592,7 @@ Player:
 		# orders and the latched leader wait - the per-tick identical Stop/AttackMove
 		# re-issues cancelled every MoveTo (army stutter). Off = the classic order stream.
 		UseFormationHysteresis: true
+		RushEscortHold: true # RUSH-ESCORT-HOLD (switch row rush_escort_hold, Fable F1): off = no escort hold
 		RequiresCondition: genericbot && personality-guerrilla
 		# STALEMATE-01 (USER: no stalemates): late escalation + finish-mode hunt from tick 25000; rows st_late_escalation / st_finish_mode.
 		LateEscalationEnabled: true

@@ -38,7 +38,6 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		const int ReplanAnchorCells = 3;
 		const int FormedRadius = 1536;
 		const int MaxFormOrders = 3;
-		const int CommitRetryTicks = 60;
 
 		// Objective shape (the assault fan's constants): terrain-snap reach, the distance a prong
 		// still counts as inbound, the front the prongs spread over, and the same-ground cooldown
@@ -518,7 +517,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				speeds[i] = profile.Speed;
 			}
 
-			var delays = ConcaveEvalCA.CommitDelays(distances, speeds, underFire, CommitRetryTicks);
+			var delays = ConcaveEvalCA.CommitDelays(distances, speeds, underFire, owner.SquadManager.ConcaveCommitRetryTicks);
 			for (var i = 0; i < members.Count; i++)
 				pending.Add(new Pending { Actor = members[i], DueTick = tick + delays[i], LastHp = HpOf(members[i]) });
 
@@ -561,7 +560,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				var p = pending[i];
 				if (owner.SquadManager.unitCannotBeOrdered(p.Actor) || !plannedIds.Contains(p.Actor.ActorID)
-					|| tick > p.DueTick + CommitRetryTicks)
+					|| tick > p.DueTick + owner.SquadManager.ConcaveCommitRetryTicks)
 				{
 					pending.RemoveAt(i);
 					continue;

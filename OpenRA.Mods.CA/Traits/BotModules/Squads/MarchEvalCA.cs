@@ -98,19 +98,23 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		// The leader is excluded from frontline orders. A solo unit has no escort to wait for.
 		public static bool NeedsEscort(SquadCAType type, bool formationEnabled, long occupiedArea,
-			int leadCells, int bandCells, bool waiting, long nearestSq)
+			int leadCells, int bandCells, bool waiting, long nearestSq,
+			int waitingPermille = 2000, int movingPermille = 3000)
 		{
 			return type == SquadCAType.Rush && formationEnabled && nearestSq != long.MaxValue
-				&& nearestSq > EscortRadiusSquared(occupiedArea, leadCells, bandCells, waiting);
+				&& nearestSq > EscortRadiusSquared(occupiedArea, leadCells, bandCells, waiting, waitingPermille, movingPermille);
 		}
 
 		// Never stop inside the fallback catch-up radius: without a frontline,
 		// units closer than that receive no order to approach the leader.
-		public static long EscortRadiusSquared(long occupiedArea, int leadCells, int bandCells, bool waiting)
+		// The area factors are permille (2000 = 2 x occupied area); RUSH-ESCORT-HOLD makes them learned priors.
+		public static long EscortRadiusSquared(long occupiedArea, int leadCells, int bandCells, bool waiting,
+			int waitingPermille = 2000, int movingPermille = 3000)
 		{
 			var radius = 1024L * (leadCells + (waiting ? 0 : bandCells));
+			var permille = waiting ? waitingPermille : movingPermille;
 			// Keep a distinct latch radius even when the squad-size floor dominates.
-			return Math.Max((waiting ? 2 : 3) * occupiedArea, radius * radius);
+			return Math.Max(permille * occupiedArea / 1000, radius * radius);
 		}
 
 		/// <summary>The leader-wait latch's arm half (AR-S hysteresis): a member

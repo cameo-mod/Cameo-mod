@@ -2418,3 +2418,63 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    sq.rush_escort_max_hold_ticks:
+        rank: 334
+        name: "Longest continuous hold, in ticks, that a rush leader keeps waiting for a trailing escort (RUSH-ESCORT-HOLD, switch row rush_escort_hold, Fable F1/F5; the timer restarts when the need clears; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/States/GroundStatesCA.cs:GroundUnitsAttackMoveStateCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: RushEscortMaxHoldKnob
+        bounds: min=100,max=1800,safety_floor=100,unit=ticks
+        prior: 450
+        feature_schema: S.rush_escort_hold_rows,E.outcome,personality
+        credit_metric: rush_escort_hold_ticks_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    sq.concave_commit_retry_ticks:
+        rank: 335
+        name: "Ticks a concave-formation commit keeps retrying a due member before it is dropped (was the constant 60; GroundConcaveStateCA; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/States/GroundConcaveStateCA.cs:GroundUnitsConcaveStateCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: ConcaveCommitRetryKnob
+        bounds: min=20,max=300,safety_floor=20,unit=ticks
+        prior: 60
+        feature_schema: S.concave_commit_rows,E.outcome,personality
+        credit_metric: concave_commit_retry_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    sq.rush_escort_waiting_permille:
+        rank: 336
+        name: "Escort radius area factor while the rush leader waits, permille of the occupied area (was the constant 2 = 2000 permille; MarchEvalCA.EscortRadiusSquared; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/MarchEvalCA.cs:MarchEvalCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: RushEscortWaitingKnob
+        bounds: min=1000,max=6000,safety_floor=1000,unit=permille
+        prior: 2000
+        feature_schema: S.rush_escort_hold_rows,E.outcome,personality
+        credit_metric: rush_escort_radius_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    sq.rush_escort_moving_permille:
+        rank: 337
+        name: "Escort radius area factor while the rush leader moves, permille of the occupied area (was the constant 3 = 3000 permille; MarchEvalCA.EscortRadiusSquared; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/MarchEvalCA.cs:MarchEvalCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: RushEscortMovingKnob
+        bounds: min=1000,max=8000,safety_floor=1000,unit=permille
+        prior: 3000
+        feature_schema: S.rush_escort_hold_rows,E.outcome,personality
+        credit_metric: rush_escort_radius_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
