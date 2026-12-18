@@ -1466,7 +1466,7 @@ ra1_soviets_heatraytank_heatray4:
 		BeamDuration: 16
 		Thickness: 80
 		QuantizationCount: 16
-ra1_soviets_v1rockettruck_v1rockets:
+ra1_soviets_katyusha_v1rockets:
 	Inherits@wh2: ^Warhead_Demolition_Light
 	Inherits@proj: ^Projectile_Grenade_Light
 	Inherits@fx: ^Effect_Demolition_Light
@@ -1569,7 +1569,7 @@ ra1_soviets_v1rockettruck_v1rockets:
 			SubmarineLight: 14
 			SubmarineHeavy: 14
 	-Warhead@Demolition_Light:
-ra1_soviets_v1rockettruck_v1rocketsthermobaric:
+ra1_soviets_katyusha_v1rocketsthermobaric:
 	Inherits@collapsewh: ^Warhead_Thermobaric_Heavy
 	Inherits@fx_cover0: ^Effect_AlliedTigerCannon
 	Inherits@fx_cover1: ^Effect_Flame_Heavy

@@ -41,7 +41,7 @@ def historical_weapon_names(names):
 
 def restore_reviewed_katyusha_name(test, actor, obj):
     """Reverse only PR339's exact player name after verifying its reference override."""
-    if actor != 'ra1_soviets_v1rockettruck':
+    if actor != 'ra1_soviets_katyusha':
         return obj
     name = obj['Tooltip']['Name']
     if name == 'V1 Rocket Truck':

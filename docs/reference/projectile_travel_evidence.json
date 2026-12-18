@@ -33604,10 +33604,10 @@
           "later_impact_schedule": "separate from first-impact travel"
         },
         {
-          "weapon": "ra1_soviets_v1rockettruck_v1rockets",
+          "weapon": "ra1_soviets_katyusha_v1rockets",
           "users": [
             {
-              "actor": "ra1_soviets_v1rockettruck",
+              "actor": "ra1_soviets_katyusha",
               "slot": "Armament",
               "requires_condition": "!ra1_soviets_upgrade_scorchedearth",
               "pause_on_condition": null
@@ -33683,10 +33683,10 @@
           "flight_length_rounding": "down"
         },
         {
-          "weapon": "ra1_soviets_v1rockettruck_v1rocketsthermobaric",
+          "weapon": "ra1_soviets_katyusha_v1rocketsthermobaric",
           "users": [
             {
-              "actor": "ra1_soviets_v1rockettruck",
+              "actor": "ra1_soviets_katyusha",
               "slot": "Armament@Upgrade",
               "requires_condition": "ra1_soviets_upgrade_scorchedearth",
               "pause_on_condition": null

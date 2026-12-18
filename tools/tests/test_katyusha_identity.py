@@ -1,7 +1,7 @@
 """The Katyusha identity (Aedis DM 2026-09-09, under Blackrobe's overnight authority).
 
 The V1 Rocket Truck maps to Combined Arms' `KATY` and is renamed Katyusha for players, while
-everything internal — actor id, assets, weapons, AI, maps — stays exactly as it is. These tests
+everything internal — actor id, assets, weapons, AI, maps — was renamed by RENAME-KATYUSHA-01 (USER 12-18): the actor id is ra1_soviets_katyusha, and its assets, weapons, AI and maps follow it; the 2026-09-09 unchanged-id rule is superseded. These tests
 pin the three things that could silently regress:
 
   1. the RESOLVED player-facing name on the live actor;
@@ -31,7 +31,7 @@ import faction_routes as fr             # noqa: E402
 import reference_distribution as rd     # noqa: E402
 from miniyaml import Ruleset            # noqa: E402
 
-ACTOR = "ra1_soviets_v1rockettruck"
+ACTOR = "ra1_soviets_katyusha"
 SOURCE = "Combined Arms"
 PEER_ID = "KATY"
 COMMITTED = ROOT / "docs" / "balance" / "derived" / "reference_assignment.json"
@@ -57,7 +57,7 @@ class KatyushaIdentityTest(unittest.TestCase):
         self.assertIsNotNone(node.child("Buildable"), "actor has no Buildable")
         self.assertIn("Vehicle", (node.get("Buildable", "Queue") or "").split(","))
 
-    def test_internal_id_is_unchanged(self):
+    def test_internal_id_is_the_renamed_id(self):
         raw = self.rules.actor(ACTOR)
         self.assertIsNotNone(raw, f"{ACTOR} missing from the ruleset")
         self.assertEqual(raw.key, ACTOR)

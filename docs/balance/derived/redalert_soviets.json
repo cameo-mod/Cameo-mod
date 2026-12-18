@@ -5143,7 +5143,7 @@
     "tier_chain_cost": 13000.0,
     "tier_multiplier": 0.7021
    },
-   "ra1_soviets_v1rockettruck": {
+   "ra1_soviets_katyusha": {
     "armaments": [
      {
       "avg_versus": 1.0657,
@@ -5168,7 +5168,7 @@
       "reliability": 0.0419,
       "sigma": 1639.67,
       "slot": "Armament",
-      "weapon": "ra1_soviets_v1rockettruck_v1rockets"
+      "weapon": "ra1_soviets_katyusha_v1rockets"
      },
      {
       "avg_versus": 1.2589,
@@ -5192,11 +5192,11 @@
       "reliability": 0.5212,
       "sigma": 1639.67,
       "slot": "Armament@Upgrade",
-      "weapon": "ra1_soviets_v1rockettruck_v1rocketsthermobaric"
+      "weapon": "ra1_soviets_katyusha_v1rocketsthermobaric"
      }
     ],
     "physical_state_multiplier": 1.3709,
-    "physical_state_weapon": "ra1_soviets_v1rockettruck_v1rocketsthermobaric",
+    "physical_state_weapon": "ra1_soviets_katyusha_v1rocketsthermobaric",
     "physical_state_weight": 1.4838,
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,

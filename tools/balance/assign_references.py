@@ -1203,12 +1203,12 @@ REFERENCE_OVERRIDES = {
     # ── Round six, 2026-09-09. Aedis's DM 22:33 under Blackrobe's overnight authority: the
     # V1 Rocket Truck maps to Combined Arms' KATY and is renamed Katyusha for players. The
     # matcher can never find this pairing by itself — CA names the row "Katyusha", which shares
-    # no word with `v1rockettruck` — and the actor currently holds no name-backed reference at
+    # no word with `v1rockettruck` (renamed to ra1_soviets_katyusha by RENAME-KATYUSHA-01, USER 12-18; the new id shares the word 'katyusha' with the CA name, and the override stays the admission path) — and the actor currently holds no name-backed reference at
     # all (its greedy proposals were all struck). Verified before writing, per the override
     # contract: the row exists in the de-duplicated pool (Combined Arms, vehicle, hp 13000,
     # cost 750, factions include `soviet`), `faction_routes.allows("ra1_soviets", row)` admits
     # it, and NO actor held CA KATY in the regenerated assignment — so this displaces nobody.
-    ("ra1_soviets_v1rockettruck", "Combined Arms"): "KATY",
+    ("ra1_soviets_katyusha", "Combined Arms"): "KATY",
 }
 
 

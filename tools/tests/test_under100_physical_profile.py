@@ -49,7 +49,7 @@ ROOTS = {
     "wc2highArrowFire",
     "td_gdi_archerartillery_archerartilleryshell", "td_nod_artillery_artilleryshellupgrade", "BallistaMultiShot",
     "td_nod_reconbike_rocket", "D2K_155mm2", "SwarmlingShoot", "eye_bomberguy",
-    "ra1_soviets_v1rockettruck_v1rocketsthermobaric", "wc2_dwarf_Rifle", "wc2catapultFire",
+    "ra1_soviets_katyusha_v1rocketsthermobaric", "wc2_dwarf_Rifle", "wc2catapultFire",
 }
 
 ALLOWED_COMPARATOR_FINDINGS = {
