@@ -242,7 +242,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return fronts;
 		}
 
-		// Covered crawl links must not join distant outposts to a protected core.
+		/// <summary>
+		/// DEF-3: the centroid of the front whose cells still lack the most coverage — the next
+		/// defence defends what is actually naked, which is how remote outposts earn a tower
+		/// instead of queueing behind the (already covered) main base. Ties go to the front with
+		/// more cells total, then to the lowest centroid coordinates — deterministic both ways.
+		/// Only uncovered cells are clustered, so covered crawl links never join distant outposts
+		/// to a protected core. Returns null when every front is fully covered.
+		/// </summary>
 		public static CPos? PickFrontCenter(IReadOnlyCollection<CPos> baseCells,
 			IEnumerable<(CPos Center, int Range)> defences, int linkRadius) =>
 			UncoveredCenter(baseCells.Where(c => !Covered(c, defences)).ToArray(), linkRadius);
