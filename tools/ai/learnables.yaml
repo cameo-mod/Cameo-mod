@@ -1547,6 +1547,36 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    crawl.link_reach_weight:
+        rank: 369
+        name: Weight of crawl reach per cost in the crawl link score (CRAWL-FRONT-01 F1, ablation row crawl_link_need, USER 12-18 barracks; prior 1000, per mille; the link score is reach weight x footprint cells per 1000 credits + production weight x queues added x 30; credit from the DEV CRAWL-FRONT-01 crawl_link_need rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlLinkNeed.cs:ExpansionPlannerBotModule; CrawlLinkNeed.cs:CrawlLinkNeed
+        knob: CrawlLinkReachWeight
+        bounds: min=0,max=5000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.crawl_link_source,S.crawl_links_placed,E.outcome,personality
+        credit_metric: link_progress_per_credit
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    crawl.link_prod_weight:
+        rank: 370
+        name: Weight of production value (queues added) in the crawl link score (CRAWL-FRONT-01 F1, ablation row crawl_link_need, USER 12-18 barracks; prior 1000, per mille; the link score is reach weight x footprint cells per 1000 credits + production weight x queues added x 30; credit from the DEV CRAWL-FRONT-01 crawl_link_need rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlLinkNeed.cs:ExpansionPlannerBotModule; CrawlLinkNeed.cs:CrawlLinkNeed
+        knob: CrawlLinkProdWeight
+        bounds: min=0,max=5000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.crawl_link_source,S.crawl_links_placed,E.outcome,personality
+        credit_metric: link_progress_per_credit
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     engineer.route_retry_backoff:
         rank: 118
         name: "Engineer route retry backoff: the first wait after a capture route is refused (C7 slice (b)); it doubles with each refusal up to the cap, and the cap is a bound. NOT LEARNED: no module emits a learn signal for this knob, so it cannot move; the prior is the value in play."

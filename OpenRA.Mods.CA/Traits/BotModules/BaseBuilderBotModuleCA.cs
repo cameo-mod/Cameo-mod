@@ -1614,6 +1614,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (powerTargetPlantIssuedThisBotTick)
 				return false;
 
+			// CRAWL-FRONT-01 F1: with crawl_link_need on, a plant is only the link when it fits the power target, so the exemption stands down (mandatory power is another path).
+			if (RefineryLawProvider()?.CrawlLinkNeed == true)
+				return false;
+
 			var want = RefineryLawProvider()?.WantedLinkBuilding;
 			if (want == null)
 			{

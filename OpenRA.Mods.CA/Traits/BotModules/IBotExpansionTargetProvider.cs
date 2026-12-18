@@ -395,6 +395,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		string WantedLinkBuilding => null;
 
+		/// <summary>CRAWL-FRONT-01 F1 (row crawl_link_need): any legal link ready in a Building queue is crawl-placed, and the crawl power exemption stands down. False = the previous behaviour.</summary>
+		bool CrawlLinkNeed => false;
+
 		/// <summary>
 		/// G-REF-2 FX3 (placement only): the last admitted link while the replan admits none and the item is still in an own queue for the same, unparked, unreleased target.
 		/// Read ONLY by the placement classification (lawLink); no purchase path reads it, so a carry can never buy a link. Null = no carry (default, switch off).

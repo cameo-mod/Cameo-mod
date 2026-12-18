@@ -1535,7 +1535,7 @@ namespace OpenRA.Mods.CA.Traits
 								// Require an active forward search so a blocked footprint falls back safely.
 								var productionLink = law != null && law.CrawlAdvanceOnly && law.CrawlAdvanceSearch
 									&& law.WantedLinkBuilding != null && law.CrawlTargetEdge.HasValue
-									&& actorInfo.HasTraitInfo<ProductionInfo>() && RefineryLawCrawlRoll.LegalLink(true, actorInfo)
+									&& (law.CrawlLinkNeed || actorInfo.HasTraitInfo<ProductionInfo>()) && RefineryLawCrawlRoll.LegalLink(true, actorInfo)
 									&& baseBuilder.ExpansionTarget().HasValue;
 								organicCrawlRoll = productionLink || !limitBuildRadius && valueInfo != null && valueInfo.Cost < baseBuilder.Info.BaseCrawlCostThreshold
 									&& RefineryLawCrawlRoll.LegalLink(law != null, actorInfo)

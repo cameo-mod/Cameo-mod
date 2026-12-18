@@ -4806,6 +4806,10 @@ Player:
 		CrawlLinkProbeVeto: true
 		# CRAWL-LINK-01 F2 COMMITMENT (ablation row crawl_link_commitment; S21_RULING_01 ruling 6, no hard cap): a per-bot ledger of paid crawl links not yet settled by frontier progress, kept across target-field switches; nothing outstanding always admits, more links only while the outstanding cost fits the learned allowance crawl.link_commit_allowance (prior CrawlLinkCommitAllowance, halved per written-off link). Needs BoundCrawlLinkSupply.
 		CrawlLinkCommitment: true
+		# CRAWL-FRONT-01 F1 (ablation row crawl_link_need; USER 12-18 barracks): a ready legal link is the next link, else a scored filler (reach per cost + production queues added, power only when the target admits it); weights are learned priors.
+		CrawlLinkNeed: true
+		CrawlLinkReachWeight: 1000
+		CrawlLinkProdWeight: 1000
 		CrawlLinkCommitAllowance: 2000
 		# CRAWL-LINK-01 F3 IN REACH (ablation row crawl_link_in_reach; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): no crawl link is wanted while the own frontier has the target field's edge within ReachCells; the target parks (in_reach_no_link). Needs CrawlAdvanceOnly.
 		CrawlLinkInReach: true

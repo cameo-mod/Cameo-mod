@@ -418,6 +418,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"reason 'outstanding commitment'. Mandatory power bypasses it. Needs BoundCrawlLinkSupply. Off = only the per-target allowance bounds the links.")]
 		public readonly bool CrawlLinkCommitment = false;
 
+		[Desc("CRAWL-FRONT-01 F1 (ablation row crawl_link_need; USER 12-18: barracks are preferred crawl links): a legal link already ready or in production in a Building queue IS the next link; with none queued the filler is chosen by a scored rule",
+			"(crawl reach per cost plus the production queues the building adds; a power plant only when the power target admits it; production links only in Surplus when there is one), never by a name. Needs CrawlAdvanceOnly.",
+			"crawl_power_exempt stays out of the way while the row is on. Off = the cheapest power plant first, else the cheapest other legal link.")]
+		public readonly bool CrawlLinkNeed = false;
+
+		[Desc("CRAWL-FRONT-01 F1: PRIOR of the learned weight of crawl reach per cost in the link score, per mille (knob crawl.link_reach_weight, bounds 0-5000, learnables.yaml rank 369).")]
+		public readonly int CrawlLinkReachWeight = 1000;
+
+		[Desc("CRAWL-FRONT-01 F1: PRIOR of the learned weight of production value (queues added) in the link score, per mille (knob crawl.link_prod_weight, bounds 0-5000, learnables.yaml rank 370).")]
+		public readonly int CrawlLinkProdWeight = 1000;
+
 		[Desc("CRAWL-LINK-01 F2: the prior of the learned commitment allowance, in credits of paid-but-unsettled link spend (clamped to 0..20000; 0 = one outstanding link at a time).")]
 		public readonly int CrawlLinkCommitAllowance = 2000;
 
@@ -4621,6 +4632,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void Replan(IBot bot)
 		{
 			var (refinery, link, crawlLink, defence, queues) = CheapestBuildables();
+			// CRAWL-FRONT-01 F1 (row crawl_link_need): a queued legal link is the next link, else the scored filler; off = the pick above.
+			if (CrawlLinkNeedOn)
+				crawlLink = ApplyCrawlLinkNeed();
 			SlowCallMark(SlowMarkBuildables);
 
 			// REF-1 B3 (§12.24 v2): a transiently unbuildable refinery (prerequisite missing, queue disabled)
@@ -7288,6 +7302,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var dedicatedAntiAirAllowed = airIntel == null || !airIntel.TryGetEnemyAirIntel(out var airObserved) || airObserved;
 			(ActorInfo Info, int Cost, int BuildTicks) refinery = default, link = default, linkPower = default, linkOther = default, defence = default;
 			var queues = 0;
+			crawlLinkLegal.Clear();
 			foreach (var queue in BuildingQueueTypes().SelectMany(type => CAAIUtils.FindQueues(player, type)).Distinct())
 			{
 				queues++;
@@ -7313,6 +7328,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						// REF-1 B1: the law's crawl link is the cheapest GBA structure, power plants first.
 						if (IsCrawlLink(item))
 						{
+							if (cost > 0 && !crawlLinkLegal.Any(e => e.Info == item))
+								crawlLinkLegal.Add(entry);
+
 							if (IsPowerPlant(item))
 							{
 								if (linkPower.Info == null || cost < linkPower.Cost)
