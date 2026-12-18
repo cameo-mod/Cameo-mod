@@ -4,7 +4,7 @@ import pathlib
 import unittest
 
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.cs"
 
 
