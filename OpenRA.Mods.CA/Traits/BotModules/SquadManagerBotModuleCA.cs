@@ -91,6 +91,10 @@ namespace OpenRA.Mods.CA.Traits
 			"StalemateBreakerEnabled and never read by a decision, so orders, RNG draws and save bytes match on and off.")]
 		public readonly bool StalemateDiagnosticsEnabled = false;
 
+		[ActorReference]
+		[Desc("Units that form a guerrilla squad.")]
+		public readonly HashSet<string> GuerrillaTypes = new();
+
 		[Desc("Percent chance (0-100) that a pass of new guerrilla raiders (derived Skirmisher units, see IsGuerrillaRaider) joins the guerrilla squad. " +
 			"Cameo: the engine this came from compared the other way round (join chance = 100 - value); flipped 2026-09-27.")]
 		public readonly int JoinGuerrilla = 50;
@@ -4115,16 +4119,6 @@ namespace OpenRA.Mods.CA.Traits
 					// Bomber teams are capped (a full team becomes its own strike team);
 					// role squads merge across actor types - the doctrine is the
 					// formation, not the chassis - but a same-name squad is preferred.
-					// Ordering rule: a guerrilla raider (IsGuerrillaRaider) outranks a
-					// derived air role, but only when the doctrine is on - flag off
-					// keeps master's air-first order so @classic is unmoved.
-					if (GuerrillaOutranksAir(Info.AirDoctrineEnabled, IsRaiderPick(a.Info))
-						&& guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } airGuerrilla)
-					{
-						airGuerrilla.Units.Add(new UnitWposWrapper(a));
-						AIUtils.BotDebug("AI ({0}): Added {1} to squad {2}", Player.ClientIndex, a, airGuerrilla.Type);
-					}
-					else
 					{
 						var squadType = AirSquadTypeFor(a.Info.Name);
 						var openSquads = Squads.Where(s => s.Type == squadType &&

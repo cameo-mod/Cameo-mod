@@ -2731,5 +2731,5 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
-        switch: raider_ceiling
+        switch: unscheduled
         state: wired_inert_without_provider

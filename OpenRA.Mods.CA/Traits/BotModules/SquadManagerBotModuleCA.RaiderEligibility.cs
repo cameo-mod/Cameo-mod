@@ -17,20 +17,28 @@ namespace OpenRA.Mods.CA.Traits
 {
 	public partial class SquadManagerBotModuleCA
 	{
-		// RAIDER-ELIG-01 (rank 389, switch row raider_ceiling): the fixed guerrilla list is retired. A unit is a guerrilla
+		// RAIDER-ELIG-01 (rank 389, switch row raider_ceiling): the written list is retired for the generic personalities (DerivedRaiders); @classic keeps its written list. A unit is a guerrilla
 		// raider when the derived roles (IBotUnitRoles, the Cameo classifier) give it Skirmisher and it is mobile ground:
 		// not a building, not aircraft, not naval. ClassifyRoles never gives an aircraft Skirmisher (the aircraft branch
 		// returns first), so no flyer is a raider. Expected role outcome for flyers, pinned in RaiderEligibilityTest:
 		// Gunship, Fighter or Bomber, never Skirmisher, never Scout.
 		internal bool IsGuerrillaRaider(ActorInfo ai)
 		{
+			// @classic keeps its written list (A/B reference, Orchestrator ruling). The derived eligibility is for the generic personalities.
+			if (!Info.DerivedRaiders)
+				return ai != null && Info.GuerrillaTypes.Contains(ai.Name);
+
 			if (ai == null || !ai.HasTraitInfo<MobileInfo>() || ai.HasTraitInfo<BuildingInfo>() || ai.HasTraitInfo<AircraftInfo>())
 				return false;
 
 			if (ai.TraitInfoOrDefault<MobileInfo>()?.Locomotor == "naval")
 				return false;
 
-			return ActorRoles is { } roles && roles.TryGetValue(ai.Name, out var set) && set.Contains(BotUnitRole.Skirmisher);
+			// F3 fallback (Orchestrator ruling): with no role provider the declared guerrilla role (the written list) stands.
+			if (ActorRoles is not { } roles)
+				return Info.GuerrillaTypes.Contains(ai.Name);
+
+			return roles.TryGetValue(ai.Name, out var set) && set.Contains(BotUnitRole.Skirmisher);
 		}
 
 		// The learned share (permille) of the median buildable ground unit cost. The Info prior serves with no provider or no learned value.
@@ -93,11 +101,26 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var permille = RefineryLearn.Resolve(raiderCeilingKnobs, RaiderCeilingKnob, Info.RaiderCostCeilingPermille, 1000, 10000);
-			return (int)Math.Min((long)int.MaxValue, (long)median * permille / 1000);
+			var ceiling = (int)Math.Min((long)int.MaxValue, (long)median * permille / 1000);
+
+			// Exit (Fable F2): the cheapest eligible raider is never excluded, so a ceiling below every raider cannot stop raids for the game.
+			var cheapestRaider = int.MaxValue;
+			foreach (var candidate in raiderPoolScratch)
+			{
+				var cost = candidate.Item.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+				if (cost > 0 && IsGuerrillaRaider(candidate.Item))
+					cheapestRaider = Math.Min(cheapestRaider, cost);
+			}
+
+			return CeilingWithExit(ceiling, cheapestRaider);
 		}
 
 		// A guerrilla raider the seat may take now. The ceiling is read only for an eligible unit. Census filters pass the ceiling in instead (CostWithin).
 		internal bool IsRaiderPick(ActorInfo ai) => IsGuerrillaRaider(ai) && CostWithin(ai, RaiderCostCeiling());
+
+		// The ceiling in force is never below the cheapest eligible raider. int.MaxValue for the raider means no eligible raider: the ceiling stands.
+		internal static int CeilingWithExit(int ceiling, int cheapestRaider) =>
+			cheapestRaider == int.MaxValue ? ceiling : Math.Max(ceiling, cheapestRaider);
 
 		static bool CostWithin(ActorInfo ai, int ceiling) => (ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0) <= ceiling;
 	}

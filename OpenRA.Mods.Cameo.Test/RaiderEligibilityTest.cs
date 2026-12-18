@@ -84,7 +84,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(squad, Does.Contain("IsRaiderPick(u.Actor.Info) && Info.JoinGuerrilla > 0"), "a released defender joins by the derived raider");
 			Assert.That(squad, Does.Contain("else if (IsRaiderPick(a.Info) && guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } guerrillaForce)"));
-			Assert.That(squad, Does.Contain("if (GuerrillaOutranksAir(Info.AirDoctrineEnabled, IsRaiderPick(a.Info))"), "the air ordering takes the derived raider");
+			Assert.That(squad, Does.Not.Contain("GuerrillaOutranksAir(Info.AirDoctrineEnabled"), "the air guerrilla branch is gone; air raiding stays with the air doctrine (Fable F4)");
 			Assert.That(squad, Does.Contain("IsGuerrillaRaider(a.Info))"), "the roll-miss log reads the derived raider");
 			Assert.That(raid, Does.Contain("IsGuerrillaRaider(ai) && CostWithin(ai, ceiling),"), "the raider pick reads the derived raider under the ceiling");
 			Assert.That(pressure, Does.Contain("if (IsGuerrillaRaider(candidate.Item))"));
@@ -115,7 +115,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(rows, Does.Contain("        knob: RaiderCostCeilingPermille\n"));
 			Assert.That(rows, Does.Contain("        bounds: min=1000,max=10000,safety_floor=1000,unit=permille\n"));
 			Assert.That(rows, Does.Contain("        prior: 3000\n"));
-			Assert.That(rows, Does.Contain("        switch: raider_ceiling\n"));
+			Assert.That(rows, Does.Contain("        switch: unscheduled\n"));
 		}
 
 		[Test]
@@ -124,22 +124,23 @@ namespace OpenRA.Mods.Cameo.Test
 			var switches = RepoFile(Switches);
 
 			Assert.That(RepoFile(AblationPart), Does.Contain("public const string RaiderCeiling = \"raider_ceiling\";"));
-			Assert.That(switches, Does.Contain("\n  raider_ceiling: capability"), "the effect class");
+			Assert.That(switches, Does.Contain("\n  raider_ceiling: restraint"), "the effect class");
 			Assert.That(switches, Does.Contain("\n    SquadManagerBotModuleCA:\n      RaiderCeilingOn: true\n  air_scout:"), "the spec row sits before air_scout");
 		}
 
 		[Test]
-		public void TheSixGenericBlocksArmTheSwitchAndTheRetiredListIsGone()
+		public void TheSixGenericBlocksArmTheSwitchAndOnlyClassicKeepsTheWrittenList()
 		{
 			var ai = RepoFile(Yaml);
 
 			Assert.That(Count(ai, "\t\tRaiderCeilingOn: true #"), Is.EqualTo(6), "the six generic personality blocks arm the row");
 			Assert.That(Count(ai, "\t\tAirScoutOn: true #"), Is.EqualTo(6), "beside the air_scout arms");
-			Assert.That(ai, Does.Not.Contain(Retired), "no written list in ai.yaml, classic included");
+			Assert.That(Count(ai, "\t\tDerivedRaiders: true #"), Is.EqualTo(6), "the six generic personalities take the derived raiders");
+			Assert.That(Count(ai, "\t\t" + Retired + ": "), Is.EqualTo(1), "only @classic keeps its written list");
 		}
 
 		[Test]
-		public void NoCSharpSourceNamesTheRetiredList()
+		public void CSharpNamesTheWrittenListOnlyForClassic()
 		{
 			var root = RepoRoot();
 			var hits = new List<string>();
@@ -156,7 +157,17 @@ namespace OpenRA.Mods.Cameo.Test
 				}
 			}
 
-			Assert.That(hits, Is.Empty, "the retired identifier is gone from the C# sources");
+			Assert.That(hits.Count, Is.EqualTo(2), "only @classic's field and its eligibility branch name the written list");
+			Assert.That(hits.Exists(h => h.EndsWith("/SquadManagerBotModuleCA.cs")), Is.True);
+			Assert.That(hits.Exists(h => h.EndsWith("/SquadManagerBotModuleCA.RaiderEligibility.cs")), Is.True);
+		}
+
+		[Test]
+		public void TheCeilingNeverExcludesTheCheapestEligibleRaider()
+		{
+			Assert.That(SquadManagerBotModuleCA.CeilingWithExit(1000, 1500), Is.EqualTo(1500), "every raider costs above the median share: the cheapest stays eligible");
+			Assert.That(SquadManagerBotModuleCA.CeilingWithExit(3000, 500), Is.EqualTo(3000), "a cheap raider leaves the median share in force");
+			Assert.That(SquadManagerBotModuleCA.CeilingWithExit(3000, int.MaxValue), Is.EqualTo(3000), "no eligible raider: the ceiling stands");
 		}
 
 		// Role outcome for flyers. The derivation gives an aircraft its air role, never Skirmisher (so never a raider) and never Scout.
