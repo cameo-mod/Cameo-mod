@@ -44,9 +44,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var src = Source(Scout);
 
-			Assert.That(src, Does.Contain("if (aim == null)"), "an aim is picked whenever none is held");
+			Assert.That(src, Does.Contain("if (aim == null || owner.Units.All("), "an aim is picked whenever none is held");
 			Assert.That(src, Does.Contain("grid.Random(owner.Random)"), "with no frontier left the squad still takes a strike-grid cell");
-			Assert.That(src, Does.Contain("if (!a.Actor.IsDead && a.Actor.CurrentActivity == null"), "a unit that stopped short is sent again");
+			Assert.That(src, Does.Contain("!a.Actor.IsDead && a.Actor.CurrentActivity == null"), "a unit that stopped short is sent again");
 		}
 
 		[Test]
@@ -63,6 +63,20 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(entry, Is.GreaterThan(gunship), "the entry is inside the Gunship state");
 			Assert.That(bomber, Is.GreaterThan(entry), "and before the Bomber state, which never enters the scout");
 			Assert.That(doc.Substring(bomber), Does.Not.Contain("AirScoutStateCA"));
+		}
+
+		// Orchestrator fix-forward (threat map everywhere, garrisons count as AA): an aim never sits on remembered threat or visible AA,
+		// and its path is threat-routed or a clean direct line.
+		[Test]
+		public void TheAimAndItsPathRespectTheThreatMap()
+		{
+			var src = Source(Scout);
+
+			Assert.That(src, Does.Contain("owner.SquadManager.RememberedThreatAt(c) == 0"), "frontier cells with remembered threat are vetoed");
+			Assert.That(src, Does.Contain("if (!NearToPosSafely(owner, map.CenterOfCell(cell)))"), "visible AA vetoes the aim");
+			Assert.That(src, Does.Contain("owner.SquadManager.RouteAroundThreat(leader, cell)"), "the path is threat-routed");
+			Assert.That(src, Does.Contain("return IsPathSafe(owner, leader.CenterPosition, map.CenterOfCell(cell));"), "or the direct line is clean");
+			Assert.That(src, Does.Contain("owner.Bot.QueueOrder(new Order(\"Move\", a.Actor, Target.FromCell(owner.World, path[i]), i != 0));"), "orders follow the path");
 		}
 
 		[Test]
