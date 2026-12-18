@@ -2092,10 +2092,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				// Parent is still forming up — trail it.
 				owner.Target = Target.Invalid;
-				owner.Bot.QueueOrder(new Order("AttackMove", null, Target.FromPos(parent.CenterPosition), false,
-					groupedActors: owner.Units.Select(u => u.Actor).ToArray()));
+				var position = parent.CenterPosition;
+				var cell = owner.World.Map.CellContaining(position);
+				QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", cell),
+					Target.FromPos(position), owner.Units.Select(u => u.Actor));
 				return;
 			}
+
+			// Combat orders bypass the trail key. A later escort must start fresh.
+			if (owner.OrderMemory.Count != 0)
+				owner.OrderMemory.Clear();
 
 			owner.Target = parent.Target;
 			var targetPos = owner.Target.CenterPosition;
@@ -2462,7 +2468,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return false;
 		}
 
-		public void Deactivate(SquadCA owner) { }
+		public void Deactivate(SquadCA owner) => owner.OrderMemory.Clear();
 	}
 
 	// §12.4a: fire-support squads screen the artillery (or assault) squad they are
