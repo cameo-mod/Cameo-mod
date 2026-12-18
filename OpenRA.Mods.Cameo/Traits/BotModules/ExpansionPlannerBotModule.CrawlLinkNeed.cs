@@ -29,12 +29,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool IBotExpansionTargetProvider.CrawlLinkNeed => CrawlLinkNeedOn;
 
+		// F2 exit: the tick the current run of "no filler" began (-1 = none) and the link the bound published (null = not latched). The latch holds until a normal pick (or a queued link) appears.
+		int crawlLinkNoneSince = -1;
+		string crawlLinkNoneBoundName;
+
+		// True while the none-bound link is the published want: the crawl power exemption then admits it although the power target does not (the bound is the decay of the power target).
+		bool IBotExpansionTargetProvider.CrawlLinkNoneBound => CrawlLinkNeedOn && crawlLinkNoneBoundName != null;
+
+		void ClearCrawlLinkNone()
+		{
+			crawlLinkNoneSince = -1;
+			crawlLinkNoneBoundName = null;
+		}
+
 #if CAMEO_DEV_LOGGING
 		string crawlLinkNeedLogged;
 #endif
 
 		(ActorInfo Info, int Cost, int BuildTicks) ApplyCrawlLinkNeed()
 		{
+			// A real power deficit: only a plant may be the link, so a queued barracks is ignored and the filler is a plant (the link is then mandatory power, see UpdateCrawlWant).
+			var deficit = player.PlayerActor.TraitOrDefault<PowerManager>()?.ExcessPower < 0;
+
 			// A legal link already ready or in production wins: ready first, then queue order.
 			(ActorInfo Info, int Cost, int BuildTicks) queued = default;
 			var queuedDone = false;
@@ -42,7 +58,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				foreach (var item in queue.AllQueued())
 				{
-					if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info) || !IsCrawlLink(info))
+					if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info) || !IsCrawlLink(info) || (deficit && !HasPositiveDefaultPower(info)))
 						continue;
 
 					if (queued.Info != null && (queuedDone || !item.Done))
@@ -55,6 +71,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (queued.Info != null)
 			{
+				ClearCrawlLinkNone();
 				CrawlLinkNeedLog("queue", queued.Info.Name);
 				return queued;
 			}
@@ -68,31 +85,70 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var production = entry.Info.TraitInfos<ProductionInfo>().Count();
 				var need = 0;
-				if (IsPowerPlant(entry.Info))
+				var plant = IsPowerPlant(entry.Info);
+				if (plant)
 				{
-					// A plant the power target does not admit is no candidate: the link never overbuilds power (1.25x / +500 stays).
-					if (bb != null && !bb.PowerPlantFitsTarget(entry.Info))
+					// A plant the power target does not admit is no candidate: the link never overbuilds power (1.25x / +500 stays). With a real deficit the target is not asked: the plant is needed.
+					if (!deficit && bb != null && !bb.PowerPlantFitsTarget(entry.Info))
 						continue;
 
 					need = 1;
 				}
 
 				var dim = entry.Info.TraitInfo<BuildingInfo>().Dimensions;
-				candidates.Add(new CrawlLinkNeed.Candidate(entry.Info.Name, entry.Cost, dim.X * dim.Y, production, need));
+				candidates.Add(new CrawlLinkNeed.Candidate(entry.Info.Name, entry.Cost, dim.X * dim.Y, production, need, plant && HasPositiveDefaultPower(entry.Info)));
 			}
 
 			var reach = RefineryLearn.Resolve(RefineryKnobs, CrawlLinkNeed.ReachKnob, CrawlLinkNeed.ClampWeight(Info.CrawlLinkReachWeight), CrawlLinkNeed.MinWeight, CrawlLinkNeed.MaxWeight);
 			var prod = RefineryLearn.Resolve(RefineryKnobs, CrawlLinkNeed.ProdKnob, CrawlLinkNeed.ClampWeight(Info.CrawlLinkProdWeight), CrawlLinkNeed.MinWeight, CrawlLinkNeed.MaxWeight);
-			var best = CrawlLinkNeed.Choose(candidates, headroom, reach, prod);
+			var best = CrawlLinkNeed.Choose(candidates, headroom, reach, prod, deficit);
 			if (best == null)
-			{
-				CrawlLinkNeedLog("none", null);
-				return default;
-			}
+				return ApplyCrawlLinkNone();
 
+			ClearCrawlLinkNone();
 			var chosen = crawlLinkLegal.First(e => e.Info.Name == best.Value.Name);
 			CrawlLinkNeedLog(headroom > 0 ? "scored_open" : "scored_closed", chosen.Info.Name);
 			return chosen;
+		}
+
+		// F2 exit (Fable 57553252): no filler this plan. After crawl.pause_bound_ticks of continuous none the cheapest legal link is published and latched (source none_bound) until a normal pick appears.
+		(ActorInfo Info, int Cost, int BuildTicks) ApplyCrawlLinkNone()
+		{
+			var tick = world.WorldTick;
+			if (crawlLinkNoneSince < 0)
+				crawlLinkNoneSince = tick;
+
+			if (crawlLinkNoneBoundName != null)
+			{
+				foreach (var entry in crawlLinkLegal)
+					if (entry.Info.Name == crawlLinkNoneBoundName)
+					{
+						CrawlLinkNeedLog("none_bound", entry.Info.Name);
+						return entry;
+					}
+
+				crawlLinkNoneBoundName = null; // the latched link is no longer legal: the bound runs again from now
+				crawlLinkNoneSince = tick;
+			}
+
+			if (crawlLinkLegal.Count > 0 && CrawlLinkNeed.NoneBoundDue(crawlLinkNoneSince, tick, CrawlPauseBoundTicksLearned))
+			{
+				var legal = new List<CrawlLinkNeed.Candidate>(crawlLinkLegal.Count);
+				foreach (var entry in crawlLinkLegal)
+					legal.Add(new CrawlLinkNeed.Candidate(entry.Info.Name, entry.Cost, 0, 0));
+
+				var cheapest = CrawlLinkNeed.Cheapest(legal);
+				if (cheapest != null)
+				{
+					crawlLinkNoneBoundName = cheapest.Value.Name;
+					var chosen = crawlLinkLegal.First(e => e.Info.Name == crawlLinkNoneBoundName);
+					CrawlLinkNeedLog("none_bound", chosen.Info.Name);
+					return chosen;
+				}
+			}
+
+			CrawlLinkNeedLog("none", null);
+			return default;
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]

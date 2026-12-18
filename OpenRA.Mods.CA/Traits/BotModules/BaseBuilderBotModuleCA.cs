@@ -1615,7 +1615,8 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			// CRAWL-FRONT-01 F1: with crawl_link_need on, a plant is only the link when it fits the power target, so the exemption stands down (mandatory power is another path).
-			if (RefineryLawProvider()?.CrawlLinkNeed == true)
+			// Exit: the link the none-bound exit published (no filler for crawl.pause_bound_ticks) is admitted by the exemption below, with its usual cap.
+			if (RefineryLawProvider()?.CrawlLinkNeed == true && RefineryLawProvider()?.CrawlLinkNoneBound != true)
 				return false;
 
 			var want = RefineryLawProvider()?.WantedLinkBuilding;

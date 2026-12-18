@@ -104,10 +104,46 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(need, Does.Not.Contain("EconMachine.Step"), "read-only on the economy state");
 
 			var bb = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
-			Assert.That(bb, Does.Contain("if (RefineryLawProvider()?.CrawlLinkNeed == true)\n\t\t\t\treturn false;"), "the exemption stands down while the row is on");
+			Assert.That(bb, Does.Contain("if (RefineryLawProvider()?.CrawlLinkNeed == true && RefineryLawProvider()?.CrawlLinkNoneBound != true)\n\t\t\t\treturn false;"), "the exemption stands down while the row is on, except for the none-bound link");
+			Assert.That(planner, Does.Contain("\t\t\tif (CrawlLinkNeedOn)\n\t\t\t\tmandatoryPower = CrawlBypassMandatoryPower(mandatoryPower, HasPositiveDefaultPower(link.Info));\n"), "a deficit bypasses the gates only for a link with positive default power");
+			Assert.That(need, Does.Contain("(deficit && !HasPositiveDefaultPower(info))"), "under a deficit a queued non-plant is ignored");
+			Assert.That(need, Does.Contain("if (!deficit && bb != null && !bb.PowerPlantFitsTarget(entry.Info))"), "under a deficit the plant needs no fit with the target");
+			Assert.That(need, Does.Contain("CrawlLinkNeed.NoneBoundDue(crawlLinkNoneSince, tick, CrawlPauseBoundTicksLearned)"), "the none exit reads the learned pause bound");
+			Assert.That(need, Does.Contain("CrawlLinkNeedLog(\"none_bound\""), "the DEV row names the exit");
 
 			var queue = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			Assert.That(queue, Does.Contain("(law.CrawlLinkNeed || actorInfo.HasTraitInfo<ProductionInfo>()) && RefineryLawCrawlRoll.LegalLink(true, actorInfo)"), "every legal link, not only production, takes the crawl placement");
+		}
+
+		static readonly CrawlLinkNeed.Candidate Plant = new("power", 300, 4, 0, 1, true);
+
+		[Test]
+		public void ARealDeficitMakesThePlantTheFillerNotTheBarracks()
+		{
+			Assert.That(CrawlLinkNeed.Choose(new[] { Barracks, Plant, TechLink }, Open, 1000, 1000)?.Name, Is.EqualTo("barracks"), "no deficit: the barracks scores 50000 against the plant's 43000");
+			Assert.That(CrawlLinkNeed.Choose(new[] { Barracks, Plant, TechLink }, Open, 1000, 1000, true)?.Name, Is.EqualTo("power"), "a deficit: only plants compete");
+			Assert.That(CrawlLinkNeed.Choose(new[] { Barracks, Plant, TechLink }, 0, 1000, 1000, true)?.Name, Is.EqualTo("power"), "a deficit with the headroom closed: still the plant");
+			Assert.That(CrawlLinkNeed.Choose(new[] { Barracks, TechLink }, Open, 1000, 1000, true)?.Name, Is.EqualTo("barracks"), "a deficit with no plant legal: the normal pool (its link is not mandatory power)");
+		}
+
+		[Test]
+		public void TheNoneExitIsDueAfterThePauseBoundAndNeverBefore()
+		{
+			var min = CrawlAdmissionRule.MinPauseBoundTicks;
+			Assert.That(CrawlLinkNeed.NoneBoundDue(-1, 100_000, 1000), Is.False, "not in a none run");
+			Assert.That(CrawlLinkNeed.NoneBoundDue(100, 100 + 999, 1000), Is.False);
+			Assert.That(CrawlLinkNeed.NoneBoundDue(100, 100 + 1000, 1000), Is.True);
+			Assert.That(CrawlLinkNeed.NoneBoundDue(0, min - 1, 0), Is.False, "a prior of 0 is floored at the minimum bound, so the exit still exists");
+			Assert.That(CrawlLinkNeed.NoneBoundDue(0, min, 0), Is.True);
+			Assert.That(CrawlLinkNeed.NoneBoundDue(0, CrawlAdmissionRule.MaxPauseBoundTicks, int.MaxValue), Is.True, "a huge bound is clamped to the maximum");
+		}
+
+		[Test]
+		public void TheNoneExitPublishesTheCheapestLegalLink()
+		{
+			Assert.That(CrawlLinkNeed.Cheapest(new[] { TechLink, WarFactory, Barracks })?.Name, Is.EqualTo("barracks"));
+			Assert.That(CrawlLinkNeed.Cheapest(new[] { new CrawlLinkNeed.Candidate("b", 300, 0, 0), new CrawlLinkNeed.Candidate("a", 300, 0, 0) })?.Name, Is.EqualTo("a"), "ties to the lower name");
+			Assert.That(CrawlLinkNeed.Cheapest(new List<CrawlLinkNeed.Candidate>()), Is.Null);
 		}
 
 		[Test]
@@ -122,7 +158,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(switches, Does.Contain("  crawl_link_need: restraint"), "the class row");
 			Assert.That(switches, Does.Contain("    ExpansionPlannerBotModule:\n      CrawlLinkNeed: true"), "the group maps to the Info field");
 
-			var learnables = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", "learnables.yaml")).Replace("\r\n", "\n");
+			var learnables = Source("packaging/learnables.yaml");
 			Assert.That(learnables, Does.Contain("crawl.link_reach_weight:\n        rank: 369"));
 			Assert.That(learnables, Does.Contain("crawl.link_prod_weight:\n        rank: 370"));
 		}

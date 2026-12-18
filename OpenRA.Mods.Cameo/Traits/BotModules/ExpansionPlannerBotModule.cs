@@ -5944,6 +5944,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (crawlWantBypassedRefineryGate)
 				mandatoryPower = CrawlBypassMandatoryPower(mandatoryPower, HasPositiveDefaultPower(link.Info));
 
+			// CRAWL-FRONT-01 F1 fix-forward (Fable 57553252): under crawl_link_need the link can be a barracks or a scored producer, which must never ride the deficit bypass of the safety and admission gates.
+			if (CrawlLinkNeedOn)
+				mandatoryPower = CrawlBypassMandatoryPower(mandatoryPower, HasPositiveDefaultPower(link.Info));
+
 			// CRAWL-SAFETY (S3): the front ledger evaluates the corridor — a farmed route parks the
 			// target, the parity/scout/cover/escort gates may refuse the optional want; the published
 			// escort request, scout cell and front-defence want ride as side effects either way.

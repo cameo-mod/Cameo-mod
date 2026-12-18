@@ -50,13 +50,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// <summary>1 for a power plant the power target admits (the supply the bot is short of), else 0; independent of the headroom.</summary>
 			public readonly int Need;
 
-			public Candidate(string name, int cost, int footprint, int queues, int need = 0)
+			/// <summary>A power plant (positive default power). With a real power deficit only plants are the filler.</summary>
+			public readonly bool Plant;
+
+			public Candidate(string name, int cost, int footprint, int queues, int need = 0, bool plant = false)
 			{
 				Name = name;
 				Cost = cost;
 				Footprint = footprint;
 				Queues = queues;
 				Need = need;
+				Plant = plant;
 			}
 
 			public bool IsProduction => Queues > 0;
@@ -77,18 +81,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// The filler: the highest score among the candidates; with the headroom closed (0) producers are left out while any other legal link exists; ties keep the cheaper, then the lower name.
 		/// The caller has already left out a power plant that does not fit the power target. Null when there is no candidate.
 		/// </summary>
-		public static Candidate? Choose(IReadOnlyList<Candidate> candidates, int headroomPermille, int reachWeight, int prodWeight)
+		public static Candidate? Choose(IReadOnlyList<Candidate> candidates, int headroomPermille, int reachWeight, int prodWeight, bool deficit = false)
 		{
+			// A real power deficit (ExcessPower < 0): the filler must be a plant while any plant is legal (F1 fix-forward, Fable 57553252). No plant legal = the normal pool, whose link is then NOT mandatory power.
+			var plantsOnly = false;
+			if (deficit)
+				foreach (var c in candidates)
+					plantsOnly |= c.Plant;
+
 			var closed = ClampHeadroom(headroomPermille) == 0;
 			var anyOther = false;
 			if (closed)
 				foreach (var c in candidates)
-					anyOther |= !c.IsProduction;
+					anyOther |= !c.IsProduction && (!plantsOnly || c.Plant);
 
 			Candidate? best = null;
 			long bestScore = 0;
 			foreach (var c in candidates)
 			{
+				if (plantsOnly && !c.Plant)
+					continue;
+
 				if (closed && anyOther && c.IsProduction)
 					continue;
 
@@ -100,6 +113,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					bestScore = s;
 				}
 			}
+
+			return best;
+		}
+
+		/// <summary>
+		/// F2 exit (Fable 57553252): when no filler has been published for <paramref name="boundTicks"/> (crawl.pause_bound_ticks, floored at the pause-bound minimum so a prior of 0 still has an exit)
+		/// of continuous "none", the cheapest legal link is published (the crawl goes on; the power target yields, the bound is the decay). noneSince = -1: not in a "none" run.
+		/// </summary>
+		public static bool NoneBoundDue(int noneSince, int now, int boundTicks) =>
+			noneSince >= 0 && now - noneSince >= CrawlAdmissionRule.ClampPauseBoundTicks(boundTicks);
+
+		/// <summary>The link the none-bound exit publishes: the cheapest legal one, ties to the lower name. Null when nothing is legal.</summary>
+		public static Candidate? Cheapest(IReadOnlyList<Candidate> legal)
+		{
+			Candidate? best = null;
+			foreach (var c in legal)
+				if (best == null || c.Cost < best.Value.Cost || (c.Cost == best.Value.Cost && string.CompareOrdinal(c.Name, best.Value.Name) < 0))
+					best = c;
 
 			return best;
 		}
