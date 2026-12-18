@@ -3909,6 +3909,9 @@ Player:
 		# HARV-VALUE-02 (row harv_income_edge_01; USER 12-14 income edge, USER 12-18 miners): slightly more harvester income than the OBSERVED enemy (learned margin
 		# harv.income_edge_margin_permille, prior 1200, floor 1000); spawner economies get one more miner past a met refinery want, bounded by free seen reachable fields.
 		HarvIncomeEdge: true
+		# HARV-SAFE-01 (PT1217 row 6, row harv_safe_01): harvesters avoid fields under threat (attacked in the danger window, remembered threat, decayed rebuild
+		# losses), retreat per harvester when attacked, and an attack evacuates the field once. Learned window harv.safe_danger_ticks (prior 1500).
+		HarvesterSafety: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24

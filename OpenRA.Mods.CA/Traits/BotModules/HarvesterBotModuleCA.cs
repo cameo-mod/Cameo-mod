@@ -161,6 +161,16 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("HARV-VALUE-02: the prior of the learned knob harv.income_edge_margin_permille (1000 = parity, the floor; 1200 = 20% more).")]
 		public readonly int HarvIncomeEdgeMarginPermille = 1200;
 
+		[Desc("HARV-SAFE-01 (PT1217_USER_VS_BOT_01 row 6; row harv_safe_01): harvesters avoid fields under threat, retreat when attacked, and a field's value ",
+			"counts the rebuild cost of the harvesters lost there. A field is unsafe while an own harvester was attacked there within the danger window, while the ",
+			"threat map remembers enemy strength at it, or while its decayed harvester losses are worth what it holds; idle and low-effect re-routing prefer safe ",
+			"fields (all fields when none is safe); an attack evacuates the field's other harvesters once. Needs ResourceMapBotModule. Off = as before.")]
+		public readonly bool HarvesterSafety = false;
+
+		[Desc("HARV-SAFE-01: the prior of the learned knob harv.safe_danger_ticks: the danger window of an attacked field, the threat memory age read, and the ",
+			"half-life of the lost rebuild value.")]
+		public readonly int HarvSafeDangerTicks = 1500;
+
 		[Desc("UBA-HARV-01: ticks a Harvest lease lasts without renewal; a harvester is re-claimed on each order.")]
 		public readonly int HarvestLeaseTicks = 750;
 
@@ -317,6 +327,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			IncomeEdgeWorldLoaded(w); // HARV-VALUE-02: the fields and the miner locomotor, at load
+			HarvSafeWorldLoaded(); // HARV-SAFE-01: the mean cell value, at load
 		}
 
 		void ResourceCellChanged(CPos cell, string resourceType)
@@ -435,6 +446,7 @@ namespace OpenRA.Mods.CA.Traits
 			WriteSwitch(sink, tick, "HarvesterRefineryValueCap", HarvRefineryCapOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvesterCountByTrait", HarvCountByTraitOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvIncomeEdge", IncomeEdgeOn ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvesterSafety", HarvSafeOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvestersPerRefinery", Info.HarvestersPerRefinery.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "MaxHarvesters", Info.MaxHarvesters.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "AdditionalHarvesters", Info.AdditionalHarvesters.ToString(CultureInfo.InvariantCulture));
@@ -787,10 +799,20 @@ namespace OpenRA.Mods.CA.Traits
 				var saturated = HarvesterFieldCap.Saturated(baseIndice.PlayerHarvetserCount, Info.MaxHarvestersPerResourceIndice);
 				var surplusHarvs = HarvesterFieldCap.Surplus(baseIndice.PlayerHarvetserCount, Info.MaxHarvestersPerResourceIndice);
 
-				if (!saturated && baseIndice.ResourceCellsCount > 0 && attraction > 0 && lackHarvs > 0)
+				// HARV-SAFE-01: the rebuild cost lost on a field comes off its attraction; an unsafe field takes no harvester and gives up its own.
+				var unsafeField = false;
+				if (HarvSafeOn)
+				{
+					attraction -= HarvLossCells(baseIndice);
+					unsafeField = IndiceUnsafe(baseIndice);
+				}
+
+				if (!saturated && !unsafeField && baseIndice.ResourceCellsCount > 0 && attraction > 0 && lackHarvs > 0)
 					lackHarvesterIndices.Add((attraction, lackHarvs, baseIndice.ResourceCellsCenter, baseIndice.PlayerHarvetserCount));
 
 				var effectiveLack = surplusHarvs > 0 ? Math.Min(lackHarvs, -surplusHarvs) : lackHarvs;
+				if (unsafeField)
+					effectiveLack = HarvSafeCA.Lack(effectiveLack, baseIndice.PlayerHarvetserCount, true);
 				if (effectiveLack < worstEffectHarvesterCount && effectiveLack < 0)
 				{
 					worstEffectHarvesterCount = effectiveLack;
@@ -1158,6 +1180,10 @@ namespace OpenRA.Mods.CA.Traits
 					targets = unsaturatedTargets;
 			}
 
+			// HARV-SAFE-01: the cells of safe fields first; every cell when no field is safe.
+			if (HarvSafeOn)
+				targets = HarvSafeTargets(targets);
+
 			var avoidanceCostForBin = new Dictionary<int2, int>();
 			RefreshEnemyView();
 			var binView = enemyView;
@@ -1276,6 +1302,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
+			// HARV-SAFE-01 (row harv_safe_01): per-harvester response, field stamp, loss and evacuation. Off = the response below, as before.
+			if (HarvSafeOn)
+			{
+				HarvSafeRespond(bot, self, e);
+				return;
+			}
+
 			// §B4: while another module holds the unit (its emergency lease), evacuation order ownership
 			// belongs to it — yield rather than issue a competing order.
 			if (Info.UseHarvesterLogistics
@@ -1295,6 +1328,13 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			respondToAttackCooldown = 30;
+			RetreatToDock(bot, self, dockClientManager);
+		}
+
+		// The retreat of an attacked harvester (the old response body, shared with HARV-SAFE-01): a loaded one docks at the closest refinery; an empty one
+		// steps clear of the refinery entrance and resumes at the next resource FindNextResource picks.
+		void RetreatToDock(IBot bot, Actor self, DockClientManager dockClientManager)
+		{
 			var dock = dockClientManager.ClosestDock(null, forceEnter: true, ignoreOccupancy: true);
 			if (dock == null)
 				return;
