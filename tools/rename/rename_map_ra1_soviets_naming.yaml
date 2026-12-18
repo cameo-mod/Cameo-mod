@@ -12,6 +12,7 @@ actors:
   ra1_soviets_upgrade_unlockheatraytank: ra1_soviets_upgrade_heatraytank
   ra1_soviets_upgrade_unlocknuclearyak: ra1_soviets_upgrade_nuclearyak
   ra1_soviets_upgrade_unlockteslayak: ra1_soviets_upgrade_teslayak
+  ra1_soviets_v1rockettruck: ra1_soviets_katyusha
 files:
 	ra1_soviets_promotion_unlockcyberdog.shp: ra1_soviets_promotion_cyberdog.shp
 	ra1_soviets_promotion_unlockcyberdog_icon.png: ra1_soviets_promotion_cyberdog_icon.png

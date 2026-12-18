@@ -5,7 +5,7 @@ everything internal — actor id, assets, weapons, AI, maps — was renamed by R
 pin the three things that could silently regress:
 
   1. the RESOLVED player-facing name on the live actor;
-  2. the internal id, unchanged;
+  2. the internal id: ra1_soviets_katyusha (renamed from ra1_soviets_v1rockettruck by RENAME-KATYUSHA-01, USER 12-18);
   3. the maintainer override: its source, its peer id, and the routing that admits it — plus the
      guarantee that it displaced nobody (no other actor holds CA KATY).
 
