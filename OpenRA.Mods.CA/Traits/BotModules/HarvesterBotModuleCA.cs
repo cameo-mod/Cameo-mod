@@ -145,13 +145,39 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("HARV-CAP-01: the prior of the learned knob harv.value_per_refinery, in credits of harvester value per standing refinery.")]
 		public readonly int HarvesterValuePerRefinery = 4000;
 
+		[Desc("YURI-HARV-COUNT-01 (YURI_ECON_RCA_01; row yuri_harv_count_01): live harvesters are every own actor with the Harvester trait, whatever its buildability ",
+			"except spawned slaves (free, never a buy demand: USER 12-18); a standing spawner refinery (a deployed miner) fills its refinery slot AND that refinery's ",
+			"full harvester quota; a harvester request names only a listed harvester an own queue can build now (no foreign-faction fallback). ",
+			"Derived from traits at load. Off = HarvesterTypes counts and the old request, as before.")]
+		public readonly bool HarvesterCountByTrait = false;
+
+		[Desc("HARV-VALUE-02 (HARV_VALUE_02_INCOME_EDGE_SIZING_01; row harv_income_edge_01; USER 12-14 income edge, USER 12-18 miner rule): the bot aims for slightly more ",
+			"harvester income than the enemy it has OBSERVED. Normal factions: the unit builder's count target = margin x max(base target, observed enemy harvester value / ",
+			"own value per harvester), capped by the count cap. Spawner economies (every own refinery spawning): one more spawner refinery is offered while own miners < ",
+			"min(free seen reachable fields + own refineries, ceil(margin x max(planned refineries, enemy value / value per miner))). Needs HarvesterCountByTrait for the ",
+			"spawner path. Off = the old target and refinery want.")]
+		public readonly bool HarvIncomeEdge = false;
+
+		[Desc("HARV-VALUE-02: the prior of the learned knob harv.income_edge_margin_permille (1000 = parity, the floor; 1200 = 20% more).")]
+		public readonly int HarvIncomeEdgeMarginPermille = 1200;
+
+		[Desc("HARV-SAFE-01 (PT1217_USER_VS_BOT_01 row 6; row harv_safe_01): harvesters avoid fields under threat, retreat when attacked, and a field's value ",
+			"counts the rebuild cost of the harvesters lost there. A field is unsafe while an own harvester was attacked there within the danger window, while the ",
+			"threat map remembers enemy strength at it, or while its decayed harvester losses are worth what it holds; idle and low-effect re-routing prefer safe ",
+			"fields (all fields when none is safe); an attack evacuates the field's other harvesters once. Needs ResourceMapBotModule. Off = as before.")]
+		public readonly bool HarvesterSafety = false;
+
+		[Desc("HARV-SAFE-01: the prior of the learned knob harv.safe_danger_ticks: the danger window of an attacked field, the threat memory age read, and the ",
+			"half-life of the lost rebuild value.")]
+		public readonly int HarvSafeDangerTicks = 1500;
+
 		[Desc("UBA-HARV-01: ticks a Harvest lease lasts without renewal; a harvester is re-claimed on each order.")]
 		public readonly int HarvestLeaseTicks = 750;
 
 		public override object Create(ActorInitializer init) { return new HarvesterBotModuleCA(init.Self, this); }
 	}
 
-	public class HarvesterBotModuleCA : ConditionalTrait<HarvesterBotModuleCAInfo>, IBotTick, INotifyActorDisposing, IWorldLoaded, IBotRespondToAttack, IBotUnitLeaseLost, IBotDecisionSource
+	public partial class HarvesterBotModuleCA : ConditionalTrait<HarvesterBotModuleCAInfo>, IBotTick, INotifyActorDisposing, IWorldLoaded, IBotRespondToAttack, IBotUnitLeaseLost, IBotDecisionSource
 	{
 		class HarvesterTraitWrapper
 		{
@@ -251,6 +277,8 @@ namespace OpenRA.Mods.CA.Traits
 			unitCannotBeOrdered = a => a.Owner != self.Owner || a.IsDead || !a.IsInWorld || a.Info.HasTraitInfo<BaseSpawnerSlaveInfo>();
 			refineries = new ActorIndex.OwnerAndNamesAndTrait<BuildingInfo>(world, info.RefineryTypes, player);
 			harvestersIndex = new ActorIndex.OwnerAndNamesAndTrait<HarvesterInfo>(world, info.HarvesterTypes, player);
+			YuriHarvCountInit(info); // YURI-HARV-COUNT-01: the producer set, derived once per ruleset at load
+			IncomeEdgeInit(info); // HARV-VALUE-02: the per-type values (after YuriHarvCountInit: it reads the spawner refinery set)
 			decisionHub = world.WorldActor.TraitOrDefault<CameoLogHub>();
 			decisionHub?.RegisterDecisionSource(this, player);
 		}
@@ -297,6 +325,9 @@ namespace OpenRA.Mods.CA.Traits
 
 				resourceLayer.CellChanged += ResourceCellChanged;
 			}
+
+			IncomeEdgeWorldLoaded(w); // HARV-VALUE-02: the fields and the miner locomotor, at load
+			HarvSafeWorldLoaded(); // HARV-SAFE-01: the mean cell value, at load
 		}
 
 		void ResourceCellChanged(CPos cell, string resourceType)
@@ -335,6 +366,10 @@ namespace OpenRA.Mods.CA.Traits
 				resourceMapModule = bot.Player.PlayerActor.TraitsImplementing<ResourceMapBotModule>().FirstOrDefault(t => t.IsTraitEnabled());
 				firstTick = false;
 			}
+
+#if CAMEO_DEV_LOGGING
+			SpawnerEconomyRow(world.WorldTick); // YURI-HARV-COUNT-01, DEV only
+#endif
 
 			// Find idle harvesters and give them orders:
 			// PERF: FindNextResource is expensive, so only perform one search per tick.
@@ -409,6 +444,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			WriteSwitch(sink, tick, "UseHarvesterLogistics", Info.UseHarvesterLogistics ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvesterRefineryValueCap", HarvRefineryCapOn ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvesterCountByTrait", HarvCountByTraitOn ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvIncomeEdge", IncomeEdgeOn ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvesterSafety", HarvSafeOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvestersPerRefinery", Info.HarvestersPerRefinery.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "MaxHarvesters", Info.MaxHarvesters.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "AdditionalHarvesters", Info.AdditionalHarvesters.ToString(CultureInfo.InvariantCulture));
@@ -466,18 +504,30 @@ namespace OpenRA.Mods.CA.Traits
 			// Every own actor with the Harvester trait counts, whatever its name, at its build cost.
 			// ActorsHavingTrait walks the Harvester trait list only (all players), not the world, and this runs once per ProduceHarvesters interval; no own-and-trait
 			// index exists (ActorIndex is name-keyed), so the read stays as it is (Haiku nit on 6ede287e, noted).
+			// YURI-HARV-COUNT-01 (USER 12-18): with the row on a spawned slave is free (never counted), and a standing spawner refinery fills its own slot at
+			// the full value per refinery, so only the other refineries leave room for bought harvesters.
+			var countByTrait = HarvCountByTraitOn;
 			var live = 0;
 			var liveValue = 0;
 			foreach (var a in world.ActorsHavingTrait<Harvester>())
 			{
-				if (a.Owner != player || a.IsDead)
+				if (a.Owner != player || a.IsDead || (countByTrait && a.Info.HasTraitInfo<BaseSpawnerSlaveInfo>()))
 					continue;
 
 				live++;
 				liveValue += a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 			}
 
-			var nextCost = AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player)?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+			if (countByTrait)
+			{
+				var spawnerRefineries = OwnSpawnerRefineries();
+				live += spawnerRefineries;
+				liveValue = (int)Math.Min(int.MaxValue, liveValue + (long)spawnerRefineries * perRefinery);
+			}
+
+			var nextInfo = countByTrait ? BuildableHarvesterProduct() : AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player); // YURI-HARV-COUNT-01 F3
+			var nextCost = nextInfo?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+
 			// Queued harvesters count when the unit builder reports them (row hv_module_counts_queued); no answer = 0.
 			var queued = 0;
 			foreach (var counts in harvesterCounts)
@@ -529,12 +579,52 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				lastHarvesterVerdict = null;
 				RecordHarvesterDecision("harvester_request", "count_below_need", numHarvesters, limit);
+#if CAMEO_DEV_LOGGING
+				RecordHarvesterRequestDetail(item);
+#endif
 				return true;
 			}
 
 			RecordHarvesterChange("harvester_request_skipped", "already_requested", numHarvesters, limit);
 			return false;
 		}
+
+#if CAMEO_DEV_LOGGING
+		// TODO(N1, review follow-up): the counts below hard-code the Yuri actor names
+		// (yuri_slaveminer, yuri_slaveminer_deployed, yrslav). Replace them with a trait-based
+		// classification (Harvester/Mobile/Transforms) in a follow-up row; the field names
+		// stay as they are so the diagnostics test keeps pinning the same output.
+		void RecordHarvesterRequestDetail(string item)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			var mobile = 0;
+			var deployed = 0;
+			foreach (var actor in world.ActorsHavingTrait<Transforms>())
+			{
+				if (actor.Owner != player || actor.IsDead || !actor.IsInWorld)
+					continue;
+
+				if (actor.Info.Name == "yuri_slaveminer")
+					mobile++;
+				else if (actor.Info.Name == "yuri_slaveminer_deployed")
+					deployed++;
+			}
+
+			var workers = world.ActorsHavingTrait<Harvester>()
+				.Count(a => a.Owner == player && !a.IsDead && a.IsInWorld && a.Info.Name == "yrslav");
+			var candidates = world.ActorsWithTrait<ProductionQueue>()
+				.Where(a => a.Actor.Owner == player && a.Trait.Enabled)
+				.SelectMany(a => a.Trait.BuildableItems())
+				.Where(a => Info.HarvesterTypes.Contains(a.Name))
+				.Select(a => a.Name).Distinct().OrderBy(a => a, StringComparer.Ordinal);
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+				.Int("seat", Seat).Str("decision", "harvester_request_detail")
+				.Str("selected", item).Str("candidates", string.Join(",", candidates))
+				.Int("yuri_mobile", mobile).Int("yuri_deployed", deployed).Int("yuri_workers", workers));
+		}
+#endif
 
 		void RecordHarvesterDecision(string decision, string reason, int live, int limit)
 		{
@@ -574,6 +664,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (unitBuilder != null && Info.HarvesterTypes.Count > 0)
 			{
 				var numHarvesters = AIUtils.CountActorByCommonName(harvestersIndex);
+
+				// YURI-HARV-COUNT-01 F1 (USER 12-18): every own Harvester-trait actor counts whatever its buildability, except spawned slaves; a standing spawner
+				// refinery fills its own quota (a miner is a refinery and its harvesters in one unit; a lost slave is no shortfall).
+				var countByTrait = HarvCountByTraitOn;
+				if (countByTrait)
+					numHarvesters = CountOwnHarvesters(Info.HarvestersPerRefinery);
 
 				// Scale targets (DESIGN 19.10): an enabled provider's harvester target replaces BotLimits.HarvesterLimit and
 				// the module's fixed MaxHarvesters; without one both apply unchanged.
@@ -639,8 +735,11 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (harvCountTooLow)
 				{
-					var harvInfo = AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player);
-					if (harvInfo != null && RequestNeeded(unitBuilder, bot, harvInfo.Name, numHarvesters, limit))
+					// YURI-HARV-COUNT-01 F3: with the row on only a listed harvester an own queue can build now; none = no request (a miner is never bought here).
+					var harvInfo = countByTrait ? BuildableHarvesterProduct() : AIUtils.GetBuildableInfoByCommonName(Info.HarvesterTypes, player);
+					if (harvInfo == null && countByTrait)
+						RecordHarvesterChange("harvester_request_skipped", "no_buildable_harvester", numHarvesters, limit);
+					else if (harvInfo != null && RequestNeeded(unitBuilder, bot, harvInfo.Name, numHarvesters, limit))
 						unitBuilder.RequestUnitProduction(bot, harvInfo.Name);
 				}
 			}
@@ -700,10 +799,20 @@ namespace OpenRA.Mods.CA.Traits
 				var saturated = HarvesterFieldCap.Saturated(baseIndice.PlayerHarvetserCount, Info.MaxHarvestersPerResourceIndice);
 				var surplusHarvs = HarvesterFieldCap.Surplus(baseIndice.PlayerHarvetserCount, Info.MaxHarvestersPerResourceIndice);
 
-				if (!saturated && baseIndice.ResourceCellsCount > 0 && attraction > 0 && lackHarvs > 0)
+				// HARV-SAFE-01: the rebuild cost lost on a field comes off its attraction; an unsafe field takes no harvester and gives up its own.
+				var unsafeField = false;
+				if (HarvSafeOn)
+				{
+					attraction -= HarvLossCells(baseIndice);
+					unsafeField = IndiceUnsafe(baseIndice);
+				}
+
+				if (!saturated && !unsafeField && baseIndice.ResourceCellsCount > 0 && attraction > 0 && lackHarvs > 0)
 					lackHarvesterIndices.Add((attraction, lackHarvs, baseIndice.ResourceCellsCenter, baseIndice.PlayerHarvetserCount));
 
 				var effectiveLack = surplusHarvs > 0 ? Math.Min(lackHarvs, -surplusHarvs) : lackHarvs;
+				if (unsafeField)
+					effectiveLack = HarvSafeCA.Lack(effectiveLack, baseIndice.PlayerHarvetserCount, true);
 				if (effectiveLack < worstEffectHarvesterCount && effectiveLack < 0)
 				{
 					worstEffectHarvesterCount = effectiveLack;
@@ -1071,6 +1180,10 @@ namespace OpenRA.Mods.CA.Traits
 					targets = unsaturatedTargets;
 			}
 
+			// HARV-SAFE-01: the cells of safe fields first; every cell when no field is safe.
+			if (HarvSafeOn)
+				targets = HarvSafeTargets(targets);
+
 			var avoidanceCostForBin = new Dictionary<int2, int>();
 			RefreshEnemyView();
 			var binView = enemyView;
@@ -1135,6 +1248,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			refineries.Dispose();
 			harvestersIndex.Dispose();
+			producerIndex?.Dispose();
 
 			if (resourceLayer != null)
 				resourceLayer.CellChanged -= ResourceCellChanged;
@@ -1188,6 +1302,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
+			// HARV-SAFE-01 (row harv_safe_01): per-harvester response, field stamp, loss and evacuation. Off = the response below, as before.
+			if (HarvSafeOn)
+			{
+				HarvSafeRespond(bot, self, e);
+				return;
+			}
+
 			// §B4: while another module holds the unit (its emergency lease), evacuation order ownership
 			// belongs to it — yield rather than issue a competing order.
 			if (Info.UseHarvesterLogistics
@@ -1207,6 +1328,13 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			respondToAttackCooldown = 30;
+			RetreatToDock(bot, self, dockClientManager);
+		}
+
+		// The retreat of an attacked harvester (the old response body, shared with HARV-SAFE-01): a loaded one docks at the closest refinery; an empty one
+		// steps clear of the refinery entrance and resumes at the next resource FindNextResource picks.
+		void RetreatToDock(IBot bot, Actor self, DockClientManager dockClientManager)
+		{
 			var dock = dockClientManager.ClosestDock(null, forceEnter: true, ignoreOccupancy: true);
 			if (dock == null)
 				return;

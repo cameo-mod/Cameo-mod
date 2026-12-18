@@ -26,6 +26,12 @@ namespace OpenRA.Mods.CA.Traits
 		public int EtaTicks;
 		public List<CPos> Waypoints = new();
 		public List<CPos> ScoutAim = new();
+
+		/// <summary>The cells the risk gate reads for this plan: the waypoints, and with raid_path_threat on also the 4-cell samples of the whole route (RaidHarvRun re-gates the package on these).</summary>
+		public List<CPos> GateCells = new();
+
+		/// <summary>RAID-PATH-THREAT-01 PERF-06: the per-tick search budget was spent; no search ran, so this is neither a hold nor an incident. The caller retries on the next tick.</summary>
+		public bool Deferred;
 #if CAMEO_DEV_LOGGING
 		/// <summary>DEV only (raid.waypoint_spacing): the whole explored lane the waypoints were cut from, start first (every waypoint is a cell of it).</summary>
 		public List<CPos> Lane = new();
@@ -57,11 +63,59 @@ namespace OpenRA.Mods.CA.Traits
 		IRaidKeyValues raidKeys;
 		IPathFinder raidPathFinder;
 		readonly RaidIncidents raidIncidents = new();
+		AblationLatch ablateRaidPathThreat;
+		IBotLearnedKnobs raidPathKnobs;
+		bool raidPathKnobsSearched;
+		readonly Dictionary<long, int> raidThreatBlocks = new();
+		int raidThreatBlocksTick = -1;
+		public const string RaidPathThreatKnob = "raid.path_threat_k";
+		const int RaidThreatBlockShift = 2;
+
+		// PERF-06 (a fixed perf budget, not behaviour): at most this many engine path searches per tick across all raid squads of a seat. The plans of an evaluation that ran into the cap
+		// are kept for RaidPlanMemoTicks so the next tick only searches the squads that were deferred.
+		const int RaidSearchesPerTick = 3;
+		const int RaidPlanMemoTicks = 16;
+		readonly RaidRoute.SearchBudget raidSearchBudget = new();
+		readonly Dictionary<SquadCA, (int Tick, CPos Cell, int Ceiling, RaidRoutePlan Plan)> raidPlanMemo = new();
+		int raidSquadCursor;
 		List<CPos> raidScoutCells = new();
 		int raidScoutTick = -1;
 
 		/// <summary>raid_harv: the Info switch (off in code, classic and every block until the A/B passes) and the DEV row.</summary>
 		internal bool RaidHarvOn => Info.RaidHarvEnabled && !ablateRaidHarv.Off(Player, AblationIds.RaidHarv);
+
+		/// <summary>RAID-PATH-THREAT-01: the route search reads the remembered threat and the whole route is risk-gated (Info switch and the DEV row).</summary>
+		internal bool RaidPathThreatOn => Info.RaidPathThreat && !ablateRaidPathThreat.Off(Player, AblationIds.RaidPathThreat);
+
+		/// <summary>RAID-PATH-THREAT-01: the learned k in thousandths (prior Info.RaidPathThreatKMilli, bounds 0..4000, non-negative). Read through IBotLearnedKnobs; no provider = the prior.</summary>
+		internal int RaidPathThreatK()
+		{
+			if (!raidPathKnobsSearched)
+			{
+				raidPathKnobsSearched = true;
+				raidPathKnobs = Player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			}
+
+			return RefineryLearn.Resolve(raidPathKnobs, RaidPathThreatKnob, Info.RaidPathThreatKMilli, 0, 4000);
+		}
+
+		// The merged remembered threat read once per 4 x 4 cell block per tick (the first cell the search brings to the block): the memory is region-sized, so the search does not call
+		// the providers for every expanded cell (PERF RULE). Deterministic: the engine search visits cells in a fixed order. Cleared when the tick changes.
+		int RaidPathThreatAt(CPos cell)
+		{
+			var tick = World.WorldTick;
+			if (raidThreatBlocksTick != tick)
+			{
+				raidThreatBlocks.Clear();
+				raidThreatBlocksTick = tick;
+			}
+
+			var key = ((long)(cell.X >> RaidThreatBlockShift) << 32) ^ (uint)(cell.Y >> RaidThreatBlockShift);
+			if (!raidThreatBlocks.TryGetValue(key, out var threat))
+				raidThreatBlocks[key] = threat = Math.Max(0, threatProviders.MergedThreatAt(cell));
+
+			return threat;
+		}
 
 		/// <summary>A raid number of this seat in whole units: P1 reads the yaml priors; the learned snapshot of the shared core replaces the source in P3.</summary>
 		internal int RaidValue(RaidKey key) => (raidKeys ??= RaidKeyPriors.FromInfo(Info)).Read(key);
@@ -242,8 +296,26 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			raidPathFinder ??= World.WorldActor.Trait<IPathFinder>();
-			var path = raidPathFinder.FindPathToTargetCells(lead, lead.Location, new[] { target }, BlockedByActor.None,
-				RaidRoute.ExploredOnlyCost(Explored, PathGraph.PathCostForInvalidPath));
+			var threatAware = RaidPathThreatOn;
+			if (threatAware && !raidSearchBudget.Take(World.WorldTick, RaidSearchesPerTick))
+			{
+				plan.Deferred = true;
+				plan.Hold = "search budget";
+				return plan;
+			}
+
+			var nowTick = World.WorldTick;
+			Func<CPos, int> searchCost;
+			if (threatAware)
+			{
+				var decay = RaidValue(RaidKey.IncidentDecay);
+				searchCost = RaidRoute.ThreatAwareCost(Explored, PathGraph.PathCostForInvalidPath, RaidPathThreatAt,
+					c => raidIncidents.WeightMilli(c, nowTick, decay, 2), packageValue, RaidPathThreatK());
+			}
+			else
+				searchCost = RaidRoute.ExploredOnlyCost(Explored, PathGraph.PathCostForInvalidPath);
+
+			var path = raidPathFinder.FindPathToTargetCells(lead, lead.Location, new[] { target }, BlockedByActor.None, searchCost);
 			if (path == null || path.Count == 0)
 			{
 				plan.Hold = "no explored lane";
@@ -274,6 +346,24 @@ namespace OpenRA.Mods.CA.Traits
 					return plan;
 				}
 
+			// RAID-PATH-THREAT-01: the whole route, not only the waypoints, passes the risk gate and the incident memory (the RaidLanes 4-cell sampler); the first failing cell holds the raid.
+			var gateCells = waypoints;
+			if (threatAware)
+			{
+				var samples = RaidRoute.SampleCells(travel, RaidLaneSampleStep);
+				var failing = RaidRoute.FirstFailing(samples, c => PassesRiskGate(c, packageValue) && !raidIncidents.Near(c, now, RaidValue(RaidKey.IncidentDecay), 2));
+				if (failing >= 0)
+				{
+					plan.Hold = "risk on route";
+					Aim();
+					return plan;
+				}
+
+				var wanted = new HashSet<CPos>(waypoints);
+				wanted.UnionWith(samples);
+				gateCells = travel.Where(wanted.Contains).ToList();
+			}
+
 			var eta = RaidRoute.Eta(lead.Location, travel, c => mobiles.Min(m => m.MovementSpeedForCell(c)));
 			if (eta == int.MaxValue)
 			{
@@ -284,6 +374,7 @@ namespace OpenRA.Mods.CA.Traits
 			plan.Ok = true;
 			plan.EtaTicks = eta;
 			plan.Waypoints = waypoints;
+			plan.GateCells = gateCells;
 #if CAMEO_DEV_LOGGING
 			plan.Lane = travel;
 #endif

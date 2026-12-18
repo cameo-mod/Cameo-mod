@@ -97,6 +97,17 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// latest flight tick (the retreat mark candidates are filtered by). -1 = never. Transient: not serialized.
 		internal int RetreatSinceTick = -1;
 
+		// HARASS-LANES S1 (row raid_lanes_pick; switch ON only, never written while SquadManagerBotModuleCA.RaidLanesOn is false): the raid lane this
+		// squad keeps once picked (no flip-flop), as the enemy start of its lane set and the lane index in that set. -1 = none picked. A repick happens
+		// only when the lane is blocked, the target's nearest enemy start changes, or the squad ends (a flight dismisses it). Transient: not serialized.
+		internal CPos RaidLaneEnemyStart;
+		internal int RaidLaneIndex = -1;
+
+		// RL_launch_gate (set only while SquadManagerBotModuleCA.RaidLaunchGateOn is true; otherwise it stays null): the lanes of RaidGateEnemyStart's set the
+		// launch gate found safe for this squad (index = lane index). Null = no mask. Read and cleared by the next RaidLanes pick. Transient: not serialized.
+		internal bool[] RaidGateSafe;
+		internal CPos RaidGateEnemyStart;
+
 		SquadDesireController<Actor> desireController;
 
 		// internal CPos BaseLocation;

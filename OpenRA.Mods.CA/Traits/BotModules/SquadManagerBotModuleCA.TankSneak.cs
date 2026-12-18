@@ -215,7 +215,7 @@ namespace OpenRA.Mods.CA.Traits
 				var present = PresentValue();
 
 				// The unit builder builds the missing tanks (requested units count against the ask, PRESSURE-01).
-				var requester = m.unitRequesters?.FirstOrDefault();
+				var requester = UnitBuilderPick.First(m.unitRequesters, tank);
 				if (tank != null && requester != null && m.pressureBot != null)
 				{
 					var asked = requester.RequestedProductionCount(m.pressureBot, tank.Name)
@@ -326,7 +326,10 @@ namespace OpenRA.Mods.CA.Traits
 
 				var from = TankSneak.Nearest(ring, leader.Location.X, leader.Location.Y);
 				var to = TankSneak.Nearest(ring, dest.X, dest.Y);
-				var arc = TankSneak.ChooseArc(ring, from, to, p => m.TankSneakExposure(new CPos(p.X, p.Y)));
+				// HARASS-LANES S2 (row raid_lanes_pick; switch ON only): the arc is a seeded pick over the two ring arcs and the static edge lanes
+				// (RaidLanes), so a zero-exposure tie no longer sends every game along the same edge. Null or switch off: the old ChooseArc, unchanged.
+				var arc = m.RaidLanesOn ? m.RaidLanesSneakArc(ring, from, to, leader.Location, dest) : null;
+				arc ??= TankSneak.ChooseArc(ring, from, to, p => m.TankSneakExposure(new CPos(p.X, p.Y)));
 				var mobile = leader.TraitOrDefault<Mobile>();
 				foreach (var p in arc)
 				{

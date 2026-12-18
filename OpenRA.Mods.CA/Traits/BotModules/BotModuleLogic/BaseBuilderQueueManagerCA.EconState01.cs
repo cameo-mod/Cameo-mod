@@ -69,13 +69,18 @@ namespace OpenRA.Mods.CA.Traits
 				RefineryLearn.Resolve(econKnobs, EconStateCA.SurplusExitKnob, b.EconSurplusExitDrop, 0, EconStateCA.MaxCredits),
 				RefineryLearn.Resolve(econKnobs, EconStateCA.StarveEnterKnob, b.EconStarveEnterIncome, 0, EconStateCA.MaxCredits),
 				RefineryLearn.Resolve(econKnobs, EconStateCA.StarveExitKnob, b.EconStarveExitIncome, 0, EconStateCA.MaxCredits),
-				RefineryLearn.Resolve(econKnobs, EconStateCA.GrowthMaxClosedKnob, b.EconGrowthMaxClosedTicks, EconStateCA.MinGrowthMaxClosed, EconStateCA.MaxGrowthMaxClosed)).Clamped();
+				RefineryLearn.Resolve(econKnobs, EconStateCA.GrowthMaxClosedKnob, b.EconGrowthMaxClosedTicks, EconStateCA.MinGrowthMaxClosed, EconStateCA.MaxGrowthMaxClosed),
+				EconHeadroomOn ? RefineryLearn.Resolve(econKnobs, EconStateCA.HeadroomEnterKnob, b.EconHeadroomEnterPermille, EconStateCA.MinHeadroomEnter, EconStateCA.MaxHeadroomEnter) : 0,
+				EconHeadroomOn ? RefineryLearn.Resolve(econKnobs, EconStateCA.HeadroomExitKnob, b.EconHeadroomExitPermille, EconStateCA.MinHeadroomExit, EconStateCA.MaxHeadroomEnter) : 0,
+				RefineryLearn.Resolve(econKnobs, EconStateCA.HeadroomPendingWeightKnob, b.EconHeadroomPendingWeightPermille, 0, EconStateCA.MaxHeadroomPendingWeight),
+				RefineryLearn.Resolve(econKnobs, EconStateCA.HeadroomGraceKnob, b.EconHeadroomGraceTicks, 0, EconStateCA.MaxHeadroomGrace)).Clamped();
 
 			var busy = EconUnitQueuesBusy(machine, now, policy.WindowTicks);
-			var reading = machine.Sample(now, CashLedger.Bank(playerResources), CashLedger.Earned(playerResources), busy, policy.WindowTicks);
+			var reading = machine.Sample(now, CashLedger.Bank(playerResources), CashLedger.Earned(playerResources), busy, policy.WindowTicks, EconHeadroomRead(policy));
 			var before = machine.Current;
 			var changed = machine.Step(policy, reading, now);
 #if CAMEO_DEV_LOGGING
+			EconHeadroomLogRow(policy, reading, now); // PROD-OPENER-01, DEV only
 			EconSampleCostLog(econWatch.Elapsed.TotalMilliseconds);
 #endif
 			if (changed)

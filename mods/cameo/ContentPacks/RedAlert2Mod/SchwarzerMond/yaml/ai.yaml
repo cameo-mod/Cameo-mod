@@ -43,6 +43,7 @@ Player:
 			schwarzermond_lasertower: 30
 			schwarzermond_sturmcannon: 15
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			schwarzermond_naxismobileconstructionvehicle: 5000
 		UnitIntervals:

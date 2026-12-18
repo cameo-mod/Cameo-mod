@@ -54,6 +54,7 @@ Player:
 			yuri_gatlingcannon: 15
 			yuri_psychictower: 15
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			yuri_mobileconstructionvehicle: 5000
 		UnitIntervals:

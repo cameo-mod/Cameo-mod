@@ -90,9 +90,6 @@ namespace OpenRA.Mods.CA.Traits
 		[ActorReference]
 		public readonly FrozenSet<string> SemanticTechCentreTypes = FrozenSet<string>.Empty;
 
-		[ActorReference]
-		public readonly FrozenSet<string> SemanticSuperweaponTypes = FrozenSet<string>.Empty;
-
 		[Desc("Tells the AI what building types are considered silos (resource storage).")]
 		public readonly FrozenSet<string> SiloTypes = FrozenSet<string>.Empty;
 
@@ -620,6 +617,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("BASE-06: ticks a READY building may be held before it is placed at a base cell.")]
 		public readonly int ReadyWatchdogTicks = 75;
 
+		[Desc("PROTOSS-STALL-FIX-01: ready-watchdog handoffs a READY refinery gets before its whole-area search runs. Each handoff keeps it READY with a visible hold; after the retries a complete whole-area pass with no legal cell cancels and refunds it. Prior of the learnable ref.handoff_retries (rank 338). Range 1-6.")]
+		public readonly int RefineryHandoffRetries = 3;
+
 		[Desc("DEFENCE-READY-01 slice 1 (USER D1, DEFENCE_READY_DESIGN_03 5b; row def_ready): a READY defence may wait for a forecast arrival on its lane, only on the",
 			"READY watchdog's clock (never longer than ReadyWatchdogTicks) and never while the watchdog is off. Inert without an IBotDefenceReadiness provider. Gated by SwitchCondition.")]
 		public readonly bool DefenceReadyHold = false;
@@ -689,6 +689,40 @@ namespace OpenRA.Mods.CA.Traits
 			"S8 and S10, and the QUEUE-BUSY rescue's non-power picks, start only in Surplus (every eligible unit queue busy AND the bank rising over the learned window), ONE start per Surplus, ",
 			"then the state falls back to Balanced. No reserve and no full-cost test. Off = today, bit for bit.")]
 		public readonly bool EconState = false;
+
+		[Desc("PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4; row defence_queue_first_copies_01): a split defence queue also walks S5 and builds there, once each, its ",
+			"listed BuildingFractions first copies that are no armed defence (superweapon hosts, gap and stealth generators). The kind comes from traits only. S4 and S9 keep ",
+			"the armed defences. Off = the split defence queue walks S4, S9 and S10 as before.")]
+		public readonly bool DefenceQueueFirstCopies = false;
+
+		[Desc("REF-LOSS-CANCEL-01 (USER 12-14; row ref_loss_cancel_01): with no refinery standing and none queued or ready, a living yard and a placeable refinery, the ",
+			"building queue cancels the building in production (one provable entry; never a refinery, defence or yard) so the refinery goes next, and that refinery skips ",
+			"the A5 power swap and S1. The only NO-CANCEL-01 exception. Needs BbPipeline01. Off = today.")]
+		public readonly bool RefLossCancel = false;
+
+		[Desc("PROD-OPENER-01 (USER 12-18; row econ_headroom_01): production headroom opens the economy state's Surplus. Supply per window = income + the bank's share over the prod_cap horizon; ",
+			"capacity = what the busy unit queues spend on their current items (cost over build time) plus the average queue rate once per production building in flight. While every served unit ",
+			"queue is busy and supply is at least the learned multiple of the capacity, ONE growth start (a production or tech building) is admitted (then Balanced, the dwell applies). No reserve; the bank is a signal. Needs EconState. Off = PROD-FIX-01 as is.")]
+		public readonly bool EconHeadroom = false;
+
+		[Desc("PROD-OPENER-01: PRIOR of the supply-to-capacity ratio in permille that opens the headroom (knob bb.prod_headroom_enter_permille, bounds 1000-4000).")]
+		public readonly int EconHeadroomEnterPermille = 1250;
+
+		[Desc("PROD-OPENER-01: PRIOR of the ratio in permille below which a headroom Surplus ends (knob bb.prod_headroom_exit_permille, bounds 500-4000, never above the enter value).")]
+		public readonly int EconHeadroomExitPermille = 1000;
+
+		[Desc("BQ-ORDER-01 (USER 12-18; row bq_order_01): while a production building is wanted (the opening's first barracks is missing, or the economy state is Surplus and none is in flight) the crawl link ",
+			"waits behind it in the Building queue; the link type and place stay the crawl planner's, power keeps its own target. The hold decays after the learned window. Needs Pipeline01. Off = the planner order as it was.")]
+		public readonly bool BqOrder = false;
+
+		[Desc("BQ-ORDER-01: PRIOR of the window in ticks after which a production want that cannot start no longer holds the crawl link (knob bb.bq_order_window_ticks, bounds 300-3000).")]
+		public readonly int BqOrderWindowTicks = 1200;
+
+		[Desc("PROD-OPENER-01: PRIOR of the weight in permille with which a production building in flight counts as one more average queue of capacity (knob bb.prod_headroom_pending_weight_permille, bounds 0-2000).")]
+		public readonly int EconHeadroomPendingWeightPermille = 1000;
+
+		[Desc("PROD-OPENER-01: PRIOR of the earliest tick at which the headroom may open (knob bb.prod_headroom_grace_ticks, bounds 0-3000; the first full window still applies). The prior 0 is a fixed opener: the knob resolves as prior x factor, so a factor cannot move a 0.")]
+		public readonly int EconHeadroomGraceTicks = 0;
 
 		[Desc("PROD-FIX-01: PRIOR of the learned window in ticks over which the bank rise and the income are read (knob bb.econ_window_ticks, bounds 250-3000).")]
 		public readonly int EconWindowTicks = 750;
@@ -1643,9 +1677,16 @@ namespace OpenRA.Mods.CA.Traits
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
 		public bool EconStateArmed => Info.EconState && switchesActive;
+		public bool EconHeadroomArmed => Info.EconHeadroom && switchesActive;
+		public bool BqOrderArmed => Info.BqOrder && switchesActive;
+		public bool DefenceQueueFirstCopiesArmed => Info.DefenceQueueFirstCopies && switchesActive;
+		public bool RefLossCancelArmed => Info.RefLossCancel && switchesActive;
 
 		/// <summary>PROD-FIX-01: the one economy state machine of this bot, shared by its queue managers (BaseBuilderQueueManagerCA.EconState01.cs). Not saved.</summary>
 		public readonly EconStateMachine EconMachine = new();
+
+		/// <summary>BQ-ORDER-01: the crawl-link hold of this bot (BaseBuilderQueueManagerCA.BqOrder01.cs). Not saved.</summary>
+		public readonly BqOrderMachine BqOrderMachine = new();
 		public bool PaygoDefenceQueueArmed => Info.PaygoDefenceQueue && switchesActive;
 		public bool McvStartArmed => Info.McvStart && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
@@ -3154,6 +3195,9 @@ namespace OpenRA.Mods.CA.Traits
 			return AIUtils.CountActorByCommonName(ConstructionYardBuildings) == 0 ? RefineryAdequacy.NoYard : RefineryAdequacy.Inadequate;
 		}
 
+		/// <summary>HARV-VALUE-02: the refinery count the base plan wants (the optimal count), the base of the spawner miner edge.</summary>
+		public int PlannedRefineryCount() => OptimalRefineryCount();
+
 		int OptimalRefineryCount() =>
 			AIUtils.CountActorByCommonName(ProductionBuildings) > 0
 			? Info.InititalMinimumRefineryCount + Info.AdditionalMinimumRefineryCount + (AIUtils.CountActorByCommonName(ConstructionYardBuildings) - 1) * Info.RefineriesPerBase
@@ -4115,8 +4159,29 @@ namespace OpenRA.Mods.CA.Traits
 			barracksBuildings.Dispose();
 		}
 
+		internal static bool DeploysAsRefinery(ActorInfo source, IReadOnlyDictionary<string, ActorInfo> actors)
+		{
+			if (source.HasTraitInfo<BuildingInfo>())
+				return false;
+
+			// A site request does not identify which transform is active. Preserve
+			// normal demand unless every possible destination is a refinery.
+			var transforms = source.TraitInfos<TransformsInfo>();
+			foreach (var transform in transforms)
+				if (transform.IntoActor == null || !actors.TryGetValue(transform.IntoActor, out var destination)
+					|| !destination.HasTraitInfo<RefineryInfo>())
+					return false;
+
+			return transforms.Count != 0;
+		}
+
 		void IBotSuggestRefineryProduction.RequestLocation(CPos refineryLocation, CPos conyardLocation, Actor expandActor)
 		{
+			// Mobile refineries (including Yuri's Slave Miner) share the expansion
+			// manager with construction vehicles. Their deployment supplies the refinery.
+			if (DeploysAsRefinery(expandActor.Info, world.Map.Rules.Actors))
+				return;
+
 			if (ResourceMapModule == null)
 			{
 				RequestedRefineries[expandActor] = (conyardLocation, refineryLocation);

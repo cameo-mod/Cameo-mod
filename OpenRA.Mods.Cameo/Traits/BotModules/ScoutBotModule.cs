@@ -437,13 +437,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			foreach (var name in Info.ScoutUnitTypes.OrderBy(n => n, StringComparer.Ordinal))
 			{
-				var builder = unitBuilders.FirstOrDefault(b => b.RequestedProductionCount(bot, name) == 0);
-				if (builder == null)
-					continue;
-
 				// Unloaded ContentPacks leave their actor names out of Rules.Actors;
 				// indexing a missing key throws, so TryGetValue is load-bearing.
 				if (!world.Map.Rules.Actors.TryGetValue(name, out var actorInfo))
+					continue;
+
+				// R16-12: an enabled builder proven to serve the item (a disabled module never serves its requests).
+				var builder = unitBuilders.FirstOrDefault(b => UnitBuilderPick.Serves(b, actorInfo) && b.RequestedProductionCount(bot, name) == 0);
+				if (builder == null)
 					continue;
 
 				var buildable = actorInfo?.TraitInfoOrDefault<BuildableInfo>();

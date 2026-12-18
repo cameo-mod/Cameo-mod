@@ -112,7 +112,7 @@ Complete list per the maintainer ruling — these rows carry the maintainer-revi
 | `schwarzermond_ubermensch` | redalert2mod_schwarzermond | heavy_infantry | 700 | 1237 | 715 | -42.2% | accuracy | — |
 | `protoss_dragoon` | starcraft_protoss | mbt | 1200 | 321 | 456 | +41.8% | splash, overkill | — |
 | `forgotten_missilevan` | tiberiansun_forgotten | artillery_tank | 1200 | 390 | 553 | +41.8% | accuracy, splash | — |
-| `ra1_soviets_v1rockettruck` | redalert_soviets | artillery | 850 | 370 | 216 | -41.6% | accuracy | near-zero accuracy on ra1_soviets_v1rockettruck_v1rockets@0.0419 — suspect scatter/sigma input |
+| `ra1_soviets_katyusha` | redalert_soviets | artillery | 850 | 370 | 216 | -41.6% | accuracy | near-zero accuracy on ra1_soviets_katyusha_v1rockets@0.0419 — suspect scatter/sigma input |
 | `cabal_ascended` | tiberiansun_cabal | rocket_trooper | 900 | 3119 | 1834 | -41.2% | accuracy | — |
 | `latinsyndicate_freedomfighter` | redalert2mod_syndicate | commando | 3000 | 4052 | 2404 | -40.7% | accuracy | near-zero accuracy on RA2FreedomRocket@0.0494 — suspect scatter/sigma input |
 | `steelconsortium_clonetrooper` | redalert2mod_consortium | rocket_trooper | 143 | 331 | 197 | -40.6% | accuracy | provisional armament model |
@@ -426,7 +426,7 @@ Complete list per the maintainer ruling — these rows carry the maintainer-revi
 | `ra1_soviets_grenadier` | grenadier | 230 | 326 | 168 | -48.3% | accuracy ↓0.21 — scatter/travel miss chance at point targets |
 | `ra1_soviets_rocketsoldier` | rocket_trooper | 440 | 287 | 155 | -46.0% | accuracy ↓0.05 — scatter/travel miss chance at point targets |
 | `ra1_soviets_v2rocketlauncher` † | artillery | 1410 | 349 | 202 | -42.3% | accuracy ↓0.13 — scatter/travel miss chance at point targets |
-| `ra1_soviets_v1rockettruck` | artillery | 850 | 370 | 216 | -41.6% | accuracy ↓0.04 — scatter/travel miss chance at point targets |
+| `ra1_soviets_katyusha` | artillery | 850 | 370 | 216 | -41.6% | accuracy ↓0.04 — scatter/travel miss chance at point targets |
 | `ra1_soviets_zapper` † | heavy_infantry | 1200 | 767 | 987 | +28.6% | overkill ↓0.87 — per-shot damage wasted past the last needed shot; splash credit (footprint 0.58 cell²) |
 | `ra1_soviets_commissar` | pure_sniper | 700 | 1042 | 758 | -27.2% | accuracy ↓0.50 — scatter/travel miss chance at point targets; armor-match ↓0.67 — armor-census-weighted Versus profile |
 | `ra1_soviets_heavyteslatank` † | high_tech_tank | 3500 | 1115 | 1399 | +25.5% | splash credit (footprint 2.21 cell²); armor-match ×1.31 — armor-census-weighted Versus profile |

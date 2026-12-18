@@ -67,6 +67,7 @@ Player:
 			ixian_stormlasher: 5
 			ixian_supercomputer: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			ixian_mobileconstructionvehicle: 5000
 		UnitIntervals:

@@ -1,4 +1,6 @@
 ra1_soviets_yakscoutplane:
+	ReplacedInQueue:
+		Actors: ra1_soviets_armoredyak, ra1_soviets_nuclearyak, ra1_soviets_teslayak
 	Inherits: ^RANeutralPlane
 	Inherits@Template: ^FighterTemplate
 	Inherits@exp: ^GainsExperienceRA

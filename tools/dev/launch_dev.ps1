@@ -60,9 +60,11 @@ if ($CheckOnly) { exit 0 }
 $launchArgs = @(
 	"Game.Mod=cameo-dev",
 	"Engine.EngineDir=`"$bin`"",
-	"Engine.ModSearchPaths=`"$bin\mods`"",
-	"Cameo.BotDecisionLog=True"
+	"Engine.ModSearchPaths=`"$bin\mods`""
 )
+if (-not ($GameArgs -match '^Cameo\.BotDecisionLog=')) {
+	$launchArgs += "Cameo.BotDecisionLog=True"
+}
 if ($SupportDir) { $launchArgs += "Engine.SupportDir=`"$SupportDir`"" }
 $launchArgs += $GameArgs
 $proc = Start-Process -FilePath (Join-Path $bin "OpenRA.exe") -WorkingDirectory $bin -PassThru -ArgumentList $launchArgs

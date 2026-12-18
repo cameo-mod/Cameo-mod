@@ -1531,9 +1531,9 @@ ra1_soviets_su57attackbomber:
 #		Ants
 ####################################################################################################
 
-ra1_soviets_v1rockettruck:
+ra1_soviets_katyusha:
 	Defaults:
-		Filename: ra1_soviets_sprites|ra1_soviets_v1rockettruck.shp
+		Filename: ra1_soviets_sprites|ra1_soviets_katyusha.shp
 		Scale: 1.33
 	idle:
 		Facings: 64
@@ -1556,7 +1556,7 @@ ra1_soviets_v1rockettruck:
 		Filename: gunfire2.shp
 		Length: *
 	icon:
-		Filename: ra1_soviets_icons|ra1_soviets_v1rockettruck_icon.shp
+		Filename: ra1_soviets_icons|ra1_soviets_katyusha_icon.shp
 
 ra1_soviets_hammertank:
 	Defaults:

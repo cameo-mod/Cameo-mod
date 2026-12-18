@@ -1088,6 +1088,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			var currentBuilding = queue.AllQueued().FirstOrDefault();
 
+			// REF-LOSS-CANCEL-01 (row ref_loss_cancel_01): with the last refinery lost, the building in production is cancelled so the refinery goes next.
+			if (RefLossCancel(bot, queue, currentBuilding))
+				return true;
+
 			// A busy producer (item queued/ready) or a placement-latched one takes no new item this sweep.
 			if (currentBuilding != null || QueueBusyCA.LatchStopsPick(QueueBusyOn, failCount, baseBuilder.Info.MaximumFailedPlacementAttempts))
 				cashClock.Reset(queue.Actor.ActorID);
@@ -1338,6 +1342,22 @@ namespace OpenRA.Mods.CA.Traits
 				// REPLAY-HEALTH-LOGGER (F3): Ready also comes from the probe — the exact tick
 				// the head item flips Done, not this cooldown-gated sweep.
 
+#if CAMEO_DEV_LOGGING
+				// The Ready probe runs before cooldown and latch gates. Record when
+				// the ordinary sweep actually reaches this head, before demand holds.
+				if (queueEpisodes != null && QueueCategoryOf(currentBuilding.Item) == BuildingType.Refinery
+					&& queueEpisodes.FirstRefinerySweep(currentBuilding))
+				{
+					var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+					if (sink?.Enabled == true)
+						sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
+							.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_sweep")
+							.Str("reason", "first_ready_visit").Str("item", currentBuilding.Item)
+							.Str("queue", queue.Info.Group ?? Category)
+							.Long("producer", queue.Actor.ActorID).Long("episode", queueEpisodes.EpisodeOf(currentBuilding)));
+				}
+#endif
+
 				// ECON-A (§4 Ready-hold): a bound demand item sits at Queue[0] until its MCV deploys —
 				// returning false holds it without spending failure budget (the same mechanic the REF-1
 				// crawl hold and the BP-2 front/back hold use below). One held item per queue is the
@@ -1413,7 +1433,8 @@ namespace OpenRA.Mods.CA.Traits
 				// REFSCAN D-5 (sec 2, 3.5): an item a site-search episode owns is placed by the episode from the
 				// bot module tick (BaseBuilderBotModuleCA.BotTick), never here — no claim ladder, no park and no
 				// fallback poll on its behalf, and nothing on its path waits on the queue-sweep cooldown.
-				if (baseBuilder.RefinerySearchOwns(currentBuilding))
+				// A shared queue can revisit a completed item before the host executes its order.
+				if (baseBuilder.RefPlacementMarkLive(currentBuilding) || baseBuilder.RefinerySearchOwns(currentBuilding))
 					return false;
 
 				// Check if Building is a plug for other Building
@@ -1513,7 +1534,14 @@ namespace OpenRA.Mods.CA.Traits
 							// so it consumes no randoms on the law path.
 							else
 							{
-								organicCrawlRoll = !limitBuildRadius && valueInfo != null && valueInfo.Cost < baseBuilder.Info.BaseCrawlCostThreshold
+								// Already-paid production buildings can replace a dedicated link.
+								// The ladder above excludes fragile, refinery and defensive actors.
+								// Require an active forward search so a blocked footprint falls back safely.
+								var productionLink = law != null && law.CrawlAdvanceOnly && law.CrawlAdvanceSearch
+									&& law.WantedLinkBuilding != null && law.CrawlTargetEdge.HasValue
+									&& actorInfo.HasTraitInfo<ProductionInfo>() && RefineryLawCrawlRoll.LegalLink(true, actorInfo)
+									&& baseBuilder.ExpansionTarget().HasValue;
+								organicCrawlRoll = productionLink || !limitBuildRadius && valueInfo != null && valueInfo.Cost < baseBuilder.Info.BaseCrawlCostThreshold
 									&& RefineryLawCrawlRoll.LegalLink(law != null, actorInfo)
 									&& BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(100) < baseBuilder.Info.BaseCrawlChance;
 							}
@@ -1675,6 +1703,8 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					KeepPendingAnywhere(queue, currentBuilding, type);
 					PlaceAnywhereLog("search_deferred", currentBuilding.Item, null, false);
+					if (IsRefineryItem(currentBuilding.Item))
+						RefineryExitLog("anywhere_deferred", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "");
 					return false;
 				}
 
@@ -1700,6 +1730,8 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					KeepPendingAnywhere(queue, currentBuilding, type);
 					PlaceAnywhereLog("search_continues", currentBuilding.Item, null, false);
+					if (IsRefineryItem(currentBuilding.Item))
+						RefineryExitLog("anywhere_continues", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "");
 					return false;
 				}
 				else
@@ -1710,7 +1742,28 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)
+			{
+				if (IsRefineryItem(currentBuilding.Item))
+					RefineryExitLog("preferred_incomplete", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "");
 				return false;
+			}
+
+			// PROTOSS-STALL-FIX-01: a handed-off READY refinery whose retries are spent, and whose whole-area pass ran to
+			// its end with no legal cell, is cancelled and refunded so the queue moves on. The proof is that pass, not a budget.
+			if (location == null && !refineryDefers && plugInfo == null && PlaceAnywhereOn && IsRefineryItem(currentBuilding.Item)
+				&& RefineryWholeAreaCancel(queue, currentBuilding))
+			{
+				if (NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))
+				{
+					RefineryExitLog("whole_area_cancel", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "no_legal_cell");
+					RefineryCancelRefund(bot, queue, currentBuilding);
+					return false;
+				}
+
+				RefineryExitLog("whole_area_cancel_withheld", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "no_legal_cell");
+				RefineryHold(queue, currentBuilding, type);
+				return false;
+			}
 
 			if (location == null)
 			{
@@ -2090,6 +2143,10 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// Are we able to build this?
 				if (!actors.Contains(actor.Name))
+					return false;
+
+				// PROTOSS-STALL-FIX-01 F1: a refinery cancelled for no legal cell stays out of the pick until its ban ends.
+				if (baseBuilder.Info.RefineryTypes.Contains(actor.Name) && NoSpaceBanned(actor.Name))
 					return false;
 
 				if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(actor.Name)
@@ -3147,6 +3204,42 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
+		HarvesterBotModuleCA edgeHarvesterModule;
+		int edgeHarvesterLookTick = -1;
+
+		// HARV-VALUE-02: the producible spawner refinery when the harvester module (the sizing owner) wants one more miner; else null. The module is
+		// looked up again at most every 25 ticks while none is enabled.
+		ActorInfo SpawnerMinerPick(IEnumerable<ActorInfo> buildableThings)
+		{
+			var now = world.WorldTick;
+			if (edgeHarvesterModule == null || !edgeHarvesterModule.IsTraitEnabled())
+			{
+				if (edgeHarvesterLookTick >= 0 && now - edgeHarvesterLookTick < 25)
+					return null;
+
+				edgeHarvesterLookTick = now;
+				edgeHarvesterModule = player.PlayerActor.TraitsImplementing<HarvesterBotModuleCA>().FirstEnabledTraitOrDefault();
+				if (edgeHarvesterModule == null)
+					return null;
+			}
+
+			var m = edgeHarvesterModule;
+			if (!m.IncomeEdgeOn || m.SpawnerRefineryTypes.Count == 0)
+				return null;
+
+			var pick = GetProducibleBuilding(m.SpawnerRefineryTypes, buildableThings);
+			if (pick == null)
+				return null;
+
+			var queued = 0;
+			if (baseBuilder.BuildingsBeingProduced != null)
+				foreach (var kv in baseBuilder.BuildingsBeingProduced)
+					if (m.SpawnerRefineryTypes.Contains(kv.Key))
+						queued += kv.Value;
+
+			return m.SpawnerMinerWanted(pick.Name, baseBuilder.PlannedRefineryCount(), queued) ? pick : null;
+		}
+
 		ActorInfo ChooseWantedRefinery(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, ActorInfo power)
 		{
 			// CONSOLIDATE-03 P3: the chain below is the one refinery-want verdict (RefineryWant / RefineryGate); every exit records the gate that held through RefineryHeld.
@@ -3163,6 +3256,13 @@ namespace OpenRA.Mods.CA.Traits
 				&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)) // one refinery per yard: none while its own is in production or waiting to be placed
 				&& !YardHasPrebuiltRefinery(txnYardId); // nor while an expansion demand already paid for this yard's refinery at another producer (S5 fix round)
 			refineryHeldYard = handoffWanted ? txnYardId : null; // RefineryHeld reports the gate to the planner for this yard
+
+			// HARV-VALUE-02 (row harv_income_edge_01; USER 12-18 miner rule): a met want does not hold a spawner economy whose miner edge wants one more
+			// miner; the spawner refinery (the deployed miner) is the item, and every gate below still stands. Off, or not a spawner economy = null.
+			var minerPick = adequacy == RefineryAdequacy.Met && !handoffWanted ? SpawnerMinerPick(buildableThings) : null;
+			if (minerPick != null)
+				adequacy = RefineryAdequacy.Inadequate;
+
 			if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))
 				return RefineryHeld(RefineryWant.ToGate(adequacy));
 
@@ -3206,7 +3306,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			var refinery = GetProducibleBuilding(baseBuilder.Info.RefineryTypes, buildableThings);
+			var refinery = minerPick ?? GetProducibleBuilding(baseBuilder.Info.RefineryTypes, buildableThings);
 			if (refinery == null)
 				return RefineryHeld(RefineryGate.NotBuildable);
 

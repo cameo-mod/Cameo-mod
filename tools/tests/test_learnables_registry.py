@@ -102,7 +102,7 @@ class LearnabilityRegistryTests(unittest.TestCase):
         self.assertGreaterEqual(len(records), BASE_RANK_COUNT)
         ranks = []
         switch_text = (ROOT / "tools" / "ai" / "increment_switches.yaml").read_text(encoding="utf-8")
-        known_switches = set(re.findall(r"(?m)^  ([A-Z]{2}_[a-z0-9_]+|ref_learn):", switch_text))
+        known_switches = set(re.findall(r"(?m)^  ([A-Z]{2}_[a-z0-9_]+|ref_learn|raid_path_threat):", switch_text))
 
         required_fields = (
             "rank", "name", "owner", "bounds", "feature_schema",

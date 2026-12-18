@@ -477,11 +477,11 @@ Actors:
 		Facing: 384
 		SubCell: 3
 		Location: 67,70
-	Actor193: ra1_soviets_v1rockettruck
+	Actor193: ra1_soviets_katyusha
 		Owner: NitroIdle
 		Location: 28,78
 		Facing: 507
-	Actor194: ra1_soviets_v1rockettruck
+	Actor194: ra1_soviets_katyusha
 		Owner: NitroIdle
 		Location: 41,79
 		Facing: 507
@@ -780,11 +780,11 @@ Actors:
 		Owner: NitroIdle
 		Location: 15,38
 		Facing: 525
-	Actor239: ra1_soviets_v1rockettruck
+	Actor239: ra1_soviets_katyusha
 		Owner: NitroIdle
 		Location: 7,32
 		Facing: 518
-	Actor240: ra1_soviets_v1rockettruck
+	Actor240: ra1_soviets_katyusha
 		Owner: NitroIdle
 		Location: 14,32
 		Facing: 511

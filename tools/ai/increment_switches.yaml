@@ -66,6 +66,11 @@ needs:
 
 effect_classes:
   pb_lane_idle: capability  # LANE-IDLE-01: a parallel-slot queue with a free slot counts as idle (starts a unit); off = the per-site definitions
+  sq_join_wave_min: restraint  # TRICKLE-FIX-01: a follower's pre-push join waits until the team pool passes the tier WAVE-MIN bars, so the seat's units stay home (M13: a hold part = restraint)
+  sq_repool_close: restraint  # TRICKLE-FIX-01: a closed Done order dismisses its Rush squads to the pool, so their own attacks stop (M13: a hold part = restraint)
+  army_remnant: restraint  # TRICKLE-FIX-01 part 3 (R15-02): a pushed order's remnant holds below the WAVE-MIN strength instead of resuming the attack alone (M13: a hold part = restraint)
+  tl_arrived_exact: capability  # TRICKLE-FIX-01 R16-01: a squad's arrived value at the rally is the value of its units there (exact), not pro rata by count; off = pro rata
+  tl_timeout_engage: restraint  # TRICKLE-FIX-01 R16-02: the bar-timeout push also waits for the engage line; off = the timeout pushes on the bars alone
   perf_bb_lane_b: restraint  # Bounded READY scans can defer the placement order.
   place_gap_01: restraint  # PLACE-ANYWHERE-GAP-01: a footprint touching a building of any owner is not legal (min 1 free cell, walls and gates exempt); non-fragile items keep it and widen toward the enemy, a fragile item may skip it only in the rear (USER 12-14); no legal cell ends in the existing cancel and refund
   crawl_field_lookahead: restraint
@@ -75,6 +80,7 @@ effect_classes:
   squad_lease_membership: neutral      # UBA-SQUAD-01 S3: squad membership drives the unit lease (one owner per army unit); no new order is issued
   sp_slice: neutral                    # ROW-G G-SP-1: the genericbot support-power scan runs in SupportPowerSliceBotModule (candidates per tick); same targets and orders; the AS blocks are its decision table.
   sp_quota: neutral                    # ROW-G G-SP-1 (PERF-PLAYTEST-01): the slice scan metered in work units; same targets and orders.
+  prod_transfer: capability  # PROD-TRANSFER-01 step 3: a planned unit type hands its share to its replacement when it is buildable; off in code, armed in the faction ai.yaml (ProdTransfer)
   contest_order: capability            # C1 slice 2 CONTEST ORDER: the contest ramp reads its learned rows; no order is issued until slice 3 (off in code)
   fight_quote_one: capability           # E4-b ONE FIGHT QUOTE: the team order's enemy at the target adds the learned unlocated share; nothing is refused
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused
@@ -84,12 +90,24 @@ effect_classes:
   paygo_opening_defence: restraint     # M8-CASHGATE-01: the opening defence unit starts without its full cost, but the learned unit cap (prior 3) can refuse units the old starting-cash budget admitted with a large starting cash (M13; Workhorse review 506bcf78 F1)
   paygo_stale_release: capability      # M8-CASHGATE-01: a stale unit hold is released by age alone, whatever the bank
   ub_capturer_rearm: capability        # ENG-REARM-01 (PT1214-ENG): a consumed capturer type counts as a first copy of the unit roll again (FirstBoost weight) while none is alive or queued and a capturable target is known; it adds a pick, removes none; the capturer cap and interval still apply
+  ref_loss_cancel_01: restraint       # REF-LOSS-CANCEL-01: with the last refinery lost the building in production is cancelled and the refinery goes next (A5/S1 exempt); restraint under M13 (Fable F2): refuses the S1 power start and cancels a building the old code finished, as paygo_opening_defence
+  harv_income_edge_01: capability     # HARV-VALUE-02: the income edge (USER 12-14) - the count target = margin x max(base, observed enemy harvester value / own value per harvester) within the cap; a spawner economy is offered one more miner past a met refinery want, bounded by free seen reachable fields (USER 12-18, miners); only raises a target or opens a met want, never holds (M13 capability)
+  yuri_harv_count_01: restraint       # YURI-HARV-COUNT-01: harvesters counted by trait; a spawner refinery (deployed miner) fills its refinery slot and full harvester quota, its slaves are free (USER 12-18); no foreign-faction request; restraint under M13: a higher live count can hold a harvester the old list count would have requested
+  harv_safe_01: restraint             # HARV-SAFE-01 (PT1217 row 6): harvesters avoid unsafe fields (attacked in the danger window, remembered threat, decayed rebuild losses >= field value), retreat per harvester when attacked, an attack evacuates the field once; restraint under M13: an unsafe field is refused to a harvester the old choice would have sent there
   mcv_promo_gate_01: restraint         # MCV-PROMO-GATE-01 (PT1217 row 7): an expansion MCV waits for the army floor and a spare factory; point items (promotions) are ordered only while points exceed the queued and ordered ones, and an unlock waits for a standing producer of a unit it unlocks; the learned max hold exits; restraint under M13: it holds MCVs and unlocks the old code started
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
+  bq_order_01: restraint               # BQ-ORDER-01: a wanted production building (first barracks, or Surplus with none in flight) holds the crawl link back in the Building queue until it is in flight or the learned window ends (M13: withholds a link = restraint)
+  econ_headroom_01: capability          # PROD-OPENER-01: income plus the spendable bank share against what the busy unit queues spend opens Surplus, so new production starts in Balanced too (M13: adds production = capability)
+  upg_army_floor_exit_01: capability  # PROD-FIX-02 D: the upgrade army floor gets a learned time exit (one paid start, then the timer restarts) and never holds an unlocking item; releases a hold, adds none
+  upg_pause_parity_01: capability     # PROD-FIX-02 C: a pause vote holds a paid served item only when it produces a mobile unit (capability, not queue label); BuildingAddons plugs advance like Upgrades; holds nothing new
+  defence_queue_first_copies_01: capability  # PROD-FIX-02 B: the split defence queue also walks S5 for its listed non-armed first copies (superweapon hosts, generators); adds starts, holds nothing
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
   ts_tank_sneak: capability            # TANK-SNEAK-01: one early tank group to the enemy backline; needs pd_director
+  raid_path_threat: restraint          # RAID-PATH-THREAT-01 (RAID-R06-01/02, R07-RAID-02): the raid route avoids remembered threat and recent incidents, the whole route (not only the waypoints) is risk-gated, and a new threat on the remaining route of a still target replans or holds; more raids are held and re-routed
+  raid_lanes_pick: capability          # HARASS-LANES S1+S2: guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (softmax with an exploration floor); changes the route only, holds nothing back
+  RL_launch_gate: restraint            # RCA_NO_WAVE 1674ae9a item 3: a Guerrilla squad leaves Idle only on a lane where its value covers the learned margin x the remembered threat on and near that lane (local test, never the whole enemy army; the pick keeps to the safe lanes); when every lane is unsafe it is dissolved into the pool and no Guerrilla squad re-forms for a learned cooldown; unknown threat passes
   pressure_03: capability              # PRESSURE-03: the raid cap never refuses the first raid of a small army; a raid never takes a target inside its own base
   gc_flank_01: capability              # GARRISON-FLANK-01: neutral garrisons ahead of and beside the crawl axis are claimed first; only re-orders and sizes the claim, nothing is refused
   gc_all_01: capability                # GARRISON-ALL: one learned value (flank + middle + tech + coverage) orders the garrison claims and the claim cap is learned; nothing is refused
@@ -103,6 +121,11 @@ effect_classes:
   tl_push_progress: neutral            # ARMY-BLOB-01 F1b: the order rally leaves the own base and a stalled push is re-planned; changes where the blob gathers and when an order ends
   tl_blob_all: neutral                 # ARMY-BLOB-01 F1c: the quiet guard (above its floor) and guerrilla squads with no job (learned share) join the gathering blob; changes who joins, holds nothing back
   tl_engage_line: restraint            # ARMY-BLOB-01 F1d: a due team push waits (inside the push bar, bounded by its timeout) while the blob is below the learned engage line over the observed enemy at the target; all-in never waits
+  rush_escort_hold: restraint          # RUSH-ESCORT-HOLD F1 (Fable review 12-18): a rush leader waits for a trailing escort at most the learned max hold; the timer restarts when the need clears. Off = no escort hold
+  garrison_aa: restraint  # AIR-GARRISON-AA-01 (Fable F1): an enemy garrison counts as assumed anti-air at the learned weight; off = the old anti-air counts.
+  air_scout: capability   # AIR-SCOUT-01: a helicopter with no frontline or target scouts the enemy base (fog-honest) instead of idling. Off = it idles as before.
+  bomber_no_opportunity: restraint   # AIR-ROLES-01 (Fable F1): bombers take no opportunity target; with no strategic target the team returns to base once. Off = the old generic opportunity fallback.
+  bomber_damage_targets: capability   # AIR-BOMBER-DAMAGE-01: the bomber strike target is the damage-profile pick (weapon damage vs armour x value over route risk). Off = the tag-priority pick.
   sq_rank_enforce: restraint           # ARMY-ONE-ISSUER-01 B1: refuses three takes (site 7 from an ally defender unless the core falls, the breaker from a defender, a guard-lent unit by anything but its order or a defender); holds those units where they are
   sq_one_issuer: restraint             # ARMY-ONE-ISSUER-01 B2: the order gate drops a listed issuer's (SendUnitToAttack) order for a unit a squad-manager duty holds; the unit stays with its duty
   ER_route_retry: restraint            # FIX-C7 (b): a refused capture site is not route-checked again until its learned wait ends; one retry per pass; nothing is ordered or refused
@@ -629,6 +652,15 @@ groups:
   ts_tank_sneak:                     # TANK-SNEAK-01. Needs pd_director. Off = the play is never started.
     SquadManagerBotModuleCA:
       TankSneak: true
+  raid_path_threat:                  # RAID-PATH-THREAT-01. Needs RaidHarvEnabled (armed in ai.yaml for the same blocks). Off = the explored-only route, waypoints gated only, the early return for a still target. Armed in ai.yaml in the same change (arm-all rule). k = learned raid.path_threat_k (prior 100 milli, 0..4000).
+    SquadManagerBotModuleCA:
+      RaidPathThreat: true
+  raid_lanes_pick:                   # HARASS-LANES S1+S2 (USER playtest 12-12; design 47b71876). Off = the Guerrilla/Harass two-route coin flip and the TankSneak ChooseArc, as before.
+    SquadManagerBotModuleCA:
+      RaidLanesPick: true
+  RL_launch_gate:                    # RCA_NO_WAVE 1674ae9a item 3 (Orchestrator ruling). No dependency (reads the RaidLanes lane set when raid_lanes_pick is on, else the straight corridor). Off = a Guerrilla squad leaves Idle as before.
+    SquadManagerBotModuleCA:
+      RaidLaunchGate: true
   pressure_03:                       # PRESSURE-03 (USER playtest 12-09). Off = the percent cap alone and any tier pick, as before.
     SquadManagerBotModuleCA:
       PressureEarly03: true
@@ -797,6 +829,21 @@ groups:
   tl_engage_line:                    # ARMY-BLOB-01 F1d. Needs the team leader, tl_push_bar and tl_bar_arrived_only with WAVE-MIN (all armed in ai.yaml; the hold rides on the push bar and only the arrived-bar timeout pushes a held blob; without them the line is off in code). Off = the push goes when the WAVE-MIN bars pass.
     SquadManagerBotModuleCA:
       TeamLeadEngageLine: true
+  rush_escort_hold:                  # RUSH-ESCORT-HOLD (Fable review F1, 12-18). Armed in ai.yaml (six generic blocks). Off = a rush leader never holds for an escort; the hold is bounded by the learned max hold and restarts when the need clears (F5).
+    SquadManagerBotModuleCA:
+      RushEscortHold: true
+  garrison_aa:                       # AIR-GARRISON-AA-01 (Fable F1). Armed in ai.yaml (six generic blocks). Off = an enemy garrison is never assumed anti-air.
+    SquadManagerBotModuleCA:
+      GarrisonAaOn: true
+  air_scout:                         # AIR-SCOUT-01 (USER 12-14). Armed in ai.yaml (six generic blocks). Off = a helicopter with no frontline or target idles as before.
+    SquadManagerBotModuleCA:
+      AirScoutOn: true
+  bomber_no_opportunity:             # AIR-ROLES-01 (Fable F1). Armed in ai.yaml (six generic blocks). On = bombers take no opportunity target and return to base once with no strategic target. Off = the old generic opportunity fallback.
+    SquadManagerBotModuleCA:
+      BomberNoOpportunityOn: true
+  bomber_damage_targets:             # AIR-BOMBER-DAMAGE-01. Armed in ai.yaml (six generic blocks). On = the bomber strike target is the damage-profile pick (weapon damage vs armour x value over route risk). Off = the tag-priority pick.
+    SquadManagerBotModuleCA:
+      BomberDamageTargetsOn: true
   sq_rank_enforce:                   # ARMY-ONE-ISSUER-01 B1 (design 02 705f1711, Fable C1/N1-N3). No code dependency (the lend rule acts only while a team order is open). Off = every take as before, no duty map.
     SquadManagerBotModuleCA:
       SqRankEnforce: true
@@ -954,10 +1001,67 @@ groups:
   mcv_promo_gate_01:                 # MCV-PROMO-GATE-01 (PT1217_USER_VS_BOT_01 section 7 row 7; Orchestrator rulings 12-18 Q1 = A, Q2). The MCV half needs McvPaygo (armed in ai.yaml); the no-yard rebuild is never held. Off = expansion MCVs and promotion unlocks start as before.
     UnitBuilderBotModuleCA@generic:
       McvPromoGate: true
+  harv_safe_01:                      # HARV-SAFE-01 (PT1217_USER_VS_BOT_01 section 7 row 6; Orchestrator scope 12-18 after the USER ruling: no refinery placement change). Needs ResourceMapBotModule (genericbot has it). Off = the old attack response and field choice.
+    HarvesterBotModuleCA@generic:
+      HarvesterSafety: true
+
   econ_state_01:                     # PROD-FIX-01 (PT1213_PROD_AUDIT_01 a9f42804, USER 12-14). Needs Pipeline01 (armed in ai.yaml, no group); without it the row is inert. Off = S8, S10 and the QUEUE-BUSY rescue start new production and tech as before.
     BaseBuilderBotModuleCA:
       EconState: true
 
+  econ_headroom_01:                  # PROD-OPENER-01 (USER 12-18; Orchestrator design GO). Needs EconState and Pipeline01 (both armed in ai.yaml, no group); without them the row is inert. Off = the economy state as PROD-FIX-01 left it (no headroom entry).
+    BaseBuilderBotModuleCA:
+      EconHeadroom: true
+
+  bq_order_01:                       # BQ-ORDER-01 (USER 12-18; Orchestrator). Needs Pipeline01 (armed in ai.yaml, no group); Surplus lift needs EconState and applies with prod_cap_01 off too (it sets the PROD-CAP order itself; never at the unit cap). Off = the planner order as it was (crawl link in S2b ahead of the opening and S8).
+    BaseBuilderBotModuleCA:
+      BqOrder: true
+
+  defence_queue_first_copies_01:     # PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4, design note 625d139c). Needs Pipeline01 and the queue split (armed in ai.yaml, no group); without them the row is inert. Off = the split defence queue walks S4, S9 and S10 as before.
+    BaseBuilderBotModuleCA:
+      DefenceQueueFirstCopies: true
+
+  upg_army_floor_exit_01:            # PROD-FIX-02 D (research 13 A7, Orchestrator 12-14). Needs UpgradeGate (armed in ai.yaml, no group). Off = the army floor holds paid upgrades with no exit, as before.
+    UnitBuilderBotModuleCA:
+      UpgradeArmyFloorExit: true
+
+  upg_pause_parity_01:               # PROD-FIX-02 C (research 13 R13-02, Orchestrator 12-14). Needs UpgradeService (armed in ai.yaml, no group). Off = UpgradeServiceThroughPause labels decide, as before (BuildingAddons held by every pause vote).
+    UnitBuilderBotModuleCA:
+      UpgradePauseParity: true
+
+  ref_loss_cancel_01:                # REF-LOSS-CANCEL-01 (USER 12-14, Orchestrator ruling on ECON-STATE-02 item 3). Needs Pipeline01 (armed in ai.yaml, no group). Off = no cancel; A5 and S1 as before.
+    BaseBuilderBotModuleCA:
+      RefLossCancel: true
+
+  yuri_harv_count_01:                # YURI-HARV-COUNT-01 (YURI_ECON_RCA_01 7b821e45, Orchestrator ruling 12-18, bug tier). The unit builder reads it through the harvester module (HvHarvesterTarget, armed). Off = HarvesterTypes counts and the old request.
+    HarvesterBotModuleCA@generic:
+      HarvesterCountByTrait: true
+
+  harv_income_edge_01:               # HARV-VALUE-02 (HARV_VALUE_02_INCOME_EDGE_SIZING_01 6b02081d; Orchestrator rulings Q1-Q4 + spawner ruling A; USER 12-18 miner rule). Read by the unit builder's count target (HvHarvesterTarget, armed) and the base builder's refinery stage; the spawner path needs yuri_harv_count_01. Off = the old target and refinery want.
+    HarvesterBotModuleCA@generic:
+      HarvIncomeEdge: true
+
   mcv_paygo_no_cash:  # MCV-PAYGO-CASH-01: the switch row for the genericbot expansion admission without the cash term. Armed in mods/cameo/ai/ai.yaml (genericbot block) by the arming commit; off = the cash term stays.
     UnitBuilderBotModuleCA@generic:
       McvPaygoNoCash: true
+  sq_join_wave_min:  # TRICKLE-FIX-01 (row sq_join_wave_min). Needs the one launcher (SquadPipeline02Enabled, armed in ai.yaml); inert without it. Off = a follower's pre-push join needs only its own join floor.
+    SquadManagerBotModuleCA:
+      TeamJoinWaveMinEnabled: true
+  sq_repool_close:  # TRICKLE-FIX-01 (row sq_repool_close). Needs the one launcher; inert without it. Off = a closed Done order leaves its Rush squads to attack on alone.
+    SquadManagerBotModuleCA:
+      TeamRepoolOnCloseEnabled: true
+  army_remnant:  # TRICKLE-FIX-01 part 3 (row army_remnant). Needs the one launcher (SquadPipeline02Enabled, armed in ai.yaml); inert without it. Off = a remnant resumes the attack at any size.
+    SquadManagerBotModuleCA:
+      TeamRemnantWaveMinEnabled: true
+  tl_arrived_exact:  # TRICKLE-FIX-01 (row tl_arrived_exact). Needs the one launcher and TeamLeadJoinMerge; inert without them. Off = pro rata by unit count.
+    SquadManagerBotModuleCA:
+      TeamArrivedExact: true
+  tl_timeout_engage:  # TRICKLE-FIX-01 (row tl_timeout_engage). Needs the one launcher; inert without it. Off = the bar timeout pushes on the bars alone.
+    SquadManagerBotModuleCA:
+      TeamTimeoutEngage: true
+
+  prod_transfer:                     # PROD-TRANSFER-01 step 3 (review F1/F2): a planned unit type that is not buildable now hands its share (ub_unit_roll: its fraction) to its
+    # replacement. Armed in the 34 faction ContentPack ai.yaml files (ProdTransfer: true, merged into UnitBuilderBotModuleCA@generic), not in mods/cameo/ai/ai.yaml: a pack owns its AI rows.
+    # Off = no replacement map, no hand-over.
+    UnitBuilderBotModuleCA@generic:
+      ProdTransfer: true

@@ -73,7 +73,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			harvesterCountTick = now;
 			var h = harvesterModule.Info;
-			harvestersLive = world.ActorsHavingTrait<Harvester>().Count(a => a.Owner == player && !a.IsDead && a.IsInWorld && h.HarvesterTypes.Contains(a.Info.Name));
+
+			// YURI-HARV-COUNT-01 (row yuri_harv_count_01, owned by the harvester module; USER 12-18): every own Harvester-trait actor counts except spawned slaves,
+			// and a standing spawner refinery fills its own quota (a miner is a refinery and its harvesters in one unit). Off = the HarvesterTypes count, as before.
+			if (harvesterModule.HarvCountByTraitOn)
+				harvestersLive = harvesterModule.CountOwnHarvesters(Math.Max(2, Info.HarvesterTargetPerRefinery));
+			else
+				harvestersLive = world.ActorsHavingTrait<Harvester>().Count(a => a.Owner == player && !a.IsDead && a.IsInWorld && h.HarvesterTypes.Contains(a.Info.Name));
 			var refineries = world.ActorsHavingTrait<Building>().Count(a => a.Owner == player && !a.IsDead && a.IsInWorld && h.RefineryTypes.Contains(a.Info.Name));
 
 			var inQueue = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -98,6 +104,16 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			harvesterTarget = HarvesterTarget.Target(refineries, Info.HarvesterTargetPerRefinery);
 			harvesterCap = HarvesterTarget.Cap(refineries, Info.HarvesterTargetPerRefinery, Info.HarvesterCapSlackPerRefinery);
+
+			// HARV-VALUE-02 (row harv_income_edge_01, owned by the harvester module): the plain refineries' target gets the income edge (capped by their cap
+			// share); a spawning refinery keeps its quota (its edge is the miner path in the refinery stage). Off = the target above, as before.
+			if (harvesterModule.IncomeEdgeOn)
+			{
+				var spawning = harvesterModule.HarvCountByTraitOn ? Math.Min(refineries, harvesterModule.OwnSpawnerRefineries()) : 0;
+				harvesterTarget = harvesterModule.IncomeEdgeTarget(refineries - spawning, spawning, Info.HarvesterTargetPerRefinery, Info.HarvesterCapSlackPerRefinery);
+				harvesterCap = Math.Max(harvesterCap, harvesterTarget);
+			}
+
 			return true;
 		}
 

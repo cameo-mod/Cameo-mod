@@ -1329,7 +1329,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// apply when a real engineer is dispatched.
 		void DemandCapturers(IBot bot, int liveCapturers)
 		{
-			if (liveCapturers >= Math.Max(0, Info.MaximumDemandCapturers))
+			// R16-12/13: the demand compares live PLUS pending (queued, reserved, emitted or still waiting) with what the targets justify, so an engineer already on its way
+			// is never asked for twice (the old test asked per type and per builder, and its pending count was the intent store alone).
+			var pending = PendingCapturers(bot);
+			if (liveCapturers + pending >= Math.Max(0, Info.MaximumDemandCapturers))
 				return;
 
 			var targets = world.Actors.Where(a => a.TraitOrDefault<CaptureManager>() != null
@@ -1339,26 +1342,50 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				targets = targets.Where(t => capturableTypes.Contains(t.Info.Name.ToLowerInvariant()));
 
 			var safeTargets = targets.Count(t => !TargetFull(t) && !Dormant(t) && !BlockedByEscort(t));
-			if (liveCapturers < DemandCapturersDesired(safeTargets, Info.MaximumDemandCapturers, Info.DemandTargetsPerCapturer))
+			if (CapturerNeeded(liveCapturers, pending, DemandCapturersDesired(safeTargets, Info.MaximumDemandCapturers, Info.DemandTargetsPerCapturer)))
 				RequestCapturer(bot);
 		}
 
-		// ScoutBotModule.RequestScout's contract verbatim: ordinal-sorted names, skip anything a builder
-		// already queued or no queue of this faction can build, request the first buildable capturer type.
+		/// <summary>R16-12/13: another capturer is requested only while the live ones plus those already pending stay below the desired count. Static for tests.</summary>
+		public static bool CapturerNeeded(int live, int pending, int desired) => Math.Max(0, live) + Math.Max(0, pending) < desired;
+
+		/// <summary>
+		/// R16-13: capturers asked for and not yet alive, each order once: requests still WAITING at an ENABLED builder (a disabled builder never serves its requests, so they
+		/// do not count) plus the production census in flight (queued, reserved or emitted and not yet visible in a queue). With a census the intent side counts waiting
+		/// requests only, so an emitted request that BuildIntentTracking=ON keeps in the store is not counted twice; without a census the whole store is the only evidence.
+		/// </summary>
+		int PendingCapturers(IBot bot)
+		{
+			var census = player.PlayerActor.TraitOrDefault<IBotProductionCensus>();
+			var pending = 0;
+			foreach (var name in capturingTypes)
+			{
+				foreach (var builder in unitBuilders)
+					if (UnitBuilderPick.Enabled(builder))
+						pending += census != null && builder is UnitBuilderBotModuleCA unitBuilder ? unitBuilder.WaitingRequestCount(name) : builder.RequestedProductionCount(bot, name);
+
+				pending += census?.InFlight(name) ?? 0;
+			}
+
+			return pending;
+		}
+
+		// ScoutBotModule.RequestScout's contract with the R16-12 proof: ordinal-sorted names, skip a type no queue of this faction can build, and hand the request to the first
+		// enabled builder that serves it.
 		void RequestCapturer(IBot bot)
 		{
 			foreach (var name in capturingTypes.OrderBy(n => n, StringComparer.Ordinal))
 			{
-				var builder = unitBuilders.FirstOrDefault(b => b.RequestedProductionCount(bot, name) == 0);
-				if (builder == null)
-					continue;
-
 				// Unloaded ContentPacks leave their actor names out of Rules.Actors; TryGetValue is load-bearing.
 				if (!world.Map.Rules.Actors.TryGetValue(name, out var actorInfo))
 					continue;
 				if (actorInfo?.TraitInfoOrDefault<BuildableInfo>() is not { } buildable)
 					continue;
 				if (!buildable.Queue.Any(q => OpenRA.Mods.CA.AIUtils.FindQueues(player, q).Any(pq => pq.BuildableItems().Any(b => b.Name == name))))
+					continue;
+
+				var builder = UnitBuilderPick.First(unitBuilders, actorInfo);
+				if (builder == null)
 					continue;
 
 				builder.RequestUnitProduction(bot, name);

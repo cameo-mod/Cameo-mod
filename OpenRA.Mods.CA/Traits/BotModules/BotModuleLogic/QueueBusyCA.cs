@@ -28,11 +28,15 @@ namespace OpenRA.Mods.CA.Traits
 		public const string LimitReached = "limit_reached";
 		public const string BugOther = "bug_other";
 
+		// PROD-FIX-02 E (Orchestrator ruling 12-14 on ECON-STATE-02 item 1): an empty split building queue whose remaining candidates the economy state holds
+		// (PROD-FIX-01: not Surplus) has no justified item to start. A DEV classification only, not a bug and not a retry: nothing in the planner reads it.
+		public const string EconHoldNoJustifiedItem = "econ_hold_no_justified_item";
+
 		/// <summary>One rescue candidate: the type, whether no copy stands or is in flight, and its cost.</summary>
 		public readonly record struct Candidate(string Name, bool FirstCopy, int Cost);
 
 		/// <summary>What each candidate of an empty sweep was refused by (one cause per candidate; <see cref="Other"/> names the first non-listed gate).</summary>
-		public readonly record struct Counts(int Feasible, int Cash, int Space, int Limited, int Delayed, int Other, string OtherGate);
+		public readonly record struct Counts(int Feasible, int Cash, int Space, int Limited, int Delayed, int Other, string OtherGate, int EconHeld = 0);
 
 		/// <summary>
 		/// The rescue order: the MCV prerequisite want (when offered) first, then first copies cheapest first, then the rest cheapest first; ties by name. Deterministic, no random draw.
@@ -67,6 +71,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (c.Other > 0)
 				return (BugOther, c.OtherGate ?? "other");
+
+			// PROD-FIX-02 E: the economy state holds what could start; space and limits would not have stopped it.
+			if (c.EconHeld > 0)
+				return (EconHoldNoJustifiedItem, null);
 
 			if (c.Space > 0)
 				return (NoLegalSpace, null);

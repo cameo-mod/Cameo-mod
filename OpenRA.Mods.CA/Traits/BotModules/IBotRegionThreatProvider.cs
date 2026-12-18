@@ -62,6 +62,22 @@ namespace OpenRA.Mods.CA.Traits
 			return threat;
 		}
 
+		/// <summary>HARV-SAFE-01: the same merge (largest across ENABLED providers) of the aged reading <see cref="IBotRegionThreatProvider.RememberedEnemyThreatAt(CPos, int)"/>:
+		/// only memory whose newest sighting is at most <paramref name="maxAgeTicks"/> old. A provider without sighting ages answers its plain reading, so a
+		/// consumer must still give its decision a decay or an exit.</summary>
+		public static int MergedThreatAt(this IEnumerable<IBotRegionThreatProvider> providers, CPos cell, int maxAgeTicks)
+		{
+			var threat = 0;
+			if (providers == null)
+				return threat;
+
+			foreach (var provider in providers)
+				if (provider != null && provider.IsTraitEnabled())
+					threat = Math.Max(threat, provider.RememberedEnemyThreatAt(cell, maxAgeTicks));
+
+			return threat;
+		}
+
 		/// <summary>E4 addendum 03: the army-only merge (largest across ENABLED providers, as <see cref="MergedThreatAt"/>). The existing merge is unchanged.</summary>
 		public static int MergedArmyThreatAt(this IEnumerable<IBotRegionThreatProvider> providers, CPos cell)
 		{

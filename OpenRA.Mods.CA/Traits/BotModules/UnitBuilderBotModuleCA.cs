@@ -97,6 +97,14 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("UPGRADE-GATE-01: the own mobile army value (credits) below which no paid upgrade starts. Prior of the learned knob ub.upg_army_floor.")]
 		public readonly int UpgradeGateArmyFloor = 3000;
 
+		[Desc("PROD-FIX-02 D (research 13 A7; row upg_army_floor_exit_01): the army floor gets a time exit and an unlock exemption. A paid item held by the floor for",
+			"longer than the learned ub.upg_army_floor_max_hold gets ONE paid start past the floor, then the timer restarts; an item that provides a prerequisite some",
+			"unit, building or support power needs (rules, at load) is never held by the floor. The one-at-a-time, unmeasured-army and cash rules stay. Off = today.")]
+		public readonly bool UpgradeArmyFloorExit = false;
+
+		[Desc("PROD-FIX-02 D: PRIOR of the learned knob ub.upg_army_floor_max_hold (ticks, bounds 750-18000): the longest the army floor may hold a paid item.")]
+		public readonly int UpgradeArmyFloorMaxHoldTicks = 4500;
+
 		[Desc("CONSOLIDATE-03 P6 (b), row pst_settle_authoritative: the upgrade settle reads the owned prerequisites from the player's own TechTree (the engine's owner-only check). False = the bot's own scan (today's behaviour). @generic false.")]
 		public readonly bool PstSettleAuthoritative = false;
 
@@ -342,6 +350,11 @@ namespace OpenRA.Mods.CA.Traits
 			"Empty = every pause vote holds paid upgrade-service items (the UPGRADE-QUEUE-01 rule).")]
 		public readonly string[] UpgradeServiceThroughPause = { "Upgrades", "Research", "Addons" };
 
+		[Desc("PROD-FIX-02 C (research 13 R13-02; row upg_pause_parity_01): pause parity by capability, not by queue label. UpgradeServiceThroughPause is not read;",
+			"a paid served item is held by a unit-production pause vote only when it produces a mobile unit (Mobile or Aircraft), so a paid BuildingAddons plug and",
+			"the same paid item on the Upgrades queue get the same verdict. Off = the label list as before.")]
+		public readonly bool UpgradePauseParity = false;
+
 		[Desc("Only queue construction of a new unit when above this requirement.",
 			"BotLimits.MaximiseProductionCashRequirement overrides this per difficulty (DESIGN §19.1).")]
 		public readonly int MaximiseProductionCashRequirement = 10000;
@@ -444,6 +457,10 @@ namespace OpenRA.Mods.CA.Traits
 			"suppressed — accepted bound of the experimental slice, not repaired",
 			"recovery. Gated by SwitchCondition.")]
 		public readonly bool BuildIntentTracking = false;
+
+		[Desc("PROD-TRANSFER-01: a planned unit type that cannot be built hands its share to its mapped replacement (a ReplacedInQueue",
+			"declaration or the single token candidate) when that replacement is buildable in the queue; the share table, or the unit roll's fraction (ub_unit_roll). Off = the old selection.")]
+		public readonly bool ProdTransfer = false;
 
 		[Desc("MCV-REBUILD-01: no construction yard, no MCV and none queued starts an MCV at once in any queue that can build one, bypassing share, idle cap, cash floor,",
 			"UnitIntervals and UnitDelays. Gated by SwitchCondition; row mcv_rebuild_first.")]
@@ -608,6 +625,9 @@ namespace OpenRA.Mods.CA.Traits
 		// keep counting once so off-mode never re-requests an in-flight commitment.
 		public int Count(string name) { return intents.Count(i => i.Name == name); }
 
+		/// <summary>Requests of this name not yet emitted. Under BuildIntentTracking=ON an emitted request stays counted by <see cref="Count"/> while the production census counts it too.</summary>
+		public int WaitingCount(string name) { return intents.Count(i => i.Name == name && i.State == BuildIntentState.Waiting); }
+
 		// The production-used off/on selection (Sol EB513352). retainCoverage=false
 		// is the legacy boundary: a successful emission consumes the request —
 		// the intent leaves the ledger and the count drops so callers may
@@ -730,6 +750,7 @@ namespace OpenRA.Mods.CA.Traits
 		// intentBindings ties an emitted Order instance to its intent until the
 		// local routing disposition arrives — only ever populated while armed.
 		readonly BuildIntentLedger buildIntents = new BuildIntentLedger();
+		ReplacementMapCA replacementMap;
 
 		// T7: the shared production census (resolved once; null = none installed, then nothing is recorded).
 		IBotProductionCensus productionCensus;
@@ -1284,6 +1305,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		protected override void Created(Actor self)
 		{
+			if (Info.ProdTransfer)
+				replacementMap = ReplacementMapCA.Build(ReplacementMapCA.FactsFrom(self.World.Map.Rules.Actors.Values));
+
 			// Special case handling is required for the Player actor.
 			// Created is called before Player.PlayerActor is assigned,
 			// so we must query player traits from self, which refers
@@ -1294,6 +1318,10 @@ namespace OpenRA.Mods.CA.Traits
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();
 			cashBook = self.Owner.PlayerActor.Trait<CashBook>();
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
+
+			// PROD-FIX-02 D (Fable 237873a4 N4, Orchestrator GO; USER perf rule: static work at load): the unlock set is a rules scan, built here, never mid-game.
+			if (Info.UpgradeArmyFloorExit)
+				UpgradeUnlockRequired();
 
 			// UB-PICK-FU-01 (c): the aircraft and Buildable facts of every actor type are read once here, at load; the ruleset is fixed for a game.
 			foreach (var info in self.World.Map.Rules.Actors.Values)
@@ -1797,6 +1825,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				visitGapTicks = lastPassTick < 0 ? 0 : world.WorldTick - lastPassTick;
 				lastPassTick = world.WorldTick;
+				CatPass(visitGapTicks); // INF-STARVE-01, DEV only
 
 				// UNIT-ALL-01: compositions are a mode bias profile under the roll: one is selected (and expires) only while the composition profile is on; they never replace the table.
 				if (!UnitRollOn || RollProfileOn(UnitRoll.Composition))
@@ -1927,7 +1956,10 @@ namespace OpenRA.Mods.CA.Traits
 							currentQueueIndex = 0;
 
 						if (UpgradeServiceOn && Array.IndexOf(Info.UpgradeServiceQueues, Info.UnitQueues[currentQueueIndex]) >= 0)
+						{
+							CatSkip(Info.UnitQueues[currentQueueIndex], "upgrade_service"); // INF-STARVE-01, DEV only
 							continue;
+						}
 
 						if (AIUtils.FindQueues(player, Info.UnitQueues[currentQueueIndex]).Any())
 						{
@@ -1939,6 +1971,7 @@ namespace OpenRA.Mods.CA.Traits
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
+							CatSkip(Info.UnitQueues[currentQueueIndex], firstItemRoundPass ? "visited_round1" : "visited"); // INF-STARVE-01, DEV only
 							BuildUnit(bot, Info.UnitQueues[currentQueueIndex], idleUnitCount < IdleUnitsLimit, false, saturated, batch);
 
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
@@ -1947,8 +1980,13 @@ namespace OpenRA.Mods.CA.Traits
 							if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
+							{
+								CatSkip(Info.UnitQueues[currentQueueIndex], "sweep_stop"); // INF-STARVE-01, DEV only: the categories after this one were not visited
 								return true;
+							}
 						}
+						else
+							CatSkip(Info.UnitQueues[currentQueueIndex], "no_queue"); // INF-STARVE-01, DEV only: the category has no production queue, so no row in the others means not reached
 					}
 
 					return false;
@@ -2145,7 +2183,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (!UpgradeQueueServed(category))
 					continue;
 
-				var heldByPause = UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));
+				// PROD-FIX-02 C (row upg_pause_parity_01): with parity the pause is judged per item below (capability), never by the queue label.
+				var parityOn = UpgradePauseParityOn;
+				var heldByPause = !parityOn && UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));
 				foreach (var queue in AIUtils.FindQueues(player, category))
 				{
 					var slots = LiveFreeSlots(queue);
@@ -2186,6 +2226,10 @@ namespace OpenRA.Mods.CA.Traits
 								continue;
 
 							var itemCost = Cost(queue, item);
+
+							// PROD-FIX-02 C: a paid mobile unit waits for the pause vote like any unit; every other served item advances (pay-as-you-go).
+							if (parityOn && UpgradePauseParityCA.HeldByPause(paused, itemCost, ProducesMobileUnit(item)))
+								continue;
 
 							// UPGRADE-GATE-01: a paid item the gate holds is not offered (one at a time, army floor, affordability); free items always pass.
 							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost))
@@ -2397,6 +2441,9 @@ namespace OpenRA.Mods.CA.Traits
 			return buildIntents.Count(requestedActor);
 		}
 
+		/// <summary>R16-13: requests of this name still waiting to be emitted; an emitted one is the production census's to count.</summary>
+		public int WaitingRequestCount(string requestedActor) => buildIntents.WaitingCount(requestedActor);
+
 		void BuildUnit(IBot bot, string category, bool buildRandom, bool excludeLimited, bool saturated = false,
 			ProducerServiceBatch batch = null)
 		{
@@ -2523,6 +2570,7 @@ namespace OpenRA.Mods.CA.Traits
 				CapturerArmyCounts(out _, out armedInfantryAlive);
 
 			// INFANTRY-REJECT-LOG-01: null unless the DEV sink is on; then only the infantry queues are counted.
+			var offerBudget = offers; // INF-STARVE-01, DEV only (read by CatSkip after the loop)
 			var rejectLog = InfantryRejectLogOn ? infantryRejectLog : null;
 			if (firstItemRoundPass)
 				rejectLog = null; // C8: round 2 revisits every queue, so DEV rows are written once per queue per pass
@@ -2542,21 +2590,29 @@ namespace OpenRA.Mods.CA.Traits
 				var loadedTicks = depthQueue ? LoadedBuildTicks(queue) : 0L;
 				var freeSlots = depthQueue ? QueueDepthCA.FreeSlots(queuedItems, loadedTicks, visitGapTicks) : LiveFreeSlots(queue);
 				if (freeSlots <= 0)
+				{
+					CatSkip(category, queuedItems > 0 ? "queue_covered" : "no_free_slot"); // INF-STARVE-01, DEV only
 					continue;
+				}
 
 				// C8 first-item round: a single-slot queue that already holds an item waits for the depth round and costs no offer.
 				if (firstItemRoundPass && depthQueue && queuedItems > 0)
+				{
+					CatSkip(category, "first_round_deferred"); // INF-STARVE-01, DEV only
 					continue;
+				}
 
 				// Item-aware cap reached: a queue that can build nothing the cap leaves uncounted costs no offer and no scan.
 				if (cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))
 				{
 					F0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout
 					RollCappedLog(queue.Info.Type);
+					CatSkip(category, "capped_out"); // INF-STARVE-01, DEV only
 					continue;
 				}
 
 				offers--;
+				var pendingBefore = batch.PendingOf(queue); // INF-STARVE-01, DEV only (read by CatSkip below)
 				var skip = new HashSet<string>(StringComparer.Ordinal);
 				var shares = GetUnitsToBuildForCategory(queue.Info.Type);
 				var baselineTried = false;
@@ -2617,6 +2673,7 @@ namespace OpenRA.Mods.CA.Traits
 						// no_buildable was logged by PickEmpty inside the roll; none_affordable is logged here, once per visit.
 						if (rollNoneAffordable)
 							PickNone(queue, skip.Count, held, batch);
+						CatSkip(category, rollNoneAffordable ? "roll_none_affordable" : "roll_empty"); // INF-STARVE-01, DEV only: the roll path writes no infantry_reject row
 						// the composition (now only a bias profile) ends with the fill, as it did when the old pick came up empty
 						// ub_affordable_pool: nothing affordable is not an empty composition (refusing every member one by one, as the row-off path does, leaves skip non-empty too)
 						if (skip.Count == 0 && !rollNoneAffordable && activeComposition != null && CompositionAppliesToCategory(activeComposition, queue.Info.Type))
@@ -2796,6 +2853,7 @@ namespace OpenRA.Mods.CA.Traits
 						AddToActiveCompositionProducedValue(unit);
 				}
 
+				CatSkip(category, batch.PendingOf(queue) > pendingBefore ? "ordered" : "no_order"); // INF-STARVE-01, DEV only
 				EndPickTerminal(queue);
 				PickTraceFillEnd(queue);
 
@@ -2807,6 +2865,8 @@ namespace OpenRA.Mods.CA.Traits
 						world.WorldActor.TraitOrDefault<CameoLogHub>()?.Sink.InfantryRejectRow(Array.IndexOf(world.Players, player), "infantry_reject.csv", line, world.WorldTick);
 				}
 			}
+
+			CatSkip(category, offers <= 0 && offerBudget < queues.Count ? "budget_stopped" : "budget_ok"); // INF-STARVE-01, DEV only: queues after the offer budget were not reached
 		}
 
 		static int LiveFreeSlots(ProductionQueue queue) =>
@@ -3352,10 +3412,42 @@ namespace OpenRA.Mods.CA.Traits
 			return null;
 		}
 
+		// PROD-TRANSFER-01: the planned shares, with a not-buildable planned type handed to its replacement (ReplacementMapCA). Off = unchanged.
+		Dictionary<string, int> TransferShares(ProductionQueue queue, Dictionary<string, int> shares)
+		{
+			if (shares == null || replacementMap == null)
+				return shares;
+
+			return replacementMap.HandOver(shares, queue.BuildableItems().Select(b => b.Name).ToHashSet(StringComparer.Ordinal));
+		}
+
+		// PROD-TRANSFER-01 (review F1): the unit roll has no share table to hand over into, so the hand-over enters the roll as a fraction. Returns each buildable
+		// replacement of a planned type that is not buildable now, with the largest planned fraction handed to it. Map off = null: the roll is unchanged.
+		Dictionary<string, int> RollHandOver(ProductionQueue queue, Dictionary<string, int> table)
+		{
+			if (replacementMap == null)
+				return null;
+
+			var buildable = queue.BuildableItems().Select(b => b.Name).ToHashSet(StringComparer.Ordinal);
+			Dictionary<string, int> handed = null;
+			foreach (var planned in table.Keys)
+			{
+				var target = replacementMap.FirstBuildableReplacement(planned, buildable);
+				if (target == null)
+					continue;
+
+				handed ??= new Dictionary<string, int>(StringComparer.Ordinal);
+				var share = RollParameters.Fraction(planned);
+				handed[target] = Math.Max(handed.TryGetValue(target, out var seen) ? seen : 0, share);
+			}
+
+			return handed;
+		}
+
 		ActorInfo ChooseRandomUnitToBuild(ProductionQueue queue, bool excludeLimited,
 			Dictionary<string, int> shares = null, HashSet<string> retrySkip = null)
 		{
-			var unitsToBuildShares = shares ?? GetUnitsToBuildForCategory(queue.Info.Type);
+			var unitsToBuildShares = TransferShares(queue, shares ?? GetUnitsToBuildForCategory(queue.Info.Type));
 			if (unitsToBuildShares == null || unitsToBuildShares.Count == 0)
 				return null;
 
@@ -3423,7 +3515,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!buildableThings.Any())
 				return null;
 
-			var unitsToBuildShares = shares ?? GetUnitsToBuildForCategory(queue.Info.Type);
+			var unitsToBuildShares = TransferShares(queue, shares ?? GetUnitsToBuildForCategory(queue.Info.Type));
 			if (unitsToBuildShares == null || unitsToBuildShares.Count == 0)
 				return null;
 
@@ -3656,12 +3748,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			ApplyLearnedRollKnobs();
 
+			// PROD-TRANSFER-01 (review F1): a planned type that is not buildable now hands its fraction to its replacement; the replacement joins the pool below.
+			var handed = RollHandOver(queue, table);
+
 			var items = new List<ActorInfo>();
 			rollExcluded.Clear();
 			rollGated.Clear();
 			foreach (var a in RollBuildableSorted(queue))
 			{
-				if (!table.ContainsKey(a.Name))
+				if (!table.ContainsKey(a.Name) && (handed == null || !handed.ContainsKey(a.Name)))
 					continue;
 
 				// ENG-REARM-01 (row ub_capturer_rearm): a consumed capturer type is a first copy again while a target is known (before every gate and the weights read the flag).
@@ -3803,6 +3898,8 @@ namespace OpenRA.Mods.CA.Traits
 					openingTerm = UnitRoll.Boost(Info.OpeningDefenseUnitTypes.Contains(name), strength[UnitRoll.Opening]);
 
 				fractions[i] = RollParameters.Fraction(name);
+				if (handed != null && handed.TryGetValue(name, out var handOverShare))
+					fractions[i] = Math.Max(fractions[i], handOverShare);
 				if (unitEffectOn)
 					fractions[i] = UnitEffectFraction(name, fractions[i]);
 

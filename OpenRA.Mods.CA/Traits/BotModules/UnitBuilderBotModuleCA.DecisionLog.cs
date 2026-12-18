@@ -256,6 +256,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// IDLE-QUEUE F0 (DEV only, [Conditional]): the unit_queue_busy rows and the open mcv_paygo starts (UnitBuilderBotModuleCA.IdleQueueF0.cs).
 			F0DescribeState(sink, tick);
+
+			// INF-STARVE-01 (DEV only, [Conditional]): the unit_builder category skip counters and the pass cadence (UnitBuilderBotModuleCA.CategorySkip01.cs).
+			CatSkipDescribeState(sink, tick);
 		}
 	}
 }

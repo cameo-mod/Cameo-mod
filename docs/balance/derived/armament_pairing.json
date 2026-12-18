@@ -16445,7 +16445,7 @@
     }
    }
   },
-  "ra1_soviets_v1rockettruck": {
+  "ra1_soviets_katyusha": {
    "armaments": [
     {
      "baseline": true,
@@ -16460,7 +16460,7 @@
      "rate": 738.4615384615385,
      "role": "ground",
      "slot": "Armament",
-     "weapon": "ra1_soviets_v1rockettruck_v1rockets",
+     "weapon": "ra1_soviets_katyusha_v1rockets",
      "weapon_burst": 4,
      "weapon_burst_delays": [
       5.0
@@ -16480,7 +16480,7 @@
      "rate": 738.8307692307692,
      "role": "ground",
      "slot": "Armament@Upgrade",
-     "weapon": "ra1_soviets_v1rockettruck_v1rocketsthermobaric",
+     "weapon": "ra1_soviets_katyusha_v1rocketsthermobaric",
      "weapon_burst": 4,
      "weapon_burst_delays": [
       5.0
@@ -16508,7 +16508,7 @@
         "rate": 738.4615384615385,
         "role": "ground",
         "slot": "Armament",
-        "weapon": "ra1_soviets_v1rockettruck_v1rockets",
+        "weapon": "ra1_soviets_katyusha_v1rockets",
         "weapon_burst": 4,
         "weapon_burst_delays": [
          5.0

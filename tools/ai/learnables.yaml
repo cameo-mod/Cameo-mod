@@ -901,6 +901,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ub.upg_army_floor_max_hold:
+        rank: 331
+        name: Longest time in ticks the upgrade army floor may hold a paid item before ONE paid start passes the floor and the timer restarts (decay-or-exit rule; research 13 A7) (PROD-FIX-02 D, ablation row upg_army_floor_exit_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeArmyFloorExit.cs:UnitBuilderBotModuleCA; UnitBuilderBotModuleCA.UpgradeGate.cs:UnitBuilderBotModuleCA
+        knob: UpgradeArmyFloorMaxHoldTicks
+        bounds: min=750,max=18000,safety_floor=750,unit=ticks
+        prior: 4500
+        feature_schema: S.army_value,S.bank,S.upgrade_ordered_total,E.seen_threat,personality
+        credit_metric: army_value_during_cash_drought_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     ub.mcv_gate_max_hold:
         rank: 366
         name: Ticks an expansion MCV or a promotion unlock may be held before it may start (MCV-PROMO-GATE-01, ablation row mcv_promo_gate_01; PT1217_USER_VS_BOT_01 row 7; the decay-or-exit of the army-floor/spare-factory MCV gate and of the producer-stands unlock gate; rank issued by the Orchestrator 12-18; design prior, not measured)
@@ -926,6 +941,36 @@ learnables:
         prior: 4000
         feature_schema: S.own.harvesters,live_harvester_value,pending_harvester_value,standing_refineries,M.earned,M.spent,S.army_value,personality
         credit_metric: net_income_per_harvester_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    harv.income_edge_margin_permille:
+        rank: 333
+        name: Harvester income edge over the observed enemy, per mille (HARV-VALUE-02, ablation row harv_income_edge_01; USER 12-14 "slightly more income than the enemy"; floor 1000 = parity, prior 1200 issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvIncomeEdge01.cs:HarvesterBotModuleCA; BotModuleLogic/HarvIncomeEdge01.cs:HarvIncomeEdgeCA
+        knob: HarvIncomeEdgeMarginPermille
+        bounds: min=1000,max=3000,safety_floor=1000,unit=permille
+        prior: 1200
+        feature_schema: S.own.harvesters,live_harvester_value,standing_refineries,E.seen_harvester_value,M.earned,S.army_value,personality
+        credit_metric: net_income_over_observed_enemy_income_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    harv.safe_danger_ticks:
+        rank: 363
+        name: Harvester danger window in ticks (HARV-SAFE-01, ablation row harv_safe_01; PT1217_USER_VS_BOT_01 row 6; an attacked field is avoided this long, the threat map is read no older than this, and the rebuild value lost on a field halves once per window; rank issued by the Orchestrator 12-18; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs:HarvesterBotModuleCA; BotModuleLogic/HarvSafe01.cs:HarvSafeCA
+        knob: HarvSafeDangerTicks
+        bounds: min=250,max=9000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.own.harvesters,harvesters_lost,harvester_value_lost,M.earned,E.seen_threat,personality
+        credit_metric: net_income_after_harvester_losses_residual
         scope_keys: faction,matchup,doctrine
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
@@ -1878,6 +1923,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    raid.path_threat_k:
+        rank: 321
+        name: "Raid route threat weight: path cost per unit of remembered threat (and per package value of a recent incident) on the explored-only raid route search, in thousandths (RAID-PATH-THREAT-01, ablation row raid_path_threat). 0 = the threat does not steer the search."
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.RaidPathThreat.cs:SquadManagerBotModuleCAInfo
+        knob: RaidPathThreatKMilli
+        bounds: min=0,max=4000,safety_floor=0,unit=milli
+        prior: 100
+        feature_schema: R.raid_harv_signal
+        credit_metric: resolved_raid_package_loss_permille
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_path_threat
+        state: wired_awaiting_artifact
     raid.lost_recon:
         rank: 271
         name: "Raid harvest signal raid.lost_recon (reacquire time after a lost raid target (budget used up = -200)); prior 400 ticks, bounds 100..1200 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -2432,4 +2492,244 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
+        state: wired_inert_without_provider
+    rl.gate_lane_margin_permille:
+        rank: 282
+        name: Guerrilla launch gate lane margin in permille, a Guerrilla squad leaves Idle only if its value is at least this share of the remembered threat along its lane and at its target (RL_launch_gate, RCA_NO_WAVE 1674ae9a item 3; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunchGate.cs:SquadManagerBotModuleCA; Squads/RaidLaunchGate.cs:RaidLaunchGate
+        knob: RaidGateLaneMarginPermille
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.squad_value,S.lane_threat,E.seen_army_value,M.raid_outcome,personality
+        credit_metric: raid_value_traded_less_raider_loss_and_wave_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: RL_launch_gate
+        state: wired_inert_without_provider
+    rl.gate_reform_cooldown_ticks:
+        rank: 284
+        name: Ticks no Guerrilla squad forms or grows after the launch gate held and dissolved one (RL_launch_gate; provisional rank)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunchGate.cs:SquadManagerBotModuleCA; Squads/RaidLaunchGate.cs:RaidLaunchGate
+        knob: RaidGateReformCooldownTicks
+        bounds: min=150,max=3000,safety_floor=150,unit=ticks
+        prior: 750
+        feature_schema: S.raider_units,S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: raid_value_traded_less_raider_loss_and_wave_shortfall_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: RL_launch_gate
+        state: wired_inert_without_provider
+    sq.rush_escort_max_hold_ticks:
+        rank: 334
+        name: "Longest continuous hold, in ticks, that a rush leader keeps waiting for a trailing escort (RUSH-ESCORT-HOLD, switch row rush_escort_hold, Fable F1/F5; the timer restarts when the need clears; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/States/GroundStatesCA.cs:GroundUnitsAttackMoveStateCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: RushEscortHoldMaxTicks
+        bounds: min=100,max=1800,safety_floor=100,unit=ticks
+        prior: 450
+        feature_schema: S.rush_escort_hold_rows,E.outcome,personality
+        credit_metric: rush_escort_hold_ticks_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    sq.concave_commit_retry_ticks:
+        rank: 335
+        name: "Ticks a concave-formation commit keeps retrying a due member before it is dropped (was the constant 60; GroundConcaveStateCA; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/States/GroundConcaveStateCA.cs:GroundUnitsConcaveStateCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: ConcaveCommitRetryTicks
+        bounds: min=20,max=300,safety_floor=20,unit=ticks
+        prior: 60
+        feature_schema: S.concave_commit_rows,E.outcome,personality
+        credit_metric: concave_commit_retry_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    sq.rush_escort_waiting_permille:
+        rank: 336
+        name: "Escort radius area factor while the rush leader waits, permille of the occupied area (was the constant 2 = 2000 permille; MarchEvalCA.EscortRadiusSquared; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/MarchEvalCA.cs:MarchEvalCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: RushEscortWaitingPermille
+        bounds: min=1000,max=6000,safety_floor=1000,unit=permille
+        prior: 2000
+        feature_schema: S.rush_escort_hold_rows,E.outcome,personality
+        credit_metric: rush_escort_radius_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    sq.rush_escort_moving_permille:
+        rank: 337
+        name: "Escort radius area factor while the rush leader moves, permille of the occupied area (was the constant 3 = 3000 permille; MarchEvalCA.EscortRadiusSquared; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/MarchEvalCA.cs:MarchEvalCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: RushEscortMovingPermille
+        bounds: min=1000,max=8000,safety_floor=1000,unit=permille
+        prior: 3000
+        feature_schema: S.rush_escort_hold_rows,E.outcome,personality
+        credit_metric: rush_escort_radius_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    ref.handoff_retries:
+        rank: 338
+        name: "Ready-watchdog handoffs a READY refinery gets before its whole-area pass; a complete pass with no legal cell then cancels and refunds it (PROTOSS-STALL-FIX-01, rank 338; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryReady.cs:BaseBuilderQueueManagerCA; OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCAInfo
+        knob: RefineryHandoffRetries
+        bounds: min=0,max=6,safety_floor=0,unit=handoffs
+        prior: 3
+        feature_schema: S.refinery_handoff_rows,E.outcome,personality
+        credit_metric: refinery_stall_ticks_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.prod_headroom_enter_permille:
+        rank: 341
+        name: "Supply-to-capacity ratio in permille at which the production headroom opens Surplus: income plus the spendable bank share per window against what the busy unit queues spend plus the pending production buildings (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomEnterPermille
+        bounds: min=1000,max=4000,safety_floor=1000,unit=permille
+        prior: 1250
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.prod_headroom_exit_permille:
+        rank: 342
+        name: "Ratio in permille below which a Surplus opened by the production headroom ends (never above the enter value) (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomExitPermille
+        bounds: min=500,max=4000,safety_floor=500,unit=permille
+        prior: 1000
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.prod_headroom_pending_weight_permille:
+        rank: 343
+        name: "Weight in permille with which a production building in flight counts as one more average queue of spend capacity, so a building that is not up yet does not invite a second (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomPendingWeightPermille
+        bounds: min=0,max=2000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.prod_headroom_grace_ticks:
+        rank: 344
+        name: "Earliest tick at which the production headroom may open Surplus (the first full window still applies); the opening gets its next production building from here (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomGraceTicks
+        bounds: min=0,max=3000,safety_floor=0,unit=ticks
+        prior: 0
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    bb.bq_order_window_ticks:
+        rank: 345
+        name: "Ticks after which a production want that cannot start (no space, every type at its limit) no longer holds the crawl link back in the Building queue; the hold also ends the moment a production building is in flight (BQ-ORDER-01, ablation row bq_order_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.BqOrder01.cs:BaseBuilderQueueManagerCA; BqOrderCA.cs:BqOrderCA
+        knob: BqOrderWindowTicks
+        bounds: min=300,max=3000,safety_floor=300,unit=ticks
+        prior: 1200
+        feature_schema: S.bank,S.income,S.production_buildings,S.crawl_links,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    air.garrison_assumed_aa_permille:
+        rank: 350
+        name: "Permille of one visible AA unit that an enemy-owned garrisoned building counts for in the air anti-air gates (AIR-GARRISON-AA-01, rank 350; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.GarrisonAA.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.GarrisonAA.cs:SquadManagerBotModuleCAInfo
+        knob: GarrisonAssumedAaPermille
+        bounds: min=0,max=4000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.garrison_aa_rows,E.outcome,personality
+        credit_metric: air_garrison_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+    air.scout_aim_ticks:
+        rank: 351
+        name: "Ticks a helicopter scout aim is kept before the squad re-aims (AIR-SCOUT-01, rank 351; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.AirScoutThreat.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.AirScout.cs:SquadManagerBotModuleCAInfo
+        knob: ScoutAimTicks
+        bounds: min=300,max=3000,safety_floor=300,unit=ticks
+        prior: 900
+        feature_schema: S.air_scout_rows,E.outcome,personality
+        credit_metric: air_scout_exit_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: air_scout
+        state: wired_inert_without_provider
+    air.bomber_value_weight_permille:
+        rank: 352
+        name: "Permille weight of the target value in the bomber damage score (AIR-BOMBER-DAMAGE-01, rank 352; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.BomberDamage.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.BomberDamage.cs:SquadManagerBotModuleCAInfo
+        knob: BomberValueWeightPermille
+        bounds: min=0,max=4000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.bomber_damage_rows,E.outcome,personality
+        credit_metric: air_bomber_target_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: bomber_damage_targets
+        state: wired_inert_without_provider
+    air.bomber_aa_risk_weight_permille:
+        rank: 353
+        name: "Permille weight of the route AA risk in the bomber damage score (AIR-BOMBER-DAMAGE-01, rank 353; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.BomberDamage.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.BomberDamage.cs:SquadManagerBotModuleCAInfo
+        knob: BomberAaRiskWeightPermille
+        bounds: min=0,max=4000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.bomber_damage_rows,E.outcome,personality
+        credit_metric: air_bomber_target_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: bomber_damage_targets
         state: wired_inert_without_provider

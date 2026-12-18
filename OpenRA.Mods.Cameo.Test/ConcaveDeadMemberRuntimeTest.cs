@@ -171,7 +171,7 @@ namespace OpenRA.Mods.Cameo.Test
 					("Range", new WDist(4 * 1024)),
 					("Warheads", ImmutableArray.Create<IWarhead>(warhead)));
 				var memberInfo = new ActorInfo("member",
-					Info<MobileInfo>(("Locomotor", "walk")),
+					Info<MobileInfo>(("Locomotor", "walk"), ("Speed", 100)),
 					Info<AttackOmniInfo>(),
 					Info<ArmamentInfo>(("Weapon", "mgun")));
 
@@ -259,8 +259,6 @@ namespace OpenRA.Mods.Cameo.Test
 			{
 				var p = Activator.CreateInstance(PlacedType, true);
 				Set(p, "Actor", actor);
-				Set(p, "Range", 512);
-				Set(p, "Speed", 10);
 				Set(p, "Slot", slot);
 				Set(p, "Orders", 0);
 				Set(p, "LastHp", 0);
@@ -309,29 +307,242 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(f.Bot.Orders, Has.Count.EqualTo(0));
 		}
 
-		// Once the plan is committed the members the prune kept still deploy: the
-		// unplaced joiner and the far member push at once, the near member waits on
-		// its staggered delay, and no order is issued to the dead member.
+		// Both distant members must advance together. The unslotted joiner
+		// is closer, so it waits with the near member instead of racing ahead.
+		sealed class FiringActivity : OpenRA.Activities.Activity
+		{
+			public FiringActivity() => ActivityType = OpenRA.Activities.ActivityType.Attack;
+		}
+
 		[Test]
-		public void SurvivorsCommitWithStaggeredDelays()
+		public void RecoveryChecksCurrentAttackMoveChildAndAllowsPursuit()
 		{
 			var f = new Fixture(50);
+			var gunner = f.AddMember(Anchor);
+			var march = new AttackMoveActivity(gunner, () => null);
+			SetProp(gunner, "CurrentActivity", march);
+			Assert.That(GroundUnitsAttackMoveStateCA.CanRecover(gunner), Is.True);
+
+			var attack = new FiringActivity();
+			march.QueueChild(attack);
+			Assert.That(GroundUnitsAttackMoveStateCA.CanRecover(gunner), Is.False);
+
+			attack.QueueChild(new AttackMoveActivity(gunner, () => null));
+			Assert.That(GroundUnitsAttackMoveStateCA.CanRecover(gunner), Is.True);
+		}
+
+		[Test]
+		public void RecoveryLeavesGunnersInPlaceUntilFiringEnds()
+		{
+			var f = new Fixture(50);
+			var guide = f.AddMember(Anchor);
+			var gunner = f.AddMember(Anchor + new WVec(20000, 0, 0));
+			var march = new GroundUnitsAttackMoveStateCA();
+			SetProp(gunner, "CurrentActivity", new FiringActivity());
+			Assert.That(GroundUnitsAttackMoveStateCA.CanRecover(gunner), Is.False);
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, guide), Is.Empty);
+			Assert.That(march.RecoveryStop(gunner), Is.Null);
+
+			SetProp(gunner, "CurrentActivity", null);
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, guide), Is.EqualTo(new[] { gunner }));
+			Assert.That(march.RecoveryStop(gunner).Subject, Is.SameAs(gunner));
+		}
+
+		[Test]
+		public void RecoveryUsesSurvivorsAndExcludesTheNewGuide()
+		{
+			var f = new Fixture(50);
+			var oldGuide = f.AddMember(Anchor);
+			var newGuide = f.AddMember(Anchor + new WVec(1024, 0, 0));
+			var peer = f.AddMember(Anchor + new WVec(2048, 0, 0));
+
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, newGuide), Is.EqualTo(new[] { oldGuide, peer }));
+			f.Squad.Units.RemoveAll(u => u.Actor == oldGuide);
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, newGuide), Is.EqualTo(new[] { peer }));
+			f.Squad.Units.RemoveAll(u => u.Actor == peer);
+			Assert.That(GroundUnitsAttackMoveStateCA.RecoveryFollowers(f.Squad, newGuide), Is.Empty);
+		}
+
+		[Test]
+		public void TransferredLeaderCannotKeepDirectingTheOldSquad()
+		{
+			var f = new Fixture(50);
+			var guide = f.AddMember(Anchor);
+			var peer = f.AddMember(Anchor + new WVec(1024, 0, 0));
+			var march = new GroundUnitsAttackMoveStateCA();
+			Set(march, "leader", new UnitWposWrapper(guide));
+			Set(march, "leaderWaiting", true);
+			Set(march, "kickStuck", 2);
+
+			march.EnsureMarchLeader(f.Squad);
+			Assert.That(Get(march, "leaderWaiting"), Is.True);
+			Assert.That(Get(march, "kickStuck"), Is.EqualTo(2));
+
+			f.Squad.Units.RemoveAll(u => u.Actor == guide);
+			march.EnsureMarchLeader(f.Squad);
+			Assert.That(((UnitWposWrapper)Get(march, "leader")).Actor, Is.SameAs(peer));
+			Assert.That(Get(march, "leaderWaiting"), Is.False);
+			Assert.That(Get(march, "kickStuck"), Is.Zero);
+			Assert.That(f.Bot.Orders, Is.Empty);
+		}
+
+		[Test]
+		public void RecoveryStopInvalidatesLeaderAndFollowerOrders()
+		{
+			var f = new Fixture(50);
+			var guide = f.AddMember(Anchor);
+			var peer = f.AddMember(Anchor + new WVec(1024, 0, 0));
+			var march = new GroundUnitsAttackMoveStateCA();
+			Set(march, "leaderOrderActor", guide);
+			Set(march, "leaderOrderCell", new CPos(5, 6));
+			Set(march, "leaderWaiting", true);
+			var orders = (IDictionary)Get(march, "formationOrders");
+			orders.Add(peer, Activator.CreateInstance(orders.GetType().GetGenericArguments()[1]));
+
+			var stop = march.RecoveryStop(guide);
+
+			Assert.That(stop.OrderString, Is.EqualTo("Stop"));
+			Assert.That(stop.Subject, Is.SameAs(guide));
+			Assert.That(Get(march, "leaderOrderActor"), Is.Null);
+			Assert.That(Get(march, "leaderOrderCell"), Is.Null);
+			Assert.That(Get(march, "leaderWaiting"), Is.False);
+			Assert.That(orders.Count, Is.Zero);
+		}
+
+		sealed class OrderBudget(int limit) : IBotActionBudget
+		{
+			public int Attempts { get; private set; }
+			public int ActionsThisTick { get; private set; }
+			public int ActionsInWindow => ActionsThisTick;
+			public int AttentionInUse => 0;
+			public bool TryConsumeAttention(object decisionPoint) => true;
+
+			public bool TryConsumeActions(int count = 1)
+			{
+				Attempts++;
+				if (ActionsThisTick + count > limit)
+					return false;
+
+				ActionsThisTick += count;
+				return true;
+			}
+		}
+
+		[Test]
+		public void ExhaustedBudgetExpiresEachCohortAfterItsOwnRetryWindow()
+		{
+			var f = new Fixture(50);
+			var budget = new OrderBudget(0);
+			Set(f.Manager, "actionBudget", budget);
+			var near = f.AddMember(Anchor + new WVec(256, 0, 0));
+			var far = f.AddMember(Anchor + new WVec(30000, 0, 0));
+			f.SeedPlaced(f.MakePlaced(near, near.CenterPosition), f.MakePlaced(far, far.CenterPosition));
+			var machine = new StateMachineCA();
+			Set(machine, "currentState", f.State);
+			f.Squad.FuzzyStateMachine = machine;
+			machine.Update(f.Squad);
+
+			var deadlines = f.Pending.Cast<object>().ToDictionary(p => (Actor)Get(p, "Actor"), p => (int)Get(p, "DueTick"));
+			Assert.That(deadlines[near], Is.GreaterThan(deadlines[far]));
+			const int retryTicks = 60;
+			void Visit(int tick)
+			{
+				Set(f.World, "WorldTick", tick);
+				machine.Update(f.Squad);
+			}
+
+			Visit(deadlines[far] + retryTicks);
+			Assert.That(f.Pending, Has.Count.EqualTo(2));
+			Visit(deadlines[far] + retryTicks + 1);
+			Assert.That(Get(f.Pending.Cast<object>().Single(), "Actor"), Is.SameAs(near));
+			Visit(deadlines[near] + retryTicks);
+			Assert.That(machine.CurrentState, Is.SameAs(f.State));
+			var attempts = budget.Attempts;
+			Visit(deadlines[near] + retryTicks + 1);
+			Assert.That(budget.Attempts, Is.EqualTo(attempts));
+			Assert.That(f.Bot.Orders, Is.Empty);
+			Assert.That(f.Pending, Is.Empty);
+			Assert.That(machine.CurrentState, Is.TypeOf<GroundUnitsAttackState>());
+		}
+
+		[TestCase(0, 0)]
+		[TestCase(1, 0)]
+		[TestCase(1, 1)]
+		[TestCase(1, 2)]
+		[TestCase(10, 0)]
+		public void SurvivorsCommitWithStaggeredDelays(int limit, int transferred)
+		{
+			var f = new Fixture(50);
+			var budget = new OrderBudget(limit);
+			Set(f.Manager, "actionBudget", budget);
 			var joiner = f.AddMember(Anchor + new WVec(20000, 0, 0));
 			var near = f.AddMember(Anchor + new WVec(256, 0, 0));
 			var far = f.AddMember(Anchor + new WVec(30000, 0, 0));
+			var peer = f.AddMember(Anchor + new WVec(30000, 0, 0));
 			var dead = f.MakeDead();
 			f.SeedPlaced(
 				f.MakePlaced(dead, Anchor),
 				f.MakePlaced(near, near.CenterPosition),
-				f.MakePlaced(far, far.CenterPosition));
+				f.MakePlaced(far, far.CenterPosition),
+				f.MakePlaced(peer, peer.CenterPosition));
 
 			Assert.That(() => f.Tick(), Throws.Nothing);
-			Assert.That(f.PlacedList, Has.Count.EqualTo(2));
-			Assert.That(f.Bot.Orders, Has.Count.EqualTo(2));
-			Assert.That(f.Bot.Orders.All(o => o.OrderString == "AttackMove"), Is.True);
-			Assert.That(f.Bot.Orders.Select(o => o.Subject).ToHashSet().SetEquals(new[] { joiner, far }), Is.True);
-			Assert.That(f.Pending, Has.Count.EqualTo(1));
-			Assert.That(Get(f.Pending[0], "Actor"), Is.SameAs(near));
+			Assert.That(f.PlacedList, Has.Count.EqualTo(3));
+			Assert.That(budget.Attempts, Is.EqualTo(1));
+			if (limit == 0)
+			{
+				Assert.That(f.Bot.Orders, Is.Empty);
+				Assert.That(f.Pending.Cast<object>().Select(p => Get(p, "Actor")), Is.EquivalentTo(new[] { far, peer, joiner, near }));
+				return;
+			}
+
+			Assert.That(budget.ActionsThisTick, Is.EqualTo(1));
+			Assert.That(f.Bot.Orders, Has.Count.EqualTo(1));
+			var order = f.Bot.Orders.Single();
+			Assert.That(order.OrderString, Is.EqualTo("AttackMove"));
+			Assert.That(order.GroupedActors, Is.EquivalentTo(new[] { far, peer }));
+			Assert.That(f.Pending.Cast<object>().Select(p => Get(p, "Actor")), Is.EquivalentTo(new[] { joiner, near }));
+
+			if (limit == 1)
+			{
+				// Simulate a drop to the fixture's zero HP on an already dispatched actor.
+				var samples = (IList)Get(f.State, "commitMembers");
+				Set(samples.Cast<object>().Single(p => Get(p, "Actor") == far), "LastHp", 1);
+				f.Tick();
+				Assert.That(budget.Attempts, Is.EqualTo(2), "damage should release the delayed group immediately");
+				Assert.That(f.Bot.Orders, Has.Count.EqualTo(1), "exhausted budget must defer the group");
+				Assert.That(f.Pending, Has.Count.EqualTo(2));
+				f.Tick();
+				Assert.That(budget.Attempts, Is.EqualTo(3), "release must survive denial without another hit");
+				Assert.That(f.Bot.Orders, Has.Count.EqualTo(1));
+
+				// A reassignment during denial must not let this squad order the
+				// transferred actors or spend an action on an empty group.
+				var waiting = new[] { joiner, near };
+				foreach (var actor in waiting.Take(transferred))
+					f.Squad.Units.RemoveAll(u => u.Actor == actor);
+
+				var restored = new OrderBudget(1);
+				Set(f.Manager, "actionBudget", restored);
+				var machine = new StateMachineCA();
+				Set(machine, "currentState", f.State);
+				f.Squad.FuzzyStateMachine = machine;
+				machine.Update(f.Squad);
+				var expected = waiting.Skip(transferred).ToArray();
+				var actions = expected.Length == 0 ? 0 : 1;
+				Assert.That(restored.Attempts, Is.EqualTo(actions));
+				Assert.That(restored.ActionsThisTick, Is.EqualTo(actions));
+				Assert.That(f.Bot.Orders, Has.Count.EqualTo(1 + actions));
+				if (actions != 0)
+				{
+					var retry = f.Bot.Orders.Last();
+					Assert.That(retry.OrderString, Is.EqualTo("AttackMove"));
+					Assert.That(retry.GroupedActors, Is.EquivalentTo(expected));
+				}
+
+				Assert.That(f.Pending, Is.Empty);
+				Assert.That(machine.CurrentState, Is.TypeOf<GroundUnitsAttackState>());
+			}
 		}
 	}
 }

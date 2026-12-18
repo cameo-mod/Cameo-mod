@@ -651,7 +651,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (!rallyFloor)
 					ArmyLivePublishWhy(ready ? "cadence_wait"
-						: readyBlob.Units < System.Math.Max(System.Math.Max(1, Info.TeamLeadJoinMinUnits), barUnits) ? "below_bars_units" : "below_bars_value",
+						: readyBlob.Units <= 0 ? "pool_empty" : readyBlob.Units < System.Math.Max(System.Math.Max(1, Info.TeamLeadJoinMinUnits), barUnits) ? "below_bars_units" : "below_bars_value",
 						now, readyBlob.Units, readyBlob.Value, barUnits, barValue);
 				return;
 			}
@@ -1252,6 +1252,17 @@ namespace OpenRA.Mods.CA.Traits
 			if (!TeamLeadCA.BarTimeoutPush(now, order.PushBarSince, Info.TeamLeadPushBarMaxTicks, units, value, Info.TeamLeadJoinMinUnits, minUnits, minValue))
 				return false;
 
+			// TRICKLE-FIX-01 R16-02 (tl_timeout_engage): the timeout re-evaluates the engage line too. A blob still below it does not attack; it regroups (the cancel below dissolves it).
+			if (TeamTimeoutEngageOn && !order.AllIn && TeamLeadEngageHeld(order, value, now))
+			{
+				DiagnosticTeamEvent("team_timeout_hold", "seq=" + order.Seq + " why=engage_line arrived=" + units + "/" + value);
+				return false;
+			}
+
+			// TRICKLE-FIX-01 R16-08 (DEV telemetry): the timeout entry path never reaches the pincer test; the log says so.
+			if (ArmyPincerPushOn)
+				DiagnosticTeamEvent("pincer_skipped", "seq=" + order.Seq + " why=timeout_path arrived=" + units + "/" + value + " prongs=" + (order.HasProngs ? 1 : 0));
+
 			TeamLeadBarTimeoutPushLog(order, now, units, value, minUnits, minValue);
 			order.PushTick = now;
 			TeamLeadAllInPushRecord(order, now);
@@ -1333,6 +1344,10 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			// PRESSURE-02 R5: a squad held by a pressure play answers to the director only.
 			if (s.PressureHeld)
+				return true;
+
+			// TRICKLE-FIX-01 part 2 (sq_repool_close): a quiet squad of the last closed Done order re-pools on its own seat's pass (F2).
+			if (ArmyRepoolIfClosed(s))
 				return true;
 
 			// CONSOLIDATE-02 Q4 (sq_order_engaged): a squad of the pushed order reports what it holds (the order's Done test) and follows the leader's retarget.
@@ -1523,7 +1538,11 @@ namespace OpenRA.Mods.CA.Traits
 			var rally = TeamLeadRallyOf(squad, order);
 			var near = squad.Units.Count(u => (u.Actor.CenterPosition - rally).HorizontalLengthSquared <= radiusSquared);
 			// TEAM-GATHER-02 c2 (tl_join_merge): arrival per unit, so units merged in at home do not undo the arrival of the units already at the rally.
-			order.Report(squad, SquadValueOf(squad), near * 100 >= squad.Units.Count * Info.TeamLeadArrivePercent, squad.Units.Count, TeamLeadJoinMergeOn ? near : -1);
+			// TRICKLE-FIX-01 R16-01 (tl_arrived_exact): the arrived value is the value of the units that stand at the rally (exact, not pro rata by count).
+			var arrivedExact = TeamLeadArrivedExactOn && TeamLeadJoinMergeOn
+				? squad.Units.Where(u => (u.Actor.CenterPosition - rally).HorizontalLengthSquared <= radiusSquared).Sum(u => (long)UnitValue(u.Actor))
+				: -1L;
+			order.Report(squad, SquadValueOf(squad), near * 100 >= squad.Units.Count * Info.TeamLeadArrivePercent, squad.Units.Count, TeamLeadJoinMergeOn ? near : -1, arrivedExact);
 			order.LastReportTick = World.WorldTick;
 		}
 

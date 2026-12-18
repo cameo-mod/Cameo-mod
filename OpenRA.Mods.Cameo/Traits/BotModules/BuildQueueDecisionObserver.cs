@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		readonly Actor self;
 		readonly CameoLogHub hub;
-		readonly Dictionary<string, BotDecisionReasonTracker> heldByItem = new();
+		readonly Dictionary<(uint Producer, string Queue, string Item, uint Episode), BotDecisionReasonTracker> heldByItem = new();
 
 		public BuildQueueDecisionObserver(Actor self)
 		{
@@ -46,11 +46,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			var seat = Array.IndexOf(self.World.Players, self.Owner);
+			var key = (transition.ProducerActorId, transition.Queue, transition.ItemId, transition.EpisodeId);
 			BotDecisionLine line;
 			if (transition.Kind == BotQueueTransitionKind.Held)
 			{
 				// A hold is re-checked every visit: change-only, plus once per 300 ticks while it lasts.
-				var key = transition.Queue + "/" + transition.ItemId;
 				if (!heldByItem.TryGetValue(key, out var tracker))
 					heldByItem[key] = tracker = new BotDecisionReasonTracker("held");
 
@@ -62,7 +62,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				if (transition.Kind == BotQueueTransitionKind.Placed || transition.Kind == BotQueueTransitionKind.Removed
 					|| transition.Kind == BotQueueTransitionKind.Cancelled)
-					heldByItem.Remove(transition.Queue + "/" + transition.ItemId);
+					heldByItem.Remove(key);
 
 				line = BotDecisionLine.Begin("decision", transition.Tick, ModuleId)
 					.Int("seat", seat)
@@ -83,6 +83,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Str("item", transition.ItemId)
 				.Str("queue", transition.Queue)
 				.Str("category", transition.Category.ToString())
+				.Long("producer", transition.ProducerActorId)
 				.Long("episode", transition.EpisodeId));
 		}
 	}
