@@ -38,7 +38,7 @@ namespace OpenRA.Mods.CA.Traits
 				refineryHandoffKnobsResolved = true;
 			}
 
-			return RefineryLearn.Resolve(refineryHandoffKnobs, RefineryHandoffKnob, baseBuilder.Info.RefineryHandoffRetries, 1, 6);
+			return RefineryLearn.Resolve(refineryHandoffKnobs, RefineryHandoffKnob, baseBuilder.Info.RefineryHandoffRetries, 0, 6);
 		}
 
 		bool IsRefineryItem(string item) => baseBuilder.Info.RefineryTypes.Contains(item);
@@ -91,7 +91,14 @@ namespace OpenRA.Mods.CA.Traits
 				queue.AllQueued(), i => i.Item, currentBuilding.Item, currentBuilding);
 			NotePendingTerminal(queue, cancelTarget, currentBuilding.Item, BotQueueTransitionKind.Cancelled,
 				BotQueueTransitionReason.RefineryDomainExhausted, BotQueueCancellationClass.Production);
+			baseBuilder.TraceNoCancel(NoCancelRowOn, "CANCEL-UNPLACEABLE", 7, currentBuilding.Item, queue.Actor);
 			bot.QueueOrder(Order.CancelProduction(queue.Actor, currentBuilding.Item, 1));
+
+			// F1 (PROTOSS-STALL-FIX-01 review): the same ban as site 5. Without it the refinery is re-bought at once and the
+			// watchdog cycle repeats. The ban lifts after NoSpaceBanTicks or when a new base provider appears.
+			if (NoSpaceBanOn)
+				noSpaceBan[currentBuilding.Item] = (world.WorldTick + baseBuilder.Info.NoSpaceBanTicks, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player));
+
 			EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, QueueCategoryOf(currentBuilding.Item),
 				BotQueueTransitionKind.Held, BotQueueTransitionReason.RefineryDomainExhausted);
 			refineryHandoffs.Remove(queue);

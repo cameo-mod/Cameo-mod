@@ -23,14 +23,14 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var prior = new BaseBuilderBotModuleCAInfo().RefineryHandoffRetries;
 			Assert.That(prior, Is.EqualTo(3));
-			Assert.That(RefineryLearn.Resolve(null, BaseBuilderQueueManagerCA.RefineryHandoffKnob, prior, 1, 6), Is.EqualTo(3));
+			Assert.That(RefineryLearn.Resolve(null, BaseBuilderQueueManagerCA.RefineryHandoffKnob, prior, 0, 6), Is.EqualTo(3));
 		}
 
 		[Test]
 		public void TheClampsHoldWithNoProvider()
 		{
-			Assert.That(RefineryLearn.Resolve(null, BaseBuilderQueueManagerCA.RefineryHandoffKnob, 0, 1, 6), Is.EqualTo(1));
-			Assert.That(RefineryLearn.Resolve(null, BaseBuilderQueueManagerCA.RefineryHandoffKnob, 9, 1, 6), Is.EqualTo(6));
+			Assert.That(RefineryLearn.Resolve(null, BaseBuilderQueueManagerCA.RefineryHandoffKnob, -2, 0, 6), Is.EqualTo(0));
+			Assert.That(RefineryLearn.Resolve(null, BaseBuilderQueueManagerCA.RefineryHandoffKnob, 9, 0, 6), Is.EqualTo(6));
 		}
 	}
 }

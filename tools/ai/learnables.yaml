@@ -2482,8 +2482,8 @@ learnables:
         rank: 338
         name: "Ready-watchdog handoffs a READY refinery gets before its whole-area pass; a complete pass with no legal cell then cancels and refunds it (PROTOSS-STALL-FIX-01, rank 338; design prior, not measured)"
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryReady.cs:BaseBuilderQueueManagerCA; OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCAInfo
-        knob: RefineryHandoffKnob
-        bounds: min=1,max=6,safety_floor=1,unit=handoffs
+        knob: RefineryHandoffRetries
+        bounds: min=0,max=6,safety_floor=0,unit=handoffs
         prior: 3
         feature_schema: S.refinery_handoff_rows,E.outcome,personality
         credit_metric: refinery_stall_ticks_residual
