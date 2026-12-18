@@ -17,6 +17,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// against it. Pure: the caller reads the inputs and passes them in. Every enemy record is a defence or not, so the parts are split:
 	/// mobile (army, defences left out) and static (defences only), each the larger of two views of the same things, plus the unlocated
 	/// share. A defence is therefore never counted twice. Off the flag (FightQuoteOne) no caller reads it.
+	/// E1-d: ScaleAtPlace, the square-law scale of a ratio by the enemy strength at the place, is the one owner of the enemy strength at a place as well.
 	/// </summary>
 	public static class BotFightQuote
 	{
@@ -51,6 +52,20 @@ namespace OpenRA.Mods.CA.Traits
 				return ownValue > 0 ? QuoteCap : 0L;
 
 			return Math.Min(QuoteCap, Math.Max(0L, ownValue) * 1000 / enemyAt);
+		}
+
+		/// <summary>
+		/// E1-d (FOG-PREDICT): the square-law scale of a ratio when the enemy strength at the place exceeds the enemy seen. A force's strength grows with the
+		/// square of its size, so a foe side k times larger divides the ratio by k squared, with k = place / seen. Nothing is scaled when nothing is seen or the
+		/// place does not exceed the seen: the ratio can only fall.
+		/// </summary>
+		public static double ScaleAtPlace(double ratio, long seen, long atPlace)
+		{
+			if (seen <= 0 || atPlace <= seen)
+				return ratio;
+
+			var k = (double)atPlace / seen;
+			return ratio / (k * k);
 		}
 	}
 }
