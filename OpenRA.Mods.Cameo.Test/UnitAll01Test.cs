@@ -834,7 +834,9 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 
 			var outside = u;
-			foreach (var signature in new[] { "ActorInfo ChooseRollUnit(", "void RollPickLog(", "void RollStartLog(", "void RollEmptyLog(", "void RollCappedLog(", "int RollStrength(int profile)", "void RollExclude(", "void ResolveRollKnob(" })
+
+			// PROD-TRANSFER-01 F1 (Orchestrator ruling 12-19): RollHandOver is called only from ChooseRollUnit, so it runs on the roll path and never when the roll is off; it is a roll method in substance.
+			foreach (var signature in new[] { "ActorInfo ChooseRollUnit(", "Dictionary<string, int> RollHandOver(", "void RollPickLog(", "void RollStartLog(", "void RollEmptyLog(", "void RollCappedLog(", "int RollStrength(int profile)", "void RollExclude(", "void ResolveRollKnob(" })
 				outside = outside.Replace(Body(signature), "");
 
 			// TIER-MIX-01 (b73e77aa) reads the ramp tick through the table on the ONE line of the fill that decides the admission; P5 a2 adds the techlean.top|bank inputs and P5 (b) the techlean.start input to that line (R4, the
