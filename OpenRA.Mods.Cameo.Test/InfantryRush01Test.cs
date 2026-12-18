@@ -109,7 +109,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Not.Contain("scoutRejected[c]"));
 			Assert.That(src, Does.Contain("infantryRushReachable[key] = now;"), "a reachable start is memoized");
 			var squad = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
-			Assert.That(squad, Does.Match(@"if \(Info\.InfantryRush\)\s+InfantryRushStarts\(\);"), "the starts are built at load");
+			// AIR-SCOUT-01 reads the same public starts, so the load-time build also runs for AirScoutOn (the switch order is the only change).
+			Assert.That(squad, Does.Match(@"if \(Info\.InfantryRush \|\| Info\.AirScoutOn\)\s+InfantryRushStarts\(\);"), "the starts are built at load");
 			Assert.That(src, Does.Contain("StalemateScoutCell(leader, mobile)"), "after the public starts, the scout module's stale region (combined raid and scout)");
 			Assert.That(src, Does.Contain("PathExistsForLocomotor"), "an unreachable start is skipped");
 			Assert.That(src, Does.Not.Contain("FrozenActorLayer"), "the remembered-enemy tiers are the ordinary pick");

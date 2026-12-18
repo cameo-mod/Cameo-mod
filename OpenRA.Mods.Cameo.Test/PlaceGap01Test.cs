@@ -167,7 +167,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ANoSpaceVerdictFallsIntoTheExistingFailurePath()
 		{
 			var q = Source(Logic + "BaseBuilderQueueManagerCA.cs");
-			Assert.That(q, Does.Contain("if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)\n\t\t\t\treturn false;"));
+			// REFINERY-EXIT logging put the refinery's exit row inside the braces; the exit is still `return false` (an incomplete preferred pass waits).
+			Assert.That(q, Does.Contain("if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)\n\t\t\t{\n\t\t\t\tif (IsRefineryItem(currentBuilding.Item))\n\t\t\t\t\tRefineryExitLog(\"preferred_incomplete\", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), \"\");\n\t\t\t\treturn false;\n\t\t\t}"));
 			Assert.That(q, Does.Contain("PlaceAnywhereLog(PlaceGapNoCellReason(), currentBuilding.Item, null, false);"));
 			Assert.That(Source(Logic + "BaseBuilderQueueManagerCA.PlaceGap01.cs"), Does.Contain("PlaceGapOn && placeGapFragile ? \"fragile_no_rear\" : \"no_legal_cell\""));
 			Assert.That(q, Does.Not.Contain("NoGapSpaceFor"), "no per-footprint no-space memo (Fable F1/F2)");

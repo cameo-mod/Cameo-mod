@@ -84,7 +84,10 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(held, Does.Contain("if (TeamLeadCA.PushBarPassed(units, value, Info.TeamLeadJoinMinUnits, needUnits, minValue) && !TeamLeadEngageHeld(order, value, now))\n\t\t\t\treturn false;"),
 				"past the bars the engage line decides; a hold takes the existing hold path (record, HoldPush, the bar timeout and below_bar dissolve)");
 			Assert.That(held, Does.Contain("order.HoldPush(now);"));
-			Assert.That(Regex.Matches(wiring, Regex.Escape("TeamLeadEngageHeld(")).Count, Is.EqualTo(1), "one caller: the bar timeout push is not gated, so the wait is bounded");
+			// TRICKLE-FIX-01 R16-02 (tl_timeout_engage, 4d81dd78e) added the second caller: the bar timeout re-evaluates the engage line only with its own row on, and a hold there returns false so the
+			// cancel below dissolves the blob (the wait stays bounded). Before the row the timeout push was not gated at all.
+			Assert.That(Regex.Matches(wiring, Regex.Escape("TeamLeadEngageHeld(")).Count, Is.EqualTo(2), "two callers: the push gate and the row-gated bar timeout re-evaluation");
+			Assert.That(wiring, Does.Contain("if (TeamTimeoutEngageOn && !order.AllIn && TeamLeadEngageHeld(order, value, now))"), "the timeout re-evaluation is behind its own row and never holds an all-in");
 
 			var blob = Source(Bots + "SquadManagerBotModuleCA.ArmyBlob.cs");
 			Assert.That(blob, Does.Contain("if (!TeamLeadEngageLineOn || order.AllIn)\n\t\t\t\treturn false;"), "off or all-in: the push is not held");

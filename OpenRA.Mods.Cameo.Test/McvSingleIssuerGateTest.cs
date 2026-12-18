@@ -197,6 +197,7 @@ namespace OpenRA.Mods.Cameo.Test
 			["Cameo/Traits/BotModules/UnitRepairBotModule.cs"] = Clause,
 			["CA/Traits/BotModules/BaseBuilderBotModuleCA.cs"] = "world.ActorsHavingTrait<Refinery>()", // buildings
 			["CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs"] = "world.ActorsHavingTrait<BaseProvider>()", // buildings and enemy units
+			["CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryReady.cs"] = "world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player)", // counts only (PROTOSS-STALL-FIX-01): the one order is a CancelProduction of a queue item, no unit selection
 			["CA/Traits/BotModules/CaptureManagerBotModuleCA.cs"] = "world.ActorsHavingTrait<Captures>()",
 			["CA/Traits/BotModules/HarvesterBotModuleCA.cs"] = "world.ActorsHavingTrait<Harvester>()",
 			["CA/Traits/BotModules/SquadManagerBotModuleCA.AggTeam.cs"] = "World.ActorsHavingTrait<BaseBuilding>()", // buildings
