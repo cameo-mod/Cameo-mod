@@ -112,6 +112,10 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static LearnLoadResult Run(Func<string> resolve, Func<string, bool> exists, Func<string, Stream> open) => LearnAllLoader.Load(resolve, exists, open, "learn_all.yaml");
 
+		// A DEV build writes one LEARN-SNAPSHOT-ERROR debug row per "error" load (LearnAllLoader.NoteError); the channel must exist in the test host.
+		[OneTimeSetUp]
+		public void DebugChannel() => Log.AddChannel("debug", null);
+
 		static void AssertNeutral(LearnLoadResult result, string status)
 		{
 			Assert.That(result.Status, Is.EqualTo(status));
@@ -188,13 +192,36 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(opened, Is.EqualTo(new[] { "ai/learned/learn_all.yaml" }), "opened once, at the resolved path");
 			Assert.That(stream.Disposed, Is.True);
 
-			// an unknown schema version still loads (the bytes are real, so they have an identity) but gives the empty table
+			// LEARN_COUNCIL step 1 (Parse rule): a newer schema version loads its known keys (versions are additive only), with the identity of its bytes
 			var other = "BotLearnAll:\n\tVersion: 999\n\tKnob@any__k:\n\t\tGlobal: 1200\n";
-			var unknown = Run(() => "p", _ => true, _ => new MemoryStream(Bytes(other)));
-			Assert.That(unknown.Status, Is.EqualTo("loaded"));
-			Assert.That(unknown.Table.Find("any", "k"), Is.Null, "another version = empty table");
-			Assert.That(unknown.PolicyHash, Is.EqualTo(LearnAllPolicy.Hash(Bytes(other))));
+			var newer = Run(() => "p", _ => true, _ => new MemoryStream(Bytes(other)));
+			Assert.That(newer.Status, Is.EqualTo("loaded"));
+			Assert.That(newer.Table.Find("any", "k").Global, Is.EqualTo(1200), "a newer version = its known keys, never an empty table");
+			Assert.That(newer.Table.FileVersion, Is.EqualTo(999));
+			Assert.That(newer.PolicyHash, Is.EqualTo(LearnAllPolicy.Hash(Bytes(other))));
 			Assert.That(LearnAllSnapshot.ParseText("").Find("any", "k"), Is.Null, "empty input = empty table");
+		}
+
+		[Test]
+		public void AnUnreadableSnapshotIsAnErrorWithTheNeutralTableAndNoIdentity()
+		{
+			// LEARN_COUNCIL step 1 (Parse rule): bytes that parse but are not a readable snapshot are status "error", exactly as a failure (LearnAllLoader).
+			foreach (var text in new[]
+			{
+				"", "Other:\n\tVersion: 1\n\tKnob@any__k:\n\t\tGlobal: 1200\n", "BotLearnAll:\n\tKnob@any__k:\n\t\tGlobal: 1200\n",
+				"BotLearnAll:\n\tVersion: banana\n\tKnob@any__k:\n\t\tGlobal: 1200\n", "BotLearnAll:\n\tVersion: 0\n\tKnob@any__k:\n\t\tGlobal: 1200\n",
+				"BotLearnAll:\n\tVersion: -4\n\tKnob@any__k:\n\t\tGlobal: 1200\n"
+			})
+			{
+				var result = default(LearnLoadResult);
+				Assert.DoesNotThrow(() => result = Run(() => "p", _ => true, _ => new MemoryStream(Bytes(text))), text);
+				AssertNeutral(result, "error");
+			}
+
+			var loader = Source("mods/Cameo/Traits/BotModules/LearnAll/LearnAllLoader.cs");
+			Assert.That(loader, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tstatic void NoteError(string sourceName, string reason)"), "the DEV error row compiles out of a release build");
+			Assert.That(loader, Does.Contain("Log.Write(\"debug\", \"LEARN-SNAPSHOT-ERROR source=\" + sourceName + \" reason=\" + reason);"));
+			Assert.That(loader.Split("NoteError(").Length - 1, Is.EqualTo(3), "declared once, called for an unreadable snapshot and for a failure");
 		}
 
 		// ---- CP113: the policy identity ----
