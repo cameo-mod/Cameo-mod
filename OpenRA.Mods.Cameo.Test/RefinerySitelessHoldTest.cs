@@ -15,9 +15,9 @@ using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// REF-SITELESS-01 (Orchestrator ruling A): a finished refinery holds the Building queue for the learned window only; the queue then moves past the held
-	// item, the search keeps running, and the cancel still waits for the sec 3.6 certificate. A held refinery with no legal cell raises the need-field-reach
-	// flag for the crawl planner. The engine half (ClassicProductionQueue head tick) is in the cameo-engine repo and is not linked here.
+	// REF-SITELESS-01 (Orchestrator ruling B', 2026-12-19): a READY refinery past its learned window with no legal cell is cancelled and refunded (a release,
+	// not the sec 3.6 certificate; the NO-CANCEL gate still applies). A released type is not asked for again until its window ends. The need-field-reach flag
+	// is raised for the crawl planner. No engine change: the queue is never bent past a finished building (USER 12-08: no bot-only parking).
 	[TestFixture]
 	public sealed class RefinerySitelessHoldTest
 	{
@@ -37,6 +37,8 @@ namespace OpenRA.Mods.Cameo.Test
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		const string SearchPath = "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/RefinerySiteSearch.cs";
+		const string QueuePath = "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs";
+		const string ReleasePath = "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.SitelessRelease.cs";
 
 		[Test]
 		public void TheLearnedWindowHasItsPriorAndBounds()
@@ -48,35 +50,54 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheHoldReadsTheLearnedWindowAndMarksTheItemHeld()
+		public void TheReleaseStartsFromTheReadyTickAfterTheLearnedWindowWithNoCandidate()
 		{
 			var src = Source(SearchPath);
 
-			Assert.That(src, Does.Contain("siteKnobs ??= player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();"));
-			Assert.That(src, Does.Contain("return RefineryLearn.Resolve(siteKnobs, SitelessHoldKnob, SitelessHoldPrior, MinSitelessHold, MaxSitelessHold);"));
-			Assert.That(src, Does.Contain("if (e.ReadyTick is { } readySince && !e.Item.Held)"), "the hold starts from the READY tick, so queue idle time counts");
-			Assert.That(src, Does.Contain("if (now - readySince >= window)"));
-			Assert.That(src, Does.Contain("e.Item.Hold(true);"));
-			Assert.That(src, Does.Contain("Dev(e, now, \"hold\", $\"ready_age={now - readySince} window={window}"), "the DEV row for the hold");
+			Assert.That(src, Does.Contain("else if (e.ReadyTick is { } readySince && e.Outstanding == null)"), "the clock runs from the READY tick, so the idle time counts");
+			Assert.That(src, Does.Contain("if (now - readySince >= window && baseBuilder.ManagerFor(e.Queue.Info.Type) is { } release"));
+			Assert.That(src, Does.Contain("&& release.EpisodeSitelessRelease(bot, e.Queue, e.Item, window))"));
+			Assert.That(src, Does.Contain("if (e.Best.Count > 0)\n\t\t\t\tfieldReachWanted = false;"), "a candidate clears the flag");
 		}
 
 		[Test]
-		public void TheCancelStillWaitsForTheCertificate()
+		public void TheReleaseIsTheCancelAndRefundAndSetsTheFlag()
+		{
+			var src = Source(SearchPath);
+
+			Assert.That(src, Does.Contain("e.SelfCancelled = true;\n\t\t\t\t\tfieldReachWanted = true;"));
+			Assert.That(src, Does.Contain("Dev(e, now, \"siteless_release\", $\"ready_age={now - readySince} window={window} candidates=0\");"), "the DEV row, reason siteless_release");
+			Assert.That(src, Does.Contain("public bool NeedsFieldReach => fieldReachWanted;"), "the crawl planner reads this");
+		}
+
+		[Test]
+		public void TheSectionThreeSixCertificateStillGatesTheCertifiedCancel()
 		{
 			var src = Source(SearchPath);
 
 			Assert.That(src, Does.Contain("&& e.FallbackExhausted && RefineryDemand.RelaxedGate(e.StrictDone, e.Best.Count, e.Relaxed.Count) != RefineryDemand.RelaxedStep.Deferred"),
-				"the sec 3.6 certificate is still the only cancel authority");
-			Assert.That(src, Does.Contain("The cancel still waits for the sec 3.6 certificate."));
+				"the certified cancel is unchanged; only the window release skips it");
 		}
 
 		[Test]
-		public void TheNeedFieldReachFlagRaisesOnlyForAHeldRefineryWithNoCell()
+		public void TheReleaseGoesThroughTheNoCancelGateAndTheRequeueBan()
+		{
+			var release = Source(ReleasePath);
+			var queue = Source(QueuePath);
+
+			Assert.That(release, Does.Contain("if (!NoCancelGatesCA.MayCancel(NoCancelRowOn, item.Done, true))"));
+			Assert.That(release, Does.Contain("sitelessReleaseUntil[item.Item] = world.WorldTick + window;"), "the type waits for the window before it is asked for again");
+			Assert.That(release, Does.Contain("bot.QueueOrder(Order.CancelProduction(queue.Actor, item.Item, 1));"));
+			Assert.That(queue, Does.Contain("if (SitelessReleaseBanned(name))"), "the ban is checked where a type is picked");
+		}
+
+		[Test]
+		public void TheEngineHoldIsGone()
 		{
 			var src = Source(SearchPath);
 
-			Assert.That(src, Does.Contain("e.NeedsFieldReach = e.Item.Held && e.Best.Count == 0 && e.Outstanding == null;"));
-			Assert.That(src, Does.Contain("public bool NeedsFieldReach => episodes.Any(x => x.NeedsFieldReach);"), "the crawl planner reads this");
+			Assert.That(src, Does.Not.Contain("Item.Hold("), "no engine queue change: the queue is not bent past a finished building");
+			Assert.That(src, Does.Not.Contain("e.Item.Held"));
 		}
 
 		[Test]

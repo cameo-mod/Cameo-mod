@@ -184,6 +184,13 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 			}
 
+			// REF-SITELESS-01: a released refinery type is not asked for again until its window ends.
+			if (SitelessReleaseBanned(name))
+			{
+				TechReject(name, "nospace");
+				return true;
+			}
+
 			var banned =
 				NoSpaceBanOn && noSpaceBan.TryGetValue(name, out var ban)
 				&& BaseFix02CA.BanActive(true, world.WorldTick, ban.Until, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player), ban.Providers);

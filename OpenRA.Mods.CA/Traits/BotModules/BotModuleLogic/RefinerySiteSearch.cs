@@ -129,9 +129,6 @@ namespace OpenRA.Mods.CA.Traits
 			public bool McvOverlap;
 			public int? FirstFind;
 			public bool SelfCancelled;
-
-			// REF-SITELESS-01: the held refinery has no legal cell yet (the need-field-reach signal of the crawl planner).
-			public bool NeedsFieldReach;
 			public readonly Dictionary<CPos, int> LastIllegal = new();
 
 			public int Units;
@@ -160,8 +157,9 @@ namespace OpenRA.Mods.CA.Traits
 		// REF-DEMAND-01: the law of the running Pump — the spacing source of every legality check made in it.
 		IBotExpansionTargetProvider pumpLaw;
 
-		// REF-SITELESS-01: the learned knobs of this player (the hold window), read once.
+		// REF-SITELESS-01: the learned knobs of this player (the hold window), read once; and the need-field-reach flag after a release with no legal cell.
 		IBotLearnedKnobs siteKnobs;
+		bool fieldReachWanted;
 
 		public RefinerySiteSearch(BaseBuilderBotModuleCA baseBuilder, World world, Player player, IResourceLayer resourceLayer)
 		{
@@ -171,8 +169,8 @@ namespace OpenRA.Mods.CA.Traits
 			this.resourceLayer = resourceLayer;
 		}
 
-		// REF-SITELESS-01 (ruling A): a finished refinery holds the Building queue for the learned window only (prior 250 ticks; USER: the queue never stays
-		// empty, holds are never a stop reason). The learned value is RefinerySitelessHoldTicks in the registry (ref.siteless_hold_ticks).
+		// REF-SITELESS-01 (ruling B'): a READY refinery past its learned window with no legal cell is cancelled and refunded (the release a human can do).
+		// The window is ref.siteless_hold_ticks in the registry, prior 250.
 		public const string SitelessHoldKnob = "RefinerySitelessHoldTicks";
 		public const int SitelessHoldPrior = 250, MinSitelessHold = 60, MaxSitelessHold = 2000;
 
@@ -182,9 +180,9 @@ namespace OpenRA.Mods.CA.Traits
 			return RefineryLearn.Resolve(siteKnobs, SitelessHoldKnob, SitelessHoldPrior, MinSitelessHold, MaxSitelessHold);
 		}
 
-		/// <summary>REF-SITELESS-01: true while a held refinery has no legal cell. The crawl planner reads it (CRAWL-REACH: reach the valuable fields);
-		/// it clears on the first candidate or the placement.</summary>
-		public bool NeedsFieldReach => episodes.Any(x => x.NeedsFieldReach);
+		/// <summary>REF-SITELESS-01: true after a release with no legal cell. The crawl planner reads it (CRAWL-REACH: reach the valuable fields); it
+		/// clears when a candidate appears.</summary>
+		public bool NeedsFieldReach => fieldReachWanted;
 
 		/// <summary>Open episodes (tests and DEV records).</summary>
 		public int OpenEpisodes => episodes.Count;
@@ -346,19 +344,23 @@ namespace OpenRA.Mods.CA.Traits
 			if (e.SelfCancelled)
 				return;
 
-			// REF-SITELESS-01: after the learned window the READY refinery stops blocking the Building queue (Item.Hold); the search keeps running and a found
-			// cell is placed as before. The cancel still waits for the sec 3.6 certificate. A held refinery with no candidate raises the need-field-reach flag.
-			if (e.ReadyTick is { } readySince && !e.Item.Held)
+			// REF-SITELESS-01 (ruling B'): a READY refinery past its learned window with no legal cell is released: the cancel and refund a human can do. The
+			// search keeps looking (a candidate clears the need-field-reach flag). The cancel goes through the queue manager's NO-CANCEL gate; the sec 3.6
+			// certificate is not asked for this release (amended rule, 2026-12-19).
+			if (e.Best.Count > 0)
+				fieldReachWanted = false;
+			else if (e.ReadyTick is { } readySince && e.Outstanding == null)
 			{
 				var window = SitelessHoldWindow();
-				if (now - readySince >= window)
+				if (now - readySince >= window && baseBuilder.ManagerFor(e.Queue.Info.Type) is { } release
+					&& release.EpisodeSitelessRelease(bot, e.Queue, e.Item, window))
 				{
-					e.Item.Hold(true);
-					Dev(e, now, "hold", $"ready_age={now - readySince} window={window} candidates={e.Best.Count} outstanding={(e.Outstanding != null ? 1 : 0)}");
+					e.SelfCancelled = true;
+					fieldReachWanted = true;
+					Dev(e, now, "siteless_release", $"ready_age={now - readySince} window={window} candidates=0");
+					return;
 				}
 			}
-
-			e.NeedsFieldReach = e.Item.Held && e.Best.Count == 0 && e.Outstanding == null;
 
 			// Once an observed MCV-to-yard binding exists, the normal queue path owns the first
 			// refinery so it can enforce the exact leased field and its bounded retry policy.

@@ -2585,7 +2585,7 @@ learnables:
         state: wired_inert_without_provider
     ref.siteless_hold_ticks:
         rank: 401
-        name: "READY-refinery hold window: ticks a finished refinery holds the Building queue before the queue moves past it (REF-SITELESS-01, Orchestrator ruling A; USER: the queue never stays empty, holds are never a stop reason); design prior 250, not measured"
+        name: "READY-refinery hold window: ticks a finished refinery waits before the release (cancel and refund) when no legal cell exists (REF-SITELESS-01, Orchestrator ruling B'); design prior 250, not measured"
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/RefinerySiteSearch.cs:RefinerySiteSearch
         knob: RefinerySitelessHoldTicks
         bounds: min=60,max=2000,safety_floor=60,unit=ticks
