@@ -9,6 +9,8 @@
  */
 #endregion
 
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
@@ -36,12 +38,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool McvGateAdmits(string name)
 		{
-			if (!mcvGateResolved)
-			{
-				mcvGateResolved = true;
-				mcvGateKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
-				mcvGateArmy = player.PlayerActor.TraitsImplementing<IBotMobileStaticValues>().FirstOrDefault();
-			}
+			PromoKnobs(); // resolves the knobs and the army provider once
 
 			var now = world.WorldTick;
 
@@ -79,6 +76,204 @@ namespace OpenRA.Mods.CA.Traits
 			return verdict != McvPromoGateCA.Verdict.Held;
 		}
 
+		// ---- Promotion half (ServeUpgradeQueues) ----
+
+		// The unlock index, built once at load (Created): prerequisite key -> the buildable actors outside the upgrade-service queues that require it.
+		// Null while the row is off in the rules (nothing is read then).
+		Dictionary<string, List<ActorInfo>> promoUnlockIndex;
+		readonly Dictionary<string, ActorInfo[]> promoUnlocked = new(StringComparer.Ordinal);
+		readonly Dictionary<uint, IBotProductionPoints> promoSpenders = new();
+		readonly HashSet<string> promoCommittedNames = new(StringComparer.Ordinal);
+		readonly HashSet<string> promoPointQueueTypes = new(StringComparer.Ordinal);
+		Dictionary<string, Dictionary<string, int>> promoMixThisVisit;
+		int promoBudget = -1; // per visit: -1 = not read yet
+		int promoHeldSince = -1;
+#if CAMEO_DEV_LOGGING
+		(int Points, int Committed, int Held, int Admitted, bool Exit) promoLast = (-1, -1, -1, -1, false);
+#endif
+
+		/// <summary>At load: index every buildable actor that the upgrade service does not serve by the prerequisites it needs ("~x" as x, negations skipped).</summary>
+		void PromoGateIndex(Ruleset rules)
+		{
+			promoUnlockIndex = new Dictionary<string, List<ActorInfo>>(StringComparer.OrdinalIgnoreCase);
+			foreach (var a in rules.Actors.Values)
+			{
+				var buildables = a.TraitInfos<BuildableInfo>();
+				if (buildables.Count == 0 || ServedByUpgradeService(a))
+					continue;
+
+				foreach (var bi in buildables)
+					foreach (var prerequisite in bi.Prerequisites)
+					{
+						var key = McvPromoGateCA.PrerequisiteKey(prerequisite);
+						if (key == null)
+							continue;
+
+						if (!promoUnlockIndex.TryGetValue(key, out var list))
+							promoUnlockIndex[key] = list = new List<ActorInfo>();
+
+						if (!list.Contains(a))
+							list.Add(a);
+					}
+			}
+		}
+
+		/// <summary>The point read seam of the queue's producer actor, or null when its items spend no points (cached per actor; rules are static).</summary>
+		IBotProductionPoints PromoSpender(ProductionQueue queue)
+		{
+			if (!promoSpenders.TryGetValue(queue.Actor.ActorID, out var spender))
+				promoSpenders[queue.Actor.ActorID] = spender = queue.Actor.TraitsImplementing<IBotProductionPoints>().FirstOrDefault();
+
+			return spender;
+		}
+
+		/// <summary>Start of a service visit: the per-visit facts are read again when first needed.</summary>
+		void PromoVisitBegin()
+		{
+			promoBudget = -1;
+			promoMixThisVisit = null;
+		}
+
+		/// <summary>
+		/// The points free for new point items this visit (one pool per player): the points held minus the point items queued in any point queue, and the
+		/// ordered ones that no queue has shown yet. Read once per visit, lowered by each start of the visit.
+		/// </summary>
+		int PromoBudget(IBotProductionPoints spender)
+		{
+			if (promoBudget >= 0)
+				return promoBudget;
+
+			promoCommittedNames.Clear();
+			promoPointQueueTypes.Clear();
+			foreach (var category in Info.UpgradeServiceQueues)
+				foreach (var queue in AIUtils.FindQueues(player, category))
+				{
+					var s = PromoSpender(queue);
+					if (s == null)
+						continue;
+
+					promoPointQueueTypes.Add(queue.Info.Type);
+					foreach (var queued in queue.AllQueued())
+						if (s.Spends(queued.Item))
+							promoCommittedNames.Add(queued.Item);
+				}
+
+			foreach (var name in upgradeDone.PendingNames)
+				if (!promoCommittedNames.Contains(name) && upgradeDone.IsUnseen(name) && spender.Spends(name)
+					&& world.Map.Rules.Actors.TryGetValue(name, out var info)
+					&& info.TraitInfos<BuildableInfo>().Any(bi => bi.Queue.Any(promoPointQueueTypes.Contains)))
+					promoCommittedNames.Add(name);
+
+			promoBudget = McvPromoGateCA.PointBudget(spender.Points, promoCommittedNames.Count);
+			return promoBudget;
+		}
+
+		/// <summary>A point item was ordered this visit: it holds one point from now on.</summary>
+		void PromoStarted()
+		{
+			if (promoBudget > 0)
+				promoBudget--;
+
+			promoHeldSince = -1;
+		}
+
+		/// <summary>
+		/// Ruling A for one point item: whether it unlocks any buildable unit, whether an own enabled producer of one of them stands, and the summed army-mix
+		/// weight of the unlocked units that have a standing producer (higher goes first).
+		/// </summary>
+		(bool UnlocksUnits, bool ProducerStands, int Weight) PromoUnlockFacts(string itemName)
+		{
+			if (!promoUnlocked.TryGetValue(itemName, out var units))
+			{
+				var found = new List<ActorInfo>();
+				if (promoUnlockIndex != null)
+					foreach (var grant in UpgradeGrantsOf(itemName))
+						if (promoUnlockIndex.TryGetValue(grant, out var list))
+							foreach (var a in list)
+								if (!found.Contains(a))
+									found.Add(a);
+
+				promoUnlocked[itemName] = units = found.ToArray();
+			}
+
+			var stands = false;
+			var weight = 0;
+			foreach (var unit in units)
+			{
+				var best = -1;
+				foreach (var bi in unit.TraitInfos<BuildableInfo>())
+					foreach (var queueType in bi.Queue)
+					{
+						if (!AIUtils.FindQueues(player, queueType).Any())
+							continue;
+
+						stands = true;
+						promoMixThisVisit ??= new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+						if (!promoMixThisVisit.TryGetValue(queueType, out var mix))
+							promoMixThisVisit[queueType] = mix = GetUnitsToBuildForCategory(queueType);
+
+						best = Math.Max(best, mix != null && mix.TryGetValue(unit.Name, out var w) ? Math.Max(w, 0) : 0);
+					}
+
+				if (best > 0)
+					weight += best;
+			}
+
+			return (units.Length > 0, stands, weight);
+		}
+
+		/// <summary>The per-item verdict of ruling A against the shared hold clock; the learned max hold is the exit.</summary>
+		McvPromoGateCA.Verdict PromoUnlockVerdict(string itemName, out int weight)
+		{
+			var (unlocks, stands, w) = PromoUnlockFacts(itemName);
+			weight = w;
+			var maxHold = RefineryLearn.Resolve(PromoKnobs(), McvPromoGateCA.MaxHoldKnob, Info.McvGateMaxHoldTicks, McvPromoGateCA.MinMaxHold, McvPromoGateCA.MaxMaxHold);
+			return McvPromoGateCA.UnlockAdmit(unlocks, stands, promoHeldSince, world.WorldTick, maxHold);
+		}
+
+		IBotLearnedKnobs PromoKnobs()
+		{
+			if (!mcvGateResolved)
+			{
+				mcvGateResolved = true;
+				mcvGateKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				mcvGateArmy = player.PlayerActor.TraitsImplementing<IBotMobileStaticValues>().FirstOrDefault();
+			}
+
+			return mcvGateKnobs;
+		}
+
+		/// <summary>End of one point queue's pass: a held item with nothing started starts the hold clock (a start already reset it).</summary>
+		void PromoQueueEnd(int points, int held, int admitted, bool exitUsed)
+		{
+			if (held > 0 && admitted == 0 && promoHeldSince < 0)
+				promoHeldSince = world.WorldTick;
+
+			PromoGateRow(points, promoCommittedNames.Count, held, admitted, exitUsed);
+		}
+
+		// DEV only: one decision line per change of the promotion facts of a point queue's pass.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void PromoGateRow(int points, int committed, int held, int admitted, bool exitUsed)
+		{
+#if CAMEO_DEV_LOGGING
+			var now = (points, committed, held, admitted, exitUsed);
+			if (now == promoLast || decisionHub?.Decisions.Enabled != true)
+				return;
+
+			promoLast = now;
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "unit_builder")
+				.Int("seat", Array.IndexOf(world.Players, player))
+				.Str("decision", "promo_gate")
+				.Int("points", points)
+				.Int("committed", committed)
+				.Int("held", held)
+				.Int("admitted", admitted)
+				.Bool("exit", exitUsed)
+				.Int("held_since", promoHeldSince));
+#endif
+		}
+
 		// DEV only: one decision line per change of the verdict or its legs.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void McvGateRow(McvPromoGateCA.Verdict verdict, bool army, bool surplus, int producers, int floor, long armyValue, int maxHold)
@@ -90,7 +285,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			mcvGateLast = now;
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "unit_builder")
-				.Int("seat", System.Array.IndexOf(world.Players, player))
+				.Int("seat", Array.IndexOf(world.Players, player))
 				.Str("decision", "mcv_gate")
 				.Str("verdict", verdict == McvPromoGateCA.Verdict.Open ? "open" : verdict == McvPromoGateCA.Verdict.Exit ? "exit" : "held")
 				.Bool("army_at_floor", army)

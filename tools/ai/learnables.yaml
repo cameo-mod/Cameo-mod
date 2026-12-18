@@ -901,6 +901,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ub.mcv_gate_max_hold:
+        rank: 366
+        name: Ticks an expansion MCV or a promotion unlock may be held before it may start (MCV-PROMO-GATE-01, ablation row mcv_promo_gate_01; PT1217_USER_VS_BOT_01 row 7; the decay-or-exit of the army-floor/spare-factory MCV gate and of the producer-stands unlock gate; rank issued by the Orchestrator 12-18; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.McvPromoGate01.cs:UnitBuilderBotModuleCA; BotModuleLogic/McvPromoGate01.cs:McvPromoGateCA
+        knob: McvGateMaxHoldTicks
+        bounds: min=750,max=18000,safety_floor=750,unit=ticks
+        prior: 4500
+        feature_schema: S.army_value,S.own.production_buildings,S.expansions,S.promotion_points,E.seen_threat,personality
+        credit_metric: expansion_survival_and_unlock_use_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
 
     harv.value_per_refinery:
         rank: 54
