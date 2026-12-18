@@ -39,12 +39,13 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void OnlyAUniqueNonRefineryNonDefenceNonYardEntryIsCancelled()
 		{
-			Assert.That(RefLossCancelCA.MayCancel(false, false, false, 1), Is.True);
-			Assert.That(RefLossCancelCA.MayCancel(true, false, false, 1), Is.False, "never the refinery");
-			Assert.That(RefLossCancelCA.MayCancel(false, true, false, 1), Is.False, "queued defences are never cancelled (USER 12-08)");
-			Assert.That(RefLossCancelCA.MayCancel(false, false, true, 1), Is.False, "never a yard");
-			Assert.That(RefLossCancelCA.MayCancel(false, false, false, 2), Is.False, "two same-name entries: the cancelled one is not provable");
-			Assert.That(RefLossCancelCA.MayCancel(false, false, false, 0), Is.False);
+			Assert.That(RefLossCancelCA.MayCancel(false, false, false, false, 1), Is.True);
+			Assert.That(RefLossCancelCA.MayCancel(false, true, false, false, 1), Is.False, "never the refinery");
+			Assert.That(RefLossCancelCA.MayCancel(false, false, true, false, 1), Is.False, "queued defences are never cancelled (USER 12-08)");
+			Assert.That(RefLossCancelCA.MayCancel(false, false, false, true, 1), Is.False, "never a yard");
+			Assert.That(RefLossCancelCA.MayCancel(false, false, false, false, 2), Is.False, "two same-name entries: the cancelled one is not provable");
+			Assert.That(RefLossCancelCA.MayCancel(false, false, false, false, 0), Is.False);
+			Assert.That(RefLossCancelCA.MayCancel(true, false, false, false, 1), Is.False, "a READY building waiting for placement is placed, never cancelled (Fable F1)");
 		}
 
 		[Test]
@@ -67,7 +68,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(glue, Does.Contain("if (!RefLossCancelOn || ThisQueueKind == QueueKind.Defence)\n\t\t\t\treturn false;"), "never the defence queue");
 			Assert.That(glue, Does.Contain("BaseBuilderQueueEvalCA.CancelBindTarget(queue.AllQueued(), i => i.Item, name, current);"));
 			Assert.That(glue, Does.Contain("BotQueueTransitionReason.RefineryLost, BotQueueCancellationClass.Production);"), "the cancel has its own terminal reason");
-			Assert.That(glue, Does.Contain("|| !refLossCancelled.Add(name))"), "each item at most once per lost episode: no cancel loop");
+			Assert.That(glue, Does.Contain("RefLossCancelCA.MayCancel(current.Done, "), "the READY state is read (Fable F1)");
+			Assert.That(glue, Does.Contain("|| !refLossCancelled.Add(queue.Actor.ActorID))"), "one cancel per producer per lost episode: no cancel loop (Fable F3)");
 			Assert.That(glue, Does.Contain("if (!refLossState)\n\t\t\t\trefLossCancelled.Clear();"));
 
 			var queue = Source(Dir + "BaseBuilderQueueManagerCA.cs");

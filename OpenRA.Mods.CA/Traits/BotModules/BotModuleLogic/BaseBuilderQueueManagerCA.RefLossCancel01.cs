@@ -25,9 +25,10 @@ namespace OpenRA.Mods.CA.Traits
 		int refLossTick = -1;
 		bool refLossState;
 
-		// The items cancelled in the current lost episode: each is cancelled at most once, so a planner that picks it again lets it finish (no cancel loop).
-		// Cleared when the episode ends (a refinery stands or is in flight, or no refinery can be placed).
-		readonly HashSet<string> refLossCancelled = new();
+		// The producers that already cancelled in the current lost episode: each producer cancels at most once, so a refinery that is buildable but does not
+		// start at once (law hold, delay, vote, a search over several visits) cannot make every other building type start and be cancelled in turn (no cancel
+		// loop; Fable F3). Cleared when the episode ends (a refinery stands or is in flight, or no refinery can be placed).
+		readonly HashSet<uint> refLossCancelled = new();
 
 		bool RefLossCancelOn => baseBuilder.RefLossCancelArmed && PipelineOn && !ablateRefLossCancel.Off(player, AblationIds.RefLossCancel01);
 
@@ -70,7 +71,8 @@ namespace OpenRA.Mods.CA.Traits
 					sameName += q.AllQueued().Count(i => i.Item == name);
 
 			var isDefence = b.DefenseTypes.Contains(name) || (world.Map.Rules.Actors.TryGetValue(name, out var info) && IsArmedDefenceInfo(info));
-			if (!RefLossCancelCA.MayCancel(b.RefineryTypes.Contains(name), isDefence, b.ConstructionYardTypes.Contains(name), sameName) || !refLossCancelled.Add(name))
+			if (!RefLossCancelCA.MayCancel(current.Done, b.RefineryTypes.Contains(name), isDefence, b.ConstructionYardTypes.Contains(name), sameName)
+				|| !refLossCancelled.Add(queue.Actor.ActorID))
 				return false;
 
 			baseBuilder.TraceNoCancel(NoCancelRowOn, "CANCEL-REFINERY-LOST", 7, name, queue.Actor);
