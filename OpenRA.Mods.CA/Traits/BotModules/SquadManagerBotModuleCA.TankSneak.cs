@@ -215,7 +215,7 @@ namespace OpenRA.Mods.CA.Traits
 				var present = PresentValue();
 
 				// The unit builder builds the missing tanks (requested units count against the ask, PRESSURE-01).
-				var requester = m.unitRequesters?.FirstOrDefault();
+				var requester = UnitBuilderPick.First(m.unitRequesters, tank);
 				if (tank != null && requester != null && m.pressureBot != null)
 				{
 					var asked = requester.RequestedProductionCount(m.pressureBot, tank.Name)

@@ -1350,26 +1350,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool CapturerNeeded(int live, int pending, int desired) => Math.Max(0, live) + Math.Max(0, pending) < desired;
 
 		/// <summary>
-		/// R16-12: a builder may take the request only when it is proven to serve it: an enabled UnitBuilder of this player's actor, a queue of its own that builds the item,
-		/// and no zero unit limit. A disabled module (another bot type's) never ticks, so a request put there is lost; a builder without the item's queue never serves it. Static for tests.
-		/// </summary>
-		public static bool BuilderServes(bool enabled, IEnumerable<string> builderQueues, IEnumerable<string> itemQueues, bool limitedToZero) =>
-			enabled && !limitedToZero && builderQueues != null && itemQueues != null && itemQueues.Any(q => builderQueues.Contains(q));
-
-		bool BuilderServes(IBotRequestUnitProduction builder, string name, ActorInfo actorInfo)
-		{
-			// Only the CA unit builder exposes its queues and limits; an implementer this module cannot inspect is not proven, so it is not used.
-			if (builder is not UnitBuilderBotModuleCA unitBuilder)
-				return false;
-
-			var limitedToZero = unitBuilder.Info.UnitLimits != null && unitBuilder.Info.UnitLimits.TryGetValue(name, out var limit) && limit <= 0;
-			return actorInfo.TraitInfos<BuildableInfo>().Any(b => BuilderServes(!unitBuilder.IsTraitDisabled, unitBuilder.Info.UnitQueues, b.Queue, limitedToZero));
-		}
-
-		/// <summary>
-		/// R16-13: capturers asked for and not yet alive, each order once: requests still waiting at an ENABLED builder (the intent store; a disabled builder never serves its
-		/// requests, so they do not count) plus the production census in flight (queued, reserved or emitted and not yet visible in a queue). Under BuildIntentTracking=OFF
-		/// (the shipped setting) an emitted request leaves the intent store, so the two parts are disjoint.
+		/// R16-13: capturers asked for and not yet alive, each order once: requests still WAITING at an ENABLED builder (a disabled builder never serves its requests, so they
+		/// do not count) plus the production census in flight (queued, reserved or emitted and not yet visible in a queue). With a census the intent side counts waiting
+		/// requests only, so an emitted request that BuildIntentTracking=ON keeps in the store is not counted twice; without a census the whole store is the only evidence.
 		/// </summary>
 		int PendingCapturers(IBot bot)
 		{
@@ -1378,8 +1361,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var name in capturingTypes)
 			{
 				foreach (var builder in unitBuilders)
-					if (builder is not IDisabledTrait { IsTraitDisabled: true })
-						pending += builder.RequestedProductionCount(bot, name);
+					if (UnitBuilderPick.Enabled(builder))
+						pending += census != null && builder is UnitBuilderBotModuleCA unitBuilder ? unitBuilder.WaitingRequestCount(name) : builder.RequestedProductionCount(bot, name);
 
 				pending += census?.InFlight(name) ?? 0;
 			}
@@ -1401,7 +1384,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!buildable.Queue.Any(q => OpenRA.Mods.CA.AIUtils.FindQueues(player, q).Any(pq => pq.BuildableItems().Any(b => b.Name == name))))
 					continue;
 
-				var builder = unitBuilders.FirstOrDefault(b => BuilderServes(b, name, actorInfo));
+				var builder = UnitBuilderPick.First(unitBuilders, actorInfo);
 				if (builder == null)
 					continue;
 

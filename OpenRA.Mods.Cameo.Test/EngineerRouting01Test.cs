@@ -11,6 +11,7 @@
 using System;
 using System.IO;
 using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
@@ -54,12 +55,12 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ABuilderServesOnlyWhenEnabledWithTheItemsQueueAndNoZeroLimit()
 		{
 			var queues = new[] { "InfantrySQ", "VehicleSQ" };
-			Assert.That(EngineerBotModule.BuilderServes(true, queues, new[] { "InfantrySQ" }, false), Is.True);
-			Assert.That(EngineerBotModule.BuilderServes(false, queues, new[] { "InfantrySQ" }, false), Is.False, "a disabled module never ticks: the request would be lost");
-			Assert.That(EngineerBotModule.BuilderServes(true, queues, new[] { "AircraftSQ" }, false), Is.False, "no queue of this builder builds the item");
-			Assert.That(EngineerBotModule.BuilderServes(true, queues, new[] { "InfantrySQ" }, true), Is.False, "UnitLimits <= 0 can never be served");
-			Assert.That(EngineerBotModule.BuilderServes(true, null, new[] { "InfantrySQ" }, false), Is.False);
-			Assert.That(EngineerBotModule.BuilderServes(true, queues, null, false), Is.False);
+			Assert.That(UnitBuilderPick.Serves(true, queues, new[] { "InfantrySQ" }, false), Is.True);
+			Assert.That(UnitBuilderPick.Serves(false, queues, new[] { "InfantrySQ" }, false), Is.False, "a disabled module never ticks: the request would be lost");
+			Assert.That(UnitBuilderPick.Serves(true, queues, new[] { "AircraftSQ" }, false), Is.False, "no queue of this builder builds the item");
+			Assert.That(UnitBuilderPick.Serves(true, queues, new[] { "InfantrySQ" }, true), Is.False, "UnitLimits <= 0 can never be served");
+			Assert.That(UnitBuilderPick.Serves(true, null, new[] { "InfantrySQ" }, false), Is.False);
+			Assert.That(UnitBuilderPick.Serves(true, queues, null, false), Is.False);
 		}
 
 		[Test]
@@ -67,17 +68,49 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var text = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.cs");
 			var request = Between(text, "void RequestCapturer(IBot bot)", "static BotLeasePurpose PurposeOf(");
-			Assert.That(request, Does.Contain("unitBuilders.FirstOrDefault(b => BuilderServes(b, name, actorInfo))"));
+			Assert.That(request, Does.Contain("UnitBuilderPick.First(unitBuilders, actorInfo)"));
 			Assert.That(request, Does.Not.Contain("RequestedProductionCount(bot, name) == 0"), "the intent store alone no longer picks the builder");
 
 			var pending = Between(text, "int PendingCapturers(IBot bot)", "// ScoutBotModule.RequestScout's contract with the R16-12 proof");
 			Assert.That(pending, Does.Contain("IBotProductionCensus"));
 			Assert.That(pending, Does.Contain("census?.InFlight(name) ?? 0"));
-			Assert.That(pending, Does.Contain("builder is not IDisabledTrait { IsTraitDisabled: true }"), "a disabled builder's requests never get served and do not count");
+			Assert.That(pending, Does.Contain("if (UnitBuilderPick.Enabled(builder))"), "a disabled builder's requests never get served and do not count");
+			Assert.That(pending, Does.Contain("census != null && builder is UnitBuilderBotModuleCA unitBuilder ? unitBuilder.WaitingRequestCount(name) : builder.RequestedProductionCount(bot, name)"), "with a census only the waiting requests count (tracking ON keeps emitted ones in the store)");
 
 			var demand = Between(text, "void DemandCapturers(IBot bot, int liveCapturers)", "public static bool CapturerNeeded(");
 			Assert.That(demand, Does.Contain("liveCapturers + pending >= Math.Max(0, Info.MaximumDemandCapturers)"));
 			Assert.That(demand, Does.Contain("CapturerNeeded(liveCapturers, pending, DemandCapturersDesired("));
+		}
+
+		[Test]
+		public void AnEmittedRequestKeptByTrackingIsNotWaiting()
+		{
+			// BuildIntentTracking=ON: NoteEmitted(retainCoverage: true) keeps the intent as EmittedPending, so Count (all states) still has it while the census counts the queued unit.
+			var ledger = new BuildIntentLedger();
+			var first = ledger.Request("e6");
+			ledger.Request("e6");
+			ledger.NoteEmitted(first, true);
+			Assert.That(ledger.Count("e6"), Is.EqualTo(2));
+			Assert.That(ledger.WaitingCount("e6"), Is.EqualTo(1), "only the not yet emitted request is the intent store's to count");
+
+			// Tracking OFF: the emitted request leaves the store, so Count and WaitingCount agree.
+			var off = new BuildIntentLedger();
+			var one = off.Request("e6");
+			off.NoteEmitted(one, false);
+			Assert.That(off.Count("e6"), Is.EqualTo(0));
+			Assert.That(off.WaitingCount("e6"), Is.EqualTo(0));
+		}
+
+		[Test]
+		public void EveryRequesterPickGoesThroughTheOneHelper()
+		{
+			var bots = "OpenRA.Mods.CA/Traits/BotModules/";
+			Assert.That(RepoFile(bots + "SquadManagerBotModuleCA.cs"), Does.Not.Contain("unitRequesters.FirstOrDefault()"));
+			Assert.That(RepoFile(bots + "SquadManagerBotModuleCA.cs"), Does.Contain("UnitBuilderPick.First(unitRequesters, candidate)"));
+			Assert.That(RepoFile(bots + "SquadManagerBotModuleCA.InfantryRush.cs"), Does.Contain("UnitBuilderPick.First(unitRequesters, pick)"));
+			Assert.That(RepoFile(bots + "SquadManagerBotModuleCA.RaidPackage.cs"), Does.Contain("UnitBuilderPick.First(unitRequesters, pick)"));
+			Assert.That(RepoFile(bots + "SquadManagerBotModuleCA.TankSneak.cs"), Does.Contain("UnitBuilderPick.First(m.unitRequesters, tank)"));
+			Assert.That(RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs"), Does.Contain("UnitBuilderPick.Serves(b, actorInfo) && b.RequestedProductionCount(bot, name) == 0"));
 		}
 	}
 }
