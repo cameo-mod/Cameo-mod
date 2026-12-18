@@ -7,8 +7,8 @@
   "naxis_grille": "pending declaration: PROD-TRANSFER-01 step 1b (per content pack; ruling needed)",
   "naxis_hetzer": "pending declaration: PROD-TRANSFER-01 step 1b (per content pack; ruling needed)",
   "naxis_tiger": "pending declaration: PROD-TRANSFER-01 step 1b (per content pack; ruling needed)",
-  "ra1_soviets_hammertank": "two upgrades (heavyteslatank, kotinnucleartank) each enable one candidate; ruling needed (not in the design's Soviet table)",
-  "ra1_soviets_yakscoutplane": "three upgrades each enable one candidate; ruling needed (not in the design's Soviet table)",
+  "ra1_soviets_hammertank": "upgrade variants, no 1:1 replacement",
+  "ra1_soviets_yakscoutplane": "upgrade variants, no 1:1 replacement",
   "tkm_rifleman": "pending declaration: PROD-TRANSFER-01 step 1b (per content pack; ruling needed)",
   "trooper": "false positive: faction-barracks negation (design section 3)",
   "wc2_humans_alleria": "pending declaration: PROD-TRANSFER-01 step 1b (per content pack; ruling needed)",
@@ -25,7 +25,7 @@
   [
    "ra1_soviets_dragunovantimaterialsniper",
    "ra1_soviets_firerocketsoldier",
-   "both first doctrines exclude each other (design section 4; upgrades.yaml:7, :43)"
+   "mutually exclusive by the first doctrines: upgrades.yaml:7 (conscription !ra_soviet_doctrine_1, granted at :15-16) and :43 (inferno !ra_soviet_doctrine_1, granted at :51-52); each disables the other once researched; the Dragunov needs ra1_soviets_doctrine_conscription (infantry.yaml:411), the firerocket soldier needs ra1_soviets_doctrine_inferno (infantry.yaml:458)"
   ]
  ]
 }

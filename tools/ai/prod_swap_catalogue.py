@@ -13,6 +13,9 @@ enable T (T or ~T). The result follows the engine's order (ProductionQueue.Resol
 Problems (checked by tools/tests/test_prod_swap_catalogue.py): a declared actor that does not
 exist or is not in the same queue; two declared actors that are not mutually exclusive.
 
+Scope: unit and building queues only. Items in the Research, Upgrades and Promotions queues are
+upgrades and promotions, not actors being replaced; they are out of scope and produce no rows.
+
 Usage: python tools/ai/prod_swap_catalogue.py [--json PATH]
 """
 from __future__ import annotations
