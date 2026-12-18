@@ -24,6 +24,22 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		protected const int StaticAntiAirMultiplier = 3;
 
+		// AIR-IDLE-01 step 1 (DEV only): one row per air exit, so a DEV playtest shows where a squad leaves the air states.
+		// Behaviour-neutral: compiled out of an official build, and it reads no simulation state.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		protected static void AirExitLog(SquadCA owner, string site, string detail)
+		{
+#if CAMEO_DEV_LOGGING
+			var sink = owner.World.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink == null || !sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("decision", owner.World.WorldTick, "squad_air")
+				.Str("topic", "air_exit").Str("site", site).Str("squad", owner.Type.ToString())
+				.Int("units", owner.Units.Count).Str("detail", detail));
+#endif
+		}
+
 		protected static int CountAntiAirUnits(IEnumerable<Actor> units, SquadCA owner)
 		{
 			if (!units.Any())
@@ -322,6 +338,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 	class AirIdleStateCA : AirStateBaseCA, IState
 	{
+		// AIR-IDLE-01 step 1: the no-target exit is logged once per idle episode, not once per tick.
+		bool loggedNoTarget;
+
 		public void Activate(SquadCA owner) { }
 
 		public void Tick(SquadCA owner)
@@ -337,8 +356,17 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			var e = FindDefenselessTarget(owner);
 			if (e == null)
-				return;
+			{
+				if (!loggedNoTarget)
+				{
+					loggedNoTarget = true;
+					AirExitLog(owner, "idle_no_target", "");
+				}
 
+				return;
+			}
+
+			AirExitLog(owner, "idle_to_attack", "");
 			owner.TargetActor = e;
 			owner.FuzzyStateMachine.ChangeState(owner, new AirAttackStateCA(), true);
 		}
@@ -351,7 +379,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// Set after the strike route is attempted for the current target —
 		// the state may be entered with a valid target (AirIdle already
 		// picked one), where newTarget never fires but routing still applies.
-		bool routedCurrentTarget;
+		// AIR-IDLE-01 step 1: the route outcome replaces the old routed bool. NotRouted = no route attempt yet for the current
+		// target; Routed = the strike route has waypoints; Direct = the attack goes straight in (no route, or no leader).
+		enum RouteOutcome { NotRouted, Routed, Direct }
+
+		RouteOutcome routeOutcome = RouteOutcome.NotRouted;
 
 		public void Activate(SquadCA owner) { }
 
@@ -375,6 +407,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						owner.SquadManager.AirTargetPool(true).Where(t => owner.SquadManager.IsPreferredObservedEnemyUnit(t) && owner.SquadManager.IsAirSquadTargetType(t, owner)).ToList(),
 						owner, owner.SquadManager.TagsOf);
 					closestEnemy = units.Where(owner.SquadManager.IsNotHiddenUnit).ClosestToIgnoringPath(a.CenterPosition) ?? units.ClosestToIgnoringPath(a.CenterPosition);
+					AirExitLog(owner, "attack_random_fallback", closestEnemy == null ? "none" : "picked");
 				}
 
 				if (closestEnemy != null)
@@ -384,6 +417,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				}
 				else
 				{
+					AirExitLog(owner, "attack_no_target_flee", "");
 					owner.FuzzyStateMachine.ChangeState(owner, new AirFleeStateCA(), true);
 					return;
 				}
@@ -391,6 +425,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			if (!NearToPosSafely(owner, owner.TargetActor.CenterPosition))
 			{
+				AirExitLog(owner, "attack_unsafe_flee", "");
 				owner.FuzzyStateMachine.ChangeState(owner, new AirFleeStateCA(), true);
 				return;
 			}
@@ -403,13 +438,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// waypoints that skirt remembered anti-air coverage instead of
 			// beelining. The router picks the threat read by leader domain —
 			// aircraft pay remembered AntiAir, ground pays Army+Defence.
-			var needRoute = newTarget || !routedCurrentTarget;
+			var needRoute = newTarget || routeOutcome == RouteOutcome.NotRouted;
 			var strikeRoute = needRoute && leader != null
 				? owner.SquadManager.RouteAroundThreat(leader, owner.World.Map.CellContaining(owner.TargetActor.CenterPosition))
 				: null;
 
 			if (needRoute)
-				routedCurrentTarget = true;
+			{
+				routeOutcome = strikeRoute != null && strikeRoute.Count > 0 ? RouteOutcome.Routed : RouteOutcome.Direct;
+				AirExitLog(owner, "attack_route", routeOutcome.ToString());
+			}
 
 			// CA F2p2 (71754fc06): evaluated lazily - the limit check is only needed when the squad would otherwise keep waiting.
 			System.Func<bool> canBuildMoreOfAircraft = () => leader != null && !limitOne && owner.SquadManager.CanBuildMoreOfAircraft(leader.Info);
@@ -520,6 +558,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			Retreat(owner, flee: false, rearm: true, repair: true);
 
+			AirExitLog(owner, "flee_to_idle", "");
 			owner.FuzzyStateMachine.ChangeState(owner, IdleStateFor(owner), true);
 		}
 
