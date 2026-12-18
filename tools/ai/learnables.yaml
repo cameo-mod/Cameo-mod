@@ -2613,3 +2613,18 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    bb.bq_order_window_ticks:
+        rank: 345
+        name: "Ticks after which a production want that cannot start (no space, every type at its limit) no longer holds the crawl link back in the Building queue; the hold also ends the moment a production building is in flight (BQ-ORDER-01, ablation row bq_order_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.BqOrder01.cs:BaseBuilderQueueManagerCA; BqOrderCA.cs:BqOrderCA
+        knob: BqOrderWindowTicks
+        bounds: min=300,max=3000,safety_floor=300,unit=ticks
+        prior: 1200
+        feature_schema: S.bank,S.income,S.production_buildings,S.crawl_links,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider

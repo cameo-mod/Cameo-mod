@@ -254,6 +254,9 @@ namespace OpenRA.Mods.CA.Traits
 				s.OpeningSatisfied = (role, required) => openingStepSince.Remove((role, required));
 			}
 
+			// BQ-ORDER-01 (row bq_order_01): a wanted production building keeps the crawl link out of S2b (and, in Surplus, lifts S8); read after the opening and the capacity read above.
+			BqOrderUpdate(s, buildable, law);
+
 			// MODE-BIAS-01: null (the old uniform roll) unless an armed profile's trigger holds this tick.
 			s.BiasMilli = ModeBiasFor(buildable, s);
 
