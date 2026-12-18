@@ -247,6 +247,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			published = contacts.ToArray();
 			Snapshot = new RadarContactsSnapshot { Tick = tick, Providers = providerCount, Contacts = (BotRadarContact[])published };
+			activeBoard?.ReportFullDev(tick);
 			activeBoard = null;
 		}
 

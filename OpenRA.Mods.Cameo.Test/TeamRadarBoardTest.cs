@@ -111,7 +111,9 @@ namespace OpenRA.Mods.Cameo.Test
 			for (uint i = 0; i < TeamRadarBoard.MaxTracks; i++)
 				Assert.That(board.Sample(i, new CPos(0, 0), 0, 25), Is.Not.Null);
 
+			Assert.That(board.FullRefusals, Is.EqualTo(0));
 			Assert.That(board.Sample(TeamRadarBoard.MaxTracks + 1, new CPos(0, 0), 0, 25), Is.Null);
+			Assert.That(board.FullRefusals, Is.EqualTo(1), "a refusal is counted so a full table is visible in DEV");
 			Assert.That(board.Tracks.Count, Is.EqualTo(TeamRadarBoard.MaxTracks));
 			Assert.That(board.Sample(3, new CPos(0, 0), 0, 25), Is.Not.Null, "an existing track still answers");
 		}
@@ -125,6 +127,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("_ = ablateTeamTracks.Off(player, AblationIds.TeamRadarTracks); // LATCH-LOAD-01"));
 			Assert.That(src, Does.Contain("teamBoard ??= TeamBrain.For(world, player).Board<TeamRadarBoard>()"));
 			Assert.That(src, Does.Contain("if (board == null)\n\t\t\t\tAgeTracks(tracks, tick, Info.TrackGraceTicks);"), "the old path still ages its own table");
+		}
+
+		[Test]
+		public void TheFullTableLineIsDevOnly()
+		{
+			var board = Source("mods/Cameo/Traits/BotModules/TeamRadarBoard.cs");
+			Assert.That(board, Does.Contain("[Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tinternal void ReportFullDev(int tick)"));
+			Assert.That(Source(ModulePath), Does.Contain("activeBoard?.ReportFullDev(tick);"));
 		}
 
 		[Test]

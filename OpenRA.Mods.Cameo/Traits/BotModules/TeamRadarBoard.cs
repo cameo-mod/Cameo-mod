@@ -10,6 +10,7 @@
 #endregion
 
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
@@ -34,6 +35,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>The provider count of the last frame walk, for every member's snapshot.</summary>
 		internal int FrameProviders;
+
+		/// <summary>How often a new actor was refused a track because the table was full (review N1 of slice 4: a full table must be visible). Counted always (one int), reported by the DEV line only.</summary>
+		internal int FullRefusals;
+
+		int fullReportedTick = -1;
+		int fullReportedCount;
+
+		/// <summary>DEV only: at most one debug.log line per 1500 ticks while refusals are growing. Compiled out of a release build.</summary>
+		[Conditional("CAMEO_DEV_LOGGING")]
+		internal void ReportFullDev(int tick)
+		{
+			if (FullRefusals == fullReportedCount || (fullReportedTick >= 0 && tick - fullReportedTick < 1500))
+				return;
+
+			fullReportedTick = tick;
+			fullReportedCount = FullRefusals;
+			Log.Write("debug", "Radar track table full: refusals=" + FullRefusals + ", cap=" + MaxTracks + ", tracks=" + Tracks.Count + ", tick=" + tick);
+		}
 
 		/// <summary>True while the frame of <paramref name="frameTick"/> still serves a refresh at <paramref name="tick"/>: it is younger than one refresh interval (the staleness each bot already had on its own list).</summary>
 		internal static bool FrameCurrent(int frameTick, int tick, int intervalTicks) =>
@@ -73,7 +92,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Tracks.TryGetValue(id, out var track))
 			{
 				if (Tracks.Count >= MaxTracks)
+				{
+					FullRefusals++;
 					return null;
+				}
 
 				Tracks[id] = track = new RadarContactsBotModule.Track { Cell = cell, Tick = tick };
 				return track;
