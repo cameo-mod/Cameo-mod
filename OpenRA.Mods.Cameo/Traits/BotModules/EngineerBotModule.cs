@@ -1300,10 +1300,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly List<(Actor Target, double Score, int Ordinal)> safetyRanks = new();
 
-		internal static int CompareSafetyRank(double leftScore, int leftOrdinal, double rightScore, int rightOrdinal)
+		internal static List<T> RankBySafety<T>(List<(T Target, double Score, int Ordinal)> ranks, int tries)
 		{
-			var byScore = rightScore.CompareTo(leftScore);
-			return byScore != 0 ? byScore : leftOrdinal.CompareTo(rightOrdinal);
+			ranks.Sort(static (left, right) =>
+			{
+				var byScore = right.Score.CompareTo(left.Score);
+				return byScore != 0 ? byScore : left.Ordinal.CompareTo(right.Ordinal);
+			});
+
+			var count = Math.Min(tries, ranks.Count);
+			var ranked = new List<T>(count);
+			for (var i = 0; i < count; i++)
+				ranked.Add(ranks[i].Target);
+
+			return ranked;
 		}
 
 		/// <summary>Orders the try-candidates by RankScore over the nearest CaptureTargetTries x 2 (the rest are dropped).</summary>
@@ -1321,13 +1331,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					safetyRanks.Add((target, score, safetyRanks.Count));
 				}
 
-				safetyRanks.Sort(static (left, right) => CompareSafetyRank(left.Score, left.Ordinal, right.Score, right.Ordinal));
-				var count = Math.Min(tries, safetyRanks.Count);
-				var ranked = new List<Actor>(count);
-				for (var i = 0; i < count; i++)
-					ranked.Add(safetyRanks[i].Target);
-
-				return ranked;
+				return RankBySafety(safetyRanks, tries);
 			}
 			finally
 			{

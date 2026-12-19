@@ -19,18 +19,28 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class McvRebuildOfferOrderTest
 	{
-		[TestCase(0, "z", 1, "a")]
-		[TestCase(1, "z", 0, "a")]
-		[TestCase(1, "A", 1, "a")]
-		[TestCase(1, "a", 1, "A")]
-		[TestCase(1, "a", 1, "a")]
-		[TestCase(int.MinValue, "z", int.MaxValue, "a")]
-		public void OfferRankingMatchesCostThenOrdinalName(int cost, string name, int previousCost, string previousName)
-		{
-			var offers = new[] { (Cost: previousCost, Name: previousName, Later: false), (Cost: cost, Name: name, Later: true) };
-			var legacy = offers.OrderBy(offer => offer.Cost).ThenBy(offer => offer.Name, StringComparer.Ordinal).First().Later;
+		sealed record Offer(string Name, int Cost, bool Eligible);
 
-			Assert.That(McvRebuildCA.PreferOffer(cost, name, previousCost, previousName), Is.EqualTo(legacy));
+		[TestCase(false)]
+		[TestCase(true)]
+		public void FullOfferSelectionMatchesCostThenOrdinalName(bool includeExtremeCost)
+		{
+			var offers = new[]
+			{
+				new Offer("rejected", int.MinValue, false),
+				new Offer("z", 0, true),
+				new Offer("a", 0, true),
+				new Offer("A", 0, true),
+				new Offer("A", 0, true),
+				new Offer("expensive", int.MaxValue, true),
+				new Offer("extreme", int.MinValue, includeExtremeCost)
+			};
+			var legacy = offers.Where(offer => offer.Eligible)
+				.OrderBy(offer => offer.Cost).ThenBy(offer => offer.Name, StringComparer.Ordinal).First();
+			var selected = McvRebuildCA.SelectOffer(offers, true,
+				static (offer, requireEligible) => !requireEligible || offer.Eligible ? (offer.Name, offer.Cost) : null);
+
+			Assert.That(selected, Is.SameAs(legacy), "the first object wins an exact tie");
 		}
 	}
 }

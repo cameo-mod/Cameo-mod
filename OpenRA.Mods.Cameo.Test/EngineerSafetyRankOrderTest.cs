@@ -9,7 +9,6 @@
  */
 #endregion
 
-using System;
 using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
@@ -20,16 +19,13 @@ namespace OpenRA.Mods.Cameo.Test
 	public sealed class EngineerSafetyRankOrderTest
 	{
 		[Test]
-		public void ScoreSortMatchesStableDescendingLinqOrder()
+		public void RankBySafetyMatchesStableDescendingLinqOrderAndLimit()
 		{
 			var ranks = new[] { 8d, 3d, double.NaN, 8d, double.PositiveInfinity, 3d, 0d, -0d }
-				.Select((score, ordinal) => (Score: score, Ordinal: ordinal)).ToArray();
-			var original = ranks.OrderByDescending(rank => rank.Score).Select(rank => rank.Ordinal).ToArray();
+				.Select((score, ordinal) => (Target: ordinal, Score: score, Ordinal: ordinal)).ToList();
+			var original = ranks.OrderByDescending(rank => rank.Score).Take(4).Select(rank => rank.Target).ToArray();
 
-			Array.Sort(ranks, static (left, right) =>
-				EngineerBotModule.CompareSafetyRank(left.Score, left.Ordinal, right.Score, right.Ordinal));
-
-			Assert.That(ranks.Select(rank => rank.Ordinal), Is.EqualTo(original));
+			Assert.That(EngineerBotModule.RankBySafety(ranks, 4), Is.EqualTo(original));
 		}
 	}
 }

@@ -2044,20 +2044,8 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var queue in queues)
 			{
 				// Visit the queue's live ordered offers once. An exact tie keeps the first offer.
-				ActorInfo item = null;
-				var itemCost = 0;
-				foreach (var offer in queue.BuildableItems())
-				{
-					if (!types.Contains(offer.Name))
-						continue;
-
-					var offerCost = Cost(queue, offer);
-					if (item == null || McvRebuildCA.PreferOffer(offerCost, offer.Name, itemCost, item.Name))
-					{
-						item = offer;
-						itemCost = offerCost;
-					}
-				}
+				var item = McvRebuildCA.SelectOffer(queue.BuildableItems(), (Builder: this, Queue: queue, Types: types),
+					static (offer, state) => state.Types.Contains(offer.Name) ? (offer.Name, state.Builder.Cost(state.Queue, offer)) : null);
 
 				if (item == null)
 					continue;
