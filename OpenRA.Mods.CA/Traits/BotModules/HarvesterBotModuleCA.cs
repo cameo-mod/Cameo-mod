@@ -167,6 +167,10 @@ namespace OpenRA.Mods.CA.Traits
 			"fields (all fields when none is safe); an attack evacuates the field's other harvesters once. Needs ResourceMapBotModule. Off = as before.")]
 		public readonly bool HarvesterSafety = false;
 
+		[Desc("HARV-LOSS-01 (row harv_rebuy_hold_01): after a truck loss, while no field is safe and trucks live, no replacement truck is wanted beyond the live count, ",
+			"and the trucks hold beside their refinery until the hold ends (the learned window harv.rebuy_hold_ticks, rank 406, prior 900). Needs HarvesterSafety. Off = as before.")]
+		public readonly bool HarvRebuyHold01 = false;
+
 		[Desc("HARV-SAFE-01: the prior of the learned knob harv.safe_danger_ticks: the danger window of an attacked field, the threat memory age read, and the ",
 			"half-life of the lost rebuild value.")]
 		public readonly int HarvSafeDangerTicks = 1500;
@@ -370,6 +374,9 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			SpawnerEconomyRow(world.WorldTick); // YURI-HARV-COUNT-01, DEV only
 #endif
+
+			// HARV-LOSS-01: the rebuy hold's dock-side moves (one per truck per hold) and its release, before the idle scan.
+			HarvRebuyHoldTick(bot);
 
 			// Find idle harvesters and give them orders:
 			// PERF: FindNextResource is expensive, so only perform one search per tick.

@@ -73,5 +73,16 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>A harvester may get a retreat order now: none yet, or the last one at least <see cref="RetreatCooldownTicks"/> ago.</summary>
 		public static bool RetreatDue(bool ordered, int lastTick, int now) => !ordered || now - lastTick >= RetreatCooldownTicks;
+
+		// HARV-LOSS-01 (row harv_rebuy_hold_01, rank 406): the learned window of the truck rebuy hold after a truck loss.
+		public const string RebuyKnob = "harv.rebuy_hold_ticks";
+		public const int RebuyPrior = 900, MinRebuyHold = 60, MaxRebuyHold = 4000;
+
+		/// <summary>The rebuy hold is on: inside its window, live trucks remain, and no field on the map is safe. Every hold decays (the window) and exits (no trucks, a safe field).</summary>
+		public static bool RebuyHoldActive(int holdUntil, int now, int liveTrucks, bool anySafeField) =>
+			now < holdUntil && liveTrucks > 0 && !anySafeField;
+
+		/// <summary>The truck target while the hold is on: no replacement beyond the live count.</summary>
+		public static int RebuyHoldCap(int target, int liveTrucks) => Math.Min(target, Math.Max(0, liveTrucks));
 	}
 }

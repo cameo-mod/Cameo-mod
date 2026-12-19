@@ -3912,6 +3912,9 @@ Player:
 		# HARV-SAFE-01 (PT1217 row 6, row harv_safe_01): harvesters avoid fields under threat (attacked in the danger window, remembered threat, decayed rebuild
 		# losses), retreat per harvester when attacked, and an attack evacuates the field once. Learned window harv.safe_danger_ticks (prior 1500).
 		HarvesterSafety: true
+		# HARV-LOSS-01 (row harv_rebuy_hold_01): after a truck loss, no replacement beyond the live count while no field is safe; trucks hold beside the refinery
+		# until the hold ends. Learned window harv.rebuy_hold_ticks (rank 406, prior 900).
+		HarvRebuyHold01: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24

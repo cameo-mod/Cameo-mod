@@ -15,6 +15,7 @@ skip: [SquadManagerBotModuleCA@classic]
 # checked — the P3 hygiene item). Defaults already on in ai.yaml (e.g.
 # DriveMcvRequests) need no entry.
 needs:
+  harv_rebuy_hold_01: [harv_safe_01]            # HARV-LOSS-01: the rebuy hold reads the loss memory and the field verdict of harv_safe_01 (inert without it)
   Q_ut3_defend_share: [O_ca2_defend_reserve]    # scales the reserve O creates
   CF_agg_core: [CD_stalemate_breaker]           # IMPL02-AGG-CORE: AggressionOn also needs StalemateBreakerEnabled; without it the group is inert (fail closed)
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
@@ -95,7 +96,8 @@ effect_classes:
   ref_loss_cancel_01: restraint       # REF-LOSS-CANCEL-01: with the last refinery lost the building in production is cancelled and the refinery goes next (A5/S1 exempt); restraint under M13 (Fable F2): refuses the S1 power start and cancels a building the old code finished, as paygo_opening_defence
   harv_income_edge_01: capability     # HARV-VALUE-02: the income edge (USER 12-14) - the count target = margin x max(base, observed enemy harvester value / own value per harvester) within the cap; a spawner economy is offered one more miner past a met refinery want, bounded by free seen reachable fields (USER 12-18, miners); only raises a target or opens a met want, never holds (M13 capability)
   yuri_harv_count_01: restraint       # YURI-HARV-COUNT-01: harvesters counted by trait; a spawner refinery (deployed miner) fills its refinery slot and full harvester quota, its slaves are free (USER 12-18); no foreign-faction request; restraint under M13: a higher live count can hold a harvester the old list count would have requested
-  harv_safe_01: restraint             # HARV-SAFE-01 (PT1217 row 6): harvesters avoid unsafe fields (attacked in the danger window, remembered threat, decayed rebuild losses >= field value), retreat per harvester when attacked, an attack evacuates the field once; restraint under M13: an unsafe field is refused to a harvester the old choice would have sent there
+  harv_rebuy_hold_01: restraint       # HARV-LOSS-01: after a truck loss, no replacement truck beyond the live count while no field is safe, and the trucks hold beside their refinery until the hold ends (restraint: it withholds a truck the quota would buy)
+  harv_safe_01: restraint            # HARV-SAFE-01 (PT1217 row 6): harvesters avoid unsafe fields (attacked in the danger window, remembered threat, decayed rebuild losses >= field value), retreat per harvester when attacked, an attack evacuates the field once; restraint under M13: an unsafe field is refused to a harvester the old choice would have sent there
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
   bq_order_01: restraint               # BQ-ORDER-01: a wanted production building (first barracks, or Surplus with none in flight) holds the crawl link back in the Building queue until it is in flight or the learned window ends (M13: withholds a link = restraint)
   econ_headroom_01: capability          # PROD-OPENER-01: income plus the spendable bank share against what the busy unit queues spend opens Surplus, so new production starts in Balanced too (M13: adds production = capability)
@@ -1018,6 +1020,10 @@ groups:
   harv_safe_01:                      # HARV-SAFE-01 (PT1217_USER_VS_BOT_01 section 7 row 6; Orchestrator scope 12-18 after the USER ruling: no refinery placement change). Needs ResourceMapBotModule (genericbot has it). Off = the old attack response and field choice.
     HarvesterBotModuleCA@generic:
       HarvesterSafety: true
+
+  harv_rebuy_hold_01:                # HARV-LOSS-01 (PT1218_USER_VS_BOT_01 finding 4; RCA CM_01/CM_02). Needs harv_safe_01 (the loss memory and the field verdict; the row is inert without HarvesterSafety). Off = the quota and the field choice as before.
+    HarvesterBotModuleCA@generic:
+      HarvRebuyHold01: true
 
   econ_state_01:                     # PROD-FIX-01 (PT1213_PROD_AUDIT_01 a9f42804, USER 12-14). Needs Pipeline01 (armed in ai.yaml, no group); without it the row is inert. Off = S8, S10 and the QUEUE-BUSY rescue start new production and tech as before.
     BaseBuilderBotModuleCA:
