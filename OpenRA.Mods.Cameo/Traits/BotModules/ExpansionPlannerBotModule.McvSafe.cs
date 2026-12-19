@@ -418,7 +418,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (mcv.IsIdle)
 				{
 					track.TripStart = null;
-					if (McvDeployFailParkOn)
+					if (McvDeployFailParkOn && mcvGrace?.ContainsKey(mcv.ActorID) != true)
 						McvDeployFailed(mcv, now);
 
 					continue;
@@ -441,6 +441,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					mcvIssuer.Flag(mcv.ActorID);
 				else if (!McvSafeAbortHome(bot, policy, zones, now, mcv))
 					bot.QueueOrder(new Order("Stop", mcv, false));
+
+				if (mcvGrace != null && mcvGrace.TryGetValue(mcv.ActorID, out var grace) && grace.Ordered)
+				{
+					mcvPending.Remove(mcv.ActorID);
+					continue;
+				}
 
 				if (track.Field >= 0)
 					parkedUntil[track.Field] = now + Info.ParkTicks;

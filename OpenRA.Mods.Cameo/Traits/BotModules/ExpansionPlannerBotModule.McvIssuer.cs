@@ -69,6 +69,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (mcv == null)
 				return default;
 
+			return WantsMcvGrace(mcv) ? McvGraceAnswer(mcv) : McvNormalAnswer(mcv);
+		}
+
+		BotMcvPlan McvNormalAnswer(Actor mcv)
+		{
 			var id = mcv.ActorID;
 			mcvIssuer.ClearVia(id);
 
@@ -79,7 +84,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var site = ((IBotMcvExpansionSiteProvider)this).McvExpansionSite(mcv);
 			mcvPlanCapture = outer;
 			if (!site.HasValue)
+			{
+				if (WantsMcvGrace(mcv))
+					return default;
+
 				return McvNoSiteAnswer(mcv);
+			}
 
 			// Rung 1, the planned site: a rung-4 search from an older position is void.
 			McvLadderSiteFound(id);
@@ -99,6 +109,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var id = mcv.ActorID;
+
+			if (CaptureMcvGraceReceipt(id, plan, outcome, rejection))
+				return;
 
 			// 3b: the ladder's fail clock follows the receipts (Abandoned and Rejected count, M4); Deployed and Lost drop its state.
 			McvLadderReceipt(id, outcome);
@@ -122,6 +135,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// and the armed answer below would count a ladder clock and a hand-out for a plan nobody can run; the manager's plan closes as Abandoned later.
 			if (!EnsureMcvLease(mcv))
 				return false;
+
+			if (McvGraceOn && mcvGrace != null && mcvGrace.TryGetValue(mcv.ActorID, out var grace) && grace.Ordered)
+				return grace.Terminal == null;
 
 			// M2: revoke only when the next answer differs from the open plan; the same plan would only stop and restart the MCV.
 			// Fable 3a review point (a), known and kept: this runs a full armed answer, so TrackMcvHandout counts one extra hand-out per abort (rung 1, and
@@ -186,6 +202,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var mcv = world.GetActorById(id);
 				if (mcv == null || mcv.IsDead || mcv.Owner != player)
 				{
+					if (mcvGrace?.Remove(id) == true)
+						mcvPending.Remove(id);
+
 					EndMcvIssuerLease(id, mcv);
 					mcvIssuer.Drop(id);
 					continue;
@@ -193,6 +212,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				if (!McvIssuerLease.Lost(leases?.LeaseOf(mcv)))
 					continue;
+
+				if (mcvGrace?.Remove(id) == true)
+					mcvPending.Remove(id);
 
 				mcvIssuer.ForgetToken(id);
 				if (mcvLeases.Holds(id))

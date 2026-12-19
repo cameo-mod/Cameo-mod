@@ -387,7 +387,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				mcvIssuer.CopyIds(mcvLadderScratch);
 				foreach (var id in mcvLadderScratch)
-					if (mcvIssuer.Flagged(id))
+					if (mcvIssuer.Flagged(id) && mcvGrace?.ContainsKey(id) != true)
 						McvLadderTrackOf(id).Want();
 			}
 
@@ -401,6 +401,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var budget = McvLadderCA.StepBudget(Info.McvLadderCellBudget);
 			foreach (var id in mcvLadderScratch)
 			{
+				if (mcvGrace?.ContainsKey(id) == true)
+				{
+					mcvLadder.Remove(id);
+					continue;
+				}
+
 				var track = mcvLadder[id];
 				var mcv = world.GetActorById(id);
 				if (mcv == null || mcv.IsDead || mcv.Owner != player || !mcv.Info.HasTraitInfo<MobileInfo>() || DeployProfile(mcv) is not { } profile)
