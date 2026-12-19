@@ -3917,6 +3917,9 @@ Player:
 		# HARV-LOSS-01 (row harv_rebuy_hold_01): after a truck loss, no replacement beyond the live count while no field is safe; trucks hold beside the refinery
 		# until the hold ends. Learned window harv.rebuy_hold_ticks (rank 406, prior 900).
 		HarvRebuyHold01: true
+		# HARV-DOCK-QUEUE-01 (row harv_dock_queue_retreat; PT1219, CM_01 ruling 12-19): a truck only queued in a dock reservation retreats under fire; a truck at its
+		# dock keeps the exemption for at most the learned harv.dock_patience_ticks (rank 419, prior 300).
+		HarvDockQueueRetreat: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24

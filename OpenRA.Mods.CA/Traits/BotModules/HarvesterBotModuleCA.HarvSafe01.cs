@@ -167,6 +167,7 @@ namespace OpenRA.Mods.CA.Traits
 				var cost = self.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 				harvLoss[key] = (DecayedLossAt(key, now, HarvDangerTicks()) + cost, now);
 				harvRetreatTick.Remove(self.ActorID);
+				HarvDockForget(self);
 				HarvSafeRow("harvester_lost", key, cost, 0);
 
 				// HARV-LOSS-01: a lost truck opens the rebuy hold for its learned window.
@@ -217,6 +218,10 @@ namespace OpenRA.Mods.CA.Traits
 				HarvSafeRefusal(self, "no_dock");
 				return false;
 			}
+
+			// HARV-DOCK-QUEUE-01 (row on): the episode response owns the dock cases; it stamps the cooldown only when it orders a move.
+			if (HarvDockQueueRowOn)
+				return HarvDockRetreat(bot, self, dockClientManager, now);
 
 			if (dockClientManager.ReservedHostActor != null)
 			{
