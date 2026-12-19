@@ -163,13 +163,13 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(OpenRA.Mods.CA.Traits.RefineryLearn.Resolve(null, EnemyEstimateKnobs.Hold, 20000, 750, 9000), Is.EqualTo(9000), "the prior is clamped too");
 		}
 
-		// Fable review 3eeb4a33 F4: no reader yet, so a release build installs no hook and creates no core.
+		// E1-d: the reader is live, so release runs the estimate too (Orchestrator ruling; Fable F4): a decision input is fog-honest in release.
 		[Test]
-		public void TheEstimateRunsOnlyInDevBuildsWhileThereIsNoReader()
+		public void TheEstimateRunsInReleaseBecauseItIsADecisionInput()
 		{
 			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
-			Assert.That(host, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\tconst bool DevBuild = true;\n#else\n\t\tconst bool DevBuild = false;\n#endif"));
-			Assert.That(host, Does.Contain("internal bool EstimateOn => DevBuild && info.EnemyEstimate;"));
+			Assert.That(host, Does.Not.Contain("DevBuild"), "release runs the estimate; only its timers and rows are DEV");
+			Assert.That(host, Does.Contain("internal bool EstimateOn => info.EnemyEstimate;"));
 			Assert.That(host, Does.Not.Contain("!info.EnemyEstimate"), "every gate reads EstimateOn");
 
 			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
