@@ -5200,6 +5200,7 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		FightQuoteOne: true
 		# ARMY-ONE-ISSUER-01 B1 (row sq_rank_enforce): a unit -> duty map in every build; the own-base defence leaves an ally defender in its squad (unless the core falls), the breaker never takes a defender, and a guard-lent unit serves only its own order (a closed order's lend goes back to the guard).
 		SqRankEnforce: true
 		# ARMY-ONE-ISSUER-01 B2 (row sq_one_issuer; needs SqRankEnforce): the order gate drops a SendUnitToAttack order for a unit a squad-manager duty holds (reason duty_held:<duty>); an idle pool unit passes.
@@ -5506,6 +5507,7 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		FightQuoteOne: true
 		# ARMY-ONE-ISSUER-01 B1 (row sq_rank_enforce): a unit -> duty map in every build; the own-base defence leaves an ally defender in its squad (unless the core falls), the breaker never takes a defender, and a guard-lent unit serves only its own order (a closed order's lend goes back to the guard).
 		SqRankEnforce: true
 		# ARMY-ONE-ISSUER-01 B2 (row sq_one_issuer; needs SqRankEnforce): the order gate drops a SendUnitToAttack order for a unit a squad-manager duty holds (reason duty_held:<duty>); an idle pool unit passes.
@@ -5808,6 +5810,7 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		FightQuoteOne: true
 		# ARMY-ONE-ISSUER-01 B1 (row sq_rank_enforce): a unit -> duty map in every build; the own-base defence leaves an ally defender in its squad (unless the core falls), the breaker never takes a defender, and a guard-lent unit serves only its own order (a closed order's lend goes back to the guard).
 		SqRankEnforce: true
 		# ARMY-ONE-ISSUER-01 B2 (row sq_one_issuer; needs SqRankEnforce): the order gate drops a SendUnitToAttack order for a unit a squad-manager duty holds (reason duty_held:<duty>); an idle pool unit passes.
@@ -6112,6 +6115,7 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		FightQuoteOne: true
 		# ARMY-ONE-ISSUER-01 B1 (row sq_rank_enforce): a unit -> duty map in every build; the own-base defence leaves an ally defender in its squad (unless the core falls), the breaker never takes a defender, and a guard-lent unit serves only its own order (a closed order's lend goes back to the guard).
 		SqRankEnforce: true
 		# ARMY-ONE-ISSUER-01 B2 (row sq_one_issuer; needs SqRankEnforce): the order gate drops a SendUnitToAttack order for a unit a squad-manager duty holds (reason duty_held:<duty>); an idle pool unit passes.
@@ -6416,6 +6420,7 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		FightQuoteOne: true
 		# ARMY-ONE-ISSUER-01 B1 (row sq_rank_enforce): a unit -> duty map in every build; the own-base defence leaves an ally defender in its squad (unless the core falls), the breaker never takes a defender, and a guard-lent unit serves only its own order (a closed order's lend goes back to the guard).
 		SqRankEnforce: true
 		# ARMY-ONE-ISSUER-01 B2 (row sq_one_issuer; needs SqRankEnforce): the order gate drops a SendUnitToAttack order for a unit a squad-manager duty holds (reason duty_held:<duty>); an idle pool unit passes.
@@ -6717,6 +6722,7 @@ Player:
 		TeamLeadBlobAll: true
 		# ARMY-BLOB-01 F1d (playtest 12-09B: the army fought in pieces): a due team push waits while the gathered blob is below the learned engage line (tier 1100 + 20 (r + 1) per mille, the F6d line) over the enemy it observes at the target; all-in never waits, the push bar timeout bounds the wait (row tl_engage_line).
 		TeamLeadEngageLine: true
+		FightQuoteOne: true
 		# ARMY-ONE-ISSUER-01 B1 (row sq_rank_enforce): a unit -> duty map in every build; the own-base defence leaves an ally defender in its squad (unless the core falls), the breaker never takes a defender, and a guard-lent unit serves only its own order (a closed order's lend goes back to the guard).
 		SqRankEnforce: true
 		# ARMY-ONE-ISSUER-01 B2 (row sq_one_issuer; needs SqRankEnforce): the order gate drops a SendUnitToAttack order for a unit a squad-manager duty holds (reason duty_held:<duty>); an idle pool unit passes.
