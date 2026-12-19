@@ -3052,3 +3052,18 @@ learnables:
         sample_floor: 1 game
         switch: protect_feed
         state: frozen_until_training_gate
+    scout.ore_age_interest_weight:
+        rank: 417
+        name: "Maximum scout interest for the age of a team-remembered valuable ore field, including seen-empty fields; age reaches full weight at 2500 ticks."
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs:ScoutBotModule
+        knob: OreAgeInterestWeight
+        bounds: min=0,max=3000,safety_floor=0,unit=interest
+        prior: 1000
+        feature_schema: S.scout_region,E.observed_ore_age,personality
+        credit_metric: scouting_ore_refresh_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: scout_ore_age
+        state: frozen_until_training_gate

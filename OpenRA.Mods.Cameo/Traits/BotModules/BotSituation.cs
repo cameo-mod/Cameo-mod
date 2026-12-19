@@ -319,6 +319,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"The engine's friendly counts are still subtracted (own and allied actors are always known). Decision input changes: an enemy nobody on the team has seen no longer counts, and a remembered one counts until the fog memory forgets it. With TeamMemory01 the team table serves; without it the bot's own table does. False = the harvester reads the engine counts as before.")]
 		public readonly bool HarvesterTeamCounts01 = false;
 
+		[Desc("BWM step 5 slice 8a (row fog_resource_view, capability; needs bwm_team_memory): the ore a bot plans on (expansion fields, harvester targets) is the team's remembered ore view: a cell counts only once any living member of the shared-vision team has seen it, with its last seen amount and age; the authored start ore of the map is known from tick 0. Off = the planner and the harvester read the live resource layer as before. Written once per team and tick, bounded, from the live layer only for cells a team member sees now.")]
+		public readonly bool FogResourceView01 = false;
+
 		[Desc("FOG-FROZEN-01: BotFogMemory remembers a frozen actor only if it is not Hidden (a visibility modifier hides the backing actor) and not Shrouded (no footprint cell explored yet). Both the per-owner walk and the shared snapshot apply it. False = the old walk, which also remembers those actors.")]
 		public readonly bool SkipHiddenShroudedFrozen = true;
 
@@ -1437,6 +1440,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				self.Info.TraitInfos<MasterAiBotModuleInfo>().ToList().IndexOf(info));
 			fogMemory = new BotFogMemory(player, info);
 			_ = ablateTeamLogMemory.Off(player, AblationIds.TeamLogMemory); // LATCH-LOAD-01: resolved at creation, never first from the logging path
+			_ = ablateFogResourceView.Off(player, AblationIds.FogResourceView); // LATCH-LOAD-01
 			influenceLayers = new BotInfluenceLayers(info);
 			costCountersInitialized = !player.World.IsLoadingGameSave;
 			lastDecisionTick = -Math.Max(1, info.DecisionInterval);
@@ -1454,9 +1458,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.TeamMemory01 || !player.IsBot || IsTraitDisabled)
 				return;
 
-			teamMember = TeamBrain.For(w, player).Board<TeamMemoryBoard>().Join(player, fogMemory);
+			var brain = TeamBrain.For(w, player);
+			teamMember = brain.Board<TeamMemoryBoard>().Join(player, fogMemory);
 			fogMemory.AttachTeam(teamMember);
+
+			// BWM step 5 slice 8a (row fog_resource_view; needs bwm_team_memory, so only a bot that joined the memory board): the team's ore table. The first join seeds the table (load time); the sweep runs at the first read of each tick.
+			if (Info.FogResourceView01 && teamMember != null)
+			{
+				teamResource = brain.Board<TeamResourceView>();
+				teamResource.Join(player);
+			}
 		}
+
+		TeamResourceView teamResource; // BWM step 5 slice 8a: null = row off, human, disabled, or the team memory not joined
+		AblationLatch ablateFogResourceView; // ABLATE-01 hook fog_resource_view
+
+		bool FogResourceViewOn => teamResource != null && !IsTraitDisabled && !ablateFogResourceView.Off(player, AblationIds.FogResourceView);
 
 		// Armed is also "served the last observation": a tick the board declined leaves this bot on its own table (the door follows fogMemory.TeamServing).
 		bool IBotTeamMemory.Armed => teamMember != null && !IsTraitDisabled && fogMemory.TeamServing;
@@ -1467,6 +1484,42 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			view = IsTraitDisabled || fogMemory == null ? null : fogMemory.HarvesterView(map, player.World.WorldTick);
 			return view != null;
+		}
+
+		bool IBotTeamMemory.TryResourceIndiceView(ResourceMapBotModule map, int index, out IndiceResourceView view)
+		{
+			view = default;
+			return FogResourceViewOn && teamResource.TryIndiceView(map, index, player.World.WorldTick, out view);
+		}
+
+		bool IBotTeamMemory.TryResourceAt(CPos cell, out string type, out int amount, out int ageTicks)
+		{
+			type = null;
+			amount = 0;
+			ageTicks = 0;
+			return FogResourceViewOn && teamResource.TryAt(cell, player.World.WorldTick, out type, out amount, out ageTicks);
+		}
+
+		bool IBotTeamMemory.TryResourceTypeNow(CPos cell, out string type, out int amount)
+		{
+			type = null;
+			amount = 0;
+			return FogResourceViewOn && teamResource.TryNow(cell, player.World.WorldTick, out type, out amount);
+		}
+
+		event System.Action<CPos> IBotTeamMemory.ResourceBeliefChanged
+		{
+			// No joined view (row off, human, disabled, board declined) = no belief to follow: a subscriber is simply never called (its wrapper answers live).
+			add
+			{
+				if (teamResource != null)
+					teamResource.BeliefChanged += value;
+			}
+			remove
+			{
+				if (teamResource != null)
+					teamResource.BeliefChanged -= value;
+			}
 		}
 
 		bool IBotTeamMemory.TryKnownSiteCounts(ResourceMapBotModule map, int index, out int ownUnit, out int ownBase, out int neighbourCount, out int nearbyUnit, out int nearbyBase)
@@ -2084,7 +2137,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// is zone-backed, else from the resource map's sites.
 			if (Info.UseInfluenceLayers)
 				influenceLayers.Refresh(regions, ownActors, zoneTopology,
-					player.PlayerActor.TraitsImplementing<ResourceMapBotModule>().FirstEnabledTraitOrDefault(), tick);
+					player.PlayerActor.TraitsImplementing<ResourceMapBotModule>().FirstEnabledTraitOrDefault(), tick, this);
 
 			// UT-1 (AI_DEEP_RESEARCH.md §5.1): fold this snapshot into the bipolar posture
 			// axes. Every input is fog-honest — enemy figures are the remembered profile

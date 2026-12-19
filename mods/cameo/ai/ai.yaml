@@ -4615,6 +4615,8 @@ Player:
 		TeamLogMemory01: true
 		# BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts, neutral; co-armed with bwm_team_memory): the harvester's enemy counts per resource-map indice come from remembered enemy records (the team table, else the bot's own table) instead of the live engine counts; an enemy nobody on the team has seen no longer counts. Off = the engine counts. Pinned in TeamHarvesterCountsTest.
 		HarvesterTeamCounts01: true
+		# BWM step 5 slice 8a (row fog_resource_view, capability; needs bwm_team_memory): the ore the planner and the harvester plan on is the team's remembered ore view (cells a team member has seen; authored start ore known). Off = the live resource layer.
+		FogResourceView01: true
 		StalemateUrgencyEnabled: true
 		RaidFailuresBeforeDormant: 2
 		RequiresCondition: genericbot
@@ -4682,6 +4684,7 @@ Player:
 		EmergencyKeepsPersonality: true
 		EmergencyLossArmyPct: 25
 	ScoutBotModule:
+		ScoutOreAgeEnabled: true # scout_ore_age capability
 		RegionCooloffEnabled: true # ARM-DORMANT-01: switch group scout_region_cooloff
 		LookUnitEnabled: true # ARM-DORMANT-01: switch group scout_look_unit
 		RequiresCondition: genericbot
@@ -4750,6 +4753,8 @@ Player:
 		CrawlAdvanceSearch: true
 		# crawl_target_sticky (CRAWL-LONG-01, Opus 11-25): a started crawl keeps its target until reached, invalid or parked (no flip on a re-pick).
 		CrawlTargetSticky: true
+		# BWM step 5 slice 8b follow-up (row fog_resource_sites, capability; needs fog_resource_view): the refinery fallback scan reads ore live where a team member sees the cell, else as remembered.
+		FogResourceSites: true
 		# crawl_ally_anchor (BS-03 c9 port, light team crawl, Opus V08G): with allybuild on, allied yards are crawl anchors and allied buildable-area buildings join the crawl frontier.
 		CrawlAllyAnchor: true
 		# crawl_sticky_expiry (Opus V08G ruling a): a committed crawl target is released and parked after 3000 ticks without frontier progress, for any reason.
@@ -7095,6 +7100,8 @@ Player:
 		FogObservedDefenceTarget: true
 		# S6-4 (BWM step 5 slice 6, row fog_defence_centre): a hit own building sets the defence centre at its own position; the attacker's position only while visible. genericbot only.
 		FogHonestDefenceCentre: true
+		# BWM step 5 slice 8b (row fog_resource_sites, capability; needs fog_resource_view): the base builder reads ore live where a team member sees it now, else from the team's memory. genericbot only.
+		FogResourceSites: true
 		# CONSOLIDATE-01 C9 (X6, row ub_refinery_pause_opening): the no-refinery unit-production pause applies only until the first refinery has stood; a bot that loses its refineries keeps building units.
 		RefineryPauseOpeningOnly: true
 		# BASE-FIX-02 (AUDIT_BASE_01): ready_watchdog_all (75 ticks), pb_nospace_ban (3000 ticks), pb_refinery_safety_all_claims; genericbot only.

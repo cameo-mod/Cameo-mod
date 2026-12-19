@@ -243,6 +243,52 @@ namespace OpenRA.Mods.CA.Traits
 				teamMemory.TryEnemyIndiceView(resourceMapModule, out enemyView);
 		}
 
+		// BWM step 5 slice 8a (row fog_resource_view): the ONE door for a field's ore cells and centre. With the row on (the team memory serves a view) they are what the team remembers; otherwise the engine's live
+		// resource-map values exactly as before. No other line of the indice scans below reads ResourceCellsCount / ResourceCellsCenter.
+		void ResolveTeamMemory()
+		{
+			if (!teamMemoryResolved)
+			{
+				teamMemory = player.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
+				teamMemoryResolved = true;
+			}
+		}
+
+		// BWM step 5 slice 8a: with the row on, an ore cell is a harvest target only where the team remembers ore (the authored start ore is known; a regrown cell no one has seen is not). Row off: every cell, as before.
+		bool CellOreKnown(CPos cell) =>
+			teamMemory == null || !teamMemory.TryResourceAt(cell, out _, out var amount, out _) || amount > 0;
+
+		// BWM step 5 slice 8a: the annulus reads of a field's cells. Row on: a valuable cell is one the team remembers valuable ore on; row off (or the view not serving): the live layer, as before.
+		bool ValuableOreCell(CPos cell)
+		{
+			ResolveTeamMemory();
+			if (teamMemory != null && teamMemory.TryResourceAt(cell, out var type, out var amount, out _))
+				return amount > 0 && type != null && resourceMapModule.Info.ValuableResourceTypes.Contains(type);
+
+			return resourceMapModule.Info.ValuableResourceTypes.Contains(resourceLayer.GetResource(cell).Type);
+		}
+
+		void FieldOre(ResourceIndice indice, out int cells, out CPos centre)
+		{
+			ResolveTeamMemory();
+			if (teamMemory != null
+				&& teamMemory.TryResourceIndiceView(resourceMapModule, indice.IndiceIndex.Y * resourceMapModule.GetIndiceColumnCount() + indice.IndiceIndex.X, out var view))
+			{
+				cells = view.Cells;
+				centre = view.Centre;
+				return;
+			}
+
+			cells = indice.ResourceCellsCount;
+			centre = indice.ResourceCellsCenter;
+		}
+
+		int FieldCells(ResourceIndice indice)
+		{
+			FieldOre(indice, out var cells, out _);
+			return cells;
+		}
+
 		// The own-indice test: raw enemy counts above 0 (no friendly subtraction), as the engine's.
 		bool IndiceHasEnemy(ResourceIndice indice, int index) =>
 			enemyView != null ? enemyView.OwnEnemyPresent(index) : indice.EnemyBaseCount > 0 || indice.EnemyUnitCount > 0;
@@ -771,13 +817,14 @@ namespace OpenRA.Mods.CA.Traits
 			for (var i = 0; i < resourceMapModule.GetIndicesLength(); i++)
 			{
 				var baseIndice = resourceMapModule.GetIndice(i);
+				FieldOre(baseIndice, out var fieldCells, out var fieldCentre);
 
 				// Initial attraction is indiceSideLengthSquare >> 5
 				var attraction = indiceSideLengthSquare >> 5;
 
-				attraction += baseIndice.ResourceCellsCount - baseIndice.PlayerHarvetserCount * Info.ResourceCellsPerHarvester;
+				attraction += fieldCells - baseIndice.PlayerHarvetserCount * Info.ResourceCellsPerHarvester;
 
-				var lackHarvs = attraction > 0 ? attraction / Info.ResourceCellsPerHarvester : (attraction == 0 && baseIndice.ResourceCellsCount > 0 ? 1 : -1);
+				var lackHarvs = attraction > 0 ? attraction / Info.ResourceCellsPerHarvester : (attraction == 0 && fieldCells > 0 ? 1 : -1);
 
 				// Reduce the attraction of resource cells count
 				attraction >>= 1;
@@ -814,8 +861,8 @@ namespace OpenRA.Mods.CA.Traits
 					unsafeField = IndiceUnsafe(baseIndice);
 				}
 
-				if (!saturated && !unsafeField && baseIndice.ResourceCellsCount > 0 && attraction > 0 && lackHarvs > 0)
-					lackHarvesterIndices.Add((attraction, lackHarvs, baseIndice.ResourceCellsCenter, baseIndice.PlayerHarvetserCount));
+				if (!saturated && !unsafeField && fieldCells > 0 && attraction > 0 && lackHarvs > 0)
+					lackHarvesterIndices.Add((attraction, lackHarvs, fieldCentre, baseIndice.PlayerHarvetserCount));
 
 				var effectiveLack = surplusHarvs > 0 ? Math.Min(lackHarvs, -surplusHarvs) : lackHarvs;
 				if (unsafeField)
@@ -855,7 +902,7 @@ namespace OpenRA.Mods.CA.Traits
 					var needHarvs = HarvesterFieldCap.Need(lackHarvs, harvCount, Info.MaxHarvestersPerResourceIndice);
 
 					var nearbyResources = world.Map.FindTilesInAnnulus(resourceCenter, 0, resourceMapModule.GetIndiceScanRadius())
-					.Where(c => resourceMapModule.Info.ValuableResourceTypes.Contains(resourceLayer.GetResource(c).Type)
+					.Where(c => ValuableOreCell(c)
 					&& (harvesters[0].Location - resourceCenter).LengthSquared >= (c - harvesters[0].Location).LengthSquared).ToArray();
 
 					if (nearbyResources.Length <= 0 || needHarvs <= 0)
@@ -950,17 +997,18 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var indice = resourceMapModule.GetIndice(i);
 				indiceLookup[indice.IndiceIndex] = i;
-				cellsCount[i] = indice.ResourceCellsCount;
-				centers[i] = indice.ResourceCellsCenter;
+				FieldOre(indice, out var fieldCells, out var fieldCentre);
+				cellsCount[i] = fieldCells;
+				centers[i] = fieldCentre;
 				reserved[i] = indice.PlayerRefineryCount > 0
-					? HarvesterLogistics.Reservation(indice.ResourceCellsCount, cellsPerHarvester, cap)
+					? HarvesterLogistics.Reservation(fieldCells, cellsPerHarvester, cap)
 					: 0;
 				unmetReservation[i] = Math.Max(0, reserved[i] - indice.PlayerHarvetserCount);
 
 				// Same attraction arithmetic as the classic scan.
 				var attraction = indiceSideLengthSquare >> 5;
-				attraction += indice.ResourceCellsCount - indice.PlayerHarvetserCount * cellsPerHarvester;
-				var lack = attraction > 0 ? attraction / cellsPerHarvester : (attraction == 0 && indice.ResourceCellsCount > 0 ? 1 : -1);
+				attraction += fieldCells - indice.PlayerHarvetserCount * cellsPerHarvester;
+				var lack = attraction > 0 ? attraction / cellsPerHarvester : (attraction == 0 && fieldCells > 0 ? 1 : -1);
 				attraction >>= 1;
 
 				if (indice.PlayerRefineryCount <= 0 && lack > 0)
@@ -979,7 +1027,7 @@ namespace OpenRA.Mods.CA.Traits
 					attraction += indiceSideLengthSquare;
 
 				deficit[i] = Math.Max(unmetReservation[i], Math.Max(0, lack));
-				if (indice.ResourceCellsCount > 0 && deficit[i] > 0 && attraction > 0)
+				if (fieldCells > 0 && deficit[i] > 0 && attraction > 0)
 					candidates.Add((i, attraction));
 			}
 
@@ -1053,7 +1101,7 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 					var cells = world.Map.FindTilesInAnnulus(centers[index], 0, scanRadius)
-						.Where(c => resourceMapModule.Info.ValuableResourceTypes.Contains(resourceLayer.GetResource(c).Type))
+						.Where(c => ValuableOreCell(c))
 						.OrderBy(c => (c - actor.Location).LengthSquared)
 						.ThenBy(c => c.X).ThenBy(c => c.Y)
 						.ToList();
@@ -1168,10 +1216,12 @@ namespace OpenRA.Mods.CA.Traits
 			// Prefer resource nearby to the nearest drop off point, otherwise scan from the current location.
 			var scanFromActor = harv.DockClientManager.ClosestDock(null, ignoreOccupancy: true)?.Actor ?? actor;
 
+			ResolveTeamMemory();
 			var targets = resourceTypesByCell
 				.Where(kvp =>
 					harv.Harvester.Info.Resources.Contains(kvp.Value) &&
-					claimLayer.CanClaimCell(actor, kvp.Key))
+					claimLayer.CanClaimCell(actor, kvp.Key) &&
+					CellOreKnown(kvp.Key))
 				.Select(kvp => kvp.Key);
 
 			// Cameo (field spread): steer idle harvesters away from resource indices already at

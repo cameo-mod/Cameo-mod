@@ -154,6 +154,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"(taken, claimed, yielded to an ally, out of the field list) or the crawl_advance_only park fires; a better score elsewhere does not flip it. Needs DriveBaseCrawl. False = the target is re-picked every plan.")]
 		public readonly bool CrawlTargetSticky = false;
 
+		[Desc("BWM step 5 slice 8b follow-up (row fog_resource_sites, capability; needs fog_resource_view): the refinery fallback scan reads each cell's ore as the team can know it now (live where a member sees it, else remembered) instead of the live resource layer.",
+			"False = the live layer.")]
+		public readonly bool FogResourceSites = false;
+
 		[Desc("crawl_ally_anchor (BS-03 c9 port, light team crawl): with the lobby option allybuild on, the visible allied construction yards are crawl anchors next to our own yards (the crawl cap and the",
 			"target choice measure from the nearest of them) and the allied buildable-area buildings join the frontier the crawl closes on the aim from. Needs CrawlAdvanceOnly. False = own yards and own frontier only.")]
 		public readonly bool CrawlAllyAnchor = false;
@@ -1297,6 +1301,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly OpenRA.Player player;
 		readonly Dictionary<int, int> initialCells = new();
 		readonly Dictionary<int, CPos> initialCenters = new();
+
+		// BWM step 5 slice 8a (row fog_resource_view): the bot's team-memory door, resolved once; null when the bot has none (the live resource layer is read).
+		IBotTeamMemory fogResourceSeam;
+		bool fogResourceSeamResolved;
+
+		AblationLatch ablateFogResourceSites; // ABLATE-01 hook fog_resource_sites (shared id with the base builder)
+		bool FogResourceSitesOn => Info.FogResourceSites && !IsTraitDisabled && !ablateFogResourceSites.Off(player, AblationIds.FogResourceSites);
+
+		IBotTeamMemory FogResourceViewSeam()
+		{
+			if (!fogResourceSeamResolved)
+			{
+				fogResourceSeamResolved = true;
+				fogResourceSeam = player.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
+			}
+
+			return fogResourceSeam;
+		}
 		readonly Queue<(int Tick, int Earned)> income = new();
 
 		ResourceMapBotModule resourceMap;
@@ -2329,8 +2351,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var allyBuild = mapBuildRadius != null && mapBuildRadius.AllyBuildRadiusEnabled;
 			var fpExtent = FootprintExtent(bi);
 			var valuable = resourceMap?.Info.ValuableResourceTypes;
-			resourceLayer ??= world.WorldActor.TraitOrDefault<IResourceLayer>();
-			var layer = resourceLayer;
+			var layer = FallbackResourceLayer();
 
 			// Every dock counts (nexus/hatchery/assimilator carry several DockHost traits); no
 			// DockHost falls back to the zero offset — the identical rule LawRefineryPlacement uses.
@@ -2485,9 +2506,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			fallbackEventsWired = true;
 			world.ActorMap.CellUpdated += FallbackDirtyCell;
 			world.Map.CustomTerrain.CellEntryChanged += FallbackDirtyCell;
-			resourceLayer ??= world.WorldActor.TraitOrDefault<IResourceLayer>();
-			if (resourceLayer != null)
-				resourceLayer.CellChanged += FallbackResourceDirty;
+			var fallbackLayer = FallbackResourceLayer();
+			if (fallbackLayer != null)
+				fallbackLayer.CellChanged += FallbackResourceDirty;
+
+			// A belief-only change (a cell newly seen differs from what the team remembered) raises no live CellChanged: the believed-ore channel marks the same cell dirty.
+			if (Info.FogResourceSites && FogResourceViewSeam() is { } beliefSeam)
+				beliefSeam.ResourceBeliefChanged += FallbackDirtyCell;
+		}
+
+		// Slice 8b follow-up: the fallback scan's resource layer, wrapped once so its reads follow the team's ore belief while row fog_resource_sites is armed (the live layer otherwise).
+		IResourceLayer FallbackResourceLayer()
+		{
+			if (resourceLayer == null)
+			{
+				var live = world.WorldActor.TraitOrDefault<IResourceLayer>();
+				resourceLayer = live != null && Info.FogResourceSites ? new FogResourceLayer(live, player, () => FogResourceSitesOn) : live;
+			}
+
+			return resourceLayer;
 		}
 
 		void FallbackDirtyCell(CPos cell)
@@ -4956,7 +4993,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
 			{
 				var field = resourceMap.GetIndice(i);
-				if (!FieldPresent(field != null, field?.ResourceCellsCount ?? 0, initialCells.ContainsKey(i)))
+
+				// BWM step 5 slice 8a (row fog_resource_view): with the row on, the field's cells and centre are what the team remembers (the authored start value until a member sees the field again), not the live
+				// resource layer; a field nobody has seen empty is still there. Row off or no team memory: the live values, as before.
+				var liveCells = field?.ResourceCellsCount ?? 0;
+				var liveCenter = field != null ? field.ResourceCellsCenter : default;
+				if (field != null && FogResourceViewSeam() is { } resourceSeam && resourceSeam.TryResourceIndiceView(resourceMap, i, out var seenView))
+				{
+					liveCells = seenView.Cells;
+					liveCenter = seenView.Centre;
+				}
+
+				if (!FieldPresent(field != null, liveCells, initialCells.ContainsKey(i)))
 				{
 					NoteCrawlGoalDrop(i, CrawlLostCause.Depleted);
 					HoldCrawlGoalDrop(i, CrawlLostCause.Depleted);
@@ -4967,15 +5015,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// fixes its value; depletion under the fog is never read (EX-1 adds depletion that was seen).
 				if (!initialCells.TryGetValue(i, out var value))
 				{
-					initialCells[i] = value = field.ResourceCellsCount;
-					initialCenters[i] = field.ResourceCellsCenter;
+					initialCells[i] = value = liveCells;
+					initialCenters[i] = liveCenter;
 				}
 
 				// The centre drifts as the field depletes (the resource map recomputes it every scan), so a refinery near
 				// either the current or the first-seen centre claims it; otherwise a claimed field could look free again.
 				// EX-2d: fully depleted fields report a degenerate live centre — score/aim at the remembered
 				// first-seen centre instead (the field regrows; its location does not move).
-				var center = EffectiveCenter(field.ResourceCellsCount, field.ResourceCellsCenter, initialCenters[i]);
+				var center = EffectiveCenter(liveCells, liveCenter, initialCenters[i]);
 				var claimed = gridRefineries != null
 					? gridRefineries.AnyWithin(center, claimRadiusSquared) || gridRefineries.AnyWithin(initialCenters[i], claimRadiusSquared)
 					: Claimed(center, refineryCells, Info.ClaimRadiusCells)

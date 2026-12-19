@@ -39,6 +39,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			_ = ablateCrawlParityProduction.Off(player, AblationIds.CrawlParityProductionExempt);
 			_ = ablateTeamClaims.Off(player, AblationIds.BwmTeamClaims);
 			_ = ablateCrawlGoalBoard.Off(player, AblationIds.CrawlGoalClaimBoard);
+			_ = ablateFogResourceSites.Off(player, AblationIds.FogResourceSites);
 			allyBuildEnabled ??= world.WorldActor.TraitOrDefault<MapBuildRadius>()?.AllyBuildRadiusEnabled ?? false;
 		}
 	}
