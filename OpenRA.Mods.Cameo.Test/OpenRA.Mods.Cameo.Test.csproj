@@ -11,6 +11,8 @@
   <!-- CrawlAdvanceSearchTest.cs is a pinned file. It stays on disk, unedited, and is removed from the build here: its successor CrawlAdvanceSearchTest02.cs carries every assertion (Orchestrator ruling, option b). -->
   <ItemGroup>
     <Compile Remove="CrawlAdvanceSearchTest.cs" />
+    <!-- Superseded by TeamResourceBoardCapacityTest.cs. Keep the pinned source bytes. -->
+    <Compile Remove="TeamResourceBoardTest.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- Superseded by PerfUbSharedQueuesLifetimeTest.cs. Keep the pinned source bytes. -->
