@@ -502,6 +502,15 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs only the live long-range opportunity, not the expansion cash. The delay, the opportunity and the single-MCV checks stay. Gated by SwitchCondition; row mcv_paygo_no_cash.")]
 		public readonly bool McvPaygoNoCash = false;
 
+		[Desc("MCV-PROMO-GATE-01 (PT1217_USER_VS_BOT_01 row 7; row mcv_promo_gate_01): an EXPANSION MCV (a construction yard stands) starts only with the mobile army at the ",
+			"learned floor ub.upg_army_floor and a spare factory (a second producer, or the only one idle); after the learned max hold one may start. The no-yard rebuild is ",
+			"never held. Promotion half: items that spend a player point are ordered only while the points exceed the point items queued or ordered, and an unlock only ",
+			"while a producer of a unit it unlocks stands (the same max hold exits); the unlock whose units the army mix weights most goes first. Gated by SwitchCondition. Off = as before.")]
+		public readonly bool McvPromoGate = false;
+
+		[Desc("MCV-PROMO-GATE-01: the prior of the learned knob ub.mcv_gate_max_hold (ticks an expansion MCV may be held before one starts).")]
+		public readonly int McvGateMaxHoldTicks = 4500;
+
 		[Desc("HARV-01: harvesters per refinery in both directions (HarvesterTarget). Below the target (HarvesterTargetPerRefinery, 2 by the binding rule,",
 			"per refinery) with the bank at HarvesterTargetMinCash, a harvester starts first, before the pause votes, cash floor and army mix. At the cap (target +",
 			"HarvesterCapSlackPerRefinery per refinery) no harvester type is built on any path. Gated by SwitchCondition; row hv_harvester_target.")]
@@ -1317,6 +1326,11 @@ namespace OpenRA.Mods.CA.Traits
 			// UB-PICK-FU-01 (c): the aircraft and Buildable facts of every actor type are read once here, at load; the ruleset is fixed for a game.
 			foreach (var info in self.World.Map.Rules.Actors.Values)
 				aircraftTypeFacts[info] = new AircraftTypeFacts(info.TraitInfoOrDefault<AircraftInfo>() != null, info.HasTraitInfo<BuildableInfo>());
+
+			// MCV-PROMO-GATE-01: the unlock index of the promotion half is static and built here, at load.
+			if (Info.McvPromoGate)
+				PromoGateIndex(self.World.Map.Rules);
+
 			compositionProvider = self.TraitsImplementing<IBotEnemyCompositionProvider>().FirstOrDefault();
 			leadProviders = self.TraitsImplementing<IBotPersonalityLeadProvider>().ToArray();
 			compositionsModule = Info.UseCompositions ? self.World.WorldActor.TraitOrDefault<UnitCompositionsBotModule>() : null;
@@ -2157,6 +2171,12 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var pendingName in upgradeDone.PendingNames)
 					inProduction.Add(pendingName);
 
+			// MCV-PROMO-GATE-01 (row mcv_promo_gate_01): on a queue whose items spend a player point, the free slots are capped by the points not yet
+			// committed to queued or ordered point items, and an unlock is admitted only while a producer of a unit it unlocks stands (ruling A).
+			var promoOn = McvPromoGateOn;
+			if (promoOn)
+				PromoVisitBegin();
+
 			var paused = requestPause.Any(rp => rp.IsTraitEnabled() && rp.PauseUnitProduction && rp is not IBotItemAwareUnitCap);
 			foreach (var category in Info.UpgradeServiceQueues)
 			{
@@ -2172,12 +2192,29 @@ namespace OpenRA.Mods.CA.Traits
 					if (slots <= 0)
 						continue;
 
+					var spender = promoOn ? PromoSpender(queue) : null;
+					var promoPoints = 0;
+					var promoHeld = 0;
+					var promoAdmitted = 0;
+					var promoExit = false;
+					if (spender != null)
+					{
+						promoPoints = spender.Points;
+						slots = Math.Min(slots, PromoBudget(spender));
+						if (slots <= 0)
+						{
+							PromoQueueEnd(promoPoints, 0, 0, false);
+							continue;
+						}
+					}
+
 					var shares = GetUnitsToBuildForCategory(queue.Info.Type);
 					for (; slots > 0; slots--)
 					{
 						var candidates = new List<UpgradeServiceCA.Candidate>();
 						var infos = new List<ActorInfo>();
 						var byName = new Dictionary<string, ActorInfo>(StringComparer.Ordinal);
+						var heldThisPass = 0; // MCV-PROMO-GATE-01: each slot pass reads the same items; the queue's held count is the largest pass
 						foreach (var item in queue.BuildableItems())
 						{
 							if (!ShouldBuild(item.Name, true, queue.Info.Type))
@@ -2197,6 +2234,27 @@ namespace OpenRA.Mods.CA.Traits
 							// UPGRADE-GATE-01: a paid item the gate holds is not offered (one at a time, army floor, affordability); free items always pass.
 							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost))
 								continue;
+
+							// MCV-PROMO-GATE-01 ruling A: a point item with no standing producer of a unit it unlocks is held (the learned max hold exits);
+							// an admitted one is weighted by the army-mix weight of the units it unlocks, and that weight alone orders the point items (Since 0).
+							if (spender != null && spender.Spends(item.Name))
+							{
+								if (upgradeDone.IsPending(item.Name))
+									continue; // already ordered: it holds its point in the budget and is never ordered twice (also with upg_once_registry off)
+
+								var verdict = PromoUnlockVerdict(item.Name, out var unlockWeight);
+								if (verdict == McvPromoGateCA.Verdict.Held)
+								{
+									promoHeld = Math.Max(promoHeld, ++heldThisPass);
+									continue;
+								}
+
+								promoExit |= verdict == McvPromoGateCA.Verdict.Exit;
+								candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost, unlockWeight, 0));
+								infos.Add(item);
+								byName[item.Name] = item;
+								continue;
+							}
 
 							candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost,
 								shares != null && shares.TryGetValue(item.Name, out var w) ? Math.Max(w, 0) : -1, onceOn ? upgradeDone.Since(item.Name) : 0));
@@ -2221,12 +2279,26 @@ namespace OpenRA.Mods.CA.Traits
 						AIUtils.BotDebug("AI: {0} upgrade service starts {1} in {2}.", player, item2.Name, queue.Info.Type);
 						if (gateOn)
 							UpgradeGateStarted(item2.Name, candidates[index].Cost);
+
+						if (spender != null && spender.Spends(item2.Name))
+						{
+							promoAdmitted++;
+							PromoStarted();
+							if (promoBudget <= 0)
+								break; // the last free point is committed; the next visit reads the queue again
+						}
 					}
+
+					if (spender != null)
+						PromoQueueEnd(promoPoints, promoHeld, promoAdmitted, promoExit);
 				}
 			}
 
 			if (gateOn)
 				UpgradeGateEnd();
+
+			if (promoOn)
+				PromoVisitEnd();
 		}
 
 		void TryBuildOpeningDefense(IBot bot)

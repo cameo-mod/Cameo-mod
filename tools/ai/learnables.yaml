@@ -916,6 +916,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+    ub.mcv_gate_max_hold:
+        rank: 366
+        name: Ticks an expansion MCV or a promotion unlock may be held before it may start (MCV-PROMO-GATE-01, ablation row mcv_promo_gate_01; PT1217_USER_VS_BOT_01 row 7; the decay-or-exit of the army-floor/spare-factory MCV gate and of the producer-stands unlock gate; rank issued by the Orchestrator 12-18; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.McvPromoGate01.cs:UnitBuilderBotModuleCA; BotModuleLogic/McvPromoGate01.cs:McvPromoGateCA
+        knob: McvGateMaxHoldTicks
+        bounds: min=750,max=18000,safety_floor=750,unit=ticks
+        prior: 4500
+        feature_schema: S.army_value,S.own.production_buildings,S.expansions,S.promotion_points,E.seen_threat,personality
+        credit_metric: expansion_survival_and_unlock_use_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
 
     harv.value_per_refinery:
         rank: 54
@@ -2856,7 +2871,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: tactical_jump
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     air.tactical_jump_share_permille:
         rank: 376
         name: "Permille: the share of the squad's value that must be able to jump, else nobody jumps (AIR-TACTICAL-JUMP-01, rank 376; design prior, not measured)"
@@ -2871,4 +2886,4 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: tactical_jump
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate

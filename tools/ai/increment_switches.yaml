@@ -101,6 +101,7 @@ effect_classes:
   yuri_harv_count_01: restraint       # YURI-HARV-COUNT-01: harvesters counted by trait; a spawner refinery (deployed miner) fills its refinery slot and full harvester quota, its slaves are free (USER 12-18); no foreign-faction request; restraint under M13: a higher live count can hold a harvester the old list count would have requested
   harv_rebuy_hold_01: restraint       # HARV-LOSS-01: after a truck loss, no replacement truck beyond the live count while no field is safe, and the trucks hold beside their refinery until the hold ends (restraint: it withholds a truck the quota would buy)
   harv_safe_01: restraint            # HARV-SAFE-01 (PT1217 row 6): harvesters avoid unsafe fields (attacked in the danger window, remembered threat, decayed rebuild losses >= field value), retreat per harvester when attacked, an attack evacuates the field once; restraint under M13: an unsafe field is refused to a harvester the old choice would have sent there
+  mcv_promo_gate_01: restraint         # MCV-PROMO-GATE-01 (PT1217 row 7): an expansion MCV waits for the army floor and a spare factory; point items (promotions) are ordered only while points exceed the queued and ordered ones, and an unlock waits for a standing producer of a unit it unlocks; the learned max hold exits; restraint under M13: it holds MCVs and unlocks the old code started
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
   bq_order_01: restraint               # BQ-ORDER-01: a wanted production building (first barracks, or Surplus with none in flight) holds the crawl link back in the Building queue until it is in flight or the learned window ends (M13: withholds a link = restraint)
   econ_headroom_01: capability          # PROD-OPENER-01: income plus the spendable bank share against what the busy unit queues spend opens Surplus, so new production starts in Balanced too (M13: adds production = capability)
@@ -1057,6 +1058,9 @@ groups:
   ub_capturer_rearm:                 # ENG-REARM-01 (PT1214-ENG). Needs UnitRoll (armed in ai.yaml, no group); without it the row is inert. Off = the first-copy flag of a capturer type stays a lifetime flag (one engineer, never replaced).
     UnitBuilderBotModuleCA:
       CapturerRearm: true
+  mcv_promo_gate_01:                 # MCV-PROMO-GATE-01 (PT1217_USER_VS_BOT_01 section 7 row 7; Orchestrator rulings 12-18 Q1 = A, Q2). The MCV half needs McvPaygo (armed in ai.yaml); the no-yard rebuild is never held. Off = expansion MCVs and promotion unlocks start as before.
+    UnitBuilderBotModuleCA@generic:
+      McvPromoGate: true
   harv_safe_01:                      # HARV-SAFE-01 (PT1217_USER_VS_BOT_01 section 7 row 6; Orchestrator scope 12-18 after the USER ruling: no refinery placement change). Needs ResourceMapBotModule (genericbot has it). Off = the old attack response and field choice.
     HarvesterBotModuleCA@generic:
       HarvesterSafety: true
