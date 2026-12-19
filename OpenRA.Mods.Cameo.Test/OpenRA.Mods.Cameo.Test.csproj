@@ -8,6 +8,10 @@
   <PropertyGroup Condition="'$(CameoDevLogging)' != 'true'">
     <DefineConstants>$(DefineConstants);CAMEO_DEV_TEST_COMPILE</DefineConstants>
   </PropertyGroup>
+  <!-- CrawlAdvanceSearchTest.cs is a pinned file. It stays on disk, unedited, and is removed from the build here: its successor CrawlAdvanceSearchTest02.cs carries every assertion (Orchestrator ruling, option b). -->
+  <ItemGroup>
+    <Compile Remove="CrawlAdvanceSearchTest.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../OpenRA.Mods.CA/OpenRA.Mods.CA.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Cameo/OpenRA.Mods.Cameo.csproj" />
