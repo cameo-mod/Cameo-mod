@@ -21,17 +21,38 @@ namespace OpenRA.Mods.CA.Traits.BotModules
 	public static class SquadOrderDoor
 	{
 #if CAMEO_DEV_LOGGING
-		static readonly Dictionary<(string File, int Line), int> DevIssuedCounts = new();
+		// DEV only (S1b): the orders issued at one site for one seat. FirstTick and LastTick are the world ticks of the first and the last order.
+		public sealed class DevSiteTally
+		{
+			public int Issued;
+			public int FirstTick;
+			public int LastTick;
+		}
+
+		static readonly Dictionary<(OpenRA.Player Seat, string File, int Line), DevSiteTally> DevIssuedCounts = new();
 
 		public static void Issue(IBot bot, Order order, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 		{
-			DevIssuedCounts.TryGetValue((file, line), out var n);
-			DevIssuedCounts[(file, line)] = n + 1;
+			var key = (bot.Player, file, line);
+			var tick = bot.Player.PlayerActor.World.WorldTick;
+			if (!DevIssuedCounts.TryGetValue(key, out var tally))
+			{
+				tally = new DevSiteTally { FirstTick = tick };
+				DevIssuedCounts[key] = tally;
+			}
+
+			tally.Issued++;
+			tally.LastTick = tick;
 			bot.QueueOrder(order);
 		}
 
-		// DEV only: orders issued per (caller file, caller line) since the process started. The S1b row writer must snapshot and reset it per game.
-		public static IReadOnlyDictionary<(string File, int Line), int> DevIssued => DevIssuedCounts;
+		// DEV only: returns the tallies since the last take and clears them. The S1b row writer takes them once per game, at game over.
+		public static Dictionary<(OpenRA.Player Seat, string File, int Line), DevSiteTally> DevTakeAndReset()
+		{
+			var taken = new Dictionary<(OpenRA.Player Seat, string File, int Line), DevSiteTally>(DevIssuedCounts);
+			DevIssuedCounts.Clear();
+			return taken;
+		}
 #else
 		public static void Issue(IBot bot, Order order) => bot.QueueOrder(order);
 #endif

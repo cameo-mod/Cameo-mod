@@ -43,7 +43,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(door, "bot.QueueOrder(order);"), Is.EqualTo(2), "one queue call in the DEV overload, one in the release overload");
 			Assert.That(door, Does.Contain("[CallerFilePath] string file = \"\""), "the DEV site id comes from the caller's file, at compile time");
 			Assert.That(door, Does.Contain("[CallerLineNumber] int line = 0"));
-			Assert.That(door, Does.Contain("DevIssuedCounts.TryGetValue((file, line), out var n);"), "the DEV key is the (file, line) tuple, no string per order");
+			Assert.That(door, Does.Contain("var key = (bot.Player, file, line);"), "the DEV key is the (seat, file, line) tuple, no string per order");
+			Assert.That(door, Does.Contain("DevIssuedCounts.TryGetValue(key, out var tally);"));
 		}
 
 		[Test]

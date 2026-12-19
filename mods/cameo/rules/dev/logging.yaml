@@ -11,6 +11,7 @@ World:
 	InfantryRejectCsvWriterDev:
 	AiPlacementLogWriterDev:
 	RaidHarvLogWriterDev:
+	SquadOrderSiteWriterDev:
 	AblationProviderDev:
 	LearnAllExposureWriterDev:
 	# SIM-AGG-01 (engine trait, needs an engine that has SimAggregator): per-window simulation time by pass and trait type,
