@@ -61,6 +61,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var glue = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs");
 			Assert.That(glue, Does.Contain("if (DockReservedExempt(self, dockClientManager, now))"), "the dock-reserved exemption goes through the row");
 			Assert.That(glue, Does.Contain("HarvDockRow(self, dockClientManager, \"queue_retreat\", now);"), "a queued truck is logged as it retreats");
+			Assert.That(glue, Does.Contain("RetreatToDock(bot, self, dockClientManager, queuedAt);"), "a queued truck retreats to another dock, not its own queue");
+			Assert.That(module, Does.Contain("var dock = dockClientManager.ClosestDock(ignoreHost, forceEnter: true, ignoreOccupancy: true);"), "the ignored host is the reserved one");
 
 			var row = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvDockQueue01.cs");
 			Assert.That(row, Does.Contain("bool HarvDockQueueRowOn => Info.HarvDockQueueRetreat && HarvSafeOn && !ablateHarvDockQueue.Off(player, AblationIds.HarvDockQueueRetreat);"));

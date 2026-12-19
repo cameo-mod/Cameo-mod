@@ -214,6 +214,8 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
+			// HARV-DOCK-QUEUE-01: the dock a queued truck holds a reservation at (null unless the row retreats a queued truck); the retreat leaves it.
+			IDockHost queuedAt = null;
 			if (dockClientManager.ReservedHostActor != null)
 			{
 				if (DockReservedExempt(self, dockClientManager, now))
@@ -224,6 +226,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				// HARV-DOCK-QUEUE-01: a queued truck retreats; the order below ends its reservation (the move aborts the dock activity).
 				HarvDockRow(self, dockClientManager, "queue_retreat", now);
+				queuedAt = dockClientManager.ReservedHost;
 			}
 
 			harvRetreatTick[self.ActorID] = now;
@@ -231,7 +234,7 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var id in harvRetreatTick.Where(kv => now - kv.Value >= HarvSafeCA.RetreatCooldownTicks).Select(kv => kv.Key).ToList())
 					harvRetreatTick.Remove(id);
 
-			RetreatToDock(bot, self, dockClientManager);
+			RetreatToDock(bot, self, dockClientManager, queuedAt);
 			return true;
 		}
 

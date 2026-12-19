@@ -1348,9 +1348,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The retreat of an attacked harvester (the old response body, shared with HARV-SAFE-01): a loaded one docks at the closest refinery; an empty one
 		// steps clear of the refinery entrance and resumes at the next resource FindNextResource picks.
-		void RetreatToDock(IBot bot, Actor self, DockClientManager dockClientManager)
+		// HARV-DOCK-QUEUE-01: ignoreHost is the dock a queued truck holds a reservation at; the retreat goes to another dock (null = any, as before).
+		void RetreatToDock(IBot bot, Actor self, DockClientManager dockClientManager, IDockHost ignoreHost = null)
 		{
-			var dock = dockClientManager.ClosestDock(null, forceEnter: true, ignoreOccupancy: true);
+			var dock = dockClientManager.ClosestDock(ignoreHost, forceEnter: true, ignoreOccupancy: true);
 			if (dock == null)
 				return;
 
