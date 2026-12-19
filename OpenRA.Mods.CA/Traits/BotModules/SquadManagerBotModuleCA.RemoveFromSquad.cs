@@ -66,5 +66,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			return true;
 		}
+
+		// M2-e S3b-2: one unit of a disband. A held unit keeps its squad lease through the drain window when the keep takes; otherwise its lease
+		// ends here, as the disband's first loop ends every other unit's. A unit the squad never held has no lease to end (the first loop handled it).
+		void DisbandRemove(SquadCA squad, UnitWposWrapper unit)
+		{
+			var leases = BotUnitLeases.Of(Player);
+			var kept = RemoveFromSquad(squad, unit, keepLease: true);
+			if (unit.Actor != null && claimedBySquads.Remove(unit.Actor) && !kept && leases != null)
+				BotMissionLease.EndOwned(leases, unit.Actor, LeaseOwner, BotLeasePurpose.Squad);
+		}
 	}
 }

@@ -3292,10 +3292,17 @@ namespace OpenRA.Mods.CA.Traits
 			RetreatRallyDetach(squad);
 			DiagnosticSquadEvent(squad, "disband");
 			var leases = BotUnitLeases.Of(Player);
+			// S3b-2 (SQUAD-REMOVE-DRAIN, disband): with the row on, a unit still held by this squad keeps its lease through the drain window;
+			// DisbandRemove ends it only when the keep does not take.
+			var drainHeld = leases != null && squadLeaseDoor != null && SquadRemoveDrainOn();
 			if (leases != null)
 				foreach (var u in squad.Units)
+				{
+					if (drainHeld && u.Actor != null && claimedBySquads.Contains(u.Actor))
+						continue;
 					if (u.Actor != null && (claimedBySquads.Remove(u.Actor) | BotMissionLease.ReleasesUnlisted(leases))) // S1 (SQUAD-END-HELD): row on = every unit of the disbanded squad
 						BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
+				}
 
 			ResolveMissionAttempt(squad, BotMissionAttemptState.Released, BotMissionReasons.Superseded);
 
@@ -3313,7 +3320,11 @@ namespace OpenRA.Mods.CA.Traits
 			LedgerToPool(nameof(DismissSquad), "squad_dismissed_" + squad.Type, squad.Units);
 			DutyMapToPool(squad.Units);
 
-			squad.Units.Clear();
+			if (drainHeld)
+				foreach (var u in squad.Units.ToArray())
+					DisbandRemove(squad, u);
+			else
+				squad.Units.Clear();
 		}
 
 		// Squads kick stuck/blocked units out of their Units list; without a route
