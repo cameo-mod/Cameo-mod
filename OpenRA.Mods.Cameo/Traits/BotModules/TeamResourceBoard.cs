@@ -202,7 +202,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>True when the team has never seen the cell (its record is the authored start value).</summary>
 		internal bool NeverSeen(CPos cell) => cells.TryGetValue(cell, out var r) && r.SeenTick == 0;
 
-		/// <summary>What a set of cells holds: the count of cells with a remembered amount, the total amount, the centre (mean cell), the oldest age and whether any of them was never seen.</summary>
+		/// <summary>What a set of cells holds: the count of cells with a remembered amount, the total amount, the centre (the counted cell nearest the mean), the oldest age and whether any of them was never seen.</summary>
 		public readonly struct Summary
 		{
 			public readonly int Cells;
@@ -221,8 +221,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
-		/// <summary>Summarises the remembered cells among <paramref name="cellsOfInterest"/> (cells with no record or an amount of 0 do not count). No allocation beyond the enumerator.</summary>
-		internal Summary Summarize(IEnumerable<CPos> cellsOfInterest, int now)
+		/// <summary>
+		/// Summarises the remembered cells among <paramref name="cellsOfInterest"/> (cells with no record, an amount of 0, or a type <paramref name="typeFilter"/> refuses do not count; null filter = every type). The centre is the
+		/// engine's rule: the counted cell nearest to the mean cell (first in enumeration order on a tie), so it is always a cell that holds resource. The sequence is enumerated twice (it must be repeatable and deterministic).
+		/// </summary>
+		internal Summary Summarize(IEnumerable<CPos> cellsOfInterest, int now, Func<string, bool> typeFilter = null)
 		{
 			var count = 0;
 			long amount = 0;
@@ -231,7 +234,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var anyNever = false;
 			foreach (var c in cellsOfInterest)
 			{
-				if (!cells.TryGetValue(c, out var r) || r.Amount <= 0)
+				if (!cells.TryGetValue(c, out var r) || r.Amount <= 0 || (typeFilter != null && !typeFilter(r.Type)))
 					continue;
 
 				count++;
@@ -246,9 +249,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					anyNever = true;
 			}
 
-			return count == 0
-				? new Summary(0, 0, default, 0, false)
-				: new Summary(count, amount, new CPos((int)(sx / count), (int)(sy / count)), oldest, anyNever);
+			if (count == 0)
+				return new Summary(0, 0, default, 0, false);
+
+			var mean = new CPos((int)(sx / count), (int)(sy / count));
+			var best = default(CPos);
+			var bestDist = int.MaxValue;
+			foreach (var c in cellsOfInterest)
+			{
+				if (!cells.TryGetValue(c, out var r) || r.Amount <= 0 || (typeFilter != null && !typeFilter(r.Type)))
+					continue;
+
+				var dist = (c - mean).LengthSquared;
+				if (dist < bestDist)
+				{
+					bestDist = dist;
+					best = c;
+				}
+			}
+
+			return new Summary(count, amount, best, oldest, anyNever);
 		}
 	}
 }

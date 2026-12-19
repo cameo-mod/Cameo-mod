@@ -115,6 +115,20 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(b.Summarize(cells, 500).Cells, Is.EqualTo(0), "a field seen empty reads as no field");
 		}
 
+		[Test]
+		public void SummarizeTakesTheCountedCellNearestTheMeanAndHonoursTheTypeFilter()
+		{
+			var b = new TeamResourceBoard();
+			Assert.That(b.Seed(new[] { (new CPos(0, 0), "Ore", 10), (new CPos(10, 0), "Ore", 10), (new CPos(11, 0), "Ore", 10), (new CPos(5, 5), "Gems", 99) }), Is.True);
+			var cells = new List<CPos> { new CPos(0, 0), new CPos(10, 0), new CPos(11, 0), new CPos(5, 5) };
+			var ore = b.Summarize(cells, 10, t => t == "Ore");
+			Assert.That(ore.Cells, Is.EqualTo(3), "the Gems cell is refused by the filter");
+			Assert.That(ore.Amount, Is.EqualTo(30));
+			Assert.That(ore.Centre, Is.EqualTo(new CPos(10, 0)), "mean (7,0): the counted cell nearest to it, a cell that holds ore");
+			Assert.That(b.Summarize(cells, 10).Cells, Is.EqualTo(4), "no filter counts every type");
+			Assert.That(b.Summarize(cells, 10, t => t == "None").Cells, Is.EqualTo(0));
+		}
+
 		static TeamResourceBoard Grid(int n)
 		{
 			var b = new TeamResourceBoard();
