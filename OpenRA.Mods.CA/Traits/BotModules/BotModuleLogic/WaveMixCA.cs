@@ -130,5 +130,42 @@ namespace OpenRA.Mods.CA.Traits
 			var style = v.ObservedStyle > 0 ? v.ObservedStyle : three;
 			return Math.Pow(known.Aggregate(style, (a, b) => a * b), 1.0 / (known.Count + 1));
 		}
+
+		/// <summary>
+		/// LEARN_COUNCIL step 5b (design 02 section 4.2, C1), SHADOW ONLY: the R2 term count n = the known G, F, E (each above 0, as
+		/// <see cref="Matchup"/> drops a missing one) plus 1 when the observed style is held (above 0). With no known G, F or E, Matchup is the
+		/// neutral 1 and ignores the style, so n = 0.
+		/// </summary>
+		public static int MatchupTerms(MixRoleValues v)
+		{
+			var n = 0;
+			if (v.Global > 0)
+				n++;
+
+			if (v.OwnFaction > 0)
+				n++;
+
+			if (v.EnemyFaction > 0)
+				n++;
+
+			if (n == 0)
+				return 0;
+
+			return v.ObservedStyle > 0 ? n + 1 : n;
+		}
+
+		/// <summary>
+		/// LEARN_COUNCIL step 5b (design 02 section 4.2, C1), SHADOW ONLY (no caller until A5 is promoted): A5 on the R2 reader =
+		/// matchup x (R / 1000)^(1/(n+1)), where matchup is <see cref="Matchup"/>(values), n is <see cref="MatchupTerms"/> and R is the map scope
+		/// in permille (250..4000, from the Cameo LearnCouncilR reader). R == 1000 returns matchup unchanged (bit-exact), as does n == 0.
+		/// <see cref="Matchup"/> is not edited.
+		/// </summary>
+		public static double MatchupA5(double matchup, int rPermille, int n)
+		{
+			if (rPermille == 1000 || n <= 0)
+				return matchup;
+
+			return matchup * Math.Pow(rPermille / 1000.0, 1.0 / (n + 1));
+		}
 	}
 }

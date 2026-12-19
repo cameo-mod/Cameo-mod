@@ -52,13 +52,17 @@ CONTEXTS = [("any", "gdi", ["nod"], "nod", "boom"), ("any", "gdi", ["nod", "alli
 
 
 def known_text(table):
-    """The known part of a table as text: the writer's output with every opaque entry removed and the version set back to VERSION (a copy; the table is untouched)."""
+    """The known v1 part of a table as text: the writer's output with every opaque entry and every v2 key (step 5a: Champion, FeatureContract, MapW@) removed
+    and the version set back to BASE_VERSION (a copy; the table is untouched)."""
     copy = f.parse_text(f.write_text(table))
     copy.extra = {}
+    copy.champion = None
+    copy.feature_contract = None
     for knobs in copy.personalities.values():
         for axes in knobs.values():
             axes.extra = {}
-    copy.version = f.VERSION
+            axes.mapw = {}
+    copy.version = f.BASE_VERSION
     return f.write_text(copy)
 
 
@@ -95,9 +99,12 @@ class ReaderParseRule(unittest.TestCase):
                 self.assertEqual(three.version, 3, parse.__name__)
                 self.assertEqual(known_text(three), f.write_text(one), parse.__name__ + ": the known table is byte-identical to the v1 file without the unknown keys")
                 self.assertEqual(resolved(three), resolved(one), parse.__name__ + ": every decision value is the v1 one")
-                self.assertEqual(three.extra_count(), 6, parse.__name__ + ": 4 top-level + 2 knob children are counted")
-                self.assertEqual(sorted(three.extra), ["Champion", "Council@wave_role", "FeatureContract", "Response@rush__" + KNOB])
-                self.assertEqual(sorted(three.personalities["any"][KNOB].extra), ["MapW@f01", "MapW@f02"])
+                # Step 5a: Champion, FeatureContract and MapW@ are v2 keys, known from Version 2 on; only the two others stay opaque in this v3 file.
+                self.assertEqual(three.extra_count(), 2, parse.__name__ + ": 2 opaque top-level entries are counted")
+                self.assertEqual(sorted(three.extra), ["Council@wave_role", "Response@rush__" + KNOB])
+                self.assertEqual(three.personalities["any"][KNOB].extra, {})
+                self.assertEqual(three.personalities["any"][KNOB].mapw, {"f01": 950, "f02": 1040})
+                self.assertEqual((three.champion, three.feature_contract), ("A4", "0123456789abcdef"))
                 self.assertEqual(three.personalities["rush"][KNOB].extra, {})
                 self.assertNotEqual(three.personalities, {}, "a newer version is never an empty table")
 
@@ -133,7 +140,13 @@ class ReaderParseRule(unittest.TestCase):
         t = f.parse_text(V3)
         f.apply_game(t, "g2", KNOB, [f.Seat("turtle", "gdi", [("nod", 1)], "nod", None, 1.0)])
         self.assertEqual(t.personalities["turtle"][KNOB].extra, {})
-        self.assertEqual(sorted(t.personalities["any"][KNOB].extra), ["MapW@f01", "MapW@f02"], "the stepped entry keeps its own opaque children")
+        # Step 5a: MapW@ is a known v2 key now, held in axes.mapw; a new personality table seeds it from "any" (A's seed rule), opaque children never move.
+        self.assertEqual(t.personalities["any"][KNOB].mapw, {"f01": 950, "f02": 1040}, "the stepped entry keeps its own weights")
+        self.assertEqual(t.personalities["turtle"][KNOB].mapw, {"f01": 950, "f02": 1040})
+        t.personalities["any"][KNOB].extra["Opaque@x"] = ["\t\tOpaque@x: 1"]
+        f.apply_game(t, "g3", KNOB, [f.Seat("brute", "gdi", [("nod", 1)], "nod", None, 1.0)])
+        self.assertEqual(t.personalities["brute"][KNOB].extra, {})
+        self.assertEqual(sorted(t.personalities["any"][KNOB].extra), ["Opaque@x"], "the stepped entry keeps its own opaque children")
         f.seed_superseded(t, {"wave_role.renamed": (KNOB,)})
         self.assertEqual(t.personalities["any"]["wave_role.renamed"].extra, {})
 
@@ -150,7 +163,12 @@ class WriterParseRule(unittest.TestCase):
             self.assertEqual(f.write_text(parse(out)), out, "stable")
 
     def test_the_written_version_is_the_larger_of_own_and_file(self):
-        self.assertTrue(f.write_text(f.Table()).startswith("BotLearnAll:\n\tVersion: %d\n" % f.VERSION), "a new table carries the fitter's own version")
+        # Step 5a: a table without any v2 key is written as the v1 bytes (the shared golden pins the C# writer, which stays at Version 1); a v2 key makes it v2.
+        self.assertTrue(f.write_text(f.Table()).startswith("BotLearnAll:\n\tVersion: %d\n" % f.BASE_VERSION), "a new table without v2 content is v1")
+        two = f.Table()
+        two.feature_contract = "0123456789abcdef"
+        self.assertTrue(f.write_text(two).startswith("BotLearnAll:\n\tVersion: %d\n" % f.VERSION), "a v2 key carries the fitter's own version")
+        self.assertIn("\tChampion: A4\n", f.write_text(two))
         self.assertTrue(f.write_text(f.parse_text(V1)).startswith("BotLearnAll:\n\tVersion: 1\n"))
         self.assertTrue(f.write_text(f.parse_text(V3)).startswith("BotLearnAll:\n\tVersion: 3\n"))
 
@@ -193,7 +211,8 @@ class FitterParseRule(unittest.TestCase):
         t = f.parse_text_strict(out)
         self.assertEqual((t.last_seq, t.games), (8, {"g1": 7, "g2": 8}), "the step itself happened")
         self.assertNotEqual(t.personalities["rush"][KNOB].global_, 1300)
-        self.assertEqual(t.extra_count(), 6)
+        self.assertEqual(t.extra_count(), 2, "step 5a: Champion, FeatureContract and MapW@ are known v2 keys; Council@ and Response@ stay opaque")
+        self.assertEqual(t.personalities["any"][KNOB].mapw, {"f01": 950, "f02": 1040})
 
     def test_pr4_strict_parse_at_the_same_version_refuses_an_unknown_key(self):
         for name, text in (("top-level", V1 + "\tChampion: A4\n"), ("nested top-level", V1 + "\tCouncil@wave_role:\n\t\tA: 600\n"),

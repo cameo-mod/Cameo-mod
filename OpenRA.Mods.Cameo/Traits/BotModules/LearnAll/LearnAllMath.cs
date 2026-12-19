@@ -71,7 +71,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>round(P^(1/n)) for a positive integer P: the floor root by bisection, then rounded to the nearest integer root (half rounds up).</summary>
-		static int RootRounded(BigInteger product, int n)
+		internal static int RootRounded(BigInteger product, int n)
 		{
 			// The root of a product of values in [StoreMin, StoreMax] lies in the same range.
 			int lo = StoreMin, hi = StoreMax;
