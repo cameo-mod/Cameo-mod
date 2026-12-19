@@ -2043,7 +2043,22 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			foreach (var queue in queues)
 			{
-				var item = queue.BuildableItems().Where(b => types.Contains(b.Name)).OrderBy(b => Cost(queue, b)).ThenBy(b => b.Name, StringComparer.Ordinal).FirstOrDefault();
+				// Visit the queue's live ordered offers once. An exact tie keeps the first offer.
+				ActorInfo item = null;
+				var itemCost = 0;
+				foreach (var offer in queue.BuildableItems())
+				{
+					if (!types.Contains(offer.Name))
+						continue;
+
+					var offerCost = Cost(queue, offer);
+					if (item == null || McvRebuildCA.PreferOffer(offerCost, offer.Name, itemCost, item.Name))
+					{
+						item = offer;
+						itemCost = offerCost;
+					}
+				}
+
 				if (item == null)
 					continue;
 
