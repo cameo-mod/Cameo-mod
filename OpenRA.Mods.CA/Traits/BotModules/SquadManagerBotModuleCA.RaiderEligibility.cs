@@ -17,12 +17,16 @@ namespace OpenRA.Mods.CA.Traits
 {
 	public partial class SquadManagerBotModuleCA
 	{
-		// GUERRILLA-TYPES-01: BotRoleSets fills the declared guerrilla set once at rules load.
+		// GUERRILLA-TYPES-01: BotRoleSets fills the declared guerrilla set for the six generic bots at rules load.
 		// The statistical classifier skips actors with declared roles, so check both sources.
 		AblationLatch ablateGuerrillaRoles;
 
 		internal bool IsGuerrillaRaider(ActorInfo ai)
 		{
+			// Preserve Classic's original list lookup before any ground filtering or ablation.
+			if (!Info.DerivedRaiders)
+				return ai != null && Info.GuerrillaTypes.Contains(ai.Name);
+
 			if (ai == null || !ai.HasTraitInfo<MobileInfo>() || ai.HasTraitInfo<BuildingInfo>() || ai.HasTraitInfo<AircraftInfo>())
 				return false;
 
@@ -33,10 +37,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (declared && Info.GuerrillaRolesOn && !ablateGuerrillaRoles.Off(Player, AblationIds.GuerrillaRoles))
 				return true;
 
-			// Classic has no statistical path. Preserve the generic F3 fallback when no provider is enabled.
-			if (!Info.DerivedRaiders)
-				return false;
-
+			// Preserve the generic F3 fallback when no provider is enabled.
 			if (ActorRoles is not { } roles)
 				return declared;
 

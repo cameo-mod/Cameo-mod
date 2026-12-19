@@ -129,16 +129,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void EverySquadUsesLoadTimeGuerrillaRolesWithoutWrittenActorIds()
+		public void OnlyGenericSquadsUseLoadTimeGuerrillaRoles()
 		{
 			var ai = RepoFile(Yaml);
 
 			Assert.That(Count(ai, "\t\tRaiderCeilingOn: true #"), Is.EqualTo(6), "the six generic personality blocks arm the row");
 			Assert.That(Count(ai, "\t\tAirScoutOn: true #"), Is.EqualTo(6), "beside the air_scout arms");
 			Assert.That(Count(ai, "\t\tDerivedRaiders: true #"), Is.EqualTo(6), "the six generic personalities take the derived raiders");
-			Assert.That(ai, Does.Not.Contain("\t\t" + Retired + ":"));
-			Assert.That(ai, Does.Contain("\t\t\tguerrilla: SquadManagerBotModuleCA." + Retired + "\n"));
-			Assert.That(Count(ai, "\t\tGuerrillaRolesOn: true #"), Is.EqualTo(7));
+			Assert.That(Count(ai, "\t\t" + Retired + ": "), Is.EqualTo(1));
+			Assert.That(ai, Does.Not.Contain("SquadManagerBotModuleCA@classic." + Retired));
+			Assert.That(Count(ai, "\t\tGuerrillaRolesOn: true #"), Is.EqualTo(6));
+			Assert.That(RepoFile(RaiderPart), Does.Contain("if (!Info.DerivedRaiders)\n\t\t\t\treturn ai != null && Info." + Retired + ".Contains(ai.Name);"));
 			Assert.That(RepoFile(InfoPart), Does.Contain("public readonly bool GuerrillaRolesOn = false;"));
 			Assert.That(RepoFile(AblationPart), Does.Contain("public const string GuerrillaRoles = \"guerrilla_roles\";"));
 			Assert.That(RepoFile(RaiderPart), Does.Contain("!ablateGuerrillaRoles.Off(Player, AblationIds.GuerrillaRoles)"));
