@@ -377,7 +377,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				// Observe consumes each bucket synchronously and keeps observation records.
 				if (populatedBuckets)
 					foreach (var bucket in seenActorsByOwner.Values)
+					{
 						bucket.Clear();
+						if (bucket.Capacity > BotModules.BotActorBuckets.RetainCapacity)
+							bucket.Capacity = 0;
+					}
 			}
 #if CAMEO_DEV_LOGGING
 			seenMemoryWindow.Add(world.WorldTick, System.Diagnostics.Stopwatch.GetTimestamp() - seenStart, GC.GetAllocatedBytesForCurrentThread() - seenBytes);
