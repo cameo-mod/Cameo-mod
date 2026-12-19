@@ -43,6 +43,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			public readonly ProductionQueue Queue;
 			public string Gate;
+			public UpgradeIdleWindow Service;
 
 			public F0QueueTally(ProductionQueue queue, int occurrence)
 				: base(queue.Actor.ActorID, queue.Info.Type, occurrence)
@@ -168,6 +169,13 @@ namespace OpenRA.Mods.CA.Traits
 				var enabled = queue.Enabled;
 				var hasItem = enabled && IdleQueueF0CA.HasAny(queue.AllQueued());
 				var state = IdleQueueF0CA.Classify(enabled, hasItem, enabled && !hasItem && IdleQueueF0CA.HasAny(queue.BuildableItems()));
+				if (ServicePopulation(queue))
+				{
+					var tally = F0TallyOf(queue);
+					(tally.Service ??= new UpgradeIdleWindow()).SampleQueue(tally, now, state);
+					continue;
+				}
+
 				F0TallyOf(queue).Sample(now, state);
 			}
 #endif
@@ -279,7 +287,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var t in f0DumpTallies)
 			{
 				var queue = t.Queue;
-				sink.Commit(BotDecisionLine.Begin(IdleQueueF0CA.BusyRowKind, tick, ModuleId)
+				var line = BotDecisionLine.Begin(IdleQueueF0CA.BusyRowKind, tick, ModuleId)
 					.Int("seat", seat)
 					.Str("queue", t.QueueType)
 					.Long("factory_id", t.FactoryId)
@@ -292,7 +300,9 @@ namespace OpenRA.Mods.CA.Traits
 					.Int("ticks_observed", t.Observed)
 					.Int("samples", t.Samples)
 					.Int("window", window)
-					.Str("gate", t.Gate ?? IdleQueueF0CA.NoGate));
+					.Str("gate", t.Gate ?? IdleQueueF0CA.NoGate);
+				t.Service?.Append(line);
+				sink.Commit(line);
 
 				t.ResetWindow();
 				t.Gate = null;

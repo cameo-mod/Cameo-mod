@@ -94,10 +94,18 @@ namespace OpenRA.Mods.CA.Traits
 			upgradeGateArmyValue = upgradeGateArmyMeasured ? upgradeGateArmy.MobileValue : -1;
 
 			upgradeGateAffordable = UpgradeGateCA.Affordable(upgradeGateSpendable, upgradeGateCommitments, upgradeGateReserve);
+#if CAMEO_DEV_LOGGING
+			if (DecisionLogOn)
+				serviceCashBeforeBypass = upgradeGateAffordable;
+#endif
 
 			// M8-CASHGATE-01 row paygo_upgrade: the cash leg of the verdict always passes (no reserve, no full-cost test).
 			if (PaygoUpgradeOn)
 				upgradeGateAffordable = long.MaxValue;
+#if CAMEO_DEV_LOGGING
+			if (DecisionLogOn)
+				serviceBypass = upgradeGateAffordable == long.MaxValue && serviceCashBeforeBypass != long.MaxValue;
+#endif
 
 			upgradeGateHeldReason = null;
 			upgradeGateHeldItem = null;
@@ -116,6 +124,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			// PROD-FIX-02 D: an unlock, or a floor hold older than the learned limit, passes the army floor (row off = the verdict as is).
 			verdict = UpgradeArmyFloorExit(verdict, name, cost);
+#if CAMEO_DEV_LOGGING
+			if (DecisionLogOn)
+				serviceVerdict = verdict;
+#endif
 			if (verdict == UpgradeGateCA.Open)
 				return true;
 
