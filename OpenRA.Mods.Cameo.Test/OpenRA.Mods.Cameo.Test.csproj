@@ -17,6 +17,9 @@
     <Compile Remove="PerfUbSharedQueuesTest.cs" />
     <!-- Superseded by ProductionCensusLifetimeTest.cs. Keep the pinned source bytes. -->
     <Compile Remove="ProductionCensusTest.cs" />
+    <!-- Test02 successors retain the fixture names and assertions. -->
+    <Compile Remove="ConcaveDeadMemberRuntimeTest.cs" />
+    <Compile Remove="TargetPrioCyclingTest.cs" />
 
     <ProjectReference Include="../OpenRA.Mods.CA/OpenRA.Mods.CA.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Cameo/OpenRA.Mods.Cameo.csproj" />
