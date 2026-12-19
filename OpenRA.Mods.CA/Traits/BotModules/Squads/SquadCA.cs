@@ -47,7 +47,26 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		internal SquadManagerBotModuleCA SquadManager;
 		internal MersenneTwister Random;
 
-		internal Target Target;
+		private Target target;
+		private TargetViewTrackRecord trackRecord = new();
+
+		internal Target Target
+		{
+			get => target;
+			set
+			{
+				target = value;
+				trackRecord.ClearedByOutsideWrite();
+			}
+		}
+
+		private struct TargetViewTrackRecord
+		{
+			public void ClearedByOutsideWrite() { }
+		}
+
+		private void SetTargetFromView(Target value) => target = value;
+
 		internal StateMachineCA FuzzyStateMachine;
 
 		// 6f: artillery squads attach to an assault squad and bombard what it can
