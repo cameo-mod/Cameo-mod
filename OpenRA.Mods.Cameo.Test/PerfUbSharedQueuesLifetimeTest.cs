@@ -16,7 +16,7 @@ namespace OpenRA.Mods.Cameo.Test
 	// (AIUtils.SharedQueues, one ActorsWithTrait<ProductionQueue> per tick for every bot) instead of walking every player's queues again.
 	// Exact and behaviour-preserving: the same (actor, queue) pairs in the same order, each caller still filters by owner itself.
 	[TestFixture]
-	public sealed class PerfUbSharedQueuesTest
+	public sealed class PerfUbSharedQueuesLifetimeTest
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 

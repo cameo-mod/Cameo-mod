@@ -20,7 +20,7 @@ namespace OpenRA.Mods.Cameo.Test
 	// T7 P0-a (PLAYTEST_D_PICK_HELPERS_FIX_DESIGN_03_DELTA, Opus conditions d444d058): the shared production census. The pure core is tested directly with fake rows
 	// (no ProductionQueue instance); the engine adapter and the consumers are pinned in source (no queue world fixture exists). Operation counts, not wall clock.
 	[TestFixture]
-	public sealed class ProductionCensusTest
+	public sealed class ProductionCensusLifetimeTest
 	{
 		const int MaxAge = 250;
 

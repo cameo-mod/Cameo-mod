@@ -9,8 +9,9 @@
     <DefineConstants>$(DefineConstants);CAMEO_DEV_TEST_COMPILE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Retain the pinned source tests as evidence; compile their lifetime successors. -->
+    <!-- Superseded by PerfUbSharedQueuesLifetimeTest.cs. Keep the pinned source bytes. -->
     <Compile Remove="PerfUbSharedQueuesTest.cs" />
+    <!-- Superseded by ProductionCensusLifetimeTest.cs. Keep the pinned source bytes. -->
     <Compile Remove="ProductionCensusTest.cs" />
 
     <ProjectReference Include="../OpenRA.Mods.CA/OpenRA.Mods.CA.csproj" />
